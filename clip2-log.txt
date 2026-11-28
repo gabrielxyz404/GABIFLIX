@@ -1,0 +1,40 @@
+11-28 21:06:27.616  3510  3510 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+11-28 21:06:27.618   194   194 I tombstoned: received crash request for pid 1137
+11-28 21:06:27.618  3510  3510 I crash_dump64: performing dump of process 1137 (target tid = 1137)
+11-28 21:06:31.637   194   194 I tombstoned: received crash request for pid 1638
+11-28 21:06:31.992   194   194 I tombstoned: received crash request for pid 1704
+11-28 21:06:32.020   521  2763 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+11-28 21:06:32.208   521   553 I libprocessgroup: Successfully killed process cgroup uid 10169 pid 1104 in 35ms
+11-28 21:06:32.464   336   336 I Zygote  : Process 1104 exited due to signal 9 (Killed)
+11-28 21:06:32.620   521  1107 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService in 1000ms for connection
+11-28 21:06:32.620   521  1107 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener in 10999ms for connection
+11-28 21:06:33.398     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 3350 in 6ms
+11-28 21:06:35.533   336   336 I Zygote  : Process 3794 exited due to signal 9 (Killed)
+11-28 21:06:35.613   521   553 I libprocessgroup: Successfully killed process cgroup uid 1027 pid 3886 in 0ms
+11-28 21:06:35.619   336   336 I Zygote  : Process 3886 exited due to signal 9 (Killed)
+11-28 21:06:35.978   521   553 I libprocessgroup: Successfully killed process cgroup uid 10138 pid 1718 in 0ms
+11-28 21:06:36.013   336   336 I Zygote  : Process 1718 exited due to signal 9 (Killed)
+11-28 21:06:36.262   521   575 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.MigrateDaJob$MigrateDaJobService in 1000ms for connection
+11-28 21:06:36.262   521   575 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/.job.GoogleMailWidgetAndShortcutSwitchJob$GoogleMailWidgetAndShortcutSwitchJobService in 10999ms for connection
+11-28 21:06:36.262   521   575 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.BootCompletedJob$BootCompletedJobService in 20999ms for connection
+11-28 21:06:36.620   336   336 I Zygote  : Process 2173 exited due to signal 9 (Killed)
+11-28 21:06:37.642   336   336 I Zygote  : Process 4113 exited due to signal 9 (Killed)
+11-28 21:06:38.372     0     0 I libprocessgroup: Successfully killed process cgroup uid 1013 pid 4158 in 0ms
+11-28 21:06:38.688  4060  4209 I org.webrtc.Logging: CrashStartupListener: Checking conference crashes for 0 account(s).
+11-28 21:06:45.939     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 828 in 10ms
+11-28 21:06:51.284  1638  1663 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+11-28 21:06:53.627  1638  1663 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+11-28 21:07:00.927     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 4900 in 8ms
+11-28 21:07:01.189  4588  4684 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+11-28 21:07:02.967  1704  2678 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:07.558  1704  2226 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:08.256  1704  2223 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:09.975  1704  2226 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:10.376  1704  2223 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:12.071  1704  2233 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:12.969  1704  2223 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+11-28 21:07:13.084   521   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+11-28 21:07:13.084   521   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 11000ms for connection
+11-28 21:07:13.085   521   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 21000ms for connection
+11-28 21:07:13.106   336   336 I Zygote  : Process 4208 exited due to signal 9 (Killed)
+11-28 21:07:14.501  1704  2233 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
