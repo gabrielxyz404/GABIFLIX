@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [main, full, semflex, semradius, soordem]
+        v: [semradius, semradiusb, semiso1, semiso2, semiso3, full2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -32,7 +32,8 @@ jobs:
           cd site
           case "${{ matrix.v }}" in
             semflex) sed -i '/data-gf-app="android"\]\[data-gf-route="home"\]\[data-gf-view="grid"\] #gf-home { display: flex/d' gabiflix/home-nova.css ;;
-            semradius) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css ;;
+            semradius|semradiusb) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css ;;
+            semiso*) sed -i '/isolation: isolate/d' gabiflix/home-nova.css ;;
             soordem) python3 - <<'P'
           s=open('gabiflix/home-nova.css').read()
           i=s.index('/* celular V3')
