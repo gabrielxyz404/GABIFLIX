@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [full2, full3, semradius, semiso1, soordem, semflex]
+        v: [radimg, radimg2, clip, clip2, rad8, semradius2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -32,7 +32,10 @@ jobs:
           cd site
           case "${{ matrix.v }}" in
             semflex) sed -i '/data-gf-app="android"\]\[data-gf-route="home"\]\[data-gf-view="grid"\] #gf-home { display: flex/d' gabiflix/home-nova.css ;;
-            semradius|semradiusb) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css ;;
+            radimg*) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova-css-placeholder 2>/dev/null; sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css; echo '.gf-nova-phone.gf-v2 .gf-nv-hero{overflow:visible} .gf-nova-phone.gf-v2 .gf-nv-img{border-radius:22px;overflow:hidden}' >> gabiflix/home-nova.css ;;
+            clip*) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css; echo '.gf-nova-phone.gf-v2 .gf-nv-hero{overflow:visible;clip-path:inset(0 round 22px)}' >> gabiflix/home-nova.css ;;
+            rad8) sed -i 's/border-radius: 22px;/border-radius: 8px;/; /isolation: isolate/d' gabiflix/home-nova.css ;;
+            semradius|semradiusb|semradius2) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css ;;
             semiso*) sed -i '/isolation: isolate/d' gabiflix/home-nova.css ;;
             soordem) python3 - <<'P'
           s=open('gabiflix/home-nova.css').read()
