@@ -1,0 +1,62 @@
+name: Bisect celular (temporário)
+on:
+  push:
+    branches: ['home-bisect-**']
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [main, full, semflex, semradius, soordem]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: base }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: APK
+        env: { GABIFLIX_ABIS: 'x86,x86_64' }
+        run: gradle -p base/android assembleRelease --no-daemon -q
+      - name: Variante do site
+        run: |
+          rm -rf site; mkdir site; cp -r base/. site/; rm -rf site/.git site/android
+          if [ "${{ matrix.v }}" != main ]; then
+            cp gabiflix/home.js site/gabiflix/home.js; cp gabiflix/home-nova.css site/gabiflix/home-nova.css; cp index.html site/index.html
+          fi
+          cd site
+          case "${{ matrix.v }}" in
+            semflex) sed -i '/data-gf-app="android"\]\[data-gf-route="home"\]\[data-gf-view="grid"\] #gf-home { display: flex/d' gabiflix/home-nova.css ;;
+            semradius) sed -i 's/border-radius: 22px;/border-radius: 0;/; /isolation: isolate/d' gabiflix/home-nova.css ;;
+            soordem) python3 - <<'P'
+          s=open('gabiflix/home-nova.css').read()
+          i=s.index('/* celular V3')
+          open('gabiflix/home-nova.css','w').write(s[:i])
+          P
+            ;;
+          esac
+          nohup python3 -m http.server 8099 --bind 0.0.0.0 >/tmp/srv.log 2>&1 &
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/home-nova-test/bisect.sh ${{ matrix.v }} base/android/app/build/outputs/apk/release/app-release.apk
+      - name: Publicar
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:home-bisect-out-${{ github.ref_name }}-${{ matrix.v }}
