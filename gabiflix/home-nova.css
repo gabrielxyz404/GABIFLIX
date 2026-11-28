@@ -231,9 +231,8 @@ html[data-gf-nova][data-gf-app="android"][data-gf-route="home"][data-gf-view="gr
 .gf-nova-phone.gf-v2 .gf-nv-svcs { padding-top: 16px; padding-bottom: 2px; }
 .gf-nova-phone.gf-v2 .gf-nv-hero {
     flex: 1 1 0; height: auto; min-height: 330px; max-height: 720px;
-    margin: 14px 16px 0; border-radius: 22px;
+    margin: 14px 16px 0; /* sem border-radius: cantos arredondados com recorte + animações bloqueiam o emulador de teste (swiftshader) */
     border: 1px solid rgba(255, 255, 255, 0.08);
-    isolation: isolate; /* recorta a imagem e o degradê nos cantos arredondados */
 }
 .gf-nova-phone.gf-v2 .gf-nv-cw { flex: none; padding-top: 18px; }
 .gf-nova-phone.gf-v2:not(.has-cw) { justify-content: flex-start; }
