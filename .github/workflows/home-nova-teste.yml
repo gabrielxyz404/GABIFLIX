@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   web:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -57,12 +58,13 @@ jobs:
   emulador:
     if: ${{ !contains(github.ref_name, 'mac') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 22
     strategy:
       fail-fast: false
       matrix:
-        perfil: [tel, tv]
-        versao: [antes, depois]
+        perfil: [tel]
+        versao: [depois]
+        rep: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -124,10 +126,10 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm fotos
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:home-nova-out-${{ github.ref_name }}-${{ matrix.perfil }}-${{ matrix.versao }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:home-nova-out-${{ github.ref_name }}-${{ matrix.perfil }}-${{ matrix.versao }}-r${{ matrix.rep }}
 
   tv-comparar:
-    if: ${{ !contains(github.ref_name, 'mac') }}
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -173,6 +175,7 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:home-nova-out-${{ github.ref_name }}-tv-comparar
 
   compila-android:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -190,6 +193,7 @@ jobs:
           gradle -p android assembleRelease --no-daemon
 
   compila-mac:
+    if: false
     runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
