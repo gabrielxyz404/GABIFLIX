@@ -1,0 +1,11 @@
+depois resume-1: a ver até 133458 ms, a fechar
+depois resume-2 (seek perdido): tempo 16 s depois de abrir = 141931 ms
+depois resume-3 (reabrir depois do cenário de seek perdido): tempo 6 s depois de abrir = 146720 ms (esperado: perto de 120000+)
+depois resume-4: segundos do 1.º 'a tocar' até chegar ao ponto guardado: 0.4
+depois memoria: legenda ativa ao reabrir = -1 (-1 = Desativado, a que a pessoa escolheu)
+depois memoria: áudio escolhido=2 áudio ao reabrir=2
+depois teclas: 3 × → a partir de 60 s deu tempo=91423 ms (esperado perto de 90000)
+depois cpu amostra 1: 31.4% de um núcleo durante 40 s a tocar 640x360 com legenda (cputime 0:08.48 -> 0:21.02)
+depois cpu amostra 2: 30.9% de um núcleo durante 40 s a tocar 640x360 com legenda (cputime 0:21.02 -> 0:33.39)
+depois cpu amostra 3: 30.4% de um núcleo durante 40 s a tocar 640x360 com legenda (cputime 0:33.39 -> 0:45.56)
+1795967647.090008 bench: N=400 | log do tick: antes 13.8 us, agora 0.00 us | candForTrack (overlay, 10x/s) 7.24 us | overlayTick completo 10.73 us (sink 44400)

@@ -1,0 +1,15 @@
+ok    rede: repete: true
+ok    503: repete: true
+ok    429: repete: true
+ok    404: definitivo: false
+ok    403: definitivo: false
+ok    /ok responde: legenda-ok
+ok    uma falha 503: a 2.ª tentativa salva: legenda-ok
+ok      e a nova tentativa foi anunciada: 1
+ok    ligação cortada uma vez: a 2.ª tentativa salva: legenda-ok
+ok    sempre 503: desiste (nil) depois de 2 pedidos: true
+ok    404: nil e SEM repetir: true
+ok    attempts=1 reproduz o comportamento de antes (sem repetir): true
+ok    resposta enorme é cortada: 1000
+tempo total 0.7 s
+TUDO OK

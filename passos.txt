@@ -1,0 +1,22 @@
+1795967228 ##### (1) continuar de onde parou
+1795967231 === ok.mp4 (novo) FP_TEST_NADA=1
+1795967272 === ok.mp4 (igual) FP_TEST_DROP_SEEKS=2
+1795967313 === ok.mp4 (igual) FP_TEST_NADA=1
+1795967328 OK: reabrir depois de um seek perdido continua do ponto guardado (>= 100000 ms)
+1795967344 === ok.mp4 (igual) FP_TEST_NADA=1
+1795967375 ##### (2) memória de legenda e áudio
+1795967377 === dual.mp4 (novo) FP_TEST_NADA=1
+1795967395 faixa de áudio escolhida para lembrar: 2
+1795967415 === dual.mp4 (igual) FP_TEST_NADA=1
+1795967435 OK: reabrir o título: a legenda continua Desativada (antes: voltava a ligar sozinha)
+1795967435 OK: reabrir o título: a faixa de áudio escolhida volta
+1795967449 ##### (3) teclas
+1795967451 === ok.mp4 (novo) FP_TEST_NADA=1
+1795967485 OK: 3 setas seguidas somam 30 s
+1795967485 OK: ↓ 3 vezes: volume = 85 (lido pouco depois)
+1795967485 OK: ] ]: velocidade 1,5
+1795967485 OK: + +: tamanho Grande/Muito grande
+1795967498 ##### (4) CPU
+1795967500 === ok.mp4 (novo) FP_TEST_NADA=1
+1795967653 foto tocando
+1795967666 FAIL=0
