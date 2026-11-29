@@ -40,7 +40,7 @@ final class SourceResolver {
     }
 
     private static String enc(String s) {
-        try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (Exception e) { return s; }
+        try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20").replace("%3A", ":");   // ":" fica como está (ids "tt123:1:2"): é o que os addons esperam no caminho } catch (Exception e) { return s; }
     }
 
     /** as fontes de videoId; type = "series" ou "movie". Bloqueia até ~totalMs. */

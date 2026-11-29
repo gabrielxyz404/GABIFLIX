@@ -828,8 +828,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if pausedOddSince == nil { pausedOddSince = now }
             if let p0 = pausedOddSince, now.timeIntervalSince(p0) > 6 { seen = .buffering }
         } else { pausedOddSince = nil }
-        let act = watchdog.observe(now: now.timeIntervalSince1970, timeMs: t, lengthMs: len, state: PlayerWindowController.playState(seen),
+        let act = watchdog.observe(now: now.timeIntervalSince1970, timeMs: t, lengthMs: len > 0 ? len : lastLength, state: PlayerWindowController.playState(seen),
                                    started: startedPlaying, userPaused: userPaused)
+        // (acima: com o link morto o VLC para com duração 0; sem a duração guardada isso parecia o fim do filme e o player fechava)
         // roda dos pontos enquanto parado (o vídeo não deve parecer congelado sem explicação)
         let stalled = watchdog.stalledSeconds(now: now.timeIntervalSince1970)
         if stalled >= 3 && !userPaused { spinner.isHidden = false; stallSpinnerOn = true }

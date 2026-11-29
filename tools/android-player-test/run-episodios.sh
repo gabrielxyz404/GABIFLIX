@@ -52,10 +52,12 @@ finish_case() { adb logcat -v epoch -d | grep -E "GabiFlixPlayer|AndroidRuntime|
 fatais() { adb logcat -d | grep -cE 'FATAL EXCEPTION|ANR in'; }
 
 adb shell input keyevent KEYCODE_WAKEUP
+# o comando de teste pode chegar enquanto a janela ainda se refaz (mudança de tamanho/rotação): repete até aparecer no log
+seek255() { sleep 14; for k in 1 2 3 4; do tst seek 255; sleep 2; [ "$(has "ação do usuário seek")" -gt 0 ] && return 0; done; return 1; }
 
 # ---------- A) o episódio 1 chega aos créditos: cartão e passa sozinho para o 2 ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
-sleep 14; tst seek 255
+seek255
 if waitlog "cartão à vista" 25; then say "A: cartão à vista: SIM ($(glog | grep 'cartão à vista' | tail -1 | sed 's/.*próximo/próximo/'))"; else say "A: cartão à vista: NAO"; fi
 sleep 2; snap A-cartao; say "A: créditos: $(glog | grep 'créditos: começam' | tail -1 | sed 's/.*créditos/créditos/')"
 say "A: textos no ecrã: $(dump | python3 $UI texts | tr '\n' '|' | cut -c1-200)"
@@ -71,7 +73,7 @@ finish_case A
 
 # ---------- B) Cancelar ----------
 start_server; open_ep ep1.mp4 series ttep01:1:1 1
-sleep 14; tst seek 255
+seek255
 waitlog "cartão à vista" 25; sleep 2; snap B-cartao
 if [ "$P" = tel ]; then xy=$(dump | python3 $UI xy "Cancelar"); say "B: toque em Cancelar em $xy"; adb shell input tap $xy
 else adb shell input keyevent KEYCODE_BACK; fi
@@ -83,11 +85,11 @@ finish_case B
 # ---------- C) TV: controle remoto ----------
 if [ "$P" = tv ]; then
   start_server; open_ep ep1.mp4 series ttep01:1:1 1
-  sleep 14; tst seek 255; waitlog "cartão à vista" 25; sleep 1
+  seek255; waitlog "cartão à vista" 25; sleep 1
   adb shell input keyevent DPAD_CENTER   # OK = Ver agora (já vem selecionado)
   if waitlog "tocando ttep01:1:2" 6; then say "C: OK no cartão = ver agora (antes dos 10 s): SIM"; else say "C: OK no cartão = ver agora: NAO"; fi
   start_server; open_ep ep1.mp4 series ttep01:1:1 1
-  sleep 14; tst seek 255; waitlog "cartão à vista" 25; sleep 1
+  seek255; waitlog "cartão à vista" 25; sleep 1
   adb shell input keyevent DPAD_LEFT; sleep 0.5; snap C-cancelar-selecionado; adb shell input keyevent DPAD_CENTER; sleep 3
   say "C: esquerda + OK = cancelar: $(has 'cancelado pela pessoa'); ainda no episódio 1: $(inplayer && echo SIM || echo NAO)"
   adb shell input keyevent KEYCODE_BACK; sleep 2
@@ -97,7 +99,7 @@ fi
 
 # ---------- D) sem fonte igual: janela de fontes ----------
 start_server; open_ep ep2.mp4 series ttep01:1:2 2
-sleep 14; tst seek 255
+seek255
 waitlog "cartão à vista" 25; sleep 2; snap D-cartao
 say "D: texto do cartão: $(dump | python3 $UI texts | grep -i 'próximo' | tr '\n' '|')"
 sleep 14
