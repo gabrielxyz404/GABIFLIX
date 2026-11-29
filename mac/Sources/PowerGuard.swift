@@ -24,7 +24,20 @@ final class PowerGuard {
     private func acquire(reason: String) {
         lock.lock(); defer { lock.unlock() }
         if isHeld {
-            if Date().timeIntervalSince(lastRenew) >= 60 { renewLocked() }
+            if Date().timeIntervalSince(lastRenew) < 60 { return }
+            // renovar = criar uma asserção nova e só depois soltar a antiga (não depende de o macOS reiniciar o prazo
+            // ao mudar a propriedade; se o prazo de 5 min já tivesse expirado, a nova repõe o ecrã acordado)
+            var fresh = IOPMAssertionID(kIOPMNullAssertionID)
+            let r = IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+                                                IOPMAssertionLevel(kIOPMAssertionLevelOn), reason as CFString, &fresh)
+            if r == kIOReturnSuccess {
+                IOPMAssertionRelease(id)
+                id = fresh
+                renewLocked()
+            } else {
+                lastRenew = Date()
+                onLog?("sono: não consegui renovar a asserção (erro \(r))")
+            }
             return
         }
         var newId = IOPMAssertionID(kIOPMNullAssertionID)
