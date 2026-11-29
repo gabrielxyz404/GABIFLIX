@@ -4,7 +4,7 @@ name: Mac audio paridade
 # fuzz sem travar e Silero via ONNX Runtime em Swift x referencia Python. Nunca publica o app.
 on:
   push:
-    branches: [run-mac-audio-paridade, main]
+    branches: [run-mac-audio-paridade, run-motorauto-mac]
     paths:
       - mac/Sources/AudioSync/**
       - mac/ort/**

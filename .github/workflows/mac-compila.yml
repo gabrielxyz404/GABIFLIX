@@ -3,7 +3,7 @@ name: Mac compila (só montar o app, sem publicar)
 # Verificação rápida de que o app do Mac compila (mesma montagem do mac.yml, mas sem testes nem publicação).
 on:
   push:
-    branches: [run-mac-compila]
+    branches: [run-mac-compila, run-motorauto-mac]
   workflow_dispatch:
 
 permissions:
