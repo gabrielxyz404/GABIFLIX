@@ -1,0 +1,160 @@
+name: Seg prova (teste, nunca publica)
+# JVM (limpeza dos relatórios) + rotação de chave: o app instalado com a chave ANTIGA atualiza no lugar para a chave NOVA, em emuladores.
+on:
+  push:
+    branches: [seg-prova-run]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  BASE: e444c1c7
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM (todos, com a limpeza dos relatórios)
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest --no-daemon --console=plain 2>&1 | tee jvm.log
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=s=0
+          for p in glob.glob('android/app/build/test-results/testReleaseUnitTest/*.xml'):
+              r=ET.parse(p).getroot(); t+=int(r.get('tests'));f+=int(r.get('failures'));e+=int(r.get('errors'));s+=int(r.get('skipped'))
+              if 'ReportSanitizer' in p: print(p, r.get('tests'), 'testes,', r.get('failures'), 'falhas')
+          print('TOTAL', t, 'testes,', f, 'falhas,', e, 'erros,', s, 'ignorados')
+          assert f==0 and e==0
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jvm
+          path: |
+            jvm.log
+            android/app/build/test-results/testReleaseUnitTest/*.xml
+      - name: Publicar o resultado
+        if: always()
+        run: |
+          mkdir -p outj && cp jvm.log outj/ && cp android/app/build/test-results/testReleaseUnitTest/*ReportSanitizer*.xml outj/ 2>/dev/null || true
+          cd outj && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm jvm
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-prova-out-jvm
+
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Chaves - a ANTIGA (do histórico, como a que está nos aparelhos) e duas descartáveis (nova e de terceiro)
+        run: |
+          set -eo pipefail
+          mkdir -p chaves
+          git show $BASE:android/keystore/gabiflix.jks > chaves/antiga.jks
+          git show $BASE:android/keystore/password.txt | tr -d '[:space:]' > chaves/antiga.pw
+          for n in nova terceiro; do
+            keytool -genkeypair -alias gabiflix -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12 -keystore chaves/$n.p12 -storepass teste1234 -keypass teste1234 -dname "CN=$n" 2>&1 | grep -v "^Picked" || true
+          done
+          keytool -exportcert -rfc -alias gabiflix -keystore chaves/nova.p12 -storepass teste1234 2>/dev/null > chaves/nova.pem
+          tools/assinatura/gerar-linhagem.sh chaves/antiga.jks "$(cat chaves/antiga.pw)" chaves/nova.p12 teste1234 chaves/lineage.bin 2>&1 | grep -v -E "^WARNING|^$" | tee linhagem-do-teste.log
+      - name: APK ANTIGO (vc 3) - Gradle assina com a chave antiga, como era a produção
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_VERSION_CODE: 3
+          GABIFLIX_VERSION_NAME: 1.0.3
+        run: |
+          set -o pipefail
+          cat >> android/app/build.gradle <<EOT
+          android {
+              signingConfigs { antiga { storeFile file('$PWD/chaves/antiga.jks'); storePassword '$(cat chaves/antiga.pw)'; keyAlias 'gabiflix'; keyPassword '$(cat chaves/antiga.pw)' } }
+              buildTypes { release { signingConfig signingConfigs.antiga } }
+          }
+          EOT
+          gradle -p android assembleRelease --no-daemon --console=plain 2>&1 | tail -5
+          mkdir -p apks && cp android/app/build/outputs/apk/release/app-release.apk apks/antigo.apk
+          git checkout android/app/build.gradle
+          $ANDROID_HOME/build-tools/*/apksigner verify --print-certs apks/antigo.apk 2>&1 | grep -E "Verifies|SHA-256|v[123] scheme" | tee apks/antigo-certs.txt
+      - name: APK NOVO (vc 999) sem assinatura, assinado como no android.yml (chave nova + linhagem)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_VERSION_CODE: 999
+          GABIFLIX_VERSION_NAME: 1.0.999
+          GABIFLIX_SIGN_EXTERNAL: "1"
+        run: |
+          set -eo pipefail
+          gradle -p android assembleRelease --no-daemon --console=plain 2>&1 | tail -5
+          U=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -la android/app/build/outputs/apk/release/
+          NOVO=$(keytool -list -v -keystore chaves/nova.p12 -storepass teste1234 2>&1 | grep SHA256: | sed 's/.*SHA256: //' | tr -d ':' | tr A-F a-f)
+          export GABIFLIX_KEYSTORE_PASSWORD=teste1234 GF_ESPERADO_NOVO=$NOVO
+          tools/assinatura/assinar-release.sh $U chaves/nova.p12 chaves/lineage.bin apks/novo.apk 2>&1 | grep -v "^WARNING" | tee apks/novo-assinatura.txt
+          # controlos: a mesma versão assinada por um terceiro, e só com a chave antiga (sem linhagem)
+          export GF_PW=teste1234 GF_OLD=$(cat chaves/antiga.pw)
+          tools/assinatura/apksigner.sh sign --ks chaves/terceiro.p12 --ks-key-alias gabiflix --ks-pass env:GF_PW --key-pass env:GF_PW --out apks/errado.apk $U 2>&1 | grep -v "^WARNING" || true
+          tools/assinatura/apksigner.sh sign --ks chaves/antiga.jks --ks-key-alias gabiflix --ks-pass env:GF_OLD --key-pass env:GF_OLD --out apks/antigo-por-cima.apk $U 2>&1 | grep -v "^WARNING" || true
+          for a in novo errado antigo-por-cima; do echo "== $a"; tools/assinatura/apksigner.sh verify --verbose --print-certs apks/$a.apk 2>&1 | grep -E "^Verifies|SHA-256|v[123] scheme"; done | tee apks/certs.txt
+          cp linhagem-do-teste.log apks/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks/
+
+  emulador:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: telefone-api28, api: 28, target: google_apis, arch: x86_64, profile: pixel_4, tipo: phone }
+          - { nome: telefone-api34, api: 34, target: google_apis, arch: x86_64, profile: pixel_4, tipo: phone }
+          - { nome: tv-api28, api: 28, target: android-tv, arch: x86, profile: tv_1080p, tipo: tv }
+          - { nome: tv-api30, api: 30, target: android-tv, arch: x86, profile: tv_1080p, tipo: tv }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/assinatura-test/run.sh apks ${{ matrix.nome }} ${{ matrix.tipo }}
+      - name: Resultado
+        if: always()
+        run: cat shots/${{ matrix.nome }}/resultado.txt || true
+      - name: Publicar as provas
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-prova-out-${{ matrix.nome }}
