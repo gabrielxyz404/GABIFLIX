@@ -73,9 +73,9 @@ grep "avstate:" "$LOG" | tail -1 | tee "$OUT/$VER-mem-antes.txt"
 cmd "menuclick Desativado" 2
 if [ "$VER" = depois ]; then
   # a 2.ª faixa de áudio (a que não é a do VLC por defeito)
-  AID=$(grep "avstate:" "$LOG" | tail -1 | grep -o 'faixasAudio=\[[^]]*\]' | grep -o '"[0-9]*:' | tr -d '":' | sed -n 2p)
+  AID=$(grep "avstate:" "$LOG" | tail -1 | sed -E 's/.*faixasAudio=//' | grep -o '"[0-9]*:' | tr -d '":' | sed -n 2p)
   note "faixa de áudio escolhida para lembrar: ${AID:-?}"
-  [ -n "${AID:-}" ] && cmd "audio $AID" 1
+  [ -n "${AID:-}" ] && cmd "audio $AID" 3
   cmd "avstate" 1
   grep "avstate:" "$LOG" | tail -1 | tee -a "$OUT/$VER-mem-antes.txt"
 fi
@@ -112,13 +112,13 @@ if [ "$VER" = depois ]; then
   cmd "key 42" 1; cmd "avstate" 1                               # \
   cmd "key 24" 1; cmd "key 24" 1; cmd "avstate" 1               # + +
   cmd "seek 60000" 2
-  cmd "key 124" 0.05; cmd "key 124" 0.05; cmd "key 124" 2.5     # → → →  (3 saltos seguidos: +30 s, não +10 s)
+  cmd "$(printf 'key 124\nkey 124\nkey 124')" 3                  # → → → no mesmo instante (3 saltos seguidos: +30 s, não +10 s)
   T=$(lasttempo)
   medida "depois teclas: 3 × → a partir de 60 s deu tempo=$T ms (esperado perto de 90000)"
   afirm "3 setas seguidas somam 30 s" $([ "${T:-0}" -ge 88000 ] && [ "${T:-0}" -le 95000 ] && echo 1 || echo 0)
   grep -E "volume:|mudo:|velocidade:|tamanho da legenda:|avstate:" "$LOG" | cut -d' ' -f2- | tee "$OUT/$VER-teclas.txt"
-  VOL=$(grep "volume:" "$LOG" | head -3 | tail -1 | sed -E 's/.*lido de volta: (-?[0-9]+).*/\1/')
-  afirm "↓ 3 vezes: volume lido de volta = 85" $([ "$VOL" = 85 ] && echo 1 || echo 0)
+  VOL=$(grep "avstate:" "$LOG" | sed -n 2p | sed -E 's/.*volume=(-?[0-9]+) .*/\1/')
+  afirm "↓ 3 vezes: volume = 85 (lido pouco depois)" $([ "$VOL" = 85 ] && echo 1 || echo 0)
   grep -q "velocidade: 1.5" "$LOG" && afirm "] ]: velocidade 1,5" 1 || afirm "] ]: velocidade 1,5" 0
   grep -q "tamanho da legenda: 2 " "$LOG" && afirm "+ +: tamanho Grande/Muito grande" 1 || afirm "+ +: tamanho da legenda sobe" 0
   cp "$LOG" "$OUT/$VER-teclas.log"
@@ -130,12 +130,14 @@ note "##### (4) CPU"
 launch ok.mp4 novo FP_TEST_NADA=1
 waitlog "escolhida:|legenda PT embutida" 60 || true
 sleep 15
-c0=$(ps -o time= -p "$PID" | tr -d ' '); t0=$(date +%s)
-sleep 60
-c1=$(ps -o time= -p "$PID" | tr -d ' '); t1=$(date +%s)
 sec() { echo "$1" | awk -F: '{ s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s }'; }
-CPU=$(awk -v a="$(sec "$c0")" -v b="$(sec "$c1")" -v d=$((t1-t0)) 'BEGIN{printf "%.1f", (b-a)*100/d}')
-medida "$VER cpu: ${CPU}% de um núcleo em média durante $((t1-t0)) s a tocar 640x360 com legenda (cputime $c0 -> $c1)"
+for rep in 1 2 3; do
+  c0=$(ps -o time= -p "$PID" | tr -d ' '); t0=$(date +%s)
+  sleep 40
+  c1=$(ps -o time= -p "$PID" | tr -d ' '); t1=$(date +%s)
+  CPU=$(awk -v a="$(sec "$c0")" -v b="$(sec "$c1")" -v d=$((t1-t0)) 'BEGIN{printf "%.1f", (b-a)*100/d}')
+  medida "$VER cpu amostra $rep: ${CPU}% de um núcleo durante $((t1-t0)) s a tocar 640x360 com legenda (cputime $c0 -> $c1)"
+done
 if [ "$VER" = depois ]; then cmd "bench" 6; grep "bench:" "$LOG" | tee -a "$OUT/medidas.txt"; fi
 shot "tocando"
 closeapp

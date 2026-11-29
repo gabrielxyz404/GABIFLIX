@@ -2407,7 +2407,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let an = (player.audioTrackNames as? [String]) ?? [], ai = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
             log("avstate: volume=\(volume() ?? -1) mudo=\(mutedFrom != nil) velocidade=\(currentRate()) audio=\(player.currentAudioTrackIndex) faixasAudio=\(zip(ai, an).map { "\($0.0):\($0.1)" }) legenda=\(player.currentVideoSubTitleIndex) tamanho=\(subSizeIndex) retomarAtivo=\(resume.active) tempo=\(player.time.intValue) posicaoGuardada=\(savedPosition())")
         case "bench":
-            // mede, neste app e com o VLC de verdade, o que o tick/overlay gastavam antes e gastam agora (µs por chamada)
+            // mede, neste app e com o VLC de verdade, o custo por chamada (µs) do log do tick e do overlay
             let N = 400
             let was = PlayerWindowController.testLog
             PlayerWindowController.testLog = false
@@ -2417,12 +2417,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let eager = usPer { let s = "estado=\(player.state.rawValue) tempo=\(player.time.intValue) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count) faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])"; sink &+= s.count }
             // agora: @autoclosure, nada é montado
             let lazy = usPer { log("estado=\(player.state.rawValue) tempo=\(player.time.intValue) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count) faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])") }
-            // antes: o overlay chamava candForTrack (listas do libvlc) a cada 100 ms; agora pergunta à cache
-            let uncached = usPer { sink &+= candForTrack(Int(player.currentVideoSubTitleIndex)) == nil ? 1 : 2 }
-            let cached = usPer { sink &+= candForTrackCached(Int(player.currentVideoSubTitleIndex)) == nil ? 1 : 2 }
+            let cand = usPer { sink &+= candForTrack(Int(player.currentVideoSubTitleIndex)) == nil ? 1 : 2 }
             let ovl = usPer { overlayTick() }
             PlayerWindowController.testLog = was
-            log(String(format: "bench: N=%d | log do tick: antes %.1f us, agora %.2f us | candForTrack no overlay: antes %.1f us, agora %.2f us | overlayTick completo agora %.1f us (sink %d)", N, eager, lazy, uncached, cached, ovl, sink))
+            log(String(format: "bench: N=%d | log do tick: antes %.1f us, agora %.2f us | candForTrack (overlay, 10x/s) %.2f us | overlayTick completo %.2f us (sink %d)", N, eager, lazy, cand, ovl, sink))
         case "state":
             log("estado: faixa=\(player.currentVideoSubTitleIndex) atraso=\(subDelayMs) vlcDelay=\(player.currentVideoSubTitleDelay) legendas=\(subTracks()) escolhida=\(candForTrack(Int(player.currentVideoSubTitleIndex))?.rank ?? -1)")
         default: break
@@ -2445,21 +2443,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         overlayView = nil
     }
 
-    /** candForTrack consulta as listas de faixas do libvlc; o overlay perguntava isso 10 vezes por segundo para a MESMA faixa. Guarda a resposta por 1 s */
-    private var candCache: (id: Int, cand: SubtitleSync.Cand?, at: Date)? = nil
-    private func candForTrackCached(_ id: Int) -> SubtitleSync.Cand? {
-        let now = Date()
-        if let c = candCache, c.id == id, now.timeIntervalSince(c.at) < 1.0 { return c.cand }
-        let r = candForTrack(id)
-        candCache = (id, r, now)
-        return r
-    }
-
     /** a cada 100 ms: o que mostrar = falas no tempo do leitor menos o atraso (a janela só existe enquanto há texto de uma legenda baixada) */
     private func overlayTick() {
         guard !finished, let win = window else { return }
         var txt: String? = nil
-        if player.isPlaying || player.state == .paused, let c = candForTrackCached(Int(player.currentVideoSubTitleIndex)), let cues = overlayCues[c.rank] {
+        if player.isPlaying || player.state == .paused, let c = candForTrack(Int(player.currentVideoSubTitleIndex)), let cues = overlayCues[c.rank] {
             let t = Int64(player.time.intValue) - Int64(subDelayMs)
             txt = cues.at(t, tolEarlyMs: PlayerWindowController.overlayTolEarlyMs)
         }

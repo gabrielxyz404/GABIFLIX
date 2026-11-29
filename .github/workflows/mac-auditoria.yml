@@ -78,9 +78,13 @@ jobs:
             -metadata:s:a:0 language=eng -metadata:s:a:0 title="English" -metadata:s:a:1 language=por -metadata:s:a:1 title="Portugues" -movflags +faststart dual.mp4
           python3 - <<'PY'
           def t(ms): return '%02d:%02d:%02d,%03d' % (ms//3600000, ms//60000%60, ms//1000%60, ms%1000)
+          frases = ["Não sei o que você está fazendo aqui, é muito tarde.", "Estou aqui porque tudo isso é meu, já até vi.",
+                    "Você não vai conseguir fazer isso sozinho, ele disse.", "Ela foi para casa e não falou mais nada com ninguém.",
+                    "Quando a cidade dormia, ele atravessava a ponte devagar.", "Tudo bem, mas por que você não me contou antes?",
+                    "Eu tenho que ir agora, senão vou perder o último trem.", "O que aconteceu com os outros? Eles já chegaram?"]
           with open('/tmp/qv/legenda.srt', 'w') as f:
               for i in range(60):
-                  f.write('%d\n%s --> %s\nFala de teste %d, não é? Você está aí.\n\n' % (i+1, t(i*5000+500), t(i*5000+3500), i+1))
+                  f.write('%d\n%s --> %s\n%s\n\n' % (i+1, t(i*5000+500), t(i*5000+3500), frases[i % len(frases)]))
           PY
           cd "$GITHUB_WORKSPACE"
           RATE_KBPS=2000 FAIL_AT=900000000 LOG=/tmp/queda.log nohup python3 tools/player/queda.py /tmp/qv 11490 > /tmp/queda.out 2>&1 &
