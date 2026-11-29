@@ -1791,6 +1791,18 @@ public class PlayerActivity extends Activity {
                 refLangs.add(rf.lang);
                 refFut.add(pool.submit((java.util.concurrent.Callable<long[]>) () -> fetchStarts(ru)));
             }
+            // sem referência do hash: os tempos das falas de uma faixa de texto em OUTRO idioma que o próprio MKV traz (lidos só do índice, sem texto, uma conexão, em paralelo
+            // com os downloads). São os tempos do arquivo exato que está tocando: servem de referência como a do hash (SubtitleAlign, as mesmas portas)
+            java.util.concurrent.Future<EmbeddedSubs.Out> embFut = null;
+            if (refFut.isEmpty() && !merged.isEmpty()) {
+                final String eu = url;
+                embFut = pool.submit((java.util.concurrent.Callable<EmbeddedSubs.Out>) () -> {
+                    EmbeddedSubs.Src es = EmbeddedSubs.source(eu);
+                    if (es == null) { EmbeddedSubs.Out o = new EmbeddedSubs.Out(); o.why = "endereço do vídeo não suportado"; return o; }
+                    try { return EmbeddedSubs.foreignStarts(es, () -> false, SystemClock.uptimeMillis() + 12_000L, m -> glog(m)); }
+                    finally { es.close(); }
+                });
+            }
             ArrayList<java.util.concurrent.Callable<SubtitleSync.Cand>> jobs = new ArrayList<>();
             for (int i = 0; i < merged.size(); i++) {
                 final int n = i;
@@ -1811,6 +1823,19 @@ public class PlayerActivity extends Activity {
                     if (st != null && st.length >= 20) { refStarts.add(st); if (refLang.isEmpty()) refLang = refLangs.get(i); }
                 } catch (Exception ignored) {}
             }
+            boolean embRef = false;
+            if (embFut != null) {
+                try {
+                    EmbeddedSubs.Out eo = embFut.get(6, java.util.concurrent.TimeUnit.SECONDS);
+                    if (eo.starts != null && eo.starts.length >= 20) {
+                        refStarts.add(eo.starts);
+                        refLang = eo.lang;
+                        embRef = true;
+                        glog("referência de tempo do próprio arquivo: legenda embutida " + langShort(eo.lang) + " (" + eo.starts.length + " falas lidas do índice em " + eo.ms + " ms)");
+                    } else glog("sem referência embutida: " + eo.why);
+                } catch (Exception e) { glog("sem referência embutida: " + e); }
+            }
+            final boolean fEmbRef = embRef;
             pool.shutdownNow();
             String[] testRefs = getIntent().getStringArrayExtra("gfTestRefs"); // só para os testes: referências de tempo conhecidas (links de legendas)
             if (testRefs != null) for (String tr : testRefs) { long[] st = fetchStarts(tr); if (st != null && st.length >= 20) refStarts.add(st); }
@@ -1823,7 +1848,7 @@ public class PlayerActivity extends Activity {
             int nAligned = ar.aligned;
             glog(lg.toString() + "\n  alinhadas: " + nAligned);
             String refLine;
-            if (ar.refKind.equals("outro idioma")) refLine = "outro idioma (" + langShort(refLang) + ")" + (sr != null && sr.refsAssumed ? ", palpite" : ", do hash") + (nAligned == 0 ? ", nenhuma legenda casou" : "");
+            if (ar.refKind.equals("outro idioma")) refLine = "outro idioma (" + langShort(refLang) + ")" + (fEmbRef ? ", do próprio arquivo" : sr != null && sr.refsAssumed ? ", palpite" : ", do hash") + (nAligned == 0 ? ", nenhuma legenda casou" : "");
             else if (ar.refKind.equals("PT do hash")) refLine = "PT do hash";
             else if (ar.refKind.equals("consenso")) refLine = "nenhuma de tempo; consenso entre " + ar.ptCount + " PT (maior grupo: " + ar.consensusMax + ") escolhe a legenda certa, não alinha";
             else refLine = (sr != null && sr.refsAssumed && !sr.refs.isEmpty()) ? "nenhuma (o addon não confirma o hash: referência de palpite ignorada)"
@@ -1831,7 +1856,7 @@ public class PlayerActivity extends Activity {
 
             if (ar.pieced > 0) refLine += "; " + ar.pieced + " por partes (cortes)";
             if (ar.freeScaled > 0) refLine += "; " + ar.freeScaled + " com escala livre";
-            refTrusted = (ar.refKind.equals("outro idioma") && sr != null && !sr.refsAssumed) || ar.refKind.equals("PT do hash");
+            refTrusted = (ar.refKind.equals("outro idioma") && (fEmbRef || sr != null && !sr.refsAssumed)) || ar.refKind.equals("PT do hash");
             final String fIdLine = idLine, fRefLine = refLine;
             ui.post(() -> { cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs(); });
         }).start();

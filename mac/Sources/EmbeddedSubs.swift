@@ -131,6 +131,9 @@ enum EmbeddedSubs {
         var codec = ""
         var track = ""
         var ms = 0
+        /// só em foreignStarts: início (ms) de cada fala da faixa de OUTRO idioma escolhida, em ordem; nil se não deu
+        var starts: [Int64]? = nil
+        var lang = ""
     }
 
     struct Track {
@@ -225,7 +228,13 @@ enum EmbeddedSubs {
 
     /** Lê a faixa de texto de ordem `ordinal` (entre as faixas de legenda do arquivo, na ordem do arquivo; o VLC lista na mesma ordem); se ela não for
         em português e houver uma única de texto em português, usa essa. cancelled: devolve true para parar; deadline: limite de tempo. */
-    static func extract(source src: EmbByteSource, ordinal: Int, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void) -> Out {
+    /// REFERÊNCIA DE TEMPO BARATA: os inícios das falas da melhor faixa de texto em OUTRO idioma (inglês de preferência), só do índice (Cues), sem ler nenhuma fala.
+    /// São os tempos do arquivo exato que está tocando: servem de referência para alinhar a legenda PT baixada (texto contra texto), como a do hash.
+    static func foreignStarts(source src: EmbByteSource, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void) -> Out {
+        return extract(source: src, ordinal: -1, cancelled: cancelled, deadline: deadline, log: log, startsOnly: true)
+    }
+
+    static func extract(source src: EmbByteSource, ordinal: Int, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void, startsOnly: Bool = false) -> Out {
         var out = Out()
         let t0 = Date()
         func fail(_ why: String) -> Out { out.why = why; out.ms = Int(Date().timeIntervalSince(t0) * 1000); return out }
@@ -310,6 +319,44 @@ enum EmbeddedSubs {
         }
         let subs = tracks.filter { $0.type == 17 }
         if subs.isEmpty { return fail("o arquivo não tem faixas de legenda") }
+        if startsOnly {
+            func isEng(_ t: Track) -> Bool { let l = t.lang.lowercased(); return l == "eng" || l.hasPrefix("en") }
+            let cand = subs.filter { t in
+                let n = t.name.lowercased()
+                return t.isText && !t.isPt && !t.forced && !n.contains("forced") && !n.contains("sign") && !n.contains("song") && !n.contains("commentary")
+            }
+            if cand.isEmpty { return fail("o arquivo não tem legenda de texto em outro idioma") }
+            guard let (cp0, cl0) = cuesAt else { return fail("o MKV não tem índice (Cues)") }
+            if cl0 > 24_000_000 { return fail("o índice do MKV é grande demais para ler só os tempos (\(cl0 >> 20) MB)") }
+            guard let cb0 = readAt(cp0, cl0) else { return fail("não consegui ler o índice do MKV (\(src.failure))") }
+            var ts = [[Int64]](repeating: [], count: cand.count)
+            for (id, p, l) in children(cb0, 0, cb0.count) where id == idCuePoint {
+                var time: Int64 = 0
+                for (cid, ccp, ccl) in children(cb0, p, p + l) {
+                    if cid == idCueTime { time = uint(cb0, ccp, ccl) }
+                    if cid != idCuePos { continue }
+                    for (xid, xp, xl) in children(cb0, ccp, ccp + ccl) where xid == idCueTrack {
+                        let tn = Int(uint(cb0, xp, xl))
+                        for i in 0..<cand.count where cand[i].number == tn && ts[i].count < 400_000 { ts[i].append(time * scaleNs / 1_000_000) }
+                    }
+                }
+            }
+            let mx = ts.map { $0.count }.max() ?? 0
+            var best = -1
+            for i in 0..<cand.count {
+                if ts[i].count < 80 || Double(ts[i].count) < 0.5 * Double(mx) { continue }
+                if best < 0 || (isEng(cand[i]) && !isEng(cand[best])) || (isEng(cand[i]) == isEng(cand[best]) && ts[i].count > ts[best].count) { best = i }
+            }
+            log("EMBUTIDA tempos: faixas de outro idioma \(cand.count), falas no índice \(ts.map { $0.count })")
+            if best < 0 { return fail(mx == 0 ? "o índice do MKV não lista as falas da legenda de outro idioma" : "poucas falas no índice da legenda de outro idioma (\(mx))") }
+            out.starts = ts[best].sorted()
+            out.lang = cand[best].lang
+            out.codec = cand[best].codec
+            out.track = cand[best].name.isEmpty ? cand[best].lang : cand[best].name
+            out.cues = ts[best].count
+            out.ms = Int(Date().timeIntervalSince(t0) * 1000)
+            return out
+        }
         var pick: Track? = ordinal >= 0 && ordinal < subs.count ? subs[ordinal] : nil
         if pick == nil || !(pick!.isPt) {
             let pts = subs.filter { $0.isPt && $0.isText }

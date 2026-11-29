@@ -43,6 +43,9 @@ final class EmbeddedSubs {
         String codec = "";
         String track = "";
         long ms;
+        /** só em foreignStarts: início (ms) de cada fala da faixa de OUTRO idioma escolhida, em ordem; null se não deu */
+        long[] starts;
+        String lang = "";
     }
 
     // ---------------------------------------------------------------- fontes
@@ -262,7 +265,29 @@ final class EmbeddedSubs {
         return out;
     }
 
+    /**
+     * REFERÊNCIA DE TEMPO BARATA: os inícios das falas da melhor faixa de texto em OUTRO idioma que o MKV traz (inglês de preferência), lidos só do índice (Cues),
+     * sem ler nenhuma fala (alguns centenas de KB em pedaços de 128 KB, uma conexão, sem texto). Os tempos são os do arquivo exato que se está tocando; servem
+     * de referência de tempo para alinhar a legenda PT baixada (texto contra texto), como a referência do hash. Out.starts = null e Out.why dizem o porquê quando não dá.
+     */
+    static Out foreignStarts(final Src src, final Cancel cancel, final long deadlineUptime, final Say log) {
+        final Out out = new Out();
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        try {
+            return extract0(src, -1, cancel, deadlineUptime, 1, log, out, t0, true);
+        } catch (Throwable t) {
+            out.starts = null;
+            out.why = "erro ao ler o índice da legenda do vídeo (" + t.getClass().getSimpleName() + ")";
+            out.ms = android.os.SystemClock.uptimeMillis() - t0;
+            return out;
+        }
+    }
+
     private static Out extract0(final Src src, int ordinal, final Cancel cancel, final long deadlineUptime, int workers, final Say log, final Out out, final long t0) {
+        return extract0(src, ordinal, cancel, deadlineUptime, workers, log, out, t0, false);
+    }
+
+    private static Out extract0(final Src src, int ordinal, final Cancel cancel, final long deadlineUptime, int workers, final Say log, final Out out, final long t0, final boolean startsOnly) {
         byte[] b0 = src.read(0, 256 * 1024);
         if (b0 == null) return fail(out, t0, "não consegui ler o começo do arquivo (" + src.failure() + ")");
         Head eh = head(b0, 0);
@@ -346,6 +371,7 @@ final class EmbeddedSubs {
         ArrayList<Track> subs = new ArrayList<>();
         for (Track t : tracks) if (t.type == 17) subs.add(t);
         if (subs.isEmpty()) return fail(out, t0, "o arquivo não tem faixas de legenda");
+        if (startsOnly) return foreignStarts0(src, subs, cuesPos, cuesLen, scaleNs, cancel, deadlineUptime, log, out, t0);
         Track pick = ordinal >= 0 && ordinal < subs.size() ? subs.get(ordinal) : null;
         if (pick == null || !pick.isPt()) {
             ArrayList<Track> pts = new ArrayList<>();
@@ -483,6 +509,71 @@ final class EmbeddedSubs {
         }
         out.srt = sb.toString();
         out.cues = items.size();
+        out.ms = android.os.SystemClock.uptimeMillis() - t0;
+        return out;
+    }
+
+    private static boolean isEng(Track t) { String l = t.lang.toLowerCase(java.util.Locale.ROOT); return l.equals("eng") || l.startsWith("en"); }
+
+    private static Out foreignStarts0(Src src, ArrayList<Track> subs, long cuesPos, long cuesLen, long scaleNs, Cancel cancel, long deadlineUptime, Say log, Out out, long t0) {
+        // candidatas: texto, de outro idioma que não o português, nem "forçada" (só falas estrangeiras) nem de letreiros/canções
+        ArrayList<Track> cand = new ArrayList<>();
+        for (Track t : subs) {
+            String n = t.name.toLowerCase(java.util.Locale.ROOT);
+            if (t.isText() && !t.isPt() && !t.forced && !n.contains("forced") && !n.contains("sign") && !n.contains("song") && !n.contains("commentary")) cand.add(t);
+        }
+        if (cand.isEmpty()) return fail(out, t0, "o arquivo não tem legenda de texto em outro idioma");
+        if (cuesPos < 0) return fail(out, t0, "o MKV não tem índice (Cues)");
+        if (cuesLen > 24_000_000L) return fail(out, t0, "o índice do MKV é grande demais para ler só os tempos (" + (cuesLen >> 20) + " MB)");
+        long[][] ts = new long[cand.size()][];
+        int[] nt = new int[cand.size()];
+        for (int i = 0; i < ts.length; i++) ts[i] = new long[512];
+        Win w = new Win(src);
+        long p = cuesPos, end = cuesPos + cuesLen;
+        while (p < end) {
+            if (cancel.is()) return fail(out, t0, "cancelado");
+            if (android.os.SystemClock.uptimeMillis() > deadlineUptime) return fail(out, t0, "a leitura do índice demorou demais");
+            if (!w.ensure(p, (int) Math.min(16, end - p), 128 * 1024)) return fail(out, t0, "não consegui ler o índice do MKV (" + src.failure() + ")");
+            Head h = head(w.buf, w.at(p));
+            if (h == null) break;
+            long body = p + h.hl;
+            if (h.unknown) break;
+            if (h.id == ID_CUE_POINT && h.size <= 64 * 1024) {
+                if (!w.ensure(body, (int) h.size, 128 * 1024)) return fail(out, t0, "não consegui ler o índice do MKV (" + src.failure() + ")");
+                int bp = w.at(body);
+                long time = 0;
+                for (long[] c : children(w.buf, bp, bp + (int) h.size)) {
+                    if (c[0] == ID_CUE_TIME) time = uint(w.buf, (int) c[1], (int) c[2]);
+                    if (c[0] != ID_CUE_POS) continue;
+                    for (long[] x : children(w.buf, (int) c[1], (int) (c[1] + c[2]))) {
+                        if (x[0] != ID_CUE_TRACK) continue;
+                        int tn = (int) uint(w.buf, (int) x[1], (int) x[2]);
+                        for (int i = 0; i < ts.length; i++) if (cand.get(i).number == tn && nt[i] < 400_000) {
+                            if (nt[i] == ts[i].length) ts[i] = Arrays.copyOf(ts[i], nt[i] * 2);
+                            ts[i][nt[i]++] = time * scaleNs / 1_000_000L;
+                        }
+                    }
+                }
+            }
+            p = body + h.size;
+        }
+        w.buf = new byte[0];
+        // a melhor: a mais cheia; inglês ganha se tiver pelo menos 70% das falas da mais cheia (as outras línguas do mesmo filme têm tempos parecidos, mas o inglês é o mais comum)
+        int best = -1, max = 0;
+        for (int i = 0; i < nt.length; i++) max = Math.max(max, nt[i]);
+        for (int i = 0; i < nt.length; i++) {
+            if (nt[i] < 80 || nt[i] < 0.5 * max) continue;
+            if (best < 0 || isEng(cand.get(i)) && !isEng(cand.get(best)) || isEng(cand.get(i)) == isEng(cand.get(best)) && nt[i] > nt[best]) best = i;
+        }
+        log.on("EMBUTIDA tempos: faixas de outro idioma " + cand.size() + ", falas no índice " + Arrays.toString(nt));
+        if (best < 0) return fail(out, t0, max == 0 ? "o índice do MKV não lista as falas da legenda de outro idioma" : "poucas falas no índice da legenda de outro idioma (" + max + ")");
+        long[] st = Arrays.copyOf(ts[best], nt[best]);
+        Arrays.sort(st);
+        out.starts = st;
+        out.lang = cand.get(best).lang;
+        out.codec = cand.get(best).codec;
+        out.track = cand.get(best).name.isEmpty() ? cand.get(best).lang : cand.get(best).name;
+        out.cues = st.length;
         out.ms = android.os.SystemClock.uptimeMillis() - t0;
         return out;
     }

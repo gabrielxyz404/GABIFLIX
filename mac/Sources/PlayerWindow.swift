@@ -1423,8 +1423,24 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     rgroup.leave()
                 }
             }
+            // sem referência do hash: os tempos de uma faixa de texto em OUTRO idioma que o próprio MKV traz (só do índice, sem texto), em paralelo com os downloads
+            var embOut: EmbeddedSubs.Out? = nil
+            let egroup = DispatchGroup()
+            if refList.isEmpty && !merged.isEmpty {
+                let eu = videoURL
+                egroup.enter()
+                DispatchQueue.global(qos: .utility).async {
+                    if let es = EmbeddedSubs.source(for: eu) {
+                        let o = EmbeddedSubs.foreignStarts(source: es, cancelled: { false }, deadline: Date().addingTimeInterval(12), log: { m in DispatchQueue.main.async { self?.log(m) } })
+                        es.close()
+                        lock.lock(); embOut = o; lock.unlock()
+                    }
+                    egroup.leave()
+                }
+            }
             let ok = PlayerWindowController.fetchAll(merged, dir: dir)
             _ = rgroup.wait(timeout: .now() + 10)
+            _ = egroup.wait(timeout: .now() + 6)
             lock.lock()
             let gotRefs = refResults
             lock.unlock()
@@ -1436,6 +1452,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     if refLang.isEmpty { refLang = refList[i].lang }
                 }
             }
+            var embRef = false
+            lock.lock(); let eo = embOut; lock.unlock()
+            if let eo = eo {
+                if let st = eo.starts, st.count >= 20 {
+                    refStarts.append(st); refLang = eo.lang; embRef = true
+                    self?.log("referência de tempo do próprio arquivo: legenda embutida \(PlayerWindowController.langShort(eo.lang)) (\(st.count) falas lidas do índice em \(eo.ms) ms)")
+                } else { self?.log("sem referência embutida: \(eo.why)") }
+            }
             self?.log("legendas PT válidas: \(ok.count) de \(merged.count); referências baixadas: \(refStarts.count)")
 
             // alinha cada legenda PT à referência (escala x deslocamento)
@@ -1446,13 +1470,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let assumed = sr?.refsAssumed ?? false
             let hasRefs = !(sr?.refs.isEmpty ?? true)
             var refLine: String
-            if ar.refKind == "outro idioma" { refLine = "outro idioma (\(PlayerWindowController.langShort(refLang)))" + (assumed ? ", palpite" : ", do hash") + (nAligned == 0 ? ", nenhuma legenda casou" : "") }
+            if ar.refKind == "outro idioma" { refLine = "outro idioma (\(PlayerWindowController.langShort(refLang)))" + (embRef ? ", do próprio arquivo" : assumed ? ", palpite" : ", do hash") + (nAligned == 0 ? ", nenhuma legenda casou" : "") }
             else if ar.refKind == "PT do hash" { refLine = "PT do hash" }
             else if ar.refKind == "consenso" { refLine = "nenhuma de tempo; consenso entre \(ar.ptCount) PT (maior grupo: \(ar.consensusMax)) escolhe a legenda certa, não alinha" }
             else { refLine = (assumed && hasRefs) ? "nenhuma (o addon não confirma o hash: referência de palpite ignorada)" : hasRefs ? "nenhuma (a referência não baixou)" : "nenhuma" }
             if ar.pieced > 0 { refLine += "; \(ar.pieced) por partes (cortes)" }
             if ar.freeScaled > 0 { refLine += "; \(ar.freeScaled) com escala livre" }
-            let trusted = (ar.refKind == "outro idioma" && !assumed) || ar.refKind == "PT do hash"
+            let trusted = (ar.refKind == "outro idioma" && (embRef || !assumed)) || ar.refKind == "PT do hash"
 
             let fId = idLine, fRef = refLine, fHash = hashLine
             DispatchQueue.main.async {
