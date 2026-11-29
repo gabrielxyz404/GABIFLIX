@@ -88,7 +88,7 @@ class H(BaseHTTPRequestHandler):
             with open(p, 'rb') as f:
                 f.seek(a)
                 while sent < n:
-                    if name != 'ok.mp4' and name not in fired and pos >= FAIL_AT:
+                    if name != 'ok.mp4' and name not in fired and a < FAIL_AT <= pos:   # só a leitura sequencial que ATRAVESSA X (não as sondas ao fim do arquivo)
                         with lock:
                             first = name not in fired
                             if first: fired[name] = time.time()
