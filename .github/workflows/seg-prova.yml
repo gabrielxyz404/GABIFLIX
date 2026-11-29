@@ -109,7 +109,7 @@ jobs:
           export GF_PW=teste1234 GF_OLD=$(cat chaves/antiga.pw)
           tools/assinatura/apksigner.sh sign --ks chaves/terceiro.p12 --ks-key-alias gabiflix --ks-pass env:GF_PW --key-pass env:GF_PW --out apks/errado.apk $U 2>&1 | grep -v "^WARNING" || true
           tools/assinatura/apksigner.sh sign --ks chaves/antiga.jks --ks-key-alias gabiflix --ks-pass env:GF_OLD --key-pass env:GF_OLD --out apks/antigo-por-cima.apk $U 2>&1 | grep -v "^WARNING" || true
-          for a in novo errado antigo-por-cima; do echo "== $a"; tools/assinatura/apksigner.sh verify --verbose --print-certs apks/$a.apk 2>&1 | grep -E "^Verifies|SHA-256|v[123] scheme"; done | tee apks/certs.txt
+          for a in novo errado antigo-por-cima; do echo "== $a"; tools/assinatura/apksigner.sh verify --min-sdk-version 28 --verbose --print-certs apks/$a.apk 2>&1 | grep -E "^Verifies|SHA-256|v[123] scheme"; done | tee apks/certs.txt
           cp linhagem-do-teste.log apks/
       - uses: actions/upload-artifact@v4
         with:
