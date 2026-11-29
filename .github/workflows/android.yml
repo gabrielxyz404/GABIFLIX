@@ -17,10 +17,28 @@ concurrency:
 
 jobs:
   apk:
+    # só a main publica: um workflow_dispatch noutra branch não pode assinar nem publicar nada
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Conferir os segredos de assinatura (sem eles não se publica nada)
+        env:
+          KS: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then
+            echo "::error::faltam os segredos GABIFLIX_KEYSTORE_BASE64 e GABIFLIX_KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions). Sem a chave nova não se publica: a antiga é pública."
+            exit 1
+          fi
+          # o keystore dos segredos tem de ser o da chave NOVA (impressão fixada em tools/assinatura/impressoes.env); falha já, antes de 10 minutos de build
+          source tools/assinatura/impressoes.env
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/conferir.p12" || { echo "::error::GABIFLIX_KEYSTORE_BASE64 não é base64 válido"; exit 1; }
+          FP=$(keytool -list -v -keystore "$RUNNER_TEMP/conferir.p12" -storepass "$PW" -alias gabiflix 2>&1 | grep "SHA256:" | head -1 | sed 's/.*SHA256: //' | tr -d ':' | tr 'A-F' 'a-f')
+          rm -f "$RUNNER_TEMP/conferir.p12"
+          [ "$FP" = "$FRAMEPLAY_CERT_NOVO_SHA256" ] || { echo "::error::o keystore dos segredos tem o certificado '$FP', esperava $FRAMEPLAY_CERT_NOVO_SHA256 (alias gabiflix)"; exit 1; }
+          echo "::notice::keystore dos segredos confere com o certificado novo"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -50,12 +68,27 @@ jobs:
           v=$(python3 tools/versao/nextversion.py body-android.txt body-tv.txt)
           echo "::notice::versão a publicar: $v (build ${{ github.run_number }})"
           echo "GABIFLIX_VERSION_NAME=$v" >> "$GITHUB_ENV"
-      - name: Gerar o APK
+      - name: Gerar o APK (sem assinatura, que vem a seguir com a chave dos segredos)
         env:
           GABIFLIX_VERSION_CODE: ${{ github.run_number }}
+          GABIFLIX_SIGN_EXTERNAL: "1"
+          # destino privado dos relatórios (opcional; vazio = tópico antigo): tools/relatorios/LEIAME.md
+          GABIFLIX_REPORT_URL: ${{ vars.GABIFLIX_REPORT_URL }}
+          GABIFLIX_REPORT_TOKEN: ${{ secrets.GABIFLIX_REPORT_TOKEN }}
         run: |
           set -o pipefail
           gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
+      - name: Assinar com a chave nova + linhagem (rotação v3, quem tem a chave antiga atualiza sem desinstalar)
+        env:
+          GABIFLIX_KEYSTORE_BASE64: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
+          GABIFLIX_KEYSTORE_PASSWORD: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GABIFLIX_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/frameplay.p12"
+          trap 'rm -f "$RUNNER_TEMP/frameplay.p12"' EXIT
+          D=android/app/build/outputs/apk/release
+          ls -la $D
+          tools/assinatura/assinar-release.sh $D/app-release-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin $D/app-release.apk
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |
