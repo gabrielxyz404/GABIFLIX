@@ -35,7 +35,7 @@ rec_s = next((s for s in samples if s[0] > stall_ep and s[1] > stall_pos + 1500)
 final = samples[-1]
 back = None
 if rec_s:
-    win = [s[1] for s in samples if rec_s[0] - 4 <= s[0] <= rec_s[0] + 6 and s[0] > stall_ep + 2]
+    win = [s[1] for s in samples if rec_s[0] <= s[0] <= rec_s[0] + 6]   # depois de retomar: onde o tempo recomeçou (nunca mais atrás do que o ponto em que parou)
     back = stall_pos - min(win) if win else 0
     print('retomou_no_epoch=%.1f latencia_s=%.1f tempo_ao_retomar_ms=%d salto_para_tras_ms=%d' % (rec_s[0], rec_s[0] - stall_ep, rec_s[1], max(0, back)))
 print('tempo_final_ms=%d (%.0f s depois de parar)' % (final[1], final[0] - stall_ep))
