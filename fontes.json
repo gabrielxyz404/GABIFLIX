@@ -1,0 +1,2043 @@
+{
+ "docs": {
+  "https://www.podnapisi.net/robots.txt": {
+   "status": 0,
+   "ms": 111,
+   "head": "URLError(gaierror(-2, 'Name or service not known'))"
+  },
+  "https://www.podnapisi.net/en/about/terms": {
+   "status": 0,
+   "ms": 4164,
+   "head": "URLError(gaierror(-2, 'Name or service not known'))"
+  },
+  "https://opensubtitles.stackoverflow.com/": {
+   "status": 0,
+   "ms": 93,
+   "head": "URLError(gaierror(-2, 'Name or service not known'))"
+  },
+  "https://rest.opensubtitles.org/robots.txt": {
+   "status": 200,
+   "ms": 388,
+   "head": "# As a condition of accessing this website, you agree to abide by the following\n# content signals:\n\n# (a)  If a Content-Signal = yes, you may collect content for the corresponding\n#      use.\n# (b)  If a Content-Signal = no, you may not collect content for the\n#      corresponding use.\n# (c)  If the website operator does not include a Content-Signal for a\n#      corresponding use, the website operator neither grants nor restricts\n#      permission via Content-Signal with respect to the corresponding use.\n\n# The content signals and their meanings are:\n\n# search:   building a search index and providing search results (e.g., returning\n#           hyperlinks and short excerpts from your website's contents). Search does not\n#           include providing AI-generated search summaries.\n# ai-input: inputting content into one or more AI models (e.g., retrieval\n#           augmented generation, grounding, or other real-time taking of content for\n#           generative AI search answers).\n# ai-train: training or fine-tuning AI models.\n# use:      how AI systems may consume the content (immediate, reference, or full).\n\n# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF\n# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT\n# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.\n\n# BEGIN Cloudflare Managed content\n\n\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n\n# Training crawlers\nUser-agent: Amazonbot\nDisallow: /"
+  },
+  "https://opensubtitles-v3.strem.io/manifest.json": {
+   "status": 200,
+   "ms": 87,
+   "head": "{\"id\":\"org.stremio.opensubtitlesv3\",\"version\":\"1.0.0\",\"name\":\"OpenSubtitles v3\",\"description\":\"OpenSubtitles v3 Addon for Stremio\",\"catalogs\":[],\"resources\":[\"subtitles\"],\"types\":[\"movie\",\"series\"],\"idPrefixes\":[\"tt\"],\"logo\":\"http://www.strem.io/images/addons/opensubtitles-logo.png\"}"
+  },
+  "https://api.opensubtitles.com/api/v1/infos/languages": {
+   "status": 200,
+   "ms": 129,
+   "head": "{\"data\":[{\"language_code\":\"ab\",\"language_name\":\"Abkhazian\"},{\"language_code\":\"af\",\"language_name\":\"Afrikaans\"},{\"language_code\":\"sq\",\"language_name\":\"Albanian\"},{\"language_code\":\"am\",\"language_name\":\""
+  },
+  "https://api.subdl.com/api/v1/subtitles?imdb_id=tt0068646&languages=PT": {
+   "status": 403,
+   "ms": 264,
+   "head": "{\"status\":false,\"statusCode\":403,\"error\":\"not_authorized\",\"message\":\"Not Authorized\"}"
+  },
+  "https://sub.wyzie.ru/": {
+   "status": 200,
+   "ms": 794,
+   "head": "<!doctype html>\r\n<html\r\n  lang=\"en\"\r\n  dir=\"ltr\"\r\n  data-wz-lang>\r\n  <head>\r\n    <script>(function(){try{if(!matchMedia(\"(prefers-reduced-motion: reduce)\").matches)document.documentElement.classList.a"
+  }
+ },
+ "manifests": {
+  "https://opensubtitles-v3.strem.io/manifest.json": {
+   "status": 200,
+   "ms": 57,
+   "name": "OpenSubtitles v3",
+   "resources": [
+    "subtitles"
+   ],
+   "types": [
+    "movie",
+    "series"
+   ]
+  },
+  "https://opensubtitlesv3-pro.strem.io/manifest.json": {
+   "status": 0,
+   "ms": 42,
+   "head": "URLError(gaierror(-5, 'No address associated with hostname'))"
+  },
+  "https://subs5.strem.io/manifest.json": {
+   "status": 401,
+   "ms": 1128,
+   "head": "<!doctype html><html lang=\"en\"><head><title>Making sure you&#39;re not a bot!</t"
+  },
+  "https://stremio-subs.vercel.app/manifest.json": {
+   "status": 404,
+   "ms": 681,
+   "name": null,
+   "resources": [],
+   "types": null
+  },
+  "https://sub.wyzie.ru/manifest.json": {
+   "status": 404,
+   "ms": 271,
+   "name": null,
+   "resources": [],
+   "types": null
+  },
+  "https://subsource.stremio.pt/manifest.json": {
+   "status": 0,
+   "ms": 146,
+   "head": "URLError(gaierror(-2, 'Name or service not known'))"
+  },
+  "https://opensubtitles.stremio.ru/manifest.json": {
+   "status": 0,
+   "ms": 180,
+   "head": "URLError(gaierror(-2, 'Name or service not known'))"
+  },
+  "https://subdl.com/stremio/manifest.json": {
+   "status": 404,
+   "ms": 515,
+   "head": "<!DOCTYPE html><html lang=\"en\" dir=\"ltr\" class> <head><meta charset=\"utf-8\"><met"
+  },
+  "https://addon-osv3-open.dexter21767.com/manifest.json": {
+   "status": 0,
+   "ms": 48,
+   "head": "URLError(gaierror(-5, 'No address associated with hostname'))"
+  },
+  "https://subtitles.strem.io/manifest.json": {
+   "status": 200,
+   "ms": 228,
+   "head": "<!DOCTYPE html>\n<head>\n  <link href=\"//fonts.googleapis.com/css?family=Lato:100,"
+  },
+  "https://stremio-addon-subtitles.vercel.app/manifest.json": {
+   "status": 404,
+   "ms": 160,
+   "head": "The deployment could not be found on Vercel.\n\nDEPLOYMENT_NOT_FOUND\n\niad1::xtbbn-"
+  }
+ },
+ "fontes": {
+  "stremio-opensubtitles-v3": {
+   "titulos": 30,
+   "com_pt": 28,
+   "taxa_pt": 0.93,
+   "mediana_ms": 406,
+   "p95_ms": 469,
+   "media_pt_por_titulo": 7.8,
+   "downloads_ok": 28,
+   "status": [
+    200
+   ],
+   "linhas": [
+    {
+     "t": "Night of the Living Dead",
+     "status": 200,
+     "ms": 322,
+     "total": 69,
+     "pt": 10,
+     "langs": [
+      "bul",
+      "cze",
+      "eng",
+      "fin",
+      "fre",
+      "hun",
+      "lav",
+      "pob",
+      "pol",
+      "por",
+      "ron",
+      "slo"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 61328,
+      "ms": 622,
+      "fala": 836,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Dracula",
+     "status": 200,
+     "ms": 454,
+     "total": 86,
+     "pt": 8,
+     "langs": [
+      "ara",
+      "baq",
+      "bul",
+      "cze",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "ger",
+      "heb",
+      "hrv"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 56725,
+      "ms": 620,
+      "fala": 802,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Nosferatu",
+     "status": 200,
+     "ms": 469,
+     "total": 74,
+     "pt": 13,
+     "langs": [
+      "ara",
+      "bos",
+      "cze",
+      "ell",
+      "eng",
+      "est",
+      "fre",
+      "glg",
+      "hrv",
+      "hun",
+      "ita",
+      "nld"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 14023,
+      "ms": 518,
+      "fala": 162,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Sherlock Jr.",
+     "status": 200,
+     "ms": 446,
+     "total": 93,
+     "pt": 10,
+     "langs": [
+      "ara",
+      "ben",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "ger",
+      "heb",
+      "hun",
+      "ind"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 4975,
+      "ms": 360,
+      "fala": 63,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Citizen Kane",
+     "status": 200,
+     "ms": 330,
+     "total": 43,
+     "pt": 4,
+     "langs": [
+      "cze",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "ger",
+      "hrv",
+      "nld",
+      "pob",
+      "ron",
+      "slv",
+      "spa"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 98309,
+      "ms": 811,
+      "fala": 1255,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "12 Angry Men",
+     "status": 200,
+     "ms": 427,
+     "total": 75,
+     "pt": 8,
+     "langs": [
+      "cze",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "ger",
+      "heb",
+      "hrv",
+      "hun",
+      "ita",
+      "nld",
+      "nor"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 122188,
+      "ms": 763,
+      "fala": 1577,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Godfather",
+     "status": 200,
+     "ms": 60,
+     "total": 32,
+     "pt": 4,
+     "langs": [
+      "bul",
+      "cze",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "hrv",
+      "nld",
+      "nor",
+      "pob",
+      "por",
+      "ron"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 127406,
+      "ms": 742,
+      "fala": 1644,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Shawshank Redemption",
+     "status": 200,
+     "ms": 314,
+     "total": 37,
+     "pt": 7,
+     "langs": [
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "heb",
+      "hrv",
+      "nor",
+      "pob",
+      "por",
+      "ron"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 124453,
+      "ms": 68,
+      "fala": 1706,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Matrix",
+     "status": 200,
+     "ms": 58,
+     "total": 26,
+     "pt": 3,
+     "langs": [
+      "dan",
+      "ell",
+      "fin",
+      "fre",
+      "ger",
+      "hrv",
+      "ita",
+      "pob",
+      "por",
+      "rus",
+      "spa",
+      "swe"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 93546,
+      "ms": 646,
+      "fala": 1383,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Fight Club",
+     "status": 200,
+     "ms": 333,
+     "total": 35,
+     "pt": 6,
+     "langs": [
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "ice",
+      "nor",
+      "pob",
+      "por",
+      "rus",
+      "spa",
+      "srp"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 142582,
+      "ms": 704,
+      "fala": 1878,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Spirited Away",
+     "status": 200,
+     "ms": 406,
+     "total": 19,
+     "pt": 1,
+     "langs": [
+      "cze",
+      "dan",
+      "eng",
+      "fin",
+      "fre",
+      "pob",
+      "ron",
+      "spa",
+      "swe"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 40243,
+      "ms": 485,
+      "fala": 575,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Batman Begins",
+     "status": 200,
+     "ms": 332,
+     "total": 51,
+     "pt": 4,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "dan",
+      "eng",
+      "est",
+      "fre",
+      "ger",
+      "heb",
+      "hrv",
+      "ice",
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 59593,
+      "ms": 631,
+      "fala": 769,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Inception",
+     "status": 200,
+     "ms": 74,
+     "total": 80,
+     "pt": 11,
+     "langs": [
+      "alb",
+      "ara",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "heb",
+      "hrv",
+      "hun",
+      "ita"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 125564,
+      "ms": 85,
+      "fala": 1673,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Interstellar",
+     "status": 200,
+     "ms": 428,
+     "total": 98,
+     "pt": 19,
+     "langs": [
+      "ara",
+      "bos",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "hrv",
+      "hun",
+      "kor"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 150162,
+      "ms": 710,
+      "fala": 2024,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Blade Runner 2049",
+     "status": 200,
+     "ms": 428,
+     "total": 96,
+     "pt": 9,
+     "langs": [
+      "ara",
+      "bos",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "heb",
+      "hin"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 73481,
+      "ms": 68,
+      "fala": 1043,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Avengers: Endgame",
+     "status": 200,
+     "ms": 64,
+     "total": 94,
+     "pt": 0,
+     "langs": [
+      "alb",
+      "ara",
+      "ben",
+      "bul",
+      "bur",
+      "cze",
+      "ell",
+      "eng",
+      "glg",
+      "hin",
+      "hrv",
+      "hun"
+     ]
+    },
+    {
+     "t": "Dune",
+     "status": 200,
+     "ms": 57,
+     "total": 95,
+     "pt": 5,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "ger",
+      "heb",
+      "hrv"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 81883,
+      "ms": 602,
+      "fala": 1107,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Oppenheimer",
+     "status": 200,
+     "ms": 457,
+     "total": 96,
+     "pt": 0,
+     "langs": [
+      "alb",
+      "ara",
+      "ben",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "ger",
+      "hrv"
+     ]
+    },
+    {
+     "t": "Gold",
+     "status": 200,
+     "ms": 444,
+     "total": 93,
+     "pt": 6,
+     "langs": [
+      "ara",
+      "bos",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "ger",
+      "heb"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 138798,
+      "ms": 747,
+      "fala": 1759,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Social Network",
+     "status": 200,
+     "ms": 59,
+     "total": 85,
+     "pt": 19,
+     "langs": [
+      "ara",
+      "bos",
+      "bul",
+      "cze",
+      "ell",
+      "eng",
+      "fre",
+      "heb",
+      "hrv",
+      "hun",
+      "ind",
+      "ita"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 182498,
+      "ms": 763,
+      "fala": 2381,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Breaking Bad S01E01",
+     "status": 200,
+     "ms": 410,
+     "total": 89,
+     "pt": 8,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "ell",
+      "eng",
+      "est",
+      "fre",
+      "ger",
+      "heb",
+      "hrv",
+      "hun",
+      "ita"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 45335,
+      "ms": 622,
+      "fala": 653,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Game of Thrones S01E01",
+     "status": 200,
+     "ms": 65,
+     "total": 93,
+     "pt": 10,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "heb",
+      "hrv",
+      "hun",
+      "ind"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 43693,
+      "ms": 75,
+      "fala": 598,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Office S01E01",
+     "status": 200,
+     "ms": 456,
+     "total": 89,
+     "pt": 12,
+     "langs": [
+      "ara",
+      "bos",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "ger",
+      "heb"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 30570,
+      "ms": 496,
+      "fala": 399,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Rick and Morty S01E01",
+     "status": 200,
+     "ms": 526,
+     "total": 95,
+     "pt": 9,
+     "langs": [
+      "ara",
+      "aze",
+      "bos",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "heb",
+      "hrv"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 29636,
+      "ms": 476,
+      "fala": 340,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Planet Earth II S01E01",
+     "status": 200,
+     "ms": 439,
+     "total": 96,
+     "pt": 9,
+     "langs": [
+      "ara",
+      "bos",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "ger",
+      "heb"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 35355,
+      "ms": 464,
+      "fala": 446,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Friends S01E01",
+     "status": 200,
+     "ms": 324,
+     "total": 68,
+     "pt": 7,
+     "langs": [
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fre",
+      "heb",
+      "hrv",
+      "hun",
+      "ita",
+      "nld"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 33800,
+      "ms": 406,
+      "fala": 393,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Chernobyl S01E01",
+     "status": 200,
+     "ms": 68,
+     "total": 96,
+     "pt": 7,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "heb",
+      "hin",
+      "hrv"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 33198,
+      "ms": 506,
+      "fala": 447,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Stranger Things S01E01",
+     "status": 200,
+     "ms": 447,
+     "total": 99,
+     "pt": 16,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "dan",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "ger",
+      "heb",
+      "hrv"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 47181,
+      "ms": 609,
+      "fala": 648,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Life Is Beautiful",
+     "status": 200,
+     "ms": 319,
+     "total": 46,
+     "pt": 5,
+     "langs": [
+      "ara",
+      "bul",
+      "cze",
+      "ell",
+      "eng",
+      "est",
+      "fin",
+      "fre",
+      "heb",
+      "hrv",
+      "hun",
+      "ita"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 53242,
+      "ms": 593,
+      "fala": 637,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Saving Private Ryan",
+     "status": 200,
+     "ms": 444,
+     "total": 50,
+     "pt": 4,
+     "langs": [
+      "bul",
+      "cze",
+      "ell",
+      "eng",
+      "fin",
+      "fre",
+      "ger",
+      "heb",
+      "ind",
+      "ita",
+      "lit",
+      "nld"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 114525,
+      "ms": 776,
+      "fala": 1504,
+      "fmt": "srt"
+     }
+    }
+   ]
+  },
+  "podnapisi": {
+   "titulos": 30,
+   "com_pt": 0,
+   "taxa_pt": 0.0,
+   "mediana_ms": 45,
+   "p95_ms": 5042,
+   "media_pt_por_titulo": 0.0,
+   "downloads_ok": 0,
+   "status": [
+    0
+   ],
+   "linhas": [
+    {
+     "t": "Night of the Living Dead",
+     "status": 0,
+     "ms": 2139,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Dracula",
+     "status": 0,
+     "ms": 7361,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Nosferatu",
+     "status": 0,
+     "ms": 5042,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Sherlock Jr.",
+     "status": 0,
+     "ms": 1981,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Citizen Kane",
+     "status": 0,
+     "ms": 53,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "12 Angry Men",
+     "status": 0,
+     "ms": 3671,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "The Godfather",
+     "status": 0,
+     "ms": 1513,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "The Shawshank Redemption",
+     "status": 0,
+     "ms": 25,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "The Matrix",
+     "status": 0,
+     "ms": 66,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Fight Club",
+     "status": 0,
+     "ms": 20,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Spirited Away",
+     "status": 0,
+     "ms": 20,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Batman Begins",
+     "status": 0,
+     "ms": 49,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Inception",
+     "status": 0,
+     "ms": 1293,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Interstellar",
+     "status": 0,
+     "ms": 42,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Blade Runner 2049",
+     "status": 0,
+     "ms": 43,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Avengers: Endgame",
+     "status": 0,
+     "ms": 22,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Dune",
+     "status": 0,
+     "ms": 30,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Oppenheimer",
+     "status": 0,
+     "ms": 21,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Gold",
+     "status": 0,
+     "ms": 32,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "The Social Network",
+     "status": 0,
+     "ms": 49,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Breaking Bad S01E01",
+     "status": 0,
+     "ms": 28,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Game of Thrones S01E01",
+     "status": 0,
+     "ms": 21,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "The Office S01E01",
+     "status": 0,
+     "ms": 66,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Rick and Morty S01E01",
+     "status": 0,
+     "ms": 23,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Planet Earth II S01E01",
+     "status": 0,
+     "ms": 29,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Friends S01E01",
+     "status": 0,
+     "ms": 113,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Chernobyl S01E01",
+     "status": 0,
+     "ms": 53,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Stranger Things S01E01",
+     "status": 0,
+     "ms": 45,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Life Is Beautiful",
+     "status": 0,
+     "ms": 37,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    },
+    {
+     "t": "Saving Private Ryan",
+     "status": 0,
+     "ms": 31,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "URLError(gaierror(-2, 'Name or service not known'))"
+    }
+   ]
+  },
+  "opensubtitles-rest-legacy": {
+   "titulos": 30,
+   "com_pt": 30,
+   "taxa_pt": 1.0,
+   "mediana_ms": 354,
+   "p95_ms": 394,
+   "media_pt_por_titulo": 14.6,
+   "downloads_ok": 29,
+   "status": [
+    200
+   ],
+   "linhas": [
+    {
+     "t": "Night of the Living Dead",
+     "status": 200,
+     "ms": 378,
+     "total": 9,
+     "pt": 9,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 24489,
+      "ms": 715,
+      "fala": 785,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Dracula",
+     "status": 200,
+     "ms": 354,
+     "total": 2,
+     "pt": 2,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 19412,
+      "ms": 611,
+      "fala": 726,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Nosferatu",
+     "status": 200,
+     "ms": 355,
+     "total": 10,
+     "pt": 10,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 7190,
+      "ms": 413,
+      "fala": 203,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Sherlock Jr.",
+     "status": 200,
+     "ms": 352,
+     "total": 2,
+     "pt": 2,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 2458,
+      "ms": 376,
+      "fala": 65,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Citizen Kane",
+     "status": 200,
+     "ms": 209,
+     "total": 5,
+     "pt": 5,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 48843,
+      "ms": 696,
+      "fala": 1520,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "12 Angry Men",
+     "status": 200,
+     "ms": 327,
+     "total": 7,
+     "pt": 7,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 49146,
+      "ms": 700,
+      "fala": 1593,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Godfather",
+     "status": 200,
+     "ms": 369,
+     "total": 41,
+     "pt": 41,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 48965,
+      "ms": 868,
+      "fala": 1651,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Shawshank Redemption",
+     "status": 200,
+     "ms": 366,
+     "total": 39,
+     "pt": 39,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 51791,
+      "ms": 787,
+      "fala": 1615,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Matrix",
+     "status": 200,
+     "ms": 371,
+     "total": 38,
+     "pt": 38,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 36697,
+      "ms": 915,
+      "fala": 1369,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Fight Club",
+     "status": 200,
+     "ms": 354,
+     "total": 47,
+     "pt": 47,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 66537,
+      "ms": 877,
+      "fala": 2209,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Spirited Away",
+     "status": 200,
+     "ms": 341,
+     "total": 12,
+     "pt": 12,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 22569,
+      "ms": 583,
+      "fala": 0,
+      "fmt": "?"
+     }
+    },
+    {
+     "t": "Batman Begins",
+     "status": 200,
+     "ms": 343,
+     "total": 30,
+     "pt": 30,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 42867,
+      "ms": 762,
+      "fala": 1425,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Inception",
+     "status": 200,
+     "ms": 361,
+     "total": 17,
+     "pt": 17,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 43407,
+      "ms": 811,
+      "fala": 1672,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Interstellar",
+     "status": 200,
+     "ms": 367,
+     "total": 25,
+     "pt": 25,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 55072,
+      "ms": 786,
+      "fala": 1800,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Blade Runner 2049",
+     "status": 200,
+     "ms": 373,
+     "total": 13,
+     "pt": 13,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 30119,
+      "ms": 593,
+      "fala": 1090,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Avengers: Endgame",
+     "status": 200,
+     "ms": 339,
+     "total": 7,
+     "pt": 7,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 52125,
+      "ms": 780,
+      "fala": 1935,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Dune",
+     "status": 200,
+     "ms": 337,
+     "total": 11,
+     "pt": 11,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 31540,
+      "ms": 604,
+      "fala": 1084,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Oppenheimer",
+     "status": 200,
+     "ms": 338,
+     "total": 4,
+     "pt": 4,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 88418,
+      "ms": 920,
+      "fala": 2942,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Gold",
+     "status": 200,
+     "ms": 379,
+     "total": 4,
+     "pt": 4,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 51836,
+      "ms": 777,
+      "fala": 1896,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Social Network",
+     "status": 200,
+     "ms": 374,
+     "total": 12,
+     "pt": 12,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 67158,
+      "ms": 684,
+      "fala": 2383,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Breaking Bad S01E01",
+     "status": 200,
+     "ms": 401,
+     "total": 8,
+     "pt": 8,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 18180,
+      "ms": 596,
+      "fala": 655,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Game of Thrones S01E01",
+     "status": 200,
+     "ms": 394,
+     "total": 27,
+     "pt": 27,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 17642,
+      "ms": 612,
+      "fala": 600,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "The Office S01E01",
+     "status": 200,
+     "ms": 331,
+     "total": 4,
+     "pt": 4,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 11954,
+      "ms": 489,
+      "fala": 351,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Rick and Morty S01E01",
+     "status": 200,
+     "ms": 343,
+     "total": 3,
+     "pt": 3,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 12246,
+      "ms": 719,
+      "fala": 342,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Planet Earth II S01E01",
+     "status": 200,
+     "ms": 371,
+     "total": 4,
+     "pt": 4,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 14347,
+      "ms": 566,
+      "fala": 433,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Friends S01E01",
+     "status": 200,
+     "ms": 347,
+     "total": 7,
+     "pt": 7,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 13232,
+      "ms": 619,
+      "fala": 393,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Chernobyl S01E01",
+     "status": 200,
+     "ms": 342,
+     "total": 4,
+     "pt": 4,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 13618,
+      "ms": 542,
+      "fala": 449,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Stranger Things S01E01",
+     "status": 200,
+     "ms": 353,
+     "total": 7,
+     "pt": 7,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 18771,
+      "ms": 567,
+      "fala": 650,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Life Is Beautiful",
+     "status": 200,
+     "ms": 393,
+     "total": 17,
+     "pt": 17,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 35681,
+      "ms": 626,
+      "fala": 1276,
+      "fmt": "srt"
+     }
+    },
+    {
+     "t": "Saving Private Ryan",
+     "status": 200,
+     "ms": 344,
+     "total": 22,
+     "pt": 22,
+     "langs": [
+      "por"
+     ],
+     "dl": {
+      "status": 200,
+      "bytes": 41946,
+      "ms": 699,
+      "fala": 1506,
+      "fmt": "srt"
+     }
+    }
+   ]
+  },
+  "wyzie": {
+   "titulos": 30,
+   "com_pt": 0,
+   "taxa_pt": 0.0,
+   "mediana_ms": 269,
+   "p95_ms": 308,
+   "media_pt_por_titulo": 0.0,
+   "downloads_ok": 0,
+   "status": [
+    401
+   ],
+   "linhas": [
+    {
+     "t": "Night of the Living Dead",
+     "status": 401,
+     "ms": 278,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Dracula",
+     "status": 401,
+     "ms": 292,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Nosferatu",
+     "status": 401,
+     "ms": 249,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Sherlock Jr.",
+     "status": 401,
+     "ms": 258,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Citizen Kane",
+     "status": 401,
+     "ms": 308,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "12 Angry Men",
+     "status": 401,
+     "ms": 259,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "The Godfather",
+     "status": 401,
+     "ms": 303,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "The Shawshank Redemption",
+     "status": 401,
+     "ms": 288,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "The Matrix",
+     "status": 401,
+     "ms": 269,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Fight Club",
+     "status": 401,
+     "ms": 256,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Spirited Away",
+     "status": 401,
+     "ms": 290,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Batman Begins",
+     "status": 401,
+     "ms": 269,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Inception",
+     "status": 401,
+     "ms": 260,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Interstellar",
+     "status": 401,
+     "ms": 265,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Blade Runner 2049",
+     "status": 401,
+     "ms": 297,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Avengers: Endgame",
+     "status": 401,
+     "ms": 230,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Dune",
+     "status": 401,
+     "ms": 372,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Oppenheimer",
+     "status": 401,
+     "ms": 252,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Gold",
+     "status": 401,
+     "ms": 252,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "The Social Network",
+     "status": 401,
+     "ms": 255,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Breaking Bad S01E01",
+     "status": 401,
+     "ms": 272,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Game of Thrones S01E01",
+     "status": 401,
+     "ms": 296,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "The Office S01E01",
+     "status": 401,
+     "ms": 250,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Rick and Morty S01E01",
+     "status": 401,
+     "ms": 238,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Planet Earth II S01E01",
+     "status": 401,
+     "ms": 283,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Friends S01E01",
+     "status": 401,
+     "ms": 224,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Chernobyl S01E01",
+     "status": 401,
+     "ms": 265,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Stranger Things S01E01",
+     "status": 401,
+     "ms": 302,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Life Is Beautiful",
+     "status": 401,
+     "ms": 254,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    },
+    {
+     "t": "Saving Private Ryan",
+     "status": 401,
+     "ms": 269,
+     "total": 0,
+     "pt": 0,
+     "langs": [],
+     "head": "{\"code\":401,\"message\":\"API key required\",\"details\":\"Include a valid API key as the `key` query parameter. Claim a free k"
+    }
+   ]
+  }
+ }
+}
