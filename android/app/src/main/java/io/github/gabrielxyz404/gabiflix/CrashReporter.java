@@ -40,7 +40,9 @@ import java.util.Locale;
 public final class CrashReporter {
     private CrashReporter() {}
 
-    static final String TOPIC_URL = "https://ntfy.sh/frameplay-crash-7f3k9q2w";
+    /** tópico público antigo: continua a ser usado enquanto o dono não configurar um destino privado (GABIFLIX_REPORT_URL na compilação, ver tools/relatorios/LEIAME.md) */
+    static final String LEGACY_TOPIC_URL = "https://ntfy.sh/frameplay-crash-7f3k9q2w";
+    static final String TOPIC_URL = BuildConfig.REPORT_URL.isEmpty() ? LEGACY_TOPIC_URL : BuildConfig.REPORT_URL;
     private static final int STACK_MAX = 8 * 1024, CRUMBS_MAX = 3 * 1024, PART_MAX = 3600;
 
     private static Context app;
@@ -378,8 +380,7 @@ public final class CrashReporter {
 
     static void analise(final String body) {
         if (app == null) return;
-        final String clean = body.replaceAll("https?://\\S+", "<url>").replaceAll("[A-Za-z0-9_.-]+\\.(mkv|mp4|avi|srt|m4v|webm|ts)\\b", "<arquivo>");
-        final String text = header("ANALISE", proc) + clean;
+        final String text = header("ANALISE", proc) + ReportSanitizer.clean(body);   // (o send() limpa de novo: a limpeza é idempotente)
         if (analiseOff) { android.util.Log.i("GFCrash", "corpo de ANALISE (teste: não enviado):\n" + text); return; }
         Thread th = new Thread(() -> send("ANALISE", text), "gf-analise-report");
         th.setPriority(Thread.MIN_PRIORITY);
@@ -644,8 +645,10 @@ public final class CrashReporter {
     /** POST de texto simples ao tópico; divide em partes de ~3,6 KB (o ntfy transforma mensagens maiores em anexo). true se todas as partes foram aceitas */
     private static boolean send(String kind, String text) { return send(kind, text, "warning"); }
 
-    private static boolean send(String kind, String text, String tag) {
+    private static boolean send(String kind, String rawText, String tag) {
         try {
+            // ponto único de saída: TODO relatório (queda, morte suspeita, memória, análise, eventos, logcat, migalhas) passa pela limpeza antes de sair do aparelho
+            final String text = ReportSanitizer.clean(rawText);
             android.util.Log.i("GFCrash", "corpo de " + kind + ":\n" + text.substring(0, Math.min(text.length(), 15000)));
             byte[] all = text.getBytes(StandardCharsets.UTF_8);
             int parts = Math.max(1, (all.length + PART_MAX - 1) / PART_MAX);
@@ -662,6 +665,7 @@ public final class CrashReporter {
                 c.setRequestProperty("User-Agent", "FramePlay-crash");
                 c.setRequestProperty("Title", "FramePlay " + BuildConfigHelper.versionLabel(app) + " " + kind.replaceAll("[^A-Za-z0-9_ -]", "") + (parts > 1 ? " (" + (p + 1) + "/" + parts + ")" : ""));
                 c.setRequestProperty("Tags", tag);
+                if (!BuildConfig.REPORT_TOKEN.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + BuildConfig.REPORT_TOKEN);   // só escrita (destino privado)
                 try (OutputStream os = c.getOutputStream()) { os.write(chunk); }
                 int code = c.getResponseCode();
                 lastHttp = "HTTP " + code;

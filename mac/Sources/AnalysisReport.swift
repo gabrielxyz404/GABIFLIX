@@ -5,7 +5,14 @@
 import Foundation
 
 enum AnalysisReport {
-    static let topic = "https://ntfy.sh/frameplay-crash-7f3k9q2w"
+    /// tópico público antigo: continua a ser usado enquanto o dono não configurar um destino privado (FRAMEPLAY_REPORT_URL na montagem, ver tools/relatorios/LEIAME.md)
+    static let legacyTopic = "https://ntfy.sh/frameplay-crash-7f3k9q2w"
+    static var topic: String {
+        if let v = Bundle.main.infoDictionary?["FPReportURL"] as? String, v.hasPrefix("https://") { return v }
+        return legacyTopic
+    }
+    /// token só de escrita do destino privado (opcional)
+    private static var reportToken: String { (Bundle.main.infoDictionary?["FPReportToken"] as? String) ?? "" }
     /** registro do app (só nos testes vai a algum lugar) */
     static var log: ((String) -> Void)?
     /** só nos testes (FP_NO_REPORT=1): o relatório vai só para o registro, não para o ntfy */
@@ -45,14 +52,8 @@ enum AnalysisReport {
         return String(format: "outra(%.5f)", scale)
     }
 
-    static func clean(_ s: String) -> String {
-        var t = s
-        if let re = try? NSRegularExpression(pattern: "https?://\\S+") { t = re.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: "<url>") }
-        if let re = try? NSRegularExpression(pattern: "[A-Za-z0-9_.-]+\\.(mkv|mp4|avi|srt|m4v|webm|ts)\\b", options: .caseInsensitive) {
-            t = re.stringByReplacingMatches(in: t, range: NSRange(t.startIndex..., in: t), withTemplate: "<arquivo>")
-        }
-        return t
-    }
+    /// a limpeza é a de ReportSanitizer (a mesma do Android), aplicada aqui e outra vez no envio (post): nada sai sem passar por ela
+    static func clean(_ s: String) -> String { ReportSanitizer.clean(s) }
 
     private static func osLine() -> String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
@@ -148,7 +149,7 @@ enum AnalysisReport {
 
     /** POST de texto simples ao tópico; o ntfy transforma mensagens maiores que ~4 KB em anexo: divide em partes de ~3,6 KB (no máximo 4). true = todas as partes aceitas */
     private static func post(_ text: String, attempt: Int) -> Bool {
-        let all = Array(text.utf8)
+        let all = Array(clean(text).utf8)   // ponto único de saída: o que ficou em fila de versões antigas também passa pela limpeza
         let part = 3600
         let parts = min(4, max(1, (all.count + part - 1) / part))
         for p in 0..<parts {
@@ -160,6 +161,7 @@ enum AnalysisReport {
             req.setValue("FramePlay-crash", forHTTPHeaderField: "User-Agent")
             req.setValue("FramePlay \(appVersion()) ANALISE" + (parts > 1 ? " (\(p + 1)/\(parts))" : ""), forHTTPHeaderField: "Title")
             req.setValue("warning", forHTTPHeaderField: "Tags")
+            if !reportToken.isEmpty { req.setValue("Bearer " + reportToken, forHTTPHeaderField: "Authorization") }
             let sem = DispatchSemaphore(value: 0)
             var code = -1
             var why = ""

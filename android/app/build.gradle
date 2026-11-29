@@ -2,8 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
-def ks = rootProject.file('keystore/gabiflix.jks')
-def ksPass = System.getenv('GABIFLIX_KEYSTORE_PASSWORD') ?: (rootProject.file('keystore/password.txt').exists() ? rootProject.file('keystore/password.txt').text.trim() : null)
+// Assinatura do release: a chave privada NÃO está no repositório. No CI (android.yml) o Gradle gera o APK sem assinatura (GABIFLIX_SIGN_EXTERNAL=1) e
+// tools/assinatura/assinar-release.sh assina com a chave dos segredos do GitHub + a linhagem de rotação (android/keystore/lineage.bin).
+// Fora disso (testes, máquina local) o release sai assinado com a chave de depuração, que serve só para instalar de novo do zero.
+def signExternal = System.getenv('GABIFLIX_SIGN_EXTERNAL') == '1'
 
 android {
     namespace 'io.github.gabrielxyz404.gabiflix'
@@ -13,29 +15,23 @@ android {
         applicationId 'io.github.gabrielxyz404.gabiflix'
         minSdk 24
         targetSdk 34
+        // destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
+        buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
+        buildConfigField 'String', 'REPORT_TOKEN', '"' + (System.getenv('GABIFLIX_REPORT_TOKEN') ?: '') + '"'
         versionCode Integer.parseInt(System.getenv('GABIFLIX_VERSION_CODE') ?: '1')
         versionName System.getenv('GABIFLIX_VERSION_NAME') ?: '1.0'
         // celulares modernos (64 bits) e mais antigos (32 bits)
         ndk { abiFilters(*((System.getenv('GABIFLIX_ABIS') ?: 'arm64-v8a,armeabi-v7a').split(','))) }
     }
 
-    signingConfigs {
-        release {
-            if (ks.exists() && ksPass) {
-                storeFile ks
-                storePassword ksPass
-                keyAlias 'gabiflix'
-                keyPassword ksPass
-            }
-        }
-    }
-
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig((ks.exists() && ksPass) ? signingConfigs.release : signingConfigs.debug)
+            if (!signExternal) signingConfig signingConfigs.debug   // com GABIFLIX_SIGN_EXTERNAL=1 fica sem assinatura (app-release-unsigned.apk)
         }
     }
+
+    buildFeatures { buildConfig true }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

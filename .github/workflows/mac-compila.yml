@@ -23,6 +23,7 @@ jobs:
         run: |
           ./mac/tests/updateparse/run.sh
           ./mac/tests/recovery/run.sh
+          ./mac/tests/sanitizer/run.sh
           ./mac/tests/overlay/run.sh
           ./mac/tests/httpget/run.sh
           python3 mac/tests/nextversion/test.py

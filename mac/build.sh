@@ -81,6 +81,11 @@ if [ "$ORT_OK" = "1" ]; then
   du -sh "$APP/Contents/Frameworks/onnxruntime.framework" "$APP/Contents/Resources/silero_vad.onnx"
 fi
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Info.plist > "$APP/Contents/Info.plist"
+# destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
+if [ -n "${FRAMEPLAY_REPORT_URL:-}" ]; then
+  /usr/libexec/PlistBuddy -c "Add :FPReportURL string $FRAMEPLAY_REPORT_URL" "$APP/Contents/Info.plist"
+  if [ -n "${FRAMEPLAY_REPORT_TOKEN:-}" ]; then /usr/libexec/PlistBuddy -c "Add :FPReportToken string $FRAMEPLAY_REPORT_TOKEN" "$APP/Contents/Info.plist"; fi
+fi
 
 # ícone a partir do ícone do FramePlay
 ICON_SRC=../images/icon_512x512.png

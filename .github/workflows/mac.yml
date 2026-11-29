@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   app:
+    # só a main publica: um workflow_dispatch noutra branch não pode publicar nada
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -25,6 +27,7 @@ jobs:
         run: |
           ./mac/tests/updateparse/run.sh
           ./mac/tests/recovery/run.sh
+          ./mac/tests/sanitizer/run.sh
           python3 mac/tests/nextversion/test.py
       - name: Calcular a versão (a seguinte à da release publicada)
         env:
@@ -47,6 +50,9 @@ jobs:
         env:
           FRAMEPLAY_BUILD: ${{ github.run_number }}
           FRAMEPLAY_REQUIRE_ORT: "1"
+          # destino privado dos relatórios (opcional; vazio = tópico antigo): tools/relatorios/LEIAME.md
+          FRAMEPLAY_REPORT_URL: ${{ vars.GABIFLIX_REPORT_URL }}
+          FRAMEPLAY_REPORT_TOKEN: ${{ secrets.GABIFLIX_REPORT_TOKEN }}
         run: |
           set -o pipefail
           ./mac/build.sh 2>&1 | tee build.log
