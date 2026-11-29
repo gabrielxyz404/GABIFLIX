@@ -73,7 +73,7 @@ jobs:
             keytool -genkeypair -alias gabiflix -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12 -keystore chaves/$n.p12 -storepass teste1234 -keypass teste1234 -dname "CN=$n" 2>&1 | grep -v "^Picked" || true
           done
           keytool -exportcert -rfc -alias gabiflix -keystore chaves/nova.p12 -storepass teste1234 2>/dev/null > chaves/nova.pem
-          tools/assinatura/gerar-linhagem.sh chaves/antiga.jks "$(cat chaves/antiga.pw)" chaves/nova.p12 teste1234 chaves/lineage.bin 2>&1 | grep -v -E "^WARNING|^$" | tee linhagem-do-teste.log
+          tools/assinatura/gerar-linhagem.sh chaves/antiga.jks "$(cat chaves/antiga.pw)" chaves/nova.pem - chaves/lineage.bin 2>&1 | grep -v -E "^WARNING|^$" | tee linhagem-do-teste.log
       - name: APK ANTIGO (vc 3) - Gradle assina com a chave antiga, como era a produção
         env:
           GABIFLIX_ABIS: x86,x86_64
