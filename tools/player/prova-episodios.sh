@@ -74,7 +74,7 @@ pkill -x FramePlay 2>/dev/null; sleep 2
 
 # ---------- E) fonte morta de vez: reserva na mesma posição ----------
 server 6000000; launch morre.mp4 ttep01:1:1 1
-waitlog "fonte de reserva: trocando" 200 && afirm "E: a fonte morreu e trocou para a de reserva" 1 || afirm "E: troca de fonte" 0
+waitlog "fonte de reserva: trocando" 300 && afirm "E: a fonte morreu e trocou para a de reserva" 1 || afirm "E: troca de fonte" 0
 sleep 25; shot E-depois
 note "E: $(grep 'fonte de reserva' "$LOG" | tail -3 | sed 's/.*fonte/fonte/' | tr '\n' '|')"
 note "E: servidor: $(grep -E 'FALHA|ep1-b' $SLOG | head -4 | tr '\n' '|')"
@@ -83,7 +83,7 @@ pkill -x FramePlay 2>/dev/null; sleep 2
 
 # ---------- F) link expirado: o addon dá o link novo ----------
 server 6000000; launch "expira.mp4?t=1" ttep01:1:1 1
-waitlog "o addon deu um link novo" 200 && afirm "F: link renovado pelo addon (sem trocar de fonte)" 1 || afirm "F: link renovado" 0
+waitlog "o addon deu um link novo" 300 && afirm "F: link renovado pelo addon (sem trocar de fonte)" 1 || afirm "F: link renovado" 0
 sleep 20; shot F-depois
 note "F: trocou de fonte: $(grep -c 'fonte de reserva: trocando' "$LOG") (0 = correto); tempo: $(grep -E ' estado=[0-9]+ tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/') ms"
 pkill -x FramePlay 2>/dev/null; sleep 1

@@ -266,7 +266,7 @@ final class PlayerFlow {
 
     /// vale a pena pedir o link de novo ao addon antes de refazer a ligação?
     func shouldRefresh(rebuilds: Int, why: String) -> Bool {
-        return !x.bases.isEmpty && refreshes < PlayerFlow.maxRefresh && (rebuilds >= 2 || why.contains("erro") || why.contains("fechada"))
+        return !x.bases.isEmpty && refreshes < PlayerFlow.maxRefresh && (rebuilds >= 2 || why.contains("erro") || why.contains("fechada") || why.contains("parou"))
     }
 
     /// o link do mesmo arquivo, renovado pelo addon (bloqueia até ~8 s: chamar fora da thread principal); nil = fica o mesmo
