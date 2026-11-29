@@ -22,6 +22,7 @@ jobs:
       - name: Testar o leitor da release (atualizador)
         run: |
           ./mac/tests/updateparse/run.sh
+          ./mac/tests/recovery/run.sh
           python3 mac/tests/nextversion/test.py
       - name: Montar o FramePlay.app
         env:

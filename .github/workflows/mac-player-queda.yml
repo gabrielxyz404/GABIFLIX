@@ -1,0 +1,94 @@
+name: Mac player - quedas de ligação e ecrã acordado (antes e depois, sem publicar)
+
+# Prova no app real (macOS, VLCKit): um servidor local provoca quedas a meio do filme (ligação pendurada, ligação cortada, apagão de 40 s) e mede se o
+# player recupera sozinho e na mesma posição; confere também (pmset -g assertions) que o ecrã é mantido acordado enquanto toca e solto ao pausar/fechar/sair.
+# "antes" = o main de antes desta correção (serve de comparação: não recupera); "depois" = este commit. NÃO publica o app.
+# Resultados nos branches mac-player-queda-out-antes e mac-player-queda-out-depois.
+on:
+  push:
+    branches: [run-mac-player-queda]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-player-queda-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ANTES: 9d981e0535743a5fe420ab1bd00237a57e7b9dc7
+
+jobs:
+  teste:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.versao == 'antes' && env.ANTES || github.sha }}
+      - uses: actions/checkout@v4
+        with:
+          path: tools-novas
+      - name: Ferramentas de prova (as da versão nova, nas duas)
+        run: |
+          rm -rf tools/player; mkdir -p tools; cp -R tools-novas/tools/player tools/player
+      - name: Testes unitários do vigia de quedas (só a versão nova)
+        if: matrix.versao == 'depois'
+        run: ./mac/tests/recovery/run.sh 2>&1 | tee unit.log
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|fatal|No such|cannot find|framework:" build.log | sort -u -k2 | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Vídeo de teste e servidor de quedas
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          mkdir -p /tmp/qv && cd /tmp/qv
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x360:rate=25:duration=300" -f lavfi -i "sine=frequency=440:duration=300" \
+            -c:v libx264 -b:v 800k -g 50 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -shortest -movflags +faststart ok.mp4
+          for n in pendura corta queda; do cp ok.mp4 $n.mp4; done
+          python3 - <<'PY'
+          def t(ms): return '%02d:%02d:%02d,%03d' % (ms//3600000, ms//60000%60, ms//1000%60, ms%1000)
+          with open('/tmp/qv/legenda.srt', 'w') as f:
+              for i in range(60):
+                  f.write('%d\n%s --> %s\nFala de teste %d\n\n' % (i+1, t(i*5000+500), t(i*5000+3500), i+1))
+          PY
+          ls -la /tmp/qv
+          cd "$GITHUB_WORKSPACE"
+          RATE_KBPS=500 FAIL_AT=3000000 OUT_S=40 LOG=/tmp/queda.log nohup python3 tools/player/queda.py /tmp/qv 11490 > /tmp/queda.out 2>&1 &
+          sleep 2
+          curl -s -o /dev/null -w "ok.mp4: %{http_code} %{size_download}\n" -r 0-99 http://127.0.0.1:11490/ok.mp4
+      - name: Prova no app
+        run: |
+          xattr -cr mac/build/FramePlay.app
+          mkdir -p shots
+          chmod +x tools/player/*.sh tools/player/*.py
+          tools/player/prova-queda.sh "$PWD/mac/build/FramePlay.app" "$PWD/shots" ${{ matrix.versao }} 2>&1 | tail -150
+      - name: Resumo
+        if: always()
+        run: |
+          cat shots/*-resultado.txt 2>/dev/null || true
+          cat shots/*-sono.txt 2>/dev/null || true
+          grep -E "OK:|FALHA:" shots/passos.txt 2>/dev/null || true
+      - name: Publicar as fotos e os registros
+        if: always()
+        run: |
+          mkdir -p shots; cp build.log unit.log shots/ 2>/dev/null || true
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:mac-player-queda-out-${{ matrix.versao }}

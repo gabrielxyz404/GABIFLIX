@@ -24,6 +24,7 @@ jobs:
       - name: Testar o leitor da release (atualizador) e o cálculo da versão
         run: |
           ./mac/tests/updateparse/run.sh
+          ./mac/tests/recovery/run.sh
           python3 mac/tests/nextversion/test.py
       - name: Calcular a versão (a seguinte à da release publicada)
         env:

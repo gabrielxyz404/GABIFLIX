@@ -57,7 +57,7 @@ clang -c -fobjc-arc -O2 -target "${FRAMEPLAY_ARCH:-arm64}-apple-macos11.0" shim/
 
 # 2) compila o app
 SWIFT_COMMON=(-O -target "$ARCH-apple-macos11.0"
-  -F "$WORK/fw" -framework VLCKit -framework WebKit -framework Cocoa
+  -F "$WORK/fw" -framework VLCKit -framework WebKit -framework Cocoa -framework IOKit
   -Xlinker -rpath -Xlinker @executable_path/../Frameworks)
 SWIFT_SRCS=(Sources/*.swift Sources/AudioSync/*.swift "$WORK/trycatch.o")
 if [ "$ORT_OK" = "1" ]; then
