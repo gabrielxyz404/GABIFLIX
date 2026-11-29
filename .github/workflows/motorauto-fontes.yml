@@ -1,0 +1,20 @@
+name: Sonda de fontes de legendas
+
+on:
+  push:
+    branches: [run-motorauto-fontes]
+permissions:
+  contents: write
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fontes/probe.py fontes.json 2>&1 | tee fontes.log
+      - if: always()
+        run: |
+          mkdir out && cp fontes.json fontes.log out/ 2>/dev/null || true
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm "fontes"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-fontes-out
