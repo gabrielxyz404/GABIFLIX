@@ -176,6 +176,17 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var lastLength: Int64 = 0
     private var lastReport = Date.distantPast
     private var playingSince = Date.distantFuture
+    // recuperação de quedas (PlayerRecovery.swift) e pausa de propósito
+    private var watchdog = StallWatchdog()
+    /** pausa pedida pelo utilizador (ou pelo painel de falas): o vigia não mexe e o ecrã pode adormecer */
+    private var userPaused = false
+    private var rebuilding = false
+    private var graceUntil = Date.distantPast
+    private var openedAt = Date()
+    private var openRetries = 0
+    private var restoreSnap: TrackSnapshot? = nil
+    private var stallSpinnerOn = false
+    private struct TrackSnapshot { var audio: Int32; var sub: Int32 }
 
     // legendas baixadas (arquivos já em UTF-8) e as que já vinham no vídeo
     private var cands: [SubtitleSync.Cand] = []
@@ -577,13 +588,21 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     // ---------- reprodução ----------
-    private func start() {
-        player.drawable = videoView
+    /** o VLCMedia do filme; startMs > 0 abre já nessa posição (usado ao refazer a ligação depois de uma queda) */
+    private func makeMedia(startMs: Int64 = 0) -> VLCMedia {
         let media = VLCMedia(url: url)
         media.addOption(":network-caching=3000")
         media.addOption(":http-reconnect")
         media.addOption(":sub-language=pob,por,pt")
-        player.media = media
+        if startMs > 0 { media.addOption(":start-time=" + String(format: "%.3f", Double(startMs) / 1000.0)) }
+        return media
+    }
+
+    private func start() {
+        PowerGuard.shared.onLog = { [weak self] in self?.log($0) }
+        player.drawable = videoView
+        openedAt = Date()
+        player.media = makeMedia()
         player.play()
         showControls()
         timer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { [weak self] _ in self?.tick() }
@@ -667,9 +686,15 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if t > 0 { lastTime = t }
         if len > 0 { lastLength = len }
 
+        // o ecrã fica acordado enquanto toca (ou carrega); pausa, erro e fim soltam a asserção
+        PowerGuard.shared.set(!finished && !userPaused && !watchdog.gaveUp && !openFailed
+                              && (rebuilding || state == .playing || state == .buffering || state == .opening))
+        if recoverStep(state: state, t: t, len: len) { return }
+
         switch state {
         case .playing:
-            spinner.isHidden = true
+            if !stallSpinnerOn { spinner.isHidden = true }
+            if let snap = restoreSnap, t > 0 { restoreSnap = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.restoreTracks(snap) } }
             if !startedPlaying {
                 startedPlaying = true
                 playingSince = Date()
@@ -683,15 +708,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             }
         case .buffering, .opening:
             if !startedPlaying { spinner.isHidden = false }
-        case .ended:
-            if startedPlaying { endNow(); return }
-        case .stopped:
-            if startedPlaying && lastLength > 0 && lastTime > lastLength - 8000 { endNow(); return }
         case .error:
-            spinner.isHidden = true
-            message.stringValue = "Não foi possível reproduzir este vídeo.\nVolte e escolha outra fonte."
-            message.isHidden = false
-            showControls()
+            // a meio do filme o vigia refaz a ligação; a mensagem só aparece se não houver mais o que tentar (ou se nunca chegou a tocar)
+            if !startedPlaying && openFailed || watchdog.gaveUp { showFatal() }
         default:
             break
         }
@@ -720,6 +739,119 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if player.isPlaying && Date() > hideAt && controls.alphaValue > 0 {
             setChrome(alpha: 0, animated: true, duration: 0.25)
             NSCursor.setHiddenUntilMouseMoves(true)
+        }
+    }
+
+    // ---------- recuperação de quedas ----------
+    private var openFailed = false
+    private static func playState(_ s: VLCMediaPlayerState) -> PlayState {
+        switch s {
+        case .playing: return .playing
+        case .buffering: return .buffering
+        case .opening: return .opening
+        case .paused: return .paused
+        case .stopped: return .stopped
+        case .ended: return .ended
+        case .error: return .error
+        default: return .other
+        }
+    }
+
+    private func showFatal() {
+        spinner.isHidden = true
+        message.stringValue = startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte."
+                                             : "Não foi possível reproduzir este vídeo.\nVolte e escolha outra fonte."
+        message.isHidden = false
+        showControls()
+    }
+
+    /** Devolve true se o tick deve parar aqui (o filme acabou). Roda a cada ~0,4 s. */
+    private func recoverStep(state: VLCMediaPlayerState, t: Int64, len: Int64) -> Bool {
+        let now = Date()
+        if rebuilding || now < graceUntil {
+            watchdog.reset(now: now.timeIntervalSince1970, timeMs: t)
+            return false
+        }
+        if !startedPlaying {
+            // nunca chegou a tocar: erro ou abertura pendurada -> volta a tentar abrir (no máximo 2 vezes), depois mostra a mensagem
+            let hung = now.timeIntervalSince(openedAt) > 75
+            if (state == .error || hung) && !openFailed {
+                if openRetries < 2 {
+                    openRetries += 1
+                    rebuild(why: state == .error ? "erro ao abrir" : "abertura parada há 75 s", at: savedOpenPosition())
+                } else { openFailed = true; showFatal() }
+            }
+            return false
+        }
+        let act = watchdog.observe(now: now.timeIntervalSince1970, timeMs: t, lengthMs: len, state: PlayerWindowController.playState(state),
+                                   started: startedPlaying, userPaused: userPaused)
+        // roda dos pontos enquanto parado (o vídeo não deve parecer congelado sem explicação)
+        let stalled = watchdog.stalledSeconds(now: now.timeIntervalSince1970)
+        if stalled >= 3 && !userPaused { spinner.isHidden = false; stallSpinnerOn = true }
+        else if stallSpinnerOn { stallSpinnerOn = false; spinner.isHidden = true }
+        switch act {
+        case .none: return false
+        case .finish: endNow(); return true
+        case .resume:
+            log("recuperação 1/3: parado há \(Int(stalled)) s em \(t) ms (estado \(state.rawValue)) -> play")
+            NSLog("FramePlay recuperação 1/3: retomar em %lld ms", t)
+            player.play()
+        case .reseek(let at):
+            log("recuperação 2/3: parado há \(Int(stalled)) s em \(at) ms -> pedir de novo a posição (abre um pedido HTTP novo)")
+            NSLog("FramePlay recuperação 2/3: seek em %lld ms", at)
+            player.time = VLCTime(int: Int32(truncatingIfNeeded: at))
+        case .rebuild(let why, let at):
+            rebuild(why: why, at: at)
+        case .giveUp(let why):
+            log("recuperação: desisto (\(why))")
+            NSLog("FramePlay recuperação: desisto (%@)", why)
+            showFatal()
+        }
+        return false
+    }
+
+    private func savedOpenPosition() -> Int64 {
+        let s = savedPosition()
+        return s > 30000 ? s : 0
+    }
+
+    /** Refaz a ligação: pára o VLC, abre um VLCMedia novo (ligação HTTP nova) já na mesma posição e repõe áudio, legendas e atraso. */
+    private func rebuild(why: String, at posMs: Int64) {
+        guard !rebuilding, !finished else { return }
+        rebuilding = true
+        let n = startedPlaying ? watchdog.rebuilds : openRetries
+        log("recuperação 3/3 (\(n)): refazendo a ligação em \(posMs) ms: \(why)")
+        NSLog("FramePlay recuperação 3/3 (%d): refazer ligação em %lld ms: %@", n, posMs, why)
+        let snap = TrackSnapshot(audio: player.currentAudioTrackIndex, sub: player.currentVideoSubTitleIndex)
+        if startedPlaying { notice("A ligação falhou — a recuperar…", seconds: 6) }
+        player.stop()
+        player.media = makeMedia(startMs: posMs)
+        player.play()
+        rebuilding = false
+        graceUntil = Date().addingTimeInterval(3)
+        openedAt = Date()
+        prevTickTime = -1
+        voutWasUp = false
+        if startedPlaying { restoreSnap = snap; resumeDone = true }
+        userPaused = false
+    }
+
+    /** depois de um refazer: volta a anexar as legendas (os "escravos" do VLC não passam para o VLCMedia novo) e repõe faixa de áudio, legenda e atraso */
+    private func restoreTracks(_ snap: TrackSnapshot) {
+        guard !finished else { return }
+        for c in attached {
+            guard let f = c.file else { continue }
+            let blank = f.deletingLastPathComponent().appendingPathComponent("branco-\(c.rank + 1).srt")
+            if FileManager.default.fileExists(atPath: blank.path) { _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self = self, !self.finished else { return }
+            let audioIds = (self.player.audioTrackIndexes as? [NSNumber])?.map { $0.int32Value } ?? []
+            if audioIds.contains(snap.audio) { self.player.currentAudioTrackIndex = snap.audio }
+            let subIds = (self.player.videoSubTitlesIndexes as? [NSNumber])?.map { $0.int32Value } ?? []
+            if subIds.contains(snap.sub) { self.player.currentVideoSubTitleIndex = snap.sub }
+            self.applySubDelay()
+            self.log("recuperação: faixas repostas (áudio \(snap.audio), legenda \(snap.sub), atraso \(self.subDelayMs) ms)")
         }
     }
 
@@ -761,7 +893,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     @objc private func togglePlay() {
-        if player.isPlaying { player.pause(); reportProgress(force: true) } else { player.play() }
+        if player.isPlaying { userPaused = true; player.pause(); reportProgress(force: true) } else { userPaused = false; player.play() }
         showControls()
     }
 
@@ -1748,7 +1880,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         syncRows = []
         syncValue = nil
         speechTable = nil
-        if speechWasPlaying { speechWasPlaying = false; player.play() }
+        if speechWasPlaying { speechWasPlaying = false; userPaused = false; player.play() }
         window?.makeFirstResponder(overlay)
     }
 
@@ -1797,7 +1929,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         guard let text = active.text else { return }
         let wasPlaying = player.isPlaying
         closePanels()
-        if wasPlaying { player.pause() }
+        if wasPlaying { userPaused = true; player.pause() }
         speechWasPlaying = wasPlaying
         let now = Int64(player.time.intValue)
         let center = now - Int64(subDelayMs) // onde estamos no tempo da legenda
@@ -1898,6 +2030,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             } else {
                 log("snap: main código=\(fpTrySnapshot(player, path as NSString, 192, 0))")
             }
+        case "power": log("sono: segurando=\(PowerGuard.shared.isHeld) pausadoPeloUtilizador=\(userPaused) estado=\(player.state.rawValue) tempo=\(player.time.intValue)")
+        case "watch": log("vigia: degrau=\(watchdog.level) refazeres=\(watchdog.rebuilds) parado=\(Int(watchdog.stalledSeconds(now: Date().timeIntervalSince1970))) s tempo=\(player.time.intValue)")
         case "seek": player.time = VLCTime(int: Int32(truncatingIfNeeded: n)); log("seek: \(n)")
         case "sync": showSyncPanel()
         case "speech":
@@ -2640,6 +2774,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if t > 0 { lastTime = t }
         if ended { lastTime = lastLength }
         if !ended && lastTime > 0 && metaId.isEmpty { UserDefaults.standard.set(Double(lastTime), forKey: positionKey()) }
+        PowerGuard.shared.release()
         player.stop()
         player.drawable = nil
         onFinish?(lastTime, lastLength, ended)

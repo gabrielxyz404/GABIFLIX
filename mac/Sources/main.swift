@@ -225,6 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     func applicationWillTerminate(_ notification: Notification) {
         player?.close() // entrega o progresso antes de sair
+        PowerGuard.shared.release() // nunca deixa o Mac acordado depois de sair
     }
 
     // ---------- menu (Copiar/Colar no login, Navegar, Atualizar, Tela cheia, Sair) ----------
