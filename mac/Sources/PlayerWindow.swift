@@ -184,6 +184,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var watchdog = StallWatchdog()
     /** pausa pedida pelo utilizador (ou pelo painel de falas): o vigia não mexe e o ecrã pode adormecer */
     private var userPaused = false
+    private var pausedOddSince: Date?
     private var rebuilding = false
     private var graceUntil = Date.distantPast
     private var openedAt = Date()
@@ -820,7 +821,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             }
             return false
         }
-        let act = watchdog.observe(now: now.timeIntervalSince1970, timeMs: t, lengthMs: len, state: PlayerWindowController.playState(state),
+        // o VLC fica em "pausado" sozinho quando a ligação morre e o link não volta (ex.: link do debrid expirado, 403): sem a flag do utilizador isso é uma
+        // queda, não uma pausa. Passado um tempo assim, o vigia vê "carregando" e segue a escada de recuperação (o app só pausa com userPaused ligado)
+        var seen = state
+        if state == .paused && !userPaused {
+            if pausedOddSince == nil { pausedOddSince = now }
+            if let p0 = pausedOddSince, now.timeIntervalSince(p0) > 6 { seen = .buffering }
+        } else { pausedOddSince = nil }
+        let act = watchdog.observe(now: now.timeIntervalSince1970, timeMs: t, lengthMs: len, state: PlayerWindowController.playState(seen),
                                    started: startedPlaying, userPaused: userPaused)
         // roda dos pontos enquanto parado (o vídeo não deve parecer congelado sem explicação)
         let stalled = watchdog.stalledSeconds(now: now.timeIntervalSince1970)
