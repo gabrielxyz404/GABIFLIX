@@ -1,0 +1,59 @@
+name: Seg Mac (teste, nunca publica)
+
+# Verificação rápida de que o app do Mac compila (mesma montagem do mac.yml, mas sem testes nem publicação).
+on:
+  push:
+    branches: [seg-mac-run]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seg-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar o leitor da release (atualizador)
+        run: |
+          ./mac/tests/updateparse/run.sh
+          ./mac/tests/recovery/run.sh
+          ./mac/tests/sanitizer/run.sh
+          ./mac/tests/overlay/run.sh
+          ./mac/tests/httpget/run.sh
+          python3 mac/tests/nextversion/test.py
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Conferir a versão no Info.plist
+        run: |
+          v=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" mac/build/FramePlay.app/Contents/Info.plist)
+          b=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" mac/build/FramePlay.app/Contents/Info.plist)
+          echo "::notice::versão=$v build=$b"
+          [ "$v" = "$(tr -d "[:space:]" < mac/VERSION)" ] && [ "$b" = "${{ github.run_number }}" ]
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|fatal|No such|cannot find|framework:" build.log | sort -u -k2 | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Teste da limpeza com o log completo
+        if: always()
+        run: |
+          ./mac/tests/sanitizer/run.sh 2>&1 | tee sanitizer.log
+      - name: Publicar o log
+        if: always()
+        run: |
+          mkdir -p outm && cp sanitizer.log build.log outm/ 2>/dev/null || true
+          cd outm && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm mac
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-prova-out-mac
