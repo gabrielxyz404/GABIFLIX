@@ -1,6 +1,7 @@
 #!/bin/bash
 # Assina o APK de release com a chave NOVA e a linhagem (rotação v3), e confere o resultado.
-# Sem v1 (JAR): o apksig só deixa assinar v1 com linhagem se a chave ANTIGA também assinar, e queremos que ela nunca mais assine. O minSdk é 24, que já lê v2.
+# Só v3: o apksig só deixa assinar v1/v2 com linhagem se a chave ANTIGA também assinar (para os Android < 9, que não conhecem rotação), e queremos que a
+# chave antiga (pública) nunca mais assine nada. Consequência: o APK só instala no Android 9 (API 28) ou mais novo; os Android 7-8 ficam na versão que têm.
 # uso: assinar-release.sh <apk sem assinatura> <keystore novo> <linhagem> <saida.apk>   (senha em GABIFLIX_KEYSTORE_PASSWORD)
 # Falha se o APK sair com outro certificado que não o NOVO fixado em impressoes.env, ou sem a chave antiga na linhagem.
 set -euo pipefail
@@ -12,7 +13,7 @@ source "$HERE/impressoes.env"
 NOVO="${GF_ESPERADO_NOVO:-$FRAMEPLAY_CERT_NOVO_SHA256}"
 ANTIGO="${GF_ESPERADO_ANTIGO:-$FRAMEPLAY_CERT_ANTIGO_SHA256}"
 "$HERE/apksigner.sh" sign --ks "$KS" --ks-key-alias gabiflix --ks-pass env:GABIFLIX_KEYSTORE_PASSWORD --key-pass env:GABIFLIX_KEYSTORE_PASSWORD \
-  --lineage "$LIN" --min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$OUT" "$IN"
+  --lineage "$LIN" --min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true --out "$OUT" "$IN"
 V=$("$HERE/apksigner.sh" verify --verbose --print-certs "$OUT")
 echo "$V" | grep -E "Verifies|Verified using|certificate SHA-256|rotation" || true
 echo "$V" | grep -q "^Verifies" || { echo "::error::o APK assinado não verifica"; exit 1; }
