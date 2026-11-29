@@ -42,12 +42,8 @@ queda() {  # $1 = arquivo, $2 = nome do cenário, $3 = segundos de espera máxim
   for i in $(seq 1 300); do grep -q FALHA "$SLOG" 2>/dev/null && break; sleep 0.5; done
   grep -q FALHA "$SLOG" && note "servidor: $(grep FALHA "$SLOG" | head -1 | cut -c1-120)" || note "o servidor não chegou a falhar"
   sleep 10; cmd "show" 0.5; shot "$2-2-depois-da-falha"
-  local fim=$(( $(date +%s) + $3 ))
-  while [ "$(date +%s)" -lt "$fim" ]; do
-    sleep 5
-    # recuperou? (o tempo anda 12 s depois do ponto em que parou)
-    python3 "$HERE/confere_queda.py" "$LOG" "$SLOG" "$2" > /tmp/conf.txt 2>&1 && break
-  done
+  # o VLC ainda toca ~20 s do que já tinha lido antes de dar pela falta de dados: espera a janela inteira ($3 s depois da falha) e só então mede
+  sleep "$3"
   cmd "show" 0.5; shot "$2-3-depois-da-recuperacao"
   sleep 12; cmd "state" 1; cmd "watch" 1; cmd "power" 1
   grep "estado: faixa" "$LOG" | tail -1 > "$OUT/$VER-$2-faixa-depois.txt"
@@ -61,9 +57,9 @@ queda() {  # $1 = arquivo, $2 = nome do cenário, $3 = segundos de espera máxim
   fi
   pkill -x FramePlay 2>/dev/null; sleep 2
 }
-queda pendura.mp4 pendura 150
-queda corta.mp4 corta 150
-queda queda.mp4 queda 200
+queda pendura.mp4 pendura 75
+queda corta.mp4 corta 60
+queda queda.mp4 queda 120
 
 # ---------------- (2) ecrã acordado ----------------
 launch ok.mp4
