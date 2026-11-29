@@ -2347,6 +2347,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case "power": log("sono: segurando=\(PowerGuard.shared.isHeld) pausadoPeloUtilizador=\(userPaused) estado=\(player.state.rawValue) tempo=\(player.time.intValue)")
         case "watch": log("vigia: degrau=\(watchdog.level) refazeres=\(watchdog.rebuilds) parado=\(Int(watchdog.stalledSeconds(now: Date().timeIntervalSince1970))) s tempo=\(player.time.intValue)")
         case "seek": player.time = VLCTime(int: Int32(truncatingIfNeeded: n)); log("seek: \(n)")
+        case "flowcancel": flowCancel()
+        case "flownow": flowWatchNow()
+        case "flowstate": log("próximo episódio: estado cartão=\(!nextCard.isHidden) resolvido=\(flow.resolved) próximo=\(flow.next?.id ?? "nenhum") trocas=\(flow.switches) url=\(url.absoluteString)")
         case "sync": showSyncPanel()
         case "speech":
             showSyncPanel()
@@ -3163,6 +3166,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func flowAdvance(_ req: FlowRequest) {
         guard !advancing else { return }
         advancing = true
+        switch req {
+        case .next(let id, _, _, _, let src): log("próximo episódio: tocando \(id) (\(src.addon) | \(src.filename))")
+        case .picker(let id): log("próximo episódio: sem fonte igual; abre a janela de fontes de \(id)")
+        case .swap(let src, let pos, let n, _, _): log("fonte de reserva: trocando para \(src.addon) | \(src.filename) em \(pos) ms (troca \(n) de \(PlayerFlow.maxSwitches))")
+        }
         let cb = onAdvance
         onFinish = nil
         // pára o vídeo antes de abrir o seguinte (um player de cada vez)

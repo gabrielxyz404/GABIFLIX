@@ -1,0 +1,64 @@
+name: Mac player - próximo episódio automático e fonte de reserva (sem publicar)
+
+# Prova no app real (macOS, VLCKit) do próximo episódio automático e da fonte de reserva, com tools/player/episodios.py a fazer de addons de fontes e de fichas.
+# Só corre em push para run-pe-mac. NÃO publica o app. Resultado: branch pe-out-mac.
+on:
+  push:
+    branches: [run-pe-mac]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pe-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  teste:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes unitários (vigia de quedas e próximo episódio)
+        run: |
+          ./mac/tests/recovery/run.sh 2>&1 | tee unit.log
+          ./mac/tests/episodeflow/run.sh 2>&1 | tee -a unit.log
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|fatal|No such|cannot find|framework:" build.log | sort -u -k2 | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Vídeo de teste
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          mkdir -p /tmp/qv && cd /tmp/qv
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x360:rate=25:duration=300" -f lavfi -i "sine=frequency=440:duration=300" \
+            -c:v libx264 -b:v 800k -g 50 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -shortest -movflags +faststart ok.mp4
+          ls -la /tmp/qv
+      - name: Prova no app
+        run: |
+          xattr -cr mac/build/FramePlay.app
+          mkdir -p shots
+          chmod +x tools/player/*.sh tools/player/*.py
+          tools/player/prova-episodios.sh "$PWD/mac/build/FramePlay.app" "$PWD/shots" 2>&1 | tail -80
+      - name: Resumo
+        if: always()
+        run: grep -E "OK:|FALHA:|A:|D:|E:|F:|TUDO" shots/passos.txt 2>/dev/null || true
+      - name: Publicar as fotos e os registros
+        if: always()
+        run: |
+          mkdir -p shots; cp build.log unit.log shots/ 2>/dev/null || true
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pe-out-mac

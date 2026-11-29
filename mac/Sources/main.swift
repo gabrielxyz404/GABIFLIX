@@ -213,6 +213,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             // --gf-test-sub <link de uma legenda SRT>: legenda do "site" (sem busca no addon quando o código IMDb é "-")
             var subs: [URL] = []
             if let k = args.firstIndex(of: "--gf-test-sub"), k + 1 < args.count, let su = URL(string: args[k + 1]) { subs.append(su) }
+            // --gf-test-ep <código do vídeo> <addons "nome|endereço,nome|endereço"> <base das fichas> <arquivo da fonte atual> [duração mínima ms]: abre como série, com o
+            // próximo episódio automático e a fonte de reserva ligados (só nos testes)
+            if let e = args.firstIndex(of: "--gf-test-ep"), e + 4 < args.count {
+                let vid = args[e + 1]
+                var x = FlowExtras(json: nil, url: u.absoluteString)
+                for part in args[e + 2].split(separator: ",") {
+                    let kv = part.split(separator: "|", maxSplits: 1).map(String.init)
+                    if kv.count == 2 { x.bases.append((kv[0], kv[1])) }
+                }
+                x.metaBase = args[e + 3]
+                x.src.addon = x.bases.first?.name ?? ""
+                x.src.filename = args[e + 4]
+                x.src.size = 1_073_741_824
+                if e + 5 < args.count, let m = Int64(args[e + 5]) { x.minLenMs = m }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+                    self.openPlayer(url: u, subs: subs, type: "series", id: vid, start: 0, title: "Teste  ·  T1 E1", extra: x)
+                    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+                        guard let p = self?.player, let c = try? String(contentsOfFile: "/tmp/gf-cmd", encoding: .utf8) else { return }
+                        try? FileManager.default.removeItem(atPath: "/tmp/gf-cmd")
+                        for line in c.split(separator: "\n") { p.testCommand(String(line)) }
+                    }
+                }
+                return
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
                 let p = id == "-" ? PlayerWindowController(url: u, subtitles: subs, type: "", id: "", startMs: 0, title: "Filme de teste  ·  T1 E3")
                                   : PlayerWindowController(url: u, subtitles: subs, type: "movie", id: id, startMs: 0)
