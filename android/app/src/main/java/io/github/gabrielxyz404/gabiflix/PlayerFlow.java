@@ -102,8 +102,8 @@ final class PlayerFlow {
 
     private static String nz(String s) { return s == null ? "" : s; }
 
-    boolean cardShown() { return card.isShown(); }
-    boolean onKey(int code, boolean down, int repeat) { return card.isShown() && card.onKey(code, down, repeat); }
+    boolean cardShown() { return card.isUp(); }
+    boolean onKey(int code, boolean down, int repeat) { return card.isUp() && card.onKey(code, down, repeat); }
     void destroy() { destroyed = true; ui.removeCallbacksAndMessages(null); }
     int switches() { return switches; }
     Next next() { return next; }
@@ -173,7 +173,7 @@ final class PlayerFlow {
 
     private final Runnable countdown = new Runnable() {
         @Override public void run() {
-            if (destroyed || !card.isShown()) return;
+            if (destroyed || !card.isUp()) return;
             long now = SystemClock.uptimeMillis();
             if (!a.flowUserPaused()) remainingMs -= now - lastCountTick;
             lastCountTick = now;

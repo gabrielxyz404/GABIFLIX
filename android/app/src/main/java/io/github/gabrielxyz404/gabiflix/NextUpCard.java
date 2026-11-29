@@ -93,7 +93,7 @@ final class NextUpCard extends FrameLayout {
     /** texto de cima: o tempo que falta, ou outra frase (quando é preciso escolher a fonte) */
     void setHead(String s) { head.setText(s); }
 
-    boolean isShown() { return getVisibility() == VISIBLE; }
+    boolean isUp() { return getVisibility() == VISIBLE; }
 
     void show() { sel = 1; paint(); setVisibility(VISIBLE); }
 
