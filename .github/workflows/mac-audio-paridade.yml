@@ -35,7 +35,7 @@ jobs:
       - name: Paridade com o Java (vetores, planos, SRT, DSP) e fuzz
         run: |
           set -o pipefail
-          /tmp/audiotest parity tools/audio-integra/vectors.json tools/mac-audio/expected.txt 2>&1 | tee res/paridade.txt
+          /tmp/audiotest parity tools/audio-integra/vectors.json tools/mac-audio/expected.txt tools/mac-audio/expected-motorauto.txt 2>&1 | tee res/paridade.txt
       - name: Silero em Swift x Python
         if: always()
         run: |

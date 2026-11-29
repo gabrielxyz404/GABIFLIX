@@ -32,6 +32,16 @@ struct AudioSyncHost {
     /** muda o atraso (guardando por legenda se persist) pelo mesmo caminho do ajuste manual */
     var applyDelay: (Int, Bool) -> Void
     var notice: (String) -> Void
+    /** as legendas PT baixadas e ligadas ao player, na ordem do menu */
+    var candidates: () -> [SubtitleSync.Cand]
+    /** chave do atraso guardado de uma legenda baixada (a mesma que delayKey dá quando ela é a ativa) */
+    var keyOfCand: (SubtitleSync.Cand) -> String?
+    /** "Português (Portugal) 2": o nome dela no menu */
+    var labelOf: (SubtitleSync.Cand) -> String
+    /** liga a faixa desta legenda (sem marcar que foi o usuário) e carrega o atraso guardado dela */
+    var switchTo: (SubtitleSync.Cand) -> Bool
+    /** reescreve os tempos da legenda por partes (cortes) e redesenha */
+    var applyPieces: (SubtitleSync.Cand, [AudioSegment]) -> Void
     /** quadros de vídeo perdidos até agora (diagnóstico; -1 se não sabe) */
     var lostFrames: () -> Int
     var debug: () -> String
@@ -246,6 +256,8 @@ final class AudioSyncAuto {
         live.value = nil
         core.parallel = 3
         let o = core.run(url: url, subText: active.text, durMs: durationMs, nowMs: Int(videoTimeMs), currentDelay: d1, maxBytes: AudioSyncCore.noLimit, budgetMs: budgetMs)
+        // o botão só aplica um atraso/escala global: o ajuste por partes é do automático (que reescreve os tempos); aqui continua como antes: avisa e não mexe
+        if o.kind == .fix && o.pieces != nil { o.kind = .refused; o.pieces = nil; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual." }
         log("botão: \(o.note) | \(o.st.summary())")
         let body = AudioSyncCore.reportBody(o, durationMs, "origem=botao_sincronizar\natraso_ao_iniciar_ms=\(d1)\n")
         func tag(_ r: AutoSyncResult) -> AutoSyncResult {
@@ -471,6 +483,17 @@ final class AudioSyncAuto {
                 trigger("início", k, "ignorado: já vista pelo áudio e recusada (vale 3 dias)")
                 return
             }
+            if m[1] == "pc" {
+                if let sg = UserDefaults.standard.string(forKey: AudioSyncAuto.pcPrefix + k).flatMap({ AudioSyncAuto.segsFromString($0) }), saved == 0, h.delayMs() == 0 {
+                    h.applyPieces(cand, sg)
+                    s.mScale = 1.0; s.mOffset = 0; s.lastWritten = 0; s.st = .done; s.nextFollowAt = 0
+                    trigger("início", k, "ignorado: ajuste por partes confiante guardado: reaplicado sem captura")
+                    return
+                }
+                s.st = .off
+                trigger("início", k, "ignorado: ajuste por partes guardado, mas há atraso manual ou ele se perdeu")
+                return
+            }
             let markDelay = Int(m[4]) ?? Int.min
             if saved != markDelay {
                 s.st = .off
@@ -520,10 +543,32 @@ final class AudioSyncAuto {
         live.value = "A ouvir o filme…"
         liveSince = AudioSyncAuto.now()
         let bud = autoBudgetMs
+        // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na fila de trabalho, sem tocar a da tela)
+        let pool = h.candidates()
+        curPool = pool
+        let more = s.attempts > 0 && !s.manualRun && pool.count > 1
+        let manualRun = s.manualRun
         queue.async { [weak self] in
             guard let self = self else { return }
             self.core.parallel = 1
-            let o = self.core.run(url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud)
+            var others: [AudioCandidateScan.Cand] = [], all: [AudioCandidateScan.Cand] = []
+            var activeId = -1
+            if !manualRun {
+                for (i, c) in pool.enumerated() {
+                    guard let ctext = c.text else { continue }
+                    let isActive = c === cand
+                    if isActive { activeId = i }
+                    if isActive && !more { continue }
+                    let cues = AudioCue.parseSrt(ctext)
+                    let v = c.ptVariant >= 0 ? c.ptVariant : AudioPtVariant.detect(c.lang, ctext)
+                    let cc = AudioCandidateScan.Cand(id: i, cues: cues, variant: v, prior: i)
+                    all.append(cc)
+                    if !isActive { others.append(cc) }
+                }
+            }
+            let o: AudioSyncCore.Outcome
+            if more && activeId >= 0 { o = self.core.runMore(url: url, durMs: dur, nowMs: pos, currentDelay: d0, all: all, activeId: activeId, budgetMs: bud) }
+            else { o = self.core.run(url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others) }
             DispatchQueue.main.async { self.finishRun(tok, k, d0, o) }
         }
     }
@@ -566,8 +611,73 @@ final class AudioSyncAuto {
         guard let s = subs[k] else { return }
         if let kk = key, k != kk { return }
         if h.delayMs() != d0 { s.st = .off; log("o usuário mexeu no atraso durante a análise: descartado"); sendReport(o, s, d0, "descartado: o usuário mexeu no atraso durante a análise"); return }
+        applyOutcome(k, s, nil, d0, o, false)
+    }
+
+    private var curPool: [SubtitleSync.Cand] = []
+
+    /**
+     * A legenda ativa foi recusada mas o áudio (já ouvido) confirmou OUTRA legenda PT pelas mesmas portas: liga essa, aplica o ajuste dela e guarda o resultado.
+     * Tudo na thread principal; nenhuma captura nova (o resultado já está pronto).
+     */
+    private func adoptAlt(_ sOld: Sub, _ kOld: String, _ d0: Int, _ o: AudioSyncCore.Outcome) -> Bool {
+        guard let alt = o.alt, alt.id >= 0, alt.id < curPool.count else { return false }
+        let c = curPool[alt.id]
+        guard let k2 = h.keyOfCand(c), k2 != kOld else { return false }
+        if h.savedDelay(k2) != 0 { log("alternativa #\(alt.id) confirmada, mas tem um atraso manual guardado: não troco"); return false }
+        if !h.switchTo(c) { return false }
+        sOld.st = .off
+        mark(kOld, "no", 1.0, 0, 0)
+        let s2: Sub
+        if let e = subs[k2] { s2 = e } else { s2 = Sub(); s2.keySince = AudioSyncAuto.now(); subs[k2] = s2 }
+        let o2 = AudioSyncCore.Outcome()
+        o2.kind = alt.dec.kind == .fix ? .fix : .ok
+        o2.scale = alt.dec.scale; o2.offsetMs = alt.dec.offsetMs; o2.targetDelay = alt.dec.targetDelay; o2.drift = alt.dec.drift; o2.pieces = alt.dec.pieces
+        o2.result = alt.result; o2.note = alt.dec.note; o2.windows = o.windows
+        key = k2; keyNow.value = k2; cur = s2; expectInit = false; editSeenAt = 0; baseSince = AudioSyncAuto.now()
+        let d2 = h.delayMs()
+        log("legenda trocada pelo áudio: #\(alt.id) (" + h.labelOf(c) + ") passa nas portas com as janelas já ouvidas (\(alt.tested) testadas em \(alt.scanMs) ms); a anterior foi recusada")
+        trigger("alternativa-confirmada", k2, "aplicar sem nova captura")
+        h.notice("Mudei para " + h.labelOf(c) + " ✓")
+        applyOutcome(k2, s2, c, d2, o2, true)
+        return true
+    }
+
+    private static func segsToString(_ sg: [AudioSegment]) -> String {
+        return sg.map { "\($0.fromSubMs):\($0.scale):\($0.offsetMs)" }.joined(separator: ";")
+    }
+
+    private static func segsFromString(_ v: String) -> [AudioSegment]? {
+        var out: [AudioSegment] = []
+        for p in v.components(separatedBy: ";") {
+            let q = p.components(separatedBy: ":")
+            guard q.count == 3, let a = Int(q[0]), let b = Double(q[1]), let c = Double(q[2]) else { return nil }
+            out.append(AudioSegment(fromSubMs: a, scale: b, offsetMs: c))
+        }
+        return out.count >= 2 ? out : nil
+    }
+
+    private static let pcPrefix = "audio-sync-pc:"
+
+    /** ajuste por partes (cortes): reescreve os tempos da legenda e deixa o atraso em 0; guardado como "pc" (+ os trechos) para não reanalisar na próxima abertura */
+    private func applyPieced(_ k: String, _ s: Sub, _ c: SubtitleSync.Cand?, _ d0: Int, _ o: AudioSyncCore.Outcome) {
+        guard let c = c, let pcs = o.pieces else { log("por partes: sem legenda ativa para reescrever"); return }
+        h.applyPieces(c, pcs)
+        if d0 != 0 { writeDelay(0, false) }
+        s.mScale = 1.0; s.mOffset = 0; s.lastWritten = h.delayMs()
+        UserDefaults.standard.set(AudioSyncAuto.segsToString(pcs), forKey: AudioSyncAuto.pcPrefix + k)
+        mark(k, "pc", 1.0, 0, 0)
+        s.st = .done; s.attempts = 0; s.manualEdited = false; s.farSeek = false
+        h.notice("Legenda ajustada ✓")
+        log("aplicado por partes: " + AudioSyncAuto.segsToString(pcs) + " (resultado confiante: não será reverificado)")
+        sendReport(o, s, d0, "aplicou_por_partes: \(pcs.count) trechos")
+    }
+
+    /** aplica um resultado (da análise da ativa, ou de uma alternativa já confirmada, alt=true) à legenda de chave k */
+    private func applyOutcome(_ k: String, _ s: Sub, _ candAlt: SubtitleSync.Cand?, _ d0: Int, _ o: AudioSyncCore.Outcome, _ alt: Bool) {
         switch o.kind {
         case .fix:
+            if o.pieces != nil && !s.manualRun { applyPieced(k, s, candAlt ?? h.activeCand(), d0, o); return }
             let scaled = abs(o.scale - 1.0) > 1e-9
             let tNow = h.timeMs()
             if s.manualRun {
@@ -629,6 +739,7 @@ final class AudioSyncAuto {
             if firstCheckOfFilm(k) { h.notice("Legenda confirmada pelo áudio") }   // confirmação silenciosa: só na primeira conferência do filme
             sendReport(o, s, d0, "ja_certa: nao_mexeu")
         case .refused:
+            if !alt && o.alt != nil && adoptAlt(s, k, d0, o) { return }
             mark(k, "no", 1.0, 0, 0)
             log("o áudio não tem certeza: legenda deixada como estava")
             sendReport(o, s, d0, "recusou: manteve" + (s.manualRun ? "_o_manual" : ""))

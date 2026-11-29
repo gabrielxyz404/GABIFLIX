@@ -45,6 +45,10 @@ final class AudioResult {
     /** o motor pede mais áudio: janelas (inicioMs, duracaoMs) */
     var more: [[Int]]? = nil
     var pieceSuspect = false
+    /** ajuste por partes: janelas fortes por trecho, maior incerteza de corte (ms) e se a prova por trecho fecha (AudioAligner.pieceEvidence) */
+    var pieceStrong: [Int] = []
+    var pieceSpanMs = 0
+    var piecesOk = false
     var audioMs = 0
     var rounds = 0
 

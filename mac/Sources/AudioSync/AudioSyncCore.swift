@@ -52,6 +52,70 @@ final class AudioSyncCore {
         var result: AudioResult?
         var windows: [AudioWindow] = []
         var st = Stats()
+        /** ajuste por partes (cortes) a aplicar reescrevendo os tempos; nil = ajuste global */
+        var pieces: [AudioSegment]?
+        /** outra legenda PT que o áudio confirmou quando a ativa foi recusada (ouvir uma vez, testar todas) */
+        var alt: Alt?
+    }
+
+    /** a melhor outra legenda confirmada pelas janelas já capturadas */
+    final class Alt {
+        var id = -1
+        var dec = AudioDecision()
+        var result: AudioResult?
+        var tested = 0
+        var scanMs = 0
+    }
+
+    // ---- janelas já capturadas e passadas pelo VAD (não dependem da legenda): servem a todas as legendas candidatas e às tentativas seguintes
+    private var wcache: [AudioWindow] = []
+    private var wcacheKey = ""
+    private let wcacheLock = NSLock()
+
+    /** o áudio é o mesmo enquanto o filme for o mesmo */
+    func cacheKey(_ url: URL, _ durMs: Int) {
+        let k = url.absoluteString + "|" + String(durMs)
+        wcacheLock.lock(); defer { wcacheLock.unlock() }
+        if k != wcacheKey { wcache = []; wcacheKey = k }
+    }
+
+    private func cachedExact(_ st: Int, _ ln: Int) -> AudioWindow? {
+        wcacheLock.lock(); defer { wcacheLock.unlock() }
+        return wcache.first { $0.startMs == st && $0.durationMs == ln }
+    }
+
+    private func cachePut(_ w: AudioWindow) {
+        wcacheLock.lock(); defer { wcacheLock.unlock() }
+        if wcache.count < 16 && !wcache.contains(where: { $0.startMs == w.startMs && $0.durationMs == w.durationMs }) { wcache.append(w) }
+    }
+
+    func cachedWindows() -> [AudioWindow] {
+        wcacheLock.lock(); defer { wcacheLock.unlock() }
+        return wcache
+    }
+
+    /** testa as outras legendas contra as janelas em cache, uma de cada vez (incremental: pára se cancelado); só devolve uma que passa nas MESMAS portas */
+    private func scanOthers(_ others: [AudioCandidateScan.Cand], _ durMs: Int, _ nowMs: Int, _ P: AudioAligner.Params) -> Alt? {
+        let ws = cachedWindows()
+        if others.isEmpty || ws.isEmpty { return nil }
+        let t0 = AudioSyncCore.nowMs()
+        var rows: [AudioCandidateScan.Row] = []
+        var tested = 0
+        for c in others {
+            if cap.isCancelled { break }
+            let r = AudioCandidateScan.score(c, ws, durMs, nowMs, 0, P)
+            tested += 1
+            rows.append(r)
+            log("legenda alternativa #\(c.id): " + (r.decision?.note ?? "sem resultado") + " (\(r.ms) ms)")
+            Thread.sleep(forTimeInterval: 0.02)   // cede a CPU ao filme entre uma legenda e outra
+        }
+        let b = AudioCandidateScan.best(rows)
+        let ms = AudioSyncCore.nowMs() - t0
+        log("alternativas: \(tested) de \(others.count) testadas em \(ms) ms sobre \(ws.count) janelas já capturadas; escolhida=" + (b == nil ? "nenhuma" : "#\(b!.cand.id)"))
+        guard let bb = b, let d = bb.decision else { return nil }
+        let a = Alt()
+        a.id = bb.cand.id; a.dec = d; a.result = bb.result; a.tested = tested; a.scanMs = ms
+        return a
     }
 
     final class Check {
@@ -253,7 +317,7 @@ final class AudioSyncCore {
         return Int(ts.tv_sec) * 1000 + Int(ts.tv_nsec) / 1_000_000
     }
 
-    private static func nowMs() -> Int { return Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) }
+    static func nowMs() -> Int { return Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) }
 
     /** memória residente do processo, em KB */
     static func rssKb() -> Int {
@@ -332,7 +396,7 @@ final class AudioSyncCore {
      * nowMs: posição do vídeo agora; currentDelay: atraso aplicado agora (a decisão de mexer compara com ele);
      * maxBytes: pula (.skipped) se a leitura estimada das 3 janelas passar disto; noLimit = botão do usuário (nunca pula)
      */
-    func run(url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000) -> Outcome {
+    func run(url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = []) -> Outcome {
         runLock.lock()
         defer { runLock.unlock() }
         setBusy(true)
@@ -342,6 +406,7 @@ final class AudioSyncCore {
         defer { end(o, cpu0, wall0) }
         cap.reset()
         begin(o)
+        cacheKey(url, durMs)
         let cues = AudioCue.parseSrt(subText)
         if AudioSyncCore.countSpeech(cues) < AudioSyncCore.minSpeechCues { o.kind = .refused; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o }
         if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto ou duração desconhecida"; o.msg = "O vídeo é curto (ou a duração ainda é desconhecida) para conferir pelo áudio."; return o }
@@ -383,6 +448,7 @@ final class AudioSyncCore {
         let par = parallel
         let res = AudioSyncSession.analyzeNear(cues, durMs, lenMs, nowMs, 300_000, { st, ln, i, total in
             if self.cap.isCancelled { return nil }
+            if let hit = self.cachedExact(st, ln) { self.statLock.lock(); o.st.windows += 1; self.statLock.unlock(); return hit }   // já ouvida (outra tentativa/legenda): sem captura nem VAD
             slotLock.lock(); let sl = slots[st]; slotLock.unlock()
             self.progress?(i + 1, total)
             if let sl = sl {
@@ -398,6 +464,7 @@ final class AudioSyncCore {
             first = false
             guard let w = self.captureWindow(url, st, ln, o, deadline: deadline - reserveMs) else { failedAt = i + 1; return nil }
             statLock.lock(); o.st.windows += 1; statLock.unlock()
+            self.cachePut(w)
             return w
         }, P, stop: {
             if self.cap.isCancelled { return true }
@@ -445,6 +512,77 @@ final class AudioSyncCore {
         o.result = r
         o.cuts = r.cutsWarning
         AudioSyncCore.fill(o, r, nowMs, currentDelay, P)
+        if o.kind == .refused && !others.isEmpty { o.alt = scanOthers(others, durMs, nowMs, P) }
+        return o
+    }
+
+    /**
+     * Segunda tentativa sem recomeçar do zero (porte de runMore): ouve trechos NOVOS (fora dos já em cache) e testa de novo TODAS as legendas contra todas as janelas já
+     * ouvidas. Mesmas portas; a ativa vence se passar; senão a melhor das outras (alt).
+     */
+    func runMore(url: URL, durMs: Int, nowMs: Int, currentDelay: Int, all: [AudioCandidateScan.Cand], activeId: Int, budgetMs: Int = 285_000) -> Outcome {
+        runLock.lock()
+        defer { runLock.unlock() }
+        setBusy(true)
+        defer { setBusy(false) }
+        let o = Outcome()
+        let cpu0 = AudioSyncCore.threadCpuMs(), wall0 = AudioSyncCore.nowMs()
+        defer { end(o, cpu0, wall0) }
+        cap.reset()
+        begin(o)
+        if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto ou duração desconhecida"; return o }
+        cacheKey(url, durMs)
+        var merged: [AudioCue] = []
+        for c in all { merged.append(contentsOf: c.cues) }
+        let have = cachedWindows().map { $0.startMs }
+        let plan = AudioSyncSession.planFresh(merged, durMs, AudioSyncCore.nWin, AudioSyncCore.winMs, have)
+        let deadline = AudioSyncCore.nowMs() + budgetMs
+        var i = 0
+        for p in plan {
+            if cap.isCancelled { o.kind = .cancelled; o.note = "cancelado"; return o }
+            if i > 0 { Thread.sleep(forTimeInterval: 0.5) }
+            i += 1
+            progress?(i, plan.count)
+            guard let w = captureWindow(url, p[0], p[1], o, deadline: deadline - 12_000) else {
+                o.kind = cap.isCancelled ? .cancelled : .error
+                o.note = "captura da janela \(i) falhou: \(lastCapFail)"
+                o.msg = "Não consegui ouvir o áudio do filme (\(lastCapFail))."
+                return o
+            }
+            o.st.windows += 1
+            cachePut(w)
+        }
+        let P = AudioAligner.Params()
+        let ws = cachedWindows()
+        var rows: [AudioCandidateScan.Row] = []
+        for c in all {
+            if cap.isCancelled { o.kind = .cancelled; o.note = "cancelado"; return o }
+            let r = AudioCandidateScan.score(c, ws, durMs, nowMs, c.id == activeId ? currentDelay : 0, P)
+            rows.append(r)
+            log("segunda tentativa, legenda #\(c.id)" + (c.id == activeId ? " (ativa)" : "") + ": " + (r.decision?.note ?? "sem resultado") + " (\(r.ms) ms)")
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        o.windows = ws
+        let act = rows.first { $0.cand.id == activeId }
+        var chosen = AudioCandidateScan.best(rows)
+        if let a = act, let d = a.decision, d.kind != .refused { chosen = a }
+        guard let b = chosen else {
+            o.kind = .refused
+            o.result = act?.result
+            o.note = "nenhuma das \(all.count) legendas PT passou nas portas com \(ws.count) janelas"
+            o.msg = "Sem confiança: o áudio não confirma nenhuma das legendas."
+            return o
+        }
+        o.result = b.result
+        let tmp = Outcome()
+        AudioSyncCore.fill(tmp, b.result!, nowMs, b.cand.id == activeId ? currentDelay : 0, P)
+        o.kind = tmp.kind; o.note = tmp.note; o.msg = tmp.msg; o.scale = tmp.scale; o.offsetMs = tmp.offsetMs; o.targetDelay = tmp.targetDelay; o.drift = tmp.drift; o.pieces = tmp.pieces
+        if b.cand.id != activeId {
+            let a = Alt()
+            a.id = b.cand.id; a.dec = b.decision ?? AudioDecision(); a.result = b.result; a.tested = rows.count
+            o.alt = a
+            o.kind = .refused   // para a ativa continua recusada; quem chama troca para a alternativa
+        }
         return o
     }
 
@@ -467,23 +605,17 @@ final class AudioSyncCore {
         return b + extra
     }
 
-    /** transforma o resultado do alinhador em decisão: mexer só se aceito e se o atraso certo difere do atual por mais que a banda morta */
+    /** transforma o resultado do alinhador em decisão (a regra está em AudioDecision, a mesma da bancada): mexer só se aceito e se o atraso certo difere do atual por mais que a banda morta */
     static func fill(_ o: Outcome, _ r: AudioResult, _ nowMs: Int, _ currentDelay: Int, _ P: AudioAligner.Params) {
-        o.note = String(format: "%@ z=%.1f janelas=%d/%d%@", r.accepted ? "aceita" : "recusada", r.z, r.winsAgree, r.winsValid,
-                        r.accepted ? "" : " (" + r.reason.trimmingCharacters(in: .whitespaces) + ")")
-        if !r.accepted { o.kind = .refused; o.msg = "Sem confiança: o áudio não confirma esta legenda (pode ser de outra versão do filme)."; return }
-        if let sg = r.segments, sg.count > 1 { o.kind = .refused; o.note += " por partes: não aplico"; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual."; return }
-        let a = r.scale, off = r.rawOffsetMs
-        o.scale = a
-        o.offsetMs = off
-        o.drift = r.driftScale
-        let cue = (Double(nowMs) - off) / a                 // fala da legenda que aparece agora
-        var target = (a - 1.0) * cue + off                  // atraso que a deixa no tempo certo agora
-        target = max(-600_000, min(600_000, target))
-        o.targetDelay = jround(target / 10.0) * 10
-        let scaled = abs(a - 1.0) > 1e-9
-        o.kind = (scaled || abs(Double(o.targetDelay - currentDelay)) >= P.deadbandMs) ? .fix : .ok
-        o.note += String(format: " escala=%.5f deslocamento=%.0f ms", a, off) + (r.driftScale ? " (deriva provada pelas janelas)" : "")
+        let d = AudioDecision.of(r, nowMs, currentDelay, P)
+        o.note = d.note
+        o.msg = d.msg
+        o.kind = d.kind == .fix ? .fix : d.kind == .ok ? .ok : .refused
+        o.scale = d.scale
+        o.offsetMs = d.offsetMs
+        o.targetDelay = d.targetDelay
+        o.drift = d.drift
+        o.pieces = d.pieces
     }
 
     // ---------------------------------------------------------------- reverificação
@@ -569,6 +701,7 @@ final class AudioSyncCore {
         // o modelo atual, em tempo de legenda, na posição: o atraso certo agora vem do novo deslocamento
         let curDelay = jround((scale - 1.0) * ((Double(posMs) - offsetMs) / scale) + offsetMs)
         AudioSyncCore.fill(o, r, posMs, curDelay, P)
+        if o.kind == .fix && o.pieces != nil { o.kind = .refused; o.pieces = nil }   // a reverificação nunca aplica por partes
         return o
     }
 }

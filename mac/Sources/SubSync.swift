@@ -21,6 +21,9 @@ enum SubtitleSync {
         var manualMs = 0
         var score = 0.0
         var rel = ""                     // nome da release da legenda (arquivo + release + grupo + formato, do addon)
+        var lang = ""                    // etiqueta de idioma do addon (por, pob, pt-br, pt-pt...)
+        var rawText: String? = nil       // texto como veio (antes de qualquer reescrita por partes feita pelo áudio)
+        var ptVariant = -1               // AudioPtVariant.pt / br / unknown (-1 = ainda não calculado)
         var group = -1                   // grupo de consenso (legendas PT com os mesmos tempos); -1 = não calculado
         var groupSize = 0
         var consensus = false            // escolhida por consenso (não alinhada: não há referência de tempo)
@@ -277,9 +280,12 @@ enum SubtitleSync {
     static func rank(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) -> [Cand] {
         var good: [Cand] = [], rest: [Cand] = []
         for c in all { if c.aligned || c.refSelf { good.append(c) } else { rest.append(c) } }
+        for c in all where c.ptVariant < 0 { c.ptVariant = AudioPtVariant.detect(c.lang, c.text) }
         good = SubtitleAlign.stableSorted(good) { a, b in
             if a.refSelf != b.refSelf { return a.refSelf }              // a PT do hash usada como referência vem primeiro
             if a.partial != b.partial { return !a.partial }              // as que cobrem só parte do vídeo (CD1/CD2) vão depois
+            // notas de alinhamento quase iguais: PT-PT antes de PT-BR (só desempata entre legendas que já passaram na validação)
+            if abs(a.alignScore - b.alignScore) < 0.03 && variantTier(a) != variantTier(b) { return variantTier(a) < variantTier(b) }
             if a.alignScore != b.alignScore { return a.alignScore > b.alignScore }
             return a.rank < b.rank
         }
@@ -289,7 +295,7 @@ enum SubtitleSync {
             out.append(contentsOf: cons)
             rest.removeAll { c in cons.contains { $0 === c } }
         }
-        out.append(contentsOf: rankHeuristic(rest, len, lg))
+        out.append(contentsOf: rankHeuristic(rest, len, videoName, lg))
         // forçadas/incompletas nunca vão na frente das outras (ficam no menu, no fim)
         var full: [Cand] = [], thin: [Cand] = []
         for c in out { if c.sparse && !c.refSelf { thin.append(c) } else { full.append(c) } }
@@ -371,7 +377,23 @@ enum SubtitleSync {
         return out
     }
 
-    private static func rankHeuristic(_ all: [Cand], _ len: Int64, _ lg: StrBuf) -> [Cand] {
+    /// 0 = PT-PT, 1 = PT-BR ou desconhecida: só serve para ordenar
+    static func variantTier(_ c: Cand) -> Int { return c.ptVariant == AudioPtVariant.pt ? 0 : 1 }
+
+    /// 0,02 se o nome da legenda indica uma taxa de quadros (25 fps / PAL) que o nome do vídeo (BluRay/WEB = 23,976) contradiz, ou o contrário; só ordena
+    static func fpsPenalty(_ videoName: String?, _ subName: String?) -> Double {
+        guard let vn = videoName, let sn = subName else { return 0 }
+        let v = vn.lowercased(), s = sn.lowercased()
+        let sub25 = s.contains("25fps") || s.contains("25.000") || s.contains("pal") || s.contains("25 fps")
+        let sub23 = s.contains("23.976") || s.contains("23976") || s.contains("23,976") || s.contains("24fps")
+        let vid25 = v.contains("25fps") || v.contains("pal") || v.contains("hdtv")
+        let vid23 = v.contains("bluray") || v.contains("blu-ray") || v.contains("brrip") || v.contains("bdrip") || v.contains("web") || v.contains("23.976") || v.contains("remux")
+        if sub25 && vid23 && !vid25 { return 0.02 }
+        if sub23 && vid25 && !vid23 { return 0.02 }
+        return 0
+    }
+
+    private static func rankHeuristic(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) -> [Cand] {
         let sorted = SubtitleAlign.stableSorted(all) { $0.rank < $1.rank }
         if len <= 0 || sorted.isEmpty { return sorted }
 
@@ -425,7 +447,9 @@ enum SubtitleSync {
                 let d = ref > 0 ? abs(Double(c.lastMs) / Double(ref) - 1) : abs(Double(c.lastMs) / Double(len) - 0.93)
                 fit = min(0.3, max(0, d - 0.005))
             }
+            // só ordena (nenhuma porta muda): parecença do nome da release, taxa de quadros que o nome sugere, e PT-PT antes de PT-BR
             c.score = fit + 0.01 * Double(c.rank) + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0)
+                - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * Double(variantTier(c))
             lg.a("\n  #\(c.rank) fim=\(c.lastMs)ms hash=\(c.hashMatch) corrigida=\(c.fixed) nota=" + f4(c.score))
         }
         return SubtitleAlign.stableSorted(use) { $0.score < $1.score }

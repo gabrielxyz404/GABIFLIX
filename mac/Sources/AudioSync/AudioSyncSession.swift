@@ -298,6 +298,19 @@ final class AudioSyncSession {
             }
             r = ses.solve()
         }
+        // cortes: o alinhador viu trechos com deslocamentos diferentes mas o ponto do corte ainda é incerto (ou falta prova num trecho): captura as janelas curtas que ele
+        // pede dentro do intervalo incerto (bisseção) e resolve de novo; poucas rodadas e poucas janelas
+        var cutRounds = 0
+        while r.cutsWarning && !r.piecesOk, let more = r.more, !more.isEmpty, cutRounds < 5, ses.windowCount < P.maxDriftWindows + 6 {
+            cutRounds += 1
+            let total = ses.windowCount + more.count
+            for p in more {
+                guard let w = src(p[0], p[1], ses.windowCount, total) else { return nil }
+                ses.addWindow(w)
+                all.append(w)
+            }
+            r = ses.solve()
+        }
         r.windows = ses.windowCount
         // plano B: o motor de ANTES (3 janelas densas, uma resolução, sem prova de deriva) quando o ajuste de todas as janelas não passou, ou quando achou uma escala
         // de fps comum (25/23,976 etc.) sem ser deriva provada: o resultado nunca é pior que o do motor anterior
@@ -321,6 +334,95 @@ final class AudioSyncSession {
         used = all
         return r
     }
+
+    /** densidade de fala (s de fala da legenda por s de janela) de uma janela, contando as falas pelo tempo da legenda como está */
+    static func density(_ cues: [AudioCue], _ w: AudioWindow) -> Double {
+        let a = w.startMs, b = w.startMs + w.durationMs
+        var sp = 0.0
+        for c in cues where c.speech {
+            let e = c.speechEnd(true)
+            let lo = max(a, c.startMs), hi = min(b, e)
+            if hi > lo { sp += Double(hi - lo) }
+        }
+        return sp / Double(max(1, b - a))
+    }
+
+    /** "Ouvir uma vez, testar todas": resolve UMA legenda contra janelas já capturadas (porte de solveCached); nil se não há janelas */
+    static func solveCached(_ cues: [AudioCue], _ cached: [AudioWindow], _ durMs: Int, _ P: AudioAligner.Params, _ dense: Int) -> AudioResult? {
+        if cached.isEmpty { return nil }
+        let ses = AudioSyncSession(cues: cues, mediaDurationMs: durMs, params: P)
+        let dn = cached.map { density(cues, $0) }
+        var ord = Array(0..<cached.count)
+        // ordem estável por densidade decrescente (o sort do Java é estável)
+        ord = ord.enumerated().sorted { (x, y) -> Bool in
+            if dn[x.element] != dn[y.element] { return dn[x.element] > dn[y.element] }
+            return x.element < y.element
+        }.map { $0.element }
+        let cap = min(cached.count, max(P.maxDriftWindows, 3))
+        for i in 0..<cap { ses.addWindow(cached[ord[i]]) }
+        var r = ses.solve()
+        r.windows = ses.windowCount
+        let all = ses.allWindows
+        if dense > 0 && all.count >= dense && (!r.accepted || (!r.driftScale && abs(r.scale - 1.0) > 1e-9)) {
+            var L = AudioAligner.Params()
+            L.legacy = true
+            let bs = AudioSyncSession(cues: cues, mediaDurationMs: durMs, params: L)
+            for i in 0..<dense { bs.addWindow(all[i]) }
+            let b = bs.solve()
+            if b.accepted && AudioAligner.verifyModel(cues, all, b.scale, b.rawOffsetMs, P) {
+                let agree = r.accepted && abs(b.scale - r.scale) < 1e-6 && abs(b.rawOffsetMs - r.rawOffsetMs) < 400
+                if !agree {
+                    b.planB = true
+                    b.windows = all.count
+                    b.driftNote = "plano B: motor anterior sobre as \(dense) janelas de maior densidade"
+                    b.wins = r.wins
+                    r = b
+                }
+            }
+        }
+        return r
+    }
+
+    /** janelas NOVAS para uma segunda tentativa (porte de planFresh): maior densidade de fala, longe das já ouvidas e entre si */
+    static func planFresh(_ cues: [AudioCue], _ durMs: Int, _ n: Int, _ lenMs: Int, _ haveStarts: [Int]) -> [[Int]] {
+        let bin = 5000
+        let nb = durMs / bin + 1
+        var sp = [Double](repeating: 0, count: nb)
+        for c in cues where c.speech {
+            let e = c.speechEnd(true)
+            var t = c.startMs
+            while t < e && t < durMs { sp[t / bin] += Double(min(bin, e - t)) / Double(bin); t += bin }
+        }
+        let wb = lenMs / bin
+        var pre = [Double](repeating: 0, count: nb + 1)
+        for i in 0..<nb { pre[i + 1] = pre[i] + sp[i] }
+        let lo = max(0, durMs / 25), hi = durMs - durMs / 25
+        var out: [[Int]] = []
+        var taken = haveStarts
+        for _ in 0..<n {
+            var best = -1.0
+            var bi = -1
+            var i = lo / bin
+            while (i + wb) * bin <= hi && i + wb <= nb {
+                let st = i * bin
+                var clash = false
+                for t in taken where abs(st - t) < lenMs + bin { clash = true; break }
+                if !clash {
+                    let d = (pre[i + wb] - pre[i]) / Double(wb)
+                    if d > best { best = d; bi = i }
+                }
+                i += 1
+            }
+            if bi < 0 || best < 0.15 { break }
+            let st = bi * bin / 10 * 10
+            out.append([st, lenMs])
+            taken.append(st)
+        }
+        out.sort { $0[0] < $1[0] }
+        return out
+    }
+
+    var allWindows: [AudioWindow] { return windows }
 
     func addWindow(_ w: AudioWindow) { windows.append(w) }
 

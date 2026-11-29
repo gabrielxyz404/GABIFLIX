@@ -658,7 +658,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             delayMs: { [weak self] in self?.subDelayMs ?? 0 },
             savedDelay: { [weak self] k in self?.savedDelay(k) ?? 0 },
             applyDelay: { [weak self] ms, persist in self?.applyAutoDelay(ms, persist: persist) },
-            notice: { [weak self] s in self?.notice(s, seconds: 5) },
+            notice: { [weak self] s in self?.notice(s, seconds: 2) },   // aviso discreto de 2 s
+            candidates: { [weak self] in self?.attached ?? [] },
+            keyOfCand: { [weak self] c in
+                guard let s = self else { return nil }
+                return "d3:" + (s.metaId.isEmpty ? "u" : s.metaId) + "|" + s.sourceId() + "|" + (c.url ?? "cand\(c.rank)") + "#" + c.sig
+            },
+            labelOf: { [weak self] c in
+                guard let s = self, let i = s.attached.firstIndex(where: { $0 === c }) else { return "Português" }
+                _ = s
+                return PlayerWindowController.variantLabel(c, i + 1)
+            },
+            switchTo: { [weak self] c in self?.switchToCand(c) ?? false },
+            applyPieces: { [weak self] c, sg in self?.applyPieces(c, sg) },
             lostFrames: { [weak self] in self?.lostVideoFrames() ?? -1 },
             debug: { [weak self] in
                 guard let s = self else { return "" }
@@ -1503,6 +1515,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         c.rank = rank
         c.hashMatch = fo.hashMatch
         c.rel = fo.rel
+        c.lang = fo.lang
+        c.rawText = text
+        c.ptVariant = AudioPtVariant.detect(fo.lang, text)   // aqui (fila de download), nunca na thread principal
         return c
     }
 
@@ -1565,7 +1580,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             _ = player.addPlaybackSlave(slave, type: .subtitle, enforce: i == 0 && !embeddedFirst)
             addedSubs += 1
             attached.append(c)
-            subLabels.append("Português \(subLabels.count + 1)" + (c.aligned ? (c.pieced ? " (sincronizada por partes)" : " (sincronizada)") : c.consensus ? " (consenso)" : c.hashMatch ? " (do hash)" : "") + (c.fixed ? " (corrigida)" : "") + (c.sparse ? " (poucas falas)" : ""))
+            subLabels.append(PlayerWindowController.variantLabel(c, subLabels.count + 1) + (c.aligned ? (c.pieced ? " (sincronizada por partes)" : " (sincronizada)") : c.consensus ? " (consenso)" : c.hashMatch ? " (do hash)" : "") + (c.fixed ? " (corrigida)" : "") + (c.sparse ? " (poucas falas)" : ""))
         }
         if embeddedFirst && !userPickedSub, let id = embeddedPtId { player.currentVideoSubTitleIndex = Int32(id) }
         if let f = use.first {
@@ -2070,6 +2085,42 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             announcedKey = tag
             notice("Legenda: atraso guardado " + SubtitleSync.signedSecs(Int64(subDelayMs)))
         }
+    }
+
+    /** "Português (Portugal) 2", "Português (Brasil) 3" ou "Português 4" (variante desconhecida) */
+    static func variantLabel(_ c: SubtitleSync.Cand, _ n: Int) -> String {
+        return "Português" + (c.ptVariant == AudioPtVariant.pt ? " (Portugal)" : c.ptVariant == AudioPtVariant.br ? " (Brasil)" : "") + " \(n)"
+    }
+
+    /** liga a faixa desta legenda (como se o usuário a escolhesse, sem marcar que foi ele) e carrega o atraso guardado dela */
+    private func switchToCand(_ c: SubtitleSync.Cand) -> Bool {
+        guard let idx = attached.firstIndex(where: { $0 === c }) else { return false }
+        var n = 0
+        var id: Int? = nil
+        for (tid, _) in subTracks() {
+            if tid == -1 || !isDownloaded(tid) { continue }
+            if n == idx { id = tid; break }
+            n += 1
+        }
+        guard let t = id else { return false }
+        player.currentVideoSubTitleIndex = Int32(t)
+        log("áudio: troquei para a faixa \(t) (" + PlayerWindowController.variantLabel(c, idx + 1) + ")")
+        syncDelayToTrack(t)
+        return true
+    }
+
+    /** reescreve os tempos da legenda por partes (cortes) e redesenha; sempre sobre o texto original (nunca duas vezes) */
+    private func applyPieces(_ c: SubtitleSync.Cand, _ sg: [AudioSegment]) {
+        guard sg.count >= 2 else { return }
+        if c.rawText == nil { c.rawText = c.text }
+        guard let raw = c.rawText else { return }
+        var cuts: [Int64] = [], offs: [Int64] = []
+        for (i, s) in sg.enumerated() { offs.append(Int64(jround(s.offsetMs))); if i > 0 { cuts.append(Int64(s.fromSubMs)) } }
+        let t = J.str(SubtitleAlign.transformSegments(J.u16(raw), sg[0].scale, cuts, offs))
+        c.text = t
+        overlayCues[c.rank] = OverlayCues.parse(t)
+        overlayLast = nil
+        log("áudio: ajuste por partes aplicado na legenda (\(sg.count) trechos)")
     }
 
     private func notice(_ s: String, seconds: Double = 3) {

@@ -103,7 +103,9 @@ final class AudioSyncCore {
     }
 
     private synchronized void cachePut(Window w) {
-        if (wcache.size() < 16) wcache.add(w);
+        if (wcache.size() >= 16) return;
+        for (Window q : wcache) if (q.startMs == w.startMs && q.durationMs() == w.durationMs()) return;   // nunca duas vezes a mesma janela (contaria a evidência em dobro)
+        wcache.add(w);
     }
 
     synchronized Window[] cachedWindows() { return wcache.toArray(new Window[0]); }

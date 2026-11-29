@@ -408,6 +408,86 @@ func runDriftRatios() {
     check(!R2.driftScale, "razões: duas janelas confiáveis não chegam")
 }
 
+// ------------------------------------------------------------------ motor automático: ouvir uma vez/testar todas, por partes, motivo, PT-PT x PT-BR (MotorAutoParity.java)
+func maGen(_ seed: Int) -> [AudioCue] {
+    let dur = 5_400_000
+    var r = JavaRandom(seed)
+    var out: [AudioCue] = []
+    var t = 30_000
+    while t < dur - 60_000 {
+        if r.nextDouble() < 0.02 { t += 60_000 + r.nextInt(120_000) }
+        let d = 1200 + r.nextInt(3000)
+        out.append(AudioCue(startMs: t, endMs: t + d, chars: d / 70, speech: true))
+        t += d + 300 + r.nextInt(7000)
+    }
+    return out
+}
+
+func maWin(_ truth: [AudioCue], _ st: Int, _ len: Int, _ r: inout JavaRandom) -> AudioWindow {
+    var p = [Float](repeating: 0, count: len / 10)
+    for c in truth {
+        let b = c.speechEnd(true)
+        var x = max(c.startMs, st)
+        while x < min(b, st + len) { p[(x - st) / 10] = 0.9; x += 10 }
+    }
+    for i in 0..<p.count { p[i] = max(0, min(1, p[i] + Float((r.nextDouble() - 0.5) * 0.4))) }
+    return AudioWindow(startMs: st, p: p)
+}
+
+func maShift(_ c: [AudioCue], _ o: Int) -> [AudioCue] {
+    return c.map { AudioCue(startMs: $0.startMs + o, endMs: $0.endMs + o, chars: $0.chars, speech: $0.speech) }
+}
+
+func runMotorAuto(_ expectedPath: String) {
+    let dur = 5_400_000
+    let P = AudioAligner.Params()
+    var lines: [String] = []
+    for seed in 4...6 {
+        let truth = maGen(seed)
+        var r = JavaRandom(seed * 31)
+        let s3 = maShift(truth, 3000)
+        let plan = AudioSyncSession.planUnion(AudioSyncSession.planDense(s3, dur, 3, 90000), AudioSyncSession.planSpread(s3, dur, 6, 90000), 90000)
+        var ws: [AudioWindow] = []
+        for p in plan { ws.append(maWin(truth, p[0], p[1], &r)) }
+        let cs: [[AudioCue]] = [maGen(900 + seed), s3, maGen(950 + seed), maShift(truth, -2500), truth]
+        let vr = [AudioPtVariant.pt, AudioPtVariant.br, AudioPtVariant.br, AudioPtVariant.pt, AudioPtVariant.unknown]
+        var rows: [AudioCandidateScan.Row] = []
+        for i in 0..<cs.count {
+            let row = AudioCandidateScan.score(AudioCandidateScan.Cand(id: i, cues: cs[i], variant: vr[i], prior: i), ws, dur, 0, 0, P)
+            rows.append(row)
+            let d = row.decision!
+            let kind = d.kind == .fix ? 0 : d.kind == .ok ? 1 : 2
+            let reasonEmpty = row.result!.accepted || !row.result!.reason.trimmingCharacters(in: .whitespaces).isEmpty ? 0 : 1
+            lines.append(String(format: "scan seed=%d row=%d kind=%d target=%d z=%.1f acc=%d reasonEmpty=%d", seed, i, kind, d.targetDelay, row.result!.z, row.result!.accepted ? 1 : 0, reasonEmpty))
+        }
+        lines.append("scan seed=\(seed) best=\(AudioCandidateScan.best(rows)?.cand.id ?? -1)")
+        var o: [AudioCue] = []
+        for q in truth {
+            if q.startMs < 2_700_000 { o.append(q) }
+            else if q.startMs >= 2_720_000 { o.append(AudioCue(startMs: q.startMs - 20_000, endMs: q.endMs - 20_000, chars: q.chars, speech: true)) }
+        }
+        var rr = JavaRandom(seed * 77)
+        var used: [AudioWindow] = []
+        let res = AudioSyncSession.analyze(o, dur, 6, 90000, { st, ln, _, _ in maWin(truth, st, ln, &rr) }, P, spread: true, dense: 3, used: &used)!
+        let d = AudioDecision.of(res, 0, 0, P)
+        var sb = ""
+        if let pcs = d.pieces { for sg in pcs { sb += "\(jround(sg.offsetMs))," } }
+        let kind = d.kind == .fix ? 0 : d.kind == .ok ? 1 : 2
+        lines.append("cut seed=\(seed) kind=\(kind) pieces=\(d.pieces?.count ?? 0) offs=\(sb) strong=\(res.pieceStrong.isEmpty ? "-" : "[" + res.pieceStrong.map { String($0) }.joined(separator: ", ") + "]") span=\(res.pieceSpanMs) ok=\(res.piecesOk ? 1 : 0) windows=\(res.windows)")
+    }
+    let pt = "Tu estás a fazer isto no ecrã do telemóvel. Tu vais ao autocarro? Estás a ver o miúdo e a rapariga? O gajo é fixe. A equipa vai ao comboio. Tu estás bem? Pá, o facto é esse. "
+    let br = "Você está fazendo isso no celular. Você vai de ônibus? O cara e a garota estão no trem. Legal, a gente vai pra casa. Você tá bem? O time está falando. "
+    lines.append("variant \(AudioPtVariant.detect("por", pt + pt)) \(AudioPtVariant.detect("por", br + br)) \(AudioPtVariant.detect("pt-pt", br + br)) \(AudioPtVariant.detect("pob", "Olá.")) \(AudioPtVariant.detect("pt-pt", "Olá.")) \(AudioPtVariant.detect("por", "Olá."))")
+    let pf = AudioSyncSession.planFresh(maGen(3), dur, 3, 90000, [1000000, 2000000])
+    lines.append("fresh " + pf.map { String($0[0]) }.joined(separator: " "))
+    let exp = (try? String(contentsOfFile: expectedPath, encoding: .utf8))?.components(separatedBy: "\n").filter { !$0.isEmpty } ?? []
+    check(exp.count == lines.count, "motor automático: \(lines.count) linhas (esperado \(exp.count))")
+    for (i, l) in lines.enumerated() {
+        let e = i < exp.count ? exp[i] : "(falta)"
+        check(l == e, "motor automático: " + l + (l == e ? "" : "  | esperado: " + e))
+    }
+}
+
 let a = CommandLine.arguments
 if a.count >= 4 && a[1] == "parity" {
     runVectors(a[2])
@@ -416,6 +496,7 @@ if a.count >= 4 && a[1] == "parity" {
     runFuzz()
     runDriftReplay()
     runDriftRatios()
+    if a.count >= 5 { runMotorAuto(a[4]) }
     print(failures == 0 ? "TUDO CERTO" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
 } else if a.count >= 2 && a[1] == "driftreplay" {

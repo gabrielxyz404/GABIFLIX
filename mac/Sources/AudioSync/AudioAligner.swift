@@ -88,6 +88,11 @@ enum AudioAligner {
         var pieceExplained = 0.8
         var pieceRelPeak = 0.7
         var maxPieces = 4
+        /** aplicar por partes (só com prova por trecho) */
+        var pieceMinStrong = 2
+        var pieceAgreeMs = 200.0
+        var pieceMinDiffMs = 1500.0
+        var pieceMaxSpanMs = 60_000
         var cutResolutionMs = 50_000
         var bisectLenMs = 30_000
         var moreMinZ = 4.5
@@ -584,6 +589,7 @@ enum AudioAligner {
         finalEvidence(windows, ps, fine, R, P)
         decide(R, P)
         if !R.driftScale { analyzeCuts(R, cues, windows, ps, bl, use, nu, P, mediaDurationMs, fine) }
+        if let sg = R.segments, sg.count > 1 { pieceEvidence(R, windows, ps, fine, P) }
         if let sg = R.segments, sg.count > 1 {
             // cortes: só AVISO (a precisão medida do ajuste por partes é baixa); não se aplica nada
             R.cutsWarning = true
@@ -600,6 +606,9 @@ enum AudioAligner {
         if R.accepted && R.segments == nil && abs(R.scale - 1.0) < 1e-9 && abs(R.offsetMs) < P.deadbandMs {
             R.inSync = true
             R.offsetMs = 0
+        }
+        if !R.accepted && R.reason.trimmingCharacters(in: .whitespaces).isEmpty {
+            R.reason = String(format: "evidência insuficiente (z=%.1f, janelas concordam %d/%d, ncc=%.2f);", R.z, R.winsAgree, R.winsValid, R.nccMean)
         }
         if !R.accepted { suggestMore(R, windows, P, mediaDurationMs) }
         return R
@@ -1053,6 +1062,10 @@ enum AudioAligner {
             if unsafeRes { sb += "ajuste inseguro: janelas fora de uma reta de atraso constante (\(jround(R.unitResMs)) ms); " }
             if R.driftSuspect { sb += "possível deriva: janelas discordam entre si; " }
             if gateDev || gateWin { sb += "janelas discordam; " }
+            // recusas sem frase própria acima (antes saíam como "sem motivo")
+            if !R.scaleKnown && P.allowFreeScale == false && !sb.contains("escala fora das razões") { sb += "escala fora das razões de fps conhecidas; " }
+            if unverified { sb += "escala sem 2 janelas com fala para conferir; " }
+            if R.driftScale && (R.nccMean < P.minNcc || R.f1 < P.minF1) { sb += "deriva provada mas correlação/cobertura baixas; " }
             R.reason = sb
         }
     }
@@ -1202,6 +1215,7 @@ enum AudioAligner {
             lastCut = cut
             segs.append(AudioSegment(fromSubMs: cut, scale: a0, offsetMs: oR))
             let span = tR - tL
+            if span > R.pieceSpanMs { R.pieceSpanMs = span }
             if span > P.cutResolutionMs && span > P.bisectLenMs * 8 / 5 {
                 let mid = (tL + tR) / 2
                 // meio do intervalo; se já há janela ali, tenta posições vizinhas dentro do intervalo
@@ -1235,6 +1249,39 @@ enum AudioAligner {
         }
         R.segments = segs
         if !more.isEmpty { R.more = more }
+    }
+
+    /**
+     * Prova por trecho do ajuste por partes (porte de pieceEvidence): para cada trecho conta as janelas FORTES inteiras dentro dele que concordam com o modelo DO TRECHO
+     * a menos de pieceAgreeMs. Preenche R.pieceStrong e R.piecesOk.
+     */
+    static func pieceEvidence(_ R: AudioResult, _ ws: [AudioWindow], _ ps: [[Float]], _ fine: [Float], _ P: Params) {
+        guard let sg = R.segments else { return }
+        let n = sg.count
+        R.pieceStrong = [Int](repeating: 0, count: n)
+        R.piecesOk = false
+        let a = sg[0].scale
+        var lo = [Double](repeating: 0, count: n), hi = [Double](repeating: 0, count: n)
+        for k in 0..<n {
+            lo[k] = k == 0 ? -1e18 : max(sg[k].scale * Double(sg[k].fromSubMs) + sg[k].offsetMs, sg[k - 1].scale * Double(sg[k].fromSubMs) + sg[k - 1].offsetMs)
+            hi[k] = k == n - 1 ? 1e18 : min(sg[k + 1].scale * Double(sg[k + 1].fromSubMs) + sg[k + 1].offsetMs, sg[k].scale * Double(sg[k + 1].fromSubMs) + sg[k].offsetMs)
+        }
+        for w in 0..<ws.count {
+            let s0 = Double(ws[w].startMs), s1 = Double(ws[w].startMs + ws[w].durationMs)
+            for k in 0..<n {
+                if s0 < lo[k] || s1 > hi[k] { continue }
+                let f = fineWindow(ps[w], ws[w].startMs, fine, a, sg[k].offsetMs, 150)
+                let strong = f.speechFrac >= P.minSpeechFrac && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ)
+                if strong && abs(f.bestDelta) <= P.pieceAgreeMs { R.pieceStrong[k] += 1 }
+                break
+            }
+        }
+        var ok = n <= P.maxPieces && R.pieceSpanMs <= P.pieceMaxSpanMs
+        var k = 0
+        while k < n && ok { if R.pieceStrong[k] < P.pieceMinStrong { ok = false }; k += 1 }
+        k = 1
+        while k < n && ok { if abs(sg[k].offsetMs - sg[k - 1].offsetMs) < P.pieceMinDiffMs { ok = false }; k += 1 }
+        R.piecesOk = ok
     }
 
     /** rotula cada bloco com o modelo (mesma escala, deslocamento por trecho) que melhor o explica; -1 se nenhum */
