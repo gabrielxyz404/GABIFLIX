@@ -50,8 +50,14 @@ if [ $raiz = 1 ]; then
   adb shell "cat /data/data/$PKG/files/marcador.txt 2>&1; ls -la /data/data/$PKG/files /data/data/$PKG/shared_prefs 2>&1" > $OUT/3-dados-depois.txt
   grep -q "marcador-dados-do-app-antigo" $OUT/3-dados-depois.txt && ok 3c-dados-preservados SIM || ok 3c-dados-preservados NAO
 else ok 3c-dados-preservados "NAO VERIFICADO (sem root neste emulador)"; fi
-adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 25; snap 3-app-aberto-novo
-if [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; then ok 3d-app-novo-corre SIM; else ok 3d-app-novo-corre NAO; fi
+# o app novo abre (o ecrã inicial do sistema pode ficar por cima logo a seguir à atualização: tenta até 3 vezes)
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1
+for t in 1 2 3; do
+  adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 20
+  topact | grep -q "gabiflix" && break
+done
+snap 3-app-aberto-novo; topact | tee $OUT/3-topact.txt
+if adb shell "ps -A | grep -c $PKG" | grep -qv '^0'; then ok 3d-app-novo-corre SIM; else ok 3d-app-novo-corre NAO; fi
 if [ $raiz = 1 ]; then
   adb shell "cat /data/data/$PKG/files/crash/crumbs-main.prev.txt 2>&1 | head -2" | tee $OUT/3-migalhas-do-processo-anterior.txt
   grep -q "1.0.3 (build 3)" $OUT/3-migalhas-do-processo-anterior.txt && ok 3e-novo-le-os-dados-do-antigo SIM || ok 3e-novo-le-os-dados-do-antigo "NAO"
@@ -93,7 +99,7 @@ topact | grep -qi "packageinstaller" && ok 5c-instalador-do-sistema SIM || ok 5c
 # o instalador pergunta se quer atualizar: toca no botão (Update / Install / Atualizar / Instalar)
 for i in $(seq 1 6); do
   [ "$(vcode)" = 999 ] && break
-  for b in "Update" "Install" "Atualizar" "Instalar"; do tocar "$b" && break; done
+  for b in "Install" "Update" "Atualizar" "Instalar"; do tocar "$b" && break; done
   sleep 8
 done
 for i in $(seq 1 20); do [ "$(vcode)" = 999 ] && break; sleep 3; done
