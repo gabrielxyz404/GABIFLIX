@@ -188,7 +188,7 @@
         var st = lib && lib.state;
         var label = '▶  Ver', target = null, eps = [];
         if (!isSeries || episodeView) {
-            var resumable = st && st.timeOffset > 0 && st.duration > 0 && (!isSeries || st.video_id === (video && video.id)) && st.timeOffset < st.duration * 0.95;
+            var resumable = st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === (video && video.id)) && st.timeOffset < st.duration * 0.95;
             if (resumable) label = '▶  Continuar';
             // no app Android o Assistir abre a janela de fontes (que mostra "Procurando…" ou "Nenhuma fonte" sozinha)
             if (!episodeView && !streams.length && !androidApp()) label = streamsLoading(state) ? 'A procurar fontes…' : 'Nenhuma fonte encontrada';
@@ -527,6 +527,8 @@
             setTimeout(tick, 60);
         });
     }
+    // usado pelo app quando o player nativo não achou uma fonte igual no episódio seguinte: abre a janela de fontes dele
+    window.gfOpenSheet = function (videoId) { openSheet(videoId, false); };
     function closeSheet() {
         sheet = null;
         var s0 = document.getElementById('gf-sheet');
@@ -707,7 +709,7 @@
                 th.appendChild(im);
             }
             th.appendChild(el('span', 'gf-d-ep-play', '▶'));
-            if (st && st.video_id === v.id && st.duration > 0 && st.timeOffset > 0) {
+            if (st && st.video_id === v.id && st.duration > 0 && st.timeOffset > 5000) {
                 var pb = el('span', 'gf-d-ep-progress'); var pf = el('span');
                 pf.style.width = Math.min(100, st.timeOffset / st.duration * 100).toFixed(1) + '%';
                 pb.appendChild(pf); th.appendChild(pb);

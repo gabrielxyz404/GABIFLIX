@@ -124,6 +124,23 @@ final class Stremio {
         return false;
     }
 
+    /** os addons já carregados (sem ir à internet); null se ainda não chegaram */
+    static List<JSONObject> cachedAddons() { return addons; }
+
+    /** os addons que dão fontes para este vídeo, no formato que o player lê: [{"n":nome,"b":endereço}] ("[]" se ainda não carregaram) */
+    static String streamBases(String type, String videoId) {
+        JSONArray out = new JSONArray();
+        List<JSONObject> list = addons;
+        if (list != null) for (JSONObject a : list) {
+            try {
+                if (!servesStreams(a, type, videoId)) continue;
+                JSONObject m = a.optJSONObject("manifest");
+                out.put(new JSONObject().put("n", m != null ? m.optString("name", "Addon") : "Addon").put("b", base(a)));
+            } catch (JSONException ignored) {}
+        }
+        return out.toString();
+    }
+
     static String base(JSONObject addon) {
         return addon.optString("transportUrl").replaceAll("/manifest\\.json.*$", "");
     }
@@ -348,27 +365,101 @@ final class Stremio {
         api(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", new JSONArray().put(it)));
     }
 
+    /** menos que isto parado num episódio = ainda não começou (o episódio seguinte fica com 1 ms para continuar no "Continuar assistindo") */
+    static final long MIN_RESUME_MS = 5000;
+
+    /**
+     * Relê o item da biblioteca na conta antes de gravar: se outro aparelho andou entretanto (visto mais recentemente, outro episódio), parte do que
+     * está lá em vez da cópia antiga da memória, e não apaga esse progresso. Sem rede, usa a cópia que há.
+     */
+    private static JSONObject freshItem(Context c, JSONObject meta) throws Exception {
+        JSONObject mine = itemFor(c, meta);
+        if (fakeLib) return mine;
+        try {
+            Object r = api(c, "datastoreGet", new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray().put(meta.optString("id"))).put("all", false)).opt("result");
+            JSONArray arr = r instanceof JSONArray ? (JSONArray) r : null;
+            JSONObject remote = arr != null && arr.length() > 0 ? arr.optJSONObject(0) : null;
+            if (remote != null && meta.optString("id").equals(remote.optString("_id"))) {
+                library(c, false).put(meta.optString("id"), remote);
+                remote.put("name", meta.optString("name", remote.optString("name")));
+                remote.put("type", meta.optString("type", remote.optString("type")));
+                if (!meta.optString("poster", "").isEmpty()) remote.put("poster", meta.optString("poster"));
+                return remote;
+            }
+        } catch (Exception e) { /* sem rede: segue com a cópia da memória */ }
+        return mine;
+    }
+
+    /** os códigos dos episódios na ordem do Stremio (temporada, episódio); vazio se a ficha não traz */
+    static List<String> episodeIds(JSONArray videos) {
+        List<int[]> o = new ArrayList<>();
+        if (videos != null) for (int i = 0; i < videos.length(); i++) {
+            JSONObject v = videos.optJSONObject(i);
+            if (v != null && !v.optString("id").isEmpty()) o.add(new int[]{v.optInt("season", 0), v.optInt("episode", v.optInt("number", 0)), i});
+        }
+        o.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        List<String> ids = new ArrayList<>();
+        for (int[] x : o) ids.add(videos.optJSONObject(x[2]).optString("id"));
+        return ids;
+    }
+
+    private static String today() {
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        f.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return f.format(new Date());
+    }
+
     /** guarda onde o vídeo parou (vindo do VLC) */
     static void saveProgress(Context c, JSONObject meta, String videoId, long time, long length, boolean ended) throws Exception {
         if (!loggedIn(c)) return;
-        JSONObject it = itemFor(c, meta);
+        JSONObject it = freshItem(c, meta);
+        JSONArray videos = null;
+        boolean movie = "movie".equals(meta.optString("type"));
+        if (!movie) {
+            videos = meta.optJSONArray("videos");
+            if ((videos == null || videos.length() == 0) && (ended || (length > 0 && time > length * 0.92))) {
+                try { videos = meta(meta.optString("type", "series"), meta.optString("id")).optJSONArray("videos"); } catch (Exception ignored) {}
+            }
+        }
+        applyProgress(it, meta, videos, videoId, time, length, ended, now(), today());
+        put(c, it);
+    }
+
+    /**
+     * A regra de guardar o progresso, sem rede (testada na JVM). Filme: terminado = tempo 0 e visto. Episódio terminado (ended, ou além de 92%):
+     * como o Stremio, o item passa para o episódio SEGUINTE (video_id = o próximo, sem tempo) e o episódio terminado fica na lista de vistos. O
+     * tempo fica em 1 ms (e não 0) para a série continuar no "Continuar assistindo" (que só mostra itens com tempo parado, como o site e o
+     * Stremio); MIN_RESUME_MS faz esse 1 ms contar como "ainda não começou". Sem episódio seguinte (última temporada/ainda não estreou): fica o
+     * episódio terminado, sem tempo, e a série sai do Continuar assistindo.
+     */
+    static void applyProgress(JSONObject it, JSONObject meta, JSONArray videos, String videoId, long time, long length, boolean ended, String now, String today) throws Exception {
         JSONObject st = it.getJSONObject("state");
-        long before = st.optLong("timeOffset");
-        st.put("lastWatched", now());
+        boolean movie = "movie".equals(meta.optString("type"));
+        // o que o item tinha para ESTE vídeo (se outro aparelho estava noutro episódio, o tempo antigo não vale)
+        String was = st.optString("video_id", "");
+        long before = videoId != null && videoId.equals(was) ? st.optLong("timeOffset") : 0;
+        st.put("lastWatched", now);
         st.put("video_id", videoId);
         st.put("duration", length);
         long watched = Math.max(0, Math.min(time - before, length));
         st.put("timeWatched", st.optLong("timeWatched") + watched);
         st.put("overallTimeWatched", st.optLong("overallTimeWatched") + watched);
-        if (ended || (length > 0 && time > length * 0.92)) {
-            st.put("timeOffset", 0);
+        boolean finished = ended || (length > 0 && time > length * 0.92);
+        if (!finished) st.put("timeOffset", time);
+        else {
             st.put("timesWatched", st.optInt("timesWatched") + 1);
-            if ("movie".equals(meta.optString("type"))) st.put("flaggedWatched", 1);
-        } else {
-            st.put("timeOffset", time);
+            if (movie) { st.put("flaggedWatched", 1); st.put("timeOffset", 0); }
+            else {
+                String next = io.github.gabrielxyz404.gabiflix.EpisodeFlow.nextEpisodeId(videos, videoId, today);
+                List<String> ids = episodeIds(videos);
+                String w = st.isNull("watched") ? null : st.optString("watched", null);
+                String nw = io.github.gabrielxyz404.gabiflix.EpisodeFlow.markWatched(w, ids, videoId);
+                if (nw != null) st.put("watched", nw);
+                if (next != null) { st.put("video_id", next); st.put("timeOffset", 1); st.put("duration", 0); }
+                else st.put("timeOffset", 0);
+            }
         }
         if (it.optBoolean("removed")) it.put("temp", true);
-        put(c, it);
     }
 
     static void setInLibrary(Context c, JSONObject meta, boolean add) throws Exception {
@@ -435,6 +526,7 @@ final class Stremio {
         String v = st.optString("video_id", "");
         if (videoId != null && !v.isEmpty() && !"null".equals(v) && !v.equals(videoId)) return 0;
         long off = st.optLong("timeOffset"), len = st.optLong("duration");
+        if (off < MIN_RESUME_MS) return 0;   // 1 ms = "episódio seguinte, ainda não começou"
         if (len > 0 && off > len * 0.95) return 0;
         return off;
     }

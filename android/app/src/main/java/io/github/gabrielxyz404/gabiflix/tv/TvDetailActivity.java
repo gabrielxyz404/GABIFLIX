@@ -222,6 +222,9 @@ public class TvDetailActivity extends TvBase {
             fill();
             // veio do "Assistir" do destaque: abre logo as fontes
             if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
+            // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
+            String pk = getIntent().getStringExtra("pick");
+            if (pk != null && !autoDone) { autoDone = true; sources(pk); }
         });
         Net.async(() -> Stremio.library(c, false), (lib, err) -> { if (!isFinishing()) updateButtons(); });
     }
@@ -312,6 +315,11 @@ public class TvDetailActivity extends TvBase {
         JSONObject it = Stremio.cachedItem(meta.optString("id"));
         JSONObject st = it != null ? it.optJSONObject("state") : null;
         return st != null && st.optLong("timeOffset") > 0;
+    }
+
+    @Override
+    protected void onNextPick(String videoId, String metaJson) {
+        if (full && videoId != null && video(videoId) != null) sources(videoId); else super.onNextPick(videoId, metaJson);
     }
 
     @Override

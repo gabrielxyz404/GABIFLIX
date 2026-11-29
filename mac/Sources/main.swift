@@ -67,7 +67,14 @@ let BRIDGE_JS = """
         id: String(id || ''), start: String(start || '0')
       });
     },
-    version: function () { return 4; }
+    // como playSession, com os dados do próximo episódio automático e da fonte de reserva (JSON em texto)
+    playSessionX: function (url, subs, type, id, start, extra) {
+      window.webkit.messageHandlers.gabiflix.postMessage({
+        url: String(url || ''), subs: String(subs || '[]'), type: String(type || ''),
+        id: String(id || ''), start: String(start || '0'), extra: String(extra || '')
+      });
+    },
+    version: function () { return 5; }
   };
 })();
 """
@@ -385,18 +392,67 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             subs = arr.compactMap { URL(string: $0) }.filter { $0.scheme == "http" || $0.scheme == "https" }
         }
         player?.close()
+        let extra = FlowExtras(json: body["extra"] as? String, url: link)
         // o título que está na tela do site (a página do filme/série) vai para o topo do player
         let js = "(function(){var t=document.querySelector('.gf-d-title');return t?String(t.textContent||'').trim():'';})()"
         web.evaluateJavaScript(js) { [weak self] result, _ in
             guard let self = self else { return }
-            let title = AppDelegate.playerTitle(site: (result as? String) ?? "", id: id, link: url)
-            let p = PlayerWindowController(url: url, subtitles: subs, type: type, id: id, startMs: start, title: title)
-            p.onProgress = { time, length in AppDelegate.saveLast(time: time, length: length, ended: false, url: link) }
-            p.onFinish = { [weak self] time, length, ended in self?.deliverProgress(time: time, length: length, ended: ended, url: link) }
-            self.player = p
-            p.showWindow(nil)
-            p.window?.makeKeyAndOrderFront(nil)
+            let title = !extra.title.isEmpty ? extra.title : AppDelegate.playerTitle(site: (result as? String) ?? "", id: id, link: url)
+            self.openPlayer(url: url, subs: subs, type: type, id: id, start: start, title: title, extra: extra)
         }
+    }
+
+    /** abre a janela do player (e liga o progresso e o "passar para outro vídeo" ao site) */
+    func openPlayer(url: URL, subs: [URL], type: String, id: String, start: Int64, title: String, extra: FlowExtras) {
+        let link = url.absoluteString
+        let p = PlayerWindowController(url: url, subtitles: subs, type: type, id: id, startMs: start, title: title, flow: extra)
+        p.onProgress = { time, length in AppDelegate.saveLast(time: time, length: length, ended: false, url: link, videoId: id) }
+        p.onFinish = { [weak self] time, length, ended in self?.deliverProgress(time: time, length: length, ended: ended, url: link, videoId: id) }
+        p.onAdvance = { [weak self, weak p] req, time, length, ended in
+            guard let self = self, let p = p else { return }
+            self.advance(from: p, req: req, time: time, length: length, ended: ended, oldUrl: link, oldId: id, type: type, subs: subs)
+        }
+        player = p
+        p.showWindow(nil)
+        p.window?.makeKeyAndOrderFront(nil)
+    }
+
+    /** o player quer outro vídeo: o próximo episódio, outra fonte da mesma qualidade, ou a janela de fontes do episódio seguinte */
+    private func advance(from p: PlayerWindowController, req: FlowRequest, time: Int64, length: Int64, ended: Bool, oldUrl: String, oldId: String, type: String, subs: [URL]) {
+        var x = FlowExtras()
+        x.bases = p.flowBases
+        x.metaBase = p.flowMetaBase
+        switch req {
+        case .next(let nid, _, let season, let episode, let src):
+            // o episódio que acabou vai ao site (Continuar a ver passa para o seguinte) e o seguinte abre com a fonte "igual"
+            if time > 0 { sendToSite(time: time, length: length, ended: true, url: oldUrl, videoId: oldId) }
+            x.src = src
+            x.title = AppDelegate.retitle(p.flowTitle, season: season, episode: episode)
+            guard let u = URL(string: src.url) else { return }
+            openPlayer(url: u, subs: subs, type: type, id: nid, start: 0, title: x.title, extra: x)
+        case .picker(let nid):
+            if time > 0 { sendToSite(time: time, length: length, ended: true, url: oldUrl, videoId: oldId) }
+            player = nil
+            window.makeKeyAndOrderFront(nil)
+            let q = (try? String(data: JSONSerialization.data(withJSONObject: [nid]), encoding: .utf8)) ?? "[\"\"]"
+            web.evaluateJavaScript("(function(){var i=\(q)[0];function go(n){if(window.gfOpenEpisodeSources){window.gfOpenEpisodeSources(i);}else if(n<20){setTimeout(function(){go(n+1)},400);}}go(0);})()", completionHandler: nil)
+        case .swap(let src, let pos, let switches, let tIds, let tUrls):
+            x.src = src
+            x.title = p.flowTitle
+            x.switches = switches
+            x.triedIds = tIds
+            x.triedUrls = tUrls
+            x.notice = "Fonte trocada ✓"
+            guard let u = URL(string: src.url) else { return }
+            openPlayer(url: u, subs: subs, type: type, id: oldId, start: pos, title: x.title, extra: x)
+        }
+    }
+
+    /** "Série  ·  T1 E3" -> "Série  ·  T1 E4" */
+    static func retitle(_ title: String, season: Int, episode: Int) -> String {
+        let tag = "T\(season) E\(episode)"
+        if let r = title.range(of: "T\\d+\\s*E\\d+\\s*$", options: .regularExpression) { return title.replacingCharacters(in: r, with: tag) }
+        return title.isEmpty ? tag : title + "  ·  " + tag
     }
 
     /** "Nome do filme" ou "Nome da série · T1 E3"; sem nome no site, usa o nome do arquivo do link */
@@ -427,19 +483,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     /** devolve ao site onde o vídeo parou (o site salva no Continuar assistindo do Stremio) */
-    func deliverProgress(time: Int64, length: Int64, ended: Bool, url: String) {
+    func deliverProgress(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
         player = nil
         window.makeKeyAndOrderFront(nil) // também quando fechou sem tocar nada (tempo 0): a janela do site tem de voltar à frente
         guard time > 0 else { return }
         // guarda antes de entregar: se o app fechar antes do site receber, entrega na próxima abertura
-        AppDelegate.saveLast(time: time, length: length, ended: ended, url: url)
-        sendToSite(time: time, length: length, ended: ended, url: url)
+        AppDelegate.saveLast(time: time, length: length, ended: ended, url: url, videoId: videoId)
+        sendToSite(time: time, length: length, ended: ended, url: url, videoId: videoId)
         window.makeKeyAndOrderFront(nil)
     }
 
-    private func sendToSite(time: Int64, length: Int64, ended: Bool, url: String) {
-        let quoted = (try? String(data: JSONSerialization.data(withJSONObject: [url]), encoding: .utf8)) ?? "[\"\"]"
-        let js = "(function(){var u=\(quoted)[0];function go(n){if(window.gfNativeProgress){window.gfNativeProgress(\(time),\(length),\(ended ? "true" : "false"),u);}else if(n<40){setTimeout(function(){go(n+1)},500);}}if(window.gfNativeProgress){go(0);return true;}go(0);return false;})()"
+    private func sendToSite(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
+        let quoted = (try? String(data: JSONSerialization.data(withJSONObject: [url, videoId]), encoding: .utf8)) ?? "[\"\",\"\"]"
+        let js = "(function(){var u=\(quoted)[0],v=\(quoted)[1];function go(n){if(window.gfNativeProgress){window.gfNativeProgress(\(time),\(length),\(ended ? "true" : "false"),u,v);}else if(n<40){setTimeout(function(){go(n+1)},500);}}if(window.gfNativeProgress){go(0);return true;}go(0);return false;})()"
         web.evaluateJavaScript(js) { result, error in
             // entregue na hora: não precisa guardar mais
             if error == nil, (result as? Bool) == true { AppDelegate.clearLast() }
@@ -448,10 +504,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     // última sessão do player (como o "gf-last-session" do Android)
     static let lastKey = "gf-last-session"
-    static func saveLast(time: Int64, length: Int64, ended: Bool, url: String) {
+    static func saveLast(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
         guard time > 0 else { return }
         let d: [String: Any] = ["time": NSNumber(value: time), "length": NSNumber(value: length), "ended": ended,
-                                "url": url, "at": Date().timeIntervalSince1970]
+                                "url": url, "videoId": videoId, "at": Date().timeIntervalSince1970]
         UserDefaults.standard.set(d, forKey: lastKey)
     }
     static func clearLast() { UserDefaults.standard.removeObject(forKey: lastKey) }
@@ -466,7 +522,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         let len = (d["length"] as? NSNumber)?.int64Value ?? 0
         let ended = d["ended"] as? Bool ?? false
-        sendToSite(time: t, length: len, ended: ended, url: url)
+        sendToSite(time: t, length: len, ended: ended, url: url, videoId: (d["videoId"] as? String) ?? "")
     }
 
     // ---------- tela de abertura ----------

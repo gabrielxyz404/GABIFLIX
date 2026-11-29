@@ -1,0 +1,43 @@
+name: Player episódios - testes JVM + APK (sem publicar)
+
+# Compila o app, corre os testes unitários (EpisodeFlowTest, StremioProgressTest, PlayerRecoveryTest...) e deixa o APK de teste. Só corre em push para run-pe-jvm.
+# NÃO publica o app. Resultados no branch pe-out-jvm.
+on:
+  push:
+    branches: [run-pe-jvm]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários + APK
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |> .*|FAILED" build.log | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Publicar
+        if: always()
+        run: |
+          mkdir -p out && cp build.log out/ 2>/dev/null || true
+          cp android/app/build/test-results/testReleaseUnitTest/*.xml out/ 2>/dev/null || true
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pe-out-jvm
