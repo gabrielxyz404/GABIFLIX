@@ -433,6 +433,29 @@ public class TvHomeActivity extends TvBase {
             startActivity(new Intent(this, TvSearchActivity.class).putExtra("library", true));
             return;
         }
+        // só nos testes: o player acabou o episódio 1 de uma série (como se tivesse passado sozinho para o 2): o progresso é entregue ao Stremio (de mentira)
+        // e a página da série tem de oferecer o episódio 2 (e a série continuar no Continuar a ver)
+        if (i != null && i.getStringExtra("gfTestEpisodeEnd") != null) {
+            try {
+                String sid = i.getStringExtra("gfTestEpisodeEnd");   // por exemplo tt0903747
+                org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 600000L).put("duration", 2700000L).put("lastWatched", "2026-11-28T20:00:00.000Z")
+                        .put("video_id", sid + ":1:1").put("timeWatched", 0).put("overallTimeWatched", 0).put("timesWatched", 0).put("flaggedWatched", 0).put("watched", org.json.JSONObject.NULL);
+                org.json.JSONObject item = new org.json.JSONObject().put("_id", sid).put("type", "series").put("name", "Série de teste").put("poster", "")
+                        .put("removed", false).put("temp", false).put("state", st);
+                java.util.Map<String, org.json.JSONObject> m = new java.util.concurrent.ConcurrentHashMap<>();
+                m.put(sid, item);
+                Stremio.fakeLibrary(getApplicationContext(), m);
+                org.json.JSONObject meta = new org.json.JSONObject().put("id", sid).put("type", "series").put("name", "Série de teste");
+                org.json.JSONArray vids = new org.json.JSONArray();
+                for (int e = 1; e <= 3; e++) vids.put(new org.json.JSONObject().put("id", sid + ":1:" + e).put("season", 1).put("episode", e).put("name", "Episódio " + e));
+                meta.put("videos", vids);
+                getSharedPreferences("gf-tv-play", MODE_PRIVATE).edit().putString("meta", meta.toString()).putString("videoId", sid + ":1:1").putString("url", "http://x/e1").apply();
+                getSharedPreferences("gf-chain", MODE_PRIVATE).edit().putString("list", new org.json.JSONArray().put(new org.json.JSONObject()
+                        .put("videoId", sid + ":1:1").put("time", 2700000L).put("length", 2700000L).put("ended", true).put("url", "http://x/e1")).toString()).apply();
+                startActivity(new Intent(this, TvDetailActivity.class).putExtra("meta", meta.toString()));
+            } catch (Exception e) { android.util.Log.e("GFTest", "gfTestEpisodeEnd: " + e); }
+            return;
+        }
         String testMeta = i != null ? i.getStringExtra("gfTestMeta") : null;
         if (testMeta != null) {
             Intent d = new Intent(this, TvDetailActivity.class);
@@ -448,6 +471,8 @@ public class TvHomeActivity extends TvBase {
             Intent pi = new Intent(this, io.github.gabrielxyz404.gabiflix.PlayerActivity.class).putExtra("url", url).putExtra("subs", testSubs.split(","));
             if (testRefs != null) pi.putExtra("gfTestRefs", testRefs.split(","));
             if (i.getExtras() != null) for (String k : i.getExtras().keySet()) if (k.startsWith("gf") && !k.startsWith("gfTest")) pi.putExtra(k, String.valueOf(i.getExtras().get(k))); // só para os testes da sincronização pelo áudio
+            // só nos testes do próximo episódio: o player aberto como a TV o abre (tipo, código do vídeo e título)
+            if (i.getStringExtra("gfTestId") != null) pi.putExtra("type", i.getStringExtra("gfTestType")).putExtra("id", i.getStringExtra("gfTestId")).putExtra("title", i.getStringExtra("gfTestTitle"));
             startActivity(pi);
             return;
         }
