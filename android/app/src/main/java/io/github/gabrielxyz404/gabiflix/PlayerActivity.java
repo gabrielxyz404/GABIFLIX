@@ -1030,12 +1030,28 @@ public class PlayerActivity extends Activity {
         // aberto pelo FramePlay: o ponto certo é o do Stremio (se foi removido do Continuar assistindo, começa do zero)
         long saved = metaId != null ? startMs : prefs().getLong(key(), 0);
         long len = player.getLength();
-        if (saved > 30000 && (len <= 0 || saved < len - 60000)) player.setTime(saved);
+        if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
         String sk = getIntent().getStringExtra("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
     }
 
+    /** retomada: o player pode ignorar o setTime se ainda não está pronto; repete até confirmar e, enquanto isso, não grava progresso (gravava ~0:05 e o filme reabria do começo) */
+    private long resumeTarget = -1;
+    private int resumeTries = 0;
+    private final Runnable resumeCheck = new Runnable() {
+        @Override public void run() {
+            if (player == null || destroyed || resumeTarget < 0) return;
+            long t = player.getTime();
+            if (Math.abs(t - resumeTarget) < 8000 || t > resumeTarget) { glog("retomada: confirmada em " + t + " ms"); resumeTarget = -1; return; }
+            if (++resumeTries > 12) { glog("retomada: desistiu em " + t + " ms (alvo " + resumeTarget + ")"); resumeTarget = -1; return; }
+            glog("retomada: ainda em " + t + " ms, pede " + resumeTarget + " ms de novo (" + resumeTries + ")");
+            player.setTime(resumeTarget);
+            ui.postDelayed(this, 1500);
+        }
+    };
+
     private void savePosition(boolean force) {
+        if (resumeTarget >= 0) return;
         long now = System.currentTimeMillis();
         if (ended) return;
         if (!force && now - lastSaved < 5000) return;
@@ -1235,7 +1251,7 @@ public class PlayerActivity extends Activity {
     private View backBtn, rwBtn, ffBtn;
     private final ArrayList<View> optBtns = new ArrayList<>();
     /** depois de um salto, o VLC ainda avisa por um instante o tempo antigo: a barra ignora isso até esta hora */
-    private long seekHoldUntil = 0;
+    private long seekHoldUntil = 0, lastSkipTarget = -1;
 
     /** botões que o controle remoto alcança (na TV): o próprio botão desenha o foco (branco, maior) */
     private void remote(View v) {
@@ -1400,8 +1416,11 @@ public class PlayerActivity extends Activity {
     private void skip(long ms, boolean showControls) {
         if (player == null || loading) return;
         long len = player.getLength();
-        long t = Math.max(0, player.getTime() + ms);
+        // o tempo do player só muda depois que o salto termina: saltos seguidos partem do destino do anterior (senão o 2º toque refazia o 1º)
+        long baseT = SystemClock.uptimeMillis() < seekHoldUntil && lastSkipTarget >= 0 ? lastSkipTarget : player.getTime();
+        long t = Math.max(0, baseT + ms);
         if (len > 0) t = Math.min(t, len - 1000);
+        lastSkipTarget = t;
         seekHoldUntil = SystemClock.uptimeMillis() + 800;
         final long from = player.getTime();
         player.setTime(t);

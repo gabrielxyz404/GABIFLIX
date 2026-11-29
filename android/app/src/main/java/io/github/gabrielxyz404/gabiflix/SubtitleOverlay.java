@@ -19,8 +19,15 @@ import java.util.Arrays;
 final class SubtitleOverlay {
     private final long[] start, end;
     private final String[] text;
+    /** a fala mais longa (ms): o limite de quanto voltar na lista procurando falas ainda ativas */
+    private final long maxDur;
 
-    private SubtitleOverlay(long[] s, long[] e, String[] t) { start = s; end = e; text = t; }
+    private SubtitleOverlay(long[] s, long[] e, String[] t) {
+        start = s; end = e; text = t;
+        long m = 0;
+        for (int i = 0; i < s.length; i++) m = Math.max(m, e[i] - s[i]);
+        maxDur = m;
+    }
 
     int size() { return start.length; }
 
@@ -90,9 +97,15 @@ final class SubtitleOverlay {
             if (start[mid] <= ms + tolEarlyMs) { last = mid; lo = mid + 1; } else hi = mid - 1;
         }
         if (last < 0) return null;
+        // volta até onde uma fala ainda poderia estar ativa (começo + a fala mais longa): uma fala longa (canção, placa) não some depois de 7 curtas
+        int first = last;
+        while (first > 0 && start[first - 1] + maxDur > ms) first--;
         String out = null;
-        for (int k = Math.max(0, last - 7); k <= last; k++) {
-            if (end[k] > ms) out = out == null ? text[k] : out + "\n" + text[k];
+        for (int k = first; k <= last; k++) {
+            if (end[k] > ms) {
+                if (out != null && (out.equals(text[k]) || out.endsWith("\n" + text[k]) || out.startsWith(text[k] + "\n") || out.contains("\n" + text[k] + "\n"))) continue;   // fala idêntica repetida: uma só vez
+                out = out == null ? text[k] : out + "\n" + text[k];
+            }
         }
         return out;
     }
@@ -171,7 +184,7 @@ final class SubtitleOverlay {
             char c = s.charAt(i);
             if (depthBrace > 0) { if (c == '}') depthBrace--; continue; }
             if (tag) { if (c == '>') tag = false; continue; }
-            if (c == '{') { depthBrace++; continue; }
+            if (c == '{' && s.indexOf('}', i) >= 0) { depthBrace++; continue; }   // um '{' sem '}' depois é texto, não engole o resto da fala
             if (c == '<' && i + 1 < s.length() && (Character.isLetter(s.charAt(i + 1)) || s.charAt(i + 1) == '/' || isTimeTag(s, i))) { tag = true; continue; }
             if (c == '\\' && i + 1 < s.length() && (s.charAt(i + 1) == 'N' || s.charAt(i + 1) == 'n')) { o.append('\n'); i++; continue; }
             if (c == '\\' && i + 1 < s.length() && s.charAt(i + 1) == 'h') { o.append(' '); i++; continue; }

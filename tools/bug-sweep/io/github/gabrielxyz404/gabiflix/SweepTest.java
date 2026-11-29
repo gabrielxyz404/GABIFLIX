@@ -219,6 +219,16 @@ public class SweepTest {
             }
         }
 
+        // ---------- auditoria do player (coordenação com o Mac) ----------
+        StringBuilder lg = new StringBuilder("1\n00:00:01,000 --> 00:02:00,000\nCANÇÃO LONGA\n\n");
+        for (int i = 0; i < 12; i++) lg.append(i + 2).append("\n00:00:").append(String.format("%02d", 5 + i * 4)).append(",000 --> 00:00:").append(String.format("%02d", 7 + i * 4)).append(",000\nCurta ").append(i).append("\n\n");
+        SubtitleOverlay lo = SubtitleOverlay.parse(lg.toString());
+        eq("fala longa continua depois de 12 curtas", true, lo.at(55000).contains("CANÇÃO LONGA"));
+        eq("fala longa + curta ativa", "CANÇÃO LONGA\nCurta 11", lo.at(50000));
+        eq("duplicadas idênticas uma vez só", "Oi", SubtitleOverlay.parse("1\n00:00:01,000 --> 00:00:03,000\nOi\n\n2\n00:00:01,000 --> 00:00:03,000\nOi\n").at(2000));
+        eq("{ sem } fica como texto", "a { b", SubtitleOverlay.parse("1\n00:00:01,000 --> 00:00:03,000\na { b\n").at(2000));
+        eq("{\\an8} fechado continua tirado", "x", SubtitleOverlay.parse("1\n00:00:01,000 --> 00:00:03,000\n{\\an8}x\n").at(2000));
+
         System.out.println("\n" + (runs - fails) + "/" + runs + " casos ok");
         if (fails > 0) { System.out.println(fails + " FALHARAM"); System.exit(1); }
     }

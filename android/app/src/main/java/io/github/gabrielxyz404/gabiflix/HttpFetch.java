@@ -47,7 +47,7 @@ final class HttpFetch {
         c.setRequestProperty("User-Agent", "GabiFlix");
         try {
             int code = c.getResponseCode();
-            if (code >= 500 || code == 429) throw new Retry("HTTP " + code);
+            if (code >= 500 || code == 429 || code == 408) throw new Retry("HTTP " + code);
             if (code >= 400) return null;
             InputStream in = c.getInputStream();
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
