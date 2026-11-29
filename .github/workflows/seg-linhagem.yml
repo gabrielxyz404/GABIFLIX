@@ -1,0 +1,35 @@
+name: Seg linhagem (teste, nunca publica)
+on:
+  push:
+    branches: [seg-linhagem-run]
+permissions:
+  contents: write
+jobs:
+  linhagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gerar a linhagem (chave antiga do histórico -> certificado novo)
+        run: |
+          set -eo pipefail
+          mkdir -p out
+          BASE=e444c1c7
+          git show $BASE:android/keystore/gabiflix.jks > "$RUNNER_TEMP/antiga.jks"
+          PW=$(git show $BASE:android/keystore/password.txt | tr -d '[:space:]')
+          ls $ANDROID_HOME/build-tools
+          tools/assinatura/gerar-linhagem.sh "$RUNNER_TEMP/antiga.jks" "$PW" android/keystore/framePlay-novo-cert.pem - out/lineage.bin 2>&1 | tee out/linhagem.log
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineage
+          path: out/
+      - name: Publicar o resultado numa branch de saída
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm linhagem
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-linhagem-out
