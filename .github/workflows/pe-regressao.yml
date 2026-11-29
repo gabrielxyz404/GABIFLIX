@@ -1,0 +1,130 @@
+name: Player episódios - regressão do player (antes = main anterior, depois = esta branch), sem publicar
+
+# Prova no emulador (celular e TV) com um servidor local que provoca quedas a meio do filme (ligação pendurada, ligação cortada, apagão de 40 s):
+# o player tem de continuar sozinho, na mesma posição, com o mesmo áudio e a mesma legenda. Também mede sair do filme com a ligação pendurada,
+# o ecrã acordado, a memória lembrada do áudio, o controle remoto da TV e a memória/threads/CPU do app (a TV não pode ficar mais pesada).
+# "antes" = o main de antes desta auditoria; "depois" = este commit. Só corre em push para run-android-player. NÃO publica o app.
+# Resultados nos branches pe-reg-<perfil>-<versao> e pe-reg-jvm.
+on:
+  push:
+    branches: [run-pe-regressao]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ANTES: e444c1c7ddccb87915b5f08c9fad81628c39ea82
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes de legendas na JVM (SweepTest)
+        run: bash tools/bug-sweep/run-jvm.sh 2>&1 | tee sweep.log | tail -5
+      - name: Testes unitários + APK
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |> .*|FAILED" build.log | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Publicar
+        if: always()
+        run: |
+          mkdir -p out && cp sweep.log build.log out/ 2>/dev/null || true
+          cp android/app/build/test-results/testReleaseUnitTest/*.xml out/ 2>/dev/null || true
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pe-reg-jvm
+
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: [tel, tv]
+        versao: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: matrix.versao == 'antes'
+        with:
+          ref: ${{ env.ANTES }}
+          path: appsrc
+      - name: App desta versão
+        if: matrix.versao == 'depois'
+        run: ln -s "$PWD" appsrc
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK de teste (x86)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          gradle -p appsrc/android assembleRelease --no-daemon 2>&1 | tee build.log
+          cp appsrc/android/app/build/outputs/apk/release/app-release.apk /tmp/teste.apk
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |> .*" build.log | head -25 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Filmes de teste
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc >/dev/null
+          bash tools/android-player-test/mk-media.sh /tmp/media
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de celular
+        if: matrix.perfil == 'tel'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2700 bash tools/android-player-test/run.sh tel /tmp/teste.apk ${{ matrix.versao }}
+      - name: Emulador de TV
+        if: matrix.perfil == 'tv'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2700 bash tools/android-player-test/run.sh tv /tmp/teste.apk ${{ matrix.versao }}
+      - name: Publicar
+        if: always()
+        run: |
+          cd shots || exit 0
+          cp /tmp/queda.out . 2>/dev/null || true
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pe-reg-${{ matrix.perfil }}-${{ matrix.versao }}
