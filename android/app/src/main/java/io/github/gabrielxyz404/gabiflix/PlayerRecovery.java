@@ -128,6 +128,9 @@ final class PlayerRecovery {
         return new Action(Kind.REBUILD, timeMs, why);
     }
 
+    /** o carregamento avançou (o libVLC avisou um progresso maior do buffer): a ligação é lenta mas está viva, não é queda; a escada recomeça */
+    void alive(double now) { if (!gaveUp) { progressAt = now; level = 0; if (openedAt >= 0) openedAt = now; } }
+
     /** a abertura deu sinal de vida (o carregamento avançou): a contagem do prazo de abertura recomeça */
     void touchOpen(double now) { if (!gaveUp && openedAt >= 0) openedAt = now; }
 

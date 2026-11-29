@@ -418,7 +418,10 @@ public class PlayerActivity extends Activity {
     private SubtitleOverlay.Text subOverlay;
     private SubtitleSync.Cand ovCand;
     private SubtitleOverlay ovCues;
-    private final java.util.IdentityHashMap<SubtitleSync.Cand, SubtitleOverlay> ovCache = new java.util.IdentityHashMap<>();
+    private final java.util.Map<SubtitleSync.Cand, SubtitleOverlay> ovCache = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+    /** a leitura das falas (2-3 mil numa legenda de filme) custa de centenas de ms na Fire TV: roda numa thread à parte, nunca na da tela */
+    private java.util.concurrent.ExecutorService ovExec;
+    private final java.util.Set<SubtitleSync.Cand> ovParsing = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     /** a legenda ativa está sendo desenhada pelo app (então o zoom do Preencher não precisa guardar folga para a legenda) */
     private volatile boolean appSubs = false, embSubActive = false;
     private int ovTicks = 0;
@@ -479,6 +482,21 @@ public class PlayerActivity extends Activity {
         }
     }
 
+    private void startOvParse(final SubtitleSync.Cand c) {
+        synchronized (ovParsing) { if (!ovParsing.add(c)) return; }
+        if (ovExec == null) ovExec = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "gf-legenda"); t.setDaemon(true); t.setPriority(Thread.NORM_PRIORITY - 1); return t; });
+        final String text = c.text;
+        ovExec.execute(() -> {
+            long t0 = SystemClock.uptimeMillis();
+            try {
+                SubtitleOverlay o = SubtitleOverlay.parse(text);
+                ovCache.put(c, o);
+                glog("legenda do app: " + o.size() + " falas da faixa ativa (lidas em segundo plano em " + (SystemClock.uptimeMillis() - t0) + " ms)");
+            } catch (Throwable t) { glog("legenda do app: não leu as falas: " + t); }
+            finally { synchronized (ovParsing) { ovParsing.remove(c); } }
+        });
+    }
+
     private void overlayTick() {
         if (subOverlay == null) return;
         if (ovTicks++ % 5 == 0) {
@@ -494,13 +512,14 @@ public class PlayerActivity extends Activity {
             if (c != ovCand) {
                 ovCand = c;
                 ovCues = null;
-                if (c != null && c.text != null) {
-                    ovCues = ovCache.get(c);
-                    if (ovCues == null) { ovCues = SubtitleOverlay.parse(c.text); ovCache.put(c, ovCues); glog("legenda do app: " + ovCues.size() + " falas da faixa ativa"); }
-                }
                 ovShown = null;
             }
-            boolean on = ovCues != null && c != null && c.uri != null && c.uri.getLastPathSegment() != null && c.uri.getLastPathSegment().startsWith("app-");
+            if (ovCues == null && c != null && c.text != null) {
+                ovCues = ovCache.get(c);
+                if (ovCues == null) startOvParse(c);   // pronta nas próximas leituras (a cada 0,5 s)
+            }
+            // faixa desenhada pelo app: vale desde já, mesmo que as falas ainda estejam sendo lidas em segundo plano (senão o zoom/atraso oscilariam nesse meio tempo)
+            boolean on = c != null && c.text != null && c.uri != null && c.uri.getLastPathSegment() != null && c.uri.getLastPathSegment().startsWith("app-");
             if (!on) ovCues = null;
             if (on != appSubs) { appSubs = on; glog("legenda do app: " + (on ? "ligada" : "desligada (faixa embutida ou nenhuma: o libVLC desenha)")); zoomVideo(); if (!on) applySubDelay(); }
             // legenda do libVLC de verdade na tela (faixa embutida ativa): só então o zoom da TV respeita a margem lateral dela; sem legenda nenhuma vale o limite geral
@@ -735,7 +754,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed) return;   // evento que chegou depois de fechar a tela
         switch (event.type) {
             case MediaPlayer.Event.Playing:
-                if (rebuilding && rebuildArmed) { rebuilding = false; rebuildArmed = false; rec.rebuilt(nowSec()); ui.postDelayed(this::restoreAfterRebuild, 800); }
+                if (rebuilding && rebuildArmed) { rebuilding = false; rebuildArmed = false; rec.rebuilt(nowSec()); ui.post(this::seekAfterRebuild); ui.postDelayed(this::restoreAfterRebuild, 800); }
                 pendingEnd = null;
                 spinner.setVisibility(View.GONE);
                 loadingLabel.setVisibility(View.GONE);
@@ -762,7 +781,9 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.Buffering:
                 boolean buf = event.getBuffering() < 100f;
-                if (!playing && rec != null) rec.touchOpen(nowSec());   // abrindo: a barra andando conta como vivo
+                // a barra do buffer andando para a frente = ligação lenta mas viva (não é queda): o vigia não refaz a ligação por isso
+                if (rec != null && event.getBuffering() > lastBufPct) rec.alive(nowSec());
+                lastBufPct = event.getBuffering();
                 spinner.setVisibility(buf ? View.VISIBLE : View.GONE);
                 loadingLabel.setVisibility(buf ? View.VISIBLE : View.GONE);
                 buffering = buf;
@@ -808,6 +829,7 @@ public class PlayerActivity extends Activity {
     private volatile boolean destroyed = false;
     private boolean rebuilding = false, rebuildArmed = false, rebuildKeep = false, gaveUpShown = false, pausedByUser = false, lifecyclePaused = false;
     private PlayerRecovery.State pendingEnd = null;
+    private float lastBufPct = 0f;
     private long lastGoodMs = 0, restoreMs = -1, lastEndPos = -1;
     private int restoreAudio = NO_TRACK, restoreSpu = NO_TRACK, restoreSpuPos = -1, rebuildGen = 0;
     /** chamadas do libVLC que podem bloquear (stop com a ligação pendurada, release): nunca na thread da tela */
@@ -932,6 +954,15 @@ public class PlayerActivity extends Activity {
                 } catch (Throwable th) { glog("recuperação: não abriu o Media novo: " + th); }
             });
         });
+    }
+
+    /** o Media novo começou a tocar: se ainda não está na posição de antes da queda (o ":start-time" nem sempre vale por HTTP), vai para lá já */
+    private void seekAfterRebuild() {
+        if (player == null || destroyed || !rebuildKeep) return;
+        try {
+            long t = player.getTime();
+            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: o Media novo está em " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+        } catch (Throwable th) { glog("recuperação: posição: " + th); }
     }
 
     /** o Media novo tocou: confere a posição, liga de novo as legendas baixadas (na mesma ordem) e repõe legenda ativa, áudio e atraso */
@@ -2951,23 +2982,21 @@ public class PlayerActivity extends Activity {
         if (audioSync != null) audioSync.stop();
         if (testRx != null) { try { unregisterReceiver(testRx); } catch (Throwable ignored) {} testRx = null; }
         destroyed = true;
+        if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
         final MediaPlayer p = player;
         final LibVLC lv = libVLC;
         if (p != null) savePosition(true);
         player = null; libVLC = null;
-        // stop()/release() esperam a thread de leitura do libVLC: com a ligação pendurada isso bloqueava a thread da tela (ANR ao sair do filme).
-        // Agora numa thread à parte, em fila atrás de um eventual "refazer" em andamento.
-        if (p != null || lv != null) {
-            final long t0 = SystemClock.uptimeMillis();
-            vlcExec.execute(() -> {
-                try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
-                try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
-                try { if (p != null) p.release(); } catch (Throwable ignored) {}
-                try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
-                glog("ciclo: libVLC solto em segundo plano (" + (SystemClock.uptimeMillis() - t0) + " ms)");
-            });
-            vlcExec.shutdown();
-        }
+        Runnable teardown = () -> {
+            try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
+            try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
+            try { if (p != null) p.release(); } catch (Throwable ignored) {}
+            try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
+        };
+        // como sempre, na thread da tela; só com um "refazer" ainda em andamento (stop() numa thread à parte) entra na fila atrás dele, para
+        // nunca haver dois stop()/release() ao mesmo tempo no mesmo player
+        if (rebuilding && !rebuildArmed) { vlcExec.execute(teardown); vlcExec.shutdown(); }
+        else { vlcExec.shutdown(); teardown.run(); }
         super.onDestroy();
     }
 }

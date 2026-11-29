@@ -54,7 +54,8 @@ caso() {
   grep -E "GabiFlixPlayer|AudioSync|AUDIOSYNC|libvlc|AndroidRuntime|FATAL|ANR in|am_crash|Skipped [0-9]+ frames" $OUT/full-$name.txt | tail -1500 > $OUT/log-$name.txt
   cp /tmp/queda.log $OUT/servidor-$name.txt 2>/dev/null
   local still=no; inplayer && still=sim
-  say "$name: $(python3 tools/android-player-test/analisa.py $OUT/full-$name.txt) | player_aberto_no_fim=$still | recuperacoes=$(grep -c 'recuperação: refazendo' $OUT/full-$name.txt) | linhas_fatais=$(grep -cE 'FATAL EXCEPTION|ANR in' $OUT/full-$name.txt)"
+  local subs_dep=$(awk '/recuperação: reposto/ {f=1; n=0} f && /legenda do app: tempo/ {n++} END {print n+0}' $OUT/full-$name.txt)
+  say "$name: $(python3 tools/android-player-test/analisa.py $OUT/full-$name.txt) | falas_mostradas_depois_de_repor=$subs_dep | player_aberto_no_fim=$still | recuperacoes=$(grep -c 'recuperação: refazendo' $OUT/full-$name.txt) | linhas_fatais=$(grep -cE 'FATAL EXCEPTION|ANR in' $OUT/full-$name.txt)"
   rm -f $OUT/full-$name.txt
   pkill -f tools/player/queda.py
 }
@@ -62,17 +63,22 @@ HOOK=
 
 # ---------- 1) controle: sem falha; memória, threads e CPU do app a tocar ----------
 perf_hook() {
-  sleep 25; local pid=$(pidapp)
+  sleep 20; local pid=$(pidapp)
   local a=$(adb shell cat /proc/$pid/stat | awk '{print $14+$15}')
-  sleep 20
+  sleep 15
   local b=$(adb shell cat /proc/$pid/stat | awk '{print $14+$15}')
+  sleep 15
+  local c=$(adb shell cat /proc/$pid/stat | awk '{print $14+$15}')
+  sleep 15
+  local d=$(adb shell cat /proc/$pid/stat | awk '{print $14+$15}')
+  say "perf: cpu_jiffies_em_3_janelas_de_15s=$((b-a)),$((c-b)),$((d-c))"
   local pss=$(adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL  " | head -1 | tr -s ' ')
   local th=$(adb shell ls /proc/$pid/task | wc -l)
   say "perf: cpu_jiffies_em_20s=$((b-a)) threads=$th meminfo: $pss"
   adb shell dumpsys meminfo $PKG > $OUT/meminfo-$L-$P.txt
   snap controle-tocando
 }
-HOOK=perf_hook caso controle ok.mp4 55
+HOOK=perf_hook caso controle ok.mp4 85
 HOOK=
 
 # ---------- 2) a ligação PENDURA (o servidor deixa de enviar sem fechar) + reposição do áudio e da legenda ----------
@@ -89,6 +95,13 @@ HOOK=
 # ---------- 3) a ligação é FECHADA a meio (o libVLC diz "terminou") ----------
 corta_hook() { sleep 70; snap corta-70s; }
 HOOK=corta_hook caso corta corta.mp4 110
+HOOK=
+
+# ---------- 3b) arquivo cortado (o libVLC diz "terminou" aos ~45 s de 5 min): não pode fechar o player nem marcar o filme como visto ----------
+sessao() { adb shell cat /data/data/$PKG/shared_prefs/gf-last-session.xml 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-300; }
+trunca_hook() { sleep 100; say "trunca: sessao guardada (ended=true seria 'visto'): $(sessao)"; snap trunca-100s; }
+if [ "$P" = tel ]; then HOOK=trunca_hook caso trunca trunca.mp4 105 --es type movie --es id tt0000001
+else HOOK=trunca_hook caso trunca trunca.mp4 105; fi
 HOOK=
 
 # ---------- 4) apagão de 40 s (nenhuma ligação responde) ----------
@@ -146,25 +159,23 @@ if [ "$P" = tv ]; then
   start_server; open_player ok.mp4
   sleep 22
   p0=$(lastpos); adb shell input keyevent DPAD_RIGHT; sleep 2.5; p1=$(lastpos)
-  say "dpad: direita: pos $p0 -> $p1 (esperado ~ +10000 e andando)"
+  say "dpad: direita: pos $p0 -> $p1 (esperado ~ +10000 mais o tempo que passou)"
   adb shell input keyevent DPAD_LEFT; sleep 2.5; p2=$(lastpos)
-  say "dpad: esquerda: pos $p1 -> $p2 (esperado ~ -10000 e andando)"
+  say "dpad: esquerda: pos $p1 -> $p2 (esperado ~ -10000 mais o tempo que passou)"
   adb shell input keyevent DPAD_CENTER; sleep 2; say "dpad: OK pausa: $(estado)"; snap dpad-pausado
   adb shell input keyevent DPAD_CENTER; sleep 2; say "dpad: OK toca: $(estado)"
-  # menu de legendas: baixo mostra os controles; chega no botao Legendas e abre
-  adb shell input keyevent DPAD_DOWN; sleep 1.5
+  # controles: baixo mostra (foco no play); baixo, baixo chega nos botoes de baixo; direita ate "Legendas"
+  adb shell input keyevent DPAD_DOWN; sleep 0.8; adb shell input keyevent DPAD_DOWN; sleep 0.8; adb shell input keyevent DPAD_DOWN; sleep 0.8
   opened=NAO
-  for t in $(seq 1 12); do
-    f=$(dump | python3 $UI focus)
-    case "$f" in Legendas*) adb shell input keyevent DPAD_CENTER; sleep 2; opened=SIM; break;; *Voltar*|Voltar*) adb shell input keyevent DPAD_DOWN;; "") adb shell input keyevent DPAD_DOWN;; *) if dump | grep -q "Legendas"; then adb shell input keyevent DPAD_DOWN; fi;; esac
-    sleep 0.8
+  for t in $(seq 1 8); do
     f=$(dump | python3 $UI focus); echo "foco: $f" >> $OUT/dpad-foco.txt
-    case "$f" in Legendas*) adb shell input keyevent DPAD_CENTER; sleep 2; opened=SIM; break;; *) adb shell input keyevent DPAD_RIGHT;; esac
+    case "$f" in Legendas*) adb shell input keyevent DPAD_CENTER; sleep 2; opened=SIM; break;; *) adb shell input keyevent DPAD_RIGHT; sleep 0.5;; esac
   done
   say "dpad: menu de legendas aberto=$opened; textos: $(dump | python3 $UI texts | tr '\n' '|' | cut -c1-300)"; snap dpad-menu-legendas
+  adb shell input keyevent DPAD_DOWN; sleep 0.5; adb shell input keyevent DPAD_DOWN; sleep 0.5
   adb shell input keyevent KEYCODE_BACK; sleep 2
-  if inplayer; then say "dpad: Voltar no menu fechou so o menu (continua no player): $(dump | python3 $UI texts | grep -c Desativado) linhas Desativado"; else say "dpad: FALHA: Voltar no menu saiu do player"; fi
-  adb shell input keyevent DPAD_DOWN; sleep 1.5
+  if inplayer; then say "dpad: Voltar no menu: continua no player (fechou so o menu); textos: $(dump | python3 $UI texts | tr '\n' '|' | cut -c1-120)"; else say "dpad: FALHA: Voltar no menu saiu do player"; fi
+  adb shell input keyevent DPAD_DOWN; sleep 1
   adb shell input keyevent KEYCODE_BACK; sleep 1.5
   if inplayer; then say "dpad: 1o Voltar com controles esconde os controles (continua no player)"; else say "dpad: 1o Voltar saiu do player"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 2.5

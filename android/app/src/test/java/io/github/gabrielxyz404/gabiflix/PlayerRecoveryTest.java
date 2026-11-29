@@ -183,4 +183,18 @@ public class PlayerRecoveryTest {
         assertEquals(Kind.NONE, r.observe(0, 0, 0, State.OPENING, false, false).kind);
         assertEquals(Kind.REBUILD, r.observe(2, 0, 0, State.ERROR, false, false).kind);
     }
+
+    @Test public void slowButAliveLoadingIsNotAStall() {
+        PlayerRecovery r = new PlayerRecovery();
+        double[] c = {0};
+        play(r, c, 0, 10);
+        // o tempo do filme não anda 3 minutos, mas o buffer vai avisando progresso a cada 5 s: nunca age
+        for (int i = 0; i < 360; i++) {
+            if (i % 10 == 0) r.alive(c[0]);
+            assertEquals(Kind.NONE, r.observe(c[0], 5000, LEN, State.PLAYING, true, false).kind);
+            c[0] += 0.5;
+        }
+        // e quando o aviso pára, a escada recomeça do primeiro degrau
+        assertEquals(Kind.RESUME, stallUntilAction(r, c, 5000, 30).kind);
+    }
 }
