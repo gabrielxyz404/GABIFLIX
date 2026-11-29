@@ -244,7 +244,7 @@
     // ampliada ~2x e desfocada. O pôster é vertical (a arte já nasce para este formato) e vem a 592 px de largura em vez de 332.
     function bigPoster(u) {
         if (!u) return u;
-        return u.replace(/(images\.justwatch\.com\/poster\/\d+\/)s\d+(\/img)/, '$1s592$2').replace(/(images\.metahub\.space\/poster\/)(small|medium)(\/)/, '$1large$3');
+        return u.replace(/(images\.justwatch\.com\/poster\/\d+\/)s\d+(\/img)/, '$1s718$2').replace(/(images\.metahub\.space\/poster\/)(small|medium)(\/)/, '$1large$3');
     }
 
     // retoma de onde parou (o mesmo atalho do Continuar assistindo dos catálogos); sem atalho abre a página do título

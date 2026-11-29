@@ -133,6 +133,7 @@ html[data-gf-nova][data-gf-route="home"][data-gf-view="grid"] div[class^="board-
     overflow: hidden;
 }
 .gf-nova-phone .gf-nv-img { position: absolute; inset: 0; }
+.gf-nova-phone .gf-nv-img.is-tall { background:#0B0B0F; }
 .gf-nova-phone .gf-nv-img.is-tall img { object-position: 50% 22%; } /* capa vertical: o corte tira o fundo de baixo (onde está o texto), não as caras */
 .gf-nova-phone .gf-nv-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #0B0B0F 4%, rgba(11, 11, 15, 0.6) 40%, rgba(11, 11, 15, 0.12) 75%, rgba(11, 11, 15, 0.35)); }
 .gf-nova-phone .gf-nv-copy { position: relative; display: flex; flex-direction: column; gap: 8px; }

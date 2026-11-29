@@ -607,7 +607,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if latest > mine, let zip = zip {
             let a = NSAlert()
             a.messageText = "Nova versão do FramePlay"
-            a.informativeText = "Está disponível a versão \(marketing ?? "nova"). O FramePlay baixa, instala e abre sozinho."
+            a.informativeText = "Está disponível a versão \(marketing ?? "nova"). O FramePlay descarrega, instala e abre sozinho."
             a.addButton(withTitle: "Atualizar agora")
             a.addButton(withTitle: "Agora não")
             if a.runModal() == .alertFirstButtonReturn { installUpdate(zip: zip) }
@@ -646,12 +646,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let appPath = Bundle.main.bundlePath
         let parent = (appPath as NSString).deletingLastPathComponent
         if !FileManager.default.isWritableFile(atPath: parent) {
-            updateFailed("O FramePlay não tem permissão para se atualizar nesta pasta. Mova-o para a pasta Aplicativos e tente de novo.")
+            updateFailed("O FramePlay não tem permissão para se atualizar nesta pasta. Mova-o para a pasta Aplicações e tente de novo.")
             return
         }
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 320, height: 90), styleMask: [.titled], backing: .buffered, defer: false)
         panel.title = "FramePlay"
-        let label = NSTextField(labelWithString: "A baixar a atualização…")
+        let label = NSTextField(labelWithString: "A descarregar a atualização…")
         label.frame = NSRect(x: 20, y: 50, width: 280, height: 20)
         let bar = NSProgressIndicator(frame: NSRect(x: 20, y: 22, width: 280, height: 16))
         bar.style = .bar
@@ -734,7 +734,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         updatePanel?.close()
         updatePanel = nil
         guard let zipFile = zipFile else {
-            updateFailed("Não consegui baixar a nova versão. Verifique a internet e tente de novo.")
+            updateFailed("Não consegui descarregar a nova versão. Verifique a internet e tente de novo.")
             return
         }
         let appPath = Bundle.main.bundlePath
