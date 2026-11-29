@@ -1,0 +1,39 @@
+name: Seg assina (teste rápido, nunca publica)
+on:
+  push:
+    branches: [seg-assina-run]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Variantes do apksigner com linhagem (só a chave nova)
+        run: |
+          set +e
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1); echo "build-tools: $BT"
+          AJ=$(ls $ANDROID_HOME/platforms/*/android.jar | sort -V | tail -1)
+          mkdir -p w && cd w
+          cat > AndroidManifest.xml <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="x.y.z"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/><application/></manifest>
+          EOT
+          ${BT}aapt2 link -o base.apk --manifest AndroidManifest.xml -I $AJ --min-sdk-version 24 --target-sdk-version 34 2>&1 | tail -2
+          ls -la base.apk
+          git show e444c1c7:android/keystore/gabiflix.jks > antiga.jks
+          PW=$(git show e444c1c7:android/keystore/password.txt | tr -d '[:space:]')
+          keytool -genkeypair -alias gabiflix -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12 -keystore nova.p12 -storepass teste1234 -keypass teste1234 -dname "CN=nova" 2>&1 | grep -v Picked
+          keytool -exportcert -rfc -alias gabiflix -keystore nova.p12 -storepass teste1234 2>/dev/null > nova.pem
+          ../tools/assinatura/gerar-linhagem.sh antiga.jks "$PW" nova.pem - lineage.bin 2>&1 | grep -E "SHA-256|Exception|rror"
+          export P=teste1234
+          S="${BT}apksigner"
+          try() { n=$1; shift; echo "=== $n: $*"; $S sign --ks nova.p12 --ks-key-alias gabiflix --ks-pass env:P --key-pass env:P --lineage lineage.bin "$@" --out s-$n.apk base.apk 2>&1 | grep -v "^WARNING" | head -3; echo "sign exit=${PIPESTATUS[0]}"; [ -f s-$n.apk ] && { $S verify --verbose --print-certs s-$n.apk 2>&1 | grep -v "^WARNING" | head -8; echo "-- verify min28:"; $S verify --min-sdk-version 28 --verbose s-$n.apk 2>&1 | grep -E "^Verifies|DOES NOT|ERROR" | head -3; }; }
+          try a --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true
+          try b --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true
+          try c --min-sdk-version 28 --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true
+          try d --min-sdk-version 28 --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true
+          try e --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true
+          try f --min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true
+          $S help sign 2>&1 | grep -i -B1 -A3 "rotation\|lineage" | head -40
