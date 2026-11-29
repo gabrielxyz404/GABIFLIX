@@ -8,6 +8,10 @@ import android.os.Process;
 import android.os.SystemClock;
 
 import io.github.gabrielxyz404.gabiflix.audiosync.AudioAligner;
+import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
+import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
+import io.github.gabrielxyz404.gabiflix.audiosync.PtVariant;
+import io.github.gabrielxyz404.gabiflix.audiosync.Segment;
 import io.github.gabrielxyz404.gabiflix.audiosync.ManualDrift;
 
 import java.util.ArrayList;
@@ -60,6 +64,16 @@ final class AudioSyncAuto {
         /** muda o atraso (guardando por legenda se persist) pelo mesmo caminho do ajuste manual */
         void applyDelay(int ms, boolean persist);
         void notice(String s);
+        /** as legendas PT baixadas e ligadas ao player, na ordem do menu (cópia: pode ser lida em qualquer thread) */
+        java.util.List<SubtitleSync.Cand> candidates();
+        /** chave do atraso guardado de uma legenda baixada (a mesma que delayKey() dá quando ela é a ativa) */
+        String keyOfCand(SubtitleSync.Cand c);
+        /** "Português (Portugal) 2": o nome dela no menu */
+        String labelOf(SubtitleSync.Cand c);
+        /** liga a faixa desta legenda (como se o usuário a escolhesse, sem marcar que foi ele) e carrega o atraso guardado dela; thread da interface */
+        boolean switchTo(SubtitleSync.Cand c);
+        /** reescreve os tempos da legenda por partes (cortes) e redesenha; thread da interface */
+        void applyPieces(SubtitleSync.Cand c, Segment[] pieces);
         /** quadros de vídeo perdidos até agora (diagnóstico; -1 se não sabe) */
         long lostFrames();
         /** texto de diagnóstico (faixa ativa, faixas, legendas ligadas) */
@@ -75,6 +89,8 @@ final class AudioSyncAuto {
     static final int TONE_NEUTRAL = 0, TONE_GOOD = 1, TONE_WARN = 2;
 
     private static final String PREFS = "audio-sync-1";
+    /** os trechos do ajuste por partes de cada legenda (as marcas de PREFS só têm 6 campos) */
+    private static final String PREFS_PC = "audio-sync-pc-1";
     /** NEW = ainda não analisada; DONE = resultado confiante (não se analisa de novo); HOLD = DONE mas o usuário mexeu no atraso à mão; OFF = parou */
     private static final int NEW = 0, DONE = 2, OFF = 3, HOLD = 4;
     private static final long TICK_MS = 1000;
@@ -269,6 +285,8 @@ final class AudioSyncAuto {
             ui.post(() -> { Sub s = k == null ? null : subs.get(k); if (s != null) s.analyses++; trigger("botão-sincronizar", k, "análise (o botão ignora o resultado guardado: sempre analisa de novo)"); });
             core.audioTrackId = h.audioTrackId();
             AudioSyncCore.Outcome o = core.run(h.url(), active.text, h.durationMs(), videoTimeMs, d1, AudioSyncCore.NO_LIMIT);
+            // o botão só aplica um atraso/escala global: o ajuste por partes é do automático (que reescreve os tempos); aqui continua como antes: avisa e não mexe
+            if (o.kind == AudioSyncCore.Outcome.FIX && o.pieces != null) { o.kind = AudioSyncCore.Outcome.REFUSED; o.pieces = null; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual."; }
             log("botão: " + o.note + " | " + o.st.summary());
             final String body = AudioSyncCore.reportBody(o, h.durationMs(), "origem=botao_sincronizar\natraso_ao_iniciar_ms=" + d1 + "\n");
             switch (o.kind) {
@@ -512,6 +530,21 @@ final class AudioSyncAuto {
                 status("Já conferida pelo áudio: sem confiança nesta legenda (pode ser de outra versão do filme). Se estiver fora, usa os botões.", TONE_WARN);
                 return;
             }
+            if (m[1].equals("pc")) {
+                try {
+                    String sg = act.getSharedPreferences(PREFS_PC, Activity.MODE_PRIVATE).getString(k, null);
+                    if (sg != null && saved == 0 && h.delayMs() == 0) {
+                        h.applyPieces(cand, segsFromString(sg));
+                        s.mScale = 1.0; s.mOffset = 0; s.lastWritten = 0; s.st = DONE; s.nextFollowAt = 0;
+                        trigger("início", k, "ignorado: ajuste por partes confiante guardado: reaplicado sem captura");
+                        status("Legenda acertada pelo áudio antes (por partes).", TONE_GOOD);
+                        return;
+                    }
+                } catch (Throwable t) { log("por partes guardado inválido: " + t); }
+                s.st = OFF;
+                trigger("início", k, "ignorado: ajuste por partes guardado, mas há atraso manual ou ele se perdeu");
+                return;
+            }
             int markDelay = Integer.parseInt(m[4]);
             if (saved != markDelay) {
                 s.st = OFF;
@@ -560,10 +593,32 @@ final class AudioSyncAuto {
         final int trackId = h.audioTrackId();
         log("começando: posição " + pos / 1000 + " s, duração " + dur / 1000 + " s, atraso atual " + d0 + " ms, faixa de áudio " + trackId + "");
         status("A verificar a legenda pelo áudio…", TONE_NEUTRAL);
+        // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na thread de trabalho, sem tocar a da tela)
+        final java.util.List<SubtitleSync.Cand> pool = h.candidates();
+        final boolean more = s.attempts > 0 && !s.manualRun && pool.size() > 1;
         exec(() -> {
             core.audioTrackId = trackId;
-            AudioSyncCore.Outcome o = core.run(url, text, dur, pos, d0, budget);
-            ui.post(() -> finishRun(tok, k, d0, o));
+            ArrayList<CandidateScan.Cand> others = new ArrayList<>(), all = new ArrayList<>();
+            int activeId = -1;
+            for (int i = 0; i < pool.size(); i++) {
+                SubtitleSync.Cand c = pool.get(i);
+                if (c == null || c.text == null) continue;
+                boolean isActive = c == cand;
+                if (isActive) activeId = i;
+                if (isActive && !more) continue;
+                if (s.manualRun) continue;   // com atraso manual só a escala pode entrar na ativa: não se troca de legenda
+                Cue[] cues;
+                try { cues = Cue.parseSrt(c.text); } catch (Throwable t) { continue; }
+                int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
+                CandidateScan.Cand cc = new CandidateScan.Cand(i, cues, var, i);
+                all.add(cc);
+                if (!isActive) others.add(cc);
+            }
+            AudioSyncCore.Outcome o;
+            if (more && activeId >= 0) o = core.runMore(url, dur, pos, d0, all, activeId);
+            else o = core.run(url, text, dur, pos, d0, budget, others);
+            final java.util.List<SubtitleSync.Cand> poolF = pool;
+            ui.post(() -> finishRun(tok, k, d0, o, poolF));
         });
     }
 
@@ -612,8 +667,42 @@ final class AudioSyncAuto {
         }
     }
 
-    private void finishRun(int tok, String k, int d0, AudioSyncCore.Outcome o) {
+    private java.util.List<SubtitleSync.Cand> curPool = java.util.Collections.emptyList();
+
+    private void finishRun(int tok, String k, int d0, AudioSyncCore.Outcome o, java.util.List<SubtitleSync.Cand> pool) {
+        curPool = pool;
         try { finishRun0(tok, k, d0, o); } catch (Throwable t) { fail("resultado", t); }
+    }
+
+    private void finishRun(int tok, String k, int d0, AudioSyncCore.Outcome o) { finishRun(tok, k, d0, o, curPool); }
+
+    /**
+     * A legenda ativa foi recusada mas o áudio (já ouvido) confirmou OUTRA legenda PT pelas mesmas portas: liga essa, aplica o ajuste dela e guarda o resultado.
+     * Tudo na thread da interface; nada de captura nova (o resultado já está pronto).
+     */
+    private boolean adoptAlt(Sub sOld, String kOld, int d0, AudioSyncCore.Outcome o) {
+        AudioSyncCore.Alt alt = o.alt;
+        if (alt == null || alt.id < 0 || alt.id >= curPool.size()) return false;
+        SubtitleSync.Cand c = curPool.get(alt.id);
+        String k2 = h.keyOfCand(c);
+        if (c == null || k2 == null || k2.equals(kOld)) return false;
+        if (h.savedDelay(k2) != 0) { log("alternativa #" + alt.id + " confirmada, mas tem um atraso manual guardado: não troco"); return false; }
+        if (!h.switchTo(c)) return false;
+        sOld.st = OFF;
+        mark(kOld, "no", 1.0, 0, 0);
+        Sub s2 = subs.get(k2);
+        if (s2 == null) { s2 = new Sub(); s2.keySince = SystemClock.uptimeMillis(); subs.put(k2, s2); }
+        AudioSyncCore.Outcome o2 = new AudioSyncCore.Outcome();
+        o2.kind = alt.dec.kind == io.github.gabrielxyz404.gabiflix.audiosync.Decision.FIX ? AudioSyncCore.Outcome.FIX : AudioSyncCore.Outcome.OK;
+        o2.scale = alt.dec.scale; o2.offsetMs = alt.dec.offsetMs; o2.targetDelay = alt.dec.targetDelay; o2.drift = alt.dec.drift; o2.pieces = alt.dec.pieces;
+        o2.result = alt.result; o2.note = alt.dec.note; o2.windows = o.windows;
+        key = k2; keyNow = k2; cur = s2; expectInit = false; editSeenAt = 0; baseSince = SystemClock.uptimeMillis();
+        int d2 = h.delayMs();
+        log("legenda trocada pelo áudio: #" + alt.id + " (" + h.labelOf(c) + ") passa nas portas com as janelas já ouvidas (" + alt.tested + " testadas em " + alt.scanMs + " ms); a anterior foi recusada");
+        trigger("alternativa-confirmada", k2, "aplicar sem nova captura");
+        h.notice("Mudei para " + h.labelOf(c) + " ✓");
+        applyOutcome(k2, s2, c, d2, o2, true);
+        return true;
     }
 
     private void finishRun0(int tok, String k, int d0, AudioSyncCore.Outcome o) {
@@ -628,8 +717,14 @@ final class AudioSyncAuto {
         if (h.delayMs() != d0) { s.st = OFF; log("o usuário mexeu no atraso durante a análise: descartado"); sendReport(o, s, d0, "descartado: o usuário mexeu no atraso durante a análise"); return; }
         // as quedas do processo de captura que a captura recuperou sozinha (outra configuração, na hora) fazem parte desta mesma tentativa
         if (o.note != null && (o.note.contains("recuper") || o.note.contains("caiu"))) log("tentativa " + (s.attempts + 1) + ": houve queda(s) do processo de captura, tratadas dentro desta mesma tentativa (a captura troca de configuração na hora); contam como UMA tentativa só");
+        applyOutcome(k, s, null, d0, o, false);
+    }
+
+    /** aplica um resultado (da análise da ativa, ou de uma alternativa já confirmada, alt=true) à legenda de chave k */
+    private void applyOutcome(String k, Sub s, SubtitleSync.Cand candAlt, int d0, AudioSyncCore.Outcome o, boolean alt) {
         switch (o.kind) {
             case AudioSyncCore.Outcome.FIX: {
+                if (o.pieces != null && !s.manualRun) { applyPieced(k, s, candAlt != null ? candAlt : h.activeCand(), d0, o); break; }
                 final boolean scaled = Math.abs(o.scale - 1.0) > 1e-9;
                 final long tNow = h.timeMs();
                 if (s.manualRun) {
@@ -699,6 +794,7 @@ final class AudioSyncAuto {
                 sendReport(o, s, d0, "ja_certa: nao_mexeu");
                 break;
             case AudioSyncCore.Outcome.REFUSED:
+                if (!alt && o.alt != null && adoptAlt(s, k, d0, o)) break;
                 mark(k, "no", 1.0, 0, 0);
                 log("o áudio não tem certeza: legenda deixada como estava");
                 sendReport(o, s, d0, "recusou: manteve" + (s.manualRun ? "_o_manual" : ""));
@@ -716,6 +812,34 @@ final class AudioSyncAuto {
                 } else inconclusive(s, k, "erro: " + o.note, o.msg.isEmpty() ? "Não consegui conferir pelo áudio (" + o.note + ")." : o.msg);
                 break;
         }
+    }
+
+    private static String segsToString(Segment[] sg) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < sg.length; i++) b.append(i > 0 ? ";" : "").append(sg[i].fromSubMs).append(':').append(sg[i].scale).append(':').append(sg[i].offsetMs);
+        return b.toString();
+    }
+
+    private static Segment[] segsFromString(String v) {
+        String[] p = v.split(";");
+        Segment[] out = new Segment[p.length];
+        for (int i = 0; i < p.length; i++) { String[] q = p[i].split(":"); out[i] = new Segment(Long.parseLong(q[0]), Double.parseDouble(q[1]), Double.parseDouble(q[2])); }
+        return out;
+    }
+
+    /** ajuste por partes (cortes): reescreve os tempos da legenda e deixa o atraso em 0; guardado como "pc" (+ os trechos) para não reanalisar na próxima abertura */
+    private void applyPieced(String k, Sub s, SubtitleSync.Cand c, int d0, AudioSyncCore.Outcome o) {
+        if (c == null) { log("por partes: sem legenda ativa para reescrever"); return; }
+        h.applyPieces(c, o.pieces);
+        if (d0 != 0) writeDelay(0, false);
+        s.mScale = 1.0; s.mOffset = 0; s.lastWritten = h.delayMs();
+        try { act.getSharedPreferences(PREFS_PC, Activity.MODE_PRIVATE).edit().putString(k, segsToString(o.pieces)).apply(); } catch (Throwable ignored) {}
+        mark(k, "pc", 1.0, 0, 0);
+        s.st = DONE; s.attempts = 0; s.manualEdited = false; s.farSeek = false;
+        h.notice("Legenda ajustada ✓");
+        status("Legenda acertada pelo áudio por partes (" + o.pieces.length + " trechos).", TONE_GOOD);
+        log("aplicado por partes: " + segsToString(o.pieces) + " (resultado confiante: não será reverificado)");
+        sendReport(o, s, d0, "aplicou_por_partes: " + o.pieces.length + " trechos");
     }
 
     /** o áudio e o ajuste manual do usuário podem discordar até isto (ms) no instante da análise para a escala entrar em volta do ponto manual */

@@ -87,10 +87,13 @@ final class SubtitleSync {
         long alignOffsetMs;
         int manualMs;         // ajuste manual atual (ms)
         double score;
+        String lang = "";     // etiqueta de idioma do addon (por, pob, pt-br, pt-pt...)
+        String rawText;       // texto como veio (antes de qualquer reescrita por partes feita pelo áudio)
         String rel = "";      // nome da release da legenda (arquivo + release + grupo + formato, do addon)
         int group = -1;       // grupo de consenso (legendas PT com os mesmos tempos); -1 = não calculado
         int groupSize;
         boolean consensus;    // escolhida por consenso (não alinhada: não há referência de tempo)
+        int ptVariant = -1;   // PtVariant.PT / BR / UNKNOWN (-1 = ainda não calculado)
         boolean pieced;       // ajuste por partes (cortes)
         boolean partial;      // cobre só parte do vídeo (ex.: só o CD1 do filme): vai depois das completas
         boolean sparse;       // tem muito menos falas que a referência (forçada / só falas estrangeiras / incompleta): nunca é a primeira
@@ -536,9 +539,12 @@ final class SubtitleSync {
     static ArrayList<Cand> rank(List<Cand> all, long len, String videoName, StringBuilder lg) {
         ArrayList<Cand> good = new ArrayList<>(), rest = new ArrayList<>();
         for (Cand c : all) { if (c.aligned || c.refSelf) good.add(c); else rest.add(c); }
+        for (Cand c : all) if (c.ptVariant < 0) c.ptVariant = io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(c.lang, c.text);
         Collections.sort(good, (a, b) -> {
             if (a.refSelf != b.refSelf) return a.refSelf ? -1 : 1; // a PT do hash usada como referência vem primeiro
             if (a.partial != b.partial) return a.partial ? 1 : -1;  // as que cobrem só parte do vídeo (CD1/CD2) vão depois
+            // notas de alinhamento quase iguais: PT-PT antes de PT-BR (só desempata entre legendas que já passaram na validação)
+            if (Math.abs(a.alignScore - b.alignScore) < 0.03 && variantTier(a) != variantTier(b)) return Integer.compare(variantTier(a), variantTier(b));
             int d = Double.compare(b.alignScore, a.alignScore);
             return d != 0 ? d : Integer.compare(a.rank, b.rank);
         });
@@ -548,7 +554,7 @@ final class SubtitleSync {
             out.addAll(cons);
             rest.removeAll(cons);
         }
-        out.addAll(rankHeuristic(rest, len, lg));
+        out.addAll(rankHeuristic(rest, len, videoName, lg));
         // forçadas/incompletas nunca vão na frente das outras (ficam no menu, no fim)
         ArrayList<Cand> full = new ArrayList<>(), thin = new ArrayList<>();
         for (Cand c : out) (c.sparse && !c.refSelf ? thin : full).add(c);
@@ -634,7 +640,25 @@ final class SubtitleSync {
         return out;
     }
 
-    private static ArrayList<Cand> rankHeuristic(List<Cand> all, long len, StringBuilder lg) {
+    /** 0 = PT-PT, 1 = PT-BR ou desconhecida: só serve para ordenar */
+    static int variantTier(Cand c) { return c.ptVariant == io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.PT ? 0 : 1; }
+
+    /** 0,02 se o nome da legenda indica uma taxa de quadros (25 fps / PAL) que o nome do vídeo (BluRay/WEB = 23,976) contradiz, ou o contrário; só ordena */
+    static double fpsPenalty(String videoName, String subName) {
+        if (videoName == null || subName == null) return 0;
+        String v = videoName.toLowerCase(Locale.ROOT), s = subName.toLowerCase(Locale.ROOT);
+        boolean sub25 = s.contains("25fps") || s.contains("25.000") || s.contains("pal") || s.contains("25 fps");
+        boolean sub23 = s.contains("23.976") || s.contains("23976") || s.contains("23,976") || s.contains("24fps");
+        boolean vid25 = v.contains("25fps") || v.contains("pal") || v.contains("hdtv");
+        boolean vid23 = v.contains("bluray") || v.contains("blu-ray") || v.contains("brrip") || v.contains("bdrip") || v.contains("web") || v.contains("23.976") || v.contains("remux");
+        if (sub25 && vid23 && !vid25) return 0.02;
+        if (sub23 && vid25 && !vid23) return 0.02;
+        return 0;
+    }
+
+    private static ArrayList<Cand> rankHeuristic(List<Cand> all, long len, StringBuilder lg) { return rankHeuristic(all, len, null, lg); }
+
+    private static ArrayList<Cand> rankHeuristic(List<Cand> all, long len, String videoName, StringBuilder lg) {
         ArrayList<Cand> sorted = new ArrayList<>(all);
         Collections.sort(sorted, (a, b) -> Integer.compare(a.rank, b.rank));
         if (len <= 0 || sorted.isEmpty()) return sorted;
@@ -697,7 +721,9 @@ final class SubtitleSync {
                 double d = ref > 0 ? Math.abs((double) c.lastMs / ref - 1) : Math.abs((double) c.lastMs / len - 0.93);
                 fit = Math.min(0.3, Math.max(0, d - 0.005));
             }
-            c.score = fit + 0.01 * c.rank + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0);
+            // só ordena (nenhuma porta muda): parecença do nome da release, taxa de quadros que o nome sugere, e PT-PT antes de PT-BR
+            c.score = fit + 0.01 * c.rank + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0)
+                    - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * variantTier(c);
             lg.append("\n  #").append(c.rank).append(" fim=").append(c.lastMs).append("ms hash=").append(c.hashMatch)
                     .append(" corrigida=").append(c.fixed).append(" nota=").append(String.format(Locale.ROOT, "%.4f", c.score));
         }

@@ -139,6 +139,46 @@ public final class AudioSyncSession {
         return out.toArray(new long[0][]);
     }
 
+    /**
+     * janelas NOVAS para uma segunda tentativa: n janelas de lenMs nos trechos de maior densidade de fala (as falas de todas as candidatas juntas) que não
+     * se sobrepõem a nenhuma já ouvida (haveStarts, início de cada uma, mesmo comprimento) nem entre si. Sem lugar suficiente devolve as que couberem.
+     */
+    public static long[][] planFresh(Cue[] cues, long durMs, int n, long lenMs, long[] haveStarts) {
+        final int bin = 5000;
+        int nb = (int) (durMs / bin) + 1;
+        double[] sp = new double[nb];
+        for (Cue c : cues) {
+            if (!c.speech) continue;
+            long e = c.speechEnd(true);
+            for (long t = c.startMs; t < e && t < durMs; t += bin) sp[(int) (t / bin)] += Math.min(bin, e - t) / (double) bin;
+        }
+        int wb = (int) (lenMs / bin);
+        double[] pre = new double[nb + 1];
+        for (int i = 0; i < nb; i++) pre[i + 1] = pre[i] + sp[i];
+        long lo = Math.max(0, durMs / 25), hi = durMs - durMs / 25;
+        ArrayList<long[]> out = new ArrayList<>();
+        ArrayList<Long> taken = new ArrayList<>();
+        for (long h : haveStarts) taken.add(h);
+        for (int got = 0; got < n; got++) {
+            double best = -1;
+            int bi = -1;
+            for (int i = (int) (lo / bin); (i + wb) * (long) bin <= hi && i + wb <= nb; i++) {
+                long st = i * (long) bin;
+                boolean clash = false;
+                for (long t : taken) if (Math.abs(st - t) < lenMs + bin) { clash = true; break; }
+                if (clash) continue;
+                double d = (pre[i + wb] - pre[i]) / wb;
+                if (d > best) { best = d; bi = i; }
+            }
+            if (bi < 0 || best < 0.15) break;
+            long st = bi * (long) bin / 10 * 10;
+            out.add(new long[]{st, lenMs});
+            taken.add(st);
+        }
+        out.sort((x, y) -> Long.compare(x[0], y[0]));
+        return out.toArray(new long[0][]);
+    }
+
     /** de onde vem o áudio de cada janela: o app captura (libVLC) e passa o VAD; os testes leem de um arquivo. null = falhou/cancelado */
     public interface Source {
         Window capture(long startMs, long lenMs, int index, int total) throws Exception;
@@ -172,6 +212,20 @@ public final class AudioSyncSession {
             }
             r = ses.solve();
         }
+        // cortes: o alinhador viu trechos com deslocamentos diferentes mas o ponto do corte ainda é incerto (ou falta prova num trecho): captura as janelas curtas que ele
+        // pede dentro do intervalo incerto (bisseção) e resolve de novo; poucas rodadas e poucas janelas (só acontece onde antes a legenda era recusada)
+        int cutRounds = 0;
+        while (r.cutsWarning && !r.piecesOk && r.more != null && r.more.length > 0 && cutRounds < 5 && ses.windows() < P.maxDriftWindows + 6) {
+            cutRounds++;
+            total = ses.windows() + r.more.length;
+            long[][] ask = r.more;
+            for (long[] p : ask) {
+                Window w = src.capture(p[0], p[1], ses.windows(), total);
+                if (w == null) return null;
+                ses.addWindow(w);
+            }
+            r = ses.solve();
+        }
         r.windows = ses.windows();
         Window[] all = ses.all();
         // plano B: o motor de ANTES (3 janelas densas, uma resolução, sem prova de deriva) quando o ajuste de todas as janelas não passou, ou quando achou uma escala
@@ -194,6 +248,57 @@ public final class AudioSyncSession {
             }
         }
         if (usedOut != null && usedOut.length > 0) usedOut[0] = all;
+        return r;
+    }
+
+    /** densidade de fala (s de fala da legenda por s de janela) de uma janela do vídeo, contando as falas pelo tempo da legenda como está (sem ajuste) */
+    static double density(Cue[] cues, Window w) {
+        long a = w.startMs, b = w.startMs + w.durationMs();
+        double sp = 0;
+        for (Cue c : cues) {
+            if (!c.speech) continue;
+            long e = c.speechEnd(true);
+            long lo = Math.max(a, c.startMs), hi = Math.min(b, e);
+            if (hi > lo) sp += hi - lo;
+        }
+        return sp / Math.max(1, b - a);
+    }
+
+    /**
+     * "Ouvir uma vez, testar todas": resolve UMA legenda contra janelas já capturadas e passadas pelo VAD (o áudio não depende da legenda), com as mesmas portas
+     * de analyze (inclusive o plano B sobre as `dense` janelas de maior densidade de fala DESTA legenda). Não captura nada. Devolve null se não há janelas.
+     */
+    public static Result solveCached(Cue[] cues, Window[] cached, long durMs, AudioAligner.Params P, int dense) {
+        if (cached == null || cached.length == 0) return null;
+        AudioSyncSession ses = new AudioSyncSession(cues, durMs, P);
+        // as janelas em ordem de densidade desta legenda (as mais densas primeiro: é o que o plano B espera)
+        Integer[] ord = new Integer[cached.length];
+        for (int i = 0; i < ord.length; i++) ord[i] = i;
+        final double[] dn = new double[cached.length];
+        for (int i = 0; i < dn.length; i++) dn[i] = density(cues, cached[i]);
+        Arrays.sort(ord, (x, y) -> { int c = Double.compare(dn[y], dn[x]); return c != 0 ? c : Integer.compare(x, y); });
+        int cap = Math.min(cached.length, Math.max(P.maxDriftWindows, 3));
+        for (int i = 0; i < cap; i++) ses.addWindow(cached[ord[i]]);
+        Result r = ses.solve();
+        r.windows = ses.windows();
+        Window[] all = ses.all();
+        if (dense > 0 && all.length >= dense && (!r.accepted || (!r.driftScale && Math.abs(r.scale - 1.0) > 1e-9))) {
+            AudioAligner.Params L = new AudioAligner.Params();
+            L.legacy = true;
+            AudioSyncSession bs = new AudioSyncSession(cues, durMs, L);
+            for (int i = 0; i < dense; i++) bs.addWindow(all[i]);
+            Result b = bs.solve();
+            if (b.accepted && AudioAligner.verifyModel(cues, all, b.scale, b.rawOffsetMs, P)) {
+                boolean agree = r.accepted && Math.abs(b.scale - r.scale) < 1e-6 && Math.abs(b.rawOffsetMs - r.rawOffsetMs) < 400;
+                if (!agree) {
+                    b.planB = true;
+                    b.windows = all.length;
+                    b.driftNote = "plano B: motor anterior sobre as " + dense + " janelas de maior densidade";
+                    b.wins = r.wins;
+                    r = b;
+                }
+            }
+        }
         return r;
     }
 

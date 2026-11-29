@@ -6,7 +6,10 @@ import android.os.Process;
 
 import io.github.gabrielxyz404.gabiflix.audiosync.AudioAligner;
 import io.github.gabrielxyz404.gabiflix.audiosync.AudioSyncSession;
+import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
 import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
+import io.github.gabrielxyz404.gabiflix.audiosync.Decision;
+import io.github.gabrielxyz404.gabiflix.audiosync.Segment;
 import io.github.gabrielxyz404.gabiflix.audiosync.DspVad;
 import io.github.gabrielxyz404.gabiflix.audiosync.Recheck;
 import io.github.gabrielxyz404.gabiflix.audiosync.Result;
@@ -18,6 +21,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -68,6 +72,66 @@ final class AudioSyncCore {
         Result result;
         Window[] windows;
         final Stats st = new Stats();
+        /** ajuste por partes (cortes) a aplicar reescrevendo os tempos; null = ajuste global */
+        Segment[] pieces;
+        /** outra legenda PT que o áudio confirmou quando a ativa foi recusada (ouvir uma vez, testar todas); null = nenhuma */
+        Alt alt;
+    }
+
+    /** a melhor outra legenda confirmada pelas janelas já capturadas */
+    static final class Alt {
+        int id;
+        Decision dec;
+        Result result;
+        int tested;
+        long scanMs;
+    }
+
+    // ---- janelas já capturadas e passadas pelo VAD (não dependem da legenda): servem a todas as legendas candidatas e às tentativas seguintes
+    private final ArrayList<Window> wcache = new ArrayList<>();
+    private String wcacheKey = "";
+
+    /** o áudio é o mesmo enquanto o filme e a faixa de áudio forem os mesmos */
+    synchronized void cacheKey(String url, int audioTrack, long durMs) {
+        String k = url + "|" + audioTrack + "|" + durMs;
+        if (!k.equals(wcacheKey)) { wcache.clear(); wcacheKey = k; }
+    }
+
+    private synchronized Window cachedExact(long st, long ln) {
+        for (Window w : wcache) if (w.startMs == st && w.durationMs() == ln) return w;
+        return null;
+    }
+
+    private synchronized void cachePut(Window w) {
+        if (wcache.size() < 16) wcache.add(w);
+    }
+
+    synchronized Window[] cachedWindows() { return wcache.toArray(new Window[0]); }
+
+    private boolean cancelled() { AudioCap c = cap; return Thread.currentThread().isInterrupted() || (c != null && c.isCancelled()); }
+
+    /** testa as outras legendas contra as janelas em cache, uma de cada vez (incremental: pára se cancelado); só devolve uma que passa nas MESMAS portas */
+    private Alt scanOthers(List<CandidateScan.Cand> others, long durMs, long nowMs, AudioAligner.Params P, Outcome o) {
+        Window[] ws = cachedWindows();
+        if (others == null || others.isEmpty() || ws.length == 0) return null;
+        long t0 = System.nanoTime();
+        ArrayList<CandidateScan.Row> rows = new ArrayList<>();
+        int tested = 0;
+        for (CandidateScan.Cand c : others) {
+            if (cancelled()) break;
+            CandidateScan.Row r = CandidateScan.score(c, ws, durMs, nowMs, 0, P);
+            tested++;
+            rows.add(r);
+            log("legenda alternativa #" + c.id + ": " + (r.decision == null ? "sem resultado" : r.decision.note) + " (" + r.ms + " ms)");
+            try { Thread.sleep(20); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }   // cede a CPU ao filme entre uma legenda e outra
+        }
+        CandidateScan.Row b = CandidateScan.best(rows);
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        log("alternativas: " + tested + " de " + others.size() + " testadas em " + ms + " ms sobre " + ws.length + " janelas já capturadas; escolhida=" + (b == null ? "nenhuma" : "#" + b.cand.id));
+        if (b == null) return null;
+        Alt a = new Alt();
+        a.id = b.cand.id; a.dec = b.decision; a.result = b.result; a.tested = tested; a.scanMs = ms;
+        return a;
     }
 
     private final Context ctx;
@@ -310,6 +374,10 @@ final class AudioSyncCore {
      * @param maxBytes     pula (SKIPPED) se a leitura estimada das 3 janelas passar disto; NO_LIMIT = botão do usuário (nunca pula)
      */
     Outcome run(String url, String subText, long durMs, long nowMs, int currentDelay, long maxBytes) {
+        return run(url, subText, durMs, nowMs, currentDelay, maxBytes, null);
+    }
+
+    Outcome run(String url, String subText, long durMs, long nowMs, int currentDelay, long maxBytes, List<CandidateScan.Cand> others) {
         synchronized (lock) {
             busy = true;
             Outcome o = new Outcome();
@@ -317,6 +385,7 @@ final class AudioSyncCore {
             try {
                 resetCaps();
                 begin(o);
+                cacheKey(url, audioTrackId, durMs);
                 Cue[] cues = subText == null ? new Cue[0] : Cue.parseSrt(subText);
                 if (countSpeech(cues) < MIN_SPEECH_CUES) { o.kind = Outcome.REFUSED; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o; }
                 if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto ou duração desconhecida"; o.msg = "O vídeo é curto (ou a duração ainda é desconhecida) para conferir pelo áudio."; return o; }
@@ -347,6 +416,8 @@ final class AudioSyncCore {
                 Window[][] used = new Window[1][];
                 Result r = AudioSyncSession.analyze(cues, durMs, DRIFT_WIN, WIN_MS, (st, ln, i, total) -> {
                     if (cap != null && cap.isCancelled()) throw new InterruptedException();
+                    Window hit = cachedExact(st, ln);
+                    if (hit != null) { o.st.windows++; return hit; }   // já ouvida (outra tentativa/legenda): sem captura nem VAD
                     if (!first[0]) Thread.sleep(300);
                     first[0] = false;
                     WinProgress wp = winProgress;
@@ -355,6 +426,7 @@ final class AudioSyncCore {
                     Window w = captureWindow(url, st, ln, o);
                     if (w == null) { failedAt[0] = i + 1; return null; }
                     o.st.windows++;
+                    cachePut(w);
                     return w;
                 }, P, true, N_WIN, used);
                 if (r == null) { return captureFailed(o, failedAt[0]); }
@@ -366,6 +438,7 @@ final class AudioSyncCore {
                 o.result = r;
                 o.cuts = r.cutsWarning;
                 fill(o, r, nowMs, currentDelay, P);
+                if (o.kind == Outcome.REFUSED && others != null) o.alt = scanOthers(others, durMs, nowMs, P, o);
                 return o;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -382,22 +455,97 @@ final class AudioSyncCore {
         }
     }
 
-    /** transforma o resultado do alinhador em decisão: mexer só se aceito e se o atraso certo difere do atual por mais que a banda morta */
+    /** transforma o resultado do alinhador em decisão (a regra está em audiosync.Decision, a mesma da bancada): mexer só se aceito e se o atraso certo difere do atual por mais que a banda morta */
     static void fill(Outcome o, Result r, long nowMs, int currentDelay, AudioAligner.Params P) {
-        o.note = String.format(Locale.ROOT, "%s z=%.1f janelas=%d/%d%s", r.accepted ? "aceita" : "recusada", r.z, r.winsAgree, r.winsValid, r.accepted ? "" : " (" + r.reason.trim() + ")");
-        if (!r.accepted) { o.kind = Outcome.REFUSED; o.msg = "Sem confiança: o áudio não confirma esta legenda (pode ser de outra versão do filme)."; return; }
-        if (r.segments != null && r.segments.length > 1) { o.kind = Outcome.REFUSED; o.note += " por partes: não aplico"; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual."; return; }
-        double a = r.scale, off = r.rawOffsetMs;
-        o.scale = a;
-        o.offsetMs = off;
-        o.drift = r.driftScale;
-        double cue = (nowMs - off) / a;                    // fala da legenda que aparece agora
-        double target = (a - 1.0) * cue + off;             // atraso que a deixa no tempo certo agora
-        target = Math.max(-600_000, Math.min(600_000, target));
-        o.targetDelay = (int) (Math.round(target / 10.0) * 10);
-        boolean scaled = Math.abs(a - 1.0) > 1e-9;
-        o.kind = scaled || Math.abs(o.targetDelay - currentDelay) >= P.deadbandMs ? Outcome.FIX : Outcome.OK;
-        o.note += String.format(Locale.ROOT, " escala=%.5f deslocamento=%.0f ms", a, off) + (r.driftScale ? " (deriva provada pelas janelas)" : "");
+        Decision d = Decision.of(r, nowMs, currentDelay, P);
+        o.note = d.note;
+        o.msg = d.msg;
+        o.kind = d.kind == Decision.FIX ? Outcome.FIX : d.kind == Decision.OK ? Outcome.OK : Outcome.REFUSED;
+        o.scale = d.scale;
+        o.offsetMs = d.offsetMs;
+        o.targetDelay = d.targetDelay;
+        o.drift = d.drift;
+        o.pieces = d.pieces;
+    }
+
+    /**
+     * Segunda tentativa sem recomeçar do zero: ouve mais trechos NOVOS (fora dos já em cache) e testa de novo TODAS as legendas (a ativa e as outras) contra
+     * todas as janelas já ouvidas. Mesmas portas; a melhor legenda aceita (preferindo a ativa se ela passar) vira o resultado.
+     * @param all todas as candidatas (a ativa incluída); activeId = id da ativa
+     */
+    Outcome runMore(String url, long durMs, long nowMs, int currentDelay, List<CandidateScan.Cand> all, int activeId) {
+        synchronized (lock) {
+            busy = true;
+            Outcome o = new Outcome();
+            long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
+            try {
+                resetCaps();
+                begin(o);
+                if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto ou duração desconhecida"; return o; }
+                cacheKey(url, audioTrackId, durMs);
+                say("A ouvir mais trechos do filme…");
+                // trechos novos: onde TODAS as candidatas têm fala (a densidade média), longe do que já foi ouvido
+                ArrayList<Cue> merged = new ArrayList<>();
+                for (CandidateScan.Cand c : all) for (Cue q : c.cues) merged.add(q);
+                Window[] have = cachedWindows();
+                long[] starts = new long[have.length];
+                for (int i = 0; i < have.length; i++) starts[i] = have[i].startMs;
+                long[][] plan = AudioSyncSession.planFresh(merged.toArray(new Cue[0]), durMs, N_WIN, WIN_MS, starts);
+                int i = 0;
+                for (long[] p : plan) {
+                    if (cancelled()) return cancelledOut(o);
+                    if (i++ > 0) Thread.sleep(300);
+                    say("A ouvir mais um trecho do filme… " + i + " de " + plan.length);
+                    Window w = captureWindow(url, p[0], p[1], o);
+                    if (w == null) return captureFailed(o, i);
+                    o.st.windows++;
+                    cachePut(w);
+                }
+                AudioAligner.Params P = new AudioAligner.Params();
+                ArrayList<CandidateScan.Row> rows = new ArrayList<>();
+                Window[] ws = cachedWindows();
+                for (CandidateScan.Cand c : all) {
+                    if (cancelled()) return cancelledOut(o);
+                    CandidateScan.Row r = CandidateScan.score(c, ws, durMs, nowMs, c.id == activeId ? currentDelay : 0, P);
+                    rows.add(r);
+                    log("segunda tentativa, legenda #" + c.id + (c.id == activeId ? " (ativa)" : "") + ": " + (r.decision == null ? "sem resultado" : r.decision.note) + " (" + r.ms + " ms)");
+                    Thread.sleep(20);
+                }
+                o.windows = ws;
+                CandidateScan.Row act = null;
+                for (CandidateScan.Row r : rows) if (r.cand.id == activeId) act = r;
+                CandidateScan.Row b = act != null && act.decision != null && act.decision.kind != Decision.REFUSED ? act : CandidateScan.best(rows);
+                if (b == null) {
+                    o.kind = Outcome.REFUSED;
+                    o.result = act == null ? null : act.result;
+                    o.note = "nenhuma das " + all.size() + " legendas PT passou nas portas com " + ws.length + " janelas";
+                    o.msg = "Sem confiança: o áudio não confirma nenhuma das legendas.";
+                    return o;
+                }
+                o.result = b.result;
+                Outcome tmp = new Outcome();
+                fill(tmp, b.result, nowMs, b.cand.id == activeId ? currentDelay : 0, P);
+                o.kind = tmp.kind; o.note = tmp.note; o.msg = tmp.msg; o.scale = tmp.scale; o.offsetMs = tmp.offsetMs; o.targetDelay = tmp.targetDelay; o.drift = tmp.drift; o.pieces = tmp.pieces;
+                if (b.cand.id != activeId) {
+                    Alt a = new Alt();
+                    a.id = b.cand.id; a.dec = b.decision; a.result = b.result; a.tested = rows.size();
+                    o.alt = a;
+                    o.kind = Outcome.REFUSED;   // para a ativa continua recusada; quem chama troca para a alternativa
+                }
+                return o;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                o.kind = Outcome.CANCELLED; o.note = "interrompido";
+                return o;
+            } catch (Throwable t) {
+                o.kind = Outcome.ERROR; o.note = "erro: " + t;
+                return o;
+            } finally {
+                end(o, cpu0, wall0);
+                busy = false;
+                AudioCap.close();
+            }
+        }
     }
 
     /**
@@ -526,6 +674,7 @@ final class AudioSyncCore {
                 o.result = r;
                 // o modelo atual, em tempo de legenda, na posição: o atraso certo agora vem do novo deslocamento
                 fill(o, r, posMs, (int) Math.round((scale - 1.0) * ((posMs - offsetMs) / scale) + offsetMs), P);
+                if (o.kind == Outcome.FIX && o.pieces != null) { o.kind = Outcome.REFUSED; o.pieces = null; }   // a reverificação nunca aplica por partes
                 return o;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

@@ -1,0 +1,64 @@
+package io.github.gabrielxyz404.gabiflix.audiosync;
+
+import java.util.Locale;
+
+/**
+ * A regra de decisão do motor (o que o app faz com um Result), sem Android: aplicar, "já está certa" ou recusar. É a mesma regra do antigo
+ * AudioSyncCore.fill; fica aqui para a bancada e os testes usarem exatamente o código do app. Ajuste por partes (cortes): só se a prova por trecho fecha
+ * (Result.piecesOk: >= 2 janelas fortes dentro de cada trecho, concordando com o modelo do trecho, corte incerto em menos de pieceMaxSpanMs).
+ */
+public final class Decision {
+    public static final int FIX = 0, OK = 1, REFUSED = 2;
+    public int kind = REFUSED;
+    public String note = "";
+    /** frase pronta (português simples) para mostrar quando nada foi mexido */
+    public String msg = "";
+    /** modelo: tempo corrigido = scale * tempoDaLegenda + offsetMs */
+    public double scale = 1.0, offsetMs;
+    /** atraso (ms) que a legenda deve ter AGORA (sem partes) */
+    public int targetDelay;
+    public boolean drift;
+    /** ajuste por partes a aplicar reescrevendo os tempos (atraso 0); null = ajuste global */
+    public Segment[] pieces;
+
+    public static Decision of(Result r, long nowMs, int currentDelay, AudioAligner.Params P) {
+        Decision o = new Decision();
+        o.note = String.format(Locale.ROOT, "%s z=%.1f janelas=%d/%d%s", r.accepted ? "aceita" : "recusada", r.z, r.winsAgree, r.winsValid, r.accepted ? "" : " (" + r.reason.trim() + ")");
+        if (!r.accepted && r.cutsWarning && r.piecesOk && r.segments != null && r.segments.length > 1) {
+            StringBuilder sb = new StringBuilder();
+            for (int k = 0; k < r.pieceStrong.length; k++) sb.append(k > 0 ? "/" : "").append(r.pieceStrong[k]);
+            o.kind = FIX;
+            o.pieces = r.segments;
+            o.scale = r.segments[0].scale;
+            o.offsetMs = r.segments[0].offsetMs;
+            o.note += " por partes: aplico " + r.segments.length + " trechos (janelas fortes por trecho " + sb + ", corte incerto em " + r.pieceSpanMs / 1000 + " s) " + java.util.Arrays.toString(r.segments);
+            return o;
+        }
+        if (!r.accepted) {
+            o.kind = REFUSED;
+            o.msg = r.cutsWarning ? "A legenda parece ter cortes em relação ao filme e não consegui confirmar cada parte: não mexi. Usa o ajuste manual." : "Sem confiança: o áudio não confirma esta legenda (pode ser de outra versão do filme).";
+            if (r.cutsWarning) o.note += " por partes sem prova suficiente" + (r.pieceStrong == null ? "" : " (janelas fortes por trecho " + java.util.Arrays.toString(r.pieceStrong) + ", corte incerto em " + r.pieceSpanMs / 1000 + " s)");
+            return o;
+        }
+        if (r.segments != null && r.segments.length > 1) { o.kind = REFUSED; o.note += " por partes: não aplico"; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual."; return o; }
+        double a = r.scale, off = r.rawOffsetMs;
+        o.scale = a;
+        o.offsetMs = off;
+        o.drift = r.driftScale;
+        double cue = (nowMs - off) / a;
+        double target = (a - 1.0) * cue + off;
+        target = Math.max(-600_000, Math.min(600_000, target));
+        o.targetDelay = (int) (Math.round(target / 10.0) * 10);
+        boolean scaled = Math.abs(a - 1.0) > 1e-9;
+        o.kind = scaled || Math.abs(o.targetDelay - currentDelay) >= P.deadbandMs ? FIX : OK;
+        o.note += String.format(Locale.ROOT, " escala=%.5f deslocamento=%.0f ms", a, off) + (r.driftScale ? " (deriva provada pelas janelas)" : "");
+        return o;
+    }
+
+    /** reescreve o tempo de uma fala da legenda pelo ajuste por partes (pieces) */
+    public static long retime(Segment[] pieces, long subMs) {
+        Segment cur = pieces[0];
+        for (int i = 1; i < pieces.length; i++) if (subMs >= pieces[i].fromSubMs) cur = pieces[i];
+        return Math.round(cur.scale * subMs + cur.offsetMs);
+    }
+}

@@ -1866,6 +1866,9 @@ public class PlayerActivity extends Activity {
             c.rank = rank;
             c.hashMatch = fo.hashMatch;
             c.rel = fo.rel;
+            c.lang = fo.lang;
+            c.rawText = text;
+            c.ptVariant = io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(fo.lang, text);   // aqui (thread de download), nunca na da tela
             return c;
         } catch (Exception e) { return null; }
     }
@@ -1922,7 +1925,7 @@ public class PlayerActivity extends Activity {
                 player.addSlave(0 /* legenda */, c.uri, i == 0 && !embeddedFirst);
                 addedSubs++;
                 attached.add(c);
-                subLabels.add("Português " + (subLabels.size() + 1) + (c.sparse ? " (poucas falas)" : ""));
+                subLabels.add(variantLabel(c, subLabels.size() + 1) + (c.sparse ? " (poucas falas)" : ""));
             } catch (Exception ignored) {}
         }
         if (embeddedFirst && !userPickedSub) player.setSpuTrack(embeddedPtId);
@@ -1940,6 +1943,11 @@ public class PlayerActivity extends Activity {
         }, 1500);
         // a legenda baixada escolhida por addSlave pode demorar a ficar ativa: confere de novo
         ui.postDelayed(() -> { if (player != null) syncDelayToTrack(player.getSpuTrack()); }, 4000);
+    }
+
+    /** "Português (Portugal) 2", "Português (Brasil) 3" ou "Português 4" (variante desconhecida) */
+    private static String variantLabel(SubtitleSync.Cand c, int n) {
+        return "Português" + (c.ptVariant == io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.PT ? " (Portugal)" : c.ptVariant == io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.BR ? " (Brasil)" : "") + " " + n;
     }
 
     private void selectEmbeddedPortugueseLater() {
@@ -2019,7 +2027,37 @@ public class PlayerActivity extends Activity {
             }
             reflushSubs(before, subDelayMs);
         }
-        @Override public void notice(String s) { PlayerActivity.this.notice(s); }
+        @Override public void notice(String s) { PlayerActivity.this.notice(s, 2000); }   // aviso discreto de 2 s (não recebe foco: o D-pad da TV não é afetado)
+        @Override public java.util.List<SubtitleSync.Cand> candidates() { return new ArrayList<>(attached); }
+        @Override public String keyOfCand(SubtitleSync.Cand c) { return c == null ? null : "d3:" + (metaId != null ? metaId : "u") + "|" + sourceId() + "|" + (c.url != null ? c.url : "cand" + c.rank) + "#" + c.sig; }
+        @Override public String labelOf(SubtitleSync.Cand c) { int i = attached.indexOf(c); return variantLabel(c, i + 1); }
+        @Override public boolean switchTo(SubtitleSync.Cand c) {
+            if (player == null || c == null) return false;
+            int idx = attached.indexOf(c), n = 0, id = Integer.MIN_VALUE;
+            MediaPlayer.TrackDescription[] t = player.getSpuTracks();
+            if (idx < 0 || t == null) return false;
+            for (MediaPlayer.TrackDescription d : t) {
+                if (d.id == -1 || !isDownloaded(d.id)) continue;
+                if (n++ == idx) { id = d.id; break; }
+            }
+            if (id == Integer.MIN_VALUE) return false;
+            boolean ok = player.setSpuTrack(id);   // não conta como escolha do usuário (userPickedSub fica como está)
+            glog("áudio: troquei para a faixa " + id + " (" + variantLabel(c, idx + 1) + ", setSpuTrack=" + ok + ")");
+            panelTrack = id;
+            syncDelayToTrack(id);
+            refreshSubPanel();
+            return ok;
+        }
+        @Override public void applyPieces(SubtitleSync.Cand c, io.github.gabrielxyz404.gabiflix.audiosync.Segment[] sg) {
+            if (c == null || sg == null || sg.length < 2) return;
+            if (c.rawText == null) c.rawText = c.text;
+            long[] cuts = new long[sg.length - 1], offs = new long[sg.length];
+            for (int i = 0; i < sg.length; i++) { offs[i] = Math.round(sg[i].offsetMs); if (i > 0) cuts[i - 1] = sg[i].fromSubMs; }
+            c.text = SubtitleAlign.transformSegments(c.rawText, sg[0].scale, cuts, offs);   // sempre sobre o texto original: nunca duas vezes
+            ovCache.remove(c);
+            if (ovCand == c) { ovCues = null; ovShown = null; }   // overlayTick lê de novo as falas (em segundo plano) com os tempos novos
+            glog("áudio: ajuste por partes aplicado na legenda (" + sg.length + " trechos)");
+        }
         @Override public String debug() {
             if (player == null) return "sem player";
             StringBuilder b = new StringBuilder("tocando=" + player.isPlaying() + " carregando=" + buffering() + " faixa=" + player.getSpuTrack() + " baixadas=" + attached.size() + " addedSubs=" + addedSubs + " embeddedKnown=" + embeddedKnown + " faixas=[");

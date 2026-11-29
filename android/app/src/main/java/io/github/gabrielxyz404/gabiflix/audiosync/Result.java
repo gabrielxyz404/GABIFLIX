@@ -25,6 +25,10 @@ public final class Result {
     public int blocksValid, blocksAgree, windows;
     /** ajuste por partes (null = um só ajuste global); em ordem de fromMediaMs */
     public Segment[] segments;
+    /** ajuste por partes: janelas fortes por trecho (dentro do trecho e a menos de pieceAgreeMs do modelo dele), maior incerteza de corte (ms) e se a prova por trecho fecha (ver AudioAligner.pieceEvidence) */
+    public int[] pieceStrong;
+    public long pieceSpanMs;
+    public boolean piecesOk;
     /** o motor pede mais áudio: janelas {inicioMs, duracaoMs} (null/vazio = não precisa) */
     public long[][] more;
     /** só há dúvida de corte: o ajuste global vale por enquanto */

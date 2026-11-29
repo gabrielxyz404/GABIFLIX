@@ -2,6 +2,7 @@ package io.github.gabrielxyz404.gabiflix.audiosync;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Random;
 
 /**
@@ -124,6 +125,11 @@ public final class AudioAligner {
         /** um bloco só é explicado por um modelo se a correlação nele chega a esta fração do maior pico do bloco */
         public double pieceRelPeak = 0.7;
         public int maxPieces = 4;
+        /** aplicar por partes (só com prova por trecho): janelas fortes DENTRO de cada trecho (mínimo), desvio máximo delas ao modelo do trecho, diferença mínima entre trechos vizinhos e incerteza máxima do ponto de corte */
+        public int pieceMinStrong = 2;
+        public double pieceAgreeMs = 200;
+        public double pieceMinDiffMs = 1500;
+        public long pieceMaxSpanMs = 60_000;
         public long cutResolutionMs = 50_000;
         public long bisectLenMs = 30_000;
         public double moreMinZ = 4.5;
@@ -609,6 +615,7 @@ public final class AudioAligner {
         } catch (RuntimeException e) {
             R.segments = null; R.more = null; R.pieceSuspect = true;   // o ajuste global continua valendo
         }
+        if (R.segments != null && R.segments.length > 1) pieceEvidence(R, windows, ps, fine, P);
         if (R.segments != null && R.segments.length > 1) {
             // cortes: só AVISO (a precisão medida do ajuste por partes é baixa); não se aplica nada
             R.cutsWarning = true;
@@ -625,6 +632,9 @@ public final class AudioAligner {
         if (R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs) {
             R.inSync = true;
             R.offsetMs = 0;
+        }
+        if (!R.accepted && R.reason.trim().isEmpty()) {
+            R.reason = String.format(Locale.ROOT, "evidência insuficiente (z=%.1f, janelas concordam %d/%d, ncc=%.2f);", R.z, R.winsAgree, R.winsValid, R.nccMean);
         }
         if (!R.accepted) suggestMore(R, windows, P, mediaDurationMs);
         return R;
@@ -1081,6 +1091,10 @@ public final class AudioAligner {
             if (unsafeRes) sb.append("ajuste inseguro: janelas fora de uma reta de atraso constante (" + Math.round(R.unitResMs) + " ms); ");
             if (R.driftSuspect) sb.append("possível deriva: janelas discordam entre si; ");
             if (gateDev || gateWin) sb.append("janelas discordam; ");
+            // recusas sem frase própria acima (antes saíam como "sem motivo"): escala livre não permitida, escala sem 2 janelas para conferir, prova de deriva sem NCC/cobertura
+            if (!R.scaleKnown && P.allowFreeScale == false && sb.indexOf("escala fora das razões") < 0) sb.append("escala fora das razões de fps conhecidas; ");
+            if (unverified) sb.append("escala sem 2 janelas com fala para conferir; ");
+            if (R.driftScale && (R.nccMean < P.minNcc || R.f1 < P.minF1)) sb.append("deriva provada mas correlação/cobertura baixas; ");
             R.reason = sb.toString();
         }
     }
@@ -1222,6 +1236,7 @@ public final class AudioAligner {
             lastCut = cut;
             segs.add(new Segment(cut, a0, oR));
             long span = tR - tL;
+            if (span > R.pieceSpanMs) R.pieceSpanMs = span;
             if (span > P.cutResolutionMs && span > P.bisectLenMs * 8 / 5) {
                 long mid = (tL + tR) / 2;
                 // meio do intervalo; se já há janela ali (p.ex. sem fala aproveitável), tenta posições vizinhas dentro do intervalo
@@ -1253,6 +1268,37 @@ public final class AudioAligner {
         }
         R.segments = segs.toArray(new Segment[0]);
         if (!more.isEmpty()) R.more = more.toArray(new long[0][]);
+    }
+
+    /**
+     * Prova por trecho do ajuste por partes (só mede; quem decide aplicar é Decision): para cada trecho conta as janelas FORTES (confiáveis sozinhas) que ficam
+     * inteiras dentro dele (fora da zona incerta do corte) e que concordam com o modelo DO TRECHO a menos de pieceAgreeMs. Preenche R.pieceStrong, R.piecesOk.
+     */
+    static void pieceEvidence(Result R, Window[] ws, float[][] ps, float[] fine, Params P) {
+        Segment[] sg = R.segments;
+        int n = sg.length;
+        R.pieceStrong = new int[n];
+        R.piecesOk = false;
+        double a = sg[0].scale;
+        double[] lo = new double[n], hi = new double[n];
+        for (int k = 0; k < n; k++) {
+            lo[k] = k == 0 ? -1e18 : Math.max(sg[k].scale * sg[k].fromSubMs + sg[k].offsetMs, sg[k - 1].scale * sg[k].fromSubMs + sg[k - 1].offsetMs);
+            hi[k] = k == n - 1 ? 1e18 : Math.min(sg[k + 1].scale * sg[k + 1].fromSubMs + sg[k + 1].offsetMs, sg[k].scale * sg[k + 1].fromSubMs + sg[k].offsetMs);
+        }
+        for (int w = 0; w < ws.length; w++) {
+            double s0 = ws[w].startMs, s1 = ws[w].startMs + ws[w].durationMs();
+            for (int k = 0; k < n; k++) {
+                if (s0 < lo[k] || s1 > hi[k]) continue;
+                Fine f = fineWindow(ps[w], ws[w].startMs, fine, a, sg[k].offsetMs, 150);
+                boolean strong = f.speechFrac >= P.minSpeechFrac && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ);
+                if (strong && Math.abs(f.bestDelta) <= P.pieceAgreeMs) R.pieceStrong[k]++;
+                break;
+            }
+        }
+        boolean ok = n <= P.maxPieces && R.pieceSpanMs <= P.pieceMaxSpanMs;
+        for (int k = 0; k < n && ok; k++) if (R.pieceStrong[k] < P.pieceMinStrong) ok = false;
+        for (int k = 1; k < n && ok; k++) if (Math.abs(sg[k].offsetMs - sg[k - 1].offsetMs) < P.pieceMinDiffMs) ok = false;
+        R.piecesOk = ok;
     }
 
     /** rotula cada bloco com o modelo (mesma escala, deslocamento por trecho) que melhor o explica; -1 se nenhum */
