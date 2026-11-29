@@ -1,0 +1,93 @@
+#!/bin/bash
+# Prova no app real (macOS, VLCKit) do PRÓXIMO EPISÓDIO automático e da FONTE DE RESERVA, com tools/player/episodios.py (faz de addons de fontes e de fichas).
+# Uso: prova-episodios.sh <FramePlay.app> <pasta de saída>     (o vídeo ok.mp4 está em /tmp/qv; servidor em 127.0.0.1:11490)
+set -u
+APP="$1"; OUT="$2"
+mkdir -p "$OUT"
+BIN="$APP/Contents/MacOS/FramePlay"
+LOG=/tmp/frameplay-player.log
+SLOG=/tmp/ep.log
+BASE=http://127.0.0.1:11490
+FAIL=0
+note() { echo "$(date +%s) $*" | tee -a "$OUT/passos.txt"; }
+shot() { screencapture -x "$OUT/$1.png" || true; note "foto $1"; }
+cmd() { echo "$1" > /tmp/gf-cmd; sleep "${2:-1.5}"; }
+allow() { for k in 1 2 3 4; do osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' >> "$OUT/allow.log" 2>&1 && break; sleep 2; done; }
+waitlog() { local n=$(( $2 * 2 )); for i in $(seq 1 $n); do grep -q -E "$1" "$LOG" 2>/dev/null && return 0; sleep 0.5; done; note "TEMPO ESGOTADO esperando: $1"; return 1; }
+afirm() { if [ "$2" = "1" ]; then note "OK: $1"; else note "FALHA: $1"; FAIL=1; fi; }
+server() {  # $1 = FAIL_AT
+  pkill -f tools/player/episodios.py 2>/dev/null; sleep 1; rm -f $SLOG
+  BASE=$BASE RATE_KBPS=${RATE:-500} FAIL_AT=$1 LOG=$SLOG nohup python3 tools/player/episodios.py /tmp/qv 11490 > /tmp/ep.out 2>&1 &
+  sleep 2
+}
+# launch ARQUIVO IDVIDEO N   (N = número do episódio que toca, para o nome da fonte atual)
+launch() {
+  local f=$1 vid=$2 n=$3
+  pkill -x FramePlay 2>/dev/null; sleep 2
+  rm -f "$LOG" /tmp/gf-cmd
+  defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null; defaults delete FramePlay 2>/dev/null
+  note "=== $f $vid"
+  "$BIN" --gf-test-play "$BASE/$f" - --gf-test-ep "$vid" "Teste|$BASE/a1,Outro|$BASE/a2" "$BASE/a1" "Show.S01E0$n.1080p.WEB-DL.DDP5.1.x265-NTb.mkv" 60000 > "$OUT/app-$f.log" 2>&1 &
+  allow &
+  waitlog " estado=5 tempo=[1-9]" 90 || true
+}
+state() { cmd flowstate 1; grep "próximo episódio: estado" "$LOG" | tail -1 | sed 's/.*próximo episódio: estado/estado/'; }
+
+# ---------- A) o episódio 1 chega aos créditos: cartão e passa sozinho para o 2 ----------
+server 99000000; launch ep1.mp4 ttep01:1:1 1
+cmd "seek 255000" 1
+waitlog "cartão à vista" 40 && afirm "A: cartão 'Próximo episódio em 10 s' à vista" 1 || afirm "A: cartão à vista" 0
+sleep 2; shot A-cartao
+note "A: $(grep 'créditos: começam' "$LOG" | tail -1 | sed 's/.*créditos/créditos/')"
+waitlog "próximo episódio: tocando ttep01:1:2" 20 && afirm "A: passou sozinho para o episódio 2 com a fonte igual" 1 || afirm "A: passou para o episódio 2" 0
+sleep 12; shot A-episodio2
+note "A: $(grep 'próximo episódio: tocando' "$LOG" | tail -1 | sed 's/.*próximo/próximo/')"
+note "A: servidor: $(grep -E 'ep2' $SLOG | head -2 | tr '\n' '|')"
+note "A: $(state)"
+pkill -x FramePlay 2>/dev/null; sleep 2
+
+# ---------- B) Cancelar ----------
+server 99000000; launch ep1.mp4 ttep01:1:1 1
+cmd "seek 255000" 1
+waitlog "cartão à vista" 40 || true
+sleep 2; cmd flowcancel 2; shot B-cancelado
+sleep 14
+c=$(grep -c 'próximo episódio: tocando' "$LOG"); r=$(grep -c 'ep2' $SLOG)
+afirm "B: cancelado: não passou para o 2 (passou $c vez(es); pedidos do 2: $r)" $([ "$c" = 0 ] && [ "$r" = 0 ] && echo 1 || echo 0)
+afirm "B: o cartão não voltou ($(grep -c 'cartão à vista' "$LOG") vez no total)" $([ "$(grep -c 'cartão à vista' "$LOG")" = 1 ] && echo 1 || echo 0)
+pkill -x FramePlay 2>/dev/null; sleep 2
+
+# ---------- C) Ver agora (Return / botão) ----------
+server 99000000; launch ep1.mp4 ttep01:1:1 1
+cmd "seek 255000" 1
+waitlog "cartão à vista" 40 || true
+sleep 1; cmd flownow 1
+waitlog "próximo episódio: tocando ttep01:1:2" 10 && afirm "C: Ver agora passa já para o episódio 2" 1 || afirm "C: Ver agora" 0
+pkill -x FramePlay 2>/dev/null; sleep 2
+
+# ---------- D) sem fonte igual: janela de fontes ----------
+server 99000000; launch ep2.mp4 ttep01:1:2 2
+cmd "seek 255000" 1
+waitlog "cartão à vista" 40 || true
+waitlog "sem fonte igual" 20 && afirm "D: sem fonte igual: abre a janela de fontes do episódio 3" 1 || afirm "D: sem fonte igual" 0
+pkill -x FramePlay 2>/dev/null; sleep 2
+
+# ---------- E) fonte morta de vez: reserva na mesma posição ----------
+server 6000000; launch morre.mp4 ttep01:1:1 1
+waitlog "fonte de reserva: trocando" 200 && afirm "E: a fonte morreu e trocou para a de reserva" 1 || afirm "E: troca de fonte" 0
+sleep 25; shot E-depois
+note "E: $(grep 'fonte de reserva' "$LOG" | tail -3 | sed 's/.*fonte/fonte/' | tr '\n' '|')"
+note "E: servidor: $(grep -E 'FALHA|ep1-b' $SLOG | head -4 | tr '\n' '|')"
+note "E: tempo depois: $(grep -E ' estado=[0-9]+ tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/') ms"
+pkill -x FramePlay 2>/dev/null; sleep 2
+
+# ---------- F) link expirado: o addon dá o link novo ----------
+server 6000000; launch "expira.mp4?t=1" ttep01:1:1 1
+waitlog "o addon deu um link novo" 200 && afirm "F: link renovado pelo addon (sem trocar de fonte)" 1 || afirm "F: link renovado" 0
+sleep 20; shot F-depois
+note "F: trocou de fonte: $(grep -c 'fonte de reserva: trocando' "$LOG") (0 = correto); tempo: $(grep -E ' estado=[0-9]+ tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/') ms"
+pkill -x FramePlay 2>/dev/null; sleep 1
+cp "$LOG" "$OUT/player.log" 2>/dev/null; cp "$SLOG" "$OUT/servidor.log" 2>/dev/null
+pkill -f tools/player/episodios.py 2>/dev/null
+[ "$FAIL" = 0 ] && note "TUDO OK" || note "HOUVE FALHAS"
+exit 0
