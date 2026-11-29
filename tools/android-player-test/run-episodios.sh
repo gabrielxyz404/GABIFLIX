@@ -17,7 +17,7 @@ OUT=shots; mkdir -p $OUT
 RES=$OUT/resultado-$P-$L.txt; : > $RES
 UI=tools/android-subs-test/ui.py
 BASE=http://10.0.2.2:8000
-BASES="Teste|$BASE/a1,Outro|$BASE/a2"
+BASES="Teste=$BASE/a1,Outro=$BASE/a2"   # sem "|": a linha de comandos do adb o trataria como pipe
 adb install -r "$APK" || exit 1
 adb root >/dev/null 2>&1; sleep 3
 if [ "$P" = tel ]; then adb shell wm size 1080x2400; adb shell wm density 420; fi
@@ -76,7 +76,7 @@ waitlog "cartão à vista" 25; sleep 2; snap B-cartao
 if [ "$P" = tel ]; then xy=$(dump | python3 $UI xy "Cancelar"); say "B: toque em Cancelar em $xy"; adb shell input tap $xy
 else adb shell input keyevent KEYCODE_BACK; fi
 sleep 14; snap B-depois
-say "B: cancelado no log: $(has 'cancelado pela pessoa'); passou para o 2: $(has 'tocando ttep01:1:2'); ainda no player: $(inplayer && echo SIM || echo NAO); pedidos do 2 no servidor: $(grep -c 'ep2' /tmp/ep.log)"
+say "B: cancelado no log: $(has 'cancelado pela pessoa'); passou para o 2: $(has 'tocando ttep01:1:2'); ainda no player: $(inplayer && echo SIM || echo NAO); pedidos do 2 no servidor: $(grep -c 'ep2.mp4 pedido' /tmp/ep.log)"
 say "B: o cartão voltou?: $(has 'cartão à vista' ) vez(es) no total (1 = não voltou)"
 finish_case B
 

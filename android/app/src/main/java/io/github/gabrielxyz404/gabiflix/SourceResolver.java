@@ -23,8 +23,8 @@ final class SourceResolver {
     static List<String[]> parseBases(String json) {
         List<String[]> out = new ArrayList<>();
         if (json == null) return out;
-        if (!json.trim().startsWith("[")) {   // só nos testes (evita aspas na linha de comandos do adb): "nome|endereço,nome|endereço"
-            for (String part : json.split(",")) { String[] kv = part.split("\\|", 2); if (kv.length == 2 && kv[1].startsWith("http")) out.add(new String[]{kv[0], kv[1].replaceAll("/+$", "")}); }
+        if (!json.trim().startsWith("[")) {   // só nos testes (evita aspas na linha de comandos do adb): "nome=endereço,nome=endereço" (ou com |)
+            for (String part : json.split(",")) { String[] kv = part.split("[|=]", 2); if (kv.length == 2 && kv[1].startsWith("http")) out.add(new String[]{kv[0], kv[1].replaceAll("/+$", "")}); }
             return out;
         }
         try {
