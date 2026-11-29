@@ -131,7 +131,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** progresso periódico (tempo, duração), a cada ~5 s, como o reportSession do Android */
     var onProgress: ((Int64, Int64) -> Void)?
 
-    private let url: URL
+    private var url: URL
     private var subtitleURLs: [URL]
     private let metaType: String
     private let metaId: String
@@ -278,6 +278,21 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private let barQueue = DispatchQueue(label: "frameplay.barras", qos: .utility)
     private var barSamples: [(rows: [Bool], cols: [Bool])] = []   // só mexe na barQueue
     private var tickN = 0
+    // próximo episódio automático e fonte de reserva (PlayerFlow.swift / EpisodeFlow.swift)
+    private let flow: PlayerFlow
+    private let nextCard = NextUpCard(frame: .zero)
+    private var countdown: Timer?
+    private var countdownLeft: Double = 0
+    private var countdownAt = Date()
+    private var advancing = false
+    private var switchingSource = false
+    private var pendingNotice = ""
+    /** o app abre o vídeo seguinte (outro episódio, outra fonte) ou a janela de fontes; (pedido, tempo, duração, terminou) */
+    var onAdvance: ((FlowRequest, Int64, Int64, Bool) -> Void)?
+    var flowTitle: String { titleText }
+    var flowCurrent: EpisodeFlow.Src { flow.cur }
+    var flowBases: [(name: String, base: String)] { flow.x.bases }
+    var flowMetaBase: String { flow.x.metaBase }
     private let noticeLabel = NSTextField(labelWithString: "")
     private var noticeUntil = Date.distantPast
     private var syncPanel: NSView?
@@ -298,8 +313,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var diagId = "Procurando legendas…"
     private var diagRef = ""
 
-    init(url: URL, subtitles: [URL], type: String, id: String, startMs: Int64, title: String = "") {
+    init(url: URL, subtitles: [URL], type: String, id: String, startMs: Int64, title: String = "", flow extras: FlowExtras? = nil) {
         self.url = url
+        self.flow = PlayerFlow(extras: extras ?? FlowExtras(), type: type, videoId: id, url: url.absoluteString)
+        self.pendingNotice = extras?.notice ?? ""
         self.subtitleURLs = subtitles
         self.metaType = type
         self.metaId = id
@@ -371,6 +388,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         root.addSubview(centerBox)
         root.addSubview(topBar)
         root.addSubview(controls)
+        nextCard.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(nextCard)
+        NSLayoutConstraint.activate([
+            nextCard.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -40),
+            nextCard.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -170)
+        ])
+        nextCard.onWatchNow = { [weak self] in self?.flowWatchNow() }
+        nextCard.onCancel = { [weak self] in self?.flowCancel() }
 
         func glass(_ sym: String, _ label: String, _ circle: Bool, _ action: Selector) -> GlassButton {
             let g = GlassButton()
@@ -697,6 +722,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         PowerGuard.shared.set(!finished && !userPaused && !watchdog.gaveUp && !openFailed
                               && (rebuilding || state == .playing || state == .buffering || state == .opening))
         if recoverStep(state: state, t: t, len: len) { return }
+        flowTick(t: t, len: len)
 
         switch state {
         case .playing:
@@ -790,7 +816,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 if openRetries < 2 {
                     openRetries += 1
                     rebuild(why: state == .error ? "erro ao abrir" : "abertura parada há 75 s", at: savedOpenPosition())
-                } else { openFailed = true; showFatal() }
+                } else { openFailed = true; flowGiveUp(posMs: savedOpenPosition()) { [weak self] in self?.showFatal() } }
             }
             return false
         }
@@ -816,7 +842,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case .giveUp(let why):
             log("recuperação: desisto (\(why))")
             NSLog("FramePlay recuperação: desisto (%@)", why)
-            showFatal()
+            flowGiveUp(posMs: t) { [weak self] in self?.showFatal() }
         }
         return false
     }
@@ -836,6 +862,22 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let snap = TrackSnapshot(audio: player.currentAudioTrackIndex, sub: player.currentVideoSubTitleIndex)
         if startedPlaying { notice("A ligação falhou — a recuperar…", seconds: 6) }
         player.stop()
+        // o link do debrid pode ter expirado: pede o link do mesmo arquivo de novo ao addon em vez de refazer o mesmo link morto (fora da thread principal)
+        if flow.shouldRefresh(rebuilds: n, why: why) {
+            DispatchQueue.global(qos: .utility).async { [weak self] in
+                let fresh = self?.flow.refreshedUrl()
+                DispatchQueue.main.async {
+                    guard let self = self, !self.finished else { return }
+                    if let f = fresh, let u = URL(string: f) { self.url = u; self.notice("Ligação renovada ✓", seconds: 2) }
+                    self.continueRebuild(posMs: posMs, snap: snap)
+                }
+            }
+            return
+        }
+        continueRebuild(posMs: posMs, snap: snap)
+    }
+
+    private func continueRebuild(posMs: Int64, snap: TrackSnapshot) {
         player.media = makeMedia(startMs: posMs)
         player.play()
         rebuilding = false
@@ -867,6 +909,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func endNow() {
+        // série com próximo episódio: passa para ele em vez de fechar
+        if flow.shouldAdvanceAtEnd(), !advancing, let req = flow.request() { ended = true; lastTime = lastLength; flowAdvance(req); return }
         ended = true
         lastTime = lastLength
         clearPosition()
@@ -942,6 +986,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if syncPanel != nil || speechPanel != nil { return panelKey(e) }
         // Cmd/Ctrl/Option + tecla é do menu do macOS, não do player (antes Cmd+S abria o painel de sincronização)
         if !e.modifierFlags.intersection([.command, .control, .option]).isEmpty { return false }
+        // cartão do próximo episódio à vista: Return = ver agora, Esc = cancelar (em vez de fechar o player)
+        if !nextCard.isHidden {
+            if e.keyCode == 36 || e.keyCode == 76 { flowWatchNow(); return true }
+            if e.keyCode == 53 { flowCancel(); return true }
+        }
         switch e.keyCode {
         case 126: changeVolume(5); return true             // ↑ volume
         case 125: changeVolume(-5); return true            // ↓ volume
@@ -3024,6 +3073,105 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return SubtitleSync.parseSearch(get(api))
     }
 
+    // ---------- próximo episódio e fonte de reserva ----------
+    /** os capítulos do arquivo (nome e início em ms) lidos do VLCKit por ligação dinâmica (sem depender do nome exato da API); nil se não há */
+    private func chapterInfo() -> ([String], [Int64])? {
+        let sel = NSSelectorFromString("chapterDescriptionsOfTitle:")
+        guard player.responds(to: sel), let imp = player.method(for: sel) else { return nil }
+        typealias F = @convention(c) (AnyObject, Selector, Int) -> NSArray?
+        guard let arr = unsafeBitCast(imp, to: F.self)(player, sel, 0), arr.count > 0 else { return nil }
+        var names: [String] = [], starts: [Int64] = []
+        for case let d as [String: Any] in arr {
+            var name = "", off: Int64 = 0
+            for (k, v) in d {
+                if k.hasSuffix("Name"), let s = v as? String { name = s }
+                if k.hasSuffix("TimeOffset"), let n = v as? NSNumber { off = n.int64Value }
+            }
+            names.append(name); starts.append(off)
+        }
+        return (names, starts)
+    }
+
+    private func flowTick(t: Int64, len: Int64) {
+        if !pendingNotice.isEmpty && startedPlaying { let n = pendingNotice; pendingNotice = ""; notice(n, seconds: 2) }
+        guard startedPlaying, !advancing, !switchingSource, !rebuilding, t > 0, len > 0 else { return }
+        flow.log = { [weak self] s in DispatchQueue.main.async { self?.log(s) } }
+        let ch = flow.isSeries && flow.resolved ? chapterInfo() : nil
+        var cue: Int64 = 0
+        if let c = candForTrack(Int(player.currentVideoSubTitleIndex)), c.lastMs > 0 { cue = Int64(c.lastMs) + Int64(subDelayMs) }
+        switch flow.tick(time: t, length: len, paused: userPaused, chapterNames: ch?.0, chapterStarts: ch?.1, lastCue: cue) {
+        case .show: showNextCard()
+        case .hide: hideNextCard(); log("próximo episódio: o cartão saiu (voltou antes dos créditos)")
+        case .none: break
+        }
+    }
+
+    private func showNextCard() {
+        guard let n = flow.next else { return }
+        nextCard.set(head: "Próximo episódio em \(EpisodeFlow.countdownSeconds) s", episode: n.label)
+        nextCard.isHidden = false
+        countdownLeft = Double(EpisodeFlow.countdownSeconds)
+        countdownAt = Date()
+        log("próximo episódio: cartão à vista (\(n.label), fonte \(n.src == nil ? "a escolher" : "igual achada"))")
+        countdown?.invalidate()
+        countdown = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.countdownTick() }
+    }
+
+    private func hideNextCard() {
+        nextCard.isHidden = true
+        countdown?.invalidate()
+        countdown = nil
+    }
+
+    private func countdownTick() {
+        let now = Date()
+        if !userPaused { countdownLeft -= now.timeIntervalSince(countdownAt) }
+        countdownAt = now
+        if countdownLeft <= 0 { flowWatchNow(); return }
+        let s = Int(countdownLeft.rounded(.up))
+        nextCard.setHead(flow.next?.src != nil ? "Próximo episódio em \(s) s" : "Próximo episódio: escolher a fonte em \(s) s")
+    }
+
+    private func flowCancel() {
+        _ = flow.gate.cancel()
+        hideNextCard()
+        log("próximo episódio: cancelado pela pessoa")
+    }
+
+    private func flowWatchNow() {
+        guard !advancing, let req = flow.request() else { return }
+        hideNextCard()
+        ended = true
+        lastTime = lastLength
+        flowAdvance(req)
+    }
+
+    /** a recuperação desistiu: tenta a próxima fonte da mesma qualidade na mesma posição; sem ela, a mensagem de sempre */
+    private func flowGiveUp(posMs: Int64, orElse: @escaping () -> Void) {
+        guard !advancing, !switchingSource, flow.switches < PlayerFlow.maxSwitches, !flow.x.bases.isEmpty else { orElse(); return }
+        switchingSource = true
+        spinner.isHidden = false
+        notice("A procurar outra fonte…", seconds: 2)
+        flow.fallback(posMs: max(posMs, lastTime)) { [weak self] req in
+            guard let self = self, !self.finished else { return }
+            self.switchingSource = false
+            if let r = req { self.log("fonte de reserva: trocando"); self.flowAdvance(r) } else { orElse() }
+        }
+    }
+
+    /** entrega o pedido ao app (abrir o vídeo seguinte) e fecha esta janela sem o fecho normal (o app entrega o progresso deste vídeo ao site) */
+    private func flowAdvance(_ req: FlowRequest) {
+        guard !advancing else { return }
+        advancing = true
+        let cb = onAdvance
+        onFinish = nil
+        // pára o vídeo antes de abrir o seguinte (um player de cada vez)
+        finish()
+        let t = lastTime, l = lastLength, e = ended
+        window?.close()
+        cb?(req, t, l, e)
+    }
+
     // ---------- fechar ----------
     @objc func closePlayer() { window?.performClose(nil) }
 
@@ -3038,6 +3186,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func finish() {
         if finished { return }
         finished = true
+        countdown?.invalidate()
+        countdown = nil
         timer?.invalidate()
         timer = nil
         barTimer?.invalidate()

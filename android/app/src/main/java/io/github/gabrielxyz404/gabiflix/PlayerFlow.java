@@ -1,0 +1,285 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TimeZone;
+
+/**
+ * Próximo episódio automático e fonte de reserva do player (celular e TV). A lógica pura está em {@link EpisodeFlow}; aqui ficam o cartão, os
+ * pedidos aos addons (sempre em thread à parte) e a passagem para o vídeo seguinte. O PlayerActivity só chama tick() (a cada 0,5 s), onEnded(),
+ * onGiveUp() e refreshedUrl() e atende os pedidos de PlayerActivity.openNext / openPicker / openSwitch.
+ *
+ * Extras da Intent (todos opcionais; sem eles o player continua como antes):
+ *   gfBases      [{"n":addon,"b":endereço}] dos addons de fontes da conta
+ *   gfSrcAddon, gfSrcName, gfSrcTitle, gfSrcFile, gfSrcSize   a fonte que está tocando (para achar a parecida no episódio seguinte)
+ *   gfMetaBase   endereço-base dos addons de fichas (senão o Cinemeta)
+ *   gfSwitches, gfTried   quantas trocas de fonte já houve neste episódio e as fontes já tentadas
+ */
+final class PlayerFlow {
+    static final String X_BASES = "gfBases", X_SRC_ADDON = "gfSrcAddon", X_SRC_NAME = "gfSrcName", X_SRC_TITLE = "gfSrcTitle", X_SRC_FILE = "gfSrcFile",
+            X_SRC_SIZE = "gfSrcSize", X_META_BASE = "gfMetaBase", X_SWITCHES = "gfSwitches", X_TRIED = "gfTried", X_NOTICE = "gfNotice";
+    /** trocas de fonte seguidas permitidas por episódio, e renovações de link por sessão (nunca em ciclo) */
+    static final int MAX_SWITCHES = 3, MAX_REFRESH = 3;
+
+    /** o próximo episódio já resolvido: src == null = nenhuma fonte "igual" achada, abre-se a janela normal de fontes */
+    static final class Next {
+        String id, label, shortLabel;
+        int season, episode;
+        EpisodeFlow.Src src;
+    }
+
+    private final PlayerActivity a;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final List<String[]> bases;
+    private final String type, videoId, seriesId, metaBase;
+    private final boolean series;
+    private final EpisodeFlow.Src cur;
+    private final Set<String> triedIds = new HashSet<>(), triedUrls = new HashSet<>();
+    private int switches, refreshes;
+    private final NextUpCard card;
+    private final EpisodeFlow.Gate gate = new EpisodeFlow.Gate();
+    private long minLenMs = 4 * 60_000L;
+    private volatile Next next;
+    private volatile boolean resolving, resolved, destroyed, switching;
+    private EpisodeFlow.CreditsAt credits;
+    private long creditsLen = -1, creditsAt = 0;
+    private long remainingMs;
+    private long lastCountTick;
+
+    PlayerFlow(PlayerActivity a, FrameLayout root, boolean tv, String type, String videoId) {
+        this.a = a;
+        this.type = type == null ? "" : type;
+        this.videoId = videoId == null ? "" : videoId;
+        Intent in = a.getIntent();
+        bases = SourceResolver.parseBases(in.getStringExtra(X_BASES));
+        metaBase = in.getStringExtra(X_META_BASE);
+        series = "series".equals(this.type) && EpisodeFlow.parseEpisodeId(this.videoId) != null;
+        seriesId = EpisodeFlow.seriesIdOf(this.videoId);
+        cur = new EpisodeFlow.Src();
+        cur.addon = nz(in.getStringExtra(X_SRC_ADDON));
+        cur.name = nz(in.getStringExtra(X_SRC_NAME));
+        cur.title = nz(in.getStringExtra(X_SRC_TITLE));
+        cur.filename = nz(in.getStringExtra(X_SRC_FILE));
+        cur.size = in.getLongExtra(X_SRC_SIZE, 0);
+        cur.url = nz(in.getStringExtra(PlayerActivity.EXTRA_URL));
+        if (cur.filename.isEmpty()) { try { String f = SubtitleSync.fileNameOf(cur.url, null); if (f != null) cur.filename = f; } catch (Throwable ignored) {} }
+        if (cur.size <= 0) cur.size = EpisodeFlow.sizeFromText(cur.title);
+        switches = in.getIntExtra(X_SWITCHES, 0);
+        try {
+            JSONArray t = new JSONArray(nz(in.getStringExtra(X_TRIED)).isEmpty() ? "[]" : in.getStringExtra(X_TRIED));
+            for (int i = 0; i < t.length(); i++) { String s = t.optString(i); if (s.startsWith("http")) triedUrls.add(s); else triedIds.add(s); }
+        } catch (Throwable ignored) {}
+        triedIds.add(EpisodeFlow.identity(cur));
+        triedUrls.add(cur.url);
+        try { String m = in.getStringExtra("gfFlowMinLenMs"); if (m != null) minLenMs = Long.parseLong(m); } catch (Throwable ignored) {}   // só nos testes
+
+        card = new NextUpCard(a, tv);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        int side = Math.round(Math.max(a.getResources().getDisplayMetrics().widthPixels, a.getResources().getDisplayMetrics().heightPixels) * 0.04f);
+        lp.rightMargin = side;
+        lp.bottomMargin = Math.round(a.getResources().getDisplayMetrics().density * (tv ? 96 : 84));   // acima da barra de baixo dos controles
+        root.addView(card, lp);
+        card.setListener(new NextUpCard.Listener() {
+            @Override public void onWatchNow() { watchNow(); }
+            @Override public void onCancel() { cancel(); }
+        });
+        String n = in.getStringExtra(X_NOTICE);
+        if (n != null) ui.postDelayed(() -> a.flowNotice(n), 2500);
+    }
+
+    private static String nz(String s) { return s == null ? "" : s; }
+
+    boolean cardShown() { return card.isShown(); }
+    boolean onKey(int code, boolean down, int repeat) { return card.isShown() && card.onKey(code, down, repeat); }
+    void destroy() { destroyed = true; ui.removeCallbacksAndMessages(null); }
+    int switches() { return switches; }
+    Next next() { return next; }
+
+    // ---------- próximo episódio ----------
+
+    private static String today() {
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        f.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return f.format(new java.util.Date());
+    }
+
+    private void resolveNext() {
+        if (resolving || resolved) return;
+        resolving = true;
+        Thread t = new Thread(() -> {
+            Next n = null;
+            try {
+                JSONArray vids = SourceResolver.videos(metaBase, seriesId, 9000);
+                String nid = EpisodeFlow.nextEpisodeId(vids, videoId, today());
+                if (nid != null) {
+                    n = new Next();
+                    n.id = nid;
+                    String[] p = EpisodeFlow.parseEpisodeId(nid);
+                    n.season = Integer.parseInt(p[1]); n.episode = Integer.parseInt(p[2]);
+                    String name = "";
+                    for (int i = 0; i < vids.length(); i++) { JSONObject v = vids.optJSONObject(i); if (v != null && nid.equals(v.optString("id"))) { name = v.optString("name", v.optString("title", "")); break; } }
+                    n.shortLabel = "T" + n.season + " E" + n.episode;
+                    n.label = "T" + n.season + " · E" + n.episode + (name.isEmpty() ? "" : "  —  " + name);
+                    if (!bases.isEmpty()) {
+                        List<EpisodeFlow.Src> found = SourceResolver.streams(bases, "series", nid, 10000);
+                        n.src = EpisodeFlow.matchNext(cur, found);
+                        a.glog("próximo episódio: " + n.id + " fontes=" + found.size() + " igual=" + (n.src == null ? "nenhuma (abre a janela de fontes)" : n.src.addon + " | " + n.src.filename));
+                    } else a.glog("próximo episódio: " + n.id + " sem addons: abre a janela de fontes");
+                } else a.glog("próximo episódio: não há (última temporada/episódio ou ainda não estreou)");
+            } catch (Throwable e) { a.glog("próximo episódio: não resolveu: " + e); }
+            next = n;
+            resolved = true;
+            resolving = false;
+        }, "gf-proximo");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    private void refreshCredits(long len) {
+        long now = SystemClock.uptimeMillis();
+        if (credits != null && creditsLen == len && now - creditsAt < 4000) return;
+        creditsAt = now;
+        creditsLen = len;
+        EpisodeFlow.CreditsAt c = EpisodeFlow.creditsStart(len, a.flowChapterNames(), a.flowChapterStarts(), a.flowLastCueEnd());
+        if (credits == null || credits.ms != c.ms) a.glog("créditos: começam em " + c.ms + " ms de " + len + " ms (" + c.how + ")");
+        credits = c;
+    }
+
+    /** a cada ~0,5 s (thread da tela) */
+    void tick(long timeMs, long lenMs, boolean paused) {
+        if (!series || destroyed || switching || lenMs <= 0) return;
+        if (!resolved && !resolving && timeMs >= lenMs / 2 && lenMs >= minLenMs) resolveNext();
+        if (!resolved || next == null) return;
+        refreshCredits(lenMs);
+        gate.minLenMs = minLenMs;
+        int s = gate.step(timeMs, lenMs, credits.ms, paused, true);
+        if (s == 1) showCard();
+        else if (s == 2) { card.hide(); ui.removeCallbacks(countdown); a.glog("próximo episódio: o cartão saiu (voltou antes dos créditos)"); }
+    }
+
+    private final Runnable countdown = new Runnable() {
+        @Override public void run() {
+            if (destroyed || !card.isShown()) return;
+            long now = SystemClock.uptimeMillis();
+            if (!a.flowUserPaused()) remainingMs -= now - lastCountTick;
+            lastCountTick = now;
+            if (remainingMs <= 0) { watchNow(); return; }
+            if (next != null && next.src != null) card.setHead("Próximo episódio em " + ((remainingMs + 999) / 1000) + " s");
+            else card.setHead("Próximo episódio: escolher a fonte em " + ((remainingMs + 999) / 1000) + " s");
+            ui.postDelayed(this, 250);
+        }
+    };
+
+    private void showCard() {
+        Next n = next;
+        if (n == null) return;
+        card.setEpisode(n.label);
+        remainingMs = EpisodeFlow.COUNTDOWN_S * 1000L;
+        lastCountTick = SystemClock.uptimeMillis();
+        card.setHead("Próximo episódio em " + EpisodeFlow.COUNTDOWN_S + " s");
+        card.show();
+        a.glog("próximo episódio: cartão à vista (" + n.label + ", fonte " + (n.src == null ? "a escolher" : "igual achada") + ")");
+        ui.removeCallbacks(countdown);
+        ui.postDelayed(countdown, 250);
+    }
+
+    void cancel() {
+        gate.cancel();
+        card.hide();
+        ui.removeCallbacks(countdown);
+        a.glog("próximo episódio: cancelado pela pessoa");
+    }
+
+    void watchNow() {
+        Next n = next;
+        if (n == null || destroyed || switching) return;
+        switching = true;
+        card.hide();
+        ui.removeCallbacks(countdown);
+        a.glog("próximo episódio: " + (n.src != null ? "tocando " + n.id : "abrindo a janela de fontes de " + n.id));
+        if (n.src != null) a.openNext(n); else a.openPicker(n);
+    }
+
+    /** o filme chegou ao fim: se há próximo episódio e a pessoa não cancelou, passa já; true = tratado (não fechar o player como antes) */
+    boolean onEnded() {
+        if (!series || destroyed || switching || gate.cancelled) return false;
+        if (!resolved && !resolving) { /* terminou sem passar de 50% (arquivo curto/mal declarado): sem resposta a tempo, fecha como antes */ return false; }
+        if (next == null) return false;
+        watchNow();
+        return switching;
+    }
+
+    // ---------- fonte de reserva ----------
+
+    /** a recuperação desistiu: tenta a próxima fonte da mesma qualidade na mesma posição. true = o pedido foi feito (a troca vem em segundos) */
+    boolean onGiveUp(long posMs) {
+        if (destroyed || switching || switches >= MAX_SWITCHES || bases.isEmpty()) return false;
+        switching = true;
+        final String vid = videoId.isEmpty() ? "" : videoId;
+        Thread t = new Thread(() -> {
+            EpisodeFlow.Src pick = null;
+            try {
+                List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", vid, 10000);
+                pick = EpisodeFlow.fallback(cur, found, triedIds, triedUrls);
+                a.glog("fonte de reserva: " + found.size() + " fontes, escolhida=" + (pick == null ? "nenhuma" : pick.addon + " | " + pick.filename));
+            } catch (Throwable e) { a.glog("fonte de reserva: falhou: " + e); }
+            final EpisodeFlow.Src p = pick;
+            ui.post(() -> {
+                if (destroyed) return;
+                if (p == null) { switching = false; a.flowNoFallback(); return; }
+                JSONArray tried = new JSONArray();
+                for (String s : triedIds) tried.put(s);
+                for (String s : triedUrls) tried.put(s);
+                tried.put(EpisodeFlow.identity(p)); tried.put(p.url);
+                a.openSwitch(p, posMs, switches + 1, tried.toString());
+            });
+        }, "gf-reserva");
+        t.setDaemon(true);
+        t.start();
+        return true;
+    }
+
+    /**
+     * O link do mesmo arquivo, renovado pelo addon (os links do debrid expiram). Bloqueia até ~8 s: chamar só da thread do libVLC. null = usa o
+     * mesmo link (sem addon, sem resposta, ou o addon devolveu o mesmo).
+     */
+    String refreshedUrl(int rebuildCount, String why) {
+        if (destroyed || bases.isEmpty() || refreshes >= MAX_REFRESH) return null;
+        boolean likelyDead = rebuildCount >= 2 || (why != null && (why.contains("erro") || why.contains("fechada")));
+        if (!likelyDead) return null;
+        refreshes++;
+        try {
+            List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", videoId, 8000);
+            EpisodeFlow.Src r = EpisodeFlow.refresh(cur, found);
+            if (r != null && !r.url.equals(cur.url)) {
+                a.glog("recuperação: o addon deu um link novo para o mesmo arquivo (" + r.filename + ")");
+                cur.url = r.url;
+                triedUrls.add(r.url);
+                return r.url;
+            }
+            a.glog("recuperação: o addon não deu link novo (" + found.size() + " fontes)");
+        } catch (Throwable e) { a.glog("recuperação: renovar o link falhou: " + e); }
+        return null;
+    }
+
+    EpisodeFlow.Src current() { return cur; }
+    List<String[]> bases() { return bases; }
+    String metaBase() { return metaBase; }
+    String basesExtra() { return a.getIntent().getStringExtra(X_BASES); }
+
+    void clearSwitching() { switching = false; }
+}

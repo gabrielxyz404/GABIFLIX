@@ -71,6 +71,10 @@ public abstract class TvBase extends Activity {
         i.putExtra("id", videoId);
         i.putExtra("title", titleFor(meta, videoId));
         i.putExtra("start", Stremio.resumeFor(this, meta.optString("id"), videoId));
+        // para o próximo episódio automático e a fonte de reserva: os addons de fontes e como é a fonte que toca (nomes iguais aos extras do PlayerFlow)
+        i.putExtra("gfBases", Stremio.streamBases(meta.optString("type"), videoId));
+        i.putExtra("gfSrcAddon", src.addon == null ? "" : src.addon).putExtra("gfSrcName", src.name == null ? "" : src.name)
+                .putExtra("gfSrcTitle", src.title == null ? "" : src.title);
         startActivity(i);
     }
 
@@ -87,18 +91,68 @@ public abstract class TvBase extends Activity {
         super.onResume();
         SharedPreferences last = getSharedPreferences("gf-last-session", MODE_PRIVATE);
         SharedPreferences mine = getSharedPreferences(PLAY_PREFS, MODE_PRIVATE);
-        if (!last.contains("time") || !mine.contains("meta")) return;
+        SharedPreferences chain = getSharedPreferences("gf-chain", MODE_PRIVATE);
+        SharedPreferences pick = getSharedPreferences("gf-next-pick", MODE_PRIVATE);
+        if (!mine.contains("meta")) return;
+        String metaJson = mine.getString("meta", null), myVideo = mine.getString("videoId", null), myUrl = mine.getString("url", "");
+        // episódios que acabaram dentro do player (passou sozinho para o seguinte): primeiro estes, em ordem
+        java.util.List<JSONObject> done = new java.util.ArrayList<>();
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray(chain.getString("list", "[]"));
+            for (int k = 0; k < arr.length(); k++) if (arr.optJSONObject(k) != null) done.add(arr.optJSONObject(k));
+        } catch (Exception ignored) {}
+        // o último vídeo (onde a pessoa saiu); se o player trocou de episódio ou de fonte, o código vem junto
+        boolean has = last.contains("time");
         long time = last.getLong("time", 0), length = last.getLong("length", 0);
         boolean ended = last.getBoolean("ended", false);
-        String url = last.getString("url", "");
-        String metaJson = mine.getString("meta", null), videoId = mine.getString("videoId", null), myUrl = mine.getString("url", "");
+        String url = last.getString("url", ""), lastVideo = last.getString("videoId", ""), nextPick = pick.getString("videoId", null);
+        String lAddon = last.getString("srcAddon", ""), lName = last.getString("srcName", ""), lTitle = last.getString("srcTitle", "");
         last.edit().clear().apply();
+        chain.edit().clear().apply();
+        pick.edit().clear().apply();
+        if (!has && done.isEmpty()) return;
         mine.edit().clear().apply();
-        if (metaJson == null || time <= 0 || (!url.isEmpty() && !url.equals(myUrl))) return;
+        final String videoId = !lastVideo.isEmpty() ? lastVideo : myVideo;
+        boolean sameSession = !lastVideo.isEmpty() || url.isEmpty() || url.equals(myUrl);
+        if (metaJson == null) return;
+        final boolean saveLast = has && time > 0 && sameSession;
+        final String fPick = nextPick;
+        final String fUrl = url, fAddon = lAddon, fName = lName, fTitle = lTitle;
         Net.async(() -> {
-            Stremio.saveProgress(this, new JSONObject(metaJson), videoId, time, length, ended);
+            JSONObject meta = new JSONObject(metaJson);
+            for (JSONObject d : done) {
+                String vid = d.optString("videoId", "");
+                if (vid.isEmpty()) continue;
+                rememberChained(vid, d.optString("url"), d.optString("srcAddon"), d.optString("srcName"), d.optString("srcTitle"));
+                Stremio.saveProgress(this, meta, vid, d.optLong("time"), d.optLong("length"), d.optBoolean("ended"));
+            }
+            if (saveLast) {
+                if (videoId != null && !videoId.equals(myVideo)) rememberChained(videoId, fUrl, fAddon, fName, fTitle);
+                Stremio.saveProgress(this, meta, videoId, time, length, ended);
+            }
             return true;
-        }, (ok, err) -> onProgressSaved());
+        }, (ok, err) -> {
+            onProgressSaved();
+            if (fPick != null) onNextPick(fPick, metaJson);
+        });
+    }
+
+    /** guarda a fonte de um episódio que o player abriu sozinho (para o Continuar assistindo o abrir direto) */
+    private void rememberChained(String videoId, String url, String addon, String name, String title) {
+        if (url == null || url.isEmpty()) return;
+        Stremio.Source s = new Stremio.Source();
+        s.url = url; s.addon = addon; s.name = name; s.title = title;
+        Stremio.rememberSource(this, videoId, s);
+    }
+
+    /** o player não achou uma fonte igual no próximo episódio: mostra a janela normal de fontes dele */
+    protected void onNextPick(String videoId, String metaJson) {
+        try {
+            Intent i = new Intent(this, TvDetailActivity.class);
+            i.putExtra("meta", metaJson);
+            i.putExtra("pick", videoId);
+            startActivity(i);
+        } catch (Exception ignored) {}
     }
 
     // ---------- efeito leve ao trocar de tela ----------

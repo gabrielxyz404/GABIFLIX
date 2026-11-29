@@ -281,18 +281,32 @@ public class MainActivity extends Activity {
         AppUpdate.resumeWaiting(this);
     }
 
-    /** ao voltar do player, entrega ao site onde o vídeo parou (o site salva no Continuar assistindo do Stremio) */
+    /**
+     * ao voltar do player, entrega ao site onde o vídeo parou (o site salva no Continuar assistindo do Stremio). Se o player passou sozinho
+     * por vários episódios, entrega primeiro os que acabaram (gf-chain), em ordem, e depois o último; se não achou fonte igual no episódio
+     * seguinte, o site abre a janela de fontes dele (gf-next-pick).
+     */
     private void deliverPlayerProgress() {
         android.content.SharedPreferences sp = getSharedPreferences(PlayerActivity.LAST_PREFS, MODE_PRIVATE);
-        if (!sp.contains("time")) return;
-        long time = sp.getLong("time", 0), length = sp.getLong("length", 0);
-        boolean ended = sp.getBoolean("ended", false);
-        String media = org.json.JSONObject.quote(sp.getString("url", ""));
-        String js = "(function(){var a=[" + time + "," + length + "," + ended + "," + media + "];"
-                + "function go(n){if(window.gfNativeProgress){window.gfNativeProgress(a[0],a[1],a[2],a[3]);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()";
+        android.content.SharedPreferences chain = getSharedPreferences(PlayerActivity.CHAIN_PREFS, MODE_PRIVATE);
+        android.content.SharedPreferences pick = getSharedPreferences(PlayerActivity.PICK_PREFS, MODE_PRIVATE);
+        boolean hasLast = sp.contains("time");
+        org.json.JSONArray entries = new org.json.JSONArray();
+        try { entries = new org.json.JSONArray(chain.getString("list", "[]")); } catch (Exception ignored) {}
+        if (!hasLast && entries.length() == 0 && !pick.contains("videoId")) return;
+        try {
+            if (hasLast) entries.put(new org.json.JSONObject().put("time", sp.getLong("time", 0)).put("length", sp.getLong("length", 0))
+                    .put("ended", sp.getBoolean("ended", false)).put("url", sp.getString("url", "")).put("videoId", sp.getString("videoId", "")));
+        } catch (Exception ignored) {}
+        final String pickId = pick.getString("videoId", "");
+        final String js = "(function(){var a=" + entries + ",p=" + org.json.JSONObject.quote(pickId) + ";"
+                + "function go(n){if(window.gfNativeProgress){for(var i=0;i<a.length;i++){var e=a[i];window.gfNativeProgress(e.time,e.length,e.ended,e.url,e.videoId||'');}"
+                + "if(p&&window.gfOpenEpisodeSources)setTimeout(function(){window.gfOpenEpisodeSources(p);},1500);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()";
         web.postDelayed(() -> {
             web.evaluateJavascript(js, null);
             sp.edit().clear().apply();
+            chain.edit().clear().apply();
+            pick.edit().clear().apply();
         }, 400);
     }
 
@@ -322,7 +336,11 @@ public class MainActivity extends Activity {
 
         /** player principal: link, legendas PT, tipo/código do título e onde começar (ms) */
         @JavascriptInterface
-        public void playSession(String link, String subsJson, String type, String id, String startMs) {
+        public void playSession(String link, String subsJson, String type, String id, String startMs) { playSessionX(link, subsJson, type, id, startMs, null); }
+
+        /** como playSession, com os dados para o próximo episódio e a fonte de reserva: {bases:[{n,b}], srcAddon, srcName, srcTitle, srcFile, srcSize, metaBase} */
+        @JavascriptInterface
+        public void playSessionX(String link, String subsJson, String type, String id, String startMs, String extraJson) {
             if (link == null || !(link.startsWith("http://") || link.startsWith("https://"))) return;
             long now = System.currentTimeMillis();
             if (now - lastOpen < 3000) return; // toques repetidos
@@ -345,6 +363,17 @@ public class MainActivity extends Activity {
                 i.putExtra(PlayerActivity.EXTRA_TYPE, type);
                 i.putExtra(PlayerActivity.EXTRA_ID, id);
                 i.putExtra(PlayerActivity.EXTRA_START, startFinal);
+                try {
+                    org.json.JSONObject x = extraJson == null || extraJson.isEmpty() ? null : new org.json.JSONObject(extraJson);
+                    if (x != null) {
+                        if (x.optJSONArray("bases") != null) i.putExtra("gfBases", x.optJSONArray("bases").toString());
+                        i.putExtra("gfSrcAddon", x.optString("srcAddon", "")).putExtra("gfSrcName", x.optString("srcName", ""))
+                                .putExtra("gfSrcTitle", x.optString("srcTitle", "")).putExtra("gfSrcFile", x.optString("srcFile", ""))
+                                .putExtra("gfSrcSize", x.optLong("srcSize", 0));
+                        if (x.optString("metaBase", "").startsWith("http")) i.putExtra("gfMetaBase", x.optString("metaBase"));
+                        if (x.optString("title", "").length() > 0) i.putExtra(PlayerActivity.EXTRA_TITLE, x.optString("title"));
+                    }
+                } catch (Exception ignored) {}
                 startActivity(i);
             });
         }
@@ -356,6 +385,6 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public int version() { return 4; }
+        public int version() { return 5; }
     }
 }

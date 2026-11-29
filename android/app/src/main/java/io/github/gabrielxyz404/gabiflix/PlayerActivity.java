@@ -2,6 +2,7 @@ package io.github.gabrielxyz404.gabiflix;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -617,6 +618,7 @@ public class PlayerActivity extends Activity {
         nlp.topMargin = dp(28);
         root.addView(noticeLabel, nlp);
         setContentView(root);
+        flow = new PlayerFlow(this, root, tv, metaType, metaId);   // cartão do próximo episódio + fonte de reserva
         if (tv) root.requestFocus();
 
         // toque: mostra/esconde os controles; toque duplo nas laterais: volta ou avança 10 s
@@ -826,6 +828,7 @@ public class PlayerActivity extends Activity {
     // play (6 s), pedir de novo a posição (12 s) e refazer o Media na mesma posição (20 s), com limite de tentativas; refazer repõe legendas,
     // faixa de áudio e atraso.
     private PlayerRecovery rec;
+    private PlayerFlow flow;
     private volatile boolean destroyed = false;
     private boolean rebuilding = false, rebuildArmed = false, rebuildKeep = false, gaveUpShown = false, pausedByUser = false, lifecyclePaused = false;
     private PlayerRecovery.State pendingEnd = null;
@@ -849,6 +852,7 @@ public class PlayerActivity extends Activity {
     private void recoveryStep() {
         long t = player.getTime(), len = player.getLength();
         if (pendingEnd == null && !rebuilding && t > 0) lastGoodMs = t;
+        if (flow != null && !rebuilding && !gaveUpShown && pendingEnd == null && t > 0) flow.tick(t, len, pausedByUser || lifecyclePaused);
         long use = (pendingEnd != null || t <= 0) && lastGoodMs > 0 ? lastGoodMs : t;
         PlayerRecovery.State st = pendingEnd != null ? pendingEnd : PlayerRecovery.State.PLAYING;
         PlayerRecovery.Action a = rec.observe(nowSec(), use, len, st, playing, pausedByUser || lifecyclePaused || gaveUpShown);
@@ -885,6 +889,7 @@ public class PlayerActivity extends Activity {
 
     private void finishFilm() {
         if (ended) return;
+        if (flow != null && flow.onEnded()) return;   // série com próximo episódio: passa para ele em vez de fechar
         ended = true;
         long len = player == null ? 0 : player.getLength();
         if (metaId == null) clearPosition();
@@ -892,8 +897,28 @@ public class PlayerActivity extends Activity {
         finish();
     }
 
+    private String giveUpWhy = "";
+
     private void giveUp(String why) {
         glog("recuperação: desistiu: " + why);
+        giveUpWhy = why;
+        gaveUpShown = true; rebuilding = false; pendingEnd = null;
+        // antes de desistir: a próxima fonte da mesma qualidade, na mesma posição (limite de trocas; nunca em ciclo)
+        if (flow != null && flow.onGiveUp(lastGoodMs)) {
+            loading = false; buffering = true;
+            spinner.setVisibility(View.VISIBLE);
+            loadingLabel.setText("A procurar outra fonte…");
+            loadingLabel.setVisibility(View.VISIBLE);
+            applyChrome();
+            return;
+        }
+        giveUpFinal(why);
+    }
+
+    /** sem fonte de reserva: a mensagem de sempre */
+    void flowNoFallback() { giveUpFinal(giveUpWhy); }
+
+    private void giveUpFinal(String why) {
         gaveUpShown = true; rebuilding = false; pendingEnd = null;
         loading = false; buffering = false;
         spinner.setVisibility(View.GONE);
@@ -940,11 +965,17 @@ public class PlayerActivity extends Activity {
         final MediaPlayer p = player;
         final int gen = ++rebuildGen;
         // o stop() espera a thread de leitura do libVLC, que pode estar presa na ligação pendurada: fora da thread da tela
+        final int rbCount = rec.rebuildCount();
         vlcExec.execute(() -> {
             try { p.stop(); } catch (Throwable th) { glog("recuperação: stop: " + th); }
+            // o link do debrid pode ter expirado: pede o link do mesmo arquivo de novo ao addon em vez de refazer o mesmo link morto
+            String fresh = null;
+            try { if (flow != null) fresh = flow.refreshedUrl(rbCount, why); } catch (Throwable th) { glog("recuperação: link novo: " + th); }
+            final String freshUrl = fresh;
             ui.post(() -> {
                 if (destroyed || player != p || gen != rebuildGen) return;
                 try {
+                    if (freshUrl != null) { url = freshUrl; noticeQuiet("Ligação renovada ✓", 2000); }
                     Media m = makeMedia(keep ? posMs : 0);
                     p.setMedia(m);
                     m.release();
@@ -997,6 +1028,134 @@ public class PlayerActivity extends Activity {
             if (restoreAudio != NO_TRACK && au != null) for (MediaPlayer.TrackDescription d : au) if (d.id == restoreAudio) { if (player.getAudioTrack() != restoreAudio) player.setAudioTrack(restoreAudio); break; }
             glog("recuperação: reposto: legenda " + target + " (" + dl.size() + " baixadas), áudio " + player.getAudioTrack() + ", atraso " + subDelayMs + " ms, posição " + player.getTime() + " ms");
         } catch (Throwable th) { glog("recuperação: repor faixas: " + th); }
+    }
+
+    // ---------- próximo episódio e fonte de reserva (a lógica está em PlayerFlow / EpisodeFlow) ----------
+    long flowLastCueEnd() { SubtitleSync.Cand c = ovCand; return c != null && c.lastMs > 0 ? c.lastMs + subDelayMs : 0; }
+    boolean flowUserPaused() { return pausedByUser || lifecyclePaused; }
+    void flowNotice(String s) { noticeQuiet(s, 2000); }
+
+    private MediaPlayer.Chapter[] flowChapters;
+    private long flowChaptersAt = -1;
+    private MediaPlayer.Chapter[] chaptersNow() {
+        long now = SystemClock.uptimeMillis();
+        if (flowChaptersAt >= 0 && now - flowChaptersAt < 4000) return flowChapters;
+        flowChaptersAt = now;
+        try { flowChapters = player == null ? null : player.getChapters(-1); } catch (Throwable t) { flowChapters = null; }
+        return flowChapters;
+    }
+    String[] flowChapterNames() {
+        MediaPlayer.Chapter[] c = chaptersNow();
+        if (c == null) return null;
+        String[] n = new String[c.length];
+        for (int i = 0; i < c.length; i++) n[i] = c[i] == null ? "" : c[i].name;
+        return n;
+    }
+    long[] flowChapterStarts() {
+        MediaPlayer.Chapter[] c = chaptersNow();
+        if (c == null) return null;
+        long[] n = new long[c.length];
+        for (int i = 0; i < c.length; i++) n[i] = c[i] == null ? 0 : c[i].timeOffset;
+        return n;
+    }
+
+    /** guarda o episódio terminado: quem abriu o player (TV, site) entrega estes progressos ao Stremio, em ordem, antes do progresso do último vídeo */
+    private void appendChain(String videoId, long time, long length, boolean fin, String u) {
+        try {
+            SharedPreferences cp = getSharedPreferences(CHAIN_PREFS, MODE_PRIVATE);
+            org.json.JSONArray arr = new org.json.JSONArray(cp.getString("list", "[]"));
+            arr.put(new org.json.JSONObject().put("videoId", videoId == null ? "" : videoId).put("time", time).put("length", length).put("ended", fin).put("url", u == null ? "" : u)
+                    .put("srcAddon", flow == null ? "" : flow.current().addon).put("srcName", flow == null ? "" : flow.current().name).put("srcTitle", flow == null ? "" : flow.current().title));
+            cp.edit().putString("list", arr.toString()).apply();
+        } catch (Throwable t) { glog("próximo episódio: não guardou o fim do episódio: " + t); }
+    }
+    static final String CHAIN_PREFS = "gf-chain", PICK_PREFS = "gf-next-pick";
+
+    private String nextTitle(PlayerFlow.Next n) {
+        String base = titleText == null ? "" : titleText.trim();
+        String tag = "T" + n.season + " E" + n.episode;
+        if (base.isEmpty()) return tag;
+        String r = base.replaceAll("T\\d+\\s*E\\d+\\s*$", tag);
+        return r.equals(base) ? base + "  ·  " + tag : r;
+    }
+
+    private Intent copyIntent() {
+        Intent in = new Intent(getIntent());
+        in.removeExtra("gfSeekSec"); in.removeExtra(PlayerFlow.X_NOTICE); in.removeExtra("gfOvScript");
+        in.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        return in;
+    }
+
+    private static void putSrc(Intent in, EpisodeFlow.Src s) {
+        in.putExtra(PlayerFlow.X_SRC_ADDON, s.addon).putExtra(PlayerFlow.X_SRC_NAME, s.name).putExtra(PlayerFlow.X_SRC_TITLE, s.title)
+          .putExtra(PlayerFlow.X_SRC_FILE, s.filename).putExtra(PlayerFlow.X_SRC_SIZE, s.size);
+    }
+
+    /** o episódio seguinte com a fonte "igual" já escolhida */
+    void openNext(PlayerFlow.Next n) {
+        long len = 0;
+        try { len = player.getLength(); } catch (Throwable ignored) {}
+        appendChain(metaId, len, len, true, url);
+        ended = true;
+        Intent in = copyIntent();
+        in.removeExtra(PlayerFlow.X_SWITCHES); in.removeExtra(PlayerFlow.X_TRIED);
+        in.putExtra(EXTRA_URL, n.src.url).putExtra(EXTRA_ID, n.id).putExtra(EXTRA_TITLE, nextTitle(n)).putExtra(EXTRA_START, 0L);
+        putSrc(in, n.src);
+        handOff(in, "A abrir o próximo episódio…");
+    }
+
+    /** sem fonte "igual": fecha o player e quem o abriu mostra a janela normal de fontes do episódio seguinte */
+    void openPicker(PlayerFlow.Next n) {
+        long len = 0;
+        try { len = player.getLength(); } catch (Throwable ignored) {}
+        appendChain(metaId, len, len, true, url);
+        ended = true;
+        getSharedPreferences(PICK_PREFS, MODE_PRIVATE).edit().putString("videoId", n.id).putString("type", metaType == null ? "series" : metaType).apply();
+        glog("próximo episódio: sem fonte igual; o player fecha e abre a janela de fontes de " + n.id);
+        finish();
+    }
+
+    /** trocar de fonte (a recuperação desistiu): a mesma posição, outra fonte da mesma qualidade */
+    void openSwitch(EpisodeFlow.Src p, long posMs, int switches, String tried) {
+        glog("fonte de reserva: trocando para " + p.addon + " | " + p.filename + " em " + posMs + " ms (troca " + switches + " de " + PlayerFlow.MAX_SWITCHES + ")");
+        Intent in = copyIntent();
+        in.putExtra(EXTRA_URL, p.url).putExtra(EXTRA_START, Math.max(0, posMs)).putExtra(PlayerFlow.X_SWITCHES, switches).putExtra(PlayerFlow.X_TRIED, tried)
+          .putExtra(PlayerFlow.X_NOTICE, "Fonte trocada ✓");
+        putSrc(in, p);
+        handOff(in, "A trocar de fonte…");
+    }
+
+    private boolean handedOff = false;
+
+    /**
+     * Solta o libVLC ANTES de abrir a tela seguinte (a Fire TV não tem memória para dois players ao mesmo tempo) e então abre-a; esta tela fecha.
+     * A libertação corre fora da thread da tela (o stop() pode esperar numa ligação pendurada); passados 6 s abre de qualquer forma.
+     */
+    private void handOff(Intent in, String msg) {
+        if (handedOff) return;
+        handedOff = true;
+        try { loadingLabel.setText(msg); loadingLabel.setVisibility(View.VISIBLE); spinner.setVisibility(View.VISIBLE); } catch (Throwable ignored) {}
+        try { if (subOverlay != null) subOverlay.setVisibility(View.GONE); } catch (Throwable ignored) {}
+        final MediaPlayer p = player;
+        final LibVLC lv = libVLC;
+        if (audioSync != null) { try { audioSync.stop(); } catch (Throwable ignored) {} }
+        final java.util.concurrent.atomic.AtomicBoolean launched = new java.util.concurrent.atomic.AtomicBoolean(false);
+        final Runnable go = () -> {
+            if (!launched.compareAndSet(false, true) || isFinishing()) return;
+            startActivity(in);
+            overridePendingTransition(0, 0);
+            finish();
+            overridePendingTransition(0, 0);
+        };
+        player = null; libVLC = null;
+        vlcExec.execute(() -> {
+            try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
+            try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
+            try { if (p != null) p.release(); } catch (Throwable ignored) {}
+            try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
+            ui.post(go);
+        });
+        ui.postDelayed(go, 6000);
     }
 
     // ---------- ecrã acordado ----------
@@ -1067,7 +1226,8 @@ public class PlayerActivity extends Activity {
 
     private void reportSession(long time, long length, boolean finished) {
         getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit()
-                .putLong("time", time).putLong("length", length).putBoolean("ended", finished).putString("url", url)
+                .putLong("time", time).putLong("length", length).putBoolean("ended", finished).putString("url", url).putString("videoId", metaId)
+                .putString("srcAddon", flow == null ? "" : flow.current().addon).putString("srcName", flow == null ? "" : flow.current().name).putString("srcTitle", flow == null ? "" : flow.current().title)
                 .putLong("at", System.currentTimeMillis()).apply();
     }
 
@@ -1274,6 +1434,11 @@ public class PlayerActivity extends Activity {
         boolean visible = controlsShown;
         // o Voltar que fechou o painel de legendas não pode sair do player quando a tecla sobe
         if (k == android.view.KeyEvent.KEYCODE_BACK && panelBackEat) { if (!down) panelBackEat = false; return true; }
+        // cartão do próximo episódio à vista: OK = o botão selecionado (Ver agora já vem selecionado), esquerda/direita trocam, Voltar = cancelar
+        if (flow != null && flow.cardShown()) {
+            if (k == android.view.KeyEvent.KEYCODE_BACK && down && e.getRepeatCount() == 0) panelBackEat = true;   // o "soltar" do Voltar não pode sair do player
+            if (flow.onKey(k, down, e.getRepeatCount())) return true;
+        }
         if (loading) { // carregando: nenhuma tecla traz os controles; só o Voltar (que sai)
             if (k == android.view.KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
             return true;
@@ -1451,7 +1616,7 @@ public class PlayerActivity extends Activity {
         try {
             MediaPlayer.TrackDescription[] at = player.getAudioTracks();
             if (at != null) for (MediaPlayer.TrackDescription d : at) if (d.id == id && d.id != -1 && d.name != null) {
-                getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name).apply();
+                getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name).putString("s:" + EpisodeFlow.seriesIdOf(metaId), d.name).apply();   // e a da série (vale nos outros episódios)
                 glog("áudio: escolha guardada: " + d.name);
             }
         } catch (Throwable t) { glog("áudio: não guardou: " + t); }
@@ -1464,12 +1629,20 @@ public class PlayerActivity extends Activity {
             if (at == null || at.length < 3) { if (at != null && at.length > 0 && at.length < 3) audioMemDone = true; return; }   // uma só faixa (além do "Desativado"): nada a escolher
             audioMemDone = true;
             String want = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString(audioKey(), null);
-            if (want == null) return;
             int cur = player.getAudioTrack();
-            for (MediaPlayer.TrackDescription d : at) if (d.id != -1 && want.equals(d.name)) {
+            if (want != null) for (MediaPlayer.TrackDescription d : at) if (d.id != -1 && want.equals(d.name)) {
                 if (d.id != cur) { player.setAudioTrack(d.id); glog("áudio: voltou à faixa guardada: " + d.name); }
                 return;
             }
+            // outro episódio da série: o mesmo nome de faixa, ou pelo menos o mesmo idioma (ex.: "Japanese")
+            String serWant = metaId == null ? null : getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString("s:" + EpisodeFlow.seriesIdOf(metaId), null);
+            if (serWant == null) return;
+            ArrayList<MediaPlayer.TrackDescription> real = new ArrayList<>();
+            for (MediaPlayer.TrackDescription d : at) if (d.id != -1) real.add(d);
+            String[] names = new String[real.size()];
+            for (int i = 0; i < names.length; i++) names[i] = real.get(i).name;
+            int k = EpisodeFlow.pickAudioByPreference(serWant, names);
+            if (k >= 0 && real.get(k).id != cur) { player.setAudioTrack(real.get(k).id); glog("áudio: a mesma faixa/idioma do episódio anterior: " + real.get(k).name); }
         } catch (Throwable t) { glog("áudio: não repôs: " + t); }
     }
 
@@ -1488,7 +1661,7 @@ public class PlayerActivity extends Activity {
     /** a referência de tempo é confiável (outro idioma que casa com o hash, ou PT que casa com o hash) */
     private volatile boolean refTrusted = false;
 
-    private static void glog(String s) { SubtitleSync.log(s); }
+    static void glog(String s) { SubtitleSync.log(s); }
 
     private static String shortReason(String s) {
         if (s == null) return "?";
@@ -2992,6 +3165,7 @@ public class PlayerActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (flow != null) flow.destroy();
         ui.removeCallbacksAndMessages(null);
         if (memTel != null) { memTel.stop(); memTel = null; }
         java.lang.ref.WeakReference<PlayerActivity> cr = current;

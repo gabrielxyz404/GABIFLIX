@@ -1,0 +1,285 @@
+import AppKit
+import Foundation
+
+/// Dados que o site manda com o vídeo (playSessionX) para o próximo episódio automático e a fonte de reserva.
+struct FlowExtras {
+    var bases: [(name: String, base: String)] = []
+    var src = EpisodeFlow.Src()
+    var metaBase = ""
+    var title = ""
+    var switches = 0
+    var triedIds: [String] = []
+    var triedUrls: [String] = []
+    var notice = ""
+    /// só nos testes: duração mínima para o cartão aparecer (ms)
+    var minLenMs: Int64 = 4 * 60_000
+
+    init() {}
+
+    /// o JSON do site: {bases:[{n,b}], srcAddon, srcName, srcTitle, srcFile, srcSize, metaBase, title}
+    init(json: String?, url: String) {
+        src.url = url
+        guard let s = json, let d = s.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
+        for b in (o["bases"] as? [[String: Any]]) ?? [] {
+            if let base = b["b"] as? String, base.hasPrefix("http") {
+                bases.append(((b["n"] as? String) ?? "Addon", base.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)))
+            }
+        }
+        src.addon = (o["srcAddon"] as? String) ?? ""
+        src.name = (o["srcName"] as? String) ?? ""
+        src.title = (o["srcTitle"] as? String) ?? ""
+        src.filename = (o["srcFile"] as? String) ?? ""
+        src.size = (o["srcSize"] as? NSNumber)?.int64Value ?? 0
+        if src.filename.isEmpty {
+            let f = url.split(separator: "/").last.map(String.init)?.components(separatedBy: "?").first ?? ""
+            src.filename = f.removingPercentEncoding ?? f
+        }
+        if src.size <= 0 { src.size = EpisodeFlow.sizeFromText(src.title) }
+        if let m = o["metaBase"] as? String, m.hasPrefix("http") { metaBase = m }
+        title = ((o["title"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+/// o que o player pede ao app quando quer trocar de vídeo
+enum FlowRequest {
+    case next(id: String, label: String, season: Int, episode: Int, src: EpisodeFlow.Src)
+    case picker(id: String)
+    case swap(src: EpisodeFlow.Src, posMs: Int64, switches: Int, triedIds: [String], triedUrls: [String])
+}
+
+/// Pedidos aos addons (sempre fora da thread principal): as fontes de um vídeo e a ficha da série.
+enum SourceResolver {
+    private static func enc(_ s: String) -> String {
+        var cs = CharacterSet.urlPathAllowed
+        cs.remove(charactersIn: "/")
+        return s.addingPercentEncoding(withAllowedCharacters: cs) ?? s
+    }
+
+    /// as fontes com link direto de videoId, de todos os addons ao mesmo tempo; bloqueia até ~total s
+    static func streams(bases: [(name: String, base: String)], type: String, videoId: String, total: Double = 10) -> [EpisodeFlow.Src] {
+        let lock = NSLock()
+        var all: [EpisodeFlow.Src] = []
+        let group = DispatchGroup()
+        for b in bases {
+            group.enter()
+            DispatchQueue.global(qos: .utility).async {
+                defer { group.leave() }
+                guard let u = URL(string: b.base + "/stream/" + enc(type) + "/" + enc(videoId) + ".json"),
+                      let d = HttpGet.data(u, timeout: 6, attempts: 2, pause: 0.3),
+                      let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+                      let arr = o["streams"] as? [[String: Any]] else { return }
+                let found = arr.map { EpisodeFlow.src(from: $0, addon: b.name) }.filter { !$0.url.isEmpty }
+                lock.lock(); all.append(contentsOf: found); lock.unlock()
+            }
+        }
+        _ = group.wait(timeout: .now() + total)
+        lock.lock(); defer { lock.unlock() }
+        return all
+    }
+
+    /// a lista de episódios da série (a base de fichas dada, senão o Cinemeta)
+    static func videos(metaBase: String, seriesId: String) -> [[String: Any]]? {
+        var tries: [String] = []
+        if metaBase.hasPrefix("http") { tries.append(metaBase.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)) }
+        tries.append("https://v3-cinemeta.strem.io")
+        for base in tries {
+            guard let u = URL(string: base + "/meta/series/" + enc(seriesId) + ".json"),
+                  let d = HttpGet.data(u, timeout: 8, attempts: 2, pause: 0.3),
+                  let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+                  let m = o["meta"] as? [String: Any], let v = m["videos"] as? [[String: Any]], !v.isEmpty else { continue }
+            return v
+        }
+        return nil
+    }
+}
+
+/// Cartão "Próximo episódio em 10 s" (canto de baixo à direita), com Cancelar (Esc) e Ver agora (Return).
+final class NextUpCard: NSView {
+    var onWatchNow: (() -> Void)?
+    var onCancel: (() -> Void)?
+    private let head = NSTextField(labelWithString: "")
+    private let episode = NSTextField(labelWithString: "")
+    private let cancelBtn = NSButton(title: "Cancelar", target: nil, action: nil)
+    private let nowBtn = NSButton(title: "▶  Ver agora", target: nil, action: nil)
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor(calibratedWhite: 0.08, alpha: 0.92).cgColor
+        layer?.cornerRadius = 14
+        layer?.borderWidth = 1
+        layer?.borderColor = NSColor(white: 1, alpha: 0.2).cgColor
+        head.textColor = NSColor(calibratedRed: 0.9, green: 0.03, blue: 0.08, alpha: 1)
+        head.font = .systemFont(ofSize: 14, weight: .medium)
+        episode.textColor = .white
+        episode.font = .systemFont(ofSize: 18, weight: .semibold)
+        episode.lineBreakMode = .byTruncatingTail
+        for b in [cancelBtn, nowBtn] {
+            b.bezelStyle = .rounded
+            b.isBordered = false
+            b.wantsLayer = true
+            b.layer?.cornerRadius = 9
+            b.font = .systemFont(ofSize: 14, weight: .semibold)
+            b.focusRingType = .none
+        }
+        cancelBtn.layer?.backgroundColor = NSColor(white: 1, alpha: 0.2).cgColor
+        nowBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.9, green: 0.03, blue: 0.08, alpha: 1).cgColor
+        cancelBtn.contentTintColor = .white
+        nowBtn.contentTintColor = .white
+        cancelBtn.target = self; cancelBtn.action = #selector(cancelTapped)
+        nowBtn.target = self; nowBtn.action = #selector(nowTapped)
+        for v in [head, episode, cancelBtn, nowBtn] { v.translatesAutoresizingMaskIntoConstraints = false; addSubview(v) }
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: 340),
+            head.topAnchor.constraint(equalTo: topAnchor, constant: 16),
+            head.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
+            head.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
+            episode.topAnchor.constraint(equalTo: head.bottomAnchor, constant: 4),
+            episode.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
+            episode.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
+            cancelBtn.topAnchor.constraint(equalTo: episode.bottomAnchor, constant: 14),
+            cancelBtn.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
+            cancelBtn.heightAnchor.constraint(equalToConstant: 36),
+            cancelBtn.widthAnchor.constraint(equalTo: nowBtn.widthAnchor),
+            nowBtn.leadingAnchor.constraint(equalTo: cancelBtn.trailingAnchor, constant: 10),
+            nowBtn.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
+            nowBtn.centerYAnchor.constraint(equalTo: cancelBtn.centerYAnchor),
+            nowBtn.heightAnchor.constraint(equalToConstant: 36),
+            bottomAnchor.constraint(equalTo: cancelBtn.bottomAnchor, constant: 16)
+        ])
+        isHidden = true
+    }
+
+    required init?(coder: NSCoder) { fatalError("não usado") }
+
+    func set(head h: String, episode e: String) { head.stringValue = h; episode.stringValue = e }
+    func setHead(_ h: String) { head.stringValue = h }
+    @objc private func cancelTapped() { onCancel?() }
+    @objc private func nowTapped() { onWatchNow?() }
+}
+
+/// O estado do próximo episódio e da fonte de reserva de UM vídeo (a parte sem janela). A janela chama tick()/onEnded()/giveUp()/refreshedUrl().
+final class PlayerFlow {
+    static let maxSwitches = 3, maxRefresh = 3
+
+    struct Next { let id: String; let label: String; let season: Int; let episode: Int; let src: EpisodeFlow.Src? }
+
+    let x: FlowExtras
+    let type: String, videoId: String, seriesId: String
+    let isSeries: Bool
+    var cur: EpisodeFlow.Src
+    var gate = EpisodeFlow.Gate()
+    private(set) var next: Next?
+    private(set) var resolved = false
+    private var resolving = false
+    private var triedIds: Set<String>, triedUrls: Set<String>
+    private var refreshes = 0
+    private(set) var switches: Int
+    private var creditsCache: EpisodeFlow.CreditsAt?
+    private var creditsLen: Int64 = -1
+    private var creditsAt = Date.distantPast
+    private let lock = NSLock()
+    var log: ((String) -> Void)?
+
+    init(extras: FlowExtras, type: String, videoId: String, url: String) {
+        x = extras
+        self.type = type
+        self.videoId = videoId
+        isSeries = type == "series" && EpisodeFlow.parseEpisodeId(videoId) != nil
+        seriesId = EpisodeFlow.seriesId(of: videoId)
+        cur = extras.src
+        cur.url = url
+        switches = extras.switches
+        triedIds = Set(extras.triedIds)
+        triedUrls = Set(extras.triedUrls)
+        triedIds.insert(EpisodeFlow.identity(cur))
+        triedUrls.insert(url)
+        gate.minLenMs = extras.minLenMs
+    }
+
+    private static func today() -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f.string(from: Date())
+    }
+
+    /// resolve em segundo plano o episódio seguinte e a fonte "igual" (a partir de metade do episódio)
+    private func resolveNext() {
+        lock.lock(); if resolving || resolved { lock.unlock(); return }; resolving = true; lock.unlock()
+        DispatchQueue.global(qos: .utility).async { [self] in
+            var n: Next? = nil
+            let vids = SourceResolver.videos(metaBase: x.metaBase, seriesId: seriesId)
+            if let nid = EpisodeFlow.nextEpisodeId(videos: vids, current: videoId, today: PlayerFlow.today()), let p = EpisodeFlow.parseEpisodeId(nid) {
+                var name = ""
+                for v in vids ?? [] where (v["id"] as? String) == nid { name = (v["name"] as? String) ?? (v["title"] as? String) ?? "" }
+                let label = "T\(p.season) · E\(p.episode)" + (name.isEmpty ? "" : "  —  " + name)
+                var pick: EpisodeFlow.Src? = nil
+                if !x.bases.isEmpty {
+                    let found = SourceResolver.streams(bases: x.bases, type: "series", videoId: nid)
+                    pick = EpisodeFlow.matchNext(cur: cur, cands: found)
+                    log?("próximo episódio: \(nid) fontes=\(found.count) igual=\(pick.map { $0.addon + " | " + $0.filename } ?? "nenhuma (abre a janela de fontes)")")
+                } else { log?("próximo episódio: \(nid) sem addons: abre a janela de fontes") }
+                n = Next(id: nid, label: label, season: p.season, episode: p.episode, src: pick)
+            } else { log?("próximo episódio: não há (último episódio ou ainda não estreou)") }
+            DispatchQueue.main.async { self.next = n; self.resolved = true; self.resolving = false }
+        }
+    }
+
+    /// a cada tick (thread principal). chapters = nomes e inícios; lastCue = fim da última fala da legenda ativa (ms, 0 = não se sabe)
+    func tick(time: Int64, length: Int64, paused: Bool, chapterNames: [String]?, chapterStarts: [Int64]?, lastCue: Int64) -> EpisodeFlow.Gate.Change {
+        guard isSeries, length > 0 else { return .none }
+        if !resolved && !resolving && time >= length / 2 && length >= gate.minLenMs { resolveNext() }
+        guard resolved, next != nil else { return .none }
+        if creditsCache == nil || creditsLen != length || Date().timeIntervalSince(creditsAt) > 4 {
+            let c = EpisodeFlow.creditsStart(length: length, chapterNames: chapterNames, chapterStarts: chapterStarts, lastCueEnd: lastCue)
+            if creditsCache?.ms != c.ms { log?("créditos: começam em \(c.ms) ms de \(length) ms (\(c.how))") }
+            creditsCache = c; creditsLen = length; creditsAt = Date()
+        }
+        return gate.step(time: time, length: length, credits: creditsCache!.ms, paused: paused, enabled: true)
+    }
+
+    /// o filme chegou ao fim: há próximo episódio e a pessoa não cancelou? (então a janela passa já para ele)
+    func shouldAdvanceAtEnd() -> Bool { isSeries && resolved && next != nil && !gate.cancelled }
+
+    func request() -> FlowRequest? {
+        guard let n = next else { return nil }
+        if let s = n.src { return .next(id: n.id, label: n.label, season: n.season, episode: n.episode, src: s) }
+        return .picker(id: n.id)
+    }
+
+    /// a recuperação desistiu: a próxima fonte da mesma qualidade, na mesma posição (em segundo plano; completion na thread principal; nil = nenhuma)
+    func fallback(posMs: Int64, completion: @escaping (FlowRequest?) -> Void) {
+        guard switches < PlayerFlow.maxSwitches, !x.bases.isEmpty else { completion(nil); return }
+        DispatchQueue.global(qos: .utility).async { [self] in
+            let found = SourceResolver.streams(bases: x.bases, type: isSeries ? "series" : "movie", videoId: videoId)
+            let pick = EpisodeFlow.fallback(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls)
+            log?("fonte de reserva: \(found.count) fontes, escolhida=\(pick.map { $0.addon + " | " + $0.filename } ?? "nenhuma")")
+            DispatchQueue.main.async {
+                guard let p = pick else { completion(nil); return }
+                completion(.swap(src: p, posMs: posMs, switches: self.switches + 1,
+                                 triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
+            }
+        }
+    }
+
+    /// vale a pena pedir o link de novo ao addon antes de refazer a ligação?
+    func shouldRefresh(rebuilds: Int, why: String) -> Bool {
+        return !x.bases.isEmpty && refreshes < PlayerFlow.maxRefresh && (rebuilds >= 2 || why.contains("erro") || why.contains("fechada"))
+    }
+
+    /// o link do mesmo arquivo, renovado pelo addon (bloqueia até ~8 s: chamar fora da thread principal); nil = fica o mesmo
+    func refreshedUrl() -> String? {
+        refreshes += 1
+        let found = SourceResolver.streams(bases: x.bases, type: isSeries ? "series" : "movie", videoId: videoId, total: 8)
+        if let r = EpisodeFlow.refresh(cur: cur, cands: found), r.url != cur.url {
+            log?("recuperação: o addon deu um link novo para o mesmo arquivo (\(r.filename))")
+            cur.url = r.url
+            triedUrls.insert(r.url)
+            return r.url
+        }
+        log?("recuperação: o addon não deu link novo (\(found.count) fontes)")
+        return nil
+    }
+}
