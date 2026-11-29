@@ -108,7 +108,7 @@ public class TvSearchActivity extends TvBase {
 
     private void loadLibrary() {
         if (!Stremio.loggedIn(this)) { status.setText("Entre na sua conta para ver o Mais Tarde."); return; }
-        status.setText("Carregando…");
+        status.setText("A carregar…");
         android.content.Context c = getApplicationContext();
         Net.async(() -> {
             java.util.List<org.json.JSONObject> out = new java.util.ArrayList<>();
@@ -144,7 +144,7 @@ public class TvSearchActivity extends TvBase {
         String q = input.getText().toString().trim();
         final int my = ++seq;
         if (q.length() < 2) { adapter.set(null); status.setText(""); return; }
-        status.setText("Procurando…");
+        status.setText("A procurar…");
         Net.async(() -> {
             // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
             List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);

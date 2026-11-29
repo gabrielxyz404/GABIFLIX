@@ -106,7 +106,7 @@ final class Net {
         c.setConnectTimeout(timeout);
         c.setReadTimeout(timeout);
         c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "GabiFlixTV");
+        c.setRequestProperty("User-Agent", "FramePlayTV");
         c.setRequestProperty("Accept", "application/json");
         try {
             if (body != null) {

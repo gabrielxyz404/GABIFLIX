@@ -10,6 +10,8 @@ import re, sys, glob
 # chave: (valor antigo exato, valor novo). Texto neutro (sem "você"), para servir tanto a quem usa pt-PT como pt-BR; sem aspas nem barras invertidas.
 T = {
     'Board': ('Home', 'Início'),
+    'STREMIO_TV_NAV_HOME': ('Home', 'Início'),
+    'WEBSITE_PAGE_HOME': ('Home', 'Início'),
     'BOARD_CONTINUE_WATCHING': ('Continuar assistindo', 'Continuar a ver'),
     'BOARD_CONTINUE_WATCHING_NOT_LOADED': ('Continuar assistindo não carregado!', 'Continuar a ver não carregou!'),
     'BOARD_CONTINUE_WATCHING_EMPTY': ('Continuar assistindo está vazio!', 'Continuar a ver está vazio!'),
@@ -90,6 +92,15 @@ T = {
     'SUBTITLES_LIVE_SYNC_SUBTITLE': ('Choose the line you just heard to sync the subtitles delay:', 'Escolha a frase que acabou de ouvir para acertar o atraso da legenda:'),
 }
 
+# só para o dicionário pt-PT (o que o app usa agora): palavras de Portugal e tratamento por "tu", como o resto desse dicionário
+T_PT = {
+    'SETTINGS_ACCOUNT_SETTINGS': ('Configurações da conta', 'Definições da conta'),
+    'WEBSITE_PAGE_HOME': ('Página inicial', 'Início'),
+    'SETTINGS_STREAM_PRESETS_DESCRIPTION': ('Pode criar vários filtros para as fontes e ativar um neste aparelho. Cada aparelho pode ter um filtro diferente.', 'Podes criar vários filtros para as fontes e ativar um neste aparelho. Cada aparelho pode ter um filtro diferente.'),
+    'SETTINGS_STREAM_PRESETS': ('Os seus filtros', 'Os teus filtros'),
+    'STREMIO_TV_ACCESS_CONTENT_SETTINGS': ('Use FramePlay on your Phone or PC to customize content settings, then scan the QR code or open web.stremio.com', 'Usa o FramePlay no telemóvel ou no computador para personalizar o conteúdo e depois lê o código QR ou abre web.stremio.com'),
+}
+
 # os dois dicionários portugueses do bundle (pt-BR é o que o app usa; pt-PT fica pronto caso a língua mude): reconhecidos pelo "Discover"
 MARCAS = ['"Discover":"Descobrir"', '"Discover":"Explorar"']
 
@@ -102,7 +113,9 @@ def main():
         st = s.rfind("JSON.parse('", 0, i)
         en = s.index("')", i)
         block = s[st:en]
-        for k, (old, new) in T.items():
+        tabela = dict(T)
+        if 'Explorar' in marca: tabela.update(T_PT)
+        for k, (old, new) in tabela.items():
             a = '"%s":"%s"' % (k, old)
             b = '"%s":"%s"' % (k, new)
             if a in block:

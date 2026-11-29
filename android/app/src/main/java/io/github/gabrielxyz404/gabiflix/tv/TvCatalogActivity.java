@@ -606,7 +606,7 @@ public class TvCatalogActivity extends TvBase {
             col.addView(Ui.space(c, 1, 14));
             LinearLayout btns = new LinearLayout(c);
             btns.setOrientation(LinearLayout.HORIZONTAL);
-            TextView play = Ui.pill(c, "▶  Assistir");
+            TextView play = Ui.pill(c, "▶  Ver");
             btns.addView(play);
             btns.addView(Ui.space(c, 12, 1));
             TextView more = Ui.pill(c, "ⓘ  Mais informações");
@@ -762,7 +762,7 @@ public class TvCatalogActivity extends TvBase {
 
     // ---------- textos de estado ----------
 
-    private TextView loading() { return message("Carregando…"); }
+    private TextView loading() { return message("A carregar…"); }
 
     private TextView message(String s) {
         TextView t = Ui.text(this, s, 18, false, Ui.MUTED);

@@ -14,7 +14,7 @@ final class Updater {
     private Updater() {}
 
     static void run(Activity a) {
-        Toast.makeText(a, "Procurando atualização…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
         Context app = a.getApplicationContext();
         Net.async(() -> AppUpdate.fetch(AppUpdate.TAG_TV), (res, err) -> {
             if (a.isFinishing()) return;

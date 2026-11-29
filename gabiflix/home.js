@@ -887,10 +887,10 @@
         }
         var inner = el('div', 'gf-hero-inner');
         inner.appendChild(el('span', 'gf-hero-tag', 'Em destaque'));
-        inner.appendChild(el('div', 'gf-hero-title', meta ? meta.name : (meta === false ? 'Destaque indisponível' : 'Carregando…')));
+        inner.appendChild(el('div', 'gf-hero-title', meta ? meta.name : (meta === false ? 'Destaque indisponível' : 'A carregar…')));
         if (meta && meta.releaseInfo) inner.appendChild(el('div', 'gf-hero-text', meta.releaseInfo));
         var actions = el('div', 'gf-hero-actions');
-        var play = el('button', 'gf-hero-btn is-primary', '▶ Assistir');
+        var play = el('button', 'gf-hero-btn is-primary', '▶ Ver');
         var info = el('button', 'gf-hero-btn', 'Mais informações');
         play.type = info.type = 'button';
         if (meta) {

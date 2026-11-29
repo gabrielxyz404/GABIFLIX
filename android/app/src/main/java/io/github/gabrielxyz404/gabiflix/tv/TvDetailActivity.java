@@ -95,7 +95,7 @@ public class TvDetailActivity extends TvBase {
         col.addView(desc, new LinearLayout.LayoutParams(Ui.dp(this, 540), ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(Ui.space(this, 1, 22));
 
-        playBtn = pill("▶   Assistir");
+        playBtn = pill("▶   Ver");
         playBtn.setOnClickListener(v -> playMain());
         col.addView(playBtn, new LinearLayout.LayoutParams(Ui.dp(this, 380), ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(Ui.space(this, 1, 6));
@@ -106,7 +106,7 @@ public class TvDetailActivity extends TvBase {
         listBtn = item("+   Mais Tarde");
         listBtn.setOnClickListener(v -> toggleList());
         col.addView(listBtn, itemLp());
-        removeBtn = item("✕   Remover do Continuar assistindo");
+        removeBtn = item("✕   Remover do Continuar a ver");
         removeBtn.setOnClickListener(v -> removeFromContinue());
         removeBtn.setVisibility(View.GONE);
         col.addView(removeBtn, itemLp());
@@ -301,7 +301,7 @@ public class TvDetailActivity extends TvBase {
             String ep = (v.optInt("season") == 0 ? "Especial" : "Temporada " + v.optInt("season")) + ": E" + v.optInt("episode");
             label = (resume > 0 ? "▶   Continuar  " : "▶   ") + ep;
         } else {
-            label = resume > 0 ? "▶   Continuar" : "▶   Assistir";
+            label = resume > 0 ? "▶   Continuar" : "▶   Ver";
         }
         playBtn.setText(label);
         listBtn.setText(Stremio.inLibrary(this, id) ? "✓   Na lista" : "+   Mais Tarde");
@@ -324,7 +324,7 @@ public class TvDetailActivity extends TvBase {
         Context c = getApplicationContext();
         JSONObject m = meta;
         Net.async(() -> { Stremio.setInLibrary(c, m, add); return true; }, (ok, e) -> {
-            if (e != null) { Toast.makeText(this, "Não foi possível salvar.", Toast.LENGTH_SHORT).show(); updateButtons(); }
+            if (e != null) { Toast.makeText(this, "Não foi possível guardar.", Toast.LENGTH_SHORT).show(); updateButtons(); }
         });
     }
 
@@ -333,14 +333,14 @@ public class TvDetailActivity extends TvBase {
         String id = meta.optString("id");
         Net.async(() -> { Stremio.rewind(c, id); return true; }, (ok, e) -> {
             if (e != null) { Toast.makeText(this, "Não foi possível remover.", Toast.LENGTH_SHORT).show(); return; }
-            Toast.makeText(this, "Removido do Continuar assistindo.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Removido do Continuar a ver.", Toast.LENGTH_SHORT).show();
             updateButtons();
             playBtn.requestFocus();
         });
     }
 
     private void playMain() {
-        if (!full) { status.setText("Carregando…"); return; }
+        if (!full) { status.setText("A carregar…"); return; }
         String vid = mainVideo();
         if (vid == null) { status.setText("Sem episódios disponíveis."); return; }
         sources(vid);

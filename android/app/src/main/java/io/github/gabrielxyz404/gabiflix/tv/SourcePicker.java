@@ -122,7 +122,7 @@ final class SourcePicker {
         box.setPadding(Ui.dp(a, 24), Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 16));
         box.setBackground(Ui.round(0xFF141417, Ui.dp(a, 18)));
 
-        head = Ui.text(a, "Procurando fontes…", 15, false, Ui.MUTED);
+        head = Ui.text(a, "A procurar fontes…", 15, false, Ui.MUTED);
         head.setPadding(0, 0, 0, Ui.dp(a, 12));
         box.addView(head);
 
@@ -171,7 +171,7 @@ final class SourcePicker {
             java.util.Collections.sort(l, (x, y) -> Integer.compare(y.qRank, x.qRank));
             total += l.size();
         }
-        if (total == 0) head.setText(finished ? "Nenhuma fonte disponível. Verifique o Real-Debrid/TorBox nos addons." : "Procurando fontes…");
+        if (total == 0) head.setText(finished ? "Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons." : "A procurar fontes…");
         head.setVisibility(total > 0 ? View.GONE : View.VISIBLE);
 
         // abas: só acrescenta as novas e atualiza os números (não mexe no que está selecionado)

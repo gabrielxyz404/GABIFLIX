@@ -323,6 +323,11 @@
 
     window.addEventListener('hashchange', update);
     window.addEventListener('popstate', update);
-    setInterval(update, 1000); // o app às vezes troca de tela sem avisar
+    // o app às vezes troca de tela sem avisar (pushState/replaceState não geram evento): em vez de um relógio permanente, escuta esses dois
+    ['pushState', 'replaceState'].forEach(function (fn) {
+        var orig = history[fn];
+        history[fn] = function () { var r = orig.apply(this, arguments); setTimeout(update, 0); return r; };
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
     update();
 })();

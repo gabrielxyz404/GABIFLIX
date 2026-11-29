@@ -186,12 +186,12 @@
         var play = el('button', 'gf-d-play');
         play.type = 'button';
         var st = lib && lib.state;
-        var label = '▶  Assistir', target = null, eps = [];
+        var label = '▶  Ver', target = null, eps = [];
         if (!isSeries || episodeView) {
             var resumable = st && st.timeOffset > 0 && st.duration > 0 && (!isSeries || st.video_id === (video && video.id)) && st.timeOffset < st.duration * 0.95;
             if (resumable) label = '▶  Continuar';
             // no app Android o Assistir abre a janela de fontes (que mostra "Procurando…" ou "Nenhuma fonte" sozinha)
-            if (!episodeView && !streams.length && !androidApp()) label = streamsLoading(state) ? 'Procurando fontes…' : 'Nenhuma fonte encontrada';
+            if (!episodeView && !streams.length && !androidApp()) label = streamsLoading(state) ? 'A procurar fontes…' : 'Nenhuma fonte encontrada';
             play.disabled = !episodeView && !streams.length && !androidApp();
             play.addEventListener('click', function () {
                 if (androidApp()) openSheet(episodeView ? video.id : meta.id, false);
@@ -215,7 +215,7 @@
             if (!eps.length) eps = meta.videos || [];
             var last = st && st.video_id ? eps.filter(function (v) { return v.id === st.video_id; })[0] : null;
             target = last || eps[0] || null;
-            label = target ? (last ? '▶  Continuar ' : '▶  Assistir ') + epLabel(target) : '▶  Assistir';
+            label = target ? (last ? '▶  Continuar ' : '▶  Ver ') + epLabel(target) : '▶  Ver';
             play.textContent = label;
             play.disabled = !target;
             play.addEventListener('click', function () { if (target) openSheet(target.id, !androidApp()); });
@@ -618,7 +618,7 @@
                 var d = String(st.description || st.title || '').trim();
                 if (d) b.appendChild(el('span', 'gf-sheet-d', d));
                 var heavy = !window.gfPlayNative && HEAVY_AUDIO.test(name + ' ' + d);
-                var warn = isTorrent(st) ? 'Torrent: só toca com Real-Debrid no addon' : (heavy ? 'O áudio pode não tocar no celular' : '');
+                var warn = isTorrent(st) ? 'Torrent: só toca com Real-Debrid no addon' : (heavy ? 'O áudio pode não tocar no telemóvel' : '');
                 if (warn) { b.appendChild(el('span', 'gf-sheet-warn', warn)); if (isTorrent(st)) b.classList.add('is-torrent'); }
                 b.addEventListener('click', function () { playStream(st); });
                 list.appendChild(b);
@@ -627,7 +627,7 @@
         if (loading) {
             var ld = el('div', 'gf-sheet-loading');
             ld.appendChild(el('span', 'gf-sheet-spin'));
-            ld.appendChild(document.createTextNode(streams.length ? 'Procurando mais fontes…' : 'Procurando fontes…'));
+            ld.appendChild(document.createTextNode(streams.length ? 'Procurando mais fontes…' : 'A procurar fontes…'));
             list.appendChild(ld);
         } else if (!(isNative && !failed ? playable.length : streams.length)) {
             var em = el('div', 'gf-sheet-empty');
@@ -656,7 +656,7 @@
     }
     function fmtDate(d) {
         var x = new Date(d);
-        return isNaN(x) ? '' : x.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+        return isNaN(x) ? '' : x.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
     var seasonPick = {}; // temporada escolhida em cada série
@@ -841,6 +841,6 @@
     });
     window.addEventListener('hashchange', function () { busyUntil = Date.now() + 8000; expanded = false; if (sheet) { sheet = null; var s2 = document.getElementById('gf-sheet'); if (s2) s2.remove(); } update(); });
     window.addEventListener('popstate', update);
-    setInterval(update, 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
     update();
 })();

@@ -58,7 +58,7 @@ final class Stremio {
 
     private static String errorText(Object e) {
         String s = e instanceof JSONObject ? ((JSONObject) e).optString("message", e.toString()) : String.valueOf(e);
-        if (s.toLowerCase(Locale.ROOT).contains("password") || s.toLowerCase(Locale.ROOT).contains("user")) return "E-mail ou senha incorretos.";
+        if (s.toLowerCase(Locale.ROOT).contains("password") || s.toLowerCase(Locale.ROOT).contains("user")) return "E-mail ou palavra-passe incorretos.";
         return s;
     }
 

@@ -64,14 +64,14 @@ public final class AppUpdate {
         }
         /** exatamente os textos que a TV sempre usou */
         public static Texts tv() {
-            return new Texts("Baixando a atualização…", "Não foi possível baixar a atualização.",
-                    "Permita que o FramePlay instale apps e carregue em Atualizar de novo.",
-                    "Abra o Downloader para instalar: " + Site.tvHint());
+            return new Texts("A transferir a atualização…", "Não foi possível transferir a atualização.",
+                    "Permite que o FramePlay instale aplicações e carrega em Atualizar de novo.",
+                    "Abre o Downloader para instalar: " + Site.tvHint());
         }
         static Texts phone() {
             return new Texts("A transferir a atualização…", "Não foi possível transferir a atualização.",
-                    "Permita que o FramePlay instale aplicações e volte para continuar a atualização.",
-                    "Não foi possível abrir o instalador. Tente outra vez mais tarde.");
+                    "Permite que o FramePlay instale aplicações e volta para continuar a atualização.",
+                    "Não foi possível abrir o instalador. Tenta outra vez mais tarde.");
         }
     }
 

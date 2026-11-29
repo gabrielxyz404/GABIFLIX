@@ -240,7 +240,7 @@ public class TvHomeActivity extends TvBase {
         if (crash != null) {
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("O app fechou com um erro")
-                    .setMessage("Tire uma foto desta tela e mande para o Claude corrigir:\n\n" + crash)
+                    .setMessage("Tira uma fotografia deste ecrã e envia-a ao Claude para corrigir:\n\n" + crash)
                     .setPositiveButton("OK", null)
                     .show();
         }

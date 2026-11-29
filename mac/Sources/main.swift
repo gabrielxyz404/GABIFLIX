@@ -237,7 +237,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         appMenu.addItem(withTitle: "Sobre o FramePlay", action: #selector(AppDelegate.showAbout), keyEquivalent: "")
         appMenu.addItem(withTitle: "Procurar atualizações…", action: #selector(checkUpdatesMenu), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(menuItem("Configurações…", #selector(goSettings), ","))
+        appMenu.addItem(menuItem("Definições…", #selector(goSettings), ","))
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Ocultar FramePlay", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = NSMenuItem(title: "Ocultar Outros", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -280,7 +280,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let view = NSMenu(title: "Visualizar")
         view.addItem(menuItem("Atualizar", #selector(reloadSite), "r"))
         view.addItem(.separator())
-        let fs = NSMenuItem(title: "Tela Cheia", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let fs = NSMenuItem(title: "Ecrã Inteiro", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         fs.keyEquivalentModifierMask = [.command, .control]
         view.addItem(fs)
         viewItem.submenu = view
@@ -353,14 +353,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         a.informativeText = """
         No site
         ⌘1  Início     ⌘2  Mais Tarde     ⌘3  Calendário     ⌘4  Addons
-        ⌘F  Pesquisar     ⌘,  Configurações
+        ⌘F  Pesquisar     ⌘,  Definições
         Esc ou ⌘[  Voltar     ⌘]  Avançar     ⌘R  Atualizar
 
         No player
         Espaço  Pausar/continuar     ←  →  10 s para trás/frente
-        ↑  ↓  Volume     M  Silenciar     F  Tela cheia
+        ↑  ↓  Volume     M  Silenciar     F  Ecrã inteiro
         S  Legendas     A  Áudio     L  Sincronizar legenda
-        Esc  Fechar o painel ou sair da tela cheia/do player
+        Esc  Fechar o painel ou sair da ecrã inteiro/do player
         """
         a.addButton(withTitle: "OK")
         a.runModal()
@@ -598,7 +598,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             if !silent {
                 let a = NSAlert()
                 a.messageText = "Não foi possível procurar atualizações agora"
-                a.informativeText = "Verifique a internet e tente de novo."
+                a.informativeText = "Verifica a ligação à internet e tenta de novo."
                 a.addButton(withTitle: "OK")
                 a.runModal()
             }
@@ -734,7 +734,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         updatePanel?.close()
         updatePanel = nil
         guard let zipFile = zipFile else {
-            updateFailed("Não consegui descarregar a nova versão. Verifique a internet e tente de novo.")
+            updateFailed("Não consegui descarregar a nova versão. Verifica a ligação à internet e tenta de novo.")
             return
         }
         let appPath = Bundle.main.bundlePath

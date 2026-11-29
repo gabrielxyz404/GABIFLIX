@@ -30,13 +30,13 @@ public class TvLoginActivity extends TvBase {
         TvHomeActivity.outfit(head, 600);
         box.addView(head);
         box.addView(Ui.space(this, 1, 6));
-        box.addView(Ui.text(this, "Use a mesma conta do celular: os addons e o Continuar assistindo vêm dela.", 14, false, Ui.MUTED));
+        box.addView(Ui.text(this, "Usa a mesma conta do telemóvel: os addons e o Continuar a ver vêm dela.", 14, false, Ui.MUTED));
         box.addView(Ui.space(this, 1, 18));
         email = field("E-mail", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         email.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         box.addView(email, fieldLp());
         box.addView(Ui.space(this, 1, 12));
-        password = field("Senha", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        password = field("Palavra-passe", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         password.setImeOptions(EditorInfo.IME_ACTION_DONE);
         password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { go.requestFocus(); return false; } return false; });
         box.addView(password, fieldLp());
@@ -79,7 +79,7 @@ public class TvLoginActivity extends TvBase {
 
     private void login() {
         String e = email.getText().toString().trim(), p = password.getText().toString();
-        if (e.isEmpty() || p.isEmpty()) { status.setText("Preencha o e-mail e a senha."); return; }
+        if (e.isEmpty() || p.isEmpty()) { status.setText("Preenche o e-mail e a palavra-passe."); return; }
         status.setTextColor(Ui.MUTED);
         status.setText("Entrando…");
         go.setEnabled(false);
