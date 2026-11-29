@@ -169,6 +169,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var hideAt = Date.distantFuture
     private var startedPlaying = false
     private var resumeDone = false
+    /** continuar de onde parou, com confirmação e novas tentativas (ver ResumeGuard) */
+    private var resume = ResumeGuard()
+    /** destino do último salto de teclado/botão: setas seguidas somam-se ao destino (o tempo do VLC só atualiza quando o salto termina) */
+    private var seekTarget: (ms: Int64, at: Date)? = nil
     private var ended = false
     private var finished = false
     private var userSeeking = false
@@ -666,9 +670,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     static var testLog = false
-    private func log(_ text: String) {
+    static var testDropSeeks = Int(ProcessInfo.processInfo.environment["FP_TEST_DROP_SEEKS"] ?? "") ?? 0
+    /** @autoclosure: o texto só é montado quando o registro de teste está ligado. Antes o tick (a cada 0,4 s) montava SEMPRE a linha de estado, com
+        as listas de faixas de legenda e de áudio pedidas ao libvlc, só para a deitar fora no uso normal */
+    private func log(_ text: @autoclosure () -> String) {
         guard PlayerWindowController.testLog else { return }
-        let line = "\(Date().timeIntervalSince1970) \(text)\n"
+        let line = "\(Date().timeIntervalSince1970) \(text())\n"
         let url = URL(fileURLWithPath: "/tmp/frameplay-player.log")
         if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); h.closeFile() }
         else { try? line.write(to: url, atomically: true, encoding: .utf8) }
@@ -704,7 +711,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if !resumeDone && len > 0 {
                 resumeDone = true
                 let saved = savedPosition()
-                if saved > 30000 && saved < len - 60000 { player.time = VLCTime(int: Int32(truncatingIfNeeded: saved)) }
+                if saved > 30000 && saved < len - 60000 { resume.begin(target: saved, now: Date().timeIntervalSince1970); log("retomar: ponto guardado \(saved) ms") }
             }
         case .buffering, .opening:
             if !startedPlaying { spinner.isHidden = false }
@@ -715,6 +722,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             break
         }
 
+        stepResume(t)
+        restoreVolume()
+        applyRememberedAudio()
+        applyRemembered()
         attachReadySubs()
         // a faixa só fica ativa uns instantes depois de addPlaybackSlave (medido: logo depois do add o índice ainda é -1):
         // se a legenda ativa mudar por qualquer motivo, carrega o atraso guardado dela (sem efeito quando a chave é a mesma)
@@ -877,6 +888,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func reportProgress(force: Bool) {
         if ended || finished { return }
+        if resume.active { return }   // ainda a voltar ao ponto guardado: o tempo atual (0:05...) NÃO pode sobrescrever o progresso
         let now = Date()
         if !force && now.timeIntervalSince(lastReport) < 5 { return }
         lastReport = now
@@ -897,10 +909,16 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         showControls()
     }
 
+    /** salta ms a partir de onde o utilizador "está": se acabou de saltar (menos de 1,5 s), a partir do destino desse salto, porque o tempo do VLC
+        só se atualiza quando o salto termina (antes, 3 toques seguidos em → davam +10 s em vez de +30 s) */
     private func skip(_ ms: Int64) {
         let len = Int64(player.media?.length.intValue ?? 0)
-        var t = max(0, Int64(player.time.intValue) + ms)
+        var base = Int64(player.time.intValue)
+        if let s = seekTarget, Date().timeIntervalSince(s.at) < 1.5 { base = s.ms }
+        var t = max(0, base + ms)
         if len > 0 { t = min(t, len - 1000) }
+        seekTarget = (t, Date())
+        resume.cancel()
         player.time = VLCTime(int: Int32(truncatingIfNeeded: t))
         showControls()
     }
@@ -912,6 +930,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         guard len > 0 else { return }
         let target = Int64(slider.doubleValue / 1000 * Double(len))
         timeLabel.stringValue = format(target)
+        seekTarget = (target, Date())
+        resume.cancel()
         player.time = VLCTime(int: Int32(truncatingIfNeeded: target))
         showControls()
     }
@@ -920,7 +940,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func handleKey(_ e: NSEvent) -> Bool {
         if syncPanel != nil || speechPanel != nil { return panelKey(e) }
+        // Cmd/Ctrl/Option + tecla é do menu do macOS, não do player (antes Cmd+S abria o painel de sincronização)
+        if !e.modifierFlags.intersection([.command, .control, .option]).isEmpty { return false }
         switch e.keyCode {
+        case 126: changeVolume(5); return true             // ↑ volume
+        case 125: changeVolume(-5); return true            // ↓ volume
+        case 46: toggleMute(); return true                 // M: sem som / com som
+        case 33: changeRate(-1); return true               // [ mais devagar
+        case 30: changeRate(1); return true                // ] mais depressa
+        case 42: changeRate(0); return true                // \ velocidade normal
+        case 27, 78: changeSubSize(-1); return true        // - letra da legenda menor
+        case 24, 69: changeSubSize(1); return true         // + letra da legenda maior
+        case 8: cycleSubtitle(); return true               // C: próxima legenda (e desativada)
+        case 0: cycleAudio(); return true                  // A: próxima faixa de áudio
         case 49: togglePlay(); return true                 // espaço
         case 123: skip(-10000); return true                // ←
         case 124: skip(10000); return true                 // →
@@ -951,7 +983,234 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
         showControls()
     }
-    @objc private func pickAudio(_ item: NSMenuItem) { player.currentAudioTrackIndex = Int32(item.tag) }
+    @objc private func pickAudio(_ item: NSMenuItem) { chooseAudioTrack(item.tag) }
+
+    private func chooseAudioTrack(_ id: Int) {
+        audioRestoreDone = true
+        player.currentAudioTrackIndex = Int32(id)
+        if id == -1 { return }
+        let names = (player.audioTrackNames as? [String]) ?? []
+        let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+        if let i = ids.firstIndex(of: id), i < names.count { UserDefaults.standard.set(names[i], forKey: audioPickKey()) }
+    }
+
+    private func cycleAudio() {
+        let names = (player.audioTrackNames as? [String]) ?? []
+        let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+        let rows = ids.enumerated().filter { $0.element != -1 && $0.offset < names.count }
+        guard rows.count > 1 else { notice(rows.isEmpty ? "Sem outras faixas de áudio" : "Só há uma faixa de áudio", seconds: 1.5); return }
+        let cur = Int(player.currentAudioTrackIndex)
+        let k = rows.firstIndex(where: { $0.element == cur }) ?? -1
+        let next = rows[(k + 1) % rows.count]
+        chooseAudioTrack(next.element)
+        notice("Áudio: " + names[next.offset], seconds: 2)
+        showControls()
+    }
+
+    // ---------- o que o app lembra por título (legenda, áudio, volume, tamanho da letra) ----------
+    // Sempre por título (código do Stremio; sem código, pelo endereço do vídeo), e só se aplica se a faixa existir neste arquivo.
+    private var audioRestoreDone = false, audioRestoreTries = 0
+    private var rememberedDone = false, rememberTries = 0
+    /** a faixa de legenda lembrada, depois de aplicada: reposta se o addPlaybackSlave a tirar do lugar; esquecida se a pessoa escolher outra */
+    private var rememberedId: Int? = nil
+    private var volumeRestored = false
+    private var mutedFrom: Int? = nil
+
+    private func titleScope() -> String { metaId.isEmpty ? positionKey() : metaId }
+    private func audioPickKey() -> String { "aud-pick-1:" + titleScope() }
+    private func subPickKey() -> String { "sub-pick-1:" + (metaId.isEmpty ? "u" : metaId) + "|" + sourceId() }
+    private static let volumeKey = "fp-volume-1"
+    private static let subSizeKey = "fp-sub-size-1"
+
+    /** "Track 2 - [Português]" e "Track 1 - [Português]" são a mesma faixa para quem lembra: tira o "Track N - " */
+    static func normAudio(_ n: String) -> String {
+        var t = n.lowercased().trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("track "), let r = t.range(of: "-") { t = String(t[r.upperBound...]).trimmingCharacters(in: .whitespaces) }
+        return t
+    }
+
+    private func applyRememberedAudio() {
+        guard startedPlaying, !audioRestoreDone, !finished else { return }
+        let names = (player.audioTrackNames as? [String]) ?? []
+        let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+        if names.count < 2 { audioRestoreTries += 1; if audioRestoreTries > 20 { audioRestoreDone = true }; return }   // as faixas ainda não apareceram
+        audioRestoreDone = true
+        guard let saved = UserDefaults.standard.string(forKey: audioPickKey()) else { return }
+        let want = PlayerWindowController.normAudio(saved)
+        for (i, id) in ids.enumerated() where i < names.count && id != -1 && PlayerWindowController.normAudio(names[i]) == want {
+            if Int(player.currentAudioTrackIndex) != id { player.currentAudioTrackIndex = Int32(id) }
+            log("áudio lembrado: \(names[i]) (faixa \(id))")
+            return
+        }
+        log("áudio lembrado (\(saved)) não existe neste arquivo: fica o do VLC")
+    }
+
+    /** o id da faixa do VLC onde está a legenda baixada com este endereço (o inverso de candForTrack) */
+    private func trackForCand(url want: String) -> Int? {
+        var n = 0
+        for (id, _) in subTracks() {
+            if id == -1 || !isDownloaded(id) { continue }
+            if n < attached.count, attached[n].url == want { return id }
+            n += 1
+        }
+        return nil
+    }
+
+    private func rememberSubChoice(_ id: Int) {
+        var d: String? = nil
+        if id == -1 { d = "off" }
+        else if let c = candForTrack(id) { d = c.url }
+        else if let nm = subTracks().first(where: { $0.0 == id })?.1 { d = "emb:" + nm }
+        guard let v = d, !v.isEmpty else { return }
+        UserDefaults.standard.set(v, forKey: subPickKey())
+    }
+
+    /** depois de as legendas estarem anexadas: põe a que a pessoa tinha escolhido neste título (inclusive "Desativado") em vez da escolha automática */
+    private func applyRemembered(force: Bool = false) {
+        guard subsAttached, !finished else { return }
+        if force, let id = rememberedId {
+            if Int(player.currentVideoSubTitleIndex) != id { player.currentVideoSubTitleIndex = Int32(id); log("legenda lembrada reposta: faixa \(id)") }
+            syncDelayToTrack(id)
+            return
+        }
+        guard !rememberedDone, !userPickedSub else { return }
+        guard let want = UserDefaults.standard.string(forKey: subPickKey()) else { rememberedDone = true; return }
+        rememberTries += 1
+        var id: Int? = nil
+        if want == "off" { id = -1 }
+        else if want.hasPrefix("emb:") {
+            let nm = String(want.dropFirst(4))
+            id = subTracks().first(where: { $0.0 != -1 && !isDownloaded($0.0) && $0.1 == nm })?.0
+        } else { id = trackForCand(url: want) }
+        if let id = id {
+            rememberedDone = true
+            userPickedSub = true
+            rememberedId = id
+            if Int(player.currentVideoSubTitleIndex) != id { player.currentVideoSubTitleIndex = Int32(id) }
+            syncDelayToTrack(id)
+            log("legenda lembrada: \(id == -1 ? "desativada" : want) (faixa \(id))")
+        } else if rememberTries > 15 {
+            rememberedDone = true
+            log("legenda lembrada (\(want)) não está entre as faixas deste arquivo: fica a escolha automática")
+        }
+    }
+
+    private func chooseSubTrack(_ id: Int) {
+        userPickedSub = true
+        rememberedId = nil
+        player.currentVideoSubTitleIndex = Int32(id)
+        syncDelayToTrack(id)
+        rememberSubChoice(id)
+    }
+
+    private func cycleSubtitle() {
+        let rows = subtitleRows()
+        guard rows.count > 1 else { notice("Sem legendas para trocar", seconds: 1.5); return }
+        let cur = Int(player.currentVideoSubTitleIndex)
+        let k = rows.firstIndex(where: { $0.1 == cur }) ?? -1
+        let next = rows[(k + 1) % rows.count]
+        chooseSubTrack(next.1)
+        notice("Legenda: " + next.0, seconds: 2)
+        showControls()
+    }
+
+    // ---------- volume, velocidade, tamanho da letra ----------
+    // O VLCKit expõe estas propriedades; pedem-se por KVC com respondsToSelector para não depender de a versão as ter.
+    private func vlcAudio() -> NSObject? { player.value(forKey: "audio") as? NSObject }
+    private func volume() -> Int? { (vlcAudio()?.value(forKey: "volume") as? NSNumber)?.intValue }
+    private func setVolume(_ v: Int) {
+        guard let a = vlcAudio(), a.responds(to: NSSelectorFromString("setVolume:")) else { return }
+        a.setValue(NSNumber(value: max(0, min(125, v))), forKey: "volume")
+    }
+    private func restoreVolume() {
+        guard startedPlaying, !volumeRestored else { return }
+        volumeRestored = true
+        let d = UserDefaults.standard
+        if d.object(forKey: PlayerWindowController.volumeKey) != nil { setVolume(d.integer(forKey: PlayerWindowController.volumeKey)) }
+        log("volume ao começar: \(volume() ?? -1)")
+    }
+    private func changeVolume(_ delta: Int) {
+        let cur = mutedFrom != nil ? 0 : (volume() ?? 100)
+        mutedFrom = nil
+        let v = max(0, min(125, cur + delta))
+        setVolume(v)
+        UserDefaults.standard.set(v, forKey: PlayerWindowController.volumeKey)
+        notice(v == 0 ? "Sem som" : "Volume \(v)%", seconds: 1.5)
+        log("volume: \(v) (lido de volta: \(volume() ?? -1))")
+        showControls()
+    }
+    private func toggleMute() {
+        if let before = mutedFrom {
+            mutedFrom = nil; setVolume(before); notice("Volume \(before)%", seconds: 1.5)
+        } else {
+            let cur = volume() ?? 100
+            if cur == 0 { setVolume(100); notice("Volume 100%", seconds: 1.5) }
+            else { mutedFrom = cur; setVolume(0); notice("Sem som", seconds: 1.5) }
+        }
+        log("mudo: \(mutedFrom != nil) (volume lido: \(volume() ?? -1))")
+        showControls()
+    }
+
+    private static let rates: [Float] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+    private func currentRate() -> Float { (player.value(forKey: "rate") as? NSNumber)?.floatValue ?? 1 }
+    /** dir: -1 mais devagar, +1 mais depressa, 0 normal */
+    private func changeRate(_ dir: Int) {
+        guard player.responds(to: NSSelectorFromString("setRate:")) else { return }
+        let cur = currentRate()
+        var i = PlayerWindowController.rates.enumerated().min(by: { abs($0.element - cur) < abs($1.element - cur) })?.offset ?? 2
+        i = dir == 0 ? 2 : max(0, min(PlayerWindowController.rates.count - 1, i + dir))
+        let r = PlayerWindowController.rates[i]
+        player.setValue(NSNumber(value: r), forKey: "rate")
+        notice(r == 1 ? "Velocidade normal" : String(format: "Velocidade %.2f×", r).replacingOccurrences(of: ".00×", with: "×").replacingOccurrences(of: ".", with: ","), seconds: 1.5)
+        log("velocidade: \(r) (lida de volta: \(currentRate()))")
+        showControls()
+    }
+
+    private var subSizeCache: Int? = nil
+    private var subSizeIndex: Int {
+        get {
+            if let c = subSizeCache { return c }
+            let d = UserDefaults.standard
+            let v = d.object(forKey: PlayerWindowController.subSizeKey) == nil ? 1
+                : max(0, min(SubtitleOverlayView.sizeSteps.count - 1, d.integer(forKey: PlayerWindowController.subSizeKey)))
+            subSizeCache = v
+            return v
+        }
+        set {
+            let v = max(0, min(SubtitleOverlayView.sizeSteps.count - 1, newValue))
+            subSizeCache = v
+            UserDefaults.standard.set(v, forKey: PlayerWindowController.subSizeKey)
+        }
+    }
+    private func changeSubSize(_ delta: Int) { setSubSize(subSizeIndex + delta) }
+    private func setSubSize(_ i: Int) {
+        subSizeIndex = i
+        overlayView?.sizeScale = SubtitleOverlayView.sizeSteps[subSizeIndex].1
+        notice("Tamanho da legenda: " + SubtitleOverlayView.sizeSteps[subSizeIndex].0, seconds: 1.5)
+        log("tamanho da legenda: \(subSizeIndex) (\(SubtitleOverlayView.sizeSteps[subSizeIndex].1))")
+        showControls()
+    }
+    @objc private func pickSubSize(_ item: NSMenuItem) { setSubSize(item.tag) }
+
+    /** o passo da retoma ("continuar de onde parou"): ver ResumeGuard */
+    private func stepResume(_ t: Int64) {
+        guard resume.active else { return }
+        switch resume.observe(now: Date().timeIntervalSince1970, timeMs: t, seekable: player.isSeekable) {
+        case .seek(let at):
+            if PlayerWindowController.testDropSeeks > 0 {
+                // só na prova (FP_TEST_DROP_SEEKS=N): faz de conta que o VLC ainda não aceita os N primeiros seeks
+                PlayerWindowController.testDropSeeks -= 1
+                log("retomar: seek \(resume.tries) para \(at) ms DESCARTADO (prova: o VLC não aceitou)")
+            } else {
+                log("retomar: seek \(resume.tries) para \(at) ms (tempo atual \(t) ms)")
+                seekTarget = (at, Date())
+                player.time = VLCTime(int: Int32(truncatingIfNeeded: at))
+            }
+        case .landed: log("retomar: chegou ao ponto guardado (tempo \(t) ms)")
+        case .gaveUp: log("retomar: não consegui voltar ao ponto guardado (tempo \(t) ms); o progresso guardado fica como estava até a pessoa mexer no tempo")
+        case .none: break
+        }
+    }
 
     // ---------- legendas em português ----------
     private static let ptRegex = try? NSRegularExpression(pattern: "portug|brazil|brasil|\\bpt\\b|\\bpor\\b|\\bpob\\b|pt-br|pt_br", options: .caseInsensitive)
@@ -1106,7 +1365,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 group.leave()
             }
         }
-        _ = group.wait(timeout: .now() + 20)
+        _ = group.wait(timeout: .now() + 24)
         lock.lock()
         let out = results.compactMap { $0 }
         lock.unlock()
@@ -1211,11 +1470,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self = self, !self.finished else { return }
             if embeddedFirst && !self.userPickedSub, let id = self.embeddedPtId { self.player.currentVideoSubTitleIndex = Int32(id) }
+            self.applyRemembered(force: true)
             self.syncDelayToTrack(Int(self.player.currentVideoSubTitleIndex))
         }
         // a legenda baixada escolhida por addPlaybackSlave pode demorar a ficar ativa: confere de novo
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
             guard let self = self, !self.finished else { return }
+            self.applyRemembered(force: true)
             self.syncDelayToTrack(Int(self.player.currentVideoSubTitleIndex))
         }
     }
@@ -1329,6 +1590,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
         menu.addItem(menuAction("Repor", #selector(manualReset), enabled: canAdjust))
         menu.addItem(greyItem("Atraso: " + (subDelayMs == 0 ? "0,0 s" : SubtitleSync.signedSecs(Int64(subDelayMs))) + " · \u{2212} mais cedo, + mais tarde"))
+        // 4) tamanho da letra (vale para as legendas que o app desenha; a legenda embutida no vídeo, ainda não lida, tem o tamanho do arquivo)
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(greyItem("Tamanho da letra (teclas \u{2212} e +)"))
+        for (i, st) in SubtitleOverlayView.sizeSteps.enumerated() {
+            let it = menuAction(st.0, #selector(pickSubSize(_:)), tag: i)
+            it.state = i == subSizeIndex ? .on : .off
+            menu.addItem(it)
+        }
         menu.addItem(NSMenuItem.separator())
         menu.addItem(greyItem("FramePlay " + AnalysisReport.displayVersion()))
         return menu
@@ -1618,11 +1887,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
-    @objc private func pickSubtitle(_ item: NSMenuItem) {
-        userPickedSub = true
-        player.currentVideoSubTitleIndex = Int32(item.tag)
-        syncDelayToTrack(item.tag)
-    }
+    @objc private func pickSubtitle(_ item: NSMenuItem) { chooseSubTrack(item.tag) }
 
     // ---------- ajuste manual do atraso da legenda ----------
     // VLCKit: currentVideoSubTitleDelay em microssegundos; positivo = a legenda aparece MAIS TARDE.
@@ -2135,6 +2400,29 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     self?.log("hold: atraso antes=\(before) depois=\(self?.subDelayMs ?? -1)")
                 }
             }
+        case "pick": chooseSubTrack(n)                       // o mesmo caminho do clique no menu de legendas
+        case "audio": chooseAudioTrack(n)                    // o mesmo caminho do clique no menu de áudio
+        case "subsize": setSubSize(n)
+        case "avstate":
+            let an = (player.audioTrackNames as? [String]) ?? [], ai = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
+            log("avstate: volume=\(volume() ?? -1) mudo=\(mutedFrom != nil) velocidade=\(currentRate()) audio=\(player.currentAudioTrackIndex) faixasAudio=\(zip(ai, an).map { "\($0.0):\($0.1)" }) legenda=\(player.currentVideoSubTitleIndex) tamanho=\(subSizeIndex) retomarAtivo=\(resume.active) tempo=\(player.time.intValue) posicaoGuardada=\(savedPosition())")
+        case "bench":
+            // mede, neste app e com o VLC de verdade, o que o tick/overlay gastavam antes e gastam agora (µs por chamada)
+            let N = 400
+            let was = PlayerWindowController.testLog
+            PlayerWindowController.testLog = false
+            func usPer(_ f: () -> Void) -> Double { let t0 = CFAbsoluteTimeGetCurrent(); for _ in 0..<N { f() }; return (CFAbsoluteTimeGetCurrent() - t0) * 1e6 / Double(N) }
+            var sink = 0
+            // antes: o argumento do log era montado SEMPRE (listas de faixas pedidas ao libvlc) mesmo com o registro desligado
+            let eager = usPer { let s = "estado=\(player.state.rawValue) tempo=\(player.time.intValue) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count) faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])"; sink &+= s.count }
+            // agora: @autoclosure, nada é montado
+            let lazy = usPer { log("estado=\(player.state.rawValue) tempo=\(player.time.intValue) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count) faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])") }
+            // antes: o overlay chamava candForTrack (listas do libvlc) a cada 100 ms; agora pergunta à cache
+            let uncached = usPer { sink &+= candForTrack(Int(player.currentVideoSubTitleIndex)) == nil ? 1 : 2 }
+            let cached = usPer { sink &+= candForTrackCached(Int(player.currentVideoSubTitleIndex)) == nil ? 1 : 2 }
+            let ovl = usPer { overlayTick() }
+            PlayerWindowController.testLog = was
+            log(String(format: "bench: N=%d | log do tick: antes %.1f us, agora %.2f us | candForTrack no overlay: antes %.1f us, agora %.2f us | overlayTick completo agora %.1f us (sink %d)", N, eager, lazy, uncached, cached, ovl, sink))
         case "state":
             log("estado: faixa=\(player.currentVideoSubTitleIndex) atraso=\(subDelayMs) vlcDelay=\(player.currentVideoSubTitleDelay) legendas=\(subTracks()) escolhida=\(candForTrack(Int(player.currentVideoSubTitleIndex))?.rank ?? -1)")
         default: break
@@ -2157,11 +2445,21 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         overlayView = nil
     }
 
+    /** candForTrack consulta as listas de faixas do libvlc; o overlay perguntava isso 10 vezes por segundo para a MESMA faixa. Guarda a resposta por 1 s */
+    private var candCache: (id: Int, cand: SubtitleSync.Cand?, at: Date)? = nil
+    private func candForTrackCached(_ id: Int) -> SubtitleSync.Cand? {
+        let now = Date()
+        if let c = candCache, c.id == id, now.timeIntervalSince(c.at) < 1.0 { return c.cand }
+        let r = candForTrack(id)
+        candCache = (id, r, now)
+        return r
+    }
+
     /** a cada 100 ms: o que mostrar = falas no tempo do leitor menos o atraso (a janela só existe enquanto há texto de uma legenda baixada) */
     private func overlayTick() {
         guard !finished, let win = window else { return }
         var txt: String? = nil
-        if player.isPlaying || player.state == .paused, let c = candForTrack(Int(player.currentVideoSubTitleIndex)), let cues = overlayCues[c.rank] {
+        if player.isPlaying || player.state == .paused, let c = candForTrackCached(Int(player.currentVideoSubTitleIndex)), let cues = overlayCues[c.rank] {
             let t = Int64(player.time.intValue) - Int64(subDelayMs)
             txt = cues.at(t, tolEarlyMs: PlayerWindowController.overlayTolEarlyMs)
         }
@@ -2186,6 +2484,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if o.frame != r { o.setFrame(r, display: false) }
         let controlsUp = controls.alphaValue > 0.3 && !controls.isHidden
         v.bottomMargin = controlsUp ? max(24, controls.frame.height - 30 * uiK) : max(24, (r.height * 0.06).rounded())
+        v.sizeScale = SubtitleOverlayView.sizeSteps[subSizeIndex].1
         v.text = txt
         if txt != overlayLast {
             overlayLast = txt
@@ -2515,16 +2814,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private static func get(_ url: URL) -> Data? {
-        var req = URLRequest(url: url, timeoutInterval: 12)
-        req.setValue("FramePlay", forHTTPHeaderField: "User-Agent")
-        let sem = DispatchSemaphore(value: 0)
-        var out: Data?
-        URLSession.shared.dataTask(with: req) { data, resp, _ in
-            if let h = resp as? HTTPURLResponse, h.statusCode < 400, let d = data { out = d.count > 5_000_000 ? Data(d.prefix(5_000_000)) : d }
-            sem.signal()
-        }.resume()
-        _ = sem.wait(timeout: .now() + 15)
-        return out
+        return HttpGet.data(url, onRetry: { m in NSLog("FramePlay download: %@", m) })
     }
 
     // ---------- hash do OpenSubtitles ----------
@@ -2772,6 +3062,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         audioAuto = nil
         let t = Int64(player.time.intValue)
         if t > 0 { lastTime = t }
+        // fechado antes de a retoma chegar ao ponto guardado: o progresso fica o que era (não vira 0:03)
+        if resume.active { lastTime = resume.target; resume.cancel() }
         if ended { lastTime = lastLength }
         if !ended && lastTime > 0 && metaId.isEmpty { UserDefaults.standard.set(Double(lastTime), forKey: positionKey()) }
         PowerGuard.shared.release()

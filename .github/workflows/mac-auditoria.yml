@@ -1,0 +1,108 @@
+name: Mac player - auditoria (retoma, memória por título, teclas, CPU; antes e depois, sem publicar)
+
+# Prova no app real (macOS, VLCKit) das melhorias da auditoria do player do Mac. "antes" = o main de antes (com um gancho de teste no seek da retoma para
+# simular o VLC a perder o 1.º seek); "depois" = este commit. NÃO publica o app. Resultados nos branches mac-auditoria-out-antes e mac-auditoria-out-depois.
+on:
+  push:
+    branches: [run-mac-auditoria]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-auditoria-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ANTES: e8f3ab37fdbd47b4ce0320330be4e1ae0ce8ec78
+
+jobs:
+  teste:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.versao == 'antes' && env.ANTES || github.sha }}
+      - uses: actions/checkout@v4
+        with:
+          path: tools-novas
+      - name: Ferramentas de prova (as da versão nova, nas duas)
+        run: |
+          rm -rf tools/player; mkdir -p tools; cp -R tools-novas/tools/player tools/player
+      - name: Testes unitários (só a versão nova)
+        if: matrix.versao == 'depois'
+        run: |
+          ./mac/tests/recovery/run.sh 2>&1 | tee unit-recovery.log
+          ./mac/tests/overlay/run.sh 2>&1 | tee unit-overlay.log
+          ./mac/tests/httpget/run.sh 2>&1 | tee unit-httpget.log
+      - name: Gancho de teste no "antes" (o VLC perde o seek da retoma quando FP_TEST_DROP_SEEKS existe)
+        if: matrix.versao == 'antes'
+        run: |
+          grep -c 'if saved > 30000 && saved < len - 60000 { player.time = VLCTime(int: Int32(truncatingIfNeeded: saved)) }' mac/Sources/PlayerWindow.swift
+          python3 - <<'PY'
+          p = 'mac/Sources/PlayerWindow.swift'
+          s = open(p).read()
+          old = 'if saved > 30000 && saved < len - 60000 { player.time = VLCTime(int: Int32(truncatingIfNeeded: saved)) }'
+          new = 'if saved > 30000 && saved < len - 60000 { if ProcessInfo.processInfo.environment["FP_TEST_DROP_SEEKS"] == nil { player.time = VLCTime(int: Int32(truncatingIfNeeded: saved)) } }'
+          assert s.count(old) == 1
+          open(p, 'w').write(s.replace(old, new))
+          PY
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|fatal|No such|cannot find|framework:" build.log | sort -u -k2 | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Vídeos de teste e servidor
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          mkdir -p /tmp/qv && cd /tmp/qv
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x360:rate=25:duration=300" -f lavfi -i "sine=frequency=440:duration=300" \
+            -c:v libx264 -b:v 800k -g 50 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -shortest -movflags +faststart ok.mp4
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x360:rate=25:duration=300" -f lavfi -i "sine=frequency=440:duration=300" -f lavfi -i "sine=frequency=880:duration=300" \
+            -map 0:v -map 1:a -map 2:a -c:v libx264 -b:v 800k -g 50 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 64k -shortest \
+            -metadata:s:a:0 language=eng -metadata:s:a:0 title="English" -metadata:s:a:1 language=por -metadata:s:a:1 title="Portugues" -movflags +faststart dual.mp4
+          python3 - <<'PY'
+          def t(ms): return '%02d:%02d:%02d,%03d' % (ms//3600000, ms//60000%60, ms//1000%60, ms%1000)
+          with open('/tmp/qv/legenda.srt', 'w') as f:
+              for i in range(60):
+                  f.write('%d\n%s --> %s\nFala de teste %d, não é? Você está aí.\n\n' % (i+1, t(i*5000+500), t(i*5000+3500), i+1))
+          PY
+          cd "$GITHUB_WORKSPACE"
+          RATE_KBPS=2000 FAIL_AT=900000000 LOG=/tmp/queda.log nohup python3 tools/player/queda.py /tmp/qv 11490 > /tmp/queda.out 2>&1 &
+          sleep 2
+          curl -s -o /dev/null -w "ok.mp4: %{http_code} %{size_download}\n" -r 0-99 http://127.0.0.1:11490/ok.mp4
+          ffprobe -loglevel error -show_entries stream=index,codec_type:stream_tags=language,title -of compact /tmp/qv/dual.mp4
+      - name: Prova no app
+        run: |
+          xattr -cr mac/build/FramePlay.app
+          mkdir -p shots
+          chmod +x tools/player/*.sh tools/player/*.py
+          tools/player/prova-auditoria.sh "$PWD/mac/build/FramePlay.app" "$PWD/shots" ${{ matrix.versao }} 2>&1 | tail -150
+      - name: Resumo
+        if: always()
+        run: |
+          cat shots/medidas.txt 2>/dev/null || true
+          grep -E "OK:|FALHA:" shots/passos.txt 2>/dev/null || true
+      - name: Publicar as fotos e os registros
+        if: always()
+        run: |
+          mkdir -p shots; cp build.log unit-*.log shots/ 2>/dev/null || true
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:mac-auditoria-out-${{ matrix.versao }}

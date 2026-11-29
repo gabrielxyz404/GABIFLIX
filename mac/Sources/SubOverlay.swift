@@ -7,6 +7,8 @@ import Cocoa
 /** as falas de uma legenda (SRT, VTT ou ASS já convertido em SRT): "o que mostrar neste instante" */
 final class OverlayCues {
     private var start: [Int64] = [], end: [Int64] = [], text: [String] = []
+    /** maior fim de todas as falas até cada índice (cresce sempre): a busca para trás pára quando nenhuma fala anterior pode ainda estar ativa */
+    private var maxEnd: [Int64] = []
     var count: Int { start.count }
 
     /** falas com as marcas ({\an8}, <i>, ASS...) tiradas; fala que só tem marcas é ignorada */
@@ -37,7 +39,10 @@ final class OverlayCues {
             items.append((a, b, t))
         }
         items.sort { $0.0 < $1.0 }
-        for it in items { o.start.append(it.0); o.end.append(it.1); o.text.append(it.2) }
+        for it in items {
+            o.start.append(it.0); o.end.append(it.1); o.text.append(it.2)
+            o.maxEnd.append(max(it.1, o.maxEnd.last ?? it.1))
+        }
         return o
     }
 
@@ -50,9 +55,20 @@ final class OverlayCues {
             if start[mid] <= ms + tolEarlyMs { last = mid; lo = mid + 1 } else { hi = mid - 1 }
         }
         if last < 0 { return nil }
-        var out: String? = nil
-        for k in max(0, last - 7)...last where end[k] > ms { out = out == nil ? text[k] : out! + "\n" + text[k] }
-        return out
+        // Antes só olhava as 7 falas anteriores: uma fala LONGA (canção, letreiro de 20 s) seguida de mais de 7 falas curtas desaparecia a meio.
+        // Agora anda para trás enquanto alguma fala anterior ainda pode estar ativa (maxEnd), com teto de 64 para uma legenda mal feita não pesar.
+        var active: [Int] = []
+        var k = last
+        while k >= 0 && last - k < 64 && maxEnd[k] > ms {
+            if end[k] > ms { active.append(k) }
+            k -= 1
+        }
+        if active.isEmpty { return nil }
+        // fala repetida (a mesma frase duas vezes no mesmo instante: legendas com cópia colada) aparece uma vez só
+        var seen = Set<String>()
+        var parts: [String] = []
+        for i in active.reversed() where seen.insert(text[i]).inserted { parts.append(text[i]) }
+        return parts.joined(separator: "\n")
     }
 
     private static func ts(_ str: String) -> Int64 {
@@ -163,6 +179,9 @@ final class OverlayCues {
 final class SubtitleOverlayView: NSView {
     var text: String? { didSet { if text != oldValue { needsDisplay = true } } }
     var bottomMargin: CGFloat = 40 { didSet { if bottomMargin != oldValue { needsDisplay = true } } }
+    /** escolha do utilizador (Legendas > Tamanho): multiplica o tamanho da letra; 1 = o de sempre */
+    var sizeScale: CGFloat = 1 { didSet { if sizeScale != oldValue { needsDisplay = true } } }
+    static let sizeSteps: [(String, CGFloat)] = [("Pequeno", 0.8), ("Normal", 1.0), ("Grande", 1.25), ("Muito grande", 1.5)]
     override var isFlipped: Bool { false }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -227,7 +246,7 @@ final class SubtitleOverlayView: NSView {
         // pixels por ponto da tela onde se desenha (2 na Retina): as posições vão para a grade de pixels, o texto fica nítido
         let k = max(1.0, abs(ctx.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
         func snap(_ v: CGFloat) -> CGFloat { return (v * k).rounded() / k }
-        let size = max(Self.minSize, (bounds.height * Self.sizeOfHeight).rounded())
+        let size = max(Self.minSize, (bounds.height * Self.sizeOfHeight * sizeScale).rounded())
         let font = Self.font(size)
         let margin = bounds.width * 0.06
         let maxW = max(50, bounds.width - 2 * margin)

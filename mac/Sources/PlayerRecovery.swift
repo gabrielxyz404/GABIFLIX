@@ -100,3 +100,38 @@ struct StallWatchdog {
         return .rebuild(why, timeMs)
     }
 }
+
+/// Continuar de onde parou, com confirmação. Antes: o app mandava UM seek logo ao primeiro "a tocar" e esquecia. Se o VLC ainda não aceitava seeks (o
+/// HTTP ainda não era "seekable", o demux ainda a abrir) o seek perdia-se em silêncio e, 5 s depois, o progresso guardado era SOBRESCRITO com 0:05
+/// (no Mac e no Stremio): o filme passava a abrir sempre do início. Agora: tenta de novo (de 2,5 em 2,5 s, até 4 vezes) enquanto o tempo não chegar
+/// perto do ponto guardado, NÃO grava progresso enquanto a retoma está pendente, e o utilizador que mexe no tempo cancela-a.
+struct ResumeGuard {
+    enum Step: Equatable { case none, seek(Int64), landed, gaveUp }
+    var tolMs: Int64 = 20_000
+    var retryEvery: Double = 2.5
+    var maxTries = 4
+    var giveUpAfter: Double = 25
+
+    private(set) var active = false
+    private(set) var target: Int64 = 0
+    private(set) var tries = 0
+    private var startedAt: Double = 0
+    private var lastTryAt: Double = -1000
+
+    mutating func begin(target: Int64, now: Double) {
+        self.target = target; active = true; tries = 0; startedAt = now; lastTryAt = -1000
+    }
+    /// o utilizador mexeu no tempo (seta, barra, painel): a retoma deixa de mandar
+    mutating func cancel() { active = false }
+
+    /// chamado a cada ~0,4 s com o tempo atual do leitor; seekable = o VLC já aceita seeks
+    mutating func observe(now: Double, timeMs: Int64, seekable: Bool) -> Step {
+        guard active else { return .none }
+        if timeMs >= target - tolMs { active = false; return .landed }
+        if now - startedAt > giveUpAfter || tries >= maxTries && now - lastTryAt >= retryEvery {
+            active = false; return .gaveUp
+        }
+        if seekable && now - lastTryAt >= retryEvery { tries += 1; lastTryAt = now; return .seek(target) }
+        return .none
+    }
+}

@@ -123,5 +123,43 @@ do {
     check("não começou: nada", w.observe(now: 100, timeMs: 0, lengthMs: 0, state: .opening, started: false, userPaused: false), .none)
 }
 
+// (i) continuar de onde parou: o seek perdido (VLC ainda sem aceitar) é repetido; o progresso fica retido até chegar
+do {
+    var r = ResumeGuard()
+    r.begin(target: 600_000, now: 0)
+    check("retoma ativa retém o progresso", r.active, true)
+    check("não seekable: espera (sem gastar tentativas)", r.observe(now: 0.4, timeMs: 1_000, seekable: false), .none)
+    check("1.º seek", r.observe(now: 0.8, timeMs: 1_000, seekable: true), .seek(600_000))
+    check("seek perdido: ainda a 3 s, espera o intervalo", r.observe(now: 1.6, timeMs: 3_000, seekable: true), .none)
+    check("2.º seek 2,5 s depois", r.observe(now: 3.4, timeMs: 5_000, seekable: true), .seek(600_000))
+    check("chegou ao ponto", r.observe(now: 4.0, timeMs: 601_000, seekable: true), .landed)
+    check("retoma terminada: já não retém", r.active, false)
+    check("depois não manda mais nada", r.observe(now: 9, timeMs: 700_000, seekable: true), .none)
+}
+do {
+    var r = ResumeGuard()
+    r.begin(target: 600_000, now: 0)
+    var seeks = 0, gave = false, now = 0.0
+    while now < 60 { let s = r.observe(now: now, timeMs: 2_000, seekable: true); if case .seek = s { seeks += 1 }; if s == .gaveUp { gave = true; break }; now += 0.4 }
+    check("seek que nunca pega: no máximo 4 tentativas", seeks, 4)
+    check("e desiste (volta a gravar progresso)", gave && !r.active, true)
+}
+do {
+    var r = ResumeGuard()
+    r.begin(target: 600_000, now: 0)
+    check("o utilizador mexe no tempo: a retoma cancela-se", { r.cancel(); return r.observe(now: 1, timeMs: 5_000, seekable: true) }(), .none)
+    check("a retoma cancelada não retém", r.active, false)
+}
+do {
+    var r = ResumeGuard()
+    r.begin(target: 600_000, now: 0)
+    check("seek que aterra um pouco antes (dentro de 20 s) conta", r.observe(now: 1, timeMs: 585_000, seekable: true), .landed)
+}
+do {
+    var r = ResumeGuard()
+    r.begin(target: 600_000, now: 0)
+    check("nunca seekable: desiste aos 25 s", { () -> ResumeGuard.Step in var s = ResumeGuard.Step.none; var n = 0.0; while n < 30 { s = r.observe(now: n, timeMs: 0, seekable: false); if s != .none { break }; n += 0.4 }; return s }(), .gaveUp)
+}
+
 print(fails == 0 ? "TUDO OK" : "\(fails) FALHAS")
 exit(fails == 0 ? 0 : 1)
