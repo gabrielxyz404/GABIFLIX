@@ -32,6 +32,23 @@ public class SweepTest {
 
     static byte[] b(String s, String cs) { try { return s.getBytes(cs); } catch (Exception e) { throw new RuntimeException(e); } }
 
+    static byte[] cat(byte[] x, byte[] y) { byte[] r = new byte[x.length + y.length]; System.arraycopy(x, 0, r, 0, x.length); System.arraycopy(y, 0, r, x.length, y.length); return r; }
+
+    static void noite(String name, byte[] bytes, String acentos) {
+        String t = SubtitleText.decode(bytes);
+        SubtitleOverlay o = SubtitleOverlay.parse(t == null ? "" : t);
+        String got = t == null ? "(nil)" : String.valueOf(o.at(2000));
+        eq("noite " + name + ": acentos intactos", acentos, got);
+        eq("noite " + name + ": sem mojibake nem U+FFFD", false, got.contains("Ã") || got.contains("\uFFFD") || got.contains("â€"));
+        eq("noite " + name + ": 2 falas", 2, o.size());
+    }
+
+    static String assDe(String header, String fmt, String pre) {
+        StringBuilder a = new StringBuilder(header + "\n[Events]\nFormat: " + fmt + "\n");
+        for (int i = 0; i < 6; i++) a.append("Dialogue: ").append(pre).append("0:00:").append(String.format("%02d", i * 3 + 1)).append(".50,0:00:").append(String.format("%02d", i * 3 + 3)).append(".00,Default,,0,0,0,,{\\an8}{\\i1}Ação ").append(i).append(", você não vê?{\\i0}\\Nsegunda linha, até já\n");
+        return a.toString();
+    }
+
     public static void main(String[] a) throws Exception {
         // ---------- SubtitleOverlay.parse ----------
         String srt = "1\n00:00:01,000 --> 00:00:03,000\nOlá, mundo\n\n2\n00:00:04,000 --> 00:00:06,000\n<i>Tudo bem?</i>\n";
@@ -168,6 +185,39 @@ public class SweepTest {
         String yt = SubtitleText.decode(Files.readAllBytes(new File(fx, "vtt-rolling-youtube.in").toPath()));
         eq("vtt limpo e idempotente", yt, SubtitleText.normalize(yt));
         eq("rolling caption: 3 falas e nenhuma tag de tempo", true, Cue.parseSrt(yt).length == 3 && !yt.contains("<0"));
+
+        // ---------- noite do filme novo (portado de noite-legendas, tools/bug-sweep/mac/main.swift): codificações e formatos que as legendas PT/BR trazem na prática ----------
+        final String acentos = "Ação, emoção e coração: à noite, até às seis. Você não é tão ágil, tênis, órgão, útil, pingüim, ÁGUA, ÊXITO, ÍNDIA, ÓTIMO, ÚLTIMO, ÇA, Ñ, ª e º. “Aspas” e ‘aspas’ — travessão… ok.";
+        final String base2 = "1\n00:00:01,000 --> 00:00:04,000\n" + acentos + "\n\n2\n00:00:05,000 --> 00:00:08,000\nSegunda fala longa o suficiente, não é? Estou aqui, você também.\n";
+        String[][] encs = {{"utf8", "UTF-8"}, {"cp1252", "windows-1252"}};
+        for (String[] e : encs) noite(e[0], b(base2, e[1]), acentos);
+        noite("utf8 com BOM", cat(new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF}, b(base2, "UTF-8")), acentos);
+        noite("utf8 CRLF", b(base2.replace("\n", "\r\n"), "UTF-8"), acentos);
+        noite("utf8 CR antigo", b(base2.replace("\n", "\r"), "UTF-8"), acentos);
+        noite("utf16le BOM", cat(new byte[]{(byte) 0xFF, (byte) 0xFE}, b(base2, "UTF-16LE")), acentos);
+        noite("utf16be BOM", cat(new byte[]{(byte) 0xFE, (byte) 0xFF}, b(base2, "UTF-16BE")), acentos);
+        noite("utf16le sem BOM", b(base2, "UTF-16LE"), acentos);
+        noite("utf16be sem BOM", b(base2, "UTF-16BE"), acentos);
+        final String acentosL1 = "Ação, emoção e coração: à noite, até às seis. Você não é tão ágil, tênis, órgão, útil, ÁGUA, ÊXITO, ÍNDIA, ÓTIMO, ÚLTIMO, ÇA, Ñ, ª e º. ok.";
+        String l1 = SubtitleText.decode(b("1\n00:00:01,000 --> 00:00:04,000\n" + acentosL1 + "\n\n2\n00:00:05,000 --> 00:00:08,000\nSegunda fala longa o suficiente, não é? Estou aqui, você também.\n", "ISO-8859-1"));
+        eq("noite iso-8859-1: acentos intactos", acentosL1, l1 == null ? "(nil)" : SubtitleOverlay.parse(l1).at(2000));
+        eq("tempo com ponto e 1 casa", "ponto", SubtitleOverlay.parse("1\n00:00:01.5 --> 00:00:03.0\nponto\n").at(2000));
+        eq("sem linha em branco + CRLF", "Dois", SubtitleOverlay.parse("1\r\n00:00:01,000 --> 00:00:03,000\r\nUm\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\nDois\r\n").at(5000));
+        eq("{\\an8} e {\\i1} em SRT", "Em cima em itálico", SubtitleOverlay.parse("1\n00:00:01,000 --> 00:00:03,000\n{\\an8}Em cima {\\i1}em itálico{\\i0}\n").at(2000));
+        eq("<i> <b> <u> <font>", "tudo junto", SubtitleOverlay.parse("1\n00:00:01,000 --> 00:00:03,000\n<i><b>tudo</b></i> <u>junto</u><font color=\"red\"></font>\n").at(2000));
+        eq("VTT com id de fala e horas", "Com id", SubtitleOverlay.parse("WEBVTT\n\nfala-1\n01:00:01.000 --> 01:00:03.000\nCom id\n").at(3601500));
+        eq("VTT sem horas, ponto", "Curto", SubtitleOverlay.parse("WEBVTT\n\n00:01.000 --> 00:03.000\nCurto\n").at(2000));
+        String assV4p = assDe("[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name\nStyle: Default", "Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text", "0,");
+        String ssaV4 = assDe("[Script Info]\nScriptType: v4.00\n\n[V4 Styles]\nFormat: Name\nStyle: Default", "Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text", "Marked=0,");
+        String[][] fmts = {{"ass", assV4p}, {"ssa", ssaV4}};
+        for (String[] f : fmts) {
+            byte[][] bs = {b(f[1], "UTF-8"), b(f[1], "windows-1252"), cat(new byte[]{(byte) 0xFF, (byte) 0xFE}, b(f[1], "UTF-16LE"))};
+            String[] bn = {"utf8", "cp1252", "utf16le"};
+            for (int k = 0; k < 3; k++) {
+                String t = SubtitleText.decode(bs[k]);
+                eq("noite " + f[0] + " " + bn[k] + ": texto limpo", "Ação 0, você não vê?\nsegunda linha, até já", t == null ? "(nil)" : SubtitleOverlay.parse(t).at(2000));
+            }
+        }
 
         System.out.println("\n" + (runs - fails) + "/" + runs + " casos ok");
         if (fails > 0) { System.out.println(fails + " FALHARAM"); System.exit(1); }

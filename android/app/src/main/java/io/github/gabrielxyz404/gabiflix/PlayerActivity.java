@@ -551,6 +551,7 @@ public class PlayerActivity extends Activity {
         tv = MainActivity.isTv(this);
         current = new java.lang.ref.WeakReference<>(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        try { String ps = getIntent().getStringExtra("gfPauseScreenSec"); if (ps != null) pauseScreenMs = Long.parseLong(ps) * 1000L; } catch (Throwable ignored) {}   // só nos testes
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
@@ -635,14 +636,23 @@ public class PlayerActivity extends Activity {
             if (scaleIndex != 0 && (v.getWidth() != lastScaleW || v.getHeight() != lastScaleH)) ui.post(this::applyScale);
         });
 
-        Media media = new Media(libVLC, Uri.parse(url));
-        String gHw = getIntent().getStringExtra("gfHw");   // só nos testes: "0" = só software, "force" = só hardware (MediaCodec), sem recuo
-        media.setHWDecoderEnabled(!"0".equals(gHw), "force".equals(gHw));
-        media.addOption(":network-caching=3000");
+        Media media = makeMedia(0);
         player.setMedia(media);
         media.release();
         player.play();
         immersive();
+        rec = new PlayerRecovery();
+        ui.postDelayed(recoveryTick, 500);
+    }
+
+    /** o Media do filme (na abertura e quando a recuperação refaz a ligação); startAtMs > 0 abre já nessa posição (pedido HTTP novo a partir dali) */
+    private Media makeMedia(long startAtMs) {
+        Media media = new Media(libVLC, Uri.parse(url));
+        String gHw = getIntent().getStringExtra("gfHw");   // só nos testes: "0" = só software, "force" = só hardware (MediaCodec), sem recuo
+        media.setHWDecoderEnabled(!"0".equals(gHw), "force".equals(gHw));
+        media.addOption(":network-caching=3000");
+        if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
+        return media;
     }
 
     /** botões do meio e barra de baixo: escondidos ao carregar; o do meio some também enquanto o círculo gira no meio do filme */
@@ -696,7 +706,7 @@ public class PlayerActivity extends Activity {
                             else if (cmd.equals("panelstate")) glog("painel do ajuste manual: aberto=" + subPanelOpen + " estado=\"" + (panelStatus == null ? "" : panelStatus.getText()) + "\" atraso=" + subDelayMs + " ms");
                             else if (cmd.equals("embstate")) glog("embutidas lidas: " + embVirtual.keySet() + " faixaAtiva=" + player.getSpuTrack() + " legendaApp=" + (candForTrack(player.getSpuTrack(), player.getSpuTracks()) != null) + " rodando=" + autoRunning);
                             else if (cmd.equals("track")) { userPickedSub = true; player.setSpuTrack(Integer.parseInt(val)); syncDelayToTrack(Integer.parseInt(val)); }
-                            else if (cmd.equals("audionext")) { MediaPlayer.TrackDescription[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; player.setAudioTrack(at[(k + 1) % at.length].id); } }
+                            else if (cmd.equals("audionext")) { MediaPlayer.TrackDescription[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; int nid = at[(k + 1) % at.length].id; player.setAudioTrack(nid); if (nid != -1) rememberAudio(nid); } }
                             else if (cmd.equals("spunext")) { userPickedSub = true; MediaPlayer.TrackDescription[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); break; } } } }
                             else if (cmd.equals("tela")) setScaleMode(Integer.parseInt(val));
                             else if (cmd.equals("estado")) {   // só nos testes: uma linha com o que está na tela (o teste de estresse confere cada ação por ela)
@@ -722,16 +732,20 @@ public class PlayerActivity extends Activity {
 
     // ---------- eventos do VLC ----------
     private void onPlayerEvent(MediaPlayer.Event event) {
+        if (player == null || destroyed) return;   // evento que chegou depois de fechar a tela
         switch (event.type) {
             case MediaPlayer.Event.Playing:
+                if (rebuilding && rebuildArmed) { rebuilding = false; rebuildArmed = false; rec.rebuilt(nowSec()); ui.postDelayed(this::restoreAfterRebuild, 800); }
+                pendingEnd = null;
                 spinner.setVisibility(View.GONE);
                 loadingLabel.setVisibility(View.GONE);
                 buffering = false;
                 applyChrome();
                 if (loading) ui.postDelayed(this::endLoading, 1500); // se o primeiro quadro não avisar (só áudio), libera mesmo assim
                 playButton.setIcon(PlayerUi.Icon.PAUSE);
+                pausedByUser = false; holdScreen();
                 if (!resumeDone) resume();
-                if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); }
+                if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); ui.postDelayed(this::restoreAudioMemory, 2000); ui.postDelayed(this::restoreAudioMemory, 6000); }
                 scheduleHide();
                 break;
             case MediaPlayer.Event.Vout:
@@ -744,9 +758,11 @@ public class PlayerActivity extends Activity {
             case MediaPlayer.Event.Paused:
                 playButton.setIcon(PlayerUi.Icon.PLAY);
                 savePosition(true);
+                holdScreen();
                 break;
             case MediaPlayer.Event.Buffering:
                 boolean buf = event.getBuffering() < 100f;
+                if (!playing && rec != null) rec.touchOpen(nowSec());   // abrindo: a barra andando conta como vivo
                 spinner.setVisibility(buf ? View.VISIBLE : View.GONE);
                 loadingLabel.setVisibility(buf ? View.VISIBLE : View.GONE);
                 buffering = buf;
@@ -766,23 +782,206 @@ public class PlayerActivity extends Activity {
                 savePosition(false);
                 break;
             case MediaPlayer.Event.EndReached:
-                ended = true;
-                if (metaId == null) clearPosition();
-                else reportSession(player.getLength(), player.getLength(), true);
-                finish();
+                // "terminou" a meio do filme = a ligação fechou (debrid/servidor): o vigia refaz a ligação; só o fim de verdade fecha o player
+                if (rebuilding || gaveUpShown) break;
+                glog("recuperação: EndReached em " + player.getTime() + " ms de " + player.getLength() + " ms");
+                pendingEnd = PlayerRecovery.State.ENDED;
+                ui.post(recoveryTick);
                 break;
             case MediaPlayer.Event.EncounteredError:
-                spinner.setVisibility(View.GONE);
-                loadingLabel.setVisibility(View.GONE);
-                loading = false; buffering = false;
-                applyChrome();
-                messageLabel.setText("Não foi possível reproduzir este vídeo.\nToque em voltar e escolha outra fonte.");
-                messageLabel.setVisibility(View.VISIBLE);
-                setControlsVisible(true);
+                if (rebuilding || gaveUpShown) break;
+                glog("recuperação: erro do libVLC em " + player.getTime() + " ms");
+                pendingEnd = PlayerRecovery.State.ERROR;
+                ui.post(recoveryTick);
                 break;
             default:
                 break;
         }
+    }
+
+    // ---------- recuperação de quedas (equivalente ao vigia do Mac: PlayerRecovery.swift) ----------
+    // O libVLC 3 não tem tempo-limite de leitura no HTTP: com a ligação do debrid/servidor "pendurada" o filme ficava parado (ou o libVLC dizia
+    // "terminou" / dava erro e o app FECHAVA o player e marcava o filme como visto). Agora o vigia (PlayerRecovery, testado na JVM) tenta, em escada,
+    // play (6 s), pedir de novo a posição (12 s) e refazer o Media na mesma posição (20 s), com limite de tentativas; refazer repõe legendas,
+    // faixa de áudio e atraso.
+    private PlayerRecovery rec;
+    private volatile boolean destroyed = false;
+    private boolean rebuilding = false, rebuildArmed = false, rebuildKeep = false, gaveUpShown = false, pausedByUser = false, lifecyclePaused = false;
+    private PlayerRecovery.State pendingEnd = null;
+    private long lastGoodMs = 0, restoreMs = -1, lastEndPos = -1;
+    private int restoreAudio = NO_TRACK, restoreSpu = NO_TRACK, restoreSpuPos = -1, rebuildGen = 0;
+    /** chamadas do libVLC que podem bloquear (stop com a ligação pendurada, release): nunca na thread da tela */
+    private final java.util.concurrent.ExecutorService vlcExec = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "gf-vlc"); t.setDaemon(true); return t; });
+
+    private static double nowSec() { return SystemClock.elapsedRealtime() / 1000.0; }
+
+    private final Runnable recoveryTick = new Runnable() {
+        @Override public void run() {
+            ui.removeCallbacks(this);
+            if (player == null || destroyed || isFinishing() || rec == null) return;
+            try { recoveryStep(); } catch (Throwable t) { glog("recuperação: " + t); }
+            if (!destroyed && player != null) ui.postDelayed(this, 500);
+        }
+    };
+
+    private void recoveryStep() {
+        long t = player.getTime(), len = player.getLength();
+        if (pendingEnd == null && !rebuilding && t > 0) lastGoodMs = t;
+        long use = (pendingEnd != null || t <= 0) && lastGoodMs > 0 ? lastGoodMs : t;
+        PlayerRecovery.State st = pendingEnd != null ? pendingEnd : PlayerRecovery.State.PLAYING;
+        PlayerRecovery.Action a = rec.observe(nowSec(), use, len, st, playing, pausedByUser || lifecyclePaused || gaveUpShown);
+        switch (a.kind) {
+            case RESUME:
+                glog("recuperação: " + a + " -> play");
+                noticeQuiet("Ligação lenta: tentando de novo…", 5000);
+                player.play();
+                break;
+            case RESEEK:
+                glog("recuperação: " + a + " -> pede a posição de novo");
+                player.setTime(a.posMs);
+                break;
+            case REBUILD:
+                // fim "falso" repetido no mesmo ponto, perto do fim: é o fim de verdade (duração do arquivo mal declarada), não uma queda
+                if (pendingEnd == PlayerRecovery.State.ENDED && lastEndPos >= 0 && Math.abs(a.posMs - lastEndPos) < 5000 && len > 0 && len - a.posMs < Math.max(180000, len / 25)) {
+                    glog("recuperação: o fim repetiu no mesmo ponto (" + a.posMs + " ms de " + len + " ms): fim de verdade");
+                    finishFilm();
+                    return;
+                }
+                if (pendingEnd == PlayerRecovery.State.ENDED) lastEndPos = a.posMs;
+                startRebuild(a.posMs, a.why);
+                break;
+            case FINISH:
+                glog("recuperação: fim do filme em " + use + " ms de " + len + " ms");
+                finishFilm();
+                break;
+            case GIVE_UP:
+                giveUp(a.why);
+                break;
+            default: break;
+        }
+    }
+
+    private void finishFilm() {
+        if (ended) return;
+        ended = true;
+        long len = player == null ? 0 : player.getLength();
+        if (metaId == null) clearPosition();
+        else reportSession(len, len, true);
+        finish();
+    }
+
+    private void giveUp(String why) {
+        glog("recuperação: desistiu: " + why);
+        gaveUpShown = true; rebuilding = false; pendingEnd = null;
+        loading = false; buffering = false;
+        spinner.setVisibility(View.GONE);
+        loadingLabel.setVisibility(View.GONE);
+        applyChrome();
+        // a posição boa mais recente fica guardada (o Continuar assistindo volta daqui; o filme NÃO é marcado como visto)
+        long len = 0;
+        try { len = player.getLength(); } catch (Throwable ignored) {}
+        if (lastGoodMs > 0) { if (metaId == null) prefs().edit().putLong(key(), lastGoodMs).apply(); else reportSession(lastGoodMs, len, false); }
+        messageLabel.setText("A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte.");
+        messageLabel.setVisibility(View.VISIBLE);
+        setControlsVisible(true);
+        CrashReporter.event("PLAYER_QUEDA_SEM_RECUPERACAO", "A recuperação desistiu: " + why + "\nposição=" + lastGoodMs + " de " + len);
+    }
+
+    private int downloadedPos(int trackId) {
+        MediaPlayer.TrackDescription[] all = player.getSpuTracks();
+        int n = 0;
+        if (all != null) for (MediaPlayer.TrackDescription d : all) {
+            if (d.id == -1 || !isDownloaded(d.id)) continue;
+            if (d.id == trackId) return n;
+            n++;
+        }
+        return -1;
+    }
+
+    private void startRebuild(long posMs, String why) {
+        glog("recuperação: refazendo a ligação na posição " + posMs + " ms: " + why);
+        if (playing) noticeQuiet("Ligação perdida: reconectando…", 6000);
+        final boolean keep = playing;
+        if (keep && !rebuilding) {   // o estado a repor é o de ANTES da queda (durante o segundo refazer o player novo ainda não tem faixas)
+            try {
+                restoreAudio = player.getAudioTrack();
+                restoreSpu = player.getSpuTrack();
+                restoreSpuPos = restoreSpu != -1 && isDownloaded(restoreSpu) ? downloadedPos(restoreSpu) : -1;
+            } catch (Throwable th) { glog("recuperação: não leu as faixas: " + th); }
+        }
+        rebuilding = true; rebuildArmed = false; rebuildKeep = keep; pendingEnd = null; restoreMs = posMs;
+        buffering = true; applyChrome();
+        spinner.setVisibility(View.VISIBLE);
+        loadingLabel.setText("Reconectando…");
+        loadingLabel.setVisibility(View.VISIBLE);
+        rec.rebuilt(nowSec());
+        final MediaPlayer p = player;
+        final int gen = ++rebuildGen;
+        // o stop() espera a thread de leitura do libVLC, que pode estar presa na ligação pendurada: fora da thread da tela
+        vlcExec.execute(() -> {
+            try { p.stop(); } catch (Throwable th) { glog("recuperação: stop: " + th); }
+            ui.post(() -> {
+                if (destroyed || player != p || gen != rebuildGen) return;
+                try {
+                    Media m = makeMedia(keep ? posMs : 0);
+                    p.setMedia(m);
+                    m.release();
+                    p.play();
+                    rebuildArmed = true;
+                    glog("recuperação: Media novo aberto" + (keep ? " em " + posMs + " ms" : " (abertura de novo)"));
+                } catch (Throwable th) { glog("recuperação: não abriu o Media novo: " + th); }
+            });
+        });
+    }
+
+    /** o Media novo tocou: confere a posição, liga de novo as legendas baixadas (na mesma ordem) e repõe legenda ativa, áudio e atraso */
+    private void restoreAfterRebuild() {
+        if (player == null || destroyed || !rebuildKeep) return;
+        try {
+            long t = player.getTime();
+            if (restoreMs > 1000 && Math.abs(t - restoreMs) > 5000) { glog("recuperação: posição " + t + " ms; indo para " + restoreMs + " ms"); player.setTime(restoreMs); }
+            for (SubtitleSync.Cand c : attached) { try { if (c.uri != null) player.addSlave(0, c.uri, false); } catch (Throwable th) { glog("recuperação: legenda: " + th); } }
+            lastSyncKey = "\0";
+            ui.postDelayed(() -> restoreTracks(30), 300);
+        } catch (Throwable th) { glog("recuperação: repor: " + th); }
+    }
+
+    private void restoreTracks(int tries) {
+        if (player == null || destroyed) return;
+        try {
+            MediaPlayer.TrackDescription[] tr = player.getSpuTracks();
+            ArrayList<Integer> dl = new ArrayList<>();
+            if (tr != null) for (MediaPlayer.TrackDescription d : tr) if (d.id != -1 && !embeddedSpu.contains(d.id)) dl.add(d.id);
+            if (dl.size() < attached.size() && tries > 0) { ui.postDelayed(() -> restoreTracks(tries - 1), 250); return; }
+            for (Object[] e : embVirtual.values()) { int k = attached.indexOf((SubtitleSync.Cand) e[0]); if (k >= 0 && k < dl.size()) e[1] = dl.get(k); }
+            int target = player.getSpuTrack();
+            if (restoreSpuPos >= 0 && restoreSpuPos < dl.size()) target = dl.get(restoreSpuPos);
+            else if (restoreSpu == -1) target = -1;
+            else if (restoreSpu != NO_TRACK && restoreSpuPos < 0 && trackExists(restoreSpu)) target = restoreSpu;
+            if (target != player.getSpuTrack()) player.setSpuTrack(target);
+            panelTrack = target;
+            lastSyncKey = "\0";
+            syncDelayToTrack(target);
+            MediaPlayer.TrackDescription[] au = player.getAudioTracks();
+            if (restoreAudio != NO_TRACK && au != null) for (MediaPlayer.TrackDescription d : au) if (d.id == restoreAudio) { if (player.getAudioTrack() != restoreAudio) player.setAudioTrack(restoreAudio); break; }
+            glog("recuperação: reposto: legenda " + target + " (" + dl.size() + " baixadas), áudio " + player.getAudioTrack() + ", atraso " + subDelayMs + " ms, posição " + player.getTime() + " ms");
+        } catch (Throwable th) { glog("recuperação: repor faixas: " + th); }
+    }
+
+    // ---------- ecrã acordado ----------
+    // FLAG_KEEP_SCREEN_ON enquanto toca. Pausado de propósito há muito tempo (a pessoa saiu da sala): solta, para o ecrã/protetor de tela poder dormir
+    // (TV: queima de imagem; celular: bateria); volta a prender ao tocar de novo.
+    private long pauseScreenMs = 10 * 60_000L;
+    private final Runnable releaseScreen = () -> {
+        if (destroyed || !pausedByUser) return;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        glog("ecrã: pausado há muito tempo, deixou de prender o ecrã acordado");
+    };
+
+    private void holdScreen() {
+        ui.removeCallbacks(releaseScreen);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (pausedByUser) ui.postDelayed(releaseScreen, pauseScreenMs);
     }
 
     @Override
@@ -1069,7 +1268,7 @@ public class PlayerActivity extends Activity {
                 return true;
             case android.view.KeyEvent.KEYCODE_BACK:
                 // na TV, com os controles à mostra: o Voltar só os esconde (o segundo Voltar sai)
-                if (tv && down && e.getRepeatCount() == 0 && visible) {
+                if (tv && down && e.getRepeatCount() == 0 && visible && messageLabel.getVisibility() != View.VISIBLE) {
                     setControlsVisible(false);
                     backEaten = true;
                     return true;
@@ -1161,7 +1360,7 @@ public class PlayerActivity extends Activity {
 
     private void togglePlay() {
         if (player == null) return;
-        if (player.isPlaying()) player.pause(); else player.play();
+        if (player.isPlaying()) { pausedByUser = true; player.pause(); holdScreen(); } else { pausedByUser = false; player.play(); holdScreen(); }
         scheduleHide();
     }
 
@@ -1183,7 +1382,45 @@ public class PlayerActivity extends Activity {
 
     private void chooseAudio() {
         MediaPlayer.TrackDescription[] tracks = player.getAudioTracks();
-        pickTrack("Áudio", tracks, player.getAudioTrack(), id -> player.setAudioTrack(id));
+        pickTrack("Áudio", tracks, player.getAudioTrack(), id -> { player.setAudioTrack(id); rememberAudio(id); });
+    }
+
+    // ---------- faixa de áudio lembrada por filme ----------
+    // A escolha da pessoa (por exemplo o áudio original em vez do dublado) volta quando ela retoma o filme ou o abre de novo (Continuar assistindo).
+    // Guardada pelo NOME da faixa (estável no mesmo arquivo) e pelo título + nome do arquivo (não depende do hash, que chega tarde).
+    private static final String TRACK_PREFS = "track-mem-1";
+    private boolean audioMemDone = false;
+
+    private String audioKey() {
+        String n = null;
+        try { n = SubtitleSync.fileNameOf(url, null); } catch (Throwable ignored) {}
+        return "a:" + (metaId != null ? metaId : "u") + "|" + (n != null ? n : Integer.toHexString(url.hashCode()));
+    }
+
+    private void rememberAudio(int id) {
+        try {
+            MediaPlayer.TrackDescription[] at = player.getAudioTracks();
+            if (at != null) for (MediaPlayer.TrackDescription d : at) if (d.id == id && d.id != -1 && d.name != null) {
+                getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name).apply();
+                glog("áudio: escolha guardada: " + d.name);
+            }
+        } catch (Throwable t) { glog("áudio: não guardou: " + t); }
+    }
+
+    private void restoreAudioMemory() {
+        if (audioMemDone || player == null || destroyed) return;
+        try {
+            MediaPlayer.TrackDescription[] at = player.getAudioTracks();
+            if (at == null || at.length < 3) { if (at != null && at.length > 0 && at.length < 3) audioMemDone = true; return; }   // uma só faixa (além do "Desativado"): nada a escolher
+            audioMemDone = true;
+            String want = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString(audioKey(), null);
+            if (want == null) return;
+            int cur = player.getAudioTrack();
+            for (MediaPlayer.TrackDescription d : at) if (d.id != -1 && want.equals(d.name)) {
+                if (d.id != cur) { player.setAudioTrack(d.id); glog("áudio: voltou à faixa guardada: " + d.name); }
+                return;
+            }
+        } catch (Throwable t) { glog("áudio: não repôs: " + t); }
     }
 
     // ---------- legendas em português ----------
@@ -1445,22 +1682,9 @@ public class PlayerActivity extends Activity {
         return head.replace("\uFEFF", "").startsWith("WEBVTT");
     }
 
+    /** download com tempo-limite total (15 s) e uma nova tentativa para falhas passageiras (ver HttpFetch) */
     static byte[] httpGet(String u) throws java.io.IOException {
-        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
-        c.setConnectTimeout(8000);
-        c.setReadTimeout(12000);
-        c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "GabiFlix");
-        try {
-            if (c.getResponseCode() >= 400) return null;
-            java.io.InputStream in = c.getInputStream();
-            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
-            byte[] b = new byte[16384];
-            int r;
-            while ((r = in.read(b)) > 0) { buf.write(b, 0, r); if (buf.size() > 5_000_000) break; }
-            in.close();
-            return buf.toByteArray();
-        } finally { c.disconnect(); }
+        return HttpFetch.get(u, 8000, 12000, 15000);
     }
 
     private static boolean isPortuguese(String name) { return name != null && PT.matcher(name).find(); }
@@ -2700,7 +2924,8 @@ public class PlayerActivity extends Activity {
         super.onPause();
         lifeLog("onPause");
         if (audioSync != null) audioSync.onPause();
-        if (player != null) { resumeOnReturn = player.isPlaying(); savePosition(true); player.pause(); }
+        lifecyclePaused = true;
+        if (player != null) { resumeOnReturn = !pausedByUser && (player.isPlaying() || playing); savePosition(true); player.pause(); }
     }
 
     @Override
@@ -2708,7 +2933,10 @@ public class PlayerActivity extends Activity {
         super.onResume();
         lifeLog("onResume");
         if (audioSync != null) audioSync.onReturn("onResume");
+        lifecyclePaused = false;
+        holdScreen();
         if (player != null && resumeOnReturn) { resumeOnReturn = false; player.play(); }
+        if (rec != null) rec.reset(nowSec(), -1);
         if (returnTime >= 0) { returnTime = -1; ui.post(() -> setControlsVisible(true)); } // volta com os controles à mostra
     }
 
@@ -2722,14 +2950,24 @@ public class PlayerActivity extends Activity {
         autoGen++;
         if (audioSync != null) audioSync.stop();
         if (testRx != null) { try { unregisterReceiver(testRx); } catch (Throwable ignored) {} testRx = null; }
-        if (player != null) {
-            savePosition(true);
-            player.stop();
-            try { player.detachViews(); } catch (Throwable ignored) {}
-            player.release();
-            player = null;
+        destroyed = true;
+        final MediaPlayer p = player;
+        final LibVLC lv = libVLC;
+        if (p != null) savePosition(true);
+        player = null; libVLC = null;
+        // stop()/release() esperam a thread de leitura do libVLC: com a ligação pendurada isso bloqueava a thread da tela (ANR ao sair do filme).
+        // Agora numa thread à parte, em fila atrás de um eventual "refazer" em andamento.
+        if (p != null || lv != null) {
+            final long t0 = SystemClock.uptimeMillis();
+            vlcExec.execute(() -> {
+                try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
+                try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
+                try { if (p != null) p.release(); } catch (Throwable ignored) {}
+                try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
+                glog("ciclo: libVLC solto em segundo plano (" + (SystemClock.uptimeMillis() - t0) + " ms)");
+            });
+            vlcExec.shutdown();
         }
-        if (libVLC != null) { libVLC.release(); libVLC = null; }
         super.onDestroy();
     }
 }
