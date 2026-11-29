@@ -147,7 +147,9 @@ do {
 do {
     var r = ResumeGuard()
     r.begin(target: 600_000, now: 0)
-    check("o utilizador mexe no tempo: a retoma cancela-se", { r.cancel(); return r.observe(now: 1, timeMs: 5_000, seekable: true) }(), .none)
+    r.cancel()
+    let after: ResumeGuard.Step = r.observe(now: 1, timeMs: 5_000, seekable: true)
+    check("o utilizador mexe no tempo: a retoma cancela-se", after, ResumeGuard.Step.none)
     check("a retoma cancelada não retém", r.active, false)
 }
 do {
@@ -158,7 +160,10 @@ do {
 do {
     var r = ResumeGuard()
     r.begin(target: 600_000, now: 0)
-    check("nunca seekable: desiste aos 25 s", { () -> ResumeGuard.Step in var s = ResumeGuard.Step.none; var n = 0.0; while n < 30 { s = r.observe(now: n, timeMs: 0, seekable: false); if s != .none { break }; n += 0.4 }; return s }(), .gaveUp)
+    var out: ResumeGuard.Step = ResumeGuard.Step.none
+    var n = 0.0
+    while n < 30 { out = r.observe(now: n, timeMs: 0, seekable: false); if out != ResumeGuard.Step.none { break }; n += 0.4 }
+    check("nunca seekable: desiste aos 25 s", out, ResumeGuard.Step.gaveUp)
 }
 
 print(fails == 0 ? "TUDO OK" : "\(fails) FALHAS")
