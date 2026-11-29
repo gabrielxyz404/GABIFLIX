@@ -162,7 +162,20 @@ public class MainActivity extends Activity {
             else {
                 // o site pode estar em /FramePlay/ ou em /GABIFLIX/ (o GitHub Pages não redireciona): usa o que responder
                 final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
-                new Thread(() -> { final String u = Site.resolve(); ui.post(() -> { if (!isFinishing()) web.loadUrl(u); }); }).start();
+                // abre já no último endereço que respondeu (guardado), sem esperar o teste dos dois: poupa a ida e volta à rede antes de a página
+                // começar a carregar. O teste corre em paralelo e só muda de endereço se o guardado deixou de ser o certo.
+                final android.content.SharedPreferences sp = getSharedPreferences("gf-site", MODE_PRIVATE);
+                final String known = sp.getString("url", null);
+                final boolean fast = Site.NOVO.equals(known) || Site.ANTIGO.equals(known);
+                if (fast) web.loadUrl(known);
+                new Thread(() -> {
+                    final String u = fast ? Site.probe() : Site.resolve();
+                    ui.post(() -> {
+                        if (isFinishing() || u == null) return;
+                        if (!u.equals(known)) { sp.edit().putString("url", u).apply(); web.loadUrl(u); }
+                        else if (!fast) web.loadUrl(u);
+                    });
+                }).start();
             }
         }
     }

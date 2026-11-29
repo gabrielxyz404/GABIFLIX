@@ -58,6 +58,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         FrameLayout banner;
         ImageView bannerImg, logoImg;
         TextView bannerTitle, name;
+        TextView label;      // "Continuar a ver": nome do título (e "T1 E3" nas séries) por cima da imagem, acima da linha de progresso
         ImageView img;
         ValueAnimator anim;
         Runnable pending;
@@ -90,7 +91,16 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(0, Ui.dp(c, 5), Gravity.BOTTOM | Gravity.START);
         fl.setMargins(Ui.dp(c, 8), 0, 0, Ui.dp(c, 8));
         p.addView(fill, fl);
+        TextView lab = Ui.text(c, "", 11, true, Ui.TEXT);
+        TvHomeActivity.outfit(lab, 600);
+        lab.setMaxLines(1);
+        lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        lab.setPadding(Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16));
+        lab.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
+        lab.setVisibility(View.GONE);
+        p.addView(lab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         H holder = new H(p, num, bar, fill);
+        holder.label = lab;
         holder.name = (TextView) p.getChildAt(0);
         holder.img = (ImageView) p.getChildAt(1);
         // banner (só nas fileiras): imagem horizontal com o logo ou o nome do título embaixo
@@ -193,7 +203,20 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
+        if (progress) { holder.label.setText(continueLabel(m)); holder.label.setVisibility(View.VISIBLE); }
+        else holder.label.setVisibility(View.GONE);
         if (expandable && holder.poster.hasFocus()) setExpanded(holder, m, true);
+    }
+
+    /** "Nome" nos filmes; "Nome  ·  T2 E5" nas séries (o episódio onde parou vem em state.video_id, no formato tt123:2:5) */
+    static String continueLabel(JSONObject m) {
+        String n = m.optString("name", "");
+        JSONObject st = m.optJSONObject("state");
+        String vid = st != null ? st.optString("video_id", "") : "";
+        String[] p = vid.isEmpty() || "null".equals(vid) ? new String[0] : vid.split(":");
+        if (p.length == 3 && p[1].matches("\\d+") && p[2].matches("\\d+") && !"other".equals(m.optString("type")) && !"movie".equals(m.optString("type")))
+            return n + "  ·  T" + p[1] + " E" + p[2];
+        return n;
     }
 
     @Override public int getItemCount() { return items.size(); }
@@ -239,7 +262,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (bg.isEmpty() && imdb) bg = "https://images.metahub.space/background/medium/" + id + "/img";
         String lg = m.optString("logo", "");
         if (lg.isEmpty() && imdb) lg = "https://images.metahub.space/logo/medium/" + id + "/img";
-        h.bannerTitle.setText(m.optString("name"));
+        h.bannerTitle.setText(progress ? continueLabel(m) : m.optString("name"));
         // abre de uma vez (sem animar o tamanho: animar pesava na TV); as imagens só vêm se o foco ficar parado um instante
         final String bgUrl = bg, lgUrl = lg;
         final int wPx = Ui.dp(c, BANNER_W), hPx = Ui.dp(c, BANNER_H);

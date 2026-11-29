@@ -64,9 +64,53 @@
             .catch(function () { full[url] = 'error'; settled = null; });
     }
 
+    // ---------- pesquisa pelo nome em português nos catálogos do próprio FramePlay ----------
+    // O Cinemeta (a pesquisa de fábrica) só conhece os nomes em inglês: "Homem-Aranha" ou "Ataque dos Titãs" não davam nada.
+    // data/search-index.json (gerado todo dia, ~1 MB, 17 mil títulos) é pedido uma vez, na primeira pesquisa, e os que batem vêm primeiro.
+    var idx = null, idxState = ''; // idxState: '' | 'loading' | 'ready' | 'error'
+    function norm(s) {
+        try { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+        catch (e) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+    }
+    function loadIndex() {
+        if (idxState) return;
+        idxState = 'loading';
+        fetch('data/search-index.json?v=' + Math.floor(Date.now() / 3600000))
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) {
+                idx = (d.t || []).map(function (r) {
+                    var p = r[4] || '';
+                    if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
+                    return { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], releaseInfo: r[3] || '', poster: p, n: ' ' + norm(r[2]) + ' ' };
+                });
+                idxState = 'ready'; lastSig = ''; settled = null; tick(); // os resultados que já estavam na tela ganham os locais
+            })
+            .catch(function () { idxState = 'error'; });
+    }
+    // 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome (3+ letras)
+    function localList(q) {
+        if (!idx) return [];
+        var nq = norm(q);
+        if (nq.length < 2) return [];
+        var tokens = nq.split(' '), buckets = [[], [], [], []], limit = 40;
+        for (var i = 0; i < idx.length; i++) {
+            var e = idx[i], n = e.n, sc = -1;
+            if (n === ' ' + nq + ' ') sc = 0;
+            else if (n.indexOf(' ' + nq) === 0) sc = 1;
+            else {
+                var pre = true, ins = true;
+                for (var k = 0; k < tokens.length; k++) { if (n.indexOf(' ' + tokens[k]) < 0) pre = false; if (n.indexOf(tokens[k]) < 0) ins = false; }
+                sc = pre ? 2 : (ins && nq.length >= 3 ? 3 : -1);
+            }
+            if (sc >= 0 && buckets[sc].length < limit) buckets[sc].push(e);
+        }
+        return buckets[0].concat(buckets[1], buckets[2], buckets[3]).slice(0, limit);
+    }
+
     // intercala os catálogos (1º filme, 1ª série, 2º filme...) para os mais relevantes ficarem no topo
     function collect(state, q) {
         var lists = [], loading = false;
+        loadIndex();
         (state.catalogs || []).forEach(function (cat) {
             var content = cat && cat.content;
             if (!cat || SKIP_TYPES[cat.type]) return;
@@ -86,6 +130,7 @@
             }
         });
         var seen = {}, out = [];
+        localList(q).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; out.push(m); } }); // os do nome em português primeiro
         var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
         for (var i = 0; i < max; i++) {
             lists.forEach(function (l) {

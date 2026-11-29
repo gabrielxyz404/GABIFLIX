@@ -16,6 +16,10 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.json.JSONObject;
+
+import java.util.List;
+
 /** Pesquisa de filmes e séries. */
 public class TvSearchActivity extends TvBase {
 
@@ -79,6 +83,9 @@ public class TvSearchActivity extends TvBase {
         root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
         if (getIntent().getBooleanExtra("library", false)) { showLibrary(); return; }
+        LocalSearch.warm();
+        String testQuery = getIntent().getStringExtra("gfTestQuery"); // só nos testes automáticos
+        if (testQuery != null) input.setText(testQuery);
         input.requestFocus();
         input.postDelayed(() -> {
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -138,7 +145,16 @@ public class TvSearchActivity extends TvBase {
         final int my = ++seq;
         if (q.length() < 2) { adapter.set(null); status.setText(""); return; }
         status.setText("Procurando…");
-        Net.async(() -> Stremio.search(q), (list, err) -> {
+        Net.async(() -> {
+            // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
+            List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
+            if (!local.isEmpty()) Net.MAIN.post(() -> {
+                if (my != seq) return;
+                adapter.set(local);
+                status.setText(local.size() + " resultados · procurando mais…");
+            });
+            return LocalSearch.merge(local, Stremio.search(q));
+        }, (list, err) -> {
             if (my != seq) return;
             adapter.set(list);
             status.setText(list == null || list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");

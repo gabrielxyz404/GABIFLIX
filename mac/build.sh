@@ -9,7 +9,8 @@ WORK="$PWD/build"
 rm -rf "$WORK"; mkdir -p "$WORK"
 
 # 1) VLCKit (o VLC para apps de Mac), da mesma fonte que o CocoaPods usa
-VER=$(curl -fsSL https://cdn.cocoapods.org/all_pods_versions_5_f_4.txt | grep '^VLCKit/' | tr '/' '\n' | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+# versão fixa (a medida e testada: 3.7.3); sobrepõe-se com FRAMEPLAY_VLCKIT só para experimentar outra. Sem isto, uma versão nova do VLCKit entrava no app sem teste.
+VER="${FRAMEPLAY_VLCKIT:-3.7.3}"
 echo "VLCKit $VER"
 SPEC=$(curl -fsSL "https://cdn.cocoapods.org/Specs/5/f/4/VLCKit/$VER/VLCKit.podspec.json")
 SRC=$(echo "$SPEC" | python3 -c 'import json,sys; print(json.load(sys.stdin)["source"]["http"])')

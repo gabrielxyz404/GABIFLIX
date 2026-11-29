@@ -18,19 +18,31 @@ public final class Site {
     /** nomes do repositório, na ordem em que a API de releases é tentada */
     public static final String[] REPOS = {"FramePlay", "GABIFLIX"};
 
+    /** só nos testes automáticos: o site da branch servido pelo runner (http://10.0.2.2:PORTA/), em vez do GitHub Pages */
+    private static volatile String testBase;
+    public static void useTestBase(String base) { if (base != null && base.startsWith("http://10.0.2.2")) testBase = base.endsWith("/") ? base : base + "/"; }
+
     private static volatile String resolved;
     private static volatile long resolvedAt;
 
     /** o último endereço que respondeu (ou o antigo, se ainda não houve resposta); nunca bloqueia */
-    public static String last() { return resolved != null ? resolved : ANTIGO; }
+    public static String last() { return testBase != null ? testBase : (resolved != null ? resolved : ANTIGO); }
 
     /** "gabrielxyz404.github.io/FramePlay/tv": o texto para digitar no Downloader */
     public static String tvHint() { return last().replace("https://", "") + "tv"; }
 
     /** Descobre qual endereço responde (os dois são testados ao mesmo tempo; o novo tem preferência). Chamar fora da thread principal. */
     public static String resolve() {
+        if (testBase != null) return testBase;
         String r = resolved;
         if (r != null && System.currentTimeMillis() - resolvedAt < 10 * 60 * 1000L) return r;
+        String pick = probe();
+        if (pick == null) return r != null ? r : ANTIGO; // sem internet: usa o último que funcionou, senão o antigo
+        return pick;
+    }
+
+    /** Como {@link #resolve()}, mas devolve null quando nenhum dos dois endereços respondeu (sem internet), em vez de adivinhar. Chamar fora da thread principal. */
+    public static String probe() {
         final boolean[] ok = new boolean[2];
         final String[] urls = {NOVO, ANTIGO};
         Thread[] ts = new Thread[2];
@@ -41,7 +53,7 @@ public final class Site {
         }
         for (Thread t : ts) { try { t.join(5000); } catch (InterruptedException ignored) {} }
         String pick = ok[0] ? NOVO : ok[1] ? ANTIGO : null;
-        if (pick == null) return r != null ? r : ANTIGO; // sem internet: usa o último que funcionou, senão o antigo
+        if (pick == null) return null;
         resolved = pick;
         resolvedAt = System.currentTimeMillis();
         return pick;

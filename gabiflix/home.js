@@ -225,15 +225,26 @@
         return /^tt\d+/.test(item._id || '') ? 'https://images.metahub.space/background/' + (size || 'medium') + '/' + encodeURIComponent(item._id) + '/img' : (item.poster || '');
     }
 
-    function novaImg(src, eager) {
+    function novaImg(src, eager, fallback) {
         var img = el('img');
         img.alt = '';
         img.decoding = 'async';
         if (eager) img.setAttribute('fetchpriority', 'high'); else img.loading = 'lazy';
         img.onload = function () { img.classList.add('is-ready'); };
-        img.onerror = function () { img.remove(); };
+        // se a imagem principal falha, tenta a alternativa uma vez antes de desistir (o cartão fica sem imagem em vez de partido)
+        img.onerror = function () {
+            if (fallback && fallback !== img.getAttribute('src')) { var f = fallback; fallback = ''; img.src = f; return; }
+            img.remove();
+        };
         if (src) img.src = src; else img.remove();
         return img;
+    }
+
+    // Capa vertical em alta resolução: o cartão do celular é mais alto do que largo, e uma imagem larga (backdrop) cortada ao centro ficava
+    // ampliada ~2x e desfocada. O pôster é vertical (a arte já nasce para este formato) e vem a 592 px de largura em vez de 332.
+    function bigPoster(u) {
+        if (!u) return u;
+        return u.replace(/(images\.justwatch\.com\/poster\/\d+\/)s\d+(\/img)/, '$1s592$2').replace(/(images\.metahub\.space\/poster\/)(small|medium)(\/)/, '$1large$3');
     }
 
     // retoma de onde parou (o mesmo atalho do Continuar assistindo dos catálogos); sem atalho abre a página do título
@@ -283,9 +294,10 @@
         }
         var cont = feat.kind === 'continue';
         var meta = feat.meta;
-        var src = cont ? backdropOf(feat.item, 'medium') : (meta.background || ('https://images.metahub.space/background/medium/' + encodeURIComponent(meta.id) + '/img'));
-        var frame = el('div', 'gf-nv-img');
-        frame.appendChild(novaImg(src, true));
+        var wide = cont ? backdropOf(feat.item, 'medium') : (meta.background || ('https://images.metahub.space/background/medium/' + encodeURIComponent(meta.id) + '/img'));
+        var tall = !mac && meta.poster ? bigPoster(meta.poster) : '';
+        var frame = el('div', 'gf-nv-img' + (tall ? ' is-tall' : ''));
+        frame.appendChild(novaImg(tall || wide, true, tall ? wide : ''));
         hero.appendChild(frame);
         copy.appendChild(el('span', 'gf-nv-tag', cont ? 'CONTINUAR A VER' : 'EM ALTA NA ' + feat.service.name.toUpperCase()));
         copy.appendChild(el('h2', 'gf-nv-title', meta.name || ''));
@@ -364,7 +376,8 @@
         }).catch(function () { return null; });
     }
 
-    function heroSrcOf(meta) {
+    function heroSrcOf(meta, mac) {
+        if (!mac && meta.poster) return bigPoster(meta.poster);
         return meta.background || ('https://images.metahub.space/background/medium/' + encodeURIComponent(meta.id) + '/img');
     }
 
@@ -401,7 +414,7 @@
             var sl = slides[i];
             if (!sl.p) sl.p = trendOf(sl.s).then(function (m) {
                 sl.meta = m;
-                if (m) { var im = new Image(); im.decoding = 'async'; im.src = heroSrcOf(m); } // já fica na cache para a troca ser imediata
+                if (m) { var im = new Image(); im.decoding = 'async'; im.src = heroSrcOf(m, mac); } // já fica na cache para a troca ser imediata
                 return m;
             });
             return sl.p;
@@ -1093,7 +1106,7 @@
         var head = el('div', 'gf-sheet-head');
         var tt = el('div', 'gf-sheet-titles');
         tt.appendChild(el('div', 'gf-sheet-title', item.name || 'Título'));
-        tt.appendChild(el('div', 'gf-sheet-sub', 'Continuar assistindo'));
+        tt.appendChild(el('div', 'gf-sheet-sub', 'Continuar a ver'));
         head.appendChild(tt);
         var x = el('button', 'gf-sheet-close', '✕');
         x.type = 'button'; x.setAttribute('aria-label', 'Fechar');
@@ -1103,7 +1116,7 @@
         var list = el('div', 'gf-sheet-list');
         var rm = el('button', 'gf-sheet-item gf-cw-remove');
         rm.type = 'button';
-        rm.appendChild(el('span', 'gf-sheet-q', 'Remover de Continuar assistindo'));
+        rm.appendChild(el('span', 'gf-sheet-q', 'Remover de Continuar a ver'));
         rm.appendChild(el('span', 'gf-sheet-d', 'A linha do tempo volta para o início.'));
         rm.addEventListener('click', function () {
             var c = window.core && (window.core.transport || window.core);
@@ -1134,7 +1147,7 @@
     function renderContinue(s) {
         var row = el('section', 'gf-row');
         row.hidden = true;
-        row.appendChild(el('h2', 'gf-row-title', 'Continuar assistindo'));
+        row.appendChild(el('h2', 'gf-row-title', 'Continuar a ver'));
         var track = el('div', 'gf-row-track');
         row.appendChild(track);
         getContinueItems().then(function (items) {
@@ -1167,7 +1180,7 @@
         if (!root || !s) return;
         var old = [].filter.call(root.querySelectorAll('.gf-row'), function (r) {
             var t = r.querySelector('.gf-row-title');
-            return t && t.textContent === 'Continuar assistindo';
+            return t && t.textContent === 'Continuar a ver';
         })[0];
         if (old) setTimeout(function () { old.replaceWith(renderContinue(s)); }, 300);
     };

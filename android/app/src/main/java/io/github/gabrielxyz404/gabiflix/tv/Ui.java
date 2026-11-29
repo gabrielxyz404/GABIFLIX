@@ -115,6 +115,23 @@ final class Ui {
                 .into(img);
     }
 
+    /**
+     * Baixa já (com prioridade baixa, para o disco e a memória do Glide) os primeiros pôsteres de uma fileira que ainda não está na tela:
+     * quando o controle desce, as capas já estão lá em vez de aparecerem uma a uma. Mesmas opções do bindPoster, para a memória reconhecer a imagem.
+     */
+    static void preloadPoster(Context c, JSONObject meta) {
+        String url = meta.optString("poster", "");
+        if (url.isEmpty()) {
+            String id = meta.has("_id") ? meta.optString("_id") : meta.optString("id");
+            if (id.isEmpty()) return;
+            url = "https://images.metahub.space/poster/medium/" + id + "/img";
+        }
+        Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+                .format(DecodeFormat.PREFER_RGB_565).centerCrop()
+                .priority(com.bumptech.glide.Priority.LOW)
+                .preload(dp(c, POSTER_W), dp(c, POSTER_H));
+    }
+
     static void image(ImageView v, String url) {
         if (url == null || url.isEmpty()) { v.setImageDrawable(null); return; }
         Glide.with(v.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)

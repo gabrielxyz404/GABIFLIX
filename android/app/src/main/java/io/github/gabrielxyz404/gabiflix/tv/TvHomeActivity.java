@@ -88,6 +88,7 @@ public class TvHomeActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
+        io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
         LinearLayout root = new LinearLayout(this);
@@ -412,7 +413,7 @@ public class TvHomeActivity extends TvBase {
                     }
                     if (meta == null) continue;
                     org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 900000L).put("duration", 2700000L)
-                            .put("lastWatched", "2026-10-26T20:00:0" + n + ".000Z").put("video_id", org.json.JSONObject.NULL);
+                            .put("lastWatched", "2026-10-26T20:00:0" + n + ".000Z").put("video_id", type.equals("series") ? id + ":2:5" : org.json.JSONObject.NULL);
                     m.put(id, new org.json.JSONObject().put("_id", id).put("type", type).put("name", meta.optString("name"))
                             .put("poster", meta.optString("poster", "")).put("state", st));
                     if (++n >= 3) break;
@@ -422,6 +423,10 @@ public class TvHomeActivity extends TvBase {
                 if (m != null) Stremio.fakeLibrary(getApplicationContext(), m);
                 loadContinue();
             });
+            return;
+        }
+        if (i != null && i.getStringExtra("gfTestQuery") != null) { // só para os testes: abre a pesquisa já com este texto
+            startActivity(new Intent(this, TvSearchActivity.class).putExtra("gfTestQuery", i.getStringExtra("gfTestQuery")));
             return;
         }
         if (i != null && i.getBooleanExtra("gfTestLibrary", false)) {
@@ -482,11 +487,28 @@ public class TvHomeActivity extends TvBase {
             if (out.size() >= 20) break;
         }
         boolean had = contBox.getVisibility() == View.VISIBLE;
+        // nada mudou (título, episódio e minuto): não refaz a fila. Cada volta do player/ecrã chamava isto e o notifyDataSetChanged
+        // refazia os cartões (piscava) e podia levar o foco embora do cartão selecionado.
+        String sig = contSig(out);
+        if (had && sig.equals(lastContSig)) return;
+        lastContSig = sig;
         View f = getCurrentFocus();
         boolean focusInside = f != null && contList.findContainingItemView(f) != null;
         contAdapter.set(out);
         contBox.setVisibility(out.isEmpty() ? View.GONE : View.VISIBLE);
         if (had && out.isEmpty() && focusInside) focusCard(lastFocused, 0);
+    }
+
+    private String lastContSig = "";
+
+    private static String contSig(java.util.List<JSONObject> l) {
+        StringBuilder b = new StringBuilder();
+        for (JSONObject it : l) {
+            JSONObject st = it.optJSONObject("state");
+            b.append(it.optString("_id")).append('|').append(st != null ? st.optString("video_id", "") : "").append('|')
+                    .append(st != null ? st.optLong("timeOffset") / 30000 : 0).append(',');
+        }
+        return b.toString();
     }
 
     /** clique num título do Continuar a ver: o mesmo do catálogo (fonte já escolhida: abre o player no minuto onde parou) */
@@ -512,11 +534,12 @@ public class TvHomeActivity extends TvBase {
             sub = "Parou em " + off + " min de " + dur + " min";
         }
         new TvSheet(this, item, sub)
-                .action("✕   Remover do Continuar assistindo", () -> {
+                .action("✕   Remover do Continuar a ver", () -> {
                     int pos = contAdapter.items.indexOf(item);
                     java.util.List<JSONObject> rest = new java.util.ArrayList<>(contAdapter.items);
                     rest.remove(item);
                     contAdapter.set(rest);
+                    lastContSig = contSig(rest);
                     if (rest.isEmpty()) { contBox.setVisibility(View.GONE); focusCard(lastFocused, 0); }
                     else focusCont(Math.min(Math.max(pos, 0), rest.size() - 1), 0);
                     Context c = getApplicationContext();

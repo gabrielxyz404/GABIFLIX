@@ -41,7 +41,28 @@ final class Net {
      */
     static final ExecutorService ADDONS = Executors.newFixedThreadPool(8, background("gf-addon-"));
     static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static final LruCache<String, String> CACHE = new LruCache<>(80);
+    /**
+     * Respostas em memória limitadas pelo TAMANHO (antes eram "80 entradas": 80 catálogos de 200 KB ocupavam ~32 MB de texto UTF-16 no Fire TV Stick,
+     * enquanto 80 respostas pequenas deixavam espaço de sobra). Cada caractere conta 2 bytes; teto de 6 MB.
+     */
+    static final int CACHE_BYTES = 6 * 1024 * 1024;
+    private static final LruCache<String, String> CACHE = new LruCache<String, String>(CACHE_BYTES) {
+        @Override protected int sizeOf(String key, String value) { return 2 * (key.length() + value.length()); }
+    };
+
+    /**
+     * Cache de disco do HttpURLConnection (20 MB): respeita o ETag e o Cache-Control do GitHub Pages, então os catálogos que não mudaram voltam com
+     * "304 Não modificado" (sem baixar de novo) e sobrevivem ao fecho do app. Chamar uma vez (App/TvBase); falhar aqui não impede nada.
+     */
+    static synchronized void init(android.content.Context c) {
+        try {
+            if (android.net.http.HttpResponseCache.getInstalled() != null) return;
+            android.net.http.HttpResponseCache.install(new java.io.File(c.getCacheDir(), "http"), 20L * 1024 * 1024);
+        } catch (Throwable ignored) {}
+    }
+
+    /** quantos bytes (aprox.) as respostas guardadas em memória ocupam (para as medições) */
+    static int cacheBytes() { return CACHE.size(); }
 
     interface Cb<T> { void done(T value, Exception error); }
 

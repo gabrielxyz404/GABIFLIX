@@ -368,6 +368,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     // ---------- ponte do site ----------
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        // só a página do próprio site (frame principal) fala com o app; um iframe (anúncio, embed) não pode abrir o player nem mandar comandos
+        guard message.frameInfo.isMainFrame else { return }
         if message.name == "gfmac" { handleMacCommand(message.body); return }
         guard message.name == "gabiflix", let body = message.body as? [String: Any],
               let link = body["url"] as? String, link.hasPrefix("http://") || link.hasPrefix("https://"),
@@ -496,11 +498,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         loadSite()
     }
 
+    /// navegação cancelada de propósito (link externo aberto no navegador, outra página pedida logo a seguir): não é falta de internet
+    private func isCancel(_ error: Error) -> Bool {
+        let e = error as NSError
+        return (e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled) || (e.domain == "WebKitErrorDomain" && e.code == 102)
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if isCancel(error) { return }
         overlay?.showError("Não consegui abrir o FramePlay.\nVerifique a ligação à internet.")
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if isCancel(error) { return }
         overlay?.showError("Não consegui abrir o FramePlay.\nVerifique a ligação à internet.")
     }
 
@@ -788,8 +798,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url, let scheme = url.scheme?.lowercased() else { decisionHandler(.allow); return }
         if scheme == "about" || scheme == "blob" || scheme == "data" { decisionHandler(.allow); return }
-        if (scheme == "http" || scheme == "https") && (url.host == APP_HOST || action.targetFrame?.isMainFrame == false) {
+        let host = (url.host ?? "").lowercased()
+        if (scheme == "http" || scheme == "https") && host == APP_HOST.lowercased() {
             decisionHandler(.allow); return
+        }
+        // iframes: só o do trailer do YouTube (o player do site); qualquer outro iframe de terceiros (anúncio, rastreio) é bloqueado
+        if (scheme == "http" || scheme == "https") && action.targetFrame?.isMainFrame == false {
+            let yt = host == "youtube.com" || host.hasSuffix(".youtube.com") || host == "youtube-nocookie.com" || host.hasSuffix(".youtube-nocookie.com")
+            decisionHandler(yt ? .allow : .cancel); return
         }
         // qualquer outro link (YouTube, sites) abre no navegador do Mac
         if action.targetFrame?.isMainFrame == true || action.targetFrame == nil {

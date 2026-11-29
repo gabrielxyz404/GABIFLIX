@@ -271,6 +271,7 @@ public class TvCatalogActivity extends TvBase {
         String title;
         List<JSONObject> metas;
         boolean numbered, cont, loaded;
+        boolean prefetched; // os pôsteres desta fileira já foram pedidos ao Glide
         int focus = -1;   // último pôster selecionado nesta fileira
         JSONObject hero;  // destaque grande no topo (estilo Netflix)
     }
@@ -504,7 +505,7 @@ public class TvCatalogActivity extends TvBase {
             sub = "Parou em " + off + " min de " + dur + " min";
         }
         new TvSheet(this, item, sub)
-                .action("✕   Remover do Continuar assistindo", () -> {
+                .action("✕   Remover do Continuar a ver", () -> {
                     int pos = r.metas.indexOf(item), at = rows.shown.indexOf(r);
                     r.metas.remove(item);
                     r.focus = Math.min(Math.max(pos, 0), r.metas.size() - 1);
@@ -665,6 +666,17 @@ public class TvCatalogActivity extends TvBase {
 
         private final Map<String, String> descCache = new HashMap<>();
 
+        /** o foco chegou a esta fileira: as imagens da fileira de baixo começam a vir já (só as primeiras, as que aparecem sem rolar) */
+        private void prefetchBelow(RH h) {
+            int pos = h.getBindingAdapterPosition();
+            if (pos < 0 || pos + 1 >= shown.size()) return;
+            Row next = shown.get(pos + 1);
+            if (next.prefetched || next.metas == null || next.hero != null) return;
+            next.prefetched = true;
+            Context c = h.list.getContext();
+            for (int i = 0; i < next.metas.size() && i < 8; i++) Ui.preloadPoster(c, next.metas.get(i));
+        }
+
         private void setListHeight(RH h, int dp) {
             ViewGroup.LayoutParams lp = h.list.getLayoutParams();
             int px = Ui.dp(h.list.getContext(), dp);
@@ -689,6 +701,7 @@ public class TvCatalogActivity extends TvBase {
                 return;
             }
             setListHeight(h, PosterAdapter.BANNER_H + 14); // a fileira ganha altura para o banner maior
+            prefetchBelow(h);
             final int tok = ++h.token;
             List<String> parts = new ArrayList<>();
             parts.add("series".equals(item.optString("type")) ? "Série" : "Filme");

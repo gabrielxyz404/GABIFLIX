@@ -110,7 +110,7 @@ final class Services {
     }
 
     private static Section cont() {
-        Section c = new Section("Continuar assistindo");
+        Section c = new Section("Continuar a ver");
         c.cont = true;
         return c;
     }

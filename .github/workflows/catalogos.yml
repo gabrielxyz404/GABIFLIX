@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - tools/build-catalogs.mjs
+      - tools/build-search-index.mjs
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -28,6 +29,8 @@ jobs:
           node-version: 20
       - name: Buscar catálogos do Brasil e de Portugal
         run: node tools/build-catalogs.mjs
+      - name: Índice de pesquisa (nomes em português)
+        run: node tools/build-search-index.mjs
       - name: Salvar no repositório
         run: |
           git config user.name "gabiflix-bot"

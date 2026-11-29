@@ -1,0 +1,184 @@
+name: Polimento (testes JVM, site em vários tamanhos, TV antes/depois)
+
+# Provas da auditoria de polimento. Nunca publica o app. Dispara ao enviar um branch chamado polimento-run-<nome>;
+# os resultados vão para os branches polimento-out-<nome>-<parte> (as artefactos de Actions não passam no proxy).
+on:
+  push:
+    branches: ['polimento-run-**']
+
+permissions:
+  contents: write
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM e APK
+        env:
+          GABIFLIX_ABIS: x86_64
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee test.log
+          gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
+      - name: Resultados dos testes
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp test.log build.log /tmp/out/ 2>/dev/null || true
+          python3 - <<'PY' > /tmp/out/resumo-testes.txt
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          for p in glob.glob('android/app/build/test-results/testReleaseUnitTest/*.xml'):
+              r = ET.parse(p).getroot()
+              t += int(r.get('tests', 0)); f += int(r.get('failures', 0)); e += int(r.get('errors', 0)); s += int(r.get('skipped', 0))
+              for c in r.findall('testcase'):
+                  if c.find('failure') is not None or c.find('error') is not None: print('FALHOU', r.get('name'), c.get('name'))
+          print('testes', t, 'falhas', f, 'erros', e, 'saltados', s)
+          PY
+          cat /tmp/out/resumo-testes.txt
+          cp android/app/build/test-results/testReleaseUnitTest/*LocalSearch*.xml /tmp/out/ 2>/dev/null || true
+      - name: Guardar
+        if: always()
+        run: |
+          cd /tmp/out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:polimento-out-${{ github.ref_name }}-jvm
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ferramentas
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.versao == 'antes' && 'main' || github.sha }}
+          path: appsrc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Servir o site (com compressão, como o GitHub Pages)
+        run: |
+          cat > /tmp/serve.py <<'PY'
+          import http.server, gzip, io, os, sys
+          class H(http.server.SimpleHTTPRequestHandler):
+              def do_GET(self):
+                  p = self.translate_path(self.path.split('?')[0])
+                  if os.path.isfile(p) and p.endswith(('.js', '.css', '.json', '.html', '.svg')) and 'gzip' in self.headers.get('Accept-Encoding', ''):
+                      d = gzip.compress(open(p, 'rb').read(), 6)
+                      self.send_response(200); self.send_header('Content-Type', self.guess_type(p)); self.send_header('Content-Encoding', 'gzip'); self.send_header('Content-Length', str(len(d))); self.send_header('Cache-Control', 'max-age=600'); self.end_headers(); self.wfile.write(d)
+                  else: super().do_GET()
+              def log_message(self, *a): pass
+          http.server.ThreadingHTTPServer(('0.0.0.0', 8099), H).serve_forever()
+          PY
+          cd appsrc && nohup python3 /tmp/serve.py >/tmp/srv.log 2>&1 &
+          sleep 2; curl -sI http://localhost:8099/index.html | head -1
+      - name: Sonda de imagens (tamanhos que existem)
+        if: matrix.versao == 'depois'
+        run: |
+          mkdir -p /tmp/out
+          for u in https://images.justwatch.com/poster/358171700/s332/img https://images.justwatch.com/poster/358171700/s592/img https://images.justwatch.com/poster/358171700/s718/img https://images.justwatch.com/poster/358171700/s1440/img https://images.justwatch.com/backdrop/350243370/s1440/img https://images.justwatch.com/backdrop/350243370/s640/img https://images.metahub.space/poster/medium/tt0816692/img https://images.metahub.space/poster/large/tt0816692/img https://images.metahub.space/background/medium/tt0816692/img https://images.metahub.space/background/large/tt0816692/img; do
+            curl -s -o /tmp/i.bin -w "$u %{http_code} %{size_download} bytes " "$u" >> /tmp/out/sonda-imagens.txt; python3 - <<'PY' >> /tmp/out/sonda-imagens.txt
+          import struct
+          d = open('/tmp/i.bin', 'rb').read()
+          def size(d):
+              if d[:8] == b'\x89PNG\r\n\x1a\n': return struct.unpack('>II', d[16:24])
+              if d[:2] == b'\xff\xd8':
+                  i = 2
+                  while i < len(d):
+                      if d[i] != 0xFF: i += 1; continue
+                      m = d[i+1]
+                      if m in (0xC0, 0xC1, 0xC2): h, w = struct.unpack('>HH', d[i+5:i+9]); return (w, h)
+                      i += 2 + struct.unpack('>H', d[i+2:i+4])[0]
+              if d[:4] == b'RIFF' and d[8:12] == b'WEBP':
+                  if d[12:16] == b'VP8 ': w, h = struct.unpack('<HH', d[26:30]); return (w & 0x3fff, h & 0x3fff)
+                  if d[12:16] == b'VP8L': b = struct.unpack('<I', d[21:25])[0]; return ((b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1)
+              return None
+          print(size(d))
+          PY
+          done
+          cat /tmp/out/sonda-imagens.txt
+      - name: Rastreio das telas (celular e Mac)
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+          BASE: http://localhost:8099/index.html
+          OUT: /tmp/out
+          LABEL: ${{ matrix.versao }}
+        run: |
+          mkdir -p /tmp/out
+          node ferramentas/tools/polimento/web-crawl.js
+      - name: Guardar
+        if: always()
+        run: |
+          cd /tmp/out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:polimento-out-${{ github.ref_name }}-web-${{ matrix.versao }}
+
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: antes
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APKs antes e depois (x86)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          gradle -p antes/android assembleRelease --no-daemon -q
+          gradle -p android assembleRelease --no-daemon -q
+          mkdir -p /tmp/apk && cp antes/android/app/build/outputs/apk/release/app-release.apk /tmp/apk/antes.apk && cp android/app/build/outputs/apk/release/app-release.apk /tmp/apk/depois.apk
+      - name: "Servir o site da versão (para a TV, com os dados e o índice de pesquisa deste commit)"
+        run: |
+          nohup python3 -m http.server 8099 --bind 0.0.0.0 >/tmp/srv.log 2>&1 &
+          sleep 2; curl -sI http://localhost:8099/data/search-index.json | head -1
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV (as duas versões no mesmo)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/polimento/tv-polimento.sh /tmp/apk/antes.apk /tmp/apk/depois.apk 2 http://10.0.2.2:8099/
+      - name: Publicar
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:polimento-out-${{ github.ref_name }}-tv
