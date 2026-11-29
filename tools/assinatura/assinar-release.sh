@@ -14,7 +14,7 @@ NOVO="${GF_ESPERADO_NOVO:-$FRAMEPLAY_CERT_NOVO_SHA256}"
 ANTIGO="${GF_ESPERADO_ANTIGO:-$FRAMEPLAY_CERT_ANTIGO_SHA256}"
 "$HERE/apksigner.sh" sign --ks "$KS" --ks-key-alias gabiflix --ks-pass env:GABIFLIX_KEYSTORE_PASSWORD --key-pass env:GABIFLIX_KEYSTORE_PASSWORD \
   --lineage "$LIN" --min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true --out "$OUT" "$IN"
-V=$("$HERE/apksigner.sh" verify --verbose --print-certs "$OUT")
+V=$("$HERE/apksigner.sh" verify --min-sdk-version 28 --verbose --print-certs "$OUT")
 echo "$V" | grep -E "Verifies|Verified using|certificate SHA-256|rotation" || true
 echo "$V" | grep -q "^Verifies" || { echo "::error::o APK assinado não verifica"; exit 1; }
 echo "$V" | grep -q "v3 scheme (APK Signature Scheme v3): true" || { echo "::error::falta a assinatura v3"; exit 1; }
