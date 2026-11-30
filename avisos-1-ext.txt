@@ -1,0 +1,13 @@
+1796039471.79502 sincronização: toque #1 faixa=2 atraso=0 ms (sempre analisa de novo; limite 300 s)
+1796039471.800782 AUDIOSYNC GATILHO motivo=botão-sincronizar legenda=82cc05e3c80|http://127.0.0.1:11470/sub25.srt#raw decisão=análise (o botão ignora o resultado guardado: sempre analisa de novo) [análises=1 sem_confiança=0 estado=nova]
+1796039476.640304 AUDIOSYNC botão: aceita z=12.0 janelas=3/3 escala=1.04271 deslocamento=-3847 ms (deriva provada pelas janelas) | vad=silero janelas=4 captura=4076 ms vad=1679 ms (cpu 1503) solve=0 ms (cpu -137) cpu_thread=1382 ms total=4840 ms leitura_estima
+1796039476.6417441 sincronização: resultado=sincronizada motivo=áudio aceita z=12.0 janelas=3/3 escala=1.04271 deslocamento=-3847 ms (deriva provada pelas janelas) em 4 s
+1796039476.6420841 AVISO na tela: Legenda sincronizada (+9,2 s) — velocidade corrigida (25/23.976)
+1796039478.299694 AUDIOSYNC GATILHO motivo=botão-adotar-resultado legenda=82cc05e3c80|http://127.0.0.1:11470/sub25.srt#raw decisão=sem análise (só lê a marca que o botão guardou) [análises=1 sem_confiança=0 estado=nova]
+1796039537.349966 sincronização: toque #2 faixa=2 atraso=205910 ms (sempre analisa de novo; limite 300 s)
+1796039537.351248 AUDIOSYNC GATILHO motivo=botão-sincronizar legenda=82cc05e3c80|http://127.0.0.1:11470/sub25.srt#raw decisão=análise (o botão ignora o resultado guardado: sempre analisa de novo) [análises=2 sem_confiança=0 estado=confiante]
+1796039540.350111 AVISO na tela: Já estou a sincronizar… 3 s (janela 4 de 6)
+1796039552.641109 AUDIOSYNC botão: recusada z=16.0 janelas=7/8 (escala fora das razões de fps conhecidas;) | vad=silero janelas=8 captura=7969 ms vad=2677 ms (cpu 2640) solve=0 ms (cpu 3380) cpu_thread=6043 ms total=15282 ms leitura_estimada=3 MB rss=216->231 
+1796039552.64264 sincronização: resultado=nao_confirmou motivo=sem referência de tempo | áudio: recusada z=16.0 janelas=7/8 (escala fora das razões de fps conhecidas;) | Sem confiança: o áudio não confirma esta legenda (pode ser de outra versão do filme). em 1
+1796039552.642994 AVISO na tela: Não consegui confirmar pelo áudio — ajusta à mão
+1796039554.337463 AUDIOSYNC GATILHO motivo=botão-adotar-resultado legenda=82cc05e3c80|http://127.0.0.1:11470/sub25.srt#raw decisão=sem análise (só lê a marca que o botão guardou) [análises=2 sem_confiança=0 estado=nova]
