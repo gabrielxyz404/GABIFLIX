@@ -146,7 +146,7 @@ async function volta(browser, name, P, mode, log) {
   if (user || MOCK) await routeApi(ctx, state);
   if (MOCK) await routeCinemeta(ctx);
   const page = await ctx.newPage();
-  const L = { name, console: [], pageerrors: [], sameOriginFail: [], hosts: {}, hostUrls: {}, thirdFail: {}, embedBlocked: [], routes: {}, problems: [] };
+  const L = { name, console: [], pageerrors: [], sameOriginFail: [], hosts: {}, hostUrls: {}, thirdFail: {}, embedBlocked: [], ytEmbed: [], routes: {}, problems: [] };
   page.on('console', m => {
     if (m.type() !== 'error') return;
     const t = m.text();
@@ -156,7 +156,7 @@ async function volta(browser, name, P, mode, log) {
   });
   page.on('pageerror', e => L.pageerrors.push(String(e).slice(0, 240) + ' @' + (page.url().split('#')[1] || '')));
   page.on('request', r => { if (URL_BAD.test(r.url())) L.problems.push('pedido proibido: ' + r.url().slice(0, 120)); try { const h = new URL(r.url()).hostname; L.hosts[h] = (L.hosts[h] || 0) + 1; (L.hostUrls[h] = L.hostUrls[h] || []).length < 3 && L.hostUrls[h].push(r.url().slice(0, 140) + ' @' + (page.url().split('#')[1] || '')); } catch (e) {} });
-  page.on('response', r => { const u = r.url(); if (r.status() < 400) return; if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push(r.status() + ' ' + u.slice(0, 120)); else { try { const h = new URL(u).hostname; (L.thirdFail[h] = L.thirdFail[h] || []).length < 2 && L.thirdFail[h].push(r.status() + ' ' + u.slice(0, 100)); } catch (e) {} } });
+  page.on('response', r => { const u = r.url(); if (/^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(u)) L.ytEmbed.push(r.status()); if (r.status() < 400) return; if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push(r.status() + ' ' + u.slice(0, 120)); else { try { const h = new URL(u).hostname; (L.thirdFail[h] = L.thirdFail[h] || []).length < 2 && L.thirdFail[h].push(r.status() + ' ' + u.slice(0, 100)); } catch (e) {} } });
   page.on('requestfailed', r => { const u = r.url(); if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push('FAIL ' + u.slice(0, 120)); });
 
   await page.goto(BASE, { waitUntil: 'load' });
@@ -203,7 +203,6 @@ async function volta(browser, name, P, mode, log) {
   // trailer: abre o Trailer de alguns filmes (há vídeos do YouTube que o dono não deixa incorporar); basta um tocar pelo youtube-nocookie.com
   if (process.env.TRAILER !== '0') {
     L.trailers = [];
-    let ok = false;
     for (const id of TRAILER_IDS) {
       await page.evaluate(x => { location.hash = x; }, '#/detail/movie/' + id); await sleep(6000);
       const before = L.embedBlocked.length;
@@ -214,11 +213,14 @@ async function volta(browser, name, P, mode, log) {
       const nocookie = ifr.some(s => /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(s));
       const youtubeDireto = ifr.some(s => /^https:\/\/www\.youtube\.com\/embed\//.test(s));
       const blocked = L.embedBlocked.length > before;
-      L.trailers.push({ id, clicked: true, nocookie, youtubeDireto, blocked, iframe: (ifr[0] || '').slice(0, 90) });
+      const embedOk = L.ytEmbed.some(c => c === 200);
+      L.trailers.push({ id, clicked: true, nocookie, youtubeDireto, embedOk, blocked, iframe: (ifr[0] || '').slice(0, 90) });
       if (youtubeDireto) L.problems.push('trailer ' + id + ': iframe do youtube.com em vez do youtube-nocookie.com');
-      if (nocookie && !blocked) { ok = true; await snap('player-trailer'); break; }
+      // "tocou" = o iframe do youtube-nocookie.com carregou (200) e a API do YouTube respondeu; "blocked" = o próprio YouTube recusou a incorporação daquele vídeo
+      // (acontece também antes desta mudança, com o youtube.com, nas máquinas do CI): fica registado e o primeiro que não for recusado fecha o teste
+      if (nocookie && embedOk) { L.trailerOk = id; if (!blocked) { L.trailerPlays = id; await snap('player-trailer'); break; } }
     }
-    if (!ok) L.problems.push('trailer: nenhum dos filmes tocou pelo youtube-nocookie.com (' + JSON.stringify(L.trailers) + ')');
+    if (!L.trailerOk) L.problems.push('trailer: nenhum iframe youtube-nocookie.com carregou (' + JSON.stringify(L.trailers) + ')');
   }
   // anfitriões pedidos
   Object.keys(L.hosts).forEach(h => { if (HOST_BAD.test(h) && !((L.hostUrls[h] || []).length && (L.hostUrls[h] || []).every(u => /^https:\/\/www\.strem\.io\/images\//.test(u)))) L.problems.push('pedido a ' + h + ' (x' + L.hosts[h] + ') ex.: ' + (L.hostUrls[h] || []).join(' ; ')); });
@@ -263,7 +265,7 @@ async function semDados(browser, P, log) {
 }
 
 (async () => {
-  const launch = { args: ['--no-sandbox'] }; if (CHROME) launch.executablePath = CHROME;
+  const launch = { args: ENGINE === 'chromium' ? ['--no-sandbox'] : [] }; if (CHROME) launch.executablePath = CHROME;
   const browser = await pw[ENGINE].launch(launch);
   const names = ONLY.length ? ONLY : Object.keys(PROFILES);
   const summary = []; let bad = 0;
