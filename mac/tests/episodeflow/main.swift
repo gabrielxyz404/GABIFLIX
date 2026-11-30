@@ -104,15 +104,15 @@ check("áudio: sigla", EpisodeFlow.pickAudioByPreference(wanted: "por", names: n
 check("áudio: nenhum", EpisodeFlow.pickAudioByPreference(wanted: "Track 9 - [Klingon]", names: names), nil)
 
 
-// ---- fonte morta de vez (LinkProbe) ----
-check("sonda: 403 morto", LinkProbe.classify(status: 403, errorCode: nil), .dead("HTTP 403"))
-check("sonda: 404 morto", LinkProbe.classify(status: 404, errorCode: nil), .dead("HTTP 404"))
-check("sonda: 503 morto", LinkProbe.classify(status: 503, errorCode: nil), .dead("HTTP 503"))
-check("sonda: 429 não é morto", LinkProbe.classify(status: 429, errorCode: nil), .unknown)
-check("sonda: 206 vivo", LinkProbe.classify(status: 206, errorCode: nil), .alive)
-check("sonda: recusada morta", LinkProbe.classify(status: nil, errorCode: NSURLErrorCannotConnectToHost), .dead("ligação recusada"))
-check("sonda: DNS morto", LinkProbe.classify(status: nil, errorCode: NSURLErrorDNSLookupFailed), .dead("nome não existe"))
-check("sonda: tempo esgotado = desconhecido (escada normal)", LinkProbe.classify(status: nil, errorCode: NSURLErrorTimedOut), .unknown)
-check("sonda: outro erro = desconhecido", LinkProbe.classify(status: nil, errorCode: NSURLErrorNetworkConnectionLost), .unknown)
+// ---- fonte morta de vez (DeadLinkProbe) ----
+check("sonda: 403 morto", DeadLinkProbe.classify(status: 403, errorCode: nil), .dead("HTTP 403"))
+check("sonda: 404 morto", DeadLinkProbe.classify(status: 404, errorCode: nil), .dead("HTTP 404"))
+check("sonda: 503 morto", DeadLinkProbe.classify(status: 503, errorCode: nil), .dead("HTTP 503"))
+check("sonda: 429 não é morto", DeadLinkProbe.classify(status: 429, errorCode: nil), .unknown)
+check("sonda: 206 vivo", DeadLinkProbe.classify(status: 206, errorCode: nil), .alive)
+check("sonda: recusada morta", DeadLinkProbe.classify(status: nil, errorCode: NSURLErrorCannotConnectToHost), .dead("ligação recusada"))
+check("sonda: DNS morto", DeadLinkProbe.classify(status: nil, errorCode: NSURLErrorDNSLookupFailed), .dead("nome não existe"))
+check("sonda: tempo esgotado = desconhecido (escada normal)", DeadLinkProbe.classify(status: nil, errorCode: NSURLErrorTimedOut), .unknown)
+check("sonda: outro erro = desconhecido", DeadLinkProbe.classify(status: nil, errorCode: NSURLErrorNetworkConnectionLost), .unknown)
 print(fails == 0 ? "TUDO OK" : "\(fails) FALHAS")
 exit(fails == 0 ? 0 : 1)

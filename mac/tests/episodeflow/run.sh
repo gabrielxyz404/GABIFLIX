@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${TMPDIR:-/tmp}/episodeflow-test"
-swiftc Sources/EpisodeFlow.swift Sources/LinkProbe.swift tests/episodeflow/main.swift -o "$OUT"
+swiftc Sources/EpisodeFlow.swift Sources/DeadLinkProbe.swift tests/episodeflow/main.swift -o "$OUT"
 "$OUT"
