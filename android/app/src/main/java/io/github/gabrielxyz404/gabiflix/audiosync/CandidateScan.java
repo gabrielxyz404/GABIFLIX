@@ -31,7 +31,7 @@ public final class CandidateScan {
         Row r = new Row(c);
         long t0 = System.nanoTime();
         r.result = AudioSyncSession.solveCached(c.cues, cached, durMs, P, 3);
-        if (r.result != null) r.decision = Decision.of(r.result, nowMs, currentDelay, P);
+        if (r.result != null) { r.decision = Decision.of(r.result, nowMs, currentDelay, P); Decision.quiet(r.decision, durMs, P); }
         r.ms = (System.nanoTime() - t0) / 1_000_000;
         return r;
     }

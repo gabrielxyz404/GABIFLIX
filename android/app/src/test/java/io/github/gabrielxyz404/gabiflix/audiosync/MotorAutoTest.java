@@ -142,4 +142,20 @@ public class MotorAutoTest {
         for (long[] m : more) for (long h : have) assertTrue(Math.abs(m[0] - h) >= 90000);
         assertNotNull(more[0]);
     }
+
+    @Test public void quietCorrectionBelowDeadbandEverywhereDoesNotMove() {
+        AudioAligner.Params P = new AudioAligner.Params();
+        Decision d = new Decision();
+        d.kind = Decision.FIX; d.scale = 0.999; d.offsetMs = 716; d.targetDelay = 700;
+        Decision.quiet(d, 1_500_000L, P);   // episódio de 25 min: a mudança vai de +716 ms a -784 ms, tudo abaixo da zona morta
+        assertEquals(Decision.OK, d.kind);
+        Decision e = new Decision();
+        e.kind = Decision.FIX; e.scale = 0.999; e.offsetMs = 716; e.targetDelay = 700;
+        Decision.quiet(e, 7_200_000L, P);   // filme de 2 h: no fim a mudança é de -6,5 s, aí a escala vale
+        assertEquals(Decision.FIX, e.kind);
+        Decision f = new Decision();
+        f.kind = Decision.FIX; f.scale = 1.0; f.offsetMs = 3000; f.targetDelay = 3000;
+        Decision.quiet(f, 5_400_000L, P);
+        assertEquals(Decision.FIX, f.kind);
+    }
 }

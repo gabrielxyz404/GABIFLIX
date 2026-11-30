@@ -18,6 +18,18 @@ struct AudioDecision {
         return "[" + sg.map { String(format: "[legenda>=%.1fs: k=%.5f off=%+.0fms]", Double($0.fromSubMs) / 1000.0, $0.scale, $0.offsetMs) }.joined(separator: ", ") + "]"
     }
 
+    /// Para o que vem da segunda tentativa e das outras candidatas (mais janelas, mais legendas testadas: mais chances de um acaso): uma correção que não muda NADA
+    /// perceptível em nenhum ponto do filme (|(escala-1)*t + deslocamento| abaixo da zona morta em [0, duração]) vale como "já está certa" e não mexe em nada.
+    static func quiet(_ d: inout AudioDecision, _ durMs: Int, _ P: AudioAligner.Params) {
+        guard d.kind == .fix, d.pieces == nil else { return }
+        let c0 = d.offsetMs, c1 = (d.scale - 1.0) * Double(durMs) + d.offsetMs
+        if max(abs(c0), abs(c1)) < P.deadbandMs {
+            d.kind = .ok
+            d.targetDelay = 0
+            d.note += " (a mudança fica abaixo de \(Int(P.deadbandMs)) ms em todo o filme: não mexo)"
+        }
+    }
+
     static func of(_ r: AudioResult, _ nowMs: Int, _ currentDelay: Int, _ P: AudioAligner.Params) -> AudioDecision {
         var o = AudioDecision()
         o.note = String(format: "%@ z=%.1f janelas=%d/%d%@", r.accepted ? "aceita" : "recusada", r.z, r.winsAgree, r.winsValid,
@@ -127,7 +139,7 @@ enum AudioCandidateScan {
         var r = Row(cand: c)
         let t0 = Int(DispatchTime.now().uptimeNanoseconds / 1_000_000)
         r.result = AudioSyncSession.solveCached(c.cues, cached, durMs, P, 3)
-        if let res = r.result { r.decision = AudioDecision.of(res, nowMs, currentDelay, P) }
+        if let res = r.result { var d = AudioDecision.of(res, nowMs, currentDelay, P); AudioDecision.quiet(&d, durMs, P); r.decision = d }
         r.ms = Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) - t0
         return r
     }

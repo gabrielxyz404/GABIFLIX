@@ -55,6 +55,20 @@ public final class Decision {
         return o;
     }
 
+    /**
+     * Para o que vem da segunda tentativa e das outras candidatas (mais janelas, mais legendas testadas: mais chances de um acaso): uma correção que não muda NADA
+     * perceptível em nenhum ponto do filme (|(escala-1)*t + deslocamento| abaixo da zona morta em [0, duração]) vale como "já está certa" e não mexe em nada.
+     */
+    public static void quiet(Decision d, long durMs, AudioAligner.Params P) {
+        if (d == null || d.kind != FIX || d.pieces != null) return;
+        double c0 = d.offsetMs, c1 = (d.scale - 1.0) * durMs + d.offsetMs;
+        if (Math.max(Math.abs(c0), Math.abs(c1)) < P.deadbandMs) {
+            d.kind = OK;
+            d.targetDelay = 0;
+            d.note += " (a mudança fica abaixo de " + P.deadbandMs + " ms em todo o filme: não mexo)";
+        }
+    }
+
     /** reescreve o tempo de uma fala da legenda pelo ajuste por partes (pieces) */
     public static long retime(Segment[] pieces, long subMs) {
         Segment cur = pieces[0];
