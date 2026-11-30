@@ -13,8 +13,8 @@ import java.net.UnknownHostException;
  * rota ou nome que não existe. Pedido de 1 byte (Range 0-0), nada é descarregado. Tempo esgotado ou outro erro = DESCONHECIDO: aí fica a escada
  * de recuperação de sempre (retomar, pedir a posição, refazer), que serve para links lentos, pendurados ou em apagão. Sempre fora da thread da tela.
  */
-final class LinkProbe {
-    private LinkProbe() {}
+final class DeadLinkProbe {
+    private DeadLinkProbe() {}
 
     enum R { DEAD, ALIVE, UNKNOWN }
 

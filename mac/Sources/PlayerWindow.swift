@@ -875,7 +875,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         probing = true
         let u = url, tAt = lastTime
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            let r = LinkProbe.check(u)
+            let r = DeadLinkProbe.check(u)
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.probing = false
@@ -893,10 +893,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         notice("Ligação caída: a renovar…", seconds: 2)
         DispatchQueue.global(qos: .utility).async { [weak self] in
             var fresh = self?.flow.refreshedUrl()
-            if let f = fresh, let u = URL(string: f), case .dead = LinkProbe.check(u) { fresh = nil }
+            if let f = fresh, let u = URL(string: f), case .dead = DeadLinkProbe.check(u) { fresh = nil }
+            let newLink = fresh
             DispatchQueue.main.async {
                 guard let self = self, !self.finished, !self.advancing else { return }
-                if let f = fresh, let u = URL(string: f) {
+                if let f = newLink, let u = URL(string: f) {
                     self.url = u
                     self.notice("Ligação renovada ✓", seconds: 2)
                     self.rebuilding = false

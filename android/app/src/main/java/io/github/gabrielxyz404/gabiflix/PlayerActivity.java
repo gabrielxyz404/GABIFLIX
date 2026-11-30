@@ -917,10 +917,10 @@ public class PlayerActivity extends Activity {
         final long tAt = player == null ? 0 : player.getTime();
         Thread th = new Thread(() -> {
             final StringBuilder why = new StringBuilder();
-            final LinkProbe.R r = LinkProbe.check(u, 3000, why);
+            final DeadLinkProbe.R r = DeadLinkProbe.check(u, 3000, why);
             ui.post(() -> {
                 probing = false;
-                if (destroyed || gaveUpShown || player == null || r != LinkProbe.R.DEAD) return;
+                if (destroyed || gaveUpShown || player == null || r != DeadLinkProbe.R.DEAD) return;
                 long t2 = player.getTime();
                 if (t2 > tAt + 1500 && player.isPlaying()) return;   // voltou a andar sozinho
                 deadSource(posMs, why.toString());
@@ -939,7 +939,7 @@ public class PlayerActivity extends Activity {
         Thread th = new Thread(() -> {
             String fresh = null;
             try { fresh = flow.renewNow(); } catch (Throwable t) { glog("recuperação: renovar: " + t); }
-            if (fresh != null && LinkProbe.check(fresh, 3000, null) == LinkProbe.R.DEAD) fresh = null;
+            if (fresh != null && DeadLinkProbe.check(fresh, 3000, null) == DeadLinkProbe.R.DEAD) fresh = null;
             final String f = fresh;
             ui.post(() -> {
                 if (destroyed || gaveUpShown) return;
