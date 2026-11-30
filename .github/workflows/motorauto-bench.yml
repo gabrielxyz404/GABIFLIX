@@ -1,0 +1,107 @@
+name: Bancada do motor automatico
+
+# Compara origin/main (motor de hoje), o "antigo" (so a legenda ativa, sem por partes) e o "novo" (ouvir uma vez e testar todas as candidatas PT, por partes,
+# segunda tentativa) sobre uma amostra de titulos legais (mesmo catalogo da bancada 300). NAO publica o app. Resultados no ramo motorauto-bench-out.
+on:
+  push:
+    branches: [run-motorauto-bench]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  D: android/app/src/main/java/io/github/gabrielxyz404/gabiflix
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.c.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          set -a; . tools/bench300/auto.conf; set +a
+          python3 -c "import json,os; print('shards='+json.dumps(list(range(int(os.environ['NSHARDS'])))))" >> $GITHUB_OUTPUT
+          cat tools/bench300/auto.conf
+
+  shards:
+    needs: config
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: ${{ fromJson(needs.config.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: fab708b84f430bb3106d6237b4585854f4c7748a
+          path: motor-main
+      - uses: actions/checkout@v4
+        with:
+          ref: ba9c869e2d1f36072aee4756b0322e3ace62c6a7
+          path: motor-new
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          curl -fsSL -o /tmp/alass https://github.com/kaegi/alass/releases/download/v2.0.0/alass-linux64 && chmod +x /tmp/alass
+          pip install -q "numpy<2" "setuptools<81" webrtcvad-wheels ffsubsync 2>&1 | tail -2
+          echo "main=$(git -C motor-main rev-parse --short HEAD) novo=$(git -C motor-new rev-parse --short HEAD)" | tee versoes.txt
+      - name: Compilar
+        run: |
+          mkdir -p /tmp/cm /tmp/cn
+          javac -nowarn -d /tmp/cm motor-main/$D/audiosync/*.java motor-main/$D/SubtitleText.java tools/bench300/Bench300.java tools/bench300/FlowNew.java tools/bench300/SubFmt.java
+          javac -nowarn -d /tmp/cn motor-new/$D/audiosync/*.java motor-new/$D/SubtitleText.java tools/bench300/Bench300.java tools/bench300/FlowNew.java tools/bench300/BenchAuto.java
+      - name: Cobrir os titulos do shard
+        run: |
+          set -a; . tools/bench300/auto.conf; set +a
+          mkdir -p res /tmp/w
+          python3 tools/bench300/shard_auto.py tools/bench300/catalog.json ${{ matrix.shard }} $NSHARDS res /tmp/w --cp-main /tmp/cm --cp-new /tmp/cn \
+            --weights motor-main/android/app/src/main/assets/silero_v5_16k.bin --alass /tmp/alass --alvo-antigos ${ALVO_ANTIGOS:-140} --alvo-tv ${ALVO_TV:-40} --alvo-novos ${ALVO_NOVOS:-120} \
+            --minutos ${MINUTOS:-300} --ffs 1 --max-titulos ${MAXTIT:-0} 2>&1 | tee res/shard.log | grep -v -E "^(  curl|JAVA_TOOL)" | tail -300
+          cp versoes.txt res/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.shard }}
+          path: res
+          retention-days: 10
+
+  resumo:
+    needs: [config, shards]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: arts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resumo
+        run: |
+          mkdir -p out
+          python3 tools/bench300/aggregate_auto.py arts out
+          head -c 60000 out/resumo-motorauto.md >> $GITHUB_STEP_SUMMARY || true
+          mkdir -p out/brutos && cp -r arts/*/ out/brutos/ 2>/dev/null || true
+          find out/brutos -name "*.bin" -delete -o -name "*.wav" -delete
+          du -sh out
+      - name: Publicar
+        if: always()
+        run: |
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm "motorauto bench run ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-bench-out
