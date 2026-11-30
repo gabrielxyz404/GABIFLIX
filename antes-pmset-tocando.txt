@@ -1,0 +1,30 @@
+2026-11-30 01:56:24 +0000 
+Assertion status system-wide:
+   BackgroundTask                 0
+   PreventDiskIdle                1
+   ApplePushServiceTask           0
+   UserIsActive                   1
+   PreventUserIdleDisplaySleep    1
+   PreventSystemSleep             0
+   ExternalMedia                  0
+   PreventUserIdleSystemSleep     1
+   NetworkClientActive            1
+Listed by owning process:
+   pid 288(addonsd): [0x000000170001801c] 00:16:00 PreventUserIdleSystemSleep named: "Anka sleeplessness"  
+   pid 288(addonsd): [0x000000170005801b] 00:16:00 NoDisplaySleepAssertion named: "Anka sleeplessness"  
+   pid 288(addonsd): [0x00000017000f801d] 00:16:00 PreventDiskIdle named: "Anka sleeplessness"  
+   pid 288(addonsd): [0x000000170011801e] 00:16:00 NetworkClientActive named: "Anka sleeplessness"  
+   pid 190(coreaudiod): [0x000003d000018176] 00:00:06 PreventUserIdleSystemSleep named: "com.apple.audio.NullAudioDevice_UID.context.preventuseridlesleep"  
+	Created for PID: 11437. 
+	Resources: audio-in audio-out NullAudioDevice_UID 
+   pid 190(coreaudiod): [0x000003ca0001817e] 00:00:12 PreventUserIdleSystemSleep named: "com.apple.audio.NullAudioDevice_UID.context.preventuseridlesleep"  
+	Created for PID: 11444. 
+	Resources: audio-in audio-out NullAudioDevice_UID 
+   pid 155(WindowServer): [0x0000001d00098021] 00:00:05 UserIsActive named: "com.apple.iohideventsystem.queue.tickle.nxevent service:IOHIDSystem pid:11437 process:FramePlay"  
+Kernel Assertions: 0x4=USB
+   id=501  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.07b00000 owner=IOUSBHostDevice
+   id=502  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.07d00000 owner=IOUSBHostDevice
+   id=503  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.07c00000 owner=IOUSBHostDevice
+   id=504  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.07900000 owner=vCommunicator
+   id=505  level=255 0x4=USB creat= description=com.apple.usb.externaldevice.07a00000 owner=IOUSBHostDevice
+Idle sleep preventers: IODisplayWrangler
