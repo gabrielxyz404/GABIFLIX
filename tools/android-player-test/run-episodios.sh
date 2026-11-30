@@ -116,20 +116,22 @@ finish_case E
 # ---------- F) fonte morta de vez a meio: reserva ----------
 FAILAT=8000000 start_server; open_ep morre.mp4 series ttep01:1:1 1
 t0=$(date +%s)
-if waitlog "fonte de reserva: trocando" 170; then say "F: trocou de fonte depois de $(( $(date +%s) - t0 )) s: SIM ($(glog | grep 'fonte de reserva: trocando' | tail -1 | sed 's/.*fonte/fonte/'))"; else say "F: trocou de fonte: NAO"; fi
+if waitlog "fonte de reserva: trocando" 120; then say "F: trocou de fonte depois de $(( $(date +%s) - t0 )) s: SIM ($(glog | grep 'fonte de reserva: trocando' | tail -1 | sed 's/.*fonte/fonte/'))"; else say "F: trocou de fonte: NAO"; fi
 sleep 20; snap F-depois
 say "F: desistiu antes de trocar: $(glog | grep 'recuperação: desistiu' | tail -1 | sed 's/.*recuperação/recuperação/')"
 say "F: servidor: $(grep -E 'FALHA|ep1-b' /tmp/ep.log | head -4 | tr '\n' '|')"
 say "F: posição depois da troca: $(glog | grep -E 'pos [0-9]+ spu' | tail -1 | sed 's/.* pos/pos/'); aviso: $(glog | grep 'Fonte trocada' | tail -1 | sed 's/.*AVISO/AVISO/')"
 say "F: trocas (máx 3): $(has 'fonte de reserva: trocando')  fatais=$(fatais)"
+adb logcat -v epoch -d | grep GabiFlixPlayer > $OUT/gl-F-$P.txt; say "F: tempo da fonte morta até voltar a tocar (alvo <= 45 s): $(python3 tools/player/ttr.py $OUT/gl-F-$P.txt 'fonte de reserva: trocando')"
 finish_case F
 
 # ---------- G) link expirado a meio: o addon dá o link novo ----------
 FAILAT=8000000 start_server; open_ep "expira.mp4?t=1" series ttep01:1:1 1
 t0=$(date +%s)
-if waitlog "o addon deu um link novo" 150; then say "G: link renovado pelo addon depois de $(( $(date +%s) - t0 )) s: SIM"; else say "G: link renovado: NAO"; fi
+if waitlog "o addon deu um link novo" 120; then say "G: link renovado pelo addon depois de $(( $(date +%s) - t0 )) s: SIM"; else say "G: link renovado: NAO"; fi
 sleep 20; snap G-depois
 say "G: servidor: $(grep -E 'FALHA|expira' /tmp/ep.log | head -5 | tr '\n' '|')"
+adb logcat -v epoch -d | grep GabiFlixPlayer > $OUT/gl-G-$P.txt; say "G: tempo do link expirado até voltar a tocar (alvo <= 45 s): $(python3 tools/player/ttr.py $OUT/gl-G-$P.txt 'o addon deu um link novo')"
 say "G: posição: $(glog | grep -E 'pos [0-9]+ spu' | tail -1 | sed 's/.* pos/pos/'); trocou de fonte: $(has 'fonte de reserva: trocando') (0 = correto)"
 finish_case G
 

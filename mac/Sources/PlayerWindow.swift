@@ -826,7 +826,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         var seen = state
         if state == .paused && !userPaused {
             if pausedOddSince == nil { pausedOddSince = now }
-            if let p0 = pausedOddSince, now.timeIntervalSince(p0) > 6 { seen = .buffering }
+            if let p0 = pausedOddSince, now.timeIntervalSince(p0) > 3 { seen = .buffering }
         } else { pausedOddSince = nil }
         let act = watchdog.observe(now: now.timeIntervalSince1970, timeMs: t, lengthMs: len > 0 ? len : lastLength, state: PlayerWindowController.playState(seen),
                                    started: startedPlaying, userPaused: userPaused)
@@ -842,11 +842,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             log("recuperação 1/3: parado há \(Int(stalled)) s em \(t) ms (estado \(state.rawValue)) -> play")
             NSLog("FramePlay recuperação 1/3: retomar em %lld ms", t)
             player.play()
+            probeSource(posMs: t)
         case .reseek(let at):
             log("recuperação 2/3: parado há \(Int(stalled)) s em \(at) ms -> pedir de novo a posição (abre um pedido HTTP novo)")
             NSLog("FramePlay recuperação 2/3: seek em %lld ms", at)
             player.time = VLCTime(int: Int32(truncatingIfNeeded: at))
         case .rebuild(let why, let at):
+            probeSource(posMs: at)
             rebuild(why: why, at: at)
         case .giveUp(let why):
             log("recuperação: desisto (\(why))")
@@ -859,6 +861,51 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func savedOpenPosition() -> Int64 {
         let s = savedPosition()
         return s > 30000 ? s : 0
+    }
+
+    // ---- fonte morta de vez: renova o link uma vez e, se não der, passa logo à fonte de reserva (sem esperar a escada inteira) ----
+    private var probing = false
+    private var deadProbeAt = Date.distantPast
+    private var renewedAtGood: Int64 = -1_000_000
+
+    /** quando a reprodução pára: pergunta ao servidor (fora da thread principal) se o link está morto; só vale a pena havendo addons para renovar/trocar */
+    private func probeSource(posMs: Int64) {
+        guard !probing, !finished, !advancing, !flow.x.bases.isEmpty, flow.switches < PlayerFlow.maxSwitches, Date().timeIntervalSince(deadProbeAt) > 4 else { return }
+        deadProbeAt = Date()
+        probing = true
+        let u = url, tAt = lastTime
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let r = LinkProbe.check(u)
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.probing = false
+                guard !self.finished, !self.advancing, !self.switchingSource, case .dead(let why) = r else { return }
+                if self.lastTime > tAt + 1500 && self.player.isPlaying { return }   // voltou a andar sozinho
+                self.deadSource(posMs: posMs, why: why)
+            }
+        }
+    }
+
+    private func deadSource(posMs: Int64, why: String) {
+        log("recuperação: a fonte está morta (\(why)) em \(posMs) ms")
+        guard lastTime > renewedAtGood + 60_000 else { flowGiveUp(posMs: posMs) { [weak self] in self?.showFatal() }; return }
+        renewedAtGood = lastTime
+        notice("Ligação caída: a renovar…", seconds: 2)
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            var fresh = self?.flow.refreshedUrl()
+            if let f = fresh, let u = URL(string: f), case .dead = LinkProbe.check(u) { fresh = nil }
+            DispatchQueue.main.async {
+                guard let self = self, !self.finished, !self.advancing else { return }
+                if let f = fresh, let u = URL(string: f) {
+                    self.url = u
+                    self.notice("Ligação renovada ✓", seconds: 2)
+                    self.rebuilding = false
+                    self.rebuild(why: "link renovado", at: posMs)
+                } else {
+                    self.flowGiveUp(posMs: posMs) { [weak self] in self?.showFatal() }
+                }
+            }
+        }
     }
 
     /** Refaz a ligação: pára o VLC, abre um VLCMedia novo (ligação HTTP nova) já na mesma posição e repõe áudio, legendas e atraso. */

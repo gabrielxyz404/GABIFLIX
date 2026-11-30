@@ -271,6 +271,7 @@ final class PlayerFlow {
 
     /// o link do mesmo arquivo, renovado pelo addon (bloqueia até ~8 s: chamar fora da thread principal); nil = fica o mesmo
     func refreshedUrl() -> String? {
+        guard refreshes < PlayerFlow.maxRefresh else { return nil }
         refreshes += 1
         let found = SourceResolver.streams(bases: x.bases, type: isSeries ? "series" : "movie", videoId: videoId, total: 8)
         if let r = EpisodeFlow.refresh(cur: cur, cands: found), r.url != cur.url {
