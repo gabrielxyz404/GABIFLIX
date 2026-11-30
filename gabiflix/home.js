@@ -855,7 +855,7 @@
         window.gfGo('#/detail/' + encodeURIComponent(meta.type) + '/' + encodeURIComponent(meta.id));
     }
 
-    function posterEl(meta, wide, numbered) {
+    function posterEl(meta, numbered) {
         var b = el('button', 'gf-poster is-filled');
         b.type = 'button';
         b.setAttribute('aria-label', meta.name || 'Título');
@@ -873,7 +873,7 @@
         return b;
     }
 
-    function fillHero(hero, meta, s) {
+    function fillHero(hero, meta) {
         hero.innerHTML = '';
         if (meta) {
             var bg = el('img', 'gf-hero-bg');
@@ -924,7 +924,7 @@
         var sentinel = el('div', 'gf-grid-more');
         function more() {
             var frag = document.createDocumentFragment();
-            metas.slice(shown, shown + GRID_BATCH).forEach(function (m) { frag.appendChild(posterEl(m, false, sec.numbered)); });
+            metas.slice(shown, shown + GRID_BATCH).forEach(function (m) { frag.appendChild(posterEl(m, sec.numbered)); });
             shown = Math.min(metas.length, shown + GRID_BATCH);
             track.appendChild(frag);
             if (shown >= metas.length) { sentinel.remove(); if (io) io.disconnect(); }
@@ -968,7 +968,7 @@
                 var frag = document.createDocumentFragment();
                 metas.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && !m.order) m = Object.assign({}, m, { order: i + 1 });
-                    var p = posterEl(m, false, sec.numbered || sec.top10);
+                    var p = posterEl(m, sec.numbered || sec.top10);
                     if (sec.top10) {
                         // número grande ao lado da capa
                         var wrap = el('div', 'gf-top10-item');
@@ -1051,7 +1051,7 @@
 
     function continuePoster(item) {
         var meta = { id: item._id, type: item.type, name: item.name, poster: item.poster };
-        var b = posterEl(meta, false, false);
+        var b = posterEl(meta, false);
         var st = item.state || {};
         var pct = typeof item.progress === 'number' ? item.progress : (st.duration > 0 && st.timeOffset > 0 ? st.timeOffset / st.duration * 100 : 0);
         if (pct > 0) {
@@ -1225,7 +1225,7 @@
             var hero = null;
             if (currentTab === 'Início') {
                 hero = el('div', 'gf-hero');
-                fillHero(hero, null, s);
+                fillHero(hero, null);
                 body.appendChild(hero);
                 body.appendChild(renderContinue(s));
             }
@@ -1234,7 +1234,7 @@
                 body.appendChild(renderSection(sec, s, hero && function (m) {
                     if (heroDone) return;
                     if (m) heroDone = true;
-                    fillHero(hero, m, s);
+                    fillHero(hero, m);
                 }));
             });
         }
