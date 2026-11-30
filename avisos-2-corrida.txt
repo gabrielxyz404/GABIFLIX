@@ -1,0 +1,11 @@
+1796004137.446229 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=38aa1ba203e|http://127.0.0.1:11470/sub25.srt#raw decisão=avaliar (espera 3 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+1796004140.487166 AUDIOSYNC GATILHO motivo=início legenda=38aa1ba203e|http://127.0.0.1:11470/sub25.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+1796004148.7196631 AVISO na tela: Legenda a desviar — corrigi a velocidade
+1796004148.71994 AUDIOSYNC aplicado: atraso -3530 ms, escala 1.0427093760427095 (resultado confiante: não será reverificado)
+1796004149.989667 sincronização: toque #1 faixa=2 atraso=8470 ms (sempre analisa de novo; limite 300 s)
+1796004149.995479 AUDIOSYNC GATILHO motivo=botão-sincronizar legenda=38aa1ba203e|http://127.0.0.1:11470/sub25.srt#raw decisão=análise (o botão ignora o resultado guardado: sempre analisa de novo) [análises=2 sem_confiança=0 estado=confiante]
+1796004154.768713 AUDIOSYNC botão: aceita z=12.5 janelas=3/4 escala=1.04271 deslocamento=-3850 ms (deriva provada pelas janelas) | vad=silero janelas=4 captura=4105 ms vad=1376 ms (cpu 1339) solve=0 ms (cpu 179) cpu_thread=1546 ms total=4775 ms leitura_estimad
+1796004154.769682 sincronização: resultado=sincronizada motivo=áudio aceita z=12.5 janelas=3/4 escala=1.04271 deslocamento=-3850 ms (deriva provada pelas janelas) em 4 s
+1796004154.769777 AVISO na tela: Legenda sincronizada (+8,9 s) — velocidade corrigida (25/23.976)
+1796004156.462368 AUDIOSYNC GATILHO motivo=botão-adotar-resultado legenda=38aa1ba203e|http://127.0.0.1:11470/sub25.srt#raw decisão=sem análise (só lê a marca que o botão guardou) [análises=2 sem_confiança=0 estado=nova]
+1796004156.4627419 AUDIOSYNC GATILHO motivo=início legenda=38aa1ba203e|http://127.0.0.1:11470/sub25.srt#raw decisão=ignorado: resultado confiante guardado (fix, há 0 dias): sem captura e sem reverificação [análises=2 sem_confiança=0 estado=confiante]
