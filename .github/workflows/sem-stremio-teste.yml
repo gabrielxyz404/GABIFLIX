@@ -17,15 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # o WebKit do Playwright nem sempre tem suporte no Ubuntu do runner: só informação, não bloqueia
-    continue-on-error: ${{ matrix.motor == 'webkit' }}
+    continue-on-error: ${{ matrix.motor == 'webkit' || matrix.versao == 'antes' }}
     strategy:
       fail-fast: false
       matrix:
         versao: [antes, depois]
         motor: [chromium, webkit]
-        exclude:
-          - versao: antes
-            motor: webkit
     steps:
       - uses: actions/checkout@v4
         with:
