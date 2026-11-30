@@ -1,0 +1,37 @@
+name: Bancada do motor automatico - resumo parcial
+
+# Só o resumo (aggregate_auto.py) sobre os artefatos de uma corrida da bancada que ainda não terminou todos os shards.
+on:
+  push:
+    branches: [run-motorauto-bench-resumo]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  resumo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: arts
+          run-id: 46322201743
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resumo
+        run: |
+          mkdir -p out
+          python3 tools/bench300/aggregate_auto.py arts out
+          head -c 60000 out/resumo-motorauto.md >> $GITHUB_STEP_SUMMARY || true
+          mkdir -p out/brutos && cp -r arts/*/ out/brutos/ 2>/dev/null || true
+          find out/brutos -name "*.bin" -delete -o -name "*.wav" -delete
+          du -sh out
+      - name: Publicar
+        if: always()
+        run: |
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm "motorauto bench resumo parcial"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-bench-out-parcial
