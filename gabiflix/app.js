@@ -104,7 +104,7 @@
                 type: info.type, id: info.id, videoId: info.videoId, at: Date.now() }));
         } catch (e) {}
         // abre na hora: as legendas PT o próprio player busca enquanto o vídeo carrega
-        var timeout = new Promise(function (res) { setTimeout(function () { res(null); }, 1500); });
+        var timeout = new Promise(function (res) { setTimeout(function () { res(null); }, 400); });
         Promise.all([
             Promise.resolve(info.position > 0 ? info.position : startFor(info.id, info.videoId)).catch(function () { return 0; }),
             Promise.race([streamExtras(stream, info), timeout]).catch(function () { return null; })
