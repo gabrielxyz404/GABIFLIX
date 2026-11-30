@@ -6,7 +6,7 @@ name: Mac player - quedas de ligação e ecrã acordado (antes e depois, sem pub
 # Resultados nos branches mac-player-queda-out-antes e mac-player-queda-out-depois.
 on:
   push:
-    branches: [run-mac-player-queda]
+    branches: [run-motorauto-regr]
   workflow_dispatch:
 
 permissions:
@@ -91,4 +91,4 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm fotos
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:mac-player-queda-out-${{ matrix.versao }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-regr-mac-player-queda-out-${{ matrix.versao }}

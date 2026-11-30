@@ -7,7 +7,7 @@ name: Android player - quedas de ligação, ecrã acordado, controle remoto (ant
 # Resultados nos branches android-aud-out-<perfil>-<versao> e android-aud-out-jvm.
 on:
   push:
-    branches: [run-android-player]
+    branches: [run-motorauto-regr]
   workflow_dispatch:
 
 permissions:
@@ -48,7 +48,7 @@ jobs:
           cp android/app/build/test-results/testReleaseUnitTest/*.xml out/ 2>/dev/null || true
           cd out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:android-aud-out-jvm
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-regr-aud-out-jvm
 
   teste:
     runs-on: ubuntu-latest
@@ -127,4 +127,4 @@ jobs:
           cp /tmp/queda.out . 2>/dev/null || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:android-aud-out-${{ matrix.perfil }}-${{ matrix.versao }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-regr-aud-out-${{ matrix.perfil }}-${{ matrix.versao }}

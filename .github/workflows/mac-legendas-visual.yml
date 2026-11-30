@@ -5,7 +5,7 @@ name: Mac legendas visual (antes e depois, sem publicar)
 # Os PNGs vão para o branch mac-legendas-visual-out.
 on:
   push:
-    branches: [run-mac-legendas-visual]
+    branches: [run-motorauto-regr]
   workflow_dispatch:
 
 permissions:
@@ -114,4 +114,4 @@ jobs:
           cd out || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm "legendas ${{ matrix.versao }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:mac-legendas-visual-out-${{ matrix.versao }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-regr-mac-legendas-visual-out-${{ matrix.versao }}

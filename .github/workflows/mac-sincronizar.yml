@@ -6,7 +6,7 @@ name: Mac sincronizar (botão Sincronizar, sem publicar)
 # Nunca publica o app. Fotos e registros no branch mac-sincronizar-out-<versao>.
 on:
   push:
-    branches: [run-mac-sincronizar]
+    branches: [run-motorauto-regr]
   workflow_dispatch:
     inputs:
       real_report:
@@ -148,7 +148,7 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm fotos
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:mac-sincronizar-out-${{ matrix.versao }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-regr-mac-sincronizar-out-${{ matrix.versao }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
