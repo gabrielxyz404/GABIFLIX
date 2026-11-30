@@ -992,7 +992,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         for b in url.absoluteString.utf8 { h = (h &* 33) &+ UInt64(b) }
         return "fp-pos-\(h)"
     }
-    /** aberto pelo site: o ponto certo é o do Stremio; sem código do título, usa o último ponto guardado aqui */
+    /** aberto pelo site: o ponto certo é o da biblioteca; sem código do título, usa o último ponto guardado aqui */
     private func savedPosition() -> Int64 {
         if !metaId.isEmpty { return startMs }
         return Int64(UserDefaults.standard.double(forKey: positionKey()))

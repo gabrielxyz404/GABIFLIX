@@ -1,6 +1,6 @@
 // GabiFlix: página de filme/série no estilo dos apps de streaming.
 // Monta um cabeçalho próprio (imagem, título, informações, Assistir, Mais Tarde, Trailer, Visto)
-// no lugar da página do Stremio; as fontes abrem numa janela e os episódios aparecem numa lista própria.
+// no lugar da página original; as fontes abrem numa janela e os episódios aparecem numa lista própria.
 (function () {
     var SERVICES = [
         ['netflix', 'Netflix', '#e50914'], ['disney', 'Disney+', '#3aa3ff'], ['prime', 'Prime Video', '#1ba8e0'],
@@ -764,7 +764,7 @@
     }
 
     // ---------- ciclo ----------
-    // pergunta ao Stremio a cada 0,4 s só enquanto algo está carregando (página nova, janela de fontes, clique);
+    // pergunta ao motor da app a cada 0,4 s só enquanto algo está carregando (página nova, janela de fontes, clique);
     // depois, a cada 2 s — ler a página inteira do título toda hora pesa no Fire TV e em celulares simples
     var busyUntil = 0, slowCount = 0;
     function slowTick() {

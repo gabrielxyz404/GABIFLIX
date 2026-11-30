@@ -12,7 +12,7 @@ import org.json.JSONObject;
 
 import io.github.gabrielxyz404.gabiflix.PlayerActivity;
 
-/** Base das telas da TV: tela cheia preta e o caminho até o player (VLC) com o progresso salvo no Stremio. */
+/** Base das telas da TV: tela cheia preta e o caminho até o player (VLC) com o progresso guardado na biblioteca. */
 public abstract class TvBase extends Activity {
 
     private static final String PLAY_PREFS = "gf-tv-play";

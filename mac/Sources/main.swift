@@ -44,7 +44,7 @@ func resolveSite(_ done: @escaping (URL) -> Void) {
 var lastSite: URL?
 let APP_HOST = TEST_URL?.host ?? "gabrielxyz404.github.io"
 
-// versão do app (a mostrada nas Configurações do site, no lugar da versão do Stremio)
+// versão do app (a mostrada nas Configurações do site, no lugar da versão do motor do site)
 let APP_VERSION: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
 
 // O site chama window.GabiFlixNative.playSession(...) (o mesmo nome usado no Android).
@@ -507,7 +507,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
     }
 
-    /** devolve ao site onde o vídeo parou (o site salva no Continuar assistindo do Stremio) */
+    /** devolve ao site onde o vídeo parou (o site guarda em Continuar a ver) */
     func deliverProgress(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
         player = nil
         window.makeKeyAndOrderFront(nil) // também quando fechou sem tocar nada (tempo 0): a janela do site tem de voltar à frente

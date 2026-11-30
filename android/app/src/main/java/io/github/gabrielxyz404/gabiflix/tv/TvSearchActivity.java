@@ -107,7 +107,7 @@ public class TvSearchActivity extends TvBase {
     }
 
     private void loadLibrary() {
-        if (!Stremio.loggedIn(this)) { status.setText("Entre na sua conta para ver o Mais Tarde."); return; }
+        if (!Stremio.loggedIn(this)) { status.setText("Entra na tua conta para ver o Mais Tarde."); return; }
         status.setText("A carregar…");
         android.content.Context c = getApplicationContext();
         Net.async(() -> {

@@ -9,7 +9,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Entrar com a mesma conta do Stremio usada no celular (os addons e o Continuar assistindo vêm dela). */
+/** Entrar com a mesma conta usada no telemóvel (os addons e o Continuar a ver vêm dela). */
 public class TvLoginActivity extends TvBase {
 
     private EditText email, password;
@@ -26,7 +26,7 @@ public class TvLoginActivity extends TvBase {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(Ui.dp(this, 30), Ui.dp(this, 26), Ui.dp(this, 30), Ui.dp(this, 26));
         box.setBackground(Ui.round(0xFF17171A, Ui.dp(this, 16)));
-        TextView head = Ui.text(this, "Entrar na conta do Stremio", 24, false, Ui.TEXT);
+        TextView head = Ui.text(this, "Entrar na tua conta", 24, false, Ui.TEXT);
         TvHomeActivity.outfit(head, 600);
         box.addView(head);
         box.addView(Ui.space(this, 1, 6));

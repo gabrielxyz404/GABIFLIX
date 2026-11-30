@@ -1,5 +1,5 @@
 /* GabiFlix: página de filme/série no estilo dos apps de streaming */
-/* o cabeçalho antigo do Stremio nunca aparece (nem por um instante ao abrir ou voltar) */
+/* o cabeçalho antigo do site nunca aparece (nem por um instante ao abrir ou voltar) */
 [class*="metadetails-container"] { background: #000; }
 [class*="metadetails-container"] > [class*="background-image-layer"],
 [class*="metadetails-content"] > [class*="meta-preview"],
@@ -133,7 +133,7 @@
 }
 .gf-d-section-tab::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; border-radius: 0 0 2px 2px; background: #fff; }
 
-/* ---------- lista de fontes e episódios do Stremio, mais limpa ---------- */
+/* ---------- lista de fontes e episódios originais, mais limpa ---------- */
 :root[data-gf-detail] [class*="metadetails-content"] > [class*="streams-list"],
 :root[data-gf-detail] [class*="metadetails-content"] > [class*="videos-list"] {
     background: none !important;
@@ -166,7 +166,7 @@
     border: 1px solid rgba(255,255,255,0.1);
 }
 @media (prefers-reduced-motion: reduce) { .gf-detail, .gf-d-hero-img { animation: none; transition: none; } }
-/* botão "Instalar Addons" do Stremio no mesmo estilo de vidro do app */
+/* botão "Instalar Addons" original no mesmo estilo de vidro do app */
 :root[data-gf-detail] [class*="install-button-container"] {
     background: rgba(255,255,255,0.08) !important;
     border: 1px solid rgba(255,255,255,0.14);
@@ -194,7 +194,7 @@
 .gf-d-choose:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .gf-d-section { margin-top: 2rem; }
 
-/* ---------- episódios: a lista do Stremio dá lugar à do GabiFlix ---------- */
+/* ---------- episódios: a lista original dá lugar à do FramePlay ---------- */
 :root[data-gf-detail-view="episodes"] [class*="metadetails-content"] > [class*="videos-list"] { display: none !important; }
 .gf-d-episodes { margin-top: 0.9rem; }
 .gf-d-seasons {
@@ -262,7 +262,7 @@
 .gf-d-sk-d { height: 3.6rem; width: 100%; margin-top: 1rem; }
 @keyframes gf-d-sh { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
-/* as listas do Stremio ficam escondidas: as fontes abrem na janela do GabiFlix */
+/* as listas originais ficam escondidas: as fontes abrem na janela do FramePlay */
 [class*="metadetails-content"] > [class*="streams-list"],
 [class*="metadetails-content"] > [class*="videos-list"] { display: none !important; }
 
