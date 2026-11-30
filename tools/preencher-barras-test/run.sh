@@ -23,15 +23,15 @@ x=sys.stdin.read()
 m=re.search(r'(?:text|content-desc)=\"(Ecrã: [^\"]*)\"',x)
 print(m.group(1).replace(' ','').replace(':','-') if m else 'semrotulo')"; }
 showc() { if [ "$P" = tel ]; then
-    for t in 1 2 3 4; do dump | grep -q "Tela" && break; adb shell input tap 1200 360; sleep 1.5; done
+    for t in 1 2 3 4; do dump | grep -q "Ecrã" && break; adb shell input tap 1200 360; sleep 1.5; done
   else adb shell input keyevent DPAD_DOWN; fi; sleep 1.5; }
 hidec() { if [ "$P" = tel ]; then
-    for t in 1 2 3; do dump | grep -q "Tela" || break; adb shell input tap 1200 300; sleep 1.5; done
+    for t in 1 2 3; do dump | grep -q "Ecrã" || break; adb shell input tap 1200 300; sleep 1.5; done
   else adb shell input keyevent BACK; fi; sleep 1.5; }
 tela_click() {
   if [ "$P" = tel ]; then
-    xy=$(dump | python3 $UI xy "Tela")
-    for t in 1 2 3; do [ -n "$xy" ] && break; adb shell input tap 1200 360; sleep 1.5; xy=$(dump | python3 $UI xy "Tela"); done
+    xy=$(dump | python3 $UI xy "Ecrã")
+    for t in 1 2 3; do [ -n "$xy" ] && break; adb shell input tap 1200 360; sleep 1.5; xy=$(dump | python3 $UI xy "Ecrã"); done
     [ -n "$xy" ] && adb shell input tap $xy || echo "FALHA: sem botao Tela" >> $OUT/passos.txt
   else
     for t in $(seq 1 10); do
