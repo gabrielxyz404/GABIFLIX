@@ -62,7 +62,7 @@ if [ $raiz = 1 ]; then
   adb shell "cat /data/data/$PKG/files/crash/crumbs-main.prev.txt 2>&1 | head -2" | tee $OUT/3-migalhas-do-processo-anterior.txt
   grep -q "1.0.3 (build 3)" $OUT/3-migalhas-do-processo-anterior.txt && ok 3e-novo-le-os-dados-do-antigo SIM || ok 3e-novo-le-os-dados-do-antigo "NAO"
 fi
-adb logcat -d | grep -E "FATAL EXCEPTION" | head -20 > $OUT/3-crash.txt; [ -s $OUT/3-crash.txt ] && ok 3f-sem-crash NAO || ok 3f-sem-crash SIM
+adb logcat -d | grep -A4 "FATAL EXCEPTION" | grep -B1 -A3 "Process: $PKG" | head -20 > $OUT/3-crash.txt   # só quedas do FramePlay (a TV tem quedas dos fornecedores do sistema); [ -s $OUT/3-crash.txt ] && ok 3f-sem-crash NAO || ok 3f-sem-crash SIM
 
 # 4) controlo: com o app já na chave NOVA, o APK só com a chave ANTIGA (pública) tem de ser recusado
 adb install -r "$D/antigo-por-cima.apk" > $OUT/4-instalar-antigo-por-cima.txt 2>&1; cat $OUT/4-instalar-antigo-por-cima.txt
