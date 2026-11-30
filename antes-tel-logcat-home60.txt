@@ -1,0 +1,80 @@
+11-30 11:53:11.677  1044  1092 D EGL_emulation: app_time_stats: avg=43.15ms min=23.30ms max=71.22ms count=22
+11-30 11:53:12.683  1044  1092 D EGL_emulation: app_time_stats: avg=45.99ms min=4.19ms max=98.98ms count=21
+11-30 11:53:13.293   830   871 D SplashScreenView: Icon: view: android.widget.ImageView{46ed2c0 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@7e66bf9 size: 420
+11-30 11:53:13.627   830   861 V WindowManagerShell: onTransitionReady android.os.BinderProxy@ebb9f78: {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d3d4569} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x67bc7a2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@672bbee} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2d38c33 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+11-30 11:53:13.627   830   861 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d3d4569} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x67bc7a2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@672bbee} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2d38c33 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+11-30 11:53:13.627   830   861 V WindowManagerShell: start default transition animation, info = {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d3d4569} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x67bc7a2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@672bbee} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2d38c33 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+11-30 11:53:13.700  1044  1092 D EGL_emulation: app_time_stats: avg=53.49ms min=1.94ms max=133.70ms count=18
+11-30 11:53:13.820   518   537 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{98d2dba Task{5b943dd #9 type=standard A=10192:io.github.gabrielxyz404.gabiflix}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xa8a74ae sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{3489cb Task{d3ff606 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x26e14e9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+11-30 11:53:14.084   830   875 D EGL_emulation: app_time_stats: avg=1857.24ms min=613.35ms max=3387.70ms count=3
+11-30 11:53:14.513  3925  3987 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-30 11:53:14.513  3925  3987 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-30 11:53:14.514  3925  3987 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-30 11:53:14.863  3986  3986 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+11-30 11:53:14.921  1421  1421 I NearbySharing: ReceiveSurfaceService created [CONTEXT service_id=194 ]
+11-30 11:53:14.923  1421  1421 I NearbySharing: ReceiveSurfaceService started [CONTEXT service_id=194 ]
+11-30 11:53:15.079  1421  1421 I NearbySharing: ReceiveSurfaceService started [CONTEXT service_id=194 ]
+11-30 11:53:15.130   830   830 D AndroidRuntime: Shutting down VM
+11-30 11:53:15.131   830   830 E AndroidRuntime: FATAL EXCEPTION: main
+11-30 11:53:15.131   830   830 E AndroidRuntime: Process: com.android.systemui, PID: 830
+11-30 11:53:15.131   830   830 E AndroidRuntime: java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@492c721
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+11-30 11:53:15.131   830   830 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+11-30 11:53:15.131   830   830 E AndroidRuntime: 	... 10 more
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.DisplayContent.applySurfaceChangesTransaction(DisplayContent.java:4973)
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.RootWindowContainer.applySurfaceChangesTransaction(RootWindowContainer.java:991)
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:795)
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+11-30 11:53:15.480   518  2209 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.DisplayContent.applySurfaceChangesTransaction(DisplayContent.java:4973)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.RootWindowContainer.applySurfaceChangesTransaction(RootWindowContainer.java:991)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:795)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+11-30 11:53:15.638   518  2151 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+11-30 11:53:15.688  3000  3049 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-30 11:53:15.727  3000  3049 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-30 11:53:15.730  3000  3049 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-30 11:53:16.005   518  4226 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-30 11:53:16.218  4232  4232 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+11-30 11:53:16.271  1421  3539 I NearbySharing: A ReceiveSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+11-30 11:53:16.643  1421  3539 I NearbySharing: A SendSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get0$com$google$android$systemui$dagger$DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl$SwitchingProvider(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:69)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:125)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get0$com$google$android$systemui$dagger$DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl$SwitchingProvider(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:5)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:125)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get1$com$google$android$systemui$dagger$DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl$SwitchingProvider(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:77)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get1(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:6)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:124)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get1$com$google$android$systemui$dagger$DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl$SwitchingProvider(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:78)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get1(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:6)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:124)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get1$com$google$android$systemui$dagger$DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl$SwitchingProvider(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:79)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get1(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:6)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:124)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get2(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:95)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:123)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get8(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:38)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$WMComponentImpl$SwitchingProvider.get(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:8)
+11-30 11:53:16.776  4209  4209 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl.inject(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:29)
+11-30 11:53:16.953   400   417 E EGL_emulation: eglQueryContext 3100  EGL_BAD_ATTRIBUTE
+11-30 11:53:16.953   400   417 E EGL_emulation: tid 417: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+11-30 11:53:16.953  4209  4209 I SystemUIService: Found SurfaceFlinger's GPU Priority: 0
+11-30 11:53:16.956  1669  2073 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+11-30 11:53:16.956  1669  2073 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface media_data_manager with targets# 0 (types=[])
+11-30 11:53:16.978  4360  4360 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
