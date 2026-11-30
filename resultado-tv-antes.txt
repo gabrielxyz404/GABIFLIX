@@ -1,0 +1,37 @@
+perfil=tv versao=antes
+30
+Physical size: 1920x1080
+MemTotal:        2028624 kB
+x86
+perf: cpu_jiffies_em_3_janelas_de_15s=1768,1936,1704
+perf: cpu_jiffies_em_20s=1768 threads=39 meminfo:  TOTAL 101357 74172 20132 32 101357 103325 82604 10181
+controle: amostras=217 primeira_pos=0 ultima_pos=88153 duracao_s=91 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 88.2 s em 91 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+pendura: antes da queda: ESTADO tempo=23150 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=17647k
+pendura: depois da queda: ESTADO tempo=33156 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=19777k
+pendura: amostras=284 primeira_pos=91150 ultima_pos=33156 duracao_s=139 | PAROU em pos=33156 ms (a 40 s do início) | NAO_VOLTOU: parado de 40 s até ao fim das amostras (99 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+corta: amostras=267 primeira_pos=0 ultima_pos=109150 duracao_s=112 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 109.2 s em 112 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+trunca: sessao guardada (ended=true seria 'visto'): 
+trunca: amostras=92 primeira_pos=111153 ultima_pos=33869 duracao_s=41 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço -77.3 s em 41 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+queda: amostras=319 primeira_pos=0 ultima_pos=121900 duracao_s=150 | PAROU em pos=33400 ms (a 36 s do início) | VOLTOU depois de 29.2 s parado; pos final=121900 ms (avançou 88.5 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+sair-pendurado: saiu do player 1.22749 s depois do Voltar
+sair-pendurado: log: 11-30 11:49:03.063  6557  6557 I Choreographer: Skipped 61 frames!  The application may be doing too much work on its main thread.
+sair-pendurado: log: 11-30 11:49:04.536  6688  6688 I Choreographer: Skipped 73 frames!  The application may be doing too much work on its main thread.
+sair: amostras=106 primeira_pos=123400 ultima_pos=33400 duracao_s=52 | PAROU em pos=33400 ms (a 41 s do início) | NAO_VOLTOU: parado de 41 s até ao fim das amostras (10 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+ecra: tocando:  |   SCREEN_BRIGHT_WAKE_LOCK        'WindowManager' ON_AFTER_RELEASE ACQ=-17s201ms (uid=1000 pid=471 ws=WorkSource{10076}) 
+ecra: pausado ha 5 s: 
+ecra: pausado ha 25 s (a versao nova solta aos 12 s):  |   SCREEN_BRIGHT_WAKE_LOCK        'WindowManager' ON_AFTER_RELEASE ACQ=-43s729ms (uid=1000 pid=471 ws=WorkSource{10076}) 
+ecra: tocando de novo: 
+ecra: depois de sair:  |     mResumedActivity: ActivityRecord{c8300df u0 com.google.android.tvlauncher/.MainActivity t4}
+ecra: amostras=71 primeira_pos=0 ultima_pos=20439 duracao_s=50 | PAROU em pos=15400 ms (a 18 s do início) | VOLTOU depois de 29.1 s parado; pos final=20439 ms (avançou 5.0 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 1a abertura depois de escolher: ESTADO tempo=13900 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=7739k
+audio1: amostras=44 primeira_pos=0 ultima_pos=15901 duracao_s=20 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 15.9 s em 20 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 2a abertura: ESTADO tempo=18651 tocando=true fim=false spu=3 audio=1 legenda=visivel tela=Normal video=0 mem=7046k | 0 reposicao(oes)
+dpad: direita: pos 17918 -> 30900 (esperado ~ +10000 mais o tempo que passou)
+dpad: esquerda: pos 30900 -> 23650 (esperado ~ -10000 mais o tempo que passou)
+dpad: OK pausa: ESTADO tempo=24650 tocando=false fim=false spu=3 audio=1 legenda=nada tela=Normal video=0 mem=8817k
+dpad: OK toca: ESTADO tempo=27401 tocando=true fim=false spu=3 audio=1 legenda=visivel tela=Normal video=0 mem=9017k
+dpad: menu de legendas aberto=NAO; textos: Obrigado, mas isso não é tudo, ele também tem uma filha.|
+dpad: Voltar no menu: continua no player (fechou so o menu); textos: Isso são coisas que você tem que saber, porque nós não temos tempo.|
+dpad: 1o Voltar com controles esconde os controles (continua no player)
+dpad: 2o Voltar saiu do player:     mResumedActivity: ActivityRecord{9c9bde0 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t14}
+FIM
