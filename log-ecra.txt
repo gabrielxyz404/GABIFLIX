@@ -1,0 +1,137 @@
+         1796004723.760  7126  7126 E VLC     : [e4f81940/1bd6] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796004723.763  7126  7126 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796004723.763  7126  7126 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796004723.767  7126  7126 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+         1796004724.204  7126  7177 I GabiFlixPlayer: hash=8cab5518d984df4c tamanho=47329282 arquivo=ok.mp4
+         1796004724.205  7126  7177 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796004724.205  7126  7177 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796004724.326  7126  7184 E VLC     : [bbac4710/1c10] libvlc stream: cannot seek (to offset 47329282)
+         1796004724.333  7126  7181 E VLC     : [e4f81940/1c0d] libvlc audio output: module not functional
+         1796004724.333  7126  7181 E VLC     : [eb1d1920/1c0d] libvlc decoder: failed to create audio output
+         1796004724.396  7126  7202 E VLC     : [bb906340/1c22] libvlc window: request 1 not implemented
+         1796004724.419  7126  7202 E VLC     : [bb906340/1c22] libvlc window: request 0 not implemented
+         1796004724.419  7126  7202 E VLC     : [bb906340/1c22] libvlc window: request 0 not implemented
+         1796004724.421  7126  7202 E VLC     : [bb906340/1c22] libvlc window: request 1 not implemented
+         1796004724.423  7126  7126 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796004724.439  7126  7126 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796004724.440  7126  7126 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 25 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 1200 s; salto grande = 600 s)
+         1796004724.456  7126  7126 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796004724.645  7126  7202 E VLC     : [bb906340/1c22] libvlc window: request 1 not implemented
+         1796004724.858  7126  7126 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796004725.247  7126  7177 I GabiFlixPlayer: sem referência embutida: o arquivo não é MKV (só MKV/WebM tem a legenda lida)
+         1796004725.248  7126  7177 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796004725.260  7126  7177 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796004725.260  7126  7177 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796004725.260  7126  7177 I GabiFlixPlayer:   alinhadas: 0
+         1796004725.304  7126  7126 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796004725.304  7126  7126 I GabiFlixPlayer: legenda PT embutida: não há
+         1796004725.305  7126  7126 I GabiFlixPlayer: ranking das legendas:
+         1796004725.305  7126  7126 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=300000ms
+         1796004725.305  7126  7126 I GabiFlixPlayer:   #0 fim=299000ms hash=false corrigida=false nota=0.0737
+         1796004725.305  7126  7126 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796004725.305  7126  7126 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796004725.435  7126  7202 E VLC     : [bb906340/1c22] libvlc window: request 3 not implemented
+         1796004725.449  7126  7126 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=true faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=65MB java=7/512MB nativo=71MB livre=1144MB limiar=144MB poucaMemoria=false
+         1796004725.449  7126  7126 I GabiFlixPlayer: AUDIOSYNC legenda ativa: ab5518d984df4c|http://10.0.2.2:8000/film.srt#raw (nova nesta sessão)
+         1796004725.449  7126  7126 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=ab5518d984df4c|http://10.0.2.2:8000/film.srt#raw decisão=avaliar (espera 25 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+         1796004725.705  7126  7126 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004725.749  7126  7126 I GabiFlixPlayer: legenda do app: ligada
+         1796004725.761  7126  7209 I GabiFlixPlayer: legenda do app: 60 falas da faixa ativa (lidas em segundo plano em 8 ms)
+         1796004726.107  7126  7126 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004726.265  7126  7126 I GabiFlixPlayer: legenda do app: tempo 0 ms, atraso 0 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796004726.507  7126  7126 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004726.940  7126  7126 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:8cab5518d984df4c|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796004726.941  7126  7126 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004727.341  7126  7126 I GabiFlixPlayer: pos 400 spu=3 atraso=0
+         1796004727.741  7126  7126 I GabiFlixPlayer: pos 900 spu=3 atraso=0
+         1796004728.152  7126  7126 I GabiFlixPlayer: pos 1152 spu=3 atraso=0
+         1796004728.555  7126  7126 I GabiFlixPlayer: pos 1650 spu=3 atraso=0
+         1796004728.969  7126  7126 I GabiFlixPlayer: pos 2151 spu=3 atraso=0
+         1796004729.406  7126  7126 I GabiFlixPlayer: pos 2402 spu=3 atraso=0
+         1796004729.852  7126  7126 I GabiFlixPlayer: pos 2900 spu=3 atraso=0
+         1796004730.257  7126  7126 I GabiFlixPlayer: pos 3151 spu=3 atraso=0
+         1796004730.685  7126  7126 I GabiFlixPlayer: pos 3909 spu=3 atraso=0
+         1796004730.785  7126  7126 I GabiFlixPlayer: legenda do app: tempo 3909 ms, atraso 0 ms -> (nada)
+         1796004731.091  7126  7126 I GabiFlixPlayer: pos 3909 spu=3 atraso=0
+         1796004731.533  7126  7126 I GabiFlixPlayer: pos 4424 spu=3 atraso=0
+         1796004731.675  7126  7126 I GabiFlixPlayer: legenda do app: tempo 4900 ms, atraso 0 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796004731.947  7126  7126 I GabiFlixPlayer: pos 5154 spu=3 atraso=0
+         1796004732.401  7126  7126 I GabiFlixPlayer: pos 5409 spu=3 atraso=0
+         1796004732.801  7126  7126 I GabiFlixPlayer: pos 5913 spu=3 atraso=0
+         1796004733.234  7126  7126 I GabiFlixPlayer: pos 6405 spu=3 atraso=0
+         1796004733.648  7126  7126 I GabiFlixPlayer: pos 6666 spu=3 atraso=0
+         1796004734.049  7126  7126 I GabiFlixPlayer: pos 7152 spu=3 atraso=0
+         1796004734.471  7126  7126 I GabiFlixPlayer: pos 7405 spu=3 atraso=0
+         1796004734.902  7126  7126 I GabiFlixPlayer: pos 7903 spu=3 atraso=0
+         1796004735.302  7126  7126 I GabiFlixPlayer: pos 8175 spu=3 atraso=0
+         1796004735.704  7126  7126 I GabiFlixPlayer: pos 8924 spu=3 atraso=0
+         1796004735.826  7126  7126 I GabiFlixPlayer: legenda do app: tempo 8924 ms, atraso 0 ms -> (nada)
+         1796004736.105  7126  7126 I GabiFlixPlayer: pos 8924 spu=3 atraso=0
+         1796004736.538  7126  7126 I GabiFlixPlayer: pos 9400 spu=3 atraso=0
+         1796004736.729  7126  7126 I GabiFlixPlayer: legenda do app: tempo 9928 ms, atraso 0 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796004736.938  7126  7126 I GabiFlixPlayer: pos 9928 spu=3 atraso=0
+         1796004737.350  7126  7126 I GabiFlixPlayer: pos 10400 spu=3 atraso=0
+         1796004737.753  7126  7126 I GabiFlixPlayer: pos 10900 spu=3 atraso=0
+         1796004738.168  7126  7126 I GabiFlixPlayer: pos 11152 spu=3 atraso=0
+         1796004738.568  7126  7126 I GabiFlixPlayer: pos 11650 spu=3 atraso=0
+         1796004738.998  7126  7126 I GabiFlixPlayer: pos 11933 spu=3 atraso=0
+         1796004739.414  7126  7126 I GabiFlixPlayer: pos 12400 spu=3 atraso=0
+         1796004739.814  7126  7126 I GabiFlixPlayer: pos 12900 spu=3 atraso=0
+         1796004740.227  7126  7126 I GabiFlixPlayer: pos 13403 spu=3 atraso=0
+         1796004740.645  7126  7126 I GabiFlixPlayer: pos 13678 spu=3 atraso=0
+         1796004740.989  7126  7126 I GabiFlixPlayer: legenda do app: tempo 14151 ms, atraso 0 ms -> (nada)
+         1796004741.046  7126  7126 I GabiFlixPlayer: pos 14151 spu=3 atraso=0
+         1796004741.337  7253  7253 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796004741.370  7253  7253 I AndroidRuntime: Using default boot image
+         1796004741.370  7253  7253 I AndroidRuntime: Leaving lock profiling enabled
+         1796004741.474  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004741.478  7253  7253 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+         1796004741.526  7253  7253 D AndroidRuntime: Shutting down VM
+         1796004741.874  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004744.293  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004744.697  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004745.499  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004745.694  7126  7126 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=82MB java=7/512MB nativo=73MB livre=1134MB limiar=144MB poucaMemoria=false
+         1796004745.899  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004753.563  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004753.588  7126  7126 I GabiFlixPlayer: ecrã: pausado há muito tempo, deixou de prender o ecrã acordado
+         1796004753.963  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004765.610  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004765.730  7126  7126 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=83MB java=8/512MB nativo=74MB livre=1129MB limiar=144MB poucaMemoria=false
+         1796004766.010  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004766.812  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004767.153  7314  7314 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796004767.155  7314  7314 I AndroidRuntime: Using default boot image
+         1796004767.155  7314  7314 I AndroidRuntime: Leaving lock profiling enabled
+         1796004767.212  7126  7126 I GabiFlixPlayer: pos 14650 spu=3 atraso=0
+         1796004767.236  7314  7314 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+         1796004767.240  7314  7314 D AndroidRuntime: Shutting down VM
+         1796004767.245  7314  7325 I AndroidRuntime: NOTE: attach of thread 'Binder:7314_1' failed
+         1796004767.269  7126  7126 I GabiFlixPlayer: legenda do app: tempo 14650 ms, atraso 0 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796004767.622  7126  7126 I GabiFlixPlayer: pos 14907 spu=3 atraso=0
+         1796004768.031  7126  7126 I GabiFlixPlayer: pos 15400 spu=3 atraso=0
+         1796004768.508  7126  7126 I GabiFlixPlayer: pos 15652 spu=3 atraso=0
+         1796004768.956  7126  7126 I GabiFlixPlayer: pos 16400 spu=3 atraso=0
+         1796004769.399  7126  7126 I GabiFlixPlayer: pos 16902 spu=3 atraso=0
+         1796004769.835  7126  7126 I GabiFlixPlayer: pos 16902 spu=3 atraso=0
+         1796004770.257  7126  7126 I GabiFlixPlayer: pos 17400 spu=3 atraso=0
+         1796004770.666  7126  7126 I GabiFlixPlayer: pos 17900 spu=3 atraso=0
+         1796004771.090  7126  7126 I GabiFlixPlayer: pos 18405 spu=3 atraso=0
+         1796004771.502  7126  7126 I GabiFlixPlayer: pos 18658 spu=3 atraso=0
+         1796004771.591  7126  7126 I GabiFlixPlayer: legenda do app: tempo 18658 ms, atraso 0 ms -> (nada)
+         1796004771.908  7126  7126 I GabiFlixPlayer: pos 19154 spu=3 atraso=0
+         1796004771.957  7336  7336 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796004771.979  7336  7336 I AndroidRuntime: Using default boot image
+         1796004771.979  7336  7336 I AndroidRuntime: Leaving lock profiling enabled
+         1796004772.123  7336  7336 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+         1796004772.126  7126  7126 I GabiFlixPlayer: ciclo: finish() chamado por Activity.finishAfterTransition:6469 < Activity.onBackPressed:3833 < PlayerActivity.onBackPressed:2229 < Activity.onKeyUp:3784 < KeyEvent.dispatch:2866 < Activity.dispatchKeyEvent:4090 < PlayerActivity.dispatchKeyEvent:1547 < DecorView.dispatchKeyEvent:390 < ViewRootImpl$ViewPostImeInputStage.processKeyEvent:5960 < ViewRootImpl$ViewPostImeInputStage.onProcess:5828 < ViewRootImpl$InputStage.deliver:5310 < ViewRootImpl$InputStage.onDeliverToNext:5367 < ViewRootImpl$InputStage.forward:5333 <  tempo=19154/300000 usuario=true fim=false
+         1796004772.171  7336  7336 D AndroidRuntime: Shutting down VM
+         1796004772.177  7126  7126 I GabiFlixPlayer: ciclo: onPause, tocando=true, tempo=19651, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+         1796004772.297  7336  7347 I AndroidRuntime: NOTE: attach of thread 'Binder:7336_1' failed
+         1796004772.489  7126  7126 I GabiFlixPlayer: pos 19651 spu=3 atraso=0
+         1796004772.638  7126  7126 I GabiFlixPlayer: ciclo: onStop, tocando=false, tempo=19651, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+         1796004773.829  7352  7352 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796004773.831  7352  7352 I AndroidRuntime: Using default boot image
+         1796004773.831  7352  7352 I AndroidRuntime: Leaving lock profiling enabled
+         1796004773.882  7352  7352 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+         1796004773.885  7352  7352 D AndroidRuntime: Shutting down VM

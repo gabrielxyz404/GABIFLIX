@@ -1,0 +1,361 @@
+         1796004248.061  4020  4020 I GabiFlixPlayer: pos 117902 spu=3 atraso=0
+         1796004248.463  4020  4020 I GabiFlixPlayer: pos 118400 spu=3 atraso=0
+         1796004248.876  4020  4020 I GabiFlixPlayer: pos 118655 spu=3 atraso=0
+         1796004248.931  4020  4020 I GabiFlixPlayer: legenda do app: tempo 118655 ms, atraso 0 ms -> (nada)
+         1796004249.317  4020  4020 I GabiFlixPlayer: pos 119153 spu=3 atraso=0
+         1796004252.006  5291  5291 E VLC     : [e4f89190/14ab] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796004252.023  5291  5291 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796004252.024  5291  5291 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796004252.028  5291  5291 I Choreographer: Skipped 46 frames!  The application may be doing too much work on its main thread.
+         1796004252.425  5291  5349 I GabiFlixPlayer: hash=8cab5518d984df4c tamanho=47329282 arquivo=corta.mp4
+         1796004252.425  5291  5349 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796004252.425  5291  5349 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796004252.640  5291  5357 E VLC     : [eb27cdc0/14ed] libvlc stream: cannot seek (to offset 47329282)
+         1796004252.645  5291  5353 E VLC     : [e4f89190/14e9] libvlc audio output: module not functional
+         1796004252.645  5291  5353 E VLC     : [eb1d6fc0/14e9] libvlc decoder: failed to create audio output
+         1796004252.703  5291  5384 E VLC     : [bbf43400/1508] libvlc window: request 1 not implemented
+         1796004252.736  5291  5384 E VLC     : [bbf43400/1508] libvlc window: request 0 not implemented
+         1796004252.736  5291  5384 E VLC     : [bbf43400/1508] libvlc window: request 0 not implemented
+         1796004252.737  5291  5384 E VLC     : [bbf43400/1508] libvlc window: request 1 not implemented
+         1796004252.739  5291  5291 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796004252.741  5291  5291 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796004252.742  5291  5291 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 25 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 1200 s; salto grande = 600 s)
+         1796004252.759  5291  5291 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796004253.022  5291  5384 E VLC     : [bbf43400/1508] libvlc window: request 1 not implemented
+         1796004253.175  5291  5291 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796004253.397  5291  5349 I GabiFlixPlayer: sem referência embutida: o arquivo não é MKV (só MKV/WebM tem a legenda lida)
+         1796004253.397  5291  5349 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796004253.401  5291  5349 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796004253.401  5291  5349 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796004253.401  5291  5349 I GabiFlixPlayer:   alinhadas: 0
+         1796004253.401  5291  5291 I GabiFlixPlayer: legenda PT embutida: não há
+         1796004253.401  5291  5291 I GabiFlixPlayer: ranking das legendas:
+         1796004253.401  5291  5291 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=300000ms
+         1796004253.401  5291  5291 I GabiFlixPlayer:   #0 fim=299000ms hash=false corrigida=false nota=0.0737
+         1796004253.409  5291  5291 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796004253.409  5291  5291 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796004253.592  5291  5291 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004253.748  5291  5291 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=true faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=69MB java=11/512MB nativo=71MB livre=1093MB limiar=144MB poucaMemoria=false
+         1796004253.748  5291  5291 I GabiFlixPlayer: AUDIOSYNC legenda ativa: ab5518d984df4c|http://10.0.2.2:8000/film.srt#raw (nova nesta sessão)
+         1796004253.748  5291  5291 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=ab5518d984df4c|http://10.0.2.2:8000/film.srt#raw decisão=avaliar (espera 25 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+         1796004253.796  5291  5384 E VLC     : [bbf43400/1508] libvlc window: request 3 not implemented
+         1796004253.933  5291  5291 I GabiFlixPlayer: legenda do app: ligada
+         1796004253.954  5291  5392 I GabiFlixPlayer: legenda do app: 60 falas da faixa ativa (lidas em segundo plano em 21 ms)
+         1796004254.010  5291  5291 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004254.414  5291  5291 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004254.455  5291  5291 I GabiFlixPlayer: legenda do app: tempo 0 ms, atraso 0 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796004254.829  5291  5291 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004254.919  5291  5291 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:8cab5518d984df4c|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796004255.233  5291  5291 I GabiFlixPlayer: pos 0 spu=3 atraso=0
+         1796004255.675  5291  5291 I GabiFlixPlayer: pos 400 spu=3 atraso=0
+         1796004256.104  5291  5291 I GabiFlixPlayer: pos 920 spu=3 atraso=0
+         1796004256.507  5291  5291 I GabiFlixPlayer: pos 920 spu=3 atraso=0
+         1796004256.985  5291  5291 I GabiFlixPlayer: pos 1423 spu=3 atraso=0
+         1796004257.417  5291  5291 I GabiFlixPlayer: pos 2157 spu=3 atraso=0
+         1796004257.819  5291  5291 I GabiFlixPlayer: pos 2650 spu=3 atraso=0
+         1796004258.266  5291  5291 I GabiFlixPlayer: pos 2902 spu=3 atraso=0
+         1796004258.683  5291  5291 I GabiFlixPlayer: pos 3400 spu=3 atraso=0
+         1796004259.099  5291  5291 I GabiFlixPlayer: pos 3651 spu=3 atraso=0
+         1796004259.245  5291  5291 I GabiFlixPlayer: legenda do app: tempo 3651 ms, atraso 0 ms -> (nada)
+         1796004259.500  5291  5291 I GabiFlixPlayer: pos 4152 spu=3 atraso=0
+         1796004259.915  5291  5291 I GabiFlixPlayer: pos 4413 spu=3 atraso=0
+         1796004260.054  5291  5291 I GabiFlixPlayer: legenda do app: tempo 4905 ms, atraso 0 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796004260.379  5291  5291 I GabiFlixPlayer: pos 4905 spu=3 atraso=0
+         1796004260.781  5291  5291 I GabiFlixPlayer: pos 5405 spu=3 atraso=0
+         1796004261.256  5291  5291 I GabiFlixPlayer: pos 5900 spu=3 atraso=0
+         1796004261.663  5291  5291 I GabiFlixPlayer: pos 6434 spu=3 atraso=0
+         1796004262.068  5291  5291 I GabiFlixPlayer: pos 6936 spu=3 atraso=0
+         1796004262.473  5291  5291 I GabiFlixPlayer: pos 6936 spu=3 atraso=0
+         1796004262.921  5291  5291 I GabiFlixPlayer: pos 7416 spu=3 atraso=0
+         1796004263.355  5291  5291 I GabiFlixPlayer: pos 7900 spu=3 atraso=0
+         1796004263.794  5291  5291 I GabiFlixPlayer: pos 8684 spu=3 atraso=0
+         1796004264.149  5291  5291 I GabiFlixPlayer: legenda do app: tempo 8684 ms, atraso 0 ms -> (nada)
+         1796004264.229  5291  5291 I GabiFlixPlayer: pos 8684 spu=3 atraso=0
+         1796004264.658  5291  5291 I GabiFlixPlayer: pos 9400 spu=3 atraso=0
+         1796004265.046  5291  5291 I GabiFlixPlayer: legenda do app: tempo 9900 ms, atraso 0 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796004265.146  5291  5291 I GabiFlixPlayer: pos 9900 spu=3 atraso=0
+         1796004265.567  5291  5291 I GabiFlixPlayer: pos 10401 spu=3 atraso=0
+         1796004265.968  5291  5291 I GabiFlixPlayer: pos 10651 spu=3 atraso=0
+         1796004266.389  5291  5291 I GabiFlixPlayer: pos 10921 spu=3 atraso=0
+         1796004266.827  5291  5291 I GabiFlixPlayer: pos 11682 spu=3 atraso=0
+         1796004267.243  5291  5291 I GabiFlixPlayer: pos 11682 spu=3 atraso=0
+         1796004267.665  5291  5291 I GabiFlixPlayer: pos 12151 spu=3 atraso=0
+         1796004268.085  5291  5291 I GabiFlixPlayer: pos 12653 spu=3 atraso=0
+         1796004268.492  5291  5291 I GabiFlixPlayer: pos 13150 spu=3 atraso=0
+         1796004268.901  5291  5291 I GabiFlixPlayer: pos 13659 spu=3 atraso=0
+         1796004269.255  5291  5291 I GabiFlixPlayer: legenda do app: tempo 13659 ms, atraso 0 ms -> (nada)
+         1796004269.360  5291  5291 I GabiFlixPlayer: pos 14151 spu=3 atraso=0
+         1796004269.788  5291  5291 I GabiFlixPlayer: pos 14416 spu=3 atraso=0
+         1796004270.120  5291  5291 I GabiFlixPlayer: legenda do app: tempo 14915 ms, atraso 0 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796004270.212  5291  5291 I GabiFlixPlayer: pos 14915 spu=3 atraso=0
+         1796004270.621  5291  5291 I GabiFlixPlayer: pos 15403 spu=3 atraso=0
+         1796004271.050  5291  5291 I GabiFlixPlayer: pos 15403 spu=3 atraso=0
+         1796004271.493  5291  5291 I GabiFlixPlayer: pos 15941 spu=3 atraso=0
+         1796004271.893  5291  5291 I GabiFlixPlayer: pos 16651 spu=3 atraso=0
+         1796004272.327  5291  5291 I GabiFlixPlayer: pos 16902 spu=3 atraso=0
+         1796004272.743  5291  5291 I GabiFlixPlayer: pos 17403 spu=3 atraso=0
+         1796004273.168  5291  5291 I GabiFlixPlayer: pos 17931 spu=3 atraso=0
+         1796004273.583  5291  5291 I GabiFlixPlayer: pos 18426 spu=3 atraso=0
+         1796004273.985  5291  5291 I GabiFlixPlayer: pos 18426 spu=3 atraso=0
+         1796004274.187  5291  5291 I GabiFlixPlayer: legenda do app: tempo 18905 ms, atraso 0 ms -> (nada)
+         1796004274.397  5291  5291 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=94MB java=18/512MB nativo=73MB livre=1086MB limiar=144MB poucaMemoria=false
+         1796004274.398  5291  5291 I GabiFlixPlayer: pos 19159 spu=3 atraso=0
+         1796004274.798  5291  5291 I GabiFlixPlayer: pos 19650 spu=3 atraso=0
+         1796004274.981  5291  5291 I GabiFlixPlayer: legenda do app: tempo 19650 ms, atraso 0 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796004275.206  5291  5291 I GabiFlixPlayer: pos 19900 spu=3 atraso=0
+         1796004275.643  5291  5291 I GabiFlixPlayer: pos 20401 spu=3 atraso=0
+         1796004276.106  5291  5291 I GabiFlixPlayer: pos 20651 spu=3 atraso=0
+         1796004276.506  5291  5291 I GabiFlixPlayer: pos 21150 spu=3 atraso=0
+         1796004276.908  5291  5291 I GabiFlixPlayer: pos 21403 spu=3 atraso=0
+         1796004277.309  5291  5291 I GabiFlixPlayer: pos 22153 spu=3 atraso=0
+         1796004277.756  5291  5291 I GabiFlixPlayer: pos 22419 spu=3 atraso=0
+         1796004278.172  5291  5291 I GabiFlixPlayer: pos 22903 spu=3 atraso=0
+         1796004278.595  5291  5291 I GabiFlixPlayer: pos 23400 spu=3 atraso=0
+         1796004279.028  5291  5291 I GabiFlixPlayer: pos 23900 spu=3 atraso=0
+         1796004279.187  5291  5291 I GabiFlixPlayer: legenda do app: tempo 23900 ms, atraso 0 ms -> (nada)
+         1796004279.454  5291  5291 I GabiFlixPlayer: pos 24161 spu=3 atraso=0
+         1796004279.854  5291  5291 I GabiFlixPlayer: pos 24650 spu=3 atraso=0
+         1796004280.066  5291  5291 I GabiFlixPlayer: legenda do app: tempo 24900 ms, atraso 0 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796004280.304  5291  5291 I GabiFlixPlayer: pos 24900 spu=3 atraso=0
+         1796004280.721  5291  5291 I GabiFlixPlayer: pos 25400 spu=3 atraso=0
+         1796004281.121  5291  5291 I GabiFlixPlayer: pos 25902 spu=3 atraso=0
+         1796004281.522  5291  5291 I GabiFlixPlayer: pos 26402 spu=3 atraso=0
+         1796004281.954  5291  5291 I GabiFlixPlayer: pos 26402 spu=3 atraso=0
+         1796004282.359  5291  5291 I GabiFlixPlayer: pos 26937 spu=3 atraso=0
+         1796004282.782  5291  5291 I GabiFlixPlayer: pos 27424 spu=3 atraso=0
+         1796004283.232  5291  5291 I GabiFlixPlayer: pos 27901 spu=3 atraso=0
+         1796004283.639  5291  5291 I GabiFlixPlayer: pos 28151 spu=3 atraso=0
+         1796004284.054  5291  5291 I GabiFlixPlayer: pos 28653 spu=3 atraso=0
+         1796004284.208  5291  5291 I GabiFlixPlayer: legenda do app: tempo 28653 ms, atraso 0 ms -> (nada)
+         1796004284.455  5291  5291 I GabiFlixPlayer: pos 29164 spu=3 atraso=0
+         1796004284.863  5291  5291 I GabiFlixPlayer: pos 29650 spu=3 atraso=0
+         1796004285.007  5291  5291 I GabiFlixPlayer: legenda do app: tempo 29650 ms, atraso 0 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796004285.337  5291  5291 I GabiFlixPlayer: pos 30153 spu=3 atraso=0
+         1796004285.762  5291  5291 I GabiFlixPlayer: pos 30409 spu=3 atraso=0
+         1796004286.165  5291  5291 I GabiFlixPlayer: pos 30900 spu=3 atraso=0
+         1796004286.539  5291  5291 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=início legenda=ab5518d984df4c|http://10.0.2.2:8000/film.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+         1796004286.539  5291  5291 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=30 paradas=0 razão_mínima=0.54 carregando=1 quadros_perdidos=105
+         1796004286.539  5291  5291 I GabiFlixPlayer: AUDIOSYNC começando: posição 31 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+         1796004286.567  5291  5291 I GabiFlixPlayer: pos 31409 spu=3 atraso=0
+         1796004286.654  5291  5291 I GabiFlixPlayer: AUDIOSYNC resultado: vídeo curto ou duração desconhecida | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=6 ms total=48 ms leitura_estimada=0 MB leitura_real=? pss=97->98 MB java=18->18 MB
+         1796004286.654  5291  5291 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+         1796004286.656  5291  5291 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=pulado legenda=ab5518d984df4c|http://10.0.2.2:8000/film.srt#raw decisão=parar: vídeo curto ou duração desconhecida [análises=1 sem_confiança=0 estado=parada]
+         1796004286.967  5291  5291 I GabiFlixPlayer: pos 31687 spu=3 atraso=0
+         1796004287.402  5291  5291 I GabiFlixPlayer: pos 32151 spu=3 atraso=0
+         1796004287.840  5291  5291 I GabiFlixPlayer: pos 32449 spu=3 atraso=0
+         1796004288.242  5291  5291 I GabiFlixPlayer: pos 32902 spu=3 atraso=0
+         1796004288.678  5291  5291 I GabiFlixPlayer: pos 33413 spu=3 atraso=0
+         1796004289.080  5291  5291 I GabiFlixPlayer: pos 33900 spu=3 atraso=0
+         1796004289.190  5291  5291 I GabiFlixPlayer: legenda do app: tempo 33900 ms, atraso 0 ms -> (nada)
+         1796004289.482  5291  5291 I GabiFlixPlayer: pos 34151 spu=3 atraso=0
+         1796004289.883  5291  5291 I GabiFlixPlayer: pos 34406 spu=3 atraso=0
+         1796004290.112  5291  5291 I GabiFlixPlayer: legenda do app: tempo 34913 ms, atraso 0 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796004290.323  5291  5291 I GabiFlixPlayer: pos 34913 spu=3 atraso=0
+         1796004290.756  5291  5291 I GabiFlixPlayer: pos 35403 spu=3 atraso=0
+         1796004291.156  5291  5291 I GabiFlixPlayer: pos 35900 spu=3 atraso=0
+         1796004291.581  5291  5291 I GabiFlixPlayer: pos 36400 spu=3 atraso=0
+         1796004291.982  5291  5291 I GabiFlixPlayer: pos 36666 spu=3 atraso=0
+         1796004292.395  5291  5291 I GabiFlixPlayer: pos 37162 spu=3 atraso=0
+         1796004292.796  5291  5291 I GabiFlixPlayer: pos 37650 spu=3 atraso=0
+         1796004293.204  5291  5291 I GabiFlixPlayer: pos 37904 spu=3 atraso=0
+         1796004293.604  5291  5291 I GabiFlixPlayer: pos 38400 spu=3 atraso=0
+         1796004294.004  5291  5291 I GabiFlixPlayer: pos 38652 spu=3 atraso=0
+         1796004294.271  5291  5291 I GabiFlixPlayer: legenda do app: tempo 39150 ms, atraso 0 ms -> (nada)
+         1796004294.406  5291  5291 I GabiFlixPlayer: pos 39150 spu=3 atraso=0
+         1796004294.619  5291  5291 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=101MB java=19/512MB nativo=75MB livre=1078MB limiar=144MB poucaMemoria=false
+         1796004294.820  5291  5291 I GabiFlixPlayer: pos 39401 spu=3 atraso=0
+         1796004295.065  5291  5291 I GabiFlixPlayer: legenda do app: tempo 39901 ms, atraso 0 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796004295.288  5291  5291 I GabiFlixPlayer: pos 40164 spu=3 atraso=0
+         1796004295.692  5291  5291 I GabiFlixPlayer: pos 40164 spu=3 atraso=0
+         1796004296.092  5291  5291 I GabiFlixPlayer: pos 40652 spu=3 atraso=0
+         1796004296.492  5291  5291 I GabiFlixPlayer: pos 41151 spu=3 atraso=0
+         1796004296.894  5291  5291 I GabiFlixPlayer: pos 41408 spu=3 atraso=0
+         1796004297.319  5291  5291 I GabiFlixPlayer: pos 42152 spu=3 atraso=0
+         1796004297.740  5291  5291 I GabiFlixPlayer: pos 42152 spu=3 atraso=0
+         1796004298.179  5291  5291 I GabiFlixPlayer: pos 42911 spu=3 atraso=0
+         1796004298.580  5291  5291 I GabiFlixPlayer: pos 43400 spu=3 atraso=0
+         1796004298.988  5291  5291 I GabiFlixPlayer: pos 43400 spu=3 atraso=0
+         1796004299.162  5291  5291 I GabiFlixPlayer: legenda do app: tempo 43900 ms, atraso 0 ms -> (nada)
+         1796004299.388  5291  5291 I GabiFlixPlayer: pos 44151 spu=3 atraso=0
+         1796004299.807  5291  5291 I GabiFlixPlayer: pos 44652 spu=3 atraso=0
+         1796004300.017  5291  5291 I GabiFlixPlayer: legenda do app: tempo 44652 ms, atraso 0 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796004300.227  5291  5291 I GabiFlixPlayer: pos 44911 spu=3 atraso=0
+         1796004300.628  5291  5291 I GabiFlixPlayer: pos 45403 spu=3 atraso=0
+         1796004301.040  5291  5291 I GabiFlixPlayer: pos 45901 spu=3 atraso=0
+         1796004301.487  5291  5291 I GabiFlixPlayer: pos 45901 spu=3 atraso=0
+         1796004301.895  5291  5291 I GabiFlixPlayer: pos 46401 spu=3 atraso=0
+         1796004302.300  5291  5291 I GabiFlixPlayer: pos 46937 spu=3 atraso=0
+         1796004302.702  5291  5291 I GabiFlixPlayer: pos 47400 spu=3 atraso=0
+         1796004303.128  5291  5291 I GabiFlixPlayer: pos 47903 spu=3 atraso=0
+         1796004303.576  5291  5291 I GabiFlixPlayer: pos 48400 spu=3 atraso=0
+         1796004303.983  5291  5291 I GabiFlixPlayer: pos 48653 spu=3 atraso=0
+         1796004304.209  5291  5291 I GabiFlixPlayer: legenda do app: tempo 48653 ms, atraso 0 ms -> (nada)
+         1796004304.413  5291  5291 I GabiFlixPlayer: pos 49177 spu=3 atraso=0
+         1796004304.829  5291  5291 I GabiFlixPlayer: pos 49650 spu=3 atraso=0
+         1796004305.015  5291  5291 I GabiFlixPlayer: legenda do app: tempo 49900 ms, atraso 0 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796004305.229  5291  5291 I GabiFlixPlayer: pos 49900 spu=3 atraso=0
+         1796004305.634  5291  5291 I GabiFlixPlayer: pos 50417 spu=3 atraso=0
+         1796004306.035  5291  5291 I GabiFlixPlayer: pos 50900 spu=3 atraso=0
+         1796004306.480  5291  5291 I GabiFlixPlayer: pos 50900 spu=3 atraso=0
+         1796004306.891  5291  5291 I GabiFlixPlayer: pos 51432 spu=3 atraso=0
+         1796004307.352  5291  5291 I GabiFlixPlayer: pos 51901 spu=3 atraso=0
+         1796004307.818  5291  5291 I GabiFlixPlayer: pos 52652 spu=3 atraso=0
+         1796004308.223  5291  5291 I GabiFlixPlayer: pos 52652 spu=3 atraso=0
+         1796004308.625  5291  5291 I GabiFlixPlayer: pos 53154 spu=3 atraso=0
+         1796004309.031  5291  5291 I GabiFlixPlayer: pos 53650 spu=3 atraso=0
+         1796004309.358  5291  5291 I GabiFlixPlayer: legenda do app: tempo 54165 ms, atraso 0 ms -> (nada)
+         1796004309.437  5291  5291 I GabiFlixPlayer: pos 54165 spu=3 atraso=0
+         1796004309.837  5291  5291 I GabiFlixPlayer: pos 54650 spu=3 atraso=0
+         1796004310.017  5291  5291 I GabiFlixPlayer: legenda do app: tempo 54904 ms, atraso 0 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796004310.237  5291  5291 I GabiFlixPlayer: pos 54904 spu=3 atraso=0
+         1796004310.641  5291  5291 I GabiFlixPlayer: pos 55400 spu=3 atraso=0
+         1796004311.047  5291  5291 I GabiFlixPlayer: pos 55904 spu=3 atraso=0
+         1796004311.488  5291  5291 I GabiFlixPlayer: pos 55904 spu=3 atraso=0
+         1796004311.893  5291  5291 I GabiFlixPlayer: pos 56420 spu=3 atraso=0
+         1796004312.298  5291  5291 I GabiFlixPlayer: pos 56905 spu=3 atraso=0
+         1796004312.719  5291  5291 I GabiFlixPlayer: pos 57401 spu=3 atraso=0
+         1796004313.177  5291  5291 I GabiFlixPlayer: pos 57900 spu=3 atraso=0
+         1796004313.619  5291  5291 I GabiFlixPlayer: pos 58400 spu=3 atraso=0
+         1796004314.031  5291  5291 I GabiFlixPlayer: pos 58688 spu=3 atraso=0
+         1796004314.146  5291  5291 I GabiFlixPlayer: legenda do app: tempo 58688 ms, atraso 0 ms -> (nada)
+         1796004314.498  5291  5291 I GabiFlixPlayer: pos 59150 spu=3 atraso=0
+         1796004314.913  5291  5291 I GabiFlixPlayer: pos 59651 spu=3 atraso=0
+         1796004315.018  5291  5291 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=107MB java=20/512MB nativo=76MB livre=1076MB limiar=144MB poucaMemoria=false
+         1796004315.114  5291  5291 I GabiFlixPlayer: legenda do app: tempo 59651 ms, atraso 0 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796004315.315  5291  5291 I GabiFlixPlayer: pos 60155 spu=3 atraso=0
+         1796004315.715  5291  5291 I GabiFlixPlayer: pos 60155 spu=3 atraso=0
+         1796004316.147  5291  5291 I GabiFlixPlayer: pos 60652 spu=3 atraso=0
+         1796004316.564  5291  5291 I GabiFlixPlayer: pos 61150 spu=3 atraso=0
+         1796004316.988  5291  5291 I GabiFlixPlayer: pos 61651 spu=3 atraso=0
+         1796004317.396  5291  5291 I GabiFlixPlayer: pos 62150 spu=3 atraso=0
+         1796004317.796  5291  5291 I GabiFlixPlayer: pos 62408 spu=3 atraso=0
+         1796004318.205  5291  5291 I GabiFlixPlayer: pos 62903 spu=3 atraso=0
+         1796004318.607  5291  5291 I GabiFlixPlayer: pos 63401 spu=3 atraso=0
+         1796004319.049  5291  5291 I GabiFlixPlayer: pos 63903 spu=3 atraso=0
+         1796004319.151  5291  5291 I GabiFlixPlayer: legenda do app: tempo 63903 ms, atraso 0 ms -> (nada)
+         1796004319.502  5291  5291 I GabiFlixPlayer: pos 63903 spu=3 atraso=0
+         1796004319.904  5291  5291 I GabiFlixPlayer: pos 64401 spu=3 atraso=0
+         1796004320.048  5291  5291 I GabiFlixPlayer: legenda do app: tempo 64908 ms, atraso 0 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796004320.311  5291  5291 I GabiFlixPlayer: pos 64908 spu=3 atraso=0
+         1796004320.719  5291  5291 I GabiFlixPlayer: pos 65432 spu=3 atraso=0
+         1796004321.130  5291  5291 I GabiFlixPlayer: pos 65900 spu=3 atraso=0
+         1796004321.540  5291  5291 I GabiFlixPlayer: pos 66161 spu=3 atraso=0
+         1796004321.941  5291  5291 I GabiFlixPlayer: pos 66652 spu=3 atraso=0
+         1796004322.341  5291  5291 I GabiFlixPlayer: pos 67150 spu=3 atraso=0
+         1796004322.779  5291  5291 I GabiFlixPlayer: pos 67405 spu=3 atraso=0
+         1796004323.181  5291  5291 I GabiFlixPlayer: pos 67901 spu=3 atraso=0
+         1796004323.581  5291  5291 I GabiFlixPlayer: pos 68400 spu=3 atraso=0
+         1796004323.985  5291  5291 I GabiFlixPlayer: pos 68652 spu=3 atraso=0
+         1796004324.277  5291  5291 I GabiFlixPlayer: legenda do app: tempo 69163 ms, atraso 0 ms -> (nada)
+         1796004324.409  5291  5291 I GabiFlixPlayer: pos 69163 spu=3 atraso=0
+         1796004324.859  5291  5291 I GabiFlixPlayer: pos 69666 spu=3 atraso=0
+         1796004325.067  5291  5291 I GabiFlixPlayer: legenda do app: tempo 69666 ms, atraso 0 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796004325.322  5291  5291 I GabiFlixPlayer: pos 70153 spu=3 atraso=0
+         1796004325.725  5291  5291 I GabiFlixPlayer: pos 70153 spu=3 atraso=0
+         1796004326.125  5291  5291 I GabiFlixPlayer: pos 70902 spu=3 atraso=0
+         1796004326.527  5291  5291 I GabiFlixPlayer: pos 71400 spu=3 atraso=0
+         1796004326.937  5291  5291 I GabiFlixPlayer: pos 71686 spu=3 atraso=0
+         1796004327.338  5291  5291 I GabiFlixPlayer: pos 72150 spu=3 atraso=0
+         1796004327.758  5291  5291 I GabiFlixPlayer: pos 72411 spu=3 atraso=0
+         1796004328.158  5291  5291 I GabiFlixPlayer: pos 72903 spu=3 atraso=0
+         1796004328.564  5291  5291 I GabiFlixPlayer: pos 73174 spu=3 atraso=0
+         1796004328.970  5291  5291 I GabiFlixPlayer: pos 73650 spu=3 atraso=0
+         1796004329.182  5291  5291 I GabiFlixPlayer: legenda do app: tempo 73650 ms, atraso 0 ms -> (nada)
+         1796004329.398  5291  5291 I GabiFlixPlayer: pos 74154 spu=3 atraso=0
+         1796004329.800  5291  5291 I GabiFlixPlayer: pos 74409 spu=3 atraso=0
+         1796004330.041  5291  5291 I GabiFlixPlayer: legenda do app: tempo 74900 ms, atraso 0 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796004330.201  5291  5291 I GabiFlixPlayer: pos 74900 spu=3 atraso=0
+         1796004330.603  5291  5291 I GabiFlixPlayer: pos 75438 spu=3 atraso=0
+         1796004331.007  5291  5291 I GabiFlixPlayer: pos 75438 spu=3 atraso=0
+         1796004331.407  5291  5291 I GabiFlixPlayer: pos 76153 spu=3 atraso=0
+         1796004331.809  5291  5291 I GabiFlixPlayer: pos 76409 spu=3 atraso=0
+         1796004332.229  5291  5291 I GabiFlixPlayer: pos 76905 spu=3 atraso=0
+         1796004332.630  5291  5291 I GabiFlixPlayer: pos 77400 spu=3 atraso=0
+         1796004333.036  5291  5291 I GabiFlixPlayer: pos 77902 spu=3 atraso=0
+         1796004333.450  5291  5291 I GabiFlixPlayer: pos 77902 spu=3 atraso=0
+         1796004333.863  5291  5291 I GabiFlixPlayer: pos 78400 spu=3 atraso=0
+         1796004334.195  5291  5291 I GabiFlixPlayer: legenda do app: tempo 78902 ms, atraso 0 ms -> (nada)
+         1796004334.293  5291  5291 I GabiFlixPlayer: pos 78902 spu=3 atraso=0
+         1796004334.693  5291  5291 I GabiFlixPlayer: pos 79405 spu=3 atraso=0
+         1796004335.047  5291  5291 I GabiFlixPlayer: legenda do app: tempo 79934 ms, atraso 0 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796004335.110  5291  5291 I GabiFlixPlayer: pos 79934 spu=3 atraso=0
+         1796004335.313  5291  5291 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=110MB java=21/512MB nativo=77MB livre=1083MB limiar=144MB poucaMemoria=false
+         1796004335.510  5291  5291 I GabiFlixPlayer: pos 79934 spu=3 atraso=0
+         1796004335.950  5291  5291 I GabiFlixPlayer: pos 80663 spu=3 atraso=0
+         1796004336.350  5291  5291 I GabiFlixPlayer: pos 81172 spu=3 atraso=0
+         1796004336.791  5291  5291 I GabiFlixPlayer: pos 81662 spu=3 atraso=0
+         1796004337.205  5291  5291 I GabiFlixPlayer: pos 81662 spu=3 atraso=0
+         1796004337.605  5291  5291 I GabiFlixPlayer: pos 82405 spu=3 atraso=0
+         1796004338.027  5291  5291 I GabiFlixPlayer: pos 82902 spu=3 atraso=0
+         1796004338.427  5291  5291 I GabiFlixPlayer: pos 83152 spu=3 atraso=0
+         1796004338.858  5291  5291 I GabiFlixPlayer: pos 83404 spu=3 atraso=0
+         1796004339.167  5291  5291 I GabiFlixPlayer: legenda do app: tempo 83900 ms, atraso 0 ms -> (nada)
+         1796004339.293  5291  5291 I GabiFlixPlayer: pos 84178 spu=3 atraso=0
+         1796004339.693  5291  5291 I GabiFlixPlayer: pos 84178 spu=3 atraso=0
+         1796004340.111  5291  5291 I GabiFlixPlayer: legenda do app: tempo 84655 ms, atraso 0 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796004340.111  5291  5291 I GabiFlixPlayer: pos 84655 spu=3 atraso=0
+         1796004340.511  5291  5291 I GabiFlixPlayer: pos 85157 spu=3 atraso=0
+         1796004340.948  5291  5291 I GabiFlixPlayer: pos 85650 spu=3 atraso=0
+         1796004341.358  5291  5291 I GabiFlixPlayer: pos 86151 spu=3 atraso=0
+         1796004341.769  5291  5291 I GabiFlixPlayer: pos 86401 spu=3 atraso=0
+         1796004342.191  5291  5291 I GabiFlixPlayer: pos 86903 spu=3 atraso=0
+         1796004342.615  5291  5291 I GabiFlixPlayer: pos 87401 spu=3 atraso=0
+         1796004343.027  5291  5291 I GabiFlixPlayer: pos 87903 spu=3 atraso=0
+         1796004343.427  5291  5291 I GabiFlixPlayer: pos 88180 spu=3 atraso=0
+         1796004343.854  5291  5291 I GabiFlixPlayer: pos 88651 spu=3 atraso=0
+         1796004344.198  5291  5291 I GabiFlixPlayer: legenda do app: tempo 88651 ms, atraso 0 ms -> (nada)
+         1796004344.255  5291  5291 I GabiFlixPlayer: pos 88651 spu=3 atraso=0
+         1796004344.696  5291  5291 I GabiFlixPlayer: pos 89403 spu=3 atraso=0
+         1796004345.058  5291  5291 I GabiFlixPlayer: legenda do app: tempo 89927 ms, atraso 0 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796004345.140  5291  5291 I GabiFlixPlayer: pos 89927 spu=3 atraso=0
+         1796004345.560  5291  5291 I GabiFlixPlayer: pos 90400 spu=3 atraso=0
+         1796004345.992  5291  5291 I GabiFlixPlayer: pos 90650 spu=3 atraso=0
+         1796004346.394  5291  5291 I GabiFlixPlayer: pos 91152 spu=3 atraso=0
+         1796004346.808  5291  5291 I GabiFlixPlayer: pos 91405 spu=3 atraso=0
+         1796004347.216  5291  5291 I GabiFlixPlayer: pos 91917 spu=3 atraso=0
+         1796004347.655  5291  5291 I GabiFlixPlayer: pos 92432 spu=3 atraso=0
+         1796004348.103  5291  5291 I GabiFlixPlayer: pos 92920 spu=3 atraso=0
+         1796004348.535  5291  5291 I GabiFlixPlayer: pos 93401 spu=3 atraso=0
+         1796004348.935  5291  5291 I GabiFlixPlayer: pos 93658 spu=3 atraso=0
+         1796004349.195  5291  5291 I GabiFlixPlayer: legenda do app: tempo 93658 ms, atraso 0 ms -> (nada)
+         1796004349.339  5291  5291 I GabiFlixPlayer: pos 94150 spu=3 atraso=0
+         1796004349.776  5291  5291 I GabiFlixPlayer: pos 94664 spu=3 atraso=0
+         1796004349.977  5291  5291 I GabiFlixPlayer: legenda do app: tempo 94664 ms, atraso 0 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796004350.176  5291  5291 I GabiFlixPlayer: pos 94929 spu=3 atraso=0
+         1796004350.581  5291  5291 I GabiFlixPlayer: pos 95401 spu=3 atraso=0
+         1796004350.983  5291  5291 I GabiFlixPlayer: pos 95401 spu=3 atraso=0
+         1796004351.385  5291  5291 I GabiFlixPlayer: pos 96150 spu=3 atraso=0
+         1796004351.823  5291  5291 I GabiFlixPlayer: pos 96652 spu=3 atraso=0
+         1796004352.225  5291  5291 I GabiFlixPlayer: pos 96909 spu=3 atraso=0
+         1796004352.625  5291  5291 I GabiFlixPlayer: pos 97400 spu=3 atraso=0
+         1796004353.026  5291  5291 I GabiFlixPlayer: pos 97652 spu=3 atraso=0
+         1796004353.433  5291  5291 I GabiFlixPlayer: pos 98154 spu=3 atraso=0
+         1796004353.866  5291  5291 I GabiFlixPlayer: pos 98409 spu=3 atraso=0
+         1796004354.255  5291  5291 I GabiFlixPlayer: legenda do app: tempo 98914 ms, atraso 0 ms -> (nada)
+         1796004354.273  5291  5291 I GabiFlixPlayer: pos 98914 spu=3 atraso=0
+         1796004354.674  5291  5291 I GabiFlixPlayer: pos 99400 spu=3 atraso=0
+         1796004355.067  5291  5291 I GabiFlixPlayer: legenda do app: tempo 99689 ms, atraso 0 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796004355.152  5291  5291 I GabiFlixPlayer: pos 99689 spu=3 atraso=0
+         1796004355.548  5291  5291 I GabiFlixPlayer: AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=111MB java=22/512MB nativo=79MB livre=1077MB limiar=144MB poucaMemoria=false
+         1796004355.555  5291  5291 I GabiFlixPlayer: pos 100153 spu=3 atraso=0
+         1796004355.961  5291  5291 I GabiFlixPlayer: pos 100650 spu=3 atraso=0
+         1796004356.374  5291  5291 I GabiFlixPlayer: pos 101151 spu=3 atraso=0
+         1796004356.820  5291  5291 I GabiFlixPlayer: pos 101650 spu=3 atraso=0
+         1796004357.220  5291  5291 I GabiFlixPlayer: pos 101900 spu=3 atraso=0
+         1796004357.629  5291  5291 I GabiFlixPlayer: pos 102430 spu=3 atraso=0
+         1796004358.030  5291  5291 I GabiFlixPlayer: pos 102901 spu=3 atraso=0
+         1796004358.451  5291  5291 I GabiFlixPlayer: pos 102901 spu=3 atraso=0
+         1796004358.867  5291  5291 I GabiFlixPlayer: pos 103651 spu=3 atraso=0
+         1796004359.165  5291  5291 I GabiFlixPlayer: legenda do app: tempo 103902 ms, atraso 0 ms -> (nada)
+         1796004359.269  5291  5291 I GabiFlixPlayer: pos 103902 spu=3 atraso=0
+         1796004359.692  5291  5291 I GabiFlixPlayer: pos 104422 spu=3 atraso=0
+         1796004360.065  5291  5291 I GabiFlixPlayer: legenda do app: tempo 104902 ms, atraso 0 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796004360.108  5291  5291 I GabiFlixPlayer: pos 104902 spu=3 atraso=0
+         1796004360.552  5291  5291 I GabiFlixPlayer: pos 105172 spu=3 atraso=0
+         1796004360.965  5291  5291 I GabiFlixPlayer: pos 105650 spu=3 atraso=0
+         1796004361.380  5291  5291 I GabiFlixPlayer: pos 106151 spu=3 atraso=0
+         1796004361.796  5291  5291 I GabiFlixPlayer: pos 106652 spu=3 atraso=0
+         1796004362.199  5291  5291 I GabiFlixPlayer: pos 106652 spu=3 atraso=0
+         1796004362.604  5291  5291 I GabiFlixPlayer: pos 107154 spu=3 atraso=0
+         1796004363.007  5291  5291 I GabiFlixPlayer: pos 107652 spu=3 atraso=0
+         1796004363.407  5291  5291 I GabiFlixPlayer: pos 108151 spu=3 atraso=0
