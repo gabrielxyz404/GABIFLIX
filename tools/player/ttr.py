@@ -15,7 +15,11 @@ ta = next((ts for ts, n, a in rows if a), None)
 if ta is None: print('sem_dados (a ação não aconteceu)'); sys.exit(0)
 before = [(ts, n) for ts, n, a in rows if ts < ta and n is not None and n > 0]
 if not before: print('sem_dados (sem posição antes)'); sys.exit(0)
-p0 = max(n for _, n in before)
-ts0 = next(ts for ts, n in before if n == p0)
+# a posição logo antes da ação; o "parou" é o início da cauda em que a posição quase não saiu daí (ignora leituras antigas no início do log)
+p0 = before[-1][1]
+ts0 = before[-1][0]
+for ts, n in reversed(before):
+    if n >= p0 - 1000 and n <= p0 + 1500: ts0 = ts
+    else: break
 tp = next((ts for ts, n, a in rows if ts > ta and n is not None and n >= p0 + 1000), None)
 print('parou_em=%d ms acao_apos=%.1f s a_tocar_apos=%s' % (p0, ta - ts0, ('%.1f s' % (tp - ts0)) if tp else 'NAO_VOLTOU'))
