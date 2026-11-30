@@ -1,0 +1,20 @@
+name: Verifica chave (não publica)
+on:
+  push:
+    branches: [run-verifica-chave]
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere os segredos
+        env:
+          B64: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$B64" ] || { echo "FALTA GABIFLIX_KEYSTORE_BASE64"; exit 1; }
+          [ -n "$PW" ] || { echo "FALTA GABIFLIX_KEYSTORE_PASSWORD"; exit 1; }
+          echo "$B64" | tr -d ' \r\n' | base64 -d > k.p12
+          FP=$(keytool -list -v -keystore k.p12 -storetype PKCS12 -storepass "$PW" | grep -m1 'SHA256:' | awk '{print $2}')
+          rm -f k.p12
+          [ "$FP" = "95:FE:C4:38:7E:55:DC:B3:C5:51:B9:10:8F:26:DA:5D:4C:68:FE:72:D3:56:7C:DB:36:89:6A:7A:C6:68:6C:80" ] || { echo "IMPRESSAO DIFERENTE"; exit 1; }
+          echo OK
