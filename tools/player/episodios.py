@@ -98,7 +98,7 @@ class H(BaseHTTPRequestHandler):
             with open(p, 'rb') as f:
                 f.seek(a)
                 while sent < n:
-                    if name in ('morre.mp4', 'expira.mp4') and a < FAIL_AT <= pos and not (name == 'morre.mp4' and st['morreu']):
+                    if name in ('morre.mp4', 'expira.mp4') and a < FAIL_AT <= pos and not (name == 'morre.mp4' and st['morreu']) and not (name == 'expira.mp4' and st['token'] > 1):
                         with lock:
                             if name == 'morre.mp4': st['morreu'] = True
                             else: st['token'] += 1

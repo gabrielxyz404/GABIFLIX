@@ -146,7 +146,7 @@ public class PlayerActivity extends Activity {
         else { fillGaveUp = false; }
         glog("tela: modo " + SCALE_NAMES[scaleIndex] + (scaleIndex == 1 ? (barsReady ? " (barras já medidas)" : " (mede as barras antes de aplicar)") : ""));
         applyScale();
-        if (scaleBtn != null) scaleBtn.setLabel("Tela: " + SCALE_NAMES[scaleIndex]);
+        if (scaleBtn != null) scaleBtn.setLabel("Ecrã: " + SCALE_NAMES[scaleIndex]);
     }
     /** Preencher: no máximo quantas vezes a largura da tela pode ter a imagem ampliada (filmes ultra-largos, como 2,76:1 em 16:9, ficariam com cortes demais nas laterais) */
     private static final float COVER_MAX_WIDTH = 1.45f;
@@ -591,7 +591,7 @@ public class PlayerActivity extends Activity {
         loadingLabel = text("", 14, false);
         loadingLabel.setTypeface(PlayerUi.font(this, 500));
         loadingLabel.setGravity(Gravity.CENTER);
-        loadingLabel.setText("Carregando 0%");
+        loadingLabel.setText("A carregar 0%");
         FrameLayout.LayoutParams lbp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         lbp.topMargin = dp(52);
         root.addView(loadingLabel, lbp);
@@ -790,7 +790,7 @@ public class PlayerActivity extends Activity {
                 loadingLabel.setVisibility(buf ? View.VISIBLE : View.GONE);
                 buffering = buf;
                 applyChrome();
-                if (buf) loadingLabel.setText(String.format(Locale.ROOT, "Carregando %d%%", (int) event.getBuffering()));
+                if (buf) loadingLabel.setText(String.format(Locale.ROOT, "A carregar %d%%", (int) event.getBuffering()));
                 break;
             case MediaPlayer.Event.LengthChanged:
                 lengthLabel.setText(format(player.getLength()));
@@ -1381,7 +1381,7 @@ public class PlayerActivity extends Activity {
         subsBtn = subsB;
         PlayerUi.Btn audioB = new PlayerUi.Btn(this, PlayerUi.Icon.AUDIO, "Áudio", 42, tv);
         audioB.setOnClickListener(v -> chooseAudio());
-        PlayerUi.Btn scaleB = new PlayerUi.Btn(this, PlayerUi.Icon.SCALE, "Tela: " + SCALE_NAMES[0], 42, tv);
+        PlayerUi.Btn scaleB = new PlayerUi.Btn(this, PlayerUi.Icon.SCALE, "Ecrã: " + SCALE_NAMES[0], 42, tv);
         scaleBtn = scaleB;
         scaleB.setOnClickListener(v -> {
             setScaleMode(scaleIndex + 1);
@@ -1655,7 +1655,7 @@ public class PlayerActivity extends Activity {
     private boolean subsDownloaded = false, subsAttached = false, userPickedSub = false;
     private int attachTries = 0;
     /** diagnóstico mostrado no topo do menu de legendas */
-    private String diagId = "Procurando legendas…", diagRef = "", diagHash = "…", diagEmb = "";
+    private String diagId = "A procurar legendas…", diagRef = "", diagHash = "…", diagEmb = "";
     private static final int NO_TRACK = Integer.MIN_VALUE;
     private int embeddedPtId = NO_TRACK;
     /** a referência de tempo é confiável (outro idioma que casa com o hash, ou PT que casa com o hash) */

@@ -127,7 +127,7 @@ snap 13-pause-pause-d
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
-    show_controls; click "Tela:"; sleep 1; play; sleep 5; pause; snap 14-$1-modo$i
+    show_controls; click "Ecrã:"; sleep 1; play; sleep 5; pause; snap 14-$1-modo$i
   done
 }
 scales 169

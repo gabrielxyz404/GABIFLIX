@@ -311,7 +311,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var userPickedSub = false
     private var embeddedPtId: Int? = nil
     /** diagnóstico mostrado no topo do menu de legendas */
-    private var diagId = "Procurando legendas…"
+    private var diagId = "A procurar legendas…"
     private var diagRef = ""
 
     init(url: URL, subtitles: [URL], type: String, id: String, startMs: Int64, title: String = "", flow extras: FlowExtras? = nil) {
@@ -452,8 +452,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let syncB = glass("arrow.triangle.2.circlepath", "Sincronizar", false, #selector(autoSyncPicked))   // igual ao Android; a mesma ação de "Sincronizar automaticamente" do menu de legendas
         let subs = glass("captions.bubble", "Legendas", false, #selector(chooseSubtitles))
         let audio = glass("speaker.wave.2.fill", "Áudio", false, #selector(chooseAudio))
-        let scale = glass("aspectratio", "Tela: Normal", false, #selector(toggleScale(_:)))
-        let fs = glass("arrow.up.left.and.arrow.down.right", "Tela cheia", false, #selector(toggleFullScreen))
+        let scale = glass("aspectratio", "Ecrã: Normal", false, #selector(toggleScale(_:)))
+        let fs = glass("arrow.up.left.and.arrow.down.right", "Ecrã inteiro", false, #selector(toggleFullScreen))
         scaleButton = scale
         optBtns = [syncB, subs, audio, scale, fs]
         syncPill = syncB
@@ -1611,7 +1611,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 item.state = current == id ? .on : .off
                 menu.addItem(item)
             }
-            menu.addItem(greyItem(!subsDownloaded ? "Procurando legendas em português…" : "Não há legendas em português"))
+            menu.addItem(greyItem(!subsDownloaded ? "A procurar legendas em português…" : "Não há legendas em português"))
         } else {
             for (title, id) in rows {
                 let item = menuAction(title, #selector(pickSubtitle(_:)), tag: id)
@@ -2634,7 +2634,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** qualquer valor que não seja 1 (Preencher), incluindo o antigo "Esticar", vira Normal */
     func setScaleMode(_ m: Int) {
         scaleMode = m == 1 ? 1 : 0
-        (scaleButton as? GlassButton)?.set(symbol: "aspectratio", label: "Tela: \(PlayerWindowController.scaleNames[scaleMode])")
+        (scaleButton as? GlassButton)?.set(symbol: "aspectratio", label: "Ecrã: \(PlayerWindowController.scaleNames[scaleMode])")
         fillGen += 1
         barRefineLeft = 1
         barTicks = 0
