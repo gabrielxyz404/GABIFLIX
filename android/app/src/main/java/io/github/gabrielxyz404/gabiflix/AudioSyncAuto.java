@@ -595,7 +595,7 @@ final class AudioSyncAuto {
         status("A verificar a legenda pelo áudio…", TONE_NEUTRAL);
         // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na thread de trabalho, sem tocar a da tela)
         final java.util.List<SubtitleSync.Cand> pool = h.candidates();
-        final boolean more = s.attempts > 0 && !s.manualRun && pool.size() > 1;
+        final boolean more = s.attempts > 0 && !s.manualRun;
         exec(() -> {
             core.audioTrackId = trackId;
             ArrayList<CandidateScan.Cand> others = new ArrayList<>(), all = new ArrayList<>();

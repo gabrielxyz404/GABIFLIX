@@ -546,7 +546,7 @@ final class AudioSyncAuto {
         // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na fila de trabalho, sem tocar a da tela)
         let pool = h.candidates()
         curPool = pool
-        let more = s.attempts > 0 && !s.manualRun && pool.count > 1
+        let more = s.attempts > 0 && !s.manualRun
         let manualRun = s.manualRun
         queue.async { [weak self] in
             guard let self = self else { return }

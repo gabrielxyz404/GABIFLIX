@@ -76,5 +76,22 @@ public class MotorAutoParity {
         StringBuilder sb = new StringBuilder("fresh");
         for (long[] x : pf) sb.append(' ').append(x[0]);
         System.out.println(sb);
+        // segunda tentativa com UMA só legenda candidata: a mesma legenda pontuada nas janelas da 1a tentativa e depois com janelas novas somadas as ouvidas
+        for (int seed = lo; seed <= hi; seed++) {
+            Cue[] truth = gen(seed);
+            Random r = new Random(seed * 53L);
+            Cue[] s3 = shift(truth, 3000);
+            long[][] p1 = AudioSyncSession.planDense(s3, DUR, 3, 90000);
+            ArrayList<Window> w = new ArrayList<>();
+            for (long[] q : p1) w.add(win(truth, q[0], q[1], r));
+            CandidateScan.Cand c1 = new CandidateScan.Cand(0, s3, PtVariant.PT, 0);
+            CandidateScan.Row r1 = CandidateScan.score(c1, w.toArray(new Window[0]), DUR, 0, 0, P);
+            long[] have = new long[w.size()];
+            for (int i = 0; i < have.length; i++) have[i] = w.get(i).startMs;
+            long[][] pl = AudioSyncSession.planFresh(s3, DUR, 3, 90000, have);
+            for (long[] q : pl) w.add(win(truth, q[0], q[1], r));
+            CandidateScan.Row r2 = CandidateScan.score(c1, w.toArray(new Window[0]), DUR, 0, 0, P);
+            System.out.println(String.format(Locale.ROOT, "single seed=%d first=%d/%d z=%.1f second=%d/%d z=%.1f windows=%d", seed, r1.decision.kind, r1.decision.targetDelay, r1.result.z, r2.decision.kind, r2.decision.targetDelay, r2.result.z, w.size()));
+        }
     }
 }

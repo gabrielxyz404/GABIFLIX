@@ -480,6 +480,22 @@ func runMotorAuto(_ expectedPath: String) {
     lines.append("variant \(AudioPtVariant.detect("por", pt + pt)) \(AudioPtVariant.detect("por", br + br)) \(AudioPtVariant.detect("pt-pt", br + br)) \(AudioPtVariant.detect("pob", "Olá.")) \(AudioPtVariant.detect("pt-pt", "Olá.")) \(AudioPtVariant.detect("por", "Olá."))")
     let pf = AudioSyncSession.planFresh(maGen(3), dur, 3, 90000, [1000000, 2000000])
     lines.append("fresh " + pf.map { String($0[0]) }.joined(separator: " "))
+    for seed in 4...6 {
+        let truth = maGen(seed)
+        var r = JavaRandom(seed * 53)
+        let s3 = maShift(truth, 3000)
+        let p1 = AudioSyncSession.planDense(s3, dur, 3, 90000)
+        var w: [AudioWindow] = []
+        for q in p1 { w.append(maWin(truth, q[0], q[1], &r)) }
+        let c1 = AudioCandidateScan.Cand(id: 0, cues: s3, variant: AudioPtVariant.pt, prior: 0)
+        let r1 = AudioCandidateScan.score(c1, w, dur, 0, 0, P)
+        let have = w.map { $0.startMs }
+        let pl = AudioSyncSession.planFresh(s3, dur, 3, 90000, have)
+        for q in pl { w.append(maWin(truth, q[0], q[1], &r)) }
+        let r2 = AudioCandidateScan.score(c1, w, dur, 0, 0, P)
+        func kd(_ d: AudioDecision) -> Int { return d.kind == .fix ? 0 : d.kind == .ok ? 1 : 2 }
+        lines.append(String(format: "single seed=%d first=%d/%d z=%.1f second=%d/%d z=%.1f windows=%d", seed, kd(r1.decision!), r1.decision!.targetDelay, r1.result!.z, kd(r2.decision!), r2.decision!.targetDelay, r2.result!.z, w.count))
+    }
     let exp = (try? String(contentsOfFile: expectedPath, encoding: .utf8))?.components(separatedBy: "\n").filter { !$0.isEmpty } ?? []
     check(exp.count == lines.count, "motor automático: \(lines.count) linhas (esperado \(exp.count))")
     for (i, l) in lines.enumerated() {
