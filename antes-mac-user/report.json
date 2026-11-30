@@ -1,0 +1,415 @@
+{
+ "name": "antes-mac-user",
+ "console": [],
+ "pageerrors": [],
+ "sameOriginFail": [],
+ "hosts": {
+  "localhost": 100,
+  "127.0.0.1": 14,
+  "api.strem.io": 15,
+  "images.justwatch.com": 38,
+  "v3-cinemeta.strem.io": 14,
+  "images.metahub.space": 91,
+  "cinemeta-catalogs.strem.io": 1,
+  "live.metahub.space": 43,
+  "v3-channels.strem.io": 2,
+  "caching.stremio.net": 7,
+  "www.strem.io": 1,
+  "johnserv531.github.io": 1,
+  "likes.stremio.com": 7,
+  "watchhub.strem.io": 6,
+  "episodes.metahub.space": 10,
+  "image.tmdb.org": 10,
+  "www.youtube.com": 88,
+  "fonts.gstatic.com": 5,
+  "googleads.g.doubleclick.net": 10,
+  "static.doubleclick.net": 5,
+  "www.google.com": 5,
+  "www.gstatic.com": 1,
+  "jnn-pa.googleapis.com": 5
+ },
+ "hostUrls": {
+  "localhost": [
+   "http://localhost:8099/index.html @",
+   "http://localhost:8099/9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css @",
+   "http://localhost:8099/fonts/Outfit.ttf @"
+  ],
+  "127.0.0.1": [
+   "http://127.0.0.1:11470/settings @",
+   "http://127.0.0.1:11470/casting @",
+   "http://127.0.0.1:11470/network-info @"
+  ],
+  "api.strem.io": [
+   "https://api.strem.io/api/getModal @",
+   "https://api.strem.io/api/getNotification @",
+   "https://api.strem.io/api/addonCollectionGet @"
+  ],
+  "images.justwatch.com": [
+   "https://images.justwatch.com/backdrop/350243370/s1440/img @",
+   "https://images.justwatch.com/backdrop/345862603/s1440/img @",
+   "https://images.justwatch.com/backdrop/350243370/s1440/img @"
+  ],
+  "v3-cinemeta.strem.io": [
+   "https://v3-cinemeta.strem.io/catalog/series/last-videos/lastVideosIds=tt0944947.json @",
+   "https://v3-cinemeta.strem.io/catalog/movie/top.json @/discover",
+   "https://v3-cinemeta.strem.io/catalog/series/calendar-videos/calendarVideosIds=tt0944947.json @/calendar"
+  ],
+  "images.metahub.space": [
+   "https://images.metahub.space/background/small/tt0816692/img @",
+   "https://images.metahub.space/background/small/tt0944947/img @",
+   "https://images.metahub.space/background/small/tt0133093/img @"
+  ],
+  "cinemeta-catalogs.strem.io": [
+   "https://cinemeta-catalogs.strem.io/top/catalog/movie/top.json @/discover"
+  ],
+  "live.metahub.space": [
+   "https://live.metahub.space/logo/medium/tt6611324/img @/discover",
+   "https://live.metahub.space/poster/small/tt30849138/img @/search?search=matrix",
+   "https://live.metahub.space/poster/small/tt0970173/img @/search?search=matrix"
+  ],
+  "v3-channels.strem.io": [
+   "https://v3-channels.strem.io/catalog/channel/top/search=matrix.json @/search?search=matrix",
+   "https://v3-channels.strem.io/catalog/channel/videos/search=matrix.json @/search?search=matrix"
+  ],
+  "caching.stremio.net": [
+   "https://caching.stremio.net/publicdomainmovies.now.sh/catalog/movie/publicdomainmovies/search=matrix.json @/search?search=matrix",
+   "https://caching.stremio.net/publicdomainmovies.now.sh/stream/movie/tt0816692.json @/detail/movie/tt0816692",
+   "https://caching.stremio.net/publicdomainmovies.now.sh/stream/movie/tt1375666.json @/detail/movie/tt1375666"
+  ],
+  "www.strem.io": [
+   "https://www.strem.io/images/watchhub-logo.png @/addons"
+  ],
+  "johnserv531.github.io": [
+   "https://johnserv531.github.io/gh-images/1586344884.jpg @/addons"
+  ],
+  "likes.stremio.com": [
+   "https://likes.stremio.com/api/get_status?authToken=fake-auth-key&mediaId=tt0816692&mediaType=movie @/detail/movie/tt0816692",
+   "https://likes.stremio.com/api/get_status?authToken=fake-auth-key&mediaId=tt0944947&mediaType=series @/detail/series/tt0944947",
+   "https://likes.stremio.com/api/get_status?authToken=fake-auth-key&mediaId=tt1375666&mediaType=movie @/detail/movie/tt1375666"
+  ],
+  "watchhub.strem.io": [
+   "https://watchhub.strem.io/stream/movie/tt0816692.json @/detail/movie/tt0816692",
+   "https://watchhub.strem.io/stream/movie/tt1375666.json @/detail/movie/tt1375666",
+   "https://watchhub.strem.io/stream/movie/tt0133093.json @/detail/movie/tt0133093"
+  ],
+  "episodes.metahub.space": [
+   "https://episodes.metahub.space/tt0944947/1/1/w780.jpg @/detail/series/tt0944947",
+   "https://episodes.metahub.space/tt0944947/1/2/w780.jpg @/detail/series/tt0944947",
+   "https://episodes.metahub.space/tt0944947/1/3/w780.jpg @/detail/series/tt0944947"
+  ],
+  "image.tmdb.org": [
+   "https://image.tmdb.org/t/p/w780/l0GJx3IR8YasbztTJi5uK0XqkEo.jpg @/detail/series/tt0944947",
+   "https://image.tmdb.org/t/p/w780/o4IX9Mm0kpLITVANJMx7inyEUaY.jpg @/detail/series/tt0944947",
+   "https://image.tmdb.org/t/p/w780/u7e1qSWE6v8jfY9vGNrckX47DGN.jpg @/detail/series/tt0944947"
+  ],
+  "www.youtube.com": [
+   "https://www.youtube.com/iframe_api @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.youtube.com/s/player/b485e332/www-widgetapi.vflset/www-widgetapi.js @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejsapi=1&fs=0&iv_load_policy=3&loop=0&modestbranding= @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D"
+  ],
+  "fonts.gstatic.com": [
+   "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2 @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2 @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2 @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ],
+  "googleads.g.doubleclick.net": [
+   "https://googleads.g.doubleclick.net/pagead/id @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://googleads.g.doubleclick.net/pagead/id?slf_rd=1 @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://googleads.g.doubleclick.net/pagead/id @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4"
+  ],
+  "static.doubleclick.net": [
+   "https://static.doubleclick.net/instream/ad_status.js @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://static.doubleclick.net/instream/ad_status.js @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://static.doubleclick.net/instream/ad_status.js @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ],
+  "www.google.com": [
+   "https://www.google.com/js/th/OBn0-lcK2heSsQvwZqBdYDSSLon5TOClfDI9QSdpnEY.js @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.google.com/js/th/OBn0-lcK2heSsQvwZqBdYDSSLon5TOClfDI9QSdpnEY.js @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://www.google.com/js/th/OBn0-lcK2heSsQvwZqBdYDSSLon5TOClfDI9QSdpnEY.js @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ],
+  "www.gstatic.com": [
+   "https://www.gstatic.com/youtube/img/icons/mweb/youtube_fill/logo/v2/67px.svg @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D"
+  ],
+  "jnn-pa.googleapis.com": [
+   "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ]
+ },
+ "thirdFail": {
+  "live.metahub.space": [
+   "404 https://live.metahub.space/poster/small/tt37049160/img",
+   "404 https://live.metahub.space/poster/small/tt7497132/img"
+  ],
+  "likes.stremio.com": [
+   "400 https://likes.stremio.com/api/get_status?authToken=fake-auth-key&mediaId=tt0816692&mediaType=movie",
+   "400 https://likes.stremio.com/api/get_status?authToken=fake-auth-key&mediaId=tt0944947&mediaType=series"
+  ]
+ },
+ "embedBlocked": [
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played"
+ ],
+ "ytEmbed": [],
+ "routes": {
+  "#/": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/discover": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/library": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/calendar": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/continuewatching": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/search": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/search?search=matrix": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/settings": {
+   "badLinks": [
+    "a https://www.strem.io/reset-password/tester@example.com \"Alterar palavra-passe\""
+   ],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\"",
+    "a https://stremio.zendesk.com/hc/en-us \"Contactar o suporte\"",
+    "a https://github.com/stremio/stremio-web/tree/9f991f0e5de35babe83e7d632d2521e8a22855cb \"Código-fonte\"",
+    "a https://www.stremio.com/tos \"Termos de utilização\"",
+    "a https://www.stremio.com/privacy \"Política de privacidade\"",
+    "a https://stremio.zendesk.com/hc/en-us/articles/360021428911-How-to-delete-my-account \"Pedir a eliminação da conta\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [
+    "Trakt Scrobbling"
+   ],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/settings-full": {
+   "badLinks": [
+    "a https://www.strem.io/reset-password/tester@example.com \"Alterar palavra-passe\""
+   ],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\"",
+    "a https://stremio.zendesk.com/hc/en-us \"Contactar o suporte\"",
+    "a https://github.com/stremio/stremio-web/tree/9f991f0e5de35babe83e7d632d2521e8a22855cb \"Código-fonte\"",
+    "a https://www.stremio.com/tos \"Termos de utilização\"",
+    "a https://www.stremio.com/privacy \"Política de privacidade\"",
+    "a https://stremio.zendesk.com/hc/en-us/articles/360021428911-How-to-delete-my-account \"Pedir a eliminação da conta\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [
+    "Trakt Scrobbling"
+   ],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/addons": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [
+    "title=OpenSubtitles v3 Addon for Stremio"
+   ],
+   "text": [
+    "OpenSubtitles v3 Addon for Stremio"
+   ],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/intro": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/detail/movie/tt0816692": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\"",
+    "a https://www.stremio.com/warning#https%3A%2F%2Fimdb.com%2Ftitle%2Ftt0816692 \"8.7\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/detail/series/tt0944947": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\"",
+    "a https://www.stremio.com/warning#https%3A%2F%2Fimdb.com%2Ftitle%2Ftt0944947 \"9.2\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "menu": {
+   "badLinks": [
+    "a https://www.stremio.com/acc-settings \"Painel do utilizador\""
+   ],
+   "hiddenBadLinks": [
+    "a https://www.stremio.com/download-service \"Instalar\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 1
+  }
+ },
+ "problems": [
+  "#/settings: badLinks: a https://www.strem.io/reset-password/tester@example.com \"Alterar palavra-passe\"",
+  "#/settings mostra \"Trakt\"",
+  "#/settings-full: badLinks: a https://www.strem.io/reset-password/tester@example.com \"Alterar palavra-passe\"",
+  "#/addons: badAttrs: title=OpenSubtitles v3 Addon for Stremio",
+  "#/addons: text: OpenSubtitles v3 Addon for Stremio",
+  "menu: badLinks: a https://www.stremio.com/acc-settings \"Painel do utilizador\"",
+  "trailer tt1375666: iframe do youtube.com em vez do youtube-nocookie.com",
+  "trailer tt0133093: iframe do youtube.com em vez do youtube-nocookie.com",
+  "trailer tt0468569: iframe do youtube.com em vez do youtube-nocookie.com",
+  "trailer tt0111161: iframe do youtube.com em vez do youtube-nocookie.com",
+  "trailer tt0816692: iframe do youtube.com em vez do youtube-nocookie.com",
+  "trailer: nenhum iframe youtube-nocookie.com carregou ([{\"id\":\"tt1375666\",\"clicked\":true,\"nocookie\":false,\"youtubeDireto\":true,\"embedOk\":false,\"blocked\":true,\"iframe\":\"https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs\"},{\"id\":\"tt0133093\",\"clicked\":true,\"nocookie\":false,\"youtubeDireto\":true,\"embedOk\":false,\"blocked\":true,\"iframe\":\"https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs\"},{\"id\":\"tt0468569\",\"clicked\":true,\"nocookie\":false,\"youtubeDireto\":true,\"embedOk\":false,\"blocked\":true,\"iframe\":\"https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs\"},{\"id\":\"tt0111161\",\"clicked\":true,\"nocookie\":false,\"youtubeDireto\":true,\"embedOk\":false,\"blocked\":true,\"iframe\":\"https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs\"},{\"id\":\"tt0816692\",\"clicked\":true,\"nocookie\":false,\"youtubeDireto\":true,\"embedOk\":false,\"blocked\":true,\"iframe\":\"https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs\"}])"
+ ],
+ "settingsText": "Geral\nInterface\nLeitor\nAtalhos\nVersão do FramePlay: Mac\ntester@example.com\nTerminar sessão\nExportar dados\nSubscrever calendário\nAlterar palavra-passe\nTrakt Scrobbling\nAutenticar-me\nInterface\nIdioma\nPortuguês\nZoom da interface\n75%\n100%\n125%\n150%\n175%\nDesfocar a imagem de episódios não vistos\nAtivar suporte para comandos de jogo\nLeitor\nLegendas\nIdioma predefinido das legendas\nPortuguês\nTamanho predefinido das legendas\n100%\nCor das legendas\nCor de fundo das legendas\nTransparente\nCor de contorno das legendas\nLegendas ASS\nÁudio\nFaixa de áudio predefinida\nEnglish\nSom surround\nControlos\nAs teclas de seta avançam/retrocedem no tempo\n10 segundos\nAs teclas de seta avançam/retrocedem no tempo quando a tecla Shift é premida\n3 segundos\nReproduzir em segundo plano\nReprodução automática\nReproduzir o próximo episódio automaticamente\nDuração do pop-up do próximo vídeo\n35 segundos\nAvançadas\nReproduzir num leitor externo\nDesativado\nAtalhos\nGeral\nZoom da interface\n⌘\n+\n-\nou\n⌘\n+\n+\nou\n⌘\n+\n0\nNavegar entre menus\n1\npara\n6\nIr para a pesquisa\n0\nNavegar no histórico\nRetrocesso\nou\nCtrl\n+\nRetrocesso\nEntrar/sair do modo de ecrã inteiro\nF\nMostrar atalhos\nCtrl\n+\n/\nGuia do comando\nCtrl\n+\nG\nLeitor\nReproduzir/colocar em pausa\nEspaço\nAvançar\n→\nou\n⇧ Shift\n+\n→\nRetroceder\n←\nou\n⇧ Shift\n+\n←\nAjustar volume\n↑\nou\n↓\nAtivar/desativar o som\nM\nAjustar o tamanho das legendas\n-\nou\n=\nAjustar o atraso das legendas\nG\nou\nH\nAjustar velocidade de reprodução\n[\nou\n]\nAlternar escala de vídeo\nV\nAtivar/desativar legendas\nC\nMostrar/oculta",
+ "trailers": [
+  {
+   "id": "tt1375666",
+   "clicked": true,
+   "nocookie": false,
+   "youtubeDireto": true,
+   "embedOk": false,
+   "blocked": true,
+   "iframe": "https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs"
+  },
+  {
+   "id": "tt0133093",
+   "clicked": true,
+   "nocookie": false,
+   "youtubeDireto": true,
+   "embedOk": false,
+   "blocked": true,
+   "iframe": "https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs"
+  },
+  {
+   "id": "tt0468569",
+   "clicked": true,
+   "nocookie": false,
+   "youtubeDireto": true,
+   "embedOk": false,
+   "blocked": true,
+   "iframe": "https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs"
+  },
+  {
+   "id": "tt0111161",
+   "clicked": true,
+   "nocookie": false,
+   "youtubeDireto": true,
+   "embedOk": false,
+   "blocked": true,
+   "iframe": "https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs"
+  },
+  {
+   "id": "tt0816692",
+   "clicked": true,
+   "nocookie": false,
+   "youtubeDireto": true,
+   "embedOk": false,
+   "blocked": true,
+   "iframe": "https://www.youtube.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejs"
+  }
+ ]
+}
