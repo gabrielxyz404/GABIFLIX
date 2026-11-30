@@ -1,0 +1,95 @@
+ok    escada: 3 degraus: 3
+ok    degrau 1 = retomar: resume
+ok    degrau 2 = seek na mesma posição: reseek(110000)
+ok    degrau 3 = refazer na mesma posição: 110000
+ok    degrau 1 aos ~6 s: true
+ok    degrau 2 aos ~12 s: true
+ok    degrau 3 aos ~20 s: true
+ok    pausado pelo utilizador: nada: 0
+ok    estado pausado sem a flag: nada: 0
+ok    depois de retomar: ainda nada aos 5 s: 0
+ok    buffering de 4 s: nada: 0
+ok    tocando: nada: 0
+ok    terminou no fim = finish: finish
+ok    'terminou' a meio = refazer na mesma posição: 1234000
+ok    parou a meio = refazer: true
+ok    duração desconhecida e terminou = finish: finish
+ok    parado mesmo no fim = finish (não tenta recuperar): finish
+ok    erro contínuo: no máximo 6 refazeres: 6
+ok    erro contínuo: acaba por desistir: true
+ok    depois de desistir: silêncio: none
+ok    1 refazer contado: 1
+ok    50 s a tocar: tentativas a zero: 0
+ok    seek recomeça a contagem (5 s depois ainda nada): 0
+ok    depois de 1 h de sono: nada de imediato: none
+ok    não começou: nada: none
+ok    retoma ativa retém o progresso: true
+ok    não seekable: espera (sem gastar tentativas): none
+ok    1.º seek: seek(600000)
+ok    seek perdido: ainda a 3 s, espera o intervalo: none
+ok    2.º seek 2,5 s depois: seek(600000)
+ok    chegou ao ponto: landed
+ok    retoma terminada: já não retém: false
+ok    depois não manda mais nada: none
+ok    seek que nunca pega: no máximo 4 tentativas: 4
+ok    e desiste (volta a gravar progresso): true
+ok    o utilizador mexe no tempo: a retoma cancela-se: none
+ok    a retoma cancelada não retém: false
+ok    seek que aterra um pouco antes (dentro de 20 s) conta: landed
+ok    nunca seekable: desiste aos 25 s: gaveUp
+TUDO OK
+ok    E1 -> E2: Optional("tt1:1:2")
+ok    E3 -> T2E1: Optional("tt1:2:1")
+ok    último não tem seguinte (Especiais não contam): nil
+ok    ainda não estreou: nil
+ok    id desconhecido: nil
+ok    parse: Optional("kitsu:1376")
+ok    créditos: capítulo: 2580000
+ok    créditos: como: capítulo
+ok    capítulo 'Créditos finais': 2520000
+ok    Outro cedo demais é ignorado: fim
+ok    Endgame/Friends não são créditos: fim
+ok    créditos: legenda: legenda
+ok    créditos: legenda ms: 2524000
+ok    cauda curta usa o fim: fim
+ok    cauda enorme não é de confiança: fim
+ok    24 min: últimos 30 s: 1410000
+ok    60 min: 2%: 3528000
+ok    3 h: teto de 90 s: 10710000
+ok    antes dos créditos: true
+ok    pausado: não aparece: true
+ok    aparece: true
+ok    já à vista: true
+ok    recuou: esconde: true
+ok    volta: true
+ok    cancelar: true
+ok    depois de cancelar nunca volta: true
+ok    filme (desligado): true
+ok    vídeo curto: true
+ok    grupo: ntb
+ok    grupo [SubsPlease]: subsplease
+ok    altura: 1080
+ok    classe de tamanho: 1
+ok    tamanho com vírgula: 1610612736
+ok    próximo: mesmo grupo/qualidade/addon: Optional("http://rd/ntb")
+ok    próximo: nenhuma serve -> janela de fontes: nil
+ok    torrent sem link nunca serve: nil
+ok    reserva 1: a mais parecida, mesma qualidade: Optional("http://rd/e3-again")
+ok    reserva 2: Optional("http://o/flux")
+ok    reservas esgotadas: nenhuma (nunca em ciclo): nil
+ok    link renovado do mesmo arquivo: Optional("http://rd/e3?token=NEW")
+ok    sem o mesmo arquivo: nil
+ok    áudio: mesmo nome: Optional(1)
+ok    áudio: mesmo idioma: Optional(1)
+ok    áudio: sigla: Optional(2)
+ok    áudio: nenhum: nil
+ok    sonda: 403 morto: dead("HTTP 403")
+ok    sonda: 404 morto: dead("HTTP 404")
+ok    sonda: 503 morto: dead("HTTP 503")
+ok    sonda: 429 não é morto: unknown
+ok    sonda: 206 vivo: alive
+ok    sonda: recusada morta: dead("ligação recusada")
+ok    sonda: DNS morto: dead("nome não existe")
+ok    sonda: tempo esgotado = desconhecido (escada normal): unknown
+ok    sonda: outro erro = desconhecido: unknown
+TUDO OK

@@ -1,0 +1,33 @@
+1796001873 === ep1.mp4 ttep01:1:1
+1796001904 OK: A: cartão 'Próximo episódio em 10 s' à vista
+1796001907 foto A-cartao
+1796001907 A: créditos: começam em 270000 ms de 300000 ms (fim)
+1796001914 OK: A: passou sozinho para o episódio 2 com a fonte igual
+1796001927 foto A-episodio2
+1796001927 A: próximo episódio: tocando ttep01:1:2 (Teste | Show.S01E02.1080p.WEB-DL.DDP5.1.x265-NTb.mkv)
+1796001927 A: servidor: 1796001886.770 streams a1 ep2|1796001886.772 streams a2 ep2|
+1796001928 A: estado cartão=false resolvido=false próximo=nenhum trocas=0 url=http://127.0.0.1:11490/ep2.mp4
+1796001935 === ep1.mp4 ttep01:1:1
+1796001967 foto B-cancelado
+1796001981 OK: B: cancelado: não passou para o 2 (passou 0 vez(es); pedidos do 2: 0)
+1796001981 OK: B: o cartão não voltou (1 vez no total)
+1796001989 === ep1.mp4 ttep01:1:1
+1796002018 OK: C: Ver agora passa já para o episódio 2
+1796002026 === ep2.mp4 ttep01:1:2
+1796002062 OK: D: sem fonte igual: abre a janela de fontes do episódio 3
+1796002070 === morre.mp4 ttep01:1:1
+1796002138 OK: E: a fonte morreu e trocou para a de reserva
+1796002163 foto E-depois
+1796002163 E: fontes, escolhida=Outro | Show.S01E01.1080p.WEB.x264-BBB.mkv|fonte de reserva: trocando|fonte de reserva: trocando para Outro | Show.S01E01.1080p.WEB.x264-BBB.mkv em 50252 ms (troca 1 de 3)|
+1796002163 E: servidor: 1796002089.112 morre.mp4 FALHA em 6012928: o link morreu (de vez)|1796002138.569 ep1-b.mp4 pedido  range=0-65535|1796002138.577 ep1-b.mp4 pedido  range=0-32712125|1796002138.674 ep1-b.mp4 pedido  range=32646590-32712125|
+1796002163 E: tempo da fonte morta até voltar a tocar (alvo <= 45 s): parou_em=50252 ms acao_apos=9.6 s a_tocar_apos=14.5 s
+1796002164 OK: E: voltou a tocar em <= 45 s depois de parar
+1796002164 E: tempo depois: 72153 ms
+1796002171 === expira.mp4?t=1 ttep01:1:1
+1796002240 OK: F: link renovado pelo addon (sem trocar de fonte)
+1796002260 foto F-depois
+1796002260 OK: F: depois do link novo continua a tocar na mesma posição (57471 ms, esperado >50000)
+1796002260 F: tempo do link expirado até voltar a tocar (alvo <= 45 s): parou_em=50293 ms acao_apos=9.6 s a_tocar_apos=24.1 s
+1796002260 OK: F: voltou a tocar em <= 45 s depois de parar
+1796002260 F: trocou de fonte: 2 (0 = correto); tempo: 57901 ms
+1796002261 TUDO OK
