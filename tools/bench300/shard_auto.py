@@ -267,7 +267,7 @@ def write_variants(V, path, only=None):
 
 def run_engines(slug, wav, ref_srt, vtsv_base, vtsv_full, outdir, tag=""):
     procs = {}
-    plan = (("main", ARGS.cp_main, "Bench300", vtsv_base), ("antigo", ARGS.cp_new, "BenchAuto", vtsv_full), ("novo", ARGS.cp_new, "BenchAuto", vtsv_full))
+    plan = (("main", ARGS.cp_main, "Bench300", vtsv_base), ("antigo", ARGS.cp_new, "BenchAuto", vtsv_full), ("novo", ARGS.cp_new, "BenchAuto", vtsv_full), ("novo2", ARGS.cp_new, "BenchAuto", vtsv_full))
     for eng, cp, cls, tsv in plan:
         o = os.path.join(outdir, "%s%s.jsonl" % (eng, tag))
         cmd = ["java", "-Xmx3g", "-cp", cp, cls, eng, wav, ARGS.weights, ref_srt, tsv, o, slug + tag, "240"]

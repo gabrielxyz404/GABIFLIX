@@ -9,7 +9,7 @@ rows = collections.defaultdict(dict)   # (title,var) -> {engine: rec}
 titles = set()
 for f in glob.glob(os.path.join(arts, "*", "*", "*.jsonl")):
     eng = os.path.basename(f)[:-6]
-    if eng not in ("main", "antigo", "novo"):
+    if eng not in ("main", "antigo", "novo", "novo2"):
         continue
     for l in open(f, encoding="utf-8", errors="replace"):
         try:
@@ -20,7 +20,7 @@ for f in glob.glob(os.path.join(arts, "*", "*", "*.jsonl")):
             continue
         rows[(r["title"], r["var"])][eng] = r
         titles.add(r["title"])
-ENG = ("main", "antigo", "novo")
+ENG = ("main", "antigo", "novo", "novo2")
 def grp(r):
     t, fam = r["type"], r["fam"]
     if t == "M": return "multi"

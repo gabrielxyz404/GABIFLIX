@@ -35,7 +35,8 @@ public class BenchAuto {
     static Window src(long st, long ln) { return Bench300.window(st, ln); }
 
     public static void main(String[] a) throws Exception {
-        final boolean novo = a[0].equals("novo");
+        final boolean novo = a[0].startsWith("novo");
+        final boolean second = a[0].equals("novo2");   // novo2 = tambem tenta uma segunda vez (janelas novas somadas as ouvidas) quando ha uma so legenda e ela foi recusada
         String title = a[6];
         long timeoutS = a.length > 7 ? Long.parseLong(a[7]) : 300;
         Bench300.pcm = Bench300.readWav(a[1]);
@@ -78,6 +79,20 @@ public class BenchAuto {
                             res[0] = r;
                             dec[0] = Decision.of(r, 0, 0, P);
                             if (!novo && dec[0].pieces != null) { dec[0] = new Decision(); dec[0].kind = Decision.REFUSED; dec[0].note = "por partes: o app de antes nao aplica"; }
+                            if (second && dec[0].kind == Decision.REFUSED && used[0] != null) {
+                                long[] have = new long[used[0].length];
+                                for (int i = 0; i < have.length; i++) have[i] = used[0][i].startMs;
+                                long[][] plan = AudioSyncSession.planFresh(cues, dur, 3, 90000, have);
+                                ArrayList<Window> ws = new ArrayList<>(Arrays.asList(used[0]));
+                                for (long[] p : plan) ws.add(src(p[0], p[1]));
+                                Result r2 = AudioSyncSession.solveCached(cues, ws.toArray(new Window[0]), dur, P, 3);
+                                if (r2 != null) {
+                                    Decision d2 = Decision.of(r2, 0, 0, P);
+                                    Decision.quiet(d2, dur, P);
+                                    diag.append("2a tentativa com ").append(ws.size()).append(" janelas: ").append(d2.note).append("; ");
+                                    if (d2.kind != Decision.REFUSED) { res[0] = r2; dec[0] = d2; attempt[0] = 2; }
+                                }
+                            }
                         }
                     }
                 } catch (Throwable t) {
