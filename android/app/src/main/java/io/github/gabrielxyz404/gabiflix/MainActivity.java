@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * ao voltar do player, entrega ao site onde o vídeo parou (o site salva no Continuar assistindo do Stremio). Se o player passou sozinho
+     * ao voltar do player, entrega ao site onde o vídeo parou (o site guarda em Continuar a ver). Se o player passou sozinho
      * por vários episódios, entrega primeiro os que acabaram (gf-chain), em ordem, e depois o último; se não achou fonte igual no episódio
      * seguinte, o site abre a janela de fontes dele (gf-next-pick).
      */

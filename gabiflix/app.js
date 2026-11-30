@@ -10,8 +10,8 @@
 })();
 
 // GabiFlix: ajustes quando o site roda dentro do app Android.
-// Os vídeos tocam no player do próprio Stremio. Versões antigas do GabiFlix ligavam o
-// "reprodutor externo = VLC"; aqui isso é desfeito uma vez, voltando ao player do Stremio.
+// Os vídeos tocam no player do próprio site. Versões antigas ligavam o
+// "reprodutor externo = VLC"; aqui isso é desfeito uma vez, voltando ao player do site.
 (function () {
     var inApp = /GabiFlixApp\//.test(navigator.userAgent);
     if (!inApp) return;
@@ -21,24 +21,24 @@
     try { if (localStorage.getItem(KEY)) return; } catch (e) {}
 
     var tries = 0;
-    (function usePlayerStremio() {
+    (function usePlayerSite() {
         var core = window.core && (window.core.transport || window.core);
-        if (!core || typeof core.getState !== 'function') { if (++tries < 60) setTimeout(usePlayerStremio, 500); return; }
+        if (!core || typeof core.getState !== 'function') { if (++tries < 60) setTimeout(usePlayerSite, 500); return; }
         Promise.resolve(core.getState('ctx')).then(function (ctx) {
             var settings = ctx && ctx.profile && ctx.profile.settings;
-            if (!settings) { if (++tries < 60) setTimeout(usePlayerStremio, 500); return; }
+            if (!settings) { if (++tries < 60) setTimeout(usePlayerSite, 500); return; }
             if (settings.playerType === 'vlc') {
                 core.dispatch({ action: 'Ctx', args: { action: 'UpdateSettings', args: Object.assign({}, settings, { playerType: null }) } });
             }
             try { localStorage.setItem(KEY, '1'); } catch (e) {}
-        }).catch(function () { if (++tries < 60) setTimeout(usePlayerStremio, 500); });
+        }).catch(function () { if (++tries < 60) setTimeout(usePlayerSite, 500); });
     })();
 })();
 
 // ---------- VLC do app como player principal ----------
 // Com o app novo (window.GabiFlixNative.playSession), todo vídeo com link direto toca no VLC do app:
 // com legendas em português (o player busca no OpenSubtitles), começando de onde parou, e ao voltar o progresso
-// é salvo no Stremio (Continuar assistindo). Trailers do YouTube continuam no player do site.
+// é guardado em Continuar a ver. Trailers do YouTube continuam no player do site.
 (function () {
     var N = window.GabiFlixNative;
     if (!N || typeof N.playSession !== 'function') return;
@@ -71,7 +71,7 @@
             videoId: p[5] || p[4] || null, position: pos ? Math.round(parseFloat(pos[1]) * 1000) : 0 };
     }
 
-    // onde parou, segundo o Stremio (só se for o mesmo episódio)
+    // onde parou, segundo a biblioteca (só se for o mesmo episódio)
     function startFor(id, videoId) {
         var c = core();
         if (!c) return Promise.resolve(0);
@@ -175,7 +175,7 @@
         return true;
     };
 
-    // o progresso volta do VLC: salva no Stremio como o player do site faria
+    // o progresso volta do VLC: guarda na biblioteca como o player do site faria
     var saving = false, pendingRewind = {};
     function rewindNow(id) {
         var c = core();
@@ -216,7 +216,7 @@
         return null;
     }
     // Terminou um episódio: o Continuar assistindo tem de mostrar o SEGUINTE (video_id = o próximo, com 1 ms para continuar na lista). Se o
-    // Stremio já fez isso sozinho, não mexe; senão grava o item pela conta (a mesma API do Stremio) e pede a sincronização da biblioteca.
+    // o site já fez isso sozinho, não mexe; senão grava o item pela conta (a mesma API da conta) e pede a sincronização da biblioteca.
     function ensureNextEpisode(c, s, videos, item) {
         try {
             var next = nextVideoId(videos, s.videoId);
@@ -251,7 +251,7 @@
         saving = true;
         if (ended && length > 0) time = length;
         var series = s.type === 'series';
-        // se o Stremio recusar o pedido (ainda sem estar pronto), "saving" não pode ficar ligado: senão NENHUM progresso seguinte seria salvo até fechar o app
+        // se a biblioteca recusar o pedido (ainda sem estar pronto), "saving" não pode ficar ligado: senão NENHUM progresso seguinte seria salvo até fechar o app
         try {
             c.dispatch({ action: 'Load', args: { model: 'Player', args: {
                 stream: s.stream,
@@ -263,7 +263,7 @@
         var tries = 0;
         (function wait() {
             Promise.resolve(c.getState('player')).then(function (st) {
-                // o item da biblioteca carregado é o que o Stremio atualiza; ao terminar uma série espera também a ficha (episódios) para saber o próximo
+                // o item da biblioteca carregado é o que o site atualiza; ao terminar uma série espera também a ficha (episódios) para saber o próximo
                 var ready = st && st.libraryItem && (!(ended && series && s.metaBase) || (st.metaItem && st.metaItem.content));
                 if (!ready && ++tries < (ended && series ? 60 : 40)) { setTimeout(wait, 150); return; }
                 var tc = { action: 'Player', args: { action: 'TimeChanged', args: { time: Math.round(time), duration: Math.round(length || 0), device: 'android' } } };
@@ -288,7 +288,7 @@
                             var again = Object.keys(pendingRewind);
                             pendingRewind = {};
                             if (again.length) setTimeout(function () { again.forEach(rewindNow); }, 300);
-                            // o Stremio leva alguns segundos para atualizar a lista: confere de novo
+                            // a biblioteca leva alguns segundos para atualizar a lista: confere de novo
                             [300, 2500].forEach(function (ms) {
                                 setTimeout(function () { if (typeof window.gfRefreshContinue === 'function') window.gfRefreshContinue(); }, ms);
                             });

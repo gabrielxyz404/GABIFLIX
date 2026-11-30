@@ -658,9 +658,8 @@
     }
 
     // ---------- Dados dos catálogos ----------
-    // Principal: data/*.json, gerado todo dia pelo GitHub (tools/build-catalogs.mjs, Brasil + Portugal).
-    // Reserva: addon aberto "Streaming Catalogs" (github.com/rleroi/Stremio-Streaming-Catalogs-Addon).
-    var CATALOG_URL = 'https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club';
+    // Fonte única: data/*.json, gerado todo dia pelo GitHub (tools/build-catalogs.mjs, Brasil + Portugal).
+    // Se um ficheiro faltar ou vier vazio, a fileira mostra "Nenhum título encontrado." (ou a mensagem com "Tentar de novo"), sem erros.
     var DATA_VERSION = Math.floor(Date.now() / 3600000); // renova a cada hora
     var cache = {};
 
@@ -732,15 +731,9 @@
         }
         var key = (sec.file || '') + '|' + (sec.type || '') + '/' + (sec.id || '');
         if (!cache[key]) {
-            var addon = function () {
-                if (!sec.id) return [];
-                return getJSON(CATALOG_URL + '/catalog/' + sec.type + '/' + encodeURIComponent(sec.id) + '.json');
-            };
             var p = sec.file
-                ? getJSON('data/' + sec.file + '.json?v=' + DATA_VERSION)
-                    .then(function (m) { return withExtra(sec.file, m); })
-                    .then(function (m) { return m.length ? m : addon(); }, addon)
-                : addon();
+                ? getJSON('data/' + sec.file + '.json?v=' + DATA_VERSION).then(function (m) { return withExtra(sec.file, m); })
+                : Promise.resolve([]);
             cache[key] = p.catch(function (e) { delete cache[key]; throw e; });
         }
         return cache[key];

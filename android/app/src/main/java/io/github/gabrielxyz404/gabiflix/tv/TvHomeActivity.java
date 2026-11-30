@@ -433,7 +433,7 @@ public class TvHomeActivity extends TvBase {
             startActivity(new Intent(this, TvSearchActivity.class).putExtra("library", true));
             return;
         }
-        // só nos testes: o player acabou o episódio 1 de uma série (como se tivesse passado sozinho para o 2): o progresso é entregue ao Stremio (de mentira)
+        // só nos testes: o player acabou o episódio 1 de uma série (como se tivesse passado sozinho para o 2): o progresso é entregue à biblioteca (de mentira)
         // e a página da série tem de oferecer o episódio 2 (e a série continuar no Continuar a ver)
         if (i != null && i.getStringExtra("gfTestEpisodeEnd") != null) {
             try {

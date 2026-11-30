@@ -3,6 +3,11 @@
 
 O dicionário vive dentro do main.js compilado, como um JSON.parse('...'). Este script troca só os pares "CHAVE":"valor antigo" -> "valor novo"
 dentro desse bloco, e só se o valor antigo for exatamente o esperado (se o bundle mudar, a troca é saltada e fica registada).
+
+Também tira do bundle o que ainda apontava para os serviços do Stremio (links das Configurações, do menu, das fichas, trailers, e-mails e endereços
+dentro dos textos): ver CODIGO (trocas no código) e LIMPEZA_TEXTOS (valores dos dicionários). A conta e a biblioteca (api.strem.io), os metadados,
+as legendas e o motor ficam como estavam. Cada troca exige que o trecho antigo exista uma vez (ou que já tenha sido feita), e no fim confere que
+não sobrou nenhum endereço proibido (FALTA_SAIR): se o bundle mudar, o script falha em vez de ficar a meio.
 Uso: python3 tools/traducoes/aplicar.py [caminho do main.js]   (a partir da raiz do repositório)
 """
 import re, sys, glob
@@ -98,11 +103,157 @@ T_PT = {
     'WEBSITE_PAGE_HOME': ('Página inicial', 'Início'),
     'SETTINGS_STREAM_PRESETS_DESCRIPTION': ('Pode criar vários filtros para as fontes e ativar um neste aparelho. Cada aparelho pode ter um filtro diferente.', 'Podes criar vários filtros para as fontes e ativar um neste aparelho. Cada aparelho pode ter um filtro diferente.'),
     'SETTINGS_STREAM_PRESETS': ('Os seus filtros', 'Os teus filtros'),
-    'STREMIO_TV_ACCESS_CONTENT_SETTINGS': ('Use FramePlay on your Phone or PC to customize content settings, then scan the QR code or open web.stremio.com', 'Usa o FramePlay no telemóvel ou no computador para personalizar o conteúdo e depois lê o código QR ou abre web.stremio.com'),
+    'STREMIO_TV_ACCESS_CONTENT_SETTINGS': ('Use FramePlay on your Phone or PC to customize content settings.', 'Usa o FramePlay no telemóvel ou no computador para personalizar o conteúdo.'),
 }
 
 # os dois dicionários portugueses do bundle (pt-BR é o que o app usa; pt-PT fica pronto caso a língua mude): reconhecidos pelo "Discover"
 MARCAS = ['"Discover":"Descobrir"', '"Discover":"Explorar"']
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Trocas no código do bundle (nome, trecho antigo exato, trecho novo). Idempotente: se o antigo já não existe, a troca conta como feita.
+CODIGO = [
+    # menu do perfil: sem "Painel do utilizador" (stremio.com/acc-settings)
+    ('menu: painel do utilizador',
+     ',null!==S.auth?s.createElement("div",{className:B["nav-menu-section"]},s.createElement(N,{className:B["nav-menu-option-container"],title:a("USER_PANEL"),href:"https://www.stremio.com/acc-settings",target:"_blank"},s.createElement("div",{className:B["nav-menu-option-label"]},a("USER_PANEL")))):null)',
+     ')'),
+    # Configurações: sem Apoio, Código-fonte, Termos, Privacidade (todos para o Stremio)
+    ('config: apoio, código-fonte, termos, privacidade',
+     'T.default.createElement(A.Link,{label:N("SETTINGS_SUPPORT"),href:"https://stremio.zendesk.com/hc/en-us"}),T.default.createElement(A.Link,{label:N("SETTINGS_SOURCE_CODE"),href:"https://github.com/stremio/stremio-web/tree/".concat("9f991f0e5de35babe83e7d632d2521e8a22855cb")}),T.default.createElement(A.Link,{label:N("TERMS_OF_SERVICE"),href:"https://www.stremio.com/tos"}),T.default.createElement(A.Link,{label:N("PRIVACY_POLICY"),href:"https://www.stremio.com/privacy"}),',
+     ''),
+    ('config: apagar conta',
+     '(null===(o=null==r?void 0:r.auth)||void 0===o?void 0:o.user)&&T.default.createElement(A.Link,{label:N("SETTINGS_ACC_DELETE"),href:"https://stremio.zendesk.com/hc/en-us/articles/360021428911-How-to-delete-my-account"}),',
+     ''),
+    ('config: mudar palavra-passe',
+     '(null===(n=null===(_=null==r?void 0:r.auth)||void 0===_?void 0:_.user)||void 0===n?void 0:n.email)&&T.default.createElement(A.Link,{label:N("SETTINGS_CHANGE_PASSWORD"),href:"https://www.strem.io/reset-password/".concat(r.auth.user.email)}),',
+     ''),
+    ('config: Trakt (botão)',
+     'T.default.createElement(A.Option,{className:R.default["trakt-container"],icon:"trakt",label:N("SETTINGS_TRAKT")},T.default.createElement(I.Button,{className:"button",title:N(f?"LOG_OUT":"SETTINGS_TRAKT_AUTHENTICATE"),disabled:null===r.auth,tabIndex:-1,onClick:v},N(f?"LOG_OUT":"SETTINGS_TRAKT_AUTHENTICATE"))),',
+     ''),
+    ('config: Trakt (abrir autenticação)',
+     '(c.openExternal("https://www.strem.io/trakt/auth/".concat(r.auth.user._id)),h(!0))',
+     'h(!1)'),
+    # registo: os termos deixam de ser ligações para o Stremio
+    ('registo: termos sem ligação', 'href:"https://www.stremio.com/tos",checked:', 'checked:'),
+    ('registo: privacidade sem ligação', 'href:"https://www.stremio.com/privacy",checked:', 'checked:'),
+    # aviso do servidor local: sem o botão que leva ao instalador do Stremio
+    ('aviso do servidor: instalar serviço',
+     'T.default.createElement("a",{href:"https://www.stremio.com/download-service",target:"_blank",rel:"noreferrer"},T.default.createElement(I.Button,{className:u.default.action,title:E("SERVICE_INSTALL"),tabIndex:-1},T.default.createElement("div",{className:u.default.label},E("SERVICE_INSTALL")))),',
+     ''),
+    # ligações externas (IMDb e outras das fichas): abrem direto, sem passar pela página de aviso do Stremio
+    ('ficha: ligação IMDb direta',
+     'e.set(E,{label:a,href:"https://www.stremio.com/warning#".concat(encodeURIComponent(i))})',
+     'e.set(E,{label:a,href:i})'),
+    ('ficha: ligações externas diretas',
+     'e.get(E).push({label:a,href:"https://www.stremio.com/warning#".concat(encodeURIComponent(i))})',
+     'e.get(E).push({label:a,href:i})'),
+    ('abrir ligação externa direto (só http/https)',
+     'var t=new URL(e).hostname,E=T.WHITELISTED_HOSTS.some(function(e){return t===e||t.endsWith("."+e)})?e:"https://www.stremio.com/warning#".concat(encodeURIComponent(e));window.open(E,"_blank")',
+     'var t=new URL(e).protocol,E=/^https?:$/.test(t)?e:"about:blank";window.open(E,"_blank")'),
+    ('servidores permitidos sem os do Stremio', 'WHITELISTED_HOSTS:["stremio.com","strem.io","stremio.zendesk.com","google.com",', 'WHITELISTED_HOSTS:["google.com",'),
+    # trailers: nada passa pelo yt.strem.io; o player do YouTube usa o endereço de incorporação sem cookies (youtube-nocookie.com)
+    ('trailer: o iframe do Stremio nunca é escolhido',
+     '"Tizen"===e.platform||"webOS"===e.platform?A(l(s)):A(l(S))', 'A(l(S))'),
+    ('trailer: iframe do Stremio inerte', 'd.src="https://yt.strem.io"', 'd.src="about:blank"'),
+    ('trailer: incorporação youtube-nocookie',
+     'S=new YT.Player(r,{width:"100%",height:"100%",playerVars:',
+     'S=new YT.Player(r,{host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",playerVars:'),
+    # Addons: o nome e a descrição vêm do manifesto de cada addon (ex.: "OpenSubtitles v3 Addon for Stremio"); mostrados com o nome da app
+    ('addons: detalhe com o nome da app',
+     'E=e.id,o=e.name,S=e.version,s=e.logo,I=e.description,l=e.types,A=e.transportUrl',
+     'E=e.id,o=(function(x){return"string"==typeof x?x.replace(/stremio/gi,"FramePlay"):x})(e.name),S=e.version,s=e.logo,I=(function(x){return"string"==typeof x?x.replace(/stremio/gi,"FramePlay"):x})(e.description),l=e.types,A=e.transportUrl'),
+    ('addons: lista com o nome da app',
+     'E=e.id,i=e.name,r=e.version,I=e.logo,l=e.description,A=e.types,O=e.behaviorHints',
+     'E=e.id,i=(function(x){return"string"==typeof x?x.replace(/stremio/gi,"FramePlay"):x})(e.name),r=e.version,I=e.logo,l=(function(x){return"string"==typeof x?x.replace(/stremio/gi,"FramePlay"):x})(e.description),A=e.types,O=e.behaviorHints'),
+    # imagem do símbolo
+    ('símbolo: novo nome do ficheiro', 'images/stremio_symbol.png', 'images/symbol.png'),
+]
+
+# valores dos dicionários (en, pt-BR, pt-PT): chave -> (trechos antigos -> novos), aplicados dentro do valor dessa chave
+def _tab(*pares): return list(pares)
+LIMPEZA_TEXTOS = {
+    'en': {
+        'MOBILE_DELETE_FB_ACCOUNT_MESSAGE': [(' please use our user portal at www.stremio.com/login', ' please contact support.')],
+        'WEBSITE_P2P_CONTACT': [("You are welcome to <a href=\\'mailto:office@stremio.com\\'>contact us</a>.", 'You are welcome to contact us.')],
+        'WEBSITE_WHAT_IS_STREMIO': [('What is stremio?', 'What is FramePlay?')],
+        'WEBSITE_CONTRIBUTE_MONETIZE_E': [('addons@stremio.com', 'our support')],
+        'STREMIO_TV_WIFI_DETAILS_2': [('stremio-circle', '-')],
+        'STREMIO_TV_WIFI_DETAILS_4': [('stremiocircle', '-')],
+        'STREMIO_TV_ACCESS_CONTENT_SETTINGS': [(', then scan the QR code or open web.stremio.com', '')],
+        'FAQ_08_P2': [('drop us a line at ${1}office@stremio.com${2}, but please make sure', 'please make sure')],
+        'FAQ_13_P3': [(' and contact us with your addon idea on ${3}office@stremio.com${4}.', '.')],
+        'FAQ_18_P3': [(' and contact us with your addon idea on ${3}office@stremio.com${4}.', '.')],
+        'FAQ_14_P2': [('the stremio-addons module', 'the addons module')],
+        'FAQ_15_P2': [("If you\\'re curious to see an Alpha, you can see it here: ${1}alpha4.strem.io${2}. Keep in mind streaming is disabled on this alpha. ", '')],
+        'FAQ_16_P3': [(' by sending your TV brand and model information at ${1}office@stremio.com${2}.', ' by sending us your TV brand and model.')],
+    },
+    'br': {
+        'MOBILE_DELETE_FB_ACCOUNT_MESSAGE': [(' use nosso portal de usuário em www.stremio.com/login', ' entre em contato com o suporte.')],
+        'WEBSITE_P2P_CONTACT': [("Sinta-se a vontade para <a href=\\'mailto:office@stremio.com\\'>entrar em contato conosco</a>.", 'Sinta-se à vontade para entrar em contato conosco.')],
+        'WEBSITE_CONTRIBUTE_MONETIZE_E': [('Addons@stremio.com', 'o nosso suporte')],
+        'STREMIO_TV_WIFI_DETAILS_2': [('stremio-circle', '-')],
+        'STREMIO_TV_WIFI_DETAILS_4': [('stremiocircle', '-')],
+        'STREMIO_TV_ACCESS_CONTENT_SETTINGS': [('Use FramePlay on your Phone or PC to customize content settings, then scan the QR code or open web.stremio.com', 'Use o FramePlay no celular ou no computador para personalizar o conteúdo.')],
+        'FAQ_08_P2': [('escreva para ${1}office@stremio.com${2}, mas por favor, tenha certeza', 'por favor, tenha certeza')],
+        'FAQ_13_P3': [(' e nos contate com sua ideia de Addon no ${3}office@stremio.com${4}.', '.')],
+        'FAQ_18_P3': [(' e nos contate com sua ideia de Addon em ${3}office@stremio.com${4}.', '.')],
+        'FAQ_15_P2': [('Se você está curioso para ver uma versão Alpha, você pode acessar aqui: ${1}alpha4.strem.io${2}. Tenha em mente que o streaming está desabilitado. ', '')],
+        'FAQ_16_P3': [(' para ${1}office@stremio.com${2}.', ' para nós.')],
+    },
+    'pt': {
+        'MOBILE_DELETE_FB_ACCOUNT_MESSAGE': [(' utiliza o nosso portal do utilizador em www.stremio.com/login', ' contacta o suporte.')],
+        'WEBSITE_P2P_CONTACT': [("Convidamos-te a <a href=\\'mailto:office@stremio.com\\'>nos contactares</a>.", 'Convidamos-te a contactar-nos.')],
+        'WEBSITE_CONTRIBUTE_MONETIZE_E': [('addons@stremio.com', 'o nosso suporte')],
+        'STREMIO_TV_WIFI_DETAILS_2': [('stremio-circle', '-')],
+        'STREMIO_TV_WIFI_DETAILS_4': [('stremiocircle', '-')],
+        'STREMIO_TV_ACCESS_CONTENT_SETTINGS': [(' e depois lê o código QR ou abre web.stremio.com', '')],
+        'FAQ_08_P2': [('escreve para ${1}office@stremio.com${2}, mas certifica-te', 'certifica-te')],
+        'FAQ_13_P3': [(' e partilha-a com ${3}office@stremio.com${4}.', '.')],
+        'FAQ_18_P3': [(' e contacta-nos com a tua ideia de addon através de ${3}office@stremio.com${4}.', '.')],
+        'FAQ_15_P2': [('Se tens curiosidade em ver uma versão Alpha, podes aceder aqui: ${1}alpha4.strem.io${2}. Tem em conta que o streaming está inativo. ', '')],
+        'FAQ_16_P3': [(' enviando as informações do modelo e fabricante da tua TV para ${1}office@stremio.com${2}.', ' enviando-nos as informações do modelo e fabricante da tua TV.')],
+    },
+}
+# nomes de pastas do Stremio nas perguntas frequentes (FAQ_20_*), em todas as línguas
+TROCAS_PASTAS = [('stremio-cache', 'frameplay-cache'), ('Application Support/Stremio/', 'Application Support/FramePlay/'), ('~/.stremio/', '~/.frameplay/')]
+
+# o que não pode sobrar no bundle depois das trocas
+FALTA_SAIR = ['stremio.com', 'stremio.zendesk', 'yt.strem.io', 'github.com/stremio', 'stremio_symbol', 'alpha4.strem.io', 'office@', 'addons@stremio', 'web.stremio', 'stremiocircle', 'stremio-circle', 'stremio-cache']
+
+def limpar_codigo(s):
+    feitas = 0
+    for nome, a, b in CODIGO:
+        n = s.count(a)
+        if n == 1:
+            s = s.replace(a, b); feitas += 1
+        elif n > 1:
+            sys.exit('ERRO: o trecho "%s" aparece %d vezes (esperava 1)' % (nome, n))
+    return s, feitas
+
+def limpar_dicionarios(s):
+    feitas = 0
+    marcas = {'en': '"Discover":"Discover"', 'br': '"Discover":"Descobrir"', 'pt': '"Discover":"Explorar"'}
+    for lang, marca in marcas.items():
+        i = s.index(marca)
+        st = s.rfind("JSON.parse('", 0, i)
+        en = s.index("')", i)
+        block = s[st:en]
+        for chave, trocas in LIMPEZA_TEXTOS[lang].items():
+            m = re.search(r'"%s":"(.*?)","(?=[A-Za-z0-9_]+":")' % re.escape(chave), block)
+            if not m: sys.exit('ERRO: chave %s não encontrada no dicionário %s' % (chave, lang))
+            val = m.group(1); novo = val
+            for a, b in trocas:
+                if a in novo: novo = novo.replace(a, b)
+            if novo != val:
+                block = block[:m.start(1)] + novo + block[m.end(1):]; feitas += 1
+        for chave in ('FAQ_20_P1', 'FAQ_20_P2', 'FAQ_20_P3'):
+            m = re.search(r'"%s":"(.*?)","(?=[A-Za-z0-9_]+":")' % chave, block)
+            if not m: sys.exit('ERRO: chave %s não encontrada no dicionário %s' % (chave, lang))
+            val = m.group(1); novo = val
+            for a, b in TROCAS_PASTAS: novo = novo.replace(a, b)
+            if novo != val:
+                block = block[:m.start(1)] + novo + block[m.end(1):]; feitas += 1
+        s = s[:st] + block + s[en:]
+    return s, feitas
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else glob.glob('*/scripts/main.js')[0]
@@ -124,7 +275,11 @@ def main():
             elif b not in block:
                 skipped += 1  # o dicionário desta língua já tem outro texto (ex.: já traduzido): não mexe
         s = s[:st] + block + s[en:]
+    s, cod = limpar_codigo(s)
+    s, txt = limpar_dicionarios(s)
+    sobrou = [x for x in FALTA_SAIR if x in s]
+    if sobrou: sys.exit('ERRO: ainda sobra no bundle: ' + ', '.join(sobrou))
     open(path, 'w', encoding='utf8').write(s)
-    print('trocadas:', done, 'saltadas (já estavam bem ou diferentes):', skipped)
+    print('trocadas:', done, 'saltadas (já estavam bem ou diferentes):', skipped, '| código:', cod, '| textos:', txt)
 
 main()

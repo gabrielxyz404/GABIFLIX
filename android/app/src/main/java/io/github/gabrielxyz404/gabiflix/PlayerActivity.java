@@ -36,7 +36,7 @@ import java.util.Locale;
 public class PlayerActivity extends Activity {
 
     static final String EXTRA_URL = "url";
-    /** legendas em português vindas dos addons do Stremio (links .srt/.vtt) */
+    /** legendas em português vindas dos addons (links .srt/.vtt) */
     static final String EXTRA_SUBS = "subs";
     /** tipo (movie/series) e código do título, para buscar legendas sozinho se o site não mandar nenhuma */
     static final String EXTRA_TYPE = "type";
@@ -44,9 +44,9 @@ public class PlayerActivity extends Activity {
     /** título mostrado no topo dos controles (se faltar, sai do nome do arquivo) */
     static final String EXTRA_TITLE = "title";
     private String titleText;
-    /** onde começar (ms), vindo do Continuar assistindo do Stremio */
+    /** onde começar (ms), vindo do Continuar a ver */
     static final String EXTRA_START = "start";
-    /** última sessão (tempo/duração), lida pelo app ao voltar para devolver o progresso ao Stremio */
+    /** última sessão (tempo/duração), lida pelo app ao voltar para devolver o progresso à biblioteca */
     static final String LAST_PREFS = "gf-last-session";
     private long startMs = 0;
     private String[] subs = new String[0];
@@ -1113,7 +1113,7 @@ public class PlayerActivity extends Activity {
         return n;
     }
 
-    /** guarda o episódio terminado: quem abriu o player (TV, site) entrega estes progressos ao Stremio, em ordem, antes do progresso do último vídeo */
+    /** guarda o episódio terminado: quem abriu o player (TV, site) entrega estes progressos à biblioteca, em ordem, antes do progresso do último vídeo */
     private void appendChain(String videoId, long time, long length, boolean fin, String u) {
         try {
             SharedPreferences cp = getSharedPreferences(CHAIN_PREFS, MODE_PRIVATE);
@@ -1241,7 +1241,7 @@ public class PlayerActivity extends Activity {
 
     private void resume() {
         resumeDone = true;
-        // aberto pelo FramePlay: o ponto certo é o do Stremio (se foi removido do Continuar assistindo, começa do zero)
+        // aberto pelo FramePlay: o ponto certo é o da biblioteca (se foi removido do Continuar assistindo, começa do zero)
         long saved = metaId != null ? startMs : prefs().getLong(key(), 0);
         long len = player.getLength();
         if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }

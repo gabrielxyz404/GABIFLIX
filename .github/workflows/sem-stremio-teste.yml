@@ -1,0 +1,69 @@
+name: Sem Stremio - rastreio do site (antes e depois, sem publicar)
+
+# Abre o site (a versão de main = "antes" e a deste commit = "depois", servidos na própria máquina, com a rede real) em telemóvel, Mac e navegador comum,
+# com visitante e com conta simulada, e confere: 0 erros na consola, nenhuma ligação visível para domínios do Stremio, nenhum texto visível com "Stremio",
+# nada pedido a yt.strem.io / baby-beamup / cast_sender, trailer pelo youtube-nocookie.com e a Início sem erros quando data/*.json falha.
+# Fotos e relatórios vão para o branch sem-stremio-out-<versao>-<motor>. Nunca publica o app. Dispara em push para sem-stremio-run-** ou à mão.
+on:
+  push:
+    branches: ['sem-stremio-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
+        motor: [chromium, webkit]
+        exclude:
+          - versao: antes
+            motor: webkit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ferramentas
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.versao == 'antes' && 'main' || github.sha }}
+          path: appsrc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o site
+        run: |
+          cd appsrc && nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          sleep 2; curl -sI http://localhost:8099/index.html | head -1
+      - name: Rastreio
+        # "antes" é só para as fotos de comparação (falha de propósito: ainda tem links do Stremio); "depois" tem de dar 0 problemas
+        continue-on-error: ${{ matrix.versao == 'antes' }}
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+          BASE: http://localhost:8099/index.html
+          OUT: /tmp/out
+          TAG: ${{ matrix.versao }}
+          ENGINE: ${{ matrix.motor }}
+        run: |
+          set -o pipefail
+          node ferramentas/tools/sem-stremio-test/crawl.js 2>&1 | tee /tmp/crawl.log
+      - name: Resumo
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp /tmp/crawl.log /tmp/out/ 2>/dev/null || true
+          grep -E "^\[|TOTAL" /tmp/crawl.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Guardar
+        if: always()
+        run: |
+          cd /tmp/out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:sem-stremio-out-${{ matrix.versao }}-${{ matrix.motor }}

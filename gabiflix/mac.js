@@ -45,7 +45,7 @@
         send('fullscreen');
     }, true);
 
-    // ---------- versão: mostra a do FramePlay para Mac, não a do Stremio ----------
+    // ---------- versão: mostra a do FramePlay para Mac, não a do site original ----------
     function macVersionText() { var v = window.__gfMacVersion; return v ? 'Mac ' + v : 'Mac'; }
     function fixVersion() {
         // rodapé do menu das Configurações: "Versão do App: 5.0.0-beta.43" e "Versão de Build: <código>"
@@ -55,7 +55,7 @@
             if (!first.getAttribute('data-gf-ver')) {
                 first.setAttribute('data-gf-ver', '1');
                 first.textContent = 'Versão do FramePlay: ' + macVersionText();
-                for (var i = 1; i < foot.length; i++) foot[i].style.display = 'none'; // o código do Stremio por baixo do app não interessa
+                for (var i = 1; i < foot.length; i++) foot[i].style.display = 'none'; // o código do motor por baixo do app não interessa
             }
         }
         // bloco "informações" (Versão do App / Versão de Build) dentro das Configurações
