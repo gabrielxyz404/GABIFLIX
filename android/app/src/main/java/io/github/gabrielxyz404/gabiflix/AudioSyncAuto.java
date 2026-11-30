@@ -773,7 +773,7 @@ final class AudioSyncAuto {
                 s.farSeek = false;
                 s.nextFollowAt = SystemClock.uptimeMillis() + FOLLOW_MS;
                 String fixMsg = !persist ? (o.drift ? DRIFT_MSG : "Legenda acertada pelo áudio (velocidade e atraso)") : "Legenda acertada pelo áudio (" + secs(o.targetDelay) + ")";
-                if (changed) h.notice(fixMsg);   // o atraso mudou de verdade: único caso em que há aviso (além da primeira confirmação do filme)
+                if (changed && !alt) h.notice(fixMsg);   // (na troca de legenda já saiu "Mudei para … ✓": um aviso só) o atraso mudou de verdade: único caso em que há aviso (além da primeira confirmação do filme)
                 status(fixMsg + ".", TONE_GOOD);
                 log("aplicado: atraso " + o.targetDelay + " ms, escala " + o.scale + " (resultado confiante: não será reverificado)");
                 sendReport(o, s, d0, !persist ? "aplicou_escala" + (o.drift ? "_por_deriva" : "") + ": " + o.scale + " desl=" + Math.round(o.offsetMs) : "aplicou_atraso: " + o.targetDelay + " ms");

@@ -722,8 +722,8 @@ final class AudioSyncAuto {
             s.manualEdited = false
             s.farSeek = false
             s.nextFollowAt = AudioSyncAuto.now() + AudioSyncAuto.followMs
-            // o atraso mudou de verdade: único caso com aviso (além da primeira confirmação do filme)
-            if changed { h.notice(persist ? "Legenda acertada pelo áudio (" + AudioSyncAuto.secs(o.targetDelay) + ")" : (o.drift ? AudioSyncAuto.driftMsg : "Legenda acertada pelo áudio (velocidade e atraso)")) }
+            // o atraso mudou de verdade: único caso com aviso (além da primeira confirmação do filme); na troca de legenda já saiu "Mudei para … ✓": um aviso só
+            if changed && !alt { h.notice(persist ? "Legenda acertada pelo áudio (" + AudioSyncAuto.secs(o.targetDelay) + ")" : (o.drift ? AudioSyncAuto.driftMsg : "Legenda acertada pelo áudio (velocidade e atraso)")) }
             log("aplicado: atraso \(o.targetDelay) ms, escala \(o.scale) (resultado confiante: não será reverificado)")
             sendReport(o, s, d0, !persist ? "aplicou_escala" + (o.drift ? "_por_deriva" : "") + ": \(o.scale) desl=\(jround(o.offsetMs))" : "aplicou_atraso: \(o.targetDelay) ms")
         case .ok:
