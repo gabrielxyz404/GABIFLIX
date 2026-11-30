@@ -1,0 +1,47 @@
+         1796076621.514  5862  5862 I GabiFlixPlayer: pos 126212 spu=3 atraso=0
+         1796076621.922  5862  5862 I GabiFlixPlayer: pos 126724 spu=3 atraso=0
+         1796076622.323  5862  5862 I GabiFlixPlayer: pos 127236 spu=3 atraso=0
+         1796076622.753  5862  5862 I GabiFlixPlayer: pos 127489 spu=3 atraso=0
+         1796076623.182  5862  5862 I GabiFlixPlayer: pos 127999 spu=3 atraso=0
+         1796076625.571  6512  6565 I GabiFlixPlayer: hash=50f87ab278f7d77e tamanho=790314816 arquivo=film.mkv
+         1796076625.571  6512  6565 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796076625.571  6512  6565 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796076625.578  6512  6512 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796076625.578  6512  6512 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796076625.650  6512  6565 I GabiFlixPlayer: sem referência embutida: o arquivo não tem faixas de legenda
+         1796076625.650  6512  6565 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796076625.684  6512  6565 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796076625.684  6512  6565 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796076625.684  6512  6565 I GabiFlixPlayer:   alinhadas: 0
+         1796076625.954  6512  6512 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796076625.966  6512  6512 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796076626.024  6512  6512 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 5 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 1200 s; salto grande = 600 s)
+         1796076627.067  6512  6512 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=175MB java=10/512MB nativo=156MB livre=1054MB limiar=144MB poucaMemoria=false
+         1796076627.392  6512  6512 I GabiFlixPlayer: legenda PT embutida: não há
+         1796076627.392  6512  6512 I GabiFlixPlayer: ranking das legendas:
+         1796076627.392  6512  6512 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=720000ms
+         1796076627.392  6512  6512 I GabiFlixPlayer:   #0 fim=705471ms hash=false corrigida=false nota=0.0568
+         1796076627.393  6512  6512 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796076627.393  6512  6512 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796076627.820  6512  6512 I GabiFlixPlayer: legenda do app: ligada
+         1796076627.941  6512  6596 I GabiFlixPlayer: legenda do app: 66 falas da faixa ativa (lidas em segundo plano em 113 ms)
+         1796076628.070  6512  6512 I GabiFlixPlayer: AUDIOSYNC legenda ativa: f87ab278f7d77e|http://10.0.2.2:8000/film.srt#raw (nova nesta sessão)
+         1796076628.070  6512  6512 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=f87ab278f7d77e|http://10.0.2.2:8000/film.srt#raw decisão=avaliar (espera 5 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+         1796076628.969  6512  6512 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:50f87ab278f7d77e|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796076632.955  6248  6346 E libc    : Access denied finding property "ro.vendor.opa.device_model_id"
+         1796076633.100  6512  6512 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=início legenda=f87ab278f7d77e|http://10.0.2.2:8000/film.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+         1796076633.100  6512  6512 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=6 paradas=0 razão_mínima=0.80 carregando=0 quadros_perdidos=33
+         1796076633.100  6512  6512 I GabiFlixPlayer: AUDIOSYNC começando: posição 6 s, duração 720 s, atraso atual 0 ms, faixa de áudio 1
+         1796076643.967  6512  6512 I GabiFlixPlayer: legenda do app: tempo 17764 ms, atraso 0 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796076647.189  6512  6512 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=178MB java=15/512MB nativo=168MB livre=992MB limiar=144MB poucaMemoria=false
+         1796076649.065  6512  6512 I GabiFlixPlayer: legenda do app: tempo 22949 ms, atraso 0 ms -> (nada)
+         1796076649.893  6512  6642 I GabiFlixPlayer: AUDIOSYNC captura 63 s +90 s: 90.08 s de PCM em 16.63 s (fim) leitura=101 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796076654.443  6512  6512 I GabiFlixPlayer: legenda do app: tempo 28447 ms, atraso 0 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796076659.963  6512  6512 I GabiFlixPlayer: legenda do app: tempo 33715 ms, atraso 0 ms -> (nada)
+         1796076664.897  6512  6512 I GabiFlixPlayer: legenda do app: tempo 38692 ms, atraso 0 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796076667.447  6512  6512 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=187MB java=24/512MB nativo=169MB livre=974MB limiar=144MB poucaMemoria=false
+         1796076668.839  6512  6642 I GabiFlixPlayer: AUDIOSYNC captura 315 s +90 s: 90.08 s de PCM em 13.55 s (fim) leitura=101 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796076669.663  6512  6512 I GabiFlixPlayer: legenda do app: tempo 43684 ms, atraso 0 ms -> (nada)
+         1796076675.425  6512  6512 I GabiFlixPlayer: legenda do app: tempo 49410 ms, atraso 0 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796076680.548  6512  6512 I GabiFlixPlayer: legenda do app: tempo 54566 ms, atraso 0 ms -> (nada)
+         1796076685.978  6512  6512 I GabiFlixPlayer: legenda do app: tempo 59972 ms, atraso 0 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
