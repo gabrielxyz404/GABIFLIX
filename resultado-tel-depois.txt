@@ -1,0 +1,29 @@
+perfil=tel versao=depois
+34
+Physical size: 1080x2280
+Override size: 1080x2400
+MemTotal:        2534552 kB
+x86_64
+perf: cpu_jiffies_em_3_janelas_de_15s=116,42,45
+perf: cpu_jiffies_em_20s=116 threads=45 meminfo:  TOTAL 67171 41572 20148 230 175360 67787 57751 5984
+controle: amostras=207 primeira_pos=0 ultima_pos=60153 duracao_s=87 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 60.2 s em 87 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+pendura: antes da queda: ESTADO tempo=12400 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6591k
+pendura: depois da queda: ESTADO tempo=90158 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=5619k
+pendura: amostras=300 primeira_pos=0 ultima_pos=97900 duracao_s=123 | PAROU em pos=33404 ms (a 34 s do início) | VOLTOU depois de 27.2 s parado; pos final=97900 ms (avançou 64.5 s depois da queda) | falas_mostradas_depois_de_repor=26 | player_aberto_no_fim=sim | recuperacoes=1 | linhas_fatais=0
+corta: amostras=270 primeira_pos=0 ultima_pos=107903 duracao_s=109 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 107.9 s em 109 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+trunca: sessao guardada (ended=true seria 'visto'): <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="srcName"></string>     <long name="at" value="1796076398183" />     <long name="length" value="300000" />     <boolean name="ended" value="false" />     <string name="videoId">tt0000001</string>     <string name="srcTit
+trunca: amostras=279 primeira_pos=0 ultima_pos=33494 duracao_s=101 | PAROU em pos=33494 ms (a 60 s do início) | NAO_VOLTOU: parado de 60 s até ao fim das amostras (41 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=8 | linhas_fatais=0
+queda: amostras=369 primeira_pos=0 ultima_pos=96405 duracao_s=149 | PAROU em pos=33401 ms (a 34 s do início) | VOLTOU depois de 55.1 s parado; pos final=96405 ms (avançou 63.0 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=2 | linhas_fatais=0
+sair-pendurado: saiu do player 0.233535 s depois do Voltar
+sair-pendurado: log: 11-30 22:10:03.666  8538  8538 I Choreographer: Skipped 87 frames!  The application may be doing too much work on its main thread.
+sair: amostras=145 primeira_pos=0 ultima_pos=33403 duracao_s=45 | PAROU em pos=33403 ms (a 34 s do início) | NAO_VOLTOU: parado de 34 s até ao fim das amostras (11 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+ecra: tocando: mHoldScreenWindow=null |   SCREEN_BRIGHT_WAKE_LOCK        'WindowManager/displayId:0' ON_AFTER_RELEASE ACQ=-16s531ms (uid=1000 pid=521 ws=WorkSource{10192 io.github.gabrielxyz404.gabiflix}) 
+ecra: pausado ha 5 s: mHoldScreenWindow=null
+ecra: pausado ha 25 s (a versao nova solta aos 12 s): mHoldScreenWindow=null | 
+ecra: tocando de novo: mHoldScreenWindow=null
+ecra: depois de sair: mHoldScreenWindow=null |       topResumedActivity=ActivityRecord{180d49 u0 com.android.settings/.FallbackHome t19}
+ecra: amostras=157 primeira_pos=0 ultima_pos=18903 duracao_s=45 | PAROU em pos=14401 ms (a 15 s do início) | VOLTOU depois de 28.7 s parado; pos final=18903 ms (avançou 4.5 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 1a abertura depois de escolher: ESTADO tempo=13400 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6516k
+audio1: amostras=74 primeira_pos=0 ultima_pos=14660 duracao_s=16 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 14.7 s em 16 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 2a abertura: ESTADO tempo=18170 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6527k | 1 reposicao(oes)
+FIM
