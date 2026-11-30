@@ -70,6 +70,20 @@ L.append("## Seguranca (FALSO / MEXIDA / ERRADO por motor)")
 for e in ENG:
     fa = sum(tab[e][g]["FALSO"] for g in tab[e]); fo = sum(tab[e][g]["FALSO-ok"] for g in tab[e]); mx = sum(tab[e][g]["MEXIDA"] for g in tab[e]); er = sum(tab[e][g]["ERRADO"] for g in tab[e])
     L.append("- %s: falso aceite (aplicou em outro titulo) = %d, 'ja esta certa' em outro titulo = %d, certa mexida = %d, aceite errado = %d" % (e, fa, fo, mx, er))
+# medida (so medida, a zona morta nao muda): deslocamento que o motor MEDE nas legendas que ja estavam certas (variante 'certa', tipo C)
+L.append("")
+L.append("## Deslocamento medido em legendas ja certas (variante 'certa'; so medida)")
+for e in ENG:
+    xs = []
+    for (t, v), d in rows.items():
+        r = d.get(e)
+        if r and r.get("type") == "C" and r.get("var") == "certa" and r.get("kind") in ("OK", "FIX", "REFUSED"):
+            xs.append(r)
+    if not xs: continue
+    kinds = collections.Counter(r["kind"] for r in xs)
+    off = sorted(abs(r.get("raw", r.get("target", 0)) or 0) for r in xs if r["kind"] != "REFUSED")
+    sc = sorted(abs((r.get("scale") or 1.0) - 1.0) for r in xs if r["kind"] != "REFUSED")
+    L.append("- %s: n=%d tipos=%s |deslocamento medido| mediana=%s p90=%s max=%s ms; |escala-1| max=%s" % (e, len(xs), dict(kinds), off[len(off)//2] if off else "-", off[int(len(off)*.9)] if off else "-", off[-1] if off else "-", ("%.5f" % sc[-1]) if sc else "-"))
 # lista dos casos graves do novo
 L.append("")
 L.append("## Casos graves do novo (FALSO, MEXIDA, ERRADO)")

@@ -251,7 +251,7 @@ def extra_variants(slug, others, dur_s):
         X.append(("multi|errada,errada,-2s", "multi: 1a errada", "M", 1.0, 0.0, "-", "X,1,0,%s;X,1,0,%s;S,1,-2000,-" % (o1, o2)))
         X.append(("multi|1a+7.5s,errada", "multi: 1a deslocada", "M", 1.0, 0.0, "-", "S,1,7500,-;X,1,0,%s" % o2))
         X.append(("multi|certa,errada", "multi: 1a certa", "M", 1.0, 0.0, "-", "C,1,0,-;X,1,0,%s" % o1))
-        X.append(("multi|so erradas", "multi: so erradas", "M", 1.0, 0.0, "-", "X,1,0,%s;X,1,0,%s;X,25/23.976,-1500,%s" % (o1, o2, o1)))
+        X.append(("multi|so erradas", "multi: so erradas", "M", 1.0, 0.0, "-", "X,1,0,%s;X,1,0,%s;X,%r,-1500,%s" % (o1, o2, 25 / 23.976, o1)))
         X.append(("multi|errada,25/23.976", "multi: 1a errada", "M", 1.0, 0.0, "-", "X,1,0,%s;S,%r,2600,-" % (o1, 25 / 23.976)))
     return X
 
