@@ -259,8 +259,14 @@ final class PlayerFlow {
      */
     String refreshedUrl(int rebuildCount, String why) {
         if (destroyed || bases.isEmpty() || refreshes >= MAX_REFRESH) return null;
-        boolean likelyDead = rebuildCount >= 2 || (why != null && (why.contains("erro") || why.contains("fechada")));
+        boolean likelyDead = rebuildCount >= 2 || (why != null && (why.contains("erro") || why.contains("fechada") || why.contains("renovad")));
         if (!likelyDead) return null;
+        return renewNow();
+    }
+
+    /** pede já o link novo (sem as regras de "vale a pena"); chamar fora da thread da tela */
+    String renewNow() {
+        if (destroyed || bases.isEmpty() || refreshes >= MAX_REFRESH) return null;
         refreshes++;
         try {
             List<EpisodeFlow.Src> found = SourceResolver.streams(bases, series ? "series" : "movie", videoId, 8000);
@@ -275,6 +281,8 @@ final class PlayerFlow {
         } catch (Throwable e) { a.glog("recuperação: renovar o link falhou: " + e); }
         return null;
     }
+
+    boolean canFallback() { return !destroyed && !bases.isEmpty() && switches < MAX_SWITCHES; }
 
     EpisodeFlow.Src current() { return cur; }
     List<String[]> bases() { return bases; }

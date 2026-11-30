@@ -74,18 +74,22 @@ pkill -x FramePlay 2>/dev/null; sleep 2
 
 # ---------- E) fonte morta de vez: reserva na mesma posição ----------
 server 6000000; launch morre.mp4 ttep01:1:1 1
-waitlog "fonte de reserva: trocando" 300 && afirm "E: a fonte morreu e trocou para a de reserva" 1 || afirm "E: troca de fonte" 0
+waitlog "fonte de reserva: trocando" 120 && afirm "E: a fonte morreu e trocou para a de reserva" 1 || afirm "E: troca de fonte" 0
 sleep 25; shot E-depois
 note "E: $(grep 'fonte de reserva' "$LOG" | tail -3 | sed 's/.*fonte/fonte/' | tr '\n' '|')"
 note "E: servidor: $(grep -E 'FALHA|ep1-b' $SLOG | head -4 | tr '\n' '|')"
+r=$(python3 tools/player/ttr.py "$LOG" 'fonte de reserva: trocando para'); note "E: tempo da fonte morta até voltar a tocar (alvo <= 45 s): $r"
+afirm "E: voltou a tocar em <= 45 s depois de parar" $(echo "$r" | awk '{for(i=1;i<=NF;i++) if($i ~ /^a_tocar_apos=/){split($i,a,"=");v=a[2]+0; print (v>0 && v<=45)?1:0; exit}}')
 note "E: tempo depois: $(grep -E ' estado=[0-9]+ tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/') ms"
 pkill -x FramePlay 2>/dev/null; sleep 2
 
 # ---------- F) link expirado: o addon dá o link novo ----------
 server 6000000; launch "expira.mp4?t=1" ttep01:1:1 1
-waitlog "o addon deu um link novo" 300 && afirm "F: link renovado pelo addon (sem trocar de fonte)" 1 || afirm "F: link renovado" 0
+waitlog "o addon deu um link novo" 120 && afirm "F: link renovado pelo addon (sem trocar de fonte)" 1 || afirm "F: link renovado" 0
 sleep 20; shot F-depois
 lt=$(grep -E ' estado=5 tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/'); afirm "F: depois do link novo continua a tocar na mesma posição (${lt:-0} ms, esperado >50000)" $([ "${lt:-0}" -gt 50000 ] && echo 1 || echo 0)
+r=$(python3 tools/player/ttr.py "$LOG" 'o addon deu um link novo'); note "F: tempo do link expirado até voltar a tocar (alvo <= 45 s): $r"
+afirm "F: voltou a tocar em <= 45 s depois de parar" $(echo "$r" | awk '{for(i=1;i<=NF;i++) if($i ~ /^a_tocar_apos=/){split($i,a,"=");v=a[2]+0; print (v>0 && v<=45)?1:0; exit}}')
 note "F: trocou de fonte: $(grep -c 'fonte de reserva: trocando' "$LOG") (0 = correto); tempo: $(grep -E ' estado=[0-9]+ tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/') ms"
 pkill -x FramePlay 2>/dev/null; sleep 1
 cp "$LOG" "$OUT/player.log" 2>/dev/null; cp "$SLOG" "$OUT/servidor.log" 2>/dev/null

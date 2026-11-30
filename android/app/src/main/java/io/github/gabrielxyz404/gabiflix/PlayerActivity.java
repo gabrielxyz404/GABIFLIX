@@ -859,8 +859,9 @@ public class PlayerActivity extends Activity {
         switch (a.kind) {
             case RESUME:
                 glog("recuperação: " + a + " -> play");
-                noticeQuiet("Ligação lenta: tentando de novo…", 5000);
+                noticeQuiet("Ligação lenta: a tentar de novo…", 5000);
                 player.play();
+                probeSource(a.posMs);
                 break;
             case RESEEK:
                 glog("recuperação: " + a + " -> pede a posição de novo");
@@ -874,6 +875,7 @@ public class PlayerActivity extends Activity {
                     return;
                 }
                 if (pendingEnd == PlayerRecovery.State.ENDED) lastEndPos = a.posMs;
+                probeSource(a.posMs);
                 startRebuild(a.posMs, a.why);
                 break;
             case FINISH:
@@ -898,6 +900,58 @@ public class PlayerActivity extends Activity {
     }
 
     private String giveUpWhy = "";
+
+    // ---- fonte morta de vez: renova o link uma vez e, se não der, passa logo à fonte de reserva (sem esperar a escada inteira) ----
+    private boolean probing;
+    private long renewedAtGood = -1_000_000;
+    private long deadProbeAt;
+
+    /** quando a reprodução pára: pergunta ao servidor (fora da thread da tela) se o link está morto; só vale a pena havendo addons para renovar/trocar */
+    private void probeSource(final long posMs) {
+        if (probing || destroyed || gaveUpShown || flow == null || !flow.canFallback()) return;
+        long nowMs = SystemClock.elapsedRealtime();
+        if (nowMs - deadProbeAt < 4000) return;
+        deadProbeAt = nowMs;
+        probing = true;
+        final String u = url;
+        final long tAt = player == null ? 0 : player.getTime();
+        Thread th = new Thread(() -> {
+            final StringBuilder why = new StringBuilder();
+            final LinkProbe.R r = LinkProbe.check(u, 3000, why);
+            ui.post(() -> {
+                probing = false;
+                if (destroyed || gaveUpShown || player == null || r != LinkProbe.R.DEAD) return;
+                long t2 = player.getTime();
+                if (t2 > tAt + 1500 && player.isPlaying()) return;   // voltou a andar sozinho
+                deadSource(posMs, why.toString());
+            });
+        }, "gf-sonda");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    private void deadSource(final long posMs, String why) {
+        glog("recuperação: a fonte está morta (" + why + ") em " + posMs + " ms");
+        final boolean mayRenew = lastGoodMs > renewedAtGood + 60_000;
+        if (!mayRenew || flow == null) { giveUp("fonte morta (" + why + ")"); return; }
+        renewedAtGood = lastGoodMs;
+        noticeQuiet("Ligação caída: a renovar…", 2000);
+        Thread th = new Thread(() -> {
+            String fresh = null;
+            try { fresh = flow.renewNow(); } catch (Throwable t) { glog("recuperação: renovar: " + t); }
+            if (fresh != null && LinkProbe.check(fresh, 3000, null) == LinkProbe.R.DEAD) fresh = null;
+            final String f = fresh;
+            ui.post(() -> {
+                if (destroyed || gaveUpShown) return;
+                if (f == null) { giveUp("fonte morta (" + why + "), sem link novo"); return; }
+                url = f;
+                noticeQuiet("Ligação renovada ✓", 2000);
+                startRebuild(posMs, "link renovado");
+            });
+        }, "gf-renova");
+        th.setDaemon(true);
+        th.start();
+    }
 
     private void giveUp(String why) {
         glog("recuperação: desistiu: " + why);
@@ -947,7 +1001,7 @@ public class PlayerActivity extends Activity {
 
     private void startRebuild(long posMs, String why) {
         glog("recuperação: refazendo a ligação na posição " + posMs + " ms: " + why);
-        if (playing) noticeQuiet("Ligação perdida: reconectando…", 6000);
+        if (playing) noticeQuiet("Ligação perdida: a reconectar…", 6000);
         final boolean keep = playing;
         if (keep && !rebuilding) {   // o estado a repor é o de ANTES da queda (durante o segundo refazer o player novo ainda não tem faixas)
             try {
@@ -959,7 +1013,7 @@ public class PlayerActivity extends Activity {
         rebuilding = true; rebuildArmed = false; rebuildKeep = keep; pendingEnd = null; restoreMs = posMs;
         buffering = true; applyChrome();
         spinner.setVisibility(View.VISIBLE);
-        loadingLabel.setText("Reconectando…");
+        loadingLabel.setText("A reconectar…");
         loadingLabel.setVisibility(View.VISIBLE);
         rec.rebuilt(nowSec());
         final MediaPlayer p = player;
@@ -973,7 +1027,7 @@ public class PlayerActivity extends Activity {
             try { if (flow != null) fresh = flow.refreshedUrl(rbCount, why); } catch (Throwable th) { glog("recuperação: link novo: " + th); }
             final String freshUrl = fresh;
             ui.post(() -> {
-                if (destroyed || player != p || gen != rebuildGen) return;
+                if (destroyed || player != p || gen != rebuildGen || gaveUpShown) return;
                 try {
                     if (freshUrl != null) { url = freshUrl; noticeQuiet("Ligação renovada ✓", 2000); }
                     Media m = makeMedia(keep ? posMs : 0);
