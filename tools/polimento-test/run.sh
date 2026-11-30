@@ -43,7 +43,7 @@ escala() {  # video largo (2,39:1), pausado: fotos dos 3 modos de tela para ver 
   hidec; snap escala-1-ajustar 0.3
   for m in 2-preencher 3-esticar; do
     showc
-    if [ "$P" = tel ]; then adb shell input tap 2200 990; sleep 1; else tvclick "Tela"; fi
+    if [ "$P" = tel ]; then adb shell input tap 2200 990; sleep 1; else tvclick "Ecrã"; fi
     hidec; snap escala-$m 0.3
   done
 }
