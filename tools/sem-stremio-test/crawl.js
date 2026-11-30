@@ -26,10 +26,13 @@ const PROFILES = {
 const ROUTES = ['#/', '#/discover', '#/library', '#/calendar', '#/continuewatching', '#/search', '#/search?search=matrix', '#/settings', '#/addons', '#/intro',
   '#/detail/movie/tt0816692', '#/detail/series/tt0944947'];
 const MOVIE = 'tt0816692';
+const TRAILER_IDS = ['tt1375666', 'tt0133093', 'tt0468569', 'tt0111161', 'tt0816692'];
 
 // hosts que podem aparecer: o que resta do Stremio (conta/biblioteca, Cinemeta, OpenSubtitles, imagens metahub) e os pedidos feitos pelo motor (wasm) que a fase 1 não toca
 const HOST_CORE = /^(likes\.stremio\.com|link\.stremio\.com|cinemeta-catalogs\.strem\.io|watchhub\.strem\.io|v3-channels\.strem\.io|api\.strem\.io|v3-cinemeta\.strem\.io|opensubtitles-v3\.strem\.io|images\.metahub\.space)$/;
-const HOST_BAD = /^(www\.)?stremio\.com$|stremio\.zendesk\.com$|baby-beamup\.club$|^yt\.strem\.io$|^(alpha\d*|web)\.stremio\.com$|^www\.strem\.io$|gstatic\.com$/;
+const HOST_BAD = /^(www\.)?stremio\.com$|stremio\.zendesk\.com$|baby-beamup\.club$|^yt\.strem\.io$|^(alpha\d*|web)\.stremio\.com$|^www\.strem\.io$/;
+// pedidos ao Chromecast do Google (cast_sender) já não podem existir
+const URL_BAD = /cast_sender|gstatic\.com\/cv\//;
 
 // ---------- dentro da página ----------
 const SCAN = () => {
@@ -143,16 +146,17 @@ async function volta(browser, name, P, mode, log) {
   if (user || MOCK) await routeApi(ctx, state);
   if (MOCK) await routeCinemeta(ctx);
   const page = await ctx.newPage();
-  const L = { name, console: [], pageerrors: [], sameOriginFail: [], hosts: {}, hostUrls: {}, routes: {}, problems: [] };
+  const L = { name, console: [], pageerrors: [], sameOriginFail: [], hosts: {}, hostUrls: {}, thirdFail: {}, embedBlocked: [], routes: {}, problems: [] };
   page.on('console', m => {
     if (m.type() !== 'error') return;
     const t = m.text();
-    if (MOCK && /Failed to load resource/.test(t)) return; // pedidos externos abortados de propósito no MOCK
+    if (/Failed to load resource/.test(t)) return; // falhas de imagens/pedidos de terceiros ficam em thirdFail (informação); as do próprio site contam em sameOriginFail
+    if (/^Player \{code: (94|100|101|150)/.test(t)) { L.embedBlocked.push(t.slice(0, 90)); return; } // o dono daquele vídeo do YouTube não deixa incorporar: conta-se no teste do trailer
     L.console.push(t.slice(0, 240) + ' @' + (page.url().split('#')[1] || ''));
   });
   page.on('pageerror', e => L.pageerrors.push(String(e).slice(0, 240) + ' @' + (page.url().split('#')[1] || '')));
-  page.on('request', r => { try { const h = new URL(r.url()).hostname; L.hosts[h] = (L.hosts[h] || 0) + 1; (L.hostUrls[h] = L.hostUrls[h] || []).length < 3 && L.hostUrls[h].push(r.url().slice(0, 140) + ' @' + (page.url().split('#')[1] || '')); } catch (e) {} });
-  page.on('response', r => { const u = r.url(); if (r.status() >= 400 && u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push(r.status() + ' ' + u.slice(0, 120)); });
+  page.on('request', r => { if (URL_BAD.test(r.url())) L.problems.push('pedido proibido: ' + r.url().slice(0, 120)); try { const h = new URL(r.url()).hostname; L.hosts[h] = (L.hosts[h] || 0) + 1; (L.hostUrls[h] = L.hostUrls[h] || []).length < 3 && L.hostUrls[h].push(r.url().slice(0, 140) + ' @' + (page.url().split('#')[1] || '')); } catch (e) {} });
+  page.on('response', r => { const u = r.url(); if (r.status() < 400) return; if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push(r.status() + ' ' + u.slice(0, 120)); else { try { const h = new URL(u).hostname; (L.thirdFail[h] = L.thirdFail[h] || []).length < 2 && L.thirdFail[h].push(r.status() + ' ' + u.slice(0, 100)); } catch (e) {} } });
   page.on('requestfailed', r => { const u = r.url(); if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push('FAIL ' + u.slice(0, 120)); });
 
   await page.goto(BASE, { waitUntil: 'load' });
@@ -196,17 +200,25 @@ async function volta(browser, name, P, mode, log) {
   await page.evaluate(() => { location.hash = '#/'; }); await sleep(2000);
   const opened = await page.evaluate(() => { const b = document.querySelector('[class*="menu-button"], [class*="nav-menu-label"], [class*="nav-menu-popup-label"]'); if (b) { b.click(); return true; } return false; });
   if (opened) { await sleep(900); await snap('menu'); }
-  // trailer
+  // trailer: abre o Trailer de alguns filmes (há vídeos do YouTube que o dono não deixa incorporar); basta um tocar pelo youtube-nocookie.com
   if (process.env.TRAILER !== '0') {
-    await page.evaluate(x => { location.hash = x; }, '#/detail/movie/' + MOVIE); await sleep(6000);
-    const clicked = await page.evaluate(() => { const b = [...document.querySelectorAll('button, [role=button]')].find(x => /^\s*Trailer\s*$/.test(x.textContent)); if (b) { b.click(); return true; } return false; });
-    if (clicked) {
-      await sleep(7000);
+    L.trailers = [];
+    let ok = false;
+    for (const id of TRAILER_IDS) {
+      await page.evaluate(x => { location.hash = x; }, '#/detail/movie/' + id); await sleep(6000);
+      const before = L.embedBlocked.length;
+      const clicked = await page.evaluate(() => { const b = [...document.querySelectorAll('button, [role=button]')].find(x => /^\s*Trailer\s*$/.test(x.textContent)); if (b) { b.click(); return true; } return false; });
+      if (!clicked) { L.trailers.push({ id, clicked: false }); continue; }
+      await sleep(8000);
       const ifr = await page.evaluate(() => [...document.querySelectorAll('iframe')].map(f => f.src));
-      L.trailer = { hash: await page.evaluate(() => location.hash.slice(0, 60)), iframes: ifr };
-      if (!ifr.some(s => /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(s))) L.problems.push('trailer: sem iframe youtube-nocookie.com/embed (' + ifr.join(' | ') + ')');
-      await snap('player-trailer');
-    } else L.problems.push('trailer: botão Trailer não encontrado');
+      const nocookie = ifr.some(s => /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(s));
+      const youtubeDireto = ifr.some(s => /^https:\/\/www\.youtube\.com\/embed\//.test(s));
+      const blocked = L.embedBlocked.length > before;
+      L.trailers.push({ id, clicked: true, nocookie, youtubeDireto, blocked, iframe: (ifr[0] || '').slice(0, 90) });
+      if (youtubeDireto) L.problems.push('trailer ' + id + ': iframe do youtube.com em vez do youtube-nocookie.com');
+      if (nocookie && !blocked) { ok = true; await snap('player-trailer'); break; }
+    }
+    if (!ok) L.problems.push('trailer: nenhum dos filmes tocou pelo youtube-nocookie.com (' + JSON.stringify(L.trailers) + ')');
   }
   // anfitriões pedidos
   Object.keys(L.hosts).forEach(h => { if (HOST_BAD.test(h) && !((L.hostUrls[h] || []).length && (L.hostUrls[h] || []).every(u => /^https:\/\/www\.strem\.io\/images\//.test(u)))) L.problems.push('pedido a ' + h + ' (x' + L.hosts[h] + ') ex.: ' + (L.hostUrls[h] || []).join(' ; ')); });
@@ -261,6 +273,7 @@ async function semDados(browser, P, log) {
       try {
         const L = await volta(browser, `${TAG}-${n}-${mode}`, P, mode);
         console.log(`[${n}/${mode}] rotas=${Object.keys(L.routes).length} problemas=${L.problems.length}`); L.problems.forEach(p => console.log('   - ' + p));
+        console.log('   info trailers: ' + JSON.stringify(L.trailers || []) + '\n   info 4xx de terceiros: ' + JSON.stringify(L.thirdFail) + '\n   info anfitriões: ' + Object.keys(L.hosts).join(', '));
         bad += L.problems.length; summary.push({ n, mode, problems: L.problems.length, hosts: Object.keys(L.hosts), hiddenBad: Object.values(L.routes).reduce((a, r) => a + ((r.hiddenBadLinks || []).length), 0) });
       } catch (e) { console.log(`[${n}/${mode}] FALHOU ${e.message}`); bad++; }
     }

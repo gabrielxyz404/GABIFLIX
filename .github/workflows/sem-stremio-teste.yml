@@ -16,6 +16,8 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # o WebKit do Playwright nem sempre tem suporte no Ubuntu do runner: só informação, não bloqueia
+    continue-on-error: ${{ matrix.motor == 'webkit' }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,8 +39,8 @@ jobs:
           node-version: 20
       - name: Playwright
         run: |
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
-          npx playwright install --with-deps ${{ matrix.motor }} >/dev/null
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@${{ matrix.motor == 'webkit' && 'latest' || '1.49.1' }} >/dev/null
+          npx playwright install --with-deps ${{ matrix.motor }}
       - name: Servir o site
         run: |
           cd appsrc && nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
