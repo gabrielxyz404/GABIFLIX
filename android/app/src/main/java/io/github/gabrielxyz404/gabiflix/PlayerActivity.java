@@ -1136,7 +1136,8 @@ public class PlayerActivity extends Activity {
     private Intent copyIntent() {
         Intent in = new Intent(getIntent());
         in.removeExtra("gfSeekSec"); in.removeExtra(PlayerFlow.X_NOTICE); in.removeExtra("gfOvScript");
-        in.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        // só esta flag: as do pedido original (NEW_TASK de um "am start") fariam o sistema só trazer a tela atual para a frente em vez de abrir a nova
+        in.setFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         return in;
     }
 
