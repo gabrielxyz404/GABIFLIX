@@ -1,0 +1,40 @@
+ok    escada: 3 degraus: 3
+ok    degrau 1 = retomar: resume
+ok    degrau 2 = seek na mesma posição: reseek(110000)
+ok    degrau 3 = refazer na mesma posição: 110000
+ok    degrau 1 aos ~6 s: true
+ok    degrau 2 aos ~12 s: true
+ok    degrau 3 aos ~20 s: true
+ok    pausado pelo utilizador: nada: 0
+ok    estado pausado sem a flag: nada: 0
+ok    depois de retomar: ainda nada aos 5 s: 0
+ok    buffering de 4 s: nada: 0
+ok    tocando: nada: 0
+ok    terminou no fim = finish: finish
+ok    'terminou' a meio = refazer na mesma posição: 1234000
+ok    parou a meio = refazer: true
+ok    duração desconhecida e terminou = finish: finish
+ok    parado mesmo no fim = finish (não tenta recuperar): finish
+ok    erro contínuo: no máximo 6 refazeres: 6
+ok    erro contínuo: acaba por desistir: true
+ok    depois de desistir: silêncio: none
+ok    1 refazer contado: 1
+ok    50 s a tocar: tentativas a zero: 0
+ok    seek recomeça a contagem (5 s depois ainda nada): 0
+ok    depois de 1 h de sono: nada de imediato: none
+ok    não começou: nada: none
+ok    retoma ativa retém o progresso: true
+ok    não seekable: espera (sem gastar tentativas): none
+ok    1.º seek: seek(600000)
+ok    seek perdido: ainda a 3 s, espera o intervalo: none
+ok    2.º seek 2,5 s depois: seek(600000)
+ok    chegou ao ponto: landed
+ok    retoma terminada: já não retém: false
+ok    depois não manda mais nada: none
+ok    seek que nunca pega: no máximo 4 tentativas: 4
+ok    e desiste (volta a gravar progresso): true
+ok    o utilizador mexe no tempo: a retoma cancela-se: none
+ok    a retoma cancelada não retém: false
+ok    seek que aterra um pouco antes (dentro de 20 s) conta: landed
+ok    nunca seekable: desiste aos 25 s: gaveUp
+TUDO OK

@@ -1,0 +1,16 @@
+cenario=pendura amostras=276
+tempo_antes_da_falha_ms=3221
+parou_em_ms=22199 parou_no_epoch=1796038886.8 (falha do servidor no epoch 1796038867.9)
+retomou_no_epoch=1796038910.4 latencia_s=23.6 tempo_ao_retomar_ms=23962 salto_para_tras_ms=0
+tempo_final_ms=85930 (86 s depois de parar)
+  1796038862.594219 sono: asserção de ecrã acordado ligada (id 33109)
+  1796038892.8174171 recuperação 1/3: parado há 6 s em 22199 ms (estado 2) -> play
+  1796038898.8190188 recuperação 2/3: parado há 12 s em 22199 ms -> pedir de novo a posição (abre um pedido HTTP novo)
+  1796038906.872089 recuperação 3/3 (1): refazendo a ligação em 22199 ms: parado há 20 s
+  1796038906.872439 AVISO na tela: A ligação falhou — a recuperar…
+  1796038911.362658 recuperação: faixas repostas (áudio 1, legenda -1, atraso 700 ms)
+  1796038970.604516 vigia: degrau=0 refazeres=0 parado=0 s tempo=83956
+  1796038971.604527 sono: segurando=true pausadoPeloUtilizador=false estado=2 tempo=84951
+RESULTADO=recuperou
+faixa/atraso antes : 1796038869.066777 estado: faixa=-1 atraso=700 vlcDelay=700000 legendas=[] escolhida=-1
+faixa/atraso depois: 1796038969.5713081 estado: faixa=-1 atraso=700 vlcDelay=700000 legendas=[] escolhida=-1
