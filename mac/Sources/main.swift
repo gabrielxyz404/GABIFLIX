@@ -212,7 +212,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             VLCLibrary.shared().debugLoggingLevel = 3
             // --gf-test-sub <link de uma legenda SRT>: legenda do "site" (sem busca no addon quando o código IMDb é "-")
             var subs: [URL] = []
-            if let k = args.firstIndex(of: "--gf-test-sub"), k + 1 < args.count, let su = URL(string: args[k + 1]) { subs.append(su) }
+            // pode repetir: várias legendas PT candidatas (prova do motor automático)
+            for (k, a) in args.enumerated() where a == "--gf-test-sub" && k + 1 < args.count { if let su = URL(string: args[k + 1]) { subs.append(su) } }
             // --gf-test-ep <código do vídeo> <addons "nome|endereço,nome|endereço"> <base das fichas> <arquivo da fonte atual> [duração mínima ms]: abre como série, com o
             // próximo episódio automático e a fonte de reserva ligados (só nos testes)
             if let e = args.firstIndex(of: "--gf-test-ep"), e + 4 < args.count {
