@@ -1,0 +1,29 @@
+perfil=tel versao=antes
+34
+Physical size: 1080x2280
+Override size: 1080x2400
+MemTotal:        2534556 kB
+x86_64
+perf: cpu_jiffies_em_3_janelas_de_15s=62,85,122
+perf: cpu_jiffies_em_20s=62 threads=43 meminfo:  TOTAL 59113 33032 19688 198 166184 66403 56876 5950
+controle: amostras=201 primeira_pos=0 ultima_pos=73901 duracao_s=84 | PAROU em pos=36150 ms (a 36 s do início) | VOLTOU depois de 9.0 s parado; pos final=73901 ms (avançou 37.8 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=1
+pendura: antes da queda: ESTADO tempo=10658 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6124k
+pendura: depois da queda: ESTADO tempo=86650 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=5407k
+pendura: amostras=300 primeira_pos=0 ultima_pos=96162 duracao_s=121 | PAROU em pos=33406 ms (a 35 s do início) | VOLTOU depois de 27.1 s parado; pos final=96162 ms (avançou 62.8 s depois da queda) | falas_mostradas_depois_de_repor=27 | player_aberto_no_fim=sim | recuperacoes=1 | linhas_fatais=1
+corta: amostras=270 primeira_pos=0 ultima_pos=107655 duracao_s=108 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 107.7 s em 108 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+trunca: sessao guardada (ended=true seria 'visto'): <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <long name="at" value="1796076409433" />     <long name="length" value="300000" />     <boolean name="ended" value="false" />     <long name="time" value="33615" />     <string name="url">http://10.0.2.2:8000/trunca.mp4</string> </ma
+trunca: amostras=282 primeira_pos=180 ultima_pos=33615 duracao_s=102 | PAROU em pos=33615 ms (a 59 s do início) | NAO_VOLTOU: parado de 59 s até ao fim das amostras (43 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=8 | linhas_fatais=0
+queda: amostras=370 primeira_pos=0 ultima_pos=96151 duracao_s=148 | PAROU em pos=33151 ms (a 33 s do início) | VOLTOU depois de 55.0 s parado; pos final=96151 ms (avançou 63.0 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=2 | linhas_fatais=0
+sair-pendurado: saiu do player 0.519863 s depois do Voltar
+sair-pendurado: log: 11-30 22:10:16.513  8455  8455 I Choreographer: Skipped 86 frames!  The application may be doing too much work on its main thread.
+sair: amostras=145 primeira_pos=0 ultima_pos=33150 duracao_s=45 | PAROU em pos=33150 ms (a 33 s do início) | NAO_VOLTOU: parado de 33 s até ao fim das amostras (11 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+ecra: tocando: mHoldScreenWindow=null |   SCREEN_BRIGHT_WAKE_LOCK        'WindowManager/displayId:0' ON_AFTER_RELEASE ACQ=-16s485ms (uid=1000 pid=522 ws=WorkSource{10192 io.github.gabrielxyz404.gabiflix}) 
+ecra: pausado ha 5 s: mHoldScreenWindow=null
+ecra: pausado ha 25 s (a versao nova solta aos 12 s): mHoldScreenWindow=null | 
+ecra: tocando de novo: mHoldScreenWindow=null
+ecra: depois de sair: mHoldScreenWindow=null |       topResumedActivity=ActivityRecord{ea25d3a u0 com.android.settings/.FallbackHome t19}
+ecra: amostras=157 primeira_pos=0 ultima_pos=18409 duracao_s=45 | PAROU em pos=14405 ms (a 15 s do início) | VOLTOU depois de 28.9 s parado; pos final=18409 ms (avançou 4.0 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 1a abertura depois de escolher: ESTADO tempo=13150 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6420k
+audio1: amostras=73 primeira_pos=0 ultima_pos=14151 duracao_s=15 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 14.2 s em 15 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 2a abertura: ESTADO tempo=18150 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6224k | 1 reposicao(oes)
+FIM
