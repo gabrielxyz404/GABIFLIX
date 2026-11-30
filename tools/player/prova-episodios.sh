@@ -85,6 +85,7 @@ pkill -x FramePlay 2>/dev/null; sleep 2
 server 6000000; launch "expira.mp4?t=1" ttep01:1:1 1
 waitlog "o addon deu um link novo" 300 && afirm "F: link renovado pelo addon (sem trocar de fonte)" 1 || afirm "F: link renovado" 0
 sleep 20; shot F-depois
+lt=$(grep -E ' estado=5 tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/'); afirm "F: depois do link novo continua a tocar na mesma posição (${lt:-0} ms, esperado >50000)" $([ "${lt:-0}" -gt 50000 ] && echo 1 || echo 0)
 note "F: trocou de fonte: $(grep -c 'fonte de reserva: trocando' "$LOG") (0 = correto); tempo: $(grep -E ' estado=[0-9]+ tempo=' "$LOG" | tail -1 | sed -E 's/.* tempo=(-?[0-9]+) .*/\1/') ms"
 pkill -x FramePlay 2>/dev/null; sleep 1
 cp "$LOG" "$OUT/player.log" 2>/dev/null; cp "$SLOG" "$OUT/servidor.log" 2>/dev/null

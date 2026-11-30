@@ -20,7 +20,7 @@ snap() { N=$((N+1)); sleep "${2:-0.6}"; adb shell am broadcast -a android.intent
 label() { dump | python3 -c "
 import sys,re
 x=sys.stdin.read()
-m=re.search(r'(?:text|content-desc)=\"(Tela: [^\"]*)\"',x)
+m=re.search(r'(?:text|content-desc)=\"(Ecrã: [^\"]*)\"',x)
 print(m.group(1).replace(' ','').replace(':','-') if m else 'semrotulo')"; }
 showc() { if [ "$P" = tel ]; then
     for t in 1 2 3 4; do dump | grep -q "Tela" && break; adb shell input tap 1200 360; sleep 1.5; done

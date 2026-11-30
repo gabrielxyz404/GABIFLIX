@@ -10,11 +10,11 @@ if [ "$P" = tel ]; then adb shell wm size 1080x2400; adb shell wm density 420; f
 adb shell wm size > shots/$P-wm.txt
 snap() { adb exec-out screencap -p > "shots/escala-$L-$P-$1.png"; }
 dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml 2>/dev/null; }
-tela_xy() { # centro do botão "Tela: ..."
+tela_xy() { # centro do botão "Ecrã: ..."
   dump | python3 -c "
 import sys,re
 x=sys.stdin.read()
-m=re.search(r'(?:text|content-desc)=\"(Tela: [^\"]*)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',x)
+m=re.search(r'(?:text|content-desc)=\"(Ecrã: [^\"]*)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',x)
 print('%d %d %s'%((int(m.group(2))+int(m.group(4)))//2,(int(m.group(3))+int(m.group(5)))//2,m.group(1).replace(' ','_')) if m else '')"
 }
 adb shell am force-stop $PKG
