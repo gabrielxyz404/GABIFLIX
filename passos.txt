@@ -1,0 +1,26 @@
+1796038824 === pendura.mp4 --gf-test-sub http://127.0.0.1:11490/legenda.srt
+1796038842 foto pendura-1-tocando
+1796038842 servidor: 1796038839.944 pendura.mp4 FALHA: esta ligação pendura em 3014656 (para sempre)
+1796038853 foto pendura-2-depois-da-falha
+1796038929 foto pendura-3-depois-da-recuperacao
+1796038944 FALHA: pendura: recuperou sozinho
+1796038949 === corta.mp4 --gf-test-sub http://127.0.0.1:11490/legenda.srt
+1796038964 foto corta-1-tocando
+1796038964 servidor: 1796038962.324 corta.mp4 FALHA: ligação fechada a meio em 3014656
+1796038975 foto corta-2-depois-da-falha
+1796039036 foto corta-3-depois-da-recuperacao
+1796039051 OK: corta: recuperou sozinho
+1796039056 === queda.mp4 --gf-test-sub http://127.0.0.1:11490/legenda.srt
+1796039071 foto queda-1-tocando
+1796039071 servidor: 1796039069.181 queda.mp4 FALHA: apagão de 40 s a partir de 3011943
+1796039082 foto queda-2-depois-da-falha
+1796039203 foto queda-3-depois-da-recuperacao
+1796039218 OK: queda: recuperou sozinho
+1796039223 === ok.mp4 
+1796039238 FALHA: a tocar: asserção de ecrã acordado ligada
+1796039242 OK: em pausa: asserção solta
+1796039247 FALHA: ao retomar: asserção ligada outra vez
+1796039251 OK: fechado: asserção solta
+1796039253 === ok.mp4 
+1796039272 OK: sair do app: asserção solta
+1796039272 FAIL=1
