@@ -27,7 +27,7 @@ jobs:
           ./mac/tests/sanitizer/run.sh
           ./mac/tests/overlay/run.sh
           ./mac/tests/httpget/run.sh
-          python3 mac/tests/nextversion/test.py
+          python3 tools/versao/test_versao.py
       - name: Montar o FramePlay.app
         env:
           FRAMEPLAY_BUILD: ${{ github.run_number }}
@@ -40,7 +40,7 @@ jobs:
           v=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" mac/build/FramePlay.app/Contents/Info.plist)
           b=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" mac/build/FramePlay.app/Contents/Info.plist)
           echo "::notice::versão=$v build=$b"
-          [ "$v" = "$(tr -d "[:space:]" < mac/VERSION)" ] && [ "$b" = "${{ github.run_number }}" ]
+          [ "$v" = "$(tr -d "[:space:]" < VERSAO)" ] && [ "$b" = "${{ github.run_number }}" ]
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |

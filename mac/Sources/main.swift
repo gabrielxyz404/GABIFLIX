@@ -655,7 +655,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             var zip: URL?
             if let h = resp as? HTTPURLResponse, h.statusCode < 400, let data = data,
                let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
-                // o build vem do marcador "1.0.<build>" (ou do formato antigo); a versão mostrada vem de "Versão X.Y"
+                // o build vem do marcador "build 1.0.<build>" (ou do formato antigo "Versão 1.0.<build>"); a versão mostrada vem de "Versão X.Y"
                 let p = UpdateParse.parse(name: json["name"] as? String ?? "", body: json["body"] as? String ?? "")
                 latest = p.build
                 marketing = p.marketing
@@ -688,7 +688,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if latest > mine, let zip = zip {
             let a = NSAlert()
             a.messageText = "Nova versão do FramePlay"
-            a.informativeText = "Está disponível a versão \(marketing ?? "nova"). O FramePlay descarrega, instala e abre sozinho."
+            a.informativeText = UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + " O FramePlay descarrega, instala e abre sozinho."
             a.addButton(withTitle: "Atualizar agora")
             a.addButton(withTitle: "Agora não")
             if a.runModal() == .alertFirstButtonReturn { installUpdate(zip: zip) }

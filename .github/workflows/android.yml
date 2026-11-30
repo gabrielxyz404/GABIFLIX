@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - android/**
+      - VERSAO
+      - tools/versao/**
       - .github/workflows/android.yml
 
 permissions:
@@ -48,25 +50,12 @@ jobs:
           gradle-version: '8.9'
       - name: Testes JVM (classificação dos avisos de erro)
         run: gradle -p android testReleaseUnitTest --no-daemon
-      - name: Calcular a versão (a seguinte à maior das releases publicadas android e tv)
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Ler a versão mostrada (ficheiro VERSAO; não sobe sozinha)
         run: |
-          python3 tools/versao/test_nextversion.py
-          # o mesmo APK vai para o celular e para a TV: uma só versão X.Y. Um build cancelado não gasta número.
-          for tag in android tv; do
-            : > "body-$tag.txt"; ok=0
-            for t in 1 2 3 4; do
-              if out=$(gh api "repos/${{ github.repository }}/releases/tags/$tag" 2>err.txt); then
-                printf '%s' "$out" | python3 -c 'import json,sys; sys.stdout.write(json.load(sys.stdin).get("body") or "")' > "body-$tag.txt"; ok=1; break
-              fi
-              if grep -q "404" err.txt; then ok=1; break; fi
-              sleep 10
-            done
-            [ "$ok" = "1" ] || { echo "::error::não consegui ler a release $tag para calcular a versão"; cat err.txt; exit 1; }
-          done
-          v=$(python3 tools/versao/nextversion.py body-android.txt body-tv.txt)
-          echo "::notice::versão a publicar: $v (build ${{ github.run_number }})"
+          python3 tools/versao/test_versao.py
+          # uma só versão X.Y para celular, TV e Mac, escolhida à mão no VERSAO. O que sobe a cada publicação é só o build (run), que faz os apps detetarem a atualização.
+          v=$(python3 tools/versao/versao.py)
+          echo "::notice::versão mostrada: $v (build ${{ github.run_number }})"
           echo "GABIFLIX_VERSION_NAME=$v" >> "$GITHUB_ENV"
       - name: Gerar o APK (sem assinatura, que vem a seguir com a chave dos segredos)
         env:
@@ -108,8 +97,8 @@ jobs:
         with:
           name: FramePlay-apk
           path: out/FramePlay.apk
-      # Um só contador X.Y para celular e TV: cada publicação atualiza AS DUAS releases com o mesmo APK e a mesma versão
-      # (versões seguidas, sem saltos; o celular pode receber um aviso de atualização num build que só mudou a TV).
+      # Uma só versão X.Y (ficheiro VERSAO) para celular e TV: cada publicação atualiza AS DUAS releases com o mesmo APK e a mesma versão
+      # (o celular pode receber um aviso de atualização num build que só mudou a TV; o aviso não diz um número novo, só "nova atualização").
       - name: Publicar para o celular
         uses: softprops/action-gh-release@v2
         with:

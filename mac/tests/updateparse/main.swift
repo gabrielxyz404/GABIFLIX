@@ -29,4 +29,33 @@ check("regex antigo sobre release nova", Int((text as NSString).substring(with: 
 check("build 123", UpdateParse.parse(name: newName, body: "Versão 2.1 — x\n<!-- build 1.0.123 -->").build, 123)
 check("sem marcador", UpdateParse.parse(name: newName, body: "Versão 2.1 — x").build, -1)
 
+// (e) a versão mostrada NÃO sobe sozinha: mesma versão 2.6 e build maior -> oferece a atualização e mostra "2.6"
+func offered(_ body: String, installedBuild: Int, installedVersion: String) -> String? {
+    let p = UpdateParse.parse(name: newName, body: body)
+    guard p.build > installedBuild else { return nil }
+    return UpdateParse.offerSentence(marketing: p.marketing, installed: installedVersion)
+}
+let b26 = "Versão 2.6 — Mac com chip Apple (M1, M2, M3, M4…), macOS 11 ou mais novo.\n<!-- build 1.0.301 -->\nInstalar: ..."
+let p26 = UpdateParse.parse(name: newName, body: b26)
+check("2.6: build", p26.build, 301)
+check("2.6: marketing", p26.marketing ?? "", "2.6")
+check("2.6 -> 2.6 build maior: oferece, sem número", offered(b26, installedBuild: 300, installedVersion: "2.6") ?? "NADA", "Está disponível uma nova atualização.")
+check("2.6 -> 2.6 mesmo build: nada", offered(b26, installedBuild: 301, installedVersion: "2.6") ?? "NADA", "NADA")
+
+// (f) futuro "1.0": build maior continua a oferecer e mostra "1.0"; "Versão 1.0" não é o formato antigo "1.0.N"
+let b10 = "Versão 1.0 — Mac com chip Apple (M1, M2, M3, M4…), macOS 11 ou mais novo.\n<!-- build 1.0.302 -->\nInstalar: ..."
+let p10 = UpdateParse.parse(name: newName, body: b10)
+check("1.0: build", p10.build, 302)
+check("1.0: marketing", p10.marketing ?? "", "1.0")
+check("2.6 -> 1.0 build maior: oferece e mostra 1.0", offered(b10, installedBuild: 301, installedVersion: "2.6") ?? "NADA", "Está disponível a versão 1.0.")
+check("1.0 -> 1.0 build maior: oferece, sem número", offered(b10, installedBuild: 301, installedVersion: "1.0") ?? "NADA", "Está disponível uma nova atualização.")
+check("1.0 sem marcador não tem build", UpdateParse.parse(name: newName, body: "Versão 1.0 — x").build, -1)
+check("1.0 sem marcador: marketing", UpdateParse.parse(name: newName, body: "Versão 1.0 — x").marketing ?? "", "1.0")
+check("marcador manda sobre o 1.0.N do texto", UpdateParse.parse(name: newName, body: "Versão 1.0.9 — x\n<!-- build 1.0.77 -->").build, 77)
+// o regex ANTIGO exacto dos Macs ≤ 1.0.45 sobre a release "1.0" também acha o build
+let text10 = "\(newName) \(b10)"
+let m10 = re.firstMatch(in: text10, range: NSRange(location: 0, length: (text10 as NSString).length))!
+check("regex antigo sobre release 1.0", Int((text10 as NSString).substring(with: m10.range(at: 1))) ?? -1, 302)
+check("frase sem versão", UpdateParse.offerSentence(marketing: nil, installed: "2.6"), "Está disponível uma nova atualização.")
+
 exit(fails == 0 ? 0 : 1)

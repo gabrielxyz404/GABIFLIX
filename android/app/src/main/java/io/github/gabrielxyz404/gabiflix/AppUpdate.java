@@ -30,7 +30,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Atualização do app dentro do próprio app: partes comuns à TV (tv/Updater) e ao celular (MainActivity).
- * Lê a release do GitHub (etiqueta "tv" ou "android"), compara 1.0.N com o versionCode, baixa o FramePlay.apk e abre o instalador do sistema.
+ * Lê a release do GitHub (etiqueta "tv" ou "android"), compara o build (1.0.N do marcador) com o versionCode, baixa o FramePlay.apk e abre o instalador do sistema.
  * Só o celular usa a verificação automática e o diálogo de {@link #checkAuto}/{@link #checkManual}; o fluxo da TV continua no Updater.
  */
 public final class AppUpdate {
@@ -46,14 +46,14 @@ public final class AppUpdate {
     private static final ExecutorService IO = Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "gf-update"); t.setDaemon(true); return t; });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    /** o que a release publicada diz: número do build (o N do marcador 1.0.N, ou -1), a versão mostrada ("2.0") e o endereço do FramePlay.apk (ou null) */
+    /** o que a release publicada diz: número do build (o N do marcador 1.0.N, ou -1), a versão mostrada ("2.6") e o endereço do FramePlay.apk (ou null) */
     public static final class Release {
         public final long latest;
         public final String version;
         public final String url;
         Release(long latest, String version, String url) { this.latest = latest; this.version = version; this.url = url; }
-        /** "Versão 2.1 disponível." (o build fica interno) */
-        public String offerText() { return "Versão " + (version != null ? version : "nova") + " disponível."; }
+        /** "Nova atualização disponível." se a versão mostrada é a instalada, senão "Versão 1.0 disponível." (o build fica interno) */
+        public String offerText(Context c) { return ReleaseVersion.offerText(version, BuildConfigHelper.versionName(c)); }
     }
 
     /** textos de cada tela (a TV mantém os dela; o celular usa português de Portugal) */
@@ -289,7 +289,7 @@ public final class AppUpdate {
         android.util.Log.i("GFUpdate", "showOffer " + r.latest);
         offerDialog = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Nova versão do FramePlay")
-                .setMessage(r.offerText() + " Instalar agora?")
+                .setMessage(r.offerText(a) + " Instalar agora?")
                 .setPositiveButton("Instalar", (d, w) -> {
                     offer = null;
                     Toast.makeText(a, "A transferir…", Toast.LENGTH_SHORT).show();
