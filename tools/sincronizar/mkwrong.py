@@ -23,10 +23,11 @@ for blk in re.split(r"\n\s*\n", open(src, encoding="utf-8-sig").read().replace("
         blocks.append((ms(m.group(1)), ms(m.group(2)), m.group(3).strip()))
 blocks.sort()
 gaps = [blocks[i + 1][0] - blocks[i][1] for i in range(len(blocks) - 1)]
+t0 = blocks[0][0]
 rnd = random.Random(seed)
 rnd.shuffle(gaps)
 rnd.shuffle(blocks)
-t = blocks[0][0]
+t = t0
 with open(out, "w", encoding="utf-8") as f:
     for i, (s, e, tx) in enumerate(blocks):
         d = e - s

@@ -136,8 +136,8 @@ cpu_pss() {  # $1 = rótulo; 3 janelas de 15 s de CPU (jiffies) e a memória, co
   note "perf $1: cpu_jiffies_15s=$((b-a)),$((c-b)) threads=$th meminfo: $pss"
   echo "perf_$1 cpu15=$((b-a)),$((c-b)) threads=$th $pss $(tr '\n' ' ' < $OUT/gfx-$P-$V-$1.txt)" >> $OUT/conferencia.txt
 }
-swep() { glog | grep -E "AVISO na tela: (Mudei para|Legenda ajustada|Legenda sincronizada)" | tail -1 | awk '{print int($1)+3}'; }
-notices() { glog | grep -E "AVISO na tela|AUDIOSYNC (GATILHO|resultado|aplicado|troca|alternativa|marcas)|legenda do app: (ligada|desligada)|MOTOR|candidata|segunda tentativa" | cut -c1-300; }
+swep() { glog | grep -E "AUDIOSYNC aplicado|AVISO na tela: (Mudei para|Legenda ajustada|Legenda sincronizada|Legenda a desviar)" | head -1 | awk '{print int($1)+4}'; }
+notices() { glog | grep -E "AVISO na tela|AUDIOSYNC (GATILHO|resultado|aplicado|troca|alternativa|marcas|legenda:)|ranking das legendas|#[0-9]+ fim=|escolhida|candidata|segunda tentativa|referência de tempo|sem referência" | cut -c1-300; }
 
 # --- A) a 1ª é de outro filme, a 2ª de outro filme, a 3ª é a certa (25 fps + 4 s): tem de acabar na certa sincronizada, SEM tocar em nada
 launch2 A-errada-primeiro "wrong1.srt,wrong2.srt,sub25.srt" --es gfRx 1 --es gfAudioStartSec 3 --es gfNoReport true --es gfSeekSec 300 --es gfTrace 1
@@ -146,7 +146,7 @@ waitlog "AUDIOSYNC legenda ativa:" 180 || FAIL=1
 sleep 20
 snap A-1-quase-no-inicio 0.3
 cpu_pss A-analise
-if [ "$V" = depois ]; then waitlog "AVISO na tela: (Mudei para|Legenda ajustada|Legenda sincronizada)" 420 && note "ok: o motor trocou/ajustou sozinho" || { note "FALHA: o motor não trocou nem ajustou sozinho"; FAIL=1; }
+if [ "$V" = depois ]; then waitlog "AUDIOSYNC aplicado|AVISO na tela: (Mudei para|Legenda ajustada|Legenda sincronizada|Legenda a desviar)" 420 && note "ok: o motor trocou/ajustou sozinho" || { note "FALHA: o motor não trocou nem ajustou sozinho"; FAIL=1; }
 else sleep 240; fi
 sleep 4
 snap A-2-aviso-discreto 0.2
@@ -164,7 +164,7 @@ alive A
 launch2 B-deslocada "sub3.srt,wrong1.srt" --es gfRx 1 --es gfAudioStartSec 3 --es gfNoReport true --es gfSeekSec 300 --es gfTrace 1
 TT=$(ttff); note "ttff B: ${TT} s"; echo "ttff_B=${TT}" >> $OUT/conferencia.txt
 waitlog "AUDIOSYNC legenda ativa:" 180 || FAIL=1
-if [ "$V" = depois ]; then waitlog "AVISO na tela: (Legenda sincronizada|Legenda ajustada|Mudei para)" 420 || { note "FALHA: B não acertou sozinho"; FAIL=1; }; else sleep 200; fi
+if [ "$V" = depois ]; then waitlog "AUDIOSYNC aplicado|AVISO na tela: (Legenda sincronizada|Legenda ajustada|Mudei para|Legenda a desviar)" 420 || { note "FALHA: B não acertou sozinho"; FAIL=1; }; else sleep 200; fi
 sleep 10
 snap B-1-depois 0.5
 seeks B-2 1800 3600
@@ -181,7 +181,7 @@ sleep 150
 snap C-1-sem-troca 0.5
 save C
 notices > $OUT/avisos-C.txt
-if grep -q -E "AVISO na tela: (Mudei para|Legenda ajustada|Legenda sincronizada)" $OUT/avisos-C.txt; then note "FALHA GRAVE: aceite falso em C (aplicou numa legenda de outro filme)"; FAIL=1; echo "aceite_falso_C=1" >> $OUT/conferencia.txt; else note "ok: C não aplicou nada"; echo "aceite_falso_C=0" >> $OUT/conferencia.txt; fi
+if grep -q -E "AUDIOSYNC aplicado|AVISO na tela: (Mudei para|Legenda ajustada|Legenda sincronizada|Legenda a desviar)" $OUT/avisos-C.txt; then note "FALHA GRAVE: aceite falso em C (aplicou numa legenda de outro filme)"; FAIL=1; echo "aceite_falso_C=1" >> $OUT/conferencia.txt; else note "ok: C não aplicou nada"; echo "aceite_falso_C=0" >> $OUT/conferencia.txt; fi
 alive C
 
 # --- D) a única legenda já está certa (plano: nunca mexer numa certa)
@@ -192,9 +192,34 @@ sleep 150
 snap D-1-certa 0.5
 save D
 notices > $OUT/avisos-D.txt
-if grep -q -E "AVISO na tela: (Mudei para|Legenda sincronizada)" $OUT/avisos-D.txt; then note "FALHA: D mexeu numa legenda certa"; FAIL=1; echo "certa_mexida_D=1" >> $OUT/conferencia.txt; else echo "certa_mexida_D=0" >> $OUT/conferencia.txt; fi
-check "D (já certa, sem mexer)" "$OUT/log-$P-$V-D.txt" "$(( $(date +%s) - 140 ))" --apos-salto 6 || { note "FALHA: D"; FAIL=1; }
+if grep -q -E "AUDIOSYNC aplicado|AVISO na tela: (Mudei para|Legenda sincronizada|Legenda a desviar)" $OUT/avisos-D.txt; then note "FALHA: D mexeu numa legenda certa"; FAIL=1; echo "certa_mexida_D=1" >> $OUT/conferencia.txt; else echo "certa_mexida_D=0" >> $OUT/conferencia.txt; fi
+check "D (já certa, sem mexer)" "$OUT/log-$P-$V-D.txt" "$(( $(date +%s) - 140 ))" --apos-salto 6 --min 0.9 || { note "FALHA: D"; FAIL=1; }
 alive D
+
+# --- T) tempo até o primeiro quadro, ANTES e DEPOIS na MESMA instância do emulador, alternados (6 rodadas cada): tira o ruído de máquina para máquina
+if [ "$V" = depois ] && [ -f /tmp/apk-antes/teste.apk ]; then
+  : > $OUT/ttff-T.txt
+  for r in 1 2 3 4 5 6; do
+    for which in antes depois; do
+      if [ $which = antes ]; then APKX=/tmp/apk-antes/teste.apk; else APKX=/tmp/apk/teste.apk; fi
+      adb install -r -d $APKX >/dev/null 2>&1 || { adb uninstall $PKG >/dev/null 2>&1; adb install $APKX >/dev/null 2>&1; }
+      launch2 T-$which-$r "wrong1.srt,sub25.srt" --es gfRx 1 --es gfAudioStartSec 900 --es gfNoReport true --es gfTrace 1
+      TT=$(ttff); echo "$which $r $TT" >> $OUT/ttff-T.txt; note "ttff T $which rodada $r: ${TT} s"
+      sleep 3
+    done
+  done
+  python3 - <<'PY' | tee -a $OUT/conferencia.txt
+import statistics
+d = {"antes": [], "depois": []}
+for l in open("shots/ttff-T.txt"):
+    w, r, t = l.split()
+    try: d[w].append(float(t))
+    except ValueError: pass
+for w in d:
+    v = sorted(d[w])
+    print("ttff_T_%s n=%d mediana=%.2f s min=%.2f max=%.2f valores=%s" % (w, len(v), statistics.median(v) if v else -1, v[0] if v else -1, v[-1] if v else -1, v))
+PY
+fi
 
 adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|Fatal signal" | head -20 > $OUT/crash.txt
 NC=$(wc -l < $OUT/crash.txt | tr -d ' ')

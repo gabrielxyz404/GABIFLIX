@@ -170,6 +170,11 @@ jobs:
         with:
           name: apk-${{ matrix.versao }}
           path: /tmp/apk
+      - uses: actions/download-artifact@v4
+        if: steps.skip.outputs.skip != '1' && matrix.versao == 'depois'
+        with:
+          name: apk-antes
+          path: /tmp/apk-antes
       - name: Servidores dos vídeos (8000 normal, 8001 trava longe do começo)
         if: steps.skip.outputs.skip != '1'
         run: |
