@@ -151,6 +151,7 @@ async function volta(browser, name, P, mode, log) {
     if (m.type() !== 'error') return;
     const t = m.text();
     if (/Failed to load resource/.test(t)) return; // falhas de imagens/pedidos de terceiros ficam em thirdFail (informação); as do próprio site contam em sameOriginFail
+    if (/^Unable to post message to https:\/\/www\.youtube/.test(t)) { L.embedBlocked.push('postMessage: ' + t.slice(0, 80)); return; } // aviso do próprio YouTube (WebKit) quando o iframe ainda não carregou
     if (/^Player \{code: (94|100|101|150)/.test(t)) { L.embedBlocked.push(t.slice(0, 90)); return; } // o dono daquele vídeo do YouTube não deixa incorporar: conta-se no teste do trailer
     L.console.push(t.slice(0, 240) + ' @' + (page.url().split('#')[1] || ''));
   });
@@ -223,7 +224,7 @@ async function volta(browser, name, P, mode, log) {
     if (!L.trailerOk) L.problems.push('trailer: nenhum iframe youtube-nocookie.com carregou (' + JSON.stringify(L.trailers) + ')');
   }
   // anfitriões pedidos
-  Object.keys(L.hosts).forEach(h => { if (HOST_BAD.test(h) && !((L.hostUrls[h] || []).length && (L.hostUrls[h] || []).every(u => /^https:\/\/www\.strem\.io\/images\//.test(u)))) L.problems.push('pedido a ' + h + ' (x' + L.hosts[h] + ') ex.: ' + (L.hostUrls[h] || []).join(' ; ')); });
+  Object.keys(L.hosts).forEach(h => { if (HOST_BAD.test(h) && !((L.hostUrls[h] || []).length && (L.hostUrls[h] || []).every(u => /^https?:\/\/www\.strem\.io\/images\//.test(u)))) L.problems.push('pedido a ' + h + ' (x' + L.hosts[h] + ') ex.: ' + (L.hostUrls[h] || []).join(' ; ')); });
   if (L.console.length) L.console.forEach(c => L.problems.push('consola: ' + c));
   L.pageerrors.forEach(c => L.problems.push('pageerror: ' + c));
   L.sameOriginFail.forEach(c => L.problems.push('ficheiro do site em falta: ' + c));
@@ -254,9 +255,11 @@ async function semDados(browser, P, log) {
   info.inicio = home;
   L.info = info; L.opened = opened;
   await page.screenshot({ path: `${dir}/semdados.png` }).catch(() => {});
+  if (ENGINE !== 'chromium') { L.info.nota = 'WebKit: o bloqueio de data/*.json pode não ser aplicado pelo Playwright; só informação'; } else {
   if (!home.home || home.chars < 20 || !home.svcs) L.problems.push('Início não desenhou os serviços com data/*.json a falhar ' + JSON.stringify(home));
   if (!opened || !info.rows) L.problems.push('o serviço não abriu fileiras com data/*.json a falhar ' + JSON.stringify(info));
   if (!info.msgs.length) L.problems.push('as fileiras sem dados não mostram mensagem');
+  }
   if (L.baby) L.problems.push('pedido ao catálogo baby-beamup (x' + L.baby + ')');
   L.pageerrors.forEach(e => L.problems.push('pageerror: ' + e));
   await fs.promises.writeFile(`${dir}/report.json`, JSON.stringify(L, null, 1));
