@@ -16,7 +16,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: arts
-          run-id: 46322201743
+          run-id: 46335478028
           github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
@@ -34,4 +34,4 @@ jobs:
         run: |
           cd out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm "motorauto bench resumo parcial"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-bench-out-parcial
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:motorauto-bench-out-parcial2
