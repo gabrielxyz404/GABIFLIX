@@ -1,0 +1,31 @@
+A: cartão à vista: NAO
+A: créditos: créditos: começam em 270000 ms de 300000 ms (fim)
+A: textos no ecrã: 
+A: passou sozinho para o episódio 2: NAO
+A: fonte escolhida: próximo episódio: ttep01:1:2 fontes=3 igual=Teste | Show.S01E02.1080p.WEB-DL.DDP5.1.x265-NTb.mkv
+A: pedidos do servidor: 1796043655.041 streams a2 ep2|1796043655.042 streams a1 ep2|
+A: episódio 1 guardado como terminado (gf-chain): 
+A: no player ainda: SIM; título: 
+A: áudio/legenda no 2: 
+A: fatais=1
+B: toque em Cancelar em 1727 759
+B: cancelado no log: 1; passou para o 2: 0; ainda no player: SIM; pedidos do 2 no servidor: 0
+B: o cartão voltou?: 1 vez(es) no total (1 = não voltou)
+D: texto do cartão: Próximo episódio: escolher a fonte em 6 s|
+D: pedido de janela de fontes guardado (gf-next-pick): <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="videoId">ttep01:1:3</string>     <string name="type">series</string> </map> 
+D: o player fechou: SIM; log: próximo episódio: sem fonte igual; o player fecha e abre a janela de fontes de ttep01:1:3
+E: filme: cartão à vista 0 vez(es) (0 = correto); no player: SIM
+F: trocou de fonte depois de 51 s: SIM (fonte de reserva: trocando para Outro | Show.S01E01.1080p.WEB.x264-BBB.mkv em 46447 ms (troca 1 de 3))
+F: desistiu antes de trocar: recuperação: desistiu: fonte morta (HTTP 403), sem link novo
+F: servidor: 1796043929.557 morre.mp4 FALHA em 8011776: o link morreu (de vez)|1796043948.357 ep1-b.mp4 pedido  range=0-65535|1796043948.410 ep1-b.mp4 pedido  range=0-47329936|1796043948.614 ep1-b.mp4 pedido  range=47264401-47329936|
+F: posição depois da troca: pos 64151 spu=-1 atraso=0; aviso: 
+F: trocas (máx 3): 1  fatais=0
+F: tempo da fonte morta até voltar a tocar (alvo <= 45 s): parou_em=46150 ms acao_apos=1.8 s a_tocar_apos=6.2 s
+G: link renovado pelo addon depois de 51 s: SIM
+G: servidor: 1796043975.107 expira.mp4 pedido t=1 range=0-65535|1796043975.466 expira.mp4 pedido t=1 range=0-47329936|1796043975.502 expira.mp4 pedido t=1 range=47264401-47329936|1796043976.220 expira.mp4 pedido t=1 range=47329937-47329936|1796043977.755 expira.mp4 pedido t=1 range=0-262143|
+G: tempo do link expirado até voltar a tocar (alvo <= 45 s): parou_em=45901 ms acao_apos=1.6 s a_tocar_apos=7.5 s
+G: posição: pos 61661 spu=-1 atraso=0; trocou de fonte: 1 (0 = correto)
+I: sem cartão (20 s): Total frames rendered: 0 Janky frames: 0 (0.00%) Janky frames (legacy): 0 (0.00%) 
+I: com o cartão à vista (8 s): Total frames rendered: 33 Janky frames: 32 (96.97%) Janky frames (legacy): 10 (30.30%) 
+I: memória antes do cartão: TOTAL PSS: 60710 TOTAL RSS: 164844 TOTAL SWAP PSS: 211 | com o cartão:  TOTAL PSS: 70406 TOTAL RSS: 175492 TOTAL SWAP PSS: 117
+FIM
