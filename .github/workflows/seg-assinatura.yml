@@ -1,0 +1,213 @@
+name: Assinatura - rotação de chave (testes JVM, release assinado como no android.yml, atualização no lugar no emulador; sem publicar)
+
+# Prova, sem publicar nada, que o APK de release assinado com os segredos (chave NOVA + linhagem) é o que se espera e que quem tem o app instalado
+# com a chave ANTIGA atualiza por cima (adb install -r) sem perder os dados. Só corre em push para run-seg-assinatura. NÃO cria releases.
+# Resultados no branch seg-out-<perfil>.
+on:
+  push:
+    branches: [run-seg-assinatura]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conferir os segredos de assinatura (igual ao android.yml)
+        env:
+          KS: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then echo "::error::faltam os segredos GABIFLIX_KEYSTORE_BASE64 e GABIFLIX_KEYSTORE_PASSWORD"; exit 1; fi
+          source tools/assinatura/impressoes.env
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/conferir.p12" || { echo "::error::GABIFLIX_KEYSTORE_BASE64 não é base64 válido"; exit 1; }
+          FP=$(keytool -list -v -keystore "$RUNNER_TEMP/conferir.p12" -storepass "$PW" -alias gabiflix 2>&1 | grep "SHA256:" | head -1 | sed 's/.*SHA256: //' | tr -d ':' | tr 'A-F' 'a-f')
+          rm -f "$RUNNER_TEMP/conferir.p12"
+          [ "$FP" = "$FRAMEPLAY_CERT_NOVO_SHA256" ] || { echo "::error::o keystore dos segredos tem o certificado '$FP', esperava $FRAMEPLAY_CERT_NOVO_SHA256"; exit 1; }
+          echo "::notice::keystore dos segredos confere com o certificado novo"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM (inclui ReportSanitizerTest)
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log
+          mkdir -p out && cp android/app/build/test-results/testReleaseUnitTest/*.xml out/
+          python3 - <<'PY'
+          import glob,re
+          t=f=e=s=0
+          for p in glob.glob('out/*.xml'):
+              h=open(p).read(2000); m=re.search(r'tests="(\d+)" skipped="(\d+)" failures="(\d+)" errors="(\d+)"',h)
+              if m: t+=int(m[1]); s+=int(m[2]); f+=int(m[3]); e+=int(m[4])
+          print(f"TESTES JVM: {t} testes, {f} falhas, {e} erros, {s} ignorados")
+          print("ReportSanitizerTest:", "presente" if glob.glob('out/*ReportSanitizerTest.xml') else "AUSENTE")
+          raise SystemExit(1 if f or e or not glob.glob('out/*ReportSanitizerTest.xml') else 0)
+          PY
+      - name: APKs publicados hoje (chave antiga) e o que valem
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          mkdir -p apks pub
+          for t in android tv; do gh release download $t -p FramePlay.apk -D pub/$t --repo ${{ github.repository }}; done
+          cmp pub/android/FramePlay.apk pub/tv/FramePlay.apk && echo "release android e tv têm o MESMO APK"
+          cp pub/android/FramePlay.apk apks/publicado.apk
+          ${BT}aapt2 dump badging apks/publicado.apk | grep -E "^package:" | tee pub/badging.txt
+          VC=$(grep -o "versionCode='[0-9]*'" pub/badging.txt | grep -o "[0-9]*")
+          echo "PUB_VC=$VC" >> "$GITHUB_ENV"
+          tools/assinatura/apksigner.sh verify --verbose --print-certs apks/publicado.apk | grep -E "Verifies|Number of signers|certificate SHA-256|scheme" || true
+          # o publicado tem de estar na chave ANTIGA
+          source tools/assinatura/impressoes.env
+          tools/assinatura/apksigner.sh verify --print-certs apks/publicado.apk | grep -i "SHA-256" | grep -q "$FRAMEPLAY_CERT_ANTIGO_SHA256" && echo "publicado: assinado com a chave ANTIGA, como esperado"
+      - name: Release como no android.yml (sem assinatura) e assinatura com os segredos
+        env:
+          GABIFLIX_KEYSTORE_BASE64: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
+          GABIFLIX_KEYSTORE_PASSWORD: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
+          GABIFLIX_SIGN_EXTERNAL: "1"
+        run: |
+          set -euo pipefail
+          printf '%s' "$GABIFLIX_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/frameplay.p12"
+          trap 'rm -f "$RUNNER_TEMP/frameplay.p12"' EXIT
+          D=android/app/build/outputs/apk/release
+          # 1) o APK real (ABIs padrão, as mesmas do android.yml), versionCode acima do publicado; vale para celular E TV (o android.yml publica o mesmo ficheiro nas duas)
+          GABIFLIX_VERSION_CODE=$((PUB_VC+1)) gradle -p android assembleRelease --no-daemon > build-real.log 2>&1 || { tail -40 build-real.log; exit 1; }
+          tools/assinatura/assinar-release.sh $D/app-release-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/novo.apk
+          # 2) variantes x86 (só para o emulador, que não corre ARM): antigo = versionCode publicado; novo = +1
+          for v in 0 1; do
+            GABIFLIX_ABIS=x86,x86_64 GABIFLIX_VERSION_CODE=$((PUB_VC+v)) gradle -p android assembleRelease --no-daemon > build-x86-$v.log 2>&1 || { tail -40 build-x86-$v.log; exit 1; }
+            cp $D/app-release-unsigned.apk x86-$v-unsigned.apk
+          done
+          tools/assinatura/assinar-release.sh x86-1-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/novo-x86.apk
+          # antigo-x86: o que os utilizadores têm hoje (chave antiga, do histórico público do git); terceiro: chave descartável; antigo-por-cima: chave antiga no versionCode do novo
+          git show fab708b8:android/keystore/gabiflix.jks > "$RUNNER_TEMP/antiga.jks"
+          export ANTIGA_PW=$(git show fab708b8:android/keystore/password.txt | tr -d '[:space:]')
+          assinar_antiga() { tools/assinatura/apksigner.sh sign --ks "$RUNNER_TEMP/antiga.jks" --ks-key-alias gabiflix --ks-pass env:ANTIGA_PW --key-pass env:ANTIGA_PW --out "$2" "$1"; }
+          assinar_antiga x86-0-unsigned.apk apks/antigo-x86.apk
+          assinar_antiga x86-1-unsigned.apk apks/antigo-por-cima-x86.apk
+          rm -f "$RUNNER_TEMP/antiga.jks"; unset ANTIGA_PW
+          keytool -genkeypair -alias t -keyalg RSA -keysize 2048 -validity 30 -storetype PKCS12 -keystore "$RUNNER_TEMP/t.p12" -storepass terceiro1 -keypass terceiro1 -dname "CN=terceiro" 2>/dev/null
+          tools/assinatura/apksigner.sh sign --ks "$RUNNER_TEMP/t.p12" --ks-key-alias t --ks-pass pass:terceiro1 --key-pass pass:terceiro1 --out apks/terceiro-x86.apk x86-1-unsigned.apk
+          echo "$PUB_VC" > apks/vc.txt
+          ls -la apks
+      - name: Verificar com o apksigner (assinatura v3, certificado novo, linhagem com o antigo)
+        run: |
+          set -euo pipefail
+          source tools/assinatura/impressoes.env
+          for f in novo novo-x86; do
+            echo "=== $f"
+            V=$(tools/assinatura/apksigner.sh verify --min-sdk-version 28 --verbose --print-certs apks/$f.apk)
+            echo "$V" | grep -E "^Verifies|Verified using|certificate SHA-256"
+            echo "$V" | grep -q "^Verifies" 
+            echo "$V" | grep -q "v3 scheme (APK Signature Scheme v3): true"
+            echo "$V" | grep -q "v2 scheme (APK Signature Scheme v2): false"
+            echo "$V" | grep -q "v1 scheme (JAR signing): false"
+            echo "$V" | grep -i "certificate SHA-256 digest" | head -1 | grep -q "$FRAMEPLAY_CERT_NOVO_SHA256"
+            # de dentro do APK: certificado atual e linhagem
+            java -cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" tools/assinatura/LinhagemNoApk.java apks/$f.apk | tee lin-$f.txt
+            grep -q "^assinante=$FRAMEPLAY_CERT_NOVO_SHA256" lin-$f.txt
+            grep -q "^linhagem=$FRAMEPLAY_CERT_ANTIGO_SHA256" lin-$f.txt
+            grep -q "^linhagem=$FRAMEPLAY_CERT_NOVO_SHA256" lin-$f.txt
+          done
+          echo "--- sem apksigner, o antigo na chave antiga:"; tools/assinatura/apksigner.sh verify --verbose --print-certs apks/antigo-x86.apk | grep -E "^Verifies|certificate SHA-256"
+          cp apks/novo.apk apks/novo-tel.apk; cp apks/novo.apk apks/novo-tv.apk; cmp apks/novo-tel.apk apks/novo-tv.apk && echo "APK do celular e da TV: idênticos"
+      - name: Nenhum segredo nos registos nem nos APKs
+        env:
+          PW: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
+          KS: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
+        run: |
+          set +e; bad=0
+          for s in "$PW" "$KS"; do
+            [ -n "$s" ] || continue
+            grep -rlF -- "$s" jvm.log build-*.log lin-*.txt out apks pub >/dev/null 2>&1 && bad=1
+          done
+          [ $bad = 0 ] && echo "OK: a senha e o keystore não aparecem em nenhum log/arquivo gerado" || { echo "::error::segredo encontrado em ficheiro gerado"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: |
+            apks/*.apk
+            apks/vc.txt
+          retention-days: 3
+
+  emulador:
+    needs: construir
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: [tel, tv, a9, a8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de celular (Android 14)
+        if: matrix.perfil == 'tel'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2400 bash tools/assinatura-test/atualiza.sh tel apks
+      - name: Emulador de TV (Android 11)
+        if: matrix.perfil == 'tv'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2400 bash tools/assinatura-test/atualiza.sh tv apks
+      - name: Emulador Android 9 (API 28, o mínimo que atualiza no lugar)
+        if: matrix.perfil == 'a9'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2400 bash tools/assinatura-test/atualiza.sh a9 apks
+      - name: Emulador Android 8 (API 26, tem de RECUSAR o APK só v3)
+        if: matrix.perfil == 'a8'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 26
+          target: google_apis
+          arch: x86
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2400 bash tools/assinatura-test/atualiza.sh a8 apks
+      - name: Publicar
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-out-${{ matrix.perfil }}
