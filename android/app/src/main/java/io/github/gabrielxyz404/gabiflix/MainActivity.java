@@ -19,7 +19,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import androidx.webkit.WebMessageCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
 import java.util.ArrayList;
+import java.util.Set;
 
 /**
  * Tela principal: abre o FramePlay (site) dentro do app.
@@ -124,7 +129,7 @@ public class MainActivity extends Activity {
         });
 
         // o site chama window.GabiFlixNative.play(link) para tocar no player embutido (VLC)
-        web.addJavascriptInterface(new NativeBridge(), "GabiFlixNative");
+        installBridge();
 
         web.setWebChromeClient(new WebChromeClient() {
             // vídeo em tela cheia no player do próprio site
@@ -179,6 +184,41 @@ public class MainActivity extends Activity {
             }
         }
     }
+
+    /**
+     * Instala a ponte window.GabiFlixNative só para a página de topo da origem do próprio site (BridgeOrigins).
+     * Com addJavascriptInterface a ponte iria para TODOS os quadros (iframes de outras origens também); por isso usa
+     * WebMessageListener com regras de origem + um script injetado no início do documento, na mesma origem, que recria o
+     * window.GabiFlixNative com os mesmos métodos (o site não muda). Cada mensagem ainda é conferida (origem e quadro de topo).
+     * Se o WebView do aparelho é velho demais para isso, cai na ponte antiga (comportamento anterior) em vez de quebrar o player.
+     */
+    private void installBridge() {
+        final NativeBridge bridge = new NativeBridge();
+        final Set<String> origins = BridgeOrigins.allowed(getIntent().getStringExtra("gfTestWeb"));
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            CrashReporter.crumb("MainActivity: WebView sem WebMessageListener; ponte antiga");
+            web.addJavascriptInterface(bridge, "GabiFlixNative");
+            return;
+        }
+        WebViewCompat.addWebMessageListener(web, "GabiFlixBridge", origins, (view, message, sourceOrigin, isMainFrame, reply) -> {
+            if (!BridgeOrigins.accepts(origins, sourceOrigin == null ? null : sourceOrigin.toString(), isMainFrame)) return;
+            String data = message.getType() == WebMessageCompat.TYPE_STRING ? message.getData() : null;
+            if (data != null) bridge.dispatch(data);
+        });
+        WebViewCompat.addDocumentStartJavaScript(web, BRIDGE_SHIM, origins);
+    }
+
+    /** recria window.GabiFlixNative por cima do objeto GabiFlixBridge (que só existe na origem permitida) */
+    private static final String BRIDGE_SHIM = "(function(){"
+            + "function s(v){return v==null?null:String(v)}"
+            + "function send(m,a){var B=window.GabiFlixBridge;if(!B)return;try{B.postMessage(JSON.stringify({m:m,a:a.map(s)}))}catch(e){}}"
+            + "window.GabiFlixNative={"
+            + "playSession:function(a,b,c,d,e){send('playSession',[a,b,c,d,e])},"
+            + "playSessionX:function(a,b,c,d,e,f){send('playSessionX',[a,b,c,d,e,f])},"
+            + "checkUpdate:function(){send('checkUpdate',[])},"
+            + "version:function(){return 5}};"
+            + "})();";
 
     /** Decide o que fazer com cada link aberto pelo site. true = o app cuidou do link. */
     private boolean handleUrl(String url) {
@@ -386,5 +426,22 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() { return 5; }
+
+        /** mensagem do WebMessageListener: {"m":"método","a":[argumentos]}; só os métodos da ponte, nada além */
+        void dispatch(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                org.json.JSONArray a = o.optJSONArray("a");
+                String m = o.optString("m", "");
+                switch (m) {
+                    case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
+                    case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
+                    case "checkUpdate": checkUpdate(); break;
+                    default: break;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        private String arg(org.json.JSONArray a, int i) { return a == null || a.isNull(i) ? null : a.optString(i, null); }
     }
 }
