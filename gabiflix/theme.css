@@ -109,11 +109,11 @@
     color: var(--primary-foreground-color);
     white-space: nowrap;
 }
-:root[data-gf-route="home"]:not([data-gf-view="catalog"]) .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Home"; }
+:root[data-gf-route="home"]:not([data-gf-view="catalog"]) .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Início"; }
 :root[data-gf-route="library"] .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Mais Tarde"; }
 :root[data-gf-route="calendar"] .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Calendário"; }
 :root[data-gf-route="addons"] .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Addons"; }
-:root[data-gf-route="settings"] .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Configurações"; }
+:root[data-gf-route="settings"] .horizontal-nav-bar-container-Y_zvK .logo-container-jteMT::after { content: "Definições"; }
 
 /* a barra de pesquisa só aparece na tela de busca */
 :root:not([data-gf-route="search"]) .search-bar-container-asfq1 { display: none !important; }
