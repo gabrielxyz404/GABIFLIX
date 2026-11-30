@@ -37,9 +37,10 @@ caso() { # $1 nome  $2 apk  $3 texto esperado no diálogo  $4 pasta da release f
     esperar "Nova versão do FramePlay" 15 && break
   done
   snap "$1-dialogo" 0.5
-  dump | python3 $UI texts > $OUT/$1-textos.txt
+  # o uiautomator às vezes apanha a janela errada ("Pixel is starting…"): repete até ver o diálogo (a foto acima mostra o que estava no ecrã)
+  for d in 1 2 3 4 5 6; do dump | python3 $UI texts > $OUT/$1-textos.txt; grep -q "Nova versão do FramePlay" $OUT/$1-textos.txt && break; sleep 3; done
   adb logcat -d | grep -E "GFUpdate" > $OUT/$1-gfupdate.txt
-  if tem "Nova versão do FramePlay"; then ok "$1-dialogo" SIM; else ok "$1-dialogo NAO" "$(topact)"; fi
+  if grep -q "Nova versão do FramePlay" $OUT/$1-textos.txt; then ok "$1-dialogo" SIM; else ok "$1-dialogo NAO" "$(topact)"; fi
   if grep -q "$3" $OUT/$1-textos.txt; then ok "$1-texto \"$3\"" SIM; else ok "$1-texto \"$3\"" NAO; fi
   grep -q "release=$5 " $OUT/$1-gfupdate.txt && ok "$1-leu-build-$5" SIM || ok "$1-leu-build-$5" NAO
 }
