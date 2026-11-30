@@ -1,0 +1,15 @@
+ttff_A=1.2
+perf_A-analise cpu15=1679,1550 threads=41  TOTAL 126841 107180 5728 452 126841 206429 102455 94190 Total frames rendered: 556 Janky frames: 469 (84.35%) 90th percentile: 53ms 95th percentile: 61ms 99th percentile: 73ms 
+A (zero toques, 1ª e 2ª erradas): 20 linhas conferidas, 20 certas, 0 erradas (100% certas; tolerância ±1500 ms)
+ttff_B=1.3
+B (zero toques, +3 s): 12 linhas conferidas, 12 certas, 0 erradas (100% certas; tolerância ±1500 ms)
+ttff_C=1.2
+aceite_falso_C=0
+ttff_D=1.4
+certa_mexida_D=0
+D (já certa, sem mexer): 38 linhas conferidas, 36 certas, 2 erradas (95% certas; tolerância ±1500 ms)
+  t=337s atraso=0ms mostrou 'nos estados unidos harper connecticut eu'; a fala certa está em lugar nenhum
+  t=403s atraso=0ms mostrou 'boa tarde boa tarde fez boa viagem sim o'; a fala certa está em lugar nenhum
+ttff_T_antes n=6 mediana=1.35 s min=0.80 max=1.50 valores=[0.8, 1.3, 1.3, 1.4, 1.5, 1.5]
+ttff_T_depois n=6 mediana=1.05 s min=0.90 max=1.40 valores=[0.9, 1.0, 1.0, 1.1, 1.3, 1.4]
+quedas=0
