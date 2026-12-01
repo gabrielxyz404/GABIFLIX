@@ -8,6 +8,23 @@
     // ecrãs que ainda não existem na UI própria abrem na app atual (só nesta sessão; ao reabrir a app volta a UI própria)
     FP.handoff = function (hash) { try { sessionStorage.setItem('fp-ui-skip', '1'); } catch (e) {} location.href = '../' + hash; };
 
+    // ícones próprios do menu: traço de 1.75px, pontas redondas
+    var LINE = {
+        fs: 'M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15',
+        settings: 'M4 7h8M18 7h2M4 17h2M12 17h8M15 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM9 14.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+        addons: 'M5.8 4h2.4A1.8 1.8 0 0 1 10 5.8v2.4A1.8 1.8 0 0 1 8.2 10H5.8A1.8 1.8 0 0 1 4 8.2V5.8A1.8 1.8 0 0 1 5.8 4zM5.8 14h2.4a1.8 1.8 0 0 1 1.8 1.8v2.4A1.8 1.8 0 0 1 8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4A1.8 1.8 0 0 1 5.8 14zM15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4A1.8 1.8 0 0 1 14 8.2V5.8A1.8 1.8 0 0 1 15.8 4zM17 14v6M14 17h6',
+        refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4',
+        clock: 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 8.2V12l2.6 1.6',
+        logout: 'M14 4.5h2.5A2.5 2.5 0 0 1 19 7v10a2.5 2.5 0 0 1-2.5 2.5H14M10 8l-4 4 4 4M6 12h9',
+        go: 'M9 6l6 6-6 6'
+    };
+    FP.line = function (name, size) {
+        var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path');
+        sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); if (size) { sv.setAttribute('width', size); sv.setAttribute('height', size); }
+        pa.setAttribute('d', LINE[name]); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '1.75'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round');
+        sv.appendChild(pa); return sv;
+    };
+
     FP.longPress = function (node, fn) {
         var timer = null, x = 0, y = 0;
         function cancel() { clearTimeout(timer); timer = null; }
@@ -85,28 +102,29 @@
         var ui = el('div', 'fp-menu-user'), av = el('div', 'fp-menu-avatar'), det = el('div', 'fp-menu-details'), mail = el('div', 'fp-menu-mail'), who = el('div', 'fp-menu-logout');
         det.appendChild(mail); det.appendChild(who); ui.appendChild(av); ui.appendChild(det); menuPop.appendChild(ui);
         who.addEventListener('click', function () { closeMenu(); if (FP.api.signedIn()) { FP.api.logout(); FP.store.lib = null; FP.store.addons = null; } FP.router.go('#/login'); });
-        who.setAttribute('role', 'menuitem'); who.tabIndex = 0; who.setAttribute('data-fp', 'logout');
+        who.setAttribute('role', 'menuitem'); who.textContent = ''; who.tabIndex = 0; who.setAttribute('data-fp', 'logout');
         who.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); who.click(); } });
         var sec1 = el('div', 'fp-menu-sec'), sec2 = el('div', 'fp-menu-sec'); menuPop.appendChild(sec1); menuPop.appendChild(sec2);
         var ICONS = { fs: 'M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8', puzzle: 'M10 4.5a2 2 0 1 1 4 0V6h3a1 1 0 0 1 1 1v3h-1.5a2 2 0 1 0 0 4H18v3a1 1 0 0 1-1 1h-3v-1.5a2 2 0 1 0-4 0V18H7a1 1 0 0 1-1-1v-3h1.5a2 2 0 1 0 0-4H6V7a1 1 0 0 1 1-1h3z', refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4.5v4h-4' };
         function item(sec, label, icon, fn, attr) {
             var b = el('button', 'fp-menu-item'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (attr) b.setAttribute('data-fp', attr);
-            b.appendChild(FP.oldIcon(icon === 'clock' ? 'clock' : 'menu_' + icon)); b.appendChild(el('span', 'fp-menu-label', label));
+            var ic = el('span', 'fp-mi-ic'); ic.appendChild(FP.line(icon)); b.appendChild(ic); b.appendChild(el('span', 'fp-menu-label', label)); var go = FP.line('go'); go.setAttribute('class', 'fp-mi-go'); b.appendChild(go);
             b.addEventListener('click', function () { closeMenu(); fn(); }); sec.appendChild(b);
         }
         var canFs = FP.app === 'mac' || !!document.fullscreenEnabled;
         if (!canFs) { sec1.style.display = 'none'; }
         if (canFs) item(sec1, 'Abrir em modo de ecrã inteiro', 'fs', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, 'menu-fs');
         if (FP.app === 'mac') item(sec2, 'Mais Tarde', 'clock', function () { FP.handoff('#/library'); }, 'menu-library');
-        item(sec2, 'Definições', 'gear', function () { FP.handoff('#/settings'); }, 'menu-settings');
-        item(sec2, 'Addons', 'puzzle', function () { FP.handoff('#/addons'); }, 'menu-addons');
+        item(sec2, 'Definições', 'settings', function () { FP.router.go('#/settings'); }, 'menu-settings');
+        item(sec2, 'Addons', 'addons', function () { FP.handoff('#/addons'); }, 'menu-addons');
         item(sec2, 'Atualizar', 'refresh', function () { FP.update(); }, 'menu-update');
         function closeMenu() { menuPop.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.classList.remove('is-open'); document.removeEventListener('click', away, true); }
         function away(e) { if (!menuPop.contains(e.target) && !menu.contains(e.target)) closeMenu(); }
+        w.addEventListener('hashchange', closeMenu);
         menu.addEventListener('click', function () {
             if (!menuPop.hidden) { closeMenu(); return; }
             var si = FP.api.signedIn();
-            mail.textContent = si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'; who.textContent = si ? 'Terminar sessão' : 'Iniciar sessão';
+            mail.textContent = si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'; who.replaceChildren(FP.line('logout'), document.createTextNode(si ? 'Terminar sessão' : 'Iniciar sessão'));
             av.classList.toggle('is-anon', !si);
             menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true);
         });
@@ -134,8 +152,8 @@
             [['home', 'Início', '#/'], ['clock', 'Mais Tarde', '#/library'], ['search', 'Pesquisar', '#/search'], ['gear', 'Definições', '#/settings']].forEach(function (t) {
                 var a = el('a', 'fp-side-link' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.title = t[1]; a.setAttribute('data-fp', 'side-' + t[0]); a.tabIndex = -1;
                 a.appendChild(FP.oldIcon(t[0], 30.8));
-                if (t[2] !== '#/') a.addEventListener('click', function (e) { e.preventDefault(); FP.handoff(t[2]); });
-                side.appendChild(a);
+                if (t[2] !== '#/') a.addEventListener('click', function (e) { e.preventDefault(); if (t[2] === '#/settings') FP.router.go(t[2]); else FP.handoff(t[2]); });
+                a.classList.toggle('selected', false); side.appendChild(a);
             });
         } else {
             var sl = el('img', 'fp-side-logo'); sl.src = '../images/symbol.png'; sl.alt = ''; sl.style.opacity = 1; side.appendChild(sl); side.appendChild(el('span', 'fp-side-name', 'FramePlay'));
@@ -153,13 +171,15 @@
         root.setAttribute('data-fp-route', route || 'home');
         top.classList.toggle('is-home', home);
         top.classList.toggle('is-detail', route === 'detail');
-        backBtn.hidden = home && !(false);
-        logoBox.hidden = !home;
+        var cfg = route === 'settings';
+        backBtn.hidden = (home || (cfg && mac));
+        logoBox.hidden = !(home || cfg);
         logoBox.classList.toggle('is-search', home && mac && route !== 'servico' && !!FP.app);
         titleEl.hidden = route === 'servico';
         if (home && mac && route !== 'servico' && FP.app) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
-        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = 'Início'; }
+        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : 'Início'; }
         bnav.hidden = route === 'login' || mac || !(home);
         FP._side.hidden = route === 'login' || !mac;
+        [].forEach.call(FP._side.querySelectorAll('.fp-side-link'), function (a) { a.classList.toggle('selected', a.getAttribute('data-fp') === (cfg ? 'side-gear' : 'side-home')); });
     };
 })(window);
