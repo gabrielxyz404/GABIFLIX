@@ -178,7 +178,7 @@ def _(pg, st, new, prof):
     svc_open(pg, st, new, wait=3000); pg.click(f"{tabsel(new)} >> nth=3"); pg.mouse.move(5, 5); pg.wait_for_timeout(4500)
 @state("catalogo-rolado")
 def _(pg, st, new, prof):
-    svc_open(pg, st, new); pg.evaluate("window.scrollTo(0, 1500)" if new else "document.querySelector('div[class^=board-content-]:not([class*=container])').scrollTop=1500"); pg.wait_for_timeout(1500)
+    svc_open(pg, st, new); pg.evaluate("window.scrollTo(0, 1500)" if new else "document.querySelector('div[class^=board-content-]:not([class*=container])').scrollTop=1500"); pg.wait_for_timeout(5000)
 @state("catalogo-globoplay")
 def _(pg, st, new, prof):
     svc_open(pg, st, new, "globoplay")

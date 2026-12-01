@@ -209,7 +209,7 @@
 .fp-d-ep.is-next .fp-d-ep-num::after { content: "  •  próximo"; font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.55); }
 
 /* esqueleto enquanto carrega */
-.fp-detail.is-loading .fp-d-body { margin-top: 0.8rem; }
+.fp-detail.is-loading .fp-d-body { margin-top: 0.8rem; display: flow-root; }
 .fp-d-sk { border-radius: 0.5rem; margin-top: 0.7rem; background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05)); background-size: 200% 100%; animation: fp-d-sh 1.6s ease-in-out infinite; }
 .fp-d-sk-t { height: 2.2rem; width: 60%; }
 .fp-d-sk-i { height: 1rem; width: 45%; }
@@ -246,7 +246,7 @@
 }
 .fp-sheet-card.no-anim { animation: none; }
 @keyframes fp-sh-pop { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: none; } }
-.fp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1rem 0.7rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.fp-sheet-head { min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1rem 0.7rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .fp-sheet-title { font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif; font-size: 1.2rem; font-weight: 800; }
 .fp-sheet-sub { margin-top: 0.15rem; font-size: 0.85rem; color: rgba(255,255,255,0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 18rem; }
 .fp-sheet-close {
@@ -380,3 +380,6 @@ html[data-fp-app="web"][data-fp-route="detail"] .fp-detail-page { padding-top: 8
 .fp-d-msg img { display: block; width: 168px; height: 168px; margin-bottom: 14px; opacity: .9; max-width: 100%; }
 .fp-d-msg-label { font-size: 2rem; text-align: center; }
 @media (max-width: 700px) { .fp-d-msg { min-height: 100vh; min-height: 100dvh; flex: none; } }
+
+/* navegador: o conteúdo do detalhe começa 7px abaixo do topo (a área de cima fica preta, como na app atual) */
+html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 7px; z-index: 4; pointer-events: none; background: #000; }
