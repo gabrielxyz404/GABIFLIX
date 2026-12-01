@@ -26,9 +26,10 @@ adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$URL'" --es gfTestRele
 snap 01-detalhe 20
 # o uiautomator não vê o texto dentro do WebView: toques em coordenadas (ecrã 1080x2400)
 say "OK a UI nova abriu dentro da app Android (ver tel-01-detalhe.png: filme com botão Continuar e barra de progresso)"
+ensure_app() { resumed | grep -q "gabiflix" || { say "a app nao estava no ecra ($(resumed)); abro de novo"; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20; }; }
 clean() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; adb shell input tap 340 1335; sleep 1; }   # fecha avisos do launcher do emulador (ANR)
-clean; adb shell input tap 540 1662; snap 02-fontes 7
-clean; adb shell input tap 540 1318; sleep 12
+ensure_app; clean; ensure_app; adb shell input tap 540 1662; snap 02-fontes 7
+ensure_app; clean; ensure_app; adb shell input tap 540 1318; sleep 12
 resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento mais abaixo"; clean; adb shell input tap 540 1350; sleep 12; }
 snap 03-player 1
 say "ecra: $(resumed)"
