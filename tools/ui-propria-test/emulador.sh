@@ -7,6 +7,7 @@ APK=$1; OUT=shots; mkdir -p $OUT
 UI=tools/android-subs-test/ui.py
 adb install -r "$APK"
 adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed   # sem o aviso "Viewing full screen", que comia o Voltar do teste (não era a app)
 adb shell wm size 1080x2400; adb shell wm density 420
 python3 -m pip install -q pillow 2>&1 | tail -1
 (cd /tmp/media && nohup python3 -m http.server 8000 >/tmp/media.log 2>&1 </dev/null &)

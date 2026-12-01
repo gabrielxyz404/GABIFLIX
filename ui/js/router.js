@@ -14,8 +14,6 @@
         var my = ++token;
         if (cur && cur.destroy) { try { cur.destroy(); } catch (e) {} }
         cur = null;
-        var guard = !FP.api.signedIn() && r.parts[0] !== 'login';
-        if (guard) { location.replace('#/login'); return; }
         if (FP.api.signedIn() && r.parts[0] === 'login') { location.replace('#/'); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = r.parts[0] === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }

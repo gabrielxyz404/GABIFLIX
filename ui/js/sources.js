@@ -88,18 +88,28 @@
     // abas: nomes dos addons pela ordem em que aparecem; linhas: da melhor qualidade para a pior, empate mantém a ordem do addon
     function tabs(list) {
         var names = [];
-        list.forEach(function (st) { if (!playable(st)) return; var a = parse(st).addon; if (names.indexOf(a) < 0) names.push(a); });
+        list.forEach(function (st) { if (!st || isTorrent(st)) return; var a = parse(st).addon; if (names.indexOf(a) < 0) names.push(a); });
         return names;
     }
     function rows(list, tab) {
         var r = [];
         list.forEach(function (st, i) {
-            if (!playable(st)) return;
+            if (!st || isTorrent(st)) return;
             var p = parse(st);
             if (p.addon === tab) r.push({ st: st, i: i, p: p });
         });
         r.sort(function (a, b) { return (b.p.rank - a.p.rank) || (a.i - b.i); });
         return r;
     }
-    FP.sources = { isTorrent: isTorrent, playable: playable, parse: parse, langs: langs, hdr: hdr, serviceLabel: serviceLabel, tabs: tabs, rows: rows };
+    // fontes sem link http direto (YouTube, página externa, outro esquema): abrem fora do player, como na app atual
+    function external(st) {
+        if (!st) return '';
+        if (st.externalUrl) return String(st.externalUrl);
+        if (st.ytId) return 'https://www.youtube.com/watch?v=' + encodeURIComponent(st.ytId);
+        return st.url ? String(st.url) : '';
+    }
+    var HEAVY = /\b(DTS|TrueHD|E-?AC-?3|AC-?3|DDP?\+?(\s?[257]\.[01])?|Dolby\s?Digital|Atmos)\b/i;
+    // lista simples (sem player nativo): fontes com link direto primeiro, torrents no fim
+    function ordered(list) { return list.map(function (st, i) { return { st: st, i: i }; }).sort(function (a, b) { return ((isTorrent(a.st) ? 1 : 0) - (isTorrent(b.st) ? 1 : 0)) || (a.i - b.i); }).map(function (x) { return x.st; }); }
+    FP.sources = { external: external, heavy: HEAVY, ordered: ordered, isTorrent: isTorrent, playable: playable, parse: parse, langs: langs, hdr: hdr, serviceLabel: serviceLabel, tabs: tabs, rows: rows };
 })(window);

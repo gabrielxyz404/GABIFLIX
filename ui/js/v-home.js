@@ -12,6 +12,7 @@
     function greeting() { var h = new Date().getHours(); return h >= 5 && h < 12 ? 'Bom dia' : (h >= 12 && h < 20 ? 'Boa tarde' : 'Boa noite'); }
 
     // Retomar: com a fonte guardada toca direto no player (no minuto onde parou); senão abre a ficha do título
+    FP.resume = resume;
     function resume(it) {
         var vid = FP.store.resumeVideo(it._id) || it._id, src = FP.store.savedSource(vid);
         var meta = { id: it._id, type: it.type, name: it.name, poster: it.poster };
@@ -114,7 +115,28 @@
         return box;
     }
 
+    // navegador: a Início de sempre, com um cartão por serviço (o CineTime em largura total)
+    var WEB = { netflix: ['#e50914'], disney: ['#3aa3ff'], prime: ['#1ba8e0'], hbo: ['#a36bff'], appletv: ['#f5f5f7'], paramount: ['#2f7dff'], globoplay: ['#c8d23a', ['#f5c518', '#3ecf6b']], clarovideo: ['#ff2a2a'], cinemateca: ['#e9c46a'] };
+    function webHome() {
+        var page = el('main', 'fp-svcpage fp-homeweb'), grid = el('div', 'fp-grid');
+        FP.SERVICES.forEach(function (s) {
+            var w = WEB[s.id], color = w[0], g = w[1], wide = s.id === 'cinemateca';
+            var b = el('button', 'fp-card' + (wide ? ' is-wide' : '')); b.type = 'button'; b.setAttribute('data-service', s.id);
+            b.style.setProperty('--gf-brand', color);
+            if (g) b.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + g.join(', ') + ')');
+            b.style.setProperty('--gf-tint1', g ? g[0] : color); b.style.setProperty('--gf-tint2', g ? g[1] : color);
+            b.appendChild(el('span', 'fp-card-name' + (g ? ' fp-grad-text' : ''), s.name));
+            b.appendChild(el('span', 'fp-card-hint', wide ? 'Cinema, clássicos e o que não está nos streamings' : 'Ver catálogo'));
+            b.addEventListener('pointerdown', function () { FP.data.home(s.id).catch(function () {}); }, { passive: true });
+            b.addEventListener('click', function () { FP.router.go('#/servico/' + s.id); });
+            grid.appendChild(b);
+        });
+        page.appendChild(grid);
+        return { el: page };
+    }
+
     FP.router.add('', function () {
+        if (!FP.app) return webHome();
         var mac = !FP.phone();
         var page = el('main', 'fp-nova ' + (mac ? 'fp-nova-mac' : 'fp-nova-phone') + ' fp-v2');
         var svcs = [], svcBox = el('div', 'fp-nv-svcs');

@@ -39,12 +39,12 @@
         if (text != null) e.textContent = text;
         return e;
     };
-    FP.svg = function (d, size, fill) {
+    FP.svg = function (d, size, fill, sw) {
         var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
         s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
         p.setAttribute('d', d);
         if (fill) p.setAttribute('fill', 'currentColor');
-        else { p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); }
+        else { p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', sw || '2.2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); }
         s.appendChild(p);
         return s;
     };
