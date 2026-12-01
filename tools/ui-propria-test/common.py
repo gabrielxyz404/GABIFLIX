@@ -36,3 +36,5 @@ def old_login(page, st):
         localStorage.setItem('library', JSON.stringify({ uid: user._id, items: m }));
         localStorage.setItem('library_recent', JSON.stringify({ uid: user._id, items: m }));
     }""", [mocks.USER, items, mocks.ADDONS])
+    # WebKit: o core pode regravar o perfil (sem sessão) ao sair da página; reaplica a sessão antes do app arrancar em cada carregamento
+    page.add_init_script("(function(){try{var u=%s,it=%s,ad=%s;var raw=localStorage.getItem('profile');if(!raw)return;var p=JSON.parse(raw);p.auth={key:'fake-auth-key',user:u};p.addons=ad;localStorage.setItem('profile',JSON.stringify(p));var m={};it.forEach(function(i){m[i._id]=i});var l=JSON.stringify({uid:u._id,items:m});localStorage.setItem('library',l);localStorage.setItem('library_recent',l);}catch(e){}})()" % (json.dumps(mocks.USER), json.dumps(items), json.dumps(mocks.ADDONS)))
