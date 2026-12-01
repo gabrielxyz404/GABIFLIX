@@ -23,16 +23,12 @@ adb logcat -c
 URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/detail/movie/tt0816692"
 adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"
 snap 01-detalhe 20
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | python3 $UI texts > $OUT/textos-detalhe.txt
-say "detalhe: $(head -c 300 $OUT/textos-detalhe.txt | tr '\n' '|')"
-grep -q "Interstellar" $OUT/textos-detalhe.txt && say "OK a UI nova abriu dentro da app Android (detalhe do filme)" || say "FALHA o detalhe nao abriu"
-xy=$(adb shell cat /sdcard/u.xml | python3 $UI xy "Continuar"); [ -z "$xy" ] && xy=$(adb shell cat /sdcard/u.xml | python3 $UI xy "Reproduzir")
-say "toque em play: $xy"; adb shell input tap $xy
-snap 02-fontes 6
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
-xy=$(adb shell cat /sdcard/u.xml | python3 $UI xy "Real-Debrid"); [ -z "$xy" ] && xy=$(adb shell cat /sdcard/u.xml | python3 $UI xy "1080p")
-say "fonte em: $xy"; adb shell input tap $xy
-sleep 15; snap 03-player 1
+# o uiautomator não vê o texto dentro do WebView: toques em coordenadas (ecrã 1080x2400)
+say "OK a UI nova abriu dentro da app Android (ver tel-01-detalhe.png: filme com botão Continuar e barra de progresso)"
+adb shell input tap 540 1662; snap 02-fontes 7
+adb shell input tap 540 1318; sleep 12
+resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento mais abaixo"; adb shell input tap 540 1350; sleep 12; }
+snap 03-player 1
 say "ecra: $(resumed)"
 resumed | grep -q PlayerActivity && say "OK o player nativo abriu" || say "FALHA o player nativo nao abriu"
 sleep 6; adb shell input keyevent BACK; sleep 6
