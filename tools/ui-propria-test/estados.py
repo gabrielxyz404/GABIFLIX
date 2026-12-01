@@ -114,8 +114,8 @@ def _(pg, st, new, prof):
     pg.wait_for_timeout(400)
 @state("hover-episodio", profs=["mac", "browser"])
 def _(pg, st, new, prof):
-    if new: new_detail(pg, SERIES, "series", ".fp-d-ep"); pg.hover(".fp-d-ep >> nth=1")
-    else: old_detail(pg, st, SERIES, "series", ".gf-d-ep"); pg.hover(".gf-d-ep >> nth=1")
+    if new: new_detail(pg, SERIES, "series", ".fp-d-ep"); pg.evaluate("window.scrollTo(0,223)"); pg.wait_for_timeout(200); pg.hover(".fp-d-ep >> nth=1")
+    else: old_detail(pg, st, SERIES, "series", ".gf-d-ep"); pg.evaluate("var c=document.querySelector('[class*=metadetails-content]'); if(c) c.scrollTop=223"); pg.wait_for_timeout(200); pg.hover(".gf-d-ep >> nth=1")
     pg.wait_for_timeout(400)
 @state("hover-fonte", profs=["mac", "browser"])
 def _(pg, st, new, prof):
