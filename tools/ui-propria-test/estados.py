@@ -1,0 +1,233 @@
+"""Compara, estado a estado, a app atual e a UI nova (mesmos dados simulados) em celular 412x915, Mac 1440x900 e navegador 1280x800.
+Para cada estado grava old/new/lado-a-lado e a % de píxeis diferentes.  Uso: SHOTS=/tmp/out [PROFS=phone,mac,browser] [ONLY=nome,nome] python3 estados.py"""
+import os, sys, json, re, traceback
+from playwright.sync_api import sync_playwright
+from common import *
+from imgdiff import compare
+import mocks
+
+S = os.environ.get("SHOTS", "/tmp/claude-0/st"); os.makedirs(S, exist_ok=True)
+PROFS = os.environ.get("PROFS", "phone,mac,browser").split(","); ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x]
+AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+MOVIE, SERIES = "tt0816692", "tt0944947"
+CORSH = {**mocks.CORS, "content-type": "application/json"}
+
+def hang(ctx, pattern):
+    """pedidos que nunca respondem (mantém o estado de carregamento)"""
+    pending = []; ctx.route(pattern, lambda r: pending.append(r))
+def empty_streams(ctx):
+    def h(r):
+        if r.request.method == "OPTIONS": return r.fulfill(status=204, headers=mocks.CORS)
+        if r.request.url.endswith("/manifest.json"): return r.fallback()
+        r.fulfill(status=200, headers=CORSH, body=json.dumps({"streams": []}))
+    ctx.route("https://mock-streams.test/**", h); ctx.route("https://mock-streams2.test/**", h)
+def fail_meta(ctx):
+    def h(r):
+        if "/meta/" in r.request.url: return r.fulfill(status=500, headers=mocks.CORS, body="erro")
+        r.fallback()
+    ctx.route(mocks.CINEMETA + "/**", h)
+
+# ---------- ações comuns: (old, new) ----------
+def old_open(pg, st, hash_="#/"):
+    old_login(pg, st); pg.goto(BASE + "/index.html"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(1000)
+    if hash_ != "#/": pg.evaluate(f"location.hash='{hash_}'")
+def new_open(pg, hash_="#/"):
+    pg.goto(BASE + "/ui/index.html" + hash_); 
+def old_detail(pg, st, tid=MOVIE, typ="movie", sel=".gf-d-play"):
+    old_open(pg, st, f"#/detail/{typ}/{tid}")
+    if sel: pg.wait_for_selector(sel, timeout=30000)
+    pg.wait_for_timeout(2200)
+def new_detail(pg, tid=MOVIE, typ="movie", sel=".fp-d-play"):
+    new_open(pg, f"#/detail/{typ}/{tid}")
+    if sel: pg.wait_for_selector(sel, timeout=15000)
+    pg.wait_for_timeout(2200)
+
+def open_sheet(pg, new, prof, wait_row=True, ms=2500):
+    web = prof == "browser"; p = "fp" if new else "gf"
+    pg.click(f".{p}-d-choose" if web else f".{p}-d-play")
+    if wait_row: pg.wait_for_selector(f".{p}-sheet-item" if web else f".{p}-src-row", timeout=20000)
+    pg.wait_for_timeout(ms)
+def rowsel(new, prof): p = "fp" if new else "gf"; return f".{p}-sheet-item" if prof == "browser" else f".{p}-src-row"
+
+STATES = {}
+def state(name, ctxprep=None, profs=None, guest=False):
+    def deco(fn): STATES[name] = dict(fn=fn, prep=ctxprep, profs=profs, guest=guest); return fn
+    return deco
+
+# login
+@state("login", guest=True)
+def _(pg, st, new, prof):
+    if new: new_open(pg, "#/login"); pg.wait_for_selector(".fp-intro-input"); pg.wait_for_timeout(1500)
+    else: pg.goto(BASE + "/index.html"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.wait_for_timeout(1500)
+@state("login-erro", guest=True)
+def _(pg, st, new, prof):
+    st.fail_login = True
+    if new:
+        new_open(pg, "#/login"); pg.wait_for_selector(".fp-intro-input"); pg.fill(".fp-intro-input >> nth=0", "a@b.c"); pg.fill(".fp-intro-input >> nth=1", "errada"); pg.click(".fp-intro-btn")
+    else:
+        pg.goto(BASE + "/index.html"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.fill("input[type=email]", "a@b.c"); pg.fill("input[type=password]", "errada"); pg.click(".form-button-vyqqj")
+    pg.wait_for_timeout(1000)
+@state("login-hover", guest=True, profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    if new: new_open(pg, "#/login"); pg.wait_for_selector(".fp-intro-input"); pg.wait_for_timeout(1500); pg.hover(".fp-intro-input >> nth=1"); pg.wait_for_timeout(300)
+    else: pg.goto(BASE + "/index.html"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.wait_for_timeout(1500); pg.hover("input[type=password]"); pg.wait_for_timeout(300)
+
+# detalhe
+@state("detalhe-filme")
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st)
+@state("detalhe-serie")
+def _(pg, st, new, prof):
+    if new: new_detail(pg, SERIES, "series", ".fp-d-ep")
+    else: old_detail(pg, st, SERIES, "series", ".gf-d-ep")
+@state("detalhe-esqueleto", ctxprep=lambda ctx: hang(ctx, mocks.CINEMETA + "/meta/**"))
+def _(pg, st, new, prof):
+    if new: new_open(pg, f"#/detail/movie/{MOVIE}"); pg.wait_for_timeout(2500)
+    else: old_open(pg, st, f"#/detail/movie/{MOVIE}"); pg.wait_for_timeout(2500)
+@state("detalhe-erro", ctxprep=fail_meta)
+def _(pg, st, new, prof):
+    if new: new_open(pg, f"#/detail/movie/{MOVIE}"); pg.wait_for_timeout(3500)
+    else: old_open(pg, st, f"#/detail/movie/{MOVIE}"); pg.wait_for_timeout(3500)
+@state("fontes")
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st); open_sheet(pg, new, prof)
+@state("fontes-a-procurar", ctxprep=lambda ctx: (hang(ctx, "https://mock-streams.test/**"), hang(ctx, "https://mock-streams2.test/**")))
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st)
+    if prof != "browser": open_sheet(pg, new, prof, False, 1500)
+    else: pg.wait_for_timeout(1500)
+@state("fontes-sem-resultados", ctxprep=empty_streams)
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st)
+    if prof != "browser": open_sheet(pg, new, prof, False, 3500)
+    else: pg.wait_for_timeout(3500)
+# hover e foco
+@state("hover-reproduzir", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    if new: new_detail(pg); pg.hover(".fp-d-play")
+    else: old_detail(pg, st); pg.hover(".gf-d-play")
+    pg.wait_for_timeout(400)
+@state("foco-reproduzir")
+def _(pg, st, new, prof):
+    if new: new_detail(pg); pg.focus(".fp-d-play"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab")
+    else: old_detail(pg, st); pg.focus(".gf-d-play"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab")
+    pg.wait_for_timeout(400)
+@state("hover-episodio", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    if new: new_detail(pg, SERIES, "series", ".fp-d-ep"); pg.hover(".fp-d-ep >> nth=1")
+    else: old_detail(pg, st, SERIES, "series", ".gf-d-ep"); pg.hover(".gf-d-ep >> nth=1")
+    pg.wait_for_timeout(400)
+@state("hover-fonte", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st); open_sheet(pg, new, prof, True, 1500); pg.hover(rowsel(new, prof) + " >> nth=1")
+    pg.wait_for_timeout(400)
+@state("hover-aba-fonte", profs=["mac"])
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st); open_sheet(pg, new, prof, True, 1500); pg.hover((".fp-src-tab" if new else ".gf-src-tab") + " >> nth=1")
+    pg.wait_for_timeout(400)
+@state("foco-fonte")
+def _(pg, st, new, prof):
+    new_detail(pg) if new else old_detail(pg, st); open_sheet(pg, new, prof, True, 1500)
+    pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(300)
+# início
+@state("inicio")
+def _(pg, st, new, prof):
+    if new: new_open(pg); pg.wait_for_selector(".fp-nv-sec, [data-service]", timeout=15000); pg.wait_for_timeout(2500)
+    else: old_open(pg, st); pg.wait_for_timeout(2500)
+@state("menu-aberto")
+def _(pg, st, new, prof):
+    if new: new_open(pg); pg.wait_for_selector(".fp-nv-sec, [data-service]", timeout=15000); pg.wait_for_timeout(1500); pg.click(".fp-top-menu")
+    else: old_open(pg, st); pg.wait_for_timeout(1500); pg.click("[class*=menu-button-container]")
+    pg.wait_for_timeout(800)
+@state("hover-servico", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    if new: new_open(pg); pg.wait_for_selector("[data-service]"); pg.wait_for_timeout(2000); pg.hover("[data-service] >> nth=1")
+    else: old_open(pg, st); pg.wait_for_timeout(2000); pg.hover("[data-service] >> nth=1")
+    pg.wait_for_timeout(400)
+# catálogo de um serviço
+@state("catalogo-servico")
+def _(pg, st, new, prof):
+    if new: new_open(pg); pg.wait_for_selector("[data-service=netflix]", timeout=15000); pg.wait_for_timeout(1000); pg.click("[data-service=netflix]"); pg.wait_for_timeout(7000)
+    else: old_open(pg, st); pg.click("[data-service=netflix]"); pg.wait_for_timeout(7000)
+# Continuar a ver: pressão longa
+def longpress(pg, sel):
+    box = pg.locator(sel).first; box.scroll_into_view_if_needed(); b = box.bounding_box()
+    pg.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); pg.mouse.down(); pg.wait_for_timeout(900)
+@state("continuar-menu-pressao-longa")
+def _(pg, st, new, prof):
+    if new: new_open(pg); pg.wait_for_selector("[data-fp=continue]", timeout=15000); pg.wait_for_timeout(2500); longpress(pg, "[data-fp=continue]")
+    else: old_open(pg, st); pg.wait_for_timeout(2500); longpress(pg, ".gf-nv-wide")
+    pg.wait_for_timeout(700)
+@state("hover-continuar", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    if new: new_open(pg); pg.wait_for_selector("[data-fp=continue]", timeout=15000); pg.wait_for_timeout(2500); pg.hover("[data-fp=continue]")
+    else: old_open(pg, st); pg.wait_for_timeout(2500); pg.hover(".gf-nv-wide")
+    pg.wait_for_timeout(500)
+
+# catálogo: abas, rolagem, degradê (Globoplay), erro, hover
+def svc_open(pg, st, new, svc="netflix", wait=7000):
+    if new: new_open(pg); pg.wait_for_selector("[data-service=%s]" % svc, timeout=15000); pg.wait_for_timeout(1000)
+    else: old_open(pg, st); pg.wait_for_timeout(500)
+    pg.click("[data-service=%s]" % svc); pg.wait_for_timeout(wait)
+def tabsel(new): return ".fp-ctab" if new else ".gf-tab"
+@state("catalogo-aba-filmes")
+def _(pg, st, new, prof):
+    svc_open(pg, st, new, wait=3000); pg.click(f"{tabsel(new)} >> nth=1"); pg.mouse.move(5, 5); pg.wait_for_timeout(4500)
+@state("catalogo-aba-bombando")
+def _(pg, st, new, prof):
+    svc_open(pg, st, new, wait=3000); pg.click(f"{tabsel(new)} >> nth=3"); pg.mouse.move(5, 5); pg.wait_for_timeout(4500)
+@state("catalogo-rolado")
+def _(pg, st, new, prof):
+    svc_open(pg, st, new); pg.evaluate("window.scrollTo(0, 1500)" if new else "document.querySelector('div[class^=board-content-]:not([class*=container])').scrollTop=1500"); pg.wait_for_timeout(1500)
+@state("catalogo-globoplay")
+def _(pg, st, new, prof):
+    svc_open(pg, st, new, "globoplay")
+@state("catalogo-erro", ctxprep=lambda ctx: ctx.route("**/data/netflix-*.json*", lambda r: r.abort()))
+def _(pg, st, new, prof):
+    svc_open(pg, st, new, wait=4000)
+@state("hover-aba-servico", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    svc_open(pg, st, new, wait=4000); pg.hover(f"{tabsel(new)} >> nth=2"); pg.wait_for_timeout(500)
+@state("hover-poster-servico", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    svc_open(pg, st, new); pg.hover(".fp-row-track .fp-poster >> nth=3" if new else ".gf-row-track .gf-poster >> nth=3"); pg.wait_for_timeout(500)
+
+def run_one(b, name, prof):
+    sd = STATES[name]; paths = {}; texts = {}
+    for new in (False, True):
+        ctx, st = new_ctx(b, prof, native=(prof != "browser"))
+        if sd["prep"]: sd["prep"](ctx)
+        ctx.add_init_script("(function(){var si=window.setInterval;window.setInterval=function(f,t){return t===8000?0:si.apply(window,arguments)}})()")   # o destaque não roda sozinho: capturas comparáveis
+        if new and not sd["guest"]: ctx.add_init_script(AUTH)
+        pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
+        try:
+            sd["fn"](pg, st, new, prof)
+        except Exception as e:
+            print("  erro", "nova" if new else "atual", repr(e)[:160])
+        try: pg.add_style_tag(content='.gf-d-sk,.fp-d-sk{animation:none!important}')
+        except Exception: pass
+        try: texts[new] = pg.evaluate("document.body.innerText")
+        except Exception: texts[new] = ''
+        p = f"{S}/{name}-{prof}-{'new' if new else 'old'}.png"; pg.screenshot(path=p); paths[new] = p
+        if new and errs: print("  consola:", errs[:2])
+        ctx.close()
+    def lines(t): return [re.sub(r"\s+", " ", x).strip() for x in t.split("\n") if x.strip()]
+    a, b2 = lines(texts[False]), lines(texts[True])
+    only_old = [x for x in a if x not in b2]; only_new = [x for x in b2 if x not in a]
+    if only_old or only_new: print("  TEXTO só na atual:", only_old[:6], "| só na nova:", only_new[:6])
+    pct, sz = compare(paths[False], paths[True], f"{S}/lado-a-lado-{name}-{prof}.png")
+    return round(float(pct), 2), sz
+
+if __name__ == "__main__":
+    res = {}
+    with sync_playwright() as p:
+        b = getattr(p, os.environ.get("ENGINE", "chromium")).launch()
+        for name in STATES:
+            if ONLY and name not in ONLY: continue
+            for prof in PROFS:
+                if STATES[name]["profs"] and prof not in STATES[name]["profs"]: continue
+                try: pct, sz = run_one(b, name, prof)
+                except Exception as e: print(name, prof, "FALHA", repr(e)[:200]); continue
+                res[f"{name}|{prof}"] = pct; print(f"{name:34s} {prof:8s} {pct:6.2f}%" + ("  (tamanhos diferentes)" if sz else ""), flush=True)
+        b.close()
+    json.dump(res, open(f"{S}/estados.json", "w"), indent=1)

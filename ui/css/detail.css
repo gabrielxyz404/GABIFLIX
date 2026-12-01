@@ -369,3 +369,14 @@ html[data-fp-app="mac"] .fp-src-tab:not(.is-on):hover { background: rgba(255,255
 html[data-fp-app="mac"] .fp-src-tabs[data-more="1"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); }
 html[data-fp-app="mac"] .fp-src-tabs[data-less="1"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem); mask-image: linear-gradient(90deg, transparent, #000 3rem); }
 html[data-fp-app="mac"] .fp-src-tabs[data-more="1"][data-less="1"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+
+/* ---------- navegador (sem app): a barra de cima ocupa o seu lugar e a ficha começa por baixo dela (como na app atual) ---------- */
+html[data-fp-app="web"][data-fp-route="detail"] .fp-detail-page { padding-top: 84px; }
+
+/* ---------- título sem metadados: a mensagem por baixo do esqueleto (como na app atual) ---------- */
+.fp-detail-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.fp-d { flex: 1 1 auto; display: flex; flex-direction: column; }
+.fp-d-msg { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; }
+.fp-d-msg img { display: block; width: 168px; height: 168px; margin-bottom: 14px; opacity: .9; max-width: 100%; }
+.fp-d-msg-label { font-size: 2rem; text-align: center; }
+@media (max-width: 700px) { .fp-d-msg { min-height: 100vh; min-height: 100dvh; flex: none; } }

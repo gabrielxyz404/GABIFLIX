@@ -41,10 +41,24 @@ jobs:
         env:
           SHOTS: /tmp/out/paridade
         run: cd tools/ui-propria-test && python3 paridade.py 2>&1 | tee /tmp/paridade.log
+      - name: Estados lado a lado (app atual x UI nova)
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          SHOTS: /tmp/out/estados
+          PROFS: phone,mac,browser
+        run: cd tools/ui-propria-test && python3 estados.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/estados.log
+      - name: Diagnóstico da app atual neste motor
+        if: matrix.motor == 'webkit'
+        continue-on-error: true
+        env:
+          ENGINE: webkit
+          OUT: /tmp/out
+        run: cd tools/ui-propria-test && python3 webkit_diag.py 2>&1 | tee /tmp/webkit-diag.log
       - name: Guardar
         if: always()
         run: |
-          mkdir -p /tmp/out; cp /tmp/suite.log /tmp/paridade.log /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out; cp /tmp/estados.log /tmp/webkit-diag.log /tmp/out/ 2>/dev/null || true; cp /tmp/suite.log /tmp/paridade.log /tmp/out/ 2>/dev/null || true
           cd /tmp/out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ui-propria-out-${{ github.ref_name }}-web-${{ matrix.motor }}
