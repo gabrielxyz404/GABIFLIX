@@ -1,0 +1,138 @@
+"""Servidores simulados para os testes da UI própria: api.strem.io, Cinemeta, addon de fontes e imagens. Os mesmos dados servem a app atual e a nova."""
+import json, hashlib, io, re
+from PIL import Image
+
+USER = {"_id": "u1", "email": "tester@example.com", "fbId": None, "avatar": None, "gdpr_consent": {"tos": True, "privacy": True, "marketing": False, "from": "web"},
+        "premium_expire": None, "trakt": None, "lastModified": "2026-11-01T00:00:00.000Z", "dateRegistered": "2026-10-01T00:00:00.000Z", "anonymousUser": False}
+CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,OPTIONS"}
+STREAM_BASE = "https://mock-streams.test"
+CINEMETA = "https://v3-cinemeta.strem.io"
+
+def _manifest(id_, name, resources, types, prefixes=None):
+    m = {"id": id_, "version": "1.0.0", "name": name, "description": name, "resources": resources, "types": types, "catalogs": [], "behaviorHints": {}}
+    if prefixes: m["idPrefixes"] = prefixes
+    return m
+
+ADDONS = [
+    {"transportUrl": CINEMETA + "/manifest.json", "transportName": "http", "flags": {"official": True, "protected": True},
+     "manifest": _manifest("com.linvo.cinemeta", "Cinemeta", ["catalog", {"name": "meta", "types": ["movie", "series"], "idPrefixes": ["tt"]}], ["movie", "series"], ["tt"])},
+    {"transportUrl": STREAM_BASE + "/manifest.json", "transportName": "http", "flags": {},
+     "manifest": _manifest("test.streams", "Torrentio", ["stream"], ["movie", "series"], ["tt"])},
+    {"transportUrl": "https://mock-streams2.test/manifest.json", "transportName": "http", "flags": {},
+     "manifest": _manifest("test.streams2", "TorrentsDB", ["stream"], ["movie", "series"], ["tt"])},
+]
+
+def _eps():
+    out = []
+    for s in (1, 2):
+        for e in (1, 2, 3):
+            out.append({"id": f"tt0944947:{s}:{e}", "season": s, "episode": e, "number": e, "title": f"Episódio {s}x{e} título",
+                        "released": f"2024-0{s}-0{e}T00:00:00.000Z", "thumbnail": f"https://images.metahub.space/thumb/{s}{e}.jpg", "overview": "Resumo do episódio."})
+    return out
+
+def meta(type_, id_):
+    if id_ == "tt0816692":
+        m = {"id": id_, "imdb_id": id_, "type": "movie", "name": "Interstellar", "poster": "https://images.metahub.space/poster/medium/tt0816692/img", "background": "https://images.metahub.space/background/medium/tt0816692/img",
+             "description": "A team of explorers travel through a wormhole in space.", "releaseInfo": "2014", "runtime": "169 min", "genres": ["Adventure", "Drama", "Sci-Fi"],
+             "cast": ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"], "director": ["Christopher Nolan"], "imdbRating": "8.7", "year": "2014"}
+    else:
+        m = {"id": "tt0944947", "imdb_id": "tt0944947", "type": "series", "name": "Série de Teste", "poster": "https://images.metahub.space/poster/medium/tt0944947/img", "background": "https://images.metahub.space/background/medium/tt0944947/img",
+             "description": "Uma série de teste com duas temporadas.", "releaseInfo": "2024–", "genres": ["Drama", "Fantasy"], "cast": ["Ator Um", "Atriz Dois"], "director": ["Realizador Um"], "imdbRating": "9.1", "videos": _eps()}
+    m.setdefault("videos", []); m["released"] = "2014-11-05T00:00:00.000Z" if id_ == "tt0816692" else "2024-01-01T00:00:00.000Z"; m["genre"] = m["genres"]
+    m["behaviorHints"] = {"defaultVideoId": id_ if m["type"] == "movie" else None, "hasScheduledVideos": m["type"] == "series"}; m["trailers"] = []; m["trailerStreams"] = []; m["country"] = "USA"
+    m["links"] = [{"name": m["imdbRating"], "category": "imdb", "url": "https://imdb.com/title/" + id_}] + [{"name": g, "category": "Genres", "url": "https://example.com/x"} for g in m["genres"]] + \
+                 [{"name": c, "category": "Cast", "url": "https://example.com/x"} for c in m["cast"]] + [{"name": d, "category": "Directors", "url": "https://example.com/x"} for d in m["director"]]
+    return m
+
+def streams(base, id_):
+    if base == STREAM_BASE:
+        return [
+            {"name": "Torrentio\n[RD+] 1080p", "title": "Interstellar.2014.1080p.BluRay.x264 DUAL 🇧🇷\n💾 12 GB", "url": "https://cdn.test/a-1080.mkv", "behaviorHints": {"filename": "a-1080.mkv", "videoSize": 12000000000}},
+            {"name": "Torrentio\n[RD+] 4K HDR", "title": "Interstellar.2014.2160p.UHD.HDR.REMUX 🇬🇧\n💾 50 GB", "url": "https://cdn.test/b-4k.mkv", "behaviorHints": {"filename": "b-4k.mkv", "videoSize": 50000000000}},
+            {"name": "Torrentio\n720p", "title": "Interstellar.2014.720p\n👤 80", "infoHash": "abcdef0123456789abcdef0123456789abcdef01"},
+            {"name": "Torrentio\n[RD download] 1080p", "title": "Interstellar.2014.1080p.WEB\n💾 3 GB", "url": "https://cdn.test/c-1080.mkv"},
+        ]
+    return [{"name": "TorrentsDB\n[TB+] 1080p", "title": "Interstellar 1080p PT-BR\n💾 8 GB", "url": "https://cdn.test/d-1080.mkv"}]
+
+def lib_item(id_, name, type_, day, off=3600000, dur=10140000, vid=None):
+    t = f"2026-11-{30 - day:02d}T10:00:00.000Z"
+    return {"_id": id_, "name": name, "type": type_, "poster": f"https://images.metahub.space/poster/small/{id_}/img", "posterShape": "poster", "removed": False, "temp": False, "_ctime": t, "_mtime": t,
+            "state": {"lastWatched": t, "timeWatched": off, "timeOffset": off, "overallTimeWatched": off, "timesWatched": 0, "flaggedWatched": 0, "duration": dur, "video_id": vid or id_, "watched": None, "noNotif": False},
+            "behaviorHints": {"defaultVideoId": id_ if type_ == "movie" else None, "featuredVideoId": None, "hasScheduledVideos": False}}
+
+def library():
+    return [lib_item("tt0816692", "Interstellar", "movie", 1), lib_item("tt0944947", "Série de Teste", "series", 3, vid="tt0944947:1:2", off=600000, dur=3000000)]
+
+_img_cache = {}
+def image_bytes(url):
+    k = hashlib.md5(url.encode()).digest()
+    if url in _img_cache: return _img_cache[url]
+    w, h = (400, 600) if "poster" in url else (800, 450)
+    c1 = (k[0] // 2 + 30, k[1] // 2 + 30, k[2] // 2 + 30); c2 = (k[3] // 3, k[4] // 3, k[5] // 3)
+    im = Image.new("RGB", (w, h)); px = im.load()
+    for y in range(h):
+        for x in range(0, w):
+            t = (x / w + y / h) / 2
+            px[x, y] = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
+    b = io.BytesIO(); im.save(b, "JPEG", quality=70); _img_cache[url] = b.getvalue(); return _img_cache[url]
+
+class State:
+    def __init__(self): self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False
+
+def install(ctx, st, site_host="localhost:8099"):
+    def api(route):
+        req = route.request
+        if req.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        name = req.url.split("/api/")[1].split("?")[0]
+        body = {}
+        try: body = json.loads(req.post_data or "{}")
+        except Exception: pass
+        res = {"success": True}
+        if name == "login":
+            st.logins += 1
+            if st.fail_login or body.get("password") == "errada": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Wrong passphrase", "code": 2}}))
+            res = {"authKey": "fake-auth-key", "user": USER}
+        elif name == "getUser": res = USER
+        elif name == "addonCollectionGet": res = {"addons": ADDONS, "lastModified": "2026-11-01T00:00:00.000Z"}
+        elif name == "datastoreGet":
+            ids = body.get("ids") or []
+            res = [i for i in st.lib if not ids or i["_id"] in ids]
+        elif name == "datastoreMeta": res = [[i["_id"], 1790000000000] for i in st.lib]
+        elif name == "datastorePut":
+            for ch in body.get("changes", []):
+                st.puts.append(ch); st.lib = [i for i in st.lib if i["_id"] != ch["_id"]] + [ch]
+        route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"result": res}))
+    ctx.route("https://api.strem.io/api/**", api)
+
+    def cine(route):
+        u = route.request.url; path = u.replace(CINEMETA, "").split("?")[0]
+        if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        h = {**CORS, "content-type": "application/json"}
+        if path == "/manifest.json": return route.fulfill(status=200, headers=h, body=json.dumps(ADDONS[0]["manifest"]))
+        m = re.match(r"/meta/(\w+)/([^/]+)\.json", path)
+        if m: return route.fulfill(status=200, headers=h, body=json.dumps({"meta": meta(m.group(1), m.group(2))}))
+        route.fulfill(status=200, headers=h, body=json.dumps({"metas": []}))
+    ctx.route(CINEMETA + "/**", cine)
+
+    def strm(route):
+        u = route.request.url; h = {**CORS, "content-type": "application/json"}
+        if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        base = "https://" + u.split("/")[2]
+        if u.endswith("/manifest.json"):
+            return route.fulfill(status=200, headers=h, body=json.dumps(ADDONS[1]["manifest"] if "streams.test" in base and "streams2" not in base else ADDONS[2]["manifest"]))
+        m = re.match(r".*/stream/(\w+)/([^/]+)\.json", u)
+        st.stream_hits.append(u)
+        route.fulfill(status=200, headers=h, body=json.dumps({"streams": streams(base, m.group(2) if m else "")}))
+    ctx.route("https://mock-streams.test/**", strm)
+    ctx.route("https://mock-streams2.test/**", strm)
+
+    def img(route):
+        route.fulfill(status=200, headers={"content-type": "image/jpeg", "access-control-allow-origin": "*"}, body=image_bytes(route.request.url))
+    for host in ("images.metahub.space", "images.justwatch.com", "live.metahub.space"):
+        ctx.route(f"https://{host}/**", img)
+    # o resto da internet: nada (o teste não depende dela)
+    def other(route):
+        u = route.request.url
+        if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
+        route.fulfill(status=204, headers=CORS, body="")
+    ctx.route(re.compile(r"^https://(?!api\.strem\.io|v3-cinemeta\.strem\.io|mock-streams2?\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)

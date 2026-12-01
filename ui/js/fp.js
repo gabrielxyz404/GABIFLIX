@@ -1,0 +1,105 @@
+// FramePlay UI própria: base comum (utilitários, eventos, armazenamento seguro). Código nosso, sem build: scripts clássicos servidos tal como estão.
+(function (w) {
+    'use strict';
+    var FP = w.FP = {};
+    var ua = navigator.userAgent;
+    FP.app = /GabiFlixApp\/mac/.test(ua) ? 'mac' : (/GabiFlixApp\//.test(ua) ? 'android' : '');
+    document.documentElement.setAttribute('data-fp-app', FP.app || 'web');
+
+    // dados do site (catálogos diários, sinopses em português): pasta ../data/ ao lado desta UI; renovam de hora a hora
+    FP.DATA = '../data/';
+    FP.dataVer = Math.floor(Date.now() / 3600000);
+    FP.CINEMETA = 'https://v3-cinemeta.strem.io';
+    FP.API_BASE = 'https://api.strem.io/api/';
+    // só para os testes automáticos no emulador: ?fpt=http://10.0.2.2:<porta> aponta a conta, os metadados e a sessão para um servidor de teste local
+    try {
+        var tm = /[?&]fpt=(http:\/\/10\.0\.2\.2:\d+)/.exec(location.search);
+        if (tm) { FP.API_BASE = tm[1] + '/api/'; FP.CINEMETA = tm[1]; if (!localStorage.getItem('fp.auth')) localStorage.setItem('fp.auth', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); }
+    } catch (e) {}
+
+    // abas cortadas esmaecem (só no Mac, via CSS) e a roda do rato anda para o lado
+    FP.tabsHint = function (tabs) {
+        if (tabs.__fpHint) return;
+        tabs.__fpHint = true;
+        function upd() {
+            var more = tabs.scrollWidth > tabs.clientWidth + 2 && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2;
+            tabs.setAttribute('data-more', more ? '1' : '0');
+            tabs.setAttribute('data-less', tabs.scrollLeft > 2 ? '1' : '0');
+        }
+        tabs.addEventListener('scroll', upd, { passive: true });
+        tabs.addEventListener('wheel', function (e) {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tabs.scrollWidth > tabs.clientWidth) { tabs.scrollLeft += e.deltaY; e.preventDefault(); }
+        }, { passive: false });
+        upd(); setTimeout(upd, 300); window.addEventListener('resize', upd);
+    };
+
+    FP.el = function (tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+    };
+    FP.svg = function (d, size, fill) {
+        var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+        s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
+        p.setAttribute('d', d);
+        if (fill) p.setAttribute('fill', 'currentColor');
+        else { p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2.2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); }
+        s.appendChild(p);
+        return s;
+    };
+    FP.ICON = { play: 'M7 4l13 8-13 8z', info: 'M12 11v6M12 7.2v.1', back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5', menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6L6 18' };
+
+    // armazenamento do navegador: pode falhar (janela privada, dados bloqueados); a página funciona sem ele
+    FP.ls = {
+        get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+        del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
+        getJSON: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+        setJSON: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+
+    // eventos simples entre módulos
+    var subs = {};
+    FP.on = function (n, f) { (subs[n] = subs[n] || []).push(f); return function () { subs[n] = (subs[n] || []).filter(function (x) { return x !== f; }); }; };
+    FP.emit = function (n, a) { (subs[n] || []).slice().forEach(function (f) { try { f(a); } catch (e) { if (w.console) console.warn('FP evento ' + n, e); } }); };
+
+    FP.json = function (url) {
+        return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    };
+    FP.phone = function () { return w.matchMedia('(max-width: 700px)').matches; };
+    FP.hasNative = function () { return !!(w.GabiFlixNative && typeof w.GabiFlixNative.playSession === 'function'); };
+    FP.today = function () { return new Date().toISOString().slice(0, 10); };
+
+    // serviços de streaming (os mesmos do app atual, com as mesmas cores)
+    FP.SERVICES = [
+        { id: 'netflix', name: 'Netflix', short: 'Netflix', color: '#e50914', fg: '#FF6B73', bg: '#2A0C10' },
+        { id: 'disney', name: 'Disney+', short: 'Disney+', color: '#3aa3ff', fg: '#6FB6FF', bg: '#0A1A38' },
+        { id: 'prime', name: 'Prime Video', short: 'Prime', color: '#1ba8e0', fg: '#4FD1E8', bg: '#0A2A2C' },
+        { id: 'hbo', name: 'HBO Max', short: 'HBO Max', color: '#a36bff', fg: '#B98CFF', bg: '#1C0F38' },
+        { id: 'appletv', name: 'Apple TV+', short: 'Apple TV+', color: '#f5f5f7', fg: '#F4F4F6', bg: '#202027' },
+        { id: 'paramount', name: 'Paramount+', short: 'Paramount+', color: '#2f7dff', fg: '#5B9BFF', bg: '#0A1A44' },
+        { id: 'globoplay', name: 'Globoplay', short: 'Globoplay', color: '#c8d23a', fg: '#E3D25A', bg: '#26240C' },
+        { id: 'clarovideo', name: 'Claro Video', short: 'Claro', color: '#ff2a2a', fg: '#FF6B5E', bg: '#2C110E' },
+        { id: 'cinemateca', name: 'CineTime', short: 'CineTime', color: '#e9c46a', fg: '#E7C07A', bg: '#2A2213' }
+    ];
+    FP.service = function (id) { return FP.SERVICES.filter(function (s) { return s.id === id; })[0] || null; };
+
+    // imagem com esmaecer ao chegar; se falhar tenta a alternativa e depois desiste (o cartão fica sem imagem, não partido)
+    FP.img = function (src, eager, fallback) {
+        var img = document.createElement('img');
+        img.alt = ''; img.decoding = 'async';
+        if (eager) img.setAttribute('fetchpriority', 'high'); else img.loading = 'lazy';
+        img.onload = function () { img.classList.add('is-ready'); };
+        img.onerror = function () {
+            if (fallback && fallback !== img.getAttribute('src')) { var f = fallback; fallback = ''; img.src = f; return; }
+            img.remove();
+        };
+        if (src) img.src = src; else img.remove();
+        return img;
+    };
+    FP.bigPoster = function (u) {
+        return u ? u.replace(/(images\.justwatch\.com\/poster\/\d+\/)s\d+(\/img)/, '$1s718$2').replace(/(images\.metahub\.space\/poster\/)(small|medium)(\/)/, '$1large$3') : u;
+    };
+    FP.backdrop = function (id, size) { return /^tt\d+/.test(id || '') ? 'https://images.metahub.space/background/' + (size || 'medium') + '/' + encodeURIComponent(id) + '/img' : ''; };
+})(window);
