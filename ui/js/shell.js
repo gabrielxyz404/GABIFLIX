@@ -16,7 +16,30 @@
         refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4',
         clock: 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 8.2V12l2.6 1.6',
         logout: 'M14 4.5h2.5A2.5 2.5 0 0 1 19 7v10a2.5 2.5 0 0 1-2.5 2.5H14M10 8l-4 4 4 4M6 12h9',
-        go: 'M9 6l6 6-6 6'
+        go: 'M9 6l6 6-6 6',
+        close: 'M6 6l12 12M18 6L6 18',
+        list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+        play: 'M8 5.5l10 6.5-10 6.5z',
+        user: 'M12 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM5 20a7 7 0 0 1 14 0',
+        keyboard: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
+        globe: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c2.2 2.2 3.2 4.9 3.2 8S14.2 17.8 12 20c-2.2-2.2-3.2-4.9-3.2-8S9.8 6.2 12 4z',
+        zoom: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6',
+        eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+        gamepad: 'M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.2 2L14.5 14h-5l-1.3 1.5A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3M16 11.5h.01M18 13.5h.01',
+        subs: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 12h3M13 12h4M7 15.5h6M16 15.5h1',
+        size: 'M4 18l4.5-12L13 18M5.7 14h5.6M16 11h4M18 11v7',
+        palette: 'M12 4a8 8 0 1 0 0 16c1.4 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a3 3 0 0 0 3-3C20 7.5 16.4 4 12 4zM8 11h.01M11 8h.01M15 9h.01',
+        layers: 'M12 4l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
+        outline: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 15l3-6 3 6',
+        film: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v16M16 4v16M4 9h4M16 9h4M4 15h4M16 15h4',
+        audio: 'M4 10v4h3.5L12 18V6L7.5 10H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+        waves: 'M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4',
+        seek: 'M5 7l6 5-6 5V7zM13 7l6 5-6 5V7z',
+        seekshort: 'M7 7l5 5-5 5M13 7l5 5-5 5',
+        bg: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 9l5 3-5 3V9z',
+        next: 'M6 6l8 6-8 6V6zM18 6v12',
+        timer: 'M12 6a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 10v4M9.5 3h5M18 6.5l1.2-1.2',
+        external: 'M10 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V14M14 4h6v6M20 4l-9 9'
     };
     FP.line = function (name, size) {
         var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path');
@@ -111,14 +134,12 @@
             var ic = el('span', 'fp-mi-ic'); ic.appendChild(FP.line(icon)); b.appendChild(ic); b.appendChild(el('span', 'fp-menu-label', label)); var go = FP.line('go'); go.setAttribute('class', 'fp-mi-go'); b.appendChild(go);
             b.addEventListener('click', function () { closeMenu(); fn(); }); sec.appendChild(b);
         }
-        var canFs = FP.app === 'mac' || !!document.fullscreenEnabled;
-        if (!canFs) { sec1.style.display = 'none'; }
-        if (canFs) item(sec1, 'Abrir em modo de ecrã inteiro', 'fs', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, 'menu-fs');
+        sec1.style.display = 'none';
         if (FP.app === 'mac') item(sec2, 'Mais Tarde', 'clock', function () { FP.handoff('#/library'); }, 'menu-library');
         item(sec2, 'Definições', 'settings', function () { FP.router.go('#/settings'); }, 'menu-settings');
         item(sec2, 'Addons', 'addons', function () { FP.handoff('#/addons'); }, 'menu-addons');
         item(sec2, 'Atualizar', 'refresh', function () { FP.update(); }, 'menu-update');
-        function closeMenu() { menuPop.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.classList.remove('is-open'); document.removeEventListener('click', away, true); }
+        function closeMenu() { top.classList.remove('is-menu-open'); menuPop.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.classList.remove('is-open'); document.removeEventListener('click', away, true); }
         function away(e) { if (!menuPop.contains(e.target) && !menu.contains(e.target)) closeMenu(); }
         w.addEventListener('hashchange', closeMenu);
         menu.addEventListener('click', function () {
@@ -126,7 +147,8 @@
             var si = FP.api.signedIn();
             mail.textContent = si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'; who.replaceChildren(FP.line('logout'), document.createTextNode(si ? 'Terminar sessão' : 'Iniciar sessão'));
             av.classList.toggle('is-anon', !si);
-            menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true);
+            if (FP.VAR) FP.menuV(FP.VAR, menuPop, closeMenu);
+            top.classList.add('is-menu-open'); menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true);
         });
         top.appendChild(backBtn); top.appendChild(logoBox); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
         // Início do Mac: o cabeçalho diz "Pesquisar" (abre a pesquisa)
