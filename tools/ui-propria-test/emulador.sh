@@ -33,7 +33,10 @@ resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o pla
 snap 03-player 1
 say "ecra: $(resumed)"
 resumed | grep -q PlayerActivity && say "OK o player nativo abriu" || say "FALHA o player nativo nao abriu"
-sleep 8; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 4; resumed | grep -q PlayerActivity && { adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 4; }; sleep 8
+sleep 8; adb shell input keyevent KEYCODE_BACK; sleep 5
+resumed | grep -q PlayerActivity && { adb shell input keyevent KEYCODE_BACK; sleep 5; }
+resumed | grep -q "gabiflix/.MainActivity" && say "OK um Voltar fecha o player e regressa a app" || say "FALHA depois do Voltar a app nao ficou no ecra: $(resumed)"
+sleep 6
 snap 04-depois-de-voltar 1
 say "ecra depois de voltar: $(resumed)"
 P=$(curl -s localhost:8097/puts); say "gravado na biblioteca: $(echo "$P" | head -c 400)"

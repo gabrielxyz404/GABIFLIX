@@ -28,11 +28,11 @@ def run(b, prof):
     tag = f"{ENGINE}-{prof}"
     # --- login na UI nova ---
     ctx, st = new_ctx(b, prof); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
-    pg.goto(BASE + "/ui/index.html"); pg.wait_for_selector(".fp-login", timeout=15000); pg.wait_for_timeout(500)
+    pg.goto(BASE + "/ui/index.html#/login"); pg.wait_for_selector(".fp-intro-input", timeout=15000); pg.wait_for_timeout(500)
     pg.screenshot(path=f"{OUT}/{tag}-login.png")
-    pg.fill("input[name=email]", "tester@example.com"); pg.fill("input[name=password]", "errada"); pg.click(".fp-login-btn")
-    pg.wait_for_selector(".fp-login-err:not([hidden])", timeout=8000); check(f"{tag} login: erro com palavra-passe errada", True)
-    pg.fill("input[name=password]", "certa"); pg.click(".fp-login-btn")
+    pg.fill("input[type=email]", "tester@example.com"); pg.fill("input[type=password]", "errada"); pg.click(".fp-intro-btn")
+    pg.wait_for_selector(".fp-toast", timeout=8000); check(f"{tag} login: erro com palavra-passe errada", True)
+    pg.fill("input[type=password]", "certa"); pg.click(".fp-intro-btn")
     pg.wait_for_selector(".fp-nv-sec, .fp-nv-row", timeout=15000); pg.wait_for_timeout(1500)
     check(f"{tag} login: entra e mostra a Início", st.logins >= 2)
     pg.screenshot(path=f"{OUT}/{tag}-inicio.png")
