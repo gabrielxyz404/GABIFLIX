@@ -44,7 +44,7 @@
                 auth = { key: r.authKey, email: email };
                 FP.ls.setJSON(KEY, auth); FP.ls.del(NOLEG);
                 return auth;
-            }, function (e) { throw new Error(errText(e.api || e)); });
+            }, function (e) { var x = new Error(e.api && e.api.message ? e.api.message : errText(e)); x.type = e.api && e.api.type || ''; throw x; });
         },
         logout: function () {
             auth = null;

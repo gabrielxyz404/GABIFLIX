@@ -1,34 +1,35 @@
-// Ecrã de entrada: e-mail + palavra-passe. A sessão fica guardada.
+// Ecrã de entrada: igual ao da app atual (logótipo, e-mail, palavra-passe, "Iniciar sessão" e "Agora não"). A sessão fica guardada; os erros vêm num aviso, como hoje.
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
     FP.router.add('login', function () {
-        var page = el('main', 'fp-login');
-        var logo = el('img', 'fp-login-logo'); logo.src = '../images/icon_196x196.png'; logo.alt = ''; logo.width = 84; logo.height = 84;
-        var form = el('form', 'fp-login-form');
-        form.setAttribute('novalidate', '');
-        form.appendChild(el('h1', 'fp-login-title', 'FramePlay'));
-        form.appendChild(el('p', 'fp-login-sub', 'Entra com a tua conta para ver os teus filmes e séries.'));
-        function field(type, name, label, auto) {
-            var l = el('label', 'fp-field'); l.appendChild(el('span', null, label));
-            var i = el('input'); i.type = type; i.name = name; i.autocomplete = auto; i.required = true; i.setAttribute('aria-label', label);
+        var page = el('main', 'fp-intro');
+        var head = el('div', 'fp-intro-head'), lb = el('div', 'fp-intro-logo-box');
+        var logo = el('img', 'fp-intro-logo'); logo.src = '../images/logo.png'; logo.alt = ''; lb.appendChild(logo); head.appendChild(lb);
+        var content = el('div', 'fp-intro-content'), form = el('form', 'fp-intro-form'); form.setAttribute('novalidate', '');
+        function input(type, ph, auto) {
+            var i = el('input', 'fp-intro-input'); i.type = type; i.placeholder = ph; i.autocomplete = auto; i.setAttribute('aria-label', ph);
             if (type === 'email') { i.autocapitalize = 'none'; i.spellcheck = false; i.setAttribute('inputmode', 'email'); }
-            l.appendChild(i); form.appendChild(l); return i;
+            form.appendChild(i); return i;
         }
-        var email = field('email', 'email', 'E-mail', 'username'), pass = field('password', 'password', 'Palavra-passe', 'current-password');
-        var err = el('p', 'fp-login-err'); err.setAttribute('role', 'alert'); err.hidden = true;
-        var btn = el('button', 'fp-btn fp-btn-main fp-login-btn', 'Entrar'); btn.type = 'submit';
-        form.appendChild(err); form.appendChild(btn);
+        var email = input('email', 'E-mail', 'username'), pass = input('password', 'Palavra-passe', 'current-password');
+        var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.appendChild(el('span', 'fp-intro-btn-label', 'Iniciar sessão'));
+        form.appendChild(btn);
+        var busy = false;
         form.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (busy) return;
             var em = email.value.trim(), pw = pass.value;
-            if (!em || !pw) { err.textContent = 'Indica o e-mail e a palavra-passe.'; err.hidden = false; return; }
-            btn.disabled = true; btn.textContent = 'A entrar…'; err.hidden = true;
-            FP.api.login(em, pw).then(function () { FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                err.textContent = ex.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Entrar';
+            if (!em || !pw) { FP.toast('error', 'UserAuthenticated', 'Invalid email or password'); return; }
+            busy = true;
+            FP.api.login(em, pw).then(function () { busy = false; FP.store.start(); FP.router.go('#/'); }, function (ex) {
+                busy = false; FP.toast('error', 'UserAuthenticated', ex.message);   // igual à app atual: o título é o nome do evento
             });
         });
-        var box = el('div', 'fp-login-box'); box.appendChild(logo); box.appendChild(form); page.appendChild(box);
+        var skip = el('button', 'fp-intro-skip', 'Agora não'); skip.type = 'button';
+        skip.addEventListener('click', function () { FP.router.go('#/'); });
+        content.appendChild(form); content.appendChild(skip);
+        page.appendChild(head); page.appendChild(content);
         return { el: page, shown: function () { try { email.focus({ preventScroll: true }); } catch (e) {} } };
     });
 })(window);

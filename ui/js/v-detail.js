@@ -23,7 +23,7 @@
         var type = p[0], id = p[1], urlVideo = p[2] || null;
         var hint = (FP.hint && FP.hint[id]) || null;
         var meta = null, ptd = null, where = null, whereDone = false, dead = false;
-        var heroNode = null, heroSrc = '', streamsFor = {};   // episódio -> { list, done, cancel }
+        var failed = false, heroNode = null, heroSrc = '', streamsFor = {};   // episódio -> { list, done, cancel }
         var sheet = null;      // { videoId, label, tab }
         var page = el('main', 'fp-detail-page');
         var holder = el('div', 'fp-d'); page.appendChild(holder);
@@ -35,25 +35,28 @@
             e = streamsFor[videoId] = { list: [], done: false, cancel: null };
             FP.store.addonsNow().then(function (addons) {
                 if (dead) return;
-                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); });
-            }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); });
+                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) draw(); });
+            }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) draw(); });
             return e;
         }
-        function openSheet(videoId, v) {
-            sheet = { videoId: videoId, tab: null, label: v && v.season != null ? epLabel(v) + (realName(v) ? ' · ' + realName(v) : '') : '', notice: '' };
+        function openSheet(videoId, v, autoplay) {
+            sheet = { autoplay: !!autoplay, since: Date.now(), videoId: videoId, tab: null, label: v && v.season != null ? epLabel(v) + (realName(v) ? ' · ' + realName(v) : '') : '', notice: '' };
             loadStreams(videoId);
             renderSheet();
+            if (autoplay) setTimeout(function () { if (sheet && sheet.autoplay) renderSheet(); }, 6100);
         }
         function closeSheet() {
             var root = document.getElementById('fp-sheet');
             sheet = null;
             if (root) { root.classList.add('is-closing'); setTimeout(function () { root.remove(); }, 160); }
         }
-        function pick(st) {
-            if (!sheet) return;
-            var vid = sheet.videoId, m = fullMeta();
+        function pick(st, vidArg) {
+            if (!sheet && !vidArg) return;
+            var vid = vidArg || sheet.videoId, m = fullMeta();
             if (FP.player.play(m, vid, st)) { closeSheet(); return; }
+            if (FP.hasNative() && !/^https?:\/\//i.test(st.url || '') && S.external(st)) { closeSheet(); location.href = S.external(st); return; }   // YouTube / página externa: abre fora do player
             // sem player nativo (navegador): o leitor web é uma fase seguinte
+            if (!sheet) openSheet(vid, null);
             sheet.notice = FP.hasNative() ? 'Esta fonte não tem um link direto que o player consiga abrir.' : 'O leitor de vídeo no browser ainda não está disponível nesta versão. Usa a app FramePlay no Mac ou no telemóvel para ver.';
             renderSheet();
         }
@@ -61,6 +64,7 @@
             if (!sheet) return;
             var e = streamsFor[sheet.videoId] || { list: [], done: false };
             var names = S.tabs(e.list), loading = !e.done;
+            if (sheet.autoplay && e.list.length && (!loading || Date.now() - sheet.since > 6000)) { sheet.autoplay = false; pick(S.ordered(e.list)[0]); return; }
             if (!sheet.tab || names.indexOf(sheet.tab) < 0) sheet.tab = names[0] || null;
             var root = document.getElementById('fp-sheet'), fresh = !root;
             if (!root) {
@@ -70,15 +74,26 @@
             }
             var oldTabs = root.querySelector('.fp-src-tabs'), tx = oldTabs ? oldTabs.scrollLeft : 0;
             root.replaceChildren();
-            var card = el('div', 'fp-sheet-card' + (fresh ? '' : ' no-anim')); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Fontes');
+            var card = el('div', 'fp-sheet-card' + (fresh ? '' : ' no-anim')); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Fontes'); if (fresh) card.addEventListener('animationend', function () { card.classList.add('no-anim'); });
             var head = el('div', 'fp-sheet-head'), tt = el('div', 'fp-sheet-titles');
-            tt.appendChild(el('div', 'fp-sheet-title', 'Escolher fonte'));
+            tt.appendChild(el('div', 'fp-sheet-title', sheet.autoplay ? 'Preparando…' : 'Escolher fonte'));
             if (sheet.label) tt.appendChild(el('div', 'fp-sheet-sub', sheet.label));
             head.appendChild(tt);
             var x = el('button', 'fp-sheet-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fechar'); x.addEventListener('click', closeSheet); head.appendChild(x);
             card.appendChild(head);
             var list = el('div', 'fp-sheet-list');
-            if (names.length) {
+            if (sheet.autoplay) { /* só o aviso de espera */ } else if (!FP.hasNative()) {
+                S.ordered(e.list).forEach(function (st) {
+                    var b = el('button', 'fp-sheet-item'); b.type = 'button';
+                    var nm = String(st.name || (st.addon && st.addon.name) || 'Fonte').trim();
+                    b.appendChild(el('span', 'fp-sheet-q', nm.replace(/\s*\n\s*/g, ' · ')));
+                    var d = String(st.description || st.title || '').trim(); if (d) b.appendChild(el('span', 'fp-sheet-d', d));
+                    var warn = S.isTorrent(st) ? 'Torrent: só toca com Real-Debrid no addon' : (S.heavy.test(nm + ' ' + d) ? 'O áudio pode não tocar no telemóvel' : '');
+                    if (warn) { b.appendChild(el('span', 'fp-sheet-warn', warn)); if (S.isTorrent(st)) b.classList.add('is-torrent'); }
+                    b.addEventListener('click', function () { pick(st); });
+                    list.appendChild(b);
+                });
+            } else if (names.length) {
                 var tabs = el('div', 'fp-src-tabs');
                 names.forEach(function (n) {
                     var t = el('button', 'fp-src-tab' + (n === sheet.tab ? ' is-on' : ''), n); t.type = 'button'; t.setAttribute('aria-pressed', n === sheet.tab ? 'true' : 'false'); t.setAttribute('data-fp', 'tab');
@@ -97,9 +112,9 @@
                 });
             }
             if (sheet.notice) { var nt = el('div', 'fp-sheet-warn', sheet.notice); nt.setAttribute('role', 'status'); nt.style.padding = '.4rem .3rem'; list.appendChild(nt); }
-            if (loading) { var ld = el('div', 'fp-sheet-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(names.length ? 'A procurar mais fontes…' : 'A procurar fontes…')); list.appendChild(ld); }
-            else if (!names.length) {
-                var em = el('div', 'fp-sheet-empty'); em.appendChild(el('div', null, 'Nenhuma fonte encontrada.')); em.appendChild(el('div', 'fp-sheet-empty-sub', 'As fontes vêm dos teus addons.'));
+            if (loading) { var ld = el('div', 'fp-sheet-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(names.length ? 'Procurando mais fontes…' : 'A procurar fontes…')); list.appendChild(ld); }
+            else if (!sheet.autoplay && !(FP.hasNative() ? names.length : e.list.length)) {
+                var em = el('div', 'fp-sheet-empty'); em.appendChild(el('div', null, 'Nenhuma fonte encontrada.')); em.appendChild(el('div', 'fp-sheet-empty-sub', 'As fontes vêm dos seus addons.'));
                 var go = el('button', 'fp-sheet-addons', 'Abrir Addons'); go.type = 'button'; go.addEventListener('click', function () { closeSheet(); FP.handoff('#/addons'); }); em.appendChild(go); list.appendChild(em);
             }
             card.appendChild(list); root.appendChild(card);
@@ -145,14 +160,16 @@
                 heroSrc = hsrc; heroNode = el('img', 'fp-d-hero-img'); heroNode.alt = ''; heroNode.decoding = 'async'; heroNode.setAttribute('fetchpriority', 'high');
                 heroNode.onload = function () { heroNode.classList.add('is-ready'); }; heroNode.onerror = function () { heroNode.remove(); }; heroNode.src = hsrc;
             }
-            hero.appendChild(heroNode); box.appendChild(hero);
+            // sem ficha ainda (esqueleto): como na app atual, só a caixa vazia; a imagem vai sendo descarregada em segundo plano
+            if (meta) hero.appendChild(heroNode); else { try { var warm = new Image(); warm.src = hsrc; } catch (e) {} }
+            box.appendChild(hero);
             var body = el('div', 'fp-d-body');
-            if (where && where.length) {
+            if (!meta) { /* sem etiqueta de serviço */ } else if (where && where.length) {
                 var tag = el('div', 'fp-d-service');
                 where.slice(0, 2).forEach(function (sv, i) { if (i) tag.appendChild(el('span', 'fp-d-dot', '·')); var n = el('span', null, sv.name); n.style.color = sv.color; tag.appendChild(n); });
                 body.appendChild(tag);
             } else if (whereDone) { var ct = el('div', 'fp-d-service'), cn = el('span', null, 'CineTime'); cn.style.color = '#e9c46a'; ct.appendChild(cn); body.appendChild(ct); }
-            if (!meta) { ['t', 'i', 'p', 'c', 'd'].forEach(function (k) { body.appendChild(el('div', 'fp-d-sk fp-d-sk-' + k)); }); box.appendChild(body); holder.replaceChildren(box); return; }
+            if (!meta) { ['t', 'i', 'p', 'c', 'd'].forEach(function (k) { body.appendChild(el('div', 'fp-d-sk fp-d-sk-' + k)); }); box.appendChild(body); holder.replaceChildren(box); if (failed) { var msg = el('div', 'fp-d-msg'), mi = el('img'); mi.src = '../images/empty.png'; mi.alt = ''; msg.appendChild(mi); msg.appendChild(el('div', 'fp-d-msg-label', 'Não foram encontrados metadados!')); holder.appendChild(msg); } return; }
             body.appendChild(el('h1', 'fp-d-title', m.name || ''));
             var info = el('div', 'fp-d-info'), bits = [];
             if (meta.releaseInfo) bits.push(meta.releaseInfo);
@@ -168,16 +185,18 @@
             if (!isSeries || epView) {
                 videoId = epView ? epView.id : id; vobj = epView;
                 var resumable = st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === videoId) && st.timeOffset < st.duration * 0.95;
+                var ws = !FP.hasNative() && !epView ? loadStreams(id) : null;   // no navegador a lista de fontes carrega logo, como na app atual
                 if (resumable) {
-                    label = '▶  Continuar'; var bar = el('div', 'fp-d-progress'), f = el('span'); f.style.width = Math.min(100, st.timeOffset / st.duration * 100).toFixed(1) + '%'; bar.appendChild(f);
+                    label = '▶  Continuar'; if (ws && !ws.list.length) label = ws.done ? 'Nenhuma fonte encontrada' : 'A procurar fontes…'; var bar = el('div', 'fp-d-progress'), f = el('span'); f.style.width = Math.min(100, st.timeOffset / st.duration * 100).toFixed(1) + '%'; bar.appendChild(f);
                     play.appendChild(document.createTextNode(label)); body.appendChild(play); body.appendChild(bar);
-                } else { play.textContent = label; body.appendChild(play); }
+                } else { if (ws && !ws.list.length) label = ws.done ? 'Nenhuma fonte encontrada' : 'A procurar fontes…'; play.textContent = label; body.appendChild(play); }
+                if (ws) { play.disabled = !ws.list.length; play.addEventListener('click', function () { if (ws.list.length) pick(S.ordered(ws.list)[0], id); }); }
             } else {
                 var eps = seriesEpisodes(meta), t = targetEpisode(eps, lib); target = t.v; videoId = t.v ? t.v.id : id; vobj = t.v;
                 label = t.v ? (t.last ? '▶  Continuar ' : '▶  Ver ') + epLabel(t.v) : '▶  Ver';
                 play.textContent = label; play.disabled = !t.v; body.appendChild(play);
             }
-            play.addEventListener('click', function () { openSheet(videoId, vobj); });
+            if (FP.hasNative() || isSeries || epView) play.addEventListener('click', function () { openSheet(videoId, vobj, !FP.hasNative()); });
             if (!FP.hasNative()) {   // no navegador (sem player nativo) mantém-se o segundo botão, como na versão atual
                 var choose = el('button', 'fp-d-choose'); choose.type = 'button';
                 choose.textContent = isSeries && !epView ? (target ? 'Escolher fonte · ' + epLabel(target) : 'Escolher fonte') : 'Escolher fonte';
@@ -186,7 +205,7 @@
             var d = (epView && epView.overview) || ptd || meta.description;
             if (d) { var dp = el('p', 'fp-d-desc' + (expanded ? ' is-open' : ''), d); dp.addEventListener('click', function () { expanded = !expanded; dp.classList.toggle('is-open', expanded); }); body.appendChild(dp); }
             var cast = metaLinks('Cast'), dir = metaLinks('Directors'), genres = metaLinks('Genres');
-            if (genres.length) body.appendChild(line('Géneros', genres.slice(0, 4).map(function (g) { return GENRES[g] || g; }).join(', ')));
+            if (genres.length) body.appendChild(line('Gêneros', genres.slice(0, 4).map(function (g) { return GENRES[g] || g; }).join(', ')));
             if (cast.length) body.appendChild(line('Elenco', cast.slice(0, 4).join(', ')));
             if (dir.length) body.appendChild(line('Direção', dir.slice(0, 2).join(', ')));
             var acts = el('div', 'fp-d-actions'), inLib = FP.store.inLibrary(id);
@@ -254,8 +273,7 @@
             if (urlVideo && m.videos) { var v = m.videos.filter(function (x) { return x.id === urlVideo; })[0]; if (v) openSheet(urlVideo, v); }
         }).catch(function () {
             if (dead) return;
-            var er = el('div', 'fp-empty'); er.appendChild(el('p', null, 'Não foi possível carregar este título.'));
-            var b = el('button', 'fp-btn', 'Tentar de novo'); b.type = 'button'; b.addEventListener('click', FP.router.refresh); er.appendChild(b); holder.appendChild(er);
+            failed = true; draw();   // como na app atual: o esqueleto fica e aparece a mensagem por baixo
         });
         FP.data.ptDesc(id).then(function (d) { if (d && !dead) { ptd = d; draw(); } });
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; draw(); }, function () {});
