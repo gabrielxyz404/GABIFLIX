@@ -1,0 +1,178 @@
+{
+ "phone-A": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": {
+   "hash": "",
+   "auth": true,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "3-depois-goto": {
+   "hash": "#/intro",
+   "auth": false,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "streams",
+    "dismissed_events",
+    "search_history",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "notifications",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 0
+  },
+  "logs": []
+ },
+ "phone-B": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": true,
+  "3-depois-goto": {
+   "hash": "#/intro",
+   "auth": false,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "streams",
+    "dismissed_events",
+    "search_history",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "notifications",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 0
+  },
+  "logs": []
+ },
+ "mac-A": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": {
+   "hash": "",
+   "auth": true,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "3-depois-goto": {
+   "hash": "#/intro",
+   "auth": false,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "streams",
+    "dismissed_events",
+    "search_history",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "notifications",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 0
+  },
+  "logs": []
+ },
+ "mac-B": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": true,
+  "3-depois-goto": {
+   "hash": "#/intro",
+   "auth": false,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "streams",
+    "dismissed_events",
+    "search_history",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "notifications",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 0
+  },
+  "logs": []
+ }
+}
