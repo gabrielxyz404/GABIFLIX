@@ -128,7 +128,7 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 /* ---------- avisos ---------- */
 .fp-toasts { position: fixed; z-index: 20000; top: 6.6rem; right: 0; padding: 0 1rem; display: flex; flex-direction: column; pointer-events: none; }
 @media (min-width: 641px) { .fp-toasts { padding: 0 38.5px; } }
-.fp-toast { pointer-events: auto; display: flex; width: 25rem; max-width: calc(100vw - 2rem); margin-bottom: 1rem; padding: 1rem; border-radius: .75rem; border: 1px solid #f2f2f2; background: #0b0b0b; box-shadow: 0 0 15px rgba(255,255,255,.22); cursor: pointer; }
+.fp-toast { pointer-events: auto; display: flex; width: 25rem; max-width: calc(100vw - 2rem); margin-bottom: 1rem; padding: 1rem; border-radius: .75rem; border: 0.4px solid #f2f2f2; background: #0b0b0b; box-shadow: 0 0 15px rgba(255,255,255,.22); cursor: pointer; }
 .fp-toast-ic, .fp-toast-close { flex: none; width: 2rem; height: 2rem; border-radius: 3px; }
 .fp-toast-ic { background: rgba(255,255,255,.05); color: rgb(220,38,38); }
 .fp-toast-close { opacity: .4; }
