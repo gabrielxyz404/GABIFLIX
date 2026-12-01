@@ -1,0 +1,40 @@
+// Rotas por # (#/ , #/login , #/servico/<id> , #/detail/<tipo>/<id>[/<episódio>]). Cada vista devolve { el, destroy }. A rolagem volta ao sítio ao regressar.
+(function (w) {
+    'use strict';
+    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0;
+
+    function parse() {
+        var h = location.hash.replace(/^#/, '') || '/';
+        var q = h.indexOf('?'), path = q < 0 ? h : h.slice(0, q);
+        return { path: path, parts: path.split('/').filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } }) };
+    }
+    function render() {
+        var r = parse(), key = r.path;
+        if (lastKey) scrolls[lastKey] = w.scrollY;
+        var my = ++token;
+        if (cur && cur.destroy) { try { cur.destroy(); } catch (e) {} }
+        cur = null;
+        var guard = !FP.api.signedIn() && r.parts[0] !== 'login';
+        if (guard) { location.replace('#/login'); return; }
+        if (FP.api.signedIn() && r.parts[0] === 'login') { location.replace('#/'); return; }
+        var view = null;
+        for (var i = 0; i < routes.length && !view; i++) { var m = r.parts[0] === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
+        if (!view) view = routes.filter(function (x) { return x.name === ''; })[0].fn([]);
+        if (my !== token) return;
+        cur = view;
+        mount.replaceChildren(view.el);
+        FP.shell(r.parts[0] || 'home', FP.api.signedIn());
+        lastKey = key;
+        var y = scrolls[key] || 0;
+        w.scrollTo(0, y);
+        if (view.shown) view.shown();
+    }
+    FP.router = {
+        // a rota de nome '' é a Início (a que vale quando o endereço não corresponde a nenhuma)
+        add: function (name, fn) { routes.push({ name: name, fn: fn }); },
+        start: function (el) { mount = el; w.addEventListener('hashchange', render); render(); },
+        go: function (hash) { if (location.hash === hash) render(); else location.hash = hash; },
+        back: function () { if (history.length > 1 && lastKey !== '/') history.back(); else FP.router.go('#/'); },
+        refresh: render
+    };
+})(window);

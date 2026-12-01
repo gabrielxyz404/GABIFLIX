@@ -1,0 +1,116 @@
+name: UI própria etapa 1 (provas, sem publicar)
+
+# Provas da UI própria (pasta ui/): navegador (Chromium e WebKit, celular e Mac) com conta e addons simulados; comparação ecrã a ecrã com a app atual;
+# emulador Android com a UI nova aberta dentro da app real; compilação do app do Mac. NUNCA publica o app (não toca em android.yml nem mac.yml).
+# Dispara ao enviar um branch chamado ui-propria-run-<nome>; os resultados vão para ui-propria-out-<nome>-<trabalho>.
+on:
+  push:
+    branches: ['ui-propria-run-**']
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o site
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          sleep 2; curl -sI http://localhost:8099/ui/index.html | head -1
+      - name: Provas funcionais
+        id: suite
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out
+        run: cd tools/ui-propria-test && python3 suite.py 2>&1 | tee /tmp/suite.log
+      - name: Paridade visual com a app atual
+        if: matrix.motor == 'chromium'
+        continue-on-error: true
+        env:
+          SHOTS: /tmp/out/paridade
+        run: cd tools/ui-propria-test && python3 paridade.py 2>&1 | tee /tmp/paridade.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/suite.log /tmp/paridade.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ui-propria-out-${{ github.ref_name }}-web-${{ matrix.motor }}
+      - name: Resultado
+        if: steps.suite.outcome == 'failure'
+        run: exit 1
+
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK de teste (x86)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/teste.apk
+      - name: Filme de teste
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc >/dev/null
+          bash tools/android-player-test/mk-media.sh /tmp/media
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de celular
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 1800 bash tools/ui-propria-test/emulador.sh /tmp/teste.apk
+      - name: Guardar
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm emulador
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ui-propria-out-${{ github.ref_name }}-emulador
+      - name: Resultado
+        run: '! grep -q FALHA shots/resultado.txt'
+
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o FramePlay.app (só compilar)
+        env:
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: grep -n -E "error:|fatal|No such|cannot find" build.log | head -30
