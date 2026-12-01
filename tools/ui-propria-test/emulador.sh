@@ -8,10 +8,13 @@ UI=tools/android-subs-test/ui.py
 adb install -r "$APK"
 adb shell settings put global hide_error_dialogs 1
 adb shell wm size 1080x2400; adb shell wm density 420
-(cd /tmp/media && nohup python3 -m http.server 8000 >/tmp/media.log 2>&1 &)
-nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 &
-(cd tools/ui-propria-test && nohup python3 mock_server.py 8097 http://10.0.2.2:8000/ok.mp4 >/tmp/mock.log 2>&1 &)
+python3 -m pip install -q pillow 2>&1 | tail -1
+(cd /tmp/media && nohup python3 -m http.server 8000 >/tmp/media.log 2>&1 </dev/null &)
+nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 </dev/null &
+(cd tools/ui-propria-test && nohup python3 mock_server.py 8097 http://10.0.2.2:8000/ok.mp4 >/tmp/mock.log 2>&1 </dev/null &)
+trap 'pkill -f "http.server 80"; pkill -f mock_server.py' EXIT
 sleep 2
+curl -s -XPOST localhost:8097/api/getUser | head -c 80; echo
 snap() { sleep "${2:-1}"; adb exec-out screencap -p > "$OUT/tel-$1.png"; }
 resumed() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity" | tr -d '\r'; }
 R=$OUT/resultado.txt; : > $R
