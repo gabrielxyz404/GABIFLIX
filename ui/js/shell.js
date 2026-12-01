@@ -94,7 +94,9 @@
             b.appendChild(FP.oldIcon(icon === 'clock' ? 'clock' : 'menu_' + icon)); b.appendChild(el('span', 'fp-menu-label', label));
             b.addEventListener('click', function () { closeMenu(); fn(); }); sec.appendChild(b);
         }
-        item(sec1, 'Abrir em modo de ecrã inteiro', 'fs', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, 'menu-fs');
+        var canFs = FP.app === 'mac' || !!document.fullscreenEnabled;
+        if (!canFs) { sec1.style.display = 'none'; sec2.style.borderTop = '0'; }
+        if (canFs) item(sec1, 'Abrir em modo de ecrã inteiro', 'fs', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, 'menu-fs');
         if (FP.app === 'mac') item(sec2, 'Mais Tarde', 'clock', function () { FP.handoff('#/library'); }, 'menu-library');
         item(sec2, 'Definições', 'gear', function () { FP.handoff('#/settings'); }, 'menu-settings');
         item(sec2, 'Addons', 'puzzle', function () { FP.handoff('#/addons'); }, 'menu-addons');
