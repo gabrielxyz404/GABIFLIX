@@ -1,5 +1,7 @@
 /* Catálogo de um serviço: regras copiadas do app atual (gabiflix/home.css) com prefixo fp- */
-html[data-fp-route="servico"] body { background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) fixed; min-height: 100vh; }
+html[data-fp-route="servico"] body { background: none; min-height: 100vh; }
+/* o degradê do serviço ocupa só a janela (não a página inteira); num elemento fixo porque o WebKit estica "background-attachment: fixed" do body */
+html[data-fp-route="servico"] body::after { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)); }
 .fp-svcpage { overflow: hidden; }
 @media (max-width: 700px) { .fp-svcpage { margin: 0 1rem; } }
 .fp-svcpage .fp-ctab { overflow: hidden; }
@@ -496,4 +498,4 @@ html[data-fp-app="mac"] .fp-svcpage .fp-progress { height: 5px; border-radius: 3
 html[data-fp-app="mac"] .fp-svcpage .fp-progress-fill { background: #fff; }
 
 /* navegador: a barra de cima é fixa e o conteúdo rola só por baixo dela (não passa pelo vidro, como no app atual) */
-html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 77px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) fixed; }
+html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 77px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / 100vw 100vh no-repeat; }
