@@ -12,7 +12,7 @@ PROFILES = {"phone": dict(viewport={"width": 412, "height": 915}, user_agent=UA_
 NATIVE_JS = """window.__native=[];window.GabiFlixNative={playSession:function(){window.__native.push({m:'playSession',a:[].slice.call(arguments)})},
  playSessionX:function(){window.__native.push({m:'playSessionX',a:[].slice.call(arguments)})},version:function(){return 5}};"""
 
-def new_ctx(browser, prof, native=True, st=None, sw_block=False):
+def new_ctx(browser, prof, native=True, st=None, sw_block=True):
     kw = dict(PROFILES[prof]); kw["locale"] = "pt-PT"
     if sw_block: kw["service_workers"] = "block"
     ctx = browser.new_context(**kw)
