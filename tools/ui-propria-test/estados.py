@@ -190,10 +190,31 @@ def _(pg, st, new, prof):
     svc_open(pg, st, new, wait=4000); pg.hover(f"{tabsel(new)} >> nth=2"); pg.wait_for_timeout(500)
 @state("hover-poster-servico", profs=["mac", "browser"])
 def _(pg, st, new, prof):
-    svc_open(pg, st, new); pg.hover(".fp-row-track .fp-poster >> nth=3" if new else ".gf-row-track .gf-poster >> nth=3"); pg.wait_for_timeout(500)
+    svc_open(pg, st, new); pg.hover(".fp-row-track .fp-poster >> nth=3" if new else ".gf-row-track .gf-poster >> nth=3"); pg.wait_for_timeout(1500)
+
+RECTS = """(function(){var o=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+while((n=w.nextNode())){var t=n.textContent.trim();if(!t)continue;var r=document.createRange();r.selectNodeContents(n);var b=r.getBoundingClientRect();if(!b.width)continue;o.push({t:t.slice(0,28),x:b.x,y:b.y,w:b.width,h:b.height})}
+document.querySelectorAll('svg,img').forEach(function(e){var b=e.getBoundingClientRect();if(b.width)o.push({t:'<'+e.tagName+'>'+(e.parentElement&&e.parentElement.className&&e.parentElement.className.baseVal===undefined?String(e.parentElement.className).slice(0,18):''),x:b.x,y:b.y,w:b.width,h:b.height})});
+var sc=[];document.querySelectorAll('*').forEach(function(e){if(e.scrollTop)sc.push([e.className.toString().slice(0,20),e.scrollTop])});
+return {sy:window.scrollY,sc:sc,r:o}})()"""
+def dump_rects(pg, rects, new):
+    try: rects[new] = pg.evaluate(RECTS)
+    except Exception as e: rects[new] = None
+def diff_rects(rects, name, prof):
+    a, b = rects.get(False), rects.get(True)
+    if not a or not b: return
+    print(f"  RECTS {name} {prof} scrollY atual/nova: {a['sy']}/{b['sy']} scrollers: {a['sc']} | {b['sc']}")
+    ra, rb = a["r"], b["r"]; k = 0
+    by = {}
+    for e in rb: by.setdefault(e["t"], []).append(e)
+    for e in ra:
+        c = by.get(e["t"]) or []
+        if not c: continue
+        f = c.pop(0); dy = f["y"] - e["y"]; dx = f["x"] - e["x"]
+        if (abs(dy) > float(os.environ.get("RT", ".3")) or abs(dx) > float(os.environ.get("RT", ".3"))) and k < 12: k += 1; print(f"  RECT {e['t']!r:34s} atual y={e['y']:.2f} x={e['x']:.2f} | nova y={f['y']:.2f} x={f['x']:.2f} | dy={dy:+.2f} dx={dx:+.2f}")
 
 def run_one(b, name, prof):
-    sd = STATES[name]; paths = {}; texts = {}
+    sd = STATES[name]; paths = {}; texts = {}; rects = {}
     for new in (False, True):
         ctx, st = new_ctx(b, prof, native=(prof != "browser"))
         if sd["prep"]: sd["prep"](ctx)
@@ -206,6 +227,10 @@ def run_one(b, name, prof):
             print("  erro", "nova" if new else "atual", repr(e)[:160])
         try: pg.add_style_tag(content='.gf-d-sk,.fp-d-sk{animation:none!important}')
         except Exception: pass
+        try: pg.wait_for_function("(function(){var v=innerHeight,w=innerWidth;return [...document.images].every(function(i){var b=i.getBoundingClientRect();if(b.bottom<0||b.top>v||b.right<0||b.left>w||!b.width)return true;return i.complete&&i.naturalWidth>0})})()", timeout=8000)
+        except Exception: print("  imagens por carregar", "nova" if new else "atual")
+        pg.wait_for_timeout(300)
+        dump_rects(pg, rects, new)
         try: texts[new] = pg.evaluate("document.body.innerText")
         except Exception: texts[new] = ''
         p = f"{S}/{name}-{prof}-{'new' if new else 'old'}.png"; pg.screenshot(path=p); paths[new] = p
@@ -215,6 +240,7 @@ def run_one(b, name, prof):
     a, b2 = lines(texts[False]), lines(texts[True])
     only_old = [x for x in a if x not in b2]; only_new = [x for x in b2 if x not in a]
     if only_old or only_new: print("  TEXTO só na atual:", only_old[:6], "| só na nova:", only_new[:6])
+    diff_rects(rects, name, prof)
     pct, sz = compare(paths[False], paths[True], f"{S}/lado-a-lado-{name}-{prof}.png")
     return round(float(pct), 2), sz
 
