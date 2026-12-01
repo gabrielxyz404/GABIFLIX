@@ -111,7 +111,91 @@
         d.classList.add('is-' + r.t); d.appendChild(ctl); return d;
     }
 
+    // ---------- variantes de desenho (?menu=a|b) ----------
+    var META = {
+        interfaceLanguage: ['globe', 'Idioma dos menus e dos textos da aplicação.'], interfaceScale: ['zoom', 'Aumenta ou diminui tudo o que vês no ecrã.'],
+        hideSpoilers: ['eye', 'Esconde as imagens dos episódios que ainda não viste.'], gamepadSupport: ['gamepad', 'Navega pela aplicação com um comando de jogo.'],
+        subtitlesLanguage: ['subs', 'Idioma escolhido por defeito quando há legendas.'], subtitlesSize: ['size', 'Tamanho do texto das legendas.'],
+        subtitlesTextColor: ['palette', 'Cor do texto das legendas.'], subtitlesBackgroundColor: ['layers', 'Fundo atrás do texto das legendas.'],
+        subtitlesOutlineColor: ['outline', 'Contorno à volta das letras.'], assSubtitlesStyling: ['film', 'Usa o estilo original das legendas ASS.'],
+        audioLanguage: ['audio', 'Faixa de áudio escolhida por defeito.'], surroundSound: ['waves', 'Mantém o som surround quando o vídeo o tem.'],
+        seekTimeDuration: ['seek', 'Salto das setas ← e →.'], seekShortTimeDuration: ['seekshort', 'Salto das setas quando carregas em Shift.'],
+        playInBackground: ['bg', 'Continua a reproduzir com a app em segundo plano.'], bingeWatching: ['next', 'Passa ao episódio seguinte sozinho.'],
+        nextVideoNotificationDuration: ['timer', 'Quanto tempo o aviso do próximo vídeo fica no ecrã.'], playerType: ['external', 'Abre os vídeos noutra aplicação.']
+    };
+    function ctl(r) { return r.t === 'toggle' ? toggle(r) : r.t === 'select' ? select(r) : r.t === 'seg' ? seg(r) : color(r); }
+    function accountActions(cls) {
+        var f = document.createDocumentFragment();
+        [['Exportar dados', 'Recebe uma cópia dos dados da tua conta.', 'external'], ['Subscrever calendário', 'Os próximos episódios no teu calendário.', 'timer']].forEach(function (a) {
+            var c = el('button', cls); c.type = 'button'; var ic = el('span', 'fp-sa-ic'); ic.appendChild(FP.line(a[2])); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', a[0])); c.appendChild(el('span', 'fp-sa-d', a[1])); f.appendChild(c);
+        });
+        return f;
+    }
+
+    // A: separadores em pílulas + cartões grandes
+    function buildA() {
+        var page = el('div', 'fp-set fp-sa'), tabs = el('div', 'fp-sa-tabs'), body = el('div', 'fp-sa-body'), cur = null;
+        tabs.setAttribute('role', 'tablist');
+        function show(id) {
+            cur = id; [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            body.replaceChildren();
+            var sec = SECTIONS.filter(function (x) { return x.id === id; })[0];
+            sec.blocks.forEach(function (b) {
+                if (b.type === 'account') {
+                    var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); g.appendChild(accountActions('fp-sa-card fp-sa-act')); body.appendChild(g);
+                } else if (b.type === 'keys') {
+                    var g2 = el('div', 'fp-sa-grid'); KEYS.forEach(function (k) { var c = el('div', 'fp-sa-card'); c.appendChild(el('h3', 'fp-set-h3', k[0])); k[1].forEach(function (r) { var rw = el('div', 'fp-set-row fp-set-keyrow'); rw.appendChild(el('span', 'fp-set-label', r[0])); rw.appendChild(el('kbd', 'fp-set-kbd', r[1])); c.appendChild(rw); }); g2.appendChild(c); }); body.appendChild(g2);
+                } else {
+                    body.appendChild(el('h3', 'fp-sa-h3', b.title));
+                    var grid = el('div', 'fp-sa-grid');
+                    b.rows.forEach(function (r) {
+                        var m = META[r.k] || ['settings', ''], c = el('div', 'fp-sa-card' + (r.t === 'toggle' ? ' is-toggle' : '')), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'); ic.appendChild(FP.line(m[0])); top.appendChild(ic);
+                        if (r.t === 'toggle') top.appendChild(toggle(r)); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', r.label)); c.appendChild(el('div', 'fp-sa-d', m[1]));
+                        if (r.t !== 'toggle') { var cw = el('div', 'fp-sa-ctl'); cw.appendChild(ctl(r)); c.appendChild(cw); }
+                        grid.appendChild(c);
+                    });
+                    body.appendChild(grid);
+                }
+            });
+        }
+        SECTIONS.forEach(function (s) { var t = el('button', 'fp-sa-tab', s.title); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.id = s.id; t.setAttribute('data-fp', 'tab-' + s.id); t.addEventListener('click', function () { show(s.id); }); tabs.appendChild(t); });
+        page.appendChild(tabs); page.appendChild(body); show((/[?&]sec=(\w+)/.exec(location.hash + location.search) || [])[1] || 'conta');
+        return { el: page, destroy: function () {} };
+    }
+
+    // B: largura toda, títulos grandes e pré-visualização das legendas
+    function buildB() {
+        var page = el('div', 'fp-set fp-sb'), off = FP.on('settings', paint), prev, cap;
+        function outline(c) { return [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 2], [0, -2]].map(function (d) { return d[0] + 'px ' + d[1] + 'px 0 ' + css(c); }).join(','); }
+        function paint() {
+            if (!cap) return;
+            var sz = Number(FP.settings.get('subtitlesSize')) || 100, bg = FP.settings.get('subtitlesBackgroundColor');
+            cap.style.color = css(String(FP.settings.get('subtitlesTextColor'))); cap.style.background = css(String(bg)); cap.style.fontSize = (1.05 * sz / 100) + 'rem'; cap.style.textShadow = outline(String(FP.settings.get('subtitlesOutlineColor')));
+        }
+        SECTIONS.forEach(function (s) {
+            var sec = el('section', 'fp-sb-sec'); sec.appendChild(el('h2', 'fp-sb-h2', s.title));
+            s.blocks.forEach(function (b) {
+                if (b.type === 'account') { var c = el('div', 'fp-sb-group'); c.appendChild(account()); c.appendChild(accountActions('fp-sb-row fp-sb-act')); sec.appendChild(c); }
+                else if (b.type === 'keys') KEYS.forEach(function (k) { var g = el('div', 'fp-sb-group'); g.appendChild(el('h3', 'fp-sb-h3', k[0])); k[1].forEach(function (r) { var rw = el('div', 'fp-sb-row'); rw.appendChild(el('span', 'fp-sb-t', r[0])); rw.appendChild(el('kbd', 'fp-set-kbd', r[1])); g.appendChild(rw); }); sec.appendChild(g); });
+                else {
+                    var g3 = el('div', 'fp-sb-group'); g3.appendChild(el('h3', 'fp-sb-h3', b.title));
+                    if (b.title === 'Legendas') { prev = el('div', 'fp-sb-prev'); cap = el('span', 'fp-sb-cap', 'Esta é uma legenda de exemplo'); prev.appendChild(cap); g3.appendChild(prev); }
+                    b.rows.forEach(function (r) {
+                        var rw = el('div', 'fp-sb-row is-' + r.t), tx = el('div', 'fp-sb-tx'); tx.appendChild(el('span', 'fp-sb-t', r.label)); tx.appendChild(el('span', 'fp-sb-d', (META[r.k] || [])[1] || ''));
+                        rw.appendChild(tx); rw.appendChild(ctl(r)); g3.appendChild(rw);
+                    });
+                    sec.appendChild(g3);
+                }
+            });
+            page.appendChild(sec);
+        });
+        paint();
+        return { el: page, destroy: function () { off(); } };
+    }
+
     FP.router.add('settings', function () {
+        if (FP.VAR === 'a') return buildA();
+        if (FP.VAR === 'b') return buildB();
         var page = el('div', 'fp-set'), nav = el('nav', 'fp-set-nav'), body = el('div', 'fp-set-body');
         nav.setAttribute('aria-label', 'Secções das definições');
         var links = {};
