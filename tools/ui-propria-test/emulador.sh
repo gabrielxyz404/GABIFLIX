@@ -32,7 +32,7 @@ resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o pla
 snap 03-player 1
 say "ecra: $(resumed)"
 resumed | grep -q PlayerActivity && say "OK o player nativo abriu" || say "FALHA o player nativo nao abriu"
-sleep 6; adb shell input keyevent BACK; sleep 6
+sleep 6; adb shell input keyevent BACK; sleep 3; resumed | grep -q PlayerActivity && { adb shell input keyevent BACK; sleep 3; }; resumed | grep -q PlayerActivity && { adb shell input keyevent BACK; sleep 3; }; sleep 6
 snap 04-depois-de-voltar 1
 say "ecra depois de voltar: $(resumed)"
 P=$(curl -s localhost:8097/puts); say "gravado na biblioteca: $(echo "$P" | head -c 400)"
