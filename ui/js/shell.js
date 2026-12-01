@@ -91,7 +91,7 @@
         var ICONS = { fs: 'M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8', puzzle: 'M10 4.5a2 2 0 1 1 4 0V6h3a1 1 0 0 1 1 1v3h-1.5a2 2 0 1 0 0 4H18v3a1 1 0 0 1-1 1h-3v-1.5a2 2 0 1 0-4 0V18H7a1 1 0 0 1-1-1v-3h1.5a2 2 0 1 0 0-4H6V7a1 1 0 0 1 1-1h3z', refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4.5v4h-4' };
         function item(sec, label, icon, fn, attr) {
             var b = el('button', 'fp-menu-item'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (attr) b.setAttribute('data-fp', attr);
-            b.appendChild(FP.svg(ICONS[icon], 22)); b.appendChild(el('span', 'fp-menu-label', label));
+            b.appendChild(FP.oldIcon(icon === 'clock' ? 'clock' : 'menu_' + icon)); b.appendChild(el('span', 'fp-menu-label', label));
             b.addEventListener('click', function () { closeMenu(); fn(); }); sec.appendChild(b);
         }
         item(sec1, 'Abrir em modo de ecrã inteiro', 'fs', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, 'menu-fs');
@@ -121,7 +121,7 @@
         bnav = el('nav', 'fp-bnav'); bnav.hidden = true; bnav.setAttribute('aria-label', 'Navegação');
         [['home', 'Início', '#/'], ['clock', 'Mais Tarde', '#/library'], ['search', 'Pesquisar', '#/search']].forEach(function (t) {
             var a = el('a', 'fp-tab' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.setAttribute('data-fp', 'tab-' + t[0]);
-            a.appendChild(icon(t[0], 24)); a.appendChild(el('span', 'fp-tab-label', t[1]));
+            a.appendChild(FP.oldIcon(t[0])); a.appendChild(el('span', 'fp-tab-label', t[1]));
             if (t[2] !== '#/') a.addEventListener('click', function (e) { e.preventDefault(); FP.handoff(t[2]); });
             bnav.appendChild(a);
         });
@@ -131,7 +131,7 @@
             side.className = 'fp-side fp-side-web'; side.setAttribute('aria-label', 'Navegação');
             [['home', 'Início', '#/'], ['clock', 'Mais Tarde', '#/library'], ['search', 'Pesquisar', '#/search'], ['gear', 'Definições', '#/settings']].forEach(function (t) {
                 var a = el('a', 'fp-side-link' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.title = t[1]; a.setAttribute('data-fp', 'side-' + t[0]); a.tabIndex = -1;
-                a.appendChild(icon(t[0], 30.8));
+                a.appendChild(FP.oldIcon(t[0], 30.8));
                 if (t[2] !== '#/') a.addEventListener('click', function (e) { e.preventDefault(); FP.handoff(t[2]); });
                 side.appendChild(a);
             });
