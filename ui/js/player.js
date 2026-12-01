@@ -1,0 +1,77 @@
+// Tocar: entrega o vídeo ao player nativo da app (Mac e telemóvel) pela ponte window.GabiFlixNative, com EXATAMENTE os mesmos dados que a app atual
+// (gabiflix/app.js: launch, streamExtras, saveOne): endereço, tipo, episódio, onde retomar e o JSON com os addons/fonte de reserva/próximo episódio.
+// O progresso volta pelo player em window.gfNativeProgress e é gravado na biblioteca da conta.
+(function (w) {
+    'use strict';
+    var FP = w.FP, SESSION = 'gf-vlc-session', lastLaunch = 0;
+
+    function episodeTitle(meta, videoId) {
+        if (meta.type !== 'series') return '';
+        var p = String(videoId || '').split(':');
+        if (!meta.name || p.length < 3) return '';
+        return meta.name + '  ·  T' + parseInt(p[p.length - 2], 10) + ' E' + parseInt(p[p.length - 1], 10);
+    }
+    // dados para o próximo episódio automático e a fonte de reserva
+    function extras(meta, videoId, stream, addons) {
+        var h = stream.behaviorHints || {}, srcAddon = '', srcBase = stream.addon && stream.addon.base;
+        (addons || []).forEach(function (a) {
+            var b = FP.addons.base(a);
+            if (srcBase && /^https?:/.test(b) && b === srcBase) srcAddon = FP.addons.nameOf(a);
+        });
+        return { bases: FP.addons.streamBases(addons, meta.type, videoId), srcAddon: srcAddon, srcName: String(stream.name || '').replace(/\n/g, ' '),
+            srcTitle: String(stream.description || ''), srcFile: h.filename || '', srcSize: h.videoSize || 0, metaBase: FP.CINEMETA, title: episodeTitle(meta, videoId) };
+    }
+
+    // devolve true se o player nativo abriu; false se não há ponte (navegador) ou a fonte não tem link direto
+    function play(meta, videoId, stream) {
+        var N = w.GabiFlixNative;
+        if (!stream || !/^https?:\/\//i.test(stream.url || '')) return false;
+        if (!N || typeof N.playSession !== 'function') return false;
+        if (Date.now() - lastLaunch < 4000) return true;   // toques repetidos não abrem o player duas vezes
+        lastLaunch = Date.now();
+        var slim = { id: meta.id, type: meta.type, name: meta.name, poster: meta.poster || '' };
+        if (meta.type === 'series' && meta.videos) slim.videos = meta.videos.map(function (v) { return { id: v.id, season: v.season, episode: v.episode, number: v.number, released: v.released }; });
+        FP.ls.setJSON(SESSION, { stream: stream, streamBase: stream.addon && stream.addon.base || null, metaBase: FP.CINEMETA, type: meta.type, id: meta.id, videoId: videoId, at: Date.now(), meta: slim });
+        FP.store.rememberSource(videoId, stream);
+        var start = FP.store.resumeFor(meta.id, videoId);
+        var x = extras(meta, videoId, stream, FP.store.addons);
+        try {
+            if (typeof N.playSessionX === 'function') N.playSessionX(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)), JSON.stringify(x));
+            else N.playSession(stream.url, '[]', String(meta.type || ''), String(videoId || ''), String(Math.round(start || 0)));
+        } catch (e) { return false; }
+        return true;
+    }
+
+    // ---------- progresso que volta do player ----------
+    var queue = [], saving = false;
+    function pump() {
+        if (saving || !queue.length) return;
+        var q = queue.shift(), s = FP.ls.getJSON(SESSION, null);
+        if (!s || !s.meta || !(q.time > 0)) { pump(); return; }
+        var videoId = s.videoId;
+        if (q.videoId && q.videoId !== s.videoId) videoId = q.videoId;                     // o player passou para outro episódio sozinho
+        else if (q.mediaUrl && s.stream && s.stream.url && s.stream.url !== q.mediaUrl && !q.videoId) { pump(); return; }   // tem de ser o mesmo vídeo
+        var time = q.time;
+        if (q.ended && q.length > 0) time = q.length;
+        saving = true;
+        FP.store.saveProgress(s.meta, videoId, time, q.length || 0, !!q.ended).catch(function () {}).then(function () {
+            if (!queue.length) FP.ls.del(SESSION);
+            saving = false;
+            FP.emit('library');
+            pump();
+        });
+    }
+    w.gfNativeProgress = function (time, length, ended, mediaUrl, videoId) {
+        queue.push({ time: time, length: length, ended: ended, mediaUrl: mediaUrl, videoId: videoId || '' });
+        pump();
+    };
+    // o player fechou sem fonte igual no episódio seguinte: abre a janela de fontes dele
+    w.gfOpenEpisodeSources = function (videoId) {
+        var s = FP.ls.getJSON(SESSION, null), p = String(videoId || '').split(':');
+        var id = s && s.id || p[0];
+        if (id && videoId) location.hash = '#/detail/series/' + encodeURIComponent(id) + '/' + encodeURIComponent(videoId);
+    };
+    w.gfRefreshContinue = function () { FP.emit('library'); };
+
+    FP.player = { play: play, extras: extras, episodeTitle: episodeTitle };
+})(window);
