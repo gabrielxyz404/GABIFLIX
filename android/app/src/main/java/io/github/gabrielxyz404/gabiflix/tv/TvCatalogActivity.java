@@ -52,7 +52,6 @@ public class TvCatalogActivity extends TvBase {
     private int spotTok;
     private ImageView spotLogo;
     private boolean compact;                      // dentro das fileiras: os botões somem e a área encolhe
-    private boolean initialFocusDone;
     private final Map<String, String> descCache = new HashMap<>(), genreCache = new HashMap<>();
     private int logoW, logoH;
 
@@ -114,14 +113,16 @@ public class TvCatalogActivity extends TvBase {
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(0xFF000000);
         int bw = Math.round(getResources().getDisplayMetrics().widthPixels * 0.65f);
+        FrameLayout artBox = new FrameLayout(this); // os dois fundos ficam juntos aqui: o Z deles só ordena dentro desta caixa
         spotBg = new ImageView(this);
         spotBg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         spotBg.setAlpha(0f);
-        stage.addView(spotBg, new FrameLayout.LayoutParams(bw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        artBox.addView(spotBg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         spotBg2 = new ImageView(this);
         spotBg2.setScaleType(ImageView.ScaleType.CENTER_CROP);
         spotBg2.setAlpha(0f);
-        stage.addView(spotBg2, new FrameLayout.LayoutParams(bw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        artBox.addView(spotBg2, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        stage.addView(artBox, new FrameLayout.LayoutParams(bw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
         View fade = new View(this);
         fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF000000, 0xF2000000, 0xB3000000, 0x4D000000, 0x26000000}));
         stage.addView(fade, new FrameLayout.LayoutParams(bw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
@@ -136,7 +137,7 @@ public class TvCatalogActivity extends TvBase {
             if (newF == spotPlay || newF == spotMore || tabViews.contains(newF)) { spotMode(false); spotlight(featured, false); }
         });
         selectTab(0);
-        focusLater(tabViews.get(0));
+        focusLater(spotPlay); // entra com o foco no "Ver"
     }
 
     /** ponto na cor do serviço por baixo da aba ativa */
@@ -759,11 +760,6 @@ public class TvCatalogActivity extends TvBase {
                     featured = pick.metas.get(0);
                     if (!compact) spotlight(featured, true);
                     prefetchSpot(pick.metas, 0, 3);
-                    if (!initialFocusDone && tab == 0) { // entra com o foco no "Ver"
-                        initialFocusDone = true;
-                        View cf = getCurrentFocus();
-                        if (cf == null || cf == tabViews.get(0)) spotPlay.requestFocus();
-                    }
                 }
             }
             // ainda não entrou nas fileiras: fica sempre no topo (o que carrega depois não empurra a tela)
