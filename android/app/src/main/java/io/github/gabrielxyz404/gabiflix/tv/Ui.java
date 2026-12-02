@@ -63,6 +63,46 @@ final class Ui {
         return s;
     }
 
+    /** realce: anel na cor (e um halo mais claro por dentro), só quando selecionado */
+    static Drawable focusRing(Context c, float radiusDp, int color) {
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable halo = new GradientDrawable(); halo.setColor(Color.TRANSPARENT); halo.setCornerRadius(dp(c, radiusDp)); halo.setStroke(dp(c, 7), (color & 0x00FFFFFF) | 0x4D000000);
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(c, radiusDp)); ring.setStroke(dp(c, 3), color);
+        s.addState(new int[]{android.R.attr.state_focused}, new android.graphics.drawable.LayerDrawable(new Drawable[]{halo, ring}));
+        s.addState(new int[]{}, new GradientDrawable());
+        return s;
+    }
+
+    /** cor de apoio de cada serviço (Globoplay tem degradê: amarelo para laranja) */
+    static int accent2(String id, int accent) { return "globoplay".equals(id) ? 0xFFFF6A1F : accent; }
+
+    /** mancha de luz suave (degradê radial), de graça para a placa de vídeo: faz de "brilho" de fundo */
+    static GradientDrawable glow(int color, int alpha, float radiusPx) {
+        GradientDrawable g = new GradientDrawable();
+        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        g.setGradientRadius(radiusPx);
+        g.setGradientCenter(0.5f, 0.5f);
+        g.setColors(new int[]{(color & 0x00FFFFFF) | (alpha << 24), (color & 0x00FFFFFF)});
+        return g;
+    }
+
+    /** botão de vidro (Ver / Mais informações): escuro translúcido com borda fina; selecionado fica na cor do serviço */
+    static TextView glass(Context c, String label, int accent, boolean primary) {
+        TextView t = text(c, label, 17, true, Color.WHITE);
+        TvHomeActivity.outfit(t, 600);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(dp(c, 24), dp(c, 11), dp(c, 24), dp(c, 11));
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable on = round(accent, dp(c, 26)); on.setStroke(dp(c, 2), 0xFFFFFFFF);
+        GradientDrawable off = round(primary ? 0x8C1A1A22 : 0x661A1A22, dp(c, 26)); off.setStroke(dp(c, 1), 0x40FFFFFF);
+        s.addState(new int[]{android.R.attr.state_focused}, on);
+        s.addState(new int[]{}, off);
+        t.setBackground(s);
+        t.setFocusable(true);
+        t.setClickable(true);
+        return t;
+    }
+
     /** botão de texto com fundo sólido (fica mais claro e com borda branca quando selecionado) */
     static TextView button(Context c, String label, int bg, int fg) {
         TextView b = text(c, label, 17, true, fg);

@@ -43,7 +43,15 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     LongPress longPress;
     private final int w, h;
 
+    int accent;              // cor do anel de seleção (0 = branco)
+    float focusScale;        // 0 = o de sempre
+    boolean bigNum;          // numeral grande (Top 10 do modelo Spotlight)
+
     PosterAdapter(int wDp, int hDp) { w = wDp; h = hDp; setHasStableIds(false); }
+
+    float scaleFor() { return focusScale > 0 ? focusScale : (expandable ? 1.04f : 1.07f); }
+
+    @Override public int getItemViewType(int position) { return bigNum ? 1 : 0; }
 
     void set(List<JSONObject> list) {
         items.clear();
@@ -63,6 +71,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         ValueAnimator anim;
         Runnable pending;
         boolean expanded;
+        PosterAdapter a;     // o adaptador a que está ligado AGORA (o pool de vistas é partilhado entre fileiras)
         H(FrameLayout p, TextView n, View b, View f) { super(p); poster = p; num = n; bar = b; fill = f; }
     }
 
@@ -74,12 +83,12 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         int m = Ui.dp(c, 7);
         lp.setMargins(m, m, m, m);
         p.setLayoutParams(lp);
-        TextView num = Ui.text(c, "", 15, true, Ui.TEXT);
+        TextView num = bigNum ? new OutlineText(c, accent != 0 ? accent : 0xFFFFFFFF) : Ui.text(c, "", 15, true, Ui.TEXT);
         num.setGravity(Gravity.CENTER);
-        num.setBackground(Ui.round(0xE6000000, Ui.dp(c, 6)));
-        num.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4));
+        if (!bigNum) { num.setBackground(Ui.round(0xE6000000, Ui.dp(c, 6))); num.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4)); }
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         nl.setMargins(Ui.dp(c, 6), Ui.dp(c, 6), 0, 0);
+        if (bigNum) { nl.gravity = Gravity.BOTTOM | Gravity.START; nl.setMargins(0, 0, 0, Ui.dp(c, 2)); }
         p.addView(num, nl);
         View bar = new View(c);
         bar.setBackgroundColor(0x99000000);
@@ -99,7 +108,18 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         lab.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
         lab.setVisibility(View.GONE);
         p.addView(lab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        if (accent != 0) p.setForeground(Ui.focusRing(c, 8, accent));
+        if (bigNum) { // numeral grande contornado ao lado do pôster (Top 10 do Spotlight)
+            lp.width = Ui.dp(c, w + 62);
+            p.setLayoutParams(lp);
+            p.setBackground(null); p.setClipToOutline(false); p.setForeground(null);
+            for (int k = 0; k < 2; k++) ((FrameLayout.LayoutParams) p.getChildAt(k).getLayoutParams()).leftMargin = Ui.dp(c, 62);
+            View im = p.getChildAt(1);
+            im.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 8))); im.setClipToOutline(true);
+            im.setForeground(Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF)); im.setDuplicateParentStateEnabled(true);
+        }
         H holder = new H(p, num, bar, fill);
+        holder.a = this;
         holder.label = lab;
         holder.name = (TextView) p.getChildAt(0);
         holder.img = (ImageView) p.getChildAt(1);
@@ -128,17 +148,17 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         p.addView(banner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         holder.banner = banner; holder.bannerImg = bimg; holder.logoImg = logo; holder.bannerTitle = bt;
         p.setOnFocusChangeListener((x, has) -> {
-            float sc = has ? (expandable ? 1.04f : 1.07f) : 1f;
+            float sc = has ? holder.a.scaleFor() : 1f;
             x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             int pos = holder.getBindingAdapterPosition();
-            if (pos < 0 || pos >= items.size()) return;
-            if (expandable) setExpanded(holder, items.get(pos), has);
-            if (onFocusItem != null) onFocusItem.on(items.get(pos), pos, has);
+            if (pos < 0 || pos >= holder.a.items.size()) return;
+            if (holder.a.expandable) holder.a.setExpanded(holder, holder.a.items.get(pos), has);
+            if (holder.a.onFocusItem != null) holder.a.onFocusItem.on(holder.a.items.get(pos), pos, has);
         });
         p.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
-            if (pos < 0 || pos >= items.size()) return;
-            if (opener != null) opener.on(items.get(pos)); else open((Activity) c, items.get(pos));
+            if (pos < 0 || pos >= holder.a.items.size()) return;
+            if (holder.a.opener != null) holder.a.opener.on(holder.a.items.get(pos)); else open((Activity) c, holder.a.items.get(pos));
         });
         // segurar OK (meio segundo) (ou o botão ☰) num "Continuar assistindo": opção de remover
         p.setLongClickable(false);
@@ -146,9 +166,9 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         final Runnable[] timer = {null};
         p.setOnKeyListener((v, code, ev) -> {
             int pos = holder.getBindingAdapterPosition();
-            boolean can = longPress != null && pos >= 0 && pos < items.size();
+            boolean can = holder.a.longPress != null && pos >= 0 && pos < holder.a.items.size();
             if (code == android.view.KeyEvent.KEYCODE_MENU) {
-                if (can && ev.getAction() == android.view.KeyEvent.ACTION_UP) longPress.on(items.get(pos), pos);
+                if (can && ev.getAction() == android.view.KeyEvent.ACTION_UP) holder.a.longPress.on(holder.a.items.get(pos), pos);
                 return can;
             }
             if (code != android.view.KeyEvent.KEYCODE_DPAD_CENTER && code != android.view.KeyEvent.KEYCODE_ENTER) return false;
@@ -158,7 +178,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                     held[0] = true;
                     if (timer[0] != null) { v.removeCallbacks(timer[0]); timer[0] = null; }
                     v.setPressed(false);
-                    longPress.on(items.get(pos), pos);
+                    holder.a.longPress.on(holder.a.items.get(pos), pos);
                     return true;
                 }
                 if (ev.getRepeatCount() > 0) {
@@ -167,7 +187,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                         held[0] = true;
                         if (timer[0] != null) { v.removeCallbacks(timer[0]); timer[0] = null; }
                         v.setPressed(false);
-                        longPress.on(items.get(pos), pos);
+                        holder.a.longPress.on(holder.a.items.get(pos), pos);
                     }
                     return true;
                 }
@@ -176,10 +196,10 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                     // relógio próprio: exatamente 2 s depois de apertar, se ainda estiver apertado
                     timer[0] = () -> {
                         int p2 = holder.getBindingAdapterPosition();
-                        if (longPress == null || p2 < 0 || p2 >= items.size()) return;
+                        if (holder.a.longPress == null || p2 < 0 || p2 >= holder.a.items.size()) return;
                         held[0] = true;
                         v.setPressed(false);
-                        longPress.on(items.get(p2), p2);
+                        holder.a.longPress.on(holder.a.items.get(p2), p2);
                     };
                     v.postDelayed(timer[0], 450);
                 }
@@ -196,7 +216,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     public void onBindViewHolder(@NonNull H holder, int position) {
         JSONObject m = items.get(position);
         resetBanner(holder);
-        float sc = holder.poster.hasFocus() ? (expandable ? 1.04f : 1.07f) : 1f; // reaproveitado: tira o realce que ficou
+        holder.a = this;
+        float sc = holder.poster.hasFocus() ? scaleFor() : 1f; // reaproveitado: tira o realce que ficou
         holder.poster.setScaleX(sc);
         holder.poster.setScaleY(sc);
         Ui.bindPoster(holder.poster, m);
@@ -339,6 +360,27 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             };
             s.setTargetPosition(position);
             startSmoothScroll(s);
+        }
+    }
+
+    /** numeral grande só com contorno (sem preenchimento): Top 10 do modelo Spotlight */
+    static final class OutlineText extends TextView {
+        private final int stroke;
+        OutlineText(Context c, int stroke) {
+            super(c);
+            this.stroke = stroke;
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 84);
+            setTypeface(TvHomeActivity.font(c, 800));
+            setIncludeFontPadding(false);
+            setTextColor(stroke);
+        }
+        @Override protected void onDraw(android.graphics.Canvas cv) {
+            android.text.TextPaint tp = getPaint();
+            tp.setStyle(android.graphics.Paint.Style.STROKE);
+            tp.setStrokeWidth(Ui.dp(getContext(), 3));
+            tp.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            super.onDraw(cv);
+            tp.setStyle(android.graphics.Paint.Style.FILL);
         }
     }
 

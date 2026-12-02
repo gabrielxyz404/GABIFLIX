@@ -34,7 +34,7 @@ public class TvHomeActivity extends TvBase {
     private static final int BG = 0xFF07070A;
     private static final int N = Services.ALL.size();
 
-    private View accountBtn;
+    private TvTopBar.Sidebar sidebar;       // opção C dos botões do topo
     private RecyclerView list;
     private ImageView heroImg;
     private TextView heroTag, heroTitle, heroText;
@@ -129,21 +129,39 @@ public class TvHomeActivity extends TvBase {
         TextView home = Ui.text(this, "FramePlay", 22, true, Ui.TEXT);
         outfit(home, 700);
         top.addView(home, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        View later = iconButton("later", "Mais Tarde");
-        later.setId(View.generateViewId());
-        later.setNextFocusLeftId(later.getId()); // à esquerda do primeiro ícone não salta para os cartões
-        later.setOnClickListener(v -> startActivity(new Intent(this, TvSearchActivity.class).putExtra("library", true)));
-        top.addView(later);
-        View search = iconButton("search", "Pesquisar");
-        search.setOnClickListener(v -> startActivity(new Intent(this, TvSearchActivity.class)));
-        top.addView(search);
-        View update = iconButton("refresh", "Atualizar");
-        update.setOnClickListener(v -> { Updater.run(this); prefetchSoon(); });
-        top.addView(update);
-        accountBtn = iconButton("account", "Conta");
-        accountBtn.setOnClickListener(v -> onAccount());
-        top.addView(accountBtn);
-        for (View v : new View[]{later, search, update, accountBtn}) { // para baixo, o foco volta ao serviço onde estava
+        final TvTopBar.Acoes acts = new TvTopBar.Acoes() {
+            @Override public void later() { startActivity(new Intent(TvHomeActivity.this, TvSearchActivity.class).putExtra("library", true)); }
+            @Override public void search() { startActivity(new Intent(TvHomeActivity.this, TvSearchActivity.class)); }
+            @Override public void update() { Updater.run(TvHomeActivity.this); prefetchSoon(); }
+            @Override public void account() { onAccount(); }
+        };
+        String bt = Dbg.botoes(this);
+        java.util.List<View> topBtns = new java.util.ArrayList<>();
+        if (bt.equals("B")) {
+            View menu = TvTopBar.menuButton(this);
+            menu.setOnClickListener(v -> TvTopBar.openPanel(this, acts));
+            top.addView(menu);
+            topBtns.add(menu);
+        } else if (!bt.equals("C")) {
+            String[][] defs = {{"later", "Mais Tarde"}, {"search", "Pesquisar"}, {"refresh", "Atualizar"}, {"account", "Perfil"}};
+            Runnable[] runs = {acts::later, acts::search, acts::update, acts::account};
+            for (int i = 0; i < defs.length; i++) {
+                View v = TvTopBar.pill(this, defs[i][0], defs[i][1]);
+                final Runnable r = runs[i];
+                v.setOnClickListener(x -> r.run());
+                top.addView(v);
+                topBtns.add(v);
+            }
+        }
+        if (!topBtns.isEmpty()) {
+            View first = topBtns.get(0);
+            first.setId(View.generateViewId());
+            first.setNextFocusLeftId(first.getId()); // à esquerda do primeiro ícone não salta para os cartões
+            View last = topBtns.get(topBtns.size() - 1);
+            last.setId(View.generateViewId());
+            last.setNextFocusRightId(last.getId());
+        }
+        for (View v : topBtns) { // para baixo, o foco volta ao serviço onde estava
             v.setOnKeyListener((x, code, ev) -> {
                 if (code == KeyEvent.KEYCODE_DPAD_DOWN && ev.getAction() == KeyEvent.ACTION_DOWN) { focusCard(lastFocused, 0); return true; }
                 return false;
@@ -233,7 +251,16 @@ public class TvHomeActivity extends TvBase {
         contList.setAdapter(contAdapter);
         contBox.addView(contList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(contBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        setContentView(root);
+        if (bt.equals("C")) {
+            root.setPadding(Ui.dp(this, 68), 0, 0, 0);
+            FrameLayout stage = new FrameLayout(this);
+            stage.setBackgroundColor(BG);
+            stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            sidebar = new TvTopBar.Sidebar(this, acts, () -> focusCard(lastFocused, 0));
+            sidebar.onLeaveRight = () -> focusCard(lastFocused, 0);
+            stage.addView(sidebar.bar, sidebar.params());
+            setContentView(stage);
+        } else setContentView(root);
         showHero(0, true);
         focusCard(0, 0);
         prefetch();
@@ -598,7 +625,7 @@ public class TvHomeActivity extends TvBase {
                 if (p >= 0) contFocus = p;
                 if (k == KeyEvent.KEYCODE_DPAD_UP) { focusCard(lastFocused, 0); return true; }
                 if (k == KeyEvent.KEYCODE_DPAD_DOWN) return true;
-                if (k == KeyEvent.KEYCODE_DPAD_LEFT && p == 0) return true;
+                if (k == KeyEvent.KEYCODE_DPAD_LEFT && p == 0) { if (sidebar != null) sidebar.focusFirst(); return true; }
                 if (k == KeyEvent.KEYCODE_DPAD_RIGHT && p == contAdapter.getItemCount() - 1) return true;
             } else if (f != null && f.getParent() == list) {
                 if (k == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -608,6 +635,12 @@ public class TvHomeActivity extends TvBase {
             }
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (sidebar != null && sidebar.hasFocus()) { focusCard(lastFocused, 0); return; }
+        super.onBackPressed();
     }
 
     @Override
@@ -674,6 +707,7 @@ public class TvHomeActivity extends TvBase {
             f.setOnKeyListener((v, code, ev) -> {
                 if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
                 int p = h.getBindingAdapterPosition();
+                if (code == KeyEvent.KEYCODE_DPAD_LEFT && p == 0 && sidebar != null) { sidebar.focusFirst(); return true; }
                 return (code == KeyEvent.KEYCODE_DPAD_LEFT && p == 0) || (code == KeyEvent.KEYCODE_DPAD_RIGHT && p == N - 1);
             });
             f.setOnClickListener(v -> {
@@ -718,40 +752,6 @@ public class TvHomeActivity extends TvBase {
             if (android.os.Build.VERSION.SDK_INT >= 28) return android.graphics.Typeface.create(t, weight, false);
             return android.graphics.Typeface.create(t, weight >= 700 ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         } catch (Exception e) { return weight >= 700 ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT; }
-    }
-
-    /** botão redondo só com ícone (o nome aparece por baixo quando selecionado) */
-    private View iconButton(String icon, String label) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        FrameLayout circle = new FrameLayout(this);
-        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
-        GradientDrawable on = new GradientDrawable(); on.setShape(GradientDrawable.OVAL); on.setColor(0xFFFFFFFF);
-        GradientDrawable off = new GradientDrawable(); off.setShape(GradientDrawable.OVAL); off.setColor(0x33FFFFFF);
-        bg.addState(new int[]{android.R.attr.state_focused}, on);
-        bg.addState(new int[]{}, off);
-        box.setFocusable(true);
-        box.setClickable(true);
-        circle.setBackground(bg);
-        circle.setDuplicateParentStateEnabled(true);
-        ServiceIcon ic = new ServiceIcon(this);
-        ic.set(icon, 0xFFFFFFFF);
-        FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26), Gravity.CENTER);
-        circle.addView(ic, il);
-        box.addView(circle, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
-        TextView t = Ui.text(this, label, 12, true, Ui.TEXT);
-        t.setVisibility(View.INVISIBLE);
-        t.setPadding(0, Ui.dp(this, 4), 0, 0);
-        box.addView(t);
-        box.setOnFocusChangeListener((v, has) -> {
-            ic.set(icon, has ? 0xFF000000 : 0xFFFFFFFF);
-            t.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
-            v.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(160).start();
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 76), ViewGroup.LayoutParams.WRAP_CONTENT);
-        box.setLayoutParams(lp);
-        return box;
     }
 
     private void onAccount() {

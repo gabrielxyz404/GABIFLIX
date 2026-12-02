@@ -129,6 +129,25 @@ class ServiceIcon extends View {
                 p.addRoundRect(new RectF(18, 58, 82, 92), new float[]{30, 30, 30, 30, 6, 6, 6, 6}, Path.Direction.CW);
                 c.drawPath(p, fill);
                 break;
+            case "home":
+                p.moveTo(14, 48); p.lineTo(50, 16); p.lineTo(86, 48); p.lineTo(86, 54); p.lineTo(78, 54); p.lineTo(78, 84); p.lineTo(22, 84); p.lineTo(22, 54); p.lineTo(14, 54); p.close();
+                p.setFillType(Path.FillType.EVEN_ODD);
+                p.addRoundRect(new RectF(42, 58, 58, 84), 3, 3, Path.Direction.CW);
+                c.drawPath(p, fill);
+                break;
+            case "menu":
+                line.setStrokeWidth(9);
+                c.drawLine(18, 28, 82, 28, line); c.drawLine(18, 50, 82, 50, line); c.drawLine(18, 72, 82, 72, line);
+                break;
+            case "gear":
+                line.setStrokeWidth(8);
+                c.drawCircle(50, 50, 16, line);
+                for (int i = 0; i < 8; i++) { double a = Math.toRadians(i * 45); c.drawLine(50 + (float) Math.cos(a) * 28, 50 + (float) Math.sin(a) * 28, 50 + (float) Math.cos(a) * 40, 50 + (float) Math.sin(a) * 40, line); }
+                break;
+            case "puzzle": // addons: dois blocos
+                c.drawRoundRect(new RectF(14, 14, 46, 46), 8, 8, fill); c.drawRoundRect(new RectF(54, 14, 86, 46), 8, 8, fill);
+                c.drawRoundRect(new RectF(14, 54, 46, 86), 8, 8, fill); line.setStrokeWidth(8); c.drawRoundRect(new RectF(58, 58, 82, 82), 8, 8, line);
+                break;
             case "later": // relógio (como o "Mais Tarde" do celular)
                 line.setStrokeWidth(8);
                 c.drawCircle(50, 50, 36, line);

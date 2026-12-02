@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  BASE_SHA: 324cf2b1
+  BASE_SHA: 324cf2b18b052ae91bdc871f18558ace4265f747
 
 jobs:
   apks:
@@ -37,9 +37,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p apks
-          python3 novo/tools/tv-bugs-teste/gancho_base.py base
-          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -5
-          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+          if [[ "${{ github.ref_name }}" != *modelos* ]]; then
+            python3 novo/tools/tv-bugs-teste/gancho_base.py base
+            gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -5
+            cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+          fi
           gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tail -20
           cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
           ls -la apks
@@ -75,15 +77,11 @@ jobs:
           heap-size: 512M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            mkdir -p out
-            python3 novo/tools/tv-bugs-teste/percurso.py apks/base.apk antes out 1 2>&1 | tee out/log-antes.txt
-            python3 novo/tools/tv-bugs-teste/percurso.py apks/novo.apk depois out 1 2>&1 | tee out/log-depois.txt
-            bash novo/tools/tv-bugs-teste/extra.sh apks/novo.apk out 2>&1 | tee out/log-extra.txt || true
+          script: bash novo/tools/tv-bugs-teste/rodar.sh ${{ github.ref_name }}
       - name: Guardar
         if: always()
         run: |
           cd out || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm medicoes
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-bugs-out-tv
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-bugs-out-${{ github.ref_name }}
