@@ -49,5 +49,6 @@ for m in MODELOS:
         key('DPAD_DOWN'); time.sleep(1.5)
         key('DPAD_RIGHT'); time.sleep(2.5)
         shot(f'modelo{m}-{nome}-outra-fila')
+open(f'{out}/crash.txt','wb').write(sh('logcat','-d','-b','crash'))
 sh('shell', 'am', 'force-stop', PKG)
 print(sh('logcat', '-d', '-v', 'epoch', '*:E').decode('utf8', 'ignore')[-3000:])

@@ -21,8 +21,12 @@ final class TvImages {
     /** Limites fixos para o Fire TV Stick 4K Max (2 GB, o app com pouco mais de 200 MB de heap): 24 MB de imagens decodificadas em memória, 16 MB de reserva de bitmaps. */
     static final int MEM_CACHE_BYTES = 24 * 1024 * 1024, POOL_BYTES = 16 * 1024 * 1024;
 
-    /** chamar antes do primeiro uso do Glide; se o Glide já estiver pronto não faz nada */
-    static void init(Context c) {
+    private static boolean started;
+
+    /** uma só vez por processo, antes do primeiro uso do Glide (Glide.init desmonta o Glide existente: repetir recicla os bitmaps que ainda estão na tela) */
+    static synchronized void init(Context c) {
+        if (started) return;
+        started = true;
         try {
             Glide.init(c.getApplicationContext(), new GlideBuilder()
                     .setMemoryCache(new LruResourceCache(MEM_CACHE_BYTES)).setBitmapPool(new LruBitmapPool(POOL_BYTES)));

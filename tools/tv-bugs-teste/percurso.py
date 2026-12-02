@@ -135,5 +135,6 @@ shot(f'banner-{rot}-aberto')
 
 fatais = [l for l in sh('logcat', '-d', '-v', 'epoch').decode('utf8', 'ignore').splitlines() if re.search(r'FATAL EXCEPTION|Fatal signal|ANR in|am_crash|am_anr', l)]
 res['fatais'] = fatais[:20]
+open(f'{out}/crash-{rot}.txt','wb').write(sh('logcat','-d','-b','crash'))
 json.dump(res, open(f'{out}/resultado-{rot}.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(dict(gfx=res['gfx'], mem=res['mem'], bannerMs=res['bannerMs'], fatais=len(fatais)), ensure_ascii=False, indent=1))
