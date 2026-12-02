@@ -121,34 +121,17 @@
         var fs = el('button', 'fp-top-btn fp-top-fs'); fs.type = 'button'; fs.setAttribute('aria-label', 'Ecrã inteiro'); fs.title = 'Ecrã inteiro'; fs.appendChild(icon('fs', 24)); fs.addEventListener('click', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
         var menu = el('button', 'fp-top-btn fp-top-menu'); menu.type = 'button'; menu.setAttribute('aria-label', 'Menu'); menu.setAttribute('aria-expanded', 'false'); menu.appendChild(el('i', 'fp-burger'));
         menuPop = el('div', 'fp-menu'); menuPop.hidden = true; menuPop.setAttribute('role', 'menu');
-        // cabeçalho do menu: avatar, e-mail (ou "Utilizador anónimo") e Terminar sessão (ou Iniciar sessão)
-        var ui = el('div', 'fp-menu-user'), av = el('div', 'fp-menu-avatar'), det = el('div', 'fp-menu-details'), mail = el('div', 'fp-menu-mail'), who = el('div', 'fp-menu-logout');
-        det.appendChild(mail); det.appendChild(who); ui.appendChild(av); ui.appendChild(det); menuPop.appendChild(ui);
-        who.addEventListener('click', function () { closeMenu(); if (FP.api.signedIn()) { FP.api.logout(); FP.store.lib = null; FP.store.addons = null; } FP.router.go('#/login'); });
-        who.setAttribute('role', 'menuitem'); who.textContent = ''; who.tabIndex = 0; who.setAttribute('data-fp', 'logout');
-        who.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); who.click(); } });
-        var sec1 = el('div', 'fp-menu-sec'), sec2 = el('div', 'fp-menu-sec'); menuPop.appendChild(sec1); menuPop.appendChild(sec2);
-        var ICONS = { fs: 'M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8', puzzle: 'M10 4.5a2 2 0 1 1 4 0V6h3a1 1 0 0 1 1 1v3h-1.5a2 2 0 1 0 0 4H18v3a1 1 0 0 1-1 1h-3v-1.5a2 2 0 1 0-4 0V18H7a1 1 0 0 1-1-1v-3h1.5a2 2 0 1 0 0-4H6V7a1 1 0 0 1 1-1h3z', refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4.5v4h-4' };
-        function item(sec, label, icon, fn, attr) {
-            var b = el('button', 'fp-menu-item'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (attr) b.setAttribute('data-fp', attr);
-            var ic = el('span', 'fp-mi-ic'); ic.appendChild(FP.line(icon)); b.appendChild(ic); b.appendChild(el('span', 'fp-menu-label', label)); var go = FP.line('go'); go.setAttribute('class', 'fp-mi-go'); b.appendChild(go);
-            b.addEventListener('click', function () { closeMenu(); fn(); }); sec.appendChild(b);
-        }
-        sec1.style.display = 'none';
-        if (FP.app === 'mac') item(sec2, 'Mais Tarde', 'clock', function () { FP.handoff('#/library'); }, 'menu-library');
-        item(sec2, 'Definições', 'settings', function () { FP.router.go('#/settings'); }, 'menu-settings');
-        item(sec2, 'Addons', 'addons', function () { FP.handoff('#/addons'); }, 'menu-addons');
-        item(sec2, 'Atualizar', 'refresh', function () { FP.update(); }, 'menu-update');
-        function closeMenu() { top.classList.remove('is-menu-open'); menuPop.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.classList.remove('is-open'); document.removeEventListener('click', away, true); }
-        function away(e) { if (!menuPop.contains(e.target) && !menu.contains(e.target)) closeMenu(); }
+        function closeMenu() { top.classList.remove('is-menu-open'); menuPop.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.classList.remove('is-open'); document.removeEventListener('click', away, true); document.removeEventListener('keydown', onKey, true); }
+        // toque/clique fora fecha o menu sem accionar o que estava por baixo
+        function away(e) { if (!menuPop.contains(e.target) && !menu.contains(e.target)) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }
+        function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); try { menu.focus(); } catch (er) {} } }
+        FP.closeMenu = function () { if (menuPop.hidden) return false; closeMenu(); return true; };
         w.addEventListener('hashchange', closeMenu);
-        menu.addEventListener('click', function () {
+        menu.addEventListener('click', function (e) {
             if (!menuPop.hidden) { closeMenu(); return; }
-            var si = FP.api.signedIn();
-            mail.textContent = si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'; who.replaceChildren(FP.line('logout'), document.createTextNode(si ? 'Terminar sessão' : 'Iniciar sessão'));
-            av.classList.toggle('is-anon', !si);
-            if (FP.VAR) FP.menuV(FP.VAR, menuPop, closeMenu);
-            top.classList.add('is-menu-open'); menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true);
+            FP.menuV(menuPop, closeMenu);
+            top.classList.add('is-menu-open'); menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true); document.addEventListener('keydown', onKey, true);
+            if (e.detail === 0) { var f = menuPop.querySelector('[role=menuitem]'); if (f) f.focus(); }
         });
         top.appendChild(backBtn); top.appendChild(logoBox); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
         // Início do Mac: o cabeçalho diz "Pesquisar" (abre a pesquisa)

@@ -67,7 +67,7 @@
     FP.json = function (url) {
         return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     };
-    FP.phone = function () { return w.matchMedia('(max-width: 700px)').matches; };
+    FP.phone = function () { return w.innerWidth <= 700 * (FP.scale || 1); };
     FP.hasNative = function () { return !!(w.GabiFlixNative && typeof w.GabiFlixNative.playSession === 'function'); };
     FP.today = function () { return new Date().toISOString().slice(0, 10); };
 
