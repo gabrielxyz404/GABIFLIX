@@ -32,6 +32,7 @@ def focused(root):
             return b, texts, W
     return None, [], W
 def logcat_clear(): sh('logcat', '-c')
+def mark(t): sh('shell', 'log', '-t', 'GFPERF', 'mark|' + t)
 def gfperf():
     return sh('logcat', '-d', '-v', 'epoch', '-s', 'GFPERF').decode('utf8', 'ignore').splitlines()
 def gfx():
@@ -55,7 +56,7 @@ if sh('install', '-r', '-d', apk).decode().find('Success') < 0:
     sh('uninstall', PKG); print(sh('install', '-r', apk))
 sh('shell', 'pm', 'clear', PKG)
 res = dict(rotulo=rot, passos=[], bannerMs=[], gfx={}, mem={})
-logcat_clear()
+sh('logcat', '-G', '16M'); logcat_clear()
 
 def abrir_home(extra=()):
     sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
@@ -90,22 +91,25 @@ def percorre(serv_idx, nome, max_rows=7, passos=16, ritmo=0.7):
     for row in range(1, max_rows + 1):
         key('DPAD_DOWN'); time.sleep(1.8)
         r = dump(); b0, t0, W = focused(r) if r is not None else (None, [], 1920)
-        res['passos'].append(dict(tela=nome, fila=row, passo=0, tecla='DOWN', foco=b0, titulo=(t0[:1] or [''])[0], W=W))
+        res['passos'].append(dict(tela=nome, fila=row, passo=0, tecla='DOWN', foco=b0, titulo=' | '.join(t0), W=W))
         if row == 2: shot(f'{nome}-{rot}-fila{row}-inicio')
+        mark(f'{nome}-f{row}-lento-ini')
         # direita, devagar
         for p in range(1, passos + 1):
             key('DPAD_RIGHT'); time.sleep(ritmo)
             r = dump(); b, t, W = focused(r) if r is not None else (None, [], 1920)
-            res['passos'].append(dict(tela=nome, fila=row, passo=p, tecla='RIGHT', foco=b, titulo=(t[:1] or [''])[0], W=W))
+            res['passos'].append(dict(tela=nome, fila=row, passo=p, tecla='RIGHT', foco=b, titulo=' | '.join(t), W=W))
             if row == 2 and p == passos // 2: shot(f'{nome}-{rot}-fila{row}-meio')
             if row == 2 and p == passos: shot(f'{nome}-{rot}-fila{row}-fim')
+        mark(f'{nome}-f{row}-lento-fim'); mark(f'{nome}-f{row}-rajada-ini')
         # rajada (como segurar o botão): 12 de uma vez, depois 12 para trás
         key(*(['DPAD_RIGHT'] * 12)); time.sleep(2.5)
+        mark(f'{nome}-f{row}-rajada-fim')
         r = dump(); b, t, W = focused(r) if r is not None else (None, [], 1920)
-        res['passos'].append(dict(tela=nome, fila=row, passo=passos + 1, tecla='RAJADA+12', foco=b, titulo=(t[:1] or [''])[0], W=W))
+        res['passos'].append(dict(tela=nome, fila=row, passo=passos + 1, tecla='RAJADA+12', foco=b, titulo=' | '.join(t), W=W))
         key(*(['DPAD_LEFT'] * 12)); time.sleep(2.5)
         r = dump(); b, t, W = focused(r) if r is not None else (None, [], 1920)
-        res['passos'].append(dict(tela=nome, fila=row, passo=passos + 2, tecla='RAJADA-12', foco=b, titulo=(t[:1] or [''])[0], W=W))
+        res['passos'].append(dict(tela=nome, fila=row, passo=passos + 2, tecla='RAJADA-12', foco=b, titulo=' | '.join(t), W=W))
         for _ in range(passos + 12): key('DPAD_LEFT'); time.sleep(0.15)
         time.sleep(1)
     res['gfx'][nome] = gfx()
@@ -113,6 +117,19 @@ def percorre(serv_idx, nome, max_rows=7, passos=16, ritmo=0.7):
 percorre(3, 'hbo')
 percorre(0, 'netflix', max_rows=4)
 
+allp = sh('logcat', '-d', '-v', 'epoch', '-s', 'GFPERF').decode('utf8', 'ignore').splitlines()
+seg = {}; cur = None
+for l in allp:
+    m = re.search(r'GFPERF\s*:\s*(.*)$', l)
+    if not m: continue
+    msg = m.group(1)
+    if msg.startswith('mark|'):
+        t = msg[5:]
+        cur = t if t.endswith('-ini') else None
+        if cur: seg[cur[:-4]] = []
+        continue
+    if cur and msg.startswith('banner-open'): seg[cur[:-4]].append(msg.split('|', 1)[1])
+res['aberturas'] = {k: dict(abertas=len(v), distintas=len(set(v)), titulos=v) for k, v in seg.items()}
 # ---- 3) Tempo até o banner mostrar imagem (HBO, fila "Filmes em alta"): foco parado 2 s em cada título, 8 títulos ----
 abrir_home(); logcat_clear()
 for _ in range(3): key('DPAD_RIGHT'); time.sleep(0.4)
