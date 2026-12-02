@@ -36,6 +36,21 @@ jobs:
           ENGINE: ${{ matrix.motor }}
           OUT: /tmp/out
         run: cd tools/ui-propria-test && python3 suite.py 2>&1 | tee /tmp/suite.log
+      - name: Definições (provas cruzadas app atual x UI nova)
+        id: cruzadas
+        if: ${{ !contains(github.ref_name, 'diag') }}
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          SHOTS: /tmp/out/cruzadas
+        run: set -o pipefail; cd tools/ui-propria-test && python3 settings_cross.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/cruzadas.log
+      - name: Menu (fecho por toque, arrastar, Escape e Voltar)
+        id: menu
+        if: ${{ !contains(github.ref_name, 'diag') }}
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+        run: set -o pipefail; cd tools/ui-propria-test && python3 menu_test.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/menu.log
       - name: Paridade visual com a app atual
         if: matrix.motor == 'chromium'
         continue-on-error: true
@@ -60,12 +75,12 @@ jobs:
       - name: Guardar
         if: always()
         run: |
-          mkdir -p /tmp/out; cp /tmp/estados.log /tmp/webkit-diag.log /tmp/out/ 2>/dev/null || true; cp /tmp/suite.log /tmp/paridade.log /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out; cp /tmp/estados.log /tmp/webkit-diag.log /tmp/out/ 2>/dev/null || true; cp /tmp/suite.log /tmp/paridade.log /tmp/cruzadas.log /tmp/menu.log /tmp/out/ 2>/dev/null || true
           cd /tmp/out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ui-propria-out-${{ github.ref_name }}-web-${{ matrix.motor }}
       - name: Resultado
-        if: steps.suite.outcome == 'failure'
+        if: steps.suite.outcome == 'failure' || steps.cruzadas.outcome == 'failure' || steps.menu.outcome == 'failure'
         run: exit 1
 
   emulador:
