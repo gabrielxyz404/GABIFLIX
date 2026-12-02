@@ -1,0 +1,104 @@
+=== webkit browser
+OK    browser atual: endereço válido abre a ficha (?addon=) 
+OK    browser nova: endereço válido abre a ficha (?addon=) 
+OK    browser instalar: uma gravação em cada app atual=1 nova=1
+OK    browser instalar: mesma lista gravada (ordem, endereços, bandeiras, manifestos) []
+OK    browser instalar: o addon novo fica no fim da lista 
+OK    browser instalar: a lista mostra o mesmo a seguir ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo'] / ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    browser instalado na nova: a atual mostra-o no fim ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    browser instalado na atual: a nova mostra-o no fim ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    browser desinstalar: mesma gravação []
+OK    browser desinstalar: mesma lista a seguir ['Cinemeta', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste'] / ['Cinemeta', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste']
+OK    browser desinstalar: o addon sai da lista e da gravação 
+OK    browser protegido: mesma gravação []
+OK    browser protegido: mesma lista a seguir ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste'] / ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste']
+OK    browser o Cinemeta (protegido) continua instalado 
+OK    browser catálogo remoto: mesmos addons listados ['Addon Novo', 'FramePlay Oficial Teste', 'Pede confiança', 'Só configura', 'Com logótipo', 'Vários tipos'] / ['Addon Novo', 'FramePlay Oficial Teste', 'Pede confiança', 'Só configura', 'Com logótipo', 'Vários tipos']
+OK    browser catálogo remoto: instalar grava o mesmo []
+OK    browser filtro #/addons/movie: mesmos addons (7)
+OK    browser filtro #/addons/series: mesmos addons (5)
+OK    browser filtro #/addons/channel: mesmos addons (1)
+OK    browser filtro #/addons/tv: mesmos addons (1)
+OK    browser filtro #/addons/anime: mesmos addons (1)
+OK    browser filtro #/addons/other: mesmos addons (1)
+OK    browser filtro #/addons: mesmos addons (7)
+OK    browser filtro q:tor: mesmos addons (2)
+OK    browser filtro q:TORR: mesmos addons (2)
+OK    browser filtro q:descrição: mesmos addons (3)
+OK    browser filtro q:zzz: mesmos addons (0)
+OK    browser filtro q:  : mesmos addons (0)
+OK    browser escolher tipo/catálogo: mesmos endereços ('#/addons/series', 2, '#/addons') / ('#/addons/series', 2, '#/addons')
+OK    browser configurar: abre …/configure atual=['https://fake-addon-7.test/configure'] nova=['https://fake-addon-7.test/configure']
+OK    browser partilhar: mesmas 3 ligações ['https://www.facebook.com/sharer/sharer.php?u=https://mock-streams.test/manifest.json', 'https://twitter.com/intent/tweet?text=https://mock-streams.test/manifest.json', 'https://www.reddit.com/submit?url=https://mock-streams.test/manifest.json'] / ['https://www.facebook.com/sharer/sharer.php?u=https://mock-streams.test/manifest.json', 'https://twitter.com/intent/tweet?text=https://mock-streams.test/manifest.json', 'https://www.reddit.com/submit?url=https://mock-streams.test/manifest.json']
+OK    browser partilhar: mesmo endereço no campo 
+OK    browser copiar: mesmo aviso ['Copied to clipboard'] / ['Copied to clipboard']
+=== webkit mac
+OK    mac atual: endereço válido abre a ficha (?addon=) 
+OK    mac nova: endereço válido abre a ficha (?addon=) 
+OK    mac instalar: uma gravação em cada app atual=1 nova=1
+OK    mac instalar: mesma lista gravada (ordem, endereços, bandeiras, manifestos) []
+OK    mac instalar: o addon novo fica no fim da lista 
+OK    mac instalar: a lista mostra o mesmo a seguir ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo'] / ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    mac instalado na nova: a atual mostra-o no fim ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    mac instalado na atual: a nova mostra-o no fim ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    mac desinstalar: mesma gravação []
+OK    mac desinstalar: mesma lista a seguir ['Cinemeta', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste'] / ['Cinemeta', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste']
+OK    mac desinstalar: o addon sai da lista e da gravação 
+OK    mac protegido: mesma gravação []
+OK    mac protegido: mesma lista a seguir ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste'] / ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste']
+OK    mac o Cinemeta (protegido) continua instalado 
+OK    mac catálogo remoto: mesmos addons listados ['Addon Novo', 'FramePlay Oficial Teste', 'Pede confiança', 'Só configura', 'Com logótipo', 'Vários tipos'] / ['Addon Novo', 'FramePlay Oficial Teste', 'Pede confiança', 'Só configura', 'Com logótipo', 'Vários tipos']
+OK    mac catálogo remoto: instalar grava o mesmo []
+OK    mac filtro #/addons/movie: mesmos addons (7)
+OK    mac filtro #/addons/series: mesmos addons (5)
+OK    mac filtro #/addons/channel: mesmos addons (1)
+OK    mac filtro #/addons/tv: mesmos addons (1)
+OK    mac filtro #/addons/anime: mesmos addons (1)
+OK    mac filtro #/addons/other: mesmos addons (1)
+OK    mac filtro #/addons: mesmos addons (7)
+OK    mac filtro q:tor: mesmos addons (2)
+OK    mac filtro q:TORR: mesmos addons (2)
+OK    mac filtro q:descrição: mesmos addons (3)
+OK    mac filtro q:zzz: mesmos addons (0)
+OK    mac filtro q:  : mesmos addons (0)
+OK    mac escolher tipo/catálogo: mesmos endereços ('#/addons/series', 2, '#/addons') / ('#/addons/series', 2, '#/addons')
+OK    mac configurar: abre …/configure atual=['https://fake-addon-7.test/configure'] nova=['https://fake-addon-7.test/configure']
+OK    mac partilhar: mesmas 3 ligações ['https://www.facebook.com/sharer/sharer.php?u=https://mock-streams.test/manifest.json', 'https://twitter.com/intent/tweet?text=https://mock-streams.test/manifest.json', 'https://www.reddit.com/submit?url=https://mock-streams.test/manifest.json'] / ['https://www.facebook.com/sharer/sharer.php?u=https://mock-streams.test/manifest.json', 'https://twitter.com/intent/tweet?text=https://mock-streams.test/manifest.json', 'https://www.reddit.com/submit?url=https://mock-streams.test/manifest.json']
+OK    mac partilhar: mesmo endereço no campo 
+OK    mac copiar: mesmo aviso ['Copied to clipboard'] / ['Copied to clipboard']
+=== webkit phone
+OK    phone atual: endereço válido abre a ficha (?addon=) 
+OK    phone nova: endereço válido abre a ficha (?addon=) 
+OK    phone instalar: uma gravação em cada app atual=1 nova=1
+OK    phone instalar: mesma lista gravada (ordem, endereços, bandeiras, manifestos) []
+OK    phone instalar: o addon novo fica no fim da lista 
+OK    phone instalar: a lista mostra o mesmo a seguir ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo'] / ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    phone instalado na nova: a atual mostra-o no fim ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    phone instalado na atual: a nova mostra-o no fim ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste', 'Addon Novo']
+OK    phone desinstalar: mesma gravação []
+OK    phone desinstalar: mesma lista a seguir ['Cinemeta', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste'] / ['Cinemeta', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste']
+OK    phone desinstalar: o addon sai da lista e da gravação 
+OK    phone protegido: mesma gravação []
+OK    phone protegido: mesma lista a seguir ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste'] / ['Cinemeta', 'Torrentio', 'TorrentsDB', 'Configurável', 'Vários tipos', 'Com catálogo', 'FramePlay Oficial Teste']
+OK    phone o Cinemeta (protegido) continua instalado 
+OK    phone catálogo remoto: mesmos addons listados ['Addon Novo', 'FramePlay Oficial Teste', 'Pede confiança', 'Só configura', 'Com logótipo', 'Vários tipos'] / ['Addon Novo', 'FramePlay Oficial Teste', 'Pede confiança', 'Só configura', 'Com logótipo', 'Vários tipos']
+OK    phone catálogo remoto: instalar grava o mesmo []
+OK    phone filtro #/addons/movie: mesmos addons (7)
+OK    phone filtro #/addons/series: mesmos addons (5)
+OK    phone filtro #/addons/channel: mesmos addons (1)
+OK    phone filtro #/addons/tv: mesmos addons (1)
+OK    phone filtro #/addons/anime: mesmos addons (1)
+OK    phone filtro #/addons/other: mesmos addons (1)
+OK    phone filtro #/addons: mesmos addons (7)
+OK    phone filtro q:tor: mesmos addons (2)
+OK    phone filtro q:TORR: mesmos addons (2)
+OK    phone filtro q:descrição: mesmos addons (3)
+OK    phone filtro q:zzz: mesmos addons (0)
+OK    phone filtro q:  : mesmos addons (0)
+OK    phone escolher tipo/catálogo: mesmos endereços ('#/addons/series', 2, '#/addons') / ('#/addons/series', 2, '#/addons')
+OK    phone configurar: abre …/configure atual=['https://fake-addon-7.test/configure'] nova=['https://fake-addon-7.test/configure']
+OK    phone partilhar: mesmas 3 ligações ['https://www.facebook.com/sharer/sharer.php?u=https://mock-streams.test/manifest.json', 'https://twitter.com/intent/tweet?text=https://mock-streams.test/manifest.json', 'https://www.reddit.com/submit?url=https://mock-streams.test/manifest.json'] / ['https://www.facebook.com/sharer/sharer.php?u=https://mock-streams.test/manifest.json', 'https://twitter.com/intent/tweet?text=https://mock-streams.test/manifest.json', 'https://www.reddit.com/submit?url=https://mock-streams.test/manifest.json']
+OK    phone partilhar: mesmo endereço no campo 
+OK    phone copiar: mesmo aviso ['Copied to clipboard'] / ['Copied to clipboard']
+
+99 OK, 0 FALHAS
