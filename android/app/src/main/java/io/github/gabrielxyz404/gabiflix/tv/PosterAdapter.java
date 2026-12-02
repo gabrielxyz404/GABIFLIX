@@ -48,12 +48,16 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     int accent;              // cor do anel de seleção (0 = branco)
     float focusScale;        // 0 = o de sempre
     boolean bigNum;          // numeral grande (Top 10 do modelo Spotlight)
+    boolean numGradient;     // numeral cheio com degradê vertical na cor do serviço (modelo 4), em vez de só contorno
+    int numColor1, numColor2;
+    boolean landscape;       // cartões 16:9 com a imagem larga e o título por cima (modelo 5)
+    int glow;                // cor do brilho suave ao redor do selecionado (0 = nenhum)
 
     PosterAdapter(int wDp, int hDp) { w = wDp; h = hDp; setHasStableIds(false); }
 
     float scaleFor() { return focusScale > 0 ? focusScale : (expandable ? 1.04f : 1.07f); }
 
-    @Override public int getItemViewType(int position) { return bigNum ? 1 : 0; }
+    @Override public int getItemViewType(int position) { return bigNum ? (numGradient ? 2 : 1) : 0; }
 
     void set(List<JSONObject> list) {
         items.clear();
@@ -73,6 +77,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         ValueAnimator anim;
         Runnable pending;
         boolean expanded, artDone;
+        View glowView;
         PosterAdapter a;     // o adaptador a que está ligado AGORA (o pool de vistas é partilhado entre fileiras)
         H(FrameLayout p, TextView n, View b, View f) { super(p); poster = p; num = n; bar = b; fill = f; }
     }
@@ -85,9 +90,10 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         int m = Ui.dp(c, 7);
         lp.setMargins(m, m, m, m);
         p.setLayoutParams(lp);
-        TextView num = bigNum ? new OutlineText(c, accent != 0 ? accent : 0xFFFFFFFF) : Ui.text(c, "", 15, true, Ui.TEXT);
+        TextView num = bigNum ? (numGradient ? new GradientText(c, numColor1, numColor2) : new OutlineText(c, accent != 0 ? accent : 0xFFFFFFFF)) : Ui.text(c, "", landscape ? 13 : 15, true, Ui.TEXT);
         num.setGravity(Gravity.CENTER);
-        if (!bigNum) { num.setBackground(Ui.round(0xE6000000, Ui.dp(c, 6))); num.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4)); }
+        if (!bigNum) { num.setBackground(Ui.round(landscape && accent != 0 ? accent : 0xE6000000, Ui.dp(c, landscape ? 5 : 6)));
+            if (landscape && accent != 0) num.setTextColor(((android.graphics.Color.red(accent) * 299 + android.graphics.Color.green(accent) * 587 + android.graphics.Color.blue(accent) * 114) / 1000 > 150) ? 0xFF000000 : 0xFFFFFFFF); num.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4)); }
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         nl.setMargins(Ui.dp(c, 6), Ui.dp(c, 6), 0, 0);
         if (bigNum) { nl.gravity = Gravity.BOTTOM | Gravity.START; nl.setMargins(0, 0, 0, Ui.dp(c, 2)); }
@@ -111,17 +117,27 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         lab.setVisibility(View.GONE);
         p.addView(lab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         if (accent != 0) p.setForeground(Ui.focusRing(c, 8, accent));
-        if (bigNum) { // numeral grande contornado ao lado do pôster (Top 10 do Spotlight)
-            lp.width = Ui.dp(c, w + 62);
+        View glowView = p;
+        if (bigNum) { // numeral grande ao lado (contornado) ou por trás do pôster (degradê, o pôster cobre parte dele)
+            int side = numGradient ? 44 : 62;
+            lp.width = Ui.dp(c, w + side);
             p.setLayoutParams(lp);
             p.setBackground(null); p.setClipToOutline(false); p.setForeground(null);
-            for (int k = 0; k < 2; k++) ((FrameLayout.LayoutParams) p.getChildAt(k).getLayoutParams()).leftMargin = Ui.dp(c, 62);
+            for (int k = 0; k < 2; k++) {
+                FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(k == 1 ? Ui.dp(c, w) : ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                ml.leftMargin = Ui.dp(c, side);
+                p.getChildAt(k).setLayoutParams(ml);
+            }
             View im = p.getChildAt(1);
             im.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 8))); im.setClipToOutline(true);
             im.setForeground(Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF)); im.setDuplicateParentStateEnabled(true);
+            if (numGradient) im.setElevation(Ui.dp(c, 3)); // o pôster fica por cima do numeral
+            glowView = im;
         }
+        if (glow != 0 && android.os.Build.VERSION.SDK_INT >= 28) { glowView.setOutlineSpotShadowColor(glow); glowView.setOutlineAmbientShadowColor(glow); }
         H holder = new H(p, num, bar, fill);
         holder.a = this;
+        holder.glowView = glowView;
         holder.label = lab;
         holder.name = (TextView) p.getChildAt(0);
         holder.img = (ImageView) p.getChildAt(1);
@@ -153,6 +169,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         p.setOnFocusChangeListener((x, has) -> {
             float sc = has ? holder.a.scaleFor() : 1f;
             x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+            if (holder.a.glow != 0 && holder.glowView != null) holder.glowView.animate().translationZ(has ? Ui.dp(x.getContext(), 18) : 0f).setDuration(140).start();
             int pos = holder.getBindingAdapterPosition();
             if (pos < 0 || pos >= holder.a.items.size()) return;
             if (holder.a.expandable) { holder.a.setExpanded(holder, holder.a.items.get(pos), has); if (has) holder.a.schedulePrefetch(holder.poster, pos); }
@@ -223,11 +240,12 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         float sc = holder.poster.hasFocus() ? scaleFor() : 1f; // reaproveitado: tira o realce que ficou
         holder.poster.setScaleX(sc);
         holder.poster.setScaleY(sc);
-        Ui.bindPoster(holder.poster, m);
+        if (landscape) Ui.bindLandscape(holder.poster, m, Ui.dp(holder.poster.getContext(), w), Ui.dp(holder.poster.getContext(), h)); else Ui.bindPoster(holder.poster, m);
         if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
         if (progress) { holder.label.setText(continueLabel(m)); holder.label.setVisibility(View.VISIBLE); }
+        else if (landscape) { holder.label.setText(m.optString("name")); holder.label.setVisibility(View.VISIBLE); }
         else holder.label.setVisibility(View.GONE);
         if (expandable && holder.poster.hasFocus()) setExpanded(holder, m, true);
     }
@@ -257,7 +275,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         }
         h.expanded = false;
         ViewGroup.LayoutParams lp = h.poster.getLayoutParams();
-        int base = Ui.dp(h.poster.getContext(), bigNum ? w + 62 : w), baseH = Ui.dp(h.poster.getContext(), this.h);
+        int base = Ui.dp(h.poster.getContext(), bigNum ? w + (numGradient ? 44 : 62) : w), baseH = Ui.dp(h.poster.getContext(), this.h);
         if (lp.width != base || lp.height != baseH) { lp.width = base; lp.height = baseH; h.poster.setLayoutParams(lp); }
         h.banner.setVisibility(View.GONE);
         h.img.setVisibility(View.VISIBLE);
@@ -430,6 +448,23 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             tp.setStrokeJoin(android.graphics.Paint.Join.ROUND);
             super.onDraw(cv);
             tp.setStyle(android.graphics.Paint.Style.FILL);
+        }
+    }
+
+    /** numeral cheio com degradê vertical (de cima para baixo) */
+    static final class GradientText extends TextView {
+        private final int c1, c2;
+        GradientText(Context c, int c1, int c2) {
+            super(c);
+            this.c1 = c1; this.c2 = c2;
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 118);
+            setTypeface(TvHomeActivity.font(c, 800));
+            setIncludeFontPadding(false);
+            setTextColor(0xFFFFFFFF);
+        }
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            super.onSizeChanged(w, h, ow, oh);
+            getPaint().setShader(new android.graphics.LinearGradient(0, 0, 0, h, c1, c2, android.graphics.Shader.TileMode.CLAMP));
         }
     }
 

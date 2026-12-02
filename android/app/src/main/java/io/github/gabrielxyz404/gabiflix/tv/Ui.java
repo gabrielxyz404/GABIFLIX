@@ -155,6 +155,19 @@ final class Ui {
                 .into(img);
     }
 
+    /** cartão 16:9: a imagem larga do título (o pôster se não houver), no tamanho exato do cartão */
+    static void bindLandscape(FrameLayout f, JSONObject meta, int wPx, int hPx) {
+        TextView name = (TextView) f.getChildAt(0);
+        ImageView img = (ImageView) f.getChildAt(1);
+        name.setText(meta.optString("name"));
+        String url = TvImages.backdropUrl(meta);
+        if (url.isEmpty()) url = meta.optString("poster", "");
+        if (url.isEmpty()) { img.setImageDrawable(null); return; }
+        Glide.with(f.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
+                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160)).into(img);
+    }
+
     /**
      * Baixa já (com prioridade baixa, para o disco e a memória do Glide) os primeiros pôsteres de uma fileira que ainda não está na tela:
      * quando o controle desce, as capas já estão lá em vez de aparecerem uma a uma. Mesmas opções do bindPoster, para a memória reconhecer a imagem.

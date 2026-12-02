@@ -18,7 +18,7 @@ def home(*extra, wait=14):
     sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
     sh('shell', 'am', 'start', '-n', PKG + '/.tv.TvHomeActivity', *extra); time.sleep(wait)
 # ---- botões do topo ----
-for o in 'ABC':
+for o in os.environ.get('BOTOES', 'ABC'):
     home('--es', 'gfBotoes', o, '--ez', 'gfTestHomeContinue', 'true', wait=18)
     time.sleep(3); shot(f'botoes-{o}-recolhido')
     if o == 'A':
@@ -36,7 +36,8 @@ for o in 'ABC':
         key('DPAD_DOWN'); key('DPAD_DOWN'); time.sleep(1.2); shot('botoes-C-expandida-mais-tarde')
         key('DPAD_RIGHT'); time.sleep(1.5); shot('botoes-C-recolhida-de-volta')
 # ---- modelos da página do serviço ----
-for m in (1, 2, 3):
+MODELOS = [int(x) for x in os.environ.get('MODELOS', '3,4,5').split(',')]
+for m in MODELOS:
     for nome, idx in (('netflix', 0), ('hbo', 3), ('globoplay', 6)):
         home('--ei', 'gfModelo', str(m), '--es', 'gfBotoes', 'A', wait=12)
         for _ in range(idx): key('DPAD_RIGHT'); time.sleep(0.4)
@@ -45,5 +46,8 @@ for m in (1, 2, 3):
         key('DPAD_DOWN'); time.sleep(1); key('DPAD_DOWN'); time.sleep(1.5)
         key('DPAD_RIGHT'); time.sleep(1); key('DPAD_RIGHT'); time.sleep(2.5)
         shot(f'modelo{m}-{nome}-top10')
+        key('DPAD_DOWN'); time.sleep(1.5)
+        key('DPAD_RIGHT'); time.sleep(2.5)
+        shot(f'modelo{m}-{nome}-outra-fila')
 sh('shell', 'am', 'force-stop', PKG)
 print(sh('logcat', '-d', '-v', 'epoch', '*:E').decode('utf8', 'ignore')[-3000:])
