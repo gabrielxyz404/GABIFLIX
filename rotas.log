@@ -1,0 +1,26 @@
+=== webkit browser
+OK    browser com sessão #/intro: mesmo resultado atual=#/ inicio | nova=#/ inicio
+OK    browser com sessão #/board: mesmo resultado atual=#/board 404 | nova=#/board 404
+OK    browser com sessão #/nada/outra: mesmo resultado atual=#/nada/outra 404 | nova=#/nada/outra 404
+OK    browser com sessão #/metadetails/movie/tt08: mesmo resultado atual=#/metadetails/movie/tt0816692 detalhe | nova=#/metadetails/movie/tt0816692 detalhe
+OK    browser sem sessão #/intro: mesmo resultado atual=#/intro login | nova=#/intro login
+OK    browser sem sessão #/board: mesmo resultado atual=#/board 404 | nova=#/board 404
+OK    browser sem sessão #/nada/outra: mesmo resultado atual=#/nada/outra 404 | nova=#/nada/outra 404
+OK    browser sem sessão #/metadetails/movie/tt08: mesmo resultado atual=#/metadetails/movie/tt0816692 detalhe | nova=#/metadetails/movie/tt0816692 detalhe
+OK    browser continuewatching vai para o Início #/
+OK    browser continuewatching/movie vai para o Início 
+OK    browser calendário passa à app atual http://localhost:8099/#/calendar/2026/5 #/calendar/2026/5
+=== webkit phone
+OK    phone com sessão #/intro: mesmo resultado atual=#/ inicio | nova=#/ inicio
+OK    phone com sessão #/board: mesmo resultado atual=#/board 404 | nova=#/board 404
+OK    phone com sessão #/nada/outra: mesmo resultado atual=#/nada/outra 404 | nova=#/nada/outra 404
+OK    phone metadetails: a app atual mostra o ecrã em branco no celular; a nova abre a ficha nova=#/metadetails/movie/tt0816692 detalhe
+OK    phone sem sessão #/intro: mesmo resultado atual=#/intro login | nova=#/intro login
+OK    phone sem sessão #/board: mesmo resultado atual=#/board 404 | nova=#/board 404
+OK    phone sem sessão #/nada/outra: mesmo resultado atual=#/nada/outra 404 | nova=#/nada/outra 404
+OK    phone metadetails: a app atual mostra o ecrã em branco no celular; a nova abre a ficha nova=#/metadetails/movie/tt0816692 detalhe
+OK    phone continuewatching vai para o Início #/
+OK    phone continuewatching/movie vai para o Início 
+OK    phone calendário passa à app atual http://localhost:8099/#/calendar/2026/5 #/calendar/2026/5
+
+22 provas OK, 0 falhas
