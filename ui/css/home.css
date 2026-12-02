@@ -52,7 +52,7 @@
 .fp-nova-mac .fp-nv-hero {
     position: relative;
     flex: none;
-    height: clamp(240px, 34vh, 320px);
+    height: clamp(240px, calc(34 * var(--vh)), 320px);
     border-radius: 22px;
     background: var(--nv-card);
     border: 1px solid var(--nv-line);
@@ -63,7 +63,7 @@
 }
 .fp-nova-mac .fp-nv-img { position: absolute; top: 34px; right: 34px; bottom: 34px; width: min(560px, 46%); border-radius: 14px; background: #1E1E27; overflow: hidden; }
 .fp-nova-mac .fp-nv-copy { position: relative; display: flex; flex-direction: column; gap: 14px; max-width: min(520px, 50%); }
-.fp-nova-mac .fp-nv-title { font-size: clamp(30px, 3.1vw, 44px); }
+.fp-nova-mac .fp-nv-title { font-size: clamp(30px, calc(3.1 * var(--vw)), 44px); }
 .fp-nova-mac .fp-nv-bar { width: 320px; max-width: 100%; }
 .fp-nova-mac .fp-nv-actions { margin-top: 6px; }
 .fp-nova-mac .fp-nv-hero.is-loading .fp-nv-copy { visibility: hidden; }
@@ -77,7 +77,7 @@
     border: 1px solid color-mix(in srgb, var(--nv-fg) 20%, transparent);
     color: var(--nv-fg);
     font-weight: 700;
-    font-size: clamp(0.8rem, 1.05vw, 0.95rem);
+    font-size: clamp(0.8rem, calc(1.05 * var(--vw)), 0.95rem);
     line-height: 1.1;
     text-align: center;
     overflow-wrap: normal;
@@ -85,7 +85,7 @@
 .fp-nova-mac .fp-nv-svc:hover { border-color: var(--nv-fg); }
 .fp-nova-mac .fp-nv-svc:focus-visible { outline: 3px solid var(--nv-fg); outline-offset: -3px; border-color: transparent; }
 
-.fp-nova-mac .fp-nv-row { display: flex; gap: 14px; height: clamp(170px, 25vh, 222px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: 4px; padding: 4px 4px 6px; margin: -4px -4px -6px; }
+.fp-nova-mac .fp-nv-row { display: flex; gap: 14px; height: clamp(170px, calc(25 * var(--vh)), 222px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: 4px; padding: 4px 4px 6px; margin: -4px -4px -6px; }
 .fp-nova-mac .fp-nv-row::-webkit-scrollbar { display: none; }
 .fp-nova .fp-nv-poster { flex: none; height: 100%; aspect-ratio: 2 / 3; border-radius: 12px; background: #1A1A22; border: 1px solid var(--nv-line); overflow: hidden; }
 .fp-nova .fp-nv-poster:hover { border-color: #fff; }
@@ -98,11 +98,11 @@
     .fp-nova-mac .fp-nv-copy { max-width: 56%; }}
 
 /* ---------- Celular: "Capa" ---------- */
-.fp-nova-phone { display: flex; flex-direction: column; width: 100vw; margin-left: calc(50% - 50vw); padding-bottom: calc(var(--vertical-nav-bar-size, 6rem) + 1rem); }
+.fp-nova-phone { display: flex; flex-direction: column; width: calc(100 * var(--vw)); margin-left: calc(50% - calc(50 * var(--vw))); padding-bottom: calc(var(--vertical-nav-bar-size, 6rem) + 1rem); }
 .fp-nova-phone .fp-nv-hero {
     position: relative;
     flex: none;
-    height: clamp(380px, 56vh, 540px);
+    height: clamp(380px, calc(56 * var(--vh)), 540px);
     background: #1A1A22;
     display: flex;
     flex-direction: column;
@@ -116,7 +116,7 @@
 .fp-nova-phone .fp-nv-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #0B0B0F 4%, rgba(11, 11, 15, 0.6) 40%, rgba(11, 11, 15, 0.12) 75%, rgba(11, 11, 15, 0.35)); }
 .fp-nova-phone .fp-nv-copy { position: relative; display: flex; flex-direction: column; gap: 8px; }
 .fp-nova-phone .fp-nv-tag { font-size: 12px; letter-spacing: 1.4px; }
-.fp-nova-phone .fp-nv-title { font-size: clamp(26px, 8.2vw, 34px); margin-bottom: 8px; }
+.fp-nova-phone .fp-nv-title { font-size: clamp(26px, calc(8.2 * var(--vw)), 34px); margin-bottom: 8px; }
 .fp-nova-phone .fp-nv-bar { width: 100%; }
 .fp-nova-phone .fp-nv-actions { gap: 10px; }
 .fp-nova-phone .fp-nv-btn { height: 48px; border-radius: 24px; }
@@ -170,19 +170,19 @@
 .fp-nova-phone.fp-v2 .fp-nv-wide { width: 220px; height: 124px; }
 
 /* Mac: cabe em 1440×900 e 1024×768 sem rolar */
-.fp-nova-mac.fp-v2 { --nv-s: clamp(100px, 15.5vh, 140px); gap: 18px; padding-bottom: 20px; } /* --nv-s: altura dos serviços e dos cartões de Continuar a ver */
-.fp-nova-mac.fp-v2 .fp-nv-hero { height: clamp(186px, calc(100vh - 280px - 2 * var(--nv-s)), 380px); padding-top: 26px; padding-bottom: 52px; }
+.fp-nova-mac.fp-v2 { --nv-s: clamp(100px, calc(15.5 * var(--vh)), 140px); gap: 18px; padding-bottom: 20px; } /* --nv-s: altura dos serviços e dos cartões de Continuar a ver */
+.fp-nova-mac.fp-v2 .fp-nv-hero { height: clamp(186px, calc(calc(100 * var(--vh)) - 280px - 2 * var(--nv-s)), 380px); padding-top: 26px; padding-bottom: 52px; }
 .fp-nova-mac.fp-v2 .fp-nv-sec { gap: 12px; }
 .fp-nova-mac.fp-v2 .fp-nv-img { top: 22px; bottom: 22px; right: 22px; width: min(720px, 54%); }
 .fp-nova-mac.fp-v2 .fp-nv-copy { max-width: min(520px, 42%); }
 .fp-nova-mac.fp-v2 .fp-nv-pager { left: 34px; bottom: 14px; }
-.fp-nova-mac.fp-v2 .fp-nv-svc { height: var(--nv-s); font-size: clamp(0.8rem, 1.2vw, 1.15rem); white-space: nowrap; }
+.fp-nova-mac.fp-v2 .fp-nv-svc { height: var(--nv-s); font-size: clamp(0.8rem, calc(1.2 * var(--vw)), 1.15rem); white-space: nowrap; }
 .fp-nova-mac.fp-v2 .fp-nv-cw[hidden] { display: none; }
 .fp-nova-mac.fp-v2 .fp-nv-row { height: auto; display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px; margin: -4px; }
 .fp-nova-mac.fp-v2 .fp-nv-row::-webkit-scrollbar { display: none; }
 .fp-nova-mac.fp-v2 .fp-nv-wide { flex: none; height: var(--nv-s); width: calc(var(--nv-s) * 16 / 9); }
 /* sem "Continuar a ver" o destaque fica mais alto (a tela não fica vazia em baixo) */
-.fp-nova-mac.fp-v2:not(.has-cw) .fp-nv-hero { height: clamp(260px, calc(100vh - 222px - var(--nv-s)), 560px); }
+.fp-nova-mac.fp-v2:not(.has-cw) .fp-nv-hero { height: clamp(260px, calc(calc(100 * var(--vh)) - 222px - var(--nv-s)), 560px); }
 .fp-nova-mac.fp-v2 .fp-nv-wide:hover { border-color: #fff; }
 .fp-nova-mac.fp-v2 .fp-nv-wide:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (min-width: 861px) and (max-width: 1100px) {

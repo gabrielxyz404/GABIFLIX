@@ -1,6 +1,5 @@
 /* ---------- Definições (desenho próprio do FramePlay) ---------- */
 .fp-set { padding: 104px 14px 120px; display: block; max-width: 1040px; margin: 0 auto; }
-.fp-set-nav { display: none; }
 .fp-set-body { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .fp-set-sec { scroll-margin-top: 100px; }
 .fp-set-h2 { margin: 0 4px 12px; font: 700 1.9rem Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.02em; color: #fff; }
@@ -41,14 +40,10 @@
 .fp-set-acc-d { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .fp-set-keyrow { min-height: 48px; }
 .fp-set-kbd { flex: none; padding: 5px 11px; border-radius: 10px; font: 600 .9rem PlusJakartaSans, system-ui, sans-serif; color: rgba(255,255,255,.85); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
-.fp-set-version { margin-top: auto; padding: 18px 4px 0; font-size: .85rem; color: rgba(255,255,255,.32); }
-/* Mac e navegador: menu lateral de secções */
-@media (min-width: 701px) {
-    .fp-set { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; padding: 104px 28px 80px 20px; max-width: 1100px; margin: 0; }
-    html[data-fp-app="mac"] .fp-set { margin-left: 14px; }
-    .fp-set-nav { position: sticky; top: 104px; align-self: start; display: flex; flex-direction: column; gap: 6px; min-height: calc(100vh - 150px); }
-    .fp-set-navlink { display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 16px; font-size: 1.05rem; font-weight: 600; color: rgba(255,255,255,.55); transition: background .15s, color .15s; }
-    .fp-set-navlink:hover { color: #fff; background: rgba(255,255,255,.06); }
-    .fp-set-navlink.is-on { color: #fff; background: linear-gradient(90deg, rgba(220,38,38,.28), rgba(220,38,38,.08)); box-shadow: inset 0 0 0 1px rgba(248,113,113,.3), inset 3px 0 0 #ef4444; }
-    .fp-set-navlink:focus-visible { box-shadow: inset 0 0 0 2px rgba(248,113,113,.9); }
-}
+.fp-set-toggle.is-disabled { opacity: .45; cursor: not-allowed; }
+.fp-set-colorwrap { display: flex; flex-direction: column; gap: 10px; }
+.fp-set-colors { flex-wrap: wrap; }
+.fp-set-sw.is-custom i.is-rainbow { background: conic-gradient(from 0deg, #ff4d4d, #ffd24d, #4dff6e, #4dd2ff, #7a4dff, #ff4de1, #ff4d4d) !important; }
+.fp-set-colorpop { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.fp-set-colorpop input[type=color] { width: 42px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.fp-set-colorpop input[type=range] { flex: 1; accent-color: #ef4444; }

@@ -10,7 +10,7 @@
     position: relative;
     margin-top: 0.6rem; /* começa abaixo do topo, sem ficar escondida atrás dele */
     aspect-ratio: 16 / 10;
-    max-height: 62vh;
+    max-height: calc(62 * var(--vh));
     width: 100%;
     overflow: hidden;
     background: #0d0d0f;
@@ -40,7 +40,7 @@
 .fp-d-title {
     margin: 0;
     font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif;
-    font-size: clamp(1.7rem, 7.5vw, 2.6rem);
+    font-size: clamp(1.7rem, calc(7.5 * var(--vw)), 2.6rem);
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.01em;
@@ -234,7 +234,7 @@
 @keyframes fp-sh-out { to { opacity: 0; } }
 .fp-sheet-card {
     width: min(26rem, 100%);
-    max-height: min(70vh, 34rem);
+    max-height: min(calc(70 * var(--vh)), 34rem);
     display: flex; flex-direction: column;
     border-radius: 1.4rem;
     background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02) 40%), rgba(16,16,18,0.92);
@@ -318,14 +318,14 @@
 
 /* ---------- Computador / Mac: imagem grande com as informações por cima, à esquerda ---------- */
 @media (min-width: 900px) {
-    .fp-d-hero { aspect-ratio: auto; height: 72vh; max-height: none; margin-top: 0; }
+    .fp-d-hero { aspect-ratio: auto; height: calc(72 * var(--vh)); max-height: none; margin-top: 0; }
     .fp-d-hero::after {
         background:
             linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 38%, rgba(0,0,0,0) 65%),
             linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 60%, #000 100%);
     }
-    .fp-d-body { max-width: 46rem; padding: 0 3.2rem; margin-top: -40vh; }
-    .fp-d-title { font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
+    .fp-d-body { max-width: 46rem; padding: 0 3.2rem; margin-top: calc(-40 * var(--vh)); }
+    .fp-d-title { font-size: clamp(2.4rem, calc(3.6 * var(--vw)), 3.6rem); }
     .fp-d-info { font-size: 1.05rem; }
     .fp-d-play, .fp-d-choose, .fp-d-progress { width: 22rem; max-width: 100%; }
     .fp-d-desc { font-size: 1.05rem; line-height: 1.5; -webkit-line-clamp: 4; }
@@ -336,30 +336,30 @@
     .fp-d-choose:hover { background: rgba(255,255,255,0.16); }
     .fp-sheet-item:hover { background: rgba(255,255,255,0.1); }
     .fp-d-action { cursor: pointer; }}
-@media (min-width: 1500px) { .fp-d-body { margin-top: -44vh; padding: 0 4.5rem; }}
+@media (min-width: 1500px) { .fp-d-body { margin-top: calc(-44 * var(--vh)); padding: 0 4.5rem; }}
 
 /* ---------- celular: a imagem sobe até o topo e a cápsula de cima flutua em vidro por cima dela ---------- */
 /* sem a faixa preta do cabeçalho: a barra sai do fluxo e o conteúdo começa no topo da tela */
 /* cápsula mais transparente: dá para ver a imagem por trás */
 /* imagem maior, de ponta a ponta, também por baixo da barra de estado */
-:root[data-fp-app="android"][data-fp-route="detail"] .fp-d-hero { margin-top: 0; aspect-ratio: 4 / 5; max-height: 64vh; }
+:root[data-fp-app="android"][data-fp-route="detail"] .fp-d-hero { margin-top: 0; aspect-ratio: 4 / 5; max-height: calc(64 * var(--vh)); }
 /* escurece um pouco o topo para a cápsula e a barra de estado continuarem legíveis */
 :root[data-fp-app="android"][data-fp-route="detail"] .fp-d-hero::after {
     background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 55%, #000 100%);
 }
 
 /* ---------- Mac: imagem grande até o topo (por baixo da cápsula de vidro), com as informações por cima, à esquerda ---------- */
-:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-hero { margin-top: 0; height: 84vh; }
+:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-hero { margin-top: 0; height: calc(84 * var(--vh)); }
 :root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-hero::after {
     background:
         linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 38%, rgba(0,0,0,0) 65%),
         linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, #000 100%);
 }
-:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-body { margin-top: -46vh; }
-@media (min-width: 1500px) { :root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-body { margin-top: -50vh; }}
+:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-body { margin-top: calc(-46 * var(--vh)); }
+@media (min-width: 1500px) { :root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-body { margin-top: calc(-50 * var(--vh)); }}
 /* ---------- Mac: janela de fontes com tamanho de janela, hover e esmaecer das abas ---------- */
-html[data-fp-app="mac"] .fp-sheet-card { width: min(44rem, calc(100vw - 6rem)); max-height: min(78vh, 46rem); }
-html[data-fp-app="mac"] .fp-cw-card { width: min(24rem, calc(100vw - 6rem)); }
+html[data-fp-app="mac"] .fp-sheet-card { width: min(44rem, calc(calc(100 * var(--vw)) - 6rem)); max-height: min(calc(78 * var(--vh)), 46rem); }
+html[data-fp-app="mac"] .fp-cw-card { width: min(24rem, calc(calc(100 * var(--vw)) - 6rem)); }
 html[data-fp-app="mac"] .fp-sheet-sub { max-width: 34rem; }
 html[data-fp-app="mac"] .fp-sheet-list { padding: 0.8rem 1rem 1rem; }
 html[data-fp-app="mac"] .fp-src-row:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.16); }
@@ -374,12 +374,12 @@ html[data-fp-app="mac"] .fp-src-tabs[data-more="1"][data-less="1"] { -webkit-mas
 html[data-fp-app="web"][data-fp-route="detail"] .fp-detail-page { padding-top: 84px; }
 
 /* ---------- título sem metadados: a mensagem por baixo do esqueleto (como na app atual) ---------- */
-.fp-detail-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.fp-detail-page { display: flex; flex-direction: column; min-height: calc(100 * var(--vh)); min-height: calc(100 * var(--dvh)); }
 .fp-d { flex: 1 1 auto; display: flex; flex-direction: column; }
 .fp-d-msg { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; }
 .fp-d-msg img { display: block; width: 168px; height: 168px; margin-bottom: 14px; opacity: .9; max-width: 100%; }
 .fp-d-msg-label { font-size: 2rem; text-align: center; }
-@media (max-width: 700px) { .fp-d-msg { min-height: 100vh; min-height: 100dvh; flex: none; } }
+@media (max-width: 700px) { .fp-d-msg { min-height: calc(100 * var(--vh)); min-height: calc(100 * var(--dvh)); flex: none; } }
 
 /* navegador: o conteúdo do detalhe começa 7px abaixo do topo (a área de cima fica preta, como na app atual) */
 html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 7px; z-index: 4; pointer-events: none; background: #000; }

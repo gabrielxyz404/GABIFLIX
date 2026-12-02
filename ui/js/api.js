@@ -36,6 +36,7 @@
         });
     }
     var api = FP.api = {
+        call: call,
         signedIn: function () { return !!auth; },
         email: function () { return auth ? auth.email : ''; },
         login: function (email, password) {
