@@ -1,0 +1,28 @@
+WebView: com.google.android.webview, 113.0.5672.136
+
+- OK: filme: ficha abriu com o botão 12-02 23:06:27.394  4454  4454 I GFTRAILER: botao trailer visivel id=aqz-KE-bpKQ
+- OK: filme: o botão Trailer recebe o foco do D-pad 
+- FALHA: filme: o IFrame API chega a PLAYING 
+- OK: Cinemeta real: a ficha de tt0816692 mostra o botão Trailer 12-02 23:07:27.950  7032  7032 I GFTRAILER: botao trailer visivel id=LY19rHKAaAg
+- FALHA: Cinemeta real: o trailer chega a PLAYING 
+- OK: serie: ficha abriu com o botão 12-02 23:08:27.406  8112  8112 I GFTRAILER: botao trailer visivel id=eRsGyueVLvQ
+- OK: serie: o botão Trailer recebe o foco do D-pad 
+- FALHA: serie: o IFrame API chega a PLAYING 
+- OK: source: ficha abriu com o botão 12-02 23:09:23.947  8687  8687 I GFTRAILER: botao trailer visivel id=aqz-KE-bpKQ
+- OK: source: o botão Trailer recebe o foco do D-pad 
+- FALHA: source: o IFrame API chega a PLAYING 
+- OK: sem-trailer: ficha abriu e o botão está ausente 12-02 23:10:18.071  9250  9250 I GFTRAILER: sem trailer: botao ausente
+- OK: sem-trailer: o botão Trailer não existe no ecrã nem recebe o foco ['+   Mais Tarde +   Mais Tarde', '▶   Ver ▶   Ver']
+- OK: serie-sem-trailer: ficha abriu e o botão está ausente 12-02 23:10:39.603  9503  9503 I GFTRAILER: sem trailer: botao ausente
+- OK: serie-sem-trailer: o botão Trailer não existe no ecrã nem recebe o foco ['+   Mais Tarde +   Mais Tarde', '▶   Temporada 1: E1 ▶   Temporada 1: E1', '☰   Episódios ☰   Episódios']
+- OK: invalido-sem-app: a reserva corre (1.3s) 12-02 23:11:09.225  9747  9747 I GFTRAILER: player pronto | 12-02 23:11:09.233  9747  9747 I GFTRAILER: erro do player c
+- OK: invalido-sem-app: sem app do YouTube mostra "Trailer indisponível" 12-02 23:11:09.233  9747  9747 I GFTRAILER: fallback=nenhum (Trailer indisponivel)
+- OK: invalido-sem-app: fecha e volta à ficha (foco no Trailer) ▷   Trailer ▷   Trailer
+- OK: timeout-8s-sem-app: a reserva corre (8.3s) 23:11:25.307 10026 10026 I GFTRAILER: base=https://gabrielxyz404.github.io/ host=(youtube.com) api=data:text/javascript,
+- OK: timeout-8s-sem-app: sem app do YouTube mostra "Trailer indisponível" 12-02 23:11:33.320 10026 10026 I GFTRAILER: fallback=nenhum (Trailer indisponivel)
+- OK: timeout-8s-sem-app: fecha e volta à ficha (foco no Trailer) ▷   Trailer ▷   Trailer
+- OK: timeout-8s-com-app: a reserva corre (8.5s) 23:11:49.807 10432 10432 I GFTRAILER: base=https://gabrielxyz404.github.io/ host=(youtube.com) api=data:text/javascript,
+- OK: timeout-8s-com-app: abriu a app do YouTube 12-02 23:11:57.820 10432 10432 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube
+- OK: invalido-com-app: a reserva corre (1.4s) 12-02 23:12:12.696 11064 11064 I GFTRAILER: player pronto | 12-02 23:12:12.696 11064 11064 I GFTRAILER: erro do player c
+- OK: invalido-com-app: abriu a app do YouTube 12-02 23:12:12.703 11064 11064 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube
+- OK: nenhuma queda/ANR no logcat 
