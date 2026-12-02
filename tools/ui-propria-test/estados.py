@@ -50,8 +50,9 @@ def open_sheet(pg, new, prof, wait_row=True, ms=2500):
 def rowsel(new, prof): p = "fp" if new else "gf"; return f".{p}-sheet-item" if prof == "browser" else f".{p}-src-row"
 
 STATES = {}
-def state(name, ctxprep=None, profs=None, guest=False):
-    def deco(fn): STATES[name] = dict(fn=fn, prep=ctxprep, profs=profs, guest=guest); return fn
+def state(name, ctxprep=None, profs=None, guest=False, ref=False):
+    """ref=True: estado do desenho novo aprovado (menu e Definições); compara com a captura de referência em refs/<motor>/ em vez de com a app atual"""
+    def deco(fn): STATES[name] = dict(fn=fn, prep=ctxprep, profs=profs, guest=guest, ref=ref); return fn
     return deco
 
 # login
@@ -134,7 +135,7 @@ def _(pg, st, new, prof):
 def _(pg, st, new, prof):
     if new: new_open(pg); pg.wait_for_selector(".fp-nv-sec, [data-service]", timeout=15000); pg.wait_for_timeout(2500)
     else: old_open(pg, st); pg.wait_for_timeout(2500)
-@state("menu-aberto")
+@state("menu-aberto", ref=True)
 def _(pg, st, new, prof):
     if new: new_open(pg); pg.wait_for_selector(".fp-nv-sec, [data-service]", timeout=15000); pg.wait_for_timeout(1500); pg.click(".fp-top-menu")
     else: old_open(pg, st); pg.wait_for_timeout(1500); pg.click("[class*=menu-button-container]")
@@ -213,9 +214,16 @@ def diff_rects(rects, name, prof):
         f = c.pop(0); dy = f["y"] - e["y"]; dx = f["x"] - e["x"]
         if (abs(dy) > float(os.environ.get("RT", ".3")) or abs(dx) > float(os.environ.get("RT", ".3"))) and k < 12: k += 1; print(f"  RECT {e['t']!r:34s} atual y={e['y']:.2f} x={e['x']:.2f} | nova y={f['y']:.2f} x={f['x']:.2f} | dy={dy:+.2f} dx={dx:+.2f}")
 
+def settings_state(sec):
+    def f(pg, st, new, prof):
+        new_open(pg, "#/settings"); pg.wait_for_selector(".fp-sa-tab", timeout=20000); pg.wait_for_timeout(1200); pg.click(f"[data-fp=tab-{sec}]"); pg.wait_for_timeout(600)
+    return f
+for _sec in ("conta", "interface", "leitor", "atalhos"):
+    state("definicoes-" + _sec, ref=True, profs=["phone", "mac"])(settings_state(_sec))
+
 def run_one(b, name, prof):
     sd = STATES[name]; paths = {}; texts = {}; rects = {}
-    for new in (False, True):
+    for new in ((True,) if sd["ref"] else (False, True)):
         ctx, st = new_ctx(b, prof, native=(prof != "browser"))
         if sd["prep"]: sd["prep"](ctx)
         ctx.add_init_script("(function(){var si=window.setInterval;window.setInterval=function(f,t){return t===8000?0:si.apply(window,arguments)}})()")   # o destaque não roda sozinho: capturas comparáveis
@@ -236,6 +244,11 @@ def run_one(b, name, prof):
         p = f"{S}/{name}-{prof}-{'new' if new else 'old'}.png"; pg.screenshot(path=p); paths[new] = p
         if new and errs: print("  consola:", errs[:2])
         ctx.close()
+    if sd["ref"]:
+        eng = os.environ.get("ENGINE", "chromium"); rp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refs", eng, f"{name}-{prof}.png")
+        if not os.path.exists(rp):
+            os.makedirs(f"{S}/refs-novas/{eng}", exist_ok=True); import shutil; shutil.copy(paths[True], f"{S}/refs-novas/{eng}/{name}-{prof}.png"); print("  REFERÊNCIA NOVA (sem comparação)", name, prof); return 0.0, False
+        pct, sz = compare(rp, paths[True], f"{S}/lado-a-lado-{name}-{prof}.png"); return round(float(pct), 2), sz
     def lines(t): return [re.sub(r"\s+", " ", x).strip() for x in t.split("\n") if x.strip()]
     a, b2 = lines(texts[False]), lines(texts[True])
     only_old = [x for x in a if x not in b2]; only_new = [x for x in b2 if x not in a]

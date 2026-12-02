@@ -126,8 +126,8 @@
         var g = el('div', 'fp-set-colors'), pop = el('div', 'fp-set-colorpop'), pick = el('input'), alpha = el('input'), custom, wrap = el('div', 'fp-set-colorwrap');
         g.setAttribute('data-fp', 'set-' + row.k); pop.hidden = true;
         pick.type = 'color'; pick.setAttribute('aria-label', 'Cor'); pick.setAttribute('data-fp', 'set-' + row.k + '-pick'); alpha.type = 'range'; alpha.min = 0; alpha.max = 255; alpha.setAttribute('aria-label', 'Transparência'); alpha.setAttribute('data-fp', 'set-' + row.k + '-alpha');
-        function hex2(n) { return ('0' + Number(n).toString(16)).slice(-2).toUpperCase(); }
-        function apply() { FP.settings.set(row.k, pick.value.toUpperCase() + hex2(alpha.value)); paint(); }
+        function hex2(n) { return ('0' + Number(n).toString(16)).slice(-2); }
+        function apply() { FP.settings.set(row.k, pick.value.toLowerCase() + hex2(alpha.value)); paint(); }
         pick.addEventListener('input', apply); alpha.addEventListener('input', apply);
         function paint() {
             var cur = norm(FP.settings.get(row.k)), known = row.opts.some(function (c) { return norm(c) === cur; });
