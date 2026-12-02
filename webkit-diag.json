@@ -1,0 +1,238 @@
+{
+ "phone-A": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": {
+   "hash": "",
+   "auth": true,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "3-depois-goto": {
+   "hash": "#/intro",
+   "auth": false,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "streams",
+    "dismissed_events",
+    "search_history",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "notifications",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 0
+  },
+  "logs": [
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getNotification sw=False",
+   "req POST https://api.strem.io/api/getModal",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "req POST https://api.strem.io/api/datastoreMeta",
+   "resp 200 https://api.strem.io/api/datastoreMeta sw=False",
+   "req POST https://api.strem.io/api/getUser",
+   "resp 200 https://api.strem.io/api/getUser sw=False",
+   "req POST https://api.strem.io/api/addonCollectionGet",
+   "resp 200 https://api.strem.io/api/addonCollectionGet sw=False",
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getNotification sw=False",
+   "req POST https://api.strem.io/api/getModal",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "req POST https://api.strem.io/api/logout",
+   "resp 200 https://api.strem.io/api/logout sw=False"
+  ]
+ },
+ "phone-C": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": true,
+  "3-depois-goto": {
+   "hash": "",
+   "auth": true,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "logs": [
+   "req POST https://api.strem.io/api/getModal",
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "resp 200 https://api.strem.io/api/getNotification sw=False",
+   "req POST https://api.strem.io/api/addonCollectionGet",
+   "req POST https://api.strem.io/api/getUser",
+   "req POST https://api.strem.io/api/datastoreMeta",
+   "resp 200 https://api.strem.io/api/addonCollectionGet sw=False",
+   "resp 200 https://api.strem.io/api/getUser sw=False",
+   "resp 200 https://api.strem.io/api/datastoreMeta sw=False",
+   "req POST https://api.strem.io/api/datastorePut",
+   "resp 200 https://api.strem.io/api/datastorePut sw=False",
+   "req POST https://api.strem.io/api/getModal",
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "resp 200 https://api.strem.io/api/getNotification sw=False"
+  ]
+ },
+ "mac-A": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": {
+   "hash": "",
+   "auth": true,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "3-depois-goto": {
+   "hash": "#/intro",
+   "auth": false,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "streams",
+    "dismissed_events",
+    "search_history",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "notifications",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 0
+  },
+  "logs": [
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getNotification sw=False",
+   "req POST https://api.strem.io/api/getModal",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "req POST https://api.strem.io/api/addonCollectionGet",
+   "resp 200 https://api.strem.io/api/addonCollectionGet sw=False",
+   "req POST https://api.strem.io/api/getUser",
+   "resp 200 https://api.strem.io/api/getUser sw=False",
+   "req POST https://api.strem.io/api/datastoreMeta",
+   "resp 200 https://api.strem.io/api/datastoreMeta sw=False",
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getNotification sw=False",
+   "req POST https://api.strem.io/api/getModal",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "req POST https://api.strem.io/api/logout",
+   "resp 200 https://api.strem.io/api/logout sw=False"
+  ]
+ },
+ "mac-C": {
+  "1-primeira": {
+   "hash": "",
+   "auth": false,
+   "keys": [
+    "installation_id",
+    "schema_version",
+    "profile",
+    "gf-app-player-stremio",
+    "gabiflix_lang4"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "inj": "ok",
+  "2-depois-inj": true,
+  "3-depois-goto": {
+   "hash": "",
+   "auth": true,
+   "keys": [
+    "gabiflix_lang4",
+    "schema_version",
+    "installation_id",
+    "profile",
+    "library",
+    "library_recent",
+    "gf-app-player-stremio"
+   ],
+   "services": 9,
+   "vis": 9
+  },
+  "logs": [
+   "req POST https://api.strem.io/api/getModal",
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "resp 200 https://api.strem.io/api/getNotification sw=False",
+   "req POST https://api.strem.io/api/addonCollectionGet",
+   "req POST https://api.strem.io/api/getUser",
+   "req POST https://api.strem.io/api/datastoreMeta",
+   "resp 200 https://api.strem.io/api/addonCollectionGet sw=False",
+   "resp 200 https://api.strem.io/api/getUser sw=False",
+   "resp 200 https://api.strem.io/api/datastoreMeta sw=False",
+   "req POST https://api.strem.io/api/datastorePut",
+   "resp 200 https://api.strem.io/api/datastorePut sw=False",
+   "req POST https://api.strem.io/api/getModal",
+   "req POST https://api.strem.io/api/getNotification",
+   "resp 200 https://api.strem.io/api/getModal sw=False",
+   "resp 200 https://api.strem.io/api/getNotification sw=False"
+  ]
+ }
+}
