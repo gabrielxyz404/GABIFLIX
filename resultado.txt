@@ -1,0 +1,24 @@
+OK a UI nova abriu dentro da app Android (ver tel-01-detalhe.png: filme com botão Continuar e barra de progresso)
+ecra:     topResumedActivity=ActivityRecord{df41f37 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t8}
+OK o player nativo abriu
+OK um Voltar fecha o player e regressa a app
+ecra depois de voltar:     topResumedActivity=ActivityRecord{1d37f65 u0 io.github.gabrielxyz404.gabiflix/.MainActivity t8}
+gravado na biblioteca: [{"_id": "tt0816692", "name": "Interstellar", "type": "movie", "poster": "https://images.metahub.space/poster/medium/tt0816692/img", "posterShape": "poster", "removed": false, "temp": false, "_ctime": "2026-11-29T10:00:00.000Z", "_mtime": "2026-12-02T16:24:39.280Z", "state": {"lastWatched": "2026-12-02T16:24:39.266Z", "timeWatched": 3620443, "timeOffset": 140443, "overallTimeWatched": 3620443, "ti
+OK retomou e gravou o progresso (timeOffset=140443)
+start_home: a app nao ficou no ecra (tentativa 1):       topResumedActivity=ActivityRecord{523b083 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+OK o menu abre como folha (a folha ocupa a parte de baixo: 55.39% de diferença)
+OK o Voltar fecha o menu e a app continua aberta (0.47%)
+OK um toque fora fecha o menu (0.00%)
+OK Escape fecha o menu (1.67%)
+FALHA arrastar nao fechou o menu (%)
+FALHA as Definicoes nao abriram (%)
+FALHA o Voltar das Definicoes (%) 
+FALHA a Pesquisar nao mostrou resultados (%)
+FALHA o resultado nao abriu a ficha (%)
+1a tentativa na fonte nao abriu o player; tento mais abaixo
+FALHA o player nativo nao abriu a partir da pesquisa ()
+FALHA depois do Voltar a app nao ficou no ecra: 
+FALHA o Voltar da ficha nao regressou aos resultados (%) 
+FALHA ?ui=off nao carregou a pagina
+OK o interruptor ?ui=off fica guardado
+FALHA ?ui=nova nao voltou a ligar a UI própria
