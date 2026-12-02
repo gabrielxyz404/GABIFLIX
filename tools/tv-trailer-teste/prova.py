@@ -120,6 +120,9 @@ def trailer_tocar(nome, completo, sim=True):
         if vis is None:     # a tecla pode perder-se (visto na API 35): regista e repete uma vez
             res.setdefault('teclas_repetidas', []).append(nome); print('  tecla DPAD_RIGHT sem efeito; a repetir', flush=True)
             key('DPAD_RIGHT'); vis = espera(r'barra visivel', 4, m2)
+        if vis is None:     # no emulador de API 35 o DPAD_RIGHT nem chega à app (CENTER e LEFT chegam): o mesmo comando pela tecla de avanço rápido do controle
+            res['dpad_right_perdido'] = nome; print('  DPAD_RIGHT nunca chegou à app; a usar MEDIA_FAST_FORWARD (o mesmo +10 s)', flush=True)
+            key('MEDIA_FAST_FORWARD'); vis = espera(r'barra visivel', 4, m2)
         time.sleep(0.4); shot(f'{nome}-4-barra-visivel')
         L = log().splitlines()[m2:]
         check(f'{nome}: tecla mostra a barra e faz +10 s', any('barra visivel' in x for x in L) and any('seek +10' in x for x in L))
