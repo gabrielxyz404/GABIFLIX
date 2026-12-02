@@ -89,6 +89,7 @@ public class TvHomeActivity extends TvBase {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
         io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
+        if (getIntent().getStringExtra("gfTestApi") != null) { Stremio.useTestApi(getIntent().getStringExtra("gfTestApi")); Stremio.fakeLibrary(getApplicationContext(), new java.util.HashMap<>()); } // só nos testes
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
         LinearLayout root = new LinearLayout(this);

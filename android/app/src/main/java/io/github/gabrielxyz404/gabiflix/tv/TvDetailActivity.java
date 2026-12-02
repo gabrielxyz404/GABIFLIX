@@ -219,6 +219,7 @@ public class TvDetailActivity extends TvBase {
             if (!m.has("type")) try { m.put("type", type); } catch (Exception ignored) {}
             meta = m;
             full = true;
+            android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
             // veio do "Assistir" do destaque: abre logo as fontes
@@ -473,7 +474,10 @@ public class TvDetailActivity extends TvBase {
         p.onDismiss(() -> done[0] = true);
         p.show();
         picker = p;
+        android.util.Log.i("GFPERF", "fontes: janela aberta");
+        final boolean[] first = {false};
         Stremio.streams(getApplicationContext(), m.optString("type"), videoId, (all, finished) -> {
+            if ((!first[0] && !all.isEmpty()) || finished) { first[0] = true; android.util.Log.i("GFPERF", "fontes: lista n=" + all.size() + " fim=" + finished); }
             if (!done[0]) p.update(all, finished);
         });
     }

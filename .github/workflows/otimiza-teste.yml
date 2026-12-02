@@ -42,6 +42,7 @@ jobs:
         run: |
           nohup python3 novo/tools/otimiza-teste/servidor.py novo 8201 >/tmp/s1.log 2>&1 &
           nohup python3 novo/tools/otimiza-teste/servidor.py base 8202 >/tmp/s2.log 2>&1 &
+          nohup python3 novo/tools/otimiza-teste/servidor.py base 8203 >/tmp/s3.log 2>&1 &
           sleep 2; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8201/index.html; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8202/index.html
       - name: Medir (antes e depois alternados)
         env:
@@ -52,12 +53,26 @@ jobs:
           for r in 1 2; do
             python3 novo/tools/otimiza-teste/perf.py http://127.0.0.1:8202/index.html out/antes-$r 4 3 > out/antes-$r.log 2>&1 || true
             python3 novo/tools/otimiza-teste/perf.py http://127.0.0.1:8201/index.html out/depois-$r 4 3 > out/depois-$r.log 2>&1 || true
+            # controlo: a MESMA base noutra porta e noutra ordem (base contra base)
+            python3 novo/tools/otimiza-teste/perf.py http://127.0.0.1:8203/index.html out/controlo-$r 4 3 > out/controlo-$r.log 2>&1 || true
           done
           python3 novo/tools/otimiza-teste/resumo_web.py out | tee out/resumo.md >> "$GITHUB_STEP_SUMMARY"
       - name: Regressão visual (antes x depois, limite 0,3 %)
         run: |
           set -o pipefail
-          python3 -W ignore novo/tools/otimiza-teste/compare.py out/antes-1 out/depois-1 0.3 | tee out/visual.txt >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          for par in "antes-1 antes-2" "antes-1 controlo-1" "antes-2 controlo-2"; do
+            echo "== base contra base ($par)" | tee -a out/visual-controlo.txt >> "$GITHUB_STEP_SUMMARY"
+            python3 -W ignore novo/tools/otimiza-teste/compare.py out/${par% *} out/${par#* } 0.3 | tee -a out/visual-controlo.txt >> "$GITHUB_STEP_SUMMARY" || true
+          done
+          python3 -W ignore novo/tools/otimiza-teste/compare.py out/antes-1 out/depois-1 0.3 | tee out/visual.txt >> "$GITHUB_STEP_SUMMARY" || rc=1
+          python3 - <<'PY' | tee out/dom-fontes.txt >> "$GITHUB_STEP_SUMMARY"
+          import json,glob
+          for d in sorted(glob.glob('out/*-[0-9]/perf.json')):
+              j=json.load(open(d))
+              for p,v in j.items(): print(d.split('/')[1], p, 'fontes_dom=', v.get('fontes_dom'), 'externos=', v.get('externos'))
+          PY
+          exit $rc
       - name: Sem erros na consola (depois)
         run: python3 novo/tools/otimiza-teste/sem_erros.py out/depois-1/perf.json out/depois-2/perf.json
       - name: Guardar
@@ -124,6 +139,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p apks
+          # a base recebe o MESMO gancho de teste (API de mentira e marcadores GFPERF) para o teste das fontes da TV; não muda o comportamento
+          python3 novo/tools/otimiza-teste/gancho_tv.py base
           gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -5
           cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
           gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tail -5
@@ -213,6 +230,10 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Servidor de mentira das fontes (conta os pedidos)
+        run: |
+          nohup python3 novo/tools/otimiza-teste/mock_tv.py 8300 >/tmp/mock.log 2>&1 &
+          sleep 2; curl -s http://127.0.0.1:8300/__count
       - name: Emulador de TV (2 GB como o Fire TV Stick)
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -224,12 +245,14 @@ jobs:
           heap-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: mkdir -p shots-tv && OUT=shots-tv bash novo/tools/otimiza-teste/android-tv.sh apks/base.apk apks/novo.apk 3
+          script: |
+            mkdir -p shots-tv && OUT=shots-tv bash novo/tools/otimiza-teste/android-tv.sh apks/base.apk apks/novo.apk 3
+            OUT=shots-tv bash novo/tools/otimiza-teste/android-tv-fontes.sh apks/base.apk apks/novo.apk 5
       - name: Resumo
         if: always()
         run: |
           mkdir -p out && cp -r shots-tv/* out/ 2>/dev/null || true
-          { echo "### TV (emulador)"; python3 novo/tools/otimiza-teste/resumo_player.py out/tv.csv 2>/dev/null; echo; cat out/memoria-tv.txt 2>/dev/null; echo "linhas fatais: $(wc -l < out/fatais-tv.txt 2>/dev/null)"; } | tee out/resumo.md >> "$GITHUB_STEP_SUMMARY"
+          { echo "### TV (emulador)"; python3 novo/tools/otimiza-teste/resumo_player.py out/tv.csv 2>/dev/null; echo; cat out/memoria-tv.txt 2>/dev/null; echo; echo "### Fontes na TV: do toque em Ver até a lista (ms)"; python3 novo/tools/otimiza-teste/resumo_player.py out/tv-fontes.csv 2>/dev/null; echo; echo "pedidos aos addons (contados pelo servidor de mentira)"; cat out/tv-fontes-pedidos.txt 2>/dev/null; echo "linhas fatais: $(wc -l < out/fatais-tv.txt 2>/dev/null)"; } | tee out/resumo.md >> "$GITHUB_STEP_SUMMARY"
       - name: Guardar
         if: always()
         run: |
@@ -255,6 +278,14 @@ jobs:
       - name: Espera removida da abertura (HEAD de resolveSite) - medida na rede do runner
         run: |
           swiftc -O tools/otimiza-teste/resolve_bench.swift -o /tmp/rb && /tmp/rb | tee resolve.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar o resultado da medição do Mac
+        if: always()
+        run: |
+          mkdir -p out && { echo "Espera removida da abertura do app do Mac (HEAD de resolveSite), rede do runner GitHub:"; cat resolve.txt; } > out/resolve.txt
+          cat out/resolve.txt
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicao
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:otimiza-out-mac
       - name: Montar o FramePlay.app
         env:
           FRAMEPLAY_BUILD: ${{ github.run_number }}
