@@ -26,10 +26,17 @@ import java.util.concurrent.ConcurrentHashMap;
 final class Stremio {
     private Stremio() {}
 
-    static final String API = "https://api.strem.io/api/";
+    static String API = "https://api.strem.io/api/";
     /** o site pode estar em /FramePlay/ ou em /GABIFLIX/: Site.resolve() descobre qual responde (chamado sempre fora da thread principal) */
+    /** só nos testes: a API da conta e o Cinemeta de mentira numa máquina de teste (emulador: http://10.0.2.2:porta/) */
+    static void useTestApi(String base) {
+        if (base == null || !base.startsWith("http://10.0.2.2")) return;
+        if (!base.endsWith("/")) base += "/";
+        API = base + "api/"; CINEMETA = base + "cinemeta";
+    }
+
     static String site() { return io.github.gabrielxyz404.gabiflix.Site.resolve(); }
-    static final String CINEMETA = "https://v3-cinemeta.strem.io";
+    static String CINEMETA = "https://v3-cinemeta.strem.io";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("gf-tv", Context.MODE_PRIVATE); }
     static String authKey(Context c) { return prefs(c).getString("authKey", null); }

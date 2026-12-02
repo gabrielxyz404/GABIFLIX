@@ -96,6 +96,8 @@ def volta(p, nome, perfil, cold=True):
                 res['bytes'][k] = res['bytes'].get(k, 0) + sz
         except Exception: pass
     pg.on('response', resp)
+    res['externos'] = []
+    pg.on('request', lambda r: res['externos'].append(re.sub(r'^https?://([^/]+).*', r'\1', r.url)) if not r.url.startswith(('http://127.0.0.1', 'data:', 'blob:')) else None)
     t0 = time.time(); pg.goto(BASE, wait_until='commit')
     pg.wait_for_function('window.__seen && window.__seen.home', timeout=120000)
     res['inicio_ms'] = round(pg.evaluate('window.__seen.home'))
@@ -146,7 +148,7 @@ with sync_playwright() as p:
         agg = {}
         for k in runs[0]:
             if isinstance(runs[0][k], (int, float)): agg[k] = med([r[k] for r in runs])
-        agg['bytes'] = runs[0]['bytes']; agg['reqs'] = runs[0]['reqs']; agg['erros'] = sorted(set(sum([r['erros'] for r in runs], [])))[:10]
+        agg['fontes_dom'] = [r['fontes_dom'] for r in runs]; agg['externos'] = sorted(set(sum([r['externos'] for r in runs], [])))[:20]; agg['bytes'] = runs[0]['bytes']; agg['reqs'] = runs[0]['reqs']; agg['erros'] = sorted(set(sum([r['erros'] for r in runs], [])))[:10]
         if CDP: agg['jank_inicio'] = runs[len(runs)//2]['jank_inicio']; agg['jank_catalogo'] = runs[len(runs)//2]['jank_catalogo']
         agg['amostras_inicio_ms'] = [r['inicio_ms'] for r in runs]; agg['amostras_quente_ms'] = [r['inicio_quente_ms'] for r in runs]
         todos[perfil] = agg
