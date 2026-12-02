@@ -1,0 +1,173 @@
+=== webkit / browser
+OK    nova->gravado interfaceScale = 125
+OK    nova->gravado hideSpoilers = True
+OK    nova->gravado gamepadSupport = True
+OK    nova->gravado subtitlesLanguage = 'fre'
+OK    nova->gravado subtitlesSize = 150
+OK    nova->gravado assSubtitlesStyling = True
+OK    nova->gravado audioLanguage = 'spa'
+OK    nova->gravado surroundSound = True
+OK    nova->gravado seekTimeDuration = 20000
+OK    nova->gravado seekShortTimeDuration = 5000
+OK    nova->gravado bingeWatching = False
+OK    nova->gravado nextVideoNotificationDuration = 60000
+OK    nova->gravado subtitlesBackgroundColor #000000FF
+OK    nova->gravado subtitlesOutlineColor #FF0000
+OK    nova->gravado subtitlesTextColor (personalizada) #ff00ff80
+OK    atual mostra hideSpoilers True (esperado True)
+OK    atual mostra gamepadSupport True (esperado True)
+OK    atual mostra subtitlesLanguage 'Français' (esperado 'Français')
+OK    atual mostra subtitlesSize '150%' (esperado '150%')
+OK    atual mostra assSubtitlesStyling True (esperado True)
+OK    atual mostra audioLanguage 'Español' (esperado 'Español')
+OK    atual mostra surroundSound True (esperado True)
+OK    atual mostra seekTimeDuration '20 segundos' (esperado '20 segundos')
+OK    atual mostra seekShortTimeDuration '5 segundos' (esperado '5 segundos')
+OK    atual mostra bingeWatching False (esperado False)
+OK    atual mostra nextVideoNotificationDuration '60 segundos' (esperado '60 segundos')
+OK    atual aplica o zoom da nova (--interface-scale) 1.25
+OK    a app atual não alterou nenhum valor ao abrir {}
+OK    lista de opções igual subtitlesLanguage 187 / 187
+OK    lista de opções igual subtitlesSize 7 / 7
+OK    lista de opções igual audioLanguage 186 / 186
+OK    lista de opções igual seekTimeDuration 6 / 6
+OK    lista de opções igual seekShortTimeDuration 6 / 6
+OK    lista de opções igual nextVideoNotificationDuration 19 / 19
+OK    lista de opções igual interfaceLanguage 3 / 3
+OK    atual escolhe Idioma predefinido das legendas Deutsch
+OK    atual escolhe Tamanho predefinido das legendas 200%
+OK    atual escolhe Faixa de áudio predefinida Italiano
+OK    atual escolhe As teclas de seta avançam/retrocedem no tempo 30 segundos
+OK    atual escolhe Duração do pop-up do próximo vídeo Desativado
+   perfil após a app atual: {"hideSpoilers": false, "bingeWatching": true, "subtitlesLanguage": "ger", "subtitlesSize": 200, "audioLanguage": "ita", "seekTimeDuration": 30000, "nextVideoNotificationDuration": 0, "subtitlesTextColor": "#b36bb380"}
+OK    nova mostra hideSpoilers escrito pela atual False
+OK    nova mostra bingeWatching escrito pela atual True
+OK    nova mostra subtitlesLanguage escrito pela atual ger == ger
+OK    nova mostra subtitlesSize escrito pela atual 200 == 200
+OK    nova mostra audioLanguage escrito pela atual ita == ita
+OK    nova mostra seekTimeDuration escrito pela atual 30000 == 30000
+OK    nova mostra nextVideoNotificationDuration escrito pela atual 0 == 0
+OK    nova mostra a cor escolhida na atual ['true', '#B36BB380'] #B36BB380
+OK    Reproduzir em segundo plano atual desativado=True nova desativado=True
+OK    Exportar dados abre o mesmo endereço ['https://api.strem.io/data-export/exp123/export.json'] / ['https://api.strem.io/data-export/exp123/export.json']
+OK    Exportar dados faz o mesmo pedido à conta ['{"authKey":"fake-auth-key","type":"DataExport"}']
+OK    Subscrever calendário abre o mesmo endereço ['https://api.strem.io/data-export/exp123/export.json', 'https://www.strem.io/calendar/u1.ics'] / ['https://api.strem.io/data-export/exp123/export.json', 'https://www.strem.io/calendar/u1.ics']
+OK    Subscrever calendário mostra o mesmo aviso 1/1
+=== webkit / mac
+OK    nova->gravado interfaceScale = 125
+OK    nova->gravado hideSpoilers = True
+OK    nova->gravado gamepadSupport = True
+OK    nova->gravado subtitlesLanguage = 'fre'
+OK    nova->gravado subtitlesSize = 150
+OK    nova->gravado assSubtitlesStyling = True
+OK    nova->gravado audioLanguage = 'spa'
+OK    nova->gravado surroundSound = True
+OK    nova->gravado seekTimeDuration = 20000
+OK    nova->gravado seekShortTimeDuration = 5000
+OK    nova->gravado bingeWatching = False
+OK    nova->gravado nextVideoNotificationDuration = 60000
+OK    nova->gravado playerType = 'iina'
+OK    nova->gravado subtitlesBackgroundColor #000000FF
+OK    nova->gravado subtitlesOutlineColor #FF0000
+OK    nova->gravado subtitlesTextColor (personalizada) #ff00ff80
+OK    atual mostra hideSpoilers True (esperado True)
+OK    atual mostra gamepadSupport True (esperado True)
+OK    atual mostra subtitlesLanguage 'Français' (esperado 'Français')
+OK    atual mostra subtitlesSize '150%' (esperado '150%')
+OK    atual mostra assSubtitlesStyling True (esperado True)
+OK    atual mostra audioLanguage 'Español' (esperado 'Español')
+OK    atual mostra surroundSound True (esperado True)
+OK    atual mostra seekTimeDuration '20 segundos' (esperado '20 segundos')
+OK    atual mostra seekShortTimeDuration '5 segundos' (esperado '5 segundos')
+OK    atual mostra bingeWatching False (esperado False)
+OK    atual mostra nextVideoNotificationDuration '60 segundos' (esperado '60 segundos')
+OK    atual mostra playerType 'IINA' (esperado 'IINA')
+OK    atual aplica o zoom da nova (--interface-scale) 1.25
+OK    a app atual não alterou nenhum valor ao abrir {}
+OK    lista de opções igual subtitlesLanguage 187 / 187
+OK    lista de opções igual subtitlesSize 7 / 7
+OK    lista de opções igual audioLanguage 186 / 186
+OK    lista de opções igual seekTimeDuration 6 / 6
+OK    lista de opções igual seekShortTimeDuration 6 / 6
+OK    lista de opções igual nextVideoNotificationDuration 19 / 19
+OK    lista de opções igual playerType 5 / 5
+OK    lista de opções igual interfaceLanguage 3 / 3
+OK    atual escolhe Idioma predefinido das legendas Deutsch
+OK    atual escolhe Tamanho predefinido das legendas 200%
+OK    atual escolhe Faixa de áudio predefinida Italiano
+OK    atual escolhe As teclas de seta avançam/retrocedem no tempo 30 segundos
+OK    atual escolhe Duração do pop-up do próximo vídeo Desativado
+   perfil após a app atual: {"hideSpoilers": false, "bingeWatching": true, "subtitlesLanguage": "ger", "subtitlesSize": 200, "audioLanguage": "ita", "seekTimeDuration": 30000, "nextVideoNotificationDuration": 0, "subtitlesTextColor": "#b36bb380"}
+OK    nova mostra hideSpoilers escrito pela atual False
+OK    nova mostra bingeWatching escrito pela atual True
+OK    nova mostra subtitlesLanguage escrito pela atual ger == ger
+OK    nova mostra subtitlesSize escrito pela atual 200 == 200
+OK    nova mostra audioLanguage escrito pela atual ita == ita
+OK    nova mostra seekTimeDuration escrito pela atual 30000 == 30000
+OK    nova mostra nextVideoNotificationDuration escrito pela atual 0 == 0
+OK    nova mostra a cor escolhida na atual ['true', '#B36BB380'] #B36BB380
+OK    Reproduzir em segundo plano atual desativado=True nova desativado=True
+OK    Exportar dados abre o mesmo endereço ['https://api.strem.io/data-export/exp123/export.json'] / ['https://api.strem.io/data-export/exp123/export.json']
+OK    Exportar dados faz o mesmo pedido à conta ['{"authKey":"fake-auth-key","type":"DataExport"}']
+OK    Subscrever calendário abre o mesmo endereço ['https://api.strem.io/data-export/exp123/export.json', 'https://www.strem.io/calendar/u1.ics'] / ['https://api.strem.io/data-export/exp123/export.json', 'https://www.strem.io/calendar/u1.ics']
+OK    Subscrever calendário mostra o mesmo aviso 1/1
+=== webkit / phone
+OK    nova->gravado interfaceScale = 125
+OK    nova->gravado hideSpoilers = True
+OK    nova->gravado gamepadSupport = True
+OK    nova->gravado subtitlesLanguage = 'fre'
+OK    nova->gravado subtitlesSize = 150
+OK    nova->gravado assSubtitlesStyling = True
+OK    nova->gravado audioLanguage = 'spa'
+OK    nova->gravado surroundSound = True
+OK    nova->gravado seekTimeDuration = 20000
+OK    nova->gravado seekShortTimeDuration = 5000
+OK    nova->gravado bingeWatching = False
+OK    nova->gravado nextVideoNotificationDuration = 60000
+OK    nova->gravado playerType = 'mxplayer'
+OK    nova->gravado subtitlesBackgroundColor #000000FF
+OK    nova->gravado subtitlesOutlineColor #FF0000
+OK    nova->gravado subtitlesTextColor (personalizada) #ff00ff80
+OK    atual mostra hideSpoilers True (esperado True)
+OK    atual mostra gamepadSupport True (esperado True)
+OK    atual mostra subtitlesLanguage 'Français' (esperado 'Français')
+OK    atual mostra subtitlesSize '150%' (esperado '150%')
+OK    atual mostra assSubtitlesStyling True (esperado True)
+OK    atual mostra audioLanguage 'Español' (esperado 'Español')
+OK    atual mostra surroundSound True (esperado True)
+OK    atual mostra seekTimeDuration '20 segundos' (esperado '20 segundos')
+OK    atual mostra seekShortTimeDuration '5 segundos' (esperado '5 segundos')
+OK    atual mostra bingeWatching False (esperado False)
+OK    atual mostra nextVideoNotificationDuration '60 segundos' (esperado '60 segundos')
+OK    atual mostra playerType 'MX Player' (esperado 'MX Player')
+OK    atual aplica o zoom da nova (--interface-scale) 1.25
+OK    a app atual não alterou nenhum valor ao abrir {}
+OK    lista de opções igual subtitlesLanguage 187 / 187
+OK    lista de opções igual subtitlesSize 7 / 7
+OK    lista de opções igual audioLanguage 186 / 186
+OK    lista de opções igual seekTimeDuration 6 / 6
+OK    lista de opções igual seekShortTimeDuration 6 / 6
+OK    lista de opções igual nextVideoNotificationDuration 19 / 19
+OK    lista de opções igual playerType 6 / 6
+OK    lista de opções igual interfaceLanguage 3 / 3
+OK    atual escolhe Idioma predefinido das legendas Deutsch
+OK    atual escolhe Tamanho predefinido das legendas 200%
+OK    atual escolhe Faixa de áudio predefinida Italiano
+OK    atual escolhe As teclas de seta avançam/retrocedem no tempo 30 segundos
+OK    atual escolhe Duração do pop-up do próximo vídeo Desativado
+   perfil após a app atual: {"hideSpoilers": false, "bingeWatching": true, "subtitlesLanguage": "ger", "subtitlesSize": 200, "audioLanguage": "ita", "seekTimeDuration": 30000, "nextVideoNotificationDuration": 0, "subtitlesTextColor": "#b36cb380"}
+OK    nova mostra hideSpoilers escrito pela atual False
+OK    nova mostra bingeWatching escrito pela atual True
+OK    nova mostra subtitlesLanguage escrito pela atual ger == ger
+OK    nova mostra subtitlesSize escrito pela atual 200 == 200
+OK    nova mostra audioLanguage escrito pela atual ita == ita
+OK    nova mostra seekTimeDuration escrito pela atual 30000 == 30000
+OK    nova mostra nextVideoNotificationDuration escrito pela atual 0 == 0
+OK    nova mostra a cor escolhida na atual ['true', '#B36CB380'] #B36CB380
+OK    Reproduzir em segundo plano atual desativado=True nova desativado=True
+OK    Exportar dados abre o mesmo endereço ['https://api.strem.io/data-export/exp123/export.json'] / ['https://api.strem.io/data-export/exp123/export.json']
+OK    Exportar dados faz o mesmo pedido à conta ['{"authKey":"fake-auth-key","type":"DataExport"}']
+OK    Subscrever calendário abre o mesmo endereço ['https://api.strem.io/data-export/exp123/export.json', 'https://www.strem.io/calendar/u1.ics'] / ['https://api.strem.io/data-export/exp123/export.json', 'https://www.strem.io/calendar/u1.ics']
+OK    Subscrever calendário mostra o mesmo aviso 1/1
+
+165 OK, 0 FALHAS []
