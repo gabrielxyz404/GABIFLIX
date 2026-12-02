@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -14,6 +15,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -70,7 +72,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         ImageView img;
         ValueAnimator anim;
         Runnable pending;
-        boolean expanded;
+        boolean expanded, artDone;
         PosterAdapter a;     // o adaptador a que está ligado AGORA (o pool de vistas é partilhado entre fileiras)
         H(FrameLayout p, TextView n, View b, View f) { super(p); poster = p; num = n; bar = b; fill = f; }
     }
@@ -146,13 +148,14 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         ll.setMargins(Ui.dp(c, 12), 0, 0, Ui.dp(c, 12));
         banner.addView(logo, ll);
         p.addView(banner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        bimg.setTag(holder);
         holder.banner = banner; holder.bannerImg = bimg; holder.logoImg = logo; holder.bannerTitle = bt;
         p.setOnFocusChangeListener((x, has) -> {
             float sc = has ? holder.a.scaleFor() : 1f;
             x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             int pos = holder.getBindingAdapterPosition();
             if (pos < 0 || pos >= holder.a.items.size()) return;
-            if (holder.a.expandable) holder.a.setExpanded(holder, holder.a.items.get(pos), has);
+            if (holder.a.expandable) { holder.a.setExpanded(holder, holder.a.items.get(pos), has); if (has) holder.a.schedulePrefetch(holder.poster, pos); }
             if (holder.a.onFocusItem != null) holder.a.onFocusItem.on(holder.a.items.get(pos), pos, has);
         });
         p.setOnClickListener(v -> {
@@ -254,7 +257,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         }
         h.expanded = false;
         ViewGroup.LayoutParams lp = h.poster.getLayoutParams();
-        int base = Ui.dp(h.poster.getContext(), w), baseH = Ui.dp(h.poster.getContext(), this.h);
+        int base = Ui.dp(h.poster.getContext(), bigNum ? w + 62 : w), baseH = Ui.dp(h.poster.getContext(), this.h);
         if (lp.width != base || lp.height != baseH) { lp.width = base; lp.height = baseH; h.poster.setLayoutParams(lp); }
         h.banner.setVisibility(View.GONE);
         h.img.setVisibility(View.VISIBLE);
@@ -271,35 +274,81 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         }
         h.expanded = true;
         Context c = h.poster.getContext();
+        android.util.Log.i("GFPERF", "banner-open|" + m.optString("name"));
         h.img.setVisibility(View.INVISIBLE);
         h.name.setVisibility(View.INVISIBLE);
         h.num.setVisibility(View.GONE);
         h.bar.setVisibility(View.GONE);
         h.fill.setVisibility(View.GONE);
         h.banner.setVisibility(View.VISIBLE);
-        String id = m.has("_id") ? m.optString("_id") : m.optString("id"); // itens do Continuar assistindo usam _id
-        boolean imdb = id.startsWith("tt");
-        String bg = m.optString("background", "");
-        if (bg.isEmpty() && imdb) bg = "https://images.metahub.space/background/medium/" + id + "/img";
-        String lg = m.optString("logo", "");
-        if (lg.isEmpty() && imdb) lg = "https://images.metahub.space/logo/medium/" + id + "/img";
+        final String bgUrl = TvImages.backdropUrl(m), lgUrl = TvImages.logoUrl(m);
         h.bannerTitle.setText(progress ? continueLabel(m) : m.optString("name"));
-        // abre de uma vez (sem animar o tamanho: animar pesava na TV); as imagens só vêm se o foco ficar parado um instante
-        final String bgUrl = bg, lgUrl = lg;
         final int wPx = Ui.dp(c, BANNER_W), hPx = Ui.dp(c, BANNER_H);
-        h.pending = () -> {
-            if (!h.expanded) return;
-            Ui.imageSized(h.bannerImg, bgUrl, wPx, hPx);
-            Ui.logo(h.logoImg, h.bannerTitle, lgUrl);
-        };
+        // 1) já: o pôster (que já está na tela) esticado e escurecido no lugar do preto, até a imagem larga chegar
+        Drawable pd = h.img.getDrawable();
+        Drawable.ConstantState cs = pd != null ? pd.getConstantState() : null;
+        if (cs != null) {
+            Drawable soft = cs.newDrawable().mutate();
+            soft.setColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP);
+            h.bannerImg.setImageDrawable(soft);
+            android.util.Log.i("GFPERF", "banner-art|" + m.optString("name") + "|placeholder|poster");
+        } else h.bannerImg.setImageDrawable(null);
+        // 2) logo e imagem larga: primeiro só do que já está em memória/disco (instantâneo); o que falta vem da rede se o foco ficar parado um instante
         h.logoImg.setVisibility(View.GONE);
         h.bannerTitle.setVisibility(View.VISIBLE);
-        h.bannerImg.setImageDrawable(null);
+        if (!bgUrl.isEmpty()) loadBanner(h.bannerImg, bgUrl, wPx, hPx, true, m.optString("name"));
+        h.pending = () -> {
+            if (!h.expanded) return;
+            if (!bgUrl.isEmpty() && !h.artDone) loadBanner(h.bannerImg, bgUrl, wPx, hPx, false, m.optString("name"));
+            Ui.logo(h.logoImg, h.bannerTitle, lgUrl);
+        };
+        h.artDone = false;
         h.poster.postDelayed(h.pending, 140);
         ViewGroup.LayoutParams lp = h.poster.getLayoutParams();
         lp.width = wPx;
         lp.height = hPx;
         h.poster.setLayoutParams(lp);
+    }
+
+    /** imagem larga no banner; se falhar, fica o pôster esticado (nunca volta ao preto) */
+    private void loadBanner(ImageView v, String url, int wPx, int hPx, boolean cacheOnly, String name) {
+        com.bumptech.glide.RequestBuilder<Drawable> rb = TvImages.banner(v.getContext(), url, wPx, hPx)
+                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(180))
+                .listener(new com.bumptech.glide.request.RequestListener<Drawable>() {
+                    @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) { return true; }
+                    @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
+                        android.util.Log.i("GFPERF", "banner-art|" + name + "|backdrop|" + ds);
+                        Object tag = v.getTag();
+                        if (tag instanceof H) ((H) tag).artDone = true;
+                        return false;
+                    }
+                });
+        if (cacheOnly) rb = rb.onlyRetrieveFromCache(true);
+        rb.into(v);
+    }
+
+    private Runnable prefetchTask;
+    private View prefetchHost;
+
+    /** o foco parou num título: os fundos dos vizinhos (3 de cada lado, os mais próximos primeiro) já vêm para a memória e o disco */
+    void schedulePrefetch(View host, int pos) {
+        if (prefetchHost != null && prefetchTask != null) prefetchHost.removeCallbacks(prefetchTask);
+        final Context c = host.getContext();
+        final int wPx = Ui.dp(c, BANNER_W), hPx = Ui.dp(c, BANNER_H);
+        prefetchHost = host;
+        prefetchTask = () -> {
+            for (int d = 1; d <= 3; d++) for (int sgn = 1; sgn >= -1; sgn -= 2) {
+                int q = pos + sgn * d;
+                if (q >= 0 && q < items.size()) TvImages.preloadBanner(c, items.get(q), wPx, hPx);
+            }
+        };
+        host.postDelayed(prefetchTask, 90);
+    }
+
+    /** os primeiros fundos de uma fileira (a fileira apareceu: o primeiro título que ganhar o foco já tem o banner pronto) */
+    static void preloadHead(Context c, java.util.List<JSONObject> metas, int n) {
+        final int wPx = Ui.dp(c, BANNER_W), hPx = Ui.dp(c, BANNER_H);
+        for (int i = 0; i < metas.size() && i < n; i++) TvImages.preloadBanner(c, metas.get(i), wPx, hPx);
     }
 
     private void bindBar(H holder, JSONObject m) {

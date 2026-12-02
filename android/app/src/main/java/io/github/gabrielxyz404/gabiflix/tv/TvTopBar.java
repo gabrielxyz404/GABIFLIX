@@ -247,7 +247,7 @@ final class TvTopBar {
         }
 
         private void paint(boolean open) {
-            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, open ? new int[]{0xF50A0A10, 0xF00A0A10, 0x000A0A10} : new int[]{0xCC0A0A10, 0xCC0A0A10, 0x000A0A10});
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, open ? new int[]{0xFA0A0A10, 0xFA0A0A10, 0xF20A0A10, 0x000A0A10} : new int[]{0xCC0A0A10, 0xCC0A0A10, 0x000A0A10});
             bar.setBackground(g);
         }
 

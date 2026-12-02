@@ -99,7 +99,7 @@ public class TvHomeActivity extends TvBase {
 
         // ---------- metade de cima: o destaque do serviço selecionado ----------
         FrameLayout hero = new FrameLayout(this);
-        hero.setClipChildren(false);
+        hero.setClipChildren(true); // a imagem (CENTER_CROP) maior que a vista não pode vazar para baixo, por cima dos serviços
         heroImg = new ImageView(this);
         heroImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         heroImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -108,9 +108,17 @@ public class TvHomeActivity extends TvBase {
         View left = new View(this);
         left.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF07070A, 0xD907070A, 0x0007070A}));
         hero.addView(left, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // esmaecer para o preto: cobre ~55 % da altura do destaque e termina em preto sólido na borda, então a fila de serviços fica sempre sobre fundo escuro
+        // (degradê suave em 6 passos, com a cor do fundo), seja qual for a imagem ou a cor do serviço
         View bottom = new View(this);
-        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xFF07070A, 0x9907070A, 0x0007070A}));
-        hero.addView(bottom, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150), Gravity.BOTTOM));
+        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xFF07070A, 0xFA07070A, 0xD907070A, 0x9907070A, 0x4D07070A, 0x1A07070A, 0x0007070A}));
+        FrameLayout.LayoutParams bottomLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150), Gravity.BOTTOM);
+        hero.addView(bottom, bottomLp);
+        hero.addOnLayoutChangeListener((lv, ll, lt, lr, lb, o1, o2, o3, o4) -> {
+            int want = Math.max(Ui.dp(this, 150), Math.round((lb - lt) * 0.55f));
+            if (bottomLp.height != want) { bottomLp.height = want; bottom.setLayoutParams(bottomLp); }
+        });
         View topShade = new View(this);
         topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB307070A, 0x0007070A}));
         hero.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 100), Gravity.TOP));
@@ -348,10 +356,12 @@ public class TvHomeActivity extends TvBase {
         heroImageTask = () -> {
             if (isFinishing() || heroPos != pos) return;
             heroImageUrl = url;
+            // no tamanho da vista (no máximo 800 px de largura, ~0,4 MB em RGB565) e fora da memória do Glide: só a imagem visível fica na memória
+            int vw = heroImg.getWidth(), vh = heroImg.getHeight();
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-            // pequena (no máximo 800 px de largura, ~0,45 MB em RGB565) e fora da memória do Glide: só a imagem visível fica na memória
-            int w = Math.min(dm.widthPixels, 800);
-            int h = Math.round(w * (dm.heightPixels * 0.62f) / dm.widthPixels);
+            if (vw <= 0 || vh <= 0) { vw = dm.widthPixels; vh = Math.round(dm.heightPixels * 0.55f); }
+            int w = Math.min(vw, 800);
+            int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(heroImg.getContext()).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
                     .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
