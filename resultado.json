@@ -1,0 +1,175 @@
+{
+ "cenarios": {
+  "filme": {
+   "log": [
+    "12-02 21:22:16.813  4558  4558 I GFTRAILER: aberto id=zSWdZVtXT7E",
+    "12-02 21:22:17.595  4558  4558 I GFTRAILER: webview criado, a carregar o player",
+    "12-02 21:22:18.184  4558  4558 I GFTRAILER: console: Unrecognized feature: 'web-share'.",
+    "12-02 21:22:18.332  4558  4558 I GFTRAILER: console: Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.",
+    "12-02 21:22:19.305  4558  4558 I GFTRAILER: player pronto",
+    "12-02 21:22:19.306  4558  4558 I GFTRAILER: erro do player codigo=152",
+    "12-02 21:22:19.306  4558  4558 I GFTRAILER: falhou: yt152 -> a tentar a app do YouTube",
+    "12-02 21:22:19.348  4558  4558 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube",
+    "12-02 21:22:20.969  4558  4558 I GFTRAILER: console: Failed to create WebGPU Context Provider",
+    "12-02 21:22:21.792  4558  4558 I GFTRAILER: webview libertado"
+   ]
+  },
+  "serie": {
+   "log": [
+    "12-02 21:24:13.717  8095  8095 I GFTRAILER: aberto id=HhesaQXLuRY",
+    "12-02 21:24:13.879  8095  8095 I GFTRAILER: webview criado, a carregar o player",
+    "12-02 21:24:14.567  8095  8095 I GFTRAILER: console: Unrecognized feature: 'web-share'.",
+    "12-02 21:24:14.693  8095  8095 I GFTRAILER: console: Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.",
+    "12-02 21:24:15.000  8095  8095 I GFTRAILER: player pronto",
+    "12-02 21:24:15.001  8095  8095 I GFTRAILER: erro do player codigo=152",
+    "12-02 21:24:15.001  8095  8095 I GFTRAILER: falhou: yt152 -> a tentar a app do YouTube",
+    "12-02 21:24:15.036  8095  8095 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube",
+    "12-02 21:24:15.962  8095  8095 I GFTRAILER: webview libertado"
+   ]
+  },
+  "source": {
+   "log": [
+    "12-02 21:25:08.207  8682  8682 I GFTRAILER: aberto id=zSWdZVtXT7E",
+    "12-02 21:25:08.351  8682  8682 I GFTRAILER: webview criado, a carregar o player",
+    "12-02 21:25:09.046  8682  8682 I GFTRAILER: console: Unrecognized feature: 'web-share'.",
+    "12-02 21:25:09.161  8682  8682 I GFTRAILER: console: Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.",
+    "12-02 21:25:09.428  8682  8682 I GFTRAILER: player pronto",
+    "12-02 21:25:09.429  8682  8682 I GFTRAILER: erro do player codigo=152",
+    "12-02 21:25:09.429  8682  8682 I GFTRAILER: falhou: yt152 -> a tentar a app do YouTube",
+    "12-02 21:25:09.434  8682  8682 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube",
+    "12-02 21:25:09.770  8682  8682 I GFTRAILER: webview libertado"
+   ]
+  },
+  "sem-rede": {
+   "segundos": 1.4,
+   "log": [
+    "12-02 21:27:04.836 10064 10064 I GFTRAILER: falhou: yt152 -> a tentar a app do YouTube",
+    "12-02 21:27:04.843 10064 10064 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube"
+   ]
+  }
+ },
+ "verificacoes": [
+  {
+   "nome": "filme: ficha abriu com o botão",
+   "ok": true,
+   "extra": "12-02 21:22:03.944  4558  4558 I GFTRAILER: botao trailer visivel id=zSWdZVtXT7E"
+  },
+  {
+   "nome": "filme: o botão Trailer recebe o foco do D-pad",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme: o IFrame API chega a PLAYING",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "Cinemeta real: a ficha de tt0816692 mostra o botão Trailer",
+   "ok": true,
+   "extra": "12-02 21:23:03.037  7137  7137 I GFTRAILER: botao trailer visivel id=LY19rHKAaAg"
+  },
+  {
+   "nome": "Cinemeta real: o trailer chega a PLAYING",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "serie: ficha abriu com o botão",
+   "ok": true,
+   "extra": "12-02 21:24:02.259  8095  8095 I GFTRAILER: botao trailer visivel id=HhesaQXLuRY"
+  },
+  {
+   "nome": "serie: o botão Trailer recebe o foco do D-pad",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "serie: o IFrame API chega a PLAYING",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "source: ficha abriu com o botão",
+   "ok": true,
+   "extra": "12-02 21:24:59.471  8682  8682 I GFTRAILER: botao trailer visivel id=zSWdZVtXT7E"
+  },
+  {
+   "nome": "source: o botão Trailer recebe o foco do D-pad",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "source: o IFrame API chega a PLAYING",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "sem-trailer: ficha abriu e o botão está ausente",
+   "ok": true,
+   "extra": "12-02 21:25:53.638  9231  9231 I GFTRAILER: sem trailer: botao ausente"
+  },
+  {
+   "nome": "sem-trailer: nenhum \"Trailer\" no ecrã nem no foco",
+   "ok": false,
+   "extra": "['+   Mais Tarde +   Mais Tarde', '▶   Ver ▶   Ver']"
+  },
+  {
+   "nome": "serie-sem-trailer: ficha abriu e o botão está ausente",
+   "ok": true,
+   "extra": "12-02 21:26:15.558  9505  9505 I GFTRAILER: sem trailer: botao ausente"
+  },
+  {
+   "nome": "serie-sem-trailer: nenhum \"Trailer\" no ecrã nem no foco",
+   "ok": false,
+   "extra": "['+   Mais Tarde +   Mais Tarde', '▶   Temporada 1: E1 ▶   Temporada 1: E1', '☰   Episódios ☰   Episódios']"
+  },
+  {
+   "nome": "invalido: ficha abriu com o botão",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "invalido: o IFrame dá erro",
+   "ok": true,
+   "extra": "12-02 21:26:44.859  9759  9759 I GFTRAILER: erro do player codigo=152"
+  },
+  {
+   "nome": "invalido: reserva tentada (app do YouTube ou \"Trailer indisponível\")",
+   "ok": true,
+   "extra": "12-02 21:26:44.870  9759  9759 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube"
+  },
+  {
+   "nome": "invalido: fecha e volta à ficha (sem crash)",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "sem rede: o trailer desiste (erro de rede ou timeout 8 s) e a reserva corre",
+   "ok": true,
+   "extra": "1.4s ['12-02 21:27:04.836 10064 10064 I GFTRAILER: falhou: yt152 -> a tentar a app do YouTube', '12-02 21:27:04.843 10064 10064 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube']"
+  },
+  {
+   "nome": "sem rede: volta à ficha",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "nenhuma queda/ANR no logcat",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "webview": "com.google.android.webview, 113.0.5672.136",
+ "cinemeta_real": "12-02 21:23:03.037  7137  7137 I GFTRAILER: botao trailer visivel id=LY19rHKAaAg",
+ "falhas": [
+  "filme: o IFrame API chega a PLAYING",
+  "Cinemeta real: o trailer chega a PLAYING",
+  "serie: o IFrame API chega a PLAYING",
+  "source: o IFrame API chega a PLAYING",
+  "sem-trailer: nenhum \"Trailer\" no ecrã nem no foco",
+  "serie-sem-trailer: nenhum \"Trailer\" no ecrã nem no foco",
+  "invalido: fecha e volta à ficha (sem crash)",
+  "sem rede: volta à ficha"
+ ]
+}

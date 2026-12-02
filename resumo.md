@@ -1,0 +1,24 @@
+WebView: com.google.android.webview, 113.0.5672.136
+
+- OK: filme: ficha abriu com o botão 12-02 21:22:03.944  4558  4558 I GFTRAILER: botao trailer visivel id=zSWdZVtXT7E
+- OK: filme: o botão Trailer recebe o foco do D-pad 
+- FALHA: filme: o IFrame API chega a PLAYING 
+- OK: Cinemeta real: a ficha de tt0816692 mostra o botão Trailer 12-02 21:23:03.037  7137  7137 I GFTRAILER: botao trailer visivel id=LY19rHKAaAg
+- FALHA: Cinemeta real: o trailer chega a PLAYING 
+- OK: serie: ficha abriu com o botão 12-02 21:24:02.259  8095  8095 I GFTRAILER: botao trailer visivel id=HhesaQXLuRY
+- OK: serie: o botão Trailer recebe o foco do D-pad 
+- FALHA: serie: o IFrame API chega a PLAYING 
+- OK: source: ficha abriu com o botão 12-02 21:24:59.471  8682  8682 I GFTRAILER: botao trailer visivel id=zSWdZVtXT7E
+- OK: source: o botão Trailer recebe o foco do D-pad 
+- FALHA: source: o IFrame API chega a PLAYING 
+- OK: sem-trailer: ficha abriu e o botão está ausente 12-02 21:25:53.638  9231  9231 I GFTRAILER: sem trailer: botao ausente
+- FALHA: sem-trailer: nenhum "Trailer" no ecrã nem no foco ['+   Mais Tarde +   Mais Tarde', '▶   Ver ▶   Ver']
+- OK: serie-sem-trailer: ficha abriu e o botão está ausente 12-02 21:26:15.558  9505  9505 I GFTRAILER: sem trailer: botao ausente
+- FALHA: serie-sem-trailer: nenhum "Trailer" no ecrã nem no foco ['+   Mais Tarde +   Mais Tarde', '▶   Temporada 1: E1 ▶   Temporada 1: E1', '☰   Episódios ☰   Episódios']
+- OK: invalido: ficha abriu com o botão 
+- OK: invalido: o IFrame dá erro 12-02 21:26:44.859  9759  9759 I GFTRAILER: erro do player codigo=152
+- OK: invalido: reserva tentada (app do YouTube ou "Trailer indisponível") 12-02 21:26:44.870  9759  9759 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube
+- FALHA: invalido: fecha e volta à ficha (sem crash) 
+- OK: sem rede: o trailer desiste (erro de rede ou timeout 8 s) e a reserva corre 1.4s ['12-02 21:27:04.836 10064 10064 I GFTRAILER: falhou: yt152 -> a tentar a app do YouTube', '12-02 21:27:04.843 1006
+- FALHA: sem rede: volta à ficha 
+- OK: nenhuma queda/ANR no logcat 
