@@ -551,9 +551,19 @@ public class PlayerActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable hideControls = () -> setControlsVisible(false);
 
+    /** quanto o libVLC enche antes de começar a tocar (ms). Medido no emulador com um servidor limitado: ver tools/otimiza-teste */
+    public static final int NET_CACHE_MS = 3000;
+    private int netCacheMs = NET_CACHE_MS;
+    /** medição do arranque do player: tempo (ms) desde o início do onCreate até cada passo, no logcat (etiqueta GFPERF) */
+    private long perfT0;
+    private boolean perfPlaying, perfVout, perfTime;
+    private int perfRebuf;
+    private void perf(String step) { android.util.Log.i("GFPERF", "player +" + (SystemClock.elapsedRealtime() - perfT0) + " ms: " + step); }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        perfT0 = SystemClock.elapsedRealtime();
         url = getIntent().getStringExtra(EXTRA_URL);
         String[] extraSubs = getIntent().getStringArrayExtra(EXTRA_SUBS);
         if (extraSubs != null) subs = extraSubs;
@@ -635,17 +645,22 @@ public class PlayerActivity extends Activity {
         root.setOnTouchListener((v, e) -> gestures.onTouchEvent(e));
         controls.setOnTouchListener((v, e) -> gestures.onTouchEvent(e));
 
-        ArrayList<String> options = new ArrayList<>();
-        options.add("--http-reconnect");
-        options.add("--network-caching=3000");
-        options.add("--audio-time-stretch");
-        options.add("--sub-text-scale=90");
+        // quanto o libVLC enche antes de começar a tocar (só nos testes o valor vem da intent: gfNetCache, em ms)
+        int netCache = NET_CACHE_MS;
+        try { String gc = getIntent().getStringExtra("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
+        netCacheMs = netCache;
+        ArrayList<String> options = LibVlcWarm.options(netCache);
         // só nos testes (diagnóstico de memória): log detalhado do libVLC (qual decodificador/saída de vídeo ele escolheu)
         if (getIntent().getStringExtra("gfVlcV") != null) options.add("-vv");
         // só nos testes: opções extras do libVLC separadas por vírgula (por exemplo "--vout=android_display,--avcodec-threads=1"), para isolar a causa do crescimento de memória
         String gOpt = getIntent().getStringExtra("gfVlcOpt");
         if (gOpt != null) for (String o : gOpt.trim().split("[\\s,]+")) if (o.startsWith("-")) options.add(o);
-        libVLC = new LibVLC(this, options);
+        // o libVLC aquecido em segundo plano pela tela anterior (só com as opções de sempre; com opções de teste cria o seu)
+        boolean testOpts = getIntent().getStringExtra("gfVlcV") != null || gOpt != null;
+        libVLC = testOpts || getIntent().getStringExtra("gfNoWarm") != null ? null : LibVlcWarm.take(options);
+        perf(libVLC != null ? "libvlc aquecido entregue" : "libvlc vai ser criado");
+        if (libVLC == null) libVLC = new LibVLC(this, options);
+        perf("libvlc pronto");
         player = new MediaPlayer(libVLC);
         // na TV (Fire TV) o vídeo vai por TextureView: com SurfaceView a imagem ficava preta (só som)
         // quando os controles sumiam, porque o Fire TV passa o vídeo para outra camada da tela
@@ -657,10 +672,12 @@ public class PlayerActivity extends Activity {
             if (scaleIndex != 0 && (v.getWidth() != lastScaleW || v.getHeight() != lastScaleH)) ui.post(this::applyScale);
         });
 
+        perf("MediaPlayer pronto");
         Media media = makeMedia(0);
         player.setMedia(media);
         media.release();
         player.play();
+        perf("play() chamado");
         immersive();
         rec = new PlayerRecovery();
         ui.postDelayed(recoveryTick, 500);
@@ -671,7 +688,7 @@ public class PlayerActivity extends Activity {
         Media media = new Media(libVLC, Uri.parse(url));
         String gHw = getIntent().getStringExtra("gfHw");   // só nos testes: "0" = só software, "force" = só hardware (MediaCodec), sem recuo
         media.setHWDecoderEnabled(!"0".equals(gHw), "force".equals(gHw));
-        media.addOption(":network-caching=3000");
+        media.addOption(":network-caching=" + netCacheMs);
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         return media;
     }
@@ -756,6 +773,7 @@ public class PlayerActivity extends Activity {
         if (player == null || destroyed) return;   // evento que chegou depois de fechar a tela
         switch (event.type) {
             case MediaPlayer.Event.Playing:
+                if (!perfPlaying) { perfPlaying = true; perf("evento Playing"); }
                 if (rebuilding && rebuildArmed) { rebuilding = false; rebuildArmed = false; rec.rebuilt(nowSec()); ui.post(this::seekAfterRebuild); ui.postDelayed(this::restoreAfterRebuild, 800); }
                 pendingEnd = null;
                 spinner.setVisibility(View.GONE);
@@ -770,6 +788,7 @@ public class PlayerActivity extends Activity {
                 scheduleHide();
                 break;
             case MediaPlayer.Event.Vout:
+                if (!perfVout && event.getVoutCount() > 0) { perfVout = true; perf("primeiro quadro (Vout)"); }
                 glog("ciclo: evento Vout, saídas=" + event.getVoutCount());
                 if (refreshFrame && event.getVoutCount() > 0) ui.postDelayed(this::refreshFrameNow, 400);
                 if (loading && playing) ui.post(this::endLoading);
@@ -783,6 +802,7 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.Buffering:
                 boolean buf = event.getBuffering() < 100f;
+                if (buf && !buffering && perfTime) { perfRebuf++; perf("parou para encher o buffer #" + perfRebuf + " (tempo do filme " + player.getTime() + " ms)"); }
                 // a barra do buffer andando para a frente = ligação lenta mas viva (não é queda): o vigia não refaz a ligação por isso
                 if (rec != null && event.getBuffering() > lastBufPct) rec.alive(nowSec());
                 lastBufPct = event.getBuffering();
@@ -798,6 +818,7 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.TimeChanged:
                 long t = player.getTime(), len = player.getLength();
+                if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); }
                 if (len > 0) seek.setSeekable(true);
                 if (!userSeeking && len > 0 && SystemClock.uptimeMillis() >= seekHoldUntil) seek.setProgress(t / (float) len);
                 if (!userSeeking && SystemClock.uptimeMillis() >= seekHoldUntil) timeLabel.setText(format(t));
