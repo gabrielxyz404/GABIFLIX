@@ -59,7 +59,7 @@ with sync_playwright() as p:
         R = {}
         for new in (False, True):
             ctx, st, pg, reqs = sess(b, prof, new); pg.mouse.move(600, 500)
-            for _ in range(9): pg.mouse.wheel(0, 3000); pg.wait_for_timeout(1800)
+            for _ in range(14): pg.mouse.wheel(0, 3000); pg.wait_for_timeout(1800)
             R[new] = [u for u in reqs if "skip=" in u]; ctx.close()
         ok(R[False] == R[True] and len(R[True]) >= 1, f"{prof} páginas seguintes: pedidos com skip iguais", str([u.split("/catalog/")[1] for u in R[False]]) + " | " + str([u.split("/catalog/")[1] for u in R[True]]))
         # 3. clicar no cartão: 1.º seleciona, 2.º abre a ficha

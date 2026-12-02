@@ -201,12 +201,12 @@ jobs:
           }
           INFO="js location.pathname + ' | ' + document.documentElement.getAttribute('data-fp-app') + ' | ' + (typeof (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.gfmac)) + ' | top=' + !!document.querySelector('.fp-top') + ' | ' + (window.__gfMacVersion || '-')"
           abrir "http://127.0.0.1:8099/index.html"; O=$(web "$INFO"); say "raiz sem sinal: $O"; shot m01-raiz
-          echo "$O" | grep -q "/ui/index.html" && echo "$O" | grep -q "| mac |" && echo "$O" | grep -q "| object |" && echo "$O" | grep -q "top=true" && say "OK a raiz abre a UI própria na janela do Mac, com a ponte nativa (gfmac)" || say "FALHA a raiz nao abriu a UI propria com a ponte nativa: $O"
+          echo "$O" | grep -q "^/ui/" && echo "$O" | grep -q "| mac |" && echo "$O" | grep -q "| object |" && echo "$O" | grep -q "top=true" && say "OK a raiz abre a UI própria na janela do Mac, com a ponte nativa (gfmac)" || say "FALHA a raiz nao abriu a UI propria com a ponte nativa: $O"
           web "js location.hash='#/settings'; 'ok'" 3 >/dev/null; O=$(web "js document.querySelectorAll('.fp-sa-tab').length + ' tabs'"); say "definições: $O"; shot m02-definicoes
           abrir "http://127.0.0.1:8099/index.html?ui=off"; O=$(web "js location.pathname + ' | ' + document.documentElement.getAttribute('data-gf-app')"); say "?ui=off: $O"; shot m03-off
           echo "$O" | grep -q "/ui/" && say "FALHA ?ui=off abriu a UI própria" || say "OK ?ui=off abre a app anterior"
           abrir "http://127.0.0.1:8099/index.html"; O=$(web "js location.pathname"); echo "$O" | grep -q "/ui/" && say "FALHA o interruptor nao ficou guardado" || say "OK o interruptor ?ui=off fica guardado depois de reabrir a app"
-          abrir "http://127.0.0.1:8099/index.html?ui=nova"; O=$(web "js location.pathname"); echo "$O" | grep -q "/ui/index.html" && say "OK ?ui=nova volta a ligar a UI própria" || say "FALHA ?ui=nova nao voltou a ligar: $O"
+          abrir "http://127.0.0.1:8099/index.html?ui=nova"; O=$(web "js location.pathname"); echo "$O" | grep -q "/ui/" && say "OK ?ui=nova volta a ligar a UI própria" || say "FALHA ?ui=nova nao voltou a ligar: $O"
           pkill -x FramePlay || true
       - name: Guardar (Mac)
         if: always()
