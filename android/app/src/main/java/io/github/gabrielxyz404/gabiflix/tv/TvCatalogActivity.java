@@ -2,8 +2,10 @@ package io.github.gabrielxyz404.gabiflix.tv;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -41,9 +43,17 @@ public class TvCatalogActivity extends TvBase {
     private RecyclerView outer, gridView;
     private int pending;         // seções que ainda não responderam
     private View heroLoadingView;
+    // modelos de desenho (Dbg.modelo): 0 = o de agora, 1 = Cinema, 2 = Vidro/Aurora, 3 = Spotlight
+    private int modelo, accent, accent2;
+    private ImageView spotBg;
+    private LinearLayout spotBox;
+    private TextView spotTitle, spotMeta, spotDesc, spotPlay, spotMore;
+    private JSONObject spotItem;
+    private String spotUrl = "";
+    private int spotTok;
 
     static final class RecycledViewPool extends RecyclerView.RecycledViewPool {
-        RecycledViewPool() { setMaxRecycledViews(0, 40); }
+        RecycledViewPool() { setMaxRecycledViews(0, 40); setMaxRecycledViews(1, 40); }
     }
 
     @Override
@@ -51,8 +61,12 @@ public class TvCatalogActivity extends TvBase {
         super.onCreate(b);
         service = Services.find(getIntent().getStringExtra("service"));
         color = Ui.parseColor(service.color, 0xFFFFFFFF);
+        modelo = Dbg.modelo(this);
+        accent = color;
+        accent2 = Ui.accent2(service.id, color);
         // fundo com a cor do serviço mais forte em cima, a escurecer para baixo
-        getWindow().getDecorView().setBackground(new android.graphics.drawable.GradientDrawable(
+        if (modelo > 0) getWindow().getDecorView().setBackgroundColor(0xFF08080B);
+        else getWindow().getDecorView().setBackground(new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                 new int[]{Ui.tint(color, 0.34f), Ui.tint(color, 0.16f), Ui.tint(color, 0.07f)}));
 
@@ -64,6 +78,7 @@ public class TvCatalogActivity extends TvBase {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(Ui.dp(this, 28), Ui.dp(this, 16), Ui.dp(this, 28), Ui.dp(this, 6));
         TextView name = Ui.text(this, service.name, 25, false, color);
+        name.setShadowLayer(modelo > 0 ? 18 : 0, 0, 0, accent2);
         TvHomeActivity.outfit(name, 600);
         header.addView(name);
         header.addView(Ui.space(this, 24, 1));
@@ -84,18 +99,92 @@ public class TvCatalogActivity extends TvBase {
             tabs.addView(t, lp);
             tabViews.add(t);
         }
+        if (modelo == 2) { // uma só pílula de vidro com o segmento ativo na cor do serviço
+            GradientDrawable pill = Ui.round(0x80101018, Ui.dp(this, 26)); pill.setStroke(Ui.dp(this, 1), 0x40FFFFFF);
+            tabs.setBackground(pill); tabs.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+        }
         hs.addView(tabs);
         header.addView(hs);
         root.addView(header);
 
+        if (modelo == 3) buildSpot(root);
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        setContentView(root);
+        if (modelo == 0) setContentView(root);
+        else {
+            FrameLayout stage = new FrameLayout(this);
+            stage.setBackgroundColor(0xFF08080B);
+            if (modelo == 1) { // brilho leve no canto de cima, na cor do serviço
+                View g = new View(this);
+                g.setBackground(Ui.glow(accent, 0x59, Ui.dp(this, 560)));
+                FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(Ui.dp(this, 1120), Ui.dp(this, 1120), Gravity.TOP | Gravity.START);
+                gl.setMargins(-Ui.dp(this, 420), -Ui.dp(this, 560), 0, 0);
+                stage.addView(g, gl);
+            } else if (modelo == 2) { // aurora: duas manchas grandes e suaves, quase transparentes (estáticas: custo zero)
+                View g1 = new View(this); g1.setBackground(Ui.glow(accent, 0x4D, Ui.dp(this, 520)));
+                FrameLayout.LayoutParams l1 = new FrameLayout.LayoutParams(Ui.dp(this, 1040), Ui.dp(this, 1040), Gravity.TOP | Gravity.END);
+                l1.setMargins(0, -Ui.dp(this, 380), -Ui.dp(this, 300), 0);
+                stage.addView(g1, l1);
+                View g2 = new View(this); g2.setBackground(Ui.glow(accent2 == accent ? Ui.tint(accent, 0.8f) : accent2, 0x38, Ui.dp(this, 460)));
+                FrameLayout.LayoutParams l2 = new FrameLayout.LayoutParams(Ui.dp(this, 920), Ui.dp(this, 920), Gravity.BOTTOM | Gravity.START);
+                l2.setMargins(-Ui.dp(this, 360), 0, 0, -Ui.dp(this, 380));
+                stage.addView(g2, l2);
+            } else { // Spotlight: o fundo é a imagem larga do título selecionado, escurecida, com vinheta
+                spotBg = new ImageView(this);
+                spotBg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                stage.addView(spotBg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                View dim = new View(this);
+                dim.setBackgroundColor(0x99060609);
+                stage.addView(dim, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                View vig = new View(this);
+                GradientDrawable vg = new GradientDrawable(); vg.setGradientType(GradientDrawable.RADIAL_GRADIENT); vg.setGradientRadius(Ui.dp(this, 900)); vg.setGradientCenter(0.35f, 0.3f);
+                vg.setColors(new int[]{0x00000000, 0xE6040406});
+                vig.setBackground(vg);
+                stage.addView(vig, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                View bot = new View(this);
+                bot.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xF2060609, 0xA6060609, 0x00060609}));
+                stage.addView(bot, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 380), Gravity.BOTTOM));
+            }
+            stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            setContentView(stage);
+        }
         selectTab(0);
         focusLater(tabViews.get(0));
     }
 
+    /** sublinhado fino na cor do serviço (aba ativa dos modelos 1 e 3) */
+    private static final class Underline extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int h, inset;
+        Underline(int color, int h, int inset) { p.setColor(color); this.h = h; this.inset = inset; }
+        @Override public void draw(android.graphics.Canvas c) { android.graphics.Rect b = getBounds(); c.drawRoundRect(b.left + inset, b.bottom - h, b.right - inset, b.bottom, h / 2f, h / 2f, p); }
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    private void paintTabsModel() {
+        for (int i = 0; i < tabViews.size(); i++) {
+            TextView t = tabViews.get(i);
+            boolean on = i == tab;
+            android.graphics.drawable.StateListDrawable sd = new android.graphics.drawable.StateListDrawable();
+            if (modelo == 2) {
+                GradientDrawable f = Ui.round(on ? accent : 0x40FFFFFF, Ui.dp(this, 22)); f.setStroke(Ui.dp(this, 2), 0xFFFFFFFF);
+                sd.addState(new int[]{android.R.attr.state_focused}, f);
+                sd.addState(new int[]{}, Ui.round(on ? accent : 0x00000000, Ui.dp(this, 22)));
+                t.setTextColor(on ? (Color.luminance(accent) > 0.6f ? 0xFF000000 : 0xFFFFFFFF) : Ui.MUTED);
+            } else {
+                GradientDrawable f = Ui.round(0x22FFFFFF, Ui.dp(this, 20)); f.setStroke(Ui.dp(this, 2), accent);
+                sd.addState(new int[]{android.R.attr.state_focused}, new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{f, on ? new Underline(accent, Ui.dp(this, modelo == 3 ? 2 : 3), Ui.dp(this, 18)) : new GradientDrawable()}));
+                sd.addState(new int[]{}, on ? new Underline(accent, Ui.dp(this, modelo == 3 ? 2 : 3), Ui.dp(this, 18)) : new GradientDrawable());
+                t.setTextColor(on ? 0xFFFFFFFF : Ui.MUTED);
+            }
+            t.setBackground(sd);
+        }
+    }
+
     private void paintTabs() {
+        if (modelo > 0) { paintTabsModel(); return; }
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = i == tab;
@@ -196,7 +285,7 @@ public class TvCatalogActivity extends TvBase {
             if (cell != null) cur.focus = h.list.getChildAdapterPosition(cell);
         }
         int target = rowPos + (up ? -1 : 1);
-        if (target < 0) { tabViews.get(tab).requestFocus(); return true; }
+        if (target < 0) { (spotPlay != null ? spotPlay : tabViews.get(tab)).requestFocus(); return true; }
         if (target >= rows.shown.size()) return true;
         int[] loc = new int[2];
         f.getLocationOnScreen(loc);
@@ -242,6 +331,92 @@ public class TvCatalogActivity extends TvBase {
         else if (tries < 14) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20);
     }
 
+    // ---------- modelo 3 "Spotlight": o fundo e a informação seguem o título selecionado ----------
+
+    private void buildSpot(LinearLayout root) {
+        spotBox = new LinearLayout(this);
+        spotBox.setOrientation(LinearLayout.VERTICAL);
+        spotBox.setPadding(Ui.dp(this, 30), Ui.dp(this, 8), Ui.dp(this, 30), Ui.dp(this, 6));
+        spotTitle = Ui.text(this, "", 34, false, Ui.TEXT);
+        TvHomeActivity.outfit(spotTitle, 700);
+        spotTitle.setMaxLines(2);
+        spotTitle.setEllipsize(TextUtils.TruncateAt.END);
+        spotTitle.setShadowLayer(14, 0, 2, 0xAA000000);
+        spotBox.addView(spotTitle, new LinearLayout.LayoutParams(Ui.dp(this, 620), ViewGroup.LayoutParams.WRAP_CONTENT));
+        spotMeta = Ui.text(this, "", 15, true, accent);
+        TvHomeActivity.outfit(spotMeta, 600);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ml.topMargin = Ui.dp(this, 6);
+        spotBox.addView(spotMeta, ml);
+        spotDesc = Ui.text(this, "", 14, false, 0xE6FFFFFF);
+        TvHomeActivity.outfit(spotDesc, 400);
+        spotDesc.setMaxLines(3); spotDesc.setMinLines(3);
+        spotDesc.setEllipsize(TextUtils.TruncateAt.END);
+        spotDesc.setLineSpacing(0, 1.2f);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.dp(this, 560), ViewGroup.LayoutParams.WRAP_CONTENT);
+        dl.topMargin = Ui.dp(this, 8);
+        spotBox.addView(spotDesc, dl);
+        LinearLayout btns = new LinearLayout(this);
+        btns.setOrientation(LinearLayout.HORIZONTAL);
+        spotPlay = Ui.glass(this, "▶  Ver", accent, true);
+        spotMore = Ui.glass(this, "ⓘ  Mais informações", accent, false);
+        btns.addView(spotPlay);
+        btns.addView(Ui.space(this, 12, 1));
+        btns.addView(spotMore);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bl.topMargin = Ui.dp(this, 12);
+        spotBox.addView(btns, bl);
+        spotPlay.setOnClickListener(v -> { if (spotItem != null) openTitle(spotItem, true); });
+        spotMore.setOnClickListener(v -> { if (spotItem != null) openTitle(spotItem, false); });
+        for (View b : new View[]{spotPlay, spotMore}) b.setOnKeyListener((v, code, ev) -> {
+            if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+            if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && outer != null) { int[] loc = new int[2]; v.getLocationOnScreen(loc); focusRow(0, loc[0], 0); return true; }
+            if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) { tabViews.get(tab).requestFocus(); return true; }
+            return false;
+        });
+        root.addView(spotBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 262)));
+    }
+
+    /** o título selecionado passa a ser o fundo e a informação de cima (o texto já; a imagem só depois de o foco parar um instante) */
+    private void spotlight(JSONObject m) {
+        if (spotBox == null || m == null || m == spotItem) return;
+        spotItem = m;
+        final int tok = ++spotTok;
+        List<String> parts = new ArrayList<>();
+        parts.add("series".equals(m.optString("type")) ? "Série" : "Filme");
+        if (!m.optString("releaseInfo").isEmpty()) parts.add(m.optString("releaseInfo"));
+        spotTitle.setText(m.optString("name"));
+        spotMeta.setText(TextUtils.join("  •  ", parts));
+        String id = m.has("_id") ? m.optString("_id") : m.optString("id");
+        String known = rows != null ? rows.descCache.get(id) : null;
+        spotDesc.setText(known != null ? known : "");
+        final String bg = TvImages.backdropUrl(m);
+        spotBg.removeCallbacks(spotLoad);
+        spotLoadUrl = bg;
+        spotBg.postDelayed(spotLoad, 120);
+        if (known == null) spotDesc.postDelayed(() -> {
+            if (tok != spotTok) return;
+            Net.async(() -> {
+                String d = Stremio.ptDescription(id);
+                if (d == null || d.isEmpty()) { try { d = Stremio.meta(m.optString("type"), id).optString("description", ""); } catch (Exception e) { d = ""; } }
+                return d;
+            }, (d, e) -> { if (d == null) return; if (rows != null) rows.descCache.put(id, d); if (tok == spotTok) spotDesc.setText(d); });
+        }, 250);
+    }
+
+    private String spotLoadUrl = "";
+    private final Runnable spotLoad = new Runnable() {
+        @Override public void run() {
+            if (isFinishing() || spotLoadUrl == null || spotLoadUrl.isEmpty() || spotLoadUrl.equals(spotUrl)) return;
+            spotUrl = spotLoadUrl;
+            com.bumptech.glide.Glide.with(spotBg.getContext()).load(spotUrl)
+                    .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL)
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(960, 540).centerCrop()
+                    .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(260))
+                    .into(spotBg);
+        }
+    };
+
     // ---------- grade (abas Filmes / Séries) ----------
 
     private void showGrid(Services.Section sec) {
@@ -249,6 +424,7 @@ public class TvCatalogActivity extends TvBase {
         RecyclerView grid = PosterAdapter.list(this);
         gridView = grid;
         outer = null;
+        if (spotBox != null) spotBox.setVisibility(View.GONE);
         int pad = 22;
         grid.setPadding(Ui.dp(this, pad), Ui.dp(this, 6), Ui.dp(this, pad), Ui.dp(this, 30));
         grid.setLayoutManager(new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, pad)));
@@ -281,6 +457,7 @@ public class TvCatalogActivity extends TvBase {
         RecyclerView list = PosterAdapter.list(this);
         outer = list;
         gridView = null;
+        if (spotBox != null) spotBox.setVisibility(View.VISIBLE);
         list.setPadding(0, 0, 0, Ui.dp(this, 40));
         PosterAdapter.Linear lm = new PosterAdapter.Linear(this, RecyclerView.VERTICAL);
         lm.suppress = true; // a rolagem vertical é feita por moveRow, deslizando
@@ -295,7 +472,7 @@ public class TvCatalogActivity extends TvBase {
         heroLoadingView = loading;
         pending = secs.size();
 
-        if (service.tabs[tab].equals("Início")) { pending++; addHero(gen); }
+        if (service.tabs[tab].equals("Início") && modelo != 3) { pending++; addHero(gen); }
         for (Services.Section sec : secs) {
             Row r = new Row();
             r.title = sec.title;
@@ -527,6 +704,7 @@ public class TvCatalogActivity extends TvBase {
     private final class RowsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final List<Row> slots = new ArrayList<>();
         final List<Row> shown = new ArrayList<>();
+        final Map<String, String> descCache = new HashMap<>();
         Runnable onFirstRow;
 
         /** mostra só as fileiras já carregadas e com títulos, sem perder o item selecionado */
@@ -538,6 +716,7 @@ public class TvCatalogActivity extends TvBase {
                 if (!shown.contains(next.get(i))) { shown.add(i, next.get(i)); notifyItemInserted(i); }
             }
             if (!shown.isEmpty() && onFirstRow != null) { onFirstRow.run(); onFirstRow = null; }
+            if (modelo == 3 && spotItem == null && !shown.isEmpty() && shown.get(0).metas != null && !shown.get(0).metas.isEmpty()) spotlight(shown.get(0).metas.get(0));
             // ainda não entrou nas fileiras: fica sempre no topo (o que carrega depois não empurra a tela)
             View f = getCurrentFocus();
             if (outer != null && (f == null || tabViews.contains(f))) outer.scrollToPosition(0);
@@ -569,22 +748,33 @@ public class TvCatalogActivity extends TvBase {
         @Override public int getItemViewType(int position) { return shown.get(position).hero != null ? 1 : 0; }
 
         private HeroH hero(Context c) {
+            final boolean m1 = modelo == 1, m2 = modelo == 2;
             FrameLayout f = new FrameLayout(c);
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 290));
-            lp.setMargins(Ui.dp(c, 28), Ui.dp(c, 6), Ui.dp(c, 28), Ui.dp(c, 8));
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, m1 ? 330 : m2 ? 300 : 290));
+            if (m1) lp.setMargins(0, 0, 0, -Ui.dp(c, 34));       // as fileiras ficam por cima do esmaecer
+            else lp.setMargins(Ui.dp(c, 28), Ui.dp(c, 6), Ui.dp(c, 28), Ui.dp(c, m2 ? 10 : 8));
             f.setLayoutParams(lp);
-            f.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 16)));
-            f.setClipToOutline(true);
+            if (!m1) { f.setBackground(Ui.round(m2 ? 0xFF15151B : Ui.CARD, Ui.dp(c, m2 ? 22 : 16))); f.setClipToOutline(true); }
             ImageView bg = new ImageView(c);
             bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
             f.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             View shade = new View(c);
-            shade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xE6000000, 0x8C000000, 0x00000000}));
+            shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    m1 ? new int[]{0xFA08080B, 0xB308080B, 0x0008080B} : m2 ? new int[]{0x8C0A0A0F, 0x330A0A0F, 0x000A0A0F} : new int[]{0xE6000000, 0x8C000000, 0x00000000}));
             f.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            if (m1) {
+                View fade = new View(c);
+                fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xFF08080B, 0xCC08080B, 0x0008080B}));
+                f.addView(fade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 230), Gravity.BOTTOM));
+            }
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setGravity(Gravity.BOTTOM);
-            col.setPadding(Ui.dp(c, 30), Ui.dp(c, 20), Ui.dp(c, 30), Ui.dp(c, 24));
+            col.setGravity(m2 ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM);
+            col.setPadding(Ui.dp(c, m1 ? 48 : m2 ? 26 : 30), Ui.dp(c, m2 ? 20 : 20), Ui.dp(c, m2 ? 26 : 30), Ui.dp(c, m1 ? 52 : m2 ? 20 : 24));
+            if (m2) { // painel de vidro: escuro translúcido com borda fina
+                GradientDrawable gp = Ui.round(0xB30C0C12, Ui.dp(c, 18)); gp.setStroke(Ui.dp(c, 1), 0x33FFFFFF);
+                col.setBackground(gp);
+            }
             ImageView logo = new ImageView(c);
             logo.setAdjustViewBounds(true);
             logo.setScaleType(ImageView.ScaleType.FIT_START);
@@ -595,7 +785,7 @@ public class TvCatalogActivity extends TvBase {
             title.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(title, new LinearLayout.LayoutParams(Ui.dp(c, 480), ViewGroup.LayoutParams.WRAP_CONTENT));
             col.addView(Ui.space(c, 1, 8));
-            TextView info = Ui.text(c, "", 14, true, 0xD9FFFFFF);
+            TextView info = Ui.text(c, "", 14, true, modelo > 0 ? accent : 0xD9FFFFFF);
             col.addView(info);
             col.addView(Ui.space(c, 1, 8));
             TextView desc = Ui.text(c, "", 14, false, 0xE6FFFFFF);
@@ -606,13 +796,14 @@ public class TvCatalogActivity extends TvBase {
             col.addView(Ui.space(c, 1, 14));
             LinearLayout btns = new LinearLayout(c);
             btns.setOrientation(LinearLayout.HORIZONTAL);
-            TextView play = Ui.pill(c, "▶  Ver");
+            TextView play = modelo > 0 ? Ui.glass(c, "▶  Ver", accent, true) : Ui.pill(c, "▶  Ver");
             btns.addView(play);
             btns.addView(Ui.space(c, 12, 1));
-            TextView more = Ui.pill(c, "ⓘ  Mais informações");
+            TextView more = modelo > 0 ? Ui.glass(c, "ⓘ  Mais informações", accent, false) : Ui.pill(c, "ⓘ  Mais informações");
             btns.addView(more);
             col.addView(btns);
-            f.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            if (m2) f.addView(col, new FrameLayout.LayoutParams(Ui.dp(c, 560), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START) {{ setMargins(Ui.dp(c, 22), 0, 0, 0); }});
+            else f.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             HeroH h = new HeroH(f, bg, logo, title, info, desc, play, more);
             play.setOnClickListener(v -> { int p = h.getBindingAdapterPosition(); if (p >= 0 && shown.get(p).hero != null) openTitle(shown.get(p).hero, true); });
             more.setOnClickListener(v -> { int p = h.getBindingAdapterPosition(); if (p >= 0 && shown.get(p).hero != null) openTitle(shown.get(p).hero, false); });
@@ -639,7 +830,10 @@ public class TvCatalogActivity extends TvBase {
             l.setRecycledViewPool(pool);
             llm.expandPx = Ui.dp(c, PosterAdapter.BANNER_W + 14);
             PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
-            a.expandable = true;
+            a.expandable = modelo != 3;
+            if (modelo > 0) a.accent = accent;
+            if (modelo == 2) a.focusScale = 1.08f;
+            if (modelo == 3) a.focusScale = 1.08f;
             l.setAdapter(a);
             v.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, Ui.POSTER_H + 14)));
             // sinopse por baixo da fileira
@@ -664,7 +858,6 @@ public class TvCatalogActivity extends TvBase {
             return rh;
         }
 
-        private final Map<String, String> descCache = new HashMap<>();
 
         /** o foco chegou a esta fileira: as imagens da fileira de baixo começam a vir já (só as primeiras, as que aparecem sem rolar) */
         private void prefetchBelow(RH h) {
@@ -691,6 +884,10 @@ public class TvCatalogActivity extends TvBase {
 
         /** o foco entrou ou saiu de um título da fileira: mostra ou esconde a sinopse embaixo */
         void rowFocus(RH h, JSONObject item, boolean has) {
+            if (modelo == 3) { // sem banner nem sinopse por baixo: a informação está em cima
+                if (has) { spotlight(item); prefetchBelow(h); }
+                return;
+            }
             if (!has) {
                 // só esconde se o foco saiu mesmo da fileira (e não só passou para o título do lado)
                 h.list.post(() -> {
@@ -749,6 +946,7 @@ public class TvCatalogActivity extends TvBase {
             RH h = (RH) vh;
             h.title.setText(r.title);
             h.adapter.numbered = r.numbered;
+            h.adapter.bigNum = modelo == 3 && r.numbered;
             h.adapter.progress = r.cont;
             h.adapter.longPress = r.cont ? (item, pos) -> removeDialog(item, r) : null;
             h.adapter.opener = r.cont ? TvCatalogActivity.this::openContinue : null;
