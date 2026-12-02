@@ -172,7 +172,7 @@ public class TvCatalogActivity extends TvBase {
                 GradientDrawable f = Ui.round(on ? accent : 0x40FFFFFF, Ui.dp(this, 22)); f.setStroke(Ui.dp(this, 2), 0xFFFFFFFF);
                 sd.addState(new int[]{android.R.attr.state_focused}, f);
                 sd.addState(new int[]{}, Ui.round(on ? accent : 0x00000000, Ui.dp(this, 22)));
-                t.setTextColor(on ? (Color.luminance(accent) > 0.6f ? 0xFF000000 : 0xFFFFFFFF) : Ui.MUTED);
+                t.setTextColor(on ? (((Color.red(accent) * 299 + Color.green(accent) * 587 + Color.blue(accent) * 114) / 1000 > 150) ? 0xFF000000 : 0xFFFFFFFF) : Ui.MUTED);
             } else {
                 GradientDrawable f = Ui.round(0x22FFFFFF, Ui.dp(this, 20)); f.setStroke(Ui.dp(this, 2), accent);
                 sd.addState(new int[]{android.R.attr.state_focused}, new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{f, on ? new Underline(accent, Ui.dp(this, modelo == 3 ? 2 : 3), Ui.dp(this, 18)) : new GradientDrawable()}));
@@ -448,6 +448,7 @@ public class TvCatalogActivity extends TvBase {
         List<JSONObject> metas;
         boolean numbered, cont, loaded;
         boolean prefetched; // os pôsteres desta fileira já foram pedidos ao Glide
+        boolean headPrefetched; // os primeiros banners também
         int focus = -1;   // último pôster selecionado nesta fileira
         JSONObject hero;  // destaque grande no topo (estilo Netflix)
     }
@@ -952,6 +953,7 @@ public class TvCatalogActivity extends TvBase {
             h.adapter.opener = r.cont ? TvCatalogActivity.this::openContinue : null;
             if (!h.list.hasFocus()) { setListHeight(h, Ui.POSTER_H + 14); h.panel.setVisibility(View.GONE); }
             h.adapter.set(r.metas);
+            if (!r.headPrefetched && r.hero == null) { r.headPrefetched = true; PosterAdapter.preloadHead(h.list.getContext(), r.metas, 3); } // os primeiros banners da fileira já a caminho
             h.list.scrollToPosition(Math.max(0, Math.min(r.focus, r.metas.size() - 1)));
         }
 

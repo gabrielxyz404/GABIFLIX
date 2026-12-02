@@ -51,6 +51,7 @@ public abstract class TvBase extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         installCrashHook(getApplicationContext());
+        TvImages.init(getApplicationContext());
         Net.init(getApplicationContext());
         Dbg.apply(getApplicationContext(), getIntent());
         getWindow().getDecorView().setBackgroundColor(Ui.BG);
