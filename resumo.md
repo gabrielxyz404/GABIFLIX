@@ -1,0 +1,45 @@
+WebView: com.google.android.webview, 113.0.5672.136
+
+- OK: filme: ficha abriu com o botão 12-02 23:32:02.686  4487  4487 I GFTRAILER: botao trailer visivel id=aqz-KE-bpKQ
+- OK: filme: o botão Trailer recebe o foco do D-pad 
+- OK: filme: o IFrame API chega a PLAYING 02 23:32:20.483  4487  4487 I GFTRAILER: state=PLAYING t=0.0
+- OK: filme: currentTime avança amostras=[0.3, 2.8, 4.8]
+- OK: filme: tecla mostra a barra e faz +10 s 
+- OK: filme: a barra desaparece sozinha (~3 s) 
+- OK: filme: OK pausa 
+- OK: filme: OK retoma 
+- OK: filme: esquerda faz -10 s 
+- OK: filme: Voltar fecha e liberta o WebView 
+- OK: filme: depois do Voltar a ficha volta com o foco no Trailer ▷   Trailer ▷   Trailer
+- OK: serie: ficha abriu com o botão 12-02 23:32:45.603  6390  6390 I GFTRAILER: botao trailer visivel id=eRsGyueVLvQ
+- OK: serie: o botão Trailer recebe o foco do D-pad 
+- OK: serie: o IFrame API chega a PLAYING 02 23:32:59.472  6390  6390 I GFTRAILER: state=PLAYING t=0.0
+- OK: serie: currentTime avança amostras=[0.3, 2.8, 5.3]
+- OK: serie: Voltar fecha e liberta o WebView 
+- OK: serie: depois do Voltar a ficha volta com o foco no Trailer ▷   Trailer ▷   Trailer
+- OK: source: ficha abriu com o botão 12-02 23:33:12.429  7118  7118 I GFTRAILER: botao trailer visivel id=aqz-KE-bpKQ
+- OK: source: o botão Trailer recebe o foco do D-pad 
+- OK: source: o IFrame API chega a PLAYING 02 23:33:22.229  7118  7118 I GFTRAILER: state=PLAYING t=0.0
+- OK: source: currentTime avança amostras=[0.3, 2.8, 4.8]
+- OK: source: Voltar fecha e liberta o WebView 
+- OK: source: depois do Voltar a ficha volta com o foco no Trailer ▷   Trailer ▷   Trailer
+- OK: Cinemeta real: a ficha de tt0816692 mostra o botão Trailer 12-02 23:33:34.462  7444  7444 I GFTRAILER: botao trailer visivel id=LY19rHKAaAg
+- INFO: real-cinemeta: YouTube de verdade toca [INFO, não obrigatório] 33:49.261  7554  7554 I GFTRAILER: erro do player codigo=150 sole: msg {"event":"initialDelivery","info":{"apiInterface":["cueVideoById"
+- INFO: real-mock-bbb: YouTube de verdade toca [INFO, não obrigatório] 34:03.666  7930  7930 I GFTRAILER: erro do player codigo=150 sole: msg {"event":"initialDelivery","info":{"apiInterface":["cueVideoById"
+- INFO: real-mock-bbb-nocookie-host: YouTube de verdade toca [INFO, não obrigatório] 96 I GFTRAILER: falhou: timeout -> a tentar a app do YouTube 
+- INFO: real-mock-bbb-nocookie-base: YouTube de verdade toca [INFO, não obrigatório] 34:40.173  8495  8495 I GFTRAILER: erro do player codigo=150 sole: msg {"event":"initialDelivery","info":{"apiInterface":["addEventListe
+- OK: sem-trailer: ficha abriu e o botão está ausente 12-02 23:34:45.964  8785  8785 I GFTRAILER: sem trailer: botao ausente
+- OK: sem-trailer: o botão Trailer não existe no ecrã nem recebe o foco ['+   Mais Tarde +   Mais Tarde', '▶   Ver ▶   Ver']
+- OK: serie-sem-trailer: ficha abriu e o botão está ausente 12-02 23:35:07.694  9045  9045 I GFTRAILER: sem trailer: botao ausente
+- OK: serie-sem-trailer: o botão Trailer não existe no ecrã nem recebe o foco ['+   Mais Tarde +   Mais Tarde', '▶   Temporada 1: E1 ▶   Temporada 1: E1', '☰   Episódios ☰   Episódios']
+- OK: invalido-sem-app: a reserva corre (1.3s) 12-02 23:35:37.141  9297  9297 I GFTRAILER: player pronto | 12-02 23:35:37.142  9297  9297 I GFTRAILER: erro do player codigo=150 | 12-02 23:35:37.142  9297  92
+- OK: invalido-sem-app: sem app do YouTube mostra "Trailer indisponível" 12-02 23:35:37.143  9297  9297 I GFTRAILER: fallback=nenhum (Trailer indisponivel)
+- OK: invalido-sem-app: fecha e volta à ficha (foco no Trailer) ▷   Trailer ▷   Trailer
+- OK: timeout-8s-sem-app: a reserva corre (8.3s) 23:35:53.267  9579  9579 I GFTRAILER: base=https://gabrielxyz404.github.io/ host=(youtube.com) api=data:text/javascript, | 12-02 23:35:53.271  9579  9579 I GFTR
+- OK: timeout-8s-sem-app: sem app do YouTube mostra "Trailer indisponível" 12-02 23:36:01.272  9579  9579 I GFTRAILER: fallback=nenhum (Trailer indisponivel)
+- OK: timeout-8s-sem-app: fecha e volta à ficha (foco no Trailer) ▷   Trailer ▷   Trailer
+- OK: timeout-8s-com-app: a reserva corre (8.4s) 23:36:17.628  9881  9881 I GFTRAILER: base=https://gabrielxyz404.github.io/ host=(youtube.com) api=data:text/javascript, | 12-02 23:36:17.632  9881  9881 I GFTR
+- OK: timeout-8s-com-app: abriu a app do YouTube 12-02 23:36:25.642  9881  9881 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube
+- OK: invalido-com-app: a reserva corre (1.8s) 12-02 23:36:40.978 10361 10361 I GFTRAILER: player pronto | 12-02 23:36:40.980 10361 10361 I GFTRAILER: erro do player codigo=150 | 12-02 23:36:40.980 10361 103
+- OK: invalido-com-app: abriu a app do YouTube 12-02 23:36:40.989 10361 10361 I GFTRAILER: fallback=app do YouTube pkg=com.google.android.youtube
+- OK: nenhuma queda/ANR no logcat 
