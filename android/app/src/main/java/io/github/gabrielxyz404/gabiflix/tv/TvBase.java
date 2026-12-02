@@ -58,6 +58,14 @@ public abstract class TvBase extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+            PosterAdapter.Linear.hold = e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0;
+        return super.dispatchKeyEvent(e);
+    }
+
     /** abre o vídeo no player VLC do app; ao voltar, o progresso vai para o Continuar assistindo */
     protected void play(JSONObject meta, String videoId, Stremio.Source src) {
         if (src == null || src.url == null) {
