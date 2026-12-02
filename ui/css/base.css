@@ -133,7 +133,9 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-toast-close { opacity: .4; }
 .fp-toast-icon { display: block; width: 100%; height: 100%; }
 .fp-toast-info { flex: 1 1 auto; min-width: 0; padding: .2rem 1rem; }
-.fp-toast-title { margin-bottom: .2rem; font-size: 1.2rem; }
+.fp-toast-title:not(:last-child) { margin-bottom: .2rem; }
+.fp-toast-x path { fill: currentColor; stroke: none; }
+.fp-toast-title { margin-bottom: 0; font-size: 1.2rem; }
 .fp-toast-msg { font-size: 1.1rem; opacity: .8; }
 .fp-empty { text-align: center; padding: 40px 0; color: rgba(255,255,255,.6); }
 

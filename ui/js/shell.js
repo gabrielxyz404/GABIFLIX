@@ -188,20 +188,20 @@
         root.setAttribute('data-fp-route', route || 'home');
         top.classList.toggle('is-home', home);
         top.classList.toggle('is-detail', route === 'detail');
-        var cfg = route === 'settings', lib = route === 'library', srch = route === 'search';
-        backBtn.hidden = (home || (cfg && mac) || lib || srch);
-        logoBox.hidden = !(home || cfg || lib || srch);
+        var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons';
+        backBtn.hidden = (home || (cfg && mac) || lib || srch || adn);
+        logoBox.hidden = !(home || cfg || lib || srch || adn);
         logoBox.classList.toggle('is-search', home && mac && route !== 'servico' && !!FP.app);
         titleEl.hidden = route === 'servico' || srch;
         if (home && mac && route !== 'servico' && FP.app) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
-        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais Tarde' : 'Início'; }
-        bnav.hidden = route === 'login' || mac || !(home || lib || srch);
+        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais Tarde' : adn ? 'Addons' : 'Início'; }
+        bnav.hidden = route === 'login' || mac || !(home || lib || srch || adn);
         // Pesquisar e Mais Tarde: como na app atual, o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
-        [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
-        var cur = lib ? 'clock' : srch ? 'search' : 'home';
+        [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
+        var cur = adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
         FP._side.hidden = route === 'login' || !mac;
-        var scur = cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';
+        var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(FP._side.querySelectorAll('.fp-side-link'), function (a) { var n = a.getAttribute('data-fp').slice(5), on = n === scur; a.classList.toggle('selected', on); setIcon(a, n, on, 30.8); });
     };
 })(window);

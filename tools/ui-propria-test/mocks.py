@@ -8,6 +8,17 @@ CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*",
 STREAM_BASE = "https://mock-streams.test"
 CINEMETA = "https://v3-cinemeta.strem.io"
 
+FAKE_ADDONS = {}   # host -> manifest; endereços inventados (sem chaves reais) para os testes de instalação
+def fake_addon(n, name, types=("movie", "series"), configurable=False, logo=None, desc=None, catalogs=None, resources=None, required=False, official=False):
+    host = f"https://fake-addon-{n}.test"
+    mf = _manifest(f"fake.addon.{n}", name, ["stream"], list(types), ["tt"]); mf["description"] = desc or ("Descrição do addon " + name)
+    if resources: mf["resources"] = resources
+    if configurable: mf["behaviorHints"] = {"configurable": True, **({"configurationRequired": True} if required else {})}
+    if logo: mf["logo"] = logo
+    if catalogs: mf["catalogs"] = catalogs
+    FAKE_ADDONS[host] = mf
+    return {"transportUrl": host + "/manifest.json", "transportName": "http", "flags": ({"official": True} if official else {}), "manifest": mf}
+
 def _manifest(id_, name, resources, types, prefixes=None):
     m = {"id": id_, "version": "1.0.0", "name": name, "description": name, "resources": resources, "types": types, "catalogs": [], "behaviorHints": {}}
     if prefixes: m["idPrefixes"] = prefixes
@@ -92,7 +103,7 @@ def image_bytes(url):
     b = io.BytesIO(); im.save(b, "JPEG", quality=70); _img_cache[url] = b.getvalue(); return _img_cache[url]
 
 class State:
-    def __init__(self): self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False
+    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False
 
 def install(ctx, st, site_host="localhost:8099"):
     def api(route):
@@ -109,7 +120,8 @@ def install(ctx, st, site_host="localhost:8099"):
             res = {"authKey": "fake-auth-key", "user": USER}
         elif name == "getUser": res = USER
         elif name == "dataExport": res = {"exportId": "exp123"}
-        elif name == "addonCollectionGet": res = {"addons": ADDONS, "lastModified": "2026-11-01T00:00:00.000Z"}
+        elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
+        elif name == "addonCollectionSet": st.addon_sets.append(body.get("addons")); st.addons = body.get("addons") or []
         elif name == "datastoreGet":
             ids = body.get("ids") or []
             res = [i for i in st.lib if not ids or i["_id"] in ids]
@@ -144,6 +156,17 @@ def install(ctx, st, site_host="localhost:8099"):
         m = re.match(r".*/stream/(\w+)/([^/]+)\.json", u)
         st.stream_hits.append(u)
         route.fulfill(status=200, headers=h, body=json.dumps({"streams": streams(base, m.group(2) if m else "")}))
+    def fk(route):
+        u = route.request.url; h = {**CORS, "content-type": "application/json"}
+        if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        host = "https://" + u.split("/")[2]
+        if host in FAKE_ADDONS and u.split("?")[0].endswith("/manifest.json"): return route.fulfill(status=200, headers=h, body=json.dumps(FAKE_ADDONS[host]))
+        if "/addon_catalog/" in u.split("?")[0]:
+            if "fake-addon-ruimcat" in host: return route.fulfill(status=500, headers=CORS, body="erro")
+            return route.fulfill(status=200, headers=h, body=json.dumps({"addons": [{"transportUrl": k + "/manifest.json", "transportName": "http", "manifest": v} for k, v in sorted(FAKE_ADDONS.items()) if "-cat" not in k][:6]}))
+        if "fake-addon-ruim" in host: return route.fulfill(status=200, headers=h, body="isto nao e json")
+        route.fulfill(status=404, headers=CORS, body="nao existe")
+    ctx.route(re.compile(r"^https://fake-addon-[^/]*\.test/.*"), fk)
     ctx.route("https://mock-streams.test/**", strm)
     ctx.route("https://mock-streams2.test/**", strm)
 
@@ -156,4 +179,4 @@ def install(ctx, st, site_host="localhost:8099"):
         u = route.request.url
         if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
         route.fulfill(status=204, headers=CORS, body="")
-    ctx.route(re.compile(r"^https://(?!api\.strem\.io|v3-cinemeta\.strem\.io|mock-streams2?\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
+    ctx.route(re.compile(r"^https://(?!api\.strem\.io|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)

@@ -26,6 +26,25 @@
     S.refreshAddons = function () {
         return api.addonCollection().then(function (a) { S.addons = a; S.addonsReady = true; FP.ls.setJSON('fp.addons', a); FP.emit('addons'); return a; });
     };
+    // instalar / desinstalar addons: muda a lista local (e avisa quem a usa) e grava na conta, na mesma ordem
+    function saveAddons(list) {
+        // a app atual grava todos os manifestos normalizados
+        list = list.map(function (a) { return FP.normManifest && a.manifest ? { manifest: FP.normManifest(a.manifest), transportUrl: a.transportUrl, flags: { official: !!(a.flags && a.flags.official), protected: !!(a.flags && a.flags.protected) } } : a; });
+        S.addons = list; S.addonsReady = true; FP.ls.setJSON('fp.addons', list); FP.emit('addons');
+        return api.addonCollectionSet(list).catch(function () { return S.refreshAddons().catch(function () {}); });
+    }
+    S.addonInstalled = function (url) { return (S.addons || []).some(function (a) { return a.transportUrl === url; }); };
+    S.addonInstall = function (desc) {
+        var list = (S.addons || []).slice(), i = -1;
+        list.forEach(function (a, k) { if (a.transportUrl === desc.transportUrl) i = k; });
+        if (i >= 0) list[i] = desc; else list.push(desc);
+        return saveAddons(list);
+    };
+    S.addonUninstall = function (url) {
+        var a = (S.addons || []).filter(function (x) { return x.transportUrl === url; })[0];
+        if (!a || (a.flags && a.flags.protected)) return Promise.resolve(false);
+        return saveAddons(S.addons.filter(function (x) { return x !== a; })).then(function () { return true; });
+    };
     S.refreshLibrary = function () {
         return api.library().then(function (arr) {
             var map = {};

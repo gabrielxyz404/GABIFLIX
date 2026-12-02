@@ -19,7 +19,7 @@
         var l = [];
         if (FP.app === 'mac') l.push({ id: 'menu-library', ic: 'clock', t: 'Mais Tarde', d: 'A tua lista para ver depois', fn: function () { FP.router.go('#/library'); } });
         l.push({ id: 'menu-settings', ic: 'settings', t: 'Definições', d: 'Idioma, legendas e leitor', fn: function () { FP.router.go('#/settings'); } });
-        l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', d: 'Fontes de filmes e séries', fn: function () { FP.handoff('#/addons'); } });
+        l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', d: 'Fontes de filmes e séries', fn: function () { FP.router.go('#/addons'); } });
         l.push({ id: 'menu-update', ic: 'refresh', t: 'Atualizar', d: 'Procurar a versão mais recente', fn: function () { FP.update(); } });
         return l;
     }

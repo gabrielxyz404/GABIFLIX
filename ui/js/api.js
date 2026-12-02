@@ -54,6 +54,7 @@
         },
         getUser: function () { return call('getUser', { type: 'GetUser' }); },
         addonCollection: function () { return call('addonCollectionGet', { type: 'AddonCollectionGet', update: true }).then(function (r) { return (r && r.addons) || []; }); },
+        addonCollectionSet: function (addons) { return call('addonCollectionSet', { type: 'AddonCollectionSet', addons: addons }); },
         // biblioteca inteira (Mais Tarde e Continuar a ver)
         library: function () { return call('datastoreGet', { collection: 'libraryItem', ids: [], all: true }).then(function (r) { return Array.isArray(r) ? r : []; }); },
         libraryItem: function (id) { return call('datastoreGet', { collection: 'libraryItem', ids: [id], all: false }).then(function (r) { return Array.isArray(r) && r[0] && r[0]._id === id ? r[0] : null; }); },

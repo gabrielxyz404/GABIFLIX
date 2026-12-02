@@ -321,6 +321,146 @@ def _(pg, st, new, prof):
 def _(pg, st, new, prof):
     lb_open(pg, st, new); longpress(pg, lbsel(new, "item") + " >> nth=0"); pg.wait_for_timeout(700)
 
+# ---------- Addons ----------
+import urllib.parse as _up
+FA1 = "https://fake-addon-1.test/manifest.json"
+def ad_addons(st, extra=0):
+    """lista de addons simulados (endereços inventados, sem chaves): 3 base + configurável + longa + vários tipos"""
+    st.addons = json.loads(json.dumps(mocks.ADDONS))
+    if extra:
+        st.addons.append(mocks.fake_addon(7, "Configurável", configurable=True, logo="https://images.metahub.space/poster/small/tt0816692/img", desc="Um addon com configuração e com logótipo."))
+        st.addons.append(mocks.fake_addon(3, "Vários tipos", types=("tv", "channel", "other", "anime", "movie"), desc="Uma descrição bastante comprida para ver como o texto quebra em várias linhas dentro do cartão do addon e se há corte ou não, repetida. " * 3))
+        c4 = mocks.fake_addon(4, "Com catálogo", types=("movie",)); c4["manifest"]["addonCatalogs"] = [{"type": "all", "id": "community", "name": "Comunidade"}]; st.addons.append(c4)
+        st.addons.append(mocks.fake_addon(10, "Stremio Oficial Teste", desc="Descrição com Stremio no texto.", official=True))
+mocks.fake_addon(1, "Addon Novo", configurable=True)
+mocks.fake_addon(11, "Pede confiança", resources=["stream", "library"])
+mocks.fake_addon(12, "Só configura", configurable=True, required=True)
+mocks.fake_addon(13, "Com logótipo", logo="https://images.metahub.space/poster/small/tt0944947/img", desc="Logótipo remoto.")
+def adsel(new, what):
+    n = {"page": ".fp-ad", "card": ".fp-ad-card", "add": ".fp-ad-add", "search": ".fp-ad-search-input", "filter": ".fp-ad-filter", "select": ".fp-ad .fp-lib-select-btn", "opt": ".fp-ad .fp-lib-opt:visible",
+         "uninst": ".fp-ad-uninst", "inst": ".fp-ad-inst", "share": ".fp-ad-share-btn", "cfg": ".fp-ad-cfg", "url": ".fp-ad-url", "mbtn": ".fp-md-btn", "cancel": ".fp-md-btn.cancel", "confirm": ".fp-md-btn.green", "close": ".fp-md-x", "copy": ".fp-ad-copy", "modal": ".fp-md-box", "check": ".fp-ad-check", "uninstm": ".fp-md-btn.uninstall"}
+    o = {"page": "[class*=addons-content]", "card": "[class*=addons-list-container] [class*=addon-container]", "add": "[class*=add-button-container]", "search": "[class*=addons-content] input[type=text]", "filter": "[class*=filter-button]",
+         "select": "[class*=addons-content] [class*=multiselect-menu] >> [class*=button-]", "opt": "[class*=modals-container] [class*=option-], [class*=addons-content] [class*=option-]",
+         "uninst": "[class*=uninstall-button-container]", "inst": "[class*=install-button-container]", "share": "[class*=addons-list-container] [class*=share-button-container]", "cfg": "[class*=configure-button-container]",
+         "url": "input[class*=addon-url]", "mbtn": "[class*=modals-container] [class*=action-button]", "cancel": "[class*=modals-container] [class*=cancel-button]", "confirm": "[class*=modals-container] [class*=action-button]:not([class*=cancel-button]):not([class*=uninstall-button])",
+         "close": "[class*=modals-container] [class*=close-button-container]", "copy": "[class*=copy-button]", "modal": "[class*=modal-dialog-container]", "check": "[class*=checkbox-container]", "uninstm": "[class*=modals-container] [class*=uninstall-button]"}
+    return (n if new else o)[what]
+def ad_open(pg, st, new, hash_="#/addons", extra=0, addons=None, wait=2200):
+    ad_addons(st, extra)
+    if addons is not None: st.addons = addons
+    if new: new_open(pg, hash_); pg.wait_for_selector(".fp-ad-bar", timeout=15000)
+    else: old_open(pg, st, hash_); pg.wait_for_selector("[class*=addons-content] [class*=selectable-inputs]", timeout=15000)
+    pg.wait_for_timeout(wait)
+def ad_details(url): return "#/addons?addon=" + _up.quote(url, safe="")
+@state("addons")
+def _(pg, st, new, prof): ad_open(pg, st, new)
+@state("addons-vazio")
+def _(pg, st, new, prof): ad_open(pg, st, new, addons=[])
+@state("addons-muitos")
+def _(pg, st, new, prof): ad_open(pg, st, new, extra=1)
+@state("addons-rolado")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1); pg.evaluate("document.querySelector('%s').scrollTop = 400" % ("[class*=addons-list-container]" if not new else ".fp-ad-list")); pg.wait_for_timeout(800)
+@state("addons-adicionar")
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.click(adsel(new, "add")); pg.wait_for_timeout(900)
+@state("addons-adicionar-escrito")
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.click(adsel(new, "add")); pg.wait_for_timeout(500); pg.fill(adsel(new, "url"), "https://fake-addon-1.test/manifest.json"); pg.wait_for_timeout(500)
+@state("addons-url-invalido")
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.click(adsel(new, "add")); pg.wait_for_timeout(500); pg.fill(adsel(new, "url"), "isto nao e url"); pg.press(adsel(new, "url"), "Enter"); pg.mouse.move(5, 5); pg.wait_for_timeout(900)
+@state("addons-ficha-instalar")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details(FA1)); pg.wait_for_timeout(1200)
+@state("addons-ficha-instalado")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://mock-streams.test/manifest.json")); pg.wait_for_timeout(1200)
+@state("addons-ficha-oficial")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://v3-cinemeta.strem.io/manifest.json")); pg.wait_for_timeout(1200)
+@state("addons-ficha-confianca")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://fake-addon-11.test/manifest.json")); pg.wait_for_timeout(1200)
+@state("addons-ficha-confianca-aceite")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, hash_=ad_details("https://fake-addon-11.test/manifest.json")); pg.wait_for_timeout(900); pg.click(adsel(new, "check")); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("addons-ficha-so-configura")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://fake-addon-12.test/manifest.json")); pg.wait_for_timeout(1200)
+@state("addons-ficha-logo")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://fake-addon-13.test/manifest.json")); pg.wait_for_timeout(1500)
+@state("addons-ficha-erro")
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://fake-addon-9.test/manifest.json")); pg.wait_for_timeout(1500)
+@state("addons-ficha-erro-rede")
+def _(pg, st, new, prof):
+    pg.context.route("https://fake-addon-off.test/**", lambda r: r.abort()); ad_open(pg, st, new, hash_=ad_details("https://fake-addon-off.test/manifest.json")); pg.wait_for_timeout(1500)
+@state("addons-ficha-a-carregar", ctxprep=lambda ctx: hang(ctx, "https://fake-addon-lento.test/**"))
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details("https://fake-addon-lento.test/manifest.json")); pg.wait_for_timeout(1500)
+@state("addons-partilhar")
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.locator(adsel(new, "share")).nth(1).click(); pg.wait_for_timeout(1000)
+@state("addons-partilhar-copiado")
+def _(pg, st, new, prof):
+    pg.context.grant_permissions(["clipboard-read", "clipboard-write"]) if False else None
+    ad_open(pg, st, new); pg.locator(adsel(new, "share")).nth(1).click(); pg.wait_for_timeout(800); pg.click(adsel(new, "copy")); pg.mouse.move(5, 5); pg.wait_for_timeout(900)
+@state("addons-tipo-aberto")
+def _(pg, st, new, prof):
+    if prof == "phone": return ad_phone_filters(pg, st, new, open_type=True)
+    ad_open(pg, st, new, extra=1); pg.locator(adsel(new, "select")).nth(1).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("addons-tipo-canal")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1, hash_="#/addons/channel")
+@state("addons-tipo-sem-resultado")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, hash_="#/addons/anime")
+@state("addons-catalogo-aberto", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1); pg.locator(adsel(new, "select")).nth(0).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("addons-catalogo")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1, hash_="#/addons/all/" + _up.quote("https://fake-addon-4.test/manifest.json", safe="") + "/community", wait=3000)
+@state("addons-catalogo-erro")
+def _(pg, st, new, prof):
+    ctx = pg.context; ctx.route("https://fake-addon-4.test/addon_catalog/**", lambda r: r.fulfill(status=500, headers=mocks.CORS, body="erro"))
+    ad_open(pg, st, new, extra=1, hash_="#/addons/all/" + _up.quote("https://fake-addon-4.test/manifest.json", safe="") + "/community", wait=3000)
+@state("addons-pesquisa")
+def _(pg, st, new, prof): ad_open(pg, st, new, extra=1); pg.fill(adsel(new, "search"), "tor"); pg.wait_for_timeout(900)
+@state("addons-pesquisa-sem-resultados")
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.fill(adsel(new, "search"), "zzzzz"); pg.wait_for_timeout(900)
+def ad_phone_filters(pg, st, new, open_type=False):
+    ad_open(pg, st, new, extra=1); pg.click(adsel(new, "filter")); pg.wait_for_timeout(800)
+    if open_type: pg.locator("[class*=modals-container] [class*=multiselect-menu] >> [class*=button-]" if not new else ".fp-md .fp-lib-select-btn").nth(1).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("addons-filtros", profs=["phone"])
+def _(pg, st, new, prof): ad_phone_filters(pg, st, new)
+@state("hover-addons-cartao", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.hover(adsel(new, "card") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-addons-desinstalar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.hover(adsel(new, "uninst") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-addons-partilhar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.hover(adsel(new, "share") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-addons-configurar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new, extra=1); pg.hover(adsel(new, "cfg") + " >> nth=0"); pg.wait_for_timeout(700)
+@state("hover-addons-adicionar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.hover(adsel(new, "add")); pg.wait_for_timeout(700)
+@state("hover-addons-instalar", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1, hash_="#/addons/all/" + _up.quote("https://fake-addon-4.test/manifest.json", safe="") + "/community", wait=3000); pg.hover(adsel(new, "inst") + " >> nth=0"); pg.wait_for_timeout(700)
+@state("hover-addons-tipo-opcao", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1); pg.locator(adsel(new, "select")).nth(1).click(); pg.wait_for_timeout(500); pg.locator(adsel(new, "opt")).nth(2).hover(); pg.wait_for_timeout(700)
+@state("hover-addons-modal-botao", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details(FA1)); pg.wait_for_timeout(1000); pg.hover(adsel(new, "confirm") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-addons-modal-cancelar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details(FA1)); pg.wait_for_timeout(1000); pg.hover(adsel(new, "cancel")); pg.wait_for_timeout(700)
+@state("hover-addons-modal-fechar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new, hash_=ad_details(FA1)); pg.wait_for_timeout(1000); pg.hover(adsel(new, "close")); pg.wait_for_timeout(700)
+@state("hover-addons-modal-copiar", profs=["mac", "browser"])
+def _(pg, st, new, prof): ad_open(pg, st, new); pg.locator(adsel(new, "share")).nth(1).click(); pg.wait_for_timeout(800); pg.hover(adsel(new, "copy")); pg.wait_for_timeout(700)
+@state("foco-addons")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1); pg.focus(adsel(new, "add")); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+@state("foco-addons-cartao")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, extra=1); pg.focus(adsel(new, "search")); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+@state("foco-addons-pesquisa")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new); pg.focus(adsel(new, "search")); pg.wait_for_timeout(500)
+@state("foco-addons-modal")
+def _(pg, st, new, prof):
+    ad_open(pg, st, new, hash_=ad_details(FA1)); pg.wait_for_timeout(1000); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+
 RECTS = """(function(){var o=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
 while((n=w.nextNode())){var t=n.textContent.trim();if(!t)continue;var r=document.createRange();r.selectNodeContents(n);var b=r.getBoundingClientRect();if(!b.width)continue;o.push({t:t.slice(0,28),x:b.x,y:b.y,w:b.width,h:b.height})}
 document.querySelectorAll('svg,img').forEach(function(e){var b=e.getBoundingClientRect();if(b.width)o.push({t:'<'+e.tagName+'>'+(e.parentElement&&e.parentElement.className&&e.parentElement.className.baseVal===undefined?String(e.parentElement.className).slice(0,18):''),x:b.x,y:b.y,w:b.width,h:b.height})});

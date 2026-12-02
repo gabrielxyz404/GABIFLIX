@@ -10,6 +10,8 @@
     }
     function render() {
         var r = parse(), key = r.path;
+        // mesma página, só mudou o que vem depois do ? : a vista atualiza-se sem se reconstruir
+        if (cur && cur.update && key === lastKey && cur.update()) return;
         if (lastKey) scrolls[lastKey] = w.scrollY;
         var my = ++token;
         if (cur && cur.destroy) { try { cur.destroy(); } catch (e) {} }

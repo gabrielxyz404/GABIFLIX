@@ -115,7 +115,7 @@
             if (loading) { var ld = el('div', 'fp-sheet-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(names.length ? 'Procurando mais fontes…' : 'A procurar fontes…')); list.appendChild(ld); }
             else if (!sheet.autoplay && !(FP.hasNative() ? names.length : e.list.length)) {
                 var em = el('div', 'fp-sheet-empty'); em.appendChild(el('div', null, 'Nenhuma fonte encontrada.')); em.appendChild(el('div', 'fp-sheet-empty-sub', 'As fontes vêm dos seus addons.'));
-                var go = el('button', 'fp-sheet-addons', 'Abrir Addons'); go.type = 'button'; go.addEventListener('click', function () { closeSheet(); FP.handoff('#/addons'); }); em.appendChild(go); list.appendChild(em);
+                var go = el('button', 'fp-sheet-addons', 'Abrir Addons'); go.type = 'button'; go.addEventListener('click', function () { closeSheet(); FP.router.go('#/addons'); }); em.appendChild(go); list.appendChild(em);
             }
             card.appendChild(list); root.appendChild(card);
             var nt2 = root.querySelector('.fp-src-tabs'); if (nt2) { nt2.scrollLeft = tx; if (FP.tabsHint) FP.tabsHint(nt2); }
