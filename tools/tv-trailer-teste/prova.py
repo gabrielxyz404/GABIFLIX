@@ -45,8 +45,12 @@ def espera(rx, t=30, desde=0):
         time.sleep(0.4)
     return None
 def n_linhas(): return len(log().splitlines())
+T0 = time.time()
 def check(nome, ok, extra=''):
     res['verificacoes'].append(dict(nome=nome, ok=bool(ok), extra=extra)); print(('OK   ' if ok else 'FALHA'), nome, extra, flush=True)
+    with open(f'{out}/resumo.md', 'w') as w:
+        w.write(f"WebView: {res.get('webview')}\n\n")
+        for v in res['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:160]}\n")
     return ok
 def fatais():
     return [l for l in sh('logcat', '-d').decode('utf8', 'ignore').splitlines() if re.search(r'FATAL EXCEPTION|Fatal signal|ANR in|am_crash|am_anr', l)]
@@ -67,7 +71,7 @@ VAR = {}   # variante do player em uso (só nos testes: base da página, servido
 def abrir(meta, api=True, tentativas=3):
     """abre a ficha; se o launcher tirar a app do ecrã ou não chegar o meta, tenta de novo (até 3x). Devolve (ok, linha do marcador do botão)"""
     arg = f"--es gfTestApi {MOCK} " if api else ''
-    arg += ''.join(f"--es {k} '{VAR.get(k, '')}' " for k in ('gfTrailerBase', 'gfTrailerHost', 'gfTrailerApi'))
+    arg += ''.join(f"--es {k} '{VAR.get(k, '')}' " for k in ('gfTrailerBase', 'gfTrailerHost', 'gfTrailerApi', 'gfTrailerNoExternal'))
     open('/tmp/go.sh', 'w', encoding='utf-8').write(f"am start -n {PKG}/.tv.TvHomeActivity {arg}--es gfTestMeta '{json.dumps(meta, ensure_ascii=False)}'\n")
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
     for t in range(1, tentativas + 1):
@@ -75,7 +79,9 @@ def abrir(meta, api=True, tentativas=3):
         sh('shell', 'sh', '/data/local/tmp/go.sh')
         l = espera(r'botao trailer visivel|sem trailer: botao ausente', 45)
         if l: time.sleep(1.5); return True, l
-        print(f'  tentativa {t}: a ficha não chegou; a repetir'); shot(f'tentativa-falhou-{t}')
+        print(f'  tentativa {t}: a ficha não chegou; a repetir', flush=True); shot(f'tentativa-falhou-{t}')
+        print('  adb:', sh('get-state').decode().strip(), '| devices:', sh('devices').decode().replace('\n', ' ')[:120], '| system_server:', sh('shell', 'pidof', 'system_server').decode().strip(), flush=True)
+        open(f'{out}/diag-{t}.txt', 'w').write(sh('logcat', '-d', '-b', 'crash').decode('utf8', 'ignore')[-3000:] + sh('logcat', '-d', '-t', '120').decode('utf8', 'ignore'))
     return False, None
 
 def foco_no_trailer(max_down=6):
@@ -137,35 +143,7 @@ METAS = {
     'source': dict(meta=dict(id='tt9999003', type='movie', name='Trailer Pelo Source')),
 }
 
-# 0) escolher a variante do player que o YouTube aceita (informativo: o app já traz a que escolhi por omissão; aqui prova-se cada uma e as seguintes usam a primeira que toca)
-YT_PKGS = ('com.google.android.youtube', 'com.google.android.youtube.tv', 'com.amazon.firetv.youtube')
-def youtube_apps(on):
-    for p in YT_PKGS: sh('shell', 'pm', 'enable' if on else 'disable-user', *([] if on else ['--user', '0']), p)
-VARIANTES = [('omissao', {}),
-             ('site', {'gfTrailerBase': 'https://gabrielxyz404.github.io/'}),
-             ('site+nocookie', {'gfTrailerBase': 'https://gabrielxyz404.github.io/', 'gfTrailerHost': 'https://www.youtube-nocookie.com'}),
-             ('nocookie', {'gfTrailerBase': 'https://www.youtube-nocookie.com', 'gfTrailerHost': 'https://www.youtube-nocookie.com'}),
-             ('youtube.com', {'gfTrailerBase': 'https://www.youtube.com'})]
-res['variantes'] = []
-escolhida = None
-youtube_apps(False)      # a exploração das variantes não pode abrir a app do YouTube por reserva
-for nome_v, v in VARIANTES:
-    VAR.clear(); VAR.update(v)
-    ok, l = abrir(METAS['filme']['meta'])
-    r = dict(variante=nome_v, ficha=bool(ok))
-    if ok and foco_no_trailer():
-        mk = n_linhas(); key('DPAD_CENTER')
-        ev = espera(r'state=PLAYING|erro do player codigo=\d+|falhou: ', 30, mk)
-        r['resultado'] = (ev or 'sem evento')[-70:]
-        r['linhas'] = [x[-110:] for x in log().splitlines()[mk:] if 'console' not in x][:8]
-        if ev and 'PLAYING' in ev and escolhida is None: escolhida = (nome_v, dict(v))
-        time.sleep(2); shot(f'variante-{nome_v}'); key('BACK'); time.sleep(2)
-    res['variantes'].append(r); print('variante', r, flush=True)
-VAR.clear()
-if escolhida: VAR.update(escolhida[1])
-res['variante_escolhida'] = escolhida[0] if escolhida else None
-print('variante escolhida:', res['variante_escolhida'])
-
+VAR_NOEXT = {'gfTrailerNoExternal': '1'}
 # 1) filme (mock com o meta igual ao do Cinemeta) – prova completa
 trailer_tocar('filme', True)
 # 1b) o mesmo filme com o Cinemeta REAL (sem o servidor de mentira), só até tocar
@@ -216,17 +194,22 @@ def reserva(rotulo, nome, esperado_app):
         shot(f'{rotulo}-2-ficha-depois')
 
 # 4) reserva com código inválido: primeiro SEM app do YouTube (mensagem), depois COM a app (abre-a)
-youtube_apps(False)
+VAR['gfTrailerNoExternal'] = '1'
 reserva('invalido-sem-app', 'invalido', False)
 # 5) reserva por falta de arranque em ~8 s: o script da API não faz nada (data:), por isso nenhum evento chega
 VAR['gfTrailerApi'] = 'data:text/javascript,'
 reserva('timeout-8s-sem-app', 'filme', False)
-VAR.pop('gfTrailerApi', None)
-youtube_apps(True)
-VAR['gfTrailerApi'] = 'data:text/javascript,'
+VAR.pop('gfTrailerNoExternal', None)
 reserva('timeout-8s-com-app', 'filme', True)
 VAR.pop('gfTrailerApi', None)
 reserva('invalido-com-app', 'invalido', True)
+# 6) contraprova (informativa): a página com base no próprio youtube.com é recusada pelo YouTube (erro 152)
+VAR['gfTrailerBase'] = 'https://www.youtube.com'; VAR['gfTrailerNoExternal'] = '1'
+ok, l = abrir(METAS['filme']['meta'])
+if ok and foco_no_trailer():
+    mk = n_linhas(); key('DPAD_CENTER'); ev = espera(r'state=PLAYING|erro do player codigo=\d+|falhou: ', 30, mk)
+    res['contraprova_base_youtube'] = (ev or 'sem evento')[-80:]; print('contraprova base=youtube.com:', res['contraprova_base_youtube'])
+    time.sleep(3); key('BACK'); time.sleep(2)
 
 f = fatais()
 check('nenhuma queda/ANR no logcat', not f, '; '.join(f[:3])[:300])

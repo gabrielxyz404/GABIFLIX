@@ -360,6 +360,7 @@ public class TvTrailerActivity extends Activity {
 
     /** abre o vídeo na app do YouTube instalada (Fire TV, YouTube da Android TV ou do telemóvel); true se alguma aceitou */
     private boolean openExternal() {
+        if ("1".equals(Dbg.trailer(this, "gfTrailerNoExternal"))) return false;   // só nos testes: simula um aparelho sem a app do YouTube
         String[] pkgs = {"com.amazon.firetv.youtube", "com.google.android.youtube.tv", "com.google.android.youtube", null};
         for (String p : pkgs) {
             try {

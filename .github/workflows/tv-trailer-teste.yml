@@ -73,6 +73,7 @@ jobs:
       - name: Emulador de TV x86_64 (tentativa 1)
         id: emu1
         continue-on-error: true
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -85,7 +86,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash novo/tools/tv-trailer-teste/rodar.sh apks/novo.apk out
       - name: Emulador de TV x86_64 (tentativa 2, se a 1 não correu)
-        if: steps.emu1.outcome == 'failure' && !hashFiles('out/resultado.json')
+        if: steps.emu1.outcome == 'failure' && !hashFiles('out/resumo.md')
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

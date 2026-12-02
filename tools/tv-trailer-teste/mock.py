@@ -6,18 +6,18 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(sys.argv[1])
 def vids(sid): return [{'id': f'{sid}:1:{e}', 'season': 1, 'episode': e, 'title': f'Episódio {e}', 'released': '2008-01-20T00:00:00.000Z'} for e in (1, 2, 3)]
 METAS = {
-    # filme com trailerStreams (como o Cinemeta real): Interstellar
+    # filme com trailerStreams (como o Cinemeta real; o vídeo é um que o YouTube deixa incorporar: o trailer real do Interstellar pode dar o erro 150)
     'tt0816692': {'type': 'movie', 'name': 'Interstellar', 'releaseInfo': '2014', 'runtime': '169 min', 'genres': ['Ficção'], 'imdbRating': '8.7',
-                  'description': 'Uma equipa de exploradores viaja através de um buraco de minhoca no espaço.', 'trailerStreams': [{'title': 'Interstellar', 'ytId': 'zSWdZVtXT7E'}]},
+                  'description': 'Uma equipa de exploradores viaja através de um buraco de minhoca no espaço.', 'trailerStreams': [{'title': 'Interstellar', 'ytId': 'aqz-KE-bpKQ'}]},
     # série com trailerStreams: Breaking Bad
     'tt0903747': {'type': 'series', 'name': 'Breaking Bad', 'releaseInfo': '2008', 'genres': ['Drama'], 'imdbRating': '9.5',
-                  'description': 'Um professor de química com cancro passa a fabricar droga.', 'trailerStreams': [{'title': 'Breaking Bad', 'ytId': 'HhesaQXLuRY'}], 'videos': vids('tt0903747')},
+                  'description': 'Um professor de química com cancro passa a fabricar droga.', 'trailerStreams': [{'title': 'Breaking Bad', 'ytId': 'eRsGyueVLvQ'}], 'videos': vids('tt0903747')},
     # sem trailer nenhum: o botão não aparece
     'tt9999001': {'type': 'movie', 'name': 'Filme Sem Trailer', 'releaseInfo': '2020', 'runtime': '100 min', 'genres': ['Teste'], 'description': 'Título sem trailer.'},
     # código inválido: o player dá erro e a reserva não encontra a app do YouTube
     'tt9999002': {'type': 'movie', 'name': 'Trailer Inválido', 'releaseInfo': '2020', 'runtime': '100 min', 'genres': ['Teste'], 'description': 'Código de YouTube que não existe.', 'trailerStreams': [{'ytId': 'zzzzzzzzzzz'}]},
     # só o campo antigo trailers[].source
-    'tt9999003': {'type': 'movie', 'name': 'Trailer Pelo Source', 'releaseInfo': '2014', 'runtime': '100 min', 'genres': ['Teste'], 'description': 'Só tem trailers[0].source.', 'trailers': [{'source': 'zSWdZVtXT7E', 'type': 'Trailer'}]},
+    'tt9999003': {'type': 'movie', 'name': 'Trailer Pelo Source', 'releaseInfo': '2014', 'runtime': '100 min', 'genres': ['Teste'], 'description': 'Só tem trailers[0].source.', 'trailers': [{'source': 'aqz-KE-bpKQ', 'type': 'Trailer'}]},
     # série sem trailer
     'tt9999004': {'type': 'series', 'name': 'Série Sem Trailer', 'releaseInfo': '2020', 'genres': ['Teste'], 'description': 'Série sem trailer.', 'videos': vids('tt9999004')},
 }
