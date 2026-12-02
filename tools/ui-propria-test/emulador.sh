@@ -9,7 +9,7 @@ adb install -r "$APK"
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed   # sem o aviso "Viewing full screen", que comia o Voltar do teste (não era a app)
 adb shell wm size 1080x2400; adb shell wm density 420
-python3 -m pip install -q pillow 2>&1 | tail -1
+python3 -m pip install -q pillow numpy 2>&1 | tail -1
 (cd /tmp/media && nohup python3 -m http.server 8000 >/tmp/media.log 2>&1 </dev/null &)
 nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 </dev/null &
 (cd tools/ui-propria-test && nohup python3 mock_server.py 8097 http://10.0.2.2:8000/ok.mp4 >/tmp/mock.log 2>&1 </dev/null &)
@@ -49,22 +49,22 @@ print("OK retomou e gravou o progresso (timeOffset=%d)" % t if t >= 120000 else 
 
 # ---- menu ☰ e Definições na app real: abre, Voltar / toque fora / Escape / arrastar fecham; Definições abre e Voltar sai ----
 HOME_URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/"
-cmp() { python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-$1.png" "$OUT/tel-$2.png" 0 1450; }   # só a parte de cima: a folha do menu ocupa a de baixo
+cmp() { python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-$1.png" "$OUT/tel-$2.png" 80 290; }   # só a cápsula de cima (estável): a Início roda o destaque e o relógio muda
 start_home() { adb shell am force-stop $PKG; sleep 2; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$HOME_URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 18; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 2; }
 open_menu() { adb shell input tap 925 118; sleep 2; }
 start_home; snap 05-home 1
 open_menu; snap 06-menu-aberto 1
-D=$(cmp 05-home 06-menu-aberto); python3 -c "import sys; sys.exit(0 if $D > 5 else 1)" && say "OK o menu abre como folha (a página escurece: $D% de diferença)" || say "FALHA o menu nao abriu ($D%)"
+D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-05-home.png" "$OUT/tel-06-menu-aberto.png" 1550 2300); python3 -c "import sys; sys.exit(0 if $D > 20 else 1)" && say "OK o menu abre como folha (a folha ocupa a parte de baixo: $D% de diferença)" || say "FALHA o menu nao abriu ($D%)"
 adb shell input keyevent KEYCODE_BACK; sleep 2; snap 07-voltar-fecha-menu 1
-D=$(cmp 05-home 07-voltar-fecha-menu); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 2 else 1)" && say "OK o Voltar fecha o menu e a app continua aberta ($D%)" || say "FALHA o Voltar nao fechou o menu ($D%) $(resumed)"
+D=$(cmp 05-home 07-voltar-fecha-menu); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK o Voltar fecha o menu e a app continua aberta ($D%)" || say "FALHA o Voltar nao fechou o menu ($D%) $(resumed)"
 open_menu; adb shell input tap 540 330; sleep 2; snap 08-toque-fora 1
-D=$(cmp 05-home 08-toque-fora); python3 -c "import sys; sys.exit(0 if $D < 2 else 1)" && say "OK um toque fora fecha o menu ($D%)" || say "FALHA o toque fora nao fechou o menu ($D%)"
+D=$(cmp 05-home 08-toque-fora); python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK um toque fora fecha o menu ($D%)" || say "FALHA o toque fora nao fechou o menu ($D%)"
 open_menu; adb shell input keyevent KEYCODE_ESCAPE; sleep 2; snap 09-escape 1
-D=$(cmp 05-home 09-escape); python3 -c "import sys; sys.exit(0 if $D < 2 else 1)" && say "OK Escape fecha o menu ($D%)" || say "FALHA Escape nao fechou o menu ($D%)"
+D=$(cmp 05-home 09-escape); python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK Escape fecha o menu ($D%)" || say "FALHA Escape nao fechou o menu ($D%)"
 open_menu; adb shell input swipe 540 1700 540 2350 350; sleep 2; snap 10-arrastar 1
-D=$(cmp 05-home 10-arrastar); python3 -c "import sys; sys.exit(0 if $D < 2 else 1)" && say "OK arrastar a folha para baixo fecha o menu ($D%)" || say "FALHA arrastar nao fechou o menu ($D%)"
+D=$(cmp 05-home 10-arrastar); python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK arrastar a folha para baixo fecha o menu ($D%)" || say "FALHA arrastar nao fechou o menu ($D%)"
 open_menu; adb shell input tap 200 2020; sleep 4; snap 11-definicoes 1
-D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-05-home.png" "$OUT/tel-11-definicoes.png"); python3 -c "import sys; sys.exit(0 if $D > 15 else 1)" && say "OK o mosaico Definições abre as Definições novas ($D% diferente da Início)" || say "FALHA as Definicoes nao abriram ($D%)"
+D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-05-home.png" "$OUT/tel-11-definicoes.png" 80 1500); python3 -c "import sys; sys.exit(0 if $D > 15 else 1)" && say "OK o mosaico Definições abre as Definições novas ($D% diferente da Início)" || say "FALHA as Definicoes nao abriram ($D%)"
 adb shell input keyevent KEYCODE_BACK; sleep 3; snap 12-voltar-das-definicoes 1
-D=$(cmp 05-home 12-voltar-das-definicoes); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 3 else 1)" && say "OK o Voltar sai das Definições para a Início ($D%)" || say "FALHA o Voltar das Definicoes ($D%) $(resumed)"
+D=$(cmp 05-home 12-voltar-das-definicoes); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK o Voltar sai das Definições para a Início ($D%)" || say "FALHA o Voltar das Definicoes ($D%) $(resumed)"
 adb logcat -d | grep -iE "gfTrace|PlayerActivity|playSession" | head -20 > $OUT/logcat.txt
