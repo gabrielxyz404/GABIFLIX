@@ -37,5 +37,8 @@ class H(BaseHTTPRequestHandler):
         if m and m.group(2) in METAS:
             meta = dict(METAS[m.group(2)]); meta['id'] = m.group(2)
             return self.send({'meta': meta})
+        if p == '/stub/iframe_api.js':   # a IFrame API de mentira (só para provar a app sem depender do YouTube a partir do runner)
+            b = open(__file__.rsplit('/', 1)[0] + '/iframe_stub.js', 'rb').read()
+            self.send_response(200); self.send_header('content-type', 'application/javascript'); self.send_header('content-length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         self.send({}, 404)
 ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()

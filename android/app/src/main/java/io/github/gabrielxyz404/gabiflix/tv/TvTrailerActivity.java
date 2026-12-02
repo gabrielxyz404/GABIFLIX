@@ -211,6 +211,7 @@ public class TvTrailerActivity extends Activity {
                 + "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe,#p{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#000}</style></head>"
                 + "<body><div id=p></div><script>"
                 + "var P,T=0;"
+                + "window.addEventListener('message',function(m){try{var s=typeof m.data==='string'?m.data:JSON.stringify(m.data);if(s&&/rror/.test(s))console.log('msg '+s.slice(0,140))}catch(x){}});"
                 + "function gfErr(c){try{GFT.error(c)}catch(e){}}"
                 + "function onYouTubeIframeAPIReady(){try{P=new YT.Player('p',{" + (host.isEmpty() ? "" : "host:'" + host + "',") + "width:'100%',height:'100%',videoId:'" + id + "',"
                 + "playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,rel:0,modestbranding:1,playsinline:1,enablejsapi:1,origin:'" + origin + "'},"

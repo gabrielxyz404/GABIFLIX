@@ -46,11 +46,11 @@ def espera(rx, t=30, desde=0):
     return None
 def n_linhas(): return len(log().splitlines())
 T0 = time.time()
-def check(nome, ok, extra=''):
-    res['verificacoes'].append(dict(nome=nome, ok=bool(ok), extra=extra)); print(('OK   ' if ok else 'FALHA'), nome, extra, flush=True)
+def check(nome, ok, extra='', info=False):
+    res['verificacoes'].append(dict(nome=nome, ok=bool(ok) or info, extra=('[INFO, não obrigatório] ' if info else '') + extra, resultado=bool(ok))); print(('OK   ' if ok else ('INFO ' if info else 'FALHA')), nome, extra, flush=True)
     with open(f'{out}/resumo.md', 'w') as w:
         w.write(f"WebView: {res.get('webview')}\n\n")
-        for v in res['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:160]}\n")
+        for v in res['verificacoes']: w.write(f"- {'OK' if v.get('resultado', v['ok']) else ('INFO' if v['ok'] else 'FALHA')}: {v['nome']} {v['extra'][:160]}\n")
     return ok
 def fatais():
     return [l for l in sh('logcat', '-d').decode('utf8', 'ignore').splitlines() if re.search(r'FATAL EXCEPTION|Fatal signal|ANR in|am_crash|am_anr', l)]
@@ -91,8 +91,10 @@ def foco_no_trailer(max_down=6):
         key('DPAD_DOWN'); time.sleep(0.7)
     return is_btn(focused_text(dump()))
 
-def trailer_tocar(nome, completo):
+def trailer_tocar(nome, completo, sim=True):
     """ficha -> foca Trailer -> OK -> toca -> (completo: barra, pausa, +-10 s) -> Voltar -> ficha"""
+    VAR.clear()
+    if sim: VAR.update(SIM)
     ok, l = abrir(METAS[nome]['meta'])
     check(f'{nome}: ficha abriu com o botão', ok and 'visivel' in (l or ''), l or '')
     time.sleep(1)
@@ -104,13 +106,13 @@ def trailer_tocar(nome, completo):
     key('DPAD_CENTER')
     pl = espera(r'state=PLAYING', 40, mark)
     ac = log().splitlines()[mark:]
-    check(f'{nome}: o IFrame API chega a PLAYING', pl is not None, (pl or '')[-60:])
+    check(f'{nome}: o IFrame API chega a PLAYING', pl is not None, (pl or '')[-60:], info=not sim)
     if pl is None:
         shot(f'{nome}-3-trailer-nao-tocou'); res['cenarios'][nome] = dict(log=ac[-40:]); key('BACK'); time.sleep(2); return False
     t1 = time.time(); time.sleep(5)
     shot(f'{nome}-3-trailer-a-tocar')       # a barra já desapareceu (3 s depois do arranque)
     tempos = [float(m.group(1)) for l in log().splitlines()[mark:] for m in [re.search(r' time=([\d.]+) dur=', l)] if m]
-    check(f'{nome}: currentTime avança', len(tempos) >= 2 and tempos[-1] > tempos[0] + 1, f'amostras={tempos[:6]}')
+    check(f'{nome}: currentTime avança' + ('' if sim else ' (YouTube real)'), len(tempos) >= 2 and tempos[-1] > tempos[0] + 1, f'amostras={tempos[:6]}')
     if completo:
         m2 = n_linhas()
         key('DPAD_RIGHT'); time.sleep(0.8); shot(f'{nome}-4-barra-visivel')
@@ -143,22 +145,34 @@ METAS = {
     'source': dict(meta=dict(id='tt9999003', type='movie', name='Trailer Pelo Source')),
 }
 
-VAR_NOEXT = {'gfTrailerNoExternal': '1'}
-# 1) filme (mock com o meta igual ao do Cinemeta) – prova completa
+SIM = {'gfTrailerBase': MOCK, 'gfTrailerApi': MOCK + 'stub/iframe_api.js', 'gfTrailerNoExternal': '1'}
+# 1) com a IFrame API SIMULADA (o runner do GitHub não consegue tocar o YouTube a sério: ver "real" mais abaixo): o caminho todo da app
 trailer_tocar('filme', True)
-# 1b) o mesmo filme com o Cinemeta REAL (sem o servidor de mentira), só até tocar
+trailer_tocar('serie', False)
+trailer_tocar('source', False)
+# 1b) Cinemeta REAL (sem o servidor de mentira): a ficha de tt0816692 tem o botão com o código do trailer real
+VAR.clear(); VAR.update({'gfTrailerNoExternal': '1'})
 ok, l = abrir(dict(id='tt0816692', type='movie', name='Interstellar'), api=False)
 res['cinemeta_real'] = l
 check('Cinemeta real: a ficha de tt0816692 mostra o botão Trailer', ok and 'visivel' in (l or ''), l or '')
 shot('real-1-ficha')
-if ok and 'visivel' in (l or '') and foco_no_trailer():
-    shot('real-2-botao-focado'); mk = n_linhas(); key('DPAD_CENTER')
-    pl = espera(r'state=PLAYING', 40, mk); check('Cinemeta real: o trailer chega a PLAYING', pl is not None)
-    time.sleep(5); shot('real-3-a-tocar'); key('BACK'); time.sleep(2)
-# 2) série
-trailer_tocar('serie', False)
-# 2b) trailers[0].source
-trailer_tocar('source', False)
+def tentar_youtube(rotulo, variante, meta=None, api=True):
+    """YouTube de verdade (informativo): carrega no botão e regista o que o IFrame API diz"""
+    VAR.clear(); VAR.update(variante); VAR['gfTrailerNoExternal'] = '1'
+    ok, l = abrir(meta or METAS['filme']['meta'], api=api)
+    if not (ok and 'visivel' in (l or '') and foco_no_trailer()): check(f'{rotulo}: ficha com o botão', False, info=True); return
+    shot(f'{rotulo}-0-botao-focado'); mk = n_linhas(); key('DPAD_CENTER')
+    ev = espera(r'state=PLAYING|erro do player codigo=\d+|falhou: ', 30, mk)
+    msgs = [x[-150:] for x in log().splitlines()[mk:] if 'msg ' in x][:3]
+    check(f'{rotulo}: YouTube de verdade toca', ev is not None and 'PLAYING' in ev, (ev or 'sem evento')[-60:] + ' ' + ' '.join(msgs), info=True)
+    if ev and 'PLAYING' in ev: time.sleep(6); shot(f'{rotulo}-1-a-tocar')
+    else: shot(f'{rotulo}-1-erro')
+    key('BACK'); time.sleep(2)
+tentar_youtube('real-cinemeta', {}, dict(id='tt0816692', type='movie', name='Interstellar'), api=False)
+tentar_youtube('real-mock-bbb', {})
+tentar_youtube('real-mock-bbb-nocookie-host', {'gfTrailerHost': 'https://www.youtube-nocookie.com'})
+tentar_youtube('real-mock-bbb-nocookie-base', {'gfTrailerBase': 'https://www.youtube-nocookie.com', 'gfTrailerHost': 'https://www.youtube-nocookie.com'})
+VAR.clear()
 # 3) sem trailer: o botão não existe e o foco nunca lá chega
 for nome in ('sem-trailer', 'serie-sem-trailer'):
     ok, l = abrir(METAS[nome]['meta'])
@@ -194,7 +208,7 @@ def reserva(rotulo, nome, esperado_app):
         shot(f'{rotulo}-2-ficha-depois')
 
 # 4) reserva com código inválido: primeiro SEM app do YouTube (mensagem), depois COM a app (abre-a)
-VAR['gfTrailerNoExternal'] = '1'
+VAR.clear(); VAR['gfTrailerNoExternal'] = '1'
 reserva('invalido-sem-app', 'invalido', False)
 # 5) reserva por falta de arranque em ~8 s: o script da API não faz nada (data:), por isso nenhum evento chega
 VAR['gfTrailerApi'] = 'data:text/javascript,'
@@ -219,6 +233,6 @@ res['falhas'] = [v['nome'] for v in res['verificacoes'] if not v['ok']]
 json.dump(res, open(f'{out}/resultado.json', 'w'), ensure_ascii=False, indent=1)
 with open(f'{out}/resumo.md', 'w') as w:
     w.write(f"WebView: {res['webview']}\n\n")
-    for v in res['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:120]}\n")
+    for v in res['verificacoes']: w.write(f"- {'OK' if v.get('resultado', v['ok']) else ('INFO' if v['ok'] else 'FALHA')}: {v['nome']} {v['extra'][:160]}\n")
 print('FALHAS:', res['falhas'])
 sys.exit(1 if res['falhas'] else 0)
