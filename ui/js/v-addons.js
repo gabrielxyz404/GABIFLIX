@@ -108,6 +108,7 @@
         return h;
     }
 
+    FP.modal = modal;
     // ---------- a página ----------
     function parseRoute(p) {
         var q = location.hash.indexOf('?'), sp = new URLSearchParams(q < 0 ? '' : location.hash.slice(q + 1));

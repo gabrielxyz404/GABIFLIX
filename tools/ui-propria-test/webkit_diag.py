@@ -23,12 +23,12 @@ with sync_playwright() as p:
             pg.on("requestfailed", lambda r: logs.append("FAIL %s %s" % (r.url[:90], r.failure)) if "strem.io" in r.url else None)
             pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e)[:200]))
             r = {}
-            pg.goto(BASE + "/index.html", wait_until="load"); pg.wait_for_timeout(4000); r["1-primeira"] = pg.evaluate(STATE)
+            pg.goto(BASE + "/index.html?ui=off", wait_until="load"); pg.wait_for_timeout(4000); r["1-primeira"] = pg.evaluate(STATE)
             if var == "A": r["inj"] = pg.evaluate(INJ, [mocks.USER, st.lib, mocks.ADDONS]); r["2-depois-inj"] = pg.evaluate(STATE)
             else:
                 pg.goto(BASE + "/LICENSE.md"); pg.wait_for_timeout(500)
                 r["inj"] = pg.evaluate(INJ, [mocks.USER, st.lib, mocks.ADDONS]); r["2-depois-inj"] = pg.evaluate("()=>JSON.parse(localStorage.getItem('profile')||'null')&&!!JSON.parse(localStorage.getItem('profile')).auth")
-            pg.goto(BASE + "/index.html", wait_until="load"); pg.wait_for_timeout(8000); r["3-depois-goto"] = pg.evaluate(STATE)
+            pg.goto(BASE + "/index.html?ui=off", wait_until="load"); pg.wait_for_timeout(8000); r["3-depois-goto"] = pg.evaluate(STATE)
             r["logs"] = logs[:40]; res[f"{prof}-{var}"] = r; pg.screenshot(path=f"{OUT}/diag-{prof}-{var}.png"); ctx.close()
     b.close()
 json.dump(res, open(f"{OUT}/webkit-diag.json", "w"), indent=1, ensure_ascii=False); print(json.dumps(res, indent=1, ensure_ascii=False)[:4000])

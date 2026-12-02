@@ -6,7 +6,7 @@ with sync_playwright() as p:
     for prof in ("phone", "mac"):
         ctx, st = new_ctx(b, prof); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
         old_login(pg, st)
-        pg.goto(BASE + "/index.html", wait_until="load"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(4000)
+        pg.goto(BASE + "/index.html?ui=off", wait_until="load"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(4000)
         pg.screenshot(path=f"{out}/old-{prof}-home.png"); print(prof, "old", errs[:3])
         ctx.close()
         ctx, st = new_ctx(b, prof); ctx.add_init_script("localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)

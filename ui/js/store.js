@@ -151,7 +151,7 @@
         var id = meta.id, t = iso();
         return { _id: id, removed: true, temp: true, _ctime: t, name: meta.name, type: meta.type, poster: meta.poster || '', posterShape: 'poster',
             state: { lastWatched: t, timeWatched: 0, timeOffset: 0, overallTimeWatched: 0, timesWatched: 0, flaggedWatched: 0, duration: 0, video_id: null, watched: null, noNotif: false },
-            behaviorHints: { defaultVideoId: meta.type === 'movie' ? id : null, featuredVideoId: null, hasScheduledVideos: false } };
+            behaviorHints: { defaultVideoId: meta.type === 'movie' && !meta.fromCatalog ? id : null, featuredVideoId: null, hasScheduledVideos: false } };
     }
     function itemFor(meta) {
         if (!S.lib) S.lib = {};
@@ -249,7 +249,7 @@
     S.setWatched = function (meta, videoId, on, videos) {
         var it = itemFor(meta), st = it.state;
         if (!videoId) {
-            st.timesWatched = on ? Math.max(1, (st.timesWatched || 0) + 1) : 0; st.flaggedWatched = on ? 1 : 0; if (on) st.timeOffset = 0;
+            st.timesWatched = on ? Math.max(1, (st.timesWatched || 0) + 1) : 0; if (!meta.fromCatalog || !on) st.flaggedWatched = on ? 1 : 0; if (on) st.timeOffset = 0;
             st.lastWatched = iso(); return put(it);
         }
         return markWatched(st.watched == null ? null : String(st.watched), episodeIds(videos), videoId, on).then(function (nw) { if (nw) st.watched = nw; st.lastWatched = iso(); return put(it); });

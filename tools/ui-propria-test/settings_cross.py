@@ -28,7 +28,7 @@ window.__pick = function (opt) { var e = [].slice.call(document.querySelectorAll
 """
 def settings(pg): return pg.evaluate("(JSON.parse(localStorage.getItem('profile')||'{}').settings)||{}")
 def old_page(ctx, st):
-    pg = ctx.new_page(); pg.goto(BASE + "/index.html#/settings"); pg.wait_for_selector("[class*=toggle-container]", timeout=30000); pg.wait_for_timeout(2500); pg.evaluate(OLD_JS); return pg
+    pg = ctx.new_page(); pg.goto(BASE + "/index.html?ui=off#/settings"); pg.wait_for_selector("[class*=toggle-container]", timeout=30000); pg.wait_for_timeout(2500); pg.evaluate(OLD_JS); return pg
 def new_page(ctx, sec):
     pg = ctx.new_page(); pg.goto(BASE + "/ui/index.html#/settings"); pg.wait_for_selector(".fp-sa-tab", timeout=20000); pg.wait_for_timeout(800); pg.click(f"[data-fp=tab-{sec}]"); pg.wait_for_timeout(300); return pg
 def new_opts(pg, k): return pg.evaluate("k=>[...document.querySelector('[data-fp=set-'+k+'] ').options].map(o=>o.textContent)", k)

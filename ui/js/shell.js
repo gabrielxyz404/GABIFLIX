@@ -109,7 +109,7 @@
         Promise.all(tasks).then(go, go);
         setTimeout(go, 8000);
     };
-    var top, titleEl, logoBox, backBtn, menuPop, bnav, searchBar;
+    var top, nfTitle, titleEl, logoBox, backBtn, menuPop, bnav, searchBar;
     // os ícones da barra de navegação mudam de desenho quando o separador está escolhido (como na app atual)
     var ICON_SEL = { home: ['home', 'home_out'], search: ['search_sel', 'search'], clock: ['clock', 'clock'], gear: ['menu_gear', 'gear'] };
     function setIcon(a, n, on, size) {
@@ -125,6 +125,8 @@
         titleEl = el('span', 'fp-logo-title', 'Início');
         logoBox.appendChild(img); logoBox.appendChild(titleEl);
         backBtn = el('button', 'fp-top-btn fp-top-back'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', 'Voltar'); backBtn.appendChild(FP.svg(FP.ICON.back, 24)); backBtn.addEventListener('click', FP.router.back);
+        (function () { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 512 512'); sv.setAttribute('class', 'fp-nf-back'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M328 112 184 255.999l144 144'); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '48'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round'); sv.appendChild(pa); backBtn.appendChild(sv); })();
+        nfTitle = el('h2', 'fp-nf-title', 'Página não encontrada!'); nfTitle.hidden = true;
         searchBar = el('div', 'fp-search-bar');
         var sin = el('input', 'fp-search-input'); sin.type = 'text'; sin.setAttribute('autocomplete', 'off'); sin.setAttribute('autocorrect', 'off'); sin.spellcheck = false; sin.placeholder = 'Pesquisa ou cola o link'; sin.setAttribute('aria-label', 'Pesquisar'); sin.setAttribute('data-fp', 'search-input');
         sin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); FP.searchGo(sin.value); } });
@@ -145,7 +147,7 @@
             top.classList.add('is-menu-open'); menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true); document.addEventListener('keydown', onKey, true);
             if (e.detail === 0) { var f = menuPop.querySelector('[role=menuitem]'); if (f) f.focus(); }
         });
-        top.appendChild(backBtn); top.appendChild(logoBox); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
+        top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(logoBox); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
         // Início do Mac: o cabeçalho diz "Pesquisar" (abre a pesquisa)
         logoBox.addEventListener('click', function () { if (logoBox.classList.contains('is-search')) FP.router.go('#/search'); });
         logoBox.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && logoBox.classList.contains('is-search')) { e.preventDefault(); FP.router.go('#/search'); } });
@@ -183,16 +185,17 @@
     FP.shell = function (route, signedIn) {
         if (!top) build();
         top.hidden = route === 'login';
+        var nf = route === 'notfound'; top.classList.toggle('is-nf', nf); nfTitle.hidden = !nf;
         var home = route === 'home' || route === '' || route === 'servico';
         var mac = !FP.phone();
         root.setAttribute('data-fp-route', route || 'home');
         top.classList.toggle('is-home', home);
         top.classList.toggle('is-detail', route === 'detail');
-        var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons';
+        var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons' || route === 'discover', dsc = route === 'discover';
         backBtn.hidden = (home || (cfg && mac) || lib || srch || adn);
         logoBox.hidden = !(home || cfg || lib || srch || adn);
         logoBox.classList.toggle('is-search', home && mac && route !== 'servico' && !!FP.app);
-        titleEl.hidden = route === 'servico' || srch;
+        titleEl.hidden = route === 'servico' || srch || dsc;
         if (home && mac && route !== 'servico' && FP.app) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
         else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais Tarde' : adn ? 'Addons' : 'Início'; }
         bnav.hidden = route === 'login' || mac || !(home || lib || srch || adn);
@@ -200,7 +203,7 @@
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
         var cur = adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
-        FP._side.hidden = route === 'login' || !mac;
+        FP._side.hidden = route === 'login' || nf || !mac;
         var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(FP._side.querySelectorAll('.fp-side-link'), function (a) { var n = a.getAttribute('data-fp').slice(5), on = n === scur; a.classList.toggle('selected', on); setIcon(a, n, on, 30.8); });
     };

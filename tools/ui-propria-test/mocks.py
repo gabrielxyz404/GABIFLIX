@@ -36,7 +36,17 @@ ADDONS = [
      "manifest": _manifest("test.streams2", "TorrentsDB", ["stream"], ["movie", "series"], ["tt"])},
 ]
 
-ADDONS[0]["manifest"]["catalogs"] = SEARCH_CATALOGS
+GENRES = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror"]
+def _cat(type_, id_, name, genre_opts=None, required=False, search=False):
+    ex = []
+    if genre_opts: ex.append({"name": "genre", "options": genre_opts, "isRequired": required})
+    if search: ex.append({"name": "search", "isRequired": False})
+    ex.append({"name": "skip", "isRequired": False})
+    return {"type": type_, "id": id_, "name": name, "extra": ex}
+DISCOVER_CATALOGS = [_cat("movie", "top", "Popular", GENRES, search=True), _cat("series", "top", "Popular", GENRES, search=True),
+                     _cat("movie", "year", "Por ano", ["2024", "2023", "2022", "2021"], required=True), _cat("series", "year", "Por ano", ["2024", "2023", "2022", "2021"], required=True),
+                     _cat("movie", "imdbRating", "Melhor classificados", GENRES), _cat("series", "imdbRating", "Melhor classificados", GENRES)]
+ADDONS[0]["manifest"]["catalogs"] = DISCOVER_CATALOGS
 
 def _m(id_, name, type_, year):
     return {"id": id_, "imdb_id": id_, "type": type_, "name": name, "poster": f"https://images.metahub.space/poster/medium/{id_}/img", "posterShape": "poster", "releaseInfo": year, "year": year}
@@ -47,6 +57,23 @@ def search_metas(type_, q):
     if type_ == "movie":
         return [_m("tt0816692", "Interstellar", "movie", "2014"), _m("tt0000101", "Internal Affairs", "movie", "1990"), _m("tt0000102", "Intern", "movie", "2015"), _m("tt0000103", "Interview", "movie", "1994"), _m("tt0000104", "Intersection", "movie", "1994")]
     return [_m("tt0944947", "Série de Teste", "series", "2024"), _m("tt0000201", "Internet Detectives", "series", "2019"), _m("tt0000202", "Interns", "series", "2016")]
+
+def catalog_metas(type_, cat, genre, skip, total=250):
+    """páginas simuladas dos catálogos do Cinemeta (50 por página, ate 'total'); titulos, ids e ligacoes determinísticos"""
+    import urllib.parse as up
+    out = []; base = up.quote(CINEMETA + "/manifest.json", safe="")
+    for i in range(skip, min(skip + 100, total)):
+        n = i + (1 if type_ == "movie" else 5001) + (len(genre or "") * 100 if genre else 0)
+        id_ = "tt%07d" % n; g = genre or ["Drama", "Action", "Comedy"][i % 3]; rating = "%.1f" % (9.0 - (i % 30) / 10)
+        links = [{"name": rating, "category": "imdb", "url": "https://imdb.com/title/" + id_},
+                 {"name": "Filme" if type_ == "movie" else "Série", "category": "share", "url": "https://www.strem.io/s/" + type_ + "/" + id_},
+                 {"name": g, "category": "Genres", "url": f"stremio:///discover/{base}/{type_}/top?genre={g}"},
+                 {"name": "Realizador %d" % (i % 4 + 1), "category": "Directors", "url": "stremio:///search?search=Realizador%20" + str(i % 4 + 1)},
+                 {"name": "Ator %d" % (i % 5 + 1), "category": "Cast", "url": "stremio:///search?search=Ator%20" + str(i % 5 + 1)}]
+        out.append({"id": id_, "imdb_id": id_, "type": type_, "name": ("Filme" if type_ == "movie" else "Série") + " " + (genre or cat) + " " + str(i + 1), "poster": "https://images.metahub.space/poster/medium/%s/img" % id_,
+                    "posterShape": "poster", "releaseInfo": str(2024 - (i % 8)), "imdbRating": rating, "genres": [g], "genre": [g], "description": "Sinopse simulada " + str(i + 1) + " do catálogo.", "links": links,
+                    "runtime": "%d min" % (90 + i % 40), "director": ["Realizador %d" % (i % 4 + 1)], "cast": ["Ator %d" % (i % 5 + 1)]})
+    return out
 
 def _eps():
     out = []
@@ -103,7 +130,7 @@ def image_bytes(url):
     b = io.BytesIO(); im.save(b, "JPEG", quality=70); _img_cache[url] = b.getvalue(); return _img_cache[url]
 
 class State:
-    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False
+    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False
 
 def install(ctx, st, site_host="localhost:8099"):
     def api(route):
@@ -144,6 +171,12 @@ def install(ctx, st, site_host="localhost:8099"):
             if st.search_fail: return route.fulfill(status=500, headers=CORS, body="erro")
             import urllib.parse as up
             return route.fulfill(status=200, headers=h, body=json.dumps({"metas": search_metas(m.group(1), up.unquote(m.group(3)))}))
+        m = re.match(r"/catalog/(\w+)/(\w+)(?:/([^/]*))?\.json", path)
+        if m:
+            import urllib.parse as up
+            ex = dict(x.split("=", 1) for x in up.unquote(m.group(3) or "").split("&") if "=" in x)
+            if st.catalog_fail: return route.fulfill(status=500, headers=CORS, body="erro")
+            return route.fulfill(status=200, headers=h, body=json.dumps({"metas": catalog_metas(m.group(1), m.group(2), ex.get("genre"), int(ex.get("skip", 0)), st.catalog_total)}))
         route.fulfill(status=200, headers=h, body=json.dumps({"metas": []}))
     ctx.route(CINEMETA + "/**", cine)
 

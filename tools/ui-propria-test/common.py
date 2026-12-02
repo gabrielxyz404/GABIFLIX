@@ -27,7 +27,7 @@ def collect_errors(page, errs):
 
 def old_login(page, st):
     """a app atual (Stremio Web) com sessão iniciada e biblioteca simulada"""
-    page.goto(BASE + "/index.html", wait_until="load"); page.wait_for_timeout(3500)
+    page.goto(BASE + "/index.html?ui=off", wait_until="load"); page.wait_for_timeout(3500)
     items = st.lib
     page.evaluate("""([user, items, addons]) => {
         const prof = JSON.parse(localStorage.getItem('profile'));

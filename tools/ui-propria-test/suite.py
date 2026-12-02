@@ -59,7 +59,7 @@ def run(b, prof):
     check(f"{tag} 0 erros na consola (filme)", not errs, errs[:3]); ctx.close()
 
     ctx, st = new_ctx(b, prof); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
-    old_login(pg, st); pg.goto(BASE + "/index.html"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(1000)
+    old_login(pg, st); pg.goto(BASE + "/index.html?ui=off"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(1000)
     pg.evaluate("location.hash='#/detail/movie/tt0816692'"); pg.wait_for_selector(".gf-d-play", timeout=30000); pg.wait_for_timeout(1500)
     pg.click(".gf-d-play"); pg.wait_for_selector(".gf-src-row", timeout=15000); pg.wait_for_timeout(600)
     pg.click(".gf-src-row"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
@@ -86,7 +86,7 @@ def tti(b, prof):
         pg.goto(BASE + "/ui/index.html", wait_until="commit"); pg.wait_for_selector(".fp-nv-row img, .fp-nv-sec img", timeout=20000, state="attached")
         new_t.append(pg.evaluate("performance.now()")); ctx.close()
         ctx, st = new_ctx(b, prof); pg = ctx.new_page(); old_login(pg, st)
-        pg.goto(BASE + "/index.html", wait_until="commit"); pg.wait_for_selector("[data-service]", timeout=30000, state="attached")
+        pg.goto(BASE + "/index.html?ui=off", wait_until="commit"); pg.wait_for_selector("[data-service]", timeout=30000, state="attached")
         old_t.append(pg.evaluate("performance.now()")); ctx.close()
     return statistics.median(new_t), statistics.median(old_t)
 

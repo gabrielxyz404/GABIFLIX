@@ -29,7 +29,7 @@ def fail_meta(ctx):
 
 # ---------- ações comuns: (old, new) ----------
 def old_open(pg, st, hash_="#/"):
-    old_login(pg, st); pg.goto(BASE + "/index.html"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(1000)
+    old_login(pg, st); pg.goto(BASE + "/index.html?ui=off"); pg.wait_for_selector("[data-service]", timeout=30000); pg.wait_for_timeout(1000)
     if hash_ != "#/": pg.evaluate(f"location.hash='{hash_}'")
 def new_open(pg, hash_="#/"):
     pg.goto(BASE + "/ui/index.html" + hash_); 
@@ -59,19 +59,19 @@ def state(name, ctxprep=None, profs=None, guest=False, ref=False):
 @state("login", guest=True)
 def _(pg, st, new, prof):
     if new: new_open(pg, "#/login"); pg.wait_for_selector(".fp-intro-input"); pg.wait_for_timeout(1500)
-    else: pg.goto(BASE + "/index.html"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.wait_for_timeout(1500)
+    else: pg.goto(BASE + "/index.html?ui=off"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.wait_for_timeout(1500)
 @state("login-erro", guest=True)
 def _(pg, st, new, prof):
     st.fail_login = True
     if new:
         new_open(pg, "#/login"); pg.wait_for_selector(".fp-intro-input"); pg.fill(".fp-intro-input >> nth=0", "a@b.c"); pg.fill(".fp-intro-input >> nth=1", "errada"); pg.click(".fp-intro-btn")
     else:
-        pg.goto(BASE + "/index.html"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.fill("input[type=email]", "a@b.c"); pg.fill("input[type=password]", "errada"); pg.click(".form-button-vyqqj")
+        pg.goto(BASE + "/index.html?ui=off"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.fill("input[type=email]", "a@b.c"); pg.fill("input[type=password]", "errada"); pg.click(".form-button-vyqqj")
     pg.wait_for_timeout(1000)
 @state("login-hover", guest=True, profs=["mac", "browser"])
 def _(pg, st, new, prof):
     if new: new_open(pg, "#/login"); pg.wait_for_selector(".fp-intro-input"); pg.wait_for_timeout(1500); pg.hover(".fp-intro-input >> nth=1"); pg.wait_for_timeout(300)
-    else: pg.goto(BASE + "/index.html"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.wait_for_timeout(1500); pg.hover("input[type=password]"); pg.wait_for_timeout(300)
+    else: pg.goto(BASE + "/index.html?ui=off"); pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/intro'"); pg.wait_for_selector("input[type=email]"); pg.wait_for_timeout(1500); pg.hover("input[type=password]"); pg.wait_for_timeout(300)
 
 # detalhe
 @state("detalhe-filme")
@@ -460,6 +460,84 @@ def _(pg, st, new, prof):
 @state("foco-addons-modal")
 def _(pg, st, new, prof):
     ad_open(pg, st, new, hash_=ad_details(FA1)); pg.wait_for_timeout(1000); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+
+# ---------- Descobrir ----------
+CM = "https://v3-cinemeta.strem.io/manifest.json"
+def dcsel(new, what):
+    n = {"page": ".fp-dc", "item": ".fp-dc-item", "select": ".fp-dc .fp-lib-select-btn", "opt": ".fp-dc .fp-lib-opt:visible", "grid": ".fp-dc-grid", "filter": ".fp-dc-filters, [data-fp=dc-filters]", "prev": ".fp-dc-prev", "show": "[data-fp=dc-show]",
+         "sheet": ".fp-bs-container", "row": ".fp-bs-row", "done": ".fp-bs-done", "install": "[data-fp=dc-install]", "grp": ".fp-mp-gbtn", "chip": ".fp-mp-link"}
+    o = {"page": "[class*=discover-content]", "item": "[class*=discover-content] [class*=meta-item-container]", "select": "[class*=discover-content] [class*=selectable-inputs] [class*=multiselect-menu] >> [class*=button-]", "opt": "[class*=discover-content] [class*=multiselect-menu] [class*=option-]",
+         "grid": "[class*=meta-items-container]", "filter": "[class*=mobile-filter-button]", "prev": "[class*=meta-preview-container]", "show": "[class*=action-button]:last-of-type",
+         "sheet": "[class*=bottom-sheet] [class*=container], [class*=bottom] > [class*=container]", "row": "[class*=filter-row]", "done": "button[class*=done]", "install": "[class*=install-button-container]", "grp": "[class*=group-container] [class*=icon-container]", "chip": "[class*=link-container]"}
+    return (n if new else o)[what]
+def dc_hash(url=CM, type_="movie", cid="top", **ex):
+    return "#/discover/" + _up.quote(url, safe="") + "/" + type_ + "/" + cid + ("?" + "&".join(k + "=" + _up.quote(v, safe="") for k, v in ex.items()) if ex else "")
+def dc_open(pg, st, new, hash_="#/discover", wait=2500, addons=None, ready=True):
+    if addons is not None: st.addons = addons
+    if new: new_open(pg, hash_); pg.wait_for_selector(".fp-dc-bar", timeout=15000)
+    else: old_open(pg, st, hash_); pg.wait_for_selector("[class*=discover-content] [class*=selectable-inputs]", timeout=15000)
+    pg.wait_for_timeout(wait)
+@state("descobrir")
+def _(pg, st, new, prof): dc_open(pg, st, new)
+@state("descobrir-genero")
+def _(pg, st, new, prof): dc_open(pg, st, new, dc_hash(genre="Action"))
+@state("descobrir-series")
+def _(pg, st, new, prof): dc_open(pg, st, new, dc_hash(type_="series"))
+@state("descobrir-ano")
+def _(pg, st, new, prof): dc_open(pg, st, new, dc_hash(cid="year", genre="2023"))
+@state("descobrir-a-carregar", ctxprep=lambda ctx: hang(ctx, "https://v3-cinemeta.strem.io/catalog/**"))
+def _(pg, st, new, prof): dc_open(pg, st, new, wait=1200)
+@state("descobrir-erro")
+def _(pg, st, new, prof): st.catalog_fail = True; dc_open(pg, st, new)
+@state("descobrir-vazio")
+def _(pg, st, new, prof): st.catalog_total = 0; dc_open(pg, st, new)
+@state("descobrir-sem-catalogos")
+def _(pg, st, new, prof): dc_open(pg, st, new, addons=[], wait=3000)
+@state("descobrir-nao-instalado")
+def _(pg, st, new, prof): dc_open(pg, st, new, dc_hash(url="https://fake-addon-9.test/manifest.json"), wait=3000)
+@state("descobrir-tipo-aberto", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "select")).nth(0).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("descobrir-catalogo-aberto", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "select")).nth(1).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("descobrir-genero-aberto", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "select")).nth(2).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(700)
+@state("descobrir-selecionado", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "item")).nth(3).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(900)
+@state("descobrir-mais", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    dc_open(pg, st, new); pg.mouse.move(600, 500); pg.mouse.wheel(0, 20000); pg.wait_for_timeout(1500); pg.mouse.wheel(0, 6000); pg.wait_for_timeout(1500)
+@state("descobrir-folha", profs=["phone"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "item")).nth(2).click(); pg.mouse.move(5, 5); pg.wait_for_timeout(1000)
+@state("descobrir-filtros", profs=["phone"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.click(dcsel(new, "filter")); pg.wait_for_timeout(1000)
+@state("descobrir-filtros-genero", profs=["phone"])
+def _(pg, st, new, prof): dc_open(pg, st, new, dc_hash(genre="Action")); pg.click(dcsel(new, "filter")); pg.wait_for_timeout(1000)
+@state("hover-descobrir-item", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.hover(dcsel(new, "item") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-descobrir-tipo", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.hover(dcsel(new, "select") + " >> nth=0"); pg.wait_for_timeout(700)
+@state("hover-descobrir-opcao", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "select")).nth(0).click(); pg.wait_for_timeout(400); pg.hover(dcsel(new, "opt") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-descobrir-mostrar", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.locator(dcsel(new, "item")).nth(1).click(); pg.wait_for_timeout(500); pg.hover(dcsel(new, "show")); pg.wait_for_timeout(700)
+@state("hover-descobrir-acao", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.hover(dcsel(new, "grp") + " >> nth=0"); pg.wait_for_timeout(700)
+@state("foco-descobrir")
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.focus(dcsel(new, "select") + " >> nth=0"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+@state("foco-descobrir-item", profs=["mac", "browser"])
+def _(pg, st, new, prof): dc_open(pg, st, new); pg.focus(dcsel(new, "item") + " a >> nth=0" if new else "[class*=discover-content] [class*=meta-item-link] >> nth=0"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+
+# ---------- Rotas: não encontrada ----------
+@state("nao-encontrada")
+def _(pg, st, new, prof):
+    if new: new_open(pg, "#/nada"); pg.wait_for_selector(".fp-nf", timeout=15000)
+    else: old_open(pg, st, "#/nada"); pg.wait_for_selector("[class*=not-found-container]", timeout=15000)
+    pg.wait_for_timeout(1500)
+@state("nao-encontrada-menu", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    if new: new_open(pg, "#/a/b"); pg.wait_for_selector(".fp-nf", timeout=15000)
+    else: old_open(pg, st, "#/a/b"); pg.wait_for_selector("[class*=not-found-container]", timeout=15000)
+    pg.wait_for_timeout(1000); pg.hover(".fp-top-back" if new else "[class*=back-button-container]"); pg.wait_for_timeout(700)
 
 RECTS = """(function(){var o=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
 while((n=w.nextNode())){var t=n.textContent.trim();if(!t)continue;var r=document.createRange();r.selectNodeContents(n);var b=r.getBoundingClientRect();if(!b.width)continue;o.push({t:t.slice(0,28),x:b.x,y:b.y,w:b.width,h:b.height})}

@@ -1,7 +1,7 @@
 // Rotas por # (#/ , #/login , #/servico/<id> , #/detail/<tipo>/<id>[/<episódio>]). Cada vista devolve { el, destroy }. A rolagem volta ao sítio ao regressar.
 (function (w) {
     'use strict';
-    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0;
+    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0, ALIAS = { metadetails: 'detail', intro: 'login' };
 
     function parse() {
         var h = location.hash.replace(/^#/, '') || '/';
@@ -16,14 +16,18 @@
         var my = ++token;
         if (cur && cur.destroy) { try { cur.destroy(); } catch (e) {} }
         cur = null;
-        if (FP.api.signedIn() && r.parts[0] === 'login') { location.replace('#/'); return; }
+        var name = ALIAS[r.parts[0]] || r.parts[0] || '';
+        if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
+        // Continuar a ver não tem entrada visível: vai para o Início; o Calendário e o leitor da web ainda só existem na app atual
+        if (name === 'continuewatching') { location.replace('#/'); return; }
+        if (name === 'calendar' || name === 'player') { FP.handoff(location.hash); return; }
         var view = null;
-        for (var i = 0; i < routes.length && !view; i++) { var m = r.parts[0] === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
-        if (!view) view = routes.filter(function (x) { return x.name === ''; })[0].fn([]);
+        for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
+        if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);
         if (my !== token) return;
         cur = view;
         mount.replaceChildren(view.el);
-        FP.shell(r.parts[0] || 'home', FP.api.signedIn());
+        FP.shell(view.route || name || 'home', FP.api.signedIn());
         lastKey = key;
         var y = scrolls[key] || 0;
         w.scrollTo(0, y);

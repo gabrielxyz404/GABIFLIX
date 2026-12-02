@@ -1,5 +1,5 @@
 #!/bin/bash
-# $1 = apk. Abre a UI nova dentro da app Android real (emulador de celular) pelo sinal ?ui=nova, escolhe uma fonte e confere que o player nativo abre e retoma.
+# $1 = apk. Abre a app Android real (emulador de celular) pela raiz do site SEM nenhum sinal (a UI própria é a normal), escolhe uma fonte e confere que o player nativo abre e retoma. No fim prova o interruptor ?ui=off.
 # Servidores locais: site da branch (8099), conta/metadados/addon de teste (8097), filme de teste (8000). Nunca publica nada.
 set -x
 PKG=io.github.gabrielxyz404.gabiflix
@@ -21,7 +21,7 @@ resumed() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivit
 R=$OUT/resultado.txt; : > $R
 say() { echo "$*" | tee -a $R; }
 adb logcat -c
-URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/detail/movie/tt0816692"
+URL="http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097#/detail/movie/tt0816692"
 adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"
 snap 01-detalhe 20
 # o uiautomator não vê o texto dentro do WebView: toques em coordenadas (ecrã 1080x2400)
@@ -48,7 +48,7 @@ t = c[-1]["state"]["timeOffset"] if c else 0
 print("OK retomou e gravou o progresso (timeOffset=%d)" % t if t >= 120000 else "FALHA progresso nao gravado ou nao retomou (timeOffset=%d)" % t)' | tee -a $R
 
 # ---- menu ☰ e Definições na app real: abre, Voltar / toque fora / Escape / arrastar fecham; Definições abre e Voltar sai ----
-HOME_URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/"
+HOME_URL="http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097#/"
 cmp() { python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-$1.png" "$OUT/tel-$2.png" 80 290; }   # só a cápsula de cima (estável): a Início roda o destaque e o relógio muda
 start_home() { for t in 1 2 3; do adb shell am force-stop $PKG; sleep 3; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$HOME_URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20; resumed | grep -q "gabiflix/.MainActivity" && break; say "start_home: a app nao ficou no ecra (tentativa $t): $(resumed)"; done; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 2; }
 open_menu() { adb shell input tap 925 118; sleep 2; }
@@ -68,7 +68,7 @@ D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-05-home.png" "$OUT/tel-11-
 adb shell input keyevent KEYCODE_BACK; sleep 3; snap 12-voltar-das-definicoes 1
 D=$(cmp 05-home 12-voltar-das-definicoes); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK o Voltar sai das Definições para a Início ($D%)" || say "FALHA o Voltar das Definicoes ($D%) $(resumed)"
 # ---- Pesquisar: escrever, abrir um resultado, reproduzir e voltar (na app real) ----
-SEARCH_URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/search"
+SEARCH_URL="http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097#/search"
 adb shell am force-stop $PKG; sleep 3
 adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$SEARCH_URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 2
@@ -88,4 +88,14 @@ resumed | grep -q "gabiflix/.MainActivity" && say "OK um Voltar fecha o player e
 sleep 3; snap 18-depois-do-player 1
 adb shell input keyevent KEYCODE_BACK; sleep 3; snap 19-voltar-aos-resultados 1
 D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-14-pesquisa-resultados.png" "$OUT/tel-19-voltar-aos-resultados.png" 300 1500); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 5 else 1)" && say "OK o Voltar da ficha regressa aos resultados da pesquisa ($D%)" || say "FALHA o Voltar da ficha nao regressou aos resultados ($D%) $(resumed)"
+# ---- interruptor de emergência: ?ui=off abre a app anterior e fica guardado; ?ui=nova volta a ligar a UI própria ----
+base="http://10.0.2.2:8099/index.html"
+abrir() { adb shell am force-stop $PKG; sleep 3; N=$(wc -l < /tmp/site.log); adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$1'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20; tail -n +$((N+1)) /tmp/site.log; }
+abrir "$base?ui=off&fpt=http://10.0.2.2:8097#/" > $OUT/pedidos-off.txt
+grep -q "GET /ui/" $OUT/pedidos-off.txt && say "FALHA ?ui=off abriu a UI própria" || { grep -q "GET /index.html" $OUT/pedidos-off.txt && say "OK ?ui=off abre a app anterior na app Android" || say "FALHA ?ui=off nao carregou a pagina"; }
+snap 20-ui-off 1
+abrir "$base?fpt=http://10.0.2.2:8097#/" > $OUT/pedidos-off2.txt
+grep -q "GET /ui/" $OUT/pedidos-off2.txt && say "FALHA depois de ?ui=off a raiz abriu a UI própria (o interruptor não ficou guardado)" || say "OK o interruptor ?ui=off fica guardado"
+abrir "$base?ui=nova&fpt=http://10.0.2.2:8097#/" > $OUT/pedidos-nova.txt
+grep -q "GET /ui/" $OUT/pedidos-nova.txt && say "OK ?ui=nova volta a ligar a UI própria" || say "FALHA ?ui=nova nao voltou a ligar a UI própria"
 adb logcat -d | grep -iE "gfTrace|PlayerActivity|playSession" | head -20 > $OUT/logcat.txt
