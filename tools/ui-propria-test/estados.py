@@ -196,6 +196,131 @@ def _(pg, st, new, prof):
 def _(pg, st, new, prof):
     svc_open(pg, st, new); pg.hover(".fp-row-track .fp-poster >> nth=3" if new else ".gf-row-track .gf-poster >> nth=3"); pg.wait_for_timeout(1500)
 
+# ---------- Pesquisar e Mais Tarde ----------
+HIST_JS = "localStorage.setItem('search_history', JSON.stringify({uid:'u1',items:{'matrix':'2026-12-01T10:00:00.000Z','batman':'2026-12-01T11:00:00.000Z','uma pesquisa muito longa com palavras demais para caber numa linha só':'2026-12-01T12:00:00.000Z'}}))"
+def sv_open(pg, st, new, q=None, wait=4500, sel=None):
+    """abre a Pesquisar (com ou sem consulta) na app atual ou na nova"""
+    h = "#/search" if q is None else "#/search?search=" + q
+    if new: new_open(pg, h); pg.wait_for_selector(".fp-search-input", timeout=15000)
+    else: old_open(pg, st, h); pg.wait_for_selector("input[class*=search-input]", timeout=15000)
+    pg.wait_for_timeout(wait)
+def sv_ctx(js=None, hang=False):
+    def prep(ctx):
+        if js: ctx.add_init_script(js)
+        if hang: hang_re(ctx)
+    return prep
+def hang_re(ctx):
+    pending = []; ctx.route(re.compile(r".*/catalog/.*search=.*"), lambda r: pending.append(r))
+def fail_search_ctx(ctx):
+    def h(r):
+        if r.request.method == "OPTIONS": return r.fallback()
+        r.fulfill(status=500, headers=mocks.CORS, body="erro")
+    ctx.route(re.compile(r".*/catalog/.*search=.*"), h)
+@state("pesquisa-vazia")
+def _(pg, st, new, prof): sv_open(pg, st, new, None, 2000)
+@state("pesquisa-historico", ctxprep=sv_ctx(HIST_JS))
+def _(pg, st, new, prof): sv_open(pg, st, new, None, 2000)
+@state("pesquisa-escrever")
+def _(pg, st, new, prof):
+    sv_open(pg, st, new, None, 1500); pg.click(".fp-search-input" if new else "input[class*=search-input]"); pg.keyboard.type("inter", delay=30); pg.wait_for_timeout(500)
+@state("pesquisa-resultados")
+def _(pg, st, new, prof): sv_open(pg, st, new, "inter", 4500)
+@state("pesquisa-sem-resultados")
+def _(pg, st, new, prof): sv_open(pg, st, new, "zzzz", 4000)
+@state("pesquisa-erro", ctxprep=fail_search_ctx)
+def _(pg, st, new, prof): sv_open(pg, st, new, "zzzz", 4000)
+@state("pesquisa-a-carregar", ctxprep=lambda ctx: hang_re(ctx))
+def _(pg, st, new, prof): sv_open(pg, st, new, "zzzz", 2500)
+@state("pesquisa-filtro-filmes")
+def _(pg, st, new, prof):
+    sv_open(pg, st, new, "inter", 4000); pg.click((".fp-s-chip" if new else ".gf-s-chip") + " >> nth=0"); pg.mouse.move(5, 5); pg.wait_for_timeout(800)
+@state("hover-pesquisa-resultado", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    sv_open(pg, st, new, "inter", 4500); pg.hover((".fp-s-item" if new else ".gf-s-item") + " >> nth=3"); pg.wait_for_timeout(600)
+@state("hover-pesquisa-filtro", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    sv_open(pg, st, new, "inter", 4000); pg.hover((".fp-s-chip" if new else ".gf-s-chip") + " >> nth=1"); pg.wait_for_timeout(600)
+@state("foco-pesquisa-resultado")
+def _(pg, st, new, prof):
+    sv_open(pg, st, new, "inter", 4500)
+    pg.focus(".fp-search-input" if new else "input[class*=search-input]"); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+@state("hover-pesquisa-recente", profs=["mac", "browser"], ctxprep=sv_ctx(HIST_JS))
+def _(pg, st, new, prof):
+    sv_open(pg, st, new, None, 2000); pg.hover((".fp-s-recent-item" if new else ".gf-s-recent-item") + " >> nth=1"); pg.wait_for_timeout(500)
+
+def many_lib():
+    import mocks as m
+    types = ["movie", "series"]
+    out = [m.lib_item(f"tt90{i:02d}", f"Título número {i} da lista", types[i % 2], i % 28 + 1, off=(0 if i % 3 else 1200000 + i * 10000)) for i in range(1, 31)]
+    out[4]["state"]["timesWatched"] = 2
+    allv = out + m.library()
+    for k, it in enumerate(allv): it["state"]["lastWatched"] = f"2026-11-{(k * 7) % 28 + 1:02d}T10:{k:02d}:00.000Z"; it["_mtime"] = it["state"]["lastWatched"]   # sem empates: a ordem dos empates depende do stremio-core
+    return allv
+def lb_open(pg, st, new, hash_="#/library", wait=2500, lib=None):
+    if lib is not None: st.lib = lib
+    if new: new_open(pg, hash_); pg.wait_for_selector(".fp-lib-bar", timeout=15000)
+    else: old_open(pg, st, hash_); pg.wait_for_selector("[class*=library-content] [class*=chip-]", timeout=15000)
+    pg.wait_for_timeout(wait)
+def lbsel(new, what):
+    n = {"item": ".fp-lib-item", "menu": ".fp-lib-menu-btn", "chip": ".fp-lib-chip", "select": ".fp-lib-select-btn", "opt": ".fp-lib-opt", "grid": ".fp-lib-grid", "link": ".fp-lib-link"}
+    o = {"item": "[class*=library-content] [class*=meta-item-container]", "menu": "[class*=library-content] [class*=menu-label-container]", "chip": "[class*=library-content] [class*=chip-]",
+         "select": "[class*=library-content] [class*=multiselect-menu] >> [class*=button-]", "opt": "[class*=library-content] [class*=multiselect-menu] [class*=option-]",
+         "grid": "[class*=library-content] [class*=meta-items-container]", "link": "[class*=library-content] [class*=meta-item-link]"}
+    return (n if new else o)[what]
+@state("maistarde")
+def _(pg, st, new, prof): lb_open(pg, st, new)
+@state("maistarde-vazio")
+def _(pg, st, new, prof): lb_open(pg, st, new, lib=[])
+@state("maistarde-lista-grande")
+def _(pg, st, new, prof): lb_open(pg, st, new, lib=many_lib(), wait=3000)
+@state("maistarde-rolado")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new, lib=many_lib(), wait=2500)
+    pg.evaluate("(function(s){var g=document.querySelector(s);g.scrollTop=700})(%r)" % lbsel(new, "grid")); pg.wait_for_timeout(1500)
+@state("maistarde-ordem-alfabetica")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new, lib=many_lib()); pg.click(lbsel(new, "chip") + " >> nth=1"); pg.mouse.move(5, 5); pg.wait_for_timeout(1500)
+@state("maistarde-ordem-vistos")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new, lib=many_lib()); pg.click(lbsel(new, "chip") + " >> nth=4"); pg.mouse.move(5, 5); pg.wait_for_timeout(1500)
+@state("maistarde-tipo-aberto")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new, lib=many_lib()); pg.click(lbsel(new, "select")); pg.mouse.move(5, 5) if False else None; pg.wait_for_timeout(900)
+@state("maistarde-tipo-series")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new, lib=many_lib()); pg.click(lbsel(new, "select")); pg.wait_for_timeout(500); pg.click(lbsel(new, "opt") + " >> nth=2"); pg.mouse.move(5, 5); pg.wait_for_timeout(1500)
+@state("maistarde-menu-item")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.hover(lbsel(new, "item") + " >> nth=0"); pg.wait_for_timeout(300); pg.click(lbsel(new, "menu") + " >> nth=0"); pg.wait_for_timeout(900)
+@state("maistarde-menu-visto")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.hover(lbsel(new, "item") + " >> nth=1"); pg.wait_for_timeout(300); pg.click(lbsel(new, "menu") + " >> nth=1"); pg.wait_for_timeout(900)
+@state("hover-maistarde-item", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.hover(lbsel(new, "item") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-maistarde-ordem", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.hover(lbsel(new, "chip") + " >> nth=2"); pg.wait_for_timeout(700)
+@state("hover-maistarde-tipo", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.hover(lbsel(new, "select")); pg.wait_for_timeout(700)
+@state("hover-maistarde-opcao", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.click(lbsel(new, "select")); pg.wait_for_timeout(400); pg.hover(lbsel(new, "opt") + " >> nth=1"); pg.wait_for_timeout(700)
+@state("hover-maistarde-menu-opcao", profs=["mac", "browser"])
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.hover(lbsel(new, "item") + " >> nth=0"); pg.wait_for_timeout(300); pg.click(lbsel(new, "menu") + " >> nth=0"); pg.wait_for_timeout(500)
+    pg.hover(("[class*=option-container]" if not new else ".fp-lib-ctx-opt") + " >> nth=2"); pg.wait_for_timeout(700)
+@state("foco-maistarde")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.focus(lbsel(new, "select")); pg.keyboard.press("Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+@state("foco-maistarde-item")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); pg.focus(lbsel(new, "chip") + " >> nth=5"); pg.keyboard.press("Tab"); pg.wait_for_timeout(500)
+@state("maistarde-pressao-longa")
+def _(pg, st, new, prof):
+    lb_open(pg, st, new); longpress(pg, lbsel(new, "item") + " >> nth=0"); pg.wait_for_timeout(700)
+
 RECTS = """(function(){var o=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
 while((n=w.nextNode())){var t=n.textContent.trim();if(!t)continue;var r=document.createRange();r.selectNodeContents(n);var b=r.getBoundingClientRect();if(!b.width)continue;o.push({t:t.slice(0,28),x:b.x,y:b.y,w:b.width,h:b.height})}
 document.querySelectorAll('svg,img').forEach(function(e){var b=e.getBoundingClientRect();if(b.width)o.push({t:'<'+e.tagName+'>'+(e.parentElement&&e.parentElement.className&&e.parentElement.className.baseVal===undefined?String(e.parentElement.className).slice(0,18):''),x:b.x,y:b.y,w:b.width,h:b.height})});

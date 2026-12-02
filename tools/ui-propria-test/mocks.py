@@ -13,6 +13,9 @@ def _manifest(id_, name, resources, types, prefixes=None):
     if prefixes: m["idPrefixes"] = prefixes
     return m
 
+SEARCH_CATALOGS = [{"type": "movie", "id": "top", "name": "Popular", "extra": [{"name": "search", "isRequired": False}, {"name": "skip", "isRequired": False}]},
+                   {"type": "series", "id": "top", "name": "Popular", "extra": [{"name": "search", "isRequired": False}, {"name": "skip", "isRequired": False}]}]
+
 ADDONS = [
     {"transportUrl": CINEMETA + "/manifest.json", "transportName": "http", "flags": {"official": True, "protected": True},
      "manifest": _manifest("com.linvo.cinemeta", "Cinemeta", ["catalog", {"name": "meta", "types": ["movie", "series"], "idPrefixes": ["tt"]}], ["movie", "series"], ["tt"])},
@@ -21,6 +24,18 @@ ADDONS = [
     {"transportUrl": "https://mock-streams2.test/manifest.json", "transportName": "http", "flags": {},
      "manifest": _manifest("test.streams2", "TorrentsDB", ["stream"], ["movie", "series"], ["tt"])},
 ]
+
+ADDONS[0]["manifest"]["catalogs"] = SEARCH_CATALOGS
+
+def _m(id_, name, type_, year):
+    return {"id": id_, "imdb_id": id_, "type": type_, "name": name, "poster": f"https://images.metahub.space/poster/medium/{id_}/img", "posterShape": "poster", "releaseInfo": year, "year": year}
+def search_metas(type_, q):
+    """resultados simulados da pesquisa do Cinemeta (a mesma resposta para a app atual e para a nova)"""
+    q = q.lower()
+    if "zzz" in q: return []
+    if type_ == "movie":
+        return [_m("tt0816692", "Interstellar", "movie", "2014"), _m("tt0000101", "Internal Affairs", "movie", "1990"), _m("tt0000102", "Intern", "movie", "2015"), _m("tt0000103", "Interview", "movie", "1994"), _m("tt0000104", "Intersection", "movie", "1994")]
+    return [_m("tt0944947", "Série de Teste", "series", "2024"), _m("tt0000201", "Internet Detectives", "series", "2019"), _m("tt0000202", "Interns", "series", "2016")]
 
 def _eps():
     out = []
@@ -77,7 +92,7 @@ def image_bytes(url):
     b = io.BytesIO(); im.save(b, "JPEG", quality=70); _img_cache[url] = b.getvalue(); return _img_cache[url]
 
 class State:
-    def __init__(self): self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False
+    def __init__(self): self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False
 
 def install(ctx, st, site_host="localhost:8099"):
     def api(route):
@@ -112,6 +127,11 @@ def install(ctx, st, site_host="localhost:8099"):
         if path == "/manifest.json": return route.fulfill(status=200, headers=h, body=json.dumps(ADDONS[0]["manifest"]))
         m = re.match(r"/meta/(\w+)/([^/]+)\.json", path)
         if m: return route.fulfill(status=200, headers=h, body=json.dumps({"meta": meta(m.group(1), m.group(2))}))
+        m = re.match(r"/catalog/(\w+)/(\w+)/(?:[^/]*&)?search=([^/&]*?)(?:&[^/]*)?\.json", path)
+        if m:
+            if st.search_fail: return route.fulfill(status=500, headers=CORS, body="erro")
+            import urllib.parse as up
+            return route.fulfill(status=200, headers=h, body=json.dumps({"metas": search_metas(m.group(1), up.unquote(m.group(3)))}))
         route.fulfill(status=200, headers=h, body=json.dumps({"metas": []}))
     ctx.route(CINEMETA + "/**", cine)
 

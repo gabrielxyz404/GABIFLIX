@@ -67,4 +67,25 @@ open_menu; adb shell input tap 200 2020; sleep 4; snap 11-definicoes 1
 D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-05-home.png" "$OUT/tel-11-definicoes.png" 80 1500); python3 -c "import sys; sys.exit(0 if $D > 15 else 1)" && say "OK o mosaico Definições abre as Definições novas ($D% diferente da Início)" || say "FALHA as Definicoes nao abriram ($D%)"
 adb shell input keyevent KEYCODE_BACK; sleep 3; snap 12-voltar-das-definicoes 1
 D=$(cmp 05-home 12-voltar-das-definicoes); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 2.5 else 1)" && say "OK o Voltar sai das Definições para a Início ($D%)" || say "FALHA o Voltar das Definicoes ($D%) $(resumed)"
+# ---- Pesquisar: escrever, abrir um resultado, reproduzir e voltar (na app real) ----
+SEARCH_URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/search"
+adb shell am force-stop $PKG; sleep 3
+adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$SEARCH_URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 2
+snap 13-pesquisa-vazia 1
+adb shell input tap 500 120; sleep 2; adb shell input text interestelar; sleep 1; adb shell input keyevent KEYCODE_ENTER; sleep 10; snap 14-pesquisa-resultados 1
+D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-13-pesquisa-vazia.png" "$OUT/tel-14-pesquisa-resultados.png" 300 1500); python3 -c "import sys; sys.exit(0 if $D > 30 else 1)" && say "OK a Pesquisar mostra resultados depois de escrever e Enter ($D% diferente da pesquisa vazia)" || say "FALHA a Pesquisar nao mostrou resultados ($D%)"
+adb shell input tap 200 650; sleep 12; snap 15-ficha-da-pesquisa 1
+D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-14-pesquisa-resultados.png" "$OUT/tel-15-ficha-da-pesquisa.png" 300 1500); python3 -c "import sys; sys.exit(0 if $D > 30 else 1)" && say "OK abrir um resultado leva a ficha ($D% diferente da lista)" || say "FALHA o resultado nao abriu a ficha ($D%)"
+adb shell input tap 540 1662; sleep 6; snap 16-fontes-da-pesquisa 1
+adb shell input tap 540 1318; sleep 12
+resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento mais abaixo"; adb shell input tap 540 1350; sleep 12; }
+snap 17-player-da-pesquisa 1
+resumed | grep -q PlayerActivity && say "OK o player nativo abriu a partir da pesquisa" || say "FALHA o player nativo nao abriu a partir da pesquisa ($(resumed))"
+sleep 5; adb shell input keyevent KEYCODE_BACK; sleep 5
+resumed | grep -q PlayerActivity && { adb shell input keyevent KEYCODE_BACK; sleep 5; }
+resumed | grep -q "gabiflix/.MainActivity" && say "OK um Voltar fecha o player e regressa a ficha" || say "FALHA depois do Voltar a app nao ficou no ecra: $(resumed)"
+sleep 3; snap 18-depois-do-player 1
+adb shell input keyevent KEYCODE_BACK; sleep 3; snap 19-voltar-aos-resultados 1
+D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-14-pesquisa-resultados.png" "$OUT/tel-19-voltar-aos-resultados.png" 300 1500); resumed | grep -q "gabiflix" && python3 -c "import sys; sys.exit(0 if $D < 5 else 1)" && say "OK o Voltar da ficha regressa aos resultados da pesquisa ($D%)" || say "FALHA o Voltar da ficha nao regressou aos resultados ($D%) $(resumed)"
 adb logcat -d | grep -iE "gfTrace|PlayerActivity|playSession" | head -20 > $OUT/logcat.txt
