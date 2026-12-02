@@ -302,6 +302,7 @@ public class TvTrailerActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) Log.i(TAG, "tecla " + KeyEvent.keyCodeToString(k));
         if (k == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);   // Voltar: o comportamento normal (fecha)
         if (finishing || gaveUp) return true;
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;

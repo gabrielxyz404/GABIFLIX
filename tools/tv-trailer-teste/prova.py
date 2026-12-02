@@ -116,7 +116,11 @@ def trailer_tocar(nome, completo, sim=True):
     check(f'{nome}: currentTime avança' + ('' if sim else ' (YouTube real)'), len(tempos) >= 2 and tempos[-1] > tempos[0] + 1, f'amostras={tempos[:6]}')
     if completo:
         m2 = n_linhas()
-        key('DPAD_RIGHT'); vis = espera(r'barra visivel', 6, m2); time.sleep(0.4); shot(f'{nome}-4-barra-visivel')
+        key('DPAD_RIGHT'); vis = espera(r'barra visivel', 4, m2)
+        if vis is None:     # a tecla pode perder-se (visto na API 35): regista e repete uma vez
+            res.setdefault('teclas_repetidas', []).append(nome); print('  tecla DPAD_RIGHT sem efeito; a repetir', flush=True)
+            key('DPAD_RIGHT'); vis = espera(r'barra visivel', 4, m2)
+        time.sleep(0.4); shot(f'{nome}-4-barra-visivel')
         L = log().splitlines()[m2:]
         check(f'{nome}: tecla mostra a barra e faz +10 s', any('barra visivel' in x for x in L) and any('seek +10' in x for x in L))
         esc = espera(r'barra escondida', 6, m2)
