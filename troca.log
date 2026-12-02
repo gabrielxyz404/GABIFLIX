@@ -1,0 +1,55 @@
+=== chromium browser
+OK    browser raiz sem sinal abre a UI própria http://localhost:8099/ui/
+OK    browser sem novo login (a sessão da app anterior serve) 
+OK    browser os pedidos à conta usam a mesma sessão 2 pedidos
+OK    browser reconhece a app web
+OK    browser sem erros na consola []
+OK    browser o endereço #/... é preservado #/detail/movie/tt0816692
+OK    browser metadetails abre a ficha 
+OK    browser ?ui=off abre a app anterior http://localhost:8099/index.html?ui=off#/
+OK    browser a sessão continua na app anterior 
+OK    browser o interruptor fica guardado (a raiz continua na app anterior) 
+OK    browser ?ui=nova volta a ligar a UI própria 
+OK    browser ?ui=off dentro de /ui/ também volta atrás http://localhost:8099/#/
+OK    browser Calendário passa à app atual http://localhost:8099/#/calendar
+OK    browser num separador novo volta à UI própria (a passagem só vale na sessão) 
+OK    browser sem sessão: a Início abre (sem obrigar a entrar) http://localhost:8099/ui/
+OK    browser sem sessão: #/intro mostra o login da UI nova http://localhost:8099/ui/#/intro
+=== chromium mac
+OK    mac raiz sem sinal abre a UI própria http://localhost:8099/ui/
+OK    mac sem novo login (a sessão da app anterior serve) 
+OK    mac os pedidos à conta usam a mesma sessão 2 pedidos
+OK    mac reconhece a app mac
+OK    mac sem erros na consola []
+OK    mac ficha na UI nova com a ponte nativa presente 
+OK    mac o endereço #/... é preservado #/detail/movie/tt0816692
+OK    mac metadetails abre a ficha 
+OK    mac ?ui=off abre a app anterior http://localhost:8099/index.html?ui=off#/
+OK    mac a sessão continua na app anterior 
+OK    mac o interruptor fica guardado (a raiz continua na app anterior) 
+OK    mac ?ui=nova volta a ligar a UI própria 
+OK    mac ?ui=off dentro de /ui/ também volta atrás http://localhost:8099/#/
+OK    mac Calendário passa à app atual http://localhost:8099/#/calendar
+OK    mac num separador novo volta à UI própria (a passagem só vale na sessão) 
+OK    mac sem sessão: a Início abre (sem obrigar a entrar) http://localhost:8099/ui/
+OK    mac sem sessão: #/intro mostra o login da UI nova http://localhost:8099/ui/#/intro
+=== chromium phone
+OK    phone raiz sem sinal abre a UI própria http://localhost:8099/ui/
+OK    phone sem novo login (a sessão da app anterior serve) 
+OK    phone os pedidos à conta usam a mesma sessão 2 pedidos
+OK    phone reconhece a app android
+OK    phone sem erros na consola []
+OK    phone ficha na UI nova com a ponte nativa presente 
+OK    phone o endereço #/... é preservado #/detail/movie/tt0816692
+OK    phone metadetails abre a ficha 
+OK    phone ?ui=off abre a app anterior http://localhost:8099/index.html?ui=off#/
+OK    phone a sessão continua na app anterior 
+OK    phone o interruptor fica guardado (a raiz continua na app anterior) 
+OK    phone ?ui=nova volta a ligar a UI própria 
+OK    phone ?ui=off dentro de /ui/ também volta atrás http://localhost:8099/#/
+OK    phone Calendário passa à app atual http://localhost:8099/#/calendar
+OK    phone num separador novo volta à UI própria (a passagem só vale na sessão) 
+OK    phone sem sessão: a Início abre (sem obrigar a entrar) http://localhost:8099/ui/
+OK    phone sem sessão: #/intro mostra o login da UI nova http://localhost:8099/ui/#/intro
+
+50 provas OK, 0 falhas
