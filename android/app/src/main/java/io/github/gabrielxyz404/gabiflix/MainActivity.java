@@ -155,8 +155,6 @@ public class MainActivity extends Activity {
             }
         });
 
-        // aquece o libVLC em segundo plano, uns segundos depois de a página começar a carregar (não disputa o arranque da página): ao tocar em Assistir ele já está pronto
-        warmPlayerLater(3000);
         // procura versão nova do app em segundo plano (no máximo de 6 em 6 horas); só aqui, nunca no player nem na TV
         AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
         if (savedInstanceState == null) AppUpdate.checkAuto(this, () -> resumed && focused);
@@ -312,17 +310,11 @@ public class MainActivity extends Activity {
         if (hasFocus && resumed) AppUpdate.showPendingOffer(this);
     }
     private boolean testWebHost;
-    private boolean savedWarmOnce;
-
-    private final Runnable warmTask = () -> { if (!isFinishing() && !isDestroyed()) LibVlcWarm.prepare(this, LibVlcWarm.options(PlayerActivity.NET_CACHE_MS)); };
-    private void warmPlayerLater(long ms) { if (web != null) { web.removeCallbacks(warmTask); web.postDelayed(warmTask, ms); } }
 
     @Override
     protected void onResume() {
         super.onResume();
         resumed = true;
-        if (savedWarmOnce) warmPlayerLater(4000);   // de volta do player: o seguinte filme já o encontra pronto (o anterior já foi libertado)
-        savedWarmOnce = true;
         web.onResume();
         deliverPlayerProgress();
         // atualização do app: continua depois da permissão de instalar; mostra a versão nova achada enquanto o filme tocava
