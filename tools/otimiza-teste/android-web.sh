@@ -18,7 +18,7 @@ medir() { # $1 = variante, $2 = modo, $3 = porta
     [ -n "$line" ] && break; sleep 0.5
   done
   if [ -n "$line" ]; then
-    local t1=$(echo "$line" | awk '{print $2}'); n=$(echo "$line" | grep -o "GFPERF inicio [0-9]*" | awk '{print $3}')
+    local t1=$(echo "$line" | awk '{print $1}'); n=$(echo "$line" | grep -o "GFPERF inicio [0-9]*" | awk '{print $3}')
     echo "$1,$2-total-ms,$(python3 -c "print(round(($t1-$t0)*1000))")" | tee -a $R
     echo "$1,$2-na-pagina-ms,$n" | tee -a $R
   else echo "$1,$2-total-ms,NA" | tee -a $R; fi

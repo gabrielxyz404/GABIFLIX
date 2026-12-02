@@ -155,25 +155,30 @@ final class Stremio {
 
     interface SourcesCb { void update(List<Source> all, boolean finished); }
 
-    /** pergunta a todos os addons ao mesmo tempo; avisa a cada resposta (links diretos primeiro) */
+    private static final StreamJobs JOBS = new StreamJobs(System::currentTimeMillis);
+
+    /** pergunta a todos os addons ao mesmo tempo; avisa a cada resposta (links diretos primeiro). Se a página do título já começou a perguntar (prefetchStreams), mostra já o que chegou */
     static void streams(Context c, String type, String videoId, SourcesCb cb) {
+        JOBS.join(type + "|" + videoId, job -> startStreams(c, type, videoId, job), cb);
+    }
+
+    /** a página de um título começa a perguntar aos addons antes de o usuário tocar em Assistir (só com conta: sem conta não há addons) */
+    static void prefetchStreams(Context c, String type, String videoId) {
+        if (type == null || videoId == null || videoId.isEmpty() || !loggedIn(c)) return;
+        JOBS.prefetch(type + "|" + videoId, job -> startStreams(c, type, videoId, job));
+    }
+
+    private static void startStreams(Context c, String type, String videoId, StreamJobs.Job job) {
         Net.async(() -> addons(c), (list, err) -> {
-            if (list == null) { cb.update(new ArrayList<>(), true); return; }
+            if (list == null) { job.expect(0); return; }
             List<JSONObject> serving = new ArrayList<>();
             for (JSONObject a : list) if (servesStreams(a, type, videoId)) serving.add(a);
-            if (serving.isEmpty()) { cb.update(new ArrayList<>(), true); return; }
-            final List<Source> all = new ArrayList<>();
-            final int[] left = {serving.size()};
+            if (serving.isEmpty()) { job.expect(0); return; }
+            job.expect(serving.size());
             for (JSONObject a : serving) {
                 String name = a.optJSONObject("manifest") != null ? a.optJSONObject("manifest").optString("name", "Addon") : "Addon";
                 String url = base(a) + "/stream/" + Uri.encode(type) + "/" + Uri.encode(videoId) + ".json";
-                Net.asyncAddon(() -> parseStreams(Net.get(url), name), (got, e) -> {
-                    if (got != null) all.addAll(got);
-                    left[0]--;
-                    List<Source> sorted = new ArrayList<>(all);
-                    sorted.sort((x, y) -> Boolean.compare(x.torrent, y.torrent));
-                    cb.update(sorted, left[0] == 0);
-                });
+                Net.asyncAddon(() -> parseStreams(Net.get(url), name), (got, e) -> job.answer(got));
             }
         });
     }
