@@ -1,0 +1,267 @@
+name: Otimiza - medições antes/depois e provas (sem publicar)
+
+# Compara a versão base (main em 265b78ab) com esta (o commit do push): site no Chromium e no WebKit (arranque, rolagem, tamanhos, memória, fotos e regressão visual),
+# app Android no emulador de celular (arranque do WebView, tempo até o primeiro quadro do filme, buffer inicial) e de TV (arranque e navegação com o controle),
+# testes da JVM, Mac compila. NÃO publica o app: só corre em push para otimiza-run-** (ou à mão). Resultados nos branches otimiza-out-*.
+on:
+  push:
+    branches: ['otimiza-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: 265b78ab0defbc385e607c0ba37c02bfe77c0e85
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: ${{ matrix.motor == 'webkit' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright
+        run: |
+          pip install playwright==1.49.1 pillow >/dev/null
+          python -m playwright install --with-deps ${{ matrix.motor }}
+      - name: "Servidores (imitam o GitHub Pages - gzip, max-age=600, ETag)"
+        run: |
+          nohup python3 novo/tools/otimiza-teste/servidor.py novo 8201 >/tmp/s1.log 2>&1 &
+          nohup python3 novo/tools/otimiza-teste/servidor.py base 8202 >/tmp/s2.log 2>&1 &
+          sleep 2; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8201/index.html; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8202/index.html
+      - name: Medir (antes e depois alternados)
+        env:
+          ENGINE: ${{ matrix.motor }}
+        run: |
+          set -o pipefail
+          mkdir -p out
+          for r in 1 2; do
+            python3 novo/tools/otimiza-teste/perf.py http://127.0.0.1:8202/index.html out/antes-$r 4 3 > out/antes-$r.log 2>&1 || true
+            python3 novo/tools/otimiza-teste/perf.py http://127.0.0.1:8201/index.html out/depois-$r 4 3 > out/depois-$r.log 2>&1 || true
+          done
+          python3 novo/tools/otimiza-teste/resumo_web.py out | tee out/resumo.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Regressão visual (antes x depois, limite 0,3 %)
+        run: |
+          set -o pipefail
+          python3 -W ignore novo/tools/otimiza-teste/compare.py out/antes-1 out/depois-1 0.3 | tee out/visual.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Sem erros na consola (depois)
+        run: python3 novo/tools/otimiza-teste/sem_erros.py out/depois-1/perf.json out/depois-2/perf.json
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicoes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:otimiza-out-web-${{ matrix.motor }}
+
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários + APK
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" build.log | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p out && cp build.log out/ 2>/dev/null || true
+          cp android/app/build/test-results/testReleaseUnitTest/*.xml out/ 2>/dev/null || true
+          grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' out/*.xml 2>/dev/null | awk -F'"' '{t+=$2;s+=$4;f+=$6;e+=$8} END {print "testes=" t " ignorados=" s " falhas=" f " erros=" e}' | tee out/resumo.txt >> "$GITHUB_STEP_SUMMARY"
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:otimiza-out-jvm
+
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APKs de teste (x86) - base e novo
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          mkdir -p apks
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -5
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tail -5
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+          ls -la apks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+  android-celular:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Filme de teste (720p, ~6 Mbps constantes, áudio AC3 como os do Real-Debrid) e servidores
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p /tmp/media && cd /tmp/media
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 150 \
+            -vf "noise=alls=45:allf=t+u" -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 6M -minrate 6M -maxrate 6M -bufsize 3M -x264-params nal-hrd=cbr:force-cfr=1 \
+            -c:a ac3 -ac 6 film.mkv
+          ls -la /tmp/media
+          cd $GITHUB_WORKSPACE
+          nohup python3 novo/tools/otimiza-teste/stream_server.py /tmp/media 8000 0 >/tmp/st0.log 2>&1 &
+          nohup python3 novo/tools/otimiza-teste/stream_server.py /tmp/media 8001 1125 >/tmp/st1.log 2>&1 &
+          nohup python3 novo/tools/otimiza-teste/stream_server.py /tmp/media 8002 862 >/tmp/st2.log 2>&1 &
+          BIND=0.0.0.0 nohup python3 novo/tools/otimiza-teste/servidor.py novo 8201 novo/tools/otimiza-teste/inject.html >/tmp/s1.log 2>&1 &
+          BIND=0.0.0.0 nohup python3 novo/tools/otimiza-teste/servidor.py base 8202 novo/tools/otimiza-teste/inject.html >/tmp/s2.log 2>&1 &
+          sleep 3
+          for p in 8000 8001 8002; do curl -s -o /dev/null -w "$p %{http_code}\n" -r 0-100 http://127.0.0.1:$p/film.mkv; done
+          curl -s -o /dev/null -w "site %{http_code}\n" http://127.0.0.1:8201/index.html
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de celular - arranque do WebView
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p shots-web && OUT=shots-web bash novo/tools/otimiza-teste/android-web.sh apks/base.apk apks/novo.apk 5
+            mkdir -p shots-player && OUT=shots-player bash novo/tools/otimiza-teste/android-player.sh apks/base.apk apks/novo.apk 5
+      - name: Resumo
+        if: always()
+        run: |
+          mkdir -p out
+          cp -r shots-web out/web 2>/dev/null || true; cp -r shots-player out/player 2>/dev/null || true
+          { echo "### Arranque do app (celular, emulador)"; python3 novo/tools/otimiza-teste/resumo_player.py out/web/web.csv; echo; echo "### Primeiro quadro do filme"; python3 novo/tools/otimiza-teste/resumo_player.py out/player/player.csv; echo; echo "linhas fatais: web=$(wc -l < out/web/fatais-web.txt 2>/dev/null) player=$(wc -l < out/player/fatais.txt 2>/dev/null)"; cat out/player/memoria.txt 2>/dev/null; } | tee out/resumo.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicoes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:otimiza-out-celular
+
+  android-tv:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV (2 GB como o Fire TV Stick)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: mkdir -p shots-tv && OUT=shots-tv bash novo/tools/otimiza-teste/android-tv.sh apks/base.apk apks/novo.apk 3
+      - name: Resumo
+        if: always()
+        run: |
+          mkdir -p out && cp -r shots-tv/* out/ 2>/dev/null || true
+          { echo "### TV (emulador)"; python3 novo/tools/otimiza-teste/resumo_player.py out/tv.csv 2>/dev/null; echo; cat out/memoria-tv.txt 2>/dev/null; echo "linhas fatais: $(wc -l < out/fatais-tv.txt 2>/dev/null)"; } | tee out/resumo.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicoes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:otimiza-out-tv
+
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do Mac
+        run: |
+          ./mac/tests/updateparse/run.sh
+          ./mac/tests/recovery/run.sh
+          ./mac/tests/episodeflow/run.sh
+          ./mac/tests/sanitizer/run.sh
+          ./mac/tests/overlay/run.sh
+          ./mac/tests/httpget/run.sh
+          python3 tools/versao/test_versao.py
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|fatal|No such|cannot find|framework:" build.log | sort -u -k2 | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done

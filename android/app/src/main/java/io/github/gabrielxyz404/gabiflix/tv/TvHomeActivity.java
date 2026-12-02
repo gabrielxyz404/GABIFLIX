@@ -615,12 +615,18 @@ public class TvHomeActivity extends TvBase {
         list.removeCallbacks(rotate);
         list.postDelayed(rotate, ROTATE_MS);
         loadContinue(); // ao voltar de um título ou do player, o Continuar a ver pode ter mudado
+        // aquece o libVLC (um filme costuma abrir a seguir); atrás do relógio para não competir com o desenho do foco logo na abertura
+        list.removeCallbacks(warmTask);
+        list.postDelayed(warmTask, 8000);
     }
+
+    private final Runnable warmTask = () -> { if (!isFinishing() && !isDestroyed()) io.github.gabrielxyz404.gabiflix.LibVlcWarm.prepare(this, io.github.gabrielxyz404.gabiflix.LibVlcWarm.options(io.github.gabrielxyz404.gabiflix.PlayerActivity.NET_CACHE_MS)); };
 
     @Override
     protected void onPause() {
         super.onPause();
         list.removeCallbacks(rotate);
+        list.removeCallbacks(warmTask);
     }
 
     @Override
