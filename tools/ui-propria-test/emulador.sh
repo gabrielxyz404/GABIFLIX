@@ -50,7 +50,7 @@ print("OK retomou e gravou o progresso (timeOffset=%d)" % t if t >= 120000 else 
 # ---- menu ☰ e Definições na app real: abre, Voltar / toque fora / Escape / arrastar fecham; Definições abre e Voltar sai ----
 HOME_URL="http://10.0.2.2:8099/index.html?ui=nova&fpt=http://10.0.2.2:8097#/"
 cmp() { python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-$1.png" "$OUT/tel-$2.png" 80 290; }   # só a cápsula de cima (estável): a Início roda o destaque e o relógio muda
-start_home() { adb shell am force-stop $PKG; sleep 2; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$HOME_URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 18; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 2; }
+start_home() { for t in 1 2 3; do adb shell am force-stop $PKG; sleep 3; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$HOME_URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20; resumed | grep -q "gabiflix/.MainActivity" && break; say "start_home: a app nao ficou no ecra (tentativa $t): $(resumed)"; done; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; sleep 2; }
 open_menu() { adb shell input tap 925 118; sleep 2; }
 start_home; snap 05-home 1
 open_menu; snap 06-menu-aberto 1
