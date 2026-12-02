@@ -34,6 +34,7 @@ def focused_text(root):
         if n.get('focused') == 'true' and n.get('package') == PKG:
             return ' '.join([n.get('text') or ''] + [d.get('text') or '' for d in n.iter('node')]).strip()
     return ''
+def is_btn(t): return bool(t) and '▷' in t and 'Trailer' in t        # o botão (e não um título que tenha a palavra Trailer)
 def log(): return sh('logcat', '-d', '-s', 'GFTRAILER').decode('utf8', 'ignore')
 def espera(rx, t=30, desde=0):
     t0 = time.time()
@@ -62,9 +63,11 @@ res['webview'] = (re.search(r'Current WebView package \(name, version\): \(([^)]
 print('webview:', res['webview'])
 open(f'{out}/sistema.txt', 'w').write(sh('shell', 'getprop', 'ro.build.version.sdk').decode() + sh('shell', 'getprop', 'ro.product.cpu.abi').decode() + wv)
 
+VAR = {}   # variante do player em uso (só nos testes: base da página, servidor, script da API)
 def abrir(meta, api=True, tentativas=3):
     """abre a ficha; se o launcher tirar a app do ecrã ou não chegar o meta, tenta de novo (até 3x). Devolve (ok, linha do marcador do botão)"""
     arg = f"--es gfTestApi {MOCK} " if api else ''
+    arg += ''.join(f"--es {k} '{VAR.get(k, '')}' " for k in ('gfTrailerBase', 'gfTrailerHost', 'gfTrailerApi'))
     open('/tmp/go.sh', 'w', encoding='utf-8').write(f"am start -n {PKG}/.tv.TvHomeActivity {arg}--es gfTestMeta '{json.dumps(meta, ensure_ascii=False)}'\n")
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
     for t in range(1, tentativas + 1):
@@ -78,9 +81,9 @@ def abrir(meta, api=True, tentativas=3):
 def foco_no_trailer(max_down=6):
     for _ in range(max_down):
         r = dump()
-        if 'Trailer' in focused_text(r): return True
+        if is_btn(focused_text(r)): return True
         key('DPAD_DOWN'); time.sleep(0.7)
-    return 'Trailer' in focused_text(dump())
+    return is_btn(focused_text(dump()))
 
 def trailer_tocar(nome, completo):
     """ficha -> foca Trailer -> OK -> toca -> (completo: barra, pausa, +-10 s) -> Voltar -> ficha"""
@@ -121,7 +124,7 @@ def trailer_tocar(nome, completo):
     check(f'{nome}: Voltar fecha e liberta o WebView', lib is not None)
     time.sleep(1.5); shot(f'{nome}-6-ficha-depois-voltar')
     r = dump()
-    check(f'{nome}: depois do Voltar a ficha volta com o foco no Trailer', 'Trailer' in focused_text(r) and any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)), focused_text(r))
+    check(f'{nome}: depois do Voltar a ficha volta com o foco no Trailer', is_btn(focused_text(r)) and any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)), focused_text(r))
     res['cenarios'][nome] = dict(estados=[x for x in ac if 'state=' in x][:12], tempos=tempos)
     return True
 
@@ -133,6 +136,35 @@ METAS = {
     'invalido': dict(meta=dict(id='tt9999002', type='movie', name='Trailer Inválido')),
     'source': dict(meta=dict(id='tt9999003', type='movie', name='Trailer Pelo Source')),
 }
+
+# 0) escolher a variante do player que o YouTube aceita (informativo: o app já traz a que escolhi por omissão; aqui prova-se cada uma e as seguintes usam a primeira que toca)
+YT_PKGS = ('com.google.android.youtube', 'com.google.android.youtube.tv', 'com.amazon.firetv.youtube')
+def youtube_apps(on):
+    for p in YT_PKGS: sh('shell', 'pm', 'enable' if on else 'disable-user', *([] if on else ['--user', '0']), p)
+VARIANTES = [('omissao', {}),
+             ('site', {'gfTrailerBase': 'https://gabrielxyz404.github.io/'}),
+             ('site+nocookie', {'gfTrailerBase': 'https://gabrielxyz404.github.io/', 'gfTrailerHost': 'https://www.youtube-nocookie.com'}),
+             ('nocookie', {'gfTrailerBase': 'https://www.youtube-nocookie.com', 'gfTrailerHost': 'https://www.youtube-nocookie.com'}),
+             ('youtube.com', {'gfTrailerBase': 'https://www.youtube.com'})]
+res['variantes'] = []
+escolhida = None
+youtube_apps(False)      # a exploração das variantes não pode abrir a app do YouTube por reserva
+for nome_v, v in VARIANTES:
+    VAR.clear(); VAR.update(v)
+    ok, l = abrir(METAS['filme']['meta'])
+    r = dict(variante=nome_v, ficha=bool(ok))
+    if ok and foco_no_trailer():
+        mk = n_linhas(); key('DPAD_CENTER')
+        ev = espera(r'state=PLAYING|erro do player codigo=\d+|falhou: ', 30, mk)
+        r['resultado'] = (ev or 'sem evento')[-70:]
+        r['linhas'] = [x[-110:] for x in log().splitlines()[mk:] if 'console' not in x][:8]
+        if ev and 'PLAYING' in ev and escolhida is None: escolhida = (nome_v, dict(v))
+        time.sleep(2); shot(f'variante-{nome_v}'); key('BACK'); time.sleep(2)
+    res['variantes'].append(r); print('variante', r, flush=True)
+VAR.clear()
+if escolhida: VAR.update(escolhida[1])
+res['variante_escolhida'] = escolhida[0] if escolhida else None
+print('variante escolhida:', res['variante_escolhida'])
 
 # 1) filme (mock com o meta igual ao do Cinemeta) – prova completa
 trailer_tocar('filme', True)
@@ -156,41 +188,45 @@ for nome in ('sem-trailer', 'serie-sem-trailer'):
     seen = set()
     for _ in range(6):
         r = dump(); seen.add(focused_text(r)); key('DPAD_DOWN'); time.sleep(0.5)
-    check(f'{nome}: nenhum "Trailer" no ecrã nem no foco', not any('Trailer' in t for t in seen) and not any('Trailer' in (t or '') for t in texts(dump())), str(sorted(seen))[:200])
+    check(f'{nome}: o botão Trailer não existe no ecrã nem recebe o foco', not any(is_btn(t) for t in seen) and not any(is_btn(t) for t in texts(dump())), str(sorted(seen))[:200])
     shot(f'{nome}-ficha')
-# 4) reserva: código inválido -> erro do player -> sem app do YouTube -> "Trailer indisponível" -> volta
-ok, l = abrir(METAS['invalido']['meta'])
-check('invalido: ficha abriu com o botão', ok and 'visivel' in (l or ''))
-if ok and foco_no_trailer():
-    mk = n_linhas(); key('DPAD_CENTER')
-    er = espera(r'erro do player codigo=\d+', 40, mk)
-    check('invalido: o IFrame dá erro', er is not None, er or '')
-    fb = espera(r'fallback=', 15, mk)
-    check('invalido: reserva tentada (app do YouTube ou "Trailer indisponível")', fb is not None, fb or '')
-    shot('invalido-1-mensagem')
-    time.sleep(0.3); shot('invalido-1b-mensagem')
-    time.sleep(3.5)
-    r = dump()
-    check('invalido: fecha e volta à ficha (sem crash)', any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)) and 'Trailer' in focused_text(r), focused_text(r))
-    shot('invalido-2-ficha-depois')
-# 5) reserva: sem rede para o YouTube (proxy que recusa; o servidor de mentira fica de fora) -> falha rápida ou timeout de 8 s
-for k, v in (('global_http_proxy_host', '10.0.2.2'), ('global_http_proxy_port', '9'), ('global_http_proxy_exclusion_list', '10.0.2.2,localhost')):
-    sh('shell', 'settings', 'put', 'global', k, v)
-time.sleep(2)
-ok, l = abrir(METAS['filme']['meta'])
-if ok and 'visivel' in (l or '') and foco_no_trailer():
+
+def reserva(rotulo, nome, esperado_app):
+    """carrega Trailer num título cujo player vai falhar e vê a reserva: com a app do YouTube (abre-a) ou sem ela (mensagem e fecha)"""
+    ok, l = abrir(METAS[nome]['meta'])
+    if not (ok and 'visivel' in (l or '') and foco_no_trailer()):
+        check(f'{rotulo}: ficha com o botão', False); return
     mk = n_linhas(); t0 = time.time(); key('DPAD_CENTER')
-    fb = espera(r'falhou: ', 30, mk)
-    dt = round(time.time() - t0, 1)
-    ln = [x for x in log().splitlines()[mk:] if 'falhou' in x or 'fallback' in x]
-    res['cenarios']['sem-rede'] = dict(segundos=dt, log=ln[:6])
-    check('sem rede: o trailer desiste (erro de rede ou timeout 8 s) e a reserva corre', fb is not None, f'{dt}s {ln[:3]}')
-    shot('sem-rede-1-mensagem'); time.sleep(4)
-    check('sem rede: volta à ficha', 'Trailer' in focused_text(dump()))
-    shot('sem-rede-2-ficha')
-else:
-    res['cenarios']['sem-rede'] = dict(nota='ficha não abriu com o proxy; ignorado')
-for k in ('global_http_proxy_host', 'global_http_proxy_port', 'global_http_proxy_exclusion_list'): sh('shell', 'settings', 'delete', 'global', k)
+    fb = espera(r'fallback=', 40, mk); dt = round(time.time() - t0, 1)
+    ln = [x[-120:] for x in log().splitlines()[mk:] if 'console' not in x]
+    res['cenarios'][rotulo] = dict(segundos=dt, log=ln[:10])
+    check(f'{rotulo}: a reserva corre ({dt}s)', fb is not None, ' | '.join(ln[-4:])[:300])
+    shot(f'{rotulo}-1')
+    if esperado_app:
+        check(f'{rotulo}: abriu a app do YouTube', fb is not None and 'app do YouTube' in fb, fb or '')
+        time.sleep(3); shot(f'{rotulo}-2-app-youtube')
+        top = sh('shell', 'dumpsys', 'activity', 'activities').decode('utf8', 'ignore')
+        res['cenarios'][rotulo]['topo'] = (re.search(r'topResumedActivity=.*', top) or re.search(r'mResumedActivity.*', top) or [''])[0][:160]
+        sh('shell', 'am', 'force-stop', 'com.google.android.youtube')
+    else:
+        check(f'{rotulo}: sem app do YouTube mostra "Trailer indisponível"', fb is not None and 'nenhum' in fb, fb or '')
+        time.sleep(0.3); shot(f'{rotulo}-1b-mensagem'); time.sleep(3.5)
+        r = dump()
+        check(f'{rotulo}: fecha e volta à ficha (foco no Trailer)', is_btn(focused_text(r)) and any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)), focused_text(r))
+        shot(f'{rotulo}-2-ficha-depois')
+
+# 4) reserva com código inválido: primeiro SEM app do YouTube (mensagem), depois COM a app (abre-a)
+youtube_apps(False)
+reserva('invalido-sem-app', 'invalido', False)
+# 5) reserva por falta de arranque em ~8 s: o script da API não faz nada (data:), por isso nenhum evento chega
+VAR['gfTrailerApi'] = 'data:text/javascript,'
+reserva('timeout-8s-sem-app', 'filme', False)
+VAR.pop('gfTrailerApi', None)
+youtube_apps(True)
+VAR['gfTrailerApi'] = 'data:text/javascript,'
+reserva('timeout-8s-com-app', 'filme', True)
+VAR.pop('gfTrailerApi', None)
+reserva('invalido-com-app', 'invalido', True)
 
 f = fatais()
 check('nenhuma queda/ANR no logcat', not f, '; '.join(f[:3])[:300])

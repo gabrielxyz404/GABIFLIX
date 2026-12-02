@@ -44,8 +44,8 @@ import java.util.regex.Pattern;
 public class TvTrailerActivity extends Activity {
 
     static final String TAG = "GFTRAILER";
-    /** endereço base da página (https válido: sem ele o YouTube responde com os erros 152/153 de "configuração do player") */
-    private static final String BASE = "https://www.youtube.com";
+    /** endereço base da página: tem de ser um https válido e NÃO o do próprio YouTube (sem isso o YouTube responde com os erros 152/153 de "configuração do player"); por omissão o site da app */
+    private static final String BASE = "https://" + io.github.gabrielxyz404.gabiflix.Site.HOST + "/";
     private static final Pattern YT_ID = Pattern.compile("^[A-Za-z0-9_-]{6,20}$");
     private static final long START_TIMEOUT_MS = 8000, START_TIMEOUT_BUFFERING_MS = 15000, BAR_MS = 3000, SEEK_MS = 10000;
     private static final int RED = 0xFFE50914;
@@ -189,7 +189,10 @@ public class TvTrailerActivity extends Activity {
                 }
             });
             root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            web.loadDataWithBaseURL(BASE, page(yt), "text/html", "utf-8", null);
+            String base = Dbg.trailer(this, "gfTrailerBase"), host = Dbg.trailer(this, "gfTrailerHost"), api = Dbg.trailer(this, "gfTrailerApi");
+            if (base.isEmpty()) base = BASE;
+            Log.i(TAG, "base=" + base + " host=" + (host.isEmpty() ? "(youtube.com)" : host) + (api.isEmpty() ? "" : " api=" + api));
+            web.loadDataWithBaseURL(base, page(yt, base, host, api.isEmpty() ? "https://www.youtube.com/iframe_api" : api), "text/html", "utf-8", null);
             h.postDelayed(timeout, START_TIMEOUT_MS);
             Log.i(TAG, "webview criado, a carregar o player");
         } catch (Throwable t) {
@@ -202,20 +205,21 @@ public class TvTrailerActivity extends Activity {
 
     private final Runnable timeout = () -> { if (!started) fail("timeout"); };
 
-    private static String page(String id) {
+    private static String page(String id, String base, String host, String api) {
+        String origin = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
         return "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe,#p{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#000}</style></head>"
                 + "<body><div id=p></div><script>"
                 + "var P,T=0;"
                 + "function gfErr(c){try{GFT.error(c)}catch(e){}}"
-                + "function onYouTubeIframeAPIReady(){try{P=new YT.Player('p',{width:'100%',height:'100%',videoId:'" + id + "',"
-                + "playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,rel:0,modestbranding:1,playsinline:1,enablejsapi:1,origin:'" + BASE + "'},"
+                + "function onYouTubeIframeAPIReady(){try{P=new YT.Player('p',{" + (host.isEmpty() ? "" : "host:'" + host + "',") + "width:'100%',height:'100%',videoId:'" + id + "',"
+                + "playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,rel:0,modestbranding:1,playsinline:1,enablejsapi:1,origin:'" + origin + "'},"
                 + "events:{onReady:function(e){try{e.target.unloadModule('captions');e.target.unloadModule('cc')}catch(x){}try{e.target.setPlaybackQuality('hd1080')}catch(x){}GFT.ready();e.target.playVideo()},"
                 + "onStateChange:function(e){GFT.state(e.data)},onError:function(e){gfErr(e.data)}}});"
                 + "T=setInterval(function(){try{if(P&&P.getCurrentTime){GFT.time(P.getCurrentTime()||0,P.getDuration()||0)}}catch(x){}},500)}catch(x){gfErr(-2)}}"
                 + "function gfSeek(d){try{var t=P.getCurrentTime()+d,m=P.getDuration();if(m>1)t=Math.min(t,m-1);P.seekTo(Math.max(0,t),true)}catch(x){}}"
                 + "function gfToggle(){try{var s=P.getPlayerState();if(s==1||s==3)P.pauseVideo();else P.playVideo()}catch(x){}}"
-                + "</script><script src='https://www.youtube.com/iframe_api' onerror='gfErr(-1)'></script></body></html>";
+                + "</script><script src='" + api + "' onerror='gfErr(-1)'></script></body></html>";
     }
 
     /** o que o JavaScript do player conta à Activity (chamado numa thread do WebView: tudo passa para a thread principal) */
