@@ -56,7 +56,7 @@ public class TvCatalogActivity extends TvBase {
 
     private boolean spot() { return modelo >= 3; }
     /** altura (dp) da lista de uma fileira */
-    private int listDp() { return modelo == 5 ? 126 : listDp(); }
+    private int listDp() { return modelo == 5 ? 126 : Ui.POSTER_H + 14; }
 
     static final class RecycledViewPool extends RecyclerView.RecycledViewPool {
         RecycledViewPool() { setMaxRecycledViews(0, 40); setMaxRecycledViews(1, 40); }
