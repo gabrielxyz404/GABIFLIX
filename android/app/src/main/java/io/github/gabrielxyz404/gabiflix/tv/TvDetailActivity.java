@@ -35,7 +35,7 @@ import java.util.TreeMap;
 public class TvDetailActivity extends TvBase {
 
     private JSONObject meta;
-    private TextView title, info, desc, playBtn, episodesBtn, listBtn, removeBtn, status;
+    private TextView title, info, desc, playBtn, episodesBtn, trailerBtn, listBtn, removeBtn, status;
     private ImageView backdrop, logo;
     private TextView where;
     private final TreeMap<Integer, List<JSONObject>> seasons = new TreeMap<>();
@@ -103,6 +103,10 @@ public class TvDetailActivity extends TvBase {
         episodesBtn.setOnClickListener(v -> openPanel());
         episodesBtn.setVisibility(View.GONE);
         col.addView(episodesBtn, itemLp());
+        trailerBtn = item("▷   Trailer");
+        trailerBtn.setOnClickListener(v -> openTrailer());
+        trailerBtn.setVisibility(View.GONE);   // só aparece se o título tiver trailer (chega com o meta completo)
+        col.addView(trailerBtn, itemLp());
         listBtn = item("+   Mais Tarde");
         listBtn.setOnClickListener(v -> toggleList());
         col.addView(listBtn, itemLp());
@@ -281,7 +285,21 @@ public class TvDetailActivity extends TvBase {
             episodesBtn.setVisibility(View.VISIBLE);
             buildSeasons();
         }
+        String yt = Stremio.trailerId(meta);
+        trailerBtn.setTag(yt);
+        trailerBtn.setVisibility(yt != null ? View.VISIBLE : View.GONE);
+        android.util.Log.i(TvTrailerActivity.TAG, yt != null ? "botao trailer visivel id=" + yt : "sem trailer: botao ausente");
         updateButtons();
+    }
+
+    /** abre o trailer (YouTube) em ecrã inteiro dentro da app */
+    private void openTrailer() {
+        Object yt = trailerBtn.getTag();
+        if (!(yt instanceof String)) return;
+        Intent i = new Intent(this, TvTrailerActivity.class);
+        i.putExtra("yt", (String) yt);
+        i.putExtra("title", meta.optString("name"));
+        startActivity(i);
     }
 
     private int firstSeason() {

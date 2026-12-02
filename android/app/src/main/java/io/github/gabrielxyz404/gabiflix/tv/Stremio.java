@@ -210,6 +210,23 @@ final class Stremio {
         return out;
     }
 
+    /** o código do vídeo do YouTube do trailer de um meta do Cinemeta: trailerStreams[0].ytId (ou .yt) e, em reserva, trailers[0].source. null se não houver (ou se não parecer um código) */
+    static String trailerId(JSONObject meta) {
+        if (meta == null) return null;
+        try {
+            String id = null;
+            JSONArray ts = meta.optJSONArray("trailerStreams");
+            JSONObject t0 = ts != null ? ts.optJSONObject(0) : null;
+            if (t0 != null) { id = t0.optString("ytId", ""); if (id.isEmpty()) id = t0.optString("yt", ""); }
+            if (id == null || id.isEmpty()) {
+                JSONArray tr = meta.optJSONArray("trailers");
+                JSONObject r0 = tr != null ? tr.optJSONObject(0) : null;
+                if (r0 != null) id = r0.optString("source", "");
+            }
+            return id != null && id.matches("[A-Za-z0-9_-]{6,20}") ? id : null;
+        } catch (Exception e) { return null; }
+    }
+
     // ---------- títulos ----------
     static JSONObject meta(String type, String id) throws Exception {
         return new JSONObject(Net.getCached(CINEMETA + "/meta/" + Uri.encode(type) + "/" + Uri.encode(id) + ".json")).getJSONObject("meta");

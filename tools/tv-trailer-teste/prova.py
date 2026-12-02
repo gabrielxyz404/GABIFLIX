@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Prova do Trailer na TV (emulador, controle por adb): ficha com o botão focado, trailer a tocar (eventos do IFrame API no logcat, marcador GFTRAILER),
+barra depois de uma tecla, pausa, +/-10 s, Voltar para a ficha; série; título sem trailer; reserva com código inválido; reserva por falta de rede (se o emulador aplicar o proxy).
+Uso: prova.py APK SAIDA"""
+import subprocess, sys, re, time, os, json, xml.etree.ElementTree as ET
+PKG = 'io.github.gabrielxyz404.gabiflix'
+apk, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+MOCK = 'http://10.0.2.2:8300/'
+res = dict(cenarios={}, verificacoes=[])
+def sh(*a, timeout=120):
+    try: return subprocess.run(['adb'] + list(a), capture_output=True, timeout=timeout).stdout
+    except Exception: return b''
+def key(*k): sh('shell', 'input', 'keyevent', *k)
+def shot(name):
+    for _ in range(3):
+        b = sh('exec-out', 'screencap', '-p')
+        if len(b) > 5000: open(f'{out}/{name}.png', 'wb').write(b); return
+        time.sleep(0.5)
+def dump():
+    for _ in range(3):
+        o = sh('exec-out', 'uiautomator', 'dump', '/dev/tty').decode('utf8', 'ignore')
+        i = o.find('<?xml'); j = o.rfind('</hierarchy>')
+        if i >= 0 and j > 0:
+            try: return ET.fromstring(o[i:j + 12])
+            except Exception: pass
+        time.sleep(0.4)
+    return None
+def texts(root):
+    return [n.get('text') for n in root.iter('node') if n.get('text')] if root is not None else []
+def focused_text(root):
+    if root is None: return ''
+    for n in root.iter('node'):
+        if n.get('focused') == 'true' and n.get('package') == PKG:
+            return ' '.join([n.get('text') or ''] + [d.get('text') or '' for d in n.iter('node')]).strip()
+    return ''
+def log(): return sh('logcat', '-d', '-s', 'GFTRAILER').decode('utf8', 'ignore')
+def espera(rx, t=30, desde=0):
+    t0 = time.time()
+    while time.time() - t0 < t:
+        L = log().splitlines()[desde:]
+        for l in L:
+            if re.search(rx, l): return l
+        time.sleep(0.4)
+    return None
+def n_linhas(): return len(log().splitlines())
+def check(nome, ok, extra=''):
+    res['verificacoes'].append(dict(nome=nome, ok=bool(ok), extra=extra)); print(('OK   ' if ok else 'FALHA'), nome, extra, flush=True)
+    return ok
+def fatais():
+    return [l for l in sh('logcat', '-d').decode('utf8', 'ignore').splitlines() if re.search(r'FATAL EXCEPTION|Fatal signal|ANR in|am_crash|am_anr', l)]
+
+# ---- preparação ----
+sh('root'); time.sleep(3)
+sh('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
+for s in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'): sh('shell', 'settings', 'put', 'global', s, '0')
+if b'Success' not in sh('install', '-r', '-d', apk): sh('uninstall', PKG); print(sh('install', '-r', apk))
+sh('shell', 'pm', 'clear', PKG)
+sh('logcat', '-G', '16M')
+wv = sh('shell', 'dumpsys', 'webviewupdate').decode('utf8', 'ignore')
+res['webview'] = (re.search(r'Current WebView package \(name, version\): \(([^)]*)\)', wv) or [None, wv[:200]])[1]
+print('webview:', res['webview'])
+open(f'{out}/sistema.txt', 'w').write(sh('shell', 'getprop', 'ro.build.version.sdk').decode() + sh('shell', 'getprop', 'ro.product.cpu.abi').decode() + wv)
+
+def abrir(meta, api=True, tentativas=3):
+    """abre a ficha; se o launcher tirar a app do ecrã ou não chegar o meta, tenta de novo (até 3x). Devolve (ok, linha do marcador do botão)"""
+    arg = f"--es gfTestApi {MOCK} " if api else ''
+    open('/tmp/go.sh', 'w', encoding='utf-8').write(f"am start -n {PKG}/.tv.TvHomeActivity {arg}--es gfTestMeta '{json.dumps(meta, ensure_ascii=False)}'\n")
+    sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
+    for t in range(1, tentativas + 1):
+        sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c')
+        sh('shell', 'sh', '/data/local/tmp/go.sh')
+        l = espera(r'botao trailer visivel|sem trailer: botao ausente', 45)
+        if l: time.sleep(1.5); return True, l
+        print(f'  tentativa {t}: a ficha não chegou; a repetir'); shot(f'tentativa-falhou-{t}')
+    return False, None
+
+def foco_no_trailer(max_down=6):
+    for _ in range(max_down):
+        r = dump()
+        if 'Trailer' in focused_text(r): return True
+        key('DPAD_DOWN'); time.sleep(0.7)
+    return 'Trailer' in focused_text(dump())
+
+def trailer_tocar(nome, completo):
+    """ficha -> foca Trailer -> OK -> toca -> (completo: barra, pausa, +-10 s) -> Voltar -> ficha"""
+    ok, l = abrir(METAS[nome]['meta'])
+    check(f'{nome}: ficha abriu com o botão', ok and 'visivel' in (l or ''), l or '')
+    time.sleep(1)
+    shot(f'{nome}-1-ficha')
+    achou = foco_no_trailer()
+    check(f'{nome}: o botão Trailer recebe o foco do D-pad', achou)
+    time.sleep(0.8); shot(f'{nome}-2-ficha-botao-focado')
+    mark = n_linhas()
+    key('DPAD_CENTER')
+    pl = espera(r'state=PLAYING', 40, mark)
+    ac = log().splitlines()[mark:]
+    check(f'{nome}: o IFrame API chega a PLAYING', pl is not None, (pl or '')[-60:])
+    if pl is None:
+        shot(f'{nome}-3-trailer-nao-tocou'); res['cenarios'][nome] = dict(log=ac[-40:]); key('BACK'); time.sleep(2); return False
+    t1 = time.time(); time.sleep(5)
+    shot(f'{nome}-3-trailer-a-tocar')       # a barra já desapareceu (3 s depois do arranque)
+    tempos = [float(m.group(1)) for l in log().splitlines()[mark:] for m in [re.search(r' time=([\d.]+) dur=', l)] if m]
+    check(f'{nome}: currentTime avança', len(tempos) >= 2 and tempos[-1] > tempos[0] + 1, f'amostras={tempos[:6]}')
+    if completo:
+        m2 = n_linhas()
+        key('DPAD_RIGHT'); time.sleep(0.8); shot(f'{nome}-4-barra-visivel')
+        L = log().splitlines()[m2:]
+        check(f'{nome}: tecla mostra a barra e faz +10 s', any('barra visivel' in x for x in L) and any('seek +10' in x for x in L))
+        esc = espera(r'barra escondida', 6, m2)
+        check(f'{nome}: a barra desaparece sozinha (~3 s)', esc is not None)
+        m3 = n_linhas(); key('DPAD_CENTER'); pa = espera(r'state=PAUSED', 8, m3)
+        check(f'{nome}: OK pausa', pa is not None); time.sleep(0.6); shot(f'{nome}-5-pausado')
+        m4 = n_linhas(); key('DPAD_CENTER'); rs = espera(r'state=PLAYING', 8, m4)
+        check(f'{nome}: OK retoma', rs is not None)
+        m5 = n_linhas(); key('DPAD_LEFT'); time.sleep(1.2)
+        check(f'{nome}: esquerda faz -10 s', any('seek -10' in x for x in log().splitlines()[m5:]))
+        time.sleep(4)
+    m6 = n_linhas(); key('BACK')
+    lib = espera(r'webview libertado', 10, m6)
+    check(f'{nome}: Voltar fecha e liberta o WebView', lib is not None)
+    time.sleep(1.5); shot(f'{nome}-6-ficha-depois-voltar')
+    r = dump()
+    check(f'{nome}: depois do Voltar a ficha volta com o foco no Trailer', 'Trailer' in focused_text(r) and any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)), focused_text(r))
+    res['cenarios'][nome] = dict(estados=[x for x in ac if 'state=' in x][:12], tempos=tempos)
+    return True
+
+METAS = {
+    'filme': dict(meta=dict(id='tt0816692', type='movie', name='Interstellar')),
+    'serie': dict(meta=dict(id='tt0903747', type='series', name='Breaking Bad')),
+    'sem-trailer': dict(meta=dict(id='tt9999001', type='movie', name='Filme Sem Trailer')),
+    'serie-sem-trailer': dict(meta=dict(id='tt9999004', type='series', name='Série Sem Trailer')),
+    'invalido': dict(meta=dict(id='tt9999002', type='movie', name='Trailer Inválido')),
+    'source': dict(meta=dict(id='tt9999003', type='movie', name='Trailer Pelo Source')),
+}
+
+# 1) filme (mock com o meta igual ao do Cinemeta) – prova completa
+trailer_tocar('filme', True)
+# 1b) o mesmo filme com o Cinemeta REAL (sem o servidor de mentira), só até tocar
+ok, l = abrir(dict(id='tt0816692', type='movie', name='Interstellar'), api=False)
+res['cinemeta_real'] = l
+check('Cinemeta real: a ficha de tt0816692 mostra o botão Trailer', ok and 'visivel' in (l or ''), l or '')
+shot('real-1-ficha')
+if ok and 'visivel' in (l or '') and foco_no_trailer():
+    shot('real-2-botao-focado'); mk = n_linhas(); key('DPAD_CENTER')
+    pl = espera(r'state=PLAYING', 40, mk); check('Cinemeta real: o trailer chega a PLAYING', pl is not None)
+    time.sleep(5); shot('real-3-a-tocar'); key('BACK'); time.sleep(2)
+# 2) série
+trailer_tocar('serie', False)
+# 2b) trailers[0].source
+trailer_tocar('source', False)
+# 3) sem trailer: o botão não existe e o foco nunca lá chega
+for nome in ('sem-trailer', 'serie-sem-trailer'):
+    ok, l = abrir(METAS[nome]['meta'])
+    check(f'{nome}: ficha abriu e o botão está ausente', ok and 'sem trailer' in (l or ''), l or '')
+    seen = set()
+    for _ in range(6):
+        r = dump(); seen.add(focused_text(r)); key('DPAD_DOWN'); time.sleep(0.5)
+    check(f'{nome}: nenhum "Trailer" no ecrã nem no foco', not any('Trailer' in t for t in seen) and not any('Trailer' in (t or '') for t in texts(dump())), str(sorted(seen))[:200])
+    shot(f'{nome}-ficha')
+# 4) reserva: código inválido -> erro do player -> sem app do YouTube -> "Trailer indisponível" -> volta
+ok, l = abrir(METAS['invalido']['meta'])
+check('invalido: ficha abriu com o botão', ok and 'visivel' in (l or ''))
+if ok and foco_no_trailer():
+    mk = n_linhas(); key('DPAD_CENTER')
+    er = espera(r'erro do player codigo=\d+', 40, mk)
+    check('invalido: o IFrame dá erro', er is not None, er or '')
+    fb = espera(r'fallback=', 15, mk)
+    check('invalido: reserva tentada (app do YouTube ou "Trailer indisponível")', fb is not None, fb or '')
+    shot('invalido-1-mensagem')
+    time.sleep(0.3); shot('invalido-1b-mensagem')
+    time.sleep(3.5)
+    r = dump()
+    check('invalido: fecha e volta à ficha (sem crash)', any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)) and 'Trailer' in focused_text(r), focused_text(r))
+    shot('invalido-2-ficha-depois')
+# 5) reserva: sem rede para o YouTube (proxy que recusa; o servidor de mentira fica de fora) -> falha rápida ou timeout de 8 s
+for k, v in (('global_http_proxy_host', '10.0.2.2'), ('global_http_proxy_port', '9'), ('global_http_proxy_exclusion_list', '10.0.2.2,localhost')):
+    sh('shell', 'settings', 'put', 'global', k, v)
+time.sleep(2)
+ok, l = abrir(METAS['filme']['meta'])
+if ok and 'visivel' in (l or '') and foco_no_trailer():
+    mk = n_linhas(); t0 = time.time(); key('DPAD_CENTER')
+    fb = espera(r'falhou: ', 30, mk)
+    dt = round(time.time() - t0, 1)
+    ln = [x for x in log().splitlines()[mk:] if 'falhou' in x or 'fallback' in x]
+    res['cenarios']['sem-rede'] = dict(segundos=dt, log=ln[:6])
+    check('sem rede: o trailer desiste (erro de rede ou timeout 8 s) e a reserva corre', fb is not None, f'{dt}s {ln[:3]}')
+    shot('sem-rede-1-mensagem'); time.sleep(4)
+    check('sem rede: volta à ficha', 'Trailer' in focused_text(dump()))
+    shot('sem-rede-2-ficha')
+else:
+    res['cenarios']['sem-rede'] = dict(nota='ficha não abriu com o proxy; ignorado')
+for k in ('global_http_proxy_host', 'global_http_proxy_port', 'global_http_proxy_exclusion_list'): sh('shell', 'settings', 'delete', 'global', k)
+
+f = fatais()
+check('nenhuma queda/ANR no logcat', not f, '; '.join(f[:3])[:300])
+open(f'{out}/logcat-gftrailer.txt', 'w').write(log())
+open(f'{out}/fatais.txt', 'w').write('\n'.join(f))
+res['falhas'] = [v['nome'] for v in res['verificacoes'] if not v['ok']]
+json.dump(res, open(f'{out}/resultado.json', 'w'), ensure_ascii=False, indent=1)
+with open(f'{out}/resumo.md', 'w') as w:
+    w.write(f"WebView: {res['webview']}\n\n")
+    for v in res['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:120]}\n")
+print('FALHAS:', res['falhas'])
+sys.exit(1 if res['falhas'] else 0)

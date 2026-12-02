@@ -48,6 +48,9 @@
         </activity>
         <activity android:name=".tv.TvCatalogActivity" android:exported="false" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" />
         <activity android:name=".tv.TvDetailActivity" android:exported="false" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" />
+        <!-- trailer do YouTube em ecrã inteiro (WebView com a IFrame Player API); as teclas e o ecrã de rotação ficam com a Activity -->
+        <activity android:name=".tv.TvTrailerActivity" android:exported="false" android:screenOrientation="landscape" android:hardwareAccelerated="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:theme="@style/GabiFlix.Tv" />
         <activity android:name=".tv.TvSearchActivity" android:exported="false" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" android:windowSoftInputMode="stateVisible|adjustPan" />
         <activity android:name=".tv.TvLoginActivity" android:exported="false" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" android:windowSoftInputMode="adjustPan" />
 
