@@ -649,17 +649,18 @@ public class PlayerActivity extends Activity {
         int netCache = NET_CACHE_MS;
         try { String gc = getIntent().getStringExtra("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
         netCacheMs = netCache;
-        ArrayList<String> options = LibVlcWarm.options(netCache);
+        ArrayList<String> options = new ArrayList<>();
+        options.add("--http-reconnect");
+        options.add("--network-caching=" + netCache);
+        options.add("--audio-time-stretch");
+        options.add("--sub-text-scale=90");
         // só nos testes (diagnóstico de memória): log detalhado do libVLC (qual decodificador/saída de vídeo ele escolheu)
         if (getIntent().getStringExtra("gfVlcV") != null) options.add("-vv");
         // só nos testes: opções extras do libVLC separadas por vírgula (por exemplo "--vout=android_display,--avcodec-threads=1"), para isolar a causa do crescimento de memória
         String gOpt = getIntent().getStringExtra("gfVlcOpt");
         if (gOpt != null) for (String o : gOpt.trim().split("[\\s,]+")) if (o.startsWith("-")) options.add(o);
-        // o libVLC aquecido em segundo plano pela tela anterior (só com as opções de sempre; com opções de teste cria o seu)
-        boolean testOpts = getIntent().getStringExtra("gfVlcV") != null || gOpt != null;
-        libVLC = testOpts || getIntent().getStringExtra("gfNoWarm") != null ? null : LibVlcWarm.take(options);
-        perf(libVLC != null ? "libvlc aquecido entregue" : "libvlc vai ser criado");
-        if (libVLC == null) libVLC = new LibVLC(this, options);
+        perf("libvlc vai ser criado");
+        libVLC = new LibVLC(this, options);
         perf("libvlc pronto");
         player = new MediaPlayer(libVLC);
         // na TV (Fire TV) o vídeo vai por TextureView: com SurfaceView a imagem ficava preta (só som)

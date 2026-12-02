@@ -52,8 +52,6 @@ public class TvDetailActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         try { meta = new JSONObject(getIntent().getStringExtra("meta")); } catch (Exception e) { finish(); return; }
-        // página de um título: o filme costuma abrir a seguir, então o libVLC começa a aquecer em segundo plano (já pronto quando tocar em Assistir)
-        warmHandler.postDelayed(warmTask, 2500);
 
         FrameLayout root = new FrameLayout(this);
         backdrop = new ImageView(this);
@@ -480,12 +478,8 @@ public class TvDetailActivity extends TvBase {
         });
     }
 
-    private final android.os.Handler warmHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable warmTask = () -> { if (!isFinishing() && !isDestroyed()) io.github.gabrielxyz404.gabiflix.LibVlcWarm.prepare(this, io.github.gabrielxyz404.gabiflix.LibVlcWarm.options(io.github.gabrielxyz404.gabiflix.PlayerActivity.NET_CACHE_MS)); };
-
     @Override
     protected void onDestroy() {
-        warmHandler.removeCallbacks(warmTask);
         if (picker != null) picker.dismiss();
         super.onDestroy();
     }
