@@ -25,6 +25,10 @@ class H(BaseHTTPRequestHandler):
         if p == "/addon/manifest.json": return self._send(addon["manifest"])
         m = re.match(r"/meta/(\w+)/([^/]+)\.json", p)
         if m: return self._send({"meta": mocks.meta(m.group(1), m.group(2))})
+        m = re.match(r"/catalog/(\w+)/(\w+)/(?:[^/]*&)?search=([^/&]*?)(?:&[^/]*)?\.json", p)
+        if m:
+            import urllib.parse as up
+            return self._send({"metas": mocks.search_metas(m.group(1), up.unquote(m.group(3)))})
         if p.startswith("/addon/stream/"):
             return self._send({"streams": [{"name": "Torrentio\n[RD+] 1080p", "title": "Teste.1080p\n💾 1 GB", "url": VIDEO, "behaviorHints": {"filename": "ok.mp4", "videoSize": 1000000}}]})
         self._send({"metas": []})
