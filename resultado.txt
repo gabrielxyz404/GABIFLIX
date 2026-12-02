@@ -1,0 +1,14 @@
+OK a UI nova abriu dentro da app Android (ver tel-01-detalhe.png: filme com botão Continuar e barra de progresso)
+ecra:     topResumedActivity=ActivityRecord{e375ae5 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t8}
+OK o player nativo abriu
+OK um Voltar fecha o player e regressa a app
+ecra depois de voltar:     topResumedActivity=ActivityRecord{6d7b356 u0 io.github.gabrielxyz404.gabiflix/.MainActivity t8}
+gravado na biblioteca: [{"_id": "tt0816692", "name": "Interstellar", "type": "movie", "poster": "https://images.metahub.space/poster/medium/tt0816692/img", "posterShape": "poster", "removed": false, "temp": false, "_ctime": "2026-11-29T10:00:00.000Z", "_mtime": "2026-12-02T01:26:25.386Z", "state": {"lastWatched": "2026-12-02T01:26:25.378Z", "timeWatched": 3619839, "timeOffset": 139839, "overallTimeWatched": 3619839, "ti
+OK retomou e gravou o progresso (timeOffset=139839)
+FALHA o menu nao abriu (0.00%)
+FALHA o Voltar nao fechou o menu (0.00%)       topResumedActivity=ActivityRecord{12248d6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+OK um toque fora fecha o menu (0.00%)
+OK Escape fecha o menu (0.00%)
+OK arrastar a folha para baixo fecha o menu (0.00%)
+OK o mosaico Definições abre as Definições novas (96.54% diferente da Início)
+FALHA o Voltar das Definicoes (0.00%)       topResumedActivity=ActivityRecord{12248d6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
