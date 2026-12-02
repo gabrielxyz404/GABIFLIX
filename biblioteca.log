@@ -1,0 +1,203 @@
+=== webkit browser
+OK    browser lista #/library: mesma ordem e mesmos títulos (8)
+OK    browser lista #/library?sort=name: mesma ordem e mesmos títulos (8)
+OK    browser lista #/library?sort=namereverse: mesma ordem e mesmos títulos (8)
+OK    browser lista #/library?sort=timeswatched: mesma ordem e mesmos títulos (8)
+OK    browser lista #/library?sort=watched: mesma ordem e mesmos títulos (8)
+OK    browser lista #/library?sort=notwatched: mesma ordem e mesmos títulos (8)
+OK    browser lista #/library/movie: mesma ordem e mesmos títulos (3)
+OK    browser lista #/library/series?sort=name: mesma ordem e mesmos títulos (2)
+OK    browser lista #/library/channel: mesma ordem e mesmos títulos (1)
+OK    browser lista #/library/other: mesma ordem e mesmos títulos (1)
+OK    browser lista #/library/anime?sort=timeswatched: mesma ordem e mesmos títulos (1)
+OK    browser tipos do seletor iguais atual=['Tudo', 'Filme', 'Série', 'Canal', 'Anime', 'Outro'] nova=['Tudo', 'Filme', 'Série', 'Canal', 'Anime', 'Outro']
+OK    browser Esc fecha o seletor de tipo 
+OK    browser escolher tipo: mesmo endereço #/library/series?sort=lastwatched / #/library/series?sort=lastwatched
+OK    browser escolher ordem: mesmo endereço #/library/series?sort=name / #/library/series?sort=name
+OK    browser Remover: uma gravação em cada app atual=1 nova=1
+OK    browser Remover: o mesmo item gravado 
+OK    browser Remover: lastWatched não muda (mesmo instante) 
+OK    browser Remover: _mtime passa a agora 
+OK    browser Remover feito na new: a old já não mostra o item ['Série de Teste']
+OK    browser Remover feito na old: a new já não mostra o item ['Série de Teste']
+OK    browser Marcar como visto: uma gravação em cada app atual=1 nova=1
+OK    browser Marcar como visto: o mesmo item gravado 
+OK    browser Marcar como visto: lastWatched passa a agora 
+OK    browser Marcar como visto: _mtime passa a agora 
+OK    browser Marcar como visto feito na new: a old continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    browser Marcar como visto feito na old: a new continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    browser Fechar: uma gravação em cada app atual=1 nova=1
+OK    browser Fechar: o mesmo item gravado 
+OK    browser Fechar: lastWatched não muda (mesmo instante) 
+OK    browser Fechar: _mtime passa a agora 
+OK    browser Fechar feito na new: a old continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    browser Fechar feito na old: a new continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    browser opções do menu de um item visto iguais atual=['Detalhes', 'Marcar como não visto', 'Remover'] nova=['Detalhes', 'Marcar como não visto', 'Remover']
+OK    browser Marcar como não visto: a mesma gravação atual=[{'_id': 'tt0816692', 'name': 'Interstellar', 'type': 'movie', 'posterShape': 'poster', 'removed': False, 'temp': False, 'state': {'timeWatched': 3600000, 'timeOffset': 0, 'overallTimeWatched': 3600000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 10140000, 'video_id': 'tt0816692', 'watched': None, 'noNotif': False}}] nova=[{'_id': 'tt0816692', 'name': 'Interstellar', 'type': 'movie', 'posterShape': 'poster', 'removed': False, 'temp': False, 'state': {'timeWatched': 3600000, 'timeOffset': 0, 'overallTimeWatched': 3600000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 10140000, 'video_id': 'tt0816692', 'watched': None, 'noNotif': False}}]
+OK    browser opções do menu de um item sem progresso iguais atual=['Detalhes', 'Marcar como visto', 'Remover'] nova=['Detalhes', 'Marcar como visto', 'Remover']
+OK    browser Esc fecha o menu do item 
+OK    browser clique fora fecha o menu do item 
+OK    browser Detalhes abre a ficha nova #/detail/movie/tt0816692
+OK    browser abrir um cartão leva à ficha nova #/detail/series/tt0944947
+OK    browser Mais Tarde na ficha (old): grava e a outra app mostra puts=1 lista=['Interstellar']
+OK    browser Remover na lista (nova): a ficha (old) volta a mostrar Mais Tarde Mais Tarde
+OK    browser Mais Tarde na ficha (new): grava e a outra app mostra puts=1 lista=['Interstellar']
+OK    browser Remover na lista (atual): a ficha (new) volta a mostrar Mais Tarde Mais Tarde
+OK    browser pesquisa 'inter': mesmos resultados e mesma ordem (47)
+OK    browser pesquisa 'inter': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=inter.json', '/catalog/series/top/search=inter.json'] nova=['/catalog/movie/top/search=inter.json', '/catalog/series/top/search=inter.json']
+OK    browser pesquisa 'inter': o campo mostra a consulta 
+OK    browser pesquisa 'matrix': mesmos resultados e mesma ordem (12)
+OK    browser pesquisa 'matrix': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=matrix.json', '/catalog/series/top/search=matrix.json'] nova=['/catalog/movie/top/search=matrix.json', '/catalog/series/top/search=matrix.json']
+OK    browser pesquisa 'matrix': o campo mostra a consulta 
+OK    browser pesquisa 'zzzz': mesmos resultados e mesma ordem (0)
+OK    browser pesquisa 'zzzz': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=zzzz.json', '/catalog/series/top/search=zzzz.json'] nova=['/catalog/movie/top/search=zzzz.json', '/catalog/series/top/search=zzzz.json']
+OK    browser pesquisa 'zzzz': o campo mostra a consulta 
+OK    browser pesquisa 'Homem Aranha': mesmos resultados e mesma ordem (27)
+OK    browser pesquisa 'Homem Aranha': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=Homem%20Aranha.json', '/catalog/series/top/search=Homem%20Aranha.json'] nova=['/catalog/movie/top/search=Homem%20Aranha.json', '/catalog/series/top/search=Homem%20Aranha.json']
+OK    browser pesquisa 'Homem Aranha': o campo mostra a consulta 
+OK    browser histórico escrito pela nova: mesmas chaves ['matrix', 'Homem Aranha', '  espaços  ']
+OK    browser histórico: a app atual mostra o que a nova gravou (ordem: o mais recente primeiro) 
+OK    browser histórico: a nova mostra a pesquisa feita na app atual (a mais recente primeiro) ['batman']
+OK    browser Limpar na nova: histórico vazio como na app atual 
+OK    browser Limpar na nova: a app atual não mostra nada 
+OK    browser filtro Filmes: só filmes e chip ativo 
+OK    browser tocar de novo no filtro volta a mostrar tudo 
+OK    browser Enter com o campo vazio: #/search?search= #/search?search=
+OK    browser abrir um resultado leva à ficha nova #/detail/series/tt13354972
+OK    browser Voltar da ficha regressa aos resultados e ao campo 
+=== webkit mac
+OK    mac lista #/library: mesma ordem e mesmos títulos (8)
+OK    mac lista #/library?sort=name: mesma ordem e mesmos títulos (8)
+OK    mac lista #/library?sort=namereverse: mesma ordem e mesmos títulos (8)
+OK    mac lista #/library?sort=timeswatched: mesma ordem e mesmos títulos (8)
+OK    mac lista #/library?sort=watched: mesma ordem e mesmos títulos (8)
+OK    mac lista #/library?sort=notwatched: mesma ordem e mesmos títulos (8)
+OK    mac lista #/library/movie: mesma ordem e mesmos títulos (3)
+OK    mac lista #/library/series?sort=name: mesma ordem e mesmos títulos (2)
+OK    mac lista #/library/channel: mesma ordem e mesmos títulos (1)
+OK    mac lista #/library/other: mesma ordem e mesmos títulos (1)
+OK    mac lista #/library/anime?sort=timeswatched: mesma ordem e mesmos títulos (1)
+OK    mac tipos do seletor iguais atual=['Tudo', 'Filme', 'Série', 'Canal', 'Anime', 'Outro'] nova=['Tudo', 'Filme', 'Série', 'Canal', 'Anime', 'Outro']
+OK    mac Esc fecha o seletor de tipo 
+OK    mac escolher tipo: mesmo endereço #/library/series?sort=lastwatched / #/library/series?sort=lastwatched
+OK    mac escolher ordem: mesmo endereço #/library/series?sort=name / #/library/series?sort=name
+OK    mac Remover: uma gravação em cada app atual=1 nova=1
+OK    mac Remover: o mesmo item gravado 
+OK    mac Remover: lastWatched não muda (mesmo instante) 
+OK    mac Remover: _mtime passa a agora 
+OK    mac Remover feito na new: a old já não mostra o item ['Série de Teste']
+OK    mac Remover feito na old: a new já não mostra o item ['Série de Teste']
+OK    mac Marcar como visto: uma gravação em cada app atual=1 nova=1
+OK    mac Marcar como visto: o mesmo item gravado 
+OK    mac Marcar como visto: lastWatched passa a agora 
+OK    mac Marcar como visto: _mtime passa a agora 
+OK    mac Marcar como visto feito na new: a old continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    mac Marcar como visto feito na old: a new continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    mac Fechar: uma gravação em cada app atual=1 nova=1
+OK    mac Fechar: o mesmo item gravado 
+OK    mac Fechar: lastWatched não muda (mesmo instante) 
+OK    mac Fechar: _mtime passa a agora 
+OK    mac Fechar feito na new: a old continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    mac Fechar feito na old: a new continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    mac opções do menu de um item visto iguais atual=['Detalhes', 'Marcar como não visto', 'Remover'] nova=['Detalhes', 'Marcar como não visto', 'Remover']
+OK    mac Marcar como não visto: a mesma gravação atual=[{'_id': 'tt0816692', 'name': 'Interstellar', 'type': 'movie', 'posterShape': 'poster', 'removed': False, 'temp': False, 'state': {'timeWatched': 3600000, 'timeOffset': 0, 'overallTimeWatched': 3600000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 10140000, 'video_id': 'tt0816692', 'watched': None, 'noNotif': False}}] nova=[{'_id': 'tt0816692', 'name': 'Interstellar', 'type': 'movie', 'posterShape': 'poster', 'removed': False, 'temp': False, 'state': {'timeWatched': 3600000, 'timeOffset': 0, 'overallTimeWatched': 3600000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 10140000, 'video_id': 'tt0816692', 'watched': None, 'noNotif': False}}]
+OK    mac opções do menu de um item sem progresso iguais atual=['Detalhes', 'Marcar como visto', 'Remover'] nova=['Detalhes', 'Marcar como visto', 'Remover']
+OK    mac Esc fecha o menu do item 
+OK    mac clique fora fecha o menu do item 
+OK    mac Detalhes abre a ficha nova #/detail/movie/tt0816692
+OK    mac abrir um cartão leva à ficha nova #/detail/series/tt0944947
+OK    mac Mais Tarde na ficha (old): grava e a outra app mostra puts=1 lista=['Interstellar']
+OK    mac Remover na lista (nova): a ficha (old) volta a mostrar Mais Tarde Mais Tarde
+OK    mac Mais Tarde na ficha (new): grava e a outra app mostra puts=1 lista=['Interstellar']
+OK    mac Remover na lista (atual): a ficha (new) volta a mostrar Mais Tarde Mais Tarde
+OK    mac pesquisa 'inter': mesmos resultados e mesma ordem (47)
+OK    mac pesquisa 'inter': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=inter.json', '/catalog/series/top/search=inter.json'] nova=['/catalog/movie/top/search=inter.json', '/catalog/series/top/search=inter.json']
+OK    mac pesquisa 'inter': o campo mostra a consulta 
+OK    mac pesquisa 'matrix': mesmos resultados e mesma ordem (12)
+OK    mac pesquisa 'matrix': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=matrix.json', '/catalog/series/top/search=matrix.json'] nova=['/catalog/movie/top/search=matrix.json', '/catalog/series/top/search=matrix.json']
+OK    mac pesquisa 'matrix': o campo mostra a consulta 
+OK    mac pesquisa 'zzzz': mesmos resultados e mesma ordem (0)
+OK    mac pesquisa 'zzzz': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=zzzz.json', '/catalog/series/top/search=zzzz.json'] nova=['/catalog/movie/top/search=zzzz.json', '/catalog/series/top/search=zzzz.json']
+OK    mac pesquisa 'zzzz': o campo mostra a consulta 
+OK    mac pesquisa 'Homem Aranha': mesmos resultados e mesma ordem (27)
+OK    mac pesquisa 'Homem Aranha': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=Homem%20Aranha.json', '/catalog/series/top/search=Homem%20Aranha.json'] nova=['/catalog/movie/top/search=Homem%20Aranha.json', '/catalog/series/top/search=Homem%20Aranha.json']
+OK    mac pesquisa 'Homem Aranha': o campo mostra a consulta 
+OK    mac histórico escrito pela nova: mesmas chaves ['matrix', 'Homem Aranha', '  espaços  ']
+OK    mac histórico: a app atual mostra o que a nova gravou (ordem: o mais recente primeiro) 
+OK    mac histórico: a nova mostra a pesquisa feita na app atual (a mais recente primeiro) ['batman']
+OK    mac Limpar na nova: histórico vazio como na app atual 
+OK    mac Limpar na nova: a app atual não mostra nada 
+OK    mac filtro Filmes: só filmes e chip ativo 
+OK    mac tocar de novo no filtro volta a mostrar tudo 
+OK    mac Enter com o campo vazio: #/search?search= #/search?search=
+OK    mac abrir um resultado leva à ficha nova #/detail/series/tt13354972
+OK    mac Voltar da ficha regressa aos resultados e ao campo 
+=== webkit phone
+OK    phone lista #/library: mesma ordem e mesmos títulos (8)
+OK    phone lista #/library?sort=name: mesma ordem e mesmos títulos (8)
+OK    phone lista #/library?sort=namereverse: mesma ordem e mesmos títulos (8)
+OK    phone lista #/library?sort=timeswatched: mesma ordem e mesmos títulos (8)
+OK    phone lista #/library?sort=watched: mesma ordem e mesmos títulos (8)
+OK    phone lista #/library?sort=notwatched: mesma ordem e mesmos títulos (8)
+OK    phone lista #/library/movie: mesma ordem e mesmos títulos (3)
+OK    phone lista #/library/series?sort=name: mesma ordem e mesmos títulos (2)
+OK    phone lista #/library/channel: mesma ordem e mesmos títulos (1)
+OK    phone lista #/library/other: mesma ordem e mesmos títulos (1)
+OK    phone lista #/library/anime?sort=timeswatched: mesma ordem e mesmos títulos (1)
+OK    phone tipos do seletor iguais atual=['Tudo', 'Filme', 'Série', 'Canal', 'Anime', 'Outro'] nova=['Tudo', 'Filme', 'Série', 'Canal', 'Anime', 'Outro']
+OK    phone Esc fecha o seletor de tipo 
+OK    phone escolher tipo: mesmo endereço #/library/series?sort=lastwatched / #/library/series?sort=lastwatched
+OK    phone escolher ordem: mesmo endereço #/library/series?sort=name / #/library/series?sort=name
+OK    phone Remover: uma gravação em cada app atual=1 nova=1
+OK    phone Remover: o mesmo item gravado 
+OK    phone Remover: lastWatched não muda (mesmo instante) 
+OK    phone Remover: _mtime passa a agora 
+OK    phone Remover feito na new: a old já não mostra o item ['Série de Teste']
+OK    phone Remover feito na old: a new já não mostra o item ['Série de Teste']
+OK    phone Marcar como visto: uma gravação em cada app atual=1 nova=1
+OK    phone Marcar como visto: o mesmo item gravado 
+OK    phone Marcar como visto: lastWatched passa a agora 
+OK    phone Marcar como visto: _mtime passa a agora 
+OK    phone Marcar como visto feito na new: a old continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    phone Marcar como visto feito na old: a new continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    phone Fechar: uma gravação em cada app atual=1 nova=1
+OK    phone Fechar: o mesmo item gravado 
+OK    phone Fechar: lastWatched não muda (mesmo instante) 
+OK    phone Fechar: _mtime passa a agora 
+OK    phone Fechar feito na new: a old continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    phone Fechar feito na old: a new continua a mostrar o item ['Interstellar', 'Série de Teste']
+OK    phone opções do menu de um item visto iguais atual=['Detalhes', 'Marcar como não visto', 'Remover'] nova=['Detalhes', 'Marcar como não visto', 'Remover']
+OK    phone Marcar como não visto: a mesma gravação atual=[{'_id': 'tt0816692', 'name': 'Interstellar', 'type': 'movie', 'posterShape': 'poster', 'removed': False, 'temp': False, 'state': {'timeWatched': 3600000, 'timeOffset': 0, 'overallTimeWatched': 3600000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 10140000, 'video_id': 'tt0816692', 'watched': None, 'noNotif': False}}] nova=[{'_id': 'tt0816692', 'name': 'Interstellar', 'type': 'movie', 'posterShape': 'poster', 'removed': False, 'temp': False, 'state': {'timeWatched': 3600000, 'timeOffset': 0, 'overallTimeWatched': 3600000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 10140000, 'video_id': 'tt0816692', 'watched': None, 'noNotif': False}}]
+OK    phone opções do menu de um item sem progresso iguais atual=['Detalhes', 'Marcar como visto', 'Remover'] nova=['Detalhes', 'Marcar como visto', 'Remover']
+OK    phone Esc fecha o menu do item 
+OK    phone clique fora fecha o menu do item 
+OK    phone Detalhes abre a ficha nova #/detail/movie/tt0816692
+OK    phone abrir um cartão leva à ficha nova #/detail/series/tt0944947
+OK    phone Mais Tarde na ficha (old): grava e a outra app mostra puts=1 lista=['Interstellar']
+OK    phone Remover na lista (nova): a ficha (old) volta a mostrar Mais Tarde Mais Tarde
+OK    phone Mais Tarde na ficha (new): grava e a outra app mostra puts=1 lista=['Interstellar']
+OK    phone Remover na lista (atual): a ficha (new) volta a mostrar Mais Tarde Mais Tarde
+OK    phone pesquisa 'inter': mesmos resultados e mesma ordem (47)
+OK    phone pesquisa 'inter': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=inter.json', '/catalog/series/top/search=inter.json'] nova=['/catalog/movie/top/search=inter.json', '/catalog/series/top/search=inter.json']
+OK    phone pesquisa 'inter': o campo mostra a consulta 
+OK    phone pesquisa 'matrix': mesmos resultados e mesma ordem (12)
+OK    phone pesquisa 'matrix': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=matrix.json', '/catalog/series/top/search=matrix.json'] nova=['/catalog/movie/top/search=matrix.json', '/catalog/series/top/search=matrix.json']
+OK    phone pesquisa 'matrix': o campo mostra a consulta 
+OK    phone pesquisa 'zzzz': mesmos resultados e mesma ordem (0)
+OK    phone pesquisa 'zzzz': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=zzzz.json', '/catalog/series/top/search=zzzz.json'] nova=['/catalog/movie/top/search=zzzz.json', '/catalog/series/top/search=zzzz.json']
+OK    phone pesquisa 'zzzz': o campo mostra a consulta 
+OK    phone pesquisa 'Homem Aranha': mesmos resultados e mesma ordem (27)
+OK    phone pesquisa 'Homem Aranha': os mesmos pedidos aos addons atual=['/catalog/movie/top/search=Homem%20Aranha.json', '/catalog/series/top/search=Homem%20Aranha.json'] nova=['/catalog/movie/top/search=Homem%20Aranha.json', '/catalog/series/top/search=Homem%20Aranha.json']
+OK    phone pesquisa 'Homem Aranha': o campo mostra a consulta 
+OK    phone histórico escrito pela nova: mesmas chaves ['matrix', 'Homem Aranha', '  espaços  ']
+OK    phone histórico: a app atual mostra o que a nova gravou (ordem: o mais recente primeiro) 
+OK    phone histórico: a nova mostra a pesquisa feita na app atual (a mais recente primeiro) ['batman']
+OK    phone Limpar na nova: histórico vazio como na app atual 
+OK    phone Limpar na nova: a app atual não mostra nada 
+OK    phone filtro Filmes: só filmes e chip ativo 
+OK    phone tocar de novo no filtro volta a mostrar tudo 
+OK    phone Enter com o campo vazio: #/search?search= #/search?search=
+OK    phone abrir um resultado leva à ficha nova #/detail/series/tt13354972
+OK    phone Voltar da ficha regressa aos resultados e ao campo 
+
+198 OK, 0 FALHAS []
