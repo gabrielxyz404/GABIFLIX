@@ -109,18 +109,19 @@ def trailer_tocar(nome, completo, sim=True):
     check(f'{nome}: o IFrame API chega a PLAYING', pl is not None, (pl or '')[-60:], info=not sim)
     if pl is None:
         shot(f'{nome}-3-trailer-nao-tocou'); res['cenarios'][nome] = dict(log=ac[-40:]); key('BACK'); time.sleep(2); return False
-    t1 = time.time(); time.sleep(5)
-    shot(f'{nome}-3-trailer-a-tocar')       # a barra já desapareceu (3 s depois do arranque)
+    # espera a barra do arranque desaparecer (3 s) antes de carregar em teclas: assim as teclas seguintes são as do teste
+    esp = espera(r'barra escondida', 10, mark)
+    time.sleep(1.5); shot(f'{nome}-3-trailer-a-tocar')       # sem barra
     tempos = [float(m.group(1)) for l in log().splitlines()[mark:] for m in [re.search(r' time=([\d.]+) dur=', l)] if m]
     check(f'{nome}: currentTime avança' + ('' if sim else ' (YouTube real)'), len(tempos) >= 2 and tempos[-1] > tempos[0] + 1, f'amostras={tempos[:6]}')
     if completo:
         m2 = n_linhas()
-        key('DPAD_RIGHT'); time.sleep(0.8); shot(f'{nome}-4-barra-visivel')
+        key('DPAD_RIGHT'); vis = espera(r'barra visivel', 6, m2); time.sleep(0.4); shot(f'{nome}-4-barra-visivel')
         L = log().splitlines()[m2:]
         check(f'{nome}: tecla mostra a barra e faz +10 s', any('barra visivel' in x for x in L) and any('seek +10' in x for x in L))
         esc = espera(r'barra escondida', 6, m2)
         check(f'{nome}: a barra desaparece sozinha (~3 s)', esc is not None)
-        m3 = n_linhas(); key('DPAD_CENTER'); pa = espera(r'state=PAUSED', 8, m3)
+        m3 = n_linhas(); key('DPAD_CENTER'); pa = espera(r'state=PAUSED', 10, m3)
         check(f'{nome}: OK pausa', pa is not None); time.sleep(0.6); shot(f'{nome}-5-pausado')
         m4 = n_linhas(); key('DPAD_CENTER'); rs = espera(r'state=PLAYING', 8, m4)
         check(f'{nome}: OK retoma', rs is not None)
@@ -133,7 +134,9 @@ def trailer_tocar(nome, completo, sim=True):
     time.sleep(1.5); shot(f'{nome}-6-ficha-depois-voltar')
     r = dump()
     check(f'{nome}: depois do Voltar a ficha volta com o foco no Trailer', is_btn(focused_text(r)) and any(re.search('Ver|Temporada|Continuar', t or '') for t in texts(r)), focused_text(r))
-    res['cenarios'][nome] = dict(estados=[x for x in ac if 'state=' in x][:12], tempos=tempos)
+    res['cenarios'][nome] = dict(estados=[x for x in ac if 'state=' in x][:12], tempos=tempos, log=[x[-130:] for x in log().splitlines()[mark:] if 'console' not in x][:60])
+    if not all(v['ok'] for v in res['verificacoes'] if v['nome'].startswith(nome + ':')):
+        res['cenarios'][nome]['janela'] = (re.search(r'mCurrentFocus=.*', sh('shell', 'dumpsys', 'window').decode('utf8', 'ignore')) or [''])[0][:200]
     return True
 
 METAS = {
