@@ -126,6 +126,10 @@ def volta(p, nome, perfil, cold=True):
     pg.evaluate("location.hash='#/detail/movie/tt0816692'"); pg.wait_for_timeout(4500)
     foto(pg, f'{OUT}/{perfil}-3-filme.png')
     pg.evaluate("[...document.querySelectorAll('#gf-detail button')].find(b=>b.textContent.includes('▶'))?.click()"); pg.wait_for_timeout(2500)
+    try: pg.wait_for_selector('#gf-sheet .gf-src-row', timeout=6000)   # espera a lista aparecer (a mesma regra nos dois lados) e deixa assentar
+    except Exception: pass
+    pg.wait_for_timeout(800)
+    res['fontes_dom'] = (pg.evaluate("(document.querySelector('#gf-sheet')||{}).innerText||''") or '')[:160].replace('\n', ' | ')
     foto(pg, f'{OUT}/{perfil}-4-fontes.png')
     # toque numa fonte -> chamada ao player nativo (parte do site do tempo entre tocar e o filme abrir)
     pg.evaluate("()=>{window.__t=performance.now();window.__calls=[];const r=document.querySelector('#gf-sheet .gf-src-row');r&&r.click()}"); pg.wait_for_timeout(1500)
