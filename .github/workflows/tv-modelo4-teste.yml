@@ -1,10 +1,10 @@
-name: TV bugs - antes/depois no emulador (sem publicar)
+name: TV modelo 4 - página do serviço no emulador (sem publicar)
 
-# Compara a base (otimiza em 324cf2b1) com esta versão na TV (emulador Android TV 1080p, 2 GB): destaque do Início, rolagem das fileiras, banner, botões do topo.
-# NÃO publica o app: só corre em push para tv-bugs-run-** . Resultados no branch tv-bugs-out-<rotulo>.
+# Página do serviço da TV (Spotlight Lateral) no emulador Android TV 1080p com 2 GB: entrada, fileiras, abas, tempos e crashes.
+# NÃO publica o app: só corre em push para tv-modelo4-run-** . Resultados no branch tv-modelo4-out-<rotulo>.
 on:
   push:
-    branches: ['tv-bugs-run-**']
+    branches: ['tv-modelo4-run-**']
 
 permissions:
   contents: write
@@ -20,10 +20,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: novo
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.BASE_SHA }}
-          path: base
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -31,17 +27,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: APKs x86 (base e novo)
+      - name: Testes JVM
+        run: gradle -p novo/android testReleaseUnitTest --no-daemon
+      - name: APK x86
         env:
           GABIFLIX_ABIS: x86,x86_64
         run: |
           set -o pipefail
           mkdir -p apks
-          if [[ "${{ github.ref_name }}" != *modelos* ]]; then
-            python3 novo/tools/tv-bugs-teste/gancho_base.py base
-            gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -5
-            cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
-          fi
           gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tail -20
           cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
           ls -la apks
@@ -77,11 +70,11 @@ jobs:
           heap-size: 512M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash novo/tools/tv-bugs-teste/rodar.sh ${{ github.ref_name }}
+          script: bash novo/tools/tv-modelo4-teste/rodar.sh ${{ github.ref_name }}
       - name: Guardar
         if: always()
         run: |
           cd out || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm medicoes
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-bugs-out-${{ github.ref_name }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-modelo4-out-${{ github.ref_name }}

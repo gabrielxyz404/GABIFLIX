@@ -56,6 +56,11 @@ final class TvImages {
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop();
     }
 
+    /** o logo do título no tamanho exato da caixa (mesma chave para mostrar e para pré-carregar) */
+    static RequestBuilder<Drawable> logo(Context c, String url, int wPx, int hPx) {
+        return Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(wPx, hPx).fitCenter().dontAnimate();
+    }
+
     /** baixa já (prioridade baixa) o fundo do título para o banner abrir sem espera */
     static void preloadBanner(Context c, JSONObject m, int wPx, int hPx) {
         String u = backdropUrl(m);
