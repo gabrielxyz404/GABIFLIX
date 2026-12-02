@@ -36,7 +36,7 @@ jobs:
           python-version: '3.12'
       - name: Playwright
         run: |
-          pip install playwright==1.49.1 pillow >/dev/null
+          pip install ${{ matrix.motor == 'webkit' && 'playwright' || 'playwright==1.49.1' }} pillow >/dev/null
           python -m playwright install --with-deps ${{ matrix.motor }}
       - name: "Servidores (imitam o GitHub Pages - gzip, max-age=600, ETag)"
         run: |
@@ -252,6 +252,9 @@ jobs:
           ./mac/tests/overlay/run.sh
           ./mac/tests/httpget/run.sh
           python3 tools/versao/test_versao.py
+      - name: Espera removida da abertura (HEAD de resolveSite) - medida na rede do runner
+        run: |
+          swiftc -O tools/otimiza-teste/resolve_bench.swift -o /tmp/rb && /tmp/rb | tee resolve.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Montar o FramePlay.app
         env:
           FRAMEPLAY_BUILD: ${{ github.run_number }}

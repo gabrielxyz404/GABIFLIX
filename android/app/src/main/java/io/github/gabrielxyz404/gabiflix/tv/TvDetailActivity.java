@@ -222,13 +222,23 @@ public class TvDetailActivity extends TvBase {
             meta = m;
             full = true;
             fill();
+            prefetchSources();
             // veio do "Assistir" do destaque: abre logo as fontes
             if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
             // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
             String pk = getIntent().getStringExtra("pick");
             if (pk != null && !autoDone) { autoDone = true; sources(pk); }
         });
-        Net.async(() -> Stremio.library(c, false), (lib, err) -> { if (!isFinishing()) updateButtons(); });
+        Net.async(() -> Stremio.library(c, false), (lib, err) -> { if (!isFinishing()) { updateButtons(); prefetchSources(); } });
+    }
+
+    /** já pergunta aos addons pelas fontes do que o botão Assistir vai abrir (filme ou o episódio onde parou): a janela de fontes abre com elas prontas. Repetido quando a biblioteca chega (o episódio pode mudar); pedidos iguais não se repetem */
+    private void prefetchSources() {
+        try {
+            if (!full || isFinishing()) return;
+            String vid = mainVideo();
+            if (vid != null) Stremio.prefetchStreams(getApplicationContext(), meta.optString("type"), vid);
+        } catch (Throwable ignored) {}
     }
 
     private void fill() {

@@ -13,7 +13,7 @@ vout_ms() { # $1 = época (s.ms) em que mandou abrir; imprime ms até o primeiro
   local t0=$1 line
   for i in $(seq 1 90); do
     line=$(adb logcat -d -v epoch -s GabiFlixPlayer:I 2>/dev/null | grep "evento Vout, saídas=1" | head -1)
-    if [ -n "$line" ]; then local t1=$(echo "$line" | awk '{print $2}'); python3 -c "print(round(($t1-$t0)*1000))"; return; fi
+    if [ -n "$line" ]; then local t1=$(echo "$line" | awk '{print $1}'); python3 -c "print(round(($t1-$t0)*1000))"; return; fi
     sleep 0.5
   done
 }
