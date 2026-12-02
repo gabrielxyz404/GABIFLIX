@@ -405,6 +405,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     static final class Linear extends LinearLayoutManager {
         boolean smooth;      // o foco arrasta a lista suavemente em vez de saltar
         boolean suppress;    // a tela está a rolar por conta própria: ignora o pedido do foco
+        static boolean hold; // botão do controle mantido premido: salta em vez de deslizar (acompanha o ritmo da repetição)
         int expandPx;        // fileira com banner: o título selecionado vai ficar desta largura, então a vista já o conta inteiro
 
         Linear(Context c, int orientation) { super(c, orientation, false); setInitialPrefetchItemCount(8); }
@@ -415,7 +416,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             if (expandPx > 0 && getOrientation() == HORIZONTAL && rect.right - rect.left < expandPx) {
                 rect = new Rect(rect.left, rect.top, rect.left + expandPx, rect.bottom);
             }
-            return super.requestChildRectangleOnScreen(parent, child, rect, !smooth, focusedChildVisible);
+            return super.requestChildRectangleOnScreen(parent, child, rect, !smooth || hold, focusedChildVisible);
         }
 
         /** leva a posição para o topo da lista, deslizando */

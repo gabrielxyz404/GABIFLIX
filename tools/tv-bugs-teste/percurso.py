@@ -32,7 +32,7 @@ def focused(root):
             return b, texts, W
     return None, [], W
 def logcat_clear(): sh('logcat', '-c')
-def mark(t): sh('shell', 'log', '-t', 'GFPERF', 'mark|' + t)
+def mark(t): sh('shell', 'log -t GFPERF mark:' + t)
 def gfperf():
     return sh('logcat', '-d', '-v', 'epoch', '-s', 'GFPERF').decode('utf8', 'ignore').splitlines()
 def gfx():
@@ -123,7 +123,7 @@ for l in allp:
     m = re.search(r'GFPERF\s*:\s*(.*)$', l)
     if not m: continue
     msg = m.group(1)
-    if msg.startswith('mark|'):
+    if msg.startswith('mark:'):
         t = msg[5:]
         cur = t if t.endswith('-ini') else None
         if cur: seg[cur[:-4]] = []
