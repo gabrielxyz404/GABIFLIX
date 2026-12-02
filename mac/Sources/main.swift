@@ -571,23 +571,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     private func loadSite() {
-        // abre já no último endereço que respondeu (guardado), sem esperar a ida e volta à rede do teste dos dois endereços: poupa esse tempo em
-        // cada abertura (o Android faz o mesmo). O teste corre em paralelo e só muda de endereço se o guardado deixou de ser o certo.
-        let key = "gf-site"
-        if TEST_URL == nil, let s = UserDefaults.standard.string(forKey: key), let known = [SITE_NOVO, SITE_ANTIGO].first(where: { $0.absoluteString == s }) {
-            lastSite = known
-            web.load(URLRequest(url: known))
-            resolveSite { [weak self] url in
-                lastSite = url
-                if url != known { UserDefaults.standard.set(url.absoluteString, forKey: key); self?.web.load(URLRequest(url: url)) }
-            }
-            return
-        }
-        resolveSite { [weak self] url in
-            lastSite = url
-            if TEST_URL == nil { UserDefaults.standard.set(url.absoluteString, forKey: key) }
-            self?.web.load(URLRequest(url: url))
-        }
+        resolveSite { [weak self] url in lastSite = url; self?.web.load(URLRequest(url: url)) }
     }
 
     private func retryLoad() {
