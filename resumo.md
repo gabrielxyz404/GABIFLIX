@@ -1,0 +1,26 @@
+WebView: com.google.android.webview, 124.0.6367.219
+
+- OK: filme: ficha abriu com o botão 12-03 00:09:28.284  3155  3155 I GFTRAILER: botao trailer visivel id=aqz-KE-bpKQ
+- OK: filme: o botão Trailer recebe o foco do D-pad 
+- OK: filme: o IFrame API chega a PLAYING 03 00:09:43.078  3155  3155 I GFTRAILER: state=PLAYING t=0.0
+- OK: filme: currentTime avança amostras=[0.2, 2.2, 4.7]
+- FALHA: filme: tecla mostra a barra e faz +10 s 
+- FALHA: filme: a barra desaparece sozinha (~3 s) 
+- FALHA: filme: OK pausa 
+- FALHA: filme: OK retoma 
+- OK: filme: esquerda faz -10 s 
+- OK: filme: Voltar fecha e liberta o WebView 
+- OK: filme: depois do Voltar a ficha volta com o foco no Trailer ▷   Trailer ▷   Trailer
+- OK: serie: ficha abriu com o botão 12-03 00:10:52.209  4934  4934 I GFTRAILER: botao trailer visivel id=eRsGyueVLvQ
+- OK: serie: o botão Trailer recebe o foco do D-pad 
+- OK: serie: o IFrame API chega a PLAYING 03 00:11:04.987  4934  4934 I GFTRAILER: state=PLAYING t=0.0
+- OK: serie: currentTime avança amostras=[0.3, 2.8]
+- OK: serie: Voltar fecha e liberta o WebView 
+- OK: serie: depois do Voltar a ficha volta com o foco no Trailer ▷   Trailer ▷   Trailer
+- OK: source: ficha abriu com o botão 12-03 00:11:17.779  5255  5255 I GFTRAILER: botao trailer visivel id=aqz-KE-bpKQ
+- OK: source: o botão Trailer recebe o foco do D-pad 
+- OK: source: o IFrame API chega a PLAYING 03 00:11:27.939  5255  5255 I GFTRAILER: state=PLAYING t=0.0
+- OK: source: currentTime avança amostras=[0.3, 2.8, 4.8]
+- OK: source: Voltar fecha e liberta o WebView 
+- OK: source: depois do Voltar a ficha volta com o foco no Trailer ▷   Trailer ▷   Trailer
+- FALHA: Cinemeta real: a ficha de tt0816692 mostra o botão Trailer 
