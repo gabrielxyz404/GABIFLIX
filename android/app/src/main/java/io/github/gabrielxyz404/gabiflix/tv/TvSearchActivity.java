@@ -76,7 +76,9 @@ public class TvSearchActivity extends TvBase {
         FrameLayout box = new FrameLayout(this);
         grid = PosterAdapter.list(this);
         grid.setPadding(0, 0, 0, Ui.dp(this, 30));
-        grid.setLayoutManager(new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, 28)));
+        PosterAdapter.Grid gm = new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, 28));
+        grid.setLayoutManager(gm);
+        PosterAdapter.armExtra(grid, gm, Ui.dp(this, 175));
         adapter = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
         grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, 28) * 2);
         grid.getRecycledViewPool().setMaxRecycledViews(0, 40);

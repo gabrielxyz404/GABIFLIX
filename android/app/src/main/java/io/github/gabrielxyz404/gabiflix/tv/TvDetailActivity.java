@@ -414,7 +414,7 @@ public class TvDetailActivity extends TvBase {
         episodes.setLayoutManager(elm);
         episodes.setPadding(0, 0, 0, Ui.dp(this, 30));
         episodes.setItemViewCacheSize(6);
-        elm.extraPx = Ui.dp(this, 260);
+        PosterAdapter.armExtra(episodes, elm, Ui.dp(this, 260));
         episodes.setAdapter(epAdapter);
         row.addView(episodes, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         panel.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

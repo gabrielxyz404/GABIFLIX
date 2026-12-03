@@ -102,12 +102,12 @@ public abstract class TvBase extends Activity {
     protected void onResume() {
         super.onResume();
         // sem filme em curso não há nada a fazer: só se abre o ficheiro de preferências do filme (cada getSharedPreferences confere a pasta no disco, na thread da tela)
-        if (playPrefs == null) playPrefs = getSharedPreferences(PLAY_PREFS, MODE_PRIVATE);
+        if (playPrefs == null) playPrefs = getApplicationContext().getSharedPreferences(PLAY_PREFS, MODE_PRIVATE);
         SharedPreferences mine = playPrefs;
         if (!mine.contains("meta")) return;
-        SharedPreferences last = getSharedPreferences("gf-last-session", MODE_PRIVATE);
-        SharedPreferences chain = getSharedPreferences("gf-chain", MODE_PRIVATE);
-        SharedPreferences pick = getSharedPreferences("gf-next-pick", MODE_PRIVATE);
+        SharedPreferences last = getApplicationContext().getSharedPreferences("gf-last-session", MODE_PRIVATE);
+        SharedPreferences chain = getApplicationContext().getSharedPreferences("gf-chain", MODE_PRIVATE);
+        SharedPreferences pick = getApplicationContext().getSharedPreferences("gf-next-pick", MODE_PRIVATE);
         String metaJson = mine.getString("meta", null), myVideo = mine.getString("videoId", null), myUrl = mine.getString("url", "");
         // episódios que acabaram dentro do player (passou sozinho para o seguinte): primeiro estes, em ordem
         java.util.List<JSONObject> done = new java.util.ArrayList<>();

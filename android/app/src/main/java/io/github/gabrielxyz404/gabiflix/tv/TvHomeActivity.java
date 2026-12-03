@@ -253,7 +253,7 @@ public class TvHomeActivity extends TvBase {
         contList.setClipChildren(false);
         contList.setPadding(Ui.dp(this, 41), 0, Ui.dp(this, 41), 0);
         PosterAdapter.Linear clm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
-        clm.extraPx = Ui.dp(this, 320);
+        PosterAdapter.armExtra(contList, clm, Ui.dp(this, 320));
         contList.setLayoutManager(clm);
         contList.setItemViewCacheSize(4);
         contAdapter = new PosterAdapter(150, 84); // largo (16:9): a imagem de fundo do título

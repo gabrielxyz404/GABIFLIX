@@ -263,7 +263,12 @@ public class TvCatalogActivity extends TvBase {
 
     private void focusRow(int target, int x, int tries) {
         RecyclerView.ViewHolder vh = outer.findViewHolderForAdapterPosition(target);
-        if (!(vh instanceof RowsAdapter.RH)) { if (tries < 14) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20); return; }
+        if (!(vh instanceof RowsAdapter.RH)) {
+            // a fileira de destino ainda não existe (num aparelho lento criar uma fileira demora): empurra a lista até lá e espera mais, em vez de desistir e deixar o controle "preso"
+            if (tries == 3) outer.scrollToPosition(target);
+            if (tries < 45 && !isFinishing()) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20);
+            return;
+        }
         RowsAdapter.RH h = (RowsAdapter.RH) vh;
         Row r = rows.shown.get(target);
         if (r.focus >= 0) {
@@ -516,7 +521,9 @@ public class TvCatalogActivity extends TvBase {
         spotMode(true); // na grade não há botões: a área de cima só acompanha o título selecionado
         int pad = 22;
         grid.setPadding(Ui.dp(this, pad), Ui.dp(this, 6), Ui.dp(this, pad), Ui.dp(this, 30));
-        grid.setLayoutManager(new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, pad)));
+        PosterAdapter.Grid gm = new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, pad));
+        grid.setLayoutManager(gm);
+        PosterAdapter.armExtra(grid, gm, Ui.dp(this, 175));
         PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
         a.accent = accent;
         a.focusScale = 1.08f;
@@ -801,7 +808,7 @@ public class TvCatalogActivity extends TvBase {
             l.setPadding(Ui.dp(c, 21), 0, Ui.dp(c, 21 + 16), 0);
             PosterAdapter.Linear llm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
             llm.smooth = true; // o pôster selecionado desliza em vez de saltar
-            llm.extraPx = Ui.dp(c, 220); // dois cartões a mais já montados para lá da ponta direita/esquerda
+            PosterAdapter.armExtra(l, llm, Ui.dp(c, 220)); // dois cartões a mais já montados para lá das pontas (só depois da primeira imagem, para não atrasar a abertura)
             l.setLayoutManager(llm);
             l.setItemViewCacheSize(4);
             l.setRecycledViewPool(pool);

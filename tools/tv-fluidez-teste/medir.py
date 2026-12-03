@@ -397,7 +397,8 @@ def dpad_filas(extras, nome, max_filas, servico=None):
             filas.append(dict(fila=r, estado='sem eventos', foco=f))
             tap('DOWN', 1, 0.8); continue
         row = ev0[-1]['row']; n = ev0[-1]['n']
-        if row in visto: break
+        if row in visto:
+            filas.append(dict(fila=r, estado='a tecla para baixo não mudou de fila (controle preso)', foco=focado(dump()))); break
         visto.add(row)
         limpa()
         passos = min(n + 3, 30)

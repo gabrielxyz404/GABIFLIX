@@ -382,6 +382,15 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         return true;
     }
 
+    /** liga o espaço extra montado meio segundo depois de a lista aparecer: na abertura só se cria o que se vê */
+    static void armExtra(RecyclerView rv, Linear lm, int px) {
+        rv.postDelayed(() -> { lm.extraPx = px; rv.requestLayout(); }, 600);
+    }
+
+    static void armExtra(RecyclerView rv, Grid gm, int px) {
+        rv.postDelayed(() -> { gm.extraPx = px; rv.requestLayout(); }, 600);
+    }
+
     // ---------- listas: rolagem suave ao mudar o foco (leve no Fire TV) ----------
 
     static final class Linear extends LinearLayoutManager {
@@ -438,10 +447,10 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     static final class Grid extends GridLayoutManager {
         int extraPx;
-        Grid(Context c, int span) { super(c, span); extraPx = Ui.dp(c, 175); }
+        Grid(Context c, int span) { super(c, span); }
         @Override
         protected void calculateExtraLayoutSpace(@NonNull RecyclerView.State state, @NonNull int[] extra) {
-            extra[0] = extraPx; extra[1] = extraPx;   // uma linha a mais para cada lado já montada
+            extra[0] = extraPx; extra[1] = extraPx;   // uma linha a mais para cada lado já montada (ligado por armExtra)
         }
         @Override
         public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child, @NonNull Rect rect, boolean immediate, boolean focusedChildVisible) {
