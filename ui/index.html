@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://api.strem.io">
 <link rel="preconnect" href="https://images.metahub.space">
 <style>html,body{background:#0B0B0F;margin:0}</style>
+<script>/* nas apps, com sessão e a abrir no Início: o catálogo do primeiro destaque (Netflix) já vai a caminho enquanto os scripts carregam; o endereço é o mesmo que fp.js e data.js pedem */
+(function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/netflix-home.json?v='+Math.floor(Date.now()/3600000);document.head.appendChild(l)}}catch(e){}})()</script>
 <link rel="stylesheet" href="css/base.css?v=1">
 <link rel="stylesheet" href="css/home.css?v=1">
 <link rel="stylesheet" href="css/detail.css?v=1">

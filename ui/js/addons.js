@@ -62,18 +62,49 @@
         return function () { dead = true; };
     }
 
-    // ficha do título: memória, depois pedido; pedidos repetidos partilham a mesma resposta
+    // ficha do título: memória, depois sessionStorage (20 min, as últimas 40), depois pedido; pedidos repetidos partilham a mesma resposta
+    var META_TTL = 20 * 60 * 1000, META_MAX = 40, META_KEY = 'fp.meta.';
+    function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+    function ssSet(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+    function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+    function storedMeta(k) {
+        var raw = ssGet(META_KEY + k); if (!raw) return null;
+        try { var o = JSON.parse(raw); if (o && o.m && Date.now() - o.t < META_TTL) return o.m; } catch (e) {}
+        ssDel(META_KEY + k); return null;
+    }
+    function storeMeta(k, m) {
+        var raw; try { raw = JSON.stringify({ t: Date.now(), m: m }); } catch (e) { return; }
+        if (raw.length > 150000) return;   // séries com centenas de episódios ficam só na memória
+        var idx = []; try { idx = JSON.parse(ssGet(META_KEY + '_i') || '[]'); } catch (e) {}
+        idx = idx.filter(function (x) { return x !== k; }); idx.push(k);
+        while (idx.length > META_MAX) ssDel(META_KEY + idx.shift());
+        if (!ssSet(META_KEY + k, raw)) { while (idx.length > 1 && !ssSet(META_KEY + k, raw)) ssDel(META_KEY + idx.shift()); }   // sem espaço: larga as mais antigas
+        ssSet(META_KEY + '_i', JSON.stringify(idx));
+    }
     function meta(type, id) {
         var k = type + '/' + id;
         if (metaCache[k]) return Promise.resolve(metaCache[k]);
+        var sm = storedMeta(k); if (sm) { metaCache[k] = sm; return Promise.resolve(sm); }
         if (!metaInflight[k]) {
             metaInflight[k] = fetch(FP.CINEMETA + '/meta/' + encodeURIComponent(type) + '/' + encodeURIComponent(id) + '.json')
                 .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(function (d) { if (!d || !d.meta) throw new Error('sem ficha'); metaCache[k] = d.meta; return d.meta; })
+                .then(function (d) { if (!d || !d.meta) throw new Error('sem ficha'); metaCache[k] = d.meta; storeMeta(k, d.meta); return d.meta; })
                 .then(function (m) { delete metaInflight[k]; return m; }, function (e) { delete metaInflight[k]; throw e; });
         }
         return metaInflight[k];
     }
+    // o que a ficha vai precisar, pedido antes do toque (ao pairar/focar/tocar numa capa): ficha, sinopse em português, serviços e a imagem de fundo
+    var warmed = {};
+    function prefetch(type, id) {
+        if (!type || !id) return;
+        var k = type + '/' + id; if (warmed[k]) return; warmed[k] = 1;
+        var keys = Object.keys(warmed); if (keys.length > 60) delete warmed[keys[0]];
+        meta(type, id).then(function (m) {
+            var src = m && (m.background || FP.backdrop(id));
+            if (src) { var im = new Image(); im.decoding = 'async'; im.src = src; }
+        }).catch(function () { delete warmed[k]; });
+        if (FP.data) { FP.data.ptDesc(id); FP.data.where(id).catch(function () {}); }
+    }
 
-    FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, streams: streams, meta: meta };
+    FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, streams: streams, meta: meta, prefetch: prefetch };
 })(window);

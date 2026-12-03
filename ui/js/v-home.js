@@ -21,7 +21,7 @@
     }
 
     function continueCard(it) {
-        var b = el('button', 'fp-nv-wide'); b.type = 'button'; b.setAttribute('aria-label', it.name || 'Título'); b.setAttribute('data-fp', 'continue'); b.setAttribute('data-id', it._id);
+        var b = el('button', 'fp-nv-wide'); b.type = 'button'; b.setAttribute('aria-label', it.name || 'Título'); b.setAttribute('data-fp', 'continue'); b.setAttribute('data-id', it._id); if (it.type) b.setAttribute('data-type', it.type);
         b.appendChild(FP.img(FP.backdrop(it._id, 'small') || it.poster, false));
         b.appendChild(el('span', 'fp-nv-wide-name', it.name || ''));
         var bar = el('span', 'fp-nv-bar'), fill = el('i'); fill.style.width = Math.max(3, FP.store.progressPct(it)).toFixed(1) + '%'; bar.appendChild(fill); b.appendChild(bar);
