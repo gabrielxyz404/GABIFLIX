@@ -32,13 +32,36 @@ def fase(nome):
 # ---------------- controle ----------------
 KEYS = dict(LEFT=105, RIGHT=106, UP=103, DOWN=108, OK=28, BACK=158)
 DEV = None
+CANDIDATOS = []
 def acha_dispositivo():
+    """dispositivos com setas e Enter; o que realmente entrega as teclas à app confirma-se depois (confirma_teclas)"""
     global DEV
     t = shs('shell', 'getevent', '-lp')
+    open(f'{OUT}/getevent-{ROT}.txt', 'w').write(t)
     for blk in re.split(r'\n(?=add device)', t):
         m = re.match(r'add device \d+: (\S+)', blk)
-        if m and 'KEY_RIGHT' in blk and 'KEY_ENTER' in blk: DEV = m.group(1); break
+        if m and 'KEY_RIGHT' in blk and 'KEY_ENTER' in blk:
+            nome = (re.search(r'name:\s+"([^"]*)"', blk) or [0, ''])[1]
+            CANDIDATOS.append((0 if re.search(r'qwerty|keyboard|key', nome, re.I) else 1, m.group(1), nome))
+    CANDIDATOS.sort()
+    say('candidatos de teclas:', CANDIDATOS)
+    DEV = CANDIDATOS[0][1] if CANDIDATOS else None
     say('dispositivo de teclas:', DEV)
+
+def confirma_teclas():
+    """com o Início aberto (foco em Netflix), uma seta para a direita tem de mudar o foco; senão tenta o dispositivo seguinte e, no fim, `input keyevent`"""
+    global DEV
+    abre(HOME, '', espera=12)
+    for _, d, nome in CANDIDATOS:
+        DEV = d
+        tap('RIGHT', 1, 0.5); time.sleep(1)
+        f = focado(dump())
+        if f and 'Netflix' not in f['texto']:
+            say('teclas confirmadas em', d, nome); tap('LEFT', 1, 0.5); return
+    DEV = None
+    say('nenhum dispositivo entregou teclas: a usar input keyevent (sem repetição)')
+    RES['teclas'] = 'input keyevent'
+
 def ev(code, down): return f'sendevent {DEV} 1 {code} {1 if down else 0}; sendevent {DEV} 0 0 0;'
 def tap_cmd(k): return ev(KEYS[k], True) + ev(KEYS[k], False)
 ANDROID_KEYS = dict(LEFT='DPAD_LEFT', RIGHT='DPAD_RIGHT', UP='DPAD_UP', DOWN='DPAD_DOWN', OK='DPAD_CENTER', BACK='BACK')
@@ -92,6 +115,9 @@ def abre(activity, extras='', espera=12, tentativas=3, ficha=None):
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
     for t in range(1, tentativas + 1):
         sh('shell', 'am', 'force-stop', PKG); time.sleep(1.5)
+        if b'gf-crash' in sh('shell', 'ls', f'/data/data/{PKG}/files/'):
+            RES['erros'].append('a app tinha um erro guardado (gf-crash.txt) antes de abrir: ' + shs('shell', 'head', '-6', f'/data/data/{PKG}/files/gf-crash.txt')[:400])
+            sh('shell', 'rm', '-f', f'/data/data/{PKG}/files/gf-crash.txt')
         limpa()
         sh('shell', 'sh', '/data/local/tmp/go.sh')
         time.sleep(espera)
@@ -139,7 +165,6 @@ if b'Success' not in sh('install', '-r', '-d', apk):
     sh('uninstall', PKG); print(sh('install', '-r', apk))
 sh('shell', 'pm', 'clear', PKG)
 sh('logcat', '-G', '32M')
-acha_dispositivo()
 RES['sistema'] = dict(sdk=shs('shell', 'getprop', 'ro.build.version.sdk').strip(), abi=shs('shell', 'getprop', 'ro.product.cpu.abi').strip(),
                       ram_kb=(re.search(r'MemTotal:\s+(\d+)', shs('shell', 'cat', '/proc/meminfo')) or [0, 0])[1],
                       heap=shs('shell', 'getprop', 'dalvik.vm.heapgrowthlimit').strip(), tamanho=shs('shell', 'wm', 'size').strip(), densidade=shs('shell', 'wm', 'density').strip(),
@@ -147,8 +172,11 @@ RES['sistema'] = dict(sdk=shs('shell', 'getprop', 'ro.build.version.sdk').strip(
 say('sistema:', RES['sistema'])
 guarda()
 HOME = '.tv.TvHomeActivity'
+acha_dispositivo()
 
 # ---------------- 1) arranque ----------------
+confirma_teclas()
+
 @fase('arranque frio e quente')
 def arranque():
     N = 2 if RAPIDO else 3

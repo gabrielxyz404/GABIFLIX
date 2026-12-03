@@ -521,7 +521,6 @@ public class TvDetailActivity extends TvBase {
 
     private final class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EH> {
         final List<JSONObject> items = new ArrayList<>();
-        final int thumbW = Ui.dp(TvDetailActivity.this, 200), thumbH = Ui.dp(TvDetailActivity.this, 112);
         void set(List<JSONObject> l) { items.clear(); items.addAll(l); notifyDataSetChanged(); }
 
         final class EH extends RecyclerView.ViewHolder {
@@ -596,7 +595,7 @@ public class TvDetailActivity extends TvBase {
             String name = v.optString("name", v.optString("title", ""));
             h.name.setText(v.optInt("episode") + ".  " + (name.isEmpty() ? "Episódio " + v.optInt("episode") : name));
             h.overview.setText(v.optString("overview", v.optString("description", "")));
-            Ui.imageSized(h.img, v.optString("thumbnail", ""), thumbW, thumbH, "episodio");
+            Ui.imageSized(h.img, v.optString("thumbnail", ""), Ui.dp(h.img.getContext(), 200), Ui.dp(h.img.getContext(), 112), "episodio");
             String id = meta.optString("id");
             String resume = Stremio.resumeVideo(TvDetailActivity.this, id);
             long off = v.optString("id").equals(resume) ? Stremio.resumeFor(TvDetailActivity.this, id, resume) : 0;
