@@ -53,6 +53,17 @@ jobs:
           BASE=http://localhost:8098 TAG=antes python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/bugs-antes.log || true
           BASE=http://localhost:8099 TAG=depois python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/bugs-depois.log
           ! grep -q '^BUG ' /tmp/out/bugs-depois.log
+      - name: Estados lado a lado que mexem nas capas, antes e depois (3 vezes cada, para separar ruído de diferença)
+        continue-on-error: true
+        env:
+          ENGINE: chromium
+          ONLY: hover-poster-servico,catalogo-servico,catalogo-aba-filmes,hover-continuar,inicio
+        run: |
+          cd depois/tools/ui-propria-test
+          for r in 1 2 3; do
+            BASE=http://localhost:8098 SHOTS=/tmp/out/est-antes-$r python3 estados.py 2>&1 | grep -E '^[a-z0-9-]+ +(phone|mac|browser) ' | sed "s/^/antes-$r /" | tee -a /tmp/out/estados-ab.log
+            BASE=http://localhost:8099 SHOTS=/tmp/out/est-depois-$r python3 estados.py 2>&1 | grep -E '^[a-z0-9-]+ +(phone|mac|browser) ' | sed "s/^/depois-$r /" | tee -a /tmp/out/estados-ab.log
+          done
       - name: Tamanhos de imagem que o CDN serve (sonda; só estados HTTP e bytes)
         continue-on-error: true
         run: python3 depois/tools/ui-propria-test/sonda_cdn.py 2>&1 | tee /tmp/out/cdn.log
