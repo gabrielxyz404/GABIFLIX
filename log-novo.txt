@@ -1,0 +1,47 @@
+[     8s] dispositivo de teclas: /dev/input/event13
+[     9s] sistema: {'sdk': '30', 'abi': 'x86', 'ram_kb': '1512528', 'heap': '192m', 'tamanho': 'Physical size: 1920x1080', 'densidade': 'Physical density: 320', 'cpus': '2'}
+[     9s] == arranque frio e quente
+[    12s]   frio 0: 1347 ms, Início pronto 1350 ms
+[    39s]   quente 0: 0 ms, Início pronto None ms
+[    45s]   frio 1: 1396 ms, Início pronto 1397 ms
+[    72s]   quente 1: 0 ms, Início pronto None ms
+[    75s] == quadros: Início (serviços e Continuar a ver)
+[   112s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0}
+[   112s] == quadros: página do serviço (filas com a tecla segurada)
+[   166s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0}
+[   166s] == tempos: abrir a página de serviço e a ficha
+[   193s]   serviço 0: exibido ? ms, 1ª imagem do destaque ?
+[   220s]   serviço 1: exibido ? ms, 1ª imagem do destaque ?
+[   260s]   ficha 0: exibida ? ms, meta pronta ? ms
+[   269s]   ficha 1: exibida ? ms, meta pronta ? ms
+[   277s]   ficha 2: exibida ? ms, meta pronta ? ms
+[   277s] == 50 fichas: memória e fugas
+[   314s] antes: {'pss_kb': 69095, 'java_kb': 11556, 'nativo_kb': 39440, 'graficos_kb': 0, 'views': 120, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   353s]   10 fichas
+[   371s] depois: {'pss_kb': 67213, 'java_kb': 7964, 'nativo_kb': 39352, 'graficos_kb': 0, 'views': 120, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   371s] == overdraw
+[   429s] {'inicio': {'azul_1x': np.float64(29.28), 'verde_2x': np.float64(12.9), 'rosa_3x': np.float64(0.09), 'vermelho_4x': np.float64(47.47)}, 'servico': {'azul_1x': np.float64(9.99), 'verde_2x': np.float64(11.6), 'rosa_3x': np.float64(0.59), 'vermelho_4x': np.float64(73.23)}}
+[   429s] == D-pad: Início (serviços e Continuar a ver)
+[   479s] == D-pad: todas as filas da página do serviço
+[   518s] == D-pad: abas e grades (Filmes)
+[   584s] == D-pad: pesquisa
+[   634s] == D-pad: ficha, botões e painel de episódios
+[   652s]   tentativa 1: a app não está no ecrã; a repetir
+[   672s]   tentativa 2: a app não está no ecrã; a repetir
+[   692s]   tentativa 3: a app não está no ecrã; a repetir
+Traceback (most recent call last):
+  File "/home/runner/work/GABIFLIX/GABIFLIX/novo/tools/tv-fluidez-teste/medir.py", line 24, in run
+    try: return fn(*a, **k)
+                ~~^^^^^^^^^
+  File "/home/runner/work/GABIFLIX/GABIFLIX/novo/tools/tv-fluidez-teste/medir.py", line 454, in dpad_ficha
+    if not abre(HOME, f"--es gfTestMeta '{meta}'", espera=16): raise RuntimeError('ficha não abriu')
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ficha não abriu
+[   695s] == capturas do aspeto
+[   824s]   tentativa 1: a app não está no ecrã; a repetir
+[   848s]   tentativa 2: a app não está no ecrã; a repetir
+[   872s]   tentativa 3: a app não está no ecrã; a repetir
+[   896s]   tentativa 1: a app não está no ecrã; a repetir
+[   920s]   tentativa 2: a app não está no ecrã; a repetir
+[   944s]   tentativa 3: a app não está no ecrã; a repetir
+[   947s] fim; erros: ["D-pad: ficha, botões e painel de episódios: RuntimeError('ficha não abriu')"] ; fatais: 1

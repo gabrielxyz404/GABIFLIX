@@ -1,0 +1,30 @@
+[    10s] dispositivo de teclas: /dev/input/event13
+[    10s] sistema: {'sdk': '30', 'abi': 'x86', 'ram_kb': '1512528', 'heap': '192m', 'tamanho': 'Physical size: 1920x1080', 'densidade': 'Physical density: 320', 'cpus': '2'}
+[    10s] == arranque frio e quente
+[    13s]   frio 0: 1955 ms, Início pronto 1961 ms
+[    47s]   quente 0: 0 ms, Início pronto None ms
+[    54s]   frio 1: 1835 ms, Início pronto 1847 ms
+[    82s]   quente 1: 0 ms, Início pronto None ms
+[    85s] == quadros: Início (serviços e Continuar a ver)
+[   123s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0}
+[   123s] == quadros: página do serviço (filas com a tecla segurada)
+[   177s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0}
+[   177s] == tempos: abrir a página de serviço e a ficha
+[   207s]   serviço 0: exibido ? ms, 1ª imagem do destaque ?
+[   233s]   serviço 1: exibido ? ms, 1ª imagem do destaque ?
+[   274s]   ficha 0: exibida ? ms, meta pronta ? ms
+[   283s]   ficha 1: exibida ? ms, meta pronta ? ms
+[   291s]   ficha 2: exibida ? ms, meta pronta ? ms
+[   291s] == 50 fichas: memória e fugas
+[   328s] antes: {'pss_kb': 59778, 'java_kb': 8192, 'nativo_kb': 32908, 'graficos_kb': 0, 'views': 210, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   367s]   10 fichas
+[   385s] depois: {'pss_kb': 58875, 'java_kb': 6840, 'nativo_kb': 32860, 'graficos_kb': 0, 'views': 210, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   385s] == overdraw
+[   444s] {'inicio': {'azul_1x': np.float64(29.39), 'verde_2x': np.float64(9.0), 'rosa_3x': np.float64(0.12), 'vermelho_4x': np.float64(51.78)}, 'servico': {'azul_1x': np.float64(11.41), 'verde_2x': np.float64(13.22), 'rosa_3x': np.float64(0.43), 'vermelho_4x': np.float64(51.48)}}
+[   444s] == D-pad: Início (serviços e Continuar a ver)
+[   493s] == D-pad: todas as filas da página do serviço
+[   532s] == D-pad: abas e grades (Filmes)
+[   598s] == D-pad: pesquisa
+[   649s] == D-pad: ficha, botões e painel de episódios
+[   745s] == capturas do aspeto
+[   918s] fim; erros: [] ; fatais: 0

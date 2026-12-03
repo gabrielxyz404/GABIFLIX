@@ -1,0 +1,292 @@
+{
+ "rotulo": "base",
+ "inicio": {
+  "frio_ms": [
+   1955,
+   1835
+  ],
+  "frio_mediana": 1895.0,
+  "frio_pronto_ms": [
+   1961,
+   1847
+  ],
+  "frio_pronto_mediana": 1904.0,
+  "quente_ms": [
+   0,
+   0
+  ],
+  "quente_mediana": 0.0,
+  "quente_pronto_ms": [],
+  "quente_pronto_mediana": null
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 0,
+   "lentos": 0,
+   "lentos_pct": 0.0,
+   "p50": 4950.0,
+   "p90": 4950.0,
+   "p95": 4950.0,
+   "p99": 4950.0,
+   "vsync_perdidos": 0.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 0.0,
+   "bitmaps_lentos": 0.0,
+   "desenho_lento": 0.0,
+   "prazo_perdido": 0.0
+  },
+  "servico": {
+   "quadros": 0,
+   "lentos": 0,
+   "lentos_pct": 0.0,
+   "p50": 4950.0,
+   "p90": 4950.0,
+   "p95": 4950.0,
+   "p99": 4950.0,
+   "vsync_perdidos": 0.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 0.0,
+   "bitmaps_lentos": 0.0,
+   "desenho_lento": 0.0,
+   "prazo_perdido": 0.0
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [],
+  "servico_exibido_mediana": null,
+  "servico_imagem_ms": [],
+  "servico_imagem_mediana": null,
+  "ficha_exibida_ms": [],
+  "ficha_exibida_mediana": null,
+  "ficha_meta_ms": [],
+  "ficha_meta_mediana": null
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 59778,
+   "java_kb": 8192,
+   "nativo_kb": 32908,
+   "graficos_kb": 0,
+   "views": 210,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 58875,
+   "java_kb": 6840,
+   "nativo_kb": 32860,
+   "graficos_kb": 0,
+   "views": 210,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "fichas": 12
+ },
+ "rede": {
+  "pedidos": 0,
+  "distintos": 0,
+  "repetidos": 0,
+  "mais_repetidos": []
+ },
+ "strict": {
+  "violacoes": 0,
+  "tipos": {},
+  "onde": {},
+  "fugas_activity": [],
+  "amostra": []
+ },
+ "imagens": {},
+ "overdraw": {
+  "inicio": {
+   "azul_1x": 29.39,
+   "verde_2x": 9.0,
+   "rosa_3x": 0.12,
+   "vermelho_4x": 51.78
+  },
+  "servico": {
+   "azul_1x": 11.41,
+   "verde_2x": 13.22,
+   "rosa_3x": 0.43,
+   "vermelho_4x": 51.48
+  }
+ },
+ "dpad": {
+  "inicio": {
+   "servicos_direita": {
+    "eventos": 0,
+    "pos": [],
+    "n": null
+   },
+   "servicos_foco_depois_de_esquerda": {
+    "texto": "Netflix",
+    "bounds": "[79,596][285,798]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "continuar_entrada": {
+    "eventos": 0,
+    "n": null,
+    "foco": "Netflix"
+   },
+   "continuar_direita": {
+    "pos": [],
+    "n": null
+   },
+   "continuar_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "voltou_aos_servicos": "Netflix",
+   "botoes_do_topo": "Netflix"
+  },
+  "netflix_inicio": [
+   {
+    "fila": 0,
+    "estado": "sem eventos",
+    "foco": {
+     "texto": "▶  Ver ▶  Ver",
+     "bounds": "[60,498][258,585]",
+     "classe": "android.widget.TextView"
+    }
+   },
+   {
+    "fila": 1,
+    "estado": "sem eventos",
+    "foco": {
+     "texto": "▶  Ver ▶  Ver",
+     "bounds": "[60,498][258,585]",
+     "classe": "android.widget.TextView"
+    }
+   },
+   {
+    "fila": 2,
+    "estado": "sem eventos",
+    "foco": {
+     "texto": "▶  Ver ▶  Ver",
+     "bounds": "[60,498][258,585]",
+     "classe": "android.widget.TextView"
+    }
+   }
+  ],
+  "grade": {
+   "foco_ao_entrar": {
+    "texto": "▶  Ver ▶  Ver",
+    "bounds": "[60,498][258,585]",
+    "classe": "android.widget.TextView"
+   },
+   "eventos_entrada": 0,
+   "direita_9": {
+    "eventos": 0,
+    "pos": []
+   },
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null,
+    "fora": -1
+   },
+   "descer_ate_ao_fim": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "foco_fim": {
+    "texto": "▶  Ver ▶  Ver",
+    "bounds": "[60,498][258,585]",
+    "classe": "android.widget.TextView"
+   },
+   "descer_para_linha_curta": {
+    "antes": null,
+    "depois": null,
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_depois_de_subir": {
+    "texto": "▶  Ver ▶  Ver",
+    "bounds": "[60,498][258,585]",
+    "classe": "android.widget.TextView"
+   }
+  },
+  "pesquisa": {
+   "foco_ao_descer": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   },
+   "eventos_entrada": 0,
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "depois_direita_e_baixo": {
+    "pos": [],
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_no_fim": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   }
+  },
+  "ficha": {
+   "botoes": [
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor"
+   ],
+   "botao_episodios": false,
+   "descer_nas_temporadas": [
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "▶   Temporada 1: E1 ▶   Tempor"
+   ],
+   "foco_episodios_fim": {
+    "texto": "▶   Temporada 1: E1 ▶   Temporada 1: E1",
+    "bounds": "[96,529][856,626]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_depois_de_esquerda": {
+    "texto": "▶   Temporada 1: E1 ▶   Temporada 1: E1",
+    "bounds": "[96,529][856,626]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_em_botao_escondido": [],
+   "depois_de_voltar": {
+    "texto": "▶   Temporada 1: E1 ▶   Temporada 1: E1",
+    "bounds": "[96,529][856,626]",
+    "classe": "android.widget.TextView"
+   }
+  }
+ },
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ }
+}

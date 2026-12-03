@@ -1,0 +1,30 @@
+--------- beginning of crash
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: FATAL EXCEPTION: main
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: Process: io.github.gabrielxyz404.gabiflix, PID: 14052
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: java.lang.RuntimeException: Unable to instantiate activity ComponentInfo{io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: java.lang.NullPointerException: Attempt to invoke virtual method 'android.content.res.Resources android.content.Context.getResources()' on a null object reference
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3365)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3601)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:85)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2066)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'android.content.res.Resources android.content.Context.getResources()' on a null object reference
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.content.ContextWrapper.getResources(ContextWrapper.java:97)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.view.ContextThemeWrapper.getResourcesInternal(ContextThemeWrapper.java:134)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.view.ContextThemeWrapper.getResources(ContextThemeWrapper.java:128)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at io.github.gabrielxyz404.gabiflix.tv.Ui.dp(Ui.java:34)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity$EpisodeAdapter.<init>(TvDetailActivity.java:524)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity$EpisodeAdapter.<init>(Unknown Source:0)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity.<init>(TvDetailActivity.java:49)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.AppComponentFactory.instantiateActivity(AppComponentFactory.java:95)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.instantiateActivity(CoreComponentFactory.java:45)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.Instrumentation.newActivity(Instrumentation.java:1253)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3353)
+12-03 14:23:11.585 14052 14052 E AndroidRuntime: 	... 11 more
