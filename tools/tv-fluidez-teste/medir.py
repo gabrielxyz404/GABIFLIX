@@ -54,6 +54,7 @@ def confirma_teclas():
     abre(HOME, '', espera=12)
     for _, d, nome in CANDIDATOS:
         DEV = d
+        say('  sendevent:', repr(shs('shell', f'id; ls -l {d}; sendevent {d} 0 0 0 2>&1'))[:300])
         tap('RIGHT', 1, 0.5); time.sleep(1)
         f = focado(dump())
         if f and 'Netflix' not in f['texto']:
@@ -247,7 +248,7 @@ def tempos():
     for i in range(2 if RAPIDO else 3):
         if not abre(HOME, '--ez gfTestHomeContinue true', espera=16): continue
         limpa()
-        sh('shell', f'log -t GFMARK abrir; {tap_cmd("OK")}' if DEV else 'input keyevent DPAD_CENTER')
+        sh('shell', 'log', '-t', 'GFMARK', 'abrir'); tap('OK', 1, 0.1)
         time.sleep(9)
         t = logcat()
         mk = [ts(l) for l in t.splitlines() if 'GFMARK' in l and 'abrir' in l]
@@ -265,7 +266,7 @@ def tempos():
     exib, meta = [], []
     for i in range(3 if RAPIDO else 5):
         limpa()
-        sh('shell', f'log -t GFMARK ficha; {tap_cmd("OK")}' if DEV else 'input keyevent DPAD_CENTER')
+        sh('shell', 'log', '-t', 'GFMARK', 'ficha'); tap('OK', 1, 0.1)
         time.sleep(5)
         t = logcat()
         mk = [ts(l) for l in t.splitlines() if 'GFMARK' in l and 'ficha' in l]
@@ -495,6 +496,7 @@ def dpad_ficha():
     res['botao_episodios'] = achado
     tap('OK'); time.sleep(2.5)
     shot('ficha-episodios')
+    tap('LEFT', 1, 0.8)          # do primeiro episódio para a coluna das temporadas
     escapou = []
     for i in range(9):          # para baixo pelas temporadas e mais além
         f = focado(dump()); escapou.append((f or {}).get('texto', '')[:30]); tap('DOWN', 1, 0.5)
@@ -555,9 +557,9 @@ def capturas():
         tap('RIGHT', 3, 0.5); estavel('02-inicio-servico3', 5)
         tap('DOWN', 1, 0.8); estavel('03-inicio-continuar', 2)
     if catalogo('--ez gfTestContinue true', espera=24):
-        time.sleep(6); estavel('04-servico-topo')
-        tap('DOWN', 1, 0.8); time.sleep(2.5); estavel('05-servico-fila1', 4)
-        tap('RIGHT', 2, 0.6); estavel('06-servico-fila1-item3', 4)
+        time.sleep(6); estavel('04-servico-topo', 8)
+        tap('DOWN', 1, 0.8); time.sleep(2.5); estavel('05-servico-fila1', 8)
+        tap('RIGHT', 2, 0.6); estavel('06-servico-fila1-item3', 8)
         tap('DOWN', 1, 0.8); time.sleep(2.0); tap('RIGHT', 1, 0.6); estavel('07-servico-fila2-item2', 4)
         tap('DOWN', 1, 0.8); time.sleep(2.0); tap('RIGHT', 2, 0.6); estavel('08-servico-fila3-item3', 4)
     meta = json.dumps(dict(id='tt0903747', type='series', name='Breaking Bad'))

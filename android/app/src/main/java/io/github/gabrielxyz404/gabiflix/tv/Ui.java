@@ -144,7 +144,10 @@ final class Ui {
                 }
                 if (TvPerf.on && r instanceof android.graphics.drawable.BitmapDrawable) {
                     android.graphics.Bitmap b = ((android.graphics.drawable.BitmapDrawable) r).getBitmap();
-                    TvPerf.img("poster", b.getWidth(), b.getHeight(), String.valueOf(b.getConfig()), v.getWidth(), v.getHeight());
+                    ViewGroup.LayoutParams lp = v.getWidth() > 0 ? null : v.getLayoutParams();
+                    int vw = v.getWidth() > 0 ? v.getWidth() : (lp != null && lp.width > 0 ? lp.width : ((View) v.getParent()).getLayoutParams().width);
+                    int vh = v.getHeight() > 0 ? v.getHeight() : (lp != null && lp.height > 0 ? lp.height : ((View) v.getParent()).getLayoutParams().height);
+                    TvPerf.img("poster", b.getWidth(), b.getHeight(), String.valueOf(b.getConfig()), vw, vh);
                 }
             }
             return false;
@@ -157,7 +160,7 @@ final class Ui {
         ImageView img = (ImageView) f.getChildAt(1);
         CharSequence old = name.getText();
         String nm = meta.optString("name");
-        if (old == null || !nm.contentEquals(old)) name.setText(nm);
+        if (old == null || !nm.contentEquals(old)) { name.setText(nm); f.setContentDescription(nm); }   // o nome por baixo da imagem deixa de se desenhar: o leitor de ecrã lê-o do cartão
         name.setVisibility(View.VISIBLE);
         String url = meta.optString("poster", "");
         if (url.isEmpty()) url = "https://images.metahub.space/poster/medium/" + PosterAdapter.keyOf(meta) + "/img";
