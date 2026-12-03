@@ -43,6 +43,16 @@ jobs:
             BASE=http://localhost:8099 LABEL=depois-$r python3 fluidez.py 2>&1 | grep -v '^Task\|^task' | tail -3 | tee -a /tmp/out/fluidez.log
           done
           python3 relatorio_fluidez.py /tmp/out | tee /tmp/out/relatorio.md
+      - name: Caça-bugs (antes e depois; capturas em bugs/)
+        id: bugs
+        continue-on-error: true
+        env:
+          SHOTS: /tmp/out/bugs
+        run: |
+          mkdir -p /tmp/out/bugs; cd depois/tools/ui-propria-test
+          BASE=http://localhost:8098 TAG=antes python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/bugs-antes.log || true
+          BASE=http://localhost:8099 TAG=depois python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/bugs-depois.log
+          ! grep -q '^BUG ' /tmp/out/bugs-depois.log
       - name: Tamanhos de imagem que o CDN serve (sonda; só estados HTTP e bytes)
         continue-on-error: true
         run: python3 depois/tools/ui-propria-test/sonda_cdn.py 2>&1 | tee /tmp/out/cdn.log
@@ -52,3 +62,6 @@ jobs:
           cd /tmp/out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm medicoes
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:web-fluidez-out-${{ github.ref_name }}
+      - name: Resultado
+        if: steps.bugs.outcome == 'failure'
+        run: exit 1
