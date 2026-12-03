@@ -92,7 +92,7 @@
     function item(m, idx, selected) {
         var box = el('div', 'fp-lib-item fp-dc-item' + (selected ? ' selected' : '')); box.setAttribute('data-fp', 'dc-item'); box.setAttribute('data-id', m.id);
         var a = el('a', 'fp-lib-link'); a.href = detailHref(m); a.title = m.name || ''; a.tabIndex = 0; a.setAttribute('data-index', String(idx));
-        var pc = el('div', 'fp-lib-poster'), il = el('div', 'fp-lib-img'), img = el('img', 'fp-lib-img-el'); img.alt = ' '; img.loading = 'lazy'; if (m.poster) img.src = m.poster; il.appendChild(img); pc.appendChild(il);
+        var pc = el('div', 'fp-lib-poster'), il = el('div', 'fp-lib-img'), img = el('img', 'fp-lib-img-el'); img.alt = ' '; img.loading = 'lazy'; img.decoding = 'async'; if (m.poster) img.src = m.poster; il.appendChild(img); pc.appendChild(il);
         if (S.isWatched && S.item(m.id) && S.isWatched(S.item(m.id))) { var wl = el('div', 'fp-lib-watched'); wl.setAttribute('data-fp', 'dc-watched'); var wsv = tick(); wl.appendChild(wsv); pc.appendChild(wl); }
         a.appendChild(pc);
         var tb = el('div', 'fp-lib-titlebar'); tb.appendChild(el('div', 'fp-lib-title', m.name || '')); a.appendChild(tb);

@@ -30,7 +30,21 @@
         tabs.addEventListener('wheel', function (e) {
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tabs.scrollWidth > tabs.clientWidth) { tabs.scrollLeft += e.deltaY; e.preventDefault(); }
         }, { passive: false });
-        upd(); setTimeout(upd, 300); window.addEventListener('resize', upd);
+        // acompanha a largura das abas sem ouvinte global: a janela de fontes refaz as abas a cada atualização e um ouvinte na janela guardava todas
+        upd(); setTimeout(upd, 300);
+        if (typeof ResizeObserver === 'function') new ResizeObserver(upd).observe(tabs); else window.addEventListener('resize', upd);
+    };
+
+    // brilho de carregamento só enquanto o cartão está (quase) no ecrã: centenas de capas fora do ecrã a animar gastavam estilo a cada imagem
+    // w = FP.visWatcher(); w.watch(no) liga/desliga a classe fp-vis; w.stop() larga tudo (ao sair da vista)
+    FP.visWatcher = function () {
+        var io = null;
+        if ('IntersectionObserver' in w) io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('fp-vis', e.isIntersecting); }); }, { rootMargin: '120px' });
+        return {
+            watch: function (n) { if (io) io.observe(n); else n.classList.add('fp-vis'); },
+            unwatch: function (n) { if (io) io.unobserve(n); },
+            stop: function () { if (io) { io.disconnect(); io = null; } }
+        };
     };
 
     FP.el = function (tag, cls, text) {

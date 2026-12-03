@@ -377,6 +377,8 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 }
 .fp-svcpage .fp-hero-bg { opacity: 0; transition: opacity 0.35s ease; }
 .fp-svcpage .fp-hero-bg.is-ready { opacity: 1; }
+/* o brilho de carregamento só anda nas capas que estão (quase) no ecrã: centenas de capas por carregar fora dele animavam sem ninguém ver */
+.fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img):not(.fp-vis), .fp-svcpage .fp-poster:not(.is-filled):not(.fp-vis) { animation-play-state: paused; }
 /* listas longas: o navegador só desenha o que está perto da tela */
 .fp-svcpage .fp-poster-grid > .fp-poster { content-visibility: auto; contain-intrinsic-size: auto 13rem; }
 /* rolagem lateral com "encaixe" suave */

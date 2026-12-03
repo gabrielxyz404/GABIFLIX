@@ -23,6 +23,7 @@ html[data-fp-app="mac"] .fp-search-input::placeholder { color: rgba(255,255,255,
 .fp-s .fp-s-poster { position: relative; display: block; aspect-ratio: 2 / 3; max-width: 100%; border-radius: .6rem; overflow: hidden; border: 1px solid rgba(255,255,255,.07);
     background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.08) 50%, rgba(255,255,255,.04)); background-size: 200% 100%; animation: fp-s-shimmer 1.8s ease-in-out infinite; transition: transform .15s ease, border-color .15s ease; }
 .fp-s .fp-s-poster.img-ready, .fp-s .fp-s-poster.no-img { animation: none; background: rgba(255,255,255,.05); }
+.fp-s .fp-s-poster:not(.img-ready):not(.no-img):not(.fp-vis) { animation-play-state: paused; }
 .fp-s .fp-s-poster img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
 .fp-s .fp-s-poster.img-ready img { opacity: 1; }
 .fp-s .fp-s-fallback { display: none; }

@@ -54,14 +54,23 @@
         if (idxState) return;
         idxState = 'loading';
         FP.json(FP.DATA + 'search-index.json?v=' + FP.dataVer).then(function (d) {
-            idx = (d.t || []).map(function (r) {
-                var p = r[4] || '';
-                if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
-                return { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], releaseInfo: r[3] || '', poster: p, n: ' ' + norm(r[2]) + ' ' };
-            });
-            idxState = 'ready'; idxWait.splice(0).forEach(function (f) { f(); });
+            // monta o índice por fatias de ~6 ms (são dezenas de milhares de títulos: de uma vez, a Pesquisa congelava o telemóvel)
+            var rows = d.t || [], out = new Array(rows.length), i = 0;
+            (function slice() {
+                var t0 = performance.now();
+                while (i < rows.length) {
+                    var r = rows[i], p = r[4] || '';
+                    if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
+                    out[i++] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], releaseInfo: r[3] || '', poster: p, n: ' ' + norm(r[2]) + ' ' };
+                    if ((i & 63) === 0 && performance.now() - t0 > 6) break;
+                }
+                if (i < rows.length) { setTimeout(slice, 0); return; }
+                idx = out; idxState = 'ready'; idxWait.splice(0).forEach(function (f) { f(); });
+            })();
         }).catch(function () { idxState = 'error'; });
     }
+    // aquece o índice antes de a pessoa abrir a Pesquisa (ao tocar no separador ou no campo): a primeira pesquisa já o encontra pronto
+    FP.searchWarm = function () { loadIndex(function () {}); };
     // 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome (3+ letras)
     function localList(q) {
         if (!idx) return [];
@@ -119,13 +128,13 @@
     }
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
-    function card(m) {
+    function card(m, vis) {
         var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', m.name || 'Título'); a.setAttribute('data-fp', 'search-item');
         var box = el('span', 'fp-s-poster'), img = el('img');
         img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-        img.onload = function () { box.classList.add('img-ready'); };
-        img.onerror = function () { img.remove(); box.classList.add('no-img'); };
-        if (m.poster) img.src = m.poster; else box.classList.add('no-img');
+        img.onload = function () { box.classList.add('img-ready'); if (vis) vis.unwatch(box); };
+        img.onerror = function () { img.remove(); box.classList.add('no-img'); if (vis) vis.unwatch(box); };
+        if (m.poster) { img.src = m.poster; if (vis) vis.watch(box); } else box.classList.add('no-img');
         box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', m.name || ''));
         a.appendChild(box); a.appendChild(el('span', 'fp-s-name', m.name || ''));
         return a;
@@ -133,7 +142,7 @@
 
     FP.router.add('search', function () {
         var page = el('main', 'fp-search'), root = el('div', 'fp-s'); page.appendChild(root);
-        var q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '';
+        var vis = FP.visWatcher(), q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '';
         try { filter = sessionStorage.getItem(FILTER) || null; } catch (e) {}
 
         function chips() {
@@ -171,7 +180,7 @@
                 return;
             }
             var g = el('div', 'fp-s-grid'), frag = document.createDocumentFragment();
-            items.forEach(function (m) { frag.appendChild(card(m)); });
+            items.forEach(function (m) { frag.appendChild(card(m, vis)); });
             g.appendChild(frag); body.appendChild(g);
         }
 
@@ -214,6 +223,6 @@
         }
 
         if (!q.trim()) idle(); else run();
-        return { el: page, destroy: function () { alive = false; cancel(); }, shown: function () { var i = FP.searchInput; if (i) { i.value = q; try { i.focus(); } catch (e) {} } } };
+        return { el: page, destroy: function () { alive = false; cancel(); vis.stop(); }, shown: function () { var i = FP.searchInput; if (i) { i.value = q; try { i.focus(); } catch (e) {} } } };
     });
 })(window);

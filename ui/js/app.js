@@ -8,6 +8,33 @@
     if (/[?&]ui=off\b/.test(location.search)) { FP.ls.set('fp-ui', 'off'); location.replace('../' + location.hash); return; }
     // botão Voltar da app Android: fecha o menu aberto; senão responde 'none' e a app faz o Voltar normal da página
     w.gfBack = function () { return FP.closeMenu && FP.closeMenu() ? true : 'none'; };
+    // antes do toque: ao pairar (rato), tocar ou focar (teclado) numa capa, a ficha vai a caminho (ficha, sinopse, serviços e imagem); a Pesquisa aquece o índice
+    (function () {
+        var timer = 0, saveData = !!(navigator.connection && navigator.connection.saveData);
+        function titleOf(e) {
+            var t = e.target && e.target.closest ? e.target.closest('[data-id][data-type], a[href^="#/detail/"]') : null;
+            if (!t) return null;
+            var ty = t.getAttribute('data-type'), id = t.getAttribute('data-id');
+            if (!ty || !id) { var m = /^#\/detail\/([^/?]+)\/([^/?]+)/.exec(t.getAttribute('href') || ''); if (m) { try { ty = decodeURIComponent(m[1]); id = decodeURIComponent(m[2]); } catch (er) { return null; } } }
+            return ty && id ? { type: ty, id: id } : null;
+        }
+        function warm(t) { try { FP.addons.prefetch(t.type, t.id); } catch (er) {} }
+        function isSearchEntry(e) { return !!(e.target && e.target.closest && e.target.closest('[data-fp=tab-search], [data-fp=side-search], .fp-logo.is-search, .fp-search-input')); }
+        // o dedo que começa a rolar uma fila cancela o pedido (pointercancel): só se pede o que provavelmente vai ser aberto
+        function early(e, wait) {
+            if (isSearchEntry(e)) { if (FP.searchWarm) FP.searchWarm(); return; }
+            if (saveData) return;
+            var t = titleOf(e); if (!t) return;
+            clearTimeout(timer); timer = setTimeout(function () { warm(t); }, wait);
+        }
+        document.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') early(e, 140); }, { passive: true });
+        ['pointerout', 'pointercancel', 'pointerup'].forEach(function (n) { document.addEventListener(n, function (e) { if (n !== 'pointerup' || e.pointerType === 'mouse') clearTimeout(timer); }, { passive: true }); });
+        document.addEventListener('pointerdown', function (e) { early(e, e.pointerType === 'mouse' ? 0 : 60); }, { passive: true, capture: true });
+        document.addEventListener('focusin', function (e) { early(e, 140); }, { passive: true });
+        // com o ecrã já a mostrar, aquece o "em que serviços está" (8 listas pequenas, pedidas uma vez por hora): a primeira ficha abre sem esperar por elas
+        var slow = navigator.connection && /(^|-)2g|3g/.test(navigator.connection.effectiveType || '');
+        if (!saveData && !slow) setTimeout(function () { var f = function () { try { FP.data.where('tt0'); } catch (er) {} }; if (w.requestIdleCallback) w.requestIdleCallback(f); else f(); }, 2500);
+    })();
     FP.router.start(document.getElementById('view'));
     var l = document.getElementById('boot'); if (l) l.remove();
     if (w.performance && performance.mark) performance.mark('fp-interactive');

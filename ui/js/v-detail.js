@@ -25,6 +25,9 @@
         var meta = null, ptd = null, where = null, whereDone = false, dead = false;
         var failed = false, heroNode = null, heroSrc = '', streamsFor = {};   // episódio -> { list, done, cancel }
         var sheet = null;      // { videoId, label, tab }
+        // a ficha, a sinopse e os serviços chegam quase juntos: um só desenho por tick em vez de um por resposta
+        var drawQ = false;
+        function redraw() { if (drawQ || dead) return; drawQ = true; Promise.resolve().then(function () { drawQ = false; if (!dead) draw(); }); }
         var page = el('main', 'fp-detail-page');
         var holder = el('div', 'fp-d'); page.appendChild(holder);
 
@@ -35,8 +38,8 @@
             e = streamsFor[videoId] = { list: [], done: false, cancel: null };
             FP.store.addonsNow().then(function (addons) {
                 if (dead) return;
-                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) draw(); });
-            }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) draw(); });
+                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) redraw(); });
+            }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) redraw(); });
             return e;
         }
         function openSheet(videoId, v, autoplay) {
@@ -48,7 +51,8 @@
         function closeSheet() {
             var root = document.getElementById('fp-sheet');
             sheet = null;
-            if (root) { root.classList.add('is-closing'); setTimeout(function () { root.remove(); }, 160); }
+            // sem o id a janela que fecha deixa de ser "a janela": abrir outra dentro dos 160 ms não a reutiliza (e não a vê desaparecer)
+            if (root) { root.removeAttribute('id'); root.classList.add('is-closing'); setTimeout(function () { root.remove(); }, 160); }
         }
         function pick(st, vidArg) {
             if (!sheet && !vidArg) return;
@@ -263,20 +267,20 @@
         }
 
         draw();
-        var offLib = FP.on('library', function () { if (!dead) draw(); });
+        var offLib = FP.on('library', function () { if (!dead) redraw(); });
         FP.addons.meta(type, id).then(function (m) {
             if (dead) return;
-            meta = m; draw();
+            meta = m; redraw();
             // as fontes do que vai ser visto começam a chegar já (a janela abre com elas prontas)
             if (m.type === 'movie' || !(m.videos && m.videos.length > 1)) loadStreams(id);
             else { var t = targetEpisode(seriesEpisodes(m), FP.store.item(id)).v; if (t) loadStreams(t.id); }
             if (urlVideo && m.videos) { var v = m.videos.filter(function (x) { return x.id === urlVideo; })[0]; if (v) openSheet(urlVideo, v); }
         }).catch(function () {
             if (dead) return;
-            failed = true; draw();   // como na app atual: o esqueleto fica e aparece a mensagem por baixo
+            failed = true; redraw();   // como na app atual: o esqueleto fica e aparece a mensagem por baixo
         });
-        FP.data.ptDesc(id).then(function (d) { if (d && !dead) { ptd = d; draw(); } });
-        FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; draw(); }, function () {});
+        FP.data.ptDesc(id).then(function (d) { if (d && !dead) { ptd = d; redraw(); } });
+        FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {
             el: page,
             destroy: function () { dead = true; offLib(); Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }

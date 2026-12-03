@@ -145,11 +145,11 @@
         FP.openTitle(m);
     }
     function posterEl(m, numbered, ctx) {
-        var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id);
+        var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);
         var img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-        img.onload = function () { b.classList.add('img-ready'); };
-        img.onerror = function () { img.remove(); b.classList.add('no-img'); };
-        if (m.poster) img.src = m.poster; else b.classList.add('no-img');
+        img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); };
+        img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
+        if (m.poster) { img.src = m.poster; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
         b.appendChild(el('span', 'fp-poster-name', m.name || ''));
         if (numbered && m.order) b.appendChild(el('span', 'fp-order', String(m.order)));
@@ -194,19 +194,27 @@
     function renderGenres(sec, ctx) {
         var box = el('div', 'fp-genres');
         homeData(sec.genresOf).then(function (h) {
-            (h.genres || []).slice(0, GENRES_MAX).forEach(function (g) { box.appendChild(renderSection({ title: g.title, home: sec.genresOf, key: 'genre', code: g.code }, ctx)); });
-            ctx.settle();
+            if (!ctx.alive()) return;
+            (h.genres || []).slice(0, GENRES_MAX).forEach(function (g) { box.appendChild(renderSection({ title: g.title, home: sec.genresOf, key: 'genre', code: g.code }, ctx, null, true)); });
+            if (ctx.alive()) ctx.settle();
         }).catch(function () {});
         return box;
     }
-    function renderSection(sec, ctx, onFirst) {
+    function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
         var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : ''));
         row.appendChild(el('h2', 'fp-row-title', sec.title));
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track');
         row.appendChild(track);
-        for (var i = 0; i < (sec.grid ? 12 : 8); i++) track.appendChild(el('div', 'fp-poster'));
-        loadCatalog(sec).then(function (list) {
+        for (var i = 0; i < (sec.grid ? 12 : 8); i++) { var ph = el('div', 'fp-poster'); track.appendChild(ph); if (ctx.vis) ctx.vis.watch(ph); }
+        // as filas por género (muitas, quase todas abaixo do ecrã) só preenchem quando chegam perto; a altura é a mesma (os 8 espaços reservados têm o tamanho das capas)
+        if (lazy && ctx.defer) ctx.defer(row, start); else start();
+        return row;
+        function start() {
+            ctx.busy++; var fin = (function () { var d = false; return function () { if (!d) { d = true; ctx.busy--; } }; })();
+            loadCatalog(sec).then(function (list) {
+            fin();
+            if (!ctx.alive()) return;
             track.innerHTML = '';
             if (!list.length && sec.hideEmpty) { row.remove(); return; }
             if (!list.length) { row.replaceChild(el('div', 'fp-row-msg', 'Nenhum título encontrado.'), track); if (onFirst) onFirst(false); return; }
@@ -224,12 +232,13 @@
             if (onFirst) onFirst(list[0]);
             ctx.settle();
         }).catch(function () {
+            fin();
+            if (!ctx.alive()) return;
             var msg = el('div', 'fp-row-msg'); msg.appendChild(document.createTextNode('Não foi possível carregar. '));
             var retry = el('button', 'fp-link', 'Tentar de novo'); retry.type = 'button';
             retry.addEventListener('click', function () { row.replaceWith(renderSection(sec, ctx, onFirst)); });
             msg.appendChild(retry); row.replaceChild(msg, track); if (onFirst) onFirst(false);
-        });
-        return row;
+        }); }
     }
 
     // ---------- Continuar a ver (deste serviço) ----------
@@ -251,13 +260,15 @@
         var track = el('div', 'fp-row-track'); row.appendChild(track);
         var items = FP.store.continueItems();
         if (!items.length) return row;
+        ctx.busy++;
         Promise.all([idsOf(s), s.id === 'cinemateca' ? Promise.all(SERVICE_IDS.map(loadIds)).then(toSet) : null]).then(function (r) {
             var mine = r[0], onServices = r[1];
             var list = items.filter(function (it) { return it && it._id && (mine[it._id] || (s.id === 'cinemateca' && onServices && !onServices[it._id])); });
-            if (!list.length) return;
+            ctx.busy--;
+            if (!list.length) { ctx.settle(); return; }
             list.forEach(function (it) { track.appendChild(continuePoster(it, ctx)); });
-            row.hidden = false;
-        });
+            row.hidden = false; ctx.settle();   // a fila nova empurra o resto para baixo: a rolagem guardada confirma-se depois dela
+        }, function () { ctx.busy--; });
         return row;
     }
 
@@ -271,20 +282,29 @@
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         restore = null;
-        var cleanups = [], alive = true, library = null, settling = 0;
-        var ctx = { s: s, tab: tab, cleanups: cleanups, settle: settle };
+        var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
 
-        // devolve a lista para onde estava (confirma algumas vezes: a página cresce à medida que as filas chegam)
+        // devolve a lista para onde estava (confirma algumas vezes: a página cresce à medida que as filas chegam).
+        // Para assim que a pessoa mexe na página (senão uma fila que chega tarde puxava a rolagem de volta) ou ao sair da vista.
         function settle() {
-            if (!pendingY) return;
+            if (!alive || !pendingY) return;
             if (Math.abs(w.scrollY - pendingY) > 2) w.scrollTo(0, pendingY);
-            if (document.documentElement.scrollHeight >= pendingY + w.innerHeight && Math.abs(w.scrollY - pendingY) <= 2) { if (++settling > 2) pendingY = 0; }
+            // só dá por terminado quando já nada está a chegar (filas e Continuar a ver): uma fila que entra por cima depois disto empurrava tudo
+            if (ctx.busy <= 0 && document.documentElement.scrollHeight >= pendingY + w.innerHeight && Math.abs(w.scrollY - pendingY) <= 2) pendingY = 0;
         }
 
         function render(tabSwitch) {
-            ctx.tab = tab;
+            var my = ++gen, vis = FP.visWatcher(), io = null, waiting = [];
+            // um contexto por desenho: os pedidos de um separador que já saiu não mexem no seguinte
+            ctx = { s: s, tab: tab, cleanups: cleanups, settle: settle, vis: vis, busy: 0, alive: function () { return alive && my === gen; },
+                defer: function (node, fn) {   // preenche quando a fila chega perto do ecrã
+                    if (!('IntersectionObserver' in w)) { fn(); return; }
+                    if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); for (var k = 0; k < waiting.length; k++) if (waiting[k][0] === e.target) { var f = waiting[k][1]; waiting.splice(k, 1); f(); break; } }); }, { rootMargin: '1500px 0px' });
+                    waiting.push([node, fn]); io.observe(node);
+                } };
             var oldTabs = tabSwitch && page.querySelector('.fp-ctabs'), tabsScroll = oldTabs ? oldTabs.scrollLeft : 0;
             cleanups.splice(0).forEach(function (f) { f(); });
+            cleanups.push(vis.stop, function () { if (io) io.disconnect(); waiting.length = 0; });
             page.innerHTML = '';
             var box = el('div', 'fp-svc' + (tabSwitch ? ' is-tab-switch' : ''));
             box.style.setProperty('--gf-brand', s.color);
@@ -312,6 +332,8 @@
             box.appendChild(body); page.appendChild(box);
         }
         render(false);
+        function stopRestore() { pendingY = 0; }
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         // o VLC do app guardou o progresso: refaz a fila Continuar a ver
         library = FP.on('library', function () {
             var old = [].filter.call(page.querySelectorAll('.fp-row'), function (r) { var t = r.querySelector('.fp-row-title'); return t && t.textContent === 'Continuar a ver'; })[0];
@@ -319,7 +341,7 @@
         });
         return {
             el: page,
-            destroy: function () { alive = false; if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
+            destroy: function () { alive = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
         };
     });
 })(window);
