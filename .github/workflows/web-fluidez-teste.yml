@@ -45,16 +45,7 @@ jobs:
           python3 relatorio_fluidez.py /tmp/out | tee /tmp/out/relatorio.md
       - name: Tamanhos de imagem que o CDN serve (sonda; só estados HTTP e bytes)
         continue-on-error: true
-        run: |
-          for u in https://images.justwatch.com/poster/358171700/s166/img https://images.justwatch.com/poster/358171700/s276/img https://images.justwatch.com/poster/358171700/s332/img https://images.justwatch.com/poster/358171700/s592/img https://images.justwatch.com/backdrop/350243370/s640/img https://images.justwatch.com/backdrop/350243370/s1440/img https://images.metahub.space/poster/small/tt0816692/img https://images.metahub.space/poster/medium/tt0816692/img https://images.metahub.space/background/small/tt0816692/img https://images.metahub.space/background/medium/tt0816692/img; do
-            curl -s -o /tmp/i.bin -w "%{http_code} %{size_download}B %{content_type} $u\n" --max-time 20 "$u" | tee -a /tmp/out/cdn.log
-            python3 -c "
-import struct,sys
-d=open('/tmp/i.bin','rb').read()
-try:
-    from PIL import Image; im=Image.open('/tmp/i.bin'); print('   pixeis', im.size)
-except Exception as e: print('   sem imagem')" | tee -a /tmp/out/cdn.log
-          done
+        run: python3 depois/tools/ui-propria-test/sonda_cdn.py 2>&1 | tee /tmp/out/cdn.log
       - name: Guardar
         if: always()
         run: |
