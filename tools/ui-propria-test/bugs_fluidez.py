@@ -60,6 +60,14 @@ def sheet_reopen(b):
     pg.screenshot(path=f"{SHOTS}/janela-fontes-reaberta-{os.environ.get('TAG', 'x')}.png")
     rep(ok, "janela de fontes: fechar e voltar a abrir em 40 ms mantém a janela aberta", pg.locator("#fp-sheet").count()); ctx.close()
 
+def sheet_close_keys(b):
+    ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page()
+    pg.goto(BASE + "/ui/index.html#/detail/movie/tt0816692"); pg.wait_for_selector(".fp-d-play"); pg.wait_for_timeout(800)
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    rep(pg.locator("#fp-sheet").count() == 0, "janela de fontes: Esc fecha", pg.locator("#fp-sheet").count())
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row"); r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(400)
+    rep(pg.locator("#fp-sheet").count() == 0 and r is True and pg.evaluate("location.hash").startswith("#/detail"), "janela de fontes: o Voltar da app fecha só a janela (fica na ficha)", f"gfBack={r} hash={pg.evaluate('location.hash')}"); ctx.close()
+
 def back_restore(b):
     ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
     pg.goto(BASE + "/ui/index.html#/servico/netflix"); pg.wait_for_selector(".fp-genres > .fp-row", timeout=15000); pg.wait_for_timeout(1500)
@@ -93,7 +101,7 @@ def hover_prefetch(b):
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for f in (sheet_reopen, back_restore, dblclick, hover_prefetch, rapid_nav, width_sweep):
+        for f in (sheet_reopen, sheet_close_keys, back_restore, dblclick, hover_prefetch, rapid_nav, width_sweep):
             try: f(b)
             except Exception as e: rep(False, f.__name__ + " (excepção)", repr(e)[:200])
         b.close()

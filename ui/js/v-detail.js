@@ -266,6 +266,10 @@
             return wrap;
         }
 
+        // Esc e o botão Voltar da app fecham a janela de fontes (antes o Voltar saía da ficha com a janela aberta)
+        function onKey(e) { if (e.key === 'Escape' && sheet && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } }
+        document.addEventListener('keydown', onKey);
+        var closeFn = FP.closeSheet = function () { if (!sheet) return false; closeSheet(); return true; };
         draw();
         var offLib = FP.on('library', function () { if (!dead) redraw(); });
         FP.addons.meta(type, id).then(function (m) {
@@ -283,7 +287,7 @@
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {
             el: page,
-            destroy: function () { dead = true; offLib(); Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
+            destroy: function () { dead = true; offLib(); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
         };
     });
 })(window);

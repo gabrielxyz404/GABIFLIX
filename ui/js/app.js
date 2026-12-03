@@ -7,7 +7,7 @@
     // ?ui=off nesta página: volta à app anterior (fica guardado; ?ui=nova na raiz volta a ligar)
     if (/[?&]ui=off\b/.test(location.search)) { FP.ls.set('fp-ui', 'off'); location.replace('../' + location.hash); return; }
     // botão Voltar da app Android: fecha o menu aberto; senão responde 'none' e a app faz o Voltar normal da página
-    w.gfBack = function () { return FP.closeMenu && FP.closeMenu() ? true : 'none'; };
+    w.gfBack = function () { return (FP.closeMenu && FP.closeMenu()) || (FP.closeSheet && FP.closeSheet()) ? true : 'none'; };
     // antes do toque: ao pairar (rato), tocar ou focar (teclado) numa capa, a ficha vai a caminho (ficha, sinopse, serviços e imagem); a Pesquisa aquece o índice
     (function () {
         var timer = 0, saveData = !!(navigator.connection && navigator.connection.saveData);

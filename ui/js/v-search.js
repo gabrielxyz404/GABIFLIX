@@ -170,6 +170,7 @@
             if (sig === lastSig && body) return;
             lastSig = sig;
             if (!body) { body = el('div', 'fp-s-body'); root.appendChild(body); }
+            vis.stop(); vis = FP.visWatcher();   // os cartões antigos saem: o observador também
             body.replaceChildren();
             if (!items.length) {
                 if (data.loading || !data.total) {
