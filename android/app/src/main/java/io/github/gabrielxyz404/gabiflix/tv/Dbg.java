@@ -26,7 +26,23 @@ final class Dbg {
     }
 
     /** valor de teste do trailer (gfTrailerBase / gfTrailerHost / gfTrailerApi / gfTrailerNoExternal=1: não tenta a app do YouTube); "" quando não há */
-    static String trailer(Context c, String key) { try { return p(c).getString(key, ""); } catch (Exception e) { return ""; } }
+    static String trailer(Context c, String key) {
+        try {
+            String v = p(c).getString(key, "");
+            return seguro(key, v) ? v : "";
+        } catch (Exception e) { return ""; }
+    }
+
+    /** a app é pública: um extra vindo de fora só pode apontar para a máquina de teste do emulador ou para os servidores normais */
+    static boolean seguro(String key, String v) {
+        if (v == null || v.isEmpty()) return true;
+        if ("gfTrailerNoExternal".equals(key)) return "1".equals(v);
+        if (v.startsWith("http://10.0.2.2:") || v.startsWith("http://10.0.2.2/")) return true;
+        if ("gfTrailerApi".equals(key)) return "data:text/javascript,".equals(v);
+        return v.equals("https://www.youtube.com") || v.equals("https://www.youtube-nocookie.com")
+                || v.equals("https://www.youtube.com/") || v.equals("https://www.youtube-nocookie.com/")
+                || v.equals("https://gabrielxyz404.github.io/");
+    }
 
     /** "A", "B" ou "C" */
     static String botoes(Context c) { try { return p(c).getString("botoes", "A"); } catch (Exception e) { return "A"; } }
