@@ -1,0 +1,35 @@
+[    12s] sistema: {'sdk': '30', 'abi': 'x86', 'ram_kb': '1512528', 'heap': '192m', 'tamanho': 'Physical size: 1920x1080', 'densidade': 'Physical density: 320', 'cpus': '2'}
+[    12s] candidatos de teclas: [(0, '/dev/input/event1', 'AT Translated Set 2 keyboard'), (1, '/dev/input/event13', 'virtual-search')]
+[    12s] dispositivo de teclas: /dev/input/event1
+[    32s] nenhum dispositivo entregou teclas: a usar input keyevent (sem repetição)
+[    32s] == arranque frio e quente
+[    36s]   frio 0: 1309 ms, Início pronto 1312 ms
+[    45s]   quente 0: 599 ms, Início pronto 599 ms
+[    52s]   frio 1: 1421 ms, Início pronto 1422 ms
+[    60s]   quente 1: 534 ms, Início pronto 543 ms
+[    63s] == quadros: Início (serviços e Continuar a ver)
+[   102s] {'quadros': 149, 'lentos': 149, 'lentos_pct': 100.0, 'p50': 61.0, 'p90': 113.0, 'p95': 125.0, 'p99': 200.0, 'vsync_perdidos': 65.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 45.0, 'bitmaps_lentos': 4.0, 'desenho_lento': 149.0, 'prazo_perdido': 149.0}
+[   102s] == quadros: página do serviço (filas com a tecla segurada)
+[   161s] {'quadros': 361, 'lentos': 361, 'lentos_pct': 100.0, 'p50': 97.0, 'p90': 150.0, 'p95': 150.0, 'p99': 150.0, 'vsync_perdidos': 234.0, 'entrada_lenta': 5.0, 'thread_ui_lenta': 154.0, 'bitmaps_lentos': 23.0, 'desenho_lento': 356.0, 'prazo_perdido': 356.0}
+[   161s] == tempos: abrir a página de serviço e a ficha
+[   189s]   serviço 0: exibido 284 ms, 1ª imagem do destaque ?
+[   219s]   serviço 1: exibido 259 ms, 1ª imagem do destaque ?
+[   263s]   ficha 0: exibida 286 ms, meta pronta ? ms
+[   273s]   ficha 1: exibida 182 ms, meta pronta ? ms
+[   283s]   ficha 2: exibida 189 ms, meta pronta ? ms
+[   283s] == 50 fichas: memória e fugas
+[   322s] antes: {'pss_kb': 80455, 'java_kb': 10392, 'nativo_kb': 48888, 'graficos_kb': 0, 'views': 270, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   377s]   10 fichas
+[   399s] depois: {'pss_kb': 102796, 'java_kb': 13776, 'nativo_kb': 67452, 'graficos_kb': 0, 'views': 469, 'viewroots': 4, 'activities': 4, 'contextos': 11, 'assets': 8}
+[   399s] == overdraw
+[   459s] {'inicio': {'azul_1x': np.float64(29.39), 'verde_2x': np.float64(9.0), 'rosa_3x': np.float64(0.12), 'vermelho_4x': np.float64(51.78)}, 'servico': {'azul_1x': np.float64(9.86), 'verde_2x': np.float64(13.79), 'rosa_3x': np.float64(2.44), 'vermelho_4x': np.float64(73.44)}}
+[   459s] == D-pad: Início (serviços e Continuar a ver)
+[   523s] == D-pad: todas as filas da página do serviço
+[   566s]   fila 0: n=3 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[   589s]   fila 1: n=10 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[   612s]   fila 2: n=10 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[   617s] == D-pad: abas e grades (Filmes)
+[   699s] == D-pad: pesquisa
+[   753s] == D-pad: ficha, botões e painel de episódios
+[   856s] == capturas do aspeto
+[  1036s] fim; erros: [] ; fatais: 0

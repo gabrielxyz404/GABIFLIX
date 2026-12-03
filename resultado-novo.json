@@ -1,0 +1,366 @@
+{
+ "rotulo": "novo",
+ "inicio": {
+  "frio_ms": [
+   1363,
+   1231
+  ],
+  "frio_mediana": 1297.0,
+  "frio_pronto_ms": [
+   1367,
+   1233
+  ],
+  "frio_pronto_mediana": 1300.0,
+  "quente_ms": [
+   357,
+   420
+  ],
+  "quente_mediana": 388.5,
+  "quente_pronto_ms": [
+   357,
+   428
+  ],
+  "quente_pronto_mediana": 392.5
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 168,
+   "lentos": 168,
+   "lentos_pct": 100.0,
+   "p50": 65.0,
+   "p90": 105.0,
+   "p95": 109.0,
+   "p99": 150.0,
+   "vsync_perdidos": 80.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 57.0,
+   "bitmaps_lentos": 3.0,
+   "desenho_lento": 168.0,
+   "prazo_perdido": 168.0
+  },
+  "servico": {
+   "quadros": 341,
+   "lentos": 341,
+   "lentos_pct": 100.0,
+   "p50": 89.0,
+   "p90": 150.0,
+   "p95": 150.0,
+   "p99": 200.0,
+   "vsync_perdidos": 210.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 126.0,
+   "bitmaps_lentos": 27.0,
+   "desenho_lento": 341.0,
+   "prazo_perdido": 341.0
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [
+   339,
+   302
+  ],
+  "servico_exibido_mediana": 320.5,
+  "servico_imagem_ms": [],
+  "servico_imagem_mediana": null,
+  "ficha_exibida_ms": [
+   305,
+   206,
+   200
+  ],
+  "ficha_exibida_mediana": 206,
+  "ficha_meta_ms": [],
+  "ficha_meta_mediana": null
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 81283,
+   "java_kb": 12584,
+   "nativo_kb": 48688,
+   "graficos_kb": 0,
+   "views": 228,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 99054,
+   "java_kb": 13480,
+   "nativo_kb": 65556,
+   "graficos_kb": 0,
+   "views": 358,
+   "viewroots": 4,
+   "activities": 4,
+   "contextos": 11,
+   "assets": 8
+  },
+  "fichas": 12
+ },
+ "rede": {
+  "pedidos": 21,
+  "distintos": 21,
+  "repetidos": 0,
+  "mais_repetidos": []
+ },
+ "strict": {
+  "violacoes": 60,
+  "tipos": {
+   "android.os.strictmode.DiskReadViolation": 60
+  },
+  "onde": {
+   "tv.TvBase.onResume": 60
+  },
+  "fugas_activity": [],
+  "amostra": [
+   "StrictMode policy violation; ~duration=7 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=7 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=7 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=7 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=7 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=5 ms: android.os.strictmode.DiskReadViolation"
+  ]
+ },
+ "imagens": {
+  "backdrop": {
+   "n": 12,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "spot": {
+   "n": 12,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "poster": {
+   "n": 6,
+   "razao_media": 6.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  }
+ },
+ "overdraw": {
+  "inicio": {
+   "azul_1x": 29.39,
+   "verde_2x": 9.0,
+   "rosa_3x": 0.12,
+   "vermelho_4x": 51.78
+  },
+  "servico": {
+   "azul_1x": 9.86,
+   "verde_2x": 13.79,
+   "rosa_3x": 2.44,
+   "vermelho_4x": 73.44
+  }
+ },
+ "dpad": {
+  "inicio": {
+   "servicos_direita": {
+    "eventos": 0,
+    "pos": [],
+    "n": null
+   },
+   "servicos_foco_depois_de_esquerda": {
+    "texto": "Prime Video",
+    "bounds": "[463,596][669,798]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "continuar_entrada": {
+    "eventos": 1,
+    "n": 3,
+    "foco": "Richie Rich"
+   },
+   "continuar_direita": {
+    "pos": [
+     1,
+     2
+    ],
+    "n": 3
+   },
+   "continuar_segurado": {
+    "eventos": 2,
+    "pos_final": 0
+   },
+   "voltou_aos_servicos": "Prime Video",
+   "botoes_do_topo": "Perfil"
+  },
+  "netflix_inicio": [
+   {
+    "fila": 0,
+    "n": 3,
+    "toques": 7,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 3,
+    "eventos_toques": 7,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 1,
+    "eventos_volta": 1,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Richie Rich"
+   },
+   {
+    "fila": 1,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 2,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   }
+  ],
+  "grade": {
+   "foco_ao_entrar": {
+    "texto": "",
+    "bounds": "[312,566][540,910]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "eventos_entrada": 1,
+   "direita_9": {
+    "eventos": 5,
+    "pos": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "descer_segurado": {
+    "eventos": 5,
+    "pos_final": 41,
+    "n": 2000,
+    "fora": 0
+   },
+   "descer_ate_ao_fim": {
+    "eventos": 10,
+    "pos_final": 111,
+    "n": 2000
+   },
+   "foco_fim": {
+    "texto": "",
+    "bounds": "[1620,689][1848,1033]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "descer_para_linha_curta": {
+    "antes": 104,
+    "depois": 111,
+    "n": 2000
+   },
+   "subir_segurado": {
+    "eventos": 7,
+    "pos_final": 62
+   },
+   "foco_depois_de_subir": {
+    "texto": "",
+    "bounds": "[1620,553][1848,896]",
+    "classe": "android.widget.FrameLayout"
+   }
+  },
+  "pesquisa": {
+   "foco_ao_descer": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   },
+   "eventos_entrada": 0,
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "depois_direita_e_baixo": {
+    "pos": [],
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_no_fim": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   }
+  },
+  "ficha": {
+   "botoes": [
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "☰   Episódios ☰   Episódios",
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "botao_episodios": true,
+   "descer_nas_temporadas": [
+    "1.  Pilot When an unassuming h",
+    "2.  Cat's in the Bag... Walt a",
+    "3.  ...And the Bag's in the Ri",
+    "4.  Cancer Man Walter finally ",
+    "5.  Gray Matter Walter and Sky",
+    "6.  Crazy Handful of Nothin' T",
+    "7.  A No-Rough-Stuff-Type Deal",
+    "7.  A No-Rough-Stuff-Type Deal",
+    "7.  A No-Rough-Stuff-Type Deal"
+   ],
+   "foco_episodios_fim": {
+    "texto": "7.  A No-Rough-Stuff-Type Deal Walter accepts his new identity as a drug dealer. Elsewhere, Jesse decides to put his aunt's house on the market and Marie throws Skyler a baby shower.",
+    "bounds": "[588,756][1848,1020]",
+    "classe": "android.widget.LinearLayout"
+   },
+   "foco_depois_de_esquerda": {
+    "texto": "Temporada 1 Temporada 1",
+    "bounds": "[80,144][540,228]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_em_botao_escondido": [],
+   "depois_de_voltar": {
+    "texto": "☰   Episódios ☰   Episódios",
+    "bounds": "[96,646][856,733]",
+    "classe": "android.widget.TextView"
+   }
+  }
+ },
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ },
+ "teclas": "input keyevent"
+}
