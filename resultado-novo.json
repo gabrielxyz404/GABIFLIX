@@ -1,0 +1,557 @@
+{
+ "rotulo": "novo",
+ "inicio": {
+  "frio_ms": [
+   1061,
+   1057,
+   1061
+  ],
+  "frio_mediana": 1061,
+  "frio_pronto_ms": [
+   1062,
+   1059,
+   1062
+  ],
+  "frio_pronto_mediana": 1062,
+  "quente_ms": [
+   285,
+   293,
+   251
+  ],
+  "quente_mediana": 285,
+  "quente_pronto_ms": [
+   286,
+   303,
+   257
+  ],
+  "quente_pronto_mediana": 286
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 496,
+   "lentos": 496,
+   "lentos_pct": 100.0,
+   "p50": 57.0,
+   "p90": 85.0,
+   "p95": 89.0,
+   "p99": 117.0,
+   "vsync_perdidos": 241.0,
+   "entrada_lenta": 4.0,
+   "thread_ui_lenta": 159.0,
+   "bitmaps_lentos": 7.0,
+   "desenho_lento": 492.0,
+   "prazo_perdido": 492.0
+  },
+  "servico": {
+   "quadros": 721,
+   "lentos": 721,
+   "lentos_pct": 100.0,
+   "p50": 77.0,
+   "p90": 121.0,
+   "p95": 133.0,
+   "p99": 150.0,
+   "vsync_perdidos": 437.0,
+   "entrada_lenta": 5.0,
+   "thread_ui_lenta": 261.0,
+   "bitmaps_lentos": 36.0,
+   "desenho_lento": 715.0,
+   "prazo_perdido": 716.0
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [
+   252,
+   226,
+   245
+  ],
+  "servico_exibido_mediana": 245,
+  "servico_imagem_ms": [
+   376,
+   326,
+   337
+  ],
+  "servico_imagem_mediana": 337,
+  "ficha_exibida_ms": [
+   239,
+   168,
+   160,
+   147,
+   154
+  ],
+  "ficha_exibida_mediana": 160,
+  "ficha_meta_ms": [
+   318,
+   159,
+   238,
+   156,
+   157
+  ],
+  "ficha_meta_mediana": 159
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 78019,
+   "java_kb": 10512,
+   "nativo_kb": 49012,
+   "graficos_kb": 0,
+   "views": 228,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 107865,
+   "java_kb": 12960,
+   "nativo_kb": 74528,
+   "graficos_kb": 0,
+   "views": 362,
+   "viewroots": 4,
+   "activities": 4,
+   "contextos": 11,
+   "assets": 8
+  },
+  "fichas": 50
+ },
+ "rede": {
+  "pedidos": 21,
+  "distintos": 21,
+  "repetidos": 0,
+  "mais_repetidos": []
+ },
+ "strict": {
+  "violacoes": 0,
+  "tipos": {},
+  "onde": {},
+  "fugas_activity": [],
+  "amostra": []
+ },
+ "imagens": {
+  "backdrop": {
+   "n": 50,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "spot": {
+   "n": 50,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "poster": {
+   "n": 11,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  }
+ },
+ "overdraw": {
+  "inicio": {
+   "azul_1x": 29.39,
+   "verde_2x": 9.0,
+   "rosa_3x": 0.12,
+   "vermelho_4x": 51.78
+  },
+  "servico": {
+   "azul_1x": 13.47,
+   "verde_2x": 20.66,
+   "rosa_3x": 0.06,
+   "vermelho_4x": 65.45
+  }
+ },
+ "dpad": {
+  "inicio": {
+   "servicos_direita": {
+    "eventos": 0,
+    "pos": [],
+    "n": null
+   },
+   "servicos_foco_depois_de_esquerda": {
+    "texto": "Prime Video",
+    "bounds": "[463,596][669,798]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "continuar_entrada": {
+    "eventos": 1,
+    "n": 3,
+    "foco": "Richie Rich"
+   },
+   "continuar_direita": {
+    "pos": [
+     1,
+     2
+    ],
+    "n": 3
+   },
+   "continuar_segurado": {
+    "eventos": 2,
+    "pos_final": 0
+   },
+   "voltou_aos_servicos": "Prime Video",
+   "botoes_do_topo": "Perfil"
+  },
+  "netflix_inicio": [
+   {
+    "fila": 0,
+    "n": 3,
+    "toques": 7,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 3,
+    "eventos_toques": 7,
+    "eventos_segurada": 7,
+    "segurada_pos_final": 2,
+    "eventos_volta": 2,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Richie Rich"
+   },
+   {
+    "fila": 1,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 2,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 3,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 7,
+    "eventos_volta": 6,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 4,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 8,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 5,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 6,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 7,
+    "estado": "a tecla para baixo não mudou de fila (controle preso)",
+    "foco": {
+     "texto": "3",
+     "bounds": "[694,626][1030,972]",
+     "classe": "android.widget.FrameLayout"
+    }
+   }
+  ],
+  "disney_inicio": [
+   {
+    "fila": 0,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 1,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 7,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 2,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 3,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 4,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 5,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 6,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 7,
+    "estado": "a tecla para baixo não mudou de fila (controle preso)",
+    "foco": {
+     "texto": "",
+     "bounds": "[763,626][1001,972]",
+     "classe": "android.widget.FrameLayout"
+    }
+   }
+  ],
+  "grade": {
+   "foco_ao_entrar": {
+    "texto": "",
+    "bounds": "[312,566][540,910]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "eventos_entrada": 1,
+   "direita_9": {
+    "eventos": 5,
+    "pos": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "descer_segurado": {
+    "eventos": 7,
+    "pos_final": 55,
+    "n": 2000,
+    "fora": 0
+   },
+   "descer_ate_ao_fim": {
+    "eventos": 34,
+    "pos_final": 293,
+    "n": 2000
+   },
+   "foco_fim": {
+    "texto": "",
+    "bounds": "[1620,689][1848,1033]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "descer_para_linha_curta": {
+    "antes": 286,
+    "depois": 293,
+    "n": 2000
+   },
+   "subir_segurado": {
+    "eventos": 7,
+    "pos_final": 244
+   },
+   "foco_depois_de_subir": {
+    "texto": "",
+    "bounds": "[1620,553][1848,896]",
+    "classe": "android.widget.FrameLayout"
+   }
+  },
+  "pesquisa": {
+   "foco_ao_descer": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   },
+   "eventos_entrada": 0,
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "depois_direita_e_baixo": {
+    "pos": [],
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_no_fim": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   }
+  },
+  "ficha": {
+   "botoes": [
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "☰   Episódios ☰   Episódios",
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "botao_episodios": true,
+   "descer_nas_temporadas": [
+    "Temporada 1 Temporada 1",
+    "Temporada 2 Temporada 2",
+    "Temporada 3 Temporada 3",
+    "Temporada 4 Temporada 4",
+    "Temporada 5 Temporada 5",
+    "3.  Hazard Pay Walt and Jesse ",
+    "4.  Fifty-One Walt celebrates ",
+    "5.  Dead Freight Walt's team m",
+    "6.  Buyout Walt, Jesse, and Mi"
+   ],
+   "foco_episodios_fim": {
+    "texto": "11.  Confessions Jesse decides to make a change, while Walt and Skyler try to deal with an unexpected demand.",
+    "bounds": "[588,756][1848,1020]",
+    "classe": "android.widget.LinearLayout"
+   },
+   "foco_depois_de_esquerda": {
+    "texto": "Temporada 1 Temporada 1",
+    "bounds": "[80,144][540,228]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_em_botao_escondido": [],
+   "depois_de_voltar": {
+    "texto": "☰   Episódios ☰   Episódios",
+    "bounds": "[96,646][856,733]",
+    "classe": "android.widget.TextView"
+   }
+  }
+ },
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ },
+ "teclas": "input keyevent"
+}

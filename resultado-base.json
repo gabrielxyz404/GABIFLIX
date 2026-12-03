@@ -1,0 +1,576 @@
+{
+ "rotulo": "base",
+ "inicio": {
+  "frio_ms": [
+   1529,
+   1565,
+   1174
+  ],
+  "frio_mediana": 1529,
+  "frio_pronto_ms": [
+   1530,
+   1566,
+   1179
+  ],
+  "frio_pronto_mediana": 1530,
+  "quente_ms": [
+   356,
+   255,
+   326
+  ],
+  "quente_mediana": 326,
+  "quente_pronto_ms": [
+   356,
+   276,
+   326
+  ],
+  "quente_pronto_mediana": 326
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 463,
+   "lentos": 463,
+   "lentos_pct": 100.0,
+   "p50": 57.0,
+   "p90": 85.0,
+   "p95": 93.0,
+   "p99": 121.0,
+   "vsync_perdidos": 218.0,
+   "entrada_lenta": 4.0,
+   "thread_ui_lenta": 143.0,
+   "bitmaps_lentos": 7.0,
+   "desenho_lento": 459.0,
+   "prazo_perdido": 459.0
+  },
+  "servico": {
+   "quadros": 722,
+   "lentos": 718,
+   "lentos_pct": 99.45,
+   "p50": 77.0,
+   "p90": 117.0,
+   "p95": 133.0,
+   "p99": 150.0,
+   "vsync_perdidos": 426.0,
+   "entrada_lenta": 33.0,
+   "thread_ui_lenta": 289.0,
+   "bitmaps_lentos": 22.0,
+   "desenho_lento": 689.0,
+   "prazo_perdido": 689.0
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [
+   224,
+   248,
+   214
+  ],
+  "servico_exibido_mediana": 224,
+  "servico_imagem_ms": [
+   310,
+   332,
+   331
+  ],
+  "servico_imagem_mediana": 331,
+  "ficha_exibida_ms": [
+   280,
+   168,
+   143,
+   123,
+   197
+  ],
+  "ficha_exibida_mediana": 168,
+  "ficha_meta_ms": [
+   364,
+   171,
+   148,
+   252,
+   265
+  ],
+  "ficha_meta_mediana": 252
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 78962,
+   "java_kb": 9456,
+   "nativo_kb": 49076,
+   "graficos_kb": 0,
+   "views": 309,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 116042,
+   "java_kb": 14096,
+   "nativo_kb": 78216,
+   "graficos_kb": 0,
+   "views": 512,
+   "viewroots": 4,
+   "activities": 4,
+   "contextos": 11,
+   "assets": 8
+  },
+  "fichas": 50
+ },
+ "rede": {
+  "pedidos": 21,
+  "distintos": 21,
+  "repetidos": 0,
+  "mais_repetidos": []
+ },
+ "strict": {
+  "violacoes": 250,
+  "tipos": {
+   "android.os.strictmode.DiskReadViolation": 250
+  },
+  "onde": {
+   "tv.TvBase.onResume": 250
+  },
+  "fugas_activity": [],
+  "amostra": [
+   "StrictMode policy violation; ~duration=3 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=3 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=3 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=3 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=3 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=27 ms: android.os.strictmode.DiskReadViolation"
+  ]
+ },
+ "imagens": {
+  "poster": {
+   "n": 13,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  }
+ },
+ "overdraw": {
+  "inicio": {
+   "azul_1x": 29.39,
+   "verde_2x": 9.0,
+   "rosa_3x": 0.12,
+   "vermelho_4x": 51.78
+  },
+  "servico": {
+   "azul_1x": 9.86,
+   "verde_2x": 13.79,
+   "rosa_3x": 2.44,
+   "vermelho_4x": 73.44
+  }
+ },
+ "dpad": {
+  "inicio": {
+   "servicos_direita": {
+    "eventos": 0,
+    "pos": [],
+    "n": null
+   },
+   "servicos_foco_depois_de_esquerda": {
+    "texto": "Prime Video",
+    "bounds": "[463,596][669,798]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "continuar_entrada": {
+    "eventos": 1,
+    "n": 3,
+    "foco": "Richie Rich  Richie Rich"
+   },
+   "continuar_direita": {
+    "pos": [
+     1,
+     2
+    ],
+    "n": 3
+   },
+   "continuar_segurado": {
+    "eventos": 2,
+    "pos_final": 0
+   },
+   "voltou_aos_servicos": "Prime Video",
+   "botoes_do_topo": "Perfil"
+  },
+  "netflix_inicio": [
+   {
+    "fila": 0,
+    "n": 3,
+    "toques": 7,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 3,
+    "eventos_toques": 7,
+    "eventos_segurada": 7,
+    "segurada_pos_final": 2,
+    "eventos_volta": 2,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Richie Rich  Richie Rich"
+   },
+   {
+    "fila": 1,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1 Gigantes de Aço"
+   },
+   {
+    "fila": 2,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1 Trinity"
+   },
+   {
+    "fila": 3,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 7,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Quasímodo: A Alma de Paris"
+   },
+   {
+    "fila": 4,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "From - A Origem do Mal"
+   },
+   {
+    "fila": 5,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Ninguém é de Ninguém"
+   },
+   {
+    "fila": 6,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Os Donos do Jogo"
+   },
+   {
+    "fila": 7,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 1,
+    "eventos_volta": 1,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1 Homem-Aranha: Um Novo Dia"
+   },
+   {
+    "fila": 8,
+    "estado": "a tecla para baixo não mudou de fila (controle preso)",
+    "foco": {
+     "texto": "2 O Corpo",
+     "bounds": "[366,626][702,972]",
+     "classe": "android.widget.FrameLayout"
+    }
+   }
+  ],
+  "disney_inicio": [
+   {
+    "fila": 0,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1 Entrando numa Fria Maior Ainda com a F"
+   },
+   {
+    "fila": 1,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 7,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Entrando numa Fria"
+   },
+   {
+    "fila": 2,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "VisionQuest"
+   },
+   {
+    "fila": 3,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Authentic Games: No Império Desconectado"
+   },
+   {
+    "fila": 4,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "IC - Investigação Criminal"
+   },
+   {
+    "fila": 5,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 6,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Zootopia 2"
+   },
+   {
+    "fila": 6,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 8,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Divertida Mente"
+   },
+   {
+    "fila": 7,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "O Justiceiro: Uma Última Morte"
+   }
+  ],
+  "grade": {
+   "foco_ao_entrar": {
+    "texto": "Homem-Aranha: Um Novo Dia",
+    "bounds": "[312,566][540,910]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "eventos_entrada": 1,
+   "direita_9": {
+    "eventos": 5,
+    "pos": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "descer_segurado": {
+    "eventos": 6,
+    "pos_final": 48,
+    "n": 2000,
+    "fora": 0
+   },
+   "descer_ate_ao_fim": {
+    "eventos": 40,
+    "pos_final": 328,
+    "n": 2000
+   },
+   "foco_fim": {
+    "texto": "Sonic 3: O Filme",
+    "bounds": "[1620,689][1848,1033]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "descer_para_linha_curta": {
+    "antes": 321,
+    "depois": 328,
+    "n": 2000
+   },
+   "subir_segurado": {
+    "eventos": 7,
+    "pos_final": 279
+   },
+   "foco_depois_de_subir": {
+    "texto": "Beetlejuice: Os Fantasmas Divertem-se",
+    "bounds": "[1620,553][1848,896]",
+    "classe": "android.widget.FrameLayout"
+   }
+  },
+  "pesquisa": {
+   "foco_ao_descer": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   },
+   "eventos_entrada": 0,
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "depois_direita_e_baixo": {
+    "pos": [],
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_no_fim": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   }
+  },
+  "ficha": {
+   "botoes": [
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "☰   Episódios ☰   Episódios",
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "botao_episodios": true,
+   "descer_nas_temporadas": [
+    "Temporada 1 Temporada 1",
+    "Temporada 2 Temporada 2",
+    "Temporada 3 Temporada 3",
+    "Temporada 4 Temporada 4",
+    "Temporada 5 Temporada 5",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "☰   Episódios ☰   Episódios",
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "foco_episodios_fim": {
+    "texto": "11.  Confessions Jesse decides to make a change, while Walt and Skyler try to deal with an unexpected demand.",
+    "bounds": "[588,756][1848,1020]",
+    "classe": "android.widget.LinearLayout"
+   },
+   "foco_depois_de_esquerda": {
+    "texto": "Temporada 1 Temporada 1",
+    "bounds": "[80,144][540,228]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_em_botao_escondido": [
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "depois_de_voltar": {
+    "texto": "☰   Episódios ☰   Episódios",
+    "bounds": "[96,646][856,733]",
+    "classe": "android.widget.TextView"
+   }
+  }
+ },
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ },
+ "teclas": "input keyevent"
+}
