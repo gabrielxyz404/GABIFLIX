@@ -5,7 +5,6 @@ import android.graphics.drawable.Drawable;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.GlideBuilder;
-import com.bumptech.glide.Priority;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DecodeFormat;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
@@ -50,7 +49,7 @@ final class TvImages {
         return lg;
     }
 
-    /** a imagem do banner no tamanho exato do cartão aberto (sem decodificar a mais), em memória e em disco */
+    /** a imagem larga (fundo da página do serviço) no tamanho exato em que se vê (sem decodificar a mais), em memória e em disco */
     static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx) {
         return Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop();
@@ -59,12 +58,5 @@ final class TvImages {
     /** o logo do título no tamanho exato da caixa (mesma chave para mostrar e para pré-carregar) */
     static RequestBuilder<Drawable> logo(Context c, String url, int wPx, int hPx) {
         return Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(wPx, hPx).fitCenter().dontAnimate();
-    }
-
-    /** baixa já (prioridade baixa) o fundo do título para o banner abrir sem espera */
-    static void preloadBanner(Context c, JSONObject m, int wPx, int hPx) {
-        String u = backdropUrl(m);
-        if (u.isEmpty()) return;
-        banner(c.getApplicationContext(), u, wPx, hPx).priority(Priority.LOW).preload(wPx, hPx);
     }
 }

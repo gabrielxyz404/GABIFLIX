@@ -43,7 +43,7 @@ final class TvSheet {
         ImageView img = new ImageView(a);
         img.setScaleType(ImageView.ScaleType.CENTER_CROP);
         pf.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        Ui.image(img, poster);
+        Ui.imageSized(img, poster, Ui.dp(a, 120), Ui.dp(a, 180), "sheet");
         card.addView(pf, new LinearLayout.LayoutParams(Ui.dp(a, 120), Ui.dp(a, 180)));
         card.addView(Ui.space(a, 24, 1));
 

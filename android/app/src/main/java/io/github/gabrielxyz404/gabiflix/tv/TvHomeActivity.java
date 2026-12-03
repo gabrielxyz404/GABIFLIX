@@ -43,6 +43,7 @@ public class TvHomeActivity extends TvBase {
     private String heroImageUrl = "";
     private int heroPos = 0;              // serviço cujo destaque está na tela (roda sozinho; com o foco num serviço, mostra esse)
     private LinearLayout dots;            // pontos do destaque (um por serviço)
+    private int dotOn = -1;               // qual ponto está aceso
     private LinearLayout contBox;         // "Continuar a ver" (só com histórico)
     private RecyclerView contList;
     private PosterAdapter contAdapter;
@@ -251,7 +252,10 @@ public class TvHomeActivity extends TvBase {
         contList = PosterAdapter.list(this);
         contList.setClipChildren(false);
         contList.setPadding(Ui.dp(this, 41), 0, Ui.dp(this, 41), 0);
-        contList.setLayoutManager(new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL));
+        PosterAdapter.Linear clm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
+        clm.extraPx = Ui.dp(this, 320);
+        contList.setLayoutManager(clm);
+        contList.setItemViewCacheSize(4);
         contAdapter = new PosterAdapter(150, 84); // largo (16:9): a imagem de fundo do título
         contAdapter.progress = true;
         contAdapter.opener = this::openContinue;
@@ -287,19 +291,19 @@ public class TvHomeActivity extends TvBase {
 
     /** baixa já os dados do Início de cada catálogo (ao entrar, abre na hora) e o título em destaque de cada serviço */
     private void prefetch() {
-        Net.async(() -> {
-            for (Services.Service s : Services.ALL) {
+        // o serviço da frente primeiro (é o que está no destaque) e os outros ao mesmo tempo, em vez de um depois do outro numa só thread
+        java.util.List<Services.Service> order = new java.util.ArrayList<>(Services.ALL);
+        for (Services.Service s : order) {
+            Net.async(() -> {
                 try {
                     if (s.id.equals("cinemateca")) { Stremio.data("cine-cinemas"); Stremio.data("cine-classicos"); }
                     else Stremio.data(s.id + "-home");
                     if (s.id.equals("netflix")) { Stremio.data("netflix-top10-br-series"); Stremio.data("netflix-top10-br-movie"); }
                     features.put(s.id, loadFeature(s));
                 } catch (Exception ignored) {}
-                final int idx = Services.ALL.indexOf(s);
-                Net.MAIN.post(() -> { if (!isFinishing() && idx == heroPos) showHero(idx, false); });
-            }
-            return true;
-        }, (ok, e) -> {});
+                return Services.ALL.indexOf(s);
+            }, (idx, e) -> { if (idx != null && !isFinishing() && idx == heroPos) showHero(idx, false); });
+        }
     }
 
     /** o primeiro título em alta do serviço, com a sinopse em português */
@@ -329,12 +333,17 @@ public class TvHomeActivity extends TvBase {
     /** mostra o destaque do serviço (o texto já; a imagem só depois de o foco parar um instante) */
     private void showHero(int pos, boolean now) {
         heroPos = pos;
-        for (int i = 0; i < dots.getChildCount(); i++) {
-            View d = dots.getChildAt(i);
-            d.setBackground(Ui.round(i == pos ? 0xFFFFFFFF : 0x59FFFFFF, Ui.dp(this, 3)));
-            ViewGroup.LayoutParams dl = d.getLayoutParams();
-            int w = Ui.dp(this, i == pos ? 16 : 5);
-            if (dl.width != w) { dl.width = w; d.setLayoutParams(dl); }
+        if (dotOn != pos) { // só os dois pontos que mudam (o que sai e o que entra), não os 9 a cada troca de serviço
+            int before = dotOn;
+            dotOn = pos;
+            for (int i = 0; i < dots.getChildCount(); i++) {
+                if (before >= 0 && i != before && i != pos) continue;
+                View d = dots.getChildAt(i);
+                d.setBackground(Ui.round(i == pos ? 0xFFFFFFFF : 0x59FFFFFF, Ui.dp(this, 3)));
+                ViewGroup.LayoutParams dl = d.getLayoutParams();
+                int w = Ui.dp(this, i == pos ? 16 : 5);
+                if (dl.width != w) { dl.width = w; d.setLayoutParams(dl); }
+            }
         }
         Services.Service s = Services.ALL.get(pos);
         int[] look = look(s.id);
@@ -673,10 +682,15 @@ public class TvHomeActivity extends TvBase {
     private void focusCard(int pos, int tries) {
         list.post(() -> {
             RecyclerView.ViewHolder h = list.findViewHolderForAdapterPosition(pos);
-            if (h != null) h.itemView.requestFocus();
+            if (h != null) {
+                h.itemView.requestFocus();
+                if (!drawn) { drawn = true; reportFullyDrawn(); }   // o Início já se pode usar: o foco está num serviço
+            }
             else if (tries < 10) list.postDelayed(() -> focusCard(pos, tries + 1), 30);
         });
     }
+
+    private boolean drawn;
 
     private final class Cards extends RecyclerView.Adapter<Cards.CH> {
         final class CH extends RecyclerView.ViewHolder {
@@ -748,20 +762,32 @@ public class TvHomeActivity extends TvBase {
         @Override public int getItemCount() { return N; }
     }
 
+    private static final android.util.SparseArray<android.graphics.Typeface> FONTS = new android.util.SparseArray<>();
+    private static final android.util.SparseArray<String> FONT_VARIATIONS = new android.util.SparseArray<>();
+
     /** aplica a fonte Outfit com o peso pedido (a fonte é variável: o peso vai por "wght") */
     static void outfit(TextView t, int weight) {
         t.setTypeface(font(t.getContext(), weight));
-        if (android.os.Build.VERSION.SDK_INT >= 26) t.setFontVariationSettings("'wght' " + weight);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            String v = FONT_VARIATIONS.get(weight);
+            if (v == null) { v = "'wght' " + weight; FONT_VARIATIONS.put(weight, v); }
+            t.setFontVariationSettings(v);
+        }
     }
 
-    /** fonte moderna (Outfit, a mesma do celular) */
+    /** fonte moderna (Outfit, a mesma do celular); cada peso é criado uma vez (antes cada texto de cada cartão lia e criava a fonte de novo) */
     static android.graphics.Typeface font(Context c, int weight) {
+        android.graphics.Typeface cached = FONTS.get(weight);
+        if (cached != null) return cached;
+        android.graphics.Typeface made;
         try {
             android.graphics.Typeface t = androidx.core.content.res.ResourcesCompat.getFont(c, io.github.gabrielxyz404.gabiflix.R.font.outfit);
             if (t == null) return android.graphics.Typeface.DEFAULT_BOLD;
-            if (android.os.Build.VERSION.SDK_INT >= 28) return android.graphics.Typeface.create(t, weight, false);
-            return android.graphics.Typeface.create(t, weight >= 700 ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            if (android.os.Build.VERSION.SDK_INT >= 28) made = android.graphics.Typeface.create(t, weight, false);
+            else made = android.graphics.Typeface.create(t, weight >= 700 ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         } catch (Exception e) { return weight >= 700 ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT; }
+        FONTS.put(weight, made);
+        return made;
     }
 
     private void onAccount() {

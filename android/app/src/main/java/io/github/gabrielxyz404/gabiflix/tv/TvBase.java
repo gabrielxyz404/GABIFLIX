@@ -54,6 +54,7 @@ public abstract class TvBase extends Activity {
         TvImages.init(getApplicationContext());
         Net.init(getApplicationContext());
         Dbg.apply(getApplicationContext(), getIntent());
+        TvPerf.init(getIntent());
         getWindow().getDecorView().setBackgroundColor(Ui.BG);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }

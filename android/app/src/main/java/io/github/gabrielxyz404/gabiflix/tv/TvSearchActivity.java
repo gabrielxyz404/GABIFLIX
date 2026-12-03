@@ -78,6 +78,8 @@ public class TvSearchActivity extends TvBase {
         grid.setPadding(0, 0, 0, Ui.dp(this, 30));
         grid.setLayoutManager(new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, 28)));
         adapter = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
+        grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, 28) * 2);
+        grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
         grid.setAdapter(adapter);
         box.addView(grid);
         root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -135,6 +137,15 @@ public class TvSearchActivity extends TvBase {
         resumedOnce = true;
     }
 
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) {
+            android.view.View f = getCurrentFocus();
+            if (f != null && f != input && PosterAdapter.gridDown(grid, f)) return true;   // última linha mais curta: vai ao último título
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     private void hideKeyboard() {
         InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (im != null) im.hideSoftInputFromWindow(input.getWindowToken(), 0);
@@ -156,8 +167,12 @@ public class TvSearchActivity extends TvBase {
             return LocalSearch.merge(local, Stremio.search(q));
         }, (list, err) -> {
             if (my != seq) return;
+            if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local
+                status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifique a internet.");
+                return;
+            }
             adapter.set(list);
-            status.setText(list == null || list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");
+            status.setText(list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");
         });
     }
 

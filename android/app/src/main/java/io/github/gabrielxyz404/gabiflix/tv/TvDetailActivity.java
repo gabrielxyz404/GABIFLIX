@@ -38,6 +38,7 @@ public class TvDetailActivity extends TvBase {
     private TextView title, info, desc, playBtn, episodesBtn, trailerBtn, listBtn, removeBtn, status;
     private ImageView backdrop, logo;
     private TextView where;
+    private LinearLayout col;   // os botões da página (ficam fora do alcance do controle enquanto o painel de episódios está aberto)
     private final TreeMap<Integer, List<JSONObject>> seasons = new TreeMap<>();
     private boolean full, autoDone, faded;
 
@@ -64,7 +65,7 @@ public class TvDetailActivity extends TvBase {
         bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
         root.addView(bottom, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 220), Gravity.BOTTOM));
 
-        LinearLayout col = new LinearLayout(this);
+        col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_VERTICAL);
         col.setPadding(Ui.dp(this, 48), Ui.dp(this, 30), 0, Ui.dp(this, 30));
@@ -125,10 +126,16 @@ public class TvDetailActivity extends TvBase {
         root.addView(where, wl);
         root.addView(buildPanel(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
-        Ui.image(backdrop, meta.optString("background", ""));
+        backdropImage();
         focusLater(playBtn);
         load();
         loadWhere();
+    }
+
+    /** o fundo no tamanho do ecrã (nunca descodificado maior do que se vê) */
+    private void backdropImage() {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        Ui.imageSized(backdrop, meta.optString("background", ""), dm.widthPixels, dm.heightPixels, "backdrop");
     }
 
     // ---------- botões no estilo da Netflix ----------
@@ -267,7 +274,7 @@ public class TvDetailActivity extends TvBase {
         info.setText(TextUtils.join("  •  ", parts));
         desc.setText(meta.optString("gfDesc", meta.optString("description", "")));
         if (!faded) { faded = true; fadeIn(info); fadeIn(desc); }
-        if (backdrop.getDrawable() == null) Ui.image(backdrop, meta.optString("background", ""));
+        if (backdrop.getDrawable() == null) backdropImage();
 
         JSONArray vids = meta.optJSONArray("videos");
         if ("series".equals(meta.optString("type")) && vids != null && vids.length() > 0) {
@@ -352,7 +359,7 @@ public class TvDetailActivity extends TvBase {
     }
 
     @Override
-    protected void onProgressSaved() { if (full) { updateButtons(); epAdapter.notifyDataSetChanged(); } }
+    protected void onProgressSaved() { if (full) { updateButtons(); if (panel != null && panel.getVisibility() == View.VISIBLE) epAdapter.notifyDataSetChanged(); } }
 
     private void toggleList() {
         if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
@@ -406,6 +413,8 @@ public class TvDetailActivity extends TvBase {
         elm.smooth = true;
         episodes.setLayoutManager(elm);
         episodes.setPadding(0, 0, 0, Ui.dp(this, 30));
+        episodes.setItemViewCacheSize(6);
+        elm.extraPx = Ui.dp(this, 260);
         episodes.setAdapter(epAdapter);
         row.addView(episodes, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         panel.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -449,6 +458,7 @@ public class TvDetailActivity extends TvBase {
         int s = v != null ? v.optInt("season") : firstSeason();
         if (!seasons.containsKey(s)) s = firstSeason();
         showSeason(s);
+        col.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);   // com o painel aberto, as setas não podem ir parar aos botões escondidos por baixo dele
         panel.setVisibility(View.VISIBLE);
         int at = 0;
         List<JSONObject> l = seasons.get(s);
@@ -463,6 +473,7 @@ public class TvDetailActivity extends TvBase {
 
     private void closePanel() {
         panel.setVisibility(View.GONE);
+        col.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         episodesBtn.requestFocus();
     }
 
@@ -510,6 +521,7 @@ public class TvDetailActivity extends TvBase {
 
     private final class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EH> {
         final List<JSONObject> items = new ArrayList<>();
+        final int thumbW = Ui.dp(TvDetailActivity.this, 200), thumbH = Ui.dp(TvDetailActivity.this, 112);
         void set(List<JSONObject> l) { items.clear(); items.addAll(l); notifyDataSetChanged(); }
 
         final class EH extends RecyclerView.ViewHolder {
@@ -584,7 +596,7 @@ public class TvDetailActivity extends TvBase {
             String name = v.optString("name", v.optString("title", ""));
             h.name.setText(v.optInt("episode") + ".  " + (name.isEmpty() ? "Episódio " + v.optInt("episode") : name));
             h.overview.setText(v.optString("overview", v.optString("description", "")));
-            Ui.image(h.img, v.optString("thumbnail", ""));
+            Ui.imageSized(h.img, v.optString("thumbnail", ""), thumbW, thumbH, "episodio");
             String id = meta.optString("id");
             String resume = Stremio.resumeVideo(TvDetailActivity.this, id);
             long off = v.optString("id").equals(resume) ? Stremio.resumeFor(TvDetailActivity.this, id, resume) : 0;
@@ -601,6 +613,8 @@ public class TvDetailActivity extends TvBase {
                 h.fill.setLayoutParams(lp);
             }
         }
+
+        @Override public void onViewRecycled(@NonNull EH h) { com.bumptech.glide.Glide.with(h.img.getContext()).clear(h.img); }
 
         @Override public int getItemCount() { return items.size(); }
     }

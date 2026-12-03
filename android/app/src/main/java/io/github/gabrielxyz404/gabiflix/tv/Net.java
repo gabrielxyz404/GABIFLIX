@@ -46,9 +46,30 @@ final class Net {
      * enquanto 80 respostas pequenas deixavam espaço de sobra). Cada caractere conta 2 bytes; teto de 6 MB.
      */
     static final int CACHE_BYTES = 6 * 1024 * 1024;
-    private static final LruCache<String, String> CACHE = new LruCache<String, String>(CACHE_BYTES) {
-        @Override protected int sizeOf(String key, String value) { return 2 * (key.length() + value.length()); }
+    /** quanto tempo uma resposta em memória vale (os endereços dos catálogos já levam a hora/o dia no próprio texto; isto cobre as fichas do Cinemeta) */
+    static final long TTL_MS = 30 * 60 * 1000L;
+
+    /** resposta guardada com a hora a que chegou */
+    private static final class Entry {
+        final String body; final long at;
+        Entry(String body, long at) { this.body = body; this.at = at; }
+    }
+
+    private static final LruCache<String, Entry> CACHE = new LruCache<String, Entry>(CACHE_BYTES) {
+        @Override protected int sizeOf(String key, Entry value) { return 2 * (key.length() + value.body.length()); }
     };
+
+    /** pedido em curso: quem pede o mesmo endereço enquanto ele corre espera por este em vez de baixar de novo */
+    private static final class Flight {
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        volatile String body;
+        volatile IOException error;
+    }
+    private static final java.util.concurrent.ConcurrentHashMap<String, Flight> FLIGHTS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** quantos pedidos de rede de verdade (não vindos da memória nem de outro pedido em curso) já se fizeram: para as medições */
+    private static final AtomicInteger NETWORK_CALLS = new AtomicInteger(), JOINED = new AtomicInteger();
+    static int networkCalls() { return NETWORK_CALLS.get(); }
+    static int joinedCalls() { return JOINED.get(); }
 
     /**
      * Cache de disco do HttpURLConnection (20 MB): respeita o ETag e o Cache-Control do GitHub Pages, então os catálogos que não mudaram voltam com
@@ -84,13 +105,36 @@ final class Net {
 
     static void clearCache() { CACHE.evictAll(); }
 
-    /** GET com memória: o mesmo endereço não é baixado duas vezes enquanto o app está aberto */
+    /** GET com memória: o mesmo endereço não é baixado duas vezes enquanto o app está aberto (nem ao mesmo tempo: o segundo pedido espera o primeiro) */
     static String getCached(String url) throws IOException {
-        String c = CACHE.get(url);
-        if (c != null) return c;
-        String s = get(url);
-        CACHE.put(url, s);
-        return s;
+        return getCached(url, TTL_MS);
+    }
+
+    static String getCached(String url, long ttlMs) throws IOException {
+        Entry c = CACHE.get(url);
+        if (c != null && System.currentTimeMillis() - c.at <= ttlMs) return c.body;
+        Flight mine = new Flight();
+        Flight other = FLIGHTS.putIfAbsent(url, mine);
+        if (other != null) {
+            JOINED.incrementAndGet();
+            try { other.done.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException("interrompido"); }
+            if (other.error != null) throw other.error;
+            if (other.body != null) return other.body;
+            return get(url);
+        }
+        try {
+            NETWORK_CALLS.incrementAndGet();
+            String s = get(url);
+            CACHE.put(url, new Entry(s, System.currentTimeMillis()));
+            mine.body = s;
+            return s;
+        } catch (IOException e) {
+            mine.error = e;
+            throw e;
+        } finally {
+            FLIGHTS.remove(url);
+            mine.done.countDown();
+        }
     }
 
     static String get(String url) throws IOException {
@@ -102,6 +146,7 @@ final class Net {
     }
 
     private static String request(String url, String body, int timeout) throws IOException {
+        if (TvPerf.on) TvPerf.net(body != null ? "post" : "get", url);
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(timeout);
         c.setReadTimeout(timeout);

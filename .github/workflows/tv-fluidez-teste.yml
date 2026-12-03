@@ -1,0 +1,130 @@
+name: TV fluidez - medições antes/depois no emulador (sem publicar)
+
+# Auditoria de fluidez e navegação da TV: a versão BASE (a main de antes das mudanças, com marcadores de medição) e a NOVA correm uma a seguir à outra
+# no mesmo emulador Android TV 1080p com pouca RAM (1,5 GB, 2 núcleos, heap de 256 MB, perto do Fire TV Stick 4K Max): arranque frio/quente, quadros lentos com a
+# tecla segurada, abrir a página de serviço e a ficha, memória e fugas depois de 50 fichas, overdraw, StrictMode, pedidos repetidos, tamanho das imagens,
+# provas do D-pad em todas as filas e capturas do aspeto (diferença de pixéis).
+# NÃO publica o app: só corre em push para tv-fluidez-run-** (com "rapido" no nome a prova é curta; com "so-novo" só mede a nova). Resultados no branch tv-fluidez-out-<rotulo>.
+on:
+  push:
+    branches: ['tv-fluidez-run-**']
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: e5ed957e11d4962c6ebc1a9fdd293ef6eef1a6c9
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        if: ${{ !contains(github.ref_name, 'so-novo') }}
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM
+        run: |
+          set -o pipefail
+          gradle -p novo/android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log | tail -30
+      - name: APK novo (x86 / x86_64)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          mkdir -p apks
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tee build-novo.log | tail -40
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+      - name: APK base com marcadores de medição
+        if: ${{ !contains(github.ref_name, 'so-novo') }}
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          python3 novo/tools/tv-fluidez-teste/gancho_base.py base
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+          ls -la apks
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" jvm.log build-novo.log build-base.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+  tv:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Python para a comparação
+        run: pip install pillow numpy
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV com pouca RAM (tentativa 1)
+        id: emu1
+        continue-on-error: true
+        timeout-minutes: 75
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash novo/tools/tv-fluidez-teste/rodar.sh ${{ github.ref_name }}
+      - name: Emulador de TV com pouca RAM (tentativa 2, se a 1 não correu)
+        if: steps.emu1.outcome == 'failure' && !hashFiles('out/resultado-novo.json')
+        timeout-minutes: 75
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash novo/tools/tv-fluidez-teste/rodar.sh ${{ github.ref_name }}
+      - name: Comparação
+        if: always() && hashFiles('out/resultado-novo.json') != '' && hashFiles('out/resultado-base.json') != ''
+        run: |
+          python3 novo/tools/tv-fluidez-teste/comparar.py out | tee -a "$GITHUB_STEP_SUMMARY" | tail -5
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicoes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-fluidez-out-${{ github.ref_name }}

@@ -232,12 +232,17 @@ final class Stremio {
         return new JSONObject(Net.getCached(CINEMETA + "/meta/" + Uri.encode(type) + "/" + Uri.encode(id) + ".json")).getJSONObject("meta");
     }
 
+    /** os ficheiros de sinopses já lidos (um por final do código): ler e interpretar cada um só uma vez, não a cada título */
+    private static final android.util.LruCache<String, JSONObject> DESC_SHARDS = new android.util.LruCache<>(6);
+
     /** sinopse em português (gerada todo dia pelo FramePlay) */
     static String ptDescription(String id) {
         try {
             String shard = id.length() >= 2 ? id.substring(id.length() - 2) : "00";
-            if (!shard.matches("\\d\\d")) return null;
-            JSONObject d = new JSONObject(Net.getCached(site() + "data/desc/" + shard + ".json?v=" + (System.currentTimeMillis() / 86400000L)));
+            if (shard.length() != 2 || !Character.isDigit(shard.charAt(0)) || !Character.isDigit(shard.charAt(1))) return null;
+            String url = site() + "data/desc/" + shard + ".json?v=" + (System.currentTimeMillis() / 86400000L);
+            JSONObject d = DESC_SHARDS.get(url);
+            if (d == null) { d = new JSONObject(Net.getCached(url)); DESC_SHARDS.put(url, d); }
             String s = d.optString(id, null);
             return s == null || s.isEmpty() ? null : s;
         } catch (Exception e) { return null; }
@@ -283,8 +288,21 @@ final class Stremio {
     // ---------- catálogos do FramePlay (os mesmos do celular) ----------
     private static String hour() { return String.valueOf(System.currentTimeMillis() / 3600000L); }
 
+    /** catálogos já interpretados (só os pequenos, por pouco tempo): as 5 fileiras de uma página pedem o mesmo "-home" ao mesmo tempo e antes cada uma o interpretava de novo */
+    private static final android.util.LruCache<String, Object[]> PARSED = new android.util.LruCache<>(4);
+    private static final long PARSED_TTL_MS = 60 * 1000L;
+    private static final int PARSED_MAX_CHARS = 400 * 1024;
+
+    /** o conteúdo devolvido é partilhado: quem o usa não o altera (as telas só leem e copiam) */
     static JSONObject data(String file) throws Exception {
-        return new JSONObject(Net.getCached(site() + "data/" + file + ".json?v=" + hour()));
+        String url = site() + "data/" + file + ".json?v=" + hour();
+        long now = System.currentTimeMillis();
+        Object[] hit = PARSED.get(url);
+        if (hit != null && now - (Long) hit[1] <= PARSED_TTL_MS) return (JSONObject) hit[0];
+        String raw = Net.getCached(url);
+        JSONObject o = new JSONObject(raw);
+        if (raw.length() <= PARSED_MAX_CHARS) PARSED.put(url, new Object[]{o, now});
+        return o;
     }
 
     static List<JSONObject> metas(JSONArray arr) {
@@ -293,13 +311,21 @@ final class Stremio {
         return out;
     }
 
+    private static final java.util.concurrent.ConcurrentHashMap<String, Object[]> IDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** os códigos de um serviço (a lista não muda; quem precisa de a alterar faz uma cópia). Interpretada uma vez por hora, não a cada título aberto */
     static Set<String> ids(String service) {
+        String h = hour();
+        Object[] hit = IDS.get(service);
+        if (hit != null && h.equals(hit[0])) { @SuppressWarnings("unchecked") Set<String> s = (Set<String>) hit[1]; return s; }
         Set<String> s = new HashSet<>();
         try {
-            JSONArray a = new JSONArray(Net.getCached(site() + "data/" + service + "-ids.json?v=" + hour()));
+            JSONArray a = new JSONArray(Net.getCached(site() + "data/" + service + "-ids.json?v=" + h));
             for (int i = 0; i < a.length(); i++) s.add(a.optString(i));
-        } catch (Exception ignored) {}
-        return s;
+        } catch (Exception e) { return s; }   // sem rede: não guarda o vazio
+        Set<String> ro = java.util.Collections.unmodifiableSet(s);
+        IDS.put(service, new Object[]{h, ro});
+        return ro;
     }
 
     // ---------- biblioteca (Mais Tarde e Continuar assistindo) ----------

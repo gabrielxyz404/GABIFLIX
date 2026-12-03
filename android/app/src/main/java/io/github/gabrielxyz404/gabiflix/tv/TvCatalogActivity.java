@@ -60,7 +60,7 @@ public class TvCatalogActivity extends TvBase {
     private static final int SPOT_FULL_DP = 300, SPOT_COMPACT_DP = 218;
 
     static final class RecycledViewPool extends RecyclerView.RecycledViewPool {
-        RecycledViewPool() { setMaxRecycledViews(0, 40); setMaxRecycledViews(1, 40); }
+        RecycledViewPool() { setMaxRecycledViews(0, 40); setMaxRecycledViews(1, 40); setMaxRecycledViews(2, 24); }
     }
 
     @Override
@@ -174,13 +174,14 @@ public class TvCatalogActivity extends TvBase {
         contRow = null;
         featured = null; spotPending = null; gridView = null; outer = null;
         spotBox.removeCallbacks(spotApply);
+        spotBox.removeCallbacks(prefRun);
         String name = service.tabs[idx];
         List<Services.Section> secs = Services.sections(service, name);
         if (secs.size() == 1 && secs.get(0).grid) showGrid(secs.get(0));
         else showRows(secs);
         // troca de aba com um esmaecer rápido
         content.setAlpha(0f);
-        content.animate().alpha(1f).setDuration(150).start();
+        content.animate().alpha(1f).setDuration(150).withLayer().start();
     }
 
     @Override
@@ -205,6 +206,7 @@ public class TvCatalogActivity extends TvBase {
             View f = getCurrentFocus();
             boolean up = k == android.view.KeyEvent.KEYCODE_DPAD_UP;
             if (f != null && outer != null && !tabViews.contains(f) && moveRow(f, up)) return true;
+            if (f != null && gridView != null && !up && !tabViews.contains(f) && PosterAdapter.gridDown(gridView, f)) return true;
             if (f != null && gridView != null && up && !tabViews.contains(f)) {
                 View item = gridView.findContainingItemView(f);
                 int pos = item != null ? gridView.getChildAdapterPosition(item) : -1;
@@ -225,17 +227,7 @@ public class TvCatalogActivity extends TvBase {
         if (cell == null) return false;
         int pos = h.list.getChildAdapterPosition(cell), n = h.adapter.getItemCount();
         if (right && pos == n - 1) {
-            // a própria fileira segura o foco enquanto volta ao início (senão ele salta para as abas)
-            h.list.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-            h.list.setFocusable(true);
-            h.list.requestFocus();
-            h.list.scrollToPosition(0);
-            h.list.post(() -> {
-                h.list.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-                RecyclerView.ViewHolder c = h.list.findViewHolderForAdapterPosition(0);
-                if (c != null) c.itemView.requestFocus();
-                h.list.setFocusable(false);
-            });
+            if (n > 1) PosterAdapter.focusAt(h.list, 0);   // volta ao primeiro da mesma fileira (rola até lá se preciso)
             return true;
         }
         return !right && pos == 0;
@@ -356,7 +348,7 @@ public class TvCatalogActivity extends TvBase {
         compact = inRows;
         spotBtns.animate().cancel();
         if (inRows) {
-            spotBtns.animate().alpha(0f).setDuration(110).withEndAction(() -> {
+            spotBtns.animate().alpha(0f).setDuration(110).withLayer().withEndAction(() -> {
                 if (!compact) return;
                 spotBtns.setVisibility(View.GONE);
                 setSpotHeight(SPOT_COMPACT_DP);
@@ -365,7 +357,7 @@ public class TvCatalogActivity extends TvBase {
             setSpotHeight(SPOT_FULL_DP);
             spotBtns.setVisibility(View.VISIBLE);
             spotBtns.setAlpha(0f);
-            spotBtns.animate().alpha(1f).setDuration(140).start();
+            spotBtns.animate().alpha(1f).setDuration(140).withLayer().start();
         }
     }
 
@@ -415,6 +407,7 @@ public class TvCatalogActivity extends TvBase {
             spotDesc.postDelayed(() -> {
                 if (tok != spotTok) return;
                 Net.async(() -> {
+                    if (tok != spotTok) return null;   // o foco já passou para outro título: não gasta rede nem processador
                     String d = Stremio.ptDescription(id), g = "";
                     try {
                         if (d == null || d.isEmpty() || (m.optString("genre").isEmpty() && m.optJSONArray("genres") == null)) {
@@ -473,6 +466,7 @@ public class TvCatalogActivity extends TvBase {
                     @Override public boolean onResourceReady(android.graphics.drawable.Drawable r, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
                         if (!url.equals(spotUrl)) return true;
                         android.util.Log.i("GFPERF", "spot-art|" + name + "|" + ds);
+                        if (TvPerf.on && r instanceof android.graphics.drawable.BitmapDrawable) { android.graphics.Bitmap bm = ((android.graphics.drawable.BitmapDrawable) r).getBitmap(); TvPerf.img("spot", bm.getWidth(), bm.getHeight(), String.valueOf(bm.getConfig()), sz[0], sz[1]); }
                         if (front != null) { front.animate().cancel(); front.setAlpha(1f); front.setZ(0f); }
                         back.animate().cancel();
                         back.setZ(1f);
@@ -484,8 +478,20 @@ public class TvCatalogActivity extends TvBase {
                 }).into(back);
     }
 
-    /** o foco parou: os fundos e logos dos vizinhos (3 de cada lado) já vêm para a memória/disco, no mesmo tamanho em que são mostrados */
+    private List<JSONObject> prefMetas;
+    private int prefPos, prefSpan;
+    private final Runnable prefRun = () -> { if (!isFinishing()) prefetchSpotNow(prefMetas, prefPos, prefSpan); };
+
+    /** pede os vizinhos só quando o foco pára um instante (com a tecla segurada passam dezenas de títulos por segundo e cada um pedia 14 imagens) */
     private void prefetchSpot(List<JSONObject> metas, int pos, int span) {
+        if (spotBox == null || metas == null) return;
+        prefMetas = metas; prefPos = pos; prefSpan = span;
+        spotBox.removeCallbacks(prefRun);
+        spotBox.postDelayed(prefRun, 180);
+    }
+
+    /** os fundos e logos dos vizinhos (3 de cada lado) já vêm para a memória/disco, no mesmo tamanho em que são mostrados */
+    private void prefetchSpotNow(List<JSONObject> metas, int pos, int span) {
         if (spotBox == null || metas == null) return;
         final int[] sz = spotSize();
         final Context app = getApplicationContext();
@@ -515,6 +521,8 @@ public class TvCatalogActivity extends TvBase {
         a.accent = accent;
         a.focusScale = 1.08f;
         a.onFocusItem = (item, pos, has) -> { if (has) { spotlight(item, false); prefetchSpot(a.items, pos, 3); } };
+        grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, pad) * 2);
+        grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
         grid.setAdapter(a);
         content.addView(grid);
         TextView loading = loading();
@@ -524,7 +532,7 @@ public class TvCatalogActivity extends TvBase {
             content.removeView(loading);
             if (list == null || list.isEmpty()) { content.addView(message(err != null ? "Não foi possível carregar. Verifique a internet." : "Nada por aqui.")); return; }
             a.set(list);
-            if (spotPending == null) { spotlight(list.get(0), true); prefetchSpot(list, 0, 3); }
+            if (spotPending == null) { spotlight(list.get(0), true); prefetchSpotNow(list, 0, 3); }
         });
     }
 
@@ -653,7 +661,7 @@ public class TvCatalogActivity extends TvBase {
                 for (String s : Services.SERVICE_IDS) any.addAll(Stremio.ids(s));
                 for (JSONObject it : all) if (!any.contains(it.optString("_id"))) out.add(it);
             } else {
-                Set<String> mine = Stremio.ids(service.id);
+                Set<String> mine = new HashSet<>(Stremio.ids(service.id));
                 if (service.id.equals("disney")) for (String f : new String[]{"disney-disney", "disney-pixar", "disney-marvel", "disney-starwars", "disney-natgeo"}) {
                     try { for (JSONObject m : Stremio.metas(Stremio.data(f).optJSONArray("metas"))) mine.add(m.optString("id")); } catch (Exception ignored) {}
                 }
@@ -759,7 +767,7 @@ public class TvCatalogActivity extends TvBase {
                 if (pick.metas != null && !pick.metas.isEmpty()) {
                     featured = pick.metas.get(0);
                     if (!compact) spotlight(featured, true);
-                    prefetchSpot(pick.metas, 0, 3);
+                    prefetchSpotNow(pick.metas, 0, 3);
                 }
             }
             // ainda não entrou nas fileiras: fica sempre no topo (o que carrega depois não empurra a tela)
@@ -793,10 +801,11 @@ public class TvCatalogActivity extends TvBase {
             l.setPadding(Ui.dp(c, 21), 0, Ui.dp(c, 21 + 16), 0);
             PosterAdapter.Linear llm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
             llm.smooth = true; // o pôster selecionado desliza em vez de saltar
+            llm.extraPx = Ui.dp(c, 220); // dois cartões a mais já montados para lá da ponta direita/esquerda
             l.setLayoutManager(llm);
+            l.setItemViewCacheSize(4);
             l.setRecycledViewPool(pool);
             PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
-            a.expandable = false; // o título selecionado não abre em banner: a imagem grande está na área de cima
             a.accent = accent;
             a.focusScale = 1.12f; a.glow = accent; a.numGradient = true; a.numColor1 = accent; a.numColor2 = Ui.tint(accent, 0.35f);
             l.setClipChildren(false); v.setClipChildren(false);
@@ -816,7 +825,7 @@ public class TvCatalogActivity extends TvBase {
             next.prefetched = true;
             Context c = h.list.getContext();
             for (int i = 0; i < next.metas.size() && i < 8; i++) Ui.preloadPoster(c, next.metas.get(i));
-            prefetchSpot(next.metas, 0, 2);
+            prefetchSpotNow(next.metas, 0, 2);
         }
 
         /** o foco entrou num título da fileira: a área de cima passa a mostrar esse título */
@@ -833,9 +842,7 @@ public class TvCatalogActivity extends TvBase {
             Row r = shown.get(position);
             RH h = (RH) vh;
             h.title.setText(r.title);
-            h.adapter.numbered = r.numbered;
-            h.adapter.bigNum = r.numbered;
-            h.adapter.progress = r.cont;
+            h.adapter.mode(r.numbered, r.cont);
             h.adapter.longPress = r.cont ? (item, p) -> removeDialog(item, r) : null;
             h.adapter.opener = r.cont ? TvCatalogActivity.this::openContinue : null;
             h.adapter.set(r.metas);

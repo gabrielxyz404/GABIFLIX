@@ -76,16 +76,6 @@ final class Ui {
     /** cor de apoio de cada serviço (Globoplay tem degradê: amarelo para laranja) */
     static int accent2(String id, int accent) { return "globoplay".equals(id) ? 0xFFFF6A1F : accent; }
 
-    /** mancha de luz suave (degradê radial), de graça para a placa de vídeo: faz de "brilho" de fundo */
-    static GradientDrawable glow(int color, int alpha, float radiusPx) {
-        GradientDrawable g = new GradientDrawable();
-        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        g.setGradientRadius(radiusPx);
-        g.setGradientCenter(0.5f, 0.5f);
-        g.setColors(new int[]{(color & 0x00FFFFFF) | (alpha << 24), (color & 0x00FFFFFF)});
-        return g;
-    }
-
     /** botão de vidro (Ver / Mais informações): escuro translúcido com borda fina; selecionado fica na cor do serviço */
     static TextView glass(Context c, String label, int accent, boolean primary) {
         TextView t = text(c, label, 17, true, Color.WHITE);
@@ -142,30 +132,41 @@ final class Ui {
         return f;
     }
 
-    static void bindPoster(FrameLayout f, JSONObject meta) {
-        TextView name = (TextView) f.getChildAt(0);
-        ImageView img = (ImageView) f.getChildAt(1);
-        name.setText(meta.optString("name"));
-        String url = meta.optString("poster", "");
-        if (url.isEmpty()) url = "https://images.metahub.space/poster/medium/" + meta.optString("id") + "/img";
-        Context c = f.getContext();
-        Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565).centerCrop()
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
-                .into(img);
-    }
+    /** a imagem do pôster chegou: o nome por baixo já não se vê (a imagem tapa-o), então deixa de ser desenhado; um único ouvinte para todos os cartões */
+    private static final com.bumptech.glide.request.RequestListener<Drawable> POSTER_LISTENER = new com.bumptech.glide.request.RequestListener<Drawable>() {
+        @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) { return false; }
+        @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
+            if (t instanceof com.bumptech.glide.request.target.ViewTarget) {
+                View v = ((com.bumptech.glide.request.target.ViewTarget<?, ?>) t).getView();
+                if (v.getParent() instanceof FrameLayout) {
+                    View name = ((FrameLayout) v.getParent()).getChildAt(0);
+                    if (name != null && name != v) name.setVisibility(View.INVISIBLE);
+                }
+                if (TvPerf.on && r instanceof android.graphics.drawable.BitmapDrawable) {
+                    android.graphics.Bitmap b = ((android.graphics.drawable.BitmapDrawable) r).getBitmap();
+                    TvPerf.img("poster", b.getWidth(), b.getHeight(), String.valueOf(b.getConfig()), v.getWidth(), v.getHeight());
+                }
+            }
+            return false;
+        }
+    };
 
-    /** cartão 16:9: a imagem larga do título (o pôster se não houver), no tamanho exato do cartão */
-    static void bindLandscape(FrameLayout f, JSONObject meta, int wPx, int hPx) {
+    /** pôster (ou imagem larga no Início): no tamanho exato do cartão desde o primeiro quadro, sem esperar pela medida da vista */
+    static void bindPoster(FrameLayout f, JSONObject meta, com.bumptech.glide.RequestManager rm, int wPx, int hPx) {
         TextView name = (TextView) f.getChildAt(0);
         ImageView img = (ImageView) f.getChildAt(1);
-        name.setText(meta.optString("name"));
-        String url = TvImages.backdropUrl(meta);
-        if (url.isEmpty()) url = meta.optString("poster", "");
-        if (url.isEmpty()) { img.setImageDrawable(null); return; }
-        Glide.with(f.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+        CharSequence old = name.getText();
+        String nm = meta.optString("name");
+        if (old == null || !nm.contentEquals(old)) name.setText(nm);
+        name.setVisibility(View.VISIBLE);
+        String url = meta.optString("poster", "");
+        if (url.isEmpty()) url = "https://images.metahub.space/poster/medium/" + PosterAdapter.keyOf(meta) + "/img";
+        if (rm == null) rm = Glide.with(f.getContext());
+        rm.load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160)).into(img);
+                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
+                .listener(POSTER_LISTENER)
+                .into(img);
     }
 
     /**
@@ -175,45 +176,38 @@ final class Ui {
     static void preloadPoster(Context c, JSONObject meta) {
         String url = meta.optString("poster", "");
         if (url.isEmpty()) {
-            String id = meta.has("_id") ? meta.optString("_id") : meta.optString("id");
+            String id = PosterAdapter.keyOf(meta);
             if (id.isEmpty()) return;
             url = "https://images.metahub.space/poster/medium/" + id + "/img";
         }
+        int w = dp(c, POSTER_W), h = dp(c, POSTER_H);
         Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565).centerCrop()
+                .format(DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
                 .priority(com.bumptech.glide.Priority.LOW)
-                .preload(dp(c, POSTER_W), dp(c, POSTER_H));
+                .preload(w, h);
     }
 
-    static void image(ImageView v, String url) {
-        if (url == null || url.isEmpty()) { v.setImageDrawable(null); return; }
-        Glide.with(v.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565)
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(200)).into(v);
-    }
-
-    /** imagem com tamanho fixo (o do banner já aberto), para o corte central ser feito na proporção certa mesmo que a vista ainda esteja pequena */
+    /** imagem com tamanho fixo (o do espaço que ocupa no ecrã): descodificada nesse tamanho, nunca maior; o corte central é feito na proporção certa mesmo que a vista ainda esteja pequena */
     static void imageSized(ImageView v, String url, int wPx, int hPx) {
-        if (url == null || url.isEmpty()) { v.setImageDrawable(null); return; }
-        Glide.with(v.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(200)).into(v);
+        imageSized(v, url, wPx, hPx, "img");
     }
 
-    /** logo do título (imagem); se não houver ou falhar, fica o nome em texto */
-    static void logo(ImageView v, TextView fallback, String url) {
-        v.setVisibility(View.GONE);
-        fallback.setVisibility(View.VISIBLE);
-        if (url == null || url.isEmpty()) return;
-        Glide.with(v.getContext()).load(url).dontAnimate()
-                .listener(new com.bumptech.glide.request.RequestListener<Drawable>() {
-                    @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) { return false; }
-                    @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
-                        v.setVisibility(View.VISIBLE);
-                        fallback.setVisibility(View.GONE);
-                        return false;
-                    }
-                }).into(v);
+    static void imageSized(ImageView v, String url, int wPx, int hPx, String kind) {
+        if (url == null || url.isEmpty()) { Glide.with(v.getContext()).clear(v); v.setImageDrawable(null); return; }
+        com.bumptech.glide.RequestBuilder<Drawable> rb = Glide.with(v.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
+                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(200));
+        if (TvPerf.on) rb = rb.listener(new com.bumptech.glide.request.RequestListener<Drawable>() {
+            @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) { return false; }
+            @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
+                if (r instanceof android.graphics.drawable.BitmapDrawable) {
+                    android.graphics.Bitmap b = ((android.graphics.drawable.BitmapDrawable) r).getBitmap();
+                    TvPerf.img(kind, b.getWidth(), b.getHeight(), String.valueOf(b.getConfig()), wPx, hPx);
+                }
+                return false;
+            }
+        });
+        rb.into(v);
     }
 
     /** botão principal (pílula): branco quando selecionado, cinza transparente quando não */
