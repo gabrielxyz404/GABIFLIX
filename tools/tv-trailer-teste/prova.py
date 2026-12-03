@@ -35,7 +35,15 @@ def focused_text(root):
             return ' '.join([n.get('text') or ''] + [d.get('text') or '' for d in n.iter('node')]).strip()
     return ''
 def is_btn(t): return bool(t) and '▷' in t and 'Trailer' in t        # o botão (e não um título que tenha a palavra Trailer)
-def log(): return sh('logcat', '-d', '-s', 'GFTRAILER').decode('utf8', 'ignore')
+LOGN = [0]   # linhas vistas desde o último "logcat -c": um adb que devolve menos linhas do que já vimos é um falso vazio e repete-se
+def log():
+    t = ''
+    for _ in range(5):
+        t = sh('logcat', '-d', '-s', 'GFTRAILER').decode('utf8', 'ignore')
+        n = len(t.splitlines())
+        if n >= LOGN[0]: LOGN[0] = n; return t
+        time.sleep(0.6)
+    return t
 def espera(rx, t=30, desde=0):
     t0 = time.time()
     while time.time() - t0 < t:
@@ -75,7 +83,7 @@ def abrir(meta, api=True, tentativas=3):
     open('/tmp/go.sh', 'w', encoding='utf-8').write(f"am start -n {PKG}/.tv.TvHomeActivity {arg}--es gfTestMeta '{json.dumps(meta, ensure_ascii=False)}'\n")
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
     for t in range(1, tentativas + 1):
-        sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c')
+        sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c'); LOGN[0] = 0
         sh('shell', 'sh', '/data/local/tmp/go.sh')
         l = espera(r'botao trailer visivel|sem trailer: botao ausente', 45)
         if l: time.sleep(1.5); return True, l
@@ -120,6 +128,9 @@ def trailer_tocar(nome, completo, sim=True):
         if vis is None:     # a tecla pode perder-se (visto na API 35): regista e repete uma vez
             res.setdefault('teclas_repetidas', []).append(nome); print('  tecla DPAD_RIGHT sem efeito; a repetir', flush=True)
             key('DPAD_RIGHT'); vis = espera(r'barra visivel', 4, m2)
+        if vis is None:     # outra origem da tecla (D-pad em vez de teclado)
+            sh('shell', 'input', 'dpad', 'keyevent', 'DPAD_RIGHT'); vis = espera(r'barra visivel', 4, m2)
+            if vis: res['dpad_right_so_pela_origem_dpad'] = nome
         if vis is None:     # no emulador de API 35 o DPAD_RIGHT nem chega à app (CENTER e LEFT chegam): o mesmo comando pela tecla de avanço rápido do controle
             res['dpad_right_perdido'] = nome; print('  DPAD_RIGHT nunca chegou à app; a usar MEDIA_FAST_FORWARD (o mesmo +10 s)', flush=True)
             key('MEDIA_FAST_FORWARD'); vis = espera(r'barra visivel', 4, m2)

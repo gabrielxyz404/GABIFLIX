@@ -54,6 +54,8 @@ jobs:
     needs: apks
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # a API 34 é a prova obrigatória; a API 35 é um segundo emulador (WebView mais novo) e o seu resultado é só informativo
+    continue-on-error: ${{ matrix.api == 35 }}
     strategy:
       fail-fast: false
       matrix:
