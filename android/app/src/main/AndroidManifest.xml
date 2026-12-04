@@ -14,9 +14,9 @@
     <application
         android:name=".App"
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
-        android:banner="@drawable/banner"
+        android:icon="@mipmap/ic_frameplay"
+        android:roundIcon="@mipmap/ic_frameplay"
+        android:banner="@drawable/banner_frameplay"
         android:label="FramePlay"
         android:theme="@style/GabiFlix.Theme"
         android:usesCleartextTraffic="true"
@@ -39,6 +39,9 @@
         <activity
             android:name=".tv.TvHomeActivity"
             android:exported="true"
+            android:icon="@mipmap/ic_frameplay"
+            android:banner="@drawable/banner_frameplay"
+            android:label="FramePlay"
             android:screenOrientation="landscape"
             android:theme="@style/GabiFlix.TvLaunch">
             <intent-filter>

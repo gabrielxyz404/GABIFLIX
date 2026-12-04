@@ -132,7 +132,7 @@ public class TvHomeActivity extends TvBase {
         top.setClipChildren(false); // o ícone selecionado cresce sem ser cortado
         top.setClipToPadding(false);
         ImageView logo = new ImageView(this);
-        logo.setImageResource(io.github.gabrielxyz404.gabiflix.R.mipmap.ic_launcher);
+        logo.setImageResource(io.github.gabrielxyz404.gabiflix.R.mipmap.ic_frameplay);
         top.addView(logo, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
         top.addView(Ui.space(this, 12, 1));
         TextView home = Ui.text(this, "FramePlay", 22, true, Ui.TEXT);
