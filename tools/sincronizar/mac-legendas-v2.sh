@@ -90,8 +90,12 @@ case "$CEN" in
 esac
 # o indicador e o ajuste manual (fotos): durante o acerto e depois
 if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
-  sleep 4; shot "$CEN-1-a-acertar" 0.3
-  sleep 4; shot "$CEN-2-a-acertar" 0.3
+  if waitlog "indicador a acertar legendas: visível" 25; then   # as fotos só valem com o indicador na tela
+    shot "$CEN-1-a-acertar" 0.6
+    shot "$CEN-2-a-acertar" 1.5
+  else
+    shot "$CEN-1-sem-indicador" 0.3
+  fi
 fi
 ELAPSED=$(( $(date +%s) - T0 ))
 [ $ELAPSED -lt $OBS ] && sleep $(( OBS - ELAPSED ))
