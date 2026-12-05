@@ -693,7 +693,7 @@ public class TvDetailActivity extends TvBase {
 
     /** monta as filas da segunda página (uma vez; escondida) */
     private void prepareLower() {
-        if (lowerReady || !full) return;
+        if (true) return; if (lowerReady || !full) return;
         lowerReady = true;
         // as filas só se constroem aqui (1,2 s depois da ficha à vista, ou quando o utilizador desce): a abertura da ficha não paga por elas
         rootView.addView(buildLower(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
