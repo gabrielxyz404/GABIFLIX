@@ -297,6 +297,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     var flowBases: [(name: String, base: String)] { flow.x.bases }
     var flowMetaBase: String { flow.x.metaBase }
     private let noticeLabel = NSTextField(labelWithString: "")
+    /** o indicador discreto "a acertar legendas…" (canto superior direito); some sozinho quando a legenda está certa */
+    private let tuneLabel = NSTextField(labelWithString: "")
+    private var tuneSince = Date.distantFuture
     private var noticeUntil = Date.distantPast
     private var syncPanel: NSView?
     private var syncRows: [[SyncButton]] = []
@@ -378,6 +381,18 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         noticeLabel.isHidden = true
         noticeLabel.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(noticeLabel)
+
+        tuneLabel.stringValue = "  a acertar legendas…  "
+        tuneLabel.textColor = NSColor(white: 1, alpha: 0.75)
+        tuneLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        tuneLabel.alignment = .center
+        tuneLabel.drawsBackground = true
+        tuneLabel.backgroundColor = NSColor(white: 0, alpha: 0.38)
+        tuneLabel.wantsLayer = true
+        tuneLabel.layer?.cornerRadius = 8
+        tuneLabel.isHidden = true
+        tuneLabel.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(tuneLabel)
 
         // camada transparente por cima do vídeo: recebe cliques, movimento do mouse e teclado
         overlay.translatesAutoresizingMaskIntoConstraints = false
@@ -483,6 +498,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             noticeLabel.centerXAnchor.constraint(equalTo: root.centerXAnchor),
             noticeLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 84),
             noticeLabel.widthAnchor.constraint(lessThanOrEqualTo: root.widthAnchor, constant: -80),
+            tuneLabel.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -28),
+            tuneLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 54),
 
             topBar.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             topBar.trailingAnchor.constraint(equalTo: root.trailingAnchor),
@@ -651,6 +668,16 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 return s.player.state == .buffering || s.testFakeBuffering()
             },
             firstFrameMs: { [weak self] in self?.firstFrameUptimeMs ?? 0 },
+            userPaused: { [weak self] in self?.userPaused ?? false },
+            trustedActive: { [weak self] in
+                guard let s = self else { return false }
+                return s.candForTrack(Int(s.player.currentVideoSubTitleIndex))?.hashMatch ?? false
+            },
+            wantsAudio: { [weak self] in
+                guard let s = self else { return false }
+                if s.subsDownloaded && s.cands.isEmpty { return false }
+                return !s.subtitleURLs.isEmpty || !s.metaId.isEmpty
+            },
             timeMs: { [weak self] in Int(self?.player.time.intValue ?? 0) },
             durationMs: { [weak self] in Int(self?.player.media?.length.intValue ?? 0) },
             url: { [weak self] in self?.url ?? URL(fileURLWithPath: "/") },
@@ -701,6 +728,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         applySubDelay()
         syncValue?.stringValue = delayLabel()
         log("atraso da legenda (automático, não guardado): \(subDelayMs) ms")
+    }
+
+    /** indicador "a acertar legendas…": aparece só se o acerto demora mais de 3 s (uma legenda já certa, ou conferida na hora, nunca o mostra) e some quando está certa */
+    private func updateTuneIndicator() {
+        let on = !finished && (audioAuto?.isTuning() ?? false)
+        if on {
+            if tuneSince == .distantFuture { tuneSince = Date() }
+            let show = Date().timeIntervalSince(tuneSince) >= 3.0
+            if tuneLabel.isHidden == show { tuneLabel.isHidden = !show; log("indicador a acertar legendas: " + (show ? "visível" : "escondido")) }
+        } else {
+            tuneSince = .distantFuture
+            if !tuneLabel.isHidden { tuneLabel.isHidden = true; log("indicador a acertar legendas: escondido (legenda certa)") }
+        }
     }
 
     /** só nos testes: FP_TEST_FAKE_BUFFER="inicio:duração,inicio:duração" (segundos depois do primeiro quadro) faz o motor VER o estado "a carregar" com o vídeo a andar
@@ -803,6 +843,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         tickN += 1
         if tickN % 5 == 0 { checkSourceSize() }
         if !noticeLabel.isHidden && Date() > noticeUntil { noticeLabel.isHidden = true }
+        updateTuneIndicator()
 
         setPlayIcon(player.isPlaying)
         applyUiScale()
@@ -2316,6 +2357,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let m30 = stepButton("−30 s", -30000), m5 = stepButton("−5 s", -5000), m1 = stepButton("−1 s", -1000)
         let p1 = stepButton("+1 s", 1000), p5 = stepButton("+5 s", 5000), p30 = stepButton("+30 s", 30000)
         let m05 = stepButton("−0,5 s", -500), p05 = stepButton("+0,5 s", 500)
+        let m01 = stepButton("−0,1 s", -100), p01 = stepButton("+0,1 s", 100)
         let reset = syncButton("Repor")
         reset.onTap = { [weak self] in self?.changeSubDelay(0, reset: true) }
         let close = syncButton("Fechar")
@@ -2324,12 +2366,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         views.append(buttonRow([m30, m5, m1]))
         views.append(panelLabel("Legenda ANTES da fala (atrasar):", 14))
         views.append(buttonRow([p1, p5, p30]))
+        views.append(buttonRow([m01, p01]))
         views.append(buttonRow([m05, p05, reset]))
         views.append(panelLabel("Segure o botão para repetir (acelera). Setas escolhem, Enter aplica, Esc fecha.", 12, color: NSColor(white: 0.63, alpha: 1)))
         views.append(buttonRow([close]))
         let startRow = rows.count
         rows.append([m30, m5, m1])
         rows.append([p1, p5, p30])
+        rows.append([m01, p01])
         rows.append([m05, p05, reset])
         rows.append([close])
         let stack = NSStackView(views: views)
@@ -2504,6 +2548,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case "power": log("sono: segurando=\(PowerGuard.shared.isHeld) pausadoPeloUtilizador=\(userPaused) estado=\(player.state.rawValue) tempo=\(player.time.intValue)")
         case "watch": log("vigia: degrau=\(watchdog.level) refazeres=\(watchdog.rebuilds) parado=\(Int(watchdog.stalledSeconds(now: Date().timeIntervalSince1970))) s tempo=\(player.time.intValue)")
         case "seek": player.time = VLCTime(int: Int32(truncatingIfNeeded: n)); log("seek: \(n)")
+        case "captura":
+            // captura S L (ms): guarda de comprimento / onde cai o primeiro clique (arquivo de cliques, só nos testes)
+            let st = n, ln = w.count > 2 ? Int(w[2]) ?? 60000 : 60000
+            let u = url
+            DispatchQueue.global(qos: .utility).async { [weak self] in
+                let r = AudioSyncCore().captureClicksProbe(url: u, startMs: st, lenMs: ln)
+                self?.log(r)
+            }
         case "flowcancel": flowCancel()
         case "flownow": flowWatchNow()
         case "flowstate": log("próximo episódio: estado cartão=\(!nextCard.isHidden) resolvido=\(flow.resolved) próximo=\(flow.next?.id ?? "nenhum") trocas=\(flow.switches) url=\(url.absoluteString)")
@@ -2652,12 +2704,32 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         overlayView = nil
     }
 
+    private var clkRaw: Int64 = -1
+    private var clkWall = 0.0
+    private var clkOut: Int64 = -1
+
+    /** o tempo do vídeo para a legenda: o `player.time` do VLCKit avança aos saltos (de ~0,25 a 0,5 s) e a legenda entrava até um passo tarde; entre duas leituras
+        o relógio anda sozinho (velocidade do player, no máximo 0,6 s à frente da última leitura, só enquanto toca). Nunca anda para trás sem um salto de verdade */
+    private func smoothVideoTime() -> Int64 {
+        let raw = Int64(player.time.intValue)
+        let now = ProcessInfo.processInfo.systemUptime
+        if raw != clkRaw { clkRaw = raw; clkWall = now }
+        var out = raw
+        if player.isPlaying && player.state == .playing && !userPaused {
+            let r = max(0.25, min(4.0, Double(player.rate)))
+            out = raw + Int64(min(0.6, max(0.0, now - clkWall)) * r * 1000.0)
+        }
+        if clkOut >= 0 && out < clkOut && clkOut - out < 1500 { out = clkOut }   // um passo para trás por causa da leitura nova: segura
+        clkOut = out
+        return out
+    }
+
     /** a cada 100 ms: o que mostrar = falas no tempo do leitor menos o atraso (a janela só existe enquanto há texto de uma legenda baixada) */
     private func overlayTick() {
         guard !finished, let win = window else { return }
         var txt: String? = nil
         if player.isPlaying || player.state == .paused, let c = candForTrack(Int(player.currentVideoSubTitleIndex)), let cues = overlayCues[c.rank] {
-            let t = Int64(player.time.intValue) - Int64(subDelayMs)
+            let t = smoothVideoTime() - Int64(subDelayMs)
             txt = cues.at(t, tolEarlyMs: PlayerWindowController.overlayTolEarlyMs)
         }
         if txt == nil && overlayWin == nil { return }
@@ -2685,7 +2757,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         v.text = txt
         if txt != overlayLast {
             overlayLast = txt
-            log("legenda do app: t=\(player.time.intValue) atraso=\(subDelayMs) " + (txt.map { "\"" + String($0.prefix(40)).replacingOccurrences(of: "\n", with: " / ") + "\"" } ?? "nada"))
+            log("legenda do app: t=\(clkOut >= 0 ? clkOut : Int64(player.time.intValue)) atraso=\(subDelayMs) " + (txt.map { "\"" + String($0.prefix(40)).replacingOccurrences(of: "\n", with: " / ") + "\"" } ?? "nada"))
         }
     }
 
@@ -3155,21 +3227,36 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private static func computeHash(_ url: URL) -> VideoHash {
         var v = VideoHash()
         guard url.scheme == "http" || url.scheme == "https" else { v.error = "link não é http"; return v }
+        // o início e o fim do arquivo pedem-se AO MESMO TEMPO (o fim com "bytes=-65536"): num debrid cada pedido custa 1-3 s e antes eram em fila.
+        // Se o servidor não aceita esse pedido do fim, cai no jeito de antes (tamanho pelo início, depois o fim)
+        let tail = AudioBox<RangeResult?>(nil)
+        let g = DispatchGroup()
+        g.enter()
+        DispatchQueue.global(qos: .userInitiated).async { tail.value = getRange(url, "bytes=-\(chunkSize)", mustBePartial: true); g.leave() }
         let a = getRange(url, "bytes=0-\(chunkSize - 1)", mustBePartial: false)
+        g.wait()
         guard let ad = a.data else { v.error = "início do arquivo: \(a.error)"; return v }
         if ad.count != chunkSize { v.error = "início do arquivo curto (\(ad.count) bytes)"; return v }
         v.headerName = dispositionName(a.disposition)
         v.finalURL = a.finalURL
         var size = a.total
+        var bdata: Data? = nil
+        if let t = tail.value, let td = t.data, td.count == chunkSize, t.total >= Int64(chunkSize), size < 0 || size == t.total {
+            size = t.total
+            bdata = td
+        }
         if size < 0 { size = headSize(a.finalURL ?? url) }
         if size < Int64(chunkSize) { v.error = "tamanho do arquivo desconhecido"; return v }
-        let range = "bytes=\(size - Int64(chunkSize))-\(size - 1)"
-        // o link final já está resolvido pelo debrid: usa direto; se falhar, tenta o link original
-        var b = getRange(a.finalURL ?? url, range, mustBePartial: true)
-        if b.data == nil, let fu = a.finalURL, fu != url { b = getRange(url, range, mustBePartial: true) }
-        guard let bd = b.data else { v.error = "fim do arquivo: \(b.error)"; return v }
-        if bd.count != chunkSize { v.error = "fim do arquivo curto (\(bd.count) bytes)"; return v }
-        let h = UInt64(size) &+ sum64(ad) &+ sum64(bd)
+        if bdata == nil {
+            let range = "bytes=\(size - Int64(chunkSize))-\(size - 1)"
+            // o link final já está resolvido pelo debrid: usa direto; se falhar, tenta o link original
+            var b = getRange(a.finalURL ?? url, range, mustBePartial: true)
+            if b.data == nil, let fu = a.finalURL, fu != url { b = getRange(url, range, mustBePartial: true) }
+            guard let bd = b.data else { v.error = "fim do arquivo: \(b.error)"; return v }
+            if bd.count != chunkSize { v.error = "fim do arquivo curto (\(bd.count) bytes)"; return v }
+            bdata = bd
+        }
+        let h = UInt64(size) &+ sum64(ad) &+ sum64(bdata!)
         v.hash = String(format: "%016llx", h)
         v.size = size
         return v
