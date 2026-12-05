@@ -37,6 +37,9 @@ public final class Result {
     public long audioMs;
     /** rodadas de janelas extras já usadas (preenchido pela sessão) */
     public int rounds;
+    /** início de fala (diagnóstico): n, mediana e MAD de (início de fala do VAD - início da cue) com o modelo final; onsetApplied = correção somada (refino fino) */
+    public int onsetN;
+    public double onsetMed, onsetMad, onsetApplied;
 
     // ---- deriva (escala de fps: 1,001 e afins). Cada janela mede o atraso SEM escala; a escala só vale se a reta atraso(t) = a + b*t explica todas as janelas
     /** medida de cada janela (tempo do vídeo no centro, atraso local sem escala, NCC e z do pico, se é confiável sozinha) */
