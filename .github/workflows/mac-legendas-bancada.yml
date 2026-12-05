@@ -25,6 +25,24 @@ env:
   ANTES: 8f55b225dba7deb9453e4d3cbb12c8958ee6cf5d
 
 jobs:
+  plano:
+    runs-on: ubuntu-latest
+    outputs:
+      cenarios: ${{ steps.p.outputs.cenarios }}
+    steps:
+      - id: p
+        env:
+          REF: ${{ github.ref_name }}
+          INP: ${{ inputs.cenarios }}
+        run: |
+          ALL="desloc certa errada fps hash hash-desloc lento rebuffer-falso rebuffer-real recusa saltos cliques"
+          SEL=""
+          for c in $ALL; do
+            if [ -n "$INP" ]; then case " $INP " in *" $c "*) SEL="$SEL $c";; esac
+            elif [ "$REF" = run-mac-legendas-bancada ]; then SEL="$SEL $c"
+            else case "$REF" in *"$c"*) SEL="$SEL $c";; esac; fi
+          done
+          python3 -c "import json,sys; print('cenarios='+json.dumps(sys.argv[1].split()))" "$SEL" >> "$GITHUB_OUTPUT"
   prep:
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -126,8 +144,7 @@ jobs:
           retention-days: 3
 
   cenario:
-    needs: [prep, build]
-    if: github.ref_name == 'run-mac-legendas-bancada' || contains(github.ref_name, matrix.cenario)
+    needs: [plano, prep, build]
     runs-on: macos-15-intel
     timeout-minutes: 45
     strategy:
@@ -135,7 +152,7 @@ jobs:
       max-parallel: 6
       matrix:
         versao: [antes, depois]
-        cenario: [desloc, certa, errada, fps, hash, hash-desloc, lento, rebuffer-falso, rebuffer-real, recusa, saltos, cliques]
+        cenario: ${{ fromJSON(needs.plano.outputs.cenarios) }}
         exclude:
           - versao: antes
             cenario: cliques
