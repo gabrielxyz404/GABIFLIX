@@ -29,12 +29,14 @@ final class AudioSyncCore {
         var planned = 0, solves = 0
         /** segundos de PCM que cada janela capturada trouxe (para ver se o comprimento bate com o pedido) */
         var pcmS: [Double] = []
+        /** ms que a captura esteve em pausa por engasgo real do filme (o prazo é alongado deste tanto) e janelas cujo comprimento passou do pedido */
+        var pausedMs = 0, guardExcess = 0
 
         func summary() -> String {
             return String(format: "vad=%@ janelas=%d captura=%d ms vad=%d ms (cpu %d) solve=%d ms (cpu %d) cpu_thread=%d ms total=%d ms leitura_estimada=%d MB rss=%d->%d MB",
                           vad, windows, captureWallMs, vadMs, vadCpuMs, solveMs, solveCpuMs, totalCpuMs, totalWallMs, estBytes >> 20, rssStartKb >> 10, rssEndKb >> 10)
                 + String(format: " rede: ttfb=%d ms vel=%d KB/s janela=%d s cortadas=%d planejadas=%d resolvidas=%d sem_tempo=%d", linkTtfbMs, linkKBps, winLenS, partialWindows, planned, solves, outOfTime ? 1 : 0)
-                + " pcm_s=[" + pcmS.map { String(format: "%.2f", $0) }.joined(separator: ",") + "]"
+                + " pcm_s=[" + pcmS.map { String(format: "%.2f", $0) }.joined(separator: ",") + "]" + String(format: " pausada=%d ms excesso=%d", pausedMs, guardExcess)
         }
     }
 
@@ -337,6 +339,156 @@ final class AudioSyncCore {
     /** quanto demorou (s) a última captura que veio (para saber se cabe mais uma no tempo que resta) */
     private var lastWallS = 0.0
 
+
+    // ---------------------------------------------------------------- engasgo do filme: pausa/retoma (nunca cancela tudo)
+    func pauseCapture(_ p: Bool) {
+        cap.setPaused(p)
+        extraLock.lock(); let ex = extraCaps; extraLock.unlock()
+        for e in ex { e.setPaused(p) }
+        log(p ? "captura em pausa: o filme engasgou (o tempo do vídeo parou)" : "captura retomada: o filme voltou a andar")
+    }
+
+    // ---------------------------------------------------------------- rede medida em paralelo (nunca bloqueia o começo da captura)
+    private var linkInfo: Link?
+    private var linkKey = ""
+    private let linkLock = NSLock()
+
+    /** começa a medir a rede em segundo plano (uma vez por filme); a análise usa o valor se já chegou, senão o padrão do tipo de arquivo */
+    func probeLinkAsync(_ url: URL, posMs: Int, durMs: Int) {
+        let k = url.absoluteString
+        linkLock.lock()
+        if linkKey == k { linkLock.unlock(); return }
+        linkKey = k
+        linkInfo = nil
+        linkLock.unlock()
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let l = AudioSyncCore.probeLink(url, posMs: posMs, durMs: durMs, budgetMs: 10_000)
+            self?.linkLock.lock()
+            if self?.linkKey == k { self?.linkInfo = l }
+            self?.linkLock.unlock()
+            self?.log("rede (medida em paralelo): primeiro byte \(l.ttfbMs) ms, \(l.kbps) KB/s, arquivo \(l.size >> 20) MB")
+        }
+    }
+
+    func knownLink(_ url: URL) -> Link? {
+        linkLock.lock(); defer { linkLock.unlock() }
+        return linkKey == url.absoluteString ? linkInfo : nil
+    }
+
+    /** o que se sabe da rede sem esperar: arquivo local = rápido; http medido = o medido; http ainda sem medida = desconhecido (janelas de 60 s) */
+    func linkNow(_ url: URL) -> Link {
+        if let l = knownLink(url) { return l }
+        var l = Link()
+        l.http = url.scheme?.hasPrefix("http") ?? false
+        return l
+    }
+
+    /** quantas janelas capturar ao mesmo tempo: arquivo local, ou rede pelo menos 8 vezes mais rápida que o filme; senão uma de cada vez (não disputa a rede com o filme) */
+    func suggestedParallel(_ url: URL, durMs: Int) -> Int {
+        if let v = ProcessInfo.processInfo.environment["FP_AUDIO_PARALLEL"], let n = Int(v), n >= 1 { return min(3, n) }
+        let l = linkNow(url)
+        if !l.http { return 3 }
+        return l.rate(durMs: durMs) >= 8.0 ? 3 : 1
+    }
+
+    /** janela de uma janela pré-capturada que serve de janela 1 do plano (começa até tol ms de onde o plano a queria e tem pelo menos 55 s) */
+    private func cachedNear(_ st: Int, _ tolMs: Int) -> AudioWindow? {
+        wcacheLock.lock(); defer { wcacheLock.unlock() }
+        return wcache.filter { abs($0.startMs - st) <= tolMs && $0.durationMs >= 55_000 }.min { abs($0.startMs - st) < abs($1.startMs - st) }
+    }
+
+    /**
+     * Pré-captura: logo depois do primeiro quadro, antes de a legenda existir, ouve UMA janela perto da posição atual (o áudio não depende da legenda). Quando a legenda
+     * ficar pronta, a análise já tem a janela 1. Não conta como análise (não mexe em nada); cancelável; segura o runLock (a análise espera por ela, e ela é a janela 1).
+     */
+    @discardableResult
+    func precapture(url: URL, durMs: Int, posMs: Int) -> Bool {
+        runLock.lock()
+        defer { runLock.unlock() }
+        cap.reset()
+        if durMs < AudioSyncCore.minDurationMs { return false }
+        let tmp = Outcome()
+        begin(tmp)
+        cacheKey(url, durMs)
+        probeLinkAsync(url, posMs: posMs, durMs: durMs)
+        let local = !(url.scheme?.hasPrefix("http") ?? false)
+        let len = local ? 90_000 : 60_000
+        var st = max(posMs + 5000, durMs / 25)
+        let hi = durMs - durMs / 25 - len
+        if st > hi { st = max(durMs / 25, hi) }
+        st = st / 10 * 10
+        if cachedNear(st, 45_000) != nil { return true }
+        let t0 = AudioSyncCore.nowMs()
+        guard let w = captureWindow(url, st, len, tmp, deadline: AudioSyncCore.nowMs() + 170_000) else {
+            log("pré-captura falhou (\(lastCapFail))")
+            return false
+        }
+        cachePut(w)
+        log("pré-captura: janela de \(len / 1000) s em \(st / 1000) s pronta em \(AudioSyncCore.nowMs() - t0) ms (antes de a legenda estar pronta)")
+        return true
+    }
+
+    /**
+     * Conferência de uma legenda que já vem com referência fiável (casa com o hash do arquivo): UMA janela de áudio, sem decidir nada novo. KEEP (o modelo atual explica o áudio)
+     * quer dizer "está certa": não se mexe em nada. Qualquer outra resposta devolve explained = false e a análise normal corre (a janela fica em cache).
+     */
+    func confirmOne(url: URL, subText: String?, durMs: Int, nowMs: Int, delayMs: Int, budgetMs: Int) -> Check {
+        runLock.lock()
+        defer { runLock.unlock() }
+        let ck = Check()
+        cap.reset()
+        let tmp = Outcome()
+        begin(tmp)
+        cacheKey(url, durMs)
+        let cues = AudioCue.parseSrt(subText)
+        if AudioSyncCore.countSpeech(cues) < AudioSyncCore.minSpeechCues || durMs < AudioSyncCore.minDurationMs { ck.kind = .skipped; ck.note = "sem condições"; return ck }
+        probeLinkAsync(url, posMs: nowMs, durMs: durMs)
+        let local = !(url.scheme?.hasPrefix("http") ?? false)
+        let len = local ? 90_000 : 60_000
+        var st = max(nowMs + 5000, durMs / 25)
+        let hi = durMs - durMs / 25 - len
+        if st > hi { st = max(durMs / 25, hi) }
+        st = st / 10 * 10
+        var w = cachedNear(st, 45_000)
+        if w == nil {
+            w = captureWindow(url, st, len, tmp, deadline: AudioSyncCore.nowMs() + budgetMs)
+            if let ww = w { cachePut(ww) }
+        }
+        guard let win = w else { ck.kind = .error; ck.note = "captura falhou: \(lastCapFail)"; return ck }
+        ck.window = win
+        let cur = AudioResult()
+        cur.accepted = true
+        cur.scale = 1.0
+        cur.offsetMs = Double(delayMs)
+        let ro = AudioRecheck.check(cues, [win], cur, nowMs, durMs, false, nil, AudioAligner.Params(), AudioRecheck.Params())
+        ck.out = ro
+        ck.explained = ro.verdict == .keep && ro.reason == "ok"
+        ck.kind = .ok
+        ck.note = "\(ro.verdict) (\(ro.reason)) " + String(format: "ncc=%.2f z=%.1f", ro.nccAtCurrent, ro.z)
+        return ck
+    }
+
+    /** teste do guarda de comprimento (só nos testes): captura uma janela de um arquivo com um clique a cada segundo inteiro e mede onde o 1.º clique caiu */
+    func captureClicksProbe(url: URL, startMs: Int, lenMs: Int) -> String {
+        let c = AudioCap()
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let wav = dir.appendingPathComponent("clk\(startMs).wav")
+        defer { try? FileManager.default.removeItem(at: wav); c.close() }
+        let co = c.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 120)
+        let pcm = AudioCap.readWav(wav)
+        var peaks: [Double] = []
+        var i = 0
+        while i < pcm.count {
+            if abs(Int(pcm[i])) > 12000 { peaks.append(Double(i) / 16.0); i += 8000 } else { i += 1 }   // ms desde o começo do PCM; cliques a ≥ 0,5 s um do outro
+        }
+        let first = peaks.first ?? -1
+        // cliques nos segundos inteiros do filme: o primeiro cai em (teto(inicio/1000)*1000 - inicio) ms
+        let exp = Double(((startMs + 999) / 1000) * 1000 - startMs)
+        let shift = peaks.isEmpty ? 0 : (first - exp).truncatingRemainder(dividingBy: 1000)
+        let sh = shift > 500 ? shift - 1000 : (shift < -500 ? shift + 1000 : shift)
+        return String(format: "CAPTURA_TESTE inicio=%d len=%d ok=%d fim=%@ pcm_s=%.3f primeiro_clique_ms=%.1f esperado_ms=%.0f desvio_ms=%.1f cliques=%d", startMs, lenMs, co.ok ? 1 : 0, co.end, co.pcmS, first, exp, sh, peaks.count)
+    }
+
     private func captureWindow(_ url: URL, _ startMs: Int, _ lenMs: Int, _ o: Outcome, deadline: Int? = nil, using capObj: AudioCap? = nil) -> AudioWindow? {
         let cp = capObj ?? cap
         let wav = dir.appendingPathComponent("w\(startMs).wav")
@@ -358,14 +510,24 @@ final class AudioSyncCore {
         statLock.lock()
         if co.partial { o.st.partialWindows += 1 }
         o.st.captureWallMs += AudioSyncCore.nowMs() - t0
+        o.st.pausedMs += Int(co.pausedS * 1000)
         statLock.unlock()
         defer { try? FileManager.default.removeItem(at: wav) }
         if !co.ok { lastCapFail = co.end; log("captura falhou em \(startMs / 1000) s: \(co.end)"); return nil }
         log(String(format: "captura %d s +%d s: %.2f s de PCM em %.2f s (%@%@) primeiro_dado=%.1f s", startMs / 1000, lenMs / 1000, co.pcmS, co.wallS, co.end, co.partial ? ", cortada" : "", co.firstDataS))
         lastWallS = co.wallS
         statLock.lock(); o.st.pcmS.append(co.pcmS); statLock.unlock()
-        let pcm = AudioCap.readWav(wav)
+        var pcm = AudioCap.readWav(wav)
         if pcm.count < 16000 * (lenMs / 1000) / 3 { lastCapFail = "áudio curto demais"; return nil }
+        // guarda de comprimento: o comprimento obtido contra o pedido. Sobra (> 150 ms) numa janela que não foi cortada: o motor assume que o PCM começa em startMs e acaba
+        // em startMs + lenMs; o excesso é cortado do FIM (de que lado ele realmente cai é medido pela prova "cliques"; ver CAPTURA_TESTE) e fica no registro
+        let want = 16 * lenMs
+        let excessMs = Double(pcm.count - want) / 16.0
+        if !co.partial && excessMs > 150 {
+            statLock.lock(); o.st.guardExcess += 1; statLock.unlock()
+            log(String(format: "guarda de comprimento: a janela de %d s em %d s veio com %.0f ms a mais; corto do fim", lenMs / 1000, startMs / 1000, excessMs))
+            pcm.removeLast(pcm.count - want)
+        }
         vadLock.lock()
         defer { vadLock.unlock() }
         let c0 = AudioSyncCore.threadCpuMs(), w0 = AudioSyncCore.nowMs()
@@ -433,7 +595,9 @@ final class AudioSyncCore {
         // Agora: mede a rede, escolhe o tamanho das janelas, ouve 3 janelas à frente da posição atual e só vai mais longe se o alinhador não aceitar.
         let deadline = AudioSyncCore.nowMs() + budgetMs
         let reserveMs = 12_000   // resolver (alinhador) + VAD da última janela
-        let link = AudioSyncCore.probeLink(url, posMs: nowMs, durMs: durMs, budgetMs: min(12_000, budgetMs / 8))
+        // a sonda de rede NÃO bloqueia mais o começo da captura: corre em paralelo (e já correu durante a pré-captura); sem medida, 60 s para http e 90 s para arquivo local
+        probeLinkAsync(url, posMs: nowMs, durMs: durMs)
+        let link = linkNow(url)
         o.st.linkTtfbMs = link.ttfbMs
         o.st.linkKBps = link.kbps
         let lenMs = AudioSyncCore.windowLenMs(link, durMs: durMs, targetMs: min(AudioSyncCore.firstAnswerTargetMs, budgetMs / 2))
@@ -453,11 +617,16 @@ final class AudioSyncCore {
         let res = AudioSyncSession.analyzeNear(cues, durMs, lenMs, nowMs, 300_000, { st, ln, i, total in
             if self.cap.isCancelled { return nil }
             if let hit = self.cachedExact(st, ln) { self.statLock.lock(); o.st.windows += 1; self.statLock.unlock(); return hit }   // já ouvida (outra tentativa/legenda): sem captura nem VAD
+            if i == 0, let pre = self.cachedNear(st, 45_000) {   // a pré-captura (feita antes de a legenda existir) serve de janela 1
+                self.log("janela 1 reaproveitada da pré-captura: \(pre.startMs / 1000) s (o plano queria \(st / 1000) s)")
+                self.statLock.lock(); o.st.windows += 1; self.statLock.unlock()
+                return pre
+            }
             slotLock.lock(); let sl = slots[st]; slotLock.unlock()
             self.progress?(i + 1, total)
             if let sl = sl {
                 // janela já em captura numa linha à parte: espera por ela (no máximo até o prazo)
-                let wait = max(1.0, Double(deadline - reserveMs - AudioSyncCore.nowMs()) / 1000.0 + 5)
+                let wait = max(1.0, Double(deadline + o.st.pausedMs - reserveMs - AudioSyncCore.nowMs()) / 1000.0 + 5)
                 if sl.sem.wait(timeout: .now() + wait) == .timedOut { failedAt = i + 1; return nil }
                 sl.sem.signal()
                 guard let w = sl.win else { failedAt = i + 1; return nil }
@@ -466,14 +635,14 @@ final class AudioSyncCore {
             }
             if !first { Thread.sleep(forTimeInterval: 0.5) }   // respiro entre as capturas: o player ao lado não disputa o tempo todo
             first = false
-            guard let w = self.captureWindow(url, st, ln, o, deadline: deadline - reserveMs) else { failedAt = i + 1; return nil }
+            guard let w = self.captureWindow(url, st, ln, o, deadline: deadline + o.st.pausedMs - reserveMs) else { failedAt = i + 1; return nil }
             statLock.lock(); o.st.windows += 1; statLock.unlock()
             self.cachePut(w)
             return w
         }, P, stop: {
             if self.cap.isCancelled { return true }
             // cabe mais uma janela? (o que a última demorou + folga) senão resolve já com o que tem
-            let left = deadline - reserveMs - AudioSyncCore.nowMs()
+            let left = deadline + o.st.pausedMs - reserveMs - AudioSyncCore.nowMs()
             let need = Int(self.lastWallS * 1000) + 3000
             if o.st.windows > 0 && left < need { o.st.outOfTime = true; return true }
             if left < 8000 { o.st.outOfTime = true; return true }
@@ -488,7 +657,7 @@ final class AudioSyncCore {
                 self.extraLock.lock(); self.extraCaps.append(ac); self.extraLock.unlock()
                 let start = p[0], ln = p[1]
                 Thread.detachNewThread {
-                    let w = self.captureWindow(url, start, ln, o, deadline: deadline - reserveMs, using: ac)
+                    let w = self.captureWindow(url, start, ln, o, deadline: deadline + o.st.pausedMs - reserveMs, using: ac)
                     sl.win = w
                     sl.failed = w == nil
                     sl.sem.signal()
@@ -539,7 +708,8 @@ final class AudioSyncCore {
         var merged: [AudioCue] = []
         for c in all { merged.append(contentsOf: c.cues) }
         let have = cachedWindows().map { $0.startMs }
-        let plan = AudioSyncSession.planFresh(merged, durMs, AudioSyncCore.nWin, AudioSyncCore.winMs, have)
+        let lenMore = linkNow(url).http ? 60_000 : AudioSyncCore.winMs
+        let plan = AudioSyncSession.planFresh(merged, durMs, AudioSyncCore.nWin, lenMore, have)
         let deadline = AudioSyncCore.nowMs() + budgetMs
         var i = 0
         for p in plan {
@@ -547,7 +717,7 @@ final class AudioSyncCore {
             if i > 0 { Thread.sleep(forTimeInterval: 0.5) }
             i += 1
             progress?(i, plan.count)
-            guard let w = captureWindow(url, p[0], p[1], o, deadline: deadline - 12_000) else {
+            guard let w = captureWindow(url, p[0], p[1], o, deadline: deadline + o.st.pausedMs - 12_000) else {
                 o.kind = cap.isCancelled ? .cancelled : .error
                 o.note = "captura da janela \(i) falhou: \(lastCapFail)"
                 o.msg = "Não consegui ouvir o áudio do filme (\(lastCapFail))."
