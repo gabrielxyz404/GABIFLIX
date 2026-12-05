@@ -61,7 +61,7 @@ public final class AudioAligner {
          *  soma a mediana ao deslocamento se há pelo menos onsetMinN falas, MAD <= onsetMaxMad e |mediana| <= onsetMaxMs. Só se aplica quando a legenda vai ser mexida (nunca em legenda certa). */
         public boolean onsetRefine = false;
         public int onsetMinN = 8;
-        public double onsetMaxMad = 200, onsetMaxMs = 700, onsetGapMs = 600;
+        public double onsetMaxMad = 200, onsetMaxMs = 800, onsetGapMs = 600, onsetSigmaMs = 80, onsetMinContrast = 1.5;
         /** mínimo de blocos com fala para tentar */
         /** limiar final de z para ACEITAR o ajuste global (sem partes). Medido: z >= 9 deu 0 falsos aceites em 1823 negativos em todas as configurações; z >= 6 deu 3-9. */
         public double acceptMinZ = 9.0;
@@ -638,12 +638,12 @@ public final class AudioAligner {
             R.reason = (R.reason + " z abaixo do limiar de aceitação (" + P.acceptMinZ + ");").trim();
         }
         {
-            double[] on = onsetStats(cues, windows, R.scale, R.offsetMs, P);
+            double[] on = onsetCorr(cues, windows, R.scale, R.offsetMs, P);
             R.onsetN = (int) on[0]; R.onsetMed = on[1]; R.onsetMad = on[2];
         }
         R.rawOffsetMs = R.offsetMs;
         boolean willMove = !(R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs);
-        if (P.onsetRefine && R.accepted && willMove && R.segments == null && R.onsetN >= P.onsetMinN && R.onsetMad <= P.onsetMaxMad && Math.abs(R.onsetMed) <= P.onsetMaxMs) {
+        if (P.onsetRefine && R.accepted && willMove && R.segments == null && R.onsetN >= P.onsetMinN && R.onsetMad >= P.onsetMinContrast && Math.abs(R.onsetMed) < P.onsetMaxMs - 20) {
             R.offsetMs += R.onsetMed;
             R.onsetApplied = R.onsetMed;
             R.rawOffsetMs = R.offsetMs;
@@ -1111,6 +1111,57 @@ public final class AudioAligner {
         double[] ad = new double[v.length];
         for (int i = 0; i < v.length; i++) ad[i] = Math.abs(v[i] - med);
         return new double[]{v.length, med, median(ad, ad.length)};
+    }
+
+    /**
+     * Refino por INÍCIOS de fala (correlação densa de eventos): os inícios do VAD (subida de fala depois de >= 250 ms de silêncio) contra os inícios das cues que vêm
+     * depois de >= onsetGapMs sem legenda. Para cada deslocamento extra d em [-onsetRange, +onsetRange] (passo 10 ms) soma exp(-0,5((início - (cue + d))/sigma)^2) e
+     * devolve o pico (refinado por parábola). Devolve {n cues usadas, d*, contraste = pico / mediana da curva, d* sem o pico (para o diagnóstico: curva em d=0)}.
+     */
+    public static double[] onsetCorr(Cue[] cues, Window[] ws, double scale, double offset, Params P) {
+        final double sigma = P.onsetSigmaMs, range = P.onsetMaxMs;
+        int nd = (int) (2 * range / 10) + 1;
+        double[] sc = new double[nd];
+        int used = 0;
+        double pad = range + 3 * sigma;
+        // inícios do VAD por janela
+        for (Window w : ws) {
+            ArrayList<Double> on = new ArrayList<>();
+            for (int i = 26; i < w.p.length; i++) {
+                if (!(w.p[i] > 0.5f)) continue;
+                boolean sil = true;
+                for (int j = i - 25; j < i; j++) if (w.p[j] > 0.5f) { sil = false; break; }
+                if (sil) on.add(w.startMs + i * 10.0 + 5.0);
+            }
+            double lo = w.startMs + 300, hi = w.startMs + w.p.length * 10.0 - 300;
+            for (int k = 0; k < cues.length; k++) {
+                if (!cues[k].speech) continue;
+                double cs = scale * cues[k].startMs + offset;
+                if (cs - pad < lo || cs + pad > hi) continue;
+                if (k > 0 && cs - (scale * cues[k - 1].endMs + offset) < P.onsetGapMs) continue;
+                used++;
+                for (double t : on) {
+                    double e = t - cs;
+                    if (Math.abs(e) > pad) continue;
+                    for (int q = 0; q < nd; q++) {
+                        double z = (e - (-range + 10.0 * q)) / sigma;
+                        if (Math.abs(z) < 4) sc[q] += Math.exp(-0.5 * z * z);
+                    }
+                }
+            }
+        }
+        if (used == 0) return new double[]{0, 0, 0};
+        int bi = 0;
+        for (int q = 1; q < nd; q++) if (sc[q] > sc[bi]) bi = q;
+        double frac = 0;
+        if (bi > 0 && bi < nd - 1) {
+            double den = sc[bi - 1] - 2 * sc[bi] + sc[bi + 1];
+            if (den < -1e-12) frac = Math.max(-1, Math.min(1, 0.5 * (sc[bi - 1] - sc[bi + 1]) / den));
+        }
+        double[] srt = sc.clone();
+        Arrays.sort(srt);
+        double med = srt[nd / 2];
+        return new double[]{used, -range + 10.0 * (bi + frac), med > 1e-9 ? sc[bi] / med : 99};
     }
 
     private static double median(double[] v, int n) {
