@@ -67,7 +67,7 @@ public class TvDetailActivity extends TvBase {
     // fundo e primeira página
     private ImageView backdrop;
     private Shade glow;
-    private FrameLayout pageA;
+    private FrameLayout rootView, pageA;
     private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
     private LinearLayout metaRow, badgeBox, hint, bar;
     private Act playBtn, listBtn, trailerBtn, seenBtn;
@@ -116,7 +116,7 @@ public class TvDetailActivity extends TvBase {
         root.addView(glow, gl);
         pageA = buildPageA();
         root.addView(pageA, new FrameLayout.LayoutParams(match));
-        root.addView(buildLower(), new FrameLayout.LayoutParams(match));
+        rootView = root;
         setContentView(root);
 
         applyTitle(meta.optString("name"));
@@ -371,9 +371,9 @@ public class TvDetailActivity extends TvBase {
             android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
-            loadSimilar();
+            rootView.postDelayed(() -> { if (!isFinishing()) loadSimilar(); }, 700);   // o pedido dos semelhantes só depois de a ficha estar desenhada
             // a segunda página monta-se depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
-            if (lower != null) lower.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
+            rootView.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
             // veio do "Assistir" do destaque: abre logo as fontes
             if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
             // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
@@ -526,7 +526,11 @@ public class TvDetailActivity extends TvBase {
     }
 
     /** título grande (136 px no desenho); os compridos encolhem e passam a 2 linhas */
+    private String titleDone;
+
     private void applyTitle(String name) {
+        if (name.equals(titleDone)) return;
+        titleDone = name;
         final int[] sizes = {136, 120, 104, 92, 80, 72, 64};
         TextPaint tp = new TextPaint(title.getPaint());
         int chosen = 64, lines = 2;
@@ -690,6 +694,8 @@ public class TvDetailActivity extends TvBase {
     private void prepareLower() {
         if (lowerReady || !full) return;
         lowerReady = true;
+        // as filas só se constroem aqui (1,2 s depois da ficha à vista, ou quando o utilizador desce): a abertura da ficha não paga por elas
+        rootView.addView(buildLower(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (hasEpisodes()) {
             epBlock.setVisibility(View.VISIBLE);
             buildSeasons();
@@ -799,7 +805,7 @@ public class TvDetailActivity extends TvBase {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
-        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) && lower != null && full) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) && full) {
             if (vertical(k == KeyEvent.KEYCODE_DPAD_DOWN, e.getRepeatCount() > 0)) return true;
         }
         return super.dispatchKeyEvent(e);
