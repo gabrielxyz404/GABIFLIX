@@ -709,7 +709,7 @@ public class TvDetailActivity extends TvBase {
             if (l != null && vid != null) for (int i = 0; i < l.size(); i++) if (vid.equals(l.get(i).optString("id"))) lastEp = i;
         }
         if (simReady) showSimilar();
-        if (!lowerOpen) lower.setVisibility(View.INVISIBLE);
+        if (!lowerOpen) lower.setVisibility(View.GONE);
     }
 
     private void buildSeasons() {
@@ -846,7 +846,7 @@ public class TvDetailActivity extends TvBase {
         pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
         lower.animate().cancel();
         lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
-                .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
+                .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.GONE); }).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0f).setDuration(240).start();
     }
