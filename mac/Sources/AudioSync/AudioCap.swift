@@ -16,15 +16,21 @@ final class AudioCap {
         var firstDataS = -1.0
         /** a captura foi cortada (tempo ou leitura parada) mas já tinha áudio suficiente: vale como janela mais curta */
         var partial = false
+        /** segundos que a captura esteve em pausa por pedido (engasgo do filme): não contam para o tempo nem para a "leitura parada" */
+        var pausedS = 0.0
     }
 
     private var player: VLCMediaPlayer?
     private let lock = NSLock()
     private var cancelledFlag = false
 
+    private var pauseFlag = false
     var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelledFlag }
     func cancel() { lock.lock(); cancelledFlag = true; lock.unlock() }
     func reset() { lock.lock(); cancelledFlag = false; lock.unlock() }
+    /** engasgo do filme: a captura PÁRA de ler (pausa o player de captura) em vez de ser cancelada, e retoma quando o filme voltar a andar */
+    func setPaused(_ p: Bool) { lock.lock(); pauseFlag = p; lock.unlock() }
+    var isPauseRequested: Bool { lock.lock(); defer { lock.unlock() }; return pauseFlag }
 
     /** as chamadas ao VLCKit vão sempre pela thread principal (como o resto do app); quem espera é a thread de fundo */
     private func onMain<T>(_ f: () -> T) -> T {
@@ -72,10 +78,27 @@ final class AudioCap {
         let t0 = Date()
         var why = "tempo esgotado"
         let need = Int(durS * 32000 * 0.985)
-        let deadline = t0.addingTimeInterval(timeoutS)
+        var deadline = t0.addingTimeInterval(timeoutS)
         var lastGrow = t0, lastSz = 0
+        var pausedNow = false
+        var pauseFrom = t0
         while Date() < deadline {
             if isCancelled { why = "cancelado"; break }
+            // pausa por engasgo do filme: o relógio da captura (prazo e "leitura parada") também para
+            let wantPause = isPauseRequested
+            if wantPause && !pausedNow {
+                pausedNow = true
+                pauseFrom = Date()
+                onMain { if pl.isPlaying { pl.pause() } }
+            } else if !wantPause && pausedNow {
+                pausedNow = false
+                let d = Date().timeIntervalSince(pauseFrom)
+                r.pausedS += d
+                deadline = deadline.addingTimeInterval(d)
+                lastGrow = lastGrow.addingTimeInterval(d)
+                onMain { pl.play() }
+            }
+            if pausedNow { Thread.sleep(forTimeInterval: 0.05); continue }
             if let at = try? FileManager.default.attributesOfItem(atPath: out.path), let sz = at[.size] as? Int {
                 if sz >= need { why = "fim"; break }
                 if sz > lastSz { lastSz = sz; lastGrow = Date() }
@@ -90,7 +113,8 @@ final class AudioCap {
             }
             Thread.sleep(forTimeInterval: 0.05)
         }
-        r.wallS = Date().timeIntervalSince(t0)
+        if pausedNow { r.pausedS += Date().timeIntervalSince(pauseFrom) }
+        r.wallS = Date().timeIntervalSince(t0) - r.pausedS
         let p2: VLCMediaPlayer = pl
         DispatchQueue.main.async { p2.stop() }
         r.end = why
