@@ -70,12 +70,52 @@ func runVectors(_ path: String) {
     check(bad == 0 && n > 0, "vetores do motor: \(n), divergentes: \(bad)")
 }
 
+/** evidência do refino por início de fala (cenários sintéticos do ParityCheck.onsetLine): pico, segundo máximo, janelas e dispersão iguais às do Java */
+func runOnsetScenarios(_ exp: [String]) {
+    func win(_ startMs: Int, _ cues: [AudioCue], _ d: Int) -> AudioWindow {
+        var pr = [Float](repeating: 0, count: 9000)
+        for c in cues {
+            let t = c.startMs + d - startMs
+            if t < 0 { continue }
+            var i = t / 10
+            while i < min(9000, (t + 800) / 10) { pr[i] = 0.9; i += 1 }
+        }
+        return AudioWindow(startMs: startMs, p: pr)
+    }
+    var cues: [AudioCue] = []
+    for k in 0..<4 { cues.append(AudioCue(startMs: 10_000 + 3000 * k, endMs: 11_500 + 3000 * k, chars: 20, speech: true)) }
+    for k in 0..<4 { cues.append(AudioCue(startMs: 110_000 + 3000 * k, endMs: 111_500 + 3000 * k, chars: 20, speech: true)) }
+    let scen: [(String, [AudioWindow])] = [
+        ("concordam", [win(0, cues, 300), win(100_000, cues, 300)]),
+        ("discordam", [win(0, cues, 100), win(100_000, cues, 500)]),
+        ("uma_janela", [win(0, cues, 300)])]
+    check(exp.count == scen.count, "vetores de início de fala: \(scen.count) cenários (esperado \(exp.count) linhas)")
+    for (i, sc) in scen.enumerated() where i < exp.count {
+        let on = AudioAligner.onsetCorr(cues, sc.1, 1.0, 0.0, AudioAligner.Params())
+        var kv: [String: Double] = [:]
+        for part in exp[i].split(separator: " ").dropFirst(2) {
+            let b = part.split(separator: "=")
+            if b.count == 2, let v = Double(b[1]) { kv[String(b[0])] = v }
+        }
+        let got: [(String, Double, Double)] = [("n", on[0], 0), ("d", on[1], 1.0), ("contrast", on[2], 0.3), ("peak", on[3], 0.01), ("second", on[4], 0.01), ("nw", on[5], 0), ("spread", on[6], 1.0)]
+        var okAll = true
+        var msg = ""
+        for g in got {
+            let e = kv[g.0] ?? Double.nan
+            if !(abs(g.1 - e) <= g.2) { okAll = false; msg += String(format: " %@: swift=%.4f java=%.4f", g.0, g.1, e) }
+        }
+        check(okAll, "início de fala \(sc.0)" + (okAll ? "" : " diverge:" + msg))
+    }
+}
+
 /** os mesmos vetores com os valores por omissão NOVOS (escala por resíduo, refino por início de fala com antecedência de 250 ms) contra o que o Java imprime (ParityCheck gerar) */
 func runVectorsV2(_ path: String, _ expectedPath: String) {
     guard let data = FileManager.default.contents(atPath: path),
           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
           let cases = root["cases"] as? [[String: Any]] else { check(false, "vetores ilegíveis: \(path)"); return }
-    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+    let allExp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+    let exp = allExp.filter { $0.hasPrefix("V2 ") }
+    runOnsetScenarios(allExp.filter { $0.hasPrefix("ONSET ") })
     check(exp.count == cases.count, "vetores v2: \(cases.count) casos (esperado \(exp.count) linhas)")
     let P = AudioAligner.Params()
     for (ci, c) in cases.enumerated() {

@@ -28,6 +28,24 @@ public class ParityCheck {
     @SuppressWarnings("unchecked") static Map<String, Object> M(Object o) { return (Map<String, Object>) o; }
     @SuppressWarnings("unchecked") static List<Object> L(Object o) { return (List<Object>) o; }
 
+    static String onsetLine(String name, long d1, Long d2) {
+        Cue[] c = new Cue[8];
+        for (int k = 0; k < 4; k++) { c[k] = new Cue(10_000 + 3000L * k, 11_500 + 3000L * k, 20, true); c[4 + k] = new Cue(110_000 + 3000L * k, 111_500 + 3000L * k, 20, true); }
+        Window[] ws = d2 == null ? new Window[]{onsetWin(0, c, d1)} : new Window[]{onsetWin(0, c, d1), onsetWin(100_000, c, d2)};
+        double[] on = AudioAligner.onsetCorr(c, ws, 1.0, 0, new AudioAligner.Params());
+        return String.format(Locale.ROOT, "ONSET %s n=%d d=%.1f contrast=%.2f peak=%.3f second=%.3f nw=%d spread=%.1f%n", name, (int) on[0], on[1], on[2], on[3], on[4], (int) on[5], on[6]);
+    }
+
+    static Window onsetWin(long startMs, Cue[] cues, long d) {
+        float[] pr = new float[9000];
+        for (Cue c : cues) {
+            long t = c.startMs + d - startMs;
+            if (t < 0) continue;
+            for (long i = t / 10; i < Math.min(9000, (t + 800) / 10); i++) pr[(int) i] = 0.9f;
+        }
+        return new Window(startMs, pr);
+    }
+
     public static void main(String[] a) throws Exception {
         s = new String(Files.readAllBytes(Paths.get(a[0])), "UTF-8"); p = 0;
         Map<String, Object> root = M(val());
@@ -67,6 +85,8 @@ public class ParityCheck {
             System.out.printf(Locale.ROOT, "%s %s: motor accepted=%b off=%.1f raw=%.1f k=%.6f z=%.2f | esperado accepted=%b off=%.1f k=%.6f z=%.2f | %s%n",
                     ok ? "OK  " : "DIVERGE", c.get("name"), r.accepted, r.offsetMs, r.rawOffsetMs, r.scale, r.z, acc, eo, es, ez, r.reason);
         }
+        // evidência do refino por início de fala (cenários sintéticos: janelas que concordam, que discordam, uma só): o Swift tem de dar os mesmos números
+        gen.append(onsetLine("concordam", 300, 300L)).append(onsetLine("discordam", 100, 500L)).append(onsetLine("uma_janela", 300, null));
         if (a.length > 1 && a[1].equals("gerar")) { Files.write(Paths.get(a[2]), gen.toString().getBytes("UTF-8")); }
         else if (a.length > 1) {
             List<String> exp = Files.readAllLines(Paths.get(a[1]));
