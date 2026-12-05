@@ -95,6 +95,8 @@ final class AudioSyncAuto {
         var nextFollowAt = 0
         /** gatilho "ajuste manual + salto grande": os dois têm de acontecer depois do resultado confiante */
         var manualEdited = false, farSeek = false
+        /** adiamentos por engasgo/rede lenta (teto de 3 + uma tentativa tardia) */
+        var stallAborts = 0
         /** a análise corrente começou com um atraso manual (só a escala pode mudar) */
         var manualRun = false
         /** ajustes manuais do atraso: (tempo do vídeo ms, atraso ms, relógio ms); os últimos 4 ficam guardados por legenda */
@@ -142,6 +144,11 @@ final class AudioSyncAuto {
     /** token da análise automática em andamento (para o resultado atrasado de uma análise cancelada soltar o "running") */
     private var runTok = -1
     private var lastStartAt = 0
+    /** duração do filme ainda desconhecida: desde quando se espera (0 = não se espera) */
+    private var durWaitSince = 0
+    private static let durWaitMs = 60_000
+    /** confirmação por hash com UMA janela: DESLIGADA (igual ao Android, CONFIRM_FIRST=false): a legenda do hash entra direto na análise; só se liga com bancada do Mac (linhas CONF) */
+    private static let confirmFirst = false
     private let rescanAt = AudioBox<Int>(0)
     private let keyNow = AudioBox<String?>(nil)
     private var lastPosMs = -1, lastPosWall = 0
@@ -467,7 +474,10 @@ final class AudioSyncAuto {
         guard let kk = k, let cd = cand, let s = cur, autoOn else { return }
         if running && capPaused && capPausedTotalMs + (now - capPausedFrom) > 180_000 { abortForStall(s, kk) }
         // vigia: a análise tem prazo próprio (autoBudgetMs); se passou 60 s do prazo e o resultado não chegou, algo prendeu (captura que não solta): desiste e avisa
-        if running && now - lastStartAt > autoBudgetMs + 60_000 {
+        // o prazo conta desde que a análise CORREU de facto (não desde que foi pedida: pode ter esperado até 170 s pela pré-captura) e sem as pausas por engasgo
+        let began = core.runBeganAt
+        let pausedNow = capPausedTotalMs + (capPaused ? now - capPausedFrom : 0)
+        if running && began > 0 && now - began - pausedNow > autoBudgetMs + 60_000 {
             log("vigia: a análise automática passou do prazo (\(autoBudgetMs / 1000) s + 60 s) sem terminar: cancelo")
             token.value += 1
             core.cancel()
@@ -494,7 +504,17 @@ final class AudioSyncAuto {
                 let sp = sincePlayMs()
                 if sp >= 0 && sp < 2000 { return }
                 if stalled || (lastStallAt > 0 && now - lastStallAt < 4000) { return }
+                // duração ainda desconhecida: espera no ciclo (nunca desliga o motor para este filme)
+                if h.durationMs() <= 0 {
+                    if durWaitSince == 0 { durWaitSince = now; log("a duração do filme ainda é desconhecida: espero até \(AudioSyncAuto.durWaitMs / 1000) s") }
+                    if now - durWaitSince < AudioSyncAuto.durWaitMs { return }
+                    durWaitSince = 0
+                    s.retryPending = true; s.retryAt = now + 60_000
+                    log("duração desconhecida há \(AudioSyncAuto.durWaitMs / 1000) s: adio 60 s (nunca desligo o motor por isto)")
+                    return
+                }
             }
+            durWaitSince = 0
             decideStart(s, cd, kk)
         case .done:
             if h.delayMs() != s.lastWritten && abs(s.mScale - 1.0) > 1e-9 { return }   // modelo com escala: o ajuste manual em andamento é tratado em watchManual (reancora o modelo no ponto)
@@ -508,7 +528,7 @@ final class AudioSyncAuto {
             if abs(s.mScale - 1.0) > 1e-9 && now >= s.nextFollowAt && pl { follow(s, now) }
         case .hold:
             if running || core.busy || !pl { return }
-            if s.manualEdited && s.farSeek {
+            if s.manualEdited && s.farSeek && h.durationMs() > 0 {
                 s.manualEdited = false
                 s.farSeek = false
                 startRun(s, cd, kk, "ajuste-manual+salto-grande")
@@ -550,7 +570,7 @@ final class AudioSyncAuto {
             trigger("início", k, "ignorado: resultado confiante guardado (\(m[1]), há \(dias) dias): sem captura e sem reverificação")
             return
         }
-        if !second && saved == 0 && h.delayMs() == 0 && s.attempts == 0 && h.trustedActive() {
+        if AudioSyncAuto.confirmFirst && !second && saved == 0 && h.delayMs() == 0 && s.attempts == 0 && h.trustedActive() {
             startConfirm(s, cand, k)
             return
         }
@@ -594,6 +614,7 @@ final class AudioSyncAuto {
         curPool = pool
         let more = s.attempts > 0 && !s.manualRun
         let manualRun = s.manualRun
+        core.prepare(tok)   // thread principal, ANTES de entregar à fila: repõe as bandeiras de cancelamento e fixa o token (um cancelamento durante a espera pelo runLock não se perde)
         queue.async { [weak self] in
             guard let self = self else { return }
             self.core.parallel = self.core.suggestedParallel(url, durMs: dur)
@@ -613,8 +634,8 @@ final class AudioSyncAuto {
                 }
             }
             let o: AudioSyncCore.Outcome
-            if more && activeId >= 0 { o = self.core.runMore(url: url, durMs: dur, nowMs: pos, currentDelay: d0, all: all, activeId: activeId, budgetMs: bud) }
-            else { o = self.core.run(url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others) }
+            if more && activeId >= 0 { o = self.core.runMore(tok: tok, url: url, durMs: dur, nowMs: pos, currentDelay: d0, all: all, activeId: activeId, budgetMs: bud) }
+            else { o = self.core.run(tok: tok, url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others) }
             DispatchQueue.main.async { self.finishRun(tok, k, d0, o) }
         }
     }
@@ -640,9 +661,9 @@ final class AudioSyncAuto {
         }
     }
 
-    /** a captura esteve em pausa por engasgos mais de 3 min no total (rede que não aguenta o filme e a análise juntos): pára esta tentativa e tenta de novo daqui a pouco; não conta como falha */
+    /** a captura esteve em pausa por engasgos mais de 3 min no total (rede que não aguenta o filme e a análise juntos): pára esta tentativa e adia; não conta como falha */
     private func abortForStall(_ s: Sub, _ k: String) {
-        log("a captura esteve em pausa \(capPausedTotalMs / 1000) s por engasgos do filme: paro esta tentativa (recomeça em \(retryMs / 1000) s; não conta como falha)")
+        log("a captura esteve em pausa \(capPausedTotalMs / 1000) s por engasgos do filme: paro esta tentativa (não conta como falha)")
         token.value += 1
         core.cancel()
         core.pauseCapture(false)
@@ -650,7 +671,27 @@ final class AudioSyncAuto {
         running = false
         live.value = nil
         reportEnd("cancelada_engasgo", "a captura esteve em pausa \(capPausedTotalMs / 1000) s por engasgos do filme (rede lenta): tentativa parada", s, k)
-        s.st = .new; s.retryPending = true; s.retryFromRefusal = false; s.retryAt = AudioSyncAuto.now() + retryMs
+        postpone(s, k)
+    }
+
+    /**
+     * Adiamento com teto (igual ao Android): 3 adiamentos com recuo a duplicar (retryMs, 2x, 4x: o engasgo foi durante a captura), depois UMA tentativa tardia (25 min) e para
+     * (o botão Sincronizar automaticamente continua disponível). Evita repetir uma análise de minutos o filme inteiro numa rede fraca.
+     */
+    private func postpone(_ s: Sub, _ k: String) {
+        s.stallAborts += 1
+        let n = s.stallAborts
+        let wait: Int
+        if n <= 3 { wait = retryMs << (n - 1) }
+        else if n == 4 { wait = 25 * 60_000 }
+        else {
+            s.st = .off; s.retryPending = false
+            trigger("adiado-demais", k, "parar: \(n - 1) adiamentos por rede lenta/engasgos (incluindo a tentativa tardia)")
+            h.notice(AudioSyncAuto.noConfirmMsg)
+            return
+        }
+        s.st = .new; s.retryPending = true; s.retryFromRefusal = false; s.retryAt = AudioSyncAuto.now() + wait
+        log("adiamento \(n): nova tentativa em \(wait / 1000) s")
     }
 
     /** pré-captura: no primeiro quadro (mais uns instantes) ouve UMA janela perto da posição atual, antes de a legenda existir; a análise reaproveita-a como janela 1 */
@@ -666,6 +707,7 @@ final class AudioSyncAuto {
         precapRunning = true
         let pos = h.timeMs(), url = h.url()
         log("pré-captura: começa \((now - ff) / 1000) s depois do primeiro quadro, posição \(pos / 1000) s (antes de a legenda estar pronta)")
+        if !core.busy { core.resetCancel() }   // as bandeiras repõem-se aqui (thread principal), nunca dentro do motor
         queue.async { [weak self] in
             guard let self = self else { return }
             _ = self.core.precapture(url: url, durMs: dur, posMs: pos)
@@ -888,8 +930,11 @@ final class AudioSyncAuto {
         default: // erro, cancelado, pulado
             sendReport(o, s, d0, "\(o.kind): \(o.note)")
             if o.kind == .cancelled {
-                s.st = .new; s.retryPending = true; s.retryAt = AudioSyncAuto.now() + 30_000
-                log("análise cancelada (\(o.note)): recomeça em 30 s (não conta como tentativa)")
+                log("análise cancelada (\(o.note)): conta para o recuo crescente dos adiamentos (não conta como tentativa sem confiança)")
+                postpone(s, k)
+            } else if o.kind == .skipped && o.note == "duração desconhecida" {
+                s.st = .new; s.retryPending = true; s.retryAt = AudioSyncAuto.now() + 60_000
+                log("duração ainda desconhecida: adio 60 s (nunca desligo o motor por isto)")
             } else if o.kind == .skipped {
                 s.st = .off
                 trigger("pulado", k, "parar: \(o.note)")
