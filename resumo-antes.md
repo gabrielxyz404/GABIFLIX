@@ -1,0 +1,7 @@
+- OK: antes filme-progresso: captura 
+- OK: antes filme-sem-progresso: captura 
+- OK: antes serie: captura 
+- OK: antes sem-trailer: captura 
+- OK: antes sem-elenco: captura 
+- OK: antes titulo-longo: captura 
+- OK: antes: sem falhas fatais []
