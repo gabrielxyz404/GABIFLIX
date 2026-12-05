@@ -69,6 +69,8 @@ def lancar(out, meta, lib=None, service=None, sim=False, tentativas=3, espera=45
     open('/tmp/go.sh', 'w', encoding='utf-8').write(go_script(meta, lib, service, sim))
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
     for t in range(1, tentativas + 1):
+        if 'ok' not in shs('shell', 'echo', 'ok', timeout=20):
+            print('  o emulador não responde ao adb', flush=True); return False
         sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c')
         sh('shell', 'sh', '/data/local/tmp/go.sh')
         t0 = time.time()
