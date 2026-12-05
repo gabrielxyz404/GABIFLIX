@@ -6,6 +6,8 @@ import sys, os, json, time, re
 from comum import *
 apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 ANTES = ROT == 'antes'
+SO = [x for x in os.environ.get('SO', '').split(',') if x]      # só estes cenários (bisseção rápida)
+def quer(n): return not SO or n in SO
 os.makedirs(OUT, exist_ok=True)
 RES = dict(rotulo=ROT, verificacoes=[], nav=[], cenarios={}, repetidas=[])
 N = [0]
@@ -17,6 +19,18 @@ def check(nome, ok, extra=''):
     json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
     return ok
 NAVF = open(f'{OUT}/nav-log-{ROT}.txt', 'w')
+def evid(tag):
+    """provas no momento do bloqueio (cada chamada com tempo curto; escreve logo, para ficar mesmo que a seguinte fique presa): carga, ficheiros de ANR, quadros lentos, avisos do logcat"""
+    try:
+        t = shs('shell', 'top', '-n', '1', '-b', '-m', '8', timeout=15)[-1400:]
+        a = shs('shell', 'ls', '-t', '/data/anr', timeout=15)[:200]
+        g = shs('shell', 'dumpsys', 'gfxinfo', PKG, timeout=20)
+        jk = re.search(r'Janky frames: [^\n]*', g)
+        lc = shs('logcat', '-d', '-t', '300', timeout=20)
+        lc = '\n'.join(l for l in lc.splitlines() if re.search(r'Choreographer|ANR|GC_|Skipped|am_anr|FATAL|TvDetail|GFFICHA', l))[-1800:]
+        with open(f'{OUT}/evidencia-{ROT}.txt', 'a') as w: w.write(f'=== {tag} (t={time.time() - T0:.0f}s)\n{t}\nanr: {a}\n{jk.group(0) if jk else ""}\n{lc}\n\n')
+    except Exception as e: print('evid:', e)
+T0 = time.time()
 def foco(): return focused(dump())
 def press(k, cena, espera=1.0, esperado=None):
     """uma tecla do controle; regista no log onde o foco foi parar. Se há um foco esperado e a tecla se perdeu, repete uma vez (fica registado)"""
@@ -44,12 +58,13 @@ M1, M2, M3, M4, M5, M6, M7 = (meta('tt1000001', 'movie', 'Runner'), meta('tt1000
 prepara(apk)
 open(f'{OUT}/sistema-{ROT}.txt', 'w').write(shs('shell', 'getprop', 'ro.build.version.sdk') + shs('shell', 'getprop', 'ro.product.cpu.abi') + shs('shell', 'wm', 'size') + shs('shell', 'wm', 'density'))
 def abrir(m, nome, **k):
+    evid(f'antes de abrir {nome}')
     ok = lancar(OUT, m, **k)
     if not ok: check(f'{nome}: a ficha abriu', False, 'não chegou em 3 tentativas')
     return ok
 
 # ---------------- ficha antiga (antes) ----------------
-if ANTES:
+if ANTES and not os.environ.get('RAPIDA'):
     for nome, m, lib in (('filme-progresso', M1, LIB), ('filme-sem-progresso', M2, None), ('serie', M7, LIB), ('sem-trailer', M3, None), ('sem-elenco', M4, None), ('titulo-longo', M5, None)):
         if abrir(m, nome, lib=lib):
             shot(OUT, f'antes-{nome}'); check(f'antes {nome}: captura', True)
@@ -60,7 +75,7 @@ if ANTES:
 
 # ---------------- filme com progresso (serviço Netflix) ----------------
 nome = 'filme-progresso'
-if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     r = dump(); T = texts(r); f = focused(r)
     shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: foco inicial no Continuar com minutos que faltam', starts('Continuar · 37 min')(f), txt(f))
@@ -92,15 +107,17 @@ if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     f, r = press('DPAD_UP', nome, espera=1.4); T = texts(r)
     check(f'{nome}: cima volta à faixa, no Continuar', starts('Continuar')(f), txt(f)); shot(OUT, f'depois-{nome}-4-voltou')
     f, r = press('DPAD_DOWN', nome, espera=1.2)
-    key('BACK'); time.sleep(1.4); f = foco()
+    evid('antes do 1o Voltar (segunda página aberta)')
+    key('BACK'); time.sleep(1.4); evid('depois do 1o Voltar'); f = foco()
     check(f'{nome}: Voltar na segunda página fecha-a (continua na ficha)', 'TvDetailActivity' in resumed() and starts('Continuar')(f), resumed() + ' ' + txt(f))
-    key('BACK'); time.sleep(2.0)
+    evid('antes do 2o Voltar (primeira página)')
+    key('BACK'); time.sleep(2.0); evid('depois do 2o Voltar')
     check(f'{nome}: Voltar na primeira página sai da ficha', 'TvDetailActivity' not in resumed(), resumed())
     RES['cenarios'][nome] = dict(texto=T)
 
 # Trailer abre
 nome = 'trailer-abre'
-if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Trailer'))
     key('DPAD_CENTER'); time.sleep(5)
     check(f'{nome}: OK no Trailer abre o TvTrailerActivity', 'TvTrailerActivity' in resumed(), resumed())
@@ -110,7 +127,7 @@ if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
 
 # ---------------- filme sem progresso, sem serviço: Mais Tarde e Visto gravam ----------------
 nome = 'filme-sem-progresso'
-if abrir(M2, nome):
+if quer(nome) and abrir(M2, nome):
     r = dump(); T = texts(r); f = focused(r)
     shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: foco inicial em "Ver" (sem progresso)', eq('Ver')(f), txt(f))
@@ -139,7 +156,7 @@ if abrir(M2, nome):
 
 # ---------------- série (serviço Disney+) ----------------
 nome = 'serie'
-if abrir(M7, nome, lib=LIB, service='disney', sim=True):
+if quer(nome) and abrir(M7, nome, lib=LIB, service='disney', sim=True):
     r = dump(); T = texts(r); f = focused(r)
     shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: Continuar com episódio e minutos que faltam', starts('Continuar · T1 E3 · 35 min')(f), txt(f))
@@ -170,23 +187,23 @@ if abrir(M7, nome, lib=LIB, service='disney', sim=True):
 
 # ---------------- sem trailer, sem elenco, título comprido, sem semelhantes ----------------
 nome = 'sem-trailer'
-if abrir(M3, nome, service='prime'):
+if quer(nome) and abrir(M3, nome, service='prime'):
     T = texts(dump()); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: o botão Trailer não existe', 'Trailer' not in T and 'Ver' in T, T[:12])
     press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto')); check(f'{nome}: direita x2 chega ao Visto (sem Trailer pelo meio)', eq('Visto')(f), txt(f))
 nome = 'sem-elenco'
-if abrir(M4, nome, service='hbo'):
+if quer(nome) and abrir(M4, nome, service='hbo'):
     T = texts(dump()); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: sinopse sem a linha "Com …"', any('transportador' in t for t in T) and not any('Com ' in t for t in T), [t for t in T if 'transportador' in t])
 nome = 'titulo-longo'
-if abrir(M5, nome, service='cinemateca'):
+if quer(nome) and abrir(M5, nome, service='cinemateca'):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
     nd = [n for n in r.iter('node') if (n.get('text') or '').startswith('O Senhor')]
     bb = bounds(nd[0]) if nd else None
     check(f'{nome}: o título comprido encolhe, cabe em 2 linhas e fica dentro do ecrã', bool(bb) and bb[0] >= 0 and bb[2] <= 1920 and (bb[3] - bb[1]) < 330, bb)
     check(f'{nome}: "CINETIME APRESENTA"', 'CINETIME APRESENTA' in T)
 nome = 'sem-semelhantes'
-if abrir(M6, nome):
+if quer(nome) and abrir(M6, nome):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: catálogo falhou: a dica e a fila não aparecem', 'Semelhantes' not in T, T[:10])
     f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
@@ -194,7 +211,7 @@ if abrir(M6, nome):
 # (no fim: o VLC no emulador pode deixá-lo instável, e assim não rouba as outras provas)
 # Continuar abre o player como hoje
 nome = 'continuar-player'
-if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     f = foco(); check(f'{nome}: foco no Continuar', starts('Continuar')(f), txt(f))
     ok = False
     for i in range(6):
