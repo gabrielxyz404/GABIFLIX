@@ -7,7 +7,7 @@
 //    por filme+legenda durante 30 dias (reabrir o mesmo filme não analisa de novo). Só volta a analisar quando o usuário troca de faixa de legenda
 //    (outra legenda), quando há um salto de mais de 10 min na linha do tempo JUNTO com um ajuste manual do atraso, ou quando toca em
 //    "Sincronizar automaticamente";
-//  - depois de um resultado SEM CONFIANÇA tenta de novo 45 s depois (janelas noutro ponto, somando as já ouvidas), depois 10 min depois, e só então para (a marca
+//  - depois de um resultado SEM CONFIANÇA tenta de novo 45 s depois (janelas noutro ponto, somando as já ouvidas), depois 3 min e 10 min depois (no máximo 4 tentativas, como no Android), e só então para (a marca
 //    "recusada" já não bloqueia o título);
 //  - v2: sem espera de 25 s (a análise começa no primeiro quadro; uma janela é pré-capturada antes de a legenda existir); legenda do hash conferida com UMA janela;
 //    "a carregar" do VLCKit só conta se o tempo do vídeo parar de facto, e então a captura PAUSA e retoma (nunca cancela tudo);
@@ -727,13 +727,13 @@ final class AudioSyncAuto {
     /** resultado sem confiança (recusada, erro de captura): nova tentativa ~45 s depois (janelas noutro ponto, somando as já ouvidas), outra 10 min depois, e só então pára */
     private func inconclusive(_ s: Sub, _ k: String, _ why: String) {
         s.attempts += 1
-        if s.attempts >= 3 {
+        if s.attempts >= 4 {
             s.st = .off
             s.retryPending = false
-            trigger("sem-confiança", k, "parar: \(why) (3 tentativas feitas)")
+            trigger("sem-confiança", k, "parar: \(why) (4 tentativas feitas)")
             h.notice(AudioSyncAuto.noConfirmMsg)
         } else {
-            let wait = s.attempts == 1 ? retryMs : lastRetryMs
+            let wait = s.attempts == 1 ? retryMs : s.attempts == 2 ? 3 * 60_000 : lastRetryMs
             s.st = .new
             s.retryPending = true
             s.retryFromRefusal = true
