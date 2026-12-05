@@ -34,8 +34,8 @@ def starts(s): return lambda f: txt(f).startswith(s)
 def eq(s): return lambda f: txt(f) == s
 def meta(id_, tipo, nome): return dict(id=id_, type=tipo, name=nome)
 POSTER = MOCK + 'img/poster-1.jpg'
-LIB = {'tt1000001': {'type': 'movie', 'name': 'Runner', 'poster': POSTER, 'state': {'timeOffset': 3660000, 'duration': 5880000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': None, 'timesWatched': 0, 'flaggedWatched': 0}},
-       'tt1000007': {'type': 'series', 'name': 'Série Teste', 'poster': POSTER, 'state': {'timeOffset': 600000, 'duration': 2700000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': 'tt1000007:1:3', 'timesWatched': 0, 'flaggedWatched': 0}}}
+LIB = {'tt1000001': {'type': 'movie', 'name': 'Runner', 'poster': POSTER, 'removed': True, 'temp': False, 'state': {'timeOffset': 3660000, 'duration': 5880000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': None, 'timesWatched': 0, 'flaggedWatched': 0}},
+       'tt1000007': {'type': 'series', 'name': 'Série Teste', 'poster': POSTER, 'removed': True, 'temp': False, 'state': {'timeOffset': 600000, 'duration': 2700000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': 'tt1000007:1:3', 'timesWatched': 0, 'flaggedWatched': 0}}}
 M1, M2, M3, M4, M5, M6, M7 = (meta('tt1000001', 'movie', 'Runner'), meta('tt1000002', 'movie', 'Meia-Noite em Lisboa'), meta('tt1000003', 'movie', 'Filme Sem Trailer'),
     meta('tt1000004', 'movie', 'Filme Sem Elenco'), meta('tt1000005', 'movie', 'O Senhor dos Anéis: A Sociedade do Anel – Edição Estendida do Realizador'),
     meta('tt1000006', 'movie', 'Filme Sem Semelhantes'), meta('tt1000007', 'series', 'Série Teste'))

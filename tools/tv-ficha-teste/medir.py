@@ -11,7 +11,7 @@ def guarda(): json.dump(RES, open(f'{OUT}/metricas-{ROT}.json', 'w'), ensure_asc
 def med(l): return round(statistics.median(l)) if l else None
 def say(*a): print(*a, flush=True)
 M = dict(id='tt1000001', type='movie', name='Runner')
-LIB = {'tt1000001': {'type': 'movie', 'name': 'Runner', 'poster': MOCK + 'img/poster-1.jpg', 'state': {'timeOffset': 3660000, 'duration': 5880000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': None, 'timesWatched': 0, 'flaggedWatched': 0}}}
+LIB = {'tt1000001': {'type': 'movie', 'name': 'Runner', 'poster': MOCK + 'img/poster-1.jpg', 'removed': True, 'temp': False, 'state': {'timeOffset': 3660000, 'duration': 5880000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': None, 'timesWatched': 0, 'flaggedWatched': 0}}}
 prepara(apk)
 
 def tempos():
