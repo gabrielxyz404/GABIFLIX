@@ -1,26 +1,26 @@
 scan seed=4 row=0 kind=2 target=0 z=5.0 acc=0 reasonEmpty=0
-scan seed=4 row=1 kind=0 target=-3000 z=23.8 acc=1 reasonEmpty=0
+scan seed=4 row=1 kind=0 target=-3250 z=23.8 acc=1 reasonEmpty=0
 scan seed=4 row=2 kind=2 target=0 z=4.9 acc=0 reasonEmpty=0
-scan seed=4 row=3 kind=0 target=2500 z=22.4 acc=1 reasonEmpty=0
+scan seed=4 row=3 kind=0 target=2250 z=22.4 acc=1 reasonEmpty=0
 scan seed=4 row=4 kind=1 target=0 z=24.7 acc=1 reasonEmpty=0
 scan seed=4 best=3
 cut seed=4 kind=0 pieces=2 offs=-2,19999, strong=[2, 3] span=0 ok=1 windows=6
 scan seed=5 row=0 kind=2 target=0 z=5.0 acc=0 reasonEmpty=0
-scan seed=5 row=1 kind=0 target=-3000 z=22.6 acc=1 reasonEmpty=0
+scan seed=5 row=1 kind=0 target=-3250 z=22.6 acc=1 reasonEmpty=0
 scan seed=5 row=2 kind=2 target=0 z=5.7 acc=0 reasonEmpty=0
-scan seed=5 row=3 kind=0 target=2500 z=21.6 acc=1 reasonEmpty=0
+scan seed=5 row=3 kind=0 target=2250 z=21.6 acc=1 reasonEmpty=0
 scan seed=5 row=4 kind=1 target=0 z=23.6 acc=1 reasonEmpty=0
 scan seed=5 best=3
 cut seed=5 kind=0 pieces=2 offs=-5,19998, strong=[6, 6] span=28760 ok=1 windows=12
 scan seed=6 row=0 kind=2 target=0 z=4.9 acc=0 reasonEmpty=0
-scan seed=6 row=1 kind=0 target=-3000 z=22.4 acc=1 reasonEmpty=0
+scan seed=6 row=1 kind=0 target=-3250 z=22.4 acc=1 reasonEmpty=0
 scan seed=6 row=2 kind=2 target=0 z=5.2 acc=0 reasonEmpty=0
-scan seed=6 row=3 kind=0 target=2500 z=21.6 acc=1 reasonEmpty=0
+scan seed=6 row=3 kind=0 target=2250 z=21.6 acc=1 reasonEmpty=0
 scan seed=6 row=4 kind=1 target=0 z=24.0 acc=1 reasonEmpty=0
 scan seed=6 best=3
 cut seed=6 kind=2 pieces=0 offs= strong=[4, 6] span=311240 ok=0 windows=13
 variant 0 1 1 1 0 2
 fresh 1275000 1905000 3320000
-single seed=4 first=0/-3000 z=16.7 second=0/-3000 z=23.1 windows=6
-single seed=5 first=0/-3000 z=17.5 second=0/-3000 z=23.2 windows=6
-single seed=6 first=0/-3000 z=16.9 second=0/-3000 z=22.0 windows=6
+single seed=4 first=0/-3250 z=16.7 second=0/-3250 z=23.1 windows=6
+single seed=5 first=0/-3250 z=17.5 second=0/-3250 z=23.2 windows=6
+single seed=6 first=0/-3250 z=16.9 second=0/-3250 z=22.0 windows=6

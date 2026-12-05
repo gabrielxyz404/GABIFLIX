@@ -9,6 +9,7 @@ on:
       - mac/Sources/AudioSync/**
       - mac/ort/**
       - tools/mac-audio/**
+      - tools/audio-integra/**
       - .github/workflows/mac-audio-paridade.yml
   workflow_dispatch:
 
@@ -35,7 +36,7 @@ jobs:
       - name: Paridade com o Java (vetores, planos, SRT, DSP) e fuzz
         run: |
           set -o pipefail
-          /tmp/audiotest parity tools/audio-integra/vectors.json tools/mac-audio/expected.txt tools/mac-audio/expected-motorauto.txt tools/legendas-paridade/expected-near.txt 2>&1 | tee res/paridade.txt
+          /tmp/audiotest parity tools/audio-integra/vectors.json tools/mac-audio/expected.txt tools/mac-audio/expected-motorauto.txt tools/legendas-paridade/expected-near.txt tools/audio-integra/expected-aligner-v2.txt 2>&1 | tee res/paridade.txt
       - name: Silero em Swift x Python
         if: always()
         run: |
