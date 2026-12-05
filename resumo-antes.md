@@ -1,0 +1,2 @@
+- OK: antes filme-progresso: captura 
+- OK: antes filme-progresso: Voltar sai da ficha 
