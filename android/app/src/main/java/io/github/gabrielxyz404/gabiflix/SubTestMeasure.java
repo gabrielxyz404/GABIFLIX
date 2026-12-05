@@ -1,0 +1,371 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import android.content.Context;
+import android.net.Uri;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * As medições reais do teste de legendas (o motor e o resumo estão em SubTestEngine/SubTestReport). Sem tocar vídeo: catálogos do app, fontes dos addons da
+ * conta (preferência RD/TB como o player), moviehash por Range (128 KB), pesquisa e escolha da legenda, e o acerto pelo áudio só com janelas HTTP Range
+ * (AudioSyncCore, o mesmo motor do player). Nunca guarda nem escreve endereços de addons/fontes: só "RD 1080p" e contagens.
+ */
+final class SubTestMeasure implements SubTestEngine.Measurer {
+    private static final String[] SERVICES = {"netflix", "disney", "prime", "hbo", "appletv", "paramount", "globoplay", "clarovideo", "cine"};
+    private static final String API = "https://api.strem.io/api/";
+    private static final String CINEMETA = "https://v3-cinemeta.strem.io";
+    private static final long OLD_MAX_BYTES = 400L << 20;
+
+    private final Context ctx;
+    private final SubTestEngine.Config cfg;
+    private final String authKey;
+    private final File dir;
+    private final AudioSyncCore core;
+    private volatile List<String> bases;   // endereços dos addons de fontes (contêm chaves: só em memória)
+    private final Random rnd;
+
+    SubTestMeasure(Context c, SubTestEngine.Config cfg, String authKey) {
+        this.ctx = c.getApplicationContext();
+        this.cfg = cfg;
+        this.authKey = authKey;
+        this.dir = new File(ctx.getCacheDir(), "subtest");
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        this.core = new AudioSyncCore(ctx);
+        this.rnd = new Random(cfg.seed);
+        if (cfg.mockBase != null) SubtitleSync.subsBase = cfg.mockBase;
+    }
+
+    void close() {
+        try { core.close(); } catch (Throwable ignored) {}
+        if (cfg.mockBase != null) SubtitleSync.subsBase = "https://opensubtitles-v3.strem.io";
+    }
+
+    void clearCache() {
+        File[] fs = dir.listFiles();
+        if (fs != null) for (File f : fs) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+    }
+
+    void cancel() { core.cancel(); }
+
+    // ---------------------------------------------------------------- HTTP (conta os bytes)
+    private static final int RATE_BPS = 6_000_000;   // teto da nossa rede (a fase de áudio é do libVLC): não satura a ligação
+
+    private byte[] get(String u, java.util.concurrent.atomic.AtomicLong counter, long timeoutMs) throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
+        try {
+            h.setConnectTimeout(8000); h.setReadTimeout((int) Math.min(timeoutMs, 20000));
+            h.setRequestProperty("User-Agent", "GabiFlix-teste");
+            if (h.getResponseCode() / 100 != 2) return null;
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            try (InputStream in = h.getInputStream()) {
+                int n;
+                long t0 = System.nanoTime();
+                while ((n = in.read(buf)) > 0) {
+                    bo.write(buf, 0, n);
+                    if (bo.size() > 6_000_000) break;
+                    long want = bo.size() * 1_000_000_000L / RATE_BPS, have = System.nanoTime() - t0;
+                    if (want > have) Thread.sleep((want - have) / 1_000_000L);
+                }
+            }
+            counter.addAndGet(bo.size() + 600);
+            return bo.toByteArray();
+        } finally { h.disconnect(); }
+    }
+
+    private JSONObject getJson(String u, java.util.concurrent.atomic.AtomicLong counter) throws Exception {
+        byte[] b = get(u, counter, 15000);
+        return b == null ? null : new JSONObject(new String(b, StandardCharsets.UTF_8));
+    }
+
+    // ---------------------------------------------------------------- catálogo
+    @Override public List<SubTestEngine.Title> pick(SubTestEngine.Config c) throws Exception {
+        java.util.concurrent.atomic.AtomicLong ign = new java.util.concurrent.atomic.AtomicLong();
+        String site = c.mockBase != null ? c.mockBase + "/" : Site.resolve();
+        List<List<SubTestEngine.Title>> pools = new ArrayList<>();
+        for (String svc : SERVICES) for (String type : new String[]{"movie", "series"}) {
+            try {
+                JSONObject o = getJson(site + "data/" + svc + "-" + type + ".json", ign);
+                if (o == null) continue;
+                JSONArray ms = o.optJSONArray("metas");
+                if (ms == null) continue;
+                ArrayList<SubTestEngine.Title> p = new ArrayList<>();
+                for (int i = 0; i < ms.length(); i++) {
+                    JSONObject m = ms.optJSONObject(i);
+                    if (m == null || !m.optString("id").startsWith("tt")) continue;
+                    SubTestEngine.Title t = new SubTestEngine.Title();
+                    t.imdb = m.optString("id"); t.name = m.optString("name"); t.type = type; t.catalog = svc; t.videoId = t.imdb;
+                    p.add(t);
+                }
+                Collections.shuffle(p, rnd);
+                if (!p.isEmpty()) pools.add(p);
+            } catch (Exception ignored) {}
+        }
+        // volta a volta por todos os catálogos (filmes e séries misturados), sem repetir títulos
+        ArrayList<SubTestEngine.Title> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        int[] pos = new int[pools.size()];
+        boolean any = true;
+        while (out.size() < c.titles && any) {
+            any = false;
+            for (int i = 0; i < pools.size() && out.size() < c.titles; i++) {
+                List<SubTestEngine.Title> p = pools.get(i);
+                while (pos[i] < p.size() && !seen.add(p.get(pos[i]).type + p.get(pos[i]).imdb)) pos[i]++;
+                if (pos[i] < p.size()) { out.add(p.get(pos[i]++)); any = true; }
+            }
+        }
+        Collections.shuffle(out, rnd);
+        return out;
+    }
+
+    // ---------------------------------------------------------------- addons e fontes
+    private synchronized List<String> bases(java.util.concurrent.atomic.AtomicLong counter) throws Exception {
+        if (bases != null) return bases;
+        ArrayList<String> out = new ArrayList<>();
+        if (cfg.mockBase != null) out.add(cfg.mockBase + "/addon");
+        else if (authKey != null && !authKey.isEmpty()) {
+            HttpURLConnection h = (HttpURLConnection) new URL(API + "addonCollectionGet").openConnection();
+            try {
+                h.setRequestMethod("POST"); h.setDoOutput(true); h.setConnectTimeout(8000); h.setReadTimeout(15000);
+                h.setRequestProperty("Content-Type", "application/json");
+                h.getOutputStream().write(new JSONObject().put("type", "AddonCollectionGet").put("update", true).put("authKey", authKey).toString().getBytes(StandardCharsets.UTF_8));
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                try (InputStream in = h.getInputStream()) { byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); }
+                counter.addAndGet(bo.size());
+                JSONArray arr = new JSONObject(bo.toString("UTF-8")).getJSONObject("result").optJSONArray("addons");
+                if (arr != null) for (int i = 0; i < arr.length(); i++) {
+                    JSONObject a = arr.optJSONObject(i);
+                    if (a == null || !servesStream(a.optJSONObject("manifest"))) continue;
+                    String b = a.optString("transportUrl").replaceAll("/manifest\\.json.*$", "");
+                    if (b.startsWith("http")) out.add(b);
+                }
+            } finally { h.disconnect(); }
+        }
+        bases = out;
+        return out;
+    }
+
+    private static boolean servesStream(JSONObject m) {
+        if (m == null) return false;
+        JSONArray res = m.optJSONArray("resources");
+        if (res == null) return false;
+        for (int i = 0; i < res.length(); i++) {
+            Object r = res.opt(i);
+            if ("stream".equals(r) || (r instanceof JSONObject && "stream".equals(((JSONObject) r).optString("name")))) return true;
+        }
+        return false;
+    }
+
+    static final class Src { String url, svc = "", label = ""; int q; double gb; boolean cached; }
+
+    private static final Pattern SVC = Pattern.compile("\\[(RD|TB|AD|PM|DL|OC|ED|PKP)\\s*(\\+|⚡|⬇️|download)?\\]", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SIZE = Pattern.compile("([\\d]+[.,]?[\\d]*)\\s*(GB|GiB|MB|MiB)", Pattern.CASE_INSENSITIVE);
+
+    static Src parseSrc(String name, String title, String url) {
+        Src s = new Src();
+        s.url = url;
+        String all = name + " " + title, low = all.toLowerCase(Locale.ROOT);
+        Matcher m = SVC.matcher(all);
+        if (m.find()) { s.svc = m.group(1).toUpperCase(Locale.ROOT); s.cached = m.group(2) != null && (m.group(2).equals("+") || m.group(2).equals("⚡")); }
+        else if (low.contains("real-debrid") || low.contains("realdebrid")) s.svc = "RD";
+        else if (low.contains("torbox")) s.svc = "TB";
+        s.q = low.contains("2160") || low.contains("4k") || low.contains("uhd") ? 2160 : low.contains("1080") ? 1080 : low.contains("720") ? 720 : low.contains("480") ? 480 : 0;
+        Matcher z = SIZE.matcher(all);
+        if (z.find()) { double v = Double.parseDouble(z.group(1).replace(',', '.')); s.gb = z.group(2).toLowerCase(Locale.ROOT).startsWith("g") ? v : v / 1024.0; }
+        s.label = (s.svc.isEmpty() ? "direto" : s.svc) + " " + (s.q == 0 ? "?" : s.q == 2160 ? "4K" : s.q + "p");
+        return s;
+    }
+
+    private static int debrid(Src s) { return s.svc.equals("RD") || s.svc.equals("TB") ? 0 : s.svc.isEmpty() ? 1 : 2; }
+
+    /** a fonte que o player escolheria: RD/TB primeiro, já em cache, e a melhor qualidade (4K se for essa) */
+    static Src chooseComplete(List<Src> l) {
+        Src best = null;
+        for (Src s : l) {
+            if (best == null) { best = s; continue; }
+            if (debrid(s) != debrid(best)) { if (debrid(s) < debrid(best)) best = s; continue; }
+            if (s.cached != best.cached) { if (s.cached) best = s; continue; }
+            if (s.q != best.q) { if (s.q > best.q) best = s; continue; }
+        }
+        return best;
+    }
+
+    /** Poupança: 1080p o mais leve, RD/TB primeiro; sem 1080p, a mais leve de qualidade <= 1080p; senão a mais leve */
+    static Src chooseLight(List<Src> l) {
+        Src best = null;
+        for (Src s : l) {
+            if (best == null) { best = s; continue; }
+            if (debrid(s) != debrid(best)) { if (debrid(s) < debrid(best)) best = s; continue; }
+            boolean a = s.q == 1080, b = best.q == 1080;
+            if (a != b) { if (a) best = s; continue; }
+            boolean la = s.q > 0 && s.q <= 1080, lb = best.q > 0 && best.q <= 1080;
+            if (la != lb) { if (la) best = s; continue; }
+            double ga = s.gb > 0 ? s.gb : 1e9, gb = best.gb > 0 ? best.gb : 1e9;
+            if (ga < gb) best = s;
+        }
+        return best;
+    }
+
+    private List<Src> sources(String type, String videoId, java.util.concurrent.atomic.AtomicLong counter) throws Exception {
+        ArrayList<Src> out = new ArrayList<>();
+        for (String b : bases(counter)) {
+            try {
+                JSONObject o = getJson(b + "/stream/" + Uri.encode(type) + "/" + Uri.encode(videoId, ":") + ".json", counter);
+                JSONArray arr = o == null ? null : o.optJSONArray("streams");
+                if (arr == null) continue;
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject s = arr.optJSONObject(i);
+                    if (s == null) continue;
+                    String url = s.optString("url", "");
+                    if (!url.startsWith("http")) continue;
+                    out.add(parseSrc(s.optString("name", ""), s.optString("title", s.optString("description", "")), url));
+                }
+            } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
+    // ---------------------------------------------------------------- fase leve
+    @Override public SubTestEngine.Row light(SubTestEngine.Title t, int idx, SubTestEngine.Ctl ctl) throws Exception {
+        long t0 = System.currentTimeMillis();
+        java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
+        SubTestEngine.Row r = new SubTestEngine.Row();
+        r.idx = idx; r.imdb = t.imdb; r.name = t.name; r.type = t.type; r.catalog = t.catalog;
+        try {
+            resolveEpisode(t, idx, bytes);
+            r.videoId = t.videoId;
+            List<Src> srcs = sources(t.type, t.videoId, bytes);
+            if (srcs.isEmpty()) { r.light = "sem_fonte"; return r; }
+            Src src = chooseLight(srcs);
+            r.fonte = src.label;
+            r.hashTried = true;
+            SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(src.url, 25000);
+            bytes.addAndGet(2 * 65536 + 1500);
+            r.hashOk = vh.hash != null;
+            SubtitleSync.SearchResult sr = SubtitleSync.search(t.type, t.videoId, SubtitleSync.extras(vh, null));
+            bytes.addAndGet(30_000);
+            r.ptCount = sr.pt.size();
+            if (sr.pt.isEmpty()) { r.light = "sem_legenda"; return r; }
+            SubtitleSync.Found f = sr.pt.get(0);   // as do hash vêm primeiro, como no player
+            byte[] sub = HttpFetch.get(f.url, 8000, 12000, 20000);
+            if (sub == null || sub.length < 200) { r.light = "falha"; r.fail = "legenda não descarregou"; return r; }
+            bytes.addAndGet(sub.length);
+            String text = SubtitleText.decode(sub);
+            Files.write(new File(dir, idx + ".srt").toPath(), text.getBytes(StandardCharsets.UTF_8));
+            r.subOrigin = f.hashMatch ? "hash" : "titulo";
+            r.light = "ok";
+            return r;
+        } finally {
+            r.lightMs = System.currentTimeMillis() - t0;
+            r.lightBytes = bytes.get();
+            ctl.light.addAndGet(bytes.get());
+        }
+    }
+
+    /** séries: sorteia um episódio (temporada >= 1) e guarda a duração; filmes: a duração do meta */
+    private void resolveEpisode(SubTestEngine.Title t, int idx, java.util.concurrent.atomic.AtomicLong bytes) {
+        t.runtimeMs = 0;
+        try {
+            String base = cfg.mockBase != null ? cfg.mockBase + "/meta" : CINEMETA + "/meta";
+            JSONObject o = getJson(base + "/" + t.type + "/" + t.imdb + ".json", bytes);
+            JSONObject m = o == null ? null : o.optJSONObject("meta");
+            if (m != null) {
+                Matcher mm = Pattern.compile("(\\d+)").matcher(m.optString("runtime", ""));
+                if (mm.find()) t.runtimeMs = Long.parseLong(mm.group(1)) * 60_000L;
+                if ("series".equals(t.type)) {
+                    JSONArray vs = m.optJSONArray("videos");
+                    ArrayList<JSONObject> eps = new ArrayList<>();
+                    if (vs != null) for (int i = 0; i < vs.length(); i++) {
+                        JSONObject v = vs.optJSONObject(i);
+                        if (v != null && v.optInt("season", 0) >= 1 && v.optInt("episode", 0) >= 1) eps.add(v);
+                    }
+                    if (!eps.isEmpty()) {
+                        JSONObject v = eps.get(new Random(cfg.seed + idx).nextInt(eps.size()));
+                        t.videoId = t.imdb + ":" + v.optInt("season") + ":" + v.optInt("episode");
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        if (t.videoId.isEmpty()) t.videoId = t.imdb;
+        if ("series".equals(t.type) && !t.videoId.contains(":")) t.videoId = t.imdb + ":1:1";
+        if (t.runtimeMs <= 0) t.runtimeMs = ("series".equals(t.type) ? 45 : 100) * 60_000L;
+    }
+
+    // ---------------------------------------------------------------- fase de áudio
+    @Override public void audio(SubTestEngine.Row r, SubTestEngine.Title t, boolean complete, boolean compareOld, SubTestEngine.Ctl ctl) throws Exception {
+        java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
+        r.audioDone = true;
+        try {
+            File sf = new File(dir, r.idx + ".srt");
+            if (!sf.exists()) { r.audio = "ERROR"; r.note = "legenda em falta na cache"; return; }
+            String text = new String(Files.readAllBytes(sf.toPath()), StandardCharsets.UTF_8);
+            List<Src> srcs = sources(t.type, r.videoId.isEmpty() ? t.videoId : r.videoId, bytes);
+            Src src = srcs.isEmpty() ? null : (complete ? chooseComplete(srcs) : chooseLight(srcs));
+            if (src == null) { r.audio = "ERROR"; r.note = "sem fonte"; return; }
+            r.fonte = src.label;
+            core.maxWindows = complete ? 0 : 2;
+            AudioSyncCore.Outcome o = core.runNear(src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, null);
+            fill(r, o, false);
+            bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
+            r.audioBytes = bytes.get();
+            if (compareOld && !ctl.cancel) {
+                AudioSyncCore.Outcome ob = core.run(src.url, text, t.runtimeMs, 60_000L, 0, OLD_MAX_BYTES);
+                r.oldDone = true;
+                r.oldAudio = kindName(ob.kind);
+                r.oldOffsetMs = ob.kind == AudioSyncCore.Outcome.FIX ? ob.offsetMs : 0;
+                r.oldMs = ob.st.totalWallMs;
+                long ab = ob.st.realBytes > 0 ? ob.st.realBytes : ob.st.estBytes;
+                bytes.addAndGet(ab);
+                r.audioBytes = bytes.get();
+            }
+        } finally {
+            ctl.audio.addAndGet(bytes.get());
+        }
+    }
+
+    static String kindName(int k) {
+        switch (k) {
+            case AudioSyncCore.Outcome.FIX: return "FIX";
+            case AudioSyncCore.Outcome.OK: return "OK";
+            case AudioSyncCore.Outcome.REFUSED: return "REFUSED";
+            case AudioSyncCore.Outcome.CANCELLED: return "CANCELLED";
+            case AudioSyncCore.Outcome.SKIPPED: return "SKIPPED";
+            default: return "ERROR";
+        }
+    }
+
+    private static void fill(SubTestEngine.Row r, AudioSyncCore.Outcome o, boolean old) {
+        r.audio = kindName(o.kind);
+        r.offsetMs = o.kind == AudioSyncCore.Outcome.FIX ? o.offsetMs : 0;
+        r.scale = o.scale;
+        r.windows = o.st.windows;
+        r.audioMs = o.st.totalWallMs;
+        r.note = SubTestReport.clean(o.note);
+        if (o.result != null) {
+            r.z = o.result.z; r.winsAgree = o.result.winsAgree; r.winsValid = o.result.winsValid;
+            if (o.result.accepted) r.estErrMs = o.result.winMaxDev;
+            r.origem = o.kind == AudioSyncCore.Outcome.REFUSED ? "recusa" : o.result.windows <= 2 ? "parcial" : o.result.windows <= 3 ? "near_etapa1" : "near_etapa2";
+        } else r.origem = o.kind == AudioSyncCore.Outcome.ERROR ? "erro" : o.kind == AudioSyncCore.Outcome.SKIPPED ? "saltado" : "";
+    }
+}
