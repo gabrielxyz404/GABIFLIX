@@ -34,7 +34,7 @@ def focused_text(root):
         if n.get('focused') == 'true' and n.get('package') == PKG:
             return ' '.join([n.get('text') or ''] + [d.get('text') or '' for d in n.iter('node')]).strip()
     return ''
-def is_btn(t): return bool(t) and '▷' in t and 'Trailer' in t        # o botão (e não um título que tenha a palavra Trailer)
+def is_btn(t): return bool(t) and (t.strip() == 'Trailer' or ('▷' in t and 'Trailer' in t))        # o botão (e não um título que tenha a palavra Trailer)
 LOGN = [0]   # linhas vistas desde o último "logcat -c": um adb que devolve menos linhas do que já vimos é um falso vazio e repete-se
 def log():
     t = ''
@@ -96,7 +96,7 @@ def foco_no_trailer(max_down=6):
     for _ in range(max_down):
         r = dump()
         if is_btn(focused_text(r)): return True
-        key('DPAD_DOWN'); time.sleep(0.7)
+        key('DPAD_RIGHT'); time.sleep(0.7)      # ficha nova: faixa horizontal de botões
     return is_btn(focused_text(dump()))
 
 def trailer_tocar(nome, completo, sim=True):
