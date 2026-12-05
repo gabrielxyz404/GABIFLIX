@@ -19,3 +19,25 @@ Processo `:audiocap`, prioridade das threads (Android: sobe de 10 para 5 enquant
 
 ## Itens de risco alto (decisão à 1.ª janela, banda morta proporcional)
 Só avançam com bancada. Estado no relatório final do Android (ficheiro `docs`/mensagem do agente).
+
+## Alinhador: precisão e escala de fps (commits ec252f6f, 5dcc5154, b1f53449, 11fb5a29; ver AudioAligner.java)
+
+Tudo em `AudioAligner.Params` (valores por omissão do Android). O Mac aplica o mesmo em Swift.
+
+1. **Escala conhecida escolhida por RESÍDUO** (`scaleByResidual=true`, `snapResMs=250`, antes 120; `scaleMargin=0.7`, `scaleMarginMs=40`). Em `fineRefine`, para cada escala conhecida a menos de `snapAlpha` (3e-3) da escala ajustada,
+   refaz-se o deslocamento com a escala fixa (`kb = (sy - ks*sx)/sw`) e calcula-se o rms ponderado dos resíduos das janelas; é candidata se o resíduo MÁXIMO <= `snapResMs`. Ganha a de menor rms só se tiver margem clara sobre
+   TODAS as outras candidatas (e sobre 1,0 quando |alfa| é pequeno): `rms_melhor <= 0.7 * rms_outra` e diferença >= 40 ms. Sem margem clara: 1,0 se candidata e |alfa| <= 2*unitAlpha+1e-3, senão a de alfa mais próximo.
+   Efeito medido (bancada, 2 filmes): legenda 25 fps (fator 1,0427) aceite em 4/6 e 6/6 posições (antes 2/6 e 3/6, recusada com "escala fora das razões de fps" apesar de 9/9 janelas a concordar).
+2. **Refino por inícios de fala** (`onsetRefine=true`): `onsetCorr(cues, windows, scale, offset, P)`. Inícios do VAD = frames (10 ms) com p>0,5 e 25 frames anteriores todos <=0,5. Inícios das cues = só cues de fala que começam >= `onsetGapMs` (600) depois do fim da
+   anterior e a >= range+3 sigma das bordas da janela. Curva de deslocamento extra d em [-800,+800] passo 10: soma de `exp(-0,5((início - (cue+d))/sigma)^2)`, sigma 80 ms, só termos a <4 sigma; pico com parábola; contraste = pico / mediana da curva.
+   Aplica-se `offset += d* - onsetLeadMs` SÓ se aceita, a legenda vai mesmo ser mexida (fora da banda morta ou escala != 1), sem segmentos, n >= 8 cues, contraste >= 1,5 e |d*| < 780. Legenda certa (banda morta) nunca é tocada. `Result.onsetN/onsetMed(=d*)/onsetMad(=contraste)/onsetApplied` são diagnóstico.
+3. **Antecedência típica `onsetLeadMs = 250`**: as legendas aparecem ~0,2-0,4 s ANTES da fala (convenção). A correlação de inícios põe a cue exatamente no início da fala; descontamos 250 ms. Medido: o viés de ~440 ms que o Mac via NÃO era do estimador
+   (NCC e inícios concordam) mas desta convenção: a legenda certa de referência (alass) tem a fala a começar 150-450 ms depois da cue conforme o filme. Constante 250 ms: erro mediano local 41-81 ms (his_girl_friday) e 127-173 ms (scarlet_street, cuja
+   referência alass deriva ~350 ms ao longo do filme, por isso o erro não desce mais).
+4. **Confirmação por hash com UMA janela** (`runConfirm`): `AudioAligner.confirmOk(r,P)` = aceita E sem correção (inSync) E `nccMean >= confirmMinNcc (0.40)`. Fecha o buraco visto no Mac (legenda +3 s confirmada com ncc 0,21). Sem confirmação cai na análise normal.
+
+### Ainda por validar (estado à data do push)
+- Bancada `legendas-precisao` (3 filmes úteis de 6; night_of_the_living_dead, my_man_godfrey e the_stranger quase não têm janelas boas, o motor recusa: sem estragos mas sem ganhos): 0 certas estragadas em 18 casos com as flags novas; falta a corrida final com os valores por omissão e o cenário "hash coincidente mas legenda deslocada" (linhas CONF) — a correr.
+- fps 24 / 23,976 (fator 1,001): ainda recusa por "escala 0,999/1,001 sem prova de deriva" em ~1 posição em 6 por filme (recusa, nunca estraga).
+- Constante 250 ms calibrada com apenas 2 filmes de domínio público e referência alass: validar com mais filmes e no bench300 do Mac antes de a tratar como definitiva.
+- Testes unitários (NearTest etc.) com os novos valores por omissão: só correm no CI (legendas-v2); vetores `expected-near.txt` não foram regenerados para o alinhador (só cobrem o plano de janelas).

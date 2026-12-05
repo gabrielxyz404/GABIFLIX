@@ -24,3 +24,16 @@ for (cfg, caso), L in sorted(rows.items()):
         bad = [(f, p, d.get("erro_pior")) for f, p, d in acc if d.get("inSync") != "1" and abs(float(d["erro_local"])) > 150]
         estr = "  CERTAS ESTRAGADAS=%d %s" % (len(bad), bad[:6])
     print("%-14s %-9s n=%d aceitas=%d med=%.0f pior=%.0f ok150=%d/%d%s" % (cfg, caso, len(L), len(acc), med, pior, ok, len(errs), estr))
+
+# confirmação por hash (1 janela): legenda deslocada/fps NUNCA pode confirmar; certa deve confirmar o mais possível
+conf = collections.defaultdict(lambda: [0, 0])
+cfg = None
+for ln in open(sys.argv[1], errors="replace"):
+    m = re.match(r"## CONFIG (\S+)", ln)
+    if m: cfg = m.group(1); continue
+    m = re.match(r"CONF (\S+) (\S+) (\d+) confirma=(\d)", ln)
+    if m and cfg:
+        conf[(cfg, m.group(2))][0] += int(m.group(4)); conf[(cfg, m.group(2))][1] += 1
+print("confirmacao por hash (1 janela): config caso confirmou/total   (deslocadas e fps: tem de ser 0)")
+for (cfg, caso), (a, n) in sorted(conf.items()):
+    print("%-10s %-9s %d/%d%s" % (cfg, caso, a, n, "   <<< BURACO" if caso != "certa" and a else ""))
