@@ -20,13 +20,16 @@ import java.util.concurrent.Executors;
  * Protocolo (Messenger): CAPTURE (com replyTo) -> REPLY; CANCEL, RESET e CLOSE não esperam resposta.
  */
 public final class AudioCapService extends Service {
-    static final int MSG_CAPTURE = 1, MSG_CANCEL = 2, MSG_RESET = 3, MSG_CLOSE = 4, MSG_VAD = 5, MSG_REPLY = 10;
+    static final int MSG_CAPTURE = 1, MSG_CANCEL = 2, MSG_RESET = 3, MSG_CLOSE = 4, MSG_VAD = 5, MSG_PRIO = 6, MSG_REPLY = 10;
 
     private static volatile boolean alive;
     private HandlerThread ctl;
     private Messenger messenger;
     private AudioCapEngine engine;
     private ExecutorService worker;
+    /** o VAD de uma janela corre aqui, em paralelo com a captura da seguinte (fila da captura = worker) */
+    private ExecutorService vadWorker;
+    private volatile int prio = Process.THREAD_PRIORITY_BACKGROUND;
     /** o Silero (Java puro, sem código nativo) também vive AQUI: uma falta de memória dele nunca fecha o player */
     private io.github.gabrielxyz404.gabiflix.audiosync.JavaSileroVad vad;
     /** modo com que {@link #vad} foi criado (0 = normal: até 2 fios; 1 = seguro: 1 fio só) */
@@ -41,6 +44,11 @@ public final class AudioCapService extends Service {
             t.setPriority(Thread.MIN_PRIORITY);
             return t;
         });
+        vadWorker = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(() -> { Process.setThreadPriority(prio); r.run(); }, "gf-audiocap-vad");
+            t.setPriority(Thread.MIN_PRIORITY);
+            return t;
+        });
         ctl = new HandlerThread("gf-audiocap-ctl");
         ctl.start();
         messenger = new Messenger(new Handler(ctl.getLooper()) {
@@ -49,6 +57,7 @@ public final class AudioCapService extends Service {
                     switch (m.what) {
                         case MSG_CAPTURE: capture(m); break;
                         case MSG_VAD: vad(m); break;
+                        case MSG_PRIO: setPrio(m.getData().getInt("prio", Process.THREAD_PRIORITY_BACKGROUND)); break;
                         case MSG_CANCEL: engine.cancel(); break;
                         case MSG_RESET: engine.reset(); break;
                         case MSG_CLOSE: engine.cancel(); break;
@@ -92,7 +101,7 @@ public final class AudioCapService extends Service {
     private void vad(Message m) {
         final Messenger to = m.replyTo;
         final Bundle b = m.getData();
-        worker.execute(() -> {
+        vadWorker.execute(() -> {
             Bundle r = new Bundle();
             r.putInt("id", b.getInt("id"));
             try {
@@ -146,11 +155,21 @@ public final class AudioCapService extends Service {
         });
     }
 
+    /** prioridade de TODAS as threads deste processo (captura, VAD, decodificação): o cliente sobe quando o vídeo não perde quadros e desce quando perde */
+    private void setPrio(int p) {
+        prio = p;
+        try {
+            java.io.File[] ts = new java.io.File("/proc/self/task").listFiles();
+            if (ts != null) for (java.io.File t : ts) { try { Process.setThreadPriority(Integer.parseInt(t.getName()), p); } catch (Throwable ignored) {} }
+        } catch (Throwable ignored) {}
+    }
+
     @Override public IBinder onBind(Intent intent) { return messenger.getBinder(); }
 
     @Override public void onDestroy() {
         try { engine.cancel(); } catch (Throwable ignored) {}
         try { worker.shutdownNow(); } catch (Throwable ignored) {}
+        try { vadWorker.shutdownNow(); } catch (Throwable ignored) {}
         try { AudioCapEngine.close(); } catch (Throwable ignored) {}
         try { if (vad != null) vad.close(); } catch (Throwable ignored) {}
         vad = null;
