@@ -1,0 +1,38 @@
+config caso n aceitas mediana|erro| pior|erro| <150ms  (erro medido em 4 pontos do filme; so conta aceites)
+antigo         certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+antigo         fps24     n=6 aceitas=5 med=271 pior=371 ok150=0/5
+antigo         fps24b    n=6 aceitas=5 med=267 pior=375 ok150=0/5
+antigo         fps25     n=6 aceitas=4 med=144 pior=172 ok150=3/4
+antigo         mais3s    n=6 aceitas=6 med=275 pior=396 ok150=2/6
+antigo         menos2s5  n=6 aceitas=6 med=281 pior=401 ok150=2/6
+novo           certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+novo           fps24     n=6 aceitas=5 med=131 pior=150 ok150=5/5
+novo           fps24b    n=6 aceitas=5 med=136 pior=155 ok150=3/5
+novo           fps25     n=6 aceitas=5 med=127 pior=144 ok150=5/5
+novo           mais3s    n=6 aceitas=6 med=173 pior=234 ok150=2/6
+novo           menos2s5  n=6 aceitas=6 med=170 pior=182 ok150=3/6
+semtight       certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+semtight       fps24     n=6 aceitas=5 med=131 pior=150 ok150=5/5
+semtight       fps24b    n=6 aceitas=5 med=136 pior=155 ok150=3/5
+semtight       fps25     n=6 aceitas=5 med=127 pior=144 ok150=5/5
+semtight       mais3s    n=6 aceitas=6 med=173 pior=234 ok150=2/6
+semtight       menos2s5  n=6 aceitas=6 med=170 pior=182 ok150=3/6
+confirmacao por hash (1 janela): config caso confirmou/total   (deslocadas e fps: tem de ser 0)
+antigo     certa     0/6
+antigo     fps24     0/6
+antigo     fps24b    0/6
+antigo     fps25     0/6
+antigo     mais3s    0/6
+antigo     menos2s5  0/6
+novo       certa     0/6
+novo       fps24     0/6
+novo       fps24b    0/6
+novo       fps25     0/6
+novo       mais3s    0/6
+novo       menos2s5  0/6
+semtight   certa     0/6
+semtight   fps24     0/6
+semtight   fps24b    0/6
+semtight   fps25     0/6
+semtight   mais3s    0/6
+semtight   menos2s5  0/6
