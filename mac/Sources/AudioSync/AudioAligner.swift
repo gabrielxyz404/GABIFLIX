@@ -47,6 +47,7 @@ enum AudioAligner {
         /** o refino por inícios só se aplica com evidência (igual ao Android): pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms;
          *  as janelas com >= 3 inícios (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
         var onsetMinPeak = 4.0, onsetPeakFrac = 0.35, onsetPeakRatio = 2.0, onsetWinSpreadMs = 120.0, onsetClampMs = 400.0
+        var onsetMinWins = 2
         /** confirmação por hash com UMA janela: só vale com NCC >= isto */
         var confirmMinNcc = 0.40
         var acceptMinZ = 9.0
@@ -706,7 +707,7 @@ enum AudioAligner {
             R.onsetN = Int(on[0]); R.onsetMed = on[1]; R.onsetMad = on[2]
             onsetEvidence = R.onsetN >= P.onsetMinN && R.onsetMad >= P.onsetMinContrast && abs(R.onsetMed) < P.onsetMaxMs - 20
                 && on[3] >= max(P.onsetMinPeak, P.onsetPeakFrac * Double(R.onsetN)) && on[3] >= P.onsetPeakRatio * on[4]
-                && on[5] >= 2 && on[6] <= P.onsetWinSpreadMs
+                && Int(on[5]) >= P.onsetMinWins && on[6] <= P.onsetWinSpreadMs
         }
         R.rawOffsetMs = R.offsetMs
         let willMove = !(R.accepted && R.segments == nil && abs(R.scale - 1.0) < 1e-9 && abs(R.offsetMs) < P.deadbandMs)
