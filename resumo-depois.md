@@ -1,0 +1,3 @@
+- FALHA: filme-progresso: foco inicial no Continuar com minutos que faltam 
+- FALHA: filme-progresso: "NETFLIX APRESENTA" 
+- FALHA: filme-progresso: título, ano, duração, géneros, IMDb e nota ['2026  •  Ação  •  98 min  •  IMDb 6.6']

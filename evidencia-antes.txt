@@ -1,0 +1,61 @@
+=== antes de abrir filme-progresso (t=6s)
+Tasks: 281 total,   1 running, 280 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2792872K used,  1223652K free,   246128K buffers
+ Swap:  3012388K total,    13568K used,  2998820K free,  1595756K cached
+200%cpu   0%user   0%nice   4%sys 192%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2348 root         20   0  10G 4.9M 4.1M R  4.0   0.1   0:00.01 top -n 1 -b -m 8
+  771 system       20   0  10G 5.3M 4.5M S  4.0   0.1   0:00.00 android.hardware.biometrics.fingerprint-service.ranchu
+ 2306 artd         20   0  10G  11M 8.8M S  0.0   0.2   0:00.00 artd
+ 2297 root         20   0  10G 3.4M 2.7M S  0.0   0.0   0:00.00 abb
+ 2221 root         20   0  10G  11M 5.2M S  0.0   0.2   0:00.06 adbd --root_seclabel=u:r:su:s0
+ 2147 u0_a83       20   0  13G  88M  42M S  0.0   2.2   0:00.01 com.android.carrierdefaultapp
+ 2131 u0_a59       20   0  13G 102M  52M S  0.0   2.5   0:00.04 com.android.statementservice
+ 2113 shell        20   0  13G  87M  39M S  0.0   2.2   0:00.00 com.android.shell
+
+anr: 
+
+
+
+=== antes de abrir filme-progresso (t=6s)
+Tasks: 280 total,   1 running, 279 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2818944K used,  1197580K free,   246472K buffers
+ Swap:  3012388K total,    16128K used,  2996260K free,  1594880K cached
+200%cpu   0%user   0%nice   8%sys 188%idle   4%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2503 root         20   0  10G 4.9M 4.1M R  4.0   0.1   0:00.00 top -n 1 -b -m 8
+ 2456 artd         20   0  10G  11M 8.8M S  0.0   0.2   0:00.01 artd
+ 2451 root         20   0    0    0    0 I  0.0   0.0   0:00.05 [kworker/1:3-mm_percpu_wq]
+ 2443 root         20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 abb
+ 2384 root         20   0  10G  18M 5.1M S  0.0   0.4   0:00.06 adbd --root_seclabel=u:r:su:s0
+ 2199 u0_a61       20   0  13G  99M  49M S  0.0   2.5   0:00.03 com.android.statementservice
+ 2179 shell        20   0  13G  87M  40M S  0.0   2.2   0:00.01 com.android.shell
+ 2167 u0_a128      20   0  13G 106M  55M S  0.0   2.6   0:00.06 com.android.rkpdapp
+
+anr: 
+
+
+
+=== antes de abrir filme-sem-progresso (t=14s)
+Tasks: 282 total,   1 running, 281 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2838464K used,  1178060K free,   246596K buffers
+ Swap:  3012388K total,     5120K used,  3007268K free,  1597924K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2717 root         20   0  10G 5.2M 4.3M R  0.0   0.1   0:00.01 top -n 1 -b -m 8
+ 2642 root         20   0  12G 116M  81M S  0.0   2.9   0:00.11 uiautomator
+ 2638 root         20   0  10G 2.8M 2.3M S  0.0   0.0   0:00.00 sh -c uiautomator 'dump' '/dev/tty'
+ 2545 u0_a141      10 -10  14G 169M  87M S  0.0   4.3   0:01.31 io.github.gabrielxyz404.gabiflix
+ 2451 root         20   0    0    0    0 I  0.0   0.0   0:00.10 [kworker/1:3-virtio_vsock]
+ 2443 root         20   0  10G 3.3M 2.6M S  0.0   0.0   0:00.00 abb
+ 2384 root         20   0  10G  10M 5.4M S  0.0   0.2   0:00.11 adbd --root_seclabel=u:r:su:s0
+ 2199 u0_a61       20   0  13G  98M  50M S  0.0   2.5   0:00.06 com.android.statementservice
+
+anr: 
+Janky frames: 9 (100.00%)
+=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-05 15:42:59.388   516   535 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{558ca5f u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x480b1b0 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW|IS_OCCLUDED leash=Surface(name=ActivityRecord{c2189fa u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xe8a50f3 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 15:42:59.397   852   899 V WindowManagerShell: onTransitionReady android.os.BinderProxy@b2f7363: {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{558ca5f u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0xd82bcea sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW|IS_OCCLUDED leash=Surface(name=ActivityRecord{c2189fa u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xd35ebdb sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 15:42:59.726   516  2033 D CoreBackPreview: Window{2eec0ba u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a2d0361, mPriority=0, mIsAnimationCallback=false}
+12-05 15:43:00.203   516   535 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity for user 0: +1s195ms
+
