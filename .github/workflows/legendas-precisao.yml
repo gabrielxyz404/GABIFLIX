@@ -1,4 +1,4 @@
-name: Legendas precisao (bancada do alinhador em audio real: vies, escala de fps, certas nunca estragadas)
+name: Legendas precisao (bancada do alinhador em audio real)
 
 # So JVM. Prepara filmes de dominio publico com legenda PT certa (alass), faz variantes (deslocada, 25 fps, 24 sobre 23,976) e corre o laco do motor v2
 # (analyzeNear + Silero Java) em varias posicoes. Imprime uma linha por caso. Nunca publica o app. Resultados no branch legendas-precisao-out-<filme>.
@@ -47,7 +47,7 @@ jobs:
           mkdir -p /tmp/pc
           D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
           javac -nowarn -d /tmp/pc $D/*.java tools/legendas-paridade/RefineBench.java
-      - name: Corre a bancada (config por linha: nome|PARAMS)
+      - name: Corre a bancada (uma config por linha)
         run: |
           mkdir -p shots; : > shots/RESULTADO.txt
           [ -f film/_work/audio16k.wav ] || { echo semfilme > shots/RESULTADO.txt; exit 0; }
