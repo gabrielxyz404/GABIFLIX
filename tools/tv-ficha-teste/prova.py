@@ -98,20 +98,6 @@ if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     check(f'{nome}: Voltar na primeira página sai da ficha', 'TvDetailActivity' not in resumed(), resumed())
     RES['cenarios'][nome] = dict(texto=T)
 
-# Continuar abre o player como hoje
-nome = 'continuar-player'
-if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
-    f = foco(); check(f'{nome}: foco no Continuar', starts('Continuar')(f), txt(f))
-    ok = False
-    for i in range(6):
-        key('DPAD_CENTER'); time.sleep(2.2)
-        if 'PlayerActivity' in resumed(): ok = True; break
-    shot(OUT, f'depois-{nome}-1-player')
-    time.sleep(4)
-    check(f'{nome}: OK no Continuar (e na fonte escolhida) abre o player', ok and 'PlayerActivity' in resumed(), resumed())
-    key('BACK'); time.sleep(2.5)
-    RES['cenarios'][nome] = dict(janela=resumed())
-
 # Trailer abre
 nome = 'trailer-abre'
 if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
@@ -204,6 +190,21 @@ if abrir(M6, nome):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: catálogo falhou: a dica e a fila não aparecem', 'Semelhantes' not in T, T[:10])
     f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
+
+# (no fim: o VLC no emulador pode deixá-lo instável, e assim não rouba as outras provas)
+# Continuar abre o player como hoje
+nome = 'continuar-player'
+if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+    f = foco(); check(f'{nome}: foco no Continuar', starts('Continuar')(f), txt(f))
+    ok = False
+    for i in range(6):
+        key('DPAD_CENTER'); time.sleep(2.2)
+        if 'PlayerActivity' in resumed(): ok = True; break
+    shot(OUT, f'depois-{nome}-1-player')
+    time.sleep(4)
+    check(f'{nome}: OK no Continuar (e na fonte escolhida) abre o player', ok and 'PlayerActivity' in resumed(), resumed())
+    key('BACK'); time.sleep(2.5)
+    RES['cenarios'][nome] = dict(janela=resumed())
 
 check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1])
 ruins = [v for v in RES['verificacoes'] if not v['ok']]
