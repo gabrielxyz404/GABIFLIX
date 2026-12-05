@@ -1,0 +1,27 @@
+MEM {'momento': 'filme-progresso: 1a página (1,2 s depois, segunda página montada)', 'graphics_kb': 0, 'native_kb': 38596, 'java_kb': 23232, 'pss_kb': 79434, 'views': 163, 'gpu_bytes': 6982720, 'resumo_s': ['** MEMINFO in pid 4682 [io.github.gabrielxyz404.gabiflix] **', '168,204K: io.github.gabrielxyz404.gabiflix (pid 4682 / activities)']}
+FALHA  filme-progresso: foco inicial no Continuar com minutos que faltam 
+OK     filme-progresso: "NETFLIX APRESENTA" 
+OK     filme-progresso: título, ano, duração, géneros, IMDb e nota ['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']
+OK     filme-progresso: sinopse e "Com <elenco>" (3 nomes) 
+OK     filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes ['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entrega
+OK     filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto 
+OK     filme-progresso: dica Semelhantes visível 
+OK     filme-progresso: fila Semelhantes sem o próprio título (12 de 13) --------- beginning of main
+         1796474532.136  4682  4682 I GFFICHA : semelhantes n=12
+
+OK     filme-progresso: direita -> Mais Tarde Mais Tarde
+OK     filme-progresso: direita -> Trailer Trailer
+OK     filme-progresso: direita -> Visto Visto
+OK     filme-progresso: direita no fim da faixa: o foco fica Visto
+OK     filme-progresso: esquerda x3 volta ao Continuar Continuar · 37 min
+OK     filme-progresso: cima na faixa: o foco fica Continuar · 37 min
+FALHA  filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida) (517, 892, 809, 968)
+MEM {'momento': 'filme-progresso: 2a página aberta', 'graphics_kb': 0, 'native_kb': 38266, 'java_kb': 7368, 'pss_kb': 62156, 'views': 163, 'gpu_bytes': 6982720, 'resumo_s': ['** MEMINFO in pid 4682 [io.github.gabrielxyz404.gabiflix] **', '167,560K: io.github.gabrielxyz404.gabiflix (pid 4682 / activities)']}
+OK     filme-progresso: direita percorre a fila Semelhantes (517, 819, 1053)
+OK     filme-progresso: baixo na última fila: o foco fica (517, 892, 809, 968)
+OK     filme-progresso: cima volta à faixa, no Continuar Continuar · 37 min
+MEM {'momento': 'filme-progresso: depois de voltar à 1a página', 'graphics_kb': 0, 'native_kb': 38238, 'java_kb': 6812, 'pss_kb': 61564, 'views': 163, 'gpu_bytes': 6982720, 'resumo_s': ['** MEMINFO in pid 4682 [io.github.gabrielxyz404.gabiflix] **', '167,500K: io.github.gabrielxyz404.gabiflix (pid 4682 / activities)']}
+FALHA  filme-progresso: Voltar na segunda página fecha-a (continua na ficha)  
+OK     filme-progresso: Voltar na primeira página sai da ficha 
+  tentativa 1: a ficha não chegou; a repetir
+  tentativa 2: a ficha não chegou; a repetir
