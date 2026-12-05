@@ -96,7 +96,7 @@ public class RefineBench {
                 StringBuilder w = new StringBuilder();
                 if (r.wins != null) for (Result.Win x : r.wins) w.append(String.format(Locale.ROOT, "[%d:%.0f/%.1f]", x.startMs / 1000, x.delayMs, x.z));
                 System.out.printf(Locale.ROOT, "CASO %s %s %d aceita=%d inSync=%d escala=%.5f desl=%s erro_pior=%s erro_meio=%s erro_local=%s onset=%d/%s/%s aplicado=%s z=%.1f janelas=%d concordam=%d/%d motivo=%s jan=%s ms=%d%n",
-                        film, c[0], pos / 1000, r.accepted ? 1 : 0, r.inSync ? 1 : 0, r.scale, f(r.offsetMs), f(worst), f(mid), f(loc), r.onsetN, f(r.onsetMed), f(r.onsetMad), f(r.onsetApplied), r.z, r.windows, r.winsAgree, r.winsValid,
+                        film, c[0], pos / 1000, r.accepted ? 1 : 0, r.inSync ? 1 : 0, r.scale, f(r.offsetMs), f(worst), f(mid), f(loc), r.onsetN, f(r.onsetMed), String.format(Locale.ROOT, "%.1f", r.onsetMad), f(r.onsetApplied), r.z, r.windows, r.winsAgree, r.winsValid,
                         r.reason.trim().replace(' ', '_'), w, ms);
             }
         }
