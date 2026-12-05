@@ -38,16 +38,15 @@ def frio(n):
 def quente(n):
     """o processo já está a correr (ficha aberta uma vez); abre-se outra ficha por cima, n vezes"""
     ex, me = [], []
-    meta = json.dumps(M)
     for i in range(n):
         sh('logcat', '-c')
         sh('shell', 'log', '-t', 'GFMARK', 'abrir')
-        sh('shell', f"am start -n {PKG}/.tv.TvDetailActivity --es meta '{meta}' --es service netflix")
+        sh('shell', 'sh', '/data/local/tmp/go.sh')       # sem force-stop: o processo já está quente
         time.sleep(5)
         e, m = tempos(); say(f'  quente {i}: Displayed {e} ms, dados prontos {m} ms')
         if e: ex.append(e)
         if m: me.append(m)
-        key('BACK'); time.sleep(1.5)
+        key('BACK'); time.sleep(1.0); key('BACK'); time.sleep(1.5)
     RES['quente'] = dict(exibida_ms=ex, exibida_mediana=med(ex), dados_ms=me, dados_mediana=med(me))
 
 def gfx():

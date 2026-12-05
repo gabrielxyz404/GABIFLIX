@@ -67,7 +67,6 @@ public class TvDetailActivity extends TvBase {
     // fundo e primeira página
     private ImageView backdrop;
     private Shade glow;
-    private View scrim;
     private FrameLayout pageA;
     private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
     private LinearLayout metaRow, badgeBox, hint, bar;
@@ -115,10 +114,6 @@ public class TvDetailActivity extends TvBase {
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(u(1200), u(600), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         gl.topMargin = u(350);
         root.addView(glow, gl);
-        scrim = new View(this);
-        scrim.setBackgroundColor(0xFF000000);
-        scrim.setAlpha(0f);
-        root.addView(scrim, new FrameLayout.LayoutParams(match));
         pageA = buildPageA();
         root.addView(pageA, new FrameLayout.LayoutParams(match));
         root.addView(buildLower(), new FrameLayout.LayoutParams(match));
@@ -265,6 +260,10 @@ public class TvDetailActivity extends TvBase {
         lower = new FrameLayout(this);
         lower.setVisibility(View.GONE);
         lower.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        // escurece a imagem por trás das filas (dentro da própria página, que anima como um só bloco: sem uma segunda camada em ecrã inteiro a animar)
+        View dim = new View(this);
+        dim.setBackgroundColor(0xBD000000);
+        lower.addView(dim, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
@@ -822,8 +821,6 @@ public class TvDetailActivity extends TvBase {
                 .withEndAction(() -> { if (lowerOpen) pageA.setVisibility(View.INVISIBLE); }).start();
         lower.animate().cancel();
         lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
-        scrim.animate().cancel();
-        scrim.animate().alpha(0.74f).setDuration(240).start();
         if (hasEpisodes()) focusEpisodes(); else focusSimilar();
     }
 
@@ -840,8 +837,6 @@ public class TvDetailActivity extends TvBase {
         lower.animate().cancel();
         lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
                 .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
-        scrim.animate().cancel();
-        scrim.animate().alpha(0f).setDuration(240).start();
     }
 
     @Override
