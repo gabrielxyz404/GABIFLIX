@@ -47,11 +47,11 @@ public class OnsetGateTest {
         assertTrue("dispersão " + on[6], on[6] > 120);
     }
 
-    @Test public void oneWindowIsNeverEnoughToApply() {
+    @Test public void oneWindowHasNothingToCompare() {
         Cue[] c = both();
         double[] on = AudioAligner.onsetCorr(c, new Window[]{win(0, c, 300)}, 1.0, 0, new AudioAligner.Params());
         assertTrue((int) on[5] < 2);
-        assertTrue(on[6] > 120);
+        assertEquals(0, on[6], 1e-9);   // uma só janela: nada para comparar (a exigência de 2 janelas é onsetMinWins)
     }
 
     @Test public void noOnsetsMeansNoPeak() {

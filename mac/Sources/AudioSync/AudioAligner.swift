@@ -46,7 +46,7 @@ enum AudioAligner {
         var onsetLeadMs = 250.0
         /** o refino por inícios só se aplica com evidência (igual ao Android): pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms;
          *  as janelas com >= 3 inícios (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
-        var onsetMinPeak = 3.0, onsetPeakFrac = 0.25, onsetPeakRatio = 0.0, onsetWinSpreadMs = 250.0, onsetClampMs = 400.0
+        var onsetMinPeak = 0.0, onsetPeakFrac = 0.0, onsetPeakRatio = 0.0, onsetWinSpreadMs = 1e9, onsetClampMs = 400.0   // igual ao Java (config ev-janela1 da bancada)
         var onsetMinWins = 1
         /** confirmação por hash com UMA janela: só vale com NCC >= isto */
         var confirmMinNcc = 0.40
@@ -404,7 +404,7 @@ enum AudioAligner {
                 }
             }
         }
-        if used == 0 { return [0, 0, 0, 0, 0, 0, 1e9] }
+        if used == 0 { return [0, 0, 0, 0, 0, 0, 0] }
         var bi = 0
         for q in 1..<nd where sc[q] > sc[bi] { bi = q }
         let dstar = -range + 10.0 * (Double(bi) + parabola(sc, bi))
@@ -421,7 +421,7 @@ enum AudioAligner {
             for q in 1..<nd where scw[w][q] > scw[w][b] { b = q }
             dw.append(-range + 10.0 * (Double(b) + parabola(scw[w], b)))
         }
-        var spread = 1e9
+        var spread = 0.0   // com menos de 2 janelas não há o que comparar (onsetMinWins decide se isso chega)
         if dw.count >= 2 {
             let m = median(dw)
             spread = 0

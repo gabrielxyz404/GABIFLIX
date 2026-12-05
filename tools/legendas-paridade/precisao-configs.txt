@@ -1,8 +1,10 @@
 antigo|scaleByResidual=0,snapResMs=120,onsetRefine=0
 novo|
-tight|snapTightWins=5
 ev-nada|onsetMinWins=0,onsetWinSpreadMs=1e9,onsetPeakRatio=0,onsetMinPeak=0,onsetPeakFrac=0,onsetClampMs=1e9
 s250|onsetMinWins=1,onsetWinSpreadMs=250,onsetPeakRatio=0,onsetMinPeak=0,onsetPeakFrac=0
-s250r|onsetMinWins=1,onsetWinSpreadMs=250,onsetPeakRatio=1.2,onsetMinPeak=3,onsetPeakFrac=0.25
-s180p|onsetMinWins=1,onsetWinSpreadMs=180,onsetPeakRatio=0,onsetMinPeak=3,onsetPeakFrac=0.25
-s120p|onsetMinWins=1,onsetWinSpreadMs=120,onsetPeakRatio=0,onsetMinPeak=3,onsetPeakFrac=0.25
+s120|onsetMinWins=1,onsetWinSpreadMs=120,onsetPeakRatio=0,onsetMinPeak=0,onsetPeakFrac=0
+p3|onsetMinWins=1,onsetWinSpreadMs=1e9,onsetPeakRatio=0,onsetMinPeak=3,onsetPeakFrac=0.25
+r12|onsetMinWins=1,onsetWinSpreadMs=1e9,onsetPeakRatio=1.2,onsetMinPeak=0,onsetPeakFrac=0
+completo|onsetMinWins=1,onsetWinSpreadMs=120,onsetPeakRatio=1.5,onsetMinPeak=3,onsetPeakFrac=0.25
+estrito|onsetMinWins=2,onsetWinSpreadMs=120,onsetPeakRatio=2,onsetMinPeak=4,onsetPeakFrac=0.35
+tight|snapTightWins=5

@@ -70,7 +70,7 @@ public final class AudioAligner {
         public double onsetLeadMs = 250;
         /** o refino por inícios só se aplica com evidência: pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms; as janelas com >= 3 inícios
          *  (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
-        public double onsetMinPeak = 3, onsetPeakFrac = 0.25, onsetPeakRatio = 0, onsetWinSpreadMs = 250, onsetClampMs = 400;
+        public double onsetMinPeak = 0, onsetPeakFrac = 0, onsetPeakRatio = 0, onsetWinSpreadMs = 1e9, onsetClampMs = 400;   // defaults medidos na bancada de precisão (config ev-janela1): qualquer porta de pico/dispersão custou precisão sem proteger nenhuma certa; ficam disponíveis por PARAMS
         public int onsetMinWins = 1;
         /** confirmação por hash com UMA janela: só vale com NCC do pico >= isto (medido no Mac: legenda +3 s aceite como certa com ncc 0,21) */
         public double confirmMinNcc = 0.40;
@@ -1180,7 +1180,7 @@ public final class AudioAligner {
                 }
             }
         }
-        if (used == 0) return new double[]{0, 0, 0, 0, 0, 0, 1e9};
+        if (used == 0) return new double[]{0, 0, 0, 0, 0, 0, 0};
         int bi = 0;
         for (int q = 1; q < nd; q++) if (sc[q] > sc[bi]) bi = q;
         double dstar = -range + 10.0 * (bi + parabola(sc, bi));
@@ -1199,7 +1199,7 @@ public final class AudioAligner {
             for (int q = 1; q < nd; q++) if (scw[w][q] > scw[w][b]) b = q;
             dw[nw++] = -range + 10.0 * (b + parabola(scw[w], b));
         }
-        double spread = 1e9;
+        double spread = 0;   // com menos de 2 janelas não há o que comparar (onsetMinWins decide se isso chega)
         if (nw >= 2) {
             double m = median(dw, nw);
             spread = 0;
