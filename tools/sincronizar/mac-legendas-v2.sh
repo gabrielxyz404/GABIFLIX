@@ -36,7 +36,7 @@ launch() {  # $1 = vídeo (nome no servidor), $2 = id (- = sem addon), $3 = list
   defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null; defaults delete FramePlay 2>/dev/null
   local args=(); for f in ${list//,/ }; do args+=(--gf-test-sub "$BASE/$f"); done
   note "=== $CEN: $video id=$id legendas=$list ($*)"
-  env FP_NO_REPORT=1 "$@" "$BIN" --gf-test-play "$BASE/$video" "$id" "${args[@]}" > "$OUT/app-$CEN.log" 2>&1 &
+  env FP_NO_REPORT=1 "$@" "$BIN" --gf-test-play "$BASE/$video" "$id" ${args[@]+"${args[@]}"} > "$OUT/app-$CEN.log" 2>&1 &
   PID=$!
 }
 
