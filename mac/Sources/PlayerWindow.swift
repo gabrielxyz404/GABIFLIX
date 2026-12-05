@@ -634,7 +634,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         PowerGuard.shared.onLog = { [weak self] in self?.log($0) }
         player.drawable = videoView
         openedAt = Date()
-        player.media = makeMedia()
+        // FP_TEST_START_SEC só existe nos testes: abre o filme já numa zona com muita fala (os primeiros minutos do filme de prova são genérico, quase sem diálogo)
+        let testStart = Int64(Double(ProcessInfo.processInfo.environment["FP_TEST_START_SEC"] ?? "") ?? 0) * 1000
+        player.media = makeMedia(startMs: testStart)
         log("arranque: play()")
         player.play()
         showControls()
