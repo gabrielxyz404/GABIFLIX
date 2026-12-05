@@ -251,6 +251,147 @@ public final class AudioSyncSession {
         return r;
     }
 
+
+    /**
+     * plano "perto de onde se está a ver" (porte exato de AudioSyncSession.planNear do Mac): n janelas de lenMs à frente da posição (a primeira logo depois de
+     * posMs + 5 s, as outras espaçadas de gapMs), cada uma no trecho de MAIS fala dentro de +-30 s do seu ponto. Perto do fim do filme o plano recua para caber.
+     */
+    public static long[][] planNear(Cue[] cues, long durMs, int n, long lenMs, long posMs, long gapMs) {
+        final int bin = 5000;
+        int nb = (int) (durMs / bin) + 1;
+        double[] sp = new double[nb];
+        for (Cue c : cues) {
+            if (!c.speech) continue;
+            long e = c.speechEnd(true);
+            for (long t = c.startMs; t < e && t < durMs; t += bin) sp[(int) (t / bin)] += Math.min(bin, e - t) / (double) bin;
+        }
+        double[] pre = new double[nb + 1];
+        for (int i = 0; i < nb; i++) pre[i + 1] = pre[i] + sp[i];
+        int wb = (int) (lenMs / bin);
+        long hiLimit = durMs - durMs / 25;
+        long first = Math.max(posMs + 5000, durMs / 25);
+        long over = first + (n - 1) * gapMs + lenMs - hiLimit;
+        if (over > 0) first = Math.max(durMs / 25, first - over);
+        long[][] w = new long[n][2];
+        for (int z = 0; z < n; z++) {
+            long anchor = first + z * gapMs;
+            long lo = Math.max(z == 0 ? posMs + 5000 : 0, anchor - 30000);
+            long hi = Math.min(hiLimit - lenMs, anchor + 30000);
+            lo = Math.max(lo, 0);
+            double best = -1;
+            long bs = Math.max(0, Math.min(anchor, durMs - lenMs));
+            for (long s0 = lo / bin * bin; s0 <= hi; s0 += bin) {
+                boolean clash = false;
+                for (int k = 0; k < z; k++) if (Math.abs(s0 - w[k][0]) < lenMs + bin) clash = true;
+                if (clash || s0 < lo) continue;
+                int i = (int) (s0 / bin);
+                if (i + wb > nb) break;
+                double d = (pre[i + wb] - pre[i]) / wb;
+                if (d > best) { best = d; bs = s0; }
+            }
+            w[z][0] = bs / 10 * 10;
+            w[z][1] = lenMs;
+        }
+        return w;
+    }
+
+    /** contas da análise por etapas (para o registo e para a bancada) */
+    public static final class NearStats {
+        public int planned, failed, solves;
+        public boolean stoppedEarly, stage1Accepted, early2;
+    }
+
+    public interface Stop { boolean now(); }
+    public interface Prefetch { void on(long[][] plan); }
+
+    /**
+     * O laço do app com TEMPO LIMITADO (porte de analyzeNear do Mac): 3 janelas perto de onde se está a ver; resolve; se o alinhador aceita (sem pedir prova de
+     * deriva) acabou. Senão, janelas longe do ponto, resolvendo a cada uma, até aceitar, até maxDriftWindows ou até stop(). Uma janela que falha ou que não cabe
+     * no tempo NÃO deita fora as anteriores: resolve com o que há (>= 2 janelas). Devolve null se não deu para ter 2. Mesmas portas e mesmo plano B de analyze.
+     * early2 (desligado por omissão; só com prova da bancada): aceita já com 2 janelas concordantes, escala 1 e sem suspeita de deriva.
+     */
+    public static Result analyzeNear(Cue[] cues, long durMs, long lenMs, long posMs, long gapMs, Source src, AudioAligner.Params P, Stop stop, Prefetch prefetch,
+                                     boolean early2, Window[][] usedOut, NearStats stats) throws Exception {
+        long[][] near = planNear(cues, durMs, 3, lenMs, posMs, gapMs);
+        if (prefetch != null) prefetch.on(near);
+        AudioSyncSession ses = new AudioSyncSession(cues, durMs, P);
+        ArrayList<Window> all = new ArrayList<>();
+        stats.planned = near.length;
+        Result r = null;
+        for (long[] p : near) {
+            if (stop.now()) { stats.stoppedEarly = true; break; }
+            Window w = src.capture(p[0], p[1], all.size(), near.length);
+            if (w == null) { stats.failed++; break; }
+            ses.addWindow(w);
+            all.add(w);
+            if (early2 && all.size() == 2) {
+                Result r2 = ses.solve();
+                stats.solves++;
+                if (r2.accepted && (r2.driftMore == null || r2.driftMore.length == 0) && Math.abs(r2.scale - 1.0) < 1e-9 && !r2.driftSuspect && !r2.cutsWarning && r2.winsAgree >= 2) {
+                    stats.early2 = true; stats.stage1Accepted = true; r2.windows = ses.windows();
+                    if (usedOut != null && usedOut.length > 0) usedOut[0] = all.toArray(new Window[0]);
+                    return r2;
+                }
+            }
+        }
+        if (all.size() < 2) { if (usedOut != null && usedOut.length > 0) usedOut[0] = all.toArray(new Window[0]); return null; }
+        r = ses.solve();
+        stats.solves++;
+        stats.stage1Accepted = r.accepted && (r.driftMore == null || r.driftMore.length == 0);
+        if (!stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0) {
+            long cx = 0;
+            for (Window w : all) cx += w.startMs;
+            final long cxf = cx / Math.max(1, all.size());
+            long[][] far0 = planUnion(planSpread(cues, durMs, 6, lenMs), planDense(cues, durMs, 3, lenMs), lenMs);
+            ArrayList<long[]> queue = new ArrayList<>();
+            for (long[] f : far0) {
+                boolean clash = false;
+                for (Window w : all) if (Math.abs(w.startMs - f[0]) < lenMs) clash = true;
+                if (!clash) queue.add(f);
+            }
+            queue.sort((x, y) -> Long.compare(Math.abs(y[0] - cxf), Math.abs(x[0] - cxf)));
+            while (!(r.accepted && (r.driftMore == null || r.driftMore.length == 0)) && ses.windows() < P.maxDriftWindows) {
+                if (stop.now()) { stats.stoppedEarly = true; break; }
+                long[] next = null;
+                if (r.driftMore != null) for (long[] m : r.driftMore) {
+                    boolean have = false;
+                    for (Window w : all) if (Math.abs(w.startMs - m[0]) < lenMs / 2) have = true;
+                    if (!have) { next = m; break; }
+                }
+                if (next == null && !queue.isEmpty()) next = queue.remove(0);
+                if (next == null) break;
+                Window w = src.capture(next[0], next[1], all.size(), Math.max(all.size() + 1, 6));
+                if (w == null) { stats.failed++; break; }
+                ses.addWindow(w);
+                all.add(w);
+                r = ses.solve();
+                stats.solves++;
+            }
+        }
+        r.windows = ses.windows();
+        final int dense = 3;
+        if (all.size() >= dense && (!r.accepted || (!r.driftScale && Math.abs(r.scale - 1.0) > 1e-9))) {
+            AudioAligner.Params L = new AudioAligner.Params();
+            L.legacy = true;
+            AudioSyncSession bs = new AudioSyncSession(cues, durMs, L);
+            for (int i = 0; i < dense; i++) bs.addWindow(all.get(i));
+            Result b = bs.solve();
+            Window[] arr = all.toArray(new Window[0]);
+            if (b.accepted && AudioAligner.verifyModel(cues, arr, b.scale, b.rawOffsetMs, P)) {
+                boolean agree = r.accepted && Math.abs(b.scale - r.scale) < 1e-6 && Math.abs(b.rawOffsetMs - r.rawOffsetMs) < 400;
+                if (!agree) {
+                    b.planB = true;
+                    b.windows = all.size();
+                    b.driftNote = "plano B: motor anterior sobre as " + dense + " primeiras janelas" + (r.accepted ? " (o ajuste de todas as janelas discordou de uma escala de fps comum)" : " (o ajuste de todas as janelas não passou: " + r.reason.trim() + ")");
+                    b.wins = r.wins;
+                    r = b;
+                }
+            }
+        }
+        if (usedOut != null && usedOut.length > 0) usedOut[0] = all.toArray(new Window[0]);
+        return r;
+    }
+
     /** densidade de fala (s de fala da legenda por s de janela) de uma janela do vídeo, contando as falas pelo tempo da legenda como está (sem ajuste) */
     static double density(Cue[] cues, Window w) {
         long a = w.startMs, b = w.startMs + w.durationMs();
