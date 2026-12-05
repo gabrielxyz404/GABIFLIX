@@ -69,6 +69,8 @@ public class SubTestActivity extends Activity {
         if (authKey == null || authKey.isEmpty()) authKey = getSharedPreferences("subtest", MODE_PRIVATE).getString("auth", "");
         // só nos testes automáticos: servidor falso e arranque sem toques
         mockBase = getIntent().getStringExtra("gfMockBase");
+        if (mockBase != null && !mockBase.startsWith("http://10.0.2.2")) mockBase = null;   // a atividade é exportada: o modo de teste só vale com o servidor falso do emulador
+        if ("1".equals(getIntent().getStringExtra("gfCancel"))) SubTestService.cancel(this);
         String v;
         if ((v = getIntent().getStringExtra("gfMode")) != null) mode = "saver".equals(v) ? SubTestEngine.MODE_SAVER : SubTestEngine.MODE_COMPLETE;
         if ((v = getIntent().getStringExtra("gfNet")) != null) net = "mobile".equals(v) ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI;
@@ -87,7 +89,7 @@ public class SubTestActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             try { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); } catch (Throwable ignored) {}
         }
-        if ("1".equals(getIntent().getStringExtra("gfAutoStart")) && !SubTestService.running) startRun();
+        if (mockBase != null && "1".equals(getIntent().getStringExtra("gfAutoStart")) && !SubTestService.running) startRun();
     }
 
     private int customSample = -1;

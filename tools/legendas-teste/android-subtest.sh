@@ -75,7 +75,7 @@ run_case completo complete 900 --es gfLimitGb -1
 run_case poupanca saver 600 --es gfLimitGb 5 --es gfNet mobile
 # limite de dados baixo (1 GB nunca chega num lote de 5; usa o limite mínimo da app: 2 GB não dispara). Prova do limite: JVM (SubTestEngineTest). Aqui prova-se o cancelamento:
 start complete --es gfAutoStart 1 --es gfLimitGb -1; sleep 40
-adb shell am startservice -n $PKG/io.github.gabrielxyz404.gabiflix.SubTestService -a gf.subtest.cancel >/dev/null 2>&1
+adb shell am start -n $PKG/.SubTestActivity --es gfCancel 1 >/dev/null 2>&1
 if wait_result 240; then
   adb pull $EXT/resumo.txt $OUT/$P-cancelado-resumo.txt >/dev/null 2>&1
   grep -E "cancelado|Estado" $OUT/$P-cancelado-resumo.txt | tee -a $OUT/conferencia.txt
