@@ -46,10 +46,10 @@ for ln in open(a.log, encoding="utf-8", errors="replace"):
     if m:
         seeks.append(float(m.group(1)))
         continue
-    m = re.match(PRE + r'legenda do app: tempo (-?\d+) ms, atraso (-?\d+) ms -> (.*)$', ln)
+    m = re.match(PRE + r'legenda do app: tempo (-?\d+) ms, atraso (-?\d+) ms(?:, est (-?\d+) ms)? -> (.*)$', ln)
     if not m:
         continue
-    ep, t, d, rest = float(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4)
+    ep, t, d, rest = float(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(5)
     if ep < a.depois or ep > a.so_ate:
         continue
     if any(0 <= ep - sk <= a.apos_salto for sk in seeks):

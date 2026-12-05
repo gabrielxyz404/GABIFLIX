@@ -119,6 +119,8 @@ final class AudioSyncAuto {
     /** o filme tem de estar tocando sem parar por este tempo antes de o automático abrir a captura (só nos testes, com gfAudioStartSec, vale 0) */
     private long needPlayMs = 30_000;
     private long playingSince;
+    /** relógio (uptime) do primeiro quadro: o tempo das metas conta daqui (t_play_ms no registo e no relatório) */
+    private long firstFrameAt;
 
     /** estado de UMA legenda (por filme+fonte+legenda) nesta sessão do player; fica guardado se a faixa for religada ou trocada e voltar */
     private static final class Sub {
@@ -214,6 +216,8 @@ final class AudioSyncAuto {
     void start() {
         if (started || stopped) return;
         started = true;
+        firstFrameAt = SystemClock.uptimeMillis();
+        log("T0 primeiro_quadro");
         purgeOldMarks();
         log("pronto (sem limite de dados; automático=" + autoOn + ", começa " + startAfterMs / 1000 + " s depois de a legenda ficar ativa; resultado confiante vale " + CONFIDENT_TTL_MS / 86_400_000L
                 + " dias e não se reverifica; sem confiança: 1 nova tentativa em " + retryMs / 1000 + " s; salto grande = " + farSeekMs / 1000 + " s)");
@@ -710,6 +714,7 @@ final class AudioSyncAuto {
         // caía aqui e saía SEM soltar "running": o ciclo ficava parado para sempre e a adoção do resultado do botão (escala/acompanhamento) nunca acontecia
         if (tok == runTok) { running = false; runTok = -1; }
         if (stopped || tok != token.get()) { log("resultado descartado (outra execução/legenda/tela): " + o.note); return; }
+        log("t_play_ms=" + (SystemClock.uptimeMillis() - firstFrameAt) + " origem=audio");
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary());
         log(healthLine());
         Sub s = subs.get(k);
@@ -943,7 +948,7 @@ final class AudioSyncAuto {
 
     private void sendReport(AudioSyncCore.Outcome o, Sub s, int d0, String decision) {
         try {
-            String extra = "decisao=" + decision + "\natraso_ao_iniciar_ms=" + d0 + " atraso_manual_guardado=" + (s.manualRun ? 1 : 0) + " tentativa=" + (s.attempts + 1) + "\n" + manualLine(s) + "\n";
+            String extra = "t_play_ms=" + (SystemClock.uptimeMillis() - firstFrameAt) + " origem=audio\ndecisao=" + decision + "\natraso_ao_iniciar_ms=" + d0 + " atraso_manual_guardado=" + (s.manualRun ? 1 : 0) + " tentativa=" + (s.attempts + 1) + "\n" + manualLine(s) + "\n";
             String body = AudioSyncCore.reportBody(o, h.durationMs(), extra);
             CrashReporter.analise("automatico", o.kind == AudioSyncCore.Outcome.FIX ? "corrigir" : o.kind == AudioSyncCore.Outcome.OK ? "ja_certa" : o.kind == AudioSyncCore.Outcome.REFUSED ? "sem_confianca"
                     : o.kind == AudioSyncCore.Outcome.CANCELLED ? "cancelado" : o.kind == AudioSyncCore.Outcome.SKIPPED ? "pulado" : "erro", decision, o.scale, o.offsetMs, o.result == null ? 0 : o.result.z,

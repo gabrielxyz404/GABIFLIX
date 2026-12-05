@@ -542,7 +542,7 @@ public class PlayerActivity extends Activity {
         }
         if (want == null ? ovShown != null : !want.equals(ovShown)) {
             ovShown = want;
-            glog("legenda do app: tempo " + player.getTime() + " ms, atraso " + subDelayMs + " ms -> " + (want == null ? "(nada)" : "\"" + want.replace('\n', '/') + "\""));
+            glog("legenda do app: tempo " + player.getTime() + " ms, atraso " + subDelayMs + " ms, est " + ovLastEst + " ms -> " + (want == null ? "(nada)" : "\"" + want.replace('\n', '/') + "\""));
             if (want == null) subOverlay.setVisibility(View.GONE);
             else { subOverlay.setText(want); subOverlay.setVisibility(View.VISIBLE); }
         }
