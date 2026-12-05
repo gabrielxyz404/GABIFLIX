@@ -1,0 +1,161 @@
+=== antes de abrir filme-progresso (t=13s)
+Tasks: 315 total,   3 running, 312 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2927732K used,   122912K free,    12240K buffers
+ Swap:  2287976K total,   248832K used,  2039144K free,  1583848K cached
+200%cpu  83%user  47%nice 103%sys  47%idle   0%iow   0%irq   7%sirq   7%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  519 system       18  -2  15G 377M 290M S 46.6  12.6   0:22.15 system_server
+ 1616 u0_a132      10 -10  30G 294M 221M R 36.6   9.8   0:02.23 com.google.android.googlequicksearchbox:search
+ 1717 u0_a131      20   0  14G 204M 157M S 26.6   6.8   0:01.80 com.google.android.gms
+ 1412 u0_a131      20   0  13G 216M 150M S 23.3   7.2   0:02.86 com.google.android.gms.persistent
+ 3806 u0_a118      20   0  13G  98M  70M S 16.6   3.3   0:00.07 com.google.android.settings.intelligence
+ 1478 u0_a119      20   0  13G 157M 120M S 10.0   5.2   0:00.75 com.google.android.apps.wellbeing
+ 2002 u0_a85       20   0  13G  79M  53M S  6.6   2.6   0:00.06 android.process.media
+ 1470 u0_a141      10 -10  13G 186M 133M S  6.6   6.2   0:03.30 com.google.android.inputmethod.latin
+
+anr: 
+
+
+
+=== antes do 1o Voltar (segunda página aberta) (t=97s)
+Tasks: 325 total,   1 running, 324 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2721904K used,   328740K free,    50964K buffers
+ Swap:  2287976K total,   447488K used,  1840488K free,  1447356K cached
+200%cpu   4%user   0%nice  12%sys 185%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  519 system       18  -2  15G 241M 160M S 11.5   8.0   0:50.57 system_server
+ 6980 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+   36 root         20   0    0    0    0 I  3.8   0.0   0:02.42 [kworker/1:1-events]
+ 6330 u0_a166      20   0  13G  75M  45M S  0.0   2.5   0:00.02 com.android.emergency
+ 6322 u0_a187      20   0  13G  76M  46M S  0.0   2.5   0:00.02 com.google.android.healthconnect.controller
+ 6310 u0_a131      20   0  13G 143M 105M S  0.0   4.8   0:00.27 com.google.android.gms.ui
+ 6307 u0_a177      20   0  13G  86M  56M S  0.0   2.8   0:00.03 com.google.android.cellbroadcastreceiver
+ 6301 u0_a116      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.traceur
+
+anr: 
+Janky frames: 49 (90.74%)
+12-05 12:21:19.804  4403  4403 I GFFICHA : desceu: segunda pagina
+
+=== depois do 1o Voltar (t=99s)
+Tasks: 325 total,   1 running, 324 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2731200K used,   319444K free,    50976K buffers
+ Swap:  2287976K total,   455168K used,  1832808K free,  1447408K cached
+200%cpu   8%user   4%nice   4%sys 185%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  519 system       18  -2  15G 241M 160M S  7.6   8.0   0:50.66 system_server
+ 6997 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 2337 u0_a156      20   0  13G 112M  78M S  3.8   3.7   0:00.48 com.google.android.contacts
+ 6330 u0_a166      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.emergency
+ 6322 u0_a187      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.google.android.healthconnect.controller
+ 6310 u0_a131      20   0  13G 143M 105M S  0.0   4.8   0:00.27 com.google.android.gms.ui
+ 6307 u0_a177      20   0  13G  88M  57M S  0.0   2.9   0:00.03 com.google.android.cellbroadcastreceiver
+ 6301 u0_a116      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.traceur
+
+anr: 
+Janky frames: 54 (91.53%)
+12-05 12:21:19.804  4403  4403 I GFFICHA : desceu: segunda pagina
+12-05 12:21:23.424  4403  4403 I GFFICHA : subiu: primeira pagina
+
+=== antes do 2o Voltar (primeira página) (t=101s)
+Tasks: 325 total,   1 running, 324 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2731220K used,   319424K free,    51096K buffers
+ Swap:  2287976K total,   453632K used,  1834344K free,  1447768K cached
+200%cpu   0%user   0%nice   8%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7042 root         20   0  10G 4.8M 4.0M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+  519 system       18  -2  15G 308M 223M S  3.8  10.3   0:50.81 system_server
+  132 logd         30  10  10G 7.4M 4.3M S  3.8   0.2   0:02.11 logd
+ 6330 u0_a166      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.emergency
+ 6322 u0_a187      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.google.android.healthconnect.controller
+ 6310 u0_a131      20   0  13G 143M 105M S  0.0   4.8   0:00.27 com.google.android.gms.ui
+ 6307 u0_a177      20   0  13G  88M  57M S  0.0   2.9   0:00.03 com.google.android.cellbroadcastreceiver
+ 6301 u0_a116      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.traceur
+
+anr: 
+Janky frames: 54 (91.53%)
+12-05 12:21:23.424  4403  4403 I GFFICHA : subiu: primeira pagina
+
+=== depois do 2o Voltar (t=103s)
+Tasks: 325 total,   1 running, 324 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2740928K used,   309716K free,    51096K buffers
+ Swap:  2287976K total,   452096K used,  1835880K free,  1448456K cached
+200%cpu   0%user   0%nice  27%sys 169%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  758 root         20   0    0    0    0 I 23.0   0.0   0:00.25 [kworker/u4:3-events_unbound]
+ 7065 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+    8 root         20   0    0    0    0 I  3.8   0.0   0:00.28 [kworker/u4:0-phy1]
+ 6330 u0_a166      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.emergency
+ 6322 u0_a187      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.google.android.healthconnect.controller
+ 6310 u0_a131      20   0  13G 143M 105M S  0.0   4.8   0:00.27 com.google.android.gms.ui
+ 6307 u0_a177      20   0  13G  88M  57M S  0.0   2.9   0:00.03 com.google.android.cellbroadcastreceiver
+ 6301 u0_a116      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.traceur
+
+anr: 
+Janky frames: 56 (91.80%)
+e4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x2b4e9ae sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{1d787c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xceb34f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 12:21:28.150   837   869 V WindowManagerShell: start default transition animation, info = {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{6095e4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x2b4e9ae sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{1d787c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xceb34f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 12:21:28.153   519   537 V WindowManager:     info={id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{6095e4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0xdc6f27c sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{1d787c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x29256f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 12:21:28.245   837   881 W Looper  : Slow delivery took 87ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1b47e3a m=0
+12-05 12:21:28.449   519  2294 W InputManager-JNI: Input channel object '9ba1320 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+
+=== antes de abrir trailer-abre (t=104s)
+Tasks: 325 total,   1 running, 324 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2745184K used,   305460K free,    51096K buffers
+ Swap:  2287976K total,   452096K used,  1835880K free,  1448456K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7082 root         20   0  10G 4.9M 4.1M R  4.0   0.1   0:00.01 top -n 1 -b -m 8
+ 6330 u0_a166      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.emergency
+ 6322 u0_a187      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.google.android.healthconnect.controller
+ 6310 u0_a131      20   0  13G 143M 105M S  0.0   4.8   0:00.27 com.google.android.gms.ui
+ 6307 u0_a177      20   0  13G  88M  57M S  0.0   2.9   0:00.03 com.google.android.cellbroadcastreceiver
+ 6301 u0_a116      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.traceur
+ 5529 u0_a131      20   0  13G 210M 156M S  0.0   7.0   0:03.41 com.google.android.gms
+ 5482 u0_a131      20   0  13G 222M 154M S  0.0   7.4   0:22.96 com.google.android.gms.persistent
+
+anr: 
+Janky frames: 56 (91.80%)
+e4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x2b4e9ae sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{1d787c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xceb34f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 12:21:28.150   837   869 V WindowManagerShell: start default transition animation, info = {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{6095e4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x2b4e9ae sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{1d787c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xceb34f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 12:21:28.153   519   537 V WindowManager:     info={id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{6095e4c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0xdc6f27c sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{1d787c3 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x29256f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 12:21:28.245   837   881 W Looper  : Slow delivery took 87ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1b47e3a m=0
+12-05 12:21:28.449   519  2294 W InputManager-JNI: Input channel object '9ba1320 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+
+=== antes de abrir filme-sem-progresso (t=128s)
+Tasks: 327 total,   1 running, 326 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2890352K used,   160292K free,    54780K buffers
+ Swap:  2287976K total,   515072K used,  1772904K free,  1573612K cached
+200%cpu  15%user   8%nice  23%sys 154%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  519 system       18  -2  15G 337M 236M S 15.3  11.3   0:52.83 system_server
+ 5529 u0_a131      20   0  13G 217M 159M S 11.5   7.2   0:03.95 com.google.android.gms
+ 7494 root         20   0  10G 4.8M 4.0M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 5482 u0_a131      20   0  13G 227M 156M S  3.8   7.6   0:24.17 com.google.android.gms.persistent
+ 7367 u0_a135      20   0  29G 103M  76M S  0.0   3.4   0:00.07 com.google.android.webview:webview_apk
+ 7127 u0_a192      10 -10  30G 226M 148M S  0.0   7.5   0:05.08 io.github.gabrielxyz404.gabiflix
+ 7107 root          0 -20    0    0    0 I  0.0   0.0   0:00.22 [kworker/1:9H-kblockd]
+ 6330 u0_a166      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.emergency
+
+anr: 
+Janky frames: 75 (86.21%)
+
+
+=== antes de abrir serie (t=157s)
+Tasks: 327 total,   1 running, 326 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2876008K used,   174636K free,    54884K buffers
+ Swap:  2287976K total,   520192K used,  1767784K free,  1574064K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7790 root         20   0  10G 4.8M 4.0M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 7551 u0_a192      10 -10  14G 153M  85M S  0.0   5.1   0:02.15 io.github.gabrielxyz404.gabiflix
+ 7367 u0_a135      20   0  29G 100M  76M S  0.0   3.3   0:00.08 com.google.android.webview:webview_apk
+ 7107 root          0 -20    0    0    0 I  0.0   0.0   0:00.22 [kworker/1:9H-kblockd]
+ 6330 u0_a166      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.android.emergency
+ 6322 u0_a187      20   0  13G  77M  47M S  0.0   2.5   0:00.03 com.google.android.healthconnect.controller
+ 6310 u0_a131      20   0  13G 137M 106M S  0.0   4.6   0:00.27 com.google.android.gms.ui
+ 6307 u0_a177      20   0  13G  88M  57M S  0.0   2.9   0:00.03 com.google.android.cellbroadcastreceiver
+
+anr: 
+Janky frames: 18 (94.74%)
+
+
