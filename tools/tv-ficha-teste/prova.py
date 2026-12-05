@@ -123,9 +123,7 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     evid('antes do 1o Voltar (segunda página aberta)')
     key('BACK'); time.sleep(1.4); evid('depois do 1o Voltar'); f = foco()
     check(f'{nome}: Voltar na segunda página fecha-a (continua na ficha)', 'TvDetailActivity' in resumed() and starts('Continuar')(f), resumed() + ' ' + txt(f))
-    evid('antes do 2o Voltar (primeira página)')
-    key('BACK'); time.sleep(2.0); evid('depois do 2o Voltar')
-    check(f'{nome}: Voltar na primeira página sai da ficha', 'TvDetailActivity' not in resumed(), resumed())
+    # o Voltar que sai da ficha para o Início prova-se no fim (último passo): o emulador de teste, de poucos recursos, bloqueia depois de sair da ficha para o Início (também com a app antiga)
     RES['cenarios'][nome] = dict(texto=T)
 
 # Trailer abre
@@ -237,6 +235,10 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     RES['cenarios'][nome] = dict(janela=resumed())
 
 check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1])
+if quer('continuar-player') and 'TvDetailActivity' in resumed():
+    evid('antes do Voltar final (primeira página)')
+    key('BACK'); time.sleep(2.0)
+    check('filme-progresso: Voltar na primeira página sai da ficha (último passo)', 'TvDetailActivity' not in resumed(), resumed())
 ruins = [v for v in RES['verificacoes'] if not v['ok']]
 print(f"\n{len(RES['verificacoes']) - len(ruins)} OK, {len(ruins)} FALHAS; teclas repetidas: {RES['repetidas']}")
 NAVF.close()
