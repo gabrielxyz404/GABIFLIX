@@ -149,6 +149,13 @@ final class AudioSyncCore {
     /** só nos testes: força o VAD por DSP (reserva) em vez do Silero */
     var forceDsp = false
     private let runLock = NSRecursiveLock()
+    /** execução autorizada: quem arranca uma análise (thread principal, `prepare`) põe aqui o seu token; uma análise que ficou à espera do runLock (p.ex. da pré-captura) com outro token sai logo,
+     *  e um cancelamento durante essa espera nunca se perde (as bandeiras só se repõem na thread principal, antes de entregar o trabalho) */
+    private let tokLock = NSLock()
+    private var activeTok = 0
+    private var beganAtMs = 0
+    /** quando a análise corrente passou a correr de facto (depois de esperar pelo runLock); 0 = ainda não */
+    var runBeganAt: Int { tokLock.lock(); defer { tokLock.unlock() }; return beganAtMs }
     var logger: ((String) -> Void)?
     /** (janela atual, total) a cada captura: o botão mostra o andamento (chamado fora da thread principal) */
     var progress: ((Int, Int) -> Void)?
@@ -159,6 +166,28 @@ final class AudioSyncCore {
 
     var busy: Bool { busyLock.lock(); defer { busyLock.unlock() }; return busyFlag }
     private func setBusy(_ b: Bool) { busyLock.lock(); busyFlag = b; busyLock.unlock() }
+
+    /** thread principal, ANTES de entregar a análise à fila: repõe as bandeiras de cancelamento e fixa o token */
+    func prepare(_ tok: Int) {
+        tokLock.lock(); activeTok = tok; beganAtMs = 0; tokLock.unlock()
+        resetCancel()
+    }
+
+    /** repõe só as bandeiras de cancelamento (thread principal) */
+    func resetCancel() {
+        cap.reset()
+        extraLock.lock(); let ex = extraCaps; extraLock.unlock()
+        for e in ex { e.reset() }
+    }
+
+    /** dentro do runLock: false = esta execução foi cancelada ou substituída enquanto esperava; tok < 0 = sem token (botão): repõe como antes */
+    private func began(_ tok: Int) -> Bool {
+        if tok < 0 { cap.reset(); return true }
+        tokLock.lock(); defer { tokLock.unlock() }
+        if tok != activeTok { return false }
+        beganAtMs = AudioSyncCore.nowMs()
+        return !cap.isCancelled
+    }
 
     /** cancela o que estiver rodando (pode ser chamado de qualquer thread) */
     func cancel() {
@@ -412,7 +441,7 @@ final class AudioSyncCore {
     func precapture(url: URL, durMs: Int, posMs: Int) -> Bool {
         runLock.lock()
         defer { runLock.unlock() }
-        cap.reset()
+        if cap.isCancelled { return false }   // as bandeiras repõem-se na thread principal (resetCancel), nunca aqui: um cancelamento durante a espera pelo runLock vale
         if durMs < AudioSyncCore.minDurationMs { return false }
         let tmp = Outcome()
         begin(tmp)
@@ -567,7 +596,7 @@ final class AudioSyncCore {
      * nowMs: posição do vídeo agora; currentDelay: atraso aplicado agora (a decisão de mexer compara com ele);
      * maxBytes: pula (.skipped) se a leitura estimada das 3 janelas passar disto; noLimit = botão do usuário (nunca pula)
      */
-    func run(url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = []) -> Outcome {
+    func run(tok: Int = -1, url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = []) -> Outcome {
         runLock.lock()
         defer { runLock.unlock() }
         setBusy(true)
@@ -575,12 +604,13 @@ final class AudioSyncCore {
         let o = Outcome()
         let cpu0 = AudioSyncCore.threadCpuMs(), wall0 = AudioSyncCore.nowMs()
         defer { end(o, cpu0, wall0) }
-        cap.reset()
+        if !began(tok) { o.kind = .cancelled; o.note = "cancelado antes de começar"; return o }
         begin(o)
         cacheKey(url, durMs)
         let cues = AudioCue.parseSrt(subText)
         if AudioSyncCore.countSpeech(cues) < AudioSyncCore.minSpeechCues { o.kind = .refused; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o }
-        if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto ou duração desconhecida"; o.msg = "O vídeo é curto (ou a duração ainda é desconhecida) para conferir pelo áudio."; return o }
+        if durMs <= 0 { o.kind = .skipped; o.note = "duração desconhecida"; o.msg = "A duração do filme ainda não é conhecida."; return o }
+        if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto"; o.msg = "O vídeo é curto demais para conferir pelo áudio."; return o }
         if maxBytes == AudioSyncCore.noLimit {
             // sem limite: a primeira captura começa já; a estimativa (só para o registro) é calculada ao lado, sem esperar
             let ob = o
@@ -698,7 +728,7 @@ final class AudioSyncCore {
      * Segunda tentativa sem recomeçar do zero (porte de runMore): ouve trechos NOVOS (fora dos já em cache) e testa de novo TODAS as legendas contra todas as janelas já
      * ouvidas. Mesmas portas; a ativa vence se passar; senão a melhor das outras (alt).
      */
-    func runMore(url: URL, durMs: Int, nowMs: Int, currentDelay: Int, all: [AudioCandidateScan.Cand], activeId: Int, budgetMs: Int = 285_000) -> Outcome {
+    func runMore(tok: Int = -1, url: URL, durMs: Int, nowMs: Int, currentDelay: Int, all: [AudioCandidateScan.Cand], activeId: Int, budgetMs: Int = 285_000) -> Outcome {
         runLock.lock()
         defer { runLock.unlock() }
         setBusy(true)
@@ -706,9 +736,10 @@ final class AudioSyncCore {
         let o = Outcome()
         let cpu0 = AudioSyncCore.threadCpuMs(), wall0 = AudioSyncCore.nowMs()
         defer { end(o, cpu0, wall0) }
-        cap.reset()
+        if !began(tok) { o.kind = .cancelled; o.note = "cancelado antes de começar"; return o }
         begin(o)
-        if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto ou duração desconhecida"; return o }
+        if durMs <= 0 { o.kind = .skipped; o.note = "duração desconhecida"; return o }
+        if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto"; return o }
         cacheKey(url, durMs)
         var merged: [AudioCue] = []
         for c in all { merged.append(contentsOf: c.cues) }

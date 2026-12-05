@@ -35,12 +35,18 @@ enum AudioAligner {
         /** escolha da escala conhecida por RESÍDUO (rms das janelas) com margem clara sobre a escala 1,0 e as outras; false = regra antiga (alfa mais próximo) */
         var scaleByResidual = true
         var scaleMargin = 0.7, scaleMarginMs = 40.0
+        /** escala conhecida APERTADA (porte do Android): a escala livre a menos de snapTightAlpha de uma conhecida, com >= snapTightWins janelas e cobertura >= snapTightSpanMs, vale mesmo com resíduo acima de snapResMs */
+        var snapTightAlpha = 6e-4, snapTightSpanMs = 1_500_000.0
+        var snapTightWins = 5
         /** refino por INÍCIO DE FALA (porte do Android): só quando a legenda vai ser mexida (nunca em legenda certa) */
         var onsetRefine = true
         var onsetMinN = 8
         var onsetMaxMad = 200.0, onsetMaxMs = 800.0, onsetGapMs = 600.0, onsetSigmaMs = 80.0, onsetMinContrast = 1.5
         /** antecedência típica da legenda sobre o início da fala, descontada do alinhamento exato por início de fala */
         var onsetLeadMs = 250.0
+        /** o refino por inícios só se aplica com evidência (igual ao Android): pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms;
+         *  as janelas com >= 3 inícios (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
+        var onsetMinPeak = 4.0, onsetPeakFrac = 0.35, onsetPeakRatio = 2.0, onsetWinSpreadMs = 120.0, onsetClampMs = 400.0
         /** confirmação por hash com UMA janela: só vale com NCC >= isto */
         var confirmMinNcc = 0.40
         var acceptMinZ = 9.0
@@ -364,9 +370,12 @@ enum AudioAligner {
         let sigma = P.onsetSigmaMs, range = P.onsetMaxMs
         let nd = Int(2 * range / 10) + 1
         var sc = [Double](repeating: 0, count: nd)
-        var used = 0
+        var scw = [[Double]](repeating: [Double](repeating: 0, count: nd), count: ws.count)
+        var usedw = [Int](repeating: 0, count: ws.count)
+        var used = 0, wi = -1
         let pad = range + 3 * sigma
         for w in ws {
+            wi += 1
             var on: [Double] = []
             let n = w.p.count
             if n > 26 {
@@ -383,28 +392,49 @@ enum AudioAligner {
                 let cs = scale * Double(cues[k].startMs) + offset
                 if cs - pad < lo || cs + pad > hi { continue }
                 if k > 0 && cs - (scale * Double(cues[k - 1].endMs) + offset) < P.onsetGapMs { continue }
-                used += 1
+                used += 1; usedw[wi] += 1
                 for t in on {
                     let e = t - cs
                     if abs(e) > pad { continue }
                     for q in 0..<nd {
                         let z = (e - (-range + 10.0 * Double(q))) / sigma
-                        if abs(z) < 4 { sc[q] += exp(-0.5 * z * z) }
+                        if abs(z) < 4 { let g = exp(-0.5 * z * z); sc[q] += g; scw[wi][q] += g }
                     }
                 }
             }
         }
-        if used == 0 { return [0, 0, 0] }
+        if used == 0 { return [0, 0, 0, 0, 0, 0, 1e9] }
         var bi = 0
         for q in 1..<nd where sc[q] > sc[bi] { bi = q }
-        var frac = 0.0
-        if bi > 0 && bi < nd - 1 {
-            let den = sc[bi - 1] - 2 * sc[bi] + sc[bi + 1]
-            if den < -1e-12 { frac = max(-1.0, min(1.0, 0.5 * (sc[bi - 1] - sc[bi + 1]) / den)) }
-        }
+        let dstar = -range + 10.0 * (Double(bi) + parabola(sc, bi))
         let srt = sc.sorted()
         let med = srt[nd / 2]
-        return [Double(used), -range + 10.0 * (Double(bi) + frac), med > 1e-9 ? sc[bi] / med : 99]
+        // segundo máximo fora de +-200 ms do pico
+        var second = 0.0
+        for q in 0..<nd where abs(10.0 * Double(q - bi)) > 200 && sc[q] > second { second = sc[q] }
+        // d* por janela (só as com >= 3 inícios de cue): têm de concordar entre si
+        var dw: [Double] = []
+        for w in 0..<ws.count {
+            if usedw[w] < 3 { continue }
+            var b = 0
+            for q in 1..<nd where scw[w][q] > scw[w][b] { b = q }
+            dw.append(-range + 10.0 * (Double(b) + parabola(scw[w], b)))
+        }
+        var spread = 1e9
+        if dw.count >= 2 {
+            let m = median(dw)
+            spread = 0
+            for d in dw { spread = max(spread, abs(d - m)) }
+        }
+        return [Double(used), dstar, med > 1e-9 ? sc[bi] / med : 99, sc[bi], second, Double(dw.count), spread]
+    }
+
+    private static func parabola(_ sc: [Double], _ bi: Int) -> Double {
+        if bi > 0 && bi < sc.count - 1 {
+            let den = sc[bi - 1] - 2 * sc[bi] + sc[bi + 1]
+            if den < -1e-12 { return max(-1.0, min(1.0, 0.5 * (sc[bi - 1] - sc[bi + 1]) / den)) }
+        }
+        return 0
     }
 
     static func alphaOf(_ scale: Double) -> Double { return 1.0 - 1.0 / scale }
@@ -670,15 +700,20 @@ enum AudioAligner {
             R.accepted = false
             R.reason = (R.reason + " z abaixo do limiar de aceitação (\(javaDouble(P.acceptMinZ)));").trimmingCharacters(in: .whitespaces)
         }
+        var onsetEvidence = false
         do {
             let on = onsetCorr(cues, windows, R.scale, R.offsetMs, P)
             R.onsetN = Int(on[0]); R.onsetMed = on[1]; R.onsetMad = on[2]
+            onsetEvidence = R.onsetN >= P.onsetMinN && R.onsetMad >= P.onsetMinContrast && abs(R.onsetMed) < P.onsetMaxMs - 20
+                && on[3] >= max(P.onsetMinPeak, P.onsetPeakFrac * Double(R.onsetN)) && on[3] >= P.onsetPeakRatio * on[4]
+                && on[5] >= 2 && on[6] <= P.onsetWinSpreadMs
         }
         R.rawOffsetMs = R.offsetMs
         let willMove = !(R.accepted && R.segments == nil && abs(R.scale - 1.0) < 1e-9 && abs(R.offsetMs) < P.deadbandMs)
-        if P.onsetRefine && R.accepted && willMove && R.segments == nil && R.onsetN >= P.onsetMinN && R.onsetMad >= P.onsetMinContrast && abs(R.onsetMed) < P.onsetMaxMs - 20 {
-            R.offsetMs += R.onsetMed - P.onsetLeadMs
-            R.onsetApplied = R.onsetMed - P.onsetLeadMs
+        if P.onsetRefine && R.accepted && willMove && R.segments == nil && onsetEvidence {
+            let corr = max(-P.onsetClampMs, min(P.onsetClampMs, R.onsetMed - P.onsetLeadMs))
+            R.offsetMs += corr
+            R.onsetApplied = corr
             R.rawOffsetMs = R.offsetMs
         }
         if R.accepted && R.segments == nil && abs(R.scale - 1.0) < 1e-9 && abs(R.offsetMs) < P.deadbandMs {
@@ -954,6 +989,12 @@ enum AudioAligner {
                     for w in 0..<W where wt[w] > 0 { let e = uU[w] - (ks * sS[w] + kb); q += wt[w] * e * e; mx = max(mx, abs(e)) }
                     rms[s] = (q / sw2).squareRoot(); kbs[s] = kb
                     cand[s] = mx <= P.snapResMs
+                    if !cand[s] && abs(alphaOf(ks) - sa) <= P.snapTightAlpha && ks != 1.0 {
+                        var nw = 0
+                        var lo = Double.greatestFiniteMagnitude, hi = -Double.greatestFiniteMagnitude
+                        for w in 0..<W where wt[w] > 0 { nw += 1; lo = min(lo, uU[w]); hi = max(hi, uU[w]) }
+                        if nw >= P.snapTightWins && hi - lo >= P.snapTightSpanMs { cand[s] = true }
+                    }
                     if cand[s] && (bestIdx < 0 || rms[s] < rms[bestIdx]) { bestIdx = s }
                 }
                 if unitIdx >= 0 && !cand[unitIdx] && abs(sa) <= P.snapAlpha {   // 1,0 vizinha mas fora do limite de resíduo: ainda serve de referência
