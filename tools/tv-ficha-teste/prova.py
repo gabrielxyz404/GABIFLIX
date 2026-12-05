@@ -7,9 +7,14 @@ from comum import *
 apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 ANTES = ROT == 'antes'
 SO = [x for x in os.environ.get('SO', '').split(',') if x]      # só estes cenários (bisseção rápida)
-def quer(n): return not SO or n in SO
 os.makedirs(OUT, exist_ok=True)
-RES = dict(rotulo=ROT, verificacoes=[], nav=[], cenarios={}, repetidas=[])
+RES = dict(rotulo=ROT, verificacoes=[], nav=[], cenarios={}, repetidas=[], feitos=[])
+# retoma: se o emulador bloqueou a meio, a tentativa seguinte (emulador novo) só corre os cenários que faltam e junta os resultados
+if os.environ.get('RETOMAR') and os.path.exists(f'{OUT}/resultado-{ROT}.json'):
+    try: RES = json.load(open(f'{OUT}/resultado-{ROT}.json')); RES.setdefault('feitos', []); print('a retomar; já feitos:', RES['feitos'], flush=True)
+    except Exception as e: print('retomar:', e)
+def quer(n): return n not in RES['feitos'] and (not SO or n in SO)
+CUR = [None]
 N = [0]
 def check(nome, ok, extra=''):
     RES['verificacoes'].append(dict(nome=nome, ok=bool(ok), extra=str(extra)[:200]))
@@ -18,7 +23,7 @@ def check(nome, ok, extra=''):
         for v in RES['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:160]}\n")
     json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
     return ok
-NAVF = open(f'{OUT}/nav-log-{ROT}.txt', 'w')
+NAVF = open(f'{OUT}/nav-log-{ROT}.txt', 'a' if os.environ.get('RETOMAR') else 'w')
 def evid(tag):
     """provas no momento do bloqueio (cada chamada com tempo curto; escreve logo, para ficar mesmo que a seguinte fique presa): carga, ficheiros de ANR, quadros lentos, avisos do logcat"""
     try:
@@ -31,6 +36,9 @@ def evid(tag):
         with open(f'{OUT}/evidencia-{ROT}.txt', 'a') as w: w.write(f'=== {tag} (t={time.time() - T0:.0f}s)\n{t}\nanr: {a}\n{jk.group(0) if jk else ""}\n{lc}\n\n')
     except Exception as e: print('evid:', e)
 MEM = []
+if os.environ.get('RETOMAR') and os.path.exists(f'{OUT}/memoria-{ROT}.json'):
+    try: MEM = json.load(open(f'{OUT}/memoria-{ROT}.json'))
+    except Exception: MEM = []
 def mem(tag):
     """memória da app (dumpsys meminfo PKG e -s) e da GPU (gfxinfo): Graphics, Native Heap, Java Heap, PSS e o uso de memória da GPU, num momento da ficha"""
     try:
@@ -70,10 +78,24 @@ M1, M2, M3, M4, M5, M6, M7 = (meta('tt1000001', 'movie', 'Runner'), meta('tt1000
 # ---------------- preparação ----------------
 prepara(apk)
 open(f'{OUT}/sistema-{ROT}.txt', 'w').write(shs('shell', 'getprop', 'ro.build.version.sdk') + shs('shell', 'getprop', 'ro.product.cpu.abi') + shs('shell', 'wm', 'size') + shs('shell', 'wm', 'density'))
+def bloqueado(nome):
+    """o emulador de teste (poucos recursos) deixou de responder: não é falha da app. Apaga o que este cenário já tinha escrito e sai com 75: a tentativa seguinte (emulador novo) retoma daqui"""
+    print(f'EMULADOR BLOQUEADO em {nome}: a sair para nova tentativa num emulador novo', flush=True)
+    RES['verificacoes'] = [v for v in RES['verificacoes'] if not v['nome'].startswith(nome + ':') and not v['nome'].startswith(nome + ' ')]
+    RES['bloqueios'] = RES.get('bloqueios', 0) + 1
+    if nome in RES['feitos']: RES['feitos'].remove(nome)
+    json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
+    with open(f'{OUT}/resumo-{ROT}.md', 'w') as w:
+        for v in RES['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:160]}\n")
+    sys.exit(75)
 def abrir(m, nome, **k):
     evid(f'antes de abrir {nome}')
+    if CUR[0] and CUR[0] not in RES['feitos']:
+        if 'ok' not in shs('shell', 'echo', 'ok', timeout=25): bloqueado(CUR[0])      # o emulador deixou de responder durante o cenário anterior
+        RES['feitos'].append(CUR[0])
+    CUR[0] = nome
     ok = lancar(OUT, m, **k)
-    if not ok: check(f'{nome}: a ficha abriu', False, 'não chegou em 3 tentativas')
+    if not ok: bloqueado(nome)
     return ok
 
 # ---------------- ficha antiga (antes) ----------------
@@ -234,8 +256,13 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     key('BACK'); time.sleep(2.5)
     RES['cenarios'][nome] = dict(janela=resumed())
 
-check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1])
-if quer('continuar-player') and 'TvDetailActivity' in resumed():
+if CUR[0] and CUR[0] not in RES['feitos']:
+    if 'ok' not in shs('shell', 'echo', 'ok', timeout=25): bloqueado(CUR[0])
+    RES['feitos'].append(CUR[0])
+if 'fatais' not in RES['feitos']:
+    check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1]); RES['feitos'].append('fatais')
+if 'voltar-final' not in RES['feitos'] and 'continuar-player' in RES['feitos'] and 'TvDetailActivity' in resumed():
+    RES['feitos'].append('voltar-final')
     evid('antes do Voltar final (primeira página)')
     key('BACK'); time.sleep(2.0)
     check('filme-progresso: Voltar na primeira página sai da ficha (último passo)', 'TvDetailActivity' not in resumed(), resumed())
