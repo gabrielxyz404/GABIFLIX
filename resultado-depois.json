@@ -1,0 +1,680 @@
+{
+ "rotulo": "depois",
+ "verificacoes": [
+  {
+   "nome": "filme-progresso: foco inicial no Continuar com minutos que faltam",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: \"NETFLIX APRESENTA\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: título, ano, duração, géneros, IMDb e nota",
+   "ok": true,
+   "extra": "['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']"
+  },
+  {
+   "nome": "filme-progresso: sinopse e \"Com <elenco>\" (3 nomes)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes",
+   "ok": true,
+   "extra": "['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina "
+  },
+  {
+   "nome": "filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: dica Semelhantes visível",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: fila Semelhantes sem o próprio título (12 de 13)",
+   "ok": true,
+   "extra": "--------- beginning of main\n         1796468753.066  4278  4278 I GFFICHA : semelhantes n=12\n"
+  },
+  {
+   "nome": "filme-progresso: direita -> Mais Tarde",
+   "ok": true,
+   "extra": "Mais Tarde"
+  },
+  {
+   "nome": "filme-progresso: direita -> Trailer",
+   "ok": true,
+   "extra": "Trailer"
+  },
+  {
+   "nome": "filme-progresso: direita -> Visto",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-progresso: direita no fim da faixa: o foco fica",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-progresso: esquerda x3 volta ao Continuar",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: cima na faixa: o foco fica",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida)",
+   "ok": true,
+   "extra": "(96, 665, 322, 1005)"
+  },
+  {
+   "nome": "filme-progresso: direita percorre a fila Semelhantes",
+   "ok": true,
+   "extra": "(96, 336, 576)"
+  },
+  {
+   "nome": "filme-progresso: baixo na última fila: o foco fica",
+   "ok": true,
+   "extra": "(96, 665, 322, 1005)"
+  },
+  {
+   "nome": "filme-progresso: cima volta à faixa, no Continuar",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: Voltar na segunda página fecha-a (continua na ficha)",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: Voltar na primeira página sai da ficha",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity"
+  },
+  {
+   "nome": "trailer-abre: OK no Trailer abre o TvTrailerActivity",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvTrailerActivity"
+  },
+  {
+   "nome": "trailer-abre: Voltar do trailer regressa à ficha com o foco no Trailer",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Trailer"
+  },
+  {
+   "nome": "filme-sem-progresso: foco inicial em \"Ver\" (sem progresso)",
+   "ok": true,
+   "extra": "Ver"
+  },
+  {
+   "nome": "filme-sem-progresso: sem serviço: \"APRESENTA\" omitido",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "nome": "filme-sem-progresso: sem fontes com 4K/HDR/5.1: sem etiquetas",
+   "ok": true,
+   "extra": "['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização cri"
+  },
+  {
+   "nome": "filme-sem-progresso: duração 2h 1min e géneros",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-sem-progresso: Mais Tarde grava na conta (removed=false)",
+   "ok": true,
+   "extra": "tt1000002"
+  },
+  {
+   "nome": "filme-sem-progresso: o botão passa a \"Na lista\"",
+   "ok": true,
+   "extra": "Na lista"
+  },
+  {
+   "nome": "filme-sem-progresso: Visto grava na conta (filme visto, sem tempo parado)",
+   "ok": true,
+   "extra": "{'lastWatched': '2026-12-05T11:07:48.045Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 1, 'flaggedWatched': 1, 'duration': 7260000, 'video_id': 'tt1000002'"
+  },
+  {
+   "nome": "filme-sem-progresso: o botão passa a \"Visto ✓\"",
+   "ok": true,
+   "extra": "Visto ✓"
+  },
+  {
+   "nome": "filme-sem-progresso: Visto outra vez desmarca (por ver)",
+   "ok": true,
+   "extra": "{'lastWatched': '2026-12-05T11:07:48.045Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 7260000, 'video_id': 'tt1000002'"
+  },
+  {
+   "nome": "serie: Continuar com episódio e minutos que faltam",
+   "ok": true,
+   "extra": "Continuar · T1 E3 · 35 min"
+  },
+  {
+   "nome": "serie: \"DISNEY+ APRESENTA\", série 2022–2024",
+   "ok": true,
+   "extra": "['DISNEY+ APRESENTA', 'Série Teste', '2022–2024  ·  45 min  ·  Drama, Crime  ·', 'IMDb', '8.4', '5.1']"
+  },
+  {
+   "nome": "serie: dica \"Episódios\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "serie: baixo mostra temporadas + episódios, foco no episódio onde parou",
+   "ok": true,
+   "extra": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: direita -> episódio seguinte",
+   "ok": true,
+   "extra": "4.  Episódio 4 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: esquerda -> episódio anterior",
+   "ok": true,
+   "extra": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: baixo dos episódios -> Semelhantes (fila por baixo)",
+   "ok": true,
+   "extra": "((833, 273, 1193, 581), (96, 665, 322, 1005))"
+  },
+  {
+   "nome": "serie: cima de Semelhantes -> episódios",
+   "ok": true,
+   "extra": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: cima dos episódios -> temporada",
+   "ok": true,
+   "extra": "Temporada 1"
+  },
+  {
+   "nome": "serie: temporada 2 mostra os episódios dela",
+   "ok": true,
+   "extra": "Temporada 2"
+  },
+  {
+   "nome": "serie: baixo da temporada -> episódios",
+   "ok": true,
+   "extra": "1.  Episódio 1 da T2 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: cima das temporadas volta à faixa",
+   "ok": true,
+   "extra": "Continuar · T1 E3 · 35 min"
+  },
+  {
+   "nome": "serie: Visto marca o episódio 3 e passa ao 4",
+   "ok": true,
+   "extra": "{'timeOffset': 1, 'duration': 0, 'lastWatched': '2026-12-05T11:08:48.640Z', 'video_id': 'tt1000007:1:4', 'timesWatched': 1, 'flaggedWatched': 0, 'timeWatched': 2100000, 'overallTimeWatched': 2100000, "
+  },
+  {
+   "nome": "serie: o botão principal passa a \"Ver · T1 E4\"",
+   "ok": true,
+   "extra": "['Ver · T1 E4']"
+  },
+  {
+   "nome": "sem falhas fatais (crash/ANR)",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "nav": [
+  {
+   "n": 1,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    819,
+    892,
+    1043,
+    968
+   ]
+  },
+  {
+   "n": 2,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1053,
+    892,
+    1231,
+    968
+   ]
+  },
+  {
+   "n": 3,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1241,
+    892,
+    1402,
+    968
+   ]
+  },
+  {
+   "n": 4,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1241,
+    892,
+    1402,
+    968
+   ]
+  },
+  {
+   "n": 5,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Trailer",
+   "caixa": [
+    1053,
+    892,
+    1231,
+    968
+   ]
+  },
+  {
+   "n": 6,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    819,
+    892,
+    1043,
+    968
+   ]
+  },
+  {
+   "n": 7,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    517,
+    892,
+    809,
+    968
+   ]
+  },
+  {
+   "n": 8,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    517,
+    892,
+    809,
+    968
+   ]
+  },
+  {
+   "n": 9,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 10,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 11,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    576,
+    665,
+    802,
+    1005
+   ]
+  },
+  {
+   "n": 12,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 13,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 14,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 15,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    517,
+    892,
+    809,
+    968
+   ]
+  },
+  {
+   "n": 16,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 17,
+   "cena": "trailer-abre",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    819,
+    892,
+    1043,
+    968
+   ]
+  },
+  {
+   "n": 18,
+   "cena": "trailer-abre",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1053,
+    892,
+    1231,
+    968
+   ]
+  },
+  {
+   "n": 19,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    745,
+    892,
+    969,
+    968
+   ]
+  },
+  {
+   "n": 20,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    960,
+    892,
+    1138,
+    968
+   ]
+  },
+  {
+   "n": 21,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1148,
+    892,
+    1309,
+    968
+   ]
+  },
+  {
+   "n": 22,
+   "cena": "serie",
+   "tecla": "DPAD_DOWN",
+   "foco": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    833,
+    273,
+    1193,
+    581
+   ]
+  },
+  {
+   "n": 23,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "4.  Episódio 4 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    1203,
+    273,
+    1563,
+    563
+   ]
+  },
+  {
+   "n": 24,
+   "cena": "serie",
+   "tecla": "DPAD_LEFT",
+   "foco": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    833,
+    273,
+    1193,
+    581
+   ]
+  },
+  {
+   "n": 25,
+   "cena": "serie",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 26,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    833,
+    273,
+    1193,
+    581
+   ]
+  },
+  {
+   "n": 27,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "Temporada 1",
+   "caixa": [
+    96,
+    205,
+    277,
+    255
+   ]
+  },
+  {
+   "n": 28,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Temporada 2",
+   "caixa": [
+    285,
+    205,
+    470,
+    255
+   ]
+  },
+  {
+   "n": 29,
+   "cena": "serie",
+   "tecla": "DPAD_DOWN",
+   "foco": "1.  Episódio 1 da T2 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    93,
+    273,
+    453,
+    563
+   ]
+  },
+  {
+   "n": 30,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "Temporada 2",
+   "caixa": [
+    285,
+    205,
+    470,
+    255
+   ]
+  },
+  {
+   "n": 31,
+   "cena": "serie",
+   "tecla": "DPAD_LEFT",
+   "foco": "Temporada 1",
+   "caixa": [
+    96,
+    205,
+    277,
+    255
+   ]
+  },
+  {
+   "n": 32,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · T1 E3 · 35 min",
+   "caixa": [
+    483,
+    892,
+    843,
+    968
+   ]
+  },
+  {
+   "n": 33,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    853,
+    892,
+    1077,
+    968
+   ]
+  },
+  {
+   "n": 34,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1087,
+    892,
+    1265,
+    968
+   ]
+  },
+  {
+   "n": 35,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1275,
+    892,
+    1436,
+    968
+   ]
+  }
+ ],
+ "cenarios": {
+  "filme-progresso": {
+   "texto": [
+    "NETFLIX APRESENTA",
+    "Runner",
+    "2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·",
+    "IMDb",
+    "6.6",
+    "4K",
+    "HDR",
+    "5.1",
+    "Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa tenta impedi-lo a cada curva da estrada.  Com Alan Ritchson, Owen Wilson, Rodrigo Santoro.",
+    "Continuar · 37 min",
+    "Mais Tarde",
+    "Trailer",
+    "Visto",
+    "Semelhantes"
+   ]
+  }
+ },
+ "repetidas": [
+  "filme-progresso: DPAD_RIGHT"
+ ]
+}
