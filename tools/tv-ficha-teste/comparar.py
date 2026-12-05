@@ -25,6 +25,12 @@ if a and d:
     L += ['', f"amostras antes: frio {a['frio'].get('exibida_ms')} quente {a['quente'].get('exibida_ms')}", f"amostras depois: frio {d['frio'].get('exibida_ms')} quente {d['quente'].get('exibida_ms')}"]
 else:
     L.append('faltam medições: ' + str(bool(a)) + ' ' + str(bool(d)))
+try:
+    L += ['', '### A quente, ABAB (mesmo emulador, rondas alternadas)', open(f'{pasta}/abab.md').read()]
+    ab = json.load(open(f'{pasta}/abab.json')); import statistics as _s
+    ma, md = _s.median(ab['antes']['exibida']), _s.median(ab['depois']['exibida'])
+    L += [f'Critério da ficha: mediana a quente depois <= antes + 5 %: ' + ('PASSOU' if md <= ma * 1.05 else f'NÃO PASSOU ({100 * (md - ma) / ma:+.1f} %)')]
+except Exception as e: L.append(f'(sem ABAB: {e})')
 open(f'{pasta}/metricas.md', 'w').write('\n'.join(L) + '\n'); print('\n'.join(L))
 try:
     from PIL import Image, ImageDraw

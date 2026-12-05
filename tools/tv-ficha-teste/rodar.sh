@@ -12,5 +12,6 @@ if [ "$MODO" = prova ]; then
 else
   python3 "$D/medir.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-medir-antes.txt"
   python3 "$D/medir.py" apks/novo.apk depois "$OUT" 2>&1 | tee "$OUT/log-medir-depois.txt"
+  python3 "$D/abab.py" apks/base.apk apks/novo.apk "$OUT" 2>&1 | tee "$OUT/log-abab.txt"
 fi
 exit 0
