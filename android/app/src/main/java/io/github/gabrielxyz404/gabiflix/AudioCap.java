@@ -256,6 +256,13 @@ final class AudioCap {
 
     boolean isCancelled() { return cancelled; }
 
+    /** muda a prioridade das threads do processo de captura (Process.THREAD_PRIORITY_*): false se o serviço não está ligado */
+    static boolean setPrio(int prio) {
+        Bundle b = new Bundle();
+        b.putInt("prio", prio);
+        return send(AudioCapService.MSG_PRIO, b, null);
+    }
+
     /** solta a ligação com o serviço (o processo de captura termina e devolve a memória) */
     static void close() {
         ServiceConnection c;

@@ -52,6 +52,10 @@ final class AudioSyncAuto {
         /** tocando agora: não pausado e sem "carregando" */
         boolean playing();
         boolean buffering();
+        /** o utilizador pausou (não é engasgo) */
+        boolean paused();
+        /** indicador discreto "a acertar legendas…" (true enquanto o motor trabalha) */
+        void indicator(boolean on);
         long timeMs();
         long durationMs();
         String url();
@@ -111,14 +115,22 @@ final class AudioSyncAuto {
 
     // configuração (os extras só existem nos testes)
     private final boolean autoOn;
-    private long startAfterMs = 25_000;
+    private long startAfterMs = 0;   // v2: sem espera (a legenda é conferida logo que fica ativa)
     /** depois de um resultado sem confiança: uma segunda e última tentativa daqui a tanto (teste: gfAudioRetrySec encurta) */
-    private long retryMs = 20 * 60_000L;
+    private long retryMs = 45_000L;   // v2: nova tentativa em ~45 s, depois 4x e 13x isto (nunca definitiva)
     /** salto na linha do tempo que conta como "salto grande" (teste: gfAudioFarSeekSec) */
     private long farSeekMs = 600_000L;
     /** o filme tem de estar tocando sem parar por este tempo antes de o automático abrir a captura (só nos testes, com gfAudioStartSec, vale 0) */
-    private long needPlayMs = 30_000;
+    private long needPlayMs = 2_500;   // v2: bastam 2,5 s de reprodução estável (o filme já arrancou); sem os 30 s
     private long playingSince;
+    /** prazo total da análise e vigia duro (ms) */
+    private static final long RUN_DEADLINE_MS = 240_000, WATCHDOG_MS = 300_000;
+    // engasgo real: o tempo do vídeo pára com o filme a andar (saltos do utilizador e pausas não contam)
+    private long lastAdvanceAt, lastTickT = -1, lastSeekAt, stallEps;
+    private boolean gateState;
+    // prioridade da análise: sobe enquanto o vídeo não perde quadros, desce se perder
+    private long lostPrev = -1, calmSince;
+    private boolean boosted;
     /** relógio (uptime) do primeiro quadro: o tempo das metas conta daqui (t_play_ms no registo e no relatório) */
     private long firstFrameAt;
 
@@ -139,6 +151,8 @@ final class AudioSyncAuto {
         int stallAborts;
         /** a análise corrente começou com um atraso manual (só a escala pode mudar) */
         boolean manualRun;
+        /** a confirmação com 1 janela (referência fiável) já foi tentada nesta sessão */
+        boolean confirmTried;
         /** ajustes manuais do atraso: {tempo do vídeo (ms), atraso (ms), relógio (ms)}; os últimos 4 ficam guardados por legenda */
         final ArrayList<long[]> pts = new ArrayList<>();
     }
@@ -242,6 +256,7 @@ final class AudioSyncAuto {
         token.incrementAndGet();
         core.cancel();
         running = false;
+        h.indicator(false);
     }
 
     /** voltou ao app (onStart/onResume): só registra; nenhuma análise nasce daqui */
@@ -424,6 +439,7 @@ final class AudioSyncAuto {
             long expected = lastPosMs + (pl ? now - lastPosWall : 0);
             long jump = Math.abs(t - expected);
             // escala diferente de 1: depois de qualquer salto o atraso certo é outro (a deriva muda com a posição): acompanha o modelo já, sem esperar o próximo passo
+            if (jump > 2500) lastSeekAt = now;
             if (jump > 2500 && cur != null && cur.st == DONE && Math.abs(cur.mScale - 1.0) > 1e-9) cur.nextFollowAt = 0;
             if (jump > farSeekMs && cur != null) {
                 log("salto na linha do tempo de " + jump / 1000 + " s (de " + lastPosMs / 1000 + " s para " + t / 1000 + " s): só conta se o usuário também mexer no atraso à mão; sozinho não dispara análise");
@@ -441,6 +457,7 @@ final class AudioSyncAuto {
             core.cancel();
             running = false;
             log("legenda trocada: análise em andamento cancelada");
+            h.indicator(false);
         }
         key = k;
         keyNow = k;
@@ -471,6 +488,7 @@ final class AudioSyncAuto {
         if (!pl) playingSince = 0; else if (playingSince == 0) playingSince = now;
         sampleHealth(now, pl);
         watchSeek(now, pl);
+        { long tt = h.timeMs(); if (tt != lastTickT || lastAdvanceAt == 0) { lastAdvanceAt = now; lastTickT = tt; } }
         SubtitleSync.Cand cand = h.activeCand();
         String k = cand == null || cand.text == null ? null : h.delayKey();
         if ((k == null ? key != null : !k.equals(key))) switchSub(k, now);
@@ -479,7 +497,7 @@ final class AudioSyncAuto {
         if (k != null && cur != null && !autoOn && cur.st == DONE && Math.abs(cur.mScale - 1.0) > 1e-9 && now >= cur.nextFollowAt && pl && h.delayMs() == cur.lastWritten) follow(cur, now);
         if (k == null || !autoOn || cur == null) return;
         Sub s = cur;
-        if (running && hBuf >= 2 && now - runStartedAt > 5000) abortForStall(s, k, now);
+        stallWatch(s, k, now);
         if (rescanAt > 0 && now >= rescanAt && !running) {
             // o botão acabou de terminar: adota o resultado que ele guardou (sem nova captura)
             // (keySince muito antigo, não 0: "agora - 0" é o tempo desde o boot do aparelho e bloqueava a adoção nos primeiros 25 s, ou por horas com gfAudioStartSec grande)
@@ -493,7 +511,8 @@ final class AudioSyncAuto {
             case NEW:
                 if (running || !pl || (s.retryPending && now < s.retryAt)) return;
                 if (!adopting && (now - s.keySince < startAfterMs || now - playingSince < needPlayMs)) return;
-                if (!adopting && now - lastStallAt < 20_000 && lastStallAt > 0) return;
+                if (!adopting && now - lastStallAt < 8_000 && lastStallAt > 0) return;
+                if (!adopting && !memOk()) { if (now - lastDiag < 1500) log("memória baixa: espero para conferir a legenda"); return; }
                 adopting = false;
                 decideStart(s, cand, k, now);
                 break;
@@ -525,6 +544,7 @@ final class AudioSyncAuto {
     private void decideStart(Sub s, SubtitleSync.Cand cand, String k, long now) {
         int saved = h.savedDelay(k);
         String[] m = readMark(k);
+        if (m != null && m[1].equals("no")) { log("marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)"); m = null; }
         boolean second = s.retryFromRefusal;
         if (m != null && !second) {
             if (m[1].equals("no")) {
@@ -600,6 +620,10 @@ final class AudioSyncAuto {
         // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na thread de trabalho, sem tocar a da tela)
         final java.util.List<SubtitleSync.Cand> pool = h.candidates();
         final boolean more = s.attempts > 0 && !s.manualRun;
+        final boolean confirmFirst = (cand.hashMatch || cand.refSelf) && !s.manualRun && s.attempts == 0 && !s.confirmTried;
+        s.confirmTried = true;
+        h.indicator(true);
+        stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
         exec(() -> {
             core.audioTrackId = trackId;
             ArrayList<CandidateScan.Cand> others = new ArrayList<>(), all = new ArrayList<>();
@@ -619,8 +643,13 @@ final class AudioSyncAuto {
                 if (!isActive) others.add(cc);
             }
             AudioSyncCore.Outcome o;
+            if (confirmFirst) {
+                AudioSyncCore.Outcome oc = core.runConfirm(url, text, dur, pos, d0, 90_000);
+                log("referência fiável (hash): " + oc.note);
+                if (oc.kind == AudioSyncCore.Outcome.OK) { final AudioSyncCore.Outcome ocf = oc; ui.post(() -> finishRun(tok, k, d0, ocf, pool)); return; }
+            }
             if (more && activeId >= 0) o = core.runMore(url, dur, pos, d0, all, activeId);
-            else o = core.run(url, text, dur, pos, d0, budget, others);
+            else o = core.runNear(url, text, dur, pos, d0, RUN_DEADLINE_MS, others);
             final java.util.List<SubtitleSync.Cand> poolF = pool;
             ui.post(() -> finishRun(tok, k, d0, o, poolF));
         });
@@ -643,31 +672,75 @@ final class AudioSyncAuto {
         ex.execute(() -> { try { r.run(); } catch (Throwable t) { final Throwable e = t; ui.post(() -> fail("thread de análise", e)); } });
     }
 
-    /** a reprodução engasgou duas vezes durante a análise: a rede não aguenta a captura junto com o filme; cancela e conta como resultado sem confiança */
+    private boolean memOk() {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) act.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            return !mi.lowMemory && mi.availMem > 250L * 1024 * 1024;
+        } catch (Throwable t) { return true; }
+    }
+
+    /**
+     * Vigia da análise (a cada segundo, thread da interface): engasgo REAL = o tempo do vídeo pára com o filme a tocar (pausa do utilizador, saltos e "a carregar" depois de um salto
+     * não contam). Num engasgo a captura faz pausa e retoma sozinha quando o filme anda de novo; só 4 engasgos seguidos adiam a análise (nunca a cancelam de vez).
+     * Também sobe a prioridade da análise enquanto o vídeo não perde quadros (desce se perder) e tem o vigia duro de tempo.
+     */
+    private void stallWatch(Sub s, String k, long now) {
+        if (!running) { gateState = false; return; }
+        boolean stalledNow = !h.paused() && now - lastAdvanceAt > 1500 && now - lastSeekAt > 6000 && now - runStartedAt > 1500;
+        if (stalledNow != gateState) {
+            gateState = stalledNow;
+            core.stall(stalledNow);
+            if (stalledNow) { stallEps++; hStalls++; lastStallAt = now; log("engasgo real do filme (o tempo parou): pausa da captura, retoma quando andar (episódio " + stallEps + " nesta análise)"); }
+            else log("o filme voltou a andar: a captura retoma");
+            if (stalledNow) { core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; calmSince = now + 20_000; }
+        }
+        long lost = h.lostFrames();
+        if (lost >= 0) {
+            if (lostPrev >= 0 && lost > lostPrev) { if (boosted) log("o vídeo perdeu quadros: a análise volta à prioridade de fundo"); core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; calmSince = now + 20_000; }
+            lostPrev = lost;
+            if (!boosted && !gateState && calmSince > 0 && now >= calmSince + 5_000) { boosted = true; core.setPriority(BOOST_PRIO); log("sem quadros perdidos há 5 s: a análise sobe para a prioridade abaixo do normal"); }
+            if (calmSince == 0) calmSince = now;
+        }
+        if (stallEps >= 4 && stalledNow) { abortForStall(s, k, now); return; }
+        if (now - runStartedAt > WATCHDOG_MS) { log("vigia duro: a análise passou de " + WATCHDOG_MS / 1000 + " s"); abortForStall(s, k, now); }
+    }
+
+    /** prioridade "abaixo do normal" (fora do cgroup de fundo, abaixo da interface e do vídeo) */
+    private static final int BOOST_PRIO = 5;
+
+    /** adia a análise (nunca definitivo): tenta de novo mais tarde, sem contar como tentativa sem confiança */
     private void abortForStall(Sub s, String k, long now) {
-        log("a reprodução engasgou " + hBuf + " vezes durante a análise: cancelo para não atrapalhar o filme");
+        log("análise adiada: " + stallEps + " engasgos ou tempo esgotado; tento de novo mais tarde");
         token.incrementAndGet();
         core.cancel();
         running = false;
+        h.indicator(false);
+        gateState = false;
+        stallEps = 0;
         s.stallAborts++;
-        inconclusive(s, k, "reprodução engasgou", "A reprodução engasgou durante a análise.");
+        s.st = NEW;
+        s.retryPending = true;
+        s.retryAt = SystemClock.uptimeMillis() + 60_000L * Math.min(10, 1 + s.stallAborts);
+        status("A rede não deu folga para conferir a legenda. Tento de novo daqui a pouco.", TONE_WARN);
     }
 
     /** resultado sem confiança (recusada, erro de captura, engasgo): uma segunda tentativa, 20 min depois, e para */
     private void inconclusive(Sub s, String k, String why, String userMsg) {
         s.attempts++;
-        if (s.attempts >= 2) {
+        if (s.attempts >= 4) {
             s.st = OFF;
             s.retryPending = false;
-            trigger("sem-confiança", k, "parar: " + why + " (2 tentativas feitas)");
+            trigger("sem-confiança", k, "parar: " + why + " (4 tentativas feitas)");
             status(userMsg + " Parei de tentar sozinho: usa Sincronizar automaticamente no painel.", TONE_WARN);
         } else {
             s.st = NEW;
             s.retryPending = true;
             s.retryFromRefusal = true;
-            s.retryAt = SystemClock.uptimeMillis() + retryMs;
+            s.retryAt = SystemClock.uptimeMillis() + (s.attempts <= 1 ? retryMs : s.attempts == 2 ? retryMs * 4 : retryMs * 13);
             trigger("sem-confiança", k, "agendar UMA segunda tentativa em " + retryMs / 1000 + " s: " + why);
-            status(userMsg + " Tento mais uma vez daqui a " + Math.max(1, retryMs / 60_000L) + " min.", TONE_WARN);
+            status(userMsg + " Tento de novo daqui a " + (s.retryAt - SystemClock.uptimeMillis() + 500) / 1000 + " s.", TONE_WARN);
         }
     }
 
@@ -712,7 +785,7 @@ final class AudioSyncAuto {
     private void finishRun0(int tok, String k, int d0, AudioSyncCore.Outcome o) {
         // BUG achado no teste do botão Sincronizar (Mac, mesmo código aqui): o botão cancela a análise automática em andamento (token + 1); o resultado atrasado dela
         // caía aqui e saía SEM soltar "running": o ciclo ficava parado para sempre e a adoção do resultado do botão (escala/acompanhamento) nunca acontecia
-        if (tok == runTok) { running = false; runTok = -1; }
+        if (tok == runTok) { running = false; runTok = -1; h.indicator(false); core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; }
         if (stopped || tok != token.get()) { log("resultado descartado (outra execução/legenda/tela): " + o.note); return; }
         log("t_play_ms=" + (SystemClock.uptimeMillis() - firstFrameAt) + " origem=audio");
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary());
