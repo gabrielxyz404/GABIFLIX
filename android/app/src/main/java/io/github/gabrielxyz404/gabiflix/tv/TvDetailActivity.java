@@ -372,7 +372,7 @@ public class TvDetailActivity extends TvBase {
             android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
-            rootView.postDelayed(() -> { if (!isFinishing()) loadSimilar(); }, 700);   // o pedido dos semelhantes só depois de a ficha estar desenhada
+               // o pedido dos semelhantes só depois de a ficha estar desenhada
             // a segunda página monta-se depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
             rootView.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
             // veio do "Assistir" do destaque: abre logo as fontes
