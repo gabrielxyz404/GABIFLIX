@@ -1,0 +1,1 @@
+faltam medições: False False
