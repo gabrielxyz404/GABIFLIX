@@ -115,6 +115,7 @@ public class SubTestService extends Service {
             measure = new SubTestMeasure(this, st.cfg, auth);
             SubTestEngine e = new SubTestEngine(st, measure, new AndroidEnv(this), s -> {
                 save(this, s);
+                wakeFor(s.pausedReason.isEmpty() && !s.finished);
                 long now = System.currentTimeMillis();
                 if (now - lastNotif > 1500 || s.finished) { lastNotif = now; notify(notification(text(s), true)); }
             });
@@ -143,6 +144,7 @@ public class SubTestService extends Service {
         } finally {
             if (measure != null) measure.close();
             engine = null;
+            try { getSharedPreferences("subtest", MODE_PRIVATE).edit().remove("auth").apply(); } catch (Throwable ignored) {}   // a chave não fica guardada depois do teste
             running = false;
             if (wake != null && wake.isHeld()) wake.release();
             stopForeground(false);
@@ -161,8 +163,30 @@ public class SubTestService extends Service {
     }
 
     private void startForegroundCompat(Notification n) {
-        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-        else startForeground(NOTIF_ID, n);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            else startForeground(NOTIF_ID, n);
+        } catch (Throwable t) {   // Android 12+: arranque em segundo plano (reinício START_STICKY) sem permissão para primeiro plano
+            android.util.Log.w("GabiFlixPlayer", "SubTest startForeground falhou: " + t);
+            stopSelf();
+        }
+    }
+
+    /** Android 15: o tipo dataSync tem teto de 6 h e o sistema chama isto (método novo da API 35; sem @Override para compilar com a API 34) */
+    public void onTimeout(int startId, int fgsType) {
+        SubTestEngine e = engine;
+        if (e != null) e.cancel();
+        SubTestMeasure m = measure;
+        if (m != null) m.cancel();
+    }
+
+    /** o wake lock só vale enquanto o teste trabalha: nas pausas (sem Wi-Fi, bateria fraca, a ver outra coisa) fica solto */
+    private synchronized void wakeFor(boolean working) {
+        try {
+            if (wake == null) return;
+            if (working && !wake.isHeld()) wake.acquire(12 * 60 * 60 * 1000L);
+            else if (!working && wake.isHeld()) wake.release();
+        } catch (Throwable ignored) {}
     }
 
     private Notification notification(String text, boolean ongoing) {
@@ -218,7 +242,7 @@ public class SubTestService extends Service {
             try {
                 UiModeManager um = (UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
                 boolean tv = um != null && um.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
-                return tv && PlayerActivity.visible;
+                return PlayerActivity.visible;   // telemóvel e TV: o teste não disputa rede e CPU com um filme
             } catch (Throwable t) { return false; }
         }
 

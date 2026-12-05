@@ -68,15 +68,17 @@ public class SubTestActivity extends Activity {
         if (authKey == null || authKey.isEmpty()) authKey = getSharedPreferences("gf-tv", MODE_PRIVATE).getString("authKey", null);
         if (authKey == null || authKey.isEmpty()) authKey = getSharedPreferences("subtest", MODE_PRIVATE).getString("auth", "");
         // só nos testes automáticos: servidor falso e arranque sem toques
-        mockBase = getIntent().getStringExtra("gfMockBase");
-        if (mockBase != null && !mockBase.startsWith("http://10.0.2.2")) mockBase = null;   // a atividade é exportada: o modo de teste só vale com o servidor falso do emulador
-        if ("1".equals(getIntent().getStringExtra("gfCancel"))) SubTestService.cancel(this);
+        // os extras gf* só valem em builds de teste (FLAG_DEBUGGABLE ou GF_BENCH, só nos workflows); no APK público a atividade nem é exportada
+        boolean hooks = hooksAllowed(this);
+        mockBase = hooks ? getIntent().getStringExtra("gfMockBase") : null;
+        if (mockBase != null && !isEmulatorHost(mockBase)) mockBase = null;   // só o servidor falso do emulador
+        if (hooks && "1".equals(getIntent().getStringExtra("gfCancel"))) SubTestService.cancel(this);
         String v;
-        if ((v = getIntent().getStringExtra("gfMode")) != null) mode = "saver".equals(v) ? SubTestEngine.MODE_SAVER : SubTestEngine.MODE_COMPLETE;
-        if ((v = getIntent().getStringExtra("gfNet")) != null) net = "mobile".equals(v) ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI;
-        if ((v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
-        if ((v = getIntent().getStringExtra("gfTitles")) != null) titles = Integer.parseInt(v);
-        if ((v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
+        if (hooks && (v = getIntent().getStringExtra("gfMode")) != null) mode = "saver".equals(v) ? SubTestEngine.MODE_SAVER : SubTestEngine.MODE_COMPLETE;
+        if (hooks && (v = getIntent().getStringExtra("gfNet")) != null) net = "mobile".equals(v) ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI;
+        if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
+        if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
+        if (hooks && (v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0A0A10);
         scroll.setFillViewport(true);
@@ -89,10 +91,23 @@ public class SubTestActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             try { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); } catch (Throwable ignored) {}
         }
-        if (mockBase != null && "1".equals(getIntent().getStringExtra("gfAutoStart")) && !SubTestService.running) startRun();
+        if (hooks && mockBase != null && "1".equals(getIntent().getStringExtra("gfAutoStart")) && !SubTestService.running) startRun();
     }
 
     private int customSample = -1;
+
+    /** build de teste: depurável ou compilado pelos workflows com GABIFLIX_BENCH=1 (BuildConfig.GF_BENCH); o APK público é false nos dois */
+    static boolean hooksAllowed(Context c) {
+        return BuildConfig.GF_BENCH || (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    }
+
+    /** o anfitrião TEM de ser exatamente 10.0.2.2 (nada de 10.0.2.2.exemplo.tld nem 10.0.2.2@outro) */
+    static boolean isEmulatorHost(String m) {
+        try {
+            Uri u = Uri.parse(m);
+            return "http".equals(u.getScheme()) && "10.0.2.2".equals(u.getHost()) && u.getUserInfo() == null;
+        } catch (Throwable t) { return false; }
+    }
 
     private static int idxOfLimit(String gb) {
         if (gb.equals("-1") || gb.equals("sem")) return 5;
@@ -102,7 +117,7 @@ public class SubTestActivity extends Activity {
 
     @Override protected void onNewIntent(android.content.Intent in) {
         super.onNewIntent(in); setIntent(in);
-        if ("1".equals(in.getStringExtra("gfCancel"))) SubTestService.cancel(this);
+        if (hooksAllowed(this) && "1".equals(in.getStringExtra("gfCancel"))) SubTestService.cancel(this);
     }
 
     @Override protected void onResume() { super.onResume(); shownKey = -1; ui.post(tick); }

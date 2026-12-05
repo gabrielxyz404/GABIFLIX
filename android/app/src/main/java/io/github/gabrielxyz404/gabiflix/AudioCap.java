@@ -94,6 +94,8 @@ final class AudioCap {
 
     private final Context ctx;
     private volatile boolean cancelled;
+    /** engasgo do filme: interrompe SÓ a captura em curso (o VAD, que olha para `cancelled`, não é afetado) */
+    private volatile boolean stallCancelled;
 
     AudioCap(Context ctx) { this.ctx = ctx.getApplicationContext(); }
 
@@ -249,8 +251,15 @@ final class AudioCap {
         send(AudioCapService.MSG_CANCEL, null, null);
     }
 
+    /** interrompe a captura em andamento sem cancelar o VAD (engasgo do filme); desfeito por {@link #reset()} */
+    void cancelCapture() {
+        stallCancelled = true;
+        send(AudioCapService.MSG_CANCEL, null, null);
+    }
+
     void reset() {
         cancelled = false;
+        stallCancelled = false;
         send(AudioCapService.MSG_RESET, null, null);
     }
 
@@ -283,7 +292,7 @@ final class AudioCap {
         appCtx = ctx;
         loadPrefs(ctx);
         Out r = new Out();
-        if (cancelled) { r.end = "cancelado"; return r; }
+        if (cancelled || stallCancelled) { r.end = "cancelado"; return r; }
         long t0 = System.nanoTime();
         while (true) {
             if (capDisabled) { r.end = "captura desligada: o processo de captura caiu com todas as " + AudioCapEngine.NCFG + " configurações"; r.wallS = (System.nanoTime() - t0) / 1e9; return r; }
@@ -299,7 +308,7 @@ final class AudioCap {
             log("a captura derrubou o processo com a configuração " + cfg + " (" + (cfg == 0 ? "padrão" : "alternativa") + "); "
                     + (nextCfg() >= 0 ? "tento a configuração " + nextCfg() + " na hora" : "não há mais configurações"));
             if (nextCfg() < 0) { capDisabled = true; r.end = "captura desligada: o processo de captura caiu com todas as " + AudioCapEngine.NCFG + " configurações"; break; }
-            if (cancelled) { r.end = "cancelado"; break; }
+            if (cancelled || stallCancelled) { r.end = "cancelado"; break; }
             try { Thread.sleep(1500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); r.end = "interrompido"; break; }
         }
         r.wallS = (System.nanoTime() - t0) / 1e9;
@@ -332,12 +341,12 @@ final class AudioCap {
             while (true) {
                 if (p.done.await(500, TimeUnit.MILLISECONDS)) break;
                 long now = System.nanoTime();
-                if (cancelled && cancelAt == 0) cancelAt = now;
+                if ((cancelled || stallCancelled) && cancelAt == 0) cancelAt = now;
                 if (cancelAt != 0 && now - cancelAt > 8_000_000_000L) { pending.remove(id); p.out.end = "cancelado"; break; }   // o serviço não respondeu ao cancelamento
                 if (now > limit) { pending.remove(id); p.out.end = "o serviço de captura não respondeu"; break; }
             }
             r = p.out;
-            if (cancelled) { r.ok = false; r.end = "cancelado"; }
+            if (cancelled || stallCancelled) { r.ok = false; r.end = "cancelado"; }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             r.end = "interrompido";

@@ -126,6 +126,9 @@ final class AudioSyncAuto {
     private long playingSince;
     /** prazo total da análise e vigia duro (ms) */
     private static final long RUN_DEADLINE_MS = 240_000, WATCHDOG_MS = 300_000;
+    /** memória baixa: espera no máximo isto; duração desconhecida: idem */
+    private static final long MEM_WAIT_MS = 60_000, DUR_WAIT_MS = 60_000;
+    private long memWaitSince, durWaitSince;
     // engasgo real: o tempo do vídeo pára com o filme a andar (saltos do utilizador e pausas não contam)
     private long lastAdvanceAt, lastTickT = -1, lastSeekAt, stallEps;
     private boolean gateState;
@@ -489,7 +492,7 @@ final class AudioSyncAuto {
         if (!pl) playingSince = 0; else if (playingSince == 0) playingSince = now;
         sampleHealth(now, pl);
         watchSeek(now, pl);
-        { long tt = h.timeMs(); if (tt != lastTickT || lastAdvanceAt == 0) { lastAdvanceAt = now; lastTickT = tt; } }
+        { long tt = h.timeMs(); if (tt != lastTickT || lastAdvanceAt == 0 || h.paused()) { lastAdvanceAt = now; lastTickT = tt; } }   // em pausa do utilizador o relógio "anda": retomar nunca conta como engasgo
         SubtitleSync.Cand cand = h.activeCand();
         String k = cand == null || cand.text == null ? null : h.delayKey();
         if ((k == null ? key != null : !k.equals(key))) switchSub(k, now);
@@ -513,7 +516,22 @@ final class AudioSyncAuto {
                 if (running || !pl || (s.retryPending && now < s.retryAt)) return;
                 if (!adopting && (now - s.keySince < startAfterMs || now - playingSince < needPlayMs)) return;
                 if (!adopting && now - lastStallAt < 8_000 && lastStallAt > 0) return;
-                if (!adopting && !memOk()) { if (now - lastDiag < 1500) log("memória baixa: espero para conferir a legenda"); return; }
+                if (!adopting && !memOk()) {
+                    if (memWaitSince == 0) memWaitSince = now;
+                    if (now - memWaitSince < MEM_WAIT_MS) { if (now - lastDiag < 1500) log("memória baixa: espero para conferir a legenda"); return; }
+                    log("memória baixa há " + MEM_WAIT_MS / 1000 + " s (" + CrashReporter.memLine() + "): corro mesmo assim, em prioridade de fundo, em vez de esperar para sempre");
+                }
+                memWaitSince = 0;
+                // duração ainda desconhecida (TS/HLS, alguns MP4): espera no ciclo, nunca desliga o motor para este filme
+                if (!adopting && h.durationMs() <= 0) {
+                    if (durWaitSince == 0) { durWaitSince = now; log("a duração do filme ainda é desconhecida: espero até " + DUR_WAIT_MS / 1000 + " s"); }
+                    if (now - durWaitSince < DUR_WAIT_MS) return;
+                    durWaitSince = 0;
+                    s.retryPending = true; s.retryAt = now + 60_000;
+                    log("duração desconhecida há " + DUR_WAIT_MS / 1000 + " s: adio 60 s (nunca desligo o motor por isto)");
+                    return;
+                }
+                durWaitSince = 0;
                 adopting = false;
                 decideStart(s, cand, k, now);
                 break;
@@ -530,7 +548,7 @@ final class AudioSyncAuto {
                 break;
             case HOLD:
                 if (running || core.busy() || !pl) return;
-                if (s.manualEdited && s.farSeek) {
+                if (s.manualEdited && s.farSeek && h.durationMs() > 0) {
                     s.manualEdited = false;
                     s.farSeek = false;
                     startRun(s, cand, k, "ajuste-manual+salto-grande", now);
@@ -626,6 +644,7 @@ final class AudioSyncAuto {
         s.confirmTried = true;
         h.indicator(true);
         stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
+        core.prepare(tok);   // na thread da interface, ANTES de entregar à thread de trabalho: repõe as bandeiras de cancelamento e fixa o token (um cancelamento no prelúdio não se perde)
         exec(() -> {
             core.audioTrackId = trackId;
             ArrayList<CandidateScan.Cand> others = new ArrayList<>(), all = new ArrayList<>();
@@ -646,12 +665,12 @@ final class AudioSyncAuto {
             }
             AudioSyncCore.Outcome o;
             if (confirmFirst) {
-                AudioSyncCore.Outcome oc = core.runConfirm(url, text, dur, pos, d0, 90_000);
+                AudioSyncCore.Outcome oc = core.runConfirm(tok, url, text, dur, pos, d0, 90_000);
                 log("referência fiável (hash): " + oc.note);
                 if (oc.kind == AudioSyncCore.Outcome.OK) { final AudioSyncCore.Outcome ocf = oc; ui.post(() -> finishRun(tok, k, d0, ocf, pool)); return; }
             }
-            if (more && activeId >= 0) o = core.runMore(url, dur, pos, d0, all, activeId);
-            else o = core.runNear(url, text, dur, pos, d0, RUN_DEADLINE_MS, others);
+            if (more && activeId >= 0) o = core.runMore(tok, url, dur, pos, d0, all, activeId, RUN_DEADLINE_MS);
+            else o = core.runNear(tok, url, text, dur, pos, d0, RUN_DEADLINE_MS, others);
             final java.util.List<SubtitleSync.Cand> poolF = pool;
             ui.post(() -> finishRun(tok, k, d0, o, poolF));
         });
@@ -667,6 +686,7 @@ final class AudioSyncAuto {
             CrashReporter.event("ERRO_ANALISE", what + ": " + (trace.length() > 3000 ? trace.substring(0, 3000) : trace));
         } catch (Throwable ignored) {}
         running = false;
+        h.indicator(false);
         if (cur != null) cur.st = OFF;
     }
 
@@ -712,7 +732,7 @@ final class AudioSyncAuto {
     /** prioridade "abaixo do normal" (fora do cgroup de fundo, abaixo da interface e do vídeo) */
     private static final int BOOST_PRIO = 5;
 
-    /** adia a análise (nunca definitivo): tenta de novo mais tarde, sem contar como tentativa sem confiança */
+    /** adia a análise: tenta de novo mais tarde, sem contar como tentativa sem confiança */
     private void abortForStall(Sub s, String k, long now) {
         log("análise adiada: " + stallEps + " engasgos ou tempo esgotado; tento de novo mais tarde");
         token.incrementAndGet();
@@ -720,11 +740,30 @@ final class AudioSyncAuto {
         running = false;
         h.indicator(false);
         gateState = false;
+        boolean duringCapture = stallEps > 0;
         stallEps = 0;
+        postpone(s, k, duringCapture);
+    }
+
+    /**
+     * Adiamento com teto: 3 adiamentos com recuo crescente (2, 3, 4 min; o dobro se o engasgo foi durante a captura), depois UMA tentativa tardia (25 min) e para
+     * (o botão Sincronizar automaticamente continua disponível). Evita repetir uma análise de 5 min o filme inteiro numa rede fraca.
+     */
+    private void postpone(Sub s, String k, boolean doubled) {
         s.stallAborts++;
+        long wait;
+        if (s.stallAborts <= 3) wait = 60_000L * (1 + s.stallAborts) * (doubled ? 2 : 1);
+        else if (s.stallAborts == 4) wait = 25L * 60_000L;
+        else {
+            s.st = OFF; s.retryPending = false;
+            trigger("adiado-demais", k, "parar: " + s.stallAborts + " adiamentos por rede lenta/engasgos (incluindo a tentativa tardia)");
+            status("A rede não deu folga para conferir a legenda. Parei de tentar sozinho: usa Sincronizar automaticamente no painel.", TONE_WARN);
+            return;
+        }
         s.st = NEW;
         s.retryPending = true;
-        s.retryAt = SystemClock.uptimeMillis() + 60_000L * Math.min(10, 1 + s.stallAborts);
+        s.retryAt = SystemClock.uptimeMillis() + wait;
+        log("adiamento " + s.stallAborts + ": nova tentativa em " + wait / 1000 + " s");
         status("A rede não deu folga para conferir a legenda. Tento de novo daqui a pouco.", TONE_WARN);
     }
 
@@ -883,8 +922,12 @@ final class AudioSyncAuto {
             default: // erro, cancelado, pulado
                 sendReport(o, s, d0, o.kind == AudioSyncCore.Outcome.CANCELLED ? "cancelado" : o.kind == AudioSyncCore.Outcome.SKIPPED ? "pulado" : "erro");
                 if (o.kind == AudioSyncCore.Outcome.CANCELLED) {
-                    s.st = NEW; s.retryPending = true; s.retryAt = SystemClock.uptimeMillis() + 30_000; s.interrupted = true;
-                    log("análise cancelada (" + o.note + "): recomeça em 30 s (não conta como tentativa)");
+                    s.interrupted = true;
+                    log("análise cancelada (" + o.note + "): conta para o recuo crescente dos adiamentos (não conta como tentativa sem confiança)");
+                    postpone(s, k, false);
+                } else if (o.kind == AudioSyncCore.Outcome.SKIPPED && "duração desconhecida".equals(o.note)) {
+                    s.st = NEW; s.retryPending = true; s.retryAt = SystemClock.uptimeMillis() + 60_000;
+                    log("duração ainda desconhecida: adio 60 s (nunca desligo o motor por isto)");
                 } else if (o.kind == AudioSyncCore.Outcome.SKIPPED) {
                     s.st = OFF;
                     trigger("pulado", k, "parar: " + o.note);
