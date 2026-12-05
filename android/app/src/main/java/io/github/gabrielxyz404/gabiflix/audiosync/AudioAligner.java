@@ -52,18 +52,18 @@ public final class AudioAligner {
         public double minNccFree = 0.35;
         /** encaixe da escala: distância máxima (em alpha) até uma escala conhecida e resíduo máximo (ms) que o encaixe pode deixar */
         public double snapAlpha = 3e-3;
-        public double snapResMs = 120;
+        public double snapResMs = 250;
         /** escolha da escala conhecida por RESÍDUO (rms das janelas) com margem clara sobre a escala 1,0 e as outras; false = regra antiga (alfa mais próximo) */
-        public boolean scaleByResidual = false;
+        public boolean scaleByResidual = true;
         /** a escala conhecida só ganha da 1,0 (ou da vizinha) se o rms dela é <= scaleMargin * rms da outra e a diferença é >= scaleMarginMs */
         public double scaleMargin = 0.7, scaleMarginMs = 40;
         /** refinamento fino por INÍCIO DE FALA: depois do ajuste, mede (início de fala do VAD - início da fala da legenda) nas falas que começam depois de silêncio e
          *  soma a mediana ao deslocamento se há pelo menos onsetMinN falas, MAD <= onsetMaxMad e |mediana| <= onsetMaxMs. Só se aplica quando a legenda vai ser mexida (nunca em legenda certa). */
-        public boolean onsetRefine = false;
+        public boolean onsetRefine = true;
         public int onsetMinN = 8;
         public double onsetMaxMad = 200, onsetMaxMs = 800, onsetGapMs = 600, onsetSigmaMs = 80, onsetMinContrast = 1.5;
         /** antecedência típica da legenda sobre o início da fala (as legendas aparecem ~0,2-0,4 s antes da fala): descontada do alinhamento exato por início de fala */
-        public double onsetLeadMs = 0;
+        public double onsetLeadMs = 250;
         /** mínimo de blocos com fala para tentar */
         /** limiar final de z para ACEITAR o ajuste global (sem partes). Medido: z >= 9 deu 0 falsos aceites em 1823 negativos em todas as configurações; z >= 6 deu 3-9. */
         public double acceptMinZ = 9.0;
