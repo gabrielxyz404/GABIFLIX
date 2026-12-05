@@ -504,8 +504,48 @@ func runMotorAuto(_ expectedPath: String) {
     }
 }
 
+/** paridade do plano "perto" com o Java (NearVectors.java): mesmas legendas sintéticas (LCG de 32 bits), uma linha por caso */
+func runNear(_ expectedPath: String) {
+    var st: Int = 0
+    func next() -> Int { st = (st * 1103515245 + 12345) & 0x7fffffff; return st }
+    func gen(_ seed: Int, _ dur: Int) -> [AudioCue] {
+        st = seed
+        var out: [AudioCue] = []
+        var t = 30000
+        while t < dur - 60000 {
+            if next() % 100 < 2 { t += 60000 + next() % 120000 }
+            let d = 1200 + next() % 3000
+            out.append(AudioCue(startMs: t, endMs: t + d, chars: d / 70, speech: true))
+            t += d + 300 + next() % 7000
+        }
+        return out
+    }
+    var lines: [String] = []
+    let durs = [5_400_000, 7_200_000, 2_700_000]
+    let poss = [0, 60_000, 600_000, 3_000_000, 5_300_000]
+    for (di, dur) in durs.enumerated() {
+        let c = gen(100 + di, dur)
+        for pos in poss where pos <= dur {
+            for len in [60_000, 90_000] {
+                let w = AudioSyncSession.planNear(c, dur, 3, len, pos, 300_000)
+                lines.append("plano \(dur) 3 \(len) \(pos) 300000 ->" + w.enumerated().map { ($0.offset > 0 ? ";" : " ") + "\($0.element[0]),\($0.element[1])" }.joined())
+            }
+        }
+    }
+    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+    check(exp.count == lines.count, "planNear: \(lines.count) linhas (esperado \(exp.count))")
+    for (i, l) in lines.enumerated() {
+        let e = i < exp.count ? exp[i] : "(falta)"
+        check(l == e, "planNear: " + l + (l == e ? "" : "  | esperado: " + e))
+    }
+}
+
 let a = CommandLine.arguments
-if a.count >= 4 && a[1] == "parity" {
+if a.count >= 3 && a[1] == "near" {
+    runNear(a[2])
+    print(failures == 0 ? "TUDO CERTO (planNear)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 4 && a[1] == "parity" {
     runVectors(a[2])
     runExpected(a[3])
     runDsp(a[3])
@@ -513,6 +553,7 @@ if a.count >= 4 && a[1] == "parity" {
     runDriftReplay()
     runDriftRatios()
     if a.count >= 5 { runMotorAuto(a[4]) }
+    if a.count >= 6 { runNear(a[5]) }
     print(failures == 0 ? "TUDO CERTO" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
 } else if a.count >= 2 && a[1] == "driftreplay" {
