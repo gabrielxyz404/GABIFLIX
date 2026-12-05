@@ -1,0 +1,39 @@
+1796480067.656042 arranque: play()
+1796480067.657848 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 25 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 1200 s; salto grande = 600 s)
+1796480067.677243 hash=efc1f299e6f0f6ee tamanho=62587472 arquivo=film.mkv
+1796480068.8085098 AUDIOSYNC estado: st=- executando=false faixa=-1 atraso=0 tempo=0
+1796480070.4614959 primeiro quadro: tempo=899990 ms
+  #0 fim=5409053ms hash=false corrigida=false nota=0.0120
+  #1 fim=5409053ms hash=false corrigida=false nota=0.0220
+1796480072.208551 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 2 no menu
+1796480072.6681151 AUDIOSYNC legenda ativa: 99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw (nova nesta sessão)
+1796480072.668445 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=avaliar (espera 25 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+1796480089.697791 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=919101
+1796480097.728502 AUDIOSYNC GATILHO motivo=início legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+1796480097.729012 AUDIOSYNC antes da análise: saúde da reprodução: amostras=27 paradas=0 razão_mínima=0.78 carregando=1 quadros_perdidos=? maior_intervalo_do_ciclo=1072 ms
+1796480097.7293658 AUDIOSYNC começando: posição 927 s, duração 5400 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1796480097.824428 AUDIOSYNC rede: primeiro byte 3 ms, 13671 KB/s, arquivo 59 MB, janelas de 90 s (prazo 285 s)
+1796480098.8705292 AUDIOSYNC captura 955 s +90 s: 90.12 s de PCM em 0.37 s (fim) primeiro_dado=0.1 s
+1796480101.188235 AUDIOSYNC captura 1240 s +90 s: 90.23 s de PCM em 0.25 s (fim) primeiro_dado=0.1 s
+1796480102.991471 AUDIOSYNC captura 1505 s +90 s: 90.23 s de PCM em 0.26 s (fim) primeiro_dado=0.1 s
+1796480105.515429 AUDIOSYNC captura 5090 s +90 s: 90.23 s de PCM em 0.27 s (fim) primeiro_dado=0.1 s
+1796480107.861264 AUDIOSYNC captura 3560 s +90 s: 90.05 s de PCM em 0.23 s (fim) primeiro_dado=0.1 s
+1796480110.543312 AUDIOSYNC captura 2695 s +90 s: 90.12 s de PCM em 0.28 s (fim) primeiro_dado=0.1 s
+1796480110.6951241 AUDIOSYNC estado: st=nova executando=true faixa=2 atraso=0 tempo=940038
+1796480113.0241818 AUDIOSYNC captura 330 s +90 s: 90.16 s de PCM em 0.19 s (fim) primeiro_dado=0.1 s
+1796480115.7065039 AUDIOSYNC captura 1990 s +90 s: 90.08 s de PCM em 0.23 s (fim) primeiro_dado=0.1 s
+1796480117.1871629 AUDIOSYNC janelas usadas: 955s,1240s,1505s,5090s,3560s,2695s,330s,1990s | etapa 1 aceita=false | sem tempo=false | falhas=0
+1796480120.263952 AUDIOSYNC legenda alternativa #1: recusada z=20.5 janelas=4/8 (ajuste inseguro: janelas fora de uma reta de atraso constante (198 ms); possível deriva: janelas discordam entre si; janelas discordam;) (3076 ms)
+1796480120.2904968 AUDIOSYNC alternativas: 1 de 1 testadas em 3103 ms sobre 8 janelas já capturadas; escolhida=nenhuma
+1796480120.291389 AUDIOSYNC resultado: recusada z=5.1 janelas=2/8 (z baixo; pico ambíguo; escala fora das razões de fps; ajuste contradiz as janelas (> 1 s); janelas discordam;) | vad=silero janelas=8 captura=7790 ms vad=3483 ms (cpu 3473) solve=0 ms (cpu 4495
+1796480120.291977 AUDIOSYNC saúde da reprodução: amostras=22 paradas=0 razão_mínima=0.78 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1061 ms
+1796480120.2926989 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+1796480120.293154 AUDIOSYNC RESULTADO t_play_ms=49831 espera_ms=27267 origem=audio tipo=refused decisao=recusou: manteve
+1796480120.293772 AUDIOSYNC ANALISE
+1796480120.30896 AVISO na tela: Não consegui confirmar a legenda pelo áudio. Se estiver fora, toca em Legendas > Sincronizar ou ajusta à mão.
+1796480120.309533 AUDIOSYNC GATILHO motivo=sem-confiança legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=agendar UMA segunda tentativa em 1200 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+1796480130.697874 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=960137
+1796480151.662621 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=981205
+1796480172.730989 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=1002001
+1796480193.673967 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=1023016
+1796480213.679076 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=1043201
