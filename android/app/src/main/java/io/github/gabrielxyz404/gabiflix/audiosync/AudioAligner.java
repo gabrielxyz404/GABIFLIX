@@ -71,6 +71,7 @@ public final class AudioAligner {
         /** o refino por inícios só se aplica com evidência: pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms; as janelas com >= 3 inícios
          *  (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
         public double onsetMinPeak = 4, onsetPeakFrac = 0.35, onsetPeakRatio = 2.0, onsetWinSpreadMs = 120, onsetClampMs = 400;
+        public int onsetMinWins = 2;
         /** confirmação por hash com UMA janela: só vale com NCC do pico >= isto (medido no Mac: legenda +3 s aceite como certa com ncc 0,21) */
         public double confirmMinNcc = 0.40;
         /** mínimo de blocos com fala para tentar */
@@ -654,7 +655,7 @@ public final class AudioAligner {
             R.onsetN = (int) on[0]; R.onsetMed = on[1]; R.onsetMad = on[2];
             onsetEvidence = R.onsetN >= P.onsetMinN && R.onsetMad >= P.onsetMinContrast && Math.abs(R.onsetMed) < P.onsetMaxMs - 20
                     && on[3] >= Math.max(P.onsetMinPeak, P.onsetPeakFrac * R.onsetN) && on[3] >= P.onsetPeakRatio * on[4]
-                    && on[5] >= 2 && on[6] <= P.onsetWinSpreadMs;
+                    && on[5] >= P.onsetMinWins && on[6] <= P.onsetWinSpreadMs;
         }
         R.rawOffsetMs = R.offsetMs;
         boolean willMove = !(R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs);
