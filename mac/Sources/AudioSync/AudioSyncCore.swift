@@ -397,6 +397,13 @@ final class AudioSyncCore {
         return wcache.filter { abs($0.startMs - st) <= tolMs && $0.durationMs >= 55_000 }.min { abs($0.startMs - st) < abs($1.startMs - st) }
     }
 
+    /** A janela pré-capturada (às cegas, sem legenda) só serve se tiver fala suficiente segundo as falas da legenda; senão captura-se a planeada. */
+    private func preServe(_ pre: AudioWindow, _ cues: [AudioCue], planSt: Int, planLen: Int, minAbs: Double) -> Bool {
+        let dPre = AudioSyncSession.density(cues, pre)
+        let dPlan = AudioSyncSession.density(cues, AudioWindow(startMs: planSt, p: [Float](repeating: 0, count: max(1, planLen / 10))))
+        return dPre >= minAbs || dPre >= 0.6 * dPlan
+    }
+
     /**
      * Pré-captura: logo depois do primeiro quadro, antes de a legenda existir, ouve UMA janela perto da posição atual (o áudio não depende da legenda). Quando a legenda
      * ficar pronta, a análise já tem a janela 1. Não conta como análise (não mexe em nada); cancelável; segura o runLock (a análise espera por ela, e ela é a janela 1).
@@ -450,6 +457,7 @@ final class AudioSyncCore {
         if st > hi { st = max(durMs / 25, hi) }
         st = st / 10 * 10
         var w = cachedNear(st, 45_000)
+        if let ww = w, !preServe(ww, cues, planSt: st, planLen: len, minAbs: 0.10) { log("pré-captura com pouca fala: captura-se a janela planeada"); w = nil }
         if w == nil {
             w = captureWindow(url, st, len, tmp, deadline: AudioSyncCore.nowMs() + budgetMs)
             if let ww = w { cachePut(ww) }
@@ -617,7 +625,7 @@ final class AudioSyncCore {
         let res = AudioSyncSession.analyzeNear(cues, durMs, lenMs, nowMs, 300_000, { st, ln, i, total in
             if self.cap.isCancelled { return nil }
             if let hit = self.cachedExact(st, ln) { self.statLock.lock(); o.st.windows += 1; self.statLock.unlock(); return hit }   // já ouvida (outra tentativa/legenda): sem captura nem VAD
-            if i == 0, let pre = self.cachedNear(st, 45_000) {   // a pré-captura (feita antes de a legenda existir) serve de janela 1
+            if i == 0, let pre = self.cachedNear(st, 45_000), self.preServe(pre, cues, planSt: st, planLen: ln, minAbs: 0.25) {   // a pré-captura (feita antes de a legenda existir) serve de janela 1
                 self.log("janela 1 reaproveitada da pré-captura: \(pre.startMs / 1000) s (o plano queria \(st / 1000) s)")
                 self.statLock.lock(); o.st.windows += 1; self.statLock.unlock()
                 return pre

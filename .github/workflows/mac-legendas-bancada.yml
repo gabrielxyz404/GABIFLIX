@@ -7,7 +7,7 @@ name: Mac legendas v2 - bancada antes/depois (sem publicar)
 # Nunca publica o app. Resultados nos branches mac-legendas-out-<versao>-<cenario> e mac-legendas-out-resumo.
 on:
   push:
-    branches: [run-mac-legendas-bancada]
+    branches: [run-mac-legendas-bancada, 'run-mac-legendas-bancada-*']
   workflow_dispatch:
     inputs:
       cenarios:
@@ -127,6 +127,7 @@ jobs:
 
   cenario:
     needs: [prep, build]
+    if: github.ref_name == 'run-mac-legendas-bancada' || contains(github.ref_name, matrix.cenario)
     runs-on: macos-15-intel
     timeout-minutes: 45
     strategy:
