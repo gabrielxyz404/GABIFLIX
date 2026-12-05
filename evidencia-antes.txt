@@ -1,0 +1,114 @@
+=== antes de abrir filme-progresso (t=12s)
+Tasks: 319 total,   2 running, 317 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2885632K used,   165012K free,    12392K buffers
+ Swap:  2287976K total,   524800K used,  1763176K free,  1589212K cached
+200%cpu  67%user  33%nice  96%sys   0%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3900 u0_a118      20   0  14G 243M 145M S 40.7   8.1   0:00.56 com.google.android.settings.intelligence
+ 3125 u0_a131      20   0  13G 167M 119M S 33.3   5.5   0:01.47 com.google.android.gms.unstable
+   41 root         20   0    0    0    0 S 25.9   0.0   0:01.76 [kswapd0]
+ 1725 u0_a132      10 -10  31G 281M 230M D 22.2   9.4   0:02.33 com.google.android.googlequicksearchbox:search
+  519 system       18  -2  15G 402M 314M S 18.5  13.4   0:25.41 system_server
+  452 logd         30  10  10G 3.3M 3.1M R 11.1   0.1   0:02.51 logcat -f /dev/hvc1 *:V
+ 1980 u0_a86       20   0  13G  77M  54M S  7.4   2.5   0:00.08 android.process.media
+ 1633 u0_a132      20   0  14G 176M 146M S  7.4   5.9   0:00.51 com.google.android.googlequicksearchbox:interactor
+
+anr: 
+
+
+
+=== antes de abrir filme-sem-progresso (t=27s)
+Tasks: 320 total,   1 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2845884K used,   204760K free,    21304K buffers
+ Swap:  2287976K total,   389632K used,  1898344K free,  1539456K cached
+200%cpu  30%user  78%nice  56%sys  37%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1405 u0_a131      20   0  14G 241M 156M S 70.3   8.0   0:08.57 com.google.android.gms.persistent
+  519 system       18  -2  15G 280M 187M S 33.3   9.3   0:29.83 system_server
+ 1590 u0_a189      20   0  13G 104M  68M S 29.6   3.4   0:00.71 com.google.android.providers.media.module
+  466 media        20   0  11G  15M  14M S 11.1   0.5   0:00.48 mediaserver
+ 1528 u0_a131      20   0  14G 205M 144M S  7.4   6.8   0:03.62 com.google.android.gms
+  464 mediaex      20   0  11G  13M  12M S  7.4   0.4   0:00.52 media.extractor aextractor
+ 4915 root         20   0  10G 4.8M 4.0M R  3.7   0.1   0:00.02 top -n 1 -b -m 8
+ 4174 u0_a130      20   0  14G 186M 140M S  3.7   6.2   0:00.78 com.google.android.apps.messaging
+
+anr: 
+Janky frames: 8 (100.00%)
+
+
+=== antes de abrir serie (t=44s)
+Tasks: 323 total,   1 running, 322 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2924100K used,   126544K free,    31416K buffers
+ Swap:  2287976K total,   377600K used,  1910376K free,  1529148K cached
+200%cpu  33%user  47%nice  97%sys   7%idle   0%iow   0%irq  10%sirq   7%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1405 u0_a131      20   0  14G 244M 172M S 50.0   8.1   0:15.49 com.google.android.gms.persistent
+ 1462 u0_a140      10 -10  14G 184M 134M S 30.0   6.1   0:04.56 com.google.android.inputmethod.latin
+  519 system       18  -2  15G 268M 175M S 30.0   8.9   0:37.12 system_server
+  147 root         20   0    0    0    0 I 23.3   0.0   0:02.20 [kworker/1:3-events]
+ 5414 root         20   0  10G 4.9M 4.1M R 13.3   0.1   0:00.03 top -n 1 -b -m 8
+   23 root         20   0    0    0    0 S 13.3   0.0   0:01.33 [ksoftirqd/1]
+ 1528 u0_a131      20   0  14G 242M 187M S  6.6   8.1   0:04.91 com.google.android.gms
+  321 root         20   0  10G 2.2M 2.2M S  6.6   0.0   0:01.01 dhcpclient -i wlan0 --no-gateway
+
+anr: 
+Janky frames: 15 (93.75%)
+
+
+=== antes de abrir sem-trailer (t=63s)
+Tasks: 322 total,   1 running, 321 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2794916K used,   255728K free,    39512K buffers
+ Swap:  2287976K total,   384000K used,  1903976K free,  1490012K cached
+200%cpu  15%user  50%nice  58%sys  77%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5631 u0_a131      20   0  14G 256M 188M S 84.6   8.5   0:06.14 com.google.android.gms.persistent
+  519 system       18  -2  15G 319M 221M S 26.9  10.7   0:44.96 system_server
+ 6231 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 6023 root          0 -20    0    0    0 I  0.0   0.0   0:00.05 [kworker/1:6H-kblockd]
+ 5697 u0_a131      20   0  14G 205M 150M S  0.0   6.8   0:01.74 com.google.android.gms
+ 5471 u0_a192      10 -10  14G 155M  86M S  0.0   5.2   0:01.29 io.github.gabrielxyz404.gabiflix
+ 5359 u0_a134      20   0  13G  79M  49M S  0.0   2.6   0:00.05 com.google.android.webview
+ 5305 u0_a118      20   0  13G 105M  66M S  0.0   3.5   0:00.35 com.google.android.settings.intelligence
+
+anr: 
+Janky frames: 20 (95.24%)
+
+
+=== antes de abrir sem-elenco (t=79s)
+Tasks: 323 total,   1 running, 322 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2818072K used,   232572K free,    43212K buffers
+ Swap:  2287976K total,   384512K used,  1903464K free,  1460336K cached
+200%cpu  15%user  46%nice  38%sys 100%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5631 u0_a131      20   0  14G 221M 150M S 84.6   7.4   0:11.55 com.google.android.gms.persistent
+  519 system       18  -2  15G 260M 165M S 26.9   8.7   0:50.28 system_server
+ 1000 network_stack 20  0  13G  95M  63M S  3.8   3.1   0:00.35 com.android.networkstack.process
+ 6797 root         20   0  10G 4.9M 4.1M R  0.0   0.1   0:00.02 top -n 1 -b -m 8
+ 6483 u0_a131      20   0  13G 134M 101M S  0.0   4.5   0:00.24 com.google.android.gms.ui
+ 6314 u0_a192      10 -10  14G 152M  85M S  0.0   5.1   0:01.26 io.github.gabrielxyz404.gabiflix
+ 6023 root          0 -20    0    0    0 I  0.0   0.0   0:00.14 [kworker/1:6H-kblockd]
+ 5697 u0_a131      20   0  14G 214M 155M S  0.0   7.1   0:02.43 com.google.android.gms
+
+anr: 
+Janky frames: 9 (100.00%)
+
+
+=== antes de abrir titulo-longo (t=94s)
+Tasks: 323 total,   1 running, 322 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2844352K used,   206292K free,    47392K buffers
+ Swap:  2287976K total,   387584K used,  1900392K free,  1474064K cached
+200%cpu  27%user  12%nice  54%sys 108%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5631 u0_a131      20   0  14G 223M 153M S 38.4   7.4   0:20.65 com.google.android.gms.persistent
+  519 system       18  -2  15G 258M 167M S 19.2   8.6   0:56.13 system_server
+  452 logd         30  10  10G 3.1M 3.0M S 15.3   0.1   0:05.60 logcat -f /dev/hvc1 *:V
+  131 logd         30  10  10G 7.4M 4.5M S 11.5   0.2   0:02.08 logd
+ 7228 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.02 top -n 1 -b -m 8
+ 6023 root          0 -20    0    0    0 I  3.8   0.0   0:00.22 [kworker/1:6H-kblockd]
+ 1469 u0_a172      20   0  13G  77M  46M S  3.8   2.5   0:00.16 com.google.android.ext.services
+  334 statsd       20   0  10G 4.0M 3.7M S  3.8   0.1   0:01.09 statsd
+
+anr: 
+Janky frames: 14 (73.68%)
+
+
