@@ -1,0 +1,89 @@
+=== antes de abrir filme-progresso (t=8s)
+Tasks: 316 total,   5 running, 311 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2903672K used,   146976K free,    16560K buffers
+ Swap:  2287980K total,   511488K used,  1776492K free,  1602720K cached
+200%cpu  62%user  38%nice  76%sys   7%idle   0%iow   3%irq   3%sirq  24%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  521 system       18  -2  15G 370M 294M S 34.4  12.4   0:22.55 system_server
+ 1091 u0_a169      10 -10  13G 193M 143M S 27.5   6.4   0:02.35 com.google.android.apps.nexuslauncher
+ 4046 u0_a130      20   0  13G 142M 104M S 17.2   4.7   0:00.30 com.google.android.apps.messaging
+ 1432 u0_a131      20   0  13G 234M 168M S 17.2   7.8   0:02.96 com.google.android.gms
+ 1393 u0_a131      20   0  13G 234M 178M S 13.7   7.8   0:03.69 com.google.android.gms.persistent
+  834 u0_a174      20   0  13G  98M  70M R 10.3   3.3   0:00.74 com.google.android.permissioncontroller
+  389 system       -3 -10  11G 8.7M 8.2M S 10.3   0.2   0:01.91 android.hardware.graphics.composer3-service.ranchu
+ 4429 root         20   0  10G 5.0M 4.1M R  6.8   0.1   0:00.01 top -n 1 -b -m 8
+
+anr: 
+
+
+
+=== antes do 1o Voltar (segunda página aberta) (t=84s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2695476K used,   355172K free,    44452K buffers
+ Swap:  2287980K total,   380928K used,  1907052K free,  1418900K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6808 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 6093 u0_a135      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5934 u0_a131      20   0  13G 143M 104M S  0.0   4.8   0:00.27 com.google.android.gms.ui
+ 5790 u0_a131      20   0  13G 195M 145M S  0.0   6.5   0:01.99 com.google.android.gms
+ 5695 u0_a131      20   0  13G 213M 150M S  0.0   7.1   0:09.99 com.google.android.gms.persistent
+ 5332 u0_a184      20   0  13G  80M  47M S  0.0   2.6   0:00.04 com.google.android.healthconnect.controller
+ 5254 u0_a187      20   0  13G  89M  57M S  0.0   3.0   0:00.05 com.google.android.cellbroadcastreceiver
+ 5232 u0_a116      20   0  13G  80M  48M S  0.0   2.6   0:00.04 com.android.traceur
+
+anr: 
+Janky frames: 55 (84.62%)
+12-05 12:21:37.241  4549  4549 I GFFICHA : desceu: segunda pagina
+
+=== depois do 1o Voltar (t=86s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2702508K used,   348140K free,    44452K buffers
+ Swap:  2287980K total,   380928K used,  1907052K free,  1418892K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6824 root         20   0  10G 5.0M 4.2M R  7.6   0.1   0:00.01 top -n 1 -b -m 8
+  389 system       -3 -10  11G 7.7M 6.9M S  3.8   0.2   0:04.52 android.hardware.graphics.composer3-service.ranchu
+ 6093 u0_a135      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5934 u0_a131      20   0  13G 144M 104M S  0.0   4.8   0:00.28 com.google.android.gms.ui
+ 5790 u0_a131      20   0  13G 194M 145M S  0.0   6.5   0:02.00 com.google.android.gms
+ 5695 u0_a131      20   0  13G 213M 150M S  0.0   7.1   0:09.99 com.google.android.gms.persistent
+ 5332 u0_a184      20   0  13G  80M  47M S  0.0   2.6   0:00.04 com.google.android.healthconnect.controller
+ 5254 u0_a187      20   0  13G  89M  57M S  0.0   3.0   0:00.05 com.google.android.cellbroadcastreceiver
+
+anr: 
+Janky frames: 61 (85.92%)
+12-05 12:21:37.241  4549  4549 I GFFICHA : desceu: segunda pagina
+12-05 12:21:40.831  4549  4549 I GFFICHA : subiu: primeira pagina
+
+=== antes do 2o Voltar (primeira página) (t=88s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2675716K used,   374932K free,    44464K buffers
+ Swap:  2287980K total,   452352K used,  1835628K free,  1419008K cached
+200%cpu   0%user   0%nice  46%sys 154%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  521 system       18  -2  15G 249M 168M S 38.4   8.3   0:40.81 system_server
+ 6857 root         20   0  10G 4.9M 4.0M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+  126 root         20   0    0    0    0 I  3.8   0.0   0:00.09 [kworker/0:2-virtio_vsock]
+ 6093 u0_a135      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5934 u0_a131      20   0  13G 144M 104M S  0.0   4.8   0:00.28 com.google.android.gms.ui
+ 5790 u0_a131      20   0  13G 194M 145M S  0.0   6.5   0:02.00 com.google.android.gms
+ 5695 u0_a131      20   0  13G 213M 150M S  0.0   7.1   0:09.99 com.google.android.gms.persistent
+ 5332 u0_a184      20   0  13G  80M  47M S  0.0   2.6   0:00.04 com.google.android.healthconnect.controller
+
+anr: 
+Janky frames: 61 (85.92%)
+12-05 12:21:40.831  4549  4549 I GFFICHA : subiu: primeira pagina
+
+=== depois do 2o Voltar (t=142s)
+
+anr: 
+
+
+
+=== antes de abrir trailer-abre (t=162s)
+
+anr: 
+
+
+
