@@ -825,10 +825,10 @@ public class TvDetailActivity extends TvBase {
         lower.setTranslationY(u(150));
         lower.setVisibility(View.VISIBLE);
         pageA.animate().cancel();
-        pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
+        pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL)
                 .withEndAction(() -> { if (lowerOpen) pageA.setVisibility(View.INVISIBLE); }).start();
         lower.animate().cancel();
-        lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0.74f).setDuration(240).start();
         if (hasEpisodes()) focusEpisodes(); else focusSimilar();
@@ -843,9 +843,9 @@ public class TvDetailActivity extends TvBase {
         pageA.setVisibility(View.VISIBLE);
         (lastBar != null ? lastBar : playBtn).requestFocus();
         pageA.animate().cancel();
-        pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).start();
         lower.animate().cancel();
-        lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
+        lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL)
                 .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0f).setDuration(240).start();
