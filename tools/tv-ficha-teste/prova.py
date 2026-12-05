@@ -30,6 +30,19 @@ def evid(tag):
         lc = '\n'.join(l for l in lc.splitlines() if re.search(r'Choreographer|ANR|GC_|Skipped|am_anr|FATAL|TvDetail|GFFICHA', l))[-1800:]
         with open(f'{OUT}/evidencia-{ROT}.txt', 'a') as w: w.write(f'=== {tag} (t={time.time() - T0:.0f}s)\n{t}\nanr: {a}\n{jk.group(0) if jk else ""}\n{lc}\n\n')
     except Exception as e: print('evid:', e)
+MEM = []
+def mem(tag):
+    """memória da app (dumpsys meminfo PKG e -s) e da GPU (gfxinfo): Graphics, Native Heap, Java Heap, PSS e o uso de memória da GPU, num momento da ficha"""
+    try:
+        t = shs('shell', 'dumpsys', 'meminfo', PKG, timeout=30)
+        g = lambda k: int((re.search(k + r':?\s+(\d+)', t) or [0, 0])[1])
+        gx = shs('shell', 'dumpsys', 'gfxinfo', PKG, timeout=30)
+        gpu = re.search(r'Total GPU memory usage:\s*\n?\s*(\d+) bytes', gx) or re.search(r'GPU memory usage[^\n]*?(\d+) bytes', gx)
+        ss = shs('shell', 'dumpsys', 'meminfo', '-s', timeout=30)
+        top = [l.strip() for l in ss.splitlines() if 'gabiflix' in l][:2]
+        r = dict(momento=tag, graphics_kb=g('Graphics'), native_kb=g('Native Heap'), java_kb=g('Java Heap'), pss_kb=g('TOTAL PSS'), views=g('Views'), gpu_bytes=int(gpu.group(1)) if gpu else None, resumo_s=top)
+        MEM.append(r); json.dump(MEM, open(f'{OUT}/memoria-{ROT}.json', 'w'), ensure_ascii=False, indent=1); print('MEM', r, flush=True)
+    except Exception as e: print('mem:', e)
 T0 = time.time()
 def foco(): return focused(dump())
 def press(k, cena, espera=1.0, esperado=None):
@@ -67,9 +80,9 @@ def abrir(m, nome, **k):
 if ANTES and not os.environ.get('RAPIDA'):
     for nome, m, lib in (('filme-progresso', M1, LIB), ('filme-sem-progresso', M2, None), ('serie', M7, LIB), ('sem-trailer', M3, None), ('sem-elenco', M4, None), ('titulo-longo', M5, None)):
         if abrir(m, nome, lib=lib):
-            shot(OUT, f'antes-{nome}'); check(f'antes {nome}: captura', True)
+            shot(OUT, f'antes-{nome}'); check(f'antes {nome}: captura', True); mem(f'antes {nome}: ficha aberta')
             if nome == 'serie':
-                key('DPAD_DOWN'); time.sleep(0.8); key('DPAD_CENTER'); time.sleep(1.5); shot(OUT, 'antes-serie-episodios')
+                key('DPAD_DOWN'); time.sleep(0.8); key('DPAD_CENTER'); time.sleep(1.5); shot(OUT, 'antes-serie-episodios'); mem('antes serie: painel de episódios aberto')
     check('antes: sem falhas fatais', not fatais(), fatais()[:1])
     sys.exit(0)
 
@@ -77,7 +90,7 @@ if ANTES and not os.environ.get('RAPIDA'):
 nome = 'filme-progresso'
 if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     r = dump(); T = texts(r); f = focused(r)
-    shot(OUT, f'depois-{nome}-1-inicial')
+    shot(OUT, f'depois-{nome}-1-inicial'); mem('filme-progresso: 1a página (1,2 s depois, segunda página montada)')
     check(f'{nome}: foco inicial no Continuar com minutos que faltam', starts('Continuar · 37 min')(f), txt(f))
     check(f'{nome}: "NETFLIX APRESENTA"', 'NETFLIX APRESENTA' in T)
     check(f'{nome}: título, ano, duração, géneros, IMDb e nota', all(x in ' '.join(T) for x in ('Runner', '2026', '1h 38min', 'Ação, Comédia, Suspense', 'IMDb', '6.6')), [t for t in T if '2026' in t])
@@ -97,7 +110,7 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     f, r = press('DPAD_DOWN', nome, espera=1.4)
     T = texts(r); b = (f or {}).get('bounds') or (0, 0, 0, 0)
     check(f'{nome}: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida)', f is not None and b[1] > 480 and not any(t.startswith('Continuar') for t in T), (f or {}).get('bounds'))
-    shot(OUT, f'depois-{nome}-3-semelhantes')
+    shot(OUT, f'depois-{nome}-3-semelhantes'); mem('filme-progresso: 2a página aberta')
     x0 = b[0]
     f, r = press('DPAD_RIGHT', nome); b2 = (f or {}).get('bounds') or (0, 0, 0, 0)
     f, r = press('DPAD_RIGHT', nome); b3 = (f or {}).get('bounds') or (0, 0, 0, 0)
@@ -105,7 +118,7 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     f, r = press('DPAD_LEFT', nome); f, r = press('DPAD_LEFT', nome)
     f, r = press('DPAD_DOWN', nome); check(f'{nome}: baixo na última fila: o foco fica', f is not None and ((f or {}).get('bounds') or (0, 0, 0, 0))[1] > 480, (f or {}).get('bounds'))
     f, r = press('DPAD_UP', nome, espera=1.4); T = texts(r)
-    check(f'{nome}: cima volta à faixa, no Continuar', starts('Continuar')(f), txt(f)); shot(OUT, f'depois-{nome}-4-voltou')
+    check(f'{nome}: cima volta à faixa, no Continuar', starts('Continuar')(f), txt(f)); shot(OUT, f'depois-{nome}-4-voltou'); mem('filme-progresso: depois de voltar à 1a página')
     f, r = press('DPAD_DOWN', nome, espera=1.2)
     evid('antes do 1o Voltar (segunda página aberta)')
     key('BACK'); time.sleep(1.4); evid('depois do 1o Voltar'); f = foco()
@@ -158,13 +171,13 @@ if quer(nome) and abrir(M2, nome):
 nome = 'serie'
 if quer(nome) and abrir(M7, nome, lib=LIB, service='disney', sim=True):
     r = dump(); T = texts(r); f = focused(r)
-    shot(OUT, f'depois-{nome}-1-inicial')
+    shot(OUT, f'depois-{nome}-1-inicial'); mem('serie: 1a página')
     check(f'{nome}: Continuar com episódio e minutos que faltam', starts('Continuar · T1 E3 · 35 min')(f), txt(f))
     check(f'{nome}: "DISNEY+ APRESENTA", série 2022–2024', 'DISNEY+ APRESENTA' in T and '2022–2024' in ' '.join(T), T[:6])
     check(f'{nome}: dica "Episódios"', 'Episódios' in T)
     f, r = press('DPAD_DOWN', nome, espera=1.5); T = texts(r)
     check(f'{nome}: baixo mostra temporadas + episódios, foco no episódio onde parou', has(f, '3.  Episódio 3 da T1') and 'Temporada 1' in T and 'Temporada 2' in T and 'Parou aqui' in T, txt(f))
-    shot(OUT, f'depois-{nome}-2-episodios')
+    shot(OUT, f'depois-{nome}-2-episodios'); mem('serie: 2a página (episódios + semelhantes) aberta')
     f, r = press('DPAD_RIGHT', nome, esperado=lambda x: has(x, '4.  Episódio 4')); check(f'{nome}: direita -> episódio seguinte', has(f, '4.  Episódio 4'), txt(f)); shot(OUT, f'depois-{nome}-3-episodio-4')
     f, r = press('DPAD_LEFT', nome); check(f'{nome}: esquerda -> episódio anterior', has(f, '3.  Episódio 3'), txt(f))
     yb = (f or {}).get('bounds') or (0, 0, 0, 0)
@@ -176,7 +189,7 @@ if quer(nome) and abrir(M7, nome, lib=LIB, service='disney', sim=True):
     check(f'{nome}: temporada 2 mostra os episódios dela', eq('Temporada 2')(f) and any('Episódio 1 da T2' in t for t in T), txt(f)); shot(OUT, f'depois-{nome}-5-temporada-2')
     f, r = press('DPAD_DOWN', nome); check(f'{nome}: baixo da temporada -> episódios', has(f, 'Episódio 1 da T2'), txt(f))
     f, r = press('DPAD_UP', nome); f, r = press('DPAD_LEFT', nome, esperado=eq('Temporada 1'))
-    f, r = press('DPAD_UP', nome, espera=1.4); check(f'{nome}: cima das temporadas volta à faixa', starts('Continuar')(f), txt(f))
+    f, r = press('DPAD_UP', nome, espera=1.4); check(f'{nome}: cima das temporadas volta à faixa', starts('Continuar')(f), txt(f)); mem('serie: depois de voltar à 1a página')
     press('DPAD_RIGHT', nome); press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto'))
     n0 = len(mock_log())
     key('DPAD_CENTER'); time.sleep(2.2)
