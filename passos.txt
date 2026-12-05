@@ -1,0 +1,120 @@
+1796473991 perfil=tel
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 1857
+WaitTime: 1859
+Complete
+12-05 12:33:14.657   487  2539 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-05 12:33:14.684   487   531 I ActivityManager: Start proc 4918:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-05 12:33:16.527   487   524 I WindowManager: Screen frozen for +1s751ms due to Window{e4b8837 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-05 12:33:18.222   487   529 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-05 12:33:18.222   487   529 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +1s857ms
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 596
+WaitTime: 597
+Complete
+12-05 12:33:30.242   487  1653 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-05 12:33:30.307   487   531 I ActivityManager: Start proc 5761:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-05 12:33:30.867   487   529 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-05 12:33:30.868   487   529 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +596ms
+1796474039 completo: serviço vivo=2 notificação:           android.text=String (Teste de legendas: 0/5 · 0,0 MB)
+      effectiveNotificationChannel=NotificationChannel{mId='gf-subtest', mName=Teste de legendas, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+1796474092 completo: com o ecrã bloqueado: serviço vivo=2 notificação:           android.text=String (Teste de legendas: 1/5 · 59,1 MB)
+      effectiveNotificationChannel=NotificationChannel{mId='gf-subtest', mName=Teste de legendas, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+TESTE DE LEGENDAS
+Modo: Completo · Wi-Fi · limite: sem limite
+Estado: concluído
+Títulos medidos: 5 de 5
+Dados gastos: 187,8 MB (fase leve 1,2 MB, fase de áudio 186,5 MB)
+Tempo ativo: 236,5 s · pausas: 0
+
+FASE LEVE (pesquisa, moviehash, escolha)
+  com legenda PT: 5/5 (100 %)
+  legenda do hash (casa com o ficheiro): 1/5 (20 %)
+  sem fonte: 0 · sem legenda: 0 · falhas: 0
+
+FASE DE ÁUDIO (5 títulos)
+  já certa: 0 · corrigida: 2 · recusada: 3 · erro: 0
+  taxa de acerto (certa ou corrigida): 40 %
+  tempo até acertar: mediana 10,3 s · p90 13,6 s
+  erro estimado: mediana 147 ms · p90 203 ms
+  motor antigo: concorda com o novo em 2/5 (divergência mediana 7 ms)
+
+POR CATÁLOGO
+  netflix: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 0, recusada 2), mediana 33,9 s
+  prime: 1 títulos, legenda 1, áudio 1 (certa 0, corrigida 1, recusada 0), mediana 6,9 s, erro 91 ms
+  disney: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 1, recusada 1), mediana 22,1 s, erro 203 ms
+
+POR TIPO
+  séries: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 1, recusada 1), mediana 23,5 s, erro 203 ms
+  filmes: 3 títulos, legenda 3, áudio 3 (certa 0, corrigida 1, recusada 2), mediana 30,5 s, erro 91 ms
+
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 552
+WaitTime: 553
+Complete
+12-05 12:37:34.654   487  2547 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-05 12:37:34.680   487   531 I ActivityManager: Start proc 6873:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-05 12:37:35.207   487   529 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-05 12:37:35.241   487   529 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +552ms
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 600
+WaitTime: 635
+Complete
+12-05 12:37:48.605   487  2547 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-05 12:37:48.635   487   531 I ActivityManager: Start proc 6962:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-05 12:37:49.252   487   529 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-05 12:37:49.253   487   529 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +600ms
+1796474297 poupanca: serviço vivo=0 notificação:         NotificationChannel{mId='gf-subtest', mName=Teste de legendas, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+1796474350 poupanca: com o ecrã bloqueado: serviço vivo=0 notificação:         NotificationChannel{mId='gf-subtest', mName=Teste de legendas, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+1796474350 poupanca: acabou durante o bloqueio (resultado já existe)
+TESTE DE LEGENDAS
+Modo: Poupança (amostra de 3) · dados móveis · limite: 5 GB
+Estado: concluído
+Títulos medidos: 5 de 5
+Dados gastos: 24,2 MB (fase leve 1,2 MB, fase de áudio 23,0 MB)
+Tempo ativo: 25,0 s · pausas: 0
+
+FASE LEVE (pesquisa, moviehash, escolha)
+  com legenda PT: 5/5 (100 %)
+  legenda do hash (casa com o ficheiro): 1/5 (20 %)
+  sem fonte: 0 · sem legenda: 0 · falhas: 0
+
+FASE DE ÁUDIO (3 títulos)
+  já certa: 1 · corrigida: 1 · recusada: 1 · erro: 0
+  taxa de acerto (certa ou corrigida): 67 %
+  tempo até acertar: mediana 7,3 s · p90 7,5 s
+  erro estimado: mediana 74 ms · p90 91 ms
+
+POR CATÁLOGO
+  netflix: 2 títulos, legenda 2, áudio 1 (certa 0, corrigida 0, recusada 1), mediana 7,6 s
+  disney: 2 títulos, legenda 2, áudio 1 (certa 0, corrigida 1, recusada 0), mediana 7,5 s, erro 91 ms
+  prime: 1 títulos, legenda 1, áudio 1 (certa 1, corrigida 0, recusada 0), mediana 7,2 s, erro 57 ms
+
+POR TIPO
+  séries: 2 títulos, legenda 2, áudio 1 (certa 0, corrigida 0, recusada 1), mediana 7,6 s
+  filmes: 3 títulos, legenda 3, áudio 2 (certa 1, corrigida 1, recusada 0), mediana 7,3 s, erro 74 ms
+
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 578
+WaitTime: 580
+Complete
+12-05 12:39:17.162   487  1770 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-05 12:39:17.190   487   531 I ActivityManager: Start proc 7367:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-05 12:39:17.741   487   529 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-05 12:39:17.774   487   529 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +578ms
+1796474571 FALHA: resumo do cancelamento
