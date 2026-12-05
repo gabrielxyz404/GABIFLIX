@@ -35,12 +35,14 @@ jobs:
         run: |
           set -o pipefail
           gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee build.log
-      - name: Manifesto PÚBLICO (sem GABIFLIX_BENCH): SubTestActivity não exportada
+      - name: "Manifesto PÚBLICO (sem GABIFLIX_BENCH) - SubTestActivity não exportada"
         run: |
           gradle -p android processReleaseMainManifest --no-daemon -q
-          M=$(ls android/app/build/intermediates/merged_manifest/release/*/AndroidManifest.xml android/app/build/intermediates/merged_manifest/release/AndroidManifest.xml 2>/dev/null | head -1)
+          M=$(find android/app/build/intermediates -name AndroidManifest.xml -path '*merged_manifest*' -path '*release*' | head -1)
           echo "manifesto: $M"
-          tr '\n' ' ' < "$M" | grep -o '<activity[^>]*SubTestActivity[^>]*>' | tee /dev/stderr | grep -q 'android:exported="false"' || { echo "::error::SubTestActivity exportada no APK público"; exit 1; }
+          ACT=$(tr '\n' ' ' < "$M" | grep -o '<activity[^>]*SubTestActivity[^>]*>' || true)
+          echo "$ACT"
+          echo "$ACT" | grep -q 'android:exported="false"' || { echo "::error::SubTestActivity exportada (ou ausente) no APK público"; exit 1; }
       - name: APK de teste (x86)
         env:
           GABIFLIX_BENCH: "1"
