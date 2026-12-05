@@ -1,0 +1,91 @@
+#!/bin/bash
+# Bancada do motor de legendas v2 no Mac (macOS, VLCKit real; o vídeo sai preto sem placa gráfica, mas a legenda do app, o indicador e os painéis aparecem).
+# Uso: mac-legendas-v2.sh <FramePlay.app> <pasta dos media> <pasta de saída> <cenário>
+# Cada cenário corre COM A ESPERA DE PRODUÇÃO (nenhuma variável FP_AUDIO_START_SEC) e mede, a partir do registro do player e da legenda certa (alass):
+#   t_certa_s (do primeiro quadro até a legenda ficar certa a ±150 ms e assim ficar), erro final, arranque do filme, paradas reais do filme.
+# Cenários: desloc (+3 s) | certa (já certa: não pode mexer) | errada (1ª errada + a certa 2ª) | fps (25 fps + 4 s) | hash (hash coincide, certa) |
+#           hash-desloc (hash coincide mas a legenda está +3 s) | lento (servidor a imitar debrid, filme grande) | rebuffer-falso (VLCKit diz "a carregar" com o tempo a andar) |
+#           rebuffer-real (o servidor pára 14 s duas vezes) | recusa (só legendas erradas) | saltos (o usuário salta no filme durante a análise)
+set -u
+APP="$1"; MEDIA="$2"; OUT="$3"; CEN="$4"
+mkdir -p "$OUT"
+BIN="$APP/Contents/MacOS/FramePlay"
+LOG=/tmp/frameplay-player.log
+BASE=http://127.0.0.1:11470
+HERE="$(cd "$(dirname "$0")" && pwd)"
+CERTA="$MEDIA/certa.srt"
+FAIL=0
+PID=""
+note() { echo "$(date +%s) $*" | tee -a "$OUT/passos.txt"; }
+shot() { sleep "${2:-0.5}"; screencapture -x "$OUT/$1.png" || true; note "foto $1"; }
+cmd() { echo "$1" > /tmp/gf-cmd; sleep "${2:-1.5}"; }
+waitlog() {  # $1 = padrão (egrep), $2 = segundos
+  local n=$(( $2 * 2 ))
+  for i in $(seq 1 $n); do grep -q -E "$1" "$LOG" 2>/dev/null && return 0; sleep 0.5; done
+  note "TEMPO ESGOTADO esperando: $1"; return 1
+}
+: > "$OUT/passos.txt"
+sw_vers > "$OUT/aparelho.txt"; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize >> "$OUT/aparelho.txt" 2>&1
+rm -f ~/Library/Logs/DiagnosticReports/FramePlay* 2>/dev/null
+
+launch() {  # $1 = vídeo (nome no servidor), $2 = id (- = sem addon), $3 = lista de legendas separadas por vírgula ("" = nenhuma), resto = variáveis de ambiente
+  local video=$1 id=$2 list=$3; shift 3
+  pkill -x FramePlay 2>/dev/null; sleep 2
+  rm -f "$LOG" /tmp/gf-cmd
+  defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null; defaults delete FramePlay 2>/dev/null
+  local args=(); for f in ${list//,/ }; do args+=(--gf-test-sub "$BASE/$f"); done
+  note "=== $CEN: $video id=$id legendas=$list ($*)"
+  env FP_NO_REPORT=1 "$@" "$BIN" --gf-test-play "$BASE/$video" "$id" "${args[@]}" > "$OUT/app-$CEN.log" 2>&1 &
+  PID=$!
+}
+
+OBS=150      # segundos observados depois do primeiro quadro
+VIDEO=film.mkv; ID=-; SUBS=""; ENVV=(FP_X=1)
+case "$CEN" in
+  desloc)         SUBS="sub3.srt"; OBS=120 ;;
+  certa)          SUBS="certa.srt"; OBS=100 ;;
+  errada)         SUBS="wrong1.srt,certa.srt"; OBS=150 ;;
+  fps)            SUBS="sub25.srt"; OBS=150 ;;
+  hash)           ID=tt0000001; SUBS=""; OBS=90 ;;
+  hash-desloc)    ID=tt0000001; SUBS=""; OBS=120 ;;
+  lento)          VIDEO=film-grande.mkv; SUBS="sub25.srt"; OBS=420 ;;
+  rebuffer-falso) SUBS="sub3.srt"; OBS=150; ENVV=(FP_TEST_FAKE_BUFFER=8:2,20:2,32:2,44:2) ;;
+  rebuffer-real)  SUBS="sub3.srt"; OBS=180 ;;
+  recusa)         SUBS="wrong1.srt,wrong2.srt"; OBS=140 ;;
+  saltos)         SUBS="sub3.srt"; OBS=150 ;;
+  *) echo "cenário desconhecido: $CEN"; exit 2 ;;
+esac
+case "$CEN" in
+  hash|hash-desloc) ENVV=(FP_TEST_ADDON_BASE=http://127.0.0.1:11490) ;;
+esac
+
+launch "$VIDEO" "$ID" "$SUBS" "${ENVV[@]}"
+waitlog "primeiro quadro:" 150 || FAIL=1
+T0=$(date +%s)
+note "primeiro quadro (epoch $T0); observando $OBS s"
+case "$CEN" in
+  saltos)   sleep 15; cmd "seek 600000" 1; sleep 12; cmd "seek 1200000" 1 ;;
+esac
+# o indicador e o ajuste manual (fotos): durante o acerto e depois
+if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
+  sleep 4; shot "$CEN-1-a-acertar" 0.3
+  sleep 4; shot "$CEN-2-a-acertar" 0.3
+fi
+ELAPSED=$(( $(date +%s) - T0 ))
+[ $ELAPSED -lt $OBS ] && sleep $(( OBS - ELAPSED ))
+cmd "state" 0.5
+if [ "$CEN" = "desloc" ]; then
+  shot "$CEN-3-depois" 0.3
+  cmd "sync" 1.5; shot "$CEN-4-ajuste-manual" 0.5
+  cmd "delay 100" 1.0; cmd "delay 0" 1.0
+fi
+cp "$LOG" "$OUT/log-$CEN.txt" 2>/dev/null
+grep -E "AUDIOSYNC|AVISO na tela|primeiro quadro|arranque|hash" "$LOG" | cut -c1-260 > "$OUT/motor-$CEN.txt" 2>/dev/null
+python3 "$HERE/precisao.py" "$LOG" "$CERTA" --nome "$CEN" --json "$OUT/medida-$CEN.json" | tee -a "$OUT/conferencia.txt"
+if kill -0 "$PID" 2>/dev/null; then note "app vivo"; else note "FALHA: o app morreu"; FAIL=1; fi
+pkill -x FramePlay 2>/dev/null; sleep 2
+NC=$(ls ~/Library/Logs/DiagnosticReports/FramePlay* 2>/dev/null | wc -l | tr -d ' ')
+echo "quedas=$NC" >> "$OUT/conferencia.txt"
+[ "$NC" = "0" ] || { FAIL=1; cp ~/Library/Logs/DiagnosticReports/FramePlay* "$OUT/" 2>/dev/null; }
+echo "falha=$FAIL" > "$OUT/fim.txt"
+exit 0

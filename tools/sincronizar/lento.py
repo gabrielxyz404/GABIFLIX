@@ -20,6 +20,9 @@ REDIRECT = os.environ.get('REDIRECT', '1') == '1'
 LOG = os.environ.get('LOG', '/tmp/lento.log')
 REPORT_PORT = int(os.environ.get('REPORT_PORT', '0'))
 REPORTS = os.environ.get('REPORTS', '/tmp/reports')
+# OUTAGES="início:duração,..." (s depois do 1.º pedido do filme): o servidor PARA de enviar a todas as ligações (o player engasga de verdade se passar do cache dele)
+OUTAGES = [tuple(float(x) for x in p.split(':')) for p in os.environ.get('OUTAGES', '').split(',') if ':' in p]
+T_FIRST = [0.0]
 SLOW_NAMES = set(os.environ.get('SLOW_FILES', 'film.mkv').split(','))   # só estes arquivos são lentos
 
 rng = random.Random(42)
@@ -30,7 +33,19 @@ log_lock = threading.Lock()
 total = {'bytes': 0, 'reqs': 0}
 
 
+def outage_wait():
+    if not OUTAGES or not T_FIRST[0]:
+        return
+    while True:
+        el = time.time() - T_FIRST[0]
+        end = max([a + d for a, d in OUTAGES if a <= el < a + d] or [0])
+        if not end:
+            return
+        time.sleep(min(0.25, max(0.02, T_FIRST[0] + end - time.time())))
+
+
 def throttle(n):
+    outage_wait()
     with rate_lock:
         now = time.time()
         t = max(rate_next[0], now)
@@ -69,6 +84,8 @@ class H(BaseHTTPRequestHandler):
         if not os.path.isfile(p):
             self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return
         slow = name in SLOW_NAMES
+        if slow and not T_FIRST[0]:
+            T_FIRST[0] = time.time()
         lat = 0.0
         if slow:
             with rng_lock:
