@@ -76,7 +76,7 @@ class H(BaseHTTPRequestHandler):
             time.sleep(lat)
         if slow and REDIRECT and not path.startswith('/cdn/'):
             self.send_response(302)
-            self.send_header('Location', 'http://127.0.0.1:%d/cdn/t0k3n-%d/%s' % (PORT, int(t0), name))
+            self.send_header('Location', 'http://%s/cdn/t0k3n-%d/%s' % (self.headers.get('Host') or ('127.0.0.1:%d' % PORT), int(t0), name))
             self.send_header('Content-Length', '0')
             self.end_headers()
             note('redireciona %s latencia_ms=%d' % (name, lat * 1000))
