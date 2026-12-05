@@ -48,6 +48,7 @@ cues.sort()
 
 t0 = None          # epoch do primeiro quadro
 t_play = None      # epoch do play() (arranque)
+t0_fallback = None
 seeks = []
 shown = []
 est_lines = []     # (epoch, tempo ms) das linhas "estado=" (a cada 0,4 s): serve para achar as paradas REAIS do filme
@@ -63,8 +64,8 @@ for ln in open(a.log, encoding="utf-8", errors="replace"):
     if m and t0 is None:
         t0 = float(m.group(1)); continue
     m = re.match(r"([\d.]+) estado=5 tempo=([1-9]\d*) ", ln)
-    if m and t0 is None:
-        t0 = float(m.group(1)) - int(m.group(2)) / 1000.0; continue   # versão sem a linha "primeiro quadro"
+    if m and t0_fallback is None:
+        t0_fallback = float(m.group(1))   # versão sem a linha "primeiro quadro": a primeira vez que o filme toca
     m = re.match(r"([\d.]+) seek: (\d+)", ln)
     if m:
         seeks.append(float(m.group(1))); continue
@@ -75,6 +76,8 @@ for ln in open(a.log, encoding="utf-8", errors="replace"):
             continue
         shown.append((ep, t, d, norm(rest.strip('"'))))
 
+if t0 is None:
+    t0 = t0_fallback
 if t0 is None:
     print("PRECISAO " + json.dumps({"nome": a.nome, "erro": "sem primeiro quadro no registro"}))
     sys.exit(0)
