@@ -1,0 +1,62 @@
+=== antes de abrir filme-progresso (t=8s)
+Tasks: 316 total,   5 running, 311 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2858088K used,   192556K free,    14124K buffers
+ Swap:  2287976K total,   594944K used,  1693032K free,  1661392K cached
+200%cpu  82%user  32%nice  64%sys  14%idle   0%iow   0%irq   4%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  520 system       18  -2  15G 399M 311M S 60.7  13.3   0:20.25 system_server
+ 1454 u0_a131      20   0  14G 221M 181M R 39.2   7.4   0:02.21 com.google.android.gms
+ 1401 u0_a131      20   0  14G 226M 174M S 21.4   7.5   0:03.70 com.google.android.gms.persistent
+ 1677 u0_a131      20   0  13G  73M  50M S  7.1   2.4   0:00.28 com.google.process.gservices
+  847 u0_a180      20   0  13G  98M  72M S  7.1   3.2   0:00.70 com.google.android.permissioncontroller
+ 3591 u0_a141      20   0  14G 129M  99M S  3.5   4.3   0:00.22 com.google.android.gm
+ 2982 u0_a131      20   0  14G 158M 118M S  3.5   5.2   0:01.18 com.google.android.gms.unstable
+ 1598 u0_a125      20   0  14G 141M 112M S  3.5   4.7   0:01.10 com.google.android.as
+
+anr: 
+
+
+
+=== antes do 1o Voltar (segunda página aberta) (t=83s)
+Tasks: 324 total,   1 running, 323 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2729420K used,   321224K free,    48584K buffers
+ Swap:  2287976K total,   406272K used,  1881704K free,  1436980K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6857 root         20   0  10G 4.7M 3.9M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 5897 u0_a131      20   0  14G 139M 104M S  0.0   4.6   0:00.24 com.google.android.gms.ui
+ 5752 u0_a131      20   0  14G 207M 154M S  0.0   6.9   0:02.67 com.google.android.gms
+ 5667 u0_a131      20   0  14G 216M 152M S  0.0   7.2   0:10.61 com.google.android.gms.persistent
+ 5665 root         20   0    0    0    0 I  0.0   0.0   0:00.07 [kworker/u4:3-phy1]
+ 5173 u0_a118      20   0  13G 119M  89M S  0.0   4.0   0:01.14 com.google.android.settings.intelligence
+ 5124 u0_a133      20   0  13G  79M  49M S  0.0   2.6   0:00.05 com.google.android.webview
+ 5030 u0_a130      20   0  13G 135M  96M S  0.0   4.5   0:00.24 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 25 (100.00%)
+
+
+=== depois do 1o Voltar (t=155s)
+
+anr: 
+
+
+
+=== antes do 2o Voltar (primeira página) (t=176s)
+
+anr: 
+
+
+
+=== depois do 2o Voltar (t=198s)
+
+anr: 
+
+
+
+=== antes de abrir trailer-abre (t=218s)
+
+anr: 
+
+
+

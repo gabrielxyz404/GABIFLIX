@@ -1,0 +1,22 @@
+- FALHA: filme-progresso: foco inicial no Continuar com minutos que faltam 
+- OK: filme-progresso: "NETFLIX APRESENTA" 
+- OK: filme-progresso: título, ano, duração, géneros, IMDb e nota ['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']
+- OK: filme-progresso: sinopse e "Com <elenco>" (3 nomes) 
+- OK: filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes ['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entrega
+- OK: filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto 
+- OK: filme-progresso: dica Semelhantes visível 
+- OK: filme-progresso: fila Semelhantes sem o próprio título (12 de 13) --------- beginning of main
+         1796474564.710  4525  4525 I GFFICHA : semelhantes n=12
+
+- OK: filme-progresso: direita -> Mais Tarde Mais Tarde
+- OK: filme-progresso: direita -> Trailer Trailer
+- OK: filme-progresso: direita -> Visto Visto
+- OK: filme-progresso: direita no fim da faixa: o foco fica Visto
+- OK: filme-progresso: esquerda x3 volta ao Continuar Continuar · 37 min
+- OK: filme-progresso: cima na faixa: o foco fica Continuar · 37 min
+- FALHA: filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida) (517, 892, 809, 968)
+- OK: filme-progresso: direita percorre a fila Semelhantes (517, 819, 1053)
+- OK: filme-progresso: baixo na última fila: o foco fica (517, 892, 809, 968)
+- OK: filme-progresso: cima volta à faixa, no Continuar Continuar · 37 min
+- FALHA: filme-progresso: Voltar na segunda página fecha-a (continua na ficha)  
+- OK: filme-progresso: Voltar na primeira página sai da ficha 
