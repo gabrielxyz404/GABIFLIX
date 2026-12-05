@@ -28,6 +28,9 @@
         // a ficha, a sinopse e os serviços chegam quase juntos: um só desenho por tick em vez de um por resposta
         var drawQ = false;
         function redraw() { if (drawQ || dead) return; drawQ = true; Promise.resolve().then(function () { drawQ = false; if (!dead) draw(); }); }
+        // ecrã largo (Mac/computador): desenho "A3+ Central"; no telemóvel a ficha é a de sempre. A condição é a do CSS (os @media são ajustados pelo zoom da interface)
+        function isWide() { var sc = FP.scale || 1; return w.matchMedia('(min-width: ' + 900 * sc + 'px) and (min-height: ' + 560 * sc + 'px)').matches; }
+        var wide = isWide(), wideVid = null, bgLayer = null, wImg = null, wSrc = '', wGlow = null, sim = null, simAsked = false, shownOnce = false;
         var page = el('main', 'fp-detail-page');
         var holder = el('div', 'fp-d'); page.appendChild(holder);
 
@@ -38,8 +41,8 @@
             e = streamsFor[videoId] = { list: [], done: false, cancel: null };
             FP.store.addonsNow().then(function (addons) {
                 if (dead) return;
-                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) redraw(); });
-            }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); if (!FP.hasNative() && videoId === id && meta) redraw(); });
+                e.cancel = FP.addons.streams(addons, type, videoId, function (list, done) { e.list = list; e.done = done; if (sheet && sheet.videoId === videoId) renderSheet(); if (meta && ((!FP.hasNative() && videoId === id) || (wide && (videoId === id || videoId === wideVid)))) redraw(); });
+            }, function () { e.done = true; if (sheet && sheet.videoId === videoId) renderSheet(); if (meta && ((!FP.hasNative() && videoId === id) || (wide && (videoId === id || videoId === wideVid)))) redraw(); });
             return e;
         }
         function openSheet(videoId, v, autoplay) {
@@ -138,6 +141,7 @@
         }
         function line(label, text) { var q = el('p', 'fp-d-line'); q.appendChild(el('span', null, label + ': ')); q.appendChild(document.createTextNode(text)); return q; }
         var ICONS = {
+            list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
             plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
             film: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/>',
             eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -154,7 +158,15 @@
             if (!isSeries) return !!(st && (st.flaggedWatched > 0 || st.timesWatched > 0));
             return !!(epView && FP.store.episodeWatched(id, epView.id, m.videos));
         }
+        function applyMode() {
+            var h = document.documentElement;
+            page.classList.toggle('is-wide', wide);
+            if (wide) h.setAttribute('data-fp-dw', '1'); else h.removeAttribute('data-fp-dw');
+            if (bgLayer) bgLayer.hidden = !wide;
+        }
         function draw() {
+            applyMode();
+            if (wide) { drawWide(); return; }
             var m = fullMeta(), isSeries = m.type === 'series' || (m.videos && m.videos.length > 1), lib = FP.store.item(id);
             var epView = isSeries && meta && urlVideo ? (meta.videos || []).filter(function (v) { return v.id === urlVideo; })[0] || null : null;
             var box = el('div', 'fp-detail' + (meta ? '' : ' is-loading')); box.id = 'fp-detail';
@@ -234,8 +246,8 @@
             if (l.length) return l;
             return cat === 'Cast' ? (meta.cast || []) : cat === 'Directors' ? [].concat(meta.director || []) : cat === 'Genres' ? (meta.genres || []) : [];
         }
-        function episodes(m, target, lib) {
-            var wrap = el('div', 'fp-d-episodes'), by = {};
+        function episodes(m, target, lib, wm) {
+            var wrap = el('div', 'fp-d-episodes'), by = {}, list = wm ? el('div', 'fp-dm-eps') : wrap;
             (m.videos || []).forEach(function (v) { var sn = v.season == null ? 1 : v.season; (by[sn] = by[sn] || []).push(v); });
             var seasons = Object.keys(by).map(Number).sort(function (a, b) { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
             if (!seasons.length) { wrap.appendChild(el('p', 'fp-d-line', 'Nenhum episódio encontrado.')); return wrap; }
@@ -261,9 +273,165 @@
                 var nm = realName(v); if (nm) tx.appendChild(el('span', 'fp-d-ep-name', nm));
                 var dt = v.released ? fmtDate(v.released) : ''; if (dt) tx.appendChild(el('span', 'fp-d-ep-date', dt));
                 if (FP.store.episodeWatched(id, v.id, m.videos)) tx.appendChild(el('span', 'fp-d-ep-seen', '✓ Visto'));
-                row.appendChild(tx); row.addEventListener('click', function () { openSheet(v.id, v); }); wrap.appendChild(row);
+                row.appendChild(tx); row.addEventListener('click', function () { openSheet(v.id, v); }); list.appendChild(row);
             });
+            if (wm) wrap.appendChild(list);
             return wrap;
+        }
+
+        // ---------- ficha larga: "A3+ Central" (imagem em ecrã inteiro, bloco ao centro, fila a espreitar em baixo) ----------
+        function fmtLeft(ms) { var n = Math.max(1, Math.round(ms / 60000)); return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? ' ' + (n % 60) + 'min' : '') : n + ' min'; }
+        function playSvg() { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '16'); sv.setAttribute('height', '16'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M7 4l13 8-13 8z'); pa.setAttribute('fill', 'currentColor'); sv.appendChild(pa); return sv; }
+        // etiquetas de qualidade só a partir das fontes já carregadas do que vai ser visto (nada inventado)
+        function qualityBadges(vid) {
+            var e = streamsFor[vid], list = (e && e.list) || [], out = [];
+            if (!list.length) return out;
+            var best = 0, bestQ = '', hdr = false, dv = false, a51 = false, atmos = false, ptSub = false, ptAud = false;
+            list.forEach(function (st) {
+                var p = S.parse(st), txt = (String(st.name || '') + '\n' + String(st.description || st.title || '')).toLowerCase(), h = S.hdr(st);
+                if (p.rank > best) { best = p.rank; bestQ = p.quality; }
+                if (h) { if (/dolby vision|^dv\b/i.test(h)) dv = true; if (/hdr|hlg/i.test(h)) hdr = true; }
+                if (/(^|[^a-z0-9])(5\.1|7\.1)([^a-z0-9]|$)/.test(txt)) a51 = true;
+                if (/atmos/.test(txt)) atmos = true;
+                if (/(legendas?|subs?|subtitles?)[^\n]{0,24}(pt|por|portugu)|(pt|por|portugu)[^\n]{0,24}(legendas?|subs?|subtitles?)/.test(txt)) ptSub = true;
+                var lg = S.langs(st); if (lg.indexOf('🇧🇷') >= 0 || lg.indexOf('🇵🇹') >= 0) ptAud = true;
+            });
+            if (best >= 2) out.push(bestQ);
+            if (hdr) out.push('HDR'); if (dv) out.push('Dolby Vision');
+            if (atmos) out.push('Atmos'); else if (a51) out.push('5.1');
+            if (ptAud) out.push('Áudio PT'); if (ptSub) out.push('Legendas PT');
+            return out.slice(0, 5);
+        }
+        function askSimilar() {
+            if (simAsked || !meta) return;
+            simAsked = true;
+            var g = metaLinks('Genres')[0]; if (!g) return;
+            var ty = meta.type === 'series' ? 'series' : 'movie';
+            fetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) {
+                if (dead) return;
+                var seen = {};
+                sim = ((d && d.metas) || []).filter(function (x) { return x && x.id && x.name && x.id !== id && !seen[x.id] && (seen[x.id] = 1); }).slice(0, 14).map(function (x) { return { id: x.id, type: x.type || ty, name: x.name, poster: x.poster, background: x.background }; });
+                if (sim.length && wide) redraw();
+            }, function () { sim = []; });
+        }
+        function simRow(cls) {
+            var rail = el('section', 'fp-dm-rail ' + cls); rail.setAttribute('aria-label', 'Semelhantes');
+            rail.appendChild(el('h2', 'fp-dm-h', 'SEMELHANTES'));
+            var row = el('div', 'fp-dm-row');
+            sim.forEach(function (x) {
+                var b = el('button', 'fp-dm-card'); b.type = 'button'; b.setAttribute('data-fp', 'similar'); b.setAttribute('data-id', x.id); b.setAttribute('data-type', x.type); b.setAttribute('aria-label', x.name);
+                b.appendChild(FP.img(FP.backdrop(x.id, 'small') || x.background || x.poster, false, x.poster));
+                b.appendChild(el('span', 'fp-dm-card-name', x.name));
+                b.addEventListener('click', function () { FP.openTitle(x); });
+                row.appendChild(b);
+            });
+            rail.appendChild(row); return rail;
+        }
+        function ensureBg(m) {
+            if (!bgLayer) {
+                bgLayer = el('div', 'fp-dm-bg'); bgLayer.setAttribute('aria-hidden', 'true');
+                bgLayer.appendChild(el('i', 'fp-dm-shade')); bgLayer.appendChild(el('i', 'fp-dm-vig')); wGlow = el('i', 'fp-dm-glow'); bgLayer.appendChild(wGlow);
+                page.insertBefore(bgLayer, holder);
+            }
+            bgLayer.hidden = false;
+            var src = meta ? (m.background || FP.backdrop(id, 'medium')) : ((hint && hint.background) || '');
+            if (src && (!wImg || wSrc !== src)) {   // a mesma imagem entre redesenhos: não pisca
+                if (wImg) wImg.remove();
+                wSrc = src; var im = wImg = el('img', 'fp-dm-img'); im.alt = ''; im.decoding = 'async'; im.setAttribute('fetchpriority', 'high');
+                im.onload = function () { im.classList.add('is-ready'); }; im.onerror = function () { im.remove(); }; im.src = src;
+                bgLayer.insertBefore(im, bgLayer.firstChild);
+            }
+        }
+        function drawWide() {
+            var m = fullMeta(), isSeries = m.type === 'series' || (m.videos && m.videos.length > 1), lib = FP.store.item(id);
+            var epView = isSeries && meta && urlVideo ? (meta.videos || []).filter(function (v) { return v.id === urlVideo; })[0] || null : null;
+            ensureBg(m);
+            // de que serviço se veio (ou, sem isso, o primeiro onde o título está); sem serviço conhecido não há rótulo nem brilho
+            var svc = (FP.origin && FP.origin.id === id ? FP.service(FP.origin.svc) : null) || (where && where[0]) || (meta && whereDone ? FP.service('cinemateca') : null);
+            var gc = meta && svc && /^#[0-9a-f]{6}$/i.test(svc.color) ? svc.color : '';
+            wGlow.style.background = gc ? 'radial-gradient(closest-side, ' + gc + '4D, ' + gc + '00)' : 'none';
+            var first = meta && !shownOnce; if (meta) shownOnce = true;
+            var box = el('div', 'fp-detail fp-dm' + (meta ? '' : ' is-loading') + (first ? ' is-in' : '')); box.id = 'fp-detail';
+            var scene = el('section', 'fp-dm-scene'), c = el('div', 'fp-dm-center');
+            if (!meta) {
+                if (failed) { var msg = el('div', 'fp-d-msg'), mi = el('img'); mi.src = '../images/empty.png'; mi.alt = ''; msg.appendChild(mi); msg.appendChild(el('div', 'fp-d-msg-label', 'Não foram encontrados metadados!')); holder.replaceChildren(msg); return; }
+                ['t', 'i', 'p'].forEach(function (k) { c.appendChild(el('div', 'fp-dm-sk fp-dm-sk-' + k)); });
+                scene.appendChild(c); box.appendChild(scene); holder.replaceChildren(box);
+                return;
+            }
+            askSimilar();
+            if (svc) c.appendChild(el('span', 'fp-dm-presents', svc.name.toUpperCase() + ' APRESENTA'));
+            var nm = m.name || '', tl = el('h1', 'fp-dm-title' + (nm.length > 36 ? ' is-l2' : nm.length > 22 ? ' is-l1' : ''), nm); c.appendChild(tl);
+            var info = el('div', 'fp-dm-meta'), bits = [];
+            if (meta.releaseInfo) bits.push(meta.releaseInfo);
+            if (!isSeries && meta.runtime) bits.push(fmtRuntime(meta.runtime));
+            if (isSeries && meta.videos) { var ss = {}; meta.videos.forEach(function (v) { if (v.season > 0) ss[v.season] = 1; }); var ns = Object.keys(ss).length; if (ns) bits.push(ns + (ns > 1 ? ' temporadas' : ' temporada')); }
+            var genres = metaLinks('Genres'), cast = metaLinks('Cast'), dir = metaLinks('Directors');
+            if (genres.length) bits.push(genres.slice(0, 3).map(function (g) { return GENRES[g] || g; }).join(', '));
+            bits.forEach(function (b) { info.appendChild(el('span', null, b)); });
+            if (meta.imdbRating) { var r = el('span', 'fp-d-imdb'); r.appendChild(el('b', null, 'IMDb')); r.appendChild(el('em', null, String(meta.imdbRating))); info.appendChild(r); }
+            c.appendChild(info);
+            if (epView) c.appendChild(el('div', 'fp-dm-episode', epLabel(epView) + (epView.title ? ' · ' + epView.title : '')));
+            // botão principal: o mesmo fluxo da ficha de sempre (abre a janela de fontes; no navegador toca a melhor fonte)
+            var play = el('button', 'fp-d-play fp-dm-play'); play.type = 'button'; play.setAttribute('data-fp', 'play');
+            var st = lib && lib.state, videoId = id, vobj = null, target = null, label = 'Ver', rem = '', pct = -1, ws = null, plain = '';
+            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && st.timeOffset < st.duration * 0.95); }
+            if (!isSeries || epView) {
+                videoId = epView ? epView.id : id; vobj = epView;
+                ws = !FP.hasNative() && !epView ? loadStreams(id) : null;
+                if (resumable(videoId)) { label = 'Continuar'; rem = '· faltam ' + fmtLeft(st.duration - st.timeOffset); pct = Math.min(100, st.timeOffset / st.duration * 100); }
+                if (ws && !ws.list.length) plain = ws.done ? 'Nenhuma fonte encontrada' : 'A procurar fontes…';
+                if (ws) { play.disabled = !ws.list.length; play.addEventListener('click', function () { if (ws.list.length) pick(S.ordered(ws.list)[0], id); }); }
+            } else {
+                var eps = seriesEpisodes(meta), t = targetEpisode(eps, lib); target = t.v; videoId = t.v ? t.v.id : id; vobj = t.v;
+                if (t.v) { var rs = resumable(t.v.id); label = rs ? 'Continuar' : 'Ver'; rem = '· ' + epLabel(t.v) + (rs ? ' · faltam ' + fmtLeft(st.duration - st.timeOffset) : ''); if (rs) pct = Math.min(100, st.timeOffset / st.duration * 100); }
+                play.disabled = !t.v;
+            }
+            wideVid = videoId;
+            if (plain) play.appendChild(document.createTextNode(plain));
+            else { play.appendChild(playSvg()); play.appendChild(document.createTextNode(label)); if (rem) play.appendChild(el('span', 'fp-dm-rem', rem)); }
+            if (pct >= 0 && !plain) { var pb = el('span', 'fp-dm-bar'); pb.setAttribute('aria-hidden', 'true'); pb.style.width = pct.toFixed(1) + '%'; play.appendChild(pb); }
+            if (FP.hasNative() || isSeries || epView) play.addEventListener('click', function () { openSheet(videoId, vobj, !FP.hasNative()); });
+            var qb = qualityBadges(videoId);
+            var se = streamsFor[videoId];
+            if (qb.length) { var bd = el('div', 'fp-dm-badges'); qb.forEach(function (q) { bd.appendChild(el('span', null, q)); }); c.appendChild(bd); }
+            else if (!se || !se.done) c.appendChild(el('div', 'fp-dm-badges is-empty'));   // as fontes ainda chegam: guarda o lugar das etiquetas
+            var d = (epView && epView.overview) || ptd || meta.description;
+            if (d) { var dp = el('p', 'fp-dm-desc' + (expanded ? ' is-open' : ''), d); dp.addEventListener('click', function () { expanded = !expanded; dp.classList.toggle('is-open', expanded); }); c.appendChild(dp); }
+            if (cast.length || dir.length) {
+                var cr = el('p', 'fp-dm-credits');
+                if (cast.length) { cr.appendChild(document.createTextNode('Com ')); cr.appendChild(el('b', null, cast.slice(0, 3).join(', '))); }
+                if (cast.length && dir.length) cr.appendChild(document.createTextNode(' · '));
+                if (dir.length) { cr.appendChild(document.createTextNode('Realização ')); cr.appendChild(el('b', null, dir.slice(0, 2).join(', '))); }
+                c.appendChild(cr);
+            }
+            c.appendChild(play);
+            var acts = el('div', 'fp-d-actions fp-dm-actions'), inLib = FP.store.inLibrary(id);
+            acts.appendChild(action(inLib ? 'check' : 'plus', inLib ? 'Na lista' : 'Mais Tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later'));
+            var tr = (meta.trailerStreams || [])[0], yt = tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source;
+            if (yt) acts.appendChild(action('film', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
+            if (!isSeries || epView) {
+                var seen = watchedNow(meta, isSeries, epView);
+                acts.appendChild(action(seen ? 'eye-on' : 'eye', seen ? 'Visto' : 'Marcar visto', function () {
+                    FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {});
+                }, seen, 'seen'));
+            }
+            if (!FP.hasNative()) {   // no navegador (sem player nativo) mantém-se "Escolher fonte", como na ficha de sempre
+                var choose = action('list', isSeries && !epView ? (target ? 'Escolher fonte · ' + epLabel(target) : 'Escolher fonte') : 'Escolher fonte', function () { openSheet(videoId, vobj); }, false, 'choose');
+                choose.classList.add('fp-d-choose'); choose.disabled = isSeries && !epView && !target; acts.appendChild(choose);
+            }
+            c.appendChild(acts);
+            scene.appendChild(c);
+            var showEps = isSeries && !epView;
+            if (showEps) {
+                var rail = el('section', 'fp-dm-rail is-eps'); rail.setAttribute('aria-label', 'Episódios');
+                var ew = episodes(meta, target, lib, true);
+                if (!ew.querySelector('.fp-d-seasons')) { rail.classList.add('no-chips'); rail.appendChild(el('h2', 'fp-dm-h', 'EPISÓDIOS')); }
+                rail.appendChild(ew); scene.appendChild(rail);
+            } else if (sim && sim.length) scene.appendChild(simRow('is-sim'));
+            box.appendChild(scene);
+            if (showEps && sim && sim.length) box.appendChild(simRow('is-more'));
+            holder.replaceChildren(box);
         }
 
         // Esc e o botão Voltar da app fecham a janela de fontes (antes o Voltar saía da ficha com a janela aberta)
@@ -272,6 +440,9 @@
         var closeFn = FP.closeSheet = function () { if (!sheet) return false; closeSheet(); return true; };
         draw();
         var offLib = FP.on('library', function () { if (!dead) redraw(); });
+        var rzQ = 0;
+        function onResize() { if (rzQ || dead) return; rzQ = w.requestAnimationFrame(function () { rzQ = 0; var nw = isWide(); if (!dead && nw !== wide) { wide = nw; draw(); } }); }
+        w.addEventListener('resize', onResize);
         FP.addons.meta(type, id).then(function (m) {
             if (dead) return;
             meta = m; redraw();
@@ -287,7 +458,7 @@
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {
             el: page,
-            destroy: function () { dead = true; offLib(); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
+            destroy: function () { dead = true; offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
         };
     });
 })(window);

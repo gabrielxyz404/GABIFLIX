@@ -142,7 +142,7 @@
     var restore = null;   // ao voltar de um título: devolve a aba e a posição da lista
     function open(m, svc, tab) {
         restore = { svc: svc, tab: tab, y: w.scrollY };
-        FP.openTitle(m);
+        FP.openTitle(m, svc);
     }
     function posterEl(m, numbered, ctx) {
         var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);

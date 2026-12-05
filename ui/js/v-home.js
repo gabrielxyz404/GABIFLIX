@@ -3,9 +3,10 @@
     'use strict';
     var FP = w.FP, el = FP.el, gridIndex = 0, ART = { netflix: 'NA', hbo: 'NA', appletv: 'NA', clarovideo: 'NA' };
 
-    FP.openTitle = function (m) {
+    FP.openTitle = function (m, svc) {
         if (!m || !m.id || !m.type) return;
         FP.hint = FP.hint || {}; FP.hint[m.id] = m;
+        FP.origin = svc ? { id: m.id, svc: String(svc) } : null;   // de que serviço se veio (a ficha larga usa-o no rótulo e no brilho)
         FP.router.go('#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id));
     };
 
@@ -64,10 +65,10 @@
             copy.appendChild(el('h2', 'fp-nv-title', m.name || ''));
             var act = el('div', 'fp-nv-actions');
             var main = el('button', 'fp-nv-btn is-main'); main.type = 'button'; main.setAttribute('data-fp', 'hero-play'); main.appendChild(FP.svg(FP.ICON.play, 16, true)); main.appendChild(document.createTextNode('Ver'));
-            main.addEventListener('click', function () { FP.openTitle(m); });
+            main.addEventListener('click', function () { FP.openTitle(m, sl.s.id); });
             var more = el('button', 'fp-nv-btn' + (mac ? '' : ' is-round')); more.type = 'button';
             if (mac) more.textContent = 'Detalhes'; else { more.setAttribute('aria-label', 'Detalhes'); more.appendChild(FP.svg(FP.ICON.info, 20)); }
-            more.addEventListener('click', function () { FP.openTitle(m); });
+            more.addEventListener('click', function () { FP.openTitle(m, sl.s.id); });
             act.appendChild(main); act.appendChild(more); copy.appendChild(act); frag.appendChild(copy);
             slide.replaceChildren(frag);
             if (old) {   // a imagem anterior fica por baixo até a nova chegar (sem piscar para o fundo)
