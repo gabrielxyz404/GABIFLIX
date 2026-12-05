@@ -635,6 +635,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         player.drawable = videoView
         openedAt = Date()
         player.media = makeMedia()
+        log("arranque: play()")
         player.play()
         showControls()
         timer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { [weak self] _ in self?.tick() }
