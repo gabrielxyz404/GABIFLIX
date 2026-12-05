@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * moviehash (128 KB + tamanho), escolha da legenda e, na fase de áudio, o acerto pelo áudio só com janelas HTTP Range.
  *
  * Modos: COMPLETO (por título: fase leve + áudio com a fonte que o player escolheria e as janelas do motor de produção, mais o motor antigo para comparar)
- * e POUPANÇA (fase leve em todos os títulos; áudio só numa amostra de N, com a fonte 1080p mais leve e no máximo 2 janelas).
+ * e POUPANÇA (fase leve em todos os títulos; áudio só numa amostra de N, com a fonte 1080p mais leve e só a etapa 1 do motor (3 janelas perto)).
  * Limite de dados em bytes (-1 = sem limite): pára sozinho e fica com os resultados do que já fez. Pausa por rede errada, bateria < 20 % sem carregar
  * e (na TV) quando o utilizador começa a ver algo; retoma onde ficou. O estado é Serializable: sobrevive a o processo morrer.
  */

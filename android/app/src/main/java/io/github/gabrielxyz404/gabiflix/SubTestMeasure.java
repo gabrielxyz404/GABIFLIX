@@ -324,7 +324,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             Src src = srcs.isEmpty() ? null : (complete ? chooseComplete(srcs) : chooseLight(srcs));
             if (src == null) { r.audio = "ERROR"; r.note = "sem fonte"; return; }
             r.fonte = src.label;
-            core.maxWindows = complete ? 0 : 2;
+            core.maxWindows = complete ? 0 : 3;   // Poupança: só a etapa 1 (3 janelas perto); medido: com 2 janelas o motor recusa sempre (as portas pedem 3)
             AudioSyncCore.Outcome o = core.runNear(src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, null);
             fill(r, o, false);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);

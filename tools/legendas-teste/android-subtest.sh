@@ -51,7 +51,10 @@ run_case() {  # $1 nome, $2 modo, $3 limite s, resto extras
   A1=$(svc_alive); N1=$(notif)
   adb shell input keyevent 224; sleep 1; adb shell input keyevent 82; sleep 2
   note "$name: com o ecrã bloqueado: serviço vivo=$A1 notificação: $N1"
-  [ "$A1" -ge 1 ] || { note "FALHA: serviço morreu com o ecrã bloqueado"; FAIL=1; }
+  if [ "$A1" -lt 1 ]; then
+    # o lote pode ter acabado durante a espera (Poupança é rápida): só é falha se não há resultado
+    if adb shell "[ -f $EXT/resumo.txt ]"; then note "$name: acabou durante o bloqueio (resultado já existe)"; else note "FALHA: serviço morreu com o ecrã bloqueado"; FAIL=1; fi
+  fi
   echo "$name servico_ecra_bloqueado=$A1 notificacao=\"$N1\"" >> $OUT/conferencia.txt
   # 4) espera pelo fim
   if wait_result $lim; then
