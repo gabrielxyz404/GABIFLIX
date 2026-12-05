@@ -33,7 +33,7 @@ public class NearTest {
         assertTrue(r.accepted);
         assertEquals(3, r.windows);
         assertTrue(st.stage1Accepted);
-        assertEquals(-3000, r.rawOffsetMs, 150);
+        assertEquals(-3000 - new AudioAligner.Params().onsetLeadMs, r.rawOffsetMs, 150);
     }
 
     @Test public void correctSubIsNeverMoved() throws Exception {
