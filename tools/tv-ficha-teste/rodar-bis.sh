@@ -7,5 +7,5 @@ for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')
 sleep 8
 adb shell input keyevent HOME; sleep 2
 export SO=${SO:-filme-progresso,trailer-abre,filme-sem-progresso,serie}
-python3 "$D/prova.py" apks/novo.apk ${2:-depois} "$OUT" 2>&1 | tee "$OUT/log-${2:-depois}.txt"
+VOLTAR=1 python3 "$D/prova.py" apks/novo.apk ${2:-depois} "$OUT" 2>&1 | tee "$OUT/log-${2:-depois}.txt"
 exit 0

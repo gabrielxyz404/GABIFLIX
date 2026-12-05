@@ -83,6 +83,8 @@ if ANTES and not os.environ.get('RAPIDA'):
             shot(OUT, f'antes-{nome}'); check(f'antes {nome}: captura', True); mem(f'antes {nome}: ficha aberta')
             if nome == 'serie':
                 key('DPAD_DOWN'); time.sleep(0.8); key('DPAD_CENTER'); time.sleep(1.5); shot(OUT, 'antes-serie-episodios'); mem('antes serie: painel de episódios aberto')
+            if os.environ.get('VOLTAR'):
+                key('BACK'); time.sleep(1.4); key('BACK'); time.sleep(2.0); evid(f'antes: depois dos Voltar em {nome}'); check(f'antes {nome}: Voltar sai da ficha', 'TvDetailActivity' not in resumed(), resumed())
     check('antes: sem falhas fatais', not fatais(), fatais()[:1])
     sys.exit(0)
 
