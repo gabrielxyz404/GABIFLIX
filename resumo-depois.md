@@ -1,0 +1,48 @@
+- FALHA: filme-progresso: foco inicial no Continuar com minutos que faltam 
+- OK: filme-progresso: "NETFLIX APRESENTA" 
+- OK: filme-progresso: título, ano, duração, géneros, IMDb e nota ['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']
+- OK: filme-progresso: sinopse e "Com <elenco>" (3 nomes) 
+- OK: filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes ['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entrega
+- OK: filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto 
+- OK: filme-progresso: dica Semelhantes visível 
+- OK: filme-progresso: fila Semelhantes sem o próprio título (12 de 13) --------- beginning of main
+         1796467424.593  4520  4520 I GFFICHA : semelhantes n=12
+
+- OK: filme-progresso: direita -> Mais Tarde Mais Tarde
+- OK: filme-progresso: direita -> Trailer Trailer
+- OK: filme-progresso: direita -> Visto Visto
+- OK: filme-progresso: direita no fim da faixa: o foco fica Visto
+- OK: filme-progresso: esquerda x3 volta ao Continuar Continuar · 37 min
+- OK: filme-progresso: cima na faixa: o foco fica Continuar · 37 min
+- OK: filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida) (96, 665, 322, 1005)
+- OK: filme-progresso: direita percorre a fila Semelhantes (96, 336, 576)
+- OK: filme-progresso: baixo na última fila: o foco fica (96, 665, 322, 1005)
+- OK: filme-progresso: cima volta à faixa, no Continuar Continuar · 37 min
+- OK: filme-progresso: Voltar na segunda página fecha-a (continua na ficha) io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Continuar · 37 min
+- OK: filme-progresso: Voltar na primeira página sai da ficha io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity
+- OK: trailer-abre: OK no Trailer abre o TvTrailerActivity io.github.gabrielxyz404.gabiflix/.tv.TvTrailerActivity
+- OK: trailer-abre: Voltar do trailer regressa à ficha com o foco no Trailer io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Trailer
+- OK: filme-sem-progresso: foco inicial em "Ver" (sem progresso) Ver
+- OK: filme-sem-progresso: sem serviço: "APRESENTA" omitido []
+- OK: filme-sem-progresso: sem fontes com 4K/HDR/5.1: sem etiquetas ['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma meni
+- OK: filme-sem-progresso: duração 2h 1min e géneros 
+- OK: filme-sem-progresso: Mais Tarde grava na conta (removed=false) tt1000002
+- OK: filme-sem-progresso: o botão passa a "Na lista" Na lista
+- OK: filme-sem-progresso: Visto grava na conta (filme visto, sem tempo parado) {'lastWatched': '2026-12-05T10:45:39.070Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 1, 'flaggedWatched': 1, 'dur
+- OK: filme-sem-progresso: o botão passa a "Visto ✓" Visto ✓
+- OK: filme-sem-progresso: Visto outra vez desmarca (por ver) {'lastWatched': '2026-12-05T10:45:39.070Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 0, 'flaggedWatched': 0, 'dur
+- OK: serie: Continuar com episódio e minutos que faltam Continuar · T1 E3 · 35 min
+- OK: serie: "DISNEY+ APRESENTA", série 2022–2024 ['DISNEY+ APRESENTA', 'Série Teste', '2022–2024  ·  45 min  ·  Drama, Crime  ·', 'IMDb', '8.4', '5.1']
+- OK: serie: dica "Episódios" 
+- OK: serie: baixo mostra temporadas + episódios, foco no episódio onde parou 3.  Episódio 3 da T1 | Parou aqui
+- OK: serie: direita -> episódio seguinte 4.  Episódio 4 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: esquerda -> episódio anterior 3.  Episódio 3 da T1 | Parou aqui
+- OK: serie: baixo dos episódios -> Semelhantes (fila por baixo) ((833, 343, 1193, 600), (96, 665, 322, 1005))
+- OK: serie: cima de Semelhantes -> episódios 3.  Episódio 3 da T1 | Parou aqui
+- OK: serie: cima dos episódios -> temporada Temporada 1
+- OK: serie: temporada 2 mostra os episódios dela Temporada 2
+- OK: serie: baixo da temporada -> episódios 1.  Episódio 1 da T2 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: cima das temporadas volta à faixa Continuar · T1 E3 · 35 min
+- OK: serie: Visto marca o episódio 3 e passa ao 4 {'timeOffset': 1, 'duration': 0, 'lastWatched': '2026-12-05T10:46:40.185Z', 'video_id': 'tt1000007:1:4', 'timesWatched': 1, 'flaggedWatched': 0, 'timeWatched': 
+- OK: serie: o botão principal passa a "Ver · T1 E4" ['Ver · T1 E4']
+- OK: sem falhas fatais (crash/ANR) []
