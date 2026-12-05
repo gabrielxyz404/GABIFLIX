@@ -1,0 +1,158 @@
+=== antes de abrir filme-progresso (t=12s)
+Tasks: 316 total,   1 running, 315 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2904920K used,   145724K free,    15224K buffers
+ Swap:  2287976K total,   474368K used,  1813608K free,  1710936K cached
+200%cpu  54%user  65%nice  77%sys   0%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  520 system       18  -2  15G 406M 311M S 50.0  13.6   0:21.70 system_server
+ 1421 u0_a132      20   0  14G 202M 147M D 26.9   6.7   0:02.96 com.google.android.gms.persistent
+ 4117 u0_a130      20   0  13G 130M  95M S 15.3   4.3   0:00.20 com.google.android.apps.messaging
+ 2849 u0_a132      20   0  13G 165M 118M S 15.3   5.5   0:00.79 com.google.android.gms.unstable
+ 4114 u0_a132      20   0  13G 127M  95M S 11.5   4.2   0:00.13 com.google.android.gms.ui
+ 1468 u0_a132      20   0  14G 314M 254M S 11.5  10.5   0:02.38 com.google.android.gms
+ 1082 u0_a169      10 -10  13G 164M 122M S 11.5   5.5   0:02.05 com.google.android.apps.nexuslauncher
+  143 root         20   0    0    0    0 I  7.6   0.0   0:00.54 [kworker/1:3-events]
+
+anr: 
+
+
+
+=== antes do 1o Voltar (segunda página aberta) (t=95s)
+Tasks: 319 total,   1 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2751148K used,   299496K free,    51912K buffers
+ Swap:  2287976K total,   374272K used,  1913704K free,  1414280K cached
+200%cpu   8%user   0%nice   0%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6890 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 1625 u0_a126      20   0  14G 135M  92M S  3.8   4.5   0:02.97 com.google.android.as
+  520 system       18  -2  15G 247M 167M S  3.8   8.2   0:46.66 system_server
+ 5746 u0_a132      20   0  13G 143M 103M S  0.0   4.7   0:00.31 com.google.android.gms.ui
+ 5476 u0_a132      20   0  14G 213M 157M S  0.0   7.1   0:03.47 com.google.android.gms
+ 5430 u0_a132      20   0  13G 218M 153M S  0.0   7.3   0:20.96 com.google.android.gms.persistent
+ 5252 u0_a134      20   0  13G  80M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5186 u0_a118      20   0  13G 135M  91M S  0.0   4.5   0:01.26 com.google.android.settings.intelligence
+
+anr: 
+Janky frames: 20 (90.91%)
+
+
+=== depois do 1o Voltar (t=96s)
+Tasks: 319 total,   1 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2758456K used,   292188K free,    51980K buffers
+ Swap:  2287976K total,   373504K used,  1914472K free,  1415720K cached
+200%cpu   0%user   0%nice   0%sys 200%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6908 root         20   0  10G 4.9M 4.0M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 5746 u0_a132      20   0  13G 142M 103M S  0.0   4.7   0:00.32 com.google.android.gms.ui
+ 5476 u0_a132      20   0  14G 213M 157M S  0.0   7.1   0:03.47 com.google.android.gms
+ 5430 u0_a132      20   0  13G 218M 153M S  0.0   7.3   0:20.96 com.google.android.gms.persistent
+ 5252 u0_a134      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5186 u0_a118      20   0  13G 135M  91M S  0.0   4.5   0:01.26 com.google.android.settings.intelligence
+ 5039 u0_a130      20   0  13G 136M  95M S  0.0   4.5   0:00.27 com.google.android.apps.messaging:rcs
+ 4427 u0_a192      10 -10  14G 154M  84M S  0.0   5.1   0:03.15 io.github.gabrielxyz404.gabiflix
+
+anr: 
+Janky frames: 22 (91.67%)
+ll: Transition doesn't have explicit remote, search filters for match for {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fc9d24c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x9bafc13 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{c6baab8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x71d4e50 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:06:40.145   836   870 V WindowManagerShell: start default transition animation, info = {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fc9d24c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x9bafc13 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{c6baab8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x71d4e50 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:06:40.150   520   539 V WindowManager:     info={id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fc9d24c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x28adf44 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{c6baab8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x8592857 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:06:40.455   520   906 W InputManager-JNI: Input channel object '1958a94 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+
+=== antes do 2o Voltar (primeira página) (t=99s)
+Tasks: 319 total,   1 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2710752K used,   339892K free,    52000K buffers
+ Swap:  2287976K total,   436224K used,  1851752K free,  1415900K cached
+200%cpu   4%user   4%nice  54%sys 138%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  520 system       18  -2  15G 249M 167M S 46.1   8.3   0:46.83 system_server
+ 6942 root         20   0  10G 4.9M 4.1M R  7.6   0.1   0:00.01 top -n 1 -b -m 8
+ 2294 system       20   0  13G  77M  46M S  3.8   2.5   0:00.06 com.android.localtransport
+ 5746 u0_a132      20   0  13G 142M 103M S  0.0   4.7   0:00.32 com.google.android.gms.ui
+ 5476 u0_a132      20   0  14G 213M 157M S  0.0   7.1   0:03.47 com.google.android.gms
+ 5430 u0_a132      20   0  13G 218M 153M S  0.0   7.3   0:20.97 com.google.android.gms.persistent
+ 5252 u0_a134      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5186 u0_a118      20   0  13G 118M  91M S  0.0   3.9   0:01.26 com.google.android.settings.intelligence
+
+anr: 
+Janky frames: 22 (91.67%)
+ll: Transition doesn't have explicit remote, search filters for match for {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fc9d24c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x9bafc13 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{c6baab8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x71d4e50 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:06:40.145   836   870 V WindowManagerShell: start default transition animation, info = {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fc9d24c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x9bafc13 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{c6baab8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x71d4e50 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:06:40.150   520   539 V WindowManager:     info={id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fc9d24c u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x28adf44 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{c6baab8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x8592857 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:06:40.455   520   906 W InputManager-JNI: Input channel object '1958a94 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+
+=== depois do 2o Voltar (t=101s)
+Tasks: 319 total,   1 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2755580K used,   295064K free,    52284K buffers
+ Swap:  2287976K total,   423936K used,  1864040K free,  1422564K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6982 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 1684 u0_a131      10 -10  31G 296M 228M S  3.8   9.9   0:06.34 com.google.android.googlequicksearchbox:search
+ 5746 u0_a132      20   0  13G 142M 103M S  0.0   4.7   0:00.32 com.google.android.gms.ui
+ 5476 u0_a132      20   0  14G 213M 157M S  0.0   7.1   0:03.47 com.google.android.gms
+ 5430 u0_a132      20   0  13G 221M 153M S  0.0   7.4   0:21.07 com.google.android.gms.persistent
+ 5252 u0_a134      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5186 u0_a118      20   0  13G 123M  91M S  0.0   4.1   0:01.30 com.google.android.settings.intelligence
+ 5039 u0_a130      20   0  13G 136M  95M S  0.0   4.5   0:00.27 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 22 (91.67%)
+12-05 13:06:44.649  1684  1684 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+
+=== antes de abrir trailer-abre (t=102s)
+Tasks: 319 total,   1 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2758072K used,   292572K free,    52308K buffers
+ Swap:  2287976K total,   423936K used,  1864040K free,  1422580K cached
+200%cpu   4%user   4%nice   4%sys 188%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6999 root         20   0  10G 4.9M 4.0M R  7.6   0.1   0:00.01 top -n 1 -b -m 8
+  457 logd         30  10  10G 3.2M 3.0M S  3.8   0.1   0:05.18 logcat -f /dev/hvc1 *:V
+ 5746 u0_a132      20   0  13G 142M 103M S  0.0   4.7   0:00.32 com.google.android.gms.ui
+ 5476 u0_a132      20   0  14G 213M 157M S  0.0   7.1   0:03.47 com.google.android.gms
+ 5430 u0_a132      20   0  13G 221M 153M S  0.0   7.4   0:21.07 com.google.android.gms.persistent
+ 5252 u0_a134      20   0  13G  81M  49M S  0.0   2.7   0:00.04 com.google.android.webview
+ 5186 u0_a118      20   0  13G 123M  91M S  0.0   4.1   0:01.30 com.google.android.settings.intelligence
+ 5039 u0_a130      20   0  13G 136M  96M S  0.0   4.5   0:00.27 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 22 (91.67%)
+12-05 13:06:44.649  1684  1684 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+
+=== antes de abrir filme-sem-progresso (t=125s)
+Tasks: 322 total,   1 running, 321 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2885580K used,   165064K free,    55544K buffers
+ Swap:  2287976K total,   491264K used,  1796712K free,  1548500K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7398 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+  520 system       18  -2  15G 341M 237M S  3.8  11.4   0:49.12 system_server
+ 7271 u0_a134      20   0  29G 105M  76M S  0.0   3.5   0:00.07 com.google.android.webview:webview_apk
+ 7073 root          0 -20    0    0    0 I  0.0   0.0   0:00.19 [kworker/1:6H-kblockd]
+ 7072 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:5H-kblockd]
+ 7025 u0_a192      10 -10  30G 222M 148M S  0.0   7.4   0:04.88 io.github.gabrielxyz404.gabiflix
+ 5746 u0_a132      20   0  13G 134M 103M S  0.0   4.4   0:00.33 com.google.android.gms.ui
+ 5476 u0_a132      20   0  14G 220M 159M S  0.0   7.3   0:04.08 com.google.android.gms
+
+anr: 
+Janky frames: 74 (92.50%)
+
+
+=== antes de abrir serie (t=155s)
+Tasks: 322 total,   1 running, 321 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2867020K used,   183624K free,    55732K buffers
+ Swap:  2287976K total,   501248K used,  1786728K free,  1550008K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  396 audioserver  20   0  11G  14M  13M S  3.8   0.4   0:00.55 audioserver
+  143 root         20   0    0    0    0 I  3.8   0.0   0:04.98 [kworker/1:3-events]
+ 7694 root         20   0  10G 4.8M 4.0M R  0.0   0.1   0:00.02 top -n 1 -b -m 8
+ 7454 u0_a192      10 -10  14G 149M  84M S  0.0   4.9   0:02.02 io.github.gabrielxyz404.gabiflix
+ 7271 u0_a134      20   0  29G 100M  76M S  0.0   3.3   0:00.07 com.google.android.webview:webview_apk
+ 7073 root          0 -20    0    0    0 I  0.0   0.0   0:00.19 [kworker/1:6H-kblockd]
+ 7072 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:5H-kblockd]
+ 5746 u0_a132      20   0  13G 136M 105M S  0.0   4.5   0:00.35 com.google.android.gms.ui
+
+anr: 
+Janky frames: 17 (100.00%)
+
+
