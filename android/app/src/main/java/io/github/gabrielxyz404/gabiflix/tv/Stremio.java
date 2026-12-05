@@ -169,6 +169,11 @@ final class Stremio {
         JOBS.join(type + "|" + videoId, job -> startStreams(c, type, videoId, job), cb);
     }
 
+    /** quem só quer ver o que chega (as etiquetas de qualidade da ficha): junta-se ao pedido já em curso, sem começar nenhum. false se não há pedido válido */
+    static boolean observeStreams(String type, String videoId, SourcesCb cb) {
+        return type != null && videoId != null && JOBS.observe(type + "|" + videoId, cb);
+    }
+
     /** a página de um título começa a perguntar aos addons antes de o usuário tocar em Assistir (só com conta: sem conta não há addons) */
     static void prefetchStreams(Context c, String type, String videoId) {
         if (type == null || videoId == null || videoId.isEmpty() || !loggedIn(c)) return;
@@ -230,6 +235,25 @@ final class Stremio {
     // ---------- títulos ----------
     static JSONObject meta(String type, String id) throws Exception {
         return new JSONObject(Net.getCached(CINEMETA + "/meta/" + Uri.encode(type) + "/" + Uri.encode(id) + ".json")).getJSONObject("meta");
+    }
+
+    /** a fila "Semelhantes" da ficha: o catálogo "top" do Cinemeta do mesmo tipo e género, sem o próprio título (no máximo 20, só os que têm capa) */
+    static List<JSONObject> similar(String type, String genre, String excludeId) throws Exception {
+        if (type == null || type.isEmpty() || genre == null || genre.isEmpty()) return new ArrayList<>();
+        return similarFrom(new JSONObject(Net.getCached(CINEMETA + "/catalog/" + Uri.encode(type) + "/top/genre=" + Uri.encode(genre) + ".json")).optJSONArray("metas"), type, excludeId);
+    }
+
+    /** as regras da fila Semelhantes sobre a lista do catálogo (testada na JVM) */
+    static List<JSONObject> similarFrom(JSONArray arr, String type, String excludeId) throws JSONException {
+        List<JSONObject> out = new ArrayList<>();
+        if (arr == null) return out;
+        for (int i = 0; i < arr.length() && out.size() < 20; i++) {
+            JSONObject m = arr.optJSONObject(i);
+            if (m == null || m.optString("id").isEmpty() || m.optString("id").equals(excludeId) || m.optString("poster").isEmpty()) continue;
+            if (!m.has("type")) m.put("type", type);
+            out.add(m);
+        }
+        return out;
     }
 
     /** os ficheiros de sinopses já lidos (um por final do código): ler e interpretar cada um só uma vez, não a cada título */
@@ -521,6 +545,20 @@ final class Stremio {
         JSONObject it = itemFor(c, meta);
         it.put("removed", !add);
         it.put("temp", false);
+        put(c, it);
+    }
+
+    /**
+     * "Visto" da ficha. Marcar: como se o vídeo tivesse acabado (filme: visto e sem tempo parado; episódio: passa para o seguinte). Desmarcar (só filmes): volta a "por ver".
+     * {@code length} é a duração conhecida (0 se não se sabe).
+     */
+    static void setWatched(Context c, JSONObject meta, String videoId, long length, boolean watched) throws Exception {
+        if (!loggedIn(c)) return;
+        if (watched) { long len = Math.max(1, length); saveProgress(c, meta, videoId, len, len, true); return; }
+        JSONObject it = freshItem(c, meta);
+        JSONObject st = it.getJSONObject("state");
+        st.put("flaggedWatched", 0).put("timeOffset", 0);
+        st.put("timesWatched", Math.max(0, st.optInt("timesWatched") - 1));
         put(c, it);
     }
 

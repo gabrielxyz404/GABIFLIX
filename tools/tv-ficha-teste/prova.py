@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Prova da ficha da TV (desenho "A3+ · Versão 3 · Faixa inferior") num emulador Android TV 1080p, com o controle por adb.
+Uso: prova.py APK ROTULO SAIDA   (ROTULO "antes": só as capturas da ficha antiga; "depois": capturas, navegação completa, funções e verificações)
+Escreve SAIDA/*.png, SAIDA/nav-log-ROTULO.txt, SAIDA/resumo-ROTULO.md e SAIDA/resultado-ROTULO.json."""
+import sys, os, json, time, re
+from comum import *
+apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+ANTES = ROT == 'antes'
+os.makedirs(OUT, exist_ok=True)
+RES = dict(rotulo=ROT, verificacoes=[], nav=[], cenarios={}, repetidas=[])
+N = [0]
+def check(nome, ok, extra=''):
+    RES['verificacoes'].append(dict(nome=nome, ok=bool(ok), extra=str(extra)[:200]))
+    print(('OK    ' if ok else 'FALHA '), nome, str(extra)[:160], flush=True)
+    with open(f'{OUT}/resumo-{ROT}.md', 'w') as w:
+        for v in RES['verificacoes']: w.write(f"- {'OK' if v['ok'] else 'FALHA'}: {v['nome']} {v['extra'][:160]}\n")
+    json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
+    return ok
+NAVF = open(f'{OUT}/nav-log-{ROT}.txt', 'w')
+def foco(): return focused(dump())
+def press(k, cena, espera=1.0, esperado=None):
+    """uma tecla do controle; regista no log onde o foco foi parar. Se há um foco esperado e a tecla se perdeu, repete uma vez (fica registado)"""
+    key(k); time.sleep(espera)
+    r = dump(); f = focused(r)
+    if esperado is not None and not (f and esperado(f)):
+        RES['repetidas'].append(f'{cena}: {k}'); key(k); time.sleep(espera); r = dump(); f = focused(r)
+    N[0] += 1
+    RES['nav'].append(dict(n=N[0], cena=cena, tecla=k, foco=(f or {}).get('text'), caixa=(f or {}).get('bounds')))
+    NAVF.write(f"{N[0]:3d} [{cena}] {k:<11} -> foco={((f or {}).get('text') or '(sem texto)')[:70]!r} caixa={(f or {}).get('bounds')}\n"); NAVF.flush()
+    return f, r
+def txt(f): return (f or {}).get('text') or ''
+def has(f, s): return s in txt(f)
+def starts(s): return lambda f: txt(f).startswith(s)
+def eq(s): return lambda f: txt(f) == s
+def meta(id_, tipo, nome): return dict(id=id_, type=tipo, name=nome)
+POSTER = MOCK + 'img/poster-1.jpg'
+LIB = {'tt1000001': {'type': 'movie', 'name': 'Runner', 'poster': POSTER, 'state': {'timeOffset': 3660000, 'duration': 5880000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': None, 'timesWatched': 0, 'flaggedWatched': 0}},
+       'tt1000007': {'type': 'series', 'name': 'Série Teste', 'poster': POSTER, 'state': {'timeOffset': 600000, 'duration': 2700000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': 'tt1000007:1:3', 'timesWatched': 0, 'flaggedWatched': 0}}}
+M1, M2, M3, M4, M5, M6, M7 = (meta('tt1000001', 'movie', 'Runner'), meta('tt1000002', 'movie', 'Meia-Noite em Lisboa'), meta('tt1000003', 'movie', 'Filme Sem Trailer'),
+    meta('tt1000004', 'movie', 'Filme Sem Elenco'), meta('tt1000005', 'movie', 'O Senhor dos Anéis: A Sociedade do Anel – Edição Estendida do Realizador'),
+    meta('tt1000006', 'movie', 'Filme Sem Semelhantes'), meta('tt1000007', 'series', 'Série Teste'))
+
+# ---------------- preparação ----------------
+prepara(apk)
+open(f'{OUT}/sistema-{ROT}.txt', 'w').write(shs('shell', 'getprop', 'ro.build.version.sdk') + shs('shell', 'getprop', 'ro.product.cpu.abi') + shs('shell', 'wm', 'size') + shs('shell', 'wm', 'density'))
+def abrir(m, nome, **k):
+    ok = lancar(OUT, m, **k)
+    if not ok: check(f'{nome}: a ficha abriu', False, 'não chegou em 3 tentativas')
+    return ok
+
+# ---------------- ficha antiga (antes) ----------------
+if ANTES:
+    for nome, m, lib in (('filme-progresso', M1, LIB), ('filme-sem-progresso', M2, None), ('serie', M7, LIB), ('sem-trailer', M3, None), ('sem-elenco', M4, None), ('titulo-longo', M5, None)):
+        if abrir(m, nome, lib=lib):
+            shot(OUT, f'antes-{nome}'); check(f'antes {nome}: captura', True)
+            if nome == 'serie':
+                key('DPAD_DOWN'); time.sleep(0.8); key('DPAD_CENTER'); time.sleep(1.5); shot(OUT, 'antes-serie-episodios')
+    check('antes: sem falhas fatais', not fatais(), fatais()[:1])
+    sys.exit(0)
+
+# ---------------- filme com progresso (serviço Netflix) ----------------
+nome = 'filme-progresso'
+if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+    r = dump(); T = texts(r); f = focused(r)
+    shot(OUT, f'depois-{nome}-1-inicial')
+    check(f'{nome}: foco inicial no Continuar com minutos que faltam', starts('Continuar · 37 min')(f), txt(f))
+    check(f'{nome}: "NETFLIX APRESENTA"', 'NETFLIX APRESENTA' in T)
+    check(f'{nome}: título, ano, duração, géneros, IMDb e nota', all(x in ' '.join(T) for x in ('Runner', '2026', '1h 38min', 'Ação, Comédia, Suspense', 'IMDb', '6.6')), [t for t in T if '2026' in t])
+    check(f'{nome}: sinopse e "Com <elenco>" (3 nomes)', any('Com Alan Ritchson, Owen Wilson, Rodrigo Santoro.' in t for t in T) and not any('Quarto Nome' in t for t in T))
+    check(f'{nome}: etiquetas 4K, HDR e 5.1 vindas das fontes', all(x in T for x in ('4K', 'HDR', '5.1')), T)
+    check(f'{nome}: botões Continuar, Mais Tarde, Trailer, Visto', all(x in ' '.join(T) for x in ('Mais Tarde', 'Trailer', 'Visto')))
+    check(f'{nome}: dica Semelhantes visível', 'Semelhantes' in T)
+    lg = logcat('-s', 'GFFICHA')
+    check(f'{nome}: fila Semelhantes sem o próprio título (12 de 13)', 'semelhantes n=12' in lg, lg[-200:])
+    f, r = press('DPAD_RIGHT', nome, esperado=eq('Mais Tarde')); check(f'{nome}: direita -> Mais Tarde', eq('Mais Tarde')(f), txt(f))
+    f, r = press('DPAD_RIGHT', nome, esperado=eq('Trailer')); check(f'{nome}: direita -> Trailer', eq('Trailer')(f), txt(f)); shot(OUT, f'depois-{nome}-2-trailer-focado')
+    f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto')); check(f'{nome}: direita -> Visto', eq('Visto')(f), txt(f))
+    f, r = press('DPAD_RIGHT', nome); check(f'{nome}: direita no fim da faixa: o foco fica', eq('Visto')(f), txt(f))
+    for _ in range(3): f, r = press('DPAD_LEFT', nome)
+    check(f'{nome}: esquerda x3 volta ao Continuar', starts('Continuar')(f), txt(f))
+    f, r = press('DPAD_UP', nome); check(f'{nome}: cima na faixa: o foco fica', starts('Continuar')(f), txt(f))
+    f, r = press('DPAD_DOWN', nome, espera=1.4)
+    T = texts(r); b = (f or {}).get('bounds') or (0, 0, 0, 0)
+    check(f'{nome}: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida)', f is not None and b[1] > 480 and not any(t.startswith('Continuar') for t in T), (f or {}).get('bounds'))
+    shot(OUT, f'depois-{nome}-3-semelhantes')
+    x0 = b[0]
+    f, r = press('DPAD_RIGHT', nome); b2 = (f or {}).get('bounds') or (0, 0, 0, 0)
+    f, r = press('DPAD_RIGHT', nome); b3 = (f or {}).get('bounds') or (0, 0, 0, 0)
+    check(f'{nome}: direita percorre a fila Semelhantes', b2[0] > x0 and b3[0] > b2[0], (x0, b2[0], b3[0]))
+    f, r = press('DPAD_LEFT', nome); f, r = press('DPAD_LEFT', nome)
+    f, r = press('DPAD_DOWN', nome); check(f'{nome}: baixo na última fila: o foco fica', f is not None and ((f or {}).get('bounds') or (0, 0, 0, 0))[1] > 480, (f or {}).get('bounds'))
+    f, r = press('DPAD_UP', nome, espera=1.4); T = texts(r)
+    check(f'{nome}: cima volta à faixa, no Continuar', starts('Continuar')(f), txt(f)); shot(OUT, f'depois-{nome}-4-voltou')
+    f, r = press('DPAD_DOWN', nome, espera=1.2)
+    key('BACK'); time.sleep(1.4); f = foco()
+    check(f'{nome}: Voltar na segunda página fecha-a (continua na ficha)', 'TvDetailActivity' in resumed() and starts('Continuar')(f), resumed() + ' ' + txt(f))
+    key('BACK'); time.sleep(2.0)
+    check(f'{nome}: Voltar na primeira página sai da ficha', 'TvDetailActivity' not in resumed(), resumed())
+    RES['cenarios'][nome] = dict(texto=T)
+
+# Continuar abre o player como hoje
+nome = 'continuar-player'
+if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+    f = foco(); check(f'{nome}: foco no Continuar', starts('Continuar')(f), txt(f))
+    ok = False
+    for i in range(6):
+        key('DPAD_CENTER'); time.sleep(2.2)
+        if 'PlayerActivity' in resumed(): ok = True; break
+    shot(OUT, f'depois-{nome}-1-player')
+    time.sleep(4)
+    check(f'{nome}: OK no Continuar (e na fonte escolhida) abre o player', ok and 'PlayerActivity' in resumed(), resumed())
+    key('BACK'); time.sleep(2.5)
+    RES['cenarios'][nome] = dict(janela=resumed())
+
+# Trailer abre
+nome = 'trailer-abre'
+if abrir(M1, nome, lib=LIB, service='netflix', sim=True):
+    press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Trailer'))
+    key('DPAD_CENTER'); time.sleep(5)
+    check(f'{nome}: OK no Trailer abre o TvTrailerActivity', 'TvTrailerActivity' in resumed(), resumed())
+    shot(OUT, f'depois-{nome}-1-trailer')
+    key('BACK'); time.sleep(2.5); f = foco()
+    check(f'{nome}: Voltar do trailer regressa à ficha com o foco no Trailer', 'TvDetailActivity' in resumed() and eq('Trailer')(f), resumed() + ' ' + txt(f))
+
+# ---------------- filme sem progresso, sem serviço: Mais Tarde e Visto gravam ----------------
+nome = 'filme-sem-progresso'
+if abrir(M2, nome):
+    r = dump(); T = texts(r); f = focused(r)
+    shot(OUT, f'depois-{nome}-1-inicial')
+    check(f'{nome}: foco inicial em "Ver" (sem progresso)', eq('Ver')(f), txt(f))
+    check(f'{nome}: sem serviço: "APRESENTA" omitido', not any('APRESENTA' in t for t in T), [t for t in T if 'APRESENTA' in t])
+    check(f'{nome}: sem fontes com 4K/HDR/5.1: sem etiquetas', not any(t in T for t in ('4K', 'HDR', '5.1')), T)
+    check(f'{nome}: duração 2h 1min e géneros', '2h 1min' in ' '.join(T) and 'Drama, Romance' in ' '.join(T))
+    n0 = len(mock_log())
+    press('DPAD_RIGHT', nome, esperado=eq('Mais Tarde'))
+    key('DPAD_CENTER'); time.sleep(2.0)
+    L = [x for x in mock_log()[n0:] if x['api'] == 'datastorePut']
+    ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
+    check(f'{nome}: Mais Tarde grava na conta (removed=false)', bool(L) and ch.get('_id') == 'tt1000002' and ch.get('removed') is False, ch.get('_id'))
+    f = foco(); check(f'{nome}: o botão passa a "Na lista"', eq('Na lista')(f), txt(f)); shot(OUT, f'depois-{nome}-2-na-lista')
+    press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto'))
+    n1 = len(mock_log())
+    key('DPAD_CENTER'); time.sleep(2.0)
+    L = [x for x in mock_log()[n1:] if x['api'] == 'datastorePut']
+    ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
+    check(f'{nome}: Visto grava na conta (filme visto, sem tempo parado)', bool(L) and ch.get('state', {}).get('flaggedWatched') == 1 and ch.get('state', {}).get('timeOffset') == 0, ch.get('state'))
+    f = foco(); check(f'{nome}: o botão passa a "Visto ✓"', has(f, 'Visto ✓'), txt(f)); shot(OUT, f'depois-{nome}-3-visto')
+    n2 = len(mock_log())
+    key('DPAD_CENTER'); time.sleep(2.0)
+    L = [x for x in mock_log()[n2:] if x['api'] == 'datastorePut']
+    ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
+    check(f'{nome}: Visto outra vez desmarca (por ver)', bool(L) and ch.get('state', {}).get('flaggedWatched') == 0, ch.get('state'))
+
+# ---------------- série (serviço Disney+) ----------------
+nome = 'serie'
+if abrir(M7, nome, lib=LIB, service='disney', sim=True):
+    r = dump(); T = texts(r); f = focused(r)
+    shot(OUT, f'depois-{nome}-1-inicial')
+    check(f'{nome}: Continuar com episódio e minutos que faltam', starts('Continuar · T1 E3 · 35 min')(f), txt(f))
+    check(f'{nome}: "DISNEY+ APRESENTA", série 2022–2024', 'DISNEY+ APRESENTA' in T and '2022–2024' in ' '.join(T), T[:6])
+    check(f'{nome}: dica "Episódios"', 'Episódios' in T)
+    f, r = press('DPAD_DOWN', nome, espera=1.5); T = texts(r)
+    check(f'{nome}: baixo mostra temporadas + episódios, foco no episódio onde parou', has(f, '3.  Episódio 3 da T1') and 'Temporada 1' in T and 'Temporada 2' in T and 'Parou aqui' in T, txt(f))
+    shot(OUT, f'depois-{nome}-2-episodios')
+    f, r = press('DPAD_RIGHT', nome, esperado=lambda x: has(x, '4.  Episódio 4')); check(f'{nome}: direita -> episódio seguinte', has(f, '4.  Episódio 4'), txt(f)); shot(OUT, f'depois-{nome}-3-episodio-4')
+    f, r = press('DPAD_LEFT', nome); check(f'{nome}: esquerda -> episódio anterior', has(f, '3.  Episódio 3'), txt(f))
+    yb = (f or {}).get('bounds') or (0, 0, 0, 0)
+    f, r = press('DPAD_DOWN', nome, espera=1.2); b = (f or {}).get('bounds') or (0, 0, 0, 0)
+    check(f'{nome}: baixo dos episódios -> Semelhantes (fila por baixo)', f is not None and b[1] > yb[3] - 40, (yb, b)); shot(OUT, f'depois-{nome}-4-semelhantes')
+    f, r = press('DPAD_UP', nome); check(f'{nome}: cima de Semelhantes -> episódios', has(f, 'Episódio'), txt(f))
+    f, r = press('DPAD_UP', nome); check(f'{nome}: cima dos episódios -> temporada', eq('Temporada 1')(f), txt(f))
+    f, r = press('DPAD_RIGHT', nome, esperado=eq('Temporada 2')); T = texts(r)
+    check(f'{nome}: temporada 2 mostra os episódios dela', eq('Temporada 2')(f) and any('Episódio 1 da T2' in t for t in T), txt(f)); shot(OUT, f'depois-{nome}-5-temporada-2')
+    f, r = press('DPAD_DOWN', nome); check(f'{nome}: baixo da temporada -> episódios', has(f, 'Episódio 1 da T2'), txt(f))
+    f, r = press('DPAD_UP', nome); f, r = press('DPAD_LEFT', nome, esperado=eq('Temporada 1'))
+    f, r = press('DPAD_UP', nome, espera=1.4); check(f'{nome}: cima das temporadas volta à faixa', starts('Continuar')(f), txt(f))
+    press('DPAD_RIGHT', nome); press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto'))
+    n0 = len(mock_log())
+    key('DPAD_CENTER'); time.sleep(2.2)
+    L = [x for x in mock_log()[n0:] if x['api'] == 'datastorePut']
+    ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
+    check(f'{nome}: Visto marca o episódio 3 e passa ao 4', bool(L) and ch.get('state', {}).get('video_id') == 'tt1000007:1:4', ch.get('state'))
+    f = foco(); T = texts(dump()); check(f'{nome}: o botão principal passa a "Ver · T1 E4"', any(t.startswith('Ver · T1 E4') for t in T), [t for t in T if t.startswith(('Ver', 'Continuar'))])
+
+# ---------------- sem trailer, sem elenco, título comprido, sem semelhantes ----------------
+nome = 'sem-trailer'
+if abrir(M3, nome, service='prime'):
+    T = texts(dump()); shot(OUT, f'depois-{nome}-1-inicial')
+    check(f'{nome}: o botão Trailer não existe', 'Trailer' not in T and 'Ver' in T, T[:12])
+    press('DPAD_RIGHT', nome); f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto')); check(f'{nome}: direita x2 chega ao Visto (sem Trailer pelo meio)', eq('Visto')(f), txt(f))
+nome = 'sem-elenco'
+if abrir(M4, nome, service='hbo'):
+    T = texts(dump()); shot(OUT, f'depois-{nome}-1-inicial')
+    check(f'{nome}: sinopse sem a linha "Com …"', any('transportador' in t for t in T) and not any('Com ' in t for t in T), [t for t in T if 'transportador' in t])
+nome = 'titulo-longo'
+if abrir(M5, nome, service='cinemateca'):
+    r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
+    nd = [n for n in r.iter('node') if (n.get('text') or '').startswith('O Senhor')]
+    bb = bounds(nd[0]) if nd else None
+    check(f'{nome}: o título comprido encolhe, cabe em 2 linhas e fica dentro do ecrã', bool(bb) and bb[0] >= 0 and bb[2] <= 1920 and (bb[3] - bb[1]) < 330, bb)
+    check(f'{nome}: "CINETIME APRESENTA"', 'CINETIME APRESENTA' in T)
+nome = 'sem-semelhantes'
+if abrir(M6, nome):
+    r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
+    check(f'{nome}: catálogo falhou: a dica e a fila não aparecem', 'Semelhantes' not in T, T[:10])
+    f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
+
+check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1])
+ruins = [v for v in RES['verificacoes'] if not v['ok']]
+print(f"\n{len(RES['verificacoes']) - len(ruins)} OK, {len(ruins)} FALHAS; teclas repetidas: {RES['repetidas']}")
+NAVF.close()
+sys.exit(1 if ruins else 0)

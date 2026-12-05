@@ -1,0 +1,248 @@
+name: TV ficha - provas e medições no emulador (sem publicar)
+
+# Ficha do filme/série da TV no desenho "A3+ · Versão 3 · Faixa inferior": capturas antes/depois, navegação completa com o D-pad (log), funções (Continuar abre o player,
+# Mais Tarde e Visto gravam, Trailer abre) e métricas antes/depois de abrir a ficha (emulador Android TV 1080p de pouca RAM, perto do Fire TV Stick 4K Max).
+# O "antes" é a main de antes das mudanças (BASE_SHA), com os mesmos ganchos de teste. O addon é um servidor de mentira (tools/tv-ficha-teste/mock.py): sem chaves de Real-Debrid/TorBox.
+# NÃO publica o app: só corre em push para tv-ficha-run-** (com "rapido" no nome as medições são curtas). Resultados nos branches tv-ficha-out-<rotulo>-prova / -medidas / -build.
+on:
+  push:
+    branches: ['tv-ficha-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: fab6180ccc91b06896832cacca2e7cfbb46b16f9
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM
+        run: |
+          set -o pipefail
+          gradle -p novo/android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log | tail -30
+      - name: APK novo (x86 / x86_64)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          mkdir -p apks
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tee build-novo.log | tail -40
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+      - name: APK base (a main de antes, com os ganchos de teste)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          python3 novo/tools/tv-ficha-teste/gancho_base.py base
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+          ls -la apks
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" jvm.log build-novo.log build-base.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Guardar os registos da compilação
+        if: always()
+        run: |
+          mkdir -p out-build; cp jvm.log build-novo.log build-base.log out-build/ 2>/dev/null || true
+          find novo/android/app/build/test-results -name '*.xml' -exec cp {} out-build/ \; 2>/dev/null || true
+          cd out-build && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm build
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-ficha-out-${{ github.ref_name }}-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+  prova:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Python e vídeo de teste
+        run: |
+          pip install pillow
+          mkdir -p media
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=24 -f lavfi -i sine=frequency=440 -t 120 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart media/test.mp4
+          ls -la media
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Servidor de mentira (Cinemeta, addon de mentira e imagens)
+        run: |
+          nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 media >/tmp/mock.log 2>&1 &
+          sleep 3; curl -s -o /dev/null -w "mock %{http_code}\n" http://127.0.0.1:8300/cinemeta/meta/movie/tt1000001.json
+      - name: Emulador de TV (tentativa 1)
+        id: p1
+        continue-on-error: true
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 3072M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
+      - name: Emulador de TV (tentativa 2), se a anterior não correu
+        id: p2
+        continue-on-error: true
+        if: steps.p1.outcome == 'failure' && !hashFiles('out/resultado-depois.json')
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 3072M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
+      - name: Emulador de TV (tentativa 3), se a anterior não correu
+        id: p3
+        if: steps.p2.outcome == 'failure' && !hashFiles('out/resultado-depois.json')
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 3072M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
+      - name: Capturas lado a lado
+        if: always()
+        run: python3 novo/tools/tv-ficha-teste/comparar.py out || true
+      - name: Resumo
+        if: always()
+        run: |
+          mkdir -p out; cp /tmp/mock.log out/ 2>/dev/null || true
+          { echo "### Ficha da TV (emulador API 34)"; echo "#### depois"; cat out/resumo-depois.md 2>/dev/null; echo "#### antes"; cat out/resumo-antes.md 2>/dev/null; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-ficha-out-${{ github.ref_name }}-prova
+
+  medidas:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Python
+        run: pip install pillow
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Servidor de mentira
+        run: |
+          nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 >/tmp/mock.log 2>&1 &
+          sleep 3; curl -s -o /dev/null -w "mock %{http_code}\n" http://127.0.0.1:8300/cinemeta/meta/movie/tt1000001.json
+      - name: Rapido?
+        run: echo "RAPIDO=$([[ '${{ github.ref_name }}' == *rapido* ]] && echo 1 || echo 0)" >> "$GITHUB_ENV"
+      - name: Emulador de TV (tentativa 1)
+        id: m1
+        continue-on-error: true
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out medidas
+      - name: Emulador de TV (tentativa 2), se a anterior não correu
+        id: m2
+        continue-on-error: true
+        if: steps.m1.outcome == 'failure' && !hashFiles('out/metricas-depois.json')
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out medidas
+      - name: Emulador de TV (tentativa 3), se a anterior não correu
+        id: m3
+        if: steps.m2.outcome == 'failure' && !hashFiles('out/metricas-depois.json')
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out medidas
+      - name: Comparação
+        if: always()
+        run: python3 novo/tools/tv-ficha-teste/comparar.py out | tee -a "$GITHUB_STEP_SUMMARY" | tail -20 || true
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p out; cp /tmp/mock.log out/ 2>/dev/null || true
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicoes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tv-ficha-out-${{ github.ref_name }}-medidas

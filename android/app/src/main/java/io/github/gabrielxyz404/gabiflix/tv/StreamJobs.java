@@ -100,5 +100,14 @@ final class StreamJobs {
         if (j.finished || !j.all.isEmpty()) cb.update(j.sorted(), j.finished);
     }
 
+    /** só quer ver o que chega: junta-se a um pedido válido (em curso, ou terminado com fontes) sem começar nenhum. false se não há */
+    boolean observe(String key, Stremio.SourcesCb cb) {
+        Job j = jobs.get(key);
+        if (!reusable(j)) return false;
+        if (!j.finished) j.cbs.add(cb);
+        if (j.finished || !j.all.isEmpty()) cb.update(j.sorted(), j.finished);
+        return true;
+    }
+
     int size() { return jobs.size(); }
 }

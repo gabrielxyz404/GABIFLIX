@@ -32,6 +32,9 @@ import java.util.Set;
 public class TvCatalogActivity extends TvBase {
 
     private Services.Service service;
+
+    /** o serviço desta página (para a ficha dos títulos que se abrem daqui) */
+    String serviceId() { return service.id; }
     private int color;
     private final List<TextView> tabViews = new ArrayList<>();
     private int tab = 0;
@@ -618,6 +621,7 @@ public class TvCatalogActivity extends TvBase {
                     .put("name", m.optString("name")).put("poster", m.optString("poster", "")).put("background", m.optString("background", ""));
             Intent i = new Intent(this, TvDetailActivity.class);
             i.putExtra("meta", meta.toString());
+            i.putExtra("service", service.id);
             if (autoplay) i.putExtra("autoplay", true);
             startActivity(i);
         } catch (Exception ignored) {}

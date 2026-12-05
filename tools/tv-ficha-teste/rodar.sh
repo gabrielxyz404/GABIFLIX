@@ -1,0 +1,16 @@
+#!/bin/bash
+# $1 = pasta de saída; $2 = "prova" (capturas, navegação e funções, antes e depois) ou "medidas" (métricas antes/depois). RAPIDO=1 encurta as medições.
+OUT=${1:-out}; MODO=${2:-prova}; mkdir -p "$OUT"
+D="$(cd "$(dirname "$0")" && pwd)"
+adb wait-for-device
+for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+sleep 8
+adb shell input keyevent HOME; sleep 2
+if [ "$MODO" = prova ]; then
+  python3 "$D/prova.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-antes.txt"
+  python3 "$D/prova.py" apks/novo.apk depois "$OUT" 2>&1 | tee "$OUT/log-depois.txt"
+else
+  python3 "$D/medir.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-medir-antes.txt"
+  python3 "$D/medir.py" apks/novo.apk depois "$OUT" 2>&1 | tee "$OUT/log-medir-depois.txt"
+fi
+exit 0
