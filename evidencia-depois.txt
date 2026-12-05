@@ -1,0 +1,89 @@
+=== antes de abrir filme-progresso (t=9s)
+Tasks: 317 total,   3 running, 314 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2904120K used,   146524K free,    13788K buffers
+ Swap:  2287976K total,   525312K used,  1762664K free,  1638744K cached
+200%cpu  29%user  32%nice  89%sys   7%idle   0%iow   0%irq  29%sirq  14%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1437 u0_a131      20   0  13G 203M 152M S 35.7   6.8   0:03.87 com.google.android.gms.persistent
+  152 root         20   0    0    0    0 I 32.1   0.0   0:00.46 [kworker/1:3-events]
+ 2001 u0_a121      20   0  13G  81M  55M S 21.4   2.7   0:00.29 com.google.android.as.oss
+  520 system       18  -2  15G 289M 223M S 21.4   9.6   0:20.39 system_server
+  322 root         20   0  10G 2.2M 2.2M S 14.2   0.0   0:00.29 dhcpclient -i wlan0 --no-gateway
+  470 mediaex      20   0  11G  22M  21M S 10.7   0.7   0:00.17 media.extractor aextractor
+   23 root         20   0    0    0    0 R 10.7   0.0   0:00.39 [ksoftirqd/1]
+ 1666 u0_a178      20   0  13G 100M  69M S  7.1   3.3   0:00.26 com.google.android.providers.media.module
+
+anr: 
+
+
+
+=== antes do 1o Voltar (segunda página aberta) (t=75s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2765556K used,   285088K free,    47496K buffers
+ Swap:  2287976K total,   539904K used,  1748072K free,  1417580K cached
+200%cpu   0%user   0%nice   0%sys 200%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6535 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 5818 u0_a131      20   0  13G 129M 104M S  0.0   4.3   0:00.17 com.google.android.gms.ui
+ 5623 u0_a131      20   0  14G 222M 169M S  0.0   7.4   0:02.35 com.google.android.gms
+ 5581 u0_a131      20   0  14G 228M 153M S  0.0   7.6   0:10.10 com.google.android.gms.persistent
+ 5183 u0_a118      20   0  13G 112M  90M S  0.0   3.7   0:01.02 com.google.android.settings.intelligence
+ 5119 u0_a134      20   0  13G  70M  45M S  0.0   2.3   0:00.01 com.google.android.webview
+ 4985 root          0 -20    0    0    0 I  0.0   0.0   0:00.40 [kworker/1:4H-kverityd]
+ 4821 u0_a130      20   0  13G 131M  96M S  0.0   4.3   0:00.22 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 65 (77.38%)
+12-05 11:06:59.311  4536  4536 I GFFICHA : desceu: segunda pagina
+
+=== depois do 1o Voltar (t=77s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2807636K used,   243008K free,    47520K buffers
+ Swap:  2287976K total,   497664K used,  1790312K free,  1417924K cached
+200%cpu   0%user   4%nice   8%sys 188%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6605 root         20   0  10G 4.8M 4.0M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 5818 u0_a131      20   0  13G 130M 104M S  0.0   4.3   0:00.17 com.google.android.gms.ui
+ 5623 u0_a131      20   0  14G 222M 169M S  0.0   7.4   0:02.35 com.google.android.gms
+ 5581 u0_a131      20   0  14G 228M 153M S  0.0   7.6   0:10.10 com.google.android.gms.persistent
+ 5183 u0_a118      20   0  13G 114M  90M S  0.0   3.8   0:01.03 com.google.android.settings.intelligence
+ 5119 u0_a134      20   0  13G  74M  48M S  0.0   2.4   0:00.01 com.google.android.webview
+ 4985 root          0 -20    0    0    0 I  0.0   0.0   0:00.40 [kworker/1:4H-kverityd]
+ 4821 u0_a130      20   0  13G 131M  96M S  0.0   4.3   0:00.22 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 71 (78.89%)
+12-05 11:06:59.311  4536  4536 I GFFICHA : desceu: segunda pagina
+12-05 11:07:02.907  4536  4536 I GFFICHA : subiu: primeira pagina
+
+=== antes do 2o Voltar (primeira página) (t=79s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2825380K used,   225264K free,    47532K buffers
+ Swap:  2287976K total,   497408K used,  1790568K free,  1418040K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6641 root         20   0  10G 4.9M 4.1M R  4.0   0.1   0:00.00 top -n 1 -b -m 8
+  152 root         20   0    0    0    0 I  4.0   0.0   0:03.18 [kworker/1:3-virtio_vsock]
+ 5818 u0_a131      20   0  13G 130M 104M S  0.0   4.3   0:00.17 com.google.android.gms.ui
+ 5623 u0_a131      20   0  14G 222M 169M S  0.0   7.4   0:02.35 com.google.android.gms
+ 5581 u0_a131      20   0  14G 228M 153M S  0.0   7.6   0:10.10 com.google.android.gms.persistent
+ 5183 u0_a118      20   0  13G 114M  90M S  0.0   3.8   0:01.03 com.google.android.settings.intelligence
+ 5119 u0_a134      20   0  13G  74M  48M S  0.0   2.4   0:00.01 com.google.android.webview
+ 4985 root          0 -20    0    0    0 I  0.0   0.0   0:00.40 [kworker/1:4H-kverityd]
+
+anr: 
+Janky frames: 71 (78.89%)
+12-05 11:07:02.907  4536  4536 I GFFICHA : subiu: primeira pagina
+
+=== depois do 2o Voltar (t=143s)
+
+anr: 
+
+
+
+=== antes de abrir trailer-abre (t=163s)
+
+anr: 
+
+
+
