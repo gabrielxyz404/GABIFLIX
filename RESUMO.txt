@@ -1,0 +1,122 @@
+config caso n aceitas mediana|erro| pior|erro| <150ms  (erro medido em 4 pontos do filme; so conta aceites)
+antigo         certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+antigo         fps24     n=6 aceitas=5 med=176 pior=192 ok150=2/5
+antigo         fps24b    n=6 aceitas=6 med=178 pior=193 ok150=1/6
+antigo         fps25     n=6 aceitas=3 med=161 pior=166 ok150=1/3
+antigo         mais3s    n=6 aceitas=6 med=170 pior=218 ok150=1/6
+antigo         menos2s5  n=6 aceitas=5 med=155 pior=175 ok150=2/5
+completo       certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+completo       fps24     n=6 aceitas=5 med=135 pior=188 ok150=3/5
+completo       fps24b    n=6 aceitas=6 med=98 pior=154 ok150=5/6
+completo       fps25     n=6 aceitas=6 med=161 pior=191 ok150=3/6
+completo       mais3s    n=6 aceitas=6 med=154 pior=170 ok150=3/6
+completo       menos2s5  n=6 aceitas=5 med=122 pior=169 ok150=3/5
+estrito        certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+estrito        fps24     n=6 aceitas=5 med=176 pior=188 ok150=2/5
+estrito        fps24b    n=6 aceitas=6 med=131 pior=180 ok150=4/6
+estrito        fps25     n=6 aceitas=6 med=161 pior=191 ok150=3/6
+estrito        mais3s    n=6 aceitas=6 med=170 pior=218 ok150=1/6
+estrito        menos2s5  n=6 aceitas=5 med=155 pior=175 ok150=2/5
+ev-nada        certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+ev-nada        fps24     n=6 aceitas=5 med=81 pior=115 ok150=5/5
+ev-nada        fps24b    n=6 aceitas=6 med=41 pior=98 ok150=6/6
+ev-nada        fps25     n=6 aceitas=6 med=60 pior=124 ok150=6/6
+ev-nada        mais3s    n=6 aceitas=6 med=57 pior=154 ok150=5/6
+ev-nada        menos2s5  n=6 aceitas=5 med=44 pior=155 ok150=4/5
+novo           certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+novo           fps24     n=6 aceitas=5 med=81 pior=115 ok150=5/5
+novo           fps24b    n=6 aceitas=6 med=41 pior=98 ok150=6/6
+novo           fps25     n=6 aceitas=6 med=60 pior=124 ok150=6/6
+novo           mais3s    n=6 aceitas=6 med=57 pior=154 ok150=5/6
+novo           menos2s5  n=6 aceitas=5 med=44 pior=155 ok150=4/5
+p3             certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+p3             fps24     n=6 aceitas=5 med=81 pior=115 ok150=5/5
+p3             fps24b    n=6 aceitas=6 med=41 pior=98 ok150=6/6
+p3             fps25     n=6 aceitas=6 med=124 pior=191 ok150=4/6
+p3             mais3s    n=6 aceitas=6 med=57 pior=154 ok150=5/6
+p3             menos2s5  n=6 aceitas=5 med=44 pior=155 ok150=4/5
+r12            certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+r12            fps24     n=6 aceitas=5 med=81 pior=115 ok150=5/5
+r12            fps24b    n=6 aceitas=6 med=41 pior=98 ok150=6/6
+r12            fps25     n=6 aceitas=6 med=82 pior=191 ok150=5/6
+r12            mais3s    n=6 aceitas=6 med=57 pior=154 ok150=5/6
+r12            menos2s5  n=6 aceitas=5 med=44 pior=155 ok150=4/5
+s120           certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+s120           fps24     n=6 aceitas=5 med=135 pior=188 ok150=3/5
+s120           fps24b    n=6 aceitas=6 med=98 pior=154 ok150=5/6
+s120           fps25     n=6 aceitas=6 med=161 pior=191 ok150=3/6
+s120           mais3s    n=6 aceitas=6 med=154 pior=170 ok150=3/6
+s120           menos2s5  n=6 aceitas=5 med=122 pior=169 ok150=3/5
+s250           certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+s250           fps24     n=6 aceitas=5 med=135 pior=188 ok150=3/5
+s250           fps24b    n=6 aceitas=6 med=41 pior=131 ok150=6/6
+s250           fps25     n=6 aceitas=6 med=60 pior=124 ok150=6/6
+s250           mais3s    n=6 aceitas=6 med=86 pior=167 ok150=4/6
+s250           menos2s5  n=6 aceitas=5 med=122 pior=169 ok150=3/5
+tight          certa     n=6 aceitas=6 med=nan pior=nan ok150=0/0  CERTAS ESTRAGADAS=0 []
+tight          fps24     n=6 aceitas=5 med=81 pior=115 ok150=5/5
+tight          fps24b    n=6 aceitas=6 med=41 pior=98 ok150=6/6
+tight          fps25     n=6 aceitas=6 med=60 pior=124 ok150=6/6
+tight          mais3s    n=6 aceitas=6 med=57 pior=154 ok150=5/6
+tight          menos2s5  n=6 aceitas=5 med=44 pior=155 ok150=4/5
+confirmacao por hash (1 janela): config caso confirmou/total   (deslocadas e fps: tem de ser 0)
+antigo     certa     1/6
+antigo     fps24     0/6
+antigo     fps24b    0/6
+antigo     fps25     0/6
+antigo     mais3s    0/6
+antigo     menos2s5  0/6
+completo   certa     1/6
+completo   fps24     0/6
+completo   fps24b    0/6
+completo   fps25     0/6
+completo   mais3s    0/6
+completo   menos2s5  0/6
+estrito    certa     1/6
+estrito    fps24     0/6
+estrito    fps24b    0/6
+estrito    fps25     0/6
+estrito    mais3s    0/6
+estrito    menos2s5  0/6
+ev-nada    certa     1/6
+ev-nada    fps24     0/6
+ev-nada    fps24b    0/6
+ev-nada    fps25     0/6
+ev-nada    mais3s    0/6
+ev-nada    menos2s5  0/6
+novo       certa     1/6
+novo       fps24     0/6
+novo       fps24b    0/6
+novo       fps25     0/6
+novo       mais3s    0/6
+novo       menos2s5  0/6
+p3         certa     1/6
+p3         fps24     0/6
+p3         fps24b    0/6
+p3         fps25     0/6
+p3         mais3s    0/6
+p3         menos2s5  0/6
+r12        certa     1/6
+r12        fps24     0/6
+r12        fps24b    0/6
+r12        fps25     0/6
+r12        mais3s    0/6
+r12        menos2s5  0/6
+s120       certa     1/6
+s120       fps24     0/6
+s120       fps24b    0/6
+s120       fps25     0/6
+s120       mais3s    0/6
+s120       menos2s5  0/6
+s250       certa     1/6
+s250       fps24     0/6
+s250       fps24b    0/6
+s250       fps25     0/6
+s250       mais3s    0/6
+s250       menos2s5  0/6
+tight      certa     1/6
+tight      fps24     0/6
+tight      fps24b    0/6
+tight      fps25     0/6
+tight      mais3s    0/6
+tight      menos2s5  0/6
