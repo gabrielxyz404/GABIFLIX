@@ -55,6 +55,10 @@ public final class AudioAligner {
         public double snapResMs = 250;
         /** escolha da escala conhecida por RESÍDUO (rms das janelas) com margem clara sobre a escala 1,0 e as outras; false = regra antiga (alfa mais próximo) */
         public boolean scaleByResidual = true;
+        /** escala conhecida APERTADA: a escala ajustada livre a menos de snapTightAlpha de uma conhecida, com >= snapTightWins janelas e cobertura >= snapTightSpanMs, vale mesmo com resíduo
+         *  acima de snapResMs (o ruído e a deriva da referência passam o limite sozinhos; as portas z/concordância continuam a valer) */
+        public double snapTightAlpha = 6e-4, snapTightSpanMs = 1_500_000;
+        public int snapTightWins = 5;
         /** a escala conhecida só ganha da 1,0 (ou da vizinha) se o rms dela é <= scaleMargin * rms da outra e a diferença é >= scaleMarginMs */
         public double scaleMargin = 0.7, scaleMarginMs = 40;
         /** refinamento fino por INÍCIO DE FALA: depois do ajuste, mede (início de fala do VAD - início da fala da legenda) nas falas que começam depois de silêncio e
@@ -923,6 +927,11 @@ public final class AudioAligner {
                     for (int w = 0; w < W; w++) if (wt[w] > 0) { double e = uU[w] - (ks * sS[w] + kb); q += wt[w] * e * e; mx = Math.max(mx, Math.abs(e)); }
                     rms[s] = Math.sqrt(q / sw2); kbs[s] = kb;
                     cand[s] = mx <= P.snapResMs;
+                    if (!cand[s] && Math.abs(alphaOf(ks) - sa) <= P.snapTightAlpha && ks != 1.0) {
+                        int nw = 0; double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+                        for (int w = 0; w < W; w++) if (wt[w] > 0) { nw++; lo = Math.min(lo, uU[w]); hi = Math.max(hi, uU[w]); }
+                        if (nw >= P.snapTightWins && hi - lo >= P.snapTightSpanMs) cand[s] = true;
+                    }
                     if (cand[s] && (bestIdx < 0 || rms[s] < rms[bestIdx])) bestIdx = s;
                 }
                 if (unitIdx >= 0 && !cand[unitIdx] && Math.abs(sa) <= P.snapAlpha) {   // 1,0 vizinha mas fora do limite de resíduo: ainda serve de referência
