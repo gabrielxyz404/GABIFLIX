@@ -720,8 +720,8 @@ final class AudioSyncCore {
                 o.result = r;
                 Outcome tmp = new Outcome();
                 fill(tmp, r, posMs, currentDelay, P);
-                if (tmp.kind == Outcome.OK && r.accepted) { o.kind = Outcome.OK; o.note = "confirmada por 1 janela: " + tmp.note; o.offsetMs = tmp.offsetMs; o.scale = 1.0; }
-                else o.note = "1 janela não bastou para confirmar (" + tmp.note + ")";
+                if (tmp.kind == Outcome.OK && r.accepted && AudioAligner.confirmOk(r, P)) { o.kind = Outcome.OK; o.note = "confirmada por 1 janela: " + tmp.note; o.offsetMs = tmp.offsetMs; o.scale = 1.0; }
+                else o.note = "1 janela não bastou para confirmar (" + tmp.note + String.format(java.util.Locale.ROOT, ", ncc %.2f", r.nccMean) + ")";
                 return o;
             } catch (Throwable t) {
                 o.kind = Outcome.REFUSED; o.note = "confirmação: " + t;
