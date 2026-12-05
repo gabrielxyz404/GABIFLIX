@@ -1,0 +1,31 @@
+=== antes de abrir filme-progresso (t=7s)
+Tasks: 317 total,   3 running, 314 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2896584K used,   154060K free,    18156K buffers
+ Swap:  2287976K total,   500736K used,  1787240K free,  1598208K cached
+200%cpu  46%user  29%nice  57%sys  14%idle   0%iow   0%irq   4%sirq  50%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  526 system       18  -2  15G 383M 300M S 25.0  12.8   0:15.15 system_server
+ 1455 u0_a131      20   0  14G 200M 143M S 17.8   6.7   0:02.05 com.google.android.gms
+ 1083 u0_a169      10 -10  13G 133M  94M S 14.2   4.4   0:02.13 com.google.android.apps.nexuslauncher
+ 1533 u0_a119      20   0  13G 118M  77M S 10.7   3.9   0:00.56 com.google.android.apps.wellbeing
+ 1407 u0_a131      20   0  14G 249M 192M S  7.1   8.3   0:03.35 com.google.android.gms.persistent
+  392 system       -3 -10  10G 7.7M 6.9M S  7.1   0.2   0:01.89 android.hardware.graphics.composer3-service.ranchu
+ 4459 root         20   0  10G 5.1M 4.1M R  3.5   0.1   0:00.01 top -n 1 -b -m 8
+ 1702 u0_a131      20   0  13G  80M  53M S  3.5   2.6   0:00.33 com.google.process.gservices
+
+anr: 
+
+
+
+=== antes: depois dos Voltar em filme-progresso (t=82s)
+
+anr: 
+
+
+
+=== antes de abrir filme-sem-progresso (t=102s)
+
+anr: 
+
+
+
