@@ -67,6 +67,13 @@ public class RefineBench {
             for (String ps : posS) {
                 long pos = Long.parseLong(ps.trim()) * 1000L;
                 if (pos > dur - 300_000) continue;
+                {   // hash coincidente (confirmação com UMA janela, como AudioSyncCore.runConfirm): a legenda só pode ser dada como certa se confirmOk
+                    long[][] plan = AudioSyncSession.planNear(cues, dur, 3, 90000, pos, 300000);
+                    AudioSyncSession cs = new AudioSyncSession(cues, dur, P);
+                    cs.addWindow(win(plan[0][0], plan[0][1]));
+                    Result cr = cs.solve();
+                    System.out.printf(Locale.ROOT, "CONF %s %s %d confirma=%d aceita=%d inSync=%d ncc=%.2f desl=%s%n", film, c[0], pos / 1000, AudioAligner.confirmOk(cr, P) ? 1 : 0, cr.accepted ? 1 : 0, cr.inSync ? 1 : 0, cr.nccMean, f(cr.rawOffsetMs));
+                }
                 AudioSyncSession.NearStats st = new AudioSyncSession.NearStats();
                 Window[][] used = new Window[1][];
                 long t0 = System.nanoTime();

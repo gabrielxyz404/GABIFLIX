@@ -64,6 +64,8 @@ public final class AudioAligner {
         public double onsetMaxMad = 200, onsetMaxMs = 800, onsetGapMs = 600, onsetSigmaMs = 80, onsetMinContrast = 1.5;
         /** antecedência típica da legenda sobre o início da fala (as legendas aparecem ~0,2-0,4 s antes da fala): descontada do alinhamento exato por início de fala */
         public double onsetLeadMs = 250;
+        /** confirmação por hash com UMA janela: só vale com NCC do pico >= isto (medido no Mac: legenda +3 s aceite como certa com ncc 0,21) */
+        public double confirmMinNcc = 0.40;
         /** mínimo de blocos com fala para tentar */
         /** limiar final de z para ACEITAR o ajuste global (sem partes). Medido: z >= 9 deu 0 falsos aceites em 1823 negativos em todas as configurações; z >= 6 deu 3-9. */
         public double acceptMinZ = 9.0;
@@ -1082,6 +1084,11 @@ public final class AudioAligner {
      * Início de fala: para cada fala da legenda (cue que começa depois de um intervalo de >= onsetGapMs sem legenda) mede onde o VAD vê a fala começar perto do
      * início corrigido da cue (+-1 s, 1.º início de fala depois de >= 250 ms de silêncio mais perto). Devolve {n, mediana (ms; >0 = a fala começa DEPOIS da cue), MAD}.
      */
+    /** a confirmação por 1 janela (legenda do hash, já sincronizada) só vale se aceita, sem correção E com NCC alto (um pico fraco numa só janela engana) */
+    public static boolean confirmOk(Result r, Params P) {
+        return r != null && r.accepted && r.inSync && r.nccMean >= P.confirmMinNcc;
+    }
+
     public static double[] onsetStats(Cue[] cues, Window[] ws, double scale, double offset, Params P) {
         ArrayList<Double> ds = new ArrayList<>();
         int nc = cues.length;
