@@ -322,6 +322,7 @@ final class AudioSyncCore {
             if (!co.ok) { if (!peerCancel) lastCapFail = co.end; return null; }
             log(String.format(Locale.ROOT, "captura %d s +%d s: %.2f s de PCM em %.2f s (%s) leitura=%s | %s", startMs / 1000, lenMs / 1000, co.pcmS, co.wallS, co.end,
                     co.bytes > 0 ? (co.bytes >> 20) + " MB" : "?", co.track));
+            log(String.format(Locale.ROOT, "janela_pcm inicio_s=%d esperado_s=%.2f pcm_s=%.2f excesso_ms=%d", startMs / 1000, lenMs / 1000.0, co.pcmS, Math.round((co.pcmS - lenMs / 1000.0) * 1000)));
             short[] pcm = AudioCap.readWav(wav);
             if (pcm.length < 16000L * (lenMs / 1000) / 3) { lastCapFail = "o áudio veio curto (" + pcm.length / 16000 + " s de " + lenMs / 1000 + " s)"; log("captura curta: " + lastCapFail); return null; }
             long c0 = Debug.threadCpuTimeNanos(), w0 = System.nanoTime();
