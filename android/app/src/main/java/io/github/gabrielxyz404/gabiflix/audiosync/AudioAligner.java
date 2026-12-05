@@ -58,7 +58,7 @@ public final class AudioAligner {
         /** escala conhecida APERTADA: a escala ajustada livre a menos de snapTightAlpha de uma conhecida, com >= snapTightWins janelas e cobertura >= snapTightSpanMs, vale mesmo com resíduo
          *  acima de snapResMs (o ruído e a deriva da referência passam o limite sozinhos; as portas z/concordância continuam a valer) */
         public double snapTightAlpha = 6e-4, snapTightSpanMs = 1_500_000;
-        public int snapTightWins = 5;
+        public int snapTightWins = 99;   // DESLIGADO por omissão: na bancada (6 filmes x 5 variantes) com e sem dá resultados idênticos e na bancada do Mac o fps ficou instável com ele; liga-se com snapTightWins=5 (config 'tight')
         /** a escala conhecida só ganha da 1,0 (ou da vizinha) se o rms dela é <= scaleMargin * rms da outra e a diferença é >= scaleMarginMs */
         public double scaleMargin = 0.7, scaleMarginMs = 40;
         /** refinamento fino por INÍCIO DE FALA: depois do ajuste, mede (início de fala do VAD - início da fala da legenda) nas falas que começam depois de silêncio e
@@ -70,8 +70,8 @@ public final class AudioAligner {
         public double onsetLeadMs = 250;
         /** o refino por inícios só se aplica com evidência: pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms; as janelas com >= 3 inícios
          *  (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
-        public double onsetMinPeak = 4, onsetPeakFrac = 0.35, onsetPeakRatio = 2.0, onsetWinSpreadMs = 120, onsetClampMs = 400;
-        public int onsetMinWins = 2;
+        public double onsetMinPeak = 3, onsetPeakFrac = 0.25, onsetPeakRatio = 0, onsetWinSpreadMs = 250, onsetClampMs = 400;
+        public int onsetMinWins = 1;
         /** confirmação por hash com UMA janela: só vale com NCC do pico >= isto (medido no Mac: legenda +3 s aceite como certa com ncc 0,21) */
         public double confirmMinNcc = 0.40;
         /** mínimo de blocos com fala para tentar */
