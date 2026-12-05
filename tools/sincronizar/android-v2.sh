@@ -46,6 +46,11 @@ cenario() {  # $1 nome, $2 base, $3 video, $4 legendas, $5 espera máxima (s), $
   launchv "$name" "$base" "$video" "$list" --es gfRx 1 --es gfNoReport true --es gfSeekSec 300 --es gfTrace 1 "$@"
   local TF=$(ttff_ep)
   note "$name: 1.º quadro em $TF (lançamento $T_LAUNCH)"
+  # capturas do indicador "a acertar legendas…" (só na versão nova, no 1.º cenário de cada grupo)
+  if [ "$V" = depois ] && [ "$name" = S1-deslocada ]; then
+    for i in $(seq 1 40); do glog | grep -q "AUDIOSYNC começando" && break; sleep 1; done
+    sleep 4; snap "$P-$V-indicador-a-acertar"
+  fi
   local R=0
   for i in $(seq 1 $((maxw / 3))); do
     R=$(glog | grep -E "$RES_RE" | head -1 | awk '{print $1}'); [ -n "$R" ] && break; R=0; sleep 3
@@ -63,6 +68,12 @@ cenario() {  # $1 nome, $2 base, $3 video, $4 legendas, $5 espera máxima (s), $
   echo "$name perfil=$P versao=$V t_resultado_s=$TP $ORI mexeu=$MEX $PERD | final: $ER | desde_o_inicio: $ER0" | tee -a $OUT/tabela.txt $OUT/conferencia.txt
   if [ "$touch" = 0 ] && [ "$MEX" != 0 ]; then note "FALHA: $name mexeu numa legenda certa"; echo "certa_mexida_$name=1" >> $OUT/conferencia.txt; [ "$V" = depois ] && FAIL=1; fi
   snap "$P-$V-$name"
+  if [ "$V" = depois ] && [ "$name" = S1-deslocada ]; then   # ajuste manual de ±0,1 s guardado por título: abre o painel, +0,1 s duas vezes e captura
+    RX painel 1; sleep 2; snap "$P-$V-painel-legendas"
+    RX delay 100; sleep 1; snap "$P-$V-ajuste-mais-0,1s"
+    RX delay 200; sleep 1; snap "$P-$V-ajuste-mais-0,2s"
+    glog | grep -E "atraso|SUBDELAY|ajuste" | tail -5 >> $OUT/passos.txt
+  fi
   [ -n "$(adb shell pidof $PKG | tr -d '\r')" ] || { note "FALHA: app morreu em $name"; FAIL=1; }
 }
 
