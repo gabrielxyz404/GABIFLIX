@@ -67,7 +67,7 @@ public class MotorAutoTest {
         assertEquals("outro filme nunca é aceito", Decision.REFUSED, rows.get(0).decision.kind);
         assertEquals(Decision.REFUSED, rows.get(2).decision.kind);
         assertEquals(Decision.FIX, rows.get(1).decision.kind);
-        assertEquals(-3000, rows.get(1).decision.targetDelay, 60);
+        assertEquals(-3000 - P.onsetLeadMs, rows.get(1).decision.targetDelay, 100);   // áudio sintético sem antecedência: o refino desconta onsetLeadMs
         assertEquals(Decision.FIX, rows.get(3).decision.kind);
         // as duas confirmadas passam nas portas: PT-PT antes de PT-BR (só desempata entre aceitas)
         assertEquals(3, CandidateScan.best(rows).cand.id);
