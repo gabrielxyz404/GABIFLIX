@@ -1,0 +1,30 @@
+1796468502.492487 arranque: play()
+1796468502.496072 AUDIOSYNC pronto (sem limite de dados; automático=true, começa 25 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 1200 s; salto grande = 600 s)
+1796468502.511266 hash=0ae5722fed7d7329 tamanho=62587472 arquivo=film.mkv
+1796468502.553616 Vídeo identificado ✓; addon: 3 itens, PT=3, referências=0, hash igual=1
+1796468503.5542378 AUDIOSYNC estado: st=- executando=false faixa=-1 atraso=0 tempo=0
+  referência = PT do hash #0
+1796468507.772454 primeiro quadro: tempo=900269 ms
+  #1 fim=5409053ms hash=false corrigida=false nota=0.0220
+  #2 fim=5409053ms hash=false corrigida=false nota=0.0320
+1796468509.73052 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=true corrigida=false; 3 no menu
+1796468510.572113 AUDIOSYNC legenda ativa: 22fed7d7329|http://127.0.0.1:11470/certa.srt#raw (nova nesta sessão)
+1796468510.5723991 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=22fed7d7329|http://127.0.0.1:11470/certa.srt#raw decisão=avaliar (espera 25 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+1796468524.549236 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=917013
+1796468536.5366201 AUDIOSYNC GATILHO motivo=início legenda=22fed7d7329|http://127.0.0.1:11470/certa.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+1796468536.5372438 AUDIOSYNC antes da análise: saúde da reprodução: amostras=28 paradas=0 razão_mínima=0.78 carregando=1 quadros_perdidos=? maior_intervalo_do_ciclo=1184 ms
+1796468536.537517 AUDIOSYNC começando: posição 929 s, duração 5400 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1796468536.6653562 AUDIOSYNC rede: primeiro byte 2 ms, 13671 KB/s, arquivo 59 MB, janelas de 90 s (prazo 285 s)
+1796468538.1126451 AUDIOSYNC captura 935 s +90 s: 90.08 s de PCM em 0.63 s (fim) primeiro_dado=0.1 s
+1796468540.664137 AUDIOSYNC captura 1260 s +90 s: 90.16 s de PCM em 0.31 s (fim) primeiro_dado=0.1 s
+1796468543.087473 AUDIOSYNC captura 1510 s +90 s: 90.16 s de PCM em 0.26 s (fim) primeiro_dado=0.1 s
+1796468544.376267 AUDIOSYNC janelas usadas: 935s,1260s,1510s | etapa 1 aceita=true | sem tempo=false | falhas=0
+1796468544.377101 AUDIOSYNC resultado: aceita z=12.0 janelas=3/3 escala=1.00000 deslocamento=426 ms | vad=silero janelas=3 captura=3622 ms vad=2272 ms (cpu 2177) solve=0 ms (cpu 730) cpu_thread=2942 ms total=7752 ms leitura_estimada=2 MB rss=90->115 MB rede: t
+1796468544.377763 AUDIOSYNC saúde da reprodução: amostras=7 paradas=0 razão_mínima=0.83 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1052 ms
+1796468544.378574 AUDIOSYNC a legenda já estava certa (deslocamento medido 426 ms): não mexi (resultado confiante: não será reverificado)
+1796468544.3791761 AVISO na tela: Legenda confirmada pelo áudio
+1796468544.3797421 AUDIOSYNC RESULTADO t_play_ms=36589 espera_ms=28750 origem=audio tipo=ok decisao=ja_certa: nao_mexeu
+1796468544.380062 AUDIOSYNC ANALISE
+1796468545.551293 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=0 tempo=938106
+1796468565.571265 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=0 tempo=958138
+1796468586.560847 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=0 tempo=979138
