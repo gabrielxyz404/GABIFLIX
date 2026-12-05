@@ -131,7 +131,7 @@ final class AudioSyncCore {
             CandidateScan.Row r = null;
             if (ws.length > 3) {
                 ArrayList<Window> near = new ArrayList<>();
-                for (Window w : ws) if (w.startMs >= nowMs && w.startMs <= nowMs + NEAR_GAP_MS + 2L * WIN_MS) near.add(w);
+                for (Window w : ws) if (w.startMs >= nowMs && w.startMs <= nowMs + 3L * NEAR_GAP_MS + WIN_MS) near.add(w);
                 if (near.size() >= 2 && near.size() < ws.length) {
                     CandidateScan.Row rn = CandidateScan.score(c, near.toArray(new Window[0]), durMs, nowMs, 0, P);
                     if (rn.decision != null && (rn.decision.kind == Decision.FIX || rn.decision.kind == Decision.OK)) r = rn;
