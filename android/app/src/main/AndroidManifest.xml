@@ -73,7 +73,7 @@
 
         <!-- teste de legendas (modo escondido nas Definições): ecrã nativo (telemóvel e TV) e serviço em segundo plano. Exportado só para os testes automáticos da TV (adb sem root):
              o arranque automático só vale com o servidor falso do emulador (10.0.2.2); de outra app, só abre o ecrã (ou cancela) -->
-        <activity android:name=".SubTestActivity" android:exported="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        <activity android:name=".SubTestActivity" android:exported="true" android:launchMode="singleTop" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
         <service android:name=".SubTestService" android:exported="false" android:foregroundServiceType="dataSync" />
 
