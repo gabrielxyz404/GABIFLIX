@@ -439,6 +439,7 @@ final class AudioSyncCore {
      * Conferência de uma legenda que já vem com referência fiável (casa com o hash do arquivo): UMA janela de áudio, sem decidir nada novo. KEEP (o modelo atual explica o áudio)
      * quer dizer "está certa": não se mexe em nada. Qualquer outra resposta devolve explained = false e a análise normal corre (a janela fica em cache).
      */
+    static let confirmNccMin = 0.40
     func confirmOne(url: URL, subText: String?, durMs: Int, nowMs: Int, delayMs: Int, budgetMs: Int) -> Check {
         runLock.lock()
         defer { runLock.unlock() }
@@ -470,7 +471,8 @@ final class AudioSyncCore {
         cur.offsetMs = Double(delayMs)
         let ro = AudioRecheck.check(cues, [win], cur, nowMs, durMs, false, nil, AudioAligner.Params(), AudioRecheck.Params())
         ck.out = ro
-        ck.explained = ro.verdict == .keep && ro.reason == "ok"
+        // uma só janela confirma com folga: com fala densa uma legenda deslocada 3 s ainda dá ncc ~0.2, e confirmá-la estragava o que o hash prometia
+        ck.explained = ro.verdict == .keep && ro.reason == "ok" && ro.nccAtCurrent >= AudioSyncCore.confirmNccMin
         ck.kind = .ok
         ck.note = "\(ro.verdict) (\(ro.reason)) " + String(format: "ncc=%.2f z=%.1f", ro.nccAtCurrent, ro.z)
         return ck

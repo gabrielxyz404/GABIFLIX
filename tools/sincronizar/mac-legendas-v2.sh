@@ -100,6 +100,7 @@ fi
 ELAPSED=$(( $(date +%s) - T0 ))
 [ $ELAPSED -lt $OBS ] && sleep $(( OBS - ELAPSED ))
 cmd "state" 0.5
+TFIM=$(date +%s)   # a medição acaba aqui: o ajuste manual de teste a seguir (delay 100 / delay 0) mexe no atraso de propósito
 if [ "$CEN" = "desloc" ]; then
   shot "$CEN-3-depois" 0.3
   cmd "sync" 1.5; shot "$CEN-4-ajuste-manual" 0.5
@@ -108,7 +109,7 @@ fi
 cp "$LOG" "$OUT/log-$CEN.txt" 2>/dev/null
 cp "$CERTA" "$OUT/certa.srt" 2>/dev/null   # a verdade-de-campo fica junto do registo: dá para refazer a medição sem refazer o teste
 grep -E "AUDIOSYNC|AVISO na tela|primeiro quadro|arranque|hash" "$LOG" | cut -c1-260 > "$OUT/motor-$CEN.txt" 2>/dev/null
-python3 "$HERE/precisao.py" "$LOG" "$CERTA" --nome "$CEN" --json "$OUT/medida-$CEN.json" | tee -a "$OUT/conferencia.txt"
+python3 "$HERE/precisao.py" "$LOG" "$CERTA" --nome "$CEN" --so-ate "$TFIM" --json "$OUT/medida-$CEN.json" | tee -a "$OUT/conferencia.txt"
 if kill -0 "$PID" 2>/dev/null; then note "app vivo"; else note "FALHA: o app morreu"; FAIL=1; fi
 pkill -x FramePlay 2>/dev/null; sleep 2
 NC=$(ls ~/Library/Logs/DiagnosticReports/FramePlay* 2>/dev/null | wc -l | tr -d ' ')
