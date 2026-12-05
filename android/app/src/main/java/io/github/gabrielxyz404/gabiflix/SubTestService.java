@@ -131,7 +131,8 @@ public class SubTestService extends Service {
                     File x = new File(getExternalFilesDir(null), "subtest"); x.mkdirs();
                     Files.copy(jsonFile(this).toPath(), new File(x, "resultados.json").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                     Files.copy(summaryFile(this).toPath(), new File(x, "resumo.txt").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                } catch (Throwable ignored) {}
+                } catch (Throwable t2) { android.util.Log.w("GabiFlixPlayer", "SubTest copia para o adb falhou: " + t2); }
+                android.util.Log.i("GabiFlixPlayer", "SubTest fim cancelado=" + st.cancelled);
             }
             if (measure != null) { measure.clearCache(); }
             notify(notification("Teste de legendas concluído · " + SubTestReport.bytes(st.bytesLight + st.bytesAudio), false));
