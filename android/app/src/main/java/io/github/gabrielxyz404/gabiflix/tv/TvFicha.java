@@ -1,0 +1,118 @@
+package io.github.gabrielxyz404.gabiflix.tv;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/** As regras (sem ecrã) da ficha do título na TV: textos da linha de informação, etiquetas de qualidade tiradas das fontes e o texto do botão principal. */
+final class TvFicha {
+    private TvFicha() {}
+
+    /** "169 min" -> "2h 49min"; "98" -> "1h 38min"; "45 min" -> "45 min"; o que não tiver número fica como veio */
+    static String runtime(String raw) {
+        if (raw == null) return "";
+        String r = raw.trim();
+        if (r.isEmpty()) return "";
+        int i = 0;
+        while (i < r.length() && !Character.isDigit(r.charAt(i))) i++;
+        int j = i;
+        while (j < r.length() && Character.isDigit(r.charAt(j))) j++;
+        if (j == i || j - i > 4) return r;
+        int min = Integer.parseInt(r.substring(i, j));
+        if (min <= 0) return r;
+        if (r.contains("h") && j < r.length() && r.charAt(j) == 'h') return r;   // já vem como "1h 38min"
+        if (min < 60) return min + " min";
+        int h = min / 60, m = min % 60;
+        return m == 0 ? h + "h" : h + "h " + m + "min";
+    }
+
+    /** os primeiros {@code max} géneros, separados por vírgula */
+    static String genres(JSONArray g, int max) { return join(g, max); }
+
+    /** os primeiros {@code max} nomes do elenco, separados por vírgula */
+    static String cast(JSONArray c, int max) { return join(c, max); }
+
+    private static String join(JSONArray a, int max) {
+        if (a == null) return "";
+        StringBuilder b = new StringBuilder();
+        int n = 0;
+        for (int i = 0; i < a.length() && n < max; i++) {
+            String s = a.optString(i, "").trim();
+            if (s.isEmpty()) continue;
+            if (n++ > 0) b.append(", ");
+            b.append(s);
+        }
+        return b.toString();
+    }
+
+    /** o primeiro género (para a fila Semelhantes); vazio se não há */
+    static String firstGenre(JSONObject meta) {
+        JSONArray g = meta == null ? null : meta.optJSONArray("genres");
+        if (g == null) return "";
+        for (int i = 0; i < g.length(); i++) {
+            String s = g.optString(i, "").trim();
+            if (!s.isEmpty()) return s;
+        }
+        return "";
+    }
+
+    private static final Pattern Q4K = Pattern.compile("(?<![a-z0-9])(2160p|4k|uhd)(?![a-z0-9])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern A51 = Pattern.compile("(?<![0-9.])[57][. ]1(?![0-9])|atmos|truehd|dd\\+?[ ._-]?[57][. ]1|ddp[ ._-]?[57][. ]1|e-?ac-?3", Pattern.CASE_INSENSITIVE);
+
+    /** etiquetas de qualidade da ficha, na ordem "4K", "HDR", "5.1", só as que alguma das fontes já carregadas tem (nada vem escrito à mão) */
+    static List<String> badges(List<Stremio.Source> sources) {
+        boolean k4 = false, hdr = false, a51 = false;
+        if (sources != null) for (Stremio.Source s : sources) {
+            if (s == null) continue;
+            String name = s.name == null ? "" : s.name, title = s.title == null ? "" : s.title;
+            String all = name + " " + title;
+            if (!k4 && Q4K.matcher(all).find()) k4 = true;
+            if (!hdr && !SourceHdr.detect(name, title).isEmpty()) hdr = true;
+            if (!a51 && A51.matcher(all).find()) a51 = true;
+            if (k4 && hdr && a51) break;
+        }
+        List<String> out = new ArrayList<>();
+        if (k4) out.add("4K");
+        if (hdr) out.add("HDR");
+        if (a51) out.add("5.1");
+        return out;
+    }
+
+    /** minutos que faltam (arredondados para cima, pelo menos 1); 0 se não se sabe a duração */
+    static int remainingMin(long offsetMs, long durationMs) {
+        if (durationMs <= 0 || offsetMs <= 0) return 0;
+        long left = Math.max(0, durationMs - offsetMs);
+        return (int) Math.max(1, (left + 59999) / 60000);
+    }
+
+    /** a parte já vista (0..1); 0 se não se sabe a duração */
+    static float fraction(long offsetMs, long durationMs) {
+        if (durationMs <= 0 || offsetMs <= 0) return 0f;
+        return (float) Math.max(0.0, Math.min(1.0, offsetMs / (double) durationMs));
+    }
+
+    /**
+     * Texto do botão principal: "Ver" (sem progresso), "Continuar" ou "Continuar · 37 min" (minutos que faltam). Nas séries leva o episódio:
+     * "Ver · T1 E1", "Continuar · T2 E5 · 37 min".
+     */
+    static String playLabel(boolean resume, int remainMin, String episode) {
+        StringBuilder b = new StringBuilder(resume ? "Continuar" : "Ver");
+        if (episode != null && !episode.isEmpty()) b.append(" · ").append(episode);
+        if (resume && remainMin > 0) b.append(" · ").append(remainMin).append(" min");
+        return b.toString();
+    }
+
+    /** "T2 E5" (ou "Especial E3") */
+    static String episodeTag(int season, int episode) {
+        return (season == 0 ? "Especial" : "T" + season) + " E" + episode;
+    }
+
+    /** nome do serviço em maiúsculas para "NETFLIX APRESENTA" */
+    static String presents(String serviceName) {
+        return serviceName == null || serviceName.isEmpty() ? "" : serviceName.toUpperCase(Locale.ROOT) + " APRESENTA";
+    }
+}

@@ -3,21 +3,39 @@ package io.github.gabrielxyz404.gabiflix.tv;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
+import android.text.Layout;
+import android.text.SpannableStringBuilder;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.PathParser;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.json.JSONArray;
@@ -25,191 +43,311 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.TreeMap;
 
 /**
- * Página do título, no estilo da Netflix: a imagem cobre o fundo, o nome (ou o logo), as informações e uma lista de botões.
- * Filme: "Assistir" escolhe a fonte. Série: "Temporada 1: E1" (ou onde parou) e "Episódios" abre temporadas e episódios.
+ * Ficha do filme ou da série na TV, no desenho "A3+ · Versão 3 · Faixa inferior": a imagem do título em cima (sem trailer por trás), o bloco centrado em baixo
+ * ("SERVIÇO APRESENTA", título, informações, sinopse e elenco), a faixa de vidro com os botões (Continuar/Ver, Mais Tarde, Trailer, Visto) e, por baixo,
+ * "Semelhantes". Ao carregar para baixo a vista sobe: filme mostra a fila Semelhantes; série mostra primeiro temporada + episódios e depois Semelhantes.
+ *
+ * Fluidez (Fire TV fraco): tudo o que é pesado (rede, leitura de JSON, regras das etiquetas) corre fora da thread da tela; as imagens são pedidas no tamanho
+ * em que se veem; os fundos são vistas estáticas; as animações são só translação e transparência com camada de hardware durante o movimento; o foco é
+ * desenhado pelo estado da vista (instantâneo), sem animar.
  */
 public class TvDetailActivity extends TvBase {
 
-    private JSONObject meta;
-    private TextView title, info, desc, playBtn, episodesBtn, trailerBtn, listBtn, removeBtn, status;
-    private ImageView backdrop, logo;
-    private TextView where;
-    private LinearLayout col;   // os botões da página (ficam fora do alcance do controle enquanto o painel de episódios está aberto)
-    private final TreeMap<Integer, List<JSONObject>> seasons = new TreeMap<>();
-    private boolean full, autoDone, faded;
+    private static final int Z_NONE = 0, Z_BAR = 1, Z_CHIPS = 2, Z_EPS = 3, Z_SIM = 4;
+    private static final DecelerateInterpolator DECEL = new DecelerateInterpolator();
 
-    // painel dos episódios (escondido até carregar em "Episódios")
-    private FrameLayout panel;
-    private LinearLayout seasonsCol;
-    private RecyclerView episodes;
+    private JSONObject meta;
+    private float S = 1f;                       // escala do desenho (1920x1080) para o ecrã
+    private boolean full, autoDone, faded;
+    private String serviceId;                   // serviço de onde se veio (ou onde o título está); null = nenhum
+
+    // fundo e primeira página
+    private ImageView backdrop;
+    private Shade glow;
+    private View scrim;
+    private FrameLayout pageA;
+    private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
+    private LinearLayout metaRow, badgeBox, hint, bar;
+    private Act playBtn, listBtn, trailerBtn, seenBtn;
+    private String badgeSig = "";
+
+    // segunda página: temporadas e episódios (séries) e Semelhantes
+    private FrameLayout lower;
+    private LinearLayout epBlock, simBlock, chipsRow;
+    private RecyclerView episodes, simList;
     private final EpisodeAdapter epAdapter = new EpisodeAdapter();
-    private int season = -1;
+    private PosterAdapter simAdapter;
+    private final TreeMap<Integer, List<JSONObject>> seasons = new TreeMap<>();
+    private int season = -1, lastEp, lastSim;
+    private boolean lowerOpen, lowerReady, simRequested, simReady;
+    private List<JSONObject> similarList;
+    private View lastBar;
+
+    // etiquetas de qualidade (tiradas das fontes já carregadas)
+    private boolean badgeBusy;
+    private List<Stremio.Source> badgeLatest;
+    private String badgeKey = "";
+
+    private void say(String t) { status.setText(t); status.setVisibility(t == null || t.isEmpty() ? View.GONE : View.VISIBLE); }
+
+    private int u(float v) { return Math.round(v * S); }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         try { meta = new JSONObject(getIntent().getStringExtra("meta")); } catch (Exception e) { finish(); return; }
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
 
         FrameLayout root = new FrameLayout(this);
+        ViewGroup.LayoutParams match = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         backdrop = new ImageView(this);
         backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        root.addView(backdrop, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        View shade = new View(this);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF0000000, 0xB3000000, 0x26000000, 0x00000000}));
-        root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        View bottom = new View(this);
-        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
-        root.addView(bottom, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 220), Gravity.BOTTOM));
-
-        col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_VERTICAL);
-        col.setPadding(Ui.dp(this, 48), Ui.dp(this, 30), 0, Ui.dp(this, 30));
-
-        // onde está disponível (como no celular): nome do serviço na cor dele, em cima do título
-        where = Ui.text(this, "", 20, true, Ui.TEXT);
-        TvHomeActivity.outfit(where, 800);
-        where.setLetterSpacing(0.04f);
-
-        logo = new ImageView(this);
-        logo.setAdjustViewBounds(true);
-        logo.setScaleType(ImageView.ScaleType.FIT_START);
-        logo.setVisibility(View.GONE);
-        col.addView(logo, new LinearLayout.LayoutParams(Ui.dp(this, 440), Ui.dp(this, 110)));
-        title = Ui.text(this, meta.optString("name"), 39, false, Ui.TEXT);
-        TvHomeActivity.outfit(title, 600);
-        title.setMaxLines(2);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(title, new LinearLayout.LayoutParams(Ui.dp(this, 560), ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(Ui.space(this, 1, 12));
-        info = Ui.text(this, "", 15, true, 0xD9FFFFFF);
-        col.addView(info);
-        col.addView(Ui.space(this, 1, 12));
-        desc = Ui.text(this, "", 15, false, 0xE6FFFFFF);
-        desc.setLineSpacing(0, 1.25f);
-        desc.setMaxLines(4);
-        desc.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(desc, new LinearLayout.LayoutParams(Ui.dp(this, 540), ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(Ui.space(this, 1, 22));
-
-        playBtn = pill("▶   Ver");
-        playBtn.setOnClickListener(v -> playMain());
-        col.addView(playBtn, new LinearLayout.LayoutParams(Ui.dp(this, 380), ViewGroup.LayoutParams.WRAP_CONTENT));
-        col.addView(Ui.space(this, 1, 6));
-        episodesBtn = item("☰   Episódios");
-        episodesBtn.setOnClickListener(v -> openPanel());
-        episodesBtn.setVisibility(View.GONE);
-        col.addView(episodesBtn, itemLp());
-        trailerBtn = item("▷   Trailer");
-        trailerBtn.setOnClickListener(v -> openTrailer());
-        trailerBtn.setVisibility(View.GONE);   // só aparece se o título tiver trailer (chega com o meta completo)
-        col.addView(trailerBtn, itemLp());
-        listBtn = item("+   Mais Tarde");
-        listBtn.setOnClickListener(v -> toggleList());
-        col.addView(listBtn, itemLp());
-        removeBtn = item("✕   Remover do Continuar a ver");
-        removeBtn.setOnClickListener(v -> removeFromContinue());
-        removeBtn.setVisibility(View.GONE);
-        col.addView(removeBtn, itemLp());
-        status = Ui.text(this, "", 14, false, Ui.MUTED);
-        status.setPadding(Ui.dp(this, 4), Ui.dp(this, 10), 0, 0);
-        col.addView(status);
-
-        root.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        // serviço(s) no topo da página, canto esquerdo
-        FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        wl.setMargins(Ui.dp(this, 48), Ui.dp(this, 28), 0, 0);
-        root.addView(where, wl);
-        root.addView(buildPanel(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        backdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        root.addView(backdrop, match);
+        root.addView(new Shade(this, Shade.VIGNETTE), new FrameLayout.LayoutParams(match));
+        root.addView(new Shade(this, Shade.BOTTOM), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(600), Gravity.BOTTOM));
+        glow = new Shade(this, Shade.GLOW);
+        glow.setAlpha(0f);
+        FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(u(1200), u(600), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        gl.topMargin = u(350);
+        root.addView(glow, gl);
+        scrim = new View(this);
+        scrim.setBackgroundColor(0xFF000000);
+        scrim.setAlpha(0f);
+        root.addView(scrim, new FrameLayout.LayoutParams(match));
+        pageA = buildPageA();
+        root.addView(pageA, new FrameLayout.LayoutParams(match));
+        root.addView(buildLower(), new FrameLayout.LayoutParams(match));
         setContentView(root);
+
+        applyTitle(meta.optString("name"));
         backdropImage();
         focusLater(playBtn);
+        updateButtons();
         load();
         loadWhere();
     }
 
     /** o fundo no tamanho do ecrã (nunca descodificado maior do que se vê) */
     private void backdropImage() {
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        Ui.imageSized(backdrop, meta.optString("background", ""), dm.widthPixels, dm.heightPixels, "backdrop");
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        Ui.imageSized(backdrop, TvImages.backdropUrl(meta), dm.widthPixels, dm.heightPixels, "backdrop");
     }
 
-    // ---------- botões no estilo da Netflix ----------
+    // ---------- construção da primeira página ----------
 
-    /** botão principal: branco */
-    private TextView pill(String label) {
-        TextView t = Ui.text(this, label, 18, false, 0xFF000000);
-        TvHomeActivity.outfit(t, 600);
-        t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setPadding(Ui.dp(this, 26), Ui.dp(this, 13), Ui.dp(this, 26), Ui.dp(this, 13));
-        StateListDrawable s = new StateListDrawable();
-        GradientDrawable on = Ui.round(0xFFFFFFFF, Ui.dp(this, 28));
-        on.setStroke(Ui.dp(this, 3), 0xFFFFFFFF);
-        s.addState(new int[]{android.R.attr.state_focused}, on);
-        s.addState(new int[]{}, Ui.round(0x33FFFFFF, Ui.dp(this, 28))); // sem seleção: cinza transparente
-        t.setBackground(s);
-        t.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF000000, 0xFFFFFFFF}));
-        t.setFocusable(true);
-        t.setClickable(true);
+    private TextView tx(String s, float designPx, int color, int weight) {
+        TextView t = Ui.text(this, s, 12, false, color);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, designPx * S);
+        TvHomeActivity.outfit(t, weight);
         return t;
     }
 
-    /** botões de baixo: só texto; selecionado fica com fundo branco */
-    private TextView item(String label) {
-        TextView t = Ui.text(this, label, 17, false, Ui.TEXT);
-        TvHomeActivity.outfit(t, 500);
-        t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setPadding(Ui.dp(this, 26), Ui.dp(this, 11), Ui.dp(this, 26), Ui.dp(this, 11));
-        StateListDrawable s = new StateListDrawable();
-        s.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFFFFFFF, Ui.dp(this, 28)));
-        s.addState(new int[]{}, Ui.round(0x00000000, Ui.dp(this, 28)));
-        t.setBackground(s);
-        t.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF000000, 0xFFFFFFFF}));
-        t.setFocusable(true);
-        t.setClickable(true);
-        return t;
+    private FrameLayout buildPageA() {
+        FrameLayout a = new FrameLayout(this);
+
+        // bloco centrado, ancorado em baixo (250 acima do fundo)
+        LinearLayout section = new LinearLayout(this);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setGravity(Gravity.CENTER_HORIZONTAL);
+        presents = tx("", 19, 0xFFE7C07A, 700);
+        presents.setLetterSpacing(0.21f);
+        presents.setVisibility(View.GONE);
+        section.addView(presents, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        title = tx("", 136, 0xFFF4F4F6, 800);
+        title.setGravity(Gravity.CENTER);
+        title.setLetterSpacing(-0.03f);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(u(1560), ViewGroup.LayoutParams.WRAP_CONTENT);
+        tl.topMargin = u(14);
+        section.addView(title, tl);
+
+        metaRow = new LinearLayout(this);
+        metaRow.setOrientation(LinearLayout.HORIZONTAL);
+        metaRow.setGravity(Gravity.CENTER_VERTICAL);
+        metaText = tx("", 22, 0xFFC4C4CC, 500);
+        metaRow.addView(metaText);
+        imdbBadge = tx("IMDb", 17, 0xFF0B0B0F, 800);
+        imdbBadge.setPadding(u(9), u(3), u(9), u(3));
+        imdbBadge.setBackground(Ui.round(0xFFF5C518, u(6)));
+        imdbBadge.setVisibility(View.GONE);
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        il.leftMargin = u(10);
+        metaRow.addView(imdbBadge, il);
+        imdbVal = tx("", 22, 0xFFF4F4F6, 600);
+        imdbVal.setVisibility(View.GONE);
+        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vl.leftMargin = u(10);
+        metaRow.addView(imdbVal, vl);
+        badgeBox = new LinearLayout(this);
+        badgeBox.setOrientation(LinearLayout.HORIZONTAL);
+        metaRow.addView(badgeBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ml.topMargin = u(14);
+        section.addView(metaRow, ml);
+
+        desc = tx("", 22, 0xFFD4D4DA, 400);
+        desc.setGravity(Gravity.CENTER);
+        desc.setLineSpacing(0, 1.3f);
+        desc.setMaxLines(3);
+        desc.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT);
+        dl.topMargin = u(14);
+        section.addView(desc, dl);
+
+        status = tx("", 18, 0xFFA1A1AA, 500);
+        status.setGravity(Gravity.CENTER);
+        status.setVisibility(View.GONE);
+        section.addView(status, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        sl.bottomMargin = u(250);
+        a.addView(section, sl);
+
+        // faixa de vidro com os botões
+        bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(u(12), u(12), u(12), u(12));
+        GradientDrawable glass = Ui.round(0x14FFFFFF, u(52));
+        glass.setStroke(Math.max(1, u(1)), 0x26FFFFFF);
+        bar.setBackground(glass);
+        playBtn = act("Ver", "M7 4l13 8-13 8z");
+        playBtn.setOnClickListener(v -> playMain());
+        playBtn.setOnLongClickListener(v -> removeFromContinue());
+        listBtn = act("Mais Tarde", "M12 5v14M5 12h14");
+        listBtn.setOnClickListener(v -> toggleList());
+        trailerBtn = act("Trailer", "M4 6h16v12H4zM10 9.5v5l4-2.5z");
+        trailerBtn.setOnClickListener(v -> openTrailer());
+        trailerBtn.setVisibility(View.GONE);   // só aparece se o título tiver trailer (chega com o meta completo)
+        seenBtn = act("Visto", "M5 12.5l4.5 4.5L19 7.5");
+        seenBtn.setOnClickListener(v -> toggleSeen());
+        for (Act x : new Act[]{playBtn, listBtn, trailerBtn, seenBtn}) {
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(76));
+            bl.leftMargin = x == playBtn ? 0 : u(10);
+            bar.addView(x, bl);
+        }
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        barLp.bottomMargin = u(100);
+        a.addView(bar, barLp);
+
+        // dica "Semelhantes ⌄"
+        hint = new LinearLayout(this);
+        hint.setOrientation(LinearLayout.VERTICAL);
+        hint.setGravity(Gravity.CENTER_HORIZONTAL);
+        hintText = tx("Semelhantes", 17, 0xFF8A8A96, 500);
+        hint.addView(hintText);
+        hint.addView(new Chev(this, u(22)), new LinearLayout.LayoutParams(u(22), u(22)));
+        hint.setVisibility(View.GONE);
+        FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        hl.bottomMargin = u(26);
+        a.addView(hint, hl);
+        return a;
     }
 
-    private LinearLayout.LayoutParams itemLp() {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 380), ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 4);
-        return lp;
+    private Act act(String label, String path) {
+        Act x = new Act(this, S, path, 0xFFE50914);
+        x.setText(label);
+        x.setTextSize(TypedValue.COMPLEX_UNIT_PX, 23 * S);
+        TvHomeActivity.outfit(x, 700);
+        return x;
+    }
+
+    // ---------- construção da segunda página ----------
+
+    private View buildLower() {
+        lower = new FrameLayout(this);
+        lower.setVisibility(View.GONE);
+        lower.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+
+        // temporadas e episódios (só séries)
+        epBlock = new LinearLayout(this);
+        epBlock.setOrientation(LinearLayout.VERTICAL);
+        epBlock.setVisibility(View.GONE);
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        chipsRow = new LinearLayout(this);
+        chipsRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipsRow.setPadding(u(96), u(6), u(96), u(6));
+        hs.addView(chipsRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        epBlock.addView(hs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        episodes = PosterAdapter.list(this);
+        PosterAdapter.Linear elm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
+        elm.smooth = true;
+        episodes.setLayoutManager(elm);
+        episodes.setPadding(u(88), u(8), u(88), u(8));
+        episodes.setItemViewCacheSize(4);
+        PosterAdapter.armExtra(episodes, elm, u(380));
+        episodes.setAdapter(epAdapter);
+        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 90)));
+        col.addView(epBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Semelhantes
+        simBlock = new LinearLayout(this);
+        simBlock.setOrientation(LinearLayout.VERTICAL);
+        simBlock.setVisibility(View.GONE);
+        TextView st = tx("Semelhantes", 30, 0xFFF4F4F6, 700);
+        st.setPadding(u(96), u(10), 0, u(2));
+        simBlock.addView(st);
+        simList = PosterAdapter.list(this);
+        PosterAdapter.Linear slm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
+        slm.smooth = true;
+        simList.setLayoutManager(slm);
+        simList.setPadding(u(89), 0, u(89), 0);
+        simAdapter = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
+        simAdapter.onFocusItem = (item, pos, has) -> { if (has) lastSim = pos; };
+        simList.setAdapter(simAdapter);
+        simBlock.addView(simList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, Ui.POSTER_H + 30)));
+        col.addView(simBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        cl.bottomMargin = u(40);
+        lower.addView(col, cl);
+        return lower;
     }
 
     // ---------- em que serviço está ----------
 
-    private static final String[][] SVC = {
-            {"netflix", "Netflix", "#e50914"}, {"disney", "Disney+", "#3aa3ff"}, {"prime", "Prime Video", "#1ba8e0"},
-            {"hbo", "HBO Max", "#a36bff"}, {"appletv", "Apple TV+", "#f5f5f7"}, {"paramount", "Paramount+", "#2f7dff"},
-            {"globoplay", "Globoplay", "#c8d23a"}, {"clarovideo", "Claro Video", "#ff2a2a"}};
+    private static boolean validService(String id) {
+        if (id == null) return false;
+        for (Services.Service s : Services.ALL) if (s.id.equals(id)) return true;
+        return false;
+    }
+
+    private void applyService(String id) {
+        if (!validService(id)) return;
+        serviceId = id;
+        presents.setText(TvFicha.presents(Services.find(id).name));
+        presents.setVisibility(View.VISIBLE);
+        fadeIn(presents);
+        glow.setColor((TvHomeActivity.look(id)[0] & 0x00FFFFFF) | 0x3A000000);
+        glow.animate().alpha(1f).setDuration(260).start();
+    }
 
     private void loadWhere() {
+        // veio de uma página de serviço: é esse; senão procura em que serviços o título está (sem serviço: nada, e sem brilho)
+        String from = getIntent().getStringExtra("service");
+        if (validService(from)) { applyService(from); return; }
         final String id = meta.optString("id");
-        // os 8 arquivos de códigos (um por serviço) são pedidos ao mesmo tempo; antes vinham um a um e o nome do serviço
-        // só aparecia depois do 8º download (a soma de 8 idas e voltas à rede, na primeira vez que se abre um título)
-        final boolean[] has = new boolean[SVC.length];
-        final int[] left = {SVC.length};
-        for (int i = 0; i < SVC.length; i++) {
+        final String[] ids = Services.SERVICE_IDS;
+        // os 8 ficheiros de códigos (um por serviço) são pedidos ao mesmo tempo
+        final boolean[] has = new boolean[ids.length];
+        final int[] left = {ids.length};
+        for (int i = 0; i < ids.length; i++) {
             final int k = i;
-            Net.async(() -> Stremio.ids(SVC[k][0]).contains(id), (yes, err) -> {
+            Net.async(() -> Stremio.ids(ids[k]).contains(id), (yes, err) -> {
                 if (yes != null && yes) has[k] = true;
                 if (--left[0] > 0 || isFinishing()) return;   // as respostas chegam todas na thread principal: sem corrida
-                List<String[]> found = new ArrayList<>();
-                for (int j = 0; j < SVC.length; j++) if (has[j]) found.add(SVC[j]);
-                android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
-                if (found.isEmpty()) found.add(new String[]{"cinemateca", "CineTime", "#e9c46a"});
-                for (int j = 0; j < found.size() && j < 2; j++) {
-                    if (j > 0) b.append("  ·  ");
-                    int start = b.length();
-                    b.append(found.get(j)[1]);
-                    b.setSpan(new android.text.style.ForegroundColorSpan(Ui.parseColor(found.get(j)[2], 0xFFFFFFFF)), start, b.length(), 0);
-                }
-                where.setText(b);
-                fadeIn(where);
+                for (int j = 0; j < ids.length; j++) if (has[j]) { applyService(ids[j]); return; }
             });
         }
     }
@@ -226,13 +364,16 @@ public class TvDetailActivity extends TvBase {
             return m;
         }, (m, err) -> {
             if (isFinishing()) return;
-            if (m == null) { status.setText("Não foi possível carregar os detalhes."); return; }
+            if (m == null) { say("Não foi possível carregar os detalhes."); return; }
             if (!m.has("type")) try { m.put("type", type); } catch (Exception ignored) {}
             meta = m;
             full = true;
             android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
+            loadSimilar();
+            // a segunda página monta-se depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
+            if (lower != null) lower.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
             // veio do "Assistir" do destaque: abre logo as fontes
             if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
             // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
@@ -242,38 +383,112 @@ public class TvDetailActivity extends TvBase {
         Net.async(() -> Stremio.library(c, false), (lib, err) -> { if (!isFinishing()) { updateButtons(); prefetchSources(); } });
     }
 
-    /** já pergunta aos addons pelas fontes do que o botão Assistir vai abrir (filme ou o episódio onde parou): a janela de fontes abre com elas prontas. Repetido quando a biblioteca chega (o episódio pode mudar); pedidos iguais não se repetem */
+    /** já pergunta aos addons pelas fontes do que o botão principal vai abrir (filme ou o episódio onde parou): a janela de fontes abre com elas prontas. Repetido quando a biblioteca chega (o episódio pode mudar); pedidos iguais não se repetem */
     private void prefetchSources() {
         try {
             if (!full || isFinishing()) return;
             String vid = mainVideo();
-            if (vid != null) Stremio.prefetchStreams(getApplicationContext(), meta.optString("type"), vid);
+            if (vid != null) {
+                Stremio.prefetchStreams(getApplicationContext(), meta.optString("type"), vid);
+                watchBadges(vid);
+            }
         } catch (Throwable ignored) {}
     }
 
-    private void fill() {
-        title.setText(meta.optString("name"));
-        String logoUrl = meta.optString("logo", "");
-        if (!logoUrl.isEmpty()) {
-            com.bumptech.glide.Glide.with(this).load(logoUrl).dontAnimate()
-                    .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
-                        @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) { return false; }
-                        @Override public boolean onResourceReady(@NonNull android.graphics.drawable.Drawable r, @NonNull Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, @NonNull com.bumptech.glide.load.DataSource ds, boolean first) {
-                            logo.setVisibility(View.VISIBLE);
-                            title.setVisibility(View.GONE);
-                            return false;
-                        }
-                    }).into(logo);
+    /** as etiquetas de qualidade (4K, HDR, 5.1) saem das fontes que o pedido adiantado vai trazendo; as regras correm fora da thread da tela */
+    private void watchBadges(String vid) {
+        String key = meta.optString("type") + "|" + vid;
+        if (key.equals(badgeKey)) return;
+        badgeKey = key;
+        Stremio.observeStreams(meta.optString("type"), vid, (all, finished) -> {
+            if (isFinishing() || all == null || all.isEmpty()) return;
+            badgeLatest = all;
+            if (!badgeBusy) runBadges();
+        });
+    }
+
+    private void runBadges() {
+        final List<Stremio.Source> copy = badgeLatest;
+        badgeLatest = null;
+        if (copy == null) return;
+        badgeBusy = true;
+        Net.async(() -> TvFicha.badges(copy), (b, e) -> {
+            badgeBusy = false;
+            if (isFinishing()) return;
+            if (b != null) showBadges(b);
+            if (badgeLatest != null) runBadges();
+        });
+    }
+
+    private void showBadges(List<String> list) {
+        String sig = TextUtils.join("|", list);
+        if (sig.equals(badgeSig)) return;
+        badgeSig = sig;
+        badgeBox.removeAllViews();
+        for (String s : list) {
+            TextView t = tx(s, 16, 0xFFF4F4F6, 700);
+            t.setPadding(u(10), u(3), u(10), u(3));
+            GradientDrawable g = Ui.round(0x00000000, u(7));
+            g.setStroke(Math.max(1, u(2)), 0x40FFFFFF);
+            t.setBackground(g);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.leftMargin = u(12);
+            badgeBox.addView(t, lp);
         }
+        if (!list.isEmpty()) fadeIn(badgeBox);
+    }
+
+    /** a fila Semelhantes: o catálogo "top" do Cinemeta do mesmo tipo e primeiro género, sem o próprio título; se falhar, a fila e a dica não aparecem */
+    private void loadSimilar() {
+        if (simRequested) return;
+        simRequested = true;
+        final String type = meta.optString("type"), id = meta.optString("id"), g = TvFicha.firstGenre(meta);
+        if (g.isEmpty()) return;
+        Net.async(() -> Stremio.similar(type, g, id), (list, err) -> {
+            if (isFinishing() || list == null || list.isEmpty()) return;
+            similarList = list;
+            simReady = true;
+            if (lowerReady) showSimilar();
+            updateHint();
+        });
+    }
+
+    private void showSimilar() {
+        if (similarList == null) return;
+        simAdapter.set(similarList);
+        simBlock.setVisibility(View.VISIBLE);
+        android.util.Log.i("GFFICHA", "semelhantes n=" + similarList.size());
+    }
+
+    private void fill() {
+        applyTitle(meta.optString("name"));
+        String year = meta.optString("releaseInfo", "");
+        String run = TvFicha.runtime(meta.optString("runtime", ""));
+        String genres = TvFicha.genres(meta.optJSONArray("genres"), 3);
         List<String> parts = new ArrayList<>();
-        if (!meta.optString("releaseInfo").isEmpty()) parts.add(meta.optString("releaseInfo"));
-        JSONArray g = meta.optJSONArray("genres");
-        if (g != null && g.length() > 0) parts.add(g.optString(0));
-        if (!meta.optString("runtime").isEmpty()) parts.add(meta.optString("runtime"));
-        if (!meta.optString("imdbRating").isEmpty()) parts.add("IMDb " + meta.optString("imdbRating"));
-        info.setText(TextUtils.join("  •  ", parts));
-        desc.setText(meta.optString("gfDesc", meta.optString("description", "")));
-        if (!faded) { faded = true; fadeIn(info); fadeIn(desc); }
+        if (!year.isEmpty()) parts.add(year);
+        if (!run.isEmpty()) parts.add(run);
+        if (!genres.isEmpty()) parts.add(genres);
+        String rating = meta.optString("imdbRating", "");
+        String line = TextUtils.join("  ·  ", parts);
+        metaText.setText(rating.isEmpty() || line.isEmpty() ? line : line + "  ·");
+        imdbBadge.setVisibility(rating.isEmpty() ? View.GONE : View.VISIBLE);
+        imdbVal.setVisibility(rating.isEmpty() ? View.GONE : View.VISIBLE);
+        imdbVal.setText(rating);
+
+        String d = meta.optString("gfDesc", meta.optString("description", ""));
+        String cast = TvFicha.cast(meta.optJSONArray("cast"), 3);
+        if (cast.isEmpty()) cast = castFromExtras();
+        SpannableStringBuilder sb = new SpannableStringBuilder(d);
+        if (!cast.isEmpty()) {
+            if (sb.length() > 0) sb.append("  ");
+            int from = sb.length();
+            sb.append("Com ").append(cast).append('.');
+            sb.setSpan(new ForegroundColorSpan(0xFFA1A1AA), from, sb.length(), 0);
+        }
+        desc.setText(sb);
+        desc.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
+        if (!faded) { faded = true; fadeIn(metaRow); fadeIn(desc); }
         if (backdrop.getDrawable() == null) backdropImage();
 
         JSONArray vids = meta.optJSONArray("videos");
@@ -289,14 +504,40 @@ public class TvDetailActivity extends TvBase {
             }
             for (List<JSONObject> l : seasons.values()) l.sort((a, b2) -> Integer.compare(a.optInt("episode"), b2.optInt("episode")));
             if (seasons.size() > 1) seasons.remove(0); // especiais só quando não há mais nada
-            episodesBtn.setVisibility(View.VISIBLE);
-            buildSeasons();
         }
         String yt = Stremio.trailerId(meta);
         trailerBtn.setTag(yt);
         trailerBtn.setVisibility(yt != null ? View.VISIBLE : View.GONE);
         android.util.Log.i(TvTrailerActivity.TAG, yt != null ? "botao trailer visivel id=" + yt : "sem trailer: botao ausente");
         updateButtons();
+        updateHint();
+    }
+
+    /** elenco do Cinemeta na forma alternativa (app_extras.cast[].name) */
+    private String castFromExtras() {
+        try {
+            JSONObject ex = meta.optJSONObject("app_extras");
+            JSONArray c = ex == null ? null : ex.optJSONArray("cast");
+            if (c == null) return "";
+            JSONArray names = new JSONArray();
+            for (int i = 0; i < c.length(); i++) { JSONObject o = c.optJSONObject(i); if (o != null) names.put(o.optString("name")); }
+            return TvFicha.cast(names, 3);
+        } catch (Exception e) { return ""; }
+    }
+
+    /** título grande (136 px no desenho); os compridos encolhem e passam a 2 linhas */
+    private void applyTitle(String name) {
+        final int[] sizes = {136, 120, 104, 92, 80, 72, 64};
+        TextPaint tp = new TextPaint(title.getPaint());
+        int chosen = 64, lines = 2;
+        for (int sz : sizes) {
+            tp.setTextSize(u(sz));
+            int n = new StaticLayout(name, tp, u(1560), Layout.Alignment.ALIGN_CENTER, 1f, 0f, false).getLineCount();
+            if ((sz >= 104 && n <= 1) || (sz < 104 && n <= 2)) { chosen = sz; lines = n; break; }
+        }
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, u(chosen));
+        title.setLineSpacing(0, lines > 1 ? 0.92f : 1f);
+        title.setText(name);
     }
 
     /** abre o trailer (YouTube) em ecrã inteiro dentro da app */
@@ -330,26 +571,35 @@ public class TvDetailActivity extends TvBase {
         return l != null && !l.isEmpty() ? l.get(0).optString("id") : null;
     }
 
+    private JSONObject libState() {
+        JSONObject it = Stremio.cachedItem(meta.optString("id"));
+        return it != null ? it.optJSONObject("state") : null;
+    }
+
     private void updateButtons() {
         String id = meta.optString("id");
         String vid = full ? mainVideo() : null;
         long resume = vid != null ? Stremio.resumeFor(this, id, vid) : 0;
-        String label;
-        if (isSeries() && vid != null && video(vid) != null) {
-            JSONObject v = video(vid);
-            String ep = (v.optInt("season") == 0 ? "Especial" : "Temporada " + v.optInt("season")) + ": E" + v.optInt("episode");
-            label = (resume > 0 ? "▶   Continuar  " : "▶   ") + ep;
-        } else {
-            label = resume > 0 ? "▶   Continuar" : "▶   Ver";
-        }
-        playBtn.setText(label);
-        listBtn.setText(Stremio.inLibrary(this, id) ? "✓   Na lista" : "+   Mais Tarde");
-        removeBtn.setVisibility(resume > 0 || hasProgress() ? View.VISIBLE : View.GONE);
+        JSONObject st = libState();
+        long dur = st != null ? st.optLong("duration") : 0;
+        String ep = null;
+        if (isSeries() && vid != null && video(vid) != null) ep = TvFicha.episodeTag(video(vid).optInt("season"), video(vid).optInt("episode"));
+        playBtn.setText(TvFicha.playLabel(resume > 0, TvFicha.remainingMin(resume, dur), ep));
+        playBtn.setProgress(resume > 0 ? TvFicha.fraction(resume, dur) : 0f);
+        boolean in = Stremio.inLibrary(this, id);
+        listBtn.setText(in ? "Na lista" : "Mais Tarde");
+        listBtn.setIcon(in ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
+        seenBtn.setText(isWatchedMovie() ? "Visto ✓" : "Visto");
+    }
+
+    private boolean isWatchedMovie() {
+        if (isSeries()) return false;
+        JSONObject st = libState();
+        return st != null && st.optInt("flaggedWatched") > 0 && st.optLong("timeOffset") < Stremio.MIN_RESUME_MS;
     }
 
     private boolean hasProgress() {
-        JSONObject it = Stremio.cachedItem(meta.optString("id"));
-        JSONObject st = it != null ? it.optJSONObject("state") : null;
+        JSONObject st = libState();
         return st != null && st.optLong("timeOffset") > 0;
     }
 
@@ -359,12 +609,13 @@ public class TvDetailActivity extends TvBase {
     }
 
     @Override
-    protected void onProgressSaved() { if (full) { updateButtons(); if (panel != null && panel.getVisibility() == View.VISIBLE) epAdapter.notifyDataSetChanged(); } }
+    protected void onProgressSaved() { if (full) { updateButtons(); if (lowerReady) epAdapter.refresh(); } }
 
     private void toggleList() {
         if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         boolean add = !Stremio.inLibrary(this, meta.optString("id"));
-        listBtn.setText(add ? "✓   Na lista" : "+   Mais Tarde");
+        listBtn.setText(add ? "Na lista" : "Mais Tarde");
+        listBtn.setIcon(add ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
         Context c = getApplicationContext();
         JSONObject m = meta;
         Net.async(() -> { Stremio.setInLibrary(c, m, add); return true; }, (ok, e) -> {
@@ -372,114 +623,230 @@ public class TvDetailActivity extends TvBase {
         });
     }
 
-    private void removeFromContinue() {
+    /** "Visto": filme alterna visto / por ver; série marca o episódio atual como visto (e passa ao seguinte) */
+    private void toggleSeen() {
+        if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
+        if (!full) { say("A carregar…"); return; }
+        final String vid = mainVideo();
+        if (vid == null) return;
+        final boolean mark = isSeries() || !isWatchedMovie();
+        JSONObject st = libState();
+        long known = st != null ? st.optLong("duration") : 0;
+        if (known <= 0) known = parseRuntimeMs(meta.optString("runtime", ""));
+        final long len = known;
+        final Context c = getApplicationContext();
+        final JSONObject m = meta;
+        Net.async(() -> { Stremio.setWatched(c, m, vid, len, mark); return true; }, (ok, e) -> {
+            if (isFinishing()) return;
+            if (e != null) { Toast.makeText(this, "Não foi possível guardar.", Toast.LENGTH_SHORT).show(); return; }
+            Toast.makeText(this, mark ? "Marcado como visto." : "Marcado como por ver.", Toast.LENGTH_SHORT).show();
+            updateButtons();
+            prefetchSources();
+            if (lowerReady) epAdapter.refresh();
+        });
+    }
+
+    private static long parseRuntimeMs(String r) {
+        try {
+            String d = r.replaceAll("[^0-9]", " ").trim().split(" ")[0];
+            return d.isEmpty() ? 0 : Long.parseLong(d) * 60000L;
+        } catch (Exception e) { return 0; }
+    }
+
+    /** segurar OK no Continuar tira o título do "Continuar a ver" (a linha do tempo volta ao início) */
+    private boolean removeFromContinue() {
+        if (!full || !hasProgress()) return false;
         Context c = getApplicationContext();
         String id = meta.optString("id");
         Net.async(() -> { Stremio.rewind(c, id); return true; }, (ok, e) -> {
             if (e != null) { Toast.makeText(this, "Não foi possível remover.", Toast.LENGTH_SHORT).show(); return; }
             Toast.makeText(this, "Removido do Continuar a ver.", Toast.LENGTH_SHORT).show();
             updateButtons();
-            playBtn.requestFocus();
         });
+        return true;
     }
 
     private void playMain() {
-        if (!full) { status.setText("A carregar…"); return; }
+        if (!full) { say("A carregar…"); return; }
         String vid = mainVideo();
-        if (vid == null) { status.setText("Sem episódios disponíveis."); return; }
+        if (vid == null) { say("Sem episódios disponíveis."); return; }
         sources(vid);
     }
 
-    // ---------- painel de temporadas e episódios ----------
+    // ---------- segunda página: temporadas, episódios e Semelhantes ----------
 
-    private View buildPanel() {
-        panel = new FrameLayout(this);
-        panel.setBackgroundColor(0xFF0B0B0D);
-        panel.setVisibility(View.GONE);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(Ui.dp(this, 40), Ui.dp(this, 30), Ui.dp(this, 30), 0);
+    private boolean hasEpisodes() { return isSeries() && !seasons.isEmpty(); }
 
-        ScrollView sc = new ScrollView(this);
-        sc.setVerticalScrollBarEnabled(false);
-        seasonsCol = new LinearLayout(this);
-        seasonsCol.setOrientation(LinearLayout.VERTICAL);
-        sc.addView(seasonsCol);
-        row.addView(sc, new LinearLayout.LayoutParams(Ui.dp(this, 230), ViewGroup.LayoutParams.MATCH_PARENT));
-        row.addView(Ui.space(this, 24, 1));
+    private boolean hasLower() { return full && (hasEpisodes() || simReady); }
 
-        episodes = PosterAdapter.list(this);
-        PosterAdapter.Linear elm = new PosterAdapter.Linear(this, RecyclerView.VERTICAL);
-        elm.smooth = true;
-        episodes.setLayoutManager(elm);
-        episodes.setPadding(0, 0, 0, Ui.dp(this, 30));
-        episodes.setItemViewCacheSize(6);
-        PosterAdapter.armExtra(episodes, elm, Ui.dp(this, 260));
-        episodes.setAdapter(epAdapter);
-        row.addView(episodes, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        panel.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        return panel;
+    private void updateHint() {
+        boolean show = hasLower();
+        hintText.setText(hasEpisodes() ? "Episódios" : "Semelhantes");
+        if (show && hint.getVisibility() != View.VISIBLE) { hint.setVisibility(View.VISIBLE); fadeIn(hint); }
+        else if (!show) hint.setVisibility(View.GONE);
+    }
+
+    /** monta as filas da segunda página (uma vez; escondida) */
+    private void prepareLower() {
+        if (lowerReady || !full) return;
+        lowerReady = true;
+        if (hasEpisodes()) {
+            epBlock.setVisibility(View.VISIBLE);
+            buildSeasons();
+            String vid = mainVideo();
+            JSONObject v = vid != null ? video(vid) : null;
+            int s = v != null ? v.optInt("season") : firstSeason();
+            if (!seasons.containsKey(s)) s = firstSeason();
+            showSeason(s);
+            List<JSONObject> l = seasons.get(s);
+            if (l != null && vid != null) for (int i = 0; i < l.size(); i++) if (vid.equals(l.get(i).optString("id"))) lastEp = i;
+        }
+        if (simReady) showSimilar();
+        if (!lowerOpen) lower.setVisibility(View.INVISIBLE);
     }
 
     private void buildSeasons() {
-        seasonsCol.removeAllViews();
-        TextView name = Ui.text(this, meta.optString("name"), 22, true, Ui.TEXT);
-        name.setMaxLines(2);
-        name.setPadding(Ui.dp(this, 10), 0, 0, Ui.dp(this, 16));
-        seasonsCol.addView(name);
+        chipsRow.removeAllViews();
         for (int s : seasons.keySet()) {
-            TextView t = item(s == 0 ? "Especiais" : "Temporada " + s);
-            t.setTextSize(16);
+            TextView t = tx(s == 0 ? "Especiais" : "Temporada " + s, 22, 0xFFF4F4F6, 600);
+            t.setPadding(u(26), u(11), u(26), u(11));
+            StateListDrawable sd = new StateListDrawable();
+            sd.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F4F6, u(28)));
+            sd.addState(new int[]{}, Ui.round(0x00000000, u(28)));
+            t.setBackground(sd);
+            t.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF0B0B0F, 0xFFF4F4F6}));
+            t.setFocusable(true);
+            t.setClickable(true);
             t.setTag(s);
             t.setOnFocusChangeListener((v, has) -> { if (has && season != s) showSeason(s); });
-            t.setOnClickListener(v -> episodes.requestFocus());
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = Ui.dp(this, 4);
-            seasonsCol.addView(t, lp);
+            t.setOnClickListener(v -> focusEpisodes());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = u(8);
+            chipsRow.addView(t, lp);
         }
     }
 
     private void showSeason(int s) {
         season = s;
-        for (int i = 0; i < seasonsCol.getChildCount(); i++) {
-            View v = seasonsCol.getChildAt(i);
+        for (int i = 0; i < chipsRow.getChildCount(); i++) {
+            View v = chipsRow.getChildAt(i);
             if (v.getTag() == null) continue;
             v.setAlpha(Integer.valueOf(s).equals(v.getTag()) ? 1f : 0.6f);
         }
         List<JSONObject> l = seasons.get(s);
+        lastEp = 0;
         epAdapter.set(l == null ? new ArrayList<>() : l);
         episodes.scrollToPosition(0);
     }
 
-    private void openPanel() {
-        if (seasons.isEmpty()) return;
-        String vid = mainVideo();
-        JSONObject v = vid != null ? video(vid) : null;
-        int s = v != null ? v.optInt("season") : firstSeason();
-        if (!seasons.containsKey(s)) s = firstSeason();
-        showSeason(s);
-        col.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);   // com o painel aberto, as setas não podem ir parar aos botões escondidos por baixo dele
-        panel.setVisibility(View.VISIBLE);
-        int at = 0;
-        List<JSONObject> l = seasons.get(s);
-        if (l != null && vid != null) for (int i = 0; i < l.size(); i++) if (vid.equals(l.get(i).optString("id"))) at = i;
-        final int pos = at;
-        episodes.scrollToPosition(pos);
-        episodes.post(() -> {
-            RecyclerView.ViewHolder h = episodes.findViewHolderForAdapterPosition(pos);
-            if (h != null) h.itemView.requestFocus(); else episodes.requestFocus();
-        });
+    private View chipOf(int s) {
+        for (int i = 0; i < chipsRow.getChildCount(); i++) if (Integer.valueOf(s).equals(chipsRow.getChildAt(i).getTag())) return chipsRow.getChildAt(i);
+        return chipsRow.getChildCount() > 0 ? chipsRow.getChildAt(0) : null;
     }
 
-    private void closePanel() {
-        panel.setVisibility(View.GONE);
-        col.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-        episodesBtn.requestFocus();
+    private void focusEpisodes() {
+        int n = epAdapter.items.size();
+        if (n == 0) return;
+        PosterAdapter.focusAt(episodes, Math.max(0, Math.min(lastEp, n - 1)));
+    }
+
+    private void focusSimilar() {
+        int n = simAdapter.items.size();
+        if (n == 0) return;
+        PosterAdapter.focusAt(simList, Math.max(0, Math.min(lastSim, n - 1)));
+    }
+
+    private int zoneOf(View f) {
+        for (View v = f; v != null; ) {
+            if (v == bar) return Z_BAR;
+            if (v == chipsRow) return Z_CHIPS;
+            if (v == episodes) return Z_EPS;
+            if (v == simList) return Z_SIM;
+            if (!(v.getParent() instanceof View)) return Z_NONE;
+            v = (View) v.getParent();
+        }
+        return Z_NONE;
+    }
+
+    /** setas para cima/baixo: o movimento entre as duas páginas e entre as filas é decidido aqui (nunca fica à sorte da procura de foco do sistema) */
+    private boolean vertical(boolean down, boolean repeat) {
+        View f = getCurrentFocus();
+        int z = zoneOf(f);
+        if (z == Z_EPS) { View it = episodes.findContainingItemView(f); if (it != null) lastEp = Math.max(0, episodes.getChildAdapterPosition(it)); }
+        if (z == Z_SIM) { View it = simList.findContainingItemView(f); if (it != null) lastSim = Math.max(0, simList.getChildAdapterPosition(it)); }
+        switch (z) {
+            case Z_BAR:
+                if (down && !repeat) openLower();
+                return true;
+            case Z_CHIPS:
+                if (down) focusEpisodes(); else if (!repeat) closeLower();
+                return true;
+            case Z_EPS:
+                if (down) { if (simReady && simBlock.getVisibility() == View.VISIBLE) focusSimilar(); }
+                else { View chip = chipOf(season); if (chip != null) chip.requestFocus(); }
+                return true;
+            case Z_SIM:
+                if (down) return true;
+                if (hasEpisodes()) focusEpisodes(); else if (!repeat) closeLower();
+                return true;
+            default:
+                // o foco perdeu-se (uma fila ainda a mudar): leva-o para onde faz sentido
+                if (lowerOpen) { if (hasEpisodes()) focusEpisodes(); else focusSimilar(); } else playBtn.requestFocus();
+                return true;
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) && lower != null && full) {
+            if (vertical(k == KeyEvent.KEYCODE_DPAD_DOWN, e.getRepeatCount() > 0)) return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    private void openLower() {
+        if (lowerOpen || !hasLower()) return;
+        lowerOpen = true;
+        prepareLower();
+        View f = getCurrentFocus();
+        lastBar = f != null && zoneOf(f) == Z_BAR ? f : playBtn;
+        android.util.Log.i("GFFICHA", "desceu: segunda pagina");
+        pageA.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        lower.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        lower.setAlpha(0f);
+        lower.setTranslationY(u(150));
+        lower.setVisibility(View.VISIBLE);
+        pageA.animate().cancel();
+        pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
+                .withEndAction(() -> { if (lowerOpen) pageA.setVisibility(View.INVISIBLE); }).start();
+        lower.animate().cancel();
+        lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        scrim.animate().cancel();
+        scrim.animate().alpha(0.74f).setDuration(240).start();
+        if (hasEpisodes()) focusEpisodes(); else focusSimilar();
+    }
+
+    private void closeLower() {
+        if (!lowerOpen) return;
+        lowerOpen = false;
+        android.util.Log.i("GFFICHA", "subiu: primeira pagina");
+        lower.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        pageA.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        pageA.setVisibility(View.VISIBLE);
+        (lastBar != null ? lastBar : playBtn).requestFocus();
+        pageA.animate().cancel();
+        pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        lower.animate().cancel();
+        lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
+                .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
+        scrim.animate().cancel();
+        scrim.animate().alpha(0f).setDuration(240).start();
     }
 
     @Override
     public void onBackPressed() {
-        if (panel != null && panel.getVisibility() == View.VISIBLE) { closePanel(); return; }
+        if (lowerOpen) { closeLower(); return; }
         super.onBackPressed();
     }
 
@@ -517,11 +884,13 @@ public class TvDetailActivity extends TvBase {
         super.onDestroy();
     }
 
-    // ---------- lista de episódios (no painel) ----------
+    // ---------- lista de episódios ----------
 
     private final class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EH> {
         final List<JSONObject> items = new ArrayList<>();
         void set(List<JSONObject> l) { items.clear(); items.addAll(l); notifyDataSetChanged(); }
+        /** só refaz os cartões (o foco não se perde, ao contrário de notifyDataSetChanged) */
+        void refresh() { if (!items.isEmpty()) notifyItemRangeChanged(0, items.size()); }
 
         final class EH extends RecyclerView.ViewHolder {
             final ImageView img; final TextView name, overview, mark;
@@ -532,59 +901,63 @@ public class TvDetailActivity extends TvBase {
         @NonNull @Override
         public EH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             Context c = parent.getContext();
-            LinearLayout row = new LinearLayout(c);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, Ui.dp(c, 4), Ui.dp(c, 6), Ui.dp(c, 4));
-            row.setLayoutParams(lp);
-            row.setPadding(Ui.dp(c, 10), Ui.dp(c, 10), Ui.dp(c, 16), Ui.dp(c, 10));
+            LinearLayout card = new LinearLayout(c);
+            card.setOrientation(LinearLayout.VERTICAL);
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(u(Act.EP_W + 20), ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(u(5), u(4), u(5), u(4));
+            card.setLayoutParams(lp);
+            card.setPadding(u(10), u(10), u(10), u(10));
             StateListDrawable s = new StateListDrawable();
-            GradientDrawable on = Ui.round(0xFF26262B, Ui.dp(c, 10));
-            on.setStroke(Ui.dp(c, 3), 0xFFFFFFFF);
+            GradientDrawable on = Ui.round(0xFF26262B, u(14));
+            on.setStroke(Math.max(2, u(3)), 0xFFFFFFFF);
             s.addState(new int[]{android.R.attr.state_focused}, on);
-            s.addState(new int[]{}, Ui.round(0x00000000, Ui.dp(c, 10)));
-            row.setBackground(s);
-            row.setFocusable(true);
-            row.setClickable(true);
+            s.addState(new int[]{}, Ui.round(0x00000000, u(14)));
+            card.setBackground(s);
+            card.setFocusable(true);
+            card.setClickable(true);
 
             FrameLayout thumb = new FrameLayout(c);
-            thumb.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 6)));
+            thumb.setBackground(Ui.round(Ui.CARD, u(10)));
             thumb.setClipToOutline(true);
             ImageView img = new ImageView(c);
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             thumb.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             View bar = new View(c);
             bar.setBackgroundColor(0x99000000);
-            thumb.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 4), Gravity.BOTTOM));
+            thumb.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(3, u(5)), Gravity.BOTTOM));
             View fill = new View(c);
             fill.setBackgroundColor(0xFFE50914);
-            thumb.addView(fill, new FrameLayout.LayoutParams(0, Ui.dp(c, 4), Gravity.BOTTOM | Gravity.START));
-            row.addView(thumb, new LinearLayout.LayoutParams(Ui.dp(c, 200), Ui.dp(c, 112)));
-            row.addView(Ui.space(c, 18, 1));
+            thumb.addView(fill, new FrameLayout.LayoutParams(0, Math.max(3, u(5)), Gravity.BOTTOM | Gravity.START));
+            card.addView(thumb, new LinearLayout.LayoutParams(u(Act.EP_W), u(Act.EP_H)));
 
-            LinearLayout texts = new LinearLayout(c);
-            texts.setOrientation(LinearLayout.VERTICAL);
-            TextView n = Ui.text(c, "", 17, false, Ui.TEXT);
-            TvHomeActivity.outfit(n, 600);
+            TextView n = tx("", 20, 0xFFF4F4F6, 600);
             n.setMaxLines(1);
             n.setEllipsize(TextUtils.TruncateAt.END);
-            texts.addView(n);
-            TextView m = Ui.text(c, "Parou aqui", 12, true, 0xFFE50914);
-            m.setPadding(0, Ui.dp(c, 4), 0, 0);
-            texts.addView(m);
-            TextView o = Ui.text(c, "", 14, false, Ui.MUTED);
-            o.setMaxLines(3);
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(u(Act.EP_W), ViewGroup.LayoutParams.WRAP_CONTENT);
+            nl.topMargin = u(10);
+            card.addView(n, nl);
+            TextView m = tx("Parou aqui", 14, 0xFFE50914, 700);
+            card.addView(m, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView o = tx("", 16, 0xB3FFFFFF, 400);
+            o.setMaxLines(2);
             o.setEllipsize(TextUtils.TruncateAt.END);
-            o.setLineSpacing(0, 1.2f);
-            o.setPadding(0, Ui.dp(c, 6), 0, 0);
-            texts.addView(o);
-            row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(u(Act.EP_W), ViewGroup.LayoutParams.WRAP_CONTENT);
+            ol.topMargin = u(4);
+            card.addView(o, ol);
 
-            EH h = new EH(row, img, n, o, m, bar, fill);
-            row.setOnClickListener(v -> {
+            EH h = new EH(card, img, n, o, m, bar, fill);
+            card.setOnClickListener(v -> {
                 int p = h.getBindingAdapterPosition();
                 if (p >= 0 && p < items.size()) sources(items.get(p).optString("id"));
+            });
+            // esquerda/direita: o vizinho é sempre o episódio ao lado (rola até lá se ainda não está no ecrã); nas pontas o foco fica
+            card.setOnKeyListener((v, code, ev) -> {
+                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+                if (ev.getAction() != KeyEvent.ACTION_DOWN) return true;
+                int p = h.getBindingAdapterPosition();
+                int t = p + (code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                if (p >= 0 && t >= 0 && t < items.size()) PosterAdapter.focusAt(episodes, t);
+                return true;
             });
             return h;
         }
@@ -595,20 +968,19 @@ public class TvDetailActivity extends TvBase {
             String name = v.optString("name", v.optString("title", ""));
             h.name.setText(v.optInt("episode") + ".  " + (name.isEmpty() ? "Episódio " + v.optInt("episode") : name));
             h.overview.setText(v.optString("overview", v.optString("description", "")));
-            Ui.imageSized(h.img, v.optString("thumbnail", ""), Ui.dp(h.img.getContext(), 200), Ui.dp(h.img.getContext(), 112), "episodio");
+            Ui.imageSized(h.img, v.optString("thumbnail", ""), u(Act.EP_W), u(Act.EP_H), "episodio");
             String id = meta.optString("id");
             String resume = Stremio.resumeVideo(TvDetailActivity.this, id);
             long off = v.optString("id").equals(resume) ? Stremio.resumeFor(TvDetailActivity.this, id, resume) : 0;
             h.mark.setVisibility(off > 0 ? View.VISIBLE : View.GONE);
-            long dur = 0;
-            JSONObject it = Stremio.cachedItem(id);
-            if (it != null && it.optJSONObject("state") != null) dur = it.optJSONObject("state").optLong("duration");
+            JSONObject st = libState();
+            long dur = st != null ? st.optLong("duration") : 0;
             boolean show = off > 0 && dur > 0;
             h.bar.setVisibility(show ? View.VISIBLE : View.GONE);
             h.fill.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) {
                 ViewGroup.LayoutParams lp = h.fill.getLayoutParams();
-                lp.width = (int) (Ui.dp(h.itemView.getContext(), 200) * Math.min(1.0, off / (double) dur));
+                lp.width = (int) (u(Act.EP_W) * Math.min(1.0, off / (double) dur));
                 h.fill.setLayoutParams(lp);
             }
         }
@@ -616,5 +988,144 @@ public class TvDetailActivity extends TvBase {
         @Override public void onViewRecycled(@NonNull EH h) { com.bumptech.glide.Glide.with(h.img.getContext()).clear(h.img); }
 
         @Override public int getItemCount() { return items.size(); }
+    }
+
+    // ---------- vistas próprias ----------
+
+    /** botão da faixa de vidro: ícone + texto; focado fica branco (texto escuro), os outros transparentes; barra fina de progresso na base do Continuar */
+    static final class Act extends TextView {
+        static final int EP_W = 340, EP_H = 191;   // (guardado aqui só para não espalhar constantes do desenho)
+        private Path icon;
+        private final Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG), bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int iconPx, padL, barH;
+        private final float radius;
+        private final Path clip = new Path();
+        private final RectF rect = new RectF();
+        private float prog;
+
+        Act(Context c, float s, String pathData, int accent) {
+            super(c);
+            iconPx = Math.round(26 * s);
+            padL = Math.round(34 * s);
+            barH = Math.max(3, Math.round(6 * s));
+            radius = 38 * s;
+            ip.setStyle(Paint.Style.STROKE);
+            ip.setStrokeWidth(Math.max(1.5f, 2.2f * iconPx / 24f));
+            ip.setStrokeCap(Paint.Cap.ROUND);
+            ip.setStrokeJoin(Paint.Join.ROUND);
+            bp.setColor(accent);
+            setIcon(pathData);
+            setPadding(padL + iconPx + Math.round(12 * s), 0, padL, 0);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setSingleLine(true);
+            setIncludeFontPadding(false);
+            StateListDrawable sd = new StateListDrawable();
+            sd.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F4F6, radius));
+            sd.addState(new int[]{}, Ui.round(0x00000000, radius));
+            setBackground(sd);
+            setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF0B0B0F, 0xFFF4F4F6}));
+            setFocusable(true);
+            setClickable(true);
+        }
+
+        void setIcon(String d) {
+            Path p = PathParser.createPathFromPathData(d);
+            if (p == null) return;
+            Matrix m = new Matrix();
+            m.setScale(iconPx / 24f, iconPx / 24f);
+            p.transform(m);
+            icon = p;
+            invalidate();
+        }
+
+        void setProgress(float p) { if (p != prog) { prog = p; invalidate(); } }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            if (icon != null) {
+                ip.setColor(isFocused() ? 0xFF0B0B0F : 0xFFF4F4F6);
+                c.save();
+                c.translate(padL, (getHeight() - iconPx) / 2f);
+                c.drawPath(icon, ip);
+                c.restore();
+            }
+            if (prog > 0f) {
+                rect.set(0, 0, getWidth(), getHeight());
+                clip.reset();
+                clip.addRoundRect(rect, radius, radius, Path.Direction.CW);
+                c.save();
+                c.clipPath(clip);
+                c.drawRect(0, getHeight() - barH, getWidth() * prog, getHeight(), bp);
+                c.restore();
+            }
+        }
+    }
+
+    /** seta para baixo da dica */
+    static final class Chev extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path;
+
+        Chev(Context c, int px) {
+            super(c);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.5f, 2f * px / 24f));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            p.setColor(0xFF8A8A96);
+            Path d = PathParser.createPathFromPathData("M6 9l6 6 6-6");
+            Matrix m = new Matrix();
+            m.setScale(px / 24f, px / 24f);
+            if (d != null) d.transform(m);
+            path = d;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override protected void onDraw(Canvas c) { if (path != null) c.drawPath(path, p); }
+    }
+
+    /** fundos estáticos do desenho: gradiente preto de baixo (52 % sólido), vinheta radial suave e brilho atrás do título */
+    static final class Shade extends View {
+        static final int BOTTOM = 0, VIGNETTE = 1, GLOW = 2;
+        private final int kind;
+        private final Paint p = new Paint();
+        private int color;
+
+        Shade(Context c, int kind) {
+            super(c);
+            this.kind = kind;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void setColor(int c) { color = c; build(getWidth(), getHeight()); invalidate(); }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); build(w, h); }
+
+        private void build(int w, int h) {
+            if (w <= 0 || h <= 0) return;
+            if (kind == BOTTOM) {
+                // linear-gradient(0deg, #000 52%, transparente 100%): preto sólido nos 52 % de baixo
+                p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x00000000, 0xFF000000, 0xFF000000}, new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            } else if (kind == VIGNETTE) {
+                // radial-gradient(130% 100% at 50% 30%, transparente 55%, #000000A6 100%)
+                float cx = w * 0.5f, cy = h * 0.3f, rx = w * 1.3f;
+                RadialGradient g = new RadialGradient(cx, cy, rx, new int[]{0x00000000, 0x00000000, 0xA6000000}, new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+                Matrix m = new Matrix();
+                m.setScale(1f, h / rx, cx, cy);
+                g.setLocalMatrix(m);
+                p.setShader(g);
+            } else {
+                if (color == 0) { p.setShader(null); return; }
+                float cx = w * 0.5f, cy = h * 0.5f, rx = w * 0.5f;
+                RadialGradient g = new RadialGradient(cx, cy, rx, new int[]{color, color & 0x00FFFFFF}, null, Shader.TileMode.CLAMP);
+                Matrix m = new Matrix();
+                m.setScale(1f, 0.5f, cx, cy);
+                g.setLocalMatrix(m);
+                p.setShader(g);
+            }
+        }
+
+        @Override protected void onDraw(Canvas c) { if (p.getShader() != null) c.drawRect(0, 0, getWidth(), getHeight(), p); }
     }
 }

@@ -58,6 +58,18 @@ public class TvHomeActivity extends TvBase {
         }
     };
 
+    /** só nos testes: a biblioteca de mentira pedida em gfTestLib ({"tt123": {"type":..,"name":..,"state":{..}}}); sem ela, vazia */
+    private static java.util.Map<String, org.json.JSONObject> testLibrary(String json) {
+        java.util.Map<String, org.json.JSONObject> m = new java.util.concurrent.ConcurrentHashMap<>();
+        if (json == null) return m;
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(json);
+            java.util.Iterator<String> k = o.keys();
+            while (k.hasNext()) { String id = k.next(); org.json.JSONObject it = o.getJSONObject(id); it.put("_id", id); m.put(id, it); }
+        } catch (Exception ignored) {}
+        return m;
+    }
+
     /** o título em destaque de um serviço */
     private static final class Feature { String title = "", text = "", image = "", info = ""; }
     private final ConcurrentHashMap<String, Feature> features = new ConcurrentHashMap<>();
@@ -90,7 +102,7 @@ public class TvHomeActivity extends TvBase {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
         io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
-        if (getIntent().getStringExtra("gfTestApi") != null) { Stremio.useTestApi(getIntent().getStringExtra("gfTestApi")); Stremio.fakeLibrary(getApplicationContext(), new java.util.HashMap<>()); } // só nos testes
+        if (getIntent().getStringExtra("gfTestApi") != null) { Stremio.useTestApi(getIntent().getStringExtra("gfTestApi")); Stremio.fakeLibrary(getApplicationContext(), testLibrary(getIntent().getStringExtra("gfTestLib"))); } // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
         LinearLayout root = new LinearLayout(this);
@@ -507,6 +519,7 @@ public class TvHomeActivity extends TvBase {
         if (testMeta != null) {
             Intent d = new Intent(this, TvDetailActivity.class);
             d.putExtra("meta", testMeta);
+            if (i.getStringExtra("gfTestService") != null) d.putExtra("service", i.getStringExtra("gfTestService")); // só nos testes: de que serviço se "veio"
             startActivity(d);
             return;
         }

@@ -337,6 +337,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             if (m.has("background")) meta.put("background", m.optString("background"));
             Intent i = new Intent(a, TvDetailActivity.class);
             i.putExtra("meta", meta.toString());
+            if (a instanceof TvCatalogActivity) i.putExtra("service", ((TvCatalogActivity) a).serviceId());   // a ficha mostra "<SERVIÇO> APRESENTA" do serviço de onde se veio
             a.startActivity(i);
         } catch (Exception ignored) {}
     }
