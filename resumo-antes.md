@@ -1,0 +1,1 @@
+- FALHA: filme-progresso: a ficha abriu não chegou em 3 tentativas
