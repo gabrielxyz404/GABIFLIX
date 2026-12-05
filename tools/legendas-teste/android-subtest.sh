@@ -22,7 +22,9 @@ start() {  # $1 modo (complete|saver), resto extras
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
   adb shell rm -rf $EXT >/dev/null 2>&1
   adb logcat -c
-  adb shell am start -n $PKG/.SubTestActivity --es gfMockBase $MOCK --es gfMode $mode --es gfTitles 5 --es gfSample 3 "$@"
+  adb shell am start -W -n $PKG/.SubTestActivity --es gfMockBase $MOCK --es gfMode $mode --es gfTitles 5 --es gfSample 3 "$@" 2>&1 | tr -d '\r' | head -8 >> $OUT/passos.txt
+  sleep 3
+  adb logcat -d 2>/dev/null | grep -E "FATAL EXCEPTION|AndroidRuntime|SubTest|Process: $PKG" | head -12 >> $OUT/passos.txt
 }
 svc_alive() { adb shell dumpsys activity services $PKG 2>/dev/null | grep -c "SubTestService" ; }
 notif() { adb shell dumpsys notification --noredact 2>/dev/null | grep -E "Teste de legendas" | head -2 | tr -d '\r'; }
