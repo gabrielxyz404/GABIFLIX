@@ -67,7 +67,8 @@ public class TvDetailActivity extends TvBase {
     // fundo e primeira página
     private ImageView backdrop;
     private Shade glow;
-    private FrameLayout rootView, pageA;
+    private View scrim;
+    private FrameLayout pageA;
     private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
     private LinearLayout metaRow, badgeBox, hint, bar;
     private Act playBtn, listBtn, trailerBtn, seenBtn;
@@ -114,9 +115,13 @@ public class TvDetailActivity extends TvBase {
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(u(1200), u(600), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         gl.topMargin = u(350);
         root.addView(glow, gl);
+        scrim = new View(this);
+        scrim.setBackgroundColor(0xFF000000);
+        scrim.setAlpha(0f);
+        root.addView(scrim, new FrameLayout.LayoutParams(match));
         pageA = buildPageA();
         root.addView(pageA, new FrameLayout.LayoutParams(match));
-        rootView = root;
+        root.addView(buildLower(), new FrameLayout.LayoutParams(match));
         setContentView(root);
 
         applyTitle(meta.optString("name"));
@@ -237,7 +242,6 @@ public class TvDetailActivity extends TvBase {
         hint.setOrientation(LinearLayout.VERTICAL);
         hint.setGravity(Gravity.CENTER_HORIZONTAL);
         hintText = tx("Semelhantes", 17, 0xFF8A8A96, 500);
-        hintText.setGravity(Gravity.CENTER);
         hint.addView(hintText);
         hint.addView(new Chev(this, u(22)), new LinearLayout.LayoutParams(u(22), u(22)));
         hint.setVisibility(View.GONE);
@@ -261,10 +265,6 @@ public class TvDetailActivity extends TvBase {
         lower = new FrameLayout(this);
         lower.setVisibility(View.GONE);
         lower.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        // escurece a imagem por trás das filas (dentro da própria página, que anima como um só bloco: sem uma segunda camada em ecrã inteiro a animar)
-        View dim = new View(this);
-        dim.setBackgroundColor(0xBD000000);
-        lower.addView(dim, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
 
@@ -288,7 +288,7 @@ public class TvDetailActivity extends TvBase {
         episodes.setItemViewCacheSize(4);
         PosterAdapter.armExtra(episodes, elm, u(380));
         episodes.setAdapter(epAdapter);
-        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 160)));
+        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 90)));
         col.addView(epBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Semelhantes
@@ -371,9 +371,9 @@ public class TvDetailActivity extends TvBase {
             android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
-            rootView.postDelayed(() -> { if (!isFinishing()) loadSimilar(); }, 700);   // o pedido dos semelhantes só depois de a ficha estar desenhada
+            loadSimilar();
             // a segunda página monta-se depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
-            rootView.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
+            if (lower != null) lower.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
             // veio do "Assistir" do destaque: abre logo as fontes
             if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
             // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
@@ -526,11 +526,7 @@ public class TvDetailActivity extends TvBase {
     }
 
     /** título grande (136 px no desenho); os compridos encolhem e passam a 2 linhas */
-    private String titleDone;
-
     private void applyTitle(String name) {
-        if (name.equals(titleDone)) return;
-        titleDone = name;
         final int[] sizes = {136, 120, 104, 92, 80, 72, 64};
         TextPaint tp = new TextPaint(title.getPaint());
         int chosen = 64, lines = 2;
@@ -694,8 +690,6 @@ public class TvDetailActivity extends TvBase {
     private void prepareLower() {
         if (lowerReady || !full) return;
         lowerReady = true;
-        // as filas só se constroem aqui (1,2 s depois da ficha à vista, ou quando o utilizador desce): a abertura da ficha não paga por elas
-        rootView.addView(buildLower(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (hasEpisodes()) {
             epBlock.setVisibility(View.VISIBLE);
             buildSeasons();
@@ -805,7 +799,7 @@ public class TvDetailActivity extends TvBase {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
-        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) && full) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) && lower != null && full) {
             if (vertical(k == KeyEvent.KEYCODE_DPAD_DOWN, e.getRepeatCount() > 0)) return true;
         }
         return super.dispatchKeyEvent(e);
@@ -828,6 +822,8 @@ public class TvDetailActivity extends TvBase {
                 .withEndAction(() -> { if (lowerOpen) pageA.setVisibility(View.INVISIBLE); }).start();
         lower.animate().cancel();
         lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        scrim.animate().cancel();
+        scrim.animate().alpha(0.74f).setDuration(240).start();
         if (hasEpisodes()) focusEpisodes(); else focusSimilar();
     }
 
@@ -844,6 +840,8 @@ public class TvDetailActivity extends TvBase {
         lower.animate().cancel();
         lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
                 .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
+        scrim.animate().cancel();
+        scrim.animate().alpha(0f).setDuration(240).start();
     }
 
     @Override
