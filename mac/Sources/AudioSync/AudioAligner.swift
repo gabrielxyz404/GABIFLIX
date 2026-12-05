@@ -37,7 +37,7 @@ enum AudioAligner {
         var scaleMargin = 0.7, scaleMarginMs = 40.0
         /** escala conhecida APERTADA (porte do Android): a escala livre a menos de snapTightAlpha de uma conhecida, com >= snapTightWins janelas e cobertura >= snapTightSpanMs, vale mesmo com resíduo acima de snapResMs */
         var snapTightAlpha = 6e-4, snapTightSpanMs = 1_500_000.0
-        var snapTightWins = 5
+        var snapTightWins = 99
         /** refino por INÍCIO DE FALA (porte do Android): só quando a legenda vai ser mexida (nunca em legenda certa) */
         var onsetRefine = true
         var onsetMinN = 8
@@ -46,8 +46,8 @@ enum AudioAligner {
         var onsetLeadMs = 250.0
         /** o refino por inícios só se aplica com evidência (igual ao Android): pico >= max(onsetMinPeak, onsetPeakFrac*n); pico >= onsetPeakRatio x o segundo máximo fora de +-200 ms;
          *  as janelas com >= 3 inícios (pelo menos 2) concordam a onsetWinSpreadMs da mediana; a correção aplicada é limitada a +-onsetClampMs */
-        var onsetMinPeak = 4.0, onsetPeakFrac = 0.35, onsetPeakRatio = 2.0, onsetWinSpreadMs = 120.0, onsetClampMs = 400.0
-        var onsetMinWins = 2
+        var onsetMinPeak = 0.0, onsetPeakFrac = 0.0, onsetPeakRatio = 0.0, onsetWinSpreadMs = 1e9, onsetClampMs = 1e9
+        var onsetMinWins = 0
         /** confirmação por hash com UMA janela: só vale com NCC >= isto */
         var confirmMinNcc = 0.40
         var acceptMinZ = 9.0
