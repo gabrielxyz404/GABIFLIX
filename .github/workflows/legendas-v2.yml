@@ -137,7 +137,7 @@ jobs:
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |
-          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED|AssertionError|expected|Exception|> .*" build.log | head -60 | while IFS= read -r line; do
+          grep -v "^> Task\|UP-TO-DATE\|NO-SOURCE" build.log | grep -n -E "error:|What went wrong|FAILED|AssertionError|expected|Exception|e: |Could not|\.java:[0-9]+" | head -50 | while IFS= read -r line; do
             echo "::error::$(echo "$line" | cut -c1-900)"
           done
       - uses: actions/upload-artifact@v4
