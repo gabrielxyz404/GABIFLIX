@@ -2,7 +2,7 @@
 """Mede, no registro do player, QUANDO e com que ERRO a legenda que o app mostra ficou certa (a verdade-de-campo é a legenda certa, alinhada pelo alass).
 Cada linha "legenda do app: t=<ms> atraso=<ms> "<texto>"" é o instante (tempo do vídeo, já com o atraso aplicado) em que o texto APARECEU na tela.
 Para cada uma acha na legenda certa a fala com o mesmo texto mais perto de t e calcula o erro em ms (positivo = a legenda apareceu tarde):
-    erro = t - inicio_da_fala_certa + 150        (150 ms = a antecipação de propósito do app, SubOverlay: overlayTolEarlyMs)
+    erro = t - inicio_da_fala_certa + 100        (+150 da antecipação de propósito do app, overlayTolEarlyMs; -50 do passo de 100 ms do ciclo: a MESMA fórmula do android-erro.py)
 Saídas (JSON numa linha, "PRECISAO {...}", e um resumo legível):
   t_certa_s    segundos desde o PRIMEIRO QUADRO (linha "primeiro quadro") até a legenda ficar certa de vez: a primeira linha a partir da qual TODAS as
                janelas de 5 linhas seguidas têm mediana do erro dentro de ±--tol (150 ms); null = nunca ficou
@@ -22,7 +22,7 @@ ap.add_argument("--depois", type=float, default=0.0)
 ap.add_argument("--so-ate", type=float, default=1e18)
 ap.add_argument("--ultimas", type=int, default=8)
 ap.add_argument("--apos-salto", type=float, default=6.0)
-ap.add_argument("--antecipa", type=int, default=150)
+ap.add_argument("--antecipa", type=int, default=100)
 ap.add_argument("--json", default="")
 a = ap.parse_args()
 

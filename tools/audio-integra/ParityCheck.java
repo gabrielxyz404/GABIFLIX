@@ -31,7 +31,12 @@ public class ParityCheck {
     public static void main(String[] a) throws Exception {
         s = new String(Files.readAllBytes(Paths.get(a[0])), "UTF-8"); p = 0;
         Map<String, Object> root = M(val());
+        // os vetores originais valem com os parâmetros ANTIGOS (escala pelo alfa mais próximo, sem refino por início de fala): os novos valores por omissão têm o seu próprio
+        // ficheiro esperado (a[1] = "gerar": escreve-o; a[1] = ficheiro: compara com ele)
         AudioAligner.Params P = new AudioAligner.Params();
+        P.scaleByResidual = false; P.snapResMs = 120; P.onsetRefine = false;
+        AudioAligner.Params PN = new AudioAligner.Params();
+        StringBuilder gen = new StringBuilder();
         int bad = 0, n = 0;
         for (Object co : L(root.get("cases"))) {
             Map<String, Object> c = M(co);
@@ -54,10 +59,18 @@ public class ParityCheck {
             double eo = (Double) e.get("offsetMs"), es = (Double) e.get("scale"), ez = (Double) e.get("z");
             double off = r.offsetMs;
             boolean ok = r.accepted == acc && (!acc || (Math.abs(off - eo) <= 1 && Math.abs(r.scale - es) <= 1e-6)) && Math.abs(r.z - ez) <= 0.05;
+            Result rn = AudioAligner.solve(cues, ws, dur, PN);
+            gen.append(String.format(Locale.ROOT, "V2 %s accepted=%d inSync=%d off=%.1f scale=%.6f z=%.2f ncc=%.3f onsetN=%d onsetMed=%.1f onsetMad=%.2f onsetApplied=%.1f%n",
+                    c.get("name"), rn.accepted ? 1 : 0, rn.inSync ? 1 : 0, rn.offsetMs, rn.scale, rn.z, rn.nccMean, rn.onsetN, rn.onsetMed, rn.onsetMad, rn.onsetApplied));
             n++;
             if (!ok) bad++;
             System.out.printf(Locale.ROOT, "%s %s: motor accepted=%b off=%.1f raw=%.1f k=%.6f z=%.2f | esperado accepted=%b off=%.1f k=%.6f z=%.2f | %s%n",
                     ok ? "OK  " : "DIVERGE", c.get("name"), r.accepted, r.offsetMs, r.rawOffsetMs, r.scale, r.z, acc, eo, es, ez, r.reason);
+        }
+        if (a.length > 1 && a[1].equals("gerar")) { Files.write(Paths.get(a[2]), gen.toString().getBytes("UTF-8")); }
+        else if (a.length > 1) {
+            List<String> exp = Files.readAllLines(Paths.get(a[1]));
+            if (!exp.equals(Arrays.asList(gen.toString().split("\n")))) { System.out.println("V2 diverge do ficheiro esperado"); bad++; }
         }
         System.out.println("vetores: " + n + ", divergentes: " + bad);
         System.exit(bad == 0 ? 0 : 1);

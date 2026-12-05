@@ -37,7 +37,9 @@ func runVectors(_ path: String) {
     guard let data = FileManager.default.contents(atPath: path),
           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
           let cases = root["cases"] as? [[String: Any]] else { check(false, "vetores ilegíveis: \(path)"); return }
-    let P = AudioAligner.Params()
+    // os vetores originais valem com os parâmetros ANTIGOS (escala pelo alfa mais próximo, snapRes 120, sem refino por início de fala); os novos têm expected-aligner-v2.txt
+    var P = AudioAligner.Params()
+    P.scaleByResidual = false; P.snapResMs = 120; P.onsetRefine = false
     var bad = 0, n = 0
     for c in cases {
         let name = c["name"] as? String ?? "?"
@@ -66,6 +68,46 @@ func runVectors(_ path: String) {
                      ok ? "OK    " : "DIVERGE", name, r.accepted ? 1 : 0, r.offsetMs, r.rawOffsetMs, r.scale, r.z, acc ? 1 : 0, eo, es, ez, took, r.reason))
     }
     check(bad == 0 && n > 0, "vetores do motor: \(n), divergentes: \(bad)")
+}
+
+/** os mesmos vetores com os valores por omissão NOVOS (escala por resíduo, refino por início de fala com antecedência de 250 ms) contra o que o Java imprime (ParityCheck gerar) */
+func runVectorsV2(_ path: String, _ expectedPath: String) {
+    guard let data = FileManager.default.contents(atPath: path),
+          let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+          let cases = root["cases"] as? [[String: Any]] else { check(false, "vetores ilegíveis: \(path)"); return }
+    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+    check(exp.count == cases.count, "vetores v2: \(cases.count) casos (esperado \(exp.count) linhas)")
+    let P = AudioAligner.Params()
+    for (ci, c) in cases.enumerated() {
+        let name = c["name"] as? String ?? "?"
+        let dur = (c["durationMs"] as! NSNumber).intValue
+        var cues: [AudioCue] = []
+        for q in c["cues"] as! [[NSNumber]] { cues.append(AudioCue(startMs: q[0].intValue, endMs: q[1].intValue, chars: q[2].intValue, speech: q[3].doubleValue != 0)) }
+        var ws: [AudioWindow] = []
+        for w in c["windows"] as! [[String: Any]] {
+            let u8 = Data(base64Encoded: w["u8"] as! String)!
+            var pr = [Float](repeating: 0, count: u8.count)
+            for i in 0..<u8.count { pr[i] = Float(u8[i]) / 255 }
+            ws.append(AudioWindow(startMs: (w["startMs"] as! NSNumber).intValue, p: pr))
+        }
+        let r = AudioAligner.solve(cues, ws, dur, P)
+        guard ci < exp.count else { continue }
+        var kv: [String: Double] = [:]
+        for part in exp[ci].split(separator: " ").dropFirst(2) {
+            let b = part.split(separator: "=")
+            if b.count == 2, let v = Double(b[1]) { kv[String(b[0])] = v }
+        }
+        let got: [String: (Double, Double)] = [   // valor, tolerância
+            "accepted": (r.accepted ? 1 : 0, 0), "inSync": (r.inSync ? 1 : 0, 0), "off": (r.offsetMs, 1.0), "scale": (r.scale, 1e-6), "z": (r.z, 0.05), "ncc": (r.nccMean, 0.002),
+            "onsetN": (Double(r.onsetN), 0), "onsetMed": (r.onsetMed, 1.0), "onsetMad": (r.onsetMad, 0.3), "onsetApplied": (r.onsetApplied, 1.0)]
+        var okAll = true
+        var msg = ""
+        for (k, g) in got.sorted(by: { $0.key < $1.key }) {
+            let e = kv[k] ?? Double.nan
+            if !(abs(g.0 - e) <= g.1) { okAll = false; msg += String(format: " %@: swift=%.4f java=%.4f", k, g.0, e) }
+        }
+        check(okAll, "vetores v2 \(name)" + (okAll ? "" : " diverge:" + msg))
+    }
 }
 
 // ------------------------------------------------------------------ planos, SRT e DSP contra o Java (expected.txt)
@@ -554,6 +596,7 @@ if a.count >= 3 && a[1] == "near" {
     runDriftRatios()
     if a.count >= 5 { runMotorAuto(a[4]) }
     if a.count >= 6 { runNear(a[5]) }
+    if a.count >= 7 { runVectorsV2(a[2], a[6]) }
     print(failures == 0 ? "TUDO CERTO" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
 } else if a.count >= 2 && a[1] == "driftreplay" {

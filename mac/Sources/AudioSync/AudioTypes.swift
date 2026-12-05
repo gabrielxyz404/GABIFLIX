@@ -51,6 +51,9 @@ final class AudioResult {
     var piecesOk = false
     var audioMs = 0
     var rounds = 0
+    /** início de fala (diagnóstico): n, mediana e contraste com o modelo final; onsetApplied = correção somada (refino fino) */
+    var onsetN = 0
+    var onsetMed = 0.0, onsetMad = 0.0, onsetApplied = 0.0
 
     // ---- deriva (escala de fps: 1,001 e afins). Cada janela mede o atraso local SEM escala; a escala só vale se a reta atraso(t) = a + b*t explica todas as janelas
     struct Win {
