@@ -1,0 +1,118 @@
+=== antes de abrir filme-progresso (t=8s)
+Tasks: 315 total,   2 running, 313 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2919648K used,   131000K free,    13732K buffers
+ Swap:  2287980K total,   555264K used,  1732716K free,  1645756K cached
+200%cpu  67%user  33%nice  96%sys   4%idle   0%iow   0%irq   4%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1445 u0_a131      20   0  14G 235M 182M S 48.1   7.8   0:02.33 com.google.android.gms
+ 3270 u0_a131      20   0  13G 168M 119M S 44.4   5.6   0:01.42 com.google.android.gms.unstable
+  520 system       18  -2  16G 417M 321M S 37.0  14.0   0:20.20 system_server
+ 1411 u0_a131      20   0  14G 235M 175M R 14.8   7.8   0:03.93 com.google.android.gms.persistent
+ 1653 u0_a131      20   0  13G  79M  53M S 11.1   2.6   0:00.32 com.google.process.gservices
+ 4465 root         20   0  10G 5.2M 4.2M R  7.4   0.1   0:00.01 top -n 1 -b -m 8
+ 3969 u0_a118      20   0  13G 238M 143M S  3.7   7.9   0:00.60 com.google.android.settings.intelligence
+ 1759 u0_a132      10 -10  30G 266M 226M S  3.7   8.9   0:01.73 com.google.android.googlequicksearchbox:search
+
+anr: 
+
+
+
+=== antes de abrir filme-sem-progresso (t=21s)
+Tasks: 319 total,   1 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2958548K used,    92100K free,    24076K buffers
+ Swap:  2287980K total,   396800K used,  1891180K free,  1553628K cached
+200%cpu  64%user  64%nice  48%sys  20%idle   4%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1411 u0_a131      20   0  13G 230M 154M S 56.0   7.7   0:08.63 com.google.android.gms.persistent
+  520 system       18  -2  15G 360M 273M S 40.0  12.0   0:24.67 system_server
+ 1519 u0_a143      10 -10  13G 182M 135M S 20.0   6.1   0:02.69 com.google.android.inputmethod.latin
+ 3542 u0_a142      20   0  14G 138M 100M S  8.0   4.6   0:00.25 com.google.android.gm
+ 2767 u0_a128      20   0  13G 122M  86M S  8.0   4.0   0:00.48 com.google.android.dialer
+  437 logd         30  10  10G 3.1M 3.0M S  8.0   0.1   0:02.53 logcat -f /dev/hvc1 *:V
+ 5011 root         20   0  10G 4.9M 4.1M R  4.0   0.1   0:00.01 top -n 1 -b -m 8
+ 4941 u0_a130      20   0  13G 125M  91M S  4.0   4.1   0:00.11 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 9 (100.00%)
+
+
+=== antes de abrir serie (t=35s)
+Tasks: 320 total,   1 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2828548K used,   222100K free,    37064K buffers
+ Swap:  2287980K total,   375808K used,  1912172K free,  1415692K cached
+200%cpu  31%user  88%nice  46%sys  31%idle   4%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1411 u0_a131      20   0  13G 223M 155M S 80.7   7.4   0:13.22 com.google.android.gms.persistent
+ 1445 u0_a131      20   0  13G 203M 149M S 46.1   6.8   0:04.25 com.google.android.gms
+  520 system       18  -2  15G 276M 161M S 26.9   9.2   0:29.98 system_server
+ 5539 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 4941 u0_a130      20   0  13G 134M  94M S  3.8   4.4   0:00.22 com.google.android.apps.messaging:rcs
+ 3542 u0_a142      20   0  14G 140M 102M S  3.8   4.7   0:00.43 com.google.android.gm
+  437 logd         30  10  10G 3.1M 3.0M S  3.8   0.1   0:03.14 logcat -f /dev/hvc1 *:V
+  132 logd         30  10  10G 6.2M 4.0M S  3.8   0.2   0:01.13 logd
+
+anr: 
+Janky frames: 8 (100.00%)
+
+
+=== antes de abrir sem-trailer (t=51s)
+Tasks: 320 total,   1 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2806908K used,   243740K free,    42040K buffers
+ Swap:  2287980K total,   366080K used,  1921900K free,  1438416K cached
+200%cpu  62%user  65%nice  42%sys  31%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5559 u0_a131      20   0  13G 226M 148M S  111   7.5   0:08.48 com.google.android.gms.persistent
+ 5665 u0_a131      20   0  13G 216M 156M S 23.0   7.2   0:02.10 com.google.android.gms
+  520 system       18  -2  15G 263M 159M S 23.0   8.8   0:36.61 system_server
+  437 logd         30  10  10G 3.1M 3.0M S 15.3   0.1   0:03.41 logcat -f /dev/hvc1 *:V
+  134 lmkd         -2   0  10G 2.7M 2.3M S  3.8   0.0   0:00.30 lmkd
+  132 logd         30  10  10G 5.9M 4.0M S  3.8   0.1   0:01.28 logd
+ 6353 root         20   0  10G 5.0M 4.2M R  0.0   0.1   0:00.01 top -n 1 -b -m 8
+ 5895 u0_a192      10 -10  14G 154M  85M S  0.0   5.1   0:01.13 io.github.gabrielxyz404.gabiflix
+
+anr: 
+Janky frames: 14 (93.33%)
+
+
+=== antes de abrir sem-elenco (t=65s)
+Tasks: 320 total,   1 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2853376K used,   197272K free,    48788K buffers
+ Swap:  2287980K total,   365824K used,  1922156K free,  1466224K cached
+200%cpu   4%user  77%nice  23%sys  96%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1759 u0_a132      20   0  30G 321M 249M S 96.1  10.7   0:04.92 com.google.android.googlequicksearchbox:search
+ 6957 root         20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.00 top -n 1 -b -m 8
+ 6429 u0_a192      10 -10  14G 154M  86M S  0.0   5.1   0:01.00 io.github.gabrielxyz404.gabiflix
+ 5837 u0_a131      20   0  13G 144M 106M S  0.0   4.8   0:00.28 com.google.android.gms.ui
+ 5665 u0_a131      20   0  13G 220M 154M S  0.0   7.3   0:03.42 com.google.android.gms
+ 5559 u0_a131      20   0  13G 223M 154M S  0.0   7.4   0:14.46 com.google.android.gms.persistent
+ 5262 u0_a118      20   0  13G 165M 115M S  0.0   5.5   0:01.13 com.google.android.settings.intelligence
+ 5211 u0_a134      20   0  13G  81M  49M S  0.0   2.7   0:00.07 com.google.android.webview
+
+anr: 
+Janky frames: 12 (100.00%)
+
+
+=== antes de abrir titulo-longo (t=75s)
+Tasks: 320 total,   2 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  3050648K total,  2763340K used,   287308K free,    49104K buffers
+ Swap:  2287980K total,   390912K used,  1897068K free,  1419644K cached
+200%cpu   4%user   4%nice   4%sys 188%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7230 root         20   0  10G 5.0M 4.2M R  7.6   0.1   0:00.00 top -n 1 -b -m 8
+ 5559 u0_a131      20   0  13G 219M 154M S  7.6   7.3   0:14.55 com.google.android.gms.persistent
+ 2767 u0_a128      20   0  13G 120M  82M S  3.8   4.0   0:00.77 com.google.android.dialer
+  520 system       18  -2  15G 250M 166M S  3.8   8.3   0:43.33 system_server
+  241 root         20   0    0    0    0 I  3.8   0.0   0:00.21 [kworker/u4:3-ext4-rsv-conversion]
+ 6987 u0_a192      10 -10  14G 154M  84M S  0.0   5.1   0:00.99 io.github.gabrielxyz404.gabiflix
+ 5837 u0_a131      20   0  13G 144M 106M S  0.0   4.8   0:00.31 com.google.android.gms.ui
+ 5665 u0_a131      20   0  13G 214M 154M R  0.0   7.1   0:03.51 com.google.android.gms
+
+anr: 
+Janky frames: 10 (100.00%)
+erboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-05 13:28:39.893   832   865 V WindowManagerShell: onTransitionReady android.os.BinderProxy@28ce709: {id=20 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{b7f5a07 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x66be34b sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{a04b4be u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x232d128 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:28:39.905   520   539 V WindowManager:     info={id=20 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{b7f5a07 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x6c385b8 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{a04b4be u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x553501b sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-05 13:28:40.108   520  1905 D CoreBackPreview: Window{5a553d0 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2b696ce, mPriority=0, mIsAnimationCallback=false}
+12-05 13:28:40.484   520   539 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity for user 0: +1s110ms
+
