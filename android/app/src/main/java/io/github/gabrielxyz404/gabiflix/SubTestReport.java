@@ -1,0 +1,207 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * Resultados do teste de legendas: JSON + resumo legível. NUNCA leva endereços de addons, chaves do Real-Debrid/TorBox, tokens ou links de vídeo:
+ * todo o texto passa por clean(), os títulos vão como código IMDb + nome e as fontes só como "RD 1080p". Sem Android (provado na JVM).
+ */
+final class SubTestReport {
+    private SubTestReport() {}
+
+    private static final Pattern URL = Pattern.compile("(?i)(https?|ftp)://\\S+|\\b[a-z0-9.-]+\\.(com|net|org|io|tv|me|xyz|app)/\\S*");
+    private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_\\-]{24,}");
+    private static final Pattern KEYVAL = Pattern.compile("(?i)(api[_-]?key|token|apikey|auth|password|senha|key|secret)\\s*[=:]\\s*\\S+");
+
+    /** tira de um texto livre tudo o que pareça endereço, chave ou token */
+    static String clean(String s) {
+        if (s == null) return "";
+        String r = URL.matcher(s).replaceAll("[link]");
+        r = KEYVAL.matcher(r).replaceAll("[x]");
+        r = TOKEN.matcher(r).replaceAll("[x]");
+        if (r.length() > 160) r = r.substring(0, 160) + "…";
+        return r.replace('\n', ' ').replace('"', '\'');
+    }
+
+    static String esc(String s) {
+        StringBuilder b = new StringBuilder();
+        for (char c : clean(s).toCharArray()) {
+            if (c == '\\') b.append("\\\\"); else if (c == '"') b.append("\\\""); else if (c < 32) b.append(' '); else b.append(c);
+        }
+        return b.toString();
+    }
+
+    static double median(List<Double> v) {
+        if (v.isEmpty()) return Double.NaN;
+        ArrayList<Double> s = new ArrayList<>(v);
+        Collections.sort(s);
+        int n = s.size();
+        return n % 2 == 1 ? s.get(n / 2) : (s.get(n / 2 - 1) + s.get(n / 2)) / 2;
+    }
+
+    static double pct(List<Double> v, double p) {
+        if (v.isEmpty()) return Double.NaN;
+        ArrayList<Double> s = new ArrayList<>(v);
+        Collections.sort(s);
+        int i = (int) Math.ceil(p * s.size()) - 1;
+        return s.get(Math.max(0, Math.min(s.size() - 1, i)));
+    }
+
+    static String bytes(long b) {
+        if (b >= SubTestEngine.GB) return String.format(Locale.ROOT, "%.2f GB", b / (double) SubTestEngine.GB).replace('.', ',');
+        return String.format(Locale.ROOT, "%.1f MB", b / 1048576.0).replace('.', ',');
+    }
+
+    static String secs(double ms) { return Double.isNaN(ms) ? "–" : String.format(Locale.ROOT, "%.1f s", ms / 1000).replace('.', ','); }
+
+    static String modeName(SubTestEngine.Config c) { return c.mode == SubTestEngine.MODE_COMPLETE ? "Completo" : "Poupança (amostra de " + c.sampleN + ")"; }
+
+    static String limitName(long l) { return l < 0 ? "sem limite" : (l >= SubTestEngine.GB ? (l / SubTestEngine.GB) + " GB" : (l >> 20) + " MB"); }
+
+    /** estatística por grupo (catálogo ou tipo) */
+    static final class Group {
+        int titles, withSub, hash, audio, ok, fix, refused, error;
+        final ArrayList<Double> times = new ArrayList<>(), errs = new ArrayList<>();
+    }
+
+    static Map<String, Group> groups(SubTestEngine.State s, boolean byType) {
+        Map<String, Group> out = new LinkedHashMap<>();
+        for (SubTestEngine.Row r : s.rows) {
+            String k = byType ? ("series".equals(r.type) ? "séries" : "filmes") : (r.catalog.isEmpty() ? "?" : r.catalog);
+            Group g = out.get(k);
+            if (g == null) { g = new Group(); out.put(k, g); }
+            g.titles++;
+            if ("ok".equals(r.light)) g.withSub++;
+            if ("hash".equals(r.subOrigin)) g.hash++;
+            if (r.audioDone && !"ERROR".equals(r.audio) && !"SKIPPED".equals(r.audio)) {
+                g.audio++;
+                if ("OK".equals(r.audio)) g.ok++; else if ("FIX".equals(r.audio)) g.fix++; else if ("REFUSED".equals(r.audio)) g.refused++;
+                if (r.audioMs > 0) g.times.add((double) r.audioMs);
+                if (r.estErrMs >= 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) g.errs.add(r.estErrMs);
+            } else if (r.audioDone) g.error++;
+        }
+        return out;
+    }
+
+    static String statusLine(SubTestEngine.State s) {
+        int n = s.titles.isEmpty() ? s.cfg.titles : s.titles.size();
+        String data = bytes(s.bytesLight + s.bytesAudio);
+        if (s.phase == 2) return "Teste de legendas: áudio " + Math.min(s.next, s.sample.size()) + "/" + s.sample.size() + " · " + data;
+        return "Teste de legendas: " + Math.min(s.next, n) + "/" + n + " · " + data;
+    }
+
+    /** resumo legível (PT-PT), sem segredos */
+    static String summary(SubTestEngine.State s) {
+        StringBuilder b = new StringBuilder();
+        int total = s.rows.size();
+        b.append("TESTE DE LEGENDAS\n");
+        b.append("Modo: ").append(modeName(s.cfg)).append(" · ").append(s.cfg.net == SubTestEngine.NET_WIFI ? "Wi-Fi" : "dados móveis")
+                .append(" · limite: ").append(limitName(s.cfg.limitBytes)).append('\n');
+        b.append("Estado: ").append(s.limitHit ? "parou no limite de dados" : s.cancelled ? "cancelado (resultados do que foi feito)" : s.finished ? "concluído" : "a correr").append('\n');
+        b.append("Títulos medidos: ").append(total).append(" de ").append(s.titles.isEmpty() ? s.cfg.titles : s.titles.size()).append('\n');
+        b.append("Dados gastos: ").append(bytes(s.bytesLight + s.bytesAudio)).append(" (fase leve ").append(bytes(s.bytesLight)).append(", fase de áudio ").append(bytes(s.bytesAudio)).append(")\n");
+        b.append("Tempo ativo: ").append(secs(s.activeMs)).append(" · pausas: ").append(s.pauseCount).append("\n\n");
+        int withSub = 0, hash = 0, noSrc = 0, noSub = 0, fail = 0, aud = 0, ok = 0, fix = 0, ref = 0, err = 0, oldAgree = 0, oldN = 0;
+        ArrayList<Double> times = new ArrayList<>(), errs = new ArrayList<>(), div = new ArrayList<>();
+        for (SubTestEngine.Row r : s.rows) {
+            switch (r.light) { case "ok": withSub++; break; case "sem_fonte": noSrc++; break; case "sem_legenda": noSub++; break; default: fail++; }
+            if ("hash".equals(r.subOrigin)) hash++;
+            if (r.audioDone) {
+                if ("OK".equals(r.audio)) { ok++; aud++; } else if ("FIX".equals(r.audio)) { fix++; aud++; } else if ("REFUSED".equals(r.audio)) { ref++; aud++; } else err++;
+                if (r.audioMs > 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) times.add((double) r.audioMs);
+                if (r.estErrMs >= 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) errs.add(r.estErrMs);
+                if (r.oldDone) {
+                    oldN++;
+                    boolean oldOk = "OK".equals(r.oldAudio) || "FIX".equals(r.oldAudio);
+                    boolean newOk = "OK".equals(r.audio) || "FIX".equals(r.audio);
+                    if (oldOk == newOk) oldAgree++;
+                    if (oldOk && newOk) div.add(Math.abs(r.oldOffsetMs - r.offsetMs));
+                }
+            }
+        }
+        b.append("FASE LEVE (pesquisa, moviehash, escolha)\n");
+        b.append("  com legenda PT: ").append(withSub).append("/").append(total).append(pc(withSub, total)).append('\n');
+        b.append("  legenda do hash (casa com o ficheiro): ").append(hash).append("/").append(total).append(pc(hash, total)).append('\n');
+        b.append("  sem fonte: ").append(noSrc).append(" · sem legenda: ").append(noSub).append(" · falhas: ").append(fail).append("\n\n");
+        b.append("FASE DE ÁUDIO (").append(aud + err).append(" títulos)\n");
+        b.append("  já certa: ").append(ok).append(" · corrigida: ").append(fix).append(" · recusada: ").append(ref).append(" · erro: ").append(err).append('\n');
+        b.append("  taxa de acerto (certa ou corrigida): ").append(aud + err == 0 ? "–" : pctOf(ok + fix, aud + err)).append('\n');
+        b.append("  tempo até acertar: mediana ").append(secs(SubTestReport.median(times))).append(" · p90 ").append(secs(pct(times, 0.9))).append('\n');
+        b.append("  erro estimado: mediana ").append(Double.isNaN(median(errs)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(errs)))
+                .append(" · p90 ").append(Double.isNaN(pct(errs, 0.9)) ? "–" : String.format(Locale.ROOT, "%.0f ms", pct(errs, 0.9))).append('\n');
+        if (oldN > 0) b.append("  motor antigo: concorda com o novo em ").append(oldAgree).append("/").append(oldN).append(" (divergência mediana ")
+                .append(Double.isNaN(median(div)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(div))).append(")\n");
+        b.append('\n');
+        for (int pass = 0; pass < 2; pass++) {
+            b.append(pass == 0 ? "POR CATÁLOGO\n" : "POR TIPO\n");
+            for (Map.Entry<String, Group> e : groups(s, pass == 1).entrySet()) {
+                Group g = e.getValue();
+                b.append("  ").append(e.getKey()).append(": ").append(g.titles).append(" títulos, legenda ").append(g.withSub).append(", áudio ").append(g.audio)
+                        .append(" (certa ").append(g.ok).append(", corrigida ").append(g.fix).append(", recusada ").append(g.refused).append(")")
+                        .append(g.times.isEmpty() ? "" : ", mediana " + secs(median(g.times)))
+                        .append(g.errs.isEmpty() ? "" : ", erro " + String.format(Locale.ROOT, "%.0f ms", median(g.errs))).append('\n');
+            }
+            b.append('\n');
+        }
+        // falhas por motivo (sem endereços)
+        Map<String, Integer> why = new LinkedHashMap<>();
+        for (SubTestEngine.Row r : s.rows) {
+            String k = !r.fail.isEmpty() ? r.fail : ("ERROR".equals(r.audio) ? r.note : "");
+            if (!k.isEmpty()) why.put(clean(k), why.containsKey(clean(k)) ? why.get(clean(k)) + 1 : 1);
+        }
+        if (!why.isEmpty()) {
+            b.append("FALHAS\n");
+            int n = 0;
+            for (Map.Entry<String, Integer> e : why.entrySet()) { if (n++ >= 8) break; b.append("  ").append(e.getValue()).append("x ").append(e.getKey()).append('\n'); }
+        }
+        return clean0(b.toString());
+    }
+
+    /** o resumo já só tem texto nosso (títulos não entram), mas passa por um último filtro de endereços */
+    private static String clean0(String s) { return URL.matcher(s).replaceAll("[link]"); }
+
+    private static String pc(int a, int n) { return n == 0 ? "" : " (" + Math.round(100.0 * a / n) + " %)"; }
+    private static String pctOf(int a, int n) { return Math.round(100.0 * a / n) + " %"; }
+
+    /** JSON completo (uma linha por título); títulos = código IMDb + nome */
+    static String json(SubTestEngine.State s) {
+        StringBuilder b = new StringBuilder();
+        b.append("{\"versao\":1,\"modo\":\"").append(s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
+        b.append("\"rede\":\"").append(s.cfg.net == SubTestEngine.NET_WIFI ? "wifi" : "movel").append("\",\"limite_bytes\":").append(s.cfg.limitBytes).append(',');
+        b.append("\"parou_no_limite\":").append(s.limitHit).append(",\"cancelado\":").append(s.cancelled).append(",\"concluido\":").append(s.finished).append(',');
+        b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(",\"tempo_ativo_ms\":").append(s.activeMs)
+                .append(",\"pausas\":").append(s.pauseCount).append(",\"titulos\":[\n");
+        boolean first = true;
+        for (SubTestEngine.Row r : s.rows) {
+            if (!first) b.append(",\n");
+            first = false;
+            b.append("{\"n\":").append(r.idx + 1).append(",\"imdb\":\"").append(esc(r.imdb)).append("\",\"nome\":\"").append(esc(r.name)).append("\",\"tipo\":\"").append(esc(r.type))
+                    .append("\",\"catalogo\":\"").append(esc(r.catalog)).append("\",\"leve\":\"").append(esc(r.light)).append("\",\"origem_legenda\":\"").append(esc(r.subOrigin))
+                    .append("\",\"legendas_pt\":").append(r.ptCount).append(",\"fonte\":\"").append(esc(r.fonte)).append("\",\"leve_ms\":").append(r.lightMs).append(",\"leve_bytes\":").append(r.lightBytes);
+            if (r.audioDone) {
+                b.append(",\"audio\":\"").append(esc(r.audio)).append("\",\"deslocamento_ms\":").append(Math.round(r.offsetMs)).append(",\"escala\":").append(String.format(Locale.ROOT, "%.5f", r.scale))
+                        .append(",\"z\":").append(String.format(Locale.ROOT, "%.1f", r.z)).append(",\"janelas\":").append(r.windows).append(",\"janelas_concordam\":").append(r.winsAgree).append(",\"janelas_validas\":").append(r.winsValid)
+                        .append(",\"erro_estimado_ms\":").append(Math.round(r.estErrMs)).append(",\"audio_ms\":").append(r.audioMs).append(",\"audio_bytes\":").append(r.audioBytes)
+                        .append(",\"origem_resultado\":\"").append(esc(r.origem)).append("\"");
+                if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs);
+            }
+            if (!r.fail.isEmpty()) b.append(",\"falha\":\"").append(esc(r.fail)).append("\"");
+            if (!r.note.isEmpty()) b.append(",\"nota\":\"").append(esc(r.note)).append("\"");
+            b.append('}');
+        }
+        b.append("\n]}\n");
+        return b.toString();
+    }
+
+    /** alguma coisa que não devia estar no resultado? (para as provas) */
+    static boolean hasSecrets(String text) {
+        return text != null && (Pattern.compile("(?i)https?://").matcher(text).find() || Pattern.compile("[A-Za-z0-9]{32,}").matcher(text).find()
+                || Pattern.compile("(?i)(api[_-]?key|token|apikey|password)\\s*[=:]").matcher(text).find());
+    }
+}
