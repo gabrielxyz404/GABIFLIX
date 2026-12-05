@@ -1,0 +1,59 @@
+1796480607.823608 arranque: play()
+1796480607.827095 AUDIOSYNC pronto (sem limite de dados; automático=true, começa no primeiro quadro (pré-captura de uma janela; sem espera de 25 s); resultado confiante vale 30 dias e não se reverifica; sem confiança: nova tentativa em 45 s e outra em 600 s; s
+1796480608.121727 hash=efc1f299e6f0f6ee tamanho=62587472 arquivo=film.mkv
+1796480608.971902 AUDIOSYNC estado: st=- executando=false faixa=-1 atraso=0 tempo=0
+1796480611.43998 primeiro quadro: tempo=899990 ms
+  #0 fim=5409053ms hash=false corrigida=false nota=0.0120
+  #1 fim=5409053ms hash=false corrigida=false nota=0.0220
+1796480613.21962 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 2 no menu
+1796480613.8809261 AUDIOSYNC legenda ativa: 99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw (nova nesta sessão)
+1796480613.8815022 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=avaliar (no primeiro quadro; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+1796480613.882422 AUDIOSYNC GATILHO motivo=início legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+1796480613.882938 AUDIOSYNC antes da análise: saúde da reprodução: amostras=2 paradas=0 razão_mínima=0.82 carregando=1 quadros_perdidos=? maior_intervalo_do_ciclo=1069 ms
+1796480613.883167 AUDIOSYNC começando: posição 902 s, duração 5400 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1796480614.011981 AUDIOSYNC rede: primeiro byte -1 ms, -1 KB/s, arquivo -1 MB, janelas de 60 s (prazo 285 s)
+1796480614.023912 AUDIOSYNC rede (medida em paralelo): primeiro byte 4 ms, 13671 KB/s, arquivo 59 MB
+1796480614.882329 AUDIOSYNC pré-captura: começa 3 s depois do primeiro quadro, posição 903 s (antes de a legenda estar pronta)
+1796480615.088886 AUDIOSYNC captura 930 s +60 s: 60.16 s de PCM em 0.34 s (fim) primeiro_dado=0.1 s
+1796480615.097933 AUDIOSYNC guarda de comprimento: a janela de 60 s em 930 s veio com 163 ms a mais; corto do fim
+1796480617.156002 AUDIOSYNC captura 1235 s +60 s: 60.09 s de PCM em 0.21 s (fim) primeiro_dado=0.1 s
+1796480619.026215 AUDIOSYNC captura 1485 s +60 s: 60.06 s de PCM em 0.27 s (fim) primeiro_dado=0.1 s
+1796480621.2629929 AUDIOSYNC captura 5120 s +60 s: 60.09 s de PCM em 0.22 s (fim) primeiro_dado=0.1 s
+1796480623.624627 AUDIOSYNC captura 3970 s +60 s: 60.09 s de PCM em 0.21 s (fim) primeiro_dado=0.1 s
+1796480626.065824 AUDIOSYNC captura 2710 s +60 s: 60.06 s de PCM em 0.21 s (fim) primeiro_dado=0.1 s
+1796480628.7646508 AUDIOSYNC captura 330 s +60 s: 60.16 s de PCM em 0.23 s (fim) primeiro_dado=0.1 s
+1796480628.7772222 AUDIOSYNC guarda de comprimento: a janela de 60 s em 330 s veio com 163 ms a mais; corto do fim
+1796480629.850008 AUDIOSYNC estado: st=nova executando=true faixa=2 atraso=0 tempo=918320
+1796480631.823731 AUDIOSYNC captura 2060 s +60 s: 60.20 s de PCM em 0.33 s (fim) primeiro_dado=0.1 s
+1796480631.831363 AUDIOSYNC guarda de comprimento: a janela de 60 s em 2060 s veio com 199 ms a mais; corto do fim
+1796480635.079018 AUDIOSYNC captura 1345 s +60 s: 60.20 s de PCM em 0.31 s (fim) primeiro_dado=0.1 s
+1796480635.083568 AUDIOSYNC guarda de comprimento: a janela de 60 s em 1345 s veio com 199 ms a mais; corto do fim
+1796480636.607318 AUDIOSYNC janelas usadas: 930s,1235s,1485s,5120s,3970s,2710s,330s,2060s,1345s | etapa 1 aceita=false | sem tempo=false | falhas=0
+1796480638.806808 AUDIOSYNC legenda alternativa #1: recusada z=18.9 janelas=6/9 (ajuste inseguro: janelas fora de uma reta de atraso constante (208 ms); possível deriva: janelas discordam entre si; janelas discordam;) (2199 ms)
+1796480638.8659 AUDIOSYNC alternativas: 1 de 1 testadas em 2258 ms sobre 9 janelas já capturadas; escolhida=nenhuma
+1796480638.8665771 AUDIOSYNC resultado: recusada z=5.3 janelas=1/9 (z baixo; pico ambíguo; escala fora das razões de fps; ajuste contradiz as janelas (> 1 s); janelas discordam;) | vad=silero janelas=9 captura=9181 ms vad=3518 ms (cpu 3502) solve=0 ms (cpu 556
+1796480638.866971 AUDIOSYNC saúde da reprodução: amostras=25 paradas=0 razão_mínima=0.78 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1064 ms
+1796480638.8677769 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+1796480638.8693662 AUDIOSYNC RESULTADO t_play_ms=27428 espera_ms=2443 origem=audio tipo=refused decisao=recusou: manteve
+1796480638.869948 AUDIOSYNC ANALISE
+1796480638.886977 AUDIOSYNC GATILHO motivo=sem-confiança legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=agendar nova tentativa em 45 s (janelas noutro ponto): o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+1796480650.8558521 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=939297
+1796480670.8964539 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=959535
+1796480684.8898711 AUDIOSYNC GATILHO motivo=segunda-tentativa legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=análise [análises=2 sem_confiança=1 estado=nova]
+1796480684.890348 AUDIOSYNC antes da análise: saúde da reprodução: amostras=71 paradas=0 razão_mínima=0.78 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1064 ms
+1796480684.890614 AUDIOSYNC começando: posição 973 s, duração 5400 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1796480685.907377 AUDIOSYNC captura 855 s +60 s: 60.06 s de PCM em 0.26 s (fim) primeiro_dado=0.1 s
+1796480687.5691009 AUDIOSYNC captura 1945 s +60 s: 60.09 s de PCM em 0.16 s (fim) primeiro_dado=0.1 s
+1796480689.253006 AUDIOSYNC captura 3710 s +60 s: 60.09 s de PCM em 0.17 s (fim) primeiro_dado=0.1 s
+1796480690.593915 AUDIOSYNC segunda tentativa, legenda #0 (ativa): recusada z=5.4 janelas=2/10 (z baixo; pico ambíguo; escala fora das razões de fps; ajuste contradiz as janelas (> 1 s); janelas discordam;) (1065 ms)
+1796480691.8301702 AUDIOSYNC estado: st=nova executando=true faixa=2 atraso=0 tempo=980410
+1796480692.113719 AUDIOSYNC segunda tentativa, legenda #1: recusada z=21.4 janelas=4/10 (ajuste inseguro: janelas fora de uma reta de atraso constante (216 ms); possível deriva: janelas discordam entre si; janelas discordam;) (1486 ms)
+1796480692.155002 AUDIOSYNC resultado: nenhuma das 2 legendas PT passou nas portas com 12 janelas | vad=silero janelas=3 captura=2586 ms vad=847 ms (cpu 846) solve=0 ms (cpu 0) cpu_thread=3416 ms total=7185 ms leitura_estimada=0 MB rss=111->116 MB rede: ttfb=-
+1796480692.155645 AUDIOSYNC saúde da reprodução: amostras=7 paradas=0 razão_mínima=0.84 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1036 ms
+1796480692.1563048 AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+1796480692.156467 AUDIOSYNC RESULTADO t_play_ms=80717 espera_ms=73450 origem=audio tipo=refused decisao=recusou: manteve
+1796480692.157034 AUDIOSYNC ANALISE
+1796480692.169105 AUDIOSYNC GATILHO motivo=sem-confiança legenda=99e6f0f6ee|http://127.0.0.1:11470/wrong1.srt#raw decisão=agendar nova tentativa em 180 s (janelas noutro ponto): o áudio não tem certeza [análises=2 sem_confiança=2 estado=nova]
+1796480711.844798 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=1000351
+1796480731.889553 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=1020534
+1796480752.828024 AUDIOSYNC estado: st=nova executando=false faixa=2 atraso=0 tempo=1041501
