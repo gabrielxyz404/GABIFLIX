@@ -1,0 +1,220 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.app.UiModeManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
+import android.content.res.Configuration;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+/**
+ * Teste de legendas em segundo plano: serviço em primeiro plano com a notificação "Teste de legendas: 37/300 · 1,2 GB", que continua com o ecrã bloqueado ou a
+ * app fechada até acabar ou ser cancelado. O estado é guardado a cada título (sobrevive à morte do processo: "Retomar"). Resultados em
+ * filesDir/subtest/resultados.json e resumo.txt (sem endereços, chaves nem tokens).
+ */
+public class SubTestService extends Service {
+    static final String ACTION_START = "gf.subtest.start", ACTION_CANCEL = "gf.subtest.cancel", ACTION_RESUME = "gf.subtest.resume";
+    private static final String CHANNEL = "gf-subtest";
+    private static final int NOTIF_ID = 4711;
+
+    /** o estado que a ecrã mostra (null = nada a correr nem guardado); o último estado também fica depois do fim */
+    static volatile SubTestEngine.State current;
+    static volatile boolean running;
+    private static volatile SubTestEngine engine;
+
+    private PowerManager.WakeLock wake;
+    private Thread worker;
+    private SubTestMeasure measure;
+    private long lastNotif;
+
+    static File dir(Context c) { File d = new File(c.getFilesDir(), "subtest"); d.mkdirs(); return d; }
+    static File stateFile(Context c) { return new File(dir(c), "estado.bin"); }
+    static File jsonFile(Context c) { return new File(dir(c), "resultados.json"); }
+    static File summaryFile(Context c) { return new File(dir(c), "resumo.txt"); }
+
+    static SubTestEngine.State load(Context c) {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(stateFile(c)))) { return (SubTestEngine.State) in.readObject(); } catch (Throwable t) { return null; }
+    }
+
+    private static void save(Context c, SubTestEngine.State s) {
+        try (ObjectOutputStream o = new ObjectOutputStream(new FileOutputStream(stateFile(c)))) { o.writeObject(s); } catch (Throwable ignored) {}
+    }
+
+    static void start(Context c, SubTestEngine.Config cfg, String authKey) {
+        c.getSharedPreferences("subtest", Context.MODE_PRIVATE).edit().putString("auth", authKey == null ? "" : authKey).apply();
+        SubTestEngine.State s = SubTestEngine.fresh(cfg);
+        save(c, s);
+        current = s;
+        Intent i = new Intent(c, SubTestService.class).setAction(ACTION_START);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+    }
+
+    static void resume(Context c) {
+        Intent i = new Intent(c, SubTestService.class).setAction(ACTION_RESUME);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+    }
+
+    static void cancel(Context c) {
+        SubTestEngine e = engine;
+        if (e != null) e.cancel();
+        c.startService(new Intent(c, SubTestService.class).setAction(ACTION_CANCEL));
+    }
+
+    @Override public IBinder onBind(Intent intent) { return null; }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        String a = intent == null ? ACTION_RESUME : intent.getAction();
+        if (ACTION_CANCEL.equals(a)) {
+            SubTestEngine e = engine;
+            if (e != null) e.cancel();
+            SubTestMeasure m = measure;
+            if (m != null) m.cancel();
+            if (e == null) stopSelf();
+            return START_NOT_STICKY;
+        }
+        startForegroundCompat(notification("Teste de legendas: a preparar…", true));
+        if (running) return START_STICKY;
+        SubTestEngine.State s = current != null && ACTION_START.equals(a) ? current : load(this);
+        if (s == null || (s.finished && !ACTION_START.equals(a))) { stopForeground(true); stopSelf(); return START_NOT_STICKY; }
+        s.finished = false; s.cancelled = false;
+        current = s;
+        running = true;
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gabiflix:subtest");
+        wake.acquire(12 * 60 * 60 * 1000L);
+        final String auth = getSharedPreferences("subtest", MODE_PRIVATE).getString("auth", "");
+        final SubTestEngine.State st = s;
+        worker = new Thread(() -> runAll(st, auth), "gf-subtest");
+        worker.start();
+        return START_STICKY;
+    }
+
+    private void runAll(SubTestEngine.State st, String auth) {
+        try {
+            measure = new SubTestMeasure(this, st.cfg, auth);
+            SubTestEngine e = new SubTestEngine(st, measure, new AndroidEnv(this), s -> {
+                save(this, s);
+                long now = System.currentTimeMillis();
+                if (now - lastNotif > 1500 || s.finished) { lastNotif = now; notify(notification(text(s), true)); }
+            });
+            engine = e;
+            e.run();
+            // resultados
+            try {
+                Files.write(jsonFile(this).toPath(), SubTestReport.json(st).getBytes(StandardCharsets.UTF_8));
+                Files.write(summaryFile(this).toPath(), SubTestReport.summary(st).getBytes(StandardCharsets.UTF_8));
+            } catch (Throwable ignored) {}
+            save(this, st);
+            if (measure != null) { measure.clearCache(); }
+            notify(notification("Teste de legendas concluído · " + SubTestReport.bytes(st.bytesLight + st.bytesAudio), false));
+        } catch (Throwable t) {
+            st.finished = true;
+            st.phaseNote = SubTestReport.clean(String.valueOf(t));
+            save(this, st);
+        } finally {
+            if (measure != null) measure.close();
+            engine = null;
+            running = false;
+            if (wake != null && wake.isHeld()) wake.release();
+            stopForeground(false);
+            stopSelf();
+        }
+    }
+
+    private static String text(SubTestEngine.State s) {
+        String t = SubTestReport.statusLine(s);
+        if (!s.pausedReason.isEmpty()) t += " · em pausa (" + s.pausedReason + ")";
+        return t;
+    }
+
+    private void notify(Notification n) {
+        try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTIF_ID, n); } catch (Throwable ignored) {}
+    }
+
+    private void startForegroundCompat(Notification n) {
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        else startForeground(NOTIF_ID, n);
+    }
+
+    private Notification notification(String text, boolean ongoing) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null)
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Teste de legendas", NotificationManager.IMPORTANCE_LOW));
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
+        b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("FramePlay").setContentText(text).setOngoing(ongoing).setOnlyAlertOnce(true);
+        int fl = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT : PendingIntent.FLAG_UPDATE_CURRENT;
+        b.setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, SubTestActivity.class), fl));
+        if (ongoing) b.addAction(new Notification.Action.Builder(null, "Cancelar", PendingIntent.getService(this, 1, new Intent(this, SubTestService.class).setAction(ACTION_CANCEL), fl)).build());
+        return b.build();
+    }
+
+    @Override public void onDestroy() {
+        if (wake != null && wake.isHeld()) wake.release();
+        super.onDestroy();
+    }
+
+    /** rede, bateria e "a ver outra coisa" (só na TV) */
+    static final class AndroidEnv implements SubTestEngine.Env {
+        private final Context c;
+        AndroidEnv(Context c) { this.c = c.getApplicationContext(); }
+
+        @Override public boolean networkOk(int net) {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+                Network n = cm.getActiveNetwork();
+                NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+                if (nc == null || !nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return false;
+                if (net == SubTestEngine.NET_WIFI) return nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
+                return true;
+            } catch (Throwable t) { return true; }
+        }
+
+        private Intent battery() { return c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
+
+        @Override public int batteryPct() {
+            Intent i = battery();
+            if (i == null) return -1;
+            int l = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), s = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            return l < 0 ? -1 : (int) (100L * l / Math.max(1, s));
+        }
+
+        @Override public boolean charging() {
+            Intent i = battery();
+            if (i == null) return false;
+            int st = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1), plug = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            return plug != 0 || st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL;
+        }
+
+        @Override public boolean userBusy() {
+            try {
+                UiModeManager um = (UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
+                boolean tv = um != null && um.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
+                return tv && PlayerActivity.visible;
+            } catch (Throwable t) { return false; }
+        }
+
+        @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(ms); }
+        @Override public long now() { return System.currentTimeMillis(); }
+    }
+}

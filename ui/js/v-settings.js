@@ -169,6 +169,18 @@
         out.addEventListener('click', function () { if (FP.api.signedIn()) { FP.api.logout(); FP.store.lib = null; FP.store.addons = null; } FP.router.go('#/login'); });
         d.appendChild(out); c.appendChild(av); c.appendChild(d); return c;
     }
+    // versão do app no fim da conta; 7 toques seguidos abrem o modo escondido "Teste de legendas" (só no app Android, onde existe a ponte nativa)
+    function versionLine() {
+        var m = /GabiFlixApp\/([\w.\-]+)/.exec(navigator.userAgent), v = el('div', 'fp-sa-d', 'FramePlay' + (m ? ' ' + m[1] : '')), n = 0, t0 = 0;
+        v.setAttribute('data-fp', 'set-version'); v.style.cssText = 'text-align:center;opacity:.55;padding:18px 0;user-select:none';
+        v.addEventListener('click', function () {
+            var now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++;
+            if (n < 7) return; n = 0;
+            var N = w.GabiFlixNative;
+            if (N && typeof N.openSubtitleTest === 'function') N.openSubtitleTest(FP.api.authKey ? FP.api.authKey() : '');
+        });
+        return v;
+    }
     function accountActions() {
         var f = document.createDocumentFragment();
         [['Exportar dados', 'Recebe uma cópia dos dados da tua conta.', 'external', 'set-export', 'exportData'], ['Subscrever calendário', 'Os próximos episódios no teu calendário.', 'timer', 'set-calendar', 'calendar']].forEach(function (a) {
@@ -191,7 +203,7 @@
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
             SECTIONS.filter(function (x) { return x.id === id; })[0].blocks.forEach(function (b) {
-                if (b.type === 'account') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); g.appendChild(accountActions()); body.appendChild(g); }
+                if (b.type === 'account') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); g.appendChild(accountActions()); body.appendChild(g); body.appendChild(versionLine()); }
                 else if (b.type === 'keys') body.appendChild(keysGrid());
                 else {
                     body.appendChild(el('h3', 'fp-sa-h3', b.title));

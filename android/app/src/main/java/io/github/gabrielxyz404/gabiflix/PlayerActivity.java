@@ -34,6 +34,8 @@ import java.util.Locale;
 
 /** Player embutido com o VLC (libVLC): toca praticamente qualquer formato (MKV, HEVC, DTS, AC3...). */
 public class PlayerActivity extends Activity {
+    /** o player está à vista (o teste de legendas na TV pausa enquanto o utilizador vê algo) */
+    static volatile boolean visible;
 
     static final String EXTRA_URL = "url";
     /** legendas em português vindas dos addons (links .srt/.vtt) */
@@ -3254,6 +3256,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        visible = true;
         if (player != null && viewsDetached) reattachViews();
         lifeLog("onStart");
         if (audioSync != null) audioSync.onReturn("onStart");
@@ -3261,6 +3264,7 @@ public class PlayerActivity extends Activity {
 
     @Override
     protected void onStop() {
+        visible = false;
         lifeLog("onStop");
         if (player != null && !viewsDetached && !isFinishing()) {
             try {

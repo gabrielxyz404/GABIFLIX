@@ -38,6 +38,8 @@
     var api = FP.api = {
         call: call,
         signedIn: function () { return !!auth; },
+        /** só para o modo escondido de teste de legendas do app Android (a chave pede os addons da conta; nunca sai do aparelho) */
+        authKey: function () { return auth ? auth.key : ''; },
         email: function () { return auth ? auth.email : ''; },
         login: function (email, password) {
             return post('login', { type: 'Login', email: email, password: password, facebook: false }).then(function (r) {

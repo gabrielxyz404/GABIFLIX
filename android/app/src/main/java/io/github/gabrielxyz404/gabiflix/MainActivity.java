@@ -217,6 +217,7 @@ public class MainActivity extends Activity {
             + "playSession:function(a,b,c,d,e){send('playSession',[a,b,c,d,e])},"
             + "playSessionX:function(a,b,c,d,e,f){send('playSessionX',[a,b,c,d,e,f])},"
             + "checkUpdate:function(){send('checkUpdate',[])},"
+            + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
             + "version:function(){return 5}};"
             + "})();";
 
@@ -424,6 +425,12 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> AppUpdate.checkManual(MainActivity.this, () -> resumed && focused));
         }
 
+        /** modo escondido das Definições (7 toques na versão): abre o teste de legendas; a chave da conta vem do site (só para pedir os addons) */
+        @JavascriptInterface
+        public void openSubtitleTest(String authKey) {
+            runOnUiThread(() -> SubTestActivity.open(MainActivity.this, authKey));
+        }
+
         @JavascriptInterface
         public int version() { return 5; }
 
@@ -437,6 +444,7 @@ public class MainActivity extends Activity {
                     case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
                     case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
                     case "checkUpdate": checkUpdate(); break;
+                    case "openSubtitleTest": openSubtitleTest(arg(a, 0)); break;
                     default: break;
                 }
             } catch (Exception ignored) {}
