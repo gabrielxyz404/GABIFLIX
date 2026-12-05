@@ -548,6 +548,8 @@ public class PlayerActivity extends Activity {
         }
     }
 
+    /** indicador discreto "a acertar legendas…" (canto superior, sem foco: o D-pad da TV não é afetado) */
+    private TextView acertarLabel;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable hideControls = () -> setControlsVisible(false);
 
@@ -627,6 +629,19 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         nlp.topMargin = dp(28);
         root.addView(noticeLabel, nlp);
+        acertarLabel = text("a acertar legendas…", 12, false);
+        acertarLabel.setTextColor(0xCCFFFFFF);
+        acertarLabel.setVisibility(View.GONE);
+        acertarLabel.setFocusable(false);
+        acertarLabel.setClickable(false);
+        acertarLabel.setPadding(dp(10), dp(4), dp(10), dp(4));
+        GradientDrawable ab = new GradientDrawable();
+        ab.setColor(0x66000000);
+        ab.setCornerRadius(dp(12));
+        acertarLabel.setBackground(ab);
+        FrameLayout.LayoutParams alp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+        alp.topMargin = dp(tv ? 24 : 14); alp.rightMargin = dp(tv ? 32 : 14);
+        root.addView(acertarLabel, alp);
         setContentView(root);
         flow = new PlayerFlow(this, root, tv, metaType, metaId);   // cartão do próximo episódio + fonte de reserva
         if (tv) root.requestFocus();
@@ -1794,7 +1809,7 @@ public class PlayerActivity extends Activity {
             ArrayList<SubtitleSync.Found> merged = new ArrayList<>();
             java.util.HashSet<String> seen = new java.util.HashSet<>();
             if (sr != null) for (SubtitleSync.Found f : sr.pt) if (seen.add(f.url)) merged.add(f);
-            for (String u : subs) if (u != null && u.startsWith("http") && seen.add(u)) merged.add(new SubtitleSync.Found(u, false, "por"));
+            for (String u : subs) if (u != null && u.startsWith("http") && seen.add(u)) merged.add(new SubtitleSync.Found(u, "1".equals(getIntent().getStringExtra("gfTestHash")), "por"));   // gfTestHash: só nos testes (simula o moviehash coincidente)
             while (merged.size() > 14) merged.remove(merged.size() - 1);
             glog("candidatas para baixar: " + merged.size() + " (do site: " + subs.length + ")");
 
@@ -2057,6 +2072,8 @@ public class PlayerActivity extends Activity {
     private final AudioSyncAuto.Host audioHost = new AudioSyncAuto.Host() {
         @Override public boolean buffering() { return spinner != null && spinner.getVisibility() == View.VISIBLE; }
         @Override public boolean playing() { return player != null && player.isPlaying() && !buffering(); }
+        @Override public boolean paused() { return player == null || !player.isPlaying(); }
+        @Override public void indicator(boolean on) { ui.post(() -> { if (acertarLabel != null) acertarLabel.setVisibility(on ? View.VISIBLE : View.GONE); }); }
         @Override public long timeMs() { return player == null ? 0 : player.getTime(); }
         @Override public long durationMs() { return player == null ? 0 : player.getLength(); }
         @Override public String url() { return url; }
@@ -2454,8 +2471,8 @@ public class PlayerActivity extends Activity {
         steps.setOrientation(LinearLayout.HORIZONTAL);
         steps.setGravity(Gravity.CENTER_VERTICAL);
         steps.setClipChildren(false);
-        TextView[] neg = {stepButton("−10 s", -10000, panelValue), stepButton("−5 s", -5000, panelValue), stepButton("−1 s", -1000, panelValue)};
-        TextView[] pos = {stepButton("+1 s", 1000, panelValue), stepButton("+5 s", 5000, panelValue), stepButton("+10 s", 10000, panelValue)};
+        TextView[] neg = {stepButton("−5 s", -5000, panelValue), stepButton("−1 s", -1000, panelValue), stepButton("−0,5", -500, panelValue), stepButton("−0,1", -100, panelValue)};
+        TextView[] pos = {stepButton("+0,1", 100, panelValue), stepButton("+0,5", 500, panelValue), stepButton("+1 s", 1000, panelValue), stepButton("+5 s", 5000, panelValue)};
         for (TextView b : neg) addStep(steps, b, stepSp);
         LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(dp(cardW < dp(700) ? 62 : 76), ViewGroup.LayoutParams.WRAP_CONTENT);
         steps.addView(panelValue, vlp);
