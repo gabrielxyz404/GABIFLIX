@@ -1,0 +1,37 @@
+1796481090.1891088 arranque: play()
+1796481090.1907148 AUDIOSYNC pronto (sem limite de dados; automático=true, começa no primeiro quadro (pré-captura de uma janela; sem espera de 25 s); resultado confiante vale 30 dias e não se reverifica; sem confiança: nova tentativa em 45 s e outra em 600 s; 
+1796481090.206341 hash=efc1f299e6f0f6ee tamanho=62587472 arquivo=film.mkv
+  sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+1796481091.192902 AUDIOSYNC estado: st=- executando=false faixa=-1 atraso=0 tempo=0
+1796481092.611448 primeiro quadro: tempo=899990 ms
+  #0 fim=5412053ms hash=false corrigida=false nota=0.0792
+1796481094.261675 escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+1796481095.201621 AUDIOSYNC legenda ativa: f299e6f0f6ee|http://127.0.0.1:11470/sub3.srt#raw (nova nesta sessão)
+1796481095.20185 AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=f299e6f0f6ee|http://127.0.0.1:11470/sub3.srt#raw decisão=avaliar (no primeiro quadro; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+1796481095.202186 AUDIOSYNC pré-captura: começa 2 s depois do primeiro quadro, posição 902 s (antes de a legenda estar pronta)
+1796481095.202569 AUDIOSYNC GATILHO motivo=início legenda=f299e6f0f6ee|http://127.0.0.1:11470/sub3.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+1796481095.202899 AUDIOSYNC antes da análise: saúde da reprodução: amostras=2 paradas=0 razão_mínima=0.86 carregando=1 quadros_perdidos=? maior_intervalo_do_ciclo=1064 ms
+1796481095.2030358 AUDIOSYNC começando: posição 902 s, duração 5400 s, atraso atual 0 ms, sem limite de dados, prazo 285 s
+1796481095.209696 AUDIOSYNC rede (medida em paralelo): primeiro byte 1 ms, 13671 KB/s, arquivo 59 MB
+1796481096.236512 AUDIOSYNC captura 907 s +60 s: 60.09 s de PCM em 0.24 s (fim) primeiro_dado=0.1 s
+1796481096.632307 AUDIOSYNC pré-captura: janela de 60 s em 907 s pronta em 1428 ms (antes de a legenda estar pronta)
+1796481096.660893 AUDIOSYNC rede: primeiro byte 1 ms, 13671 KB/s, arquivo 59 MB, janelas de 90 s (prazo 285 s)
+1796481096.661442 AUDIOSYNC janela 1 reaproveitada da pré-captura: 907 s (o plano queria 910 s)
+1796481097.6298609 AUDIOSYNC captura 1515 s +90 s: 90.19 s de PCM em 0.24 s (fim) primeiro_dado=0.1 s
+1796481097.6506429 AUDIOSYNC guarda de comprimento: a janela de 90 s em 1515 s veio com 191 ms a mais; corto do fim
+1796481097.715088 AUDIOSYNC captura 1180 s +90 s: 90.16 s de PCM em 0.28 s (fim) primeiro_dado=0.1 s
+1796481097.7249699 AUDIOSYNC guarda de comprimento: a janela de 90 s em 1180 s veio com 155 ms a mais; corto do fim
+1796481098.785682 AUDIOSYNC janelas usadas: 907s,1180s,1515s | etapa 1 aceita=true | sem tempo=false | falhas=0
+1796481098.786212 AUDIOSYNC resultado: aceita z=13.8 janelas=3/3 escala=1.00000 deslocamento=-2564 ms | vad=silero janelas=3 captura=2020 ms vad=655 ms (cpu 654) solve=0 ms (cpu -175) cpu_thread=507 ms total=2152 ms leitura_estimada=2 MB rss=109->112 MB rede: 
+1796481098.7867532 AUDIOSYNC saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.86 carregando=0 quadros_perdidos=? maior_intervalo_do_ciclo=1037 ms
+1796481098.788152 AVISO na tela: Legenda acertada pelo áudio (−2,6 s)
+1796481098.788457 AUDIOSYNC aplicado: atraso -2560 ms, escala 1.0 (resultado confiante: não será reverificado)
+1796481098.788981 AUDIOSYNC RESULTADO t_play_ms=6174 espera_ms=2589 origem=audio tipo=fix decisao=aplicou_atraso: -2560 ms
+1796481098.789243 AUDIOSYNC ANALISE
+1796481111.203821 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=600285
+1796481131.283596 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=1207850
+1796481152.28166 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=1228978
+1796481173.2380838 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=1250020
+1796481193.303417 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=1269894
+1796481214.2631202 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=1290895
+1796481234.334451 AUDIOSYNC estado: st=confiante executando=false faixa=2 atraso=-2560 tempo=1311011
