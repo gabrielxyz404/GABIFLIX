@@ -1,0 +1,303 @@
+{
+ "rotulo": "depois",
+ "verificacoes": [
+  {
+   "nome": "filme-progresso: foco inicial no Continuar com minutos que faltam",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: \"NETFLIX APRESENTA\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: título, ano, duração, géneros, IMDb e nota",
+   "ok": true,
+   "extra": "['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']"
+  },
+  {
+   "nome": "filme-progresso: sinopse e \"Com <elenco>\" (3 nomes)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes",
+   "ok": true,
+   "extra": "['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina "
+  },
+  {
+   "nome": "filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: dica Semelhantes visível",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: fila Semelhantes sem o próprio título (12 de 13)",
+   "ok": true,
+   "extra": "--------- beginning of main\n         1796473215.425  4472  4472 I GFFICHA : semelhantes n=12\n"
+  },
+  {
+   "nome": "filme-progresso: direita -> Mais Tarde",
+   "ok": true,
+   "extra": "Mais Tarde"
+  },
+  {
+   "nome": "filme-progresso: direita -> Trailer",
+   "ok": true,
+   "extra": "Trailer"
+  },
+  {
+   "nome": "filme-progresso: direita -> Visto",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-progresso: direita no fim da faixa: o foco fica",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-progresso: esquerda x3 volta ao Continuar",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: cima na faixa: o foco fica",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida)",
+   "ok": true,
+   "extra": "(96, 665, 322, 1005)"
+  },
+  {
+   "nome": "filme-progresso: direita percorre a fila Semelhantes",
+   "ok": true,
+   "extra": "(96, 336, 576)"
+  },
+  {
+   "nome": "filme-progresso: baixo na última fila: o foco fica",
+   "ok": true,
+   "extra": "(96, 665, 322, 1005)"
+  },
+  {
+   "nome": "filme-progresso: cima volta à faixa, no Continuar",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: Voltar na segunda página fecha-a (continua na ficha)",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: Voltar na primeira página sai da ficha",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "nav": [
+  {
+   "n": 1,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    819,
+    892,
+    1043,
+    968
+   ]
+  },
+  {
+   "n": 2,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1053,
+    892,
+    1231,
+    968
+   ]
+  },
+  {
+   "n": 3,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1241,
+    892,
+    1402,
+    968
+   ]
+  },
+  {
+   "n": 4,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1241,
+    892,
+    1402,
+    968
+   ]
+  },
+  {
+   "n": 5,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Trailer",
+   "caixa": [
+    1053,
+    892,
+    1231,
+    968
+   ]
+  },
+  {
+   "n": 6,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    819,
+    892,
+    1043,
+    968
+   ]
+  },
+  {
+   "n": 7,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    517,
+    892,
+    809,
+    968
+   ]
+  },
+  {
+   "n": 8,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    517,
+    892,
+    809,
+    968
+   ]
+  },
+  {
+   "n": 9,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 10,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 11,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    576,
+    665,
+    802,
+    1005
+   ]
+  },
+  {
+   "n": 12,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 13,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 14,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 15,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    517,
+    892,
+    809,
+    968
+   ]
+  },
+  {
+   "n": 16,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  }
+ ],
+ "cenarios": {},
+ "repetidas": [
+  "filme-progresso: DPAD_RIGHT"
+ ]
+}
