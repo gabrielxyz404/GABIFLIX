@@ -1,0 +1,115 @@
+=== antes de abrir filme-progresso (t=8s)
+Tasks: 316 total,   1 running, 315 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2821372K used,   229272K free,    16448K buffers
+ Swap:  2287976K total,   399616K used,  1888360K free,  1465824K cached
+200%cpu  46%user  36%nice  82%sys   7%idle   0%iow   0%irq  11%sirq  18%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1429 u0_a131      20   0  14G 222M 168M S 32.1   7.4   0:03.67 com.google.android.gms.persistent
+ 1708 u0_a132      10 -10  31G 279M 229M S 28.5   9.3   0:01.93 com.google.android.googlequicksearchbox:search
+  519 system       18  -2  15G 308M 219M S 21.4  10.3   0:19.51 system_server
+   54 root         20   0    0    0    0 I 21.4   0.0   0:00.58 [kworker/1:2-events]
+ 1908 u0_a121      20   0  13G  82M  54M S 10.7   2.7   0:00.34 com.google.android.as.oss
+ 4487 root         20   0  10G 5.1M 4.2M R  7.1   0.1   0:00.01 top -n 1 -b -m 8
+ 2250 root          0 -20    0    0    0 I  7.1   0.0   0:00.47 [kworker/1:3H-kverityd]
+ 1572 u0_a179      20   0  13G 102M  69M S  7.1   3.4   0:00.32 com.google.android.providers.media.module
+
+anr: 
+
+
+
+=== antes de abrir filme-sem-progresso (t=20s)
+Tasks: 319 total,   2 running, 317 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2844652K used,   205992K free,    20940K buffers
+ Swap:  2287976K total,   324608K used,  1963368K free,  1472252K cached
+200%cpu  54%user  54%nice  65%sys  27%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1429 u0_a131      20   0  14G 224M 154M R 65.3   7.5   0:09.24 com.google.android.gms.persistent
+  519 system       18  -2  15G 337M 221M S 50.0  11.2   0:23.04 system_server
+ 1479 u0_a131      20   0  14G 220M 146M S 15.3   7.3   0:02.72 com.google.android.gms
+ 4142 u0_a130      20   0  14G 182M 134M S  7.6   6.1   0:00.56 com.google.android.apps.messaging
+ 1708 u0_a132      20   0  31G 287M 230M S  7.6   9.6   0:02.20 com.google.android.googlequicksearchbox:search
+ 1485 u0_a119      20   0  13G 121M  78M S  7.6   4.0   0:00.82 com.google.android.apps.wellbeing
+ 4047 u0_a132      20   0  14G 160M 120M S  3.8   5.3   0:00.15 com.google.android.googlequicksearchbox
+ 1034 radio        20   0  13G 116M  81M S  3.8   3.8   0:00.83 com.android.phone
+
+anr: 
+Janky frames: 14 (93.33%)
+
+
+=== antes de abrir serie (t=34s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2818720K used,   231924K free,    35992K buffers
+ Swap:  2287976K total,   311040K used,  1976936K free,  1435840K cached
+200%cpu  73%user  69%nice  54%sys   4%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5462 u0_a131      20   0  14G 154M 103M S 61.5   5.1   0:00.27 com.google.android.gms.persistent
+  519 system       18  -2  15G 342M 213M S 46.1  11.4   0:28.96 system_server
+ 5537 u0_a131      20   0  14G 137M 101M S 23.0   4.5   0:00.10 com.google.android.gms
+ 1708 u0_a132      20   0  31G 309M 246M S 23.0  10.3   0:03.28 com.google.android.googlequicksearchbox:search
+ 4142 u0_a130      20   0  14G 197M 143M S  7.6   6.6   0:01.07 com.google.android.apps.messaging
+  830 u0_a173      20   0  13G 108M  70M S  7.6   3.6   0:00.86 com.google.android.permissioncontroller
+  460 logd         30  10  10G 3.1M 2.9M S  7.6   0.1   0:02.95 logcat -f /dev/hvc1 *:V
+ 5633 root         20   0  10G 5.1M 4.3M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+
+anr: 
+Janky frames: 8 (100.00%)
+
+
+=== antes de abrir sem-trailer (t=51s)
+Tasks: 321 total,   2 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2868332K used,   182312K free,    42292K buffers
+ Swap:  2287976K total,   314368K used,  1973608K free,  1465520K cached
+200%cpu  62%user  62%nice  77%sys   0%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5462 u0_a131      20   0  14G 225M 151M S 80.7   7.5   0:09.17 com.google.android.gms.persistent
+  519 system       18  -2  15G 387M 279M S 23.0  12.9   0:36.15 system_server
+ 1035 system       20   0  14G 175M 132M S 19.2   5.8   0:00.82 com.android.settings
+ 1708 u0_a132      20   0  31G 309M 248M S 15.3  10.3   0:03.65 com.google.android.googlequicksearchbox:search
+  460 logd         30  10  10G 3.1M 2.9M R 15.3   0.1   0:03.29 logcat -f /dev/hvc1 *:V
+ 5475 u0_a118      20   0  13G 124M  81M S  7.6   4.1   0:00.29 com.google.android.settings.intelligence
+ 2241 u0_a153      20   0  13G 114M  78M S  7.6   3.8   0:00.34 com.google.android.contacts
+ 6390 root         20   0  10G 5.0M 4.1M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+
+anr: 
+Janky frames: 16 (100.00%)
+
+
+=== antes de abrir sem-elenco (t=61s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2727324K used,   323320K free,    46984K buffers
+ Swap:  2287976K total,   342784K used,  1945192K free,  1359832K cached
+200%cpu   4%user   0%nice   0%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7045 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 6622 u0_a192      10 -10  14G 156M  85M S  0.0   5.2   0:00.99 io.github.gabrielxyz404.gabiflix
+ 5953 u0_a131      20   0  13G 145M 104M S  0.0   4.8   0:00.26 com.google.android.gms.ui
+ 5537 u0_a131      20   0  14G 210M 154M S  0.0   7.0   0:02.92 com.google.android.gms
+ 5475 u0_a118      20   0  13G 140M  91M S  0.0   4.7   0:01.22 com.google.android.settings.intelligence
+ 5462 u0_a131      20   0  14G 234M 153M S  0.0   7.8   0:13.71 com.google.android.gms.persistent
+ 5226 u0_a134      20   0  13G  82M  48M S  0.0   2.7   0:00.06 com.google.android.webview
+ 4938 u0_a130      20   0  14G 136M  95M S  0.0   4.5   0:00.31 com.google.android.apps.messaging:rcs
+
+anr: 
+Janky frames: 12 (80.00%)
+
+
+=== antes de abrir titulo-longo (t=71s)
+Tasks: 321 total,   1 running, 320 sleeping,   0 stopped,   0 zombie
+  Mem:  3050644K total,  2799972K used,   250672K free,    48456K buffers
+ Swap:  2287976K total,   365056K used,  1922920K free,  1446288K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7291 root         20   0  10G 5.0M 4.1M R  3.8   0.1   0:00.00 top -n 1 -b -m 8
+ 5462 u0_a131      20   0  14G 222M 154M S  3.8   7.4   0:13.92 com.google.android.gms.persistent
+  988 network_stack 20  0  13G  98M  63M S  3.8   3.2   0:00.32 com.android.networkstack.process
+ 7098 u0_a192      10 -10  14G 156M  85M S  0.0   5.2   0:01.13 io.github.gabrielxyz404.gabiflix
+ 5953 u0_a131      20   0  13G 146M 104M S  0.0   4.8   0:00.28 com.google.android.gms.ui
+ 5537 u0_a131      20   0  14G 210M 153M S  0.0   7.0   0:03.02 com.google.android.gms
+ 5475 u0_a118      20   0  13G 140M  91M S  0.0   4.7   0:01.25 com.google.android.settings.intelligence
+ 5226 u0_a134      20   0  13G  82M  48M S  0.0   2.7   0:00.07 com.google.android.webview
+
+anr: 
+Janky frames: 10 (100.00%)
+12-05 13:28:28.978   519   538 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity for user 0: +1s506ms
+12-05 13:28:28.980  7098  7098 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+
