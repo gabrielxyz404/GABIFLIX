@@ -1,0 +1,5 @@
+- OK: antes filme-progresso: captura 
+- OK: antes filme-sem-progresso: captura 
+- OK: antes serie: captura 
+- OK: antes sem-trailer: captura 
+- FALHA: sem-elenco: a ficha abriu não chegou em 3 tentativas
