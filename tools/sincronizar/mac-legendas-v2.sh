@@ -102,6 +102,7 @@ if [ "$CEN" = "desloc" ]; then
   cmd "delay 100" 1.0; cmd "delay 0" 1.0
 fi
 cp "$LOG" "$OUT/log-$CEN.txt" 2>/dev/null
+cp "$CERTA" "$OUT/certa.srt" 2>/dev/null   # a verdade-de-campo fica junto do registo: dá para refazer a medição sem refazer o teste
 grep -E "AUDIOSYNC|AVISO na tela|primeiro quadro|arranque|hash" "$LOG" | cut -c1-260 > "$OUT/motor-$CEN.txt" 2>/dev/null
 python3 "$HERE/precisao.py" "$LOG" "$CERTA" --nome "$CEN" --json "$OUT/medida-$CEN.json" | tee -a "$OUT/conferencia.txt"
 if kill -0 "$PID" 2>/dev/null; then note "app vivo"; else note "FALHA: o app morreu"; FAIL=1; fi
