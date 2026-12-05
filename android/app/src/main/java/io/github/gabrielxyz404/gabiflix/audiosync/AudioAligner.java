@@ -53,6 +53,15 @@ public final class AudioAligner {
         /** encaixe da escala: distância máxima (em alpha) até uma escala conhecida e resíduo máximo (ms) que o encaixe pode deixar */
         public double snapAlpha = 3e-3;
         public double snapResMs = 120;
+        /** escolha da escala conhecida por RESÍDUO (rms das janelas) com margem clara sobre a escala 1,0 e as outras; false = regra antiga (alfa mais próximo) */
+        public boolean scaleByResidual = false;
+        /** a escala conhecida só ganha da 1,0 (ou da vizinha) se o rms dela é <= scaleMargin * rms da outra e a diferença é >= scaleMarginMs */
+        public double scaleMargin = 0.7, scaleMarginMs = 40;
+        /** refinamento fino por INÍCIO DE FALA: depois do ajuste, mede (início de fala do VAD - início da fala da legenda) nas falas que começam depois de silêncio e
+         *  soma a mediana ao deslocamento se há pelo menos onsetMinN falas, MAD <= onsetMaxMad e |mediana| <= onsetMaxMs. Só se aplica quando a legenda vai ser mexida (nunca em legenda certa). */
+        public boolean onsetRefine = false;
+        public int onsetMinN = 8;
+        public double onsetMaxMad = 200, onsetMaxMs = 700, onsetGapMs = 600;
         /** mínimo de blocos com fala para tentar */
         /** limiar final de z para ACEITAR o ajuste global (sem partes). Medido: z >= 9 deu 0 falsos aceites em 1823 negativos em todas as configurações; z >= 6 deu 3-9. */
         public double acceptMinZ = 9.0;
@@ -628,7 +637,17 @@ public final class AudioAligner {
             R.accepted = false;
             R.reason = (R.reason + " z abaixo do limiar de aceitação (" + P.acceptMinZ + ");").trim();
         }
+        {
+            double[] on = onsetStats(cues, windows, R.scale, R.offsetMs, P);
+            R.onsetN = (int) on[0]; R.onsetMed = on[1]; R.onsetMad = on[2];
+        }
         R.rawOffsetMs = R.offsetMs;
+        boolean willMove = !(R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs);
+        if (P.onsetRefine && R.accepted && willMove && R.segments == null && R.onsetN >= P.onsetMinN && R.onsetMad <= P.onsetMaxMad && Math.abs(R.onsetMed) <= P.onsetMaxMs) {
+            R.offsetMs += R.onsetMed;
+            R.onsetApplied = R.onsetMed;
+            R.rawOffsetMs = R.offsetMs;
+        }
         if (R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs) {
             R.inSync = true;
             R.offsetMs = 0;
@@ -885,6 +904,46 @@ public final class AudioAligner {
             // entre as escalas conhecidas viáveis (resíduo máximo <= snapResMs) vence a de alfa mais próximo da ajustada; a escala 1,0 vence se a ajustada está
             // a menos de unitAlpha de 1 (o ruído dos resíduos não pode trocar 1,000 por 1,001 ou 24/23,976 numa legenda que já está certa)
             double bestDist = Double.MAX_VALUE;
+            if (P.scaleByResidual) {
+                // todas as escalas conhecidas a menos de snapAlpha da ajustada (e a 1,0 sempre que alfa é pequeno): rms ponderado dos resíduos com o deslocamento refeito
+                double[] rms = new double[P.knownScales.length], kbs = new double[P.knownScales.length];
+                boolean[] cand = new boolean[P.knownScales.length];
+                double sw2 = 0;
+                for (int w = 0; w < W; w++) sw2 += wt[w];
+                int unitIdx = -1, bestIdx = -1;
+                for (int s = 0; s < P.knownScales.length; s++) {
+                    double ks = P.knownScales[s];
+                    if (ks == 1.0) unitIdx = s;
+                    if (Math.abs(alphaOf(ks) - sa) > P.snapAlpha) continue;
+                    double kb = (sy - ks * sx) / sw, q = 0, mx = 0;
+                    for (int w = 0; w < W; w++) if (wt[w] > 0) { double e = uU[w] - (ks * sS[w] + kb); q += wt[w] * e * e; mx = Math.max(mx, Math.abs(e)); }
+                    rms[s] = Math.sqrt(q / sw2); kbs[s] = kb;
+                    cand[s] = mx <= P.snapResMs;
+                    if (cand[s] && (bestIdx < 0 || rms[s] < rms[bestIdx])) bestIdx = s;
+                }
+                if (unitIdx >= 0 && !cand[unitIdx] && Math.abs(sa) <= P.snapAlpha) {   // 1,0 vizinha mas fora do limite de resíduo: ainda serve de referência
+                    double kb = (sy - sx) / sw, q = 0;
+                    for (int w = 0; w < W; w++) if (wt[w] > 0) { double e = uU[w] - (sS[w] + kb); q += wt[w] * e * e; }
+                    rms[unitIdx] = Math.sqrt(q / sw2); kbs[unitIdx] = kb;
+                }
+                if (bestIdx >= 0) {
+                    int pick = bestIdx;
+                    // margem clara sobre as OUTRAS candidatas (incluída a 1,0 se está perto de alfa 0): senão fica com a mais conservadora (1,0 se candidata; senão a de alfa mais próximo)
+                    boolean clear = true;
+                    for (int s = 0; s < P.knownScales.length; s++) {
+                        if (s == bestIdx || !(cand[s] || s == unitIdx && rms[s] > 0)) continue;
+                        if (!(rms[bestIdx] <= P.scaleMargin * rms[s] && rms[s] - rms[bestIdx] >= P.scaleMarginMs)) clear = false;
+                    }
+                    if (!clear) {
+                        if (unitIdx >= 0 && cand[unitIdx] && Math.abs(sa) <= 2 * P.unitAlpha + 1e-3) pick = unitIdx;
+                        else {
+                            double dmin = Double.MAX_VALUE;
+                            for (int s = 0; s < P.knownScales.length; s++) if (cand[s] && Math.abs(alphaOf(P.knownScales[s]) - sa) < dmin) { dmin = Math.abs(alphaOf(P.knownScales[s]) - sa); pick = s; }
+                        }
+                    }
+                    snapA = P.knownScales[pick]; snapB = kbs[pick]; bestRes = rms[pick]; bestDist = 0;
+                }
+            } else
             for (int s = 0; s < P.knownScales.length; s++) {
                 double ks = P.knownScales[s];
                 if (Math.abs(alphaOf(ks) - sa) > P.snapAlpha) continue;
@@ -1014,6 +1073,44 @@ public final class AudioAligner {
         for (int i = 0; i < n; i++) if (z[i] >= P.gateZFrac * zmax) { kd[k++] = wide[i]; if (Math.abs(wide[i]) > P.shiftContraMs) bad++; }
         if (k < 2) return false;
         return Math.abs(median(kd, k)) > P.shiftContraMs || bad * 2 > k;
+    }
+
+
+    /**
+     * Início de fala: para cada fala da legenda (cue que começa depois de um intervalo de >= onsetGapMs sem legenda) mede onde o VAD vê a fala começar perto do
+     * início corrigido da cue (+-1 s, 1.º início de fala depois de >= 250 ms de silêncio mais perto). Devolve {n, mediana (ms; >0 = a fala começa DEPOIS da cue), MAD}.
+     */
+    public static double[] onsetStats(Cue[] cues, Window[] ws, double scale, double offset, Params P) {
+        ArrayList<Double> ds = new ArrayList<>();
+        int nc = cues.length;
+        for (int k = 0; k < nc; k++) {
+            if (!cues[k].speech) continue;
+            double cs = scale * cues[k].startMs + offset;
+            if (k > 0 && cs - (scale * cues[k - 1].endMs + offset) < P.onsetGapMs) continue;
+            for (Window w : ws) {
+                double lo = cs - 1000, hi = cs + 1000;
+                if (lo - 250 < w.startMs || hi > w.startMs + w.p.length * 10.0) continue;
+                int i0 = (int) Math.max(26, Math.floor((lo - w.startMs) / 10.0)), i1 = (int) Math.min(w.p.length - 1, Math.ceil((hi - w.startMs) / 10.0));
+                double best = Double.NaN;
+                for (int i = i0; i <= i1; i++) {
+                    if (!(w.p[i] > 0.5f)) continue;
+                    boolean sil = true;
+                    for (int j = i - 25; j < i; j++) if (w.p[j] > 0.5f) { sil = false; break; }
+                    if (!sil) continue;
+                    double on = w.startMs + i * 10.0 + 5.0;
+                    if (Double.isNaN(best) || Math.abs(on - cs) < Math.abs(best - cs)) best = on;
+                }
+                if (!Double.isNaN(best)) ds.add(best - cs);
+                break;
+            }
+        }
+        if (ds.isEmpty()) return new double[]{0, 0, 0};
+        double[] v = new double[ds.size()];
+        for (int i = 0; i < v.length; i++) v[i] = ds.get(i);
+        double med = median(v, v.length);
+        double[] ad = new double[v.length];
+        for (int i = 0; i < v.length; i++) ad[i] = Math.abs(v[i] - med);
+        return new double[]{v.length, med, median(ad, ad.length)};
     }
 
     private static double median(double[] v, int n) {
