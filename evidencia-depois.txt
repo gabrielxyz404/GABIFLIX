@@ -1,0 +1,62 @@
+=== antes de abrir filme-progresso (t=9s)
+Tasks: 311 total,   1 running, 310 sleeping,   0 stopped,   0 zombie
+  Mem:  3050652K total,  2870136K used,   180516K free,    15352K buffers
+ Swap:  2287984K total,   450560K used,  1837424K free,  1688140K cached
+200%cpu  54%user  69%nice  77%sys   8%idle   0%iow   4%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1419 u0_a131      20   0  14G 229M 165M S 61.5   7.7   0:03.41 com.google.android.gms.persistent
+ 1542 u0_a124      20   0  14G 225M 182M S 23.0   7.5   0:00.97 com.google.android.as
+  517 system       18  -2  15G 299M 227M S 19.2  10.0   0:22.10 system_server
+ 3287 u0_a131      20   0  13G 163M 119M S 11.5   5.4   0:01.25 com.google.android.gms.unstable
+ 1996 u0_a86       20   0  13G 104M  77M S  7.6   3.4   0:00.11 android.process.media
+ 1763 u0_a131      20   0  14G 189M 143M S  7.6   6.3   0:02.28 com.google.android.gms
+ 1661 u0_a131      20   0  13G  79M  51M S  7.6   2.6   0:00.21 com.google.process.gservices
+  449 logd         30  10  10G 3.2M 3.1M S  7.6   0.1   0:01.81 logcat -f /dev/hvc1 *:V
+
+anr: 
+
+
+
+=== antes do 1o Voltar (segunda página aberta) (t=89s)
+Tasks: 320 total,   1 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  3050652K total,  2782208K used,   268444K free,    68792K buffers
+ Swap:  2287984K total,   367872K used,  1920112K free,  1419024K cached
+200%cpu  12%user  42%nice  35%sys 100%idle   4%iow   4%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5729 u0_a130      20   0  14G 208M 144M S 53.8   6.9   0:09.57 com.google.android.apps.messaging
+  517 system       18  -2  16G 313M 226M S 11.5  10.5   0:45.11 system_server
+ 7138 root         20   0  10G 5.1M 4.2M R  3.8   0.1   0:00.02 top -n 1 -b -m 8
+  187 root         20   0    0    0    0 S  3.8   0.0   0:01.35 [jbd2/dm-40-8]
+   24 root         20   0    0    0    0 I  3.8   0.0   0:02.33 [kworker/1:0-events]
+   23 root         20   0    0    0    0 S  3.8   0.0   0:01.43 [ksoftirqd/1]
+ 6095 u0_a130      20   0  13G 136M  97M S  0.0   4.5   0:00.25 com.google.android.apps.messaging:rcs
+ 5786 u0_a138      20   0  13G  96M  62M S  0.0   3.2   0:00.06 com.google.android.marvin.talkback
+
+anr: 
+Janky frames: 30 (85.71%)
+
+
+=== depois do 1o Voltar (t=158s)
+
+anr: 
+
+
+
+=== antes do 2o Voltar (primeira página) (t=179s)
+
+anr: 
+
+
+
+=== depois do 2o Voltar (t=201s)
+
+anr: 
+
+
+
+=== antes de abrir trailer-abre (t=221s)
+
+anr: 
+
+
+
