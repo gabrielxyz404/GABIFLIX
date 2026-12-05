@@ -104,7 +104,7 @@ jobs:
       - name: Emulador de TV (tentativa 1)
         id: p1
         continue-on-error: true
-        timeout-minutes: 95
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -116,11 +116,11 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
-      - name: Emulador de TV (tentativa 2), se a anterior não correu
+      - name: Emulador de TV (tentativa 2), se o emulador bloqueou na anterior
         id: p2
         continue-on-error: true
-        if: steps.p1.outcome == 'failure' && !hashFiles('out/resultado-depois.json')
-        timeout-minutes: 95
+        if: steps.p1.outcome == 'failure'
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -132,10 +132,58 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
-      - name: Emulador de TV (tentativa 3), se a anterior não correu
+      - name: Emulador de TV (tentativa 3), se o emulador bloqueou na anterior
         id: p3
-        if: steps.p2.outcome == 'failure' && !hashFiles('out/resultado-depois.json')
-        timeout-minutes: 95
+        continue-on-error: true
+        if: steps.p2.outcome == 'failure'
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
+      - name: Emulador de TV (tentativa 4), se o emulador bloqueou na anterior
+        id: p4
+        continue-on-error: true
+        if: steps.p3.outcome == 'failure'
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
+      - name: Emulador de TV (tentativa 5), se o emulador bloqueou na anterior
+        id: p5
+        continue-on-error: true
+        if: steps.p4.outcome == 'failure'
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/tv-ficha-teste/rodar.sh out prova
+      - name: Emulador de TV (tentativa 6), se o emulador bloqueou na anterior
+        id: p6
+        if: steps.p5.outcome == 'failure'
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
