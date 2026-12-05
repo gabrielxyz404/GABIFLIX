@@ -126,7 +126,18 @@ final class AudioSyncCore {
         int tested = 0;
         for (CandidateScan.Cand c : others) {
             if (cancelled()) break;
-            CandidateScan.Row r = CandidateScan.score(c, ws, durMs, nowMs, 0, P);
+            // primeiro só as janelas PERTO de onde se está (as 3 da etapa 1, como na análise da ativa): as de longe, escolhidas para a legenda errada, discordam
+            // por causa da deriva da referência e recusavam a alternativa certa; sem aceitação perto, vale o conjunto todo (mesmas portas)
+            CandidateScan.Row r = null;
+            if (ws.length > 3) {
+                ArrayList<Window> near = new ArrayList<>();
+                for (Window w : ws) if (w.startMs >= nowMs && w.startMs <= nowMs + NEAR_GAP_MS + 2L * WIN_MS) near.add(w);
+                if (near.size() >= 2 && near.size() < ws.length) {
+                    CandidateScan.Row rn = CandidateScan.score(c, near.toArray(new Window[0]), durMs, nowMs, 0, P);
+                    if (rn.decision != null && (rn.decision.kind == Decision.FIX || rn.decision.kind == Decision.OK)) r = rn;
+                }
+            }
+            if (r == null) r = CandidateScan.score(c, ws, durMs, nowMs, 0, P);
             tested++;
             rows.add(r);
             log("legenda alternativa #" + c.id + ": " + (r.decision == null ? "sem resultado" : r.decision.note) + " (" + r.ms + " ms)");
