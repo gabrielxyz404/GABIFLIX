@@ -11,7 +11,16 @@ os.makedirs(OUT, exist_ok=True)
 RES = dict(rotulo=ROT, verificacoes=[], nav=[], cenarios={}, repetidas=[], feitos=[])
 # retoma: se o emulador bloqueou a meio, a tentativa seguinte (emulador novo) só corre os cenários que faltam e junta os resultados
 if os.environ.get('RETOMAR') and os.path.exists(f'{OUT}/resultado-{ROT}.json'):
-    try: RES = json.load(open(f'{OUT}/resultado-{ROT}.json')); RES.setdefault('feitos', []); print('a retomar; já feitos:', RES['feitos'], flush=True)
+    try:
+        RES = json.load(open(f'{OUT}/resultado-{ROT}.json')); RES.setdefault('feitos', [])
+        # fica só o que pertence a cenários terminados (o resto volta a correr do princípio e escreve de novo)
+        def _fica(v):
+            pre = v['nome'].split(':')[0]
+            if 'último passo' in v['nome']: return 'voltar-final' in RES['feitos']
+            if v['nome'].startswith('sem falhas fatais'): return 'fatais' in RES['feitos']
+            return pre in RES['feitos']
+        RES['verificacoes'] = [v for v in RES['verificacoes'] if _fica(v)]
+        print('a retomar; já feitos:', RES['feitos'], flush=True)
     except Exception as e: print('retomar:', e)
 def quer(n): return n not in RES['feitos'] and (not SO or n in SO)
 CUR = [None]
