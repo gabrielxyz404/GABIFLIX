@@ -1,0 +1,23 @@
+OK a UI nova abriu dentro da app Android (ver tel-01-detalhe.png: filme com botão Continuar e barra de progresso)
+ecra:     topResumedActivity=ActivityRecord{1cd8d9e u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t8}
+OK o player nativo abriu
+OK um Voltar fecha o player e regressa a app
+ecra depois de voltar:     topResumedActivity=ActivityRecord{ede0cdc u0 io.github.gabrielxyz404.gabiflix/.MainActivity t8}
+gravado na biblioteca: [{"_id": "tt0816692", "name": "Interstellar", "type": "movie", "poster": "https://images.metahub.space/poster/medium/tt0816692/img", "posterShape": "poster", "removed": false, "temp": false, "_ctime": "2026-11-29T10:00:00.000Z", "_mtime": "2026-12-05T06:23:39.983Z", "state": {"lastWatched": "2026-12-05T06:23:39.899Z", "timeWatched": 3619679, "timeOffset": 139679, "overallTimeWatched": 3619679, "ti
+OK retomou e gravou o progresso (timeOffset=139679)
+start_home: a app nao ficou no ecra (tentativa 1):       topResumedActivity=ActivityRecord{73f7ec7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+OK o menu abre como folha (a folha ocupa a parte de baixo: 55.38% de diferença)
+OK o Voltar fecha o menu e a app continua aberta (0.47%)
+OK um toque fora fecha o menu (0.00%)
+OK Escape fecha o menu (1.67%)
+OK arrastar a folha para baixo fecha o menu (1.67%)
+OK o mosaico Definições abre as Definições novas (51.18% diferente da Início)
+OK o Voltar sai das Definições para a Início (0.00%)
+OK a Pesquisar mostra resultados depois de escrever e Enter (33.30% diferente da pesquisa vazia)
+OK abrir um resultado leva a ficha (84.72% diferente da lista)
+OK o player nativo abriu a partir da pesquisa
+OK um Voltar fecha o player e regressa a ficha
+OK o Voltar da ficha regressa aos resultados da pesquisa (0.00%)
+OK ?ui=off abre a app anterior na app Android
+OK o interruptor ?ui=off fica guardado
+OK ?ui=nova volta a ligar a UI própria
