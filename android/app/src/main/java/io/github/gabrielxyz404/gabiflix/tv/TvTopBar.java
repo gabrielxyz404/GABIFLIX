@@ -206,7 +206,9 @@ final class TvTopBar {
         String v = "";
         try { v = a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; } catch (Exception ignored) {}
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Definições")
-                .setMessage("FramePlay TV " + v + "\nImagem: Preencher / Normal no player.\nLegendas: automáticas em português.").setPositiveButton("OK", null).show();
+                .setMessage("FramePlay TV " + v + "\nImagem: Preencher / Normal no player.\nLegendas: automáticas em português.").setPositiveButton("OK", null)
+                // Avançado: modo escondido de teste de legendas (ecrã nativo; corre em segundo plano)
+                .setNeutralButton("Avançado: teste de legendas", (d, w) -> io.github.gabrielxyz404.gabiflix.SubTestActivity.open(a, null)).show();
     }
 
     private static void addons(Activity a) {

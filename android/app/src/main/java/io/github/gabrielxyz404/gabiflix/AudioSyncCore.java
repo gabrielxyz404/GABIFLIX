@@ -159,6 +159,8 @@ final class AudioSyncCore {
     interface Progress { void on(String s); }
     /** chamado da thread de trabalho: diz em que ponto a análise está (o painel mostra) */
     volatile Progress progress;
+    /** teste de legendas (modo Poupança): no máximo tantas janelas (0 = as do motor de produção) */
+    volatile int maxWindows = 0;
     private void say(String s) { Progress p = progress; if (p != null) { try { p.on(s); } catch (Throwable ignored) {} } }
     interface WinProgress { void on(int window, int total); }
     /** chamado da thread de trabalho a cada janela capturada (janela atual, total): o botão mostra "janela i de n" */
@@ -766,6 +768,7 @@ final class AudioSyncCore {
                 Result r = AudioSyncSession.analyzeNear(cues, durMs, WIN_MS, posMs, NEAR_GAP_MS, (st, ln, i, total) -> {
                     WinProgress wp = winProgress;
                     if (wp != null) { try { wp.on(i + 1, total); } catch (Throwable ignored) {} }
+                    if (maxWindows > 0 && o.st.windows >= maxWindows) return null;
                     Window w = pp.get(st, ln);
                     if (w != null) o.st.windows++;
                     return w;
