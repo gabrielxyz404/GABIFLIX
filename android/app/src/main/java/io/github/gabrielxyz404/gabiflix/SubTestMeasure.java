@@ -42,6 +42,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     private final AudioSyncCore core;
     private volatile List<String> bases;   // endereços dos addons de fontes (contêm chaves: só em memória)
     private final Random rnd;
+    private int runTok;
 
     SubTestMeasure(Context c, SubTestEngine.Config cfg, String authKey) {
         this.ctx = c.getApplicationContext();
@@ -51,13 +52,12 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         //noinspection ResultOfMethodCallIgnored
         dir.mkdirs();
         this.core = new AudioSyncCore(ctx);
+        this.core.sharedCap = true;   // o fim de uma análise do teste não pode cancelar a captura do player (AudioCap.close() é estático)
         this.rnd = new Random(cfg.seed);
-        if (cfg.mockBase != null) SubtitleSync.subsBase = cfg.mockBase;
     }
 
     void close() {
         try { core.close(); } catch (Throwable ignored) {}
-        if (cfg.mockBase != null) SubtitleSync.subsBase = "https://opensubtitles-v3.strem.io";
     }
 
     void clearCache() {
@@ -263,7 +263,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(src.url, 25000);
             bytes.addAndGet(2 * 65536 + 1500);
             r.hashOk = vh.hash != null;
-            SubtitleSync.SearchResult sr = SubtitleSync.search(t.type, t.videoId, SubtitleSync.extras(vh, null));
+            SubtitleSync.SearchResult sr = SubtitleSync.search(cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE, t.type, t.videoId, SubtitleSync.extras(vh, null));
             bytes.addAndGet(30_000);
             r.ptCount = sr.pt.size();
             if (sr.pt.isEmpty()) { r.light = "sem_legenda"; return r; }
@@ -325,7 +325,21 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (src == null) { r.audio = "ERROR"; r.note = "sem fonte"; return; }
             r.fonte = src.label;
             core.maxWindows = complete ? 0 : 3;   // Poupança: só a etapa 1 (3 janelas perto); medido: com 2 janelas o motor recusa sempre (as portas pedem 3)
-            AudioSyncCore.Outcome o = core.runNear(src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, null);
+            // se o player abrir (TV ou telemóvel), o título em curso é abandonado: o teste não disputa rede e CPU com o filme
+            final boolean[] done = {false};
+            Thread watch = new Thread(() -> {
+                while (!done[0]) {
+                    if (PlayerActivity.visible) { core.cancel(); return; }
+                    try { Thread.sleep(500); } catch (InterruptedException e) { return; }
+                }
+            }, "gf-subtest-watch");
+            watch.setDaemon(true);
+            watch.start();
+            final int tok = ++runTok;
+            core.prepare(tok);
+            AudioSyncCore.Outcome o;
+            try { o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, null); }
+            finally { done[0] = true; watch.interrupt(); }
             fill(r, o, false);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
             r.audioBytes = bytes.get();

@@ -254,7 +254,7 @@ final class AudioSyncCore {
                     in.delete();
                     out.delete();
                 }
-                if (cap != null && cap.isCancelled()) return new float[n / 160];
+                if (cap != null && cap.isCancelled()) throw new java.util.concurrent.CancellationException("VAD cancelado");   // nunca devolver "sem fala": a janela não pode entrar na cache
             }
             if (dsp == null) dsp = DspVad.forName("dsp");
             last = dsp.name();
@@ -346,7 +346,8 @@ final class AudioSyncCore {
             if (pcm.length < 16000L * (lenMs / 1000) / 3) { lastCapFail = "o áudio veio curto (" + pcm.length / 16000 + " s de " + lenMs / 1000 + " s)"; log("captura curta: " + lastCapFail); return null; }
             long c0 = Debug.threadCpuTimeNanos(), w0 = System.nanoTime();
             float[] p;
-            synchronized (vadLock) { p = vad().speechProb(pcm, pcm.length, 16000); }   // o VAD guarda estado: uma janela por vez
+            try { synchronized (vadLock) { p = vad().speechProb(pcm, pcm.length, 16000); } }   // o VAD guarda estado: uma janela por vez
+            catch (java.util.concurrent.CancellationException ce) { return null; }
             synchronized (o.st) {
                 o.st.vadCpuMs += (Debug.threadCpuTimeNanos() - c0) / 1_000_000;
                 o.st.vadMs += (System.nanoTime() - w0) / 1_000_000;
@@ -495,15 +496,21 @@ final class AudioSyncCore {
      * todas as janelas já ouvidas. Mesmas portas; a melhor legenda aceita (preferindo a ativa se ela passar) vira o resultado.
      * @param all todas as candidatas (a ativa incluída); activeId = id da ativa
      */
-    Outcome runMore(String url, long durMs, long nowMs, int currentDelay, List<CandidateScan.Cand> all, int activeId) {
+    Outcome runMore(int tok, String url, long durMs, long nowMs, int currentDelay, List<CandidateScan.Cand> all, int activeId, long deadlineMs) {
         synchronized (lock) {
             busy = true;
             Outcome o = new Outcome();
             long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
+            final long dl = SystemClock.uptimeMillis() + deadlineMs;
+            NearPipe pipe = null;
+            int myTid = Process.myTid();
             try {
-                resetCaps();
+                runTok = tok;
+                if (hardCancelled()) return cancelledOut(o);
+                tids.add(myTid);
                 begin(o);
-                if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto ou duração desconhecida"; return o; }
+                if (durMs <= 0) { o.kind = Outcome.SKIPPED; o.note = "duração desconhecida"; return o; }
+                if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto"; return o; }
                 cacheKey(url, audioTrackId, durMs);
                 say("A ouvir mais trechos do filme…");
                 // trechos novos: onde TODAS as candidatas têm fala (a densidade média), longe do que já foi ouvido
@@ -513,21 +520,31 @@ final class AudioSyncCore {
                 long[] starts = new long[have.length];
                 for (int i = 0; i < have.length; i++) starts[i] = have[i].startMs;
                 long[][] plan = AudioSyncSession.planFresh(merged.toArray(new Cue[0]), durMs, N_WIN, WIN_MS, starts);
+                // o mesmo caminho da análise "near": porta de engasgo (pausa e repete), prazo total, captura numa fila e VAD noutra
+                pipe = new NearPipe(url, o, dl);
+                pipe.prefetch(plan);
                 int i = 0;
                 for (long[] p : plan) {
-                    if (cancelled()) return cancelledOut(o);
-                    if (i++ > 0) Thread.sleep(300);
+                    if (hardCancelled()) return cancelledOut(o);
+                    i++;
                     say("A ouvir mais um trecho do filme… " + i + " de " + plan.length);
-                    Window w = captureWindow(url, p[0], p[1], o);
-                    if (w == null) return captureFailed(o, i);
+                    Window w = pipe.get(p[0], p[1]);
+                    if (w == null) {
+                        if (hardCancelled()) return cancelledOut(o);
+                        if (SystemClock.uptimeMillis() >= dl) {
+                            o.kind = Outcome.ERROR; o.note = "sem tempo: o prazo de " + deadlineMs / 1000 + " s acabou na janela " + i;
+                            o.msg = "A rede está lenta para conferir a legenda.";
+                            return o;
+                        }
+                        return captureFailed(o, i);
+                    }
                     o.st.windows++;
-                    cachePut(w);
                 }
                 AudioAligner.Params P = new AudioAligner.Params();
                 ArrayList<CandidateScan.Row> rows = new ArrayList<>();
                 Window[] ws = cachedWindows();
                 for (CandidateScan.Cand c : all) {
-                    if (cancelled()) return cancelledOut(o);
+                    if (hardCancelled()) return cancelledOut(o);
                     CandidateScan.Row r = CandidateScan.score(c, ws, durMs, nowMs, c.id == activeId ? currentDelay : 0, P);
                     rows.add(r);
                     log("segunda tentativa, legenda #" + c.id + (c.id == activeId ? " (ativa)" : "") + ": " + (r.decision == null ? "sem resultado" : r.decision.note) + " (" + r.ms + " ms)");
@@ -563,9 +580,12 @@ final class AudioSyncCore {
                 o.kind = Outcome.ERROR; o.note = "erro: " + t;
                 return o;
             } finally {
+                if (pipe != null) pipe.close();
+                tids.remove(myTid);
                 end(o, cpu0, wall0);
                 busy = false;
-                AudioCap.close();
+                gateClosed = false;
+                closeCap();
             }
         }
     }
@@ -575,6 +595,13 @@ final class AudioSyncCore {
 
     /** pedido de cancelamento DEFINITIVO (tela, troca de legenda, botão): diferente da pausa por engasgo */
     private volatile boolean hardCancel;
+    /** execução autorizada: quem arranca uma análise (thread da interface, {@link #prepare}) põe o seu token aqui; uma thread de trabalho ainda no prelúdio com outro token sai logo (um cancelamento nunca se perde) */
+    private volatile int activeToken;
+    private volatile int runTok;
+    /** tids das threads de análise (registados quando as threads arrancam: setPriority não lê /proc na thread da interface) */
+    private final java.util.Set<Integer> tids = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** teste de legendas: o núcleo não solta a captura partilhada com o player (AudioCap.close() é estático) enquanto o player está aberto */
+    volatile boolean sharedCap;
     /** engasgo do filme: a captura em curso é interrompida e nenhuma outra começa até a porta abrir (a análise não se cancela: retoma) */
     private volatile boolean gateClosed, stallCut;
     /** prioridade das threads de análise (Process.THREAD_PRIORITY_*): BACKGROUND por omissão; a TV sobe um degrau enquanto não perde quadros */
@@ -587,28 +614,34 @@ final class AudioSyncCore {
     /** tolerância do guarda de comprimento (ms): acima disto o excesso é registado e cortado do fim */
     static final long LEN_GUARD_MS = 150;
 
-    /** o controlador (interface) diz que o filme engasgou (true) ou voltou a andar (false) */
+    /**
+     * Chamado na thread da INTERFACE antes de entregar a análise à thread de trabalho: repõe as bandeiras de cancelamento e da porta e fixa o token desta execução.
+     * (Antes isto era feito dentro do motor: um cancelamento que chegasse durante o prelúdio perdia-se.)
+     */
+    void prepare(int tok) {
+        activeToken = tok;
+        hardCancel = false;
+        gateClosed = false;
+        stallCut = false;
+        resetCaps();
+    }
+
+    private void closeCap() { if (!sharedCap || !PlayerActivity.visible) AudioCap.close(); }
+
+    /** o controlador (interface) diz que o filme engasgou (true) ou voltou a andar (false): interrompe SÓ a captura (o VAD em curso acaba e a janela fica válida) */
     void stall(boolean on) {
         gateClosed = on;
-        if (on) { stallCut = true; AudioCap c = cap; if (c != null) c.cancel(); }
+        if (on) { stallCut = true; AudioCap c = cap; if (c != null) c.cancelCapture(); }
     }
 
     void setPriority(int p) {
         if (p == prio) return;
         prio = p;
         AudioCap.setPrio(p);
-        try {
-            java.io.File[] ts = new java.io.File("/proc/self/task").listFiles();
-            if (ts != null) for (java.io.File t : ts) {
-                try {
-                    String nm = new String(java.nio.file.Files.readAllBytes(new java.io.File(t, "comm").toPath())).trim();
-                    if (nm.startsWith("gf-near") || nm.startsWith("gf-audiosync")) Process.setThreadPriority(Integer.parseInt(t.getName()), p);
-                } catch (Throwable ignored) {}
-            }
-        } catch (Throwable ignored) {}
+        for (int tid : tids) { try { Process.setThreadPriority(tid, p); } catch (Throwable ignored) {} }
     }
 
-    private boolean hardCancelled() { return hardCancel || Thread.currentThread().isInterrupted(); }
+    private boolean hardCancelled() { return hardCancel || runTok != activeToken || Thread.currentThread().isInterrupted(); }
 
     private void waitGate(long dl) throws InterruptedException {
         while (gateClosed && !hardCancelled() && SystemClock.uptimeMillis() < dl) Thread.sleep(300);
@@ -654,7 +687,8 @@ final class AudioSyncCore {
         Process.setThreadPriority(prio);
         long c0 = Debug.threadCpuTimeNanos(), w0 = System.nanoTime();
         float[] p;
-        synchronized (vadLock) { p = vad().speechProb(pcm, pcm.length, 16000); }
+        try { synchronized (vadLock) { p = vad().speechProb(pcm, pcm.length, 16000); } }
+        catch (java.util.concurrent.CancellationException ce) { return null; }
         synchronized (o.st) {
             o.st.vadCpuMs += (Debug.threadCpuTimeNanos() - c0) / 1_000_000;
             o.st.vadMs += (System.nanoTime() - w0) / 1_000_000;
@@ -666,8 +700,8 @@ final class AudioSyncCore {
     /** captura numa fila e VAD noutra: o VAD da janela N corre enquanto a janela N+1 é capturada */
     private final class NearPipe {
         final String url; final Outcome o; final long dl;
-        final ExecutorService capEx = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { Process.setThreadPriority(prio); r.run(); }, "gf-near-cap"); t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); return t; });
-        final ExecutorService vadEx = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "gf-near-vad"); t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); return t; });
+        final ExecutorService capEx = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { int tid = Process.myTid(); tids.add(tid); try { Process.setThreadPriority(prio); r.run(); } finally { tids.remove(tid); } }, "gf-near-cap"); t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); return t; });
+        final ExecutorService vadEx = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { int tid = Process.myTid(); tids.add(tid); try { Process.setThreadPriority(prio); r.run(); } finally { tids.remove(tid); } }, "gf-near-vad"); t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); return t; });
         final java.util.HashMap<String, CompletableFuture<Window>> jobs = new java.util.HashMap<>();
         NearPipe(String url, Outcome o, long dl) { this.url = url; this.o = o; this.dl = dl; }
 
@@ -684,7 +718,7 @@ final class AudioSyncCore {
                 try {
                     short[] pcm = captureRaw(url, st, ln, o, dl);
                     if (pcm == null) { cf.complete(null); return; }
-                    vadEx.execute(() -> { try { Window w = vadWindow(st, pcm, o); cachePut(w); cf.complete(w); } catch (Throwable t) { cf.complete(null); } });
+                    vadEx.execute(() -> { try { Window w = vadWindow(st, pcm, o); if (w != null) cachePut(w); cf.complete(w); } catch (Throwable t) { cf.complete(null); } });   // VAD interrompido: sem janela e sem cache
                 } catch (Throwable t) { cf.complete(null); }
             });
             return cf;
@@ -704,16 +738,18 @@ final class AudioSyncCore {
      * Referência fiável (moviehash coincide): UMA janela perto da posição, sem bloquear nada. Só CONFIRMA: devolve OK se o alinhador aceita com essa janela e a
      * legenda está dentro da banda morta; qualquer outra coisa devolve REFUSED (quem chama segue para a análise normal, que reaproveita esta janela). Nunca move a legenda.
      */
-    Outcome runConfirm(String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs) {
+    Outcome runConfirm(int tok, String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs) {
         synchronized (lock) {
             busy = true;
-            hardCancel = false;
             Outcome o = new Outcome();
             long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
             final long dl = SystemClock.uptimeMillis() + deadlineMs;
             NearPipe pipe = null;
+            int myTid = Process.myTid();
             try {
-                resetCaps();
+                runTok = tok;
+                if (hardCancelled()) { o.kind = Outcome.REFUSED; o.note = "cancelado antes de começar"; return o; }
+                tids.add(myTid);
                 begin(o);
                 Process.setThreadPriority(prio);
                 cacheKey(url, audioTrackId, durMs);
@@ -741,10 +777,11 @@ final class AudioSyncCore {
                 return o;
             } finally {
                 if (pipe != null) pipe.close();
+                tids.remove(myTid);
                 end(o, cpu0, wall0);
                 busy = false;
                 gateClosed = false;
-                AudioCap.close();
+                closeCap();
             }
         }
     }
@@ -753,22 +790,25 @@ final class AudioSyncCore {
      * Análise v2 do automático: 3 janelas perto da posição (planNear), decisão ao fim delas (mesmas portas), janelas longe só se não aceitar, prazo total
      * (deadlineMs) com resultado parcial (>= 2 janelas), captura em fila e VAD em paralelo. Nunca depende de o filme estar parado.
      */
-    Outcome runNear(String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others) {
+    Outcome runNear(int tok, String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others) {
         synchronized (lock) {
             busy = true;
-            hardCancel = false;
             Outcome o = new Outcome();
             long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
             final long dl = SystemClock.uptimeMillis() + deadlineMs;
             NearPipe pipe = null;
+            int myTid = Process.myTid();
             try {
-                resetCaps();
+                runTok = tok;
+                if (hardCancelled()) return cancelledOut(o);   // cancelado (ou substituído por outra execução) durante o prelúdio
+                tids.add(myTid);
                 begin(o);
                 Process.setThreadPriority(prio);
                 cacheKey(url, audioTrackId, durMs);
                 Cue[] cues = subText == null ? new Cue[0] : Cue.parseSrt(subText);
                 if (countSpeech(cues) < MIN_SPEECH_CUES) { o.kind = Outcome.REFUSED; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o; }
-                if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto ou duração desconhecida"; o.msg = "O vídeo é curto (ou a duração ainda é desconhecida) para conferir pelo áudio."; return o; }
+                if (durMs <= 0) { o.kind = Outcome.SKIPPED; o.note = "duração desconhecida"; o.msg = "A duração do filme ainda não é conhecida."; return o; }
+                if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto"; o.msg = "O vídeo é curto demais para conferir pelo áudio."; return o; }
                 say("A acertar legendas…");
                 AudioAligner.Params P = new AudioAligner.Params();
                 pipe = new NearPipe(url, o, dl);
@@ -808,10 +848,11 @@ final class AudioSyncCore {
                 return o;
             } finally {
                 if (pipe != null) pipe.close();
+                tids.remove(myTid);
                 end(o, cpu0, wall0);
                 busy = false;
                 gateClosed = false;
-                AudioCap.close();
+                closeCap();
             }
         }
     }

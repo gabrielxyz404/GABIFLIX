@@ -6,6 +6,8 @@ plugins {
 // tools/assinatura/assinar-release.sh assina com a chave dos segredos do GitHub + a linhagem de rotação (android/keystore/lineage.bin).
 // Fora disso (testes, máquina local) o release sai assinado com a chave de depuração, que serve só para instalar de novo do zero.
 def signExternal = System.getenv('GABIFLIX_SIGN_EXTERNAL') == '1'
+// só os workflows de bancada/teste ligam isto (GABIFLIX_BENCH=1): exporta a atividade do teste de legendas e aceita os extras gf*; o APK público fica sempre false
+def bench = System.getenv('GABIFLIX_BENCH') == '1'
 
 android {
     namespace 'io.github.gabrielxyz404.gabiflix'
@@ -18,6 +20,8 @@ android {
         // destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
         buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
         buildConfigField 'String', 'REPORT_TOKEN', '"' + (System.getenv('GABIFLIX_REPORT_TOKEN') ?: '') + '"'
+        buildConfigField 'boolean', 'GF_BENCH', bench ? 'true' : 'false'
+        manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
         versionCode Integer.parseInt(System.getenv('GABIFLIX_VERSION_CODE') ?: '1')
         versionName System.getenv('GABIFLIX_VERSION_NAME') ?: '1.0'
         // celulares modernos (64 bits) e mais antigos (32 bits)

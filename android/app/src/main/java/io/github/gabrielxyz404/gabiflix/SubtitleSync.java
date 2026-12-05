@@ -305,13 +305,15 @@ final class SubtitleSync {
     }
 
     /** legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma) */
-    /** só nos testes (teste de legendas com servidor falso): o endereço do addon de legendas */
-    static volatile String subsBase = "https://opensubtitles-v3.strem.io";
+    static final String SUBS_BASE = "https://opensubtitles-v3.strem.io";
 
-    static SearchResult search(String type, String id, String extras) {
+    static SearchResult search(String type, String id, String extras) { return search(SUBS_BASE, type, id, extras); }
+
+    /** {@code base}: só o teste de legendas com servidor falso passa outro endereço (nunca um estado global) */
+    static SearchResult search(String base, String type, String id, String extras) {
         SearchResult res = new SearchResult();
         try {
-            String api = subsBase + "/subtitles/" + Uri.encode(type) + "/" + Uri.encode(id, ":")
+            String api = base + "/subtitles/" + Uri.encode(type) + "/" + Uri.encode(id, ":")
                     + (extras == null || extras.isEmpty() ? "" : "/" + extras) + ".json";
             byte[] data = PlayerActivity.httpGet(api);
             if (data == null) return res;
