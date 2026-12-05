@@ -122,7 +122,9 @@ jobs:
           gradle-version: '8.9'
       - name: Testes JVM
         if: steps.skip.outputs.skip != '1' && matrix.versao == 'depois'
-        run: gradle -p android testReleaseUnitTest --no-daemon
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee build.log
       - name: APK de teste (x86, as bibliotecas do emulador)
         if: steps.skip.outputs.skip != '1'
         env:
@@ -135,7 +137,7 @@ jobs:
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |
-          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |> .*" build.log | head -30 | while IFS= read -r line; do
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED|AssertionError|expected|Exception|> .*" build.log | head -60 | while IFS= read -r line; do
             echo "::error::$(echo "$line" | cut -c1-900)"
           done
       - uses: actions/upload-artifact@v4
