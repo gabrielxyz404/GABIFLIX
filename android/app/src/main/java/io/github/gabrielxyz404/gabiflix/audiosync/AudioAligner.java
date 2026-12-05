@@ -62,6 +62,8 @@ public final class AudioAligner {
         public boolean onsetRefine = false;
         public int onsetMinN = 8;
         public double onsetMaxMad = 200, onsetMaxMs = 800, onsetGapMs = 600, onsetSigmaMs = 80, onsetMinContrast = 1.5;
+        /** antecedência típica da legenda sobre o início da fala (as legendas aparecem ~0,2-0,4 s antes da fala): descontada do alinhamento exato por início de fala */
+        public double onsetLeadMs = 0;
         /** mínimo de blocos com fala para tentar */
         /** limiar final de z para ACEITAR o ajuste global (sem partes). Medido: z >= 9 deu 0 falsos aceites em 1823 negativos em todas as configurações; z >= 6 deu 3-9. */
         public double acceptMinZ = 9.0;
@@ -644,8 +646,8 @@ public final class AudioAligner {
         R.rawOffsetMs = R.offsetMs;
         boolean willMove = !(R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs);
         if (P.onsetRefine && R.accepted && willMove && R.segments == null && R.onsetN >= P.onsetMinN && R.onsetMad >= P.onsetMinContrast && Math.abs(R.onsetMed) < P.onsetMaxMs - 20) {
-            R.offsetMs += R.onsetMed;
-            R.onsetApplied = R.onsetMed;
+            R.offsetMs += R.onsetMed - P.onsetLeadMs;
+            R.onsetApplied = R.onsetMed - P.onsetLeadMs;
             R.rawOffsetMs = R.offsetMs;
         }
         if (R.accepted && R.segments == null && Math.abs(R.scale - 1.0) < 1e-9 && Math.abs(R.offsetMs) < P.deadbandMs) {
