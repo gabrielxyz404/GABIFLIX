@@ -61,7 +61,7 @@ if [ "$CEN" = "cliques" ]; then
   exit 0
 fi
 OBS=150      # segundos observados depois do primeiro quadro
-VIDEO=film.mkv; ID=-; SUBS=""; ENVV=(FP_X=1)
+VIDEO=film.mkv; ID=-; SUBS=""; ENVV=(FP_TEST_START_SEC=900)
 case "$CEN" in
   desloc)         SUBS="sub3.srt"; OBS=120 ;;
   certa)          SUBS="certa.srt"; OBS=100 ;;
@@ -70,7 +70,7 @@ case "$CEN" in
   hash)           ID=tt0000001; SUBS=""; OBS=90 ;;
   hash-desloc)    ID=tt0000001; SUBS=""; OBS=120 ;;
   lento)          VIDEO=film-grande.mkv; SUBS="sub25.srt"; OBS=420 ;;
-  rebuffer-falso) SUBS="sub3.srt"; OBS=150; ENVV=(FP_TEST_FAKE_BUFFER=8:2,20:2,32:2,44:2) ;;
+  rebuffer-falso) SUBS="sub3.srt"; OBS=150; ENVV=(FP_TEST_START_SEC=900 FP_TEST_FAKE_BUFFER=8:2,20:2,32:2,44:2) ;;
   rebuffer-real)  SUBS="sub3.srt"; OBS=180 ;;
   cliques)        ;;
   recusa)         SUBS="wrong1.srt,wrong2.srt"; OBS=140 ;;
@@ -78,7 +78,7 @@ case "$CEN" in
   *) echo "cenário desconhecido: $CEN"; exit 2 ;;
 esac
 case "$CEN" in
-  hash|hash-desloc) ENVV=(FP_TEST_ADDON_BASE=http://127.0.0.1:11490) ;;
+  hash|hash-desloc) ENVV=(FP_TEST_START_SEC=900 FP_TEST_ADDON_BASE=http://127.0.0.1:11490) ;;
 esac
 
 launch "$VIDEO" "$ID" "$SUBS" "${ENVV[@]}"
