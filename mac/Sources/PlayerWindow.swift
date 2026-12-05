@@ -168,6 +168,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var timer: Timer?
     private var hideAt = Date.distantFuture
     private var startedPlaying = false
+    /** relógio (uptime, ms) do primeiro quadro: a origem dos tempos "desde o primeiro quadro" do motor de legendas; 0 = ainda não tocou */
+    private var firstFrameUptimeMs = 0
     private var resumeDone = false
     /** continuar de onde parou, com confirmação e novas tentativas (ver ResumeGuard) */
     private var resume = ResumeGuard()
@@ -643,7 +645,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func startAudioSync() {
         let host = AudioSyncHost(
             playing: { [weak self] in guard let s = self else { return false }; return s.startedPlaying && s.player.isPlaying },
-            buffering: { [weak self] in self?.player.state == .buffering },
+            buffering: { [weak self] in
+                guard let s = self else { return false }
+                return s.player.state == .buffering || s.testFakeBuffering()
+            },
+            firstFrameMs: { [weak self] in self?.firstFrameUptimeMs ?? 0 },
             timeMs: { [weak self] in Int(self?.player.time.intValue ?? 0) },
             durationMs: { [weak self] in Int(self?.player.media?.length.intValue ?? 0) },
             url: { [weak self] in self?.url ?? URL(fileURLWithPath: "/") },
@@ -696,6 +702,22 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         log("atraso da legenda (automático, não guardado): \(subDelayMs) ms")
     }
 
+    /** só nos testes: FP_TEST_FAKE_BUFFER="inicio:duração,inicio:duração" (segundos depois do primeiro quadro) faz o motor VER o estado "a carregar" com o vídeo a andar
+        (o VLCKit faz isto de verdade). Sem a variável não faz nada */
+    private lazy var fakeBuffer: [(Double, Double)] = {
+        guard let v = ProcessInfo.processInfo.environment["FP_TEST_FAKE_BUFFER"] else { return [] }
+        return v.split(separator: ",").compactMap { p in
+            let a = p.split(separator: ":").compactMap { Double($0) }
+            return a.count == 2 ? (a[0], a[1]) : nil
+        }
+    }()
+
+    private func testFakeBuffering() -> Bool {
+        if fakeBuffer.isEmpty || firstFrameUptimeMs == 0 { return false }
+        let el = Double(Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) - firstFrameUptimeMs) / 1000.0
+        return fakeBuffer.contains { el >= $0.0 && el < $0.0 + $0.1 }
+    }
+
     /** quadros de vídeo perdidos até agora, só para o diagnóstico (-1 se o VLCKit não diz) */
     private func lostVideoFrames() -> Int {
         // Estatísticas do VLC (VLCMedia.statistics): imagens perdidas desde o começo da mídia; -1 se o VLCKit não dá.
@@ -744,6 +766,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if !startedPlaying {
                 startedPlaying = true
                 playingSince = Date()
+                firstFrameUptimeMs = max(1, Int(DispatchTime.now().uptimeNanoseconds / 1_000_000))
+                log("primeiro quadro: tempo=\(t) ms")
                 startOverlay()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in self?.selectEmbeddedPortuguese() }
             }
@@ -3202,7 +3226,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private static func search(_ type: String, _ id: String, _ extras: String) -> SubtitleSync.SearchResult {
-        let path = "https://opensubtitles-v3.strem.io/subtitles/\(encodeComponent(type))/\(encodeComponent(id, keep: ":"))"
+        // FP_TEST_ADDON_BASE só existe nos testes (um addon falso local); nunca afeta o uso normal
+        let base = ProcessInfo.processInfo.environment["FP_TEST_ADDON_BASE"] ?? "https://opensubtitles-v3.strem.io"
+        let path = base + "/subtitles/\(encodeComponent(type))/\(encodeComponent(id, keep: ":"))"
             + (extras.isEmpty ? "" : "/" + extras) + ".json"
         guard let api = URL(string: path) else { return SubtitleSync.SearchResult() }
         return SubtitleSync.parseSearch(get(api))

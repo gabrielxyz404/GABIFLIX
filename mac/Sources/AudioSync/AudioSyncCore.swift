@@ -27,11 +27,14 @@ final class AudioSyncCore {
         /** a análise parou por falta de tempo (o que já tinha foi resolvido) */
         var outOfTime = false
         var planned = 0, solves = 0
+        /** segundos de PCM que cada janela capturada trouxe (para ver se o comprimento bate com o pedido) */
+        var pcmS: [Double] = []
 
         func summary() -> String {
             return String(format: "vad=%@ janelas=%d captura=%d ms vad=%d ms (cpu %d) solve=%d ms (cpu %d) cpu_thread=%d ms total=%d ms leitura_estimada=%d MB rss=%d->%d MB",
                           vad, windows, captureWallMs, vadMs, vadCpuMs, solveMs, solveCpuMs, totalCpuMs, totalWallMs, estBytes >> 20, rssStartKb >> 10, rssEndKb >> 10)
                 + String(format: " rede: ttfb=%d ms vel=%d KB/s janela=%d s cortadas=%d planejadas=%d resolvidas=%d sem_tempo=%d", linkTtfbMs, linkKBps, winLenS, partialWindows, planned, solves, outOfTime ? 1 : 0)
+                + " pcm_s=[" + pcmS.map { String(format: "%.2f", $0) }.joined(separator: ",") + "]"
         }
     }
 
@@ -360,6 +363,7 @@ final class AudioSyncCore {
         if !co.ok { lastCapFail = co.end; log("captura falhou em \(startMs / 1000) s: \(co.end)"); return nil }
         log(String(format: "captura %d s +%d s: %.2f s de PCM em %.2f s (%@%@) primeiro_dado=%.1f s", startMs / 1000, lenMs / 1000, co.pcmS, co.wallS, co.end, co.partial ? ", cortada" : "", co.firstDataS))
         lastWallS = co.wallS
+        statLock.lock(); o.st.pcmS.append(co.pcmS); statLock.unlock()
         let pcm = AudioCap.readWav(wav)
         if pcm.count < 16000 * (lenMs / 1000) / 3 { lastCapFail = "áudio curto demais"; return nil }
         vadLock.lock()

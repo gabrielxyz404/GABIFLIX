@@ -20,6 +20,8 @@ struct AudioSyncHost {
     /** tocando agora: não pausado */
     var playing: () -> Bool
     var buffering: () -> Bool
+    /** relógio (uptime, ms) em que o vídeo mostrou o primeiro quadro; 0 = ainda não */
+    var firstFrameMs: () -> Int
     var timeMs: () -> Int
     var durationMs: () -> Int
     var url: () -> URL
@@ -76,6 +78,8 @@ final class AudioSyncAuto {
         /** análises que terminaram sem confiança (recusada, erro): no máximo 2 */
         var attempts = 0
         var retryPending = false, retryFromRefusal = false
+        /** ms desde o primeiro quadro até a análise começar (a "espera" de produção) */
+        var startedAfterMs = -1
         var retryAt = 0, keySince = 0
         var mScale = 1.0, mOffset = 0.0
         var lastWritten = 0
@@ -530,6 +534,7 @@ final class AudioSyncAuto {
         s.retryFromRefusal = false
         trigger(why, k, "análise")
         lastStartAt = AudioSyncAuto.now()
+        s.startedAfterMs = sincePlayMs()
         let d0 = h.delayMs()
         s.manualRun = d0 != 0 || h.savedDelay(k) != 0
         let pos = h.timeMs(), dur = h.durationMs()
@@ -864,12 +869,21 @@ final class AudioSyncAuto {
     }
 
     /** relatório de cada análise (no Mac vai para o registro, linha "AUDIOSYNC ANALISE ...") */
-    private func sendReport(_ o: AudioSyncCore.Outcome, _ s: Sub, _ d0: Int, _ decision: String) {
-        let extra = "decisao=\(decision)\natraso_ao_iniciar_ms=\(d0) atraso_manual_guardado=\(s.manualRun ? 1 : 0) tentativa=\(s.attempts + 1)\n" + manualLine(s) + "\n"
+    private func sendReport(_ o: AudioSyncCore.Outcome, _ s: Sub, _ d0: Int, _ decision: String, origin: String = "audio") {
+        let tp = sincePlayMs()
+        let extra = "decisao=\(decision)\natraso_ao_iniciar_ms=\(d0) atraso_manual_guardado=\(s.manualRun ? 1 : 0) tentativa=\(s.attempts + 1)\n"
+            + "t_play_ms=\(tp) espera_ms=\(s.startedAfterMs) origem=\(origin)\n" + manualLine(s) + "\n"
+        log("RESULTADO t_play_ms=\(tp) espera_ms=\(s.startedAfterMs) origem=\(origin) tipo=\(o.kind) decisao=\(decision)")
         let body = AudioSyncCore.reportBody(o, h.durationMs(), extra)
         log("ANALISE\n" + body)
         AnalysisReport.send(origin: "automatico", result: String(describing: o.kind), reason: decision, scale: o.scale, offsetMs: o.offsetMs, z: o.result?.z ?? 0,
                             subSource: "externa", fpsHint: AnalysisReport.fpsHint(o.scale), url: h.url(), durationMs: h.durationMs(), attempt: s.attempts + 1, engineBody: body)
+    }
+
+    /** ms desde o primeiro quadro do filme (-1 se ainda não tocou): a medida da meta "legenda certa em N s" */
+    private func sincePlayMs() -> Int {
+        let f = h.firstFrameMs()
+        return f > 0 ? AudioSyncAuto.now() - f : -1
     }
 
     /** "+1,2 s" / "−3,0 s" (sinal de menos de verdade, vírgula decimal) */
