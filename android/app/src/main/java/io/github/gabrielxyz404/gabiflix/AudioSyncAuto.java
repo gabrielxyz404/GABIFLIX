@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * mexe; nada disto toca o player (só setSpuDelay pelo mesmo caminho do ajuste manual).
  */
 final class AudioSyncAuto {
+    static final boolean CONFIRM_FIRST = false;
     /** o que a tela do player empresta a este controlador (tudo chamado na thread da interface, salvo quando dito) */
     interface Host {
         /** tocando agora: não pausado e sem "carregando" */
@@ -620,7 +621,8 @@ final class AudioSyncAuto {
         // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na thread de trabalho, sem tocar a da tela)
         final java.util.List<SubtitleSync.Cand> pool = h.candidates();
         final boolean more = s.attempts > 0 && !s.manualRun;
-        final boolean confirmFirst = (cand.hashMatch || cand.refSelf) && !s.manualRun && s.attempts == 0 && !s.confirmTried;
+        /** a confirmação por 1 janela quase nunca confirma (ncc >= 0,40 em 1/18 certas): desligada; a legenda do hash entra direto na análise "near" (decisão do coordenador) */
+        final boolean confirmFirst = CONFIRM_FIRST && (cand.hashMatch || cand.refSelf) && !s.manualRun && s.attempts == 0 && !s.confirmTried;
         s.confirmTried = true;
         h.indicator(true);
         stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
