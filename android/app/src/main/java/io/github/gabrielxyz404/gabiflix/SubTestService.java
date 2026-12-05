@@ -126,6 +126,13 @@ public class SubTestService extends Service {
                 Files.write(summaryFile(this).toPath(), SubTestReport.summary(st).getBytes(StandardCharsets.UTF_8));
             } catch (Throwable ignored) {}
             save(this, st);
+            if (st.cfg.mockBase != null) {   // só nos testes automáticos (servidor falso): cópia legível pelo adb, sem run-as
+                try {
+                    File x = new File(getExternalFilesDir(null), "subtest"); x.mkdirs();
+                    Files.copy(jsonFile(this).toPath(), new File(x, "resultados.json").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Files.copy(summaryFile(this).toPath(), new File(x, "resumo.txt").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (Throwable ignored) {}
+            }
             if (measure != null) { measure.clearCache(); }
             notify(notification("Teste de legendas concluído · " + SubTestReport.bytes(st.bytesLight + st.bytesAudio), false));
         } catch (Throwable t) {
