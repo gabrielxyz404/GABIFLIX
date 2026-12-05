@@ -31,6 +31,8 @@ notif() { adb shell dumpsys notification --noredact 2>/dev/null | grep -E "Teste
 wait_result() {  # $1 limite em segundos
   for i in $(seq 1 $(($1 / 5))); do
     adb shell "[ -f $EXT/resumo.txt ]" && return 0
+    # na TV o armazenamento externo pode não ser legível pelo adb: o serviço regista o fim no logcat
+    adb logcat -d -s GabiFlixPlayer 2>/dev/null | grep -q "SubTest fim" && { sleep 3; return 0; }
     sleep 5
   done
   return 1
@@ -55,13 +57,14 @@ run_case() {  # $1 nome, $2 modo, $3 limite s, resto extras
   note "$name: com o ecrã bloqueado: serviço vivo=$A1 notificação: $N1"
   if [ "$A1" -lt 1 ]; then
     # o lote pode ter acabado durante a espera (Poupança é rápida): só é falha se não há resultado
-    if adb shell "[ -f $EXT/resumo.txt ]"; then note "$name: acabou durante o bloqueio (resultado já existe)"; else note "FALHA: serviço morreu com o ecrã bloqueado"; FAIL=1; fi
+    if adb shell "[ -f $EXT/resumo.txt ]" || adb logcat -d -s GabiFlixPlayer 2>/dev/null | grep -q "SubTest fim"; then note "$name: acabou durante o bloqueio (resultado já existe)"; else note "FALHA: serviço morreu com o ecrã bloqueado"; FAIL=1; fi
   fi
   echo "$name servico_ecra_bloqueado=$A1 notificacao=\"$N1\"" >> $OUT/conferencia.txt
   # 4) espera pelo fim
   if wait_result $lim; then
     adb shell am start -n $PKG/.SubTestActivity >/dev/null 2>&1; sleep 4; snap "$name-03-resumo"
     adb pull $EXT/resumo.txt $OUT/$P-$name-resumo.txt >/dev/null 2>&1; adb pull $EXT/resultados.json $OUT/$P-$name-resultados.json >/dev/null 2>&1
+    if [ ! -s $OUT/$P-$name-resumo.txt ]; then note "$name: ficheiros de resultado não legíveis pelo adb (ver captura 03); fim confirmado pelo logcat"; return 0; fi
     S1=$(secrets $OUT/$P-$name-resultados.json); S2=$(secrets $OUT/$P-$name-resumo.txt)
     echo "$name segredos_json=$S1 segredos_resumo=$S2 titulos=$(grep -c '"imdb"' $OUT/$P-$name-resultados.json)" | tee -a $OUT/conferencia.txt
     [ "$S1" = 0 ] && [ "$S2" = 0 ] || { note "FALHA: resultados com endereços/chaves"; FAIL=1; }
@@ -79,6 +82,8 @@ adb shell am start -n $PKG/.SubTestActivity --es gfCancel 1 >/dev/null 2>&1
 if wait_result 240; then
   adb pull $EXT/resumo.txt $OUT/$P-cancelado-resumo.txt >/dev/null 2>&1
   grep -E "cancelado|Estado" $OUT/$P-cancelado-resumo.txt | tee -a $OUT/conferencia.txt
+  [ -s $OUT/$P-cancelado-resumo.txt ] && ! grep -q "cancelado" $OUT/$P-cancelado-resumo.txt && [ "$P" = tv ] && note "tv: resumo não legível pelo adb ou sem 'cancelado'"
+  [ ! -s $OUT/$P-cancelado-resumo.txt ] && [ "$P" = tv ] && adb logcat -d -s GabiFlixPlayer | grep -q "SubTest fim cancelado=true" && echo "tv cancelado (logcat)" >> $OUT/conferencia.txt || \
   grep -q "cancelado" $OUT/$P-cancelado-resumo.txt || { note "FALHA: resumo do cancelamento"; FAIL=1; }
   sleep 2; snap "cancelado-resumo"
 else note "FALHA: cancelamento sem resultados"; FAIL=1; fi

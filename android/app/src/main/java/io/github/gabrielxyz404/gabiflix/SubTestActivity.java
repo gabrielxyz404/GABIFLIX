@@ -100,6 +100,11 @@ public class SubTestActivity extends Activity {
         return 1;
     }
 
+    @Override protected void onNewIntent(android.content.Intent in) {
+        super.onNewIntent(in); setIntent(in);
+        if ("1".equals(in.getStringExtra("gfCancel"))) SubTestService.cancel(this);
+    }
+
     @Override protected void onResume() { super.onResume(); shownKey = -1; ui.post(tick); }
     @Override protected void onPause() { super.onPause(); ui.removeCallbacks(tick); }
 
