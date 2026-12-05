@@ -237,6 +237,7 @@ public class TvDetailActivity extends TvBase {
         hint.setOrientation(LinearLayout.VERTICAL);
         hint.setGravity(Gravity.CENTER_HORIZONTAL);
         hintText = tx("Semelhantes", 17, 0xFF8A8A96, 500);
+        hintText.setGravity(Gravity.CENTER);
         hint.addView(hintText);
         hint.addView(new Chev(this, u(22)), new LinearLayout.LayoutParams(u(22), u(22)));
         hint.setVisibility(View.GONE);
@@ -287,7 +288,7 @@ public class TvDetailActivity extends TvBase {
         episodes.setItemViewCacheSize(4);
         PosterAdapter.armExtra(episodes, elm, u(380));
         episodes.setAdapter(epAdapter);
-        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 90)));
+        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 160)));
         col.addView(epBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Semelhantes
