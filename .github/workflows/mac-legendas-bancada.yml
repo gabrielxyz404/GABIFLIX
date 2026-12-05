@@ -68,6 +68,12 @@ jobs:
           python3 tools/deriva/mkdrift.py media/certa.srt media/sub3.srt 1/1 3000
           python3 tools/sincronizar/mkwrong.py media/certa.srt media/wrong1.srt 11
           python3 tools/sincronizar/mkwrong.py media/certa.srt media/wrong2.srt 12
+          # arquivos de cliques (1 kHz, 3 ms) a cada segundo inteiro: a prova do guarda de comprimento (onde cai o 1.º clique de cada janela capturada)
+          for A in "aac:cliques-aac.mkv" "ac3:cliques-ac3.mkv" "aac:cliques-aac.mp4"; do
+            ffmpeg -nostdin -loglevel error -y -f lavfi -i "color=c=black:s=160x90:r=24000/1001:d=700" \
+              -f lavfi -i "aevalsrc='if(lt(mod(t,1),0.003),0.8*sin(2*PI*1000*t),0)':s=48000:d=700:c=stereo" \
+              -c:v libx264 -preset ultrafast -c:a ${A%%:*} -b:a 192k media/${A#*:}
+          done
           DUR=$(ffprobe -loglevel error -show_entries format=duration -of csv=p=0 media/film.mkv)
           ffmpeg -nostdin -loglevel error -y -i media/film.mkv -f lavfi -t "$DUR" -i "anullsrc=r=48000:cl=5.1" \
             -map 0:v -map 0:a:0 -map 1:a -c:v copy -c:a:0 copy -c:a:1 pcm_s16le -metadata:s:a:1 title="faixa grande (substituto de TrueHD)" grande/film-grande.mkv
@@ -128,7 +134,10 @@ jobs:
       max-parallel: 6
       matrix:
         versao: [antes, depois]
-        cenario: [desloc, certa, errada, fps, hash, hash-desloc, lento, rebuffer-falso, rebuffer-real, recusa, saltos]
+        cenario: [desloc, certa, errada, fps, hash, hash-desloc, lento, rebuffer-falso, rebuffer-real, recusa, saltos, cliques]
+        exclude:
+          - versao: antes
+            cenario: cliques
     steps:
       - uses: actions/checkout@v4
       - name: Ferramentas de prova (as deste commit, nas duas versões)

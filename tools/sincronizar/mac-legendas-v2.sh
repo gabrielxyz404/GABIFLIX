@@ -5,7 +5,8 @@
 #   t_certa_s (do primeiro quadro até a legenda ficar certa a ±150 ms e assim ficar), erro final, arranque do filme, paradas reais do filme.
 # Cenários: desloc (+3 s) | certa (já certa: não pode mexer) | errada (1ª errada + a certa 2ª) | fps (25 fps + 4 s) | hash (hash coincide, certa) |
 #           hash-desloc (hash coincide mas a legenda está +3 s) | lento (servidor a imitar debrid, filme grande) | rebuffer-falso (VLCKit diz "a carregar" com o tempo a andar) |
-#           rebuffer-real (o servidor pára 14 s duas vezes) | recusa (só legendas erradas) | saltos (o usuário salta no filme durante a análise)
+#           rebuffer-real (o servidor pára 14 s duas vezes) | recusa (só legendas erradas) | saltos (o usuário salta no filme durante a análise) |
+#           cliques (guarda de comprimento: arquivos com um clique em cada segundo inteiro; mede onde cai o 1.º clique de cada janela, em série e em paralelo)
 set -u
 APP="$1"; MEDIA="$2"; OUT="$3"; CEN="$4"
 mkdir -p "$OUT"
@@ -39,6 +40,26 @@ launch() {  # $1 = vídeo (nome no servidor), $2 = id (- = sem addon), $3 = list
   PID=$!
 }
 
+if [ "$CEN" = "cliques" ]; then
+  : > "$OUT/captura.txt"
+  for f in cliques-aac.mkv cliques-ac3.mkv cliques-aac.mp4; do
+    launch "$f" - "" FP_X=1
+    waitlog "primeiro quadro:" 150 || FAIL=1
+    sleep 3
+    note "cliques em $f: capturas em série"
+    for sl in "61234 60000" "300500 90000" "123456 90000" "400020 60000"; do cmd "captura $sl" 1; sleep 30; done
+    note "cliques em $f: 3 capturas ao mesmo tempo"
+    printf 'captura 100000 60000\ncaptura 200000 60000\ncaptura 330000 90000\n' > /tmp/gf-cmd
+    sleep 40
+    echo "== $f" >> "$OUT/captura.txt"
+    grep -E "CAPTURA_TESTE|guarda de comprimento" "$LOG" | cut -c1-260 >> "$OUT/captura.txt"
+    cp "$LOG" "$OUT/log-cliques-$f.txt"
+    pkill -x FramePlay 2>/dev/null; sleep 2
+  done
+  cat "$OUT/captura.txt"
+  echo "falha=$FAIL" > "$OUT/fim.txt"
+  exit 0
+fi
 OBS=150      # segundos observados depois do primeiro quadro
 VIDEO=film.mkv; ID=-; SUBS=""; ENVV=(FP_X=1)
 case "$CEN" in
@@ -51,6 +72,7 @@ case "$CEN" in
   lento)          VIDEO=film-grande.mkv; SUBS="sub25.srt"; OBS=420 ;;
   rebuffer-falso) SUBS="sub3.srt"; OBS=150; ENVV=(FP_TEST_FAKE_BUFFER=8:2,20:2,32:2,44:2) ;;
   rebuffer-real)  SUBS="sub3.srt"; OBS=180 ;;
+  cliques)        ;;
   recusa)         SUBS="wrong1.srt,wrong2.srt"; OBS=140 ;;
   saltos)         SUBS="sub3.srt"; OBS=150 ;;
   *) echo "cenário desconhecido: $CEN"; exit 2 ;;
