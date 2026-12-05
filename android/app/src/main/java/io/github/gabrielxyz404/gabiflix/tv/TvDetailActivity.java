@@ -813,7 +813,7 @@ public class TvDetailActivity extends TvBase {
     }
 
     private void openLower() {
-        if (lowerOpen || !hasLower()) return;
+        if (true) return; if (lowerOpen || !hasLower()) return;
         lowerOpen = true;
         prepareLower();
         View f = getCurrentFocus();
