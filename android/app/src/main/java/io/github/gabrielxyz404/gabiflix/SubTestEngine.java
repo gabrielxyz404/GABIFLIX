@@ -1,0 +1,278 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Teste de legendas (modo escondido): a lógica toda, sem Android, para ser provada na JVM. Mede, por título, sem tocar vídeo: pesquisa de legendas PT,
+ * moviehash (128 KB + tamanho), escolha da legenda e, na fase de áudio, o acerto pelo áudio só com janelas HTTP Range.
+ *
+ * Modos: COMPLETO (por título: fase leve + áudio com a fonte que o player escolheria e as janelas do motor de produção, mais o motor antigo para comparar)
+ * e POUPANÇA (fase leve em todos os títulos; áudio só numa amostra de N, com a fonte 1080p mais leve e no máximo 2 janelas).
+ * Limite de dados em bytes (-1 = sem limite): pára sozinho e fica com os resultados do que já fez. Pausa por rede errada, bateria < 20 % sem carregar
+ * e (na TV) quando o utilizador começa a ver algo; retoma onde ficou. O estado é Serializable: sobrevive a o processo morrer.
+ */
+final class SubTestEngine {
+    static final int MODE_COMPLETE = 0, MODE_SAVER = 1;
+    static final int NET_WIFI = 0, NET_MOBILE = 1;
+    static final long GB = 1L << 30;
+
+    static final class Config implements Serializable {
+        private static final long serialVersionUID = 1L;
+        int mode = MODE_COMPLETE, net = NET_WIFI, titles = 300, sampleN = 40;
+        /** limite total em bytes; -1 = sem limite */
+        long limitBytes = -1;
+        long seed = System.nanoTime();
+        /** só nos testes automáticos: servidor falso (catálogos, fontes, legendas) em vez da conta */
+        String mockBase;
+        boolean compareOld = true;
+    }
+
+    static final class Title implements Serializable {
+        private static final long serialVersionUID = 1L;
+        String imdb = "", name = "", type = "movie", catalog = "";
+        /** movie: o próprio código; série: código:temporada:episódio (preenchido na fase leve) */
+        String videoId = "";
+        long runtimeMs;
+    }
+
+    static final class Row implements Serializable {
+        private static final long serialVersionUID = 1L;
+        int idx;
+        String imdb = "", name = "", type = "", catalog = "";
+        /** movie ou série (id:S:E) */
+        String videoId = "";
+        /** ok | sem_fonte | sem_legenda | falha */
+        String light = "";
+        /** origem da legenda escolhida: hash | titulo | nenhuma */
+        String subOrigin = "nenhuma";
+        int ptCount;
+        boolean hashTried, hashOk;
+        String fonte = "";
+        long lightMs, lightBytes;
+        // áudio
+        boolean audioDone;
+        /** FIX | OK | REFUSED | ERROR | CANCELLED | SKIPPED */
+        String audio = "";
+        double offsetMs, scale = 1.0, z, estErrMs = -1;
+        int winsAgree, winsValid, windows;
+        long audioMs, audioBytes;
+        /** de onde veio o resultado: near_etapa1, near_etapa2, parcial, recusa... */
+        String origem = "";
+        // motor antigo
+        boolean oldDone;
+        String oldAudio = "";
+        double oldOffsetMs;
+        long oldMs;
+        String note = "";
+        String fail = "";
+    }
+
+    static final class State implements Serializable {
+        private static final long serialVersionUID = 1L;
+        Config cfg;
+        ArrayList<Title> titles = new ArrayList<>();
+        ArrayList<Row> rows = new ArrayList<>();
+        /** fase 1 (leve, ou completo) e fase 2 (áudio da amostra, só na Poupança) */
+        int phase = 1;
+        /** próximo título a medir (fase 1) ou próximo da amostra (fase 2) */
+        int next;
+        ArrayList<Integer> sample = new ArrayList<>();
+        long bytesLight, bytesAudio;
+        long startedAt, finishedAt, pausedMs, activeMs;
+        boolean limitHit, cancelled, finished;
+        /** "" = a correr */
+        String pausedReason = "";
+        int pauseCount;
+        String phaseNote = "";
+    }
+
+    interface Measurer {
+        /** fase leve: pesquisa, fonte, moviehash, escolha da legenda. Preenche a linha e devolve-a; os bytes vão para ctl.light */
+        Row light(Title t, int idx, Ctl ctl) throws Exception;
+        /** fase de áudio da linha (a legenda escolhida e a fonte são refeitas por ela); os bytes vão para ctl.audio */
+        void audio(Row r, Title t, boolean complete, boolean compareOld, Ctl ctl) throws Exception;
+        /** escolhe os títulos (fonte do catálogo); chamado uma vez */
+        List<Title> pick(Config c) throws Exception;
+    }
+
+    interface Env {
+        boolean networkOk(int net);
+        int batteryPct();
+        boolean charging();
+        /** na TV: o utilizador está a ver algo (ou noutra app em primeiro plano) */
+        boolean userBusy();
+        void sleep(long ms) throws InterruptedException;
+        long now();
+    }
+
+    interface Listener { void on(State s); }
+
+    static final class Ctl {
+        volatile boolean cancel;
+        final AtomicLong light = new AtomicLong(), audio = new AtomicLong();
+    }
+
+    private final Config cfg;
+    final State st;
+    private final Measurer m;
+    private final Env env;
+    private final Listener listener;
+    final Ctl ctl = new Ctl();
+
+    SubTestEngine(State st, Measurer m, Env env, Listener l) {
+        this.st = st; this.cfg = st.cfg; this.m = m; this.env = env; this.listener = l;
+    }
+
+    static State fresh(Config c) {
+        State s = new State();
+        s.cfg = c;
+        s.startedAt = System.currentTimeMillis();
+        return s;
+    }
+
+    void cancel() { ctl.cancel = true; st.cancelled = true; }
+
+    private void publish() { try { if (listener != null) listener.on(st); } catch (Throwable ignored) {} }
+
+    /** o motivo pelo qual não se deve medir agora, ou null */
+    String pauseReason() {
+        if (!env.networkOk(cfg.net)) return cfg.net == NET_WIFI ? "sem Wi-Fi" : "sem ligação";
+        if (env.batteryPct() >= 0 && env.batteryPct() < 20 && !env.charging()) return "bateria abaixo de 20 %";
+        if (env.userBusy()) return "a ver outra coisa";
+        return null;
+    }
+
+    boolean overLimit() { return cfg.limitBytes >= 0 && st.bytesLight + st.bytesAudio >= cfg.limitBytes; }
+
+    private void syncBytes() { st.bytesLight += ctl.light.getAndSet(0); st.bytesAudio += ctl.audio.getAndSet(0); }
+
+    /** espera enquanto há motivo de pausa; false = foi cancelado */
+    private boolean waitIfPaused() throws InterruptedException {
+        String why = pauseReason();
+        if (why == null) { if (!st.pausedReason.isEmpty()) { st.pausedReason = ""; publish(); } return !ctl.cancel; }
+        long t0 = env.now();
+        st.pauseCount++;
+        while (why != null && !ctl.cancel) {
+            st.pausedReason = why;
+            publish();
+            env.sleep(3000);
+            why = pauseReason();
+        }
+        st.pausedMs += env.now() - t0;
+        st.pausedReason = "";
+        publish();
+        return !ctl.cancel;
+    }
+
+    /** corre (ou retoma) até acabar, ao limite ou ao cancelamento; só no thread de trabalho */
+    void run() {
+        long t0 = env.now();
+        try {
+            if (st.titles.isEmpty()) {
+                if (!waitIfPaused()) { finish(t0); return; }
+                st.phaseNote = "a escolher títulos";
+                publish();
+                st.titles.addAll(m.pick(cfg));
+                if (st.titles.size() > cfg.titles) { st.titles.subList(cfg.titles, st.titles.size()).clear(); }
+            }
+            boolean complete = cfg.mode == MODE_COMPLETE;
+            if (st.phase == 1) {
+                while (st.next < st.titles.size()) {
+                    if (!step1(complete)) { finish(t0); return; }
+                }
+                if (complete) { st.phase = 3; }
+                else {
+                    st.phase = 2; st.next = 0;
+                    buildSample();
+                }
+            }
+            if (st.phase == 2) {
+                while (st.next < st.sample.size()) {
+                    if (!step2()) { finish(t0); return; }
+                }
+                st.phase = 3;
+            }
+        } catch (InterruptedException ie) {
+            st.cancelled = true;
+        } catch (Throwable t) {
+            st.phaseNote = "erro: " + SubTestReport.clean(String.valueOf(t));
+        }
+        finish(t0);
+    }
+
+    private void finish(long t0) {
+        syncBytes();
+        st.activeMs += env.now() - t0;
+        st.finished = true;
+        st.finishedAt = System.currentTimeMillis();
+        publish();
+    }
+
+    /** um título da fase 1; false = parar (limite ou cancelado) */
+    private boolean step1(boolean complete) throws Exception {
+        if (!waitIfPaused()) return false;
+        if (overLimit()) { st.limitHit = true; return false; }
+        Title t = st.titles.get(st.next);
+        int idx = st.next;
+        Row r;
+        try {
+            r = m.light(t, idx, ctl);
+        } catch (Exception e) {
+            r = new Row(); r.idx = idx; r.imdb = t.imdb; r.name = t.name; r.type = t.type; r.catalog = t.catalog;
+            r.light = "falha"; r.fail = SubTestReport.clean(e.getClass().getSimpleName() + " " + e.getMessage());
+        }
+        syncBytes();
+        if (ctl.cancel) return false;
+        r.idx = idx;
+        st.rows.add(r);
+        if (complete && "ok".equals(r.light)) {
+            if (overLimit()) { st.limitHit = true; st.next = idx + 1; publish(); return false; }
+            try {
+                m.audio(r, t, true, cfg.compareOld, ctl);
+            } catch (Exception e) {
+                r.audio = "ERROR"; r.audioDone = true; r.note = SubTestReport.clean("audio: " + e.getClass().getSimpleName() + " " + e.getMessage());
+            }
+            syncBytes();
+            if (ctl.cancel) { st.next = idx; st.rows.remove(st.rows.size() - 1); return false; }   // título interrompido: volta a fazê-lo ao retomar
+        }
+        st.next = idx + 1;
+        publish();
+        return true;
+    }
+
+    private void buildSample() {
+        ArrayList<Integer> ok = new ArrayList<>();
+        for (Row r : st.rows) if ("ok".equals(r.light)) ok.add(r.idx);
+        Collections.shuffle(ok, new Random(cfg.seed ^ 0x5EED));
+        int n = Math.min(cfg.sampleN, ok.size());
+        st.sample.clear();
+        st.sample.addAll(ok.subList(0, n));
+        Collections.sort(st.sample);
+    }
+
+    private boolean step2() throws Exception {
+        if (!waitIfPaused()) return false;
+        if (overLimit()) { st.limitHit = true; return false; }
+        int idx = st.sample.get(st.next);
+        Row r = null;
+        for (Row x : st.rows) if (x.idx == idx) { r = x; break; }
+        if (r == null) { st.next++; return true; }
+        try {
+            m.audio(r, st.titles.get(idx), false, false, ctl);
+        } catch (Exception e) {
+            r.audio = "ERROR"; r.audioDone = true; r.note = SubTestReport.clean("audio: " + e.getClass().getSimpleName() + " " + e.getMessage());
+        }
+        syncBytes();
+        if (ctl.cancel) return false;
+        st.next++;
+        publish();
+        return true;
+    }
+
+    static List<Row> rowsOf(State s) { return s.rows; }
+}

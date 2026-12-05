@@ -1,0 +1,193 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import static org.junit.Assert.*;
+
+import java.io.*;
+import java.util.*;
+import org.junit.Test;
+
+/** Teste de legendas: limite de dados, pausas, retoma, cancelamento, amostra da Poupança e resultados sem segredos (tudo na JVM, sem Android). */
+public class SubTestEngineTest {
+    static final String SECRET_URL = "https://torrentio.strem.fun/realdebrid=ABCDEF0123456789ABCDEF0123456789ABCDEF/stream/movie/tt1.json";
+
+    static class FakeMeasurer implements SubTestEngine.Measurer {
+        int lights, audios;
+        long lightBytes = 200_000, audioBytes = 60L << 20;
+        Runnable beforeTitle;
+        public List<SubTestEngine.Title> pick(SubTestEngine.Config c) {
+            ArrayList<SubTestEngine.Title> l = new ArrayList<>();
+            for (int i = 0; i < c.titles; i++) {
+                SubTestEngine.Title t = new SubTestEngine.Title();
+                t.imdb = "tt" + (1000 + i); t.name = "Titulo " + i; t.type = i % 3 == 0 ? "series" : "movie"; t.catalog = i % 2 == 0 ? "netflix" : "hbo"; l.add(t);
+            }
+            return l;
+        }
+        public SubTestEngine.Row light(SubTestEngine.Title t, int idx, SubTestEngine.Ctl ctl) {
+            lights++;
+            if (beforeTitle != null) beforeTitle.run();
+            ctl.light.addAndGet(lightBytes);
+            SubTestEngine.Row r = new SubTestEngine.Row();
+            r.imdb = t.imdb; r.name = t.name; r.type = t.type; r.catalog = t.catalog;
+            r.light = idx % 10 == 9 ? "sem_legenda" : "ok";
+            r.subOrigin = idx % 4 == 0 ? "hash" : "titulo"; r.fonte = "RD 1080p";
+            return r;
+        }
+        public void audio(SubTestEngine.Row r, SubTestEngine.Title t, boolean complete, boolean old, SubTestEngine.Ctl ctl) {
+            audios++;
+            ctl.audio.addAndGet(audioBytes);
+            r.audioDone = true; r.audio = r.idx % 5 == 0 ? "FIX" : r.idx % 7 == 0 ? "REFUSED" : "OK";
+            r.offsetMs = r.idx % 5 == 0 ? -3000 : 0; r.audioMs = 8000 + r.idx * 10L; r.estErrMs = 90; r.windows = 3; r.winsAgree = 3; r.winsValid = 3; r.origem = "near_etapa1";
+            r.note = "veio de " + SECRET_URL + " token=SEGREDOSEGREDOSEGREDOSEGREDO123456";
+            if (old) { r.oldDone = true; r.oldAudio = "OK"; r.oldOffsetMs = r.offsetMs + 40; r.oldMs = 20000; }
+        }
+    }
+
+    static class FakeEnv implements SubTestEngine.Env {
+        boolean net = true, charging = false, busy = false; int battery = 80; long now = 0;
+        List<Runnable> onSleep = new ArrayList<>();
+        public boolean networkOk(int n) { return net; }
+        public int batteryPct() { return battery; }
+        public boolean charging() { return charging; }
+        public boolean userBusy() { return busy; }
+        public void sleep(long ms) { now += ms; if (!onSleep.isEmpty()) onSleep.remove(0).run(); }
+        public long now() { return now; }
+    }
+
+    static SubTestEngine.Config cfg(int mode, int titles, long limit) {
+        SubTestEngine.Config c = new SubTestEngine.Config();
+        c.mode = mode; c.titles = titles; c.limitBytes = limit; c.sampleN = 5; c.seed = 42;
+        return c;
+    }
+
+    @Test public void completeModeDoesAudioOnEveryTitleWithSubtitle() {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 30, -1)), m, new FakeEnv(), null);
+        e.run();
+        assertTrue(e.st.finished);
+        assertEquals(30, e.st.rows.size());
+        assertEquals(27, m.audios);   // 3 sem legenda
+        assertFalse(e.st.limitHit);
+        assertEquals(30 * 200_000L, e.st.bytesLight);
+        assertEquals(27 * (60L << 20), e.st.bytesAudio);
+    }
+
+    @Test public void saverModeRunsLightOnAllAndAudioOnlyOnTheSample() {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_SAVER, 30, -1)), m, new FakeEnv(), null);
+        e.run();
+        assertEquals(30, m.lights);
+        assertEquals(5, m.audios);
+        int withAudio = 0;
+        for (SubTestEngine.Row r : e.st.rows) if (r.audioDone) { withAudio++; assertEquals("ok", r.light); }
+        assertEquals(5, withAudio);
+    }
+
+    @Test public void stopsAloneAtTheLimitAndKeepsTheResults() {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 100, 300L << 20)), m, new FakeEnv(), null);
+        e.run();
+        assertTrue(e.st.limitHit);
+        assertTrue(e.st.finished);
+        assertTrue(e.st.rows.size() >= 4 && e.st.rows.size() < 20);
+        assertTrue(e.st.bytesLight + e.st.bytesAudio >= 300L << 20);
+        assertTrue(SubTestReport.summary(e.st).contains("parou no limite de dados"));
+    }
+
+    @Test public void noLimitNeverStopsForData() {
+        FakeMeasurer m = new FakeMeasurer(); m.audioBytes = 5L << 30;
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 12, -1)), m, new FakeEnv(), null);
+        e.run();
+        assertFalse(e.st.limitHit);
+        assertEquals(12, e.st.rows.size());
+    }
+
+    @Test public void pausesOnLowBatteryWithoutChargerAndResumesWhereItStopped() {
+        FakeMeasurer m = new FakeMeasurer();
+        FakeEnv env = new FakeEnv();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 10, -1)), m, env, null);
+        m.beforeTitle = () -> { if (m.lights == 4) env.battery = 15; };
+        final int[] seenPaused = {0};
+        env.onSleep.add(() -> { seenPaused[0] = e.st.rows.size(); });
+        env.onSleep.add(() -> env.charging = true);   // ligou o carregador: pode continuar
+        e.run();
+        assertEquals(4, seenPaused[0] == 0 ? 4 : seenPaused[0]);
+        assertTrue(e.st.pauseCount >= 1);
+        assertEquals(10, e.st.rows.size());
+        assertEquals("", e.st.pausedReason);
+    }
+
+    @Test public void pausesWhileUserWatchesOnTvAndOnWrongNetwork() {
+        FakeMeasurer m = new FakeMeasurer();
+        FakeEnv env = new FakeEnv();
+        env.busy = true; env.net = false;
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 3, -1)), m, env, null);
+        assertEquals("sem Wi-Fi", e.pauseReason());
+        env.net = true;
+        assertEquals("a ver outra coisa", e.pauseReason());
+        env.busy = false; env.battery = 10;
+        assertEquals("bateria abaixo de 20 %", e.pauseReason());
+        env.charging = true;
+        assertNull(e.pauseReason());
+        SubTestEngine.Config mob = cfg(0, 3, -1); mob.net = SubTestEngine.NET_MOBILE;
+        env.net = false;
+        assertEquals("sem ligação", new SubTestEngine(SubTestEngine.fresh(mob), m, env, null).pauseReason());
+    }
+
+    @Test public void cancelKeepsWhatWasDoneAndProducesResults() {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 50, -1)), m, new FakeEnv(), null);
+        m.beforeTitle = () -> { if (m.lights == 6) e.cancel(); };
+        e.run();
+        assertTrue(e.st.cancelled);
+        assertTrue(e.st.finished);
+        assertEquals(5, e.st.rows.size());
+        assertTrue(SubTestReport.summary(e.st).contains("cancelado"));
+        assertTrue(SubTestReport.json(e.st).contains("\"cancelado\":true"));
+    }
+
+    @Test public void resumesFromASerializedStateAfterTheProcessDied() throws Exception {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 20, -1)), m, new FakeEnv(), null);
+        m.beforeTitle = () -> { if (m.lights == 9) e.cancel(); };
+        e.run();
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        new ObjectOutputStream(bo).writeObject(e.st);
+        SubTestEngine.State back = (SubTestEngine.State) new ObjectInputStream(new ByteArrayInputStream(bo.toByteArray())).readObject();
+        back.cancelled = false; back.finished = false;
+        FakeMeasurer m2 = new FakeMeasurer();
+        SubTestEngine e2 = new SubTestEngine(back, m2, new FakeEnv(), null);
+        e2.run();
+        assertEquals(20, back.rows.size());
+        assertEquals(12, m2.lights);   // retomou no título 9 (índice 8 ficou por fazer)
+        Set<Integer> idx = new HashSet<>();
+        for (SubTestEngine.Row r : back.rows) assertTrue("repetido " + r.idx, idx.add(r.idx));
+    }
+
+    @Test public void resultsNeverContainUrlsKeysOrTokens() {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 20, -1)), m, new FakeEnv(), null);
+        e.run();
+        String j = SubTestReport.json(e.st), s = SubTestReport.summary(e.st);
+        assertFalse(j, SubTestReport.hasSecrets(j));
+        assertFalse(s, SubTestReport.hasSecrets(s));
+        assertFalse(j.contains("ABCDEF0123"));
+        assertFalse(j.contains("SEGREDOSEGREDO"));
+        assertTrue(j.contains("\"imdb\":\"tt1000\""));
+        assertTrue(j.contains("Titulo 0"));
+        assertTrue(s.contains("mediana"));
+        assertTrue(s.contains("POR CATÁLOGO"));
+        assertTrue(s.contains("POR TIPO"));
+    }
+
+    @Test public void statusLineShowsProgressAndData() {
+        SubTestEngine.State s = SubTestEngine.fresh(cfg(0, 300, -1));
+        s.next = 37; s.bytesLight = 1L << 30;
+        assertEquals("Teste de legendas: 37/300 · 1,00 GB", SubTestReport.statusLine(s));
+    }
+
+    @Test public void statsMedianAndP90() {
+        List<Double> v = Arrays.asList(1.0, 2.0, 3.0, 4.0, 10.0);
+        assertEquals(3.0, SubTestReport.median(v), 1e-9);
+        assertEquals(10.0, SubTestReport.pct(v, 0.9), 1e-9);
+    }
+}
