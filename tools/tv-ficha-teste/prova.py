@@ -196,7 +196,7 @@ nome = 'filme-progresso'
 if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     r = dump(); T = texts(r); f = focused(r)
     shot(OUT, f'depois-{nome}-1-inicial'); mem('filme-progresso: 1a página (1,2 s depois, segunda página montada)')
-    check(f'{nome}: foco inicial no Continuar com minutos que faltam', starts('Continuar · 37 min')(f), txt(f) + ' | ' + ' '.join(l[30:700] for l in logcat('-s', 'GFPERF').splitlines() if 'foco' in l)[:2500])
+    check(f'{nome}: foco inicial no Continuar com minutos que faltam', starts('Continuar · 37 min')(f), txt(f))
     check(f'{nome}: "NETFLIX APRESENTA"', 'NETFLIX APRESENTA' in T)
     check(f'{nome}: título, ano, duração, géneros, IMDb e nota', all(x in ' '.join(T) for x in ('Runner', '2026', '1h 38min', 'Ação, Comédia, Suspense', 'IMDb', '6.6')), [t for t in T if '2026' in t])
     # (a linha de texto "Com A, B, C." foi trocada por círculos com a foto e o nome de cada um: continuam a ser só os 3 nomes que se veem)
@@ -205,7 +205,7 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     check(f'{nome}: botões Continuar, Mais Tarde, Trailer, Visto', all(x in ' '.join(T) for x in ('Mais Tarde', 'Trailer', 'Visto')))
     check(f'{nome}: dica Semelhantes visível', 'Semelhantes' in T)
     lg = logcat('-s', 'GFFICHA')
-    check(f'{nome}: fila Semelhantes sem o próprio título, sem capa, ordenada por semelhança (todos os géneros primeiro)', 'semelhantes n=19 ids=tt1000104,tt1000103,tt1000106,tt1000107' in lg, ' '.join(l[-90:] for l in (lg + logcat('-s', 'GFPERF')).splitlines() if 'semelhantes' in l))
+    check(f'{nome}: fila Semelhantes sem o próprio título, sem capa, ordenada por semelhança (todos os géneros primeiro)', 'semelhantes n=19 ids=tt1000104,tt1000103,tt1000106,tt1000107' in lg, lg[-200:])
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Mais Tarde')); check(f'{nome}: direita -> Mais Tarde', eq('Mais Tarde')(f), txt(f))
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Trailer')); check(f'{nome}: direita -> Trailer', eq('Trailer')(f), txt(f)); shot(OUT, f'depois-{nome}-2-trailer-focado')
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto')); check(f'{nome}: direita -> Visto', eq('Visto')(f), txt(f))
