@@ -1,0 +1,184 @@
+{
+ "rotulo": "base",
+ "verificacoes": [
+  {
+   "nome": "semelhantes-rapido: primeira vez (sem cache): os dados chegam até 0,7 s depois da ficha completa (antes: >= 0,7 s só de espera + pedidos)",
+   "ok": false,
+   "extra": "dados-meta=None"
+  },
+  {
+   "nome": "semelhantes-rapido: a fila fica montada até 1,2 s depois da ficha completa (antes: >= 1,2 s só de espera)",
+   "ok": false,
+   "extra": "fila-meta=None"
+  },
+  {
+   "nome": "semelhantes-rapido: a dica \"Semelhantes\" está à vista ~2 s depois de abrir",
+   "ok": true,
+   "extra": "['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização cri"
+  },
+  {
+   "nome": "semelhantes-rapido: segunda abertura: a fila vem da cache (disco) sem esperar pela rede (dados <= ficha completa)",
+   "ok": false,
+   "extra": "dados-meta=None"
+  },
+  {
+   "nome": "semelhantes-refina: a dica \"Semelhantes\" aparece sem esperar o catálogo lento (4 s)",
+   "ok": false,
+   "extra": "['Filme Lento', '2026  ·  1h 38min  ·  Ação, Lento  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa tent"
+  },
+  {
+   "nome": "semelhantes-refina: a lista refinada chegou com o foco dentro da fila",
+   "ok": false,
+   "extra": ""
+  },
+  {
+   "nome": "semelhantes-refina: o foco e a posição não mudaram (a fila espera que o foco saia)",
+   "ok": true,
+   "extra": "({'desc': '', 'caixa': (764, 892, 988, 968)}, {'desc': '', 'caixa': (764, 892, 988, 968)})"
+  },
+  {
+   "nome": "semelhantes-refina: ao sair e voltar, a fila já tem os títulos do catálogo lento (refinada)",
+   "ok": true,
+   "extra": "['Lento Um', 'Lento Dois', 'Runner']"
+  },
+  {
+   "nome": "elenco: os 3 nomes do elenco que se veem, cada um com o seu círculo, e nenhum 4.o",
+   "ok": false,
+   "extra": "(['Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas um"
+  },
+  {
+   "nome": "elenco: à chegada, círculos com as iniciais (a foto ainda não chegou)",
+   "ok": false,
+   "extra": "{'Alan Ritchson': None, 'Owen Wilson': None, 'Rodrigo Santoro': None}"
+  },
+  {
+   "nome": "elenco: as fotos de quem tem chegaram e quem não tem ficou sem pedido repetido",
+   "ok": false,
+   "extra": "--------- beginning of main\n         1796587169.606  4354  4354 I GFFICHA : semelhantes n=19 ids=tt1000104,tt1000103,tt1000106,tt1000107,tt1000101,tt1000130,tt1000108,tt1000131\n"
+  },
+  {
+   "nome": "elenco: com a foto, o círculo deixa de ser liso (Alan e Owen: retrato; Rodrigo, sem foto: iniciais)",
+   "ok": false,
+   "extra": "{'Alan Ritchson': None, 'Owen Wilson': None, 'Rodrigo Santoro': None}"
+  },
+  {
+   "nome": "elenco: a foto entra sem deslocar nada (títulos, nomes, sinopse e botões nas mesmas caixas) nem o foco",
+   "ok": false,
+   "extra": "({}, 'Ver', 'Ver')"
+  },
+  {
+   "nome": "elenco: um só pedido em lote à Wikipédia com o elenco que se vê (3 nomes, nenhum do 4.o), com User-Agent FramePlay/",
+   "ok": false,
+   "extra": "[]"
+  },
+  {
+   "nome": "elenco: ao reabrir (processo novo) as fotos e o \"sem foto\" vêm do disco: nenhum pedido à Wikipédia",
+   "ok": false,
+   "extra": "[]"
+  },
+  {
+   "nome": "sem falhas fatais (crash/ANR)",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "nav": [
+  {
+   "n": 1,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_DOWN",
+   "foco": "Ver",
+   "caixa": [
+    611,
+    892,
+    754,
+    968
+   ]
+  },
+  {
+   "n": 2,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    764,
+    892,
+    988,
+    968
+   ]
+  },
+  {
+   "n": 3,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_UP",
+   "foco": "Mais Tarde",
+   "caixa": [
+    764,
+    892,
+    988,
+    968
+   ]
+  },
+  {
+   "n": 4,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 5,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 6,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    576,
+    665,
+    802,
+    1005
+   ]
+  },
+  {
+   "n": 7,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    816,
+    665,
+    1042,
+    1005
+   ]
+  }
+ ],
+ "cenarios": {
+  "semelhantes-rapido": {
+   "dados_menos_meta": null,
+   "fila_menos_meta": null,
+   "cache_dados_menos_meta": null
+  }
+ },
+ "repetidas": [],
+ "feitos": [
+  "semelhantes-rapido",
+  "semelhantes-refina",
+  "elenco"
+ ]
+}
