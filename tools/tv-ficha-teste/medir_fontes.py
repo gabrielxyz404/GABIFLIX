@@ -21,7 +21,7 @@ def teclas(k1, k2, n, pausa=0.3):
 prepara(apk)
 uid = shs('shell', 'stat', '-c', '%u', f'/data/data/{PKG}').strip()
 for v in VARS:
-    sh('shell', f"mkdir -p /data/data/{PKG}/files; echo {v} > /data/data/{PKG}/files/pv.txt; chmod 644 /data/data/{PKG}/files/pv.txt; chown {uid}:{uid} /data/data/{PKG}/files/pv.txt")
+    sh('shell', 'setprop', 'debug.gf.pv', str(v))
     if not lancar(OUT, M, lib=LIB, service='netflix', depois=2): RES[v] = 'ficha não abriu'; continue
     key('DPAD_CENTER'); time.sleep(14)         # todas as fontes (o Comet de mentira chega ~11 s depois)
     shot(OUT, f'fontes-var{v}')
