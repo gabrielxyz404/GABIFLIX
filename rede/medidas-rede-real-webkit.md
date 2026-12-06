@@ -1,0 +1,37 @@
+| cenário (sem limitação) | medida | antes (main) | depois |
+|---|---|---|---|
+| frio-inicio | tab | 71 | 72 |
+| frio-inicio | sim_texto | 151 | 37 |
+| frio-inicio | sim_toque | 230 | 138 |
+| frio-inicio | sim_total | 299 | 207 |
+| frio-inicio | elenco_1 | -1 | 96 |
+| frio-inicio | elenco_hugh | -1 | 96 |
+| frio-inicio | fotos | 0 | 2 |
+| frio-inicio-pronta | tab | 117 | 119 |
+| frio-inicio-pronta | sim_texto | 86 | 1 |
+| frio-inicio-pronta | sim_toque | 129 | 36 |
+| frio-inicio-pronta | sim_total | 242 | 164 |
+| frio-inicio-pronta | elenco_1 | -1 | 138 |
+| frio-inicio-pronta | elenco_hugh | -1 | 165 |
+| frio-inicio-pronta | fotos | 0 | 3 |
+| frio-direto | tab | 90 | 97 |
+| frio-direto | sim_texto | 111 | 28 |
+| frio-direto | sim_toque | 170 | 279 |
+| frio-direto | sim_total | 258 | 388 |
+| frio-direto | elenco_1 | -1 | 0 |
+| frio-direto | elenco_hugh | -1 | 0 |
+| frio-direto | fotos | 0 | 3 |
+| frio-direto-pronta | tab | 115 | 123 |
+| frio-direto-pronta | sim_texto | 99 | 1 |
+| frio-direto-pronta | sim_toque | 158 | 289 |
+| frio-direto-pronta | sim_total | 277 | 424 |
+| frio-direto-pronta | elenco_1 | -1 | 1 |
+| frio-direto-pronta | elenco_hugh | -1 | 1 |
+| frio-direto-pronta | fotos | 0 | 3 |
+| aquecido | tab | 17 | 17 |
+| aquecido | sim_texto | 1 | 27 |
+| aquecido | sim_toque | 1 | 27 |
+| aquecido | sim_total | 18 | 44 |
+| aquecido | elenco_1 | -1 | 1 |
+| aquecido | elenco_hugh | -1 | 1 |
+| aquecido | fotos | 0 | 3 |
