@@ -144,7 +144,7 @@ final class SourcePicker {
         root.addView(head, ml);
 
         groupsRv = PosterAdapter.list(a);
-        groupsRv.setClipChildren(false);
+        if ((V & 512) == 0) groupsRv.setClipChildren(false);
         PosterAdapter.Linear lm = new PosterAdapter.Linear(a, RecyclerView.VERTICAL);
         lm.smooth = (V & 8) == 0;
         groupsRv.setLayoutManager(lm);
@@ -281,7 +281,7 @@ final class SourcePicker {
             hd.addView(count);
             row.addView(hd);
             RecyclerView rv = PosterAdapter.list(c);
-            rv.setClipChildren(false);
+            if ((V & 512) == 0) rv.setClipChildren(false);
             rv.setRecycledViewPool(cardPool);
             PosterAdapter.Linear lm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
             lm.smooth = (V & 16) == 0;
@@ -379,7 +379,7 @@ final class SourcePicker {
             StateListDrawable sd = new StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, on);
             sd.addState(new int[]{}, off);
-            setBackground(sd);
+            setBackground((V & 4096) != 0 ? new android.graphics.drawable.ColorDrawable(0xFF17171F) : sd);
             ring.setStyle(Paint.Style.STROKE);
             ring.setStrokeWidth(Math.max(2, u(4)));
             ring.setColor(0xFFFFFFFF);
@@ -415,6 +415,7 @@ final class SourcePicker {
 
         void bind(SourceItem it) {
             cached = it.cached;
+            if ((V & 128) != 0) { badge.setVisibility(View.GONE); addon.setVisibility(View.GONE); state.setVisibility(View.GONE); kind.setVisibility(View.GONE); meta.setVisibility(View.GONE); return; }
             String svc = SourceItem.serviceName(it.service);
             if (svc.isEmpty()) badge.setVisibility(View.GONE);
             else {
@@ -440,6 +441,7 @@ final class SourcePicker {
         }
 
         private void paintFocus(boolean on, boolean animate) {
+            if ((V & 256) != 0) return;
             int fg = on ? 0xFF0B0B0F : 0xFFF4F4F6;
             addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
             state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
