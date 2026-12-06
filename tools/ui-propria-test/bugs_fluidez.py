@@ -53,7 +53,7 @@ def rapid_nav(b):
 def sheet_reopen(b):
     ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page()
     pg.goto(BASE + "/ui/index.html#/detail/movie/tt0816692"); pg.wait_for_selector(".fp-d-play"); pg.wait_for_timeout(800)
-    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row"); pg.wait_for_timeout(300)
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector('.fp-sheet-close').click(); setTimeout(function(){document.querySelector('.fp-d-play').click()}, 40)")
     pg.wait_for_timeout(700)
     ok = pg.locator("#fp-sheet .fp-sheet-card").count() == 1
@@ -63,9 +63,9 @@ def sheet_reopen(b):
 def sheet_close_keys(b):
     ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page()
     pg.goto(BASE + "/ui/index.html#/detail/movie/tt0816692"); pg.wait_for_selector(".fp-d-play"); pg.wait_for_timeout(800)
-    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
     rep(pg.locator("#fp-sheet").count() == 0, "janela de fontes: Esc fecha", pg.locator("#fp-sheet").count())
-    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row"); r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(400)
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card"); r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(400)
     rep(pg.locator("#fp-sheet").count() == 0 and r is True and pg.evaluate("location.hash").startswith("#/detail"), "janela de fontes: o Voltar da app fecha só a janela (fica na ficha)", f"gfBack={r} hash={pg.evaluate('location.hash')}"); ctx.close()
 
 def back_restore(b):

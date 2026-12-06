@@ -54,6 +54,7 @@
         }
         function closeSheet() {
             var root = document.getElementById('fp-sheet');
+            if (sheet && sheet.view) sheet.view.destroy();
             sheet = null;
             // sem o id a janela que fecha deixa de ser "a janela": abrir outra dentro dos 160 ms não a reutiliza (e não a vê desaparecer)
             if (root) { root.removeAttribute('id'); root.classList.add('is-closing'); setTimeout(function () { root.remove(); }, 160); }
@@ -68,11 +69,26 @@
             sheet.notice = FP.hasNative() ? 'Esta fonte não tem um link direto que o player consiga abrir.' : 'O leitor de vídeo no browser ainda não está disponível nesta versão. Usa a app FramePlay no Mac ou no telemóvel para ver.';
             renderSheet();
         }
+        // janela "Cartões por qualidade" (v-fontes.js): criada uma vez; as atualizações só encaixam as fontes novas, sem refazer nada
+        function renderFontes(e) {
+            var root = document.getElementById('fp-sheet');
+            if (root && !root.classList.contains('fp-fs')) { root.remove(); root = null; }
+            if (!root) { root = el('div', 'fp-sheet fp-fs'); root.id = 'fp-sheet'; document.body.appendChild(root); sheet.view = null; }
+            if (!sheet.view) {
+                var m = fullMeta(), bits = [];
+                if (!sheet.label) { if (m.releaseInfo) bits.push(m.releaseInfo); if (m.type !== 'series' && m.runtime) bits.push(fmtRuntime(m.runtime)); }
+                sheet.view = FP.fontesView({ root: root, title: m.name || '', sub: sheet.label || bits.join(' · '), backdrop: FP.backdrop(id, 'small') || m.background || '',
+                    onPick: function (st) { pick(st); }, onClose: closeSheet, onAddons: function () { closeSheet(); FP.router.go('#/addons'); } });
+            }
+            sheet.view.update(e.list, e.done); sheet.view.setNotice(sheet.notice);
+        }
         function renderSheet() {
             if (!sheet) return;
             var e = streamsFor[sheet.videoId] || { list: [], done: false };
-            var names = S.tabs(e.list), loading = !e.done;
+            var loading = !e.done;
             if (sheet.autoplay && e.list.length && (!loading || Date.now() - sheet.since > 6000)) { sheet.autoplay = false; pick(S.ordered(e.list)[0]); return; }
+            if (FP.hasNative() && !sheet.autoplay) { renderFontes(e); return; }   // cartões por qualidade (telemóvel e Mac)
+            var names = S.tabs(e.list);
             if (!sheet.tab || names.indexOf(sheet.tab) < 0) sheet.tab = names[0] || null;
             var root = document.getElementById('fp-sheet'), fresh = !root;
             if (!root) {
@@ -80,7 +96,6 @@
                 root.addEventListener('click', function (ev) { if (ev.target === root) closeSheet(); });
                 document.body.appendChild(root);
             }
-            var oldTabs = root.querySelector('.fp-src-tabs'), tx = oldTabs ? oldTabs.scrollLeft : 0;
             root.replaceChildren();
             var card = el('div', 'fp-sheet-card' + (fresh ? '' : ' no-anim')); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Fontes'); if (fresh) card.addEventListener('animationend', function () { card.classList.add('no-anim'); });
             var head = el('div', 'fp-sheet-head'), tt = el('div', 'fp-sheet-titles');
@@ -101,23 +116,6 @@
                     b.addEventListener('click', function () { pick(st); });
                     list.appendChild(b);
                 });
-            } else if (names.length) {
-                var tabs = el('div', 'fp-src-tabs');
-                names.forEach(function (n) {
-                    var t = el('button', 'fp-src-tab' + (n === sheet.tab ? ' is-on' : ''), n); t.type = 'button'; t.setAttribute('aria-pressed', n === sheet.tab ? 'true' : 'false'); t.setAttribute('data-fp', 'tab');
-                    t.addEventListener('click', function () { sheet.tab = n; renderSheet(); });
-                    tabs.appendChild(t);
-                });
-                list.appendChild(tabs);
-                S.rows(e.list, sheet.tab).forEach(function (row) {
-                    var b = el('button', 'fp-src-row'); b.type = 'button'; b.setAttribute('data-fp', 'source'); b.setAttribute('data-url', row.st.url || '');
-                    b.appendChild(el('span', 'fp-src-badge svc', S.serviceLabel(row.p.service)));
-                    b.appendChild(el('span', 'fp-src-badge q', row.p.quality || '?'));
-                    var hd = S.hdr(row.st); if (hd) b.appendChild(el('span', 'fp-src-badge hdr' + (hd === 'Dolby Vision' ? ' dv' : ''), hd));
-                    var lg = S.langs(row.st); if (lg) b.appendChild(el('span', 'fp-src-badge lg', lg));
-                    b.addEventListener('click', function () { pick(row.st); });
-                    list.appendChild(b);
-                });
             }
             if (sheet.notice) { var nt = el('div', 'fp-sheet-warn', sheet.notice); nt.setAttribute('role', 'status'); nt.style.padding = '.4rem .3rem'; list.appendChild(nt); }
             if (loading) { var ld = el('div', 'fp-sheet-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(names.length ? 'Procurando mais fontes…' : 'A procurar fontes…')); list.appendChild(ld); }
@@ -126,7 +124,6 @@
                 var go = el('button', 'fp-sheet-addons', 'Abrir Addons'); go.type = 'button'; go.addEventListener('click', function () { closeSheet(); FP.router.go('#/addons'); }); em.appendChild(go); list.appendChild(em);
             }
             card.appendChild(list); root.appendChild(card);
-            var nt2 = root.querySelector('.fp-src-tabs'); if (nt2) { nt2.scrollLeft = tx; if (FP.tabsHint) FP.tabsHint(nt2); }
         }
 
         // ---------- ficha ----------

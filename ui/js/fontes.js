@@ -1,0 +1,194 @@
+// Fontes (janela "Cartões por qualidade"): interpretação do texto de cada fonte, grupos por qualidade e a melhor fonte.
+// É a MESMA lógica de android/.../tv/SourceItem.java (TV): se mudar uma, mude a outra. As duas leem os mesmos casos em
+// tools/fontes-fixtures/fixtures.json (SourceItemFixturesTest.java e tools/fontes-fixtures/fontes.test.js).
+// Tudo sai do TEXTO do stream (nome + descrição): "[RD+] Torrentio 4k", "RD⚡ Comet", "TB download", "Real-Debrid", "TorBox"...
+// Nada vem de chaves nem de endereços. O que não se reconhece fica vazio (e não aparece).
+// Sem lookbehind (os WebViews/WKWebView mais antigos não o aceitam): "(?<![W])x" escreve-se "(?:^|[^W])x".
+(function (w) {
+    'use strict';
+    var FP = w.FP;
+
+    var W = 'a-z0-9\\u00e0-\\u00ff';
+    var B = '(?:^|[^' + W + '])', E = '(?![' + W + '])';       // antes / depois de uma palavra inteira
+    function rx(src) { return new RegExp(src, 'i'); }
+    var SVC_BRACKET = rx('\\[\\s*(RD|TB|AD|PM|DL|OC|ED|PKP)\\s*(\\+|⚡|⬇\\uFE0F?|download|cached)?\\s*\\]');
+    var SVC_LOOSE = rx(B + '(RD|TB|AD|PM|DL)\\s*(\\+|⚡|⬇\\uFE0F?|download)(?![' + W + '+])');
+    var SVC_START = rx('^\\s*(RD|TB)' + E);
+    var SIZE = rx('(\\d+(?:[.,]\\d+)?)\\s*(GB|GiB|MB|MiB)(?![a-z])');
+    var PT = rx('🇧🇷|🇵🇹|\\bdublado\\b|\\bdual\\b|pt[-_. ]?br|\\bportugu');
+    // "legendas ... pt" (o "pt" tem de ser palavra: 1 a 24 letras entre as duas, a última não alfanumérica) ou "pt ... legendas"
+    var SUBS_PT = rx('(legendas?|subs?|subtitles?)(?:[^\\n]{0,23}[^' + W + '\\n])(pt|por|portugu)|' + B + '(pt|por|portugu)[^\\n]{0,24}(legendas?|subs?|subtitles?)');
+    var Q4K = rx(B + '(2160p|4k|uhd)' + E);
+    var Q1080 = rx(B + '(1080[pi]|fullhd|fhd)' + E);
+    var Q720 = rx(B + '720p' + E);
+    var QSD = rx(B + '(480p|576p|sd|dvdrip|dvdscr|cam|camrip|telesync)' + E);
+    var ATMOS = rx('atmos');
+    var CH71 = /(?:^|[^0-9])7[. ]1(?![0-9])/, CH51 = /(?:^|[^0-9])5[. ]1(?![0-9])/, CH20 = /(?:^|[^0-9])2[. ]0(?![0-9])/;
+    var TRUEHD = rx('true[ ._-]?hd');
+    var DTS = rx(B + 'dts' + E);
+    var REMUX = rx('remux');
+    var BLURAY = rx('blu[-. ]?ray|bdrip|brrip|' + B + 'bd(?:25|50|remux)?' + E);
+    var WEBDL = rx('web[-. ]?dl'), WEBRIP = rx('web[-. ]?rip'), WEB = rx(B + 'web' + E);
+    var HDTV = rx('hdtv|pdtv'), DVD = rx('dvd[-. ]?rip|dvdscr');
+    var HEVC = rx(B + '(x265|h[. ]?265|hevc)' + E), AV1 = rx(B + 'av1' + E);
+    var UNCACHED = rx('uncached|not[ -]cached|' + B + 'download' + E);
+    var CACHED = rx(B + '(cached|instant|imediato)' + E);
+
+    var UPACC = /[\u00c0-\u00d6\u00d8-\u00de]/g;
+    function txt(v) { return String(v == null ? '' : v); }
+
+    // st: { name, description } (ou title). Devolve a fonte interpretada.
+    function parse(st) {
+        var name = txt(st && st.name).replace(/\n/g, ' ').trim();
+        var title = txt(st && (st.description != null && st.description !== '' ? st.description : st.title)).trim();
+        var rawName = name, rawTitle = title, low = (name + '\n' + title).toLowerCase();
+        // o Java não dobra maiúsculas acentuadas ("É" não é letra para ele); o /i do JS dobra: trocam-se por um separador para as duas lerem igual
+        name = name.replace(UPACC, '\u00b7'); title = title.replace(UPACC, '\u00b7');
+        var all = name + '\n' + title;
+        var it = { st: st, addon: txt(st && st.addon && st.addon.name).trim(), service: '', cached: false, quality: '', qRank: 0, sizeGb: 0, pt: false,
+            hdrFmt: '', audio: '', subsPt: false, type: '' };
+        // serviço de debrid e se já está pronto
+        var flag = null, m;
+        if ((m = SVC_BRACKET.exec(all))) { it.service = m[1].toUpperCase(); flag = m[2]; }
+        else if ((m = SVC_LOOSE.exec(name))) { it.service = m[1].toUpperCase(); flag = m[2]; }
+        else if ((m = SVC_START.exec(name))) it.service = m[1].toUpperCase();
+        else if (low.indexOf('real-debrid') >= 0 || low.indexOf('realdebrid') >= 0 || low.indexOf('real debrid') >= 0) it.service = 'RD';
+        else if (low.indexOf('torbox') >= 0) it.service = 'TB';
+        else if (low.indexOf('alldebrid') >= 0 || low.indexOf('all-debrid') >= 0) it.service = 'AD';
+        else if (low.indexOf('premiumize') >= 0) it.service = 'PM';
+        else if (low.indexOf('debrid-link') >= 0 || low.indexOf('debridlink') >= 0) it.service = 'DL';
+        if (flag != null) {
+            var f = flag.toLowerCase();
+            it.cached = !(f.indexOf('⬇') === 0 || f === 'download');
+        } else if (UNCACHED.test(name)) it.cached = false;
+        else it.cached = true;   // um link direto sem marca de "a descarregar" já toca
+        if (flag == null && CACHED.test(all)) it.cached = true;
+        // qualidade
+        if (Q4K.test(all)) { it.quality = '4K'; it.qRank = 4; }
+        else if (Q1080.test(all)) { it.quality = '1080p'; it.qRank = 3; }
+        else if (Q720.test(all)) { it.quality = '720p'; it.qRank = 2; }
+        else if (QSD.test(all)) { it.quality = 'SD'; it.qRank = 1; }
+        // tamanho (primeiro valor com unidade: primeiro na descrição, depois no nome)
+        var z = SIZE.exec(title) || SIZE.exec(name);
+        if (z) {
+            var v = parseFloat(z[1].replace(',', '.'));
+            if (!isNaN(v)) it.sizeGb = z[2].toUpperCase().charAt(0) === 'M' ? v / 1024 : v;
+        }
+        it.pt = PT.test(all);
+        it.subsPt = SUBS_PT.test(all);
+        // áudio
+        var ch = CH71.test(all) ? '7.1' : CH51.test(all) ? '5.1' : CH20.test(all) ? '2.0' : '';
+        if (ATMOS.test(all)) it.audio = ch ? 'Atmos ' + ch : 'Atmos';
+        else if (ch) it.audio = ch;
+        else if (TRUEHD.test(all)) it.audio = 'TrueHD';
+        else if (DTS.test(all)) it.audio = 'DTS';
+        // origem
+        var ty = '';
+        if (REMUX.test(all)) ty = 'REMUX';
+        else if (BLURAY.test(all)) ty = 'BluRay';
+        else if (WEBDL.test(all)) ty = 'WEB-DL';
+        else if (WEBRIP.test(all)) ty = 'WEBRip';
+        else if (WEB.test(all)) ty = 'WEB';
+        else if (HDTV.test(all)) ty = 'HDTV';
+        else if (DVD.test(all)) ty = 'DVDRip';
+        if (ty !== 'REMUX') {
+            if (HEVC.test(all)) ty = ty ? ty + ' x265' : 'x265';
+            else if (AV1.test(all)) ty = ty ? ty + ' AV1' : 'AV1';
+        }
+        it.type = ty;
+        it.hdrFmt = FP.sources.hdr({ name: rawName, description: rawTitle });   // as mesmas regras de SourceHdr.java
+        return it;
+    }
+
+    // ---------- texto do cartão ----------
+    var SVC = { RD: 'Real-Debrid', TB: 'TorBox', AD: 'AllDebrid', PM: 'Premiumize', DL: 'Debrid-Link', OC: 'Offcloud', ED: 'EasyDebrid', PKP: 'PikPak' };
+    function serviceName(code) { return SVC.hasOwnProperty(code) ? SVC[code] : ''; }
+    function stateLabel(it) { return it.cached ? '⚡ Imediato' : 'A preparar'; }
+    function join(p) { return p.join(' · '); }
+    /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
+    function kindLine(it) {
+        var p = [];
+        if (it.hdrFmt) p.push(it.hdrFmt); else if (it.qRank === 4) p.push('SDR');
+        if (it.audio) p.push(it.audio);
+        if (it.subsPt) p.push('legendas PT');
+        return p.length ? join(p) : 'Sem detalhes';
+    }
+    /** "WEB-DL · 18,4 GB · PT" */
+    function metaLine(it) {
+        var p = [];
+        if (it.type) p.push(it.type);
+        var sz = sizeLabel(it.sizeGb);
+        if (sz) p.push(sz);
+        if (it.pt) p.push('PT');
+        return join(p);
+    }
+    /** "18,4 GB", "4 GB", "850 MB"; vazio se o addon não disse o tamanho. Arredonda como o Java (meio para cima sobre o valor decimal) */
+    function sizeLabel(gb) {
+        if (!(gb > 0)) return '';
+        if (gb < 1) return Math.round(gb * 1024) + ' MB';
+        var r = Number(Math.round(Number(gb + 'e1')) + 'e-1');
+        var s = r.toFixed(1);
+        if (s.slice(-2) === '.0') s = s.slice(0, -2);
+        return s.replace('.', ',') + ' GB';
+    }
+
+    // ---------- grupos e a melhor fonte ----------
+    /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
+    function groupOf(q) { return q >= 4 ? '4K' : q === 3 ? '1080p' : q === 2 ? '720p' : 'Outras'; }
+    function groupRank(q) { return q >= 2 ? q : 0; }
+    function hdrRank(it) {
+        var h = it.hdrFmt;
+        if (h.indexOf('DV +') === 0) return 5;
+        if (h === 'HDR10+' || h === 'Dolby Vision') return 4;
+        if (h === 'HDR10') return 3;
+        if (h === 'HDR') return 2;
+        return h ? 1 : 0;
+    }
+    function audioRank(it) {
+        var a = it.audio;
+        if (a.indexOf('Atmos') === 0) return 4;
+        if (a === '7.1') return 3;
+        if (a === '5.1' || a === 'TrueHD' || a === 'DTS') return 2;
+        return a ? 1 : 0;
+    }
+    /** 0 = tamanho razoável; 1 = pequeno demais para a qualidade; 2 = enorme (REMUX de 40+ GB engasga um Fire TV Stick) */
+    function sizeTier(it) {
+        if (!(it.sizeGb > 0)) return 0;
+        if (it.sizeGb > 40) return 2;
+        var min = it.qRank >= 4 ? 6 : it.qRank === 3 ? 1.5 : it.qRank === 2 ? 0.6 : 0;
+        return it.sizeGb < min ? 1 : 0;
+    }
+    function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+    /** positivo se a é melhor que b: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
+    function compareBest(a, b) {
+        if (a.cached !== b.cached) return a.cached ? 1 : -1;
+        if (a.qRank !== b.qRank) return cmp(a.qRank, b.qRank);
+        var ta = sizeTier(a), tb = sizeTier(b);
+        if (ta !== tb) return cmp(tb, ta);
+        if (hdrRank(a) !== hdrRank(b)) return cmp(hdrRank(a), hdrRank(b));
+        if (audioRank(a) !== audioRank(b)) return cmp(audioRank(a), audioRank(b));
+        var sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
+        return cmp(sb, sa);
+    }
+    /** a melhor de todas (a primeira em caso de empate); null se a lista é vazia */
+    function best(list) {
+        var b = null;
+        (list || []).forEach(function (x) { if (b === null || compareBest(x, b) > 0) b = x; });
+        return b;
+    }
+    /** fontes (já interpretadas) nos grupos 4K, 1080p, 720p, Outras (vazios não aparecem); cada grupo da melhor para a pior, empate mantém a ordem de chegada */
+    function groups(items) {
+        var out = [];
+        [4, 3, 2, 0].forEach(function (r) {
+            var l = items.filter(function (it) { return groupRank(it.qRank) === r; });
+            if (!l.length) return;
+            out.push({ rank: r, label: groupOf(r), items: l.slice().sort(function (x, y) { return compareBest(y, x); }) });
+        });
+        return out;
+    }
+    /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) ou página externa que a app abre fora */
+    function usable(st) { return !!st && (/^https?:\/\//i.test(st.url || '') || !!st.externalUrl); }
+
+    FP.fontes = { parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
+        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, best: best, groups: groups, usable: usable };
+})(window);

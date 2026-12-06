@@ -1,0 +1,282 @@
+// Janela de fontes "Cartões por qualidade" (telemóvel e Mac/computador; a TV tem a sua em SourcePicker.java).
+// Cabeçalho com o título e "Tocar a melhor"; por baixo uma fila por qualidade (4K, 1080p, 720p, Outras) de cartões que se arrastam para o lado.
+// As fontes chegam aos poucos (um addon de cada vez): cada uma entra no grupo certo SEM recriar os cartões que já lá estão e sem mexer no que o
+// utilizador está a tocar, a apontar com o rato ou com o foco (âncora: o cartão e a fila ficam exatamente onde estavam).
+// Regras de interpretação/ordem: ui/js/fontes.js (iguais às da TV). Desenho: css/fontes.css.
+(function (w) {
+    'use strict';
+    var FP = w.FP, el = FP.el, F = FP.fontes;
+    var BUSY_MS = 1500, GAP_MAX = 2000, CHUNK = 16;
+    var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function plural(n) { return n === 1 ? '1 fonte' : n + ' fontes'; }
+
+    // o: { root, title, sub, backdrop, onPick(st), onClose(), onAddons() }  ->  { update(list, done), setNotice(text), destroy() }
+    FP.fontesView = function (o) {
+        var root = o.root, dead = false, prevFocus = document.activeElement;
+        var entries = new Map();            // stream -> { it, node }
+        var groupsBy = {};                  // qualidade -> { sec, count, row, prev, next }
+        var best = null, done = false, pending = null, notice = '', firstFocused = false, rafId = 0, deferT = 0, deferSince = 0;
+        var pointerDown = false, lastScroll = 0, lastInput = 0, hoverCard = null, touchCard = null, touchT = 0;
+        var ro = null, bodySt = 0;   // posições de rolagem conhecidas pelos eventos (ler scrollLeft/scrollTop a cada atualização obrigava a calcular o layout)
+
+        // ---------- estrutura (uma vez) ----------
+        root.replaceChildren();
+        var panel = el('div', 'fp-fs-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Escolher fonte');
+        if (o.backdrop) {
+            var bg = el('img', 'fp-fs-bg'); bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.decoding = 'async'; bg.onload = function () { bg.classList.add('is-ready'); }; bg.onerror = function () { bg.remove(); }; bg.src = o.backdrop;
+            panel.appendChild(bg);
+        }
+        panel.appendChild(el('div', 'fp-fs-shade'));
+        var head = el('header', 'fp-fs-head');
+        head.appendChild(el('span', 'fp-fs-kicker', 'ESCOLHER FONTE'));
+        var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', 'Fechar'); close.setAttribute('data-fp', 'fs-close');
+        close.appendChild(FP.svg(FP.ICON.close, 22, false, '2.4')); close.addEventListener('click', function () { o.onClose(); });
+        head.appendChild(close);
+        var h1 = el('h1', 'fp-fs-title'); h1.appendChild(el('span', 'fp-fs-name', o.title || 'Fontes'));
+        if (o.sub) h1.appendChild(el('span', 'fp-fs-sub', o.sub));
+        head.appendChild(h1);
+        var bestBtn = el('button', 'fp-fs-best is-off'); bestBtn.type = 'button'; bestBtn.setAttribute('data-fp', 'best'); bestBtn.setAttribute('aria-disabled', 'true');
+        bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); bestBtn.appendChild(el('span', null, 'Tocar a melhor'));
+        bestBtn.addEventListener('click', function () { if (best) o.onPick(best.st); });
+        head.appendChild(bestBtn);
+        panel.appendChild(head);
+        var body = el('div', 'fp-fs-body'); body.tabIndex = -1;
+        var groupsEl = el('div', 'fp-fs-groups'); body.appendChild(groupsEl);
+        var status = el('div', 'fp-fs-status'); status.setAttribute('role', 'status'); body.appendChild(status);
+        panel.appendChild(body); root.appendChild(panel);
+
+        // ---------- cartões ----------
+        function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'; }); }
+        function makeCard(it) {
+            var b = el('button', 'fp-fs-card' + (it.cached ? ' is-ready' : '') + (reduce ? '' : ' is-new')); b.type = 'button'; b.setAttribute('data-fp', 'source');
+            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = F.metaLine(it), state = F.stateLabel(it);
+            // um só innerHTML (textos escapados): bem mais barato do que criar 6 nós por cartão quando chegam dezenas de fontes
+            b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-who">' + (svc ? '<span class="fp-fs-svc is-' + (it.service === 'RD' || it.service === 'TB' ? it.service.toLowerCase() : 'other') + '">' + esc(svc) + '</span>' : '') +
+                '<span class="fp-fs-addon">' + esc(it.addon || 'Fonte') + '</span></span><span class="fp-fs-state">' + esc(state) + '</span></span>' +
+                '<span class="fp-fs-kind">' + esc(kind) + '</span><span class="fp-fs-meta">' + esc(meta) + '</span>';
+            b.setAttribute('aria-label', [svc, it.addon, F.groupOf(it.qRank), state.replace('⚡ ', ''), kind, meta].filter(Boolean).join(', '));
+            b.addEventListener('click', function () { o.onPick(it.st); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
+            if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
+            return b;
+        }
+        function makeGroup(g) {
+            var sec = el('section', 'fp-fs-group'); sec.setAttribute('data-rank', String(g.rank));
+            var hd = el('div', 'fp-fs-ghead'), lab = el('h2', 'fp-fs-glabel', g.label), count = el('span', 'fp-fs-gcount');
+            hd.appendChild(lab); hd.appendChild(count); sec.appendChild(hd);
+            var wrap = el('div', 'fp-fs-wrap'), row = el('div', 'fp-fs-row');
+            var ph = el('div', 'fp-fs-skr'); ph.setAttribute('aria-hidden', 'true'); for (var c = 0; c < 3; c++) ph.appendChild(el('div', 'fp-fs-skc'));   // lugar reservado enquanto se procura: a fila não muda de sítio quando as fontes chegam
+            var prev = navBtn('prev', row), next = navBtn('next', row);
+            wrap.appendChild(prev); wrap.appendChild(ph); wrap.appendChild(row); wrap.appendChild(next); sec.appendChild(wrap);
+            row.addEventListener('scroll', function () { lastScroll = Date.now(); gr.sl = row.scrollLeft; navState(gr); trimSoon(); }, { passive: true });
+            var gr = { sec: sec, count: count, row: row, ph: ph, prev: prev, next: next, n: -1, sl: 0 };
+            if (typeof ResizeObserver === 'function') { if (!ro) ro = new ResizeObserver(function (es) { es.forEach(function (e) { var r = e.target.__gr; if (r) navState(r); }); }); row.__gr = gr; ro.observe(row); }
+            return gr;
+        }
+        function navBtn(dir, row) {
+            var b = el('button', 'fp-fs-nav is-' + dir); b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.setAttribute('data-fp', 'fs-' + dir);
+            b.appendChild(FP.svg(dir === 'prev' ? FP.ICON.back : 'M9 5l7 7-7 7', 20, false, '2.6'));
+            b.addEventListener('click', function () { row.scrollBy({ left: (dir === 'prev' ? -1 : 1) * Math.max(240, row.clientWidth * 0.8), behavior: reduce ? 'auto' : 'smooth' }); });
+            return b;
+        }
+        function navState(gr) {
+            var r = gr.row, more = r.scrollWidth > r.clientWidth + 2 && r.scrollLeft + r.clientWidth < r.scrollWidth - 2, less = r.scrollLeft > 2;
+            gr.sec.setAttribute('data-more', more ? '1' : '0'); gr.sec.setAttribute('data-less', less ? '1' : '0');
+        }
+        function navAll() {   // primeiro lê tudo, depois escreve (ler e escrever às voltas obrigava a recalcular o layout por fila)
+            var ks = Object.keys(groupsBy), v = ks.map(function (k) { var r = groupsBy[k].row; return [r.scrollWidth > r.clientWidth + 2 && r.scrollLeft + r.clientWidth < r.scrollWidth - 2, r.scrollLeft > 2]; });
+            ks.forEach(function (k, i) { var sec = groupsBy[k].sec; sec.setAttribute('data-more', v[i][0] ? '1' : '0'); sec.setAttribute('data-less', v[i][1] ? '1' : '0'); });
+        }
+
+        // ---------- âncoras: o que o utilizador toca/aponta/foca não se mexe ----------
+        function cardIn(n) { return n && n.isConnected && root.contains(n) && n.classList.contains('fp-fs-card') ? n : null; }
+        function pinned() {   // o cartão que manda: foco; com o dedo em baixo, o do dedo; depois o do rato; por fim o último tocado (ainda recente)
+            var a = document.activeElement;
+            return cardIn(a && a.classList && a.classList.contains('fp-fs-card') ? a : null) || (pointerDown && cardIn(touchCard)) || cardIn(hoverCard) || cardIn(touchCard);
+        }
+        function snapshot() {
+            var pin = pinned(), snap = { pin: pin, rows: [], sec: null };
+            if (!pin && !bodySt && !Object.keys(groupsBy).some(function (k) { return groupsBy[k].sl > 0; })) return snap;   // nada seguro nem rolado: não há o que ancorar (e nenhum layout a calcular)
+            var bt = body.getBoundingClientRect().top;
+            Object.keys(groupsBy).forEach(function (k) {
+                var gr = groupsBy[k], a = null;
+                if (pin && pin.parentNode === gr.row) a = pin;
+                else if (gr.sl > 0) { var rr = gr.row.getBoundingClientRect(), kids = gr.row.children; for (var i = 0; i < kids.length; i++) if (kids[i].getBoundingClientRect().right > rr.left + 1) { a = kids[i]; break; } }
+                if (a) snap.rows.push({ row: gr.row, a: a, x: a.getBoundingClientRect().left });
+            });
+            var sa = null;
+            if (pin) sa = pin.closest('.fp-fs-group');
+            else if (bodySt > 0) { var secs = groupsEl.children; for (var j = 0; j < secs.length; j++) if (secs[j].getBoundingClientRect().bottom > bt + 1) { sa = secs[j]; break; } }
+            if (sa) snap.sec = { n: sa, y: sa.getBoundingClientRect().top };
+            return snap;
+        }
+        function restore(snap) {
+            snap.rows.forEach(function (r) {
+                if (!r.a.isConnected) return;
+                var d = r.a.getBoundingClientRect().left - r.x;
+                if (Math.abs(d) <= 0.5) return;
+                var row = r.row, want = row.scrollLeft + d;
+                room(row, '--tail', function () { return row.scrollWidth - row.clientWidth; }, want);   // a fila era mais curta que o ecrã: dá espaço para o cartão ficar no mesmo sítio
+                row.scrollLeft = want;
+            });
+            if (snap.sec && snap.sec.n.isConnected) {
+                var dy = snap.sec.n.getBoundingClientRect().top - snap.sec.y;
+                if (Math.abs(dy) > 0.5) {
+                    var wantY = body.scrollTop + dy;
+                    room(groupsEl, '--vtail', function () { return body.scrollHeight - body.clientHeight; }, wantY);
+                    body.scrollTop = wantY;
+                }
+            }
+            if (snap.pin && snap.pin.isConnected && document.activeElement !== snap.pin && snap.hadFocus) { try { snap.pin.focus({ preventScroll: true }); } catch (e) {} }
+        }
+        // aumenta o espaço de reserva até a rolagem máxima chegar a "want" (o conteúdo pode ser mais curto que o ecrã: 2 voltas chegam)
+        function room(node, prop, maxFn, want) {
+            for (var i = 0; i < 3; i++) {
+                var gap = want - maxFn();
+                if (gap <= 0.5) return;
+                node.style.setProperty(prop, Math.ceil((parseFloat(node.style.getPropertyValue(prop)) || 0) + gap) + 'px');
+            }
+        }
+        // quando já não há nada seguro (sem foco, rato ou dedo), o espaço extra sai se o utilizador não precisar dele para a posição em que está
+        var trimT = 0;
+        function trimSoon() { clearTimeout(trimT); trimT = setTimeout(trim, 400); }
+        function trim() {
+            if (dead || pinned() || pointerDown) return;
+            Object.keys(groupsBy).forEach(function (k) {
+                var r = groupsBy[k].row, t = parseFloat(r.style.getPropertyValue('--tail')) || 0;
+                if (t && r.scrollLeft <= r.scrollWidth - t - r.clientWidth) r.style.removeProperty('--tail');
+            });
+            var v = parseFloat(groupsEl.style.getPropertyValue('--vtail')) || 0;
+            if (v && body.scrollTop <= body.scrollHeight - v - body.clientHeight) groupsEl.style.removeProperty('--vtail');
+        }
+
+        // ---------- atualização ----------
+        function busy() { return pointerDown || Date.now() - lastScroll < 120; }
+        function schedule() {
+            if (dead || rafId || deferT) return;
+            if (busy() && (deferSince || (deferSince = Date.now())) && Date.now() - deferSince < GAP_MAX) { deferT = setTimeout(function () { deferT = 0; schedule(); }, 90); return; }
+            deferSince = 0;
+            rafId = w.requestAnimationFrame(function () { rafId = 0; if (!dead) apply(); });
+        }
+        function apply() {
+            var raw = pending; if (!raw) return;
+            var seen = new Set(), cur = [];
+            raw.list.forEach(function (st) {
+                if (!F.usable(st)) return;
+                var en = entries.get(st); if (!en) { en = { it: F.parse(st), node: null, ok: false }; entries.set(st, en); }
+                seen.add(st); cur.push(en);
+            });
+            entries.forEach(function (en, st) { if (!seen.has(st)) { if (en.node) en.node.remove(); entries.delete(st); } });
+            // as fontes novas entram aos poucos (as melhores primeiro): dezenas de cartões de uma vez seriam uma tarefa longa
+            var fresh = cur.filter(function (en) { return !en.ok; });
+            fresh.sort(function (x, y) { return F.compareBest(y.it, x.it); });
+            fresh.slice(0, CHUNK).forEach(function (en) { en.ok = true; });
+            var more = fresh.length > CHUNK;
+            if (more) schedule(); else pending = null;
+            done = raw.done && !more;
+            var shown = cur.filter(function (en) { return en.ok; });
+            var byIt = new Map(); shown.forEach(function (en) { byIt.set(en.it, en); });
+            var items = shown.map(function (en) { return en.it; });
+            best = F.best(cur.map(function (en) { return en.it; }));
+            var groups = F.groups(items);
+            if (!done) [4, 3, 2].forEach(function (r) { if (!groups.some(function (g) { return g.rank === r; })) groups.push({ rank: r, label: F.groupOf(r), items: [] }); });   // enquanto procura: 4K, 1080p e 720p com lugar reservado
+            groups.sort(function (a, b) { return b.rank - a.rank; });
+
+            var snap = snapshot(), act = document.activeElement; snap.hadFocus = !!(snap.pin && act === snap.pin);
+            var want = {}; groups.forEach(function (g) { want[g.rank] = 1; });
+            Object.keys(groupsBy).forEach(function (k) { if (!want[k]) { groupsBy[k].sec.remove(); if (ro) ro.unobserve(groupsBy[k].row); delete groupsBy[k]; } });
+            groups.forEach(function (g, gi) {
+                var gr = groupsBy[g.rank] || (groupsBy[g.rank] = makeGroup(g));
+                var ref = groupsEl.children[gi]; if (ref !== gr.sec) groupsEl.insertBefore(gr.sec, ref || null);
+                if (gr.n !== g.items.length) { gr.n = g.items.length; gr.count.textContent = gr.n ? plural(gr.n) : 'a procurar…'; gr.row.hidden = !gr.n; gr.ph.hidden = !!gr.n; }
+                g.items.forEach(function (it, ci) {
+                    var en = byIt.get(it); if (!en.node) en.node = makeCard(it);
+                    var rc = gr.row.children[ci]; if (rc !== en.node) gr.row.insertBefore(en.node, rc || null);
+                });
+                while (gr.row.children.length > g.items.length) gr.row.lastChild.remove();
+            });
+            // botão e estado (a linha de "a procurar" muda a altura: faz parte da mesma operação para a âncora a absorver)
+            var has = items.length > 0;
+            bestBtn.classList.toggle('is-off', !best); bestBtn.setAttribute('aria-disabled', best ? 'false' : 'true');
+            drawStatus(has);
+            restore(snap);
+            navAll();
+            if (!firstFocused && items.length) { firstFocused = true; focusFirst(); }
+        }
+        function drawStatus(has) {
+            status.replaceChildren();
+            if (notice) { var nt = el('div', 'fp-fs-notice', notice); status.appendChild(nt); }
+            if (!done) { var ld = el('div', 'fp-fs-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(has ? 'Procurando mais fontes…' : 'A procurar fontes…')); status.appendChild(ld); }
+            else if (!has) {
+                var em = el('div', 'fp-fs-empty'); em.appendChild(el('div', 'fp-fs-empty-t', 'Nenhuma fonte disponível.')); em.appendChild(el('div', 'fp-fs-empty-s', 'Verifica o Real-Debrid/TorBox nos addons.'));
+                var go = el('button', 'fp-sheet-addons', 'Abrir Addons'); go.type = 'button'; go.addEventListener('click', function () { o.onAddons(); }); em.appendChild(go); status.appendChild(em);
+            }
+        }
+        // no computador, com rato/teclado, a primeira fonte já fica com o foco (como na TV); no telemóvel nada (não há foco visível no toque)
+        function focusFirst() {
+            var act = document.activeElement;
+            if (act && root.contains(act) && act !== close) return;
+            if (!(w.matchMedia && w.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+            var c = body.querySelector('.fp-fs-card'); if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
+        }
+
+        // ---------- entradas do utilizador ----------
+        root.addEventListener('pointerdown', function (e) {
+            pointerDown = true; lastInput = Date.now();
+            var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) { touchCard = c; clearTimeout(touchT); }
+        }, true);
+        function up() { pointerDown = false; lastInput = Date.now(); clearTimeout(touchT); touchT = setTimeout(function () { touchCard = null; }, BUSY_MS); }
+        root.addEventListener('pointerup', up, true); root.addEventListener('pointercancel', up, true);
+        root.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') { var c = e.target.closest && e.target.closest('.fp-fs-card'); if (c) hoverCard = c; } });
+        root.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && hoverCard && !(e.relatedTarget && hoverCard.contains(e.relatedTarget))) hoverCard = null; });
+        body.addEventListener('scroll', function () { lastScroll = Date.now(); bodySt = body.scrollTop; trimSoon(); }, { passive: true });
+        root.addEventListener('focusout', trimSoon); root.addEventListener('pointerout', trimSoon);
+        root.addEventListener('wheel', function () { lastScroll = Date.now(); }, { passive: true });
+        root.addEventListener('click', function (e) { if (e.target === root) o.onClose(); });
+
+        function cards(row) { return Array.prototype.slice.call(row.children); }
+        function focusCard(n) { if (n) { n.focus(); return true; } return false; }
+        function nearest(row, cx) {
+            var best = null, bd = 1e9; cards(row).forEach(function (c) { var r = c.getBoundingClientRect(), d = Math.abs((r.left + r.right) / 2 - cx); if (d < bd) { bd = d; best = c; } }); return best;
+        }
+        root.addEventListener('keydown', function (e) {
+            if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+            var t = document.activeElement, k = e.key;
+            if (k === 'Tab') {   // o foco não sai da janela
+                var f = Array.prototype.slice.call(panel.querySelectorAll('button:not([disabled]):not([tabindex="-1"])'));
+                if (!f.length) return;
+                if (e.shiftKey && t === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && t === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+                return;
+            }
+            if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'Home' && k !== 'End') return;
+            var card = t && t.classList && t.classList.contains('fp-fs-card') ? t : null, moved = false;
+            if (card) {
+                var row = card.parentNode, kids = cards(row), i = kids.indexOf(card), sec = row.closest('.fp-fs-group');
+                if (k === 'ArrowRight') moved = focusCard(kids[i + 1]) || true;
+                else if (k === 'ArrowLeft') moved = focusCard(kids[i - 1]) || true;
+                else if (k === 'Home') moved = focusCard(kids[0]);
+                else if (k === 'End') moved = focusCard(kids[kids.length - 1]);
+                else {
+                    var cr = card.getBoundingClientRect(), cx = (cr.left + cr.right) / 2;
+                    var other = k === 'ArrowDown' ? sec.nextElementSibling : sec.previousElementSibling;
+                    if (other) moved = focusCard(nearest(other.querySelector('.fp-fs-row'), cx));
+                    else if (k === 'ArrowUp') moved = focusCard(bestBtn) || true;
+                    else moved = true;
+                }
+            } else if (t === bestBtn && k === 'ArrowDown') moved = focusCard(body.querySelector('.fp-fs-card'));
+            else if ((t === bestBtn || t === close) && (k === 'ArrowLeft' || k === 'ArrowRight')) { moved = focusCard(t === bestBtn ? close : bestBtn); }
+            if (moved) e.preventDefault();
+        });
+
+        drawStatus(false);
+        return {
+            update: function (list, d) { if (dead) return; pending = { list: list || [], done: !!d }; schedule(); },
+            setNotice: function (n) { n = n || ''; if (n === notice) return; notice = n; if (!dead) { var snap = snapshot(); snap.hadFocus = !!(snap.pin && document.activeElement === snap.pin); drawStatus(entries.size > 0); restore(snap); } },
+            destroy: function () {
+                dead = true; cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); if (ro) { ro.disconnect(); ro = null; }
+                if (prevFocus && prevFocus.isConnected && prevFocus.focus && root.contains(document.activeElement)) { try { prevFocus.focus({ preventScroll: true }); } catch (e) {} }
+            },
+            root: panel
+        };
+    };
+})(window);

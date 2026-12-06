@@ -1,0 +1,111 @@
+name: Janela de fontes (telemóvel e Mac) - provas e medições, sem publicar
+
+# "Fontes 2 · Cartões por qualidade" na UI própria (ui/): a mesma janela da TV, em versão telemóvel (cartões 260x124, botão em toda a largura) e Mac/computador (300x140, rato e teclado).
+# - unit: os mesmos casos (tools/fontes-fixtures/fixtures.json) em JS (node) e em Java (SourceItem.java da TV); confirma que o ficheiro de casos ainda é o que o Java da TV produz.
+# - web: Playwright (Chromium e WebKit) com três addons de mentira que respondem um de cada vez (RD e TB misturados): textos e ordem como a TV, chegada progressiva sem mexer no que se toca/foca,
+#        tocar numa fonte toca exatamente essa, "Tocar a melhor", teclado/rato/toque, capturas no telemóvel (412 e 390) e no computador (1440 e 1280).
+# - Chromium também mede (antes x depois): tarefas longas, quadros e deslocamentos de layout, com o telemóvel a CPU 4x mais lento.
+# A janela do telemóvel é web (WebView da app Android), por isso não há prova de emulador própria; a ficha larga e o telemóvel inalterado vêm de ficha_mac.py.
+# Só corre em push para fontes-web-run-**. Nunca publica nada; resultados no branch fontes-web-out-<rotulo>-<motor>.
+on:
+  push:
+    branches: ['fontes-web-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ANTES: b10063f34a9634506d61a83d98b50ec58b32bb9e
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - name: JS (ui/js/fontes.js) contra os casos
+        run: node --test tools/fontes-fixtures/fontes.test.js
+      - name: Os casos ainda são os do Java da TV (regenera e compara)
+        run: |
+          python3 tools/fontes-fixtures/gerar.py .
+          git diff --exit-code -- tools/fontes-fixtures/fixtures.json
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Java (SourceItemTest e SourceItemFixturesTest)
+        run: gradle -p android testReleaseUnitTest --tests '*SourceItem*' --no-daemon
+
+  web:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o ramo (8099), a versão de antes (8098) e a main (8097)
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          git worktree add --detach /tmp/antes $ANTES
+          (cd /tmp/antes && nohup python3 -m http.server 8098 >/tmp/srv-antes.log 2>&1 &)
+          git worktree add --detach /tmp/principal origin/main
+          (cd /tmp/principal && nohup python3 -m http.server 8097 >/tmp/srv-principal.log 2>&1 &)
+          sleep 2; for p in 8099 8098 8097; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: Provas da janela de fontes (telemóvel e computador)
+        id: prova
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out
+          BASE: http://localhost:8099
+        run: set -o pipefail; mkdir -p /tmp/out; cd tools/ui-propria-test && python3 fontes_web.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/fontes-web.log
+      - name: Fluidez antes x depois (3 rondas alternadas, telemóvel a CPU 4x)
+        if: matrix.motor == 'chromium'
+        id: medir
+        continue-on-error: true
+        env:
+          ENGINE: chromium
+          OUT: /tmp/out
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+          ROUNDS: '3'
+          N: '30'
+        run: set -o pipefail; cd tools/ui-propria-test && python3 fontes_medir.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/fontes-medir.log
+      - name: Ficha larga e telemóvel inalterado (ficha_mac.py: 0 píxeis face à main, fora a janela de fontes)
+        id: ficha
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/ficha
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8097
+        run: set -o pipefail; mkdir -p /tmp/out/ficha; cd tools/ui-propria-test && python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-mac.log
+      - name: Caça-bugs (Esc/Voltar, janela de fontes fechar e reabrir)
+        if: matrix.motor == 'chromium'
+        id: bugs
+        continue-on-error: true
+        env:
+          BASE: http://localhost:8099
+          SHOTS: /tmp/out/bugs
+        run: set -o pipefail; mkdir -p /tmp/out/bugs; cd tools/ui-propria-test && python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/bugs.log; ! grep -q '^BUG ' /tmp/bugs.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/*.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:fontes-web-out-${{ github.ref_name }}-${{ matrix.motor }}
+      - name: Resultado
+        if: steps.prova.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.bugs.outcome == 'failure'
+        run: exit 1

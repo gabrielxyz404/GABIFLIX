@@ -8,7 +8,7 @@ with sync_playwright() as p:
         pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
         pg.goto(BASE + "/ui/index.html#/detail/movie/tt0816692"); pg.wait_for_selector(".fp-d-play", timeout=15000); pg.wait_for_timeout(2500)
         pg.screenshot(path=f"{out}/new-{prof}-movie.png")
-        pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row", timeout=15000); pg.wait_for_timeout(800)
+        pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000); pg.wait_for_timeout(800)
         pg.screenshot(path=f"{out}/new-{prof}-sheet.png")
         pg.evaluate("document.getElementById('fp-sheet').click()"); pg.wait_for_timeout(500)
         pg.evaluate("location.hash='#/detail/series/tt0944947'"); pg.wait_for_selector(".fp-d-ep", timeout=15000); pg.wait_for_timeout(2500)

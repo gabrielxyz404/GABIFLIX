@@ -68,7 +68,7 @@ def go(pg, base, hash_, sel, wait=2200):
     except Exception: pass
     pg.wait_for_timeout(wait)
 
-def open_sheet(pg): pg.click(".fp-d-choose" if pg.evaluate("!window.GabiFlixNative") else ".fp-d-play"); pg.wait_for_selector(".fp-src-row, .fp-sheet-item", timeout=20000); pg.wait_for_timeout(1200)
+def open_sheet(pg): pg.click(".fp-d-choose" if pg.evaluate("!window.GabiFlixNative") else ".fp-d-play"); pg.wait_for_selector(".fp-fs-card, .fp-src-row, .fp-sheet-item", timeout=20000); pg.wait_for_timeout(1200)
 
 # nome: (prep, hash, seletor, ação extra)
 STATES = {
@@ -82,7 +82,7 @@ STATES = {
     "erro": (fail_meta, f"#/detail/movie/{MOVIE}", None, "erro"),
     "fontes": (None, f"#/detail/movie/{MOVIE}", ".fp-d-play", "fontes"),
 }
-PHONE_STATES = list(STATES)
+PHONE_STATES = [n for n in STATES if n != "fontes"]   # a janela de fontes do telemóvel mudou de propósito (cartões por qualidade): provada em fontes_web.py
 
 def shot(b, base, prof, name, path):
     prep, hash_, sel, extra = STATES[name]
@@ -171,9 +171,9 @@ def run():
             txt = pg.inner_text(".fp-d-play")
             if native:
                 check(f"{t} Continuar: etiqueta com o tempo que falta", "Continuar" in txt and "faltam 1h 49min" in txt, txt)
-                pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row", timeout=15000)
-                check(f"{t} Continuar: abre a janela de fontes (como hoje)", pg.locator(".fp-src-row").count() >= 3, pg.locator(".fp-src-row").count())
-                pg.click(".fp-src-row"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
+                pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000)
+                check(f"{t} Continuar: abre a janela de fontes (como hoje)", pg.locator(".fp-fs-card").count() >= 3, pg.locator(".fp-fs-card").count())
+                pg.click(".fp-fs-card >> nth=0"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
                 check(f"{t} Continuar: toca a fonte escolhida", pg.evaluate("window.__native[0].m") in ("playSession", "playSessionX"), "")
             else:
                 pg.wait_for_function("!document.querySelector('.fp-d-play').disabled", timeout=15000)
@@ -236,8 +236,8 @@ def run():
             check(f"{t} série: a fila de semelhantes vem depois dos episódios", pg.locator(".fp-dm-rail.is-more .fp-dm-card").count() >= 6, pg.locator(".fp-dm-rail.is-more .fp-dm-card").count())
             pg.click("[data-fp=season] >> nth=1"); pg.wait_for_timeout(600)
             check(f"{t} série: trocar de temporada mostra os episódios dela", pg.locator(".fp-d-ep[data-vid^='tt0944947:2:']").count() == 3, pg.locator(".fp-d-ep").count())
-            pg.click(".fp-d-ep >> nth=1"); pg.wait_for_selector(".fp-src-row, .fp-sheet-item", timeout=15000)
-            check(f"{t} série: um episódio abre a janela de fontes dele", "T2:E2" in pg.inner_text(".fp-sheet-sub"), pg.inner_text(".fp-sheet-sub"))
+            pg.click(".fp-d-ep >> nth=1"); pg.wait_for_selector(".fp-fs-card, .fp-sheet-item", timeout=15000)
+            check(f"{t} série: um episódio abre a janela de fontes dele", "T2:E2" in pg.inner_text(".fp-fs-sub"), pg.inner_text(".fp-fs-sub"))
             ctx.close()
             # erro e esqueleto
             ctx, st = ctx_for(b, prof, fail_meta); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", None, 3500)
