@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:30:59" hostname="ip-10-0-137-58" time="0.004">
+  <properties/>
+  <testcase name="normalPlaybackNeverActs" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.001"/>
+  <testcase name="falseEndInTheMiddleRebuildsAtThePosition" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="immediateErrorsAreSpacedByMinGap" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="userPauseNeverTriggersAnything" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="errorInTheMiddleRebuilds" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="stalledRightAtTheEndIsTheEnd" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="openingThatKeepsLoadingIsNotRetried" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="stalledTimeClimbsTheLadderPlayThenReseekThenRebuild" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.001"/>
+  <testcase name="suspendedClockDoesNotCountAsAStall" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="trueEndFinishes" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="recoveryAtAnyRungResetsTheLadder" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="openingThatHangsIsRetriedTwiceThenGivesUp" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="errorWhileOpeningRetriesAtOnce" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="goodPlaybackRestoresTheRebuildBudget" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="rebuildsAreBoundedThenGiveUp" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <testcase name="slowButAliveLoadingIsNotAStall" classname="io.github.gabrielxyz404.gabiflix.PlayerRecoveryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
