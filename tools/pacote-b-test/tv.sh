@@ -38,13 +38,14 @@ if [ "$L" = depois ]; then
   FAILAT=1000 fecha_caso "pendurado-no-inicio-antigo-2" pendura.mp4 6 --es gfCloseSync 1
   for n in 1 2; do fecha_caso "normal-$n" ok.mp4 14; done
   for n in 1 2; do fecha_caso "normal-antigo-$n" ok.mp4 14 --es gfCloseSync 1; done
-  servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
-  abre_player pendura.mp4; sleep 16; adb shell input keyevent KEYCODE_BACK; sleep 0.4
-  abre_player ok.mp4; sleep 26
-  say "reabrir logo: ecra=$(atual) tocando=$(tocando) $(adb logcat -d | grep 'libVLC anterior: esperou' | tail -1 | sed 's/.*esperou/esperou/') fatais=$(adb logcat -d | grep -cE 'FATAL EXCEPTION|ANR in')"
-  snap reabrir-logo 0.2
-  adb shell input keyevent KEYCODE_BACK; sleep 3; pkill -f tools/player/queda.py
 fi
+servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
+abre_player pendura.mp4; sleep 16; adb shell input keyevent KEYCODE_BACK; sleep 0.4
+abre_player ok.mp4; sleep 26
+say "reabrir logo: ecra=$(atual) tocando=$(tocando) $(adb logcat -d | grep 'libVLC anterior: esperou' | tail -1 | sed 's/.*esperou/esperou/') fatais=$(adb logcat -d | grep -cE 'FATAL EXCEPTION|ANR in')"
+adb logcat -d | grep -E "GFLIFE|ciclo: finish|libVLC anterior|FATAL|AndroidRuntime|ActivityTaskManager.*Start" | cut -c1-300 > $OUT/reabrir-$L.log
+snap reabrir-logo 0.2
+adb shell input keyevent KEYCODE_BACK; sleep 3; pkill -f tools/player/queda.py
 
 # ---------- 2) mudanças de configuração com os ecrãs da TV abertos (Início > Catálogo > Ficha) e depois com o player ----------
 adb shell am force-stop $PKG; sleep 1; adb logcat -c
