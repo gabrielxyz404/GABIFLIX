@@ -72,7 +72,7 @@ def lancar(out, meta, lib=None, service=None, sim=False, tentativas=3, espera=45
         if 'ok' not in shs('shell', 'echo', 'ok', timeout=20):
             print('  o emulador não responde ao adb', flush=True); return False
         sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
-        sh('shell', 'input', 'keyevent', 'KEYCODE_SHIFT_LEFT')     # um emulador recém-arrancado está em "modo de toque" (nenhuma vista aceita foco); o Fire TV não tem ecrã tátil e nunca está
+        sh('shell', 'input', 'keyevent', 'KEYCODE_DPAD_RIGHT')     # um emulador recém-arrancado está em "modo de toque" (nenhuma vista aceita foco até uma tecla de navegação); o Fire TV não tem ecrã tátil e nunca está
         sh('logcat', '-c')
         if marca: sh('shell', 'log', '-t', 'GFMARK', 'abrir')
         sh('shell', 'sh', '/data/local/tmp/go.sh')
