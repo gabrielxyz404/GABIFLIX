@@ -1052,7 +1052,8 @@ public class TvDetailActivity extends TvBase {
             setClickable(true);
         }
 
-        private boolean green;
+        private boolean green, filled;
+        void setIconFilled(boolean f) { if (f != filled) { filled = f; ip.setStyle(f ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE); invalidate(); } }
         void setIconGreen(boolean g) { if (g != green) { green = g; invalidate(); } }
 
         void setIcon(String d) {
