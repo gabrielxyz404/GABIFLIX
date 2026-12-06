@@ -16,16 +16,18 @@ ID = "tt0433035"
 SLOW4G = {"offline": False, "latency": 150, "downloadThroughput": int(1.6 * 1024 * 1024 / 8), "uploadThroughput": int(750 * 1024 / 8)}
 REAL = re.compile(r"^https://(v3-cinemeta\.strem\.io|en\.wikipedia\.org|thumb\.wikimedia\.org|upload\.wikimedia\.org|images\.metahub\.space|images\.justwatch\.com|live\.metahub\.space)/.*")
 
-RUN = """(hash)=>new Promise(res=>{var t0=performance.now(),o={tab:-1,sim_toque:-1,sim_total:-1};location.hash=hash;
- (function w(){var tab=document.querySelector('[data-fp=tab-sim]');if(!tab){if(performance.now()-t0>40000){res(o);return}requestAnimationFrame(w);return}
-  o.tab=Math.round(performance.now()-t0);var t1=performance.now();tab.click();
-  (function f(){var cs=document.querySelectorAll('.fp-dp-panel[data-fp=panel-sim]:not([hidden]) .fp-dp-sc'),ok=cs.length>=6&&!document.querySelector('.fp-dp-sim .fp-dp-sk')&&[].slice.call(cs,0,6).every(function(c){var i=c.querySelector('img');return i&&i.complete&&i.naturalWidth>0});
-   if(ok){o.sim_toque=Math.round(performance.now()-t1);o.sim_total=Math.round(performance.now()-t0);res(o)}else if(performance.now()-t1>30000)res(o);else requestAnimationFrame(f)})()})()})"""
+RUN = """([hash,ready])=>new Promise(res=>{var t0=performance.now(),o={tab:-1,sim_texto:-1,sim_toque:-1,sim_total:-1};location.hash=hash;
+ function go(){var tab=document.querySelector('[data-fp=tab-sim]');o.tab=Math.round(performance.now()-t0);var t1=performance.now();tab.click();
+  (function f(){var cs=document.querySelectorAll('.fp-dp-panel[data-fp=panel-sim]:not([hidden]) .fp-dp-sc'),txt=cs.length>=6&&!document.querySelector('.fp-dp-sim .fp-dp-sk'),ok=txt&&[].slice.call(cs,0,6).every(function(c){var i=c.querySelector('img');return i&&i.complete&&i.naturalWidth>0});
+   if(txt&&o.sim_texto<0)o.sim_texto=Math.round(performance.now()-t1);
+   if(ok){o.sim_toque=Math.round(performance.now()-t1);o.sim_total=Math.round(performance.now()-t0);res(o)}else if(performance.now()-t1>30000)res(o);else requestAnimationFrame(f)})()}
+ (function w(){var tab=document.querySelector('[data-fp=tab-sim]'),hero=document.querySelector('.fp-dp-img.is-ready');if(!tab||(ready&&!hero)){if(performance.now()-t0>40000){res(o);return}requestAnimationFrame(w);return}go()})()})"""
 CAST = """()=>new Promise(res=>{var o={elenco_1:-1,elenco_hugh:-1,fotos:0},tab=document.querySelector('[data-fp=tab-cast]');if(!tab){res(o);return}var t1=performance.now();tab.click();
  (function f(){var im=[].slice.call(document.querySelectorAll('.fp-dp-av img')).filter(function(i){return i.complete&&i.naturalWidth>0}),h=document.querySelector('.fp-dp-av[data-pk="hugh jackman"] img');
   o.fotos=im.length;if(im.length&&o.elenco_1<0)o.elenco_1=Math.round(performance.now()-t1);if(h&&h.complete&&h.naturalWidth>0&&o.elenco_hugh<0){o.elenco_hugh=Math.round(performance.now()-t1)}
   if(o.elenco_hugh>=0||performance.now()-t1>15000){res(o);return}requestAnimationFrame(f)})()})"""
 
+SCENS = ("frio-inicio", "frio-inicio-pronta", "frio-direto", "frio-direto-pronta", "aquecido")
 def mkctx(b, prep_throttle=None):
     ctx, st = ctx_for(b, "phone")
     ctx.route(REAL, lambda r: r.continue_())   # depois do install(): estas rotas ganham, o resto continua simulado
@@ -37,14 +39,14 @@ def throttle(ctx, pg):
 
 def one(b, base, scen):
     ctx, st = mkctx(b); pg = ctx.new_page(); out = {}
-    pg.goto(base + "/ui/index.html#/" + ("addons" if scen == "frio-direto" else ""))
-    pg.wait_for_timeout(2500 if scen != "frio-direto" else 1500)
+    pg.goto(base + "/ui/index.html#/" + ("addons" if scen.startswith("frio-direto") else ""))
+    pg.wait_for_timeout(2500 if not scen.startswith("frio-direto") else 1500)
     throttle(ctx, pg)
-    out.update(pg.evaluate(RUN, f"#/detail/movie/{ID}"))
+    out.update(pg.evaluate(RUN, [f"#/detail/movie/{ID}", scen.endswith("pronta")]))
     out.update(pg.evaluate(CAST))
     if scen == "aquecido":
         pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(1500)
-        out = {}; out.update(pg.evaluate(RUN, f"#/detail/movie/{ID}")); out.update(pg.evaluate(CAST))
+        out = {}; out.update(pg.evaluate(RUN, [f"#/detail/movie/{ID}", True])); out.update(pg.evaluate(CAST))
     out["_pg"] = pg; out["_ctx"] = ctx
     return out
 
@@ -53,7 +55,7 @@ def main():
     with sync_playwright() as p:
         kw = {"executable_path": fm.EXE, "args": ["--no-sandbox"]} if fm.EXE else ({"args": ["--no-sandbox"]} if ENGINE == "chromium" else {})
         b = getattr(p, ENGINE).launch(**kw)
-        for scen in ("frio-inicio", "frio-direto", "aquecido"):
+        for scen in SCENS:
             for r in range(ROUNDS):
                 for label, base in (("antes", OLD), ("depois", BASE)):
                     if not base: continue
@@ -71,17 +73,20 @@ def main():
                         ctx.close(); res.setdefault((scen, label), []).append(o); print("ronda", r + 1, scen, label, o, flush=True)
                     except Exception as e: print("ronda", r + 1, scen, label, "ERRO", repr(e)[:200], flush=True)
         b.close()
-    keys = ["tab", "sim_toque", "sim_total", "elenco_1", "elenco_hugh", "fotos"]
+    keys = ["tab", "sim_texto", "sim_toque", "sim_total", "elenco_1", "elenco_hugh", "fotos"]
     md = ["| cenário (%s) | medida | antes (main) | depois |" % ("4G lento" if ENGINE == "chromium" else "sem limitação"), "|---|---|---|---|"]
     med = lambda rs, k: (statistics.median([r[k] for r in rs]) if rs else "-")
-    for scen in ("frio-inicio", "frio-direto", "aquecido"):
+    for scen in SCENS:
         for k in keys: md.append(f"| {scen} | {k} | {med(res.get((scen, 'antes')), k)} | {med(res.get((scen, 'depois')), k)} |")
     open(f"{OUT}/medidas-rede-real-{ENGINE}.md", "w").write("\n".join(md) + "\n"); json.dump({f"{k[0]}-{k[1]}": v for k, v in res.items()}, open(f"{OUT}/medidas-rede-real-{ENGINE}.json", "w"), indent=1)
     print("\n".join(md))
     d = res.get(("frio-inicio", "depois"), []) + res.get(("frio-direto", "depois"), [])
-    for scen in ("frio-inicio", "frio-direto"):
-        v = [r["sim_toque"] for r in res.get((scen, "depois"), [])]
-        check(f"{ENGINE} rede real, {scen}: Semelhantes visíveis < 1500 ms depois do toque (mediana {statistics.median(v) if v else '-'} ms)", bool(v) and statistics.median(v) < 1500 and all(x >= 0 for x in v), v)
+    for scen in SCENS[:4]:
+        v = [r["sim_texto"] for r in res.get((scen, "depois"), [])]
+        check(f"{ENGINE} rede real, {scen}: cartões de Semelhantes (nomes) visíveis < 1500 ms depois do toque (mediana {statistics.median(v) if v else '-'} ms)", bool(v) and statistics.median(v) < 1500 and all(x >= 0 for x in v), v)
+        if scen.endswith("pronta"):
+            v = [r["sim_toque"] for r in res.get((scen, "depois"), [])]
+            check(f"{ENGINE} rede real, {scen}: 6 cartazes com imagem < 1500 ms depois do toque (mediana {statistics.median(v) if v else '-'} ms)", bool(v) and statistics.median(v) < 1500 and all(x >= 0 for x in v), v)
     v = [r["sim_toque"] for r in res.get(("aquecido", "depois"), [])]
     check(f"{ENGINE} rede real, aquecido: Semelhantes visíveis < 300 ms (mediana {statistics.median(v) if v else '-'} ms)", bool(v) and statistics.median(v) < 300 and all(x >= 0 for x in v), v)
     json.dump(results, open(f"{OUT}/resultado-ficha-tel-rede-{ENGINE}.json", "w"), ensure_ascii=False, indent=1)

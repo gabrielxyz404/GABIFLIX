@@ -304,12 +304,21 @@
             });
             return g;
         }
+        // cartazes: os 6 primeiros (as duas primeiras filas) pedem-se já; os outros só quando a grelha rola para perto (a ligação lenta não gasta largura de banda no que ninguém vê)
+        function simImg(src, fallback, i, holder) {
+            var im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+            im.onload = function () { im.classList.add('is-ready'); };
+            im.onerror = function () { if (fallback && fallback !== im.getAttribute('src')) { var f = fallback; fallback = ''; im.src = f; return; } im.remove(); };
+            if (i < 6 || !('IntersectionObserver' in w)) { im.src = src; return im; }
+            var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); if (!dead) im.src = src; } }, { rootMargin: '240px' });
+            io.observe(holder); return im;
+        }
         function phSim(list) {
             var g = el('div', 'fp-dp-sim');
             if (!list) { for (var i = 0; i < 6; i++) { var s = el('div', 'fp-dp-sc'); s.appendChild(el('div', 'fp-dp-poster fp-dp-sk')); g.appendChild(s); } return g; }
-            list.forEach(function (x) {
+            list.forEach(function (x, i) {
                 var b = el('button', 'fp-dp-sc'); b.type = 'button'; b.setAttribute('data-fp', 'similar'); b.setAttribute('data-id', x.id); b.setAttribute('data-type', x.type); b.setAttribute('aria-label', x.name);
-                var po = el('span', 'fp-dp-poster'); po.appendChild(FP.img(x.poster, false, FP.bigPoster(x.poster))); b.appendChild(po);
+                var po = el('span', 'fp-dp-poster'); po.appendChild(simImg(x.poster, FP.bigPoster(x.poster), i, po)); b.appendChild(po);
                 b.appendChild(el('span', 'fp-dp-sn', x.name));
                 var mm = [x.year, x.rating ? 'IMDb ' + x.rating : ''].filter(Boolean).join(' · '); b.appendChild(el('span', 'fp-dp-sm', mm || '\u00a0'));   // a linha existe sempre: o cartão não cresce quando chega a nota
                 b.addEventListener('click', function () { FP.openTitle(x); }); g.appendChild(b);
@@ -528,8 +537,14 @@
             simH = FP.similar.ask(meta, genres, function (list) {
                 if (dead) return;
                 sim = list;
-                if (wide) simWide(); else redraw();
+                if (wide) simWide(); else { redraw(); warmPosters(list); }
             });
+        }
+        // os 6 primeiros cartazes aquecem em tempo livre (cache do navegador): ao tocar em Semelhantes já lá estão
+        var warmed = {};
+        function warmPosters(list) {
+            if (!list || !list.length) return;
+            (w.requestIdleCallback || setTimeout)(function () { list.slice(0, 6).forEach(function (x) { if (!x.poster || warmed[x.poster]) return; warmed[x.poster] = 1; var i = new Image(); i.decoding = 'async'; i.src = x.poster; }); });
         }
         // ecrã largo: a fila muda por dentro (sem refazer a ficha, sem perder a rolagem); só se ainda não existe é que se refaz
         function simWide() {
