@@ -315,7 +315,7 @@
         function similarScore(src, genres, m, hits, pos) {
             var cg = {}; (m.genres || []).forEach(function (g) { cg[String(g).trim()] = 1; });
             var ncg = Object.keys(cg).length, shared = 0; genres.forEach(function (g) { if (cg[g]) shared++; });
-            shared = Math.max(shared, Math.min(hits, genres.length));
+            if (!ncg) shared = Math.min(hits, genres.length);   // sem a lista de géneros: vale o número de catálogos em que apareceu
             var cover = genres.length ? shared / genres.length : 0, union = ncg ? genres.length + ncg - shared : genres.length, jac = union > 0 ? shared / union : 0;
             var s = 55 * cover + 20 * jac + (shared === genres.length ? 10 : 0), y0 = simYear(src), y1 = simYear(m);
             if (y0 && y1) s += 10 * Math.exp(-Math.abs(y0 - y1) / 8);
