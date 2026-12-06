@@ -249,12 +249,13 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     // ---------------------------------------------------------------- fase leve
     @Override public SubTestEngine.Row light(SubTestEngine.Title t, int idx, SubTestEngine.Ctl ctl) throws Exception {
         long t0 = System.currentTimeMillis();
-        // os bytes da fase leve entram em ctl.light assim que cada pedido acaba (o ecrã lê-os ao vivo); bytes.get() continua a ser o total da linha
-        final java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong() {
-            @Override public long addAndGet(long d) { ctl.light.addAndGet(d); return super.addAndGet(d); }
-        };
+        java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
         SubTestEngine.Row r = new SubTestEngine.Row();
+        ctl.title = SubTestReport.label(t.name, t.type, t.videoId.isEmpty() ? t.imdb : t.videoId);
         ctl.step = "a procurar fontes";
+        // os bytes de rede vão para ctl.light ao vivo (o ecrã lê-os); no fim, settle() troca a leitura ao vivo pelo total da linha
+        final LiveRx live = new LiveRx(ctl.light);
+        live.start();
         r.idx = idx; r.imdb = t.imdb; r.name = t.name; r.type = t.type; r.catalog = t.catalog;
         try {
             resolveEpisode(t, idx, bytes);
@@ -286,6 +287,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         } finally {
             r.lightMs = System.currentTimeMillis() - t0;
             r.lightBytes = bytes.get();
+            live.settle(bytes.get());
         }
     }
 
@@ -324,7 +326,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         r.audioDone = true;
         ctl.title = SubTestReport.label(t.name, t.type, r.videoId.isEmpty() ? t.videoId : r.videoId);
         ctl.step = "a procurar fontes";
-        final LiveRx live = new LiveRx(ctl);
+        final LiveRx live = new LiveRx(ctl.audio);
         live.start();
         try {
             File sf = new File(dir, r.idx + ".srt");
@@ -374,17 +376,17 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     }
 
     /**
-     * Bytes de áudio ao vivo: o motor só diz quanto leu no fim de cada janela, e o libVLC lê dentro do mesmo processo. Enquanto o áudio corre, a leitura da
-     * app (TrafficStats) alimenta ctl.audio duas vezes por segundo; no fim, settle() troca a leitura ao vivo pelo total certo. Sem TrafficStats (-1) fica como antes.
+     * Bytes ao vivo (fase leve e áudio): o motor só diz quanto leu no fim de cada janela, e o libVLC lê dentro do mesmo processo. Enquanto o áudio corre, a leitura da
+     * app (TrafficStats) alimenta o contador (ctl.light ou ctl.audio) duas vezes por segundo; no fim, settle() troca a leitura ao vivo pelo total certo. Sem TrafficStats (-1) fica como antes.
      */
     private static final class LiveRx implements Runnable {
-        private final SubTestEngine.Ctl ctl;
+        private final java.util.concurrent.atomic.AtomicLong target;
         private final int uid = android.os.Process.myUid();
         private long base = -2, added;
         private boolean stopped;
         private final Thread th = new Thread(this, "gf-subtest-live");
 
-        LiveRx(SubTestEngine.Ctl ctl) { this.ctl = ctl; th.setDaemon(true); }
+        LiveRx(java.util.concurrent.atomic.AtomicLong target) { this.target = target; th.setDaemon(true); }
 
         void start() { pump(); th.start(); }
 
@@ -394,7 +396,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (rx < 0) return;
             if (base == -2) { base = rx; return; }
             long d = rx - base;
-            if (d > added) { ctl.audio.addAndGet(d - added); added = d; }
+            if (d > added) { target.addAndGet(d - added); added = d; }
         }
 
         @Override public void run() {
@@ -404,7 +406,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         synchronized void settle(long finalBytes) {
             stopped = true;
             th.interrupt();
-            ctl.audio.addAndGet(finalBytes - added);
+            target.addAndGet(finalBytes - added);
             added = finalBytes;
         }
     }
