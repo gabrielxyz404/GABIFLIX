@@ -455,10 +455,15 @@ final class SourcePicker {
         private void paintFocus(boolean on, boolean animate) {
             if ((V & 256) != 0) return;
             int fg = on ? 0xFF0B0B0F : 0xFFF4F4F6;
-            addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
-            state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
+            if ((V & 33554432) == 0) {
+                addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
+                state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
+            }
             float sc = on ? 1.05f : 1f;
-            if (animate && (V & 1) == 0) animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+            if (animate && (V & 16777216) == 0) {
+                if ((V & 67108864) != 0) { setLayerType(View.LAYER_TYPE_HARDWARE, null); animate().scaleX(sc).scaleY(sc).setDuration(110).withEndAction(() -> setLayerType(View.LAYER_TYPE_NONE, null)).start(); }
+                else animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+            }
             else if (animate) { setScaleX(sc); setScaleY(sc); }
             else { animate().cancel(); setScaleX(sc); setScaleY(sc); }
             invalidate();
