@@ -1,0 +1,42 @@
+cinemeta catalog Action #1                                   200 200ms 137843B cors=* cache=HIT
+  metas 50 chaves imdb_id,name,type,cast,country,description,director,imdbRating,released,slug,writer,year,moviedb_id,popularities,poster,genre,trailers,background,logo,runtime,awards,popularity,id,genres,releaseInfo,trailerStreams,links,behaviorHints amostra {"imdb_id":"tt33764258","name":"The Odyssey","type":"movie","cast":["Matt Damon","Tom Holland","Anne Hathaway"],"country":"United Kingdom, United States, Canada, New Zealand, Iceland","description":"After the Trojan War, Odysseus faces a dangerous voyage back to Ithaca, meeting creatures like the Cyclops Polyphemus, Sirens, and Calypso along the way.","director":["Christopher Nolan"],"imdbRating":"8.4","released":"2026-07-17T00:00:00.000Z","slug":"movie/the-odyssey-33764258","writer":["Christoph
+cinemeta catalog Drama #1                                    200 39ms 126877B cors=* cache=UPDATING
+cinemeta catalog Sci-Fi #1                                   200 36ms 137556B cors=* cache=HIT
+cinemeta catalog Sport #1                                    200 1138ms 123244B cors=* cache=EXPIRED
+cinemeta catalog Adventure #1                                200 295ms 139602B cors=* cache=HIT
+cinemeta catalog Action #2                                   200 30ms 137843B cors=* cache=HIT
+cinemeta catalog Drama #2                                    200 32ms 126879B cors=* cache=HIT
+cinemeta catalog Sci-Fi #2                                   200 31ms 137556B cors=* cache=HIT
+cinemeta catalog Sport #2                                    200 26ms 123244B cors=* cache=HIT
+cinemeta catalog Adventure #2                                200 27ms 139602B cors=* cache=HIT
+5 generos em paralelo (aquecido): 69 ms
+cinemeta meta tt0433035                                      200 346ms 2518B cors=* cache=EXPIRED
+  chaves meta: awards,cast,country,description,director,dvdRelease,genre,imdbRating,imdb_id,moviedb_id,name,popularity,poster,released,runtime,trailers,type,writer,year,background,logo,popularities,slug,id,genres,releaseInfo,videos,trailerStreams,links,behaviorHints
+  app_extras: AUSENTE
+  cast: ["Hugh Jackman","Evangeline Lilly","Dakota Goyo"] director: ["Shawn Levy"] genres: ["Action","Drama","Sci-Fi"]
+  links Cast: [{"name":"Hugh Jackman","category":"Cast","url":"stremio:///search?search=Hugh%20Jackman"},{"name":"Evangeline Lilly","category":"Cast","url":"stremio:///search?search=Evangeline%20Lilly"}]
+wikipedia rest Hugh_Jackman                                  200 193ms 2408B cors=* cache=cp4040 miss, cp4040 miss
+   standard | Australian actor and singer (born 1968) | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Hugh_Jackman_Is_This_Thing_On-68_%28cropped%29.jpg/330px-Hugh_Jackman_Is_This_Thing_On-68_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+wikipedia rest Evangeline_Lilly                              200 26ms 2373B cors=* cache=cp4040 miss, cp4040 hit/5
+   standard | Canadian actress (born 1979) | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Evangeline_Lilly_%2853390939662%29.jpg/330px-Evangeline_Lilly_%2853390939662%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+wikipedia rest Dakota_Goyo                                   200 76ms 1642B cors=* cache=cp4040 miss, cp4040 miss
+   standard | Canadian actor | undefined
+wikipedia rest Shawn_Levy                                    200 27ms 2080B cors=* cache=cp4040 miss, cp4040 hit/10
+   standard | Canadian and American filmmaker (born 1968) | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Shawn_Levy_by_Gage_Skidmore_2.jpg/330px-Shawn_Levy_by_Gage_Skidmore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+wikipedia action batch (8 nomes)                             200 114ms 2441B cors=* cache=cp4040 miss, cp4040 pass
+   Hugh Jackman | Australian actor and singer (born 1968) |  | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Hugh_Jackman_Is_This_Thing_On-68_%28cropped%29.jpg/250px-Hugh_Jackman_Is_This_Thing_On-68_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+   Evangeline Lilly | Canadian actress (born 1979) |  | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Evangeline_Lilly_%2853390939662%29.jpg/250px-Evangeline_Lilly_%2853390939662%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+   Kevin Durand | Canadian actor (born 1974) |  | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Kevin_Durand_SDCC_2014.jpg/250px-Kevin_Durand_SDCC_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+   Jackie Moore | Topics referred to by the same term | disamb | undefined
+   Anthony Mackie | American actor (born 1978) |  | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Anthony_Mackie_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_03_%28cropped%29.jpg/250px-Anthony_Mackie_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_03_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+   Shawn Levy | Canadian and American filmmaker (born 1968) |  | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Shawn_Levy_by_Gage_Skidmore_2.jpg/250px-Shawn_Levy_by_Gage_Skidmore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail
+   Dakota Goyo | Canadian actor |  | undefined
+   Ator Um | undefined |  | undefined
+  redirects [] normalized []
+upload.wikimedia thumb                                       400 144ms 3267B cors=* cache=cp4050 int
+justwatch                                                    200 231ms 129B cors=null cache=null
+{"errors":[{"message":"introspection disabled","path":["__type"],"extensions":{"code":"INTERNAL_ERROR"}}],"data":{"__type":null}}
+justwatch                                                    200 258ms 129B cors=null cache=null
+{"errors":[{"message":"introspection disabled","path":["__type"],"extensions":{"code":"INTERNAL_ERROR"}}],"data":{"__type":null}}
+justwatch                                                    200 217ms 5816B cors=null cache=null
+{"data":{"popularTitles":{"edges":[{"node":{"content":{"title":"Puro Aço","externalIds":{"imdbId":"tt0433035"},"credits":[{"role":"ACTOR","name":"Hugh Jackman","characterName":"Charlie Kenton","personId":2492},{"role":"ACTOR","name":"Dakota Goyo","characterName":"Max Kenton","personId":1582},{"role":"ACTOR","name":"Evangeline Lilly","characterName":"Bailey Tallet","personId":49991},{"role":"ACTOR","name":"Kevin Durand","characterName":"Ricky","personId":1578},{"role":"ACTOR","name":"Anthony Mackie","characterName":"Finn","personId":1855},{"role":"ACTOR","name":"Hope Davis","characterName":"Aunt Debra","personId":15460},{"role":"ACTOR","name":"James Rebhorn","characterName":"Marvin","personId":177},{"role":"ACTOR","name":"Karl Yune","characterName":"Tak Mashido","personId":25254},{"role":"ACTOR","name":"Sophie Levy","characterName":"Big Sister","personId":56168},{"role":"ACTOR","name":"Tess Levy","characterName":"Little Sister","personId":56239},{"role":"ACTOR","name":"Olga Fonda","characterName":"Farra Lemkova","personId":79361},{"role":"ACTOR","name":"John Gatins","characterName":"Kingpin","personId":21534},{"role":"ACTOR","name":"Gregory Sims","characterName":"Bill Panner","personId":79362},{"role":"ACTOR","name":"Torey Adkins","characterName":"Large Texan Man","personId":324906},{"role":"ACTOR","name":"Phil LaMarr","characterName":"ESPN Boxing Commentator","personId":53},{"role":"ACTOR","name":"John Hawkinson","characterName":"San Leandro Gentleman #2","personId":142124},{
