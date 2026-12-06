@@ -83,7 +83,7 @@ final class SourcePicker {
         readVariant(a);
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
-        d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+        d = new Dialog(a, (V & 8192) != 0 ? android.R.style.Theme_Black_NoTitleBar_Fullscreen : android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
 
         FrameLayout root = new FrameLayout(a);
         root.setBackgroundColor(0xFF0B0B0F);

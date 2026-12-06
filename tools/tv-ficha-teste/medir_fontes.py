@@ -31,7 +31,7 @@ for v in VARS:
     open(f'{OUT}/gfx-var{v}.txt', 'w').write(shs('shell', 'dumpsys', 'gfxinfo', PKG, 'framestats')[:60000])
     key('DPAD_UP'); time.sleep(1)
     import subprocess
-    if v == VARS[0]:
+    if False:
         try:
             pr = subprocess.Popen(['adb', 'shell', 'atrace', '-t', '4', '-b', '32768', '-a', PKG, 'view', 'gfx', 'input', 'wm', 'am', 'sched', 'freq'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             time.sleep(1.5); key('DPAD_DOWN'); time.sleep(0.2)
