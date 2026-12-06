@@ -14,6 +14,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: 22efb1ef94322963c0de138f45c16f713fbf21d8
+          path: base
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -26,8 +32,11 @@ jobs:
           GABIFLIX_ABIS: x86,x86_64
         run: |
           mkdir -p apks
-          gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -30
-          cp android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tail -30
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+          python3 novo/tools/tv-ficha-teste/gancho_base.py base
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -30
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apks
@@ -39,6 +48,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: novo
       - uses: actions/download-artifact@v4
         with:
           name: apks
@@ -50,7 +61,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Servidor de mentira
         run: |
-          nohup python3 tools/tv-ficha-teste/mock.py 8300 >/tmp/mock.log 2>&1 &
+          nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 >/tmp/mock.log 2>&1 &
           sleep 3
       - name: Emulador de TV
         continue-on-error: true
@@ -65,7 +76,7 @@ jobs:
           cores: 2
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash tools/tv-ficha-teste/rodar-var.sh out
+          script: bash novo/tools/tv-ficha-teste/rodar-var.sh out
       - name: Guardar
         if: always()
         run: |
