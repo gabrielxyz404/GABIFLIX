@@ -29,8 +29,9 @@ say "OK a UI nova abriu dentro da app Android (ver tel-01-detalhe.png: filme com
 ensure_app() { resumed | grep -q "gabiflix" || { say "a app nao estava no ecra ($(resumed)); abro de novo"; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "'$URL'" --es gfTestRelease "http://10.0.2.2:8099/sem-release/"; sleep 20; }; }
 clean() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; adb shell input tap 340 1335; sleep 1; }   # fecha avisos do launcher do emulador (ANR)
 ensure_app; clean; ensure_app; adb shell input tap 540 1662; snap 02-fontes 7
-ensure_app; clean; ensure_app; adb shell input tap 540 1318; sleep 12
-resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento mais abaixo"; clean; adb shell input tap 540 1350; sleep 12; }
+# janela de fontes (cartões por qualidade): "Tocar a melhor" fica em toda a largura por baixo do título (y ~ 100-150 px CSS, +0..24 da barra de estado); em reserva o 1.º cartão
+ensure_app; clean; ensure_app; adb shell input tap 540 354; sleep 12
+resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento o 1o cartao"; clean; adb shell input tap 383 720; sleep 12; }
 snap 03-player 1
 say "ecra: $(resumed)"
 resumed | grep -q PlayerActivity && say "OK o player nativo abriu" || say "FALHA o player nativo nao abriu"
@@ -78,8 +79,8 @@ D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-13-pesquisa-vazia.png" "$O
 adb shell input tap 200 650; sleep 12; snap 15-ficha-da-pesquisa 1
 D=$(python3 tools/ui-propria-test/imgcmp.py "$OUT/tel-14-pesquisa-resultados.png" "$OUT/tel-15-ficha-da-pesquisa.png" 300 1500); python3 -c "import sys; sys.exit(0 if $D > 30 else 1)" && say "OK abrir um resultado leva a ficha ($D% diferente da lista)" || say "FALHA o resultado nao abriu a ficha ($D%)"
 adb shell input tap 540 1662; sleep 6; snap 16-fontes-da-pesquisa 1
-adb shell input tap 540 1318; sleep 12
-resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento mais abaixo"; adb shell input tap 540 1350; sleep 12; }
+adb shell input tap 540 354; sleep 12
+resumed | grep -q PlayerActivity || { say "1a tentativa na fonte nao abriu o player; tento o 1o cartao"; adb shell input tap 383 720; sleep 12; }
 snap 17-player-da-pesquisa 1
 resumed | grep -q PlayerActivity && say "OK o player nativo abriu a partir da pesquisa" || say "FALHA o player nativo nao abriu a partir da pesquisa ($(resumed))"
 sleep 5; adb shell input keyevent KEYCODE_BACK; sleep 5

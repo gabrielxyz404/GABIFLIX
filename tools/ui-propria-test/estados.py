@@ -45,9 +45,9 @@ def new_detail(pg, tid=MOVIE, typ="movie", sel=".fp-d-play"):
 def open_sheet(pg, new, prof, wait_row=True, ms=2500):
     web = prof == "browser"; p = "fp" if new else "gf"
     pg.click(f".{p}-d-choose" if web else f".{p}-d-play")
-    if wait_row: pg.wait_for_selector(f".{p}-sheet-item" if web else f".{p}-src-row", timeout=20000)
+    if wait_row: pg.wait_for_selector(f".{p}-sheet-item" if web else (".fp-fs-card" if new else ".gf-src-row"), timeout=20000)
     pg.wait_for_timeout(ms)
-def rowsel(new, prof): p = "fp" if new else "gf"; return f".{p}-sheet-item" if prof == "browser" else f".{p}-src-row"
+def rowsel(new, prof): p = "fp" if new else "gf"; return f".{p}-sheet-item" if prof == "browser" else (".fp-fs-card" if new else ".gf-src-row")
 
 STATES = {}
 def state(name, ctxprep=None, profs=None, guest=False, ref=False):
@@ -124,7 +124,7 @@ def _(pg, st, new, prof):
     pg.wait_for_timeout(400)
 @state("hover-aba-fonte", profs=["mac"])
 def _(pg, st, new, prof):
-    new_detail(pg) if new else old_detail(pg, st); open_sheet(pg, new, prof, True, 1500); pg.hover((".fp-src-tab" if new else ".gf-src-tab") + " >> nth=1")
+    new_detail(pg) if new else old_detail(pg, st); open_sheet(pg, new, prof, True, 1500); pg.hover((".fp-fs-best" if new else ".gf-src-tab") + " >> nth=0")
     pg.wait_for_timeout(400)
 @state("foco-fonte")
 def _(pg, st, new, prof):

@@ -19,8 +19,8 @@ def norm(call):
     return [call["m"]] + a
 
 def first_source(page, prefix):
-    page.click(f".{prefix}-d-play"); page.wait_for_selector(f".{prefix}-src-row", timeout=15000); page.wait_for_timeout(500)
-    page.click(f".{prefix}-src-row")
+    page.click(f".{prefix}-d-play"); page.wait_for_selector(".fp-fs-card" if prefix == "fp" else f".{prefix}-src-row", timeout=15000); page.wait_for_timeout(500)
+    page.click(".fp-fs-card" if prefix == "fp" else f".{prefix}-src-row")
     page.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
     return page.evaluate("window.__native[0]")
 
@@ -46,10 +46,10 @@ def run(b, prof):
     ctx, st = new_ctx(b, prof); ctx.add_init_script(AUTH); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
     pg.goto(BASE + "/ui/index.html#/detail/movie/tt0816692"); pg.wait_for_selector(".fp-d-play", timeout=15000); pg.wait_for_timeout(1500)
     pg.screenshot(path=f"{OUT}/{tag}-filme.png")
-    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-src-row", timeout=15000); pg.wait_for_timeout(600)
-    n = pg.locator(".fp-src-row").count(); check(f"{tag} filme: fontes listadas", n >= 3, n)
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000); pg.wait_for_timeout(600)
+    n = pg.locator(".fp-fs-card").count(); check(f"{tag} filme: fontes listadas", n >= 3, n)
     pg.screenshot(path=f"{OUT}/{tag}-fontes.png")
-    pg.click(".fp-src-row"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
+    pg.click(".fp-fs-card"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
     new_call = pg.evaluate("window.__native[0]")
     check(f"{tag} filme: abre o player nativo", new_call["m"] in ("playSession", "playSessionX"), new_call["a"][0])
     # progresso
@@ -73,8 +73,8 @@ def run(b, prof):
     pg.goto(BASE + "/ui/index.html#/detail/series/tt0944947"); pg.wait_for_selector(".fp-d-ep", timeout=15000); pg.wait_for_timeout(1500)
     pg.screenshot(path=f"{OUT}/{tag}-serie.png")
     eps = pg.locator(".fp-d-ep").count(); check(f"{tag} série: episódios listados", eps >= 2, eps)
-    pg.click(".fp-d-ep >> nth=1"); pg.wait_for_selector(".fp-src-row", timeout=15000)
-    pg.click(".fp-src-row"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
+    pg.click(".fp-d-ep >> nth=1"); pg.wait_for_selector(".fp-fs-card", timeout=15000)
+    pg.click(".fp-fs-card"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
     c = pg.evaluate("window.__native[0]"); check(f"{tag} série: play do episódio escolhido", c["a"][3].startswith("tt0944947:"), c["a"][3])
     check(f"{tag} 0 erros na consola (série)", not errs, errs[:3]); ctx.close()
 
