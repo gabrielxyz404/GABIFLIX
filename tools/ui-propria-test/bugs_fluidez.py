@@ -54,9 +54,9 @@ def sheet_reopen(b):
     ctx, st = new_ctx(b, "phone"); ctx.add_init_script(AUTH); pg = ctx.new_page()
     pg.goto(BASE + "/ui/index.html#/detail/movie/tt0816692"); pg.wait_for_selector(".fp-d-play"); pg.wait_for_timeout(800)
     pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card"); pg.wait_for_timeout(300)
-    pg.evaluate("document.querySelector('.fp-sheet-close').click(); setTimeout(function(){document.querySelector('.fp-d-play').click()}, 40)")
+    pg.evaluate("document.querySelector('.fp-fs-close').click(); setTimeout(function(){document.querySelector('.fp-d-play').click()}, 40)")
     pg.wait_for_timeout(700)
-    ok = pg.locator("#fp-sheet .fp-sheet-card").count() == 1
+    ok = pg.locator("#fp-sheet.fp-fs").count() == 1
     pg.screenshot(path=f"{SHOTS}/janela-fontes-reaberta-{os.environ.get('TAG', 'x')}.png")
     rep(ok, "janela de fontes: fechar e voltar a abrir em 40 ms mantém a janela aberta", pg.locator("#fp-sheet").count()); ctx.close()
 
