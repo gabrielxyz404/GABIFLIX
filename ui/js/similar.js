@@ -8,7 +8,7 @@
 (function (w) {
     'use strict';
     var FP = w.FP;
-    var CAT_KEY = 'fp.sim.c1', RES_KEY = 'fp.sim.r1', POOL_KEY = 'fp.sim.p1';
+    var CAT_KEY = 'fp.sim.c1', RES_KEY = 'fp.sim.r1', POOL_KEY = 'fp.sim.p2';
     var CAT_FRESH = 12 * 36e5, CAT_STALE = 7 * 864e5, RES_FRESH = 24 * 36e5, CAT_MAX = 16, RES_MAX = 30, POOL_MAX = 700, MAX_GENRES = 3, LIST = 14, REQ_MS = 6500;
 
     // ---------- pontuação ----------
@@ -91,15 +91,14 @@
     var GEN_PRIMARY = { Adventure: 'Action', Mystery: 'Thriller', 'Science Fiction': 'Sci-Fi', 'Sci-Fi & Fantasy': 'Sci-Fi', 'Action & Adventure': 'Action', 'War & Politics': 'Thriller', Fantasy: 'Sci-Fi' };
     function primary(g) { return GEN_PRIMARY[g] || g; }
     var poolMem = null, poolSig = -1, poolStored = null, poolSaveT = 0;
-    // capa de 276 px (~39 kB; a de 332 pesa 53 kB e a grelha mostra-as a ~117 px): chega mais depressa numa ligação lenta e continua nítida a 2x
-    function jwPoster(p) { return /^\d+$/.test(p) ? 'https://images.justwatch.com/poster/' + p + '/s276/img' : String(p).replace('/s332/img', '/s276/img'); }
-    function packPoster(u) { var m = /^https:\/\/images\.justwatch\.com\/poster\/(\d+)\/s(?:332|276)\/img$/.exec(u || ''); return m ? m[1] : (u || ''); }
+    // capa da lista: a mesma do Cinemeta/Metahub (a do cartaz pequeno), no servidor que já serve a imagem principal da ficha (ligação já aberta, cabe em ~38 kB); a de JustWatch obrigava a abrir outra ligação
+    function posterOf(id, fallback) { return /^tt\d+$/.test(id) ? 'https://images.metahub.space/poster/small/' + id + '/img' : (fallback || ''); }
     function fromHomes(homes) {
         var by = {}, list = [];
         function add(m, code, i, n) {
             if (!m || !m.id || !m.name || !m.poster) return;
             var e = by[m.id];
-            if (!e) { e = by[m.id] = { id: m.id, type: m.type === 'series' ? 'series' : 'movie', name: m.name, poster: jwPoster(m.poster), releaseInfo: m.releaseInfo || '', codes: [], pos: 1 }; list.push(e); }
+            if (!e) { e = by[m.id] = { id: m.id, type: m.type === 'series' ? 'series' : 'movie', name: m.name, poster: posterOf(m.id, m.poster), releaseInfo: m.releaseInfo || '', codes: [], pos: 1 }; list.push(e); }
             if (code && e.codes.indexOf(code) < 0) e.codes.push(code);
             e.pos = Math.min(e.pos, i / Math.max(1, n));
         }
@@ -113,7 +112,7 @@
     function loadPoolStore() {
         if (poolStored) return poolStored;
         var v = FP.ls.getJSON(POOL_KEY, null), out = [];
-        if (v && v.v === 1 && Array.isArray(v.e)) v.e.forEach(function (r) { out.push({ id: r[0], type: r[1] ? 'series' : 'movie', name: r[2], poster: jwPoster(r[3]), releaseInfo: r[4], codes: r[5] ? String(r[5]).split(',') : [], pos: r[6] / 100 }); });
+        if (v && v.v === 1 && Array.isArray(v.e)) v.e.forEach(function (r) { out.push({ id: r[0], type: r[1] ? 'series' : 'movie', name: r[2], poster: posterOf(r[0], ''), releaseInfo: r[3], codes: r[4] ? String(r[4]).split(',') : [], pos: r[5] / 100 }); });
         return poolStored = out;
     }
     function savePool(list) {
@@ -121,7 +120,7 @@
         poolSaveT = setTimeout(function () {
             poolSaveT = 0;
             var rows = list.filter(function (e) { return e.codes.length; }).sort(function (a, b) { return a.pos - b.pos; }).slice(0, POOL_MAX);
-            FP.ls.setJSON(POOL_KEY, { v: 1, e: rows.map(function (e) { return [e.id, e.type === 'series' ? 1 : 0, e.name, packPoster(e.poster), e.releaseInfo, e.codes.join(','), Math.round(e.pos * 100)]; }) });
+            FP.ls.setJSON(POOL_KEY, { v: 1, e: rows.map(function (e) { return [e.id, e.type === 'series' ? 1 : 0, e.name, e.releaseInfo, e.codes.join(','), Math.round(e.pos * 100)]; }) });
         }, 2500);
     }
     // todas as entradas à mão: as das fileiras já carregadas (memória) e, por baixo, as guardadas no aparelho
@@ -153,7 +152,7 @@
     }
     function ptOverlay(list) {
         var by = {}; poolNow().forEach(function (e) { by[e.id] = e; });
-        return list.map(function (x) { var p = by[x.id]; if (p) { x = Object.assign({}, x); x.name = p.name; x.poster = p.poster; } return x; });
+        return list.map(function (x) { var p = by[x.id]; if (p) { x = Object.assign({}, x); x.name = p.name; x.poster = p.poster || x.poster; } return x; });
     }
 
     // ---------- pedido ----------
