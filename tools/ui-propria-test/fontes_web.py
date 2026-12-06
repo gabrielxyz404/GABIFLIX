@@ -36,9 +36,10 @@ def dump(pg):
 def norm(t):   # sem selo (serviço desconhecido) a linha tem 4 partes: põe '' no sítio do selo
     return t if len(t) == 5 else [""] + t
 
-def groups_ok(pg, stage):
+def groups_ok(pg, stage, ordered=True):   # ordered=False: durante a procura os novos entram no fim da fila (nada se mexe); comparam-se os conjuntos. No fim, a ordem é a da TV
     got = [(g["label"], [norm(c["t"]) for c in g["cards"]]) for g in dump(pg)]
     exp = [(l, t) for l, t, _ in expected_groups(stage)]
+    if not ordered: got = [(l, sorted(map(str, t))) for l, t in got]; exp = [(l, sorted(map(str, t))) for l, t in exp]
     return got == exp, got if got != exp else ""
 
 def rect(pg, sel):
@@ -71,6 +72,7 @@ def wait_cards(pg, n, timeout=15000):
 def new_page(b, prof, mock, errs):
     def prep(ctx, st): fmk.install_addons(st)
     ctx, st = ctx_for(b, prof, prep, lib=[])
+    ctx.add_init_script("window.__cls=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)window.__cls+=e.value})}).observe({type:'layout-shift'})}catch(e){}")
     ctx.add_init_script("window.__tshift=0;(function(){var d=Date.now.bind(Date);Date.now=function(){return d()+window.__tshift}})()")
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:200]))
@@ -103,9 +105,12 @@ def run():
             check(f"{t}: a janela ocupa o ecrã e a página não rola para o lado", m["sw"] <= m["iw"] and abs(m["pw"] - m["iw"]) <= 1 and abs(m["ph"] - m["ih"]) <= 1, m)
             if phone: check(f"{t}: botão 'Tocar a melhor' em toda a largura", m["bw"] >= m["iw"] - 40, m)
             # sem tocar em nada: o título do grupo 1080p não se mexe quando chegam fontes 4K (o lugar já estava reservado)
+            pg.evaluate("window.__cls=0")
             h0 = rect(pg, ".fp-fs-group[data-rank='3'] .fp-fs-glabel"); mock.open("TorrentsDB"); wait_cards(pg, 9); h1 = rect(pg, ".fp-fs-group[data-rank='3'] .fp-fs-glabel")
             check(f"{t}: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy {h1['y'] - h0['y']:.1f})", abs(h1["y"] - h0["y"]) <= 1, (h0, h1))
             mock.open("Comet"); wait_cards(pg, 14); pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=8000)
+            pg.wait_for_timeout(1500); cls = pg.evaluate("window.__cls")
+            check(f"{t}: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS {cls:.4f} < 0,02)", cls < 0.02, cls)
             check(f"{t}: terminada a procura, os grupos sem fontes desaparecem", pg.locator(".fp-fs-group").count() == 4 and pg.locator(".fp-fs-skr:not([hidden])").count() == 0, pg.locator(".fp-fs-group").count())
             ctx.close()
 
@@ -116,25 +121,29 @@ def run():
             r1 = rect(pg, sel)
             check(f"{t}: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu ({r0['x']:.0f},{r0['y']:.0f})", abs(r1["x"] - r0["x"]) <= 1 and abs(r1["y"] - r0["y"]) <= 1, (r0, r1))
             check(f"{t}: e continua com o foco", pg.evaluate("document.activeElement===document.querySelector('[data-t=pin]')"))
-            ok, got = groups_ok(pg, 1); check(f"{t}: etapa 2: grupos, ordem e textos como a TV", ok, got)
+            ok, got = groups_ok(pg, 1, False); check(f"{t}: etapa 2: grupos e textos como a TV (os novos entram no fim da fila)", ok, got)
             check(f"{t}: o grupo 4K ficou por cima dos que já lá estavam", [g["label"] for g in dump(pg)][0] == "4K")
             pg.screenshot(path=f"{OUT}/{tag}-3-etapa2-foco-ancorado.png")
             # filas com rolagem para o lado: o primeiro cartão visível fica onde estava ao entrarem os da Comet (entram à frente)
             g1080 = 1
             row_sel = ".fp-fs-group[data-rank='3'] .fp-fs-row"
             pg.evaluate("(s)=>{var r=document.querySelector(s);r.scrollLeft=120}", row_sel); pg.wait_for_timeout(200)
-            pg.evaluate("document.activeElement.blur()")
+            pg.evaluate("document.activeElement.blur()"); pg.mouse.move(2, 2); pg.wait_for_timeout(150)   # sem foco nem rato por cima: nada seguro, vale o 1.º cartão visível
             fv = pg.evaluate("""(s)=>{var r=document.querySelector(s),rr=r.getBoundingClientRect(),k=[...r.children].find(c=>c.getBoundingClientRect().right>rr.left+1);k.setAttribute('data-t','vis');var b=k.getBoundingClientRect();return {x:b.x,y:b.y,txt:k.textContent}}""", row_sel)
             mock.open("Comet"); wait_cards(pg, 14)
             fv1 = pg.evaluate("()=>{var k=document.querySelector('[data-t=vis]'),b=k.getBoundingClientRect();return {x:b.x,y:b.y}}")
             check(f"{t}: fila já rolada para o lado: o 1.º cartão visível fica no mesmo sítio quando entram 2 à frente (Δx={fv1['x'] - fv['x']:.1f})", abs(fv1["x"] - fv["x"]) <= 1 and abs(fv1["y"] - fv["y"]) <= 1, (fv, fv1))
-            ok, got = groups_ok(pg, 2); check(f"{t}: etapa 3 (os três addons): grupos, ordem e textos como a TV", ok, got)
-            pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=8000)
+            ok, got = groups_ok(pg, 2, False); check(f"{t}: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila)", ok, got)
+            pg.wait_for_function("document.querySelector('.fp-fs-loading')===null", timeout=8000); pg.wait_for_timeout(1200)
+            ok, got = groups_ok(pg, 2); check(f"{t}: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos)", ok, got)
             check(f"{t}: terminou: já não diz 'a procurar'", "Procurando" not in pg.inner_text(".fp-fs-status"))
             pg.evaluate("document.querySelector('.fp-fs-body').scrollTop=0"); pg.evaluate("(s)=>{document.querySelector(s).scrollLeft=0}", row_sel)
             pg.screenshot(path=f"{OUT}/{tag}-4-final.png")
             # a melhor
+            pg.focus("[data-fp=best]"); pg.screenshot(path=f"{OUT}/{tag}-8-tocar-a-melhor-antes.png")
             pg.click("[data-fp=best]"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)
+            pg.screenshot(path=f"{OUT}/{tag}-8-tocar-a-melhor-depois.png")
+            open(f"{OUT}/{tag}-provas.txt", "a").write(f"Tocar a melhor: esperado {ST[2]['best']} -> tocou {played(pg)} (esperado {fmk.url_of(ST[2]['best'])})\n")
             check(f"{t}: 'Tocar a melhor' toca a fonte que a TV escolhe ({ST[2]['best']})", played(pg) == fmk.url_of(ST[2]["best"]), played(pg))
             pg.wait_for_timeout(500); check(f"{t}: a janela fecha depois de tocar", pg.locator(".fp-fs-card").count() == 0)
             ctx.close()
@@ -146,10 +155,13 @@ def run():
                 for ci in sorted({0, len(ids) // 2, len(ids) - 1}):
                     pg.evaluate("()=>{window.__native=[]}")
                     sel = mark(pg, gi, ci); pg.locator(sel).scroll_into_view_if_needed()
+                    if gi == 0 and ci == 0: pg.wait_for_timeout(150); pg.screenshot(path=f"{OUT}/{tag}-9-cartao-escolhido-antes.png")
                     if phone and ENGINE == "chromium": pg.locator(sel).tap()
                     else: pg.click(sel)
                     pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000); n += 1
                     if played(pg) != fmk.url_of(ids[ci]): bad.append((label, ci, ids[ci], played(pg)))
+                    if gi == 0 and ci == 0: pg.screenshot(path=f"{OUT}/{tag}-9-cartao-escolhido-depois.png")
+                    open(f"{OUT}/{tag}-provas.txt", "a").write(f"cartão {label}#{ci}: esperado {ids[ci]} -> tocou {played(pg)} (esperado {fmk.url_of(ids[ci])})\n")
                     pg.wait_for_timeout(200)
                     pg.evaluate("window.__tshift += 5000")   # o player ignora lançamentos a menos de 4 s um do outro
                     pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000); wait_cards(pg, 14)
