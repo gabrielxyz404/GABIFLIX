@@ -67,9 +67,20 @@ final class SourcePicker {
 
     private int u(float v) { return Math.round(v * S); }
 
+    /** EXPERIÊNCIA DE FLUIDEZ (temporária): variantes lidas de files/pv.txt */
+    static int V;
+    static void readVariant(Context c) {
+        V = 0;
+        try {
+            java.io.File f = new java.io.File(c.getFilesDir(), "pv.txt");
+            if (f.exists()) V = Integer.parseInt(new String(java.nio.file.Files.readAllBytes(f.toPath())).trim());
+        } catch (Throwable ignored) {}
+    }
+
     SourcePicker(Activity a, String title, OnPick onPick) {
         this.a = a;
         this.onPick = onPick;
+        readVariant(a);
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
         d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
@@ -79,10 +90,10 @@ final class SourcePicker {
         bg = new ImageView(a);
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setAlpha(0.55f);
-        root.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(420)));
+        if ((V & 4) == 0) root.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(420)));
         View shade = new View(a);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x991A1A22, 0xFF0B0B0F}));
-        root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(367)));
+        if ((V & 4) == 0) root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(367)));
 
         // cabeçalho: "ESCOLHER FONTE" + título e ano/duração à esquerda; "Tocar a melhor" à direita
         LinearLayout header = new LinearLayout(a);
@@ -134,11 +145,11 @@ final class SourcePicker {
         groupsRv = PosterAdapter.list(a);
         groupsRv.setClipChildren(false);
         PosterAdapter.Linear lm = new PosterAdapter.Linear(a, RecyclerView.VERTICAL);
-        lm.smooth = true;
+        lm.smooth = (V & 8) == 0;
         groupsRv.setLayoutManager(lm);
         groupsRv.setPadding(u(90), u(4), 0, u(80));
         groupsRv.setAdapter(groupAdapter);
-        PosterAdapter.armExtra(groupsRv, lm, u(400));
+        if ((V & 32) == 0) PosterAdapter.armExtra(groupsRv, lm, u(400));
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         gl.topMargin = u(246);
         root.addView(groupsRv, gl);
@@ -272,12 +283,12 @@ final class SourcePicker {
             rv.setClipChildren(false);
             rv.setRecycledViewPool(cardPool);
             PosterAdapter.Linear lm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
-            lm.smooth = true;
+            lm.smooth = (V & 16) == 0;
             rv.setLayoutManager(lm);
             rv.setPadding(0, u(16), u(90), u(16));
             CardAdapter ca = new CardAdapter();
             rv.setAdapter(ca);
-            PosterAdapter.armExtra(rv, lm, u(420));
+            if ((V & 32) == 0) PosterAdapter.armExtra(rv, lm, u(420));
             LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(168 + 32));
             row.addView(rv, rl);
             return new GH(row, label, count, rv, ca);
@@ -361,9 +372,9 @@ final class SourcePicker {
             setClickable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);   // sem o realce claro do sistema por cima
             GradientDrawable off = Ui.round(0xFF17171F, u(20));
-            off.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
+            if ((V & 64) == 0) off.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
             GradientDrawable on = Ui.round(0xFFF4F4F6, u(20));
-            on.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
+            if ((V & 64) == 0) on.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
             StateListDrawable sd = new StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, on);
             sd.addState(new int[]{}, off);
@@ -432,7 +443,8 @@ final class SourcePicker {
             addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
             state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
             float sc = on ? 1.05f : 1f;
-            if (animate) animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+            if (animate && (V & 1) == 0) animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+            else if (animate) { setScaleX(sc); setScaleY(sc); }
             else { animate().cancel(); setScaleX(sc); setScaleY(sc); }
             invalidate();
         }
@@ -440,7 +452,7 @@ final class SourcePicker {
         @Override
         protected void dispatchDraw(Canvas c) {
             super.dispatchDraw(c);
-            if (isFocused()) {   // contorno branco afastado 5 do cartão (desenhado por fora: a lista não corta os filhos)
+            if (isFocused() && (V & 2) == 0) {   // contorno branco afastado 5 do cartão (desenhado por fora: a lista não corta os filhos)
                 float o = u(5) + ring.getStrokeWidth() / 2f, r = u(20) + u(5);
                 rr.set(-o, -o, getWidth() + o, getHeight() + o);
                 c.drawRoundRect(rr, r, r, ring);
