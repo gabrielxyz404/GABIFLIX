@@ -1,0 +1,64 @@
+Threads: 1510 total,   1 running, 1509 sleeping,   0 stopped,   0 zombie
+  Mem:  1512528K total,  1419772K used,  94982144 free,  39632896 buffers
+ Swap:  1134392K total,   109824K used,  1024568K free,   622196K cached
+200%cpu   0%user   0%nice  11%sys 189%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+13540 shell        20   0  13M 5.2M 3.5M R 10.7   0.3   0:00.04 top             top
+13541 shell        20   0  38M 4.4M 3.0M S  0.0   0.3   0:00.00 shell svc 13540 adbd
+13535 u0_a54       20   0 1.3G 179M 125M S  0.0  12.1   0:00.00 Binder:11548_9  com.google.android.tvlauncher
+13515 u0_a76       12  -8 1.9G 152M 101M S  0.0  10.3   0:00.00 process reaper  io.github.gabrielxyz404.gabiflix
+13513 u0_a76       30  10 1.9G 152M 101M S  0.0  10.3   0:00.00 gf-addon-3      io.github.gabrielxyz404.gabiflix
+13511 u0_a76       30  10 1.9G 152M 101M S  0.0  10.3   0:00.00 gf-addon-1      io.github.gabrielxyz404.gabiflix
+13512 u0_a76       30  10 1.9G 152M 101M S  0.0  10.3   0:00.00 gf-addon-2      io.github.gabrielxyz404.gabiflix
+13505 u0_a76       18  -2 1.9G 152M 101M S  0.0  10.3   0:00.00 hwuiTask0       io.github.gabrielxyz404.gabiflix
+13506 u0_a76       18  -2 1.9G 152M 101M S  0.0  10.3   0:00.00 hwuiTask1       io.github.gabrielxyz404.gabiflix
+13503 u0_a76       29   9 1.9G 152M 101M S  0.0  10.3   0:00.04 glide-source-th io.github.gabrielxyz404.gabiflix
+13502 u0_a76       29   9 1.9G 152M 101M S  0.0  10.3   0:00.04 glide-disk-cach io.github.gabrielxyz404.gabiflix
+13494 u0_a76       20   0 1.9G 152M 101M S  0.0  10.3   0:00.00 Okio Watchdog   io.github.gabrielxyz404.gabiflix
+13473 u0_a76       20   0 1.9G 152M 101M S  0.0  10.3   0:00.00 Binder:13435_3  io.github.gabrielxyz404.gabiflix
+13472 u0_a76       30  10 1.9G 152M 101M S  0.0  10.3   0:00.01 gf-io-6         io.github.gabrielxyz404.gabiflix
+
+Load: 0.88 / 1.22 / 0.97
+CPU usage from 478788ms to 178750ms ago (2026-12-06 13:45:56.757 to 2026-12-06 13:50:56.794):
+  10% 285/android.hardware.graphics.composer@2.1-service: 0.1% user + 10% kernel
+  2.6% 332/surfaceflinger: 0.5% user + 2.1% kernel / faults: 76 minor
+  1.9% 1298/com.google.android.tvlauncher: 0.2% user + 1.6% kernel / faults: 8290 minor
+  1.4% 152/logd: 0% user + 1.3% kernel / faults: 80 minor
+  0.7% 471/system_server: 0.5% user + 0.2% kernel / faults: 23447 minor 28 major
+  0.6% 270/android.hardware.audio.service.ranchu: 0.1% user + 0.5% kernel / faults: 39 minor
+  0.6% 327/audioserver: 0.3% user + 0.2% kernel / faults: 4 minor 5 major
+  0.5% 274/android.hardware.bluetooth@1.1-service.sim: 0% user + 0.4% kernel / faults: 6 minor 8 major
+  0.4% 10/rcu_preempt: 0% user + 0.4% kernel
+  0.2% 2425/com.google.android.apps.mediashell: 0.1% user + 0.1% kernel / faults: 440 minor 10 major
+  0.1% 3635/com.google.android.gms.persistent: 0.1% user + 0% kernel / faults: 9162 minor
+  0% 1457/adbd: 0% user + 0% kernel / faults: 7268 minor
+  0% 344/logcat: 0% user + 0% kernel
+  0% 1016/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 3715 minor 2 major
+  0% 282/android.hardware.drm@1.3-service.widevine: 0% user + 0% kernel / faults: 783 minor
+  0% 305/android.hardware.sensors@2.1-service.multihal: 0% user + 0% kernel
+  0% 937/kworker/u4:3-phy0: 0% user + 0% kernel
+  0% 1146/com.google.android.katniss:interactor: 0% user + 0% kernel / faults: 49 minor
+  0% 284/android.hardware.graphics.allocator@3.0-service: 0% user + 0% kernel
+  0% 9/ksoftirqd/0: 0% user + 0% kernel
+  0% 16/ksoftirqd/1: 0% user + 0% kernel
+  0% 4592/com.android.vending: 0% user + 0% kernel / faults: 1311 minor
+  0% 124/kworker/u4:2-kverityd: 0% user + 0% kernel
+  0% 2115/com.google.android.gms.unstable: 0% user + 0% kernel / faults: 2650 minor
+  0% 262/statsd: 0% user + 0% kernel / faults: 173 minor
+  0% 263/netd: 0% user + 0% kernel / faults: 225 minor
+  0% 858/com.android.networkstack.process: 0% user + 0% kernel / faults: 693 minor 3 major
+  0% 155/servicemanager: 0% user + 0% kernel
+  0% 1483/com.android.providers.tv: 0% user + 0% kernel / faults: 1106 minor
+  0% 185/android.system.suspend@1.0-service: 0% user + 0% kernel / faults: 1 minor 1 major
+  0% 313/android.hardware.wifi@1.0-service: 0% user + 0% kernel
+  0% 402/media.metrics: 0% user + 0% kernel / faults: 117 minor 1 major
+  0% 3741/com.google.android.gms: 0% user + 0% kernel / faults: 1961 minor
+  0% 686/com.android.systemui: 0% user + 0% kernel / faults: 54 minor 25 major
+  0% 1761/com.google.android.youtube.tv: 0% user + 0% kernel / faults: 22 minor
+  0% 1/init: 0% user + 0% kernel / faults: 1 minor 1 major
+  0% 181/jbd2/vdc-8: 0% user + 0% kernel
+  0% 264/kworker/0:3-ipv6_addrconf: 0% user + 0% kernel
+  0% 265/zygote: 0% user + 0% kernel / faults: 675 minor
+  0% 1048/com.google.android.ext.services: 0% user + 0% kernel / faults: 138 minor
+  0% 11/migration/0: 0% user + 0% kernel
+  0% 15/migr

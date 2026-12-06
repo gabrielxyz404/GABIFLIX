@@ -1,0 +1,46 @@
+Threads: 1597 total,   1 running, 1596 sleeping,   0 stopped,   0 zombie
+  Mem:  1512528K total,  1419460K used,  95301632 free,  36818944 buffers
+ Swap:  1134392K total,   110848K used,  1023544K free,   598272K cached
+200%cpu   4%user   0%nice   7%sys 189%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 7029 shell        20   0  14M 5.5M 3.7M R 14.2   0.3   0:00.03 top             top
+ 7030 shell        20   0  38M 4.4M 3.0M S  0.0   0.3   0:00.00 shell svc 7029  adbd
+ 7005 u0_a76       12  -8 1.9G 152M 100M S  0.0  10.2   0:00.00 process reaper  io.github.gabrielxyz404.gabiflix
+ 7003 u0_a76       30  10 1.9G 152M 100M S  0.0  10.2   0:00.00 gf-addon-3      io.github.gabrielxyz404.gabiflix
+ 7002 u0_a76       30  10 1.9G 152M 100M S  0.0  10.2   0:00.00 gf-addon-2      io.github.gabrielxyz404.gabiflix
+ 7001 u0_a76       30  10 1.9G 152M 100M S  0.0  10.2   0:00.00 gf-addon-1      io.github.gabrielxyz404.gabiflix
+ 6996 u0_a76       18  -2 1.9G 152M 100M S  0.0  10.2   0:00.00 hwuiTask1       io.github.gabrielxyz404.gabiflix
+ 6995 u0_a76       18  -2 1.9G 152M 100M S  0.0  10.2   0:00.00 hwuiTask0       io.github.gabrielxyz404.gabiflix
+ 6993 u0_a76       29   9 1.9G 152M 100M S  0.0  10.2   0:00.04 glide-source-th io.github.gabrielxyz404.gabiflix
+ 6992 u0_a76       29   9 1.9G 152M 100M S  0.0  10.2   0:00.02 glide-disk-cach io.github.gabrielxyz404.gabiflix
+ 6984 u0_a76       20   0 1.9G 152M 100M S  0.0  10.2   0:00.00 Okio Watchdog   io.github.gabrielxyz404.gabiflix
+ 6970 u0_a76       30  10 1.9G 152M 100M S  0.0  10.2   0:00.00 gf-io-6         io.github.gabrielxyz404.gabiflix
+ 6969 u0_a76       30  10 1.9G 152M 100M S  0.0  10.2   0:00.01 gf-io-5         io.github.gabrielxyz404.gabiflix
+ 6968 u0_a76       30  10 1.9G 152M 100M S  0.0  10.2   0:00.00 gf-io-4         io.github.gabrielxyz404.gabiflix
+
+Load: 1.24 / 0.28 / 0.09
+CPU usage from 255549ms to 249091ms ago (2026-12-06 13:40:49.235 to 2026-12-06 13:40:55.693):
+  83% 471/system_server: 70% user + 12% kernel / faults: 45911 minor 810 major
+  4% 124/kworker/u4:2-kverityd: 0% user + 4% kernel
+  3.7% 7/kworker/u4:0-kverityd: 0% user + 3.7% kernel
+  1.3% 388/installd: 0.3% user + 1% kernel / faults: 707 minor
+  0.7% 84/kworker/u4:1-kverityd: 0% user + 0.7% kernel
+  0.7% 155/servicemanager: 0.3% user + 0.4% kernel / faults: 22 minor
+  0.6% 152/logd: 0.4% user + 0.1% kernel / faults: 99 minor
+  0.6% 327/audioserver: 0.3% user + 0.3% kernel / faults: 36 minor
+  0.6% 344/logcat: 0.1% user + 0.4% kernel / faults: 8 minor
+  0.6% 381/idmap2d: 0.3% user + 0.3% kernel / faults: 6747 minor 1 major
+  0.3% 1/init: 0.1% user + 0.1% kernel / faults: 84 minor
+  0.1% 10/rcu_preempt: 0% user + 0.1% kernel
+  0.1% 16/ksoftirqd/1: 0% user + 0.1% kernel
+  0.1% 75/kworker/1:1-ipv6_addrconf: 0% user + 0.1% kernel
+  0.1% 112/kworker/1:1H-kblockd: 0% user + 0.1% kernel
+  0.1% 131/ueventd: 0% user + 0.1% kernel
+  0.1% 159/hwservicemanager: 0% user + 0.1% kernel / faults: 42 minor
+  0.1% 181/jbd2/vdc-8: 0% user + 0.1% kernel
+  0.1% 197/apexd: 0% user + 0.1% kernel / faults: 729 minor
+  0.1% 262/statsd: 0% user + 0.1% kernel / faults: 38 minor
+  0.1% 285/android.hardware.graphics.composer@2.1-service: 0% user + 0.1% kernel
+  0.1% 378/cameraserver: 0% user + 0.1% kernel / faults: 17 minor 1 major
+ +0% 566/android.hardware.input.classifier@1.0-service.default: 0% user + 0% kernel
+82% TOTAL: 67% user + 13% kernel + 0.9% iowait + 0.6% softirq
