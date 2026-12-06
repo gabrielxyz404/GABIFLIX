@@ -131,6 +131,8 @@ public class TvDetailActivity extends TvBase {
         root.addView(pageA, new FrameLayout.LayoutParams(match));
         rootView = root;
         setContentView(root);
+        // DIAGNOSTICO-TEMPORARIO
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((o, n) -> android.util.Log.i("GFPERF", "foco: " + (o == null ? "-" : o.getClass().getSimpleName()) + " -> " + (n == null ? "-" + android.util.Log.getStackTraceString(new Throwable()).replace('\n', ' ').replace('\t', ' ') : n.getClass().getSimpleName())));
 
         applyTitle(meta.optString("name"));
         backdropImage();
