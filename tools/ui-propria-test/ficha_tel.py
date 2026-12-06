@@ -291,6 +291,7 @@ def sim_cast_phone(b, prof_key, t):
                 r.fallback()
             ctx.route(mocks.CINEMETA + "/**", h)
         ctx, st = ctx_for(b, prof, prep); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dp-play", 800)
+        pg.wait_for_selector("[data-fp=tab-sim]", timeout=8000)
         ms = pg.evaluate(TAP_SIM, "[data-fp=tab-sim]")
         check(f"{t} Semelhantes com catálogo {'que não responde' if how == 'lento' else 'a falhar'}: cartazes em {ms} ms (< 1500 ms), sem esperar pelo limite de tempo", 0 <= ms < 1500, ms)
         ctx.close()
@@ -337,6 +338,9 @@ def shot_top(b, base, prof, name, path):
             except Exception: pass
             pg.wait_for_timeout(400)
         pg.add_style_tag(content=".fp-d-sk,.fp-dm-sk{animation:none!important}")
+        try: pg.wait_for_function("document.getAnimations().filter(function(a){var t=a.effect&&a.effect.getComputedTiming();return a.playState==='running'&&t&&isFinite(t.endTime)}).length===0", timeout=5000)
+        except Exception: pass
+        pg.wait_for_timeout(300)
         if extra != "fontes": cut = pg.evaluate(CUT_JS) if extra != "erro" and name != "esqueleto" else 0
         pg.screenshot(path=path, animations="disabled")
     finally: ctx.close()
