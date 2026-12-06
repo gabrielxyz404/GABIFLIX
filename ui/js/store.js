@@ -2,7 +2,6 @@
 (function (w) {
     'use strict';
     var FP = w.FP, api = FP.api;
-    var MIN_RESUME_MS = 5000;   // menos que isto parado = ainda não começou (o episódio seguinte fica com 1 ms)
     var S = FP.store = { addons: null, lib: null, libReady: false, addonsReady: false };
 
     function iso() { return new Date().toISOString(); }

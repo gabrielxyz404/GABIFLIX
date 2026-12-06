@@ -275,11 +275,31 @@
             if (rows.length) { var dl = el('dl', 'fp-dp-dl'); rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); }); wrap.appendChild(dl); }
             return wrap;
         }
+        // avatar redondo: iniciais sempre (espaço fixo) e a foto esmaece por cima quando existe; as fotos que chegam depois entram no próprio avatar (paintName), sem refazer nada
+        function personAv(p, cls) {
+            var av = el('span', cls || 'fp-dp-av', phInitials(p.name)); av.setAttribute('data-pk', FP.people.key(p.name));
+            var u = p.photo || FP.people.cached(p.name); if (u) paintAv(av, u);
+            return av;
+        }
+        function paintAv(av, url) {
+            if (av.__u === url) return; av.__u = url;
+            var old = av.querySelector('img'); if (old) old.remove();
+            var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onload = function () { im.classList.add('is-ready'); }; im.onerror = function () { im.remove(); av.__u = ''; }; im.src = url; av.appendChild(im);
+        }
+        function paintName(name, url) {
+            var k = FP.people.key(name), l = page.querySelectorAll('[data-pk]');
+            for (var i = 0; i < l.length; i++) if (l[i].getAttribute('data-pk') === k) paintAv(l[i], url);
+        }
+        var photoAsked = false;
+        function askPhotos() {
+            if (photoAsked || !meta || !FP.people) return; photoAsked = true;
+            var names = phPeople().filter(function (p) { return !p.photo; }).map(function (p) { return p.name; });
+            if (names.length) FP.people.resolve(names, function (n, u) { if (dead) return; FP.people.hint(u); paintName(n, u); });
+        }
         function phCast(list) {
             var g = el('div', 'fp-dp-people');
             list.forEach(function (p) {
-                var it = el('div', 'fp-dp-person'), av = el('span', 'fp-dp-av', phInitials(p.name));
-                if (p.photo) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onload = function () { im.classList.add('is-ready'); }; im.onerror = function () { im.remove(); }; im.src = p.photo; av.appendChild(im); }
+                var it = el('div', 'fp-dp-person'), av = personAv(p);
                 it.appendChild(av); it.appendChild(el('span', 'fp-dp-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dp-pr', p.role)); g.appendChild(it);
             });
             return g;
@@ -291,7 +311,7 @@
                 var b = el('button', 'fp-dp-sc'); b.type = 'button'; b.setAttribute('data-fp', 'similar'); b.setAttribute('data-id', x.id); b.setAttribute('data-type', x.type); b.setAttribute('aria-label', x.name);
                 var po = el('span', 'fp-dp-poster'); po.appendChild(FP.img(x.poster, false, FP.bigPoster(x.poster))); b.appendChild(po);
                 b.appendChild(el('span', 'fp-dp-sn', x.name));
-                var mm = [x.year, x.rating ? 'IMDb ' + x.rating : ''].filter(Boolean).join(' · '); if (mm) b.appendChild(el('span', 'fp-dp-sm', mm));
+                var mm = [x.year, x.rating ? 'IMDb ' + x.rating : ''].filter(Boolean).join(' · '); b.appendChild(el('span', 'fp-dp-sm', mm || '\u00a0'));   // a linha existe sempre: o cartão não cresce quando chega a nota
                 b.addEventListener('click', function () { FP.openTitle(x); }); g.appendChild(b);
             });
             return g;
@@ -358,7 +378,6 @@
                 return;
             }
             phSig.skel = null;
-            askSimilar();
             var svcSig = where && where.length ? where.slice(0, 2).map(function (s) { return s.name + s.color; }).join('|') : (whereDone ? 'cine' : '');
             phSet('svc', svcSig, function () {
                 ph.svc.replaceChildren();
@@ -432,7 +451,7 @@
                 else { delete ph.lazy.about; if (ph.pan.about) { ph.pan.about.el.remove(); delete ph.pan.about; } }
                 if (hasSim) phPanel('sim', sim ? sim.map(function (x) { return x.id; }).join() : 'wait', function () { return phSim(sim); });
                 else { delete ph.lazy.sim; if (ph.pan.sim) { ph.pan.sim.el.remove(); delete ph.pan.sim; } }
-                if (people.length) phPanel('cast', people.map(function (p) { return p.name + p.photo + p.role; }).join('|'), function () { return phCast(people); });
+                if (people.length) phPanel('cast', people.map(function (p) { return p.name + (p.photo || '') + p.role; }).join('|'), function () { return phCast(people); });
                 else { delete ph.lazy.cast; if (ph.pan.cast) { ph.pan.cast.el.remove(); delete ph.pan.cast; } }
                 phTabs(avail);
             };
@@ -500,63 +519,39 @@
             if (ptAud) out.push('Áudio PT'); if (ptSub) out.push('Legendas PT');
             return all ? out : out.slice(0, 5);
         }
-        // "Semelhantes": candidatos do catálogo "top" do Cinemeta de CADA género do título (pedidos ao mesmo tempo, em cache), ordenados por pontuação
-        // (mesma regra da TV, ver Similar.java): géneros até 85 (55 x cobertura + 20 x Jaccard + 10 se tem todos), ano até 10 (10 x e^(-|dif|/8)),
-        // realizador/elenco em comum até 12, nota IMDb até 6, posição no catálogo até 4. Fora: o próprio título, sem capa, de outro tipo.
-        var SIM_CACHE = FP.__simCache || (FP.__simCache = {});
-        function simFetch(url) { return SIM_CACHE[url] || (SIM_CACHE[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { delete SIM_CACHE[url]; throw e; })); }
-        function simYear(m) { var r = String(m.releaseInfo || m.year || ''); return /^\d{4}/.test(r) ? +r.slice(0, 4) : 0; }
-        function simNames(m, k) { var v = m[k]; v = Array.isArray(v) ? v : (v ? [v] : []); var o = {}; v.forEach(function (x) { x = String(x).trim().toLowerCase(); if (x) o[x] = 1; }); return o; }
-        function simOverlap(a, b) { var n = 0; for (var k in a) if (b[k]) n++; return n; }
-        function similarScore(src, genres, m, hits, pos) {
-            var cg = {}; (m.genres || []).forEach(function (g) { cg[String(g).trim()] = 1; });
-            var ncg = Object.keys(cg).length, shared = 0; genres.forEach(function (g) { if (cg[g]) shared++; });
-            if (!ncg) shared = Math.min(hits, genres.length);   // sem a lista de géneros: vale o número de catálogos em que apareceu
-            var cover = genres.length ? shared / genres.length : 0, union = ncg ? genres.length + ncg - shared : genres.length, jac = union > 0 ? shared / union : 0;
-            var s = 55 * cover + 20 * jac + (shared === genres.length ? 10 : 0), y0 = simYear(src), y1 = simYear(m);
-            if (y0 && y1) s += 10 * Math.exp(-Math.abs(y0 - y1) / 8);
-            if (simOverlap(simNames(src, 'director'), simNames(m, 'director')) > 0) s += 8;
-            s += 4 * Math.min(3, simOverlap(simNames(src, 'cast'), simNames(m, 'cast'))) / 3;
-            var r = parseFloat(m.imdbRating); if (r > 0) s += 6 * Math.min(10, r) / 10;
-            return s + 4 * (1 - pos);
-        }
-        FP.similarRank = function (src, genres, catalogs, ty, max) {
-            var by = {}, order = [];
-            catalogs.forEach(function (arr) {
-                (arr || []).forEach(function (m, i) {
-                    if (!m || !m.id || !m.name || m.id === src.id || !m.poster || (m.type && m.type !== ty)) return;
-                    var c = by[m.id]; if (!c) { c = by[m.id] = { m: m, hits: 0, pos: 1, n: order.length }; order.push(c); }
-                    c.hits++; c.pos = Math.min(c.pos, i / Math.max(1, arr.length));
-                });
-            });
-            order.forEach(function (c) { c.score = similarScore(src, genres, c.m, c.hits, c.pos); });
-            order.sort(function (a, b) { return b.score - a.score || a.n - b.n; });
-            return order.slice(0, max || 14).map(function (c) { var x = c.m; return { id: x.id, type: x.type || ty, name: x.name, poster: x.poster, background: x.background, year: simYear(x) || '', rating: parseFloat(x.imdbRating) > 0 ? String(x.imdbRating) : '', score: c.score }; });
-        };
+        // "Semelhantes": ui/js/similar.js (lista local imediata + catálogos do Cinemeta com limite de tempo e cache); aqui só se pede e se mostra
+        var simH = null;
         function askSimilar() {
             if (simAsked || !meta) return;
             simAsked = true;
-            var genres = []; metaLinks('Genres').forEach(function (g) { g = String(g).trim(); if (g && genres.indexOf(g) < 0 && genres.length < 5) genres.push(g); });
-            if (!genres.length) return;
-            var ty = meta.type === 'series' ? 'series' : 'movie', src = meta;
-            Promise.all(genres.map(function (g) { return simFetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json').then(function (d) { return (d && d.metas) || []; }, function () { return null; }); })).then(function (cats) {
+            var genres = metaLinks('Genres'); if (!genres.length || !FP.similar) return;
+            simH = FP.similar.ask(meta, genres, function (list) {
                 if (dead) return;
-                if (!cats.some(function (c) { return c; })) { sim = []; if (!wide) redraw(); return; }
-                sim = FP.similarRank(src, genres, cats, ty, 14);
-                if (wide ? sim.length : true) redraw();
+                sim = list;
+                if (wide) simWide(); else redraw();
             });
         }
-        function simRow(cls) {
-            var rail = el('section', 'fp-dm-rail ' + cls); rail.setAttribute('aria-label', 'Semelhantes');
-            rail.appendChild(el('h2', 'fp-dm-h', 'SEMELHANTES'));
-            var row = el('div', 'fp-dm-row');
+        // ecrã largo: a fila muda por dentro (sem refazer a ficha, sem perder a rolagem); só se ainda não existe é que se refaz
+        function simWide() {
+            var row = holder.querySelector('.fp-dm-rail.is-simrail .fp-dm-row');
+            if (row && sim && sim.length) { fillSimRow(row); return; }
+            if (sim && sim.length) redraw();
+        }
+        function fillSimRow(row) {
+            var fr = document.createDocumentFragment();
             sim.forEach(function (x) {
                 var b = el('button', 'fp-dm-card'); b.type = 'button'; b.setAttribute('data-fp', 'similar'); b.setAttribute('data-id', x.id); b.setAttribute('data-type', x.type); b.setAttribute('aria-label', x.name);
                 b.appendChild(FP.img(FP.backdrop(x.id, 'small') || x.background || x.poster, false, x.poster));
                 b.appendChild(el('span', 'fp-dm-card-name', x.name));
                 b.addEventListener('click', function () { FP.openTitle(x); });
-                row.appendChild(b);
+                fr.appendChild(b);
             });
+            row.replaceChildren(fr);
+        }
+        function simRow(cls) {
+            var rail = el('section', 'fp-dm-rail is-simrail ' + cls); rail.setAttribute('aria-label', 'Semelhantes');
+            rail.appendChild(el('h2', 'fp-dm-h', 'SEMELHANTES'));
+            var row = el('div', 'fp-dm-row'); fillSimRow(row);
             rail.appendChild(row); return rail;
         }
         function ensureBg(m) {
@@ -591,7 +586,6 @@
                 scene.appendChild(c); box.appendChild(scene); holder.replaceChildren(box);
                 return;
             }
-            askSimilar();
             if (svc) c.appendChild(el('span', 'fp-dm-presents', svc.name.toUpperCase() + ' APRESENTA'));
             var nm = m.name || '', tl = el('h1', 'fp-dm-title' + (nm.length > 36 ? ' is-l2' : nm.length > 22 ? ' is-l1' : ''), nm); c.appendChild(tl);
             var info = el('div', 'fp-dm-meta'), bits = [];
@@ -663,7 +657,18 @@
             } else if (sim && sim.length) scene.appendChild(simRow('is-sim'));
             box.appendChild(scene);
             if (showEps && sim && sim.length) box.appendChild(simRow('is-more'));
+            var people = phPeople();
+            if (people.length) box.appendChild(castRail(people, showEps ? (sim && sim.length ? ' after-more' : ' after-eps') : ''));
             holder.replaceChildren(box);
+        }
+        function castRail(people, extra) {
+            var rail = el('section', 'fp-dm-rail is-cast' + (extra || '')); rail.setAttribute('aria-label', 'Elenco');
+            rail.appendChild(el('h2', 'fp-dm-h', 'ELENCO'));
+            var row = el('div', 'fp-dm-row fp-dm-people');
+            people.forEach(function (p) {
+                var it = el('div', 'fp-dm-person'); it.appendChild(personAv(p, 'fp-dp-av fp-dm-av')); it.appendChild(el('span', 'fp-dm-pn', p.name)); if (p.role) it.appendChild(el('span', 'fp-dm-pr', p.role)); row.appendChild(it);
+            });
+            rail.appendChild(row); return rail;
         }
 
         // Esc e o botão Voltar da app fecham a janela de fontes (antes o Voltar saía da ficha com a janela aberta)
@@ -678,6 +683,8 @@
         FP.addons.meta(type, id).then(function (m) {
             if (dead) return;
             meta = m; redraw();
+            // Semelhantes e fotos do elenco: logo que a ficha chega, em tempo livre (nunca antes do primeiro desenho)
+            if (w.requestIdleCallback) w.requestIdleCallback(function () { if (!dead) { askSimilar(); askPhotos(); } }, { timeout: 200 }); else setTimeout(function () { if (!dead) { askSimilar(); askPhotos(); } }, 30);
             // as fontes do que vai ser visto começam a chegar já (a janela abre com elas prontas)
             if (m.type === 'movie' || !(m.videos && m.videos.length > 1)) loadStreams(id);
             else { var t = targetEpisode(seriesEpisodes(m), FP.store.item(id)).v; if (t) loadStreams(t.id); }
@@ -691,7 +698,7 @@
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {
             el: page,
-            destroy: function () { dead = true; offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
+            destroy: function () { dead = true; if (simH) simH.cancel(); offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
         };
     });
 })(window);

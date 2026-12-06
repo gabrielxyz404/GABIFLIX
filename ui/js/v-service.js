@@ -4,7 +4,6 @@
     var FP = w.FP, el = FP.el;
 
     var BG = { netflix: ['#000000', '#4a0710'], disney: ['#000000', '#0a1d52'], prime: ['#000000', '#0b3b55'], hbo: ['#000000', '#2c0b4f'], appletv: ['#000000', '#2d2d31'], paramount: ['#000000', '#0a1d52'], globoplay: ['#0b2a12', '#4d3d05'], clarovideo: ['#000000', '#4f2205'], cinemateca: ['#0b0906', '#3b3020'] };
-    var CAT = { netflix: 'nfx', disney: 'dnp', prime: 'amp', hbo: 'hbm', appletv: 'atp', paramount: 'pmp', globoplay: 'gop', clarovideo: 'clv' };
     var GRAD = { globoplay: ['#f5c518', '#3ecf6b'] };
     var TABS = {
         netflix: ['Início', 'Filmes', 'Séries', 'Bombando'],

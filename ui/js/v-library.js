@@ -129,7 +129,7 @@
         // a lista da conta chega (ou muda noutro sítio): refaz sem perder a rolagem
         var off = FP.on('library', function () {
             if (!alive) return;
-            var y = grid ? grid.scrollTop : 0, hadFocus = document.activeElement && page.contains(document.activeElement);
+            var y = grid ? grid.scrollTop : 0;
             if (openMenu) return;
             bars(); centerChip(); fill(); if (grid && y) grid.scrollTop = y;
         });

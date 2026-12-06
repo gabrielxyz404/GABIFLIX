@@ -161,7 +161,7 @@
         }
         // o que o seletor de listas e o de tipos mostram
         function selects() {
-            var cats = catalogs(), curCat = rt.url ? rt.url + '|' + rt.cat : '';
+            var cats = catalogs();
             var catOpts = cats.map(function (c) { return { value: c.addon.transportUrl + '|' + c.cat.id + '|' + c.cat.type, label: String(c.cat.name || c.cat.id).toUpperCase() }; }).concat([{ value: '', label: 'Instalados' }]);
             var curVal = '', curLabel = 'Instalados';
             cats.forEach(function (c) { if (c.addon.transportUrl === rt.url && c.cat.id === rt.cat) { curVal = c.addon.transportUrl + '|' + c.cat.id + '|' + c.cat.type; curLabel = String(c.cat.name || c.cat.id).toUpperCase(); } });
@@ -229,7 +229,7 @@
             var key = secure(url);
             if (detMd && detKey === key) return;
             if (detMd) detMd.silent();
-            detKey = key; var trust = false, local = (S.addons || []).filter(function (a) { return a.transportUrl === key; })[0] || null, remoteDesc = null, state = 'loading', errMsg = '';
+            detKey = key; var trust = false, remoteDesc = null, state = 'loading', errMsg = '';
             var body = el('div', 'fp-ad-detbody');
             detMd = modal({ cls: 'fp-md-det', title: 'FramePlay Addon', body: body, onClose: function () { detMd = null; detKey = ''; if (alive && rt.addon) setAddonParam(null); }, buttons: [] });
             var md = detMd;

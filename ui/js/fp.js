@@ -17,24 +17,6 @@
         if (tm) { FP.API_BASE = tm[1] + '/api/'; FP.CINEMETA = tm[1]; if (!localStorage.getItem('fp.auth')) localStorage.setItem('fp.auth', JSON.stringify({ key: 'fake-auth-key', email: 'tester@example.com' })); }
     } catch (e) {}
 
-    // abas cortadas esmaecem (só no Mac, via CSS) e a roda do rato anda para o lado
-    FP.tabsHint = function (tabs) {
-        if (tabs.__fpHint) return;
-        tabs.__fpHint = true;
-        function upd() {
-            var more = tabs.scrollWidth > tabs.clientWidth + 2 && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2;
-            tabs.setAttribute('data-more', more ? '1' : '0');
-            tabs.setAttribute('data-less', tabs.scrollLeft > 2 ? '1' : '0');
-        }
-        tabs.addEventListener('scroll', upd, { passive: true });
-        tabs.addEventListener('wheel', function (e) {
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tabs.scrollWidth > tabs.clientWidth) { tabs.scrollLeft += e.deltaY; e.preventDefault(); }
-        }, { passive: false });
-        // acompanha a largura das abas sem ouvinte global: a janela de fontes refaz as abas a cada atualização e um ouvinte na janela guardava todas
-        upd(); setTimeout(upd, 300);
-        if (typeof ResizeObserver === 'function') new ResizeObserver(upd).observe(tabs); else window.addEventListener('resize', upd);
-    };
-
     // brilho de carregamento só enquanto o cartão está (quase) no ecrã: centenas de capas fora do ecrã a animar gastavam estilo a cada imagem
     // w = FP.visWatcher(); w.watch(no) liga/desliga a classe fp-vis; w.stop() larga tudo (ao sair da vista)
     FP.visWatcher = function () {

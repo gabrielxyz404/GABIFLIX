@@ -6,36 +6,10 @@
 @keyframes fp-d-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* imagem de cima, de ponta a ponta, passando por baixo do topo */
-.fp-d-hero {
-    position: relative;
-    margin-top: 0.6rem; /* começa abaixo do topo, sem ficar escondida atrás dele */
-    aspect-ratio: 16 / 10;
-    max-height: calc(62 * var(--vh));
-    width: 100%;
-    overflow: hidden;
-    background: #0d0d0f;
-}
+
 .fp-d-hero-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.35s ease; }
 .fp-d-hero-img.is-ready { opacity: 1; }
-.fp-d-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 55%, #000 100%);
-}
 
-.fp-d-body { padding: 0 1.1rem; margin-top: -1.6rem; position: relative; z-index: 1; }
-.fp-d-service {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-    font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif;
-    font-size: 0.95rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.25rem;
-}
 .fp-d-dot { color: rgba(255,255,255,0.4); }
 .fp-d-title {
     margin: 0;
@@ -45,18 +19,8 @@
     line-height: 1.08;
     letter-spacing: -0.01em;
 }
-.fp-d-info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.9rem;
-    margin-top: 0.6rem;
-    color: rgba(255,255,255,0.75);
-    font-size: 0.95rem;
-    font-weight: 600;
-}
+
 .fp-d-imdb b { background: #f5c518; color: #000; font-weight: 900; font-size: 0.72rem; padding: 0.08rem 0.3rem; border-radius: 0.25rem; margin-right: 0.15rem; }
-.fp-d-episode { margin-top: 0.5rem; font-weight: 700; color: rgba(255,255,255,0.9); }
 
 .fp-d-play {
     display: flex;
@@ -78,21 +42,7 @@
 .fp-d-play:active { transform: scale(0.98); }
 .fp-d-play:disabled { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.6); cursor: default; }
 .fp-d-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.fp-d-progress { height: 3px; margin-top: 0.5rem; border-radius: 2px; background: rgba(255,255,255,0.2); overflow: hidden; }
-.fp-d-progress span { display: block; height: 100%; background: #e50914; }
 
-.fp-d-desc {
-    margin: 1rem 0 0;
-    font-size: 0.98rem;
-    line-height: 1.45;
-    color: rgba(255,255,255,0.92);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    cursor: pointer;
-}
-.fp-d-desc.is-open { -webkit-line-clamp: unset; display: block; }
 .fp-d-line { margin: 0.45rem 0 0; font-size: 0.86rem; line-height: 1.35; color: rgba(255,255,255,0.55); }
 .fp-d-line span { color: rgba(255,255,255,0.4); }
 
@@ -118,15 +68,6 @@
 .fp-d-action:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 0.5rem; }
 
 /* título da seção de baixo, com a "aba" sublinhada */
-.fp-d-section { display: flex; align-items: baseline; justify-content: space-between; margin-top: 1.6rem; border-top: 1px solid rgba(255,255,255,0.12); }
-.fp-d-section-tab {
-    position: relative;
-    padding-top: 0.9rem;
-    font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-}
-.fp-d-section-tab::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; border-radius: 0 0 2px 2px; background: #fff; }
 
 /* ---------- lista de fontes e episódios originais, mais limpa ---------- */
 @media (prefers-reduced-motion: reduce) { .fp-detail, .fp-d-hero-img { animation: none; transition: none; }}
@@ -149,7 +90,6 @@
 .fp-d-choose:active { transform: scale(0.98); }
 .fp-d-choose:disabled { opacity: 0.45; cursor: default; }
 .fp-d-choose:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.fp-d-section { margin-top: 2rem; }
 
 /* ---------- episódios: a lista original dá lugar à do FramePlay ---------- */
 .fp-d-episodes { margin-top: 0.9rem; }
@@ -209,14 +149,7 @@
 .fp-d-ep.is-next .fp-d-ep-num::after { content: "  •  próximo"; font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.55); }
 
 /* esqueleto enquanto carrega */
-.fp-detail.is-loading .fp-d-body { margin-top: 0.8rem; display: flow-root; }
-.fp-d-sk { border-radius: 0.5rem; margin-top: 0.7rem; background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05)); background-size: 200% 100%; animation: fp-d-sh 1.6s ease-in-out infinite; }
-.fp-d-sk-t { height: 2.2rem; width: 60%; }
-.fp-d-sk-i { height: 1rem; width: 45%; }
-.fp-d-sk-p { height: 3.1rem; width: 100%; margin-top: 1rem; }
-.fp-d-sk-c { height: 3rem; width: 100%; }
-.fp-d-sk-d { height: 3.6rem; width: 100%; margin-top: 1rem; }
-@keyframes fp-d-sh { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
 
 /* as listas originais ficam escondidas: as fontes abrem na janela do FramePlay */
 
@@ -282,53 +215,23 @@
 .fp-sheet-warn { font-size: 0.74rem; font-weight: 600; color: #e9c46a; }
 .fp-sheet-item.is-torrent { opacity: 0.6; }
 /* seletor de fontes do celular (igual ao da TV): abas por addon + linhas com 2 selos */
-.fp-src-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.2rem 0.1rem 0.7rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.fp-src-tabs::-webkit-scrollbar { display: none; }
-.fp-src-tab {
-    flex: none; white-space: nowrap;
-    padding: 0.5rem 1rem; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.1);
-    color: rgba(255,255,255,0.75); font: inherit; font-weight: 700; cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-}
-.fp-src-tab.is-on { background: #fff; color: #000; }
-.fp-src-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.fp-src-row {
-    display: flex; flex-direction: row; align-items: center; gap: 0.55rem;
-    width: 100%; margin-bottom: 0.45rem; padding: 0.75rem 0.9rem;
-    border-radius: 0.9rem; border: 1px solid rgba(255,255,255,0.07);
-    background: rgba(255,255,255,0.05);
-    color: #fff; font: inherit; text-align: left; cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, transform 0.12s ease;
-}
-.fp-src-row:active { background: rgba(255,255,255,0.13); transform: scale(0.985); }
-.fp-src-row:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.fp-src-badge { padding: 0.3rem 0.7rem; border-radius: 0.45rem; font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
-.fp-src-badge.svc { background: #F5C518; color: #000; }
-.fp-src-badge.q { background: #1E9E4A; color: #fff; }
+
 /* formato HDR: roxo; Dolby Vision em escuro com texto dourado */
-.fp-src-badge.hdr { background: #6E3FC7; color: #fff; }
-.fp-src-badge.hdr.dv { background: #111114; color: #F5C518; box-shadow: inset 0 0 0 1px rgba(245,197,24,0.45); }
+
 /* bandeiras dos áudios: fonte TwemojiFlags (@font-face no main.css) para ficarem iguais no Windows/Mac/Android */
-.fp-src-badge.lg { background: rgba(255,255,255,0.14); color: #fff; font-family: TwemojiFlags, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 1rem; line-height: 1.2; letter-spacing: 0.05em; }
+
 .fp-cw-card { max-width: 22rem; }
 .fp-cw-remove .fp-sheet-q { color: #ff6b6b; }
 .fp-cw-cancel { align-items: center; }
 
 /* ---------- Computador / Mac: imagem grande com as informações por cima, à esquerda ---------- */
 @media (min-width: 900px) {
-    .fp-d-hero { aspect-ratio: auto; height: calc(72 * var(--vh)); max-height: none; margin-top: 0; }
-    .fp-d-hero::after {
-        background:
-            linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 38%, rgba(0,0,0,0) 65%),
-            linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 60%, #000 100%);
-    }
-    .fp-d-body { max-width: 46rem; padding: 0 3.2rem; margin-top: calc(-40 * var(--vh)); }
+
+    
     .fp-d-title { font-size: clamp(2.4rem, calc(3.6 * var(--vw)), 3.6rem); }
-    .fp-d-info { font-size: 1.05rem; }
-    .fp-d-play, .fp-d-choose, .fp-d-progress { width: 22rem; max-width: 100%; }
-    .fp-d-desc { font-size: 1.05rem; line-height: 1.5; -webkit-line-clamp: 4; }
+    
+    .fp-d-play, .fp-d-choose { width: 22rem; max-width: 100%; }
+    
     .fp-d-actions { justify-content: flex-start; gap: 2.4rem; }
     .fp-d-ep { cursor: pointer; }
     .fp-d-ep:hover { background: rgba(255,255,255,0.06); }
@@ -336,39 +239,21 @@
     .fp-d-choose:hover { background: rgba(255,255,255,0.16); }
     .fp-sheet-item:hover { background: rgba(255,255,255,0.1); }
     .fp-d-action { cursor: pointer; }}
-@media (min-width: 1500px) { .fp-d-body { margin-top: calc(-44 * var(--vh)); padding: 0 4.5rem; }}
 
 /* ---------- celular: a imagem sobe até o topo e a cápsula de cima flutua em vidro por cima dela ---------- */
 /* sem a faixa preta do cabeçalho: a barra sai do fluxo e o conteúdo começa no topo da tela */
 /* cápsula mais transparente: dá para ver a imagem por trás */
 /* imagem maior, de ponta a ponta, também por baixo da barra de estado */
-:root[data-fp-app="android"][data-fp-route="detail"] .fp-d-hero { margin-top: 0; aspect-ratio: 4 / 5; max-height: calc(64 * var(--vh)); }
+
 /* escurece um pouco o topo para a cápsula e a barra de estado continuarem legíveis */
-:root[data-fp-app="android"][data-fp-route="detail"] .fp-d-hero::after {
-    background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 55%, #000 100%);
-}
 
 /* ---------- Mac: imagem grande até o topo (por baixo da cápsula de vidro), com as informações por cima, à esquerda ---------- */
-:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-hero { margin-top: 0; height: calc(84 * var(--vh)); }
-:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-hero::after {
-    background:
-        linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 38%, rgba(0,0,0,0) 65%),
-        linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, #000 100%);
-}
-:root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-body { margin-top: calc(-46 * var(--vh)); }
-@media (min-width: 1500px) { :root[data-fp-app="mac"][data-fp-route="detail"] .fp-d-body { margin-top: calc(-50 * var(--vh)); }}
+
 /* ---------- Mac: janela de fontes com tamanho de janela, hover e esmaecer das abas ---------- */
 html[data-fp-app="mac"] .fp-sheet-card { width: min(44rem, calc(calc(100 * var(--vw)) - 6rem)); max-height: min(calc(78 * var(--vh)), 46rem); }
 html[data-fp-app="mac"] .fp-cw-card { width: min(24rem, calc(calc(100 * var(--vw)) - 6rem)); }
 html[data-fp-app="mac"] .fp-sheet-sub { max-width: 34rem; }
 html[data-fp-app="mac"] .fp-sheet-list { padding: 0.8rem 1rem 1rem; }
-html[data-fp-app="mac"] .fp-src-row:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.16); }
-html[data-fp-app="mac"] .fp-src-row:active { transform: none; }
-html[data-fp-app="mac"] .fp-src-tab { cursor: pointer; }
-html[data-fp-app="mac"] .fp-src-tab:not(.is-on):hover { background: rgba(255,255,255,0.18); color: #fff; }
-html[data-fp-app="mac"] .fp-src-tabs[data-more="1"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); }
-html[data-fp-app="mac"] .fp-src-tabs[data-less="1"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem); mask-image: linear-gradient(90deg, transparent, #000 3rem); }
-html[data-fp-app="mac"] .fp-src-tabs[data-more="1"][data-less="1"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
 
 /* ---------- navegador (sem app): a barra de cima ocupa o seu lugar e a ficha começa por baixo dela (como na app atual) ---------- */
 html[data-fp-app="web"][data-fp-route="detail"] .fp-detail-page { padding-top: 84px; }
@@ -419,7 +304,7 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm-meta .fp-d-imdb b { margin: 0 8px 0 0; padding: 2px 7px; border-radius: 5px; background: #F5C518; color: #0B0B0F; font-size: 12px; font-weight: 700; }
     .fp-dm-meta .fp-d-imdb em { font-style: normal; font-weight: 600; color: #F4F4F6; }
     .fp-dm-episode { font-size: 14px; font-weight: 700; color: #E4E4E7; }
-    .fp-dm-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .fp-dm-badges { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px; min-height: 26px; }
     .fp-dm-badges.is-empty { height: 26px; }   /* reserva o lugar enquanto as fontes chegam: o bloco não salta */
     .fp-dm-badges span { padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(11,11,15,.4); font-size: 12px; font-weight: 700; }
     .fp-dm-desc { margin: 0; max-width: 640px; font-size: 16px; line-height: 1.55; color: #D4D4DA; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
@@ -453,6 +338,15 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm-rail.is-eps { margin-bottom: -166px; }
     .fp-dm-rail.is-eps.no-chips { margin-bottom: -150px; }
     .fp-dm-rail.is-more { margin-top: 176px; padding-top: 0; padding-bottom: 64px; }
+    /* elenco (fotos da Wikipédia quando existem; senão iniciais): fila por baixo das outras, avatares de tamanho fixo (a foto esmaece por cima, nada se desloca) */
+    .fp-dm-rail.is-cast { margin-top: 110px; padding-top: 0; padding-bottom: 64px; }
+    .fp-dm-rail.is-cast.after-more { margin-top: 0; }
+    .fp-dm-rail.is-cast.after-eps { margin-top: 190px; }
+    .fp-dm-people { gap: 22px; }
+    .fp-dm-person { flex: none; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
+    .fp-dm-person .fp-dp-av { width: 88px; height: 88px; font-size: 26px; }
+    .fp-dm-pn { max-width: 100%; font-size: 12px; line-height: 15px; font-weight: 600; color: #F4F4F6; }
+    .fp-dm-pr { font-size: 11px; line-height: 14px; color: #8A8A96; }
     .fp-dm-h { margin: 0; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #8A8A96; }
     .fp-dm-row, .fp-dm-eps { display: flex; gap: 14px; overflow-x: auto; padding: 0 32px 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; overscroll-behavior-x: contain; }
     .fp-dm-row > :first-child, .fp-dm-eps > :first-child { margin-left: auto; }

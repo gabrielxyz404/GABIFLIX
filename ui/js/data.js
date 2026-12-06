@@ -1,7 +1,7 @@
 // Catálogos do FramePlay (data/*.json, gerados todo dia), sinopses em português e "em que serviços está". Atrás deste módulo para a metainformação própria entrar depois.
 (function (w) {
     'use strict';
-    var FP = w.FP, homes = {}, shards = {}, idsets = {};
+    var FP = w.FP, homes = {}, shards = {}, idsets = {}, homeObjs = {};
     function get(file) { return FP.json(FP.DATA + file + '.json?v=' + FP.dataVer); }
 
     // Início de um serviço: { top10, movie, series, genres: [{code, title, metas}], brMovie, brSeries }
@@ -10,7 +10,7 @@
             return Promise.all(['cine-cinemas', 'cine-classicos', 'cine-movie', 'cine-series'].map(function (f) { return get(f).then(function (d) { return d.metas || []; }, function () { return []; }); }))
                 .then(function (r) { return { cine: true, cinemas: r[0], classicos: r[1], movie: r[2], series: r[3] }; });
         }
-        if (!homes[svc]) { homes[svc] = get(svc + '-home'); homes[svc].catch(function () { delete homes[svc]; }); }
+        if (!homes[svc]) { homes[svc] = get(svc + '-home'); homes[svc].then(function (h) { homeObjs[svc] = h; }, function () { delete homes[svc]; }); }
         return homes[svc];
     }
     // o primeiro título em alta com imagem (destaque da Início)
@@ -33,5 +33,7 @@
             return idsets[s.id].then(function (o) { return o[id] ? s : null; });
         })).then(function (l) { return l.filter(Boolean); });
     }
-    FP.data = { home: home, trend: trend, ptDesc: ptDesc, where: where };
+    // inícios já carregados (sem pedir nada): servem de candidatos imediatos aos Semelhantes
+    function homesNow() { return Object.keys(homeObjs).map(function (k) { return homeObjs[k]; }); }
+    FP.data = { home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, where: where };
 })(window);
