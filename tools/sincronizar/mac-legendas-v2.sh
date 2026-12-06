@@ -92,13 +92,14 @@ esac
 launch "$VIDEO" "$ID" "$SUBS" "${ENVV[@]}"
 waitlog "primeiro quadro:" 150 || FAIL=1
 T0=$(date +%s)
+rm -f /tmp/gf-wid; ( sleep 3; dismiss_dialog; winid > /tmp/gf-wid ) >/dev/null 2>&1 &
 note "primeiro quadro (epoch $T0); observando $OBS s"
 case "$CEN" in
   saltos)   sleep 15; cmd "seek 600000" 1; sleep 12; cmd "seek 1200000" 1 ;;
 esac
 # a nota breve "Legendas acertadas" (foto logo que aparece; dura ~2,5 s) e o ajuste manual: nunca há indicador durante a análise
 if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
-  dismiss_dialog; WID=$(winid)   # o número da janela antes de esperar (o swift demora; a nota só dura ~2,5 s)
+  WID=$(cat /tmp/gf-wid 2>/dev/null)   # preparado em segundo plano logo depois do 1.º quadro (o swift demora ~20 s; a nota só dura ~2,5 s)
   if waitlog "nota Legendas acertadas: visível" $OBS; then
     shot "$CEN-1-nota-legendas-acertadas" 0.02; shot "$CEN-1c-nota-legendas-acertadas" 0.1; shot "$CEN-1d-nota-legendas-acertadas" 0.1; shotwin "$CEN-1b-nota-legendas-acertadas-janela" 0.05
   else
