@@ -157,7 +157,8 @@ final class SourcePicker {
         d.setContentView(root);
         if ((V & 262144) != 0) {   // experiência: janela mínima (um só botão focável)
             FrameLayout r2 = new FrameLayout(a);
-            r2.setBackgroundColor(0xFF0B0B0F);
+            r2.setBackgroundColor((V & 524288) != 0 ? 0xCC000000 : (V & 1048576) != 0 ? 0x00000000 : 0xFF0B0B0F);
+            if ((V & 1048576) != 0) d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF0B0B0F));
             TextView only = new TextView(a); only.setText("x"); only.setFocusable(true); only.setBackgroundColor(0xFF17171F);
             r2.addView(only, new FrameLayout.LayoutParams(u(300), u(100)));
             d.setContentView(r2);
