@@ -80,7 +80,7 @@ final class Similar {
         if (ga != null) for (int i = 0; i < ga.length(); i++) cg.add(ga.optString(i, "").trim());
         int shared = 0;
         for (String g : genres) if (cg.contains(g)) shared++;
-        shared = Math.max(shared, Math.min(hits, genres.size()));   // metas sem a lista de géneros: vale o número de catálogos em que apareceu
+        if (cg.isEmpty()) shared = Math.min(hits, genres.size());   // metas sem a lista de géneros: vale o número de catálogos em que apareceu
         double cover = genres.isEmpty() ? 0 : (double) shared / genres.size();
         int union = cg.isEmpty() ? genres.size() : genres.size() + cg.size() - shared;
         double jac = union <= 0 ? 0 : (double) shared / union;
