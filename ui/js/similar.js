@@ -160,7 +160,7 @@
     function compact(list) { return list.map(function (x) { return { id: x.id, type: x.type, name: x.name, poster: x.poster, year: x.year, rating: x.rating }; }); }
     var memRes = {};
     // ask(ficha, géneros, cb): cb(lista, final) 1 a 3 vezes (local, refinada, final). Devolve { cancel }.
-    function ask(src, genres, cb) {
+    function ask(src, genres, cb, gate) {
         var ty = src.type === 'series' ? 'series' : 'movie', rk = ty + ':' + src.id, dead = false, h = { cancel: function () { dead = true; } };
         function emit(l, fin) { if (!dead && cb) cb(l, fin); }
         var gens = []; genres.forEach(function (g) { g = String(g).trim(); if (g && gens.indexOf(g) < 0 && gens.length < MAX_GENRES) gens.push(g); });
@@ -194,8 +194,12 @@
         gens.forEach(function (g, i) { var c = catNow(ty, g); if (!(c && c.fresh)) pend.push(i); });
         if (!pend.length) { finish(); return h; }
         var first = pend.shift(), rest = function () { pend.forEach(one); pend = []; };
-        var t = setTimeout(rest, 1500);
-        one(first).then(function () { clearTimeout(t); rest(); });
+        // gate: quem chama pode adiar a rede (ex.: até a imagem principal chegar); a lista local já está à vista
+        (gate || function (f) { f(); })(function () {
+            if (dead) return;
+            var t = setTimeout(rest, 1500);
+            one(first).then(function () { clearTimeout(t); rest(); });
+        });
         return h;
     }
     // só aquece (ao tocar/pairar numa capa, já com a ficha): guarda tudo, não mostra nada
