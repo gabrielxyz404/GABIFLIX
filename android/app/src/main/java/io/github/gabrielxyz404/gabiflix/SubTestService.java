@@ -53,6 +53,8 @@ public class SubTestService extends Service {
     static File stateFile(Context c) { return new File(dir(c), "estado.bin"); }
     static File jsonFile(Context c) { return new File(dir(c), "resultados.json"); }
     static File summaryFile(Context c) { return new File(dir(c), "resumo.txt"); }
+    /** resumo + tabela por título (o mesmo texto do .txt descarregado) */
+    static File txtFile(Context c) { return new File(dir(c), "resultados.txt"); }
 
     static SubTestEngine.State load(Context c) {
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(stateFile(c)))) { return (SubTestEngine.State) in.readObject(); } catch (Throwable t) { return null; }
@@ -126,6 +128,7 @@ public class SubTestService extends Service {
             try {
                 Files.write(jsonFile(this).toPath(), SubTestReport.json(st).getBytes(StandardCharsets.UTF_8));
                 Files.write(summaryFile(this).toPath(), SubTestReport.summary(st).getBytes(StandardCharsets.UTF_8));
+                Files.write(txtFile(this).toPath(), SubTestReport.txt(st).getBytes(StandardCharsets.UTF_8));
             } catch (Throwable ignored) {}
             save(this, st);
             if (st.cfg.mockBase != null) {   // só nos testes automáticos (servidor falso): cópia legível pelo adb, sem run-as
@@ -133,6 +136,7 @@ public class SubTestService extends Service {
                     File x = new File(getExternalFilesDir(null), "subtest"); x.mkdirs();
                     Files.copy(jsonFile(this).toPath(), new File(x, "resultados.json").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                     Files.copy(summaryFile(this).toPath(), new File(x, "resumo.txt").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Files.copy(txtFile(this).toPath(), new File(x, "resultados.txt").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 } catch (Throwable t2) { android.util.Log.w("GabiFlixPlayer", "SubTest copia para o adb falhou: " + t2); }
                 android.util.Log.i("GabiFlixPlayer", "SubTest fim cancelado=" + st.cancelled);
             }

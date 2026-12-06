@@ -15,18 +15,30 @@ import java.util.regex.Pattern;
 final class SubTestReport {
     private SubTestReport() {}
 
-    private static final Pattern URL = Pattern.compile("(?i)(https?|ftp)://\\S+|\\b[a-z0-9.-]+\\.(com|net|org|io|tv|me|xyz|app)/\\S*");
+    private static final Pattern URL = Pattern.compile("(?i)(https?|ftp)://\\S+|\\b[a-z0-9.-]+\\.(com|net|org|io|tv|me|xyz|app|fun|dev|cc|to|co|info|ws|site|club|top)/\\S*");
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_\\-]{24,}");
-    private static final Pattern KEYVAL = Pattern.compile("(?i)(api[_-]?key|token|apikey|auth|password|senha|key|secret)\\s*[=:]\\s*\\S+");
+    private static final Pattern KEYVAL = Pattern.compile("(?i)(api[_-]?key|token|apikey|auth|password|senha|key|secret|real-?debrid|torbox|debrid)\\s*[=:]\\s*\\S+");
+    /** "?x=abc&y=def" ou "&x=abc" soltos (restos de endereços) e caminhos de manifestos de addons */
+    private static final Pattern QUERY = Pattern.compile("[?&][A-Za-z0-9_.\\-]+=\\S*");
+    private static final Pattern MANIFEST = Pattern.compile("(?i)\\S*manifest\\.json\\S*");
 
     /** tira de um texto livre tudo o que pareça endereço, chave ou token */
     static String clean(String s) {
         if (s == null) return "";
         String r = URL.matcher(s).replaceAll("[link]");
+        r = MANIFEST.matcher(r).replaceAll("[link]");
+        r = QUERY.matcher(r).replaceAll("[x]");
         r = KEYVAL.matcher(r).replaceAll("[x]");
         r = TOKEN.matcher(r).replaceAll("[x]");
         if (r.length() > 160) r = r.substring(0, 160) + "…";
         return r.replace('\n', ' ').replace('"', '\'');
+    }
+
+    /** tira também as chaves conhecidas desta sessão (ex.: a authKey), seja qual for o formato */
+    static String scrub(String text, String... secrets) {
+        String r = text == null ? "" : text;
+        if (secrets != null) for (String k : secrets) if (k != null && k.length() >= 6) r = r.replace(k, "[x]");
+        return r;
     }
 
     static String esc(String s) {
@@ -238,9 +250,51 @@ final class SubTestReport {
         return b.toString();
     }
 
+    /** nome dos ficheiros descarregados: gabiflix-teste-legendas-yyyyMMdd-HHmm + extensão */
+    static String fileName(long timeMs, String ext) {
+        return "gabiflix-teste-legendas-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmm", Locale.ROOT).format(new java.util.Date(timeMs)) + "." + ext;
+    }
+
+    private static String cell(String s, int max) {
+        String c = clean(s).replace('|', '/').replace('\t', ' ').trim();
+        return c.length() > max ? c.substring(0, max - 1) + "…" : c;
+    }
+
+    private static String pad(String s, int w) {
+        StringBuilder b = new StringBuilder(s);
+        while (b.length() < w) b.append(' ');
+        return b.toString();
+    }
+
+    /** tabela por título (uma linha por título), só com texto limpo */
+    static String table(SubTestEngine.State s) {
+        StringBuilder b = new StringBuilder("TABELA POR TÍTULO\n");
+        b.append(pad("#", 4)).append("| ").append(pad("Nome", 34)).append("| ").append(pad("Tipo", 7)).append("| ").append(pad("Catálogo", 14)).append("| ").append(pad("Leve", 12))
+                .append("| ").append(pad("Legenda", 8)).append("| ").append(pad("Áudio", 8)).append("| ").append(pad("Desloc.", 10)).append("| ").append(pad("Erro est.", 9))
+                .append("| ").append(pad("Tempo", 8)).append("| ").append(pad("Bytes", 10)).append("| Falha/nota\n");
+        for (SubTestEngine.Row r : s.rows) {
+            String off = r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)) ? String.format(Locale.ROOT, "%+d ms", Math.round(r.offsetMs)) : "–";
+            String err = r.estErrMs >= 0 && r.audioDone ? Math.round(r.estErrMs) + " ms" : "–";
+            long ms = r.lightMs + (r.audioDone ? r.audioMs : 0);
+            String why = (r.fail.isEmpty() ? "" : r.fail) + (!r.fail.isEmpty() && !r.note.isEmpty() ? "; " : "") + r.note;
+            b.append(pad(String.valueOf(r.idx + 1), 4)).append("| ").append(pad(cell(label(r.name, r.type, r.videoId.isEmpty() ? r.imdb : r.videoId), 33), 34))
+                    .append("| ").append(pad(cell("series".equals(r.type) ? "série" : "filme", 7), 7)).append("| ").append(pad(cell(r.catalog.isEmpty() ? "?" : r.catalog, 14), 14))
+                    .append("| ").append(pad(cell(r.light, 12), 12)).append("| ").append(pad(cell(r.subOrigin, 8), 8)).append("| ").append(pad(r.audioDone ? cell(r.audio, 8) : "–", 8))
+                    .append("| ").append(pad(off, 10)).append("| ").append(pad(err, 9)).append("| ").append(pad(secs(ms), 8)).append("| ").append(pad(bytes(r.lightBytes + (r.audioDone ? r.audioBytes : 0)), 10))
+                    .append("| ").append(cell(why, 80)).append('\n');
+        }
+        return b.toString();
+    }
+
+    /** ficheiro .txt completo: resumo + tabela por título (para as apps de conversa que recusam .json) */
+    static String txt(SubTestEngine.State s) {
+        return clean0(summary(s) + "\n" + table(s));
+    }
+
     /** alguma coisa que não devia estar no resultado? (para as provas) */
     static boolean hasSecrets(String text) {
         return text != null && (Pattern.compile("(?i)https?://").matcher(text).find() || Pattern.compile("[A-Za-z0-9]{32,}").matcher(text).find()
-                || Pattern.compile("(?i)(api[_-]?key|token|apikey|password)\\s*[=:]").matcher(text).find());
+                || Pattern.compile("(?i)(api[_-]?key|token|apikey|password)\\s*[=:]").matcher(text).find()
+                || Pattern.compile("[?&][A-Za-z0-9_.\\-]+=").matcher(text).find() || Pattern.compile("(?i)manifest\\.json").matcher(text).find());
     }
 }

@@ -255,23 +255,80 @@ public class SubTestActivity extends Activity {
         t.setTypeface(Typeface.MONOSPACE);
         t.setTextIsSelectable(false);
         root.addView(t);
+        Button dl = button("Descarregar resultados", v -> download());
+        root.addView(dl);
+        savedBox = new LinearLayout(this);
+        savedBox.setOrientation(LinearLayout.VERTICAL);
+        root.addView(savedBox);
         if (!tv) root.addView(button("Partilhar resultados", v -> share()));
-        else root.addView(text("(Os resultados completos ficam guardados na app: ficheiro resultados.json.)", 12, false));
+        else root.addView(text("(Também ficam guardados na app: ficheiro resultados.json.)", 12, false));
         root.addView(button("Novo teste", v -> { SubTestService.current = null; shownKey = -1; refresh(); }));
         root.addView(button("Fechar", v -> finish()));
+        dl.requestFocus();   // TV: o comando começa no botão novo
+    }
+
+    private LinearLayout savedBox;
+    private static final int REQ_STORAGE = 2;
+
+    /** texto dos ficheiros sem endereços, chaves nem a authKey desta sessão */
+    private String jsonText(SubTestEngine.State s) { return SubTestReport.scrub(SubTestReport.json(s), authKey); }
+    private String txtText(SubTestEngine.State s) { return SubTestReport.scrub(SubTestReport.txt(s), authKey); }
+
+    private void download() {
+        final SubTestEngine.State s = SubTestService.current;
+        if (s == null || savedBox == null) return;
+        if (SubTestDownload.needsLegacyPermission(this)) {   // só Android 9 ou anterior
+            try { requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE); } catch (Throwable ignored) {}
+            return;
+        }
+        savedBox.removeAllViews();
+        try {
+            final SubTestDownload.Saved sv = SubTestDownload.save(this, System.currentTimeMillis(), jsonText(s), txtText(s));
+            savedBox.addView(text("Guardado em Transferências: " + sv.txtName + "\nGuardado em Transferências: " + sv.jsonName, 14, false));
+            if (!tv) savedBox.addView(button("Abrir", v -> openTxt(sv)));
+        } catch (Throwable t) {
+            savedBox.addView(text("Não foi possível guardar em Transferências.", 14, false));
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == REQ_STORAGE && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) download();
+        else if (code == REQ_STORAGE && savedBox != null) { savedBox.removeAllViews(); savedBox.addView(text("Sem autorização para guardar em Transferências.", 14, false)); }
+    }
+
+    private void openTxt(SubTestDownload.Saved sv) {
+        try {
+            Intent v = new Intent(Intent.ACTION_VIEW);
+            v.setDataAndType(sv.txtUri, "text/plain");
+            v.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(v);
+        } catch (Throwable t) {
+            savedBox.addView(text("Não há nenhuma app para abrir o ficheiro.", 14, false));
+        }
     }
 
     private void share() {
         try {
-            File json = SubTestService.jsonFile(this), sum = SubTestService.summaryFile(this);
-            if (!json.exists() && SubTestService.current != null) {
-                try (FileOutputStream o = new FileOutputStream(json)) { o.write(SubTestReport.json(SubTestService.current).getBytes(StandardCharsets.UTF_8)); }
+            File json = SubTestService.jsonFile(this), txt = SubTestService.txtFile(this);
+            SubTestEngine.State cur = SubTestService.current;
+            if (cur != null) {   // os mesmos textos limpos do botão Descarregar
+                try (FileOutputStream o = new FileOutputStream(json)) { o.write(jsonText(cur).getBytes(StandardCharsets.UTF_8)); }
+                try (FileOutputStream o = new FileOutputStream(txt)) { o.write(txtText(cur).getBytes(StandardCharsets.UTF_8)); }
             }
-            Intent send = new Intent(Intent.ACTION_SEND);
-            send.setType("application/json");
-            send.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(this, getPackageName() + ".files", json));
+            java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+            if (json.exists()) uris.add(FileProvider.getUriForFile(this, getPackageName() + ".files", json));
+            if (txt.exists()) uris.add(FileProvider.getUriForFile(this, getPackageName() + ".files", txt));
+            Intent send = new Intent(Intent.ACTION_SEND_MULTIPLE);
+            send.setType("*/*");
+            send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
             send.putExtra(Intent.EXTRA_SUBJECT, "Teste de legendas - resultados");
-            if (sum.exists()) send.putExtra(Intent.EXTRA_TEXT, new String(java.nio.file.Files.readAllBytes(sum.toPath()), StandardCharsets.UTF_8));
+            if (cur != null) send.putExtra(Intent.EXTRA_TEXT, SubTestReport.scrub(SubTestReport.summary(cur), authKey));
+            if (!uris.isEmpty()) {
+                android.content.ClipData cd = android.content.ClipData.newRawUri("resultados", uris.get(0));
+                for (int i = 1; i < uris.size(); i++) cd.addItem(new android.content.ClipData.Item(uris.get(i)));
+                send.setClipData(cd);
+            }
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(send, "Partilhar resultados"));
         } catch (Throwable t) {

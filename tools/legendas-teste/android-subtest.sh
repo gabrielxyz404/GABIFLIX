@@ -41,6 +41,84 @@ secrets() {  # $1 ficheiro: 0 = limpo
   local n=$(grep -c -E -i "https?://|api[_-]?key|token|[A-Za-z0-9_-]{32,}" "$1" 2>/dev/null)
   echo "${n:-0}"
 }
+ui_text() {  # texto de todos os nós do ecrã (uma linha por nó), lido com o uiautomator
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -I -c '
+import sys, re, html
+x = sys.stdin.read()
+for m in re.finditer(r"text=\"([^\"]*)\"", x):
+    t = html.unescape(m.group(1))
+    if t: print(t.replace("\n", " | "))
+' 2>/dev/null
+}
+# --- "Descarregar resultados": toque (telemóvel) ou D-pad (TV), ficheiros em Transferências, sem endereços nem chaves ---
+node_xy() {  # $1 texto exato do botão: "x y" do centro, se estiver no ecrã
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -I -c '
+import sys, re, html
+alvo = sys.argv[1]
+x = sys.stdin.read()
+for m in re.finditer(r"<node [^>]*>", x):
+    n = m.group(0)
+    t = re.search(r"text=\"([^\"]*)\"", n); b = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", n)
+    if t and b and html.unescape(t.group(1)) == alvo:
+        x1, y1, x2, y2 = map(int, b.groups()); print((x1 + x2) // 2, (y1 + y2) // 2); break
+' "$1" 2>/dev/null
+}
+focused_text() {  # texto do nó com o foco
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | sed 's/<node/\n<node/g' | grep 'focused="true"' | grep -o 'text="[^"]*"' | head -1
+}
+press_button() {  # $1 texto: telemóvel toca (com rolagem), TV usa o D-pad (foco + OK)
+  local t="$1" xy
+  if [ "$P" = tv ]; then
+    for i in 1 2 3 4 5 6; do
+      focused_text | grep -q "text=\"$t\"" && { adb shell input keyevent 23; return 0; }
+      adb shell input keyevent 20; sleep 1
+    done
+    return 1
+  fi
+  for i in 1 2 3 4; do
+    xy=$(node_xy "$t")
+    [ -n "$xy" ] && { adb shell input tap $xy; return 0; }
+    adb shell input swipe 540 1800 540 600 300; sleep 1
+  done
+  return 1
+}
+prova_download() {  # $1 nome do caso
+  local name=$1 dir=$OUT/$P-$name-download
+  mkdir -p $dir
+  adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1
+  if ! press_button "Descarregar resultados"; then note "FALHA: $name: botão 'Descarregar resultados' não encontrado/focado"; FAIL=1; snap "$name-04-sem-botao"; return; fi
+  sleep 3; snap "$name-04-descarregado"
+  ui_text > $dir/ecra.txt
+  grep -q "Guardado em Transferências: gabiflix-teste-legendas-[0-9-]*\.txt" $dir/ecra.txt && grep -q "Guardado em Transferências: gabiflix-teste-legendas-[0-9-]*\.json" $dir/ecra.txt \
+    || { note "FALHA: $name: mensagem 'Guardado em Transferências: <nome>' não aparece"; FAIL=1; }
+  [ "$P" = tel ] && { grep -qx "Abrir" $dir/ecra.txt || { note "FALHA: $name: botão Abrir em falta no telemóvel"; FAIL=1; }; }
+  [ "$P" = tv ] && { grep -qx "Abrir" $dir/ecra.txt && { note "FALHA: $name: botão Abrir não devia estar na TV"; FAIL=1; }; }
+  adb shell ls -l /sdcard/Download/ | tr -d '\r' | tee $dir/ls.txt >> $OUT/passos.txt
+  adb shell content query --uri content://media/external/downloads --projection _display_name:_size 2>/dev/null | tr -d '\r' | grep gabiflix-teste > $dir/mediastore.txt
+  local TXT JSON
+  TXT=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '^gabiflix-teste-legendas-.*\.txt$' | head -1)
+  JSON=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '^gabiflix-teste-legendas-.*\.json$' | head -1)
+  if [ -z "$TXT" ] || [ -z "$JSON" ]; then note "FALHA: $name: faltam ficheiros em /sdcard/Download (txt='$TXT' json='$JSON')"; FAIL=1; return; fi
+  adb pull "/sdcard/Download/$TXT" $dir/$TXT >/dev/null 2>&1; adb pull "/sdcard/Download/$JSON" $dir/$JSON >/dev/null 2>&1
+  local S1 S2 ROWS NJ
+  S1=$(secrets $dir/$JSON); S2=$(secrets $dir/$TXT)
+  ROWS=$(grep -cE '^[0-9]+ +\| ' $dir/$TXT); NJ=$(grep -c '"imdb"' $dir/$JSON)
+  echo "$name download: $TXT $JSON segredos_json=$S1 segredos_txt=$S2 linhas_tabela=$ROWS titulos_json=$NJ mediastore=$(wc -l < $dir/mediastore.txt)" | tee -a $OUT/conferencia.txt
+  grep -q "TABELA POR TÍTULO" $dir/$TXT && grep -q "Falha/nota" $dir/$TXT || { note "FALHA: $name: .txt sem a tabela por título"; FAIL=1; }
+  [ "$ROWS" = 5 ] && [ "$NJ" = 5 ] || { note "FALHA: $name: esperava 5 títulos (tabela=$ROWS json=$NJ)"; FAIL=1; }
+  [ "$S1" = 0 ] && [ "$S2" = 0 ] || { note "FALHA: $name: ficheiros descarregados com endereços/chaves"; FAIL=1; }
+  grep -E -i "https?://|\?[a-z_]+=|manifest\.json" $dir/$TXT $dir/$JSON >/dev/null && { note "FALHA: $name: endereço ou query string nos ficheiros"; FAIL=1; }
+  head -c 3000 $dir/$TXT | tail -n 25 | tee -a $OUT/passos.txt
+  if [ "$P" = tel ]; then   # Abrir: ACTION_VIEW com URI de conteúdo (sem falhas na app)
+    adb logcat -c; press_button "Abrir"; sleep 3; snap "$name-05-abrir"
+    adb logcat -d 2>/dev/null | grep -E "FATAL EXCEPTION" | head -3 >> $OUT/passos.txt
+    adb shell dumpsys activity activities | grep -m3 -E "mResumedActivity|topResumedActivity" | tr -d '\r' | tee -a $OUT/passos.txt
+    adb shell input keyevent 4; sleep 1
+  fi
+}
 run_case() {  # $1 nome, $2 modo, $3 limite s, resto extras
   local name=$1 mode=$2 lim=$3; shift 3
   # 1) ecrã inicial (sem arranque automático)
@@ -63,6 +141,7 @@ run_case() {  # $1 nome, $2 modo, $3 limite s, resto extras
   # 4) espera pelo fim
   if wait_result $lim; then
     adb shell am start -n $PKG/.SubTestActivity >/dev/null 2>&1; sleep 4; snap "$name-03-resumo"
+    prova_download $name
     adb pull $EXT/resumo.txt $OUT/$P-$name-resumo.txt >/dev/null 2>&1; adb pull $EXT/resultados.json $OUT/$P-$name-resultados.json >/dev/null 2>&1
     if [ ! -s $OUT/$P-$name-resumo.txt ]; then note "$name: ficheiros de resultado não legíveis pelo adb (ver captura 03); fim confirmado pelo logcat"; return 0; fi
     S1=$(secrets $OUT/$P-$name-resultados.json); S2=$(secrets $OUT/$P-$name-resumo.txt)
