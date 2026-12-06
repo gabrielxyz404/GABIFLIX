@@ -100,7 +100,7 @@ esac
 if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
   dismiss_dialog; WID=$(winid)   # o número da janela antes de esperar (o swift demora; a nota só dura ~2,5 s)
   if waitlog "nota Legendas acertadas: visível" $OBS; then
-    shot "$CEN-1-nota-legendas-acertadas" 0.05; shotwin "$CEN-1b-nota-legendas-acertadas-janela" 0.05
+    shot "$CEN-1-nota-legendas-acertadas" 0.02; shot "$CEN-1c-nota-legendas-acertadas" 0.1; shot "$CEN-1d-nota-legendas-acertadas" 0.1; shotwin "$CEN-1b-nota-legendas-acertadas-janela" 0.05
   else
     shot "$CEN-1-sem-nota" 0.3
   fi
