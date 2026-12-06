@@ -34,6 +34,9 @@ waitlog() {  # $1 = padrão (egrep), $2 = segundos
 sw_vers > "$OUT/aparelho.txt"; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize >> "$OUT/aparelho.txt" 2>&1
 rm -f ~/Library/Logs/DiagnosticReports/FramePlay* 2>/dev/null
 
+# tira o diálogo "Allow Python to find devices on local networks" do runner (se existir e se o runner deixar), para não aparecer nas fotos
+dismiss_dialog() { osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' >/dev/null 2>&1 || osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to key code 36' >/dev/null 2>&1 || true; }
+
 launch() {  # $1 = vídeo (nome no servidor), $2 = id (- = sem addon), $3 = lista de legendas separadas por vírgula ("" = nenhuma), resto = variáveis de ambiente
   local video=$1 id=$2 list=$3; shift 3
   pkill -x FramePlay 2>/dev/null; sleep 2
@@ -95,9 +98,9 @@ case "$CEN" in
 esac
 # a nota breve "Legendas acertadas" (foto logo que aparece; dura ~2,5 s) e o ajuste manual: nunca há indicador durante a análise
 if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
-  WID=$(winid)   # o número da janela antes de esperar (o swift demora; a nota só dura ~2,5 s)
+  dismiss_dialog; WID=$(winid)   # o número da janela antes de esperar (o swift demora; a nota só dura ~2,5 s)
   if waitlog "nota Legendas acertadas: visível" $OBS; then
-    shotwin "$CEN-1b-nota-legendas-acertadas-janela" 0.05; shot "$CEN-1-nota-legendas-acertadas" 0.05
+    shot "$CEN-1-nota-legendas-acertadas" 0.05; shotwin "$CEN-1b-nota-legendas-acertadas-janela" 0.05
   else
     shot "$CEN-1-sem-nota" 0.3
   fi
