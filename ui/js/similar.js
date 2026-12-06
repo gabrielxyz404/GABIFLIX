@@ -71,7 +71,7 @@
             waitQ.push(function () {
                 var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); fin(null); }, REQ_MS), over = false;
                 function fin(v) { if (over) return; over = true; mark('cat-' + g + (v ? '-ok' : '-falhou')); clearTimeout(to); active--; delete inflight[k]; if (v) { var e = { t: Date.now(), v: v }; memCat[k] = e; cats.put(k, e); } resolve(v); pump(); }
-                var opt = { credentials: 'omit', priority: 'low' }; if (ctl) opt.signal = ctl.signal;
+                var opt = { credentials: 'omit' }; if (ctl) opt.signal = ctl.signal;
                 fetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json', opt)
                     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
                     .then(function (d) { fin(((d && d.metas) || []).map(slim)); }, function () { fin(null); });
@@ -134,10 +134,10 @@
         poolSig = homes.length; return poolMem = out;
     }
     var poolAsk = null;
-    // sem nada à mão (abertura direta): traz 3 inícios pequenos (comprimidos ~15 kB cada), com prioridade baixa
+    // sem nada à mão (abertura direta): traz 2 inícios (comprimidos ~15 kB cada)
     function ensurePool() {
         if (poolNow().length >= 80) return Promise.resolve();
-        if (!poolAsk) poolAsk = Promise.all(['netflix', 'prime', 'disney'].map(function (s) { return FP.data.home(s).catch(function () {}); })).then(function () {}, function () {});
+        if (!poolAsk) poolAsk = Promise.all(['netflix', 'prime'].map(function (s) { return FP.data.home(s).catch(function () {}); })).then(function () {}, function () {});
         return poolAsk;
     }
     function quick(src, genres, ty) {
