@@ -96,6 +96,45 @@ final class SubTestReport {
         return "Teste de legendas: " + Math.min(s.next, n) + "/" + n + " · " + data;
     }
 
+    /** nome do título para mostrar; séries com SxEy (do código imdb:S:E) */
+    static String label(String name, String type, String videoId) {
+        String id = videoId == null ? "" : videoId;
+        String[] p = id.split(":");
+        String n = name == null || name.isEmpty() ? (p.length > 0 ? p[0] : "") : name;
+        if ("series".equals(type) && p.length >= 3) n += " S" + p[1] + "E" + p[2];
+        return n;
+    }
+
+    /** "áudio janela 2/3" -> "áudio (janela 2/3)"; os outros passos ficam como estão */
+    static String stepText(String step) {
+        if (step != null && step.startsWith("áudio janela ")) return "áudio (" + step.substring("áudio ".length()) + ")";
+        return step == null ? "" : step;
+    }
+
+    /** "A medir: Gigantes de Aço · áudio (janela 2/3)" (ou só o passo, se ainda não há título) */
+    static String nowLine(SubTestEngine.State s) {
+        String t = s.curTitle == null ? "" : s.curTitle, p = stepText(s.curStep);
+        if (t.isEmpty() && p.isEmpty()) return "";
+        if (t.isEmpty()) return Character.toUpperCase(p.charAt(0)) + p.substring(1) + "…";
+        return "A medir: " + t + (p.isEmpty() ? "" : " · " + p);
+    }
+
+    /** 45 s · 12 min 03 s · 1 h 05 min */
+    static String dur(long ms) {
+        long s = Math.max(0, ms / 1000);
+        if (s < 60) return s + " s";
+        if (s < 3600) return (s / 60) + " min " + String.format(Locale.ROOT, "%02d", s % 60) + " s";
+        return (s / 3600) + " h " + String.format(Locale.ROOT, "%02d", (s % 3600) / 60) + " min";
+    }
+
+    /** "Tempo: 12 min 03 s · falta cerca de 1 h 05 min" (a estimativa só depois do 1.º título acabado) */
+    static String timeLine(SubTestEngine.State s) {
+        String t = "Tempo: " + dur(s.elapsedMs);
+        if (s.finished) return t;
+        if (s.etaMs < 0) return t + " · estimativa depois do 1.º título";
+        return t + " · falta cerca de " + dur(s.etaMs < 60_000 ? s.etaMs : Math.round(s.etaMs / 60_000.0) * 60_000L);
+    }
+
     /** resumo legível (PT-PT), sem segredos */
     static String summary(SubTestEngine.State s) {
         StringBuilder b = new StringBuilder();

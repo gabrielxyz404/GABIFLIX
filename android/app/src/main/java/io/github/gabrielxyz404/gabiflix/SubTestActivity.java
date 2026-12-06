@@ -162,6 +162,9 @@ public class SubTestActivity extends Activity {
 
     private String runningText(SubTestEngine.State s) {
         StringBuilder b = new StringBuilder(SubTestReport.statusLine(s));
+        String now = SubTestReport.nowLine(s);
+        b.append('\n').append(s.pausedReason.isEmpty() ? (now.isEmpty() ? "A preparar…" : now) : "A medir: em pausa");
+        b.append('\n').append(SubTestReport.timeLine(s));
         b.append("\nModo: ").append(SubTestReport.modeName(s.cfg)).append(" · limite: ").append(SubTestReport.limitName(s.cfg.limitBytes));
         b.append("\nFase leve: ").append(SubTestReport.bytes(s.bytesLight)).append(" · áudio: ").append(SubTestReport.bytes(s.bytesAudio));
         if (!s.pausedReason.isEmpty()) b.append("\nEm pausa: ").append(s.pausedReason).append(" (retoma sozinho)");

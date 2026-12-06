@@ -47,6 +47,7 @@ public class SubTestService extends Service {
     private Thread worker;
     private SubTestMeasure measure;
     private long lastNotif;
+    private volatile boolean ended;
 
     static File dir(Context c) { File d = new File(c.getFilesDir(), "subtest"); d.mkdirs(); return d; }
     static File stateFile(Context c) { return new File(dir(c), "estado.bin"); }
@@ -116,9 +117,9 @@ public class SubTestService extends Service {
             SubTestEngine e = new SubTestEngine(st, measure, new AndroidEnv(this), s -> {
                 save(this, s);
                 wakeFor(s.pausedReason.isEmpty() && !s.finished);
-                long now = System.currentTimeMillis();
-                if (now - lastNotif > 1500 || s.finished) { lastNotif = now; notify(notification(text(s), true)); }
+                maybeNotify(s);
             });
+            e.onTick(this::maybeNotify);   // a cada segundo, mesmo no meio de um título longo (só a notificação; guardar o estado fica para o fim de cada título)
             engine = e;
             e.run();
             // resultados
@@ -136,6 +137,7 @@ public class SubTestService extends Service {
                 android.util.Log.i("GabiFlixPlayer", "SubTest fim cancelado=" + st.cancelled);
             }
             if (measure != null) { measure.clearCache(); }
+            ended = true;
             notify(notification("Teste de legendas concluído · " + SubTestReport.bytes(st.bytesLight + st.bytesAudio), false));
         } catch (Throwable t) {
             st.finished = true;
@@ -152,10 +154,28 @@ public class SubTestService extends Service {
         }
     }
 
+    /** no máximo uma atualização por segundo, nunca depois do fim */
+    private synchronized void maybeNotify(SubTestEngine.State s) {
+        long now = System.currentTimeMillis();
+        if (ended || s.finished || now - lastNotif < 1000) return;
+        lastNotif = now;
+        notify(notification(text(s), true, big(s)));
+    }
+
+    /** a linha curta: "Teste de legendas: 3/300 · 1,2 GB · Gigantes de Aço · áudio (janela 2/3)" */
     private static String text(SubTestEngine.State s) {
         String t = SubTestReport.statusLine(s);
-        if (!s.pausedReason.isEmpty()) t += " · em pausa (" + s.pausedReason + ")";
+        if (!s.pausedReason.isEmpty()) return t + " · em pausa (" + s.pausedReason + ")";
+        String t2 = s.curTitle == null ? "" : s.curTitle, p = SubTestReport.stepText(s.curStep);
+        if (!t2.isEmpty()) t += " · " + t2 + (p.isEmpty() ? "" : " · " + p);
+        else if (!p.isEmpty()) t += " · " + p;
         return t;
+    }
+
+    /** o texto completo (ao expandir a notificação): linha "A medir" e tempo/estimativa */
+    private static String big(SubTestEngine.State s) {
+        String now = SubTestReport.nowLine(s);
+        return SubTestReport.statusLine(s) + (now.isEmpty() ? "" : "\n" + now) + "\n" + SubTestReport.timeLine(s);
     }
 
     private void notify(Notification n) {
@@ -189,12 +209,15 @@ public class SubTestService extends Service {
         } catch (Throwable ignored) {}
     }
 
-    private Notification notification(String text, boolean ongoing) {
+    private Notification notification(String text, boolean ongoing) { return notification(text, ongoing, null); }
+
+    private Notification notification(String text, boolean ongoing, String bigText) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null)
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Teste de legendas", NotificationManager.IMPORTANCE_LOW));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("FramePlay").setContentText(text).setOngoing(ongoing).setOnlyAlertOnce(true);
+        if (bigText != null) b.setStyle(new Notification.BigTextStyle().bigText(bigText));
         int fl = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT : PendingIntent.FLAG_UPDATE_CURRENT;
         b.setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, SubTestActivity.class), fl));
         if (ongoing) b.addAction(new Notification.Action.Builder(null, "Cancelar", PendingIntent.getService(this, 1, new Intent(this, SubTestService.class).setAction(ACTION_CANCEL), fl)).build());

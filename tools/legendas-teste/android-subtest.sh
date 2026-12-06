@@ -87,6 +87,62 @@ if wait_result 240; then
   grep -q "cancelado" $OUT/$P-cancelado-resumo.txt || { note "FALHA: resumo do cancelamento"; FAIL=1; }
   sleep 2; snap "cancelado-resumo"
 else note "FALHA: cancelamento sem resultados"; FAIL=1; fi
+# PROGRESSO AO VIVO: com o servidor de vídeo LENTO (o áudio demora), o ecrã tem de mostrar, ANTES de o 1.º título acabar, MB de áudio diferentes de zero
+# a crescer, a linha "A medir: <título> · <passo>" e o tempo; a notificação traz o título. Na TV, o comando (D-pad) continua a chegar aos botões.
+ui_text() {  # texto de todos os nós do ecrã (uma linha por nó), lido com o uiautomator
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -I -c '
+import sys, re, html
+x = sys.stdin.read()
+for m in re.finditer(r"text=\"([^\"]*)\"", x):
+    t = html.unescape(m.group(1))
+    if t: print(t.replace("\n", " | "))
+' 2>/dev/null
+}
+audio_mb() {  # "áudio: 12,3 MB" -> 12.3 (GB -> *1024); vazio se não há
+  python3 -I -c '
+import sys, re
+m = re.search(r"áudio: ([0-9]+(?:,[0-9]+)?) (MB|GB)", sys.stdin.read())
+print("" if not m else float(m.group(1).replace(",", ".")) * (1024 if m.group(2) == "GB" else 1))
+'
+}
+note "progresso: servidor de vídeo lento"
+pkill -f "audio-integra/server.py" >/dev/null 2>&1; sleep 1
+THROTTLE_KBPS=${PROG_KBPS:-250} THROTTLE_FROM_BYTES=1000000 nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server2.out 2>&1 &
+sleep 2
+start complete --es gfAutoStart 1 --es gfLimitGb -1
+PROG_OK=0; MB1=""
+for i in $(seq 1 60); do
+  sleep 2
+  T=$(ui_text)
+  echo "$T" | grep -q "Teste de legendas: 0/" || continue          # só vale antes de o 1.º título acabar
+  MB1=$(echo "$T" | audio_mb)
+  if [ -n "$MB1" ] && python3 -I -c "import sys; sys.exit(0 if float('$MB1') > 0 else 1)" && echo "$T" | grep -q "A medir: .\+ · " && echo "$T" | grep -q "Tempo: "; then PROG_OK=1; break; fi
+done
+snap "progresso-01-a-medir"
+echo "$T" > $OUT/$P-progresso-ecra.txt
+note "progresso: ecrã (antes do 1.º título): $(echo "$T" | head -8 | tr '\n' '~')"
+if [ "$PROG_OK" = 1 ]; then
+  sleep 8
+  T2=$(ui_text); MB2=$(echo "$T2" | audio_mb)
+  note "progresso: áudio $MB1 MB -> $MB2 MB"
+  # cresce ao vivo (ou o título já acabou: então o contador só pode ter subido)
+  python3 -I -c "import sys; sys.exit(0 if float('${MB2:-0}') > float('$MB1') else 1)" || { note "FALHA: o contador de áudio não cresceu ao vivo ($MB1 -> $MB2)"; FAIL=1; }
+  snap "progresso-02-a-crescer"
+  N=$(notif); echo "progresso notificacao=\"$N\"" >> $OUT/conferencia.txt
+  echo "$N" | grep -q "teste" || note "AVISO: notificação sem o nome do título: $N"
+  echo "progresso_ecra mb_antes_do_1_titulo=$MB1 mb_depois=$MB2" >> $OUT/conferencia.txt
+  if [ "$P" = tv ]; then
+    adb shell input keyevent 20; sleep 1; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    if adb exec-out cat /sdcard/ui.xml | sed 's/<node/\n<node/g' | grep 'focused="true"' | grep -q 'text="Cancelar\|text="Fechar'; then
+      echo "progresso_tv_dpad=ok" | tee -a $OUT/conferencia.txt
+    else note "FALHA: D-pad não chegou aos botões do ecrã de progresso"; FAIL=1; fi
+    snap "progresso-03-dpad"
+  fi
+else
+  note "FALHA: sem MB de áudio, título e tempo no ecrã antes do 1.º título acabar"; FAIL=1
+fi
+adb shell am start -n $PKG/.SubTestActivity --es gfCancel 1 >/dev/null 2>&1; sleep 5
 adb logcat -d -s GabiFlixPlayer AndroidRuntime 2>/dev/null | grep -E "FATAL|SubTest" | head -20 >> $OUT/passos.txt
 echo "falha=$FAIL" | tee -a $OUT/conferencia.txt
 exit 0
