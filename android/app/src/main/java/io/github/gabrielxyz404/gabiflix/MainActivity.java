@@ -365,8 +365,11 @@ public class MainActivity extends Activity {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
             if (cm == null) return;
             if (on && netCb == null) {
+                final long armedAt = android.os.SystemClock.elapsedRealtime();
                 netCb = new ConnectivityManager.NetworkCallback() {
                     @Override public void onAvailable(Network network) {
+                        // ao registar, o sistema chama logo onAvailable se já há rede (não é "a rede voltou"): essa chamada inicial não conta
+                        if (android.os.SystemClock.elapsedRealtime() - armedAt < 400) return;
                         // dá um instante à rede para assentar (DNS) e tenta
                         uiH.postDelayed(() -> retryLoad("rede de volta"), 700);
                     }
