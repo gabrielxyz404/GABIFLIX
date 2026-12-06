@@ -155,6 +155,13 @@ final class SourcePicker {
         gl.topMargin = u(246);
         root.addView(groupsRv, gl);
         d.setContentView(root);
+        if ((V & 262144) != 0) {   // experiência: janela mínima (um só botão focável)
+            FrameLayout r2 = new FrameLayout(a);
+            r2.setBackgroundColor(0xFF0B0B0F);
+            TextView only = new TextView(a); only.setText("x"); only.setFocusable(true); only.setBackgroundColor(0xFF17171F);
+            r2.addView(only, new FrameLayout.LayoutParams(u(300), u(100)));
+            d.setContentView(r2);
+        }
 
         // cima da primeira fila -> botão; baixo do botão -> primeira fila (o resto é a procura de foco normal)
         d.setOnKeyListener((dlg, code, ev) -> {
