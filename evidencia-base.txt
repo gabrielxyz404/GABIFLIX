@@ -1,0 +1,28 @@
+=== antes de abrir semelhantes-rapido (t=5s)
+Tasks: 280 total,   1 running, 279 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2823044K used,  1193480K free,   248432K buffers
+ Swap:  3012388K total,    56832K used,  2955556K free,  1652228K cached
+200%cpu   0%user   0%nice   4%sys 192%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  508 system       18  -2  15G 332M 234M S  4.0   8.4   0:13.84 system_server
+ 4304 root         20   0  10G 5.1M 4.3M R  0.0   0.1   0:00.01 top -n 1 -b -m 8
+ 4254 artd         20   0  10G  11M 8.7M S  0.0   0.2   0:00.02 artd
+ 2292 root         20   0  10G 4.6M 3.8M S  0.0   0.1   0:00.00 abb
+ 2251 root         20   0  10G  10M 5.5M S  0.0   0.2   0:00.60 adbd --root_seclabel=u:r:su:s0
+ 2118 u0_a59       20   0  13G  97M  51M S  0.0   2.4   0:00.07 com.android.statementservice
+ 2099 shell        20   0  13G  89M  42M S  0.0   2.2   0:00.02 com.android.shell
+ 2072 u0_a119      20   0  13G 104M  58M S  0.0   2.6   0:00.09 com.android.rkpdapp
+
+anr: 
+
+ivity)/@0x270a5a6 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-06 22:16:54.211   508   525 V WindowManager:     info={id=33 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{fa480ca u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x88d4b6e sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{856dc0d u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x6f262e9 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-06 22:16:54.297   805   842 W Looper  : Slow delivery took 85ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@38db0e0 m=0
+12-06 22:16:54.502   508  1643 D CoreBackPreview: Window{8c6b07a u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback null
+12-06 22:16:54.503   508  1643 W InputManager-JNI: Input channel object '8c6b07a io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+12-06 22:16:59.636   508   531 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-06 22:16:59.636   508   531 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-06 22:16:59.636   508   531 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-06 22:16:59.636   508   531 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-06 22:16:59.636   508   531 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+

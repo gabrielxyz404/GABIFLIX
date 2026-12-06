@@ -1,0 +1,1254 @@
+{
+ "rotulo": "depois",
+ "verificacoes": [
+  {
+   "nome": "filme-progresso: foco inicial no Continuar com minutos que faltam",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: \"NETFLIX APRESENTA\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: título, ano, duração, géneros, IMDb e nota",
+   "ok": true,
+   "extra": "['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']"
+  },
+  {
+   "nome": "filme-progresso: sinopse e elenco (3 nomes em círculos, sem o 4.o)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes",
+   "ok": true,
+   "extra": "['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina "
+  },
+  {
+   "nome": "filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: dica Semelhantes visível",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-progresso: fila Semelhantes sem o próprio título, sem capa, ordenada por semelhança (todos os géneros primeiro)",
+   "ok": true,
+   "extra": "  2420 I GFFICHA : elenco sem foto: Rodrigo Santoro\n         1796592793.963  2420  2420 I GFFICHA : elenco foto: Alan Ritchson\n         1796592794.043  2420  2420 I GFFICHA : elenco foto: Owen Wilson\n"
+  },
+  {
+   "nome": "filme-progresso: direita -> Mais Tarde",
+   "ok": true,
+   "extra": "Mais Tarde"
+  },
+  {
+   "nome": "filme-progresso: direita -> Trailer",
+   "ok": true,
+   "extra": "Trailer"
+  },
+  {
+   "nome": "filme-progresso: direita -> Visto",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-progresso: direita no fim da faixa: o foco fica",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-progresso: esquerda x3 volta ao Continuar",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: cima na faixa: o foco fica",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida)",
+   "ok": true,
+   "extra": "(96, 665, 322, 1005)"
+  },
+  {
+   "nome": "filme-progresso: direita percorre a fila Semelhantes",
+   "ok": true,
+   "extra": "(96, 336, 576)"
+  },
+  {
+   "nome": "filme-progresso: baixo na última fila: o foco fica",
+   "ok": true,
+   "extra": "(96, 665, 322, 1005)"
+  },
+  {
+   "nome": "filme-progresso: cima volta à faixa, no Continuar",
+   "ok": true,
+   "extra": "Continuar · 37 min"
+  },
+  {
+   "nome": "filme-progresso: Voltar na segunda página fecha-a (continua na ficha)",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Continuar · 37 min"
+  },
+  {
+   "nome": "trailer-abre: OK no Trailer abre o TvTrailerActivity",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvTrailerActivity"
+  },
+  {
+   "nome": "trailer-abre: Voltar do trailer regressa à ficha com o foco no Trailer",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Trailer"
+  },
+  {
+   "nome": "filme-sem-progresso: foco inicial em \"Ver\" (sem progresso)",
+   "ok": true,
+   "extra": "Ver"
+  },
+  {
+   "nome": "filme-sem-progresso: sem serviço: \"APRESENTA\" omitido",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "nome": "filme-sem-progresso: sem fontes com 4K/HDR/5.1: sem etiquetas",
+   "ok": true,
+   "extra": "['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização cri"
+  },
+  {
+   "nome": "filme-sem-progresso: Semelhantes: só o que partilha género (Drama/Romance), mais parecido primeiro",
+   "ok": true,
+   "extra": "881.819  3514  3514 I GFFICHA : semelhantes n=2 ids=tt1000105,tt1000001\n         1796592881.824  3514  3514 I GFFICHA : semelhantes n=2 ids=tt1000105,tt1000001\n"
+  },
+  {
+   "nome": "filme-sem-progresso: duração 2h 1min e géneros",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "filme-sem-progresso: Mais Tarde grava na conta (removed=false)",
+   "ok": true,
+   "extra": "tt1000002"
+  },
+  {
+   "nome": "filme-sem-progresso: o botão passa a \"Na lista\"",
+   "ok": true,
+   "extra": "Na lista"
+  },
+  {
+   "nome": "filme-sem-progresso: Visto grava na conta (filme visto, sem tempo parado)",
+   "ok": true,
+   "extra": "{'lastWatched': '2026-12-06T21:34:59.916Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 1, 'flaggedWatched': 1, 'duration': 7260000, 'video_id': 'tt1000002'"
+  },
+  {
+   "nome": "filme-sem-progresso: o botão passa a \"Visto\" (texto sem ✓)",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "filme-sem-progresso: visto: exatamente um ✓ verde (focado)",
+   "ok": true,
+   "extra": "54"
+  },
+  {
+   "nome": "filme-sem-progresso: visto: exatamente um ✓ verde (sem foco)",
+   "ok": true,
+   "extra": "54"
+  },
+  {
+   "nome": "filme-sem-progresso: visto: o texto \"Visto\" aparece uma só vez, sem ✓",
+   "ok": true,
+   "extra": "['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização cri"
+  },
+  {
+   "nome": "filme-sem-progresso: Visto outra vez desmarca (por ver)",
+   "ok": true,
+   "extra": "{'lastWatched': '2026-12-06T21:34:59.916Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 0, 'flaggedWatched': 0, 'duration': 7260000, 'video_id': 'tt1000002'"
+  },
+  {
+   "nome": "filme-sem-progresso: por ver: nenhum ✓ nem ícone (focado)",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "nome": "filme-sem-progresso: por ver: nenhum ✓ (sem foco)",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "nome": "fontes: cabeçalho \"ESCOLHER FONTE\", título e botão \"Tocar a melhor\"",
+   "ok": true,
+   "extra": "['ESCOLHER FONTE', 'Runner', '2026 · 1h 38min', 'Tocar a melhor', '4K', '3 fontes', 'Real-Debrid', 'Torrentio']"
+  },
+  {
+   "nome": "fontes: chegada parcial: Torrentio e TorrentsDB já (sem Comet), grupos 4K, 1080p e 720p",
+   "ok": true,
+   "extra": "['ESCOLHER FONTE', 'Runner', '2026 · 1h 38min', 'Tocar a melhor', '4K', '3 fontes', 'Real-Debrid', 'Torrentio', '⚡ Imediato', 'DV + HDR10 · Atmos 5.1', 'WEB-DL x265 · 18,4 GB · PT', 'TorBox', 'Torrent"
+  },
+  {
+   "nome": "fontes: selos Real-Debrid e TorBox (cada fonte o seu)",
+   "ok": true,
+   "extra": "['Real-Debrid', 'TorBox', 'TorBox', 'TorBox', 'Real-Debrid', 'TorBox', 'Real-Debrid']"
+  },
+  {
+   "nome": "fontes: estados \"⚡ Imediato\" e \"A preparar\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "fontes: traços principais (HDR/Dolby Vision, Atmos 5.1) e origem + tamanho",
+   "ok": true,
+   "extra": "['2026 · 1h 38min', 'DV + HDR10 · Atmos 5.1', 'WEB-DL x265 · 18,4 GB · PT', 'HDR · 5.1', 'BluRay · 14,2 GB', 'DV + HDR · Atmos 7.1', 'REMUX · 52,8 GB', 'BluRay · 8,7 GB']"
+  },
+  {
+   "nome": "fontes: foco inicial no 1.o cartão 4K (a melhor fonte de 4K)",
+   "ok": true,
+   "extra": "Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT"
+  },
+  {
+   "nome": "fontes: grupos com contagem (\"3 fontes\" em 4K)",
+   "ok": true,
+   "extra": "['3 fontes', '2 fontes', '2 fontes']"
+  },
+  {
+   "nome": "fontes: o Comet chegou aos grupos (Comet aparece e \"Outras\" para a de 480p)",
+   "ok": true,
+   "extra": "['ESCOLHER FONTE', 'Runner', '2026 · 1h 38min', 'Tocar a melhor', '4K', '4 fontes', 'Real-Debrid', 'Torrentio', '⚡ Imediato', 'DV + HDR10 · Atmos 5.1', 'WEB-DL x265 · 18,4 GB · PT', 'TorBox', 'Torrent"
+  },
+  {
+   "nome": "fontes: o foco NÃO saltou com a chegada tardia (mesmo cartão focado)",
+   "ok": true,
+   "extra": "('Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT', 'Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT')"
+  },
+  {
+   "nome": "fontes: cima da 1.a fila -> \"Tocar a melhor\"",
+   "ok": true,
+   "extra": "Tocar a melhor"
+  },
+  {
+   "nome": "fontes: baixo do botão -> primeiro cartão",
+   "ok": true,
+   "extra": "Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT"
+  },
+  {
+   "nome": "fontes: direita dentro da fila 4K",
+   "ok": true,
+   "extra": "TorBox | TorrentsDB | ⚡ Imediato | HDR · 5.1 | BluRay · 14,2 GB"
+  },
+  {
+   "nome": "fontes: baixo vai à fila 1080p",
+   "ok": true,
+   "extra": "(300, 556)"
+  },
+  {
+   "nome": "fontes: baixo vai à fila 720p (a vista rola e o cartão fica visível)",
+   "ok": true,
+   "extra": "(556, 812)"
+  },
+  {
+   "nome": "fontes: baixo vai à fila \"Outras\"",
+   "ok": true,
+   "extra": "(812, 828, 'Real-Debrid | Comet | ⚡ Imediato | Sem detalhes | DVDRip · 700 MB')"
+  },
+  {
+   "nome": "fontes: Voltar fecha a janela e regressa à ficha",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity"
+  },
+  {
+   "nome": "serie: Continuar com episódio e minutos que faltam",
+   "ok": true,
+   "extra": "Continuar · T1 E3 · 35 min"
+  },
+  {
+   "nome": "serie: \"DISNEY+ APRESENTA\", série 2022–2024",
+   "ok": true,
+   "extra": "['DISNEY+ APRESENTA', 'Série Teste', '2022–2024  ·  45 min  ·  Drama, Crime  ·', 'IMDb', '8.4', '5.1']"
+  },
+  {
+   "nome": "serie: dica \"Episódios\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "serie: Semelhantes da série: Drama+Crime primeiro",
+   "ok": true,
+   "extra": "8,tt1000207\n         1796592977.364  4370  4370 I GFFICHA : elenco foto: Alan Ritchson\n         1796592977.364  4370  4370 I GFFICHA : elenco foto: Owen Wilson\n"
+  },
+  {
+   "nome": "serie: baixo mostra temporadas + episódios, foco no episódio onde parou",
+   "ok": true,
+   "extra": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: direita -> episódio seguinte",
+   "ok": true,
+   "extra": "4.  Episódio 4 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: esquerda -> episódio anterior",
+   "ok": true,
+   "extra": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: baixo dos episódios -> Semelhantes (fila por baixo)",
+   "ok": true,
+   "extra": "((833, 273, 1193, 581), (96, 665, 322, 1005))"
+  },
+  {
+   "nome": "serie: cima de Semelhantes -> episódios",
+   "ok": true,
+   "extra": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: cima dos episódios -> temporada",
+   "ok": true,
+   "extra": "Temporada 1"
+  },
+  {
+   "nome": "serie: temporada 2 mostra os episódios dela",
+   "ok": true,
+   "extra": "Temporada 2"
+  },
+  {
+   "nome": "serie: baixo da temporada -> episódios",
+   "ok": true,
+   "extra": "1.  Episódio 1 da T2 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila."
+  },
+  {
+   "nome": "serie: cima das temporadas volta à faixa",
+   "ok": true,
+   "extra": "Continuar · T1 E3 · 35 min"
+  },
+  {
+   "nome": "serie: Visto marca o episódio 3 e passa ao 4",
+   "ok": true,
+   "extra": "{'timeOffset': 1, 'duration': 0, 'lastWatched': '2026-12-06T21:37:11.173Z', 'video_id': 'tt1000007:1:4', 'timesWatched': 1, 'flaggedWatched': 0, 'timeWatched': 2100000, 'overallTimeWatched': 2100000, "
+  },
+  {
+   "nome": "serie: o botão principal passa a \"Ver · T1 E4\"",
+   "ok": true,
+   "extra": "['Ver · T1 E4']"
+  },
+  {
+   "nome": "sem-trailer: o botão Trailer não existe",
+   "ok": true,
+   "extra": "['PRIME VIDEO APRESENTA', 'Filme Sem Trailer', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de se"
+  },
+  {
+   "nome": "sem-trailer: direita x2 chega ao Visto (sem Trailer pelo meio)",
+   "ok": true,
+   "extra": "Visto"
+  },
+  {
+   "nome": "sem-elenco: sinopse sem a linha \"Com …\"",
+   "ok": true,
+   "extra": "['Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa tenta impedi-lo a cada curva da estrada.']"
+  },
+  {
+   "nome": "sem-elenco: sem elenco: nenhum círculo de foto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "titulo-longo: o título comprido encolhe, cabe em 2 linhas e fica dentro do ecrã",
+   "ok": true,
+   "extra": "(180, 413, 1740, 636)"
+  },
+  {
+   "nome": "titulo-longo: \"CINETIME APRESENTA\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "sem-semelhantes: catálogo falhou: a dica e a fila não aparecem",
+   "ok": true,
+   "extra": "['Filme Sem Semelhantes', '2026  ·  1h 38min  ·  Erro  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa t"
+  },
+  {
+   "nome": "sem-semelhantes: baixo não faz nada",
+   "ok": true,
+   "extra": "Ver"
+  },
+  {
+   "nome": "semelhantes-rapido: primeira vez (sem cache): os dados chegam até 1 s depois da ficha completa (antes: >= 0,7 s só de espera + pedidos em série; a fila montada, abaixo, é o critério apertado)",
+   "ok": true,
+   "extra": "dados-meta=0.6129999160766602"
+  },
+  {
+   "nome": "semelhantes-rapido: a fila fica montada até 1,2 s depois da ficha completa (antes: >= 1,2 s só de espera)",
+   "ok": true,
+   "extra": "fila-meta=0.6169998645782471"
+  },
+  {
+   "nome": "semelhantes-rapido: a dica \"Semelhantes\" está à vista ~2 s depois de abrir",
+   "ok": true,
+   "extra": "['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização cri"
+  },
+  {
+   "nome": "semelhantes-rapido: segunda abertura: a fila vem da cache (disco) sem esperar pela rede (dados <= ficha completa)",
+   "ok": true,
+   "extra": "dados-meta=-0.004999876022338867"
+  },
+  {
+   "nome": "semelhantes-refina: a dica \"Semelhantes\" aparece sem esperar o catálogo lento (4 s)",
+   "ok": true,
+   "extra": "['Filme Lento', '2026  ·  1h 38min  ·  Ação, Lento  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa tent"
+  },
+  {
+   "nome": "semelhantes-refina: a lista refinada chegou com o foco dentro da fila",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "nome": "semelhantes-refina: o foco e a posição não mudaram (a fila espera que o foco saia)",
+   "ok": true,
+   "extra": "({'desc': 'Lento Dois', 'caixa': (336, 665, 562, 1005)}, {'desc': 'Lento Dois', 'caixa': (336, 665, 562, 1005)})"
+  },
+  {
+   "nome": "semelhantes-refina: ao sair e voltar, a fila já tem os títulos do catálogo lento (refinada)",
+   "ok": true,
+   "extra": "['Lento Dois', 'Runner', 'Perseguição Final']"
+  },
+  {
+   "nome": "elenco: os 3 nomes do elenco que se veem, cada um com o seu círculo, e nenhum 4.o",
+   "ok": true,
+   "extra": "(['Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas um"
+  },
+  {
+   "nome": "elenco: à chegada, círculos com as iniciais (a foto ainda não chegou)",
+   "ok": true,
+   "extra": "{'Alan Ritchson': {'caixa': (614, 774, 670, 830), 'cores': 2}, 'Owen Wilson': {'caixa': (851, 774, 907, 830), 'cores': 3}, 'Rodrigo Santoro': {'caixa': (1083, 774, 1139, 830), 'cores': 3}}"
+  },
+  {
+   "nome": "elenco: as fotos de quem tem chegaram e quem não tem ficou sem pedido repetido",
+   "ok": true,
+   "extra": ",tt1000103,tt1000106,tt1000107,tt1000101,tt1000130,tt1000108,tt1000131\n         1796595305.778  2859  2859 I GFFICHA : elenco sem foto: Rodrigo Santoro\n         1796595305.780  2859  2859 I GFFICHA : "
+  },
+  {
+   "nome": "elenco: com a foto, o círculo deixa de ser liso (Alan e Owen: retrato; Rodrigo, sem foto: iniciais)",
+   "ok": true,
+   "extra": "{'Alan Ritchson': {'caixa': (614, 774, 670, 830), 'cores': 12}, 'Owen Wilson': {'caixa': (851, 774, 907, 830), 'cores': 10}, 'Rodrigo Santoro': {'caixa': (1083, 774, 1139, 830), 'cores': 3}}"
+  },
+  {
+   "nome": "elenco: a foto entra sem deslocar nada (títulos, nomes, sinopse e botões nas mesmas caixas) nem o foco",
+   "ok": true,
+   "extra": "({}, 'Ver', 'Ver')"
+  },
+  {
+   "nome": "elenco: um só pedido em lote à Wikipédia com o elenco que se vê (3 nomes, nenhum do 4.o), com User-Agent FramePlay/",
+   "ok": true,
+   "extra": "[['Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro']]"
+  },
+  {
+   "nome": "elenco: ao reabrir (processo novo) as fotos e o \"sem foto\" vêm do disco: nenhum pedido à Wikipédia",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "nome": "elenco-homonimo: página de desambiguação -> 2.a tentativa \"Nome (actor)\" dá a foto; outra pessoa com o mesmo nome e ator sem foto ficam sem foto",
+   "ok": true,
+   "extra": "95319.875  3210  3210 I GFFICHA : semelhantes n=2 ids=tt1000105,tt1000001\n         1796595325.327  3210  3210 I GFFICHA : elenco sem foto: Ator Sem Foto\n         1796595331.331  3210  3210 I GFFICHA :"
+  },
+  {
+   "nome": "elenco-homonimo: 2 pedidos em lote: os 3 nomes e, só para os 2 que não eram pessoa, as 4 variantes de cada (o ator sem foto não repete)",
+   "ok": true,
+   "extra": "[['Chris Evans', 'Tom Foto', 'Ator Sem Foto'], ['Chris Evans (actor)', 'Chris Evans (actress)', 'Chris Evans (director)', 'Chris Evans (filmmaker)', 'Tom Foto (actor)', 'Tom Foto (actress)', 'Tom Foto"
+  },
+  {
+   "nome": "elenco-rede-real: Hugh Jackman (Real Steel, tt0433035): a foto da Wikipédia de verdade chegou",
+   "ok": true,
+   "extra": "        1796595337.008  3366  3366 I GFFICHA : semelhantes n=20 ids=tt3315342,tt0434409,tt0083658,tt0848228,tt1270798,tt1392170,tt0458339,tt0482571\n         1796595337.643  3366  3366 I GFFICHA : elen"
+  },
+  {
+   "nome": "fontes-toca: cartão 1080p focado e do TorBox (ordem: pronto, tamanho razoável, HDR, áudio)",
+   "ok": true,
+   "extra": "TorBox | TorrentsDB | ⚡ Imediato | 5.1 | BluRay · 8,7 GB"
+  },
+  {
+   "nome": "fontes-toca: escolher o cartão toca exatamente essa fonte (pedido s=b2 e nenhum outro)",
+   "ok": true,
+   "extra": "['s=b2', 's=b2', 's=b2', 's=b2']"
+  },
+  {
+   "nome": "fontes-toca: abre o player",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.PlayerActivity"
+  },
+  {
+   "nome": "fontes-melhor: \"Tocar a melhor\" toca a melhor (4K, pronta, DV+HDR10, Atmos 5.1: s=a1)",
+   "ok": true,
+   "extra": "['s=a1', 's=a1', 's=a1', 's=a1']"
+  },
+  {
+   "nome": "fontes-melhor: abre o player",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.PlayerActivity"
+  },
+  {
+   "nome": "continuar-player: foco no Continuar",
+   "ok": true,
+   "extra": "Continuar · 2 min"
+  },
+  {
+   "nome": "continuar-player: OK no Continuar (e na fonte escolhida) abre o player",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.PlayerActivity"
+  },
+  {
+   "nome": "sem falhas fatais (crash/ANR)",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "nome": "filme-progresso: Voltar na primeira página sai da ficha (último passo)",
+   "ok": true,
+   "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity"
+  }
+ ],
+ "nav": [
+  {
+   "n": 1,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    838,
+    892,
+    1062,
+    968
+   ]
+  },
+  {
+   "n": 2,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1072,
+    892,
+    1250,
+    968
+   ]
+  },
+  {
+   "n": 3,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1260,
+    892,
+    1383,
+    968
+   ]
+  },
+  {
+   "n": 4,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1260,
+    892,
+    1383,
+    968
+   ]
+  },
+  {
+   "n": 5,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Trailer",
+   "caixa": [
+    1072,
+    892,
+    1250,
+    968
+   ]
+  },
+  {
+   "n": 6,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    838,
+    892,
+    1062,
+    968
+   ]
+  },
+  {
+   "n": 7,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    536,
+    892,
+    828,
+    968
+   ]
+  },
+  {
+   "n": 8,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    536,
+    892,
+    828,
+    968
+   ]
+  },
+  {
+   "n": 9,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 10,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 11,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    576,
+    665,
+    802,
+    1005
+   ]
+  },
+  {
+   "n": 12,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 13,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 14,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 15,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · 37 min",
+   "caixa": [
+    536,
+    892,
+    828,
+    968
+   ]
+  },
+  {
+   "n": 16,
+   "cena": "filme-progresso",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 17,
+   "cena": "trailer-abre",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    838,
+    892,
+    1062,
+    968
+   ]
+  },
+  {
+   "n": 18,
+   "cena": "trailer-abre",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1072,
+    892,
+    1250,
+    968
+   ]
+  },
+  {
+   "n": 19,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    764,
+    892,
+    988,
+    968
+   ]
+  },
+  {
+   "n": 20,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    979,
+    892,
+    1157,
+    968
+   ]
+  },
+  {
+   "n": 21,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1167,
+    892,
+    1290,
+    968
+   ]
+  },
+  {
+   "n": 22,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Trailer",
+   "caixa": [
+    960,
+    892,
+    1138,
+    968
+   ]
+  },
+  {
+   "n": 23,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1148,
+    892,
+    1309,
+    968
+   ]
+  },
+  {
+   "n": 24,
+   "cena": "filme-sem-progresso",
+   "tecla": "DPAD_LEFT",
+   "foco": "Trailer",
+   "caixa": [
+    979,
+    892,
+    1157,
+    968
+   ]
+  },
+  {
+   "n": 25,
+   "cena": "fontes",
+   "tecla": "DPAD_UP",
+   "foco": "Tocar a melhor",
+   "caixa": [
+    1580,
+    122,
+    1830,
+    182
+   ]
+  },
+  {
+   "n": 26,
+   "cena": "fontes",
+   "tecla": "DPAD_DOWN",
+   "foco": "Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT",
+   "caixa": [
+    90,
+    300,
+    500,
+    476
+   ]
+  },
+  {
+   "n": 27,
+   "cena": "fontes",
+   "tecla": "DPAD_RIGHT",
+   "foco": "TorBox | TorrentsDB | ⚡ Imediato | HDR · 5.1 | BluRay · 14,2 GB",
+   "caixa": [
+    500,
+    300,
+    920,
+    476
+   ]
+  },
+  {
+   "n": 28,
+   "cena": "fontes",
+   "tecla": "DPAD_LEFT",
+   "foco": "Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT",
+   "caixa": [
+    90,
+    300,
+    500,
+    476
+   ]
+  },
+  {
+   "n": 29,
+   "cena": "fontes",
+   "tecla": "DPAD_DOWN",
+   "foco": "TorBox | TorrentsDB | ⚡ Imediato | 5.1 | BluRay · 8,7 GB",
+   "caixa": [
+    90,
+    556,
+    500,
+    732
+   ]
+  },
+  {
+   "n": 30,
+   "cena": "fontes",
+   "tecla": "DPAD_DOWN",
+   "foco": "TorBox | TorrentsDB | ⚡ Imediato | Sem detalhes | HDTV · 900 MB",
+   "caixa": [
+    90,
+    812,
+    500,
+    988
+   ]
+  },
+  {
+   "n": 31,
+   "cena": "fontes",
+   "tecla": "DPAD_DOWN",
+   "foco": "Real-Debrid | Comet | ⚡ Imediato | Sem detalhes | DVDRip · 700 MB",
+   "caixa": [
+    90,
+    828,
+    500,
+    1004
+   ]
+  },
+  {
+   "n": 32,
+   "cena": "serie",
+   "tecla": "DPAD_DOWN",
+   "foco": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    833,
+    273,
+    1193,
+    581
+   ]
+  },
+  {
+   "n": 33,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "4.  Episódio 4 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    1203,
+    273,
+    1563,
+    563
+   ]
+  },
+  {
+   "n": 34,
+   "cena": "serie",
+   "tecla": "DPAD_LEFT",
+   "foco": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    833,
+    273,
+    1193,
+    581
+   ]
+  },
+  {
+   "n": 35,
+   "cena": "serie",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 36,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    833,
+    273,
+    1193,
+    581
+   ]
+  },
+  {
+   "n": 37,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "Temporada 1",
+   "caixa": [
+    96,
+    205,
+    277,
+    255
+   ]
+  },
+  {
+   "n": 38,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Temporada 2",
+   "caixa": [
+    285,
+    205,
+    470,
+    255
+   ]
+  },
+  {
+   "n": 39,
+   "cena": "serie",
+   "tecla": "DPAD_DOWN",
+   "foco": "1.  Episódio 1 da T2 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.",
+   "caixa": [
+    93,
+    273,
+    453,
+    563
+   ]
+  },
+  {
+   "n": 40,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "Temporada 2",
+   "caixa": [
+    285,
+    205,
+    470,
+    255
+   ]
+  },
+  {
+   "n": 41,
+   "cena": "serie",
+   "tecla": "DPAD_LEFT",
+   "foco": "Temporada 1",
+   "caixa": [
+    96,
+    205,
+    277,
+    255
+   ]
+  },
+  {
+   "n": 42,
+   "cena": "serie",
+   "tecla": "DPAD_UP",
+   "foco": "Continuar · T1 E3 · 35 min",
+   "caixa": [
+    502,
+    892,
+    862,
+    968
+   ]
+  },
+  {
+   "n": 43,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    872,
+    892,
+    1096,
+    968
+   ]
+  },
+  {
+   "n": 44,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Trailer",
+   "caixa": [
+    1106,
+    892,
+    1284,
+    968
+   ]
+  },
+  {
+   "n": 45,
+   "cena": "serie",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1294,
+    892,
+    1417,
+    968
+   ]
+  },
+  {
+   "n": 46,
+   "cena": "sem-trailer",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Mais Tarde",
+   "caixa": [
+    858,
+    892,
+    1082,
+    968
+   ]
+  },
+  {
+   "n": 47,
+   "cena": "sem-trailer",
+   "tecla": "DPAD_RIGHT",
+   "foco": "Visto",
+   "caixa": [
+    1092,
+    892,
+    1215,
+    968
+   ]
+  },
+  {
+   "n": 1,
+   "cena": "sem-semelhantes",
+   "tecla": "DPAD_DOWN",
+   "foco": "Ver",
+   "caixa": [
+    611,
+    892,
+    754,
+    968
+   ]
+  },
+  {
+   "n": 1,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    96,
+    665,
+    322,
+    1005
+   ]
+  },
+  {
+   "n": 2,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 3,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_UP",
+   "foco": "Ver",
+   "caixa": [
+    611,
+    892,
+    754,
+    968
+   ]
+  },
+  {
+   "n": 4,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_DOWN",
+   "foco": "",
+   "caixa": [
+    336,
+    665,
+    562,
+    1005
+   ]
+  },
+  {
+   "n": 5,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    576,
+    665,
+    802,
+    1005
+   ]
+  },
+  {
+   "n": 6,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    816,
+    665,
+    1042,
+    1005
+   ]
+  },
+  {
+   "n": 7,
+   "cena": "semelhantes-refina",
+   "tecla": "DPAD_RIGHT",
+   "foco": "",
+   "caixa": [
+    1056,
+    665,
+    1282,
+    1005
+   ]
+  },
+  {
+   "n": 8,
+   "cena": "fontes-toca",
+   "tecla": "DPAD_DOWN",
+   "foco": "TorBox | TorrentsDB | ⚡ Imediato | 5.1 | BluRay · 8,7 GB",
+   "caixa": [
+    90,
+    556,
+    500,
+    732
+   ]
+  },
+  {
+   "n": 9,
+   "cena": "fontes-melhor",
+   "tecla": "DPAD_UP",
+   "foco": "Tocar a melhor",
+   "caixa": [
+    1580,
+    122,
+    1830,
+    182
+   ]
+  }
+ ],
+ "cenarios": {
+  "filme-progresso": {
+   "texto": [
+    "NETFLIX APRESENTA",
+    "Runner",
+    "2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·",
+    "IMDb",
+    "6.6",
+    "4K",
+    "HDR",
+    "5.1",
+    "Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa tenta impedi-lo a cada curva da estrada.",
+    "Alan Ritchson",
+    "Owen Wilson",
+    "Rodrigo Santoro",
+    "Continuar · 37 min",
+    "Mais Tarde",
+    "Trailer",
+    "Visto",
+    "Semelhantes"
+   ]
+  },
+  "semelhantes-rapido": {
+   "dados_menos_meta": 0.6129999160766602,
+   "fila_menos_meta": 0.6169998645782471,
+   "cache_dados_menos_meta": -0.004999876022338867
+  },
+  "continuar-player": {
+   "janela": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity"
+  }
+ },
+ "repetidas": [],
+ "feitos": [
+  "filme-progresso",
+  "trailer-abre",
+  "filme-sem-progresso",
+  "fontes",
+  "serie",
+  "sem-trailer",
+  "sem-elenco",
+  "titulo-longo",
+  "sem-semelhantes",
+  "semelhantes-rapido",
+  "semelhantes-refina",
+  "elenco",
+  "elenco-rede-real",
+  "fontes-toca",
+  "fontes-melhor",
+  "continuar-player",
+  "fatais",
+  "voltar-final"
+ ],
+ "bloqueios": 5
+}
