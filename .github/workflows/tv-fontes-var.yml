@@ -18,7 +18,7 @@ jobs:
           path: novo
       - uses: actions/checkout@v4
         with:
-          ref: fab6180ccc91b06896832cacca2e7cfbb46b16f9
+          ref: 22efb1ef94322963c0de138f45c16f713fbf21d8
           path: base
       - uses: actions/setup-java@v5
         with:
@@ -34,7 +34,6 @@ jobs:
           mkdir -p apks
           gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tail -30
           cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
-          python3 novo/tools/tv-ficha-teste/gancho_base.py base
           gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tail -30
           cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
       - uses: actions/upload-artifact@v4
