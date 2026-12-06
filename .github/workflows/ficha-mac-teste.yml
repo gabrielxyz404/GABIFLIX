@@ -40,13 +40,21 @@ jobs:
           BASE: http://localhost:8099
           BASE_OLD: http://localhost:8098
         run: set -o pipefail; cd tools/ui-propria-test && python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha.log
+      - name: Provas das correções (Visto, Semelhantes, géneros)
+        id: fixes
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out
+          BASE: http://localhost:8099
+        run: set -o pipefail; cd tools/ui-propria-test && python3 ficha_fixes.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-fixes.log
       - name: Guardar
         if: always()
         run: |
-          mkdir -p /tmp/out; cp /tmp/ficha.log /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out; cp /tmp/ficha.log /tmp/ficha-fixes.log /tmp/out/ 2>/dev/null || true
           cd /tmp/out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ficha-mac-out-${{ github.ref_name }}-${{ matrix.motor }}
       - name: Resultado
-        if: steps.ficha.outcome == 'failure'
+        if: steps.ficha.outcome == 'failure' || steps.fixes.outcome == 'failure'
         run: exit 1

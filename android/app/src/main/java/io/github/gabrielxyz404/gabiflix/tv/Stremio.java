@@ -237,10 +237,34 @@ final class Stremio {
         return new JSONObject(Net.getCached(CINEMETA + "/meta/" + Uri.encode(type) + "/" + Uri.encode(id) + ".json")).getJSONObject("meta");
     }
 
-    /** a fila "Semelhantes" da ficha: o catálogo "top" do Cinemeta do mesmo tipo e género, sem o próprio título (no máximo 20, só os que têm capa) */
-    static List<JSONObject> similar(String type, String genre, String excludeId) throws Exception {
-        if (type == null || type.isEmpty() || genre == null || genre.isEmpty()) return new ArrayList<>();
-        return similarFrom(new JSONObject(Net.getCached(CINEMETA + "/catalog/" + Uri.encode(type) + "/top/genre=" + Uri.encode(genre) + ".json")).optJSONArray("metas"), type, excludeId);
+    /** a fila "Semelhantes" da ficha: candidatos do catálogo "top" de cada género do título (pedidos ao mesmo tempo) ordenados por {@link Similar#rank} */
+    static List<JSONObject> similar(JSONObject meta) throws Exception {
+        final String type = meta.optString("type");
+        final List<String> genres = Similar.genreList(meta);
+        if (type.isEmpty() || genres.isEmpty()) return new ArrayList<>();
+        final JSONArray[] got = new JSONArray[genres.size()];
+        final boolean[] ok = new boolean[genres.size()];
+        List<Thread> ts = new ArrayList<>();
+        for (int i = 1; i < genres.size(); i++) {
+            final int k = i;
+            Thread t = new Thread(() -> ok[k] = fetchCatalog(type, genres.get(k), got, k), "gf-similar-" + i);
+            t.setPriority(Thread.NORM_PRIORITY - 1);
+            t.start();
+            ts.add(t);
+        }
+        ok[0] = fetchCatalog(type, genres.get(0), got, 0);
+        for (Thread t : ts) { try { t.join(25000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; } }
+        boolean any = false;
+        for (boolean b : ok) any |= b;
+        if (!any) throw new java.io.IOException("sem catálogos de semelhantes");
+        return Similar.rank(meta, genres, java.util.Arrays.asList(got));
+    }
+
+    private static boolean fetchCatalog(String type, String genre, JSONArray[] into, int k) {
+        try {
+            into[k] = new JSONObject(Net.getCached(CINEMETA + "/catalog/" + Uri.encode(type) + "/top/genre=" + Uri.encode(genre) + ".json")).optJSONArray("metas");
+            return into[k] != null;
+        } catch (Exception e) { return false; }
     }
 
     /** as regras da fila Semelhantes sobre a lista do catálogo (testada na JVM) */

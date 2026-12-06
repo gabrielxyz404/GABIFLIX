@@ -89,4 +89,46 @@ public class TvFichaTest {
         for (int i = 0; i < 40; i++) a.put(new JSONObject().put("id", "tt" + i).put("poster", "p"));
         assertEquals(20, Stremio.similarFrom(a, "movie", "nenhum").size());
     }
+
+    private static JSONObject cm(String id, String type, String year, String rating, String... genres) throws Exception {
+        JSONObject o = new JSONObject().put("id", id).put("type", type).put("poster", "p").put("releaseInfo", year).put("imdbRating", rating);
+        JSONArray g = new JSONArray(); for (String x : genres) g.put(x); o.put("genres", g);
+        return o;
+    }
+
+    @Test public void semelhantesOrdenadosPorGenerosPartilhados() throws Exception {
+        JSONObject src = cm("tt0", "movie", "2010", "8.0", "Action", "Sci-Fi", "Thriller");
+        JSONObject all3 = cm("tt1", "movie", "2012", "7.0", "Action", "Sci-Fi", "Thriller");
+        JSONObject one = cm("tt2", "movie", "2010", "9.5", "Action", "Comedy");        // popular e bem cotado, mas só 1 género em comum
+        JSONObject two = cm("tt3", "movie", "2011", "7.0", "Sci-Fi", "Thriller", "Mystery");
+        JSONObject noPoster = cm("tt4", "movie", "2010", "9", "Action", "Sci-Fi", "Thriller"); noPoster.remove("poster");
+        JSONObject series = cm("tt5", "series", "2010", "9", "Action", "Sci-Fi", "Thriller");
+        JSONObject self = cm("tt0", "movie", "2010", "8.0", "Action");
+        List<String> g = Similar.genreList(src);
+        JSONArray top = new JSONArray(); top.put(one); top.put(self); top.put(noPoster); top.put(series); top.put(all3); top.put(two);
+        JSONArray top2 = new JSONArray(); top2.put(all3); top2.put(two);
+        JSONArray top3 = new JSONArray(); top3.put(two); top3.put(all3);
+        List<JSONObject> r = Similar.rank(src, g, java.util.Arrays.asList(top, top2, top3));
+        assertEquals(3, r.size());
+        assertEquals("tt1", r.get(0).getString("id"));   // todos os géneros, ano próximo
+        assertEquals("tt3", r.get(1).getString("id"));   // 2 de 3
+        assertEquals("tt2", r.get(2).getString("id"));   // 1 de 3, mesmo com nota 9.5
+    }
+
+    @Test public void semelhantesAnoEPessoasDesempatam() throws Exception {
+        JSONObject src = cm("tt0", "movie", "2010", "7", "Drama").put("director", new JSONArray().put("A B")).put("cast", new JSONArray().put("X").put("Y"));
+        JSONObject perto = cm("tt1", "movie", "2011", "7", "Drama");
+        JSONObject longe = cm("tt2", "movie", "1950", "7", "Drama");
+        JSONObject mesmoDir = cm("tt3", "movie", "1950", "7", "Drama").put("director", new JSONArray().put("a b")).put("cast", new JSONArray().put("x").put("y"));
+        List<JSONObject> r = Similar.rank(src, Similar.genreList(src), java.util.Arrays.asList(new JSONArray().put(longe).put(perto).put(mesmoDir)));
+        assertEquals("tt3", r.get(0).getString("id"));
+        assertEquals("tt1", r.get(1).getString("id"));
+        assertEquals("tt2", r.get(2).getString("id"));
+    }
+
+    @Test public void generosEmPortuguesParaMostrar() throws Exception {
+        assertEquals("Ação, Ficção científica, Suspense", TvFicha.genres(new JSONArray("[\"Action\",\"Sci-Fi\",\"Thriller\"]"), 3));
+        assertEquals("Ação, Comédia, Suspense", TvFicha.genres(new JSONArray("[\"Ação\",\"Comédia\",\"Suspense\"]"), 3));   // já em português: fica
+        assertEquals("Coisa Rara", TvFicha.genres(new JSONArray("[\"Coisa Rara\"]"), 3));
+    }
 }

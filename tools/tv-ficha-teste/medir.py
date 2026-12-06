@@ -61,6 +61,23 @@ def teclas(nome, k1, k2, n, pausa=0.3):
     g = gfx(); g['pct_lentos'] = round(100.0 * g['lentos'] / g['quadros'], 1) if g['quadros'] else None
     RES['quadros'][nome] = g; say(f'  quadros {nome}: {g}')
 
+def fontes(n):
+    """a janela das fontes: tempo até abrir (janela) e até a primeira lista (cartões/linhas) desde o toque no OK, e quadros lentos ao navegar com o controle (mesma medição nas duas versões)"""
+    ja, li = [], []
+    for i in range(n):
+        if not lancar(OUT, M, lib=LIB, service='netflix', depois=2): RES['erros'].append('fontes: a ficha não abriu'); continue
+        sh('logcat', '-c'); sh('shell', 'log', '-t', 'GFMARK', 'abrir'); key('DPAD_CENTER'); time.sleep(4)
+        L = logcat().splitlines()
+        mk = [ts(l) for l in L if 'GFMARK' in l]
+        a = [ts(l) for l in L if 'fontes: janela aberta' in l]; b = [ts(l) for l in L if 'fontes: lista n=' in l]
+        if mk and a: ja.append(round((a[0] - mk[0]) * 1000))
+        if mk and b: li.append(round((b[0] - mk[0]) * 1000))
+        say(f'  fontes {i}: janela {ja[-1:]} ms, lista {li[-1:]} ms')
+    RES['fontes'] = dict(janela_ms=ja, janela_mediana=med(ja), lista_ms=li, lista_mediana=med(li))
+    time.sleep(4)      # o Comet de mentira responde ao fim de 5 s: com todas as fontes
+    teclas('fontes-vertical', 'DPAD_DOWN', 'DPAD_UP', 6 if RAPIDO else 10)
+    teclas('fontes-horizontal', 'DPAD_RIGHT', 'DPAD_LEFT', 6 if RAPIDO else 10)
+
 def memoria():
     t = shs('shell', 'dumpsys', 'meminfo', PKG)
     r = {}
@@ -87,6 +104,8 @@ try:
         if not antes:
             time.sleep(1); teclas('paginas', 'DPAD_DOWN', 'DPAD_UP', 4 if RAPIDO else 8, pausa=1.0)
         memoria()
+        say('== fontes')
+        fontes(3 if RAPIDO else 6)
 except Exception as e:
     import traceback; traceback.print_exc(); RES['erros'].append(repr(e))
 RES['fatais'] = fatais()[:3]

@@ -226,7 +226,7 @@ public class TvDetailActivity extends TvBase {
         trailerBtn = act("Trailer", "M4 6h16v12H4zM10 9.5v5l4-2.5z");
         trailerBtn.setOnClickListener(v -> openTrailer());
         trailerBtn.setVisibility(View.GONE);   // só aparece se o título tiver trailer (chega com o meta completo)
-        seenBtn = act("Visto", "M5 12.5l4.5 4.5L19 7.5");
+        seenBtn = act("Visto", null);
         seenBtn.setOnClickListener(v -> toggleSeen());
         for (Act x : new Act[]{playBtn, listBtn, trailerBtn, seenBtn}) {
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(76));
@@ -439,13 +439,13 @@ public class TvDetailActivity extends TvBase {
         if (!list.isEmpty()) fadeIn(badgeBox);
     }
 
-    /** a fila Semelhantes: o catálogo "top" do Cinemeta do mesmo tipo e primeiro género, sem o próprio título; se falhar, a fila e a dica não aparecem */
+    /** a fila Semelhantes: candidatos do Cinemeta (catálogo "top" de cada género do mesmo tipo) ordenados por semelhança (ver Similar); se falhar, a fila e a dica não aparecem */
     private void loadSimilar() {
         if (simRequested) return;
         simRequested = true;
-        final String type = meta.optString("type"), id = meta.optString("id"), g = TvFicha.firstGenre(meta);
-        if (g.isEmpty()) return;
-        Net.async(() -> Stremio.similar(type, g, id), (list, err) -> {
+        if (TvFicha.firstGenre(meta).isEmpty()) return;
+        final JSONObject snap = meta;
+        Net.async(() -> Stremio.similar(snap), (list, err) -> {
             if (isFinishing() || list == null || list.isEmpty()) return;
             similarList = list;
             simReady = true;
@@ -454,11 +454,17 @@ public class TvDetailActivity extends TvBase {
         });
     }
 
+    private String similarIds() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < similarList.size() && i < 8; i++) b.append(i > 0 ? "," : "").append(similarList.get(i).optString("id"));
+        return b.toString();
+    }
+
     private void showSimilar() {
         if (similarList == null) return;
         simAdapter.set(similarList);
         simBlock.setVisibility(View.VISIBLE);
-        android.util.Log.i("GFFICHA", "semelhantes n=" + similarList.size());
+        android.util.Log.i("GFFICHA", "semelhantes n=" + similarList.size() + " ids=" + similarIds());
     }
 
     private void fill() {
@@ -594,7 +600,11 @@ public class TvDetailActivity extends TvBase {
         boolean in = Stremio.inLibrary(this, id);
         listBtn.setText(in ? "Na lista" : "Mais Tarde");
         listBtn.setIcon(in ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
-        seenBtn.setText(isWatchedMovie() ? "Visto ✓" : "Visto");
+        // "Visto": visto = um único ✓ verde (o ícone); por ver = só o texto, sem ícone
+        boolean seen = isWatchedMovie();
+        seenBtn.setText("Visto");
+        seenBtn.setIcon(seen ? "M5 12.5l4.5 4.5L19 7.5" : null);
+        seenBtn.setIconGreen(seen);
     }
 
     private boolean isWatchedMovie() {
@@ -871,9 +881,14 @@ public class TvDetailActivity extends TvBase {
         final JSONObject m = meta;
         String what = meta.optString("name");
         JSONObject v = isSeries() ? video(videoId) : null;
-        if (v != null) what += "  ·  Temporada " + v.optInt("season") + ": E" + v.optInt("episode");
+        List<String> sub = new ArrayList<>();
+        if (v != null) sub.add("T" + v.optInt("season") + " E" + v.optInt("episode"));
+        String year = meta.optString("releaseInfo", ""), run = TvFicha.runtime(meta.optString("runtime", ""));
+        if (!year.isEmpty()) sub.add(year);
+        if (!run.isEmpty()) sub.add(run);
         final boolean[] done = {false};
         SourcePicker p = new SourcePicker(this, what, src -> { done[0] = true; play(m, videoId, src); });
+        p.setInfo(TextUtils.join(" · ", sub), TvImages.backdropUrl(meta));
         p.onDismiss(() -> done[0] = true);
         p.show();
         picker = p;
@@ -1005,6 +1020,7 @@ public class TvDetailActivity extends TvBase {
         private Path icon;
         private final Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG), bp = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int iconPx, padL, barH;
+        private final float s;
         private final float radius;
         private final Path clip = new Path();
         private final RectF rect = new RectF();
@@ -1012,6 +1028,7 @@ public class TvDetailActivity extends TvBase {
 
         Act(Context c, float s, String pathData, int accent) {
             super(c);
+            this.s = s;
             iconPx = Math.round(26 * s);
             padL = Math.round(34 * s);
             barH = Math.max(3, Math.round(6 * s));
@@ -1022,7 +1039,7 @@ public class TvDetailActivity extends TvBase {
             ip.setStrokeJoin(Paint.Join.ROUND);
             bp.setColor(accent);
             setIcon(pathData);
-            setPadding(padL + iconPx + Math.round(12 * s), 0, padL, 0);
+            setPadding(icon != null ? padL + iconPx + Math.round(12 * s) : padL, 0, padL, 0);
             setGravity(Gravity.CENTER_VERTICAL);
             setSingleLine(true);
             setIncludeFontPadding(false);
@@ -1035,9 +1052,16 @@ public class TvDetailActivity extends TvBase {
             setClickable(true);
         }
 
+        private boolean green;
+        void setIconGreen(boolean g) { if (g != green) { green = g; invalidate(); } }
+
         void setIcon(String d) {
-            Path p = PathParser.createPathFromPathData(d);
-            if (p == null) return;
+            Path p = d == null ? null : PathParser.createPathFromPathData(d);
+            if (p == null) {   // sem ícone: o texto passa a começar na margem esquerda normal
+                if (icon != null || d == null) { icon = null; setPadding(padL, 0, padL, 0); invalidate(); }
+                return;
+            }
+            if (icon == null) setPadding(padL + iconPx + Math.round(12 * s), 0, padL, 0);
             Matrix m = new Matrix();
             m.setScale(iconPx / 24f, iconPx / 24f);
             p.transform(m);
@@ -1051,7 +1075,7 @@ public class TvDetailActivity extends TvBase {
         protected void onDraw(Canvas c) {
             super.onDraw(c);
             if (icon != null) {
-                ip.setColor(isFocused() ? 0xFF0B0B0F : 0xFFF4F4F6);
+                ip.setColor(green ? (isFocused() ? 0xFF15803D : 0xFF4ADE80) : isFocused() ? 0xFF0B0B0F : 0xFFF4F4F6);
                 c.save();
                 c.translate(padL, (getHeight() - iconPx) / 2f);
                 c.drawPath(icon, ip);

@@ -2,7 +2,7 @@
 """Servidor de mentira para a prova da ficha da TV: a API da conta (com UM addon de mentira que dá fontes), um Cinemeta (fichas, catálogos por género) e imagens
 geradas na hora (fundos, capas, miniaturas de episódios). Regista o que a app grava na conta (GET /_log) para provar que "Mais Tarde" e "Visto" gravam.
 Uso: mock.py PORTA [PASTA_DOS_VIDEOS]. Emulador: http://10.0.2.2:PORTA/. Não há chaves de Real-Debrid/TorBox em lado nenhum."""
-import sys, os, io, json, re, urllib.parse
+import sys, os, io, json, re, time, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(sys.argv[1])
 MEDIA = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -81,20 +81,58 @@ METAS = {
     'tt1000006': m('tt1000006', 'movie', 'Filme Sem Semelhantes', genres=['Erro']),
     'tt1000007': m('tt1000007', 'series', 'Série Teste', releaseInfo='2022–2024', runtime='45 min', genres=['Drama', 'Crime'], imdbRating='8.4', videos=vids('tt1000007')),
 }
+# Conjunto de candidatos do Cinemeta de mentira, com géneros, ano e nota, para provar a ordem de "Semelhantes" (ver Similar.java).
+# Cada catálogo por género devolve só os títulos que têm esse género (como o Cinemeta), na ordem "popular" desta lista.
+def cand(n, name, year, rating, genres, type_='movie', **kw):
+    base = 1000100 if type_ == 'movie' else 1000200
+    return m(f'tt{base + n}', type_, name, releaseInfo=str(year), imdbRating=str(rating), genres=genres, **kw)
+POOL = {
+    'movie': [
+        cand(1, 'Riso Solto', 2026, 8.4, ['Comédia']),                                   # popular e bem cotado, mas só 1 género em comum com o Runner
+        cand(2, 'Explosão Total', 1998, 8.0, ['Ação']),
+        cand(3, 'Fuga em Alta Velocidade', 1995, 6.0, ['Ação', 'Comédia', 'Suspense']),  # os 3 géneros, mas muito antigo
+        cand(4, 'Dupla Perfeita', 2025, 7.1, ['Ação', 'Comédia', 'Suspense']),           # os 3 géneros e do mesmo ano: tem de ser o 1o
+        cand(5, 'Noite de Gala', 2024, 9.0, ['Drama', 'Romance']),                       # nada em comum: não pode aparecer
+        cand(6, 'Perseguição Final', 2024, 6.9, ['Ação', 'Suspense']),
+        cand(7, 'Agente Duplo', 2023, 6.5, ['Ação', 'Comédia']),
+        cand(8, 'Mistério na Estrada', 2026, 7.3, ['Suspense', 'Mistério']),
+        cand(9, 'Sem Capa', 2026, 7.0, ['Ação', 'Comédia', 'Suspense'], poster=''),      # sem capa: fora
+    ] + [cand(10 + i, f'Ação Solo {i + 1}', 2000 + i, 6.0 + i / 10, ['Ação']) for i in range(10)],
+    'series': [
+        cand(1, 'Crime em Família', 2023, 8.1, ['Drama', 'Crime'], 'series'),
+        cand(2, 'Só Drama', 2022, 8.9, ['Drama'], 'series'),
+        cand(3, 'Só Crime', 2010, 7.0, ['Crime'], 'series'),
+    ] + [cand(4 + i, f'Série Semelhante {i + 1}', 2015 + i, 7.0, ['Drama'], 'series') for i in range(10)],
+}
 def catalog(type_, genre):
     if genre == 'Erro': return None
-    if type_ == 'series': return [m(f'tt10002{i:02d}', 'series', f'Série Semelhante {i}') for i in range(1, 13)]
-    ms = [m(f'tt10001{i:02d}', 'movie', f'Semelhante {i}') for i in range(1, 13)]
-    return [m('tt1000001', 'movie', 'Runner')] + ms          # inclui o próprio título: a app tem de o tirar
+    own = [m('tt1000001', 'movie', 'Runner')] if type_ == 'movie' else []       # inclui o próprio título: a app tem de o tirar
+    return own + [x for x in POOL.get(type_, []) if genre in x['genres']]
 
 VIDEO = BASE + '/video/test.mp4'
-def streams(sid):
-    if sid == 'tt1000001': return [dict(name='[RD+] Addon Teste 4K', title='Runner.2026.2160p.WEB-DL.HDR10.DDP5.1.x265\n💾 18 GB', url=VIDEO),
-                                   dict(name='[RD+] Addon Teste 1080p', title='Runner.2026.1080p.WEB-DL.x264 AAC 2.0\n💾 4 GB', url=VIDEO)]
+def V(tag): return VIDEO + '?s=' + tag        # cada fonte tem o seu "?s=": o registo dos pedidos de vídeo prova QUAL tocou
+# Três addons de mentira com os formatos de texto do Torrentio, do TorrentsDB e do Comet (sem chaves de Real-Debrid/TorBox: os links são todos o mesmo vídeo de teste).
+# O Comet responde 5 s depois (chegada aos poucos); só o filme Runner (tt1000001) tem fontes variadas, os outros títulos têm uma ou duas.
+def streams(sid, addon=1):
+    if sid == 'tt1000001':
+        if addon == 1: return [dict(name='[RD+] Torrentio 4k DV | HDR', title='Runner.2026.2160p.WEB-DL.DV.HDR10.DDP5.1.Atmos.x265-GRP\n👤 120 💾 18.4 GB ⚙️ ThePirateBay\nPortuguese / English', url=V('a1')),
+                               dict(name='[RD+] Torrentio 1080p', title='Runner.2026.1080p.WEB-DL.x264 AAC 2.0\n👤 40 💾 4 GB ⚙️ 1337x', url=V('a2')),
+                               dict(name='[RD download] Torrentio 720p', title='Runner.2026.720p.WEBRip.x264.AAC\n👤 9 💾 1.2 GB ⚙️ 1337x', url=V('a3'))]
+        if addon == 2: return [dict(name='TorrentsDB TB+ 4K', title='Runner.2026.2160p.BluRay.HDR.DDP5.1\n💾 14,2 GB', url=V('b1')),
+                               dict(name='TorrentsDB TB+ 1080p', title='Runner.2026.1080p.BluRay.x264.DTS 5.1\n💾 8.7 GB', url=V('b2')),
+                               dict(name='TorrentsDB TB⬇️ 4K', title='Runner.2026.2160p.REMUX.DV.HDR.TrueHD.Atmos.7.1\n💾 52.8 GB', url=V('b3')),
+                               dict(name='TorrentsDB TB+ 720p', title='Runner.2026.720p.HDTV\n💾 900 MB', url=V('b4'))]
+        return [dict(name='[RD⚡] Comet 4k', description='📄 Runner.2026.2160p.WEB-DL.SDR.DDP5.1.PT-BR\n💾 9.9 GB 👤 12', url=V('c1')),
+                dict(name='[RD⚡] Comet 1080p', description='📄 Runner.2026.1080p.WEBRip.x265.AAC2.0.Legendas PT\n💾 2.3 GB 👤 30', url=V('c2')),
+                dict(name='[RD⚡] Comet 480p', description='📄 Runner.2026.480p.DVDRip\n💾 700 MB', url=V('c3'))]
+    if addon != 1: return []
     if sid.startswith('tt1000007'): return [dict(name='[RD+] Addon Teste 1080p', title='Serie.1080p.WEB-DL.DD+ 5.1.x264\n💾 2 GB', url=VIDEO)]
     return [dict(name='[RD+] Addon Teste 1080p', title='Filme.1080p.WEB-DL.x264 AAC 2.0\n💾 4 GB', url=VIDEO)]
 
-ADDON = {'transportUrl': BASE + '/addon/manifest.json', 'manifest': {'id': 'mock.addon', 'name': 'Addon Teste', 'version': '1.0.0', 'resources': ['stream'], 'types': ['movie', 'series'], 'idPrefixes': ['tt']}}
+def addon_def(n, name):
+    return {'transportUrl': f'{BASE}/addon{"" if n == 1 else n}/manifest.json', 'manifest': {'id': f'mock.addon{n}', 'name': name, 'version': '1.0.0', 'resources': ['stream'], 'types': ['movie', 'series'], 'idPrefixes': ['tt']}}
+ADDONS = [addon_def(1, 'Torrentio'), addon_def(2, 'TorrentsDB'), addon_def(3, 'Comet')]
+ADDON = ADDONS[0]
 
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -111,7 +149,7 @@ class H(BaseHTTPRequestHandler):
         mm = re.search(r'/api/(\w+)', self.path); api = mm.group(1) if mm else '?'
         try: LOG.append({'api': api, 'body': json.loads(body)})
         except Exception: LOG.append({'api': api, 'body': body[:300]})
-        self.send({'result': {'addons': [ADDON]} if api == 'addonCollectionGet' else []})
+        self.send({'result': {'addons': ADDONS} if api == 'addonCollectionGet' else []})
     def do_GET(self):
         p = urllib.parse.unquote(self.path.split('?')[0])
         if p == '/_log': return self.send(LOG)
@@ -121,14 +159,19 @@ class H(BaseHTTPRequestHandler):
         if mm:
             c = catalog(mm.group(1), mm.group(2))
             return self.send({'metas': c}) if c is not None else self.send({}, 500)
-        if p == '/addon/manifest.json': return self.send(ADDON['manifest'])
-        mm = re.match(r'/addon/stream/(\w+)/(.+)\.json', p)
-        if mm: return self.send({'streams': streams(mm.group(2))})
+        mm = re.match(r'/addon(\d?)/manifest\.json', p)
+        if mm: return self.send(ADDONS[int(mm.group(1) or 1) - 1]['manifest'])
+        mm = re.match(r'/addon(\d?)/stream/(\w+)/(.+)\.json', p)
+        if mm:
+            n = int(mm.group(1) or 1)
+            if n == 3: time.sleep(11)         # o Comet chega depois dos outros
+            return self.send({'streams': streams(mm.group(3), n)})
         mm = re.match(r'/img/(bg|poster|ep)-(\d+)\.jpg', p)
         if mm and Image is not None: return self.raw(img(mm.group(1), int(mm.group(2))), 'image/jpeg')
         if p == '/stub/iframe_api.js':
             return self.raw(open(os.path.join(HERE, '..', 'tv-trailer-teste', 'iframe_stub.js'), 'rb').read(), 'application/javascript')
         if p.startswith('/video/') and MEDIA:
+            if 's=' in self.path: LOG.append({'api': 'video', 'q': self.path.split('?', 1)[1][:40]})
             f = os.path.join(MEDIA, os.path.basename(p))
             if os.path.exists(f):
                 data = open(f, 'rb').read(); rng = self.headers.get('Range')
