@@ -13,6 +13,7 @@ snap() { adb exec-out screencap -p > "$OUT/$P-$1.png"; }
 adb install -r "$APK" >/dev/null 2>&1 || adb install -r "$APK"
 [ "$P" = tel ] && { adb shell wm size 1080x2400; adb shell wm density 420; }
 adb root >/dev/null 2>&1; sleep 3
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1   # o emulador lento mostra "O Launcher não responde" por cima da app e tapa os botões
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 MOCK=http://10.0.2.2:8010
 EXT=/sdcard/Android/data/$PKG/files/subtest
