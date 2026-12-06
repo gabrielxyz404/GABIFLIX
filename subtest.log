@@ -1,0 +1,33 @@
+=== chromium phone 412
+OK    412px: largura da janela
+OK    412px: com a ponte, o cartão aparece no separador Leitor
+OK    412px: título
+OK    412px: descrição
+OK    412px: estilo fp-sa-card com ícone
+OK    412px: cartão visível
+OK    412px: clicar chama openSubtitleTest uma vez
+OK    412px: passa a chave de sessão
+OK    412px: o cartão não aparece fora do separador Leitor
+=== chromium mac 1440
+OK    1440px: largura da janela
+OK    1440px: com a ponte, o cartão aparece no separador Leitor
+OK    1440px: título
+OK    1440px: descrição
+OK    1440px: estilo fp-sa-card com ícone
+OK    1440px: cartão visível
+OK    1440px: clicar chama openSubtitleTest uma vez
+OK    1440px: passa a chave de sessão
+OK    1440px: o cartão não aparece fora do separador Leitor
+OK    412px: sem ponte, o cartão não existe
+OK    1440px: sem ponte, o cartão não existe
+OK    412px: ponte sem openSubtitleTest, sem cartão
+=== 7 toques
+OK    touch-action: manipulation na linha da versão
+OK    6 toques: ainda não abre
+OK    7 toques rápidos (toque, 412px): abre uma vez
+OK    mais 7 toques: abre outra vez (contador reiniciado)
+OK    toques separados por mais de 3 s não somam
+OK    sem erros na consola []
+OK    sem ponte: 7 toques não dão erro
+
+28 OK, 0 FALHAS []
