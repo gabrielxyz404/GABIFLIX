@@ -1,0 +1,20 @@
+perfil=tv versao=antes
+30
+Physical size: 1920x1080
+MemTotal:        2028624 kB
+x86
+fechar pendurado-1: onDestroy_bloqueou_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.9 anr=0 max_quadros_perdidos=64 ecra_depois=mResumedActivity
+fechar pendurado-2: onDestroy_bloqueou_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.5 anr=0 max_quadros_perdidos=63 ecra_depois=mResumedActivity
+fechar pendurado-3: onDestroy_bloqueou_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=3.0 anr=0 max_quadros_perdidos=65 ecra_depois=mResumedActivity
+ecras: inicio=mResumedActivity
+ecras: catalogo=mResumedActivity
+ecras: ficha=mResumedActivity
+  teclado virtual: 0 entradas no dumpsys input; uinput: /system/bin/sh: uinput: inaccessible or not found 
+config ecras (na ficha): ecra_agora=mResumedActivity eventos_durante_a_ronda[8 wm_relaunch_resume_activity TvDetailActivity;]
+config ecras: ao voltar ao catalogo: ecra=mResumedActivity eventos[1 wm_destroy_activity TvDetailActivity;8 wm_relaunch_resume_activity TvDetailActivity;]
+config ecras: ao voltar ao inicio: ecra=mResumedActivity eventos[1 wm_destroy_activity TvDetailActivity;8 wm_relaunch_resume_activity TvDetailActivity;] fatais=0
+config ecras: relancamentos_no_log_do_sistema=0 criacoes_de_todos_os_ecras[1 wm_destroy_activity TvDetailActivity;8 wm_relaunch_resume_activity TvDetailActivity;]
+  teclado virtual: 0 entradas no dumpsys input; uinput: /system/bin/sh: uinput: inaccessible or not found 
+config player: criacoes_do_player=0 (esperado 1) pid_igual=sim tocando_no_fim=true ecra=mResumedActivity eventos[2 wm_relaunch_resume_activity PlayerActivity;] mudancas_sem_recriar=0
+audio na TV (inalterado): tocando_depois_de_BECOMING_NOISY=true (esperado true) pedidos_de_foco_do_app=0
+FIM
