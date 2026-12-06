@@ -9,11 +9,12 @@ import re, sys
 f, modo = sys.argv[1], sys.argv[2]
 nome = sys.argv[sys.argv.index("--nome") + 1] if "--nome" in sys.argv else modo
 EP = re.compile(r"(?<![\d.])(\d{9,11}\.\d+)")
-vis, esc, corr, ini, antigo = [], [], [], [], []
+vis, esc, corr, ini, antigo, avisos = [], [], [], [], [], []
 for l in open(f, errors="replace"):
     m = EP.search(l)
     if not m: continue
     t = float(m.group(1))
+    if "AVISO na tela:" in l and re.search(r"acertad|Mudei para|ajustada|confirmada pelo|desviar|Não consegui confirmar", l) and "Legenda: atraso" not in l: avisos.append(t)
     if "nota Legendas acertadas: visível" in l: vis.append(t)
     elif "nota Legendas acertadas: escondida" in l: esc.append(t)
     elif re.search(r"AUDIOSYNC (aplicado|legenda trocada pelo áudio)", l): corr.append(t)
@@ -33,7 +34,8 @@ elif modo == "desloc":
     if vis and esc:
         dur = min([e for e in esc if e >= vis[0]] or [0]) - vis[0]
         if not (2.0 <= dur <= 3.5): ok = False; why.append("duração %.1f s fora de 2,0-3,5 s" % dur)
+if modo != "info" and avisos: ok = False; why.append("%d aviso(s) automático(s) antigo(s) na tela (só a nota é permitida)" % len(avisos))
 d1 = ("%.1f" % (vis[0] - corr[0])) if vis and corr else "-"
 du = ("%.1f" % (min([e for e in esc if e >= vis[0]] or [vis[0]]) - vis[0])) if vis else "-"
-print("nota %s: modo=%s aparicoes=%d atraso_da_correcao_s=%s duracao_s=%s analises=%d correcoes=%d indicador_antigo_visivel=%d ok=%d %s" % (nome, modo, len(vis), d1, du, len(ini), len(corr), len(antigo), 1 if ok else 0, "; ".join(why)))
+print("nota %s: modo=%s aparicoes=%d atraso_da_correcao_s=%s duracao_s=%s analises=%d correcoes=%d indicador_antigo_visivel=%d avisos_antigos=%d ok=%d %s" % (nome, modo, len(vis), d1, du, len(ini), len(corr), len(antigo), len(avisos), 1 if ok else 0, "; ".join(why)))
 sys.exit(0 if ok else 1)

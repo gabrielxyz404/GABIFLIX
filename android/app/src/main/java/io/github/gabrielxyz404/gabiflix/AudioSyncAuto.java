@@ -814,7 +814,6 @@ final class AudioSyncAuto {
         int d2 = h.delayMs();
         log("legenda trocada pelo áudio: #" + alt.id + " (" + h.labelOf(c) + ") passa nas portas com as janelas já ouvidas (" + alt.tested + " testadas em " + alt.scanMs + " ms); a anterior foi recusada");
         trigger("alternativa-confirmada", k2, "aplicar sem nova captura");
-        h.notice("Mudei para " + h.labelOf(c) + " ✓");
         applyOutcome(k2, s2, c, d2, o2, true);
         return true;
     }
@@ -870,7 +869,6 @@ final class AudioSyncAuto {
                     mark(k, "fix", o.scale, s.mOffset, d0);
                     s.st = DONE; s.attempts = 0; s.manualEdited = false; s.farSeek = false;
                     s.nextFollowAt = SystemClock.uptimeMillis() + FOLLOW_MS;
-                    h.notice(DRIFT_MSG);
                     status(DRIFT_MSG + ".", TONE_GOOD);
                     log("aplicado em volta do ponto manual: escala " + o.scale + ", atraso " + d0 + " ms em " + tNow / 1000 + " s (o áudio daria " + Math.round(engineNow) + " ms ali); não pula");
                     sendReport(o, s, d0, "aplicou_escala_ancorada_no_manual: escala " + o.scale + " ancora=" + d0 + " ms em " + tNow / 1000 + " s");
@@ -889,7 +887,6 @@ final class AudioSyncAuto {
                 s.farSeek = false;
                 s.nextFollowAt = SystemClock.uptimeMillis() + FOLLOW_MS;
                 String fixMsg = !persist ? (o.drift ? DRIFT_MSG : "Legenda acertada pelo áudio (velocidade e atraso)") : "Legenda acertada pelo áudio (" + secs(o.targetDelay) + ")";
-                if (changed && !alt) h.notice(fixMsg);   // (na troca de legenda já saiu "Mudei para … ✓": um aviso só) o atraso mudou de verdade: único caso em que há aviso (além da primeira confirmação do filme)
                 status(fixMsg + ".", TONE_GOOD);
                 log("aplicado: atraso " + o.targetDelay + " ms, escala " + o.scale + " (resultado confiante: não será reverificado)");
                 sendReport(o, s, d0, !persist ? "aplicou_escala" + (o.drift ? "_por_deriva" : "") + ": " + o.scale + " desl=" + Math.round(o.offsetMs) : "aplicou_atraso: " + o.targetDelay + " ms");
@@ -906,7 +903,6 @@ final class AudioSyncAuto {
                 s.farSeek = false;
                 log("a legenda já estava certa (deslocamento medido " + Math.round(o.offsetMs) + " ms): não mexi (resultado confiante: não será reverificado)");
                 status("Legenda conferida pelo áudio: já estava certa.", TONE_GOOD);
-                if (firstCheckOfFilm(k)) h.notice("Legenda confirmada pelo áudio");   // confirmação silenciosa: só na primeira conferência do filme
                 sendReport(o, s, d0, "ja_certa: nao_mexeu");
                 break;
             case AudioSyncCore.Outcome.REFUSED:
@@ -957,7 +953,6 @@ final class AudioSyncAuto {
         try { act.getSharedPreferences(PREFS_PC, Activity.MODE_PRIVATE).edit().putString(k, segsToString(o.pieces)).apply(); } catch (Throwable ignored) {}
         mark(k, "pc", 1.0, 0, 0);
         s.st = DONE; s.attempts = 0; s.manualEdited = false; s.farSeek = false;
-        h.notice("Legenda ajustada ✓");
         status("Legenda acertada pelo áudio por partes (" + o.pieces.length + " trechos).", TONE_GOOD);
         log("aplicado por partes: " + segsToString(o.pieces) + " (resultado confiante: não será reverificado)");
         sendReport(o, s, d0, "aplicou_por_partes: " + o.pieces.length + " trechos");
@@ -1046,7 +1041,7 @@ final class AudioSyncAuto {
         s.retryPending = false;
         s.nextFollowAt = SystemClock.uptimeMillis() + FOLLOW_MS;
         mark(k, "fix", best.scale, best.offsetMs, h.savedDelay(k));
-        h.notice(DRIFT_MSG);
+        h.corrected();
         status(DRIFT_MSG + ".", TONE_GOOD);
         log("deriva pelos ajustes manuais: " + with[1] + " ms em " + with[0] / 1000 + " s e " + d + " ms em " + t / 1000 + " s => escala " + best.scale + " (inclinação " + String.format(Locale.ROOT, "%.6f", best.slope) + ", erro " + Math.round(best.errMs) + " ms); modelo ancorado no último ponto");
         try {

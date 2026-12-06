@@ -19,6 +19,11 @@ FAIL=0
 PID=""
 note() { echo "$(date +%s) $*" | tee -a "$OUT/passos.txt"; }
 shot() { sleep "${2:-0.5}"; screencapture -x "$OUT/$1.png" || true; note "foto $1"; }
+# foto só da janela do FramePlay (sem diálogos do sistema por cima, como o "Allow Python…" do runner); se não achar a janela, cai na tela inteira
+winid() { swift -e 'import CoreGraphics
+let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+for w in l { if (w["kCGWindowOwnerName"] as? String) == "FramePlay", (w["kCGWindowLayer"] as? Int) == 0, ((w["kCGWindowBounds"] as? [String: Any])?["Width"] as? Double ?? 0) > 300 { print(w["kCGWindowNumber"] as? Int ?? 0); break } }' 2>/dev/null | head -1; }
+shotwin() { sleep "${2:-0.5}"; local W; W=$(winid); if [ -n "$W" ] && [ "$W" != 0 ]; then screencapture -x -o -l "$W" "$OUT/$1.png" || screencapture -x "$OUT/$1.png"; else screencapture -x "$OUT/$1.png"; fi; note "foto $1 (janela $W)"; }
 cmd() { echo "$1" > /tmp/gf-cmd; sleep "${2:-1.5}"; }
 waitlog() {  # $1 = padrão (egrep), $2 = segundos
   local n=$(( $2 * 2 ))
@@ -91,7 +96,7 @@ esac
 # a nota breve "Legendas acertadas" (foto logo que aparece; dura ~2,5 s) e o ajuste manual: nunca há indicador durante a análise
 if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
   if waitlog "nota Legendas acertadas: visível" $OBS; then
-    shot "$CEN-1-nota-legendas-acertadas" 0.05
+    shot "$CEN-1-nota-legendas-acertadas" 0.05; shotwin "$CEN-1b-nota-legendas-acertadas-janela" 0.1
   else
     shot "$CEN-1-sem-nota" 0.3
   fi

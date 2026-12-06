@@ -108,7 +108,6 @@ final class AudioSyncAuto {
     /** o áudio e o ajuste manual do usuário podem discordar até isto (ms) no instante da análise para a escala entrar em volta do ponto manual */
     private static let manualAgreeMs = 1500
     private static let driftMsg = "Legenda a desviar — corrigi a velocidade"
-    private static let noConfirmMsg = "Não consegui confirmar a legenda pelo áudio. Se estiver fora, toca em Legendas > Sincronizar ou ajusta à mão."
     /** com escala diferente de 1 o atraso acompanha o modelo a cada tanto (ms): com 15 s a legenda de 25 fps num filme de 23,976 fps errava até 0,6 s entre dois passos */
     private static let followMs = 2_000
     private static let ptsPrefix = "audio-sync-pts:"
@@ -486,7 +485,6 @@ final class AudioSyncAuto {
             running = false
             live.value = nil
             reportEnd("tempo_esgotado", "a análise automática passou do prazo (\(autoBudgetMs / 1000) s) sem terminar", s, kk)
-            h.notice(AudioSyncAuto.noConfirmMsg)
             inconclusive(s, kk, "passou do prazo")
             return
         }
@@ -689,7 +687,6 @@ final class AudioSyncAuto {
         else {
             s.st = .off; s.retryPending = false
             trigger("adiado-demais", k, "parar: \(n - 1) adiamentos por rede lenta/engasgos (incluindo a tentativa tardia)")
-            h.notice(AudioSyncAuto.noConfirmMsg)
             return
         }
         s.st = .new; s.retryPending = true; s.retryFromRefusal = false; s.retryAt = AudioSyncAuto.now() + wait
@@ -766,7 +763,6 @@ final class AudioSyncAuto {
             s.st = .off
             s.retryPending = false
             trigger("sem-confiança", k, "parar: \(why) (4 tentativas feitas)")
-            h.notice(AudioSyncAuto.noConfirmMsg)
         } else {
             let wait = s.attempts == 1 ? retryMs : s.attempts == 2 ? 3 * 60_000 : lastRetryMs
             s.st = .new
@@ -815,7 +811,6 @@ final class AudioSyncAuto {
         let d2 = h.delayMs()
         log("legenda trocada pelo áudio: #\(alt.id) (" + h.labelOf(c) + ") passa nas portas com as janelas já ouvidas (\(alt.tested) testadas em \(alt.scanMs) ms); a anterior foi recusada")
         trigger("alternativa-confirmada", k2, "aplicar sem nova captura")
-        h.notice("Mudei para " + h.labelOf(c) + " ✓")
         applyOutcome(k2, s2, c, d2, o2, true)
         return true
     }
@@ -846,7 +841,6 @@ final class AudioSyncAuto {
         UserDefaults.standard.set(AudioSyncAuto.segsToString(pcs), forKey: AudioSyncAuto.pcPrefix + k)
         mark(k, "pc", 1.0, 0, 0)
         s.st = .done; s.attempts = 0; s.manualEdited = false; s.farSeek = false
-        h.notice("Legenda ajustada ✓")
         log("aplicado por partes: " + AudioSyncAuto.segsToString(pcs) + " (resultado confiante: não será reverificado)")
         sendReport(o, s, d0, "aplicou_por_partes: \(pcs.count) trechos")
     }
@@ -884,7 +878,6 @@ final class AudioSyncAuto {
                 mark(k, "fix", o.scale, s.mOffset, d0)
                 s.st = .done; s.attempts = 0; s.manualEdited = false; s.farSeek = false
                 s.nextFollowAt = AudioSyncAuto.now() + AudioSyncAuto.followMs
-                h.notice(AudioSyncAuto.driftMsg)
                 log("aplicado em volta do ponto manual: escala \(o.scale), atraso \(d0) ms em \(tNow / 1000) s (o áudio daria \(jround(engineNow)) ms ali); não pula")
                 sendReport(o, s, d0, "aplicou_escala_ancorada_no_manual: escala \(o.scale) ancora=\(d0) ms em \(tNow / 1000) s")
                 return
@@ -902,7 +895,6 @@ final class AudioSyncAuto {
             s.farSeek = false
             s.nextFollowAt = AudioSyncAuto.now() + AudioSyncAuto.followMs
             // o atraso mudou de verdade: único caso com aviso (além da primeira confirmação do filme); na troca de legenda já saiu "Mudei para … ✓": um aviso só
-            if changed && !alt { h.notice(persist ? "Legenda acertada pelo áudio (" + AudioSyncAuto.secs(o.targetDelay) + ")" : (o.drift ? AudioSyncAuto.driftMsg : "Legenda acertada pelo áudio (velocidade e atraso)")) }
             log("aplicado: atraso \(o.targetDelay) ms, escala \(o.scale) (resultado confiante: não será reverificado)")
             sendReport(o, s, d0, !persist ? "aplicou_escala" + (o.drift ? "_por_deriva" : "") + ": \(o.scale) desl=\(jround(o.offsetMs))" : "aplicou_atraso: \(o.targetDelay) ms")
         case .ok:
@@ -915,7 +907,6 @@ final class AudioSyncAuto {
             s.manualEdited = false
             s.farSeek = false
             log("a legenda já estava certa (deslocamento medido \(jround(o.offsetMs)) ms): não mexi (resultado confiante: não será reverificado)")
-            if firstCheckOfFilm(k) { h.notice("Legenda confirmada pelo áudio") }   // confirmação silenciosa: só na primeira conferência do filme
             sendReport(o, s, d0, "ja_certa: nao_mexeu")
         case .refused:
             if !alt && o.alt != nil && adoptAlt(s, k, d0, o) { return }
@@ -1027,7 +1018,7 @@ final class AudioSyncAuto {
         s.retryPending = false
         s.nextFollowAt = AudioSyncAuto.now() + AudioSyncAuto.followMs
         mark(k, "fix", b.scale, b.offsetMs, h.savedDelay(k))
-        h.notice(AudioSyncAuto.driftMsg)
+        h.corrected()
         log("deriva pelos ajustes manuais: \(w.1) ms em \(w.0 / 1000) s e \(d) ms em \(t / 1000) s => escala \(b.scale) (inclinação " + String(format: "%.6f", b.slope) + ", erro \(jround(b.errMs)) ms); modelo ancorado no último ponto")
     }
 
