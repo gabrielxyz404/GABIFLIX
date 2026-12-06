@@ -160,7 +160,7 @@ with sync_playwright() as p:
             back = (new_page(ctx, "#/detail/movie/tt0816692") if who == "old" else old_page(ctx, st, "#/detail/movie/tt0816692"))
             back.wait_for_selector(".fp-d-play" if who == "old" else ".gf-d-play", timeout=30000); settle(back, 2500)
             lab = back.evaluate("Array.from(document.querySelectorAll('.fp-d-actions button, .gf-d-actions button')).map(b=>b.textContent.trim())[0]")
-            ok(lab == "Mais Tarde", f"{prof} Remover na lista ({'nova' if who == 'old' else 'atual'}): a ficha ({who}) volta a mostrar Mais Tarde", str(lab))
+            ok(lab.lower() == "mais tarde", f"{prof} Remover na lista ({'nova' if who == 'old' else 'atual'}): a ficha ({who}) volta a mostrar Mais Tarde", str(lab))
             ctx.close()
 
         # ---------- 4. Pesquisar: fontes, ordem, histórico ----------

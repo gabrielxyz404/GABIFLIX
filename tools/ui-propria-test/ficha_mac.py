@@ -1,6 +1,6 @@
 """Provas da ficha larga ("A3+ Central", só em ecrãs largos) da UI própria.
  1. Estados novos em 1440x900 (Mac), 1280x800 (Mac e navegador): filme com/sem progresso, série, com/sem trailer, sem elenco, esqueleto, erro, fontes.
- 2. O telemóvel NÃO muda: os mesmos estados em 412x915 contra a UI própria do ramo principal (BASE_OLD), píxel a píxel (0 píxeis diferentes).
+ 2. (O telemóvel mudou de propósito para a ficha "Imersiva com separadores": provado em ficha_tel.py, que também compara o Mac píxel a píxel com a main.)
  3. Funcional: Continuar, Mais Tarde, Visto, Trailer, Semelhantes, Voltar, episódios; medidas de layout (sem rolagem lateral, nada fora do ecrã, só transform/opacity).
  4. Lado a lado antes/depois (BASE_OLD x BASE) em 1440x900.
 Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 [BASE_OLD=http://localhost:8098] [CHROME_EXE=/usr/bin/google-chrome] python3 ficha_mac.py
@@ -133,15 +133,8 @@ def run():
                 try:
                     errs = shot(b, BASE, WIDE[wp], name, path); check(f"{tag} {wp} {name}: captura e 0 erros na consola", not errs, errs[:2])
                 except Exception as e: check(f"{tag} {wp} {name}: captura", False, repr(e))
-        # ---------- 2. telemóvel inalterado ----------
+        # ---------- 2. telemóvel: a ficha do telemóvel mudou de propósito ("Imersiva com separadores", provada em ficha_tel.py); aqui só as capturas ----------
         if BASE_OLD:
-            for name in PHONE_STATES:
-                pa, pb = f"{OUT}/{tag}-phone-{name}-antes.png", f"{OUT}/{tag}-phone-{name}-depois.png"
-                try:
-                    shot(b, BASE_OLD, "phone", name, pa); shot(b, BASE, "phone", name, pb)
-                    pct, n = exact(pa, pb, f"{OUT}/{tag}-phone-{name}-dif.png")
-                    check(f"{tag} telemóvel {name}: 0 píxeis diferentes face ao ramo principal", n == 0, f"{n} px ({pct:.4f}%)")
-                except Exception as e: check(f"{tag} telemóvel {name}", False, repr(e))
             # ---------- 4. antes/depois ----------
             for name in ("filme-progresso", "filme-sem-progresso", "serie", "erro"):
                 try:

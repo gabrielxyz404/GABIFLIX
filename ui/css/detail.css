@@ -494,3 +494,123 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     @keyframes fp-dm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .fp-dm.is-in .fp-dm-center, .fp-dm.is-in .fp-dm-rail, .fp-dm-sk { animation: none; } .fp-dm-img, .fp-dm-card img { transition: none; } }
 }
+
+/* ---------- ficha do telemóvel: "Imersiva com separadores" ----------
+   Só no desenho estreito (html[data-fp-dp], posto por v-detail.js quando NÃO é a ficha larga): o desenho largo (Mac/computador) não é tocado.
+   Alturas reservadas (imagem, título, meta, Ver, ações, separadores): nada salta quando a ficha, o serviço, as fontes ou as imagens chegam.
+   Animações só com opacity/transform; nenhum desfoque nem sombra pesada (rolagem a 60 fps). */
+html[data-fp-dp] { background: #0B0B0F; }
+html[data-fp-dp][data-fp-route="detail"] body { background: #0B0B0F; }
+html[data-fp-dp][data-fp-route="detail"] body::before { display: none; }
+html[data-fp-dp][data-fp-route="detail"] .fp-detail-page { padding-top: 0; }
+/* topo: só dois botões redondos de 40 px (voltar, menu) por cima da imagem, abaixo da barra de estado */
+html[data-fp-dp][data-fp-route="detail"] .fp-top { height: auto; padding: calc(var(--safe-area-inset-top, 0px) + 12px) 16px 0; pointer-events: none; }
+html[data-fp-dp][data-fp-route="detail"] .fp-top::before { display: none; }
+html[data-fp-dp][data-fp-app="mac"][data-fp-route="detail"]:not([data-fp-fs]) .fp-top { padding-left: 73.5px; }
+html[data-fp-dp][data-fp-route="detail"] .fp-top-btn { pointer-events: auto; width: 40px; height: 40px; border-radius: 20px; margin: 0; opacity: 1; background: #0B0B0F99; color: #F4F4F6; }
+html[data-fp-dp][data-fp-route="detail"] .fp-top-btn:hover, html[data-fp-dp][data-fp-route="detail"] .fp-top-menu.is-open { background: #0B0B0FCC; }
+html[data-fp-dp][data-fp-route="detail"] .fp-top-fs { display: none; }
+html[data-fp-dp][data-fp-route="detail"] .fp-top-back svg:not(.fp-nf-back) { width: 20px; height: 20px; }
+html[data-fp-dp][data-fp-route="detail"] .fp-burger { width: 18px; height: 13px; }
+html[data-fp-dp][data-fp-route="detail"] .fp-menu { pointer-events: auto; top: calc(var(--safe-area-inset-top, 0px) + 64px); }
+
+.fp-dp { --dp-h: max(420px, calc(75 * var(--dvh))); animation: none; color: #F4F4F6; background: #0B0B0F; }
+.fp-dp-hero { position: relative; height: var(--dp-h); overflow: hidden; background: #1A1A22; contain: layout paint; }
+.fp-dp-hero picture { position: absolute; inset: 0; display: block; }
+.fp-dp-hero .fp-dp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.fp-dp-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 110px; z-index: 1; background: linear-gradient(180deg, rgba(11,11,15,.5), rgba(11,11,15,0)); }
+.fp-dp-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 56%; z-index: 1; background: linear-gradient(0deg, #0B0B0F 18%, rgba(11,11,15,0) 100%); }
+
+/* bloco: sobe sobre a imagem; a zona do título tem altura fixa (2 linhas + serviço) e alinha por baixo, por isso o resto nunca se mexe */
+.fp-dp-block { position: relative; z-index: 2; margin-top: calc(var(--dp-h) * -0.335); padding: 0 20px 48px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.fp-dp-head { flex: none; height: 112px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; text-align: center; }
+.fp-dp-svc { flex: none; max-width: 100%; display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.fp-dp-svc:empty { display: none; }
+.fp-dp-block .fp-dp-title { flex: none; max-width: 100%; margin: 0; padding: 0; font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif; font-size: 40px; line-height: 1.12; font-weight: 800; letter-spacing: -1px; color: #F4F4F6; text-shadow: 0 2px 16px rgba(0,0,0,.4);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.fp-dp-block .fp-dp-title.is-l1 { font-size: 34px; letter-spacing: -.8px; }
+.fp-dp-block .fp-dp-title.is-l2 { font-size: 29px; letter-spacing: -.5px; }
+.fp-dp-block .fp-dp-title.is-l3 { font-size: 24px; letter-spacing: -.3px; }
+.fp-dp-block .fp-dp-title[hidden], .fp-dp-sk[hidden] { display: none; }
+.fp-dp-sk { border-radius: 10px; background: rgba(255,255,255,.07); animation: fp-dp-pulse 1.6s ease-in-out infinite; }
+@keyframes fp-dp-pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.fp-dp-sk-t { flex: none; width: 62%; height: 40px; }
+.fp-dp-sk-i { flex: none; align-self: center; width: 56%; height: 22px; }
+
+.fp-dp-meta { flex: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; height: 22px; overflow: hidden; font-size: 13px; line-height: 22px; font-weight: 500; color: #C4C4CC; white-space: nowrap; }
+.fp-dp-chip { flex: none; padding: 1px 6px; border-radius: 5px; border: 1px solid #FFFFFF40; font-size: 11px; line-height: 16px; font-weight: 700; color: #F4F4F6; }
+.fp-dp-chip.is-imdb { border-color: transparent; border-radius: 4px; background: #F5C518; color: #0B0B0F; }
+.fp-dp-episode { flex: none; margin-top: -4px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 700; color: #E4E4E7; }
+.fp-dp-episode[hidden] { display: none; }
+
+.fp-dp .fp-dp-play { position: relative; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; margin: 0; border-radius: 14px; background: #F4F4F6; color: #0B0B0F;
+    font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1; touch-action: manipulation; }
+.fp-dp .fp-dp-play:disabled { background: rgba(255,255,255,.16); color: rgba(255,255,255,.6); }
+.fp-dp.is-loading .fp-dp-play { background: rgba(255,255,255,.07); animation: fp-dp-pulse 1.6s ease-in-out infinite; }
+.fp-dp .fp-dp-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.fp-dp-rem { font-size: 14px; font-weight: 500; color: rgba(11,11,15,.55); }
+.fp-dp-bar { position: absolute; left: 0; bottom: 0; height: 4px; background: #E2323A; }
+
+.fp-dp .fp-dp-actions { flex: none; display: flex; justify-content: stretch; gap: 0; margin: 0; height: 67px; }
+.fp-dp-act { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #C4C4CC; font-size: 12px; line-height: 15px; font-weight: 600; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.fp-dp-act:disabled { opacity: .45; }
+.fp-dp-ic { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #FFFFFF12; border: 1px solid #FFFFFF26; display: flex; align-items: center; justify-content: center; color: #F4F4F6; transition: transform .12s ease; }
+.fp-dp-ic.fp-dp-sk { border-color: transparent; }
+.fp-dp-act:active .fp-dp-ic { transform: scale(.92); }
+.fp-dp-act.is-on .fp-dp-ic { border-color: #FFFFFF66; background: #FFFFFF1F; }
+.fp-dp-act[data-fp=seen].is-on .fp-dp-ic { color: #4ADE80; border-color: #4ADE8066; }
+.fp-dp-act:focus-visible .fp-dp-ic { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-dp-svc > * { font-size: inherit; }
+.fp-dp-bits { flex: none; font-size: 13px; }
+.fp-dp-lb { font-size: 12px; line-height: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* separadores: o sublinhado é do acento; o peso não muda ao escolher (largura reservada em negrito), por isso nada se desloca */
+.fp-dp-tabs { flex: none; display: flex; gap: 22px; min-height: 45px; margin-top: 6px; border-bottom: 1px solid #FFFFFF1A; overflow-x: auto; scrollbar-width: none; }
+.fp-dp-tabs::-webkit-scrollbar { display: none; }
+.fp-dp-tab { flex: none; display: flex; flex-direction: column; padding: 13px 0 12px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 15px; line-height: 19px; font-weight: 600; color: #8A8A96; touch-action: manipulation; }
+.fp-dp-tab::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.fp-dp-tab[aria-selected="true"] { color: #F4F4F6; font-weight: 700; border-bottom-color: #E2323A; }
+.fp-dp-tab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 4px; }
+.fp-dp-panels { flex: none; min-height: calc(46 * var(--dvh)); }
+.fp-dp-panel[hidden] { display: none; }
+
+/* Sobre: sinopse em 4 linhas com "… mais" no fim da última; depois Géneros, Realização e Onde */
+.fp-dp-about { display: flex; flex-direction: column; gap: 18px; }
+.fp-dp-desc { position: relative; max-height: calc(1.55em * 4); overflow: hidden; font-size: 14px; line-height: 1.55; color: #C4C4CC; }
+.fp-dp-desc.is-open { max-height: none; }
+.fp-dp-more { display: none; position: absolute; right: 0; bottom: 0; padding: 0 0 0 36px; height: 1.55em; font-size: 14px; line-height: 1.55; font-weight: 700; color: #F4F4F6; background: linear-gradient(90deg, rgba(11,11,15,0), #0B0B0F 32px); }
+.fp-dp-more::after { content: ""; position: absolute; inset: -12px -8px -12px 0; }
+.fp-dp-desc.is-clamped:not(.is-open) .fp-dp-more { display: block; }
+.fp-dp-lines { display: flex; flex-direction: column; gap: 10px; }
+.fp-dp-lines .fp-dp-sk { display: block; height: 14px; }
+.fp-dp-lines .fp-dp-sk:last-child { width: 60%; }
+.fp-dp-dl { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px 12px; font-size: 13px; line-height: 18px; }
+.fp-dp-dl dt, .fp-dp-dl dd { font-size: 13px; line-height: 18px; }
+.fp-dp-dl dt { color: #8A8A96; }
+.fp-dp-dl dd { margin: 0; color: #F4F4F6; }
+
+/* Elenco: avatares redondos (foto se houver, senão iniciais) */
+.fp-dp-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 18px 8px; }
+.fp-dp-person { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
+.fp-dp-av { position: relative; flex: none; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; background: #2A2A35; border: 1px solid #FFFFFF26; display: flex; align-items: center; justify-content: center; font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif; font-size: 16px; font-weight: 700; color: #A1A1AA; }
+.fp-dp-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
+.fp-dp-av img.is-ready { opacity: 1; }
+.fp-dp-pn { max-width: 100%; font-size: 11px; line-height: 14px; color: #F4F4F6; }
+.fp-dp-pr { font-size: 10px; line-height: 12px; color: #8A8A96; }
+
+/* Semelhantes: grelha de cartazes 2:3 (espaço reservado, a imagem esmaece ao chegar) */
+.fp-dp-sim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
+.fp-dp-sc { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left; contain: layout paint; touch-action: manipulation; }
+.fp-dp-poster { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: #22222C; border: 1px solid #FFFFFF14; }
+.fp-dp-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
+.fp-dp-poster img.is-ready { opacity: 1; }
+.fp-dp-sn { font-size: 12px; line-height: 15px; font-weight: 600; color: #F4F4F6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-dp-sm { font-size: 11px; line-height: 14px; color: #8A8A96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-dp-sc:focus-visible .fp-dp-poster { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Episódios: a lista de sempre, com o recuo desta ficha */
+.fp-dp .fp-d-episodes { margin-top: 2px; }
+.fp-dp .fp-d-seasons { margin: 0 -20px 12px; padding: 0 20px 4px; }
+.fp-dp .fp-d-ep { min-height: 44px; touch-action: manipulation; }
+@media (max-width: 359px) { .fp-dp-block { padding-left: 16px; padding-right: 16px; } .fp-dp-tabs { gap: 16px; } }
+@media (prefers-reduced-motion: reduce) { .fp-dp-sk, .fp-dp.is-loading .fp-dp-play { animation: none; } .fp-dp-hero .fp-dp-img, .fp-dp-poster img, .fp-dp-av img, .fp-dp-ic { transition: none; } }
