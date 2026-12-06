@@ -359,7 +359,7 @@ final class SourcePicker {
 
     /** o cartão 400x168: claro e com contorno quando focado (texto escuro), escuro quando não */
     private final class Card extends LinearLayout {
-        final TextView badge, addon, state, kind, meta;
+        TextView badge, addon, state, kind, meta;
         private boolean cached;
         private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rr = new RectF();
@@ -383,6 +383,7 @@ final class SourcePicker {
             ring.setStyle(Paint.Style.STROKE);
             ring.setStrokeWidth(Math.max(2, u(4)));
             ring.setColor(0xFFFFFFFF);
+            if ((V & 65536) != 0) { badge = addon = state = kind = meta = new TextView(c); return; }
 
             LinearLayout top = new LinearLayout(c);
             top.setOrientation(HORIZONTAL);
@@ -414,6 +415,7 @@ final class SourcePicker {
         }
 
         void bind(SourceItem it) {
+            if ((V & 65536) != 0) return;
             cached = it.cached;
             if ((V & 128) != 0) { badge.setVisibility(View.GONE); addon.setVisibility(View.GONE); state.setVisibility(View.GONE); kind.setVisibility(View.GONE); meta.setVisibility(View.GONE); return; }
             String svc = SourceItem.serviceName(it.service);
@@ -437,7 +439,7 @@ final class SourcePicker {
         @Override
         protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect prev) {
             super.onFocusChanged(gained, direction, prev);
-            paintFocus(gained, true);
+            if ((V & 131072) == 0) paintFocus(gained, true);
         }
 
         private void paintFocus(boolean on, boolean animate) {
