@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -13,11 +15,16 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
@@ -63,10 +70,24 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         // transparentes: enquanto o site não desenha, aparece a tela de abertura da marca (preto + cubo), nunca um flash branco
         root.setBackgroundColor(Color.TRANSPARENT);
+        setContentView(root);
+        buildWebView();
+        buildErrorView();
+
+        // procura versão nova do app em segundo plano (no máximo de 6 em 6 horas); só aqui, nunca no player nem na TV
+        AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
+        if (savedInstanceState == null) AppUpdate.checkAuto(this, () -> resumed && focused);
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        else startLoading();
+    }
+
+    /** cria a WebView (e a põe por baixo do ecrã de erro). Também é usada para a refazer quando a anterior morreu em segundo plano. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private void buildWebView() {
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        setContentView(root);
+        root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -78,8 +99,8 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        // desenha um pouco além da tela enquanto rola: menos falhas ao deslizar listas longas
-        if (android.os.Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
+        // o desenho do site não foi pensado para a letra do sistema aumentada: o texto fica no tamanho do site (a acessibilidade do app é a do próprio site)
+        s.setTextZoom(100);
         // o site reconhece que está dentro do app e liga o VLC como player
         s.setUserAgentString(s.getUserAgentString() + " GabiFlixApp/" + BuildConfigHelper.versionName(this));
         // na TV o controle remoto mexe no site (setas, OK)
@@ -101,6 +122,34 @@ public class MainActivity extends Activity {
                 return handleUrl(url);
             }
 
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                if (view == web) loadFailedNow = false;
+            }
+
+            /** o quadro principal não abriu (sem rede, DNS, ligação recusada, tempo esgotado): ecrã de erro nativo com "Tentar de novo" */
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (view != web || request == null || !request.isForMainFrame()) return;
+                String d = error == null || error.getDescription() == null ? "" : error.getDescription().toString();
+                if (d.contains("ERR_ABORTED")) return;   // uma abertura trocada por outra (o teste dos dois endereços): não é falha
+                showLoadError("erro " + (error == null ? 0 : error.getErrorCode()) + " " + d);
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+                if (view != web || request == null || !request.isForMainFrame() || response == null) return;
+                if (response.getStatusCode() >= 500) showLoadError("HTTP " + response.getStatusCode());
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (view != web || !errorShown || loadFailedNow) return;
+                if (android.os.SystemClock.elapsedRealtime() - lastErrorAt < 1500) return;   // o fim da página de erro do próprio WebView: não conta como "abriu"
+                if (url == null || url.startsWith("chrome-error:") || url.startsWith("data:") || url.equals("about:blank")) return;
+                hideLoadError();   // abriu mesmo
+            }
+
             /**
              * O processo da página (WebView) morreu: o sistema fechou-o por falta de memória ou falhou. Sem isto o Android fecha o app inteiro.
              * Tira a WebView morta e abre a página de novo (no máximo 3 vezes por minuto; depois disso deixa o sistema tratar, como antes).
@@ -112,6 +161,14 @@ public class MainActivity extends Activity {
                 int recent = 0;
                 for (int i = 0; i < RENDER_RESTARTS.length; i++) if (RENDER_RESTARTS[i] != 0 && now - RENDER_RESTARTS[i] < 60_000) recent++;
                 CrashReporter.crumb("MainActivity: a página " + (crashed ? "falhou" : "foi fechada pelo sistema (memória)") + "; reaberturas no último minuto=" + recent);
+                // com o filme (ou outra tela) à frente: nada de abrir outra página inicial POR CIMA dele. Só larga a WebView morta e marca para a refazer
+                // quando esta tela voltar ao primeiro plano (onResume). Não conta para o limite de reaberturas (não há ciclo de falhas à vista).
+                if (!resumed && view != null && view == web) {
+                    android.util.Log.i("GFUpdate", "MainActivity: página morta em segundo plano: só larga a WebView, refaz ao voltar");
+                    discardWebView();
+                    rebuildOnResume = true;
+                    return true;
+                }
                 if (recent >= RENDER_RESTARTS.length) return false;
                 RENDER_RESTARTS[renderRestartSlot++ % RENDER_RESTARTS.length] = now;
                 if (view != null) {
@@ -139,7 +196,7 @@ public class MainActivity extends Activity {
                 fullscreenView = view;
                 fullscreenCallback = callback;
                 root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                web.setVisibility(View.GONE);
+                if (web != null) web.setVisibility(View.GONE);
                 hideSystemBars(true);
             }
 
@@ -148,41 +205,190 @@ public class MainActivity extends Activity {
                 if (fullscreenView == null) return;
                 root.removeView(fullscreenView);
                 fullscreenView = null;
-                web.setVisibility(View.VISIBLE);
+                if (web != null) web.setVisibility(View.VISIBLE);
                 hideSystemBars(false);
                 if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
                 fullscreenCallback = null;
             }
         });
 
-        // procura versão nova do app em segundo plano (no máximo de 6 em 6 horas); só aqui, nunca no player nem na TV
-        AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
-        if (savedInstanceState == null) AppUpdate.checkAuto(this, () -> resumed && focused);
+    }
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else {
-            // só para os testes automáticos: carrega o site de outro endereço (a cópia da branch, servida pelo runner)
-            String testWeb = getIntent().getStringExtra("gfTestWeb");
-            if (testWeb != null && testWeb.startsWith("http://10.0.2.2")) { testWebHost = true; web.loadUrl(testWeb); }
-            else {
-                // o site pode estar em /FramePlay/ ou em /GABIFLIX/ (o GitHub Pages não redireciona): usa o que responder
-                final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
-                // abre já no último endereço que respondeu (guardado), sem esperar o teste dos dois: poupa a ida e volta à rede antes de a página
-                // começar a carregar. O teste corre em paralelo e só muda de endereço se o guardado deixou de ser o certo.
-                final android.content.SharedPreferences sp = getSharedPreferences("gf-site", MODE_PRIVATE);
-                final String known = sp.getString("url", null);
-                final boolean fast = Site.NOVO.equals(known) || Site.ANTIGO.equals(known);
-                if (fast) web.loadUrl(known);
-                new Thread(() -> {
-                    final String u = fast ? Site.probe() : Site.resolve();
-                    ui.post(() -> {
-                        if (isFinishing() || u == null) return;
-                        if (!u.equals(known)) { sp.edit().putString("url", u).apply(); web.loadUrl(u); }
-                        else if (!fast) web.loadUrl(u);
-                    });
-                }).start();
+    /** só para os testes automáticos: o endereço do site da branch (http://10.0.2.2:PORTA/) */
+    private String testWebUrl;
+
+    /** abre o site: no último endereço que respondeu (guardado) e, em paralelo, confere qual dos dois está certo */
+    private void startLoading() {
+        // só para os testes automáticos: carrega o site de outro endereço (a cópia da branch, servida pelo runner)
+        String testWeb = getIntent().getStringExtra("gfTestWeb");
+        if (testWeb != null && testWeb.startsWith("http://10.0.2.2")) { testWebHost = true; testWebUrl = testWeb; web.loadUrl(testWeb); return; }
+        // o site pode estar em /FramePlay/ ou em /GABIFLIX/ (o GitHub Pages não redireciona): usa o que responder
+        final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+        // abre já no último endereço que respondeu (guardado), sem esperar o teste dos dois: poupa a ida e volta à rede antes de a página
+        // começar a carregar. O teste corre em paralelo e só muda de endereço se o guardado deixou de ser o certo.
+        final android.content.SharedPreferences sp = getSharedPreferences("gf-site", MODE_PRIVATE);
+        final String known = sp.getString("url", null);
+        final boolean fast = Site.NOVO.equals(known) || Site.ANTIGO.equals(known);
+        final WebView target = web;
+        if (fast) web.loadUrl(known);
+        new Thread(() -> {
+            final String u = fast ? Site.probe() : Site.resolve();
+            ui.post(() -> {
+                if (isFinishing() || web != target || u == null) return;
+                if (!u.equals(known)) { sp.edit().putString("url", u).apply(); web.loadUrl(u); }
+                else if (!fast) web.loadUrl(u);
+            });
+        }).start();
+    }
+
+    // ---------- ecrã de erro (o site não abre) ----------
+    private FrameLayout errorView;
+    private Button errorButton;
+    private boolean errorShown = false, loadFailedNow = false, retrying = false;
+    private int autoTries = 0;
+    private ConnectivityManager.NetworkCallback netCb;
+    private final android.os.Handler uiH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable autoRetry = () -> retryLoad("temporizador");
+
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+    private void buildErrorView() {
+        errorView = new FrameLayout(this);
+        errorView.setBackgroundColor(0xFF0B0B0D);
+        errorView.setVisibility(View.GONE);
+        errorView.setClickable(true);   // não deixa toques passarem para a WebView por baixo
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        col.setPadding(dp(32), dp(32), dp(32), dp(32));
+        TextView title = new TextView(this);
+        title.setText("Sem ligação ao FramePlay");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(22);
+        title.setGravity(android.view.Gravity.CENTER);
+        title.setTypeface(PlayerUi.font(this, 700));
+        TextView sub = new TextView(this);
+        sub.setText("Não foi possível abrir o site. Verifique a ligação à internet: tentamos outra vez sozinhos assim que ela voltar.");
+        sub.setTextColor(0xB3FFFFFF);
+        sub.setTextSize(15);
+        sub.setGravity(android.view.Gravity.CENTER);
+        sub.setLineSpacing(0, 1.15f);
+        sub.setTypeface(PlayerUi.font(this, 400));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.topMargin = dp(10);
+        errorButton = new Button(this);
+        errorButton.setText("Tentar de novo");
+        errorButton.setAllCaps(false);
+        errorButton.setTextColor(Color.WHITE);
+        errorButton.setTextSize(16);
+        errorButton.setTypeface(PlayerUi.font(this, 600));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(PlayerUi.RED);
+        bg.setCornerRadius(dp(26));
+        errorButton.setBackground(bg);
+        errorButton.setStateListAnimator(null);
+        errorButton.setPadding(dp(32), 0, dp(32), 0);
+        errorButton.setOnClickListener(v -> retryLoad("botão"));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52));
+        bp.topMargin = dp(28);
+        col.addView(title);
+        col.addView(sub, sp);
+        col.addView(errorButton, bp);
+        errorView.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER));
+        root.addView(errorView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private long lastErrorAt = 0;
+
+    private void showLoadError(String why) {
+        loadFailedNow = true;
+        lastErrorAt = android.os.SystemClock.elapsedRealtime();
+        retrying = false;
+        android.util.Log.i("GFUpdate", "MainActivity: o site não abriu (" + why + "): ecrã de erro");
+        if (errorView == null) return;
+        errorView.setVisibility(View.VISIBLE);
+        errorView.bringToFront();
+        errorShown = true;
+        if (errorButton != null) { errorButton.setText("Tentar de novo"); errorButton.setEnabled(true); }
+        watchNetwork(true);
+        // se a rede já está de pé mas o site ainda não responde, volta a tentar com espera crescente (8, 16, 30, 30… s); nunca em ciclo apertado
+        uiH.removeCallbacks(autoRetry);
+        uiH.postDelayed(autoRetry, Math.min(30_000L, 8_000L << Math.min(autoTries, 2)));
+    }
+
+    private void hideLoadError() {
+        errorShown = false;
+        retrying = false;
+        autoTries = 0;
+        uiH.removeCallbacks(autoRetry);
+        watchNetwork(false);
+        if (errorView != null) errorView.setVisibility(View.GONE);
+        android.util.Log.i("GFUpdate", "MainActivity: o site abriu: ecrã de erro fora");
+    }
+
+    /** tenta abrir outra vez (botão, rede de volta ou temporizador); o ecrã de erro fica à vista até a página abrir de facto */
+    private void retryLoad(String why) {
+        if (web == null || !errorShown || retrying || isFinishing()) return;
+        if (!resumed && "temporizador".equals(why)) { uiH.postDelayed(autoRetry, 8_000L); return; }   // em segundo plano espera; ao voltar tenta
+        retrying = true;
+        autoTries++;
+        android.util.Log.i("GFUpdate", "MainActivity: tenta abrir o site outra vez (" + why + ", tentativa " + autoTries + ")");
+        if (errorButton != null) { errorButton.setText("A tentar…"); errorButton.setEnabled(false); }
+        uiH.removeCallbacks(autoRetry);
+        final WebView target = web;
+        if (testWebHost && testWebUrl != null) { loadFailedNow = false; web.loadUrl(testWebUrl); scheduleGiveUp(); return; }
+        new Thread(() -> {
+            final String u = Site.resolve();
+            uiH.post(() -> {
+                if (isFinishing() || web != target) return;
+                loadFailedNow = false;
+                web.loadUrl(u);
+                scheduleGiveUp();
+            });
+        }, "gf-retry").start();
+    }
+
+    /** se nem sucesso nem erro chegarem (ligação pendurada), volta a mostrar o botão e tenta de novo mais tarde */
+    private void scheduleGiveUp() {
+        uiH.postDelayed(() -> {
+            if (!errorShown || !retrying || loadFailedNow) return;
+            if (web != null && web.getProgress() >= 100) return;
+            retrying = false;
+            if (errorButton != null) { errorButton.setText("Tentar de novo"); errorButton.setEnabled(true); }
+            uiH.postDelayed(autoRetry, 8_000L);
+        }, 25_000L);
+    }
+
+    /** enquanto o ecrã de erro está à vista, tenta sozinho quando a rede volta */
+    private void watchNetwork(boolean on) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            if (on && netCb == null) {
+                netCb = new ConnectivityManager.NetworkCallback() {
+                    @Override public void onAvailable(Network network) {
+                        // dá um instante à rede para assentar (DNS) e tenta
+                        uiH.postDelayed(() -> retryLoad("rede de volta"), 700);
+                    }
+                };
+                cm.registerDefaultNetworkCallback(netCb);
+            } else if (!on && netCb != null) {
+                try { cm.unregisterNetworkCallback(netCb); } catch (Throwable ignored) {}
+                netCb = null;
             }
-        }
+        } catch (Throwable t) { android.util.Log.i("GFUpdate", "MainActivity: não vigiou a rede: " + t); netCb = null; }
+    }
+
+    // ---------- WebView morta em segundo plano ----------
+    private boolean rebuildOnResume = false;
+
+    private void discardWebView() {
+        WebView w = web;
+        web = null;
+        if (w == null) return;
+        try { if (w.getParent() == root) root.removeView(w); } catch (Throwable ignored) {}
+        try { w.destroy(); } catch (Throwable ignored) {}
+        if (fullscreenView != null) { try { root.removeView(fullscreenView); } catch (Throwable ignored) {} fullscreenView = null; fullscreenCallback = null; }
     }
 
     /**
@@ -217,6 +423,7 @@ public class MainActivity extends Activity {
             + "playSession:function(a,b,c,d,e){send('playSession',[a,b,c,d,e])},"
             + "playSessionX:function(a,b,c,d,e,f){send('playSessionX',[a,b,c,d,e,f])},"
             + "checkUpdate:function(){send('checkUpdate',[])},"
+            + "progressAck:function(a){send('progressAck',[a])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
             + "version:function(){return 5}};"
             + "})();";
@@ -285,19 +492,20 @@ public class MainActivity extends Activity {
             if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
             return;
         }
+        if (web == null || errorShown) { finish(); return; }
         // o site decide: fecha a janela aberta, volta de página, ou responde false na tela inicial (o app fecha)
         web.evaluateJavascript("(function(){try{return window.gfBack?String(window.gfBack()):'none'}catch(e){return 'none'}})()", result -> {
             String r = result == null ? "" : result.replace("\"", "");
             if (r.equals("true")) return;
             if (r.equals("false")) { finish(); return; }
-            if (web.canGoBack()) web.goBack(); else finish();
+            if (web != null && web.canGoBack()) web.goBack(); else finish();
         });
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        web.saveState(outState);
+        if (web != null) web.saveState(outState);
     }
 
     private boolean resumed;
@@ -316,8 +524,17 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        web.onResume();
+        // a página morreu enquanto o filme estava à frente (ver onRenderProcessGone): refaz a WebView agora que o ecrã voltou
+        if (rebuildOnResume && web == null && root != null) {
+            rebuildOnResume = false;
+            android.util.Log.i("GFUpdate", "MainActivity: refaz a página que morreu em segundo plano");
+            buildWebView();
+            startLoading();
+        }
+        if (web != null) web.onResume();
         deliverPlayerProgress();
+        // havia um erro à vista e a rede pode ter voltado enquanto estava fora
+        if (errorShown) retryLoad("voltou ao primeiro plano");
         // atualização do app: continua depois da permissão de instalar; mostra a versão nova achada enquanto o filme tocava
         AppUpdate.resumeWaiting(this);
     }
@@ -328,6 +545,7 @@ public class MainActivity extends Activity {
      * seguinte, o site abre a janela de fontes dele (gf-next-pick).
      */
     private void deliverPlayerProgress() {
+        if (web == null) return;
         android.content.SharedPreferences sp = getSharedPreferences(PlayerActivity.LAST_PREFS, MODE_PRIVATE);
         android.content.SharedPreferences chain = getSharedPreferences(PlayerActivity.CHAIN_PREFS, MODE_PRIVATE);
         android.content.SharedPreferences pick = getSharedPreferences(PlayerActivity.PICK_PREFS, MODE_PRIVATE);
@@ -340,21 +558,47 @@ public class MainActivity extends Activity {
                     .put("ended", sp.getBoolean("ended", false)).put("url", sp.getString("url", "")).put("videoId", sp.getString("videoId", "")));
         } catch (Exception ignored) {}
         final String pickId = pick.getString("videoId", "");
+        // só apaga o que guardou DEPOIS de a página confirmar que recebeu (progressAck): se a página ainda não abriu, ou foi recarregada a meio,
+        // os dados ficam e seguem na próxima vez (a entrega é idempotente). O "retrato" garante que nunca apaga dados mais novos.
+        final int gen = ++deliverGen;
+        deliverSnapshot = snapshot(sp, chain, pick);
         final String js = "(function(){var a=" + entries + ",p=" + org.json.JSONObject.quote(pickId) + ";"
                 + "function go(n){if(window.gfNativeProgress){for(var i=0;i<a.length;i++){var e=a[i];window.gfNativeProgress(e.time,e.length,e.ended,e.url,e.videoId||'');}"
+                + "try{if(window.GabiFlixNative&&window.GabiFlixNative.progressAck)window.GabiFlixNative.progressAck('" + gen + "')}catch(x){}"
                 + "if(p&&window.gfOpenEpisodeSources)setTimeout(function(){window.gfOpenEpisodeSources(p);},1500);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()";
+        final WebView target = web;
         web.postDelayed(() -> {
+            if (web != target) return;
             web.evaluateJavascript(js, null);
+        }, 400);
+    }
+
+    private volatile int deliverGen = 0;
+    private volatile String deliverSnapshot = "";
+
+    private String snapshot(android.content.SharedPreferences a, android.content.SharedPreferences b, android.content.SharedPreferences c) {
+        return a.getAll() + "|" + b.getAll() + "|" + c.getAll();
+    }
+
+    /** a página confirmou que recebeu o progresso: agora sim apaga o que foi entregue (se entretanto não mudou) */
+    private void progressAcked(String genStr) {
+        try {
+            if (Integer.parseInt(genStr == null ? "-1" : genStr) != deliverGen) return;
+            android.content.SharedPreferences sp = getSharedPreferences(PlayerActivity.LAST_PREFS, MODE_PRIVATE);
+            android.content.SharedPreferences chain = getSharedPreferences(PlayerActivity.CHAIN_PREFS, MODE_PRIVATE);
+            android.content.SharedPreferences pick = getSharedPreferences(PlayerActivity.PICK_PREFS, MODE_PRIVATE);
+            if (!snapshot(sp, chain, pick).equals(deliverSnapshot)) return;
             sp.edit().clear().apply();
             chain.edit().clear().apply();
             pick.edit().clear().apply();
-        }, 400);
+            android.util.Log.i("GFUpdate", "MainActivity: progresso do player entregue e confirmado pela página");
+        } catch (Throwable ignored) {}
     }
 
     @Override
     protected void onPause() {
         resumed = false;
-        web.onPause();
+        if (web != null) web.onPause();
         CookieManager.getInstance().flush();
         super.onPause();
     }
@@ -363,9 +607,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         android.util.Log.i("GFUpdate", "MainActivity.onDestroy finishing=" + isFinishing());
         AppUpdate.screenGone();
+        uiH.removeCallbacksAndMessages(null);
+        watchNetwork(false);
         if (web != null) {
             root.removeView(web);
             web.destroy();
+            web = null;
         }
         super.onDestroy();
     }
@@ -431,6 +678,10 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> SubTestActivity.open(MainActivity.this, authKey));
         }
 
+        /** a página recebeu o progresso entregue no onResume (ver deliverPlayerProgress) */
+        @JavascriptInterface
+        public void progressAck(String gen) { runOnUiThread(() -> progressAcked(gen)); }
+
         @JavascriptInterface
         public int version() { return 5; }
 
@@ -444,6 +695,7 @@ public class MainActivity extends Activity {
                     case "playSession": playSession(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4)); break;
                     case "playSessionX": playSessionX(arg(a, 0), arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), arg(a, 5)); break;
                     case "checkUpdate": checkUpdate(); break;
+                    case "progressAck": progressAck(arg(a, 0)); break;
                     case "openSubtitleTest": openSubtitleTest(arg(a, 0)); break;
                     default: break;
                 }
