@@ -151,11 +151,11 @@ nplayer() { abre_player ok.mp4 --es type movie --es id tt0000001; sleep 20; adb 
 SITE_USADO=; servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
 abre_site; sleep 16; nplayer
 say "progresso (página aberta): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: guardado vazio e 1 confirmação; a versão antiga apaga sempre)"
-pkill -f "http.server 8098"; sleep 1; SITE_USADO="http://10.0.2.2:8098/index.html"
+SITE_USADO="http://10.0.2.2:8097/index.html"   # porta nunca usada: sem cache da página
 adb shell am force-stop $PKG; sleep 1; adb logcat -c
 abre_site; espera_texto "Tentar de novo" 25 >/dev/null; nplayer
 say "progresso (página em erro, nada recebeu): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: dados guardados, 0 confirmações; a versão antiga apagava e perdia o progresso)"
-nohup python3 -m http.server 8098 >/tmp/site98.log 2>&1 </dev/null &
+nohup python3 -m http.server 8097 >/tmp/site97.log 2>&1 </dev/null &
 sleep 2
 XY=$(dump | python3 $UI xy "Tentar de novo"); [ -n "$XY" ] && adb shell input tap $XY
 espera_sem_texto "Tentar de novo" 40 >/dev/null; sleep 4
