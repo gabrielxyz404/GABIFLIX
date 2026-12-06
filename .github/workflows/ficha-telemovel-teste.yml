@@ -5,10 +5,11 @@ name: Ficha do telemóvel (Imersiva com separadores) - provas e medições, sem 
 #   "mais", série com Episódios, sem secções vazias, título longo, erro/esqueleto, CLS 0 e o Mac/computador (1440, 1280) comparado píxel a píxel com a main.
 # - ficha_tel_medir.py (Chromium): antes (main) x depois, telemóvel a CPU 4x: CLS, tarefas longas e quadros lentos ao abrir e ao rolar.
 # - ficha_mac.py / fontes_web.py / bugs_fluidez.py / ficha_fixes.py: as provas que já existiam, com os seletores atualizados.
-# Só corre em push para ficha-telemovel-run-**. Nunca publica nada; resultados no branch ficha-telemovel-out-<rotulo>-<motor>.
+# ficha-tel-2: Semelhantes rápidos (lista local + catálogos com cache e limite de tempo), fotos do elenco (Wikipédia), Mac com a fila do Elenco; ficha_tel_rede.py mede na rede REAL (Cinemeta/Wikipédia) a frio com 4G lento.
+# Só corre em push para ficha-telemovel-run-** e ficha-tel-2-run-**. Nunca publica nada; resultados no branch ficha-telemovel-out-<rotulo>-<motor>.
 on:
   push:
-    branches: ['ficha-telemovel-run-**']
+    branches: ['ficha-telemovel-run-**', 'ficha-tel-2-run-**']
   workflow_dispatch:
 
 permissions:
@@ -59,6 +60,16 @@ jobs:
           BASE_OLD: http://localhost:8098
           ROUNDS: '3'
         run: set -o pipefail; mkdir -p /tmp/out/medir; cd tools/ui-propria-test && python3 ficha_tel_medir.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel-medir.log
+      - name: Rede real (Cinemeta e Wikipédia) - Semelhantes e fotos do Elenco, a frio com 4G lento
+        id: rede
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/rede
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+          ROUNDS: '3'
+        run: set -o pipefail; mkdir -p /tmp/out/rede; cd tools/ui-propria-test && python3 ficha_tel_rede.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel-rede.log
       - name: Ficha larga e janela de fontes (provas que já existiam)
         id: ficha
         continue-on-error: true
@@ -100,5 +111,5 @@ jobs:
           git -c user.name=ci -c user.email=ci@x commit -qm provas
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ficha-telemovel-out-${{ github.ref_name }}-${{ matrix.motor }}
       - name: Resultado
-        if: steps.tel.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.fontes.outcome == 'failure' || steps.fixes.outcome == 'failure' || steps.bugs.outcome == 'failure'
+        if: steps.tel.outcome == 'failure' || steps.rede.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.fontes.outcome == 'failure' || steps.fixes.outcome == 'failure' || steps.bugs.outcome == 'failure'
         run: exit 1
