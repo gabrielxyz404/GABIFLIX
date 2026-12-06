@@ -1,0 +1,37 @@
+| cenário (4G lento) | medida | antes (main) | depois |
+|---|---|---|---|
+| frio-inicio | tab | 203 | 201 |
+| frio-inicio | sim_texto | 832 | 19 |
+| frio-inicio | sim_toque | 3499 | 4350 |
+| frio-inicio | sim_total | 3703 | 4551 |
+| frio-inicio | elenco_1 | -1 | 597 |
+| frio-inicio | elenco_hugh | -1 | 597 |
+| frio-inicio | fotos | 0 | 1 |
+| frio-inicio-pronta | tab | 2014 | 5272 |
+| frio-inicio-pronta | sim_texto | 0 | 0 |
+| frio-inicio-pronta | sim_toque | 2450 | 0 |
+| frio-inicio-pronta | sim_total | 4463 | 5272 |
+| frio-inicio-pronta | elenco_1 | -1 | 496 |
+| frio-inicio-pronta | elenco_hugh | -1 | 496 |
+| frio-inicio-pronta | fotos | 0 | 1 |
+| frio-direto | tab | 242 | 251 |
+| frio-direto | sim_texto | 967 | 765 |
+| frio-direto | sim_toque | 3648 | 4133 |
+| frio-direto | sim_total | 3890 | 4383 |
+| frio-direto | elenco_1 | -1 | 598 |
+| frio-direto | elenco_hugh | -1 | 598 |
+| frio-direto | fotos | 0 | 1 |
+| frio-direto-pronta | tab | 2344 | 4994 |
+| frio-direto-pronta | sim_texto | 0 | 0 |
+| frio-direto-pronta | sim_toque | 2450 | 0 |
+| frio-direto-pronta | sim_total | 4791 | 4994 |
+| frio-direto-pronta | elenco_1 | -1 | 479 |
+| frio-direto-pronta | elenco_hugh | -1 | 479 |
+| frio-direto-pronta | fotos | 0 | 1 |
+| aquecido | tab | 9 | 10 |
+| aquecido | sim_texto | 1 | 15 |
+| aquecido | sim_toque | 1 | 15 |
+| aquecido | sim_total | 10 | 25 |
+| aquecido | elenco_1 | -1 | 0 |
+| aquecido | elenco_hugh | -1 | 0 |
+| aquecido | fotos | 0 | 3 |
