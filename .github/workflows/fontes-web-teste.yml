@@ -82,7 +82,7 @@ jobs:
           ROUNDS: '3'
           N: '30'
         run: set -o pipefail; cd tools/ui-propria-test && python3 fontes_medir.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/fontes-medir.log
-      - name: Ficha larga e telemóvel inalterado (ficha_mac.py: 0 píxeis face à main, fora a janela de fontes)
+      - name: "Ficha larga e telemóvel inalterado (ficha_mac.py, 0 píxeis face à main fora da janela de fontes)"
         id: ficha
         continue-on-error: true
         env:
