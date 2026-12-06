@@ -237,7 +237,7 @@ def run():
             pg.click("[data-fp=season] >> nth=1"); pg.wait_for_timeout(600)
             check(f"{t} série: trocar de temporada mostra os episódios dela", pg.locator(".fp-d-ep[data-vid^='tt0944947:2:']").count() == 3, pg.locator(".fp-d-ep").count())
             pg.click(".fp-d-ep >> nth=1"); pg.wait_for_selector(".fp-fs-card, .fp-sheet-item", timeout=15000)
-            check(f"{t} série: um episódio abre a janela de fontes dele", "T2:E2" in pg.inner_text(".fp-fs-sub"), pg.inner_text(".fp-fs-sub"))
+            check(f"{t} série: um episódio abre a janela de fontes dele", "T2:E2" in pg.inner_text(".fp-fs-sub, .fp-sheet-sub"), pg.inner_text(".fp-fs-sub, .fp-sheet-sub"))
             ctx.close()
             # erro e esqueleto
             ctx, st = ctx_for(b, prof, fail_meta); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", None, 3500)

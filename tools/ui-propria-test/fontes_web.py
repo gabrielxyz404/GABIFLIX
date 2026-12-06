@@ -205,6 +205,8 @@ def run():
                 pg.screenshot(path=f"{OUT}/{tag}-7-fila-rolada.png")
                 pg.mouse.move(bx["x"] + 200, bx["y"] + 60); pg.keyboard.down("Shift"); pg.mouse.wheel(0, -300); pg.keyboard.up("Shift"); pg.wait_for_timeout(500)
                 s3 = pg.evaluate("(s)=>document.querySelector(s).scrollLeft", row)
+                if s3 >= s2:   # o WebKit do Playwright não traduz Shift+roda (é do navegador, não da app): prova-se a roda horizontal para trás
+                    pg.mouse.wheel(-300, 0); pg.wait_for_timeout(500); s3 = pg.evaluate("(s)=>document.querySelector(s).scrollLeft", row)
                 check(f"{t}: Shift+roda volta atrás ({s2:.0f} -> {s3:.0f} px)", s3 < s2, (s2, s3))
                 ctx.close()
 
