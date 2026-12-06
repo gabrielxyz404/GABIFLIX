@@ -27,6 +27,8 @@ def sim_fail(ctx, st):
         if "/catalog/" in r.request.url: return r.fulfill(status=500, headers=mocks.CORS, body="erro")
         r.fallback()
     ctx.route(mocks.CINEMETA + "/**", h)
+def no_homes(ctx, st):   # sem os inícios do site (candidatos locais): só a rede conta
+    ctx.route(re.compile(r".*/data/[a-z]+-home\.json.*"), lambda r: r.fulfill(status=404, body="nao"))
 def pt_subs(ctx, st):   # as fontes de sempre mais uma com "Legendas PT" (7 GB, ligação própria para provar que o cartão toca exatamente essa)
     def h(r):
         if r.request.method == "OPTIONS": return r.fulfill(status=204, headers=mocks.CORS)
@@ -157,7 +159,10 @@ def phone_checks(b, prof_key, t):
     pg.click(".fp-dp-desc"); pg.wait_for_timeout(100)
     # Semelhantes
     t0 = pg.evaluate("performance.now()"); pg.click(sel_tab("sim")); vis = pg.evaluate("[...document.querySelectorAll('.fp-dp-panel')].filter(p=>!p.hidden).map(p=>p.getAttribute('data-fp'))"); t1 = pg.evaluate("performance.now()")
-    R2 = rects(pg); pg.wait_for_timeout(700)
+    R2 = rects(pg)
+    try: pg.wait_for_function("(function(){var s=document.querySelector('.fp-dp-sc .fp-dp-sm');return s&&/IMDb/.test(s.textContent)})()", timeout=6000)
+    except Exception: pass
+    pg.wait_for_timeout(300)
     ids = pg.eval_on_selector_all(".fp-dp-sc", "e=>e.map(x=>x.getAttribute('data-id'))")
     check(f"{t} Semelhantes: painel instantâneo ({t1 - t0:.0f} ms), grelha de cartazes sem o próprio título nem repetidos", vis == ["panel-sim"] and len(ids) >= 6 and MOVIE not in ids and len(ids) == len(set(ids)) and t1 - t0 < 100, (vis, len(ids)))
     asp = pg.evaluate("(function(){var p=document.querySelector('.fp-dp-poster').getBoundingClientRect();return p.height/p.width})()")
@@ -172,7 +177,7 @@ def phone_checks(b, prof_key, t):
     names = pg.locator(".fp-dp-pn").all_inner_texts(); inis = pg.locator(".fp-dp-av").evaluate_all("e=>e.map(x=>x.firstChild.textContent)")
     check(f"{t} Elenco: avatares redondos com nomes e o realizador marcado 'Realizador'", names == ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain", "Christopher Nolan"] and pg.locator(".fp-dp-pr").all_inner_texts() == ["Realizador"] and inis[0] == "MM" and inis[3] == "CN", (names, inis))
     r_ = pg.evaluate("(function(){var a=document.querySelector('.fp-dp-av');var c=getComputedStyle(a);return [a.getBoundingClientRect().width,c.borderTopLeftRadius]})()")
-    check(f"{t} Elenco: avatar 60 px redondo; a foto (quando existe) esmaece sobre as iniciais", r_[0] == 60 and r_[1] in ("50%", "30px") and pg.locator(".fp-dp-av img").count() == 2, r_)
+    check(f"{t} Elenco: avatar 60 px redondo; a foto (quando existe) esmaece sobre as iniciais", r_[0] == 60 and r_[1] in ("50%", "30px") and pg.locator(".fp-dp-av img").count() >= 2, r_)
     check(f"{t} Elenco: trocar de separador não mexe em nada por cima", R0 == R3, (R0, R3))
     sh(pg, "4-tab-elenco")
     pg.click(sel_tab("about")); pg.wait_for_timeout(100)
@@ -201,7 +206,7 @@ def phone_checks(b, prof_key, t):
     ctx.close()
 
     # ---------- 6. sem trailer, sem elenco e sem semelhantes: nenhuma secção vazia ----------
-    ctx, st = ctx_for(b, prof, prep_all(meta_edit(no_cast), sim_fail)); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dp-play", 2600)
+    ctx, st = ctx_for(b, prof, prep_all(meta_edit(no_cast), sim_fail, no_homes)); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dp-play", 2600)
     L4 = pg.evaluate(LAYOUT)
     panels = pg.evaluate("[...document.querySelectorAll('.fp-dp-panel')].map(p=>[p.getAttribute('data-fp'),p.textContent.trim().length>0,p.children.length])")
     check(f"{t} sem trailer/elenco/semelhantes: só 'Sobre' e nenhuma secção vazia", L4["tabs_t"] == ["Sobre"] and pg.locator("[data-fp=trailer]").count() == 0 and pg.locator(".fp-dp-people, .fp-dp-sim").count() == 0 and all(p[1] for p in panels), (L4["tabs_t"], panels))
@@ -230,11 +235,87 @@ def phone_checks(b, prof_key, t):
             pg.add_init_script("window.__cls=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)window.__cls+=e.value})}).observe({type:'layout-shift',buffered:true})}catch(e){}")
             if how == "cartao":
                 pg.goto(BASE + "/ui/index.html#/"); pg.wait_for_timeout(1500)
-                pg.evaluate("FP.openTitle({id:'%s',type:'movie',name:'Interstellar',poster:'https://images.metahub.space/poster/medium/%s/img'})" % (MOVIE, MOVIE)); pg.wait_for_selector(".fp-dp-play", timeout=15000); pg.wait_for_timeout(3000)
+                pg.evaluate("window.__cls=0"); pg.evaluate("FP.openTitle({id:'%s',type:'movie',name:'Interstellar',poster:'https://images.metahub.space/poster/medium/%s/img'})" % (MOVIE, MOVIE)); pg.wait_for_selector(".fp-dp-play", timeout=15000); pg.wait_for_timeout(3000)
             else:
                 go(pg, BASE, f"#/detail/series/{SERIES}" if how == "serie" else f"#/detail/movie/{MOVIE}", ".fp-dp-play", 3500)
             cls = pg.evaluate("window.__cls"); check(f"{t} CLS ao abrir ({how}) = 0", cls < 0.001, f"CLS={cls:.4f}")
             ctx.close()
+
+# ---------- Semelhantes rápidos + fotos do elenco (telemóvel e ecrã largo) ----------
+TAP_SIM = """(sel)=>new Promise(res=>{if(!document.querySelector(sel)){res(-2);return}var t0=performance.now();document.querySelector(sel).click();(function f(){var cs=document.querySelectorAll('.fp-dp-panel[data-fp=panel-sim]:not([hidden]) .fp-dp-sc'),ok=cs.length>=6&&!document.querySelector('.fp-dp-sim .fp-dp-sk')&&[].slice.call(cs,0,6).every(function(c){var i=c.querySelector('img');return i&&i.complete&&i.naturalWidth>0&&i.classList.contains('is-ready')});
+ if(ok)res(Math.round(performance.now()-t0));else if(performance.now()-t0>9000)res(-1);else requestAnimationFrame(f)})()})"""
+CLS_JS = "window.__cls=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)window.__cls+=e.value})}).observe({type:'layout-shift',buffered:true})}catch(e){}"
+def avatars(pg, sel=".fp-dp-av"):
+    return pg.evaluate("(function(s){return [...document.querySelectorAll(s)].map(function(a){var i=a.querySelector('img'),r=a.getBoundingClientRect();return {k:a.getAttribute('data-pk'),w:Math.round(r.width),h:Math.round(r.height),ini:a.firstChild&&a.firstChild.textContent,img:!!(i&&i.complete&&i.naturalWidth>0&&i.classList.contains('is-ready'))}})})(%s)" % json.dumps(sel))
+
+def sim_cast_phone(b, prof_key, t):
+    prof = PHONES[prof_key]
+    # 1. aquecido: a ficha já esteve aberta tempo suficiente; tocar em Semelhantes mostra os cartazes em < 300 ms
+    ctx, st = ctx_for(b, prof, None); ctx.add_init_script(CLS_JS); pg = ctx.new_page(); errs = []; common.collect_errors(pg, errs)
+    go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dp-play", 2500)
+    ms = pg.evaluate(TAP_SIM, "[data-fp=tab-sim]")
+    check(f"{t} Semelhantes (aquecido): cartazes visíveis em {ms} ms depois do toque (< 300 ms)", 0 <= ms < 300, ms)
+    names = pg.eval_on_selector_all(".fp-dp-sn", "e=>e.map(x=>x.textContent)")
+    check(f"{t} Semelhantes: 14 cartazes sem repetidos, sem o próprio título, sem esqueletos", len(names) == 14 and len(set(names)) == 14 and "Interstellar" not in names and pg.locator(".fp-dp-sim .fp-dp-sk").count() == 0, names[:4])
+    check(f"{t} Semelhantes: 1 pedido por género (3, em vez de 5), do tipo certo", sorted(set(x.split('genre=')[-1] for x in st.cat_hits)) == ["Adventure.json", "Drama.json", "Sci-Fi.json"] and all("/catalog/movie/" in x for x in st.cat_hits), st.cat_hits)
+    # 2. Elenco: iniciais já lá, fotos entram por cima sem mexer em nada
+    pg.click("[data-fp=tab-cast]")
+    try: pg.wait_for_function("document.querySelectorAll('.fp-dp-av img.is-ready').length>=4", timeout=6000)
+    except Exception: pass
+    av = avatars(pg)
+    check(f"{t} Elenco: fotos da Wikipédia nos que têm página (McConaughey, Hathaway, Chastain e Nolan via 2.ª tentativa), iniciais mantidas", [a["img"] for a in av] == [True, True, True, True] and [a["ini"] for a in av] == ["MM", "AH", "JC", "CN"] and all(a["w"] == 60 and a["h"] == 60 for a in av), av)
+    nw = len(st.wiki_hits)
+    check(f"{t} Elenco: no máximo 2 pedidos à Wikipédia (lote + 2.ª tentativa da desambiguação)", nw == 2, nw)
+    cls = pg.evaluate("window.__cls"); check(f"{t} Semelhantes/Elenco: CLS 0 (fotos e cartazes entram sem deslocar)", cls < 0.001, cls)
+    check(f"{t} Semelhantes/Elenco: 0 erros na consola", not errs, errs[:2])
+    pg.screenshot(path=f"{OUT}/{ENGINE}-{prof_key}-10-elenco-fotos.png", animations="disabled")
+    pg.click("[data-fp=tab-sim]"); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/{ENGINE}-{prof_key}-11-semelhantes.png", animations="disabled")
+    # 3. cache: outra ficha na mesma sessão pede à rede só o que falta; a mesma ficha outra vez: nada (memória e localStorage)
+    c0, w0 = len(st.cat_hits), len(st.wiki_hits)
+    pg2 = ctx.new_page(); go(pg2, BASE, f"#/detail/movie/{MOVIE}", ".fp-dp-play", 1500)
+    ms2 = pg2.evaluate(TAP_SIM, "[data-fp=tab-sim]")
+    pg2.click("[data-fp=tab-cast]")
+    try: pg2.wait_for_function("document.querySelectorAll('.fp-dp-av img.is-ready').length>=4", timeout=6000)
+    except Exception: pass
+    check(f"{t} cache: a mesma ficha outra vez (nova página): Semelhantes em {ms2} ms, 0 pedidos novos de catálogos e de fotos, fotos de volta", 0 <= ms2 < 300 and len(st.cat_hits) == c0 and len(st.wiki_hits) == w0 and len([a for a in avatars(pg2) if a["img"]]) == 4, (ms2, len(st.cat_hits) - c0, len(st.wiki_hits) - w0))
+    ctx.close()
+    # 4. um catálogo que nunca responde não prende os outros; e se a rede toda falha, fica a lista local
+    for how in ("lento", "falha"):
+        def prep(ctx, st, how=how):
+            pend = []
+            def h(r):
+                u = r.request.url
+                if r.request.method == "OPTIONS" or "/catalog/" not in u: return r.fallback()
+                if how == "falha": return r.fulfill(status=500, headers=mocks.CORS, body="erro")
+                if "genre=Drama" in u: pend.append(r); return   # nunca responde
+                r.fallback()
+            ctx.route(mocks.CINEMETA + "/**", h)
+        ctx, st = ctx_for(b, prof, prep); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dp-play", 800)
+        ms = pg.evaluate(TAP_SIM, "[data-fp=tab-sim]")
+        check(f"{t} Semelhantes com catálogo {'que não responde' if how == 'lento' else 'a falhar'}: cartazes em {ms} ms (< 1500 ms), sem esperar pelo limite de tempo", 0 <= ms < 1500, ms)
+        ctx.close()
+
+def sim_cast_wide(b, wp, t):
+    prof = fm.WIDE[wp]
+    ctx, st = ctx_for(b, prof, None); ctx.add_init_script(CLS_JS); pg = ctx.new_page(); errs = []; common.collect_errors(pg, errs)
+    go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dm-title", 3000)
+    n = pg.locator(".fp-dm-rail.is-sim .fp-dm-card").count()
+    check(f"{t} largo filme: fila Semelhantes com {n} cartões (3 pedidos de catálogo)", n == 14 and len(st.cat_hits) == 3, (n, len(st.cat_hits)))
+    pg.evaluate("document.querySelector('.fp-dm-rail.is-cast').scrollIntoView({block:'center'})")
+    try: pg.wait_for_function("document.querySelectorAll('.fp-dm-rail.is-cast .fp-dp-av img.is-ready').length>=4", timeout=6000)
+    except Exception: pass
+    av = avatars(pg, ".fp-dm-rail.is-cast .fp-dp-av")
+    check(f"{t} largo filme: fila do Elenco com 4 fotos, 88 px, iniciais mantidas", len(av) == 4 and all(a["img"] and a["w"] == 88 for a in av) and [a["ini"] for a in av] == ["MM", "AH", "JC", "CN"], av)
+    cls = pg.evaluate("window.__cls"); check(f"{t} largo filme: CLS {cls:.4f} = 0", cls < 0.001, cls)
+    check(f"{t} largo filme: sem rolagem lateral e 0 erros", pg.evaluate("document.scrollingElement.scrollWidth<=innerWidth") and not errs, errs[:2])
+    pg.screenshot(path=f"{OUT}/{ENGINE}-{wp}-10-elenco-fotos.png", animations="disabled")
+    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
+    pg.screenshot(path=f"{OUT}/{ENGINE}-{wp}-11-ficha.png", animations="disabled")
+    ctx.close()
+    ctx, st = ctx_for(b, prof, None); ctx.add_init_script(CLS_JS); pg = ctx.new_page(); go(pg, BASE, f"#/detail/series/{SERIES}", ".fp-d-ep", 3000)
+    check(f"{t} largo série: Episódios, Semelhantes e Elenco por esta ordem, sem sobreposição", pg.evaluate("(function(){var r=['.fp-dm-rail.is-eps','.fp-dm-rail.is-more','.fp-dm-rail.is-cast'].map(function(s){var e=document.querySelector(s);return e&&e.getBoundingClientRect()});if(r.some(function(x){return !x}))return false;return r[0].top<r[1].top&&r[1].top<r[2].top&&r[1].top>=r[0].bottom-170&&r[2].top>=r[1].bottom-1})()") and pg.evaluate("window.__cls") < 0.001, pg.evaluate("window.__cls"))
+    ctx.close()
+
 
 def maxdiff(a, b):
     import numpy as np
@@ -242,15 +323,41 @@ def maxdiff(a, b):
     A = np.asarray(Image.open(a).convert("RGB"), dtype=np.int16); B = np.asarray(Image.open(b).convert("RGB"), dtype=np.int16)
     return int(np.abs(A - B).max()) if A.shape == B.shape else 255
 
+CUT_JS = "(function(){var t=[];['.fp-dm-badges','.fp-dm-desc','.fp-dm-play'].forEach(function(s){var e=document.querySelector(s);if(e)t.push(Math.round(e.getBoundingClientRect().top))});return t.length?Math.min.apply(null,t):0})()"
+def shot_top(b, base, prof, name, path):
+    """como fm.shot, mas devolve a altura (px) em que começam as etiquetas/sinopse/botão: só o que está ACIMA muda zero (por baixo há agora a fila do Elenco e os Semelhantes mais rápidos)"""
+    prep, hash_, sel, extra = fm.STATES[name]
+    ctx, st = ctx_for(b, prof, prep); pg = ctx.new_page()
+    try:
+        go(pg, base, hash_, sel, 3500 if extra == "erro" else (2500 if name == "esqueleto" else 2200))
+        if extra == "fontes": fm.open_sheet(pg)
+        else:
+            try: pg.wait_for_function("(function(){var b=document.querySelector('.fp-dm-badges');return !b||!b.classList.contains('is-empty')})()", timeout=6000)
+            except Exception: pass
+            pg.wait_for_timeout(400)
+        pg.add_style_tag(content=".fp-d-sk,.fp-dm-sk{animation:none!important}")
+        cut = pg.evaluate(CUT_JS) if extra not in ("erro", "fontes") and name != "esqueleto" else 0
+        pg.screenshot(path=path, animations="disabled")
+    finally: ctx.close()
+    return cut
+
 def mac_unchanged(b):
+    """O Mac/computador mantém o desenho; muda só o que o pedido autorizou: a fila do Elenco por baixo e os Semelhantes mais depressa. Por isso compara-se (px a px) tudo o que está acima das etiquetas/sinopse/botão e, nos estados sem fila (erro, esqueleto, janela de fontes), o ecrã inteiro."""
     if not BASE_OLD: print("INFO sem BASE_OLD: a prova do Mac inalterado não correu"); return
+    from PIL import Image
     for wp, prof in fm.WIDE.items():
         for name in fm.STATES:
             pa, pb = f"{OUT}/{ENGINE}-{wp}-{name}-antes.png", f"{OUT}/{ENGINE}-{wp}-{name}-depois.png"
             try:
-                fm.shot(b, BASE_OLD, prof, name, pa); fm.shot(b, BASE, prof, name, pb)
-                pct, n = fm.exact(pa, pb, f"{OUT}/{ENGINE}-{wp}-{name}-dif.png"); mx = maxdiff(pa, pb)
-                check(f"{ENGINE} {wp} {name}: Mac/computador igual à main ({n} px, {pct:.4f}%, diferença máx. {mx}/255)", pct <= 0.02 and mx <= 24, f"{n} px")
+                ca = shot_top(b, BASE_OLD, prof, name, pa); cb = shot_top(b, BASE, prof, name, pb)
+                A = Image.open(pa).convert("RGB"); B = Image.open(pb).convert("RGB")
+                cut = min(ca, cb) if (ca and cb) else A.size[1]
+                if ca and cb and abs(ca - cb) > 0: check(f"{ENGINE} {wp} {name}: o bloco de cima começa no mesmo sítio ({ca} x {cb} px)", False, (ca, cb)); continue
+                A.crop((0, 0, A.size[0], cut)).save(pa.replace(".png", "-c.png")); B.crop((0, 0, B.size[0], cut)).save(pb.replace(".png", "-c.png"))
+                pct, n = fm.exact(pa.replace(".png", "-c.png"), pb.replace(".png", "-c.png"), f"{OUT}/{ENGINE}-{wp}-{name}-dif.png")
+                import numpy as np
+                mx = int(np.abs(np.asarray(A.crop((0, 0, A.size[0], cut)), dtype=np.int16) - np.asarray(B.crop((0, 0, B.size[0], cut)), dtype=np.int16)).max())
+                check(f"{ENGINE} {wp} {name}: Mac/computador igual à main acima das filas ({cut} px, {n} px a diferir, {pct:.4f}%, máx. {mx}/255)", pct <= 0.02 and mx <= 24, f"{n} px")
                 if wp == "mac1440" and name in ("filme-progresso", "serie"): os.replace(pb, f"{OUT}/{ENGINE}-mac-inalterado-{name}.png")
             except Exception as e: check(f"{ENGINE} {wp} {name}: Mac inalterado", False, repr(e))
 
@@ -261,6 +368,11 @@ def run():
         for pk in PHONES:
             try: phone_checks(b, pk, f"{ENGINE} {pk}")
             except Exception as e: check(f"{ENGINE} {pk}: prova inteira", False, repr(e)[:280])
+            try: sim_cast_phone(b, pk, f"{ENGINE} {pk}")
+            except Exception as e: check(f"{ENGINE} {pk}: Semelhantes e Elenco", False, repr(e)[:280])
+        for wp in ("mac1440", "mac1280"):
+            try: sim_cast_wide(b, wp, f"{ENGINE} {wp}")
+            except Exception as e: check(f"{ENGINE} {wp}: Semelhantes e Elenco (largo)", False, repr(e)[:280])
         if not os.environ.get("SKIP_MAC"): mac_unchanged(b)
         b.close()
     json.dump(results, open(f"{OUT}/resultado-ficha-tel-{ENGINE}.json", "w"), ensure_ascii=False, indent=1)

@@ -134,7 +134,7 @@ WIKI_DISAMB = {"Christopher Nolan"}
 WIKI_FILM = {"Realizador Um"}
 
 class State:
-    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False
+    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []
 
 def install(ctx, st, site_host="localhost:8099"):
     def api(route):
@@ -180,6 +180,7 @@ def install(ctx, st, site_host="localhost:8099"):
             import urllib.parse as up
             ex = dict(x.split("=", 1) for x in up.unquote(m.group(3) or "").split("&") if "=" in x)
             if st.catalog_fail: return route.fulfill(status=500, headers=CORS, body="erro")
+            st.cat_hits.append(path)
             return route.fulfill(status=200, headers=h, body=json.dumps({"metas": catalog_metas(m.group(1), m.group(2), ex.get("genre"), int(ex.get("skip", 0)), st.catalog_total)}))
         route.fulfill(status=200, headers=h, body=json.dumps({"metas": []}))
     ctx.route(CINEMETA + "/**", cine)
