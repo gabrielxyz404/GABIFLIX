@@ -844,6 +844,19 @@ public class TvDetailActivity extends TvBase {
         }
         if (simReady) showSimilar();
         if (!lowerOpen) lower.setVisibility(View.INVISIBLE);
+        ensureFocus();
+    }
+
+    /** a primeira página nunca fica sem foco: se nada o tem (a janela ganhou o foco antes de a ficha estar montada), é o botão principal */
+    private void ensureFocus() {
+        if (lowerOpen || isFinishing() || playBtn == null || getCurrentFocus() != null) return;
+        android.util.Log.i("GFPERF", "foco: reposto no botão principal");
+        playBtn.requestFocus();
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && lowerReady) rootView.post(this::ensureFocus);
     }
 
     private void buildSeasons() {
