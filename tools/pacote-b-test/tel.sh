@@ -26,15 +26,21 @@ fecha_caso() {   # $1 nome  $2 arquivo  $3 segundos até carregar em Voltar  res
   sleep 9
   snap "fechar-$nome" 0.2
   local blk=$(adb logcat -d | grep "GFPERF.*onDestroy bloqueou" | tail -1 | sed -E 's/.*tela ([0-9]+) ms.*/\1/')
+  local tudo=$(adb logcat -d | grep "GFPERF.*onDestroy bloqueou" | tail -1 | sed -E 's/.*inteiro ([0-9]+) ms.*/\1/')
   local fila=$(adb logcat -d | grep "GFPERF.*libVLC solto na fila" | tail -1 | sed -E 's/.*fila em ([0-9]+) ms.*/\1/')
   local anr=$(adb logcat -d | grep -cE "ANR in|Input dispatching timed out|am_anr")
   local skip=$(adb logcat -d | grep -E "Choreographer.*Skipped [0-9]+ frames" | sed -E 's/.*Skipped ([0-9]+) frames.*/\1/' | sort -n | tail -1)
-  say "fechar $nome: onDestroy_bloqueou_ms=${blk:-n/d} libvlc_solto_na_fila_ms=${fila:-n/d} saiu_do_player_s=${out:-NAO_SAIU} anr=$anr max_quadros_perdidos=${skip:-0} ecra_depois=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1)"
+  say "fechar $nome: onDestroy_bloqueou_ms=${blk:-n/d} onDestroy_inteiro_ms=${tudo:-n/d} libvlc_solto_na_fila_ms=${fila:-n/d} saiu_do_player_s=${out:-NAO_SAIU} anr=$anr max_quadros_perdidos=${skip:-0} ecra_depois=$(ativ)"
   pkill -f tools/player/queda.py
 }
 for n in 1 2 3; do fecha_caso "pendurado-$n" pendura.mp4 16; done
+# ligação pendurada logo no início (nunca chega a haver imagem): Voltar durante o "A carregar"
+FAILAT=1000 fecha_caso "pendurado-no-inicio-1" pendura.mp4 6
+FAILAT=1000 fecha_caso "pendurado-no-inicio-2" pendura.mp4 6
 if [ "$L" = depois ]; then
   for n in 1 2 3; do fecha_caso "pendurado-antigo-$n" pendura.mp4 16 --es gfCloseSync 1; done
+  FAILAT=1000 fecha_caso "pendurado-no-inicio-antigo-1" pendura.mp4 6 --es gfCloseSync 1
+  FAILAT=1000 fecha_caso "pendurado-no-inicio-antigo-2" pendura.mp4 6 --es gfCloseSync 1
   for n in 1 2; do fecha_caso "normal-$n" ok.mp4 14; done
   for n in 1 2; do fecha_caso "normal-antigo-$n" ok.mp4 14 --es gfCloseSync 1; done
 fi
@@ -43,7 +49,7 @@ if [ "$L" = depois ]; then
   servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
   abre_player pendura.mp4; sleep 16; adb shell input keyevent KEYCODE_BACK; sleep 0.4
   abre_player ok.mp4; sleep 14
-  say "reabrir logo: ecra=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1) tocando=$(tocando) esperou=$(adb logcat -d | grep -c 'libVLC anterior: esperou') ($(adb logcat -d | grep 'libVLC anterior: esperou' | tail -1 | sed 's/.*esperou/esperou/')) fatais=$(adb logcat -d | grep -cE 'FATAL EXCEPTION|ANR in')"
+  say "reabrir logo: ecra=$(ativ) tocando=$(tocando) esperou=$(adb logcat -d | grep -c 'libVLC anterior: esperou') ($(adb logcat -d | grep 'libVLC anterior: esperou' | tail -1 | sed 's/.*esperou/esperou/')) fatais=$(adb logcat -d | grep -cE 'FATAL EXCEPTION|ANR in')"
   snap reabrir-logo 0.2
   adb shell input keyevent KEYCODE_BACK; sleep 3
   pkill -f tools/player/queda.py
@@ -56,7 +62,7 @@ P0=$(pidapp); snap config-player-antes 0.2
 adb logcat -b events -c
 config_ronda
 snap config-player-depois 0.5
-say "config player: criacoes_do_player=$(cria_player) (esperado 1) pid_igual=$([ "$P0" = "$(pidapp)" ] && echo sim || echo NAO) tocando_no_fim=$(tocando) ecra=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1) eventos[$(eventos)] mudancas_sem_recriar=$(adb logcat -d | grep -c 'GFLIFE.*onConfigurationChanged')"
+say "config player: criacoes_do_player=$(cria_player) (esperado 1) pid_igual=$([ "$P0" = "$(pidapp)" ] && echo sim || echo NAO) tocando_no_fim=$(tocando) ecra=$(ativ) eventos[$(eventos)] mudancas_sem_recriar=$(adb logcat -d | grep -c 'GFLIFE.*onConfigurationChanged')"
 adb shell input keyevent KEYCODE_BACK; sleep 3
 pkill -f tools/player/queda.py
 adb shell am force-stop $PKG; sleep 1; adb logcat -c
@@ -65,7 +71,7 @@ M0=$(pidapp)
 adb logcat -b events -c
 config_ronda
 snap config-site-depois 0.5
-say "config site: criacoes_da_MainActivity=$(adb logcat -d | grep -c 'MainActivity.onCreate') (esperado 1) pid_igual=$([ "$M0" = "$(pidapp)" ] && echo sim || echo NAO) ecra=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1) eventos[$(eventos)]"
+say "config site: criacoes_da_MainActivity=$(adb logcat -d | grep -c 'MainActivity.onCreate') (esperado 1) pid_igual=$([ "$M0" = "$(pidapp)" ] && echo sim || echo NAO) ecra=$(ativ) eventos[$(eventos)]"
 adb shell settings put system user_rotation 0
 
 # ---------- 3) ecrã de erro quando o site não abre ----------
@@ -75,7 +81,7 @@ espera_texto() {   # $1 = texto; $2 = segundos máx; devolve o tempo até aparec
 espera_sem_texto() {
   local t=$(now); for i in $(seq 1 $(( $2 * 2 ))); do if ! tem "$1"; then awk "BEGIN{printf \"%.1f\", $(now) - $t}"; return 0; fi; sleep 0.5; done; return 1
 }
-adb shell am force-stop $PKG; sleep 1; adb logcat -c
+adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null 2>&1; adb logcat -c   # sem cache da página: offline não pode abrir de lado nenhum
 rede_off; sleep 4
 say "rede: desligada ($(adb shell dumpsys connectivity 2>/dev/null | grep -m1 -iE 'Active default network|mDefaultNetwork' | tr -s ' '))"
 abre_site; sleep 3
@@ -129,14 +135,31 @@ servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
 abre_site; sleep 16
 adb logcat -b events -c
 abre_player ok.mp4; sleep 18
-say "webview: antes de matar: ecra=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1) processos_webview=$(adb shell ps -A 2>/dev/null | grep -cE 'sandboxed_process|webview')"
+say "webview: antes de matar: ecra=$(ativ) processos_webview=$(adb shell ps -A 2>/dev/null | grep -cE 'sandboxed_process|webview')"
 adb shell "for p in \$(ps -A | grep -E 'sandboxed_process' | awk '{print \$2}'); do kill -9 \$p; done"
 sleep 8
-say "webview: depois de matar o processo da página: ecra=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1) tocando=$(tocando) criacoes_da_MainActivity=$(adb logcat -d | grep -c 'MainActivity.onCreate') (esperado 1) log=[$(adb logcat -d | grep -E 'GFUpdate.*(página morta|refaz a página)' | sed -E 's/.*GFUpdate: //' | tr '\n' ';' | cut -c1-300)]"
+say "webview: depois de matar o processo da página: ecra=$(ativ) tocando=$(tocando) criacoes_da_MainActivity=$(adb logcat -d | grep -c 'MainActivity.onCreate') (esperado 1) log=[$(adb logcat -d | grep -E 'GFUpdate.*(página morta|refaz a página)' | sed -E 's/.*GFUpdate: //' | tr '\n' ';' | cut -c1-300)]"
 snap webview-morta-player-a-frente 0.3
 adb shell input keyevent KEYCODE_BACK; sleep 12
 snap webview-refeita 0.5
-say "webview: depois de Voltar: ecra=$(resumed | grep -oE '[A-Za-z]+Activity' | head -1) criacoes_da_MainActivity=$(adb logcat -d | grep -c 'MainActivity.onCreate') log=[$(adb logcat -d | grep -E 'GFUpdate.*(refaz a página|progresso do player entregue)' | sed -E 's/.*GFUpdate: //' | tr '\n' ';' | cut -c1-300)]"
+say "webview: depois de Voltar: ecra=$(ativ) criacoes_da_MainActivity=$(adb logcat -d | grep -c 'MainActivity.onCreate') log=[$(adb logcat -d | grep -E 'GFUpdate.*(refaz a página|progresso do player entregue)' | sed -E 's/.*GFUpdate: //' | tr '\n' ';' | cut -c1-300)]"
 pkill -f tools/player/queda.py
+
+# ---------- 6) o progresso do player só é apagado depois de a página o confirmar ----------
+sessao() { adb shell cat /data/data/$PKG/shared_prefs/gf-last-session.xml 2>/dev/null | tr -d '\r' | tr '\n' ' ' | sed -E 's/<\/?map[^>]*>//g' | cut -c1-200; }
+nplayer() { abre_player ok.mp4 --es type movie --es id tt0000001; sleep 20; adb shell input keyevent KEYCODE_BACK; sleep 8; }
+servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
+abre_site; sleep 16; nplayer
+say "progresso (página aberta): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: guardado vazio e 1 confirmação; a versão antiga apaga sempre)"
+pkill -f "http.server 8099"; sleep 1
+adb shell am force-stop $PKG; sleep 1; adb logcat -c
+abre_site; espera_texto "Tentar de novo" 25 >/dev/null; nplayer
+say "progresso (página em erro, nada recebeu): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: dados guardados, 0 confirmações; a versão antiga apagava e perdia o progresso)"
+nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 </dev/null &
+sleep 2
+XY=$(dump | python3 $UI xy "Tentar de novo"); [ -n "$XY" ] && adb shell input tap $XY
+espera_sem_texto "Tentar de novo" 40 >/dev/null; sleep 4
+adb shell input keyevent HOME; sleep 2; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 12
+say "progresso (página voltou): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: vazio e 1 confirmação)"
 say "FIM"
 exit 0
