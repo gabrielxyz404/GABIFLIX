@@ -85,4 +85,4 @@ jobs:
           cp /tmp/server.out . 2>/dev/null || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:player-abre-out-${{ matrix.apk }}-${GITHUB_SHA::7}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pb-reg-player-abre-out-${{ matrix.apk }}-${GITHUB_SHA::7}
