@@ -66,10 +66,17 @@ jobs:
         env:
           ENGINE: ${{ matrix.motor }}
           OUT: /tmp/out/rede
-          BASE: http://localhost:8099
-          BASE_OLD: http://localhost:8098
+          BASE: http://localhost:8097
+          BASE_OLD: http://localhost:8096
           ROUNDS: '3'
-        run: set -o pipefail; mkdir -p /tmp/out/rede; cd tools/ui-propria-test && python3 ficha_tel_rede.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel-rede.log
+          DIAG: '1'
+        run: |
+          set -o pipefail; mkdir -p /tmp/out/rede
+          # servidores com gzip (como o GitHub Pages): a rede real mede-se sem inflar os JSON do site
+          nohup python3 tools/ui-propria-test/serve_gz.py 8097 . >/tmp/srv-gz.log 2>&1 &
+          nohup python3 tools/ui-propria-test/serve_gz.py 8096 /tmp/principal >/tmp/srv-gz-principal.log 2>&1 &
+          sleep 2
+          cd tools/ui-propria-test && python3 ficha_tel_rede.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel-rede.log
       - name: Ficha larga e janela de fontes (provas que já existiam)
         id: ficha
         continue-on-error: true
