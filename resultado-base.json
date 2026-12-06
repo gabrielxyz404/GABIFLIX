@@ -1,0 +1,38 @@
+{
+ "rotulo": "base",
+ "verificacoes": [
+  {
+   "nome": "semelhantes-rapido: primeira vez (sem cache): os dados chegam até 0,7 s depois da ficha completa (antes: >= 0,7 s só de espera + pedidos)",
+   "ok": false,
+   "extra": "dados-meta=None"
+  },
+  {
+   "nome": "semelhantes-rapido: a fila fica montada até 1,2 s depois da ficha completa (antes: >= 1,2 s só de espera)",
+   "ok": false,
+   "extra": "fila-meta=None"
+  },
+  {
+   "nome": "semelhantes-rapido: a dica \"Semelhantes\" está à vista ~2 s depois de abrir",
+   "ok": true,
+   "extra": "['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização cri"
+  },
+  {
+   "nome": "semelhantes-rapido: segunda abertura: a fila vem da cache (disco) sem esperar pela rede (dados <= ficha completa)",
+   "ok": false,
+   "extra": "dados-meta=None"
+  }
+ ],
+ "nav": [],
+ "cenarios": {
+  "semelhantes-rapido": {
+   "dados_menos_meta": null,
+   "fila_menos_meta": null,
+   "cache_dados_menos_meta": null
+  }
+ },
+ "repetidas": [],
+ "feitos": [
+  "semelhantes-rapido"
+ ],
+ "bloqueios": 1
+}
