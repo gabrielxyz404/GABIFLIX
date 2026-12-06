@@ -294,7 +294,7 @@
         function askPhotos() {
             if (photoAsked || !meta || !FP.people) return; photoAsked = true;
             var names = phPeople().filter(function (p) { return !p.photo; }).map(function (p) { return p.name; });
-            if (names.length) FP.people.resolve(names, function (n, u) { if (dead) return; FP.people.hint(u); paintName(n, u); });
+            if (names.length) FP.people.resolve(names, function (n, u) { if (dead) return; afterHero(function () { FP.people.hint(u); }); paintName(n, u); });
         }
         function phCast(list) {
             var g = el('div', 'fp-dp-people');
@@ -544,7 +544,17 @@
         var warmed = {};
         function warmPosters(list) {
             if (!list || !list.length) return;
-            (w.requestIdleCallback || setTimeout)(function () { list.slice(0, 6).forEach(function (x) { if (!x.poster || warmed[x.poster]) return; warmed[x.poster] = 1; var i = new Image(); i.decoding = 'async'; i.src = x.poster; }); });
+            afterHero(function () { list.slice(0, 6).forEach(function (x) { if (!x.poster || warmed[x.poster]) return; warmed[x.poster] = 1; var i = new Image(); i.decoding = 'async'; i.src = x.poster; }); });
+        }
+        // o que é só preparação (cartazes, fotos) espera que a imagem principal da ficha tenha chegado (ou 5 s): numa ligação lenta nunca lhe tira largura de banda
+        function afterHero(fn) {
+            var t0 = Date.now();
+            (function tick() {
+                if (dead) return;
+                var ready = wide ? !wImg || wImg.classList.contains('is-ready') : !ph || !ph.heroCur || ph.heroOk;
+                if (!ready && Date.now() - t0 < 5000) { setTimeout(tick, 150); return; }
+                (w.requestIdleCallback || setTimeout)(function () { if (!dead) fn(); });
+            })();
         }
         // ecrã largo: a fila muda por dentro (sem refazer a ficha, sem perder a rolagem); só se ainda não existe é que se refaz
         function simWide() {

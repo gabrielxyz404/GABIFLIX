@@ -91,14 +91,15 @@
     var GEN_PRIMARY = { Adventure: 'Action', Mystery: 'Thriller', 'Science Fiction': 'Sci-Fi', 'Sci-Fi & Fantasy': 'Sci-Fi', 'Action & Adventure': 'Action', 'War & Politics': 'Thriller', Fantasy: 'Sci-Fi' };
     function primary(g) { return GEN_PRIMARY[g] || g; }
     var poolMem = null, poolSig = -1, poolStored = null, poolSaveT = 0;
-    function jwPoster(p) { return /^\d+$/.test(p) ? 'https://images.justwatch.com/poster/' + p + '/s332/img' : p; }
-    function packPoster(u) { var m = /^https:\/\/images\.justwatch\.com\/poster\/(\d+)\/s332\/img$/.exec(u || ''); return m ? m[1] : (u || ''); }
+    // capa de 276 px (~39 kB; a de 332 pesa 53 kB e a grelha mostra-as a ~117 px): chega mais depressa numa ligação lenta e continua nítida a 2x
+    function jwPoster(p) { return /^\d+$/.test(p) ? 'https://images.justwatch.com/poster/' + p + '/s276/img' : String(p).replace('/s332/img', '/s276/img'); }
+    function packPoster(u) { var m = /^https:\/\/images\.justwatch\.com\/poster\/(\d+)\/s(?:332|276)\/img$/.exec(u || ''); return m ? m[1] : (u || ''); }
     function fromHomes(homes) {
         var by = {}, list = [];
         function add(m, code, i, n) {
             if (!m || !m.id || !m.name || !m.poster) return;
             var e = by[m.id];
-            if (!e) { e = by[m.id] = { id: m.id, type: m.type === 'series' ? 'series' : 'movie', name: m.name, poster: m.poster, releaseInfo: m.releaseInfo || '', codes: [], pos: 1 }; list.push(e); }
+            if (!e) { e = by[m.id] = { id: m.id, type: m.type === 'series' ? 'series' : 'movie', name: m.name, poster: jwPoster(m.poster), releaseInfo: m.releaseInfo || '', codes: [], pos: 1 }; list.push(e); }
             if (code && e.codes.indexOf(code) < 0) e.codes.push(code);
             e.pos = Math.min(e.pos, i / Math.max(1, n));
         }
