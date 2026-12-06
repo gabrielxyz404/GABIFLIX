@@ -88,13 +88,12 @@ note "primeiro quadro (epoch $T0); observando $OBS s"
 case "$CEN" in
   saltos)   sleep 15; cmd "seek 600000" 1; sleep 12; cmd "seek 1200000" 1 ;;
 esac
-# o indicador e o ajuste manual (fotos): durante o acerto e depois
+# a nota breve "Legendas acertadas" (foto logo que aparece; dura ~2,5 s) e o ajuste manual: nunca há indicador durante a análise
 if [ "$CEN" = "desloc" ] || [ "$CEN" = "fps" ]; then
-  if waitlog "indicador a acertar legendas: visível" 25; then   # as fotos só valem com o indicador na tela
-    shot "$CEN-1-a-acertar" 0.6
-    shot "$CEN-2-a-acertar" 1.5
+  if waitlog "nota Legendas acertadas: visível" $OBS; then
+    shot "$CEN-1-nota-legendas-acertadas" 0.05
   else
-    shot "$CEN-1-sem-indicador" 0.3
+    shot "$CEN-1-sem-nota" 0.3
   fi
 fi
 ELAPSED=$(( $(date +%s) - T0 ))
@@ -107,6 +106,12 @@ if [ "$CEN" = "desloc" ]; then
   cmd "delay 100" 1.0; cmd "delay 0" 1.0
 fi
 cp "$LOG" "$OUT/log-$CEN.txt" 2>/dev/null
+case "$CEN" in   # a nota: nunca numa legenda já certa; uma só vez, <= 3 s depois da correção, numa deslocada
+  certa|hash) MODO=certa ;;
+  desloc|hash-desloc) MODO=desloc ;;
+  *) MODO=info ;;
+esac
+python3 "$HERE/nota-indicador.py" "$LOG" $MODO --nome "$CEN" | tee -a "$OUT/conferencia.txt" "$OUT/nota.txt" || { note "FALHA: nota 'Legendas acertadas' em $CEN"; FAIL=1; }
 cp "$CERTA" "$OUT/certa.srt" 2>/dev/null   # a verdade-de-campo fica junto do registo: dá para refazer a medição sem refazer o teste
 grep -E "AUDIOSYNC|AVISO na tela|primeiro quadro|arranque|hash" "$LOG" | cut -c1-260 > "$OUT/motor-$CEN.txt" 2>/dev/null
 python3 "$HERE/precisao.py" "$LOG" "$CERTA" --nome "$CEN" --so-ate "$TFIM" --json "$OUT/medida-$CEN.json" | tee -a "$OUT/conferencia.txt"

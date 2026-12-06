@@ -43,6 +43,8 @@ struct AudioSyncHost {
     /** muda o atraso (guardando por legenda se persist) pelo mesmo caminho do ajuste manual */
     var applyDelay: (Int, Bool) -> Void
     var notice: (String) -> Void
+    /** o motor ACABOU de mexer na legenda (atraso, escala, partes ou troca de legenda): a janela mostra a nota breve "Legendas acertadas" (~2,5 s) e esconde-a sozinha. Nunca há indicador durante a análise */
+    var corrected: () -> Void
     /** as legendas PT baixadas e ligadas ao player, na ordem do menu */
     var candidates: () -> [SubtitleSync.Cand]
     /** chave do atraso guardado de uma legenda baixada (a mesma que delayKey dá quando ela é a ativa) */
@@ -161,7 +163,7 @@ final class AudioSyncAuto {
     private var progT = -1, progWall = 0
     private var stalled = false, calmSince = 0, stallEpisodes = 0, seekGraceUntil = 0
     private var capPaused = false, capPausedTotalMs = 0, capPausedFrom = 0
-    // pré-captura e indicador
+    // pré-captura
     private var precapStarted = false, precapRunning = false
     private var lastDiag = 0
     /** maior intervalo entre duas passadas do ciclo (a thread principal não pode engasgar enquanto se analisa) */
@@ -715,15 +717,6 @@ final class AudioSyncAuto {
         }
     }
 
-    /** o indicador "a acertar legendas…": verdadeiro enquanto o motor ainda procura a certeza da legenda ativa (análise a correr ou nova tentativa próxima) */
-    func isTuning() -> Bool {
-        guard autoOn, !stopped, key != nil, let s = cur else { return false }
-        if s.st != .new { return false }
-        if running { return true }
-        if s.retryPending { return s.retryAt - AudioSyncAuto.now() < 120_000 }
-        return true
-    }
-
     /** legenda que casa com o hash: UMA janela de áudio confirma, sem decidir nada novo (KEEP = está certa, não se mexe) */
     private func startConfirm(_ s: Sub, _ cand: SubtitleSync.Cand, _ k: String) {
         if running || core.busy { return }
@@ -809,6 +802,7 @@ final class AudioSyncAuto {
         guard let k2 = h.keyOfCand(c), k2 != kOld else { return false }
         if h.savedDelay(k2) != 0 { log("alternativa #\(alt.id) confirmada, mas tem um atraso manual guardado: não troco"); return false }
         if !h.switchTo(c) { return false }
+        h.corrected()
         sOld.st = .off
         mark(kOld, "no", 1.0, 0, 0)
         let s2: Sub
@@ -846,6 +840,7 @@ final class AudioSyncAuto {
     private func applyPieced(_ k: String, _ s: Sub, _ c: SubtitleSync.Cand?, _ d0: Int, _ o: AudioSyncCore.Outcome) {
         guard let c = c, let pcs = o.pieces else { log("por partes: sem legenda ativa para reescrever"); return }
         h.applyPieces(c, pcs)
+        h.corrected()
         if d0 != 0 { writeDelay(0, false) }
         s.mScale = 1.0; s.mOffset = 0; s.lastWritten = h.delayMs()
         UserDefaults.standard.set(AudioSyncAuto.segsToString(pcs), forKey: AudioSyncAuto.pcPrefix + k)
@@ -885,6 +880,7 @@ final class AudioSyncAuto {
                 s.mScale = o.scale
                 s.mOffset = ManualDrift.anchorOffset(o.scale, Double(d0), Double(tNow))
                 s.lastWritten = d0
+                h.corrected()
                 mark(k, "fix", o.scale, s.mOffset, d0)
                 s.st = .done; s.attempts = 0; s.manualEdited = false; s.farSeek = false
                 s.nextFollowAt = AudioSyncAuto.now() + AudioSyncAuto.followMs
@@ -895,7 +891,7 @@ final class AudioSyncAuto {
             }
             let persist = !scaled
             let changed = o.targetDelay != d0 || !persist
-            if changed { writeDelay(o.targetDelay, persist) }
+            if changed { writeDelay(o.targetDelay, persist); h.corrected() }
             s.mScale = o.scale
             s.mOffset = o.offsetMs
             s.lastWritten = changed ? o.targetDelay : d0

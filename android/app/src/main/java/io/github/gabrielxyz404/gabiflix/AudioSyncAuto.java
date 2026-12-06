@@ -55,8 +55,8 @@ final class AudioSyncAuto {
         boolean buffering();
         /** o utilizador pausou (não é engasgo) */
         boolean paused();
-        /** indicador discreto "a acertar legendas…" (true enquanto o motor trabalha) */
-        void indicator(boolean on);
+        /** o motor ACABOU de mexer na legenda (atraso, escala, partes ou troca de legenda): a tela mostra a nota breve "Legendas acertadas" (~2,5 s) e esconde-a sozinha. Nunca há indicador durante a análise */
+        void corrected();
         long timeMs();
         long durationMs();
         String url();
@@ -260,7 +260,6 @@ final class AudioSyncAuto {
         token.incrementAndGet();
         core.cancel();
         running = false;
-        h.indicator(false);
     }
 
     /** voltou ao app (onStart/onResume): só registra; nenhuma análise nasce daqui */
@@ -461,7 +460,6 @@ final class AudioSyncAuto {
             core.cancel();
             running = false;
             log("legenda trocada: análise em andamento cancelada");
-            h.indicator(false);
         }
         key = k;
         keyNow = k;
@@ -642,7 +640,6 @@ final class AudioSyncAuto {
         /** a confirmação por 1 janela quase nunca confirma (ncc >= 0,40 em 1/18 certas): desligada; a legenda do hash entra direto na análise "near" (decisão do coordenador) */
         final boolean confirmFirst = CONFIRM_FIRST && (cand.hashMatch || cand.refSelf) && !s.manualRun && s.attempts == 0 && !s.confirmTried;
         s.confirmTried = true;
-        h.indicator(true);
         stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
         core.prepare(tok);   // na thread da interface, ANTES de entregar à thread de trabalho: repõe as bandeiras de cancelamento e fixa o token (um cancelamento no prelúdio não se perde)
         exec(() -> {
@@ -686,7 +683,6 @@ final class AudioSyncAuto {
             CrashReporter.event("ERRO_ANALISE", what + ": " + (trace.length() > 3000 ? trace.substring(0, 3000) : trace));
         } catch (Throwable ignored) {}
         running = false;
-        h.indicator(false);
         if (cur != null) cur.st = OFF;
     }
 
@@ -738,7 +734,6 @@ final class AudioSyncAuto {
         token.incrementAndGet();
         core.cancel();
         running = false;
-        h.indicator(false);
         gateState = false;
         boolean duringCapture = stallEps > 0;
         stallEps = 0;
@@ -806,6 +801,7 @@ final class AudioSyncAuto {
         if (c == null || k2 == null || k2.equals(kOld)) return false;
         if (h.savedDelay(k2) != 0) { log("alternativa #" + alt.id + " confirmada, mas tem um atraso manual guardado: não troco"); return false; }
         if (!h.switchTo(c)) return false;
+        h.corrected();
         sOld.st = OFF;
         mark(kOld, "no", 1.0, 0, 0);
         Sub s2 = subs.get(k2);
@@ -826,7 +822,7 @@ final class AudioSyncAuto {
     private void finishRun0(int tok, String k, int d0, AudioSyncCore.Outcome o) {
         // BUG achado no teste do botão Sincronizar (Mac, mesmo código aqui): o botão cancela a análise automática em andamento (token + 1); o resultado atrasado dela
         // caía aqui e saía SEM soltar "running": o ciclo ficava parado para sempre e a adoção do resultado do botão (escala/acompanhamento) nunca acontecia
-        if (tok == runTok) { running = false; runTok = -1; h.indicator(false); core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; }
+        if (tok == runTok) { running = false; runTok = -1; core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; }
         if (stopped || tok != token.get()) { log("resultado descartado (outra execução/legenda/tela): " + o.note); return; }
         log("t_play_ms=" + (SystemClock.uptimeMillis() - firstFrameAt) + " origem=audio");
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary());
@@ -870,6 +866,7 @@ final class AudioSyncAuto {
                     s.mScale = o.scale;
                     s.mOffset = ManualDrift.anchorOffset(o.scale, d0, tNow);
                     s.lastWritten = d0;
+                    h.corrected();
                     mark(k, "fix", o.scale, s.mOffset, d0);
                     s.st = DONE; s.attempts = 0; s.manualEdited = false; s.farSeek = false;
                     s.nextFollowAt = SystemClock.uptimeMillis() + FOLLOW_MS;
@@ -881,7 +878,7 @@ final class AudioSyncAuto {
                 }
                 boolean persist = !scaled;
                 boolean changed = o.targetDelay != d0 || !persist;
-                if (changed) writeDelay(o.targetDelay, persist);
+                if (changed) { writeDelay(o.targetDelay, persist); h.corrected(); }
                 s.mScale = o.scale;
                 s.mOffset = o.offsetMs;
                 s.lastWritten = changed ? o.targetDelay : d0;
@@ -954,6 +951,7 @@ final class AudioSyncAuto {
     private void applyPieced(String k, Sub s, SubtitleSync.Cand c, int d0, AudioSyncCore.Outcome o) {
         if (c == null) { log("por partes: sem legenda ativa para reescrever"); return; }
         h.applyPieces(c, o.pieces);
+        h.corrected();
         if (d0 != 0) writeDelay(0, false);
         s.mScale = 1.0; s.mOffset = 0; s.lastWritten = h.delayMs();
         try { act.getSharedPreferences(PREFS_PC, Activity.MODE_PRIVATE).edit().putString(k, segsToString(o.pieces)).apply(); } catch (Throwable ignored) {}

@@ -297,9 +297,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     var flowBases: [(name: String, base: String)] { flow.x.bases }
     var flowMetaBase: String { flow.x.metaBase }
     private let noticeLabel = NSTextField(labelWithString: "")
-    /** o indicador discreto "a acertar legendas…" (canto superior direito); some sozinho quando a legenda está certa */
+    /** a nota breve "Legendas acertadas" (canto superior direito): só aparece quando o motor mexeu na legenda, ~2,5 s; nunca há indicador durante a análise */
     private let tuneLabel = NSTextField(labelWithString: "")
-    private var tuneSince = Date.distantFuture
+    private var tuneUntil = Date.distantPast
     private var noticeUntil = Date.distantPast
     private var syncPanel: NSView?
     private var syncRows: [[SyncButton]] = []
@@ -382,7 +382,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         noticeLabel.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(noticeLabel)
 
-        tuneLabel.stringValue = "  a acertar legendas…  "
+        tuneLabel.stringValue = "  Legendas acertadas  "
         tuneLabel.textColor = NSColor(white: 1, alpha: 0.75)
         tuneLabel.font = .systemFont(ofSize: 12, weight: .medium)
         tuneLabel.alignment = .center
@@ -695,6 +695,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             savedDelay: { [weak self] k in self?.savedDelay(k) ?? 0 },
             applyDelay: { [weak self] ms, persist in self?.applyAutoDelay(ms, persist: persist) },
             notice: { [weak self] s in self?.notice(s, seconds: 2) },   // aviso discreto de 2 s
+            corrected: { [weak self] in DispatchQueue.main.async { self?.showTuned() } },
             candidates: { [weak self] in self?.attached ?? [] },
             keyOfCand: { [weak self] c in
                 guard let s = self else { return nil }
@@ -732,17 +733,17 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         log("atraso da legenda (automático, não guardado): \(subDelayMs) ms")
     }
 
-    /** indicador "a acertar legendas…": aparece só se o acerto demora mais de 3 s (uma legenda já certa, ou conferida na hora, nunca o mostra) e some quando está certa */
-    private func updateTuneIndicator() {
-        let on = !finished && (audioAuto?.isTuning() ?? false)
-        if on {
-            if tuneSince == .distantFuture { tuneSince = Date() }
-            let show = Date().timeIntervalSince(tuneSince) >= 3.0
-            if tuneLabel.isHidden == show { tuneLabel.isHidden = !show; log("indicador a acertar legendas: " + (show ? "visível" : "escondido")) }
-        } else {
-            tuneSince = .distantFuture
-            if !tuneLabel.isHidden { tuneLabel.isHidden = true; log("indicador a acertar legendas: escondido (legenda certa)") }
-        }
+    /** a nota "Legendas acertadas": o motor acabou de mexer na legenda; fica ~2,5 s e esconde-se sozinha (o tique e um temporizador garantem que nunca fica presa) */
+    private func showTuned() {
+        if finished { return }
+        tuneUntil = Date().addingTimeInterval(2.5)
+        if tuneLabel.isHidden { tuneLabel.isHidden = false; log("nota Legendas acertadas: visível") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { [weak self] in self?.hideTuned(force: false) }
+    }
+
+    private func hideTuned(force: Bool) {
+        if tuneLabel.isHidden { return }
+        if force || finished || Date() >= tuneUntil { tuneLabel.isHidden = true; tuneUntil = .distantPast; log("nota Legendas acertadas: escondida") }
     }
 
     /** só nos testes: FP_TEST_FAKE_BUFFER="inicio:duração,inicio:duração" (segundos depois do primeiro quadro) faz o motor VER o estado "a carregar" com o vídeo a andar
@@ -845,7 +846,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         tickN += 1
         if tickN % 5 == 0 { checkSourceSize() }
         if !noticeLabel.isHidden && Date() > noticeUntil { noticeLabel.isHidden = true }
-        updateTuneIndicator()
+        hideTuned(force: false)
 
         setPlayIcon(player.isPlaying)
         applyUiScale()
@@ -3442,6 +3443,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func finish() {
         if finished { return }
         finished = true
+        hideTuned(force: true)
         countdown?.invalidate()
         countdown = nil
         timer?.invalidate()

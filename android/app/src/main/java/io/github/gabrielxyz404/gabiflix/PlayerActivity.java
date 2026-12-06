@@ -550,8 +550,21 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    /** indicador discreto "a acertar legendas…" (canto superior, sem foco: o D-pad da TV não é afetado) */
+    /** nota breve "Legendas acertadas" (canto superior, sem foco: o D-pad da TV não é afetado): só aparece quando o motor mexeu na legenda, ~2,5 s; nunca há indicador durante a análise */
     private TextView acertarLabel;
+    static final long ACERTADAS_MS = 2500;
+    private final Runnable hideAcertadas = this::hideAcertadas;
+    private void showAcertadas() {
+        if (acertarLabel == null || destroyed) return;
+        ui.removeCallbacks(hideAcertadas);
+        if (acertarLabel.getVisibility() != View.VISIBLE) glog("nota Legendas acertadas: visível");
+        acertarLabel.setVisibility(View.VISIBLE);
+        ui.postDelayed(hideAcertadas, ACERTADAS_MS);
+    }
+    private void hideAcertadas() {
+        ui.removeCallbacks(hideAcertadas);
+        if (acertarLabel != null && acertarLabel.getVisibility() != View.GONE) { acertarLabel.setVisibility(View.GONE); glog("nota Legendas acertadas: escondida"); }
+    }
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable hideControls = () -> setControlsVisible(false);
 
@@ -631,7 +644,7 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         nlp.topMargin = dp(28);
         root.addView(noticeLabel, nlp);
-        acertarLabel = text("a acertar legendas…", 12, false);
+        acertarLabel = text("Legendas acertadas", 12, false);
         acertarLabel.setTextColor(0xCCFFFFFF);
         acertarLabel.setVisibility(View.GONE);
         acertarLabel.setFocusable(false);
@@ -2076,7 +2089,7 @@ public class PlayerActivity extends Activity {
         @Override public boolean buffering() { return spinner != null && spinner.getVisibility() == View.VISIBLE; }
         @Override public boolean playing() { return player != null && player.isPlaying() && !buffering(); }
         @Override public boolean paused() { return player == null || !player.isPlaying(); }
-        @Override public void indicator(boolean on) { ui.post(() -> { if (acertarLabel != null) acertarLabel.setVisibility(on ? View.VISIBLE : View.GONE); }); }
+        @Override public void corrected() { ui.post(PlayerActivity.this::showAcertadas); }
         @Override public long timeMs() { return player == null ? 0 : player.getTime(); }
         @Override public long durationMs() { return player == null ? 0 : player.getLength(); }
         @Override public String url() { return url; }
@@ -3308,6 +3321,7 @@ public class PlayerActivity extends Activity {
     protected void onPause() {
         super.onPause();
         lifeLog("onPause");
+        hideAcertadas();
         if (audioSync != null) audioSync.onPause();
         lifecyclePaused = true;
         if (player != null) { resumeOnReturn = !pausedByUser && (player.isPlaying() || playing); savePosition(true); player.pause(); }
@@ -3327,6 +3341,7 @@ public class PlayerActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        hideAcertadas();
         if (flow != null) flow.destroy();
         ui.removeCallbacksAndMessages(null);
         if (memTel != null) { memTel.stop(); memTel = null; }

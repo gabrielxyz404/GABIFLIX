@@ -46,15 +46,23 @@ cenario() {  # $1 nome, $2 base, $3 video, $4 legendas, $5 espera máxima (s), $
   launchv "$name" "$base" "$video" "$list" --es gfRx 1 --es gfNoReport true --es gfSeekSec 300 --es gfTrace 1 "$@"
   local TF=$(ttff_ep)
   note "$name: 1.º quadro em $TF (lançamento $T_LAUNCH)"
-  # capturas do indicador "a acertar legendas…" (só na versão nova, no 1.º cenário de cada grupo)
-  if [ "$V" = depois ] && [ "$name" = S1-deslocada ]; then
+  # foto de contraste durante a análise (4 s depois de "começando"): antes = indicador "a acertar legendas…" na tela; depois = nada na tela
+  if [ "$name" = S1-deslocada ] || [ "$name" = S2-ja-certa ]; then
     for i in $(seq 1 40); do glog | grep -q "AUDIOSYNC começando" && break; sleep 1; done
-    sleep 4; snap "$P-$V-indicador-a-acertar"
+    sleep 4; snap "$P-$V-durante-analise-$name"
   fi
   local R=0
-  for i in $(seq 1 $((maxw / 3))); do
-    R=$(glog | grep -E "$RES_RE" | head -1 | awk '{print $1}'); [ -n "$R" ] && break; R=0; sleep 3
+  local SNAPPED=0
+  for i in $(seq 1 $maxw); do
+    GL=$(glog)
+    # a nota "Legendas acertadas": foto logo que aparece (só dura ~2,5 s); só na versão nova, no 1.º cenário deslocado de cada grupo
+    if [ "$V" = depois ] && [ "$SNAPPED" = 0 ] && [ "$touch" = 1 ] && echo "$GL" | grep -q "nota Legendas acertadas: visível"; then snap "$P-$V-nota-legendas-acertadas-$name"; SNAPPED=1; fi
+    R=$(echo "$GL" | grep -E "$RES_RE" | head -1 | awk '{print $1}'); [ -n "$R" ] && break; R=0; sleep 1
   done
+  # a nota ainda pode aparecer logo depois do resultado (a correção é aplicada antes do registo "resultado")
+  if [ "$V" = depois ] && [ "$SNAPPED" = 0 ] && [ "$touch" = 1 ] && [ "$R" != 0 ]; then
+    for i in 1 2 3 4 5 6; do glog | grep -q "nota Legendas acertadas: visível" && { snap "$P-$V-nota-legendas-acertadas-$name"; break; }; sleep 0.5; done
+  fi
   [ "$R" = 0 ] && note "$name: SEM RESULTADO em ${maxw} s"
   sleep 20
   glog > "$OUT/log-$P-$V-$name.txt"
@@ -68,6 +76,14 @@ cenario() {  # $1 nome, $2 base, $3 video, $4 legendas, $5 espera máxima (s), $
   echo "$name perfil=$P versao=$V t_resultado_s=$TP $ORI mexeu=$MEX $PERD | final: $ER | desde_o_inicio: $ER0" | tee -a $OUT/tabela.txt $OUT/conferencia.txt
   if [ "$touch" = 0 ] && [ "$MEX" != 0 ]; then note "FALHA: $name mexeu numa legenda certa"; echo "certa_mexida_$name=1" >> $OUT/conferencia.txt; [ "$V" = depois ] && FAIL=1; fi
   snap "$P-$V-$name"
+  if [ "$V" = depois ]; then   # a nota breve: nunca visível numa legenda certa; uma só vez, <= 3 s depois da correção, numa deslocada
+    case "$name" in
+      S2-ja-certa|S5-hash-certa) MODO=certa ;;
+      S1-deslocada|S5b-hash-deslocada) MODO=desloc ;;
+      *) MODO=info ;;
+    esac
+    python3 tools/sincronizar/nota-indicador.py "$OUT/log-$P-$V-$name.txt" $MODO --nome "$name" | tee -a $OUT/conferencia.txt $OUT/nota.txt || { note "FALHA: nota 'Legendas acertadas' em $name"; FAIL=1; }
+  fi
   if [ "$V" = depois ] && [ "$name" = S1-deslocada ]; then   # ajuste manual de ±0,1 s guardado por título: abre o painel, +0,1 s duas vezes e captura
     RX painel 1; sleep 2; snap "$P-$V-painel-legendas"
     RX delay 100; sleep 1; snap "$P-$V-ajuste-mais-0,1s"
@@ -90,6 +106,12 @@ if [ "$G" = g2 ]; then
   cenario S7-rebuffer http://10.0.2.2:8001 film.mkv "sub3.srt" 420 1
   # S8: saltos do utilizador durante a análise
   cenario S8-saltos $WA film.mkv "sub3.srt" 420 1 --es gfOvScript "seek:900@6000+seek:1500@14000+seek:300@22000"
+fi
+if [ "$G" = gn ]; then   # só a prova da nota "Legendas acertadas": deslocada, já certa, hash certa e hash deslocada
+  cenario S1-deslocada $WA film.mkv "sub3.srt" 420 1
+  cenario S2-ja-certa $WA film.mkv "certa.srt" 200 0
+  cenario S5-hash-certa $WA film.mkv "certa.srt" 200 0 --es gfTestHash 1
+  cenario S5b-hash-deslocada $WA film.mkv "sub3.srt" 420 1 --es gfTestHash 1
 fi
 if [ "$G" = g3 ]; then
   CLEAR=1 cenario C1-primeira-abertura $WA film.mkv "sub3.srt" 420 1
