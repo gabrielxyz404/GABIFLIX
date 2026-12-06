@@ -1,0 +1,88 @@
+- OK: filme-progresso: foco inicial no Continuar com minutos que faltam Continuar · 37 min
+- OK: filme-progresso: "NETFLIX APRESENTA" 
+- OK: filme-progresso: título, ano, duração, géneros, IMDb e nota ['2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·']
+- OK: filme-progresso: sinopse e "Com <elenco>" (3 nomes) 
+- OK: filme-progresso: etiquetas 4K, HDR e 5.1 vindas das fontes ['NETFLIX APRESENTA', 'Runner', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', '4K', 'HDR', '5.1', 'Um transportador de elite tem de entrega
+- OK: filme-progresso: botões Continuar, Mais Tarde, Trailer, Visto 
+- OK: filme-progresso: dica Semelhantes visível 
+- OK: filme-progresso: fila Semelhantes sem o próprio título, sem capa, ordenada por semelhança (todos os géneros primeiro) --------- beginning of main
+         1796584814.992  3807  3807 I GFFICHA : semelhantes n=17 ids=tt1000104,tt1000103,tt1000106,tt1000107,tt1000101,tt1000108,tt1
+- OK: filme-progresso: direita -> Mais Tarde Mais Tarde
+- OK: filme-progresso: direita -> Trailer Trailer
+- OK: filme-progresso: direita -> Visto Visto
+- OK: filme-progresso: direita no fim da faixa: o foco fica Visto
+- OK: filme-progresso: esquerda x3 volta ao Continuar Continuar · 37 min
+- OK: filme-progresso: cima na faixa: o foco fica Continuar · 37 min
+- OK: filme-progresso: baixo sobe a vista e mostra Semelhantes (foco numa capa, primeira página escondida) (96, 665, 322, 1005)
+- OK: filme-progresso: direita percorre a fila Semelhantes (96, 336, 576)
+- OK: filme-progresso: baixo na última fila: o foco fica (96, 665, 322, 1005)
+- OK: filme-progresso: cima volta à faixa, no Continuar Continuar · 37 min
+- OK: filme-progresso: Voltar na segunda página fecha-a (continua na ficha) io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Continuar · 37 min
+- OK: trailer-abre: OK no Trailer abre o TvTrailerActivity io.github.gabrielxyz404.gabiflix/.tv.TvTrailerActivity
+- OK: trailer-abre: Voltar do trailer regressa à ficha com o foco no Trailer io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity Trailer
+- OK: filme-sem-progresso: foco inicial em "Ver" (sem progresso) Ver
+- OK: filme-sem-progresso: sem serviço: "APRESENTA" omitido []
+- OK: filme-sem-progresso: sem fontes com 4K/HDR/5.1: sem etiquetas ['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma meni
+- OK: filme-sem-progresso: Semelhantes: só o que partilha género (Drama/Romance), mais parecido primeiro --------- beginning of main
+         1796584906.250  4878  4878 I GFFICHA : semelhantes n=2 ids=tt1000105,tt1000001
+
+- OK: filme-sem-progresso: duração 2h 1min e géneros 
+- OK: filme-sem-progresso: Mais Tarde grava na conta (removed=false) tt1000002
+- OK: filme-sem-progresso: o botão passa a "Na lista" Na lista
+- OK: filme-sem-progresso: Visto grava na conta (filme visto, sem tempo parado) {'lastWatched': '2026-12-06T19:22:03.729Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 1, 'flaggedWatched': 1, 'dur
+- OK: filme-sem-progresso: o botão passa a "Visto" (texto sem ✓) Visto
+- OK: filme-sem-progresso: visto: exatamente um ✓ verde (focado) 54
+- OK: filme-sem-progresso: visto: exatamente um ✓ verde (sem foco) 54
+- OK: filme-sem-progresso: visto: o texto "Visto" aparece uma só vez, sem ✓ ['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma meni
+- OK: filme-sem-progresso: Visto outra vez desmarca (por ver) {'lastWatched': '2026-12-06T19:22:03.729Z', 'timeWatched': 7260000, 'timeOffset': 0, 'overallTimeWatched': 7260000, 'timesWatched': 0, 'flaggedWatched': 0, 'dur
+- OK: filme-sem-progresso: por ver: nenhum ✓ nem ícone (focado) 0
+- OK: filme-sem-progresso: por ver: nenhum ✓ (sem foco) 0
+- OK: fontes: cabeçalho "ESCOLHER FONTE", título e botão "Tocar a melhor" ['ESCOLHER FONTE', 'Runner', '2026 · 1h 38min', 'Tocar a melhor', '4K', '3 fontes', 'Real-Debrid', 'Torrentio']
+- OK: fontes: chegada parcial: Torrentio e TorrentsDB já (sem Comet), grupos 4K, 1080p e 720p ['ESCOLHER FONTE', 'Runner', '2026 · 1h 38min', 'Tocar a melhor', '4K', '3 fontes', 'Real-Debrid', 'Torrentio', '⚡ Imediato', 'DV + HDR10 · Atmos 5.1', 'WEB-DL 
+- OK: fontes: selos Real-Debrid e TorBox (cada fonte o seu) ['Real-Debrid', 'TorBox', 'TorBox', 'TorBox', 'Real-Debrid', 'TorBox', 'Real-Debrid']
+- OK: fontes: estados "⚡ Imediato" e "A preparar" 
+- OK: fontes: traços principais (HDR/Dolby Vision, Atmos 5.1) e origem + tamanho ['2026 · 1h 38min', 'DV + HDR10 · Atmos 5.1', 'WEB-DL x265 · 18,4 GB · PT', 'HDR · 5.1', 'BluRay · 14,2 GB', 'DV + HDR · Atmos 7.1', 'REMUX · 52,8 GB', 'BluRay 
+- OK: fontes: foco inicial no 1.o cartão 4K (a melhor fonte de 4K) Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT
+- OK: fontes: grupos com contagem ("3 fontes" em 4K) ['3 fontes', '2 fontes', '2 fontes']
+- OK: fontes: o Comet chegou aos grupos (Comet aparece e "Outras" para a de 480p) ['ESCOLHER FONTE', 'Runner', '2026 · 1h 38min', 'Tocar a melhor', '4K', '4 fontes', 'Real-Debrid', 'Torrentio', '⚡ Imediato', 'DV + HDR10 · Atmos 5.1', 'WEB-DL 
+- OK: fontes: o foco NÃO saltou com a chegada tardia (mesmo cartão focado) ('Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT', 'Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | 
+- OK: fontes: cima da 1.a fila -> "Tocar a melhor" Tocar a melhor
+- OK: fontes: baixo do botão -> primeiro cartão Real-Debrid | Torrentio | ⚡ Imediato | DV + HDR10 · Atmos 5.1 | WEB-DL x265 · 18,4 GB · PT
+- OK: fontes: direita dentro da fila 4K TorBox | TorrentsDB | ⚡ Imediato | HDR · 5.1 | BluRay · 14,2 GB
+- OK: fontes: baixo vai à fila 1080p (300, 556)
+- OK: fontes: baixo vai à fila 720p (a vista rola e o cartão fica visível) (556, 812)
+- OK: fontes: baixo vai à fila "Outras" (812, 828, 'Real-Debrid | Comet | ⚡ Imediato | Sem detalhes | DVDRip · 700 MB')
+- OK: fontes: Voltar fecha a janela e regressa à ficha io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity
+- OK: serie: Continuar com episódio e minutos que faltam Continuar · T1 E3 · 35 min
+- OK: serie: "DISNEY+ APRESENTA", série 2022–2024 ['DISNEY+ APRESENTA', 'Série Teste', '2022–2024  ·  45 min  ·  Drama, Crime  ·', 'IMDb', '8.4', '5.1']
+- OK: serie: dica "Episódios" 
+- OK: serie: Semelhantes da série: Drama+Crime primeiro ng of main
+         1796585000.909  5751  5751 I GFFICHA : semelhantes n=13 ids=tt1000201,tt1000202,tt1000211,tt1000210,tt1000212,tt1000209,tt1000208,tt1000207
+
+- OK: serie: baixo mostra temporadas + episódios, foco no episódio onde parou 3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: direita -> episódio seguinte 4.  Episódio 4 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: esquerda -> episódio anterior 3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: baixo dos episódios -> Semelhantes (fila por baixo) ((833, 273, 1193, 581), (96, 665, 322, 1005))
+- OK: serie: cima de Semelhantes -> episódios 3.  Episódio 3 da T1 | Parou aqui | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: cima dos episódios -> temporada Temporada 1
+- OK: serie: temporada 2 mostra os episódios dela Temporada 2
+- OK: serie: baixo da temporada -> episódios 1.  Episódio 1 da T2 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.
+- OK: serie: cima das temporadas volta à faixa Continuar · T1 E3 · 35 min
+- OK: serie: Visto marca o episódio 3 e passa ao 4 {'timeOffset': 1, 'duration': 0, 'lastWatched': '2026-12-06T19:24:14.064Z', 'video_id': 'tt1000007:1:4', 'timesWatched': 1, 'flaggedWatched': 0, 'timeWatched': 
+- OK: serie: o botão principal passa a "Ver · T1 E4" ['Ver · T1 E4']
+- OK: sem-trailer: o botão Trailer não existe ['PRIME VIDEO APRESENTA', 'Filme Sem Trailer', '2026  ·  1h 38min  ·  Ação, Comédia, Suspense  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um 
+- OK: sem-trailer: direita x2 chega ao Visto (sem Trailer pelo meio) Visto
+- OK: sem-elenco: sinopse sem a linha "Com …" ['Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete anos, mas uma organização criminosa tenta impedi-lo a cada curva da es
+- OK: titulo-longo: o título comprido encolhe, cabe em 2 linhas e fica dentro do ecrã (180, 451, 1740, 674)
+- OK: titulo-longo: "CINETIME APRESENTA" 
+- OK: sem-semelhantes: catálogo falhou: a dica e a fila não aparecem ['Filme Sem Semelhantes', '2026  ·  1h 38min  ·  Erro  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de se
+- OK: sem-semelhantes: baixo não faz nada Ver
+- OK: fontes-toca: cartão 1080p focado e do TorBox (ordem: pronto, tamanho razoável, HDR, áudio) TorBox | TorrentsDB | ⚡ Imediato | 5.1 | BluRay · 8,7 GB
+- OK: fontes-toca: escolher o cartão toca exatamente essa fonte (pedido s=b2 e nenhum outro) ['s=b2', 's=b2', 's=b2', 's=b2']
+- OK: fontes-toca: abre o player io.github.gabrielxyz404.gabiflix/.PlayerActivity
+- OK: fontes-melhor: "Tocar a melhor" toca a melhor (4K, pronta, DV+HDR10, Atmos 5.1: s=a1) ['s=a1', 's=a1', 's=a1', 's=a1']
+- OK: fontes-melhor: abre o player io.github.gabrielxyz404.gabiflix/.PlayerActivity
+- OK: continuar-player: foco no Continuar Continuar · 2 min
+- OK: continuar-player: OK no Continuar (e na fonte escolhida) abre o player io.github.gabrielxyz404.gabiflix/.PlayerActivity
+- OK: sem falhas fatais (crash/ANR) []
+- OK: filme-progresso: Voltar na primeira página sai da ficha (último passo) io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity
