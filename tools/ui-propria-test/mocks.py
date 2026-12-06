@@ -129,8 +129,12 @@ def image_bytes(url):
             px[x, y] = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
     b = io.BytesIO(); im.save(b, "JPEG", quality=70); _img_cache[url] = b.getvalue(); return _img_cache[url]
 
+WIKI_PEOPLE = {"Matthew McConaughey", "Anne Hathaway", "Jessica Chastain", "Christopher Nolan", "Ator Dois"}
+WIKI_DISAMB = {"Christopher Nolan"}
+WIKI_FILM = {"Realizador Um"}
+
 class State:
-    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False
+    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False
 
 def install(ctx, st, site_host="localhost:8099"):
     def api(route):
@@ -207,9 +211,33 @@ def install(ctx, st, site_host="localhost:8099"):
         route.fulfill(status=200, headers={"content-type": "image/jpeg", "access-control-allow-origin": "*"}, body=image_bytes(route.request.url))
     for host in ("images.metahub.space", "images.justwatch.com", "live.metahub.space"):
         ctx.route(f"https://{host}/**", img)
+    # Wikipédia (fotos do elenco): respostas simuladas e deterministas; os nomes do Interstellar têm foto, "Christopher Nolan" começa numa página de desambiguação (testa a 2.ª tentativa) e "Ator Um" não existe
+    def wiki(route):
+        import urllib.parse as up
+        u = route.request.url
+        if route.request.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        st.wiki_hits.append(u)
+        if st.wiki_fail: return route.fulfill(status=500, headers=CORS, body="erro")
+        q = up.parse_qs(up.urlparse(u).query); titles = (q.get("titles") or [""])[0].split("|")
+        pages = {}
+        for i, t in enumerate(titles):
+            nm = re.sub(r" \((actor|actress|director|filmmaker)\)$", "", t)
+            slug = re.sub(r"\W+", "_", nm)
+            pid = str(1000 + i)
+            person = {"pageid": 1000 + i, "title": t, "description": "American actor (born 1970)", "thumbnail": {"source": "https://thumb.wikimedia.org/mock/%s.jpg" % slug, "width": 185, "height": 230}}
+            if nm in WIKI_DISAMB:
+                pages[pid] = person if t != nm else {"pageid": 1000 + i, "title": t, "description": "Topics referred to by the same term", "pageprops": {"disambiguation": ""}}
+            elif nm in WIKI_PEOPLE and t == nm: pages[pid] = person
+            elif nm in WIKI_FILM and t == nm: pages[pid] = {"pageid": 1000 + i, "title": t, "description": "2014 film directed by Someone"}
+            else: pages["-%d" % (i + 1)] = {"title": t, "missing": ""}
+        route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"batchcomplete": "", "query": {"pages": pages}}))
+    ctx.route(re.compile(r"^https://en\.wikipedia\.org/w/api\.php.*"), wiki)
+    def wimg(route):
+        route.fulfill(status=200, headers={"content-type": "image/jpeg", "access-control-allow-origin": "*"}, body=image_bytes("https://x/poster/" + route.request.url))
+    ctx.route(re.compile(r"^https://thumb\.wikimedia\.org/.*"), wimg)
     # o resto da internet: nada (o teste não depende dela)
     def other(route):
         u = route.request.url
         if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
         route.fulfill(status=204, headers=CORS, body="")
-    ctx.route(re.compile(r"^https://(?!api\.strem\.io|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
+    ctx.route(re.compile(r"^https://(?!api\.strem\.io|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)

@@ -6,7 +6,6 @@
     --nv-bg: #0B0B0F;
     --nv-text: #F4F4F6;
     --nv-muted: #A1A1AA;
-    --nv-dim: #71717A;
     --nv-card: #15151C;
     --nv-line: #22222C;
     --nv-acc: #E2323A;
@@ -32,7 +31,7 @@
 .fp-nv-actions { display: flex; gap: 12px; }
 .fp-nova .fp-nv-btn { flex: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 23px; background: #24242E; color: var(--nv-text); font-size: 15px; font-weight: 500; }
 .fp-nova .fp-nv-btn.is-main { background: var(--nv-text); color: var(--nv-bg); font-weight: 600; }
-.fp-nova .fp-nv-btn.is-done { background: var(--nv-acc); }
+
 .fp-nova .fp-nv-btn svg { flex: none; }
 
 /* ---------- Mac: "Cinema" ---------- */
@@ -44,10 +43,6 @@
 }
 .fp-nv-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .fp-nv-greet { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; }
-.fp-nv-search { display: flex; align-items: center; gap: 10px; width: min(380px, 50%); height: 44px; padding: 0 16px; border-radius: 22px; background: #16161D; border: 1px solid #24242E; color: var(--nv-muted); font-size: 15px; cursor: text; }
-.fp-nv-search:focus-within { border-color: #fff; }
-.fp-nv-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--nv-text); font: inherit; }
-.fp-nv-search svg { flex: none; }
 
 .fp-nova-mac .fp-nv-hero {
     position: relative;
@@ -87,8 +82,6 @@
 
 .fp-nova-mac .fp-nv-row { display: flex; gap: 14px; height: clamp(170px, calc(25 * var(--vh)), 222px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: 4px; padding: 4px 4px 6px; margin: -4px -4px -6px; }
 .fp-nova-mac .fp-nv-row::-webkit-scrollbar { display: none; }
-.fp-nova .fp-nv-poster { flex: none; height: 100%; aspect-ratio: 2 / 3; border-radius: 12px; background: #1A1A22; border: 1px solid var(--nv-line); overflow: hidden; }
-.fp-nova .fp-nv-poster:hover { border-color: #fff; }
 
 /* janela estreita: serviços em duas linhas e o destaque sem a imagem por cima do texto */
 @media (max-width: 1100px) {
@@ -133,10 +126,8 @@
 /* a fila de serviços desliza até ao último (CineTime) com a mesma margem do início */
 .fp-nova-phone .fp-nv-svcs::after { content: ""; flex: none; width: 10px; }
 
-.fp-nova-phone .fp-nv-cw, .fp-nova-phone .fp-nv-trend { padding: 20px 20px 0; gap: 10px; }
-.fp-nova-phone .fp-nv-trend[hidden] { display: none; }
-.fp-nova-phone .fp-nv-trend .fp-nv-h { font-size: 16px; }
-.fp-nova-phone .fp-nv-trend .fp-nv-poster { height: 165px; }
+.fp-nova-phone .fp-nv-cw { padding: 20px 20px 0; gap: 10px; }
+
 .fp-nova-phone .fp-nv-cw[hidden] { display: none; }
 .fp-nova-phone .fp-nv-cw .fp-nv-h { font-size: 16px; }
 .fp-nova-phone .fp-nv-row { display: flex; gap: 10px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }

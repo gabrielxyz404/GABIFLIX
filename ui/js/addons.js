@@ -102,6 +102,7 @@
         meta(type, id).then(function (m) {
             var src = m && (m.background || FP.backdrop(id));
             if (src) { var im = new Image(); im.decoding = 'async'; im.src = src; }
+            if (m && FP.similar) FP.similar.warm(m);
         }).catch(function () { delete warmed[k]; });
         if (FP.data) { FP.data.ptDesc(id); FP.data.where(id).catch(function () {}); }
     }

@@ -23,7 +23,6 @@
         if (/iPhone|iPad|iPod/.test(u)) return 'ios'; if (/Android/.test(u)) return 'android'; if (/Windows/.test(u)) return 'windows'; if (/Macintosh|Mac OS X/.test(u)) return 'macos'; if (/Linux/.test(u)) return 'linux';
         return 'unknown';
     }
-    FP.platform = platform;
 
     // ---------- listas de opções (as da app atual) ----------
     var cmp = function (a, b) { return a.label.localeCompare(b.label); };

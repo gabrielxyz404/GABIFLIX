@@ -11,7 +11,6 @@
         if (!m) return null;
         return new URLSearchParams(m[1] || '').get('search') || '';
     }
-    FP.searchQuery = queryFromHash;
     FP.searchGo = function (q) { location.hash = '#/search?' + new URLSearchParams({ search: q }).toString(); };
 
     // ---------- histórico (o mesmo da app atual) ----------
@@ -37,7 +36,6 @@
         FP.ls.setJSON(HIST, h);
     }
     function clearHist() { var h = readHist(); h.items = {}; FP.ls.setJSON(HIST, h); }
-    FP.searchHistory = { list: history, add: addHist, clear: clearHist };
     // o histórico é da conta: guarda o código do utilizador quando a app atual ainda não o guardou
     if (FP.api && FP.api.signedIn() && !uid()) FP.api.getUser().then(function (u) { if (u && u._id) FP.ls.set('fp.uid', u._id); }).catch(function () {});
 

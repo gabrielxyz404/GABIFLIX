@@ -392,5 +392,4 @@
             destroy: function () { alive = false; token++; window.clearTimeout(delayT); window.clearTimeout(scrollT); if (offAddons) offAddons(); if (offLib) offLib(); document.removeEventListener('mousedown', onDoc, true); document.removeEventListener('keydown', onKey, true); if (mq.removeEventListener) mq.removeEventListener('change', onMq); if (sheet) sheet.close(); if (filt) filt.close(); closeMenus(); }
         };
     });
-    FP.bottomSheet = bottomSheet;
 })(window);
