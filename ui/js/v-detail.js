@@ -2,7 +2,8 @@
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el, S = FP.sources;
-    var GENRES = { Action: 'Ação', Adventure: 'Aventura', Animation: 'Animação', Biography: 'Biografia', Comedy: 'Comédia', Crime: 'Crime', Documentary: 'Documentário', Drama: 'Drama', Family: 'Família', Fantasy: 'Fantasia', History: 'História', Horror: 'Terror', Music: 'Música', Musical: 'Musical', Mystery: 'Mistério', Romance: 'Romance', 'Sci-Fi': 'Ficção científica', Sport: 'Desporto', Thriller: 'Suspense', War: 'Guerra', Western: 'Western', 'Reality-TV': 'Reality show', 'Talk-Show': 'Talk show', News: 'Notícias', 'Game-Show': 'Game show', Short: 'Curta' };
+    var GENRES = { Action: 'Ação', Adventure: 'Aventura', Animation: 'Animação', Biography: 'Biografia', Comedy: 'Comédia', Crime: 'Crime', Documentary: 'Documentário', Drama: 'Drama', Family: 'Família', Fantasy: 'Fantasia', History: 'História', Horror: 'Terror', Music: 'Música', Musical: 'Musical', Mystery: 'Mistério', Romance: 'Romance', 'Sci-Fi': 'Ficção científica', Sport: 'Desporto', Thriller: 'Suspense', War: 'Guerra', Western: 'Western', 'Reality-TV': 'Reality show', 'Talk-Show': 'Talk show', News: 'Notícias', 'Game-Show': 'Game show', Short: 'Curta-metragem', 'Film-Noir': 'Film-noir', 'Science Fiction': 'Ficção científica', Sports: 'Desporto', Adult: 'Adulto', Superhero: 'Super-heróis', Kids: 'Infantil', Teen: 'Adolescentes', Soap: 'Novela', 'TV Movie': 'Telefilme', 'Action & Adventure': 'Ação e aventura', 'Sci-Fi & Fantasy': 'Ficção científica e fantasia', 'War & Politics': 'Guerra e política' };
+    GENRES['Talk-Show'] = 'Talk-show'; GENRES['Game-Show'] = 'Concursos';
     var seasonPick = {};
 
     function epLabel(v) { return v && v.season != null && v.episode != null ? 'T' + v.season + ':E' + v.episode : ''; }
@@ -149,7 +150,8 @@
         };
         function action(icon, label, onClick, on, attr) {
             var b = el('button', 'fp-d-action' + (on ? ' is-on' : '')); b.type = 'button'; if (attr) b.setAttribute('data-fp', attr);
-            b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[icon] + '</svg>';
+            if (icon) b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[icon] + '</svg>';
+            else b.appendChild(el('i', 'fp-d-ic-none')).setAttribute('aria-hidden', 'true');   // sem ícone: reserva o espaço para as ações ficarem alinhadas
             b.appendChild(el('span', null, label)); b.addEventListener('click', onClick); return b;
         }
         var expanded = false;
@@ -302,17 +304,51 @@
             if (ptAud) out.push('Áudio PT'); if (ptSub) out.push('Legendas PT');
             return out.slice(0, 5);
         }
+        // "Semelhantes": candidatos do catálogo "top" do Cinemeta de CADA género do título (pedidos ao mesmo tempo, em cache), ordenados por pontuação
+        // (mesma regra da TV, ver Similar.java): géneros até 85 (55 x cobertura + 20 x Jaccard + 10 se tem todos), ano até 10 (10 x e^(-|dif|/8)),
+        // realizador/elenco em comum até 12, nota IMDb até 6, posição no catálogo até 4. Fora: o próprio título, sem capa, de outro tipo.
+        var SIM_CACHE = FP.__simCache || (FP.__simCache = {});
+        function simFetch(url) { return SIM_CACHE[url] || (SIM_CACHE[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { delete SIM_CACHE[url]; throw e; })); }
+        function simYear(m) { var r = String(m.releaseInfo || m.year || ''); return /^\d{4}/.test(r) ? +r.slice(0, 4) : 0; }
+        function simNames(m, k) { var v = m[k]; v = Array.isArray(v) ? v : (v ? [v] : []); var o = {}; v.forEach(function (x) { x = String(x).trim().toLowerCase(); if (x) o[x] = 1; }); return o; }
+        function simOverlap(a, b) { var n = 0; for (var k in a) if (b[k]) n++; return n; }
+        function similarScore(src, genres, m, hits, pos) {
+            var cg = {}; (m.genres || []).forEach(function (g) { cg[String(g).trim()] = 1; });
+            var ncg = Object.keys(cg).length, shared = 0; genres.forEach(function (g) { if (cg[g]) shared++; });
+            shared = Math.max(shared, Math.min(hits, genres.length));
+            var cover = genres.length ? shared / genres.length : 0, union = ncg ? genres.length + ncg - shared : genres.length, jac = union > 0 ? shared / union : 0;
+            var s = 55 * cover + 20 * jac + (shared === genres.length ? 10 : 0), y0 = simYear(src), y1 = simYear(m);
+            if (y0 && y1) s += 10 * Math.exp(-Math.abs(y0 - y1) / 8);
+            if (simOverlap(simNames(src, 'director'), simNames(m, 'director')) > 0) s += 8;
+            s += 4 * Math.min(3, simOverlap(simNames(src, 'cast'), simNames(m, 'cast'))) / 3;
+            var r = parseFloat(m.imdbRating); if (r > 0) s += 6 * Math.min(10, r) / 10;
+            return s + 4 * (1 - pos);
+        }
+        FP.similarRank = function (src, genres, catalogs, ty, max) {
+            var by = {}, order = [];
+            catalogs.forEach(function (arr) {
+                (arr || []).forEach(function (m, i) {
+                    if (!m || !m.id || !m.name || m.id === src.id || !m.poster || (m.type && m.type !== ty)) return;
+                    var c = by[m.id]; if (!c) { c = by[m.id] = { m: m, hits: 0, pos: 1, n: order.length }; order.push(c); }
+                    c.hits++; c.pos = Math.min(c.pos, i / Math.max(1, arr.length));
+                });
+            });
+            order.forEach(function (c) { c.score = similarScore(src, genres, c.m, c.hits, c.pos); });
+            order.sort(function (a, b) { return b.score - a.score || a.n - b.n; });
+            return order.slice(0, max || 14).map(function (c) { var x = c.m; return { id: x.id, type: x.type || ty, name: x.name, poster: x.poster, background: x.background, score: c.score }; });
+        };
         function askSimilar() {
             if (simAsked || !meta) return;
             simAsked = true;
-            var g = metaLinks('Genres')[0]; if (!g) return;
-            var ty = meta.type === 'series' ? 'series' : 'movie';
-            fetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) {
+            var genres = []; metaLinks('Genres').forEach(function (g) { g = String(g).trim(); if (g && genres.indexOf(g) < 0 && genres.length < 5) genres.push(g); });
+            if (!genres.length) return;
+            var ty = meta.type === 'series' ? 'series' : 'movie', src = meta;
+            Promise.all(genres.map(function (g) { return simFetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json').then(function (d) { return (d && d.metas) || []; }, function () { return null; }); })).then(function (cats) {
                 if (dead) return;
-                var seen = {};
-                sim = ((d && d.metas) || []).filter(function (x) { return x && x.id && x.name && x.id !== id && !seen[x.id] && (seen[x.id] = 1); }).slice(0, 14).map(function (x) { return { id: x.id, type: x.type || ty, name: x.name, poster: x.poster, background: x.background }; });
+                if (!cats.some(function (c) { return c; })) { sim = []; return; }
+                sim = FP.similarRank(src, genres, cats, ty, 14);
                 if (sim.length && wide) redraw();
-            }, function () { sim = []; });
+            });
         }
         function simRow(cls) {
             var rail = el('section', 'fp-dm-rail ' + cls); rail.setAttribute('aria-label', 'Semelhantes');
@@ -412,7 +448,7 @@
             if (yt) acts.appendChild(action('film', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
             if (!isSeries || epView) {
                 var seen = watchedNow(meta, isSeries, epView);
-                acts.appendChild(action(seen ? 'eye-on' : 'eye', seen ? 'Visto' : 'Marcar visto', function () {
+                acts.appendChild(action(seen ? 'check' : null, 'Visto', function () {
                     FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {});
                 }, seen, 'seen'));
             }

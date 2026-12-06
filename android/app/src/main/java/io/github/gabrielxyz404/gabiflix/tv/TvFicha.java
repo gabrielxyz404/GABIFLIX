@@ -31,7 +31,12 @@ final class TvFicha {
     }
 
     /** os primeiros {@code max} géneros, separados por vírgula */
-    static String genres(JSONArray g, int max) { return join(g, max); }
+    static String genres(JSONArray g, int max) {
+        if (g == null) return "";
+        JSONArray t = new JSONArray();
+        for (int i = 0; i < g.length(); i++) t.put(Similar.genrePt(g.optString(i, "")));   // só para mostrar: os pedidos usam o nome original
+        return join(t, max);
+    }
 
     /** os primeiros {@code max} nomes do elenco, separados por vírgula */
     static String cast(JSONArray c, int max) { return join(c, max); }

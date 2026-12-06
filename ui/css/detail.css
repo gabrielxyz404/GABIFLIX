@@ -438,6 +438,8 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm .fp-dm-actions { display: flex; justify-content: center; gap: 36px; margin: 0; }
     .fp-dm .fp-d-action { min-width: 64px; min-height: 44px; gap: 6px; font-size: 12px; font-weight: 600; color: #F4F4F6; transition: transform .15s ease; }
     .fp-dm .fp-d-action svg { width: 22px; height: 22px; }
+    .fp-dm .fp-d-ic-none { display: block; width: 22px; height: 22px; }
+    .fp-dm .fp-d-action[data-fp=seen].is-on svg { color: #4ADE80; }   /* Visto: um só ✓, verde */
     .fp-dm .fp-d-action span { color: #D4D4DA; }
     .fp-dm .fp-d-action:hover { transform: translateY(-2px); }
     .fp-dm .fp-d-action:active { transform: scale(.94); }

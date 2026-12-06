@@ -84,6 +84,34 @@ M1, M2, M3, M4, M5, M6, M7 = (meta('tt1000001', 'movie', 'Runner'), meta('tt1000
     meta('tt1000004', 'movie', 'Filme Sem Elenco'), meta('tt1000005', 'movie', 'O Senhor dos Anéis: A Sociedade do Anel – Edição Estendida do Realizador'),
     meta('tt1000006', 'movie', 'Filme Sem Semelhantes'), meta('tt1000007', 'series', 'Série Teste'))
 
+def verdes(nome_png):
+    """pixels verdes (o ✓ do Visto) dentro da faixa de botões, na captura guardada"""
+    try:
+        from PIL import Image
+        im = Image.open(f'{OUT}/{nome_png}.png').convert('RGB'); w, h = im.size
+        box = im.crop((int(w * 0.30), int(h * 0.62), int(w * 0.80), int(h * 0.90))); n = 0
+        for (r_, g_, b_) in box.getdata():
+            if g_ > 110 and g_ > r_ + 40 and g_ > b_ + 30: n += 1
+        return n
+    except Exception as e: return -1
+def _lum(c):
+    f = lambda v: (v / 255) ** 2.2
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+def contraste_linha(root, prefixo):
+    """razão de contraste entre o texto e o fundo, medida na captura mais recente (/tmp/c.png) na caixa do texto que começa por prefixo"""
+    try:
+        from PIL import Image
+        import io
+        n = [x for x in root.iter('node') if (x.get('text') or '').startswith(prefixo)]
+        if not n: return None
+        bb = bounds(n[0]); im = Image.open(io.BytesIO(sh('exec-out', 'screencap', '-p'))).convert('RGB')
+        px = list(im.crop(bb).getdata())
+        ls = sorted(_lum(p) for p in px); bg = ls[len(ls) // 2]
+        fg = sorted(ls, key=lambda v: abs(v - bg))[int(len(ls) * 0.995)]
+        a, b_ = max(fg, bg), min(fg, bg)
+        return round((a + 0.05) / (b_ + 0.05), 2)
+    except Exception as e: return None
+
 # ---------------- preparação ----------------
 prepara(apk)
 open(f'{OUT}/sistema-{ROT}.txt', 'w').write(shs('shell', 'getprop', 'ro.build.version.sdk') + shs('shell', 'getprop', 'ro.product.cpu.abi') + shs('shell', 'wm', 'size') + shs('shell', 'wm', 'density'))
@@ -114,6 +142,8 @@ if ANTES and not os.environ.get('RAPIDA'):
             shot(OUT, f'antes-{nome}'); check(f'antes {nome}: captura', True); mem(f'antes {nome}: ficha aberta')
             if nome == 'serie':
                 key('DPAD_DOWN'); time.sleep(0.8); key('DPAD_CENTER'); time.sleep(1.5); shot(OUT, 'antes-serie-episodios'); mem('antes serie: painel de episódios aberto')
+    if abrir(M1, 'fontes'):
+        key('DPAD_CENTER'); time.sleep(8); shot(OUT, 'antes-fontes-1-primeira-focada'); check('antes fontes: captura', True); key('BACK'); time.sleep(1.5)
     check('antes: sem falhas fatais', not fatais(), fatais()[:1])
     sys.exit(0)
 
@@ -130,7 +160,7 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     check(f'{nome}: botões Continuar, Mais Tarde, Trailer, Visto', all(x in ' '.join(T) for x in ('Mais Tarde', 'Trailer', 'Visto')))
     check(f'{nome}: dica Semelhantes visível', 'Semelhantes' in T)
     lg = logcat('-s', 'GFFICHA')
-    check(f'{nome}: fila Semelhantes sem o próprio título (12 de 13)', 'semelhantes n=12' in lg, lg[-200:])
+    check(f'{nome}: fila Semelhantes sem o próprio título, sem capa, ordenada por semelhança (todos os géneros primeiro)', 'semelhantes n=17 ids=tt1000104,tt1000103,tt1000106,tt1000107' in lg, lg[-200:])
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Mais Tarde')); check(f'{nome}: direita -> Mais Tarde', eq('Mais Tarde')(f), txt(f))
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Trailer')); check(f'{nome}: direita -> Trailer', eq('Trailer')(f), txt(f)); shot(OUT, f'depois-{nome}-2-trailer-focado')
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Visto')); check(f'{nome}: direita -> Visto', eq('Visto')(f), txt(f))
@@ -175,6 +205,7 @@ if quer(nome) and abrir(M2, nome):
     check(f'{nome}: foco inicial em "Ver" (sem progresso)', eq('Ver')(f), txt(f))
     check(f'{nome}: sem serviço: "APRESENTA" omitido', not any('APRESENTA' in t for t in T), [t for t in T if 'APRESENTA' in t])
     check(f'{nome}: sem fontes com 4K/HDR/5.1: sem etiquetas', not any(t in T for t in ('4K', 'HDR', '5.1')), T)
+    lg = logcat('-s', 'GFFICHA'); check(f'{nome}: Semelhantes: só o que partilha género (Drama/Romance), mais parecido primeiro', 'semelhantes n=' in lg and 'ids=tt1000105' in lg, lg[-160:])
     check(f'{nome}: duração 2h 1min e géneros', '2h 1min' in ' '.join(T) and 'Drama, Romance' in ' '.join(T))
     n0 = len(mock_log())
     press('DPAD_RIGHT', nome, esperado=eq('Mais Tarde'))
@@ -189,12 +220,62 @@ if quer(nome) and abrir(M2, nome):
     L = [x for x in mock_log()[n1:] if x['api'] == 'datastorePut']
     ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
     check(f'{nome}: Visto grava na conta (filme visto, sem tempo parado)', bool(L) and ch.get('state', {}).get('flaggedWatched') == 1 and ch.get('state', {}).get('timeOffset') == 0, ch.get('state'))
-    f = foco(); check(f'{nome}: o botão passa a "Visto ✓"', has(f, 'Visto ✓'), txt(f)); shot(OUT, f'depois-{nome}-3-visto')
+    f = foco(); check(f'{nome}: o botão passa a "Visto" (texto sem ✓)', eq('Visto')(f), txt(f)); shot(OUT, f'depois-{nome}-3-visto-focado')
+    check(f'{nome}: visto: exatamente um ✓ verde (focado)', verdes('depois-' + nome + '-3-visto-focado') > 150, verdes('depois-' + nome + '-3-visto-focado'))
+    press('DPAD_LEFT', nome); shot(OUT, f'depois-{nome}-3-visto-sem-foco')
+    check(f'{nome}: visto: exatamente um ✓ verde (sem foco)', verdes('depois-' + nome + '-3-visto-sem-foco') > 150, verdes('depois-' + nome + '-3-visto-sem-foco'))
+    check(f'{nome}: visto: o texto "Visto" aparece uma só vez, sem ✓', sum(1 for t in texts(dump()) if t == 'Visto') == 1 and not any('✓' in t for t in texts(dump())), texts(dump()))
+    press('DPAD_RIGHT', nome, esperado=eq('Visto'))
     n2 = len(mock_log())
     key('DPAD_CENTER'); time.sleep(2.0)
     L = [x for x in mock_log()[n2:] if x['api'] == 'datastorePut']
     ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
     check(f'{nome}: Visto outra vez desmarca (por ver)', bool(L) and ch.get('state', {}).get('flaggedWatched') == 0, ch.get('state'))
+    shot(OUT, f'depois-{nome}-4-por-ver-focado')
+    check(f'{nome}: por ver: nenhum ✓ nem ícone (focado)', verdes('depois-' + nome + '-4-por-ver-focado') == 0 and eq('Visto')(foco()), verdes('depois-' + nome + '-4-por-ver-focado'))
+    press('DPAD_LEFT', nome); shot(OUT, f'depois-{nome}-4-por-ver-sem-foco')
+    check(f'{nome}: por ver: nenhum ✓ (sem foco)', verdes('depois-' + nome + '-4-por-ver-sem-foco') == 0, verdes('depois-' + nome + '-4-por-ver-sem-foco'))
+
+# ---------------- janela das fontes (desenho "Fontes 2 · Cartões por qualidade") ----------------
+def serv_video():
+    """o que o servidor de mentira viu pedir ao player: as marcas "?s=" das fontes"""
+    return [x['q'] for x in mock_log() if x.get('api') == 'video']
+nome = 'fontes'
+if quer(nome) and abrir(M1, nome):
+    key('DPAD_CENTER'); time.sleep(2.6)
+    r = dump(); T = texts(r); f0 = focused(r)
+    shot(OUT, f'depois-{nome}-1-chegada-parcial')
+    check(f'{nome}: cabeçalho "ESCOLHER FONTE", título e botão "Tocar a melhor"', all(x in T for x in ('ESCOLHER FONTE', 'Runner', 'Tocar a melhor')), T[:8])
+    check(f'{nome}: chegada parcial: Torrentio e TorrentsDB já (sem Comet), grupos 4K, 1080p e 720p', 'Torrentio' in T and 'TorrentsDB' in T and 'Comet' not in T and all(g in T for g in ('4K', '1080p', '720p')) and 'Outras' not in T, T)
+    check(f'{nome}: selos Real-Debrid e TorBox (cada fonte o seu)', 'Real-Debrid' in T and 'TorBox' in T, [t for t in T if t in ('Real-Debrid', 'TorBox')])
+    check(f'{nome}: estados "⚡ Imediato" e "A preparar"', '⚡ Imediato' in T and 'A preparar' in T)
+    check(f'{nome}: traços principais (HDR/Dolby Vision, Atmos 5.1) e origem + tamanho', any('Atmos 5.1' in t for t in T) and any('WEB-DL x265 · 18,4 GB · PT' in t for t in T), [t for t in T if '·' in t][:8])
+    check(f'{nome}: foco inicial no 1.o cartão 4K (a melhor fonte de 4K)', f0 is not None and 'Torrentio' in txt(f0) and 'Atmos 5.1' in txt(f0), txt(f0))
+    check(f'{nome}: grupos com contagem ("3 fontes" em 4K)', any(t.endswith('fontes') for t in T), [t for t in T if 'fonte' in t])
+    shot(OUT, f'depois-{nome}-2-cartao-4k-focado')
+    t_antes = txt(f0)
+    for _ in range(40):       # o Comet de mentira chega ~11 s depois do início do pedido: entra nos grupos certos
+        r = dump(); T = texts(r)
+        if 'Comet' in T: break
+        time.sleep(1)
+    time.sleep(1.2); r = dump(); T = texts(r); f1 = focused(r)
+    shot(OUT, f'depois-{nome}-3-chegada-completa')
+    check(f'{nome}: o Comet chegou aos grupos (Comet aparece e "Outras" para a de 480p)', 'Comet' in T and 'Outras' in T, T)
+    check(f'{nome}: o foco NÃO saltou com a chegada tardia (mesmo cartão focado)', txt(f1) == t_antes, (txt(f1), t_antes))
+    f, r = press('DPAD_UP', nome, esperado=eq('Tocar a melhor')); check(f'{nome}: cima da 1.a fila -> "Tocar a melhor"', eq('Tocar a melhor')(f), txt(f))
+    shot(OUT, f'depois-{nome}-4-botao-focado')
+    f, r = press('DPAD_DOWN', nome); check(f'{nome}: baixo do botão -> primeiro cartão', 'Torrentio' in txt(f) and 'Atmos 5.1' in txt(f), txt(f))
+    y4 = ((f or {}).get('bounds') or (0, 0, 0, 0))[1]
+    f, r = press('DPAD_RIGHT', nome); check(f'{nome}: direita dentro da fila 4K', f is not None and ((f or {}).get('bounds') or (0, 0, 0, 0))[0] > 300, txt(f))
+    f, r = press('DPAD_LEFT', nome)
+    f, r = press('DPAD_DOWN', nome, espera=1.2); y1 = ((f or {}).get('bounds') or (0, 0, 0, 0))[1]
+    check(f'{nome}: baixo vai à fila 1080p', y1 > y4 + 100, (y4, y1)); shot(OUT, f'depois-{nome}-5-cartao-1080p-focado')
+    f, r = press('DPAD_DOWN', nome, espera=1.2); y7 = ((f or {}).get('bounds') or (0, 0, 0, 0))[1]
+    check(f'{nome}: baixo vai à fila 720p (a vista rola e o cartão fica visível)', y7 > y1 and y7 < 1080, (y1, y7)); shot(OUT, f'depois-{nome}-6-cartao-720p-focado')
+    f, r = press('DPAD_DOWN', nome, espera=1.2); T = texts(r); y0 = ((f or {}).get('bounds') or (0, 0, 0, 0))[1]
+    check(f'{nome}: baixo vai à fila "Outras"', f is not None and y0 >= y7 and 'Outras' in T and 'Comet' in txt(f), (y7, y0, txt(f))); shot(OUT, f'depois-{nome}-7-outras-focado')
+    key('BACK'); time.sleep(1.5)
+    check(f'{nome}: Voltar fecha a janela e regressa à ficha', 'TvDetailActivity' in resumed() and 'ESCOLHER FONTE' not in texts(dump()), resumed())
 
 # ---------------- série (serviço Disney+) ----------------
 nome = 'serie'
@@ -204,6 +285,7 @@ if quer(nome) and abrir(M7, nome, lib=LIB, service='disney', sim=True):
     check(f'{nome}: Continuar com episódio e minutos que faltam', starts('Continuar · T1 E3 · 35 min')(f), txt(f))
     check(f'{nome}: "DISNEY+ APRESENTA", série 2022–2024', 'DISNEY+ APRESENTA' in T and '2022–2024' in ' '.join(T), T[:6])
     check(f'{nome}: dica "Episódios"', 'Episódios' in T)
+    lg = logcat('-s', 'GFFICHA'); check(f'{nome}: Semelhantes da série: Drama+Crime primeiro', 'semelhantes n=13 ids=tt1000201,' in lg, lg[-160:])
     f, r = press('DPAD_DOWN', nome, espera=1.5); T = texts(r)
     check(f'{nome}: baixo mostra temporadas + episódios, foco no episódio onde parou', has(f, '3.  Episódio 3 da T1') and 'Temporada 1' in T and 'Temporada 2' in T and 'Parou aqui' in T, txt(f))
     shot(OUT, f'depois-{nome}-2-episodios'); mem('serie: 2a página (episódios + semelhantes) aberta')
@@ -249,6 +331,28 @@ if quer(nome) and abrir(M6, nome):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: catálogo falhou: a dica e a fila não aparecem', 'Semelhantes' not in T, T[:10])
     f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
+
+# escolher um cartão toca ESSA fonte; "Tocar a melhor" toca a melhor (provado pelo "?s=" que o player pede ao servidor de mentira)
+nome = 'fontes-toca'
+if quer(nome) and abrir(M1, nome):
+    n0 = len(serv_video())
+    key('DPAD_CENTER'); time.sleep(3.5)
+    f, r = press('DPAD_DOWN', nome, espera=1.2)       # 1.a fila 4K -> 1080p: o cartão do TorBox (BluRay, DTS 5.1)
+    check(f'{nome}: cartão 1080p focado e do TorBox (ordem: pronto, tamanho razoável, HDR, áudio)', 'TorrentsDB' in txt(f) and 'BluRay' in txt(f), txt(f))
+    key('DPAD_CENTER'); time.sleep(9)
+    v = serv_video()[n0:]
+    check(f'{nome}: escolher o cartão toca exatamente essa fonte (pedido s=b2 e nenhum outro)', bool(v) and all(x == 's=b2' for x in v), v)
+    shot(OUT, f'depois-{nome}-1-player')
+    check(f'{nome}: abre o player', 'PlayerActivity' in resumed(), resumed())
+nome = 'fontes-melhor'
+if quer(nome) and abrir(M1, nome):
+    n0 = len(serv_video())
+    key('DPAD_CENTER'); time.sleep(3.5)
+    press('DPAD_UP', nome, esperado=eq('Tocar a melhor'))
+    key('DPAD_CENTER'); time.sleep(9)
+    v = serv_video()[n0:]
+    check(f'{nome}: "Tocar a melhor" toca a melhor (4K, pronta, DV+HDR10, Atmos 5.1: s=a1)', bool(v) and all(x == 's=a1' for x in v), v)
+    check(f'{nome}: abre o player', 'PlayerActivity' in resumed(), resumed())
 
 # (no fim: o VLC no emulador pode deixá-lo instável, e assim não rouba as outras provas)
 # Continuar abre o player como hoje

@@ -1,0 +1,223 @@
+package io.github.gabrielxyz404.gabiflix.tv;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Uma fonte (stream de um addon) já interpretada para a janela de fontes da TV. Sem Android: testado na JVM.
+ * Tudo sai do TEXTO do stream (nome + título/descrição): "[RD+] Torrentio 4k", "RD⚡ Comet", "TB download", "Real-Debrid", "TorBox"...
+ * Nada vem de chaves nem de endereços. O que não se reconhece fica vazio (e não aparece).
+ */
+final class SourceItem {
+    Stremio.Source src;
+    String service = "";    // RD, TB, AD, PM, DL, … (vazio: desconhecido, sem selo)
+    boolean cached;         // pronto no serviço (toca na hora)
+    String quality = "";    // 4K, 1080p, 720p, SD (vazio: desconhecida)
+    int qRank;              // 4, 3, 2, 1 (SD), 0 (desconhecida)
+    double sizeGb;
+    boolean pt;             // áudio em português
+    String hdrFmt = "";     // Dolby Vision, HDR10+… (vazio: SDR/desconhecido)
+    String audio = "";      // "Atmos 5.1", "7.1", "5.1", "2.0", "DTS", "TrueHD" ou vazio
+    boolean subsPt;         // legendas em português
+    String type = "";       // REMUX, BluRay, WEB-DL, WEBRip, WEB, HDTV… (+ codec x265/AV1)
+    String langs = "";
+
+    private static final String W = "a-z0-9\\u00e0-\\u00ff";
+    private static final Pattern SVC_BRACKET = Pattern.compile("\\[\\s*(RD|TB|AD|PM|DL|OC|ED|PKP)\\s*(\\+|⚡|⬇\\uFE0F?|download|cached)?\\s*\\]", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SVC_LOOSE = Pattern.compile("(?<![" + W + "])(RD|TB|AD|PM|DL)\\s*(\\+|⚡|⬇\\uFE0F?|download)(?![" + W + "+])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SVC_START = Pattern.compile("^\\s*(RD|TB)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SIZE = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(GB|GiB|MB|MiB)(?![a-z])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PT = Pattern.compile("🇧🇷|🇵🇹|\\bdublado\\b|\\bdual\\b|pt[-_. ]?br|\\bportugu", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SUBS_PT = Pattern.compile("(legendas?|subs?|subtitles?)[^\\n]{0,24}(?<![" + W + "])(pt|por|portugu)|(?<![" + W + "])(pt|por|portugu)[^\\n]{0,24}(legendas?|subs?|subtitles?)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern Q4K = Pattern.compile("(?<![" + W + "])(2160p|4k|uhd)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern Q1080 = Pattern.compile("(?<![" + W + "])(1080[pi]|fullhd|fhd)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern Q720 = Pattern.compile("(?<![" + W + "])720p(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern QSD = Pattern.compile("(?<![" + W + "])(480p|576p|sd|dvdrip|dvdscr|cam|camrip|telesync)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ATMOS = Pattern.compile("atmos", Pattern.CASE_INSENSITIVE);
+    private static final Pattern CH71 = Pattern.compile("(?<![0-9])7[. ]1(?![0-9])");
+    private static final Pattern CH51 = Pattern.compile("(?<![0-9])5[. ]1(?![0-9])");
+    private static final Pattern CH20 = Pattern.compile("(?<![0-9])2[. ]0(?![0-9])");
+    private static final Pattern TRUEHD = Pattern.compile("true[ ._-]?hd", Pattern.CASE_INSENSITIVE);
+    private static final Pattern DTS = Pattern.compile("(?<![" + W + "])dts(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern REMUX = Pattern.compile("remux", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BLURAY = Pattern.compile("blu[-. ]?ray|bdrip|brrip|(?<![" + W + "])bd(?:25|50|remux)?(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern WEBDL = Pattern.compile("web[-. ]?dl", Pattern.CASE_INSENSITIVE);
+    private static final Pattern WEBRIP = Pattern.compile("web[-. ]?rip", Pattern.CASE_INSENSITIVE);
+    private static final Pattern WEB = Pattern.compile("(?<![" + W + "])web(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HDTV = Pattern.compile("hdtv|pdtv", Pattern.CASE_INSENSITIVE);
+    private static final Pattern DVD = Pattern.compile("dvd[-. ]?rip|dvdscr", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HEVC = Pattern.compile("(?<![" + W + "])(x265|h[. ]?265|hevc)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern AV1 = Pattern.compile("(?<![" + W + "])av1(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern UNCACHED = Pattern.compile("uncached|not[ -]cached|(?<![" + W + "])download(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern CACHED = Pattern.compile("(?<![" + W + "])(cached|instant|imediato)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
+
+    static SourceItem parse(Stremio.Source s) {
+        SourceItem it = new SourceItem();
+        it.src = s;
+        String name = s.name == null ? "" : s.name, title = s.title == null ? "" : s.title;
+        String all = name + "\n" + title;
+        String low = all.toLowerCase(Locale.ROOT);
+        // serviço de debrid e se já está pronto
+        String flag = null;
+        Matcher m = SVC_BRACKET.matcher(all);
+        if (m.find()) { it.service = m.group(1).toUpperCase(Locale.ROOT); flag = m.group(2); }
+        else if ((m = SVC_LOOSE.matcher(name)).find()) { it.service = m.group(1).toUpperCase(Locale.ROOT); flag = m.group(2); }
+        else if ((m = SVC_START.matcher(name)).find()) it.service = m.group(1).toUpperCase(Locale.ROOT);
+        else if (low.contains("real-debrid") || low.contains("realdebrid") || low.contains("real debrid")) it.service = "RD";
+        else if (low.contains("torbox")) it.service = "TB";
+        else if (low.contains("alldebrid") || low.contains("all-debrid")) it.service = "AD";
+        else if (low.contains("premiumize")) it.service = "PM";
+        else if (low.contains("debrid-link") || low.contains("debridlink")) it.service = "DL";
+        if (flag != null) {
+            String f = flag.toLowerCase(Locale.ROOT);
+            it.cached = !(f.startsWith("⬇") || f.equals("download"));
+        } else if (UNCACHED.matcher(name).find()) it.cached = false;
+        else it.cached = true;   // um link direto sem marca de "a descarregar" já toca
+        if (flag == null && CACHED.matcher(all).find()) it.cached = true;
+        // qualidade
+        if (Q4K.matcher(all).find()) { it.quality = "4K"; it.qRank = 4; }
+        else if (Q1080.matcher(all).find()) { it.quality = "1080p"; it.qRank = 3; }
+        else if (Q720.matcher(all).find()) { it.quality = "720p"; it.qRank = 2; }
+        else if (QSD.matcher(all).find()) { it.quality = "SD"; it.qRank = 1; }
+        // tamanho (primeiro valor com unidade)
+        Matcher z = SIZE.matcher(title);
+        boolean hasSize = z.find();
+        if (!hasSize) { z = SIZE.matcher(name); hasSize = z.find(); }
+        if (hasSize) {
+            try {
+                double v = Double.parseDouble(z.group(1).replace(',', '.'));
+                it.sizeGb = z.group(2).toUpperCase(Locale.ROOT).startsWith("M") ? v / 1024 : v;
+            } catch (NumberFormatException ignored) {}
+        }
+        it.pt = PT.matcher(all).find();
+        it.subsPt = SUBS_PT.matcher(all).find();
+        // áudio
+        String ch = CH71.matcher(all).find() ? "7.1" : CH51.matcher(all).find() ? "5.1" : CH20.matcher(all).find() ? "2.0" : "";
+        if (ATMOS.matcher(all).find()) it.audio = ch.isEmpty() ? "Atmos" : "Atmos " + ch;
+        else if (!ch.isEmpty()) it.audio = ch;
+        else if (TRUEHD.matcher(all).find()) it.audio = "TrueHD";
+        else if (DTS.matcher(all).find()) it.audio = "DTS";
+        // origem
+        String ty = "";
+        if (REMUX.matcher(all).find()) ty = "REMUX";
+        else if (BLURAY.matcher(all).find()) ty = "BluRay";
+        else if (WEBDL.matcher(all).find()) ty = "WEB-DL";
+        else if (WEBRIP.matcher(all).find()) ty = "WEBRip";
+        else if (WEB.matcher(all).find()) ty = "WEB";
+        else if (HDTV.matcher(all).find()) ty = "HDTV";
+        else if (DVD.matcher(all).find()) ty = "DVDRip";
+        if (!ty.equals("REMUX")) {
+            if (HEVC.matcher(all).find()) ty = ty.isEmpty() ? "x265" : ty + " x265";
+            else if (AV1.matcher(all).find()) ty = ty.isEmpty() ? "AV1" : ty + " AV1";
+        }
+        it.type = ty;
+        if (s.langs == null) s.langs = SourceLangs.detect(s.name, s.title);   // uma vez por fonte
+        it.langs = s.langs;
+        if (s.hdrFmt == null) s.hdrFmt = SourceHdr.detect(s.name, s.title);   // uma vez por fonte
+        it.hdrFmt = s.hdrFmt;
+        return it;
+    }
+
+    // ---------- texto do cartão ----------
+
+    static String serviceName(String code) {
+        switch (code) {
+            case "RD": return "Real-Debrid";
+            case "TB": return "TorBox";
+            case "AD": return "AllDebrid";
+            case "PM": return "Premiumize";
+            case "DL": return "Debrid-Link";
+            case "OC": return "Offcloud";
+            case "ED": return "EasyDebrid";
+            case "PKP": return "PikPak";
+            default: return "";
+        }
+    }
+
+    String stateLabel() { return cached ? "⚡ Imediato" : "A preparar"; }
+
+    /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
+    String kindLine() {
+        List<String> p = new ArrayList<>();
+        if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (qRank == 4) p.add("SDR");
+        if (!audio.isEmpty()) p.add(audio);
+        if (subsPt) p.add("legendas PT");
+        return p.isEmpty() ? "Sem detalhes" : join(p);
+    }
+
+    /** "WEB-DL · 18,4 GB · PT" */
+    String metaLine() {
+        List<String> p = new ArrayList<>();
+        if (!type.isEmpty()) p.add(type);
+        String sz = sizeLabel(sizeGb);
+        if (!sz.isEmpty()) p.add(sz);
+        if (pt) p.add("PT");
+        return join(p);
+    }
+
+    private static String join(List<String> p) {
+        StringBuilder b = new StringBuilder();
+        for (String s : p) { if (b.length() > 0) b.append(" · "); b.append(s); }
+        return b.toString();
+    }
+
+    /** "18,4 GB", "4 GB", "850 MB"; vazio se o addon não disse o tamanho */
+    static String sizeLabel(double gb) {
+        if (gb <= 0) return "";
+        if (gb < 1) return Math.round(gb * 1024) + " MB";
+        String s = String.format(Locale.ROOT, "%.1f", gb);
+        if (s.endsWith(".0")) s = s.substring(0, s.length() - 2);
+        return s.replace('.', ',') + " GB";
+    }
+
+    // ---------- grupos e a melhor fonte ----------
+
+    /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
+    static String groupOf(int qRank) { return qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : "Outras"; }
+    static int groupRank(int qRank) { return qRank >= 2 ? qRank : 0; }
+
+    int hdrRank() {
+        String h = hdrFmt;
+        if (h.startsWith("DV +")) return 5;
+        if (h.equals("HDR10+") || h.equals("Dolby Vision")) return 4;
+        if (h.equals("HDR10")) return 3;
+        if (h.equals("HDR")) return 2;
+        return h.isEmpty() ? 0 : 1;
+    }
+
+    int audioRank() {
+        if (audio.startsWith("Atmos")) return 4;
+        if (audio.equals("7.1")) return 3;
+        if (audio.equals("5.1") || audio.equals("TrueHD") || audio.equals("DTS")) return 2;
+        return audio.isEmpty() ? 0 : 1;
+    }
+
+    /** 0 = tamanho razoável; 1 = pequeno demais para a qualidade (provavelmente pouco débito); 2 = enorme (REMUX de 40+ GB engasga um Fire TV Stick) */
+    int sizeTier() {
+        if (sizeGb <= 0) return 0;
+        if (sizeGb > 40) return 2;
+        double min = qRank >= 4 ? 6 : qRank == 3 ? 1.5 : qRank == 2 ? 0.6 : 0;
+        return sizeGb < min ? 1 : 0;
+    }
+
+    /** positivo se {@code a} é melhor que {@code b}: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
+    static int compareBest(SourceItem a, SourceItem b) {
+        if (a.cached != b.cached) return a.cached ? 1 : -1;
+        if (a.qRank != b.qRank) return Integer.compare(a.qRank, b.qRank);
+        if (a.sizeTier() != b.sizeTier()) return Integer.compare(b.sizeTier(), a.sizeTier());
+        if (a.hdrRank() != b.hdrRank()) return Integer.compare(a.hdrRank(), b.hdrRank());
+        if (a.audioRank() != b.audioRank()) return Integer.compare(a.audioRank(), b.audioRank());
+        double sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
+        return Double.compare(sb, sa);
+    }
+
+    /** a melhor de todas (a primeira em caso de empate); null se a lista é vazia */
+    static SourceItem best(List<SourceItem> l) {
+        SourceItem b = null;
+        if (l != null) for (SourceItem x : l) if (b == null || compareBest(x, b) > 0) b = x;
+        return b;
+    }
+}

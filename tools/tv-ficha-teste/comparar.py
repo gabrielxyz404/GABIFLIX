@@ -19,6 +19,13 @@ if a and d:
     for k in ('botoes', 'paginas'):
         qa, qd = a['quadros'].get(k), d['quadros'].get(k)
         if qd: lin(f'quadros lentos ao navegar ({k})', (qa or {}).get('pct_lentos'), qd.get('pct_lentos'), '%')
+    fa, fd = a.get('fontes') or {}, d.get('fontes') or {}
+    if fd:
+        lin('janela das fontes abre (mediana, do OK à janela)', fa.get('janela_mediana'), fd.get('janela_mediana'))
+        lin('lista de fontes visível (mediana, do OK à 1a lista)', fa.get('lista_mediana'), fd.get('lista_mediana'))
+        for k in ('fontes-vertical', 'fontes-horizontal'):
+            qa, qd = a['quadros'].get(k), d['quadros'].get(k)
+            if qd: lin(f'quadros lentos na janela das fontes ({k})', (qa or {}).get('pct_lentos'), qd.get('pct_lentos'), '%')
     lin('memória (PSS total)', a['memoria'].get('TOTAL PSS'), d['memoria'].get('TOTAL PSS'), 'KB')
     ok = all(v is None or v <= max(60, 0.15 * (a['quente'].get('exibida_mediana') or 400)) for v in (v2,)) and (v3 is None or v3 <= 120)
     L += ['', 'Veredicto (abrir a ficha não pode ficar mais lenta: exibida já com a app aberta até +15 % e dados prontos até +120 ms): ' + ('PASSOU' if ok else 'ATENÇÃO, mais lenta')]
