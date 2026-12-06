@@ -67,35 +67,22 @@ final class SourcePicker {
 
     private int u(float v) { return Math.round(v * S); }
 
-    /** EXPERIÊNCIA DE FLUIDEZ (temporária): variantes lidas de files/pv.txt */
-    static int V;
-    static void readVariant(Context c) {
-        V = 0;
-        try {
-            Process pr = Runtime.getRuntime().exec(new String[]{"getprop", "debug.gf.pv"});
-            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()));
-            String l = r.readLine(); r.close();
-            if (l != null && !l.trim().isEmpty()) V = Integer.parseInt(l.trim());
-        } catch (Throwable ignored) {}
-    }
-
     SourcePicker(Activity a, String title, OnPick onPick) {
         this.a = a;
         this.onPick = onPick;
-        readVariant(a);
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
-        d = new Dialog(a, (V & 8192) != 0 ? android.R.style.Theme_Black_NoTitleBar_Fullscreen : android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+        d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
 
         FrameLayout root = new FrameLayout(a);
         root.setBackgroundColor(0xFF0B0B0F);
         bg = new ImageView(a);
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setAlpha(0.55f);
-        if ((V & 4) == 0) root.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(420)));
+        root.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(420)));
         View shade = new View(a);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x991A1A22, 0xFF0B0B0F}));
-        if ((V & 4) == 0) root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(367)));
+        root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(367)));
 
         // cabeçalho: "ESCOLHER FONTE" + título e ano/duração à esquerda; "Tocar a melhor" à direita
         LinearLayout header = new LinearLayout(a);
@@ -146,28 +133,20 @@ final class SourcePicker {
         root.addView(head, ml);
 
         groupsRv = PosterAdapter.list(a);
-        if ((V & 512) == 0) groupsRv.setClipChildren(false);
+        groupsRv.setClipChildren(false);
         PosterAdapter.Linear lm = new PosterAdapter.Linear(a, RecyclerView.VERTICAL);
-        lm.smooth = (V & 8) == 0;
+        lm.smooth = true;
         groupsRv.setLayoutManager(lm);
         groupsRv.setPadding(u(90), u(4), 0, u(80));
         groupsRv.setAdapter(groupAdapter);
-        if ((V & 32) == 0) PosterAdapter.armExtra(groupsRv, lm, u(400));
+        PosterAdapter.armExtra(groupsRv, lm, u(400));
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         gl.topMargin = u(246);
         root.addView(groupsRv, gl);
         d.setContentView(root);
-        if ((V & 262144) != 0) {   // experiência: janela mínima (um só botão focável)
-            FrameLayout r2 = new FrameLayout(a);
-            r2.setBackgroundColor((V & 524288) != 0 ? 0xCC000000 : (V & 1048576) != 0 ? 0x00000000 : 0xFF0B0B0F);
-            if ((V & 1048576) != 0) d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF0B0B0F));
-            TextView only = new TextView(a); only.setText("x"); only.setFocusable(true); only.setBackgroundColor(0xFF17171F);
-            r2.addView(only, new FrameLayout.LayoutParams(u(300), u(100)));
-            d.setContentView(r2);
-        }
 
         // cima da primeira fila -> botão; baixo do botão -> primeira fila (o resto é a procura de foco normal)
-        if ((V & 4194304) == 0) d.setOnKeyListener((dlg, code, ev) -> {
+        d.setOnKeyListener((dlg, code, ev) -> {
             if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
             View f = d.getCurrentFocus();
             if (code == KeyEvent.KEYCODE_DPAD_UP && f instanceof Card && groupOfCard(f) == 0) { bestBtn.requestFocus(); return true; }
@@ -181,7 +160,7 @@ final class SourcePicker {
         subTv.setText(sub == null ? "" : sub);
         subTv.setVisibility(sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
         // decodificada pequena e esticada: sai desfocada, sem pagar um filtro de desfoque (o Fire TV Stick não tem folga)
-        if ((V & 2097152) == 0 && backdropUrl != null && !backdropUrl.isEmpty()) Ui.imageSized(bg, backdropUrl, 192, 84, "fontes-fundo");
+        if (backdropUrl != null && !backdropUrl.isEmpty()) Ui.imageSized(bg, backdropUrl, 192, 84, "fontes-fundo");
     }
 
     void show() { d.show(); }
@@ -291,15 +270,15 @@ final class SourcePicker {
             hd.addView(count);
             row.addView(hd);
             RecyclerView rv = PosterAdapter.list(c);
-            if ((V & 512) == 0) rv.setClipChildren(false);
+            rv.setClipChildren(false);
             rv.setRecycledViewPool(cardPool);
             PosterAdapter.Linear lm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
-            lm.smooth = (V & 16) == 0;
+            lm.smooth = true;
             rv.setLayoutManager(lm);
             rv.setPadding(0, u(16), u(90), u(16));
             CardAdapter ca = new CardAdapter();
             rv.setAdapter(ca);
-            if ((V & 32) == 0) PosterAdapter.armExtra(rv, lm, u(420));
+            PosterAdapter.armExtra(rv, lm, u(420));
             LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(168 + 32));
             row.addView(rv, rl);
             return new GH(row, label, count, rv, ca);
@@ -383,17 +362,16 @@ final class SourcePicker {
             setClickable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);   // sem o realce claro do sistema por cima
             GradientDrawable off = Ui.round(0xFF17171F, u(20));
-            if ((V & 64) == 0) off.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
+            off.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
             GradientDrawable on = Ui.round(0xFFF4F4F6, u(20));
-            if ((V & 64) == 0) on.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
+            on.setStroke(Math.max(1, u(1)), 0x1AFFFFFF);
             StateListDrawable sd = new StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, on);
             sd.addState(new int[]{}, off);
-            setBackground((V & 4096) != 0 ? new android.graphics.drawable.ColorDrawable(0xFF17171F) : sd);
+            setBackground(sd);
             ring.setStyle(Paint.Style.STROKE);
             ring.setStrokeWidth(Math.max(2, u(4)));
             ring.setColor(0xFFFFFFFF);
-            if ((V & 65536) != 0) { badge = addon = state = kind = meta = new TextView(c); return; }
 
             LinearLayout top = new LinearLayout(c);
             top.setOrientation(HORIZONTAL);
@@ -425,9 +403,7 @@ final class SourcePicker {
         }
 
         void bind(SourceItem it) {
-            if ((V & 65536) != 0) return;
             cached = it.cached;
-            if ((V & 128) != 0) { badge.setVisibility(View.GONE); addon.setVisibility(View.GONE); state.setVisibility(View.GONE); kind.setVisibility(View.GONE); meta.setVisibility(View.GONE); return; }
             String svc = SourceItem.serviceName(it.service);
             if (svc.isEmpty()) badge.setVisibility(View.GONE);
             else {
@@ -449,30 +425,23 @@ final class SourcePicker {
         @Override
         protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect prev) {
             super.onFocusChanged(gained, direction, prev);
-            if ((V & 131072) == 0) paintFocus(gained, true);
+            paintFocus(gained, true);
         }
 
         private void paintFocus(boolean on, boolean animate) {
-            if ((V & 256) != 0) return;
             int fg = on ? 0xFF0B0B0F : 0xFFF4F4F6;
-            if ((V & 33554432) == 0) {
-                addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
-                state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
-            }
+            addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
+            state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
+            // sem animação de escala: no emulador cada quadro da animação custava ~30 ms (86% de quadros lentos); a escala 1.05 aplica-se de uma vez
             float sc = on ? 1.05f : 1f;
-            if (animate && (V & 16777216) == 0) {
-                if ((V & 67108864) != 0) { setLayerType(View.LAYER_TYPE_HARDWARE, null); animate().scaleX(sc).scaleY(sc).setDuration(110).withEndAction(() -> setLayerType(View.LAYER_TYPE_NONE, null)).start(); }
-                else animate().scaleX(sc).scaleY(sc).setDuration(110).start();
-            }
-            else if (animate) { setScaleX(sc); setScaleY(sc); }
-            else { animate().cancel(); setScaleX(sc); setScaleY(sc); }
+            setScaleX(sc); setScaleY(sc);
             invalidate();
         }
 
         @Override
         protected void dispatchDraw(Canvas c) {
             super.dispatchDraw(c);
-            if (isFocused() && (V & 2) == 0) {   // contorno branco afastado 5 do cartão (desenhado por fora: a lista não corta os filhos)
+            if (isFocused()) {   // contorno branco afastado 5 do cartão (desenhado por fora: a lista não corta os filhos)
                 float o = u(5) + ring.getStrokeWidth() / 2f, r = u(20) + u(5);
                 rr.set(-o, -o, getWidth() + o, getHeight() + o);
                 c.drawRoundRect(rr, r, r, ring);
