@@ -218,7 +218,7 @@ def run():
                 ctx.route(mocks.CINEMETA + "/**", h)
                 ctx.route(re.compile(r".*/data/[a-z]+-home\.json.*"), lambda r: r.fulfill(status=404, body="nao"))   # sem os inícios do site também não há candidatos locais
             ctx, st = ctx_for(b, prof, sim_fail); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-d-play", 2500)
-            check(f"{t} Semelhantes: se o pedido falha e não há candidatos locais a fila não aparece (a ficha fica inteira)", pg.locator(".fp-dm-rail").count() == 0 and pg.locator(".fp-dm-title").count() == 1, "")
+            check(f"{t} Semelhantes: se o pedido falha e não há candidatos locais a fila não aparece (a ficha fica inteira)", pg.locator(".fp-dm-rail:not(.is-cast)").count() == 0 and pg.locator(".fp-dm-title").count() == 1, "")
             ctx.close()
             # sem elenco
             ctx, st = ctx_for(b, prof, meta_edit(no_cast)); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-d-play")
