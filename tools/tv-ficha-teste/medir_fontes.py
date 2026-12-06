@@ -30,6 +30,15 @@ for v in VARS:
     sh('shell', 'dumpsys', 'gfxinfo', PKG, 'reset'); key('DPAD_DOWN'); time.sleep(2); uma = gfx()
     open(f'{OUT}/gfx-var{v}.txt', 'w').write(shs('shell', 'dumpsys', 'gfxinfo', PKG, 'framestats')[:60000])
     key('DPAD_UP'); time.sleep(1)
+    import subprocess
+    if v == VARS[0]:
+        try:
+            pr = subprocess.Popen(['adb', 'shell', 'atrace', '-t', '4', '-b', '32768', '-a', PKG, 'view', 'gfx', 'input', 'wm', 'am', 'sched', 'freq'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            time.sleep(1.5); key('DPAD_DOWN'); time.sleep(0.2)
+            out = pr.communicate(timeout=60)[0]
+            open(f'{OUT}/atrace-var{v}.txt', 'wb').write(out)
+        except Exception as e: print('atrace:', e)
+        key('DPAD_UP'); time.sleep(1)
     r = dict(ocioso=ocioso, uma_tecla=uma)
     r['vertical'] = teclas('DPAD_DOWN', 'DPAD_UP', 10)
     key('DPAD_UP'); time.sleep(0.5)
