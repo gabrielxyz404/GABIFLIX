@@ -173,7 +173,9 @@
         function build() { return ptOverlay(FP.similarRank(src, gens, got.filter(Boolean), ty, LIST)); }
         function finish() {
             if (dead) return;
-            var any = got.some(Boolean), l = any ? build() : (qlist && qlist.length ? qlist : quick(src, gens, ty));
+            var any = got.some(Boolean);
+            if (!any && !(qlist && qlist.length)) { ensurePool().then(function () { if (!dead) put(quick(src, gens, ty), true); }); return; }   // a rede falhou: fica a lista local (espera pelos candidatos se ainda vierem a caminho)
+            var l = any ? build() : qlist;
             if (any && l.length) { var rec = { t: Date.now(), list: compact(l) }; memRes[rk] = rec; ress.put(rk, rec); }
             put(l, true);
         }
