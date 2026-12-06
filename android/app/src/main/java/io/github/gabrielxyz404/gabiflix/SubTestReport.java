@@ -15,18 +15,30 @@ import java.util.regex.Pattern;
 final class SubTestReport {
     private SubTestReport() {}
 
-    private static final Pattern URL = Pattern.compile("(?i)(https?|ftp)://\\S+|\\b[a-z0-9.-]+\\.(com|net|org|io|tv|me|xyz|app)/\\S*");
+    private static final Pattern URL = Pattern.compile("(?i)(https?|ftp)://\\S+|\\b[a-z0-9.-]+\\.(com|net|org|io|tv|me|xyz|app|fun|dev|cc|to|co|info|ws|site|club|top)/\\S*");
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_\\-]{24,}");
-    private static final Pattern KEYVAL = Pattern.compile("(?i)(api[_-]?key|token|apikey|auth|password|senha|key|secret)\\s*[=:]\\s*\\S+");
+    private static final Pattern KEYVAL = Pattern.compile("(?i)(api[_-]?key|token|apikey|auth|password|senha|key|secret|real-?debrid|torbox|debrid)\\s*[=:]\\s*\\S+");
+    /** "?x=abc&y=def" ou "&x=abc" soltos (restos de endereços) e caminhos de manifestos de addons */
+    private static final Pattern QUERY = Pattern.compile("[?&][A-Za-z0-9_.\\-]+=\\S*");
+    private static final Pattern MANIFEST = Pattern.compile("(?i)\\S*manifest\\.json\\S*");
 
     /** tira de um texto livre tudo o que pareça endereço, chave ou token */
     static String clean(String s) {
         if (s == null) return "";
         String r = URL.matcher(s).replaceAll("[link]");
+        r = MANIFEST.matcher(r).replaceAll("[link]");
+        r = QUERY.matcher(r).replaceAll("[x]");
         r = KEYVAL.matcher(r).replaceAll("[x]");
         r = TOKEN.matcher(r).replaceAll("[x]");
         if (r.length() > 160) r = r.substring(0, 160) + "…";
         return r.replace('\n', ' ').replace('"', '\'');
+    }
+
+    /** tira também as chaves conhecidas desta sessão (ex.: a authKey), seja qual for o formato */
+    static String scrub(String text, String... secrets) {
+        String r = text == null ? "" : text;
+        if (secrets != null) for (String k : secrets) if (k != null && k.length() >= 6) r = r.replace(k, "[x]");
+        return r;
     }
 
     static String esc(String s) {
@@ -94,6 +106,45 @@ final class SubTestReport {
         String data = bytes(s.bytesLight + s.bytesAudio);
         if (s.phase == 2) return "Teste de legendas: áudio " + Math.min(s.next, s.sample.size()) + "/" + s.sample.size() + " · " + data;
         return "Teste de legendas: " + Math.min(s.next, n) + "/" + n + " · " + data;
+    }
+
+    /** nome do título para mostrar; séries com SxEy (do código imdb:S:E) */
+    static String label(String name, String type, String videoId) {
+        String id = videoId == null ? "" : videoId;
+        String[] p = id.split(":");
+        String n = name == null || name.isEmpty() ? (p.length > 0 ? p[0] : "") : name;
+        if ("series".equals(type) && p.length >= 3) n += " S" + p[1] + "E" + p[2];
+        return n;
+    }
+
+    /** "áudio janela 2/3" -> "áudio (janela 2/3)"; os outros passos ficam como estão */
+    static String stepText(String step) {
+        if (step != null && step.startsWith("áudio janela ")) return "áudio (" + step.substring("áudio ".length()) + ")";
+        return step == null ? "" : step;
+    }
+
+    /** "A medir: Gigantes de Aço · áudio (janela 2/3)" (ou só o passo, se ainda não há título) */
+    static String nowLine(SubTestEngine.State s) {
+        String t = s.curTitle == null ? "" : s.curTitle, p = stepText(s.curStep);
+        if (t.isEmpty() && p.isEmpty()) return "";
+        if (t.isEmpty()) return Character.toUpperCase(p.charAt(0)) + p.substring(1) + "…";
+        return "A medir: " + t + (p.isEmpty() ? "" : " · " + p);
+    }
+
+    /** 45 s · 12 min 03 s · 1 h 05 min */
+    static String dur(long ms) {
+        long s = Math.max(0, ms / 1000);
+        if (s < 60) return s + " s";
+        if (s < 3600) return (s / 60) + " min " + String.format(Locale.ROOT, "%02d", s % 60) + " s";
+        return (s / 3600) + " h " + String.format(Locale.ROOT, "%02d", (s % 3600) / 60) + " min";
+    }
+
+    /** "Tempo: 12 min 03 s · falta cerca de 1 h 05 min" (a estimativa só depois do 1.º título acabado) */
+    static String timeLine(SubTestEngine.State s) {
+        String t = "Tempo: " + dur(s.elapsedMs);
+        if (s.finished) return t;
+        if (s.etaMs < 0) return t + " · estimativa depois do 1.º título";
+        return t + " · falta cerca de " + dur(s.etaMs < 60_000 ? s.etaMs : Math.round(s.etaMs / 60_000.0) * 60_000L);
     }
 
     /** resumo legível (PT-PT), sem segredos */
@@ -199,9 +250,51 @@ final class SubTestReport {
         return b.toString();
     }
 
+    /** nome dos ficheiros descarregados: gabiflix-teste-legendas-yyyyMMdd-HHmm + extensão */
+    static String fileName(long timeMs, String ext) {
+        return "gabiflix-teste-legendas-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmm", Locale.ROOT).format(new java.util.Date(timeMs)) + "." + ext;
+    }
+
+    private static String cell(String s, int max) {
+        String c = clean(s).replace('|', '/').replace('\t', ' ').trim();
+        return c.length() > max ? c.substring(0, max - 1) + "…" : c;
+    }
+
+    private static String pad(String s, int w) {
+        StringBuilder b = new StringBuilder(s);
+        while (b.length() < w) b.append(' ');
+        return b.toString();
+    }
+
+    /** tabela por título (uma linha por título), só com texto limpo */
+    static String table(SubTestEngine.State s) {
+        StringBuilder b = new StringBuilder("TABELA POR TÍTULO\n");
+        b.append(pad("#", 4)).append("| ").append(pad("Nome", 34)).append("| ").append(pad("Tipo", 7)).append("| ").append(pad("Catálogo", 14)).append("| ").append(pad("Leve", 12))
+                .append("| ").append(pad("Legenda", 8)).append("| ").append(pad("Áudio", 8)).append("| ").append(pad("Desloc.", 10)).append("| ").append(pad("Erro est.", 9))
+                .append("| ").append(pad("Tempo", 8)).append("| ").append(pad("Bytes", 10)).append("| Falha/nota\n");
+        for (SubTestEngine.Row r : s.rows) {
+            String off = r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)) ? String.format(Locale.ROOT, "%+d ms", Math.round(r.offsetMs)) : "–";
+            String err = r.estErrMs >= 0 && r.audioDone ? Math.round(r.estErrMs) + " ms" : "–";
+            long ms = r.lightMs + (r.audioDone ? r.audioMs : 0);
+            String why = (r.fail.isEmpty() ? "" : r.fail) + (!r.fail.isEmpty() && !r.note.isEmpty() ? "; " : "") + r.note;
+            b.append(pad(String.valueOf(r.idx + 1), 4)).append("| ").append(pad(cell(label(r.name, r.type, r.videoId.isEmpty() ? r.imdb : r.videoId), 33), 34))
+                    .append("| ").append(pad(cell("series".equals(r.type) ? "série" : "filme", 7), 7)).append("| ").append(pad(cell(r.catalog.isEmpty() ? "?" : r.catalog, 14), 14))
+                    .append("| ").append(pad(cell(r.light, 12), 12)).append("| ").append(pad(cell(r.subOrigin, 8), 8)).append("| ").append(pad(r.audioDone ? cell(r.audio, 8) : "–", 8))
+                    .append("| ").append(pad(off, 10)).append("| ").append(pad(err, 9)).append("| ").append(pad(secs(ms), 8)).append("| ").append(pad(bytes(r.lightBytes + (r.audioDone ? r.audioBytes : 0)), 10))
+                    .append("| ").append(cell(why, 80)).append('\n');
+        }
+        return b.toString();
+    }
+
+    /** ficheiro .txt completo: resumo + tabela por título (para as apps de conversa que recusam .json) */
+    static String txt(SubTestEngine.State s) {
+        return clean0(summary(s) + "\n" + table(s));
+    }
+
     /** alguma coisa que não devia estar no resultado? (para as provas) */
     static boolean hasSecrets(String text) {
         return text != null && (Pattern.compile("(?i)https?://").matcher(text).find() || Pattern.compile("[A-Za-z0-9]{32,}").matcher(text).find()
-                || Pattern.compile("(?i)(api[_-]?key|token|apikey|password)\\s*[=:]").matcher(text).find());
+                || Pattern.compile("(?i)(api[_-]?key|token|apikey|password)\\s*[=:]").matcher(text).find()
+                || Pattern.compile("[?&][A-Za-z0-9_.\\-]+=").matcher(text).find() || Pattern.compile("(?i)manifest\\.json").matcher(text).find());
     }
 }

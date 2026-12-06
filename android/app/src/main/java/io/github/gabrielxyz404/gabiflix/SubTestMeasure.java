@@ -251,18 +251,26 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         long t0 = System.currentTimeMillis();
         java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
         SubTestEngine.Row r = new SubTestEngine.Row();
+        ctl.title = SubTestReport.label(t.name, t.type, t.videoId.isEmpty() ? t.imdb : t.videoId);
+        ctl.step = "a procurar fontes";
+        // os bytes de rede vão para ctl.light ao vivo (o ecrã lê-os); no fim, settle() troca a leitura ao vivo pelo total da linha
+        final LiveRx live = new LiveRx(ctl.light);
+        live.start();
         r.idx = idx; r.imdb = t.imdb; r.name = t.name; r.type = t.type; r.catalog = t.catalog;
         try {
             resolveEpisode(t, idx, bytes);
             r.videoId = t.videoId;
+            ctl.title = SubTestReport.label(t.name, t.type, t.videoId);
             List<Src> srcs = sources(t.type, t.videoId, bytes);
             if (srcs.isEmpty()) { r.light = "sem_fonte"; return r; }
             Src src = chooseLight(srcs);
             r.fonte = src.label;
             r.hashTried = true;
+            ctl.step = "moviehash";
             SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(src.url, 25000);
             bytes.addAndGet(2 * 65536 + 1500);
             r.hashOk = vh.hash != null;
+            ctl.step = "a procurar legendas";
             SubtitleSync.SearchResult sr = SubtitleSync.search(cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE, t.type, t.videoId, SubtitleSync.extras(vh, null));
             bytes.addAndGet(30_000);
             r.ptCount = sr.pt.size();
@@ -279,7 +287,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         } finally {
             r.lightMs = System.currentTimeMillis() - t0;
             r.lightBytes = bytes.get();
-            ctl.light.addAndGet(bytes.get());
+            live.settle(bytes.get());
         }
     }
 
@@ -316,6 +324,10 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     @Override public void audio(SubTestEngine.Row r, SubTestEngine.Title t, boolean complete, boolean compareOld, SubTestEngine.Ctl ctl) throws Exception {
         java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
         r.audioDone = true;
+        ctl.title = SubTestReport.label(t.name, t.type, r.videoId.isEmpty() ? t.videoId : r.videoId);
+        ctl.step = "a procurar fontes";
+        final LiveRx live = new LiveRx(ctl.audio);
+        live.start();
         try {
             File sf = new File(dir, r.idx + ".srt");
             if (!sf.exists()) { r.audio = "ERROR"; r.note = "legenda em falta na cache"; return; }
@@ -336,6 +348,8 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             watch.setDaemon(true);
             watch.start();
             final int tok = ++runTok;
+            ctl.step = "áudio janela 1/3";
+            core.winProgress = (w, n) -> ctl.step = "áudio janela " + w + "/" + n;
             core.prepare(tok);
             AudioSyncCore.Outcome o;
             try { o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, null); }
@@ -343,7 +357,9 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             fill(r, o, false);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
             r.audioBytes = bytes.get();
+            core.winProgress = null;
             if (compareOld && !ctl.cancel) {
+                ctl.step = "motor antigo";
                 AudioSyncCore.Outcome ob = core.run(src.url, text, t.runtimeMs, 60_000L, 0, OLD_MAX_BYTES);
                 r.oldDone = true;
                 r.oldAudio = kindName(ob.kind);
@@ -354,7 +370,44 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 r.audioBytes = bytes.get();
             }
         } finally {
-            ctl.audio.addAndGet(bytes.get());
+            core.winProgress = null;
+            live.settle(bytes.get());   // o total certo (o que o motor diz ter lido) substitui a leitura ao vivo
+        }
+    }
+
+    /**
+     * Bytes ao vivo (fase leve e áudio): o motor só diz quanto leu no fim de cada janela, e o libVLC lê dentro do mesmo processo. Enquanto o áudio corre, a leitura da
+     * app (TrafficStats) alimenta o contador (ctl.light ou ctl.audio) duas vezes por segundo; no fim, settle() troca a leitura ao vivo pelo total certo. Sem TrafficStats (-1) fica como antes.
+     */
+    private static final class LiveRx implements Runnable {
+        private final java.util.concurrent.atomic.AtomicLong target;
+        private final int uid = android.os.Process.myUid();
+        private long base = -2, added;
+        private boolean stopped;
+        private final Thread th = new Thread(this, "gf-subtest-live");
+
+        LiveRx(java.util.concurrent.atomic.AtomicLong target) { this.target = target; th.setDaemon(true); }
+
+        void start() { pump(); th.start(); }
+
+        private synchronized void pump() {
+            if (stopped) return;
+            long rx = android.net.TrafficStats.getUidRxBytes(uid);
+            if (rx < 0) return;
+            if (base == -2) { base = rx; return; }
+            long d = rx - base;
+            if (d > added) { target.addAndGet(d - added); added = d; }
+        }
+
+        @Override public void run() {
+            try { while (!Thread.currentThread().isInterrupted()) { Thread.sleep(500); pump(); } } catch (InterruptedException ignored) {}
+        }
+
+        synchronized void settle(long finalBytes) {
+            stopped = true;
+            th.interrupt();
+            target.addAndGet(finalBytes - added);
+            added = finalBytes;
         }
     }
 

@@ -190,4 +190,87 @@ public class SubTestEngineTest {
         assertEquals(3.0, SubTestReport.median(v), 1e-9);
         assertEquals(10.0, SubTestReport.pct(v, 0.9), 1e-9);
     }
+
+    // ---- progresso ao vivo: contadores, título e passo, tempo e estimativa
+
+    /** o título só acaba quando o teste manda; antes disso o ecrã (o State) já tem de mostrar bytes, título e passo */
+    @Test public void liveCountersTitleAndStepBeforeFirstTitleEnds() throws Exception {
+        final java.util.concurrent.CountDownLatch inside = new java.util.concurrent.CountDownLatch(1), release = new java.util.concurrent.CountDownLatch(1);
+        FakeMeasurer m = new FakeMeasurer() {
+            @Override public void audio(SubTestEngine.Row r, SubTestEngine.Title t, boolean complete, boolean old, SubTestEngine.Ctl ctl) {
+                ctl.title = SubTestReport.label(t.name, "series", "tt1:2:5");
+                ctl.step = "áudio janela 2/3";
+                ctl.audio.addAndGet(5L << 20);
+                inside.countDown();
+                try { release.await(10, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            }
+        };
+        final SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 3, -1)), m, new FakeEnv(), null);
+        Thread th = new Thread(e::run);
+        th.start();
+        assertTrue(inside.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        // sem esperar pelo fim do título: o relógio de 1 s do motor tem de passar os bytes e o texto para o State
+        long end = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < end && e.st.bytesAudio == 0) Thread.sleep(50);
+        assertEquals(0, e.st.next);                                   // nenhum título acabou
+        assertEquals(5L << 20, e.st.bytesAudio);
+        assertEquals(200_000L, e.st.bytesLight);
+        assertEquals("Titulo 0 S2E5", e.st.curTitle);
+        assertEquals("áudio janela 2/3", e.st.curStep);
+        assertEquals("A medir: Titulo 0 S2E5 · áudio (janela 2/3)", SubTestReport.nowLine(e.st));
+        assertEquals(-1, e.st.etaMs);                                 // sem títulos acabados: sem estimativa
+        assertTrue(SubTestReport.timeLine(e.st).contains("estimativa depois do 1.º título"));
+        release.countDown();
+        th.join(10000);
+        assertTrue(e.st.finished);
+        assertEquals("", e.st.curStep);
+    }
+
+    @Test public void etaFromAverageOfFinishedTitles() {
+        FakeEnv env = new FakeEnv();
+        FakeMeasurer m = new FakeMeasurer() {
+            @Override public void audio(SubTestEngine.Row r, SubTestEngine.Title t, boolean complete, boolean old, SubTestEngine.Ctl ctl) {
+                env.now += 60_000;   // cada título leva 1 min
+            }
+        };
+        final java.util.List<Long> etas = new ArrayList<>();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 4, -1)), m, env, s -> etas.add(s.etaMs));
+        e.run();
+        assertEquals(-1L, (long) etas.get(0));                        // o primeiro publish (a escolher títulos) ainda sem estimativa
+        assertTrue(etas.contains(180_000L));                          // 1 acabado, faltam 3 -> 3 min
+        assertTrue(etas.contains(60_000L));                           // 3 acabados, falta 1
+        assertEquals(240_000L, e.st.elapsedMs);
+    }
+
+    @Test public void stateWithLiveFieldsStaysSerializableAndResumes() throws Exception {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine.State st = SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 6, -1));
+        FakeEnv env = new FakeEnv();
+        final SubTestEngine[] holder = new SubTestEngine[1];
+        m.beforeTitle = () -> { if (m.lights == 3) holder[0].cancel(); };
+        SubTestEngine e = new SubTestEngine(st, m, env, null);
+        holder[0] = e;
+        e.run();
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        try (ObjectOutputStream o = new ObjectOutputStream(bo)) { o.writeObject(st); }
+        SubTestEngine.State back;
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bo.toByteArray()))) { back = (SubTestEngine.State) in.readObject(); }
+        assertEquals(st.next, back.next);
+        assertEquals(st.workTitles, back.workTitles);
+        back.finished = false; back.cancelled = false;
+        FakeMeasurer m2 = new FakeMeasurer();
+        new SubTestEngine(back, m2, new FakeEnv(), null).run();
+        assertTrue(back.finished);
+        assertEquals(6, back.rows.size());
+    }
+
+    @Test public void labelAndDurations() {
+        assertEquals("Gigantes de Aço", SubTestReport.label("Gigantes de Aço", "movie", "tt1"));
+        assertEquals("Dark S1E3", SubTestReport.label("Dark", "series", "tt2:1:3"));
+        assertEquals("45 s", SubTestReport.dur(45_000));
+        assertEquals("12 min 03 s", SubTestReport.dur(723_000));
+        assertEquals("1 h 05 min", SubTestReport.dur(3_900_000));
+        assertEquals("áudio (janela 2/3)", SubTestReport.stepText("áudio janela 2/3"));
+        assertEquals("moviehash", SubTestReport.stepText("moviehash"));
+    }
 }

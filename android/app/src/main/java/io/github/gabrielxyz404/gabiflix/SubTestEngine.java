@@ -89,6 +89,14 @@ final class SubTestEngine {
         String pausedReason = "";
         int pauseCount;
         String phaseNote = "";
+        // progresso ao vivo (campos novos, compatíveis com estados guardados antes: ficam a zero/vazio)
+        /** título em curso (com SxEy nas séries) e passo em curso: "a escolher títulos", "a procurar fontes", "moviehash", "a procurar legendas", "áudio janela k/n", "motor antigo" */
+        volatile String curTitle = "", curStep = "";
+        /** tempo ativo total (desta execução e das anteriores) e estimativa do que falta (-1 = ainda sem títulos acabados); atualizados a cada segundo */
+        volatile long elapsedMs, etaMs = -1;
+        /** tempo e contagem dos títulos já acabados na fase em curso (sem pausas): a média que dá a estimativa */
+        long workMs;
+        int workTitles;
     }
 
     interface Measurer {
@@ -115,6 +123,8 @@ final class SubTestEngine {
     static final class Ctl {
         volatile boolean cancel;
         final AtomicLong light = new AtomicLong(), audio = new AtomicLong();
+        /** o que está a ser medido (a medição escreve; o motor copia para o State a cada segundo) */
+        volatile String title = "", step = "";
     }
 
     private final Config cfg;
@@ -122,6 +132,10 @@ final class SubTestEngine {
     private final Measurer m;
     private final Env env;
     private final Listener listener;
+    private volatile Listener tickListener;
+    private volatile boolean tickOn;
+    private Thread ticker;
+    private long runT0;
     final Ctl ctl = new Ctl();
 
     SubTestEngine(State st, Measurer m, Env env, Listener l) {
@@ -137,7 +151,7 @@ final class SubTestEngine {
 
     void cancel() { ctl.cancel = true; st.cancelled = true; }
 
-    private void publish() { try { if (listener != null) listener.on(st); } catch (Throwable ignored) {} }
+    private void publish() { try { refreshLive(); } catch (Throwable ignored) {} try { if (listener != null) listener.on(st); } catch (Throwable ignored) {} }
 
     /** o motivo pelo qual não se deve medir agora, ou null */
     String pauseReason() {
@@ -149,7 +163,45 @@ final class SubTestEngine {
 
     boolean overLimit() { return cfg.limitBytes >= 0 && st.bytesLight + st.bytesAudio >= cfg.limitBytes; }
 
-    private void syncBytes() { st.bytesLight += ctl.light.getAndSet(0); st.bytesAudio += ctl.audio.getAndSet(0); }
+    private synchronized void syncBytes() { st.bytesLight += ctl.light.getAndSet(0); st.bytesAudio += ctl.audio.getAndSet(0); }
+
+    /** chamado a cada segundo (thread própria) com o estado já atualizado; só para refrescar a notificação: não guarda nada */
+    void onTick(Listener l) { tickListener = l; }
+
+    /** passa para o State o que está ao vivo: bytes (os contadores atómicos), título, passo, tempo e estimativa. Barato e seguro de qualquer thread */
+    synchronized void refreshLive() {
+        syncBytes();
+        st.curTitle = ctl.title; st.curStep = ctl.step;
+        st.elapsedMs = st.finished ? st.activeMs : st.activeMs + Math.max(0, env.now() - runT0);
+        int total = st.phase == 2 ? st.sample.size() : (st.titles.isEmpty() ? cfg.titles : st.titles.size());
+        int left = Math.max(0, total - st.next);
+        st.etaMs = st.workTitles >= 1 ? (st.workMs / st.workTitles) * left : -1;
+    }
+
+    private void startTicker() {
+        tickOn = true;
+        ticker = new Thread(() -> {
+            while (tickOn) {
+                try { Thread.sleep(1000); } catch (InterruptedException e) { return; }
+                if (!tickOn) return;
+                try {
+                    refreshLive();
+                    Listener l = tickListener;
+                    if (l != null) l.on(st);
+                } catch (Throwable ignored) {}
+            }
+        }, "gf-subtest-tick");
+        ticker.setDaemon(true);
+        ticker.start();
+    }
+
+    private void stopTicker() {
+        tickOn = false;
+        Thread t = ticker;
+        if (t != null) { t.interrupt(); try { t.join(1500); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); } }
+    }
+
+    private void titleDone(long t0) { st.workMs += Math.max(0, env.now() - t0); st.workTitles++; }
 
     /** espera enquanto há motivo de pausa; false = foi cancelado */
     private boolean waitIfPaused() throws InterruptedException {
@@ -172,9 +224,12 @@ final class SubTestEngine {
     /** corre (ou retoma) até acabar, ao limite ou ao cancelamento; só no thread de trabalho */
     void run() {
         long t0 = env.now();
+        runT0 = t0;
+        startTicker();
         try {
             if (st.titles.isEmpty()) {
                 if (!waitIfPaused()) { finish(t0); return; }
+                ctl.title = ""; ctl.step = "a escolher títulos";
                 st.phaseNote = "a escolher títulos";
                 publish();
                 st.titles.addAll(m.pick(cfg));
@@ -187,7 +242,7 @@ final class SubTestEngine {
                 }
                 if (complete) { st.phase = 3; }
                 else {
-                    st.phase = 2; st.next = 0;
+                    st.phase = 2; st.next = 0; st.workMs = 0; st.workTitles = 0;
                     buildSample();
                 }
             }
@@ -206,8 +261,12 @@ final class SubTestEngine {
     }
 
     private void finish(long t0) {
+        stopTicker();
         syncBytes();
+        ctl.title = ""; ctl.step = "";
+        st.curTitle = ""; st.curStep = "";
         st.activeMs += env.now() - t0;
+        st.elapsedMs = st.activeMs; st.etaMs = -1;
         st.finished = true;
         st.finishedAt = System.currentTimeMillis();
         publish();
@@ -219,6 +278,8 @@ final class SubTestEngine {
         if (overLimit()) { st.limitHit = true; return false; }
         Title t = st.titles.get(st.next);
         int idx = st.next;
+        long tStart = env.now();
+        ctl.title = SubTestReport.label(t.name, t.type, t.videoId.isEmpty() ? t.imdb : t.videoId); ctl.step = "a procurar fontes";
         Row r;
         try {
             r = m.light(t, idx, ctl);
@@ -241,6 +302,7 @@ final class SubTestEngine {
             if (ctl.cancel) { st.next = idx; st.rows.remove(st.rows.size() - 1); return false; }   // título interrompido: volta a fazê-lo ao retomar
         }
         st.next = idx + 1;
+        titleDone(tStart);
         publish();
         return true;
     }
@@ -262,6 +324,8 @@ final class SubTestEngine {
         Row r = null;
         for (Row x : st.rows) if (x.idx == idx) { r = x; break; }
         if (r == null) { st.next++; return true; }
+        long tStart = env.now();
+        ctl.title = SubTestReport.label(r.name, r.type, r.videoId.isEmpty() ? r.imdb : r.videoId); ctl.step = "a procurar fontes";
         try {
             m.audio(r, st.titles.get(idx), false, false, ctl);
         } catch (Exception e) {
@@ -270,6 +334,7 @@ final class SubTestEngine {
         syncBytes();
         if (ctl.cancel) return false;
         st.next++;
+        titleDone(tStart);
         publish();
         return true;
     }

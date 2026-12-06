@@ -1,6 +1,6 @@
 name: Teste de legendas (modo escondido, emulador celular e TV)
 
-# Mini-lote de 5 titulos contra um servidor falso (catalogos, fontes e legendas) + os videos do server.py. Prova: ecra inicial, servico vivo com ecra bloqueado
+# Mini-lote de 5 titulos contra um servidor falso (catalogos, fontes e legendas) + os videos do server.py. Prova: progresso ao vivo (MB de audio, titulo e passo antes do 1.o titulo acabar), ecra inicial, servico vivo com ecra bloqueado
 # e app em segundo plano, notificacao com contador e dados, resumo final, cancelamento e resultados sem enderecos nem chaves. Nunca publica o app.
 on:
   push:
@@ -136,4 +136,4 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm teste
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-teste-out-${{ matrix.perfil }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-teste-out-${{ github.ref_name }}-${{ matrix.perfil }}
