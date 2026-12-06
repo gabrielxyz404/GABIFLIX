@@ -6,5 +6,5 @@ for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')
 sleep 8
 adb shell input keyevent HOME; sleep 2
 mkdir -p "$OUT/base" "$OUT/novo"
-python3 "$D/medir_fontes.py" apks/novo.apk "$OUT/novo" "${VARIANTES:-1}" 2>&1 | tee "$OUT/log.txt"
+python3 "$D/medir_fontes.py" apks/novo.apk "$OUT/novo" "${VARIANTES:-1,8388609}" 2>&1 | tee "$OUT/log.txt"
 exit 0

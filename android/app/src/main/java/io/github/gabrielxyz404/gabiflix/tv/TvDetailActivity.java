@@ -443,6 +443,8 @@ public class TvDetailActivity extends TvBase {
     private void loadSimilar() {
         if (simRequested) return;
         simRequested = true;
+        SourcePicker.readVariant(this);
+        if ((SourcePicker.V & 8388608) != 0) return;   // EXPERIÊNCIA
         if (TvFicha.firstGenre(meta).isEmpty()) return;
         final JSONObject snap = meta;
         Net.async(() -> Stremio.similar(snap), (list, err) -> {

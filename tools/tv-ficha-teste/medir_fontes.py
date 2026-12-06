@@ -25,6 +25,7 @@ for v in VARS:
     if not lancar(OUT, M, lib=LIB, service='netflix', depois=2): RES[v] = 'ficha não abriu'; continue
     key('DPAD_CENTER'); time.sleep(14)         # todas as fontes (o Comet de mentira chega ~11 s depois)
     shot(OUT, f'fontes-var{v}')
+    open(f'{OUT}/top-var{v}.txt','w').write(shs('shell','top','-b','-n','1','-m','14','-H')+'\n'+shs('shell','dumpsys','cpuinfo')[:3000])
     # sondas: quadros com a janela parada (5 s) e com UMA tecla; e quem os desenha (janelas do processo)
     sh('shell', 'dumpsys', 'gfxinfo', PKG, 'reset'); time.sleep(5); ocioso = gfx()
     sh('shell', 'dumpsys', 'gfxinfo', PKG, 'reset'); key('DPAD_DOWN'); time.sleep(2); uma = gfx()
