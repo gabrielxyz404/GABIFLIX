@@ -10,47 +10,47 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Fotos do elenco. O Cinemeta não traz fotos: o endereço da foto de cada nome vem do resumo da página da Wikipédia
- * (https://en.wikipedia.org/api/rest_v1/page/summary/Nome_Com_Sublinhados), só quando é uma página normal ("standard") cuja descrição diz que é
- * ator, atriz, realizador, etc. (nunca uma foto de um homónimo) e a imagem está no servidor de imagens da Wikimedia.
- *
- * Tudo fora da thread da tela, com limite de tempo curto; o resultado (também o "não há foto") fica em memória e em disco (um ficheiro pequeno), e
- * só se pergunta pelos nomes que se veem na ficha. Uma falha de rede nunca é guardada como "não há foto".
- * Quando o primeiro resultado é uma página de desambiguação ou de outra pessoa, tenta-se uma vez "Nome_(actor)" e "Nome_(actress)".
- * Genérico: nada depende de nomes concretos.
+ * Fotos do elenco, seguindo o contrato partilhado com a web e o Mac (tools/elenco-fotos/CONTRATO.md; os mesmos casos em tools/elenco-fotos/fixtures.json):
+ * um pedido em lote à API da Wikipédia (miniatura de 185 px, descrição curta e marca de desambiguação); só vale a página de uma PESSOA (isPerson);
+ * se a primeira página não é de uma pessoa, uma segunda tentativa em lote com "Nome (actor)", "(actress)", "(director)" e "(filmmaker)".
+ * Cache por nome, LRU de 240 nomes, 30 dias para acertos e 3 dias para falhas (memória e um ficheiro pequeno em disco). Uma falha de rede, HTTP ou JSON
+ * nunca é guardada. Tudo fora da thread da tela, com limite de tempo de 7 s. Nunca regista nomes nem endereços no log de erros.
  */
 final class CastPhotos {
     private CastPhotos() {}
 
-    /** chamado sempre na thread principal; url vazio ou null = sem foto */
+    /** chamado sempre na thread principal; url vazio = sem foto (resposta definitiva) */
     interface Cb { void on(String name, String url); }
 
-    private static final String WIKI = "https://en.wikipedia.org/api/rest_v1/page/summary/";
-    private static String base = WIKI;
+    private static final String WIKI_API = "https://en.wikipedia.org/w/api.php";
+    private static String api = WIKI_API;
     private static boolean test;
 
-    /** só nos testes (emulador): um servidor de mentira em http://10.0.2.2:porta/ que imita a API da Wikipédia em /wiki/ */
+    /** só nos testes (emulador): um servidor de mentira em http://10.0.2.2:porta/ que imita a API da Wikipédia em /wiki/w/api.php */
     static void useTestBase(String b) {
         if (b == null || !b.startsWith("http://10.0.2.2")) return;
-        base = b.endsWith("/") ? b + "wiki/api/rest_v1/page/summary/" : b + "/wiki/api/rest_v1/page/summary/";
+        api = (b.endsWith("/") ? b : b + "/") + "wiki/w/api.php";
         test = true;
     }
 
-    static final int TIMEOUT_MS = 4000;
-    static final long POSITIVE_TTL_MS = 30L * 24 * 3600 * 1000, NEGATIVE_TTL_MS = 7L * 24 * 3600 * 1000;
-    static final int MAX_ENTRIES = 400;
+    static final int TIMEOUT_MS = 7000, MAX_NAMES = 12, MAX_RETRY_TITLES = 48, MAX_ENTRIES = 240;
+    static final long HIT_TTL_MS = 30L * 24 * 3600 * 1000, MISS_TTL_MS = 3L * 24 * 3600 * 1000;
     private static final String FILE = "cast-photos-v1.json";
+    private static final String[] SUFFIX = {" (actor)", " (actress)", " (director)", " (filmmaker)"};
 
     private static final class Entry {
-        final String url; final long at;      // url vazio = "não há foto" (resposta definitiva)
+        final String url; final long at;      // url vazio = "não há foto"
         Entry(String url, long at) { this.url = url; this.at = at; }
-        boolean fresh() { return System.currentTimeMillis() - at <= (url.isEmpty() ? NEGATIVE_TTL_MS : POSITIVE_TTL_MS); }
+        boolean fresh() { return System.currentTimeMillis() - at <= (url.isEmpty() ? MISS_TTL_MS : HIT_TTL_MS); }
     }
 
     private static final LruCache<String, Entry> MEM = new LruCache<>(MAX_ENTRIES);
@@ -59,77 +59,137 @@ final class CastPhotos {
 
     static String keyOf(String name) { return name == null ? "" : name.trim().toLowerCase(Locale.ROOT); }
 
-    /** "Hugh Jackman" -> "Hugh_Jackman" */
-    static String pageTitle(String name) { return name.trim().replaceAll("\\s+", "_"); }
+    /** só alfabeto latino (letras até U+024F e U+1E00-U+1EFF, mais . ' ’ - e espaço): a Wikipédia em inglês não acharia os outros */
+    private static final Pattern NOT_LATIN = Pattern.compile("[^\\u0000-\\u024F\\u1E00-\\u1EFF.'’\\- ]");
+    static boolean latin(String n) { return !NOT_LATIN.matcher(n).find(); }
 
-    // ---------- a regra de aceitar uma foto (testada na JVM) ----------
+    // ---------- "esta página é de uma pessoa?" (a mesma regra de ui/js/pessoas.js; casos partilhados em fixtures.json) ----------
 
-    private static final Pattern ROLE = Pattern.compile("\\b(actor|actress|director|filmmaker|film maker|producer|screenwriter|comedian|performer|presenter)\\b");
+    private static final Pattern PERSON = Pattern.compile("\\b(actor|actress|actors|director|filmmaker|film[- ]maker|producer|screenwriter|writer|comedian|presenter|host|singer|musician|rapper|model|voice|stunt|stuntman|cinematographer|composer|personality|performer|dancer|athlete|boxer|martial artist|wrestler|footballer|player|born \\d{4})\\b|\\(\\d{4}\\s*[-–]\\s*\\d{0,4}\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NOTPERSON = Pattern.compile("\\b(film|movie|series|television series|tv series|album|song|novel|band|episode|disambiguation|topics referred)\\b(?!\\s*(maker|director|producer))", Pattern.CASE_INSENSITIVE);
+    private static final Pattern STARTS_YEAR = Pattern.compile("^\\d{4}\\s");
+    private static final Pattern WORK_OF = Pattern.compile("\\b(film|movie|series|album|song|novel)\\s+(by|directed|from|starring)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BORN = Pattern.compile("\\bborn\\b", Pattern.CASE_INSENSITIVE);
 
-    /** o que uma página da Wikipédia diz: a foto (ou null) e se vale a pena tentar outra página ("Nome_(actor)") */
-    static final class Verdict {
-        final String url; final boolean retry;
-        Verdict(String url, boolean retry) { this.url = url; this.retry = retry; }
+    static boolean isPerson(String desc, boolean disambiguation) {
+        if (disambiguation) return false;
+        if (desc == null || desc.isEmpty()) return false;
+        if (STARTS_YEAR.matcher(desc).find() || WORK_OF.matcher(desc).find()) return false;
+        return PERSON.matcher(desc).find() || (!NOTPERSON.matcher(desc).find() && BORN.matcher(desc).find());
     }
 
-    static Verdict judge(JSONObject page) {
-        if (page == null || !"standard".equals(page.optString("type"))) return new Verdict(null, true);       // desambiguação e afins
-        String d = page.optString("description", "").toLowerCase(Locale.ROOT);
-        if (!ROLE.matcher(d).find()) return new Verdict(null, true);                                           // outra pessoa (ou coisa) com o mesmo nome
-        JSONObject t = page.optJSONObject("thumbnail");
-        String u = t == null ? "" : t.optString("source", "");
-        boolean okHost = u.startsWith("https://upload.wikimedia.org/") || (test && u.startsWith("http://10.0.2.2"));
-        return new Verdict(okHost ? u : null, false);
+    // ---------- a resposta da API ----------
+
+    /** o que a resposta diz de um título pedido */
+    static final class Page {
+        final boolean missing, person; final String url;
+        Page(boolean missing, boolean person, String url) { this.missing = missing; this.person = person; this.url = url; }
+    }
+
+    /** resolve "normalized" e "redirects" da resposta até à página final de cada título pedido */
+    static final class Lookup {
+        private final Map<String, String> alias = new HashMap<>(), byTitle = new HashMap<>();
+        private final Map<String, JSONObject> pages = new HashMap<>();
+
+        Lookup(JSONObject query) {
+            if (query == null) return;
+            for (String k : new String[]{"normalized", "redirects"}) {
+                JSONArray a = query.optJSONArray(k);
+                if (a != null) for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o != null) alias.put(o.optString("from"), o.optString("to")); }
+            }
+            JSONObject ps = query.optJSONObject("pages");
+            if (ps != null) {
+                java.util.Iterator<String> it = ps.keys();
+                while (it.hasNext()) { JSONObject p = ps.optJSONObject(it.next()); if (p != null) pages.put(p.optString("title"), p); }
+            }
+        }
+
+        Page of(String title) {
+            String x = title;
+            for (int seen = 0; alias.containsKey(x) && seen < 4; seen++) x = alias.get(x);
+            JSONObject p = pages.get(x);
+            if (p == null || p.has("missing")) return new Page(true, false, "");
+            JSONObject t = p.optJSONObject("thumbnail");
+            String u = t == null ? "" : t.optString("source", "");
+            if (!(u.startsWith("https://") || (test && u.startsWith("http://10.0.2.2")))) u = "";
+            JSONObject pp = p.optJSONObject("pageprops");
+            return new Page(false, isPerson(p.optString("description", ""), pp != null && pp.has("disambiguation")), u);
+        }
     }
 
     // ---------- pedir ----------
 
     /**
-     * A foto de {@code name}: se já se sabe (memória), responde logo na própria chamada; senão procura no disco e, por fim, na Wikipédia, fora da thread
-     * da tela. Chamar na thread principal.
+     * As fotos dos {@code names} (os que se veem na ficha): o que já se sabe responde logo na própria chamada (thread principal); o resto vai, num só pedido
+     * em lote, fora da thread da tela. Chamar na thread principal.
      */
-    static void get(Context c, String name, Cb cb) {
-        final String key = keyOf(name);
-        if (key.isEmpty()) return;
-        Entry e = MEM.get(key);
-        if (e != null && e.fresh()) { cb.on(name, e.url); return; }
+    static void resolve(Context c, List<String> names, Cb cb) {
+        final List<String> todo = new ArrayList<>();
+        for (String n : names) {
+            String k = keyOf(n);
+            if (k.isEmpty()) continue;
+            Entry e = MEM.get(k);
+            if (e != null && e.fresh()) { cb.on(n, e.url); continue; }
+            if (!latin(n)) { MEM.put(k, new Entry("", System.currentTimeMillis())); cb.on(n, ""); continue; }
+            todo.add(n);
+        }
+        if (todo.isEmpty()) return;
         final Context app = c.getApplicationContext();
-        Net.SIDE.execute(() -> {
-            String url = null;
-            try {
-                loadDisk(app);
-                Entry d = MEM.get(key);
-                if (d != null && d.fresh()) url = d.url;
-                else {
-                    url = lookup(name);
-                    if (url != null) { MEM.put(key, new Entry(url, System.currentTimeMillis())); saveDisk(app); }
-                }
-            } catch (Throwable ignored) {}
-            final String result = url;
-            Net.MAIN.post(() -> cb.on(name, result));
-        });
+        Net.SIDE.execute(() -> { try { work(app, todo, cb); } catch (Throwable ignored) {} });
     }
 
-    /** null = falhou (rede, limite de pedidos): não se guarda; "" = não há foto; senão o endereço da imagem */
-    private static String lookup(String name) {
-        String title = pageTitle(name);
-        String[] tries = {title, title + "_(actor)", title + "_(actress)"};
-        for (int i = 0; i < tries.length; i++) {
-            String body;
-            try {
-                body = Net.get(base + Uri.encode(tries[i]), TIMEOUT_MS);
-            } catch (IOException ex) {
-                String m = String.valueOf(ex.getMessage());
-                if (m.startsWith("HTTP 404")) { if (i == 0) return ""; continue; }      // não existe uma página com esse nome
-                return null;
-            }
-            try {
-                Verdict v = judge(new JSONObject(body));
-                if (v.url != null) return v.url;
-                if (!v.retry) return "";
-            } catch (Exception ex) { return null; }
+    private static void done(String name, String url, Cb cb) {
+        MEM.put(keyOf(name), new Entry(url, System.currentTimeMillis()));
+        Net.MAIN.post(() -> cb.on(name, url));
+    }
+
+    private static void work(Context app, List<String> todo, Cb cb) {
+        loadDisk(app);
+        List<String> run = new ArrayList<>();
+        for (String n : todo) {
+            Entry e = MEM.get(keyOf(n));
+            if (e != null && e.fresh()) { final String u = e.url; Net.MAIN.post(() -> cb.on(n, u)); } else run.add(n);
         }
-        return "";
+        if (run.isEmpty()) return;
+        if (run.size() > MAX_NAMES) run = new ArrayList<>(run.subList(0, MAX_NAMES));
+        JSONObject q = query(run);
+        if (q == null) return;                       // falha de rede, HTTP ou JSON: não se grava nada
+        Lookup look = new Lookup(q);
+        List<String> retry = new ArrayList<>();
+        for (String n : run) {
+            Page r = look.of(n);
+            if (r.person && !r.url.isEmpty()) done(n, r.url, cb);
+            else if (r.missing) done(n, "", cb);
+            else if (!r.person) retry.add(n);        // desambiguação ou página de outra coisa
+            else done(n, "", cb);                    // é uma pessoa, mas a página não tem foto
+        }
+        if (!retry.isEmpty()) {
+            List<String> titles = new ArrayList<>();
+            for (String n : retry) for (String s : SUFFIX) titles.add(n + s);
+            if (titles.size() > MAX_RETRY_TITLES) titles = titles.subList(0, MAX_RETRY_TITLES);
+            JSONObject q2 = query(titles);
+            if (q2 != null) {
+                Lookup l2 = new Lookup(q2);
+                for (String n : retry) {
+                    String url = "";
+                    for (String s : SUFFIX) { Page r = l2.of(n + s); if (r.person && !r.url.isEmpty()) { url = r.url; break; } }
+                    done(n, url, cb);
+                }
+            }
+        }
+        saveDisk(app);
+    }
+
+    /** o pedido em lote (null se falhou); a resposta sem "query" conta como vazia */
+    private static JSONObject query(List<String> titles) {
+        try {
+            StringBuilder t = new StringBuilder();
+            for (String s : titles) { if (t.length() > 0) t.append('|'); t.append(s); }
+            String url = api + "?action=query&format=json&origin=*&redirects=1&prop=pageimages%7Cdescription%7Cpageprops&ppprop=disambiguation&piprop=thumbnail&pithumbsize=185&titles=" + Uri.encode(t.toString());
+            String body = Net.get(url, TIMEOUT_MS, "FramePlay/" + io.github.gabrielxyz404.gabiflix.BuildConfig.VERSION_NAME);
+            JSONObject q = new JSONObject(body).optJSONObject("query");
+            return q != null ? q : new JSONObject();
+        } catch (Throwable e) { return null; }
     }
 
     // ---------- cache em disco ----------
@@ -159,7 +219,7 @@ final class CastPhotos {
         synchronized (DISK) {
             try {
                 JSONArray a = new JSONArray();
-                for (java.util.Map.Entry<String, Entry> en : MEM.snapshot().entrySet()) {
+                for (Map.Entry<String, Entry> en : MEM.snapshot().entrySet()) {
                     if (!en.getValue().fresh()) continue;
                     a.put(new JSONObject().put("n", en.getKey()).put("u", en.getValue().url).put("t", en.getValue().at));
                 }

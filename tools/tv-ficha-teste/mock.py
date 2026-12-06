@@ -74,16 +74,20 @@ def face(n):
     px.ellipse([115, 40, 205, 120], fill=(60, 40, 30))
     b = io.BytesIO(); im.save(b, 'JPEG', quality=85); return b.getvalue()
 
-# A Wikipédia de mentira (resumo da página): só para a prova das fotos do elenco. type/description/thumbnail como a API de verdade.
-def wiki_page(name):
-    def ok(n, desc='American actor', thumb=True): 
-        d = {'type': 'standard', 'title': name.replace('_', ' '), 'description': desc}
-        if thumb: d['thumbnail'] = {'source': f'{BASE}/img/face-{n}.jpg', 'width': 320, 'height': 400}
+# A Wikipédia de mentira (API em lote, como em tools/elenco-fotos/CONTRATO.md): titles=A|B|C -> pages com title, description, thumbnail e pageprops.disambiguation.
+def wiki_pages(titles):
+    def ok(t, n, desc='American actor', thumb=True):
+        d = {'pageid': 1000 + n, 'title': t, 'description': desc}
+        if thumb: d['thumbnail'] = {'source': f'{BASE}/img/face-{n}.jpg', 'width': 185, 'height': 231}
         return d
-    T = {'Alan_Ritchson': ok(1), 'Owen_Wilson': ok(2, 'American actor and comedian'),
-         'Chris_Evans': {'type': 'disambiguation', 'title': 'Chris Evans', 'description': 'Topics referred to by the same term'},
-         'Chris_Evans_(actor)': ok(3), 'Tom_Foto': ok(4, 'American politician'), 'Ator_Sem_Foto': ok(5, 'British actress', thumb=False)}
-    return T.get(name)
+    T = {'Alan Ritchson': ok('Alan Ritchson', 1), 'Owen Wilson': ok('Owen Wilson', 2, 'American actor and comedian'),
+         'Chris Evans': {'pageid': 2000, 'title': 'Chris Evans', 'pageprops': {'disambiguation': ''}, 'description': 'Topics referred to by the same term'},
+         'Chris Evans (actor)': ok('Chris Evans (actor)', 3), 'Tom Foto': ok('Tom Foto', 4, 'American politician'),
+         'Ator Sem Foto': ok('Ator Sem Foto', 5, 'British actress', thumb=False)}
+    pages = {}
+    for i, t in enumerate(titles):
+        pages[str(T[t]['pageid']) if t in T else str(-1 - i)] = T[t] if t in T else {'title': t, 'missing': ''}
+    return {'batchcomplete': '', 'query': {'pages': pages}}
 
 def vids(sid, seasons=2, eps=6):
     out = []
@@ -186,12 +190,11 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = urllib.parse.unquote(self.path.split('?')[0])
         if p == '/_log': return self.send(LOG)
-        mm = re.match(r'/wiki/api/rest_v1/page/summary/(.+)', p)
-        if mm:
-            LOG.append({'api': 'wiki', 'name': mm.group(1)})
+        if p == '/wiki/w/api.php':
+            tt = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('titles', [''])[0].split('|')
+            LOG.append({'api': 'wiki', 'titles': tt, 'ua': self.headers.get('User-Agent', '')[:40]})
             if WLAT: time.sleep(WLAT)
-            pg = wiki_page(mm.group(1))
-            return self.send(pg) if pg else self.send({'type': 'https://mediawiki.org/wiki/HyperSwitch/errors/not_found', 'title': 'Not found.'}, 404)
+            return self.send(wiki_pages(tt))
         if p.startswith('/cinemeta/') and LAT: time.sleep(LAT)
         mm = re.match(r'/cinemeta/meta/(\w+)/(tt\d+)\.json', p)
         if mm and mm.group(2) in METAS: return self.send({'meta': METAS[mm.group(2)]})

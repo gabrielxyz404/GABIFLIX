@@ -594,7 +594,9 @@ public class TvDetailActivity extends TvBase {
         castSig = sig;
         castRow.removeAllViews();
         if (names.isEmpty()) { castRow.setVisibility(View.GONE); return; }
-        int d = u(FACE);
+        final int d = u(FACE);
+        final java.util.Map<String, CastFace> faces = new java.util.HashMap<>();
+        final List<String> ask = new ArrayList<>();
         for (int i = 0; i < names.size(); i++) {
             final String n = names.get(i);
             LinearLayout item = new LinearLayout(this);
@@ -612,13 +614,34 @@ public class TvDetailActivity extends TvBase {
             LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, d);
             if (i > 0) il.leftMargin = u(40);
             castRow.addView(item, il);
-            CastPhotos.get(this, n, (name, url) -> {
-                if (isFinishing()) return;
-                if (url == null || url.isEmpty()) { android.util.Log.i("GFFICHA", "elenco sem foto: " + name); return; }
-                loadFace(face, name, url, d);
-            });
+            faces.put(n, face);
+            String own = extrasPhoto(n);          // a ficha já traz a foto: usa-se essa e não se pede à Wikipédia
+            if (own != null) loadFace(face, n, own, d); else ask.add(n);
         }
+        if (!ask.isEmpty()) CastPhotos.resolve(this, ask, (name, url) -> {
+            if (isFinishing()) return;
+            CastFace f = faces.get(name);
+            if (f == null) return;
+            if (url == null || url.isEmpty()) { android.util.Log.i("GFFICHA", "elenco sem foto: " + name); return; }
+            loadFace(f, name, url, d);
+        });
         castRow.setVisibility(View.VISIBLE);
+    }
+
+    /** foto que a própria ficha traz (app_extras.cast[].photo ou directors[].photo, só https) */
+    private String extrasPhoto(String name) {
+        try {
+            JSONObject ex = meta.optJSONObject("app_extras");
+            if (ex == null) return null;
+            for (String k : new String[]{"cast", "directors"}) {
+                JSONArray a = ex.optJSONArray(k);
+                if (a != null) for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.optJSONObject(i);
+                    if (o != null && name.equalsIgnoreCase(o.optString("name").trim())) { String u = o.optString("photo", ""); if (u.startsWith("https://")) return u; }
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     /** a foto no tamanho exato do círculo, já recortada (Glide: memória + disco); chega ao CastFace como bitmap pronto para a fusão */
