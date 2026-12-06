@@ -74,7 +74,8 @@
                 { k: 'bingeWatching', label: 'Reproduzir o próximo episódio automaticamente', t: 'toggle' },
                 { k: 'nextVideoNotificationDuration', label: 'Duração do pop-up do próximo vídeo', t: 'select', opts: secs(NEXT) }] },
             { title: 'Avançadas', rows: [
-                { k: 'playerType', label: 'Reproduzir num leitor externo', t: 'select', opts: players }] }] },
+                { k: 'playerType', label: 'Reproduzir num leitor externo', t: 'select', opts: players }] },
+            { type: 'subtest' }] },
         { id: 'atalhos', title: 'Atalhos', blocks: [{ type: 'keys' }] }
     ];
     // atalhos (os mesmos da app atual); {M} = ⌘ no Mac, Ctrl nos outros
@@ -172,14 +173,22 @@
     // versão do app no fim da conta; 7 toques seguidos abrem o modo escondido "Teste de legendas" (só no app Android, onde existe a ponte nativa)
     function versionLine() {
         var m = /GabiFlixApp\/([\w.\-]+)/.exec(navigator.userAgent), v = el('div', 'fp-sa-d', 'FramePlay' + (m ? ' ' + m[1] : '')), n = 0, t0 = 0;
-        v.setAttribute('data-fp', 'set-version'); v.style.cssText = 'text-align:center;opacity:.55;padding:18px 0;user-select:none';
-        v.addEventListener('click', function () {
+        v.setAttribute('data-fp', 'set-version'); v.style.cssText = 'text-align:center;opacity:.55;padding:18px 0;user-select:none;touch-action:manipulation';
+        v.addEventListener('pointerup', function () {
             var now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++;
-            if (n < 7) return; n = 0;
-            var N = w.GabiFlixNative;
-            if (N && typeof N.openSubtitleTest === 'function') N.openSubtitleTest(FP.api.authKey ? FP.api.authKey() : '');
+            if (n < 7) return; n = 0; openSubtitleTest();
         });
         return v;
+    }
+    // abre o "Teste de legendas" da app Android (a ponte nativa só existe lá: telemóvel e TV)
+    function hasSubtitleTest() { var N = w.GabiFlixNative; return !!(N && typeof N.openSubtitleTest === 'function'); }
+    function openSubtitleTest() { if (hasSubtitleTest()) w.GabiFlixNative.openSubtitleTest(FP.api.authKey ? FP.api.authKey() : ''); }
+    // cartão visível do Teste de legendas, no separador Leitor (só dentro da app Android)
+    function subtitleTestCard() {
+        var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
+        g.style.marginTop = '14px'; c.type = 'button'; c.setAttribute('data-fp', 'set-subtest'); c.style.touchAction = 'manipulation';
+        ic.appendChild(FP.line('subs')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', 'Teste de legendas')); c.appendChild(el('span', 'fp-sa-d', 'Mede a sincronização automática das legendas em vários títulos.'));
+        c.addEventListener('click', openSubtitleTest); g.appendChild(c); return g;
     }
     function accountActions() {
         var f = document.createDocumentFragment();
@@ -205,6 +214,7 @@
             SECTIONS.filter(function (x) { return x.id === id; })[0].blocks.forEach(function (b) {
                 if (b.type === 'account') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); g.appendChild(accountActions()); body.appendChild(g); body.appendChild(versionLine()); }
                 else if (b.type === 'keys') body.appendChild(keysGrid());
+                else if (b.type === 'subtest') { if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
                 else {
                     body.appendChild(el('h3', 'fp-sa-h3', b.title));
                     var grid = el('div', 'fp-sa-grid');
