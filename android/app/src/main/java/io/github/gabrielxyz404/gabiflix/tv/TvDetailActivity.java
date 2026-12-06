@@ -443,8 +443,6 @@ public class TvDetailActivity extends TvBase {
     private void loadSimilar() {
         if (simRequested) return;
         simRequested = true;
-        SourcePicker.readVariant(this);
-        if ((SourcePicker.V & 8388608) != 0) return;   // EXPERIÊNCIA
         if (TvFicha.firstGenre(meta).isEmpty()) return;
         final JSONObject snap = meta;
         Net.async(() -> Stremio.similar(snap), (list, err) -> {
@@ -878,18 +876,6 @@ public class TvDetailActivity extends TvBase {
         if (!Stremio.loggedIn(this)) {
             Toast.makeText(this, "Entra na tua conta para ver as fontes.", Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, TvLoginActivity.class));
-            return;
-        }
-        SourcePicker.readVariant(this);
-        if (SourcePicker.V == 1) {   // EXPERIÊNCIA: janela mínima igual à antiga, sem nada do picker novo
-            android.app.Dialog dd = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
-            FrameLayout dim = new FrameLayout(this);
-            dim.setBackgroundColor(0xCC000000);
-            TextView only = new TextView(this); only.setText("x"); only.setFocusable(true); only.setBackgroundColor(0xFF17171F);
-            dim.addView(only, new FrameLayout.LayoutParams(u(300), u(100), Gravity.CENTER));
-            dd.setContentView(dim);
-            dd.show();
-            android.util.Log.i("GFPERF", "fontes: janela aberta");
             return;
         }
         final JSONObject m = meta;
