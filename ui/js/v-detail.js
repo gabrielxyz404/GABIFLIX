@@ -294,7 +294,7 @@
         function askPhotos() {
             if (photoAsked || !meta || !FP.people) return; photoAsked = true;
             var names = phPeople().filter(function (p) { return !p.photo; }).map(function (p) { return p.name; });
-            if (names.length) FP.people.resolve(names, function (n, u) { if (dead) return; afterHero(function () { FP.people.hint(u); }); paintName(n, u); });
+            if (names.length) FP.people.resolve(names, function (n, u) { if (dead) return; afterHero(function () { setTimeout(function () { if (!dead) FP.people.hint(u); }, 1500); }); paintName(n, u); });
         }
         function phCast(list) {
             var g = el('div', 'fp-dp-people');
