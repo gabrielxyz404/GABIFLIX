@@ -1,0 +1,42 @@
+ronda 1 frio-inicio antes {'tab': 414, 'sim_toque': 3667, 'sim_total': 4081, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+OK    chromium rede real: foto de Hugh Jackman (Wikipédia) no Elenco de Gigantes de Aço [{'k': 'hugh jackman', 'img': True}, {'k': 'evangeline lilly', 'img': True}, {'k': 'dakota goyo', 'img': False}, {'k': 'shawn levy', 'img': True}]
+ronda 1 frio-inicio depois {'tab': 220, 'sim_toque': 9533, 'sim_total': 9753, 'elenco_1': 31, 'elenco_hugh': 31, 'fotos': 3}
+ronda 2 frio-inicio antes {'tab': 201, 'sim_toque': 2717, 'sim_total': 2917, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 2 frio-inicio depois {'tab': 200, 'sim_toque': 9483, 'sim_total': 9683, 'elenco_1': 32, 'elenco_hugh': 32, 'fotos': 3}
+ronda 3 frio-inicio antes {'tab': 201, 'sim_toque': 3434, 'sim_total': 3635, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 3 frio-inicio depois {'tab': 197, 'sim_toque': 9500, 'sim_total': 9697, 'elenco_1': 32, 'elenco_hugh': 32, 'fotos': 3}
+ronda 1 frio-direto antes {'tab': 249, 'sim_toque': 4200, 'sim_total': 4449, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 1 frio-direto depois {'tab': 245, 'sim_toque': 7616, 'sim_total': 7861, 'elenco_1': 32, 'elenco_hugh': 32, 'fotos': 3}
+ronda 2 frio-direto antes {'tab': 233, 'sim_toque': 4199, 'sim_total': 4432, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 2 frio-direto depois {'tab': 235, 'sim_toque': 7632, 'sim_total': 7867, 'elenco_1': 32, 'elenco_hugh': 32, 'fotos': 3}
+ronda 3 frio-direto antes {'tab': 235, 'sim_toque': 4216, 'sim_total': 4451, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 3 frio-direto depois {'tab': 248, 'sim_toque': 7615, 'sim_total': 7863, 'elenco_1': 31, 'elenco_hugh': 31, 'fotos': 3}
+ronda 1 aquecido antes {'tab': 7, 'sim_toque': 1, 'sim_total': 7, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 1 aquecido depois {'tab': 10, 'sim_toque': 16, 'sim_total': 26, 'elenco_1': 0, 'elenco_hugh': 0, 'fotos': 3}
+ronda 2 aquecido antes {'tab': 6, 'sim_toque': 1, 'sim_total': 7, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 2 aquecido depois {'tab': 5, 'sim_toque': 18, 'sim_total': 23, 'elenco_1': 0, 'elenco_hugh': 0, 'fotos': 3}
+ronda 3 aquecido antes {'tab': 9, 'sim_toque': 0, 'sim_total': 9, 'elenco_1': -1, 'elenco_hugh': -1, 'fotos': 0}
+ronda 3 aquecido depois {'tab': 5, 'sim_toque': 18, 'sim_total': 23, 'elenco_1': 0, 'elenco_hugh': 0, 'fotos': 3}
+| cenário (4G lento) | medida | antes (main) | depois |
+|---|---|---|---|
+| frio-inicio | tab | 201 | 200 |
+| frio-inicio | sim_toque | 3434 | 9500 |
+| frio-inicio | sim_total | 3635 | 9697 |
+| frio-inicio | elenco_1 | -1 | 32 |
+| frio-inicio | elenco_hugh | -1 | 32 |
+| frio-inicio | fotos | 0 | 3 |
+| frio-direto | tab | 235 | 245 |
+| frio-direto | sim_toque | 4200 | 7616 |
+| frio-direto | sim_total | 4449 | 7863 |
+| frio-direto | elenco_1 | -1 | 32 |
+| frio-direto | elenco_hugh | -1 | 32 |
+| frio-direto | fotos | 0 | 3 |
+| aquecido | tab | 7 | 5 |
+| aquecido | sim_toque | 1 | 18 |
+| aquecido | sim_total | 7 | 23 |
+| aquecido | elenco_1 | -1 | 0 |
+| aquecido | elenco_hugh | -1 | 0 |
+| aquecido | fotos | 0 | 3 |
+FALHA chromium rede real, frio-inicio: Semelhantes visíveis < 1500 ms depois do toque (mediana 9500 ms) [9533, 9483, 9500]
+FALHA chromium rede real, frio-direto: Semelhantes visíveis < 1500 ms depois do toque (mediana 7616 ms) [7616, 7632, 7615]
+OK    chromium rede real, aquecido: Semelhantes visíveis < 300 ms (mediana 18 ms) [16, 18, 18]
