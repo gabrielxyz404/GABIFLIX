@@ -12,8 +12,8 @@ OUT = fm.OUT; BASE = fm.BASE; OLD = os.environ.get("BASE_OLD", ""); ROUNDS = int
 PROF = {"phone": ("phone", 4), "mac": ("mac", 1)}
 INIT = r"""(function(){window.__lt=[];window.__fr=[];window.__cls=0;window.__rec=false;
  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(window.__rec)window.__lt.push(e.duration)})}).observe({type:'longtask',buffered:false})}catch(e){}
- try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(window.__rec&&!e.hadRecentInput)window.__cls+=e.value})}).observe({type:'layout-shift',buffered:false})}catch(e){}
- var last=0;(function tick(t){if(window.__rec&&last)window.__fr.push(t-last);last=t;requestAnimationFrame(tick)})(0);
+ try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(window.__rec&&!e.hadRecentInput){window.__cls+=e.value;(window.__sh=window.__sh||[]).push([Math.round(performance.now()-window.__t0),+e.value.toFixed(4),(e.sources||[]).slice(0,3).map(function(x){var n=x.node,r=x.previousRect,c=x.currentRect;return (n?((n.className&&n.className.baseVal===undefined?n.className:n.nodeName)+'').slice(0,30):'?')+' '+[r.x,r.y,r.width,r.height].map(Math.round)+'>'+[c.x,c.y,c.width,c.height].map(Math.round)})])}})}).observe({type:'layout-shift',buffered:false})}catch(e){}
+ var last=0;(function tick(t){if(window.__rec&&last){window.__fr.push(t-last);if(t-last>33)(window.__frt=window.__frt||[]).push([Math.round(t-window.__t0),Math.round(t-last)])}last=t;requestAnimationFrame(tick)})(0);
  window.__tshift=0;var d=Date.now.bind(Date);Date.now=function(){return d()+window.__tshift}})()"""
 
 def pct(a, p):
@@ -32,13 +32,14 @@ def one(b, base, prof, mock):
     pg.goto(base + "/ui/index.html#/detail/movie/" + MOVIE); pg.wait_for_selector(".fp-d-play", timeout=30000); pg.wait_for_timeout(800)
     card = ".fp-fs-card" if new else ".fp-src-row"
     # --- chegada progressiva ---
-    pg.evaluate("window.__lt=[];window.__fr=[];window.__cls=0;window.__rec=true;window.__t0=performance.now()")
+    pg.evaluate("window.__lt=[];window.__fr=[];window.__frt=[];window.__cls=0;window.__rec=true;window.__t0=performance.now()")
     pg.click(".fp-d-play"); mock.open(*fmk.ORDER)
     pg.wait_for_selector(card, timeout=30000); t1 = pg.evaluate("performance.now()-window.__t0")
     n_final = 3 * fmk.BULK
     pg.wait_for_function("(a)=>document.querySelectorAll(a[0]).length>=a[1]||(document.querySelector('.fp-sheet-loading,.fp-fs-loading')===null&&document.querySelectorAll(a[0]).length>0)", arg=[card, 20], timeout=30000)
     pg.wait_for_function("()=>document.querySelector('.fp-sheet-loading,.fp-fs-loading')===null", timeout=30000)
     pg.wait_for_timeout(1500); t2 = pg.evaluate("performance.now()-window.__t0")
+    if os.environ.get('FONTES_SHIFTS') and new: print(prof, 'DESLOC', json.dumps(pg.evaluate('window.__sh||[]'))[:3000], 'LENTOS', pg.evaluate('window.__frt||[]'), flush=True)
     arr = summary(pg); arr["primeiro_cartao_ms"] = round(t1); arr["tudo_ms"] = round(t2); arr["cartoes"] = pg.locator(card).count()
     # --- interação ---
     pg.evaluate("window.__lt=[];window.__fr=[];window.__cls=0")

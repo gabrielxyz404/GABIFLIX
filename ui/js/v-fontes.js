@@ -6,7 +6,7 @@
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el, F = FP.fontes;
-    var BUSY_MS = 1500, GAP_MAX = 2000, CHUNK = 16;
+    var BUSY_MS = 1500, GAP_MAX = 2000, CHUNK = 8;
     var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function plural(n) { return n === 1 ? '1 fonte' : n + ' fontes'; }
@@ -18,7 +18,7 @@
         var groupsBy = {};                  // qualidade -> { sec, count, row, prev, next }
         var best = null, done = false, pending = null, notice = '', firstFocused = false, rafId = 0, deferT = 0, deferSince = 0;
         var pointerDown = false, lastScroll = 0, lastInput = 0, hoverCard = null, touchCard = null, touchT = 0;
-        var ro = null, bodySt = 0;   // posições de rolagem conhecidas pelos eventos (ler scrollLeft/scrollTop a cada atualização obrigava a calcular o layout)
+        var ro = null, bodySt = 0, sortPhase = 0, sortT = 0, sortRaw = null, sortedSet = new Set();   // posições de rolagem conhecidas pelos eventos (ler scrollLeft/scrollTop a cada atualização obrigava a calcular o layout)
 
         // ---------- estrutura (uma vez) ----------
         root.replaceChildren();
@@ -159,6 +159,7 @@
             rafId = w.requestAnimationFrame(function () { rafId = 0; if (!dead) apply(); });
         }
         function apply() {
+            if (sortPhase === 1) return;   // as filas estão tapadas a ser arrumadas: o que chegar espera pelo fim
             var raw = pending; if (!raw) return;
             var seen = new Set(), cur = [];
             raw.list.forEach(function (st) {
@@ -172,7 +173,7 @@
             fresh.sort(function (x, y) { return F.compareBest(y.it, x.it); });
             fresh.slice(0, CHUNK).forEach(function (en) { en.ok = true; });
             var more = fresh.length > CHUNK;
-            if (more) schedule(); else pending = null;
+            if (more) { if (!rafId) rafId = w.requestAnimationFrame(function () { rafId = 0; if (!dead) apply(); }); } else pending = null;   // o resto da mesma chegada segue sem nova espera
             done = raw.done && !more;
             var shown = cur.filter(function (en) { return en.ok; });
             var byIt = new Map(); shown.forEach(function (en) { byIt.set(en.it, en); });
@@ -182,6 +183,18 @@
             if (!done) [4, 3, 2].forEach(function (r) { if (!groups.some(function (g) { return g.rank === r; })) groups.push({ rank: r, label: F.groupOf(r), items: [] }); });   // enquanto procura: 4K, 1080p e 720p com lugar reservado
             groups.sort(function (a, b) { return b.rank - a.rank; });
 
+            // Enquanto procura, as fontes novas entram no fim da fila (nada do que se vê muda de sítio). Só no fim a fila fica por ordem de qualidade:
+            // se alguma tem de mudar, tapa-se (esmorece), arruma-se e destapa-se, em vez de os cartões saltarem à vista.
+            if (done && sortPhase === 0 && groups.some(function (g) {
+                var gr = groupsBy[g.rank]; if (!gr) return false;
+                return g.items.some(function (it, i) { var nd = byIt.get(it).node, cur = gr.row.children[i]; return cur && cur !== nd; });
+            })) {
+                pending = raw; sortRaw = raw; done = false; sortPhase = 1; sortedSet = new Set();
+                Object.keys(groupsBy).forEach(function (k) { groupsBy[k].row.classList.add('is-sort'); });
+                clearTimeout(sortT); sortT = setTimeout(function () { sortPhase = 2; schedule(); }, reduce ? 0 : 170);
+                return;
+            }
+            if (sortPhase === 2 && !sortedSet.size && groups.length) sortedSet.add(groups[0].rank);   // arruma-se uma fila por quadro (tudo de uma vez era um quadro lento)
             var snap = snapshot(), act = document.activeElement; snap.hadFocus = !!(snap.pin && act === snap.pin);
             var want = {}; groups.forEach(function (g) { want[g.rank] = 1; });
             Object.keys(groupsBy).forEach(function (k) { if (!want[k]) { groupsBy[k].sec.remove(); if (ro) ro.unobserve(groupsBy[k].row); delete groupsBy[k]; } });
@@ -189,11 +202,13 @@
                 var gr = groupsBy[g.rank] || (groupsBy[g.rank] = makeGroup(g));
                 var ref = groupsEl.children[gi]; if (ref !== gr.sec) groupsEl.insertBefore(gr.sec, ref || null);
                 if (gr.n !== g.items.length) { gr.n = g.items.length; gr.count.textContent = gr.n ? plural(gr.n) : 'a procurar…'; gr.row.hidden = !gr.n; gr.ph.hidden = !!gr.n; }
-                g.items.forEach(function (it, ci) {
-                    var en = byIt.get(it); if (!en.node) en.node = makeCard(it);
-                    var rc = gr.row.children[ci]; if (rc !== en.node) gr.row.insertBefore(en.node, rc || null);
-                });
-                while (gr.row.children.length > g.items.length) gr.row.lastChild.remove();
+                var nodes = g.items.map(function (it) { var en = byIt.get(it); if (!en.node) en.node = makeCard(it); return en.node; });
+                if (!done || (sortPhase === 2 && !sortedSet.has(g.rank))) {   // a procurar: os que já estão ficam onde estão, os novos vão para o fim
+                    var inG = new Set(nodes), kept = Array.prototype.filter.call(gr.row.children, function (c) { return inG.has(c); }), ks = new Set(kept);
+                    nodes = kept.concat(nodes.filter(function (nd) { return !ks.has(nd); }));
+                }
+                nodes.forEach(function (nd, ci) { var rc = gr.row.children[ci]; if (rc !== nd) gr.row.insertBefore(nd, rc || null); });
+                while (gr.row.children.length > nodes.length) gr.row.lastChild.remove();
             });
             // botão e estado (a linha de "a procurar" muda a altura: faz parte da mesma operação para a âncora a absorver)
             var has = items.length > 0;
@@ -201,6 +216,11 @@
             drawStatus(has);
             restore(snap);
             navAll();
+            if (sortPhase === 2) {
+                var nxt = groups.filter(function (g) { return !sortedSet.has(g.rank); })[0];
+                if (nxt) { sortedSet.add(nxt.rank); pending = sortRaw; schedule(); return; }
+            }
+            if (sortPhase === 2) { sortPhase = 0; sortRaw = null; w.requestAnimationFrame(function () { w.requestAnimationFrame(function () { Object.keys(groupsBy).forEach(function (k) { groupsBy[k].row.classList.remove('is-sort'); }); }); }); }
             if (!firstFocused && items.length) { firstFocused = true; focusFirst(); }
         }
         function drawStatus(has) {
@@ -273,7 +293,7 @@
             update: function (list, d) { if (dead) return; pending = { list: list || [], done: !!d }; schedule(); },
             setNotice: function (n) { n = n || ''; if (n === notice) return; notice = n; if (!dead) { var snap = snapshot(); snap.hadFocus = !!(snap.pin && document.activeElement === snap.pin); drawStatus(entries.size > 0); restore(snap); } },
             destroy: function () {
-                dead = true; cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); if (ro) { ro.disconnect(); ro = null; }
+                dead = true; cancelAnimationFrame(rafId); clearTimeout(deferT); clearTimeout(touchT); clearTimeout(trimT); clearTimeout(sortT); if (ro) { ro.disconnect(); ro = null; }
                 if (prevFocus && prevFocus.isConnected && prevFocus.focus && root.contains(document.activeElement)) { try { prevFocus.focus({ preventScroll: true }); } catch (e) {} }
             },
             root: panel
