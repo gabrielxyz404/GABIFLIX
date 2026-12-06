@@ -12,7 +12,7 @@ instala "$APK"
 nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 </dev/null &
 sleep 2
 SITE="http://10.0.2.2:8099/index.html"; SEM="http://10.0.2.2:8099/sem-release/"
-abre_site() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "$SITE" --es gfTestRelease "$SEM" "$@" >/dev/null; }
+abre_site() { adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.MainActivity --es gfTestWeb "${SITE_USADO:-$SITE}" --es gfTestRelease "$SEM" "$@" >/dev/null; }
 
 # ---------- 1) fechar o player com a ligação pendurada ----------
 fecha_caso() {   # $1 nome  $2 arquivo  $3 segundos até carregar em Voltar  resto = extras do player
@@ -94,12 +94,12 @@ T2=$(espera_sem_texto "Tentar de novo" 60)
 sleep 3; snap erro-recuperou 1
 say "erro offline: recuperou_sozinho_com_a_rede_em_s=${T2:-NAO} depois_tem_botao=$(tem 'Tentar de novo' && echo sim || echo nao) log=[$(adb logcat -d | grep -E 'GFUpdate.*(rede de volta|tenta abrir|o site abriu)' | sed -E 's/.*GFUpdate: //' | tr '\n' ';' | cut -c1-400)]"
 # botão: o site falha com a rede ligada (servidor desligado), liga-se o servidor e carrega-se em "Tentar de novo"
-pkill -f "http.server 8099"; sleep 1
+SITE_USADO="http://10.0.2.2:8098/index.html"
 adb shell am force-stop $PKG; sleep 1; adb logcat -c
 abre_site; T3=$(espera_texto "Tentar de novo" 25)
 snap erro-servidor-desligado 1
 say "erro servidor desligado: ecra_de_erro_apareceu_em_s=${T3:-NAO}"
-nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 </dev/null &
+nohup python3 -m http.server 8098 >/tmp/site98.log 2>&1 </dev/null &
 sleep 2
 XY=$(dump | python3 $UI xy "Tentar de novo")
 adb shell input tap $XY
@@ -148,14 +148,14 @@ pkill -f tools/player/queda.py
 # ---------- 6) o progresso do player só é apagado depois de a página o confirmar ----------
 sessao() { adb shell cat /data/data/$PKG/shared_prefs/gf-last-session.xml 2>/dev/null | tr -d '\r' | tr '\n' ' ' | sed -E 's/<\/?map[^>]*>//g' | cut -c1-200; }
 nplayer() { abre_player ok.mp4 --es type movie --es id tt0000001; sleep 20; adb shell input keyevent KEYCODE_BACK; sleep 8; }
-servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
+SITE_USADO=; servidor; adb shell am force-stop $PKG; sleep 1; adb logcat -c
 abre_site; sleep 16; nplayer
 say "progresso (página aberta): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: guardado vazio e 1 confirmação; a versão antiga apaga sempre)"
-pkill -f "http.server 8099"; sleep 1
+pkill -f "http.server 8098"; sleep 1; SITE_USADO="http://10.0.2.2:8098/index.html"
 adb shell am force-stop $PKG; sleep 1; adb logcat -c
 abre_site; espera_texto "Tentar de novo" 25 >/dev/null; nplayer
 say "progresso (página em erro, nada recebeu): guardado_depois=[$(sessao)] confirmado_no_log=$(adb logcat -d | grep -c 'confirmado pela página') (esperado: dados guardados, 0 confirmações; a versão antiga apagava e perdia o progresso)"
-nohup python3 -m http.server 8099 >/tmp/site.log 2>&1 </dev/null &
+nohup python3 -m http.server 8098 >/tmp/site98.log 2>&1 </dev/null &
 sleep 2
 XY=$(dump | python3 $UI xy "Tentar de novo"); [ -n "$XY" ] && adb shell input tap $XY
 espera_sem_texto "Tentar de novo" 40 >/dev/null; sleep 4

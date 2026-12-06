@@ -3503,7 +3503,8 @@ public class PlayerActivity extends Activity {
         if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
         final MediaPlayer p = player;
         final LibVLC lv = libVLC;
-        if (p != null) savePosition(true);
+        // o onPause já guardou a posição; guardar outra vez aqui ressuscitava os dados que a página acabara de confirmar (e a ficha apagara)
+        if (p != null && !lifecyclePaused) savePosition(true);
         player = null; libVLC = null;
         final long t0 = SystemClock.elapsedRealtime();
         if (closeSync) {
