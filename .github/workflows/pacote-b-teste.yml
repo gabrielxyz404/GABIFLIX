@@ -1,0 +1,235 @@
+name: Pacote B - player, casca Android e manifesto (provas no emulador, sem publicar)
+
+# Prova do pacote B da auditoria geral: (2) fechar o player sem bloquear a thread da tela (ms antes/depois, sem ANR), (4) mudanças de configuração (teclado Bluetooth, tema,
+# letra, densidade, tamanho/rotação do ecrã) não recriam o player nem os ecrãs da TV, (11) ecrã de erro do telemóvel offline e recuperação, (12) foco de áudio e auscultadores,
+# (20) WebView morta com o filme à frente, (21) confirmação da entrega do progresso. O "antes" é a main de antes das mudanças (BASE_SHA); o "depois" é este commit.
+# O mesmo APK "depois" também corre o fecho ANTIGO (gfCloseSync=1) para a comparação direta. Só servidores de mentira locais: nenhum addon, nenhuma chave.
+# NÃO publica o app: só corre em push para pacote-b-run-**. Resultados nos branches pacote-b-out-<rotulo>-<perfil>-<versao>.
+on:
+  push:
+    branches: ['pacote-b-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: fb9b78e7bee8c39b7524c1f0f26eaa46d5c49582
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM
+        run: |
+          set -o pipefail
+          gradle -p novo/android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log | tail -30
+      - name: APK novo (x86 / x86_64)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          mkdir -p apks
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tee build-novo.log | tail -40
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+      - name: APK base (a main de antes)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: |
+          set -o pipefail
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+          ls -la apks
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" jvm.log build-novo.log build-base.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Guardar os registos da compilação
+        if: always()
+        run: |
+          mkdir -p out-build; cp jvm.log build-novo.log build-base.log out-build/ 2>/dev/null || true
+          find novo/android/app/build/test-results -name '*.xml' -exec cp {} out-build/ \; 2>/dev/null || true
+          cd out-build && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm build
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pacote-b-out-${{ github.ref_name }}-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+  tel:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Filmes de teste e Python
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc >/dev/null
+          bash tools/android-player-test/mk-media.sh /tmp/media
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador (tentativa 1)
+        id: p1
+        continue-on-error: true
+        timeout-minutes: 55
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: timeout 3000 bash tools/pacote-b-test/tel.sh apks/${{ matrix.versao == 'antes' && 'base' || 'novo' }}.apk ${{ matrix.versao }}
+      - name: Emulador (tentativa 2)
+        id: p2
+        continue-on-error: true
+        if: steps.p1.outcome == 'failure'
+        timeout-minutes: 55
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: timeout 3000 bash tools/pacote-b-test/tel.sh apks/${{ matrix.versao == 'antes' && 'base' || 'novo' }}.apk ${{ matrix.versao }}
+      - name: Emulador (tentativa 3)
+        id: p3
+        if: steps.p2.outcome == 'failure'
+        timeout-minutes: 55
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: timeout 3000 bash tools/pacote-b-test/tel.sh apks/${{ matrix.versao == 'antes' && 'base' || 'novo' }}.apk ${{ matrix.versao }}
+      - name: Resultado
+        if: always()
+        run: |
+          { echo "### Pacote B (tel, ${{ matrix.versao }})"; echo '```'; cat shots/resultado-*.txt 2>/dev/null; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pacote-b-out-${{ github.ref_name }}-tel-${{ matrix.versao }}
+
+  tv:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Filmes de teste e Python
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc >/dev/null
+          bash tools/android-player-test/mk-media.sh /tmp/media
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador (tentativa 1)
+        id: p1
+        continue-on-error: true
+        timeout-minutes: 55
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: timeout 3000 bash tools/pacote-b-test/tv.sh apks/${{ matrix.versao == 'antes' && 'base' || 'novo' }}.apk ${{ matrix.versao }}
+      - name: Emulador (tentativa 2)
+        id: p2
+        continue-on-error: true
+        if: steps.p1.outcome == 'failure'
+        timeout-minutes: 55
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: timeout 3000 bash tools/pacote-b-test/tv.sh apks/${{ matrix.versao == 'antes' && 'base' || 'novo' }}.apk ${{ matrix.versao }}
+      - name: Emulador (tentativa 3)
+        id: p3
+        if: steps.p2.outcome == 'failure'
+        timeout-minutes: 55
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: timeout 3000 bash tools/pacote-b-test/tv.sh apks/${{ matrix.versao == 'antes' && 'base' || 'novo' }}.apk ${{ matrix.versao }}
+      - name: Resultado
+        if: always()
+        run: |
+          { echo "### Pacote B (tv, ${{ matrix.versao }})"; echo '```'; cat shots/resultado-*.txt 2>/dev/null; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pacote-b-out-${{ github.ref_name }}-tv-${{ matrix.versao }}

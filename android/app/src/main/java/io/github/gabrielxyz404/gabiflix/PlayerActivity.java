@@ -581,6 +581,7 @@ public class PlayerActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         perfT0 = SystemClock.elapsedRealtime();
+        android.util.Log.i("GFLIFE", "PlayerActivity.onCreate recriada=" + (savedInstanceState != null));   // a prova de que uma mudança de configuração não recria o player
         url = getIntent().getStringExtra(EXTRA_URL);
         String[] extraSubs = getIntent().getStringArrayExtra(EXTRA_SUBS);
         if (extraSubs != null) subs = extraSubs;
@@ -596,6 +597,7 @@ public class PlayerActivity extends Activity {
         loadSubtitlesInBackground();
 
         tv = MainActivity.isTv(this);
+        closeSync = getIntent().getStringExtra("gfCloseSync") != null;   // só nos testes: fecha como antes (tudo na thread da tela), para medir
         current = new java.lang.ref.WeakReference<>(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         try { String ps = getIntent().getStringExtra("gfPauseScreenSec"); if (ps != null) pauseScreenMs = Long.parseLong(ps) * 1000L; } catch (Throwable ignored) {}   // só nos testes
@@ -690,6 +692,13 @@ public class PlayerActivity extends Activity {
         String gOpt = getIntent().getStringExtra("gfVlcOpt");
         if (gOpt != null) for (String o : gOpt.trim().split("[\\s,]+")) if (o.startsWith("-")) options.add(o);
         perf("libvlc vai ser criado");
+        // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
+        // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
+        if (VlcReaper.pending() > 0) {
+            long w0 = SystemClock.elapsedRealtime();
+            boolean idle = VlcReaper.awaitIdle(3000);
+            glog("libVLC anterior: esperou " + (SystemClock.elapsedRealtime() - w0) + " ms pela libertação" + (idle ? "" : " (passou o limite de 3 s; segue na mesma)"));
+        }
         libVLC = new LibVLC(this, options);
         perf("libvlc pronto");
         player = new MediaPlayer(libVLC);
@@ -712,6 +721,7 @@ public class PlayerActivity extends Activity {
         immersive();
         rec = new PlayerRecovery();
         ui.postDelayed(recoveryTick, 500);
+        setupAudioFocus();
     }
 
     /** o Media do filme (na abertura e quando a recuperação refaz a ligação); startAtMs > 0 abre já nessa posição (pedido HTTP novo a partir dali) */
@@ -779,6 +789,16 @@ public class PlayerActivity extends Activity {
                             else if (cmd.equals("audionext")) { MediaPlayer.TrackDescription[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; int nid = at[(k + 1) % at.length].id; player.setAudioTrack(nid); if (nid != -1) rememberAudio(nid); } }
                             else if (cmd.equals("spunext")) { userPickedSub = true; MediaPlayer.TrackDescription[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); break; } } } }
                             else if (cmd.equals("tela")) setScaleMode(Integer.parseInt(val));
+                            else if (cmd.equals("noisy-direto") && noisyRx != null) noisyRx.onReceive(PlayerActivity.this, new Intent(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));   // só nos testes, se o sistema recusar o broadcast do adb
+                            else if (cmd.equals("foco")) onAudioFocusChange(Integer.parseInt(val));   // só nos testes: a mesma entrada que o sistema usa (1 ganho, -1 perda, -2 perda por instantes)
+                            else if (cmd.equals("foco-outro") && android.os.Build.VERSION.SDK_INT >= 26 && audioMgr != null) {   // só nos testes: "outra app" pede/larga o foco (1 = para sempre, 2 = por instantes, 0 = larga)
+                                if (val.equals("0")) { if (testFocusReq != null) audioMgr.abandonAudioFocusRequest(testFocusReq); testFocusReq = null; }
+                                else {
+                                    testFocusReq = new android.media.AudioFocusRequest.Builder(val.equals("2") ? android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT : android.media.AudioManager.AUDIOFOCUS_GAIN)
+                                            .setOnAudioFocusChangeListener(fx -> {}, ui).build();
+                                    glog("teste: outra app pediu o foco: " + audioMgr.requestAudioFocus(testFocusReq));
+                                }
+                            }
                             else if (cmd.equals("estado")) {   // só nos testes: uma linha com o que está na tela (o teste de estresse confere cada ação por ela)
                                 glog("ESTADO tempo=" + player.getTime() + " tocando=" + player.isPlaying() + " fim=" + ended + " spu=" + player.getSpuTrack() + " audio=" + player.getAudioTrack()
                                     + " legenda=" + (subOverlay != null && subOverlay.getVisibility() == View.VISIBLE ? "visivel" : "nada") + " tela=" + SCALE_NAMES[scaleIndex]
@@ -814,7 +834,8 @@ public class PlayerActivity extends Activity {
                 applyChrome();
                 if (loading) ui.postDelayed(this::endLoading, 1500); // se o primeiro quadro não avisar (só áudio), libera mesmo assim
                 playButton.setIcon(PlayerUi.Icon.PAUSE);
-                pausedByUser = false; holdScreen();
+                pausedByUser = false; focusPaused = false; holdScreen();
+                requestAudioFocus();
                 if (!resumeDone) resume();
                 if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); ui.postDelayed(this::restoreAudioMemory, 2000); ui.postDelayed(this::restoreAudioMemory, 6000); }
                 scheduleHide();
@@ -883,13 +904,14 @@ public class PlayerActivity extends Activity {
     private PlayerRecovery rec;
     private PlayerFlow flow;
     private volatile boolean destroyed = false;
+    private boolean closeSync = false;
     private boolean rebuilding = false, rebuildArmed = false, rebuildKeep = false, gaveUpShown = false, pausedByUser = false, lifecyclePaused = false;
     private PlayerRecovery.State pendingEnd = null;
     private float lastBufPct = 0f;
     private long lastGoodMs = 0, restoreMs = -1, lastEndPos = -1;
     private int restoreAudio = NO_TRACK, restoreSpu = NO_TRACK, restoreSpuPos = -1, rebuildGen = 0;
-    /** chamadas do libVLC que podem bloquear (stop com a ligação pendurada, release): nunca na thread da tela */
-    private final java.util.concurrent.ExecutorService vlcExec = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "gf-vlc"); t.setDaemon(true); return t; });
+    // as chamadas do libVLC que podem bloquear (stop com a ligação pendurada, release) correm SEMPRE na fila única do processo (VlcReaper), nunca na
+    // thread da tela, e um player novo espera pelo fim das anteriores antes de criar o LibVLC (ver onCreate)
 
     private static double nowSec() { return SystemClock.elapsedRealtime() / 1000.0; }
 
@@ -1073,9 +1095,11 @@ public class PlayerActivity extends Activity {
         final int gen = ++rebuildGen;
         // o stop() espera a thread de leitura do libVLC, que pode estar presa na ligação pendurada: fora da thread da tela
         final int rbCount = rec.rebuildCount();
-        vlcExec.execute(() -> {
+        VlcReaper.run(() -> {
             try { p.stop(); } catch (Throwable th) { glog("recuperação: stop: " + th); }
             // o link do debrid pode ter expirado: pede o link do mesmo arquivo de novo ao addon em vez de refazer o mesmo link morto
+            // (pedido de rede: numa thread à parte, para não prender a fila do libVLC se o addon demorar)
+            Thread net = new Thread(() -> {
             String fresh = null;
             try { if (flow != null) fresh = flow.refreshedUrl(rbCount, why); } catch (Throwable th) { glog("recuperação: link novo: " + th); }
             final String freshUrl = fresh;
@@ -1091,6 +1115,9 @@ public class PlayerActivity extends Activity {
                     glog("recuperação: Media novo aberto" + (keep ? " em " + posMs + " ms" : " (abertura de novo)"));
                 } catch (Throwable th) { glog("recuperação: não abriu o Media novo: " + th); }
             });
+            }, "gf-renova");
+            net.setDaemon(true);
+            net.start();
         });
     }
 
@@ -1256,14 +1283,108 @@ public class PlayerActivity extends Activity {
             overridePendingTransition(0, 0);
         };
         player = null; libVLC = null;
-        vlcExec.execute(() -> {
-            try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
+        try { if (p != null) p.setEventListener(null); } catch (Throwable ignored) {}
+        VlcReaper.run(() -> {
+            try { if (p != null) p.stop(); } catch (Throwable ignored) {}
             try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
             try { if (p != null) p.release(); } catch (Throwable ignored) {}
             try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
             ui.post(go);
         });
         ui.postDelayed(go, 6000);
+    }
+
+    // ---------- foco de áudio e auscultadores (só no telemóvel; a TV mantém o comportamento de sempre) ----------
+    // Pede o foco de áudio ao tocar: uma chamada ou outra app com som pausam o filme (e ele continua sozinho se a perda foi só por instantes),
+    // e desligar os auscultadores (ACTION_AUDIO_BECOMING_NOISY) pausa em vez de passar o som para o altifalante.
+    private android.media.AudioManager audioMgr;
+    private android.media.AudioFocusRequest focusReq;
+    private boolean hasAudioFocus = false, focusPaused = false;
+    private android.content.BroadcastReceiver noisyRx;
+    /** só nos testes (gfRx, cmd foco-outro): um segundo "cliente" de foco no próprio processo, para o sistema entregar perdas e ganhos de verdade */
+    private android.media.AudioFocusRequest testFocusReq;
+    private final android.media.AudioManager.OnAudioFocusChangeListener focusListener = change -> onAudioFocusChange(change);
+
+    private void setupAudioFocus() {
+        if (tv) return;
+        try {
+            audioMgr = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            noisyRx = new android.content.BroadcastReceiver() {
+                @Override public void onReceive(android.content.Context c, Intent in) {
+                    if (in != null && android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(in.getAction())) pauseForAudio("auscultadores desligados (BECOMING_NOISY)", true);
+                }
+            };
+            android.content.IntentFilter f = new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(noisyRx, f, 4 /* RECEIVER_NOT_EXPORTED */); else registerReceiver(noisyRx, f);
+        } catch (Throwable t) { glog("áudio: não preparou o foco/auscultadores: " + t); noisyRx = null; }
+    }
+
+    private void requestAudioFocus() {
+        if (tv || audioMgr == null || hasAudioFocus) return;
+        try {
+            int r;
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                if (focusReq == null) focusReq = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE).build())
+                        .setOnAudioFocusChangeListener(focusListener, ui).build();
+                r = audioMgr.requestAudioFocus(focusReq);
+            } else {
+                r = audioMgr.requestAudioFocus(focusListener, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN);
+            }
+            hasAudioFocus = r == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+            glog("áudio: foco " + (hasAudioFocus ? "concedido" : "recusado (segue a tocar)"));
+        } catch (Throwable t) { glog("áudio: pedido de foco falhou: " + t); }
+    }
+
+    private void abandonAudioFocus() {
+        if (audioMgr == null) return;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) { if (focusReq != null) audioMgr.abandonAudioFocusRequest(focusReq); }
+            else audioMgr.abandonAudioFocus(focusListener);
+        } catch (Throwable ignored) {}
+        hasAudioFocus = false;
+    }
+
+    /** pausa por causa do áudio do aparelho; permanente = o utilizador é que volta a tocar (auscultadores, perda definitiva de foco) */
+    private void pauseForAudio(String why, boolean permanent) {
+        if (player == null || destroyed) return;
+        boolean was = player.isPlaying();
+        glog("áudio: " + why + (was ? ": pausa" : ": já estava em pausa"));
+        if (!was && !focusPaused) { if (permanent) resumeOnReturn = false; return; }
+        if (permanent) { focusPaused = false; resumeOnReturn = false; }
+        else focusPaused = true;
+        pausedByUser = true;   // o vigia de quedas e o ecrã acordado tratam-no como pausa; só volta a andar por GAIN (focusPaused) ou por quem toca em play
+        try { player.pause(); } catch (Throwable ignored) {}
+        holdScreen();
+        setControlsVisible(true);
+    }
+
+    private void onAudioFocusChange(int change) {
+        if (destroyed) return;
+        switch (change) {
+            case android.media.AudioManager.AUDIOFOCUS_LOSS:
+                hasAudioFocus = false;
+                pauseForAudio("perdeu o foco de áudio de vez", true);
+                abandonAudioFocus();
+                break;
+            case android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+                pauseForAudio("perdeu o foco de áudio por instantes (chamada ou outra app)", false);
+                break;
+            case android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
+                glog("áudio: outra app pediu para baixar o volume (o sistema trata)");
+                break;
+            case android.media.AudioManager.AUDIOFOCUS_GAIN:
+                hasAudioFocus = true;
+                if (focusPaused && player != null) {
+                    focusPaused = false;
+                    pausedByUser = false;
+                    if (lifecyclePaused) { resumeOnReturn = true; glog("áudio: foco de volta com o ecrã em segundo plano: continua ao voltar"); }
+                    else { glog("áudio: foco de volta: continua"); try { player.play(); } catch (Throwable ignored) {} holdScreen(); }
+                }
+                break;
+            default: break;
+        }
     }
 
     // ---------- ecrã acordado ----------
@@ -1680,7 +1801,7 @@ public class PlayerActivity extends Activity {
 
     private void togglePlay() {
         if (player == null) return;
-        if (player.isPlaying()) { pausedByUser = true; player.pause(); holdScreen(); } else { pausedByUser = false; player.play(); holdScreen(); }
+        if (player.isPlaying()) { pausedByUser = true; focusPaused = false; player.pause(); holdScreen(); } else { pausedByUser = false; focusPaused = false; player.play(); holdScreen(); }
         scheduleHide();
     }
 
@@ -3339,8 +3460,20 @@ public class PlayerActivity extends Activity {
         if (returnTime >= 0) { returnTime = -1; ui.post(() -> setControlsVisible(true)); } // volta com os controles à mostra
     }
 
+    /**
+     * Teclado/comando Bluetooth que liga ou desliga, mudança de tema, de tamanho de letra ou do ecrã: o manifesto diz que a tela trata isto sozinha
+     * (configChanges), por isso o filme NÃO é reaberto. Só refaz o que depende do tamanho (zoom do modo Preencher) e volta ao modo imersivo.
+     */
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration cfg) {
+        super.onConfigurationChanged(cfg);
+        android.util.Log.i("GFLIFE", "PlayerActivity.onConfigurationChanged (sem recriar) teclado=" + cfg.keyboard + " navegacao=" + cfg.navigation + " ui=" + cfg.uiMode + " fonte=" + cfg.fontScale);
+        try { if (scaleIndex != 0) ui.post(this::applyScale); immersive(); } catch (Throwable ignored) {}
+    }
+
     @Override
     protected void onDestroy() {
+        android.util.Log.i("GFLIFE", "PlayerActivity.onDestroy finishing=" + isFinishing());
         hideAcertadas();
         if (flow != null) flow.destroy();
         ui.removeCallbacksAndMessages(null);
@@ -3351,22 +3484,36 @@ public class PlayerActivity extends Activity {
         autoGen++;
         if (audioSync != null) audioSync.stop();
         if (testRx != null) { try { unregisterReceiver(testRx); } catch (Throwable ignored) {} testRx = null; }
+        if (noisyRx != null) { try { unregisterReceiver(noisyRx); } catch (Throwable ignored) {} noisyRx = null; }
+        abandonAudioFocus();
+        if (testFocusReq != null && audioMgr != null && android.os.Build.VERSION.SDK_INT >= 26) { try { audioMgr.abandonAudioFocusRequest(testFocusReq); } catch (Throwable ignored) {} testFocusReq = null; }
         destroyed = true;
         if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
         final MediaPlayer p = player;
         final LibVLC lv = libVLC;
         if (p != null) savePosition(true);
         player = null; libVLC = null;
-        Runnable teardown = () -> {
+        final long t0 = SystemClock.elapsedRealtime();
+        if (closeSync) {
+            // só nos testes (gfCloseSync=1): o comportamento antigo, tudo na thread da tela, para medir antes e depois no mesmo APK
             try { if (p != null) { p.setEventListener(null); p.stop(); } } catch (Throwable ignored) {}
             try { if (p != null) p.detachViews(); } catch (Throwable ignored) {}
             try { if (p != null) p.release(); } catch (Throwable ignored) {}
             try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
-        };
-        // como sempre, na thread da tela; só com um "refazer" ainda em andamento (stop() numa thread à parte) entra na fila atrás dele, para
-        // nunca haver dois stop()/release() ao mesmo tempo no mesmo player
-        if (rebuilding && !rebuildArmed) { vlcExec.execute(teardown); vlcExec.shutdown(); }
-        else { vlcExec.shutdown(); teardown.run(); }
+        } else {
+            // na thread da tela só o que é imediato (largar o ouvinte e as vistas); o stop() (que pode esperar numa ligação pendurada) e os release()
+            // vão para a fila única do libVLC, por ordem, e o player seguinte espera por eles antes de criar o seu LibVLC
+            try { if (p != null) p.setEventListener(null); } catch (Throwable ignored) {}
+            try { if (p != null && !viewsDetached) p.detachViews(); } catch (Throwable ignored) {}
+            if (p != null || lv != null) VlcReaper.run(() -> {
+                long r0 = SystemClock.elapsedRealtime();
+                try { if (p != null) p.stop(); } catch (Throwable ignored) {}
+                try { if (p != null) p.release(); } catch (Throwable ignored) {}
+                try { if (lv != null) lv.release(); } catch (Throwable ignored) {}
+                android.util.Log.i("GFPERF", "fechar: libVLC solto na fila em " + (SystemClock.elapsedRealtime() - r0) + " ms (fora da thread da tela)");
+            });
+        }
+        android.util.Log.i("GFPERF", "fechar: onDestroy bloqueou a thread da tela " + (SystemClock.elapsedRealtime() - t0) + " ms (" + (closeSync ? "antigo, tudo na tela" : "novo, fila") + ")");
         super.onDestroy();
     }
 }
