@@ -132,7 +132,7 @@ def rostos(root, nomes):
             cores = sum(1 for v in c.values() if v >= 0.015 * len(px))
         out[nome_] = dict(caixa=bb, cores=cores)
     return out
-def pedidos_wiki(n0=0): return [x['name'] for x in mock_log()[n0:] if x.get('api') == 'wiki']
+def pedidos_wiki(n0=0): return [x['titles'] for x in mock_log()[n0:] if x.get('api') == 'wiki']      # um pedido em lote = uma lista de títulos
 def espera_log(frases, t=30, tag='GFFICHA'):
     t0 = time.time()
     while time.time() - t0 < t:
@@ -443,7 +443,7 @@ if quer(nome):
         mud = {k: (pA[k], pB.get(k)) for k in pA if pB.get(k) != pA[k]}
         check(f'{nome}: a foto entra sem deslocar nada (títulos, nomes, sinopse e botões nas mesmas caixas) nem o foco', len(pA) >= 5 and not mud and txt(fA) == txt(fB) and all(iA[k]['caixa'] == iB[k]['caixa'] for k in NOMES), (mud, txt(fA), txt(fB)))
         W = pedidos_wiki(n0)
-        check(f'{nome}: só se pediu à Wikipédia o elenco que se vê (3 nomes, um pedido cada, nenhum do 4.o)', sorted(W) == sorted(['Alan_Ritchson', 'Owen_Wilson', 'Rodrigo_Santoro']), W)
+        check(f'{nome}: um só pedido em lote à Wikipédia com o elenco que se vê (3 nomes, nenhum do 4.o), com User-Agent FramePlay/', len(W) == 1 and sorted(W[0]) == sorted(['Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro']) and any(x.get('ua', '').startswith('FramePlay/') for x in mock_log()[n0:] if x.get('api') == 'wiki'), W)
         n1 = len(mock_log())
         if lancar(OUT, M1, depois=0.5):                       # processo novo: a memória está vazia, só o disco guardou
             ok2 = espera_log(['elenco foto: Alan Ritchson', 'elenco foto: Owen Wilson', 'elenco sem foto: Rodrigo Santoro'], 12)
@@ -456,8 +456,8 @@ if quer(nome):
     if abrir(M2, nome, depois=0.5):
         ok = espera_log(['elenco foto: Chris Evans', 'elenco sem foto: Tom Foto', 'elenco sem foto: Ator Sem Foto'], 60)
         W = pedidos_wiki(n0)
-        check(f'{nome}: página de desambiguação -> tenta "Nome_(actor)" e dá a foto; outra pessoa com o mesmo nome e ator sem foto ficam sem foto', ok, logcat('-s', 'GFFICHA')[-300:])
-        check(f'{nome}: no máximo 3 pedidos por nome e nenhum a mais', sorted(W) == sorted(['Chris_Evans', 'Chris_Evans_(actor)', 'Tom_Foto', 'Tom_Foto_(actor)', 'Tom_Foto_(actress)', 'Ator_Sem_Foto']), W)
+        check(f'{nome}: página de desambiguação -> 2.a tentativa "Nome (actor)" dá a foto; outra pessoa com o mesmo nome e ator sem foto ficam sem foto', ok, logcat('-s', 'GFFICHA')[-300:])
+        check(f'{nome}: 2 pedidos em lote: os 3 nomes e, só para os 2 que não eram pessoa, as 4 variantes de cada (o ator sem foto não repete)', len(W) == 2 and sorted(W[0]) == sorted(['Chris Evans', 'Tom Foto', 'Ator Sem Foto']) and len(W[1]) == 8 and 'Chris Evans (actor)' in W[1] and 'Tom Foto (filmmaker)' in W[1], W)
         shot(OUT, 'depois-elenco-4-homonimos')
 nome = 'elenco-rede-real'
 if quer(nome):

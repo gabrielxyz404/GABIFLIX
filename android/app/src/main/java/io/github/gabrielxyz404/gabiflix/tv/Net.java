@@ -153,17 +153,26 @@ final class Net {
         return request(url, null, 15000);
     }
 
+    /** GET com identificador próprio (a Wikimedia pede um User-Agent com o nome e a versão da app) e limite de tempo próprio */
+    static String get(String url, int timeoutMs, String userAgent) throws IOException {
+        return request(url, null, timeoutMs, userAgent);
+    }
+
     static String post(String url, String json) throws IOException {
         return request(url, json, 20000);
     }
 
     private static String request(String url, String body, int timeout) throws IOException {
+        return request(url, body, timeout, "FramePlayTV");
+    }
+
+    private static String request(String url, String body, int timeout, String userAgent) throws IOException {
         if (TvPerf.on) TvPerf.net(body != null ? "post" : "get", url);
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(timeout);
         c.setReadTimeout(timeout);
         c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "FramePlayTV");
+        c.setRequestProperty("User-Agent", userAgent);
         c.setRequestProperty("Accept", "application/json");
         try {
             if (body != null) {
