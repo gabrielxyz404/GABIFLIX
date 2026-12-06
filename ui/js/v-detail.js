@@ -309,7 +309,7 @@
             var im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
             im.onload = function () { im.classList.add('is-ready'); };
             im.onerror = function () { if (fallback && fallback !== im.getAttribute('src')) { var f = fallback; fallback = ''; im.src = f; return; } im.remove(); };
-            if (i < 6 || !('IntersectionObserver' in w)) { im.src = src; return im; }
+            if (i < 6 || !('IntersectionObserver' in w)) { im.loading = 'lazy'; if (phTab === 'sim') im.setAttribute('fetchpriority', 'high'); im.src = src; return im; }   // lazy: com o painel escondido não pede nada (nem tira largura de banda à imagem principal)
             var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); if (!dead) im.src = src; } }, { rootMargin: '240px' });
             io.observe(holder); return im;
         }

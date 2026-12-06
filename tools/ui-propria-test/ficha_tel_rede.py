@@ -16,7 +16,8 @@ ID = "tt0433035"
 SLOW4G = {"offline": False, "latency": 150, "downloadThroughput": int(1.6 * 1024 * 1024 / 8), "uploadThroughput": int(750 * 1024 / 8)}
 REAL = re.compile(r"^https://(v3-cinemeta\.strem\.io|en\.wikipedia\.org|thumb\.wikimedia\.org|upload\.wikimedia\.org|images\.metahub\.space|images\.justwatch\.com|live\.metahub\.space)/.*")
 
-RUN = """([hash,ready])=>new Promise(res=>{var t0=performance.now(),o={tab:-1,sim_texto:-1,sim_toque:-1,sim_total:-1};location.hash=hash;
+RUN = """([hash,ready])=>new Promise(res=>{var t0=performance.now(),o={hero:-1,tab:-1,sim_texto:-1,sim_toque:-1,sim_total:-1};location.hash=hash;
+ (function h(){if(document.querySelector('.fp-dp-img.is-ready')){o.hero=Math.round(performance.now()-t0);return}if(performance.now()-t0<40000)requestAnimationFrame(h)})();
  function go(){var tab=document.querySelector('[data-fp=tab-sim]');o.tab=Math.round(performance.now()-t0);var t1=performance.now();tab.click();
   (function f(){var cs=document.querySelectorAll('.fp-dp-panel[data-fp=panel-sim]:not([hidden]) .fp-dp-sc'),txt=cs.length>=6&&!document.querySelector('.fp-dp-sim .fp-dp-sk'),ok=txt&&[].slice.call(cs,0,6).every(function(c){var i=c.querySelector('img');return i&&i.complete&&i.naturalWidth>0});
    if(txt&&o.sim_texto<0)o.sim_texto=Math.round(performance.now()-t1);
@@ -73,7 +74,7 @@ def main():
                         ctx.close(); res.setdefault((scen, label), []).append(o); print("ronda", r + 1, scen, label, o, flush=True)
                     except Exception as e: print("ronda", r + 1, scen, label, "ERRO", repr(e)[:200], flush=True)
         b.close()
-    keys = ["tab", "sim_texto", "sim_toque", "sim_total", "elenco_1", "elenco_hugh", "fotos"]
+    keys = ["hero", "tab", "sim_texto", "sim_toque", "sim_total", "elenco_1", "elenco_hugh", "fotos"]
     md = ["| cenário (%s) | medida | antes (main) | depois |" % ("4G lento" if ENGINE == "chromium" else "sem limitação"), "|---|---|---|---|"]
     med = lambda rs, k: (statistics.median([r[k] for r in rs]) if rs else "-")
     for scen in SCENS:
