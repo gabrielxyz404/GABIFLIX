@@ -122,6 +122,7 @@ final class SourcePicker {
         header.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         bestBtn = new TvDetailActivity.Act(a, S, "M7 4l13 8-13 8z", 0xFFE2323A);
+        bestBtn.setIconFilled(true);   // como no desenho: triângulo cheio
         bestBtn.setText("Tocar a melhor");
         bestBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 21 * S);
         TvHomeActivity.outfit(bestBtn, 700);

@@ -25,13 +25,20 @@ for v in VARS:
     if not lancar(OUT, M, lib=LIB, service='netflix', depois=2): RES[v] = 'ficha não abriu'; continue
     key('DPAD_CENTER'); time.sleep(14)         # todas as fontes (o Comet de mentira chega ~11 s depois)
     shot(OUT, f'fontes-var{v}')
-    r = dict(vertical=teclas('DPAD_DOWN', 'DPAD_UP', 10))
+    # sondas: quadros com a janela parada (5 s) e com UMA tecla; e quem os desenha (janelas do processo)
+    sh('shell', 'dumpsys', 'gfxinfo', PKG, 'reset'); time.sleep(5); ocioso = gfx()
+    sh('shell', 'dumpsys', 'gfxinfo', PKG, 'reset'); key('DPAD_DOWN'); time.sleep(2); uma = gfx()
+    open(f'{OUT}/gfx-var{v}.txt', 'w').write(shs('shell', 'dumpsys', 'gfxinfo', PKG, 'framestats')[:60000])
+    key('DPAD_UP'); time.sleep(1)
+    r = dict(ocioso=ocioso, uma_tecla=uma)
+    r['vertical'] = teclas('DPAD_DOWN', 'DPAD_UP', 10)
     key('DPAD_UP'); time.sleep(0.5)
     r['horizontal'] = teclas('DPAD_RIGHT', 'DPAD_LEFT', 10)
     r['rolagem'] = teclas('DPAD_DOWN', 'DPAD_UP', 6, pausa=0.8) if False else None
     RES[v] = r; print(v, json.dumps(r), flush=True)
+    if v == VARS[-1]: pass
     json.dump(RES, open(f'{OUT}/variantes.json', 'w'), indent=1)
 L = ['| variante | vertical % lentos (p50/p90 ms, quadros) | horizontal % lentos (p50/p90, quadros) |', '|---|---|---|']
 for v, r in RES.items():
-    if isinstance(r, dict): L.append(f"| {v} | {r['vertical']['pct']} ({r['vertical']['p50']}/{r['vertical']['p90']}, {r['vertical']['quadros']}) | {r['horizontal']['pct']} ({r['horizontal']['p50']}/{r['horizontal']['p90']}, {r['horizontal']['quadros']}) |")
+    if isinstance(r, dict): L.append(f"| {v} (ocioso {r['ocioso']['quadros']} quadros em 5 s; 1 tecla {r['uma_tecla']['quadros']} quadros) | {r['vertical']['pct']} ({r['vertical']['p50']}/{r['vertical']['p90']}, {r['vertical']['quadros']}) | {r['horizontal']['pct']} ({r['horizontal']['p50']}/{r['horizontal']['p90']}, {r['horizontal']['quadros']}) |")
 open(f'{OUT}/variantes.md', 'w').write('\n'.join(L) + '\n'); print('\n'.join(L))
