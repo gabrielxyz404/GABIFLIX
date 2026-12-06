@@ -47,7 +47,7 @@ def one(b, base, scen):
     out.update(pg.evaluate(RUN, [f"#/detail/movie/{ID}", 0 if scen.endswith("pronta") else (2500 if scen.endswith("lida") else -1)]))
     out.update(pg.evaluate(CAST))
     if scen == "aquecido":
-        pg.wait_for_timeout(2500); pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(1500)
+        pg.wait_for_timeout(9000); pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(1500)   # app "aquecida": a ficha já esteve aberta o tempo de tudo (incluindo cartazes) chegar
         out = {}; out.update(pg.evaluate(RUN, [f"#/detail/movie/{ID}", 0])); out.update(pg.evaluate(CAST))
     out["_pg"] = pg; out["_ctx"] = ctx
     return out
