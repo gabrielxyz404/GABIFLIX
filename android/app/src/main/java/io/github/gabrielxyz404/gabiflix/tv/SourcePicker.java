@@ -165,7 +165,7 @@ final class SourcePicker {
         }
 
         // cima da primeira fila -> botão; baixo do botão -> primeira fila (o resto é a procura de foco normal)
-        d.setOnKeyListener((dlg, code, ev) -> {
+        if ((V & 4194304) == 0) d.setOnKeyListener((dlg, code, ev) -> {
             if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
             View f = d.getCurrentFocus();
             if (code == KeyEvent.KEYCODE_DPAD_UP && f instanceof Card && groupOfCard(f) == 0) { bestBtn.requestFocus(); return true; }
@@ -179,7 +179,7 @@ final class SourcePicker {
         subTv.setText(sub == null ? "" : sub);
         subTv.setVisibility(sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
         // decodificada pequena e esticada: sai desfocada, sem pagar um filtro de desfoque (o Fire TV Stick não tem folga)
-        if (backdropUrl != null && !backdropUrl.isEmpty()) Ui.imageSized(bg, backdropUrl, 192, 84, "fontes-fundo");
+        if ((V & 2097152) == 0 && backdropUrl != null && !backdropUrl.isEmpty()) Ui.imageSized(bg, backdropUrl, 192, 84, "fontes-fundo");
     }
 
     void show() { d.show(); }
