@@ -333,10 +333,18 @@ if quer(nome) and abrir(M6, nome):
     f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
 
 # escolher um cartão toca ESSA fonte; "Tocar a melhor" toca a melhor (provado pelo "?s=" que o player pede ao servidor de mentira)
+def abrir_fontes(nome):
+    """OK em "Ver": espera pela janela das fontes (num emulador recém-arrancado a ficha pode ainda não aceitar o OK); se não abrir, repete o OK uma vez"""
+    for tent in range(2):
+        key('DPAD_CENTER')
+        for _ in range(14):
+            time.sleep(1)
+            if 'ESCOLHER FONTE' in texts(dump()): time.sleep(1.5); return True
+    return False
 nome = 'fontes-toca'
 if quer(nome) and abrir(M1, nome):
     n0 = len(serv_video())
-    key('DPAD_CENTER'); time.sleep(3.5)
+    abrir_fontes(nome)
     f, r = press('DPAD_DOWN', nome, espera=1.2)       # 1.a fila 4K -> 1080p: o cartão do TorBox (BluRay, DTS 5.1)
     check(f'{nome}: cartão 1080p focado e do TorBox (ordem: pronto, tamanho razoável, HDR, áudio)', 'TorrentsDB' in txt(f) and 'BluRay' in txt(f), txt(f))
     key('DPAD_CENTER'); time.sleep(9)
@@ -347,7 +355,7 @@ if quer(nome) and abrir(M1, nome):
 nome = 'fontes-melhor'
 if quer(nome) and abrir(M1, nome):
     n0 = len(serv_video())
-    key('DPAD_CENTER'); time.sleep(3.5)
+    abrir_fontes(nome)
     press('DPAD_UP', nome, esperado=eq('Tocar a melhor'))
     key('DPAD_CENTER'); time.sleep(9)
     v = serv_video()[n0:]
