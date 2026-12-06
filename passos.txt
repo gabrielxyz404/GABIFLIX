@@ -1,0 +1,192 @@
+1796588103 perfil=tel
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 1136
+WaitTime: 1137
+Complete
+12-06 20:15:06.653   484  1007 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-06 20:15:06.740   484   527 I ActivityManager: Start proc 4565:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-06 20:15:07.790   484   525 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-06 20:15:07.790   484   525 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +1s136ms
+12-06 20:15:07.846   484   521 I WindowManager: Screen frozen for +1s75ms due to Window{8a13fd3 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 861
+WaitTime: 871
+Complete
+12-06 20:15:22.155   484  2221 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-06 20:15:22.210   484   527 I ActivityManager: Start proc 6056:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-06 20:15:23.348   484   525 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-06 20:15:23.348   484   525 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +861ms
+1796588151 completo: serviço vivo=2 notificação:           android.text=String (Teste de legendas: 0/5 · 46,7 MB · Filme de teste 5 · motor antigo)
+          android.bigText=String (Teste de legendas: 0/5 · 46,7 MB
+1796588204 completo: com o ecrã bloqueado: serviço vivo=2 notificação:           android.text=String (Teste de legendas: 1/5 · 79,4 MB · Filme de teste 2 · motor antigo)
+          android.bigText=String (Teste de legendas: 1/5 · 79,4 MB
+total 16
+-rwx------ 1 u0_a166 u0_a166 3073 2026-12-06 20:19 gabiflix-teste-legendas-20261206-2019.json
+-rwx------ 1 u0_a166 u0_a166 2503 2026-12-06 20:19 gabiflix-teste-legendas-20261206-2019.txt
+
+FASE DE ÁUDIO (5 títulos)
+  já certa: 1 · corrigida: 2 · recusada: 2 · erro: 0
+  taxa de acerto (certa ou corrigida): 60 %
+  tempo até acertar: mediana 9,1 s · p90 16,1 s
+  erro estimado: mediana 91 ms · p90 203 ms
+  motor antigo: concorda com o novo em 3/5 (divergência mediana 3 ms)
+
+POR CATÁLOGO
+  netflix: 2 títulos, legenda 2, áudio 2 (certa 1, corrigida 0, recusada 1), mediana 26,6 s, erro 57 ms
+  prime: 1 títulos, legenda 1, áudio 1 (certa 0, corrigida 1, recusada 0), mediana 8,5 s, erro 91 ms
+  disney: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 1, recusada 1), mediana 25,0 s, erro 203 ms
+
+POR TIPO
+  filmes: 3 títulos, legenda 3, áudio 3 (certa 1, corrigida 1, recusada 1), mediana 9,1 s, erro 74 ms
+  séries: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 1, recusada 1), mediana 30,1 s, erro 203 ms
+
+
+TABELA POR TÍTULO
+#   | Nome                              | Tipo   | Catálogo      | Leve        | Legenda | Áudio   | Desloc.   | Erro est.| Tempo   | Bytes     | Falha/nota
+1   | Filme de teste 5                  | filme  | netflix       | ok          | hash    | OK      | +0 ms     | 57 ms    | 9,9 s   | 39,3 MB   | aceita z=12.5 janelas=3/3 escala=1.00000 deslocamento=363 ms
+2   | Filme de teste 2                  | filme  | prime         | ok          | titulo  | FIX     | -2831 ms  | 91 ms    | 8,7 s   | 21,5 MB   | aceita z=11.7 janelas=3/3 escala=1.00000 deslocamento=-2831 ms
+3   | Série de teste 2 S2E4             | série  | netflix       | ok          | hash    | REFUSED | –         | –        | 44,3 s  | 40,5 MB   | recusada z=21.2 janelas=8/10 (ajuste inseguro: janelas fora de uma reta de atra…
+4   | Série de teste 1 S2E4             | série  | disney        | ok          | titulo  | FIX     | -2793 ms  | 203 ms   | 16,2 s  | 24,9 MB   | aceita z=13.7 janelas=4/5 escala=1.00000 deslocamento=-2793 ms
+5   | Filme de teste 4                  | filme  | disney        | ok          | titulo  | REFUSED | –         | –        | 34,1 s  | 36,0 MB   | recusada z=4.6 janelas=4/9 (z baixo; pico ambíguo; escala fora das razões de fp…
+    mResumedActivity: ActivityRecord{4e7467 u0 android/com.android.internal.app.ResolverActivity t10}
+TESTE DE LEGENDAS
+Modo: Completo · Wi-Fi · limite: sem limite
+Estado: concluído
+Títulos medidos: 5 de 5
+Dados gastos: 162,2 MB (fase leve 1,2 MB, fase de áudio 161,0 MB)
+Tempo ativo: 247,1 s · pausas: 0
+
+FASE LEVE (pesquisa, moviehash, escolha)
+  com legenda PT: 5/5 (100 %)
+  legenda do hash (casa com o ficheiro): 2/5 (40 %)
+  sem fonte: 0 · sem legenda: 0 · falhas: 0
+
+FASE DE ÁUDIO (5 títulos)
+  já certa: 1 · corrigida: 2 · recusada: 2 · erro: 0
+  taxa de acerto (certa ou corrigida): 60 %
+  tempo até acertar: mediana 9,1 s · p90 16,1 s
+  erro estimado: mediana 91 ms · p90 203 ms
+  motor antigo: concorda com o novo em 3/5 (divergência mediana 3 ms)
+
+POR CATÁLOGO
+  netflix: 2 títulos, legenda 2, áudio 2 (certa 1, corrigida 0, recusada 1), mediana 26,6 s, erro 57 ms
+  prime: 1 títulos, legenda 1, áudio 1 (certa 0, corrigida 1, recusada 0), mediana 8,5 s, erro 91 ms
+  disney: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 1, recusada 1), mediana 25,0 s, erro 203 ms
+
+POR TIPO
+  filmes: 3 títulos, legenda 3, áudio 3 (certa 1, corrigida 1, recusada 1), mediana 9,1 s, erro 74 ms
+  séries: 2 títulos, legenda 2, áudio 2 (certa 0, corrigida 1, recusada 1), mediana 30,1 s, erro 203 ms
+
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 752
+WaitTime: 753
+Complete
+12-06 20:19:53.303   484  1007 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-06 20:19:53.351   484   527 I ActivityManager: Start proc 7587:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-06 20:19:54.071   484   525 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-06 20:19:54.071   484   525 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +752ms
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 693
+WaitTime: 695
+Complete
+12-06 20:20:07.596   484   810 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-06 20:20:07.648   484   527 I ActivityManager: Start proc 7681:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-06 20:20:08.339   484   525 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-06 20:20:08.340   484   525 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +693ms
+1796588436 poupanca: serviço vivo=0 notificação:         NotificationChannel{mId='gf-subtest', mName=Teste de legendas, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+1796588489 poupanca: com o ecrã bloqueado: serviço vivo=0 notificação:         NotificationChannel{mId='gf-subtest', mName=Teste de legendas, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+1796588489 poupanca: acabou durante o bloqueio (resultado já existe)
+total 16
+-rwx------ 1 u0_a166 u0_a166 2039 2026-12-06 20:21 gabiflix-teste-legendas-20261206-2021.json
+-rwx------ 1 u0_a166 u0_a166 2231 2026-12-06 20:21 gabiflix-teste-legendas-20261206-2021.txt
+  sem fonte: 0 · sem legenda: 0 · falhas: 0
+
+FASE DE ÁUDIO (3 títulos)
+  já certa: 1 · corrigida: 1 · recusada: 1 · erro: 0
+  taxa de acerto (certa ou corrigida): 67 %
+  tempo até acertar: mediana 8,5 s · p90 8,6 s
+  erro estimado: mediana 84 ms · p90 112 ms
+
+POR CATÁLOGO
+  netflix: 2 títulos, legenda 2, áudio 2 (certa 1, corrigida 0, recusada 1), mediana 8,6 s, erro 57 ms
+  prime: 1 títulos, legenda 1, áudio 1 (certa 0, corrigida 1, recusada 0), mediana 8,4 s, erro 112 ms
+  disney: 2 títulos, legenda 2, áudio 0 (certa 0, corrigida 0, recusada 0)
+
+POR TIPO
+  filmes: 3 títulos, legenda 3, áudio 2 (certa 1, corrigida 1, recusada 0), mediana 8,5 s, erro 84 ms
+  séries: 2 títulos, legenda 2, áudio 1 (certa 0, corrigida 0, recusada 1), mediana 8,6 s
+
+
+TABELA POR TÍTULO
+#   | Nome                              | Tipo   | Catálogo      | Leve        | Legenda | Áudio   | Desloc.   | Erro est.| Tempo   | Bytes     | Falha/nota
+1   | Filme de teste 5                  | filme  | netflix       | ok          | hash    | OK      | +0 ms     | 57 ms    | 9,3 s   | 11,8 MB   | aceita z=12.5 janelas=3/3 escala=1.00000 deslocamento=363 ms
+2   | Filme de teste 3                  | filme  | prime         | ok          | titulo  | FIX     | -3902 ms  | 112 ms   | 8,6 s   | 9,7 MB    | aceita z=11.5 janelas=3/3 escala=1.04271 deslocamento=-3902 ms
+3   | Série de teste 2 S1E3             | série  | disney        | ok          | hash    | –       | –         | –        | 0,2 s   | 0,2 MB    | 
+4   | Filme de teste 4                  | filme  | disney        | ok          | titulo  | –       | –         | –        | 0,2 s   | 0,2 MB    | 
+5   | Série de teste 1 S1E3             | série  | netflix       | ok          | titulo  | REFUSED | –         | –        | 8,7 s   | 10,8 MB   | recusada z=12.1 janelas=2/3 (janelas discordam;)
+    mResumedActivity: ActivityRecord{769fa76 u0 android/com.android.internal.app.ResolverActivity t12}
+TESTE DE LEGENDAS
+Modo: Poupança (amostra de 3) · dados móveis · limite: 5 GB
+Estado: concluído
+Títulos medidos: 5 de 5
+Dados gastos: 32,9 MB (fase leve 1,2 MB, fase de áudio 31,6 MB)
+Tempo ativo: 28,4 s · pausas: 0
+
+FASE LEVE (pesquisa, moviehash, escolha)
+  com legenda PT: 5/5 (100 %)
+  legenda do hash (casa com o ficheiro): 2/5 (40 %)
+  sem fonte: 0 · sem legenda: 0 · falhas: 0
+
+FASE DE ÁUDIO (3 títulos)
+  já certa: 1 · corrigida: 1 · recusada: 1 · erro: 0
+  taxa de acerto (certa ou corrigida): 67 %
+  tempo até acertar: mediana 8,5 s · p90 8,6 s
+  erro estimado: mediana 84 ms · p90 112 ms
+
+POR CATÁLOGO
+  netflix: 2 títulos, legenda 2, áudio 2 (certa 1, corrigida 0, recusada 1), mediana 8,6 s, erro 57 ms
+  prime: 1 títulos, legenda 1, áudio 1 (certa 0, corrigida 1, recusada 0), mediana 8,4 s, erro 112 ms
+  disney: 2 títulos, legenda 2, áudio 0 (certa 0, corrigida 0, recusada 0)
+
+POR TIPO
+  filmes: 3 títulos, legenda 3, áudio 2 (certa 1, corrigida 1, recusada 0), mediana 8,5 s, erro 84 ms
+  séries: 2 títulos, legenda 2, áudio 1 (certa 0, corrigida 0, recusada 1), mediana 8,6 s
+
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 775
+WaitTime: 776
+Complete
+12-06 20:21:51.040   484  2105 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-06 20:21:51.090   484   527 I ActivityManager: Start proc 8200:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-06 20:21:51.850   484   525 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-06 20:21:51.851   484   525 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +775ms
+1796588562 progresso: servidor de vídeo lento
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.gabrielxyz404.gabiflix/.SubTestActivity
+TotalTime: 756
+WaitTime: 757
+Complete
+12-06 20:22:48.490   484  1745 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.SubTestActivity (has extras)} from uid 0
+12-06 20:22:48.505   484   527 I ActivityManager: Start proc 8390:io.github.gabrielxyz404.gabiflix/u0a167 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.SubTestActivity}
+12-06 20:22:49.255   484   525 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.SubTestActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-06 20:22:49.256   484   525 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.SubTestActivity: +756ms
+1796588576 progresso: ecrã (antes do 1.º título): Teste de legendas~Teste de legendas: 0/5 · 1,3 MB | A medir: Filme de teste 5 · áudio (janela 1/3) | Tempo: 6 s · estimativa depois do 1.º título | Modo: Completo · limite: sem limite | Fase leve: 0,2 MB · áudio: 1,0 MB |  | Pode bloquear o ecrã ou sair da app: o teste continua em segundo plano.~Cancelar o teste~Fechar (continua em segundo plano)~
+1796588586 progresso: áudio 1.0 MB -> 3.7 MB
+12-06 20:23:07.208  8390  8419 I GabiFlixPlayer: SubTest fim cancelado=true
