@@ -255,7 +255,8 @@ public class SubTestActivity extends Activity {
         t.setTypeface(Typeface.MONOSPACE);
         t.setTextIsSelectable(false);
         root.addView(t);
-        Button dl = button("Descarregar resultados", v -> download());
+        final Button dl = button("Descarregar resultados", v -> download());
+        dlButton = dl;
         root.addView(dl);
         savedBox = new LinearLayout(this);
         savedBox.setOrientation(LinearLayout.VERTICAL);
@@ -268,6 +269,7 @@ public class SubTestActivity extends Activity {
     }
 
     private LinearLayout savedBox;
+    private Button dlButton;
     private static final int REQ_STORAGE = 2;
 
     /** texto dos ficheiros sem endereços, chaves nem a authKey desta sessão */
@@ -289,6 +291,15 @@ public class SubTestActivity extends Activity {
         } catch (Throwable t) {
             savedBox.addView(text("Não foi possível guardar em Transferências.", 14, false));
         }
+        showSaved();
+    }
+
+    /** o ecrã de resultados é comprido: leva o botão e a mensagem de "Guardado em Transferências" para a zona visível (na TV o botão está no fundo) */
+    private void showSaved() {
+        savedBox.post(() -> {
+            int up = dlButton == null ? 0 : dlButton.getHeight() + dp(8);
+            savedBox.requestRectangleOnScreen(new android.graphics.Rect(0, -up, savedBox.getWidth(), savedBox.getHeight()), false);
+        });
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
