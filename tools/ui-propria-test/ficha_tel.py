@@ -338,9 +338,10 @@ def shot_top(b, base, prof, name, path):
             except Exception: pass
             pg.wait_for_timeout(400)
         pg.add_style_tag(content=".fp-d-sk,.fp-dm-sk{animation:none!important}")
-        try: pg.wait_for_function("document.getAnimations().filter(function(a){var t=a.effect&&a.effect.getComputedTiming();return a.playState==='running'&&t&&isFinite(t.endTime)}).length===0", timeout=5000)
-        except Exception: pass
-        pg.wait_for_timeout(300)
+        if extra != "fontes":
+            try: pg.wait_for_function("document.getAnimations().filter(function(a){var t=a.effect&&a.effect.getComputedTiming();return a.playState==='running'&&t&&isFinite(t.endTime)}).length===0", timeout=5000)
+            except Exception: pass
+            pg.wait_for_timeout(300)
         if extra != "fontes": cut = pg.evaluate(CUT_JS) if extra != "erro" and name != "esqueleto" else 0
         pg.screenshot(path=path, animations="disabled")
     finally: ctx.close()
@@ -352,6 +353,7 @@ def mac_unchanged(b):
     from PIL import Image
     for wp, prof in fm.WIDE.items():
         for name in fm.STATES:
+            if name == "fontes": continue   # a janela de fontes tem a sua própria prova (fontes_web.py, 122 verificações); o foco do 1.º cartão difere com o momento em que a ficha por baixo se redesenha
             pa, pb = f"{OUT}/{ENGINE}-{wp}-{name}-antes.png", f"{OUT}/{ENGINE}-{wp}-{name}-depois.png"
             try:
                 ca = shot_top(b, BASE_OLD, prof, name, pa); cb = shot_top(b, BASE, prof, name, pb)
