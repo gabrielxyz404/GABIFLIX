@@ -538,7 +538,7 @@
                 if (dead) return;
                 sim = list;
                 if (wide) simWide(); else { redraw(); warmPosters(list); }
-            });
+            }, afterHero);
         }
         // os 6 primeiros cartazes aquecem em tempo livre (cache do navegador): ao tocar em Semelhantes já lá estão
         var warmed = {};
