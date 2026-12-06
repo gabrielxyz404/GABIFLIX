@@ -1,0 +1,71 @@
+=== antes de abrir semelhantes-rapido (t=5s)
+Tasks: 260 total,   1 running, 259 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2799660K used,  1216864K free,   250496K buffers
+ Swap:  3012388K total,    30208K used,  2982180K free,  1643996K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7520 root         20   0  10G 5.1M 4.3M R  4.0   0.1   0:00.01 top -n 1 -b -m 8
+   23 root         20   0    0    0    0 S  4.0   0.0   0:00.64 [ksoftirqd/1]
+ 7475 system       20   0  13G  96M  48M S  0.0   2.4   0:00.01 com.android.keychain
+ 7464 artd         20   0  10G  11M 8.8M S  0.0   0.2   0:00.01 artd
+ 7460 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/1:2-virtio_vsock]
+ 5556 root         20   0    0    0    0 I  0.0   0.0   0:00.74 [kworker/1:0-virtio_vsock]
+ 5030 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/u4:2-ext4-rsv-conversion]
+ 4996 root         20   0    0    0    0 I  0.0   0.0   0:00.13 [kworker/0:0-events]
+
+anr: 
+
+1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-06 18:53:37.203   802   847 V WindowManagerShell: start default transition animation, info = {id=57 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{d36ba12 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0xf7a56b7 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{3b8fc98 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x60cde24 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-06 18:53:37.277   802   865 W Looper  : Slow delivery took 67ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@b8ef766 m=0
+12-06 18:53:37.471   507  1075 D CoreBackPreview: Window{df1b009 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback null
+12-06 18:53:37.484   507  4882 W InputManager-JNI: Input channel object 'df1b009 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+12-06 18:53:42.646   507   530 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-06 18:53:42.646   507   530 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-06 18:53:42.646   507   530 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-06 18:53:42.646   507   530 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-06 18:53:42.646   507   530 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+
+=== antes de abrir semelhantes-refina (t=17s)
+Tasks: 260 total,   1 running, 259 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2846784K used,  1169740K free,   250644K buffers
+ Swap:  3012388K total,    29696K used,  2982692K free,  1645172K cached
+200%cpu   0%user   0%nice   0%sys 200%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7819 root         20   0  10G 5.1M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 7803 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/0:2-virtio_vsock]
+ 7724 u0_a141      10 -10  14G 185M  86M S  0.0   4.7   0:01.44 io.github.gabrielxyz404.gabiflix
+ 7475 system       20   0  13G  96M  49M S  0.0   2.4   0:00.01 com.android.keychain
+ 7460 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/1:2-virtio_vsock]
+ 5556 root         20   0    0    0    0 I  0.0   0.0   0:00.74 [kworker/1:0-virtio_vsock]
+ 5030 root         20   0    0    0    0 I  0.0   0.0   0:00.05 [kworker/u4:2-phy1]
+ 4996 root         20   0    0    0    0 I  0.0   0.0   0:00.14 [kworker/0:0-events]
+
+anr: 
+Janky frames: 9 (50.00%)
+tivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-06 18:53:53.433   507   526 V WindowManager:     info={id=63 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{null m=OPEN f=STARTING_WINDOW_TRANSFER|FILLS_TASK|IS_BEHIND_STARTING_WINDOW leash=Surface(name=ActivityRecord{7281334 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0xca86ef7 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1},{null m=TO_BACK f=FILLS_TASK|IS_BEHIND_STARTING_WINDOW|IS_OCCLUDED leash=Surface(name=ActivityRecord{5a52aca u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xb472af6 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{d2e945c token=android.os.Binder@84a2cf})/@0x79690f3 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-06 18:53:53.491   507  6699 D CoreBackPreview: Window{7597fd0 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@14a2ce, mPriority=0, mIsAnimationCallback=false}
+12-06 18:53:54.203  7724  7724 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-06 18:53:54.211   507   526 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity for user 0: +1s246ms
+12-06 18:53:55.418  7724  7724 I GFFICHA : semelhantes n=2 ids=tt1000105,tt1000001
+
+=== antes de abrir elenco (t=84s)
+Tasks: 260 total,   1 running, 259 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2859412K used,  1157112K free,   250872K buffers
+ Swap:  3012388K total,    30464K used,  2981924K free,  1645640K cached
+200%cpu   4%user   0%nice   4%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 8284 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -n 1 -b -m 8
+ 7850 u0_a141      10 -10  14G 175M  88M S  0.0   4.4   0:02.44 io.github.gabrielxyz404.gabiflix
+ 7803 root         20   0    0    0    0 I  0.0   0.0   0:00.01 [kworker/0:2-virtio_vsock]
+ 7475 system       20   0  13G  94M  49M S  0.0   2.3   0:00.01 com.android.keychain
+ 7460 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/1:2-virtio_vsock]
+ 5556 root         20   0    0    0    0 I  0.0   0.0   0:00.74 [kworker/1:0-virtio_vsock]
+ 5030 root         20   0    0    0    0 I  0.0   0.0   0:00.07 [kworker/u4:2-ext4-rsv-conversion]
+ 4996 root         20   0    0    0    0 I  0.0   0.0   0:00.14 [kworker/0:0-virtio_vsock]
+
+anr: 
+Janky frames: 27 (71.05%)
+12-06 18:54:44.284  7850  7850 I GFFICHA : desceu: segunda pagina
+
