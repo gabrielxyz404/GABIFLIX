@@ -1,0 +1,6 @@
+262144 {"ocioso": {"quadros": 0, "lentos": 0, "pct": null, "p50": "4950", "p90": "4950", "p99": "4950"}, "uma_tecla": {"quadros": 6, "lentos": 6, "pct": 100.0, "p50": "73", "p90": "105", "p99": "105"}, "vertical": {"quadros": 125, "lentos": 105, "pct": 84.0, "p50": "36", "p90": "73", "p99": "97"}, "horizontal": {"quadros": 129, "lentos": 112, "pct": 86.8, "p50": "32", "p90": "57", "p99": "97"}, "rolagem": null}
+0 {"ocioso": {"quadros": 0, "lentos": 0, "pct": null, "p50": "4950", "p90": "4950", "p99": "4950"}, "uma_tecla": {"quadros": 6, "lentos": 6, "pct": 100.0, "p50": "40", "p90": "61", "p99": "61"}, "vertical": {"quadros": 136, "lentos": 114, "pct": 83.8, "p50": "32", "p90": "65", "p99": "81"}, "horizontal": {"quadros": 129, "lentos": 111, "pct": 86.0, "p50": "32", "p90": "65", "p99": "93"}, "rolagem": null}
+| variante | vertical % lentos (p50/p90 ms, quadros) | horizontal % lentos (p50/p90, quadros) |
+|---|---|---|
+| 262144 (ocioso 0 quadros em 5 s; 1 tecla 6 quadros) | 84.0 (36/73, 125) | 86.8 (32/57, 129) |
+| 0 (ocioso 0 quadros em 5 s; 1 tecla 6 quadros) | 83.8 (32/65, 136) | 86.0 (32/65, 129) |
