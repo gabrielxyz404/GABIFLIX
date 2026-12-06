@@ -1,0 +1,8 @@
+8192 {"ocioso": {"quadros": 0, "lentos": 0, "pct": null, "p50": "4950", "p90": "4950", "p99": "4950"}, "uma_tecla": {"quadros": 6, "lentos": 6, "pct": 100.0, "p50": "77", "p90": "85", "p99": "85"}, "vertical": {"quadros": 128, "lentos": 107, "pct": 83.6, "p50": "32", "p90": "69", "p99": "113"}, "horizontal": {"quadros": 124, "lentos": 110, "pct": 88.7, "p50": "29", "p90": "57", "p99": "81"}, "rolagem": null}
+8320 {"ocioso": {"quadros": 0, "lentos": 0, "pct": null, "p50": "4950", "p90": "4950", "p99": "4950"}, "uma_tecla": {"quadros": 6, "lentos": 6, "pct": 100.0, "p50": "44", "p90": "53", "p99": "53"}, "vertical": {"quadros": 137, "lentos": 113, "pct": 82.5, "p50": "30", "p90": "57", "p99": "93"}, "horizontal": {"quadros": 128, "lentos": 111, "pct": 86.7, "p50": "30", "p90": "57", "p99": "73"}, "rolagem": null}
+13183 {"ocioso": {"quadros": 0, "lentos": 0, "pct": null, "p50": "4950", "p90": "4950", "p99": "4950"}, "uma_tecla": {"quadros": 6, "lentos": 6, "pct": 100.0, "p50": "36", "p90": "44", "p99": "44"}, "vertical": {"quadros": 138, "lentos": 118, "pct": 85.5, "p50": "30", "p90": "57", "p99": "69"}, "horizontal": {"quadros": 129, "lentos": 111, "pct": 86.0, "p50": "29", "p90": "57", "p99": "65"}, "rolagem": null}
+| variante | vertical % lentos (p50/p90 ms, quadros) | horizontal % lentos (p50/p90, quadros) |
+|---|---|---|
+| 8192 (ocioso 0 quadros em 5 s; 1 tecla 6 quadros) | 83.6 (32/69, 128) | 88.7 (29/57, 124) |
+| 8320 (ocioso 0 quadros em 5 s; 1 tecla 6 quadros) | 82.5 (30/57, 137) | 86.7 (30/57, 128) |
+| 13183 (ocioso 0 quadros em 5 s; 1 tecla 6 quadros) | 85.5 (30/57, 138) | 86.0 (29/57, 129) |
