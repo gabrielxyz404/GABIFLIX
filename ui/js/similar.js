@@ -55,6 +55,7 @@
         };
     }
     var cats = lru(CAT_KEY, CAT_MAX), ress = lru(RES_KEY, RES_MAX);
+    function mark(n) { try { performance.mark('fp-sim-' + n); } catch (e) {} }
     function idle(f, ms) { if (w.requestIdleCallback) return w.requestIdleCallback(f, { timeout: ms || 500 }); return setTimeout(f, 60); }
 
     // ---------- catálogos do Cinemeta (um pedido por tipo+género; limite de tempo; no máximo 2 ao mesmo tempo) ----------
@@ -69,7 +70,7 @@
         return inflight[k] = new Promise(function (resolve) {
             waitQ.push(function () {
                 var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); fin(null); }, REQ_MS), over = false;
-                function fin(v) { if (over) return; over = true; clearTimeout(to); active--; delete inflight[k]; if (v) { var e = { t: Date.now(), v: v }; memCat[k] = e; cats.put(k, e); } resolve(v); pump(); }
+                function fin(v) { if (over) return; over = true; mark('cat-' + g + (v ? '-ok' : '-falhou')); clearTimeout(to); active--; delete inflight[k]; if (v) { var e = { t: Date.now(), v: v }; memCat[k] = e; cats.put(k, e); } resolve(v); pump(); }
                 var opt = { credentials: 'omit', priority: 'low' }; if (ctl) opt.signal = ctl.signal;
                 fetch(FP.CINEMETA + '/catalog/' + ty + '/top/genre=' + encodeURIComponent(g) + '.json', opt)
                     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -165,8 +166,9 @@
         if (!gens.length) { emit([], true); return h; }
         var r = memRes[rk] || ress.get(rk);
         if (r && Date.now() - r.t < RES_FRESH) { memRes[rk] = r; emit(r.list, true); return h; }
+        mark('ask');
         var got = new Array(gens.length), settled = 0, shown = '', stage = 0, qlist = null, refT = 0;
-        function put(l, fin) { var s = l.map(function (x) { return x.id; }).join(); if (s === shown && !fin) return; shown = s; emit(l, fin); }
+        function put(l, fin) { mark((fin ? 'final-' : 'parcial-') + l.length); var s = l.map(function (x) { return x.id; }).join(); if (s === shown && !fin) return; shown = s; emit(l, fin); }
         gens.forEach(function (g, i) { var c = catNow(ty, g); if (c && c.fresh) { got[i] = c.v; settled++; } else if (c) got[i] = c.v; });   // antigo serve já, e volta a pedir
         function build() { return ptOverlay(FP.similarRank(src, gens, got.filter(Boolean), ty, LIST)); }
         function finish() {

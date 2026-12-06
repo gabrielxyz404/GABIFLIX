@@ -330,13 +330,14 @@ def shot_top(b, base, prof, name, path):
     ctx, st = ctx_for(b, prof, prep); pg = ctx.new_page()
     try:
         go(pg, base, hash_, sel, 3500 if extra == "erro" else (2500 if name == "esqueleto" else 2200))
-        if extra == "fontes": fm.open_sheet(pg)
+        if extra == "fontes":
+            cut = pg.evaluate("(function(){var r=document.querySelector('.fp-dm-rail');return r?Math.round(r.getBoundingClientRect().top):0})()"); fm.open_sheet(pg)
         else:
             try: pg.wait_for_function("(function(){var b=document.querySelector('.fp-dm-badges');return !b||!b.classList.contains('is-empty')})()", timeout=6000)
             except Exception: pass
             pg.wait_for_timeout(400)
         pg.add_style_tag(content=".fp-d-sk,.fp-dm-sk{animation:none!important}")
-        cut = pg.evaluate(CUT_JS) if extra not in ("erro", "fontes") and name != "esqueleto" else 0
+        if extra != "fontes": cut = pg.evaluate(CUT_JS) if extra != "erro" and name != "esqueleto" else 0
         pg.screenshot(path=path, animations="disabled")
     finally: ctx.close()
     return cut

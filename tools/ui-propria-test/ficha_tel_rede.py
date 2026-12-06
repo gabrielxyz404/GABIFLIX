@@ -51,7 +51,7 @@ def one(b, base, scen):
 def main():
     res = {}
     with sync_playwright() as p:
-        kw = {"executable_path": fm.EXE, "args": ["--no-sandbox"]} if fm.EXE else {"args": ["--no-sandbox"]}
+        kw = {"executable_path": fm.EXE, "args": ["--no-sandbox"]} if fm.EXE else ({"args": ["--no-sandbox"]} if ENGINE == "chromium" else {})
         b = getattr(p, ENGINE).launch(**kw)
         for scen in ("frio-inicio", "frio-direto", "aquecido"):
             for r in range(ROUNDS):
@@ -59,6 +59,8 @@ def main():
                     if not base: continue
                     try:
                         o = one(b, base, scen); pg, ctx = o.pop("_pg"), o.pop("_ctx")
+                        if os.environ.get("DIAG") and r == 0 and scen != "aquecido":
+                            print("DIAG", label, scen, json.dumps(pg.evaluate("[performance.getEntriesByType('mark').filter(m=>/fp-sim/.test(m.name)).map(m=>[m.name,Math.round(m.startTime)]),performance.getEntriesByType('resource').filter(r=>/cinemeta|wiki|justwatch|metahub|data\\//.test(r.name)).map(r=>[r.name.replace(/https:\\/\\/|\\?.*/g,'').slice(0,70),Math.round(r.startTime),Math.round(r.responseEnd),r.transferSize,r.initiatorType])]")), flush=True)
                         if label == "depois" and scen == "frio-inicio" and r == 0:
                             pg.click("[data-fp=tab-sim]"); pg.wait_for_timeout(1200); pg.screenshot(path=f"{OUT}/{ENGINE}-rede-semelhantes.png", animations="disabled")
                             pg.click("[data-fp=tab-cast]"); pg.wait_for_timeout(1500); pg.evaluate("document.querySelector('.fp-dp-people').scrollIntoView({block:'center'})"); pg.wait_for_timeout(600)
