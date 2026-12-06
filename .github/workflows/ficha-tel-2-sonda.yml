@@ -1,0 +1,22 @@
+name: Ficha do telemóvel 2 - sonda de rede (Cinemeta, Wikipedia, JustWatch)
+on:
+  push:
+    branches: ['ficha-tel-2-sonda-**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/ui-propria-test/sonda/rede.mjs 2>&1 | tee /tmp/sonda.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp /tmp/sonda.log /tmp/out/ && cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm sonda
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ficha-tel-2-out-${{ github.ref_name }}
