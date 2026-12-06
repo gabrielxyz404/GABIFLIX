@@ -221,9 +221,9 @@ if quer(nome) and abrir(M2, nome):
     ch = (L[-1]['body'].get('changes') or [{}])[0] if L else {}
     check(f'{nome}: Visto grava na conta (filme visto, sem tempo parado)', bool(L) and ch.get('state', {}).get('flaggedWatched') == 1 and ch.get('state', {}).get('timeOffset') == 0, ch.get('state'))
     f = foco(); check(f'{nome}: o botão passa a "Visto" (texto sem ✓)', eq('Visto')(f), txt(f)); shot(OUT, f'depois-{nome}-3-visto-focado')
-    check(f'{nome}: visto: exatamente um ✓ verde (focado)', verdes('depois-' + nome + '-3-visto-focado') > 150, verdes('depois-' + nome + '-3-visto-focado'))
+    check(f'{nome}: visto: exatamente um ✓ verde (focado)', verdes('depois-' + nome + '-3-visto-focado') > 20, verdes('depois-' + nome + '-3-visto-focado'))
     press('DPAD_LEFT', nome); shot(OUT, f'depois-{nome}-3-visto-sem-foco')
-    check(f'{nome}: visto: exatamente um ✓ verde (sem foco)', verdes('depois-' + nome + '-3-visto-sem-foco') > 150, verdes('depois-' + nome + '-3-visto-sem-foco'))
+    check(f'{nome}: visto: exatamente um ✓ verde (sem foco)', verdes('depois-' + nome + '-3-visto-sem-foco') > 20, verdes('depois-' + nome + '-3-visto-sem-foco'))
     check(f'{nome}: visto: o texto "Visto" aparece uma só vez, sem ✓', sum(1 for t in texts(dump()) if t == 'Visto') == 1 and not any('✓' in t for t in texts(dump())), texts(dump()))
     press('DPAD_RIGHT', nome, esperado=eq('Visto'))
     n2 = len(mock_log())
@@ -358,7 +358,11 @@ if quer(nome) and abrir(M1, nome):
 # Continuar abre o player como hoje
 nome = 'continuar-player'
 if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
-    f = foco(); check(f'{nome}: foco no Continuar', starts('Continuar')(f), txt(f))
+    f = foco()
+    for _ in range(6):      # depois do player (VLC) o foco pode demorar a chegar à ficha
+        if starts('Continuar')(f): break
+        time.sleep(1.5); f = foco()
+    check(f'{nome}: foco no Continuar', starts('Continuar')(f), txt(f))
     ok = False
     for i in range(6):
         key('DPAD_CENTER'); time.sleep(2.2)

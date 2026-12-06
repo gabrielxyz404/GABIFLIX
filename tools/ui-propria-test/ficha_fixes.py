@@ -86,6 +86,8 @@ def run():
             print(f"INFO {t} tempo: título visível {t_title * 1000:.0f} ms; fila Semelhantes visível {t_rail * 1000:.0f} ms (a ficha não espera por ela)", flush=True)
             results.append({"nome": f"{t} medida", "ok": True, "info": f"titulo={t_title * 1000:.0f}ms fila={t_rail * 1000:.0f}ms"})
             pg.screenshot(path=f"{OUT}/semelhantes-web-{wp}.png")
+            pg.evaluate("(function(){var r=document.querySelector('.fp-dm-rail');if(r){var s=r.closest('.fp-dm-scroll')||document.scrollingElement;r.scrollIntoView({block:'end'})}})()"); pg.wait_for_timeout(600)
+            pg.screenshot(path=f"{OUT}/semelhantes-web-{wp}-fila.png")
             ctx.close()
             ctx, st = ctx_for(b, prof, prep_pool(["Action", "Sci-Fi", "Thriller"], [])); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dm-title")
             body = pg.inner_text("body")
