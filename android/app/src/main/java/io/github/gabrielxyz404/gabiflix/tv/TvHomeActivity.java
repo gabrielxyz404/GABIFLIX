@@ -34,7 +34,6 @@ public class TvHomeActivity extends TvBase {
     private static final int BG = 0xFF07070A;
     private static final int N = Services.ALL.size();
 
-    private TvTopBar.Sidebar sidebar;       // opção C dos botões do topo
     private RecyclerView list;
     private ImageView heroImg;
     private TextView heroTag, heroTitle, heroText;
@@ -156,23 +155,15 @@ public class TvHomeActivity extends TvBase {
             @Override public void update() { Updater.run(TvHomeActivity.this); prefetchSoon(); }
             @Override public void account() { onAccount(); }
         };
-        String bt = Dbg.botoes(this);
         java.util.List<View> topBtns = new java.util.ArrayList<>();
-        if (bt.equals("B")) {
-            View menu = TvTopBar.menuButton(this);
-            menu.setOnClickListener(v -> TvTopBar.openPanel(this, acts));
-            top.addView(menu);
-            topBtns.add(menu);
-        } else if (!bt.equals("C")) {
-            String[][] defs = {{"later", "Mais Tarde"}, {"search", "Pesquisar"}, {"refresh", "Atualizar"}, {"account", "Perfil"}};
-            Runnable[] runs = {acts::later, acts::search, acts::update, acts::account};
-            for (int i = 0; i < defs.length; i++) {
-                View v = TvTopBar.pill(this, defs[i][0], defs[i][1]);
-                final Runnable r = runs[i];
-                v.setOnClickListener(x -> r.run());
-                top.addView(v);
-                topBtns.add(v);
-            }
+        String[][] defs = {{"later", "Mais Tarde"}, {"search", "Pesquisar"}, {"refresh", "Atualizar"}, {"account", "Perfil"}};
+        Runnable[] runs = {acts::later, acts::search, acts::update, acts::account};
+        for (int i = 0; i < defs.length; i++) {
+            View v = TvTopBar.pill(this, defs[i][0], defs[i][1]);
+            final Runnable r = runs[i];
+            v.setOnClickListener(x -> r.run());
+            top.addView(v);
+            topBtns.add(v);
         }
         if (!topBtns.isEmpty()) {
             View first = topBtns.get(0);
@@ -275,16 +266,7 @@ public class TvHomeActivity extends TvBase {
         contList.setAdapter(contAdapter);
         contBox.addView(contList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(contBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (bt.equals("C")) {
-            root.setPadding(Ui.dp(this, 68), 0, 0, 0);
-            FrameLayout stage = new FrameLayout(this);
-            stage.setBackgroundColor(BG);
-            stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            sidebar = new TvTopBar.Sidebar(this, acts, () -> focusCard(lastFocused, 0));
-            sidebar.onLeaveRight = () -> focusCard(lastFocused, 0);
-            stage.addView(sidebar.bar, sidebar.params());
-            setContentView(stage);
-        } else setContentView(root);
+        setContentView(root);
         showHero(0, true);
         focusCard(0, 0);
         prefetch();
@@ -657,7 +639,7 @@ public class TvHomeActivity extends TvBase {
                 if (p >= 0) contFocus = p;
                 if (k == KeyEvent.KEYCODE_DPAD_UP) { focusCard(lastFocused, 0); return true; }
                 if (k == KeyEvent.KEYCODE_DPAD_DOWN) return true;
-                if (k == KeyEvent.KEYCODE_DPAD_LEFT && p == 0) { if (sidebar != null) sidebar.focusFirst(); return true; }
+                if (k == KeyEvent.KEYCODE_DPAD_LEFT && p == 0) return true;
                 if (k == KeyEvent.KEYCODE_DPAD_RIGHT && p == contAdapter.getItemCount() - 1) return true;
             } else if (f != null && f.getParent() == list) {
                 if (k == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -667,12 +649,6 @@ public class TvHomeActivity extends TvBase {
             }
         }
         return super.dispatchKeyEvent(e);
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (sidebar != null && sidebar.hasFocus()) { focusCard(lastFocused, 0); return; }
-        super.onBackPressed();
     }
 
     @Override
@@ -744,7 +720,6 @@ public class TvHomeActivity extends TvBase {
             f.setOnKeyListener((v, code, ev) -> {
                 if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
                 int p = h.getBindingAdapterPosition();
-                if (code == KeyEvent.KEYCODE_DPAD_LEFT && p == 0 && sidebar != null) { sidebar.focusFirst(); return true; }
                 return (code == KeyEvent.KEYCODE_DPAD_LEFT && p == 0) || (code == KeyEvent.KEYCODE_DPAD_RIGHT && p == N - 1);
             });
             f.setOnClickListener(v -> {

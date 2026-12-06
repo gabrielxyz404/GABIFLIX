@@ -9,6 +9,7 @@ public final class TvCaches {
     /** respostas JSON do catálogo (Net) e bitmaps de pôsteres (Glide): voltam a ser baixados/decodificados se o usuário voltar à navegação. Só na thread principal. */
     public static void release(Context c) {
         try { Net.clearCache(); } catch (Throwable ignored) {}
+        try { SimilarLoader.trim(); } catch (Throwable ignored) {}
         try { com.bumptech.glide.Glide.get(c.getApplicationContext()).clearMemory(); } catch (Throwable ignored) {}
     }
 }

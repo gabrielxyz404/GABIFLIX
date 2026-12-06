@@ -64,7 +64,7 @@ def go_script(meta, lib=None, service=None, sim=False):
     if sim: extra += ''.join(f"--es {k} '{v}' " for k, v in SIM.items())
     return f"am start -n {PKG}/.tv.TvHomeActivity {extra}\n"
 
-def lancar(out, meta, lib=None, service=None, sim=False, tentativas=3, espera=45, depois=3.0):
+def lancar(out, meta, lib=None, service=None, sim=False, tentativas=3, espera=45, depois=3.0, marca=False):
     """abre a ficha (via Início de teste); se não chegar (o launcher tirou a app do ecrã, falha de arranque), repete até 3x. True se a meta chegou"""
     open('/tmp/go.sh', 'w', encoding='utf-8').write(go_script(meta, lib, service, sim))
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
@@ -72,6 +72,7 @@ def lancar(out, meta, lib=None, service=None, sim=False, tentativas=3, espera=45
         if 'ok' not in shs('shell', 'echo', 'ok', timeout=20):
             print('  o emulador não responde ao adb', flush=True); return False
         sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c')
+        if marca: sh('shell', 'log', '-t', 'GFMARK', 'abrir')
         sh('shell', 'sh', '/data/local/tmp/go.sh')
         t0 = time.time()
         while time.time() - t0 < espera:

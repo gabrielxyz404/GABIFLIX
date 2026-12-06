@@ -112,6 +112,50 @@ def contraste_linha(root, prefixo):
         return round((a + 0.05) / (b_ + 0.05), 2)
     except Exception as e: return None
 
+def rostos(root, nomes):
+    """os círculos do elenco (content-desc "Foto de NOME"): caixa e quantas cores dominantes tem cada um (círculo liso com iniciais: poucas; retrato: muitas). Uma só captura de ecrã"""
+    out = {}
+    try:
+        from PIL import Image
+        import io
+        from collections import Counter
+        im = Image.open(io.BytesIO(sh('exec-out', 'screencap', '-p'))).convert('RGB')
+    except Exception: im = None
+    for nome_ in nomes:
+        n = [x for x in root.iter('node') if x.get('content-desc') == 'Foto de ' + nome_]
+        if not n: out[nome_] = None; continue
+        bb = bounds(n[0]); cores = -1
+        if im is not None:
+            m_ = int((bb[2] - bb[0]) * 0.15)
+            px = list(im.crop((bb[0] + m_, bb[1] + m_, bb[2] - m_, bb[3] - m_)).getdata())
+            c = Counter((r_ >> 5, g_ >> 5, b_ >> 5) for (r_, g_, b_) in px)
+            cores = sum(1 for v in c.values() if v >= 0.015 * len(px))
+        out[nome_] = dict(caixa=bb, cores=cores)
+    return out
+def pedidos_wiki(n0=0): return [x['name'] for x in mock_log()[n0:] if x.get('api') == 'wiki']
+def espera_log(frases, t=30, tag='GFFICHA'):
+    t0 = time.time()
+    while time.time() - t0 < t:
+        L = logcat('-s', tag)
+        if all(f in L for f in frases): return True
+        time.sleep(1)
+    return False
+def apaga_caches(*nomes):
+    """as caches em disco da app (como root no emulador): para a prova ver a primeira abertura de um título, sem nada guardado"""
+    for n_ in nomes: sh('shell', 'rm', '-f', f'/data/data/{PKG}/cache/{n_}')
+def pos(root, prefixos):
+    d = {}
+    for n in root.iter('node'):
+        t_ = n.get('text') or ''
+        if n.get('package') == PKG and any(t_ == p_ or (p_.endswith('*') and t_.startswith(p_[:-1])) for p_ in prefixos): d[t_] = bounds(n)
+    return d
+def foco_desc():
+    r = dump()
+    if r is None: return None
+    for n in r.iter('node'):
+        if n.get('focused') == 'true' and n.get('package') == PKG: return dict(desc=n.get('content-desc') or '', caixa=bounds(n))
+    return None
+
 # ---------------- preparação ----------------
 prepara(apk)
 open(f'{OUT}/sistema-{ROT}.txt', 'w').write(shs('shell', 'getprop', 'ro.build.version.sdk') + shs('shell', 'getprop', 'ro.product.cpu.abi') + shs('shell', 'wm', 'size') + shs('shell', 'wm', 'density'))
@@ -155,7 +199,8 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     check(f'{nome}: foco inicial no Continuar com minutos que faltam', starts('Continuar · 37 min')(f), txt(f))
     check(f'{nome}: "NETFLIX APRESENTA"', 'NETFLIX APRESENTA' in T)
     check(f'{nome}: título, ano, duração, géneros, IMDb e nota', all(x in ' '.join(T) for x in ('Runner', '2026', '1h 38min', 'Ação, Comédia, Suspense', 'IMDb', '6.6')), [t for t in T if '2026' in t])
-    check(f'{nome}: sinopse e "Com <elenco>" (3 nomes)', any('Com Alan Ritchson, Owen Wilson, Rodrigo Santoro.' in t for t in T) and not any('Quarto Nome' in t for t in T))
+    # (a linha de texto "Com A, B, C." foi trocada por círculos com a foto e o nome de cada um: continuam a ser só os 3 nomes que se veem)
+    check(f'{nome}: sinopse e elenco (3 nomes em círculos, sem o 4.o)', all(x in T for x in ('Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro')) and not any('Quarto Nome' in t for t in T) and any('transportador' in t for t in T))
     check(f'{nome}: etiquetas 4K, HDR e 5.1 vindas das fontes', all(x in T for x in ('4K', 'HDR', '5.1')), T)
     check(f'{nome}: botões Continuar, Mais Tarde, Trailer, Visto', all(x in ' '.join(T) for x in ('Mais Tarde', 'Trailer', 'Visto')))
     check(f'{nome}: dica Semelhantes visível', 'Semelhantes' in T)
@@ -319,6 +364,7 @@ nome = 'sem-elenco'
 if quer(nome) and abrir(M4, nome, service='hbo'):
     T = texts(dump()); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: sinopse sem a linha "Com …"', any('transportador' in t for t in T) and not any('Com ' in t for t in T), [t for t in T if 'transportador' in t])
+    check(f'{nome}: sem elenco: nenhum círculo de foto', not any((n.get('content-desc') or '').startswith('Foto de ') for n in dump().iter('node')))
 nome = 'titulo-longo'
 if quer(nome) and abrir(M5, nome, service='cinemateca'):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
@@ -331,6 +377,109 @@ if quer(nome) and abrir(M6, nome):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
     check(f'{nome}: catálogo falhou: a dica e a fila não aparecem', 'Semelhantes' not in T, T[:10])
     f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
+
+# ---------------- Semelhantes depressa (sem esperar nem pelo catálogo mais lento) ----------------
+M8 = meta('tt1000008', 'movie', 'Filme Lento')
+nome = 'semelhantes-rapido'
+if quer(nome):
+    apaga_caches('similar-v1.json')
+    if abrir(M2, nome, depois=1.0, marca=True):
+        L = logcat().splitlines()
+        def tt(fr): return [ts(l) for l in L if fr in l]
+        mk, me, da, fi = tt('GFMARK'), tt('detalhe: meta pronta'), tt('semelhantes: dados'), tt('semelhantes n=')
+        ok_t = bool(mk and me and da and fi)
+        a1 = (da[0] - me[0]) if ok_t else None
+        check(f'{nome}: primeira vez (sem cache): os dados chegam até 0,7 s depois da ficha completa (antes: >= 0,7 s só de espera + pedidos)', ok_t and a1 <= 0.7, f'dados-meta={a1}')
+        check(f'{nome}: a fila fica montada até 1,2 s depois da ficha completa (antes: >= 1,2 s só de espera)', ok_t and (fi[0] - me[0]) <= 1.2, f'fila-meta={(fi[0] - me[0]) if ok_t else None}')
+        T = texts(dump()); check(f'{nome}: a dica "Semelhantes" está à vista ~2 s depois de abrir', 'Semelhantes' in T, T[:10])
+        RES['cenarios'][nome] = dict(dados_menos_meta=a1, fila_menos_meta=(fi[0] - me[0]) if ok_t else None)
+        # segunda abertura (processo novo): a lista vem da cache em disco, antes de a ficha completa chegar
+        if lancar(OUT, M2, depois=1.0, marca=True):
+            L = logcat().splitlines()
+            mk, me, da = tt('GFMARK'), tt('detalhe: meta pronta'), tt('semelhantes: dados')
+            ok2 = bool(mk and me and da)
+            check(f'{nome}: segunda abertura: a fila vem da cache (disco) sem esperar pela rede (dados <= ficha completa)', ok2 and da[0] <= me[0] + 0.1, f'dados-meta={(da[0] - me[0]) if ok2 else None}')
+            RES['cenarios'][nome]['cache_dados_menos_meta'] = (da[0] - me[0]) if ok2 else None
+nome = 'semelhantes-refina'
+if quer(nome):
+    apaga_caches('similar-v1.json')
+    if abrir(M8, nome, depois=1.5):
+        T = texts(dump()); check(f'{nome}: a dica "Semelhantes" aparece sem esperar o catálogo lento (4 s)', 'Semelhantes' in T and 'semelhantes: refinada' not in logcat('-s', 'GFPERF'), T[:8])
+        f, r = press('DPAD_DOWN', nome, espera=1.4); f, r = press('DPAD_RIGHT', nome)
+        fa = foco_desc(); shot(OUT, f'depois-{nome}-1-provisoria')
+        lg0 = logcat('-s', 'GFFICHA').count('semelhantes n=')
+        ok = espera_log(['semelhantes: refinada'], 25, 'GFPERF'); time.sleep(1.5)
+        fb = foco_desc(); shot(OUT, f'depois-{nome}-2-refinada-a-espera')
+        check(f'{nome}: a lista refinada chegou com o foco dentro da fila', ok, '')
+        check(f'{nome}: o foco e a posição não mudaram (a fila espera que o foco saia)', fa and fb and fa == fb and logcat('-s', 'GFFICHA').count('semelhantes n=') == lg0, (fa, fb))
+        f, r = press('DPAD_UP', nome, espera=1.6)
+        f, r = press('DPAD_DOWN', nome, espera=1.6)
+        nomes_ = []
+        for _ in range(3):
+            d_ = foco_desc(); nomes_.append((d_ or {}).get('desc')); press('DPAD_RIGHT', nome, espera=0.8)
+        shot(OUT, f'depois-{nome}-3-refinada-aplicada')
+        check(f'{nome}: ao sair e voltar, a fila já tem os títulos do catálogo lento (refinada)', any((x or '').startswith('Lento') for x in nomes_), nomes_)
+
+# ---------------- elenco com fotos ----------------
+nome = 'elenco'
+if quer(nome):
+    apaga_caches('cast-photos-v1.json')
+    n0 = len(mock_log())
+    if abrir(M1, nome, depois=0.5):
+        rA = dump(); TA = texts(rA); fA = focused(rA)
+        NOMES = ('Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro')
+        iA = rostos(rA, NOMES)
+        shot(OUT, 'depois-elenco-1-iniciais')
+        check(f'{nome}: os 3 nomes do elenco que se veem, cada um com o seu círculo, e nenhum 4.o', all(x in TA for x in NOMES) and all(iA.values()) and not any('Quarto Nome' in t for t in TA), (TA[:12], iA))
+        check(f'{nome}: à chegada, círculos com as iniciais (a foto ainda não chegou)', all(i and 0 <= i['cores'] <= 4 for i in iA.values()), iA)
+        pA = pos(rA, list(NOMES) + ['Runner', 'Ver', 'Um transportador*'])
+        ok = espera_log(['elenco foto: Alan Ritchson', 'elenco foto: Owen Wilson', 'elenco sem foto: Rodrigo Santoro'], 40)
+        time.sleep(1.2); rB = dump(); fB = focused(rB)
+        iB = rostos(rB, NOMES)
+        shot(OUT, 'depois-elenco-2-fotos')
+        check(f'{nome}: as fotos de quem tem chegaram e quem não tem ficou sem pedido repetido', ok, logcat('-s', 'GFFICHA')[-300:])
+        check(f'{nome}: com a foto, o círculo deixa de ser liso (Alan e Owen: retrato; Rodrigo, sem foto: iniciais)', iB['Alan Ritchson'] and iB['Alan Ritchson']['cores'] >= 6 and iB['Owen Wilson'] and iB['Owen Wilson']['cores'] >= 6 and iB['Rodrigo Santoro'] and 0 <= iB['Rodrigo Santoro']['cores'] <= 4, iB)
+        pB = pos(rB, list(NOMES) + ['Runner', 'Ver', 'Um transportador*'])
+        mud = {k: (pA[k], pB.get(k)) for k in pA if pB.get(k) != pA[k]}
+        check(f'{nome}: a foto entra sem deslocar nada (títulos, nomes, sinopse e botões nas mesmas caixas) nem o foco', len(pA) >= 5 and not mud and txt(fA) == txt(fB) and all(iA[k]['caixa'] == iB[k]['caixa'] for k in NOMES), (mud, txt(fA), txt(fB)))
+        W = pedidos_wiki(n0)
+        check(f'{nome}: só se pediu à Wikipédia o elenco que se vê (3 nomes, um pedido cada, nenhum do 4.o)', sorted(W) == sorted(['Alan_Ritchson', 'Owen_Wilson', 'Rodrigo_Santoro']), W)
+        n1 = len(mock_log())
+        if lancar(OUT, M1, depois=0.5):                       # processo novo: a memória está vazia, só o disco guardou
+            ok2 = espera_log(['elenco foto: Alan Ritchson', 'elenco foto: Owen Wilson', 'elenco sem foto: Rodrigo Santoro'], 12)
+            check(f'{nome}: ao reabrir (processo novo) as fotos e o "sem foto" vêm do disco: nenhum pedido à Wikipédia', ok2 and pedidos_wiki(n1) == [], pedidos_wiki(n1))
+            shot(OUT, 'depois-elenco-3-reaberta')
+nome = 'elenco-homonimo'
+if quer(nome):
+    apaga_caches('cast-photos-v1.json')
+    n0 = len(mock_log())
+    if abrir(M2, nome, depois=0.5):
+        ok = espera_log(['elenco foto: Chris Evans', 'elenco sem foto: Tom Foto', 'elenco sem foto: Ator Sem Foto'], 60)
+        W = pedidos_wiki(n0)
+        check(f'{nome}: página de desambiguação -> tenta "Nome_(actor)" e dá a foto; outra pessoa com o mesmo nome e ator sem foto ficam sem foto', ok, logcat('-s', 'GFFICHA')[-300:])
+        check(f'{nome}: no máximo 3 pedidos por nome e nenhum a mais', sorted(W) == sorted(['Chris_Evans', 'Chris_Evans_(actor)', 'Tom_Foto', 'Tom_Foto_(actor)', 'Tom_Foto_(actress)', 'Ator_Sem_Foto']), W)
+        shot(OUT, 'depois-elenco-4-homonimos')
+nome = 'elenco-rede-real'
+if quer(nome):
+    # um pedido de verdade à Wikipédia e ao Cinemeta (sem o servidor de mentira): Hugh Jackman em Real Steel (tt0433035). Só corre se o corredor chega à Wikipédia
+    import urllib.request
+    try: alcanca = urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/api/rest_v1/page/summary/Hugh_Jackman', headers={'User-Agent': 'FramePlayTV-CI'}), timeout=15).status == 200
+    except Exception as e: alcanca = False; print('wikipédia inalcançável do corredor:', e)
+    if not alcanca: check(f'{nome}: (ignorada: o corredor não chega à Wikipédia)', True, 'sem rede')
+    else:
+        apaga_caches('cast-photos-v1.json')
+        CUR[0] = nome
+        sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c')
+        sh('shell', f"am start -n {PKG}/.tv.TvHomeActivity --es gfTestMeta '{json.dumps(meta('tt0433035', 'movie', 'Real Steel'))}'")
+        t0 = time.time(); got = False
+        while time.time() - t0 < 45:
+            if 'detalhe: meta pronta' in shs('logcat', '-d', '-s', 'GFPERF'): got = True; break
+            time.sleep(1)
+        if not got: check(f'{nome}: (ignorada: o Cinemeta não respondeu ao emulador)', True, 'sem rede no emulador')
+        else:
+            ok = espera_log(['elenco foto: Hugh Jackman'], 40)
+            time.sleep(1.2); shot(OUT, 'depois-elenco-5-rede-real')
+            check(f'{nome}: Hugh Jackman (Real Steel, tt0433035): a foto da Wikipédia de verdade chegou', ok, logcat('-s', 'GFFICHA')[-300:])
 
 # escolher um cartão toca ESSA fonte; "Tocar a melhor" toca a melhor (provado pelo "?s=" que o player pede ao servidor de mentira)
 def abrir_fontes(nome):

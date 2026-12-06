@@ -38,8 +38,16 @@ final class TvFicha {
         return join(t, max);
     }
 
-    /** os primeiros {@code max} nomes do elenco, separados por vírgula */
-    static String cast(JSONArray c, int max) { return join(c, max); }
+    /** os primeiros {@code max} nomes do elenco (sem vazios nem repetidos) */
+    static List<String> castNames(JSONArray c, int max) {
+        List<String> out = new ArrayList<>();
+        if (c == null) return out;
+        for (int i = 0; i < c.length() && out.size() < max; i++) {
+            String s = c.optString(i, "").trim();
+            if (!s.isEmpty() && !out.contains(s)) out.add(s);
+        }
+        return out;
+    }
 
     private static String join(JSONArray a, int max) {
         if (a == null) return "";

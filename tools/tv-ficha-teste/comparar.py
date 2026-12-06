@@ -26,6 +26,12 @@ if a and d:
         for k in ('fontes-vertical', 'fontes-horizontal'):
             qa, qd = a['quadros'].get(k), d['quadros'].get(k)
             if qd: lin(f'quadros lentos na janela das fontes ({k})', (qa or {}).get('pct_lentos'), qd.get('pct_lentos'), '%')
+    sa, sd = a.get('semelhantes') or {}, d.get('semelhantes') or {}
+    for k, rot in (('primeira', '1.a vez, sem cache'), ('repetida', 'repetida')):
+        qa, qd = sa.get(k) or {}, sd.get(k) or {}
+        if qd:
+            lin(f'Semelhantes ({rot}): fila montada, do toque (mediana)', qa.get('fila_mediana'), qd.get('fila_mediana'))
+            lin(f'Semelhantes ({rot}): fila montada, depois da ficha completa (mediana)', qa.get('fila_apos_meta_mediana'), qd.get('fila_apos_meta_mediana'))
     lin('memória (PSS total)', a['memoria'].get('TOTAL PSS'), d['memoria'].get('TOTAL PSS'), 'KB')
     ok = all(v is None or v <= max(60, 0.15 * (a['quente'].get('exibida_mediana') or 400)) for v in (v2,)) and (v3 is None or v3 <= 120)
     L += ['', 'Veredicto (abrir a ficha não pode ficar mais lenta: exibida já com a app aberta até +15 % e dados prontos até +120 ms): ' + ('PASSOU' if ok else 'ATENÇÃO, mais lenta')]

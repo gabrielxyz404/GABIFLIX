@@ -10,7 +10,7 @@ RONDAS = int(os.environ.get('RONDAS', 2 if RAPIDO else 4)); N = int(os.environ.g
 os.makedirs(OUT, exist_ok=True)
 M = dict(id='tt1000001', type='movie', name='Runner')
 LIB = {'tt1000001': {'type': 'movie', 'name': 'Runner', 'poster': MOCK + 'img/poster-1.jpg', 'removed': True, 'temp': False, 'state': {'timeOffset': 3660000, 'duration': 5880000, 'lastWatched': '2026-12-01T20:00:00.000Z', 'video_id': None, 'timesWatched': 0, 'flaggedWatched': 0}}}
-R = {'antes': dict(exibida=[], dados=[]), 'depois': dict(exibida=[], dados=[]), 'ordem': [], 'erros': []}
+R = {'antes': dict(exibida=[], dados=[], fila=[]), 'depois': dict(exibida=[], dados=[], fila=[]), 'ordem': [], 'erros': []}
 def pct(l, p):
     if not l: return None
     l = sorted(l); k = (len(l) - 1) * p / 100.0; i = int(k); j = min(i + 1, len(l) - 1)
@@ -20,7 +20,8 @@ def tempos():
     mk = [ts(l) for l in L.splitlines() if 'GFMARK' in l]
     m = re.search(r'Displayed io\.github\.gabrielxyz404\.gabiflix/\.tv\.TvDetailActivity: \+(?:(\d+)s)?(\d+)ms', L)
     pr = [ts(l) for l in L.splitlines() if 'detalhe: meta pronta' in l and mk and ts(l) >= mk[0]]
-    return (int(m.group(1) or 0) * 1000 + int(m.group(2)) if m else None), (round((pr[0] - mk[0]) * 1000) if mk and pr else None)
+    fi = [ts(l) for l in L.splitlines() if 'semelhantes n=' in l and mk and ts(l) >= mk[0]]     # a fila Semelhantes montada (a mesma linha nas duas versões)
+    return (int(m.group(1) or 0) * 1000 + int(m.group(2)) if m else None), (round((pr[0] - mk[0]) * 1000) if mk and pr else None), (round((fi[0] - mk[0]) * 1000) if mk and fi else None)
 sh('root'); time.sleep(3)
 for s in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'): sh('shell', 'settings', 'put', 'global', s, '1')
 open('/tmp/go.sh', 'w', encoding='utf-8').write(go_script(M, LIB, 'netflix')); sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
@@ -35,13 +36,14 @@ for r in range(RONDAS):
         for i in range(N):
             sh('logcat', '-c'); sh('shell', 'log', '-t', 'GFMARK', 'abrir')
             sh('shell', 'sh', '/data/local/tmp/go.sh'); time.sleep(5)
-            e, d = tempos(); print(f'ronda {r} {rot} #{i}: Displayed {e} ms, dados {d} ms', flush=True)
+            e, d, fl = tempos(); print(f'ronda {r} {rot} #{i}: Displayed {e} ms, dados {d} ms, fila Semelhantes {fl} ms', flush=True)
+            if fl: R[rot]['fila'].append(fl)
             if e: R[rot]['exibida'].append(e)
             if d: R[rot]['dados'].append(d)
             key('BACK'); time.sleep(1.0); key('BACK'); time.sleep(1.5)
     json.dump(R, open(f'{OUT}/abab.json', 'w'), ensure_ascii=False, indent=1)
 L = ['| medida (a quente, ABAB) | antes | depois | variação da mediana |', '|---|---|---|---|']
-for nome, k in (('ficha exibida', 'exibida'), ('dados prontos', 'dados')):
+for nome, k in (('ficha exibida', 'exibida'), ('dados prontos', 'dados'), ('fila Semelhantes montada (do toque)', 'fila')):
     a, d = R['antes'][k], R['depois'][k]
     ma, md = (round(statistics.median(a)) if a else None), (round(statistics.median(d)) if d else None)
     var = f'{md - ma:+} ms ({100 * (md - ma) / ma:+.1f} %)' if ma and md else ''

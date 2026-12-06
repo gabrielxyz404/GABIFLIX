@@ -9,6 +9,10 @@ MEDIA = sys.argv[2] if len(sys.argv) > 2 else ''
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = f'http://10.0.2.2:{PORT}'
 LOG = []
+# latência artificial dos pedidos do Cinemeta de mentira (ms): na rede de verdade um pedido leva ~100-300 ms; o servidor local responde em 1 ms e esconderia a diferença entre pedidos em série e em paralelo
+LAT = float(os.environ.get('MOCK_LAT_MS', '0')) / 1000.0
+# a Wikipédia de mentira também pode demorar (a prova das fotos precisa de apanhar o círculo com iniciais ANTES de a foto chegar)
+WLAT = float(os.environ.get('MOCK_WIKI_LAT_MS', '0')) / 1000.0
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -27,6 +31,7 @@ def img(kind, n):
     """imagem sintética parecida com um fotograma (céu em degradê, sol, montanhas, figura) para os dois cantos da ficha se verem como uma capa a sério"""
     key = (kind, n)
     if key in CACHE: return CACHE[key]
+    if kind == 'face': return face(n)
     w, h = {'bg': (1920, 1080), 'poster': (500, 750), 'ep': (640, 360)}[kind]
     top, sun = PALETAS[n % len(PALETAS)]
     im = Image.new('RGB', (w, h))
@@ -55,6 +60,31 @@ def img(kind, n):
         px.text((w // 12, h - h // 6), f'#{n}', fill=(255, 255, 255), font=font(max(20, h // 12)))
     b = io.BytesIO(); im.save(b, 'JPEG', quality=82); CACHE[key] = b.getvalue(); return CACHE[key]
 
+def face(n):
+    """retrato sintético (320x400): fundo em degradê vivo, ombros e cabeça: bem diferente do círculo liso com iniciais, para a prova ver que a foto chegou"""
+    w, h = 320, 400
+    top, sun = PALETAS[n % len(PALETAS)]
+    im = Image.new('RGB', (w, h)); px = ImageDraw.Draw(im)
+    for y in range(h):
+        t = y / h
+        px.line([(0, y), (w, y)], fill=tuple(int(top[i] * (1 - t) + sun[i] * t) for i in range(3)))
+    skin = [(224, 172, 140), (198, 134, 96), (240, 200, 170)][n % 3]
+    px.ellipse([40, 270, 280, 560], fill=(30 + 40 * (n % 3), 40, 90))
+    px.ellipse([100, 70, 220, 230], fill=skin)
+    px.ellipse([115, 40, 205, 120], fill=(60, 40, 30))
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=85); return b.getvalue()
+
+# A Wikipédia de mentira (resumo da página): só para a prova das fotos do elenco. type/description/thumbnail como a API de verdade.
+def wiki_page(name):
+    def ok(n, desc='American actor', thumb=True): 
+        d = {'type': 'standard', 'title': name.replace('_', ' '), 'description': desc}
+        if thumb: d['thumbnail'] = {'source': f'{BASE}/img/face-{n}.jpg', 'width': 320, 'height': 400}
+        return d
+    T = {'Alan_Ritchson': ok(1), 'Owen_Wilson': ok(2, 'American actor and comedian'),
+         'Chris_Evans': {'type': 'disambiguation', 'title': 'Chris Evans', 'description': 'Topics referred to by the same term'},
+         'Chris_Evans_(actor)': ok(3), 'Tom_Foto': ok(4, 'American politician'), 'Ator_Sem_Foto': ok(5, 'British actress', thumb=False)}
+    return T.get(name)
+
 def vids(sid, seasons=2, eps=6):
     out = []
     for s in range(1, seasons + 1):
@@ -74,11 +104,12 @@ def m(id_, type_, name, **kw):
 
 METAS = {
     'tt1000001': m('tt1000001', 'movie', 'Runner'),
-    'tt1000002': m('tt1000002', 'movie', 'Meia-Noite em Lisboa', releaseInfo='2024', runtime='121 min', genres=['Drama', 'Romance'], imdbRating='7.8'),
+    'tt1000002': m('tt1000002', 'movie', 'Meia-Noite em Lisboa', releaseInfo='2024', runtime='121 min', genres=['Drama', 'Romance'], imdbRating='7.8', cast=['Chris Evans', 'Tom Foto', 'Ator Sem Foto']),
     'tt1000003': m('tt1000003', 'movie', 'Filme Sem Trailer', trailerStreams=[]),
     'tt1000004': m('tt1000004', 'movie', 'Filme Sem Elenco', cast=[]),
     'tt1000005': m('tt1000005', 'movie', 'O Senhor dos Anéis: A Sociedade do Anel – Edição Estendida do Realizador', releaseInfo='2001', runtime='228 min', genres=['Aventura', 'Fantasia'], imdbRating='8.9'),
     'tt1000006': m('tt1000006', 'movie', 'Filme Sem Semelhantes', genres=['Erro']),
+    'tt1000008': m('tt1000008', 'movie', 'Filme Lento', genres=['Ação', 'Lento']),     # um dos catálogos de género demora 4 s: a fila tem de aparecer sem o esperar e ser refinada depois
     'tt1000007': m('tt1000007', 'series', 'Série Teste', releaseInfo='2022–2024', runtime='45 min', genres=['Drama', 'Crime'], imdbRating='8.4', videos=vids('tt1000007')),
 }
 # Conjunto de candidatos do Cinemeta de mentira, com géneros, ano e nota, para provar a ordem de "Semelhantes" (ver Similar.java).
@@ -97,7 +128,8 @@ POOL = {
         cand(7, 'Agente Duplo', 2023, 6.5, ['Ação', 'Comédia']),
         cand(8, 'Mistério na Estrada', 2026, 7.3, ['Suspense', 'Mistério']),
         cand(9, 'Sem Capa', 2026, 7.0, ['Ação', 'Comédia', 'Suspense'], poster=''),      # sem capa: fora
-    ] + [cand(10 + i, f'Ação Solo {i + 1}', 2000 + i, 6.0 + i / 10, ['Ação']) for i in range(10)],
+    ] + [cand(10 + i, f'Ação Solo {i + 1}', 2000 + i, 6.0 + i / 10, ['Ação']) for i in range(10)]
+      + [cand(30, 'Lento Um', 2026, 9.0, ['Ação', 'Lento']), cand(31, 'Lento Dois', 2026, 8.9, ['Ação', 'Lento'])],
     'series': [
         cand(1, 'Crime em Família', 2023, 8.1, ['Drama', 'Crime'], 'series'),
         cand(2, 'Só Drama', 2022, 8.9, ['Drama'], 'series'),
@@ -106,6 +138,7 @@ POOL = {
 }
 def catalog(type_, genre):
     if genre == 'Erro': return None
+    if genre == 'Lento': time.sleep(4)
     own = [m('tt1000001', 'movie', 'Runner')] if type_ == 'movie' else []       # inclui o próprio título: a app tem de o tirar
     return own + [x for x in POOL.get(type_, []) if genre in x['genres']]
 
@@ -153,6 +186,13 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = urllib.parse.unquote(self.path.split('?')[0])
         if p == '/_log': return self.send(LOG)
+        mm = re.match(r'/wiki/api/rest_v1/page/summary/(.+)', p)
+        if mm:
+            LOG.append({'api': 'wiki', 'name': mm.group(1)})
+            if WLAT: time.sleep(WLAT)
+            pg = wiki_page(mm.group(1))
+            return self.send(pg) if pg else self.send({'type': 'https://mediawiki.org/wiki/HyperSwitch/errors/not_found', 'title': 'Not found.'}, 404)
+        if p.startswith('/cinemeta/') and LAT: time.sleep(LAT)
         mm = re.match(r'/cinemeta/meta/(\w+)/(tt\d+)\.json', p)
         if mm and mm.group(2) in METAS: return self.send({'meta': METAS[mm.group(2)]})
         mm = re.match(r'/cinemeta/catalog/(\w+)/top/genre=(.+)\.json', p)
@@ -166,7 +206,7 @@ class H(BaseHTTPRequestHandler):
             n = int(mm.group(1) or 1)
             if n == 3: time.sleep(11)         # o Comet chega depois dos outros
             return self.send({'streams': streams(mm.group(3), n)})
-        mm = re.match(r'/img/(bg|poster|ep)-(\d+)\.jpg', p)
+        mm = re.match(r'/img/(bg|poster|ep|face)-(\d+)\.jpg', p)
         if mm and Image is not None: return self.raw(img(mm.group(1), int(mm.group(2))), 'image/jpeg')
         if p == '/stub/iframe_api.js':
             return self.raw(open(os.path.join(HERE, '..', 'tv-trailer-teste', 'iframe_stub.js'), 'rb').read(), 'application/javascript')

@@ -6,7 +6,7 @@ from comum import *
 apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RAPIDO = os.environ.get('RAPIDO') == '1'
 os.makedirs(OUT, exist_ok=True)
-RES = dict(rotulo=ROT, frio={}, quente={}, quadros={}, memoria={}, erros=[])
+RES = dict(rotulo=ROT, frio={}, quente={}, quadros={}, memoria={}, semelhantes={}, erros=[])
 def guarda(): json.dump(RES, open(f'{OUT}/metricas-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
 def med(l): return round(statistics.median(l)) if l else None
 def say(*a): print(*a, flush=True)
@@ -78,6 +78,25 @@ def fontes(n):
     teclas('fontes-vertical', 'DPAD_DOWN', 'DPAD_UP', 6 if RAPIDO else 10)
     teclas('fontes-horizontal', 'DPAD_RIGHT', 'DPAD_LEFT', 6 if RAPIDO else 10)
 
+def semelhantes(n):
+    """Semelhantes: do toque (marca) até os dados chegarem e até a fila estar montada, e depois da ficha completa; 1.a vez (dados da app apagados: sem cache) e repetida (só se fecha a app)"""
+    def uma(limpar):
+        if limpar: sh('shell', 'pm', 'clear', PKG)
+        sh('shell', 'am', 'force-stop', PKG); time.sleep(2.5); sh('logcat', '-c')
+        sh('shell', 'log', '-t', 'GFMARK', 'abrir'); sh('shell', 'sh', '/data/local/tmp/go.sh'); time.sleep(8)
+        L = logcat().splitlines()
+        def t(fr):
+            x = [ts(l) for l in L if fr in l]; return x[0] if x else None
+        mk, me, da, fi = t('GFMARK'), t('detalhe: meta pronta'), t('semelhantes: dados'), t('semelhantes n=')
+        d = lambda a, b: round((a - b) * 1000) if a and b else None
+        return dict(dados=d(da or fi, mk), fila=d(fi, mk), fila_apos_meta=d(fi, me), dados_apos_meta=d(da or fi, me), meta=d(me, mk))
+    for nome, limpar in (('primeira', True), ('repetida', False)):
+        r = []
+        for i in range(n):
+            x = uma(limpar and True); r.append(x); say(f'  semelhantes {nome} {i}: {x}')
+        pick = lambda k: med([x[k] for x in r if x.get(k) is not None])
+        RES['semelhantes'][nome] = dict(amostras=r, dados_mediana=pick('dados'), fila_mediana=pick('fila'), fila_apos_meta_mediana=pick('fila_apos_meta'), dados_apos_meta_mediana=pick('dados_apos_meta'), meta_mediana=pick('meta'))
+
 def memoria():
     t = shs('shell', 'dumpsys', 'meminfo', PKG)
     r = {}
@@ -99,11 +118,13 @@ try:
         ok = lancar(OUT, M, lib=LIB, service='netflix', depois=4)
         say('== quadros ao navegar')
         # ficha antiga: coluna de botões (baixo/cima); ficha nova: faixa de botões (direita/esquerda) e, depois, a subida/descida das páginas
-        antes = ROT == 'antes'
+        antes = False      # as duas versões têm agora a mesma ficha (faixa inferior): as mesmas teclas
         teclas('botoes', 'DPAD_DOWN' if antes else 'DPAD_RIGHT', 'DPAD_UP' if antes else 'DPAD_LEFT', 6 if RAPIDO else 12)
         if not antes:
             time.sleep(1); teclas('paginas', 'DPAD_DOWN', 'DPAD_UP', 4 if RAPIDO else 8, pausa=1.0)
         memoria()
+        say('== semelhantes')
+        semelhantes(3 if RAPIDO else 5)
         say('== fontes')
         fontes(3 if RAPIDO else 6)
 except Exception as e:

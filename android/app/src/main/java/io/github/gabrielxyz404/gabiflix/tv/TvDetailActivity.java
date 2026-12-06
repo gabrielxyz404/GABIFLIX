@@ -3,6 +3,7 @@ package io.github.gabrielxyz404.gabiflix.tv;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
@@ -11,15 +12,14 @@ import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.text.Layout;
-import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -35,8 +35,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.graphics.PathParser;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -57,6 +63,7 @@ import java.util.TreeMap;
 public class TvDetailActivity extends TvBase {
 
     private static final int Z_NONE = 0, Z_BAR = 1, Z_CHIPS = 2, Z_EPS = 3, Z_SIM = 4;
+    private static final int FACE = 56;                 // diâmetro das fotos do elenco (no desenho de 1920x1080)
     private static final DecelerateInterpolator DECEL = new DecelerateInterpolator();
 
     private JSONObject meta;
@@ -70,7 +77,7 @@ public class TvDetailActivity extends TvBase {
     private FrameLayout rootView, pageA;
     private View scrim;
     private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
-    private LinearLayout metaRow, badgeBox, hint, bar;
+    private LinearLayout metaRow, badgeBox, hint, bar, castRow;
     private Act playBtn, listBtn, trailerBtn, seenBtn;
     private String badgeSig = "";
 
@@ -82,14 +89,15 @@ public class TvDetailActivity extends TvBase {
     private PosterAdapter simAdapter;
     private final TreeMap<Integer, List<JSONObject>> seasons = new TreeMap<>();
     private int season = -1, lastEp, lastSim;
-    private boolean lowerOpen, lowerReady, simRequested, simReady;
-    private List<JSONObject> similarList;
+    private boolean lowerOpen, lowerReady, simReady, simDone, simAskedEarly, simAskedFull, simAskedGenres, simPreloaded;
+    private List<JSONObject> similarList, pendingSim;     // pendingSim: lista refinada que chegou com o foco dentro da fila (espera a saída)
     private View lastBar;
 
     // etiquetas de qualidade (tiradas das fontes já carregadas)
     private boolean badgeBusy;
     private List<Stremio.Source> badgeLatest;
     private String badgeKey = "";
+    private String castSig = "";
 
     private void say(String t) { status.setText(t); status.setVisibility(t == null || t.isEmpty() ? View.GONE : View.VISIBLE); }
 
@@ -130,6 +138,7 @@ public class TvDetailActivity extends TvBase {
         updateButtons();
         load();
         loadWhere();
+        askSimilar(false);     // já: se este título tem a fila em cache (ou o item da pesquisa já traz os géneros), não espera pela ficha completa
     }
 
     /** o fundo no tamanho do ecrã (nunca descodificado maior do que se vê) */
@@ -200,6 +209,15 @@ public class TvDetailActivity extends TvBase {
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT);
         dl.topMargin = u(14);
         section.addView(desc, dl);
+
+        // elenco: círculos com as iniciais (a foto entra por cima quando chega) e o nome; o espaço fica reservado desde que a linha aparece
+        castRow = new LinearLayout(this);
+        castRow.setOrientation(LinearLayout.HORIZONTAL);
+        castRow.setGravity(Gravity.CENTER_VERTICAL);
+        castRow.setVisibility(View.GONE);
+        LinearLayout.LayoutParams crl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(FACE));
+        crl.topMargin = u(18);
+        section.addView(castRow, crl);
 
         status = tx("", 18, 0xFFA1A1AA, 500);
         status.setGravity(Gravity.CENTER);
@@ -359,8 +377,15 @@ public class TvDetailActivity extends TvBase {
         String type = meta.optString("type"), id = meta.optString("id");
         Context c = getApplicationContext();
         Net.async(() -> {
+            // a sinopse em português vem de outro servidor: pede-se ao mesmo tempo que a ficha (antes esperava pela ficha para começar)
+            final java.util.concurrent.Future<String> ptF = Net.IO.submit(() -> Stremio.ptDescription(id));
             JSONObject m = Stremio.meta(type, id);
-            String pt = Stremio.ptDescription(id);
+            String pt = null;
+            try { pt = ptF.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); }
+            catch (java.util.concurrent.TimeoutException late) {
+                // lenta: a ficha abre já com a sinopse do Cinemeta e a portuguesa entra quando chegar
+                Net.async(() -> ptF.get(), (p2, e2) -> { if (p2 != null && !isFinishing()) latePt(p2); });
+            } catch (Exception ignored) {}
             if (pt != null) m.put("gfDesc", pt);
             return m;
         }, (m, err) -> {
@@ -372,9 +397,9 @@ public class TvDetailActivity extends TvBase {
             android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
-            rootView.postDelayed(() -> { if (!isFinishing()) loadSimilar(); }, 700);   // o pedido dos semelhantes só depois de a ficha estar desenhada
-            // a segunda página monta-se depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
-            rootView.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 1200);
+            askSimilar(true);      // os pedidos correm fora da thread da tela, em segundo plano: não esperam que a ficha esteja desenhada
+            // a segunda página monta-se pouco depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
+            rootView.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 450);
             // veio do "Assistir" do destaque: abre logo as fontes
             if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
             // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
@@ -382,6 +407,13 @@ public class TvDetailActivity extends TvBase {
             if (pk != null && !autoDone) { autoDone = true; sources(pk); }
         });
         Net.async(() -> Stremio.library(c, false), (lib, err) -> { if (!isFinishing()) { updateButtons(); prefetchSources(); } });
+    }
+
+    /** a sinopse em português chegou depois de a ficha abrir */
+    private void latePt(String pt) {
+        try { meta.put("gfDesc", pt); } catch (Exception ignored) { return; }
+        desc.setText(pt);
+        desc.setVisibility(View.VISIBLE);
     }
 
     /** já pergunta aos addons pelas fontes do que o botão principal vai abrir (filme ou o episódio onde parou): a janela de fontes abre com elas prontas. Repetido quando a biblioteca chega (o episódio pode mudar); pedidos iguais não se repetem */
@@ -439,19 +471,45 @@ public class TvDetailActivity extends TvBase {
         if (!list.isEmpty()) fadeIn(badgeBox);
     }
 
-    /** a fila Semelhantes: candidatos do Cinemeta (catálogo "top" de cada género do mesmo tipo) ordenados por semelhança (ver Similar); se falhar, a fila e a dica não aparecem */
-    private void loadSimilar() {
-        if (simRequested) return;
-        simRequested = true;
-        if (TvFicha.firstGenre(meta).isEmpty()) return;
-        final JSONObject snap = meta;
-        Net.async(() -> Stremio.similar(snap), (list, err) -> {
-            if (isFinishing() || list == null || list.isEmpty()) return;
-            similarList = list;
-            simReady = true;
-            if (lowerReady) showSimilar();
-            updateHint();
-        });
+    /**
+     * A fila Semelhantes (ver SimilarLoader e Similar): chamada logo na abertura (com o que a intent trouxe: serve a cache por título e os itens da pesquisa,
+     * que já têm géneros) e outra vez quando a ficha completa chega. A lista pode chegar duas vezes (provisória e refinada).
+     */
+    private void askSimilar(boolean fullMeta) {
+        if (simDone || isFinishing()) return;
+        if (fullMeta ? simAskedFull : simAskedEarly) return;
+        if (fullMeta) { simAskedFull = true; if (simAskedGenres) return; } else simAskedEarly = true;
+        if (!Similar.genreList(meta).isEmpty()) simAskedGenres = true;
+        if (fullMeta && TvFicha.firstGenre(meta).isEmpty()) return;
+        SimilarLoader.load(getApplicationContext(), meta, (list, finished) -> onSimilar(list, finished));
+    }
+
+    private void onSimilar(List<JSONObject> list, boolean finished) {
+        if (isFinishing() || list == null || list.isEmpty()) return;
+        if (finished) simDone = true;
+        if (!simPreloaded) {      // as primeiras capas descem já para a memória do Glide (no tamanho em que se veem): a fila monta-se com elas prontas
+            simPreloaded = true;
+            for (int i = 0; i < list.size() && i < 8; i++) Ui.preloadPoster(this, list.get(i));
+        }
+        boolean held = simReady && simList != null && simList.hasFocus();
+        if (simReady) android.util.Log.i("GFPERF", "semelhantes: refinada n=" + list.size() + (held ? " (em espera: o foco está na fila)" : ""));
+        if (held) { pendingSim = list; return; }   // a fila não muda debaixo do controle
+        applySimilar(list);
+    }
+
+    private void applySimilar(List<JSONObject> list) {
+        pendingSim = null;
+        boolean first = !simReady;
+        similarList = list;
+        simReady = true;
+        if (first) android.util.Log.i("GFPERF", "semelhantes: dados n=" + list.size());
+        if (lowerReady) showSimilar();
+        updateHint();
+    }
+
+    /** a lista refinada que esperava (o foco saiu da fila) */
+    private void flushSimilar() {
+        if (pendingSim != null && (simList == null || !simList.hasFocus())) applySimilar(pendingSim);
     }
 
     private String similarIds() {
@@ -484,18 +542,12 @@ public class TvDetailActivity extends TvBase {
         imdbVal.setText(rating);
 
         String d = meta.optString("gfDesc", meta.optString("description", ""));
-        String cast = TvFicha.cast(meta.optJSONArray("cast"), 3);
+        List<String> cast = TvFicha.castNames(meta.optJSONArray("cast"), 3);
         if (cast.isEmpty()) cast = castFromExtras();
-        SpannableStringBuilder sb = new SpannableStringBuilder(d);
-        if (!cast.isEmpty()) {
-            if (sb.length() > 0) sb.append("  ");
-            int from = sb.length();
-            sb.append("Com ").append(cast).append('.');
-            sb.setSpan(new ForegroundColorSpan(0xFFA1A1AA), from, sb.length(), 0);
-        }
-        desc.setText(sb);
-        desc.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
-        if (!faded) { faded = true; fadeIn(metaRow); fadeIn(desc); }
+        desc.setText(d);
+        desc.setVisibility(d.isEmpty() ? View.GONE : View.VISIBLE);
+        showCast(cast);
+        if (!faded) { faded = true; fadeIn(metaRow); fadeIn(desc); fadeIn(castRow); }
         if (backdrop.getDrawable() == null) backdropImage();
 
         JSONArray vids = meta.optJSONArray("videos");
@@ -521,15 +573,64 @@ public class TvDetailActivity extends TvBase {
     }
 
     /** elenco do Cinemeta na forma alternativa (app_extras.cast[].name) */
-    private String castFromExtras() {
+    private List<String> castFromExtras() {
         try {
             JSONObject ex = meta.optJSONObject("app_extras");
             JSONArray c = ex == null ? null : ex.optJSONArray("cast");
-            if (c == null) return "";
+            if (c == null) return new ArrayList<>();
             JSONArray names = new JSONArray();
             for (int i = 0; i < c.length(); i++) { JSONObject o = c.optJSONObject(i); if (o != null) names.put(o.optString("name")); }
-            return TvFicha.cast(names, 3);
-        } catch (Exception e) { return ""; }
+            return TvFicha.castNames(names, 3);
+        } catch (Exception e) { return new ArrayList<>(); }
+    }
+
+    /**
+     * A linha do elenco (os nomes que se veem, no máximo 3): círculo com as iniciais e o nome. A foto é pedida fora da thread da tela
+     * (CastPhotos) e entra em fusão por cima das iniciais quando chega; o tamanho do círculo é fixo, nada se mexe e o foco não passa por aqui.
+     */
+    private void showCast(List<String> names) {
+        String sig = TextUtils.join("|", names);
+        if (sig.equals(castSig)) return;
+        castSig = sig;
+        castRow.removeAllViews();
+        if (names.isEmpty()) { castRow.setVisibility(View.GONE); return; }
+        int d = u(FACE);
+        for (int i = 0; i < names.size(); i++) {
+            final String n = names.get(i);
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.HORIZONTAL);
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            final CastFace face = new CastFace(this, n, d, TvHomeActivity.font(this, 700));
+            item.addView(face, new LinearLayout.LayoutParams(d, d));
+            TextView t = tx(n, 21, 0xFFC4C4CC, 500);
+            t.setSingleLine(true);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setMaxWidth(u(260));
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tl.leftMargin = u(12);
+            item.addView(t, tl);
+            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, d);
+            if (i > 0) il.leftMargin = u(40);
+            castRow.addView(item, il);
+            CastPhotos.get(this, n, (name, url) -> {
+                if (isFinishing()) return;
+                if (url == null || url.isEmpty()) { android.util.Log.i("GFFICHA", "elenco sem foto: " + name); return; }
+                loadFace(face, name, url, d);
+            });
+        }
+        castRow.setVisibility(View.VISIBLE);
+    }
+
+    /** a foto no tamanho exato do círculo, já recortada (Glide: memória + disco); chega ao CastFace como bitmap pronto para a fusão */
+    private void loadFace(final CastFace face, final String name, String url, int d) {
+        Glide.with(this).asBitmap().load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(d, d).circleCrop().dontAnimate()
+                .into(new CustomTarget<Bitmap>(d, d) {
+                    @Override public void onResourceReady(@NonNull Bitmap r, @Nullable Transition<? super Bitmap> tr) {
+                        face.setPhoto(r);
+                        android.util.Log.i("GFFICHA", "elenco foto: " + name);
+                    }
+                    @Override public void onLoadCleared(@Nullable Drawable placeholder) { face.setPhoto(null); }
+                });
     }
 
     /** título grande (136 px no desenho); os compridos encolhem e passam a 2 linhas */
@@ -804,7 +905,7 @@ public class TvDetailActivity extends TvBase {
                 return true;
             case Z_SIM:
                 if (down) return true;
-                if (hasEpisodes()) focusEpisodes(); else if (!repeat) closeLower();
+                if (hasEpisodes()) { focusEpisodes(); rootView.post(this::flushSimilar); } else if (!repeat) closeLower();
                 return true;
             default:
                 // o foco perdeu-se (uma fila ainda a mudar): leva-o para onde faz sentido
@@ -859,6 +960,7 @@ public class TvDetailActivity extends TvBase {
                 .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0f).setDuration(240).start();
+        rootView.post(this::flushSimilar);
     }
 
     @Override

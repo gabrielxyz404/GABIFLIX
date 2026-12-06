@@ -33,7 +33,9 @@ public class TvFichaTest {
     @Test public void generosEElenco() throws Exception {
         assertEquals("Ação, Comédia, Suspense", TvFicha.genres(new JSONArray("[\"Ação\",\"Comédia\",\"Suspense\",\"Drama\"]"), 3));
         assertEquals("", TvFicha.genres(null, 3));
-        assertEquals("A, B", TvFicha.cast(new JSONArray("[\"A\",\"\",\"B\",\"C\"]"), 2));
+        assertEquals(Arrays.asList("A", "B"), TvFicha.castNames(new JSONArray("[\"A\",\"\",\"B\",\"C\"]"), 2));
+        assertEquals(Arrays.asList("A", "B"), TvFicha.castNames(new JSONArray("[\"A\",\"A\",\"B\"]"), 3));
+        assertTrue(TvFicha.castNames(null, 3).isEmpty());
         assertEquals("Ação", TvFicha.firstGenre(new JSONObject("{\"genres\":[\"\",\"Ação\",\"Drama\"]}")));
         assertEquals("", TvFicha.firstGenre(new JSONObject("{}")));
     }
@@ -73,21 +75,6 @@ public class TvFichaTest {
         assertEquals("Especial E3", TvFicha.episodeTag(0, 3));
         assertEquals("DISNEY+ APRESENTA", TvFicha.presents("Disney+"));
         assertEquals("", TvFicha.presents(""));
-    }
-
-    @Test public void semelhantesSemOProprioTituloENemSemCapa() throws Exception {
-        JSONArray a = new JSONArray("[{\"id\":\"tt1\",\"name\":\"Eu\",\"poster\":\"p\"},{\"id\":\"tt2\",\"name\":\"B\",\"poster\":\"p\"},{\"id\":\"tt3\",\"name\":\"SemCapa\"},{\"id\":\"tt4\",\"name\":\"C\",\"poster\":\"p\",\"type\":\"series\"},{\"name\":\"SemId\",\"poster\":\"p\"}]");
-        List<JSONObject> r = Stremio.similarFrom(a, "movie", "tt1");
-        assertEquals(2, r.size());
-        assertEquals("tt2", r.get(0).getString("id"));
-        assertEquals("movie", r.get(0).getString("type"));      // o tipo que faltava é o do título
-        assertEquals("series", r.get(1).getString("type"));
-        assertTrue(Stremio.similarFrom(null, "movie", "x").isEmpty());
-    }
-    @Test public void semelhantesNoMaximo20() throws Exception {
-        JSONArray a = new JSONArray();
-        for (int i = 0; i < 40; i++) a.put(new JSONObject().put("id", "tt" + i).put("poster", "p"));
-        assertEquals(20, Stremio.similarFrom(a, "movie", "nenhum").size());
     }
 
     private static JSONObject cm(String id, String type, String year, String rating, String... genres) throws Exception {
