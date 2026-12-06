@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Playwright (Python)
         run: |
-          pip install playwright >/dev/null
+          pip install playwright pillow numpy >/dev/null
           python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
       - name: Servir o site
         run: |
