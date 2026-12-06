@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -553,7 +552,6 @@ public class TvCatalogActivity extends TvBase {
         List<JSONObject> metas;
         boolean numbered, cont, loaded;
         boolean prefetched; // os pôsteres desta fileira já foram pedidos ao Glide
-        boolean headPrefetched; // os primeiros banners também
         int focus = -1;   // último pôster selecionado nesta fileira
     }
 

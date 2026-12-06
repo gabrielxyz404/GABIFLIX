@@ -2,7 +2,7 @@ name: TV ficha - provas e medições no emulador (sem publicar)
 
 # Ficha do filme/série da TV no desenho "A3+ · Versão 3 · Faixa inferior": capturas antes/depois, navegação completa com o D-pad (log), funções (Continuar abre o player,
 # Mais Tarde e Visto gravam, Trailer abre) e métricas antes/depois de abrir a ficha (emulador Android TV 1080p de pouca RAM, perto do Fire TV Stick 4K Max).
-# O "antes" é a main de antes das mudanças (BASE_SHA), com os mesmos ganchos de teste. O addon é um servidor de mentira (tools/tv-ficha-teste/mock.py): sem chaves de Real-Debrid/TorBox.
+# O "antes" é a main de antes das mudanças (BASE_SHA). O addon é um servidor de mentira (tools/tv-ficha-teste/mock.py): sem chaves de Real-Debrid/TorBox.
 # NÃO publica o app: só corre em push para tv-ficha-run-** (com "rapido" no nome as medições são curtas). Resultados nos branches tv-ficha-out-<rotulo>-prova / -medidas / -build.
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 env:
-  BASE_SHA: fab6180ccc91b06896832cacca2e7cfbb46b16f9
+  BASE_SHA: fb9b78e7bee8c39b7524c1f0f26eaa46d5c49582      # a main de antes da tv-elenco: já tem a ficha nova e os ganchos de teste, por isso o "antes" é a mesma app sem as mudanças da tv-elenco
 
 jobs:
   apks:
@@ -51,10 +51,34 @@ jobs:
           GABIFLIX_ABIS: x86,x86_64
         run: |
           set -o pipefail
-          python3 novo/tools/tv-ficha-teste/gancho_base.py base
           gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
           cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
           ls -la apks
+      - name: Tamanho dos APK (antes / depois)
+        if: always()
+        run: |
+          mkdir -p out-build
+          {
+            echo "### Tamanho dos APK (x86 + x86_64, com o libVLC: o que muda entre antes e depois é o código da app)"
+            for f in base novo; do
+              [ -f apks/$f.apk ] || continue
+              echo "- $f.apk: $(stat -c %s apks/$f.apk) bytes"
+              unzip -lv apks/$f.apk | awk '$NF ~ /^classes[0-9]*\.dex$/ {print "    " $NF ": " $1 " bytes (comprimido " $3 ")"} $NF ~ /^res\/|resources.arsc/ {r+=$3} END {print "    res/ + resources.arsc comprimidos: " r " bytes"}'
+            done
+          } | tee out-build/tamanhos.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Lint (recursos e ids sem uso) na app nova
+        continue-on-error: true
+        run: |
+          cat > lint-init.gradle <<'EOF'
+          allprojects { afterEvaluate { p ->
+            if (p.plugins.hasPlugin('com.android.application')) {
+              p.android.lint { abortOnError false; checkOnly 'UnusedResources', 'UnusedIds'; textReport true; textOutput p.file('lint-unused.txt'); xmlReport false; htmlReport false }
+            }
+          } }
+          EOF
+          GABIFLIX_ABIS=x86 gradle -p novo/android lintRelease --init-script "$PWD/lint-init.gradle" --no-daemon -q 2>&1 | tail -20 || true
+          mkdir -p out-build; cp novo/android/app/lint-unused.txt out-build/ 2>/dev/null || echo "sem relatório" > out-build/lint-unused.txt
+          cat out-build/lint-unused.txt | head -60
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |
@@ -99,7 +123,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Servidor de mentira (Cinemeta, addon de mentira e imagens)
         run: |
-          nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 media >/tmp/mock.log 2>&1 &
+          MOCK_LAT_MS=150 MOCK_WIKI_LAT_MS=6000 nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 media >/tmp/mock.log 2>&1 &
           sleep 3; curl -s -o /dev/null -w "mock %{http_code}\n" http://127.0.0.1:8300/cinemeta/meta/movie/tt1000001.json
       - name: Emulador de TV (tentativa 1)
         id: p1
@@ -231,7 +255,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Servidor de mentira
         run: |
-          nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 >/tmp/mock.log 2>&1 &
+          MOCK_LAT_MS=150 nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 >/tmp/mock.log 2>&1 &
           sleep 3; curl -s -o /dev/null -w "mock %{http_code}\n" http://127.0.0.1:8300/cinemeta/meta/movie/tt1000001.json
       - name: Rapido?
         run: echo "RAPIDO=$([[ '${{ github.ref_name }}' == *rapido* ]] && echo 1 || echo 0)" >> "$GITHUB_ENV"

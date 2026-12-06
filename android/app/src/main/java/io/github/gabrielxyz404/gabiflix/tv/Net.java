@@ -25,7 +25,7 @@ final class Net {
      * Threads em prioridade de segundo plano (como o antigo AsyncTask): no Fire TV Stick (4 núcleos fracos) o JSON de 200 KB do catálogo e o
      * resto do trabalho de rede não podem disputar o processador com a thread da tela na mesma prioridade (ela desenha o foco do controle).
      */
-    private static ThreadFactory background(final String prefix) {
+    static ThreadFactory background(final String prefix) {
         final AtomicInteger n = new AtomicInteger();
         return r -> new Thread(() -> {
             try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); } catch (Throwable ignored) {}
@@ -40,6 +40,11 @@ final class Net {
      * fila dos catálogos, 6 addons parados deixavam a tela do título e a fila de progresso sem nenhuma thread livre
      */
     static final ExecutorService ADDONS = Executors.newFixedThreadPool(8, background("gf-addon-"));
+    /**
+     * "Enfeites" da ficha (Semelhantes e fotos do elenco): pool à parte, com prioridade de segundo plano, para que dezenas de pedidos pequenos
+     * nunca tirem a vez da ficha do título, da biblioteca ou dos addons (e vice-versa: um catálogo lento aqui não segura a ficha)
+     */
+    static final ExecutorService SIDE = Executors.newFixedThreadPool(6, background("gf-side-"));
     static final Handler MAIN = new Handler(Looper.getMainLooper());
     /**
      * Respostas em memória limitadas pelo TAMANHO (antes eram "80 entradas": 80 catálogos de 200 KB ocupavam ~32 MB de texto UTF-16 no Fire TV Stick,
@@ -66,11 +71,6 @@ final class Net {
         volatile IOException error;
     }
     private static final java.util.concurrent.ConcurrentHashMap<String, Flight> FLIGHTS = new java.util.concurrent.ConcurrentHashMap<>();
-    /** quantos pedidos de rede de verdade (não vindos da memória nem de outro pedido em curso) já se fizeram: para as medições */
-    private static final AtomicInteger NETWORK_CALLS = new AtomicInteger(), JOINED = new AtomicInteger();
-    static int networkCalls() { return NETWORK_CALLS.get(); }
-    static int joinedCalls() { return JOINED.get(); }
-
     /**
      * Cache de disco do HttpURLConnection (20 MB): respeita o ETag e o Cache-Control do GitHub Pages, então os catálogos que não mudaram voltam com
      * "304 Não modificado" (sem baixar de novo) e sobrevivem ao fecho do app. Chamar uma vez (App/TvBase); falhar aqui não impede nada.
@@ -81,9 +81,6 @@ final class Net {
             android.net.http.HttpResponseCache.install(new java.io.File(c.getCacheDir(), "http"), 20L * 1024 * 1024);
         } catch (Throwable ignored) {}
     }
-
-    /** quantos bytes (aprox.) as respostas guardadas em memória ocupam (para as medições) */
-    static int cacheBytes() { return CACHE.size(); }
 
     interface Cb<T> { void done(T value, Exception error); }
 
@@ -111,20 +108,30 @@ final class Net {
     }
 
     static String getCached(String url, long ttlMs) throws IOException {
+        return getCached(url, ttlMs, 15000);
+    }
+
+    /** o que já está em memória e ainda vale (sem rede, sem esperar); null se não há */
+    static String peek(String url, long ttlMs) {
+        Entry c = CACHE.get(url);
+        return c != null && System.currentTimeMillis() - c.at <= ttlMs ? c.body : null;
+    }
+
+    /** como {@link #getCached(String, long)}, com o limite de tempo de ligação e de leitura escolhido por quem pede (os "enfeites" não esperam 15 s) */
+    static String getCached(String url, long ttlMs, int timeoutMs) throws IOException {
         Entry c = CACHE.get(url);
         if (c != null && System.currentTimeMillis() - c.at <= ttlMs) return c.body;
         Flight mine = new Flight();
         Flight other = FLIGHTS.putIfAbsent(url, mine);
         if (other != null) {
-            JOINED.incrementAndGet();
-            try { other.done.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException("interrompido"); }
+            try { if (!other.done.await(timeoutMs + 1000L, java.util.concurrent.TimeUnit.MILLISECONDS)) throw new IOException("tempo esgotado"); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException("interrompido"); }
             if (other.error != null) throw other.error;
             if (other.body != null) return other.body;
-            return get(url);
+            return request(url, null, timeoutMs);
         }
         try {
-            NETWORK_CALLS.incrementAndGet();
-            String s = get(url);
+            String s = request(url, null, timeoutMs);
             CACHE.put(url, new Entry(s, System.currentTimeMillis()));
             mine.body = s;
             return s;
@@ -135,6 +142,11 @@ final class Net {
             FLIGHTS.remove(url);
             mine.done.countDown();
         }
+    }
+
+    /** GET sem memória, com limite de tempo próprio */
+    static String get(String url, int timeoutMs) throws IOException {
+        return request(url, null, timeoutMs);
     }
 
     static String get(String url) throws IOException {

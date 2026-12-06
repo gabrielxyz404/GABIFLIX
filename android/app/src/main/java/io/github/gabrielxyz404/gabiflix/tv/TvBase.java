@@ -188,12 +188,6 @@ public abstract class TvBase extends Activity {
         v.animate().alpha(1f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
 
-    /** realce leve ao selecionar (aumenta um pouco), igual em todas as telas */
-    static void focusGrow(View v, float scale) {
-        v.setOnFocusChangeListener((x, has) -> x.animate().scaleX(has ? scale : 1f).scaleY(has ? scale : 1f)
-                .setDuration(110).setInterpolator(new android.view.animation.DecelerateInterpolator()).start());
-    }
-
     /** o progresso foi salvo: as telas atualizam o Continuar assistindo */
     protected void onProgressSaved() {}
 

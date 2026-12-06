@@ -7,9 +7,10 @@ for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')
 sleep 8
 adb shell input keyevent HOME; sleep 2
 if [ "$MODO" = prova ]; then
-  [ -f "$OUT/resultado-antes.json" ] && grep -q "sem falhas fatais" "$OUT/resumo-antes.md" || python3 "$D/prova.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-antes.txt"
   RETOMAR=1 python3 "$D/prova.py" apks/novo.apk depois "$OUT" 2>&1 | tee -a "$OUT/log-depois.txt"
   [ "${PIPESTATUS[0]}" = 75 ] && exit 1
+  # a main de antes, só nos cenários novos (Semelhantes e elenco): mostra o que muda (as verificações novas falham nela, como esperado)
+  [ -f "$OUT/resultado-base.json" ] || SO=semelhantes-rapido,semelhantes-refina,elenco python3 "$D/prova.py" apks/base.apk base "$OUT" 2>&1 | tee "$OUT/log-base.txt"
 else
   python3 "$D/medir.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-medir-antes.txt"
   python3 "$D/medir.py" apks/novo.apk depois "$OUT" 2>&1 | tee "$OUT/log-medir-depois.txt"
