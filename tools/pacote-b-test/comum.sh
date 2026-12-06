@@ -11,6 +11,7 @@ dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat
 textos() { dump | python3 $UI texts 2>/dev/null | tr '\n' '|' | cut -c1-${1:-300}; }
 tem() { dump | python3 $UI texts 2>/dev/null | grep -qi "$1"; }
 resumed() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity" | tr -d '\r' | sed 's/^ *//'; }
+ativ() { resumed | sed -E 's/.*\/([^ }]+)[ }].*/\1/'; }
 inplayer() { resumed | grep -q PlayerActivity; }
 pidapp() { adb shell pidof $PKG | tr -d '\r' | awk '{print $1}'; }
 now() { date +%s.%N; }
@@ -69,7 +70,9 @@ config_ronda() {
   else
     adb shell wm size 1280x720; sleep 3; adb shell wm size reset; sleep 3
   fi
-  teclado 9; sleep 4
-  say "  teclado virtual: $(adb shell dumpsys input 2>/dev/null | grep -c 'Teclado Bluetooth de teste') entradas no dumpsys input; uinput: $(head -c 120 /tmp/kbd.out | tr '\n' ' ')"
-  sleep 7
+  if adb shell "command -v uinput" 2>/dev/null | grep -q uinput; then
+    teclado 9; sleep 4
+    say "  teclado virtual: $(adb shell dumpsys input 2>/dev/null | grep -c 'Teclado Bluetooth de teste') entradas no dumpsys input; uinput: $(head -c 120 /tmp/kbd.out | tr '\n' ' ')"
+    sleep 7
+  else say "  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)"; fi
 }

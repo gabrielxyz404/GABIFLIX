@@ -790,6 +790,17 @@ public class PlayerActivity extends Activity {
                             else if (cmd.equals("spunext")) { userPickedSub = true; MediaPlayer.TrackDescription[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); break; } } } }
                             else if (cmd.equals("tela")) setScaleMode(Integer.parseInt(val));
                             else if (cmd.equals("noisy-direto") && noisyRx != null) noisyRx.onReceive(PlayerActivity.this, new Intent(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));   // só nos testes, se o sistema recusar o broadcast do adb
+                            else if (cmd.equals("videostats")) {   // só nos testes (item 7, TextureView x SurfaceView): vista usada, quadros mostrados e perdidos, decodificador
+                                IMedia sm = null;
+                                try {
+                                    sm = player.getMedia();
+                                    Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
+                                    View vv = videoLayout == null ? null : findVideoView(videoLayout);
+                                    glog("VIDEOSTATS vista=" + (vv == null ? "?" : vv.getClass().getSimpleName()) + " mostrados=" + (st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue())
+                                        + " perdidos=" + (st == null ? -1 : ((Number) st.getClass().getField("lostPictures").get(st)).longValue()) + " decodificador=" + decoderKind());
+                                } catch (Throwable t) { glog("VIDEOSTATS erro " + t); }
+                                finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
+                            }
                             else if (cmd.equals("foco")) onAudioFocusChange(Integer.parseInt(val));   // só nos testes: a mesma entrada que o sistema usa (1 ganho, -1 perda, -2 perda por instantes)
                             else if (cmd.equals("foco-outro") && android.os.Build.VERSION.SDK_INT >= 26 && audioMgr != null) {   // só nos testes: "outra app" pede/larga o foco (1 = para sempre, 2 = por instantes, 0 = larga)
                                 if (val.equals("0")) { if (testFocusReq != null) audioMgr.abandonAudioFocusRequest(testFocusReq); testFocusReq = null; }
@@ -3474,6 +3485,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onDestroy() {
         android.util.Log.i("GFLIFE", "PlayerActivity.onDestroy finishing=" + isFinishing());
+        final long tAll = SystemClock.elapsedRealtime();
         hideAcertadas();
         if (flow != null) flow.destroy();
         ui.removeCallbacksAndMessages(null);
@@ -3513,7 +3525,7 @@ public class PlayerActivity extends Activity {
                 android.util.Log.i("GFPERF", "fechar: libVLC solto na fila em " + (SystemClock.elapsedRealtime() - r0) + " ms (fora da thread da tela)");
             });
         }
-        android.util.Log.i("GFPERF", "fechar: onDestroy bloqueou a thread da tela " + (SystemClock.elapsedRealtime() - t0) + " ms (" + (closeSync ? "antigo, tudo na tela" : "novo, fila") + ")");
+        android.util.Log.i("GFPERF", "fechar: onDestroy bloqueou a thread da tela " + (SystemClock.elapsedRealtime() - t0) + " ms (" + (closeSync ? "antigo, tudo na tela" : "novo, fila") + "); onDestroy inteiro " + (SystemClock.elapsedRealtime() - tAll) + " ms");
         super.onDestroy();
     }
 }
