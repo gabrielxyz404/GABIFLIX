@@ -33,7 +33,7 @@ public class SourceItemFixturesTest {
         throw new IllegalStateException("tools/fontes-fixtures/fixtures.json não encontrado");
     }
 
-    private static SourceItem parse(JSONObject s) {
+    private static SourceItem parse(JSONObject s) throws Exception {
         Stremio.Source src = new Stremio.Source();
         src.addon = "A"; src.name = s.getString("name"); src.title = s.getString("title"); src.url = "http://x/" + s.getString("id");
         return SourceItem.parse(src);
