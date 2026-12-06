@@ -72,8 +72,10 @@ final class SourcePicker {
     static void readVariant(Context c) {
         V = 0;
         try {
-            java.io.File f = new java.io.File(c.getFilesDir(), "pv.txt");
-            if (f.exists()) V = Integer.parseInt(new String(java.nio.file.Files.readAllBytes(f.toPath())).trim());
+            Process pr = Runtime.getRuntime().exec(new String[]{"getprop", "debug.gf.pv"});
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(pr.getInputStream()));
+            String l = r.readLine(); r.close();
+            if (l != null && !l.trim().isEmpty()) V = Integer.parseInt(l.trim());
         } catch (Throwable ignored) {}
     }
 
