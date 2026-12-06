@@ -1,0 +1,33 @@
+perfil=tel versao=depois
+34
+Physical size: 1080x2280
+Override size: 1080x2400
+x86_64
+fechar pendurado-1: onDestroy_bloqueou_ms=2 libvlc_solto_na_fila_ms=31 saiu_do_player_s=0.7 anr=0 max_quadros_perdidos=149 ecra_depois=topResumedActivity
+fechar pendurado-2: onDestroy_bloqueou_ms=0 libvlc_solto_na_fila_ms=86 saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=197 ecra_depois=topResumedActivity
+fechar pendurado-3: onDestroy_bloqueou_ms=1 libvlc_solto_na_fila_ms=55 saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=125 ecra_depois=topResumedActivity
+fechar pendurado-antigo-1: onDestroy_bloqueou_ms=33 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=115 ecra_depois=topResumedActivity
+fechar pendurado-antigo-2: onDestroy_bloqueou_ms=36 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=121 ecra_depois=topResumedActivity
+fechar pendurado-antigo-3: onDestroy_bloqueou_ms=38 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=126 ecra_depois=topResumedActivity
+fechar normal-1: onDestroy_bloqueou_ms=0 libvlc_solto_na_fila_ms=24 saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=127 ecra_depois=topResumedActivity
+fechar normal-2: onDestroy_bloqueou_ms=0 libvlc_solto_na_fila_ms=19 saiu_do_player_s=0.4 anr=0 max_quadros_perdidos=131 ecra_depois=topResumedActivity
+fechar normal-antigo-1: onDestroy_bloqueou_ms=51 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.3 anr=0 max_quadros_perdidos=147 ecra_depois=topResumedActivity
+fechar normal-antigo-2: onDestroy_bloqueou_ms=11 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=125 ecra_depois=topResumedActivity
+reabrir logo: ecra=topResumedActivity tocando=true esperou=0 () fatais=0
+  teclado virtual: 2 entradas no dumpsys input; uinput: 
+config player: criacoes_do_player=1 (esperado 1) pid_igual=sim tocando_no_fim=true ecra=topResumedActivity eventos[] mudancas_sem_recriar=20
+  teclado virtual: 2 entradas no dumpsys input; uinput: 
+config site: criacoes_da_MainActivity=1 (esperado 1) pid_igual=sim ecra=topResumedActivity eventos[]
+rede: desligada (Active default network: none)
+erro offline: ecra_de_erro_apareceu_em_s=NAO textos=[FramePlay|Início|Menu|Serviços|Netflix|Disney+|Prime Video|HBO Max|Apple TV+|Paramount+|Globoplay|Claro Video|CineTime|Destaque|EM ALTA NO CINETIME|A Odisseia|Ver|Detalhes|Destaque 1: Netflix|Destaque]
+erro offline: recuperou_sozinho_com_a_rede_em_s=2.2 depois_tem_botao=nao log=[]
+erro servidor desligado: ecra_de_erro_apareceu_em_s=3.6
+erro servidor desligado: botao_Tentar_de_novo_abriu_em_s=3.7 log=[MainActivity: tenta abrir o site outra vez (rede de volta, tentativa 1);MainActivity: tenta abrir o site outra vez (botão, tentativa 2);MainActivity: o site abriu: ecrã de erro fora;]
+auscultadores (BECOMING_NOISY): antes_tocando=true depois_tocando=false (via_hook_se_o_sistema_recusou=-) resposta_adb=[Broadcasting: Intent { act=android.media.AUDIO_BECOMING_NOISY flg=0x400000 } Broadcast completed: result=0 ] log=[áudio: foco concedido;áudio: auscultadores desligados (BECOMING_NOISY): pausa;]
+foco (chamada, por instantes): antes=true durante=false depois_de_acabar=true (esperado true false true)
+foco (perda definitiva): durante=false depois_de_a_outra_app_largar=false (esperado false false: só o utilizador volta a tocar)
+foco: utilizador toca de novo: tocando=true (esperado true); log=[áudio: foco concedido;áudio: auscultadores desligados (BECOMING_NOISY): pausa;áudio: perdeu o foco de áudio por instantes (chamada ou outra app): pausa;áudio: foco de volta: continua;áudio: perdeu o foco de áudio de vez: pausa;áudio: foco concedido;]
+webview: antes de matar: ecra=topResumedActivity processos_webview=3
+webview: depois de matar o processo da página: ecra=topResumedActivity tocando=true criacoes_da_MainActivity=1 (esperado 1) log=[MainActivity: página morta em segundo plano: só larga a WebView, refaz ao voltar;]
+webview: depois de Voltar: ecra=topResumedActivity criacoes_da_MainActivity=1 log=[MainActivity: refaz a página que morreu em segundo plano;]
+FIM
