@@ -1,0 +1,1583 @@
+         1796684097.927  3708  3708 I GFPERF  : player +290 ms: libvlc vai ser criado
+         1796684097.970  3708  3876 I GabiFlixPlayer: hash=4a83890602996187 tamanho=639573430 arquivo=filme-hevc10.mkv
+         1796684097.970  3708  3876 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796684097.970  3708  3876 I GabiFlixPlayer: candidatas para baixar: 0 (do site: 0)
+         1796684098.135  3708  3876 I GabiFlixPlayer: legendas PT válidas: 0 de 0; referências baixadas: 0
+         1796684098.136  3708  3876 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796684098.136  3708  3876 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796684098.136  3708  3876 I GabiFlixPlayer:   alinhadas: 0
+         1796684098.296  3708  3708 I GFPERF  : player +658 ms: libvlc pronto
+         1796684098.481  3708  3708 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1796684098.483  3708  3708 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1796684101.122  3708  3929 E VLC     : [00007341922351a0/f59] libvlc audio output: too low audio sample frequency (0)
+         1796684101.122  3708  3929 E VLC     : [0000734282317120/f59] libvlc decoder: failed to create audio output
+         1796684101.171  3708  4018 E VLC     : [00007341922351a0/fb2] libvlc audio output: module not functional
+         1796684101.171  3708  4018 E VLC     : [0000734282317120/fb2] libvlc decoder: failed to create audio output
+         1796684101.205  3708  4019 E VLC     : [00007342e224fce0/fb3] libvlc window: request 1 not implemented
+         1796684101.222  3708  3708 I GabiFlixPlayer: áudio: foco concedido
+         1796684101.478  3708  4019 E VLC     : [00007342e224fce0/fb3] libvlc window: request 0 not implemented
+         1796684101.478  3708  4019 E VLC     : [00007342e224fce0/fb3] libvlc window: request 0 not implemented
+         1796684101.488  3708  3708 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796684101.516  3708  3708 I GabiFlixPlayer: vistas do vídeo: SurfaceView(vídeo) SurfaceView
+         1796684101.518  3708  3708 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+         1796684101.556  3708  4019 E VLC     : [00007342e224fce0/fb3] libvlc window: request 1 not implemented
+         1796684101.656  3708  4019 E VLC     : [00007342e224fce0/fb3] libvlc window: request 1 not implemented
+         1796684101.670  3708  3708 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+         1796684102.261  3708  4019 E VLC     : [00007342e224fce0/fb3] libvlc window: request 3 not implemented
+         1796684102.297  3708  3708 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796684102.753  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=105MB java=4/576MB nativo=248MB livre=1276MB limiar=216MB poucaMemoria=false
+         1796684102.756  3708  3708 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796684102.756  3708  3708 I GabiFlixPlayer: legenda PT embutida: não há
+         1796684103.157  3708  3708 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796684103.654  3708  3708 I GabiFlixPlayer: pos 521 spu=-1 atraso=0
+         1796684103.831  3708  3708 I GabiFlixPlayer: teste: ação do usuário estado 0
+         1796684103.832  3708  3708 I GabiFlixPlayer: ESTADO tempo=785 tocando=true fim=false spu=-1 audio=1 legenda=nada tela=Normal video=0 mem=4665k
+         1796684104.054  3708  3708 I GabiFlixPlayer: pos 1050 spu=-1 atraso=0
+         1796684104.120   838   838 D AndroidRuntime: Shutting down VM
+         1796684104.120   838   838 E AndroidRuntime: FATAL EXCEPTION: main
+         1796684104.120   838   838 E AndroidRuntime: Process: com.android.systemui, PID: 838
+         1796684104.120   838   838 E AndroidRuntime: java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@9c414ab
+         1796684104.120   838   838 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+         1796684104.120   838   838 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+         1796684104.120   838   838 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+         1796684104.120   838   838 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+         1796684104.120   838   838 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+         1796684104.120   838   838 E AndroidRuntime: 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+         1796684104.120   838   838 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+         1796684104.120   838   838 E AndroidRuntime: 	... 10 more
+         1796684104.455  3708  3708 I GabiFlixPlayer: pos 1328 spu=-1 atraso=0
+         1796684104.856  3708  3708 I GabiFlixPlayer: pos 1609 spu=-1 atraso=0
+         1796684105.550  3708  3708 I GabiFlixPlayer: ciclo: onPause, tocando=true, tempo=2370, escala=0, atraso=0, vista=SurfaceView 2400x1080, vout=true
+         1796684105.554  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684105.622  3708  3708 I GabiFlixPlayer: ciclo: onStop, tocando=false, tempo=2370, escala=0, atraso=0, vista=SurfaceView 2400x1080, vout=false
+         1796684105.919  3708  3708 I GabiFlixPlayer: ciclo: evento Vout, saídas=0
+         1796684105.964  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684106.366  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684106.630  3708  3708 I GabiFlixPlayer: teste: ação do usuário estado 0
+         1796684106.630  3708  3708 I GabiFlixPlayer: ESTADO tempo=2370 tocando=false fim=false spu=-1 audio=1 legenda=nada tela=Normal video=-1 mem=3200k
+         1796684106.768  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684107.168  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684107.568  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684107.969  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684108.391  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684108.794  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684109.193  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684109.594  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684109.646  3708  3708 I GabiFlixPlayer: teste: ação do usuário estado 0
+         1796684109.646  3708  3708 I GabiFlixPlayer: ESTADO tempo=2370 tocando=false fim=false spu=-1 audio=1 legenda=nada tela=Normal video=-1 mem=3248k
+         1796684109.995  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684110.395  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684110.795  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684111.196  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684111.596  3708  3708 I GabiFlixPlayer: pos 2370 spu=-1 atraso=0
+         1796684111.671  3708  3708 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=2370, escala=0, atraso=0, vista=SurfaceView 2400x1080, vout=true
+         1796684111.673  3708  3708 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=voltou-ao-app(onStart) legenda=- decisão=ignorado: sem legenda ativa
+         1796684111.673  3708  3708 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=2370, escala=0, atraso=0, vista=SurfaceView 2400x1080, vout=true
+         1796684111.674  3708  3708 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=voltou-ao-app(onResume) legenda=- decisão=ignorado: sem legenda ativa
+         1796684111.947  3708  4748 E VLC     : [00007342e2250940/128c] libvlc window: request 1 not implemented
+         1796684111.997  3708  3708 I GabiFlixPlayer: pos 2826 spu=-1 atraso=0
+         1796684112.134  3708  4748 E VLC     : [00007342e2250940/128c] libvlc window: request 0 not implemented
+         1796684112.135  3708  4748 E VLC     : [00007342e2250940/128c] libvlc window: request 0 not implemented
+         1796684112.150  3708  3708 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796684112.330  3708  4748 E VLC     : [00007342e2250940/128c] libvlc window: request 1 not implemented
+         1796684112.398  3708  3708 I GabiFlixPlayer: pos 3077 spu=-1 atraso=0
+         1796684112.444  3708  4748 E VLC     : [00007342e2250940/128c] libvlc window: request 1 not implemented
+         1796684112.551  3708  3708 I GabiFlixPlayer: ciclo: quadro reposto, tempo=3334
+         1796684112.798  3708  3708 I GabiFlixPlayer: pos 3593 spu=-1 atraso=0
+         1796684113.201  3708  3708 I GabiFlixPlayer: pos 3849 spu=-1 atraso=0
+         1796684113.591  3708  4748 E VLC     : [00007342e2250940/128c] libvlc window: request 3 not implemented
+         1796684113.669  3708  3708 I GabiFlixPlayer: pos 4363 spu=-1 atraso=0
+         1796684114.072  3708  3708 I GabiFlixPlayer: pos 4906 spu=-1 atraso=0
+         1796684114.473  3708  3708 I GabiFlixPlayer: pos 5160 spu=-1 atraso=0
+         1796684114.875  3708  3708 I GabiFlixPlayer: pos 5739 spu=-1 atraso=0
+         1796684115.365  3708  3708 I GabiFlixPlayer: pos 5993 spu=-1 atraso=0
+         1796684115.765  3708  3708 I GabiFlixPlayer: pos 6505 spu=-1 atraso=0
+         1796684116.166  3708  3708 I GabiFlixPlayer: pos 7034 spu=-1 atraso=0
+         1796684116.574  3708  3708 I GabiFlixPlayer: pos 7287 spu=-1 atraso=0
+         1796684116.974  3708  3708 I GabiFlixPlayer: pos 7803 spu=-1 atraso=0
+         1796684117.375  3708  3708 I GabiFlixPlayer: pos 8060 spu=-1 atraso=0
+         1796684117.779  3708  3708 I GabiFlixPlayer: pos 8569 spu=-1 atraso=0
+         1796684118.179  3708  3708 I GabiFlixPlayer: pos 8825 spu=-1 atraso=0
+         1796684118.587  3708  3708 I GabiFlixPlayer: pos 9328 spu=-1 atraso=0
+         1796684118.991  3708  3708 I GabiFlixPlayer: pos 9849 spu=-1 atraso=0
+         1796684119.452  3708  3708 I GabiFlixPlayer: pos 10107 spu=-1 atraso=0
+         1796684119.853  3708  3708 I GabiFlixPlayer: pos 10475 spu=-1 atraso=0
+         1796684120.254  3708  3708 I GabiFlixPlayer: pos 10995 spu=-1 atraso=0
+         1796684120.655  3708  3708 I GabiFlixPlayer: pos 11513 spu=-1 atraso=0
+         1796684120.846  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.847  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.847  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.851  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.851  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.852  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.852  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.852  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.852  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.856  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684120.856  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684121.058  3708  3708 I GabiFlixPlayer: pos 11769 spu=-1 atraso=0
+         1796684121.474  3708  3708 I GabiFlixPlayer: pos 12281 spu=-1 atraso=0
+         1796684121.904  3708  3708 I GabiFlixPlayer: pos 12535 spu=-1 atraso=0
+         1796684122.305  3708  3708 I GabiFlixPlayer: pos 13081 spu=-1 atraso=0
+         1796684122.738  3708  3708 I GabiFlixPlayer: pos 13337 spu=-1 atraso=0
+         1796684122.996  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=179MB java=3/576MB nativo=267MB livre=1161MB limiar=216MB poucaMemoria=false
+         1796684123.143  3708  3708 I GabiFlixPlayer: pos 13881 spu=-1 atraso=0
+         1796684123.542  3708  3708 I GabiFlixPlayer: pos 14394 spu=-1 atraso=0
+         1796684123.945  3708  3708 I GabiFlixPlayer: pos 14669 spu=-1 atraso=0
+         1796684124.354  3708  3708 I GabiFlixPlayer: pos 15193 spu=-1 atraso=0
+         1796684124.755  3708  3708 I GabiFlixPlayer: pos 15449 spu=-1 atraso=0
+         1796684125.158  3708  3708 I GabiFlixPlayer: pos 15963 spu=-1 atraso=0
+         1796684125.559  3708  3708 I GabiFlixPlayer: pos 16222 spu=-1 atraso=0
+         1796684125.970  3708  3708 I GabiFlixPlayer: pos 16729 spu=-1 atraso=0
+         1796684126.374  3708  3708 I GabiFlixPlayer: pos 16998 spu=-1 atraso=0
+         1796684126.779  3708  3708 I GabiFlixPlayer: pos 17514 spu=-1 atraso=0
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684126.785  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684127.181  3708  3708 I GabiFlixPlayer: pos 18029 spu=-1 atraso=0
+         1796684127.599  3708  3708 I GabiFlixPlayer: pos 18282 spu=-1 atraso=0
+         1796684128.002  3708  3708 I GabiFlixPlayer: pos 18825 spu=-1 atraso=0
+         1796684128.403  3708  3708 I GabiFlixPlayer: pos 19077 spu=-1 atraso=0
+         1796684128.806  3708  3708 I GabiFlixPlayer: pos 19579 spu=-1 atraso=0
+         1796684129.207  3708  3708 I GabiFlixPlayer: pos 19850 spu=-1 atraso=0
+         1796684129.618  3708  3708 I GabiFlixPlayer: pos 20365 spu=-1 atraso=0
+         1796684130.019  3708  3708 I GabiFlixPlayer: pos 20881 spu=-1 atraso=0
+         1796684130.425  3708  3708 I GabiFlixPlayer: pos 21160 spu=-1 atraso=0
+         1796684130.841  3708  3708 I GabiFlixPlayer: pos 21414 spu=-1 atraso=0
+         1796684131.240  3708  3708 I GabiFlixPlayer: pos 21993 spu=-1 atraso=0
+         1796684131.641  3708  3708 I GabiFlixPlayer: pos 22505 spu=-1 atraso=0
+         1796684132.049  3708  3708 I GabiFlixPlayer: pos 22769 spu=-1 atraso=0
+         1796684132.465  3708  3708 I GabiFlixPlayer: pos 23320 spu=-1 atraso=0
+         1796684132.593  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.593  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.594  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684132.868  3708  3708 I GabiFlixPlayer: pos 23578 spu=-1 atraso=0
+         1796684133.269  3708  3708 I GabiFlixPlayer: pos 24084 spu=-1 atraso=0
+         1796684133.677  3708  3708 I GabiFlixPlayer: pos 24336 spu=-1 atraso=0
+         1796684134.098  3708  3708 I GabiFlixPlayer: pos 24937 spu=-1 atraso=0
+         1796684134.509  3708  3708 I GabiFlixPlayer: pos 25194 spu=-1 atraso=0
+         1796684134.909  3708  3708 I GabiFlixPlayer: pos 25708 spu=-1 atraso=0
+         1796684135.309  3708  3708 I GabiFlixPlayer: pos 25968 spu=-1 atraso=0
+         1796684135.721  3708  3708 I GabiFlixPlayer: pos 26509 spu=-1 atraso=0
+         1796684136.121  3708  3708 I GabiFlixPlayer: pos 26761 spu=-1 atraso=0
+         1796684136.522  3708  3708 I GabiFlixPlayer: pos 27288 spu=-1 atraso=0
+         1796684136.931  3708  3708 I GabiFlixPlayer: pos 27813 spu=-1 atraso=0
+         1796684137.332  3708  3708 I GabiFlixPlayer: pos 28081 spu=-1 atraso=0
+         1796684137.738  3708  3708 I GabiFlixPlayer: pos 28619 spu=-1 atraso=0
+         1796684137.829  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684137.833  3708  4743 E VLC     : [00007342823387e0/1287] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684138.153  3708  3708 I GabiFlixPlayer: pos 28870 spu=-1 atraso=0
+         1796684138.567  3708  3708 I GabiFlixPlayer: pos 29405 spu=-1 atraso=0
+         1796684138.595  3708  3708 I GabiFlixPlayer: ciclo: onPause, tocando=true, tempo=29405, escala=0, atraso=0, vista=SurfaceView 2400x1080, vout=true
+         1796684138.609  3708  3708 I GabiFlixPlayer: ciclo: onStop, tocando=false, tempo=29405, escala=0, atraso=0, vista=SurfaceView 2400x1080, vout=false
+         1796684138.951  3708  3708 I GabiFlixPlayer: ciclo: processo recriado pelo sistema, volta do ponto 29405 ms
+         1796684139.067  3708  3708 I GFPERF  : player +116 ms: libvlc vai ser criado
+         1796684139.204  3708  3708 I GabiFlixPlayer: libVLC anterior: esperou 137 ms pela libertação
+         1796684139.210  3708  3708 I GFPERF  : player +260 ms: libvlc pronto
+         1796684139.214  3708  3708 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1796684139.215  3708  3708 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+         1796684139.493  3708  5001 I GabiFlixPlayer: hash=4a83890602996187 tamanho=639573430 arquivo=filme-hevc10.mkv
+         1796684139.494  3708  5001 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796684139.494  3708  5001 I GabiFlixPlayer: candidatas para baixar: 0 (do site: 0)
+         1796684139.494  3708  5001 I GabiFlixPlayer: legendas PT válidas: 0 de 0; referências baixadas: 0
+         1796684139.495  3708  5001 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796684139.495  3708  5001 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796684139.495  3708  5001 I GabiFlixPlayer:   alinhadas: 0
+         1796684141.353  3708  5004 E VLC     : [000073419224e4c0/138c] libvlc audio output: too low audio sample frequency (0)
+         1796684141.353  3708  5004 E VLC     : [000073428231bec0/138c] libvlc decoder: failed to create audio output
+         1796684141.356  3708  5034 E VLC     : [000073419224e4c0/13aa] libvlc audio output: module not functional
+         1796684141.356  3708  5034 E VLC     : [000073428231bec0/13aa] libvlc decoder: failed to create audio output
+         1796684141.363  3708  3708 I GabiFlixPlayer: áudio: foco concedido
+         1796684141.416  3708  5037 E VLC     : [00007342e224fa20/13ad] libvlc window: request 1 not implemented
+         1796684141.837  3708  5037 E VLC     : [00007342e224fa20/13ad] libvlc window: request 0 not implemented
+         1796684141.842  3708  5037 E VLC     : [00007342e224fa20/13ad] libvlc window: request 0 not implemented
+         1796684141.857  3708  3708 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796684141.866  3708  3708 I GabiFlixPlayer: vistas do vídeo: SurfaceView(vídeo) SurfaceView
+         1796684141.871  3708  3708 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+         1796684141.871  3708  3708 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+         1796684141.897  3708  3708 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796684141.941  3708  5037 E VLC     : [00007342e224fa20/13ad] libvlc window: request 1 not implemented
+         1796684142.136  3708  5037 E VLC     : [00007342e224fa20/13ad] libvlc window: request 1 not implemented
+         1796684142.316  3708  3708 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796684142.441  3708  5037 E VLC     : [00007342e224fa20/13ad] libvlc window: request 3 not implemented
+         1796684142.717  3708  3708 I GabiFlixPlayer: pos 0 spu=-1 atraso=0
+         1796684142.875  3708  3708 I GabiFlixPlayer: legenda PT embutida: não há
+         1796684142.906  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=108MB java=4/576MB nativo=249MB livre=1209MB limiar=216MB poucaMemoria=false
+         1796684143.121  3708  3708 I GabiFlixPlayer: pos 251 spu=-1 atraso=0
+         1796684143.522  3708  3708 I GabiFlixPlayer: pos 778 spu=-1 atraso=0
+         1796684143.925  3708  3708 I GabiFlixPlayer: pos 1034 spu=-1 atraso=0
+         1796684144.327  3708  3708 I GabiFlixPlayer: pos 1536 spu=-1 atraso=0
+         1796684144.727  3708  3708 I GabiFlixPlayer: pos 1801 spu=-1 atraso=0
+         1796684145.127  3708  3708 I GabiFlixPlayer: pos 2313 spu=-1 atraso=0
+         1796684145.528  3708  3708 I GabiFlixPlayer: pos 2570 spu=-1 atraso=0
+         1796684145.928  3708  3708 I GabiFlixPlayer: pos 3077 spu=-1 atraso=0
+         1796684146.328  3708  3708 I GabiFlixPlayer: pos 3593 spu=-1 atraso=0
+         1796684146.731  3708  3708 I GabiFlixPlayer: pos 3849 spu=-1 atraso=0
+         1796684147.131  3708  3708 I GabiFlixPlayer: pos 4361 spu=-1 atraso=0
+         1796684147.532  3708  3708 I GabiFlixPlayer: pos 4617 spu=-1 atraso=0
+         1796684147.935  3708  3708 I GabiFlixPlayer: pos 5129 spu=-1 atraso=0
+         1796684148.065  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.065  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.066  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684148.336  3708  3708 I GabiFlixPlayer: pos 5385 spu=-1 atraso=0
+         1796684148.735  3708  3708 I GabiFlixPlayer: pos 5898 spu=-1 atraso=0
+         1796684149.136  3708  3708 I GabiFlixPlayer: pos 6409 spu=-1 atraso=0
+         1796684149.537  3708  3708 I GabiFlixPlayer: pos 6660 spu=-1 atraso=0
+         1796684149.936  3708  3708 I GabiFlixPlayer: pos 7193 spu=-1 atraso=0
+         1796684150.336  3708  3708 I GabiFlixPlayer: pos 7449 spu=-1 atraso=0
+         1796684150.740  3708  3708 I GabiFlixPlayer: pos 7958 spu=-1 atraso=0
+         1796684151.146  3708  3708 I GabiFlixPlayer: pos 8218 spu=-1 atraso=0
+         1796684151.550  3708  3708 I GabiFlixPlayer: pos 8735 spu=-1 atraso=0
+         1796684151.951  3708  3708 I GabiFlixPlayer: pos 8985 spu=-1 atraso=0
+         1796684152.354  3708  3708 I GabiFlixPlayer: pos 9493 spu=-1 atraso=0
+         1796684152.756  3708  3708 I GabiFlixPlayer: pos 10035 spu=-1 atraso=0
+         1796684153.157  3708  3708 I GabiFlixPlayer: pos 10288 spu=-1 atraso=0
+         1796684153.558  3708  3708 I GabiFlixPlayer: pos 10809 spu=-1 atraso=0
+         1796684153.959  3708  3708 I GabiFlixPlayer: pos 11137 spu=-1 atraso=0
+         1796684154.364  3708  3708 I GabiFlixPlayer: pos 11413 spu=-1 atraso=0
+         1796684154.782  3708  3708 I GabiFlixPlayer: pos 11948 spu=-1 atraso=0
+         1796684155.190  3708  3708 I GabiFlixPlayer: pos 12455 spu=-1 atraso=0
+         1796684155.591  3708  3708 I GabiFlixPlayer: pos 12730 spu=-1 atraso=0
+         1796684155.993  3708  3708 I GabiFlixPlayer: pos 13254 spu=-1 atraso=0
+         1796684156.345  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.347  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.347  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.348  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.348  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.356  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.356  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.356  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.357  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.357  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.357  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.357  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684156.394  3708  3708 I GabiFlixPlayer: pos 13529 spu=-1 atraso=0
+         1796684156.802  3708  3708 I GabiFlixPlayer: pos 14075 spu=-1 atraso=0
+         1796684157.205  3708  3708 I GabiFlixPlayer: pos 14327 spu=-1 atraso=0
+         1796684157.607  3708  3708 I GabiFlixPlayer: pos 14864 spu=-1 atraso=0
+         1796684158.009  3708  3708 I GabiFlixPlayer: pos 15118 spu=-1 atraso=0
+         1796684158.449  3708  3708 I GabiFlixPlayer: pos 15413 spu=-1 atraso=0
+         1796684158.850  3708  3708 I GabiFlixPlayer: pos 15997 spu=-1 atraso=0
+         1796684159.256  3708  3708 I GabiFlixPlayer: pos 16544 spu=-1 atraso=0
+         1796684159.657  3708  3708 I GabiFlixPlayer: pos 16827 spu=-1 atraso=0
+         1796684160.061  3708  3708 I GabiFlixPlayer: pos 17107 spu=-1 atraso=0
+         1796684160.470  3708  3708 I GabiFlixPlayer: pos 17628 spu=-1 atraso=0
+         1796684160.873  3708  3708 I GabiFlixPlayer: pos 18154 spu=-1 atraso=0
+         1796684161.273  3708  3708 I GabiFlixPlayer: pos 18410 spu=-1 atraso=0
+         1796684161.472  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.476  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.477  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.477  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.477  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.477  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684161.677  3708  3708 I GabiFlixPlayer: pos 18946 spu=-1 atraso=0
+         1796684162.080  3708  3708 I GabiFlixPlayer: pos 19210 spu=-1 atraso=0
+         1796684162.488  3708  3708 I GabiFlixPlayer: pos 19721 spu=-1 atraso=0
+         1796684162.899  3708  3708 I GabiFlixPlayer: pos 19978 spu=-1 atraso=0
+         1796684163.058  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=173MB java=4/576MB nativo=277MB livre=1062MB limiar=216MB poucaMemoria=false
+         1796684163.316  3708  3708 I GabiFlixPlayer: pos 20489 spu=-1 atraso=0
+         1796684163.717  3708  3708 I GabiFlixPlayer: pos 20749 spu=-1 atraso=0
+         1796684164.121  3708  3708 I GabiFlixPlayer: pos 21293 spu=-1 atraso=0
+         1796684164.521  3708  3708 I GabiFlixPlayer: pos 21801 spu=-1 atraso=0
+         1796684164.923  3708  3708 I GabiFlixPlayer: pos 22057 spu=-1 atraso=0
+         1796684165.325  3708  3708 I GabiFlixPlayer: pos 22569 spu=-1 atraso=0
+         1796684165.728  3708  3708 I GabiFlixPlayer: pos 22825 spu=-1 atraso=0
+         1796684166.128  3708  3708 I GabiFlixPlayer: pos 23332 spu=-1 atraso=0
+         1796684166.529  3708  3708 I GabiFlixPlayer: pos 23593 spu=-1 atraso=0
+         1796684166.541  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.542  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.543  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.544  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.544  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684166.935  3708  3708 I GabiFlixPlayer: pos 24105 spu=-1 atraso=0
+         1796684167.337  3708  3708 I GabiFlixPlayer: pos 24363 spu=-1 atraso=0
+         1796684167.739  3708  3708 I GabiFlixPlayer: pos 24906 spu=-1 atraso=0
+         1796684168.149  3708  3708 I GabiFlixPlayer: pos 25165 spu=-1 atraso=0
+         1796684168.556  3708  3708 I GabiFlixPlayer: pos 25689 spu=-1 atraso=0
+         1796684168.980  3708  3708 I GabiFlixPlayer: pos 25954 spu=-1 atraso=0
+         1796684169.383  3708  3708 I GabiFlixPlayer: pos 26535 spu=-1 atraso=0
+         1796684169.783  3708  3708 I GabiFlixPlayer: pos 27066 spu=-1 atraso=0
+         1796684170.182  3708  3708 I GabiFlixPlayer: pos 27322 spu=-1 atraso=0
+         1796684170.586  3708  3708 I GabiFlixPlayer: pos 27830 spu=-1 atraso=0
+         1796684171.043  3708  3708 I GabiFlixPlayer: pos 28115 spu=-1 atraso=0
+         1796684171.447  3708  3708 I GabiFlixPlayer: pos 28622 spu=-1 atraso=0
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.605  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684171.850  3708  3708 I GabiFlixPlayer: pos 28893 spu=-1 atraso=0
+         1796684172.251  3708  3708 I GabiFlixPlayer: pos 29403 spu=-1 atraso=0
+         1796684172.659  3708  3708 I GabiFlixPlayer: pos 29910 spu=-1 atraso=0
+         1796684173.072  3708  3708 I GabiFlixPlayer: pos 30167 spu=-1 atraso=0
+         1796684173.479  3708  3708 I GabiFlixPlayer: pos 30681 spu=-1 atraso=0
+         1796684173.881  3708  3708 I GabiFlixPlayer: pos 30938 spu=-1 atraso=0
+         1796684174.281  3708  3708 I GabiFlixPlayer: pos 31449 spu=-1 atraso=0
+         1796684174.683  3708  3708 I GabiFlixPlayer: pos 31964 spu=-1 atraso=0
+         1796684175.083  3708  3708 I GabiFlixPlayer: pos 32235 spu=-1 atraso=0
+         1796684175.485  3708  3708 I GabiFlixPlayer: pos 32744 spu=-1 atraso=0
+         1796684175.885  3708  3708 I GabiFlixPlayer: pos 33018 spu=-1 atraso=0
+         1796684176.287  3708  3708 I GabiFlixPlayer: pos 33535 spu=-1 atraso=0
+         1796684176.607  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.607  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.607  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.607  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.607  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.607  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684176.690  3708  3708 I GabiFlixPlayer: pos 33785 spu=-1 atraso=0
+         1796684177.092  3708  3708 I GabiFlixPlayer: pos 34297 spu=-1 atraso=0
+         1796684177.493  3708  3708 I GabiFlixPlayer: pos 34562 spu=-1 atraso=0
+         1796684177.896  3708  3708 I GabiFlixPlayer: pos 35098 spu=-1 atraso=0
+         1796684178.300  3708  3708 I GabiFlixPlayer: pos 35355 spu=-1 atraso=0
+         1796684178.700  3708  3708 I GabiFlixPlayer: pos 35865 spu=-1 atraso=0
+         1796684179.104  3708  3708 I GabiFlixPlayer: pos 36124 spu=-1 atraso=0
+         1796684179.505  3708  3708 I GabiFlixPlayer: pos 36668 spu=-1 atraso=0
+         1796684179.905  3708  3708 I GabiFlixPlayer: pos 37193 spu=-1 atraso=0
+         1796684180.308  3708  3708 I GabiFlixPlayer: pos 37452 spu=-1 atraso=0
+         1796684180.709  3708  3708 I GabiFlixPlayer: pos 37966 spu=-1 atraso=0
+         1796684181.109  3708  3708 I GabiFlixPlayer: pos 38217 spu=-1 atraso=0
+         1796684181.530  3708  3708 I GabiFlixPlayer: pos 38731 spu=-1 atraso=0
+         1796684181.931  3708  3708 I GabiFlixPlayer: pos 38985 spu=-1 atraso=0
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.083  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684182.332  3708  3708 I GabiFlixPlayer: pos 39497 spu=-1 atraso=0
+         1796684182.736  3708  3708 I GabiFlixPlayer: pos 40013 spu=-1 atraso=0
+         1796684183.146  3708  3708 I GabiFlixPlayer: pos 40266 spu=-1 atraso=0
+         1796684183.305  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=206MB java=5/576MB nativo=300MB livre=1061MB limiar=216MB poucaMemoria=false
+         1796684183.546  3708  3708 I GabiFlixPlayer: pos 40778 spu=-1 atraso=0
+         1796684183.953  3708  3708 I GabiFlixPlayer: pos 41044 spu=-1 atraso=0
+         1796684184.362  3708  3708 I GabiFlixPlayer: pos 41577 spu=-1 atraso=0
+         1796684184.766  3708  3708 I GabiFlixPlayer: pos 41827 spu=-1 atraso=0
+         1796684185.167  3708  3708 I GabiFlixPlayer: pos 42383 spu=-1 atraso=0
+         1796684185.574  3708  3708 I GabiFlixPlayer: pos 42633 spu=-1 atraso=0
+         1796684185.975  3708  3708 I GabiFlixPlayer: pos 43154 spu=-1 atraso=0
+         1796684186.392  3708  3708 I GabiFlixPlayer: pos 43661 spu=-1 atraso=0
+         1796684186.794  3708  3708 I GabiFlixPlayer: pos 43919 spu=-1 atraso=0
+         1796684187.208  3708  3708 I GabiFlixPlayer: pos 44436 spu=-1 atraso=0
+         1796684187.562  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.564  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.564  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.564  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.564  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.564  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.565  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.565  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.565  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.565  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.566  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.566  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684187.633  3708  3708 I GabiFlixPlayer: pos 44707 spu=-1 atraso=0
+         1796684188.040  3708  3708 I GabiFlixPlayer: pos 45229 spu=-1 atraso=0
+         1796684188.441  3708  3708 I GabiFlixPlayer: pos 45483 spu=-1 atraso=0
+         1796684188.845  3708  3708 I GabiFlixPlayer: pos 45993 spu=-1 atraso=0
+         1796684189.247  3708  3708 I GabiFlixPlayer: pos 46509 spu=-1 atraso=0
+         1796684189.652  3708  3708 I GabiFlixPlayer: pos 46762 spu=-1 atraso=0
+         1796684190.057  3708  3708 I GabiFlixPlayer: pos 47289 spu=-1 atraso=0
+         1796684190.460  3708  3708 I GabiFlixPlayer: pos 47544 spu=-1 atraso=0
+         1796684190.867  3708  3708 I GabiFlixPlayer: pos 48063 spu=-1 atraso=0
+         1796684191.327  3708  3708 I GabiFlixPlayer: pos 48313 spu=-1 atraso=0
+         1796684191.730  3708  3708 I GabiFlixPlayer: pos 48880 spu=-1 atraso=0
+         1796684192.132  3708  3708 I GabiFlixPlayer: pos 49403 spu=-1 atraso=0
+         1796684192.544  3708  3708 I GabiFlixPlayer: pos 49657 spu=-1 atraso=0
+         1796684192.731  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.731  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.731  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.731  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.731  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.731  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.732  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.732  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.732  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.732  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.732  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.732  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684192.957  3708  3708 I GabiFlixPlayer: pos 50161 spu=-1 atraso=0
+         1796684193.358  3708  3708 I GabiFlixPlayer: pos 50414 spu=-1 atraso=0
+         1796684193.759  3708  3708 I GabiFlixPlayer: pos 50919 spu=-1 atraso=0
+         1796684194.196  3708  3708 I GabiFlixPlayer: pos 51186 spu=-1 atraso=0
+         1796684194.597  3708  3708 I GabiFlixPlayer: pos 51737 spu=-1 atraso=0
+         1796684194.997  3708  3708 I GabiFlixPlayer: pos 52244 spu=-1 atraso=0
+         1796684195.398  3708  3708 I GabiFlixPlayer: pos 52494 spu=-1 atraso=0
+         1796684195.865  3708  3708 I GabiFlixPlayer: pos 53017 spu=-1 atraso=0
+         1796684196.292  3708  3708 I GabiFlixPlayer: pos 53581 spu=-1 atraso=0
+         1796684196.697  3708  3708 I GabiFlixPlayer: pos 53850 spu=-1 atraso=0
+         1796684197.102  3708  3708 I GabiFlixPlayer: pos 54361 spu=-1 atraso=0
+         1796684197.504  3708  3708 I GabiFlixPlayer: pos 54651 spu=-1 atraso=0
+         1796684197.859  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.859  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.859  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.859  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.860  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.860  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.860  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.863  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.863  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.874  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.874  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.875  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684197.905  3708  3708 I GabiFlixPlayer: pos 55162 spu=-1 atraso=0
+         1796684198.309  3708  3708 I GabiFlixPlayer: pos 55454 spu=-1 atraso=0
+         1796684198.712  3708  3708 I GabiFlixPlayer: pos 55768 spu=-1 atraso=0
+         1796684199.128  3708  3708 I GabiFlixPlayer: pos 56336 spu=-1 atraso=0
+         1796684199.528  3708  3708 I GabiFlixPlayer: pos 56602 spu=-1 atraso=0
+         1796684199.939  3708  3708 I GabiFlixPlayer: pos 57119 spu=-1 atraso=0
+         1796684200.363  3708  3708 I GabiFlixPlayer: pos 57386 spu=-1 atraso=0
+         1796684200.764  3708  3708 I GabiFlixPlayer: pos 57919 spu=-1 atraso=0
+         1796684201.165  3708  3708 I GabiFlixPlayer: pos 58447 spu=-1 atraso=0
+         1796684201.583  3708  3708 I GabiFlixPlayer: pos 58704 spu=-1 atraso=0
+         1796684201.993  3708  3708 I GabiFlixPlayer: pos 59253 spu=-1 atraso=0
+         1796684202.394  3708  3708 I GabiFlixPlayer: pos 59529 spu=-1 atraso=0
+         1796684202.794  3708  3708 I GabiFlixPlayer: pos 60077 spu=-1 atraso=0
+         1796684203.036  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.036  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.036  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.036  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.037  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684203.197  3708  3708 I GabiFlixPlayer: pos 60331 spu=-1 atraso=0
+         1796684203.387  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=225MB java=4/576MB nativo=321MB livre=1056MB limiar=216MB poucaMemoria=false
+         1796684203.622  3708  3708 I GabiFlixPlayer: pos 60880 spu=-1 atraso=0
+         1796684204.022  3708  3708 I GabiFlixPlayer: pos 61130 spu=-1 atraso=0
+         1796684204.423  3708  3708 I GabiFlixPlayer: pos 61655 spu=-1 atraso=0
+         1796684204.823  3708  3708 I GabiFlixPlayer: pos 61911 spu=-1 atraso=0
+         1796684205.227  3708  3708 I GabiFlixPlayer: pos 62485 spu=-1 atraso=0
+         1796684205.630  3708  3708 I GabiFlixPlayer: pos 62746 spu=-1 atraso=0
+         1796684206.036  3708  3708 I GabiFlixPlayer: pos 63276 spu=-1 atraso=0
+         1796684206.444  3708  3708 I GabiFlixPlayer: pos 63535 spu=-1 atraso=0
+         1796684206.686  3708  3708 I GabiFlixPlayer: teste: ação do usuário estado 0
+         1796684206.686  3708  3708 I GabiFlixPlayer: ESTADO tempo=63790 tocando=true fim=false spu=-1 audio=1 legenda=nada tela=Normal video=0 mem=4409k
+         1796684206.847  3708  3708 I GabiFlixPlayer: pos 64073 spu=-1 atraso=0
+         1796684207.247  3708  3708 I GabiFlixPlayer: pos 64328 spu=-1 atraso=0
+         1796684207.658  3708  3708 I GabiFlixPlayer: pos 64878 spu=-1 atraso=0
+         1796684208.064  3708  3708 I GabiFlixPlayer: pos 65129 spu=-1 atraso=0
+         1796684208.438  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.438  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.438  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.438  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.438  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.439  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.439  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.439  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.439  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.439  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.439  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.440  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684208.472  3708  3708 I GabiFlixPlayer: pos 65641 spu=-1 atraso=0
+         1796684208.878  3708  3708 I GabiFlixPlayer: pos 66157 spu=-1 atraso=0
+         1796684209.329  3708  3708 I GabiFlixPlayer: pos 66458 spu=-1 atraso=0
+         1796684209.730  3708  3708 I GabiFlixPlayer: pos 66791 spu=-1 atraso=0
+         1796684210.135  3708  3708 I GabiFlixPlayer: pos 67322 spu=-1 atraso=0
+         1796684210.554  3708  3708 I GabiFlixPlayer: pos 67578 spu=-1 atraso=0
+         1796684210.955  3708  3708 I GabiFlixPlayer: pos 68119 spu=-1 atraso=0
+         1796684211.361  3708  3708 I GabiFlixPlayer: pos 68408 spu=-1 atraso=0
+         1796684211.767  3708  3708 I GabiFlixPlayer: pos 68922 spu=-1 atraso=0
+         1796684212.180  3708  3708 I GabiFlixPlayer: pos 69446 spu=-1 atraso=0
+         1796684212.588  3708  3708 I GabiFlixPlayer: pos 69705 spu=-1 atraso=0
+         1796684212.990  3708  3708 I GabiFlixPlayer: pos 70233 spu=-1 atraso=0
+         1796684213.394  3708  3708 I GabiFlixPlayer: pos 70488 spu=-1 atraso=0
+         1796684213.711  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.711  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.711  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.711  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.711  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.711  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.712  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.712  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.712  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.712  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.712  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.712  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684213.843  3708  3708 I GabiFlixPlayer: pos 71033 spu=-1 atraso=0
+         1796684214.243  3708  3708 I GabiFlixPlayer: pos 71285 spu=-1 atraso=0
+         1796684214.651  3708  3708 I GabiFlixPlayer: pos 71786 spu=-1 atraso=0
+         1796684215.053  3708  3708 I GabiFlixPlayer: pos 72313 spu=-1 atraso=0
+         1796684215.463  3708  3708 I GabiFlixPlayer: pos 72569 spu=-1 atraso=0
+         1796684215.869  3708  3708 I GabiFlixPlayer: pos 73077 spu=-1 atraso=0
+         1796684216.269  3708  3708 I GabiFlixPlayer: pos 73327 spu=-1 atraso=0
+         1796684216.670  3708  3708 I GabiFlixPlayer: pos 73910 spu=-1 atraso=0
+         1796684217.075  3708  3708 I GabiFlixPlayer: pos 74175 spu=-1 atraso=0
+         1796684217.485  3708  3708 I GabiFlixPlayer: pos 74713 spu=-1 atraso=0
+         1796684217.886  3708  3708 I GabiFlixPlayer: pos 74969 spu=-1 atraso=0
+         1796684218.287  3708  3708 I GabiFlixPlayer: pos 75482 spu=-1 atraso=0
+         1796684218.693  3708  3708 I GabiFlixPlayer: pos 75741 spu=-1 atraso=0
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.807  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.808  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684218.808  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684219.208  3708  3708 I GabiFlixPlayer: pos 76497 spu=-1 atraso=0
+         1796684219.609  3708  3708 I GabiFlixPlayer: pos 76757 spu=-1 atraso=0
+         1796684220.009  3708  3708 I GabiFlixPlayer: pos 77285 spu=-1 atraso=0
+         1796684220.155  3708  3708 I GabiFlixPlayer: teste: ação do usuário seek 120
+         1796684220.413  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684220.819  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684221.227  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684221.643  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684222.045  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684222.554  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684222.955  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684223.356  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684223.696  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=195MB java=5/576MB nativo=285MB livre=1040MB limiar=216MB poucaMemoria=false
+         1796684223.757  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684224.157  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684224.558  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684224.959  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684225.360  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684225.760  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684226.160  3708  3708 I GabiFlixPlayer: pos 120000 spu=-1 atraso=0
+         1796684226.563  3708  3708 I GabiFlixPlayer: pos 120244 spu=-1 atraso=0
+         1796684226.964  3708  3708 I GabiFlixPlayer: pos 120500 spu=-1 atraso=0
+         1796684227.364  3708  3708 I GabiFlixPlayer: pos 121036 spu=-1 atraso=0
+         1796684227.767  3708  3708 I GabiFlixPlayer: pos 121323 spu=-1 atraso=0
+         1796684228.191  3708  3708 I GabiFlixPlayer: pos 121830 spu=-1 atraso=0
+         1796684228.590  3708  3708 I GabiFlixPlayer: pos 122369 spu=-1 atraso=0
+         1796684229.093  3708  3708 I GabiFlixPlayer: pos 122633 spu=-1 atraso=0
+         1796684229.504  3708  3708 I GabiFlixPlayer: pos 123149 spu=-1 atraso=0
+         1796684229.906  3708  3708 I GabiFlixPlayer: pos 123673 spu=-1 atraso=0
+         1796684230.306  3708  3708 I GabiFlixPlayer: pos 124008 spu=-1 atraso=0
+         1796684230.707  3708  3708 I GabiFlixPlayer: pos 124265 spu=-1 atraso=0
+         1796684231.111  3708  3708 I GabiFlixPlayer: pos 124789 spu=-1 atraso=0
+         1796684231.512  3708  3708 I GabiFlixPlayer: pos 125067 spu=-1 atraso=0
+         1796684231.914  3708  3708 I GabiFlixPlayer: pos 125580 spu=-1 atraso=0
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.111  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.117  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.117  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684232.315  3708  3708 I GabiFlixPlayer: pos 126086 spu=-1 atraso=0
+         1796684232.715  3708  3708 I GabiFlixPlayer: pos 126357 spu=-1 atraso=0
+         1796684233.122  3708  3708 I GabiFlixPlayer: pos 126892 spu=-1 atraso=0
+         1796684233.522  3708  3708 I GabiFlixPlayer: pos 127165 spu=-1 atraso=0
+         1796684233.923  3708  3708 I GabiFlixPlayer: pos 127702 spu=-1 atraso=0
+         1796684234.371  3708  3708 I GabiFlixPlayer: pos 127957 spu=-1 atraso=0
+         1796684234.804  3708  3708 I GabiFlixPlayer: pos 128482 spu=-1 atraso=0
+         1796684235.037  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,1,100
+         1796684235.078  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=10000 de=128806 alvo=138806 intervalo=100 estatisticas=true
+         1796684235.211  3708  3708 I GabiFlixPlayer: pos 128806 spu=-1 atraso=0
+         1796684235.384  3708  3708 I GabiFlixPlayer: seek: 129061 -> 138806 ms, faixa de legenda -1, atraso 0 ms
+         1796684235.654  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684236.057  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684236.457  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684236.858  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684237.259  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684237.386  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 138806 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684237.660  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684238.061  3708  3708 I GabiFlixPlayer: pos 138806 spu=-1 atraso=0
+         1796684238.469  3708  3708 I GabiFlixPlayer: pos 138796 spu=-1 atraso=0
+         1796684238.567  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=10000 visual_ms=37 quadro_ms=3520 retoma_ms=475 quadro_desde_ultimo_ms=3520 saltos=1 primeiro_seek_ms=333 tempo_final=139049 alvo=138806
+         1796684238.871  3708  3708 I GabiFlixPlayer: pos 139049 spu=-1 atraso=0
+         1796684239.282  3708  3708 I GabiFlixPlayer: pos 139621 spu=-1 atraso=0
+         1796684239.686  3708  3708 I GabiFlixPlayer: pos 140151 spu=-1 atraso=0
+         1796684240.086  3708  3708 I GabiFlixPlayer: pos 140412 spu=-1 atraso=0
+         1796684240.487  3708  3708 I GabiFlixPlayer: pos 140968 spu=-1 atraso=0
+         1796684240.887  3708  3708 I GabiFlixPlayer: pos 141265 spu=-1 atraso=0
+         1796684241.289  3708  3708 I GabiFlixPlayer: pos 141544 spu=-1 atraso=0
+         1796684241.700  3708  3708 I GabiFlixPlayer: pos 142070 spu=-1 atraso=0
+         1796684242.118  3708  3708 I GabiFlixPlayer: pos 142586 spu=-1 atraso=0
+         1796684242.520  3708  3708 I GabiFlixPlayer: pos 142838 spu=-1 atraso=0
+         1796684242.920  3708  3708 I GabiFlixPlayer: pos 143392 spu=-1 atraso=0
+         1796684243.335  3708  3708 I GabiFlixPlayer: pos 143663 spu=-1 atraso=0
+         1796684243.741  3708  3708 I GabiFlixPlayer: pos 144201 spu=-1 atraso=0
+         1796684243.930  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=196MB java=6/576MB nativo=289MB livre=1054MB limiar=216MB poucaMemoria=false
+         1796684244.143  3708  3708 I GabiFlixPlayer: pos 144452 spu=-1 atraso=0
+         1796684244.545  3708  3708 I GabiFlixPlayer: pos 144972 spu=-1 atraso=0
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.898  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684244.947  3708  3708 I GabiFlixPlayer: pos 145231 spu=-1 atraso=0
+         1796684245.353  3708  3708 I GabiFlixPlayer: pos 145739 spu=-1 atraso=0
+         1796684245.755  3708  3708 I GabiFlixPlayer: pos 145994 spu=-1 atraso=0
+         1796684246.160  3708  3708 I GabiFlixPlayer: pos 146535 spu=-1 atraso=0
+         1796684246.562  3708  3708 I GabiFlixPlayer: pos 146787 spu=-1 atraso=0
+         1796684246.963  3708  3708 I GabiFlixPlayer: pos 147324 spu=-1 atraso=0
+         1796684247.365  3708  3708 I GabiFlixPlayer: pos 147847 spu=-1 atraso=0
+         1796684247.837  3708  3708 I GabiFlixPlayer: pos 148158 spu=-1 atraso=0
+         1796684248.237  3708  3708 I GabiFlixPlayer: pos 148698 spu=-1 atraso=0
+         1796684248.649  3708  3708 I GabiFlixPlayer: pos 148952 spu=-1 atraso=0
+         1796684249.058  3708  3708 I GabiFlixPlayer: pos 149487 spu=-1 atraso=0
+         1796684249.464  3708  3708 I GabiFlixPlayer: pos 149756 spu=-1 atraso=0
+         1796684249.873  3708  3708 I GabiFlixPlayer: pos 150265 spu=-1 atraso=0
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684249.978  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684250.277  3708  3708 I GabiFlixPlayer: pos 150522 spu=-1 atraso=0
+         1796684250.681  3708  3708 I GabiFlixPlayer: pos 151033 spu=-1 atraso=0
+         1796684251.081  3708  3708 I GabiFlixPlayer: pos 151539 spu=-1 atraso=0
+         1796684251.484  3708  3708 I GabiFlixPlayer: pos 151808 spu=-1 atraso=0
+         1796684251.886  3708  3708 I GabiFlixPlayer: pos 152329 spu=-1 atraso=0
+         1796684252.289  3708  3708 I GabiFlixPlayer: pos 152581 spu=-1 atraso=0
+         1796684252.698  3708  3708 I GabiFlixPlayer: pos 153121 spu=-1 atraso=0
+         1796684253.143  3708  3708 I GabiFlixPlayer: pos 153401 spu=-1 atraso=0
+         1796684253.547  3708  3708 I GabiFlixPlayer: pos 153990 spu=-1 atraso=0
+         1796684253.948  3708  3708 I GabiFlixPlayer: pos 154247 spu=-1 atraso=0
+         1796684254.352  3708  3708 I GabiFlixPlayer: pos 154782 spu=-1 atraso=0
+         1796684254.754  3708  3708 I GabiFlixPlayer: pos 155046 spu=-1 atraso=0
+         1796684255.193  3708  3708 I GabiFlixPlayer: pos 155592 spu=-1 atraso=0
+         1796684255.343  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.344  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.345  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.345  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684255.594  3708  3708 I GabiFlixPlayer: pos 155865 spu=-1 atraso=0
+         1796684256.005  3708  3708 I GabiFlixPlayer: pos 156386 spu=-1 atraso=0
+         1796684256.417  3708  3708 I GabiFlixPlayer: pos 156662 spu=-1 atraso=0
+         1796684256.818  3708  3708 I GabiFlixPlayer: pos 157201 spu=-1 atraso=0
+         1796684257.168  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,1,100
+         1796684257.168  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=-10000 de=157452 alvo=147452 intervalo=100 estatisticas=true
+         1796684257.221  3708  3708 I GabiFlixPlayer: pos 157706 spu=-1 atraso=0
+         1796684257.470  3708  3708 I GabiFlixPlayer: seek: 157963 -> 147452 ms, faixa de legenda -1, atraso 0 ms
+         1796684257.621  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684258.023  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684258.436  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684258.837  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684259.282  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684259.478  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=-10000 visual_ms=0 quadro_ms=2310 retoma_ms=-1 quadro_desde_ultimo_ms=2310 saltos=1 primeiro_seek_ms=302 tempo_final=147452 alvo=147452
+         1796684259.484  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 147452 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684259.738  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684260.149  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684260.725  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684261.125  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684261.526  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684261.929  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684262.333  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684262.733  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684263.134  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684263.536  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684263.937  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684264.045  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=193MB java=3/576MB nativo=287MB livre=1049MB limiar=216MB poucaMemoria=false
+         1796684264.341  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684264.748  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684265.152  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684265.553  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684265.957  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684266.357  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684266.760  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684266.923  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684267.160  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684267.559  3708  3708 I GabiFlixPlayer: pos 147452 spu=-1 atraso=0
+         1796684267.960  3708  3708 I GabiFlixPlayer: pos 147442 spu=-1 atraso=0
+         1796684268.359  3708  3708 I GabiFlixPlayer: pos 147961 spu=-1 atraso=0
+         1796684268.763  3708  3708 I GabiFlixPlayer: pos 148219 spu=-1 atraso=0
+         1796684269.163  3708  3708 I GabiFlixPlayer: pos 148732 spu=-1 atraso=0
+         1796684269.558  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,3,100
+         1796684269.559  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=10000 de=148987 alvo=178987 intervalo=100 estatisticas=true
+         1796684269.564  3708  3708 I GabiFlixPlayer: pos 148987 spu=-1 atraso=0
+         1796684269.965  3708  3708 I GabiFlixPlayer: pos 149529 spu=-1 atraso=0
+         1796684270.059  3708  3708 I GabiFlixPlayer: seek: 149529 -> 178987 ms, faixa de legenda -1, atraso 0 ms
+         1796684270.381  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684270.841  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684270.999  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=10000 visual_ms=205 quadro_ms=1440 retoma_ms=-1 quadro_desde_ultimo_ms=1240 saltos=1 primeiro_seek_ms=501 tempo_final=178987 alvo=178987
+         1796684271.242  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684271.688  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684272.069  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 178987 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684272.209  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684272.609  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684273.009  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684273.412  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684273.813  3708  3708 I GabiFlixPlayer: pos 178987 spu=-1 atraso=0
+         1796684274.215  3708  3708 I GabiFlixPlayer: pos 178977 spu=-1 atraso=0
+         1796684274.616  3708  3708 I GabiFlixPlayer: pos 179272 spu=-1 atraso=0
+         1796684275.097  3708  3708 I GabiFlixPlayer: pos 179786 spu=-1 atraso=0
+         1796684275.497  3708  3708 I GabiFlixPlayer: pos 180084 spu=-1 atraso=0
+         1796684275.902  3708  3708 I GabiFlixPlayer: pos 180619 spu=-1 atraso=0
+         1796684276.303  3708  3708 I GabiFlixPlayer: pos 180882 spu=-1 atraso=0
+         1796684276.710  3708  3708 I GabiFlixPlayer: pos 181449 spu=-1 atraso=0
+         1796684277.112  3708  3708 I GabiFlixPlayer: pos 181967 spu=-1 atraso=0
+         1796684277.516  3708  3708 I GabiFlixPlayer: pos 182230 spu=-1 atraso=0
+         1796684277.921  3708  3708 I GabiFlixPlayer: pos 182521 spu=-1 atraso=0
+         1796684278.322  3708  3708 I GabiFlixPlayer: pos 183038 spu=-1 atraso=0
+         1796684278.724  3708  3708 I GabiFlixPlayer: pos 183289 spu=-1 atraso=0
+         1796684279.131  3708  3708 I GabiFlixPlayer: pos 183872 spu=-1 atraso=0
+         1796684279.545  3708  3708 I GabiFlixPlayer: pos 184146 spu=-1 atraso=0
+         1796684279.946  3708  3708 I GabiFlixPlayer: pos 184651 spu=-1 atraso=0
+         1796684280.447  3708  3708 I GabiFlixPlayer: pos 184908 spu=-1 atraso=0
+         1796684280.849  3708  3708 I GabiFlixPlayer: pos 185588 spu=-1 atraso=0
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.056  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684281.249  3708  3708 I GabiFlixPlayer: pos 185849 spu=-1 atraso=0
+         1796684281.651  3708  3708 I GabiFlixPlayer: pos 186415 spu=-1 atraso=0
+         1796684282.051  3708  3708 I GabiFlixPlayer: pos 186700 spu=-1 atraso=0
+         1796684282.453  3708  3708 I GabiFlixPlayer: pos 187209 spu=-1 atraso=0
+         1796684282.861  3708  3708 I GabiFlixPlayer: pos 187482 spu=-1 atraso=0
+         1796684283.266  3708  3708 I GabiFlixPlayer: pos 187996 spu=-1 atraso=0
+         1796684283.680  3708  3708 I GabiFlixPlayer: pos 188286 spu=-1 atraso=0
+         1796684284.083  3708  3708 I GabiFlixPlayer: pos 188827 spu=-1 atraso=0
+         1796684284.315  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=198MB java=4/576MB nativo=292MB livre=1091MB limiar=216MB poucaMemoria=false
+         1796684284.485  3708  3708 I GabiFlixPlayer: pos 189137 spu=-1 atraso=0
+         1796684284.893  3708  3708 I GabiFlixPlayer: pos 189657 spu=-1 atraso=0
+         1796684285.307  3708  3708 I GabiFlixPlayer: pos 189910 spu=-1 atraso=0
+         1796684285.710  3708  3708 I GabiFlixPlayer: pos 190425 spu=-1 atraso=0
+         1796684286.117  3708  3708 I GabiFlixPlayer: pos 190939 spu=-1 atraso=0
+         1796684286.286  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.287  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.287  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684286.524  3708  3708 I GabiFlixPlayer: pos 191193 spu=-1 atraso=0
+         1796684286.933  3708  3708 I GabiFlixPlayer: pos 191702 spu=-1 atraso=0
+         1796684287.333  3708  3708 I GabiFlixPlayer: pos 191959 spu=-1 atraso=0
+         1796684287.743  3708  3708 I GabiFlixPlayer: pos 192474 spu=-1 atraso=0
+         1796684288.144  3708  3708 I GabiFlixPlayer: pos 192994 spu=-1 atraso=0
+         1796684288.545  3708  3708 I GabiFlixPlayer: pos 193326 spu=-1 atraso=0
+         1796684288.954  3708  3708 I GabiFlixPlayer: pos 193594 spu=-1 atraso=0
+         1796684289.356  3708  3708 I GabiFlixPlayer: pos 194106 spu=-1 atraso=0
+         1796684289.663  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,3,100
+         1796684289.663  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=-10000 de=194375 alvo=164375 intervalo=100 estatisticas=true
+         1796684289.759  3708  3708 I GabiFlixPlayer: pos 194375 spu=-1 atraso=0
+         1796684290.160  3708  3708 I GabiFlixPlayer: pos 194911 spu=-1 atraso=0
+         1796684290.170  3708  3708 I GabiFlixPlayer: seek: 194911 -> 164375 ms, faixa de legenda -1, atraso 0 ms
+         1796684290.565  3708  3708 I GabiFlixPlayer: pos 164375 spu=-1 atraso=0
+         1796684290.995  3708  3708 I GabiFlixPlayer: pos 164375 spu=-1 atraso=0
+         1796684291.159  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=-10000 visual_ms=217 quadro_ms=1495 retoma_ms=-1 quadro_desde_ultimo_ms=1295 saltos=1 primeiro_seek_ms=506 tempo_final=164375 alvo=164375
+         1796684291.401  3708  3708 I GabiFlixPlayer: pos 164375 spu=-1 atraso=0
+         1796684291.828  3708  3708 I GabiFlixPlayer: pos 164375 spu=-1 atraso=0
+         1796684292.171  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 164375 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684292.229  3708  3708 I GabiFlixPlayer: pos 164375 spu=-1 atraso=0
+         1796684292.630  3708  3708 I GabiFlixPlayer: pos 164365 spu=-1 atraso=0
+         1796684293.030  3708  3708 I GabiFlixPlayer: pos 164623 spu=-1 atraso=0
+         1796684293.431  3708  3708 I GabiFlixPlayer: pos 165130 spu=-1 atraso=0
+         1796684293.833  3708  3708 I GabiFlixPlayer: pos 165385 spu=-1 atraso=0
+         1796684294.238  3708  3708 I GabiFlixPlayer: pos 165904 spu=-1 atraso=0
+         1796684294.638  3708  3708 I GabiFlixPlayer: pos 166412 spu=-1 atraso=0
+         1796684295.038  3708  3708 I GabiFlixPlayer: pos 166662 spu=-1 atraso=0
+         1796684295.441  3708  3708 I GabiFlixPlayer: pos 167195 spu=-1 atraso=0
+         1796684295.842  3708  3708 I GabiFlixPlayer: pos 167462 spu=-1 atraso=0
+         1796684296.267  3708  3708 I GabiFlixPlayer: pos 168036 spu=-1 atraso=0
+         1796684296.672  3708  3708 I GabiFlixPlayer: pos 168290 spu=-1 atraso=0
+         1796684297.077  3708  3708 I GabiFlixPlayer: pos 168573 spu=-1 atraso=0
+         1796684297.487  3708  3708 I GabiFlixPlayer: pos 169122 spu=-1 atraso=0
+         1796684297.890  3708  3708 I GabiFlixPlayer: pos 169404 spu=-1 atraso=0
+         1796684298.292  3708  3708 I GabiFlixPlayer: pos 169979 spu=-1 atraso=0
+         1796684298.692  3708  3708 I GabiFlixPlayer: pos 170236 spu=-1 atraso=0
+         1796684299.097  3708  3708 I GabiFlixPlayer: pos 170744 spu=-1 atraso=0
+         1796684299.501  3708  3708 I GabiFlixPlayer: pos 171257 spu=-1 atraso=0
+         1796684299.904  3708  3708 I GabiFlixPlayer: pos 171514 spu=-1 atraso=0
+         1796684300.239  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,1,100
+         1796684300.239  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=10000 de=171770 alvo=181770 intervalo=100 estatisticas=true
+         1796684300.314  3708  3708 I GabiFlixPlayer: pos 172033 spu=-1 atraso=0
+         1796684300.547  3708  3708 I GabiFlixPlayer: seek: 172306 -> 181770 ms, faixa de legenda -1, atraso 0 ms
+         1796684300.730  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684301.131  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684301.531  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684301.935  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684302.335  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684302.548  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 181770 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684302.736  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684303.137  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684303.537  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684303.937  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684304.341  3708  3708 I GabiFlixPlayer: pos 181770 spu=-1 atraso=0
+         1796684304.401  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=191MB java=5/576MB nativo=284MB livre=1121MB limiar=216MB poucaMemoria=false
+         1796684304.741  3708  3708 I GabiFlixPlayer: pos 181760 spu=-1 atraso=0
+         1796684304.807  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=10000 visual_ms=3 quadro_ms=4567 retoma_ms=366 quadro_desde_ultimo_ms=4567 saltos=1 primeiro_seek_ms=307 tempo_final=182026 alvo=181770
+         1796684305.147  3708  3708 I GabiFlixPlayer: pos 182282 spu=-1 atraso=0
+         1796684305.554  3708  3708 I GabiFlixPlayer: pos 182537 spu=-1 atraso=0
+         1796684305.954  3708  3708 I GabiFlixPlayer: pos 183114 spu=-1 atraso=0
+         1796684306.370  3708  3708 I GabiFlixPlayer: pos 183369 spu=-1 atraso=0
+         1796684306.809  3708  3708 I GabiFlixPlayer: pos 183884 spu=-1 atraso=0
+         1796684307.213  3708  3708 I GabiFlixPlayer: pos 184177 spu=-1 atraso=0
+         1796684307.656  3708  3708 I GabiFlixPlayer: pos 184732 spu=-1 atraso=0
+         1796684308.061  3708  3708 I GabiFlixPlayer: pos 185039 spu=-1 atraso=0
+         1796684308.465  3708  3708 I GabiFlixPlayer: pos 185577 spu=-1 atraso=0
+         1796684308.866  3708  3708 I GabiFlixPlayer: pos 186089 spu=-1 atraso=0
+         1796684309.289  3708  3708 I GabiFlixPlayer: pos 186351 spu=-1 atraso=0
+         1796684309.693  3708  3708 I GabiFlixPlayer: pos 186862 spu=-1 atraso=0
+         1796684310.095  3708  3708 I GabiFlixPlayer: pos 187119 spu=-1 atraso=0
+         1796684310.500  3708  3708 I GabiFlixPlayer: pos 187646 spu=-1 atraso=0
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.792  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.808  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.808  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.808  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.808  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684310.901  3708  3708 I GabiFlixPlayer: pos 187900 spu=-1 atraso=0
+         1796684311.313  3708  3708 I GabiFlixPlayer: pos 188410 spu=-1 atraso=0
+         1796684311.794  3708  3708 I GabiFlixPlayer: pos 188922 spu=-1 atraso=0
+         1796684312.198  3708  3708 I GabiFlixPlayer: pos 189221 spu=-1 atraso=0
+         1796684312.623  3708  3708 I GabiFlixPlayer: pos 189744 spu=-1 atraso=0
+         1796684313.023  3708  3708 I GabiFlixPlayer: pos 189998 spu=-1 atraso=0
+         1796684313.427  3708  3708 I GabiFlixPlayer: pos 190521 spu=-1 atraso=0
+         1796684313.723  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,1,100
+         1796684313.723  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=-10000 de=190778 alvo=180778 intervalo=100 estatisticas=true
+         1796684313.831  3708  3708 I GabiFlixPlayer: pos 191035 spu=-1 atraso=0
+         1796684314.024  3708  3708 I GabiFlixPlayer: seek: 191035 -> 180778 ms, faixa de legenda -1, atraso 0 ms
+         1796684314.230  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684314.631  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684315.043  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684315.187  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=-10000 visual_ms=0 quadro_ms=1464 retoma_ms=-1 quadro_desde_ultimo_ms=1464 saltos=1 primeiro_seek_ms=300 tempo_final=180778 alvo=180778
+         1796684315.462  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684315.960  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684316.073  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 180778 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684316.362  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684316.763  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684317.164  3708  3708 I GabiFlixPlayer: pos 180778 spu=-1 atraso=0
+         1796684317.564  3708  3708 I GabiFlixPlayer: pos 180768 spu=-1 atraso=0
+         1796684317.968  3708  3708 I GabiFlixPlayer: pos 181338 spu=-1 atraso=0
+         1796684318.424  3708  3708 I GabiFlixPlayer: pos 181865 spu=-1 atraso=0
+         1796684318.830  3708  3708 I GabiFlixPlayer: pos 182118 spu=-1 atraso=0
+         1796684319.248  3708  3708 I GabiFlixPlayer: pos 182639 spu=-1 atraso=0
+         1796684319.658  3708  3708 I GabiFlixPlayer: pos 182891 spu=-1 atraso=0
+         1796684320.064  3708  3708 I GabiFlixPlayer: pos 183402 spu=-1 atraso=0
+         1796684320.467  3708  3708 I GabiFlixPlayer: pos 183917 spu=-1 atraso=0
+         1796684320.869  3708  3708 I GabiFlixPlayer: pos 184168 spu=-1 atraso=0
+         1796684321.274  3708  3708 I GabiFlixPlayer: pos 184684 spu=-1 atraso=0
+         1796684321.677  3708  3708 I GabiFlixPlayer: pos 184946 spu=-1 atraso=0
+         1796684322.079  3708  3708 I GabiFlixPlayer: pos 185467 spu=-1 atraso=0
+         1796684322.489  3708  3708 I GabiFlixPlayer: pos 185759 spu=-1 atraso=0
+         1796684322.890  3708  3708 I GabiFlixPlayer: pos 186284 spu=-1 atraso=0
+         1796684323.274  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.277  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.288  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684323.290  3708  3708 I GabiFlixPlayer: pos 186537 spu=-1 atraso=0
+         1796684323.691  3708  3708 I GabiFlixPlayer: pos 187101 spu=-1 atraso=0
+         1796684324.096  3708  3708 I GabiFlixPlayer: pos 187392 spu=-1 atraso=0
+         1796684324.503  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=196MB java=3/576MB nativo=290MB livre=1138MB limiar=216MB poucaMemoria=false
+         1796684324.504  3708  3708 I GabiFlixPlayer: pos 187911 spu=-1 atraso=0
+         1796684324.568  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,3,100
+         1796684324.572  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=10000 de=187911 alvo=217911 intervalo=100 estatisticas=true
+         1796684324.907  3708  3708 I GabiFlixPlayer: pos 188163 spu=-1 atraso=0
+         1796684325.075  3708  3708 I GabiFlixPlayer: seek: 188449 -> 217911 ms, faixa de legenda -1, atraso 0 ms
+         1796684325.311  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684325.712  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684326.112  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684326.512  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684326.914  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684327.037  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=10000 visual_ms=228 quadro_ms=2465 retoma_ms=-1 quadro_desde_ultimo_ms=2265 saltos=1 primeiro_seek_ms=504 tempo_final=217911 alvo=217911
+         1796684327.154  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 217911 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684327.422  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684327.826  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684328.252  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684328.653  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684329.053  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684329.454  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684329.854  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684330.255  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684330.657  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684331.059  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684331.460  3708  3708 I GabiFlixPlayer: pos 217911 spu=-1 atraso=0
+         1796684331.865  3708  3708 I GabiFlixPlayer: pos 217901 spu=-1 atraso=0
+         1796684332.266  3708  3708 I GabiFlixPlayer: pos 218435 spu=-1 atraso=0
+         1796684332.681  3708  3708 I GabiFlixPlayer: pos 218701 spu=-1 atraso=0
+         1796684333.083  3708  3708 I GabiFlixPlayer: pos 219249 spu=-1 atraso=0
+         1796684333.484  3708  3708 I GabiFlixPlayer: pos 219529 spu=-1 atraso=0
+         1796684333.886  3708  3708 I GabiFlixPlayer: pos 220076 spu=-1 atraso=0
+         1796684334.293  3708  3708 I GabiFlixPlayer: pos 220327 spu=-1 atraso=0
+         1796684334.701  3708  3708 I GabiFlixPlayer: pos 220841 spu=-1 atraso=0
+         1796684335.115  3708  3708 I GabiFlixPlayer: pos 221191 spu=-1 atraso=0
+         1796684335.516  3708  3708 I GabiFlixPlayer: pos 221455 spu=-1 atraso=0
+         1796684335.922  3708  3708 I GabiFlixPlayer: pos 222057 spu=-1 atraso=0
+         1796684336.331  3708  3708 I GabiFlixPlayer: pos 222321 spu=-1 atraso=0
+         1796684336.733  3708  3708 I GabiFlixPlayer: pos 222832 spu=-1 atraso=0
+         1796684337.140  3708  3708 I GabiFlixPlayer: pos 223351 spu=-1 atraso=0
+         1796684337.392  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,3,100
+         1796684337.392  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=-10000 de=223351 alvo=193351 intervalo=100 estatisticas=true
+         1796684337.493  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.494  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.494  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.494  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.494  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.494  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.495  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.495  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.495  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.495  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.495  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.495  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684337.542  3708  3708 I GabiFlixPlayer: pos 223622 spu=-1 atraso=0
+         1796684337.920  3708  3708 I GabiFlixPlayer: seek: 224137 -> 193351 ms, faixa de legenda -1, atraso 0 ms
+         1796684337.949  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684338.331  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 220135666: no reference clock
+         1796684338.336  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684338.353  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684338.752  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684339.256  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684339.688  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684339.707  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=-10000 visual_ms=206 quadro_ms=2314 retoma_ms=-1 quadro_desde_ultimo_ms=2114 saltos=1 primeiro_seek_ms=527 tempo_final=193351 alvo=193351
+         1796684340.020  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 193351 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684340.229  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684340.716  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684341.200  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684341.605  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684342.017  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684342.418  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684342.822  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684343.236  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684343.642  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684344.045  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684344.446  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684344.755  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=194MB java=4/576MB nativo=287MB livre=1146MB limiar=216MB poucaMemoria=false
+         1796684344.864  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684345.265  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684345.677  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684346.092  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684346.514  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684346.915  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684347.104  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684347.316  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684347.716  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684348.117  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684348.518  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684348.925  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684349.364  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684349.770  3708  3708 I GabiFlixPlayer: pos 193351 spu=-1 atraso=0
+         1796684349.801  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,1,100
+         1796684349.802  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=10000 de=193351 alvo=203351 intervalo=100 estatisticas=true
+         1796684350.107  3708  3708 I GabiFlixPlayer: seek: 193351 -> 203351 ms, faixa de legenda -1, atraso 0 ms
+         1796684350.170  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684350.570  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684350.971  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684351.379  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684351.830  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684352.112  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 203351 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684352.231  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684352.631  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684353.033  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684353.434  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684353.835  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684354.236  3708  3708 I GabiFlixPlayer: pos 203351 spu=-1 atraso=0
+         1796684354.652  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684354.956  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=10000 visual_ms=4 quadro_ms=5154 retoma_ms=-1 quadro_desde_ultimo_ms=5154 saltos=1 primeiro_seek_ms=304 tempo_final=193341 alvo=203351
+         1796684355.052  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684355.459  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684355.962  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684356.481  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684356.980  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684357.427  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684357.861  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684358.288  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684358.689  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684359.093  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684359.494  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684359.906  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684360.313  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684360.713  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684361.114  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684361.517  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684361.918  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684362.321  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684362.723  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684363.124  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684363.525  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684363.926  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684364.141  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684364.328  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684364.729  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684365.108  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=190MB java=5/576MB nativo=285MB livre=1158MB limiar=216MB poucaMemoria=false
+         1796684365.132  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684365.536  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684365.939  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684366.050  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,1,100
+         1796684366.059  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=-10000 de=193341 alvo=183341 intervalo=100 estatisticas=true
+         1796684366.340  3708  3708 I GabiFlixPlayer: pos 193341 spu=-1 atraso=0
+         1796684366.362  3708  3708 I GabiFlixPlayer: seek: 193341 -> 183341 ms, faixa de legenda -1, atraso 0 ms
+         1796684366.741  3708  3708 I GabiFlixPlayer: pos 183341 spu=-1 atraso=0
+         1796684367.141  3708  3708 I GabiFlixPlayer: pos 183341 spu=-1 atraso=0
+         1796684367.427  3708  5034 E VLC     : [000073428231bec0/13aa] libvlc decoder: Timestamp conversion failed for 194293001: no reference clock
+         1796684367.428  3708  5034 E VLC     : [000073428231bec0/13aa] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684367.429  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 203343284: no reference clock
+         1796684367.430  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684367.542  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684367.945  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684368.349  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684368.364  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 203341 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684368.759  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684369.166  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684369.575  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=-10000 visual_ms=10 quadro_ms=3524 retoma_ms=-1 quadro_desde_ultimo_ms=3524 saltos=1 primeiro_seek_ms=312 tempo_final=203341 alvo=183341
+         1796684369.575  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684370.066  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684370.581  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684370.982  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684371.382  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684371.786  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684372.188  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684372.595  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684372.997  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684373.401  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684373.806  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684374.210  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684374.613  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684375.023  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684375.424  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684375.825  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684376.225  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684376.628  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684376.810  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684377.028  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684377.430  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684377.831  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684378.232  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684378.633  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684379.033  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684379.433  3708  3708 I GabiFlixPlayer: pos 203341 spu=-1 atraso=0
+         1796684379.454  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,3,100
+         1796684379.454  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=10000 de=203341 alvo=233341 intervalo=100 estatisticas=true
+         1796684379.922  3708  3708 I GabiFlixPlayer: pos 183331 spu=-1 atraso=0
+         1796684379.962  3708  3708 I GabiFlixPlayer: seek: 183331 -> 233341 ms, faixa de legenda -1, atraso 0 ms
+         1796684380.334  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684380.461  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 183426616: no reference clock
+         1796684380.461  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684380.733  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684381.134  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684381.549  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684381.962  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684381.981  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 233341 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684382.144  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=10000 visual_ms=206 quadro_ms=2573 retoma_ms=-1 quadro_desde_ultimo_ms=2373 saltos=1 primeiro_seek_ms=507 tempo_final=233341 alvo=233341
+         1796684382.422  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684382.912  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684383.325  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684383.732  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684384.205  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684384.631  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684385.033  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684385.386  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=190MB java=3/576MB nativo=287MB livre=1155MB limiar=216MB poucaMemoria=false
+         1796684385.435  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684385.835  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684386.237  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684386.638  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684387.039  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684387.441  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684387.843  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684388.244  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684388.650  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684389.054  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684389.215  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684389.465  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684389.865  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684390.266  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684390.670  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684391.077  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684391.478  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684391.879  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684391.958  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,3,100
+         1796684391.958  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=-10000 de=233341 alvo=203341 intervalo=100 estatisticas=true
+         1796684392.281  3708  3708 I GabiFlixPlayer: pos 233341 spu=-1 atraso=0
+         1796684392.529  3708  3708 I GabiFlixPlayer: seek: 233341 -> 203341 ms, faixa de legenda -1, atraso 0 ms
+         1796684392.741  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684393.142  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684393.545  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684393.947  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684394.348  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684394.531  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 233338 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684394.788  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=-10000 visual_ms=263 quadro_ms=2829 retoma_ms=-1 quadro_desde_ultimo_ms=2629 saltos=1 primeiro_seek_ms=570 tempo_final=233338 alvo=203341
+         1796684394.788  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684395.324  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684395.837  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684396.237  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684396.644  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684397.045  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684397.451  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684397.852  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684398.257  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684398.658  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684399.064  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684399.468  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684399.870  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684400.270  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684400.674  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684401.074  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684401.474  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684401.849  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684401.881  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684402.282  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684402.682  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684403.084  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684403.486  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684403.886  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684404.039  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,1,100
+         1796684404.039  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=10000 de=233338 alvo=243338 intervalo=100 estatisticas=true
+         1796684404.299  3708  3708 I GabiFlixPlayer: pos 233338 spu=-1 atraso=0
+         1796684404.340  3708  3708 I GabiFlixPlayer: seek: 233338 -> 243338 ms, faixa de legenda -1, atraso 0 ms
+         1796684404.700  3708  3708 I GabiFlixPlayer: pos 243338 spu=-1 atraso=0
+         1796684405.101  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684405.503  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684405.555  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=true faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=185MB java=4/576MB nativo=281MB livre=1147MB limiar=216MB poucaMemoria=false
+         1796684405.904  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684406.304  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684406.341  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 203331 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684406.726  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684406.844  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=10000 visual_ms=1 quadro_ms=2804 retoma_ms=-1 quadro_desde_ultimo_ms=2804 saltos=1 primeiro_seek_ms=300 tempo_final=203331 alvo=243338
+         1796684407.140  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684407.566  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684407.988  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684408.391  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684408.791  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684409.192  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684409.593  3708  3708 I GabiFlixPlayer: pos 203331 spu=-1 atraso=0
+         1796684409.996  3708  3708 I GabiFlixPlayer: pos 243593 spu=-1 atraso=0
+         1796684410.405  3708  3708 I GabiFlixPlayer: pos 243908 spu=-1 atraso=0
+         1796684410.807  3708  3708 I GabiFlixPlayer: pos 244410 spu=-1 atraso=0
+         1796684411.208  3708  3708 I GabiFlixPlayer: pos 244684 spu=-1 atraso=0
+         1796684411.612  3708  3708 I GabiFlixPlayer: pos 245201 spu=-1 atraso=0
+         1796684412.013  3708  3708 I GabiFlixPlayer: pos 245454 spu=-1 atraso=0
+         1796684412.413  3708  3708 I GabiFlixPlayer: pos 245993 spu=-1 atraso=0
+         1796684412.814  3708  3708 I GabiFlixPlayer: pos 246244 spu=-1 atraso=0
+         1796684413.222  3708  3708 I GabiFlixPlayer: pos 246761 spu=-1 atraso=0
+         1796684413.626  3708  3708 I GabiFlixPlayer: pos 247033 spu=-1 atraso=0
+         1796684414.027  3708  3708 I GabiFlixPlayer: pos 247539 spu=-1 atraso=0
+         1796684414.428  3708  3708 I GabiFlixPlayer: pos 247792 spu=-1 atraso=0
+         1796684414.841  3708  3708 I GabiFlixPlayer: pos 248313 spu=-1 atraso=0
+         1796684415.246  3708  3708 I GabiFlixPlayer: pos 248828 spu=-1 atraso=0
+         1796684415.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.608  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.618  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.620  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.620  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.620  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.623  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.623  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.623  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.628  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.628  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.628  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684415.650  3708  3708 I GabiFlixPlayer: pos 249098 spu=-1 atraso=0
+         1796684416.057  3708  3708 I GabiFlixPlayer: pos 249683 spu=-1 atraso=0
+         1796684416.169  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,1,100
+         1796684416.169  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=-10000 de=249683 alvo=239683 intervalo=100 estatisticas=true
+         1796684416.459  3708  3708 I GabiFlixPlayer: pos 249945 spu=-1 atraso=0
+         1796684416.486  3708  3708 I GabiFlixPlayer: seek: 249945 -> 239683 ms, faixa de legenda -1, atraso 0 ms
+         1796684416.547  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 246301634: no reference clock
+         1796684416.548  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684416.902  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684417.306  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684417.759  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684417.846  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=-10000 visual_ms=5 quadro_ms=1676 retoma_ms=-1 quadro_desde_ultimo_ms=1676 saltos=1 primeiro_seek_ms=317 tempo_final=239683 alvo=239683
+         1796684418.254  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684418.565  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 239683 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684418.766  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684419.281  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684419.690  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684420.090  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684420.495  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684420.896  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684421.301  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684421.704  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684422.106  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684422.515  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684422.915  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684423.316  3708  3708 I GabiFlixPlayer: pos 239683 spu=-1 atraso=0
+         1796684423.727  3708  3708 I GabiFlixPlayer: pos 239673 spu=-1 atraso=0
+         1796684424.135  3708  3708 I GabiFlixPlayer: pos 240201 spu=-1 atraso=0
+         1796684424.539  3708  3708 I GabiFlixPlayer: pos 240498 spu=-1 atraso=0
+         1796684424.944  3708  3708 I GabiFlixPlayer: pos 241032 spu=-1 atraso=0
+         1796684425.349  3708  3708 I GabiFlixPlayer: pos 241539 spu=-1 atraso=0
+         1796684425.751  3708  3708 I GabiFlixPlayer: pos 241795 spu=-1 atraso=0
+         1796684425.803  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=192MB java=5/576MB nativo=286MB livre=1198MB limiar=216MB poucaMemoria=false
+         1796684426.170  3708  3708 I GabiFlixPlayer: pos 242381 spu=-1 atraso=0
+         1796684426.632  3708  3708 I GabiFlixPlayer: pos 242633 spu=-1 atraso=0
+         1796684427.033  3708  3708 I GabiFlixPlayer: pos 243145 spu=-1 atraso=0
+         1796684427.441  3708  3708 I GabiFlixPlayer: pos 243402 spu=-1 atraso=0
+         1796684427.845  3708  3708 I GabiFlixPlayer: pos 243946 spu=-1 atraso=0
+         1796684428.262  3708  3708 I GabiFlixPlayer: pos 244205 spu=-1 atraso=0
+         1796684428.663  3708  3708 I GabiFlixPlayer: pos 244744 spu=-1 atraso=0
+         1796684428.698  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,3,100
+         1796684428.699  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=10000 de=244744 alvo=274744 intervalo=100 estatisticas=true
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684428.985  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684429.063  3708  3708 I GabiFlixPlayer: pos 245257 spu=-1 atraso=0
+         1796684429.244  3708  3708 I GabiFlixPlayer: seek: 245257 -> 274744 ms, faixa de legenda -1, atraso 0 ms
+         1796684429.428  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 242634962: no reference clock
+         1796684429.428  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684429.466  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684429.868  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684430.299  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=10000 visual_ms=285 quadro_ms=1600 retoma_ms=-1 quadro_desde_ultimo_ms=1400 saltos=1 primeiro_seek_ms=545 tempo_final=274744 alvo=274744
+         1796684430.300  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684430.711  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684431.120  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684431.278  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 274744 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684431.520  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684431.925  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684432.347  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684432.751  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684433.153  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684433.554  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684433.954  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684434.360  3708  3708 I GabiFlixPlayer: pos 274744 spu=-1 atraso=0
+         1796684434.762  3708  3708 I GabiFlixPlayer: pos 274734 spu=-1 atraso=0
+         1796684435.164  3708  3708 I GabiFlixPlayer: pos 275257 spu=-1 atraso=0
+         1796684435.584  3708  3708 I GabiFlixPlayer: pos 275771 spu=-1 atraso=0
+         1796684435.985  3708  3708 I GabiFlixPlayer: pos 276028 spu=-1 atraso=0
+         1796684436.387  3708  3708 I GabiFlixPlayer: pos 276535 spu=-1 atraso=0
+         1796684436.788  3708  3708 I GabiFlixPlayer: pos 276789 spu=-1 atraso=0
+         1796684437.189  3708  3708 I GabiFlixPlayer: pos 277065 spu=-1 atraso=0
+         1796684437.594  3708  3708 I GabiFlixPlayer: pos 277676 spu=-1 atraso=0
+         1796684437.999  3708  3708 I GabiFlixPlayer: pos 277967 spu=-1 atraso=0
+         1796684438.403  3708  3708 I GabiFlixPlayer: pos 278476 spu=-1 atraso=0
+         1796684438.808  3708  3708 I GabiFlixPlayer: pos 278986 spu=-1 atraso=0
+         1796684439.211  3708  3708 I GabiFlixPlayer: pos 279241 spu=-1 atraso=0
+         1796684439.632  3708  3708 I GabiFlixPlayer: pos 279745 spu=-1 atraso=0
+         1796684440.039  3708  3708 I GabiFlixPlayer: pos 280009 spu=-1 atraso=0
+         1796684440.432  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.458  3708  3708 I GabiFlixPlayer: pos 280521 spu=-1 atraso=0
+         1796684440.467  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.467  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.467  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.467  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.501  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684440.866  3708  3708 I GabiFlixPlayer: pos 280793 spu=-1 atraso=0
+         1796684441.333  3708  3708 I GabiFlixPlayer: pos 281410 spu=-1 atraso=0
+         1796684441.443  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,3,100
+         1796684441.443  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=-10000 de=281410 alvo=251410 intervalo=100 estatisticas=true
+         1796684441.799  3708  3708 I GabiFlixPlayer: pos 281913 spu=-1 atraso=0
+         1796684441.948  3708  3708 I GabiFlixPlayer: seek: 281913 -> 251410 ms, faixa de legenda -1, atraso 0 ms
+         1796684441.970  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 278052000: no reference clock
+         1796684441.970  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684442.206  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684442.607  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684443.013  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684443.191  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=-10000 visual_ms=209 quadro_ms=1745 retoma_ms=-1 quadro_desde_ultimo_ms=1545 saltos=1 primeiro_seek_ms=504 tempo_final=251410 alvo=251410
+         1796684443.730  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684443.987  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 251410 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684444.149  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684444.593  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684444.995  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684445.396  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684445.814  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684446.008  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=190MB java=3/576MB nativo=285MB livre=1163MB limiar=216MB poucaMemoria=false
+         1796684446.219  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684446.621  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684447.022  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684447.444  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684447.848  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684448.267  3708  3708 I GabiFlixPlayer: pos 251410 spu=-1 atraso=0
+         1796684448.672  3708  3708 I GabiFlixPlayer: pos 251660 spu=-1 atraso=0
+         1796684449.076  3708  3708 I GabiFlixPlayer: pos 252186 spu=-1 atraso=0
+         1796684449.487  3708  3708 I GabiFlixPlayer: pos 252442 spu=-1 atraso=0
+         1796684449.888  3708  3708 I GabiFlixPlayer: pos 252952 spu=-1 atraso=0
+         1796684450.291  3708  3708 I GabiFlixPlayer: pos 253202 spu=-1 atraso=0
+         1796684450.692  3708  3708 I GabiFlixPlayer: pos 253724 spu=-1 atraso=0
+         1796684451.091  3708  3708 I GabiFlixPlayer: pos 253978 spu=-1 atraso=0
+         1796684451.493  3708  3708 I GabiFlixPlayer: pos 254489 spu=-1 atraso=0
+         1796684451.894  3708  3708 I GabiFlixPlayer: pos 254994 spu=-1 atraso=0
+         1796684452.296  3708  3708 I GabiFlixPlayer: pos 255259 spu=-1 atraso=0
+         1796684452.757  3708  3708 I GabiFlixPlayer: pos 255801 spu=-1 atraso=0
+         1796684453.157  3708  3708 I GabiFlixPlayer: pos 256059 spu=-1 atraso=0
+         1796684453.391  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,1,100
+         1796684453.392  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=10000 de=256314 alvo=266314 intervalo=100 estatisticas=true
+         1796684453.558  3708  3708 I GabiFlixPlayer: pos 256574 spu=-1 atraso=0
+         1796684453.717  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684453.717  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684453.741  3708  3708 I GabiFlixPlayer: seek: 256849 -> 266314 ms, faixa de legenda -1, atraso 0 ms
+         1796684453.741  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684453.958  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684454.003  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=10000 visual_ms=4 quadro_ms=611 retoma_ms=-1 quadro_desde_ultimo_ms=611 saltos=1 primeiro_seek_ms=349 tempo_final=266314 alvo=266314
+         1796684454.468  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684454.958  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684455.665  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684455.749  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 266314 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684456.191  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684456.829  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684457.231  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684457.634  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684458.036  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684458.439  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684458.856  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684459.258  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684459.659  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684460.070  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684460.471  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684460.871  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684461.273  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684461.673  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684462.073  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684462.474  3708  3708 I GabiFlixPlayer: pos 266314 spu=-1 atraso=0
+         1796684462.887  3708  3708 I GabiFlixPlayer: pos 266304 spu=-1 atraso=0
+         1796684463.289  3708  3708 I GabiFlixPlayer: pos 266833 spu=-1 atraso=0
+         1796684463.690  3708  3708 I GabiFlixPlayer: pos 267098 spu=-1 atraso=0
+         1796684463.863  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,1,100
+         1796684463.864  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=1 delta=-10000 de=267353 alvo=257353 intervalo=100 estatisticas=true
+         1796684464.092  3708  3708 I GabiFlixPlayer: pos 267609 spu=-1 atraso=0
+         1796684464.166  3708  3708 I GabiFlixPlayer: seek: 267609 -> 257353 ms, faixa de legenda -1, atraso 0 ms
+         1796684464.510  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684464.912  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684465.312  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684465.711  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684466.005  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=1 delta=-10000 visual_ms=1 quadro_ms=2140 retoma_ms=-1 quadro_desde_ultimo_ms=2140 saltos=1 primeiro_seek_ms=302 tempo_final=257353 alvo=257353
+         1796684466.134  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684466.246  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 257353 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684466.263  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=true faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=191MB java=4/576MB nativo=286MB livre=1151MB limiar=216MB poucaMemoria=false
+         1796684466.536  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684466.936  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684467.337  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684467.738  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684468.139  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684468.540  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684468.941  3708  3708 I GabiFlixPlayer: pos 257353 spu=-1 atraso=0
+         1796684469.343  3708  3708 I GabiFlixPlayer: pos 257343 spu=-1 atraso=0
+         1796684469.744  3708  3708 I GabiFlixPlayer: pos 257873 spu=-1 atraso=0
+         1796684470.145  3708  3708 I GabiFlixPlayer: pos 258123 spu=-1 atraso=0
+         1796684470.547  3708  3708 I GabiFlixPlayer: pos 258660 spu=-1 atraso=0
+         1796684470.947  3708  3708 I GabiFlixPlayer: pos 259177 spu=-1 atraso=0
+         1796684471.350  3708  3708 I GabiFlixPlayer: pos 259436 spu=-1 atraso=0
+         1796684471.751  3708  3708 I GabiFlixPlayer: pos 259946 spu=-1 atraso=0
+         1796684472.153  3708  3708 I GabiFlixPlayer: pos 260206 spu=-1 atraso=0
+         1796684472.559  3708  3708 I GabiFlixPlayer: pos 260744 spu=-1 atraso=0
+         1796684472.962  3708  3708 I GabiFlixPlayer: pos 260995 spu=-1 atraso=0
+         1796684473.364  3708  3708 I GabiFlixPlayer: pos 261513 spu=-1 atraso=0
+         1796684473.765  3708  3708 I GabiFlixPlayer: pos 261769 spu=-1 atraso=0
+         1796684474.166  3708  3708 I GabiFlixPlayer: pos 262286 spu=-1 atraso=0
+         1796684474.581  3708  3708 I GabiFlixPlayer: pos 262569 spu=-1 atraso=0
+         1796684474.920  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.920  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.921  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: more than 5 seconds of late video -> dropping frame (computer too slow ?)
+         1796684474.988  3708  3708 I GabiFlixPlayer: pos 263077 spu=-1 atraso=0
+         1796684475.144  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps 10000,3,100
+         1796684475.144  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=10000 de=263338 alvo=293338 intervalo=100 estatisticas=true
+         1796684475.399  3708  3708 I GabiFlixPlayer: pos 263623 spu=-1 atraso=0
+         1796684475.647  3708  3708 I GabiFlixPlayer: seek: 263623 -> 293338 ms, faixa de legenda -1, atraso 0 ms
+         1796684475.828  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684475.949  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 260509996: no reference clock
+         1796684475.950  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684476.231  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684476.632  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684477.033  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684477.572  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684477.608  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=10000 visual_ms=203 quadro_ms=2464 retoma_ms=-1 quadro_desde_ultimo_ms=2264 saltos=1 primeiro_seek_ms=503 tempo_final=293338 alvo=293338
+         1796684477.766  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 293338 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684478.235  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684478.687  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684479.115  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684479.533  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684479.937  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684480.338  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684480.739  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684481.140  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684481.540  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684481.944  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684482.347  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684482.751  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684483.152  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684483.552  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684483.953  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684484.355  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684484.760  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684485.162  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684485.434  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684485.565  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684485.965  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684486.391  3708  3708 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=190MB java=5/576MB nativo=285MB livre=1141MB limiar=216MB poucaMemoria=false
+         1796684486.413  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684486.825  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684486.848  3708  3708 I GabiFlixPlayer: teste: ação do usuário taps -10000,3,100
+         1796684486.867  3708  3708 I GabiFlixPlayer: MEDIDA inicio toques=3 delta=-10000 de=293338 alvo=263338 intervalo=100 estatisticas=true
+         1796684487.246  3708  3708 I GabiFlixPlayer: pos 293338 spu=-1 atraso=0
+         1796684487.372  3708  3708 I GabiFlixPlayer: seek: 293338 -> 263338 ms, faixa de legenda -1, atraso 0 ms
+         1796684487.715  3708  3708 I GabiFlixPlayer: pos 263338 spu=-1 atraso=0
+         1796684488.122  3708  3708 I GabiFlixPlayer: pos 263338 spu=-1 atraso=0
+         1796684488.257  3708  5034 E VLC     : [000073428231bec0/13aa] libvlc decoder: Timestamp conversion failed for 293365001: no reference clock
+         1796684488.258  3708  5034 E VLC     : [000073428231bec0/13aa] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684488.261  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Timestamp conversion failed for 293301618: no reference clock
+         1796684488.262  3708  5033 E VLC     : [0000734282329ab0/13a9] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+         1796684488.537  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684488.937  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684489.338  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684489.377  3708  3708 I GabiFlixPlayer: seek: 2 s depois: posição 293328 ms, faixa de legenda -1, atraso 0 ms, tocando=true
+         1796684489.740  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684489.924  3708  3708 I GabiFlixPlayer: MEDIDA fim toques=3 delta=-10000 visual_ms=200 quadro_ms=3056 retoma_ms=-1 quadro_desde_ultimo_ms=2856 saltos=1 primeiro_seek_ms=504 tempo_final=293328 alvo=263338
+         1796684490.142  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684490.596  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684491.039  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684491.509  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684491.911  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684492.311  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684492.714  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684493.118  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684493.519  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684493.925  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684494.333  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684494.735  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684495.135  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684495.535  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684495.961  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684496.363  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684496.786  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684497.187  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684497.558  3708  3708 I GabiFlixPlayer: recuperação: RESUME (parado há 6 s) -> play
+         1796684497.590  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684497.991  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684498.421  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684498.822  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684499.224  3708  3708 I GabiFlixPlayer: pos 293328 spu=-1 atraso=0
+         1796684499.625  3708  3708 I GabiFlixPlayer: pos 263328 spu=-1 atraso=0
+         1796684500.026  3708  3708 I GabiFlixPlayer: pos 263849 spu=-1 atraso=0
+         1796684500.441  3708  3708 I GabiFlixPlayer: pos 264361 spu=-1 atraso=0
