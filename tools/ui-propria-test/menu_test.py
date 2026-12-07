@@ -26,7 +26,9 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300); ok(not is_open(pg), f"{prof}: " + ("toque" if prof == "phone" else "clique") + " fora fecha")
         ok(pg.evaluate("location.hash") in ("", "#/", "#"), f"{prof}: o toque fora não accionou o que estava por baixo")
         open_menu(pg); ok(pg.evaluate("window.gfBack()") is True, f"{prof}: gfBack (Voltar da app Android) fecha o menu e devolve true"); pg.wait_for_timeout(300); ok(not is_open(pg), f"{prof}: menu fechado depois do gfBack")
-        ok(pg.evaluate("window.gfBack()") == "none", f"{prof}: sem menu o gfBack devolve 'none' (Voltar normal da app)")
+        # no Mac o Início trata o Voltar sozinho (true: não há para onde voltar; a app do Mac engole o Esc); no Android e no navegador responde 'none' (Voltar normal)
+        exp = True if prof == "mac" else "none"
+        ok(pg.evaluate("window.gfBack()") == exp, f"{prof}: sem menu o gfBack devolve {exp!r} ({'o Início do Mac trata o Voltar' if prof == 'mac' else 'Voltar normal da app'})")
         open_menu(pg); pg.keyboard.press("Tab"); ok(pg.evaluate("!!document.activeElement.closest('.fp-menu')"), f"{prof}: Tab entra no menu")
         pg.focus("[data-fp=menu-settings]"); pg.keyboard.press("Enter"); pg.wait_for_timeout(600); ok(pg.evaluate("location.hash") == "#/settings" and not is_open(pg), f"{prof}: Enter em Definições abre as Definições e fecha o menu")
         if prof == "phone":
