@@ -119,7 +119,7 @@ final class LibraryModel {
             String rel = v.optString("released", v.optString("firstAired", ""));
             rel = rel.length() >= 10 ? rel.substring(0, 10) : "";
             if (s > 0 && e >= 0 && !rel.isEmpty() && rel.compareTo(today) <= 0 && rel.compareTo(from) >= 0) {
-                try { out.put(new JSONArray().put(s).put(e).put(rel)); } catch (JSONException ignored) {}
+                out.put(new JSONArray().put(s).put(e).put(rel));
             }
         }
         return out;
