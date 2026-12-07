@@ -57,6 +57,11 @@ press() {  # $1 prefixo: telemóvel toca (com rolagem); TV: D-pad (varre cada li
   return 1
 }
 clean_dl() { adb shell content delete --uri content://media/external/downloads --where "_display_name LIKE 'gabiflix-teste%'" >/dev/null 2>&1; adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1; }
+exists() {  # o botão existe no ecrã (o ecrã de resultados é comprido: no telemóvel rola até ele)
+  local t="$1"
+  if [ "$P" = tel ]; then for i in 1 2 3 4; do [ -n "$(node_xy "$t")" ] && return 0; adb shell input swipe 540 1800 540 600 300; sleep 1; done; return 1; fi
+  ui_text | grep -q -- "$t"
+}
 has() { ui_text | grep -q -- "$1"; }
 secrets() { local n=$(grep -c -E -i "https?://|api[_-]?key|token|[A-Za-z0-9_-]{32,}" "$1" 2>/dev/null); echo "${n:-0}"; }
 note "perfil=$P"
@@ -105,9 +110,9 @@ if [ -n "$JSON" ]; then
 else bad "sem json da descarga parcial"; fi
 # 4) cancelar: o botão de descarregar continua visível e os resultados parciais descarregam-se
 press "Cancelar o teste" || bad "Cancelar"
-for i in $(seq 1 40); do has "Descarregar resultados$" && break; sleep 3; done
+for i in $(seq 1 40); do has "Teste de legendas: [0-9]*/50" || break; sleep 3; done
 snap "07-cancelado"
-has "Descarregar resultados$" || bad "depois de cancelar o botão Descarregar resultados não aparece"
+exists "Descarregar resultados" || bad "depois de cancelar o botão Descarregar resultados não aparece"
 clean_dl
 press "Descarregar resultados" ; sleep 3; snap "08-cancelado-descarregado"
 TXT=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '\.txt$' | head -1); JSON=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '\.json$' | head -1)
