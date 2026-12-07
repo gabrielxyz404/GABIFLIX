@@ -42,7 +42,8 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-logo.is-search::before { content: ""; flex: none; width: 21px; height: 21px; background: #F4F4F6;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center / contain no-repeat; }
-.fp-logo.is-search:hover .fp-logo-title { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
+.fp-logo.is-search:hover .fp-logo-title { color: #fff; }
+.fp-logo, .fp-logo * { text-decoration: none; }
 .fp-logo:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: .6rem; }
 .fp-top-space { flex: 1; }
 .fp-top-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 49px; height: 49px; border-radius: 10.5px; margin: 0 14px; opacity: .6; color: #fff; }

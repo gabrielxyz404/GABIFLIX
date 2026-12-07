@@ -3,7 +3,7 @@ name: Polir a web - raiz leve, letras WOFF2, sem app antiga (provas e medições
 # Provas do pacote "polir-web": (1) a raiz do site (que as apps instaladas ainda abrem) só desvia para ui/ com os parâmetros e o hash (raiz_leve.py);
 # (2) tempo até à Início utilizável, antes (main) x depois, abrindo a raiz e ui/ (abertura_medir.py, mediana de 5);
 # (3) fluidez da UI nos perfis telemóvel e Mac (fluidez.py) e caça-bugs nos dois desenhos da ficha (bugs_fluidez.py);
-# (4) tamanho do site antes e depois. Chromium e WebKit. Só dados inventados (mocks), nenhuma chave nem addon real. NUNCA publica nada.
+# (4) tamanho do site antes e depois; (5) «Pesquisar» no cabeçalho do Início do Mac vira o campo (pesquisa_inline.py). Chromium e WebKit. Só dados inventados (mocks), nenhuma chave nem addon real. NUNCA publica nada.
 # Dispara só em push para polir-web-run-**; os resultados vão para o branch polir-web-out-<ramo>-<motor>.
 on:
   push:
@@ -54,6 +54,15 @@ jobs:
           OUT: /tmp/out/raiz
           BASE: http://localhost:8099
         run: set -o pipefail; mkdir -p /tmp/out/raiz; cd tools/ui-propria-test && python3 raiz_leve.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/raiz-leve.log
+      - name: Pesquisar no cabeçalho do Início do Mac (campo no próprio cabeçalho, sem sublinhado, CLS 0)
+        id: inline
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/inline
+          SHOTS: /tmp/out/inline
+          BASE: http://localhost:8099
+        run: set -o pipefail; mkdir -p /tmp/out/inline; cd tools/ui-propria-test && python3 pesquisa_inline.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/pesquisa-inline.log
       - name: Tempo até à Início utilizável (antes x depois)
         id: abertura
         continue-on-error: true
@@ -92,5 +101,5 @@ jobs:
           git -c user.name=ci -c user.email=ci@x commit -qm provas
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:polir-web-out-${{ github.ref_name }}-${{ matrix.motor }}
       - name: Resultado
-        if: steps.raiz.outcome == 'failure' || steps.abertura.outcome == 'failure' || steps.fluidez.outcome == 'failure' || steps.bugs.outcome == 'failure'
+        if: steps.raiz.outcome == 'failure' || steps.inline.outcome == 'failure' || steps.abertura.outcome == 'failure' || steps.fluidez.outcome == 'failure' || steps.bugs.outcome == 'failure'
         run: exit 1
