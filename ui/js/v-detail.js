@@ -617,7 +617,7 @@
             if (!meta) {
                 if (failed) { var msg = el('div', 'fp-d-msg'), mi = el('img'); mi.src = '../images/empty.png'; mi.alt = ''; msg.appendChild(mi); msg.appendChild(el('div', 'fp-d-msg-label', 'Não foram encontrados metadados!')); holder.replaceChildren(msg); return; }
                 ['t', 'i', 'p'].forEach(function (k) { c.appendChild(el('div', 'fp-dm-sk fp-dm-sk-' + k)); });
-                scene.appendChild(c); box.appendChild(scene); holder.replaceChildren(box);
+                scene.appendChild(c); scene.appendChild(cue('')); box.appendChild(scene); holder.replaceChildren(box);
                 return;
             }
             if (svc) c.appendChild(el('span', 'fp-dm-presents', svc.name.toUpperCase() + ' APRESENTA'));
@@ -682,18 +682,36 @@
             }
             c.appendChild(acts);
             scene.appendChild(c);
-            var showEps = isSeries && !epView;
+            // o primeiro ecrã é só a cena (imagem + bloco de informação); as filas começam logo a seguir, fora dele, e um convite no fundo leva à primeira
+            var showEps = isSeries && !epView, first = null, firstLabel = '';
+            box.appendChild(scene);
             if (showEps) {
                 var rail = el('section', 'fp-dm-rail is-eps'); rail.setAttribute('aria-label', 'Episódios');
                 var ew = episodes(meta, target, lib, true);
                 if (!ew.querySelector('.fp-d-seasons')) { rail.classList.add('no-chips'); rail.appendChild(el('h2', 'fp-dm-h', 'EPISÓDIOS')); }
-                rail.appendChild(ew); scene.appendChild(rail);
-            } else if (sim && sim.length) scene.appendChild(simRow('is-sim'));
-            box.appendChild(scene);
+                rail.appendChild(ew); box.appendChild(rail); first = rail; firstLabel = 'Episódios';
+            } else if (sim && sim.length) { first = simRow('is-sim'); box.appendChild(first); firstLabel = 'Semelhantes'; }
             if (showEps && sim && sim.length) box.appendChild(simRow('is-more'));
             var people = phPeople();
-            if (people.length) box.appendChild(castRail(people, showEps ? (sim && sim.length ? ' after-more' : ' after-eps') : ''));
+            if (people.length) { var cr2 = castRail(people, showEps ? (sim && sim.length ? ' after-more' : ' after-eps') : (first ? ' after-more' : '')); box.appendChild(cr2); if (!first) { first = cr2; firstLabel = 'Elenco'; } }
+            scene.appendChild(cue(first ? firstLabel : ''));   // sem fila (ainda): o convite fica invisível a guardar o lugar, para o bloco não saltar quando as filas chegam
             holder.replaceChildren(box);
+        }
+        // convite no fundo do primeiro ecrã: texto + seta; clicar (ou Enter/Espaço) desce com scroll suave à primeira fila
+        function cue(label) {
+            var b = el('button', 'fp-dm-cue' + (label ? '' : ' is-empty')); b.type = 'button'; if (!label) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); label = 'Semelhantes'; } b.setAttribute('data-fp', 'cue'); b.setAttribute('aria-label', label + ': descer para ver');
+            b.appendChild(el('span', 'fp-dm-cue-t', label));
+            var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path');
+            sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', 'fp-dm-cue-ic'); sv.setAttribute('aria-hidden', 'true');
+            pa.setAttribute('d', 'M6 9l6 6 6-6'); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '2'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round');
+            sv.appendChild(pa); b.appendChild(sv);
+            b.addEventListener('click', function () {
+                var r = holder.querySelector('.fp-dm-rail'); if (!r) return;
+                var rm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var top = r.getBoundingClientRect().top + (w.pageYOffset || 0) - Math.max(90, (w.innerHeight - r.offsetHeight) / 2 - 20);
+                try { w.scrollTo({ top: Math.max(0, top), behavior: rm ? 'auto' : 'smooth' }); } catch (e) { w.scrollTo(0, Math.max(0, top)); }
+            });
+            return b;
         }
         function castRail(people, extra) {
             var rail = el('section', 'fp-dm-rail is-cast' + (extra || '')); rail.setAttribute('aria-label', 'Elenco');
