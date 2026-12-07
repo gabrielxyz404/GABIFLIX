@@ -1,4 +1,4 @@
-name: Polir Android - provas (cadência da TV, ui/ direto, atualizações por aparelho; sem publicar)
+name: Polir Android - provas (cadência automática da TV, ui/ direto, atualizações por aparelho; sem publicar)
 
 # Só corre em push para polir-android-run-** (ou à mão). NUNCA publica nada: não há releases aqui, e os APK têm a chave de depuração.
 # O "antes" é a main de antes das mudanças (BASE_SHA); o "depois" é este commit. Só servidores de mentira locais: nenhum addon, nenhuma chave.
@@ -131,6 +131,8 @@ jobs:
           printf '1\n00:00:01,000 --> 00:00:04,000\nLegenda de teste\n\n2\n00:00:10,000 --> 00:00:14,000\nOutra legenda de teste\n\n' > teste.srt
           nohup python3 tools/atualizar-abi-test/servidor.py . 8000 "$PWD/servidor.log" >/dev/null 2>&1 &
           sleep 3; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
+          bash tools/android-player-test/mk-media.sh /tmp/media >/dev/null 2>&1; ls /tmp/media | head -3
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
