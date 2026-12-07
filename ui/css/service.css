@@ -512,3 +512,9 @@ html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; pos
 .fp-svcpage .fp-svc-name .fp-lg[data-a^="0."] { height: 2.2rem; }
 .fp-svcpage .fp-svc-name .fp-lg[data-a^="4."], .fp-svcpage .fp-svc-name .fp-lg[data-a^="3."] { height: 1.5rem; }
 .fp-svcpage .fp-lg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Mac (largo): sem seta de voltar nem nome aqui (o logótipo do serviço está no topo, ao lado do cubo); as abas sobem para o lugar do cabeçalho */
+@media (min-width: 701px) {
+    html[data-fp-app="mac"] .fp-svcpage .fp-svc-head { display: none; }
+    html[data-fp-app="mac"] .fp-svcpage { padding-top: 6.4rem; }
+}

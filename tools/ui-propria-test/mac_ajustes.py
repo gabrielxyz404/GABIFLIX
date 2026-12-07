@@ -1,0 +1,95 @@
+"""Provas do Mac sem barra lateral e da ficha larga com o primeiro ecrã livre.
+ 1. Ficha (1280x800, 1440x900, 1280x640, 1280x560): o primeiro ecrã mede a janela; o bloco de informação não sobrepõe o convite nem a barra de cima; nenhuma miniatura das filas aparece no primeiro ecrã.
+ 2. O convite («Semelhantes» + seta) leva com scroll suave à fila; Tab/Enter funcionam.
+ 3. Mac: sem barra lateral em nenhuma página; o cubo do topo (cursor de mão) leva ao Início; o logótipo do serviço está no topo, sem seta de voltar; Esc/gfBack voltam.
+ 4. CLS 0 e 0 erros na consola; o telemóvel (412) fica igual à main (píxeis).
+Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 [BASE_OLD=...] [CHROME_EXE=...] python3 mac_ajustes.py. Só dados simulados."""
+import os, sys, json
+import numpy as np
+from PIL import Image
+from playwright.sync_api import sync_playwright
+import common, mocks
+from common import PROFILES, NATIVE_JS, collect_errors
+ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/mac-ajustes"); os.makedirs(OUT, exist_ok=True)
+BASE = os.environ.get("BASE", "http://localhost:8099"); BASE_OLD = os.environ.get("BASE_OLD", ""); EXE = os.environ.get("CHROME_EXE", "")
+AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+res = []
+def check(n, ok, info=""):
+    res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:200], flush=True)
+def ctx_for(b, prof, w, h, dpr=1, native=True):
+    kw = dict(PROFILES[prof]); kw["viewport"] = {"width": w, "height": h}; kw["locale"] = "pt-PT"; kw["service_workers"] = "block"; kw["device_scale_factor"] = dpr
+    c = b.new_context(**kw)
+    if native and prof != "browser": c.add_init_script(NATIVE_JS)
+    mocks.install(c, mocks.State()); c.add_init_script(AUTH)
+    c.add_init_script("window.__cls=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)window.__cls+=e.value})}).observe({type:'layout-shift',buffered:true})}catch(e){}")
+    return c
+def go(pg, base, hs, wait=1800):
+    pg.goto(base + "/ui/index.html" + hs); pg.wait_for_timeout(wait)
+def shot(pg, name): pg.screenshot(path=f"{OUT}/{name}-{ENGINE}.png")
+with sync_playwright() as p:
+    kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
+    b = getattr(p, ENGINE).launch(**kw)
+    for (w, h) in [(1280, 800), (1440, 900), (1280, 640), (1280, 560)]:
+        for (kind, hs, label) in [("filme", "#/detail/movie/tt0816692", "Semelhantes"), ("serie", "#/detail/series/tt0944947", "Episódios")]:
+            c = ctx_for(b, "mac", w, h, dpr=2 if (w, h) in [(1280, 800), (1440, 900)] else 1); pg = c.new_page(); errs = []; collect_errors(pg, errs)
+            go(pg, BASE, hs, 3000); tag = f"{w}x{h} {kind}"
+            m = pg.evaluate("""function(){var q=function(s){return document.querySelector(s)},r=function(e){return e?e.getBoundingClientRect():null};
+              var sc=r(q('.fp-dm-scene')),c=r(q('.fp-dm-center')),cue=r(q('.fp-dm-cue')),rail=r(q('.fp-dm-rail')),top=r(q('.fp-top-back')),card=q('.fp-dm-card,.fp-d-ep');
+              var cr=card&&card.getBoundingClientRect();
+              return {vh:innerHeight,sceneH:sc&&sc.height,sceneTop:sc&&sc.top,cTop:c&&c.top,cBot:c&&c.bottom,cueTop:cue&&cue.top,cueBot:cue&&cue.bottom,railTop:rail&&rail.top,cardTop:cr&&cr.top,backBot:top&&top.bottom,
+                cueTxt:(q('.fp-dm-cue-t')||{}).textContent,sx:document.documentElement.scrollWidth-innerWidth}}""")
+            check(f"{tag}: primeiro ecrã = altura da janela", abs(m["sceneH"] - m["vh"]) <= 1 and m["sceneTop"] == 0, m)
+            check(f"{tag}: bloco sem sobrepor o convite nem a barra de cima", m["cBot"] <= m["cueTop"] + 1 and m["cTop"] >= m["backBot"] - 1, m)
+            check(f"{tag}: nada das filas no primeiro ecrã", m["railTop"] >= m["vh"] - 1 and m["cardTop"] >= m["vh"] and m["cueBot"] <= m["vh"], m)
+            check(f"{tag}: convite diz «{label}»", m["cueTxt"] == label, m["cueTxt"])
+            check(f"{tag}: sem rolagem lateral", m["sx"] <= 0, m["sx"])
+            if (w, h) in [(1280, 800), (1440, 900)]: shot(pg, f"ficha-{kind}-{w}x{h}-depois")
+            if (w, h) == (1280, 800):
+                pg.keyboard.press("Tab"); foc = []
+                for i in range(12):
+                    foc.append(pg.evaluate("(document.activeElement.className||'')+''")); 
+                    if "fp-dm-cue" in foc[-1]: break
+                    pg.keyboard.press("Tab")
+                check(f"{tag}: Tab chega ao convite", any("fp-dm-cue" in f for f in foc), foc)
+                pg.keyboard.press("Enter"); pg.wait_for_timeout(1500)
+                y = pg.evaluate("scrollY"); rt = pg.evaluate("document.querySelector('.fp-dm-rail').getBoundingClientRect().top"); rb = pg.evaluate("document.querySelector('.fp-dm-rail').getBoundingClientRect().bottom")
+                check(f"{tag}: Enter no convite leva à fila (scroll suave)", y > 100 and 0 <= rt < h and rb <= h + 1, {"y": y, "railTop": rt, "railBottom": rb})
+                shot(pg, f"ficha-{kind}-{w}x{h}-fila")
+                pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(500); pg.click(".fp-dm-cue"); pg.wait_for_timeout(1500)
+                check(f"{tag}: clique no convite leva à fila", pg.evaluate("scrollY") > 100, pg.evaluate("scrollY"))
+                pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+            cls = pg.evaluate("window.__cls"); check(f"{tag}: CLS 0", cls < 0.0001, cls); check(f"{tag}: 0 erros na consola", not errs, errs[:2]); c.close()
+    # Mac: sem lateral, cubo no topo
+    for (w, h) in [(1280, 800), (1440, 900)]:
+        c = ctx_for(b, "mac", w, h, dpr=2); pg = c.new_page(); errs = []; collect_errors(pg, errs)
+        for name, hs in [("inicio", "#/"), ("servico", "#/servico/disney"), ("pesquisa", "#/search?search=inter"), ("maistarde", "#/library"), ("definicoes", "#/settings"), ("addons", "#/addons")]:
+            go(pg, BASE, hs, 2000)
+            m = pg.evaluate("""function(){var s=document.querySelector('.fp-side'),h=document.querySelector('.fp-top-home'),b=h&&h.getBoundingClientRect(),v=document.getElementById('view').getBoundingClientRect();
+              return {side:s?getComputedStyle(s).display:'none',home:!!h&&!h.hidden&&b.width>0,cursor:h&&getComputedStyle(h).cursor,hx:b&&b.left,viewLeft:v.left,sx:document.documentElement.scrollWidth-innerWidth,
+              back:!!document.querySelector('.fp-svc-head')&&getComputedStyle(document.querySelector('.fp-svc-head')).display,svcTop:!!document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name')}}""")
+            check(f"{w}x{h} {name}: sem barra lateral", m["side"] == "none", m["side"]); check(f"{w}x{h} {name}: cubo no topo com cursor de mão", m["home"] and m["cursor"] == "pointer", m)
+            check(f"{w}x{h} {name}: conteúdo ocupa o espaço da lateral", m["viewLeft"] <= 14 and m["sx"] <= 0, m)
+            if name == "servico":
+                check(f"{w}x{h} servico: logótipo no topo e sem seta de voltar", m["svcTop"] and m["back"] == "none", m)
+            if (w, h) in [(1280, 800), (1440, 900)]: shot(pg, f"{name}-{w}x{h}-depois")
+        go(pg, BASE, "#/servico/disney", 1500); pg.click(".fp-top-home"); pg.wait_for_timeout(800)
+        check(f"{w}x{h}: cubo leva ao Início", pg.evaluate("location.hash") in ("#/", "") and pg.locator(".fp-top-home").is_visible(), pg.evaluate("location.hash"))
+        pg.evaluate("location.hash='#/servico/disney'"); pg.wait_for_timeout(1000); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(500)
+        check(f"{w}x{h}: gfBack volta do serviço", r is True and pg.evaluate("location.hash") in ("#/", ""), [r, pg.evaluate("location.hash")])
+        pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(600); pg.click(".fp-top-home"); pg.wait_for_timeout(600)
+        check(f"{w}x{h}: cubo de Mais Tarde leva ao Início", pg.evaluate("location.hash") in ("#/", ""), pg.evaluate("location.hash"))
+        check(f"{w}x{h}: 0 erros na consola", not errs, errs[:2]); c.close()
+    # telemóvel igual à main
+    if BASE_OLD:
+        for hs in ["#/", "#/detail/movie/tt0816692", "#/servico/disney", "#/library"]:
+            ims = []
+            for tent in range(2):   # a Início anima (carrossel, imagens): uma segunda tentativa com mais espera
+                ims = []
+                for base in (BASE, BASE_OLD):
+                    c = ctx_for(b, "phone", 412, 915, dpr=1); pg = c.new_page(); go(pg, base, hs, 4500); pg.screenshot(path="/tmp/_t.png"); ims.append(np.array(Image.open("/tmp/_t.png").convert("RGB")).astype(int)); c.close()
+                d = int((np.abs(ims[0] - ims[1]).sum(axis=2) > 12).sum())
+                if d == 0: break
+            check(f"telemóvel 412 {hs}: igual à main", d == 0, f"{d} píxeis")
+    b.close()
+print("TOTAL", sum(res), "/", len(res)); sys.exit(0 if all(res) else 1)

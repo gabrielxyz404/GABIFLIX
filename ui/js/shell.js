@@ -106,7 +106,7 @@
         Promise.all(tasks).then(go, go);
         setTimeout(go, 8000);
     };
-    var top, nfTitle, titleEl, logoBox, backBtn, menuPop, bnav, searchBar;
+    var top, nfTitle, titleEl, logoBox, backBtn, menuPop, bnav, searchBar, homeBtn, svcSlot, svcNode = null;
     // Mac: "Pesquisar" no cabeçalho do Início vira o próprio campo (o mesmo FP.searchInput e o mesmo motor de v-search.js); inline = campo ativo no cabeçalho
     var inline = false, inlineSearched = false, inlineTimer = 0;
     // os ícones da barra de navegação mudam de desenho quando o separador está escolhido (como na app atual)
@@ -117,6 +117,13 @@
         var ni = FP.oldIcon(want, size); ni.setAttribute('data-ic', want);
         if (cur) cur.replaceWith(ni); else a.insertBefore(ni, a.firstChild);
     }
+    function applySvc() {
+        if (!svcSlot) return;
+        svcSlot.replaceChildren(); if (svcNode) { svcSlot.appendChild(el('i', 'fp-top-sep')); svcSlot.appendChild(svcNode); }
+        svcSlot.hidden = !svcNode;
+    }
+    // página de um serviço (Mac): o logótipo (ou o nome) do serviço vai para o topo; null tira-o
+    FP.topSvc = function (node) { svcNode = node || null; applySvc(); };
     function build() {
         top = el('nav', 'fp-top'); top.hidden = true;
         logoBox = el('div', 'fp-logo');
@@ -146,7 +153,12 @@
             top.classList.add('is-menu-open'); menuPop.hidden = false; menu.setAttribute('aria-expanded', 'true'); menu.classList.add('is-open'); document.addEventListener('click', away, true); document.addEventListener('keydown', onKey, true);
             if (e.detail === 0) { var f = menuPop.querySelector('[role=menuitem]'); if (f) f.focus(); }
         });
-        top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(logoBox); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
+        // Mac: sem barra lateral; o cubo da app fica no topo, à esquerda (leva ao Início), e na página de um serviço o logótipo dele vem a seguir, depois de um separador
+        homeBtn = el('button', 'fp-top-home'); homeBtn.type = 'button'; homeBtn.setAttribute('aria-label', 'Início'); homeBtn.title = 'Início'; homeBtn.setAttribute('data-fp', 'top-home'); homeBtn.hidden = true;
+        var hi = el('img', 'fp-top-home-img'); hi.src = '../images/symbol.png'; hi.alt = ''; hi.width = 35; hi.height = 35; hi.draggable = false; hi.style.opacity = 1; homeBtn.appendChild(hi);
+        homeBtn.addEventListener('click', function () { if (location.hash === '#/' || location.hash === '' || location.hash === '#') { try { w.scrollTo(0, 0); } catch (e) {} } else FP.router.go('#/'); });
+        svcSlot = el('span', 'fp-top-svc'); svcSlot.hidden = true; applySvc();
+        top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(homeBtn); top.appendChild(svcSlot); top.appendChild(logoBox); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
         // Início do Mac: o cabeçalho diz "Pesquisar" (abre a pesquisa)
         function openSearch() { if (FP.app === 'mac') enterInline(); else FP.router.go('#/search'); }
         logoBox.addEventListener('click', function () { if (logoBox.classList.contains('is-search')) openSearch(); });
@@ -198,10 +210,7 @@
                 a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
                 a.classList.toggle('selected', false); side.appendChild(a);
             });
-        } else {
-            var sl = el('img', 'fp-side-logo'); sl.src = '../images/symbol.png'; sl.alt = ''; sl.style.opacity = 1; side.appendChild(sl); side.appendChild(el('span', 'fp-side-name', 'FramePlay'));
-            side.addEventListener('click', function () { FP.router.go('#/'); });
-        }
+        }   // Mac: já não há barra lateral (o cubo e a navegação estão no topo e no menu)
         document.body.insertBefore(top, document.body.firstChild); document.body.appendChild(bnav); document.body.appendChild(side);
         FP._side = side;
     }
@@ -218,7 +227,10 @@
         top.classList.toggle('is-detail', route === 'detail');
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons' || route === 'discover', dsc = route === 'discover';
         backBtn.hidden = (home || (cfg && mac) || lib || srch || adn);
-        logoBox.hidden = !(home || cfg || lib || srch || adn);
+        logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && route === 'servico');
+        var showHome = FP.app === 'mac' && mac && !nf && route !== 'login' && route !== 'detail';
+        homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && showHome && route === 'servico');
+        if (route !== 'servico' && svcNode) { svcNode = null; applySvc(); }
         if (FP._inlineRoute) FP._inlineRoute(route === '' ? 'home' : route);
         var isSearch = (home && mac && route !== 'servico' && !!FP.app) || (srch && inline && FP.app === 'mac');
         logoBox.classList.toggle('is-search', isSearch);
@@ -230,7 +242,7 @@
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
         var cur = adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });
-        FP._side.hidden = route === 'login' || nf || !mac;
+        FP._side.hidden = route === 'login' || nf || !mac || FP.app === 'mac';
         var scur = adn ? '' : cfg ? 'gear' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(FP._side.querySelectorAll('.fp-side-link'), function (a) { var n = a.getAttribute('data-fp').slice(5), on = n === scur; a.classList.toggle('selected', on); setIcon(a, n, on, 30.8); });
     };
