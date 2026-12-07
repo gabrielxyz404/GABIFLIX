@@ -33,7 +33,19 @@ if [ ! -f "$FW/Modules/module.modulemap" ]; then
   mkdir -p "$FW/Modules"
   printf 'framework module VLCKit {\n  umbrella header "VLCKit.h"\n  export *\n  module * { export * }\n}\n' > "$FW/Modules/module.modulemap"
 fi
-lipo -info "$FW/VLCKit" || true
+echo "VLCKit antes de cortar:"; lipo -info "$FW/VLCKit" || true
+# a app só corre na arquitetura do alvo (arm64 por omissão): se o VLCKit vier universal, deixa só essa parte (metade do binário é código para outro processador).
+# Corta todos os ficheiros Mach-O "fat" da framework que tenham essa arquitetura; os que não a têm ficam como estão.
+THIN_ARCH="${FRAMEPLAY_ARCH:-arm64}"
+if [ "${FRAMEPLAY_NO_THIN:-0}" != "1" ]; then
+  while IFS= read -r -d '' f; do
+    [ -L "$f" ] && continue
+    if lipo -info "$f" 2>/dev/null | grep -q "^Architectures in the fat file" && lipo -archs "$f" 2>/dev/null | tr ' ' '\n' | grep -qx "$THIN_ARCH"; then
+      lipo -thin "$THIN_ARCH" "$f" -output "$f.thin" && mv "$f.thin" "$f" && echo "cortado para $THIN_ARCH: ${f#$FW/}"
+    fi
+  done < <(find "$FW" -type f -print0)
+fi
+echo "VLCKit depois de cortar:"; lipo -info "$FW/VLCKit" || true
 
 # 1b) ONNX Runtime (oficial da Microsoft, pelo SwiftPM só para baixar) para o VAD Silero da sincronização pelo áudio.
 # O app NÃO liga o ONNX Runtime na compilação: carrega com dlopen; se faltar ou não abrir, usa o VAD por DSP.
@@ -88,8 +100,9 @@ if [ -n "${FRAMEPLAY_REPORT_URL:-}" ]; then
   if [ -n "${FRAMEPLAY_REPORT_TOKEN:-}" ]; then /usr/libexec/PlistBuddy -c "Add :FPReportToken string $FRAMEPLAY_REPORT_TOKEN" "$APP/Contents/Info.plist"; fi
 fi
 
-# ícone a partir do ícone do FramePlay
-ICON_SRC=../images/icon_512x512.png
+# ícone a partir do ícone do FramePlay (origem a 1024 px: o 512@2x sai sem ampliar; se faltar, recua para o de 512)
+ICON_SRC=../images/icon_1024x1024.png
+[ -f "$ICON_SRC" ] || ICON_SRC=../images/icon_512x512.png
 ICONSET="$WORK/AppIcon.iconset"
 mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do

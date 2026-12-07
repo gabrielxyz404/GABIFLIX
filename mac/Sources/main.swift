@@ -41,7 +41,12 @@ func resolveSite(_ done: @escaping (URL) -> Void) {
         }.resume()
     }
 }
-var lastSite: URL?
+/// último endereço que respondeu (guardado entre arranques: o app abre já nele e confirma em segundo plano)
+let LAST_SITE_KEY = "fp.lastSite"
+var lastSite: URL? = {
+    guard let s = UserDefaults.standard.string(forKey: LAST_SITE_KEY) else { return nil }
+    return [SITE_NOVO, SITE_ANTIGO].first { $0.absoluteString == s }
+}()
 let APP_HOST = TEST_URL?.host ?? "gabrielxyz404.github.io"
 
 // versão do app (a mostrada nas Configurações do site, no lugar da versão do motor do site)
@@ -298,7 +303,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let nav = NSMenu(title: "Navegar")
         nav.addItem(menuItem("Início", #selector(goHome), "1"))
         nav.addItem(menuItem("Mais Tarde", #selector(goLibrary), "2"))
-        nav.addItem(menuItem("Calendário", #selector(goCalendar), "3"))
         nav.addItem(menuItem("Addons", #selector(goAddons), "4"))
         nav.addItem(.separator())
         nav.addItem(menuItem("Pesquisar", #selector(goSearch), "f"))
@@ -353,7 +357,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
     @objc func goHome() { goRoute("#/") }
     @objc func goLibrary() { goRoute("#/library") }
-    @objc func goCalendar() { goRoute("#/calendar") }
     @objc func goAddons() { goRoute("#/addons") }
     @objc func goSettings() { goRoute("#/settings") }
     @objc func goSearch() {
@@ -384,7 +387,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         a.messageText = "Atalhos do FramePlay"
         a.informativeText = """
         No site
-        ⌘1  Início     ⌘2  Mais Tarde     ⌘3  Calendário     ⌘4  Addons
+        ⌘1  Início     ⌘2  Mais Tarde     ⌘4  Addons
         ⌘F  Pesquisar     ⌘,  Definições
         Esc ou ⌘[  Voltar     ⌘]  Avançar     ⌘R  Atualizar
 
@@ -570,8 +573,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }, completionHandler: { ov.removeFromSuperview() })
     }
 
+    /// a interface mora em <site>/ui/: abre-se lá diretamente (a raiz ainda é a página da app antiga, que só desviava para ui/)
+    private func uiURL(_ base: URL) -> URL {
+        TEST_URL != nil ? base : base.appendingPathComponent("ui", isDirectory: true)
+    }
+
     private func loadSite() {
-        resolveSite { [weak self] url in lastSite = url; self?.web.load(URLRequest(url: url)) }
+        // já houve um endereço bom: carrega-o logo, sem esperar pela rede, e confirma em paralelo; só recarrega se o endereço certo for outro
+        let known = lastSite
+        if let k = known { web.load(URLRequest(url: uiURL(k))) }
+        resolveSite { [weak self] url in
+            guard let self = self else { return }
+            if url != known {
+                lastSite = url
+                if TEST_URL == nil { UserDefaults.standard.set(url.absoluteString, forKey: LAST_SITE_KEY) }
+                if known == nil || self.player == nil { self.web.load(URLRequest(url: self.uiURL(url))) }
+            }
+        }
     }
 
     private func retryLoad() {
@@ -1017,13 +1035,6 @@ enum Chrome {
         }
     }
 
-    /** esmaece/mostra os 3 botões junto com os controles do player */
-    static func setTrafficLightsAlpha(_ w: NSWindow, _ a: CGFloat, animated: Bool) {
-        for t in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
-            guard let b = w.standardWindowButton(t) else { continue }
-            if animated { b.animator().alphaValue = a } else { b.alphaValue = a }
-        }
-    }
 }
 
 let app = NSApplication.shared
