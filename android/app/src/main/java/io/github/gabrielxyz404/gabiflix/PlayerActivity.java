@@ -994,6 +994,8 @@ public class PlayerActivity extends Activity {
         String gHw = getIntent().getStringExtra("gfHw");   // só nos testes: "0" = só software, "force" = só hardware (MediaCodec), sem recuo
         media.setHWDecoderEnabled(!"0".equals(gHw), "force".equals(gHw));
         media.addOption(":network-caching=" + netCacheMs);
+        String gFast = getIntent().getStringExtra("gfFastSeek");   // só nos testes: "1" liga o seek rápido (input-fast-seek), "0" desliga; sem o extra vale FAST_SEEK
+        if (gFast != null ? "1".equals(gFast) : FAST_SEEK) media.addOption(":input-fast-seek");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         return media;
     }
@@ -1145,7 +1147,7 @@ public class PlayerActivity extends Activity {
                 // a barra do buffer andando para a frente = ligação lenta mas viva (não é queda): o vigia não refaz a ligação por isso
                 if (rec != null && event.getBuffering() > lastBufPct) rec.alive(nowSec());
                 lastBufPct = event.getBuffering();
-                spinner.setVisibility(buf ? View.VISIBLE : View.GONE);
+                spinner.setVisibility(buf || seekSpinning ? View.VISIBLE : View.GONE);
                 loadingLabel.setVisibility(buf ? View.VISIBLE : View.GONE);
                 buffering = buf;
                 applyChrome();
@@ -1159,8 +1161,11 @@ public class PlayerActivity extends Activity {
                 long t = player.getTime(), len = player.getLength();
                 if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); }
                 if (len > 0) seek.setSeekable(true);
-                if (!userSeeking && len > 0 && SystemClock.uptimeMillis() >= seekHoldUntil) seek.setProgress(t / (float) len);
-                if (!userSeeking && SystemClock.uptimeMillis() >= seekHoldUntil) timeLabel.setText(format(t));
+                long nowT = SystemClock.uptimeMillis();
+                if (seeker.onTime(t, nowT)) seekLanded();
+                boolean hold = seeker.holdsUi(nowT) || nowT < seekHoldUntil;
+                if (!userSeeking && len > 0 && !hold) seek.setProgress(t / (float) len);
+                if (!userSeeking && !hold) timeLabel.setText(format(t));
                 if (len > 0) lengthLabel.setText(format(len));
                 savePosition(false);
                 break;
@@ -1931,7 +1936,10 @@ public class PlayerActivity extends Activity {
     private View backBtn, rwBtn, ffBtn;
     private final ArrayList<View> optBtns = new ArrayList<>();
     /** depois de um salto, o VLC ainda avisa por um instante o tempo antigo: a barra ignora isso até esta hora */
-    private long seekHoldUntil = 0, lastSkipTarget = -1;
+    private long seekHoldUntil = 0;
+    /** toques seguidos em avançar/recuar numa só jogada (ver SeekCoalescer) e o indicador de carregamento deste seek */
+    private final SeekCoalescer seeker = new SeekCoalescer();
+    private boolean seekSpinning = false;
 
     /** botões que o controle remoto alcança (na TV): o próprio botão desenha o foco (branco, maior) */
     private void remote(View v) {
@@ -2062,9 +2070,12 @@ public class PlayerActivity extends Activity {
     private final Runnable commitSeek = () -> {
         if (pendingSeek < 0 || player == null) return;
         seekHoldUntil = SystemClock.uptimeMillis() + 800;
-        userSetTime(pendingSeek);
+        long tgt = pendingSeek, len = player.getLength();
+        userSetTime(tgt);
         pendingSeek = -1;
         userSeeking = false;
+        if (len > 0) seek.setProgress(tgt / (float) len);   // a barra fica no destino até o libVLC chegar (não volta ao tempo velho)
+        timeLabel.setText(format(tgt));
         seek.setScrub(false, 0f, null);
         scheduleHide();
     };
@@ -2080,14 +2091,14 @@ public class PlayerActivity extends Activity {
         long len = player.getLength();
         if (len <= 0) return;
         long step = repeat < 6 ? 10000 : repeat < 20 ? 30000 : 60000;
-        if (pendingSeek < 0) { pendingSeek = player.getTime(); scrubBase = pendingSeek; }
+        if (pendingSeek < 0) { long sh = seeker.shownTarget(SystemClock.uptimeMillis()); pendingSeek = sh >= 0 ? sh : player.getTime(); scrubBase = pendingSeek; }   // um seek ainda a caminho: parte do destino dele
         pendingSeek = Math.max(0, Math.min(len - 1000, pendingSeek + dir * step));
         userSeeking = true;
         ui.removeCallbacks(hideControls);
         seek.setScrub(true, pendingSeek / (float) len, format(pendingSeek) + "   " + signedClock(pendingSeek - scrubBase));
         timeLabel.setText(format(pendingSeek));
         ui.removeCallbacks(commitSeek);
-        ui.postDelayed(commitSeek, 600);
+        ui.postDelayed(commitSeek, SeekCoalescer.WINDOW_MS);
     }
 
     private void togglePlay() {
@@ -2100,32 +2111,58 @@ public class PlayerActivity extends Activity {
 
     private void skip(long ms, boolean showControls) {
         if (player == null || loading) return;
-        long len = player.getLength();
-        // o tempo do player só muda depois que o salto termina: saltos seguidos partem do destino do anterior (senão o 2º toque refazia o 1º)
-        long baseT = SystemClock.uptimeMillis() < seekHoldUntil && lastSkipTarget >= 0 ? lastSkipTarget : player.getTime();
-        long t = Math.max(0, baseT + ms);
-        if (len > 0) t = Math.min(t, len - 1000);
-        lastSkipTarget = t;
-        seekHoldUntil = SystemClock.uptimeMillis() + 800;
-        final long from = player.getTime();
-        userSetTime(t);
-        glog("seek: " + from + " -> " + t + " ms, faixa de legenda " + player.getSpuTrack() + ", atraso " + subDelayMs + " ms");
-        ui.postDelayed(() -> { if (player != null) glog("seek: 2 s depois: posição " + player.getTime() + " ms, faixa de legenda " + player.getSpuTrack() + ", atraso " + subDelayMs + " ms, tocando=" + player.isPlaying()); }, 2000);
-        if (len > 0) { seek.setProgress(t / (float) len); timeLabel.setText(format(t)); }
+        long now = SystemClock.uptimeMillis(), len = player.getLength();
+        // a barra e o tempo saltam já para o destino; toques seguidos somam-se e seguem como UM seek quando a pessoa pára 300 ms (commitSkip)
+        long t = seeker.tap(ms, now, player.getTime(), len);
+        if (len > 0) seek.setProgress(t / (float) len);
+        timeLabel.setText(format(t));
+        ui.removeCallbacks(commitSkip);
+        ui.postDelayed(commitSkip, SeekCoalescer.WINDOW_MS);
         if (showControls) setControlsVisible(true);
     }
 
+    private final Runnable commitSkip = () -> {
+        if (player == null || destroyed) return;
+        long t = seeker.commit();
+        if (t < 0) return;
+        long from = player.getTime();
+        userSetTime(t);
+        glog("seek: " + from + " -> " + t + " ms, faixa de legenda " + player.getSpuTrack() + ", atraso " + subDelayMs + " ms");
+        ui.postDelayed(() -> { if (player != null) glog("seek: 2 s depois: posição " + player.getTime() + " ms, faixa de legenda " + player.getSpuTrack() + ", atraso " + subDelayMs + " ms, tocando=" + player.isPlaying()); }, 2000);
+    };
+
     // ---------- só nos testes: medição do tempo entre o toque em «avançar/recuar» e o quadro novo ----------
+    /** seek rápido do libVLC (input-fast-seek): vai para a chave mais próxima em vez de descodificar até ao tempo exato */
+    private static final boolean FAST_SEEK = false;
+
     /** saltos pedidos ao libVLC pelo utilizador (toque, tecla, barra): a sonda conta quantos cada toque gerou */
     private int userSeekCount = 0;
 
+    /** o seek do utilizador (toque, tecla, barra) que segue para o libVLC: regista o voo (barra retida, indicador, sem repetir o mesmo destino) */
     private void userSetTime(long ms) {
+        if (player == null) return;
+        long now = SystemClock.uptimeMillis(), from = player.getTime();
+        if (!seeker.started(from, ms, now, player.isPlaying())) { glog("seek repetido ignorado: " + ms + " ms"); return; }
         userSeekCount++;
         if (probeOn) { long pn = SystemClock.uptimeMillis(); if (probeFirstIssue < 0) probeFirstIssue = pn; probeLastIssue = pn; }
         long c0 = SystemClock.uptimeMillis();
         player.setTime(ms);
         long dt = SystemClock.uptimeMillis() - c0;
         if (dt >= 8) glog("seek: setTime demorou " + dt + " ms na thread principal");
+        ui.removeCallbacks(seekSpin);
+        ui.postDelayed(seekSpin, SeekCoalescer.SPINNER_MS);
+    }
+
+    /** 400 ms depois do seek, se o libVLC ainda não chegou: o círculo de carregar (o mesmo do buffer), sem texto */
+    private final Runnable seekSpin = () -> {
+        if (player == null || destroyed) return;
+        if (seeker.spinnerWanted(SystemClock.uptimeMillis())) { seekSpinning = true; spinner.setVisibility(View.VISIBLE); }
+    };
+
+    /** o libVLC chegou ao destino do seek: fora o círculo (se foi este seek que o pôs) */
+    private void seekLanded() {
+        ui.removeCallbacks(seekSpin);
+        if (seekSpinning) { seekSpinning = false; if (!buffering) spinner.setVisibility(View.GONE); }
     }
 
     /** quadros mostrados pelo libVLC desde o início da mídia (-1 se não der) */

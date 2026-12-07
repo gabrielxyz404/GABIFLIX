@@ -173,8 +173,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var resumeDone = false
     /** continuar de onde parou, com confirmação e novas tentativas (ver ResumeGuard) */
     private var resume = ResumeGuard()
-    /** destino do último salto de teclado/botão: setas seguidas somam-se ao destino (o tempo do VLC só atualiza quando o salto termina) */
-    private var seekTarget: (ms: Int64, at: Date)? = nil
     private var ended = false
     private var finished = false
     private var userSeeking = false
@@ -641,6 +639,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func makeMedia(startMs: Int64 = 0) -> VLCMedia {
         let media = VLCMedia(url: url)
         media.addOption(":network-caching=3000")
+        if PlayerWindowController.fastSeek { media.addOption(":input-fast-seek") }
         media.addOption(":http-reconnect")
         media.addOption(":sub-language=pob,por,pt")
         if startMs > 0 { media.addOption(":start-time=" + String(format: "%.3f", Double(startMs) / 1000.0)) }
@@ -773,6 +772,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return -1
     }
 
+    /** seek rápido do VLC (input-fast-seek): vai para a chave mais próxima em vez de descodificar até ao tempo exato. FP_FAST_SEEK=0/1 só para a prova */
+    static var fastSeek = (ProcessInfo.processInfo.environment["FP_FAST_SEEK"] ?? "0") == "1"
     static var testLog = false
     static var testDropSeeks = Int(ProcessInfo.processInfo.environment["FP_TEST_DROP_SEEKS"] ?? "") ?? 0
     /** @autoclosure: o texto só é montado quando o registro de teste está ligado. Antes o tick (a cada 0,4 s) montava SEMPRE a linha de estado, com
@@ -805,7 +806,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
         switch state {
         case .playing:
-            if !stallSpinnerOn { spinner.isHidden = true }
+            if !stallSpinnerOn && !seekSpinning { spinner.isHidden = true }
             if let snap = restoreSnap, t > 0 { restoreSnap = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.restoreTracks(snap) } }
             if !startedPlaying {
                 startedPlaying = true
@@ -850,8 +851,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
         setPlayIcon(player.isPlaying)
         applyUiScale()
-        if !userSeeking && len > 0 { slider.doubleValue = Double(t) * 1000 / Double(len) }
-        timeLabel.stringValue = format(t)
+        let seekHold = seeker.holdsUi(now: nowMs())
+        if !userSeeking && !seekHold && len > 0 { slider.doubleValue = Double(t) * 1000 / Double(len) }
+        if !seekHold { timeLabel.stringValue = format(t) }
         lengthLabel.stringValue = format(len)
 
         // esconde os controles e o cursor depois de 3,5 s parado (só tocando), como no Android
@@ -1091,31 +1093,89 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         showControls()
     }
 
-    /** salta ms a partir de onde o utilizador "está": se acabou de saltar (menos de 1,5 s), a partir do destino desse salto, porque o tempo do VLC
-        só se atualiza quando o salto termina (antes, 3 toques seguidos em → davam +10 s em vez de +30 s) */
+    /** salto do utilizador (seta, «avançar 10 s»): a barra e o tempo saltam JÁ para o destino; toques seguidos somam-se (ver SeekCoalescer) e seguem como
+        UM só seek quando a pessoa pára 300 ms */
     private func skip(_ ms: Int64) {
         let len = Int64(player.media?.length.intValue ?? 0)
-        var base = Int64(player.time.intValue)
-        if let s = seekTarget, Date().timeIntervalSince(s.at) < 1.5 { base = s.ms }
-        var t = max(0, base + ms)
-        if len > 0 { t = min(t, len - 1000) }
-        seekTarget = (t, Date())
+        let t = seeker.tap(ms, now: nowMs(), playerTime: Int64(player.time.intValue), length: len)
+        showSeekTarget(t, len: len)
         resume.cancel()
-        userSetTime(t)
+        armSeekCommit()
         showControls()
     }
+    @objc private func rewind() { skip(-10000) }
+    @objc private func forward() { skip(10000) }
+
+    @objc private func sliderMoved() {
+        let len = Int64(player.media?.length.intValue ?? 0)
+        guard len > 0 else { return }
+        let target = Int64(slider.doubleValue / 1000 * Double(len))
+        timeLabel.stringValue = format(target)
+        seeker.setAbsolute(target, now: nowMs())
+        resume.cancel()
+        // arrastar a barra gera dezenas de eventos: só o último vai para o VLC (ao largar o rato segue já)
+        if NSApp.currentEvent?.type == .leftMouseUp { commitSkip() } else { armSeekCommit() }
+        showControls()
+    }
+
+    // ---------- salto do utilizador: um só seek, resposta visual imediata, indicador se demorar ----------
+    private var seeker = SeekCoalescer()
+    private var seekCommitTimer: Timer?
+    private var seekWatchTimer: Timer?
+    private var seekSpinning = false
+
+    private func nowMs() -> Int64 { Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000) }
+
+    private func showSeekTarget(_ t: Int64, len: Int64) {
+        if len > 0 { slider.doubleValue = Double(t) * 1000 / Double(len) }
+        timeLabel.stringValue = format(t)
+    }
+
+    private func armSeekCommit() {
+        seekCommitTimer?.invalidate()
+        let tm = Timer(timeInterval: Double(SeekCoalescer.windowMs) / 1000, repeats: false) { [weak self] _ in self?.commitSkip() }
+        RunLoop.main.add(tm, forMode: .common)
+        seekCommitTimer = tm
+    }
+
+    private func commitSkip() {
+        seekCommitTimer?.invalidate(); seekCommitTimer = nil
+        let t = seeker.commit()
+        if t >= 0 { userSetTime(t) }
+    }
+
+    /** o seek que segue para o VLC: regista o voo (barra retida, indicador, sem repetir o mesmo destino) */
+    private func userSetTime(_ ms: Int64) {
+        let now = nowMs(), from = Int64(player.time.intValue)
+        guard seeker.started(from: from, target: ms, now: now, playing: player.isPlaying) else { log("seek repetido ignorado: \(ms) ms"); return }
+        userSeekCount += 1
+        if probeOn { let pn = nowMs(); if probeFirstIssue < 0 { probeFirstIssue = pn }; probeLastIssue = pn }
+        player.time = VLCTime(int: Int32(truncatingIfNeeded: ms))
+        let dt = nowMs() - now
+        if dt >= 8 { log("seek: player.time demorou \(dt) ms na thread principal") }
+        log("seek: \(from) -> \(ms) ms")
+        // vigia curta enquanto o seek não chega: tira a retenção da barra e põe/tira o indicador de carregamento sem esperar pelo tick de 0,4 s
+        seekWatchTimer?.invalidate()
+        let w = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.seekWatch() }
+        RunLoop.main.add(w, forMode: .common)
+        seekWatchTimer = w
+    }
+
+    private func seekWatch() {
+        let now = nowMs()
+        if seeker.onTime(Int64(player.time.intValue), now: now) { seekLanded(); return }
+        if !seeker.flying { seekLanded(); return }
+        if seeker.spinnerWanted(now: now) && !seekSpinning { seekSpinning = true; spinner.isHidden = false }
+    }
+
+    private func seekLanded() {
+        seekWatchTimer?.invalidate(); seekWatchTimer = nil
+        if seekSpinning { seekSpinning = false; if !stallSpinnerOn { spinner.isHidden = true } }
+    }
+
     // ---------- só nos testes: medição do tempo entre o toque em «avançar/recuar» e o quadro novo ----------
     /** saltos pedidos ao VLC pelo utilizador (seta, botão, barra): a sonda conta quantos cada toque gerou */
     private var userSeekCount = 0
-
-    private func userSetTime(_ ms: Int64) {
-        userSeekCount += 1
-        if probeOn { let pn = Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000); if probeFirstIssue < 0 { probeFirstIssue = pn }; probeLastIssue = pn }
-        let c0 = DispatchTime.now().uptimeNanoseconds
-        player.time = VLCTime(int: Int32(truncatingIfNeeded: ms))
-        let dt = (DispatchTime.now().uptimeNanoseconds - c0) / 1_000_000
-        if dt >= 8 { log("seek: player.time demorou \(dt) ms na thread principal") }
-    }
 
     /** quadros mostrados pelo VLC desde o início da mídia (-1 se o VLCKit não dá): as estatísticas do VLCMedia, que o VLCKit expõe como `stats` (ou `statistics`) */
     private func displayedPictures() -> Int {
@@ -1179,20 +1239,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(10)) { poll() }
         }
         poll()
-    }
-
-    @objc private func rewind() { skip(-10000) }
-    @objc private func forward() { skip(10000) }
-
-    @objc private func sliderMoved() {
-        let len = Int64(player.media?.length.intValue ?? 0)
-        guard len > 0 else { return }
-        let target = Int64(slider.doubleValue / 1000 * Double(len))
-        timeLabel.stringValue = format(target)
-        seekTarget = (target, Date())
-        resume.cancel()
-        userSetTime(target)
-        showControls()
     }
 
     @objc private func toggleFullScreen() { window?.toggleFullScreen(nil) }
@@ -1467,7 +1513,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 log("retomar: seek \(resume.tries) para \(at) ms DESCARTADO (prova: o VLC não aceitou)")
             } else {
                 log("retomar: seek \(resume.tries) para \(at) ms (tempo atual \(t) ms)")
-                seekTarget = (at, Date())
                 player.time = VLCTime(int: Int32(truncatingIfNeeded: at))
             }
         case .landed: log("retomar: chegou ao ponto guardado (tempo \(t) ms)")
@@ -3524,7 +3569,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         hideTuned(force: true)
         countdown?.invalidate()
         countdown = nil
-        timer?.invalidate()
+        timer?.invalidate(); seekCommitTimer?.invalidate(); seekWatchTimer?.invalidate()
         timer = nil
         barTimer?.invalidate()
         barTimer = nil
