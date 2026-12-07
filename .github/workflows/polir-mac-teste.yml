@@ -83,28 +83,6 @@ jobs:
           sips -g pixelWidth mac/build/FramePlay.app/Contents/Resources/AppIcon.icns | sed 's/^/::notice::icns: /' || true
           iconutil -c iconset mac/build/FramePlay.app/Contents/Resources/AppIcon.icns -o /tmp/ic.iconset && sips -g pixelWidth /tmp/ic.iconset/icon_512x512@2x.png | sed 's/^/::notice::512@2x: /'
           mkdir -p ../res && cp /tmp/ic.iconset/icon_512x512@2x.png ../res/icon_512x512@2x-${{ matrix.variante }}.png
-      - name: Site de prova (HTTPS local no lugar de gabrielxyz404.github.io)
-        run: |
-          mkdir -p /tmp/fp-cert && cd /tmp/fp-cert
-          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout ca-key.pem -out ca.pem -subj "/CN=FramePlay prova CA" \
-            -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
-          openssl req -newkey rsa:2048 -nodes -keyout key.pem -out leaf.csr -subj "/CN=gabrielxyz404.github.io"
-          printf "subjectAltName=DNS:gabrielxyz404.github.io\nbasicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n" > ext.cnf
-          openssl x509 -req -in leaf.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -days 2 -out leaf.pem -extfile ext.cnf
-          cat leaf.pem ca.pem > cert.pem
-          sudo security authorizationdb write com.apple.trust-settings.admin allow || true
-          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ca.pem
-          security verify-cert -c leaf.pem -p ssl -s gabrielxyz404.github.io || true
-          printf "127.0.0.1 gabrielxyz404.github.io\n::1 gabrielxyz404.github.io\n" | sudo tee -a /etc/hosts
-          sudo dscacheutil -flushcache || true
-          echo 0 > /tmp/fp-delay
-          sudo nohup python3 "$GITHUB_WORKSPACE/ramo/.github/polir-mac-run/server.py" "$GITHUB_WORKSPACE/ramo" > /tmp/srv.log 2>&1 &
-          sleep 4
-          cat /tmp/srv.log; sudo lsof -iTCP:443 -sTCP:LISTEN || true
-          grep gabrielxyz404 /etc/hosts; dscacheutil -q host -a name gabrielxyz404.github.io || true
-          /usr/bin/curl -sSI https://gabrielxyz404.github.io/GABIFLIX/manifest.json 2>&1 | head -5 || true
-          /usr/bin/curl -sS -o /dev/null -w "ui: %{http_code}\n" https://gabrielxyz404.github.io/GABIFLIX/ui/ 2>&1 || true
-          /usr/bin/curl -sS -o /dev/null -w "FramePlay: %{http_code}\n" https://gabrielxyz404.github.io/FramePlay/manifest.json 2>&1 || true
       - name: O app abre (como o mac.yml)
         run: |
           xattr -cr app/mac/build/FramePlay.app
@@ -114,16 +92,22 @@ jobs:
           if pgrep -x FramePlay >/dev/null; then echo "::notice::FramePlay abriu e continua aberto depois de 20 s"; screencapture -x res/abertura-${{ matrix.variante }}.png || true
           else echo "::error::FramePlay fechou sozinho"; exit 1; fi
           pkill -x FramePlay || true; sleep 2
-      - name: Medir o arranque (tela de abertura até sair)
+      - name: Medir o arranque (tela de abertura até sair; site real, com 80 ms de ida e volta simulados)
         run: |
+          touch /tmp/site.log
+          # latência simulada só durante a medição (dummynet): 40 ms em cada sentido para o porto 443
+          sudo dnctl pipe 1 config delay 40
+          printf "dummynet out proto tcp from any to any port 443 pipe 1\ndummynet in proto tcp from any port 443 to any pipe 1\n" | sudo pfctl -f - 2>&1 | tail -2
+          sudo pfctl -e 2>&1 | tail -1
+          ping -c 3 gabrielxyz404.github.io | tail -2 | sed 's/^/::notice::ping: /'
           python3 ramo/.github/polir-mac-run/medir.py "$PWD/app/mac/build/FramePlay.app" ${{ matrix.variante }} 5 | tee res/arranque-${{ matrix.variante }}.txt
           sed 's/^/::notice::/' res/arranque-${{ matrix.variante }}.txt
           cp /tmp/medidas-${{ matrix.variante }}.json res/
+          sudo pfctl -d 2>&1 | tail -1; sudo dnctl -q flush
       - name: Rota e Esc no site (janela do Mac)
         run: |
           APP=app/mac/build/FramePlay.app/Contents/MacOS/FramePlay
           web() { echo "$1" > /tmp/gf-web; sleep "${2:-2}"; }
-          echo 0 > /tmp/fp-delay
           defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
           $APP --gf-test-web > res/web-${{ matrix.variante }}.log 2>&1 &
           sleep 20

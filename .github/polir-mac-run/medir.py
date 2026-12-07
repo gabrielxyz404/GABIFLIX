@@ -24,8 +24,7 @@ def once():
     subprocess.run(["pkill", "-x", "FramePlay"]); p.wait(); time.sleep(1.5)
     return (None if r is None else round((r - t0) * 1000)), reqs
 out = {"label": label, "bundle": bid, "cenarios": {}}
-for delay in (0, 1000):
-    open("/tmp/fp-delay", "w").write(str(delay))
+for delay in (80,):
     for mode in ("frio", "quente"):
         vals = []; last = []
         for i in range(n):
