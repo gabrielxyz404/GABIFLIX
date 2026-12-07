@@ -140,7 +140,7 @@ jobs:
       - name: Emulador de TV (tentativa 1)
         id: p1
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 32
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -156,7 +156,7 @@ jobs:
         id: p2
         continue-on-error: true
         if: steps.p1.outcome == 'failure'
-        timeout-minutes: 40
+        timeout-minutes: 32
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -172,7 +172,7 @@ jobs:
         id: p3
         continue-on-error: false
         if: steps.p2.outcome == 'failure'
-        timeout-minutes: 40
+        timeout-minutes: 32
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
