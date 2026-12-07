@@ -36,6 +36,8 @@ public class TvHomeActivity extends TvBase {
     private RecyclerView list;
     private ImageView heroImg;
     private TextView heroTag, heroTitle, heroText;
+    private LinearLayout heroTagRow;
+    private ImageView heroTagLogo;
     private int lastFocused = 0;          // serviço selecionado por último (o foco volta a ele depois dos ícones do topo)
     private Runnable heroImageTask;
     private String heroImageUrl = "";
@@ -223,6 +225,16 @@ public class TvHomeActivity extends TvBase {
         heroTag = Ui.text(this, "", 11, true, 0xFFFF4D55);
         outfit(heroTag, 600);
         heroTag.setLetterSpacing(0.12f);
+        // «EM ALTA NO» + logótipo do serviço (sem logótipo, o texto de sempre); a linha tem sempre a mesma altura
+        heroTagRow = new LinearLayout(this);
+        heroTagRow.setOrientation(LinearLayout.HORIZONTAL);
+        heroTagRow.setGravity(Gravity.CENTER_VERTICAL);
+        heroTagRow.setMinimumHeight(Ui.dp(this, 22));
+        heroTagRow.addView(heroTag);
+        heroTagLogo = new ImageView(this);
+        heroTagLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        heroTagLogo.setVisibility(View.GONE);
+        heroTagRow.addView(heroTagLogo, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 16)));
         heroTitle = Ui.text(this, "", 32, true, Ui.TEXT);
         outfit(heroTitle, 700);
         heroTitle.setMaxLines(2);
@@ -232,7 +244,7 @@ public class TvHomeActivity extends TvBase {
         heroText.setMaxLines(2);
         heroText.setEllipsize(TextUtils.TruncateAt.END);
         heroText.setLineSpacing(0, 1.25f);
-        info.addView(heroTag);
+        info.addView(heroTagRow);
         info.addView(Ui.space(this, 1, 8));
         info.addView(heroTitle);
         info.addView(Ui.space(this, 1, 10));
@@ -390,7 +402,21 @@ public class TvHomeActivity extends TvBase {
         int[] look = look(s.id);
         Feature f = features.get(s.id);
         boolean cine = s.id.equals("cinemateca");
-        heroTag.setText("EM ALTA " + (ART.containsKey(s.id) ? ART.get(s.id) : "NO") + " " + s.name.toUpperCase());
+        String art = ART.containsKey(s.id) ? ART.get(s.id) : "NO";
+        android.graphics.Bitmap tagLogo = ServiceLogos.bitmap(this, s.id);
+        if (tagLogo != null) {
+            float a = ServiceLogos.aspect(tagLogo);
+            int h = a < 1.2f ? 22 : 16;   // desenhos altos um pouco maiores, os largos mais baixos
+            LinearLayout.LayoutParams ll = (LinearLayout.LayoutParams) heroTagLogo.getLayoutParams();
+            ll.height = Ui.dp(this, h); ll.width = Math.round(Ui.dp(this, h) * a); ll.leftMargin = Ui.dp(this, 8);
+            heroTagLogo.setImageBitmap(tagLogo); heroTagLogo.setVisibility(View.VISIBLE);
+            heroTag.setText("EM ALTA " + art);
+            heroTag.setContentDescription("EM ALTA " + art + " " + s.name.toUpperCase());
+        } else {
+            heroTagLogo.setVisibility(View.GONE);
+            heroTag.setText("EM ALTA " + art + " " + s.name.toUpperCase());
+            heroTag.setContentDescription(null);
+        }
         heroTag.setTextColor(look[0]);
         if (f != null && !f.title.isEmpty()) {
             heroTitle.setText(f.title);
@@ -759,8 +785,8 @@ public class TvHomeActivity extends TvBase {
     private final class Cards extends RecyclerView.Adapter<Cards.CH> {
         final class CH extends RecyclerView.ViewHolder {
             final TextView name;
-            final GradientDrawable fill;
-            CH(View v, TextView name, GradientDrawable fill) { super(v); this.name = name; this.fill = fill; }
+            final ImageView logo;
+            CH(View v, TextView name, ImageView logo) { super(v); this.name = name; this.logo = logo; }
         }
 
         @NonNull @Override
@@ -770,10 +796,6 @@ public class TvHomeActivity extends TvBase {
             RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(Ui.dp(c, 86), Ui.dp(c, 84));
             lp.setMargins(Ui.dp(c, 5), Ui.dp(c, 12), Ui.dp(c, 5), Ui.dp(c, 12)); // espaço para o cartão crescer sem ser cortado
             f.setLayoutParams(lp);
-            GradientDrawable fill = new GradientDrawable();
-            fill.setCornerRadius(Ui.dp(c, 12));
-            f.setBackground(fill);
-            f.setForeground(Ui.focusRing(c, 12));
             f.setFocusable(true);
             f.setClickable(true);
             TextView name = Ui.text(c, "", 13, true, Ui.TEXT);
@@ -783,7 +805,12 @@ public class TvHomeActivity extends TvBase {
             name.setEllipsize(TextUtils.TruncateAt.END);
             name.setPadding(Ui.dp(c, 4), 0, Ui.dp(c, 4), 0);
             f.addView(name, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
-            CH h = new CH(f, name, fill);
+            // logótipo do serviço por cima do nome (o nome só aparece se não houver logótipo)
+            ImageView logo = new ImageView(c);
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setVisibility(View.GONE);
+            f.addView(logo, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            CH h = new CH(f, name, logo);
             // selecionado: cresce (só escala, sem refazer o desenho) e o destaque de cima muda para o serviço
             f.setOnFocusChangeListener((v, has) -> {
                 float sc = has ? 1.2f : 1f;
@@ -812,10 +839,21 @@ public class TvHomeActivity extends TvBase {
             Services.Service s = Services.ALL.get(position);
             int[] look = look(s.id);
             Context c = h.itemView.getContext();
-            h.fill.setColor(look[1]);
-            h.fill.setStroke(Ui.dp(c, 1), (look[0] & 0x00FFFFFF) | 0x4D000000);
+            // mosaico de vidro (22 % de canto, como na web) com aro de foco branco e halo na cor da marca
+            int brand = Ui.parseColor(s.color, look[0]);
+            h.itemView.setBackground(Ui.glassTile(c, 19, brand));
+            ((FrameLayout) h.itemView).setForeground(Ui.focusRingGlow(c, 19, brand));
             h.name.setText(s.name);
             h.name.setTextColor(look[0]);
+            android.graphics.Bitmap lb = ServiceLogos.bitmap(c, s.id);
+            if (lb != null) {
+                int[] pad = ServiceLogos.padDp(ServiceLogos.aspect(lb));
+                h.logo.setPadding(Ui.dp(c, pad[0]), Ui.dp(c, pad[1]), Ui.dp(c, pad[0]), Ui.dp(c, pad[1]));
+                h.logo.setImageBitmap(lb);
+                h.logo.setVisibility(View.VISIBLE); h.name.setVisibility(View.GONE);
+            } else {
+                h.logo.setVisibility(View.GONE); h.name.setVisibility(View.VISIBLE);
+            }
             h.itemView.setContentDescription(s.name);
             float sc = h.itemView.hasFocus() ? 1.2f : 1f;
             h.itemView.setScaleX(sc);
