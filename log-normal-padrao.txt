@@ -1,0 +1,190 @@
+         1796679530.761  3163  3163 I GFPERF  : player +63 ms: libvlc vai ser criado
+         1796679530.773  3163  3211 I GabiFlixPlayer: hash=3a6e9012c0d85378 tamanho=790325496 arquivo=film.mkv
+         1796679530.773  3163  3211 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796679530.774  3163  3211 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796679530.816  3163  3163 I GFPERF  : player +118 ms: libvlc pronto
+         1796679530.817  3163  3163 E VLC     : [e7fc4050/c5b] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796679530.822  3163  3163 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796679530.822  3163  3163 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796679530.878  3163  3211 I GabiFlixPlayer: sem referência embutida: o arquivo não tem faixas de legenda
+         1796679530.878  3163  3211 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796679530.896  3163  3211 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796679530.896  3163  3211 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796679530.896  3163  3211 I GabiFlixPlayer:   alinhadas: 0
+         1796679531.142  3163  3217 E VLC     : [e7fc4050/c91] libvlc audio output: too low audio sample frequency (0)
+         1796679531.142  3163  3217 E VLC     : [ed70a5a0/c91] libvlc decoder: failed to create audio output
+         1796679531.156  3163  3227 E VLC     : [e7fc4050/c9b] libvlc audio output: module not functional
+         1796679531.156  3163  3227 E VLC     : [ed70a5a0/c9b] libvlc decoder: failed to create audio output
+         1796679531.177  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 1 not implemented
+         1796679531.272  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 0 not implemented
+         1796679531.272  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 0 not implemented
+         1796679531.397  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 1 not implemented
+         1796679532.019  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 1 not implemented
+         1796679532.049  3163  3163 I GabiFlixPlayer: cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+         1796679532.063  3163  3163 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796679532.071  3163  3163 I GabiFlixPlayer: cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+         1796679532.071  3163  3163 I GabiFlixPlayer: cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+         1796679532.071  3163  3163 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796679532.071  3163  3163 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+         1796679532.169  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 1 not implemented
+         1796679532.174  3163  3163 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+         1796679532.273  3163  3230 E VLC     : [eda7e7d0/c9e] libvlc window: request 3 not implemented
+         1796679533.179  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=172MB java=7/512MB nativo=152MB livre=1003MB limiar=144MB poucaMemoria=false
+         1796679533.561  3163  3163 I GabiFlixPlayer: legenda PT embutida: não há
+         1796679533.562  3163  3163 I GabiFlixPlayer: ranking das legendas:
+         1796679533.562  3163  3163 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=720000ms
+         1796679533.562  3163  3163 I GabiFlixPlayer:   #0 fim=705471ms hash=false corrigida=false nota=0.0568
+         1796679533.563  3163  3163 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796679533.563  3163  3163 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796679533.912  3163  3163 I GabiFlixPlayer: legenda do app: ligada
+         1796679534.110  2097  3078 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796679534.110  2097  3078 E libc    : Access denied finding property "service.adb.tls.port"
+         1796679534.263  3163  3163 I GabiFlixPlayer: AUDIOSYNC legenda ativa: 6e9012c0d85378|http://10.0.2.2:8000/film.srt#raw (nova nesta sessão)
+         1796679534.263  3163  3163 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=6e9012c0d85378|http://10.0.2.2:8000/film.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+         1796679534.410  3163  3247 I GabiFlixPlayer: legenda do app: 66 falas da faixa ativa (lidas em segundo plano em 425 ms)
+         1796679535.098  3163  3163 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:3a6e9012c0d85378|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796679536.263  3163  3163 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=início legenda=6e9012c0d85378|http://10.0.2.2:8000/film.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+         1796679536.264  3163  3163 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.94 carregando=0 quadros_perdidos=68
+         1796679536.264  3163  3163 I GabiFlixPlayer: AUDIOSYNC começando: posição 4 s, duração 720 s, atraso atual 0 ms, faixa de áudio 1
+         1796679538.367  2097  2120 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796679538.367  2097  2120 E libc    : Access denied finding property "service.adb.tls.port"
+         1796679539.339  3268  3288 E VLC     : [e7fc0cc0/cd8] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796679544.107  3268  3327 E VLC     : [ed8c4780/cff] libvlc mux: cannot add this stream
+         1796679544.107  3268  3327 E VLC     : [ed70bd40/cff] libvlc decoder: cannot create packetizer output (h264)
+         1796679544.797  3268  3295 E VLC     : [ed70bd40/cdf] libvlc decoder: buffer deadlock prevented
+         1796679544.991  3268  3329 E VLC     : [ed8c4780/d01] libvlc mux: cannot add this stream
+         1796679544.991  3268  3329 E VLC     : [ed70d780/d01] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796679549.237  3163  3163 I GabiFlixPlayer: legenda do app: tempo 17908 ms, atraso 0 ms, est 17908 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796679553.539  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=171MB java=9/512MB nativo=167MB livre=998MB limiar=144MB poucaMemoria=false
+         1796679554.550  3163  3163 I GabiFlixPlayer: legenda do app: tempo 23033 ms, atraso 0 ms, est 23171 ms -> (nada)
+         1796679559.756  3163  3163 I GabiFlixPlayer: legenda do app: tempo 28229 ms, atraso 0 ms, est 28433 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796679565.409  3163  3163 I GabiFlixPlayer: legenda do app: tempo 33892 ms, atraso 0 ms, est 34017 ms -> (nada)
+         1796679570.326  3163  3163 I GabiFlixPlayer: legenda do app: tempo 38831 ms, atraso 0 ms, est 38933 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796679573.862  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=173MB java=9/512MB nativo=168MB livre=1014MB limiar=144MB poucaMemoria=false
+         1796679574.963  3163  3163 I GabiFlixPlayer: legenda do app: tempo 43557 ms, atraso 0 ms, est 43557 ms -> (nada)
+         1796679580.747  3163  3163 I GabiFlixPlayer: legenda do app: tempo 49281 ms, atraso 0 ms, est 49413 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796679583.008  2097  2122 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796679583.008  2097  2122 E libc    : Access denied finding property "service.adb.tls.port"
+         1796679585.931  3163  3163 I GabiFlixPlayer: legenda do app: tempo 54437 ms, atraso 0 ms, est 54551 ms -> (nada)
+         1796679586.264  1148  1927 E libc    : Access denied finding property "ro.vendor.opa.device_model_id"
+         1796679591.223  3163  3163 I GabiFlixPlayer: legenda do app: tempo 59876 ms, atraso 0 ms, est 59876 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796679594.131  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=174MB java=10/512MB nativo=169MB livre=995MB limiar=144MB poucaMemoria=false
+         1796679596.881  3163  3163 I GabiFlixPlayer: legenda do app: tempo 65385 ms, atraso 0 ms, est 65517 ms -> (nada)
+         1796679601.733  3163  3163 I GabiFlixPlayer: legenda do app: tempo 70363 ms, atraso 0 ms, est 70363 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.Linux.write(Linux.java:293)
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679602.841  2190  2332 W xli     : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796679606.982  3163  3163 I GabiFlixPlayer: legenda do app: tempo 75617 ms, atraso 0 ms, est 75617 ms -> (nada)
+         1796679612.188  3163  3163 I GabiFlixPlayer: legenda do app: tempo 80863 ms, atraso 0 ms, est 80863 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796679614.469  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=175MB java=11/512MB nativo=170MB livre=998MB limiar=144MB poucaMemoria=false
+         1796679617.547  3163  3163 I GabiFlixPlayer: legenda do app: tempo 86031 ms, atraso 0 ms, est 86227 ms -> (nada)
+         1796679622.786  3163  3163 I GabiFlixPlayer: legenda do app: tempo 91436 ms, atraso 0 ms, est 91436 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796679623.988  3163  3266 I GabiFlixPlayer: AUDIOSYNC captura 55 s +90 s: 90.08 s de PCM em 86.42 s (fim) excesso_ms=80 leitura=102 MB
+         1796679628.340  3163  3163 I GabiFlixPlayer: legenda do app: tempo 96868 ms, atraso 0 ms, est 96968 ms -> (nada)
+         1796679633.259  3163  3163 I GabiFlixPlayer: legenda do app: tempo 101797 ms, atraso 0 ms, est 101916 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796679634.853  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=185MB java=20/512MB nativo=171MB livre=979MB limiar=144MB poucaMemoria=false
+         1796679637.541  3268  3890 E VLC     : [ed8c5860/f32] libvlc mux: cannot add this stream
+         1796679637.541  3268  3890 E VLC     : [ed706160/f32] libvlc decoder: cannot create packetizer output (h264)
+         1796679638.076  3163  3163 I GabiFlixPlayer: legenda do app: tempo 106530 ms, atraso 0 ms, est 106661 ms -> (nada)
+         1796679638.140  3268  3856 E VLC     : [ed706160/f10] libvlc decoder: buffer deadlock prevented
+         1796679638.436  3268  3892 E VLC     : [ed8c5860/f34] libvlc mux: cannot add this stream
+         1796679638.436  3268  3892 E VLC     : [ed701540/f34] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796679643.773  3163  3163 I GabiFlixPlayer: legenda do app: tempo 112260 ms, atraso 0 ms, est 112377 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796679649.024  3163  3163 I GabiFlixPlayer: legenda do app: tempo 117707 ms, atraso 0 ms, est 117707 ms -> (nada)
+         1796679654.242  3163  3163 I GabiFlixPlayer: legenda do app: tempo 122885 ms, atraso 0 ms, est 122885 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796679655.101  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=186MB java=21/512MB nativo=172MB livre=1024MB limiar=144MB poucaMemoria=false
+         1796679659.918  3163  3163 I GabiFlixPlayer: legenda do app: tempo 128517 ms, atraso 0 ms, est 128517 ms -> (nada)
+         1796679664.718  3163  3163 I GabiFlixPlayer: legenda do app: tempo 133391 ms, atraso 0 ms, est 133391 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796679669.915  3163  3163 I GabiFlixPlayer: legenda do app: tempo 138404 ms, atraso 0 ms, est 138505 ms -> (nada)
+         1796679675.351  3163  3163 I GabiFlixPlayer: legenda do app: tempo 143812 ms, atraso 0 ms, est 143912 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796679675.657  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=187MB java=21/512MB nativo=174MB livre=1022MB limiar=144MB poucaMemoria=false
+         1796679675.893  2097  2233 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796679675.893  2097  2233 E libc    : Access denied finding property "service.adb.tls.port"
+         1796679680.482  3163  3163 I GabiFlixPlayer: legenda do app: tempo 148990 ms, atraso 0 ms, est 149138 ms -> (nada)
+         1796679685.991  3163  3163 I GabiFlixPlayer: legenda do app: tempo 154468 ms, atraso 0 ms, est 154468 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796679691.325  3163  3163 I GabiFlixPlayer: legenda do app: tempo 159905 ms, atraso 0 ms, est 160006 ms -> (nada)
+         1796679696.012  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=188MB java=22/512MB nativo=174MB livre=1015MB limiar=144MB poucaMemoria=false
+         1796679696.293  3163  3163 I GabiFlixPlayer: legenda do app: tempo 164836 ms, atraso 0 ms, est 164937 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796679700.951  3163  3163 I GabiFlixPlayer: legenda do app: tempo 169572 ms, atraso 0 ms, est 169572 ms -> (nada)
+         1796679706.803  3163  3163 I GabiFlixPlayer: legenda do app: tempo 175396 ms, atraso 0 ms, est 175396 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796679711.961  3163  3163 I GabiFlixPlayer: legenda do app: tempo 180612 ms, atraso 0 ms, est 180612 ms -> (nada)
+         1796679716.413  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=190MB java=23/512MB nativo=175MB livre=980MB limiar=144MB poucaMemoria=false
+         1796679717.324  3163  3163 I GabiFlixPlayer: legenda do app: tempo 185791 ms, atraso 0 ms, est 185921 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796679722.921  3163  3163 I GabiFlixPlayer: legenda do app: tempo 191588 ms, atraso 0 ms, est 191588 ms -> (nada)
+         1796679726.685  3163  3266 I GabiFlixPlayer: AUDIOSYNC captura 310 s +90 s: 90.08 s de PCM em 102.62 s (fim) excesso_ms=80 leitura=107 MB
+         1796679727.789  3163  3163 I GabiFlixPlayer: legenda do app: tempo 196292 ms, atraso 0 ms, est 196392 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796679732.847  3163  3163 I GabiFlixPlayer: legenda do app: tempo 201479 ms, atraso 0 ms, est 201479 ms -> (nada)
+         1796679734.595  3268  4727 E VLC     : [ed8c2200/1277] libvlc mux: cannot add this stream
+         1796679734.595  3268  4727 E VLC     : [ed7095e0/1277] libvlc decoder: cannot create packetizer output (h264)
+         1796679735.045  3268  4711 E VLC     : [ed7095e0/1267] libvlc decoder: buffer deadlock prevented
+         1796679735.049  3268  4729 E VLC     : [ed8c2200/1279] libvlc mux: cannot add this stream
+         1796679735.049  3268  4729 E VLC     : [ed709b20/1279] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796679736.905  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=184MB java=13/512MB nativo=176MB livre=1007MB limiar=144MB poucaMemoria=false
+         1796679738.265  3163  3163 I GabiFlixPlayer: legenda do app: tempo 206697 ms, atraso 0 ms, est 206902 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796679743.517  3163  3163 I GabiFlixPlayer: legenda do app: tempo 212196 ms, atraso 0 ms, est 212196 ms -> (nada)
+         1796679748.706  3163  3163 I GabiFlixPlayer: legenda do app: tempo 217352 ms, atraso 0 ms, est 217352 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796679754.343  3163  3163 I GabiFlixPlayer: legenda do app: tempo 222820 ms, atraso 0 ms, est 222925 ms -> (nada)
+         1796679757.068  4166  4208 D StrictMode: 	at libcore.io.IoTracker.trackIo(IoTracker.java:35)
+         1796679757.068  4166  4208 D StrictMode: 	at libcore.io.IoTracker.trackIo(IoTracker.java:45)
+         1796679757.168  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=185MB java=13/512MB nativo=177MB livre=999MB limiar=144MB poucaMemoria=false
+         1796679759.295  3163  3163 I GabiFlixPlayer: legenda do app: tempo 227781 ms, atraso 0 ms, est 227885 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796679763.970  3163  3163 I GabiFlixPlayer: legenda do app: tempo 232447 ms, atraso 0 ms, est 232566 ms -> (nada)
+         1796679769.796  3163  3163 I GabiFlixPlayer: legenda do app: tempo 238383 ms, atraso 0 ms, est 238383 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796679774.862  3163  3163 I GabiFlixPlayer: legenda do app: tempo 243363 ms, atraso 0 ms, est 243468 ms -> (nada)
+         1796679777.368  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=186MB java=14/512MB nativo=178MB livre=1024MB limiar=144MB poucaMemoria=false
+         1796679777.536  3163  3266 I GabiFlixPlayer: AUDIOSYNC captura 600 s +90 s: 72.67 s de PCM em 50.84 s (tempo esgotado) excesso_ms=-17328 leitura=87 MB
+         1796679780.283  3163  3163 I GabiFlixPlayer: legenda do app: tempo 248816 ms, atraso 0 ms, est 248917 ms -> "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem."
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679781.933  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679781.946  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679782.856  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796679782.928  4166  4208 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796679785.743  3163  3163 I GabiFlixPlayer: legenda do app: tempo 254308 ms, atraso 0 ms, est 254408 ms -> (nada)
+         1796679790.831  3163  3163 I GabiFlixPlayer: legenda do app: tempo 259518 ms, atraso 0 ms, est 259518 ms -> "Isso são coisas que você tem que saber, porque nós não temos tempo."
+         1796679795.893  3163  3163 I GabiFlixPlayer: legenda do app: tempo 264484 ms, atraso 0 ms, est 264484 ms -> (nada)
+         1796679797.840  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=186MB java=11/512MB nativo=179MB livre=1010MB limiar=144MB poucaMemoria=false
+         1796679798.309  3163  3265 I GabiFlixPlayer: AUDIOSYNC análise v2: planeadas=3 falhadas=1 resoluções=1 etapa1_aceite=false prazo=false janelas=2
+         1796679798.320  3163  3163 I GabiFlixPlayer: AUDIOSYNC t_play_ms=266250 origem=audio
+         1796679798.321  3163  3163 I GabiFlixPlayer: AUDIOSYNC resultado: recusada z=3.4 janelas=2/2 (z baixo; pico ambíguo;) | vad=silero janelas=2 captura=261435 ms vad=88804 ms (cpu 34) solve=0 ms (cpu 0) cpu_thread=535 ms total=262043 ms leitura_estimada=0 MB leitura_real=297 MB pss=177->186 MB java=8->11 MB
+         1796679798.321  3163  3163 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=257 paradas=0 razão_mínima=0.75 carregando=0 quadros_perdidos=2135
+         1796679798.322  3163  3163 I GabiFlixPlayer: AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+         1796679798.357  3163  3163 I GabiFlixPlayer: AUDIOSYNC GATILHO motivo=sem-confiança legenda=6e9012c0d85378|http://10.0.2.2:8000/film.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+         1796679800.369  3268  3268 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+         1796679801.315  3163  3163 I GabiFlixPlayer: legenda do app: tempo 269924 ms, atraso 0 ms, est 269924 ms -> "Não, você não está entendendo isso, eu já disse que não vai dar."
+         1796679806.445  3163  3163 I GabiFlixPlayer: legenda do app: tempo 274909 ms, atraso 0 ms, est 275110 ms -> (nada)
+         1796679811.758  3163  3163 I GabiFlixPlayer: legenda do app: tempo 280196 ms, atraso 0 ms, est 280397 ms -> "Então porque você está aqui? Eu estou com muito medo, tá bem?"
+         1796679817.301  3163  3163 I GabiFlixPlayer: legenda do app: tempo 285928 ms, atraso 0 ms, est 285928 ms -> (nada)
+         1796679818.175  3163  3163 I GabiFlixPlayer: AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/app-1](baixada); ] cand=true | pss=195MB java=12/512MB nativo=181MB livre=990MB limiar=144MB poucaMemoria=false
+         1796679822.280  3163  3163 I GabiFlixPlayer: legenda do app: tempo 290780 ms, atraso 0 ms, est 290898 ms -> "Obrigado, mas isso não é tudo, ele também tem uma filha."
+         1796679826.949  3163  3163 I GabiFlixPlayer: legenda do app: tempo 295428 ms, atraso 0 ms, est 295629 ms -> (nada)
+         1796679828.291  2097  2234 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796679828.291  2097  2234 E libc    : Access denied finding property "service.adb.tls.port"
+         1796679832.865  3163  3163 I GabiFlixPlayer: legenda do app: tempo 301455 ms, atraso 0 ms, est 301455 ms -> "Nós já fomos até lá, meu amigo, e foi muito bem, sim."
+         1796679837.934  3163  3163 I GabiFlixPlayer: legenda do app: tempo 306489 ms, atraso 0 ms, est 306489 ms -> (nada)
