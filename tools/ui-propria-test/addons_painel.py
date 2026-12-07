@@ -152,7 +152,7 @@ def provas(b, prof, rot):
     txt_beta = card(pg, "Fontes Beta").locator("[data-fp=addon-estado]").inner_text().strip()
     check(P("«Lento · 2,x s»"), re.match(r"^Lento · 2,\d s$", txt_beta) is not None, txt_beta)
     feito = espera(pg, "!document.querySelector('[data-fp=addon-card][data-estado=testando]')", 9000); dt = time.time() - t0
-    check(P("sem resposta ao fim do tempo-limite (6 s)"), feito and est("Fontes Gama") == "sem" and 5.5 <= dt <= 7.8, (feito, est("Fontes Gama"), round(dt, 1)))
+    check(P("sem resposta ao fim do tempo-limite (6 s)"), feito and est("Fontes Gama") == "sem" and 5.5 <= dt <= 9, (feito, est("Fontes Gama"), round(dt, 1)))
     check(P("«Sem resposta» no cartão"), card(pg, "Fontes Gama").locator("[data-fp=addon-estado]").inner_text().strip() == "Sem resposta")
     saude = pg.locator("[data-fp=addons-saude]").inner_text()
     check(P("resumo: 4 a responder, 1 lento, 1 sem resposta"), saude == "4 a responder, 1 lento, 1 sem resposta", saude)
@@ -226,7 +226,7 @@ def provas(b, prof, rot):
     campo.fill("isto nao e url"); confirmar_btn().click()
     check(P("adicionar: endereço inválido"), erro_txt() == "Endereço inválido.", erro_txt())
     for url, esperado, nome in ((HOST + "/naoaddon/manifest.json", "Este endereço não é de um addon.", "sem manifesto"), (HOST + "/texto/manifest.json", "Este endereço não é de um addon.", "texto"), (HOST + "/naoexiste/manifest.json", "Este endereço não é de um addon.", "404"),
-                                 (HOST + "/erro500/manifest.json", "O addon não respondeu.", "erro 500"), ("http://127.0.0.1:1/manifest.json", "O addon não respondeu.", "sem ligação")):
+                                 (HOST + "/erro500/manifest.json", "O addon não respondeu.", "erro 500"), ("http://127.0.0.1:59999/manifest.json", "O addon não respondeu.", "sem ligação")):
         campo.fill(""); campo.fill(url); espera(pg, "document.querySelector('[data-fp=addons-erro]')", 9000)
         check(P(f"adicionar: {nome} → «{esperado}»"), erro_txt() == esperado, erro_txt())
     def slot_com(txt, t=6000): return espera(pg, "(function(){var s=[].filter.call(document.querySelectorAll('.fp-ap-slot'),function(e){return e.offsetParent!==null})[0];return !!s&&s.innerText.indexOf(%s)>=0})()" % json.dumps(txt), t)

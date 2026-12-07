@@ -19,7 +19,7 @@ def medir(b, base, novo, prof, rot, rounds=3):
         cdp = ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
         pg.add_init_script("window.__sel=%s;window.__btn=%s" % (json.dumps(sel), json.dumps(btn)))
         t0 = time.time(); pg.goto(base + "/ui/index.html#/addons"); pg.wait_for_selector(sel, timeout=20000); t1 = (time.time() - t0) * 1000
-        pg.wait_for_timeout(1500); m = pg.evaluate(JS); m.update(primeiro_cartao_ms=round(t1), cls=round(pg.evaluate("window.__cls"), 5), tarefas_longas_ms=round(pg.evaluate("window.__lt")), erros=len(errs))
+        pg.wait_for_timeout(1500); m = pg.evaluate(JS); m.update(primeiro_cartao_ms=round(t1), cls=round(pg.evaluate("window.__cls"), 5), tarefas_longas_ms=round(pg.evaluate("window.__lt")), erros=len(errs), fontes_cls=pg.evaluate('window.__sh') if pg.evaluate('window.__cls') else [])
         if i == 0: pg.screenshot(path=os.path.join(OUT, f"{'depois' if novo else 'antes'}-{rot}.png"))
         outs.append(m); ctx.close()
     med = {k: (sorted(o[k] for o in outs)[len(outs) // 2]) for k in outs[0]}
