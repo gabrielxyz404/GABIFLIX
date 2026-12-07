@@ -1,0 +1,192 @@
+[
+ {
+  "nome": "webkit 1280: o cabeçalho do Início diz «Pesquisar» e o campo não se vê",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1280: «Pesquisar» não fica sublinhado ao passar o rato",
+  "ok": true,
+  "info": "{'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}"
+ },
+ {
+  "nome": "webkit 1280: nem durante o clique",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit 1280: ao clicar o texto desaparece e o campo (vazio, com foco) ocupa o sítio dele, sem sair do Início",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': '1', 'focus': 'fp-search-input', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1280: o texto escrito começa onde começava «Pesquisar» (esquerda 119.7 px, topo e altura iguais)",
+  "ok": true,
+  "info": "([119.7, 30, 108.2, 31], [119.7, 7, 448, 77])"
+ },
+ {
+  "nome": "webkit 1280: o título invisível continua a ocupar o mesmo sítio (sem salto de layout)",
+  "ok": true,
+  "info": "[119.7, 30, 108.2, 31]"
+ },
+ {
+  "nome": "webkit 1280: ao escrever «gigantes» aparecem os resultados da pesquisa normal (13), com o texto e o foco no campo",
+  "ok": true,
+  "info": "{'hash': '#/search?search=gigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'gigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 8}"
+ },
+ {
+  "nome": "webkit 1280: o campo não se mexeu ao passar para os resultados",
+  "ok": true,
+  "info": "([119.7, 7, 448, 77], [119.7, 7, 448, 77])"
+ },
+ {
+  "nome": "webkit 1280: nos resultados «Pesquisar» continua invisível e sem sublinhado",
+  "ok": true,
+  "info": "{'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}"
+ },
+ {
+  "nome": "webkit 1280: escrever no princípio mantém o cursor depois do que se escreveu",
+  "ok": true,
+  "info": "{'hash': '#/search?search=Xgigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'Xgigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 1}"
+ },
+ {
+  "nome": "webkit 1280: Esc volta a mostrar «Pesquisar» e ao Início, com o campo vazio",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1280: o título voltou ao mesmo sítio",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit 1280: campo vazio a perder o foco volta a «Pesquisar»",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': None, 'focus': '', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1280: o Voltar da app (gfBack) sai do campo e fica no Início",
+  "ok": true,
+  "info": "(True, {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0})"
+ },
+ {
+  "nome": "webkit 1280: Enter em «Pesquisar» (teclado) abre o campo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit 1280: CLS 0 no cabeçalho em todo o percurso (clique, escrever, resultados, Esc, Voltar)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit 1280: CLS total do percurso (0) só da troca de página, nunca do campo",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit 1280: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit 1440: o cabeçalho do Início diz «Pesquisar» e o campo não se vê",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1440: «Pesquisar» não fica sublinhado ao passar o rato",
+  "ok": true,
+  "info": "{'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}"
+ },
+ {
+  "nome": "webkit 1440: nem durante o clique",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit 1440: ao clicar o texto desaparece e o campo (vazio, com foco) ocupa o sítio dele, sem sair do Início",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': '1', 'focus': 'fp-search-input', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1440: o texto escrito começa onde começava «Pesquisar» (esquerda 119.7 px, topo e altura iguais)",
+  "ok": true,
+  "info": "([119.7, 30, 108.2, 31], [119.7, 7, 448, 77])"
+ },
+ {
+  "nome": "webkit 1440: o título invisível continua a ocupar o mesmo sítio (sem salto de layout)",
+  "ok": true,
+  "info": "[119.7, 30, 108.2, 31]"
+ },
+ {
+  "nome": "webkit 1440: ao escrever «gigantes» aparecem os resultados da pesquisa normal (13), com o texto e o foco no campo",
+  "ok": true,
+  "info": "{'hash': '#/search?search=gigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'gigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 8}"
+ },
+ {
+  "nome": "webkit 1440: o campo não se mexeu ao passar para os resultados",
+  "ok": true,
+  "info": "([119.7, 7, 448, 77], [119.7, 7, 448, 77])"
+ },
+ {
+  "nome": "webkit 1440: nos resultados «Pesquisar» continua invisível e sem sublinhado",
+  "ok": true,
+  "info": "{'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}"
+ },
+ {
+  "nome": "webkit 1440: escrever no princípio mantém o cursor depois do que se escreveu",
+  "ok": true,
+  "info": "{'hash': '#/search?search=Xgigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'Xgigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 1}"
+ },
+ {
+  "nome": "webkit 1440: Esc volta a mostrar «Pesquisar» e ao Início, com o campo vazio",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1440: o título voltou ao mesmo sítio",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit 1440: campo vazio a perder o foco volta a «Pesquisar»",
+  "ok": true,
+  "info": "{'hash': '#/', 'inline': None, 'focus': '', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}"
+ },
+ {
+  "nome": "webkit 1440: o Voltar da app (gfBack) sai do campo e fica no Início",
+  "ok": true,
+  "info": "(True, {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0})"
+ },
+ {
+  "nome": "webkit 1440: Enter em «Pesquisar» (teclado) abre o campo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit 1440: CLS 0 no cabeçalho em todo o percurso (clique, escrever, resultados, Esc, Voltar)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit 1440: CLS total do percurso (0) só da troca de página, nunca do campo",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit 1440: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit telemóvel 412: sem «Pesquisar» no cabeçalho nem campo no Início (nada muda)",
+  "ok": true,
+  "info": "([False, None, 'none'], [])"
+ },
+ {
+  "nome": "webkit navegador 1280: sem «Pesquisar» no cabeçalho nem campo no Início (nada muda)",
+  "ok": true,
+  "info": "([False, None, 'none'], [])"
+ }
+]
