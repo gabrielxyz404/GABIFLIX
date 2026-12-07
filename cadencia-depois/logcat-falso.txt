@@ -1,0 +1,31 @@
+12-07 18:09:16.528  6293  6293 I GabiFlixPlayer: teste: ação do usuário estado 0
+12-07 18:09:16.529  6293  6293 I GabiFlixPlayer: ESTADO tempo=22661 tocando=true fim=false spu=-1 audio=1 legenda=nada tela=Normal video=0 mem=8923k
+12-07 18:09:19.368  6410  6410 I GFLIFE  : PlayerActivity.onCreate recriada=false
+12-07 18:09:19.395  6410  6410 I GFPERF  : player +27 ms: libvlc vai ser criado
+12-07 18:09:19.410  6410  6410 I GFPERF  : player +43 ms: libvlc pronto
+12-07 18:09:19.412  6410  6410 I GFPERF  : player +44 ms: MediaPlayer pronto
+12-07 18:09:19.415  6410  6410 I GFPERF  : player +47 ms: play() chamado
+12-07 18:09:19.416  6410  6410 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-07 18:09:19.416  6410  6410 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-07 18:09:19.418  6410  6457 I GabiFlixPlayer: hash=a8580c61cf8d9035 tamanho=42289461 arquivo=teste.mkv
+12-07 18:09:19.418  6410  6457 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+12-07 18:09:19.418  6410  6457 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+12-07 18:09:19.471  6410  6457 I GabiFlixPlayer: sem referência embutida: o arquivo não tem faixas de legenda
+12-07 18:09:19.471  6410  6457 I GabiFlixPlayer: legendas PT válidas: 0 de 1; referências baixadas: 0
+12-07 18:09:19.471  6410  6457 I GabiFlixPlayer: alinhamento com 0 referência(s):
+12-07 18:09:19.471  6410  6457 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-07 18:09:19.471  6410  6457 I GabiFlixPlayer:   alinhadas: 0
+12-07 18:09:20.140  6410  6410 I GFPERF  : player +772 ms: evento Playing
+12-07 18:09:20.271  6410  6410 I GFPERF  : player +903 ms: primeiro quadro (Vout)
+12-07 18:09:20.271  6410  6410 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+12-07 18:09:20.424  6410  6410 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+12-07 18:09:20.434  6410  6410 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+12-07 18:09:20.446  6410  6410 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-07 18:09:20.447  6410  6410 I GabiFlixPlayer: cadência: filme 24 quadros/s, ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+12-07 18:09:20.447  6410  6410 I GabiFlixPlayer: cadência: pedido o modo 1920x1080 a 24 Hz (id 1001), em pausa até a TV mudar (máx. 3000 ms)
+12-07 18:09:21.449  6410  6410 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=false carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=93MB java=7/512MB nativo=93MB livre=1074MB limiar=144MB poucaMemoria=false
+12-07 18:09:21.643  6410  6410 I GabiFlixPlayer: legenda PT embutida: não há
+12-07 18:09:23.448  6410  6410 I GabiFlixPlayer: cadência: tempo-limite em 3001 ms, ecrã agora 1920x1080 a 60 Hz
+12-07 18:09:23.449  6410  6410 I GabiFlixPlayer: cadência: filme a continuar
+12-07 18:09:23.478  6410  6410 I GFPERF  : player +4111 ms: tempo a andar (196 ms)
+12-07 18:09:41.736  6410  6410 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=123MB java=7/512MB nativo=96MB livre=1043MB limiar=144MB poucaMemoria=false
