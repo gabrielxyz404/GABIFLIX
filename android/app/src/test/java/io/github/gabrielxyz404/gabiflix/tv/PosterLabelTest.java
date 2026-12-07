@@ -31,7 +31,7 @@ public class PosterLabelTest {
         assertEquals("Dark", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:2")));
         assertEquals("Dark", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:a:5")));
         assertEquals("Dark", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:2:")));
-        assertEquals("Dark", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:2:5:9")));
+        assertEquals("Dark\nT5 E9\nPróximo episódio", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:2:5:9")));   // prefixo com «:» (addons de anime): vale os dois últimos números
     }
 
     @Test public void codigoDoTitulo() throws Exception {
