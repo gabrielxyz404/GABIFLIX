@@ -103,4 +103,25 @@ public class ReleaseVersionTest {
         assertEquals("Versão 1.0 disponível.", ReleaseVersion.offerText("1.0", "2.6"));
         assertEquals("Versão 2.6 disponível.", ReleaseVersion.offerText("2.6", "1.0.110"));
     }
+
+    /**
+     * Cada aparelho só vê a SUA release: uma mudança só da TV publica só a release "tv" (build novo) e deixa a "android" como estava, e o
+     * telemóvel, que compara o build da release "android" com o seu, não tem nada para atualizar (e vice-versa).
+     */
+    @Test public void cadaAparelhoSoVeASuaRelease() {
+        String android = "Versão 2.6\n<!-- build 1.0.137 -->\n<!-- src " + "a".repeat(40) + " -->\nBaixe o FramePlay.apk";
+        String tvAntes = "Versão 2.6\n<!-- build 1.0.137 -->\n<!-- src " + "a".repeat(40) + " -->\nApp da TV";
+        String tvDepois = "Versão 2.6\n<!-- build 1.0.140 -->\n<!-- src " + "b".repeat(40) + " -->\nApp da TV";
+        long telemovelInstalado = 137, tvInstalada = 137;
+        // depois de uma publicação só da TV
+        assertTrue(ReleaseVersion.build("FramePlay para TV", tvDepois) > tvInstalada);                       // a TV avisa
+        assertTrue(ReleaseVersion.build("FramePlay para Android", android) <= telemovelInstalado);           // o telemóvel não
+        // o marcador src não atrapalha a leitura do build
+        assertEquals(137, ReleaseVersion.build("FramePlay para TV", tvAntes));
+        assertEquals("2.6", ReleaseVersion.marketing(tvDepois));
+        // as apps já instaladas (regex 1\.0\.(\d+) no primeiro 1.0.N do texto) leem o mesmo número
+        Matcher m = Pattern.compile("1\\.0\\.(\\d+)").matcher("FramePlay para TV " + tvDepois);
+        assertTrue(m.find());
+        assertEquals(140, Long.parseLong(m.group(1)));
+    }
 }
