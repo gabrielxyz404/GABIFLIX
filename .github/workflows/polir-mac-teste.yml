@@ -1,0 +1,164 @@
+name: Polir Mac teste (só em polir-mac-run-*, nunca publica)
+
+# Pacote 5 do polimento final: monta o FramePlay.app do Mac "antes" (main) e "depois" (este ramo) com a mesma montagem do mac.yml,
+# mede o arranque e o tamanho do zip, e prova o leitor (vídeo local) e o Esc. Não publica nada: sem release, sem push, permissões só de leitura.
+on:
+  push:
+    branches: ['polir-mac-run-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: polir-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ANTES: f894cdff
+
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [antes, depois]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ramo
+      - uses: actions/checkout@v4
+        if: matrix.variante == 'antes'
+        with:
+          ref: ${{ env.ANTES }}
+          path: app
+      - name: A app "depois" é o próprio ramo
+        if: matrix.variante == 'depois'
+        run: ln -s ramo app
+      - name: Testes do leitor da release (como o mac.yml)
+        if: matrix.variante == 'depois'
+        working-directory: app
+        run: |
+          ./mac/tests/updateparse/run.sh
+          ./mac/tests/recovery/run.sh
+          ./mac/tests/sanitizer/run.sh
+          python3 tools/versao/test_versao.py
+      - name: Instrumentar a saída da tela de abertura (só na cópia de CI)
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          p = "mac/Sources/main.swift"
+          s = open(p, encoding="utf-8").read()
+          a = "guard let ov = overlay else { return }\n        overlay = nil\n"
+          assert a in s
+          s = s.replace(a, a + '        try? String(format: "%.3f", Date().timeIntervalSince1970).write(toFile: "/tmp/fp-reveal", atomically: true, encoding: .utf8)\n', 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+          git diff --stat || true
+      - name: Montar o FramePlay.app (mesmo ambiente do mac.yml)
+        working-directory: app
+        env:
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_REQUIRE_ORT: "1"
+        run: |
+          set -o pipefail
+          v=$(python3 tools/versao/versao.py); echo "FRAMEPLAY_VERSION=$v" >> "$GITHUB_ENV"; export FRAMEPLAY_VERSION=$v
+          t0=$(date +%s)
+          ./mac/build.sh 2>&1 | tee ../build.log
+          echo "montagem: $(( $(date +%s) - t0 )) s"
+      - name: Tamanho do zip e do VLCKit
+        working-directory: app
+        run: |
+          grep -n -E "VLCKit (antes|depois)|Architectures|architecture|cortado" ../build.log | cut -c1-300 || true
+          z=out/FramePlay-Mac.zip
+          bytes=$(stat -f %z "$z")
+          echo "::notice::${{ matrix.variante }}: zip = $bytes bytes ($(( bytes / 1024 )) KB)"
+          echo "$bytes" > ../zip-bytes.txt
+          lipo -info mac/build/FramePlay.app/Contents/Frameworks/VLCKit.framework/VLCKit | sed 's/^/::notice::VLCKit no .app: /'
+          lipo -info mac/build/FramePlay.app/Contents/MacOS/FramePlay | sed 's/^/::notice::executável: /'
+          du -sk mac/build/FramePlay.app/Contents/Frameworks/VLCKit.framework | sed 's/^/::notice::VLCKit KB: /'
+          du -sk mac/build/FramePlay.app | sed 's/^/::notice::app KB: /'
+          codesign --verify --deep --strict mac/build/FramePlay.app && echo "::notice::assinatura ok"
+          sips -g pixelWidth mac/build/FramePlay.app/Contents/Resources/AppIcon.icns | sed 's/^/::notice::icns: /' || true
+          iconutil -c iconset mac/build/FramePlay.app/Contents/Resources/AppIcon.icns -o /tmp/ic.iconset && sips -g pixelWidth /tmp/ic.iconset/icon_512x512@2x.png | sed 's/^/::notice::512@2x: /'
+          mkdir -p ../res && cp /tmp/ic.iconset/icon_512x512@2x.png ../res/icon_512x512@2x-${{ matrix.variante }}.png
+      - name: Site de prova (HTTPS local no lugar de gabrielxyz404.github.io)
+        run: |
+          mkdir -p /tmp/fp-cert && cd /tmp/fp-cert
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout key.pem -out cert.pem -subj "/CN=gabrielxyz404.github.io" \
+            -addext "subjectAltName=DNS:gabrielxyz404.github.io" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,digitalSignature,keyCertSign" -addext "extendedKeyUsage=serverAuth"
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
+          echo "127.0.0.1 gabrielxyz404.github.io" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          echo 0 > /tmp/fp-delay
+          sudo nohup python3 "$GITHUB_WORKSPACE/ramo/.github/polir-mac-run/server.py" "$GITHUB_WORKSPACE/ramo" > /tmp/srv.log 2>&1 &
+          sleep 3
+          curl -sI https://gabrielxyz404.github.io/GABIFLIX/manifest.json | head -3
+          curl -s -o /dev/null -w "ui: %{http_code}\n" https://gabrielxyz404.github.io/GABIFLIX/ui/
+          curl -s -o /dev/null -w "FramePlay: %{http_code}\n" https://gabrielxyz404.github.io/FramePlay/manifest.json
+      - name: O app abre (como o mac.yml)
+        run: |
+          xattr -cr app/mac/build/FramePlay.app
+          defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
+          open -n app/mac/build/FramePlay.app
+          sleep 20
+          if pgrep -x FramePlay >/dev/null; then echo "::notice::FramePlay abriu e continua aberto depois de 20 s"; screencapture -x res/abertura-${{ matrix.variante }}.png || true
+          else echo "::error::FramePlay fechou sozinho"; exit 1; fi
+          pkill -x FramePlay || true; sleep 2
+      - name: Medir o arranque (tela de abertura até sair)
+        run: |
+          python3 ramo/.github/polir-mac-run/medir.py "$PWD/app/mac/build/FramePlay.app" ${{ matrix.variante }} 5 | tee res/arranque-${{ matrix.variante }}.txt
+          sed 's/^/::notice::/' res/arranque-${{ matrix.variante }}.txt
+          cp /tmp/medidas-${{ matrix.variante }}.json res/
+      - name: Rota e Esc no site (janela do Mac)
+        run: |
+          APP=app/mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          web() { echo "$1" > /tmp/gf-web; sleep "${2:-2}"; }
+          echo 0 > /tmp/fp-delay
+          defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
+          $APP --gf-test-web > res/web-${{ matrix.variante }}.log 2>&1 &
+          sleep 20
+          web "js location.href + ' | ' + document.documentElement.getAttribute('data-gf-app')"; cat /tmp/gf-web.out | sed 's/^/::notice::site: /'
+          screencapture -x res/site-${{ matrix.variante }}.png || true
+          web "js location.hash='#/settings'; 'ok'" 2; web "js location.hash"; cat /tmp/gf-web.out | sed 's/^/::notice::antes do Esc: /'
+          web "esc" 2; web "js location.hash"; cat /tmp/gf-web.out | sed 's/^/::notice::depois do Esc: /'
+          web "js Array.from(document.querySelectorAll('a,button')).map(function(e){return e.textContent.trim()}).filter(function(t){return /calend/i.test(t)}).length + ' ligações a Calendário no site'"; cat /tmp/gf-web.out | sed 's/^/::notice::/'
+          pkill -x FramePlay || true; sleep 2
+      - name: Menu sem Calendário
+        if: matrix.variante == 'depois'
+        run: |
+          strings app/mac/build/FramePlay.app/Contents/MacOS/FramePlay | grep -c "goCalendar" | sed 's/^/::notice::goCalendar no binário: /' || true
+          strings app/mac/build/FramePlay.app/Contents/MacOS/FramePlay | grep -c "setTrafficLightsAlpha" | sed 's/^/::notice::setTrafficLightsAlpha no binário: /' || true
+      - name: Vídeo local (reprodução) e Esc
+        if: matrix.variante == 'depois'
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          mkdir -p /tmp/srv && cd /tmp/srv
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x480:rate=25:duration=120" -f lavfi -i "sine=frequency=440:duration=120" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -shortest teste.mp4
+          nohup python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/srv8765.log 2>&1 &
+          sleep 2; cd "$GITHUB_WORKSPACE"
+          APP=app/mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          cmd() { echo "$1" > /tmp/gf-cmd; sleep 2.5; }
+          rm -f /tmp/frameplay-player.log
+          $APP --gf-test-play http://127.0.0.1:8765/teste.mp4 - > res/play.log 2>&1 &
+          sleep 30
+          cmd "stats"; sleep 3; cmd "stats"
+          screencapture -x res/player-a-tocar.png || true
+          cmd "key 53"; sleep 2
+          cmd "stats"
+          screencapture -x res/player-depois-do-esc.png || true
+          if pgrep -x FramePlay >/dev/null; then echo "::notice::o app continua aberto depois do Esc"; else echo "::error::o app fechou com o Esc"; fi
+          cp /tmp/frameplay-player.log res/player.log 2>/dev/null || true
+          grep -E "estado=|stats:|primeiro quadro|fech" res/player.log | cut -c1-260 | sed 's/^/::notice::/' | head -40
+          pkill -x FramePlay || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: polir-mac-${{ matrix.variante }}
+          path: |
+            res/
+            build.log
+            zip-bytes.txt
+            /tmp/srv.log
+          if-no-files-found: ignore
