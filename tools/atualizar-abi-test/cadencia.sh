@@ -30,7 +30,7 @@ abrir() {  # nome extras...   (os extras gf* só passam da TvHomeActivity ao pla
 estado() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd estado --es val 0 >/dev/null 2>&1; sleep 1; glog | grep "ESTADO tempo=" | tail -1; }
 fatal() { glog | grep -E "FATAL EXCEPTION" > $OUT/crash-$1.txt; [ -s $OUT/crash-$1.txt ] && ok $1-sem-crash NAO || ok $1-sem-crash SIM; }
 # o brilho máximo (0 a 1) de uma faixa do ecrã: 0 = preto
-brilho() { convert "$1" -crop 1300x160+600+0 +repage -format "%[fx:maxima]" info: 2>/dev/null || echo "?"; }
+brilho() { convert "$1" -alpha off -colorspace Gray -crop 1300x160+600+0 +repage -format "%[fx:maxima]" info: 2>/dev/null || echo "?"; }
 
 # 1) a abertura com a cadência DESLIGADA (gfMatchRate=0), 3 vezes: nenhuma linha "cadência:", o tempo até ao primeiro quadro (a main não tem o interruptor: igual)
 for i in 1 2 3; do
