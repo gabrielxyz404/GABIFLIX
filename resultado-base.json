@@ -1,0 +1,658 @@
+{
+ "rotulo": "base",
+ "inicio": {
+  "frio_ms": [
+   934,
+   913,
+   951
+  ],
+  "frio_mediana": 934,
+  "frio_pronto_ms": [
+   935,
+   922,
+   954
+  ],
+  "frio_pronto_mediana": 935,
+  "quente_ms": [
+   300,
+   386,
+   232
+  ],
+  "quente_mediana": 300,
+  "quente_pronto_ms": [
+   300,
+   386,
+   234
+  ],
+  "quente_pronto_mediana": 300
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 510,
+   "lentos": 510,
+   "lentos_pct": 100.0,
+   "p50": 53.0,
+   "p90": 77.0,
+   "p95": 85.0,
+   "p99": 101.0,
+   "vsync_perdidos": 242.0,
+   "entrada_lenta": 7.0,
+   "thread_ui_lenta": 186.0,
+   "bitmaps_lentos": 8.0,
+   "desenho_lento": 503.0,
+   "prazo_perdido": 503.0
+  },
+  "servico": {
+   "quadros": 785,
+   "lentos": 784,
+   "lentos_pct": 99.87,
+   "p50": 73.0,
+   "p90": 113.0,
+   "p95": 129.0,
+   "p99": 150.0,
+   "vsync_perdidos": 455.0,
+   "entrada_lenta": 24.0,
+   "thread_ui_lenta": 315.0,
+   "bitmaps_lentos": 32.0,
+   "desenho_lento": 760.0,
+   "prazo_perdido": 761.0
+  },
+  "troca_titulo": {
+   "quadros": 201,
+   "lentos": 201,
+   "lentos_pct": 100.0,
+   "p50": 61.0,
+   "p90": 97.0,
+   "p95": 121.0,
+   "p99": 133.0,
+   "vsync_perdidos": 120.0,
+   "entrada_lenta": 2.0,
+   "thread_ui_lenta": 76.0,
+   "bitmaps_lentos": 8.0,
+   "desenho_lento": 199.0,
+   "prazo_perdido": 199.0,
+   "trocas": 20
+  },
+  "ficha_descer": {
+   "quadros": 254,
+   "lentos": 234,
+   "lentos_pct": 92.13,
+   "p50": 105.0,
+   "p90": 150.0,
+   "p95": 200.0,
+   "p99": 200.0,
+   "vsync_perdidos": 148.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 90.0,
+   "bitmaps_lentos": 6.0,
+   "desenho_lento": 234.0,
+   "prazo_perdido": 234.0,
+   "descidas": 20,
+   "registos_desceu": 20,
+   "registos_subiu": 20
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [
+   260,
+   235,
+   231
+  ],
+  "servico_exibido_mediana": 235,
+  "servico_imagem_ms": [
+   363,
+   348,
+   333
+  ],
+  "servico_imagem_mediana": 348,
+  "ficha_exibida_ms": [
+   246,
+   178,
+   168,
+   139,
+   153
+  ],
+  "ficha_exibida_mediana": 168,
+  "ficha_meta_ms": [
+   174,
+   178,
+   259,
+   147,
+   247
+  ],
+  "ficha_meta_mediana": 178
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 78847,
+   "java_kb": 10320,
+   "nativo_kb": 47864,
+   "graficos_kb": 0,
+   "views": 228,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 154847,
+   "java_kb": 21252,
+   "nativo_kb": 110380,
+   "graficos_kb": 0,
+   "views": 547,
+   "viewroots": 4,
+   "activities": 4,
+   "contextos": 11,
+   "assets": 8
+  },
+  "fichas": 50
+ },
+ "rede": {
+  "pedidos": 50,
+  "distintos": 34,
+  "repetidos": 16,
+  "mais_repetidos": [
+   [
+    "v3-cinemeta.strem.io/catalog/series/top/genre=Drama.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/59.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt37433759.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt5622316.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/66.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt12324366.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/61.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt36475261.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/75.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt39395275.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/54.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt39443954.json",
+    2
+   ]
+  ]
+ },
+ "strict": {
+  "violacoes": 1,
+  "tipos": {
+   "android.os.strictmode.UnbufferedIoViolation": 1
+  },
+  "onde": {},
+  "fugas_activity": [],
+  "amostra": [
+   "StrictMode policy violation: android.os.strictmode.UnbufferedIoViolation"
+  ]
+ },
+ "imagens": {
+  "backdrop": {
+   "n": 50,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "episodio": {
+   "n": 126,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "poster": {
+   "n": 136,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "spot": {
+   "n": 50,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  }
+ },
+ "overdraw": {
+  "inicio": {
+   "azul_1x": 31.98,
+   "verde_2x": 12.77,
+   "rosa_3x": 46.35,
+   "vermelho_4x": 2.84
+  },
+  "servico": {
+   "azul_1x": 13.61,
+   "verde_2x": 20.85,
+   "rosa_3x": 0.0,
+   "vermelho_4x": 65.45
+  },
+  "ficha": {
+   "azul_1x": 0.0,
+   "verde_2x": 36.3,
+   "rosa_3x": 0.0,
+   "vermelho_4x": 30.85
+  }
+ },
+ "dpad": {
+  "inicio": {
+   "servicos_direita": {
+    "eventos": 0,
+    "pos": [],
+    "n": null
+   },
+   "servicos_foco_depois_de_esquerda": {
+    "texto": "Prime Video",
+    "bounds": "[463,596][669,798]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "continuar_entrada": {
+    "eventos": 1,
+    "n": 3,
+    "foco": "Richie Rich"
+   },
+   "continuar_direita": {
+    "pos": [
+     1,
+     2
+    ],
+    "n": 3
+   },
+   "continuar_segurado": {
+    "eventos": 2,
+    "pos_final": 0
+   },
+   "voltou_aos_servicos": "Prime Video",
+   "botoes_do_topo": "Perfil"
+  },
+  "netflix_inicio": [
+   {
+    "fila": 0,
+    "n": 3,
+    "toques": 7,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 3,
+    "eventos_toques": 7,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 1,
+    "eventos_volta": 1,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Richie Rich"
+   },
+   {
+    "fila": 1,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 2,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 3,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 7,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 4,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 5,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 6,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 7,
+    "estado": "a tecla para baixo não mudou de fila (controle preso)",
+    "foco": {
+     "texto": "3",
+     "bounds": "[694,626][1030,972]",
+     "classe": "android.widget.FrameLayout"
+    }
+   }
+  ],
+  "disney_inicio": [
+   {
+    "fila": 0,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1"
+   },
+   {
+    "fila": 1,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 7,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 2,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 3,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 4,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 5,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 6,
+    "n": 30,
+    "toques": 31,
+    "alcancou_o_fim": null,
+    "saltos": 0,
+    "visitados": 30,
+    "eventos_toques": 31,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 9,
+    "eventos_volta": 5,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": ""
+   },
+   {
+    "fila": 7,
+    "estado": "a tecla para baixo não mudou de fila (controle preso)",
+    "foco": {
+     "texto": "",
+     "bounds": "[763,626][1001,972]",
+     "classe": "android.widget.FrameLayout"
+    }
+   }
+  ],
+  "grade": {
+   "foco_ao_entrar": {
+    "texto": "",
+    "bounds": "[312,566][540,910]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "eventos_entrada": 1,
+   "direita_9": {
+    "eventos": 5,
+    "pos": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "descer_segurado": {
+    "eventos": 7,
+    "pos_final": 55,
+    "n": 2000,
+    "fora": 0
+   },
+   "descer_ate_ao_fim": {
+    "eventos": 41,
+    "pos_final": 342,
+    "n": 2000
+   },
+   "foco_fim": {
+    "texto": "A.I.: Inteligência Artificial",
+    "bounds": "[1620,689][1848,1033]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "descer_para_linha_curta": {
+    "antes": 335,
+    "depois": 342,
+    "n": 2000
+   },
+   "subir_segurado": {
+    "eventos": 7,
+    "pos_final": 293
+   },
+   "foco_depois_de_subir": {
+    "texto": "",
+    "bounds": "[1620,553][1848,896]",
+    "classe": "android.widget.FrameLayout"
+   }
+  },
+  "pesquisa": {
+   "foco_ao_descer": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   },
+   "eventos_entrada": 0,
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "depois_direita_e_baixo": {
+    "pos": [],
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_no_fim": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   }
+  },
+  "ficha": {
+   "botoes": [
+    "Ver · T1 E1 Ver · T1 E1",
+    "1.  Pilot When an unassuming h",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "botao_episodios": false,
+   "descer_nas_temporadas": [
+    "Ver · T1 E1 Ver · T1 E1",
+    "1.  Pilot When a rival club cl",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "foco_episodios_fim": {
+    "texto": "",
+    "bounds": "[96,665][322,1005]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "foco_depois_de_esquerda": {
+    "texto": "Ver · T1 E1 Ver · T1 E1",
+    "bounds": "[579,892][785,968]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_em_botao_escondido": [],
+   "depois_de_voltar": {
+    "texto": "",
+    "bounds": "[96,665][322,1005]",
+    "classe": "android.widget.FrameLayout"
+   }
+  }
+ },
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ },
+ "teclas": "input keyevent"
+}
