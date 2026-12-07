@@ -14,6 +14,7 @@ final class Updater {
     private Updater() {}
 
     static void run(Activity a) {
+        android.util.Log.i("GFUpdate", "TV: procura a release \"" + AppUpdate.TAG_TV + "\"");   // só a release da TV conta para esta app (a do telemóvel é outra)
         Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
         Context app = a.getApplicationContext();
         Net.async(() -> AppUpdate.fetch(AppUpdate.TAG_TV), (res, err) -> {
