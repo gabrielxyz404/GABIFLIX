@@ -1,0 +1,70 @@
+package io.github.gabrielxyz404.gabiflix.tv;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.SparseArray;
+
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Logótipos dos serviços na TV. Um único sítio: assets/servicos/mapa.json (id -> PNG), que vem da pasta privado/servicos/ do repositório
+ * (build.gradle junta-a aos assets). Sem a pasta, ou sem um dos ficheiros, {@link #bitmap} devolve null e quem chama mostra o nome de sempre.
+ * O CineTime tem logótipo próprio (res/drawable-xhdpi/logo_cinetime.png), que não depende da pasta privada.
+ * Cada PNG (lado maior 320 px) é descodificado uma vez e fica guardado: são 9 imagens pequenas.
+ */
+final class ServiceLogos {
+    private ServiceLogos() {}
+
+    private static JSONObject map;
+    private static final Map<String, Bitmap> CACHE = new HashMap<>();
+    private static final Map<String, Boolean> MISS = new HashMap<>();
+
+    private static synchronized JSONObject map(Context c) {
+        if (map != null) return map;
+        JSONObject m = new JSONObject();
+        try (InputStream in = c.getApplicationContext().getAssets().open("servicos/mapa.json")) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096]; int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            m = new JSONObject(out.toString("UTF-8"));
+        } catch (Exception ignored) {}   // sem a pasta privada: sem logótipos
+        map = m;
+        return m;
+    }
+
+    /** o logótipo do serviço (ARGB, fundo transparente) ou null */
+    static synchronized Bitmap bitmap(Context c, String id) {
+        Bitmap b = CACHE.get(id);
+        if (b != null) return b;
+        if (MISS.containsKey(id)) return null;
+        try {
+            if ("cinemateca".equals(id)) {
+                BitmapFactory.Options o = new BitmapFactory.Options(); o.inSampleSize = 1;
+                b = BitmapFactory.decodeResource(c.getResources(), io.github.gabrielxyz404.gabiflix.R.drawable.logo_cinetime, o);
+            } else {
+                JSONObject e = map(c).optJSONObject(id);
+                String path = e == null ? "" : e.optString("tv", "");
+                if (!path.isEmpty()) {
+                    try (InputStream in = c.getApplicationContext().getAssets().open("servicos/" + path)) { b = BitmapFactory.decodeStream(in); }
+                }
+            }
+        } catch (Exception ignored) {}
+        if (b == null) MISS.put(id, Boolean.TRUE); else CACHE.put(id, b);
+        return b;
+    }
+
+    /** largura / altura do desenho */
+    static float aspect(Bitmap b) { return b == null || b.getHeight() == 0 ? 1f : (float) b.getWidth() / b.getHeight(); }
+
+    /** margens (dp) à volta do logótipo dentro do cartão de 86x84 dp: horizontal e vertical, por forma (mais alto que largo, quase quadrado, largo) */
+    static int[] padDp(float aspect) {
+        if (aspect < 1f) return new int[]{26, 15};
+        if (aspect < 2f) return new int[]{15, 14};
+        return new int[]{14, 17};
+    }
+}

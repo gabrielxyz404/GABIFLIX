@@ -73,6 +73,32 @@ final class Ui {
         return s;
     }
 
+    /** foco dos cartões de serviço: aro branco com halo na cor da marca (sem barras) */
+    static Drawable focusRingGlow(Context c, float radiusDp, int brand) {
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable halo = new GradientDrawable(); halo.setColor(Color.TRANSPARENT); halo.setCornerRadius(dp(c, radiusDp)); halo.setStroke(dp(c, 8), (brand & 0x00FFFFFF) | 0x80000000);
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(c, radiusDp)); ring.setStroke(dp(c, 3), Color.WHITE);
+        s.addState(new int[]{android.R.attr.state_focused}, new android.graphics.drawable.LayerDrawable(new Drawable[]{halo, ring}));
+        s.addState(new int[]{}, new GradientDrawable());
+        return s;
+    }
+
+    /** vidro: o fundo do cartão de serviço (degradê claro por cima do preto, um toque da cor da marca em baixo e um aro fino); desenhado uma vez, sem desfoque */
+    static Drawable glassTile(Context c, float radiusDp, int brand) {
+        float r = dp(c, radiusDp);
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0x29FFFFFF, 0x0AFFFFFF, 0x12FFFFFF});
+        base.setCornerRadius(r);
+        GradientDrawable tint = new GradientDrawable();
+        tint.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        tint.setGradientCenter(0.5f, 1.05f);
+        tint.setGradientRadius(dp(c, 62));
+        tint.setColors(new int[]{(brand & 0x00FFFFFF) | 0x57000000, 0x00000000});
+        tint.setCornerRadius(r);
+        GradientDrawable edge = new GradientDrawable();
+        edge.setColor(Color.TRANSPARENT); edge.setCornerRadius(r); edge.setStroke(Math.max(1, dp(c, 1)), 0x2BFFFFFF);
+        return new android.graphics.drawable.LayerDrawable(new Drawable[]{base, tint, edge});
+    }
+
     /** cor de apoio de cada serviço (Globoplay tem degradê: amarelo para laranja) */
     static int accent2(String id, int accent) { return "globoplay".equals(id) ? 0xFFFF6A1F : accent; }
 
