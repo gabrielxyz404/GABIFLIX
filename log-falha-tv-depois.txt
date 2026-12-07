@@ -1,0 +1,80 @@
+12-07 22:47:34.494  5636  5682 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-07 22:47:34.494  5636  5682 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-07 22:47:34.494  5636  5682 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-07 22:47:34.718  5310  5360 I Finsky  : [303] Stats for Executor: LightweightExecutor orp@abb9918[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 765]
+12-07 22:47:34.718  5310  5360 I Finsky  : [303] Stats for Executor: BlockingExecutor orp@b15af71[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 154]
+12-07 22:47:34.789  5310  5360 I Finsky  : [303] Stats for Executor: bgExecutor orp@6165156[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 1493]
+12-07 22:47:35.026  5407  5427 I Finsky:background: [310] Stats for Executor: bgExecutor orp@27b0ed5[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 120]
+12-07 22:47:35.078  5407  5427 I Finsky:background: [310] Stats for Executor: LightweightExecutor orp@aa866ea[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 147]
+12-07 22:47:35.091  5407  5427 I Finsky:background: [310] Stats for Executor: BlockingExecutor orp@c0b4ddb[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 16]
+12-07 22:47:37.006  5407  5521 I PlayCommon: [361] Preparing logs for uploading
+12-07 22:47:37.006  5407  5521 W PlayCommon: [361] No account for auth token provided
+12-07 22:47:37.006  5407  5521 I PlayCommon: [361] Connecting to server: https://play.googleapis.com/play/log?format=raw&proto_v2=true
+12-07 22:47:37.070  5407  5521 I PlayCommon: [361] Successfully uploaded logs.
+12-07 22:47:38.096  6082  6084 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 22:47:39.499  5651  5651 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:39.517  5651  5651 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:39.517  5651  5651 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:39.517  5651  5651 I BndSvcConfigHelper: No bound-service is registered for action: com.google.android.gms.auth.cryptauth.cryptauthservice.START
+12-07 22:47:39.517  5651  5651 I BoundBrokerSvc: Bound service not available for: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:39.517  5651  5651 I ChimeraSrvcProxy: com.google.android.gms.chimera.GmsBoundBrokerService returning NullBinder for action com.google.android.gms.auth.cryptauth.cryptauthservice.START
+12-07 22:47:39.521  5651  5669 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-07 22:47:39.530  5636  5682 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-07 22:47:39.530  5636  5682 W GmsClient: IGmsServiceBroker.getService failed
+12-07 22:47:39.530  5636  5682 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-07 22:47:39.530  5636  5682 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-07 22:47:39.729  5310  5310 I Finsky  : [2] SCH: job service start with id 9241.
+12-07 22:47:39.746  5310  6086 I Finsky  : [444] SCH: Satisfied jobs for 9241 are: 10-101
+12-07 22:47:39.747  5310  6085 I Finsky  : [443] SCH: Job 10-101 starting
+12-07 22:47:39.747  5310  5310 I Finsky  : [2] WM::SCH: Logging work start for 10-101
+12-07 22:47:39.747  5310  5310 I Finsky  : [2] AIM: AppInfoManager-Perf > getLocalApps > called: USE_CACHE
+12-07 22:47:39.747  5310  5310 I Finsky  : [2] AIM: getLocalApps returned 90 cached apps
+12-07 22:47:39.748  5310  5371 I Finsky  : [315] AU2: current managed auto update config: AUTO_UPDATE_POLICY_UNSPECIFIED
+12-07 22:47:39.748  5310  5371 I Finsky  : [315] AU2: current managed auto update config: AUTO_UPDATE_POLICY_UNSPECIFIED
+12-07 22:47:39.749  5310  5374 I Finsky  : [318] SCH: jobFinished: 10-101. TimeElapsed: 2ms.
+12-07 22:47:39.749  5310  5374 I Finsky  : [318] WM::SCH: Logging work end for 10-101
+12-07 22:47:39.755  5310  5374 I Finsky  : [318] SCH: Scheduling phonesky job Id: 1-1337, CT: 1796683596269, Constraints: [{ L: 39082811, D: 82282811, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 22:47:39.755  5310  5374 I Finsky  : [318] SCH: Scheduling phonesky job Id: 10-4, CT: 1796683596111, Constraints: [{ L: 1200000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 22:47:39.755  5310  5374 I Finsky  : [318] SCH: Scheduling phonesky job Id: 10-11, CT: 1796683596111, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 22:47:39.755  5310  5374 I Finsky  : [318] SCH: Scheduling phonesky job Id: 10-26, CT: 1796683596111, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 22:47:39.755  5310  5374 I Finsky  : [318] SCH: Scheduling phonesky job Id: 10-93, CT: 1796683596111, Constraints: [{ L: 300000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 22:47:39.755  5310  5374 I Finsky  : [318] SCH: Scheduling phonesky job Id: 10-123, CT: 1796683596111, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 22:47:39.756  5310  5372 I Finsky  : [316] SCH: Scheduling 1 system job(s)
+12-07 22:47:39.756  5310  5372 I Finsky  : [316] SCH: Scheduling system job Id: 9248, L: 236355, D: 82219324, C: false, I: false, N: 1
+12-07 22:47:39.758  5310  6085 I Finsky  : [443] SCH: job service finished with id 9241.
+12-07 22:47:40.353  6092  6094 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 22:47:42.628  6100  6102 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 22:47:43.087  5636  5636 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-07 22:47:43.087  5636  5636 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-07 22:47:44.139  5407  5570 I ding:backgroun: oneway function results will be dropped but finished with status UNKNOWN_TRANSACTION and parcel size 0
+12-07 22:47:44.532  5651  5651 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:44.537  5651  5651 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:44.537  5651  5651 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:44.537  5651  5651 I BndSvcConfigHelper: No bound-service is registered for action: com.google.android.gms.auth.cryptauth.cryptauthservice.START
+12-07 22:47:44.537  5651  5651 I BoundBrokerSvc: Bound service not available for: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START pkg=com.google.android.gms }
+12-07 22:47:44.537  5651  5651 I ChimeraSrvcProxy: com.google.android.gms.chimera.GmsBoundBrokerService returning NullBinder for action com.google.android.gms.auth.cryptauth.cryptauthservice.START
+12-07 22:47:44.540  5651  5669 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-07 22:47:44.549  5636  5682 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-07 22:47:44.549  5636  5682 W GmsClient: IGmsServiceBroker.getService failed
+12-07 22:47:44.549  5636  5682 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-07 22:47:44.549  5636  5682 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
