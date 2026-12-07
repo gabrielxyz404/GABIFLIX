@@ -38,11 +38,11 @@
     }
 
     // ---------- estado de cada título ----------
-    // visto: filme com contador ou marca; série só quando foi marcada como vista (ter um episódio visto não faz a série "vista")
-    function isSeen(it) { var s = it.state || {}; return it.type === 'series' ? s.flaggedWatched > 0 : (s.timesWatched > 0 || s.flaggedWatched > 0); }
+    // visto (e por isso fora do Mais Tarde, só escondido: a conta não se mexe): filme com marca, ou com contador e sem progresso a meio; série só quando foi marcada como vista (ter um episódio visto não faz a série "vista")
+    function isSeen(it) { var s = it.state || {}; return it.type === 'series' ? s.flaggedWatched > 0 : (s.flaggedWatched > 0 || (s.timesWatched > 0 && !(s.timeOffset > 0))); }
     function listItems() {
         var lib = FP.store.lib || {};
-        return Object.keys(lib).map(function (k) { return lib[k]; }).filter(function (it) { return it && !it.removed && (it.type === 'movie' || it.type === 'series'); });
+        return Object.keys(lib).map(function (k) { return lib[k]; }).filter(function (it) { return it && !it.removed && (it.type === 'movie' || it.type === 'series') && !isSeen(it); });
     }
 
     // ---------- "Novo episódio": uma ficha por série (só as que já começaste ou marcaste), guardada um dia no aparelho ----------
@@ -94,16 +94,14 @@
 
     function routeState(parts) {
         var h = location.hash.replace(/^#/, ''), q = h.indexOf('?'), qs = new URLSearchParams(q < 0 ? '' : h.slice(q + 1));
-        var f = qs.get('f') || (parts && parts[0]) || '', s = qs.get('s') || '', o = qs.get('o') || lsGet('fp.mt.o') || 'recent';
+        var f = qs.get('f') || (parts && parts[0]) || '', o = qs.get('o') || lsGet('fp.mt.o') || 'recent';
         if (f !== 'movie' && f !== 'series') f = '';
-        if (s !== 'todo' && s !== 'seen') s = '';
         if (!SORTS.some(function (x) { return x[0] === o; })) o = 'recent';
-        return { f: f, s: s, o: o };
+        return { f: f, o: o };
     }
     function hashFor(st) {
         var p = [];
         if (st.f) p.push('f=' + st.f);
-        if (st.s) p.push('s=' + st.s);
         if (st.o !== 'recent') p.push('o=' + st.o);
         return '#/library' + (p.length ? '?' + p.join('&') : '');
     }
@@ -148,9 +146,6 @@
         mkChip('all', 'Tudo', function () { setSt({ f: '' }); });
         mkChip('movie', 'Filmes', function () { setSt({ f: st.f === 'movie' ? '' : 'movie' }); });
         mkChip('series', 'Séries', function () { setSt({ f: st.f === 'series' ? '' : 'series' }); });
-        chipsBox.appendChild(el('i', 'fp-mt-sep'));
-        mkChip('todo', 'Por ver', function () { setSt({ s: st.s === 'todo' ? '' : 'todo' }); });
-        mkChip('seen', 'Vistos', function () { setSt({ s: st.s === 'seen' ? '' : 'seen' }); });
 
         // ---- barra de ferramentas ----
         var sortBtn = el('button', 'fp-mt-tool fp-mt-sortbtn'); sortBtn.type = 'button'; sortBtn.setAttribute('data-fp', 'mt-sort'); sortBtn.setAttribute('aria-haspopup', 'listbox');
@@ -171,8 +166,7 @@
         function selIds() { var lib = FP.store.lib || {}; return Object.keys(sel).filter(function (id) { return lib[id] && !lib[id].removed; }); }
         bSeen.addEventListener('click', function () {
             var ids = selIds(); if (!ids.length) return;
-            var lib = FP.store.lib, all = ids.every(function (id) { return isSeen(lib[id]); });
-            doSeen(ids, !all); exitSelect();
+            doSeen(ids); exitSelect();
         });
         bDel.addEventListener('click', function () { var ids = selIds(); if (!ids.length) return; doRemove(ids); exitSelect(); });
 
@@ -181,7 +175,13 @@
             FP.toast && FP.toast('error', 'Não foi possível guardar', 'Verifica a ligação e tenta de novo.');
             FP.store.refreshLibrary().catch(function () {});
         }
-        function doSeen(ids, on) { FP.store.libSetSeenMany(ids, on).catch(fail); }
+        function doSeen(ids) {
+            ids.forEach(function (id) { if (rows[id]) rows[id].classList.add('is-leaving'); });
+            setTimeout(function () {
+                var r = FP.store.libSeenOut(ids); r.done.catch(fail);
+                undo(ids, r.snaps);
+            }, rows[ids[0]] ? 200 : 0);
+        }
         function doRemove(ids) {
             ids.forEach(function (id) { if (rows[id]) rows[id].classList.add('is-leaving'); });
             setTimeout(function () {
@@ -189,13 +189,13 @@
                 undo(ids);
             }, rows[ids[0]] ? 200 : 0);
         }
-        function undo(ids) {
+        function undo(ids, snaps) {
             if (!alive) return;
             if (undoBox) undoBox.remove(); clearTimeout(undoTimer);
             undoBox = el('div', 'fp-mt-undo'); undoBox.setAttribute('role', 'status'); undoBox.setAttribute('data-fp', 'mt-undo');
-            undoBox.appendChild(el('span', null, ids.length === 1 ? 'Removido do Mais Tarde' : plural(ids.length, 'título removido', 'títulos removidos')));
+            undoBox.appendChild(el('span', null, snaps ? (ids.length === 1 ? 'Marcado como visto' : plural(ids.length, 'título visto', 'títulos vistos')) : (ids.length === 1 ? 'Removido do Mais Tarde' : plural(ids.length, 'título removido', 'títulos removidos'))));
             var b = el('button', 'fp-mt-undo-b', 'Anular'); b.type = 'button'; b.setAttribute('data-fp', 'mt-undo-btn');
-            b.addEventListener('click', function () { FP.store.libSetRemovedMany(ids, false).catch(fail); hideUndo(); });
+            b.addEventListener('click', function () { (snaps ? FP.store.libRestoreMany(snaps) : FP.store.libSetRemovedMany(ids, false)).catch(fail); hideUndo(); });
             undoBox.appendChild(b); page.appendChild(undoBox);
             undoTimer = setTimeout(hideUndo, 7000);
         }
@@ -246,9 +246,9 @@
             };
         }
         function openActions(it, e) {
-            var d = info(it), seen = isSeen(it), items = [
+            var d = info(it), items = [
                 { k: 'open', label: 'Abrir a ficha', icon: 'open' },
-                { k: 'seen', label: seen ? 'Marcar como por ver' : 'Marcar como visto', icon: seen ? 'unseen' : 'seen' },
+                { k: 'seen', label: 'Marcar como visto', icon: 'seen' },
                 { k: 'select', label: 'Selecionar vários', icon: 'select' },
                 { k: 'remove', label: 'Remover do Mais Tarde', icon: 'trash', danger: true }];
             var useSheet = e ? (Date.now() - touchAt < 1500 || sheetMode()) : sheetMode();
@@ -256,7 +256,7 @@
                 kind: useSheet ? 'sheet' : 'pop', x: e ? e.clientX : 80, y: e ? e.clientY : 120, it: it, label: d.title, meta: (d.year ? d.year + ' · ' : '') + (TYPE_LABEL[it.type] || ''), items: items,
                 pick: function (k) {
                     if (k === 'open') location.hash = detailHref(it);
-                    else if (k === 'seen') doSeen([it._id], !seen);
+                    else if (k === 'seen') doSeen([it._id]);
                     else if (k === 'select') enterSelect(it._id);
                     else if (k === 'remove') doRemove([it._id]);
                 }
@@ -272,22 +272,21 @@
                 var im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.draggable = false; im.onerror = function () { im.remove(); }; im.onload = function () { box.classList.add('has-img'); }; im.src = d.poster; box.appendChild(im);
             }
         }
-        function sigOf(it) { var d = info(it); return [d.title, d.year, d.poster, isSeen(it) ? 1 : 0, hasNew(it) ? 1 : 0, selecting ? (sel[it._id] ? 2 : 1) : 0].join('|'); }
+        function sigOf(it) { var d = info(it); return [d.title, d.year, d.poster, hasNew(it) ? 1 : 0, selecting ? (sel[it._id] ? 2 : 1) : 0].join('|'); }
         function fillRow(r, it, sig) {
-            var d = info(it), seen = isSeen(it), nw = hasNew(it), picked = selecting && sel[it._id];
-            r._sig = sig; r.className = 'fp-mt-row' + (seen && !nw ? ' is-seen' : '') + (picked ? ' is-picked' : '') + (selecting ? ' is-sel' : '') + (r.classList.contains('is-leaving') ? ' is-leaving' : '');
+            var d = info(it), nw = hasNew(it), picked = selecting && sel[it._id];
+            r._sig = sig; r.className = 'fp-mt-row' + (picked ? ' is-picked' : '') + (selecting ? ' is-sel' : '') + (r.classList.contains('is-leaving') ? ' is-leaving' : '');
             r.replaceChildren();
             var ck = el('span', 'fp-mt-ck' + (picked ? ' is-on' : '')); ck.setAttribute('aria-hidden', 'true'); if (picked) ck.appendChild(ico('check', 16, 3.2)); r.appendChild(ck);
             var a = el('a', 'fp-mt-link'); a.href = detailHref(it); a.draggable = false; if (selecting) { a.setAttribute('role', 'checkbox'); a.setAttribute('aria-checked', picked ? 'true' : 'false'); }
             var po = el('div', 'fp-mt-poster'); fillPoster(po, it); a.appendChild(po);
             var tx = el('div', 'fp-mt-tx'); tx.appendChild(el('div', 'fp-mt-name', d.title));
             var m = el('div', 'fp-mt-meta'); m.appendChild(el('span', 'fp-mt-mt', (d.year ? d.year + ' · ' : '') + (TYPE_LABEL[it.type] || '')));
-            if (seen) { var tv = el('span', 'fp-mt-tag is-seen'); tv.setAttribute('data-fp', 'mt-tag-seen'); tv.appendChild(ico('check', 12, 3.2)); tv.appendChild(document.createTextNode('Visto')); m.appendChild(tv); }
             if (nw) { var tn = el('span', 'fp-mt-tag is-new', 'Novo episódio'); tn.setAttribute('data-fp', 'mt-tag-new'); m.appendChild(tn); }
             tx.appendChild(m); a.appendChild(tx); r.appendChild(a);
             var go = el('span', 'fp-mt-go'); go.setAttribute('aria-hidden', 'true'); go.appendChild(ico('chev', 18, 2.2)); r.appendChild(go);
             var q = el('div', 'fp-mt-quick');
-            var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = seen ? 'Marcar como por ver' : 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico(seen ? 'unseen' : 'seen', 18, 2));
+            var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
             var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = 'Remover do Mais Tarde'; qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
             q.appendChild(qs); q.appendChild(qd); r.appendChild(q);
         }
@@ -299,7 +298,7 @@
             var r = rowOf(e); if (!r) return;
             var it = itemOf(r); if (!it) return;
             var qb = e.target.closest('.fp-mt-qb');
-            if (qb) { e.preventDefault(); e.stopPropagation(); if (qb.getAttribute('data-act') === 'seen') doSeen([it._id], !isSeen(it)); else doRemove([it._id]); return; }
+            if (qb) { e.preventDefault(); e.stopPropagation(); if (qb.getAttribute('data-act') === 'seen') doSeen([it._id]); else doRemove([it._id]); return; }
             if (Date.now() - lpAt < 800) { e.preventDefault(); return; }   // o dedo levantou-se depois da pressão longa
             if (selecting) { e.preventDefault(); if (sel[it._id]) delete sel[it._id]; else sel[it._id] = 1; paint(); }
         });
@@ -326,7 +325,7 @@
         // ---- desenhar ----
         function visible() {
             var all = listItems(), cmp;
-            var arr = all.filter(function (it) { return (!st.f || it.type === st.f) && (!st.s || (st.s === 'seen') === isSeen(it)); });
+            var arr = all.filter(function (it) { return !st.f || it.type === st.f; });
             var inf = {}; arr.forEach(function (it) { inf[it._id] = info(it); });
             function ct(it) { return Date.parse(it._ctime || it._mtime || '') || 0; }
             function tt(it) { return inf[it._id].title.replace(/^[^\p{L}\p{N}]+/u, ''); }
@@ -337,12 +336,8 @@
             return arr.map(function (it, i) { return [it, i]; }).sort(function (x, y) { return cmp(x[0], y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
         }
         function counts(all) {
-            var c = { all: 0, movie: 0, series: 0, todo: 0, seen: 0 };
-            all.forEach(function (it) {
-                var s = isSeen(it);
-                if (!st.s || (st.s === 'seen') === s) { c.all++; c[it.type]++; }
-                if (!st.f || it.type === st.f) c[s ? 'seen' : 'todo']++;
-            });
+            var c = { all: 0, movie: 0, series: 0 };
+            all.forEach(function (it) { c.all++; c[it.type]++; });
             return c;
         }
         function skeleton() {
@@ -362,9 +357,9 @@
                 empty.appendChild(el('p', 'fp-mt-ep', 'Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais Tarde»: fica nesta lista, à espera de ti.'));
                 var go = el('a', 'fp-mt-cta', 'Descobrir títulos'); go.href = '#/search'; go.setAttribute('data-fp', 'mt-cta'); empty.appendChild(go);
             } else {
-                empty.appendChild(el('h2', 'fp-mt-eh', st.s === 'seen' ? 'Ainda não há títulos vistos' : st.s === 'todo' ? 'Não há nada por ver' : st.f === 'series' ? 'Sem séries na lista' : 'Sem filmes na lista'));
+                empty.appendChild(el('h2', 'fp-mt-eh', st.f === 'series' ? 'Sem séries na lista' : 'Sem filmes na lista'));
                 empty.appendChild(el('p', 'fp-mt-ep', 'Nenhum título corresponde a estes filtros.'));
-                var cl = el('button', 'fp-mt-cta is-g', 'Limpar filtros'); cl.type = 'button'; cl.setAttribute('data-fp', 'mt-clear'); cl.addEventListener('click', function () { setSt({ f: '', s: '' }); }); empty.appendChild(cl);
+                var cl = el('button', 'fp-mt-cta is-g', 'Limpar filtros'); cl.type = 'button'; cl.setAttribute('data-fp', 'mt-clear'); cl.addEventListener('click', function () { setSt({ f: '' }); }); empty.appendChild(cl);
             }
             body.appendChild(empty);
         }
@@ -376,14 +371,13 @@
             if (!known || idxWait) { if (!list.querySelector('.is-sk')) { skeleton(); showEmpty(null); } return; }
             var all = listItems(), c = counts(all);
             if (selecting) { var lib = S.lib || {}; Object.keys(sel).forEach(function (id) { if (!lib[id] || lib[id].removed) delete sel[id]; }); }
-            chipEls.all.n.textContent = c.all; chipEls.movie.n.textContent = c.movie; chipEls.series.n.textContent = c.series; chipEls.todo.n.textContent = c.todo; chipEls.seen.n.textContent = c.seen;
-            [['all', !st.f], ['movie', st.f === 'movie'], ['series', st.f === 'series'], ['todo', st.s === 'todo'], ['seen', st.s === 'seen']].forEach(function (x) { chipEls[x[0]].b.classList.toggle('is-on', x[1]); chipEls[x[0]].b.setAttribute('aria-pressed', x[1] ? 'true' : 'false'); });
+            chipEls.all.n.textContent = c.all; chipEls.movie.n.textContent = c.movie; chipEls.series.n.textContent = c.series;
+            [['all', !st.f], ['movie', st.f === 'movie'], ['series', st.f === 'series']].forEach(function (x) { chipEls[x[0]].b.classList.toggle('is-on', x[1]); chipEls[x[0]].b.setAttribute('aria-pressed', x[1] ? 'true' : 'false'); });
             sortVal.textContent = SORTS.filter(function (s) { return s[0] === st.o; })[0][1];
             selBtn.replaceChildren(ico(selecting ? 'close' : 'select', 16)); selBtn.appendChild(el('span', null, selecting ? 'Cancelar' : 'Selecionar')); allBtn.textContent = 'Todos'; allBtn.hidden = !selecting;
             head.classList.toggle('is-sel', selecting);
             var n = selIds().length; barCount.textContent = n ? plural(n, 'escolhido', 'escolhidos') : 'Escolhe títulos';
-            var allSeen = n > 0 && selIds().every(function (id) { return isSeen(S.lib[id]); });
-            bSeen.replaceChildren(ico(allSeen ? 'unseen' : 'seen', 17, 2.2)); bSeen.appendChild(el('span', null, allSeen ? 'Por ver' : 'Vistos')); bSeen.disabled = bDel.disabled = !n;
+            bSeen.replaceChildren(ico('seen', 17, 2.2)); bSeen.appendChild(el('span', null, 'Visto')); bSeen.disabled = bDel.disabled = !n;
             bar.hidden = !selecting; page.classList.toggle('is-selecting', selecting);
             if (!all.length) { list.replaceChildren(); rows = Object.create(null); head.hidden = true; showEmpty('none'); return; }
             head.hidden = false;

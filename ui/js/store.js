@@ -321,6 +321,20 @@
     S.libSetRemovedMany = function (ids, removed) {
         return many(ids, function (it) { it.removed = !!removed; it.temp = !!removed && !!(it.state && it.state.timeOffset > 0); });
     };
+    // marcar como visto e tirar da lista de uma vez (uma só gravação); devolve o estado de antes para o "Anular"
+    S.libSeenOut = function (ids) {
+        var snaps = {};
+        ids.forEach(function (id) { var it = S.lib && S.lib[id]; if (it) snaps[id] = { st: JSON.parse(JSON.stringify(it.state || {})), removed: !!it.removed, temp: !!it.temp }; });
+        var done = many(ids, function (it, now) {
+            var st = it.state = it.state || {};
+            st.lastWatched = now; st.timeOffset = 0; st.timesWatched = Math.max(1, st.timesWatched || 0); st.flaggedWatched = 1;
+            it.removed = true; it.temp = false;
+        });
+        return { snaps: snaps, done: done };
+    };
+    S.libRestoreMany = function (snaps) {
+        return many(Object.keys(snaps), function (it) { var o = snaps[it._id]; it.state = o.st; it.removed = o.removed; it.temp = o.temp; });
+    };
     // marcar como visto (filme: contador; série: marca de vista) ou como por ver
     S.libSetSeenMany = function (ids, on) {
         return many(ids, function (it, now) {

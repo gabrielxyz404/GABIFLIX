@@ -42,7 +42,7 @@ public class LibraryModelTest {
     }
 
     @Test public void onlyMoviesAndSeriesThatWereNotRemovedAreListed() throws Exception {
-        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.ANY, LibraryModel.SORT_RECENT, NOW);
+        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.SORT_RECENT, NOW);
         assertEquals(4, r.size());
         assertEquals("o mais recente primeiro", "tt4", r.get(0).id);
         assertEquals("tt2", r.get(1).id);
@@ -51,7 +51,7 @@ public class LibraryModelTest {
     }
 
     @Test public void titlesComeFromTheIndexAndFallBackToTheAccountName() throws Exception {
-        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.ANY, LibraryModel.SORT_RECENT, NOW);
+        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.SORT_RECENT, NOW);
         assertEquals("Fora do indice", r.get(0).title);
         assertEquals("", r.get(0).year);
         assertEquals("Filme", r.get(0).meta());
@@ -59,11 +59,11 @@ public class LibraryModelTest {
         assertEquals("2025 · Filme", r.get(1).meta());
         assertEquals("Ruptura", r.get(3).title);
         assertEquals("2022 · Série", r.get(3).meta());
-        assertEquals("sem índice: os nomes da conta", "Severance", LibraryModel.rows(lib(), null, null, LibraryModel.SERIES, LibraryModel.ANY, LibraryModel.SORT_AZ, NOW).get(1).title);
+        assertEquals("sem índice: os nomes da conta", "Severance", LibraryModel.rows(lib(), null, null, LibraryModel.SERIES, LibraryModel.SORT_AZ, NOW).get(1).title);
     }
 
     @Test public void alphabeticalIgnoresAccentsAndLeadingArticlesStay() throws Exception {
-        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.ANY, LibraryModel.SORT_AZ, NOW);
+        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.SORT_AZ, NOW);
         assertEquals("A Fonte da Juventude", r.get(0).title);
         assertEquals("Bad Monkey", r.get(1).title);
         assertEquals("Fora do indice", r.get(2).title);
@@ -71,17 +71,21 @@ public class LibraryModelTest {
     }
 
     @Test public void yearOrderIsNewestFirstAndUnknownLast() throws Exception {
-        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.ANY, LibraryModel.SORT_YEAR, NOW);
+        List<LibraryModel.Row> r = LibraryModel.rows(lib(), PT, null, LibraryModel.ALL, LibraryModel.SORT_YEAR, NOW);
         assertEquals("tt2", r.get(0).id);   // 2025
         assertEquals("tt3", r.get(1).id);   // 2024
         assertEquals("tt1", r.get(2).id);   // 2022
         assertEquals("tt4", r.get(3).id);   // sem ano
     }
 
-    @Test public void aMovieIsSeenWithACounterButASeriesOnlyWhenFlagged() throws Exception {
+    @Test public void aMovieIsSeenWithAFlagOrACounterWithoutProgressButASeriesOnlyWhenFlagged() throws Exception {
         JSONObject movie = item("tt2", "movie", "x", "2026-11-03T10:00:00.000Z");
         movie.getJSONObject("state").put("timesWatched", 1);
         assertTrue(LibraryModel.isSeen(movie));
+        movie.getJSONObject("state").put("timeOffset", 600000);
+        assertFalse("voltou a vê-lo e parou a meio: continua na lista", LibraryModel.isSeen(movie));
+        movie.getJSONObject("state").put("flaggedWatched", 1);
+        assertTrue("marcado como visto é visto, haja o progresso que houver", LibraryModel.isSeen(movie));
         JSONObject series = item("tt1", "series", "x", "2026-11-03T10:00:00.000Z");
         series.getJSONObject("state").put("timesWatched", 4).put("video_id", "tt1:1:5");
         assertFalse("ter episódios vistos não faz a série vista", LibraryModel.isSeen(series));
@@ -89,25 +93,28 @@ public class LibraryModelTest {
         assertTrue(LibraryModel.isSeen(series));
     }
 
-    @Test public void countsFollowTheOtherFacet() throws Exception {
+    @Test public void seenTitlesAreHiddenAndNotCounted() throws Exception {
         List<JSONObject> l = lib();
-        LibraryModel.setSeen(l.get(1), true, "2026-12-01T00:00:00.000Z");   // tt2 (filme) visto
-        assertArrayEquals(new int[]{4, 2, 2, 3, 1}, LibraryModel.counts(l, LibraryModel.ALL, LibraryModel.ANY));
-        assertArrayEquals("com Vistos: tudo e tipos contam só os vistos; por ver e vistos contam todos", new int[]{1, 1, 0, 3, 1}, LibraryModel.counts(l, LibraryModel.ALL, LibraryModel.SEEN));
-        assertArrayEquals("com Séries: por ver e vistos contam só séries", new int[]{4, 2, 2, 2, 0}, LibraryModel.counts(l, LibraryModel.SERIES, LibraryModel.ANY));
-        assertEquals(1, LibraryModel.rows(l, PT, null, LibraryModel.ALL, LibraryModel.SEEN, LibraryModel.SORT_RECENT, NOW).size());
-        assertEquals(3, LibraryModel.rows(l, PT, null, LibraryModel.ALL, LibraryModel.TODO, LibraryModel.SORT_RECENT, NOW).size());
-        assertEquals(2, LibraryModel.rows(l, PT, null, LibraryModel.MOVIE, LibraryModel.ANY, LibraryModel.SORT_RECENT, NOW).size());
+        assertArrayEquals(new int[]{4, 2, 2}, LibraryModel.counts(l));
+        l.get(1).getJSONObject("state").put("flaggedWatched", 1);   // tt2 (filme) visto: esconde-se, mas a conta não muda
+        assertFalse(LibraryModel.listable(l.get(1)));
+        assertFalse(l.get(1).optBoolean("removed"));
+        assertArrayEquals(new int[]{3, 1, 2}, LibraryModel.counts(l));
+        assertEquals(3, LibraryModel.rows(l, PT, null, LibraryModel.ALL, LibraryModel.SORT_RECENT, NOW).size());
+        assertEquals(1, LibraryModel.rows(l, PT, null, LibraryModel.MOVIE, LibraryModel.SORT_RECENT, NOW).size());
     }
 
-    @Test public void markingSeenZeroesTheStoppedTimeAndUnmarkingClearsTheFlags() throws Exception {
+    @Test public void markingSeenTakesItOutOfTheListAndZeroesTheStoppedTime() throws Exception {
         JSONObject it = item("tt2", "movie", "x", "2026-11-03T10:00:00.000Z");
         it.getJSONObject("state").put("timeOffset", 600000);
-        LibraryModel.setSeen(it, true, "2026-12-01T00:00:00.000Z");
+        LibraryModel.setSeenOut(it, "2026-12-01T00:00:00.000Z");
         assertEquals(0, it.getJSONObject("state").getLong("timeOffset"));
         assertEquals(1, it.getJSONObject("state").getInt("timesWatched"));
-        LibraryModel.setSeen(it, false, "2026-12-02T00:00:00.000Z");
-        assertFalse(LibraryModel.isSeen(it));
+        assertEquals(1, it.getJSONObject("state").getInt("flaggedWatched"));
+        assertTrue(it.getBoolean("removed"));
+        assertFalse("sem tempo parado: não fica em Continuar a ver", it.getBoolean("temp"));
+        assertTrue(LibraryModel.isSeen(it));
+        assertFalse(LibraryModel.listable(it));
     }
 
     @Test public void removingKeepsAStartedTitleInContinueWatching() throws Exception {

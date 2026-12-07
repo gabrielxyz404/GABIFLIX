@@ -43,7 +43,9 @@ atual() { adb shell dumpsys activity activities | grep -m1 mResumedActivity | tr
 limpa; curl -s "$H/_ctl?libreset=conta" >/dev/null; abre; sleep 16; snap 01-lista
 T=$(texts); echo "$T" > "$OUT/textos-01.txt"
 ok "abre o Mais Tarde (ecrã próprio)" $(atual | grep -q TvLibraryActivity && echo 1 || echo 0) "$(atual)"
-ok "título e contagens (Tudo 32)" $(echo "$T" | grep -q "Mais Tarde" && echo "$T" | grep -qE "Tudo.*32" && echo 1 || echo 0)
+ok "título e contagens (Tudo 28: os 5 vistos ficam escondidos)" $(echo "$T" | grep -q "Mais Tarde" && echo "$T" | grep -qE "Tudo.*28" && echo 1 || echo 0)
+ok "sem filtros Por ver / Vistos" $(echo "$T" | grep -qE "Por ver|Vistos" && echo 0 || echo 1)
+ok "nenhum título visto aparece (etiqueta Visto, filme visto sem marca)" $(echo "$T" | grep -qE "Visto|Visto Sem Marca" && echo 0 || echo 1)
 ok "títulos em português (nenhum nome em inglês da conta)" $(echo "$T" | grep -q "Original EN" && echo 0 || echo 1)
 ok "há linhas com ano e tipo" $(echo "$T" | grep -qE "20[0-9]{2} · (Filme|Série)" && echo 1 || echo 0)
 ok "o foco entra na primeira linha" $([ -n "$(focus)" ] && echo 1 || echo 0) "$(focus)"
@@ -55,15 +57,9 @@ FC=$(focus); ok "cima na primeira linha leva aos filtros" $(echo "$FC" | grep -q
 
 # ---------- 2. filtros e ordens ----------
 tecla DPAD_RIGHT DPAD_CENTER; sleep 1; snap 04-filmes
-ok "filtro Filmes: 22 títulos" $(tem "22 títulos" && echo 1 || echo 0)
-tecla DPAD_RIGHT DPAD_CENTER; sleep 1
-ok "Séries (e Filmes sai): 10 títulos" $(tem "10 títulos" && echo 1 || echo 0)
-tecla DPAD_RIGHT DPAD_CENTER; sleep 1; snap 05-porver
-ok "Séries + Por ver: 9 títulos" $(tem "9 títulos" && echo 1 || echo 0)
-tecla DPAD_CENTER; sleep 1
-tecla DPAD_RIGHT DPAD_CENTER; sleep 1
-ok "Séries + Vistos: 1 título" $(tem "1 título" && echo 1 || echo 0)
-tecla DPAD_CENTER; sleep 1
+ok "filtro Filmes: 19 títulos" $(tem "19 títulos" && echo 1 || echo 0)
+tecla DPAD_RIGHT DPAD_CENTER; sleep 1; snap 05-series
+ok "filtro Séries (e Filmes sai): 9 títulos" $(tem "9 títulos" && echo 1 || echo 0)
 tecla DPAD_RIGHT DPAD_CENTER; sleep 1; snap 06-az
 ok "ordem A–Z" $(tem "A–Z" && echo 1 || echo 0)
 tecla DPAD_CENTER; sleep 1; snap 07-ano
@@ -84,13 +80,17 @@ ok "uma ficha por série, no máximo (máx por série / séries pedidas: $FICHAS
 # ---------- 3. OK longo: folha de opções ----------
 tecla DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP; tecla DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_CENTER; sleep 1   # chips: volta a Tudo
 tecla DPAD_DOWN; sleep 0.5
-S0=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0)")
+S0=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0 and i.get('removed'))")
 longo; snap 09-folha
 T=$(texts)
 ok "OK longo abre a folha com Abrir a ficha / Marcar como visto / Selecionar vários / Remover" $(echo "$T" | grep -q "Abrir a ficha" && echo "$T" | grep -q "Marcar como visto" && echo "$T" | grep -q "Selecionar vários" && echo "$T" | grep -q "Remover do Mais Tarde" && echo 1 || echo 0)
 tecla DPAD_DOWN DPAD_CENTER; sleep 2; snap 10-visto
-S1=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0)")
-ok "Marcar como visto: etiqueta 'Visto' e gravado na conta ($S0 -> $S1)" $(tem "Visto" && [ "$S1" -gt "$S0" ] && echo 1 || echo 0)
+S1=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0 and i.get('removed'))")
+ok "Marcar como visto: sai da lista e fica gravado como visto + removido na conta ($S0 -> $S1)" $([ "$S1" -gt "$S0" ] && ! tem "O Pequeno Guerreiro" && echo 1 || echo 0)
+ok "aviso 'Menu: Anular' depois de marcar como visto" $(tem "Anular" && echo 1 || echo 0)
+tecla MENU; sleep 2; snap 10b-anulado
+S2=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0 and i.get('removed'))")
+ok "Menu anula: o título volta à lista e à conta ($S1 -> $S2)" $([ "$S2" -lt "$S1" ] && tem "O Pequeno Guerreiro" && echo 1 || echo 0)
 tecla DPAD_CENTER; sleep 3
 ok "OK curto abre a ficha" $(atual | grep -q TvDetailActivity && echo 1 || echo 0) "$(atual)"
 tecla BACK; sleep 2

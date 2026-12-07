@@ -76,7 +76,7 @@ def narrow(b, lib):
 
 def run(p):
     b = getattr(p, ENGINE).launch()
-    lib, seen, newep = account(); shown = [it for it in lib if it["type"] in ("movie", "series") and not it["removed"]]; N = len(shown)
+    lib, seen, newep = account(); shown = [it for it in lib if it["type"] in ("movie", "series") and not it["removed"] and it["_id"] not in seen]; N = len(shown)
     movies_n = sum(1 for it in shown if it["type"] == "movie"); series_n = N - movies_n
     narrow(b, lib)
     for prof in ("phone", "mac1280", "mac1440"):
@@ -90,24 +90,22 @@ def run(p):
         tt = titles(pg); want = {IDX[it["_id"]][2] if it["_id"] in IDX else it["name"] for it in shown}
         check(T + " títulos em português pelo índice (e o nome da conta quando não há)", set(tt) == want, [t for t in tt if t not in want][:3])
         check(T + " sem títulos em inglês da conta", not any(t.startswith("Original EN") for t in tt))
-        c0 = chipn(pg); check(T + " contagens Tudo/Filmes/Séries/Por ver/Vistos", c0 == {"all": N, "movie": movies_n, "series": series_n, "todo": N - len(seen), "seen": len(seen)}, c0)
+        c0 = chipn(pg); check(T + " contagens Tudo/Filmes/Séries (os vistos ficam de fora)", c0 == {"all": N, "movie": movies_n, "series": series_n}, c0)
         check(T + " sem rolagem lateral", pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"))
         ids = pg.eval_on_selector_all("[data-fp=mt-row]", "e=>e.map(x=>x.dataset.id)")
         exp = [it["_id"] for it in sorted(shown, key=lambda x: x["_ctime"], reverse=True)]
         check(T + " ordem 'adicionados há pouco' (mais recente primeiro)", [i for i in ids if i in exp] == sorted(exp, key=lambda i: -next(int(x["_ctime"][8:10]) for x in shown if x["_id"] == i)) or [next(x["_ctime"] for x in shown if x["_id"] == i) for i in ids] == sorted([next(x["_ctime"] for x in shown if x["_id"] == i) for i in ids], reverse=True))
         # etiquetas
-        check(T + " 'Visto' nos %d vistos" % len(seen), pg.locator("[data-fp=mt-tag-seen]").count() == len(seen), pg.locator("[data-fp=mt-tag-seen]").count())
+        check(T + " os %d vistos não aparecem (nem etiqueta nem linha)" % len(seen), pg.locator("[data-fp=mt-tag-seen]").count() == 0 and not any(pg.locator("[data-id='%s']" % i).count() for i in seen) and not pg.locator("[data-fp=mt-chip-seen], [data-fp=mt-chip-todo]").count(), pg.locator("[data-fp=mt-row]").count())
         pg.wait_for_function("document.querySelectorAll('[data-fp=mt-tag-new]').length>=%d" % len(newep), timeout=8000)
         check(T + " 'Novo episódio' nas %d séries com episódio recente" % len(newep), pg.locator("[data-fp=mt-tag-new]").count() == len(newep), pg.locator("[data-fp=mt-tag-new]").count())
         check(T + " 'Novo episódio': um pedido por série que começaste (nenhum para as outras)", len(day["hits"]) == len(set(day["hits"])) and set(day["hits"]) <= {it["_id"] for it in shown if it["type"] == "series" and (it["state"]["video_id"] or it["state"]["timesWatched"])}, day["hits"])
-        check(T + " série a meio não aparece como 'Vista'", all(pg.locator("[data-id='%s'] [data-fp=mt-tag-seen]" % it["_id"]).count() == 0 for it in shown if it["type"] == "series" and it["state"]["video_id"] and not it["state"]["flaggedWatched"]))
+        check(T + " série a meio e filme revisto a meio continuam na lista", pg.locator("[data-id='%s']" % "tt7777772").count() == 1 and all(pg.locator("[data-id='%s']" % it["_id"]).count() == 1 for it in shown if it["type"] == "series" and it["state"]["video_id"] and not it["state"]["flaggedWatched"]))
         shot(pg, prof + "-lista")
         # filtros
         pg.click("[data-fp=mt-chip-movie]"); pg.wait_for_timeout(250); check(T + " filtro Filmes", rows.count() == movies_n and chipn(pg)["all"] == N, rows.count())
-        pg.click("[data-fp=mt-chip-seen]"); pg.wait_for_timeout(250); nm = sum(1 for it in shown if it["type"] == "movie" and it["_id"] in seen); check(T + " Filmes + Vistos", rows.count() == nm, rows.count())
-        check(T + " o endereço guarda os filtros", "f=movie" in pg.evaluate("location.hash") and "s=seen" in pg.evaluate("location.hash"), pg.evaluate("location.hash"))
-        pg.click("[data-fp=mt-chip-seen]"); pg.click("[data-fp=mt-chip-todo]"); pg.wait_for_timeout(250); check(T + " Filmes + Por ver", rows.count() == movies_n - nm, rows.count())
-        pg.click("[data-fp=mt-chip-movie]"); pg.click("[data-fp=mt-chip-series]"); pg.click("[data-fp=mt-chip-todo]"); pg.wait_for_timeout(250); check(T + " Séries", rows.count() == series_n and chipn(pg)["all"] == N, rows.count())
+        check(T + " o endereço guarda o filtro", "f=movie" in pg.evaluate("location.hash"), pg.evaluate("location.hash"))
+        pg.click("[data-fp=mt-chip-series]"); pg.wait_for_timeout(250); check(T + " Séries", rows.count() == series_n and chipn(pg)["all"] == N, rows.count())
         pg.click("[data-fp=mt-chip-series]"); pg.wait_for_timeout(200)
         # filtro sem resultados (Vistos + Séries com todos os vistos removidos não existe: usa Séries + Vistos = 1; para vazio vai à frente, no contexto sem vistos)
         # ordens
@@ -128,8 +126,11 @@ def run(p):
         check(T + " selecionar: barra '3 escolhidos'", "3 escolhidos" in pg.inner_text("[data-fp=mt-selbar]"), pg.inner_text("[data-fp=mt-selbar]").replace("\n", " "))
         check(T + " selecionar: tocar não abre a ficha", "library" in pg.evaluate("location.hash"))
         shot(pg, prof + "-selecionar")
-        n0 = len(st.puts); pg.click("[data-fp=mt-sel-seen]"); pg.wait_for_timeout(500)
-        check(T + " marcar 3 como vistos: uma só gravação com 3 itens", len(st.puts) == n0 + 3 and all(c["state"]["timesWatched"] > 0 or c["state"]["flaggedWatched"] for c in st.puts[n0:]), len(st.puts) - n0)
+        n0 = len(st.puts); b0 = rows.count(); pg.click("[data-fp=mt-sel-seen]"); pg.wait_for_timeout(700)
+        check(T + " marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos", len(st.puts) == n0 + 3 and all(c["state"]["flaggedWatched"] and c["removed"] for c in st.puts[n0:]), len(st.puts) - n0)
+        check(T + " os 3 vistos saem da lista, com toast 'Anular'", rows.count() == b0 - 3 and "visto" in pg.inner_text("[data-fp=mt-undo]"), rows.count())
+        pg.click("[data-fp=mt-undo-btn]"); pg.wait_for_timeout(600)
+        check(T + " Anular devolve os 3 como estavam (por ver, na lista)", rows.count() == b0 and not any(c["removed"] or c["state"]["flaggedWatched"] for c in st.puts[-3:]) and all(pg.locator("[data-id='%s']" % i).count() == 1 for i in pick_ids), (rows.count(), b0))
         check(T + " ao sair de selecionar a barra desaparece", pg.locator("[data-fp=mt-selbar]").is_hidden())
         pg.click("[data-fp=mt-select]"); pg.wait_for_timeout(200)
         for i in (0, 1): pg.locator("[data-fp=mt-row]").nth(i).click()
@@ -150,9 +151,9 @@ def run(p):
             check(T + " clique direito: menu com as 4 ações", pg.locator(".fp-mt-pop .fp-mt-mi").count() == 4)
             pg.wait_for_timeout(250); shot(pg, prof + "-menu")
         lib_item = lambda: next(c for c in reversed(st.puts) if c["_id"] == t0) if any(c["_id"] == t0 for c in st.puts) else None
-        was_seen = pg.locator(r0 + " [data-fp=mt-tag-seen]").count() > 0
-        pg.click("[data-fp=mt-mi-seen]"); pg.wait_for_timeout(400)
-        check(T + " ação Marcar como visto/por ver troca a etiqueta", (pg.locator("[data-id='%s'] [data-fp=mt-tag-seen]" % t0).count() > 0) != was_seen)
+        n2 = len(st.puts); pg.click("[data-fp=mt-mi-seen]"); pg.wait_for_timeout(700)
+        check(T + " ação Marcar como visto: sai da lista e grava removed + visto", pg.locator("[data-id='%s']" % t0).count() == 0 and len(st.puts) == n2 + 1 and st.puts[-1]["removed"] and st.puts[-1]["state"]["flaggedWatched"], len(st.puts) - n2)
+        pg.click("[data-fp=mt-undo-btn]"); pg.wait_for_timeout(600); check(T + " Anular repõe o título", pg.locator("[data-id='%s']" % t0).count() == 1 and not st.puts[-1]["removed"])
         if phone: longpress(pg, "[data-id='%s']" % t0)
         else: pg.locator("[data-id='%s']" % t0).click(button="right")
         pg.wait_for_selector(".fp-mt-sheet, .fp-mt-pop"); pg.keyboard.press("Escape"); pg.wait_for_timeout(350)
@@ -166,8 +167,9 @@ def run(p):
             r1 = pg.locator("[data-fp=mt-row]").nth(1); r1.hover(); pg.wait_for_timeout(250)
             check(T + " Mac: botões ao passar o rato (visto, remover)", r1.locator(".fp-mt-qb").first.is_visible() and r1.locator(".fp-mt-qb").count() == 2)
             shot(pg, prof + "-hover")
-            id1 = r1.get_attribute("data-id"); s0 = r1.locator("[data-fp=mt-tag-seen]").count(); r1.locator("[data-fp=mt-q-seen]").click(); pg.wait_for_timeout(350)
-            check(T + " Mac: botão ✓ marca/desmarca visto", pg.locator("[data-id='%s'] [data-fp=mt-tag-seen]" % id1).count() != s0)
+            id1 = r1.get_attribute("data-id"); r1.locator("[data-fp=mt-q-seen]").click(); pg.wait_for_timeout(700)
+            check(T + " Mac: botão ✓ marca como visto e tira da lista", pg.locator("[data-id='%s']" % id1).count() == 0)
+            pg.click("[data-fp=mt-undo-btn]"); pg.wait_for_timeout(600)
         # abrir a ficha com clique
         pg.locator("[data-fp=mt-row]").nth(3).locator("a").click(); pg.wait_for_timeout(600)
         check(T + " clicar abre a ficha", "#/detail/" in pg.evaluate("location.hash"), pg.evaluate("location.hash"))
@@ -185,7 +187,7 @@ def run(p):
         ctx, st, day = mkctx(b, prof, []); pg = ctx.new_page(); goto(pg)
         check(T + " estado vazio: explica como guardar", pg.locator("[data-fp=mt-empty]").count() == 1 and "Mais Tarde" in pg.inner_text("[data-fp=mt-empty]") and pg.locator("[data-fp=mt-cta]").count() == 1, pg.inner_text("[data-fp=mt-empty]")[:60])
         check(T + " estado vazio sem cabeçalho de filtros", pg.locator(".fp-mt-head").is_hidden()); shot(pg, prof + "-vazio"); ctx.close()
-        ctx, st, day = mkctx(b, prof, [item("tt0111161", "x", "movie", 1)]); pg = ctx.new_page(); goto(pg, "?s=seen")
+        ctx, st, day = mkctx(b, prof, [item("tt0111161", "x", "movie", 1)]); pg = ctx.new_page(); goto(pg, "?f=series")
         check(T + " filtro sem resultados: mensagem e 'Limpar filtros'", pg.locator("[data-fp=mt-empty-filter]").count() == 1)
         pg.click("[data-fp=mt-clear]"); pg.wait_for_timeout(300); check(T + " Limpar filtros mostra a lista", pg.locator("[data-fp=mt-row]").count() == 1); shot(pg, prof + "-filtro-vazio"); ctx.close()
         # índice lento (esqueleto sem saltos) e índice em falha (nomes da conta)

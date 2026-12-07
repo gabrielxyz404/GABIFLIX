@@ -17,8 +17,8 @@ import java.util.TimeZone;
 
 /**
  * As regras do Mais Tarde (a lista de desejos), sem ecrã e sem rede, para a prova na JVM. São as mesmas da página web (ui/js/v-library.js):
- * só filmes e séries que não foram removidos; "visto" = filme com contador ou marca, série só quando foi marcada como vista (ter um episódio visto não faz a série "vista");
- * filtros por tipo e por estado; três ordens; "Novo episódio" = um episódio que saiu nos últimos 21 dias e que ainda não chegaste a ver.
+ * só filmes e séries que não foram removidos e que ainda não viste (os vistos ficam escondidos, a conta não se mexe); "visto" = filme com marca, ou com contador e sem progresso a meio,
+ * série só quando foi marcada como vista (ter um episódio visto não faz a série "vista"); filtro por tipo; três ordens; "Novo episódio" = um episódio que saiu nos últimos 21 dias e que ainda não chegaste a ver.
  */
 final class LibraryModel {
     private LibraryModel() {}
@@ -26,7 +26,6 @@ final class LibraryModel {
     static final int SORT_RECENT = 0, SORT_AZ = 1, SORT_YEAR = 2;
     static final String[] SORT_LABELS = {"Adicionados há pouco", "A–Z", "Ano"};
     static final int ALL = 0, MOVIE = 1, SERIES = 2;      // tipo
-    static final int ANY = 0, TODO = 1, SEEN = 2;         // estado
     static final long DAY_MS = 86_400_000L;
     static final int NEW_DAYS = 21;
 
@@ -56,14 +55,14 @@ final class LibraryModel {
     static boolean listable(JSONObject it) {
         if (it == null || it.optBoolean("removed")) return false;
         String t = it.optString("type");
-        return "movie".equals(t) || "series".equals(t);
+        return ("movie".equals(t) || "series".equals(t)) && !isSeen(it);
     }
 
     static boolean isSeen(JSONObject it) {
         JSONObject s = it.optJSONObject("state");
         if (s == null) return false;
         if ("series".equals(it.optString("type"))) return s.optInt("flaggedWatched") > 0;
-        return s.optInt("timesWatched") > 0 || s.optInt("flaggedWatched") > 0;
+        return s.optInt("flaggedWatched") > 0 || (s.optInt("timesWatched") > 0 && s.optLong("timeOffset") <= 0);
     }
 
     /** "tt123:2:5" -> {2, 5}; null se não for um episódio */
@@ -154,15 +153,12 @@ final class LibraryModel {
     }
 
     /** as linhas para o ecrã: filtradas por tipo e estado e ordenadas */
-    static List<Row> rows(Collection<JSONObject> lib, Titles titles, NewEps ne, int type, int status, int sort, long nowMs) {
+    static List<Row> rows(Collection<JSONObject> lib, Titles titles, NewEps ne, int type, int sort, long nowMs) {
         List<Row> out = new ArrayList<>();
         for (JSONObject it : lib) {
             if (!listable(it)) continue;
-            boolean seen = isSeen(it);
             if (type == MOVIE && !"movie".equals(it.optString("type"))) continue;
             if (type == SERIES && !"series".equals(it.optString("type"))) continue;
-            if (status == TODO && seen) continue;
-            if (status == SEEN && !seen) continue;
             out.add(row(it, titles, ne, nowMs));
         }
         final Collator coll = Collator.getInstance(new Locale("pt", "PT"));
@@ -194,24 +190,23 @@ final class LibraryModel {
         return new Row(it, title, year, poster, isSeen(it), nw);
     }
 
-    /** {tudo, filmes, séries, por ver, vistos}: os de tipo contam dentro do estado escolhido e os de estado dentro do tipo escolhido */
-    static int[] counts(Collection<JSONObject> lib, int type, int status) {
-        int[] c = new int[5];
+    /** {tudo, filmes, séries} dos que estão na lista (os vistos não contam) */
+    static int[] counts(Collection<JSONObject> lib) {
+        int[] c = new int[3];
         for (JSONObject it : lib) {
             if (!listable(it)) continue;
-            boolean seen = isSeen(it), movie = "movie".equals(it.optString("type"));
-            if (status == ANY || (status == SEEN) == seen) { c[0]++; c[movie ? 1 : 2]++; }
-            if (type == ALL || (type == MOVIE) == movie) c[seen ? 4 : 3]++;
+            c[0]++; c["movie".equals(it.optString("type")) ? 1 : 2]++;
         }
         return c;
     }
 
-    /** marcar como visto (filme: contador; série: marca de vista) ou como por ver */
-    static void setSeen(JSONObject it, boolean on, String now) throws JSONException {
+    /** marcar como visto e tirar da lista de uma vez (filme: contador; série: marca de vista); o que já tinha tempo parado deixa de ter */
+    static void setSeenOut(JSONObject it, String now) throws JSONException {
         JSONObject st = it.optJSONObject("state");
         if (st == null) { st = new JSONObject(); it.put("state", st); }
-        if (on) { st.put("lastWatched", now).put("timeOffset", 0).put("timesWatched", Math.max(1, st.optInt("timesWatched"))).put("flaggedWatched", 1); }
-        else { st.put("timesWatched", 0).put("flaggedWatched", 0); }
+        st.put("lastWatched", now).put("timeOffset", 0).put("timesWatched", Math.max(1, st.optInt("timesWatched"))).put("flaggedWatched", 1);
+        it.put("removed", true);
+        it.put("temp", false);
     }
 
     /** tirar da lista (o que já tem tempo parado continua no Continuar a ver) ou repor */

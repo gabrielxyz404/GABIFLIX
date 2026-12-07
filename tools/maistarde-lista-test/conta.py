@@ -21,6 +21,8 @@ def account():
     for i, r in enumerate(movies):
         lib.append(item(r[0], "Original EN %s" % r[0], "movie", i, **({"timesWatched": 1, "flaggedWatched": 1} if i in (2, 5, 9, 14) else {})))
         if i in (2, 5, 9, 14): seen.add(r[0])
+    lib.append(item("tt7777771", "Filme Visto Sem Marca", "movie", 7, timesWatched=1)); seen.add("tt7777771")   # contador sem progresso a meio: visto, fica escondido
+    lib.append(item("tt7777772", "Filme Revisto A Meio", "movie", 8, timesWatched=1, timeOffset=500000, duration=6000000))   # voltou a vê-lo e parou a meio: continua na lista
     for j, r in enumerate(series):
         i = 20 + j
         if j in (0, 3): lib.append(item(r[0], "Original EN %s" % r[0], "series", i, video_id=r[0] + ":2:1", timeOffset=1, duration=0, timesWatched=3)); newep.append(r[0])   # à espera do T2 E1, que saiu há dias

@@ -31,7 +31,7 @@ import java.util.Set;
 
 /**
  * Mais Tarde da TV: a lista de desejos (filmes e séries guardados para ver depois), navegável só com o comando.
- * Filtros no topo (Tudo, Filmes, Séries, Por ver, Vistos e a ordem), linhas de cerca de 5 por ecrã, OK abre a ficha e OK longo abre a folha de opções
+ * Filtros no topo (Tudo, Filmes, Séries e a ordem), linhas de cerca de 5 por ecrã, OK abre a ficha e OK longo abre a folha de opções
  * (abrir, marcar como visto, selecionar vários, remover), como no Continuar a ver. As regras estão em {@link LibraryModel}.
  */
 public class TvLibraryActivity extends TvBase {
@@ -47,7 +47,7 @@ public class TvLibraryActivity extends TvBase {
     private boolean neRunning;
 
     // estado
-    private int fType = LibraryModel.ALL, fStatus = LibraryModel.ANY, sort = LibraryModel.SORT_RECENT;
+    private int fType = LibraryModel.ALL, sort = LibraryModel.SORT_RECENT;
     private boolean selecting;
     private final Set<String> picked = new LinkedHashSet<>();
     private List<LibraryModel.Row> rows = new ArrayList<>();
@@ -56,7 +56,7 @@ public class TvLibraryActivity extends TvBase {
 
     // vistas
     private TextView countView, statusView, hintText;
-    private final TextView[] chip = new TextView[6];
+    private final TextView[] chip = new TextView[4];
     private LinearLayout chipsRow, hintBar;
     private RecyclerView list;
     private RowAdapter adapter;
@@ -104,7 +104,7 @@ public class TvLibraryActivity extends TvBase {
                 return false;
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.rightMargin = Ui.dp(this, i == 2 ? 20 : 10);   // um espaço entre os filtros de tipo e os de estado
+            lp.rightMargin = Ui.dp(this, i == 2 ? 20 : 10);   // um espaço entre os filtros de tipo e a ordem
             chipsRow.addView(chip[i], lp);
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -257,7 +257,7 @@ public class TvLibraryActivity extends TvBase {
     private void rebuild() {
         if (!loaded) return;
         if (idx == null && !idxGaveUp) return;   // espera (até 1,5 s) pelos títulos em português
-        int[] c = LibraryModel.counts(all, fType, fStatus);
+        int[] c = LibraryModel.counts(all);
         int total = 0;
         for (JSONObject it : all) if (LibraryModel.listable(it)) total++;
         if (total == 0) {
@@ -267,10 +267,10 @@ public class TvLibraryActivity extends TvBase {
             return;
         }
         chipsRow.setVisibility(View.VISIBLE); emptyBox.setVisibility(View.GONE); statusView.setVisibility(View.GONE);
-        String[] labels = {"Tudo", "Filmes", "Séries", "Por ver", "Vistos"};
-        for (int i = 0; i < 5; i++) chip[i].setText(labels[i] + "  " + c[i]);
-        chip[5].setText("Ordenar: " + LibraryModel.SORT_LABELS[sort]);
-        List<LibraryModel.Row> next = LibraryModel.rows(all, titles, newEps, fType, fStatus, sort, System.currentTimeMillis());
+        String[] labels = {"Tudo", "Filmes", "Séries"};
+        for (int i = 0; i < 3; i++) chip[i].setText(labels[i] + "  " + c[i]);
+        chip[3].setText("Ordenar: " + LibraryModel.SORT_LABELS[sort]);
+        List<LibraryModel.Row> next = LibraryModel.rows(all, titles, newEps, fType, sort, System.currentTimeMillis());
         if (selecting) { Set<String> have = new LinkedHashSet<>(); for (LibraryModel.Row r : next) have.add(r.id); picked.retainAll(have); }
         View f = getCurrentFocus();
         boolean listHadFocus = f != null && list.findContainingItemView(f) != null;
@@ -284,7 +284,7 @@ public class TvLibraryActivity extends TvBase {
         boolean none = rows.isEmpty();
         list.setVisibility(none ? View.GONE : View.VISIBLE);
         filterEmpty.setVisibility(none ? View.VISIBLE : View.GONE);
-        if (none) filterEmptyTitle.setText(fStatus == LibraryModel.SEEN ? "Ainda não há títulos vistos" : fStatus == LibraryModel.TODO ? "Não há nada por ver" : fType == LibraryModel.SERIES ? "Sem séries na lista" : "Sem filmes na lista");
+        if (none) filterEmptyTitle.setText(fType == LibraryModel.SERIES ? "Sem séries na lista" : "Sem filmes na lista");
         if (none) return;
         if (firstFocus) { firstFocus = false; focusRow(0); return; }
         if (listHadFocus && (focusPos < 0 || focusPos != oldFocusPos)) {   // a linha onde estava o foco saiu ou mudou de sítio: o foco fica no vizinho
@@ -338,7 +338,7 @@ public class TvLibraryActivity extends TvBase {
     }
 
     private void paintChips() {
-        boolean[] on = {fType == LibraryModel.ALL, fType == LibraryModel.MOVIE, fType == LibraryModel.SERIES, fStatus == LibraryModel.TODO, fStatus == LibraryModel.SEEN, false};
+        boolean[] on = {fType == LibraryModel.ALL, fType == LibraryModel.MOVIE, fType == LibraryModel.SERIES, false};
         for (int i = 0; i < chip.length; i++) {
             chip[i].setSelected(on[i]);
             chip[i].setTextColor(on[i] ? Color.BLACK : Color.WHITE);
@@ -350,8 +350,6 @@ public class TvLibraryActivity extends TvBase {
             case 0: fType = LibraryModel.ALL; break;
             case 1: fType = fType == LibraryModel.MOVIE ? LibraryModel.ALL : LibraryModel.MOVIE; break;
             case 2: fType = fType == LibraryModel.SERIES ? LibraryModel.ALL : LibraryModel.SERIES; break;
-            case 3: fStatus = fStatus == LibraryModel.TODO ? LibraryModel.ANY : LibraryModel.TODO; break;
-            case 4: fStatus = fStatus == LibraryModel.SEEN ? LibraryModel.ANY : LibraryModel.SEEN; break;
             default: sort = (sort + 1) % LibraryModel.SORT_LABELS.length; break;
         }
         lastFocusId = null;
@@ -372,6 +370,7 @@ public class TvLibraryActivity extends TvBase {
             hint("OK longo", "Ações dos escolhidos");
             hint("Voltar", "Sair da seleção");
         } else {
+            if (undoJson != null) hint("Menu", "Anular: " + (undoCount == 1 ? "título visto" : undoCount + " títulos vistos"));
             hint("OK", "Abrir a ficha");
             hint("OK longo", "Opções");
             hint("Cima", "Filtros e ordem");
@@ -449,12 +448,41 @@ public class TvLibraryActivity extends TvBase {
         Net.async(() -> { Stremio.putMany(c, its); return true; }, (ok, err) -> { if (err != null && alive()) { android.widget.Toast.makeText(this, "Não foi possível guardar. A voltar a ler a lista.", android.widget.Toast.LENGTH_LONG).show(); load(); } });
     }
 
-    private void applySeen(Set<String> ids, boolean on) {
+    // marcar como visto tira da lista (e grava removed); durante 7 s a tecla Menu anula
+    private List<String> undoJson;
+    private int undoCount;
+    private final Runnable undoExpire = () -> { undoJson = null; if (alive()) paintHint(); };
+
+    private void applySeenOut(Set<String> ids) {
         List<JSONObject> its = itemsOf(ids);
+        if (its.isEmpty()) return;
+        List<String> snap = new ArrayList<>();
+        for (JSONObject it : its) snap.add(it.toString());
         String now = LibraryModel.nowIso();
-        try { for (JSONObject it : its) LibraryModel.setSeen(it, on, now); } catch (Exception ignored) {}
+        try { for (JSONObject it : its) LibraryModel.setSeenOut(it, now); } catch (Exception ignored) {}
+        picked.removeAll(ids);
+        undoJson = snap; undoCount = snap.size();
+        Net.MAIN.removeCallbacks(undoExpire);
+        Net.MAIN.postDelayed(undoExpire, 7000);
         rebuild();
         save(its);
+    }
+
+    private void undoSeen() {
+        List<String> snap = undoJson;
+        if (snap == null) return;
+        undoJson = null;
+        Net.MAIN.removeCallbacks(undoExpire);
+        List<JSONObject> back = new ArrayList<>();
+        try {
+            for (String js : snap) {
+                JSONObject o = new JSONObject(js);
+                for (int i = 0; i < all.size(); i++) if (all.get(i).optString("_id").equals(o.optString("_id"))) { all.set(i, o); break; }
+                back.add(o);
+            }
+        } catch (Exception ignored) {}
+        rebuild();
+        save(back);
     }
 
     private void applyRemove(Set<String> ids) {
@@ -476,7 +504,7 @@ public class TvLibraryActivity extends TvBase {
         if (selecting) { bulkSheet(r); return; }
         new TvSheet(this, sheetItem(r, r.title), r.meta())
                 .action("Abrir a ficha", () -> PosterAdapter.open(this, r.item))
-                .action(r.seen ? "Marcar como por ver" : "Marcar como visto", () -> applySeen(one(r.id), !r.seen))
+                .action("Marcar como visto", () -> applySeenOut(one(r.id)))
                 .action("Selecionar vários", () -> enterSelect(r.id))
                 .action("Remover do Mais Tarde", () -> applyRemove(one(r.id)))
                 .action("Cancelar", null)
@@ -486,12 +514,9 @@ public class TvLibraryActivity extends TvBase {
     private void bulkSheet(LibraryModel.Row r) {
         final Set<String> ids = new LinkedHashSet<>(picked);
         int n = ids.size();
-        boolean allSeen = n > 0;
-        for (LibraryModel.Row x : rows) if (ids.contains(x.id) && !x.seen) { allSeen = false; break; }
-        final boolean fAllSeen = allSeen;
         TvSheet s = new TvSheet(this, sheetItem(r, n == 0 ? "Nenhum escolhido" : n + (n == 1 ? " título escolhido" : " títulos escolhidos")), "");
         if (n > 0) {
-            s.action(fAllSeen ? "Marcar como por ver" : "Marcar como vistos", () -> { applySeen(ids, !fAllSeen); exitSelect(); });
+            s.action("Marcar como vistos", () -> { applySeenOut(ids); exitSelect(); });
             s.action("Remover do Mais Tarde", () -> confirmRemove(ids));
         }
         s.action("Escolher todos os que estão no ecrã", () -> { for (LibraryModel.Row x : rows) picked.add(x.id); rebuild(); })
@@ -542,6 +567,7 @@ public class TvLibraryActivity extends TvBase {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        if (k == KeyEvent.KEYCODE_MENU && undoJson != null) { if (e.getAction() == KeyEvent.ACTION_UP) undoSeen(); return true; }
         if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN)
             PosterAdapter.Linear.hold = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0;
         return super.dispatchKeyEvent(e);
@@ -709,12 +735,11 @@ public class TvLibraryActivity extends TvBase {
             Context c = h.row.getContext();
             h.title.setText(r.title);
             h.meta.setText(r.meta());
-            h.tagSeen.setVisibility(r.seen ? View.VISIBLE : View.GONE);
+            h.tagSeen.setVisibility(View.GONE);
             h.tagNew.setVisibility(r.newEp ? View.VISIBLE : View.GONE);
-            boolean dim = r.seen && !r.newEp;
-            h.title.setTextColor(dim ? 0xFF9A9AA3 : Ui.TEXT);
-            h.poster.setAlpha(dim ? 0.4f : 1f);
-            h.row.setContentDescription(r.title + ", " + r.meta() + (r.seen ? ", visto" : "") + (r.newEp ? ", novo episódio" : ""));
+            h.title.setTextColor(Ui.TEXT);
+            h.poster.setAlpha(1f);
+            h.row.setContentDescription(r.title + ", " + r.meta() + (r.newEp ? ", novo episódio" : ""));
             h.ck.setVisibility(selecting ? View.VISIBLE : View.GONE);
             boolean on = selecting && picked.contains(r.id);
             GradientDrawable g = Ui.round(on ? 0xFFE53935 : 0x00000000, Ui.dp(c, 13));
@@ -736,8 +761,6 @@ public class TvLibraryActivity extends TvBase {
     }
 
     private int firstActiveChip() {
-        if (fStatus == LibraryModel.TODO) return 3;
-        if (fStatus == LibraryModel.SEEN) return 4;
         return fType == LibraryModel.MOVIE ? 1 : fType == LibraryModel.SERIES ? 2 : 0;
     }
 }
