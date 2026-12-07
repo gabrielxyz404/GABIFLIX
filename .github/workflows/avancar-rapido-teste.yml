@@ -122,7 +122,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: APKs de teste (x86): antes e depois
+      - name: APKs de teste x86, antes e depois
         env:
           GABIFLIX_ABIS: x86,x86_64
         run: |
