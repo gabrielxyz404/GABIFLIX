@@ -54,7 +54,7 @@ cat $OUT/apks-descarregados.txt
 if grep -q "^/$REL/$ESPERADO 200" $OUT/apks-descarregados.txt; then ok 4-descarregou-$ESPERADO SIM; else ok 4-descarregou-$ESPERADO NAO; fi
 OUTROS=$(grep -v "^/$REL/$ESPERADO " $OUT/apks-descarregados.txt | wc -l)
 if [ "$OUTROS" = 0 ]; then ok 5-nenhum-outro-apk SIM; else ok 5-nenhum-outro-apk "NAO ($OUTROS)"; fi
-echo "tamanho descarregado: $(grep "^/$REL/$ESPERADO 200" $OUT/apks-descarregados.txt | head -1 | awk '{print $3}') bytes" | tee -a $RES
+echo "tamanho do APK descarregado: $(stat -c %s $REL/$ESPERADO) bytes" | tee -a $RES
 adb logcat -d | grep "GFUpdate" > $OUT/gfupdate-log.txt
 grep "apks da release" $OUT/gfupdate-log.txt | tail -1 | tee -a $RES
 
