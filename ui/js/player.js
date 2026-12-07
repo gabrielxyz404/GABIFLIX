@@ -79,7 +79,6 @@
         var id = s && s.id || p[0];
         if (id && videoId) location.hash = '#/detail/series/' + encodeURIComponent(id) + '/' + encodeURIComponent(videoId);
     };
-    w.gfRefreshContinue = function () { FP.emit('library'); };
 
     FP.player = { play: play, extras: extras, episodeTitle: episodeTitle };
 })(window);

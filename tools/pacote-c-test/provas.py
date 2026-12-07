@@ -180,18 +180,15 @@ def t23(b, base, tag):
     else:
         check(tag, '23: gfUpdateApp existe', False)
     ctx.close()
-    # Calendário (só existe na app anterior): a ida vale uma abertura; qualquer outra rota volta à UI própria
-    ctx, st = mk(b, 'mac1280', auth=False); ctx.add_init_script("try{sessionStorage.setItem('fp-ui-skip','1')}catch(e){}"); pg = ctx.new_page()
+    # raiz leve: as apps instaladas ainda abrem a raiz; vai logo para ui/ com os parâmetros e o hash
+    ctx, st = mk(b, 'mac1280', auth=False); pg = ctx.new_page()
     try:
-        pg.goto(base + '/index.html#/calendar', wait_until='domcontentloaded'); pg.wait_for_timeout(1200)
-        a = {'caminho': pg.evaluate('location.pathname'), 'skip_guardado': pg.evaluate("sessionStorage.getItem('fp-ui-skip')")}
-        pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(2000)
-        a['depois_de_ir_ao_inicio'] = pg.evaluate('location.pathname')
+        pg.goto(base + '/index.html?fpt=http://10.0.2.2:8097&x=1#/search?search=gigantes', wait_until='domcontentloaded'); pg.wait_for_timeout(1500)
+        a = {'caminho': pg.evaluate('location.pathname'), 'busca': pg.evaluate('location.search'), 'hash': pg.evaluate('location.hash')}
     except Exception as e:
         a = {'erro': str(e)[:120]}
-    rec(tag, 'p23.calendario_e_volta', a)
-    volta = a.get('depois_de_ir_ao_inicio', '').rstrip('/').endswith('/ui') or a.get('depois_de_ir_ao_inicio', '').endswith('/ui/index.html')
-    check(tag, '23: no Calendário fica na app anterior, a chave expira e o Início volta à UI própria', a.get('skip_guardado', 'x') is None and volta and not a.get('caminho', '').startswith('/ui'))
+    rec(tag, 'p23.raiz_leve', a)
+    check(tag, '23: a raiz leve passa para ui/ e mantém parâmetros e hash', (a.get('caminho', '').rstrip('/').endswith('/ui') or a.get('caminho', '').endswith('/ui/index.html')) and a.get('busca') == '?fpt=http://10.0.2.2:8097&x=1' and a.get('hash') == '#/search?search=gigantes')
     ctx.close()
 
 

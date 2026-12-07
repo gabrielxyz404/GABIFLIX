@@ -18,9 +18,8 @@
         cur = null;
         var name = ALIAS[r.parts[0]] || r.parts[0] || '';
         if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
-        // Continuar a ver não tem entrada visível: vai para o Início; o Calendário e o leitor da web ainda só existem na app atual
+        // Continuar a ver não tem entrada visível: vai para o Início
         if (name === 'continuewatching') { location.replace('#/'); return; }
-        if (name === 'calendar' || name === 'player') { FP.handoff(location.hash); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
         if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);

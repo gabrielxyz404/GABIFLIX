@@ -1,7 +1,7 @@
 name: UI própria etapa 1 (provas, sem publicar)
 
-# Provas da UI própria (pasta ui/): navegador (Chromium e WebKit, celular e Mac) com conta e addons simulados; comparação ecrã a ecrã com a app atual;
-# emulador Android com a UI nova aberta dentro da app real; compilação do app do Mac. NUNCA publica o app (não toca em android.yml nem mac.yml).
+# Provas da UI própria (pasta ui/): navegador (Chromium e WebKit, celular e Mac) com conta e addons simulados (ficha larga e menu); compilação do app do Mac e abertura da raiz leve na janela.
+# A app antiga (Stremio Web) já não está no site: as provas cruzadas e o emulador que a usavam saíram com ela. NUNCA publica o app (não toca em android.yml nem mac.yml).
 # Dispara ao enviar um branch chamado ui-propria-run-<nome>; os resultados vão para ui-propria-out-<nome>-<trabalho>.
 on:
   push:
@@ -35,17 +35,8 @@ jobs:
           git worktree add --detach /tmp/principal origin/main
           (cd /tmp/principal && nohup python3 -m http.server 8098 >/tmp/srv-principal.log 2>&1 &)
           sleep 2; curl -sI http://localhost:8098/ui/index.html | head -1
-      - name: Provas funcionais
-        id: suite
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-          OUT: /tmp/out
-        run: cd tools/ui-propria-test && python3 suite.py 2>&1 | tee /tmp/suite.log
       - name: Ficha larga (A3+ Central; telemóvel inalterado, 0 píxeis; funcional)
         id: ficha
-        if: ${{ !contains(github.ref_name, 'diag') }}
         continue-on-error: true
         env:
           ENGINE: ${{ matrix.motor }}
@@ -53,49 +44,6 @@ jobs:
           BASE: http://localhost:8099
           BASE_OLD: http://localhost:8098
         run: set -o pipefail; cd tools/ui-propria-test && python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha.log
-      - name: Definições (provas cruzadas app atual x UI nova)
-        id: cruzadas
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-          SHOTS: /tmp/out/cruzadas
-        run: set -o pipefail; cd tools/ui-propria-test && python3 settings_cross.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/cruzadas.log
-      - name: Pesquisar e Mais Tarde (provas cruzadas app atual x UI nova)
-        id: biblioteca
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-        run: set -o pipefail; cd tools/ui-propria-test && python3 lib_cross.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/biblioteca.log
-      - name: Addons (provas cruzadas app atual x UI nova, so endereços inventados)
-        id: addons
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-        run: set -o pipefail; cd tools/ui-propria-test && python3 ad_cross.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/addons.log
-      - name: Descobrir (provas cruzadas app atual x UI nova)
-        id: descobrir
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-        run: set -o pipefail; cd tools/ui-propria-test && python3 disc_cross.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/descobrir.log
-      - name: "Rotas (intro, 404, aliases, Continuar a ver, Calendário)"
-        id: rotas
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-        run: set -o pipefail; cd tools/ui-propria-test && python3 rotas_cross.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/rotas.log
-      - name: "Troca (a UI própria é a normal: sessão existente, ?ui=off, endereços)"
-        id: troca
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-        run: set -o pipefail; cd tools/ui-propria-test && python3 troca_test.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/troca.log
       - name: Menu (fecho por toque, arrastar, Escape e Voltar)
         id: menu
         if: ${{ !contains(github.ref_name, 'diag') }}
@@ -103,85 +51,17 @@ jobs:
         env:
           ENGINE: ${{ matrix.motor }}
         run: set -o pipefail; cd tools/ui-propria-test && python3 menu_test.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/menu.log
-      - name: Paridade visual com a app atual
-        if: matrix.motor == 'chromium'
-        continue-on-error: true
-        env:
-          SHOTS: /tmp/out/paridade
-        run: cd tools/ui-propria-test && python3 paridade.py 2>&1 | tee /tmp/paridade.log
-      - name: Estados lado a lado (app atual x UI nova)
-        if: ${{ !contains(github.ref_name, 'diag') }}
-        continue-on-error: true
-        env:
-          ENGINE: ${{ matrix.motor }}
-          SHOTS: /tmp/out/estados
-          PROFS: phone,mac,browser
-        run: cd tools/ui-propria-test && python3 estados.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/estados.log
-      - name: Diagnóstico da app atual neste motor
-        if: matrix.motor == 'webkit'
-        continue-on-error: true
-        env:
-          ENGINE: webkit
-          OUT: /tmp/out
-        run: cd tools/ui-propria-test && python3 webkit_diag.py 2>&1 | tee /tmp/webkit-diag.log
       - name: Guardar
         if: always()
         run: |
-          mkdir -p /tmp/out; cp /tmp/estados.log /tmp/webkit-diag.log /tmp/out/ 2>/dev/null || true; cp /tmp/ficha.log /tmp/suite.log /tmp/paridade.log /tmp/cruzadas.log /tmp/menu.log /tmp/biblioteca.log /tmp/addons.log /tmp/descobrir.log /tmp/rotas.log /tmp/troca.log /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out; cp /tmp/ficha.log /tmp/menu.log /tmp/out/ 2>/dev/null || true
           cd /tmp/out && git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ui-propria-out-${{ github.ref_name }}-web-${{ matrix.motor }}
       - name: Resultado
-        if: steps.suite.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.cruzadas.outcome == 'failure' || steps.biblioteca.outcome == 'failure' || steps.addons.outcome == 'failure' || steps.descobrir.outcome == 'failure' || steps.rotas.outcome == 'failure' || steps.troca.outcome == 'failure' || steps.menu.outcome == 'failure'
+        if: steps.ficha.outcome == 'failure' || steps.menu.outcome == 'failure'
         run: exit 1
 
-  emulador:
-    if: ${{ !contains(github.ref_name, 'diag') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: APK de teste (x86)
-        env:
-          GABIFLIX_ABIS: x86,x86_64
-        run: |
-          set -o pipefail
-          gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
-          cp android/app/build/outputs/apk/release/app-release.apk /tmp/teste.apk
-      - name: Filme de teste
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc >/dev/null
-          bash tools/android-player-test/mk-media.sh /tmp/media
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Emulador de celular
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_4
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 1800 bash tools/ui-propria-test/emulador.sh /tmp/teste.apk
-      - name: Guardar
-        if: always()
-        run: |
-          cd shots || exit 0
-          git init -q -b x && git add -A
-          git -c user.name=ci -c user.email=ci@x commit -qm emulador
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:ui-propria-out-${{ github.ref_name }}-emulador
-      - name: Resultado
-        run: '! grep -q FALHA shots/resultado.txt'
 
   mac:
     if: ${{ !contains(github.ref_name, 'diag') }}
@@ -199,7 +79,6 @@ jobs:
       - name: Mostrar o erro (se houver)
         if: failure()
         run: grep -n -E "error:|fatal|No such|cannot find" build.log | head -30
-      - name: Abrir o site pela raiz na janela do Mac (sem sinal tem de abrir a UI própria; ?ui=off volta atrás)
         run: |
           xattr -cr mac/build/FramePlay.app
           mkdir -p /tmp/telas; R=/tmp/telas/resultado.txt; : > $R
@@ -220,11 +99,7 @@ jobs:
           abrir "http://127.0.0.1:8099/index.html"; O=$(web "$INFO"); say "raiz sem sinal: $O"; shot m01-raiz
           echo "$O" | grep -q "^/ui/" && echo "$O" | grep -q "| mac |" && echo "$O" | grep -q "| object |" && echo "$O" | grep -q "top=true" && say "OK a raiz abre a UI própria na janela do Mac, com a ponte nativa (gfmac)" || say "FALHA a raiz nao abriu a UI propria com a ponte nativa: $O"
           web "js location.hash='#/settings'; 'ok'" 3 >/dev/null; O=$(web "js document.querySelectorAll('.fp-sa-tab').length + ' tabs'"); say "definições: $O"; shot m02-definicoes
-          abrir "http://127.0.0.1:8099/index.html?ui=off"; O=$(web "js location.pathname + ' | ' + document.documentElement.getAttribute('data-gf-app')"); say "?ui=off: $O"; shot m03-off
-          echo "$O" | grep -q "/ui/" && say "FALHA ?ui=off abriu a UI própria" || say "OK ?ui=off abre a app anterior"
-          abrir "http://127.0.0.1:8099/index.html"; O=$(web "js location.pathname"); echo "$O" | grep -q "/ui/" && say "FALHA o interruptor nao ficou guardado" || say "OK o interruptor ?ui=off fica guardado depois de reabrir a app"
-          abrir "http://127.0.0.1:8099/index.html?ui=nova"; O=$(web "js location.pathname"); echo "$O" | grep -q "/ui/" && say "OK ?ui=nova volta a ligar a UI própria" || say "FALHA ?ui=nova nao voltou a ligar: $O"
-          abrir "http://127.0.0.1:8099/index.html?ui=nova"; web "js localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'})); location.hash='#/detail/movie/tt0816692'; 'ok'" 3 >/dev/null; sleep 12
+          abrir "http://127.0.0.1:8099/index.html"; web "js localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'})); location.hash='#/detail/movie/tt0816692'; 'ok'" 3 >/dev/null; sleep 12
           O=$(web "js innerWidth + 'x' + innerHeight + ' | dw=' + document.documentElement.getAttribute('data-fp-dw') + ' | titulo=' + (document.querySelector('.fp-dm-title') ? document.querySelector('.fp-dm-title').textContent : '-') + ' | fundo=' + (!!document.querySelector('.fp-dm-img')) + ' | play=' + !!document.querySelector('.fp-d-play')"); say "ficha larga na janela do Mac (WKWebView, rede real, título público): $O"; shot m04-ficha-larga
           if echo "$O" | grep -q "dw=1"; then echo "$O" | grep -q "titulo=Interstellar" && say "OK a ficha larga (A3+ Central) desenha-se na janela do Mac" || say "FALHA a ficha larga nao mostrou o titulo: $O"; else say "INFO a janela do Mac ficou estreita para a ficha larga: $O"; fi
           pkill -x FramePlay || true

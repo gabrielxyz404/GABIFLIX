@@ -41,7 +41,7 @@ jobs:
           sleep 2; for p in 8099 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
       - name: Sintaxe do JS da UI e versões do índice em dia
         run: |
-          for f in ui/js/*.js tools/sem-stremio-test/crawl.js; do node --check "$f" || exit 1; done
+          for f in ui/js/*.js; do node --check "$f" || exit 1; done
           python3 tools/ui-versao.py --check
       - name: Provas (8, 9, 10, 13, 15, 22, 23 e arranque)
         id: provas

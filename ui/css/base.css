@@ -1,6 +1,6 @@
 /* FramePlay UI própria: base e cápsulas (barra de cima, barra de baixo do celular, barra lateral do Mac). Medidas iguais às da app atual (1rem = 14px). */
-@font-face { font-family: Outfit; src: url('../../fonts/Outfit.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: PlusJakartaSans; src: url('../../fonts/PlusJakartaSans.ttf') format('truetype'); }
+@font-face { font-family: Outfit; src: url('../../fonts/Outfit.woff2') format('woff2'), url('../../fonts/Outfit.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: PlusJakartaSans; src: url('../../fonts/PlusJakartaSans.woff2') format('woff2'), url('../../fonts/PlusJakartaSans.ttf') format('truetype'); }
 @font-face { font-family: TwemojiFlags; src: url('../../fonts/TwemojiFlags.woff2') format('woff2'); unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F; }
 :root { --interface-scale: 1; --vw: calc(1vw / var(--interface-scale)); --vh: calc(1vh / var(--interface-scale)); --dvh: calc(1dvh / var(--interface-scale)); --horizontal-nav-bar-size: 5.5rem; --vertical-nav-bar-size: 6rem; --safe-area-inset-top: env(safe-area-inset-top, 0px); }
 html { font-size: 14px; background: #000; -webkit-text-size-adjust: 100%; }
