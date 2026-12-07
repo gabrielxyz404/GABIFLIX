@@ -1,0 +1,80 @@
+12-07 08:54:23.226  3345  3371 D libEGL  : loaded /vendor/lib/egl/libEGL_emulation.so
+12-07 08:54:23.227  3345  3371 D libEGL  : loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-07 08:54:23.232  3345  3371 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-07 08:54:23.579  3345  3369 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 08:54:23.589   155   155 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-07 08:54:23.600  3345  3369 D EGL_emulation: eglCreateContext: 0xf4dec380: maj 3 min 0 rcv 3
+12-07 08:54:23.602  3345  3369 D EGL_emulation: eglMakeCurrent: 0xf4dec380: ver 3 0 (tinfo 0xc6509c30) (first time)
+12-07 08:54:23.698  3345  3369 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 08:54:25.281  3345  3345 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-07 08:54:25.283  3345  3345 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-07 08:54:26.105   335   340 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10076 pid=3345
+12-07 08:54:26.105   335   340 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10076 => denied (111 us)
+12-07 08:54:26.143  3345  3463 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 08:54:26.152  3345  3463 D EGL_emulation: eglCreateContext: 0xc40448b0: maj 3 min 0 rcv 3
+12-07 08:54:26.155  3345  3463 D EGL_emulation: eglMakeCurrent: 0xc40448b0: ver 3 0 (tinfo 0xc653e8b0) (first time)
+12-07 08:54:26.201  3345  3345 I GFPERF  : player +1089 ms: primeiro quadro (Vout)
+12-07 08:54:26.201  3345  3345 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+12-07 08:54:43.808   335   335 W Binder:335_5: type=1400 audit(0.0:43): avc: denied { search } for name="285" dev="proc" ino=64920 scontext=u:r:surfaceflinger:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=dir permissive=0
+12-07 08:54:47.480   335   335 W Binder:335_1: type=1400 audit(0.0:48): avc: denied { search } for name="285" dev="proc" ino=64920 scontext=u:r:surfaceflinger:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=dir permissive=0
+12-07 08:55:30.110  3797  3797 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 08:55:34.536  3835  3835 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:55:34.580  3835  3835 I AndroidRuntime: Using default boot image
+12-07 08:55:34.580  3835  3835 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:55:35.585  3835  3835 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 08:55:35.659  3835  3835 D AndroidRuntime: Shutting down VM
+12-07 08:55:38.686  3853  3853 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:55:38.783  3853  3853 I AndroidRuntime: Using default boot image
+12-07 08:55:38.783  3853  3853 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:55:39.116  3853  3853 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 08:55:39.141  3853  3853 D AndroidRuntime: Shutting down VM
+12-07 08:55:43.293  3877  3877 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 08:55:47.847  3920  3920 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:55:47.874  3920  3920 I AndroidRuntime: Using default boot image
+12-07 08:55:47.874  3920  3920 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:55:48.584  3920  3920 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 08:55:50.131  3920  3920 D AndroidRuntime: Shutting down VM
+12-07 08:55:51.930  3947  3947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:55:51.961  3947  3947 I AndroidRuntime: Using default boot image
+12-07 08:55:51.961  3947  3947 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:55:52.904  3947  3947 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 08:55:54.042  3947  3947 D AndroidRuntime: Shutting down VM
+12-07 08:55:56.271  3967  3967 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:55:56.334  3967  3967 I AndroidRuntime: Using default boot image
+12-07 08:55:56.334  3967  3967 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:55:57.409  3967  3967 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 08:55:57.714  3967  3967 D AndroidRuntime: Shutting down VM
+12-07 08:55:59.561  3980  3980 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:55:59.596  3980  3980 I AndroidRuntime: Using default boot image
+12-07 08:55:59.597  3980  3980 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:56:00.309  3980  3980 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 08:56:01.542  3980  3980 D AndroidRuntime: Shutting down VM
+12-07 08:56:03.022  4003  4003 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:56:03.123  4003  4003 I AndroidRuntime: Using default boot image
+12-07 08:56:03.123  4003  4003 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:56:04.518  4003  4003 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 08:56:04.535  4003  4003 D AndroidRuntime: Shutting down VM
+12-07 08:56:04.575  4003  4014 I AndroidRuntime: NOTE: attach of thread 'Binder:4003_1' failed
+12-07 08:56:07.142  4015  4015 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:56:07.229  4015  4015 I AndroidRuntime: Using default boot image
+12-07 08:56:07.229  4015  4015 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:56:07.727  4015  4015 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 08:56:08.994  4015  4015 D AndroidRuntime: Shutting down VM
+12-07 08:56:10.949  4033  4033 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:56:10.965  4033  4033 I AndroidRuntime: Using default boot image
+12-07 08:56:10.965  4033  4033 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:56:11.774  4033  4033 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 08:56:11.817  4033  4033 D AndroidRuntime: Shutting down VM
+12-07 08:56:13.607  4055  4055 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:56:13.630  4055  4055 I AndroidRuntime: Using default boot image
+12-07 08:56:13.630  4055  4055 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:56:14.632  4055  4055 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 08:56:16.847  4055  4055 D AndroidRuntime: Shutting down VM
+12-07 08:56:18.937  4108  4108 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:56:19.135  4108  4108 I AndroidRuntime: Using default boot image
+12-07 08:56:19.135  4108  4108 I AndroidRuntime: Leaving lock profiling enabled
+12-07 08:56:19.718  4108  4108 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 08:56:19.775  4108  4108 D AndroidRuntime: Shutting down VM
+12-07 08:56:21.499  4128  4128 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 08:56:21.501  4128  4128 I AndroidRuntime: Using default boot image
+12-07 08:56:21.501  4128  4128 I AndroidRuntime: Leaving lock profiling enabled
