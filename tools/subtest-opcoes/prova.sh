@@ -109,7 +109,10 @@ if [ -n "$JSON" ]; then
   grep -q '"concluido":false' $OUT/$P-parcial.json || bad "parcial devia dizer concluido:false"
 else bad "sem json da descarga parcial"; fi
 # 4) cancelar: o botão de descarregar continua visível e os resultados parciais descarregam-se
-press "Cancelar o teste" || bad "Cancelar"
+if [ "$P" = tv ]; then
+  adb shell input keyevent 20; sleep 1
+  focused_text | grep -q 'Cancelar o teste' && adb shell input keyevent 23 || bad "Cancelar (D-pad não chegou ao botão)"
+else press "Cancelar o teste" || bad "Cancelar"; fi
 for i in $(seq 1 40); do has "Teste de legendas: [0-9]*/50" || break; sleep 3; done
 snap "07-cancelado"
 exists "Descarregar resultados" || bad "depois de cancelar o botão Descarregar resultados não aparece"
