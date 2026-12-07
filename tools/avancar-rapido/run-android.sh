@@ -20,7 +20,7 @@ snap() { adb exec-out screencap -p > "$OUT/$L-$P-$1.png"; }
 tst() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST -p $PKG --es cmd "$1" --es val "${2:-0}" >/dev/null 2>&1; }
 medidas() { adb logcat -d | grep -c "MEDIDA fim"; }
 pkill -f tools/avancar-rapido/servidor.py; sleep 1
-LATENCY_MS=${LATENCY_MS:-80} LOG=$SRV nohup python3 tools/avancar-rapido/servidor.py /tmp/media 8000 >/tmp/avancar-servidor.out 2>&1 &
+LATENCY_MS=${LATENCY_MS:-80} RATE_MBPS=${RATE_MBPS:-0} LOG=$SRV nohup python3 tools/avancar-rapido/servidor.py /tmp/media 8000 >/tmp/avancar-servidor.out 2>&1 &
 sleep 2; curl -sI http://127.0.0.1:8000/filme-hevc10.mkv | head -1
 adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c
 EXTRA="${EXTRA:-}"
