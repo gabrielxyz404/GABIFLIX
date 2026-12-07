@@ -56,7 +56,7 @@ press() {  # $1 prefixo: telemóvel toca (com rolagem); TV: D-pad (varre cada li
   done
   return 1
 }
-clean_dl() { adb shell content delete --uri content://media/external/downloads --where "_display_name LIKE 'gabiflix-teste%'" >/dev/null 2>&1; clean_dl; }
+clean_dl() { adb shell content delete --uri content://media/external/downloads --where "_display_name LIKE 'gabiflix-teste%'" >/dev/null 2>&1; adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1; }
 has() { ui_text | grep -q -- "$1"; }
 secrets() { local n=$(grep -c -E -i "https?://|api[_-]?key|token|[A-Za-z0-9_-]{32,}" "$1" 2>/dev/null); echo "${n:-0}"; }
 note "perfil=$P"
