@@ -63,6 +63,10 @@ def state(st, id_=SERIES):
     it = [i for i in st.lib if i["_id"] == id_]
     return it[0]["state"] if it else None
 
+def removed(st, id_=SERIES):
+    it = [i for i in st.lib if i["_id"] == id_]
+    return bool(it and it[0].get("removed"))
+
 def only_4k(ctx, st):   # o addon só devolve 4K: não há fonte «igual» à de 1080p
     import re
     def h(r):
@@ -112,7 +116,8 @@ def run(b, prof):
     # ---------- 4. último episódio acabado: a série sai ----------
     ctx, st, pg, errs = start(b, prof, [item(SERIES, "Série de Teste", "series", E(2, 3), 10 * M, D45)])
     play_ep(pg, E(2, 3)); progress(pg, E(2, 3), D45, D45, True)
-    check(f"{t} último episódio acabado: a série sai do Continuar a ver", card(pg) is None and state(st)["timeOffset"] == 0, state(st)); ctx.close()
+    check(f"{t} último episódio acabado: a série sai do Continuar a ver", card(pg) is None and state(st)["timeOffset"] == 0, state(st))
+    check(f"{t} último episódio acabado: a série sai também do Mais Tarde (removed)", removed(st), state(st)); ctx.close()
 
     # ---------- 5. estados escritos por outras apps ----------
     casos = [("E1 acabado a 93 %, sem passar ao seguinte", item(SERIES, "Série de Teste", "series", E(1, 1), int(D45 * .93), D45), E(1, 2)),
@@ -151,10 +156,12 @@ def run(b, prof):
     pg.wait_for_timeout(1500)
     s1, s2 = state(st, "tt0000301"), state(st, "tt0000302")
     check(f"{t} filmes presos ficam vistos na conta, sem tempo", s1["flaggedWatched"] == 1 and s1["timeOffset"] == 0 and s2["flaggedWatched"] == 1 and s2["timeOffset"] == 0, (s1, s2))
+    check(f"{t} filmes presos saem também do Mais Tarde (removed na conta)", removed(st, "tt0000301") and removed(st, "tt0000302"), (removed(st, "tt0000301"), removed(st, "tt0000302")))
     # genérico detetado pelo player: entrega «ended» aos 109 min
     pg.evaluate("FP.player.play({id:'tt0000303',type:'movie',name:'Filme Longo',poster:''},'tt0000303',%s)" % json.dumps(stream_of()))
     pg.wait_for_timeout(4200); progress(pg, "tt0000303", 109 * M, 120 * M, True)
     check(f"{t} filme fechado a meio do genérico (ended): sai e fica visto", card(pg, "tt0000303") is None and state(st, "tt0000303")["flaggedWatched"] == 1, state(st, "tt0000303"))
+    check(f"{t} filme acabado pelo genérico: sai do Mais Tarde, o visto fica", removed(st, "tt0000303") and state(st, "tt0000303")["flaggedWatched"] == 1)
     check(f"{t} filmes: 0 erros na consola", not errs, errs[:2]); ctx.close()
 
 def main():
