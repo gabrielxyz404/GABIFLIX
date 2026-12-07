@@ -9,7 +9,7 @@
 
 /* cabeçalho */
 .fp-ap-h { display: flex; align-items: center; gap: 10px; margin: 2px 4px 14px; }
-.fp-ap-h h1 { flex: 1; min-width: 0; font: 700 22px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.3px; color: #fff; }
+.fp-ap-h h1 { flex: 1; min-width: 0; line-height: 28px; font: 700 22px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.3px; color: #fff; }
 .fp-ap-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .12s ease-out, background .15s; }
 .fp-ap-pill:active:not(:disabled) { transform: scale(.97); }
 .fp-ap-pill:disabled { opacity: .5; cursor: default; }
@@ -32,7 +32,7 @@
 /* estado de todos os addons + Testar */
 .fp-ap-health { display: flex; align-items: center; gap: 12px; margin: 12px 0 20px; padding: 12px 12px 12px 16px; border-radius: 20px; border: 1px solid var(--ap-line); background: var(--ap-card); }
 .fp-ap-htx { flex: 1; min-width: 0; }
-.fp-ap-htx b { display: block; font-weight: 600; font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-ap-htx b { display: block; line-height: 20px; font-weight: 600; font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fp-ap-htx span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.8em; font-size: 12.5px; line-height: 1.4; color: var(--ap-mut); }
 .fp-ap-health .fp-ap-dot { align-self: center; }
 .fp-ap-health .fp-ap-pill { height: 38px; min-width: 130px; flex: none; }
@@ -47,15 +47,15 @@
 
 /* lista */
 .fp-ap-lh { display: flex; align-items: center; margin: 0 4px 10px; min-height: 18px; }
-.fp-ap-kick { flex: 1; font: 700 11px PlusJakartaSans, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--ap-mut); }
-.fp-ap-lhn { font-size: 12.5px; color: var(--ap-dim); }
+.fp-ap-kick { flex: 1; line-height: 18px; font: 700 11px PlusJakartaSans, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--ap-mut); }
+.fp-ap-lhn { line-height: 18px; font-size: 12.5px; color: var(--ap-dim); }
 .fp-ap-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .fp-ap-ad { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .fp-ap-t { display: flex; align-items: center; gap: 12px; }
 .fp-ap-tx { flex: 1; min-width: 0; }
 .fp-ap-nome { font: 600 16px/1.25 Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.1px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fp-ap-st { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 12.5px; color: var(--ap-mut); }
-.fp-ap-d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.4; color: var(--ap-mut); }
+.fp-ap-st { display: flex; align-items: center; gap: 8px; margin-top: 3px; min-height: 18px; line-height: 18px; font-size: 12.5px; color: var(--ap-mut); }
+.fp-ap-d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.8em; font-size: 13px; line-height: 1.4; color: var(--ap-mut); }
 .fp-ap-b { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.07); }
 .fp-ap-tags { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
 .fp-ap-tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.06); white-space: nowrap; }
