@@ -300,3 +300,33 @@
     };
     S._nextEpisodeId = nextEpisodeId;
 })(window);
+
+// ---------- Mais Tarde: ações sobre vários títulos de uma vez (uma só gravação na conta) ----------
+(function (w) {
+    'use strict';
+    var FP = w.FP, S = FP.store, api = FP.api;
+    function saveCache() {
+        if (!S.lib) return;
+        var keep = Object.keys(S.lib).map(function (k) { return S.lib[k]; }).filter(function (it) { return (it.state && it.state.timeOffset > 0 && (!it.removed || it.temp)) || (!it.removed && !it.temp); }).slice(0, 300);
+        FP.ls.setJSON('fp.lib', keep);
+    }
+    function many(ids, mut) {
+        var now = new Date().toISOString(), items = [];
+        ids.forEach(function (id) { var it = S.lib && S.lib[id]; if (!it) return; mut(it, now); it._mtime = now; items.push(it); });
+        if (!items.length) return Promise.resolve();
+        saveCache(); FP.emit('library');
+        return api.libraryPutMany(items);
+    }
+    // tirar da lista (o que já tem tempo parado continua no Continuar a ver) ou repor
+    S.libSetRemovedMany = function (ids, removed) {
+        return many(ids, function (it) { it.removed = !!removed; it.temp = !!removed && !!(it.state && it.state.timeOffset > 0); });
+    };
+    // marcar como visto (filme: contador; série: marca de vista) ou como por ver
+    S.libSetSeenMany = function (ids, on) {
+        return many(ids, function (it, now) {
+            var st = it.state = it.state || {};
+            if (on) { st.lastWatched = now; st.timeOffset = 0; st.timesWatched = Math.max(1, st.timesWatched || 0); st.flaggedWatched = 1; }
+            else { st.timesWatched = 0; st.flaggedWatched = 0; }
+        });
+    };
+})(window);

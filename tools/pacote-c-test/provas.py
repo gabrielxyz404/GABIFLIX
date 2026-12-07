@@ -103,20 +103,20 @@ def t9(b, base, tag):
         check(tag, '9 (%s): Voltar na ficha volta ao serviço' % prof, r_det is True and h1 == '#/servico/netflix')
         check(tag, '9 (%s): Voltar no serviço volta ao Início' % prof, r_srv is True and h2 in ('#/', ''))
         check(tag, '9 (%s): no Início não faz nada (vista intacta)' % prof, r_home is True and mesma)
-        # menu de opções da Biblioteca: o Esc fecha o menu e fica na página
+        # menu de ordenar do Mais Tarde: o Voltar fecha o menu e fica na página
         pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(900)
-        btn = pg.locator('.fp-lib-select-btn').first
+        btn = pg.locator('[data-fp=mt-sort]').first
         if btn.count():
             btn.click(); pg.wait_for_timeout(250)
-            abertos = pg.locator('.fp-lib-dd:not([hidden])').count()
+            abertos = pg.locator('.fp-mt-layer').count()
             if prof == 'mac1280': shot(pg, tag, 'mac1280-menu-aberto')
-            r_menu = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(250)
-            depois = pg.locator('.fp-lib-dd:not([hidden])').count()
+            r_menu = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(450)
+            depois = pg.locator('.fp-mt-layer').count()
             if prof == 'mac1280': shot(pg, tag, 'mac1280-menu-fechado-por-voltar')
             rec(tag, 'p9.%s.menu_biblioteca' % prof, {'abertos_antes': abertos, 'abertos_depois': depois, 'ret': r_menu, 'hash': pg.evaluate('location.hash')})
-            check(tag, '9 (%s): Voltar fecha o menu da Biblioteca e não sai da página' % prof, abertos == 1 and depois == 0 and pg.evaluate('location.hash') == '#/library')
+            check(tag, '9 (%s): Voltar fecha o menu do Mais Tarde e não sai da página' % prof, abertos == 1 and depois == 0 and pg.evaluate('location.hash').startswith('#/library'))
         else:
-            rec(tag, 'p9.%s.menu_biblioteca' % prof, 'sem seletor'); check(tag, '9 (%s): menu da Biblioteca encontrado' % prof, False)
+            rec(tag, 'p9.%s.menu_biblioteca' % prof, 'sem seletor'); check(tag, '9 (%s): menu do Mais Tarde encontrado' % prof, False)
         # Descobrir: seletor aberto
         pg.evaluate("location.hash='#/discover'"); pg.wait_for_timeout(1500)
         btn = pg.locator('.fp-lib-select-btn').first

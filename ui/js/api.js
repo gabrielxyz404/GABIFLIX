@@ -64,3 +64,10 @@
         libraryPut: function (item) { return call('datastorePut', { collection: 'libraryItem', changes: [item] }); }
     };
 })(window);
+
+// várias alterações da biblioteca num só pedido (Mais Tarde: remover ou marcar vários)
+(function (w) {
+    'use strict';
+    var api = w.FP.api;
+    api.libraryPutMany = function (items) { return api.call('datastorePut', { collection: 'libraryItem', changes: items }); };
+})(window);

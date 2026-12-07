@@ -33,6 +33,14 @@ public class TvSearchActivity extends TvBase {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (getIntent().getBooleanExtra("library", false)) {   // o Mais Tarde já não é a pesquisa com o campo escondido: tem o seu ecrã
+            android.content.Intent i = new android.content.Intent(this, TvLibraryActivity.class);
+            if (getIntent().getExtras() != null) i.putExtras(getIntent().getExtras());
+            startActivity(i);
+            finish();
+            overridePendingTransition(io.github.gabrielxyz404.gabiflix.R.anim.gf_in, io.github.gabrielxyz404.gabiflix.R.anim.gf_stay);
+            return;
+        }
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(Ui.dp(this, 28), Ui.dp(this, 18), Ui.dp(this, 28), 0);
@@ -88,7 +96,6 @@ public class TvSearchActivity extends TvBase {
         box.addView(grid);
         root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
-        if (getIntent().getBooleanExtra("library", false)) { showLibrary(); return; }
         LocalSearch.warm();
         String testQuery = getIntent().getStringExtra("gfTestQuery"); // só nos testes automáticos
         if (testQuery != null) input.setText(testQuery);
@@ -97,54 +104,6 @@ public class TvSearchActivity extends TvBase {
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (im != null) im.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
         }, 250);
-    }
-
-    // ---------- Mais Tarde (a lista da conta) ----------
-    private boolean library;
-    private final Retry libRetry = new Retry(this::loadLibrary);
-
-    @Override
-    protected void onNetworkBack() { if (library) libRetry.kick(); }
-
-    private void showLibrary() {
-        library = true;
-        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-        input.setVisibility(android.view.View.GONE);
-        TextView title = Ui.text(this, "Mais Tarde", 26, true, Ui.TEXT);
-        TvHomeActivity.outfit(title, 700);
-        ((LinearLayout) input.getParent()).addView(title, 0);
-        loadLibrary();
-    }
-
-    private void loadLibrary() {
-        if (!Stremio.loggedIn(this)) { status.setText("Entra na tua conta para ver o Mais Tarde."); return; }
-        status.setText("A carregar…");
-        android.content.Context c = getApplicationContext();
-        Net.async(() -> {
-            java.util.List<org.json.JSONObject> out = new java.util.ArrayList<>();
-            for (org.json.JSONObject it : Stremio.library(c, Stremio.LIBRARY_TTL_MS).values()) {
-                if (it.optBoolean("removed") || it.optBoolean("temp") || "other".equals(it.optString("type"))) continue;
-                out.add(it);
-            }
-            out.sort((x, y) -> y.optString("_mtime").compareTo(x.optString("_mtime")));
-            return out;
-        }, (list, err) -> {
-            if (!alive()) return;
-            if (list == null) { status.setText("Não foi possível carregar. A tentar de novo…"); libRetry.fail(); return; }   // repete-se sozinho (2, 5 e 15 s, e quando a rede volta)
-            libRetry.ok();
-            adapter.set(list);
-            status.setText(list.isEmpty() ? "Nada no Mais Tarde ainda. Na página de um filme, use \"+ Mais Tarde\"." : list.size() + (list.size() == 1 ? " título" : " títulos"));
-            grid.post(() -> { RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(0); if (h != null) h.itemView.requestFocus(); });
-        });
-    }
-
-    private boolean resumedOnce;
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (library && resumedOnce) loadLibrary(); // tirou ou pôs algo na lista
-        resumedOnce = true;
     }
 
     @Override
@@ -207,7 +166,6 @@ public class TvSearchActivity extends TvBase {
 
     @Override
     protected void onDestroy() {
-        libRetry.cancel();
         Net.MAIN.removeCallbacks(run);
         super.onDestroy();
     }

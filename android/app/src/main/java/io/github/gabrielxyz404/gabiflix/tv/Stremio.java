@@ -488,6 +488,16 @@ final class Stremio {
         api(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", new JSONArray().put(it)));
     }
 
+    /** várias alterações da biblioteca num só pedido (Mais Tarde: remover ou marcar vários de uma vez); os itens são os da cópia local, já alterados */
+    static void putMany(Context c, List<JSONObject> items) throws Exception {
+        if (items == null || items.isEmpty()) return;
+        LIB.mutated();
+        String t = now();
+        JSONArray changes = new JSONArray();
+        for (JSONObject it : items) { it.put("_mtime", t); changes.put(it); }
+        api(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", changes));
+    }
+
     /** menos que isto parado num episódio = ainda não começou (o episódio seguinte fica com 1 ms para continuar no "Continuar assistindo") */
     static final long MIN_RESUME_MS = 5000;
 
