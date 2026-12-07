@@ -120,6 +120,10 @@ html[data-fp-leaving] .fp-search-bar { display: none !important; }
 .fp-mt-tool.is-r { color: #fff; font-weight: 600; }
 .fp-mt-tool:hover b, .fp-mt-tool.is-r:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .fp-mt-i { flex: none; display: block; }
+.fp-mt-tools > .fp-mt-tool { flex: none; }
+.fp-mt-tools > .fp-mt-sortbtn { flex: 0 1 auto; min-width: 0; }
+.fp-mt-sortbtn b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .fp-mt-tools { gap: 10px; } .fp-mt-sortbtn .fp-mt-tool-l { display: none; } }
 @media (max-width: 700px) { .fp-mt-head.is-sel .fp-mt-sortbtn, .fp-mt-head.is-sel .fp-mt-hint { display: none; } }
 .fp-mt-hint { padding: 0 2px 2px; font-size: 12px; color: rgba(255,255,255,.45); }
 .fp-mt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 6px; }

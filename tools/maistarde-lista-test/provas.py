@@ -62,10 +62,23 @@ def longpress(pg, sel):
     pg.wait_for_timeout(350)
 def shot(pg, name): pg.screenshot(path=os.path.join(OUT, "%s-%s.png" % (ENGINE, name)))
 
+def narrow(b, lib):
+    """Larguras estreitas (320 a 430): nenhuma rolagem lateral e nada da barra de ferramentas fora do ecrã, em lista normal e em seleção."""
+    for w in (320, 360, 390, 412, 430):
+        T = "%s/%d" % (ENGINE, w)
+        ctx, st, day = mkctx(b, "phone", lib); pg = ctx.new_page(); pg.set_viewport_size({"width": w, "height": 800}); goto(pg)
+        js = """()=>{var W=innerWidth,bad=[];document.querySelectorAll('.fp-mt-head *, .fp-mt-row').forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||e.closest('.fp-mt-chips'))return;if(r.right>W+0.5||r.left<-0.5)bad.push((e.className||e.tagName)+' '+Math.round(r.left)+'..'+Math.round(r.right))});return {sw:document.documentElement.scrollWidth,W:W,bad:bad.slice(0,4)}}"""
+        r = pg.evaluate(js); check(T + " sem transbordo lateral (lista)", r["sw"] <= r["W"] and not r["bad"], r)
+        pg.click("[data-fp=mt-sort]"); pg.wait_for_timeout(200); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        pg.evaluate("()=>{var b=document.querySelectorAll('.fp-mt-tools .fp-mt-tool.is-r');b[b.length-1].click()}"); pg.wait_for_timeout(300)
+        r = pg.evaluate(js); check(T + " sem transbordo lateral (seleção)", r["sw"] <= r["W"] and not r["bad"], r)
+        shot(pg, "estreito-%d" % w); ctx.close()
+
 def run(p):
     b = getattr(p, ENGINE).launch()
     lib, seen, newep = account(); shown = [it for it in lib if it["type"] in ("movie", "series") and not it["removed"]]; N = len(shown)
     movies_n = sum(1 for it in shown if it["type"] == "movie"); series_n = N - movies_n
+    narrow(b, lib)
     for prof in ("phone", "mac1280", "mac1440"):
         T = "%s/%s" % (ENGINE, prof); phone = prof == "phone"
         ctx, st, day = mkctx(b, prof, lib, newep); pg = ctx.new_page(); errs = []
