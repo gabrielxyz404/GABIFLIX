@@ -8,7 +8,7 @@ desconhecido ou execução à mão: publica essa release.
 Classificação de cada ficheiro mudado (conservadora: na dúvida, as duas):
   - só da TV:        o pacote tv/ do código (android/app/src/main/java/io/github/gabrielxyz404/gabiflix/tv/)
   - só do telemóvel: MainActivity.java e BridgeOrigins.java (a casca do site)
-  - nenhuma:         testes, ficheiros .md, e o que não entra no APK (tools/, o próprio android.yml quando mexe só nele; ver abaixo)
+  - nenhuma:         testes, ficheiros .md, e tudo o que fica fora de android/, VERSAO e tools/versao/ (não entra no APK)
   - as duas:         tudo o mais (leitor, libs, recursos, manifesto, build.gradle, VERSAO, tools/versao ...)
 
 Uso: decidir.py --head SHA [--corpo-tv FICHEIRO] [--corpo-android FICHEIRO] [--manual] [--ficheiros "a b"] [--repo DIR]
@@ -28,8 +28,14 @@ NONE_EXACT = (".github/workflows/android.yml",)
 NONE_PREFIX_ANY = ("tools/publicar/",)
 
 
+# só isto entra no APK (ou muda a versão mostrada): o resto do repositório (site, Mac, outros workflows, ferramentas de prova) nunca publica
+APK_INPUTS = ("android/", "VERSAO", "tools/versao/")
+
+
 def classify(path):
     """'tv', 'android', 'both' ou 'none'"""
+    if not (path.startswith(APK_INPUTS)):
+        return "none"
     if path in NONE_EXACT or path.startswith(NONE_PREFIX_ANY) or path.startswith(NONE_PREFIX) or path.endswith(".md"):
         return "none"
     if path.startswith(TV_ONLY):

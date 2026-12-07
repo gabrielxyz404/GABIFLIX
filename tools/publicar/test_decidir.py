@@ -63,6 +63,10 @@ class T(unittest.TestCase):
         self.assertEqual(c("android/app/src/test/java/io/github/gabrielxyz404/gabiflix/DisplayRateTest.java"), "none")
         self.assertEqual(c("android/README.md"), "none")
         self.assertEqual(c(".github/workflows/android.yml"), "none")
+        self.assertEqual(c(".github/workflows/polir-tv-teste.yml"), "none")
+        self.assertEqual(c("tools/tv-fluidez-teste/medir.py"), "none")
+        self.assertEqual(c("ui/js/app.js"), "none")
+        self.assertEqual(c("mac/Sources/main.swift"), "none")
         self.assertEqual(c("tools/publicar/decidir.py"), "none")
         # parecido com tv/ mas não é o pacote
         self.assertEqual(c(decidir.PKG + "tvx/Y.java"), "both")
