@@ -24,7 +24,8 @@ android {
         manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
         versionCode Integer.parseInt(System.getenv('GABIFLIX_VERSION_CODE') ?: '1')
         versionName System.getenv('GABIFLIX_VERSION_NAME') ?: '1.0'
-        // celulares modernos (64 bits) e mais antigos (32 bits)
+        // por omissão os dois processadores (64 bits e 32 bits): é o APK universal. O android.yml gera também um leve por processador com GABIFLIX_ABIS
+        // (arm64-v8a para o telemóvel, armeabi-v7a para a TV: o Fire TV Stick 4K Max é de 32 bits) e os testes de emulador usam x86/x86_64
         ndk { abiFilters(*((System.getenv('GABIFLIX_ABIS') ?: 'arm64-v8a,armeabi-v7a').split(','))) }
     }
 
