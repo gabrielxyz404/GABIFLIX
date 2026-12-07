@@ -88,7 +88,16 @@ public class TvCatalogActivity extends TvBase {
         TextView name = Ui.text(this, service.name, 25, false, color);
         name.setShadowLayer(18, 0, 0, accent2);
         TvHomeActivity.outfit(name, 600);
-        header.addView(name);
+        android.graphics.Bitmap titleLogo = ServiceLogos.bitmap(this, service.id);
+        if (titleLogo != null) {   // o logótipo do serviço no lugar do nome (sem ele, o nome)
+            float a = ServiceLogos.aspect(titleLogo);
+            int h = Math.max(18, Math.min(32, Math.round(150f / a)));
+            ImageView titleView = new ImageView(this);
+            titleView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            titleView.setImageBitmap(titleLogo);
+            titleView.setContentDescription(service.name);
+            header.addView(titleView, new LinearLayout.LayoutParams(Math.round(Ui.dp(this, h) * a), Ui.dp(this, h)));
+        } else header.addView(name);
         header.addView(Ui.space(this, 24, 1));
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
