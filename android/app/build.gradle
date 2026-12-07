@@ -52,7 +52,14 @@ android {
 
     // assets/silero_vad.onnx continua no repositório (o app do Mac e os testes usam), mas o app Android não o carrega mais: fica de fora do APK
     androidResources {
-        ignoreAssetsPattern '!silero_vad.onnx:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        // !*.svg:!originais:!*.md: dos logótipos da TV só entram o mapa e os PNG (privado/servicos/tv)
+        ignoreAssetsPattern '!silero_vad.onnx:!*.svg:!originais:!*.md:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+
+    // logótipos dos serviços (versão privada): a pasta privado/servicos/ do repositório entra nos assets como servicos/...
+    // Se a pasta não existir (versão pública), o APK compila na mesma e a TV mostra os nomes (ServiceLogos.java)
+    sourceSets {
+        main { assets.srcDirs += ['../../privado'] }
     }
 }
 
