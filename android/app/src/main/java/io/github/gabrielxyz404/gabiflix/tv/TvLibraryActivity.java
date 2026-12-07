@@ -482,6 +482,7 @@ public class TvLibraryActivity extends TvBase {
             }
         } catch (Exception ignored) {}
         rebuild();
+        if (!back.isEmpty()) { int p = indexOf(rows, back.get(0).optString("_id")); if (p >= 0) { lastFocusId = rows.get(p).id; focusRow(p); } }   // o foco volta ao título anulado
         save(back);
     }
 
