@@ -24,7 +24,8 @@ glog() { adb logcat -d 2>/dev/null | grep -a -v 'I vlc\|D vlc'; }
 abrir() {  # nome extras...
   local nome=$1; shift
   adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null 2>&1; adb logcat -c
-  adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfRx 1 "$@" > $OUT/am-$nome.txt 2>&1
+  # (os extras gf* só passam da TvHomeActivity ao player quando há gfTestSubs: por isso a legenda de teste vai sempre)
+  adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfTestSubs "$BASE/teste.srt" --es gfRx 1 "$@" > $OUT/am-$nome.txt 2>&1
 }
 estado() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd estado >/dev/null 2>&1; sleep 1; glog | grep "ESTADO tempo=" | tail -1; }
 

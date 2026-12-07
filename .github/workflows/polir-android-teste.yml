@@ -128,6 +128,7 @@ jobs:
           bash tools/atualizar-abi-test/preparar.sh
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 120 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a ac3 -ac 6 teste.mkv
+          printf '1\n00:00:01,000 --> 00:00:04,000\nLegenda de teste\n\n2\n00:00:10,000 --> 00:00:14,000\nOutra legenda de teste\n\n' > teste.srt
           nohup python3 tools/atualizar-abi-test/servidor.py . 8000 "$PWD/servidor.log" >/dev/null 2>&1 &
           sleep 3; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
       - name: KVM
