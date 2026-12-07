@@ -1110,20 +1110,32 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func userSetTime(_ ms: Int64) {
         userSeekCount += 1
+        if probeOn { let pn = Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000); if probeFirstIssue < 0 { probeFirstIssue = pn }; probeLastIssue = pn }
+        let c0 = DispatchTime.now().uptimeNanoseconds
         player.time = VLCTime(int: Int32(truncatingIfNeeded: ms))
+        let dt = (DispatchTime.now().uptimeNanoseconds - c0) / 1_000_000
+        if dt >= 8 { log("seek: player.time demorou \(dt) ms na thread principal") }
     }
 
-    /** quadros mostrados pelo VLC desde o início da mídia (-1 se o VLCKit não dá) */
+    /** quadros mostrados pelo VLC desde o início da mídia (-1 se o VLCKit não dá): as estatísticas do VLCMedia, que o VLCKit expõe como `stats` (ou `statistics`) */
     private func displayedPictures() -> Int {
-        guard let m = player.media, m.responds(to: NSSelectorFromString("statistics")),
-              let d = m.value(forKey: "statistics") as? [String: Any] else { return -1 }
-        for k in ["displayedPictures", "displayedPicture", "displayed_pictures"] {
-            if let n = d[k] as? NSNumber { return n.intValue }
+        guard let m = player.media else { return -1 }
+        for key in ["stats", "statistics"] {
+            guard m.responds(to: NSSelectorFromString(key)), let d = m.value(forKey: key) as? [String: Any] else { continue }
+            for k in ["displayedPictures", "displayedPicture", "displayed_pictures"] {
+                if let n = d[k] as? NSNumber { return n.intValue }
+            }
         }
         return -1
     }
 
-    /** val = "delta_ms,toques,intervalo_ms": faz os toques como a seta (skip) e regista "MEDIDA ..." com os tempos desde o 1.º toque */
+    /** instantes (uptime, ms) do 1.º e do último seek do utilizador durante a sonda, e do último fim de buffer; só a sonda os lê */
+    private var probeFirstIssue: Int64 = -1, probeLastIssue: Int64 = -1
+    private var probeOn = false
+
+    /** val = "delta_ms,toques,intervalo_ms": faz os toques como a seta (skip) e regista "MEDIDA ..." com os tempos desde o 1.º toque.
+        quadro_ms = quando o 1.º quadro novo foi mostrado: o fim da 1.ª pausa (>= 100 ms) na contagem de quadros mostrados que começa no seek e acaba depois do último seek;
+        retoma_ms = o estado do VLC volta a "tocando" depois de "carregando" (a seguir ao último seek); visual_ms = barra e relógio já no destino final */
     private func runTapsProbe(_ val: String) {
         let a = val.split(separator: ",").map { Int64($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
         let d = a.count > 0 ? a[0] : 10000
@@ -1131,22 +1143,37 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let gap = a.count > 2 ? a[2] : 100
         let from = Int64(player.time.intValue), len = Int64(player.media?.length.intValue ?? 0)
         let goal = max(0, min(len > 0 ? len - 1000 : Int64.max, from + d * Int64(n)))
-        let t0 = DispatchTime.now().uptimeNanoseconds
+        let t0 = Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000)
         let seeks0 = userSeekCount
-        var mark: [Int64] = [-1, -1, -1, -1]   // visual, posição, quadro, quadros ao chegar
-        log("MEDIDA inicio toques=\(n) delta=\(d) de=\(from) alvo=\(goal) intervalo=\(gap)")
+        var mark: [Int64] = [-1, -1, -1]   // visual, quadro, retoma
+        var picCount = displayedPictures(), picAt: Int64 = 0
+        let statsOk = picCount >= 0
+        var sawBuffering = false
+        probeOn = true; probeFirstIssue = -1; probeLastIssue = -1
+        log("MEDIDA inicio toques=\(n) delta=\(d) de=\(from) alvo=\(goal) intervalo=\(gap) estatisticas=\(statsOk)")
         for i in 0..<n {
             if i == 0 { skip(d) } else { DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(Int64(i) * gap))) { [weak self] in self?.skip(d) } }
         }
         let want = format(goal)
         func poll() {
-            let now = Int64((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000)
-            let tt = Int64(player.time.intValue)
+            let now = Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000) - t0
             if mark[0] < 0 && now >= Int64(n - 1) * gap && timeLabel.stringValue == want { mark[0] = now }
-            if mark[1] < 0 && now >= Int64(n - 1) * gap && tt != from && abs(tt - goal) < abs(tt - from) { mark[1] = now; mark[3] = Int64(displayedPictures()) }
-            if mark[1] >= 0 && mark[2] < 0 && Int64(displayedPictures()) > mark[3] { mark[2] = now }
-            if mark[2] >= 0 || now > 25000 {
-                log("MEDIDA fim toques=\(n) delta=\(d) visual_ms=\(mark[0]) posicao_ms=\(mark[1]) quadro_ms=\(mark[2]) quadro_desde_ultimo_ms=\(mark[2] < 0 ? -1 : mark[2] - Int64(n - 1) * gap) saltos=\(userSeekCount - seeks0) tempo_final=\(tt) alvo=\(goal)")
+            if statsOk {
+                let c = displayedPictures()
+                if c > picCount {
+                    let g = now - picAt
+                    let afterSeek = probeFirstIssue >= 0 && picAt + t0 >= probeFirstIssue - 60 && now + t0 > probeLastIssue
+                    if mark[1] < 0 && afterSeek && g >= 100 { mark[1] = now }
+                    picCount = c; picAt = now
+                }
+            }
+            if probeLastIssue >= 0 && now + t0 > probeLastIssue {
+                if player.state == .buffering { sawBuffering = true }
+                else if sawBuffering && player.state == .playing && mark[2] < 0 { mark[2] = now }
+            }
+            if mark[1] >= 0 || (!statsOk && mark[2] >= 0) || now > 25000 {
+                probeOn = false
+                log("MEDIDA fim toques=\(n) delta=\(d) visual_ms=\(mark[0]) quadro_ms=\(mark[1]) retoma_ms=\(mark[2]) quadro_desde_ultimo_ms=\(mark[1] < 0 ? -1 : mark[1] - Int64(n - 1) * gap) saltos=\(userSeekCount - seeks0) primeiro_seek_ms=\(probeFirstIssue < 0 ? -1 : probeFirstIssue - t0) tempo_final=\(Int64(player.time.intValue)) alvo=\(goal)")
                 return
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(10)) { poll() }
