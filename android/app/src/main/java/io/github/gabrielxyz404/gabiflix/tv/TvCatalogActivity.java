@@ -81,15 +81,19 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(Ui.dp(this, 28), Ui.dp(this, 16), Ui.dp(this, 28), Ui.dp(this, 6));
-        TextView name = Ui.text(this, service.name, 25, false, color);
+        // topo: o cubo da app à esquerda (com os separadores ao lado), o logótipo do serviço no meio do ecrã e maior (~52 px a 1080p); sem logótipo, o nome centrado.
+        // Se os separadores não couberem sem tocar no logótipo, descem para uma linha logo abaixo, à esquerda (o foco e o comando são os mesmos).
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int sw = dm.widthPixels;
+        TextView name = Ui.text(this, service.name, 30, false, color);
         name.setShadowLayer(18, 0, 0, accent2);
         TvHomeActivity.outfit(name, 600);
-        header.addView(name);
-        header.addView(Ui.space(this, 24, 1));
+        ImageView cube = new ImageView(this);
+        cube.setImageResource(io.github.gabrielxyz404.gabiflix.R.mipmap.ic_frameplay);
+        cube.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cube.setFocusable(false);
+        cube.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         hs.setFocusable(false);
@@ -108,7 +112,42 @@ public class TvCatalogActivity extends TvBase {
             tabViews.add(t);
         }
         hs.addView(tabs);
-        header.addView(hs);
+
+        View centre; int cw, ch;
+        android.graphics.Bitmap titleLogo = ServiceLogos.bitmap(this, service.id);
+        if (titleLogo != null) {   // o logótipo do serviço no lugar do nome (sem ele, o nome)
+            float a = ServiceLogos.aspect(titleLogo);
+            ch = Math.round(52f * dm.heightPixels / 1080f);
+            cw = Math.round(ch * a);
+            int maxW = Math.round(sw * 0.34f);
+            if (cw > maxW) { cw = maxW; ch = Math.round(cw / a); }
+            ImageView titleView = new ImageView(this);
+            titleView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            titleView.setImageBitmap(titleLogo);
+            titleView.setContentDescription(service.name);
+            centre = titleView;
+        } else {
+            name.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            cw = name.getMeasuredWidth(); ch = ViewGroup.LayoutParams.WRAP_CONTENT;
+            centre = name;
+        }
+        tabs.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        int leftEnd = Ui.dp(this, 28 + 30 + 14) + tabs.getMeasuredWidth();
+        boolean collide = leftEnd + Ui.dp(this, 20) > (sw - cw) / 2;
+
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.HORIZONTAL);
+        left.setGravity(Gravity.CENTER_VERTICAL);
+        left.addView(cube, new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30)));
+        if (!collide) { left.addView(Ui.space(this, 14, 1)); left.addView(hs); }
+        FrameLayout row = new FrameLayout(this);
+        row.addView(left, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL));
+        row.addView(centre, new FrameLayout.LayoutParams(cw, ch, Gravity.CENTER));
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(Ui.dp(this, 28), Ui.dp(this, 16), Ui.dp(this, 28), Ui.dp(this, 6));
+        header.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (collide) header.addView(hs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(header);
 
         buildSpot(root);
