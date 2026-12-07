@@ -1,0 +1,937 @@
+[
+ {
+  "nome": "telemóvel 412: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas",
+  "ok": true,
+  "info": "('3', '1', '2')"
+ },
+ {
+  "nome": "telemóvel 412: 6 cartões, na ordem da conta",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']"
+ },
+ {
+  "nome": "telemóvel 412: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar»",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "telemóvel 412: sem botão Partilhar nem catálogos de addons do Stremio",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: frase conhecida traduzida (Fontes Alfa)",
+  "ok": true,
+  "info": "Procura fontes de vídeo (torrents) para filmes e séries."
+ },
+ {
+  "nome": "telemóvel 412: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta)",
+  "ok": true,
+  "info": "['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos títulos para filmes e séries.']"
+ },
+ {
+  "nome": "telemóvel 412: papéis em português nos cartões",
+  "ok": true,
+  "info": "[['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]"
+ },
+ {
+  "nome": "telemóvel 412: estado inicial «Por testar» e resumo «Ainda não testaste»",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: logótipo escuro com mosaico de meio-tom e contorno claro",
+  "ok": true,
+  "info": "{'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}"
+ },
+ {
+  "nome": "telemóvel 412: logótipo muito largo e addon sem logótipo passam a iniciais",
+  "ok": true,
+  "info": "['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']"
+ },
+ {
+  "nome": "telemóvel 412: sem rolagem lateral",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "telemóvel 412: botões com 38 px ou mais (toque)",
+  "ok": true,
+  "info": "38"
+ },
+ {
+  "nome": "telemóvel 412: ações à vista: Configurar, Subir, Descer, Remover",
+  "ok": true,
+  "info": "[1, 1, 1, 1]"
+ },
+ {
+  "nome": "telemóvel 412: Cinemeta (protegido): cadeado e sem Remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: informação: cartões inteiros no primeiro ecrã do telemóvel",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "telemóvel 412: Testar: «A testar…» enquanto corre",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera",
+  "ok": true,
+  "info": "['ok', 'lento', 'testando', 'ok', 'ok']"
+ },
+ {
+  "nome": "telemóvel 412: «Lento · 2,x s»",
+  "ok": true,
+  "info": "Lento · 2,4 s"
+ },
+ {
+  "nome": "telemóvel 412: sem resposta ao fim do tempo-limite (6 s)",
+  "ok": true,
+  "info": "(True, 'sem', 6.0)"
+ },
+ {
+  "nome": "telemóvel 412: «Sem resposta» no cartão",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: resumo: 4 a responder, 1 lento, 1 sem resposta",
+  "ok": true,
+  "info": "4 a responder, 1 lento, 1 sem resposta"
+ },
+ {
+  "nome": "telemóvel 412: cada addon recebeu um só pedido leve ao manifest",
+  "ok": true,
+  "info": "{'/fontes-alfa/manifest.json': 1, '/fontes-beta/manifest.json': 1, '/fontes-gama/manifest.json': 1, '/legendas/manifest.json': 1, '/catalogos/manifest.json': 1}"
+ },
+ {
+  "nome": "telemóvel 412: o resultado fica guardado (sessão): recarregar não repete o pedido",
+  "ok": true,
+  "info": "('lento', 'sem')"
+ },
+ {
+  "nome": "telemóvel 412: o primeiro não sobe e o último não desce",
+  "ok": true,
+  "info": "('true', 'true')"
+ },
+ {
+  "nome": "telemóvel 412: Descer: DOM e conta ficam na nova ordem",
+  "ok": true,
+  "info": "(['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])"
+ },
+ {
+  "nome": "telemóvel 412: o foco fica no botão carregado",
+  "ok": true,
+  "info": "addon-desce"
+ },
+ {
+  "nome": "telemóvel 412: Subir repõe a ordem",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta']"
+ },
+ {
+  "nome": "telemóvel 412: filtro por contador: 3 Fontes",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']"
+ },
+ {
+  "nome": "telemóvel 412: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']"
+ },
+ {
+  "nome": "telemóvel 412: filtro desliga ao tocar outra vez",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.»",
+  "ok": true,
+  "info": "Remover o Legendas PT?\n\nSai da conta em todos os aparelhos, incluindo a TV.\n\nFica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um"
+ },
+ {
+  "nome": "telemóvel 412: Cancelar não remove nada",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: Esc fecha a confirmação sem remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: Voltar (gfBack) fecha a confirmação primeiro",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "telemóvel 412: Remover confirmado: sai da lista e da conta",
+  "ok": true,
+  "info": "(['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])"
+ },
+ {
+  "nome": "telemóvel 412: contador de Legendas passa a 0",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: «Removidos recentemente» com o addon e «Voltar a adicionar»",
+  "ok": true,
+  "info": "REMOVIDOS RECENTEMENTE\nLimpar\nLegendas PT\nRemovido agora\nVoltar a adicionar"
+ },
+ {
+  "nome": "telemóvel 412: os removidos ficam só em localStorage, até 10",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "telemóvel 412: Voltar a adicionar: um toque, volta à conta (no fim)",
+  "ok": true,
+  "info": "(['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'])"
+ },
+ {
+  "nome": "telemóvel 412: o addon que voltou continua a funcionar (Testar mostra «Por testar»)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: Configurar: três passos e campo do endereço novo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: «Abrir a página» abre a página de configuração do addon",
+  "ok": true,
+  "info": "['http://127.0.0.1:8120/fontes-alfa/configure']"
+ },
+ {
+  "nome": "telemóvel 412: configurar: endereço inválido avisa",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: Guardar: o endereço novo entra no lugar do antigo, na mesma posição",
+  "ok": true,
+  "info": "['0/fontes-alfa-v2/manifest.json', '8120/fontes-beta/manifest.json', '8120/fontes-gama/manifest.json', '1:8120/catalogos/manifest.json', 'inemeta.strem.io/manifest.json', '.1:8120/legendas/manifest.json']"
+ },
+ {
+  "nome": "telemóvel 412: «Adicionar» no cabeçalho abre o campo do endereço",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: adicionar: endereço inválido",
+  "ok": true,
+  "info": "Endereço inválido."
+ },
+ {
+  "nome": "telemóvel 412: adicionar: sem manifesto → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "telemóvel 412: adicionar: texto → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "telemóvel 412: adicionar: 404 → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "telemóvel 412: adicionar: erro 500 → «O addon não respondeu.»",
+  "ok": true,
+  "info": "O addon não respondeu."
+ },
+ {
+  "nome": "telemóvel 412: adicionar: sem ligação → «O addon não respondeu.»",
+  "ok": true,
+  "info": "O addon não respondeu."
+ },
+ {
+  "nome": "telemóvel 412: adicionar: já está na conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: adicionar: addon que pede configuração primeiro não se adiciona",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: adicionar: aviso curto para quem vê o que reproduzes",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: adicionar: pré-visualização antes de gravar (nome, Fontes, filmes e séries)",
+  "ok": true,
+  "info": "FD | Fontes Delta | Fontes | Filmes e séries"
+ },
+ {
+  "nome": "telemóvel 412: pré-visualizar não grava nada",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: adicionar: válido grava na conta e aparece no fim",
+  "ok": true,
+  "info": "('Fontes Delta', 8)"
+ },
+ {
+  "nome": "telemóvel 412: aviso de sucesso e formulário limpo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: o endereço (com a «chave») não aparece no ecrã, nos avisos nem na consola",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: a chave só existe em localStorage (removidos), como a conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "telemóvel 412: CLS 0 (carregar, testar, ordenar, remover, adicionar)",
+  "ok": true,
+  "info": "[0]"
+ },
+ {
+  "nome": "telemóvel 412: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "telemóvel 412: CLS 0 na chegada (esqueleto → lista)",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "Mac 1280: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas",
+  "ok": true,
+  "info": "('3', '1', '2')"
+ },
+ {
+  "nome": "Mac 1280: 6 cartões, na ordem da conta",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']"
+ },
+ {
+  "nome": "Mac 1280: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar»",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "Mac 1280: sem botão Partilhar nem catálogos de addons do Stremio",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: frase conhecida traduzida (Fontes Alfa)",
+  "ok": true,
+  "info": "Procura fontes de vídeo (torrents) para filmes e séries."
+ },
+ {
+  "nome": "Mac 1280: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta)",
+  "ok": true,
+  "info": "['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos títulos para filmes e séries.']"
+ },
+ {
+  "nome": "Mac 1280: papéis em português nos cartões",
+  "ok": true,
+  "info": "[['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]"
+ },
+ {
+  "nome": "Mac 1280: estado inicial «Por testar» e resumo «Ainda não testaste»",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: logótipo escuro com mosaico de meio-tom e contorno claro",
+  "ok": true,
+  "info": "{'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}"
+ },
+ {
+  "nome": "Mac 1280: logótipo muito largo e addon sem logótipo passam a iniciais",
+  "ok": true,
+  "info": "['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']"
+ },
+ {
+  "nome": "Mac 1280: sem rolagem lateral",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "Mac 1280: botões com 38 px ou mais (toque)",
+  "ok": true,
+  "info": "38"
+ },
+ {
+  "nome": "Mac 1280: ações à vista: Configurar, Subir, Descer, Remover",
+  "ok": true,
+  "info": "[1, 1, 1, 1]"
+ },
+ {
+  "nome": "Mac 1280: Cinemeta (protegido): cadeado e sem Remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: Testar: «A testar…» enquanto corre",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera",
+  "ok": true,
+  "info": "['ok', 'lento', 'testando', 'ok', 'ok']"
+ },
+ {
+  "nome": "Mac 1280: «Lento · 2,x s»",
+  "ok": true,
+  "info": "Lento · 2,4 s"
+ },
+ {
+  "nome": "Mac 1280: sem resposta ao fim do tempo-limite (6 s)",
+  "ok": true,
+  "info": "(True, 'sem', 6.0)"
+ },
+ {
+  "nome": "Mac 1280: «Sem resposta» no cartão",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: resumo: 4 a responder, 1 lento, 1 sem resposta",
+  "ok": true,
+  "info": "4 a responder, 1 lento, 1 sem resposta"
+ },
+ {
+  "nome": "Mac 1280: cada addon recebeu um só pedido leve ao manifest",
+  "ok": true,
+  "info": "{'/fontes-alfa/manifest.json': 3, '/fontes-beta/manifest.json': 3, '/fontes-gama/manifest.json': 3, '/legendas/manifest.json': 3, '/catalogos/manifest.json': 3, '/fontes-alfa-v2/manifest.json': 2, '/naoaddon/manifest.json': 1, '/texto/manifest.json': 1, '/naoexiste/manifest.json': 1, '/erro500/manif"
+ },
+ {
+  "nome": "Mac 1280: o resultado fica guardado (sessão): recarregar não repete o pedido",
+  "ok": true,
+  "info": "('lento', 'sem')"
+ },
+ {
+  "nome": "Mac 1280: o primeiro não sobe e o último não desce",
+  "ok": true,
+  "info": "('true', 'true')"
+ },
+ {
+  "nome": "Mac 1280: Descer: DOM e conta ficam na nova ordem",
+  "ok": true,
+  "info": "(['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])"
+ },
+ {
+  "nome": "Mac 1280: o foco fica no botão carregado",
+  "ok": true,
+  "info": "addon-desce"
+ },
+ {
+  "nome": "Mac 1280: Subir repõe a ordem",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta']"
+ },
+ {
+  "nome": "Mac 1280: filtro por contador: 3 Fontes",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']"
+ },
+ {
+  "nome": "Mac 1280: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']"
+ },
+ {
+  "nome": "Mac 1280: filtro desliga ao tocar outra vez",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.»",
+  "ok": true,
+  "info": "Remover o Legendas PT?\n\nSai da conta em todos os aparelhos, incluindo a TV.\n\nFica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um"
+ },
+ {
+  "nome": "Mac 1280: Cancelar não remove nada",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: Esc fecha a confirmação sem remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: Voltar (gfBack) fecha a confirmação primeiro",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "Mac 1280: Remover confirmado: sai da lista e da conta",
+  "ok": true,
+  "info": "(['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])"
+ },
+ {
+  "nome": "Mac 1280: contador de Legendas passa a 0",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: «Removidos recentemente» com o addon e «Voltar a adicionar»",
+  "ok": true,
+  "info": "REMOVIDOS RECENTEMENTE\nLimpar\nLegendas PT\nRemovido agora\nVoltar a adicionar"
+ },
+ {
+  "nome": "Mac 1280: os removidos ficam só em localStorage, até 10",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "Mac 1280: Voltar a adicionar: um toque, volta à conta (no fim)",
+  "ok": true,
+  "info": "(['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'])"
+ },
+ {
+  "nome": "Mac 1280: o addon que voltou continua a funcionar (Testar mostra «Por testar»)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: Configurar: três passos e campo do endereço novo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: «Abrir a página» abre a página de configuração do addon",
+  "ok": true,
+  "info": "['http://127.0.0.1:8120/fontes-alfa/configure']"
+ },
+ {
+  "nome": "Mac 1280: configurar: endereço inválido avisa",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: Guardar: o endereço novo entra no lugar do antigo, na mesma posição",
+  "ok": true,
+  "info": "['0/fontes-alfa-v2/manifest.json', '8120/fontes-beta/manifest.json', '8120/fontes-gama/manifest.json', '1:8120/catalogos/manifest.json', 'inemeta.strem.io/manifest.json', '.1:8120/legendas/manifest.json']"
+ },
+ {
+  "nome": "Mac 1280: «Adicionar» no cabeçalho abre o campo do endereço",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: adicionar: endereço inválido",
+  "ok": true,
+  "info": "Endereço inválido."
+ },
+ {
+  "nome": "Mac 1280: adicionar: sem manifesto → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "Mac 1280: adicionar: texto → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "Mac 1280: adicionar: 404 → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "Mac 1280: adicionar: erro 500 → «O addon não respondeu.»",
+  "ok": true,
+  "info": "O addon não respondeu."
+ },
+ {
+  "nome": "Mac 1280: adicionar: sem ligação → «O addon não respondeu.»",
+  "ok": true,
+  "info": "O addon não respondeu."
+ },
+ {
+  "nome": "Mac 1280: adicionar: já está na conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: adicionar: addon que pede configuração primeiro não se adiciona",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: adicionar: aviso curto para quem vê o que reproduzes",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: adicionar: pré-visualização antes de gravar (nome, Fontes, filmes e séries)",
+  "ok": true,
+  "info": "FD | Fontes Delta | Fontes | Filmes e séries"
+ },
+ {
+  "nome": "Mac 1280: pré-visualizar não grava nada",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: adicionar: válido grava na conta e aparece no fim",
+  "ok": true,
+  "info": "('Fontes Delta', 8)"
+ },
+ {
+  "nome": "Mac 1280: aviso de sucesso e formulário limpo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: o endereço (com a «chave») não aparece no ecrã, nos avisos nem na consola",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: a chave só existe em localStorage (removidos), como a conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1280: CLS 0 (carregar, testar, ordenar, remover, adicionar)",
+  "ok": true,
+  "info": "[0]"
+ },
+ {
+  "nome": "Mac 1280: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "Mac 1280: CLS 0 na chegada (esqueleto → lista)",
+  "ok": true,
+  "info": "4.4268596172332764e-05"
+ },
+ {
+  "nome": "Mac 1440: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas",
+  "ok": true,
+  "info": "('3', '1', '2')"
+ },
+ {
+  "nome": "Mac 1440: 6 cartões, na ordem da conta",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']"
+ },
+ {
+  "nome": "Mac 1440: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar»",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "Mac 1440: sem botão Partilhar nem catálogos de addons do Stremio",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: frase conhecida traduzida (Fontes Alfa)",
+  "ok": true,
+  "info": "Procura fontes de vídeo (torrents) para filmes e séries."
+ },
+ {
+  "nome": "Mac 1440: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta)",
+  "ok": true,
+  "info": "['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos títulos para filmes e séries.']"
+ },
+ {
+  "nome": "Mac 1440: papéis em português nos cartões",
+  "ok": true,
+  "info": "[['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]"
+ },
+ {
+  "nome": "Mac 1440: estado inicial «Por testar» e resumo «Ainda não testaste»",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: logótipo escuro com mosaico de meio-tom e contorno claro",
+  "ok": true,
+  "info": "{'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}"
+ },
+ {
+  "nome": "Mac 1440: logótipo muito largo e addon sem logótipo passam a iniciais",
+  "ok": true,
+  "info": "['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']"
+ },
+ {
+  "nome": "Mac 1440: sem rolagem lateral",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "Mac 1440: botões com 38 px ou mais (toque)",
+  "ok": true,
+  "info": "38"
+ },
+ {
+  "nome": "Mac 1440: ações à vista: Configurar, Subir, Descer, Remover",
+  "ok": true,
+  "info": "[1, 1, 1, 1]"
+ },
+ {
+  "nome": "Mac 1440: Cinemeta (protegido): cadeado e sem Remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: Testar: «A testar…» enquanto corre",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera",
+  "ok": true,
+  "info": "['ok', 'lento', 'testando', 'ok', 'ok']"
+ },
+ {
+  "nome": "Mac 1440: «Lento · 2,x s»",
+  "ok": true,
+  "info": "Lento · 2,4 s"
+ },
+ {
+  "nome": "Mac 1440: sem resposta ao fim do tempo-limite (6 s)",
+  "ok": true,
+  "info": "(True, 'sem', 6.0)"
+ },
+ {
+  "nome": "Mac 1440: «Sem resposta» no cartão",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: resumo: 4 a responder, 1 lento, 1 sem resposta",
+  "ok": true,
+  "info": "4 a responder, 1 lento, 1 sem resposta"
+ },
+ {
+  "nome": "Mac 1440: cada addon recebeu um só pedido leve ao manifest",
+  "ok": true,
+  "info": "{'/fontes-alfa/manifest.json': 5, '/fontes-beta/manifest.json': 5, '/fontes-gama/manifest.json': 5, '/legendas/manifest.json': 5, '/catalogos/manifest.json': 5, '/fontes-alfa-v2/manifest.json': 4, '/naoaddon/manifest.json': 2, '/texto/manifest.json': 2, '/naoexiste/manifest.json': 2, '/erro500/manif"
+ },
+ {
+  "nome": "Mac 1440: o resultado fica guardado (sessão): recarregar não repete o pedido",
+  "ok": true,
+  "info": "('lento', 'sem')"
+ },
+ {
+  "nome": "Mac 1440: o primeiro não sobe e o último não desce",
+  "ok": true,
+  "info": "('true', 'true')"
+ },
+ {
+  "nome": "Mac 1440: Descer: DOM e conta ficam na nova ordem",
+  "ok": true,
+  "info": "(['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])"
+ },
+ {
+  "nome": "Mac 1440: o foco fica no botão carregado",
+  "ok": true,
+  "info": "addon-desce"
+ },
+ {
+  "nome": "Mac 1440: Subir repõe a ordem",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta']"
+ },
+ {
+  "nome": "Mac 1440: filtro por contador: 3 Fontes",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']"
+ },
+ {
+  "nome": "Mac 1440: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda",
+  "ok": true,
+  "info": "['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']"
+ },
+ {
+  "nome": "Mac 1440: filtro desliga ao tocar outra vez",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.»",
+  "ok": true,
+  "info": "Remover o Legendas PT?\n\nSai da conta em todos os aparelhos, incluindo a TV.\n\nFica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um"
+ },
+ {
+  "nome": "Mac 1440: Cancelar não remove nada",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: Esc fecha a confirmação sem remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: Voltar (gfBack) fecha a confirmação primeiro",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "Mac 1440: Remover confirmado: sai da lista e da conta",
+  "ok": true,
+  "info": "(['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])"
+ },
+ {
+  "nome": "Mac 1440: contador de Legendas passa a 0",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: «Removidos recentemente» com o addon e «Voltar a adicionar»",
+  "ok": true,
+  "info": "REMOVIDOS RECENTEMENTE\nLimpar\nLegendas PT\nRemovido agora\nVoltar a adicionar"
+ },
+ {
+  "nome": "Mac 1440: os removidos ficam só em localStorage, até 10",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "Mac 1440: Voltar a adicionar: um toque, volta à conta (no fim)",
+  "ok": true,
+  "info": "(['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'])"
+ },
+ {
+  "nome": "Mac 1440: o addon que voltou continua a funcionar (Testar mostra «Por testar»)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: Configurar: três passos e campo do endereço novo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: «Abrir a página» abre a página de configuração do addon",
+  "ok": true,
+  "info": "['http://127.0.0.1:8120/fontes-alfa/configure']"
+ },
+ {
+  "nome": "Mac 1440: configurar: endereço inválido avisa",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: Guardar: o endereço novo entra no lugar do antigo, na mesma posição",
+  "ok": true,
+  "info": "['0/fontes-alfa-v2/manifest.json', '8120/fontes-beta/manifest.json', '8120/fontes-gama/manifest.json', '1:8120/catalogos/manifest.json', 'inemeta.strem.io/manifest.json', '.1:8120/legendas/manifest.json']"
+ },
+ {
+  "nome": "Mac 1440: «Adicionar» no cabeçalho abre o campo do endereço",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: adicionar: endereço inválido",
+  "ok": true,
+  "info": "Endereço inválido."
+ },
+ {
+  "nome": "Mac 1440: adicionar: sem manifesto → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "Mac 1440: adicionar: texto → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "Mac 1440: adicionar: 404 → «Este endereço não é de um addon.»",
+  "ok": true,
+  "info": "Este endereço não é de um addon."
+ },
+ {
+  "nome": "Mac 1440: adicionar: erro 500 → «O addon não respondeu.»",
+  "ok": true,
+  "info": "O addon não respondeu."
+ },
+ {
+  "nome": "Mac 1440: adicionar: sem ligação → «O addon não respondeu.»",
+  "ok": true,
+  "info": "O addon não respondeu."
+ },
+ {
+  "nome": "Mac 1440: adicionar: já está na conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: adicionar: addon que pede configuração primeiro não se adiciona",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: adicionar: aviso curto para quem vê o que reproduzes",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: adicionar: pré-visualização antes de gravar (nome, Fontes, filmes e séries)",
+  "ok": true,
+  "info": "FD | Fontes Delta | Fontes | Filmes e séries"
+ },
+ {
+  "nome": "Mac 1440: pré-visualizar não grava nada",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: adicionar: válido grava na conta e aparece no fim",
+  "ok": true,
+  "info": "('Fontes Delta', 8)"
+ },
+ {
+  "nome": "Mac 1440: aviso de sucesso e formulário limpo",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: o endereço (com a «chave») não aparece no ecrã, nos avisos nem na consola",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: a chave só existe em localStorage (removidos), como a conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "Mac 1440: CLS 0 (carregar, testar, ordenar, remover, adicionar)",
+  "ok": true,
+  "info": "[0]"
+ },
+ {
+  "nome": "Mac 1440: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "Mac 1440: CLS 0 na chegada (esqueleto → lista)",
+  "ok": true,
+  "info": "0"
+ }
+]
