@@ -1,0 +1,89 @@
+aparelho: AOSP on IA Emulator api 28
+== post (antes de relançar)
+--------- beginning of main
+--------- beginning of system
+12-07 11:05:22.801  4882  4904 I GFCrash : corpo de TESTE:
+12-07 11:05:22.801  4882  4904 I GFCrash : FramePlay 1.0 (build 1) | TESTE | processo main
+12-07 11:05:22.801  4882  4904 I GFCrash : Aparelho: Google AOSP on IA Emulator | Android 9 (API 28) | RAM 1999 MB, livre 1214 MB | tv=false
+12-07 11:05:22.801  4882  4904 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:05:22.801  4882  4904 I GFCrash : Envio de teste do relatório de erros (sem dados pessoais).
+12-07 11:05:23.075  4882  4904 I GFCrash : POST TESTE parte 1/1 (270 bytes) -> HTTP 200
+12-07 11:05:23.075  4882  4904 I GFCrash : teste post: ENVIADO (HTTP 2xx) HTTP 200
+== java (antes de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+== java (depois de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+12-07 11:05:48.856  5427  5443 I GFCrash : corpo de CRASH_JAVA:
+12-07 11:05:48.856  5427  5443 I GFCrash : FramePlay 1.0 (build 1) | CRASH_JAVA | processo main
+12-07 11:05:48.856  5427  5443 I GFCrash : Aparelho: Google AOSP on IA Emulator | Android 9 (API 28) | RAM 1999 MB, livre 1203 MB | tv=false
+12-07 11:05:48.856  5427  5443 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:05:48.856  5427  5443 I GFCrash : Thread: main
+12-07 11:05:48.856  5427  5443 I GFCrash : Exceção: java.lang.IllegalStateException: queda de teste (Java)
+12-07 11:05:48.856  5427  5443 I GFCrash : 
+12-07 11:05:48.856  5427  5443 I GFCrash : Rasto:
+12-07 11:05:48.856  5427  5443 I GFCrash : java.lang.IllegalStateException: queda de teste (Java)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at io.github.gabrielxyz404.gabiflix.CrashReporter.lambda$testHook$9(CrashReporter.java:405)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at io.github.gabrielxyz404.gabiflix.CrashReporter$$<token>.run(D8$$SyntheticClass:0)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at android.os.Handler.handleCallback(Handler.java:873)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at android.os.Looper.loop(Looper.java:193)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at java.lang.reflect.Method.invoke(Native Method)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+12-07 11:05:48.856  5427  5443 I GFCrash : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+12-07 11:05:48.856  5427  5443 I GFCrash : 
+12-07 11:05:48.856  5427  5443 I GFCrash : 
+12-07 11:05:48.856  5427  5443 I GFCrash : Migalhas:
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:36.577 processo main iniciado, versão 1.0 (build 1), pid 5215
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:36.581 MainActivity criada intent=268435456
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:36.581 teste do relatório: java
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:36.752 MainActivity: WebView sem WebMessageListener; ponte antiga
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:36.767 MainActivity iniciada
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:36.767 MainActivity retomada
+12-07 11:05:48.856  5427  5443 I GFCrash : 11:05:38.111 EXCEÇÃO NÃO TRATADA em main
+12-07 11:05:48.968  5427  5443 I GFCrash : POST CRASH_JAVA parte 1/1 (1312 bytes) -> HTTP 200
+12-07 11:05:38.111  5215  5215 E AndroidRuntime: FATAL EXCEPTION: main
+== native (antes de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+== native (depois de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+12-07 11:06:04.830  5612  5612 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 5612 (xyz404.gabiflix), pid 5612 (xyz404.gabiflix)
+== evento (antes de relançar)
+--------- beginning of main
+--------- beginning of system
+12-07 11:06:29.730  5956  5975 I GFCrash : corpo de TESTE_EVENTO:
+12-07 11:06:29.730  5956  5975 I GFCrash : FramePlay 1.0 (build 1) | TESTE_EVENTO | processo main
+12-07 11:06:29.730  5956  5975 I GFCrash : Aparelho: Google AOSP on IA Emulator | Android 9 (API 28) | RAM 1999 MB, livre 1240 MB | tv=false
+12-07 11:06:29.730  5956  5975 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:06:29.730  5956  5975 I GFCrash : evento de teste
+12-07 11:06:29.730  5956  5975 I GFCrash : 
+12-07 11:06:29.730  5956  5975 I GFCrash : Migalhas:
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.600 processo main iniciado, versão 1.0 (build 1), pid 5956
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.671 MainActivity criada intent=268435456
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.671 teste do relatório: event
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.671 EVENTO TESTE_EVENTO: evento de teste
+12-07 11:06:30.056  5956  5975 I GFCrash : POST TESTE_EVENTO parte 1/1 (453 bytes) -> HTTP 200
+== evento (depois de relançar)
+--------- beginning of main
+--------- beginning of system
+12-07 11:06:29.730  5956  5975 I GFCrash : corpo de TESTE_EVENTO:
+12-07 11:06:29.730  5956  5975 I GFCrash : FramePlay 1.0 (build 1) | TESTE_EVENTO | processo main
+12-07 11:06:29.730  5956  5975 I GFCrash : Aparelho: Google AOSP on IA Emulator | Android 9 (API 28) | RAM 1999 MB, livre 1240 MB | tv=false
+12-07 11:06:29.730  5956  5975 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:06:29.730  5956  5975 I GFCrash : evento de teste
+12-07 11:06:29.730  5956  5975 I GFCrash : 
+12-07 11:06:29.730  5956  5975 I GFCrash : Migalhas:
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.600 processo main iniciado, versão 1.0 (build 1), pid 5956
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.671 MainActivity criada intent=268435456
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.671 teste do relatório: event
+12-07 11:06:29.730  5956  5975 I GFCrash : 11:06:29.671 EVENTO TESTE_EVENTO: evento de teste
+12-07 11:06:30.056  5956  5975 I GFCrash : POST TESTE_EVENTO parte 1/1 (453 bytes) -> HTTP 200
+envios HTTP 2xx: 5
