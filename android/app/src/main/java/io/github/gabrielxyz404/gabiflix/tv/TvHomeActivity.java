@@ -855,7 +855,12 @@ public class TvHomeActivity extends TvBase {
 
     private void onAccount() {
         if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
-        sheet(Stremio.email(this), "", new String[]{"Sair da conta", "Fechar"}, new Runnable[]{this::confirmLogout, null}, 0);
+        final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
+        sheet(Stremio.email(this), "", new String[]{"Ajustar a TV ao filme: " + (rateOn ? "ligado" : "desligado"), "Sair da conta", "Fechar"},
+                new Runnable[]{() -> {   // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão
+                    io.github.gabrielxyz404.gabiflix.PlayerActivity.storeMatchRate(this, !rateOn);
+                    android.widget.Toast.makeText(this, !rateOn ? "A TV vai ajustar-se ao filme" : "A TV deixa de se ajustar ao filme", android.widget.Toast.LENGTH_SHORT).show();
+                }, this::confirmLogout, null}, 0);
     }
 
     /**
