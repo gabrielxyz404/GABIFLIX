@@ -1,0 +1,27 @@
+=== antes de abrir semelhantes-rapido (t=5s)
+Tasks: 278 total,   1 running, 277 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2802420K used,  1214104K free,   247760K buffers
+ Swap:  3012388K total,    60672K used,  2951716K free,  1619304K cached
+200%cpu   0%user   0%nice   4%sys 192%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3157 root         20   0  10G 4.9M 4.0M R  3.8   0.1   0:00.00 top -n 1 -b -m 8
+ 1003 radio        20   0  13G 136M  85M S  3.8   3.4   0:00.63 com.android.phone
+   23 root         20   0    0    0    0 S  3.8   0.0   0:00.20 [ksoftirqd/1]
+ 3114 artd         20   0  11G  11M 8.9M S  0.0   0.2   0:00.02 artd
+ 2295 root         20   0  10G 4.5M 3.8M S  0.0   0.1   0:00.01 abb
+ 2234 root         20   0  10G  10M 5.4M S  0.0   0.2   0:00.35 adbd --root_seclabel=u:r:su:s0
+ 2146 u0_a82       20   0  13G  89M  42M S  0.0   2.2   0:00.02 com.android.carrierdefaultapp
+ 2105 u0_a57       20   0  13G  96M  51M S  0.0   2.4   0:00.06 com.android.statementservice
+
+anr: 
+
+Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{4f0ec80 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x441950c sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-07 21:07:07.483   807   855 V WindowManagerShell: start default transition animation, info = {id=17 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{89df761 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0xe8810f8 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{4f0ec80 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xceaf9d1 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-07 21:07:07.675   504   911 D CoreBackPreview: Window{9c379a4 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback null
+12-07 21:07:07.676   504   911 W InputManager-JNI: Input channel object '9c379a4 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+12-07 21:07:12.921   504   531 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-07 21:07:12.921   504   531 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-07 21:07:12.921   504   531 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-07 21:07:12.921   504   531 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-07 21:07:12.921   504   531 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+
