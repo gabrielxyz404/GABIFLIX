@@ -1,0 +1,311 @@
+== perfil phone
+== perfil mac
+gravado /tmp/out/fluidez/fluidez-depois.json
+{
+ "phone": {
+  "inicio": {
+   "servicos_visiveis_ms": 478,
+   "destaque_com_imagem_ms": 496,
+   "fcp_ms": 336,
+   "lcp_ms": 644,
+   "long_tasks": {
+    "n": 0,
+    "total_ms": 0,
+    "max_ms": 0
+   },
+   "rede": {
+    "pedidos": {
+     "total": 56,
+     "Document": 1,
+     "Font": 2,
+     "Stylesheet": 10,
+     "Script": 30,
+     "Other": 4,
+     "Fetch": 4,
+     "Image": 5
+    },
+    "kB": {
+     "total": 1124,
+     "Stylesheet": 151,
+     "Font": 103,
+     "Document": 4,
+     "Script": 432,
+     "Other": 74,
+     "Image": 281,
+     "Fetch": 79
+    },
+    "duplicados": 3,
+    "dup_urls": [
+     "api.strem.io/api/addonCollectionGet x2",
+     "api.strem.io/api/datastoreGet x2",
+     "api.strem.io/api/getUser x2"
+    ]
+   },
+   "nos_dom": 160
+  },
+  "servico": {
+   "primeiras_capas_ms": 549,
+   "fim_ms": 1799,
+   "long_tasks": {
+    "n": 3,
+    "total_ms": 184,
+    "max_ms": 79
+   },
+   "trabalho": {
+    "LayoutCount": 15,
+    "RecalcStyleCount": 28,
+    "LayoutDuration": 0.039,
+    "RecalcStyleDuration": 0.144,
+    "ScriptDuration": 0.037,
+    "TaskDuration": 0.816,
+    "Nodes": 1299,
+    "JSEventListeners": 713
+   },
+   "rede": {
+    "pedidos": {
+     "total": 81,
+     "Fetch": 11,
+     "Image": 70
+    },
+    "kB": {
+     "total": 3312,
+     "Image": 3036,
+     "Fetch": 276
+    },
+    "duplicados": 1,
+    "dup_urls": [
+     "localhost:8099/data/netflix-ids.json x2"
+    ]
+   },
+   "nos_dom": 994,
+   "imagens_na_pagina": 233,
+   "imagens_carregadas": 117,
+   "ocioso_2s": {
+    "frames_pintados": 120,
+    "trabalho": {
+     "LayoutCount": 0,
+     "RecalcStyleCount": 0,
+     "LayoutDuration": 0.0,
+     "RecalcStyleDuration": 0.0,
+     "ScriptDuration": 0.007,
+     "TaskDuration": 0.122,
+     "Nodes": 0,
+     "JSEventListeners": 0
+    }
+   },
+   "scroll": {
+    "vertical": {
+     "frames": 80,
+     "p50_ms": 16.7,
+     "p95_ms": 16.8,
+     "max_ms": 0,
+     "janky_%": 0.0,
+     "n": 0,
+     "total_ms": 0,
+     "trabalho": {
+      "LayoutCount": 0,
+      "RecalcStyleCount": 0,
+      "LayoutDuration": 0.0,
+      "RecalcStyleDuration": 0.0,
+      "ScriptDuration": 0.012,
+      "TaskDuration": 0.121,
+      "Nodes": 0,
+      "JSEventListeners": 0
+     }
+    },
+    "horizontal": {
+     "frames": 57,
+     "p50_ms": 16.7,
+     "p95_ms": 16.8,
+     "max_ms": 0,
+     "janky_%": 3.5,
+     "n": 0,
+     "total_ms": 0,
+     "trabalho": {
+      "LayoutCount": 2,
+      "RecalcStyleCount": 7,
+      "LayoutDuration": 0.004,
+      "RecalcStyleDuration": 0.013,
+      "ScriptDuration": 0.021,
+      "TaskDuration": 0.279,
+      "Nodes": 1,
+      "JSEventListeners": 0
+     }
+    }
+   }
+  },
+  "separador": {
+   "primeiras_capas_ms": 190,
+   "long_tasks": {
+    "n": 0,
+    "total_ms": 0,
+    "max_ms": 0
+   },
+   "trabalho": {
+    "LayoutCount": 8,
+    "RecalcStyleCount": 27,
+    "LayoutDuration": 0.009,
+    "RecalcStyleDuration": 0.052,
+    "ScriptDuration": 0.022,
+    "TaskDuration": 0.263,
+    "Nodes": 282,
+    "JSEventListeners": 185
+   },
+   "rede": {
+    "pedidos": {
+     "total": 19,
+     "Fetch": 2,
+     "Image": 17
+    },
+    "kB": {
+     "total": 1022,
+     "Fetch": 296,
+     "Image": 726
+    },
+    "duplicados": 0,
+    "dup_urls": []
+   },
+   "scroll": {
+    "vertical": {
+     "frames": 79,
+     "p50_ms": 16.7,
+     "p95_ms": 16.7,
+     "max_ms": 0,
+     "janky_%": 0.0,
+     "n": 0,
+     "total_ms": 0,
+     "trabalho": {
+      "LayoutCount": 0,
+      "RecalcStyleCount": 0,
+      "LayoutDuration": 0.0,
+      "RecalcStyleDuration": 0.0,
+      "ScriptDuration": 0.006,
+      "TaskDuration": 0.089,
+      "Nodes": 1,
+      "JSEventListeners": 0
+     }
+    },
+    "horizontal": {
+     "frames": 0
+    }
+   }
+  },
+  "ficha": {
+   "titulo_ms": 118,
+   "play_ms": 171,
+   "imagem_ms": 213,
+   "long_tasks": {
+    "n": 0,
+    "total_ms": 0,
+    "max_ms": 0
+   },
+   "trabalho": {
+    "LayoutCount": 8,
+    "RecalcStyleCount": 28,
+    "LayoutDuration": 0.012,
+    "RecalcStyleDuration": 0.023,
+    "ScriptDuration": 0.057,
+    "TaskDuration": 0.294,
+    "Nodes": 252,
+    "JSEventListeners": 70
+   },
+   "rede": {
+    "pedidos": {
+     "total": 17,
+     "Fetch": 9,
+     "Image": 8
+    },
+    "kB": {
+     "total": 645,
+     "Image": 299,
+     "Fetch": 346
+    },
+    "duplicados": 1,
+    "dup_urls": [
+     "en.wikipedia.org/w/api.php x2"
+    ]
+   },
+   "redesenhos": null
+  },
+  "pesquisa": {
+   "1a_pesquisa_resultados_ms": 228,
+   "1a_pesquisa_completa_ms": 238,
+   "long_tasks": {
+    "n": 1,
+    "total_ms": 51,
+    "max_ms": 51
+   },
+   "rede": {
+    "pedidos": {
+     "total": 36,
+     "Fetch": 3,
+     "Image": 33
+    },
+    "kB": {
+     "total": 2458,
+     "Fetch": 1049,
+     "Image": 1409
+    },
+    "duplicados": 0,
+    "dup_urls": []
+   },
+   "2a_pesquisa_completa_ms": 134
+  },
+  "rotas_ms": {
+   "#/library": 29,
+   "#/discover": 31,
+   "#/settings": 27,
+   "#/addons": 28,
+   "#/": 30
+  },
+  "erros_consola": [],
+  "memoria_50_fichas": {
+   "apos_5": {
+    "heap_MB": 3.74,
+    "nos": 1116,
+    "ouvintes_js": 315,
+    "documentos": 1,
+    "intervalos": 1
+   },
+   "apos_55": {
+    "heap_MB": 6.87,
+    "nos": 1436,
+    "ouvintes_js": 409,
+    "documentos": 1,
+    "intervalos": 1
+   },
+   "crescimento_heap_MB": 3.13,
+   "crescimento_ouvintes": 94,
+   "crescimento_nos": 320,
+   "ouvintes_document_window": {},
+   "tempo_50_fichas_s": 5.1,
+   "rede_50_fichas": {
+    "pedidos": {
+     "total": 208,
+     "Fetch": 199,
+     "Image": 9
+    },
+    "kB": {
+     "total": 3272,
+     "Fetch": 2701,
+     "Image": 571
+    },
+    "duplicados": 101,
+    "dup_urls": [
+     "images.justwatch.com/poster/164619329/s718/img x2",
+     "images.justwatch.com/poster/348270250/s718/img x3",
+     "images.metahub.space/background/small/tt0816692/img x2",
+     "images.metahub.space/background/small/tt0944947/img x2",
+     "mock-streams.test/stream/movie/tt0944947%3A1%3A1.json x25",
+     "mock-streams.test/stream/series/tt0944947%3A1%3A1.json x25"
+    ]
+   },
+   "separadores_x20": {
+    "nos": [
+     271,
+     271
+    ],
+    "ouvintes_js": [
+     99,
+     99
+ 
