@@ -1,6 +1,7 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -125,6 +126,61 @@ public abstract class TvBase extends Activity {
         if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
             PosterAdapter.Linear.hold = e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0;
         return super.dispatchKeyEvent(e);
+    }
+
+    // ---------- Continuar a ver: clicar abre logo o que falta ver ----------
+
+    /**
+     * Clique num título do Continuar a ver, como na Netflix. Filme: toca no minuto onde parou, com a fonte guardada. Série: vai direto ao episódio certo
+     * (ContinueRules.plan): a meio de um episódio abre o player no minuto onde parou, com a fonte guardada; um episódio por começar toca do início com
+     * a fonte «igual» à do episódio anterior (mesmo addon, qualidade e grupo: EpisodeFlow.matchNext, o que já serve o próximo episódio automático).
+     * Sem fonte guardada nem igual abre logo a janela de fontes desse episódio; só se não se sabe qual é o episódio é que abre a ficha.
+     */
+    protected final void openContinueItem(JSONObject item) {
+        final io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = Stremio.plan(item);
+        if (p.kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NEED_VIDEOS) {
+            final Context c = getApplicationContext();
+            final String id = item.optString("_id"), type = item.optString("type", "series");
+            Net.async(() -> { Stremio.warmEpisodesNow(c, item); return true; }, (ok, e) -> {
+                if (!alive()) return;
+                io.github.gabrielxyz404.gabiflix.ContinueRules.Plan q = Stremio.plan(item);
+                if (q.kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NEED_VIDEOS) PosterAdapter.open(this, item);   // sem a lista de episódios: a ficha
+                else openPlanned(item, q);
+            });
+            return;
+        }
+        openPlanned(item, p);
+    }
+
+    private void openPlanned(JSONObject item, io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p) {
+        final String id = item.optString("_id"), type = item.optString("type");
+        final boolean movie = "movie".equals(type);
+        if (p.kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NONE || p.videoId == null && !movie) { PosterAdapter.open(this, item); return; }
+        final String vid = movie ? id : p.videoId;
+        final JSONObject meta;
+        try { meta = new JSONObject().put("id", id).put("type", type).put("name", item.optString("name")).put("poster", item.optString("poster", "")); }
+        catch (Exception e) { PosterAdapter.open(this, item); return; }
+        Stremio.Source saved = Stremio.savedSource(this, vid);
+        if (saved != null) { play(meta, vid, saved); return; }   // já tocou este vídeo: a mesma fonte, no minuto onde parou (ou do início se ainda não começou)
+        final Stremio.Source cur = movie ? null : Stremio.latestSourceOfSeries(this, id, vid);
+        if (cur == null) { PosterAdapter.open(this, item, vid); return; }   // nenhuma fonte para comparar: abre logo a janela de fontes
+        Toast.makeText(this, "A procurar a mesma fonte…", Toast.LENGTH_SHORT).show();
+        final boolean[] done = {false};
+        final java.util.concurrent.atomic.AtomicReference<java.util.List<Stremio.Source>> last = new java.util.concurrent.atomic.AtomicReference<>();
+        final Runnable finish = () -> {
+            if (done[0]) return;
+            done[0] = true;
+            if (!alive()) return;
+            Stremio.Source m = Stremio.matchSame(cur, last.get());
+            if (m != null) play(meta, vid, m); else PosterAdapter.open(this, item, vid);
+        };
+        Stremio.streams(getApplicationContext(), type, vid, (all, finished) -> {
+            if (done[0]) return;
+            last.set(all);
+            // o addon da fonte de antes responde de uma vez: chegou uma fonte igual, já é a melhor; senão espera pelos outros (até 8 s)
+            if (Stremio.matchSame(cur, all) != null || finished) finish.run();
+        });
+        Net.MAIN.postDelayed(finish, 8000);
     }
 
     /** abre o vídeo no player VLC do app; ao voltar, o progresso vai para o Continuar assistindo */

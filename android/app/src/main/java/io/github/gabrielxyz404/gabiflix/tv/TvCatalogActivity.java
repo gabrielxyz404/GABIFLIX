@@ -845,6 +845,7 @@ public class TvCatalogActivity extends TvBase {
                 return;
             }
             if (contRetry != null) contRetry.ok();
+            Stremio.warmEpisodes(c, list, () -> { if (alive() && gen == generation) loadContinue(r, gen); });
             boolean same = r.loaded && sig(r.metas).equals(sig(list));
             r.metas = list;
             r.loaded = true;
@@ -860,7 +861,7 @@ public class TvCatalogActivity extends TvBase {
         StringBuilder b = new StringBuilder();
         for (JSONObject it : l) {
             JSONObject st = it.optJSONObject("state");
-            b.append(it.optString("_id")).append(':').append(st != null ? st.optLong("timeOffset") / 30000 : 0).append(',');
+            b.append(it.optString("_id")).append(':').append(st != null ? st.optString("video_id", "") : "").append(':').append(st != null ? st.optLong("timeOffset") / 30000 : 0).append(':').append(Stremio.card(it)).append(',');
         }
         return b.toString();
     }
@@ -881,19 +882,8 @@ public class TvCatalogActivity extends TvBase {
         resumedOnce = true;
     }
 
-    /** clique num título do Continuar assistindo: se a fonte já foi escolhida antes, abre o player no minuto onde parou */
-    private void openContinue(JSONObject item) {
-        String id = item.optString("_id"), type = item.optString("type");
-        JSONObject st = item.optJSONObject("state");
-        String vid = "movie".equals(type) ? id : (st != null ? st.optString("video_id", "") : "");
-        Stremio.Source src = vid.isEmpty() || "null".equals(vid) ? null : Stremio.savedSource(this, vid);
-        if (src == null) { PosterAdapter.open(this, item); return; } // ainda sem fonte guardada: abre a página como antes
-        try {
-            JSONObject meta = new JSONObject().put("id", id).put("type", type)
-                    .put("name", item.optString("name")).put("poster", item.optString("poster", ""));
-            play(meta, vid, src);
-        } catch (Exception e) { PosterAdapter.open(this, item); }
-    }
+    /** clique num título do Continuar assistindo: vai direto ao que falta ver (TvBase.openContinueItem) */
+    private void openContinue(JSONObject item) { openContinueItem(item); }
 
     private void removeDialog(JSONObject item, Row r) {
         JSONObject st = item.optJSONObject("state");

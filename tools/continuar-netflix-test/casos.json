@@ -1,0 +1,780 @@
+{
+ "seriesId": "tt1",
+ "acabado": [
+  {
+   "nome": "2 h, parou aos 90 min (genérico de 12 min a começar): os números ainda não chegam",
+   "off": 5400000,
+   "dur": 7200000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "2 h, parou aos 108 min: ainda não",
+   "off": 6480000,
+   "dur": 7200000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "2 h, parou aos 110 min (91,7 %): ainda não",
+   "off": 6600000,
+   "dur": 7200000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "2 h, parou aos 110,5 min (92,1 %): acabado",
+   "off": 6630000,
+   "dur": 7200000,
+   "filme": true,
+   "esperado": true
+  },
+  {
+   "nome": "2 h, parou aos 112 min (faltam 8): acabado",
+   "off": 6720000,
+   "dur": 7200000,
+   "filme": true,
+   "esperado": true
+  },
+  {
+   "nome": "90 min, parou aos 81 min (faltam 9): ainda não",
+   "off": 4860000,
+   "dur": 5400000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "90 min, parou aos 82,5 min (faltam 7,5 min, 91,7 %): acabado pela folga de 8 min",
+   "off": 4950000,
+   "dur": 5400000,
+   "filme": true,
+   "esperado": true
+  },
+  {
+   "nome": "90 min, parou aos 83 min (92,2 %): acabado",
+   "off": 4980000,
+   "dur": 5400000,
+   "filme": true,
+   "esperado": true
+  },
+  {
+   "nome": "90 min, parou aos 10 min: não",
+   "off": 600000,
+   "dur": 5400000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "filme sem duração conhecida: nunca",
+   "off": 6000000,
+   "dur": 0,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "filme que ainda não começou",
+   "off": 0,
+   "dur": 7200000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "filme de 3 h, parou aos 165 min (faltam 15 min, 91,7 %): ainda não",
+   "off": 9900000,
+   "dur": 10800000,
+   "filme": true,
+   "esperado": false
+  },
+  {
+   "nome": "episódio de 22 min, parou aos 19 min (faltam 3): ainda não",
+   "off": 1140000,
+   "dur": 1320000,
+   "filme": false,
+   "esperado": false
+  },
+  {
+   "nome": "episódio de 22 min, parou aos 20,1 min (faltam 1,9 min): acabado pela folga de 2 min",
+   "off": 1206000,
+   "dur": 1320000,
+   "filme": false,
+   "esperado": true
+  },
+  {
+   "nome": "episódio de 22 min, parou aos 20,3 min (92,3 %): acabado",
+   "off": 1218000,
+   "dur": 1320000,
+   "filme": false,
+   "esperado": true
+  },
+  {
+   "nome": "episódio de 22 min, parou aos 10 min: não",
+   "off": 600000,
+   "dur": 1320000,
+   "filme": false,
+   "esperado": false
+  },
+  {
+   "nome": "episódio de 45 min, parou aos 41 min (faltam 4, 91,1 %): ainda não",
+   "off": 2460000,
+   "dur": 2700000,
+   "filme": false,
+   "esperado": false
+  },
+  {
+   "nome": "episódio de 45 min, parou aos 41,5 min (92,2 %): acabado",
+   "off": 2490000,
+   "dur": 2700000,
+   "filme": false,
+   "esperado": true
+  },
+  {
+   "nome": "episódio de 60 min, parou aos 55 min (faltam 5 min, 91,7 %): ainda não",
+   "off": 3300000,
+   "dur": 3600000,
+   "filme": false,
+   "esperado": false
+  },
+  {
+   "nome": "episódio de 60 min, parou aos 57,5 min (95,8 %): acabado",
+   "off": 3450000,
+   "dur": 3600000,
+   "filme": false,
+   "esperado": true
+  }
+ ],
+ "planos": [
+  {
+   "nome": "filme a meio",
+   "tipo": "movie",
+   "estado": {
+    "video_id": "tt9",
+    "timeOffset": 2400000,
+    "duration": 7200000
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "RESUME",
+    "video": "tt9",
+    "inicio": 2400000,
+    "de": null
+   }
+  },
+  {
+   "nome": "filme preso aos 95 % (guardado por outra app)",
+   "tipo": "movie",
+   "estado": {
+    "video_id": "tt9",
+    "timeOffset": 6840000,
+    "duration": 7200000
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NONE",
+    "video": "tt9",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "filme preso: faltam 7 min num de 90 min",
+   "tipo": "movie",
+   "estado": {
+    "timeOffset": 4980000,
+    "duration": 5400000
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NONE",
+    "video": "tt9",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "filme com 1 ms (não começou)",
+   "tipo": "movie",
+   "estado": {
+    "timeOffset": 1,
+    "duration": 0
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "RESUME",
+    "video": "tt9",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: E1 acabou, estado já no E2 com 1 ms",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 1,
+    "duration": 0
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: a meio do E2",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 900000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "RESUME",
+    "video": "tt1:1:2",
+    "inicio": 900000,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: outro cliente deixou o E1 a 93 %, sem passar ao seguinte",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:1",
+    "timeOffset": 2514000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": "tt1:1:1"
+   }
+  },
+  {
+   "nome": "série: E1 preso nos últimos 2 min de 22",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:1",
+    "timeOffset": 1230000,
+    "duration": 1320000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": "tt1:1:1"
+   }
+  },
+  {
+   "nome": "série: fim de temporada passa para a seguinte",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:3",
+    "timeOffset": 2580000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:2:1",
+    "inicio": 0,
+    "de": "tt1:1:3"
+   }
+  },
+  {
+   "nome": "série: último episódio acabado, sai da lista",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:2:3",
+    "timeOffset": 2640000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NONE",
+    "video": "tt1:2:3",
+    "inicio": 0,
+    "de": "tt1:2:3"
+   }
+  },
+  {
+   "nome": "série: o seguinte ainda não estreou, sai da lista",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:3",
+    "timeOffset": 2640000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "1:4@2099-01-01"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NONE",
+    "video": "tt1:1:3",
+    "inicio": 0,
+    "de": "tt1:1:3"
+   }
+  },
+  {
+   "nome": "série: sem lista de episódios e estado acabado: falta a lista",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:1",
+    "timeOffset": 2640000,
+    "duration": 2700000
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEED_VIDEOS",
+    "video": "tt1:1:1",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: outro cliente sem video_id e sem vistos: primeiro episódio",
+   "tipo": "series",
+   "estado": {
+    "video_id": null,
+    "timeOffset": 600000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:1",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: outro cliente sem video_id, E1 e E2 vistos: o E3",
+   "tipo": "series",
+   "estado": {
+    "video_id": null,
+    "timeOffset": 600000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1",
+    "1:2"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:3",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: sem video_id e sem lista: falta a lista",
+   "tipo": "series",
+   "estado": {
+    "video_id": null,
+    "timeOffset": 600000,
+    "duration": 2700000
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEED_VIDEOS",
+    "video": null,
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: video_id 'null' em texto",
+   "tipo": "series",
+   "estado": {
+    "video_id": "null",
+    "timeOffset": 600000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: timeOffset 0 com video_id do seguinte (app oficial)",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 0,
+    "duration": 0
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: video_id já visto e sem tempo: passa ao seguinte",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:1",
+    "timeOffset": 0,
+    "duration": 0
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": "tt1:1:1"
+   }
+  },
+  {
+   "nome": "série: video_id de outro esquema (não está na lista): primeiro por ver",
+   "tipo": "series",
+   "estado": {
+    "video_id": "kitsu:1:5",
+    "timeOffset": 180000,
+    "duration": 0
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: especiais não entram no primeiro por ver",
+   "tipo": "series",
+   "estado": {
+    "video_id": null,
+    "timeOffset": 1,
+    "duration": 0
+   },
+   "videos": [
+    "0:1",
+    "1:1",
+    "1:2"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:1",
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: todos vistos e sem video_id: sai",
+   "tipo": "series",
+   "estado": {
+    "video_id": null,
+    "timeOffset": 1,
+    "duration": 0
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NONE",
+    "video": null,
+    "inicio": 0,
+    "de": null
+   }
+  },
+  {
+   "nome": "série: menos de 5 s num episódio ainda não visto: do início",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 3000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": [
+    "1:1"
+   ],
+   "hoje": "2026-12-07",
+   "esperado": {
+    "tipo": "NEXT",
+    "video": "tt1:1:2",
+    "inicio": 0,
+    "de": null
+   }
+  }
+ ],
+ "cartoes": [
+  {
+   "nome": "filme a meio: barra e faltam min",
+   "tipo": "movie",
+   "estado": {
+    "timeOffset": 2400000,
+    "duration": 7200000
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "linha2": "faltam 80 min",
+    "selo": "",
+    "pct": 33,
+    "faltam": 80
+   }
+  },
+  {
+   "nome": "série a meio do E2: T1 E2 e o nome, com barra",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 900000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "linha2": "T1 E2 · Episódio 2",
+    "selo": "",
+    "pct": 33,
+    "faltam": 30
+   }
+  },
+  {
+   "nome": "série com o E2 por começar: Próximo episódio, sem barra",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 1,
+    "duration": 0
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "linha2": "T1 E2 · Episódio 2",
+    "selo": "Próximo episódio",
+    "pct": -1,
+    "faltam": -1
+   }
+  },
+  {
+   "nome": "série sem lista de episódios: só T1 E2",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:2",
+    "timeOffset": 1,
+    "duration": 0
+   },
+   "videos": null,
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "linha2": "T1 E2",
+    "selo": "Próximo episódio",
+    "pct": -1,
+    "faltam": -1
+   }
+  },
+  {
+   "nome": "E1 preso a 93 %: o cartão já mostra o E2",
+   "tipo": "series",
+   "estado": {
+    "video_id": "tt1:1:1",
+    "timeOffset": 2514000,
+    "duration": 2700000
+   },
+   "videos": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "2:1",
+    "2:2",
+    "2:3"
+   ],
+   "vistos": null,
+   "hoje": "2026-12-07",
+   "esperado": {
+    "linha2": "T1 E2 · Episódio 2",
+    "selo": "Próximo episódio",
+    "pct": -1,
+    "faltam": -1
+   }
+  }
+ ]
+}
