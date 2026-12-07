@@ -93,10 +93,12 @@ jobs:
           sudo dscacheutil -flushcache || true
           echo 0 > /tmp/fp-delay
           sudo nohup python3 "$GITHUB_WORKSPACE/ramo/.github/polir-mac-run/server.py" "$GITHUB_WORKSPACE/ramo" > /tmp/srv.log 2>&1 &
-          sleep 3
-          curl -sI https://gabrielxyz404.github.io/GABIFLIX/manifest.json | head -3
-          curl -s -o /dev/null -w "ui: %{http_code}\n" https://gabrielxyz404.github.io/GABIFLIX/ui/
-          curl -s -o /dev/null -w "FramePlay: %{http_code}\n" https://gabrielxyz404.github.io/FramePlay/manifest.json
+          sleep 4
+          cat /tmp/srv.log; sudo lsof -iTCP:443 -sTCP:LISTEN || true
+          grep gabrielxyz404 /etc/hosts; dscacheutil -q host -a name gabrielxyz404.github.io || true
+          curl -sSI https://gabrielxyz404.github.io/GABIFLIX/manifest.json 2>&1 | head -5 || true
+          curl -sS -o /dev/null -w "ui: %{http_code}\n" https://gabrielxyz404.github.io/GABIFLIX/ui/ 2>&1 || true
+          curl -sS -o /dev/null -w "FramePlay: %{http_code}\n" https://gabrielxyz404.github.io/FramePlay/manifest.json 2>&1 || true
       - name: O app abre (como o mac.yml)
         run: |
           xattr -cr app/mac/build/FramePlay.app
