@@ -4,7 +4,7 @@ Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como 
 
 ## Como abre
 - A raiz do site (`index.html`) é só um desvio: leva a `ui/` com os mesmos parâmetros e o mesmo `#/...`, e a sessão que já existe (lê a que a app antiga guardou em `profile`, sem novo login). As apps instaladas que ainda abrem a raiz continuam a funcionar.
-- Já não há interruptor `?ui=off`, Calendário (`#/calendar`) nem leitor da web (`#/player`): quem precisa do calendário usa "Subscrever calendário" nas Definições, e a reprodução é a das apps (Android, TV, Mac).
+- Já não há interruptor `?ui=off`, Calendário (`#/calendar`) nem leitor da web (`#/player`): a reprodução é a das apps (Android, TV, Mac).
 - Rotas: `#/continuewatching` vai para o Início (sem entrada visível); `#/intro` é o login da UI nova (com sessão vai para `#/`); `#/metadetails/...` abre a ficha; qualquer outro endereço mostra "Página não encontrada!" como a app atual.
 - Testes: Android `--es gfTestWeb "http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097"`; Mac `--gf-test-url`.
 
