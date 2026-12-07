@@ -30,7 +30,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Atualização do app dentro do próprio app: partes comuns à TV (tv/Updater) e ao celular (MainActivity).
- * Lê a release do GitHub (etiqueta "tv" ou "android"), compara o build (1.0.N do marcador) com o versionCode, baixa o FramePlay.apk e abre o instalador do sistema.
+ * Lê a release do GitHub (etiqueta "tv" ou "android"), compara o build (1.0.N do marcador) com o versionCode, baixa o APK certo para o processador (ApkChoice) e abre o instalador do sistema.
  * Só o celular usa a verificação automática e o diálogo de {@link #checkAuto}/{@link #checkManual}; o fluxo da TV continua no Updater.
  */
 public final class AppUpdate {
@@ -125,15 +125,17 @@ public final class AppUpdate {
         // o build vem do marcador escondido "<!-- build 1.0.N -->" (ou do formato antigo "Versão 1.0.N"); a versão mostrada vem de "Versão X.Y"
         long latest = ReleaseVersion.build(rel.optString("name"), rel.optString("body"));
         String version = ReleaseVersion.marketing(rel.optString("body"));
-        String url = null;
+        java.util.ArrayList<String> names = new java.util.ArrayList<>(), urls = new java.util.ArrayList<>();
         JSONArray assets = rel.optJSONArray("assets");
         if (assets != null) for (int i = 0; i < assets.length(); i++) {
             JSONObject as = assets.getJSONObject(i);
-            String n = as.optString("name");
-            // escolha fixa: FramePlay.apk; só se não existir, qualquer outro .apk (o GabiFlix.apk é uma cópia igual, para as versões antigas)
-            if (n.equals("FramePlay.apk")) { url = as.optString("browser_download_url"); break; }
-            if (n.endsWith(".apk") && url == null) url = as.optString("browser_download_url");
+            names.add(as.optString("name"));
+            urls.add(as.optString("browser_download_url"));
         }
+        // o APK leve do processador deste aparelho (FramePlay-<abi>.apk); sem ele, o universal FramePlay.apk (o das versões antigas), e só sem esse, qualquer .apk
+        java.util.List<String> abis = Build.SUPPORTED_ABIS == null ? null : java.util.Arrays.asList(Build.SUPPORTED_ABIS);
+        String url = ApkChoice.pick(names, urls, abis);
+        android.util.Log.i("GFUpdate", "apks da release: " + names + " processadores: " + abis + " -> " + (url == null ? "nenhum" : url.substring(url.lastIndexOf('/') + 1)));
         return new Release(latest, version, url);
     }
 

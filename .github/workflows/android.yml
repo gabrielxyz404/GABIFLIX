@@ -2,6 +2,15 @@ name: App Android
 
 on:
   workflow_dispatch:
+    inputs:
+      ensaio:
+        description: "Ensaio: faz tudo (decide, gera, assina, confere) numa branch que não é a main, SEM publicar nada"
+        type: boolean
+        default: false
+      simular_ficheiros:
+        description: "Só no ensaio: ficheiros mudados de mentira (separados por espaço) para ver que releases o decidir publicaria; vazio = o que o git diz"
+        type: string
+        default: ""
   push:
     branches: [main]
     paths:
@@ -9,22 +18,26 @@ on:
       - VERSAO
       - tools/versao/**
       - .github/workflows/android.yml
+      - tools/publicar/**
 
 permissions:
   contents: write
 
 concurrency:
-  group: android
+  # um grupo por ramo: um ensaio numa branch nunca cancela uma publicação da main
+  group: android-${{ github.ref }}-${{ inputs.ensaio && github.run_id || 'publica' }}
   cancel-in-progress: true
 
 jobs:
   apk:
-    # só a main publica: um workflow_dispatch noutra branch não pode assinar nem publicar nada
-    if: github.ref == 'refs/heads/main'
+    # só a main publica. Noutra branch só corre o ensaio (workflow_dispatch com ensaio=true), que gera e assina mas nunca publica
+    if: github.ref == 'refs/heads/main' || inputs.ensaio
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o decidir.py compara com o commit de onde saiu cada release
       - name: Conferir os segredos de assinatura (sem eles não se publica nada)
         env:
           KS: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
@@ -50,14 +63,39 @@ jobs:
           gradle-version: '8.9'
       - name: Testes JVM (classificação dos avisos de erro)
         run: gradle -p android testReleaseUnitTest --no-daemon
+      - name: Que releases publicar (pelos ficheiros mudados desde o que cada uma já publicou)
+        id: decidir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIM_FILES: ${{ inputs.simular_ficheiros }}
+          ENSAIO: ${{ inputs.ensaio }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          # uma mudança só da TV (tv/**) publica só a release "tv"; só do telemóvel, só a "android"; código partilhado (leitor, libs...), as duas
+          python3 tools/publicar/test_decidir.py
+          for t in tv android; do
+            gh api "repos/${{ github.repository }}/releases/tags/$t" --jq .body > "corpo-$t.txt" 2>/dev/null || : > "corpo-$t.txt"
+          done
+          extra=()
+          if [ "$EVENTO" = workflow_dispatch ]; then
+            if [ "$ENSAIO" = true ]; then
+              # ensaio: a decisão a sério (corpos das releases + git diff), ou com ficheiros de mentira se foram dados
+              [ -n "$SIM_FILES" ] && extra=(--ficheiros "$SIM_FILES")
+            else extra=(--manual); fi
+          fi
+          python3 tools/publicar/decidir.py --head "$GITHUB_SHA" --corpo-tv corpo-tv.txt --corpo-android corpo-android.txt "${extra[@]}" | tee decisao.txt
+          cat decisao.txt >> "$GITHUB_OUTPUT"
+          if grep -q '=1' decisao.txt; then echo "algum=1" >> "$GITHUB_OUTPUT"; else echo "algum=0" >> "$GITHUB_OUTPUT"; echo "::notice::nada que os apps instalados precisem: não se publica nada"; fi
       - name: Ler a versão mostrada (ficheiro VERSAO; não sobe sozinha)
+        if: steps.decidir.outputs.algum == '1'
         run: |
           python3 tools/versao/test_versao.py
           # uma só versão X.Y para celular, TV e Mac, escolhida à mão no VERSAO. O que sobe a cada publicação é só o build (run), que faz os apps detetarem a atualização.
           v=$(python3 tools/versao/versao.py)
           echo "::notice::versão mostrada: $v (build ${{ github.run_number }})"
           echo "GABIFLIX_VERSION_NAME=$v" >> "$GITHUB_ENV"
-      - name: Gerar o APK (sem assinatura, que vem a seguir com a chave dos segredos)
+      - name: Gerar os APK (universal + um leve por processador; sem assinatura, que vem a seguir com a chave dos segredos)
+        if: steps.decidir.outputs.algum == '1'
         env:
           GABIFLIX_VERSION_CODE: ${{ github.run_number }}
           GABIFLIX_SIGN_EXTERNAL: "1"
@@ -66,18 +104,16 @@ jobs:
           GABIFLIX_REPORT_TOKEN: ${{ secrets.GABIFLIX_REPORT_TOKEN }}
         run: |
           set -o pipefail
-          gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
+          tools/publicar/montar.sh construir ${{ steps.decidir.outputs.tv }} ${{ steps.decidir.outputs.android }}
       - name: Assinar com a chave nova + linhagem (rotação v3, quem tem a chave antiga atualiza sem desinstalar)
+        if: steps.decidir.outputs.algum == '1'
         env:
           GABIFLIX_KEYSTORE_BASE64: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
           GABIFLIX_KEYSTORE_PASSWORD: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
-        run: |
-          set -euo pipefail
-          printf '%s' "$GABIFLIX_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/frameplay.p12"
-          trap 'rm -f "$RUNNER_TEMP/frameplay.p12"' EXIT
-          D=android/app/build/outputs/apk/release
-          ls -la $D
-          tools/assinatura/assinar-release.sh $D/app-release-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin $D/app-release.apk
+        run: tools/publicar/montar.sh assinar
+      - name: Conferir os APK (nomes, processadores, tamanhos, versão)
+        if: steps.decidir.outputs.algum == '1'
+        run: tools/publicar/montar.sh conferir ${{ steps.decidir.outputs.tv }} ${{ steps.decidir.outputs.android }}
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |
@@ -85,21 +121,17 @@ jobs:
           grep -n -E "error:|What went wrong|Could not|FAILURE|e: |> .*" build.log | head -25 | while IFS= read -r line; do
             echo "::error::$(echo "$line" | cut -c1-900)"
           done
-      - name: Preparar o arquivo
-        run: |
-          mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/FramePlay.apk
-          # cópia idêntica com o nome antigo: os apps já instalados e os links antigos ainda apontam para GabiFlix.apk
-          cp out/FramePlay.apk out/GabiFlix.apk
-          cmp out/FramePlay.apk out/GabiFlix.apk
-          ls -la out
       - uses: actions/upload-artifact@v4
+        if: steps.decidir.outputs.algum == '1'
         with:
           name: FramePlay-apk
-          path: out/FramePlay.apk
-      # Uma só versão X.Y (ficheiro VERSAO) para celular e TV: cada publicação atualiza AS DUAS releases com o mesmo APK e a mesma versão
-      # (o celular pode receber um aviso de atualização num build que só mudou a TV; o aviso não diz um número novo, só "nova atualização").
+          path: out/*.apk
+      # Cada aparelho só recebe o que lhe serve: a release "android" e a release "tv" são publicadas por separado (ver o decidir acima) e cada app
+      # só avisa quando a SUA release muda (o build do marcador sobe só na release publicada). Os apps já instalados procuram FramePlay.apk (e os
+      # mais antigos GabiFlix.apk): ficam nas duas, universais. As apps novas descarregam o leve do seu processador (FramePlay-<abi>.apk, ApkChoice.java).
+      # <!-- src SHA --> diz de que commit saiu a release, para o próximo decidir. Num ensaio (branch) nada disto corre.
       - name: Publicar para o celular
+        if: github.ref == 'refs/heads/main' && !inputs.ensaio && steps.decidir.outputs.android == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android
@@ -107,12 +139,15 @@ jobs:
           body: |
             Versão ${{ env.GABIFLIX_VERSION_NAME }}
             <!-- build 1.0.${{ github.run_number }} -->
-            Baixe o FramePlay.apk abaixo no celular Android e toque nele para instalar o FramePlay.
+            <!-- src ${{ github.sha }} -->
+            Baixe o FramePlay.apk abaixo no celular Android e toque nele para instalar o FramePlay. (O FramePlay-arm64-v8a.apk é a versão leve para telemóveis de 64 bits: a atualização dentro da app usa-a sozinha.)
           files: |
             out/FramePlay.apk
             out/GabiFlix.apk
+            out/FramePlay-arm64-v8a.apk
           make_latest: true
       - name: Publicar para a TV
+        if: github.ref == 'refs/heads/main' && !inputs.ensaio && steps.decidir.outputs.tv == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: tv
@@ -120,8 +155,10 @@ jobs:
           body: |
             Versão ${{ env.GABIFLIX_VERSION_NAME }}
             <!-- build 1.0.${{ github.run_number }} -->
+            <!-- src ${{ github.sha }} -->
             App da TV (Fire TV). Instale pelo Downloader: gabrielxyz404.github.io/${{ github.event.repository.name }}/tv
           files: |
             out/FramePlay.apk
             out/GabiFlix.apk
+            out/FramePlay-armeabi-v7a.apk
           make_latest: false
