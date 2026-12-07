@@ -14,5 +14,11 @@ N=$((MIN*6))
 printf "file 'clip.mkv'\n%.0s" $(seq 1 $N) > lista.txt
 ffmpeg -loglevel error -y -f concat -safe 0 -i lista.txt -c copy filme-hevc10.mkv
 rm -f clip.mkv lista.txt
+# legendas (120 falas, uma a cada 5 s) para a prova com o motor de sincronização a correr
+python3 - <<PY
+def ts(s): return "%02d:%02d:%02d,000" % (s // 3600, s // 60 % 60, s % 60)
+f = ["Não, você não está entendendo isso, eu já disse que não vai dar.", "Então porque você está aqui? Eu estou com muito medo, tá bem?", "Obrigado, mas isso não é tudo, ele também tem uma filha."]
+open("film.srt", "w", encoding="utf-8").write("\\n".join("%d\\n%s --> %s\\n%s\\n" % (i + 1, ts(i * 5), ts(i * 5 + 4), f[i % 3]) for i in range($MIN * 12)))
+PY
 ls -la filme-hevc10.mkv
 ffprobe -v error -show_entries stream=codec_name,pix_fmt,width,height,color_transfer:format=duration,size -of default=nw=1 filme-hevc10.mkv
