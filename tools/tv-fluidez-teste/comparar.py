@@ -29,7 +29,7 @@ for nome, k, u in [
     ('Abrir a página de serviço (Displayed)', ('abrir', 'servico_exibido_mediana'), 'ms'), ('Página de serviço: 1ª imagem do destaque', ('abrir', 'servico_imagem_mediana'), 'ms'),
     ('Abrir a ficha (Displayed)', ('abrir', 'ficha_exibida_mediana'), 'ms'), ('Ficha: meta pronta', ('abrir', 'ficha_meta_mediana'), 'ms'),
 ]: linha(nome, k, u)
-for tela, rot in (('inicio', 'Início, tecla segurada'), ('servico', 'Página do serviço, filas com tecla segurada')):
+for tela, rot in (('inicio', 'Início, tecla segurada'), ('servico', 'Página do serviço, filas com tecla segurada'), ('troca_titulo', 'Página do serviço, 20 trocas de título'), ('ficha_descer', 'Ficha, 20 descidas à segunda página')):
     for chave, nome, u in (('quadros', 'quadros desenhados', ''), ('lentos_pct', 'quadros lentos', '%'), ('p50', 'tempo de quadro p50', 'ms'), ('p90', 'p90', 'ms'), ('p95', 'p95', 'ms'), ('p99', 'p99', 'ms'),
                            ('vsync_perdidos', 'vsyncs perdidos', ''), ('thread_ui_lenta', 'thread da tela lenta', ''), ('bitmaps_lentos', 'envios de bitmap lentos', ''), ('desenho_lento', 'comandos de desenho lentos', '')):
         linha(f'{rot}: {nome}', ('quadros', tela, chave), u)
@@ -38,7 +38,7 @@ for k, nome, u in (('pss_kb', 'PSS total', 'KB'), ('java_kb', 'heap Java', 'KB')
 for k, nome in (('pedidos', 'pedidos de rede (catálogos/Cinemeta)'), ('distintos', 'endereços distintos'), ('repetidos', 'pedidos repetidos')):
     linha(f'Rede nas fichas: {nome}', ('rede', k))
 linha('StrictMode: violações na thread da tela', ('strict', 'violacoes'))
-for tela in ('inicio', 'servico'):
+for tela in ('inicio', 'servico', 'ficha'):
     for k, nome in (('azul_1x', 'overdraw 1x'), ('verde_2x', '2x'), ('rosa_3x', '3x'), ('vermelho_4x', '4x+')):
         linha(f'Overdraw {tela}: {nome}', ('overdraw', tela, k), '% do ecrã')
 L.append('\n### Imagens descodificadas contra o tamanho no ecrã (razão de pixéis; 1,0 = exato)\n')
