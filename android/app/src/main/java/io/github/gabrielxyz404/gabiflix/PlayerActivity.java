@@ -300,7 +300,11 @@ public class PlayerActivity extends Activity {
         getWindow().setAttributes(lp);
         rateApplied = true;
         glog("cadência: pedido o modo " + DisplayRate.describe(want) + " (id " + want.id + "), " + (loading ? "escondido atrás do A carregar" : "em pausa") + " até a TV mudar (máx. " + RATE_WAIT_MS + " ms)");
-        if (fakeOk()) ui.postDelayed(() -> { if (rateHold) { fakeCurId = want.id; endRateSwitch("troca confirmada"); } }, 800);   // só nos testes: a TV de mentira troca em 0,8 s
+        if (fakeOk()) {   // só nos testes: a TV de mentira troca em 0,8 s (ou em gfMatchRateMs, para dar tempo às fotos durante a espera)
+            long fm = 800;
+            try { String g = getIntent().getStringExtra("gfMatchRateMs"); if (g != null) fm = Long.parseLong(g); } catch (Throwable ignored) {}
+            ui.postDelayed(() -> { if (rateHold) { fakeCurId = want.id; endRateSwitch("troca confirmada"); } }, fm);
+        }
         ui.postDelayed(() -> endRateSwitch("tempo-limite"), RATE_WAIT_MS);
     }
 
@@ -348,11 +352,7 @@ public class PlayerActivity extends Activity {
     private void releaseRateMode() {
         stopRateListener();
         rateHold = false;
-        if (handedOff && rateApplied && rateWanted != null) {   // episódio seguinte: o próximo player herda o pedido
-            keepModeId = rateWanted.id; keepBaseId = rateBaseId; keepAt = SystemClock.elapsedRealtime();
-            glog("cadência: o modo " + keepModeId + " passa para o player seguinte");
-            return;
-        }
+        if (handedOff && rateApplied) return;   // episódio seguinte (ver handOff): não se larga nada
         keepModeId = 0;
         if (rateApplied) { rateApplied = false; try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {} fakeCurId = 1; glog("cadência: pedido largado ao fechar"); }
     }
@@ -1543,6 +1543,10 @@ public class PlayerActivity extends Activity {
     private void handOff(Intent in, String msg) {
         if (handedOff) return;
         handedOff = true;
+        if (rateApplied && rateWanted != null) {   // o episódio seguinte herda o modo já agora (o onDestroy desta tela chega depois de a seguinte começar)
+            keepModeId = rateWanted.id; keepBaseId = rateBaseId; keepAt = SystemClock.elapsedRealtime();
+            glog("cadência: o modo " + keepModeId + " passa para o player seguinte");
+        }
         try { loadingLabel.setText(msg); loadingLabel.setVisibility(View.VISIBLE); spinner.setVisibility(View.VISIBLE); } catch (Throwable ignored) {}
         try { if (subOverlay != null) subOverlay.setVisibility(View.GONE); } catch (Throwable ignored) {}
         final MediaPlayer p = player;

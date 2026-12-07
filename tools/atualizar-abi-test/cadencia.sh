@@ -14,6 +14,7 @@ BASE=http://10.0.2.2:8000
 adb uninstall $PKG >/dev/null 2>&1
 adb install -r "$APK" || { ok instalar NAO; exit 0; }
 adb shell settings put global hide_error_dialogs 1
+adb root >/dev/null 2>&1; sleep 3
 adb wait-for-device; for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 8
 adb shell dumpsys display | grep -E "mSupportedModes|DisplayModeRecord|supportedModes|mActiveModeId|defaultModeId" | head -8 > $OUT/modos-do-ecra.txt
@@ -55,10 +56,10 @@ estado | grep -q "tocando=true" && ok omissao-a-tocar SIM || ok omissao-a-tocar 
 fatal omissao
 
 # 3) a TV de mentira que troca (ok): pedido ANTES do primeiro quadro, cobertura preta durante a espera, retoma, 24 Hz ao tocar, regresso ao modo normal ao sair
-abrir troca --es gfMatchRateFake ok
+abrir troca --es gfMatchRateFake ok --es gfMatchRateMs 2800   # a espera dura 2,8 s + 0,5 s para dar tempo às fotos (cada foto demora 1 a 2 s no emulador)
 : > $OUT/fotos-troca.txt
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  T=$(date +%s.%N); adb exec-out screencap -p > "$OUT/troca-$i.png"; echo "$i $T $(brilho $OUT/troca-$i.png)" >> $OUT/fotos-troca.txt
+  T=$(date +%s.%N); adb exec-out screencap -p > "$OUT/troca-$i.png"; T2=$(date +%s.%N); echo "$i $T $(brilho $OUT/troca-$i.png) $T2" >> $OUT/fotos-troca.txt
 done
 sleep 10
 snap 2-troca-a-tocar 0.2
@@ -104,15 +105,15 @@ fatal falha
 
 # 5) migração do valor guardado: quem tinha "desligado" (a omissão antiga, sem versão) passa a ligado uma vez; depois a escolha guarda-se
 adb shell am force-stop $PKG; sleep 1
-adb shell run-as $PKG mkdir -p shared_prefs
-adb shell "run-as $PKG sh -c 'echo \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\" ?><map><boolean name=\\\"matchRate\\\" value=\\\"false\\\" /></map>\" > shared_prefs/gf-player.xml'"
-adb shell run-as $PKG cat shared_prefs/gf-player.xml | tee $OUT/migracao-antes.txt
+PD=/data/data/$PKG/shared_prefs; UID_APP=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
+adb shell "mkdir -p $PD; printf '%s' '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"matchRate\" value=\"false\" /></map>' > $PD/gf-player.xml; chown $UID_APP:$UID_APP $PD $PD/gf-player.xml; chmod 660 $PD/gf-player.xml; restorecon -R $PD"
+adb shell cat $PD/gf-player.xml | tee $OUT/migracao-antes.txt
 adb logcat -c
 adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfTestSubs "$BASE/teste.srt" --es gfRx 1 > $OUT/am-migracao.txt 2>&1
 sleep 14
 glog | grep -a -E "cadência:" > $OUT/migracao-cadencia.txt
 grep -q "cadência: filme 24 quadros/s" $OUT/migracao-cadencia.txt && ok migracao-passou-a-ligado SIM || ok migracao-passou-a-ligado NAO
-adb shell run-as $PKG cat shared_prefs/gf-player.xml | tee $OUT/migracao-depois.txt
+adb shell cat /data/data/$PKG/shared_prefs/gf-player.xml | tee $OUT/migracao-depois.txt
 grep -q 'matchRateVer" value="2"' $OUT/migracao-depois.txt && ok migracao-versao-2-guardada SIM || ok migracao-versao-2-guardada NAO
 
 # 6) o interruptor nas Definições da TV (Início > Perfil): "Ajustar a TV ao filme: ligado" muda para desligado e a escolha guarda-se
@@ -129,7 +130,7 @@ key DPAD_CENTER
 sleep 1
 glog | grep -a "cadência: interruptor" | tail -1 | tee -a $RES
 glog | grep -q "cadência: interruptor desligado" && ok perfil-desliga SIM || ok perfil-desliga NAO
-adb shell run-as $PKG cat shared_prefs/gf-player.xml | tee $OUT/perfil-prefs.txt
+adb shell cat /data/data/$PKG/shared_prefs/gf-player.xml | tee $OUT/perfil-prefs.txt
 grep -q 'matchRate" value="false"' $OUT/perfil-prefs.txt && ok perfil-guardou-desligado SIM || ok perfil-guardou-desligado NAO
 fatal perfil
 cat $RES
