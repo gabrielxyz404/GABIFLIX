@@ -7,7 +7,7 @@ set -u
 APP=$1; L=$2; OUT=$3; REP=${REP:-5}
 mkdir -p "$OUT"; SRV=/tmp/avancar-servidor-$L.log
 pkill -f tools/avancar-rapido/servidor.py 2>/dev/null; pkill -x FramePlay 2>/dev/null; sleep 1
-LATENCY_MS=${LATENCY_MS:-80} LOG=$SRV nohup python3 tools/avancar-rapido/servidor.py /tmp/media 8765 > /tmp/avancar-servidor.out 2>&1 &
+LATENCY_MS=${LATENCY_MS:-80} RATE_MBPS=${RATE_MBPS:-0} LOG=$SRV nohup python3 tools/avancar-rapido/servidor.py /tmp/media 8765 > /tmp/avancar-servidor.out 2>&1 &
 sleep 2; curl -sI http://127.0.0.1:8765/filme-hevc10.mkv | head -1
 rm -f /tmp/frameplay-player.log /tmp/gf-cmd
 SUBARG=""; [ "${SUBS:-0}" = 1 ] && SUBARG="--gf-test-sub http://127.0.0.1:8765/film.srt"
