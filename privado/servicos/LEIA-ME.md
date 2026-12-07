@@ -12,25 +12,28 @@ Logótipos de marcas registadas. Só para a versão privada. Na versão pública
 
 | id | ficheiros | origem |
 |---|---|---|
-| netflix | `netflix.svg`, `tv/netflix.png` | simple-icons (commit `51aa779`), `icons/netflix.svg`; fonte indicada: https://brand.netflix.com/en/assets/logos |
-| hbo | `hbo.svg`, `tv/hbo.png` | simple-icons, `icons/hbomax.svg`; fonte indicada: https://commons.wikimedia.org/wiki/File:Max_2025_logo.svg (é o wordmark «max», não diz «HBO») |
+| netflix | `netflix.png`, `tv/netflix.png` | **ficheiro fornecido pelo utilizador** (JPG 700×300, wordmark «NETFLIX» vermelho em fundo preto, 08/12/2026), não é de uma fonte pública. Original em `originais/netflix-utilizador.jpg` |
+| hbo | `hbo.png`, `tv/hbo.png` | **ficheiro fornecido pelo utilizador** (JPG 1000×667, «HBO max» branco em fundo degradê roxo, 08/12/2026), não é de uma fonte pública. Original em `originais/hbo-utilizador.jpg` |
 | appletv | `appletv.svg`, `tv/appletv.png` | simple-icons, `icons/appletv.svg`; fonte indicada: https://en.wikipedia.org/wiki/File:Apple_TV_(logo).svg |
-| paramount | `paramount.svg`, `tv/paramount.png` | simple-icons, `icons/paramountplus.svg`; fonte indicada: https://www.paramount.com/brand/paramount-plus |
+| paramount | `paramount.png`, `tv/paramount.png` | **ficheiro fornecido pelo utilizador** (PNG 1280×797 com transparência, montanha + «Paramount+», 08/12/2026), não é de uma fonte pública. Original em `originais/paramount-utilizador.png` |
 | disney | `disney.svg`, `tv/disney.png` | dashboard-icons (homarr-labs, commit `a3b1928`), `svg/disney-plus.svg`. Coleção da comunidade: **não confirmado como ficheiro oficial** |
 | prime | `prime.svg`, `tv/prime.png` | dashboard-icons, `svg/prime-video.svg`. Idem: **não confirmado como oficial** |
 | globoplay | `globoplay.png`, `tv/globoplay.png` | **ficheiro fornecido pelo utilizador** (PNG 256×256, 07/12/2026), não é de uma fonte pública. Falta confirmar se é o oficial |
 | clarovideo | `clarovideo.png`, `tv/clarovideo.png` | **ficheiro fornecido pelo utilizador** (PNG 512×512, 07/12/2026), não é de uma fonte pública. Falta confirmar se é o oficial |
 
-Os ficheiros originais, sem alterações, de simple-icons e dashboard-icons estão em `originais/`.
+Os ficheiros originais, sem alterações, de simple-icons e dashboard-icons (Apple TV, Disney+, Prime Video) e os ficheiros do utilizador (Netflix, HBO Max, Paramount+, Globoplay e Claro video onde aplicável) estão em `originais/`. Esta pasta não entra no APK.
 
 ## O que foi alterado nos ficheiros (só cor e recorte, nada redesenhado)
-- Glifos de uma cor (Netflix, HBO Max, Apple TV, Paramount+): acrescentado `fill` com a cor da marca (Netflix `#E50914`, Paramount+ `#0064FF`, os outros branco, para lerem no fundo escuro).
+- Apple TV (glifo de uma cor): acrescentado `fill` branco para ler no fundo escuro.
+- Netflix (ficheiro do utilizador): fundo preto passado a transparente com o alfa pela componente vermelha (cor fixa `#E50914`, sem halo escuro nas bordas) e recorte rente ao wordmark. Sem redesenho.
+- HBO Max (ficheiro do utilizador): fundo roxo retirado com alfa pela diferença entre o branco e o degradê (estimado por ajuste polinomial ao fundo), ruído JPEG fora das letras limpo, texto branco puro e recorte rente (inclui o «TM»).
+- Paramount+ (ficheiro do utilizador): já tinha transparência; usado tal como está, só recortado rente. É o logótipo completo (montanha + «Paramount+»).
 - Disney+: retirado o mosaico escuro de fundo (primeiro `<path>`). Prime Video: texto escuro `#232f3e` trocado por branco. Todos os SVG: `viewBox` recortado ao desenho e `<title>` retirado.
-- `tv/*.png`: o mesmo desenho rasterizado (Chromium), fundo transparente.
+- `tv/*.png`: Apple TV, Disney+ e Prime Video, o mesmo desenho rasterizado (Chromium). Os dos ficheiros do utilizador são o PNG redimensionado (Lanczos) para lado maior de 320 px. Todos com fundo transparente.
 - Globoplay (ficheiro do utilizador): fundo quase preto `#111` passado a transparente (alfa pelo vermelho, cor desassociada do fundo), recorte rente ao wordmark e ampliação 3x (Lanczos) porque a origem só tem 232 px de largura útil. O degradê vermelho→laranja é o do ficheiro.
 - Claro video (ficheiro do utilizador): já tinha transparência; o «video» preto passou a branco por troca de cor e o desenho foi recortado rente.
 
-## Para substituir Globoplay e Claro video
+## Para substituir qualquer um
 Basta pôr outros ficheiros com **os mesmos nomes** (podem ser SVG: nesse caso mudar `web` em `mapa.json` para `.svg`):
 - `privado/servicos/globoplay.png` e `privado/servicos/tv/globoplay.png`
 - `privado/servicos/clarovideo.png` e `privado/servicos/tv/clarovideo.png`

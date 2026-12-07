@@ -203,10 +203,14 @@
 /* ---------- Serviços: mosaico de vidro com o logótipo (versão privada; sem logótipo fica a letra ou o nome) ---------- */
 .fp-nova .fp-nv-dot, .fp-nova-mac .fp-nv-svc {
     position: relative;
-    background: radial-gradient(90% 70% at 50% 108%, color-mix(in srgb, var(--nv-b) 34%, transparent), transparent 70%), linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.07));
-    border: 1px solid rgba(255, 255, 255, 0.17);
-    /* sem sombra por fora em repouso: o que se pinta fora da caixa conta para o CLS quando a secção desce (o halo na cor da marca só aparece no foco e no rato) */
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -12px 20px -8px rgba(0, 0, 0, 0.4);
+    /* vidro tingido na cor do serviço: só gradientes (sem desfoque, sem camadas extra). Reflexo claro em cima, cor forte a subir de baixo e uma película da cor por todo o mosaico */
+    background:
+        radial-gradient(120% 85% at 50% 112%, color-mix(in srgb, var(--nv-b) 78%, transparent), transparent 74%),
+        linear-gradient(158deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, transparent 70%),
+        linear-gradient(180deg, color-mix(in srgb, var(--nv-b) 26%, #0d0e14), color-mix(in srgb, var(--nv-b) 12%, #0d0e14));
+    border: 1px solid color-mix(in srgb, var(--nv-b) 52%, rgba(255, 255, 255, 0.22));
+    /* sem sombra por fora em repouso: o que se pinta fora da caixa conta para o CLS quando a secção desce (o halo na cor da marca só aparece no foco e no rato). A cor extra de repouso é por dentro (inset), que não conta */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -16px 26px -10px color-mix(in srgb, var(--nv-b) 62%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--nv-b) 14%, transparent);
 }
 .fp-nova .fp-lg { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; padding: 20% 16%; object-fit: contain; opacity: 1; transition: none; pointer-events: none; -webkit-user-drag: none; }
 .fp-nova-mac .fp-nv-svc .fp-lg { padding: 22% 15%; }
@@ -214,11 +218,16 @@
 .fp-nova-mac .fp-nv-svc .fp-lg[data-a^="0."] { padding: 14% 38%; }
 .fp-nova .fp-lg[data-a^="1."] { padding: 17% 17%; }   /* quase quadrado (Paramount+, Claro video, CineTime) */
 .fp-nova-mac .fp-nv-svc .fp-lg[data-a^="1."] { padding: 14% 30%; }
+/* wordmarks largos (NETFLIX, Paramount+, HBO max): ocupam quase a largura toda do mosaico, com margem */
+.fp-nova .fp-lg[data-a^="3."] { padding: 20% 12%; }
+.fp-nova-mac .fp-nv-svc .fp-lg[data-a^="3."] { padding: 22% 12%; }
+.fp-nova .fp-lg[data-a^="1.5"], .fp-nova .fp-lg[data-a^="1.6"] { padding: 14% 13%; }
+.fp-nova-mac .fp-nv-svc .fp-lg[data-a^="1.5"], .fp-nova-mac .fp-nv-svc .fp-lg[data-a^="1.6"] { padding: 14% 13%; }
 /* aro de foco: branco, com halo na cor da marca (sem barra) */
-.fp-nova-mac .fp-nv-svc:hover { border-color: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 22px -8px color-mix(in srgb, var(--nv-b) 60%, transparent); }
+.fp-nova-mac .fp-nv-svc:hover { border-color: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -18px 28px -10px color-mix(in srgb, var(--nv-b) 78%, transparent), 0 10px 26px -8px color-mix(in srgb, var(--nv-b) 80%, transparent); }
 .fp-nova-mac .fp-nv-svc:focus-visible, .fp-nova-phone .fp-nv-svc:focus-visible .fp-nv-dot {
     outline: none; border-color: rgba(255, 255, 255, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 3px #fff, 0 0 34px 2px color-mix(in srgb, var(--nv-b) 75%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -18px 28px -10px color-mix(in srgb, var(--nv-b) 85%, transparent), 0 0 0 3px #fff, 0 0 40px 4px color-mix(in srgb, var(--nv-b) 90%, transparent);
 }
 .fp-nova-phone .fp-nv-svc:focus-visible { outline: none; }
 /* «EM ALTA NO» + logótipo; a altura da linha é a mesma com ou sem logótipo (nada salta) */
