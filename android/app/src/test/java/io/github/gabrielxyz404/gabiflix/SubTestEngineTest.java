@@ -273,4 +273,121 @@ public class SubTestEngineTest {
         assertEquals("áudio (janela 2/3)", SubTestReport.stepText("áudio janela 2/3"));
         assertEquals("moviehash", SubTestReport.stepText("moviehash"));
     }
+
+    // ---- escolha de 50/100/300, sorteio com semente, relatório ----
+    static List<SubTestEngine.Title> ids(SubTestEngine.State st) { return st.titles; }
+
+    @Test public void defaultIs50AndEachNewTestGetsItsOwnSeed() {
+        assertEquals(50, new SubTestEngine.Config().titles);
+        assertNotEquals(new SubTestEngine.Config().seed, new SubTestEngine.Config().seed);
+    }
+
+    @Test public void statusLineShowsKOverTheChosenNumberForEveryChoice() {
+        for (int n : SubTestEngine.TITLE_CHOICES) {
+            SubTestEngine.State st = SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, n, -1));
+            assertTrue(SubTestReport.statusLine(st), SubTestReport.statusLine(st).startsWith("Teste de legendas: 0/" + n + " · "));
+            FakeMeasurer m = new FakeMeasurer();
+            SubTestEngine e = new SubTestEngine(st, m, new FakeEnv(), null);
+            m.beforeTitle = () -> { if (m.lights == 3) e.cancel(); };
+            e.run();
+            assertTrue(SubTestReport.statusLine(st), SubTestReport.statusLine(st).startsWith("Teste de legendas: 2/" + n + " · "));
+        }
+    }
+
+    @Test public void resumeKeepsTheChoiceTheSeedAndTheDrawnList() throws Exception {
+        SubTestEngine.Config c = cfg(SubTestEngine.MODE_COMPLETE, 100, -1);
+        c.seed = 777;
+        final FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null);
+        m.beforeTitle = () -> { if (m.lights == 8) throw new RuntimeException("morreu"); };
+        e.run();
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        try (ObjectOutputStream o = new ObjectOutputStream(bo)) { o.writeObject(e.st); }
+        SubTestEngine.State back = (SubTestEngine.State) new ObjectInputStream(new ByteArrayInputStream(bo.toByteArray())).readObject();
+        List<String> before = new ArrayList<>(); for (SubTestEngine.Title t : back.titles) before.add(t.type + t.imdb);
+        assertEquals(100, back.cfg.titles);
+        assertEquals(777, back.cfg.seed);
+        FakeMeasurer m2 = new FakeMeasurer() { @Override public List<SubTestEngine.Title> pick(SubTestEngine.Config cc) { throw new AssertionError("não devia voltar a sortear"); } };
+        back.finished = false;
+        SubTestEngine e2 = new SubTestEngine(back, m2, new FakeEnv(), null);
+        e2.run();
+        List<String> after = new ArrayList<>(); for (SubTestEngine.Title t : e2.st.titles) after.add(t.type + t.imdb);
+        assertEquals("a retoma continua com a mesma lista", before, after);
+        assertEquals(100, e2.st.cfg.titles);
+        assertTrue(SubTestReport.statusLine(e2.st).contains("/100 · "));
+    }
+
+    @Test public void reportsCarryTheSeedAndTheWholeDrawnListWithoutSecrets() {
+        SubTestEngine.Config c = cfg(SubTestEngine.MODE_COMPLETE, 12, -1);
+        c.seed = 424242;
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null);
+        m.beforeTitle = () -> { if (m.lights == 5) e.cancel(); };
+        e.run();   // cancelado: 4 medidos, 12 sorteados
+        String json = SubTestReport.json(e.st), txt = SubTestReport.txt(e.st);
+        assertTrue(json.contains("\"semente\":424242"));
+        assertTrue(txt.contains("Semente do sorteio: 424242"));
+        assertTrue(txt.contains("LISTA DE TÍTULOS SORTEADOS (semente 424242)"));
+        int listed = 0; for (String l : txt.split("\n")) if (l.matches("\\d+ \\| tt\\d+ \\| (filme|série) \\| \\w+ \\| .*")) listed++;
+        assertEquals("a lista traz os 12 sorteados, não só os 4 medidos", 12, listed);
+        assertEquals(12, json.substring(json.indexOf("\"lista\"")).split("\"imdb\"", -1).length - 1);
+        assertFalse(SubTestReport.hasSecrets(json));
+        assertFalse(SubTestReport.hasSecrets(txt));
+    }
+
+    @Test public void hashLinesTellApartNotComputedUnidentifiedAndIdentifiedWithoutPtHash() {
+        SubTestEngine.State st = SubTestEngine.fresh(cfg(SubTestEngine.MODE_SAVER, 4, -1));
+        st.cfg.titles = 4;
+        String[] why = {null, null, null, "início do arquivo: HTTP 403"};
+        for (int i = 0; i < 4; i++) {
+            SubTestEngine.Row r = new SubTestEngine.Row();
+            r.idx = i; r.imdb = "tt" + i; r.name = "T" + i; r.type = "movie"; r.catalog = "netflix"; r.light = "ok"; r.hashTried = true; r.hashOk = why[i] == null;
+            if (!r.hashOk) r.hashErr = SubTestReport.hashReason(why[i]);
+            r.hashSent = r.hashOk; r.addonMatchField = true; r.addonItems = 5;
+            if (i == 0) { r.hashHitsPt = 1; r.subOrigin = "hash"; }
+            if (i == 1) r.hashHitsRef = 1;
+            st.rows.add(r);
+        }
+        st.finished = true;
+        String s = SubTestReport.summary(st);
+        assertTrue(s, s.contains("moviehash calculado (no ficheiro que o player tocaria): 3/4"));
+        assertTrue(s, s.contains("ficheiro identificado pelo hash (legenda de qualquer idioma casa): 2/3"));
+        assertTrue(s, s.contains("com legenda PT que casa com o hash: 1/3"));
+        assertTrue(s, s.contains("moviehash não calculado por: 1x HTTP 403"));
+        assertTrue(s, s.contains("legenda escolhida do hash (casa com o ficheiro): 1/4"));
+        String t = SubTestReport.table(st);
+        assertTrue(t.contains("| pt "));
+        assertTrue(t.contains("| id "));
+        assertTrue(t.contains("| calc "));
+        assertTrue(t.contains("| não "));
+    }
+
+    @Test public void reportSaysWhichNetworkTheDataUsed() {
+        SubTestEngine.Config mob = cfg(0, 3, -1); mob.net = SubTestEngine.NET_MOBILE;
+        FakeEnv env = new FakeEnv() { @Override public int netKind() { return SubTestEngine.NETK_MOBILE; } };
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(mob), new FakeMeasurer(), env, null);
+        e.run();
+        assertTrue(e.st.sawMobile);
+        assertFalse(e.st.sawWifi);
+        assertTrue(SubTestReport.summary(e.st).contains("Rede em que os dados passaram: dados móveis"));
+        assertTrue(SubTestReport.json(e.st).contains("\"rede_usada\":\"movel\""));
+    }
+
+    @Test public void pickBytesCountAsData() {
+        FakeMeasurer m = new FakeMeasurer() { @Override public long takePickBytes() { return 5_000_000; } };
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 3, -1)), m, new FakeEnv(), null);
+        e.run();
+        assertTrue(e.st.bytesLight >= 5_000_000L + 3 * 200_000L);
+    }
+
+    @Test public void partialAndCancelledResultsAreReportedAsSuch() {
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 20, -1)), m, new FakeEnv(), null);
+        m.beforeTitle = () -> { if (m.lights == 4) e.cancel(); };
+        e.run();
+        assertTrue(SubTestReport.txt(e.st).contains("cancelado (resultados do que foi feito)"));
+        e.st.finished = false; e.st.cancelled = false;   // teste ainda a correr (descarga parcial)
+        assertTrue(SubTestReport.summary(e.st).contains("parcial (o teste não acabou"));
+        assertTrue(SubTestReport.json(e.st).contains("\"concluido\":false"));
+    }
 }

@@ -60,13 +60,33 @@ public class SubTestService extends Service {
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(stateFile(c)))) { return (SubTestEngine.State) in.readObject(); } catch (Throwable t) { return null; }
     }
 
+    /** cópia profunda do estado no último título acabado (feita na thread do teste, por isso consistente): é o que o botão "Descarregar resultados" usa enquanto o teste corre */
+    private static volatile byte[] snapBytes;
+
     private static void save(Context c, SubTestEngine.State s) {
-        try (ObjectOutputStream o = new ObjectOutputStream(new FileOutputStream(stateFile(c)))) { o.writeObject(s); } catch (Throwable ignored) {}
+        try {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            try (ObjectOutputStream o = new ObjectOutputStream(bo)) { o.writeObject(s); }
+            byte[] b = bo.toByteArray();
+            snapBytes = b;
+            try (FileOutputStream f = new FileOutputStream(stateFile(c))) { f.write(b); }
+        } catch (Throwable ignored) {}
     }
+
+    /** os resultados parciais (até ao último título acabado) de um teste a correr, ou null se ainda não há estado */
+    static SubTestEngine.State partial() {
+        byte[] b = snapBytes;
+        if (b == null) return null;
+        try (java.io.ObjectInputStream in = new ObjectInputStream(new java.io.ByteArrayInputStream(b))) { return (SubTestEngine.State) in.readObject(); } catch (Throwable t) { return null; }
+    }
+
+    /** o cancelamento chegou antes de o motor existir: o motor, quando nascer, começa já cancelado */
+    private static volatile boolean cancelAsked;
 
     static void start(Context c, SubTestEngine.Config cfg, String authKey) {
         c.getSharedPreferences("subtest", Context.MODE_PRIVATE).edit().putString("auth", authKey == null ? "" : authKey).apply();
         SubTestEngine.State s = SubTestEngine.fresh(cfg);
+        cancelAsked = false;
         save(c, s);
         current = s;
         Intent i = new Intent(c, SubTestService.class).setAction(ACTION_START);
@@ -79,6 +99,7 @@ public class SubTestService extends Service {
     }
 
     static void cancel(Context c) {
+        if (running) cancelAsked = true;
         SubTestEngine e = engine;
         if (e != null) e.cancel();
         c.startService(new Intent(c, SubTestService.class).setAction(ACTION_CANCEL));
@@ -93,7 +114,7 @@ public class SubTestService extends Service {
             if (e != null) e.cancel();
             SubTestMeasure m = measure;
             if (m != null) m.cancel();
-            if (e == null) stopSelf();
+            if (e == null && !running) stopSelf();   // a correr mas ainda sem motor: o motor nasce cancelado (cancelAsked)
             return START_NOT_STICKY;
         }
         startForegroundCompat(notification("Teste de legendas: a preparar…", true));
@@ -123,6 +144,7 @@ public class SubTestService extends Service {
             });
             e.onTick(this::maybeNotify);   // a cada segundo, mesmo no meio de um título longo (só a notificação; guardar o estado fica para o fim de cada título)
             engine = e;
+            if (cancelAsked) e.cancel();
             e.run();
             // resultados
             try {
@@ -237,6 +259,17 @@ public class SubTestService extends Service {
     static final class AndroidEnv implements SubTestEngine.Env {
         private final Context c;
         AndroidEnv(Context c) { this.c = c.getApplicationContext(); }
+
+        @Override public int netKind() {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+                Network n = cm.getActiveNetwork();
+                NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+                if (nc == null) return SubTestEngine.NETK_NONE;
+                if (nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return SubTestEngine.NETK_WIFI;
+                return nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? SubTestEngine.NETK_MOBILE : SubTestEngine.NETK_NONE;
+            } catch (Throwable t) { return SubTestEngine.NETK_NONE; }
+        }
 
         @Override public boolean networkOk(int net) {
             try {
