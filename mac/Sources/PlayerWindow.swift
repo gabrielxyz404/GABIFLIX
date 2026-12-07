@@ -3344,6 +3344,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return (names, starts)
     }
 
+    private var creditsChAt = Date.distantPast
+    private var creditsCh: ([String], [Int64])?
     private func flowTick(t: Int64, len: Int64) {
         if !pendingNotice.isEmpty && startedPlaying { let n = pendingNotice; pendingNotice = ""; notice(n, seconds: 2) }
         guard startedPlaying, !advancing, !switchingSource, !rebuilding, t > 0, len > 0 else { return }
@@ -3351,6 +3353,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let ch = flow.isSeries && flow.resolved ? chapterInfo() : nil
         var cue: Int64 = 0
         if let c = candForTrack(Int(player.currentVideoSubTitleIndex)), c.lastMs > 0 { cue = Int64(c.lastMs) + Int64(subDelayMs) }
+        // o genérico final (também nos filmes): fechar a meio dele conta como acabado no Continuar a ver
+        if Date().timeIntervalSince(creditsChAt) > 4 { creditsCh = ch ?? chapterInfo(); creditsChAt = Date() }
+        flow.noteCredits(time: t, length: len, chapterNames: creditsCh?.0, chapterStarts: creditsCh?.1, lastCue: cue)
         switch flow.tick(time: t, length: len, paused: userPaused, chapterNames: ch?.0, chapterStarts: ch?.1, lastCue: cue) {
         case .show: showNextCard()
         case .hide: hideNextCard(); log("próximo episódio: o cartão saiu (voltou antes dos créditos)")
@@ -3465,7 +3470,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         PowerGuard.shared.release()
         player.stop()
         player.drawable = nil
-        onFinish?(lastTime, lastLength, ended)
+        onFinish?(lastTime, lastLength, ended || flow.creditsSeen)
         onFinish = nil
     }
 

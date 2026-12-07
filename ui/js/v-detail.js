@@ -131,7 +131,12 @@
         function fullMeta() { return meta || hint || { id: id, type: type, name: '' }; }
         function targetEpisode(eps, lib) {
             if (urlVideo) { var u = eps.filter(function (v) { return v.id === urlVideo; })[0]; if (u) return { v: u, last: false }; }
-            var last = lib && lib.state && lib.state.video_id ? eps.filter(function (v) { return v.id === lib.state.video_id; })[0] : null;
+            // o episódio certo (as mesmas regras do Continuar a ver): onde parou, ou o seguinte se esse já acabou, mesmo que o estado da conta (de outra app) não tenha passado ao seguinte
+            var last = null;
+            if (lib && lib.state) {
+                var p = FP.store.plan(lib, meta && meta.videos), vid = p.kind !== 'NONE' && p.videoId ? p.videoId : (lib.state.video_id && lib.state.video_id !== 'null' ? lib.state.video_id : null);
+                last = vid ? eps.filter(function (v) { return v.id === vid; })[0] || null : null;
+            }
             return { v: last || eps[0] || null, last: !!last };
         }
         function seriesEpisodes(m) {
@@ -396,7 +401,7 @@
             });
             // ver / continuar (mesmo fluxo de sempre) -> videoId e o que a ação "Fonte" abre
             var st = lib && lib.state, label = 'Ver', rem = '', pct = -1, videoId = id, vobj = null, target = null, ws = null, plain = '';
-            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && st.timeOffset < st.duration * 0.95); }
+            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
             if (!isSeries || epView) {
                 videoId = epView ? epView.id : id; vobj = epView;
                 ws = !FP.hasNative() && !epView ? loadStreams(id) : null;
@@ -635,7 +640,7 @@
             // botão principal: o mesmo fluxo da ficha de sempre (abre a janela de fontes; no navegador toca a melhor fonte)
             var play = el('button', 'fp-d-play fp-dm-play'); play.type = 'button'; play.setAttribute('data-fp', 'play');
             var st = lib && lib.state, videoId = id, vobj = null, target = null, label = 'Ver', rem = '', pct = -1, ws = null, plain = '';
-            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && st.timeOffset < st.duration * 0.95); }
+            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
             if (!isSeries || epView) {
                 videoId = epView ? epView.id : id; vobj = epView;
                 ws = !FP.hasNative() && !epView ? loadStreams(id) : null;

@@ -14,7 +14,7 @@
 <script>/* nas apps, com sessão e a abrir no Início: o catálogo do primeiro destaque (Netflix) já vai a caminho enquanto os scripts carregam; o endereço é o mesmo que fp.js e data.js pedem */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/netflix-home.json?v='+Math.floor(Date.now()/3600000);document.head.appendChild(l)}}catch(e){}})()</script>
 <link rel="stylesheet" href="css/base.css?v=11f5e385">
-<link rel="stylesheet" href="css/home.css?v=cc20ede8">
+<link rel="stylesheet" href="css/home.css?v=6fa017e1">
 <link rel="stylesheet" href="css/detail.css?v=8fbb67ac">
 <link rel="stylesheet" href="css/fontes.css?v=177ac2f0">
 <link rel="stylesheet" href="css/service.css?v=e875f0b1">
@@ -28,7 +28,8 @@
 <script defer src="js/addons.js?v=85de3120"></script>
 <script defer src="js/sources.js?v=cf3b952b"></script>
 <script defer src="js/fontes.js?v=a680311b"></script>
-<script defer src="js/store.js?v=30ade8c9"></script>
+<script defer src="js/continuar.js?v=728ddabe"></script>
+<script defer src="js/store.js?v=a461c115"></script>
 <script defer src="js/logos.js?v=1fd5694b"></script>
 <script defer src="js/data.js?v=62d51bc3"></script>
 <script defer src="js/player.js?v=a3114ddd"></script>
@@ -37,12 +38,12 @@
 <script defer src="js/menu-v.js?v=49fc6cf5"></script>
 <script defer src="js/shell.js?v=0b0521a0"></script>
 <script defer src="js/v-login.js?v=55926026"></script>
-<script defer src="js/v-home.js?v=3eead289"></script>
+<script defer src="js/v-home.js?v=3d7b7447"></script>
 <script defer src="js/v-service.js?v=fdcaa54f"></script>
 <script defer src="js/v-fontes.js?v=cf5e908c"></script>
 <script defer src="js/similar.js?v=6fea744a"></script>
 <script defer src="js/pessoas.js?v=0533725b"></script>
-<script defer src="js/v-detail.js?v=5556d0bf"></script>
+<script defer src="js/v-detail.js?v=6b0c33c9"></script>
 <script defer src="js/v-settings.js?v=ba999072"></script>
 <script defer src="js/v-search.js?v=963c8613"></script>
 <script defer src="js/v-library.js?v=4ab24ac0"></script>

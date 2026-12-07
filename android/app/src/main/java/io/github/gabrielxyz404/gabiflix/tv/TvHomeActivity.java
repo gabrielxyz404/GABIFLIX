@@ -623,6 +623,8 @@ public class TvHomeActivity extends TvBase {
             if (l == null) { contRetry.fail(); return; }
             contRetry.ok();
             showContinue(l);
+            // as listas de episódios (nome do episódio no cartão, passar ao seguinte): se chegaram coisas novas, a fila refaz-se uma vez
+            Stremio.warmEpisodes(c, l, () -> { if (alive()) loadContinue(); });
         });
     }
 
@@ -665,24 +667,13 @@ public class TvHomeActivity extends TvBase {
         for (JSONObject it : l) {
             JSONObject st = it.optJSONObject("state");
             b.append(it.optString("_id")).append('|').append(st != null ? st.optString("video_id", "") : "").append('|')
-                    .append(st != null ? st.optLong("timeOffset") / 30000 : 0).append(',');
+                    .append(st != null ? st.optLong("timeOffset") / 30000 : 0).append('|').append(Stremio.card(it)).append(',');
         }
         return b.toString();
     }
 
-    /** clique num título do Continuar a ver: o mesmo do catálogo (fonte já escolhida: abre o player no minuto onde parou) */
-    private void openContinue(JSONObject item) {
-        String id = item.optString("_id"), type = item.optString("type");
-        JSONObject st = item.optJSONObject("state");
-        String vid = "movie".equals(type) ? id : (st != null ? st.optString("video_id", "") : "");
-        Stremio.Source src = vid.isEmpty() || "null".equals(vid) ? null : Stremio.savedSource(this, vid);
-        if (src == null) { PosterAdapter.open(this, item); return; }
-        try {
-            JSONObject meta = new JSONObject().put("id", id).put("type", type)
-                    .put("name", item.optString("name")).put("poster", item.optString("poster", ""));
-            play(meta, vid, src);
-        } catch (Exception e) { PosterAdapter.open(this, item); }
-    }
+    /** clique num título do Continuar a ver: vai direto ao que falta ver (TvBase.openContinueItem) */
+    private void openContinue(JSONObject item) { openContinueItem(item); }
 
     /** segurar OK num título do Continuar a ver: as mesmas opções do catálogo */
     private void removeDialog(JSONObject item) {
