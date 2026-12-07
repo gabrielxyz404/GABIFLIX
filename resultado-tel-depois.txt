@@ -1,0 +1,30 @@
+perfil=tel versao=depois
+34
+Physical size: 1080x2280
+Override size: 1080x2400
+MemTotal:        2534552 kB
+x86_64
+perf: cpu_jiffies_em_3_janelas_de_15s=87,64,53
+perf: cpu_jiffies_em_20s=87 threads=45 meminfo:  TOTAL 67301 43692 16820 267 172996 69197 57785 7563
+controle: amostras=205 primeira_pos=0 ultima_pos=70162 duracao_s=86 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 70.2 s em 86 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=1
+pendura: antes da queda: ESTADO tempo=13650 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=3694k
+pendura: depois da queda: ESTADO tempo=91650 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=3374k
+pendura: amostras=300 primeira_pos=0 ultima_pos=97150 duracao_s=122 | PAROU em pos=33165 ms (a 33 s do início) | VOLTOU depois de 27.9 s parado; pos final=97150 ms (avançou 64.0 s depois da queda) | falas_mostradas_depois_de_repor=27 | player_aberto_no_fim=sim | recuperacoes=1 | linhas_fatais=0
+corta: amostras=269 primeira_pos=0 ultima_pos=107172 duracao_s=108 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 107.2 s em 108 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+trunca: sessao guardada (ended=true seria 'visto'): <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="srcName"></string>     <long name="at" value="1796633520547" />     <long name="length" value="300000" />     <boolean name="ended" value="false" />     <string name="videoId">tt0000001</string>     <string name="srcTit
+trunca: amostras=284 primeira_pos=0 ultima_pos=33613 duracao_s=103 | PAROU em pos=33613 ms (a 60 s do início) | NAO_VOLTOU: parado de 60 s até ao fim das amostras (43 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=8 | linhas_fatais=0
+queda: amostras=368 primeira_pos=0 ultima_pos=95405 duracao_s=148 | PAROU em pos=33400 ms (a 34 s do início) | VOLTOU depois de 55.0 s parado; pos final=95405 ms (avançou 62.0 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=2 | linhas_fatais=0
+sair-pendurado: saiu do player 0.146069 s depois do Voltar
+sair-pendurado: log: 12-07 08:55:27.095  8615  8615 I Choreographer: Skipped 80 frames!  The application may be doing too much work on its main thread.
+sair-pendurado: log: 12-07 08:56:13.848  8615  8782 I GFPERF  : fechar: libVLC solto na fila em 137 ms (fora da thread da tela)
+sair: amostras=156 primeira_pos=0 ultima_pos=33151 duracao_s=45 | PAROU em pos=33151 ms (a 33 s do início) | NAO_VOLTOU: parado de 33 s até ao fim das amostras (12 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+ecra: tocando: mHoldScreenWindow=null |   SCREEN_BRIGHT_WAKE_LOCK        'WindowManager/displayId:0' ON_AFTER_RELEASE ACQ=-16s446ms (uid=1000 pid=520 ws=WorkSource{10192 io.github.gabrielxyz404.gabiflix}) 
+ecra: pausado ha 5 s: mHoldScreenWindow=null
+ecra: pausado ha 25 s (a versao nova solta aos 12 s): mHoldScreenWindow=null | 
+ecra: tocando de novo: mHoldScreenWindow=null
+ecra: depois de sair: mHoldScreenWindow=null |       topResumedActivity=ActivityRecord{516fd7a u0 com.android.settings/.FallbackHome t19}
+ecra: amostras=157 primeira_pos=0 ultima_pos=18164 duracao_s=45 | PAROU em pos=14150 ms (a 15 s do início) | VOLTOU depois de 28.4 s parado; pos final=18164 ms (avançou 4.0 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 1a abertura depois de escolher: ESTADO tempo=13150 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=3427k
+audio1: amostras=66 primeira_pos=0 ultima_pos=14400 duracao_s=15 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 14.4 s em 15 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 2a abertura: ESTADO tempo=18150 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=3480k | 1 reposicao(oes)
+FIM
