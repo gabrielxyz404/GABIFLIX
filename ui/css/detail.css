@@ -292,12 +292,13 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-detail-page.is-wide .fp-d { position: relative; z-index: 1; }
     .fp-dm { animation: none; color: #F4F4F6; }
 
-    .fp-dm-scene { min-height: calc(100 * var(--vh)); min-height: calc(100 * var(--dvh)); display: flex; flex-direction: column; padding-top: max(100px, calc(27.8 * var(--vh))); }
-    .fp-dm-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 0 32px; }
+    /* primeiro ecrã = a janela (100vh): a cara da imagem fica livre, o bloco de informação desce para o fundo e o convite («Semelhantes» + seta) fecha o ecrã; as filas vêm a seguir */
+    .fp-dm-scene { position: relative; box-sizing: border-box; height: calc(100 * var(--vh)); height: calc(100 * var(--dvh)); min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 84px; }
+    .fp-dm-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: auto; text-align: center; padding: 0 32px; }
     .fp-dm-presents { position: absolute; left: 0; right: 0; top: -27px; font-size: 13px; font-weight: 700; letter-spacing: 3px; color: #E7C07A; }
-    .fp-dm-title { margin: 0; max-width: 1100px; font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif; font-size: clamp(56px, calc(7.78 * var(--vw)), 150px); line-height: .92; font-weight: 800; letter-spacing: -.027em; text-shadow: 0 2px 28px rgba(0,0,0,.4); overflow-wrap: anywhere; }
-    .fp-dm-title.is-l1 { font-size: clamp(44px, calc(5.6 * var(--vw)), 110px); }
-    .fp-dm-title.is-l2 { font-size: clamp(36px, calc(4.2 * var(--vw)), 84px); line-height: 1; }
+    .fp-dm-title { margin: 0; max-width: 1100px; font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif; font-size: clamp(48px, min(calc(6.2 * var(--vw)), calc(10 * var(--vh))), 120px); line-height: .94; font-weight: 800; letter-spacing: -.027em; text-shadow: 0 2px 28px rgba(0,0,0,.4); overflow-wrap: anywhere; }
+    .fp-dm-title.is-l1 { font-size: clamp(40px, min(calc(4.8 * var(--vw)), calc(8.4 * var(--vh))), 96px); }
+    .fp-dm-title.is-l2 { font-size: clamp(34px, min(calc(3.8 * var(--vw)), calc(6.6 * var(--vh))), 72px); line-height: 1; }
     .fp-dm-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 0; font-size: 15px; font-weight: 400; color: #C4C4CC; }
     .fp-dm-meta > * + *::before { content: "\00b7"; display: inline-block; margin: 0 10px; color: #C4C4CC; }
     .fp-dm-meta .fp-d-imdb { display: inline-flex; align-items: center; }
@@ -307,12 +308,12 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm-badges { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px; min-height: 26px; }
     .fp-dm-badges.is-empty { height: 26px; }   /* reserva o lugar enquanto as fontes chegam: o bloco não salta */
     .fp-dm-badges span { padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(11,11,15,.4); font-size: 12px; font-weight: 700; }
-    .fp-dm-desc { margin: 0; max-width: 640px; font-size: 16px; line-height: 1.55; color: #D4D4DA; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+    .fp-dm-desc { margin: 0; max-width: 640px; font-size: 15px; line-height: 1.5; color: #D4D4DA; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
     .fp-dm-desc.is-open { display: block; -webkit-line-clamp: unset; }
     .fp-dm-credits { margin: 0; font-size: 13px; color: #A1A1AA; }
     .fp-dm-credits b { font-weight: 400; color: #E4E4E7; }
 
-    .fp-dm .fp-dm-play { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: auto; max-width: none; height: 60px; margin-top: 6px; padding: 0 44px; border-radius: 30px; background: #F4F4F6; color: #0B0B0F; font-family: inherit; font-size: 18px; font-weight: 700; transition: transform .15s ease; }
+    .fp-dm .fp-dm-play { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: auto; max-width: none; height: 54px; margin-top: 4px; padding: 0 44px; border-radius: 30px; background: #F4F4F6; color: #0B0B0F; font-family: inherit; font-size: 18px; font-weight: 700; transition: transform .15s ease; }
     .fp-dm .fp-dm-play:hover { filter: none; transform: scale(1.03); }
     .fp-dm .fp-dm-play:active { transform: scale(.98); }
     .fp-dm .fp-dm-play:disabled { background: rgba(255,255,255,.16); color: rgba(255,255,255,.6); transform: none; }
@@ -332,17 +333,22 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm .fp-dm-actions .fp-d-choose:hover { background: none; }
     .fp-dm .fp-dm-actions .fp-d-choose:disabled { opacity: .45; transform: none; }
 
-    /* filas em baixo: a espreitar no fundo do ecrã (a margem negativa deixa só o topo visível; o resto aparece ao rolar) */
-    .fp-dm-rail { margin-top: auto; padding: 24px 0 28px; display: flex; flex-direction: column; gap: 12px; }
-    .fp-dm-rail.is-sim { margin-bottom: -98px; }
-    .fp-dm-rail.is-eps { margin-bottom: -166px; }
-    .fp-dm-rail.is-eps.no-chips { margin-bottom: -150px; }
-    .fp-dm-rail.is-more { margin-top: 176px; padding-top: 0; padding-bottom: 64px; }
+    /* filas: começam logo a seguir ao primeiro ecrã (nada delas aparece nele) */
+    .fp-dm-rail { margin-top: 0; padding: 40px 0 28px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+    .fp-dm-rail.is-more { padding-top: 12px; padding-bottom: 40px; }
     /* elenco (fotos da Wikipédia quando existem; senão iniciais): fila por baixo das outras, avatares de tamanho fixo (a foto esmaece por cima, nada se desloca) */
-    .fp-dm-rail.is-cast { margin-top: 110px; padding-top: 0; padding-bottom: 64px; }
-    .fp-dm-rail.is-cast.after-more { margin-top: 0; }
-    .fp-dm-rail.is-cast.after-eps { margin-top: 190px; }
+    .fp-dm-rail.is-cast { padding-top: 12px; padding-bottom: 64px; }
     .fp-dm-people { gap: 22px; }
+    /* convite: texto + seta, discreto, com uma animação suave (só transform/opacity) */
+    .fp-dm-cue { flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 18px 0 18px; padding: 4px 18px; border: 0; background: none; color: #A8A8B3; font: inherit; cursor: pointer; opacity: .85; transition: opacity .2s ease; }
+    .fp-dm-cue:hover { opacity: 1; color: #F4F4F6; }
+    .fp-dm-cue.is-empty { visibility: hidden; pointer-events: none; }
+    .fp-dm-cue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 10px; opacity: 1; }
+    .fp-dm-cue-t { font-size: 13px; font-weight: 600; letter-spacing: .5px; }
+    .fp-dm-cue-ic { width: 22px; height: 22px; display: block; animation: fp-dm-cue 2.2s ease-in-out infinite; }
+    @keyframes fp-dm-cue { 0%, 100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(5px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .fp-dm-cue-ic { animation: none; } }
+    @media (max-height: 700px) { .fp-dm-center { gap: 7px; } .fp-dm-desc { -webkit-line-clamp: 2; } .fp-dm-credits { display: none; } .fp-dm .fp-dm-play { height: 46px; } .fp-dm-cue { margin: 8px 0 10px; } .fp-dm-presents { display: none; } }
     .fp-dm-person { flex: none; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
     .fp-dm-person .fp-dp-av { width: 88px; height: 88px; font-size: 26px; }
     .fp-dm-pn { max-width: 100%; font-size: 12px; line-height: 15px; font-weight: 600; color: #F4F4F6; }

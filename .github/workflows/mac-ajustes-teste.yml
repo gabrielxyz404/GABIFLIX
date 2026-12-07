@@ -1,0 +1,103 @@
+name: Mac sem barra lateral e ficha larga com o primeiro ecrã livre - provas, sem publicar
+# mac_ajustes.py (Chromium e WebKit): ficha larga (primeiro ecrã = janela, convite Semelhantes/Episódios), Mac sem lateral, cubo no topo, logótipo do serviço no topo, CLS 0, telemóvel 412 igual à main.
+# Corre também as provas que já existiam (ficha_mac, ficha_tel, fontes_web, bugs_fluidez, ficha_fixes, menu_test). Só corre em push para mac-ajustes-run-**. Nunca publica; resultados em mac-ajustes-out-<rotulo>-<motor>.
+on:
+  push:
+    branches: ['mac-ajustes-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o ramo (8099) e a main (8098)
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          git worktree add --detach /tmp/principal origin/main
+          (cd /tmp/principal && nohup python3 -m http.server 8098 >/tmp/srv-principal.log 2>&1 &)
+          sleep 2; for p in 8099 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: Sintaxe do JS da UI
+        run: for f in ui/js/*.js; do node --check "$f" || exit 1; done
+      - name: Provas do Mac (ficha larga, sem barra lateral, cubo no topo) e telemóvel igual à main
+        id: mac
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/mac
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/mac; cd tools/ui-propria-test && python3 mac_ajustes.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/mac-ajustes.log
+      - name: Menu (fecho por toque, arrastar, Escape e Voltar)
+        id: menu
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+        run: set -o pipefail; cd tools/ui-propria-test && python3 menu_test.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/menu.log
+      - name: Provas da ficha do telemóvel (412 e 390) e Mac inalterado
+        id: tel
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/tel
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/tel; cd tools/ui-propria-test && python3 ficha_tel.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel.log
+      - name: Ficha larga e janela de fontes (provas que já existiam)
+        id: ficha
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/ficha
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/ficha; cd tools/ui-propria-test && python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-mac.log
+      - name: Janela de fontes no telemóvel e no Mac
+        id: fontes
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/fontes
+          BASE: http://localhost:8099
+        run: set -o pipefail; mkdir -p /tmp/out/fontes; cd tools/ui-propria-test && python3 fontes_web.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/fontes-web.log
+      - name: Correções da ficha (Visto, Semelhantes, géneros)
+        id: fixes
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/fixes
+          BASE: http://localhost:8099
+        run: set -o pipefail; mkdir -p /tmp/out/fixes; cd tools/ui-propria-test && python3 ficha_fixes.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-fixes.log
+      - name: Caça-bugs (Esc/Voltar, janela de fontes)
+        if: matrix.motor == 'chromium'
+        id: bugs
+        continue-on-error: true
+        env:
+          BASE: http://localhost:8099
+          SHOTS: /tmp/out/bugs
+        run: set -o pipefail; mkdir -p /tmp/out/bugs; cd tools/ui-propria-test && python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/bugs.log; ! grep -q '^BUG ' /tmp/bugs.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/*.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:mac-ajustes-out-${{ github.ref_name }}-${{ matrix.motor }}
+      - name: Resultado
+        if: steps.mac.outcome == 'failure' || steps.menu.outcome == 'failure' || steps.tel.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.fontes.outcome == 'failure' || steps.fixes.outcome == 'failure' || steps.bugs.outcome == 'failure'
+        run: exit 1

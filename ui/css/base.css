@@ -22,6 +22,9 @@ html[data-fp-app="mac"] input { -webkit-user-select: text; user-select: text; }
 #view { position: relative; min-height: calc(100 * var(--vh)); min-height: calc(100 * var(--dvh)); display: flex; flex-direction: column; }
 #view > * { flex: 1 1 auto; }
 @media (min-width: 701px) { #view { margin-left: 84px; } html[data-fp-route="home"] #view, html[data-fp-route="servico"] #view { margin-left: 98px; margin-right: 14px; } }
+/* Mac: sem barra lateral, a página ocupa o espaço dela */
+@media (min-width: 701px) { html[data-fp-app="mac"] #view { margin-left: 0; } html[data-fp-app="mac"][data-fp-route="home"] #view, html[data-fp-app="mac"][data-fp-route="servico"] #view { margin-left: 14px; margin-right: 14px; } }
+html[data-fp-app="mac"] .fp-side { display: none !important; }
 html[data-fp-route="login"] #view { margin: 0 !important; }
 html[data-fp-route="detail"] #view { margin: 0 !important; }
 html[data-fp-route="detail"] .fp-side { display: none !important; }
@@ -87,6 +90,23 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-tab.selected { background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.08); }
 .fp-tab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
+/* cubo da app no topo (Mac): leva ao Início; o logótipo do serviço vem depois de um separador subtil */
+.fp-top-home, .fp-top-svc { display: none; }
+@media (min-width: 701px) {
+    html[data-fp-app="mac"] .fp-top-home:not([hidden]) { display: flex; align-items: center; justify-content: center; flex: none; width: 35px; height: 77px; margin: 0 14px 0 15.4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform .15s ease; }
+    html[data-fp-app="mac"] .fp-top-home:hover { transform: scale(1.08); }
+    html[data-fp-app="mac"] .fp-top-home:active { transform: scale(.94); }
+    html[data-fp-app="mac"] .fp-top-home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .fp-top-home-img { width: 35px; height: 35px; display: block; pointer-events: none; }
+    html[data-fp-app="mac"] .fp-top-svc:not([hidden]) { display: flex; align-items: center; flex: none; height: 77px; margin-right: 14px; }
+    .fp-top-sep { flex: none; width: 1px; height: 26px; margin-right: 16px; background: rgba(255,255,255,.18); }
+    .fp-svc-top-name { font: 800 24px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.01em; color: rgba(255,255,255,.92); white-space: nowrap; }
+    .fp-svc-top-name .fp-lg { display: block; height: 1.9rem; width: auto; max-width: 11rem; object-fit: contain; opacity: 1; }
+    .fp-svc-top-name .fp-lg[data-a^="0."] { height: 2.2rem; }
+    .fp-svc-top-name .fp-lg[data-a^="4."], .fp-svc-top-name .fp-lg[data-a^="3."] { height: 1.5rem; }
+    html[data-fp-app="mac"] .fp-logo { padding-left: 0; }
+    html[data-fp-app="mac"] .fp-logo-img { display: none; }
+}
 /* ---------- barra lateral (Mac): só o logótipo e o nome ---------- */
 .fp-side { position: fixed; top: 77px; left: 0; width: 84px; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 19.6px 0 14px; cursor: pointer; }
 .fp-side-logo { width: 36.4px; height: 36.4px; object-fit: contain; display: block; }
