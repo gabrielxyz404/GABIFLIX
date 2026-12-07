@@ -42,96 +42,79 @@ jobs:
 
   mac:
     runs-on: macos-15
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        variante: [antes, depois]
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           path: ramo
       - uses: actions/checkout@v4
-        if: matrix.variante == 'antes'
         with:
           ref: ${{ env.ANTES }}
-          path: app
-      - name: A app "depois" é o próprio ramo
-        if: matrix.variante == 'depois'
-        run: ln -s ramo app
+          path: antes
       - name: Testes de lógica pura (Mac)
-        if: matrix.variante == 'depois'
-        working-directory: app
+        working-directory: ramo
         run: |
           ./mac/tests/recovery/run.sh
-          [ -x mac/tests/seekcoalesce/run.sh ] && ./mac/tests/seekcoalesce/run.sh || echo "sem teste do SeekCoalescer nesta versão"
-      - name: Montar o FramePlay.app (mesmo ambiente do mac.yml)
-        working-directory: app
+          ./mac/tests/seekcoalesce/run.sh
+      - name: Montar o FramePlay.app antes e depois (mesmo ambiente do mac.yml)
         env:
           FRAMEPLAY_BUILD: ${{ github.run_number }}
           FRAMEPLAY_REQUIRE_ORT: "1"
         run: |
           set -o pipefail
-          v=$(python3 tools/versao/versao.py); export FRAMEPLAY_VERSION=$v
-          ./mac/build.sh 2>&1 | tee ../build.log | tail -25
+          for d in antes ramo; do
+            ( cd $d && export FRAMEPLAY_VERSION=$(python3 tools/versao/versao.py) && ./mac/build.sh 2>&1 | tail -8 )
+          done
       - name: Filme HEVC 10 bit 4K
         run: |
           brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
           time bash ramo/tools/avancar-rapido/mk-hevc.sh /tmp/media 3840x2160 10 40
       - name: O que o VLCKit expõe (estatísticas, saltos)
         run: |
-          H=$(find app/mac/build/FramePlay.app/Contents/Frameworks/VLCKit.framework -name VLCMedia.h | head -1)
+          H=$(find ramo/mac/build/FramePlay.app/Contents/Frameworks/VLCKit.framework -name VLCMedia.h | head -1)
           grep -n -i "stat\|displayed\|lost" "$H" | head -20
-          H2=$(find app/mac/build/FramePlay.app/Contents/Frameworks/VLCKit.framework -name VLCMediaPlayer.h | head -1)
+          H2=$(find ramo/mac/build/FramePlay.app/Contents/Frameworks/VLCKit.framework -name VLCMediaPlayer.h | head -1)
           grep -n -i "jump\|setTime\|fast\|time;" "$H2" | head -20
-      - name: Prova (1 e 3 toques, avançar e recuar; sem legenda, com legenda, seek rápido)
+      - name: Prova (1 e 3 toques; antes e depois alternados na mesma máquina)
         run: |
-          xattr -cr app/mac/build/FramePlay.app
+          xattr -cr antes/mac/build/FramePlay.app ramo/mac/build/FramePlay.app
           cd ramo
           mkdir -p res
-          APP="$GITHUB_WORKSPACE/app/mac/build/FramePlay.app/Contents/MacOS/FramePlay"
-          defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
+          A="$GITHUB_WORKSPACE/antes/mac/build/FramePlay.app/Contents/MacOS/FramePlay"
+          D="$GITHUB_WORKSPACE/ramo/mac/build/FramePlay.app/Contents/MacOS/FramePlay"
           export RATE_MBPS=100   # ligação de 100 Mbps com o filme a ~40 Mbps (4K HDR web-dl); 80 ms de latência por pedido
-          REP=5 bash tools/avancar-rapido/run-mac.sh "$APP" ${{ matrix.variante }} res
-          defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
-          SUBS=1 REP=3 bash tools/avancar-rapido/run-mac.sh "$APP" ${{ matrix.variante }}-leg res
-          if [ "${{ matrix.variante }}" = depois ]; then
-            defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
-            FP_FAST_SEEK=1 REP=5 bash tools/avancar-rapido/run-mac.sh "$APP" depois-rapido res
-            defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
-            FP_FAST_SEEK=1 SUBS=1 REP=3 bash tools/avancar-rapido/run-mac.sh "$APP" depois-rapido-leg res
-            defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
-            FP_NET_CACHE=1000 REP=4 bash tools/avancar-rapido/run-mac.sh "$APP" depois-cache1000 res
-          fi
+          r() { defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true; bash tools/avancar-rapido/run-mac.sh "$@"; }
+          REP=4 r "$A" antes res
+          REP=4 r "$D" depois res
+          SUBS=1 REP=3 r "$A" antes-leg res
+          SUBS=1 REP=3 r "$D" depois-leg res
+          FP_FAST_SEEK=1 REP=4 r "$D" depois-rapido res
+          FP_NET_CACHE=1000 REP=4 r "$D" depois-cache1000 res
+          REP=4 r "$A" antes-2 res
+          REP=4 r "$D" depois-2 res
       - name: Publicar resultados (só em ramo de saída)
         if: always()
         run: |
           cd ramo/res || exit 0
-          cp /tmp/frameplay-player.log . 2>/dev/null || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:avancar-rapido-out-${{ github.ref_name }}-mac-${{ matrix.variante }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:avancar-rapido-out-${{ github.ref_name }}-mac
 
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
         perfil: [tel, tv]
-        versao: [antes, depois]
     steps:
       - uses: actions/checkout@v4
         with:
           path: ramo
       - uses: actions/checkout@v4
-        if: matrix.versao == 'antes'
         with:
           ref: ${{ env.ANTES }}
-          path: appsrc
-      - name: App desta versão
-        if: matrix.versao == 'depois'
-        run: ln -s ramo appsrc
+          path: antes
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -139,19 +122,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: APK de teste (x86)
+      - name: APKs de teste (x86): antes e depois
         env:
           GABIFLIX_ABIS: x86,x86_64
         run: |
           set -o pipefail
-          gradle -p appsrc/android assembleRelease --no-daemon 2>&1 | tee build.log | tail -15
-          cp appsrc/android/app/build/outputs/apk/release/app-release.apk /tmp/teste.apk
-      - name: Mostrar o erro (se houver)
-        if: failure()
-        run: |
-          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |> .*" build.log | head -25 | while IFS= read -r line; do
-            echo "::error::$(echo "$line" | cut -c1-900)"
-          done
+          gradle -p antes/android assembleRelease --no-daemon 2>&1 | tail -5
+          cp antes/android/app/build/outputs/apk/release/app-release.apk /tmp/antes.apk
+          gradle -p ramo/android assembleRelease --no-daemon 2>&1 | tail -5
+          cp ramo/android/app/build/outputs/apk/release/app-release.apk /tmp/depois.apk
       - name: Filme HEVC 10 bit 1080p
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc >/dev/null
@@ -171,7 +150,7 @@ jobs:
           profile: pixel_4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash tools/avancar-rapido/run-android-tudo.sh tel /tmp/teste.apk ${{ matrix.versao }}
+          script: bash tools/avancar-rapido/run-android-tudo.sh tel
       - name: Emulador de TV
         if: matrix.perfil == 'tv'
         uses: reactivecircus/android-emulator-runner@v2
@@ -185,7 +164,7 @@ jobs:
           heap-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash tools/avancar-rapido/run-android-tudo.sh tv /tmp/teste.apk ${{ matrix.versao }}
+          script: bash tools/avancar-rapido/run-android-tudo.sh tv
       - name: Publicar resultados (só em ramo de saída)
         if: always()
         run: |
@@ -193,4 +172,4 @@ jobs:
           cp /tmp/avancar-servidor.out . 2>/dev/null || true
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:avancar-rapido-out-${{ github.ref_name }}-${{ matrix.perfil }}-${{ matrix.versao }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:avancar-rapido-out-${{ github.ref_name }}-${{ matrix.perfil }}
