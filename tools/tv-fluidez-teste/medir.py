@@ -6,6 +6,8 @@ import subprocess, sys, re, time, os, json, statistics, xml.etree.ElementTree as
 PKG = 'io.github.gabrielxyz404.gabiflix'
 apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RAPIDO = os.environ.get('RAPIDO') == '1'
+SO_T4 = os.environ.get('SO_T4') == '1'          # só as fases das animações (T4: trocas de título e descidas da ficha), para comparar variantes
+GF_EXTRAS = os.environ.get('GF_EXTRAS', '')      # extras acrescentados a todos os arranques (por exemplo --es gfAnim B)
 FOTOS = f'{OUT}/fotos-{ROT}'
 os.makedirs(FOTOS, exist_ok=True)
 RES = dict(rotulo=ROT, inicio={}, quadros={}, abrir={}, memoria={}, rede={}, strict={}, imagens={}, overdraw={}, dpad={}, erros=[], fatais=[])
@@ -17,8 +19,9 @@ def sh(*a, timeout=180):
 def shs(*a, timeout=180): return sh(*a, timeout=timeout).decode('utf8', 'ignore')
 def say(*a): print(f'[{time.time() - T0:6.0f}s]', *a, flush=True)
 def guarda(): json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
-def fase(nome):
+def fase(nome, t4=False):
     def deco(fn):
+        if SO_T4 and not t4: return lambda *a, **k: None
         def run(*a, **k):
             say('==', nome)
             try: return fn(*a, **k)
@@ -112,7 +115,7 @@ def tela_atual():
 
 def abre(activity, extras='', espera=12, tentativas=3, ficha=None):
     """arranca a app (parada de raiz); se o emulador a tirar do ecrã, tenta de novo (até 3x)"""
-    open('/tmp/go.sh', 'w', encoding='utf-8').write(f'am start -n {PKG}/{activity} --ez gfPerf true --ez gfStrict true {extras}\n')
+    open('/tmp/go.sh', 'w', encoding='utf-8').write(f'am start -n {PKG}/{activity} --ez gfPerf true --ez gfStrict true {GF_EXTRAS} {extras}\n')
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
     for t in range(1, tentativas + 1):
         sh('shell', 'am', 'force-stop', PKG); time.sleep(1.5)
@@ -358,10 +361,46 @@ def overdraw():
         if catalogo(espera=22):
             time.sleep(4); tap('DOWN'); time.sleep(1.5); tap('DOWN'); time.sleep(2.5)
             RES['overdraw']['servico'] = classe(sh('exec-out', 'screencap', '-p')); shot('overdraw-servico')
+        meta = json.dumps(dict(id='tt0903747', type='series', name='Breaking Bad'))
+        if abre(HOME, f"--es gfTestMeta '{meta}'", espera=18):
+            time.sleep(7); RES['overdraw']['ficha'] = classe(sh('exec-out', 'screencap', '-p')); shot('overdraw-ficha')
     finally:
         sh('shell', 'setprop', 'debug.hwui.overdraw', 'false'); animacoes(1)
     say(RES['overdraw'])
 overdraw()
+
+# ---------------- 5b) animações: trocas de título no serviço e descidas à segunda página da ficha (T4) ----------------
+@fase('animações: trocar de título na página do serviço', t4=True)
+def trocas_titulo():
+    if not catalogo(): raise RuntimeError('catálogo não abriu')
+    time.sleep(4)
+    tap('DOWN'); time.sleep(2.5)       # primeira fila: o destaque passa a seguir o foco
+    N = 6 if RAPIDO else 20
+    gfx_reset()
+    for i in range(N):
+        tap('RIGHT' if (i // 8) % 2 == 0 else 'LEFT', 1, 0.9)      # o foco pára em cada título tempo suficiente para o fundo (280 ms) acabar de entrar
+    time.sleep(1)
+    RES['quadros']['troca_titulo'] = gfx(); RES['quadros']['troca_titulo']['trocas'] = N; say(RES['quadros']['troca_titulo'])
+trocas_titulo()
+
+@fase('animações: descer e subir na ficha', t4=True)
+def descidas_ficha():
+    meta = json.dumps(dict(id='tt0903747', type='series', name='Breaking Bad'))
+    if not abre(HOME, f"--es gfTestMeta '{meta}'", espera=18): raise RuntimeError('ficha não abriu')
+    time.sleep(6)
+    N = 6 if RAPIDO else 20
+    gfx_reset()
+    for i in range(N):
+        n0 = logcat('-s', 'GFFICHA').count('desceu: segunda pagina')
+        tap('DOWN', 1, 0.1); time.sleep(1.2)
+        if logcat('-s', 'GFFICHA').count('desceu: segunda pagina') == n0: tap('DOWN', 1, 0.1); time.sleep(1.2)   # o foco ainda estava a meio da primeira página
+        tap('UP', 1, 0.1); time.sleep(1.2)
+        tap('UP', 3, 0.3)
+    time.sleep(1)
+    RES['quadros']['ficha_descer'] = gfx(); RES['quadros']['ficha_descer']['descidas'] = N; say(RES['quadros']['ficha_descer'])
+    t = logcat('-s', 'GFFICHA')
+    RES['quadros']['ficha_descer']['registos_desceu'] = t.count('desceu: segunda pagina'); RES['quadros']['ficha_descer']['registos_subiu'] = t.count('subiu: primeira pagina')
+descidas_ficha()
 
 # ---------------- 6) provas do controle (D-pad) ----------------
 def analisa_fila(ev_row):

@@ -1,6 +1,5 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
@@ -138,6 +137,7 @@ public class TvHomeActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
+        if (TvPerf.on) TvDetailActivity.gfAnim = getIntent().getStringExtra("gfAnim");   // MEDIÇÃO (temporário)
         io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
         // só nos testes: os dois endereços do site (novo,antigo) a testar, em vez dos do GitHub Pages
         String testHosts = getIntent().getStringExtra("gfTestSiteHosts");
@@ -162,24 +162,15 @@ public class TvHomeActivity extends TvBase {
         heroImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         heroImg.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         hero.addView(heroImg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        // escurece a esquerda (onde está o texto) e a parte de baixo (onde começa a fila de serviços); estáticos, sem custo
-        View left = new View(this);
-        left.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF07070A, 0xD907070A, 0x0007070A}));
-        hero.addView(left, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        // esmaecer para o preto: cobre ~55 % da altura do destaque e termina em preto sólido na borda, então a fila de serviços fica sempre sobre fundo escuro
-        // (degradê suave em 6 passos, com a cor do fundo), seja qual for a imagem ou a cor do serviço
-        View bottom = new View(this);
-        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{0xFF07070A, 0xFA07070A, 0xD907070A, 0x9907070A, 0x4D07070A, 0x1A07070A, 0x0007070A}));
-        FrameLayout.LayoutParams bottomLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150), Gravity.BOTTOM);
-        hero.addView(bottom, bottomLp);
-        hero.addOnLayoutChangeListener((lv, ll, lt, lr, lb, o1, o2, o3, o4) -> {
-            int want = Math.max(Ui.dp(this, 150), Math.round((lb - lt) * 0.55f));
-            if (bottomLp.height != want) { bottomLp.height = want; bottom.setLayoutParams(bottomLp); }
-        });
-        View topShade = new View(this);
-        topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB307070A, 0x0007070A}));
-        hero.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 100), Gravity.TOP));
+        // esmaecimentos do destaque numa só camada (Scrim): escurece a esquerda (onde está o texto), esmaece para o preto nos ~55 % de baixo (a fila de serviços fica
+        // sempre sobre fundo escuro, seja qual for a imagem ou a cor do serviço) e sombreia o topo; antes eram três degradês translúcidos um por cima do outro
+        View shade = new View(this);
+        shade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        shade.setBackground(new Scrim(BG)
+                .linear(Scrim.LEFT, 1f, 0, new int[]{0xFF, 0xD9, 0x00}, null)
+                .linear(Scrim.BOTTOM, 0.55f, Ui.dp(this, 150), new int[]{0xFF, 0xFA, 0xD9, 0x99, 0x4D, 0x1A, 0x00}, null)
+                .linear(Scrim.TOP, 0f, Ui.dp(this, 100), new int[]{0xB3, 0x00}, null));
+        hero.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // topo: logo e nome à esquerda, ícones à direita
         LinearLayout top = new LinearLayout(this);
@@ -865,26 +856,65 @@ public class TvHomeActivity extends TvBase {
 
     private void onAccount() {
         if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(Stremio.email(this))
-                .setItems(new String[]{"Sair da conta"}, (d, w) -> confirmLogout())
-                .setNegativeButton("Fechar", null)
-                .show();
+        sheet(Stremio.email(this), "", new String[]{"Sair da conta", "Fechar"}, new Runnable[]{this::confirmLogout, null}, 0);
     }
 
     /**
      * Sem conta não há fontes nem "Continuar a ver", e voltar a entrar exige escrever o e-mail e a palavra-passe com o comando: um OK sem querer não pode acabar a
-     * sessão. Segunda janela, com o foco em "Cancelar".
+     * sessão. Segunda folha, com o foco em "Cancelar".
      */
     private void confirmLogout() {
         if (!alive()) return;
-        final AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Sair da conta?")
-                .setMessage("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.")
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Sair", (x, w) -> { Stremio.logout(this); loadContinue(); })
-                .create();
-        d.setOnShowListener(x -> { android.widget.Button b = d.getButton(AlertDialog.BUTTON_NEGATIVE); if (b != null) b.requestFocus(); });
+        sheet("Sair da conta?", "Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.", new String[]{"Cancelar", "Sair"},
+                new Runnable[]{null, () -> { Stremio.logout(this); loadContinue(); }}, 0);
+    }
+
+    /**
+     * Folha de opções sem pôster, com o mesmo desenho do TvSheet (fundo escurecido, cartão arredondado, botões em pílula, entrada com um pequeno zoom), no lugar
+     * da caixa cinzenta do sistema. Voltar fecha. {@code focus} é o botão que fica selecionado.
+     */
+    private void sheet(String title, String subtitle, String[] labels, Runnable[] actions, int focus) {
+        if (!alive()) return;
+        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+        FrameLayout dim = new FrameLayout(this);
+        dim.setBackgroundColor(0xCC000000);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Ui.dp(this, 30), Ui.dp(this, 28), Ui.dp(this, 30), Ui.dp(this, 20));
+        card.setBackground(Ui.round(0xFF16161A, Ui.dp(this, 22)));
+        TextView t = Ui.text(this, title, 24, false, Ui.TEXT);
+        outfit(t, 600);
+        t.setMaxLines(2);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        card.addView(t);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView st = Ui.text(this, subtitle, 15, false, Ui.MUTED);
+            outfit(st, 400);
+            st.setPadding(0, Ui.dp(this, 6), 0, 0);
+            card.addView(st);
+        }
+        card.addView(Ui.space(this, 1, 18));
+        final TextView[] btn = new TextView[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            final Runnable act = actions[i];
+            TextView b = Ui.pill(this, labels[i]);
+            outfit(b, 600);
+            b.setOnClickListener(v -> { d.dismiss(); if (act != null) act.run(); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = Ui.dp(this, 10);
+            card.addView(b, lp);
+            btn[i] = b;
+        }
+        dim.addView(card, new FrameLayout.LayoutParams(Ui.dp(this, 440), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        d.setContentView(dim);
+        dim.setAlpha(0f);
+        card.setScaleX(0.94f);
+        card.setScaleY(0.94f);
+        d.setOnShowListener(x -> {
+            dim.animate().alpha(1f).setDuration(160).start();
+            card.animate().scaleX(1f).scaleY(1f).setDuration(200).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+            btn[Math.max(0, Math.min(focus, btn.length - 1))].requestFocus();
+        });
         d.show();
     }
 }

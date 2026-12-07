@@ -116,8 +116,13 @@ public class TvDetailActivity extends TvBase {
         backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
         backdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(backdrop, match);
-        root.addView(new Shade(this, Shade.VIGNETTE), new FrameLayout.LayoutParams(match));
-        root.addView(new Shade(this, Shade.BOTTOM), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(600), Gravity.BOTTOM));
+        // vinheta e sombra de baixo (as duas pretas) numa só camada, em vez de duas vistas do tamanho do ecrã uma por cima da outra
+        View shade = new View(this);
+        shade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        shade.setBackground(new Scrim(0x000000)
+                .radial(0.5f, 0.3f, 1.3f, 1f, new int[]{0x00, 0x00, 0xA6}, new float[]{0f, 0.55f, 1f})   // radial-gradient(130% 100% at 50% 30%, transparente 55%, #000000A6 100%)
+                .linear(Scrim.BOTTOM, 0f, u(600), new int[]{0xFF, 0xFF, 0x00}, new float[]{0f, 0.52f, 1f})); // linear-gradient(0deg, #000 52%, transparente 100%) nos 600 de baixo
+        root.addView(shade, new FrameLayout.LayoutParams(match));
         glow = new Shade(this, Shade.GLOW);
         glow.setAlpha(0f);
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(u(1200), u(600), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -394,7 +399,7 @@ public class TvDetailActivity extends TvBase {
             if (!m.has("type")) try { m.put("type", type); } catch (Exception ignored) {}
             meta = m;
             full = true;
-            android.util.Log.i("GFPERF", "detalhe: meta pronta");
+            if (TvPerf.on) android.util.Log.i("GFPERF", "detalhe: meta pronta");
             fill();
             prefetchSources();
             askSimilar(true);      // os pedidos correm fora da thread da tela, em segundo plano: não esperam que a ficha esteja desenhada
@@ -492,7 +497,7 @@ public class TvDetailActivity extends TvBase {
             for (int i = 0; i < list.size() && i < 8; i++) Ui.preloadPoster(this, list.get(i));
         }
         boolean held = simReady && simList != null && simList.hasFocus();
-        if (simReady) android.util.Log.i("GFPERF", "semelhantes: refinada n=" + list.size() + (held ? " (em espera: o foco está na fila)" : ""));
+        if (simReady) if (TvPerf.on) android.util.Log.i("GFPERF", "semelhantes: refinada n=" + list.size() + (held ? " (em espera: o foco está na fila)" : ""));
         if (held) { pendingSim = list; return; }   // a fila não muda debaixo do controle
         applySimilar(list);
     }
@@ -502,7 +507,7 @@ public class TvDetailActivity extends TvBase {
         boolean first = !simReady;
         similarList = list;
         simReady = true;
-        if (first) android.util.Log.i("GFPERF", "semelhantes: dados n=" + list.size());
+        if (first) if (TvPerf.on) android.util.Log.i("GFPERF", "semelhantes: dados n=" + list.size());
         if (lowerReady) showSimilar();
         updateHint();
     }
@@ -522,7 +527,7 @@ public class TvDetailActivity extends TvBase {
         if (similarList == null) return;
         simAdapter.set(similarList);
         simBlock.setVisibility(View.VISIBLE);
-        android.util.Log.i("GFFICHA", "semelhantes n=" + similarList.size() + " ids=" + similarIds());
+        if (TvPerf.on) android.util.Log.i("GFFICHA", "semelhantes n=" + similarList.size() + " ids=" + similarIds());
     }
 
     private void fill() {
@@ -622,7 +627,7 @@ public class TvDetailActivity extends TvBase {
             if (isFinishing()) return;
             CastFace f = faces.get(name);
             if (f == null) return;
-            if (url == null || url.isEmpty()) { android.util.Log.i("GFFICHA", "elenco sem foto: " + name); return; }
+            if (url == null || url.isEmpty()) { if (TvPerf.on) android.util.Log.i("GFFICHA", "elenco sem foto: " + name); return; }
             loadFace(f, name, url, d);
         });
         castRow.setVisibility(View.VISIBLE);
@@ -650,7 +655,7 @@ public class TvDetailActivity extends TvBase {
                 .into(new CustomTarget<Bitmap>(d, d) {
                     @Override public void onResourceReady(@NonNull Bitmap r, @Nullable Transition<? super Bitmap> tr) {
                         face.setPhoto(r);
-                        android.util.Log.i("GFFICHA", "elenco foto: " + name);
+                        if (TvPerf.on) android.util.Log.i("GFFICHA", "elenco foto: " + name);
                     }
                     @Override public void onLoadCleared(@Nullable Drawable placeholder) { face.setPhoto(null); }
                 });
@@ -946,23 +951,31 @@ public class TvDetailActivity extends TvBase {
         return super.dispatchKeyEvent(e);
     }
 
+    /** MEDIÇÃO (temporário, só com gfPerf): variante das camadas de placa gráfica na troca de página da ficha: A = as duas (como estava), B = só a que entra, C = nenhuma */
+    static String gfAnim;
+    private static android.view.ViewPropertyAnimator layer(android.view.ViewPropertyAnimator a, boolean incoming) {
+        String v = gfAnim == null ? "A" : gfAnim;
+        if (v.equals("A") || (v.equals("B") && incoming)) a.withLayer();
+        return a;
+    }
+
     private void openLower() {
         if (lowerOpen || !hasLower()) return;
         lowerOpen = true;
         prepareLower();
         View f = getCurrentFocus();
         lastBar = f != null && zoneOf(f) == Z_BAR ? f : playBtn;
-        android.util.Log.i("GFFICHA", "desceu: segunda pagina");
+        if (TvPerf.on) android.util.Log.i("GFFICHA", "desceu: segunda pagina");
         pageA.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         lower.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         lower.setAlpha(0f);
         lower.setTranslationY(u(150));
         lower.setVisibility(View.VISIBLE);
         pageA.animate().cancel();
-        pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
+        layer(pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL), false)
                 .withEndAction(() -> { if (lowerOpen) pageA.setVisibility(View.INVISIBLE); }).start();
         lower.animate().cancel();
-        lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        layer(lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL), true).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0.74f).setDuration(240).start();
         if (hasEpisodes()) focusEpisodes(); else focusSimilar();
@@ -971,15 +984,15 @@ public class TvDetailActivity extends TvBase {
     private void closeLower() {
         if (!lowerOpen) return;
         lowerOpen = false;
-        android.util.Log.i("GFFICHA", "subiu: primeira pagina");
+        if (TvPerf.on) android.util.Log.i("GFFICHA", "subiu: primeira pagina");
         lower.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         pageA.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         pageA.setVisibility(View.VISIBLE);
         (lastBar != null ? lastBar : playBtn).requestFocus();
         pageA.animate().cancel();
-        pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).withLayer().start();
+        layer(pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL), true).start();
         lower.animate().cancel();
-        lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL).withLayer()
+        layer(lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL), false)
                 .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0f).setDuration(240).start();
@@ -1017,10 +1030,10 @@ public class TvDetailActivity extends TvBase {
         p.onDismiss(() -> done[0] = true);
         p.show();
         picker = p;
-        android.util.Log.i("GFPERF", "fontes: janela aberta");
+        if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: janela aberta");
         final boolean[] first = {false};
         Stremio.streams(getApplicationContext(), m.optString("type"), videoId, (all, finished) -> {
-            if ((!first[0] && !all.isEmpty()) || finished) { first[0] = true; android.util.Log.i("GFPERF", "fontes: lista n=" + all.size() + " fim=" + finished); }
+            if ((!first[0] && !all.isEmpty()) || finished) { first[0] = true; if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: lista n=" + all.size() + " fim=" + finished); }
             if (!done[0]) p.update(all, finished);
         });
     }

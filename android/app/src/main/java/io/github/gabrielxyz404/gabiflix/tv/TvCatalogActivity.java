@@ -129,12 +129,13 @@ public class TvCatalogActivity extends TvBase {
         spotBg2.setAlpha(0f);
         artBox.addView(spotBg2, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         stage.addView(artBox, new FrameLayout.LayoutParams(bw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        // os dois esmaecimentos (longo para o preto à esquerda da imagem e o de baixo) numa só camada, no ecrã todo (à esquerda da imagem é preto sólido, como o fundo)
         View fade = new View(this);
-        fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF000000, 0xF2000000, 0xB3000000, 0x4D000000, 0x26000000}));
-        stage.addView(fade, new FrameLayout.LayoutParams(bw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
-        View bot = new View(this);
-        bot.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xFF000000, 0xCC000000, 0x00000000}));
-        stage.addView(bot, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 330), Gravity.BOTTOM));
+        fade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        fade.setBackground(new Scrim(0x000000)
+                .linear(Scrim.RIGHT, 0.65f, 0, new int[]{0x26, 0x4D, 0xB3, 0xF2, 0xFF}, null)
+                .linear(Scrim.BOTTOM, 0f, Ui.dp(this, 330), new int[]{0xFF, 0xCC, 0x00}, null));
+        stage.addView(fade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(stage);
         // voltar aos botões ou às abas: a área de cima volta à recomendação (um só ouvinte para a tela toda)
@@ -419,7 +420,7 @@ public class TvCatalogActivity extends TvBase {
     private void spotlight(JSONObject m, boolean now) {
         if (spotBox == null || m == null || m == spotPending) return;
         spotPending = m;
-        android.util.Log.i("GFPERF", "spot-focus|" + m.optString("name"));
+        if (TvPerf.on) android.util.Log.i("GFPERF", "spot-focus|" + m.optString("name"));
         spotBox.removeCallbacks(spotApply);
         if (now) spotApply.run(); else spotBox.postDelayed(spotApply, 120); // segurando o botão do controle só a última troca é desenhada
     }
@@ -451,7 +452,7 @@ public class TvCatalogActivity extends TvBase {
             spotLogoUrl = TvImages.logoUrl(m);
             loadLogo(spotLogoUrl);
             loadArt(m.optString("name"));
-            android.util.Log.i("GFPERF", "spot-info|" + m.optString("name"));
+            if (TvPerf.on) android.util.Log.i("GFPERF", "spot-info|" + m.optString("name"));
             if (known != null) return;
             spotDesc.postDelayed(() -> {
                 if (tok != spotTok) return;
@@ -514,13 +515,13 @@ public class TvCatalogActivity extends TvBase {
                     @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) { return true; }
                     @Override public boolean onResourceReady(android.graphics.drawable.Drawable r, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
                         if (!url.equals(spotUrl)) return true;
-                        android.util.Log.i("GFPERF", "spot-art|" + name + "|" + ds);
+                        if (TvPerf.on) android.util.Log.i("GFPERF", "spot-art|" + name + "|" + ds);
                         if (TvPerf.on && r instanceof android.graphics.drawable.BitmapDrawable) { android.graphics.Bitmap bm = ((android.graphics.drawable.BitmapDrawable) r).getBitmap(); TvPerf.img("spot", bm.getWidth(), bm.getHeight(), String.valueOf(bm.getConfig()), sz[0], sz[1]); }
                         if (front != null) { front.animate().cancel(); front.setAlpha(1f); front.setZ(0f); }
                         back.animate().cancel();
                         back.setZ(1f);
                         back.setAlpha(0f);
-                        back.animate().alpha(1f).setDuration(280).withLayer().start();
+                        back.animate().alpha(1f).setDuration(280).start();   // sem withLayer(): numa ImageView o alpha vai direto na pintura (a camada era uma textura de ~5 MB sem ganho)
                         spotCur = back;
                         return false;
                     }
