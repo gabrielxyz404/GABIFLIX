@@ -20,17 +20,24 @@ final class SubTestEngine {
     static final int MODE_COMPLETE = 0, MODE_SAVER = 1;
     static final int NET_WIFI = 0, NET_MOBILE = 1;
     static final long GB = 1L << 30;
+    static final int NETK_NONE = 0, NETK_WIFI = 1, NETK_MOBILE = 2;
+    /** o teste por omissão e as escolhas do ecrã: quantos títulos medir (sorteados de todo o catálogo) */
+    static final int DEFAULT_TITLES = 50;
+    static final int[] TITLE_CHOICES = {50, 100, 300};
 
     static final class Config implements Serializable {
         private static final long serialVersionUID = 1L;
-        int mode = MODE_COMPLETE, net = NET_WIFI, titles = 300, sampleN = 40;
+        int mode = MODE_COMPLETE, net = NET_WIFI, titles = DEFAULT_TITLES, sampleN = 40;
         /** limite total em bytes; -1 = sem limite */
         long limitBytes = -1;
-        long seed = System.nanoTime();
+        /** semente do sorteio dos títulos: gerada no início de cada teste e guardada com o estado (retomar mantém a lista) */
+        long seed = newSeed();
         /** só nos testes automáticos: servidor falso (catálogos, fontes, legendas) em vez da conta */
         String mockBase;
         boolean compareOld = true;
     }
+
+    static long newSeed() { return new java.security.SecureRandom().nextLong(); }
 
     static final class Title implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -38,6 +45,9 @@ final class SubTestEngine {
         /** movie: o próprio código; série: código:temporada:episódio (preenchido na fase leve) */
         String videoId = "";
         long runtimeMs;
+        /** só para escolher a amostra de 50/100 (campos novos: estados guardados antes ficam com 0 e null) */
+        int year;
+        String genre = "";
     }
 
     static final class Row implements Serializable {
@@ -52,6 +62,12 @@ final class SubTestEngine {
         String subOrigin = "nenhuma";
         int ptCount;
         boolean hashTried, hashOk;
+        /** diagnóstico do moviehash (campos novos: linhas guardadas antes ficam a zero/null): motivo se falhou (categoria curta, sem endereços), enviado ao addon,
+         *  itens que o addon devolveu, quantas legendas PT e quantas referências de outro idioma o addon marcou como "casa com o hash", se o addon manda o campo "m",
+         *  e a fonte onde o hash foi calculado (a que o player tocaria) */
+        String hashErr = "", hashSrc = "";
+        boolean hashSent, addonMatchField, plainFallback;
+        int addonItems, hashHitsPt, hashHitsRef;
         String fonte = "";
         long lightMs, lightBytes;
         // áudio
@@ -85,6 +101,8 @@ final class SubTestEngine {
         long bytesLight, bytesAudio;
         long startedAt, finishedAt, pausedMs, activeMs;
         boolean limitHit, cancelled, finished;
+        /** por que rede passaram os dados (campos novos: estados guardados antes ficam a false) */
+        boolean sawWifi, sawMobile;
         /** "" = a correr */
         String pausedReason = "";
         int pauseCount;
@@ -104,14 +122,18 @@ final class SubTestEngine {
         Row light(Title t, int idx, Ctl ctl) throws Exception;
         /** fase de áudio da linha (a legenda escolhida e a fonte são refeitas por ela); os bytes vão para ctl.audio */
         void audio(Row r, Title t, boolean complete, boolean compareOld, Ctl ctl) throws Exception;
-        /** escolhe os títulos (fonte do catálogo); chamado uma vez */
+        /** escolhe os títulos (fonte do catálogo): os cfg.titles da amostra, já na ordem de teste; chamado uma vez */
         List<Title> pick(Config c) throws Exception;
+        /** bytes de rede gastos na última escolha de títulos (catálogos e fichas): contam nos dados do teste */
+        default long takePickBytes() { return 0; }
     }
 
     interface Env {
         boolean networkOk(int net);
         int batteryPct();
         boolean charging();
+        /** a rede em uso agora: NETK_NONE, NETK_WIFI ou NETK_MOBILE (só para dizer no resultado por onde passaram os dados) */
+        default int netKind() { return NETK_NONE; }
         /** na TV: o utilizador está a ver algo (ou noutra app em primeiro plano) */
         boolean userBusy();
         void sleep(long ms) throws InterruptedException;
@@ -155,6 +177,8 @@ final class SubTestEngine {
 
     /** o motivo pelo qual não se deve medir agora, ou null */
     String pauseReason() {
+        int nk = env.netKind();
+        if (nk == NETK_WIFI) st.sawWifi = true; else if (nk == NETK_MOBILE) st.sawMobile = true;
         if (!env.networkOk(cfg.net)) return cfg.net == NET_WIFI ? "sem Wi-Fi" : "sem ligação";
         if (env.batteryPct() >= 0 && env.batteryPct() < 20 && !env.charging()) return "bateria abaixo de 20 %";
         if (env.userBusy()) return "a ver outra coisa";
@@ -234,6 +258,7 @@ final class SubTestEngine {
                 publish();
                 st.titles.addAll(m.pick(cfg));
                 if (st.titles.size() > cfg.titles) { st.titles.subList(cfg.titles, st.titles.size()).clear(); }
+                ctl.light.addAndGet(m.takePickBytes());
             }
             boolean complete = cfg.mode == MODE_COMPLETE;
             if (st.phase == 1) {

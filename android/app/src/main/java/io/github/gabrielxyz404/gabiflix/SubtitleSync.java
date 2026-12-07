@@ -311,12 +311,19 @@ final class SubtitleSync {
 
     /** {@code base}: só o teste de legendas com servidor falso passa outro endereço (nunca um estado global) */
     static SearchResult search(String base, String type, String id, String extras) {
-        SearchResult res = new SearchResult();
         try {
             String api = base + "/subtitles/" + Uri.encode(type) + "/" + Uri.encode(id, ":")
                     + (extras == null || extras.isEmpty() ? "" : "/" + extras) + ".json";
             byte[] data = PlayerActivity.httpGet(api);
-            if (data == null) return res;
+            if (data == null) return new SearchResult();
+            return parse(data);
+        } catch (Exception ignored) { return new SearchResult(); }
+    }
+
+    /** a resposta do addon já descarregada -> português (hash primeiro) e referências; separada de search() para ser provada na JVM (sem rede nem Android) */
+    static SearchResult parse(byte[] data) {
+        SearchResult res = new SearchResult();
+        try {
             org.json.JSONArray arr = new org.json.JSONObject(new String(data, StandardCharsets.UTF_8)).optJSONArray("subtitles");
             if (arr == null) return res;
             res.ok = true;

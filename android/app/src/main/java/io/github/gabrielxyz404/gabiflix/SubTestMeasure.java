@@ -100,43 +100,63 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     }
 
     // ---------------------------------------------------------------- catálogo
+    private final java.util.concurrent.atomic.AtomicLong pickBytes = new java.util.concurrent.atomic.AtomicLong();
+
+    @Override public long takePickBytes() { return pickBytes.getAndSet(0); }
+
+    /**
+     * Sorteia os títulos do teste de todo o catálogo disponível (todos os serviços, filmes e séries), com a semente do teste (cfg.seed): primeiro um grupo de candidatos
+     * (o dobro, no máximo 400) estratificado por tipo, serviço e década; busca o género de cada candidato à ficha e escolhe os N finais também por género (SubTestSample).
+     */
     @Override public List<SubTestEngine.Title> pick(SubTestEngine.Config c) throws Exception {
-        java.util.concurrent.atomic.AtomicLong ign = new java.util.concurrent.atomic.AtomicLong();
+        java.util.concurrent.atomic.AtomicLong ign = pickBytes;
         String site = c.mockBase != null ? c.mockBase + "/" : Site.resolve();
-        List<List<SubTestEngine.Title>> pools = new ArrayList<>();
+        ArrayList<SubTestEngine.Title> all = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
         for (String svc : SERVICES) for (String type : new String[]{"movie", "series"}) {
             try {
                 JSONObject o = getJson(site + "data/" + svc + "-" + type + ".json", ign);
                 if (o == null) continue;
                 JSONArray ms = o.optJSONArray("metas");
                 if (ms == null) continue;
-                ArrayList<SubTestEngine.Title> p = new ArrayList<>();
                 for (int i = 0; i < ms.length(); i++) {
                     JSONObject m = ms.optJSONObject(i);
-                    if (m == null || !m.optString("id").startsWith("tt")) continue;
+                    if (m == null || !m.optString("id").startsWith("tt") || !seen.add(type + m.optString("id"))) continue;
                     SubTestEngine.Title t = new SubTestEngine.Title();
                     t.imdb = m.optString("id"); t.name = m.optString("name"); t.type = type; t.catalog = svc; t.videoId = t.imdb;
-                    p.add(t);
+                    t.year = SubTestSample.yearOf(m.optString("releaseInfo", ""));
+                    all.add(t);
                 }
-                Collections.shuffle(p, rnd);
-                if (!p.isEmpty()) pools.add(p);
             } catch (Exception ignored) {}
         }
-        // volta a volta por todos os catálogos (filmes e séries misturados), sem repetir títulos
-        ArrayList<SubTestEngine.Title> out = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        int[] pos = new int[pools.size()];
-        boolean any = true;
-        while (out.size() < c.titles && any) {
-            any = false;
-            for (int i = 0; i < pools.size() && out.size() < c.titles; i++) {
-                List<SubTestEngine.Title> p = pools.get(i);
-                while (pos[i] < p.size() && !seen.add(p.get(pos[i]).type + p.get(pos[i]).imdb)) pos[i]++;
-                if (pos[i] < p.size()) { out.add(p.get(pos[i]++)); any = true; }
+        int cand = Math.min(all.size(), Math.min(2 * c.titles, 400));
+        List<SubTestEngine.Title> pool = cand >= all.size() ? all : SubTestSample.pick(all, cand, c.seed);
+        fetchGenres(pool, c, ign);
+        return SubTestSample.pick(pool, c.titles, c.seed ^ 0x5EEDL);
+    }
+
+    /** género principal (e o ano, se faltar) de cada título, pela ficha do Cinemeta (ou do servidor falso); 6 pedidos de cada vez; o que falhar fica sem género */
+    private void fetchGenres(List<SubTestEngine.Title> l, SubTestEngine.Config c, java.util.concurrent.atomic.AtomicLong counter) {
+        final String base = c.mockBase != null ? c.mockBase + "/meta" : CINEMETA + "/meta";
+        java.util.concurrent.ExecutorService ex = java.util.concurrent.Executors.newFixedThreadPool(6);
+        try {
+            ArrayList<java.util.concurrent.Future<?>> fs = new ArrayList<>();
+            for (final SubTestEngine.Title t : l) fs.add(ex.submit(() -> {
+                try {
+                    JSONObject o = getJson(base + "/" + t.type + "/" + t.imdb + ".json", counter);
+                    JSONObject m = o == null ? null : o.optJSONObject("meta");
+                    if (m == null) return;
+                    JSONArray g = m.optJSONArray("genres");
+                    if (g == null) g = m.optJSONArray("genre");
+                    if (g != null && g.length() > 0) t.genre = g.optString(0, "");
+                    if (t.year == 0) t.year = SubTestSample.yearOf(m.optString("releaseInfo", m.optString("year", "")));
+                } catch (Exception ignored) {}
+            }));
+            long end = System.currentTimeMillis() + 180_000;
+            for (java.util.concurrent.Future<?> f : fs) {
+                try { f.get(Math.max(1, end - System.currentTimeMillis()), java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Exception ignored) {}
             }
-        }
-        Collections.shuffle(out, rnd);
-        return out;
+        } finally { ex.shutdownNow(); }
     }
 
     // ---------------------------------------------------------------- addons e fontes
@@ -263,19 +283,22 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             ctl.title = SubTestReport.label(t.name, t.type, t.videoId);
             List<Src> srcs = sources(t.type, t.videoId, bytes);
             if (srcs.isEmpty()) { r.light = "sem_fonte"; return r; }
-            Src src = chooseLight(srcs);
+            // o moviehash e a pesquisa de legendas são feitos no ficheiro que o PLAYER tocaria (RD/TB, em cache, melhor qualidade), com o mesmo pedido do player
+            // (videoHash + videoSize + filename, e a pesquisa simples se a do hash não traz PT): o ficheiro mais leve não é o que o player abre
+            Src src = chooseComplete(srcs);
             r.fonte = src.label;
-            r.hashTried = true;
             ctl.step = "moviehash";
             SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(src.url, 25000);
             bytes.addAndGet(2 * 65536 + 1500);
-            r.hashOk = vh.hash != null;
+            String fname = SubtitleSync.fileNameOf(src.url, vh);
             ctl.step = "a procurar legendas";
-            SubtitleSync.SearchResult sr = SubtitleSync.search(cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE, t.type, t.videoId, SubtitleSync.extras(vh, null));
-            bytes.addAndGet(30_000);
-            r.ptCount = sr.pt.size();
-            if (sr.pt.isEmpty()) { r.light = "sem_legenda"; return r; }
-            SubtitleSync.Found f = sr.pt.get(0);   // as do hash vêm primeiro, como no player
+            final String subsBase = cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE;
+            final SubTestEngine.Title tt = t;
+            SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> SubtitleSync.search(subsBase, tt.type, tt.videoId, ex));
+            bytes.addAndGet(ho.plainFallback && ho.sent ? 60_000 : 30_000);
+            SubTestHash.fill(r, ho, src.label);
+            if (ho.sr.pt.isEmpty()) { r.light = "sem_legenda"; return r; }
+            SubtitleSync.Found f = ho.chosen();   // as do hash vêm primeiro, como no player
             byte[] sub = HttpFetch.get(f.url, 8000, 12000, 20000);
             if (sub == null || sub.length < 200) { r.light = "falha"; r.fail = "legenda não descarregou"; return r; }
             bytes.addAndGet(sub.length);

@@ -7,6 +7,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.net.ConnectivityManager;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -43,6 +46,7 @@ public class SubTestActivity extends Activity {
 
     private static final long[] LIMITS = {2L << 30, 5L << 30, 10L << 30, 20L << 30, 50L << 30, -1};
     private static final int[] SAMPLES = {20, 40, 80, 120};
+    private static final int ORANGE = 0xFFFFB74D, RED = 0xFFE50914;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout root;
@@ -53,7 +57,8 @@ public class SubTestActivity extends Activity {
     private int mode = SubTestEngine.MODE_COMPLETE, net = SubTestEngine.NET_WIFI, limitIdx = 5, sampleIdx = 1;
     private boolean limitTouched;
     private String mockBase;
-    private int titles = 300;
+    /** quantos títulos medir (50, 100 ou 300; por omissão 50): a amostra sai dos 300 do catálogo */
+    private int titles = SubTestEngine.DEFAULT_TITLES;
     private int shownKey = -1;
     private TextView status;
     private final Runnable tick = new Runnable() {
@@ -77,7 +82,7 @@ public class SubTestActivity extends Activity {
         if (hooks && (v = getIntent().getStringExtra("gfMode")) != null) mode = "saver".equals(v) ? SubTestEngine.MODE_SAVER : SubTestEngine.MODE_COMPLETE;
         if (hooks && (v = getIntent().getStringExtra("gfNet")) != null) net = "mobile".equals(v) ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI;
         if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
-        if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
+        if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(SubTestEngine.POOL, Integer.parseInt(v))); } catch (Exception ignored) {} }
         if (hooks && (v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0A0A10);
@@ -165,7 +170,8 @@ public class SubTestActivity extends Activity {
         String now = SubTestReport.nowLine(s);
         b.append('\n').append(s.pausedReason.isEmpty() ? (now.isEmpty() ? "A preparar…" : now) : "A medir: em pausa");
         b.append('\n').append(SubTestReport.timeLine(s));
-        b.append("\nModo: ").append(SubTestReport.modeName(s.cfg)).append(" · limite: ").append(SubTestReport.limitName(s.cfg.limitBytes));
+        b.append("\nModo: ").append(SubTestReport.modeName(s.cfg)).append(" · limite: ").append(SubTestReport.limitName(s.cfg.limitBytes))
+                .append(" · ").append(s.cfg.titles).append(" títulos").append(s.cfg.net == SubTestEngine.NET_MOBILE ? " · Wi-Fi ou dados móveis" : " · só Wi-Fi");
         b.append("\nFase leve: ").append(SubTestReport.bytes(s.bytesLight)).append(" · áudio: ").append(SubTestReport.bytes(s.bytesAudio));
         if (!s.pausedReason.isEmpty()) b.append("\nEm pausa: ").append(s.pausedReason).append(" (retoma sozinho)");
         b.append("\n\nPode bloquear o ecrã ou sair da app: o teste continua em segundo plano.");
@@ -182,41 +188,101 @@ public class SubTestActivity extends Activity {
 
     private SubTestEngine.Config config() {
         SubTestEngine.Config c = new SubTestEngine.Config();
-        c.mode = mode; c.net = net; c.limitBytes = LIMITS[limitIdx]; c.titles = titles;
+        c.mode = mode; c.net = net; c.limitBytes = LIMITS[limitIdx]; c.titles = titles; c.seed = SubTestEngine.newSeed();
         c.sampleN = customSample > 0 ? customSample : SAMPLES[sampleIdx];
         c.mockBase = mockBase;
         c.compareOld = mode == SubTestEngine.MODE_COMPLETE;
         return c;
     }
 
-    private String estimate(SubTestEngine.Config c) {
-        double gb;
-        if (c.mode == SubTestEngine.MODE_COMPLETE) gb = c.titles * (0.0003 + 0.7);       // 3 janelas de 90 s da fonte do player + o motor antigo
-        else gb = c.titles * 0.0003 + c.sampleN * 0.18;                                    // fase leve + 2 janelas da fonte 1080p mais leve
-        String g = gb >= 10 ? String.valueOf(Math.round(gb)) : String.format(java.util.Locale.ROOT, "%.1f", gb).replace('.', ',');
-        return "Estimativa de dados: cerca de " + g + " GB" + (c.limitBytes >= 0 && gb * SubTestEngine.GB > c.limitBytes ? " (o limite pára o teste antes)" : "") + ".";
+    private int sampleN() { return customSample > 0 ? customSample : SAMPLES[sampleIdx]; }
+
+    /** as amostras de áudio da Poupança que fazem sentido para os títulos escolhidos (nunca mais do que os títulos) */
+    private void clampSample() { while (sampleIdx > 0 && SAMPLES[sampleIdx] > titles) sampleIdx--; }
+
+    private static final class Seg { Button b; int n; }
+
+    /** fundo de um botão do seletor: cheio (vermelho) se escolhido, e contorno branco grosso quando tem o foco do comando da TV */
+    private android.graphics.drawable.Drawable segBg(boolean selected) {
+        StateListDrawable sl = new StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_focused}, seg(selected, true));
+        sl.addState(new int[]{android.R.attr.state_pressed}, seg(selected, true));
+        sl.addState(new int[]{}, seg(selected, false));
+        return sl;
+    }
+
+    private GradientDrawable seg(boolean selected, boolean focused) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(10));
+        g.setColor(selected ? RED : 0xFF23232E);
+        g.setStroke(dp(focused ? 4 : 1), focused ? Color.WHITE : selected ? RED : 0xFF55556A);
+        return g;
     }
 
     private void buildSetup() {
         final SubTestEngine.State saved = SubTestService.load(this);
-        root.addView(text("Mede, sem ver vídeo, quão bem as legendas são acertadas pelo áudio em " + titles + " títulos ao acaso (filmes e séries de vários serviços). "
-                + "Corre em segundo plano.", 15, false));
+        final TextView intro = text("", 15, false);
+        root.addView(intro);
         if (saved != null && !saved.finished) {
-            root.addView(text("Há um teste a meio (" + SubTestReport.statusLine(saved).replace("Teste de legendas: ", "") + ").", 15, false));
+            root.addView(text("Há um teste a meio (" + SubTestReport.statusLine(saved).replace("Teste de legendas: ", "") + ", " + saved.cfg.titles + " títulos).", 15, false));
             root.addView(button("Retomar o teste", v -> { SubTestService.current = saved; SubTestService.resume(this); delayRefresh(); }));
+            savedBox = new LinearLayout(this);
+            savedBox.setOrientation(LinearLayout.VERTICAL);
+            final Button pd = button("Descarregar resultados (até agora)", v -> download(saved));
+            dlButton = pd;
+            root.addView(pd);
+            root.addView(savedBox);
         }
-        final SubTestEngine.Config c = config();
+        clampSample();
         final Button bm = button("", null), bn = button("", null), bl = button("", null), bs = button("", null);
-        final TextView est = text(estimate(c), 14, false);
+        final TextView est = text("", 14, false), warn = text("", 14, false), saver = text("", 14, false);
+        warn.setTextColor(ORANGE); saver.setTextColor(ORANGE);
+        // o seletor 50 / 100 / 300: três botões lado a lado (toque, ou esquerda/direita + OK no comando da TV), ao lado do modo e da rede
+        final TextView segLabel = text("Títulos a medir", 15, true);
+        final LinearLayout segRow = new LinearLayout(this);
+        segRow.setOrientation(LinearLayout.HORIZONTAL);
+        final Seg[] segs = new Seg[SubTestEngine.TITLE_CHOICES.length];
+        final Runnable[] updRef = new Runnable[1];
+        for (int i = 0; i < segs.length; i++) {
+            final Seg sg = new Seg();
+            sg.n = SubTestEngine.TITLE_CHOICES[i];
+            sg.b = new Button(this);
+            sg.b.setAllCaps(false); sg.b.setTextColor(Color.WHITE); sg.b.setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 20 : 15);
+            sg.b.setFocusable(true); sg.b.setMinHeight(dp(tv ? 84 : 72)); sg.b.setPadding(dp(4), dp(6), dp(4), dp(6));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMargins(i == 0 ? 0 : dp(6), dp(4), 0, dp(4));
+            sg.b.setLayoutParams(lp);
+            sg.b.setOnClickListener(v -> { titles = sg.n; clampSample(); updRef[0].run(); });
+            segs[i] = sg;
+            segRow.addView(sg.b);
+        }
         final Runnable upd = () -> {
             SubTestEngine.Config cc = config();
+            cc.sampleN = Math.min(sampleN(), titles);
+            intro.setText("Mede, sem ver vídeo, quão bem as legendas são acertadas pelo áudio em " + titles + " títulos sorteados de todo o catálogo (filmes e séries de vários serviços, anos e géneros; cada teste novo sorteia outros). Corre em segundo plano.");
             bm.setText(mode == SubTestEngine.MODE_COMPLETE ? "Modo: Completo (áudio em todos os títulos)" : "Modo: Poupança (áudio só numa amostra)");
-            bn.setText(net == SubTestEngine.NET_WIFI ? "Rede: só Wi-Fi" : "Rede: Wi-Fi ou dados móveis");
+            bn.setText(net == SubTestEngine.NET_WIFI ? "Rede: só Wi-Fi" : "Rede: Wi-Fi ou dados móveis (5G)");
             bl.setText("Limite de dados: " + SubTestReport.limitName(LIMITS[limitIdx]).replace("sem limite", "Sem limite"));
             bs.setText("Amostra de áudio: " + cc.sampleN + " títulos");
             bs.setVisibility(mode == SubTestEngine.MODE_SAVER ? View.VISIBLE : View.GONE);
-            est.setText(estimate(cc));
+            for (Seg sg : segs) {
+                boolean on = sg.n == titles;
+                SubTestEstimate.Cost c = SubTestEstimate.of(mode, sg.n, sampleN(), net, LIMITS[limitIdx]);
+                sg.b.setText((on ? "✓ " : "") + sg.n + " títulos\n≈ " + SubTestEstimate.gbText(c.gb));
+                sg.b.setBackground(segBg(on));
+                sg.b.setSelected(on);
+                sg.b.setContentDescription(sg.n + " títulos, cerca de " + SubTestEstimate.gbText(c.gb) + (on ? ", escolhido" : ""));
+            }
+            SubTestEstimate.Cost cost = SubTestEstimate.of(mode, titles, sampleN(), net, LIMITS[limitIdx]);
+            est.setText(SubTestEstimate.line(cost, net, LIMITS[limitIdx]));
+            String w = SubTestEstimate.mobileWarning(cost, net);
+            warn.setVisibility(w == null ? View.GONE : View.VISIBLE);
+            if (w != null) warn.setText(w);
+            boolean dataSaver = net == SubTestEngine.NET_MOBILE && dataSaverOn();
+            saver.setVisibility(dataSaver ? View.VISIBLE : View.GONE);
+            if (dataSaver) saver.setText("A Poupança de dados do Android está ligada: pode travar o teste em segundo plano. Em Definições > Apps > FramePlay > Dados móveis, ative \"Dados sem restrições\".");
         };
+        updRef[0] = upd;
         bm.setOnClickListener(v -> {
             mode = mode == SubTestEngine.MODE_COMPLETE ? SubTestEngine.MODE_SAVER : SubTestEngine.MODE_COMPLETE;
             if (!limitTouched) limitIdx = mode == SubTestEngine.MODE_COMPLETE ? 5 : 1;   // Completo: sem limite; Poupança: 5 GB
@@ -224,13 +290,28 @@ public class SubTestActivity extends Activity {
         });
         bn.setOnClickListener(v -> { net = net == SubTestEngine.NET_WIFI ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI; upd.run(); });
         bl.setOnClickListener(v -> { limitIdx = (limitIdx + 1) % LIMITS.length; limitTouched = true; upd.run(); });
-        bs.setOnClickListener(v -> { customSample = -1; sampleIdx = (sampleIdx + 1) % SAMPLES.length; upd.run(); });
-        root.addView(bm); root.addView(bn); root.addView(bl); root.addView(bs); root.addView(est);
+        bs.setOnClickListener(v -> {
+            customSample = -1;
+            int k = sampleIdx;
+            do { k = (k + 1) % SAMPLES.length; } while (SAMPLES[k] > titles && k != 0);   // só amostras que cabem nos títulos escolhidos
+            sampleIdx = k; upd.run();
+        });
+        root.addView(bm); root.addView(bn);
+        root.addView(segLabel); root.addView(segRow);
+        root.addView(bl); root.addView(bs); root.addView(est); root.addView(warn); root.addView(saver);
         root.addView(text("Pausa sozinho com bateria abaixo de 20 % (sem carregar)" + (tv ? ", quando começar a ver algo" : "") + " e quando a rede não é a escolhida.", 13, false));
         upd.run();
         root.addView(button("Começar", v -> startRun()));
         root.addView(button("Fechar", v -> finish()));
         bm.requestFocus();
+    }
+
+    /** a Poupança de dados do sistema está ligada para esta app (pode travar a rede em segundo plano) */
+    private boolean dataSaverOn() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            return Build.VERSION.SDK_INT >= 24 && cm != null && cm.getRestrictBackgroundStatus() == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED;
+        } catch (Throwable t) { return false; }
     }
 
     private void startRun() {
@@ -244,6 +325,12 @@ public class SubTestActivity extends Activity {
         status = text("", 16, false);
         root.addView(status);
         root.addView(button("Cancelar o teste", v -> { SubTestService.cancel(this); delayRefresh(); }));
+        // os resultados até ao último título medido também se descarregam durante o teste
+        savedBox = new LinearLayout(this);
+        savedBox.setOrientation(LinearLayout.VERTICAL);
+        dlButton = button("Descarregar resultados (até agora)", v -> download(SubTestService.partial()));
+        root.addView(dlButton);
+        root.addView(savedBox);
         root.addView(button("Fechar (continua em segundo plano)", v -> finish()));
         refresh();
     }
@@ -255,7 +342,7 @@ public class SubTestActivity extends Activity {
         t.setTypeface(Typeface.MONOSPACE);
         t.setTextIsSelectable(false);
         root.addView(t);
-        final Button dl = button("Descarregar resultados", v -> download());
+        final Button dl = button("Descarregar resultados", v -> download(SubTestService.current));
         dlButton = dl;
         root.addView(dl);
         savedBox = new LinearLayout(this);
@@ -268,6 +355,7 @@ public class SubTestActivity extends Activity {
         dl.requestFocus();   // TV: o comando começa no botão novo
     }
 
+    private SubTestEngine.State pendingDownload;
     private LinearLayout savedBox;
     private Button dlButton;
     private static final int REQ_STORAGE = 2;
@@ -276,9 +364,14 @@ public class SubTestActivity extends Activity {
     private String jsonText(SubTestEngine.State s) { return SubTestReport.scrub(SubTestReport.json(s), authKey); }
     private String txtText(SubTestEngine.State s) { return SubTestReport.scrub(SubTestReport.txt(s), authKey); }
 
-    private void download() {
-        final SubTestEngine.State s = SubTestService.current;
-        if (s == null || savedBox == null) return;
+    private void download(final SubTestEngine.State s) {
+        if (savedBox == null) return;
+        if (s == null || s.rows.isEmpty()) {
+            savedBox.removeAllViews();
+            savedBox.addView(text("Ainda não há resultados para guardar: o primeiro título ainda não acabou.", 14, false));
+            return;
+        }
+        pendingDownload = s;
         if (SubTestDownload.needsLegacyPermission(this)) {   // só Android 9 ou anterior
             try { requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE); } catch (Throwable ignored) {}
             return;
@@ -304,7 +397,7 @@ public class SubTestActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
-        if (code == REQ_STORAGE && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) download();
+        if (code == REQ_STORAGE && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) download(pendingDownload);
         else if (code == REQ_STORAGE && savedBox != null) { savedBox.removeAllViews(); savedBox.addView(text("Sem autorização para guardar em Transferências.", 14, false)); }
     }
 
