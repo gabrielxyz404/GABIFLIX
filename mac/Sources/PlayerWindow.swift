@@ -638,7 +638,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** o VLCMedia do filme; startMs > 0 abre já nessa posição (usado ao refazer a ligação depois de uma queda) */
     private func makeMedia(startMs: Int64 = 0) -> VLCMedia {
         let media = VLCMedia(url: url)
-        media.addOption(":network-caching=3000")
+        media.addOption(":network-caching=" + (ProcessInfo.processInfo.environment["FP_NET_CACHE"] ?? "3000"))   // FP_NET_CACHE só para a prova
         if PlayerWindowController.fastSeek { media.addOption(":input-fast-seek") }
         media.addOption(":http-reconnect")
         media.addOption(":sub-language=pob,por,pt")
