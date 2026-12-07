@@ -62,6 +62,13 @@ def foca(contem, tentativas=8):
         key('DPAD_DOWN'); time.sleep(1.2); f = focused(dump())
     return (f or {}).get('text', '')
 
+def foca_com(contem, esperado, espera=14):
+    """como foca(), mas dá tempo a lista de episódios chegar (o cartão ganha o nome do episódio quando ela chega)"""
+    t0 = time.time(); txt = foca(contem)
+    while esperado not in txt and time.time() - t0 < espera:
+        time.sleep(1.5); txt = foca(contem)
+    return txt
+
 def cartoes():
     return [t for t in texts(dump()) if t]
 
@@ -93,7 +100,7 @@ def foto(nome): n[0] += 1; shot(OUT, f'{ROT}-{n[0]:02d}-{nome}')
 # ---------- 1. episódio por começar: «T1 E2 · nome · Próximo episódio», sem barra; clique toca o E2 do 0 com a mesma fonte ----------
 seed({E(1, 1): src()})
 abre({S: item(S, 'Série Teste', 'series', E(1, 2), 1, 0)})
-txt = foca('Série Teste'); foto('proximo-episodio')
+txt = foca_com('Série Teste', 'Episódio 2'); foto('proximo-episodio')
 check('1 cartão: «T1 E2», o nome do episódio e «Próximo episódio»', 'T1 E2' in txt and 'Episódio 2 da T1' in txt and 'Próximo episódio' in txt, txt)
 vistas, fim = clica_e_segue()
 check('1 clique: abre o player direto, sem passar pela ficha', 'PlayerActivity' in fim and not any('TvDetailActivity' in v for v in vistas), vistas)
@@ -104,12 +111,13 @@ foto('player-e2')
 # ---------- 2. a meio de um episódio: minuto e fonte guardada ----------
 seed({E(1, 3): src()})
 abre({S: item(S, 'Série Teste', 'series', E(1, 3), 15 * M, 45 * M)})
-txt = foca('Série Teste'); foto('a-meio')
+txt = foca_com('Série Teste', 'Episódio 3'); foto('a-meio')
 check('2 cartão a meio: «T1 E3» e sem «Próximo episódio»', 'T1 E3' in txt and 'Próximo' not in txt, txt)
 vistas, fim = clica_e_segue()
 check('2 clique: abre o player no E3 sem passar pela ficha', 'PlayerActivity' in fim and not any('TvDetailActivity' in v for v in vistas) and E(1, 3) in prefs('gf-tv-play'), (vistas, prefs('gf-tv-play')[:200]))
-lc = logcat()
-check('2 clique: o player pede o minuto 15 (900 s)', bool(re.search(r'retomad|resume|9000\d\d|900000', lc)), [l for l in lc.splitlines() if re.search(r'retomad|resume', l, re.I)][:2])
+time.sleep(7)   # o player entrega o tempo à app a cada ~5 s
+m = re.search(r'name="time" value="(\d+)"', prefs('gf-last-session'))
+check('2 clique: o player retoma no minuto 15 (900 s)', bool(m) and 900000 <= int(m.group(1)) < 960000, m.group(1) if m else prefs('gf-last-session')[:200])
 
 # ---------- 3. sem fonte igual: a janela de fontes desse episódio, não a ficha ----------
 seed({E(1, 1): src(addon='Outro addon')})
@@ -128,7 +136,7 @@ check('3 a janela é a do T1 E2', any('T1 E2' in (x or '') for x in T), [x for x
 # ---------- 4. estados de outras apps: E1 a 93 %, sem passar ao seguinte ----------
 seed({E(1, 1): src()})
 abre({S: item(S, 'Série Teste', 'series', E(1, 1), int(45 * M * .93), 45 * M)})
-txt = foca('Série Teste'); foto('e1-preso')
+txt = foca_com('Série Teste', 'Episódio 2'); foto('e1-preso')
 check('4 E1 a 93 % (outra app): o cartão já mostra o E2 por começar', 'T1 E2' in txt and 'Próximo episódio' in txt, txt)
 time.sleep(4)
 p = [c for c in puts() if c.get('_id') == S]
@@ -138,6 +146,8 @@ check('4 a conta é posta em dia (E2, E1 visto)', any(c['state'].get('video_id')
 abre({S: item(S, 'Série Teste', 'series', E(2, 6), int(45 * M * .95), 45 * M), 'tt1000002': item('tt1000002', 'Meia-Noite em Lisboa', 'movie', 'tt1000002', 30 * M, 121 * M, minutos_atras=5)})
 time.sleep(5); T = cartoes(); foto('ultimo-episodio')
 check('5 último episódio acabado: a série sai do Continuar a ver (o filme fica)', not any('Série Teste' in t for t in T) and any('Meia-Noite' in t for t in T), T[:12])
+time.sleep(3)
+check('5 a série acabada sai também do Mais Tarde (removed na conta)', any(c.get('_id') == S and c.get('removed') is True for c in puts()), [(c.get('_id'), c.get('removed')) for c in puts()])
 
 # ---------- 6. filmes ----------
 abre({'tt1000001': item('tt1000001', 'Runner', 'movie', 'tt1000001', 114 * M, 120 * M), 'tt1000002': item('tt1000002', 'Meia-Noite em Lisboa', 'movie', 'tt1000002', 40 * M, 121 * M, minutos_atras=5),
@@ -149,6 +159,7 @@ check('6 filme preso a 95 % e filme com 7 min por ver: não aparecem', not any('
 time.sleep(3)
 p = {c['_id']: c['state'] for c in puts()}
 check('6 os filmes presos ficam vistos na conta, sem tempo', all(p.get(i, {}).get('flaggedWatched') == 1 and p.get(i, {}).get('timeOffset') == 0 for i in ('tt1000001', 'tt1000003')), {k: (v.get('flaggedWatched'), v.get('timeOffset')) for k, v in p.items()})
+check('6 os filmes presos saem também do Mais Tarde (removed na conta)', all(c.get('removed') is True for c in puts() if c.get('_id') in ('tt1000001', 'tt1000003')) and any(c.get('_id') == 'tt1000001' for c in puts()), [(c.get('_id'), c.get('removed')) for c in puts()])
 
 check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1])
 bad = [r for r in RES if not r['ok']]
