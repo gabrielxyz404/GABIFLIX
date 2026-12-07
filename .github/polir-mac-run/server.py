@@ -23,8 +23,14 @@ class H(http.server.SimpleHTTPRequestHandler):
         super().do_HEAD()
     def do_GET(self):
         self._log(); super().do_GET()
-class S(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
-s = S(("127.0.0.1", 443), H)
+import socket
+class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    address_family = socket.AF_INET6
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
+s = S(("::", 443), H)
 c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain("/tmp/fp-cert/cert.pem", "/tmp/fp-cert/key.pem")
 s.socket = c.wrap_socket(s.socket, server_side=True)
 s.serve_forever()

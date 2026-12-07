@@ -89,16 +89,16 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout key.pem -out cert.pem -subj "/CN=gabrielxyz404.github.io" \
             -addext "subjectAltName=DNS:gabrielxyz404.github.io" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,digitalSignature,keyCertSign" -addext "extendedKeyUsage=serverAuth"
           sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
-          echo "127.0.0.1 gabrielxyz404.github.io" | sudo tee -a /etc/hosts
+          printf "127.0.0.1 gabrielxyz404.github.io\n::1 gabrielxyz404.github.io\n" | sudo tee -a /etc/hosts
           sudo dscacheutil -flushcache || true
           echo 0 > /tmp/fp-delay
           sudo nohup python3 "$GITHUB_WORKSPACE/ramo/.github/polir-mac-run/server.py" "$GITHUB_WORKSPACE/ramo" > /tmp/srv.log 2>&1 &
           sleep 4
           cat /tmp/srv.log; sudo lsof -iTCP:443 -sTCP:LISTEN || true
           grep gabrielxyz404 /etc/hosts; dscacheutil -q host -a name gabrielxyz404.github.io || true
-          curl -sSI https://gabrielxyz404.github.io/GABIFLIX/manifest.json 2>&1 | head -5 || true
-          curl -sS -o /dev/null -w "ui: %{http_code}\n" https://gabrielxyz404.github.io/GABIFLIX/ui/ 2>&1 || true
-          curl -sS -o /dev/null -w "FramePlay: %{http_code}\n" https://gabrielxyz404.github.io/FramePlay/manifest.json 2>&1 || true
+          /usr/bin/curl -sSI https://gabrielxyz404.github.io/GABIFLIX/manifest.json 2>&1 | head -5 || true
+          /usr/bin/curl -sS -o /dev/null -w "ui: %{http_code}\n" https://gabrielxyz404.github.io/GABIFLIX/ui/ 2>&1 || true
+          /usr/bin/curl -sS -o /dev/null -w "FramePlay: %{http_code}\n" https://gabrielxyz404.github.io/FramePlay/manifest.json 2>&1 || true
       - name: O app abre (como o mac.yml)
         run: |
           xattr -cr app/mac/build/FramePlay.app
@@ -133,12 +133,11 @@ jobs:
           strings app/mac/build/FramePlay.app/Contents/MacOS/FramePlay | grep -c "goCalendar" | sed 's/^/::notice::goCalendar no binário: /' || true
           strings app/mac/build/FramePlay.app/Contents/MacOS/FramePlay | grep -c "setTrafficLightsAlpha" | sed 's/^/::notice::setTrafficLightsAlpha no binário: /' || true
       - name: Vídeo local (reprodução) e Esc
-        if: matrix.variante == 'depois'
         run: |
           brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
           mkdir -p /tmp/srv && cd /tmp/srv
-          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x480:rate=25:duration=120" -f lavfi -i "sine=frequency=440:duration=120" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -shortest teste.mp4
-          nohup python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/srv8765.log 2>&1 &
+          ffmpeg -loglevel error -f lavfi -i "testsrc2=size=640x480:rate=25:duration=120" -f lavfi -i "sine=frequency=440:duration=120" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -movflags +faststart -shortest teste.mp4
+          nohup python3 "$GITHUB_WORKSPACE/ramo/.github/polir-mac-run/range_server.py" > /tmp/srv8765.log 2>&1 &
           sleep 2; cd "$GITHUB_WORKSPACE"
           APP=app/mac/build/FramePlay.app/Contents/MacOS/FramePlay
           cmd() { echo "$1" > /tmp/gf-cmd; sleep 2.5; }
@@ -152,7 +151,7 @@ jobs:
           screencapture -x res/player-depois-do-esc.png || true
           if pgrep -x FramePlay >/dev/null; then echo "::notice::o app continua aberto depois do Esc"; else echo "::error::o app fechou com o Esc"; fi
           cp /tmp/frameplay-player.log res/player.log 2>/dev/null || true
-          grep -E "estado=|stats:|primeiro quadro|fech" res/player.log | cut -c1-260 | sed 's/^/::notice::/' | head -40
+          grep -E "stats:|primeiro quadro|\[err\]|erro" res/player.log | cut -c1-260 | sed 's/^/::notice::/' | head -30; grep -E "estado=" res/player.log | sed -n "1p;10p;30p;\$p" | cut -c1-200 | sed 's/^/::notice::/'
           pkill -x FramePlay || true
       - uses: actions/upload-artifact@v4
         if: always()
