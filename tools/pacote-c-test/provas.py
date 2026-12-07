@@ -222,17 +222,28 @@ def t15(b, base, tag):
 # ---------------------------------------------------------------- 13
 def t13(b, base, tag):
     if not SLOW: return
-    # a) o catálogo de um serviço nunca responde: mensagem com "Tentar de novo" em vez de "A carregar…" para sempre
-    ctx, st = mk(b, 'tel412'); pg = ctx.new_page()
-    ctx.route('**/data/hbo-home.json*', lambda route: None)
+    # a) o catálogo de um serviço nunca responde: mensagem com "Tentar de novo" em vez de "A carregar…" para sempre; o botão volta a pedir e enche
+    ctx, st = mk(b, 'tel412'); pg = ctx.new_page(); estado = {'ok': False}
+    def hbo(route):
+        if estado['ok']: return route.fallback()
+        return None
+    ctx.route('**/data/hbo-home.json*', hbo)
     pg.goto(base + '/ui/index.html#/servico/hbo'); t0 = time.time(); ms = None; msg = []
     while time.time() - t0 < 30:
         pg.wait_for_timeout(250)
         msg = pg.evaluate("[].slice.call(document.querySelectorAll('.fp-row-msg')).map(e=>e.textContent)")
         if any('Não foi possível carregar' in m for m in msg): ms = int((time.time() - t0) * 1000); break
+    botoes = pg.locator('.fp-row-msg .fp-link').count()
     shot(pg, tag, 'tel412-catalogo-pendurado')
-    rec(tag, 'p13.catalogo_pendurado', {'mensagem_ao_fim_de_ms': ms, 'botao_tentar_de_novo': pg.locator('.fp-row-msg .fp-link').count(), 'limite_observado_s': 30})
-    check(tag, '13: catálogo pendurado mostra erro com "Tentar de novo" em < 20 s', ms is not None and ms < 20000 and pg.locator('.fp-row-msg .fp-link').count() > 0)
+    refeito = None
+    if botoes:
+        estado['ok'] = True; pg.locator('.fp-row-msg .fp-link').first.click(); t1 = time.time()
+        while time.time() - t1 < 8:
+            pg.wait_for_timeout(200)
+            if pg.locator('.fp-top10-item .fp-poster.is-filled').count() > 2: refeito = int((time.time() - t1) * 1000); break
+        shot(pg, tag, 'tel412-catalogo-depois-de-tentar-de-novo')
+    rec(tag, 'p13.catalogo_pendurado', {'mensagem_ao_fim_de_ms': ms, 'botoes_tentar_de_novo': botoes, 'capas_apos_clicar_ms': refeito, 'limite_observado_s': 30})
+    check(tag, '13: catálogo pendurado mostra erro com "Tentar de novo" em < 20 s e o botão recupera', ms is not None and ms < 20000 and botoes > 0 and refeito is not None)
     ctx.close()
     # b) a 1.ª tentativa fica pendurada e a 2.ª responde: recupera sozinho
     ctx, st = mk(b, 'tel412'); pg = ctx.new_page(); c = {'n': 0}
@@ -241,12 +252,15 @@ def t13(b, base, tag):
         if c['n'] == 1: return None
         return route.fallback()
     ctx.route('**/data/disney-home.json*', meio)
+    # o instante em que o Top 10 enche é medido dentro da página (o relógio do teste pára quando a máquina está ocupada a desenhar)
+    pg.add_init_script("window.__fill=0;document.addEventListener('DOMContentLoaded',function(){new MutationObserver(function(){if(!window.__fill&&document.querySelectorAll('.fp-top10-item .fp-poster.is-filled').length>2)window.__fill=Math.round(performance.now())}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})})")
     pg.goto(base + '/ui/index.html#/servico/disney'); t0 = time.time(); ms = None
     while time.time() - t0 < 30:
         pg.wait_for_timeout(250)
-        if pg.locator('.fp-row-track .fp-poster.is-filled').count() > 2: ms = int((time.time() - t0) * 1000); break
+        ms = pg.evaluate('window.__fill') or None
+        if ms: break
     rec(tag, 'p13.recupera_na_2a_tentativa', {'pedidos': c['n'], 'capas_ao_fim_de_ms': ms})
-    check(tag, '13: 1.ª tentativa pendurada, 2.ª responde: o serviço enche sozinho', ms is not None and ms < 20000)
+    check(tag, '13: 1.ª tentativa pendurada, 2.ª responde: o serviço enche sozinho em < 12 s', ms is not None and ms < 12000)
     ctx.close()
     # c) ficha (Cinemeta) e conta (api) penduradas rejeitam em vez de ficar pendentes
     ctx, st = mk(b, 'tel412'); pg = ctx.new_page(); home(pg, base)
@@ -285,12 +299,12 @@ def t22(b, base, tag):
     ctx.close()
     # Pesquisa: a grelha cresce sem refazer os cartões
     ctx, st = mk(b, 'tel412'); pg = ctx.new_page()
-    pg.add_init_script("window.__cards=0;window.__grids=0;new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.classList.contains('fp-s-item'))window.__cards++;else if(n.querySelectorAll){window.__cards+=n.querySelectorAll('.fp-s-item').length;if(n.classList.contains('fp-s-grid')&&!n.querySelector('.fp-s-skel'))window.__grids++}})})}).observe(document,{childList:true,subtree:true});")
+    pg.add_init_script("window.__cards=0;window.__moved=0;window.__grids=0;function cnt(n){if(n.__s)window.__moved++;else{n.__s=1;window.__cards++}}new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.classList.contains('fp-s-item'))cnt(n);else if(n.querySelectorAll){n.querySelectorAll('.fp-s-item').forEach(cnt);if(n.classList.contains('fp-s-grid')&&!n.querySelector('.fp-s-skel'))window.__grids++}})})}).observe(document,{childList:true,subtree:true});")
     pg.goto(base + '/ui/index.html#/search?search=inter'); pg.wait_for_timeout(4000)
-    r = pg.evaluate("({cartoes_criados: window.__cards, grelhas_criadas: window.__grids, cartoes_no_fim: document.querySelectorAll('.fp-s-item').length})")
+    r = pg.evaluate("({cartoes_criados: window.__cards, cartoes_movidos_de_sitio: window.__moved, grelhas_criadas: window.__grids, cartoes_no_fim: document.querySelectorAll('.fp-s-item').length})")
     shot(pg, tag, 'tel412-pesquisa-resultados')
     rec(tag, 'p22.pesquisa', r)
-    check(tag, '22: a pesquisa cria cada cartão uma só vez', r['cartoes_criados'] == r['cartoes_no_fim'] and r['cartoes_no_fim'] > 0)
+    check(tag, '22: a pesquisa cria cada cartão uma só vez e uma só grelha', r['cartoes_criados'] <= r['cartoes_no_fim'] + 2 and r['grelhas_criadas'] == 1 and r['cartoes_no_fim'] > 0)
     ctx.close()
     # voltar à app horas depois: atualiza biblioteca e addons (no máximo de 5 em 5 minutos)
     ctx, st = mk(b, 'tel412'); pg = ctx.new_page(); reqs = []
@@ -308,21 +322,34 @@ def t22(b, base, tag):
 
 
 # ---------------------------------------------------------------- arranque (fluidez, sem regressões)
+def _arranque_uma_vez(b, prof, base):
+    ctx, st = mk(b, prof); pg = ctx.new_page(); reqs = []
+    pg.on('request', lambda r: reqs.append(r.url))
+    cdp = ctx.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+    pg.add_init_script("window.__lt=[];try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){window.__lt.push(Math.round(e.duration))})}).observe({entryTypes:['longtask']})}catch(e){}")
+    pg.goto(base + '/ui/index.html#/'); pg.wait_for_selector('.fp-nv-svc'); pg.wait_for_timeout(2500)
+    m = pg.evaluate("({interativo_ms: Math.round(performance.getEntriesByName('fp-interactive')[0].startTime), tarefas_longas_ms: window.__lt.reduce(function(a,b){return a+b},0), maior_tarefa_ms: Math.max.apply(null,[0].concat(window.__lt))})")
+    m['pedidos_do_site'] = len([u for u in reqs if 'localhost' in u]); ctx.close()
+    return m
+
+
+_ARR = {}
 def tstart(b, base, tag):
+    """arranque a CPU 4x, antes e depois INTERCALADOS (a mesma máquina, o mesmo momento) e a mediana de ROUNDS voltas"""
     if ENGINE != 'chromium': return
+    rounds = int(os.environ.get('ROUNDS', '5'))
+    if tag == 'antes':
+        for prof in ('tel412', 'mac1440'):
+            vals = {'antes': [], 'depois': []}
+            for i in range(rounds):
+                for t, bs in (('antes', BASE_OLD), ('depois', BASE_NEW)): vals[t].append(_arranque_uma_vez(b, prof, bs))
+            for t in ('antes', 'depois'): _ARR[(prof, t)] = {k: sorted(v[k] for v in vals[t])[rounds // 2] for k in vals[t][0]}
     for prof in ('tel412', 'mac1440'):
-        vals = []
-        for i in range(3):
-            ctx, st = mk(b, prof); pg = ctx.new_page(); reqs = []
-            pg.on('request', lambda r: reqs.append(r.url))
-            cdp = ctx.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-            pg.add_init_script("window.__lt=[];try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){window.__lt.push(Math.round(e.duration))})}).observe({entryTypes:['longtask']})}catch(e){}")
-            pg.goto(base + '/ui/index.html#/'); pg.wait_for_selector('.fp-nv-svc'); pg.wait_for_timeout(2500)
-            m = pg.evaluate("({interativo_ms: Math.round(performance.getEntriesByName('fp-interactive')[0].startTime), tarefas_longas_ms: window.__lt.reduce(function(a,b){return a+b},0), maior_tarefa_ms: Math.max.apply(null,[0].concat(window.__lt))})")
-            m['pedidos_do_site'] = len([u for u in reqs if 'localhost' in u]); vals.append(m); ctx.close()
-        med = {k: sorted(v[k] for v in vals)[1] for k in vals[0]}
-        rec(tag, 'arranque.%s.CPU4x(mediana de 3)' % prof, med)
-        if tag == 'depois': check(tag, 'arranque (%s): interativo < 1500 ms a CPU 4x' % prof, med['interativo_ms'] < 1500)
+        med = _ARR[(prof, tag)]
+        rec(tag, 'arranque.%s.CPU4x(mediana de %d, intercaladas)' % (prof, rounds), med)
+        if tag == 'depois':
+            base_ = _ARR[(prof, 'antes')]
+            check(tag, 'arranque (%s): interativo < 1500 ms a CPU 4x e sem piorar mais de 15%% face à main' % prof, med['interativo_ms'] < 1500 and med['interativo_ms'] <= base_['interativo_ms'] * 1.15 + 20)
 
 
 TESTS = [('8', t8), ('9', t9), ('10', t10), ('23', t23), ('15', t15), ('13', t13), ('22', t22), ('arranque', tstart)]

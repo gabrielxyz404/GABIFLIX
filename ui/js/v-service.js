@@ -35,7 +35,8 @@
     var homes = {};
     function homeData(svc) {
         if (!homes[svc]) {
-            homes[svc] = FP.data.home(svc).catch(function () {
+            homes[svc] = FP.data.home(svc).catch(function (e) {
+                if (e && e.timeout) throw e;   // o servidor não responde (já foram duas tentativas): as listas completas pedem-se ao mesmo sítio, por isso mostra o erro e o "Tentar de novo" em vez de esperar o dobro
                 return Promise.all([loadCatalog({ file: svc + '-movie' }).catch(function () { return []; }), loadCatalog({ file: svc + '-series' }).catch(function () { return []; })]).then(function (r) {
                     var top = [];
                     for (var i = 0; i < 10; i++) { if (r[0][i]) top.push(r[0][i]); if (r[1][i]) top.push(r[1][i]); }
@@ -43,6 +44,7 @@
                 });
             });
         }
+        homes[svc].catch(function () { delete homes[svc]; });   // um erro não fica guardado: "Tentar de novo" volta a pedir
         return homes[svc];
     }
     function loadCatalog(sec) {
