@@ -88,7 +88,28 @@ public class TvCatalogActivity extends TvBase {
         TextView name = Ui.text(this, service.name, 25, false, color);
         name.setShadowLayer(18, 0, 0, accent2);
         TvHomeActivity.outfit(name, 600);
-        header.addView(name);
+        // o cubo da app (o mesmo ícone do Início da TV), um separador subtil e depois o logótipo do serviço; a altura do topo não muda (30 dp, menos que os separadores)
+        ImageView cube = new ImageView(this);
+        cube.setImageResource(io.github.gabrielxyz404.gabiflix.R.mipmap.ic_frameplay);
+        cube.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cube.setFocusable(false);
+        cube.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        header.addView(cube, new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30)));
+        View sep = new View(this);
+        sep.setBackgroundColor(0x33FFFFFF);
+        LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(Math.max(1, Ui.dp(this, 1)), Ui.dp(this, 22));
+        sepLp.setMargins(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
+        header.addView(sep, sepLp);
+        android.graphics.Bitmap titleLogo = ServiceLogos.bitmap(this, service.id);
+        if (titleLogo != null) {   // o logótipo do serviço no lugar do nome (sem ele, o nome)
+            float a = ServiceLogos.aspect(titleLogo);
+            int h = Math.max(18, Math.min(32, Math.round(150f / a)));
+            ImageView titleView = new ImageView(this);
+            titleView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            titleView.setImageBitmap(titleLogo);
+            titleView.setContentDescription(service.name);
+            header.addView(titleView, new LinearLayout.LayoutParams(Math.round(Ui.dp(this, h) * a), Ui.dp(this, h)));
+        } else header.addView(name);
         header.addView(Ui.space(this, 24, 1));
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
