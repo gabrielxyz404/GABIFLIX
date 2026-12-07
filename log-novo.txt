@@ -1,0 +1,62 @@
+[     8s] sistema: {'sdk': '30', 'abi': 'x86', 'ram_kb': '1512528', 'heap': '192m', 'tamanho': 'Physical size: 1920x1080', 'densidade': 'Physical density: 320', 'cpus': '2'}
+[     8s] candidatos de teclas: [(0, '/dev/input/event1', 'AT Translated Set 2 keyboard'), (1, '/dev/input/event13', 'virtual-search')]
+[     8s] dispositivo de teclas: /dev/input/event1
+[    22s]   sendevent: 'uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid) context=u:r:shell:s0\ncrw-rw---- 1 root input 13,  65 2026-12-07 19:03 /dev/input/event1\nsendeve
+[    25s]   sendevent: 'uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid) context=u:r:shell:s0\ncrw-rw---- 1 root input 13,  77 2026-12-07 19:03 /dev/input/event13\nsendev
+[    28s] nenhum dispositivo entregou teclas: a usar input keyevent (sem repetição)
+[    28s] == arranque frio e quente
+[    30s]   frio 0: 812 ms, Início pronto 821 ms
+[    38s]   quente 0: 339 ms, Início pronto 339 ms
+[    43s]   frio 1: 805 ms, Início pronto 806 ms
+[    51s]   quente 1: 180 ms, Início pronto 180 ms
+[    56s]   frio 2: 775 ms, Início pronto 779 ms
+[    64s]   quente 2: 216 ms, Início pronto 218 ms
+[    67s] == quadros: Início (serviços e Continuar a ver)
+[   121s] {'quadros': 657, 'lentos': 644, 'lentos_pct': 98.02, 'p50': 38.0, 'p90': 61.0, 'p95': 69.0, 'p99': 93.0, 'vsync_perdidos': 165.0, 'entrada_lenta': 148.0, 'thread_ui_lenta': 166.0, 'bitmaps_lentos': 9.0, 'desenho_lento': 496.0, 'prazo_perdido': 496.0}
+[   121s] == quadros: página do serviço (filas com a tecla segurada)
+[   198s] {'quadros': 854, 'lentos': 848, 'lentos_pct': 99.3, 'p50': 61.0, 'p90': 93.0, 'p95': 105.0, 'p99': 129.0, 'vsync_perdidos': 464.0, 'entrada_lenta': 32.0, 'thread_ui_lenta': 346.0, 'bitmaps_lentos': 30.0, 'desenho_lento': 817.0, 'prazo_perdido': 817.0}
+[   198s] == tempos: abrir a página de serviço e a ficha
+[   226s]   serviço 0: exibido 251 ms, 1ª imagem do destaque 335
+[   253s]   serviço 1: exibido 209 ms, 1ª imagem do destaque 292
+[   281s]   serviço 2: exibido 228 ms, 1ª imagem do destaque 322
+[   324s]   ficha 0: exibida 196 ms, meta pronta 152 ms
+[   334s]   ficha 1: exibida 140 ms, meta pronta 150 ms
+[   344s]   ficha 2: exibida 125 ms, meta pronta 200 ms
+[   354s]   ficha 3: exibida 133 ms, meta pronta 210 ms
+[   364s]   ficha 4: exibida 122 ms, meta pronta 204 ms
+[   364s] == 50 fichas: memória e fugas
+[   403s] antes: {'pss_kb': 77648, 'java_kb': 9572, 'nativo_kb': 49344, 'graficos_kb': 0, 'views': 225, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   457s]   10 fichas
+[   511s]   20 fichas
+[   564s]   30 fichas
+[   618s]   40 fichas
+[   672s]   50 fichas
+[   682s] depois: {'pss_kb': 154399, 'java_kb': 21248, 'nativo_kb': 110292, 'graficos_kb': 0, 'views': 601, 'viewroots': 4, 'activities': 4, 'contextos': 11, 'assets': 8}
+[   682s] == overdraw
+[   769s] {'inicio': {'azul_1x': np.float64(29.39), 'verde_2x': np.float64(9.0), 'rosa_3x': np.float64(0.12), 'vermelho_4x': np.float64(19.81)}, 'servico': {'azul_1x': np.float64(0.0), 'verde_2x': np.float64(34.47), 'rosa_3x': np.float64(0.0), 'vermelho_4x': np.float64(65.45)}, 'ficha': {'azul_1x': np.float64(0.0), 'verde_2x': np.float64(65.28), 'rosa_3x': np.float64(0.0), 'vermelho_4x': np.float64(34.72)}}
+[   769s] == animações: trocar de título na página do serviço
+[   830s] {'quadros': 206, 'lentos': 197, 'lentos_pct': 95.63, 'p50': 57.0, 'p90': 81.0, 'p95': 89.0, 'p99': 109.0, 'vsync_perdidos': 104.0, 'entrada_lenta': 15.0, 'thread_ui_lenta': 65.0, 'bitmaps_lentos': 1.0, 'desenho_lento': 182.0, 'prazo_perdido': 182.0, 'trocas': 20}
+[   830s] == animações: descer e subir na ficha
+[   977s] {'quadros': 274, 'lentos': 254, 'lentos_pct': 92.7, 'p50': 81.0, 'p90': 150.0, 'p95': 150.0, 'p99': 200.0, 'vsync_perdidos': 127.0, 'entrada_lenta': 1.0, 'thread_ui_lenta': 89.0, 'bitmaps_lentos': 2.0, 'desenho_lento': 253.0, 'prazo_perdido': 253.0, 'descidas': 20}
+[   977s] == D-pad: Início (serviços e Continuar a ver)
+[  1040s] == D-pad: todas as filas da página do serviço
+[  1084s]   fila 0: n=3 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1105s]   fila 1: n=10 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1127s]   fila 2: n=10 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1161s]   fila 3: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1195s]   fila 4: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1229s]   fila 5: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1263s]   fila 6: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1269s] == D-pad: todas as filas da página do serviço
+[  1331s]   fila 0: n=10 {"alcancou_o_fim": true, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1364s]   fila 1: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1397s]   fila 2: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1431s]   fila 3: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1465s]   fila 4: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1499s]   fila 5: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1533s]   fila 6: n=30 {"alcancou_o_fim": null, "saltos": 0, "foco_noutra_fila": 0, "foco_perdido": false}
+[  1540s] == D-pad: abas e grades (Filmes)
+[  1636s] == D-pad: pesquisa
+[  1689s] == D-pad: ficha, botões e painel de episódios
+[  1807s] == capturas do aspeto
+[  1999s] fim; erros: [] ; fatais: 0
