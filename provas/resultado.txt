@@ -1,0 +1,138 @@
+Verificações do "depois" (chromium): 33 de 33 passam
+  OK    8: o 2.º episódio grava (1 gravação) com o minuto certo
+  OK    8: a entrega repetida não grava outra vez
+  OK    8: o 3.º episódio também grava
+  OK    9 (mac1280): Voltar na ficha volta ao serviço
+  OK    9 (mac1280): Voltar no serviço volta ao Início
+  OK    9 (mac1280): no Início não faz nada (vista intacta)
+  OK    9 (mac1280): Voltar fecha o menu da Biblioteca e não sai da página
+  OK    9 (mac1280): Voltar fecha o seletor do Descobrir
+  OK    9 (mac1280): sem erros na página
+  OK    9 (mac1440): Voltar na ficha volta ao serviço
+  OK    9 (mac1440): Voltar no serviço volta ao Início
+  OK    9 (mac1440): no Início não faz nada (vista intacta)
+  OK    9 (mac1440): Voltar fecha o menu da Biblioteca e não sai da página
+  OK    9 (mac1440): Voltar fecha o seletor do Descobrir
+  OK    9 (mac1440): sem erros na página
+  OK    9 (telemóvel): sem nada aberto responde 'none' e não mexe na página
+  OK    10 (mac1280, CPU 1x): gfMacReady existe e fica pronto em < 1500 ms
+  OK    10 (mac1280, CPU 4x): gfMacReady existe e fica pronto em < 1500 ms
+  OK    10 (mac1440, CPU 1x): gfMacReady existe e fica pronto em < 1500 ms
+  OK    10 (mac1440, CPU 4x): gfMacReady existe e fica pronto em < 1500 ms
+  OK    23: em ecrã inteiro o cabeçalho deixa de reservar 73,5 px e volta ao sair
+  OK    23: gfUpdateApp corre o Atualizar do site
+  OK    23: a raiz leve passa para ui/ e mantém parâmetros e hash
+  OK    15: depois de uma falha, a pesquisa seguinte volta a pedir o índice e mostra "Gigantes de Aço"
+  OK    13: catálogo pendurado mostra erro com "Tentar de novo" em < 20 s e o botão recupera
+  OK    13: 1.ª tentativa pendurada, 2.ª responde: o serviço enche sozinho em < 12 s
+  OK    13: ficha pendurada rejeita em < 20 s
+  OK    13: conta pendurada rejeita em < 30 s
+  OK    22: o evento "library" mantém os cartões e imagens do Continuar a ver e atualiza a barra
+  OK    22: a pesquisa cria cada cartão uma só vez e uma só grelha
+  OK    22: ao voltar à vista depois de 6 min atualiza biblioteca e addons; antes disso e logo a seguir não
+  OK    arranque (tel412): interativo < 1500 ms a CPU 4x e sem piorar mais de 15% face à main
+  OK    arranque (mac1440): interativo < 1500 ms a CPU 4x e sem piorar mais de 15% face à main
+
+Medições (antes = main, depois = este ramo)
+arranque.mac1440.CPU4x(mediana de 5, intercaladas)
+    antes : {"interativo_ms": 140, "tarefas_longas_ms": 0, "maior_tarefa_ms": 0, "pedidos_do_site": 54}
+    depois: {"interativo_ms": 138, "tarefas_longas_ms": 0, "maior_tarefa_ms": 0, "pedidos_do_site": 54}
+arranque.tel412.CPU4x(mediana de 5, intercaladas)
+    antes : {"interativo_ms": 161, "tarefas_longas_ms": 0, "maior_tarefa_ms": 0, "pedidos_do_site": 54}
+    depois: {"interativo_ms": 165, "tarefas_longas_ms": 0, "maior_tarefa_ms": 0, "pedidos_do_site": 54}
+p10.mac1280.cpu1x
+    antes : {"gfMacReady": "undefined", "pronto_ms": null, "tela_de_abertura_ms": 8000}
+    depois: {"gfMacReady": "function", "pronto_ms": 122, "tela_de_abertura_ms": 122}
+p10.mac1280.cpu4x
+    antes : {"gfMacReady": "undefined", "pronto_ms": null, "tela_de_abertura_ms": 8000}
+    depois: {"gfMacReady": "function", "pronto_ms": 228, "tela_de_abertura_ms": 228}
+p10.mac1440.cpu1x
+    antes : {"gfMacReady": "undefined", "pronto_ms": null, "tela_de_abertura_ms": 8000}
+    depois: {"gfMacReady": "function", "pronto_ms": 100, "tela_de_abertura_ms": 100}
+p10.mac1440.cpu4x
+    antes : {"gfMacReady": "undefined", "pronto_ms": null, "tela_de_abertura_ms": 8000}
+    depois: {"gfMacReady": "function", "pronto_ms": 264, "tela_de_abertura_ms": 264}
+p13.catalogo_pendurado
+    antes : {"mensagem_ao_fim_de_ms": null, "botoes_tentar_de_novo": 0, "capas_apos_clicar_ms": null, "limite_observado_s": 30}
+    depois: {"mensagem_ao_fim_de_ms": 14626, "botoes_tentar_de_novo": 5, "capas_apos_clicar_ms": 1612, "limite_observado_s": 30}
+p13.ficha_e_conta_penduradas
+    antes : {"ficha": "pendente", "ficha_ms": 40001, "conta": "pendente", "conta_ms": 40001}
+    depois: {"ficha": "erro", "ficha_ms": 14401, "conta": "erro", "conta_ms": 24401}
+p13.recupera_na_2a_tentativa
+    antes : {"pedidos": 1, "capas_ao_fim_de_ms": null}
+    depois: {"pedidos": 2, "capas_ao_fim_de_ms": 7479}
+p15.indice
+    antes : {"pedidos_na_1a_pesquisa(falha)": 1, "pedidos_no_fim": 1, "nomes_1a_pesquisa": ["Interstellar", "Série de Teste", "Internal Affairs", "Internet Detectives"], "titulo_pt_aparece_ms": null}
+    depois: {"pedidos_na_1a_pesquisa(falha)": 2, "pedidos_no_fim": 3, "nomes_1a_pesquisa": ["Interstellar", "Série de Teste", "Internal Affairs", "Internet Detectives"], "titulo_pt_aparece_ms": 101}
+p22.continuar_a_ver
+    antes : {"cartoes": 2, "cartoes_mantidos": 0, "imagens_mantidas": 0, "imagens_prontas_depois": 0, "barra_antes": ["35.5%", "20%"], "barra_depois": ["90%", "20%"]}
+    depois: {"cartoes": 2, "cartoes_mantidos": 2, "imagens_mantidas": 2, "imagens_prontas_depois": 2, "barra_antes": ["35.5%", "20%"], "barra_depois": ["90%", "20%"]}
+p22.pesquisa
+    antes : {"cartoes_criados": 60, "cartoes_movidos_de_sitio": 0, "grelhas_criadas": 3, "cartoes_no_fim": 47}
+    depois: {"cartoes_criados": 47, "cartoes_movidos_de_sitio": 5, "grelhas_criadas": 1, "cartoes_no_fim": 47}
+p22.voltar_a_vista
+    antes : {"pedidos_apos_1min": 0, "pedidos_apos_6min": 0, "pedidos_logo_a_seguir": 0}
+    depois: {"pedidos_apos_1min": 0, "pedidos_apos_6min": 2, "pedidos_logo_a_seguir": 0}
+p23.atualizar_mostra_aviso
+    antes : null
+    depois: true
+p23.ecra_inteiro
+    antes : {"gfMacFullscreen": "undefined", "padding_esq_janela": 73.5, "padding_esq_ecra_inteiro": 73.5, "padding_esq_depois_de_sair": 73.5}
+    depois: {"gfMacFullscreen": "function", "padding_esq_janela": 73.5, "padding_esq_ecra_inteiro": 12.6, "padding_esq_depois_de_sair": 73.5}
+p23.gfUpdateApp
+    antes : "undefined"
+    depois: "function"
+p23.raiz_leve
+    antes : {"caminho": "/ui/", "busca": "?fpt=http://10.0.2.2:8097&x=1", "hash": "#/search?search=gigantes"}
+    depois: {"caminho": "/ui/", "busca": "?fpt=http://10.0.2.2:8097&x=1", "hash": "#/search?search=gigantes"}
+p8.estado_ep2
+    antes : {"video_id": "tt0944947:1:2", "timeOffset": 1}
+    depois: {"video_id": "tt0944947:1:2", "timeOffset": 1200000}
+p8.estado_ep3
+    antes : {"video_id": "tt0944947:1:2", "timeOffset": 1}
+    depois: {"video_id": "tt0944947:1:3", "timeOffset": 300000}
+p8.gravacoes
+    antes : {"ep1_acabou": 1, "ep2_parcial": 0, "ep2_repetida": 0, "ep3_parcial": 0}
+    depois: {"ep1_acabou": 1, "ep2_parcial": 1, "ep2_repetida": 0, "ep3_parcial": 1}
+p8.sessao_depois
+    antes : false
+    depois: true
+p9.mac1280.erros
+    antes : []
+    depois: []
+p9.mac1280.ficha_para_servico
+    antes : {"ret": "none", "hash": "#/detail/movie/tt0816692"}
+    depois: {"ret": true, "hash": "#/servico/netflix"}
+p9.mac1280.inicio
+    antes : {"ret": "none", "vista_intacta": true}
+    depois: {"ret": true, "vista_intacta": true}
+p9.mac1280.menu_biblioteca
+    antes : {"abertos_antes": 1, "abertos_depois": 1, "ret": "none", "hash": "#/library"}
+    depois: {"abertos_antes": 1, "abertos_depois": 0, "ret": true, "hash": "#/library"}
+p9.mac1280.menu_descobrir
+    antes : {"abertos_antes": 1, "abertos_depois": 1, "hash": "#/discover"}
+    depois: {"abertos_antes": 1, "abertos_depois": 0, "hash": "#/discover"}
+p9.mac1280.servico_para_inicio
+    antes : {"ret": "none", "hash": "#/detail/movie/tt0816692"}
+    depois: {"ret": true, "hash": "#/"}
+p9.mac1440.erros
+    antes : []
+    depois: []
+p9.mac1440.ficha_para_servico
+    antes : {"ret": "none", "hash": "#/detail/movie/tt0816692"}
+    depois: {"ret": true, "hash": "#/servico/netflix"}
+p9.mac1440.inicio
+    antes : {"ret": "none", "vista_intacta": true}
+    depois: {"ret": true, "vista_intacta": true}
+p9.mac1440.menu_biblioteca
+    antes : {"abertos_antes": 1, "abertos_depois": 1, "ret": "none", "hash": "#/library"}
+    depois: {"abertos_antes": 1, "abertos_depois": 0, "ret": true, "hash": "#/library"}
+p9.mac1440.menu_descobrir
+    antes : {"abertos_antes": 1, "abertos_depois": 1, "hash": "#/discover"}
+    depois: {"abertos_antes": 1, "abertos_depois": 0, "hash": "#/discover"}
+p9.mac1440.servico_para_inicio
+    antes : {"ret": "none", "hash": "#/detail/movie/tt0816692"}
+    depois: {"ret": true, "hash": "#/"}
+p9.tel412.nada_aberto
+    antes : {"ret": "none", "hash": "#/servico/netflix"}
+    depois: {"ret": "none", "hash": "#/servico/netflix"}
