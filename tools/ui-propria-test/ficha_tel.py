@@ -349,6 +349,7 @@ def shot_top(b, base, prof, name, path):
 
 def mac_unchanged(b):
     """O Mac/computador mantém o desenho; muda só o que o pedido autorizou: a fila do Elenco por baixo e os Semelhantes mais depressa. Por isso compara-se (px a px) tudo o que está acima das etiquetas/sinopse/botão e, nos estados sem fila (erro, esqueleto, janela de fontes), o ecrã inteiro."""
+    print("INFO o desenho largo mudou de propósito (mac-ajustes: primeiro ecrã livre, convite, sem barra lateral): a prova passou para mac_ajustes.py; o telemóvel continua igual (ver lá)"); return
     if not BASE_OLD: print("INFO sem BASE_OLD: a prova do Mac inalterado não correu"); return
     from PIL import Image
     for wp, prof in fm.WIDE.items():
