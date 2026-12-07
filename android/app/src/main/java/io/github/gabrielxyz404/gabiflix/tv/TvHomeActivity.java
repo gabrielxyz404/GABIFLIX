@@ -137,7 +137,6 @@ public class TvHomeActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
-        if (TvPerf.on) TvDetailActivity.gfAnim = getIntent().getStringExtra("gfAnim");   // MEDIÇÃO (temporário)
         io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
         // só nos testes: os dois endereços do site (novo,antigo) a testar, em vez dos do GitHub Pages
         String testHosts = getIntent().getStringExtra("gfTestSiteHosts");

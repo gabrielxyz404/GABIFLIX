@@ -951,14 +951,10 @@ public class TvDetailActivity extends TvBase {
         return super.dispatchKeyEvent(e);
     }
 
-    /** MEDIÇÃO (temporário, só com gfPerf): variante das camadas de placa gráfica na troca de página da ficha: A = as duas (como estava), B = só a que entra, C = nenhuma */
-    static String gfAnim;
-    private static android.view.ViewPropertyAnimator layer(android.view.ViewPropertyAnimator a, boolean incoming) {
-        String v = gfAnim == null ? "A" : gfAnim;
-        if (v.equals("A") || (v.equals("B") && incoming)) a.withLayer();
-        return a;
-    }
-
+    /**
+     * Sem withLayer() nas trocas de página: nas medições do emulador (3 variantes, 2 rondas) as camadas das duas páginas, só a da que entra, ou nenhuma deram os mesmos
+     * quadros lentos e o mesmo p95, e cada camada de ecrã inteiro é uma textura de ~8 MB. Uma vista com alpha e filhos sobrepostos já ganha camada própria no motor gráfico.
+     */
     private void openLower() {
         if (lowerOpen || !hasLower()) return;
         lowerOpen = true;
@@ -972,10 +968,10 @@ public class TvDetailActivity extends TvBase {
         lower.setTranslationY(u(150));
         lower.setVisibility(View.VISIBLE);
         pageA.animate().cancel();
-        layer(pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL), false)
+        pageA.animate().translationY(-u(120)).alpha(0f).setDuration(240).setInterpolator(DECEL)
                 .withEndAction(() -> { if (lowerOpen) pageA.setVisibility(View.INVISIBLE); }).start();
         lower.animate().cancel();
-        layer(lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL), true).start();
+        lower.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0.74f).setDuration(240).start();
         if (hasEpisodes()) focusEpisodes(); else focusSimilar();
@@ -990,9 +986,9 @@ public class TvDetailActivity extends TvBase {
         pageA.setVisibility(View.VISIBLE);
         (lastBar != null ? lastBar : playBtn).requestFocus();
         pageA.animate().cancel();
-        layer(pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL), true).start();
+        pageA.animate().translationY(0).alpha(1f).setDuration(240).setInterpolator(DECEL).start();
         lower.animate().cancel();
-        layer(lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL), false)
+        lower.animate().translationY(u(150)).alpha(0f).setDuration(240).setInterpolator(DECEL)
                 .withEndAction(() -> { if (!lowerOpen) lower.setVisibility(View.INVISIBLE); }).start();
         scrim.animate().cancel();
         scrim.animate().alpha(0f).setDuration(240).start();
