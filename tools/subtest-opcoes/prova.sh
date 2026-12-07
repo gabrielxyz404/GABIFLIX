@@ -122,9 +122,8 @@ press_down "Cancelar o teste" || bad "Cancelar (D-pad não chegou ao botão)"
 for i in $(seq 1 40); do has "Teste de legendas: [0-9]*/50" || break; sleep 3; done
 snap "07-cancelado"
 exists "Descarregar resultados" || bad "depois de cancelar o botão Descarregar resultados não aparece"
-clean_dl
-press "Descarregar resultados" ; sleep 3; snap "08-cancelado-descarregado"
-TXT=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '\.txt$' | head -1); JSON=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '\.json$' | head -1)
+press "Descarregar resultados" ; sleep 3; snap "08-cancelado-descarregado"   # sem limpar: o nome pode repetir-se (mesmo minuto) e a app tem de dar -2
+TXT=$(adb shell ls -t /sdcard/Download/ | tr -d '\r' | grep '\.txt$' | head -1); JSON=$(adb shell ls -t /sdcard/Download/ | tr -d '\r' | grep '\.json$' | head -1)
 mkdir -p $OUT/$P-cancelado; adb pull "/sdcard/Download/$TXT" $OUT/$P-cancelado/r.txt >/dev/null 2>&1; adb pull "/sdcard/Download/$JSON" $OUT/$P-cancelado/r.json >/dev/null 2>&1
 NJ=$(grep -c '"leve":' $OUT/$P-cancelado/r.json); NL=$(grep -cE '^[0-9]+ \| tt[0-9]+ \| ' $OUT/$P-cancelado/r.txt)
 echo "cancelado: medidos=$NJ lista_sorteada=$NL $(grep -o '"cancelado":[a-z]*' $OUT/$P-cancelado/r.json) $(grep -m1 'Semente do sorteio' $OUT/$P-cancelado/r.txt | sed 's/[0-9]\{6,\}/<semente>/')" | tee -a $OUT/conferencia.txt
