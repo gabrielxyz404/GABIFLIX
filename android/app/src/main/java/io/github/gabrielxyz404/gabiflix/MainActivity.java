@@ -218,7 +218,19 @@ public class MainActivity extends Activity {
     private String testWebUrl;
 
     /** abre o site: no último endereço que respondeu (guardado) e, em paralelo, confere qual dos dois está certo */
+    /**
+     * O site abre direto na UI própria ({@code ui/}), sem passar pela raiz: a raiz ou é só um desvio para {@code ui/} ou, até a app antiga sair, ainda
+     * traz a página dela, e os dois casos davam um salto a mais em cada abertura (medido: -279 ms no telemóvel). {@code ui/} existe nos dois casos.
+     */
+    static String uiUrl(String base) {
+        if (base == null) return null;
+        return (base.endsWith("/") ? base : base + "/") + "ui/";
+    }
+
     private void startLoading() {
+        // só para os testes automáticos: o site da branch como se fosse o endereço do app (segue o caminho de produção, com o ui/ direto)
+        String testSite = getIntent().getStringExtra("gfTestSite");
+        if (testSite != null && testSite.startsWith("http://10.0.2.2")) { Site.useTestBase(testSite); testWebHost = true; }
         // só para os testes automáticos: carrega o site de outro endereço (a cópia da branch, servida pelo runner)
         String testWeb = getIntent().getStringExtra("gfTestWeb");
         if (testWeb != null && testWeb.startsWith("http://10.0.2.2")) { testWebHost = true; testWebUrl = testWeb; web.loadUrl(testWeb); return; }
@@ -230,13 +242,13 @@ public class MainActivity extends Activity {
         final String known = sp.getString("url", null);
         final boolean fast = Site.NOVO.equals(known) || Site.ANTIGO.equals(known);
         final WebView target = web;
-        if (fast) web.loadUrl(known);
+        if (fast) web.loadUrl(uiUrl(known));
         new Thread(() -> {
             final String u = fast ? Site.probe() : Site.resolve();
             ui.post(() -> {
                 if (isFinishing() || web != target || u == null) return;
-                if (!u.equals(known)) { sp.edit().putString("url", u).apply(); web.loadUrl(u); }
-                else if (!fast) web.loadUrl(u);
+                if (!u.equals(known)) { sp.edit().putString("url", u).apply(); web.loadUrl(uiUrl(u)); }
+                else if (!fast) web.loadUrl(uiUrl(u));
             });
         }).start();
     }
@@ -342,7 +354,7 @@ public class MainActivity extends Activity {
             uiH.post(() -> {
                 if (isFinishing() || web != target) return;
                 loadFailedNow = false;
-                web.loadUrl(u);
+                web.loadUrl(uiUrl(u));
                 scheduleGiveUp();
             });
         }, "gf-retry").start();
