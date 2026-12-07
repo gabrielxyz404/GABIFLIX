@@ -3,6 +3,7 @@ package io.github.gabrielxyz404.gabiflix.tv;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import io.github.gabrielxyz404.gabiflix.EpisodeFlow;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -427,17 +428,139 @@ final class Stremio {
         });
     }
 
-    /** Continuar assistindo: itens com tempo parado, do mais recente para o mais antigo */
+    /**
+     * Continuar assistindo: itens com tempo parado, do mais recente para o mais antigo. Um filme que já cumpre a regra de acabado (ContinueRules.isFinished:
+     * preso na conta por outro cliente, ou fechado a meio do genérico) não aparece e fica marcado como visto na conta. Uma série cujo episódio já acabou
+     * passa ao seguinte quando a lista de episódios chega (warmEpisodes); sem seguinte, sai.
+     */
     static List<JSONObject> continueWatching(Context c) throws Exception {
         List<JSONObject> out = new ArrayList<>();
+        List<String> stuck = new ArrayList<>();
         for (JSONObject it : library(c, LIBRARY_TTL_MS).values()) {
             JSONObject st = it.optJSONObject("state");
             if (st == null || "other".equals(it.optString("type"))) continue;
             boolean visible = !it.optBoolean("removed") || it.optBoolean("temp");
-            if (visible && st.optLong("timeOffset") > 0) out.add(it);
+            if (!visible || st.optLong("timeOffset") <= 0) continue;
+            if ("movie".equals(it.optString("type")) && io.github.gabrielxyz404.gabiflix.ContinueRules.stuckMovie(st)) { stuck.add(it.optString("_id")); continue; }
+            if (!"movie".equals(it.optString("type")) && EPS.containsKey(it.optString("_id"))
+                    && plan(it).kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NONE) continue;   // último episódio acabado, ou o seguinte ainda não estreou: sai
+            out.add(it);
         }
         out.sort((a, b) -> b.optJSONObject("state").optString("lastWatched").compareTo(a.optJSONObject("state").optString("lastWatched")));
+        if (!stuck.isEmpty()) cleanStuck(c, stuck);
         return out;
+    }
+
+    // ---------- Continuar assistindo: episódio certo, cartão e limpeza ----------
+
+    /** listas de episódios das séries do Continuar assistindo (uma ida à rede por série e por processo) */
+    private static final Map<String, JSONArray> EPS = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> EPS_ASKED = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+
+    static JSONArray cachedEpisodes(String seriesId) { return seriesId == null ? null : EPS.get(seriesId); }
+
+    /** só nos testes: a lista de episódios de uma série, sem rede */
+    static void fakeEpisodes(String seriesId, JSONArray videos) { EPS.put(seriesId, videos); }
+
+    /** o que fazer com um item do Continuar assistindo (com a lista de episódios, se já a temos) */
+    static io.github.gabrielxyz404.gabiflix.ContinueRules.Plan plan(JSONObject item) { return plan(item, null); }
+
+    /** idem, com a lista de episódios da ficha (se a tem em mãos; senão a que ficou guardada) */
+    static io.github.gabrielxyz404.gabiflix.ContinueRules.Plan plan(JSONObject item, JSONArray videos) {
+        JSONObject st = item.optJSONObject("state");
+        String type = item.optString("type"), id = item.optString("_id");
+        JSONArray v = "movie".equals(type) ? null : (videos != null && videos.length() > 0 ? videos : EPS.get(id));
+        java.util.Set<String> w = null;
+        if (v != null && st != null && !st.isNull("watched")) w = EpisodeFlow.watchedSet(st.optString("watched", null), episodeIds(v));
+        return io.github.gabrielxyz404.gabiflix.ContinueRules.plan(type, id, st, v, w, today());
+    }
+
+    /** o cartão do item: linha do episódio, selo «Próximo episódio», barra */
+    static io.github.gabrielxyz404.gabiflix.ContinueRules.Card card(JSONObject item) {
+        return io.github.gabrielxyz404.gabiflix.ContinueRules.card(item.optString("type"), item.optJSONObject("state"), plan(item), "movie".equals(item.optString("type")) ? null : EPS.get(item.optString("_id")));
+    }
+
+    /**
+     * Lê (fora da thread da tela) as listas de episódios das séries que ainda não as têm, põe a conta em dia nas séries cujo episódio já acabou
+     * (passa ao seguinte) e chama done na thread da tela se algo mudou. Cada série pergunta uma só vez.
+     */
+    static void warmEpisodes(Context c, List<JSONObject> items, Runnable done) {
+        List<JSONObject> todo = new ArrayList<>();
+        for (JSONObject it : items) {
+            if ("movie".equals(it.optString("type"))) continue;
+            String id = it.optString("_id");
+            if (EPS.containsKey(id) || !EPS_ASKED.add(id)) continue;
+            todo.add(it);
+            if (todo.size() >= 24) break;
+        }
+        if (todo.isEmpty()) return;
+        Net.async(() -> {
+            boolean any = false;
+            for (JSONObject it : todo) {
+                String id = it.optString("_id");
+                try {
+                    JSONArray v = meta(it.optString("type", "series"), id).optJSONArray("videos");
+                    if (v != null && v.length() > 0) {
+                        EPS.put(id, v);
+                        any = true;
+                        io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = plan(it);
+                        if (p.advancedFrom != null) { heal(c, it, v); }
+                    }
+                } catch (Exception e) { EPS_ASKED.remove(id); /* sem rede: volta a tentar da próxima vez */ }
+            }
+            return any;
+        }, (any, e) -> { if (done != null && Boolean.TRUE.equals(any)) done.run(); });
+    }
+
+    /** (fora da thread da tela) a lista de episódios deste item, agora; falha em silêncio */
+    static void warmEpisodesNow(Context c, JSONObject it) {
+        String id = it.optString("_id");
+        try {
+            JSONArray v = meta(it.optString("type", "series"), id).optJSONArray("videos");
+            if (v != null && v.length() > 0) { EPS.put(id, v); if (plan(it).advancedFrom != null) heal(c, it, v); }
+        } catch (Exception ignored) {}
+    }
+
+    /** a conta ainda tem o episódio acabado como «onde parou»: marca-o visto e passa ao seguinte (ou tira a série da lista se não há seguinte) */
+    private static void heal(Context c, JSONObject item, JSONArray videos) throws Exception {
+        JSONObject meta = new JSONObject().put("id", item.optString("_id")).put("type", item.optString("type")).put("name", item.optString("name")).put("poster", item.optString("poster", ""));
+        JSONObject it = freshItem(c, meta);
+        JSONObject st = it.getJSONObject("state");
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = plan(it);
+        if (p.advancedFrom == null) return;   // entretanto outro aparelho já andou: não se mexe
+        String from = p.advancedFrom, next = io.github.gabrielxyz404.gabiflix.EpisodeFlow.nextEpisodeId(videos, from, today());
+        String w = st.isNull("watched") ? null : st.optString("watched", null);
+        String nw = io.github.gabrielxyz404.gabiflix.EpisodeFlow.markWatched(w, episodeIds(videos), from);
+        if (nw != null) st.put("watched", nw);
+        st.put("timesWatched", Math.max(1, st.optInt("timesWatched")));
+        if (next != null) { st.put("video_id", next).put("timeOffset", 1).put("duration", 0); }
+        else { st.put("video_id", from).put("timeOffset", 0); }
+        put(c, it);
+    }
+
+    private static final java.util.Set<String> CLEANED = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+
+    /** filmes presos na conta com o tempo já no fim: marcados como vistos e sem tempo (uma vez por filme e por processo; relê a conta primeiro) */
+    private static void cleanStuck(Context c, List<String> ids) {
+        List<String> todo = new ArrayList<>();
+        for (String id : ids) if (!id.isEmpty() && CLEANED.add(id)) todo.add(id);
+        if (todo.isEmpty()) return;
+        Net.async(() -> {
+            for (String id : todo) {
+                try {
+                    JSONObject mine = library(c, LibCache.ANY).get(id);
+                    if (mine == null || !"movie".equals(mine.optString("type"))) continue;
+                    JSONObject meta = new JSONObject().put("id", id).put("type", "movie").put("name", mine.optString("name")).put("poster", mine.optString("poster", ""));
+                    JSONObject it = freshItem(c, meta);
+                    JSONObject st = it.getJSONObject("state");
+                    if (!io.github.gabrielxyz404.gabiflix.ContinueRules.stuckMovie(st)) continue;   // entretanto voltou a abrir: fica
+                    st.put("flaggedWatched", 1).put("timeOffset", 0);
+                    st.put("timesWatched", Math.max(1, st.optInt("timesWatched")));
+                    put(c, it);
+                } catch (Exception e) { CLEANED.remove(id); }
+            }
+            return true;
+        }, (ok, e) -> {});
     }
 
     /** item da biblioteca já guardado (sem ir à internet; null se ainda não carregou) */
@@ -550,7 +673,7 @@ final class Stremio {
         boolean movie = "movie".equals(meta.optString("type"));
         if (!movie) {
             videos = meta.optJSONArray("videos");
-            if ((videos == null || videos.length() == 0) && (ended || (length > 0 && time > length * 0.92))) {
+            if ((videos == null || videos.length() == 0) && (ended || io.github.gabrielxyz404.gabiflix.ContinueRules.isFinished(time, length, false))) {
                 try { videos = meta(meta.optString("type", "series"), meta.optString("id")).optJSONArray("videos"); } catch (Exception ignored) {}
             }
         }
@@ -577,12 +700,17 @@ final class Stremio {
         long watched = Math.max(0, Math.min(time - before, length));
         st.put("timeWatched", st.optLong("timeWatched") + watched);
         st.put("overallTimeWatched", st.optLong("overallTimeWatched") + watched);
-        boolean finished = ended || (length > 0 && time > length * 0.92);
+        // acabado: o player diz que acabou (fim, ou o genérico final detetado), passou dos 92 %, ou faltam poucos minutos (ContinueRules.isFinished)
+        boolean finished = ended || io.github.gabrielxyz404.gabiflix.ContinueRules.isFinished(time, length, movie);
         if (!finished) st.put("timeOffset", time);
         else {
             st.put("timesWatched", st.optInt("timesWatched") + 1);
             if (movie) { st.put("flaggedWatched", 1); st.put("timeOffset", 0); }
-            else {
+            else if (!io.github.gabrielxyz404.gabiflix.EpisodeFlow.hasEpisode(videos, videoId)) {
+                // sem a lista de episódios (sem rede, ou a ficha não veio): não se sabe qual é o seguinte. O episódio fica acabado (tempo = duração) e o
+                // «Continuar a ver» passa ao seguinte, e põe a conta em dia, quando a lista chegar (ContinueRules.plan)
+                st.put("timeOffset", Math.max(time, length));
+            } else {
                 String next = io.github.gabrielxyz404.gabiflix.EpisodeFlow.nextEpisodeId(videos, videoId, today);
                 List<String> ids = episodeIds(videos);
                 String w = st.isNull("watched") ? null : st.optString("watched", null);
@@ -666,6 +794,39 @@ final class Stremio {
         } catch (Exception ex) { return null; }
     }
 
+    /** a fonte de all que é «a mesma» que cur (EpisodeFlow.matchNext); null se nenhuma serve */
+    static Source matchSame(Source cur, List<Source> all) {
+        if (cur == null || all == null || all.isEmpty()) return null;
+        io.github.gabrielxyz404.gabiflix.EpisodeFlow.Src c = io.github.gabrielxyz404.gabiflix.EpisodeFlow.srcOf(cur.addon, cur.name, cur.title, cur.url);
+        List<io.github.gabrielxyz404.gabiflix.EpisodeFlow.Src> cands = new ArrayList<>();
+        List<Source> back = new ArrayList<>();
+        for (Source s : new ArrayList<>(all)) {
+            if (s == null || s.url == null) continue;
+            cands.add(io.github.gabrielxyz404.gabiflix.EpisodeFlow.srcOf(s.addon, s.name, s.title, s.url));
+            back.add(s);
+        }
+        io.github.gabrielxyz404.gabiflix.EpisodeFlow.Src m = io.github.gabrielxyz404.gabiflix.EpisodeFlow.matchNext(c, cands);
+        return m == null ? null : back.get(cands.indexOf(m));
+    }
+
+    /** a fonte mais recente que se tocou noutro episódio desta série (para escolher a «igual» no episódio que vem); null se não há */
+    static Source latestSourceOfSeries(Context c, String seriesId, String exceptVideoId) {
+        try {
+            JSONObject all = new JSONObject(c.getSharedPreferences("gf-tv-src", Context.MODE_PRIVATE).getString("all", "{}"));
+            String best = null;
+            long bt = -1;
+            java.util.Iterator<String> it = all.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                if (!k.startsWith(seriesId + ":") || k.equals(exceptVideoId)) continue;
+                JSONObject e = all.optJSONObject(k);
+                if (e == null || e.optString("url").isEmpty()) continue;
+                if (e.optLong("t") > bt) { bt = e.optLong("t"); best = k; }
+            }
+            return best == null ? null : savedSource(c, best);
+        } catch (Exception ex) { return null; }
+    }
+
     static long resumeFor(Context c, String id, String videoId) {
         Map<String, JSONObject> l = LIB.peek();
         JSONObject it = l != null ? l.get(id) : null;
@@ -675,7 +836,7 @@ final class Stremio {
         if (videoId != null && !v.isEmpty() && !"null".equals(v) && !v.equals(videoId)) return 0;
         long off = st.optLong("timeOffset"), len = st.optLong("duration");
         if (off < MIN_RESUME_MS) return 0;   // 1 ms = "episódio seguinte, ainda não começou"
-        if (len > 0 && off > len * 0.95) return 0;
+        if (len > 0 && (off > len * 0.95 || io.github.gabrielxyz404.gabiflix.ContinueRules.isFinished(off, len, false))) return 0;   // já acabado: do início
         return off;
     }
 

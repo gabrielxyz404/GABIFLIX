@@ -149,7 +149,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         p.addView(fill, fl);
         TextView lab = Ui.text(c, "", 11, true, Ui.TEXT);
         TvHomeActivity.outfit(lab, 600);
-        lab.setMaxLines(1);
+        lab.setMaxLines(3);
         lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
         lab.setPadding(Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16));
         lab.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
@@ -291,29 +291,23 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         holder.name.setVisibility(View.VISIBLE);
     }
 
-    /** "Nome" nos filmes; "Nome  ·  T2 E5" nas séries (o episódio onde parou vem em state.video_id, no formato tt123:2:5) */
+    /** o cartão do Continuar a ver: nome, e por baixo «faltam X min» (filme) ou «T1 E2 · nome do episódio» (série), com «Próximo episódio» se o episódio ainda não começou */
     static String continueLabel(JSONObject m) {
         String n = m.optString("name", "");
-        JSONObject st = m.optJSONObject("state");
-        String vid = st != null ? st.optString("video_id", "") : "";
-        if (vid.isEmpty() || "null".equals(vid) || "other".equals(m.optString("type")) || "movie".equals(m.optString("type"))) return n;
-        int a = vid.indexOf(':'), b = a < 0 ? -1 : vid.indexOf(':', a + 1);
-        if (a < 0 || b < 0 || vid.indexOf(':', b + 1) >= 0 || !digits(vid, a + 1, b) || !digits(vid, b + 1, vid.length())) return n;
-        return n + "  ·  T" + vid.substring(a + 1, b) + " E" + vid.substring(b + 1);
-    }
-
-    private static boolean digits(String s, int from, int to) {
-        if (to <= from) return false;
-        for (int i = from; i < to; i++) if (s.charAt(i) < '0' || s.charAt(i) > '9') return false;
-        return true;
+        if ("other".equals(m.optString("type"))) return n;
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = Stremio.card(m);
+        StringBuilder b = new StringBuilder(n);
+        if (!k.line2.isEmpty()) b.append('\n').append(k.line2);
+        if (!k.badge.isEmpty()) b.append('\n').append(k.badge);
+        return b.toString();
     }
 
     @Override public int getItemCount() { return items.size(); }
 
     private void bindBar(H holder, JSONObject m) {
-        JSONObject st = progress ? m.optJSONObject("state") : null;
-        long off = st != null ? st.optLong("timeOffset") : 0, dur = st != null ? st.optLong("duration") : 0;
-        if (off > 0 && dur > 0) {
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = progress ? Stremio.card(m) : null;
+        long off = k != null ? k.pct : -1, dur = 100;
+        if (k != null && k.pct >= 0) {
             holder.bar.setVisibility(View.VISIBLE);
             holder.fill.setVisibility(View.VISIBLE);
             int full = wPx - Ui.dp(holder.poster.getContext(), 16);
@@ -327,7 +321,10 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     }
 
     /** abre a página do título; um item do Continuar assistindo leva o episódio onde parou */
-    static void open(Activity a, JSONObject m) {
+    static void open(Activity a, JSONObject m) { open(a, m, null); }
+
+    /** como open, mas com a janela de fontes deste episódio (ou filme) a abrir logo por cima da ficha (pick = código do vídeo) */
+    static void open(Activity a, JSONObject m, String pick) {
         try {
             JSONObject meta = new JSONObject();
             meta.put("id", keyOf(m));
@@ -338,6 +335,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             Intent i = new Intent(a, TvDetailActivity.class);
             i.putExtra("meta", meta.toString());
             if (a instanceof TvCatalogActivity) i.putExtra("service", ((TvCatalogActivity) a).serviceId());   // a ficha mostra "<SERVIÇO> APRESENTA" do serviço de onde se veio
+            if (pick != null) i.putExtra("pick", pick);
             a.startActivity(i);
         } catch (Exception ignored) {}
     }

@@ -159,6 +159,17 @@ final class PlayerFlow {
         credits = c;
     }
 
+    /**
+     * O genérico final já começou (capítulo de créditos, ou a cauda sem falas da legenda)? Quem fecha o player a meio do genérico, num filme ou num
+     * episódio, acabou de ver: o Continuar a ver não o guarda a meio (os genéricos de 8 a 12 min dos filmes de 2 h passam dos 8 % dos 92 %).
+     * Corre na thread da tela, a cada guardar do progresso (~5 s).
+     */
+    boolean creditsReached(long timeMs, long lenMs) {
+        if (destroyed || lenMs <= 0 || timeMs <= 0) return false;
+        try { refreshCredits(lenMs); } catch (Throwable t) { return false; }
+        return EpisodeFlow.creditsReached(timeMs, lenMs, credits);
+    }
+
     /** a cada ~0,5 s (thread da tela) */
     void tick(long timeMs, long lenMs, boolean paused) {
         if (!series || destroyed || switching || lenMs <= 0) return;

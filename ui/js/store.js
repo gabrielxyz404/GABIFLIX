@@ -75,24 +75,84 @@
     // ---------- consultas ----------
     S.item = function (id) { return S.lib ? S.lib[id] || null : null; };
     S.inLibrary = function (id) { var it = S.item(id); return !!it && !it.removed && !it.temp; };
-    // Continuar a ver: itens com tempo parado, do mais recente para o mais antigo
+    // ---------- Continuar a ver: o episódio certo, o cartão e a limpeza (regras em continuar.js, as mesmas da TV) ----------
+    var CT = FP.continuar, vcache = {}, vasked = {}, cleaned = {}, healed = {};
+    S.videosOf = function (id) { return vcache[id] || null; };
+    // a lista de episódios de uma série (uma ida à rede por série); avisa quem desenha quando chega
+    S.loadVideos = function (id, type) {
+        if (vcache[id]) return Promise.resolve(vcache[id]);
+        if (vasked[id]) return vasked[id];
+        vasked[id] = FP.addons.meta(type || 'series', id).then(function (m) {
+            if (m && m.videos && m.videos.length) { vcache[id] = m.videos; FP.emit('library'); return m.videos; }
+            delete vasked[id]; return null;
+        }, function () { delete vasked[id]; return null; });
+        return vasked[id];
+    };
+    // episódios vistos (já descodificados) de um item; null enquanto a lista não está descodificada (quem desenha repete quando chega: 'library')
+    function watchedMapOf(it, videos) {
+        var w = it.state && it.state.watched;
+        if (!w || w === 'null' || !videos) return null;
+        var c = wcache[w];
+        if (c && c !== 'pending') return c;
+        S.episodeWatched(it._id, '', videos);
+        return null;
+    }
+    S.plan = function (it, videos) {
+        videos = videos || vcache[it._id] || null;
+        return CT.plan(it.type, it._id, it.state, videos, watchedMapOf(it, videos), FP.today());
+    };
+    S.card = function (it) { return CT.card(it.type, it.state, S.plan(it), vcache[it._id] || null); };
+    // a conta ainda tem o episódio acabado como «onde parou»: marca-o visto e passa ao seguinte (relê a conta primeiro, não pisa outro aparelho)
+    function heal(it) {
+        var p = S.plan(it); if (!p.advancedFrom) return;
+        var key = it._id + '|' + p.advancedFrom; if (healed[key]) return; healed[key] = 1;
+        freshItem({ id: it._id, type: it.type, name: it.name, poster: it.poster }).then(function (rem) {
+            var v = vcache[it._id], q = S.plan(rem, v); if (!q.advancedFrom) return;
+            var from = q.advancedFrom, next = CT.nextEpisodeId(v, from, FP.today()), st = rem.state;
+            return markWatched(st.watched == null ? null : String(st.watched), episodeIds(v), from).then(function (nw) {
+                if (nw) st.watched = nw;
+                st.timesWatched = Math.max(1, st.timesWatched || 0);
+                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else { st.video_id = from; st.timeOffset = 0; }
+                return put(rem);
+            });
+        }).catch(function () { delete healed[key]; });
+    }
+    // filme preso na conta com o tempo já no fim: marcado como visto e sem tempo (relê a conta primeiro; uma vez por filme)
+    function cleanStuck(it) {
+        if (cleaned[it._id]) return; cleaned[it._id] = 1;
+        freshItem({ id: it._id, type: it.type, name: it.name, poster: it.poster }).then(function (rem) {
+            var st = rem.state; if (!CT.stuckMovie(st)) return;   // entretanto voltou a abrir: fica
+            st.flaggedWatched = 1; st.timeOffset = 0; st.timesWatched = Math.max(1, st.timesWatched || 0);
+            return put(rem);
+        }).catch(function () { delete cleaned[it._id]; });
+    }
+    // Continuar a ver: itens com tempo parado, do mais recente para o mais antigo. Um filme que já cumpre a regra de acabado não aparece (e fica visto na conta);
+    // numa série cujo episódio já acabou o cartão passa ao seguinte, e sem seguinte a série sai.
     S.continueItems = function () {
-        var out = [];
+        var out = [], stuck = [], heals = [], need = [];
         Object.keys(S.lib || {}).forEach(function (k) {
             var it = S.lib[k], st = it.state;
             if (!st || it.type === 'other' || !visible(it) || !(st.timeOffset > 0)) return;
+            if (it.type === 'movie') { if (CT.stuckMovie(st)) { stuck.push(it); return; } }
+            else if (vcache[it._id]) { var p = S.plan(it); if (p.advancedFrom) heals.push(it); if (p.kind === 'NONE') return; }
+            else need.push(it);
             out.push(it);
         });
         out.sort(function (a, b) { return String(b.state.lastWatched || '').localeCompare(String(a.state.lastWatched || '')); });
+        if (stuck.length || heals.length || need.length) setTimeout(function () {
+            stuck.forEach(cleanStuck); heals.forEach(heal);
+            need.slice(0, 24).forEach(function (it) { S.loadVideos(it._id, it.type); });
+        }, 0);
         return out;
     };
     S.progressPct = function (it) { var st = it.state || {}; return st.duration > 0 && st.timeOffset > 0 ? Math.min(100, Math.max(0, st.timeOffset / st.duration * 100)) : 0; };
-    // onde parou (ms) neste vídeo, segundo a biblioteca (a mesma regra do app atual)
+    // onde parou (ms) neste vídeo, segundo a biblioteca (menos de 5 s = ainda não começou; já acabado = do início)
     S.resumeFor = function (id, videoId) {
         var it = S.item(id), st = it && it.state;
         if (!st || !(st.timeOffset > 0)) return 0;
         if (st.video_id && videoId && st.video_id !== videoId) return 0;
-        if (st.duration > 0 && st.timeOffset > st.duration * 0.95) return 0;
+        if (st.timeOffset < CT.MIN_RESUME_MS) return 0;
+        if (CT.isFinished(st.timeOffset, st.duration, it.type === 'movie')) return 0;
         return st.timeOffset;
     };
     S.resumeVideo = function (id) { var it = S.item(id), v = it && it.state && it.state.video_id; return v && v !== 'null' ? v : null; };
@@ -153,6 +213,15 @@
         FP.ls.setJSON('fp.src', all);
     };
     S.savedSource = function (videoId) { var e = FP.ls.getJSON('fp.src', {})[videoId]; return e && e.url ? e : null; };
+    // a fonte mais recente que se tocou noutro episódio desta série (para escolher a «igual» no episódio que vem); null se não há
+    S.latestSourceOfSeries = function (seriesId, exceptVideoId) {
+        var all = FP.ls.getJSON('fp.src', {}), best = null;
+        Object.keys(all).forEach(function (k) {
+            if (k.indexOf(seriesId + ':') !== 0 || k === exceptVideoId || !all[k] || !all[k].url) return;
+            if (!best || (all[k].t || 0) > (all[best].t || 0)) best = k;
+        });
+        return best ? all[best] : null;
+    };
 
     // ---------- gravar na biblioteca ----------
     function newItem(meta) {
@@ -271,13 +340,18 @@
         st.lastWatched = now; st.video_id = videoId; st.duration = length;
         var watched = Math.max(0, Math.min(time - before, length));
         st.timeWatched = (st.timeWatched || 0) + watched; st.overallTimeWatched = (st.overallTimeWatched || 0) + watched;
-        var finished = ended || (length > 0 && time > length * 0.92);
+        // acabado: o player diz que acabou (fim, ou o genérico final detetado), passou dos 92 %, ou faltam poucos minutos (continuar.js: isFinished)
+        var finished = ended || CT.isFinished(time, length, movie);
         var after = Promise.resolve();
         if (!finished) st.timeOffset = time;
         else {
             st.timesWatched = (st.timesWatched || 0) + 1;
             if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; }
-            else {
+            else if (!CT.hasEpisode(videos, videoId)) {
+                // sem a lista de episódios (sem rede): não se sabe o seguinte. O episódio fica acabado (tempo = duração) e o Continuar a ver passa ao seguinte,
+                // e põe a conta em dia, quando a lista chegar
+                st.timeOffset = Math.max(time, length);
+            } else {
                 var next = nextEpisodeId(videos, videoId, today), ids = episodeIds(videos);
                 after = markWatched(st.watched == null ? null : String(st.watched), ids, videoId).then(function (nw) { if (nw) st.watched = nw; });
                 if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else st.timeOffset = 0;
@@ -292,7 +366,7 @@
         if (!api.signedIn()) return Promise.resolve();
         return freshItem(meta).then(function (it) {
             var movie = meta.type === 'movie', vp = movie ? Promise.resolve(null) : Promise.resolve(meta.videos && meta.videos.length ? meta.videos : null).then(function (v) {
-                if (v || !(ended || (length > 0 && time > length * 0.92))) return v;
+                if (v || !(ended || CT.isFinished(time, length, false))) return v;
                 return FP.addons.meta(meta.type || 'series', meta.id).then(function (m) { return m.videos; }, function () { return null; });
             });
             return vp.then(function (videos) { return S.applyProgress(it, meta, videos, videoId, time, length, ended, iso(), FP.today()); }).then(function () { return put(it); });

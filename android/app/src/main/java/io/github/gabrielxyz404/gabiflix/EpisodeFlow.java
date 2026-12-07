@@ -83,13 +83,38 @@ public final class EpisodeFlow {
         return null;
     }
 
+    /** o código está na lista de episódios? */
+    public static boolean hasEpisode(JSONArray videos, String id) {
+        if (videos == null || id == null) return false;
+        for (int i = 0; i < videos.length(); i++) { JSONObject v = videos.optJSONObject(i); if (v != null && id.equals(v.optString("id"))) return true; }
+        return false;
+    }
+
+    /** os códigos dos episódios na ordem de ver (temporada, episódio); as "Especiais" (temporada 0) só entram com includeSpecials; os que ainda não estrearam (today = "yyyy-MM-dd") ficam de fora */
+    public static List<String> orderedIds(JSONArray videos, boolean includeSpecials, String today) {
+        List<int[]> order = new ArrayList<>();
+        if (videos != null) for (int i = 0; i < videos.length(); i++) {
+            JSONObject v = videos.optJSONObject(i);
+            if (v == null || v.optString("id").isEmpty()) continue;
+            int s = v.optInt("season", -1), e = v.optInt("episode", v.optInt("number", -1));
+            if (s < 0 || e < 0 || (s == 0 && !includeSpecials)) continue;
+            String rel = v.optString("released", v.optString("firstAired", ""));
+            if (today != null && rel.length() >= 10 && rel.substring(0, 10).compareTo(today) > 0) continue;
+            order.add(new int[]{s, e, i});
+        }
+        java.util.Collections.sort(order, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        List<String> out = new ArrayList<>();
+        for (int[] o : order) out.add(videos.optJSONObject(o[2]).optString("id"));
+        return out;
+    }
+
     // ---------- créditos ----------
 
     private static final Pattern CREDITS_NAME = Pattern.compile("(?i)(^|[^a-z])(credits?|end ?credits?|ending|outro|cr[eé]ditos?|encerramento|closing)([^a-z]|$)|^\\s*end\\s*$");
 
-    static final class CreditsAt {
-        final long ms;
-        final String how;   // "capítulo", "legenda", "fim"
+    public static final class CreditsAt {
+        public final long ms;
+        public final String how;   // "capítulo", "legenda", "fim"
         CreditsAt(long ms, String how) { this.ms = ms; this.how = how; }
     }
 
@@ -98,7 +123,7 @@ public final class EpisodeFlow {
      * (último diálogo + 4 s, quando depois dele sobra entre 45 s e 8 min); senão os últimos 30 s (2% da duração nos episódios longos, até 90 s).
      * chNames/chStartsMs podem ser null; lastCueEndMs <= 0 = sem legenda lida.
      */
-    static CreditsAt creditsStart(long lenMs, String[] chNames, long[] chStartsMs, long lastCueEndMs) {
+    public static CreditsAt creditsStart(long lenMs, String[] chNames, long[] chStartsMs, long lastCueEndMs) {
         if (chNames != null && chStartsMs != null) {
             int n = Math.min(chNames.length, chStartsMs.length);
             for (int i = 0; i < n; i++) {
@@ -113,6 +138,14 @@ public final class EpisodeFlow {
         }
         long win = Math.max(30_000, Math.min(90_000, lenMs / 50));
         return new CreditsAt(lenMs - win, "fim");
+    }
+
+    /**
+     * O genérico final já começou? (para o Continuar a ver: quem fecha o player a meio do genérico acabou o filme ou o episódio, mesmo antes dos 92 %.)
+     * Só conta em vídeos com pelo menos 4 min, como o cartão do próximo episódio.
+     */
+    public static boolean creditsReached(long timeMs, long lenMs, CreditsAt c) {
+        return c != null && lenMs >= 4 * 60_000L && timeMs >= c.ms && timeMs <= lenMs + 2000;
     }
 
     // ---------- o cartão "Próximo episódio em 10 s" ----------
@@ -140,10 +173,22 @@ public final class EpisodeFlow {
     // ---------- fontes ----------
 
     /** uma fonte (um "stream" do addon) já lida */
-    static final class Src {
-        String addon = "", name = "", title = "", url = "", filename = "";
-        long size;   // bytes; 0 = não se sabe
-        boolean torrent;
+    public static final class Src {
+        public String addon = "", name = "", title = "", url = "", filename = "";
+        public long size;   // bytes; 0 = não se sabe
+        public boolean torrent;
+    }
+
+    /** uma fonte já lida (nome, título e link) a partir do que a app guarda de uma fonte tocada; o nome do arquivo e o tamanho saem do título, como no player */
+    public static Src srcOf(String addon, String name, String title, String url) {
+        Src r = new Src();
+        r.addon = addon == null ? "" : addon;
+        r.name = name == null ? "" : name.replace('\n', ' ').trim();
+        r.title = title == null ? "" : title.trim();
+        r.url = url == null ? "" : url;
+        r.filename = r.title.split("\n")[0].trim();
+        r.size = sizeFromText(r.title);
+        return r;
     }
 
     static Src srcFrom(JSONObject s, String addon) {
@@ -238,7 +283,7 @@ public final class EpisodeFlow {
      * A fonte do próximo episódio que "é a mesma" (mesmo addon, mesma qualidade, grupo e tamanho parecidos). null = nenhuma serve: abre-se a janela
      * normal de fontes para a pessoa escolher. Nota mínima 60: o addon igual (20) + grupo igual (40), ou addon + fonte + codec + tamanho...
      */
-    static Src matchNext(Src cur, List<Src> cands) {
+    public static Src matchNext(Src cur, List<Src> cands) {
         Src best = null;
         int bs = -1;
         for (Src c : cands) {
@@ -348,6 +393,18 @@ public final class EpisodeFlow {
             int last = videoIds.size() - 1;
             return videoIds.get(last) + ":" + (last + 1) + ":" + base64Encode(deflate(bits));
         } catch (Exception e) { return serialized; }
+    }
+
+    /** os ids dos episódios marcados como vistos neste texto (vazio se não se lê sem dúvida); videoIds = ids dos episódios na ordem do Stremio */
+    public static java.util.Set<String> watchedSet(String serialized, List<String> videoIds) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        if (serialized == null || serialized.isEmpty() || "null".equals(serialized) || videoIds == null) return out;
+        try {
+            int c2 = serialized.lastIndexOf(':');
+            byte[] b = inflate(base64Decode(serialized.substring(c2 + 1)));
+            for (int i = 0; i < videoIds.size(); i++) if (i / 8 < b.length && (b[i / 8] & (1 << (i % 8))) != 0) out.add(videoIds.get(i));
+        } catch (Exception e) { /* ilegível: ninguém visto */ }
+        return out;
     }
 
     /** o episódio está marcado como visto neste texto? (para os testes) */
