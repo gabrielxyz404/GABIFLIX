@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
         if (duplicateLauncher(this)) { CrashReporter.crumb("MainActivity: ícone tocado com o app já aberto: não abre outra página inicial"); finish(); return; }
         android.util.Log.i("GFUpdate", "MainActivity.onCreate recriada=" + (savedInstanceState != null));
         CrashReporter.testHook(this);
+        // só nos testes: aponta o AppUpdate para a release de mentira (também na TV, onde esta tela passa logo para a TvHomeActivity no mesmo processo)
+        AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
         // na TV abre o app nativo da TV (o celular não muda nada)
         if (isTv(this)) {
             startActivity(new android.content.Intent(this, io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity.class));
@@ -75,7 +77,6 @@ public class MainActivity extends Activity {
         buildErrorView();
 
         // procura versão nova do app em segundo plano (no máximo de 6 em 6 horas); só aqui, nunca no player nem na TV
-        AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
         if (savedInstanceState == null) AppUpdate.checkAuto(this, () -> resumed && focused);
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);

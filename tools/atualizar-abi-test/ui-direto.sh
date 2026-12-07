@@ -9,6 +9,7 @@ APK=$1; ROT=$2; EXTRA=$3; PORTA=${4:-8000}; N=${5:-3}
 OUT=shots/ui-$ROT; mkdir -p $OUT
 LOG=${LOG:-servidor.log}; [ "$PORTA" != 8000 ] && LOG=servidor-$PORTA.log
 RES=$OUT/resultado.txt; : > $RES
+adb uninstall $PKG >/dev/null 2>&1   # o teste de atualização deixou a versão 999: sem isto o -r daria "downgrade"
 adb install -r "$APK" || { echo "instalar NAO" >> $RES; exit 0; }
 adb shell wm size 1080x2400; adb shell wm density 420
 adb shell settings put global hide_error_dialogs 1
