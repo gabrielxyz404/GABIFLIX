@@ -1,0 +1,169 @@
+aparelho: sdk_gphone_x86 api 30
+== post (antes de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+12-07 11:05:57.235  5043  5068 I GFCrash : corpo de TESTE:
+12-07 11:05:57.235  5043  5068 I GFCrash : FramePlay 1.0 (build 1) | TESTE | processo main
+12-07 11:05:57.235  5043  5068 I GFCrash : Aparelho: Google sdk_gphone_x86 | Android 11 (API 30) | RAM 1981 MB, livre 902 MB | tv=false
+12-07 11:05:57.235  5043  5068 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:05:57.235  5043  5068 I GFCrash : Envio de teste do relatório de erros (sem dados pessoais).
+12-07 11:05:58.261  5043  5068 I GFCrash : POST TESTE parte 1/1 (265 bytes) -> HTTP 200
+12-07 11:05:58.262  5043  5068 I GFCrash : teste post: ENVIADO (HTTP 2xx) HTTP 200
+== java (antes de relançar)
+--------- beginning of main
+--------- beginning of kernel
+--------- beginning of system
+--------- beginning of crash
+== java (depois de relançar)
+--------- beginning of main
+--------- beginning of kernel
+--------- beginning of system
+--------- beginning of crash
+12-07 11:06:22.596  5996  6016 I GFCrash : corpo de CRASH_JAVA:
+12-07 11:06:22.596  5996  6016 I GFCrash : FramePlay 1.0 (build 1) | CRASH_JAVA | processo main
+12-07 11:06:22.596  5996  6016 I GFCrash : Aparelho: Google sdk_gphone_x86 | Android 11 (API 30) | RAM 1981 MB, livre 957 MB | tv=false
+12-07 11:06:22.596  5996  6016 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:06:22.596  5996  6016 I GFCrash : Thread: main
+12-07 11:06:22.596  5996  6016 I GFCrash : Exceção: java.lang.IllegalStateException: queda de teste (Java)
+12-07 11:06:22.596  5996  6016 I GFCrash : 
+12-07 11:06:22.596  5996  6016 I GFCrash : Rasto:
+12-07 11:06:22.596  5996  6016 I GFCrash : java.lang.IllegalStateException: queda de teste (Java)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at io.github.gabrielxyz404.gabiflix.CrashReporter.lambda$testHook$9(CrashReporter.java:405)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at io.github.gabrielxyz404.gabiflix.CrashReporter$$<token>.run(D8$$SyntheticClass:0)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at android.os.Handler.handleCallback(Handler.java:938)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at android.os.Looper.loop(Looper.java:223)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at java.lang.reflect.Method.invoke(Native Method)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-07 11:06:22.596  5996  6016 I GFCrash : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-07 11:06:22.596  5996  6016 I GFCrash : 
+12-07 11:06:22.596  5996  6016 I GFCrash : 
+12-07 11:06:22.596  5996  6016 I GFCrash : Migalhas:
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:10.721 processo main iniciado, versão 1.0 (build 1), pid 5854
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:10.771 MainActivity criada intent=268435456
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:10.772 teste do relatório: java
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:11.036 MainActivity: WebView sem WebMessageListener; ponte antiga
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:11.078 MainActivity iniciada
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:11.078 MainActivity retomada
+12-07 11:06:22.596  5996  6016 I GFCrash : 11:06:12.282 EXCEÇÃO NÃO TRATADA em main
+12-07 11:06:23.258  5996  6016 I GFCrash : POST CRASH_JAVA parte 1/1 (1307 bytes) -> HTTP 200
+12-07 11:06:23.264  5996  6016 I GFCrash : corpo de CRASH:
+12-07 11:06:23.264  5996  6016 I GFCrash : FramePlay 1.0 (build 1) | CRASH | processo io.github.gabrielxyz404.gabiflix
+12-07 11:06:23.264  5996  6016 I GFCrash : Aparelho: Google sdk_gphone_x86 | Android 11 (API 30) | RAM 1981 MB, livre 1033 MB | tv=false
+12-07 11:06:23.264  5996  6016 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:06:23.264  5996  6016 I GFCrash : Código: 4  estado: 0  importância: 100 (FOREGROUND)  player vivo: não  processo principal: sim
+12-07 11:06:23.264  5996  6016 I GFCrash : Hora da morte: 2026-12-07 11:06:12
+12-07 11:06:23.264  5996  6016 I GFCrash : Descrição: crash
+12-07 11:06:23.264  5996  6016 I GFCrash : PSS: 0 kB  RSS: 0 kB
+12-07 11:06:23.264  5996  6016 I GFCrash : 
+12-07 11:06:23.264  5996  6016 I GFCrash : Migalhas do processo main antes da morte:
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:10.721 processo main iniciado, versão 1.0 (build 1), pid 5854
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:10.771 MainActivity criada intent=268435456
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:10.772 teste do relatório: java
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:11.036 MainActivity: WebView sem WebMessageListener; ponte antiga
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:11.078 MainActivity iniciada
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:11.078 MainActivity retomada
+12-07 11:06:23.264  5996  6016 I GFCrash : 11:06:12.282 EXCEÇÃO NÃO TRATADA em main
+12-07 11:06:23.914  5996  6016 I GFCrash : POST CRASH parte 1/1 (794 bytes) -> HTTP 200
+12-07 11:06:12.273  5854  5854 E AndroidRuntime: FATAL EXCEPTION: main
+== native (antes de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+--------- beginning of crash
+== native (depois de relançar)
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+--------- beginning of crash
+12-07 11:06:49.113  6384  6404 I GFCrash : corpo de CRASH_NATIVE:
+12-07 11:06:49.113  6384  6404 I GFCrash : FramePlay 1.0 (build 1) | CRASH_NATIVE | processo io.github.gabrielxyz404.gabiflix
+12-07 11:06:49.113  6384  6404 I GFCrash : Aparelho: Google sdk_gphone_x86 | Android 11 (API 30) | RAM 1981 MB, livre 1080 MB | tv=false
+12-07 11:06:49.113  6384  6404 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:06:49.113  6384  6404 I GFCrash : Código: 5  estado: 6  importância: 100 (FOREGROUND)  player vivo: não  processo principal: sim
+12-07 11:06:49.113  6384  6404 I GFCrash : Hora da morte: 2026-12-07 11:06:38
+12-07 11:06:49.113  6384  6404 I GFCrash : Descrição: crash
+12-07 11:06:49.113  6384  6404 I GFCrash : PSS: 0 kB  RSS: 0 kB
+12-07 11:06:49.113  6384  6404 I GFCrash : 
+12-07 11:06:49.113  6384  6404 I GFCrash : Registo de queda do sistema (logcat, filtrado):
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.516 F/libc    ( 6261): Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 6261 (xyz404.gabiflix), pid 6261 (xyz404.gabiflix)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.547 F/DEBUG   ( 6358): pid: 6261, tid: 6261, name: xyz404.gabiflix  >>> io.github.gabrielxyz404.gabiflix <<<
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.547 F/DEBUG   ( 6358): signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358): backtrace:
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #00 pc 00000b89  [vdso] (__kernel_vsyscall+9)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #01 pc 000ccbc7  /apex/com.android.runtime/lib/bionic/libc.so (kill+23)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #02 pc 00127095  /system/lib/libandroid_runtime.so (android_os_Process_sendSignal(_JNIEnv*, _jobject*, int, int)+69)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #03 pc 00223912  /system/framework/x86/boot-framework.oat (art_jni_trampoline+162)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #04 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #05 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #06 pc 00386881  /apex/com.android.art/lib/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+385)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #07 pc 0037abbe  /apex/com.android.art/lib/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1070)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #08 pc 007a6b8d  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+637)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #09 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #10 pc 0020b926  /data/app/~~<token>==/io.github.gabrielxyz404.gabiflix-LKVadXzlHDO_Ec-dtUdEug==/oat/x86/base.vdex (io.github.gabrielxyz404.gabiflix.CrashReporter.lambda$testHook$10+10)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #11 pc 007a6ebe  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+1454)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #12 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #13 pc 00208aa8  /data/app/~~<token>==/io.github.gabrielxyz404.gabiflix-LKVadXzlHDO_Ec-dtUdEug==/oat/x86/base.vdex (io.github.gabrielxyz404.gabiflix.CrashReporter$$<token>.run)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #14 pc 0036fc82  /apex/com.android.art/lib/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.llvm.10914192770458939989)+370)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #15 pc 00379c80  /apex/com.android.art/lib/libart.so (art::interpreter::EnterInterpreterFromEntryPoint(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*)+176)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #16 pc 0078d185  /apex/com.android.art/lib/libart.so (artQuickToInterpreterBridge+1061)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #17 pc 0014238d  /apex/com.android.art/lib/libart.so (art_quick_to_interpreter_bridge+77)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #18 pc 0063352d  /system/framework/x86/boot-framework.oat (android.os.Handler.dispatchMessage+77)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #19 pc 00636949  /system/framework/x86/boot-framework.oat (android.os.Looper.loop+1609)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #20 pc 0040581a  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.main+746)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #21 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #22 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #23 pc 00631e68  /apex/com.android.art/lib/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)+1464)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #24 pc 0058a500  /apex/com.android.art/lib/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+80)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #25 pc 0008a778  /apex/com.android.art/javalib/x86/boot.oat (art_jni_trampoline+168)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #26 pc 0088ac49  /system/framework/x86/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #27 pc 00893656  /system/framework/x86/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2102)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.693 F/DEBUG   ( 6358):       #28 pc 0013bc72  /apex/com.android.art/lib/libart.so 
+12-07 11:06:49.113  6384  6404 I GFCrash : …(cortado)
+12-07 11:06:49.113  6384  6404 I GFCrash : 
+12-07 11:06:49.113  6384  6404 I GFCrash : Migalhas do processo main antes da morte:
+12-07 11:06:49.113  6384  6404 I GFCrash : 11:06:36.993 processo main iniciado, versão 1.0 (build 1), pid 6261
+12-07 11:06:49.113  6384  6404 I GFCrash : 11:06:37.000 MainActivity criada intent=268435456
+12-07 11:06:49.113  6384  6404 I GFCrash : 11:06:37.001 teste do relatório: native
+12-07 11:06:49.113  6384  6404 I GFCrash : 11:06:37.150 MainActivity: WebView sem WebMessageListener; ponte antiga
+12-07 11:06:49.113  6384  6404 I GFCrash : 11:06:37.166 MainActivity iniciada
+12-07 11:06:49.113  6384  6404 I GFCrash : 11:06:37.167 MainActivity retomada
+12-07 11:06:49.779  6384  6404 I GFCrash : POST CRASH_NATIVE parte 1/2 (3600 bytes) -> HTTP 200
+12-07 11:06:50.431  6384  6404 I GFCrash : POST CRASH_NATIVE parte 2/2 (2294 bytes) -> HTTP 200
+12-07 11:06:38.516  6261  6261 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 6261 (xyz404.gabiflix), pid 6261 (xyz404.gabiflix)
+12-07 11:06:49.113  6384  6404 I GFCrash : 12-07 11:06:38.516 F/libc    ( 6261): Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 6261 (xyz404.gabiflix), pid 6261 (xyz404.gabiflix)
+== evento (antes de relançar)
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+12-07 11:07:03.462  6711  6734 I GFCrash : corpo de TESTE_EVENTO:
+12-07 11:07:03.462  6711  6734 I GFCrash : FramePlay 1.0 (build 1) | TESTE_EVENTO | processo main
+12-07 11:07:03.462  6711  6734 I GFCrash : Aparelho: Google sdk_gphone_x86 | Android 11 (API 30) | RAM 1981 MB, livre 1130 MB | tv=false
+12-07 11:07:03.462  6711  6734 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:07:03.462  6711  6734 I GFCrash : evento de teste
+12-07 11:07:03.462  6711  6734 I GFCrash : 
+12-07 11:07:03.462  6711  6734 I GFCrash : Migalhas:
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.376 processo main iniciado, versão 1.0 (build 1), pid 6711
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.380 MainActivity criada intent=268435456
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.381 teste do relatório: event
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.381 EVENTO TESTE_EVENTO: evento de teste
+12-07 11:07:04.267  6711  6734 I GFCrash : POST TESTE_EVENTO parte 1/1 (449 bytes) -> HTTP 200
+== evento (depois de relançar)
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+12-07 11:07:03.462  6711  6734 I GFCrash : corpo de TESTE_EVENTO:
+12-07 11:07:03.462  6711  6734 I GFCrash : FramePlay 1.0 (build 1) | TESTE_EVENTO | processo main
+12-07 11:07:03.462  6711  6734 I GFCrash : Aparelho: Google sdk_gphone_x86 | Android 11 (API 30) | RAM 1981 MB, livre 1130 MB | tv=false
+12-07 11:07:03.462  6711  6734 I GFCrash : ABI: [x86, armeabi-v7a, armeabi] (64 bits: []) processo=32 bits
+12-07 11:07:03.462  6711  6734 I GFCrash : evento de teste
+12-07 11:07:03.462  6711  6734 I GFCrash : 
+12-07 11:07:03.462  6711  6734 I GFCrash : Migalhas:
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.376 processo main iniciado, versão 1.0 (build 1), pid 6711
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.380 MainActivity criada intent=268435456
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.381 teste do relatório: event
+12-07 11:07:03.462  6711  6734 I GFCrash : 11:07:03.381 EVENTO TESTE_EVENTO: evento de teste
+12-07 11:07:04.267  6711  6734 I GFCrash : POST TESTE_EVENTO parte 1/1 (449 bytes) -> HTTP 200
+envios HTTP 2xx: 8
