@@ -1,0 +1,69 @@
+name: Addons Painel - provas e medições, sem publicar
+
+# Página de Addons (opção 3 "Painel"): ui/js/v-addons.js + ui/css/addons.css.
+# - addons_painel.py (Chromium e WebKit; telemóvel 412, Mac 1280 e 1440): contadores, Testar (a responder, lento, sem resposta), ordenar, remover com confirmação,
+#   voltar a adicionar, adicionar por endereço (válido e inválido), configurar, sem Partilhar, sem endereços no ecrã, CLS 0 e consola sem erros. Conta e addons de mentira.
+# - addons_painel_medir.py (Chromium, CPU 4x): antes (main) x depois.
+# Só corre em push para addons-painel-run-**. Nunca publica nada; resultados no branch addons-painel-out-<rótulo>-<motor>.
+on:
+  push:
+    branches: ['addons-painel-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o ramo (8099) e a main (8098)
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          git worktree add --detach /tmp/principal origin/main
+          (cd /tmp/principal && nohup python3 -m http.server 8098 >/tmp/srv-principal.log 2>&1 &)
+          sleep 2; for p in 8099 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: Sintaxe do JS da UI e versões do índice
+        run: |
+          for f in ui/js/*.js; do node --check "$f" || exit 1; done
+          python3 tools/ui-versao.py --check
+      - name: Provas da página de Addons
+        id: provas
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/provas
+          SHOTS: /tmp/out/capturas
+          BASE: http://localhost:8099
+        run: set -o pipefail; mkdir -p /tmp/out/provas /tmp/out/capturas; cd tools/ui-propria-test && python3 addons_painel.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/addons-painel.log
+      - name: Antes x depois (telemóvel a CPU 4x)
+        if: matrix.motor == 'chromium'
+        id: medir
+        continue-on-error: true
+        env:
+          ENGINE: chromium
+          OUT: /tmp/out/medir
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/medir; cd tools/ui-propria-test && python3 addons_painel_medir.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/addons-painel-medir.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/*.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:addons-painel-out-${{ github.ref_name }}-${{ matrix.motor }}
+      - name: Resultado
+        if: steps.provas.outcome == 'failure'
+        run: exit 1
