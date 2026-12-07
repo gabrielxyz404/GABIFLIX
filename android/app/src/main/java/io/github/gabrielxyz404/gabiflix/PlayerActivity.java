@@ -1075,6 +1075,7 @@ public class PlayerActivity extends Activity {
                                     glog("teste: outra app pediu o foco: " + audioMgr.requestAudioFocus(testFocusReq));
                                 }
                             }
+                            else if (cmd.equals("taps")) runTapsProbe(val);   // só nos testes: N toques em «avançar» e o tempo até aparecer o quadro novo
                             else if (cmd.equals("estado")) {   // só nos testes: uma linha com o que está na tela (o teste de estresse confere cada ação por ela)
                                 glog("ESTADO tempo=" + player.getTime() + " tocando=" + player.isPlaying() + " fim=" + ended + " spu=" + player.getSpuTrack() + " audio=" + player.getAudioTrack()
                                     + " legenda=" + (subOverlay != null && subOverlay.getVisibility() == View.VISIBLE ? "visivel" : "nada") + " tela=" + SCALE_NAMES[scaleIndex]
@@ -1866,7 +1867,7 @@ public class PlayerActivity extends Activity {
                 long len = player == null ? 0 : player.getLength();
                 if (frac >= 0 && len > 0) {
                     seekHoldUntil = SystemClock.uptimeMillis() + 800;
-                    long from = player.getTime(); player.setTime((long) (len * (double) frac));
+                    long from = player.getTime(); userSetTime((long) (len * (double) frac));
                     glog("seek pela barra: " + from + " -> " + (long) (len * (double) frac) + " ms, faixa " + player.getSpuTrack() + ", atraso " + subDelayMs);
                 }
                 scheduleHide();
@@ -2060,7 +2061,7 @@ public class PlayerActivity extends Activity {
     private final Runnable commitSeek = () -> {
         if (pendingSeek < 0 || player == null) return;
         seekHoldUntil = SystemClock.uptimeMillis() + 800;
-        player.setTime(pendingSeek);
+        userSetTime(pendingSeek);
         pendingSeek = -1;
         userSeeking = false;
         seek.setScrub(false, 0f, null);
@@ -2106,11 +2107,63 @@ public class PlayerActivity extends Activity {
         lastSkipTarget = t;
         seekHoldUntil = SystemClock.uptimeMillis() + 800;
         final long from = player.getTime();
-        player.setTime(t);
+        userSetTime(t);
         glog("seek: " + from + " -> " + t + " ms, faixa de legenda " + player.getSpuTrack() + ", atraso " + subDelayMs + " ms");
         ui.postDelayed(() -> { if (player != null) glog("seek: 2 s depois: posição " + player.getTime() + " ms, faixa de legenda " + player.getSpuTrack() + ", atraso " + subDelayMs + " ms, tocando=" + player.isPlaying()); }, 2000);
         if (len > 0) { seek.setProgress(t / (float) len); timeLabel.setText(format(t)); }
         if (showControls) setControlsVisible(true);
+    }
+
+    // ---------- só nos testes: medição do tempo entre o toque em «avançar/recuar» e o quadro novo ----------
+    /** saltos pedidos ao libVLC pelo utilizador (toque, tecla, barra): a sonda conta quantos cada toque gerou */
+    private int userSeekCount = 0;
+
+    private void userSetTime(long ms) {
+        userSeekCount++;
+        player.setTime(ms);
+    }
+
+    /** quadros mostrados pelo libVLC desde o início da mídia (-1 se não der) */
+    private long displayedPictures() {
+        IMedia sm = null;
+        try {
+            sm = player.getMedia();
+            Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
+            return st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue();
+        } catch (Throwable t) { return -1; }
+        finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
+    }
+
+    /** val = "delta_ms,toques,intervalo_ms": faz os toques como o botão (skip) e regista "MEDIDA ..." com os tempos desde o 1.º toque */
+    private void runTapsProbe(String val) {
+        final String[] a = val.split(",");
+        final long d = Long.parseLong(a[0].trim());
+        final int n = a.length > 1 ? Integer.parseInt(a[1].trim()) : 1;
+        final long gap = a.length > 2 ? Long.parseLong(a[2].trim()) : 100;
+        final long from = player.getTime(), len = player.getLength();
+        final long goal = Math.max(0, Math.min(len > 0 ? len - 1000 : Long.MAX_VALUE, from + d * n));
+        final long t0 = SystemClock.uptimeMillis();
+        final int seeks0 = userSeekCount;
+        final long[] mark = {-1, -1, -1, -1};   // visual, posição, quadro, picturas ao chegar
+        glog("MEDIDA inicio toques=" + n + " delta=" + d + " de=" + from + " alvo=" + goal + " intervalo=" + gap);
+        for (int i = 0; i < n; i++) {
+            if (i == 0) skip(d, false); else ui.postDelayed(() -> { if (player != null) skip(d, false); }, i * gap);
+        }
+        final String want = format(goal);
+        ui.post(new Runnable() { @Override public void run() {
+            if (player == null) return;
+            long now = SystemClock.uptimeMillis() - t0;
+            if (mark[0] < 0 && now >= (n - 1) * gap && timeLabel.getText().toString().equals(want)) mark[0] = now;
+            long tt = player.getTime();
+            if (mark[1] < 0 && now >= (n - 1) * gap && tt != from && Math.abs(tt - goal) < Math.abs(tt - from)) { mark[1] = now; mark[3] = displayedPictures(); }
+            if (mark[1] >= 0 && mark[2] < 0 && displayedPictures() > mark[3]) mark[2] = now;
+            if (mark[2] >= 0 || now > 25000) {
+                glog("MEDIDA fim toques=" + n + " delta=" + d + " visual_ms=" + mark[0] + " posicao_ms=" + mark[1] + " quadro_ms=" + mark[2]
+                    + " quadro_desde_ultimo_ms=" + (mark[2] < 0 ? -1 : mark[2] - (n - 1) * gap) + " saltos=" + (userSeekCount - seeks0) + " tempo_final=" + tt + " alvo=" + goal);
+                return;
+            }
+            ui.postDelayed(this, 10);
+        } });
     }
 
     private void chooseAudio() {
