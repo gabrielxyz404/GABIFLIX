@@ -196,11 +196,16 @@
         if (!pend.length) { finish(); return h; }
         var first = pend.shift(), rest = function () { pend.forEach(one); pend = []; };
         // gate: quem chama pode adiar a rede (ex.: até a imagem principal chegar); a lista local já está à vista
-        (gate || function (f) { f(); })(function () {
-            if (dead) return;
+        // h.now(): o utilizador tocou em Semelhantes antes de o trabalho adiado arrancar -> arranca já (uma só vez), com todos os géneros em paralelo
+        var started = false;
+        function go(all) {
+            if (dead || started) return; started = true;
+            if (all) { pend.unshift(first); pend.forEach(one); pend = []; return; }
             var t = setTimeout(rest, 1500);
             one(first).then(function () { clearTimeout(t); rest(); });
-        });
+        }
+        h.now = function () { go(true); };
+        (gate || function (f) { f(); })(function () { go(false); });
         return h;
     }
     // só aquece (ao tocar/pairar numa capa, já com a ficha): guarda tudo, não mostra nada

@@ -89,6 +89,12 @@ def main():
         if scen.endswith("lida"):
             v = [r["sim_toque"] for r in res.get((scen, "depois"), [])]
             check(f"{ENGINE} rede real, {scen}: 6 cartazes com imagem < 1500 ms depois do toque (mediana {statistics.median(v) if v else '-'} ms)", bool(v) and statistics.median(v) < 1500 and all(x >= 0 for x in v), v)
+    # regressão a frio: tocar em Semelhantes no instante em que a imagem principal fica pronta não pode ser pior que a main (tolerância 5 % + 150 ms de ruído)
+    for scen in ("frio-inicio-pronta",):
+        a = [r["sim_total"] for r in res.get((scen, "antes"), [])]; d = [r["sim_total"] for r in res.get((scen, "depois"), [])]
+        if a and d:
+            ma, md_ = statistics.median(a), statistics.median(d)
+            check(f"{ENGINE} rede real, {scen}: da abertura a 6 cartazes com imagem, depois ({md_} ms) <= main ({ma} ms)", all(x >= 0 for x in d) and md_ <= ma * 1.05 + 150, {"antes": a, "depois": d})
     v = [r["sim_toque"] for r in res.get(("aquecido", "depois"), [])]
     check(f"{ENGINE} rede real, aquecido: Semelhantes visíveis < 300 ms (mediana {statistics.median(v) if v else '-'} ms)", bool(v) and statistics.median(v) < 300 and all(x >= 0 for x in v), v)
     json.dump(results, open(f"{OUT}/resultado-ficha-tel-rede-{ENGINE}.json", "w"), ensure_ascii=False, indent=1)

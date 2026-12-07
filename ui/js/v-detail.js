@@ -338,7 +338,7 @@
                 ph.tabs.replaceChildren();
                 avail.forEach(function (k) {
                     var b = el('button', 'fp-dp-tab', PH_TABS[k]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-fp', 'tab-' + k); b.setAttribute('data-t', PH_TABS[k]);
-                    b.addEventListener('click', function () { phSelect(k); });
+                    b.addEventListener('click', function () { if (k === 'sim') { askSimilar(); if (simH && simH.now) simH.now(); } phSelect(k); });
                     ph.tabs.appendChild(b);
                 });
             });
