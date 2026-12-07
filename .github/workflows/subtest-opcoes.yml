@@ -92,7 +92,7 @@ jobs:
         run: |
           : > /tmp/server-bytes.log; : > /tmp/mock.log
           nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
-          STREAM_DELAY=3 nohup python3 tools/subtest-opcoes/mock_server.py /tmp/media 8010 >/tmp/mock.out 2>&1 &
+          STREAM_DELAY=6 nohup python3 tools/subtest-opcoes/mock_server.py /tmp/media 8010 >/tmp/mock.out 2>&1 &
           sleep 3; cat /tmp/mock.out; curl -s localhost:8010/data/netflix-movie.json | head -c 160; echo
           curl -sI http://127.0.0.1:8000/film.mkv | head -3
       - name: KVM
