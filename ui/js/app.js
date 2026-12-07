@@ -4,8 +4,6 @@
     var FP = w.FP;
     FP.store.start();
     FP.on('signedout', function () { FP.router.go('#/login'); });
-    // ?ui=off nesta página: volta à app anterior (fica guardado; ?ui=nova na raiz volta a ligar)
-    if (/[?&]ui=off\b/.test(location.search)) { FP.ls.set('fp-ui', 'off'); location.replace('../' + location.hash); return; }
     // Voltar (botão da app Android, Esc e ⌘[ no Mac). Fecha primeiro o que estiver aberto por cima (menu, janela de fontes, menus de opções, janelas dos addons);
     // se não havia nada: no Android responde 'none' e a app faz o Voltar normal da página; no Mac a própria página volta uma tela (a app do Mac não faz mais nada
     // com a resposta e engole o Esc, por isso os menus e as janelas também se fecham por aqui). No Início não faz nada. Devolve true quando tratou.

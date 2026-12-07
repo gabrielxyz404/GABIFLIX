@@ -21,6 +21,8 @@ mocks.image_bytes = _fast_image
 OUT = os.environ.get("OUT", "/tmp/flu"); os.makedirs(OUT, exist_ok=True)
 LABEL = os.environ.get("LABEL", "medida"); PROFS = os.environ.get("PROFS", "phone,mac,browser").split(",")
 CPU = {"phone": 4, "mac": 1, "browser": 1}
+# a ficha tem dois desenhos: estreito (.fp-dp-*, telemóvel) e largo (.fp-dm-*, Mac e navegador); o botão tem sempre .fp-d-play
+SEL_TITLE = ".fp-dp-title, .fp-dm-title"; SEL_PLAY = ".fp-d-play"; SEL_IMG = ".fp-dp-img.is-ready, .fp-dm-img.is-ready"
 AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 
 INIT = r"""
@@ -138,9 +140,9 @@ def run_profile(b, prof):
     pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(400); pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_selector(".fp-row-track .fp-poster[data-id]", timeout=20000); pg.wait_for_timeout(800)
     net.reset(); m0 = metrics(cdp)
     pg.evaluate("window.__t0=performance.now(); document.querySelector('.fp-row-track .fp-poster[data-id]').click()")
-    pg.wait_for_selector(".fp-d-title", timeout=20000); d = {"titulo_ms": round(pg.evaluate("performance.now()-window.__t0"))}
-    pg.wait_for_selector(".fp-d-play", timeout=20000); d["play_ms"] = round(pg.evaluate("performance.now()-window.__t0"))
-    pg.wait_for_function("document.querySelector('.fp-d-hero-img.is-ready')", timeout=20000); d["imagem_ms"] = round(pg.evaluate("performance.now()-window.__t0"))
+    pg.wait_for_selector(SEL_TITLE, timeout=20000); d = {"titulo_ms": round(pg.evaluate("performance.now()-window.__t0"))}
+    pg.wait_for_selector(SEL_PLAY, timeout=20000); d["play_ms"] = round(pg.evaluate("performance.now()-window.__t0"))
+    pg.wait_for_function("document.querySelector(%s)" % json.dumps(SEL_IMG), timeout=20000); d["imagem_ms"] = round(pg.evaluate("performance.now()-window.__t0"))
     pg.wait_for_timeout(1500); d["long_tasks"] = lt_since(pg, pg.evaluate("window.__t0")); d["trabalho"] = mdiff(m0, metrics(cdp)); d["rede"] = net.snap()
     d["redesenhos"] = None
     res["ficha"] = d
@@ -178,7 +180,7 @@ def run_memoria(p, prof):
         c = cdp.send("Memory.getDOMCounters"); h = cdp.send("Runtime.getHeapUsage")
         return {"heap_MB": round(h["usedSize"] / 1048576, 2), "nos": c["nodes"], "ouvintes_js": c["jsEventListeners"], "documentos": c["documents"], "intervalos": pg.evaluate("window.__intervals()")}
     ids = ["tt0816692", "tt0944947"] + ["tt%07d" % (i + 1) for i in range(60)]
-    WAIT = "(h)=>new Promise(function(res){location.hash=h;var n=0,t=setInterval(function(){if(document.querySelector('.fp-d-title')||++n>600){clearInterval(t);setTimeout(res,60)}},10)})"
+    WAIT = "(h)=>new Promise(function(res){location.hash=h;var n=0,t=setInterval(function(){if(document.querySelector('.fp-dp-title,.fp-dm-title')||++n>600){clearInterval(t);setTimeout(res,60)}},10)})"
     def visit(i):
         id_ = ids[i % len(ids)]; typ = "movie" if i % 2 == 0 else "series"
         pg.evaluate(WAIT, "#/detail/%s/%s" % (typ, id_))

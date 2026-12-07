@@ -5,9 +5,6 @@
     var H = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.gfmac;
     function sendMac(cmd) { try { if (H) H.postMessage({ cmd: cmd }); } catch (e) {} }
 
-    // ecrãs que ainda não existem na UI própria abrem na app atual (só nesta sessão; ao reabrir a app volta a UI própria)
-    FP.handoff = function (hash) { try { sessionStorage.setItem('fp-ui-skip', '1'); } catch (e) {} location.href = '../' + hash; };
-
     // ícones próprios do menu: traço de 1.75px, pontas redondas
     var LINE = {
         fs: 'M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15',
