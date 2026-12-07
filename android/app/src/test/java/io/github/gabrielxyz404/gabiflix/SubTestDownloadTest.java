@@ -64,7 +64,7 @@ public class SubTestDownloadTest {
         assertTrue(t.contains("série"));
         assertTrue(t.contains("-1500 ms"));
         assertTrue(t.contains("80 ms"));
-        assertEquals(5, t.substring(t.indexOf("TABELA POR TÍTULO")).split("\n").length);   // título + cabeçalho + 3 linhas
+        assertEquals(5, t.substring(t.indexOf("TABELA POR TÍTULO"), t.indexOf("LISTA DE TÍTULOS SORTEADOS")).trim().split("\n").length);   // título + cabeçalho + 3 linhas
     }
 
     @Test public void fileNamesUseTimestampAndTwoExtensions() {
