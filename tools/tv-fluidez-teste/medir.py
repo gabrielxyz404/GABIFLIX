@@ -55,6 +55,8 @@ def confirma_teclas():
     """com o Início aberto (foco em Netflix), uma seta para a direita tem de mudar o foco; senão tenta o dispositivo seguinte e, no fim, `input keyevent`"""
     global DEV
     abre(HOME, '', espera=12)
+    if os.environ.get('TECLAS') == 'keyevent':   # força o mesmo modo nas duas versões (o emulador às vezes aceita sendevent numa e noutra não, e as medições deixam de ser comparáveis)
+        DEV = None; say('teclas forçadas: input keyevent (sem repetição)'); RES['teclas'] = 'input keyevent'; return
     for _, d, nome in CANDIDATOS:
         DEV = d
         say('  sendevent:', repr(shs('shell', f'id; ls -l {d}; sendevent {d} 0 0 0 2>&1'))[:300])
