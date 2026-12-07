@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/addons_painel_medir.py", line 39, in <module>
+    if __name__ == "__main__": main()
+                               ~~~~^^
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/addons_painel_medir.py", line 35, in main
+    res[rot + " depois"] = medir(b, A.BASE, True, prof, rot)
+                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/addons_painel_medir.py", line 25, in medir
+    med = {k: (sorted(o[k] for o in outs)[len(outs) // 2]) for k in outs[0]}
+               ~~~~~~^^^^^^^^^^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'dict' and 'dict'
