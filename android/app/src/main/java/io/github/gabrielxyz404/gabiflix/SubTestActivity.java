@@ -382,7 +382,7 @@ public class SubTestActivity extends Activity {
             savedBox.addView(text("Guardado em Transferências: " + sv.txtName + "\nGuardado em Transferências: " + sv.jsonName, 14, false));
             if (!tv) savedBox.addView(button("Abrir", v -> openTxt(sv)));
         } catch (Throwable t) {
-            savedBox.addView(text("Não foi possível guardar em Transferências.", 14, false));
+            savedBox.addView(text("Não foi possível guardar em Transferências (" + t.getClass().getSimpleName() + ").", 14, false));
         }
         showSaved();
     }

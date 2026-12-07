@@ -56,6 +56,15 @@ press() {  # $1 prefixo: telemóvel toca (com rolagem); TV: D-pad (varre cada li
   done
   return 1
 }
+press_down() {  # TV: desce com o D-pad até ao botão e carrega OK (poucos passos: o teste não pode acabar entretanto); telemóvel: toca
+  local t="$1"
+  if [ "$P" = tv ]; then
+    for k in 1 2 3 4; do focused_text | grep -q "text=\"$t" && { adb shell input keyevent 23; sleep 1; return 0; }; adb shell input keyevent 20; sleep 0.7; done
+    for k in 1 2 3 4 5 6; do focused_text | grep -q "text=\"$t" && { adb shell input keyevent 23; sleep 1; return 0; }; adb shell input keyevent 19; sleep 0.7; done
+    return 1
+  fi
+  press "$t"
+}
 clean_dl() { adb shell content delete --uri content://media/external/downloads --where "_display_name LIKE 'gabiflix-teste%'" >/dev/null 2>&1; adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1; }
 exists() {  # o botão existe no ecrã (o ecrã de resultados é comprido: no telemóvel rola até ele)
   local t="$1"
@@ -92,12 +101,12 @@ ui_text | grep -E "^Atenção|^Estimativa" | tee -a $OUT/conferencia.txt
 # 3) Poupança (rápida no emulador), 50 títulos, em "Wi-Fi ou dados móveis": corre, mostra k/50, descarga durante o teste
 start --es gfMode saver --es gfNet mobile --es gfSample 3
 press "Começar" || bad "Começar"
-sleep 20; snap "05-a-correr"
+sleep 15; snap "05-a-correr"
 T=$(ui_text); echo "$T" | head -12 > $OUT/$P-a-correr.txt
 echo "$T" | grep -q "Teste de legendas: [0-9]*/50" || bad "estado sem k/50: $(echo "$T" | head -3 | tr '\n' '~')"
 echo "$T" | grep -q "Descarregar resultados (até agora)" || bad "botão de descarga não está visível durante o teste"
 clean_dl
-if press "Descarregar resultados (até agora)"; then
+if press_down "Descarregar resultados (até agora)"; then
   sleep 3; snap "06-descarga-durante"
   ui_text | grep -q "Guardado em Transferências: gabiflix-teste-legendas-" && echo "descarga durante o teste: ok" >> $OUT/conferencia.txt || bad "descarga durante o teste não guardou"
 else bad "não consegui carregar na descarga durante o teste"; fi
@@ -109,10 +118,7 @@ if [ -n "$JSON" ]; then
   grep -q '"concluido":false' $OUT/$P-parcial.json || bad "parcial devia dizer concluido:false"
 else bad "sem json da descarga parcial"; fi
 # 4) cancelar: o botão de descarregar continua visível e os resultados parciais descarregam-se
-if [ "$P" = tv ]; then
-  adb shell input keyevent 20; sleep 1
-  focused_text | grep -q 'Cancelar o teste' && adb shell input keyevent 23 || bad "Cancelar (D-pad não chegou ao botão)"
-else press "Cancelar o teste" || bad "Cancelar"; fi
+press_down "Cancelar o teste" || bad "Cancelar (D-pad não chegou ao botão)"
 for i in $(seq 1 40); do has "Teste de legendas: [0-9]*/50" || break; sleep 3; done
 snap "07-cancelado"
 exists "Descarregar resultados" || bad "depois de cancelar o botão Descarregar resultados não aparece"
