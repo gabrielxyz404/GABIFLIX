@@ -284,6 +284,17 @@
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         restore = null;
         var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
+        // Mac: o logótipo do serviço (ou o nome, se não houver pasta de logótipos) vai para o topo, ao lado do cubo da app; a seta de voltar sai (Esc e gfBack continuam)
+        if (FP.app === 'mac' && FP.topSvc) {
+            var tn = el('span', 'fp-svc-top-name', s.name);
+            FP.logos.when(s.id, function (lg) {
+                if (!lg || !alive) return;
+                tn.textContent = ''; tn.classList.add('has-logo');
+                tn.appendChild(FP.logos.img(lg, function () { tn.textContent = s.name; tn.classList.remove('has-logo'); }));
+                tn.appendChild(el('span', 'fp-lg-sr', s.name));
+            });
+            FP.topSvc(tn);
+        }
 
         // devolve a lista para onde estava (confirma algumas vezes: a página cresce à medida que as filas chegam).
         // Para assim que a pessoa mexe na página (senão uma fila que chega tarde puxava a rolagem de volta) ou ao sair da vista.
@@ -349,7 +360,7 @@
         });
         return {
             el: page,
-            destroy: function () { alive = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
+            destroy: function () { alive = false; if (FP.app === 'mac' && FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
         };
     });
 })(window);
