@@ -1,6 +1,6 @@
 name: Sem Stremio - rastreio do site (antes e depois, sem publicar)
 
-# Abre o site (a versão de main = "antes" e a deste commit = "depois", servidos na própria máquina, com a rede real) em telemóvel, Mac e navegador comum,
+# Abre a app anterior do site (?ui=off: a UI própria é a normal e a raiz já passa para ela) (a versão de main = "antes" e a deste commit = "depois", servidos na própria máquina, com a rede real) em telemóvel, Mac e navegador comum,
 # com visitante e com conta simulada, e confere: 0 erros na consola, nenhuma ligação visível para domínios do Stremio, nenhum texto visível com "Stremio",
 # nada pedido a yt.strem.io / baby-beamup / cast_sender, trailer pelo youtube-nocookie.com e a Início sem erros quando data/*.json falha.
 # Fotos e relatórios vão para o branch sem-stremio-out-<versao>-<motor>. Nunca publica o app. Dispara em push para sem-stremio-run-** ou à mão.
@@ -47,7 +47,8 @@ jobs:
         continue-on-error: ${{ matrix.versao == 'antes' }}
         env:
           NODE_PATH: /tmp/pw/node_modules
-          BASE: http://localhost:8099/index.html
+          # a raiz passa agora para a UI própria (ui/); este rastreio foi escrito para a app anterior (perfil e biblioteca no localStorage, seletores gf-*): ?ui=off fica lá
+          BASE: http://localhost:8099/index.html?ui=off
           OUT: /tmp/out
           TAG: ${{ matrix.versao }}
           ENGINE: ${{ matrix.motor }}

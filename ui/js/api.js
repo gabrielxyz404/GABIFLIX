@@ -19,9 +19,9 @@
         return 'Não foi possível entrar. Verifica a ligação e tenta de novo.';
     }
     function post(method, body) {
-        // leituras repetem-se uma vez se a rede falhar; gravações (datastorePut...) nunca se repetem sozinhas
+        // leituras de fundo repetem-se uma vez se a rede falhar; a entrada (login, quem espera ao ecrã) e as gravações (datastorePut...) nunca se repetem sozinhas
         return FP.fetchJSON(FP.API_BASE + method, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), strict: false,
-            timeout: 12000, bodyTimeout: 45000, retries: /^(login|getUser|addonCollectionGet|datastoreGet|datastoreMeta)$/.test(method) ? 1 : 0 })
+            timeout: 12000, bodyTimeout: 45000, retries: /^(getUser|addonCollectionGet|datastoreGet|datastoreMeta)$/.test(method) ? 1 : 0 })
             .then(function (res) {
                 if (res && res.error) { var e = new Error(typeof res.error === 'object' ? res.error.message : String(res.error)); e.api = res.error; throw e; }
                 return res ? res.result : null;

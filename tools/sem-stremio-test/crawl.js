@@ -158,7 +158,9 @@ async function volta(browser, name, P, mode, log) {
   page.on('pageerror', e => L.pageerrors.push(String(e).slice(0, 240) + ' @' + (page.url().split('#')[1] || '')));
   page.on('request', r => { if (URL_BAD.test(r.url())) L.problems.push('pedido proibido: ' + r.url().slice(0, 120)); try { const h = new URL(r.url()).hostname; L.hosts[h] = (L.hosts[h] || 0) + 1; (L.hostUrls[h] = L.hostUrls[h] || []).length < 3 && L.hostUrls[h].push(r.url().slice(0, 140) + ' @' + (page.url().split('#')[1] || '')); } catch (e) {} });
   page.on('response', r => { const u = r.url(); if (/^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(u)) L.ytEmbed.push(r.status()); if (r.status() < 400) return; if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push(r.status() + ' ' + u.slice(0, 120)); else { try { const h = new URL(u).hostname; (L.thirdFail[h] = L.thirdFail[h] || []).length < 2 && L.thirdFail[h].push(r.status() + ' ' + u.slice(0, 100)); } catch (e) {} } });
-  page.on('requestfailed', r => { const u = r.url(); if (u.startsWith(new URL(BASE).origin)) L.sameOriginFail.push('FAIL ' + u.slice(0, 120)); });
+  // pedido cancelado (net::ERR_ABORTED, "cancelled" no WebKit, NS_BINDING_ABORTED no Firefox) não é ficheiro em falta: acontece com os scripts que ainda vinham a caminho quando a página muda de sítio
+  // (o index.html da raiz passa para ui/ logo ao arrancar). Um ficheiro mesmo em falta responde 404 e fica registado pelo evento 'response' acima.
+  page.on('requestfailed', r => { const u = r.url(); const why = (r.failure() && r.failure().errorText) || ''; if (u.startsWith(new URL(BASE).origin) && !/ABORTED|cancel/i.test(why)) L.sameOriginFail.push('FAIL ' + u.slice(0, 120) + ' (' + why + ')'); });
 
   await page.goto(BASE, { waitUntil: 'load' });
   if (user) {
