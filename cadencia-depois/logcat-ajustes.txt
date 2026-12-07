@@ -1,0 +1,94 @@
+12-07 18:27:31.592  6327  6327 I GabiFlixPlayer: teste: ação do usuário estado 0
+12-07 18:27:31.592  6327  6327 I GabiFlixPlayer: ESTADO tempo=27812 tocando=true fim=false spu=-1 audio=1 legenda=nada tela=Normal video=0 mem=8880k
+12-07 18:27:35.044  6456  6456 I GFLIFE  : PlayerActivity.onCreate recriada=false
+12-07 18:27:35.060  6456  6456 I GFPERF  : player +16 ms: libvlc vai ser criado
+12-07 18:27:35.110  6456  6456 I GFPERF  : player +65 ms: libvlc pronto
+12-07 18:27:35.112  6456  6456 I GFPERF  : player +67 ms: MediaPlayer pronto
+12-07 18:27:35.120  6456  6456 I GFPERF  : player +76 ms: play() chamado
+12-07 18:27:35.121  6456  6456 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-07 18:27:35.121  6456  6456 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+12-07 18:27:35.123  6456  6503 I GabiFlixPlayer: hash=cfcdf3806fc62628 tamanho=42289461 arquivo=teste.mkv
+12-07 18:27:35.123  6456  6503 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+12-07 18:27:35.123  6456  6503 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+12-07 18:27:35.191  6456  6503 I GabiFlixPlayer: sem referência embutida: o arquivo não tem faixas de legenda
+12-07 18:27:35.191  6456  6503 I GabiFlixPlayer: legendas PT válidas: 0 de 1; referências baixadas: 0
+12-07 18:27:35.191  6456  6503 I GabiFlixPlayer: alinhamento com 0 referência(s):
+12-07 18:27:35.191  6456  6503 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+12-07 18:27:35.191  6456  6503 I GabiFlixPlayer:   alinhadas: 0
+12-07 18:27:35.808  6456  6456 I GFPERF  : player +764 ms: evento Playing
+12-07 18:27:35.863  6456  6456 I GFPERF  : player +819 ms: primeiro quadro (Vout)
+12-07 18:27:35.863  6456  6456 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+12-07 18:27:36.004  6456  6456 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+12-07 18:27:36.004  6456  6456 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+12-07 18:27:36.032  6456  6456 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+12-07 18:27:36.476  6456  6456 I GFPERF  : player +1432 ms: tempo a andar (260 ms)
+12-07 18:27:37.041  6456  6456 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=139MB java=28/512MB nativo=94MB livre=1046MB limiar=144MB poucaMemoria=false
+12-07 18:27:37.430  6456  6456 I GabiFlixPlayer: legenda PT embutida: não há
+12-07 18:27:54.811  6532  6532 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:27:54.874  6532  6532 I AndroidRuntime: Using default boot image
+12-07 18:27:54.874  6532  6532 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:27:55.176  6532  6532 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:27:55.395  6532  6532 D AndroidRuntime: Shutting down VM
+12-07 18:27:56.700  6545  6545 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:27:56.776  6545  6545 I AndroidRuntime: Using default boot image
+12-07 18:27:56.776  6545  6545 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:27:57.321  6545  6545 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:27:57.374  6545  6545 D AndroidRuntime: Shutting down VM
+12-07 18:27:57.412  6456  6456 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=124MB java=9/512MB nativo=96MB livre=1040MB limiar=144MB poucaMemoria=false
+12-07 18:27:58.645  6558  6558 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:27:58.657  6558  6558 I AndroidRuntime: Using default boot image
+12-07 18:27:58.657  6558  6558 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:27:58.988  6558  6558 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:27:59.090  6558  6558 D AndroidRuntime: Shutting down VM
+12-07 18:28:00.928  6571  6571 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:00.965  6571  6571 I AndroidRuntime: Using default boot image
+12-07 18:28:00.966  6571  6571 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:01.748  6571  6571 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:01.868  6571  6571 D AndroidRuntime: Shutting down VM
+12-07 18:28:02.929  6584  6584 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:02.954  6584  6584 I AndroidRuntime: Using default boot image
+12-07 18:28:02.954  6584  6584 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:03.692  6584  6584 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:03.768  6584  6584 D AndroidRuntime: Shutting down VM
+12-07 18:28:04.886  6597  6597 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:04.955  6597  6597 I AndroidRuntime: Using default boot image
+12-07 18:28:04.955  6597  6597 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:05.662  6597  6597 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:05.764  6597  6597 D AndroidRuntime: Shutting down VM
+12-07 18:28:07.374  6610  6610 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:07.443  6610  6610 I AndroidRuntime: Using default boot image
+12-07 18:28:07.445  6610  6610 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:07.890  6610  6610 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:07.958  6610  6610 D AndroidRuntime: Shutting down VM
+12-07 18:28:08.984  6624  6624 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:09.054  6624  6624 I AndroidRuntime: Using default boot image
+12-07 18:28:09.054  6624  6624 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:09.616  6624  6624 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:09.657  6624  6624 D AndroidRuntime: Shutting down VM
+12-07 18:28:10.752  6637  6637 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:10.828  6637  6637 I AndroidRuntime: Using default boot image
+12-07 18:28:10.828  6637  6637 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:11.669  6637  6637 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:11.767  6637  6637 D AndroidRuntime: Shutting down VM
+12-07 18:28:13.301  6651  6651 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:13.369  6651  6651 I AndroidRuntime: Using default boot image
+12-07 18:28:13.370  6651  6651 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:13.813  6651  6651 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:13.854  6651  6651 D AndroidRuntime: Shutting down VM
+12-07 18:28:15.348  6664  6664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:15.418  6664  6664 I AndroidRuntime: Using default boot image
+12-07 18:28:15.422  6664  6664 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:15.740  6664  6664 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:16.038  6664  6664 D AndroidRuntime: Shutting down VM
+12-07 18:28:18.190  6456  6456 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=126MB java=10/512MB nativo=98MB livre=1056MB limiar=144MB poucaMemoria=false
+12-07 18:28:21.827  6681  6681 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:21.911  6681  6681 I AndroidRuntime: Using default boot image
+12-07 18:28:21.911  6681  6681 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:22.887  6681  6681 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 18:28:24.145  6681  6681 D AndroidRuntime: Shutting down VM
+12-07 18:28:25.594  6699  6699 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 18:28:25.628  6699  6699 I AndroidRuntime: Using default boot image
+12-07 18:28:25.628  6699  6699 I AndroidRuntime: Leaving lock profiling enabled
+12-07 18:28:26.359  6699  6699 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 18:28:26.594  6456  6456 I GabiFlixPlayer: cadência: interruptor ligado
+12-07 18:28:26.595  6699  6699 D AndroidRuntime: Shutting down VM
