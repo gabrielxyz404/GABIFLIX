@@ -159,6 +159,178 @@ public class PlayerActivity extends Activity {
      */
     private static final float ZOOM_MAX_TV = 1.10f, ZOOM_MAX_PHONE = 1.10f;
 
+    // ---------- cadência do ecrã (só na TV, desligado por omissão) ----------
+    // Um filme de 24 quadros num ecrã a 60 Hz treme nas panorâmicas (3:2). Com o interruptor "Ajustar a TV ao filme" ligado, quando o primeiro quadro
+    // aparece lê-se a cadência da faixa, escolhe-se o modo do ecrã (DisplayRate, testado na JVM), pede-se à TV com preferredDisplayModeId (Fire OS 7 e 8; a
+    // Amazon manda esperar pela troca antes de tocar) e o filme fica em pausa até o ecrã mudar (no máximo 3 s). Ao fechar o player o pedido é largado.
+    // Com o interruptor desligado nada disto corre. Surface.setFrameRate (Android 11+) só ajuda com SurfaceView; na TV o vídeo vai por TextureView (ver onCreate).
+    private static final String RATE_PREFS = "gf-player", RATE_KEY = "matchRate";
+    private static final long RATE_WAIT_MS = 3000, RATE_SETTLE_MS = 500;
+    private boolean rateTried = false, rateHold = false, rateApplied = false, rateResumeAfter = false;
+    private int rateTries = 0;
+    private float videoFps = 0f;
+    private long rateT0 = 0;
+    private android.hardware.display.DisplayManager.DisplayListener rateListener;
+    private DisplayRate.Mode rateWanted;
+
+    private boolean matchRateOn() {
+        if (!tv) return false;
+        String g = getIntent().getStringExtra("gfMatchRate");   // só nos testes: força ligado (1) ou desligado (0)
+        if (g != null) return "1".equals(g);
+        try { return getSharedPreferences(RATE_PREFS, MODE_PRIVATE).getBoolean(RATE_KEY, false); } catch (Throwable t) { return false; }
+    }
+
+    private void setMatchRate(boolean on) {
+        try { getSharedPreferences(RATE_PREFS, MODE_PRIVATE).edit().putBoolean(RATE_KEY, on).apply(); } catch (Throwable ignored) {}
+        glog("cadência: interruptor " + (on ? "ligado" : "desligado"));
+    }
+
+    private static DisplayRate.Mode rateMode(android.view.Display.Mode m) {
+        return m == null ? null : new DisplayRate.Mode(m.getModeId(), m.getPhysicalWidth(), m.getPhysicalHeight(), m.getRefreshRate());
+    }
+
+    private DisplayRate.Mode currentDisplayMode() {
+        try { return rateMode(getWindowManager().getDefaultDisplay().getMode()); } catch (Throwable t) { return null; }
+    }
+
+    private void maybeMatchRate() {
+        if (rateTried || player == null || destroyed || !tv || !matchRateOn()) return;
+        try {
+            IMedia.VideoTrack vt = player.getCurrentVideoTrack();
+            float fps = vt == null ? 0f : DisplayRate.fps(vt.frameRateNum, vt.frameRateDen);
+            if (fps <= 0f && ++rateTries < 4) { ui.postDelayed(this::maybeMatchRate, 1000); return; }   // a faixa ainda não diz a cadência
+            rateTried = true;
+            videoFps = fps;
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            DisplayRate.Mode cur = rateMode(d.getMode());
+            ArrayList<DisplayRate.Mode> all = new ArrayList<>();
+            android.view.Display.Mode[] sup = d.getSupportedModes();
+            if (sup != null) for (android.view.Display.Mode m : sup) all.add(rateMode(m));
+            glog("cadência: filme " + DisplayRate.fpsText(fps) + " quadros/s, ecrã " + DisplayRate.describe(cur) + ", modos " + all);
+            // Android 11+: com SurfaceView o sistema também escolhe a cadência por aqui (sem efeito na TextureView)
+            View vv = videoLayout == null ? null : findVideoView(videoLayout);
+            if (fps > 0f && vv instanceof android.view.SurfaceView && android.os.Build.VERSION.SDK_INT >= 30) {
+                try { ((android.view.SurfaceView) vv).getHolder().getSurface().setFrameRate(fps, android.view.Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE); glog("cadência: Surface.setFrameRate pedido"); }
+                catch (Throwable t) { glog("cadência: Surface.setFrameRate falhou: " + t); }
+            }
+            DisplayRate.Mode want = DisplayRate.pick(cur, all, fps);
+            // só nos testes: um modo que o ecrã não tem (o emulador só tem um), para provar no emulador a pausa, a espera de 3 s e a retoma
+            if (want == null && cur != null && getIntent().getStringExtra("gfMatchRateFake") != null) want = new DisplayRate.Mode(cur.id + 1000, cur.width, cur.height, 24f);
+            if (want == null) { glog("cadência: sem troca (" + (fps <= 0f ? "cadência desconhecida" : DisplayRate.serves(cur, fps) ? "o ecrã já serve" : "a TV não tem modo melhor com a mesma resolução") + ")"); return; }
+            startRateSwitch(cur, want);
+        } catch (Throwable t) { glog("cadência: erro " + t); endRateSwitch("erro"); }
+    }
+
+    private void startRateSwitch(DisplayRate.Mode cur, DisplayRate.Mode want) {
+        rateT0 = SystemClock.elapsedRealtime();
+        rateHold = true;
+        rateWanted = want;
+        rateResumeAfter = player != null && player.isPlaying() && !pausedByUser;
+        if (rateResumeAfter) player.pause();   // a Amazon: esperar pela troca antes de tocar
+        final android.view.Display d = getWindowManager().getDefaultDisplay();
+        final int displayId = d.getDisplayId();
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE);
+        if (dm != null) {
+            rateListener = new android.hardware.display.DisplayManager.DisplayListener() {
+                @Override public void onDisplayAdded(int id) {}
+                @Override public void onDisplayRemoved(int id) {}
+                @Override public void onDisplayChanged(int id) {
+                    DisplayRate.Mode now = currentDisplayMode();
+                    if (id == displayId && rateWanted != null && now != null && now.id == rateWanted.id) ui.post(() -> endRateSwitch("troca confirmada"));
+                }
+            };
+            dm.registerDisplayListener(rateListener, ui);
+        }
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.preferredDisplayModeId = want.id;
+        getWindow().setAttributes(lp);
+        rateApplied = true;
+        glog("cadência: pedido o modo " + DisplayRate.describe(want) + " (id " + want.id + "), em pausa até a TV mudar (máx. " + RATE_WAIT_MS + " ms)");
+        ui.postDelayed(() -> endRateSwitch("tempo-limite"), RATE_WAIT_MS);
+    }
+
+    /** a TV mudou (ou o tempo acabou): um instante para a imagem voltar e o filme continua */
+    private void endRateSwitch(String why) {
+        if (!rateHold) return;
+        stopRateListener();
+        final boolean confirmed = "troca confirmada".equals(why);
+        glog("cadência: " + why + " em " + (SystemClock.elapsedRealtime() - rateT0) + " ms, ecrã agora " + DisplayRate.describe(currentDisplayMode()));
+        ui.postDelayed(() -> {
+            if (!rateHold) return;
+            rateHold = false;
+            if (player != null && !destroyed && rateResumeAfter && !pausedByUser && !lifecyclePaused && !player.isPlaying()) player.play();
+            rateResumeAfter = false;
+            glog("cadência: filme a continuar");
+        }, confirmed ? RATE_SETTLE_MS : 0);
+    }
+
+    private void stopRateListener() {
+        android.hardware.display.DisplayManager.DisplayListener l = rateListener;
+        rateListener = null;
+        if (l == null) return;
+        try { ((android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(l); } catch (Throwable ignored) {}
+    }
+
+    /** ao fechar o player: larga o pedido (a TV volta ao modo de antes; a Amazon diz que volta também sozinha quando a atividade acaba) */
+    private void releaseRateMode() {
+        stopRateListener();
+        rateHold = false;
+        if (!rateApplied) return;
+        rateApplied = false;
+        try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {}
+    }
+
+    /** o que o utilizador vê no Stick: o tamanho real da faixa, o da vista do vídeo e o modo do ecrã (para saber se o 4K chega à TV) */
+    private String videoInfoLine() {
+        StringBuilder b = new StringBuilder();
+        try {
+            IMedia.VideoTrack vt = player == null ? null : player.getCurrentVideoTrack();
+            float fps = vt == null ? 0f : DisplayRate.fps(vt.frameRateNum, vt.frameRateDen);
+            b.append("faixa=").append(vt == null ? "?" : vt.width + "x" + vt.height).append(" ").append(DisplayRate.fpsText(fps)).append("fps");
+            View vv = videoLayout == null ? null : findVideoView(videoLayout);
+            b.append(" vista=").append(vv == null ? "?" : vv.getClass().getSimpleName() + " " + vv.getWidth() + "x" + vv.getHeight());
+            b.append(" ecra=").append(DisplayRate.describe(currentDisplayMode()));
+        } catch (Throwable t) { b.append("erro ").append(t); }
+        return b.toString();
+    }
+
+    /** botão Ajustes da TV: o interruptor da cadência e uma linha de informação do vídeo */
+    private void openPlayerSettings() {
+        ui.removeCallbacks(hideControls);
+        String info;
+        try {
+            IMedia.VideoTrack vt = player == null ? null : player.getCurrentVideoTrack();
+            float fps = vt == null ? 0f : DisplayRate.fps(vt.frameRateNum, vt.frameRateDen);
+            View vv = videoLayout == null ? null : findVideoView(videoLayout);
+            info = "Vídeo: " + (vt == null ? "?" : vt.width + "x" + vt.height) + " a " + DisplayRate.fpsText(fps) + " quadros/s"
+                    + "\nImagem na TV: " + (vv == null ? "?" : vv.getWidth() + "x" + vv.getHeight()) + " (" + (vv == null ? "?" : vv.getClass().getSimpleName()) + ")"
+                    + "\nEcrã da TV: " + DisplayRate.describe(currentDisplayMode());
+        } catch (Throwable t) { info = "Sem informação do vídeo."; }
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(12), dp(24), dp(4));
+        TextView infoV = text(info, 15, false);
+        infoV.setLineSpacing(dp(3), 1f);
+        box.addView(infoV, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        android.widget.CheckBox cb = new android.widget.CheckBox(this);
+        cb.setText("Ajustar a TV ao filme (pode dar 1–3 s de ecrã preto)");
+        cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        cb.setTextColor(Color.WHITE);
+        cb.setChecked(matchRateOn());
+        cb.setFocusable(true);
+        cb.setOnCheckedChangeListener((v, checked) -> setMatchRate(checked));
+        LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cbp.topMargin = dp(16);
+        box.addView(cb, cbp);
+        AlertDialog dlg = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Ajustes")
+                .setView(box)
+                .setPositiveButton("Fechar", null)
+                .setOnDismissListener(d -> scheduleHide())
+                .show();
+        cb.requestFocus();
+    }
+
     private void applyScale() {
         if (player == null || videoLayout == null) return;
         int w = videoLayout.getWidth(), h = videoLayout.getHeight();
@@ -763,7 +935,7 @@ public class PlayerActivity extends Activity {
             if (memTel == null) memTel = MemTelemetry.startIfTv(this, tv, new MemTelemetry.Host() {
                 @Override public boolean playing() { return player != null && player.isPlaying() && !buffering; }
                 @Override public String decoder() { return decoderKind(); }
-                @Override public String surface() { View v = videoLayout == null ? null : findVideoView(videoLayout); return v == null ? "?" : v.getClass().getSimpleName(); }
+                @Override public String surface() { View v = videoLayout == null ? null : findVideoView(videoLayout); return v == null ? "?" : v.getClass().getSimpleName() + " (" + videoInfoLine() + ")"; }
             }, gMemMs);
         } catch (Throwable t) { glog("telemetria de memória não iniciou: " + t); }
         // só nos testes: modo de tela, atraso da legenda e registro da posição (para medir quando cada fala aparece)
@@ -797,7 +969,8 @@ public class PlayerActivity extends Activity {
                                     Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
                                     View vv = videoLayout == null ? null : findVideoView(videoLayout);
                                     glog("VIDEOSTATS vista=" + (vv == null ? "?" : vv.getClass().getSimpleName()) + " mostrados=" + (st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue())
-                                        + " perdidos=" + (st == null ? -1 : ((Number) st.getClass().getField("lostPictures").get(st)).longValue()) + " decodificador=" + decoderKind());
+                                        + " perdidos=" + (st == null ? -1 : ((Number) st.getClass().getField("lostPictures").get(st)).longValue()) + " decodificador=" + decoderKind()
+                                        + " | " + videoInfoLine());
                                 } catch (Throwable t) { glog("VIDEOSTATS erro " + t); }
                                 finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
                             }
@@ -856,6 +1029,7 @@ public class PlayerActivity extends Activity {
                 glog("ciclo: evento Vout, saídas=" + event.getVoutCount());
                 if (refreshFrame && event.getVoutCount() > 0) ui.postDelayed(this::refreshFrameNow, 400);
                 if (loading && playing) ui.post(this::endLoading);
+                if (tv && event.getVoutCount() > 0 && !rateTried && matchRateOn()) ui.post(this::maybeMatchRate);   // desligado por omissão: sem isto o Vout fica como era
                 if (scaleIndex != 0) ui.post(this::applyScale);
                 if (controlsShown) ui.post(() -> raiseSubs(true));
                 break;
@@ -938,10 +1112,10 @@ public class PlayerActivity extends Activity {
     private void recoveryStep() {
         long t = player.getTime(), len = player.getLength();
         if (pendingEnd == null && !rebuilding && t > 0) lastGoodMs = t;
-        if (flow != null && !rebuilding && !gaveUpShown && pendingEnd == null && t > 0) flow.tick(t, len, pausedByUser || lifecyclePaused);
+        if (flow != null && !rebuilding && !gaveUpShown && pendingEnd == null && t > 0) flow.tick(t, len, pausedByUser || lifecyclePaused || rateHold);
         long use = (pendingEnd != null || t <= 0) && lastGoodMs > 0 ? lastGoodMs : t;
         PlayerRecovery.State st = pendingEnd != null ? pendingEnd : PlayerRecovery.State.PLAYING;
-        PlayerRecovery.Action a = rec.observe(nowSec(), use, len, st, playing, pausedByUser || lifecyclePaused || gaveUpShown);
+        PlayerRecovery.Action a = rec.observe(nowSec(), use, len, st, playing, pausedByUser || lifecyclePaused || gaveUpShown || rateHold);
         switch (a.kind) {
             case RESUME:
                 glog("recuperação: " + a + " -> play");
@@ -1627,7 +1801,13 @@ public class PlayerActivity extends Activity {
             setScaleMode(scaleIndex + 1);
             scheduleHide();
         });
-        for (PlayerUi.Btn b : new PlayerUi.Btn[]{subsB, audioB, scaleB}) {
+        ArrayList<PlayerUi.Btn> optList = new ArrayList<>(java.util.Arrays.asList(subsB, audioB, scaleB));
+        if (tv) {   // só na TV: Ajustes do leitor (ajustar a TV à cadência do filme, informação do vídeo)
+            PlayerUi.Btn setB = new PlayerUi.Btn(this, PlayerUi.Icon.GEAR, "Ajustes", 42, tv);
+            setB.setOnClickListener(v -> openPlayerSettings());
+            optList.add(setB);
+        }
+        for (PlayerUi.Btn b : optList) {
             remote(b);
             optBtns.add(b);
             b.setNextFocusUpId(idSeek);
@@ -3500,6 +3680,7 @@ public class PlayerActivity extends Activity {
         abandonAudioFocus();
         if (testFocusReq != null && audioMgr != null && android.os.Build.VERSION.SDK_INT >= 26) { try { audioMgr.abandonAudioFocusRequest(testFocusReq); } catch (Throwable ignored) {} testFocusReq = null; }
         destroyed = true;
+        releaseRateMode();
         if (ovExec != null) { ovExec.shutdownNow(); ovExec = null; }
         final MediaPlayer p = player;
         final LibVLC lv = libVLC;
