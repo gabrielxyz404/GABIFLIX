@@ -448,7 +448,7 @@ public class TvLibraryActivity extends TvBase {
         Net.async(() -> { Stremio.putMany(c, its); return true; }, (ok, err) -> { if (err != null && alive()) { android.widget.Toast.makeText(this, "Não foi possível guardar. A voltar a ler a lista.", android.widget.Toast.LENGTH_LONG).show(); load(); } });
     }
 
-    // marcar como visto tira da lista (e grava removed); durante 7 s a tecla Menu anula
+    // marcar como visto tira da lista (e grava removed); durante 12 s a tecla Menu anula
     private List<String> undoJson;
     private int undoCount;
     private final Runnable undoExpire = () -> { undoJson = null; if (alive()) paintHint(); };
@@ -463,7 +463,7 @@ public class TvLibraryActivity extends TvBase {
         picked.removeAll(ids);
         undoJson = snap; undoCount = snap.size();
         Net.MAIN.removeCallbacks(undoExpire);
-        Net.MAIN.postDelayed(undoExpire, 7000);
+        Net.MAIN.postDelayed(undoExpire, 12000);
         rebuild();
         save(its);
     }
