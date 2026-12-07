@@ -6,6 +6,6 @@ adb wait-for-device
 for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 8
 adb shell input keyevent HOME; sleep 2
-python3 "$D/tv_continuar.py" apks/novo.apk depois "$OUT" 2>&1 | tee "$OUT/log-depois.txt"
-python3 "$D/tv_continuar.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-antes.txt"
+timeout 780 python3 -u "$D/tv_continuar.py" apks/novo.apk depois "$OUT" 2>&1 | tee "$OUT/log-depois.txt"
+timeout 780 python3 -u "$D/tv_continuar.py" apks/base.apk antes "$OUT" 2>&1 | tee "$OUT/log-antes.txt"
 exit 0

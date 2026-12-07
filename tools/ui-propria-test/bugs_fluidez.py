@@ -87,7 +87,7 @@ def dblclick(b):
     ctx, st = new_ctx(b, "mac"); ctx.add_init_script(AUTH); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
     hits = []; pg.on("request", lambda r: hits.append(r.url) if "/meta/" in r.url or "/stream/" in r.url else None)
     pg.goto(BASE + "/ui/index.html#/servico/netflix"); pg.wait_for_selector(".fp-row-track .fp-poster[data-id]"); pg.wait_for_timeout(600)
-    n0 = pg.evaluate("history.length"); pg.locator(".fp-row-track .fp-poster[data-id]").first.dblclick(); pg.wait_for_timeout(1500)
+    n0 = pg.evaluate("history.length"); del hits[:]; pg.locator(".fp-row-track .fp-poster[data-id]").first.dblclick(); pg.wait_for_timeout(1500)
     rep(pg.evaluate("history.length") - n0 <= 1, "duplo clique numa capa: uma só entrada no histórico", pg.evaluate("history.length") - n0)
     metas = [u for u in hits if "/meta/" in u]; streams = [u for u in hits if "/stream/" in u]
     rep(len(metas) <= 1 and len(streams) <= 2, "duplo clique numa capa: sem pedidos duplicados", f"meta={len(metas)} fontes={len(streams)}")
