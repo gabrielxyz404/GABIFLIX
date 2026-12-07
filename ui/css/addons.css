@@ -10,7 +10,7 @@
 /* cabeçalho */
 .fp-ap-h { display: flex; align-items: center; gap: 10px; margin: 2px 4px 14px; }
 .fp-ap-h h1 { flex: 1; min-width: 0; line-height: 28px; font: 700 22px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.3px; color: #fff; }
-.fp-ap-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .12s ease-out, background .15s; }
+.fp-ap-pill { line-height: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .12s ease-out, background .15s; }
 .fp-ap-pill:active:not(:disabled) { transform: scale(.97); }
 .fp-ap-pill:disabled { opacity: .5; cursor: default; }
 .fp-ap-pill.w { background: #F4F4F6; color: #0B0B0F; }
@@ -58,7 +58,7 @@
 .fp-ap-d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.8em; font-size: 13px; line-height: 1.4; color: var(--ap-mut); }
 .fp-ap-b { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.07); }
 .fp-ap-tags { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
-.fp-ap-tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.06); white-space: nowrap; }
+.fp-ap-tag { line-height: 16px; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.06); white-space: nowrap; }
 .fp-ap-tag svg { width: 14px; height: 14px; }
 .fp-ap-tag.is-fonte { color: var(--ap-fonte); background: rgba(255,122,122,.12); } .fp-ap-tag.is-leg { color: var(--ap-leg); background: rgba(231,192,122,.12); }
 .fp-ap-tag.is-cat { color: var(--ap-cat); background: rgba(111,182,255,.12); } .fp-ap-tag.is-ficha { color: var(--ap-ficha); background: rgba(185,140,255,.12); }
