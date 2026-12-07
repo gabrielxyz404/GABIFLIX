@@ -14,7 +14,6 @@ BASE=http://10.0.2.2:8000
 adb uninstall $PKG >/dev/null 2>&1
 adb install -r "$APK" || { ok instalar NAO; exit 0; }
 adb shell settings put global hide_error_dialogs 1
-adb root >/dev/null 2>&1; sleep 3
 adb wait-for-device; for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 8
 adb shell dumpsys display | grep -E "mSupportedModes|DisplayModeRecord|supportedModes|mActiveModeId|defaultModeId" | head -8 > $OUT/modos-do-ecra.txt
@@ -31,7 +30,7 @@ abrir() {  # nome extras...   (os extras gf* só passam da TvHomeActivity ao pla
 estado() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd estado --es val 0 >/dev/null 2>&1; sleep 1; glog | grep "ESTADO tempo=" | tail -1; }
 fatal() { glog | grep -E "FATAL EXCEPTION" > $OUT/crash-$1.txt; [ -s $OUT/crash-$1.txt ] && ok $1-sem-crash NAO || ok $1-sem-crash SIM; }
 # o brilho máximo (0 a 1) de uma faixa do ecrã: 0 = preto
-brilho() { convert "$1" -crop 1920x160+0+0 +repage -format "%[fx:maxima]" info: 2>/dev/null || echo "?"; }
+brilho() { convert "$1" -crop 1300x160+600+0 +repage -format "%[fx:maxima]" info: 2>/dev/null || echo "?"; }
 
 # 1) a abertura com a cadência DESLIGADA (gfMatchRate=0), 3 vezes: nenhuma linha "cadência:", o tempo até ao primeiro quadro (a main não tem o interruptor: igual)
 for i in 1 2 3; do
@@ -103,18 +102,18 @@ echo "tempo do filme: $T1 -> $T2 ms" | tee -a $RES
 [ -n "$T1" ] && [ -n "$T2" ] && [ "$T2" -gt "$((T1+3000))" ] && ok falha-filme-anda SIM || ok falha-filme-anda NAO
 fatal falha
 
-# 5) migração do valor guardado: quem tinha "desligado" (a omissão antiga, sem versão) passa a ligado uma vez; depois a escolha guarda-se
-adb shell am force-stop $PKG; sleep 1
-PD=/data/data/$PKG/shared_prefs; UID_APP=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
-adb shell "mkdir -p $PD; printf '%s' '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"matchRate\" value=\"false\" /></map>' > $PD/gf-player.xml; chown $UID_APP:$UID_APP $PD $PD/gf-player.xml; chmod 660 $PD/gf-player.xml; restorecon -R $PD"
-adb shell cat $PD/gf-player.xml | tee $OUT/migracao-antes.txt
-adb logcat -c
-adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfTestSubs "$BASE/teste.srt" --es gfRx 1 > $OUT/am-migracao.txt 2>&1
+# 5) migração do valor guardado: quem tinha "desligado" (a omissão antiga, sem versão) passa a ligado uma vez
+abrir migracao --es gfRateOld 0
 sleep 14
 glog | grep -a -E "cadência:" > $OUT/migracao-cadencia.txt
+grep -q "valor guardado da versão antiga (desligado) passa a ligado, uma vez" $OUT/migracao-cadencia.txt && ok migracao-viu-o-valor-antigo-desligado SIM || ok migracao-viu-o-valor-antigo-desligado NAO
 grep -q "cadência: filme 24 quadros/s" $OUT/migracao-cadencia.txt && ok migracao-passou-a-ligado SIM || ok migracao-passou-a-ligado NAO
-adb shell cat /data/data/$PKG/shared_prefs/gf-player.xml | tee $OUT/migracao-depois.txt
-grep -q 'matchRateVer" value="2"' $OUT/migracao-depois.txt && ok migracao-versao-2-guardada SIM || ok migracao-versao-2-guardada NAO
+# segunda abertura SEM apagar nada: a migração não se repete (a escolha guarda-se)
+adb shell am force-stop $PKG; sleep 1; adb logcat -c
+adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfTestSubs "$BASE/teste.srt" --es gfRx 1 > $OUT/am-migracao2.txt 2>&1
+sleep 14
+glog | grep -a -E "cadência:" > $OUT/migracao2-cadencia.txt
+grep -q "versão antiga" $OUT/migracao2-cadencia.txt && ok migracao-nao-se-repete NAO || ok migracao-nao-se-repete SIM
 
 # 6) o interruptor nas Definições da TV (Início > Perfil): "Ajustar a TV ao filme: ligado" muda para desligado e a escolha guarda-se
 adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null 2>&1; adb logcat -c
@@ -130,8 +129,12 @@ key DPAD_CENTER
 sleep 1
 glog | grep -a "cadência: interruptor" | tail -1 | tee -a $RES
 glog | grep -q "cadência: interruptor desligado" && ok perfil-desliga SIM || ok perfil-desliga NAO
-adb shell cat /data/data/$PKG/shared_prefs/gf-player.xml | tee $OUT/perfil-prefs.txt
-grep -q 'matchRate" value="false"' $OUT/perfil-prefs.txt && ok perfil-guardou-desligado SIM || ok perfil-guardou-desligado NAO
+# a escolha guardou-se: abrir o filme sem extras já não lê a cadência
+adb shell am force-stop $PKG; sleep 1; adb logcat -c
+adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfTestSubs "$BASE/teste.srt" --es gfRx 1 --es gfTestApi $BASE --ez gfTestApiLive true > $OUT/am-perfil2.txt 2>&1
+sleep 14
+glog | grep -a -E "cadência: filme|cadência: pedido|cadência: sem troca" > $OUT/perfil-depois-cadencia.txt
+[ -s $OUT/perfil-depois-cadencia.txt ] && ok perfil-guardou-desligado "NAO (leu a cadência)" || ok perfil-guardou-desligado SIM
 fatal perfil
 cat $RES
 exit 0
