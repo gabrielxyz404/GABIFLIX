@@ -1,0 +1,62 @@
+30
+Physical size: 1920x1080
+Physical density: 320
+OK    abre o Mais Tarde (ecrã próprio)
+OK    título e contagens (Tudo 28: os 5 vistos ficam escondidos)
+OK    sem filtros Por ver / Vistos
+OK    nenhum título visto aparece (etiqueta Visto, filme visto sem marca)
+OK    títulos em português (nenhum nome em inglês da conta)
+OK    há linhas com ano e tipo
+OK    o foco entra na primeira linha
+OK    baixo desce de linha
+OK    cima na primeira linha leva aos filtros
+OK    filtro Filmes: 19 títulos
+OK    filtro Séries (e Filmes sai): 9 títulos
+OK    ordem A–Z
+OK    ordem por ano
+OK    ordem volta a 'Adicionados há pouco'
+OK    etiqueta 'Novo episódio' numa série
+OK    uma ficha por série, no máximo (máx por série / séries pedidas: 1 3)
+OK    OK longo abre a folha com Abrir a ficha / Marcar como visto / Selecionar vários / Remover
+OK    Marcar como visto: sai da lista e fica gravado como visto + removido na conta (0 -> 1)
+OK    aviso 'Menu: Anular' depois de marcar como visto
+FALHA Menu anula: o título volta à lista e à conta (1 -> 1) 
+OK    OK curto abre a ficha
+OK    Voltar da ficha regressa ao Mais Tarde
+OK    Remover do Mais Tarde: gravado na conta (2 -> 3)
+OK    Selecionar vários: '1 escolhido'
+OK    OK escolhe: '3 escolhidos'
+OK    Voltar sai da seleção e fica no Mais Tarde
+OK    OK longo na seleção: ações dos escolhidos
+OK    confirmação antes de remover vários
+OK    remover 3: gravados de uma vez (3 -> 6, pedidos com 3 alterações: 0 -> 1)
+OK    Voltar leva ao Início
+Total frames rendered: 284
+Janky frames: 253 (89.08%)
+50th percentile: 31ms
+90th percentile: 48ms
+95th percentile: 53ms
+50th gpu percentile: 20ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+OK    estado vazio explica como guardar um título
+OK    nenhum erro fatal no registo
+12-07 23:05:43.462  6465  6465 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 23:05:43.465  6465  6465 I AndroidRuntime: Using default boot image
+12-07 23:05:43.465  6465  6465 I AndroidRuntime: Leaving lock profiling enabled
+12-07 23:05:43.504  6465  6465 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-07 23:05:43.507  6465  6465 D AndroidRuntime: Shutting down VM
+12-07 23:05:45.913   470   975 W ActivityTaskManager: Force removing ActivityRecord{198657e u0 io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity t6 f}}: app died, no saved state
+12-07 23:05:46.391   470  2779 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity (has extras)} from uid 10076
+12-07 23:05:46.663   470   507 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvLibraryActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-07 23:05:46.668   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity: +602ms
+12-07 23:05:58.896  6567  6567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 23:05:58.897  6567  6567 I AndroidRuntime: Using default boot image
+12-07 23:05:58.897  6567  6567 I AndroidRuntime: Leaving lock profiling enabled
+12-07 23:05:58.943  6567  6567 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 23:05:59.955  6567  6567 D AndroidRuntime: Shutting down VM
+12-07 23:06:00.426  6584  6584 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-07 23:06:00.427  6584  6584 I AndroidRuntime: Using default boot image
+12-07 23:06:00.427  6584  6584 I AndroidRuntime: Leaving lock profiling enabled
+12-07 23:06:00.467  6584  6584 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-07 23:06:01.480  6584  6584 D AndroidRuntime: Shutting down VM
