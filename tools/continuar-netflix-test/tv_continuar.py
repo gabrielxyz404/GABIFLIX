@@ -9,6 +9,7 @@ from comum import *
 apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
 RES = []
+n = [0]
 def check(nome, ok, extra=''):
     RES.append(dict(nome=nome, ok=bool(ok), extra=str(extra)[:240])); print(('OK    ' if ok else 'FALHA '), nome, str(extra)[:200], flush=True)
     json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
@@ -32,18 +33,25 @@ def seed(sources):
     shs('shell', f'mkdir -p /data/data/{PKG}/shared_prefs && cp /data/local/tmp/gf-tv-src.xml /data/data/{PKG}/shared_prefs/gf-tv-src.xml && chown {uid}:{uid} /data/data/{PKG}/shared_prefs/gf-tv-src.xml && chmod 660 /data/data/{PKG}/shared_prefs/gf-tv-src.xml; restorecon -R /data/data/{PKG}/shared_prefs 2>/dev/null')
 def prefs(nome): return shs('shell', f'cat /data/data/{PKG}/shared_prefs/{nome}.xml 2>/dev/null')
 
-def abre(lib):
+def abre(lib, tentativas=3):
+    """abre o Início de teste com a biblioteca de mentira; se o «Continuar a ver» não chegar ao ecrã, guarda o diagnóstico e repete"""
     extra = f"--es gfTestApi {MOCK} --es gfTestLib '{json.dumps(lib, ensure_ascii=False)}' "
     open('/tmp/go.sh', 'w', encoding='utf-8').write(f"am start -n {PKG}/.tv.TvHomeActivity {extra}\n")
     sh('push', '/tmp/go.sh', '/data/local/tmp/go.sh')
-    sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
-    sh('shell', 'input', 'keyevent', 'KEYCODE_DPAD_RIGHT'); sh('logcat', '-c')
-    sh('shell', 'sh', '/data/local/tmp/go.sh')
-    t0 = time.time()
-    while time.time() - t0 < 40:
-        if any('Continuar' in (t or '') for t in texts(dump())) or time.time() - t0 > 25: break
-        time.sleep(1.5)
-    time.sleep(2.5)
+    for t in range(1, tentativas + 1):
+        sh('shell', 'am', 'force-stop', PKG); time.sleep(2)
+        sh('shell', 'input', 'keyevent', 'KEYCODE_DPAD_RIGHT'); sh('logcat', '-c')
+        sh('shell', 'sh', '/data/local/tmp/go.sh')
+        t0 = time.time(); visto = False
+        while time.time() - t0 < 40:
+            if any('Continuar' in (x or '') for x in texts(dump())): visto = True; break
+            time.sleep(1.5)
+        if visto: time.sleep(2.5); return True
+        n[0] += 1
+        shot(OUT, f'{ROT}-diag-{n[0]:02d}')
+        open(f'{OUT}/diag-{ROT}-{n[0]:02d}.txt', 'w', encoding='utf-8').write('janela: %s\ntextos: %s\n%s\n%s' % (resumed(), [x for x in texts(dump()) if x][:30], shs('logcat', '-d', '-b', 'crash')[-2500:], shs('logcat', '-d', '-t', '150')[-6000:]))
+        print('  o Início não mostrou o «Continuar a ver»; a repetir', flush=True)
+    return False
 
 def foca(contem, tentativas=8):
     """desce até o foco estar num cartão cujo texto tem `contem`; devolve o texto do cartão (ou o último texto focado)"""
@@ -75,7 +83,6 @@ def puts():
     return out
 
 prepara(apk)
-n = [0]
 def foto(nome): n[0] += 1; shot(OUT, f'{ROT}-{n[0]:02d}-{nome}')
 
 # ---------- 1. episódio por começar: «T1 E2 · nome · Próximo episódio», sem barra; clique toca o E2 do 0 com a mesma fonte ----------
