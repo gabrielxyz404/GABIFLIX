@@ -24,8 +24,10 @@ LATENCY_MS=${LATENCY_MS:-80} LOG=$SRV nohup python3 tools/avancar-rapido/servido
 sleep 2; curl -sI http://127.0.0.1:8000/filme-hevc10.mkv | head -1
 adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c
 EXTRA="${EXTRA:-}"
-if [ "$P" = tel ]; then adb shell am start -n $PKG/.PlayerActivity --es url "$BASE/filme-hevc10.mkv" --es gfTrace 1 --es gfRx 1 $EXTRA
-else adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/filme-hevc10.mkv" --es gfTrace 1 --es gfRx 1 $EXTRA; fi
+SUBT=""; SUBTV=""
+if [ "${SUBS:-0}" = 1 ]; then SUBT="--esa subs $BASE/film.srt"; SUBTV="--es gfTestSubs $BASE/film.srt"; fi
+if [ "$P" = tel ]; then adb shell am start -n $PKG/.PlayerActivity --es url "$BASE/filme-hevc10.mkv" $SUBT --es gfTrace 1 --es gfRx 1 $EXTRA
+else adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/filme-hevc10.mkv" $SUBTV --es gfTrace 1 --es gfRx 1 $EXTRA; fi
 ok=0
 for i in $(seq 1 90); do
   tst estado; sleep 2
@@ -58,5 +60,5 @@ grep -E "GabiFlixPlayer|AudioSync|AUDIOSYNC|libvlc|AndroidRuntime|FATAL|ANR in|M
 grep -c -E "FATAL EXCEPTION|ANR in" $OUT/full-$P-$L.txt | sed 's/^/linhas_fatais=/' | tee -a $RES
 rm -f $OUT/full-$P-$L.txt
 cp $SRV $OUT/servidor-pedidos-$P-$L.log
-python3 tools/avancar-rapido/analisa.py "$P-$L=$OUT/log-$P-$L.txt" | tee $OUT/tabela-$P-$L.md
+python3 tools/avancar-rapido/analisa.py "$P-$L=$OUT/log-$P-$L.txt,$OUT/resultado-$P-$L.txt" | tee $OUT/tabela-$P-$L.md
 pkill -f tools/avancar-rapido/servidor.py
