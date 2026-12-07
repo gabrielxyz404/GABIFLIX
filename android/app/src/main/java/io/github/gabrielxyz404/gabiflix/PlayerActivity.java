@@ -1140,6 +1140,7 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.Buffering:
                 boolean buf = event.getBuffering() < 100f;
+                if (!buf) lastBufEnd = SystemClock.uptimeMillis();   // só a sonda de testes lê isto
                 if (buf && !buffering && perfTime) { perfRebuf++; perf("parou para encher o buffer #" + perfRebuf + " (tempo do filme " + player.getTime() + " ms)"); }
                 // a barra do buffer andando para a frente = ligação lenta mas viva (não é queda): o vigia não refaz a ligação por isso
                 if (rec != null && event.getBuffering() > lastBufPct) rec.alive(nowSec());
@@ -2120,7 +2121,11 @@ public class PlayerActivity extends Activity {
 
     private void userSetTime(long ms) {
         userSeekCount++;
+        if (probeOn) { long pn = SystemClock.uptimeMillis(); if (probeFirstIssue < 0) probeFirstIssue = pn; probeLastIssue = pn; }
+        long c0 = SystemClock.uptimeMillis();
         player.setTime(ms);
+        long dt = SystemClock.uptimeMillis() - c0;
+        if (dt >= 8) glog("seek: setTime demorou " + dt + " ms na thread principal");
     }
 
     /** quadros mostrados pelo libVLC desde o início da mídia (-1 se não der) */
@@ -2134,7 +2139,13 @@ public class PlayerActivity extends Activity {
         finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
     }
 
-    /** val = "delta_ms,toques,intervalo_ms": faz os toques como o botão (skip) e regista "MEDIDA ..." com os tempos desde o 1.º toque */
+    /** instantes (uptime) do 1.º e do último seek do utilizador durante a sonda, e do último fim de buffer; só a sonda os lê */
+    private long probeFirstIssue = -1, probeLastIssue = -1, lastBufEnd = -1;
+    private boolean probeOn = false;
+
+    /** val = "delta_ms,toques,intervalo_ms": faz os toques como o botão (skip) e regista "MEDIDA ..." com os tempos desde o 1.º toque.
+        quadro_ms = quando o 1.º quadro novo foi mostrado: o fim da 1.ª pausa (>= 100 ms) na contagem de quadros mostrados que começa no seek e acaba depois do último seek;
+        retoma_ms = fim do buffer (evento Buffering 100 %) depois do último seek; visual_ms = barra e relógio já no destino final. */
     private void runTapsProbe(String val) {
         final String[] a = val.split(",");
         final long d = Long.parseLong(a[0].trim());
@@ -2144,8 +2155,11 @@ public class PlayerActivity extends Activity {
         final long goal = Math.max(0, Math.min(len > 0 ? len - 1000 : Long.MAX_VALUE, from + d * n));
         final long t0 = SystemClock.uptimeMillis();
         final int seeks0 = userSeekCount;
-        final long[] mark = {-1, -1, -1, -1};   // visual, posição, quadro, picturas ao chegar
-        glog("MEDIDA inicio toques=" + n + " delta=" + d + " de=" + from + " alvo=" + goal + " intervalo=" + gap);
+        final long[] mark = {-1, -1, -1};   // visual, quadro, retoma
+        final long[] pic = {displayedPictures(), 0};   // quadros mostrados; instante (desde t0) do último aumento
+        final boolean statsOk = pic[0] >= 0;
+        probeOn = true; probeFirstIssue = -1; probeLastIssue = -1; lastBufEnd = -1;
+        glog("MEDIDA inicio toques=" + n + " delta=" + d + " de=" + from + " alvo=" + goal + " intervalo=" + gap + " estatisticas=" + statsOk);
         for (int i = 0; i < n; i++) {
             if (i == 0) skip(d, false); else ui.postDelayed(() -> { if (player != null) skip(d, false); }, i * gap);
         }
@@ -2154,12 +2168,21 @@ public class PlayerActivity extends Activity {
             if (player == null) return;
             long now = SystemClock.uptimeMillis() - t0;
             if (mark[0] < 0 && now >= (n - 1) * gap && timeLabel.getText().toString().equals(want)) mark[0] = now;
-            long tt = player.getTime();
-            if (mark[1] < 0 && now >= (n - 1) * gap && tt != from && Math.abs(tt - goal) < Math.abs(tt - from)) { mark[1] = now; mark[3] = displayedPictures(); }
-            if (mark[1] >= 0 && mark[2] < 0 && displayedPictures() > mark[3]) mark[2] = now;
-            if (mark[2] >= 0 || now > 25000) {
-                glog("MEDIDA fim toques=" + n + " delta=" + d + " visual_ms=" + mark[0] + " posicao_ms=" + mark[1] + " quadro_ms=" + mark[2]
-                    + " quadro_desde_ultimo_ms=" + (mark[2] < 0 ? -1 : mark[2] - (n - 1) * gap) + " saltos=" + (userSeekCount - seeks0) + " tempo_final=" + tt + " alvo=" + goal);
+            if (statsOk) {
+                long c = displayedPictures();
+                if (c > pic[0]) {
+                    long g = now - pic[1];
+                    boolean afterSeek = probeFirstIssue >= 0 && pic[1] + t0 >= probeFirstIssue - 60 && now + t0 > probeLastIssue;
+                    if (mark[1] < 0 && afterSeek && g >= 100) mark[1] = now;
+                    pic[0] = c; pic[1] = now;
+                }
+            }
+            if (mark[2] < 0 && probeLastIssue >= 0 && lastBufEnd > probeLastIssue) mark[2] = lastBufEnd - t0;
+            if (mark[1] >= 0 || (!statsOk && mark[2] >= 0) || now > 25000) {
+                probeOn = false;
+                glog("MEDIDA fim toques=" + n + " delta=" + d + " visual_ms=" + mark[0] + " quadro_ms=" + mark[1] + " retoma_ms=" + mark[2]
+                    + " quadro_desde_ultimo_ms=" + (mark[1] < 0 ? -1 : mark[1] - (n - 1) * gap) + " saltos=" + (userSeekCount - seeks0)
+                    + " primeiro_seek_ms=" + (probeFirstIssue < 0 ? -1 : probeFirstIssue - t0) + " tempo_final=" + player.getTime() + " alvo=" + goal);
                 return;
             }
             ui.postDelayed(this, 10);
