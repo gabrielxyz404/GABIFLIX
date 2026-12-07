@@ -2,11 +2,8 @@ package io.github.gabrielxyz404.gabiflix;
 
 import static org.junit.Assert.*;
 
-import com.sun.net.httpserver.HttpServer;
-
 import java.io.IOException;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.junit.After;
@@ -20,9 +17,9 @@ import org.junit.Test;
  * 5) o hash passa a ser calculado na fonte que o player tocaria (não na mais leve).
  */
 public class SubTestHashTest {
-    private HttpServer server;
+    private java.net.ServerSocket server;
 
-    @After public void stop() { if (server != null) server.stop(0); }
+    @After public void stop() throws IOException { if (server != null) server.close(); }
 
     // ---- vetores (calculados à parte, em Python, com o algoritmo do OpenSubtitles: tamanho + soma de palavras de 64 bits little-endian dos primeiros e últimos 64 KiB, módulo 2^64)
     static byte[] pattern(int size) { byte[] b = new byte[size]; for (int i = 0; i < size; i++) b[i] = (byte) ((i * 7 + 3) & 0xFF); return b; }
@@ -33,31 +30,43 @@ public class SubTestHashTest {
         byte[] file; boolean honourRange = true;
     }
 
+    /** servidor HTTP mínimo (ServerSocket: o com.sun.net.httpserver não existe no classpath dos testes do Android) */
     private String start(final Srv s) throws IOException {
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/f.mkv", ex -> {
-            String rg = ex.getRequestHeaders().getFirst("Range");
-            s.ranges.add(rg == null ? "-" : rg);
-            byte[] f = s.file;
-            try {
-                if (rg != null && s.honourRange && rg.startsWith("bytes=")) {
-                    String[] p = rg.substring(6).split("-");
-                    int a = Integer.parseInt(p[0]), b = Math.min(f.length - 1, Integer.parseInt(p[1]));
-                    ex.getResponseHeaders().add("Content-Range", "bytes " + a + "-" + b + "/" + f.length);
-                    ex.sendResponseHeaders(206, b - a + 1);
-                    try (OutputStream o = ex.getResponseBody()) { o.write(f, a, b - a + 1); }
-                } else {
-                    ex.sendResponseHeaders(200, f.length);
-                    try (OutputStream o = ex.getResponseBody()) { o.write(f); }
-                }
-            } catch (IOException ignored) {}
-            ex.close();
+        final java.net.ServerSocket ss = new java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
+        server = ss;
+        Thread acc = new Thread(() -> {
+            while (!ss.isClosed()) {
+                try {
+                    final java.net.Socket c = ss.accept();
+                    new Thread(() -> { try { handle(s, c); } catch (Exception ignored) {} finally { try { c.close(); } catch (IOException ignored) {} } }).start();
+                } catch (IOException e) { return; }
+            }
         });
-        // como o debrid: o link do addon responde 302 para o ficheiro
-        server.createContext("/resolve/x/y.mkv", ex -> { ex.getResponseHeaders().add("Location", "/f.mkv"); ex.sendResponseHeaders(302, -1); ex.close(); });
-        server.createContext("/negado", ex -> { ex.sendResponseHeaders(403, -1); ex.close(); });
-        server.start();
-        return "http://127.0.0.1:" + server.getAddress().getPort();
+        acc.setDaemon(true); acc.start();
+        return "http://127.0.0.1:" + ss.getLocalPort();
+    }
+
+    private static void handle(Srv s, java.net.Socket c) throws IOException {
+        java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(), StandardCharsets.ISO_8859_1));
+        String line = in.readLine();
+        if (line == null) return;
+        String path = line.split(" ")[1], rg = null, h;
+        while ((h = in.readLine()) != null && !h.isEmpty()) if (h.toLowerCase(Locale.ROOT).startsWith("range:")) rg = h.substring(6).trim();
+        OutputStream o = c.getOutputStream();
+        if (path.equals("/resolve/x/y.mkv")) { o.write("HTTP/1.1 302 Found\r\nLocation: /f.mkv\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1)); o.flush(); return; }
+        if (path.equals("/negado")) { o.write("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1)); o.flush(); return; }
+        s.ranges.add(rg == null ? "-" : rg);
+        byte[] f = s.file;
+        if (rg != null && s.honourRange && rg.startsWith("bytes=")) {
+            String[] p = rg.substring(6).split("-");
+            int a = Integer.parseInt(p[0]), b = Math.min(f.length - 1, Integer.parseInt(p[1]));
+            o.write(("HTTP/1.1 206 Partial Content\r\nContent-Range: bytes " + a + "-" + b + "/" + f.length + "\r\nContent-Length: " + (b - a + 1) + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+            o.write(f, a, b - a + 1);
+        } else {
+            o.write(("HTTP/1.1 200 OK\r\nContent-Length: " + f.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+            o.write(f);
+        }
+        o.flush();
     }
 
     @Test public void moviehashMatchesKnownVectors() throws Exception {
@@ -77,7 +86,7 @@ public class SubTestHashTest {
             assertEquals("tamanho " + s.file.length + " erro=" + h.error, c[1], h.hash);
             assertEquals(s.file.length, h.size);
             assertEquals("pede o início e o fim do ficheiro", Arrays.asList("bytes=0-65535", "bytes=" + (s.file.length - 65536) + "-" + (s.file.length - 1)), s.ranges);
-            server.stop(0); server = null;
+            server.close(); server = null;
         }
     }
 
@@ -101,7 +110,7 @@ public class SubTestHashTest {
         SubtitleSync.VideoHash c = SubtitleSync.computeHash("ftp://x/y");
         assertEquals("link não é http", SubTestReport.hashReason(c.error));
         Srv tiny = new Srv(); tiny.file = pattern(1000);
-        server.stop(0); String base2 = start(tiny);
+        server.close(); String base2 = start(tiny);
         assertEquals("ficheiro curto", SubTestReport.hashReason(SubtitleSync.computeHash(base2 + "/f.mkv").error));
         assertEquals("tempo esgotado", SubTestReport.hashReason("tempo esgotado (25 s)"));
         assertEquals("ligação falhou", SubTestReport.hashReason("início do arquivo: ConnectException http://10.1.2.3/x?key=SEGREDO"));
