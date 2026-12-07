@@ -79,6 +79,7 @@ jobs:
       - name: Mostrar o erro (se houver)
         if: failure()
         run: grep -n -E "error:|fatal|No such|cannot find" build.log | head -30
+      - name: Abrir o site pela raiz na janela do Mac (a raiz leve tem de passar para a UI própria)
         run: |
           xattr -cr mac/build/FramePlay.app
           mkdir -p /tmp/telas; R=/tmp/telas/resultado.txt; : > $R
