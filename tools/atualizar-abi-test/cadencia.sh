@@ -76,12 +76,10 @@ glog | grep -E "FATAL EXCEPTION" > $OUT/crash-falso.txt; [ -s $OUT/crash-falso.t
 # 4) botão Ajustes: informação do vídeo e interruptor (ligar e desligar escreve a escolha). O caminho até ao botão é às cegas e confere-se pelas fotos
 abrir ajustes
 sleep 20
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN   # baixo é idempotente na linha dos botões: acaba sempre em Legendas
-snap 4a-primeira-linha-de-botoes 0.3
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT   # Legendas > Áudio > Ecrã > Ajustes; o último não tem nada à direita
-snap 4-ajustes-selecionado 0.3
-key DPAD_CENTER; sleep 2
-snap 5-ajustes-aberto 0.5
+# sem fotos pelo meio: os controlos escondem-se sozinhos poucos segundos depois da última tecla e, escondidos, esquerda/direita correm o filme
+adb shell 'for k in DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER; do input keyevent $k; sleep 0.3; done'   # baixo é idempotente na linha dos botões (acaba em Legendas); depois Áudio, Ecrã, Ajustes, e o último não tem nada à direita; o OK abre o diálogo
+sleep 1.5
+snap 5-ajustes-aberto 0.3
 for t in 1 2 3; do dump | python3 $UI texts > $OUT/ajustes-textos.txt; grep -q 'Ajustar a TV' $OUT/ajustes-textos.txt && break; sleep 2; done; cat $OUT/ajustes-textos.txt >> $RES
 grep -qi "Ajustar a TV ao filme" $OUT/ajustes-textos.txt && ok ajustes-tem-o-interruptor SIM || ok ajustes-tem-o-interruptor NAO
 grep -q "Vídeo: " $OUT/ajustes-textos.txt && ok ajustes-mostra-o-video SIM || ok ajustes-mostra-o-video NAO
