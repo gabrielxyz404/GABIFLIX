@@ -99,6 +99,10 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 }
 .fp-svcpage .fp-svc-name {
     margin: 0;
+    flex: 1;
+    min-height: 2.2rem;
+    display: flex;
+    align-items: center;
     font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif;
     font-size: 1.7rem;
     font-weight: 800;
@@ -501,3 +505,10 @@ html[data-fp-app="mac"] .fp-svcpage .fp-progress-fill { background: #fff; }
 
 /* navegador: a barra de cima é fixa e o conteúdo rola só por baixo dela (não passa pelo vidro, como no app atual) */
 html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 77px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
+
+/* logótipo do serviço no lugar do nome (versão privada) */
+.fp-svcpage .fp-svc-name.has-logo { position: relative; }
+.fp-svcpage .fp-svc-name .fp-lg { display: block; height: 1.9rem; width: auto; max-width: 11rem; object-fit: contain; opacity: 1; }
+.fp-svcpage .fp-svc-name .fp-lg[data-a^="0."] { height: 2.2rem; }
+.fp-svcpage .fp-svc-name .fp-lg[data-a^="4."], .fp-svcpage .fp-svc-name .fp-lg[data-a^="3."] { height: 1.5rem; }
+.fp-svcpage .fp-lg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

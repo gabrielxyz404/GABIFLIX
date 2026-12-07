@@ -70,7 +70,15 @@
             var wide = m.background || FP.backdrop(m.id);
             var fr = el('div', 'fp-nv-img' + (tall ? ' is-tall' : '')); fr.appendChild(FP.img(tall || wide, true, tall ? wide : '')); frag.appendChild(fr);
             var copy = el('div', 'fp-nv-copy');
-            var tag = el('span', 'fp-nv-tag', 'EM ALTA ' + (ART[sl.s.id] || 'NO') + ' ' + sl.s.name.toUpperCase()); tag.style.color = sl.s.fg; copy.appendChild(tag);
+            var tagTxt = 'EM ALTA ' + (ART[sl.s.id] || 'NO') + ' ' + sl.s.name.toUpperCase();
+            var tag = el('span', 'fp-nv-tag', tagTxt); tag.style.color = sl.s.fg; copy.appendChild(tag);
+            FP.logos.when(sl.s.id, function (lg) {   // «EM ALTA NO» + logótipo do serviço (sem logótipo fica o texto de sempre)
+                if (!lg) return;
+                tag.textContent = ''; tag.classList.add('has-logo');
+                tag.appendChild(el('span', null, 'EM ALTA ' + (ART[sl.s.id] || 'NO')));
+                var li = FP.logos.img(lg, function () { tag.textContent = tagTxt; tag.classList.remove('has-logo'); }); tag.appendChild(li);
+                tag.appendChild(el('span', 'fp-lg-sr', sl.s.name));
+            });
             copy.appendChild(el('h2', 'fp-nv-title', m.name || ''));
             var act = el('div', 'fp-nv-actions');
             var main = el('button', 'fp-nv-btn is-main'); main.type = 'button'; main.setAttribute('data-fp', 'hero-play'); main.appendChild(FP.svg(FP.ICON.play, 16, true)); main.appendChild(document.createTextNode('Ver'));
@@ -153,7 +161,10 @@
         FP.SERVICES.forEach(function (s, i) {
             var b = el('button', 'fp-nv-svc'); b.type = 'button'; b.setAttribute('data-service', s.id); b.setAttribute('aria-label', s.name);
             b.style.setProperty('--nv-fg', s.fg); b.style.setProperty('--nv-bg', s.bg);
-            if (mac) b.textContent = s.name; else { b.appendChild(el('span', 'fp-nv-dot', s.name.charAt(0))); b.appendChild(el('span', 'fp-nv-svc-name', s.short)); }
+            b.style.setProperty('--nv-b', s.color);
+            // logótipo do serviço (privado/servicos); sem ele, o nome (Mac) ou a letra (telemóvel) de sempre
+            if (mac) FP.logos.put(b, s.id, function () { b.textContent = s.name; });
+            else { var dot = el('span', 'fp-nv-dot'); FP.logos.put(dot, s.id, function () { dot.textContent = s.name.charAt(0); }); b.appendChild(dot); b.appendChild(el('span', 'fp-nv-svc-name', s.short)); }
             b.addEventListener('pointerdown', function () { FP.data.home(s.id).catch(function () {}); }, { passive: true });   // o catálogo já vai a caminho
             b.addEventListener('click', function () { gridIndex = i; FP.router.go('#/servico/' + s.id); });
             b.addEventListener('focus', function () { gridIndex = i; });

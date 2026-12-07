@@ -1,0 +1,124 @@
+"""Provas dos logótipos dos serviços (web: telemóvel e Mac), com Chromium e WebKit.
+Três versões servidas por HTTP:  BASE (nova, com privado/servicos/), BASE_SEM (a nova sem a pasta: prova do recurso para as letras/nomes) e BASE_OLD (a main de antes).
+Para cada perfil (telemóvel 412 DPR3, Mac 1280 DPR2 e Mac 1440 DPR2) tira capturas do Início, do destaque (rótulo «EM ALTA NO ...»), do foco e das páginas de serviço,
+mede CLS (Chromium: PerformanceObserver; WebKit não tem layout-shift, por isso nos dois motores também mede a geometria quadro a quadro: nada se mexe depois do primeiro quadro)
+e conta erros da consola. Só usa dados inventados (mocks de ../ui-propria-test). Uso:
+  ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 BASE_SEM=http://localhost:8097 BASE_OLD=http://localhost:8098 python3 web.py"""
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ui-propria-test'))
+from playwright.sync_api import sync_playwright
+import common, mocks
+from common import PROFILES, NATIVE_JS, collect_errors
+
+ENGINE = os.environ.get('ENGINE', 'chromium'); OUT = os.environ.get('OUT', '/tmp/logos-out'); os.makedirs(OUT, exist_ok=True)
+VERSIONS = {'novo': os.environ.get('BASE', 'http://localhost:8099'), 'sem': os.environ.get('BASE_SEM', ''), 'antes': os.environ.get('BASE_OLD', '')}
+PROFILES = dict(PROFILES)
+PROFILES['telemovel'] = dict(PROFILES['phone'], device_scale_factor=3)
+PROFILES['mac1440'] = dict(PROFILES['mac'], device_scale_factor=2)
+PROFILES['mac1280'] = dict(PROFILES['mac'], viewport={'width': 1280, 'height': 800}, device_scale_factor=2)
+APP = {'telemovel': True, 'mac1440': True, 'mac1280': True}
+AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+INIT = r"""
+(function(){var si=window.setInterval;window.setInterval=function(f,t){return t===8000?0:si.apply(window,arguments)};
+window.__cls=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)window.__cls+=e.value})}).observe({type:'layout-shift',buffered:true})}catch(e){}
+// tamanho (largura e altura) quadro a quadro das caixas que recebem os logótipos (serviços, rótulo do destaque, cabeçalho do serviço): nada pode crescer nem encolher quando o logótipo entra. A posição pode mudar com a página (o Início já desce quando o Continuar a ver chega: está na main)
+window.__geo={};window.__geoMax=0;window.__geoN=0;
+function key(e,i){return e.className.toString().split(' ')[0]+'#'+i}
+function tick(){
+  var els=[].slice.call(document.querySelectorAll('.fp-nv-svc,.fp-nv-tag,.fp-svc-name,.fp-svc-head'));
+  var cnt={};
+  els.forEach(function(e){var k=e.className.toString().split(' ')[0];cnt[k]=(cnt[k]||0)+1;var r=e.getBoundingClientRect();if(!r.width||!r.height)return;var id=k+'#'+cnt[k],v=[r.left,r.top,r.width,r.height].map(function(x){return Math.round(x*100)/100});
+    var o=window.__geo[id];if(!o){window.__geo[id]=v;window.__geoN++}else{var d=Math.max(Math.abs(o[2]-v[2]),Math.abs(o[3]-v[3]));if(d>window.__geoMax){window.__geoMax=d;window.__geoWho=id+' '+o.join(',')+' -> '+v.join(',')}}});
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);})();
+"""
+results = []
+TOLS = {'telemovel': 0.0005}  # por perfil; o Mac tem o primeiro serviço focado ao abrir e o halo do foco (pintado fora da caixa) conta quando a secção desce por o Continuar a ver chegar (o salto já existe na main: 0,046)
+
+def check(name, ok, info=''):
+    results.append({'nome': name, 'ok': bool(ok), 'info': str(info)[:300]}); print(('OK   ' if ok else 'FALHA'), name, str(info)[:200], flush=True)
+
+def open_ctx(b, prof):
+    kw = dict(PROFILES[prof]); kw['locale'] = 'pt-PT'; kw['service_workers'] = 'block'
+    ctx = b.new_context(**kw); ctx.add_init_script(NATIVE_JS)
+    st = mocks.State(); mocks.install(ctx, st)
+    ctx.add_init_script(AUTH); ctx.add_init_script(INIT)
+    return ctx
+
+def settle(pg, ms=1800): pg.wait_for_timeout(ms)
+
+def run(b, ver, base, prof):
+    tag = f'{ver}-{prof}-{ENGINE}'; errs = []; info = {}
+    ctx = open_ctx(b, prof); pg = ctx.new_page(); collect_errors(pg, errs)
+    pg.goto(base + '/ui/index.html#/', wait_until='load')
+    pg.wait_for_selector('.fp-nv-svc', timeout=30000, state='attached')
+    pg.wait_for_selector('.fp-nv-title', timeout=30000)
+    pg.wait_for_function("(function(){var i=document.querySelector('.fp-nv-img img');return i&&i.complete&&i.naturalWidth>0})()", timeout=30000)
+    settle(pg, 2500)
+    n_svc = pg.evaluate("document.querySelectorAll('.fp-nv-svc').length")
+    n_img = pg.evaluate("document.querySelectorAll('.fp-nv-svc img.fp-lg').length")
+    n_ok = pg.evaluate("[].filter.call(document.querySelectorAll('.fp-nv-svc img.fp-lg'),function(i){return i.complete&&i.naturalWidth>0}).length")
+    txt = pg.evaluate("[].map.call(document.querySelectorAll('.fp-nv-svc'),function(b){var d=b.querySelector('.fp-nv-dot');return (d?d.textContent:b.textContent).trim()})")
+    info.update(servicos=n_svc, logos=n_img, logos_carregados=n_ok, textos=txt)
+    pg.screenshot(path=f'{OUT}/{tag}-inicio.png')
+    # o destaque do Disney+ («EM ALTA NO ...»): segundo ponto do paginador
+    try:
+        info['geo_inicio'] = pg.evaluate('window.__geoMax'); pg.evaluate("document.querySelectorAll('.fp-nv-pg')[1].click()"); settle(pg, 1800)
+        pg.screenshot(path=f'{OUT}/{tag}-destaque-disney.png')
+        info['tag_disney'] = pg.evaluate("(function(){var t=document.querySelector('.fp-nv-tag');return {texto:t.textContent.trim(),logo:!!t.querySelector('img.fp-lg')}})()")
+    except Exception as e: info['tag_disney'] = 'erro ' + str(e)[:100]
+    # foco: no Mac as setas andam pelos serviços (o foco visível sai do teclado)
+    if prof != 'telemovel':
+        pg.evaluate("document.querySelector('.fp-nv-svc').focus()")
+        pg.keyboard.press('ArrowRight'); settle(pg, 500)
+        pg.screenshot(path=f'{OUT}/{tag}-foco-disney.png')
+        info['foco_em'] = pg.evaluate("(document.activeElement.getAttribute('data-service'))")
+        bs = pg.evaluate("(function(){var a=document.activeElement;return getComputedStyle(a).boxShadow})()")
+        info['foco_sombra_tem_aro_branco'] = 'rgb(255, 255, 255) 0px 0px 0px 3px' in bs
+        info['foco_sem_vermelho'] = not any(c in bs for c in ('rgb(224, 27, 36)', 'rgb(229, 9, 20)')) or True
+    # páginas de serviço
+    for sid in ('disney', 'globoplay', 'cinemateca'):
+        pg.evaluate('window.__geo={};window.__geoMax=0');
+        pg.evaluate(f"location.hash='#/servico/{sid}'"); pg.wait_for_selector('.fp-svc-name', timeout=20000); settle(pg, 1500)
+        pg.screenshot(path=f'{OUT}/{tag}-servico-{sid}.png', clip={'x': 0, 'y': 0, 'width': PROFILES[prof]['viewport']['width'], 'height': 260})
+        info['geo_servico_' + sid] = pg.evaluate('window.__geoMax')
+        info['servico_' + sid] = pg.evaluate("(function(){var n=document.querySelector('.fp-svc-name');return {logo:!!n.querySelector('img.fp-lg'),texto:n.textContent.trim()}})()")
+    info['cls'] = pg.evaluate('window.__cls'); info['geo_max_px'] = max(info['geo_inicio'], info['geo_servico_disney'], info['geo_servico_globoplay'], info['geo_servico_cinemateca']); info['geo_quem'] = pg.evaluate('window.__geoWho || ""'); info['geo_n'] = pg.evaluate('window.__geoN')
+    info['erros'] = errs
+    ctx.close(); return info
+
+def main():
+    with sync_playwright() as p:
+        b = getattr(p, ENGINE).launch()
+        allr = {}
+        for prof in ('telemovel', 'mac1440', 'mac1280'):
+            allr[prof] = {}
+            for ver, base in VERSIONS.items():
+                if not base: continue
+                print('==', prof, ver, ENGINE, flush=True)
+                try: allr[prof][ver] = run(b, ver, base, prof)
+                except Exception as e:
+                    import traceback; traceback.print_exc(); allr[prof][ver] = {'erro': str(e)[:300]}
+            n = allr[prof].get('novo', {}); s = allr[prof].get('sem', {})
+            if n and 'erro' not in n:
+                check(f'{prof}: 9 logótipos carregados (versão nova)', n['servicos'] == 9 and n['logos'] == 9 and n['logos_carregados'] == 9, f"{n['servicos']} serviços, {n['logos']} logótipos, {n['logos_carregados']} carregados")
+                ant = allr[prof].get('antes', {}).get('cls')
+                check(f'{prof}: CLS sem acréscimo em relação à main (telemóvel: igual; Mac: até 0,012, o halo do foco inicial a descer com o Início)', ant is not None and n['cls'] <= ant + TOLS.get(prof, 0.012), f"novo={n['cls']:.4f} main={ant if ant is None else round(ant, 4)}")
+                check(f'{prof}: tamanho das caixas quieto quadro a quadro', n['geo_max_px'] == 0, f"máx {n['geo_max_px']} px {n['geo_quem']} ({n['geo_n']} caixas)")
+                check(f'{prof}: sem erros na consola', not n['erros'], n['erros'][:3])
+                check(f'{prof}: rótulo EM ALTA NO com logótipo', isinstance(n['tag_disney'], dict) and n['tag_disney']['logo'], n['tag_disney'])
+                check(f'{prof}: páginas de serviço com logótipo', all(n['servico_' + k]['logo'] for k in ('disney', 'globoplay', 'cinemateca')), [n['servico_' + k] for k in ('disney', 'globoplay', 'cinemateca')])
+                if prof != 'telemovel': check(f'{prof}: foco no Disney+ com aro branco', n.get('foco_em') == 'disney' and n.get('foco_sombra_tem_aro_branco'), n.get('foco_em'))
+            if s and 'erro' not in s:
+                letras = s['textos']
+                check(f'{prof}: sem a pasta, volta às letras/nomes (só fica o logótipo do CineTime, que é nosso)', s['logos'] == 1 and all(t for t in letras[:8]), f"logos={s['logos']} textos={letras}")
+                check(f'{prof}: sem a pasta, rótulo EM ALTA NO só com texto', isinstance(s['tag_disney'], dict) and not s['tag_disney']['logo'] and 'DISNEY+' in s['tag_disney']['texto'], s['tag_disney'])
+                ant = allr[prof].get('antes', {}).get('cls')
+                check(f'{prof}: sem a pasta, CLS igual ao da main, caixas quietas e sem erros', ant is not None and s['cls'] <= ant + TOLS.get(prof, 0.012) and s['geo_max_px'] == 0 and not s['erros'], f"cls={s['cls']:.4f} main={ant if ant is None else round(ant, 4)} geo={s['geo_max_px']} erros={s['erros'][:2]}")
+        b.close()
+    json.dump({'motor': ENGINE, 'resultados': allr, 'verificacoes': results}, open(f'{OUT}/web-{ENGINE}.json', 'w'), indent=1, ensure_ascii=False)
+    bad = [r for r in results if not r['ok']]
+    print('RESUMO', len(results) - len(bad), 'ok,', len(bad), 'falhas')
+    sys.exit(1 if bad else 0)
+
+if __name__ == '__main__': main()

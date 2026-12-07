@@ -314,7 +314,14 @@
             var head = el('div', 'fp-svc-head');
             var back = el('button', 'fp-back'); back.type = 'button'; back.setAttribute('aria-label', 'Voltar'); back.appendChild(FP.svg('M15 5l-7 7 7 7', 22, false, 2.4));
             back.addEventListener('click', FP.router.back);
-            head.appendChild(back); head.appendChild(el('h1', 'fp-svc-name' + (grad ? ' fp-grad-text' : ''), s.name));
+            var nameEl = el('h1', 'fp-svc-name' + (grad ? ' fp-grad-text' : ''), s.name);
+            FP.logos.when(s.id, function (lg) {   // o logótipo do serviço no lugar do nome (sem ele fica o nome)
+                if (!lg) return;
+                nameEl.textContent = ''; nameEl.classList.remove('fp-grad-text'); nameEl.classList.add('has-logo');
+                nameEl.appendChild(FP.logos.img(lg, function () { nameEl.textContent = s.name; nameEl.classList.remove('has-logo'); if (grad) nameEl.classList.add('fp-grad-text'); }));
+                nameEl.appendChild(el('span', 'fp-lg-sr', s.name));
+            });
+            head.appendChild(back); head.appendChild(nameEl);
             box.appendChild(head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {

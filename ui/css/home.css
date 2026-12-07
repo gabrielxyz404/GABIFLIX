@@ -68,8 +68,6 @@
     height: 96px;
     padding: 0 6px;
     border-radius: 16px;
-    background: var(--nv-bg);
-    border: 1px solid color-mix(in srgb, var(--nv-fg) 20%, transparent);
     color: var(--nv-fg);
     font-weight: 700;
     font-size: clamp(0.8rem, calc(1.05 * var(--vw)), 0.95rem);
@@ -77,8 +75,6 @@
     text-align: center;
     overflow-wrap: normal;
 }
-.fp-nova-mac .fp-nv-svc:hover { border-color: var(--nv-fg); }
-.fp-nova-mac .fp-nv-svc:focus-visible { outline: 3px solid var(--nv-fg); outline-offset: -3px; border-color: transparent; }
 
 .fp-nova-mac .fp-nv-row { display: flex; gap: 14px; height: clamp(170px, calc(25 * var(--vh)), 222px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: 4px; padding: 4px 4px 6px; margin: -4px -4px -6px; }
 .fp-nova-mac .fp-nv-row::-webkit-scrollbar { display: none; }
@@ -120,7 +116,7 @@
 .fp-nova-phone .fp-nv-svcs { display: flex; gap: 10px; padding: 18px 20px 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .fp-nova-phone .fp-nv-svcs::-webkit-scrollbar { display: none; }
 .fp-nova-phone .fp-nv-svc { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.fp-nova-phone .fp-nv-dot { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--nv-bg); border: 1px solid color-mix(in srgb, var(--nv-fg) 25%, transparent); color: var(--nv-fg); font-weight: 700; font-size: 18px; }
+.fp-nova-phone .fp-nv-dot { position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; color: var(--nv-fg); font-weight: 700; font-size: 18px; }
 .fp-nova-phone .fp-nv-svc-name { max-width: 64px; font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--nv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fp-nova-phone .fp-nv-svc:active .fp-nv-dot { transform: scale(0.96); }
 /* a fila de serviços desliza até ao último (CineTime) com a mesma margem do início */
@@ -156,7 +152,7 @@
 .fp-nova-phone.fp-v2 .fp-nv-pager { left: 0; right: 0; bottom: 14px; justify-content: center; }
 .fp-nova-phone.fp-v2 .fp-nv-svcs { gap: 12px; padding-top: 20px; }
 .fp-nova-phone.fp-v2 .fp-nv-svc { width: 72px; gap: 7px; }
-.fp-nova-phone.fp-v2 .fp-nv-dot { width: 64px; height: 64px; border-radius: 32px; font-size: 21px; }
+.fp-nova-phone.fp-v2 .fp-nv-dot { width: 64px; height: 64px; border-radius: 14px; font-size: 21px; }
 .fp-nova-phone.fp-v2 .fp-nv-svc-name { max-width: 72px; font-size: 12px; }
 .fp-nova-phone.fp-v2 .fp-nv-wide { width: 220px; height: 124px; }
 
@@ -204,3 +200,31 @@
 }
 .fp-nova-phone.fp-v2 .fp-nv-cw { flex: none; padding-top: 18px; }
 .fp-nova-phone.fp-v2:not(.has-cw) { justify-content: flex-start; }
+/* ---------- Serviços: mosaico de vidro com o logótipo (versão privada; sem logótipo fica a letra ou o nome) ---------- */
+.fp-nova .fp-nv-dot, .fp-nova-mac .fp-nv-svc {
+    position: relative;
+    background: radial-gradient(90% 70% at 50% 108%, color-mix(in srgb, var(--nv-b) 34%, transparent), transparent 70%), linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.07));
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    /* sem sombra por fora em repouso: o que se pinta fora da caixa conta para o CLS quando a secção desce (o halo na cor da marca só aparece no foco e no rato) */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -12px 20px -8px rgba(0, 0, 0, 0.4);
+}
+.fp-nova .fp-lg { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; padding: 20% 16%; object-fit: contain; opacity: 1; transition: none; pointer-events: none; -webkit-user-drag: none; }
+.fp-nova-mac .fp-nv-svc .fp-lg { padding: 22% 15%; }
+.fp-nova .fp-lg[data-a^="0."] { padding: 18% 30%; }   /* desenho mais alto que largo (o N da Netflix) */
+.fp-nova-mac .fp-nv-svc .fp-lg[data-a^="0."] { padding: 14% 38%; }
+.fp-nova .fp-lg[data-a^="1."] { padding: 17% 17%; }   /* quase quadrado (Paramount+, Claro video, CineTime) */
+.fp-nova-mac .fp-nv-svc .fp-lg[data-a^="1."] { padding: 14% 30%; }
+/* aro de foco: branco, com halo na cor da marca (sem barra) */
+.fp-nova-mac .fp-nv-svc:hover { border-color: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 22px -8px color-mix(in srgb, var(--nv-b) 60%, transparent); }
+.fp-nova-mac .fp-nv-svc:focus-visible, .fp-nova-phone .fp-nv-svc:focus-visible .fp-nv-dot {
+    outline: none; border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 3px #fff, 0 0 34px 2px color-mix(in srgb, var(--nv-b) 75%, transparent);
+}
+.fp-nova-phone .fp-nv-svc:focus-visible { outline: none; }
+/* «EM ALTA NO» + logótipo; a altura da linha é a mesma com ou sem logótipo (nada salta) */
+.fp-nv-tag { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.fp-nova .fp-nv-tag .fp-lg[data-a] { position: static; width: auto; height: 22px; padding: 0; flex: none; opacity: 1; }
+.fp-nova .fp-nv-tag .fp-lg[data-a^="4."], .fp-nova .fp-nv-tag .fp-lg[data-a^="3."] { height: 16px; }
+.fp-nova-mac .fp-nv-tag .fp-lg[data-a] { height: 24px; }
+.fp-nova-mac .fp-nv-tag .fp-lg[data-a^="4."], .fp-nova-mac .fp-nv-tag .fp-lg[data-a^="3."] { height: 18px; }
+.fp-lg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

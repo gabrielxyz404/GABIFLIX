@@ -1,0 +1,62 @@
+name: Logótipos dos serviços - provas (web e TV, sem publicar)
+
+# Provas dos logótipos dos serviços (privado/servicos): web (Chromium e WebKit; telemóvel 412 DPR3, Mac 1280/1440 DPR2; capturas, CLS, recurso sem a pasta) e TV
+# (a TV entra num segundo commit). NÃO publica o app: só corre em push para
+# logos-servicos-run-**. Resultados nos branches logos-servicos-out-<ramo>-web-chromium, -web-webkit e logos-servicos-out-<ramo>.
+on:
+  push:
+    branches: ['logos-servicos-run-**']
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: 60695b47a003bee2f17106c318f55e11f0bee8ef
+
+jobs:
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright
+        run: |
+          pip install playwright pillow numpy
+          playwright install --with-deps ${{ matrix.engine }}
+      - name: Três versões em HTTP (nova, nova sem a pasta privada, main de antes)
+        run: |
+          mkdir sem && for f in $(ls -A novo | grep -v '^\.git$' | grep -v '^privado$'); do cp -r "novo/$f" "sem/$f"; done
+          (cd novo && nohup python3 -m http.server 18101 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          (cd sem && nohup python3 -m http.server 18102 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          (cd base && nohup python3 -m http.server 18103 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 2; curl -sf http://127.0.0.1:18101/privado/servicos/mapa.json >/dev/null && echo nova-com-pasta
+          ! curl -sf http://127.0.0.1:18102/privado/servicos/mapa.json >/dev/null && echo sem-pasta
+      - name: Provas web
+        env:
+          ENGINE: ${{ matrix.engine }}
+          OUT: ${{ github.workspace }}/out
+          BASE: http://127.0.0.1:18101
+          BASE_SEM: http://127.0.0.1:18102
+          BASE_OLD: http://127.0.0.1:18103
+        run: python3 novo/tools/logos-servicos-test/web.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm medicoes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:logos-servicos-out-${{ github.ref_name }}-web-${{ matrix.engine }}
