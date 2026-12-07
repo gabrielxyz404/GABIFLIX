@@ -1,6 +1,7 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.json.JSONArray;
@@ -91,6 +92,38 @@ public class StremioProgressTest {
         assertEquals(0, st.optLong("timeOffset"));
         assertEquals(1, st.optInt("flaggedWatched"));
         assertEquals("tt9", st.optString("video_id"));
+        assertTrue("filme visto sai do Mais Tarde", it.optBoolean("removed"));
+        assertFalse(it.optBoolean("temp"));
+    }
+
+    @Test public void finishedMovieLeavesTheWatchlistButKeepsProgressAndWatchedAndComesBackOnlyWhenReopened() throws Exception {
+        JSONObject it = item(null, 0, 0);
+        Stremio.applyProgress(it, movie(), null, "tt9", 109 * 60_000L, 120 * 60_000L, true, NOW, TODAY);   // 2 h, genérico de 12 min
+        assertTrue(it.optBoolean("removed"));
+        JSONObject st = it.getJSONObject("state");
+        assertEquals(1, st.optInt("flaggedWatched"));
+        assertEquals(1, st.optInt("timesWatched"));
+        assertEquals(109 * 60_000L, st.optLong("timeWatched"));
+        // a pessoa volta a abrir e para a meio: fica só no Continuar a ver (temp), sem voltar ao Mais Tarde
+        Stremio.applyProgress(it, movie(), null, "tt9", 20 * 60_000L, 120 * 60_000L, false, NOW, TODAY);
+        assertTrue(it.optBoolean("removed"));
+        assertTrue(it.optBoolean("temp"));
+        assertEquals(20 * 60_000L, st.optLong("timeOffset"));
+    }
+
+    @Test public void movieStoppedInTheMiddleStaysInTheWatchlist() throws Exception {
+        JSONObject it = item(null, 0, 0);
+        Stremio.applyProgress(it, movie(), null, "tt9", 30 * 60_000L, 120 * 60_000L, false, NOW, TODAY);
+        assertFalse(it.optBoolean("removed"));
+    }
+
+    @Test public void seriesStaysInTheWatchlistUntilTheLastEpisodeEnds() throws Exception {
+        JSONObject it = item("tt1:2:4", 100, 2_700_000);
+        Stremio.applyProgress(it, series(), eps(2, 5), "tt1:2:4", 2_700_000, 2_700_000, true, NOW, TODAY);
+        assertFalse(it.optBoolean("removed"));
+        JSONObject last = item("tt1:2:5", 100, 2_700_000);
+        Stremio.applyProgress(last, series(), eps(2, 5), "tt1:2:5", 2_700_000, 2_700_000, true, NOW, TODAY);
+        assertTrue(last.optBoolean("removed"));
     }
 
     @Test public void existingWatchedListIsKept() throws Exception {
