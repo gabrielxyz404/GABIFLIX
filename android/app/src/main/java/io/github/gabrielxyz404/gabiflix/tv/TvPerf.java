@@ -12,6 +12,9 @@ final class TvPerf {
     private TvPerf() {}
 
     static volatile boolean on;
+
+    /** quantas vistas as listas devolveram à reserva (PosterAdapter.onViewRecycled): serve para medir o que cada troca de aba recicla */
+    static volatile int recycled;
     private static boolean strict;
 
     static void init(Intent i) {
@@ -34,6 +37,11 @@ final class TvPerf {
     /** uma imagem chegou: tamanho do bitmap descodificado e da vista onde vai */
     static void img(String kind, int bw, int bh, String config, int vw, int vh) {
         if (on) Log.i("GFIMG", "img|" + kind + "|" + bw + "x" + bh + "|" + config + "|" + vw + "x" + vh);
+    }
+
+    /** um catálogo do site foi interpretado (para contar interpretações repetidas do mesmo ficheiro) */
+    static void parse(String file) {
+        if (on) Log.i("GFPARSE", "parse|" + file);
     }
 
     /**

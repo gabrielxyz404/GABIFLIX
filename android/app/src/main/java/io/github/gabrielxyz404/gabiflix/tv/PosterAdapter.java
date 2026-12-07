@@ -286,6 +286,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     @Override
     public void onViewRecycled(@NonNull H holder) {
         super.onViewRecycled(holder);
+        TvPerf.recycled++;
         try { if (rm != null) rm.clear(holder.img); } catch (Throwable ignored) {}
         holder.name.setVisibility(View.VISIBLE);
     }

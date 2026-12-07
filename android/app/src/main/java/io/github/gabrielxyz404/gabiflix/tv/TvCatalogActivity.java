@@ -172,7 +172,9 @@ public class TvCatalogActivity extends TvBase {
         tab = idx;
         paintTabs();
         generation++;
+        final int recycledBefore = TvPerf.recycled;
         content.removeAllViews();
+        if (TvPerf.on) android.util.Log.i("GFPERF", "tab-switch|" + idx + "|recycled=" + (TvPerf.recycled - recycledBefore));
         contRow = null;
         featured = null; spotPending = null; gridView = null; outer = null;
         spotBox.removeCallbacks(spotApply);

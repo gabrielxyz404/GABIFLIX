@@ -101,7 +101,15 @@ public class TvHomeActivity extends TvBase {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
         io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
-        if (getIntent().getStringExtra("gfTestApi") != null) { Stremio.useTestApi(getIntent().getStringExtra("gfTestApi")); Stremio.fakeLibrary(getApplicationContext(), testLibrary(getIntent().getStringExtra("gfTestLib"))); } // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
+        // só nos testes: os dois endereços do site (novo,antigo) a testar, em vez dos do GitHub Pages
+        String testHosts = getIntent().getStringExtra("gfTestSiteHosts");
+        if (testHosts != null && testHosts.contains(",")) io.github.gabrielxyz404.gabiflix.Site.useTestHosts(testHosts.split(",")[0], testHosts.split(",")[1]);
+        if (getIntent().getStringExtra("gfTestApi") != null) {   // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
+            Stremio.useTestApi(getIntent().getStringExtra("gfTestApi"));
+            if (getIntent().getBooleanExtra("gfTestApiLive", false)) Stremio.testLogin(getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
+            else Stremio.fakeLibrary(getApplicationContext(), testLibrary(getIntent().getStringExtra("gfTestLib")));
+            Stremio.testShiftHours(getIntent().getIntExtra("gfTestHourShift", 0));
+        }
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
         LinearLayout root = new LinearLayout(this);
@@ -348,6 +356,7 @@ public class TvHomeActivity extends TvBase {
         if (f != null && !f.title.isEmpty()) {
             heroTitle.setText(f.title);
             heroText.setText(f.text.isEmpty() ? f.info : f.text);
+            if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + s.id + "|" + f.title);
         } else {
             heroTitle.setText(s.name);
             heroText.setText(cine ? "Cinema, clássicos e o que não está nos streamings" : "Ver catálogo");
@@ -387,6 +396,19 @@ public class TvHomeActivity extends TvBase {
 
     /** só para os testes automáticos: abre um vídeo direto no player */
     private void testPlay(Intent i) {
+        // só nos testes (com a API de teste): como se o player tivesse fechado a meio de um vídeo: o próximo onResume entrega o progresso à biblioteca
+        // {"meta": {id,type,name,poster}, "videoId": "...", "time": ms, "length": ms}
+        String played = i != null ? i.getStringExtra("gfTestPlayed") : null;
+        if (played != null && Stremio.testApi()) {
+            try {
+                JSONObject p = new JSONObject(played);
+                String vid = p.getString("videoId");
+                getSharedPreferences("gf-tv-play", MODE_PRIVATE).edit().putString("meta", p.getJSONObject("meta").toString()).putString("videoId", vid).putString("url", "http://x/e1").commit();
+                getSharedPreferences("gf-last-session", MODE_PRIVATE).edit().putLong("time", p.getLong("time")).putLong("length", p.getLong("length")).putBoolean("ended", false)
+                        .putString("url", "http://x/e1").putString("videoId", vid).commit();
+            } catch (Exception e) { android.util.Log.e("GFTest", "gfTestPlayed: " + e); }
+            return;
+        }
         if (i != null && i.getBooleanExtra("gfTestPicker", false)) {
             java.util.List<Stremio.Source> l = new java.util.ArrayList<>();
             String[][] f = {
@@ -559,6 +581,7 @@ public class TvHomeActivity extends TvBase {
         String sig = contSig(out);
         if (had && sig.equals(lastContSig)) return;
         lastContSig = sig;
+        if (TvPerf.on) android.util.Log.i("GFPERF", "cont-show|" + out.size() + "|" + sig);
         View f = getCurrentFocus();
         boolean focusInside = f != null && contList.findContainingItemView(f) != null;
         contAdapter.set(out);

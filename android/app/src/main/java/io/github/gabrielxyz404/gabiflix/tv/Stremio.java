@@ -36,6 +36,19 @@ final class Stremio {
         CastPhotos.useTestBase(base);   // a Wikipédia de mentira (fotos do elenco) está no mesmo servidor de teste
     }
 
+    /** só nos testes: a API é a máquina de teste do emulador (http://10.0.2.2:porta/) */
+    static boolean testApi() { return API.startsWith("http://10.0.2.2"); }
+
+    /** só nos testes: entra com uma conta de mentira, SEM biblioteca de mentira (a biblioteca vem da API de teste, pelo caminho de verdade) */
+    static void testLogin(Context c) {
+        if (testApi() && authKey(c) == null) prefs(c).edit().putString("authKey", "teste").putString("email", "teste@frameplay.test").apply();
+    }
+
+    /** só nos testes: avança o relógio dos endereços com hora/dia (para simular "abrir uma hora depois" sem mexer no relógio do aparelho) */
+    private static volatile long shiftMs;
+    static void testShiftHours(int h) { if (testApi()) shiftMs = h * 3600_000L; }
+    private static long clock() { return System.currentTimeMillis() + shiftMs; }
+
     static String site() { return io.github.gabrielxyz404.gabiflix.Site.resolve(); }
     static String CINEMETA = "https://v3-cinemeta.strem.io";
 
@@ -243,7 +256,7 @@ final class Stremio {
         try {
             String shard = id.length() >= 2 ? id.substring(id.length() - 2) : "00";
             if (shard.length() != 2 || !Character.isDigit(shard.charAt(0)) || !Character.isDigit(shard.charAt(1))) return null;
-            String url = site() + "data/desc/" + shard + ".json?v=" + (System.currentTimeMillis() / 86400000L);
+            String url = site() + "data/desc/" + shard + ".json?v=" + (clock() / 86400000L);
             JSONObject d = DESC_SHARDS.get(url);
             if (d == null) { d = new JSONObject(Net.getCached(url)); DESC_SHARDS.put(url, d); }
             String s = d.optString(id, null);
@@ -289,7 +302,7 @@ final class Stremio {
     }
 
     // ---------- catálogos do FramePlay (os mesmos do celular) ----------
-    private static String hour() { return String.valueOf(System.currentTimeMillis() / 3600000L); }
+    private static String hour() { return String.valueOf(clock() / 3600000L); }
 
     /** catálogos já interpretados (só os pequenos, por pouco tempo): as 5 fileiras de uma página pedem o mesmo "-home" ao mesmo tempo e antes cada uma o interpretava de novo */
     private static final android.util.LruCache<String, Object[]> PARSED = new android.util.LruCache<>(4);
@@ -303,6 +316,7 @@ final class Stremio {
         Object[] hit = PARSED.get(url);
         if (hit != null && now - (Long) hit[1] <= PARSED_TTL_MS) return (JSONObject) hit[0];
         String raw = Net.getCached(url);
+        TvPerf.parse(file);
         JSONObject o = new JSONObject(raw);
         if (raw.length() <= PARSED_MAX_CHARS) PARSED.put(url, new Object[]{o, now});
         return o;

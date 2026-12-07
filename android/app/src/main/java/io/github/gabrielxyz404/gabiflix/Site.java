@@ -22,6 +22,14 @@ public final class Site {
     private static volatile String testBase;
     public static void useTestBase(String base) { if (base != null && base.startsWith("http://10.0.2.2")) testBase = base.endsWith("/") ? base : base + "/"; }
 
+    /** só nos testes automáticos: o par de endereços a testar (novo, antigo), servidos pelo runner em http://10.0.2.2:PORTA/..., em vez dos do GitHub Pages */
+    private static volatile String[] testHosts;
+    public static void useTestHosts(String novo, String antigo) {
+        if (novo == null || antigo == null || !novo.startsWith("http://10.0.2.2") || !antigo.startsWith("http://10.0.2.2")) return;
+        testHosts = new String[]{novo.endsWith("/") ? novo : novo + "/", antigo.endsWith("/") ? antigo : antigo + "/"};
+    }
+    private static String[] urls() { String[] t = testHosts; return t != null ? t : new String[]{NOVO, ANTIGO}; }
+
     private static volatile String resolved;
     private static volatile long resolvedAt;
 
@@ -44,7 +52,7 @@ public final class Site {
     /** Como {@link #resolve()}, mas devolve null quando nenhum dos dois endereços respondeu (sem internet), em vez de adivinhar. Chamar fora da thread principal. */
     public static String probe() {
         final boolean[] ok = new boolean[2];
-        final String[] urls = {NOVO, ANTIGO};
+        final String[] urls = urls();
         Thread[] ts = new Thread[2];
         for (int i = 0; i < 2; i++) {
             final int k = i;
@@ -52,7 +60,7 @@ public final class Site {
             ts[i].start();
         }
         for (Thread t : ts) { try { t.join(5000); } catch (InterruptedException ignored) {} }
-        String pick = ok[0] ? NOVO : ok[1] ? ANTIGO : null;
+        String pick = ok[0] ? urls[0] : ok[1] ? urls[1] : null;
         if (pick == null) return null;
         resolved = pick;
         resolvedAt = System.currentTimeMillis();
