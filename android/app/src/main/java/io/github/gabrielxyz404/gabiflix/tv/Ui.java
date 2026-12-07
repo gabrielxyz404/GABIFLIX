@@ -73,6 +73,40 @@ final class Ui {
         return s;
     }
 
+    /** foco dos cartões de serviço: só o aro branco (sem halo colorido) */
+    static Drawable focusRingGlow(Context c, float radiusDp, int brand) {
+        // só o aro branco (o foco do comando); a cor do serviço fica toda por dentro do mosaico, sem halo por fora
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(c, radiusDp)); ring.setStroke(dp(c, 3), Color.WHITE);
+        s.addState(new int[]{android.R.attr.state_focused}, ring);
+        s.addState(new int[]{}, new GradientDrawable());
+        return s;
+    }
+
+    private static int mix(int brand, int base, float f) {
+        int r = Math.round(Color.red(brand) * f + Color.red(base) * (1 - f)), g = Math.round(Color.green(brand) * f + Color.green(base) * (1 - f)), b = Math.round(Color.blue(brand) * f + Color.blue(base) * (1 - f));
+        return Color.rgb(r, g, b);
+    }
+
+    /** vidro tingido na cor do serviço: película da cor (degradê vertical), cor forte a subir de baixo, reflexo claro em cima e aro na cor; só gradientes desenhados uma vez, sem desfoque */
+    static Drawable glassTile(Context c, float radiusDp, int brand) {
+        float r = dp(c, radiusDp);
+        int dark = 0xFF0D0E14;
+        GradientDrawable film = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{mix(brand, dark, 0.26f), mix(brand, dark, 0.12f)});
+        film.setCornerRadius(r);
+        GradientDrawable tint = new GradientDrawable();
+        tint.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        tint.setGradientCenter(0.5f, 1.12f);
+        tint.setGradientRadius(dp(c, 84));
+        tint.setColors(new int[]{(brand & 0x00FFFFFF) | 0xC7000000, 0x00000000});
+        tint.setCornerRadius(r);
+        GradientDrawable shine = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0x33FFFFFF, 0x08FFFFFF, 0x00FFFFFF});
+        shine.setCornerRadius(r);
+        GradientDrawable edge = new GradientDrawable();
+        edge.setColor(Color.TRANSPARENT); edge.setCornerRadius(r); edge.setStroke(Math.max(1, dp(c, 1)), mix(brand, 0xFFFFFFFF, 0.52f) & 0x00FFFFFF | 0xB0000000);
+        return new android.graphics.drawable.LayerDrawable(new Drawable[]{film, tint, shine, edge});
+    }
+
     /** cor de apoio de cada serviço (Globoplay tem degradê: amarelo para laranja) */
     static int accent2(String id, int accent) { return "globoplay".equals(id) ? 0xFFFF6A1F : accent; }
 
