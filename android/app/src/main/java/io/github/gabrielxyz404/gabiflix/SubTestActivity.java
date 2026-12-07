@@ -82,7 +82,7 @@ public class SubTestActivity extends Activity {
         if (hooks && (v = getIntent().getStringExtra("gfMode")) != null) mode = "saver".equals(v) ? SubTestEngine.MODE_SAVER : SubTestEngine.MODE_COMPLETE;
         if (hooks && (v = getIntent().getStringExtra("gfNet")) != null) net = "mobile".equals(v) ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI;
         if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
-        if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(SubTestEngine.POOL, Integer.parseInt(v))); } catch (Exception ignored) {} }
+        if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
         if (hooks && (v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0A0A10);
