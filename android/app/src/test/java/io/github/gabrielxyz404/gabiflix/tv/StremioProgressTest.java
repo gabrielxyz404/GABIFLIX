@@ -103,4 +103,64 @@ public class StremioProgressTest {
         assertTrue(EpisodeFlow.isWatched(w, ids, "tt1:1:1") && EpisodeFlow.isWatched(w, ids, "tt1:1:3"));
         assertEquals(false, EpisodeFlow.isWatched(w, ids, "tt1:1:2"));
     }
+
+    // ---------- «Continuar a ver» como na Netflix ----------
+
+    private static JSONObject movie() throws Exception { return new JSONObject().put("id", "tt9").put("type", "movie").put("name", "Filme"); }
+
+    @Test public void movieClosedInsideALongCreditsRollIsWatchedWhenThePlayerSaysSo() throws Exception {
+        // 2 h com 12 min de genérico: fecha aos 109 min (90,8 %); o player detetou o genérico e entrega "ended"
+        JSONObject it = item(null, 0, 0);
+        Stremio.applyProgress(it, movie(), null, "tt9", 109 * 60_000L, 120 * 60_000L, true, NOW, TODAY);
+        JSONObject st = it.getJSONObject("state");
+        assertEquals(0, st.optLong("timeOffset"));
+        assertEquals(1, st.optInt("flaggedWatched"));
+    }
+
+    @Test public void movieWithLessThanEightMinutesLeftIsWatched() throws Exception {
+        JSONObject it = item(null, 0, 0);
+        Stremio.applyProgress(it, movie(), null, "tt9", 83 * 60_000L, 90 * 60_000L, false, NOW, TODAY);   // 90 min: faltam 7 (92,2 %)
+        assertEquals(0, it.getJSONObject("state").optLong("timeOffset"));
+        JSONObject it2 = item(null, 0, 0);
+        Stremio.applyProgress(it2, movie(), null, "tt9", 81 * 60_000L, 90 * 60_000L, false, NOW, TODAY);   // faltam 9: ainda não
+        assertEquals(81 * 60_000L, it2.getJSONObject("state").optLong("timeOffset"));
+    }
+
+    @Test public void episodeFinishedWithoutTheEpisodeListStaysFinishedAndTheListSendsItToTheNextOne() throws Exception {
+        JSONObject it = item("tt1:1:1", 100, 1_320_000);
+        Stremio.applyProgress(it, series(), null, "tt1:1:1", 1_320_000, 1_320_000, true, NOW, TODAY);   // sem lista (sem rede)
+        JSONObject st = it.getJSONObject("state");
+        assertEquals("tt1:1:1", st.optString("video_id"));
+        assertTrue("continua na lista, mas como acabado", st.optLong("timeOffset") >= 1_320_000);
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = io.github.gabrielxyz404.gabiflix.ContinueRules.plan("series", "tt1", st, eps(1, 3), null, TODAY);
+        assertEquals("tt1:1:2", p.videoId);
+        assertEquals(io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NEXT, p.kind);
+    }
+
+    @Test public void cardsShowTheEpisodeAndTheBarOnlyWhenInTheMiddle() throws Exception {
+        Stremio.fakeEpisodes("tt1", eps(1, 3));
+        JSONObject mid = item("tt1:1:2", 900_000, 1_800_000).put("type", "series").put("name", "Série");
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card a = Stremio.card(mid);
+        assertEquals("T1 E2", a.line2);
+        assertEquals(50, a.pct);
+        JSONObject next = item("tt1:1:2", 1, 0).put("type", "series").put("name", "Série");
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card b = Stremio.card(next);
+        assertEquals("Próximo episódio", b.badge);
+        assertEquals(-1, b.pct);
+    }
+
+    @Test public void theSameSourceIsPickedForTheNextEpisode() {
+        Stremio.Source cur = src("Torrentio", "Torrentio [RD+] 1080p", "Serie.S01E01.1080p.WEB-DL.x265-GRP\n💾 1.4 GB", "https://x/1");
+        Stremio.Source same = src("Torrentio", "Torrentio [RD+] 1080p", "Serie.S01E02.1080p.WEB-DL.x265-GRP\n💾 1.5 GB", "https://x/2");
+        Stremio.Source k4 = src("Torrentio", "Torrentio [RD+] 4k", "Serie.S01E02.2160p.WEB-DL.x265-GRP\n💾 9 GB", "https://x/4");
+        Stremio.Source other = src("Outro", "Outro [RD+] 1080p", "Serie.S01E02.1080p.WEB-DL.x265-GRP\n💾 1.5 GB", "https://x/5");
+        assertEquals(same, Stremio.matchSame(cur, java.util.Arrays.asList(k4, other, same)));
+        assertEquals(null, Stremio.matchSame(cur, java.util.Arrays.asList(k4, other)));
+    }
+
+    private static Stremio.Source src(String addon, String name, String title, String url) {
+        Stremio.Source s = new Stremio.Source();
+        s.addon = addon; s.name = name; s.title = title; s.url = url;
+        return s;
+    }
 }

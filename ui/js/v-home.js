@@ -12,20 +12,68 @@
 
     function greeting() { var h = new Date().getHours(); return h >= 5 && h < 12 ? 'Bom dia' : (h >= 12 && h < 20 ? 'Boa tarde' : 'Boa noite'); }
 
-    // Retomar: com a fonte guardada toca direto no player (no minuto onde parou); senão abre a ficha do título
+    // Retomar, como na Netflix: o filme toca no minuto onde parou; a série vai direto ao episódio certo (FP.store.plan): a meio de um episódio abre o player no
+    // minuto onde parou com a fonte guardada; um episódio por começar toca do início com a fonte «igual» à do episódio anterior (mesmo addon, qualidade e
+    // grupo: FP.continuar.matchNext); sem fonte igual abre logo a janela de fontes desse episódio, não a ficha. Sem player nativo (navegador) abre a ficha.
     FP.resume = resume;
+    function openEpisodeSources(meta, vid) {
+        FP.hint = FP.hint || {}; FP.hint[meta.id] = meta; FP.origin = null;
+        FP.router.go('#/detail/' + encodeURIComponent(meta.type) + '/' + encodeURIComponent(meta.id) + '/' + encodeURIComponent(vid));
+    }
+    var resuming = 0;
     function resume(it) {
-        var vid = FP.store.resumeVideo(it._id) || it._id, src = FP.store.savedSource(vid);
         var meta = { id: it._id, type: it.type, name: it.name, poster: it.poster };
-        if (src && FP.hasNative() && it.type === 'movie') { if (FP.player.play(meta, vid, src)) return; }
-        FP.openTitle(meta);
+        if (!FP.hasNative()) { FP.openTitle(meta); return; }
+        var S = FP.store;
+        if (it.type === 'movie') {
+            var src = S.savedSource(it._id);
+            if (src && FP.player.play(meta, it._id, src)) return;
+            openEpisodeSources(meta, it._id); return;   // a janela de fontes do filme
+        }
+        var p = S.plan(it);
+        if (p.kind === 'NEED_VIDEOS') {
+            var my = ++resuming;
+            S.loadVideos(it._id, it.type).then(function () { if (my !== resuming) return; var q = S.plan(it); if (q.kind === 'NEED_VIDEOS') FP.openTitle(meta); else go(it, meta, q); });
+            return;
+        }
+        go(it, meta, p);
+    }
+    function go(it, meta, p) {
+        var S = FP.store, vid = p.videoId;
+        if (p.kind === 'NONE' || !vid) { FP.openTitle(meta); return; }
+        var videos = S.videosOf(it._id);
+        if (videos) meta.videos = videos;
+        var saved = S.savedSource(vid);
+        if (saved && FP.player.play(meta, vid, saved)) return;
+        var ref = S.latestSourceOfSeries(it._id, vid);
+        if (!ref) { openEpisodeSources(meta, vid); return; }
+        // a fonte «igual»: o addon da fonte de antes responde de uma vez; chegou uma igual já é a melhor, senão espera pelos outros
+        var C = FP.continuar, cur = C.srcOf(ref.addon && ref.addon.name, ref.name, ref.description, ref.url, ref.behaviorHints && ref.behaviorHints.filename, ref.behaviorHints && ref.behaviorHints.videoSize);
+        var done = false, last = [], cancel = null, timer = 0;
+        function finish() {
+            if (done) return; done = true; clearTimeout(timer); if (cancel) cancel();
+            var m = pickSame(last);
+            if (m && FP.player.play(meta, vid, m.stream)) return;
+            openEpisodeSources(meta, vid);
+        }
+        function pickSame(list) {
+            var cands = list.filter(function (s) { return s.url && /^https?:/.test(s.url); }).map(function (s) {
+                var c = C.srcOf(s.addon && s.addon.name, s.name, s.description, s.url, s.behaviorHints && s.behaviorHints.filename, s.behaviorHints && s.behaviorHints.videoSize); c.stream = s; return c;
+            });
+            return C.matchNext(cur, cands);
+        }
+        S.addonsNow().then(function (addons) {
+            if (done) return;
+            cancel = FP.addons.streams(addons, it.type, vid, function (list, end) { if (done) return; last = list; if (pickSame(list) || end) finish(); });
+            timer = setTimeout(finish, 8000);
+        }, function () { finish(); });
     }
 
     // O cartão guarda o item atual em b._it (a biblioteca troca os objetos a cada atualização): quem reaproveita o cartão só o põe em dia
     function continueCard(it) {
         var b = el('button', 'fp-nv-wide'); b.type = 'button'; b.setAttribute('data-fp', 'continue'); b.setAttribute('data-id', it._id);
         b.appendChild(FP.img(FP.backdrop(it._id, 'small') || it.poster, false));
-        b.appendChild(el('span', 'fp-nv-wide-name'));
+        var txt = el('span', 'fp-nv-wide-txt'); txt.appendChild(el('span', 'fp-nv-wide-name')); txt.appendChild(el('span', 'fp-nv-wide-sub')); txt.appendChild(el('span', 'fp-nv-wide-badge')); b.appendChild(txt);
         var bar = el('span', 'fp-nv-bar'), fill = el('i'); bar.appendChild(fill); b.appendChild(bar);
         var pressed = false;
         FP.longPress(b, function () { pressed = true; FP.continueMenu(b._it, b); });
@@ -33,12 +81,17 @@
         updateContinue(b, it);
         return b;
     }
+    function setText(n, t) { if (n.textContent !== t) n.textContent = t; n.hidden = !t; }
     function updateContinue(b, it) {
         b._it = it;
-        b.setAttribute('aria-label', it.name || 'Título');
+        var k = FP.store.card(it);
+        b.setAttribute('aria-label', [it.name || 'Título', k.line2, k.badge].filter(Boolean).join(', '));
         if (it.type) b.setAttribute('data-type', it.type); else b.removeAttribute('data-type');
-        var nm = b.querySelector('.fp-nv-wide-name'); if (nm.textContent !== (it.name || '')) nm.textContent = it.name || '';
-        b.querySelector('.fp-nv-bar i').style.width = Math.max(3, FP.store.progressPct(it)).toFixed(1) + '%';
+        setText(b.querySelector('.fp-nv-wide-name'), it.name || '');
+        setText(b.querySelector('.fp-nv-wide-sub'), k.line2);
+        setText(b.querySelector('.fp-nv-wide-badge'), k.badge);
+        var bar = b.querySelector('.fp-nv-bar'); bar.hidden = k.pct < 0;
+        bar.querySelector('i').style.width = Math.max(3, k.pct).toFixed(1) + '%';
     }
 
     function hero(page, mac, onFirst) {

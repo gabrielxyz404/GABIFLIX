@@ -700,6 +700,12 @@ public class TvDetailActivity extends TvBase {
     /** qual vídeo o botão principal abre: o episódio onde parou, ou o primeiro */
     private String mainVideo() {
         if (!isSeries()) return meta.optString("id");
+        // o episódio certo (ContinueRules.plan): onde parou, ou o seguinte se esse já acabou, mesmo que o estado da conta (de outra app) não tenha passado ao seguinte
+        JSONObject lib = Stremio.cachedItem(meta.optString("id"));
+        if (lib != null) {
+            io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = Stremio.plan(lib, meta.optJSONArray("videos"));
+            if (p.videoId != null && p.kind != io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NONE && video(p.videoId) != null) return p.videoId;
+        }
         String r = Stremio.resumeVideo(this, meta.optString("id"));
         if (r != null && video(r) != null) return r;
         List<JSONObject> l = seasons.get(firstSeason());

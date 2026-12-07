@@ -1,0 +1,198 @@
+name: Continuar a ver (como na Netflix) - provas, sem publicar
+
+# JVM (regras, cartões, progresso), JavaScript (as mesmas regras) e Playwright (Mac 1440 e telemóvel 412, Chromium e WebKit) e a TV no emulador (a app nova e a main de antes,
+# no mesmo servidor de mentira: tools/tv-ficha-teste/mock.py). Só corre em push para continuar-netflix-run-**. NÃO publica nada: resultados nos branches continuar-netflix-out-<rotulo>-*.
+on:
+  push:
+    branches: ['continuar-netflix-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: c6d099689e913427c1bb029f2666fb540bb3d29d      # a main de antes das mudanças
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Regras em JavaScript (os mesmos casos que a JVM)
+        run: node novo/tools/continuar-netflix-test/continuar.test.js | tee jsregras.log | tail -60
+      - name: Testes JVM (regras, cartões, progresso, fontes iguais)
+        run: |
+          set -o pipefail
+          gradle -p novo/android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log | tail -40
+      - name: APK novo (x86_64)
+        env:
+          GABIFLIX_ABIS: x86_64
+        run: |
+          set -o pipefail
+          mkdir -p apks
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tee build-novo.log | tail -40
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+      - name: APK base (a main de antes)
+        env:
+          GABIFLIX_ABIS: x86_64
+        run: |
+          set -o pipefail
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" jvm.log build-novo.log build-base.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Guardar os registos
+        if: always()
+        run: |
+          mkdir -p out-build; cp jvm.log jsregras.log build-novo.log build-base.log out-build/ 2>/dev/null || true
+          find novo/android/app/build/test-results -name '*.xml' -exec cp {} out-build/ \; 2>/dev/null || true
+          cd out-build && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm build
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:continuar-netflix-out-${{ github.ref_name }}-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o ramo (8099)
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          sleep 2; curl -sI http://localhost:8099/ui/index.html | head -1
+      - name: Sintaxe do JS da UI
+        run: for f in ui/js/*.js; do node --check "$f" || exit 1; done
+      - name: Provas (Mac 1440 e telemóvel 412)
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/web
+          BASE: http://localhost:8099
+        run: set -o pipefail; mkdir -p /tmp/out/web; cd tools/continuar-netflix-test && python3 continuar.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/web/log.txt
+      - name: Guardar
+        if: always()
+        run: |
+          cd /tmp/out/web || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:continuar-netflix-out-${{ github.ref_name }}-${{ matrix.motor }}
+
+  tv:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Python e vídeo de teste
+        run: |
+          pip install pillow
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p media
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=24 -f lavfi -i sine=frequency=440 -t 120 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart media/test.mp4
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Servidor de mentira (Cinemeta, addon de mentira e imagens)
+        run: |
+          nohup python3 novo/tools/tv-ficha-teste/mock.py 8300 media >/tmp/mock.log 2>&1 &
+          sleep 3; curl -s -o /dev/null -w "mock %{http_code}\n" http://127.0.0.1:8300/cinemeta/meta/series/tt1000007.json
+      - name: Emulador de TV (tentativa 1)
+        id: p1
+        continue-on-error: true
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/continuar-netflix-test/rodar.sh out
+      - name: Emulador de TV (tentativa 2)
+        id: p2
+        continue-on-error: true
+        if: steps.p1.outcome == 'failure'
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/continuar-netflix-test/rodar.sh out
+      - name: Emulador de TV (tentativa 3)
+        id: p3
+        continue-on-error: false
+        if: steps.p2.outcome == 'failure'
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/continuar-netflix-test/rodar.sh out
+      - name: Resumo
+        if: always()
+        run: |
+          mkdir -p out; cp /tmp/mock.log out/ 2>/dev/null || true
+          { echo "### Continuar a ver na TV (emulador API 34)"; echo "#### depois"; tail -30 out/log-depois.txt 2>/dev/null; echo "#### antes"; tail -30 out/log-antes.txt 2>/dev/null; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:continuar-netflix-out-${{ github.ref_name }}-tv
