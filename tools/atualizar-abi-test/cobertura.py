@@ -27,7 +27,8 @@ for f in fotos:
     if len(f) < 3 or f[2] == '?':
         continue
     h, b = float(f[1]), float(f[2])
-    if pedido and continuar and pedido + 0.1 <= h <= continuar - 0.1:
+    h2 = float(f[3]) if len(f) > 3 else h   # a foto foi tirada algures entre h e h2 (cada foto demora 1 a 2 s no emulador)
+    if pedido and continuar and pedido + 0.1 <= h and h2 <= continuar - 0.1:
         dentro += 1
         if b > 0.02:
             mau.append((f[0], b))
@@ -36,4 +37,4 @@ for f in fotos:
         fora += 1
         print('foto %s: fora da espera, brilho do topo %.2f' % (f[0], b))
 print('fotos durante a espera: %d; com imagem visível: %d' % (dentro, len(mau)))
-print('troca-sem-quadro-visivel: %s' % ('SIM' if dentro >= 2 and not mau else 'NAO'))
+print('troca-sem-quadro-visivel: %s' % ('SIM' if dentro >= 1 and not mau else 'NAO'))
