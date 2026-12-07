@@ -1,0 +1,657 @@
+[
+ {
+  "nome": "webkit/phone linhas = filmes + séries (sem canal, sem removido)",
+  "ok": true,
+  "info": "32 de 32"
+ },
+ {
+  "nome": "webkit/phone títulos em português pelo índice (e o nome da conta quando não há)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/phone sem títulos em inglês da conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone contagens Tudo/Filmes/Séries/Por ver/Vistos",
+  "ok": true,
+  "info": "{'all': 32, 'movie': 22, 'series': 10, 'todo': 27, 'seen': 5}"
+ },
+ {
+  "nome": "webkit/phone sem rolagem lateral",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone ordem 'adicionados há pouco' (mais recente primeiro)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone 'Visto' nos 5 vistos",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "nome": "webkit/phone 'Novo episódio' nas 2 séries com episódio recente",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "webkit/phone 'Novo episódio': um pedido por série que começaste (nenhum para as outras)",
+  "ok": true,
+  "info": "['tt26598805', 'tt19231492', 'tt38504111', 'tt13567344']"
+ },
+ {
+  "nome": "webkit/phone série a meio não aparece como 'Vista'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone filtro Filmes",
+  "ok": true,
+  "info": "22"
+ },
+ {
+  "nome": "webkit/phone Filmes + Vistos",
+  "ok": true,
+  "info": "4"
+ },
+ {
+  "nome": "webkit/phone o endereço guarda os filtros",
+  "ok": true,
+  "info": "#/library?f=movie&s=seen"
+ },
+ {
+  "nome": "webkit/phone Filmes + Por ver",
+  "ok": true,
+  "info": "18"
+ },
+ {
+  "nome": "webkit/phone Séries",
+  "ok": true,
+  "info": "10"
+ },
+ {
+  "nome": "webkit/phone ordem A–Z",
+  "ok": true,
+  "info": "['12 12 12', 'Acapulco', 'Assassinos da Lua das Flores']"
+ },
+ {
+  "nome": "webkit/phone ordem por ano (mais recente primeiro, sem ano no fim)",
+  "ok": true,
+  "info": "[2026, 2026, 2026, 2026, 2026, 2026, '...', 1992, 1975, 0]"
+ },
+ {
+  "nome": "webkit/phone selecionar: barra '3 escolhidos'",
+  "ok": true,
+  "info": "3 escolhidos Vistos Remover"
+ },
+ {
+  "nome": "webkit/phone selecionar: tocar não abre a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone marcar 3 como vistos: uma só gravação com 3 itens",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "webkit/phone ao sair de selecionar a barra desaparece",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone remover 2: sai da lista e grava de uma vez",
+  "ok": true,
+  "info": "(30, 2)"
+ },
+ {
+  "nome": "webkit/phone contagens acompanham a remoção",
+  "ok": true,
+  "info": "{'all': 30, 'movie': 21, 'series': 9, 'todo': 24, 'seen': 6}"
+ },
+ {
+  "nome": "webkit/phone Anular repõe os 2 títulos",
+  "ok": true,
+  "info": "32"
+ },
+ {
+  "nome": "webkit/phone pressão longa: folha com Abrir, Marcar, Selecionar, Remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone pressão longa não abriu a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone ação Marcar como visto/por ver troca a etiqueta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone Esc fecha a folha/menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone ação Remover tira o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone clicar abre a ficha",
+  "ok": true,
+  "info": "#/detail/series/tt18988142"
+ },
+ {
+  "nome": "webkit/phone voltar mantém os filtros e a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone CLS do carregamento (PerformanceObserver) = 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "webkit/phone nada se mexeu na chegada (cabeçalho, chips, 1.ª linha)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/phone sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/phone 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita",
+  "ok": true,
+  "info": "(0, 2)"
+ },
+ {
+  "nome": "webkit/phone estado vazio: explica como guardar",
+  "ok": true,
+  "info": "O teu Mais Tarde está vazio\n\nGuarda aqui os filmes e as séri"
+ },
+ {
+  "nome": "webkit/phone estado vazio sem cabeçalho de filtros",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone filtro sem resultados: mensagem e 'Limpar filtros'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone Limpar filtros mostra a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/phone índice lento: esqueleto e depois títulos em português",
+  "ok": true,
+  "info": "['O Pequeno Guerreiro', 'Acapulco']"
+ },
+ {
+  "nome": "webkit/phone índice lento: CLS 0 e nada se mexeu",
+  "ok": true,
+  "info": "(0, [])"
+ },
+ {
+  "nome": "webkit/phone índice em falha: mostra os nomes da conta, sem erro",
+  "ok": true,
+  "info": "['Original EN tt32213169', 'Original EN tt13567344']"
+ },
+ {
+  "nome": "webkit/phone índice em falha: CLS 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "webkit/mac1280 linhas = filmes + séries (sem canal, sem removido)",
+  "ok": true,
+  "info": "32 de 32"
+ },
+ {
+  "nome": "webkit/mac1280 títulos em português pelo índice (e o nome da conta quando não há)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/mac1280 sem títulos em inglês da conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 contagens Tudo/Filmes/Séries/Por ver/Vistos",
+  "ok": true,
+  "info": "{'all': 32, 'movie': 22, 'series': 10, 'todo': 27, 'seen': 5}"
+ },
+ {
+  "nome": "webkit/mac1280 sem rolagem lateral",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 ordem 'adicionados há pouco' (mais recente primeiro)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 'Visto' nos 5 vistos",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "nome": "webkit/mac1280 'Novo episódio' nas 2 séries com episódio recente",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "webkit/mac1280 'Novo episódio': um pedido por série que começaste (nenhum para as outras)",
+  "ok": true,
+  "info": "['tt26598805', 'tt19231492', 'tt38504111', 'tt13567344']"
+ },
+ {
+  "nome": "webkit/mac1280 série a meio não aparece como 'Vista'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 filtro Filmes",
+  "ok": true,
+  "info": "22"
+ },
+ {
+  "nome": "webkit/mac1280 Filmes + Vistos",
+  "ok": true,
+  "info": "4"
+ },
+ {
+  "nome": "webkit/mac1280 o endereço guarda os filtros",
+  "ok": true,
+  "info": "#/library?f=movie&s=seen"
+ },
+ {
+  "nome": "webkit/mac1280 Filmes + Por ver",
+  "ok": true,
+  "info": "18"
+ },
+ {
+  "nome": "webkit/mac1280 Séries",
+  "ok": true,
+  "info": "10"
+ },
+ {
+  "nome": "webkit/mac1280 ordem A–Z",
+  "ok": true,
+  "info": "['12 12 12', 'Acapulco', 'Assassinos da Lua das Flores']"
+ },
+ {
+  "nome": "webkit/mac1280 ordem por ano (mais recente primeiro, sem ano no fim)",
+  "ok": true,
+  "info": "[2026, 2026, 2026, 2026, 2026, 2026, '...', 1992, 1975, 0]"
+ },
+ {
+  "nome": "webkit/mac1280 selecionar: barra '3 escolhidos'",
+  "ok": true,
+  "info": "3 escolhidos Vistos Remover"
+ },
+ {
+  "nome": "webkit/mac1280 selecionar: tocar não abre a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 marcar 3 como vistos: uma só gravação com 3 itens",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "webkit/mac1280 ao sair de selecionar a barra desaparece",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 remover 2: sai da lista e grava de uma vez",
+  "ok": true,
+  "info": "(30, 2)"
+ },
+ {
+  "nome": "webkit/mac1280 contagens acompanham a remoção",
+  "ok": true,
+  "info": "{'all': 30, 'movie': 21, 'series': 9, 'todo': 24, 'seen': 6}"
+ },
+ {
+  "nome": "webkit/mac1280 Anular repõe os 2 títulos",
+  "ok": true,
+  "info": "32"
+ },
+ {
+  "nome": "webkit/mac1280 clique direito: menu com as 4 ações",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 ação Marcar como visto/por ver troca a etiqueta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 Esc fecha a folha/menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 ação Remover tira o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 Mac: botões ao passar o rato (visto, remover)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 Mac: botão ✓ marca/desmarca visto",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 clicar abre a ficha",
+  "ok": true,
+  "info": "#/detail/series/tt18988142"
+ },
+ {
+  "nome": "webkit/mac1280 voltar mantém os filtros e a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 CLS do carregamento (PerformanceObserver) = 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "webkit/mac1280 nada se mexeu na chegada (cabeçalho, chips, 1.ª linha)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/mac1280 sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/mac1280 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita",
+  "ok": true,
+  "info": "(0, 2)"
+ },
+ {
+  "nome": "webkit/mac1280 estado vazio: explica como guardar",
+  "ok": true,
+  "info": "O teu Mais Tarde está vazio\n\nGuarda aqui os filmes e as séri"
+ },
+ {
+  "nome": "webkit/mac1280 estado vazio sem cabeçalho de filtros",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 filtro sem resultados: mensagem e 'Limpar filtros'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 Limpar filtros mostra a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1280 índice lento: esqueleto e depois títulos em português",
+  "ok": true,
+  "info": "['O Pequeno Guerreiro', 'Acapulco']"
+ },
+ {
+  "nome": "webkit/mac1280 índice lento: CLS 0 e nada se mexeu",
+  "ok": true,
+  "info": "(0, [])"
+ },
+ {
+  "nome": "webkit/mac1280 índice em falha: mostra os nomes da conta, sem erro",
+  "ok": true,
+  "info": "['Original EN tt32213169', 'Original EN tt13567344']"
+ },
+ {
+  "nome": "webkit/mac1280 índice em falha: CLS 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "webkit/mac1440 linhas = filmes + séries (sem canal, sem removido)",
+  "ok": true,
+  "info": "32 de 32"
+ },
+ {
+  "nome": "webkit/mac1440 títulos em português pelo índice (e o nome da conta quando não há)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/mac1440 sem títulos em inglês da conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 contagens Tudo/Filmes/Séries/Por ver/Vistos",
+  "ok": true,
+  "info": "{'all': 32, 'movie': 22, 'series': 10, 'todo': 27, 'seen': 5}"
+ },
+ {
+  "nome": "webkit/mac1440 sem rolagem lateral",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 ordem 'adicionados há pouco' (mais recente primeiro)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 'Visto' nos 5 vistos",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "nome": "webkit/mac1440 'Novo episódio' nas 2 séries com episódio recente",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "webkit/mac1440 'Novo episódio': um pedido por série que começaste (nenhum para as outras)",
+  "ok": true,
+  "info": "['tt26598805', 'tt19231492', 'tt38504111', 'tt13567344']"
+ },
+ {
+  "nome": "webkit/mac1440 série a meio não aparece como 'Vista'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 filtro Filmes",
+  "ok": true,
+  "info": "22"
+ },
+ {
+  "nome": "webkit/mac1440 Filmes + Vistos",
+  "ok": true,
+  "info": "4"
+ },
+ {
+  "nome": "webkit/mac1440 o endereço guarda os filtros",
+  "ok": true,
+  "info": "#/library?f=movie&s=seen"
+ },
+ {
+  "nome": "webkit/mac1440 Filmes + Por ver",
+  "ok": true,
+  "info": "18"
+ },
+ {
+  "nome": "webkit/mac1440 Séries",
+  "ok": true,
+  "info": "10"
+ },
+ {
+  "nome": "webkit/mac1440 ordem A–Z",
+  "ok": true,
+  "info": "['12 12 12', 'Acapulco', 'Assassinos da Lua das Flores']"
+ },
+ {
+  "nome": "webkit/mac1440 ordem por ano (mais recente primeiro, sem ano no fim)",
+  "ok": true,
+  "info": "[2026, 2026, 2026, 2026, 2026, 2026, '...', 1992, 1975, 0]"
+ },
+ {
+  "nome": "webkit/mac1440 selecionar: barra '3 escolhidos'",
+  "ok": true,
+  "info": "3 escolhidos Vistos Remover"
+ },
+ {
+  "nome": "webkit/mac1440 selecionar: tocar não abre a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 marcar 3 como vistos: uma só gravação com 3 itens",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "webkit/mac1440 ao sair de selecionar a barra desaparece",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 remover 2: sai da lista e grava de uma vez",
+  "ok": true,
+  "info": "(30, 2)"
+ },
+ {
+  "nome": "webkit/mac1440 contagens acompanham a remoção",
+  "ok": true,
+  "info": "{'all': 30, 'movie': 21, 'series': 9, 'todo': 24, 'seen': 6}"
+ },
+ {
+  "nome": "webkit/mac1440 Anular repõe os 2 títulos",
+  "ok": true,
+  "info": "32"
+ },
+ {
+  "nome": "webkit/mac1440 clique direito: menu com as 4 ações",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 ação Marcar como visto/por ver troca a etiqueta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 Esc fecha a folha/menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 ação Remover tira o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 Mac: botões ao passar o rato (visto, remover)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 Mac: botão ✓ marca/desmarca visto",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 clicar abre a ficha",
+  "ok": true,
+  "info": "#/detail/series/tt18988142"
+ },
+ {
+  "nome": "webkit/mac1440 voltar mantém os filtros e a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 CLS do carregamento (PerformanceObserver) = 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "webkit/mac1440 nada se mexeu na chegada (cabeçalho, chips, 1.ª linha)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/mac1440 sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit/mac1440 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita",
+  "ok": true,
+  "info": "(0, 2)"
+ },
+ {
+  "nome": "webkit/mac1440 estado vazio: explica como guardar",
+  "ok": true,
+  "info": "O teu Mais Tarde está vazio\n\nGuarda aqui os filmes e as séri"
+ },
+ {
+  "nome": "webkit/mac1440 estado vazio sem cabeçalho de filtros",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 filtro sem resultados: mensagem e 'Limpar filtros'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 Limpar filtros mostra a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit/mac1440 índice lento: esqueleto e depois títulos em português",
+  "ok": true,
+  "info": "['O Pequeno Guerreiro', 'Acapulco']"
+ },
+ {
+  "nome": "webkit/mac1440 índice lento: CLS 0 e nada se mexeu",
+  "ok": true,
+  "info": "(0, [])"
+ },
+ {
+  "nome": "webkit/mac1440 índice em falha: mostra os nomes da conta, sem erro",
+  "ok": true,
+  "info": "['Original EN tt32213169', 'Original EN tt13567344']"
+ },
+ {
+  "nome": "webkit/mac1440 índice em falha: CLS 0",
+  "ok": true,
+  "info": "0"
+ }
+]
