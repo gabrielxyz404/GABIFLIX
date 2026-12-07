@@ -1,0 +1,40 @@
+OK    chromium 1280: o cabeçalho do Início diz «Pesquisar» e o campo não se vê {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1280: «Pesquisar» não fica sublinhado ao passar o rato {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}
+OK    chromium 1280: nem durante o clique 
+OK    chromium 1280: ao clicar o texto desaparece e o campo (vazio, com foco) ocupa o sítio dele, sem sair do Início {'hash': '#/', 'inline': '1', 'focus': 'fp-search-input', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1280: o texto escrito começa onde começava «Pesquisar» (esquerda 119.7 px, topo e altura iguais) ([119.7, 30, 107.8, 31], [119.7, 7, 448, 77])
+OK    chromium 1280: o título invisível continua a ocupar o mesmo sítio (sem salto de layout) [119.7, 30, 107.8, 31]
+OK    chromium 1280: ao escrever «gigantes» aparecem os resultados da pesquisa normal (13), com o texto e o foco no campo {'hash': '#/search?search=gigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'gigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 8}
+OK    chromium 1280: o campo não se mexeu ao passar para os resultados ([119.7, 7, 448, 77], [119.7, 7, 448, 77])
+OK    chromium 1280: nos resultados «Pesquisar» continua invisível e sem sublinhado {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}
+OK    chromium 1280: escrever no princípio mantém o cursor depois do que se escreveu {'hash': '#/search?search=Xgigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'Xgigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 1}
+OK    chromium 1280: Esc volta a mostrar «Pesquisar» e ao Início, com o campo vazio {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1280: o título voltou ao mesmo sítio 
+OK    chromium 1280: campo vazio a perder o foco volta a «Pesquisar» {'hash': '#/', 'inline': None, 'focus': '', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1280: o Voltar da app (gfBack) sai do campo e fica no Início (True, {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0})
+OK    chromium 1280: Enter em «Pesquisar» (teclado) abre o campo 
+OK    chromium 1280: CLS 0 no cabeçalho em todo o percurso (clique, escrever, resultados, Esc, Voltar) []
+OK    chromium 1280: CLS total do percurso (0.0102) só da troca de página, nunca do campo [[16435, 0.0102, ['DIV 84,0->98,0']]]
+OK    chromium 1280: sem erros na consola []
+OK    chromium 1440: o cabeçalho do Início diz «Pesquisar» e o campo não se vê {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1440: «Pesquisar» não fica sublinhado ao passar o rato {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}
+OK    chromium 1440: nem durante o clique 
+OK    chromium 1440: ao clicar o texto desaparece e o campo (vazio, com foco) ocupa o sítio dele, sem sair do Início {'hash': '#/', 'inline': '1', 'focus': 'fp-search-input', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1440: o texto escrito começa onde começava «Pesquisar» (esquerda 119.7 px, topo e altura iguais) ([119.7, 30, 107.8, 31], [119.7, 7, 448, 77])
+OK    chromium 1440: o título invisível continua a ocupar o mesmo sítio (sem salto de layout) [119.7, 30, 107.8, 31]
+OK    chromium 1440: ao escrever «gigantes» aparecem os resultados da pesquisa normal (13), com o texto e o foco no campo {'hash': '#/search?search=gigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'gigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 8}
+OK    chromium 1440: o campo não se mexeu ao passar para os resultados ([119.7, 7, 448, 77], [119.7, 7, 448, 77])
+OK    chromium 1440: nos resultados «Pesquisar» continua invisível e sem sublinhado {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}
+OK    chromium 1440: escrever no princípio mantém o cursor depois do que se escreveu {'hash': '#/search?search=Xgigantes', 'inline': '1', 'focus': 'fp-search-input', 'val': 'Xgigantes', 'title': {'txt': 'Pesquisar', 'vis': 'hidden', 'disp': 'block', 'deco': 'none'}, 'sel': 1}
+OK    chromium 1440: Esc volta a mostrar «Pesquisar» e ao Início, com o campo vazio {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1440: o título voltou ao mesmo sítio 
+OK    chromium 1440: campo vazio a perder o foco volta a «Pesquisar» {'hash': '#/', 'inline': None, 'focus': '', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0}
+OK    chromium 1440: o Voltar da app (gfBack) sai do campo e fica no Início (True, {'hash': '#/', 'inline': None, 'focus': 'fp-nv-svc', 'val': '', 'title': {'txt': 'Pesquisar', 'vis': 'visible', 'disp': 'block', 'deco': 'none'}, 'sel': 0})
+OK    chromium 1440: Enter em «Pesquisar» (teclado) abre o campo 
+OK    chromium 1440: CLS 0 no cabeçalho em todo o percurso (clique, escrever, resultados, Esc, Voltar) []
+OK    chromium 1440: CLS total do percurso (0) só da troca de página, nunca do campo []
+OK    chromium 1440: sem erros na consola []
+OK    chromium telemóvel 412: sem «Pesquisar» no cabeçalho nem campo no Início (nada muda) ([False, None, 'none'], [])
+OK    chromium navegador 1280: sem «Pesquisar» no cabeçalho nem campo no Início (nada muda) ([False, None, 'none'], [])
+
+38/38 OK
