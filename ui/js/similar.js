@@ -179,7 +179,7 @@
             if (any && l.length) { var rec = { t: Date.now(), list: compact(l) }; memRes[rk] = rec; ress.put(rk, rec); }
             put(l, true);
         }
-        function refine() { if (refT || dead) return; refT = idle(function () { refT = 0; if (dead || settled >= gens.length) return; if (got.some(Boolean)) put(build(), false); }, 200); }
+        function refine() { if (refT || dead) return; refT = idle(function () { refT = 0; if (dead || settled >= gens.length || shown) return; if (got.some(Boolean)) put(build(), false); }, 200); }
         if (settled >= gens.length) { finish(); return h; }
         // 1) lista local (sem rede), assim que houver candidatos
         ensurePool().then(function () {
@@ -196,16 +196,13 @@
         if (!pend.length) { finish(); return h; }
         var first = pend.shift(), rest = function () { pend.forEach(one); pend = []; };
         // gate: quem chama pode adiar a rede (ex.: até a imagem principal chegar); a lista local já está à vista
-        // h.now(): o utilizador tocou em Semelhantes antes de o trabalho adiado arrancar -> arranca já (uma só vez), com todos os géneros em paralelo
+        // o 1.º género pede-se já (um só catálogo: quase não pesa na imagem principal); os restantes esperam pela imagem principal (gate) ou por h.now()
+        // (o utilizador tocou em Semelhantes: arranca tudo em paralelo, já). Nunca se pede duas vezes.
         var started = false;
-        function go(all) {
-            if (dead || started) return; started = true;
-            if (all) { pend.unshift(first); pend.forEach(one); pend = []; return; }
-            var t = setTimeout(rest, 1500);
-            one(first).then(function () { clearTimeout(t); rest(); });
-        }
-        h.now = function () { go(true); };
-        (gate || function (f) { f(); })(function () { go(false); });
+        function go() { if (dead || started) return; started = true; rest(); }
+        h.now = go;
+        one(first);
+        (gate || function (f) { f(); })(go);
         return h;
     }
     // só aquece (ao tocar/pairar numa capa, já com a ficha): guarda tudo, não mostra nada
