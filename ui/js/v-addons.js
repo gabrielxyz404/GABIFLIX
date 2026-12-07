@@ -52,7 +52,7 @@
     function fetchManifest(url) {
         url = secure(url);
         if (manifests[url]) return manifests[url];
-        var p = fetch(url).then(function (r) {
+        var p = FP.fetch(url, { timeout: 12000 }).then(function (r) {
             if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status);
             return r.text();
         }).then(function (t) {
@@ -66,7 +66,7 @@
         return p;
     }
     function fetchCatalog(base, type, id) {
-        return fetch(base + '/addon_catalog/' + encodeURIComponent(type) + '/' + encodeURIComponent(id) + '.json').then(function (r) { if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status); return r.json(); })
+        return FP.fetch(base + '/addon_catalog/' + encodeURIComponent(type) + '/' + encodeURIComponent(id) + '.json', { timeout: 12000 }).then(function (r) { if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status); return r.json(); })
             .then(function (j) { return (j && j.addons || []).filter(function (a) { return a && a.manifest && a.transportUrl; }); });
     }
 

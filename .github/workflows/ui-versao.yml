@@ -1,0 +1,42 @@
+name: Versões da UI (?v= de cada ficheiro)
+
+# O GitHub Pages serve a UI com max-age=600; com ?v=1 fixo em ui/index.html, logo a seguir a uma publicação a app podia misturar HTML novo com scripts antigos.
+# Depois de cada alteração a ui/css ou ui/js em main, põe em ui/index.html o ?v=<hash do ficheiro> de cada <link>/<script> (tools/ui-versao.py) e grava só esse ficheiro.
+# Não dispara outra vez com a própria gravação: o filtro de caminhos não inclui ui/index.html.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ui/css/**'
+      - 'ui/js/**'
+      - tools/ui-versao.py
+      - .github/workflows/ui-versao.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ui-versao
+  cancel-in-progress: false
+
+jobs:
+  versoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Atualizar ui/index.html
+        run: python3 tools/ui-versao.py
+      - name: Gravar (só se mudou)
+        run: |
+          git config user.name "gabiflix-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- ui/index.html; then
+            echo "Nada mudou."
+          else
+            git add ui/index.html
+            git commit -m "UI: versões dos ficheiros em ui/index.html"
+            git pull --rebase origin main
+            git push
+          fi

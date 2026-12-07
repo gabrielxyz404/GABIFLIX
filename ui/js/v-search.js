@@ -40,18 +40,19 @@
     if (FP.api && FP.api.signedIn() && !uid()) FP.api.getUser().then(function (u) { if (u && u._id) FP.ls.set('fp.uid', u._id); }).catch(function () {});
 
     // ---------- índice de títulos em português (data/search-index.json) ----------
-    var idx = null, idxState = '', idxWait = [];
+    // Se o pedido falhar, o estado volta ao início e a pesquisa seguinte (ou o regresso da rede) tenta de novo, com espera crescente (1,5 s, 3 s, 6 s... até 30 s);
+    // quem estava à espera é avisado também no erro (a pesquisa continua só com os catálogos dos addons e acrescenta os títulos do índice quando ele chegar).
+    var idx = null, idxState = '', idxWait = [], idxFails = 0, idxNext = 0, idxTimer = 0;
     function norm(s) {
         try { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
         catch (e) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
     }
-    function loadIndex(cb) {
-        if (idxState === 'ready') { cb(); return; }
-        if (idxState === 'error') return;
-        idxWait.push(cb);
+    function idxFlush() { idxWait.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
+    function idxStart() {
+        idxTimer = 0;
         if (idxState) return;
         idxState = 'loading';
-        FP.json(FP.DATA + 'search-index.json?v=' + FP.dataVer).then(function (d) {
+        FP.json(FP.DATA + 'search-index.json?v=' + FP.dataVer, { timeout: 15000 }).then(function (d) {
             // monta o índice por fatias de ~6 ms (são dezenas de milhares de títulos: de uma vez, a Pesquisa congelava o telemóvel)
             var rows = d.t || [], out = new Array(rows.length), i = 0;
             (function slice() {
@@ -63,10 +64,22 @@
                     if ((i & 63) === 0 && performance.now() - t0 > 6) break;
                 }
                 if (i < rows.length) { setTimeout(slice, 0); return; }
-                idx = out; idxState = 'ready'; idxWait.splice(0).forEach(function (f) { f(); });
+                idx = out; idxState = 'ready'; idxFails = 0; idxFlush();
             })();
-        }).catch(function () { idxState = 'error'; });
+        }).catch(function () {
+            idxState = ''; idxFails++; idxNext = Date.now() + Math.min(30000, 1500 * Math.pow(2, idxFails - 1));
+            idxFlush();
+        });
     }
+    function loadIndex(cb) {
+        if (idxState === 'ready') { cb(); return; }
+        idxWait.push(cb);
+        if (idxState === 'loading' || idxTimer) return;
+        var wait = idxNext - Date.now();
+        if (wait > 0) idxTimer = setTimeout(idxStart, wait); else idxStart();
+    }
+    // a rede voltou: quem espera pelo índice não precisa de esperar pelo fim da espera crescente
+    w.addEventListener('online', function () { if (idxState || !idxWait.length) return; idxNext = 0; clearTimeout(idxTimer); idxTimer = 0; idxStart(); });
     // aquece o índice antes de a pessoa abrir a Pesquisa (ao tocar no separador ou no campo): a primeira pesquisa já o encontra pronto
     FP.searchWarm = function () { loadIndex(function () {}); };
     // 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome (3+ letras)
@@ -140,7 +153,7 @@
 
     FP.router.add('search', function () {
         var page = el('main', 'fp-search'), root = el('div', 'fp-s'); page.appendChild(root);
-        var vis = FP.visWatcher(), q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '';
+        var vis = FP.visWatcher(), q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '', grid = null, nodes = {};
         try { filter = sessionStorage.getItem(FILTER) || null; } catch (e) {}
 
         function chips() {
@@ -168,19 +181,26 @@
             if (sig === lastSig && body) return;
             lastSig = sig;
             if (!body) { body = el('div', 'fp-s-body'); root.appendChild(body); }
-            vis.stop(); vis = FP.visWatcher();   // os cartões antigos saem: o observador também
-            body.replaceChildren();
             if (!items.length) {
+                vis.stop(); vis = FP.visWatcher(); grid = null; nodes = {};
+                body.replaceChildren();
                 if (data.loading || !data.total) {
-                    var grid = el('div', 'fp-s-grid'); grid.setAttribute('data-fp', 'search-loading');
-                    for (var i = 0; i < 9; i++) grid.appendChild(el('div', 'fp-s-skel'));
-                    body.appendChild(grid);
+                    var sk = el('div', 'fp-s-grid'); sk.setAttribute('data-fp', 'search-loading');
+                    for (var i = 0; i < 9; i++) sk.appendChild(el('div', 'fp-s-skel'));
+                    body.appendChild(sk);
                 } else body.appendChild(el('div', 'fp-s-empty', filter === 'movie' ? 'Nenhum filme encontrado.' : filter === 'series' ? 'Nenhuma série encontrada.' : 'Nenhum resultado encontrado.'));
                 return;
             }
-            var g = el('div', 'fp-s-grid'), frag = document.createDocumentFragment();
-            items.forEach(function (m) { frag.appendChild(card(m, vis)); });
-            g.appendChild(frag); body.appendChild(g);
+            // a grelha cresce com cada catálogo que responde: os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram
+            if (!grid || grid.parentNode !== body) { vis.stop(); vis = FP.visWatcher(); nodes = {}; body.replaceChildren(); grid = el('div', 'fp-s-grid'); body.appendChild(grid); }
+            var want = {};
+            items.forEach(function (m) { want[m.id] = 1; });
+            Object.keys(nodes).forEach(function (id) { if (!want[id]) { vis.unwatch(nodes[id].firstChild); nodes[id].remove(); delete nodes[id]; } });
+            var ref = grid.firstChild;
+            items.forEach(function (m) {
+                var n = nodes[m.id] || (nodes[m.id] = card(m, vis));
+                if (n === ref) ref = ref.nextSibling; else grid.insertBefore(n, ref);
+            });
         }
 
         function idle() {
@@ -213,7 +233,7 @@
                 if (!cats.length) { update(); return; }
                 cats.forEach(function (c, i) {
                     var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
-                    fetch(catUrl(c, term), ctl ? { signal: ctl.signal } : undefined).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    FP.fetch(catUrl(c, term), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
                         .then(function (d) { got[i] = ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }, function () { got[i] = null; })
                         .then(update);
                 });
@@ -222,6 +242,7 @@
         }
 
         if (!q.trim()) idle(); else run();
-        return { el: page, destroy: function () { alive = false; cancel(); vis.stop(); }, shown: function () { var i = FP.searchInput; if (i) { i.value = q; try { i.focus(); } catch (e) {} } } };
+        // shown: no telemóvel, ao voltar de uma ficha com resultados, o teclado não abre por cima deles
+        return { el: page, destroy: function () { alive = false; cancel(); vis.stop(); }, shown: function () { var i = FP.searchInput; if (i) { i.value = q; if (!q || !(w.matchMedia && w.matchMedia('(pointer: coarse)').matches)) { try { i.focus(); } catch (e) {} } } } };
     });
 })(window);

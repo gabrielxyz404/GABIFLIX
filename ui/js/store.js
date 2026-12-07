@@ -51,11 +51,20 @@
             S.lib = map; S.libReady = true; saveLibCache(); FP.emit('library'); return map;
         });
     };
+    var lastSync = 0, SYNC_MIN = 5 * 60 * 1000;
     S.start = function () {
         S.loadCache();
         if (!api.signedIn()) return;
+        lastSync = Date.now();
         S.refreshAddons().catch(function () {});
         S.refreshLibrary().catch(function () {});
+        // a app fica aberta dias (Mac) ou volta do fundo horas depois (telemóvel): ao voltar à vista atualiza addons e biblioteca, no máximo de 5 em 5 minutos
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden || !api.signedIn() || Date.now() - lastSync < SYNC_MIN) return;
+            lastSync = Date.now();
+            S.refreshAddons().catch(function () {});
+            S.refreshLibrary().catch(function () {});
+        });
     };
     // espera os addons (cache ou rede) sem atrasar quem já os tem
     S.addonsNow = function () {

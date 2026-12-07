@@ -60,9 +60,50 @@
     FP.on = function (n, f) { (subs[n] = subs[n] || []).push(f); return function () { subs[n] = (subs[n] || []).filter(function (x) { return x !== f; }); }; };
     FP.emit = function (n, a) { (subs[n] || []).slice().forEach(function (f) { try { f(a); } catch (e) { if (w.console) console.warn('FP evento ' + n, e); } }); };
 
-    FP.json = function (url) {
-        return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    // ---------- pedidos com tempo-limite ----------
+    // Uma ligação pendurada deixava "A carregar…" para sempre: sem erro e sem "Tentar de novo". Aqui o pedido tem limite até chegarem os cabeçalhos
+    // (timeout, 7 s por omissão; o descarregamento do corpo, que pode ser lento mas anda, tem o seu: bodyTimeout, 30 s) e, nas leituras, uma nova tentativa
+    // (retries; só em falha de rede, tempo-limite ou erro 5xx/429). Quem cancela por fora (signal) nunca é repetido. O erro de tempo-limite chama-se TimeoutError.
+    var KNOWN = { timeout: 1, bodyTimeout: 1, retries: 1, retryDelay: 1, strict: 1, signal: 1 };
+    function timeoutError() { var e = new Error('Failed to fetch'); e.name = 'TimeoutError'; e.timeout = true; return e; }
+    // um pedido (sem repetição): rejeita com TimeoutError se os cabeçalhos não chegarem a tempo; a resposta traz fpAbort() para cortar o corpo
+    FP.fetch = function (url, o) {
+        o = o || {};
+        var init = {}, ctl = typeof AbortController === 'function' ? new AbortController() : null, ext = o.signal, t = 0, onExt = null;
+        Object.keys(o).forEach(function (k) { if (!KNOWN[k]) init[k] = o[k]; });
+        if (ctl) {
+            init.signal = ctl.signal;
+            if (ext) { if (ext.aborted) ctl.abort(); else { onExt = function () { ctl.abort(); }; ext.addEventListener('abort', onExt); } }
+        }
+        function done() { clearTimeout(t); if (onExt) ext.removeEventListener('abort', onExt); }
+        return new Promise(function (resolve, reject) {
+            t = setTimeout(function () { if (ctl) ctl.abort(); reject(timeoutError()); }, o.timeout || 7000);
+            fetch(url, init).then(function (r) { clearTimeout(t); if (onExt) ext.removeEventListener('abort', onExt); if (ctl) r.fpAbort = function () { ctl.abort(); }; resolve(r); }, function (e) { done(); reject(e); });
+        });
     };
+    function readJSON(r, ms) {
+        return new Promise(function (resolve, reject) {
+            var t = setTimeout(function () { try { if (r.fpAbort) r.fpAbort(); } catch (e) {} reject(timeoutError()); }, ms);
+            r.json().then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+        });
+    }
+    // pedido de JSON: HTTP != 2xx é erro (strict:false deixa passar para a API da conta, que responde 200 com o erro dentro)
+    FP.fetchJSON = function (url, o) {
+        o = o || {};
+        var retries = o.retries != null ? o.retries : 1, strict = o.strict !== false, gap = o.retryDelay || 400;
+        function run(n) {
+            return FP.fetch(url, o).then(function (r) {
+                if (strict && !r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+                return readJSON(r, o.bodyTimeout || 30000);
+            }).catch(function (e) {
+                var again = n < retries && !(o.signal && o.signal.aborted) && (!e.status || e.status >= 500 || e.status === 429);
+                if (!again) throw e;
+                return new Promise(function (ok) { setTimeout(ok, gap); }).then(function () { return run(n + 1); });
+            });
+        }
+        return run(0);
+    };
+    FP.json = function (url, o) { return FP.fetchJSON(url, o); };
     FP.phone = function () { return w.innerWidth <= 700 * (FP.scale || 1); };
     FP.hasNative = function () { return !!(w.GabiFlixNative && typeof w.GabiFlixNative.playSession === 'function'); };
     FP.today = function () { return new Date().toISOString().slice(0, 10); };

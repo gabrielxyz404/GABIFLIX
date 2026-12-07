@@ -21,15 +21,24 @@
         FP.openTitle(meta);
     }
 
+    // O cartão guarda o item atual em b._it (a biblioteca troca os objetos a cada atualização): quem reaproveita o cartão só o põe em dia
     function continueCard(it) {
-        var b = el('button', 'fp-nv-wide'); b.type = 'button'; b.setAttribute('aria-label', it.name || 'Título'); b.setAttribute('data-fp', 'continue'); b.setAttribute('data-id', it._id); if (it.type) b.setAttribute('data-type', it.type);
+        var b = el('button', 'fp-nv-wide'); b.type = 'button'; b.setAttribute('data-fp', 'continue'); b.setAttribute('data-id', it._id);
         b.appendChild(FP.img(FP.backdrop(it._id, 'small') || it.poster, false));
-        b.appendChild(el('span', 'fp-nv-wide-name', it.name || ''));
-        var bar = el('span', 'fp-nv-bar'), fill = el('i'); fill.style.width = Math.max(3, FP.store.progressPct(it)).toFixed(1) + '%'; bar.appendChild(fill); b.appendChild(bar);
+        b.appendChild(el('span', 'fp-nv-wide-name'));
+        var bar = el('span', 'fp-nv-bar'), fill = el('i'); bar.appendChild(fill); b.appendChild(bar);
         var pressed = false;
-        FP.longPress(b, function () { pressed = true; FP.continueMenu(it, b); });
-        b.addEventListener('click', function (e) { if (pressed) { pressed = false; e.preventDefault(); return; } resume(it); });
+        FP.longPress(b, function () { pressed = true; FP.continueMenu(b._it, b); });
+        b.addEventListener('click', function (e) { if (pressed) { pressed = false; e.preventDefault(); return; } resume(b._it); });
+        updateContinue(b, it);
         return b;
+    }
+    function updateContinue(b, it) {
+        b._it = it;
+        b.setAttribute('aria-label', it.name || 'Título');
+        if (it.type) b.setAttribute('data-type', it.type); else b.removeAttribute('data-type');
+        var nm = b.querySelector('.fp-nv-wide-name'); if (nm.textContent !== (it.name || '')) nm.textContent = it.name || '';
+        b.querySelector('.fp-nv-bar i').style.width = Math.max(3, FP.store.progressPct(it)).toFixed(1) + '%';
     }
 
     function hero(page, mac, onFirst) {
@@ -155,9 +164,18 @@
         svcSec.appendChild(svcBox);
         var cwSec = el('section', 'fp-nv-sec fp-nv-cw'); cwSec.hidden = true;
         var cwBox = el('div', 'fp-nv-row'); cwSec.appendChild(el('h3', 'fp-nv-h', 'Continuar a ver')); cwSec.appendChild(cwBox);
+        // a fila só muda o que mudou: os cartões que já lá estão ficam (a imagem não volta a esmaecer, o dedo e o foco não se perdem), só a barra e a ordem se põem em dia
+        var cwNodes = {};
         function paintContinue() {
-            var list = FP.store.continueItems().slice(0, 12);
-            cwBox.replaceChildren.apply(cwBox, list.map(continueCard));
+            var list = FP.store.continueItems().slice(0, 12), want = {};
+            list.forEach(function (it) { want[it._id] = 1; });
+            Object.keys(cwNodes).forEach(function (id) { if (!want[id]) { cwNodes[id].remove(); delete cwNodes[id]; } });
+            var ref = cwBox.firstChild;
+            list.forEach(function (it) {
+                var n = cwNodes[it._id];
+                if (n) updateContinue(n, it); else n = cwNodes[it._id] = continueCard(it);
+                if (n === ref) ref = ref.nextSibling; else cwBox.insertBefore(n, ref);
+            });
             cwSec.hidden = !list.length; page.classList.toggle('has-cw', !!list.length);
         }
         paintContinue();

@@ -291,7 +291,7 @@
             var my = ++token; state = { kind: 'loading', items: [], next: false, more: false, err: '' }; pe = 0; lastLen = 0; window.clearTimeout(delayT); showNone = false;
             if (!sel.url) { state.kind = 'none'; delayT = window.setTimeout(function () { showNone = true; renderBody(); }, 500); renderBody(); return; }
             renderBody();
-            fetch(requestUrl(sel, 0)).then(function (r) { if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status); return r.json(); }).then(function (d) {
+            FP.fetch(requestUrl(sel, 0), { timeout: 12000 }).then(function (r) { if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status); return r.json(); }).then(function (d) {
                 if (my !== token || !alive) return;
                 var metas = (d && Array.isArray(d.metas)) ? d.metas.filter(function (m) { return m && m.id && m.type; }) : [];
                 if (!metas.length) { state.kind = 'err'; state.err = 'EmptyContent'; } else { state.kind = 'ready'; state.items = metas; state.next = true; state.skip = (d.metas || []).length; }
@@ -301,7 +301,7 @@
         function more() {
             if (state.kind !== 'ready' || !state.next || state.more) return;
             var my = token; state.more = true;
-            fetch(requestUrl(sel, state.skip)).then(function (r) { if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status); return r.json(); }).then(function (d) {
+            FP.fetch(requestUrl(sel, state.skip), { timeout: 12000 }).then(function (r) { if (!r.ok) throw new Error('Unexpected HTTP status code ' + r.status); return r.json(); }).then(function (d) {
                 if (my !== token || !alive) return; state.more = false;
                 var metas = (d && Array.isArray(d.metas)) ? d.metas.filter(function (m) { return m && m.id && m.type; }) : [];
                 var ids = {}; state.items.forEach(function (m) { ids[m.type + '/' + m.id] = 1; });

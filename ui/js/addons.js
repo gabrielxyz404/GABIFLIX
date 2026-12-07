@@ -86,8 +86,7 @@
         if (metaCache[k]) return Promise.resolve(metaCache[k]);
         var sm = storedMeta(k); if (sm) { metaCache[k] = sm; return Promise.resolve(sm); }
         if (!metaInflight[k]) {
-            metaInflight[k] = fetch(FP.CINEMETA + '/meta/' + encodeURIComponent(type) + '/' + encodeURIComponent(id) + '.json')
-                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            metaInflight[k] = FP.fetchJSON(FP.CINEMETA + '/meta/' + encodeURIComponent(type) + '/' + encodeURIComponent(id) + '.json', { timeout: 7000 })
                 .then(function (d) { if (!d || !d.meta) throw new Error('sem ficha'); metaCache[k] = d.meta; storeMeta(k, d.meta); return d.meta; })
                 .then(function (m) { delete metaInflight[k]; return m; }, function (e) { delete metaInflight[k]; throw e; });
         }
