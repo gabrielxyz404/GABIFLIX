@@ -298,7 +298,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = Stremio.card(m);
         StringBuilder b = new StringBuilder(n);
         if (!k.line2.isEmpty()) b.append('\n').append(k.line2);
-        if (!k.badge.isEmpty()) b.append('\n').append(k.badge);
+        if (!k.line2.isEmpty() && !k.badge.isEmpty()) b.append('\n').append(k.badge);
         return b.toString();
     }
 

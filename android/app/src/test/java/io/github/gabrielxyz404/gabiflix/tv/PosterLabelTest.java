@@ -15,8 +15,8 @@ public class PosterLabelTest {
     }
 
     @Test public void serieComEpisodio() throws Exception {
-        assertEquals("Dark  ·  T2 E5", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:2:5")));
-        assertEquals("Dark  ·  T10 E12", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:10:12")));
+        assertEquals("Dark\nT2 E5\nPróximo episódio", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:2:5")));
+        assertEquals("Dark\nT10 E12\nPróximo episódio", PosterAdapter.continueLabel(item("Dark", "series", "tt5753856:10:12")));
     }
 
     @Test public void filmeEOutrosFicamSoComONome() throws Exception {
