@@ -27,7 +27,7 @@ abrir() {  # nome extras...
   # (os extras gf* só passam da TvHomeActivity ao player quando há gfTestSubs: por isso a legenda de teste vai sempre)
   adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$BASE/teste.mkv" --es gfTestSubs "$BASE/teste.srt" --es gfRx 1 "$@" > $OUT/am-$nome.txt 2>&1
 }
-estado() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd estado >/dev/null 2>&1; sleep 1; glog | grep "ESTADO tempo=" | tail -1; }
+estado() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd estado --es val 0 >/dev/null 2>&1; sleep 1; glog | grep "ESTADO tempo=" | tail -1; }
 
 # 1) tempo até ao primeiro quadro, 3 vezes, com o interruptor desligado (omissão)
 for i in 1 2 3; do
@@ -73,13 +73,12 @@ echo "tempo do filme: $T1 -> $T2 ms" | tee -a $RES
 [ -n "$T1" ] && [ -n "$T2" ] && [ "$T2" -gt "$((T1+3000))" ] && ok falso-filme-anda-depois SIM || ok falso-filme-anda-depois NAO
 glog | grep -E "FATAL EXCEPTION" > $OUT/crash-falso.txt; [ -s $OUT/crash-falso.txt ] && ok falso-sem-crash NAO || ok falso-sem-crash SIM
 
-# 4) botão Ajustes: informação do vídeo e interruptor (ligar e desligar escreve a escolha). O uiautomator não consegue ler o ecrã com vídeo a tocar:
-# o caminho até ao botão é às cegas (baixo até à primeira linha de botões, direita até ao quarto) e confere-se pelas fotos e pelo registo
+# 4) botão Ajustes: informação do vídeo e interruptor (ligar e desligar escreve a escolha). O caminho até ao botão é às cegas e confere-se pelas fotos
 abrir ajustes
 sleep 20
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN   # baixo é idempotente na linha dos botões: acaba sempre em Legendas
 snap 4a-primeira-linha-de-botoes 0.3
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT   # Legendas > Áudio > Ecrã > Ajustes; o último não tem nada à direita
 snap 4-ajustes-selecionado 0.3
 key DPAD_CENTER; sleep 2
 snap 5-ajustes-aberto 0.5
@@ -93,7 +92,7 @@ glog | grep -a "cadência: interruptor" | tail -2 | tee -a $RES
 glog | grep -q "cadência: interruptor ligado" && ok ajustes-liga SIM || ok ajustes-liga NAO
 key DPAD_CENTER; sleep 1
 glog | grep -q "cadência: interruptor desligado" && ok ajustes-desliga SIM || ok ajustes-desliga NAO
-adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd videostats >/dev/null 2>&1; sleep 1
+adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd videostats --es val 0 >/dev/null 2>&1; sleep 1
 glog | grep "VIDEOSTATS" | tail -1 | tee -a $RES
 glog | grep -E "FATAL EXCEPTION" > $OUT/crash-ajustes.txt; [ -s $OUT/crash-ajustes.txt ] && ok ajustes-sem-crash NAO || ok ajustes-sem-crash SIM
 cat $RES
