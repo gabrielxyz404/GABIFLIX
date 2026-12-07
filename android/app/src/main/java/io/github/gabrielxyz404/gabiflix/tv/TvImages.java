@@ -32,6 +32,18 @@ final class TvImages {
         } catch (Throwable ignored) {}
     }
 
+    /**
+     * O Context a dar ao Glide. Com o de uma Activity já destruída (sem finish: mudança de configuração, falta de memória) o Glide lança
+     * "You cannot start a load for a destroyed activity" e a app fecha; com o da aplicação o pedido só não fica preso à vida dessa tela.
+     */
+    static Context safe(Context c) {
+        if (c instanceof android.app.Activity) {
+            android.app.Activity a = (android.app.Activity) c;
+            if (a.isDestroyed() || a.isFinishing()) return a.getApplicationContext();
+        }
+        return c;
+    }
+
     static String idOf(JSONObject m) { return m.has("_id") ? m.optString("_id") : m.optString("id"); }
 
     /** imagem larga (fundo) do título */
@@ -51,12 +63,12 @@ final class TvImages {
 
     /** a imagem larga (fundo da página do serviço) no tamanho exato em que se vê (sem decodificar a mais), em memória e em disco */
     static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx) {
-        return Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+        return Glide.with(safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop();
     }
 
     /** o logo do título no tamanho exato da caixa (mesma chave para mostrar e para pré-carregar) */
     static RequestBuilder<Drawable> logo(Context c, String url, int wPx, int hPx) {
-        return Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(wPx, hPx).fitCenter().dontAnimate();
+        return Glide.with(safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).override(wPx, hPx).fitCenter().dontAnimate();
     }
 }

@@ -49,7 +49,7 @@ public class TvHomeActivity extends TvBase {
     private static final long ROTATE_MS = 8000;
     private final Runnable rotate = new Runnable() {
         @Override public void run() {
-            if (isFinishing()) return;
+            if (!alive()) return;
             View f = getCurrentFocus();
             boolean onService = f != null && f.getParent() == list; // com o foco num serviço, o destaque fica nesse serviço
             if (!onService) showHero((heroPos + 1) % N, false);
@@ -73,6 +73,44 @@ public class TvHomeActivity extends TvBase {
     private static final class Feature { String title = "", text = "", image = "", info = ""; }
     private final ConcurrentHashMap<String, Feature> features = new ConcurrentHashMap<>();
     private final java.util.Set<String> loading = java.util.Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
+    /** uma nova tentativa por serviço quando o destaque não chegou (2, 5 e 15 s, e quando a rede volta) */
+    private final java.util.Map<String, Retry> heroRetry = new java.util.HashMap<>();
+    /** a fila "Continuar a ver": o mesmo, quando o pedido da biblioteca falhou (a fila que está no ecrã fica como está) */
+    private final Retry contRetry = new Retry(this::loadContinue);
+    private static final String HERO_PREFS = "gf-home";
+
+    private Retry retryFor(String serviceId) {
+        Retry r = heroRetry.get(serviceId);
+        if (r == null) {
+            final Services.Service s = Services.find(serviceId);
+            r = new Retry(() -> prefetchOne(s));
+            heroRetry.put(serviceId, r);
+        }
+        return r;
+    }
+
+    /** o último destaque de cada serviço, guardado: o Início pinta já na abertura e atualiza quando o de agora chega */
+    private void loadSavedFeatures() {
+        try {
+            android.content.SharedPreferences p = getApplicationContext().getSharedPreferences(HERO_PREFS, MODE_PRIVATE);
+            for (Services.Service s : Services.ALL) {
+                String j = p.getString("hero-" + s.id, null);
+                if (j == null) continue;
+                JSONObject o = new JSONObject(j);
+                Feature f = new Feature();
+                f.title = o.optString("t"); f.text = o.optString("x"); f.image = o.optString("i"); f.info = o.optString("n");
+                if (!f.title.isEmpty() && !f.image.isEmpty()) features.put(s.id, f);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void saveFeature(String serviceId, Feature f) {
+        if (f == null || f.title.isEmpty() || f.image.isEmpty()) return;
+        try {
+            JSONObject o = new JSONObject().put("t", f.title).put("x", f.text).put("i", f.image).put("n", f.info);
+            getApplicationContext().getSharedPreferences(HERO_PREFS, MODE_PRIVATE).edit().putString("hero-" + serviceId, o.toString()).apply();
+        } catch (Exception ignored) {}
+    }
 
     /** "EM ALTA NA NETFLIX", "EM ALTA NO DISNEY+"... */
     private static final java.util.Map<String, String> ART = new java.util.HashMap<>();
@@ -275,17 +313,14 @@ public class TvHomeActivity extends TvBase {
         contBox.addView(contList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(contBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
+        loadSavedFeatures();
         showHero(0, true);
         focusCard(0, 0);
         prefetch();
+        // Um fecho com erro NÃO mostra nada aos pais (era uma janela com o rasto técnico): o CrashReporter já guardou o erro (java-*.txt) e envia-o sozinho
+        // no arranque seguinte. Aqui só se apaga o ficheiro antigo da TV, que ficava à espera de ser mostrado.
         String crash = takeCrash(this);
-        if (crash != null) {
-            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("O app fechou com um erro")
-                    .setMessage("Tira uma fotografia deste ecrã e envia-a ao Claude para corrigir:\n\n" + crash)
-                    .setPositiveButton("OK", null)
-                    .show();
-        }
+        if (crash != null) android.util.Log.w("GFCRASH", "o app tinha fechado com um erro (enviado pelo CrashReporter): " + crash.split("\n")[0]);
         testPlay(getIntent());
     }
 
@@ -293,19 +328,33 @@ public class TvHomeActivity extends TvBase {
 
     /** baixa já os dados do Início de cada catálogo (ao entrar, abre na hora) e o título em destaque de cada serviço */
     private void prefetch() {
-        // o serviço da frente primeiro (é o que está no destaque) e os outros ao mesmo tempo, em vez de um depois do outro numa só thread
-        java.util.List<Services.Service> order = new java.util.ArrayList<>(Services.ALL);
-        for (Services.Service s : order) {
-            Net.async(() -> {
-                try {
-                    if (s.id.equals("cinemateca")) { Stremio.data("cine-cinemas"); Stremio.data("cine-classicos"); }
-                    else Stremio.data(s.id + "-home");
-                    if (s.id.equals("netflix")) { Stremio.data("netflix-top10-br-series"); Stremio.data("netflix-top10-br-movie"); }
-                    features.put(s.id, loadFeature(s));
-                } catch (Exception ignored) {}
-                return Services.ALL.indexOf(s);
-            }, (idx, e) -> { if (idx != null && !isFinishing() && idx == heroPos) showHero(idx, false); });
-        }
+        for (Services.Service s : new java.util.ArrayList<>(Services.ALL)) prefetchOne(s);
+    }
+
+    /**
+     * O destaque de UM serviço, pedido já (todos ao mesmo tempo, em vez de um depois do outro numa só thread). Se falhar (rede a ligar, servidor): mantém o que
+     * está no ecrã e tenta de novo sozinho, ao fim de 2, 5 e 15 s e quando a rede volta.
+     */
+    private void prefetchOne(Services.Service s) {
+        if (!loading.add(s.id)) return;      // já está a ser pedido
+        final int idx = Services.ALL.indexOf(s);
+        Net.async(() -> {
+            Feature f = loadFeature(s);      // os dados do serviço (o erro sobe: é ele que dispara a nova tentativa)
+            try {                            // o resto do Início do serviço fica já em memória; se isto falhar o destaque vale na mesma
+                if (s.id.equals("cinemateca")) Stremio.data("cine-classicos");
+                if (s.id.equals("netflix")) { Stremio.data("netflix-top10-br-series"); Stremio.data("netflix-top10-br-movie"); }
+            } catch (Exception ignored) {}
+            return f;
+        }, (f, e) -> {
+            loading.remove(s.id);
+            if (!alive()) return;
+            Retry r = retryFor(s.id);
+            if (f == null) { r.fail(); return; }
+            r.ok();
+            features.put(s.id, f);
+            saveFeature(s.id, f);
+            if (idx == heroPos) showHero(idx, false);
+        });
     }
 
     /** o primeiro título em alta do serviço, com a sinopse em português */
@@ -360,13 +409,13 @@ public class TvHomeActivity extends TvBase {
         } else {
             heroTitle.setText(s.name);
             heroText.setText(cine ? "Cinema, clássicos e o que não está nos streamings" : "Ver catálogo");
-            if (f == null) loadFeatureNow(s, pos);
+            if (f == null) prefetchOne(s);
         }
         if (heroImageTask != null) list.removeCallbacks(heroImageTask);
         final String url = f != null ? f.image : "";
         if (url.isEmpty() || url.equals(heroImageUrl)) return;
         heroImageTask = () -> {
-            if (isFinishing() || heroPos != pos) return;
+            if (!alive() || heroPos != pos) return;
             heroImageUrl = url;
             // no tamanho da vista (no máximo 800 px de largura, ~0,4 MB em RGB565) e fora da memória do Glide: só a imagem visível fica na memória
             int vw = heroImg.getWidth(), vh = heroImg.getHeight();
@@ -374,24 +423,13 @@ public class TvHomeActivity extends TvBase {
             if (vw <= 0 || vh <= 0) { vw = dm.widthPixels; vh = Math.round(dm.heightPixels * 0.55f); }
             int w = Math.min(vw, 800);
             int h = Math.max(1, Math.round(w * (float) vh / vw));
-            com.bumptech.glide.Glide.with(heroImg.getContext()).load(url)
+            com.bumptech.glide.Glide.with(TvImages.safe(heroImg.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
                     .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
                     .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(150))
                     .into(heroImg);
         };
         list.postDelayed(heroImageTask, now ? 0 : 150);
-    }
-
-    /** o destaque ainda não chegou (internet lenta): busca já este e mostra quando chegar, se o foco ainda estiver nele */
-    private void loadFeatureNow(Services.Service s, int pos) {
-        if (!loading.add(s.id)) return;
-        Net.async(() -> loadFeature(s), (f, e) -> {
-            loading.remove(s.id);
-            if (f == null || isFinishing()) return;
-            features.put(s.id, f);
-            if (heroPos == pos) showHero(pos, false);
-        });
     }
 
     /** só para os testes automáticos: abre um vídeo direto no player */
@@ -556,11 +594,26 @@ public class TvHomeActivity extends TvBase {
 
     // ---------- Continuar a ver ----------
 
-    /** busca o histórico (só com conta) e mostra a fila; sem nada em andamento a fila some */
+    /**
+     * Busca o histórico (só com conta) e mostra a fila; sem nada em andamento a fila some. Se o PEDIDO falhar (o Fire TV acorda e o Wi-Fi ainda está a ligar,
+     * o servidor falha um instante) a fila que está no ecrã fica como está (antes uma falha era tratada como "lista vazia" e a fila desaparecia sem aviso) e o
+     * pedido repete-se sozinho, ao fim de 2, 5 e 15 s e quando a rede volta.
+     */
     private void loadContinue() {
-        if (!Stremio.loggedIn(this)) { showContinue(null); return; }
+        if (!Stremio.loggedIn(this)) { contRetry.ok(); showContinue(null); return; }
         Context c = getApplicationContext();
-        Net.async(() -> Stremio.continueWatching(c), (l, e) -> { if (!isFinishing()) showContinue(l); });
+        Net.async(() -> Stremio.continueWatching(c), (l, e) -> {
+            if (!alive()) return;
+            if (l == null) { contRetry.fail(); return; }
+            contRetry.ok();
+            showContinue(l);
+        });
+    }
+
+    @Override
+    protected void onNetworkBack() {
+        contRetry.kick();
+        for (Retry r : heroRetry.values()) r.kick();
     }
 
     private void showContinue(java.util.List<JSONObject> items) {
@@ -679,7 +732,16 @@ public class TvHomeActivity extends TvBase {
         super.onResume();
         list.removeCallbacks(rotate);
         list.postDelayed(rotate, ROTATE_MS);
-        loadContinue(); // ao voltar de um título ou do player, o Continuar a ver pode ter mudado
+        // ao voltar de um título o Continuar a ver pode ter mudado. Se acabou de se ver um vídeo, o progresso está a ser entregue à conta: a fila refaz-se
+        // UMA vez, quando ele estiver gravado (onProgressSaved); pedir já a biblioteca era pedir tudo duas vezes (e a primeira trazia o estado de antes da gravação)
+        if (!progressPending()) loadContinue();
+    }
+
+    @Override
+    protected void onDestroy() {
+        contRetry.cancel();
+        for (Retry r : heroRetry.values()) r.cancel();
+        super.onDestroy();
     }
 
     @Override
@@ -805,8 +867,24 @@ public class TvHomeActivity extends TvBase {
         if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Stremio.email(this))
-                .setItems(new String[]{"Sair da conta"}, (d, w) -> Stremio.logout(this))
+                .setItems(new String[]{"Sair da conta"}, (d, w) -> confirmLogout())
                 .setNegativeButton("Fechar", null)
                 .show();
+    }
+
+    /**
+     * Sem conta não há fontes nem "Continuar a ver", e voltar a entrar exige escrever o e-mail e a palavra-passe com o comando: um OK sem querer não pode acabar a
+     * sessão. Segunda janela, com o foco em "Cancelar".
+     */
+    private void confirmLogout() {
+        if (!alive()) return;
+        final AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Sair da conta?")
+                .setMessage("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Sair", (x, w) -> { Stremio.logout(this); loadContinue(); })
+                .create();
+        d.setOnShowListener(x -> { android.widget.Button b = d.getButton(AlertDialog.BUTTON_NEGATIVE); if (b != null) b.requestFocus(); });
+        d.show();
     }
 }

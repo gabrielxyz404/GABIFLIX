@@ -56,6 +56,10 @@ public class TvCatalogActivity extends TvBase {
     private boolean compact;                      // dentro das fileiras: os botões somem e a área encolhe
     private final Map<String, String> descCache = new HashMap<>(), genreCache = new HashMap<>();
     private int logoW, logoH;
+    // falhas de rede: cada pedido que falha tem a sua nova tentativa automática (2, 5, 15 s e quando a rede volta); a mensagem tem o botão "Tentar de novo"
+    private final List<Retry> retries = new ArrayList<>();
+    private View errorBox;
+    private TextView errorBtn;
 
     /** altura (dp) da lista de uma fileira */
     private int listDp() { return Ui.POSTER_H + 14; }
@@ -172,8 +176,12 @@ public class TvCatalogActivity extends TvBase {
         tab = idx;
         paintTabs();
         generation++;
+        cancelRetries();
+        // as listas da aba antiga devolvem as suas vistas (e os bitmaps das capas ao Glide) antes de saírem: removeAllViews() sozinho deixava-as penduradas
         final int recycledBefore = TvPerf.recycled;
+        recycleLists();
         content.removeAllViews();
+        errorBox = null; errorBtn = null; loadingView = null;
         if (TvPerf.on) android.util.Log.i("GFPERF", "tab-switch|" + idx + "|recycled=" + (TvPerf.recycled - recycledBefore));
         contRow = null;
         featured = null; spotPending = null; gridView = null; outer = null;
@@ -186,6 +194,37 @@ public class TvCatalogActivity extends TvBase {
         // troca de aba com um esmaecer rápido
         content.setAlpha(0f);
         content.animate().alpha(1f).setDuration(150).withLayer().start();
+    }
+
+    /** a lista de fora e as das fileiras largam o adaptador: as vistas voltam à reserva e as imagens ao Glide */
+    private void recycleLists() {
+        try {
+            if (outer != null) {
+                for (int i = 0; i < outer.getChildCount(); i++) {
+                    RecyclerView.ViewHolder vh = outer.getChildViewHolder(outer.getChildAt(i));
+                    if (vh instanceof RowsAdapter.RH) ((RowsAdapter.RH) vh).list.setAdapter(null);
+                }
+                outer.setAdapter(null);
+            }
+            if (gridView != null) gridView.setAdapter(null);
+        } catch (Throwable ignored) {}
+    }
+
+    private void cancelRetries() {
+        for (Retry r : retries) r.cancel();
+        retries.clear();
+    }
+
+    @Override
+    protected void onDestroy() {
+        cancelRetries();
+        super.onDestroy();
+    }
+
+    /** a rede voltou: refaz o que falhou nesta página */
+    @Override
+    protected void onNetworkBack() {
+        for (Retry r : new ArrayList<>(retries)) r.kick();
     }
 
     @Override
@@ -270,7 +309,7 @@ public class TvCatalogActivity extends TvBase {
         if (!(vh instanceof RowsAdapter.RH)) {
             // a fileira de destino ainda não existe (num aparelho lento criar uma fileira demora): empurra a lista até lá e espera mais, em vez de desistir e deixar o controle "preso"
             if (tries == 3) outer.scrollToPosition(target);
-            if (tries < 45 && !isFinishing()) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20);
+            if (tries < 45 && alive()) outer.postDelayed(() -> focusRow(target, x, tries + 1), 20);
             return;
         }
         RowsAdapter.RH h = (RowsAdapter.RH) vh;
@@ -344,6 +383,7 @@ public class TvCatalogActivity extends TvBase {
         spotMore.setOnClickListener(v -> { if (featured != null) openTitle(featured, false); });
         for (View b : new View[]{spotPlay, spotMore}) b.setOnKeyListener((v, code, ev) -> {
             if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
+            if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && errorBtn != null) { errorBtn.requestFocus(); return true; }
             if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN && outer != null) { int[] loc = new int[2]; v.getLocationOnScreen(loc); focusRow(0, loc[0], 0); return true; }
             if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) { tabViews.get(tab).requestFocus(); return true; }
             return false;
@@ -400,7 +440,7 @@ public class TvCatalogActivity extends TvBase {
     private final Runnable spotApply = new Runnable() {
         @Override public void run() {
             final JSONObject m = spotPending;
-            if (m == null || isFinishing()) return;
+            if (m == null || !alive()) return;
             final int tok = ++spotTok;
             final String id = m.has("_id") ? m.optString("_id") : m.optString("id");
             spotTitle.setText(m.optString("name"));
@@ -489,7 +529,7 @@ public class TvCatalogActivity extends TvBase {
 
     private List<JSONObject> prefMetas;
     private int prefPos, prefSpan;
-    private final Runnable prefRun = () -> { if (!isFinishing()) prefetchSpotNow(prefMetas, prefPos, prefSpan); };
+    private final Runnable prefRun = () -> { if (alive()) prefetchSpotNow(prefMetas, prefPos, prefSpan); };
 
     /** pede os vizinhos só quando o foco pára um instante (com a tecla segurada passam dezenas de títulos por segundo e cada um pedia 14 imagens) */
     private void prefetchSpot(List<JSONObject> metas, int pos, int span) {
@@ -536,12 +576,25 @@ public class TvCatalogActivity extends TvBase {
         grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
         grid.setAdapter(a);
         content.addView(grid);
-        TextView loading = loading();
-        content.addView(loading);
+        showLoading();
+        final Retry[] rt = new Retry[1];
+        rt[0] = new Retry(() -> loadGrid(sec, a, gen, rt[0]));
+        retries.add(rt[0]);
+        loadGrid(sec, a, gen, rt[0]);
+    }
+
+    private void loadGrid(Services.Section sec, PosterAdapter a, int gen, Retry rt) {
         Net.async(() -> load(sec), (list, err) -> {
-            if (gen != generation || isFinishing()) return;
-            content.removeView(loading);
-            if (list == null || list.isEmpty()) { content.addView(message(err != null ? "Não foi possível carregar. Verifique a internet." : "Nada por aqui.")); return; }
+            if (gen != generation || !alive()) return;
+            removeLoading();
+            if (list == null) {   // falhou: mensagem com o botão "Tentar de novo" e uma nova tentativa sozinha
+                showError(true);
+                rt.fail();
+                return;
+            }
+            rt.ok();
+            hideError();
+            if (list.isEmpty()) { showError(false); return; }
             a.set(list);
             if (spotPending == null) { spotlight(list.get(0), true); prefetchSpotNow(list, 0, 3); }
         });
@@ -553,6 +606,8 @@ public class TvCatalogActivity extends TvBase {
         String title;
         List<JSONObject> metas;
         boolean numbered, cont, loaded;
+        boolean answered, failed;   // já respondeu (certo ou errado) uma vez / o último pedido falhou
+        boolean genresAdded;        // (só a linha dos géneros) as fileiras de géneros já foram acrescentadas
         boolean prefetched; // os pôsteres desta fileira já foram pedidos ao Glide
         int focus = -1;   // último pôster selecionado nesta fileira
     }
@@ -571,10 +626,10 @@ public class TvCatalogActivity extends TvBase {
         rows = new RowsAdapter();
         list.setAdapter(rows);
         content.addView(list);
-        final TextView loading = loading();
-        content.addView(loading);
-        rows.onFirstRow = () -> content.removeView(loading);
-        pending = secs.size();
+        showLoading();
+        rows.onFirstRow = this::removeLoading;
+        pending = 0;
+        for (Services.Section sec : secs) if (!sec.cont) pending++;   // o Continuar a ver não conta: não há "Tentar de novo" para ele (tem as suas tentativas)
 
         for (Services.Section sec : secs) {
             Row r = new Row();
@@ -582,15 +637,43 @@ public class TvCatalogActivity extends TvBase {
             r.numbered = sec.numbered || sec.top10;
             r.cont = sec.cont;
             rows.slots.add(r);
-            if (sec.cont) { contRow = r; loadContinue(r, gen); continue; }
+            if (sec.cont) {
+                contRow = r;
+                contRetry = new Retry(() -> loadContinue(r, gen));
+                retries.add(contRetry);
+                loadContinue(r, gen);
+                continue;
+            }
+            final Retry[] rt = new Retry[1];
+            rt[0] = new Retry(() -> loadSection(sec, r, gen, rt[0]));
+            retries.add(rt[0]);
+            loadSection(sec, r, gen, rt[0]);
+        }
+    }
+
+    /**
+     * Uma fileira (ou o conjunto dos géneros). Se o pedido falhar, essa fileira fica de fora e tenta de novo sozinha (2, 5 e 15 s, e quando a rede volta); se não
+     * houver nenhuma fileira para mostrar, aparece a mensagem com o botão "Tentar de novo".
+     */
+    private void loadSection(Services.Section sec, Row r, int gen, Retry rt) {
+        Net.<Object>async(() -> { if (sec.genres) return Stremio.data(sec.home + "-home"); return load(sec); }, (res, err) -> {
+            if (gen != generation || !alive()) return;
+            boolean first = !r.answered;
+            r.answered = true;
+            if (res == null) {                 // falhou
+                r.failed = true;
+                if (first) { r.loaded = true; r.metas = null; done(); }
+                rt.fail();
+                updateError();
+                return;
+            }
+            rt.ok();
+            r.failed = false;
             if (sec.genres) {
                 r.loaded = true;
-                // o espaço fica vazio; os gêneros entram logo a seguir
-                Net.async(() -> Stremio.data(sec.home + "-home"), (home, err) -> {
-                    if (gen != generation || isFinishing()) return;
-                    done(loading);
-                    JSONArray gs = home != null ? home.optJSONArray("genres") : null;
-                    if (gs == null) return;
+                JSONArray gs = ((JSONObject) res).optJSONArray("genres");
+                if (gs != null && !r.genresAdded) {   // (duas respostas seguidas, por exemplo uma nova tentativa e a rede a voltar: os géneros entram uma só vez)
+                    r.genresAdded = true;
                     int at = rows.slots.indexOf(r) + 1;
                     for (int i = 0; i < gs.length(); i++) {
                         JSONObject g = gs.optJSONObject(i);
@@ -602,17 +685,18 @@ public class TvCatalogActivity extends TvBase {
                         rows.slots.add(at++, gr);
                     }
                     rows.sync();
-                });
-                continue;
+                }
+                if (first) done();
+                updateError();
+                return;
             }
-            Net.async(() -> load(sec), (metas, err) -> {
-                if (gen != generation || isFinishing()) return;
-                r.metas = metas == null ? null : cap(metas, r.numbered ? (sec.top10 ? 10 : 100) : 30);
-                r.loaded = true;
-                done(loading);
-                rows.sync();
-            });
-        }
+            @SuppressWarnings("unchecked") List<JSONObject> metas = (List<JSONObject>) res;
+            r.metas = cap(metas, r.numbered ? (sec.top10 ? 10 : 100) : 30);
+            r.loaded = true;
+            rows.sync();
+            if (first) done();
+            updateError();
+        });
     }
 
     private void openTitle(JSONObject m, boolean autoplay) {
@@ -627,13 +711,82 @@ public class TvCatalogActivity extends TvBase {
         } catch (Exception ignored) {}
     }
 
-    /** uma seção respondeu: quando todas responderem e não houver nada, avisa */
-    private void done(View loading) {
-        if (pending <= 0 || --pending > 0) return;
-        if (rows.shown.isEmpty()) {
-            content.removeView(loading);
-            content.addView(message("Não foi possível carregar. Verifique a internet."));
+    /** uma seção respondeu (certo ou errado) pela primeira vez; quando todas responderem, o "A carregar…" sai */
+    private void done() {
+        if (pending > 0) pending--;
+        if (pending == 0) removeLoading();
+        updateError();
+    }
+
+    private boolean anyFailed() {
+        if (rows == null) return false;
+        for (Row r : rows.slots) if (r.failed) return true;
+        return false;
+    }
+
+    /** sem nenhuma fileira para mostrar e todos os pedidos respondidos: diz porquê (com "Tentar de novo" se foi uma falha); com fileiras, a mensagem sai */
+    private void updateError() {
+        if (rows == null || outer == null) return;
+        if (!rows.shown.isEmpty()) { hideError(); removeLoading(); return; }
+        if (pending > 0) return;
+        showError(anyFailed());
+    }
+
+    private boolean errorRetryable;
+
+    /** a mensagem de falha (ou de "nada por aqui"), no meio da área; a de falha tem o botão "Tentar de novo", com o foco quando a pessoa ainda não saiu de cima */
+    private void showError(boolean retryable) {
+        removeLoading();
+        if (errorBox != null && errorRetryable == retryable) return;
+        hideError();
+        errorRetryable = retryable;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TextView t = Ui.text(this, retryable ? "Não foi possível carregar. Verifique a internet." : "Nada por aqui.", 18, false, Ui.MUTED);
+        t.setGravity(Gravity.CENTER);
+        box.addView(t);
+        if (retryable) {
+            TextView b = Ui.button(this, "Tentar de novo", 0xFFFFFFFF, 0xFF000000);
+            b.setOnClickListener(v -> retryNow());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Ui.dp(this, 18);
+            box.addView(b, lp);
+            errorBtn = b;
         }
+        errorBox = box;
+        content.addView(box);
+        if (retryable) {
+            View f = getCurrentFocus();
+            if (f == null || f == spotPlay || f == spotMore) focusLater(errorBtn);
+        }
+    }
+
+    private void hideError() {
+        if (errorBox != null) content.removeView(errorBox);
+        errorBox = null;
+        errorBtn = null;
+    }
+
+    /** "Tentar de novo": volta ao "A carregar…" e refaz já o que falhou */
+    private void retryNow() {
+        hideError();
+        showLoading();
+        for (Retry r : new ArrayList<>(retries)) r.kick();
+    }
+
+    private TextView loadingView;
+
+    private void showLoading() {
+        removeLoading();
+        loadingView = loading();
+        content.addView(loadingView);
+    }
+
+    private void removeLoading() {
+        if (loadingView != null) content.removeView(loadingView);
+        loadingView = null;
     }
 
     private static List<JSONObject> cap(List<JSONObject> l, int n) {
@@ -660,6 +813,8 @@ public class TvCatalogActivity extends TvBase {
 
     // ---------- Continuar assistindo (só os títulos deste serviço) ----------
 
+    private Retry contRetry;
+
     private void loadContinue(Row r, int gen) {
         if (!Stremio.loggedIn(this)) { r.loaded = true; r.metas = null; if (rows != null) rows.sync(); return; }
         Context c = getApplicationContext();
@@ -670,9 +825,11 @@ public class TvCatalogActivity extends TvBase {
             if (service.id.equals("cinemateca")) {
                 Set<String> any = new HashSet<>();
                 for (String s : Services.SERVICE_IDS) any.addAll(Stremio.ids(s));
+                if (any.isEmpty()) throw new java.io.IOException("sem as listas de códigos dos serviços");   // Stremio.ids devolve vazio quando a rede falha: não é "nenhum título"
                 for (JSONObject it : all) if (!any.contains(it.optString("_id"))) out.add(it);
             } else {
                 Set<String> mine = new HashSet<>(Stremio.ids(service.id));
+                if (mine.isEmpty()) throw new java.io.IOException("sem a lista de códigos do serviço");
                 if (service.id.equals("disney")) for (String f : new String[]{"disney-disney", "disney-pixar", "disney-marvel", "disney-starwars", "disney-natgeo"}) {
                     try { for (JSONObject m : Stremio.metas(Stremio.data(f).optJSONArray("metas"))) mine.add(m.optString("id")); } catch (Exception ignored) {}
                 }
@@ -680,7 +837,13 @@ public class TvCatalogActivity extends TvBase {
             }
             return out;
         }, (list, err) -> {
-            if (gen != generation || isFinishing() || list == null) { if (!r.loaded) { r.loaded = true; rows.sync(); } return; }
+            if (gen != generation || !alive()) return;
+            if (list == null) {   // o pedido falhou: a fila que está no ecrã fica como está e repete-se sozinho (2, 5 e 15 s, e quando a rede volta)
+                if (!r.loaded) { r.loaded = true; rows.sync(); }
+                if (contRetry != null) contRetry.fail();
+                return;
+            }
+            if (contRetry != null) contRetry.ok();
             boolean same = r.loaded && sig(r.metas).equals(sig(list));
             r.metas = list;
             r.loaded = true;
@@ -712,7 +875,8 @@ public class TvCatalogActivity extends TvBase {
     protected void onResume() {
         super.onResume();
         // ao voltar de um título (pode ter mudado o Continuar assistindo)
-        if (resumedOnce && contRow != null) loadContinue(contRow, generation);
+        // (se acabou de se ver um vídeo, a fila refaz-se uma só vez, em onProgressSaved: o progresso ainda está a ser gravado)
+        if (resumedOnce && contRow != null && !progressPending()) loadContinue(contRow, generation);
         resumedOnce = true;
     }
 
@@ -746,7 +910,7 @@ public class TvCatalogActivity extends TvBase {
                     rows.changed(r);
                     // a seleção fica no título ao lado (ou na fileira de baixo, se esvaziou)
                     int target = Math.min(Math.max(at, 0), rows.shown.size() - 1);
-                    if (target >= 0) outer.postDelayed(() -> { if (!isFinishing()) focusRow(target, 0, 0); }, 60);
+                    if (target >= 0) outer.postDelayed(() -> { if (alive()) focusRow(target, 0, 0); }, 60);
                     Context c = getApplicationContext();
                     Net.async(() -> { Stremio.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })

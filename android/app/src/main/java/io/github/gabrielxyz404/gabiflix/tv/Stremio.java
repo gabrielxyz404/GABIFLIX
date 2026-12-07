@@ -58,12 +58,12 @@ final class Stremio {
     static boolean loggedIn(Context c) { return authKey(c) != null; }
 
     /** esquece addons e biblioteca guardados (vêm de novo no próximo pedido) */
-    static void forget() { addons = null; library = null; }
+    static void forget() { addons = null; LIB.clear(); }
 
     static void logout(Context c) {
         prefs(c).edit().clear().apply();
         addons = null;
-        library = null;
+        LIB.clear();
     }
 
     // ---------- conta ----------
@@ -74,7 +74,7 @@ final class Stremio {
         JSONObject r = res.getJSONObject("result");
         prefs(c).edit().putString("authKey", r.getString("authKey")).putString("email", email).apply();
         addons = null;
-        library = null;
+        LIB.clear();
     }
 
     private static String errorText(Object e) {
@@ -94,7 +94,7 @@ final class Stremio {
     // Cada dado tem a sua trava: antes os dois métodos eram "static synchronized" na MESMA trava (a classe), então o pedido da biblioteca
     // inteira (vários segundos) segurava o pedido dos addons, e o "Assistir" do destaque só mostrava as fontes depois de a biblioteca chegar.
     // Os campos são volatile porque a tela os lê (cachedItem, inLibrary, resumeFor) sem trava.
-    private static final Object ADDONS_LOCK = new Object(), LIBRARY_LOCK = new Object();
+    private static final Object ADDONS_LOCK = new Object();
     private static volatile List<JSONObject> addons;
 
     static List<JSONObject> addons(Context c) throws Exception {
@@ -256,7 +256,8 @@ final class Stremio {
         try {
             String shard = id.length() >= 2 ? id.substring(id.length() - 2) : "00";
             if (shard.length() != 2 || !Character.isDigit(shard.charAt(0)) || !Character.isDigit(shard.charAt(1))) return null;
-            String url = site() + "data/desc/" + shard + ".json?v=" + (clock() / 86400000L);
+            // sem "?v=dia": o endereço muda de dia para dia e a cache de disco com ETag (Net.init) nunca devolvia 304; o GitHub Pages já diz max-age=600 + ETag
+            String url = site() + "data/desc/" + shard + ".json";
             JSONObject d = DESC_SHARDS.get(url);
             if (d == null) { d = new JSONObject(Net.getCached(url)); DESC_SHARDS.put(url, d); }
             String s = d.optString(id, null);
@@ -309,17 +310,58 @@ final class Stremio {
     private static final long PARSED_TTL_MS = 60 * 1000L;
     private static final int PARSED_MAX_CHARS = 400 * 1024;
 
-    /** o conteúdo devolvido é partilhado: quem o usa não o altera (as telas só leem e copiam) */
+    /**
+     * O conteúdo devolvido é partilhado: quem o usa não o altera (as telas só leem e copiam).
+     * Sem "?v=hora" no endereço: ele mudava de hora a hora, por isso a cache de disco com ETag (Net.init) nunca devolvia "304 não modificado" entre horas e os
+     * 20 MB enchiam de cópias iguais; o GitHub Pages já diz max-age=600 + ETag, e é isso que decide quando se volta a perguntar.
+     */
     static JSONObject data(String file) throws Exception {
-        String url = site() + "data/" + file + ".json?v=" + hour();
-        long now = System.currentTimeMillis();
+        String base = site();
+        try { return dataAt(base, file); }
+        catch (java.io.IOException e) {
+            // "não existe" no endereço que estava guardado: o repositório pode ter mudado de nome; testa os dois de novo e repete uma vez
+            String m = e.getMessage();
+            if (m != null && m.startsWith("HTTP 404")) {
+                String again = io.github.gabrielxyz404.gabiflix.Site.recheck(base);
+                if (!again.equals(base)) return dataAt(again, file);
+            }
+            throw e;
+        }
+    }
+
+    private static JSONObject dataAt(String base, String file) throws Exception {
+        final String url = base + "data/" + file + ".json";
         Object[] hit = PARSED.get(url);
-        if (hit != null && now - (Long) hit[1] <= PARSED_TTL_MS) return (JSONObject) hit[0];
-        String raw = Net.getCached(url);
-        TvPerf.parse(file);
-        JSONObject o = new JSONObject(raw);
-        if (raw.length() <= PARSED_MAX_CHARS) PARSED.put(url, new Object[]{o, now});
-        return o;
+        if (hit != null && System.currentTimeMillis() - (Long) hit[1] <= PARSED_TTL_MS) return (JSONObject) hit[0];
+        return parseOnce(url, () -> {
+            String raw = Net.getCached(url);
+            TvPerf.parse(file);
+            JSONObject o = new JSONObject(raw);
+            if (raw.length() <= PARSED_MAX_CHARS) PARSED.put(url, new Object[]{o, System.currentTimeMillis()});
+            return o;
+        });
+    }
+
+    private static final ConcurrentHashMap<String, java.util.concurrent.FutureTask<JSONObject>> PARSING = new ConcurrentHashMap<>();
+
+    /**
+     * Um só trabalho por endereço: as 5-6 fileiras de um serviço pedem o mesmo "-home.json" ao mesmo tempo, e antes cada uma o descarregava (já em
+     * conjunto, pela rede) e INTERPRETAVA por conta própria, porque a memória só guardava depois de interpretar. Agora quem chega depois espera pelo resultado de quem
+     * chegou primeiro (e herda o erro, se houver).
+     */
+    static JSONObject parseOnce(String key, java.util.concurrent.Callable<JSONObject> job) throws Exception {
+        java.util.concurrent.FutureTask<JSONObject> mine = new java.util.concurrent.FutureTask<>(job);
+        java.util.concurrent.FutureTask<JSONObject> other = PARSING.putIfAbsent(key, mine);
+        if (other == null) {
+            try { mine.run(); } finally { PARSING.remove(key, mine); }
+            other = mine;
+        }
+        try { return other.get(40, java.util.concurrent.TimeUnit.SECONDS); }
+        catch (java.util.concurrent.ExecutionException e) {
+            Throwable c = e.getCause();
+            if (c instanceof Exception) throw (Exception) c;
+            throw e;
+        }
     }
 
     static List<JSONObject> metas(JSONArray arr) {
@@ -337,7 +379,7 @@ final class Stremio {
         if (hit != null && h.equals(hit[0])) { @SuppressWarnings("unchecked") Set<String> s = (Set<String>) hit[1]; return s; }
         Set<String> s = new HashSet<>();
         try {
-            JSONArray a = new JSONArray(Net.getCached(site() + "data/" + service + "-ids.json?v=" + h));
+            JSONArray a = new JSONArray(Net.getCached(site() + "data/" + service + "-ids.json"));
             for (int i = 0; i < a.length(); i++) s.add(a.optString(i));
         } catch (Exception e) { return s; }   // sem rede: não guarda o vazio
         Set<String> ro = java.util.Collections.unmodifiableSet(s);
@@ -347,24 +389,31 @@ final class Stremio {
 
     // ---------- biblioteca (Mais Tarde e Continuar assistindo) ----------
     // ConcurrentHashMap: a thread de rede acrescenta itens (itemFor) enquanto a tela os lê (cachedItem, resumeFor)
-    private static volatile Map<String, JSONObject> library;
+    private static final LibCache<Map<String, JSONObject>> LIB = new LibCache<>();
 
     private static volatile boolean fakeLib; // só nos testes automáticos
 
     /** biblioteca de mentira para os testes (não usa internet) */
     static void fakeLibrary(Context c, Map<String, JSONObject> items) {
         prefs(c).edit().putString("authKey", "teste").putString("email", "teste@gabiflix").apply();
-        library = items;
+        LIB.set(items);
         fakeLib = true;
     }
 
+    /** quanto tempo a biblioteca já pedida vale para o Continuar a ver e o Mais Tarde (o que se grava aqui entra na cópia local logo, ver {@link #put}) */
+    static final long LIBRARY_TTL_MS = 45_000;
+
     static Map<String, JSONObject> library(Context c, boolean refresh) throws Exception {
-        if (fakeLib) return library;
-        Map<String, JSONObject> have = library;
-        if (have != null && !refresh) return have;
-        synchronized (LIBRARY_LOCK) {
-            if (fakeLib) return library;
-            if (library != null && !refresh) return library;
+        return library(c, refresh ? 0L : LibCache.ANY);
+    }
+
+    /**
+     * A biblioteca da conta, pedida no máximo uma vez por {@code maxAgeMs}: quem chega enquanto outro pedido corre espera por esse e fica com o resultado
+     * dele, em vez de pedir tudo de novo. {@code 0} pede sempre; {@link LibCache#ANY} usa a cópia que houver.
+     */
+    static Map<String, JSONObject> library(Context c, long maxAgeMs) throws Exception {
+        if (fakeLib) return LIB.peek();
+        return LIB.get(maxAgeMs, () -> {
             Map<String, JSONObject> map = new ConcurrentHashMap<>();
             if (loggedIn(c)) {
                 Object r = api(c, "datastoreGet", new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray()).put("all", true)).opt("result");
@@ -374,15 +423,14 @@ final class Stremio {
                     if (it != null) map.put(it.optString("_id"), it);
                 }
             }
-            library = map;
             return map;
-        }
+        });
     }
 
     /** Continuar assistindo: itens com tempo parado, do mais recente para o mais antigo */
     static List<JSONObject> continueWatching(Context c) throws Exception {
         List<JSONObject> out = new ArrayList<>();
-        for (JSONObject it : library(c, true).values()) {
+        for (JSONObject it : library(c, LIBRARY_TTL_MS).values()) {
             JSONObject st = it.optJSONObject("state");
             if (st == null || "other".equals(it.optString("type"))) continue;
             boolean visible = !it.optBoolean("removed") || it.optBoolean("temp");
@@ -394,12 +442,13 @@ final class Stremio {
 
     /** item da biblioteca já guardado (sem ir à internet; null se ainda não carregou) */
     static JSONObject cachedItem(String id) {
-        Map<String, JSONObject> l = library;
+        Map<String, JSONObject> l = LIB.peek();
         return l != null ? l.get(id) : null;
     }
 
     static boolean inLibrary(Context c, String id) {
-        JSONObject it = library != null ? library.get(id) : null;
+        Map<String, JSONObject> l = LIB.peek();
+        JSONObject it = l != null ? l.get(id) : null;
         return it != null && !it.optBoolean("removed") && !it.optBoolean("temp");
     }
 
@@ -410,6 +459,7 @@ final class Stremio {
     }
 
     private static JSONObject itemFor(Context c, JSONObject meta) throws Exception {
+        LIB.mutated();
         Map<String, JSONObject> lib = library(c, false);
         String id = meta.optString("id");
         JSONObject it = lib.get(id);
@@ -433,6 +483,7 @@ final class Stremio {
     }
 
     private static void put(Context c, JSONObject it) throws Exception {
+        LIB.mutated();
         it.put("_mtime", now());
         api(c, "datastorePut", new JSONObject().put("collection", "libraryItem").put("changes", new JSONArray().put(it)));
     }
@@ -606,7 +657,8 @@ final class Stremio {
     }
 
     static long resumeFor(Context c, String id, String videoId) {
-        JSONObject it = library != null ? library.get(id) : null;
+        Map<String, JSONObject> l = LIB.peek();
+        JSONObject it = l != null ? l.get(id) : null;
         JSONObject st = it != null ? it.optJSONObject("state") : null;
         if (st == null) return 0;
         String v = st.optString("video_id", "");
@@ -618,7 +670,8 @@ final class Stremio {
     }
 
     static String resumeVideo(Context c, String id) {
-        JSONObject it = library != null ? library.get(id) : null;
+        Map<String, JSONObject> l = LIB.peek();
+        JSONObject it = l != null ? l.get(id) : null;
         JSONObject st = it != null ? it.optJSONObject("state") : null;
         String v = st != null ? st.optString("video_id", null) : null;
         return v == null || v.isEmpty() || "null".equals(v) ? null : v;

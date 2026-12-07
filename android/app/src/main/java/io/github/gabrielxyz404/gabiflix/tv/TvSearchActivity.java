@@ -28,6 +28,7 @@ public class TvSearchActivity extends TvBase {
     private RecyclerView grid;
     private int seq = 0;
     private final Runnable run = this::search;
+    private boolean focusWhenResults;     // a pessoa carregou em "Procurar" e ainda espera pelos resultados para entrar na grelha
 
     @Override
     protected void onCreate(Bundle b) {
@@ -56,7 +57,9 @@ public class TvSearchActivity extends TvBase {
                 Net.MAIN.removeCallbacks(run);
                 search();
                 hideKeyboard();
-                grid.post(() -> { if (adapter.getItemCount() > 0) grid.requestFocus(); });
+                // o foco vai para a grelha quando o PRIMEIRO resultado chega (os resultados ainda não estão lá no instante do "Procurar")
+                focusWhenResults = true;
+                focusGridIfReady();
                 return true;
             }
             return false;
@@ -64,7 +67,7 @@ public class TvSearchActivity extends TvBase {
         input.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int c, int d) {}
             @Override public void onTextChanged(CharSequence s, int a, int c, int d) {}
-            @Override public void afterTextChanged(Editable s) { Net.MAIN.removeCallbacks(run); Net.MAIN.postDelayed(run, 700); }
+            @Override public void afterTextChanged(Editable s) { focusWhenResults = false; Net.MAIN.removeCallbacks(run); Net.MAIN.postDelayed(run, 700); }
         });
         root.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -98,6 +101,10 @@ public class TvSearchActivity extends TvBase {
 
     // ---------- Mais Tarde (a lista da conta) ----------
     private boolean library;
+    private final Retry libRetry = new Retry(this::loadLibrary);
+
+    @Override
+    protected void onNetworkBack() { if (library) libRetry.kick(); }
 
     private void showLibrary() {
         library = true;
@@ -115,14 +122,16 @@ public class TvSearchActivity extends TvBase {
         android.content.Context c = getApplicationContext();
         Net.async(() -> {
             java.util.List<org.json.JSONObject> out = new java.util.ArrayList<>();
-            for (org.json.JSONObject it : Stremio.library(c, true).values()) {
+            for (org.json.JSONObject it : Stremio.library(c, Stremio.LIBRARY_TTL_MS).values()) {
                 if (it.optBoolean("removed") || it.optBoolean("temp") || "other".equals(it.optString("type"))) continue;
                 out.add(it);
             }
             out.sort((x, y) -> y.optString("_mtime").compareTo(x.optString("_mtime")));
             return out;
         }, (list, err) -> {
-            if (list == null) { status.setText("Não foi possível carregar."); return; }
+            if (!alive()) return;
+            if (list == null) { status.setText("Não foi possível carregar. A tentar de novo…"); libRetry.fail(); return; }   // repete-se sozinho (2, 5 e 15 s, e quando a rede volta)
+            libRetry.ok();
             adapter.set(list);
             status.setText(list.isEmpty() ? "Nada no Mais Tarde ainda. Na página de um filme, use \"+ Mais Tarde\"." : list.size() + (list.size() == 1 ? " título" : " títulos"));
             grid.post(() -> { RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(0); if (h != null) h.itemView.requestFocus(); });
@@ -147,6 +156,23 @@ public class TvSearchActivity extends TvBase {
         return super.dispatchKeyEvent(e);
     }
 
+    /** com resultados na grelha e a pessoa à espera deles: o foco entra no primeiro título */
+    private void focusGridIfReady() {
+        if (!focusWhenResults || adapter.getItemCount() == 0) return;
+        focusWhenResults = false;
+        focusGridFirst(0);
+    }
+
+    private void focusGridFirst(int tries) {
+        grid.post(() -> {
+            if (!alive()) return;
+            RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(0);
+            if (h != null) h.itemView.requestFocus();
+            else if (tries < 15) grid.postDelayed(() -> focusGridFirst(tries + 1), 30);
+            else grid.requestFocus();
+        });
+    }
+
     private void hideKeyboard() {
         InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (im != null) im.hideSoftInputFromWindow(input.getWindowToken(), 0);
@@ -161,24 +187,27 @@ public class TvSearchActivity extends TvBase {
             // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
             List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
             if (!local.isEmpty()) Net.MAIN.post(() -> {
-                if (my != seq) return;
+                if (my != seq || !alive()) return;
                 adapter.set(local);
                 status.setText(local.size() + " resultados · procurando mais…");
+                focusGridIfReady();
             });
             return LocalSearch.merge(local, Stremio.search(q));
         }, (list, err) -> {
-            if (my != seq) return;
+            if (my != seq || !alive()) return;
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local
                 status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifique a internet.");
                 return;
             }
             adapter.set(list);
             status.setText(list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");
+            if (list.isEmpty()) focusWhenResults = false; else focusGridIfReady();
         });
     }
 
     @Override
     protected void onDestroy() {
+        libRetry.cancel();
         Net.MAIN.removeCallbacks(run);
         super.onDestroy();
     }

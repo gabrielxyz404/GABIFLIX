@@ -3,9 +3,10 @@ package io.github.gabrielxyz404.gabiflix.tv;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.os.Bundle;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -16,6 +17,10 @@ import io.github.gabrielxyz404.gabiflix.PlayerActivity;
 public abstract class TvBase extends Activity {
 
     private static final String PLAY_PREFS = "gf-tv-play";
+
+    /** o progresso de um vídeo acabado de ver está a ser entregue à conta: as telas esperam por {@link #onProgressSaved} em vez de pedir a biblioteca duas vezes */
+    private boolean progressPending;
+    protected final boolean progressPending() { return progressPending; }
 
     private static boolean crashHook;
     private SharedPreferences playPrefs;
@@ -56,8 +61,62 @@ public abstract class TvBase extends Activity {
         Net.init(getApplicationContext());
         Dbg.apply(getApplicationContext(), getIntent());
         TvPerf.init(getIntent());
+        io.github.gabrielxyz404.gabiflix.Site.init(getApplicationContext());   // o último endereço do site que respondeu (os pedidos de dados usam-no logo, sem testar os dois)
         getWindow().getDecorView().setBackgroundColor(Ui.BG);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // O ecrã NÃO fica sempre ligado nestas telas: com a app parada no Início a proteção de ecrã do Fire TV tem de entrar. Só o player (e o trailer) o seguram.
+    }
+
+    /**
+     * A tela ainda existe? Um retorno de rede que chegue depois de a tela ser destruída (sem finish: mudança de configuração, falta de memória,
+     * "não manter atividades") não pode mexer nela: isFinishing() é falso nesse caso e o Glide recusa-se a carregar imagens para uma Activity destruída.
+     * Usar em TODO o retorno de pedido (Net.async, postDelayed).
+     */
+    final boolean alive() { return !isFinishing() && !isDestroyed(); }
+
+    // ---------- rede: quando volta, as telas refazem o que falhou ----------
+
+    private ConnectivityManager.NetworkCallback netCb;
+    private volatile boolean netDown;
+
+    /** a rede voltou depois de ter caído: refazer os pedidos que falharam (só chamado com a tela viva e visível) */
+    protected void onNetworkBack() {}
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        watchNetwork();
+    }
+
+    @Override
+    protected void onStop() {
+        unwatchNetwork();
+        super.onStop();
+    }
+
+    private void watchNetwork() {
+        if (netCb != null) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getApplicationContext().getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            netDown = cm.getActiveNetwork() == null;
+            netCb = new ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(Network n) {
+                    if (!netDown) return;
+                    netDown = false;
+                    // o Wi-Fi acabou de ligar: dá-lhe um instante para o DNS responder
+                    Net.MAIN.postDelayed(() -> { if (alive()) { android.util.Log.i("GFPERF", "rede-voltou"); onNetworkBack(); } }, 800);
+                }
+                @Override public void onLost(Network n) { netDown = true; }
+            };
+            cm.registerDefaultNetworkCallback(netCb);
+        } catch (Throwable e) { netCb = null; }
+    }
+
+    private void unwatchNetwork() {
+        ConnectivityManager.NetworkCallback cb = netCb;
+        netCb = null;
+        if (cb == null) return;
+        try { ((ConnectivityManager) getApplicationContext().getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(cb); } catch (Throwable ignored) {}
     }
 
     @Override
@@ -132,6 +191,7 @@ public abstract class TvBase extends Activity {
         final boolean saveLast = has && time > 0 && sameSession;
         final String fPick = nextPick;
         final String fUrl = url, fAddon = lAddon, fName = lName, fTitle = lTitle;
+        progressPending = true;
         Net.async(() -> {
             JSONObject meta = new JSONObject(metaJson);
             for (JSONObject d : done) {
@@ -146,7 +206,8 @@ public abstract class TvBase extends Activity {
             }
             return true;
         }, (ok, err) -> {
-            onProgressSaved();
+            progressPending = false;
+            if (alive()) onProgressSaved();
             if (fPick != null) onNextPick(fPick, metaJson);
         });
     }

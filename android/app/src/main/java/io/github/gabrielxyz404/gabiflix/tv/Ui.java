@@ -164,7 +164,7 @@ final class Ui {
         name.setVisibility(View.VISIBLE);
         String url = meta.optString("poster", "");
         if (url.isEmpty()) url = "https://images.metahub.space/poster/medium/" + PosterAdapter.keyOf(meta) + "/img";
-        if (rm == null) rm = Glide.with(f.getContext());
+        if (rm == null) rm = Glide.with(TvImages.safe(f.getContext()));
         rm.load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
                 .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
@@ -184,7 +184,7 @@ final class Ui {
             url = "https://images.metahub.space/poster/medium/" + id + "/img";
         }
         int w = dp(c, POSTER_W), h = dp(c, POSTER_H);
-        Glide.with(c).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+        Glide.with(TvImages.safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
                 .priority(com.bumptech.glide.Priority.LOW)
                 .preload(w, h);
@@ -196,8 +196,8 @@ final class Ui {
     }
 
     static void imageSized(ImageView v, String url, int wPx, int hPx, String kind) {
-        if (url == null || url.isEmpty()) { Glide.with(v.getContext()).clear(v); v.setImageDrawable(null); return; }
-        com.bumptech.glide.RequestBuilder<Drawable> rb = Glide.with(v.getContext()).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+        if (url == null || url.isEmpty()) { Glide.with(TvImages.safe(v.getContext())).clear(v); v.setImageDrawable(null); return; }
+        com.bumptech.glide.RequestBuilder<Drawable> rb = Glide.with(TvImages.safe(v.getContext())).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
                 .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(200));
         if (TvPerf.on) rb = rb.listener(new com.bumptech.glide.request.RequestListener<Drawable>() {
