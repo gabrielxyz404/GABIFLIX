@@ -86,9 +86,15 @@ jobs:
       - name: Site de prova (HTTPS local no lugar de gabrielxyz404.github.io)
         run: |
           mkdir -p /tmp/fp-cert && cd /tmp/fp-cert
-          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout key.pem -out cert.pem -subj "/CN=gabrielxyz404.github.io" \
-            -addext "subjectAltName=DNS:gabrielxyz404.github.io" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,digitalSignature,keyCertSign" -addext "extendedKeyUsage=serverAuth"
-          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout ca-key.pem -out ca.pem -subj "/CN=FramePlay prova CA" \
+            -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+          openssl req -newkey rsa:2048 -nodes -keyout key.pem -out leaf.csr -subj "/CN=gabrielxyz404.github.io"
+          printf "subjectAltName=DNS:gabrielxyz404.github.io\nbasicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n" > ext.cnf
+          openssl x509 -req -in leaf.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -days 2 -out leaf.pem -extfile ext.cnf
+          cat leaf.pem ca.pem > cert.pem
+          sudo security authorizationdb write com.apple.trust-settings.admin allow || true
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ca.pem
+          security verify-cert -c leaf.pem -p ssl -s gabrielxyz404.github.io || true
           printf "127.0.0.1 gabrielxyz404.github.io\n::1 gabrielxyz404.github.io\n" | sudo tee -a /etc/hosts
           sudo dscacheutil -flushcache || true
           echo 0 > /tmp/fp-delay
@@ -155,6 +161,7 @@ jobs:
           pkill -x FramePlay || true
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: polir-mac-${{ matrix.variante }}
           path: |
