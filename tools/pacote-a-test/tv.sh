@@ -95,7 +95,7 @@ say "MEDIDA s6_biblioteca_pedida_apos_rede=$(conta "e.get('api')=='datastoreGet'
 # ---------- S17: a biblioteca não é pedida duas vezes ao voltar do player ----------
 limpa
 JOGADO='{"meta":{"id":"tt9000001","type":"movie","name":"Filme de Teste Um","poster":""},"videoId":"tt9000001","time":600000,"length":2700000}'
-T=$(agora); abre --ez gfTestApiLive true --es gfTestPlayed "$JOGADO"; sleep 18
+T=$(agora); abre --ez gfTestApiLive true --es gfTestPlayed "'$JOGADO'"; sleep 18
 say "MEDIDA s17_biblioteca_inteira_pedida_ao_voltar=$(conta "e.get('api')=='datastoreGet' and e.get('all')" $T)"
 say "MEDIDA s17_gravacoes_do_progresso=$(conta "e.get('api')=='datastorePut'" $T)"
 snap s17-voltar 0.2
