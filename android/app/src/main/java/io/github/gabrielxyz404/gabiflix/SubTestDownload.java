@@ -38,8 +38,19 @@ final class SubTestDownload {
         Saved s = new Saved();
         String jn = SubTestReport.fileName(nowMs, "json"), tn = SubTestReport.fileName(nowMs, "txt");
         if (Build.VERSION.SDK_INT >= 29) {
-            s.jsonUri = insert(c, jn, "application/json", json); s.jsonName = displayName(c, s.jsonUri, jn);
-            s.txtUri = insert(c, tn, "text/plain", txt); s.txtName = displayName(c, s.txtUri, tn);
+            // duas descargas no mesmo minuto têm o mesmo nome: se o MediaStore recusa (já existe), tenta -2, -3...
+            IOException last = null;
+            for (int i = 1; i <= 6 && s.txtUri == null; i++) {
+                try {
+                    Uri ju = insert(c, withSuffix(jn, i), "application/json", json);
+                    s.jsonUri = ju; s.jsonName = displayName(c, ju, withSuffix(jn, i));
+                    s.txtUri = insert(c, withSuffix(tn, i), "text/plain", txt); s.txtName = displayName(c, s.txtUri, withSuffix(tn, i));
+                } catch (IOException e) {
+                    last = e;
+                    if (s.jsonUri != null && s.txtUri == null) { try { c.getContentResolver().delete(s.jsonUri, null, null); } catch (Throwable ignored) {} s.jsonUri = null; }
+                }
+            }
+            if (s.txtUri == null) throw last != null ? last : new IOException("MediaStore recusou o ficheiro");
         } else {
             File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("sem pasta Transferências");
@@ -53,6 +64,13 @@ final class SubTestDownload {
         return s;
     }
 
+    /** "nome.txt" -> "nome.txt" (i = 1) ou "nome-2.txt" (i = 2...) */
+    static String withSuffix(String name, int i) {
+        if (i <= 1) return name;
+        int dot = name.lastIndexOf('.');
+        return dot < 0 ? name + "-" + i : name.substring(0, dot) + "-" + i + name.substring(dot);
+    }
+
     private static void write(File f, String text) throws IOException {
         try (FileOutputStream o = new FileOutputStream(f)) { o.write(text.getBytes(StandardCharsets.UTF_8)); }
     }
@@ -64,7 +82,8 @@ final class SubTestDownload {
         v.put(MediaStore.Downloads.MIME_TYPE, mime);
         v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         v.put(MediaStore.Downloads.IS_PENDING, 1);
-        Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        Uri u;
+        try { u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); } catch (RuntimeException e) { throw new IOException(e); }
         if (u == null) throw new IOException("MediaStore recusou o ficheiro");
         try (OutputStream o = cr.openOutputStream(u)) {
             if (o == null) throw new IOException("sem saída");

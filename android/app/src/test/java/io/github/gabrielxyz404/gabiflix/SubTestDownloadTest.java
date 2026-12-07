@@ -72,4 +72,10 @@ public class SubTestDownloadTest {
         assertEquals("gabiflix-teste-legendas-20261206-2105.json", SubTestReport.fileName(t, "json"));
         assertEquals("gabiflix-teste-legendas-20261206-2105.txt", SubTestReport.fileName(t, "txt"));
     }
+
+    @Test public void secondDownloadInTheSameMinuteGetsASuffixedName() {
+        assertEquals("a-20261207-1805.txt", SubTestDownload.withSuffix("a-20261207-1805.txt", 1));
+        assertEquals("a-20261207-1805-2.txt", SubTestDownload.withSuffix("a-20261207-1805.txt", 2));
+        assertEquals("a-20261207-1805-3.json", SubTestDownload.withSuffix("a-20261207-1805.json", 3));
+    }
 }
