@@ -62,6 +62,7 @@
         function pick(st, vidArg) {
             if (!sheet && !vidArg) return;
             var vid = vidArg || sheet.videoId, m = fullMeta();
+            if (hint && hint.name && hint.name !== m.name) m = Object.assign({}, m, { name: hint.name });   // o título em português do cartão vai para o topo do player
             if (FP.player.play(m, vid, st)) { closeSheet(); return; }
             if (FP.hasNative() && !/^https?:\/\//i.test(st.url || '') && S.external(st)) { closeSheet(); location.href = S.external(st); return; }   // YouTube / página externa: abre fora do player
             // sem player nativo (navegador): o leitor web é uma fase seguinte

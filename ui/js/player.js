@@ -6,7 +6,8 @@
     var FP = w.FP, SESSION = 'gf-vlc-session', lastLaunch = 0;
 
     function episodeTitle(meta, videoId) {
-        if (meta.type !== 'series') return '';
+        // filme: só o nome do filme (nunca o nome do ficheiro da fonte)
+        if (meta.type !== 'series') return String(meta.name || '').trim();
         var p = String(videoId || '').split(':');
         if (!meta.name || p.length < 3) return '';
         return meta.name + '  ·  T' + parseInt(p[p.length - 2], 10) + ' E' + parseInt(p[p.length - 1], 10);
