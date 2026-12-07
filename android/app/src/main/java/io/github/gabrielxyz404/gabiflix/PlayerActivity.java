@@ -1743,7 +1743,7 @@ public class PlayerActivity extends Activity {
 
     private void reportSession(long time, long length, boolean finished) {
         getSharedPreferences(LAST_PREFS, MODE_PRIVATE).edit()
-                .putLong("time", time).putLong("length", length).putBoolean("ended", finished).putString("url", url).putString("videoId", metaId)
+                .putLong("time", time).putLong("length", length).putBoolean("ended", finished || (flow != null && flow.creditsReached(time, length))).putString("url", url).putString("videoId", metaId)
                 .putString("srcAddon", flow == null ? "" : flow.current().addon).putString("srcName", flow == null ? "" : flow.current().name).putString("srcTitle", flow == null ? "" : flow.current().title)
                 .putLong("at", System.currentTimeMillis()).apply();
     }
