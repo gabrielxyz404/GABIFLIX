@@ -1101,9 +1101,59 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if len > 0 { t = min(t, len - 1000) }
         seekTarget = (t, Date())
         resume.cancel()
-        player.time = VLCTime(int: Int32(truncatingIfNeeded: t))
+        userSetTime(t)
         showControls()
     }
+    // ---------- só nos testes: medição do tempo entre o toque em «avançar/recuar» e o quadro novo ----------
+    /** saltos pedidos ao VLC pelo utilizador (seta, botão, barra): a sonda conta quantos cada toque gerou */
+    private var userSeekCount = 0
+
+    private func userSetTime(_ ms: Int64) {
+        userSeekCount += 1
+        player.time = VLCTime(int: Int32(truncatingIfNeeded: ms))
+    }
+
+    /** quadros mostrados pelo VLC desde o início da mídia (-1 se o VLCKit não dá) */
+    private func displayedPictures() -> Int {
+        guard let m = player.media, m.responds(to: NSSelectorFromString("statistics")),
+              let d = m.value(forKey: "statistics") as? [String: Any] else { return -1 }
+        for k in ["displayedPictures", "displayedPicture", "displayed_pictures"] {
+            if let n = d[k] as? NSNumber { return n.intValue }
+        }
+        return -1
+    }
+
+    /** val = "delta_ms,toques,intervalo_ms": faz os toques como a seta (skip) e regista "MEDIDA ..." com os tempos desde o 1.º toque */
+    private func runTapsProbe(_ val: String) {
+        let a = val.split(separator: ",").map { Int64($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
+        let d = a.count > 0 ? a[0] : 10000
+        let n = a.count > 1 ? Int(a[1]) : 1
+        let gap = a.count > 2 ? a[2] : 100
+        let from = Int64(player.time.intValue), len = Int64(player.media?.length.intValue ?? 0)
+        let goal = max(0, min(len > 0 ? len - 1000 : Int64.max, from + d * Int64(n)))
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        let seeks0 = userSeekCount
+        var mark: [Int64] = [-1, -1, -1, -1]   // visual, posição, quadro, quadros ao chegar
+        log("MEDIDA inicio toques=\(n) delta=\(d) de=\(from) alvo=\(goal) intervalo=\(gap)")
+        for i in 0..<n {
+            if i == 0 { skip(d) } else { DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(Int64(i) * gap))) { [weak self] in self?.skip(d) } }
+        }
+        let want = format(goal)
+        func poll() {
+            let now = Int64((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000)
+            let tt = Int64(player.time.intValue)
+            if mark[0] < 0 && now >= Int64(n - 1) * gap && timeLabel.stringValue == want { mark[0] = now }
+            if mark[1] < 0 && now >= Int64(n - 1) * gap && tt != from && abs(tt - goal) < abs(tt - from) { mark[1] = now; mark[3] = Int64(displayedPictures()) }
+            if mark[1] >= 0 && mark[2] < 0 && Int64(displayedPictures()) > mark[3] { mark[2] = now }
+            if mark[2] >= 0 || now > 25000 {
+                log("MEDIDA fim toques=\(n) delta=\(d) visual_ms=\(mark[0]) posicao_ms=\(mark[1]) quadro_ms=\(mark[2]) quadro_desde_ultimo_ms=\(mark[2] < 0 ? -1 : mark[2] - Int64(n - 1) * gap) saltos=\(userSeekCount - seeks0) tempo_final=\(tt) alvo=\(goal)")
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(10)) { poll() }
+        }
+        poll()
+    }
+
     @objc private func rewind() { skip(-10000) }
     @objc private func forward() { skip(10000) }
 
@@ -1114,7 +1164,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         timeLabel.stringValue = format(target)
         seekTarget = (target, Date())
         resume.cancel()
-        player.time = VLCTime(int: Int32(truncatingIfNeeded: target))
+        userSetTime(target)
         showControls()
     }
 
@@ -2551,6 +2601,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case "power": log("sono: segurando=\(PowerGuard.shared.isHeld) pausadoPeloUtilizador=\(userPaused) estado=\(player.state.rawValue) tempo=\(player.time.intValue)")
         case "watch": log("vigia: degrau=\(watchdog.level) refazeres=\(watchdog.rebuilds) parado=\(Int(watchdog.stalledSeconds(now: Date().timeIntervalSince1970))) s tempo=\(player.time.intValue)")
         case "seek": player.time = VLCTime(int: Int32(truncatingIfNeeded: n)); log("seek: \(n)")
+        case "taps": runTapsProbe(w.count > 1 ? w[1] : "10000,1,100")   // só nos testes: N toques em «avançar» e o tempo até aparecer o quadro novo
         case "captura":
             // captura S L (ms): guarda de comprimento / onde cai o primeiro clique (arquivo de cliques, só nos testes)
             let st = n, ln = w.count > 2 ? Int(w[2]) ?? 60000 : 60000
