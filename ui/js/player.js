@@ -43,19 +43,27 @@
     }
 
     // ---------- progresso que volta do player ----------
-    var queue = [], saving = false;
+    // A sessão (o que foi tocado) NÃO se apaga ao esvaziar a fila: no Mac, quando o player passa sozinho ao episódio seguinte, o que acabou é entregue
+    // logo e a entrega seguinte (fechar a meio do 2.º episódio, ou ele acabar) chega depois; sem sessão seria descartada. Atualiza-se (videoId, at) e
+    // expira por idade (12 h) ou é substituída no play seguinte. Uma entrega repetida (mesmo vídeo, tempo e fim) não se grava duas vezes.
+    var SESSION_MAX_AGE = 12 * 3600 * 1000, queue = [], saving = false;
+    function sig(videoId, q) { return [videoId, Math.round(q.time), Math.round(q.length || 0), q.ended ? 1 : 0].join('|'); }
     function pump() {
         if (saving || !queue.length) return;
         var q = queue.shift(), s = FP.ls.getJSON(SESSION, null);
+        if (s && s.at && Date.now() - s.at > SESSION_MAX_AGE) { FP.ls.del(SESSION); s = null; }
         if (!s || !s.meta || !(q.time > 0)) { pump(); return; }
         var videoId = s.videoId;
         if (q.videoId && q.videoId !== s.videoId) videoId = q.videoId;                     // o player passou para outro episódio sozinho
         else if (q.mediaUrl && s.stream && s.stream.url && s.stream.url !== q.mediaUrl && !q.videoId) { pump(); return; }   // tem de ser o mesmo vídeo
         var time = q.time;
         if (q.ended && q.length > 0) time = q.length;
+        var sg = sig(videoId, { time: time, length: q.length, ended: q.ended });
+        if ((s.done || []).indexOf(sg) >= 0) { pump(); return; }                           // já gravado
         saving = true;
         FP.store.saveProgress(s.meta, videoId, time, q.length || 0, !!q.ended).catch(function () {}).then(function () {
-            if (!queue.length) FP.ls.del(SESSION);
+            var cur = FP.ls.getJSON(SESSION, null);
+            if (cur && cur.meta && cur.id === s.id) { cur.videoId = videoId; cur.at = Date.now(); cur.done = (cur.done || []).concat(sg).slice(-6); FP.ls.setJSON(SESSION, cur); }
             saving = false;
             FP.emit('library');
             pump();

@@ -6,8 +6,30 @@
     FP.on('signedout', function () { FP.router.go('#/login'); });
     // ?ui=off nesta página: volta à app anterior (fica guardado; ?ui=nova na raiz volta a ligar)
     if (/[?&]ui=off\b/.test(location.search)) { FP.ls.set('fp-ui', 'off'); location.replace('../' + location.hash); return; }
-    // botão Voltar da app Android: fecha o menu aberto; senão responde 'none' e a app faz o Voltar normal da página
-    w.gfBack = function () { return (FP.closeMenu && FP.closeMenu()) || (FP.closeSheet && FP.closeSheet()) ? true : 'none'; };
+    // Voltar (botão da app Android, Esc e ⌘[ no Mac). Fecha primeiro o que estiver aberto por cima (menu, janela de fontes, menus de opções, janelas dos addons);
+    // se não havia nada: no Android responde 'none' e a app faz o Voltar normal da página; no Mac a própria página volta uma tela (a app do Mac não faz mais nada
+    // com a resposta e engole o Esc, por isso os menus e as janelas também se fecham por aqui). No Início não faz nada. Devolve true quando tratou.
+    function closePop() {
+        var e = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true });
+        document.dispatchEvent(e);
+        return e.defaultPrevented;   // quem fechou algo (menu de opções, janela de um addon, janela de fontes) marca-o com preventDefault
+    }
+    w.gfBack = function () {
+        if ((FP.closeMenu && FP.closeMenu()) || (FP.closeSheet && FP.closeSheet())) return true;
+        if (closePop()) return true;
+        if (FP.app !== 'mac') return 'none';
+        var path = location.hash.replace(/^#/, '').split('?')[0];
+        if (path === '' || path === '/') return true;   // Início: não há para onde voltar
+        FP.router.back();
+        return true;
+    };
+    // ganchos do app do Mac (main.swift): a tela de abertura sai quando o site já desenhou algo (e a letra já chegou, para não piscar atrás dela);
+    // em ecrã inteiro o cabeçalho deixa de reservar o espaço dos botões da janela; ⌘R / "Atualizar" corre o mesmo caminho do menu do site
+    w.gfMacReady = function () {
+        return !!document.querySelector('#view > *') && !(document.fonts && document.fonts.status === 'loading');
+    };
+    w.gfMacFullscreen = function (on) { document.documentElement.toggleAttribute('data-fp-fs', !!on); };
+    w.gfUpdateApp = function () { if (FP.update) FP.update(); };
     // antes do toque: ao pairar (rato), tocar ou focar (teclado) numa capa, a ficha vai a caminho (ficha, sinopse, serviços e imagem); a Pesquisa aquece o índice
     (function () {
         var timer = 0, saveData = !!(navigator.connection && navigator.connection.saveData);

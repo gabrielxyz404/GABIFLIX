@@ -219,7 +219,7 @@
         }
         function onDoc(e) { if (!e.target.closest || !e.target.closest('[data-fp-pop]')) closeMenus(); }
         document.addEventListener('mousedown', onDoc, true);
-        function onKey(e) { if (e.key === 'Escape') closeMenus(); }
+        function onKey(e) { if (e.key === 'Escape' && openMenu) { e.preventDefault(); closeMenus(); } }
         document.addEventListener('keydown', onKey, true);
 
         var inps = [];
