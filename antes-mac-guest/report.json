@@ -1,0 +1,367 @@
+{
+ "name": "antes-mac-guest",
+ "console": [],
+ "pageerrors": [],
+ "sameOriginFail": [
+  "FAIL http://localhost:8099/gabiflix/home.js?v=71",
+  "FAIL http://localhost:8099/gabiflix/detail.js?v=29",
+  "FAIL http://localhost:8099/gabiflix/mac.js?v=5",
+  "FAIL http://localhost:8099/gabiflix/app.js?v=18",
+  "FAIL http://localhost:8099/gabiflix/update.js?v=7",
+  "FAIL http://localhost:8099/gabiflix/back.js?v=1",
+  "FAIL http://localhost:8099/gabiflix/search.js?v=8"
+ ],
+ "hosts": {
+  "localhost": 124,
+  "images.justwatch.com": 22,
+  "127.0.0.1": 10,
+  "v3-cinemeta.strem.io": 11,
+  "v3-channels.strem.io": 2,
+  "caching.stremio.net": 7,
+  "images.metahub.space": 30,
+  "live.metahub.space": 19,
+  "www.strem.io": 1,
+  "johnserv531.github.io": 1,
+  "watchhub.strem.io": 6,
+  "episodes.metahub.space": 10,
+  "image.tmdb.org": 10,
+  "api.strem.io": 2,
+  "www.youtube.com": 6,
+  "www.youtube-nocookie.com": 78,
+  "fonts.gstatic.com": 5,
+  "www.google.com": 5,
+  "www.gstatic.com": 1,
+  "jnn-pa.googleapis.com": 5,
+  "ssl.gstatic.com": 4
+ },
+ "hostUrls": {
+  "localhost": [
+   "http://localhost:8099/index.html @",
+   "http://localhost:8099/9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css @",
+   "http://localhost:8099/fonts/Outfit.ttf @"
+  ],
+  "images.justwatch.com": [
+   "https://images.justwatch.com/backdrop/9034985/s1440/img @",
+   "https://images.justwatch.com/backdrop/348665952/s1440/img @",
+   "https://images.justwatch.com/poster/253806573/s332/img @/search?search=matrix"
+  ],
+  "127.0.0.1": [
+   "http://127.0.0.1:11470/settings @/calendar",
+   "http://127.0.0.1:11470/casting @/calendar",
+   "http://127.0.0.1:11470/network-info @/calendar"
+  ],
+  "v3-cinemeta.strem.io": [
+   "https://v3-cinemeta.strem.io/catalog/movie/top/search=matrix.json @/search?search=matrix",
+   "https://v3-cinemeta.strem.io/catalog/series/top/search=matrix.json @/search?search=matrix",
+   "https://v3-cinemeta.strem.io/catalog/movie/top/search=matrix.json @/search?search=matrix"
+  ],
+  "v3-channels.strem.io": [
+   "https://v3-channels.strem.io/catalog/channel/top/search=matrix.json @/search?search=matrix",
+   "https://v3-channels.strem.io/catalog/channel/videos/search=matrix.json @/search?search=matrix"
+  ],
+  "caching.stremio.net": [
+   "https://caching.stremio.net/publicdomainmovies.now.sh/catalog/movie/publicdomainmovies/search=matrix.json @/search?search=matrix",
+   "https://caching.stremio.net/publicdomainmovies.now.sh/stream/movie/tt0816692.json @/detail/movie/tt0816692",
+   "https://caching.stremio.net/publicdomainmovies.now.sh/stream/movie/tt1375666.json @/detail/movie/tt1375666"
+  ],
+  "images.metahub.space": [
+   "https://images.metahub.space/poster/small/tt0106062/img @/search?search=matrix",
+   "https://images.metahub.space/poster/small/tt0364888/img @/search?search=matrix",
+   "https://images.metahub.space/poster/small/tt37845585/img @/search?search=matrix"
+  ],
+  "live.metahub.space": [
+   "https://live.metahub.space/poster/small/tt15800366/img @/search?search=matrix",
+   "https://live.metahub.space/poster/small/tt37845585/img @/search?search=matrix",
+   "https://live.metahub.space/poster/small/tt30849138/img @/search?search=matrix"
+  ],
+  "www.strem.io": [
+   "https://www.strem.io/images/watchhub-logo.png @/addons"
+  ],
+  "johnserv531.github.io": [
+   "https://johnserv531.github.io/gh-images/1586344884.jpg @/addons"
+  ],
+  "watchhub.strem.io": [
+   "https://watchhub.strem.io/stream/movie/tt0816692.json @/detail/movie/tt0816692",
+   "https://watchhub.strem.io/stream/movie/tt1375666.json @/detail/movie/tt1375666",
+   "https://watchhub.strem.io/stream/movie/tt0133093.json @/detail/movie/tt0133093"
+  ],
+  "episodes.metahub.space": [
+   "https://episodes.metahub.space/tt0944947/1/1/w780.jpg @/detail/series/tt0944947",
+   "https://episodes.metahub.space/tt0944947/1/2/w780.jpg @/detail/series/tt0944947",
+   "https://episodes.metahub.space/tt0944947/1/3/w780.jpg @/detail/series/tt0944947"
+  ],
+  "image.tmdb.org": [
+   "https://image.tmdb.org/t/p/w780/l0GJx3IR8YasbztTJi5uK0XqkEo.jpg @/detail/series/tt0944947",
+   "https://image.tmdb.org/t/p/w780/o4IX9Mm0kpLITVANJMx7inyEUaY.jpg @/detail/series/tt0944947",
+   "https://image.tmdb.org/t/p/w780/Ai2UPMWv38xGjOgNBuA1o8w8dUI.jpg @/detail/series/tt0944947"
+  ],
+  "api.strem.io": [
+   "https://api.strem.io/api/getModal @/",
+   "https://api.strem.io/api/getNotification @/"
+  ],
+  "www.youtube.com": [
+   "https://www.youtube.com/iframe_api @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.youtube.com/s/player/05692067/www-widgetapi.vflset/www-widgetapi.js @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.youtube.com/iframe_api @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4"
+  ],
+  "www.youtube-nocookie.com": [
+   "https://www.youtube-nocookie.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1&enablejsapi=1&fs=0&iv_load_policy=3&loop=0&modest @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.youtube-nocookie.com/s/player/05692067/www-player.css @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.youtube-nocookie.com/s/_/ytembeds/_/ss/k=ytembeds.base.WhcsbGLit04.L.W.O/am=AAAAAEAAADg/d=1/br=1/rs=AGKMywGJMVMxpBlkKzEnHBODnEp8 @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D"
+  ],
+  "fonts.gstatic.com": [
+   "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2 @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2 @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2 @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ],
+  "www.google.com": [
+   "https://www.google.com/js/th/Q7CpzE9Q6U_GxQJJIXImOSZigJcC3wnpAZVIVfECCbU.js @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://www.google.com/js/th/Q7CpzE9Q6U_GxQJJIXImOSZigJcC3wnpAZVIVfECCbU.js @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://www.google.com/js/th/Q7CpzE9Q6U_GxQJJIXImOSZigJcC3wnpAZVIVfECCbU.js @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ],
+  "www.gstatic.com": [
+   "https://www.gstatic.com/youtube/img/icons/mweb/youtube_fill/logo/v2/67px.svg @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D"
+  ],
+  "jnn-pa.googleapis.com": [
+   "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT @/player/eAEBMADP%2F3sieXRJZCI6ImNkeDMxYWs0S2JRIiwiZGVzY3JpcHRpb24iOiJJbmNlcHRpb24ifX2cEDE%3D",
+   "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D"
+  ],
+  "ssl.gstatic.com": [
+   "https://ssl.gstatic.com/docs/picker/images/youtube_logo_dark.svg @/player/eAEBMQDO%2F3sieXRJZCI6IkZWSTg0RGZ4Mi1JIiwiZGVzY3JpcHRpb24iOiJUaGUgTWF0cml4In14SA%2B4",
+   "https://ssl.gstatic.com/docs/picker/images/youtube_logo_dark.svg @/player/eAEBNgDJ%2F3sieXRJZCI6Il9QWnBtVGoxUThRIiwiZGVzY3JpcHRpb24iOiJUaGUgRGFyayBLbmlnaHQifeGsEd4%3D",
+   "https://ssl.gstatic.com/docs/picker/images/youtube_logo_dark.svg @/player/eAEBPwDA%2F3sieXRJZCI6IlBMbDk5RGxMNmI0IiwiZGVzY3JpcHRpb24iOiJUaGUgU2hhd3NoYW5rIFJlZGVtcHRpb24ifYUCFUk%3D"
+  ]
+ },
+ "thirdFail": {
+  "live.metahub.space": [
+   "404 https://live.metahub.space/poster/small/tt7497132/img",
+   "404 https://live.metahub.space/poster/small/tt37049160/img"
+  ]
+ },
+ "embedBlocked": [
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played",
+  "Player {code: 94, message: The owner of the requested video does not allow it to be played"
+ ],
+ "ytEmbed": [
+  200,
+  204,
+  200,
+  204,
+  200,
+  204,
+  200,
+  204,
+  200,
+  204
+ ],
+ "routes": {
+  "#/": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "link https://api.strem.io \"\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/discover": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "link https://api.strem.io \"\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/library": {
+   "badLinks": [],
+   "hiddenBadLinks": [
+    "link https://api.strem.io \"\""
+   ],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/calendar": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/continuewatching": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/search": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/search?search=matrix": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/settings": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/settings-full": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/addons": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/intro": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/detail/movie/tt0816692": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "#/detail/series/tt0944947": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  },
+  "menu": {
+   "badLinks": [],
+   "hiddenBadLinks": [],
+   "badAttrs": [],
+   "text": [],
+   "trakt": [],
+   "iframes": [],
+   "castBtn": 0,
+   "userPanel": 0
+  }
+ },
+ "problems": [
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/home.js?v=71",
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/detail.js?v=29",
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/mac.js?v=5",
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/app.js?v=18",
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/update.js?v=7",
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/back.js?v=1",
+  "ficheiro do site em falta: FAIL http://localhost:8099/gabiflix/search.js?v=8"
+ ],
+ "settingsText": "Geral\nInterface\nLeitor\nAtalhos\nVersão do FramePlay: Mac\nUtilizador anónimo\nIniciar sessão\nInterface\nIdioma\nPortuguês\nZoom da interface\n75%\n100%\n125%\n150%\n175%\nDesfocar a imagem de episódios não vistos\nAtivar suporte para comandos de jogo\nLeitor\nLegendas\nIdioma predefinido das legendas\nPortuguês\nTamanho predefinido das legendas\n100%\nCor das legendas\nCor de fundo das legendas\nTransparente\nCor de contorno das legendas\nLegendas ASS\nÁudio\nFaixa de áudio predefinida\nEnglish\nSom surround\nControlos\nAs teclas de seta avançam/retrocedem no tempo\n10 segundos\nAs teclas de seta avançam/retrocedem no tempo quando a tecla Shift é premida\n3 segundos\nReproduzir em segundo plano\nReprodução automática\nReproduzir o próximo episódio automaticamente\nDuração do pop-up do próximo vídeo\n35 segundos\nAvançadas\nReproduzir num leitor externo\nDesativado\nAtalhos\nGeral\nZoom da interface\n⌘\n+\n-\nou\n⌘\n+\n+\nou\n⌘\n+\n0\nNavegar entre menus\n1\npara\n6\nIr para a pesquisa\n0\nNavegar no histórico\nRetrocesso\nou\nCtrl\n+\nRetrocesso\nEntrar/sair do modo de ecrã inteiro\nF\nMostrar atalhos\nCtrl\n+\n/\nGuia do comando\nCtrl\n+\nG\nLeitor\nReproduzir/colocar em pausa\nEspaço\nAvançar\n→\nou\n⇧ Shift\n+\n→\nRetroceder\n←\nou\n⇧ Shift\n+\n←\nAjustar volume\n↑\nou\n↓\nAtivar/desativar o som\nM\nAjustar o tamanho das legendas\n-\nou\n=\nAjustar o atraso das legendas\nG\nou\nH\nAjustar velocidade de reprodução\n[\nou\n]\nAlternar escala de vídeo\nV\nAtivar/desativar legendas\nC\nMostrar/ocultar o menu das legendas\nS\nMostrar/ocultar o menu do áudio\nA\nMostrar/ocultar o menu de informa",
+ "trailers": [
+  {
+   "id": "tt1375666",
+   "clicked": true,
+   "nocookie": true,
+   "youtubeDireto": false,
+   "embedOk": true,
+   "blocked": true,
+   "iframe": "https://www.youtube-nocookie.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1"
+  },
+  {
+   "id": "tt0133093",
+   "clicked": true,
+   "nocookie": true,
+   "youtubeDireto": false,
+   "embedOk": true,
+   "blocked": true,
+   "iframe": "https://www.youtube-nocookie.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1"
+  },
+  {
+   "id": "tt0468569",
+   "clicked": true,
+   "nocookie": true,
+   "youtubeDireto": false,
+   "embedOk": true,
+   "blocked": true,
+   "iframe": "https://www.youtube-nocookie.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1"
+  },
+  {
+   "id": "tt0111161",
+   "clicked": true,
+   "nocookie": true,
+   "youtubeDireto": false,
+   "embedOk": true,
+   "blocked": true,
+   "iframe": "https://www.youtube-nocookie.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1"
+  },
+  {
+   "id": "tt0816692",
+   "clicked": true,
+   "nocookie": true,
+   "youtubeDireto": false,
+   "embedOk": true,
+   "blocked": true,
+   "iframe": "https://www.youtube-nocookie.com/embed/?autoplay=1&cc_load_policy=3&controls=0&disablekb=1"
+  }
+ ],
+ "trailerOk": "tt0816692"
+}
