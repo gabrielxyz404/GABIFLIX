@@ -112,17 +112,18 @@
             return markWatched(st.watched == null ? null : String(st.watched), episodeIds(v), from).then(function (nw) {
                 if (nw) st.watched = nw;
                 st.timesWatched = Math.max(1, st.timesWatched || 0);
-                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else { st.video_id = from; st.timeOffset = 0; }
+                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else { st.video_id = from; st.timeOffset = 0; leaveList(rem); }
                 return put(rem);
             });
         }).catch(function () { delete healed[key]; });
     }
+    function leaveList(it) { it.removed = true; it.temp = false; }   // sai da lista (Mais Tarde) como no Stremio
     // filme preso na conta com o tempo já no fim: marcado como visto e sem tempo (relê a conta primeiro; uma vez por filme)
     function cleanStuck(it) {
         if (cleaned[it._id]) return; cleaned[it._id] = 1;
         freshItem({ id: it._id, type: it.type, name: it.name, poster: it.poster }).then(function (rem) {
             var st = rem.state; if (!CT.stuckMovie(st)) return;   // entretanto voltou a abrir: fica
-            st.flaggedWatched = 1; st.timeOffset = 0; st.timesWatched = Math.max(1, st.timesWatched || 0);
+            st.flaggedWatched = 1; st.timeOffset = 0; st.timesWatched = Math.max(1, st.timesWatched || 0); leaveList(rem);
             return put(rem);
         }).catch(function () { delete cleaned[it._id]; });
     }
@@ -341,12 +342,13 @@
         var watched = Math.max(0, Math.min(time - before, length));
         st.timeWatched = (st.timeWatched || 0) + watched; st.overallTimeWatched = (st.overallTimeWatched || 0) + watched;
         // acabado: o player diz que acabou (fim, ou o genérico final detetado), passou dos 92 %, ou faltam poucos minutos (continuar.js: isFinished)
+        if (it.removed) it.temp = true;   // fora da lista mas a ver: só no Continuar a ver (se acabar, leaveList desfaz)
         var finished = ended || CT.isFinished(time, length, movie);
         var after = Promise.resolve();
         if (!finished) st.timeOffset = time;
         else {
             st.timesWatched = (st.timesWatched || 0) + 1;
-            if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; }
+            if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; leaveList(it); }   // filme visto: sai do Mais Tarde (removed, como no Stremio); o visto e o progresso ficam
             else if (!CT.hasEpisode(videos, videoId)) {
                 // sem a lista de episódios (sem rede): não se sabe o seguinte. O episódio fica acabado (tempo = duração) e o Continuar a ver passa ao seguinte,
                 // e põe a conta em dia, quando a lista chegar
@@ -354,10 +356,9 @@
             } else {
                 var next = nextEpisodeId(videos, videoId, today), ids = episodeIds(videos);
                 after = markWatched(st.watched == null ? null : String(st.watched), ids, videoId).then(function (nw) { if (nw) st.watched = nw; });
-                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else st.timeOffset = 0;
+                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else { st.timeOffset = 0; leaveList(it); }   // último episódio e nada a seguir: sai do Mais Tarde
             }
         }
-        if (it.removed) it.temp = true;
         return after;
     };
 

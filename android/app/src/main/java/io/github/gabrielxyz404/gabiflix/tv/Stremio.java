@@ -534,7 +534,7 @@ final class Stremio {
         if (nw != null) st.put("watched", nw);
         st.put("timesWatched", Math.max(1, st.optInt("timesWatched")));
         if (next != null) { st.put("video_id", next).put("timeOffset", 1).put("duration", 0); }
-        else { st.put("video_id", from).put("timeOffset", 0); }
+        else { st.put("video_id", from).put("timeOffset", 0); leaveList(it); }
         put(c, it);
     }
 
@@ -556,6 +556,7 @@ final class Stremio {
                     if (!io.github.gabrielxyz404.gabiflix.ContinueRules.stuckMovie(st)) continue;   // entretanto voltou a abrir: fica
                     st.put("flaggedWatched", 1).put("timeOffset", 0);
                     st.put("timesWatched", Math.max(1, st.optInt("timesWatched")));
+                    leaveList(it);
                     put(c, it);
                 } catch (Exception e) { CLEANED.remove(id); }
             }
@@ -701,11 +702,12 @@ final class Stremio {
         st.put("timeWatched", st.optLong("timeWatched") + watched);
         st.put("overallTimeWatched", st.optLong("overallTimeWatched") + watched);
         // acabado: o player diz que acabou (fim, ou o genérico final detetado), passou dos 92 %, ou faltam poucos minutos (ContinueRules.isFinished)
+        if (it.optBoolean("removed")) it.put("temp", true);   // fora da lista mas a ver: só no Continuar a ver (se acabar, leaveList desfaz)
         boolean finished = ended || io.github.gabrielxyz404.gabiflix.ContinueRules.isFinished(time, length, movie);
         if (!finished) st.put("timeOffset", time);
         else {
             st.put("timesWatched", st.optInt("timesWatched") + 1);
-            if (movie) { st.put("flaggedWatched", 1); st.put("timeOffset", 0); }
+            if (movie) { st.put("flaggedWatched", 1); st.put("timeOffset", 0); leaveList(it); }   // filme visto: sai do Mais Tarde (como no Stremio); o visto e o progresso ficam
             else if (!io.github.gabrielxyz404.gabiflix.EpisodeFlow.hasEpisode(videos, videoId)) {
                 // sem a lista de episódios (sem rede, ou a ficha não veio): não se sabe qual é o seguinte. O episódio fica acabado (tempo = duração) e o
                 // «Continuar a ver» passa ao seguinte, e põe a conta em dia, quando a lista chegar (ContinueRules.plan)
@@ -717,11 +719,13 @@ final class Stremio {
                 String nw = io.github.gabrielxyz404.gabiflix.EpisodeFlow.markWatched(w, ids, videoId);
                 if (nw != null) st.put("watched", nw);
                 if (next != null) { st.put("video_id", next); st.put("timeOffset", 1); st.put("duration", 0); }
-                else st.put("timeOffset", 0);
+                else { st.put("timeOffset", 0); leaveList(it); }   // último episódio e nada a seguir: a série sai do Mais Tarde
             }
         }
-        if (it.optBoolean("removed")) it.put("temp", true);
     }
+
+    /** tira o título da lista (Mais Tarde) como o Stremio: removed=true, sem passar a «só no Continuar a ver» (o temp volta se a pessoa o reabrir) */
+    static void leaveList(JSONObject it) throws Exception { it.put("removed", true).put("temp", false); }
 
     static void setInLibrary(Context c, JSONObject meta, boolean add) throws Exception {
         JSONObject it = itemFor(c, meta);
