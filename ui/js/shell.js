@@ -107,6 +107,8 @@
         setTimeout(go, 8000);
     };
     var top, nfTitle, titleEl, logoBox, backBtn, menuPop, bnav, searchBar;
+    // Mac: "Pesquisar" no cabeçalho do Início vira o próprio campo (o mesmo FP.searchInput e o mesmo motor de v-search.js); inline = campo ativo no cabeçalho
+    var inline = false, inlineSearched = false, inlineTimer = 0;
     // os ícones da barra de navegação mudam de desenho quando o separador está escolhido (como na app atual)
     var ICON_SEL = { home: ['home', 'home_out'], search: ['search_sel', 'search'], clock: ['clock', 'clock'], gear: ['menu_gear', 'gear'] };
     function setIcon(a, n, on, size) {
@@ -146,11 +148,36 @@
         });
         top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(logoBox); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
         // Início do Mac: o cabeçalho diz "Pesquisar" (abre a pesquisa)
-        logoBox.addEventListener('click', function () { if (logoBox.classList.contains('is-search')) FP.router.go('#/search'); });
-        logoBox.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && logoBox.classList.contains('is-search')) { e.preventDefault(); FP.router.go('#/search'); } });
+        function openSearch() { if (FP.app === 'mac') enterInline(); else FP.router.go('#/search'); }
+        logoBox.addEventListener('click', function () { if (logoBox.classList.contains('is-search')) openSearch(); });
+        logoBox.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && logoBox.classList.contains('is-search')) { e.preventDefault(); openSearch(); } });
+        function setInline(on) { inline = on; if (on) root.setAttribute('data-fp-inline', '1'); else { root.removeAttribute('data-fp-inline'); inlineSearched = false; clearTimeout(inlineTimer); } }
+        function enterInline() { if (!inline) { setInline(true); sin.value = ''; } try { sin.focus(); } catch (er) {} }
+        // sair: o campo esvazia e volta a dizer "Pesquisar"; se já estava nos resultados, volta ao Início (sem nova entrada no histórico)
+        function exitInline() {
+            if (!inline) return; var onSearch = /^#\/search(\?|$)/.test(location.hash);
+            setInline(false); sin.value = ''; try { sin.blur(); } catch (er) {}
+            if (onSearch) { root.setAttribute('data-fp-leaving', '1'); location.replace('#/'); }   // o campo some já (sem um quadro da pílula centrada até a rota mudar)
+        }
+        function liveGo() {
+            if (!inline) return; var v = sin.value, h = '#/search' + (v.trim() ? '?' + new URLSearchParams({ search: v }).toString() : '');
+            if (/^#\/search(\?|$)/.test(location.hash)) { if (location.hash !== h) { history.replaceState(history.state, '', h); FP.router.refresh(); } }
+            else if (v.trim()) location.hash = h;
+        }
+        sin.addEventListener('input', function (e) { if (!inline || e.isComposing) return; clearTimeout(inlineTimer); inlineTimer = setTimeout(liveGo, 220); });
+        sin.addEventListener('compositionend', function () { if (inline) { clearTimeout(inlineTimer); inlineTimer = setTimeout(liveGo, 220); } });
+        sin.addEventListener('blur', function () { if (inline && !sin.value) setTimeout(function () { if (inline && !sin.value && document.activeElement !== sin) exitInline(); }, 0); });
+        // Esc (tecla real ou o que o Voltar da app dispara): sai do campo antes de tudo o resto
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && inline) { e.preventDefault(); e.stopPropagation(); exitInline(); } }, true);
+        FP._inlineOff = function () { if (inline) setInline(false); };
+        FP._inlineRoute = function (route) {
+            if (!inline) return;
+            if (route === 'search') inlineSearched = true;
+            else if (!(route === 'home' && !inlineSearched)) setInline(false);
+        };
         // arrastar a janela do Mac pelo cabeçalho; duplo clique = zoom
         document.addEventListener('mousedown', function (e) {
-            if (e.button !== 0 || !H || !top.contains(e.target) || e.target.closest('button,a,[role=button]')) return;
+            if (e.button !== 0 || !H || !top.contains(e.target) || e.target.closest('button,a,input,[role=button]')) return;
             sendMac(e.detail >= 2 ? 'zoom' : 'drag');
         }, true);
 
@@ -181,6 +208,7 @@
     // chamado pelo router a cada rota
     FP.shell = function (route, signedIn) {
         if (!top) build();
+        root.removeAttribute('data-fp-leaving');
         top.hidden = route === 'login';
         var nf = route === 'notfound'; top.classList.toggle('is-nf', nf); nfTitle.hidden = !nf;
         var home = route === 'home' || route === '' || route === 'servico';
@@ -191,9 +219,11 @@
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons' || route === 'discover', dsc = route === 'discover';
         backBtn.hidden = (home || (cfg && mac) || lib || srch || adn);
         logoBox.hidden = !(home || cfg || lib || srch || adn);
-        logoBox.classList.toggle('is-search', home && mac && route !== 'servico' && !!FP.app);
-        titleEl.hidden = route === 'servico' || srch || dsc;
-        if (home && mac && route !== 'servico' && FP.app) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
+        if (FP._inlineRoute) FP._inlineRoute(route === '' ? 'home' : route);
+        var isSearch = (home && mac && route !== 'servico' && !!FP.app) || (srch && inline && FP.app === 'mac');
+        logoBox.classList.toggle('is-search', isSearch);
+        titleEl.hidden = route === 'servico' || (srch && !isSearch) || dsc;
+        if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
         else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais Tarde' : adn ? 'Addons' : 'Início'; }
         bnav.hidden = route === 'login' || mac || !(home || lib || srch || adn);
         // Pesquisar e Mais Tarde: como na app atual, o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)

@@ -118,3 +118,13 @@ html[data-fp-app="mac"] .fp-lib-chip.active { color: #000; background: #fff; }
 @media (min-width: 641px) { .fp-lib-empty { padding-bottom: 0; } }
 .fp-lib-empty-img { flex: 0 0 auto; display: block; width: 168px; height: 168px; margin: 0 0 28px; object-fit: contain; opacity: .9; }
 .fp-lib-empty-msg { flex: 0 0 auto; margin: 0 0 28px; width: 100%; font-size: 28px; line-height: 35px; text-align: center; }
+
+/* Mac, Início: "Pesquisar" vira o campo no próprio cabeçalho. O campo fica por cima do título (que continua a ocupar o sítio, só invisível): mesmo tipo de letra, mesma posição, sem saltos.
+   left = margem do cabeçalho (73,5 px; 12,6 px em ecrã inteiro) + 15,4 de entrada do logótipo + 21 da lupa + 9,8 de intervalo */
+html[data-fp-app="mac"][data-fp-inline] .fp-logo-title { visibility: hidden; }
+html[data-fp-app="mac"][data-fp-inline] .fp-search-bar,
+html[data-fp-app="mac"][data-fp-inline][data-fp-route="search"] .fp-search-bar { display: flex; position: absolute; left: 119.7px; top: 7px; height: 77px; width: min(32rem, calc(45 * var(--vw))); margin: 0; padding: 0; flex: none; transform: none; border: 0; border-radius: 0; background: none; }
+html[data-fp-app="mac"][data-fp-fs][data-fp-inline] .fp-search-bar { left: 58.8px; }
+html[data-fp-app="mac"][data-fp-inline] .fp-search-input { font: 700 24.5px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.245px; padding: 0; }
+html[data-fp-app="mac"][data-fp-inline] .fp-search-input::placeholder { color: transparent; opacity: 0; }
+html[data-fp-leaving] .fp-search-bar { display: none !important; }
