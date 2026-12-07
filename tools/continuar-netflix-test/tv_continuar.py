@@ -22,13 +22,14 @@ def src(addon='Torrentio', url=VIDEO):   # a mesma fonte que o addon de mentira 
     return dict(url=url, addon=addon, name='[RD+] Addon Teste 1080p', title='Serie.1080p.WEB-DL.DD+ 5.1.x264\n💾 2 GB', t=int(time.time() * 1000))
 def item(id_, name, type_, vid, off, dur, minutos_atras=1, watched=None):
     ts = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(time.time() - minutos_atras * 60))
-    return dict(type=type_, name=name, poster='', removed=False, temp=False, state=dict(lastWatched=ts, timeWatched=off, timeOffset=off, overallTimeWatched=off, timesWatched=0, flaggedWatched=0, duration=dur, video_id=vid, watched=watched, noNotif=False))
+    return dict(type=type_, name=name, poster=MOCK + 'img/poster-1.jpg', removed=False, temp=False, state=dict(lastWatched=ts, timeWatched=off, timeOffset=off, overallTimeWatched=off, timesWatched=0, flaggedWatched=0, duration=dur, video_id=vid, watched=watched, noNotif=False))
 
 def seed(sources):
     """as fontes que a app já tocou (preferências gf-tv-src), com a app parada"""
     xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"all\">" + html.escape(json.dumps(sources, ensure_ascii=False), quote=True) + "</string>\n</map>\n"
     open('/tmp/gf-tv-src.xml', 'w', encoding='utf-8').write(xml)
-    sh('shell', 'am', 'force-stop', PKG); sh('push', '/tmp/gf-tv-src.xml', '/data/local/tmp/gf-tv-src.xml')
+    sh('shell', 'am', 'force-stop', PKG); shs('shell', f'rm -f /data/data/{PKG}/shared_prefs/gf-last-session.xml')   # o que o player deixou da prova anterior não é desta
+    sh('push', '/tmp/gf-tv-src.xml', '/data/local/tmp/gf-tv-src.xml')
     uid = shs('shell', 'stat', '-c', '%u', f'/data/data/{PKG}').strip() or '0'
     shs('shell', f'mkdir -p /data/data/{PKG}/shared_prefs && cp /data/local/tmp/gf-tv-src.xml /data/data/{PKG}/shared_prefs/gf-tv-src.xml && chown {uid}:{uid} /data/data/{PKG}/shared_prefs/gf-tv-src.xml && chmod 660 /data/data/{PKG}/shared_prefs/gf-tv-src.xml; restorecon -R /data/data/{PKG}/shared_prefs 2>/dev/null')
 def prefs(nome): return shs('shell', f'cat /data/data/{PKG}/shared_prefs/{nome}.xml 2>/dev/null')
@@ -101,7 +102,7 @@ def foto(nome): n[0] += 1; shot(OUT, f'{ROT}-{n[0]:02d}-{nome}')
 seed({E(1, 1): src()})
 abre({S: item(S, 'Série Teste', 'series', E(1, 2), 1, 0)})
 txt = foca_com('Série Teste', 'Episódio 2'); foto('proximo-episodio')
-check('1 cartão: «T1 E2», o nome do episódio e «Próximo episódio»', 'T1 E2' in txt and 'Episódio 2 da T1' in txt and 'Próximo episódio' in txt, txt)
+check('1 cartão: «T1 E2», o nome do episódio e «Próximo episódio»', 'T1 E2' in txt and 'Episódio 2 da T1' in txt and 'Próximo episódio' in txt, (txt, [l[-120:] for l in logcat().splitlines() if 'GFCONT' in l][:4]))
 vistas, fim = clica_e_segue()
 check('1 clique: abre o player direto, sem passar pela ficha', 'PlayerActivity' in fim and not any('TvDetailActivity' in v for v in vistas), vistas)
 check('1 clique: a fonte do E2 fica guardada (a mesma do E1)', E(1, 2) in prefs('gf-tv-src') and VIDEO.split('/')[-1] in prefs('gf-tv-src'), prefs('gf-tv-src')[:200])
@@ -110,14 +111,14 @@ foto('player-e2')
 
 # ---------- 2. a meio de um episódio: minuto e fonte guardada ----------
 seed({E(1, 3): src()})
-abre({S: item(S, 'Série Teste', 'series', E(1, 3), 15 * M, 45 * M)})
+abre({S: item(S, 'Série Teste', 'series', E(1, 3), M // 2, 45 * M)})   # o vídeo de teste tem 2 min: retoma aos 30 s
 txt = foca_com('Série Teste', 'Episódio 3'); foto('a-meio')
 check('2 cartão a meio: «T1 E3» e sem «Próximo episódio»', 'T1 E3' in txt and 'Próximo' not in txt, txt)
 vistas, fim = clica_e_segue()
 check('2 clique: abre o player no E3 sem passar pela ficha', 'PlayerActivity' in fim and not any('TvDetailActivity' in v for v in vistas) and E(1, 3) in prefs('gf-tv-play'), (vistas, prefs('gf-tv-play')[:200]))
 time.sleep(7)   # o player entrega o tempo à app a cada ~5 s
 m = re.search(r'name="time" value="(\d+)"', prefs('gf-last-session'))
-check('2 clique: o player retoma no minuto 15 (900 s)', bool(m) and 900000 <= int(m.group(1)) < 960000, m.group(1) if m else prefs('gf-last-session')[:200])
+check('2 clique: o player retoma aos 30 s guardados (não do início)', bool(m) and 30000 <= int(m.group(1)) < 60000, m.group(1) if m else prefs('gf-last-session')[:200])
 
 # ---------- 3. sem fonte igual: a janela de fontes desse episódio, não a ficha ----------
 seed({E(1, 1): src(addon='Outro addon')})

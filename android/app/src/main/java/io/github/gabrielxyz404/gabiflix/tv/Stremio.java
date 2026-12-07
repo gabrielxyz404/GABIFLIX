@@ -498,15 +498,21 @@ final class Stremio {
             boolean any = false;
             for (JSONObject it : todo) {
                 String id = it.optString("_id");
-                try {
-                    JSONArray v = meta(it.optString("type", "series"), id).optJSONArray("videos");
-                    if (v != null && v.length() > 0) {
-                        EPS.put(id, v);
-                        any = true;
-                        io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = plan(it);
-                        if (p.advancedFrom != null) { heal(c, it, v); }
-                    }
-                } catch (Exception e) { EPS_ASKED.remove(id); /* sem rede: volta a tentar da próxima vez */ }
+                for (int tentativa = 0; tentativa < 3; tentativa++) {   // o Wi-Fi da TV acorda devagar: 3 tentativas (0, 2 e 5 s)
+                    try {
+                        if (tentativa > 0) Thread.sleep(tentativa == 1 ? 2000 : 3000);
+                        JSONArray v = meta(it.optString("type", "series"), id).optJSONArray("videos");
+                        if (v != null && v.length() > 0) {
+                            EPS.put(id, v);
+                            any = true;
+                            io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = plan(it);
+                            if (p.advancedFrom != null) { heal(c, it, v); }
+                            break;
+                        }
+                        android.util.Log.i("GFCONT", "sem episódios em " + id + " (tentativa " + tentativa + ")");
+                    } catch (Exception e) { android.util.Log.i("GFCONT", "lista de episódios falhou em " + id + ": " + e); }
+                }
+                if (!EPS.containsKey(id)) EPS_ASKED.remove(id);   // sem rede: volta a tentar da próxima vez
             }
             return any;
         }, (any, e) -> { if (done != null && Boolean.TRUE.equals(any)) done.run(); });
