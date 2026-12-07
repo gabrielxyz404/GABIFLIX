@@ -51,6 +51,7 @@ def abre(lib, tentativas=3):
         shot(OUT, f'{ROT}-diag-{n[0]:02d}')
         open(f'{OUT}/diag-{ROT}-{n[0]:02d}.txt', 'w', encoding='utf-8').write('janela: %s\ntextos: %s\n%s\n%s' % (resumed(), [x for x in texts(dump()) if x][:30], shs('logcat', '-d', '-b', 'crash')[-2500:], shs('logcat', '-d', '-t', '150')[-6000:]))
         print('  o Início não mostrou o «Continuar a ver»; a repetir', flush=True)
+        if 'ok' not in shs('shell', 'echo', 'ok', timeout=20): emulador_morto()
     return False
 
 def foca(contem, tentativas=8):
@@ -82,6 +83,10 @@ def puts():
             for c in (e.get('body') or {}).get('changes', []): out.append(c)
     return out
 
+def emulador_morto():
+    print('o emulador de teste deixou de responder (não é falha da app); a tentativa seguinte, com emulador novo, repete', flush=True)
+    sys.exit(75)
+if 'ok' not in shs('shell', 'echo', 'ok', timeout=20): emulador_morto()
 prepara(apk)
 def foto(nome): n[0] += 1; shot(OUT, f'{ROT}-{n[0]:02d}-{nome}')
 

@@ -114,7 +114,7 @@ jobs:
   tv:
     needs: apks
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
         with:
@@ -170,8 +170,24 @@ jobs:
           script: bash novo/tools/continuar-netflix-test/rodar.sh out
       - name: Emulador de TV (tentativa 3)
         id: p3
-        continue-on-error: false
+        continue-on-error: true
         if: steps.p2.outcome == 'failure'
+        timeout-minutes: 32
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 4096M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash novo/tools/continuar-netflix-test/rodar.sh out
+      - name: Emulador de TV (tentativa 4)
+        id: p4
+        continue-on-error: false
+        if: steps.p3.outcome == 'failure'
         timeout-minutes: 32
         uses: reactivecircus/android-emulator-runner@v2
         with:
