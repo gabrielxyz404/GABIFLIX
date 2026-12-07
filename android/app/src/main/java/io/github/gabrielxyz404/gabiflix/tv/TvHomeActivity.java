@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.PlayerActivity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -867,7 +868,13 @@ public class TvHomeActivity extends TvBase {
         if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Stremio.email(this))
-                .setItems(new String[]{"Sair da conta"}, (d, w) -> confirmLogout())
+                .setItems(new String[]{"Ajustar a TV ao filme: " + (PlayerActivity.readMatchRate(this) ? "ligado" : "desligado"), "Sair da conta"}, (d, w) -> {
+                    if (w == 0) {   // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão
+                        boolean on = !PlayerActivity.readMatchRate(this);
+                        PlayerActivity.storeMatchRate(this, on);
+                        android.widget.Toast.makeText(this, on ? "A TV vai ajustar-se ao filme" : "A TV deixa de se ajustar ao filme", android.widget.Toast.LENGTH_SHORT).show();
+                    } else confirmLogout();
+                })
                 .setNegativeButton("Fechar", null)
                 .show();
     }
