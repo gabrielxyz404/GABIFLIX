@@ -114,7 +114,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
-        web.allowsBackForwardNavigationGestures = true
+        // sem o gesto de dois dedos do Safari: deslizar nas filas fazia "voltar atrás" no histórico e mostrava a página anterior por baixo. Voltar é pelo Esc e pelo cubo do topo
+        web.allowsBackForwardNavigationGestures = false
         web.setValue(false, forKey: "drawsBackground")
 
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
