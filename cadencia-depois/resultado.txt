@@ -1,0 +1,80 @@
+abertura 1: 12-07 22:37:57.237  5531  5531 I GFPERF  : player +43 ms: play() chamado
+abertura 1: 12-07 22:37:57.973  5531  5531 I GFPERF  : player +779 ms: primeiro quadro (Vout)
+desligado-1-sem-linhas-cadencia: SIM
+desligado-1-sem-crash: SIM
+abertura 2: 12-07 22:38:21.653  5648  5648 I GFPERF  : player +90 ms: play() chamado
+abertura 2: 12-07 22:38:22.462  5648  5648 I GFPERF  : player +899 ms: primeiro quadro (Vout)
+desligado-2-sem-linhas-cadencia: SIM
+desligado-2-sem-crash: SIM
+abertura 3: 12-07 22:38:44.205  5753  5753 I GFPERF  : player +37 ms: play() chamado
+abertura 3: 12-07 22:38:44.868  5753  5753 I GFPERF  : player +700 ms: primeiro quadro (Vout)
+desligado-3-sem-linhas-cadencia: SIM
+desligado-3-sem-crash: SIM
+12-07 22:39:06.256  5866  5866 I GabiFlixPlayer: cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+12-07 22:39:06.397  5866  5866 I GabiFlixPlayer: cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+12-07 22:39:06.397  5866  5866 I GabiFlixPlayer: cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+omissao-leu-24-quadros-a-carregar: SIM
+omissao-sem-troca: SIM
+omissao-a-tocar: SIM
+omissao-sem-crash: SIM
+12-07 22:39:29.889  5985  5985 I GabiFlixPlayer: cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+12-07 22:39:29.917  5985  5985 I GabiFlixPlayer: cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1, 1920x1080@24.000#1001]
+12-07 22:39:29.918  5985  5985 I GabiFlixPlayer: cadência: pedido o modo 1920x1080 a 24 Hz (id 1001), escondido atrás do A carregar até a TV mudar (máx. 3000 ms)
+12-07 22:39:32.722  5985  5985 I GabiFlixPlayer: cadência: troca confirmada em 2804 ms, ecrã agora 1920x1080 a 24 Hz
+12-07 22:39:33.222  5985  5985 I GabiFlixPlayer: cadência: filme a continuar
+troca-leu-a-carregar-antes-do-1-quadro: SIM
+troca-pediu-escondido: SIM
+troca-confirmada: SIM
+troca-retomou: SIM
+troca-ecra-a-24-hz: SIM
+hora do pedido do modo: 1796683169.918 | 1.º quadro (Vout): 1796683170.115 | filme a continuar: 1796683173.222
+pedido do modo ANTES de o 1.º quadro (+197 ms)
+foto 1: fora da espera, brilho do topo 0.00
+foto 2: fora da espera, brilho do topo 0.00
+foto 3: durante a espera, brilho do topo 0.00
+foto 4: durante a espera, brilho do topo 0.00
+foto 5: durante a espera, brilho do topo 0.00
+foto 6: durante a espera, brilho do topo 0.00
+foto 7: durante a espera, brilho do topo 0.00
+foto 8: durante a espera, brilho do topo 0.00
+foto 9: durante a espera, brilho do topo 0.00
+foto 10: durante a espera, brilho do topo 0.00
+fotos durante a espera: 8; com imagem visível: 0
+troca-sem-quadro-visivel: SIM
+troca-a-tocar: SIM
+tempo do filme: 14855 -> 21160 ms
+troca-filme-anda: SIM
+12-07 22:39:56.355  5985  5985 I GabiFlixPlayer: cadência: a sair, escurece e volta ao modo normal
+12-07 22:39:56.595  5985  5985 I GabiFlixPlayer: cadência: pedido largado, a TV volta ao modo normal
+12-07 22:39:57.096  5985  5985 I GabiFlixPlayer: cadência: ecrã 1920x1080 a 60 Hz em 741 ms, a fechar
+sair-escurece: SIM
+sair-largou-o-pedido: SIM
+sair-fechou-a-60-hz: SIM
+sair-ainda-no-player-nao: SIM
+troca-sem-crash: SIM
+12-07 22:40:06.226  6195  6195 I GabiFlixPlayer: cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+12-07 22:40:06.330  6195  6195 I GabiFlixPlayer: cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1, 1920x1080@24.000#1001]
+12-07 22:40:06.331  6195  6195 I GabiFlixPlayer: cadência: pedido o modo 1920x1080 a 24 Hz (id 1001), escondido atrás do A carregar até a TV mudar (máx. 3000 ms)
+12-07 22:40:09.342  6195  6195 I GabiFlixPlayer: cadência: tempo-limite em 3012 ms, ecrã agora 1920x1080 a 60 Hz
+12-07 22:40:09.343  6195  6195 I GabiFlixPlayer: cadência: pedido largado, o filme fica no modo atual
+12-07 22:40:09.366  6195  6195 I GabiFlixPlayer: cadência: filme a continuar
+falha-pediu: SIM
+falha-esperou-o-tempo-limite: SIM
+falha-largou-o-pedido: SIM
+falha-retomou: SIM
+falha-recuperacao-nao-mexeu: SIM
+tempo do filme: 13668 -> 19908 ms
+falha-filme-anda: SIM
+falha-sem-crash: SIM
+migracao-viu-o-valor-antigo-desligado: SIM
+migracao-passou-a-ligado: SIM
+migracao-nao-se-repete: SIM
+teste@frameplay.test
+Ajustar a TV ao filme: ligado
+Sair da conta
+Fechar
+perfil-mostra-ligado: SIM
+12-07 22:41:25.277  6507  6507 I GabiFlixPlayer: cadência: interruptor desligado
+perfil-desliga: SIM
+perfil-guardou-desligado: SIM
+perfil-sem-crash: SIM
