@@ -1,0 +1,80 @@
+12-07 23:03:59.750  5704  5828 V ClearcutMetricXmitter: Transmission is done.
+12-07 23:04:00.054  3559  3559 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
+12-07 23:04:00.543   473  1116 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: error parsing cast info Json {"device_info":{"4k_blocked":0,"capabilities":{"audio_hdr_supported":false,"audio_surround_mode_supported":false,"cast_connect_supported":true,"cloudcast_supported":true,"display_supported":true,"fdr_supported":false,"hdmi_prefer_50hz_supported":false,"hdmi_prefer_high_fps_supported":false,"hotspot_supported":false,"https_setup_supported":true,"keep_hotspot_until_connected_supported":true,"opencast_supported":false,"reboot_supported":false,"renaming_supported":true,"set_group_audio_delay_supported":true,"setup_supported":false,"stats_supported":false,"system_sound_effects_supported":false,"wifi_auto_save_supported":true,"wifi_supported":false},"cloud_device_id":"01FE2141732FF6399FED693DB9B04CD4","factory_country_code":"","hotspot_bssid":"FA:8F:D2:CA:3E:6F","mac_address":"00:00:00:00:00:00","manufacturer":"Google","model_name":"AOSP TV on x86","product_name":"generic_x86","public_key":"MIIBCgKCAQEAxHITGKpnCxH8Qae+CnKG28u5J8FP6ay\/R9gJijnqZ15UTka1uyagtylJWrXpVPmKRYH635Yf8kMw3ycOUZVbclQQI1wOAh3HHvVkF\/yeSMXRMheJ9h0pkwUso5zBj+mKj6lnMDIb+N7H5KrJUstiYEs9dD8bJFr1YeaL1Yrpooq3tZA6y3S+VbLo2figj0aYxMJzIubnOGFf+LWmshia1aT+Tp8qcxf\/xlWj7VzeZ4+bCNkBrFhN+Ag3Nhlc3h6urSx9gk8+9fseeqAQ3s6NNo0YfTMcl8na5neRXbC5KVa+zaK8YbTBJFX4KVx8pOcCMCZ2nckIb1GTVXvO4njJ2QIDAQAB","ssdp_udn":"3e86bfe5-8548-e5cf-ecca-ec5ffc07e195","uma_client_id":"9ebae0fd-b841-429e-8f4e-cf2c8ef74b76","uptime":661.691992,"weave_device_id":""}}
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: org.json.JSONException: No value for sign
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at org.json.JSONObject.get(JSONObject.java:400)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at org.json.JSONObject.getJSONObject(JSONObject.java:620)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at mrg.a(PG:3)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at mrh.call(PG:25)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at eiw.a(Unknown Source:2)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at vhu.call(PG:2)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at tjh.run(PG:1)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at til.run(PG:2)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at tit.run(PG:3)
+12-07 23:04:01.355  5704  5798 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.lang.Thread.run(Thread.java:923)
+12-07 23:04:01.355  5704  5798 W katniss_search_LoadCastServiceInfoTaskImpl: Failed to get cast id and certificate from cast service.
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: [LoadCastServiceInfoTask] attempt failed. Potentially retrying...
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: java.lang.Exception: Failed to get cast id and certificate.
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at mrh.call(PG:68)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at eiw.a(Unknown Source:2)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at vhu.call(PG:2)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at tjh.run(PG:1)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at til.run(PG:2)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at tit.run(PG:3)
+12-07 23:04:01.355  5704  5799 I katniss_search_RetryingFuture: 	at java.lang.Thread.run(Thread.java:923)
+12-07 23:04:02.950  5224  5271 I Finsky  : [311] Stats for Executor: LightweightExecutor orp@a79b16d[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 700]
+12-07 23:04:02.950  5224  5271 I Finsky  : [311] Stats for Executor: BlockingExecutor orp@12df1a2[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 101]
+12-07 23:04:03.107  5224  5271 I Finsky  : [311] Stats for Executor: bgExecutor orp@57b6e33[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 1378]
+12-07 23:04:04.488  3559  3559 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-07 23:04:05.775  5318  5342 I Finsky:background: [315] Stats for Executor: bgExecutor orp@9f0bf9c[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 104]
+12-07 23:04:06.023  5318  5342 I Finsky:background: [315] Stats for Executor: LightweightExecutor orp@48b4da5[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 135]
+12-07 23:04:06.346  5318  5342 I Finsky:background: [315] Stats for Executor: BlockingExecutor orp@396857a[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 16]
+12-07 23:04:06.358  5859  5861 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 23:04:08.465  5485  5485 W katniss_interactor_CastIdRetrievalTask: Loading Cast Info...
+12-07 23:04:08.541  5867  5869 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 23:04:10.691  3456  3456 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+12-07 23:04:10.785  5875  5877 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 23:04:12.374   432   432 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-07 23:04:12.374   432   432 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-07 23:04:12.524   446   446 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-07 23:04:12.524   446   446 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-07 23:04:13.007  5883  5885 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 23:04:13.549  5318  5411 I PlayCommon: [352] Preparing logs for uploading
+12-07 23:04:13.549  5318  5411 W PlayCommon: [352] No account for auth token provided
+12-07 23:04:13.549  5318  5411 I PlayCommon: [352] Connecting to server: https://play.googleapis.com/play/log?format=raw&proto_v2=true
+12-07 23:04:13.622  5318  5411 I PlayCommon: [352] Successfully uploaded logs.
+12-07 23:04:15.221  5485  5485 D RetryBindingHandler: Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-07 23:04:15.222  2442  2442 E cr_LocalGrpcAuthService: Calling package not allowed.
+12-07 23:04:15.222  5485  5485 E LocalGrpcAuthClientImpl: invalid message
+12-07 23:04:15.222  5485  5485 D RetryBindingHandler: retry get auth info
+12-07 23:04:15.222  5485  5485 D RetryBindingHandler: send message in 32000 ms
+12-07 23:04:15.222  5485  5485 E cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback: the port or token cannot be retrieved from local grpc client
+12-07 23:04:16.705  5224  5224 I Finsky  : [2] SCH: job service start with id 9226.
+12-07 23:04:16.710  5224  5308 I Finsky  : [348] SCH: Satisfied jobs for 9226 are: 10-101
+12-07 23:04:16.710  5224  5386 I Finsky  : [373] SCH: Job 10-101 starting
+12-07 23:04:16.710  5224  5224 I Finsky  : [2] WM::SCH: Logging work start for 10-101
+12-07 23:04:16.710  5224  5224 I Finsky  : [2] AIM: AppInfoManager-Perf > getLocalApps > called: USE_CACHE
+12-07 23:04:16.710  5224  5224 I Finsky  : [2] AIM: getLocalApps returned 90 cached apps
+12-07 23:04:16.711  5224  5278 I Finsky  : [318] AU2: current managed auto update config: AUTO_UPDATE_POLICY_UNSPECIFIED
+12-07 23:04:16.711  5224  5278 I Finsky  : [318] AU2: current managed auto update config: AUTO_UPDATE_POLICY_UNSPECIFIED
+12-07 23:04:16.712  5224  5287 I Finsky  : [327] SCH: jobFinished: 10-101. TimeElapsed: 2ms.
+12-07 23:04:16.712  5224  5287 I Finsky  : [327] WM::SCH: Logging work end for 10-101
+12-07 23:04:16.724  5224  5287 I Finsky  : [327] SCH: Scheduling phonesky job Id: 1-1337, CT: 1796684597184, Constraints: [{ L: 14399997, D: 57146861, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 23:04:16.724  5224  5287 I Finsky  : [327] SCH: Scheduling phonesky job Id: 10-4, CT: 1796684596699, Constraints: [{ L: 1200000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 23:04:16.724  5224  5287 I Finsky  : [327] SCH: Scheduling phonesky job Id: 10-11, CT: 1796684596699, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 23:04:16.724  5224  5287 I Finsky  : [327] SCH: Scheduling phonesky job Id: 10-26, CT: 1796684596701, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 23:04:16.724  5224  5287 I Finsky  : [327] SCH: Scheduling phonesky job Id: 10-93, CT: 1796684596702, Constraints: [{ L: 300000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 23:04:16.724  5224  5287 I Finsky  : [327] SCH: Scheduling phonesky job Id: 10-123, CT: 1796684596702, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-07 23:04:16.726  5224  5289 I Finsky  : [329] SCH: Scheduling 1 system job(s)
+12-07 23:04:16.726  5224  5289 I Finsky  : [329] SCH: Scheduling system job Id: 9233, L: 239976, D: 57087319, C: false, I: false, N: 1
+12-07 23:04:16.728  5224  5386 I Finsky  : [373] SCH: job service finished with id 9226.
+12-07 23:04:18.892  5224  5289 E AbstractLogEventBuilder: The provided ProductIdOrigin 3 is not one of the process-level expected values: 1 or 2
+12-07 23:04:18.894  3559  3559 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
+12-07 23:04:18.894  3559  3559 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
