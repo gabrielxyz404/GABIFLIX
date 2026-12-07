@@ -58,7 +58,7 @@ def prepara(apk, anim='1'):
     sh('logcat', '-G', '16M')
 
 def go_script(meta, lib=None, service=None, sim=False):
-    extra = f"--es gfTestApi {MOCK} --es gfTestMeta '{json.dumps(meta, ensure_ascii=False)}' "
+    extra = f"--ez gfPerf true --es gfTestApi {MOCK} --es gfTestMeta '{json.dumps(meta, ensure_ascii=False)}' "
     if lib: extra += f"--es gfTestLib '{json.dumps(lib, ensure_ascii=False)}' "
     if service: extra += f"--es gfTestService {service} "
     if sim: extra += ''.join(f"--es {k} '{v}' " for k, v in SIM.items())

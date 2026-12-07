@@ -470,7 +470,7 @@ if quer(nome):
         apaga_caches('cast-photos-v1.json')
         CUR[0] = nome
         sh('shell', 'am', 'force-stop', PKG); time.sleep(2); sh('logcat', '-c')
-        sh('shell', f"am start -n {PKG}/.tv.TvHomeActivity --es gfTestMeta '{json.dumps(meta('tt0433035', 'movie', 'Real Steel'))}'")
+        sh('shell', f"am start -n {PKG}/.tv.TvHomeActivity --ez gfPerf true --es gfTestMeta '{json.dumps(meta('tt0433035', 'movie', 'Real Steel'))}'")
         t0 = time.time(); got = False
         while time.time() - t0 < 45:
             if 'detalhe: meta pronta' in shs('logcat', '-d', '-s', 'GFPERF'): got = True; break
