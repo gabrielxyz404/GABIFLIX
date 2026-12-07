@@ -22,7 +22,8 @@ def medir(b, base, novo, prof, rot, rounds=3):
         pg.wait_for_timeout(1500); m = pg.evaluate(JS); m.update(primeiro_cartao_ms=round(t1), cls=round(pg.evaluate("window.__cls"), 5), tarefas_longas_ms=round(pg.evaluate("window.__lt")), erros=len(errs), fontes_cls=pg.evaluate('window.__sh') if pg.evaluate('window.__cls') else [])
         if i == 0: pg.screenshot(path=os.path.join(OUT, f"{'depois' if novo else 'antes'}-{rot}.png"))
         outs.append(m); ctx.close()
-    med = {k: (sorted(o[k] for o in outs)[len(outs) // 2]) for k in outs[0]}
+    med = {k: (sorted(o[k] for o in outs)[len(outs) // 2]) for k in outs[0] if k != 'fontes_cls'}
+    med['fontes_cls'] = [x for o in outs for x in o['fontes_cls']]
     return med
 def main():
     A.servidor(); res = {}
