@@ -1,13 +1,12 @@
 # FramePlay: UI própria (etapa 1)
 
-Interface própria, em paralelo com a atual (Stremio Web + camada `gabiflix/`). JS e CSS simples, sem build, servidos tal como estão. A app atual não é tocada.
+Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como estão. A app antiga (Stremio Web + camada `gabiflix/`) saiu do site.
 
 ## Como abre
-- A UI própria é a normal: abrir a raiz do site (`index.html`) leva a `ui/` com o mesmo `#/...` e a sessão que já existe (lê a do Stremio Web em `profile`, sem novo login).
-- Interruptor de emergência: `…/index.html?ui=off` volta à app anterior e fica guardado (`localStorage fp-ui=off`); `?ui=nova` volta a ligar. Dentro de `ui/`, `?ui=off` faz o mesmo.
-- Ecrãs que ainda passam à app atual (só nessa sessão, `sessionStorage fp-ui-skip`): Calendário (`#/calendar`, também usado pelo menu nativo do Mac) e o leitor da web (`#/player`, etapa à parte).
+- A raiz do site (`index.html`) é só um desvio: leva a `ui/` com os mesmos parâmetros e o mesmo `#/...`, e a sessão que já existe (lê a que a app antiga guardou em `profile`, sem novo login). As apps instaladas que ainda abrem a raiz continuam a funcionar.
+- Já não há interruptor `?ui=off`, Calendário (`#/calendar`) nem leitor da web (`#/player`): quem precisa do calendário usa "Subscrever calendário" nas Definições, e a reprodução é a das apps (Android, TV, Mac).
 - Rotas: `#/continuewatching` vai para o Início (sem entrada visível); `#/intro` é o login da UI nova (com sessão vai para `#/`); `#/metadetails/...` abre a ficha; qualquer outro endereço mostra "Página não encontrada!" como a app atual.
-- Testes: Android `--es gfTestWeb "http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097"`; Mac `--gf-test-url`. As provas da app atual abrem-na com `index.html?ui=off`.
+- Testes: Android `--es gfTestWeb "http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097"`; Mac `--gf-test-url`.
 
 - Ecrãs da UI nova: Início, ficha, Pesquisar, Mais Tarde, Definições, Addons, Descobrir (`#/discover/<addon>/<tipo>/<catálogo>?filtro=…`), login/intro e Página não encontrada.
 
