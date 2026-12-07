@@ -2,7 +2,7 @@
 """Servidor falso (só CI) para a prova da escolha 50/100/300 do teste de legendas: catálogos grandes (9 serviços x filme/série x 60 títulos), fichas com género e ano,
 addon de fontes e addon de legendas que CONFERE o moviehash (videoHash do pedido contra o hash do film.mkv servido em 8000) e marca m="f" nos títulos pares.
 Sem chaves nem endereços reais. Uso: mock_server.py DIR_MEDIA [PORTA]"""
-import json, os, re, struct, sys
+import json, os, re, struct, sys, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import unquote
 
@@ -65,6 +65,7 @@ class H(BaseHTTPRequestHandler):
             if typ == "series": meta["videos"] = [{"season": s, "episode": e, "id": "%s:%d:%d" % (i, s, e)} for s in (1, 2) for e in range(1, 5)]
             return self.send({"meta": meta})
         if re.match(r"/addon/stream/(movie|series)/([^/]+)\.json", p):
+            time.sleep(float(os.environ.get("STREAM_DELAY", "0")))   # deixa o teste correr tempo suficiente para a prova carregar nos botões a meio
             return self.send({"streams": [
                 {"name": "Mock\n[RD download] 1080p", "title": "Filme.1080p.x265.mkv\n1.1 GB", "url": VIDEO + "/film.mkv?q=1080leve"},
                 {"name": "Mock\n[RD+] 4K", "title": "Filme.2160p.UHD.mkv\n20.5 GB", "url": VIDEO + "/film.mkv?q=2160"},

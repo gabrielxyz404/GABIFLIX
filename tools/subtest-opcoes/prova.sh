@@ -38,14 +38,16 @@ for m in re.finditer(r"<node [^>]*>", x):
     if t and b and html.unescape(t.group(1)).startswith(alvo):
         x1, y1, x2, y2 = map(int, b.groups()); print((x1 + x2) // 2, (y1 + y2) // 2); break' "$1" 2>/dev/null; }
 focused_text() { dump | sed 's/<node/\n<node/g' | grep 'focused="true"' | grep -o 'text="[^"]*"' | head -1 | sed 's/&#10;/ | /g'; }
-press() {  # $1 prefixo: telemóvel toca (com rolagem); TV: D-pad até ao foco e OK
-  local t="$1" xy
+press() {  # $1 prefixo: telemóvel toca (com rolagem); TV: D-pad (varre cada linha para os lados, desce; depois sobe) e OK
+  local t="$1" xy r k
   if [ "$P" = tv ]; then
-    for i in $(seq 1 16); do
-      focused_text | grep -q "text=\"$t" && { adb shell input keyevent 23; sleep 1; return 0; }
-      if [ $i -le 8 ]; then adb shell input keyevent 20; else adb shell input keyevent 22; fi; sleep 1
+    for dir in 20 19; do
+      for r in $(seq 1 14); do
+        focused_text | grep -q "text=\"$t" && { adb shell input keyevent 23; sleep 1; return 0; }
+        for k in 22 22 21 21 21 22; do adb shell input keyevent $k; sleep 0.4; focused_text | grep -q "text=\"$t" && { adb shell input keyevent 23; sleep 1; return 0; }; done
+        adb shell input keyevent $dir; sleep 0.6
+      done
     done
-    for i in 1 2 3 4; do focused_text | grep -q "text=\"$t" && { adb shell input keyevent 23; sleep 1; return 0; }; adb shell input keyevent 21; sleep 1; done
     return 1
   fi
   for i in 1 2 3 4 5; do
@@ -54,6 +56,7 @@ press() {  # $1 prefixo: telemóvel toca (com rolagem); TV: D-pad até ao foco e
   done
   return 1
 }
+clean_dl() { adb shell content delete --uri content://media/external/downloads --where "_display_name LIKE 'gabiflix-teste%'" >/dev/null 2>&1; clean_dl; }
 has() { ui_text | grep -q -- "$1"; }
 secrets() { local n=$(grep -c -E -i "https?://|api[_-]?key|token|[A-Za-z0-9_-]{32,}" "$1" 2>/dev/null); echo "${n:-0}"; }
 note "perfil=$P"
@@ -84,11 +87,11 @@ ui_text | grep -E "^Atenção|^Estimativa" | tee -a $OUT/conferencia.txt
 # 3) Poupança (rápida no emulador), 50 títulos, em "Wi-Fi ou dados móveis": corre, mostra k/50, descarga durante o teste
 start --es gfMode saver --es gfNet mobile --es gfSample 3
 press "Começar" || bad "Começar"
-sleep 40; snap "05-a-correr"
+sleep 20; snap "05-a-correr"
 T=$(ui_text); echo "$T" | head -12 > $OUT/$P-a-correr.txt
 echo "$T" | grep -q "Teste de legendas: [0-9]*/50" || bad "estado sem k/50: $(echo "$T" | head -3 | tr '\n' '~')"
 echo "$T" | grep -q "Descarregar resultados (até agora)" || bad "botão de descarga não está visível durante o teste"
-adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1
+clean_dl
 if press "Descarregar resultados (até agora)"; then
   sleep 3; snap "06-descarga-durante"
   ui_text | grep -q "Guardado em Transferências: gabiflix-teste-legendas-" && echo "descarga durante o teste: ok" >> $OUT/conferencia.txt || bad "descarga durante o teste não guardou"
@@ -105,7 +108,7 @@ press "Cancelar o teste" || bad "Cancelar"
 for i in $(seq 1 40); do has "Descarregar resultados$" && break; sleep 3; done
 snap "07-cancelado"
 has "Descarregar resultados$" || bad "depois de cancelar o botão Descarregar resultados não aparece"
-adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1
+clean_dl
 press "Descarregar resultados" ; sleep 3; snap "08-cancelado-descarregado"
 TXT=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '\.txt$' | head -1); JSON=$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep '\.json$' | head -1)
 mkdir -p $OUT/$P-cancelado; adb pull "/sdcard/Download/$TXT" $OUT/$P-cancelado/r.txt >/dev/null 2>&1; adb pull "/sdcard/Download/$JSON" $OUT/$P-cancelado/r.json >/dev/null 2>&1
@@ -129,7 +132,7 @@ start --es gfMode saver --es gfSample 3 --es gfTitles 5 --es gfAutoStart 1
 for i in $(seq 1 100); do has "Descarregar resultados$" && break; sleep 5; done
 snap "09-fim"
 has "Descarregar resultados$" || bad "no fim o botão Descarregar resultados não aparece"
-adb shell 'rm -f /sdcard/Download/gabiflix-teste-legendas-*' >/dev/null 2>&1
+clean_dl
 press "Descarregar resultados"; sleep 3; snap "10-fim-descarregado"
 ui_text | grep -q "Guardado em Transferências: gabiflix-teste-legendas-" && echo "descarga no fim: ok" >> $OUT/conferencia.txt || bad "descarga no fim não guardou"
 echo "falha=$FAIL" | tee -a $OUT/conferencia.txt
