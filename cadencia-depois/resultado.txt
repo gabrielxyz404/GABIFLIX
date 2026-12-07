@@ -1,0 +1,39 @@
+abertura 1: 12-07 19:09:06.341  6015  6015 I GFPERF  : player +78 ms: play() chamado
+abertura 1: 12-07 19:09:07.392  6015  6015 I GFPERF  : player +1129 ms: primeiro quadro (Vout)
+omissao-1-sem-linhas-cadencia: SIM
+abertura 2: 12-07 19:09:30.392  6145  6145 I GFPERF  : player +71 ms: play() chamado
+abertura 2: 12-07 19:09:31.151  6145  6145 I GFPERF  : player +831 ms: primeiro quadro (Vout)
+omissao-2-sem-linhas-cadencia: SIM
+abertura 3: 12-07 19:09:53.073  6255  6255 I GFPERF  : player +64 ms: play() chamado
+abertura 3: 12-07 19:09:53.768  6255  6255 I GFPERF  : player +758 ms: primeiro quadro (Vout)
+omissao-3-sem-linhas-cadencia: SIM
+12-07 19:10:12.817  6255  6255 I GabiFlixPlayer: ESTADO tempo=18947 tocando=true fim=false spu=-1 audio=1 legenda=nada tela=Normal video=0 mem=8746k
+omissao-a-tocar: SIM
+12-07 19:10:18.672  6380  6380 I GabiFlixPlayer: cadência: filme 24 quadros/s, ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+12-07 19:10:18.672  6380  6380 I GabiFlixPlayer: cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+ligado-leu-24-quadros: SIM
+ligado-sem-troca: SIM
+ligado-a-tocar: SIM
+12-07 19:10:45.547  6495  6495 I GabiFlixPlayer: cadência: filme 24 quadros/s, ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+12-07 19:10:45.548  6495  6495 I GabiFlixPlayer: cadência: pedido o modo 1920x1080 a 24 Hz (id 1001), em pausa até a TV mudar (máx. 3000 ms)
+12-07 19:10:48.551  6495  6495 I GabiFlixPlayer: cadência: tempo-limite em 3004 ms, ecrã agora 1920x1080 a 60 Hz
+12-07 19:10:48.552  6495  6495 I GabiFlixPlayer: cadência: filme a continuar
+falso-pediu-o-modo: SIM
+falso-esperou-o-tempo-limite: SIM
+falso-retomou: SIM
+12-07 19:10:48.551  6495  6495 I GabiFlixPlayer: cadência: tempo-limite em 3004 ms, ecrã agora 1920x1080 a 60 Hz
+falso-recuperacao-nao-mexeu: SIM
+tempo do filme: 20448 -> 27652 ms
+falso-filme-anda-depois: SIM
+falso-sem-crash: SIM
+Ajustes
+Vídeo: 1280x720 a 24 quadros/s / Imagem na TV: 1920x1080 (TextureView) / Ecrã da TV: 1920x1080 a 60 Hz
+Ajustar a TV ao filme (pode dar 1–3 s de ecrã preto)
+FECHAR
+ajustes-tem-o-interruptor: SIM
+ajustes-mostra-o-video: SIM
+12-07 19:12:07.717  6625  6625 I GabiFlixPlayer: cadência: interruptor ligado
+ajustes-liga: SIM
+ajustes-desliga: SIM
+12-07 19:12:18.035  6625  6625 I GabiFlixPlayer: VIDEOSTATS vista=TextureView mostrados=756 perdidos=615 decodificador=software (ffmpeg no libVLC) | faixa=1280x720 24fps vista=TextureView 1920x1080 ecra=1920x1080 a 60 Hz
+ajustes-sem-crash: SIM
