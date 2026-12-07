@@ -152,13 +152,6 @@
                 if (!r || !r.exportId) throw new Error('sem exportId');
                 openExternal(new URL('../data-export/' + encodeURIComponent(r.exportId) + '/export.json', FP.API_BASE).href);
             }).catch(function () { FP.toast('error', 'Erro', 'Não foi possível exportar os dados.'); });
-        },
-        calendar: function () {
-            function go(id) { if (!id) { FP.toast('error', 'Erro', 'Inicia sessão para subscrever o calendário.'); return; } openExternal('https://www.strem.io/calendar/' + id + '.ics'); FP.toast('success', 'O ficheiro do calendário foi transferido. Importa-o para a tua aplicação de calendário.', '', 25000); }
-            var p = readProfile(), id = p && p.auth && p.auth.user && p.auth._id;
-            id = p && p.auth && p.auth.user && p.auth.user._id;
-            if (id) return go(id);
-            return FP.api.getUser().then(function (u) { go(u && u._id); }, function () { go(null); });
         }
     };
     function account() {
@@ -191,7 +184,7 @@
     }
     function accountActions() {
         var f = document.createDocumentFragment();
-        [['Exportar dados', 'Recebe uma cópia dos dados da tua conta.', 'external', 'set-export', 'exportData'], ['Subscrever calendário', 'Os próximos episódios no teu calendário.', 'timer', 'set-calendar', 'calendar']].forEach(function (a) {
+        [['Exportar dados', 'Recebe uma cópia dos dados da tua conta.', 'external', 'set-export', 'exportData']].forEach(function (a) {
             var c = el('button', 'fp-sa-card fp-sa-act'); c.type = 'button'; c.setAttribute('data-fp', a[3]); var ic = el('span', 'fp-sa-ic'); ic.appendChild(FP.line(a[2])); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', a[0])); c.appendChild(el('span', 'fp-sa-d', a[1]));
             c.addEventListener('click', function () { FP.settingsActions[a[4]](); }); f.appendChild(c);
         });
