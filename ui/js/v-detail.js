@@ -534,10 +534,18 @@
             if (simAsked || !meta) return;
             simAsked = true;
             var genres = metaLinks('Genres'); if (!genres.length || !FP.similar) return;
+            var pendList = null, pendT = 0, t0 = 0;
+            // a lista visível não troca de cartazes enquanto os seus 6 primeiros ainda estão a chegar (no máximo 1,5 s): senão perdem-se e voltam a pedir-se
+            function loading() { var im = holder.querySelectorAll('.fp-dp-sim .fp-dp-sc img'); for (var i = 0; i < im.length && i < 6; i++) if (!im[i].complete) return true; return false; }
+            function apply() {
+                pendT = 0; if (dead || !pendList) return;
+                if (sim && sim.length && !wide && loading() && Date.now() - t0 < 1500) { pendT = setTimeout(apply, 120); return; }
+                sim = pendList; pendList = null;
+                if (wide) simWide(); else { redraw(); warmPosters(sim); }
+            }
             simH = FP.similar.ask(meta, genres, function (list) {
                 if (dead) return;
-                sim = list;
-                if (wide) simWide(); else { redraw(); warmPosters(list); }
+                pendList = list; if (!pendT) { t0 = Date.now(); apply(); }
             }, afterHero);
         }
         // os 6 primeiros cartazes aquecem em tempo livre (cache do navegador): ao tocar em Semelhantes já lá estão
