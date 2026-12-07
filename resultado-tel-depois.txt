@@ -1,0 +1,40 @@
+perfil=tel versao=depois
+34
+Physical size: 1080x2280
+Override size: 1080x2400
+x86_64
+fechar pendurado-1: onDestroy_bloqueou_ms=1 onDestroy_inteiro_ms=17 libvlc_solto_na_fila_ms=56 saiu_do_player_s=0.9 anr=0 max_quadros_perdidos=218 ecra_depois=.MainActivity
+fechar pendurado-2: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=108 saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=211 ecra_depois=.MainActivity
+fechar pendurado-3: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=4 libvlc_solto_na_fila_ms=38 saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=173 ecra_depois=.MainActivity
+fechar pendurado-no-inicio-1: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=32 saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=166 ecra_depois=.MainActivity
+fechar pendurado-no-inicio-2: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=21 saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=145 ecra_depois=.MainActivity
+fechar pendurado-antigo-1: onDestroy_bloqueou_ms=47 onDestroy_inteiro_ms=51 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.1 anr=0 max_quadros_perdidos=158 ecra_depois=.MainActivity
+fechar pendurado-antigo-2: onDestroy_bloqueou_ms=69 onDestroy_inteiro_ms=70 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.4 anr=0 max_quadros_perdidos=144 ecra_depois=.MainActivity
+fechar pendurado-antigo-3: onDestroy_bloqueou_ms=62 onDestroy_inteiro_ms=62 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=174 ecra_depois=.MainActivity
+fechar pendurado-no-inicio-antigo-1: onDestroy_bloqueou_ms=20 onDestroy_inteiro_ms=23 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.3 anr=0 max_quadros_perdidos=165 ecra_depois=.MainActivity
+fechar pendurado-no-inicio-antigo-2: onDestroy_bloqueou_ms=38 onDestroy_inteiro_ms=39 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.3 anr=0 max_quadros_perdidos=161 ecra_depois=.MainActivity
+fechar normal-1: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=5 libvlc_solto_na_fila_ms=81 saiu_do_player_s=0.3 anr=0 max_quadros_perdidos=143 ecra_depois=.MainActivity
+fechar normal-2: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=2 libvlc_solto_na_fila_ms=37 saiu_do_player_s=0.2 anr=0 max_quadros_perdidos=163 ecra_depois=.MainActivity
+fechar normal-antigo-1: onDestroy_bloqueou_ms=11 onDestroy_inteiro_ms=27 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.5 anr=0 max_quadros_perdidos=156 ecra_depois=.MainActivity
+fechar normal-antigo-2: onDestroy_bloqueou_ms=25 onDestroy_inteiro_ms=26 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.3 anr=0 max_quadros_perdidos=167 ecra_depois=.MainActivity
+reabrir logo: ecra=.PlayerActivity tocando=true esperou=0 () fatais=0
+  teclado virtual: 2 entradas no dumpsys input; uinput: 
+config player: criacoes_do_player=1 (esperado 1) pid_igual=sim tocando_no_fim=true ecra=.PlayerActivity eventos[] mudancas_sem_recriar=17
+  teclado virtual: 2 entradas no dumpsys input; uinput: 
+config site: criacoes_da_MainActivity=1 (esperado 1) pid_igual=sim ecra=.MainActivity eventos[]
+rede: desligada (Active default network: none)
+erro offline: ecra_de_erro_apareceu_em_s=2.0 textos=[Webpage not available|x+AAAAAElFTkSuQmCC|Webpage not available|The webpage at http://10.0.2.2:8099/index.html could not be loaded because:|net::ERR_INTERNET_DISCONNECTED|Sem ligação ao FramePlay|Não f]
+erro offline: recuperou_sozinho_com_a_rede_em_s=7.6 depois_tem_botao=nao log=[MainActivity: tenta abrir o site outra vez (temporizador, tentativa 1);MainActivity: tenta abrir o site outra vez (rede de volta, tentativa 2);MainActivity: o site abriu: ecrã de erro fora;]
+erro servidor desligado: ecra_de_erro_apareceu_em_s=3.0
+erro servidor desligado: botao_Tentar_de_novo_abriu_em_s=5.2 log=[MainActivity: tenta abrir o site outra vez (botão, tentativa 1);MainActivity: o site abriu: ecrã de erro fora;]
+auscultadores (BECOMING_NOISY): antes_tocando=true depois_tocando=false (via_hook_se_o_sistema_recusou=-) resposta_adb=[Broadcasting: Intent { act=android.media.AUDIO_BECOMING_NOISY flg=0x400000 } Broadcast completed: result=0 ] log=[áudio: foco concedido;áudio: auscultadores desligados (BECOMING_NOISY): pausa;]
+foco (chamada, por instantes): antes=true durante=false depois_de_acabar=true (esperado true false true)
+foco (perda definitiva): durante=false depois_de_a_outra_app_largar=false (esperado false false: só o utilizador volta a tocar)
+foco: utilizador toca de novo: tocando=true (esperado true); log=[áudio: foco concedido;áudio: auscultadores desligados (BECOMING_NOISY): pausa;áudio: perdeu o foco de áudio por instantes (chamada ou outra app): pausa;áudio: foco de volta: continua;áudio: perdeu o foco de áudio de vez: pausa;áudio: foco concedido;]
+webview: antes de matar: ecra=.PlayerActivity processos_webview=3
+webview: depois de matar o processo da página: ecra=.PlayerActivity tocando=true criacoes_da_MainActivity=1 (esperado 1) log=[MainActivity: página morta em segundo plano: só larga a WebView, refaz ao voltar;]
+webview: depois de Voltar: ecra=.MainActivity criacoes_da_MainActivity=1 log=[MainActivity: refaz a página que morreu em segundo plano;]
+progresso (página aberta): guardado_depois=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?>  ] confirmado_no_log=1 (esperado: guardado vazio e 1 confirmação; a versão antiga apaga sempre)
+progresso (página em erro, nada recebeu): guardado_depois=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?>      <string name="srcName"></string>     <long name="at" value="1796676038444" />     <long name="length" value="300000" />     <boolean name=] confirmado_no_log=0 (esperado: dados guardados, 0 confirmações; a versão antiga apagava e perdia o progresso)
+progresso (página voltou): guardado_depois=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?>  ] confirmado_no_log=1 (esperado: vazio e 1 confirmação)
+FIM
