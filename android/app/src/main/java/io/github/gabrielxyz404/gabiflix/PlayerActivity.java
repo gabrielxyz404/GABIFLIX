@@ -170,6 +170,7 @@ public class PlayerActivity extends Activity {
     private static final String RATE_PREFS = "gf-player", RATE_KEY = "matchRate", RATE_VER_KEY = "matchRateVer";
     private static final int RATE_VER = 2;   // versão 2: ligado por omissão; quem tinha o valor antigo (desligado) passa a ligado uma vez
     private static final long RATE_WAIT_MS = 3000, RATE_SETTLE_MS = 500, EXIT_WAIT_MS = 1500;
+    private boolean rateEnding = false;
     private boolean rateTried = false, rateHold = false, rateApplied = false, rateResumeAfter = false, rateFrozen = false, exitFading = false;
     private int rateTries = 0, rateBaseId = 0;
     private float videoFps = 0f;
@@ -187,7 +188,11 @@ public class PlayerActivity extends Activity {
     public static boolean readMatchRate(android.content.Context c) {
         try {
             android.content.SharedPreferences sp = c.getSharedPreferences(RATE_PREFS, MODE_PRIVATE);
-            if (sp.getInt(RATE_VER_KEY, 0) < RATE_VER) { sp.edit().putBoolean(RATE_KEY, true).putInt(RATE_VER_KEY, RATE_VER).apply(); return true; }
+            if (sp.getInt(RATE_VER_KEY, 0) < RATE_VER) {
+                android.util.Log.i("GabiFlixPlayer", "cadência: valor guardado da versão antiga (" + (sp.getBoolean(RATE_KEY, false) ? "ligado" : "desligado") + ") passa a ligado, uma vez");
+                sp.edit().putBoolean(RATE_KEY, true).putInt(RATE_VER_KEY, RATE_VER).apply();
+                return true;
+            }
             return sp.getBoolean(RATE_KEY, true);
         } catch (Throwable t) { return true; }
     }
@@ -310,7 +315,8 @@ public class PlayerActivity extends Activity {
 
     /** a TV mudou (ou o tempo acabou, ou deu erro): um instante para a imagem assentar, o filme continua e a cobertura sai */
     private void endRateSwitch(String why) {
-        if (!rateHold) return;
+        if (!rateHold || rateEnding) return;   // rateEnding: já confirmou e está a assentar (o tempo-limite não pode largar um pedido que resultou)
+        rateEnding = true;
         stopRateListener();
         final boolean confirmed = "troca confirmada".equals(why);
         glog("cadência: " + why + " em " + (SystemClock.elapsedRealtime() - rateT0) + " ms, ecrã agora " + DisplayRate.describe(currentDisplayMode()));
@@ -321,7 +327,7 @@ public class PlayerActivity extends Activity {
         }
         ui.postDelayed(() -> {
             if (!rateHold) return;
-            rateHold = false;
+            rateHold = false; rateEnding = false;
             boolean resume = rateFrozen && rateResumeAfter;
             rateFrozen = false;
             if (player != null && !destroyed && resume && !pausedByUser && !lifecyclePaused) player.play();
@@ -845,6 +851,10 @@ public class PlayerActivity extends Activity {
         loadSubtitlesInBackground();
 
         tv = MainActivity.isTv(this);
+        try {   // só nos testes: põe o valor guardado como era antes desta versão (sem número de versão), para provar a migração
+            String old = getIntent().getStringExtra("gfRateOld");
+            if (old != null) getSharedPreferences(RATE_PREFS, MODE_PRIVATE).edit().remove(RATE_VER_KEY).putBoolean(RATE_KEY, "1".equals(old)).commit();
+        } catch (Throwable ignored) {}
         inheritRateMode();
         closeSync = getIntent().getStringExtra("gfCloseSync") != null;   // só nos testes: fecha como antes (tudo na thread da tela), para medir
         current = new java.lang.ref.WeakReference<>(this);
