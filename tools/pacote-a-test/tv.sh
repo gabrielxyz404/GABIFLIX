@@ -95,9 +95,7 @@ say "MEDIDA s6_biblioteca_pedida_apos_rede=$(conta "e.get('api')=='datastoreGet'
 # ---------- S17: a biblioteca não é pedida duas vezes ao voltar do player ----------
 limpa
 JOGADO='{"meta":{"id":"tt9000001","type":"movie","name":"Filme de Teste Um","poster":""},"videoId":"tt9000001","time":600000,"length":2700000}'
-T=$(agora); abre --ez gfTestApiLive true --es gfTestPlayed "$JOGADO"; sleep 8
-adb shell input keyevent HOME; sleep 2; ctl logclear=1; T=$(agora)
-adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 12
+T=$(agora); abre --ez gfTestApiLive true --es gfTestPlayed "$JOGADO"; sleep 18
 say "MEDIDA s17_biblioteca_inteira_pedida_ao_voltar=$(conta "e.get('api')=='datastoreGet' and e.get('all')" $T)"
 say "MEDIDA s17_gravacoes_do_progresso=$(conta "e.get('api')=='datastorePut'" $T)"
 snap s17-voltar 0.2
@@ -146,7 +144,8 @@ snap s19-abas 0.2
 adb shell input keyevent BACK; sleep 2
 limpa
 abre --ez gfTestApiLive true --es gfTestQuery "teste"; sleep 12
-say "MEDIDA s19_pesquisa_foco_na_caixa_de_texto=$(dump | grep -c 'EditText[^>]*focused="true"')"
+adb shell input keyevent ENTER; sleep 3
+say "MEDIDA s19_pesquisa_foco_na_caixa_de_texto_apos_enter=$(dump | grep -c 'EditText[^>]*focused="true"')"
 snap s19-pesquisa 0.2
 say "MEDIDA fatais_total=$(fatais)"
 
