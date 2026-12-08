@@ -77,19 +77,32 @@ final class TvFicha {
     private static final Pattern A51 = Pattern.compile("(?<![0-9.])[57][. ]1(?![0-9])|atmos|truehd|dd\\+?[ ._-]?[57][. ]1|ddp[ ._-]?[57][. ]1|e-?ac-?3", Pattern.CASE_INSENSITIVE);
 
     /** etiquetas de qualidade da ficha, na ordem "4K", "HDR", "5.1", só as que alguma das fontes já carregadas tem (nada vem escrito à mão) */
-    static List<String> badges(List<Stremio.Source> sources) {
-        boolean k4 = false, hdr = false, a51 = false;
+    static List<String> badges(List<Stremio.Source> sources) { return badges(sources, k -> 0); }
+
+    /**
+     * Com a memória do leitor: "4K" só se alguma fonte é 4K de verdade; se as que dizem 4K são todas ampliadas ("UpScaled", "AI Upscale"...), "4K (ampliado)";
+     * uma que o leitor já mediu como "não é 4K" não conta. O HDR dessas também não conta. {@code measured}: chave da fonte -> altura medida (0 = nunca).
+     */
+    static List<String> badges(List<Stremio.Source> sources, java.util.function.ToIntFunction<String> measured) {
+        boolean k4 = false, k4up = false, hdr = false, a51 = false;
         if (sources != null) for (Stremio.Source s : sources) {
             if (s == null) continue;
             String name = s.name == null ? "" : s.name, title = s.title == null ? "" : s.title;
             String all = name + " " + title;
-            if (!k4 && Q4K.matcher(all).find()) k4 = true;
-            if (!hdr && !SourceHdr.detect(name, title).isEmpty()) hdr = true;
+            boolean fake = false;
+            if (Q4K.matcher(all).find()) {
+                int mh = 0;
+                try { String key = io.github.gabrielxyz404.gabiflix.SourceRes.key("", title, 0); mh = key.isEmpty() ? 0 : measured.applyAsInt(key); } catch (Throwable ignored) {}
+                if (mh > 0 && mh < 2000) fake = true;
+                else if (io.github.gabrielxyz404.gabiflix.SourceRes.upscaled(name, title)) { fake = true; k4up = true; }
+                else k4 = true;
+            }
+            if (!hdr && !fake && !SourceHdr.detect(name, title).isEmpty()) hdr = true;
             if (!a51 && A51.matcher(all).find()) a51 = true;
             if (k4 && hdr && a51) break;
         }
         List<String> out = new ArrayList<>();
-        if (k4) out.add("4K");
+        if (k4) out.add("4K"); else if (k4up) out.add("4K (ampliado)");
         if (hdr) out.add("HDR");
         if (a51) out.add("5.1");
         return out;

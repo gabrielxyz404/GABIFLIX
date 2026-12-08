@@ -55,7 +55,7 @@
             b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-who">' + (svc ? '<span class="fp-fs-svc is-' + (it.service === 'RD' || it.service === 'TB' ? it.service.toLowerCase() : 'other') + '">' + esc(svc) + '</span>' : '') +
                 '<span class="fp-fs-addon">' + esc(it.addon || 'Fonte') + '</span></span><span class="fp-fs-state">' + esc(state) + '</span></span>' +
                 '<span class="fp-fs-kind">' + esc(kind) + '</span><span class="fp-fs-meta">' + esc(meta) + '</span>';
-            b.setAttribute('aria-label', [svc, it.addon, F.groupOf(it.qRank), state.replace('⚡ ', ''), kind, meta].filter(Boolean).join(', '));
+            b.setAttribute('aria-label', [svc, it.addon, F.groupOf(it.gRank), state.replace('⚡ ', ''), kind, meta].filter(Boolean).join(', '));
             b.addEventListener('click', function () { o.onPick(it.st); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
             if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
             return b;

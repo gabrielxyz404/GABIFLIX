@@ -52,6 +52,7 @@ STUB = "package io.github.gabrielxyz404.gabiflix.tv;\nfinal class Stremio { stat
 tmp = tempfile.mkdtemp(); pk = os.path.join(tmp, "src/io/github/gabrielxyz404/gabiflix/tv"); os.makedirs(pk)
 open(os.path.join(pk, "Harness.java"), "w").write(HARNESS); open(os.path.join(pk, "Stremio.java"), "w").write(STUB)
 srcs = [os.path.join(pk, "Harness.java"), os.path.join(pk, "Stremio.java")] + [os.path.join(tv, f) for f in ("SourceItem.java", "SourceHdr.java", "SourceLangs.java")]
+srcs.append(os.path.join(tv, "..", "SourceRes.java"))   # a regra do "4K ampliado" (sem Android)
 subprocess.run(["javac", "-encoding", "UTF-8", "-d", os.path.join(tmp, "out")] + srcs, check=True)
 lines = []
 for id_, n, t in inputs.STREAMS: lines.append("\t".join(["S", id_, b64(n), b64(t)]))

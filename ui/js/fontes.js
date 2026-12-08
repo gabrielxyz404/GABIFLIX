@@ -46,7 +46,7 @@
         name = name.replace(UPACC, '\u00b7'); title = title.replace(UPACC, '\u00b7');
         var all = name + '\n' + title;
         var it = { st: st, addon: txt(st && st.addon && st.addon.name).trim(), service: '', cached: false, quality: '', qRank: 0, sizeGb: 0, pt: false,
-            hdrFmt: '', audio: '', subsPt: false, type: '' };
+            hdrFmt: '', audio: '', subsPt: false, type: '', upscaled: false, not4k: false, measuredH: 0, key: '', gRank: 0, qEff: 0 };
         // serviço de debrid e se já está pronto
         var flag = null, m;
         if ((m = SVC_BRACKET.exec(all))) { it.service = m[1].toUpperCase(); flag = m[2]; }
@@ -97,7 +97,23 @@
         }
         it.type = ty;
         it.hdrFmt = FP.sources.hdr({ name: rawName, description: rawTitle });   // as mesmas regras de SourceHdr.java
+        // 4K de verdade, ampliado, ou já medido pelo leitor como "não é 4K" (mesmas regras de SourceRes.java)
+        if (it.qRank === 4) {
+            var R = FP.sources.res;
+            it.key = R.streamKey(st);
+            it.measuredH = R.measured(it.key);
+            it.not4k = it.measuredH > 0 && it.measuredH < 2000;
+            it.upscaled = !it.not4k && R.upscaled(rawName, rawTitle, st && st.behaviorHints && st.behaviorHints.filename);
+        }
+        applyTier(it);
         return it;
+    }
+    /** onde a fonte fica: gRank = fila (4, 3.5 "4K (ampliado)", 3, 2, 0) e qEff = qualidade para ordenar; "não é 4K" desce para a qualidade medida */
+    function applyTier(it) {
+        var q = it.qRank;
+        if (it.not4k) q = it.measuredH >= 1000 ? 3 : it.measuredH >= 700 ? 2 : 1;
+        it.qEff = it.upscaled ? 3.5 : q;
+        it.gRank = it.upscaled ? 3.5 : groupRank(q);
     }
 
     // ---------- texto do cartão ----------
@@ -108,7 +124,8 @@
     /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
     function kindLine(it) {
         var p = [];
-        if (it.hdrFmt) p.push(it.hdrFmt); else if (it.qRank === 4) p.push('SDR');
+        if (it.not4k) p.push('não é 4K');
+        if (it.hdrFmt) p.push(it.hdrFmt); else if (it.qRank === 4 && !it.not4k) p.push('SDR');
         if (it.audio) p.push(it.audio);
         if (it.subsPt) p.push('legendas PT');
         return p.length ? join(p) : 'Sem detalhes';
@@ -134,7 +151,7 @@
 
     // ---------- grupos e a melhor fonte ----------
     /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
-    function groupOf(q) { return q >= 4 ? '4K' : q === 3 ? '1080p' : q === 2 ? '720p' : 'Outras'; }
+    function groupOf(q) { return q === 3.5 ? '4K (ampliado)' : q >= 4 ? '4K' : q === 3 ? '1080p' : q === 2 ? '720p' : 'Outras'; }
     function groupRank(q) { return q >= 2 ? q : 0; }
     function hdrRank(it) {
         var h = it.hdrFmt;
@@ -155,14 +172,15 @@
     function sizeTier(it) {
         if (!(it.sizeGb > 0)) return 0;
         if (it.sizeGb > 40) return 2;
-        var min = it.qRank >= 4 ? 6 : it.qRank === 3 ? 1.5 : it.qRank === 2 ? 0.6 : 0;
+        var q = it.not4k ? Math.floor(it.qEff) : it.qRank;
+        var min = q >= 4 ? 6 : q === 3 ? 1.5 : q === 2 ? 0.6 : 0;
         return it.sizeGb < min ? 1 : 0;
     }
     function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
     /** positivo se a é melhor que b: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
     function compareBest(a, b) {
         if (a.cached !== b.cached) return a.cached ? 1 : -1;
-        if (a.qRank !== b.qRank) return cmp(a.qRank, b.qRank);
+        if (a.qEff !== b.qEff) return cmp(a.qEff, b.qEff);
         var ta = sizeTier(a), tb = sizeTier(b);
         if (ta !== tb) return cmp(tb, ta);
         if (hdrRank(a) !== hdrRank(b)) return cmp(hdrRank(a), hdrRank(b));
@@ -179,8 +197,8 @@
     /** fontes (já interpretadas) nos grupos 4K, 1080p, 720p, Outras (vazios não aparecem); cada grupo da melhor para a pior, empate mantém a ordem de chegada */
     function groups(items) {
         var out = [];
-        [4, 3, 2, 0].forEach(function (r) {
-            var l = items.filter(function (it) { return groupRank(it.qRank) === r; });
+        [4, 3.5, 3, 2, 0].forEach(function (r) {
+            var l = items.filter(function (it) { return it.gRank === r; });
             if (!l.length) return;
             out.push({ rank: r, label: groupOf(r), items: l.slice().sort(function (x, y) { return compareBest(y, x); }) });
         });
@@ -189,6 +207,6 @@
     /** só as fontes que tocam: link direto http(s) (torrents sem Real-Debrid/TorBox não tocam) ou página externa que a app abre fora */
     function usable(st) { return !!st && (/^https?:\/\//i.test(st.url || '') || !!st.externalUrl); }
 
-    FP.fontes = { parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
+    FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
         hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, best: best, groups: groups, usable: usable };
 })(window);
