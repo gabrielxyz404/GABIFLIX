@@ -1,10 +1,11 @@
-// Mais Tarde: a lista de desejos da conta (filmes e séries guardados para ver depois). Linhas compactas com cartaz, título em português (do índice da Pesquisa), ano e tipo.
+// Mais Tarde: a lista de desejos da conta (filmes e séries guardados para ver depois). Grelha de cartazes (a mesma das páginas de serviço) com o título em português (do índice da Pesquisa) e o tipo.
 // Filtros com contagem (Tudo, Filmes, Séries, Por ver, Vistos), três ordens, selecionar vários e remover. As ações não têm "⋮": pressão longa no telemóvel,
 // clique direito e botões ao passar o rato no Mac. Os vistos ficam na lista (escurecidos). "Novo episódio" vem de um pedido de ficha por série, no máximo um por dia.
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
 
+    var SHORT = { recent: 'Recentes', az: 'A–Z', year: 'Ano' };
     var SORTS = [['recent', 'Adicionados há pouco'], ['az', 'A–Z'], ['year', 'Ano (mais recentes)']];
     var TYPE_LABEL = { movie: 'Filme', series: 'Série' };
     var IC = {
@@ -120,7 +121,7 @@
         page.setAttribute('data-fp', 'mt');
         head.appendChild(chipsBox); head.appendChild(tools);
         var hintOn = coarse() && !lsGet('fp.mt.hint');
-        if (hintOn) head.appendChild(hint);
+        if (hintOn) body.appendChild(hint);   // fora do cabeçalho fixo: ao rolar, a dica não fica por cima das linhas
         body.appendChild(list); page.appendChild(head); page.appendChild(body);
         var bar = el('div', 'fp-mt-selbar'); bar.hidden = true; bar.setAttribute('data-fp', 'mt-selbar');
         var barCount = el('b', 'fp-mt-sel-n'), bSeen = el('button', 'fp-mt-pill'), bDel = el('button', 'fp-mt-pill is-danger');
@@ -149,7 +150,7 @@
 
         // ---- barra de ferramentas ----
         var sortBtn = el('button', 'fp-mt-tool fp-mt-sortbtn'); sortBtn.type = 'button'; sortBtn.setAttribute('data-fp', 'mt-sort'); sortBtn.setAttribute('aria-haspopup', 'listbox');
-        var sortVal = el('b', null, ''); sortBtn.appendChild(ico('sort', 16)); sortBtn.appendChild(el('span', 'fp-mt-tool-l', 'Ordenar:')); sortBtn.appendChild(sortVal); sortBtn.appendChild(ico('down', 14, 2.4));
+        var sortVal = el('b', null, ''); sortBtn.setAttribute('aria-label', 'Ordenar'); sortBtn.appendChild(ico('sort', 16)); sortBtn.appendChild(el('span', 'fp-mt-tool-l', 'Ordenar:')); sortBtn.appendChild(sortVal); sortBtn.appendChild(ico('down', 14, 2.4));
         var selBtn = el('button', 'fp-mt-tool is-r'), allBtn = el('button', 'fp-mt-tool is-r');
         selBtn.type = allBtn.type = 'button'; selBtn.setAttribute('data-fp', 'mt-select'); allBtn.setAttribute('data-fp', 'mt-select-all');
         tools.appendChild(sortBtn); tools.appendChild(el('span', 'fp-mt-sp')); tools.appendChild(allBtn); tools.appendChild(selBtn);
@@ -276,15 +277,14 @@
         function fillRow(r, it, sig) {
             var d = info(it), nw = hasNew(it), picked = selecting && sel[it._id];
             r._sig = sig; r.className = 'fp-mt-row' + (picked ? ' is-picked' : '') + (selecting ? ' is-sel' : '') + (r.classList.contains('is-leaving') ? ' is-leaving' : '');
-            r.replaceChildren();
+            r.setAttribute('data-year', d.year || ''); r.replaceChildren();
             var ck = el('span', 'fp-mt-ck' + (picked ? ' is-on' : '')); ck.setAttribute('aria-hidden', 'true'); if (picked) ck.appendChild(ico('check', 16, 3.2)); r.appendChild(ck);
             var a = el('a', 'fp-mt-link'); a.href = detailHref(it); a.draggable = false; if (selecting) { a.setAttribute('role', 'checkbox'); a.setAttribute('aria-checked', picked ? 'true' : 'false'); }
             var po = el('div', 'fp-mt-poster'); fillPoster(po, it); a.appendChild(po);
+            var ty = el('span', 'fp-mt-typ', TYPE_LABEL[it.type] || ''); po.appendChild(ty);
+            if (nw) { var nt = el('span', 'fp-mt-tag is-new', 'Novo ep.'); nt.setAttribute('data-fp', 'mt-tag-new'); po.appendChild(nt); }
             var tx = el('div', 'fp-mt-tx'); tx.appendChild(el('div', 'fp-mt-name', d.title));
-            var m = el('div', 'fp-mt-meta'); m.appendChild(el('span', 'fp-mt-mt', (d.year ? d.year + ' · ' : '') + (TYPE_LABEL[it.type] || '')));
-            if (nw) { var tn = el('span', 'fp-mt-tag is-new', 'Novo episódio'); tn.setAttribute('data-fp', 'mt-tag-new'); m.appendChild(tn); }
-            tx.appendChild(m); a.appendChild(tx); r.appendChild(a);
-            var go = el('span', 'fp-mt-go'); go.setAttribute('aria-hidden', 'true'); go.appendChild(ico('chev', 18, 2.2)); r.appendChild(go);
+            a.appendChild(tx); r.appendChild(a);
             var q = el('div', 'fp-mt-quick');
             var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
             var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = 'Remover do Mais Tarde'; qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
@@ -298,7 +298,7 @@
             var r = rowOf(e); if (!r) return;
             var it = itemOf(r); if (!it) return;
             var qb = e.target.closest('.fp-mt-qb');
-            if (qb) { e.preventDefault(); e.stopPropagation(); if (qb.getAttribute('data-act') === 'seen') doSeen([it._id]); else doRemove([it._id]); return; }
+            if (qb) { e.preventDefault(); e.stopPropagation(); var ac = qb.getAttribute('data-act'); if (ac === 'seen') doSeen([it._id]); else doRemove([it._id]); return; }
             if (Date.now() - lpAt < 800) { e.preventDefault(); return; }   // o dedo levantou-se depois da pressão longa
             if (selecting) { e.preventDefault(); if (sel[it._id]) delete sel[it._id]; else sel[it._id] = 1; paint(); }
         });
@@ -373,8 +373,8 @@
             if (selecting) { var lib = S.lib || {}; Object.keys(sel).forEach(function (id) { if (!lib[id] || lib[id].removed) delete sel[id]; }); }
             chipEls.all.n.textContent = c.all; chipEls.movie.n.textContent = c.movie; chipEls.series.n.textContent = c.series;
             [['all', !st.f], ['movie', st.f === 'movie'], ['series', st.f === 'series']].forEach(function (x) { chipEls[x[0]].b.classList.toggle('is-on', x[1]); chipEls[x[0]].b.setAttribute('aria-pressed', x[1] ? 'true' : 'false'); });
-            sortVal.textContent = SORTS.filter(function (s) { return s[0] === st.o; })[0][1];
-            selBtn.replaceChildren(ico(selecting ? 'close' : 'select', 16)); selBtn.appendChild(el('span', null, selecting ? 'Cancelar' : 'Selecionar')); allBtn.textContent = 'Todos'; allBtn.hidden = !selecting;
+            sortVal.textContent = SHORT[st.o];
+            selBtn.replaceChildren(ico(selecting ? 'close' : 'select', 16)); selBtn.appendChild(el('span', null, selecting ? 'Cancelar' : 'Selecionar')); selBtn.setAttribute('aria-label', selecting ? 'Cancelar seleção' : 'Selecionar'); allBtn.textContent = 'Todos'; allBtn.hidden = !selecting;
             head.classList.toggle('is-sel', selecting);
             var n = selIds().length; barCount.textContent = n ? plural(n, 'escolhido', 'escolhidos') : 'Escolhe títulos';
             bSeen.replaceChildren(ico('seen', 17, 2.2)); bSeen.appendChild(el('span', null, 'Visto')); bSeen.disabled = bDel.disabled = !n;
@@ -385,15 +385,19 @@
             if (!vis.length) { list.replaceChildren(); rows = Object.create(null); showEmpty('filter'); return; }
             showEmpty(null);
             var sk = list.querySelector('.is-sk'); if (sk) { list.replaceChildren(); rows = Object.create(null); }
-            var want = Object.create(null), prev = null;
-            vis.forEach(function (it) {
-                var id = it._id, r = rows[id], sig = sigOf(it); want[id] = 1;
-                if (!r) { r = rows[id] = el('div'); r._id = id; r.setAttribute('data-fp', 'mt-row'); r.setAttribute('data-id', id); fillRow(r, it, sig); }
-                else if (r._sig !== sig) fillRow(r, it, sig);
-                var ref = prev ? prev.nextSibling : list.firstChild;
-                if (r !== ref) list.insertBefore(r, ref);
-                prev = r;
-            });
+            var want = Object.create(null);
+            function place(box, items) {
+                var prev = null;
+                items.forEach(function (it) {
+                    var id = it._id, r = rows[id], sig = sigOf(it); want[id] = 1;
+                    if (!r) { r = rows[id] = el('div'); r._id = id; r.setAttribute('data-fp', 'mt-row'); r.setAttribute('data-id', id); fillRow(r, it, sig); }
+                    else if (r._sig !== sig) fillRow(r, it, sig);
+                    var ref = prev ? prev.nextSibling : box.firstChild;
+                    if (r !== ref) box.insertBefore(r, ref);
+                    prev = r;
+                });
+            }
+            place(list, vis);
             Object.keys(rows).forEach(function (id) { if (!want[id]) { rows[id].remove(); delete rows[id]; } });
             if (firstPaint) { firstPaint = false; refreshNew(all, paint, function () { return alive; }); }
         }
