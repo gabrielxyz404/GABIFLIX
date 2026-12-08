@@ -6,6 +6,10 @@
     GENRES['Talk-Show'] = 'Talk-show'; GENRES['Game-Show'] = 'Concursos';
     var seasonPick = {};
 
+    // há onde retomar? (a ficha do telemóvel e a do Mac usam a mesma regra)
+    function resumable(st, isSeries, vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
+    // identificador do trailer no YouTube (ou nada)
+    function trailerId(meta) { var tr = (meta.trailerStreams || [])[0]; return tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source; }
     function epLabel(v) { return v && v.season != null && v.episode != null ? 'T' + v.season + ':E' + v.episode : ''; }
     function fmtRuntime(r) {
         var m = r && String(r).match(/(\d+)\s*min/);
@@ -411,15 +415,14 @@
             });
             // ver / continuar (mesmo fluxo de sempre) -> videoId e o que a ação "Fonte" abre
             var st = lib && lib.state, label = 'Ver', rem = '', pct = -1, videoId = id, vobj = null, target = null, ws = null, plain = '';
-            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
             if (!isSeries || epView) {
                 videoId = epView ? epView.id : id; vobj = epView;
                 ws = !FP.hasNative() && !epView ? loadStreams(id) : null;
-                if (resumable(videoId)) { label = 'Continuar'; pct = Math.min(100, st.timeOffset / st.duration * 100); }
+                if (resumable(st, isSeries, videoId)) { label = 'Continuar'; pct = Math.min(100, st.timeOffset / st.duration * 100); }
                 if (ws && !ws.list.length) plain = ws.done ? 'Nenhuma fonte encontrada' : 'A procurar fontes…';
             } else {
                 var eps = seriesEpisodes(meta), t = targetEpisode(eps, lib); target = t.v; videoId = t.v ? t.v.id : id; vobj = t.v;
-                if (t.v) { var rs = resumable(t.v.id); label = rs ? 'Continuar' : 'Ver'; rem = '· ' + epLabel(t.v); if (rs) pct = Math.min(100, st.timeOffset / st.duration * 100); }
+                if (t.v) { var rs = resumable(st, isSeries, t.v.id); label = rs ? 'Continuar' : 'Ver'; rem = '· ' + epLabel(t.v); if (rs) pct = Math.min(100, st.timeOffset / st.duration * 100); }
             }
             wideVid = videoId;   // as fontes deste vídeo, ao chegarem, voltam a desenhar (etiquetas)
             // linha de meta: ano · duração, IMDb, classificação etária, 4K/HDR e PT (só o que se sabe; nada de marcadores)
@@ -452,7 +455,7 @@
                 };
             });
             // quatro ações redondas: ligadas às funções de sempre
-            var tr = (meta.trailerStreams || [])[0], yt = tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source;
+            var yt = trailerId(meta);
             var canSeen = !isSeries || !!epView, seen = canSeen && watchedNow(meta, isSeries, epView), noSrc = isSeries && !epView && !target;
             phSet('acts', [inLib, yt || '', canSeen ? seen : 'x', videoId, noSrc, label].join('|'), function () {
                 ph.acts.replaceChildren();
@@ -654,16 +657,15 @@
             // botão principal: o mesmo fluxo da ficha de sempre (abre a janela de fontes; no navegador toca a melhor fonte)
             var play = el('button', 'fp-d-play fp-dm-play'); play.type = 'button'; play.setAttribute('data-fp', 'play');
             var st = lib && lib.state, videoId = id, vobj = null, target = null, label = 'Ver', rem = '', pct = -1, ws = null, plain = '';
-            function resumable(vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
             if (!isSeries || epView) {
                 videoId = epView ? epView.id : id; vobj = epView;
                 ws = !FP.hasNative() && !epView ? loadStreams(id) : null;
-                if (resumable(videoId)) { label = 'Continuar'; rem = '· faltam ' + fmtLeft(st.duration - st.timeOffset); pct = Math.min(100, st.timeOffset / st.duration * 100); }
+                if (resumable(st, isSeries, videoId)) { label = 'Continuar'; rem = '· faltam ' + fmtLeft(st.duration - st.timeOffset); pct = Math.min(100, st.timeOffset / st.duration * 100); }
                 if (ws && !ws.list.length) plain = ws.done ? 'Nenhuma fonte encontrada' : 'A procurar fontes…';
                 if (ws) { play.disabled = !ws.list.length; play.addEventListener('click', function () { if (ws.list.length) pick(S.ordered(ws.list)[0], id); }); }
             } else {
                 var eps = seriesEpisodes(meta), t = targetEpisode(eps, lib); target = t.v; videoId = t.v ? t.v.id : id; vobj = t.v;
-                if (t.v) { var rs = resumable(t.v.id); label = rs ? 'Continuar' : 'Ver'; rem = '· ' + epLabel(t.v) + (rs ? ' · faltam ' + fmtLeft(st.duration - st.timeOffset) : ''); if (rs) pct = Math.min(100, st.timeOffset / st.duration * 100); }
+                if (t.v) { var rs = resumable(st, isSeries, t.v.id); label = rs ? 'Continuar' : 'Ver'; rem = '· ' + epLabel(t.v) + (rs ? ' · faltam ' + fmtLeft(st.duration - st.timeOffset) : ''); if (rs) pct = Math.min(100, st.timeOffset / st.duration * 100); }
                 play.disabled = !t.v;
             }
             wideVid = videoId;
@@ -687,7 +689,7 @@
             c.appendChild(play);
             var acts = el('div', 'fp-d-actions fp-dm-actions'), inLib = FP.store.inLibrary(id);
             acts.appendChild(action(inLib ? 'check' : 'plus', inLib ? 'Na lista' : 'Mais Tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later'));
-            var tr = (meta.trailerStreams || [])[0], yt = tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source;
+            var yt = trailerId(meta);
             if (yt) acts.appendChild(action('film', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
             if (!isSeries || epView) {
                 var seen = watchedNow(meta, isSeries, epView);

@@ -17,15 +17,18 @@
   <div>
     <div style="font-size:40px;font-weight:900">FramePlay</div>
     <div>A transferir a aplicação…</div>
-    <a id="dl" href="https://github.com/gabrielxyz404/GABIFLIX/releases/download/tv/FramePlay.apk" autofocus>Transferir FramePlay</a>
+    <a id="dl" href="https://github.com/gabrielxyz404/GABIFLIX/releases/download/tv/FramePlay-armeabi-v7a.apk" autofocus>Transferir FramePlay</a>
     <small>Se não começar sozinho, carrega em OK no botão acima.</small>
+    <small>Se a instalação falhar, <a id="full" href="https://github.com/gabrielxyz404/GABIFLIX/releases/download/tv/FramePlay.apk" style="margin:0;padding:6px 14px;font-size:17px">transferir a versão completa</a>.</small>
   </div>
 <script>
   // o nome do repositório é o 1.º trecho do endereço desta página: funciona antes e depois de renomear o repositório
   var repo = location.pathname.split('/')[1];
   if (repo) {
-    var u = 'https://github.com/gabrielxyz404/' + repo + '/releases/download/tv/FramePlay.apk';
+    var b = 'https://github.com/gabrielxyz404/' + repo + '/releases/download/tv/';
+    var u = b + 'FramePlay-armeabi-v7a.apk';
     document.getElementById('dl').href = u;
+    document.getElementById('full').href = b + 'FramePlay.apk';
     setTimeout(function () { location.href = u; }, 2000);
   } else {
     setTimeout(function () { location.href = document.getElementById('dl').href; }, 2000);

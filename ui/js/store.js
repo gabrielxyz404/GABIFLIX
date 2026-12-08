@@ -161,46 +161,6 @@
     // "Remover" do Continuar a ver: a linha do tempo volta ao início
     S.rewind = function (id) { var it = S.item(id); if (!it) return Promise.resolve(); it.state.timeOffset = 0; return put(it); };
 
-    // ---------- página Mais Tarde (as mesmas regras de listar e ordenar da app atual) ----------
-    var TYPES_FIXED = ['movie', 'series', 'channel', 'tv'];
-    function inList(it) { return !it.removed; }   // temp tem sempre removed=true: só aparece no Continuar a ver
-    function ts(v) { var t = v ? Date.parse(v) : NaN; return isNaN(t) ? -Infinity : t; }
-    function watchedItem(it) { return !!(it.state && it.state.timesWatched > 0); }
-    // tipos presentes na lista: movie, series, channel, tv, os desconhecidos por ordem alfabética e other no fim
-    S.libraryTypes = function () {
-        var seen = {};
-        Object.keys(S.lib || {}).forEach(function (k) { var it = S.lib[k]; if (inList(it) && it.type) seen[it.type] = 1; });
-        var out = TYPES_FIXED.filter(function (t) { return seen[t]; });
-        Object.keys(seen).filter(function (t) { return TYPES_FIXED.indexOf(t) < 0 && t !== 'other'; }).sort().forEach(function (t) { out.push(t); });
-        if (seen.other) out.push('other');
-        return out;
-    };
-    S.libraryList = function (type, sort) {
-        var arr = Object.keys(S.lib || {}).map(function (k) { return S.lib[k]; }).filter(function (it) { return inList(it) && (!type || it.type === type); });
-        function lw(it) { return ts(it.state && it.state.lastWatched); }
-        function nm(it) { return String(it.name || '').toLowerCase(); }
-        var cmp = {
-            lastwatched: function (a, b) { return lw(b) - lw(a) || 0; },
-            name: function (a, b) { return nm(a) < nm(b) ? -1 : nm(a) > nm(b) ? 1 : 0; },
-            namereverse: function (a, b) { return nm(a) < nm(b) ? 1 : nm(a) > nm(b) ? -1 : 0; },
-            timeswatched: function (a, b) { return ((b.state && b.state.timesWatched) || 0) - ((a.state && a.state.timesWatched) || 0); },
-            watched: function (a, b) { return (watchedItem(b) - watchedItem(a)) || (lw(b) - lw(a)) || 0; },
-            notwatched: function (a, b) { return (watchedItem(a) - watchedItem(b)) || (lw(a) - lw(b)) || 0; }
-        }[sort] || null;
-        if (!cmp) cmp = function (a, b) { return lw(b) - lw(a) || 0; };
-        return arr.map(function (it, i) { return [it, i]; }).sort(function (x, y) { var r = cmp(x[0], y[0]); return r === 0 || r !== r ? x[1] - y[1] : r; }).map(function (x) { return x[0]; });
-    };
-    S.isWatched = watchedItem;
-    // ações do menu de cada item (iguais às da app atual: Fechar zera o tempo, Marcar visto soma uma vez e zera o tempo, Remover tira da lista)
-    S.libMarkWatched = function (id, on) {
-        var it = S.item(id); if (!it) return Promise.resolve();
-        var st = it.state = it.state || {};
-        if (on) { st.lastWatched = iso(); st.timeOffset = 0; st.timesWatched = (st.timesWatched || 0) + 1; }
-        else { st.timesWatched = 0; st.flaggedWatched = 0; }
-        return put(it);
-    };
-    S.libRemove = function (id) { var it = S.item(id); if (!it) return Promise.resolve(); it.removed = true; it.temp = false; return put(it); };
-
     // ---------- fonte escolhida: o Continuar a ver abre direto no player ----------
     S.rememberSource = function (videoId, stream) {
         if (!videoId || !stream || !stream.url) return;
@@ -403,7 +363,6 @@
             return vp.then(function (videos) { return S.applyProgress(it, meta, videos, videoId, time, length, ended, iso(), FP.today()); }).then(function () { return put(it); });
         });
     };
-    S._nextEpisodeId = nextEpisodeId;
 })(window);
 
 // ---------- Mais Tarde: ações sobre vários títulos de uma vez (uma só gravação na conta) ----------
@@ -439,13 +398,5 @@
     };
     S.libRestoreMany = function (snaps) {
         return many(Object.keys(snaps), function (it) { var o = snaps[it._id]; it.state = o.st; it.removed = o.removed; it.temp = o.temp; });
-    };
-    // marcar como visto (filme: contador; série: marca de vista) ou como por ver
-    S.libSetSeenMany = function (ids, on) {
-        return many(ids, function (it, now) {
-            var st = it.state = it.state || {};
-            if (on) { st.lastWatched = now; st.timeOffset = 0; st.timesWatched = Math.max(1, st.timesWatched || 0); st.flaggedWatched = 1; }
-            else { st.timesWatched = 0; st.flaggedWatched = 0; }
-        });
     };
 })(window);

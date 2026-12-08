@@ -1,4 +1,4 @@
-// Página não encontrada (qualquer endereço que a app não conhece). Intro, metadetails e Continuar a ver tratam-se no router.
+// Página não encontrada (qualquer endereço que a app não conhece).
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;

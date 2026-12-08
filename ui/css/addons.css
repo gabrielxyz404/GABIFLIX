@@ -195,19 +195,12 @@
 .fp-md-btn-label { max-height: 55.44px; font-size: 15.4px; font-weight: 700; text-align: center; overflow: hidden; cursor: pointer; }
 .fp-md-btn.cancel { opacity: .3; }
 .fp-md-btn.cancel:hover { opacity: 1; }
-.fp-md-btn.green { background: rgb(220,38,38); }
-.fp-md-btn.green:hover { background: transparent; outline: 2px solid rgb(220,38,38); outline-offset: -2px; }
-.fp-md-btn.uninstall { background: rgba(255,255,255,.05); }
 .fp-md-btn:focus-visible { outline: 2px solid rgba(255,255,255,.9); outline-offset: -2px; }
 .fp-md-btn.disabled { opacity: .5; pointer-events: none; }
-.fp-ad-filtbody .fp-lib-select { height: 42px; margin: 0 0 14px; flex: none; }
-.fp-ad-filtbody .fp-lib-select:last-child { margin: 0; }
 @media (max-width: 640px) {
     .fp-md-box { width: 90%; max-width: 90%; padding: 0 21px; }
     .fp-md-btns { flex-direction: column; gap: 14px; height: auto; }
     .fp-md-btn { flex: 1 1 auto; width: 100%; margin: 0 14px 0 0; }
     .fp-md-btn:last-child { margin-right: 0; }
 }
-.fp-md .fp-lib-dd { top: 42px; }
-.fp-md-filt .fp-md-box, .fp-md-filt .fp-md-content { overflow: visible; }
 .fp-md-box:focus, .fp-md-box:focus-visible { outline: none; }

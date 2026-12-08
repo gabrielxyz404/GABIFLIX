@@ -5,7 +5,7 @@ Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como 
 ## Como abre
 - A raiz do site (`index.html`) é só um desvio: leva a `ui/` com os mesmos parâmetros e o mesmo `#/...`, e a sessão que já existe (lê a que a app antiga guardou em `profile`, sem novo login). As apps instaladas que ainda abrem a raiz continuam a funcionar.
 - Já não há interruptor `?ui=off`, Calendário (`#/calendar`) nem leitor da web (`#/player`): a reprodução é a das apps (Android, TV, Mac).
-- Rotas: `#/continuewatching` vai para o Início (sem entrada visível); `#/intro` é o login da UI nova (com sessão vai para `#/`); `#/metadetails/...` abre a ficha; `#/discover…` (página que já não existe) vai para a Pesquisa; `?addon=<endereço>` abre o formulário dos Addons com o endereço preenchido; qualquer outro endereço mostra "Página não encontrada!".
+- Rotas: `?addon=<endereço>` abre o formulário dos Addons com o endereço preenchido; os endereços antigos (`#/continuewatching`, `#/intro`, `#/metadetails/...`, `#/discover...`) mostram o Início; qualquer outro endereço mostra "Página não encontrada!".
 - Testes: Android `--es gfTestWeb "http://10.0.2.2:8099/index.html?fpt=http://10.0.2.2:8097"`; Mac `--gf-test-url`.
 
 - Ecrãs da UI nova: Início, ficha, Pesquisar, Mais Tarde, Definições (conta, zoom da interface e, na app Android, o Teste de legendas), Addons, login/intro e Página não encontrada.
