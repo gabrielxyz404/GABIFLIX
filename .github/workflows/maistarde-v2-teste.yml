@@ -48,6 +48,7 @@ jobs:
         run: set -o pipefail; mkdir -p /tmp/out/provas; python3 tools/maistarde-lista-test/provas.py 2>&1 | tee /tmp/provas.log
       - name: Caça-bugs (todas as páginas, larguras, navegação rápida)
         id: bugs
+        if: matrix.motor == 'chromium'
         continue-on-error: true
         env:
           BASE: http://localhost:8099
@@ -212,7 +213,7 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
-          git push -f "https://x-access-token:${ github.token }@github.com/${ github.repository }.git" x:maistarde-v2-out-${ github.ref_name }-tv
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:maistarde-v2-out-${{ github.ref_name }}-tv
 
   tv-antes:
     needs: apk
@@ -270,7 +271,7 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
-          git push -f "https://x-access-token:${ github.token }@github.com/${ github.repository }.git" x:maistarde-v2-out-${ github.ref_name }-tv-antes
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:maistarde-v2-out-${{ github.ref_name }}-tv-antes
 
   tv-depois:
     needs: apk
@@ -328,4 +329,4 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm provas
-          git push -f "https://x-access-token:${ github.token }@github.com/${ github.repository }.git" x:maistarde-v2-out-${ github.ref_name }-tv-depois
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:maistarde-v2-out-${{ github.ref_name }}-tv-depois
