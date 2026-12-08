@@ -84,7 +84,7 @@ final class PlayerFlow {
         } catch (Throwable ignored) {}
         triedIds.add(EpisodeFlow.identity(cur));
         triedUrls.add(cur.url);
-        try { String m = in.getStringExtra("gfFlowMinLenMs"); if (m != null) minLenMs = Long.parseLong(m); } catch (Throwable ignored) {}   // só nos testes
+        if (BuildConfig.GF_BENCH) try { String m = in.getStringExtra("gfFlowMinLenMs"); if (m != null) minLenMs = Long.parseLong(m); } catch (Throwable ignored) {}   // só nos testes
 
         card = new NextUpCard(a, tv);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);

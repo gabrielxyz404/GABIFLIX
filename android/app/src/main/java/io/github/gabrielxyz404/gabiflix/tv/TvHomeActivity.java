@@ -33,7 +33,7 @@ public class TvHomeActivity extends TvBase {
     private static final int BG = 0xFF07070A;
     private static final int N = Services.ALL.size();
 
-    private RecyclerView list;
+    RecyclerView list;   // pacote: TvTestHooks
     private ImageView heroImg;
     private TextView heroTag, heroTitle, heroText;
     private LinearLayout heroTagRow;
@@ -57,18 +57,6 @@ public class TvHomeActivity extends TvBase {
             list.postDelayed(this, ROTATE_MS);
         }
     };
-
-    /** só nos testes: a biblioteca de mentira pedida em gfTestLib ({"tt123": {"type":..,"name":..,"state":{..}}}); sem ela, vazia */
-    private static java.util.Map<String, org.json.JSONObject> testLibrary(String json) {
-        java.util.Map<String, org.json.JSONObject> m = new java.util.concurrent.ConcurrentHashMap<>();
-        if (json == null) return m;
-        try {
-            org.json.JSONObject o = new org.json.JSONObject(json);
-            java.util.Iterator<String> k = o.keys();
-            while (k.hasNext()) { String id = k.next(); org.json.JSONObject it = o.getJSONObject(id); it.put("_id", id); m.put(id, it); }
-        } catch (Exception ignored) {}
-        return m;
-    }
 
     /** o título em destaque de um serviço */
     private static final class Feature { String title = "", text = "", image = "", info = ""; }
@@ -139,16 +127,7 @@ public class TvHomeActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
-        io.github.gabrielxyz404.gabiflix.Site.useTestBase(getIntent().getStringExtra("gfTestSite")); // só nos testes: o site da branch
-        // só nos testes: os dois endereços do site (novo,antigo) a testar, em vez dos do GitHub Pages
-        String testHosts = getIntent().getStringExtra("gfTestSiteHosts");
-        if (testHosts != null && testHosts.contains(",")) io.github.gabrielxyz404.gabiflix.Site.useTestHosts(testHosts.split(",")[0], testHosts.split(",")[1]);
-        if (getIntent().getStringExtra("gfTestApi") != null) {   // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
-            Conta.useTestApi(getIntent().getStringExtra("gfTestApi"));
-            if (getIntent().getBooleanExtra("gfTestApiLive", false)) Conta.testLogin(getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
-            else Conta.fakeLibrary(getApplicationContext(), testLibrary(getIntent().getStringExtra("gfTestLib")));
-            Conta.testShiftHours(getIntent().getIntExtra("gfTestHourShift", 0));
-        }
+        TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
         LinearLayout root = new LinearLayout(this);
@@ -323,7 +302,7 @@ public class TvHomeActivity extends TvBase {
         // no arranque seguinte. Aqui só se apaga o ficheiro antigo da TV, que ficava à espera de ser mostrado.
         String crash = takeCrash(this);
         if (crash != null) android.util.Log.w("GFCRASH", "o app tinha fechado com um erro (enviado pelo CrashReporter): " + crash.split("\n")[0]);
-        testPlay(getIntent());
+        TvTestHooks.play(this, getIntent());
     }
 
     private void prefetchSoon() { list.postDelayed(this::prefetch, 1500); }
@@ -448,169 +427,10 @@ public class TvHomeActivity extends TvBase {
         list.postDelayed(heroImageTask, now ? 0 : 150);
     }
 
-    /** só para os testes automáticos: abre um vídeo direto no player */
-    private void testPlay(Intent i) {
-        // só nos testes (com a API de teste): como se o player tivesse fechado a meio de um vídeo: o próximo onResume entrega o progresso à biblioteca
-        // {"meta": {id,type,name,poster}, "videoId": "...", "time": ms, "length": ms}
-        String played = i != null ? i.getStringExtra("gfTestPlayed") : null;
-        if (played != null && Conta.testApi()) {
-            try {
-                JSONObject p = new JSONObject(played);
-                String vid = p.getString("videoId");
-                getSharedPreferences("gf-tv-play", MODE_PRIVATE).edit().putString("meta", p.getJSONObject("meta").toString()).putString("videoId", vid).putString("url", "http://x/e1").commit();
-                getSharedPreferences("gf-last-session", MODE_PRIVATE).edit().putLong("time", p.getLong("time")).putLong("length", p.getLong("length")).putBoolean("ended", false)
-                        .putString("url", "http://x/e1").putString("videoId", vid).commit();
-            } catch (Exception e) { android.util.Log.e("GFTest", "gfTestPlayed: " + e); }
-            return;
-        }
-        if (i != null && i.getBooleanExtra("gfTestPicker", false)) {
-            java.util.List<Conta.Source> l = new java.util.ArrayList<>();
-            String[][] f = {
-                    {"Torrentio", "[RD+] Torrentio\n1080p", "Filme.2024.1080p.WEB-DL.DUAL.mkv\n👤 120 💾 2.4 GB ⚙️ TPB"},
-                    {"Torrentio", "[TB+] Torrentio\n4k", "Filme.2024.2160p.HDR.mkv\n👤 80 💾 14.2 GB ⚙️ RARBG"},
-                    {"Torrentio", "[RD download] Torrentio\n720p", "Filme.2024.720p.mkv\n👤 5 💾 900 MB"},
-                    {"Torrentio", "[TB+] Torrentio\n1080p", "Filme.2024.1080p.Dublado.PT-BR.mkv\n💾 3.1 GB"},
-                    {"TorrentsDB", "[RD+] TorrentsDB 1080p", "Filme 2024 1080p BluRay\n💾 8.7 GB"},
-                    {"TorrentsDB", "[TB⚡] TorrentsDB 720p", "Filme 2024 720p\n💾 1.2 GB"}};
-            if (i.getBooleanExtra("gfTest4k", false)) f = new String[][]{   // só nos testes do 4K de verdade: nativo, ampliado, um que o leitor vai medir e 1080p
-                    {"Torrentio", "[RD+] Torrentio\n4k DV | HDR", "Oppenheimer.2023.2160p.WEB-DL.DV.HDR10.DDP5.1.Atmos.x265-GRP\n👤 80 💾 18.4 GB ⚙️ RARBG"},
-                    {"Torrentio", "[RD+] Torrentio\n4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1 Atmos\n👤 12 💾 18.4 GB ⚙️ YTS"},
-                    {"Torrentio", "[TB+] Torrentio\n4k", "Filme.2024.NaoE4K.2160p.WEB-DL.x265-GRP.mkv\n👤 30 💾 7.5 GB ⚙️ TPB"},
-                    {"Torrentio", "[RD+] Torrentio\n1080p", "Filme.2024.1080p.WEB-DL.mkv\n👤 120 💾 2.4 GB ⚙️ TPB"}};
-            for (String[] x : f) { Conta.Source s = new Conta.Source(); s.addon = x[0]; s.name = x[1]; s.title = x[2]; s.url = "http://x/" + l.size(); l.add(s); }
-            SourcePicker p = new SourcePicker(this, "Filme de teste", src -> {});
-            p.show();
-            if (i.getBooleanExtra("gfTestPickerLate", false)) {
-                // só para os testes: os addons respondem um a um. O 1º traz as fontes que o teste vai percorrer com o controle; os outros chegam
-                // 5 s e 9 s depois (como um addon lento) e a seleção do teste NÃO pode ser mexida por eles.
-                java.util.List<Conta.Source> first = new java.util.ArrayList<>();
-                for (Conta.Source s : l) if ("Torrentio".equals(s.addon)) first.add(s);
-                java.util.List<Conta.Source> second = new java.util.ArrayList<>(first);
-                java.util.List<Conta.Source> third = new java.util.ArrayList<>(first);
-                for (Conta.Source s : l) if ("TorrentsDB".equals(s.addon)) { second.add(s); third.add(s); }
-                Conta.Source extra = new Conta.Source(); extra.addon = "Outro"; extra.name = "[RD+] Outro 1080p"; extra.title = "Filme 2024 1080p\n💾 1 GB"; extra.url = "http://x/9";
-                third.add(extra);
-                list.postDelayed(() -> p.update(first, false), 500);
-                list.postDelayed(() -> p.update(second, false), 5000);
-                list.postDelayed(() -> p.update(third, true), 9000);
-                return;
-            }
-            list.postDelayed(() -> p.update(l, true), 500);
-            return;
-        }
-        if (i != null && i.getBooleanExtra("gfTestContinue", false)) {
-            Net.async(() -> {
-                java.util.Map<String, org.json.JSONObject> m = new java.util.LinkedHashMap<>();
-                int n = 0;
-                for (String id : Conta.ids("netflix")) {
-                    org.json.JSONObject meta = null;
-                    String type = "movie";
-                    for (String t : new String[]{"movie", "series"}) {
-                        try { meta = Conta.meta(t, id); type = t; break; } catch (Exception ignored) {}
-                    }
-                    if (meta == null) continue;
-                    org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 900000L).put("duration", 2700000L)
-                            .put("lastWatched", "2026-10-26T20:00:0" + n + ".000Z").put("video_id", org.json.JSONObject.NULL);
-                    m.put(id, new org.json.JSONObject().put("_id", id).put("type", type).put("name", meta.optString("name"))
-                            .put("poster", meta.optString("poster", "")).put("state", st));
-                    if (++n >= 3) break;
-                }
-                return m;
-            }, (m, e) -> {
-                if (m != null) Conta.fakeLibrary(getApplicationContext(), m);
-                startActivity(new Intent(this, TvCatalogActivity.class).putExtra("service", "netflix"));
-            });
-            return;
-        }
-        if (i != null && i.getBooleanExtra("gfTestHomeContinue", false)) {
-            // só para os testes: histórico de mentira com 3 títulos da Netflix a meio, mostrado na Início
-            Net.async(() -> {
-                java.util.Map<String, org.json.JSONObject> m = new java.util.LinkedHashMap<>();
-                int n = 0;
-                for (String id : Conta.ids("netflix")) {
-                    org.json.JSONObject meta = null;
-                    String type = "movie";
-                    for (String t : new String[]{"movie", "series"}) {
-                        try { meta = Conta.meta(t, id); type = t; break; } catch (Exception ignored) {}
-                    }
-                    if (meta == null) continue;
-                    org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 900000L).put("duration", 2700000L)
-                            .put("lastWatched", "2026-10-26T20:00:0" + n + ".000Z").put("video_id", type.equals("series") ? id + ":2:5" : org.json.JSONObject.NULL);
-                    m.put(id, new org.json.JSONObject().put("_id", id).put("type", type).put("name", meta.optString("name"))
-                            .put("poster", meta.optString("poster", "")).put("state", st));
-                    if (++n >= 3) break;
-                }
-                return m;
-            }, (m, e) -> {
-                if (m != null) Conta.fakeLibrary(getApplicationContext(), m);
-                loadContinue();
-            });
-            return;
-        }
-        if (i != null && i.getStringExtra("gfTestQuery") != null) { // só para os testes: abre a pesquisa já com este texto
-            startActivity(new Intent(this, TvSearchActivity.class).putExtra("gfTestQuery", i.getStringExtra("gfTestQuery")));
-            return;
-        }
-        if (i != null && i.getBooleanExtra("gfTestLibrary", false)) {
-            startActivity(new Intent(this, TvSearchActivity.class).putExtra("library", true));
-            return;
-        }
-        // só nos testes: o player acabou o episódio 1 de uma série (como se tivesse passado sozinho para o 2): o progresso é entregue à biblioteca (de mentira)
-        // e a página da série tem de oferecer o episódio 2 (e a série continuar no Continuar a ver)
-        if (i != null && i.getStringExtra("gfTestEpisodeEnd") != null) {
-            try {
-                String sid = i.getStringExtra("gfTestEpisodeEnd");   // por exemplo tt0903747
-                org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 600000L).put("duration", 2700000L).put("lastWatched", "2026-11-28T20:00:00.000Z")
-                        .put("video_id", sid + ":1:1").put("timeWatched", 0).put("overallTimeWatched", 0).put("timesWatched", 0).put("flaggedWatched", 0).put("watched", org.json.JSONObject.NULL);
-                org.json.JSONObject item = new org.json.JSONObject().put("_id", sid).put("type", "series").put("name", "Série de teste").put("poster", "")
-                        .put("removed", false).put("temp", false).put("state", st);
-                java.util.Map<String, org.json.JSONObject> m = new java.util.concurrent.ConcurrentHashMap<>();
-                m.put(sid, item);
-                Conta.fakeLibrary(getApplicationContext(), m);
-                org.json.JSONObject meta = new org.json.JSONObject().put("id", sid).put("type", "series").put("name", "Série de teste");
-                org.json.JSONArray vids = new org.json.JSONArray();
-                for (int e = 1; e <= 3; e++) vids.put(new org.json.JSONObject().put("id", sid + ":1:" + e).put("season", 1).put("episode", e).put("name", "Episódio " + e));
-                meta.put("videos", vids);
-                getSharedPreferences("gf-tv-play", MODE_PRIVATE).edit().putString("meta", meta.toString()).putString("videoId", sid + ":1:1").putString("url", "http://x/e1").apply();
-                getSharedPreferences("gf-chain", MODE_PRIVATE).edit().putString("list", new org.json.JSONArray().put(new org.json.JSONObject()
-                        .put("videoId", sid + ":1:1").put("time", 2700000L).put("length", 2700000L).put("ended", true).put("url", "http://x/e1")).toString()).apply();
-                startActivity(new Intent(this, TvDetailActivity.class).putExtra("meta", meta.toString()));
-            } catch (Exception e) { android.util.Log.e("GFTest", "gfTestEpisodeEnd: " + e); }
-            return;
-        }
-        String testMeta = i != null ? i.getStringExtra("gfTestMeta") : null;
-        if (testMeta != null) {
-            Intent d = new Intent(this, TvDetailActivity.class);
-            d.putExtra("meta", testMeta);
-            if (i.getStringExtra("gfTestService") != null) d.putExtra("service", i.getStringExtra("gfTestService")); // só nos testes: de que serviço se "veio"
-            startActivity(d);
-            return;
-        }
-        String url = i != null ? i.getStringExtra("gfTestUrl") : null;
-        if (url == null) return;
-        String testSubs = i.getStringExtra("gfTestSubs"); // só para os testes: abre o player direto com legendas conhecidas (separadas por vírgula)
-        if (testSubs != null) {
-            String testRefs = i.getStringExtra("gfTestRefs"); // só para os testes: referências de tempo conhecidas (links, separados por vírgula)
-            Intent pi = new Intent(this, io.github.gabrielxyz404.gabiflix.PlayerActivity.class).putExtra("url", url).putExtra("subs", testSubs.split(","));
-            if (testRefs != null) pi.putExtra("gfTestRefs", testRefs.split(","));
-            if (i.getExtras() != null) for (String k : i.getExtras().keySet()) if (k.startsWith("gf") && !k.startsWith("gfTest")) pi.putExtra(k, String.valueOf(i.getExtras().get(k))); // só para os testes da sincronização pelo áudio
-            // só nos testes do próximo episódio: o player aberto como a TV o abre (tipo, código do vídeo e título)
-            if (i.getStringExtra("gfTestId") != null) pi.putExtra("type", i.getStringExtra("gfTestType")).putExtra("id", i.getStringExtra("gfTestId")).putExtra("title", i.getStringExtra("gfTestTitle"));
-            startActivity(pi);
-            return;
-        }
-        try {
-            org.json.JSONObject meta = new org.json.JSONObject().put("id", "tt1254207").put("type", "movie").put("name", "Big Buck Bunny");
-            Conta.Source src = new Conta.Source();
-            src.url = url;
-            play(meta, "tt1254207", src);
-        } catch (Exception ignored) {}
-    }
-
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        testPlay(intent);
+        TvTestHooks.play(this, intent);
     }
 
     // ---------- Continuar a ver ----------
@@ -620,7 +440,7 @@ public class TvHomeActivity extends TvBase {
      * o servidor falha um instante) a fila que está no ecrã fica como está (antes uma falha era tratada como "lista vazia" e a fila desaparecia sem aviso) e o
      * pedido repete-se sozinho, ao fim de 2, 5 e 15 s e quando a rede volta.
      */
-    private void loadContinue() {
+    void loadContinue() {
         if (!Conta.loggedIn(this)) { contRetry.ok(); showContinue(null); return; }
         Context c = getApplicationContext();
         Net.async(() -> Conta.continueWatching(c), (l, e) -> {
