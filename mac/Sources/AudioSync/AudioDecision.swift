@@ -45,8 +45,12 @@ struct AudioDecision {
             o.pieces = sg
             o.scale = sg[0].scale
             o.offsetMs = sg[0].offsetMs
-            o.note += " por partes: aplico \(sg.count) trechos (janelas fortes por trecho " + r.pieceStrong.map { String($0) }.joined(separator: "/") + ", corte incerto em \(r.pieceSpanMs / 1000) s)"
-                + (r.behindDropped > 0 ? " [\(r.behindDropped) atrás da posição sem prova]" : "") + " " + segString(sg)
+            let strongTxt: String = r.pieceStrong.map { String($0) }.joined(separator: "/")
+            let behindTxt: String = r.behindDropped > 0 ? " [\(r.behindDropped) atrás da posição sem prova]" : ""
+            var piecesNote: String = " por partes: aplico \(sg.count) trechos (janelas fortes por trecho " + strongTxt
+            piecesNote += ", corte incerto em \(r.pieceSpanMs / 1000) s)" + behindTxt
+            piecesNote += " " + segString(sg)
+            o.note += piecesNote
             return o
         }
         if !r.accepted {
