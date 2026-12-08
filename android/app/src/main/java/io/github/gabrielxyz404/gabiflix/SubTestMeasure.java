@@ -24,6 +24,10 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
+import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
+import io.github.gabrielxyz404.gabiflix.audiosync.PtVariant;
+
 /**
  * As medições reais do teste de legendas (o motor e o resumo estão em SubTestEngine/SubTestReport). Sem tocar vídeo: catálogos do app, fontes dos addons da
  * conta (preferência RD/TB como o player), moviehash por Range (128 KB), pesquisa e escolha da legenda, e o acerto pelo áudio só com janelas HTTP Range
@@ -266,6 +270,10 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         return out;
     }
 
+    /** os endereços das OUTRAS legendas PT de cada título (só em memória: nunca vão para o relatório nem para o disco); índice do título -> endereços + etiquetas de idioma */
+    private final java.util.Map<Integer, List<String[]>> otherSubs = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int MAX_OTHERS = 6;
+
     // ---------------------------------------------------------------- fase leve
     @Override public SubTestEngine.Row light(SubTestEngine.Title t, int idx, SubTestEngine.Ctl ctl) throws Exception {
         long t0 = System.currentTimeMillis();
@@ -304,6 +312,10 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             bytes.addAndGet(sub.length);
             String text = SubtitleText.decode(sub);
             Files.write(new File(dir, idx + ".srt").toPath(), text.getBytes(StandardCharsets.UTF_8));
+            ArrayList<String[]> oth = new ArrayList<>();
+            for (int i = 1; i < ho.sr.pt.size() && oth.size() < MAX_OTHERS; i++) oth.add(new String[]{ho.sr.pt.get(i).url, ho.sr.pt.get(i).lang == null ? "" : ho.sr.pt.get(i).lang});
+            if (!oth.isEmpty()) otherSubs.put(idx, oth);
+            r.subTriedOf = ho.sr.pt.size();
             r.subOrigin = f.hashMatch ? "hash" : "titulo";
             r.light = "ok";
             return r;
@@ -375,9 +387,14 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             core.winProgress = (w, n) -> ctl.step = "áudio janela " + w + "/" + n;
             core.prepare(tok);
             AudioSyncCore.Outcome o;
-            try { o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, null); }
+            ctl.step = "outras legendas PT";
+            final List<CandidateScan.Cand> others = loadOthers(r.idx, bytes);
+            ctl.step = "áudio janela 1/3";
+            try { o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others); }
             finally { done[0] = true; watch.interrupt(); }
             fill(r, o, false);
+            r.subVariant = "?";
+            for (CandidateScan.Cand c : others) if (c.id == r.subKept) r.subVariant = varName(c.variant);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
             r.audioBytes = bytes.get();
             core.winProgress = null;
@@ -445,7 +462,36 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         }
     }
 
+    /** descarrega (só para o teste, em memória) as outras legendas PT do título; falhas contam como "não havia" */
+    private List<CandidateScan.Cand> loadOthers(int idx, java.util.concurrent.atomic.AtomicLong bytes) {
+        ArrayList<CandidateScan.Cand> out = new ArrayList<>();
+        List<String[]> l = otherSubs.get(idx);
+        if (l == null) return out;
+        for (int i = 0; i < l.size(); i++) {
+            try {
+                byte[] b = HttpFetch.get(l.get(i)[0], 8000, 12000, 20000);
+                if (b == null || b.length < 200) continue;
+                bytes.addAndGet(b.length);
+                String tx = SubtitleText.decode(b);
+                Cue[] cues = Cue.parseSrt(tx);
+                if (cues.length < 20) continue;
+                out.add(new CandidateScan.Cand(i + 1, cues, PtVariant.detect(l.get(i)[1], tx), i + 1));
+            } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
+    private static String varName(int v) { return v == PtVariant.PT ? "PT" : v == PtVariant.BR ? "BR" : "?"; }
+
     private static void fill(SubTestEngine.Row r, AudioSyncCore.Outcome o, boolean old) {
+        r.capParts = o.st.capParts;
+        if (o.near != null) { r.cutRounds = o.near.cutRounds; r.tailWins = o.near.tail; }
+        r.suspect = o.estErrMs > 0 && o.kind == AudioSyncCore.Outcome.FIX && o.flow != null && o.flow.activeDec != null && o.flow.activeDec.suspect;
+        if (o.flow != null) {
+            r.subTried = o.flow.tried; r.confirmWins = o.flow.confirmWins; r.demoted = o.flow.demoted;
+            r.flowNote = SubTestReport.clean(o.flow.note);
+            r.subKept = o.flow.altId >= 0 ? o.flow.altId : 0;
+        }
         r.audio = kindName(o.kind);
         r.offsetMs = o.kind == AudioSyncCore.Outcome.FIX ? o.offsetMs : 0;
         r.scale = o.scale;

@@ -12,9 +12,15 @@ public final class Result {
     public double scale = 1.0, offsetMs = 0.0;
     /** deslocamento estimado antes da banda morta (só diagnóstico/avaliação) */
     public double rawOffsetMs;
+    /** o deslocamento que as janelas mediram (antes do refino por inícios de fala): o modelo contra o qual uma janela extra confirma (AudioAligner.checkModel) */
+    public double fitOffsetMs;
     /** evidência por janela: janelas com fala, as que concordam com o modelo dentro de 150 ms e o maior desvio (ms) */
     public int winsValid, winsAgree;
     public double winMaxDev;
+    /** por janela com fala: o desvio ao modelo final (busca de +-150 ms) e se a janela é forte (confiável sozinha); aceite pela maioria robusta (as outras janelas ficam fora): trimmed */
+    public double[] winDev;
+    public boolean[] winStrong;
+    public boolean trimmed;
     /** a escala é uma razão de fps conhecida (a resposta confiável: escalas livres exigem evidência bem maior) */
     public boolean scaleKnown;
     /** 0..1: confiança composta (só informativa; a decisão está em accepted) */

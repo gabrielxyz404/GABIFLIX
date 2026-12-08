@@ -288,15 +288,20 @@ final class AudioCap {
      * {@link AudioCapEngine#NCFG}); só devolve "captura desligada" depois de todas terem caído.
      * @param audioTrackId faixa de áudio a ouvir (a que está tocando no player); -1 = a que o arquivo marca como padrão
      */
-    Out capture(String url, long startMs, long durMs, File out, long timeoutMs, int audioTrackId) {
+    Out capture(String url, long startMs, long durMs, File out, long timeoutMs, int audioTrackId) { return capture(url, startMs, durMs, out, timeoutMs, audioTrackId, -1); }
+
+    /** preferCfg >= 0: tenta primeiro esta configuração de captura (1 = alternativa por software) se ela ainda não derrubou o processo neste aparelho; -1 = a normal */
+    Out capture(String url, long startMs, long durMs, File out, long timeoutMs, int audioTrackId, int preferCfg) {
         appCtx = ctx;
         loadPrefs(ctx);
         Out r = new Out();
         if (cancelled || stallCancelled) { r.end = "cancelado"; return r; }
         long t0 = System.nanoTime();
+        int prefer = preferCfg;
         while (true) {
             if (capDisabled) { r.end = "captura desligada: o processo de captura caiu com todas as " + AudioCapEngine.NCFG + " configurações"; r.wallS = (System.nanoTime() - t0) / 1e9; return r; }
-            int cfg = nextCfg();
+            int cfg = prefer >= 0 && prefer < AudioCapEngine.NCFG && (capBad & (1 << prefer)) == 0 ? prefer : nextCfg();
+            prefer = -1;
             if (cfg < 0) { capDisabled = true; continue; }
             r = captureOnce(cfg, url, startMs, durMs, out, timeoutMs, audioTrackId);
             if (!r.crashed) {

@@ -10,6 +10,7 @@ import io.github.gabrielxyz404.gabiflix.audiosync.AudioSyncSession;
 import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
 import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
 import io.github.gabrielxyz404.gabiflix.audiosync.Decision;
+import io.github.gabrielxyz404.gabiflix.audiosync.NearFlow;
 import io.github.gabrielxyz404.gabiflix.audiosync.Segment;
 import io.github.gabrielxyz404.gabiflix.audiosync.DspVad;
 import io.github.gabrielxyz404.gabiflix.audiosync.Recheck;
@@ -54,6 +55,8 @@ final class AudioSyncCore {
         int windows;
         long captureWallMs, vadMs, vadCpuMs, solveMs, solveCpuMs, totalCpuMs, totalWallMs;
         long estBytes, realBytes;
+        /** capturas a mais para completar janelas que vieram curtas (CaptureFill) */
+        int capParts;
         long pssStartKb, pssEndKb, javaUsedStartKb, javaUsedEndKb;
         String summary() {
             return String.format(Locale.ROOT, "vad=%s janelas=%d captura=%d ms vad=%d ms (cpu %d) solve=%d ms (cpu %d) cpu_thread=%d ms total=%d ms leitura_estimada=%d MB leitura_real=%s pss=%d->%d MB java=%d->%d MB",
@@ -81,6 +84,11 @@ final class AudioSyncCore {
         Segment[] pieces;
         /** outra legenda PT que o áudio confirmou quando a ativa foi recusada (ouvir uma vez, testar todas); null = nenhuma */
         Alt alt;
+        /** o que se fez depois da análise (v3): outras legendas testadas, janela extra de confirmação, troços; null = não correu (ver NearFlow.Out) */
+        NearFlow.Out flow;
+        AudioSyncSession.NearStats near;
+        /** erro estimado da correção final (ms) e se foi preciso confirmá-la (ver Decision) */
+        double estErrMs;
     }
 
     /** a melhor outra legenda confirmada pelas janelas já capturadas */
@@ -108,7 +116,7 @@ final class AudioSyncCore {
     }
 
     private synchronized void cachePut(Window w) {
-        if (wcache.size() >= 16) return;
+        if (wcache.size() >= 24) return;
         for (Window q : wcache) if (q.startMs == w.startMs && q.durationMs() == w.durationMs()) return;   // nunca duas vezes a mesma janela (contaria a evidência em dobro)
         wcache.add(w);
     }
@@ -480,7 +488,10 @@ final class AudioSyncCore {
 
     /** transforma o resultado do alinhador em decisão (a regra está em audiosync.Decision, a mesma da bancada): mexer só se aceito e se o atraso certo difere do atual por mais que a banda morta */
     static void fill(Outcome o, Result r, long nowMs, int currentDelay, AudioAligner.Params P) {
-        Decision d = Decision.of(r, nowMs, currentDelay, P);
+        applyDecision(o, Decision.of(r, nowMs, currentDelay, P));
+    }
+
+    static void applyDecision(Outcome o, Decision d) {
         o.note = d.note;
         o.msg = d.msg;
         o.kind = d.kind == Decision.FIX ? Outcome.FIX : d.kind == Decision.OK ? Outcome.OK : Outcome.REFUSED;
@@ -647,8 +658,24 @@ final class AudioSyncCore {
         while (gateClosed && !hardCancelled() && SystemClock.uptimeMillis() < dl) Thread.sleep(300);
     }
 
-    /** captura crua de uma janela (sem VAD): null = falhou/cancelado/sem tempo. Interrompida por engasgo, espera a porta abrir e repete a janela (até 3 vezes). */
+    /**
+     * captura crua de uma janela (sem VAD): null = falhou/cancelado/sem tempo. Interrompida por engasgo, espera a porta abrir e repete a janela (até 3 vezes).
+     * Se a captura acaba CEDO por um motivo anormal (o libVLC parou, erro, ligação cortada: "o áudio veio curto (10 s de 90 s)"), pede o RESTO a partir de onde parou
+     * e junta; se ainda ficar abaixo do mínimo útil, tenta a janela inteira com a configuração alternativa (ver CaptureFill).
+     */
     private short[] captureRaw(String url, long st, long ln, Outcome o, long dl) throws Exception {
+        CaptureFill.Fill f = CaptureFill.fill(st, ln, (s, l, cfg) -> capturePart(url, s, l, o, dl, cfg), MIN_PARTIAL, 3, () -> hardCancelled() || SystemClock.uptimeMillis() >= dl);
+        if (f.parts > 1 || f.pcm == null) log("janela de " + st / 1000 + " s: " + f.parts + (f.parts == 1 ? " captura" : " capturas") + " [" + f.trail + "]" + (f.pcm == null ? " -> não serviu: " + f.fail : f.complete ? " -> completa" : " -> cortada (serve)"));
+        if (f.pcm == null) {
+            if (!f.fail.equals("cancelado") && !hardCancel) lastCapFail = f.fail.startsWith("o áudio veio curto") ? f.fail + " [" + f.trail + "]" : f.fail;
+            return null;
+        }
+        o.st.capParts += f.parts - 1;
+        return f.pcm;
+    }
+
+    /** UMA captura (com a porta de engasgo): o PCM que veio e porquê acabou; null = cancelado / sem tempo */
+    private CaptureFill.Part capturePart(String url, long st, long ln, Outcome o, long dl, int cfg) throws Exception {
         File wav = new File(dir, "w" + st + ".wav");
         for (int tries = 0; tries < 4; tries++) {
             waitGate(dl);
@@ -657,27 +684,30 @@ final class AudioSyncCore {
             AudioCap c = capAt(0);
             long left = Math.max(10_000, Math.min(420_000, dl - SystemClock.uptimeMillis()));
             long t0 = System.nanoTime();
-            AudioCap.Out co = c.capture(url, st, ln, wav, left, audioTrackId);
+            AudioCap.Out co = c.capture(url, st, ln, wav, left, audioTrackId, cfg);
             synchronized (o.st) {
                 o.st.captureWallMs += (System.nanoTime() - t0) / 1_000_000;
                 if (co.bytes > 0) o.st.realBytes += co.bytes;
             }
             if (stallCut && !hardCancel) { log("captura de " + st / 1000 + " s interrompida por engasgo do filme: espera e repete"); continue; }
             if (hardCancel) return null;
-            if (!co.ok) { lastCapFail = co.end; log("captura falhou em " + st / 1000 + " s: " + co.end); return null; }
+            CaptureFill.Part p = new CaptureFill.Part();
+            p.end = co.end; p.wallS = co.wallS; p.bytes = co.bytes;
+            if (!co.ok) { log("captura falhou em " + st / 1000 + " s: " + co.end); p.failed = true; return p; }
             try {
                 short[] pcm = AudioCap.readWav(wav);
                 double pcmS = pcm.length / 16000.0, wantS = ln / 1000.0;
                 long excess = Math.round((pcmS - wantS) * 1000);
-                log(String.format(Locale.ROOT, "captura %d s +%d s: %.2f s de PCM em %.2f s (%s) excesso_ms=%d leitura=%s", st / 1000, ln / 1000, pcmS, co.wallS, co.end, excess, co.bytes > 0 ? (co.bytes >> 20) + " MB" : "?"));
-                if (pcm.length < 16000L * ln / 1000 * MIN_PARTIAL) { lastCapFail = "o áudio veio curto (" + pcm.length / 16000 + " s de " + ln / 1000 + " s)"; log("captura curta: " + lastCapFail); return null; }
+                log(String.format(Locale.ROOT, "captura %d s +%d s: %.2f s de PCM em %.2f s (%s) excesso_ms=%d leitura=%s%s", st / 1000, ln / 1000, pcmS, co.wallS, co.end, excess, co.bytes > 0 ? (co.bytes >> 20) + " MB" : "?", cfg >= 0 ? " cfg=" + cfg : ""));
                 if (excess > LEN_GUARD_MS && !"tempo esgotado".equals(co.end)) {
                     // guarda de comprimento: mais áudio do que o pedido. O excesso fica do lado do FIM (o corte de início do libVLC é o exato; ver docs/legendas-v2-paridade.md)
                     int keep = (int) (16L * ln);
                     log("guarda de comprimento: excesso de " + excess + " ms cortado do fim da janela");
                     pcm = java.util.Arrays.copyOf(pcm, keep);
                 }
-                return pcm;
+                p.pcm = pcm;
+                if (pcm.length < 16000L * ln / 1000 * 0.97) log("captura curta: " + pcm.length / 16000 + " s de " + ln / 1000 + " s (" + co.end + ")");
+                return p;
             } finally { wav.delete(); }
         }
         return null;
@@ -834,10 +864,34 @@ final class AudioSyncCore {
                     return o;
                 }
                 o.windows = used[0];
+                o.near = ns;
                 o.result = r;
                 o.cuts = r.cutsWarning;
-                fill(o, r, posMs, currentDelay, P);
-                if (o.kind == Outcome.REFUSED && others != null) { AudioCap c9 = cap; if (c9 != null && !hardCancel) c9.reset(); o.alt = scanOthers(others, durMs, posMs, P, o); }
+                if (others != null && !others.isEmpty()) { AudioCap c9 = cap; if (c9 != null && !hardCancel) c9.reset(); }
+                // o que se faz com o resultado (v3): recusada ou suspeita -> as outras legendas PT contra as janelas JÁ ouvidas; suspeita -> janela extra mais tarde no filme
+                final NearPipe pf = pipe;
+                final long tNow = System.nanoTime();
+                NearFlow.Out nf = NearFlow.finish(cues, r, durMs, posMs, currentDelay, P, cachedWindows(), others, WIN_MS, 3L * NEAR_GAP_MS + WIN_MS,
+                        (st, ln) -> {
+                            if (hardCancelled() || SystemClock.uptimeMillis() >= dl) return null;
+                            Window w = pf.get(st, ln);
+                            if (w != null) { synchronized (o.st) { o.st.windows++; } }
+                            return w;
+                        },
+                        () -> hardCancelled() || SystemClock.uptimeMillis() >= dl + 60_000);
+                o.flow = nf;
+                o.windows = cachedWindows();
+                applyDecision(o, nf.altId >= 0 ? nf.activeDec : nf.dec);
+                o.estErrMs = nf.dec.estErrMs;
+                if (nf.altId >= 0) {
+                    // a ativa fica recusada (ou rebaixada) e quem chama troca para a outra, já confirmada pelas janelas ouvidas
+                    Alt a = new Alt();
+                    a.id = nf.altId; a.dec = nf.dec; a.result = nf.result; a.tested = nf.tried; a.scanMs = nf.scanMs;
+                    o.alt = a;
+                    o.kind = Outcome.REFUSED;
+                }
+                if (!nf.note.isEmpty()) { o.note = o.note + " | " + nf.note; log(nf.note); }
+                if (nf.tried > 0) log("outras legendas: " + nf.tried + " de " + nf.triedOf + " testadas em " + nf.scanMs + " ms sobre " + cachedWindows().length + " janelas já ouvidas; escolhida=" + (nf.altId >= 0 ? "#" + nf.altId : "nenhuma"));
                 return o;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

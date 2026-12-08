@@ -155,6 +155,33 @@ public final class AudioAligner {
         public long bisectLenMs = 30_000;
         public double moreMinZ = 4.5;
         public int maxWindows = 9;
+        // ---- v3: precisão, confirmação, outras legendas, troços na análise "near"
+        /** erro estimado (maior desvio de uma janela com fala ao modelo aplicado) acima do qual uma correção ACEITE é suspeita: só vale com uma janela extra a confirmar, senão é recusada */
+        public double suspectErrMs = 300;
+        /** deslocamento grande (|offset| >= bigShiftMs) com menos de bigShiftMinWins janelas com fala: também suspeito (poucas janelas a concordar num deslocamento de segundos) */
+        public double bigShiftMs = 5000;
+        public int bigShiftMinWins = 3;
+        /** janela extra de confirmação: o modelo só se confirma se a janela (com fala, forte) cai a menos de confirmTolMs dele; busca de +-confirmRangeMs */
+        public double confirmTolMs = 300;
+        public int confirmRangeMs = 30_000;
+        public int confirmMaxWindows = 2;
+        /** janelas "tardias" (início a partir desta fração do filme) servem de confirmação sem nova captura */
+        public double lateFrac = 0.4;
+        /** verificação tardia na análise "near": com a etapa 1 aceite e nenhuma janela tardia, ouve uma janela mais tarde no filme e só a usa se CONTRADISSER o modelo */
+        public boolean tailCheck = true;
+        /** outras legendas PT: no máximo altMaxCands testadas e altMaxMs de tempo de CPU (a análise nunca pesa ao ponto de parar o leitor) */
+        public int altMaxCands = 8;
+        public long altMaxMs = 45_000;
+        /** análise "near": rodadas e janelas extras para provar os troços (cortes) em vez de recusar; só se aplica com a prova por trecho (pieceMinStrong...) */
+        public int nearCutRounds = 5;
+        public int nearCutExtraWins = 8;
+        /** maioria robusta: uma legenda de escala 1,0 em que a MAIORIA das janelas (>= trimMinFrac, >= trimMinAgree, de >= trimMinWins) concorda com o modelo a menos de trimAgreeMs
+         *  não é recusada só por algumas janelas fora (música, fala estrangeira, um desvio local): as que ficam fora são guardadas no erro estimado (a correção fica suspeita e só
+         *  passa com confirmação). Nunca com uma 2.ª maioria coerente (>= 2 janelas fora, a menos de trimAgreeMs umas das outras e a mais de trimGroupMs do modelo: é um corte) nem com
+         *  mais de trimStrongOutFrac das janelas FORTES contra o modelo. false = regra de antes (recusa). */
+        public boolean trim = true;
+        public double trimAgreeMs = 150, trimMinFrac = 0.6, trimStrongOutFrac = 0.25, trimGroupMs = 1000;
+        public int trimMinAgree = 4, trimMinWins = 5, trimMinStrongAgree = 3;
     }
 
     // ------------------------------------------------------------------ estruturas
@@ -631,6 +658,7 @@ public final class AudioAligner {
         if (!P.legacy) driftCheck(R, cues, windows, ps, fine, mediaDurationMs, P);
         finalEvidence(windows, ps, fine, R, P);
         decide(R, P);
+        R.fitOffsetMs = R.offsetMs;   // o modelo que as janelas mediram (antes do refino por inícios de fala): é contra ele que se confirma com uma janela extra
         try {
             if (!R.driftScale) analyzeCuts(R, cues, windows, ps, bl, use, nu, P, mediaDurationMs, fine);
         } catch (RuntimeException e) {
@@ -1033,6 +1061,8 @@ public final class AudioAligner {
                 if (m && s) tp++; else if (m) fp++; else if (s) fn++;
             }
         }
+        R.winDev = Arrays.copyOf(devs, nd);
+        R.winStrong = Arrays.copyOf(strong, nd);
         R.winConsensus = consensus(devs, zs, nd, P);
         R.driftAgree = driftAgree(devs, strong, nd, P);
         R.winsFit = driftFitCount(devs, strong, nd, P);
@@ -1102,6 +1132,34 @@ public final class AudioAligner {
      * Início de fala: para cada fala da legenda (cue que começa depois de um intervalo de >= onsetGapMs sem legenda) mede onde o VAD vê a fala começar perto do
      * início corrigido da cue (+-1 s, 1.º início de fala depois de >= 250 ms de silêncio mais perto). Devolve {n, mediana (ms; >0 = a fala começa DEPOIS da cue), MAD}.
      */
+    /** veredito da janela extra de confirmação */
+    public static final int CHECK_CONFIRM = 0, CHECK_CONTRADICT = 1, CHECK_UNSURE = 2;
+
+    /** o que UMA janela nova diz de um modelo (escala, deslocamento): veredito, desvio (ms; > 0 = a fala vem depois do modelo), NCC e z */
+    public static final class ModelCheck {
+        public int verdict = CHECK_UNSURE;
+        public double devMs, ncc, z;
+        public boolean speech, strong;
+    }
+
+    /**
+     * Confere um modelo contra UMA janela que não entrou no ajuste (a janela extra que confirma uma correção suspeita). CONFIRMA se a janela tem fala, é forte (NCC e pico
+     * próprios, como as janelas confiáveis) e o melhor atraso (busca de +-confirmRangeMs) cai a menos de confirmTolMs do modelo; CONTRADIZ se é forte e o atraso cai
+     * mais longe; senão (sem fala, pico fraco) fica INCERTA e não prova nada. fitOffsetMs = Result.fitOffsetMs (o modelo antes do refino por inícios de fala).
+     */
+    public static ModelCheck checkModel(Cue[] cues, Window w, double scale, double fitOffsetMs, Params P) {
+        ModelCheck c = new ModelCheck();
+        float[] fine = fineMask(cues, P.trimCues);
+        float[] p = smooth(w.p, P.smoothMs);
+        Fine f = fineWindow(p, w.startMs, fine, scale, fitOffsetMs, P.confirmRangeMs / 10);
+        c.devMs = f.bestDelta; c.ncc = f.ncc; c.z = f.z;
+        c.speech = f.speechFrac >= P.minSpeechFrac;
+        c.strong = c.speech && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ);
+        if (!c.strong) c.verdict = CHECK_UNSURE;
+        else c.verdict = Math.abs(c.devMs) <= P.confirmTolMs ? CHECK_CONFIRM : CHECK_CONTRADICT;
+        return c;
+    }
+
     /** a confirmação por 1 janela (legenda do hash, já sincronizada) só vale se aceita, sem correção E com NCC alto (um pico fraco numa só janela engana) */
     public static boolean confirmOk(Result r, Params P) {
         return r != null && r.accepted && r.inSync && r.nccMean >= P.confirmMinNcc;
@@ -1245,6 +1303,32 @@ public final class AudioAligner {
         return maxd <= tol && sigma <= P.gateSigmaMs;
     }
 
+    /**
+     * Maioria robusta (ver Params.trim): a legenda é de escala 1,0 e as janelas com fala estão, na sua maioria, a menos de trimAgreeMs do modelo final; as que ficam fora são
+     * pontuais (não formam uma 2.ª maioria coerente = um corte) e as FORTES contra o modelo são poucas. As janelas fora continuam no erro estimado (winMaxDev).
+     */
+    static boolean trimMajority(Result R, Params P) {
+        if (!P.trim || P.legacy || R.driftScale || Math.abs(R.scale - 1.0) > 1e-9 || R.winDev == null) return false;
+        int n = R.winDev.length;
+        if (n < P.trimMinWins || R.shiftContra) return false;
+        int agree = 0, strongAgree = 0, strongOut = 0, strongTotal = 0, out = 0;
+        double[] od = new double[n];
+        for (int i = 0; i < n; i++) {
+            boolean a = Math.abs(R.winDev[i]) <= P.trimAgreeMs;
+            if (R.winStrong[i]) strongTotal++;
+            if (a) { agree++; if (R.winStrong[i]) strongAgree++; }
+            else { od[out++] = R.winDev[i]; if (R.winStrong[i]) strongOut++; }
+        }
+        if (agree < P.trimMinAgree || agree < P.trimMinFrac * n || strongAgree < P.trimMinStrongAgree) return false;
+        if (strongOut > Math.max(1, (int) Math.floor(P.trimStrongOutFrac * n))) return false;
+        // 2.ª maioria coerente entre as que ficam fora: duas ou mais, perto umas das outras e longe do modelo = outro trecho (corte): deixa para o ajuste por partes
+        for (int i = 0; i < out; i++) {
+            if (Math.abs(od[i]) < P.trimGroupMs) continue;
+            for (int j = i + 1; j < out; j++) if (Math.abs(od[j]) >= P.trimGroupMs && Math.abs(od[i] - od[j]) <= P.trimAgreeMs) return false;
+        }
+        return true;
+    }
+
     private static void decide(Result R, Params P) {
         double agreeFrac = R.blocksValid > 0 ? R.blocksAgree / (double) R.blocksValid : 0;
         boolean ok = R.z >= P.minZ && agreeFrac >= P.minAgreeFrac && R.nccMean >= P.minNcc && R.margin >= P.minMargin && R.f1 >= P.minF1;
@@ -1258,7 +1342,6 @@ public final class AudioAligner {
         // escala 1,0 aceita, mas as janelas confiáveis não ficam numa reta de atraso constante (resíduo acima de driftSafeResMs): é um ajuste inseguro (a legenda
         // tem uma deriva pequena que o deslocamento único não cobre): recusa em vez de aplicar uma legenda ~0,5 s fora
         boolean unsafeRes = !P.legacy && !R.driftScale && Math.abs(R.scale - 1.0) < 1e-9 && R.driftConfident >= 3 && R.unitResMs > P.driftSafeResMs;
-        if (unsafeRes) ok = false;
         // escala de fps (ou 1,001) sem ao menos 2 janelas com fala para conferir o modelo: nada contradiz nem confirma o ajuste, recusa
         // invariantes duros: o ajuste não pode contradizer as janelas por mais de shiftContraMs, nem ter direção oposta à inclinação medida
         boolean dirBad = !P.legacy && Math.abs(R.scale - 1.0) > 1e-9 && R.driftConfident >= 3 && Math.abs(R.driftSlope) >= P.dirSlopeMin
@@ -1271,6 +1354,10 @@ public final class AudioAligner {
         boolean linePass = !P.legacy && !R.driftScale && Math.abs(R.scale - 1.0) < 1e-9 && R.driftConfident >= 4 && R.unitResMs <= 100;
         boolean gateDev = P.gateWinDevMs > 0 && R.winsValid >= 2
                 && (P.legacy ? R.winMaxDev > P.gateWinDevMs : R.driftScale ? (!R.driftAgree || (R.winMaxDev > P.driftGateDevMs && R.unitResMs < P.driftRelaxRatio * Math.max(R.driftResMs, P.driftResFloorMs))) : !R.winConsensus && !linePass);
+        // maioria robusta (v3): as duas portas "moles" (janelas fora de uma reta, janelas que discordam) não recusam uma legenda que a MAIORIA das janelas confirma
+        boolean trimmed = false;
+        if (ok && (unsafeRes || gateDev) && trimMajority(R, P)) { trimmed = true; unsafeRes = false; gateDev = false; R.trimmed = true; }
+        if (unsafeRes) ok = false;
         boolean gateWin = P.gateMinWinsAgree > 0 && R.winsAgree < P.gateMinWinsAgree;
         if (gateDev || gateWin) ok = false;
         R.accepted = ok;

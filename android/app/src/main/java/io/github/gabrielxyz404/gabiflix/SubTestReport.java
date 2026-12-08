@@ -164,6 +164,7 @@ final class SubTestReport {
         b.append("Tempo ativo: ").append(secs(s.activeMs)).append(" · pausas: ").append(s.pauseCount).append("\n\n");
         int hTried = 0, hCalc = 0, hIdent = 0, hPt = 0, hNoM = 0;
         Map<String, Integer> hWhy = new LinkedHashMap<>();
+        int swapped = 0, triedAny = 0, confAny = 0, demAny = 0, contAny = 0;
         int withSub = 0, hash = 0, noSrc = 0, noSub = 0, fail = 0, aud = 0, ok = 0, fix = 0, ref = 0, err = 0, oldAgree = 0, oldN = 0;
         ArrayList<Double> times = new ArrayList<>(), errs = new ArrayList<>(), div = new ArrayList<>();
         for (SubTestEngine.Row r : s.rows) {
@@ -179,6 +180,11 @@ final class SubTestReport {
                 } else { String k = hashReason(r.hashErr); hWhy.put(k, hWhy.containsKey(k) ? hWhy.get(k) + 1 : 1); }
             }
             if (r.audioDone) {
+                if (r.subKept > 0) swapped++;
+                if (r.subTried > 0) triedAny++;
+                if (r.confirmWins > 0) confAny++;
+                if (r.demoted) demAny++;
+                if (r.capParts > 0) contAny++;
                 if ("OK".equals(r.audio)) { ok++; aud++; } else if ("FIX".equals(r.audio)) { fix++; aud++; } else if ("REFUSED".equals(r.audio)) { ref++; aud++; } else err++;
                 if (r.audioMs > 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) times.add((double) r.audioMs);
                 if (r.estErrMs >= 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) errs.add(r.estErrMs);
@@ -213,6 +219,8 @@ final class SubTestReport {
         b.append("  tempo até acertar: mediana ").append(secs(SubTestReport.median(times))).append(" · p90 ").append(secs(pct(times, 0.9))).append('\n');
         b.append("  erro estimado: mediana ").append(Double.isNaN(median(errs)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(errs)))
                 .append(" · p90 ").append(Double.isNaN(pct(errs, 0.9)) ? "–" : String.format(Locale.ROOT, "%.0f ms", pct(errs, 0.9))).append('\n');
+        b.append("  legendas: outra substituiu a ativa em ").append(swapped).append(" · testadas outras em ").append(triedAny).append(" · confirmação extra em ").append(confAny)
+                .append(" (rebaixadas a recusa: ").append(demAny).append(") · capturas continuadas: ").append(contAny).append('\n');
         if (oldN > 0) b.append("  motor antigo: concorda com o novo em ").append(oldAgree).append("/").append(oldN).append(" (divergência mediana ")
                 .append(Double.isNaN(median(div)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(div))).append(")\n");
         b.append('\n');
@@ -285,7 +293,11 @@ final class SubTestReport {
                 b.append(",\"audio\":\"").append(esc(r.audio)).append("\",\"deslocamento_ms\":").append(Math.round(r.offsetMs)).append(",\"escala\":").append(String.format(Locale.ROOT, "%.5f", r.scale))
                         .append(",\"z\":").append(String.format(Locale.ROOT, "%.1f", r.z)).append(",\"janelas\":").append(r.windows).append(",\"janelas_concordam\":").append(r.winsAgree).append(",\"janelas_validas\":").append(r.winsValid)
                         .append(",\"erro_estimado_ms\":").append(Math.round(r.estErrMs)).append(",\"audio_ms\":").append(r.audioMs).append(",\"audio_bytes\":").append(r.audioBytes)
-                        .append(",\"origem_resultado\":\"").append(esc(r.origem)).append("\"");
+                        .append(",\"origem_resultado\":\"").append(esc(r.origem)).append("\"")
+                        .append(",\"legendas_pt_total\":").append(r.subTriedOf).append(",\"legendas_testadas\":").append(r.subTried).append(",\"legenda_escolhida\":").append(r.subKept)
+                        .append(",\"variante\":\"").append(esc(r.subVariant)).append("\",\"janelas_confirmacao\":").append(r.confirmWins).append(",\"rondas_corte\":").append(r.cutRounds)
+                        .append(",\"janelas_fim\":").append(r.tailWins).append(",\"partes_captura\":").append(r.capParts).append(",\"suspeita\":").append(r.suspect).append(",\"rebaixada\":").append(r.demoted)
+                        .append(",\"fluxo\":\"").append(esc(r.flowNote)).append("\"");
                 if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs);
             }
             if (!r.fail.isEmpty()) b.append(",\"falha\":\"").append(esc(r.fail)).append("\"");
@@ -325,12 +337,19 @@ final class SubTestReport {
         return r.hashHitsPt > 0 ? "pt" : r.hashHitsRef > 0 ? "id" : "calc";
     }
 
+    /** "1.ª de 4" (a 1.ª PT do addon), "3.ª de 4 BR, 2 testadas" quando outra substituiu a ativa; – sem áudio */
+    static String usedCell(SubTestEngine.Row r) {
+        if (!r.audioDone || r.subTriedOf <= 0) return "–";
+        String k = (r.subKept + 1) + "/" + r.subTriedOf + (r.subKept > 0 ? " " + r.subVariant : "");
+        return r.subTried > 0 ? k + " (+" + r.subTried + ")" : k;
+    }
+
     /** tabela por título (uma linha por título), só com texto limpo */
     static String table(SubTestEngine.State s) {
         StringBuilder b = new StringBuilder("TABELA POR TÍTULO\n");
         b.append(pad("#", 4)).append("| ").append(pad("Nome", 34)).append("| ").append(pad("Tipo", 7)).append("| ").append(pad("Catálogo", 14)).append("| ").append(pad("Leve", 12))
                 .append("| ").append(pad("Legenda", 8)).append("| ").append(pad("Hash", 8)).append("| ").append(pad("Áudio", 8)).append("| ").append(pad("Desloc.", 10)).append("| ").append(pad("Erro est.", 9))
-                .append("| ").append(pad("Tempo", 8)).append("| ").append(pad("Bytes", 10)).append("| Falha/nota\n");
+                .append("| ").append(pad("Legenda usada", 14)).append("| ").append(pad("Tempo", 8)).append("| ").append(pad("Bytes", 10)).append("| Falha/nota\n");
         for (SubTestEngine.Row r : s.rows) {
             String off = r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)) ? String.format(Locale.ROOT, "%+d ms", Math.round(r.offsetMs)) : "–";
             String err = r.estErrMs >= 0 && r.audioDone ? Math.round(r.estErrMs) + " ms" : "–";
@@ -339,7 +358,7 @@ final class SubTestReport {
             b.append(pad(String.valueOf(r.idx + 1), 4)).append("| ").append(pad(cell(label(r.name, r.type, r.videoId.isEmpty() ? r.imdb : r.videoId), 33), 34))
                     .append("| ").append(pad(cell("series".equals(r.type) ? "série" : "filme", 7), 7)).append("| ").append(pad(cell(r.catalog.isEmpty() ? "?" : r.catalog, 14), 14))
                     .append("| ").append(pad(cell(r.light, 12), 12)).append("| ").append(pad(cell(r.subOrigin, 8), 8)).append("| ").append(pad(hashCell(r), 8)).append("| ").append(pad(r.audioDone ? cell(r.audio, 8) : "–", 8))
-                    .append("| ").append(pad(off, 10)).append("| ").append(pad(err, 9)).append("| ").append(pad(secs(ms), 8)).append("| ").append(pad(bytes(r.lightBytes + (r.audioDone ? r.audioBytes : 0)), 10))
+                    .append("| ").append(pad(off, 10)).append("| ").append(pad(err, 9)).append("| ").append(pad(usedCell(r), 14)).append("| ").append(pad(secs(ms), 8)).append("| ").append(pad(bytes(r.lightBytes + (r.audioDone ? r.audioBytes : 0)), 10))
                     .append("| ").append(cell(why, 80)).append('\n');
         }
         return b.toString();

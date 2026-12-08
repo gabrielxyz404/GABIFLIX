@@ -20,6 +20,11 @@ public final class Decision {
     public boolean drift;
     /** ajuste por partes a aplicar reescrevendo os tempos (atraso 0); null = ajuste global */
     public Segment[] pieces;
+    /** erro estimado da correção (ms): o maior desvio de uma janela com fala ao modelo (o que o teste de legendas mostra) */
+    public double estErrMs;
+    /** correção ACEITE mas suspeita (erro estimado alto, ou deslocamento grande com poucas janelas): só vale com uma janela extra a confirmar; quem decide é NearFlow */
+    public boolean suspect;
+    public String suspectWhy = "";
 
     public static Decision of(Result r, long nowMs, int currentDelay, AudioAligner.Params P) {
         Decision o = new Decision();
@@ -52,7 +57,20 @@ public final class Decision {
         boolean scaled = Math.abs(a - 1.0) > 1e-9;
         o.kind = scaled || Math.abs(o.targetDelay - currentDelay) >= P.deadbandMs ? FIX : OK;
         o.note += String.format(Locale.ROOT, " escala=%.5f deslocamento=%.0f ms", a, off) + (r.driftScale ? " (deriva provada pelas janelas)" : "");
+        o.estErrMs = r.winMaxDev;
+        if (o.kind == FIX) markSuspect(o, r, P);
         return o;
+    }
+
+    /**
+     * Correção aceite mas suspeita: o erro estimado (maior desvio de uma janela ao modelo) passa de suspectErrMs, ou o deslocamento é grande (>= bigShiftMs) e há menos de
+     * bigShiftMinWins janelas com fala para o sustentar. Uma correção suspeita não se aplica sem uma janela extra que a confirme (NearFlow); antes estragar menos do que aceitar mal.
+     */
+    static void markSuspect(Decision o, Result r, AudioAligner.Params P) {
+        o.suspect = false;
+        o.suspectWhy = "";
+        if (r.winMaxDev > P.suspectErrMs) { o.suspect = true; o.suspectWhy = "erro estimado " + Math.round(r.winMaxDev) + " ms acima de " + Math.round(P.suspectErrMs) + " ms"; }
+        else if (Math.abs(r.rawOffsetMs) >= P.bigShiftMs && r.winsValid < P.bigShiftMinWins) { o.suspect = true; o.suspectWhy = "deslocamento de " + Math.round(r.rawOffsetMs / 1000.0) + " s sustentado por só " + r.winsValid + " janelas"; }
     }
 
     /**
@@ -64,6 +82,7 @@ public final class Decision {
         double c0 = d.offsetMs, c1 = (d.scale - 1.0) * durMs + d.offsetMs;
         if (Math.max(Math.abs(c0), Math.abs(c1)) < P.deadbandMs) {
             d.kind = OK;
+            d.suspect = false;
             d.targetDelay = 0;
             d.note += " (a mudança fica abaixo de " + P.deadbandMs + " ms em todo o filme: não mexo)";
         }

@@ -179,6 +179,108 @@ public final class AudioSyncSession {
         return out.toArray(new long[0][]);
     }
 
+    /** densidade (s de fala por s) em blocos de 5 s de uma lista de falas em tempo de VÍDEO, e as somas acumuladas */
+    private static double[] presum(Cue[] cues, long durMs, int bin, int nb) {
+        double[] sp = new double[nb];
+        for (Cue c : cues) {
+            if (!c.speech) continue;
+            long e = c.speechEnd(true);
+            for (long t = Math.max(0, c.startMs); t < e && t < durMs; t += bin) sp[(int) (t / bin)] += Math.min(bin, e - t) / (double) bin;
+        }
+        double[] pre = new double[nb + 1];
+        for (int i = 0; i < nb; i++) pre[i + 1] = pre[i] + sp[i];
+        return pre;
+    }
+
+    /** as falas da legenda no tempo do VÍDEO pelo modelo (tempoCorrigido = escala x tempoLegenda + deslocamento) */
+    static Cue[] mapCues(Cue[] cues, double scale, double offsetMs) {
+        Cue[] m = new Cue[cues.length];
+        for (int i = 0; i < cues.length; i++) {
+            Cue c = cues[i];
+            m[i] = new Cue(Math.round(scale * c.startMs + offsetMs), Math.round(scale * c.endMs + offsetMs), c.chars, c.speech);
+        }
+        return m;
+    }
+
+    /**
+     * janelas para CONFIRMAR uma correção suspeita: n janelas de lenMs que ainda não foram ouvidas, de preferência MAIS TARDE no filme do que todas as ouvidas (uma correção
+     * que se sustenta no fim do filme não é um acaso do início), no trecho de maior fala (as falas da legenda levadas ao tempo do vídeo pelo modelo). Sem lugar mais tarde,
+     * usa o melhor sítio livre.
+     */
+    public static long[][] planConfirm(Cue[] cues, double scale, double offsetMs, long durMs, int n, long lenMs, long[] haveStarts) {
+        final int bin = 5000;
+        int nb = (int) (durMs / bin) + 1;
+        double[] pre = presum(mapCues(cues, scale, offsetMs), durMs, bin, nb);
+        int wb = (int) (lenMs / bin);
+        long lo = Math.max(0, durMs / 25), hi = durMs - durMs / 25;
+        long later = 0;
+        for (long h : haveStarts) later = Math.max(later, h + lenMs);
+        ArrayList<Long> taken = new ArrayList<>();
+        for (long h : haveStarts) taken.add(h);
+        ArrayList<long[]> out = new ArrayList<>();
+        for (int got = 0; got < n; got++) {
+            long pick = -1;
+            for (int pass = 0; pass < 2 && pick < 0; pass++) {
+                double best = -1;
+                for (int i = (int) (lo / bin); (i + wb) * (long) bin <= hi && i + wb <= nb; i++) {
+                    long st = i * (long) bin;
+                    if (pass == 0 && st < later) continue;
+                    boolean clash = false;
+                    for (long t : taken) if (Math.abs(st - t) < lenMs + bin) { clash = true; break; }
+                    if (clash) continue;
+                    double d = (pre[i + wb] - pre[i]) / wb;
+                    if (d > best) { best = d; pick = st; }
+                }
+                if (best < 0.15) pick = -1;
+            }
+            if (pick < 0) break;
+            out.add(new long[]{pick / 10 * 10, lenMs});
+            taken.add(pick);
+        }
+        return out.toArray(new long[0][]);
+    }
+
+    /**
+     * janelas que faltam à PROVA POR TROÇO: para cada trecho do ajuste por partes com menos de pieceMinStrong janelas fortes inteiras dentro dele, uma janela de lenMs no
+     * sítio de maior fala DESSE trecho (as falas da legenda do trecho levadas ao tempo do vídeo pelo modelo dele), longe das bordas (zona incerta do corte) e das já ouvidas.
+     */
+    public static long[][] piecesMore(Cue[] cues, Result r, long durMs, long lenMs, long[] haveStarts, AudioAligner.Params P) {
+        if (r == null || r.segments == null || r.segments.length < 2 || r.pieceStrong == null || r.pieceStrong.length != r.segments.length) return new long[0][];
+        final int bin = 5000;
+        int nb = (int) (durMs / bin) + 1;
+        int wb = (int) (lenMs / bin);
+        Segment[] sg = r.segments;
+        int n = sg.length;
+        ArrayList<Long> taken = new ArrayList<>();
+        for (long h : haveStarts) taken.add(h);
+        ArrayList<long[]> out = new ArrayList<>();
+        for (int k = 0; k < n; k++) {
+            if (r.pieceStrong[k] >= P.pieceMinStrong) continue;
+            long fromSub = k == 0 ? Long.MIN_VALUE / 4 : sg[k].fromSubMs, toSub = k == n - 1 ? Long.MAX_VALUE / 4 : sg[k + 1].fromSubMs;
+            ArrayList<Cue> mine = new ArrayList<>();
+            for (Cue c : cues) if (c.startMs >= fromSub && c.startMs < toSub) mine.add(new Cue(Math.round(sg[k].scale * c.startMs + sg[k].offsetMs), Math.round(sg[k].scale * c.endMs + sg[k].offsetMs), c.chars, c.speech));
+            double[] pre = presum(mine.toArray(new Cue[0]), durMs, bin, nb);
+            // o trecho no tempo do vídeo: do fim do corte anterior ao início do seguinte, com uma folga nas bordas
+            long mlo = k == 0 ? 0 : Math.round(Math.max(sg[k].scale * sg[k].fromSubMs + sg[k].offsetMs, sg[k - 1].scale * sg[k].fromSubMs + sg[k - 1].offsetMs)) + 15_000;
+            long mhi = k == n - 1 ? durMs : Math.round(Math.min(sg[k + 1].scale * sg[k + 1].fromSubMs + sg[k + 1].offsetMs, sg[k].scale * sg[k + 1].fromSubMs + sg[k].offsetMs)) - 15_000;
+            mlo = Math.max(mlo, durMs / 25); mhi = Math.min(mhi, durMs - durMs / 25);
+            double best = -1;
+            long pick = -1;
+            for (int i = (int) (mlo / bin); (i + wb) * (long) bin <= mhi && i + wb <= nb; i++) {
+                long st = i * (long) bin;
+                boolean clash = false;
+                for (long t : taken) if (Math.abs(st - t) < lenMs + bin) { clash = true; break; }
+                if (clash) continue;
+                double d = (pre[i + wb] - pre[i]) / wb;
+                if (d > best) { best = d; pick = st; }
+            }
+            if (pick < 0 || best < 0.15) continue;
+            out.add(new long[]{pick / 10 * 10, lenMs});
+            taken.add(pick);
+        }
+        return out.toArray(new long[0][]);
+    }
+
     /** de onde vem o áudio de cada janela: o app captura (libVLC) e passa o VAD; os testes leem de um arquivo. null = falhou/cancelado */
     public interface Source {
         Window capture(long startMs, long lenMs, int index, int total) throws Exception;
@@ -297,7 +399,8 @@ public final class AudioSyncSession {
 
     /** contas da análise por etapas (para o registo e para a bancada) */
     public static final class NearStats {
-        public int planned, failed, solves;
+        public int planned, failed, solves, cutRounds, tail;
+        public boolean tailContradicts;
         public boolean stoppedEarly, stage1Accepted, early2;
     }
 
@@ -338,6 +441,33 @@ public final class AudioSyncSession {
         r = ses.solve();
         stats.solves++;
         stats.stage1Accepted = r.accepted && (r.driftMore == null || r.driftMore.length == 0);
+        // verificação tardia (v3): as 3 janelas de perto só vêem os primeiros minutos; uma legenda de OUTRO CORTE que é certa no início e errada depois passava como "certa". Com a etapa 1
+        // aceite e nenhuma janela tardia, ouve UMA janela mais tarde no filme: só se for FORTE e CONTRADISSER o modelo (desvio > confirmTolMs) é que entra na sessão e a análise
+        // continua como se a etapa 1 não tivesse aceite (janelas longe, depois os troços). Confirmada, incerta ou sem captura: o resultado fica como estava (nunca se recusa por isto).
+        if (P.tailCheck && stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0 && !stop.now()) {
+            boolean hasLate = false;
+            for (Window w : all) if (w.startMs >= P.lateFrac * durMs) hasLate = true;
+            if (!hasLate) {
+                long[] have = new long[all.size()];
+                for (int i = 0; i < have.length; i++) have[i] = all.get(i).startMs;
+                long[][] pl = planConfirm(cues, r.scale, r.fitOffsetMs, durMs, 1, lenMs, have);
+                if (pl.length > 0) {
+                    Window w = src.capture(pl[0][0], pl[0][1], all.size(), all.size() + 1);
+                    if (w != null) {
+                        all.add(w);
+                        stats.tail++;
+                        AudioAligner.ModelCheck ck = AudioAligner.checkModel(cues, w, r.scale, r.fitOffsetMs, P);
+                        if (ck.verdict == AudioAligner.CHECK_CONTRADICT) {
+                            stats.tailContradicts = true;
+                            ses.addWindow(w);
+                            r = ses.solve();
+                            stats.solves++;
+                            stats.stage1Accepted = false;
+                        }
+                    }
+                }
+            }
+        }
         if (!stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0) {
             long cx = 0;
             for (Window w : all) cx += w.startMs;
@@ -367,6 +497,39 @@ public final class AudioSyncSession {
                 r = ses.solve();
                 stats.solves++;
             }
+        }
+        // troços (cortes): o alinhador viu trechos com deslocamentos diferentes mas a prova por trecho ainda não fecha (o corte é incerto, ou falta uma janela forte dentro de
+        // um trecho): ouve as janelas que ele pede (bisseção do corte) e as que faltam a cada trecho, poucas rodadas e poucas janelas; só se aplica com a prova por trecho
+        // (Result.piecesOk, a mesma de analyze): sem ela continua recusada, como antes
+        int cutRounds = 0, extraWins = 0;
+        if (r.cutsWarning && !r.piecesOk && r.more == null) { ses.resetRounds(); r = ses.solve(); stats.solves++; }   // as rodadas já se gastaram com sugestões que ninguém usou
+        while (r.cutsWarning && !r.piecesOk && cutRounds < P.nearCutRounds && extraWins < P.nearCutExtraWins && !stats.stoppedEarly && stats.failed == 0) {
+            ArrayList<long[]> ask = new ArrayList<>();
+            if (r.more != null) for (long[] m : r.more) ask.add(m);
+            long[] have = new long[all.size()];
+            for (int i = 0; i < have.length; i++) have[i] = all.get(i).startMs;
+            for (long[] m : piecesMore(cues, r, durMs, lenMs, have, P)) ask.add(m);
+            if (ask.isEmpty()) break;
+            cutRounds++;
+            boolean got = false;
+            for (long[] m : ask) {
+                if (extraWins >= P.nearCutExtraWins) break;
+                if (stop.now()) { stats.stoppedEarly = true; break; }
+                boolean have2 = false;
+                for (Window w : all) if (m[0] < w.startMs + w.durationMs() && m[0] + m[1] > w.startMs) have2 = true;
+                if (have2) continue;
+                Window w = src.capture(m[0], m[1], all.size(), all.size() + ask.size());
+                if (w == null) { stats.failed++; break; }
+                ses.addWindow(w);
+                all.add(w);
+                extraWins++;
+                got = true;
+            }
+            if (!got) break;
+            ses.resetRounds();
+            r = ses.solve();
+            stats.solves++;
+            stats.cutRounds = cutRounds;
         }
         r.windows = ses.windows();
         final int dense = 3;
@@ -450,6 +613,9 @@ public final class AudioSyncSession {
     public int windows() { return windows.size(); }
 
     public int rounds() { return rounds; }
+
+    /** a análise "near" gasta rodadas com as janelas que o alinhador sugere em cada recusa (suggestMore) sem as usar: antes de pedir as dos troços, recomeça a contagem */
+    public void resetRounds() { rounds = 0; }
 
     /** resolve com as janelas atuais; se pedir mais áudio e ainda há rodadas, a próxima chamada deve vir depois de addWindow */
     public Result solve() {

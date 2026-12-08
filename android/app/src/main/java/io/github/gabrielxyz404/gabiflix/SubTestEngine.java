@@ -79,6 +79,11 @@ final class SubTestEngine {
         long audioMs, audioBytes;
         /** de onde veio o resultado: near_etapa1, near_etapa2, parcial, recusa... */
         String origem = "";
+        /** v3 (campos novos: linhas antigas ficam a zero): quantas legendas PT havia, quantas outras foram testadas, qual ficou (0 = a 1.ª; n = a n-ésima PT do addon),
+         *  a variante dela (PT/BR/?), janelas de confirmação extra, rondas de corte, janelas do controlo do fim e partes extra de captura (captura curta continuada) */
+        int subTried, subTriedOf, subKept, confirmWins, cutRounds, tailWins, capParts;
+        String subVariant = "", flowNote = "";
+        boolean suspect, demoted;
         // motor antigo
         boolean oldDone;
         String oldAudio = "";
