@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Addon de legendas FALSO para as provas (só no CI): imita o OpenSubtitles do Stremio. Responde a /subtitles/<tipo>/<id>[/extras].json.
-Se o pedido traz videoHash=<moviehash do arquivo> igual ao do filme em FILM, a legenda HASHSUB sai marcada m="f" (casa com o hash) e as outras m="i";
+Se o pedido traz videoHash=<moviehash do arquivo> igual ao do filme em FILM, a legenda HASHSUB sai marcada m="h" (casa com o hash; forma real do addon público, medida a 08/12/2026) e as outras m="i";
 senão todas saem m="i" (só o título). Assim a prova confere que o app calcula o hash de verdade (Range no início e no fim) e usa a legenda do hash.
 Registro: "epoch pedido hash=... esperado=... casa=0|1" em LOG.
 Uso: addon.py PORTA   (FILM=/tmp/media/film.mkv MEDIA=http://127.0.0.1:11470 HASHSUB=certa.srt OTHERS=wrong1.srt,wrong2.srt LOG=/tmp/addon.log)"""
@@ -47,7 +47,7 @@ class H(BaseHTTPRequestHandler):
         casa = got == EXPECT
         with open(LOG, 'a') as f:
             f.write('%.3f pedido hash=%s esperado=%s casa=%d extras=%s\n' % (time.time(), got or '-', EXPECT, 1 if casa else 0, 'sim' if extras else 'nao'))
-        items = [{'id': 'h1', 'url': '%s/%s' % (MEDIA, HASHSUB), 'lang': 'por', 'm': 'f' if casa else 'i'}]
+        items = [{'id': 'h1', 'url': '%s/%s' % (MEDIA, HASHSUB), 'lang': 'por', 'm': 'h' if casa else 'i'}]
         for i, o in enumerate(OTHERS):
             items.append({'id': 'o%d' % i, 'url': '%s/%s' % (MEDIA, o), 'lang': 'por', 'm': 'i'})
         body = json.dumps({'subtitles': items}).encode()

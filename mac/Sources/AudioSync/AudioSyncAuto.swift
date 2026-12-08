@@ -27,7 +27,7 @@ struct AudioSyncHost {
     var firstFrameMs: () -> Int
     /** o usuário pausou (não é engasgo) */
     var userPaused: () -> Bool
-    /** a legenda ativa casa com o hash do arquivo (o addon marcou m="f"): referência fiável, conferida com UMA janela */
+    /** a legenda ativa casa com o hash do arquivo (o addon marcou m="h"): referência fiável, conferida com UMA janela */
     var trustedActive: () -> Bool
     /** vale a pena ouvir o filme desde já: há legendas a vir (site ou addon) e ainda não se sabe que não há nenhuma */
     var wantsAudio: () -> Bool

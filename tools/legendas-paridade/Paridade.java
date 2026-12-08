@@ -150,7 +150,7 @@ public class Paridade {
     static void pipelines(Title t) throws IOException {
         if (t.scenario) {
             List<SubtitleSync.Cand> all = new ArrayList<>();
-            for (Sub p : t.pt) if (p.text != null) all.add(mk(p, p.idx, "f".equals(p.m)));
+            for (Sub p : t.pt) if (p.text != null) all.add(mk(p, p.idx, SubtitleSync.isHashMark(p.m)));
             List<long[]> refs = new ArrayList<>();
             for (Sub e : t.en) if (e.starts != null && e.starts.length >= 20) refs.add(e.starts);
             pipeline(t.key + "|S", all, refs, t.scenLen, t.video);

@@ -116,11 +116,11 @@ public class Synth {
         StringBuilder meta = new StringBuilder("# type=movie id=syn label=" + name + " scenario len=" + len + (video != null ? " video=" + video : "") + "\n");
         for (int i = 0; i < refs.length; i++) {
             Files.write(d.resolve("en-" + i + ".raw"), refs[i].getBytes(StandardCharsets.UTF_8));
-            meta.append("en-" + i + "\teng\tf\t{\"subtitleFileName\":\"ref" + i + ".srt\"}\n");
+            meta.append("en-" + i + "\teng\th\t{\"subtitleFileName\":\"ref" + i + ".srt\"}\n");
         }
         for (int i = 0; i < cands.length; i++) {
             Files.write(d.resolve("pt-" + i + ".raw"), cands[i].getBytes(StandardCharsets.UTF_8));
-            meta.append("pt-" + i + "\tpor\t" + (hash != null && hash[i] ? "f" : "i") + "\t{\"subtitleFileName\":\"Movie.2020.1080p.WEB-DL.x264-GRP." + i + ".srt\"}\n");
+            meta.append("pt-" + i + "\tpor\t" + (hash != null && hash[i] ? "h" : "i") + "\t{\"subtitleFileName\":\"Movie.2020.1080p.WEB-DL.x264-GRP." + i + ".srt\"}\n");
         }
         Files.write(d.resolve("meta.txt"), meta.toString().getBytes(StandardCharsets.UTF_8));
     }

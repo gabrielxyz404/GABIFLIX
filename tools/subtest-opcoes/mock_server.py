@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Servidor falso (só CI) para a prova da escolha 50/100/300 do teste de legendas: catálogos grandes (9 serviços x filme/série x 60 títulos), fichas com género e ano,
-addon de fontes e addon de legendas que CONFERE o moviehash (videoHash do pedido contra o hash do film.mkv servido em 8000) e marca m="f" nos títulos pares.
+addon de fontes e addon de legendas que CONFERE o moviehash (videoHash do pedido contra o hash do film.mkv servido em 8000) e marca m="h" (a forma real do addon público: "i" = só o id, "h" = casa com o hash) nos títulos pares.
 Sem chaves nem endereços reais. Uso: mock_server.py DIR_MEDIA [PORTA]"""
 import json, os, re, struct, sys, time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -81,8 +81,8 @@ class H(BaseHTTPRequestHandler):
             if base not in INFO: return self.send({"subtitles": []})
             par = INFO[base][3] % 2 == 0
             items = [{"id": "1", "lang": "por", "url": ME + "/subs/certa.srt", "m": "i"}]
-            if casa and par: items.append({"id": "2", "lang": "pob", "url": ME + "/subs/certa.srt", "m": "f"})
-            items.append({"id": "3", "lang": "eng", "url": ME + "/subs/certa.srt", "m": "f" if casa else "i"})
+            if casa and par: items.append({"id": "2", "lang": "pob", "url": ME + "/subs/certa.srt", "m": "h"})
+            items.append({"id": "3", "lang": "eng", "url": ME + "/subs/certa.srt", "m": "h" if casa else "i"})
             return self.send({"subtitles": items})
         m = re.match(r"/subs/([\w.\-]+\.srt)", p)
         if m and os.path.isfile(os.path.join(MEDIA, m.group(1))):

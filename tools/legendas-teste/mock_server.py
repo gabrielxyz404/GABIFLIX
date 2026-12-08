@@ -56,9 +56,10 @@ class H(BaseHTTPRequestHandler):
             f = (MOVIES if typ == "movie" else SERIES).get(base)
             if not f: return self.send({"subtitles": []})
             hashed = "videoHash=" in (extra or "")
-            items = [{"id": "1", "lang": "por", "url": ME + "/subs/" + f}]
-            if hashed and base in ("tt9000005", "tt9000011"): items[0]["m"] = "f"
-            items.append({"id": "2", "lang": "eng", "url": ME + "/subs/certa.srt"})
+            # forma REAL do addon público (sonda de 08/12/2026, tools/legendas-v4/SONDA.md): m="i" (só o id do título) ou m="h" (casa com o moviehash)
+            items = [{"id": "1", "SubEncoding": "UTF-8", "lang": "por", "url": ME + "/subs/" + f, "m": "i", "g": "1", "subtitleFileName": f, "season": 0, "episode": 0, "fpsMilli": 23976}]
+            if hashed and base in ("tt9000005", "tt9000011"): items[0]["m"] = "h"
+            items.append({"id": "2", "SubEncoding": "UTF-8", "lang": "eng", "url": ME + "/subs/certa.srt", "m": "i", "g": "2", "subtitleFileName": "certa.srt", "season": 0, "episode": 0, "fpsMilli": 23976})
             return self.send({"subtitles": items})
         m = re.match(r"/subs/([\w.\-]+\.srt)", p)
         if m and os.path.isfile(os.path.join(SRT, m.group(1))):

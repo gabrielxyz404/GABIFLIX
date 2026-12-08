@@ -320,6 +320,17 @@ final class SubtitleSync {
         } catch (Exception ignored) { return new SearchResult(); }
     }
 
+    /**
+     * A marca "esta legenda casa com o moviehash do ficheiro". O addon público manda m="h" (hash) ou m="i" (só o id do título), como mediu a sonda de
+     * 08/12/2026 (tools/legendas-v4/SONDA.md). Tolerante ao nome por extenso ("hash", "moviehash") e à caixa; "f" NÃO conta (nunca foi medido como hash e, no
+     * OpenSubtitles, a letra de texto livre/nome de ficheiro dá uma legenda sem prova de ser deste ficheiro).
+     */
+    static boolean isHashMark(String m) {
+        if (m == null) return false;
+        String v = m.trim().toLowerCase(Locale.ROOT);
+        return v.equals("h") || v.equals("hash") || v.equals("moviehash");
+    }
+
     /** a resposta do addon já descarregada -> português (hash primeiro) e referências; separada de search() para ser provada na JVM (sem rede nem Android) */
     static SearchResult parse(byte[] data) {
         SearchResult res = new SearchResult();
@@ -335,8 +346,8 @@ final class SubtitleSync {
                 String lang = o.optString("lang", "").toLowerCase(Locale.ROOT), url = o.optString("url", "");
                 if (!url.startsWith("http")) continue;
                 if (o.has("m")) res.sawMatchField = true;
-                // o addon marca com m="f" as que casam com o hash do arquivo (m="i" = só o título)
-                boolean hash = "f".equals(o.optString("m", ""));
+                // o addon marca as que casam com o hash do ficheiro (medido no addon público a 08/12/2026: m="h"; m="i" = só o id do título)
+                boolean hash = isHashMark(o.optString("m", ""));
                 Found fo = new Found(url, hash, lang);
                 fo.rel = (o.optString("subtitleFileName", "") + " " + o.optString("movieReleaseName", "") + " " + o.optString("releaseGroup", "") + " " + o.optString("releaseFormat", "")).trim();
                 if (isPtLang(lang)) ptAll.add(fo);

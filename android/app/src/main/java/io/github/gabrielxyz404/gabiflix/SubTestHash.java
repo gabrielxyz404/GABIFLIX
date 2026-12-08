@@ -4,7 +4,7 @@ package io.github.gabrielxyz404.gabiflix;
  * O passo "moviehash + pesquisa de legendas" do teste de legendas, sem rede nem Android (a pesquisa entra por uma interface): provado na JVM.
  * Faz o mesmo que o player (PlayerActivity.loadSubtitlesInBackground): hash do ficheiro, pesquisa com videoHash/videoSize/filename e, se a pesquisa com hash não traz
  * nenhuma legenda PT, a pesquisa simples; e conta, com a MESMA regra do player, quantas legendas PT e quantas referências de outro idioma o addon marcou como "casa
- * com o hash" (m = f). Assim o resultado distingue "hash não calculado", "calculado e sem casamento" e "ficheiro identificado, mas sem legenda PT desse hash".
+ * com o hash" (m = h). Assim o resultado distingue "hash não calculado", "calculado e sem casamento" e "ficheiro identificado, mas sem legenda PT desse hash".
  */
 final class SubTestHash {
     private SubTestHash() {}

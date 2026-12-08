@@ -64,6 +64,12 @@ enum SubtitleSync {
         return "\(v)"
     }
 
+    /// A marca "esta legenda casa com o moviehash do ficheiro" (igual a SubtitleSync.isHashMark do Android): "h", "hash" ou "moviehash", qualquer caixa; "f" não conta.
+    static func isHashMark(_ m: String) -> Bool {
+        let v = m.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return v == "h" || v == "hash" || v == "moviehash"
+    }
+
     /// legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma)
     static func parseSearch(_ data: Data?) -> SearchResult {
         let res = SearchResult()
@@ -78,8 +84,8 @@ enum SubtitleSync {
             let lang = optString(o, "lang").lowercased(), url = optString(o, "url")
             if !url.hasPrefix("http") { continue }
             if o["m"] != nil { res.sawMatchField = true }
-            // o addon marca com m="f" as que casam com o hash do arquivo (m="i" = só o título)
-            let hash = optString(o, "m") == "f"
+            // o addon marca as que casam com o hash do ficheiro (medido no addon público a 08/12/2026: m="h"; m="i" = só o id do título)
+            let hash = isHashMark(optString(o, "m"))
             let fo = Found(url, hash, lang)
             let rel = optString(o, "subtitleFileName") + " " + optString(o, "movieReleaseName") + " " + optString(o, "releaseGroup") + " " + optString(o, "releaseFormat")
             fo.rel = J.str(J.trim(J.u16(rel)))
