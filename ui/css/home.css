@@ -223,17 +223,22 @@
 .fp-nova-mac .fp-nv-svc .fp-lg[data-a^="3."] { padding: 22% 12%; }
 .fp-nova .fp-lg[data-a^="1.5"], .fp-nova .fp-lg[data-a^="1.6"] { padding: 14% 13%; }
 .fp-nova-mac .fp-nv-svc .fp-lg[data-a^="1.5"], .fp-nova-mac .fp-nv-svc .fp-lg[data-a^="1.6"] { padding: 14% 13%; }
-/* aro de foco: branco, com halo na cor da marca (sem barra) */
-.fp-nova-mac .fp-nv-svc:hover { border-color: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -18px 28px -10px color-mix(in srgb, var(--nv-b) 78%, transparent), 0 10px 26px -8px color-mix(in srgb, var(--nv-b) 80%, transparent); }
-.fp-nova-mac .fp-nv-svc:focus-visible, .fp-nova-phone .fp-nv-svc:focus-visible .fp-nv-dot {
-    outline: none; border-color: rgba(255, 255, 255, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -18px 28px -10px color-mix(in srgb, var(--nv-b) 85%, transparent), 0 0 0 3px #fff, 0 0 40px 4px color-mix(in srgb, var(--nv-b) 90%, transparent);
-}
-.fp-nova-phone .fp-nv-svc:focus-visible { outline: none; }
+/* Mac: ao passar o rato ou com o foco do teclado o mosaico cresce 10 % (só transform: não mexe no layout) e a cor fica toda por dentro do quadrado (sombras inset, recortadas pelo border-radius). Sem aro branco, sem halo nem sombra a sair; o aro branco só existe na TV nativa */
+.fp-nova-mac .fp-nv-svc { transition: transform 180ms ease-out; }
+.fp-nova-mac .fp-nv-svc:hover, .fp-nova-mac .fp-nv-svc:focus-visible { transform: scale(1.1); z-index: 2; }
+.fp-nova-mac .fp-nv-svc:hover { border-color: color-mix(in srgb, var(--nv-b) 70%, rgba(255, 255, 255, 0.3)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -20px 30px -10px color-mix(in srgb, var(--nv-b) 80%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--nv-b) 22%, transparent); }
+/* teclado: contorno interno fino na cor clara do serviço (acessibilidade), nada de branco grosso */
+.fp-nova-mac .fp-nv-svc:focus-visible { outline: none; border-color: color-mix(in srgb, var(--nv-fg) 75%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -20px 30px -10px color-mix(in srgb, var(--nv-b) 85%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--nv-fg) 60%, transparent); }
+.fp-nova-phone .fp-nv-svc:focus-visible, .fp-nova-phone .fp-nv-svc:focus-visible .fp-nv-dot { outline: none; }
+/* telemóvel: um toque dá só uma ligeira pressão */
+.fp-nova-phone .fp-nv-dot { transition: transform 120ms ease-out; }
+.fp-nova-phone .fp-nv-svc:active .fp-nv-dot { transform: scale(0.95); }
+@media (prefers-reduced-motion: reduce) { .fp-nova-mac .fp-nv-svc, .fp-nova-phone .fp-nv-dot { transition: none; } }
 /* «EM ALTA NO» + logótipo; a altura da linha é a mesma com ou sem logótipo (nada salta) */
 .fp-nv-tag { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .fp-nova .fp-nv-tag .fp-lg[data-a] { position: static; width: auto; height: 22px; padding: 0; flex: none; opacity: 1; }
 .fp-nova .fp-nv-tag .fp-lg[data-a^="4."], .fp-nova .fp-nv-tag .fp-lg[data-a^="3."] { height: 16px; }
+.fp-nova-mac .fp-nv-tag { min-height: 24px; }
 .fp-nova-mac .fp-nv-tag .fp-lg[data-a] { height: 24px; }
 .fp-nova-mac .fp-nv-tag .fp-lg[data-a^="4."], .fp-nova-mac .fp-nv-tag .fp-lg[data-a^="3."] { height: 18px; }
 .fp-lg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

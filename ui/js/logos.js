@@ -30,7 +30,7 @@
     function img(lg, onMiss) {
         var i = document.createElement('img');
         i.className = 'fp-lg'; i.alt = ''; i.decoding = 'async'; i.draggable = false;
-        i.setAttribute('data-a', String(lg.a));
+        i.setAttribute('data-a', String(lg.a)); i.style.aspectRatio = String(lg.a);
         i.onerror = function () { i.remove(); if (onMiss) onMiss(); };
         i.src = lg.url;
         return i;

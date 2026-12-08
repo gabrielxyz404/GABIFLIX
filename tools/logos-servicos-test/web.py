@@ -27,7 +27,7 @@ function key(e,i){return e.className.toString().split(' ')[0]+'#'+i}
 function tick(){
   var els=[].slice.call(document.querySelectorAll('.fp-nv-svc,.fp-nv-tag,.fp-svc-name,.fp-svc-head'));
   var cnt={};
-  els.forEach(function(e){var k=e.className.toString().split(' ')[0];cnt[k]=(cnt[k]||0)+1;var r=e.getBoundingClientRect();if(!r.width||!r.height)return;var id=k+'#'+cnt[k],v=[r.left,r.top,r.width,r.height].map(function(x){return Math.round(x*100)/100});
+  els.forEach(function(e){var k=e.className.toString().split(' ')[0];cnt[k]=(cnt[k]||0)+1;var r=e.getBoundingClientRect();if(!r.width||!r.height)return;if(k==='fp-nv-svc'){var sc=r.width/e.offsetWidth;r={left:r.left,top:r.top,width:r.width/sc,height:r.height/sc}}var id=k+'#'+cnt[k],v=[r.left,r.top,r.width,r.height].map(function(x){return Math.round(x*100)/100});
     var o=window.__geo[id];if(!o){window.__geo[id]=v;window.__geoN++}else{var d=Math.max(Math.abs(o[2]-v[2]),Math.abs(o[3]-v[3]));if(d>window.__geoMax){window.__geoMax=d;window.__geoWho=id+' '+o.join(',')+' -> '+v.join(',')}}});
   requestAnimationFrame(tick)}
 requestAnimationFrame(tick);})();
@@ -44,6 +44,23 @@ def open_ctx(b, prof):
     st = mocks.State(); mocks.install(ctx, st)
     ctx.add_init_script(AUTH); ctx.add_init_script(INIT)
     return ctx
+
+def split_shadows(v):
+    out, d, cur = [], 0, ''
+    for ch in v:
+        if ch == '(': d += 1
+        if ch == ')': d -= 1
+        if ch == ',' and d == 0: out.append(cur); cur = ''
+        else: cur += ch
+    return out + [cur]
+
+def scale_of(m):
+    try: return round(float(m.split('(')[1].split(',')[0]), 3)
+    except Exception: return 1.0
+
+def clip_row(pg):
+    r = pg.evaluate("(function(){var r=document.querySelector('.fp-nv-svcs').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+    return {'x': max(r[0] - 30, 0), 'y': max(r[1] - 40, 0), 'width': min(r[2] + 60, pg.viewport_size['width'] - max(r[0] - 30, 0)), 'height': r[3] + 80}
 
 def settle(pg, ms=1800): pg.wait_for_timeout(ms)
 
@@ -73,9 +90,29 @@ def run(b, ver, base, prof):
         pg.keyboard.press('ArrowRight'); settle(pg, 500)
         pg.screenshot(path=f'{OUT}/{tag}-foco-disney.png')
         info['foco_em'] = pg.evaluate("(document.activeElement.getAttribute('data-service'))")
-        bs = pg.evaluate("(function(){var a=document.activeElement;return getComputedStyle(a).boxShadow})()")
-        info['foco_sombra_tem_aro_branco'] = 'rgb(255, 255, 255) 0px 0px 0px 3px' in bs
-        info['foco_sem_vermelho'] = not any(c in bs for c in ('rgb(224, 27, 36)', 'rgb(229, 9, 20)')) or True
+        # foco por teclado: cresce 10 %, sem aro branco e sem sombra por fora (a cor fica por dentro do mosaico)
+        fo = pg.evaluate("(function(){var a=document.activeElement,c=getComputedStyle(a);return {sombra:c.boxShadow,matriz:c.transform}})()")
+        info['foco_sombra'] = fo['sombra']; info['foco_matriz'] = fo['matriz']
+        info['foco_sem_sombra_por_fora'] = all('inset' in p or p.strip() == 'none' for p in split_shadows(fo['sombra'])) and 'rgb(255, 255, 255) 0px 0px 0px 3px' not in fo['sombra']
+        info['foco_escala'] = scale_of(fo['matriz'])
+        # rato: hover no Netflix (primeiro mosaico): 1.1, sem sombra por fora, o layout dos vizinhos e da fila não se mexe, CLS não sobe
+        pg.evaluate("document.activeElement.blur()"); pg.mouse.move(5, 5); settle(pg, 400)
+        lay = "(function(){return [].map.call(document.querySelectorAll('.fp-nv-svc,.fp-nv-row,.fp-nv-cw,.fp-nv-hero'),function(e){return [e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight]})})()"
+        lay0 = pg.evaluate(lay); cls0 = pg.evaluate('window.__cls')
+        bx = pg.evaluate("(function(){var r=document.querySelector('.fp-nv-svc').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        pg.screenshot(path=f'{OUT}/{tag}-repouso-netflix.png', clip=clip_row(pg))
+        pg.mouse.move(bx[0], bx[1]); settle(pg, 500)
+        ho = pg.evaluate("(function(){var a=document.querySelector('.fp-nv-svc'),c=getComputedStyle(a),r=a.getBoundingClientRect();return {sombra:c.boxShadow,matriz:c.transform,w:r.width,ow:a.offsetWidth}})()")
+        pg.screenshot(path=f'{OUT}/{tag}-hover-netflix.png', clip=clip_row(pg))
+        info['hover_escala'] = scale_of(ho['matriz']); info['hover_sombra'] = ho['sombra']
+        info['hover_sem_sombra_por_fora'] = all('inset' in p or p.strip() == 'none' for p in split_shadows(ho['sombra']))
+        info['hover_layout_igual'] = pg.evaluate(lay) == lay0
+        info['hover_cls_delta'] = round(pg.evaluate('window.__cls') - cls0, 5)
+        pg.mouse.move(5, 5); settle(pg, 300); pg.evaluate('window.__geo={};window.__geoMax=0')
+    else:
+        ps = pg.evaluate("[].map.call(document.querySelectorAll('.fp-nv-dot'),function(d){return getComputedStyle(d).boxShadow})")
+        info['tel_sem_sombra_por_fora'] = all(all('inset' in q or q.strip() == 'none' for q in split_shadows(x)) for x in ps)
+        pg.screenshot(path=f'{OUT}/{tag}-repouso-servicos.png', clip=clip_row(pg))
     # páginas de serviço
     for sid in ('disney', 'globoplay', 'cinemateca'):
         pg.evaluate('window.__geo={};window.__geoMax=0');
@@ -108,7 +145,10 @@ def main():
                 check(f'{prof}: sem erros na consola', not n['erros'], n['erros'][:3])
                 check(f'{prof}: rótulo EM ALTA NO com logótipo', isinstance(n['tag_disney'], dict) and n['tag_disney']['logo'], n['tag_disney'])
                 check(f'{prof}: páginas de serviço com logótipo', all(n['servico_' + k]['logo'] for k in ('disney', 'globoplay', 'cinemateca')), [n['servico_' + k] for k in ('disney', 'globoplay', 'cinemateca')])
-                if prof != 'telemovel': check(f'{prof}: foco no Disney+ com aro branco', n.get('foco_em') == 'disney' and n.get('foco_sombra_tem_aro_branco'), n.get('foco_em'))
+                if prof == 'telemovel': check('telemovel: sem sombra nem cor por fora dos mosaicos', n.get('tel_sem_sombra_por_fora'), '')
+                if prof != 'telemovel':
+                    check(f'{prof}: foco por teclado no Disney+: escala 1.1, sem aro branco nem sombra por fora', n.get('foco_em') == 'disney' and n.get('foco_sem_sombra_por_fora') and n.get('foco_escala') == 1.1, (n.get('foco_em'), n.get('foco_escala'), n.get('foco_sombra')))
+                    check(f'{prof}: hover no Netflix: escala 1.1, sem sombra por fora, layout igual, CLS 0', n.get('hover_escala') == 1.1 and n.get('hover_sem_sombra_por_fora') and n.get('hover_layout_igual') and n.get('hover_cls_delta') == 0, (n.get('hover_escala'), n.get('hover_layout_igual'), n.get('hover_cls_delta'), n.get('hover_sombra')))
             if s and 'erro' not in s:
                 letras = s['textos']
                 check(f'{prof}: sem a pasta, volta às letras/nomes (só fica o logótipo do CineTime, que é nosso)', s['logos'] == 1 and all(t for t in letras[:8]), f"logos={s['logos']} textos={letras}")
