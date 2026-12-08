@@ -83,6 +83,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
      * Listas muito diferentes ou vazias dos dois lados trocam de uma vez (comparar 2000 títulos com 2000 outros não compensa).
      */
     private boolean modeDirty;
+    private List<String> shown = new ArrayList<>();   // o texto de cada cartão do Continuar a ver como ficou desenhado
 
     /**
      * Como os cartões desta fileira se desenham (numeral grande do Top 10, barra de progresso do Continuar a ver). A mesma fileira de cartões é
@@ -98,13 +99,17 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         final List<JSONObject> now = list == null ? new ArrayList<JSONObject>() : new ArrayList<>(list);
         items.clear();
         items.addAll(now);
+        // o texto do cartão do Continuar a ver (episódio, nome do episódio, selo) muda sem mudar o estado (chega a lista de episódios): compara-se o que ficou desenhado
+        final List<String> oldL = new ArrayList<>(shown), newL = new ArrayList<>();
+        if (progress) for (JSONObject m : now) newL.add(continueLabel(m));
+        shown = newL;
         if (modeDirty) { modeDirty = false; notifyDataSetChanged(); return; }
         if (old.isEmpty() || now.isEmpty() || (now.size() > 300 && !keyOf(old.get(0)).equals(keyOf(now.get(0))))) { notifyDataSetChanged(); return; }
         DiffUtil.DiffResult r = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override public int getOldListSize() { return old.size(); }
             @Override public int getNewListSize() { return now.size(); }
             @Override public boolean areItemsTheSame(int o, int n) { return keyOf(old.get(o)).equals(keyOf(now.get(n))); }
-            @Override public boolean areContentsTheSame(int o, int n) { return sameContent(old.get(o), now.get(n)); }
+            @Override public boolean areContentsTheSame(int o, int n) { return sameContent(old.get(o), now.get(n)) && (!progress || (o < oldL.size() && n < newL.size() && oldL.get(o).equals(newL.get(n)))); }
         }, false);
         r.dispatchUpdatesTo(this);
     }
