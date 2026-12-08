@@ -459,7 +459,7 @@
                 ph.acts.appendChild(phAction(inLib ? 'inlist' : 'later', inLib ? 'Na lista' : 'Mais tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later', inLib ? 'Na lista' : 'Mais tarde'));
                 if (yt) ph.acts.appendChild(phAction('trailer', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
                 if (canSeen) ph.acts.appendChild(phAction(seen ? 'seenOn' : 'seen', 'Visto', function () { FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {}); }, seen, 'seen', seen ? 'Visto' : 'Marcar como visto'));
-                var fb = phAction('source', label === 'Continuar' ? 'Outra fonte' : 'Fonte', function () { openSheet(videoId, vobj); }, false, 'choose'); fb.disabled = noSrc; ph.acts.appendChild(fb);
+                var fb = phAction('source', 'Fonte', function () { openSheet(videoId, vobj); }, false, 'choose'); fb.disabled = noSrc; ph.acts.appendChild(fb);
             });
             // separadores e painéis: na primeira vez numa tarefa à parte (a parte de cima aparece logo e nenhuma tarefa passa de ~50 ms)
             var parts = function () {

@@ -183,7 +183,7 @@ def ficha_continuar(b, prof):
     pg.click(".fp-d-play"); pg.wait_for_timeout(2500)
     n = native(pg); a = n[-1]["a"] if n else None
     check(f"{t} ficha «Continuar»: toca na mesma fonte, no minuto 10, sem janela", bool(a) and a[0] == "https://cdn.test/a-1080.mkv" and a[4] == str(10 * M) and pg.locator("#fp-sheet").count() == 0, a and a[:5])
-    check(f"{t} ficha «Continuar»: há «Outra fonte» para escolher outra", pg.locator("text=Outra fonte").count() >= 1, pg.locator("text=Outra fonte").count())
+    check(f"{t} ficha «Continuar»: há a ação de escolher outra fonte ({'Outra fonte' if prof == 'mac1440' else 'Fonte'})", pg.locator("text=Outra fonte" if prof == "mac1440" else "text=Fonte").count() >= 1, pg.locator("text=Outra fonte").count())
     ctx.close()
 
     # 2. link expirado (guardado há 3 h): a mesma fonte, pedida de novo ao mesmo addon, em silêncio; toca o link novo no minuto 10
