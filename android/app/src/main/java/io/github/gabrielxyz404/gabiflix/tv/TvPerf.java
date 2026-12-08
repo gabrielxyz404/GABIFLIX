@@ -18,7 +18,7 @@ final class TvPerf {
     private static boolean strict;
 
     static void init(Intent i) {
-        if (i == null || !i.getBooleanExtra("gfPerf", false)) return;
+        if (!io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH || i == null || !i.getBooleanExtra("gfPerf", false)) return;
         on = true;
         if (i.getBooleanExtra("gfStrict", false) && !strict) {
             strict = true;

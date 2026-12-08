@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         android.util.Log.i("GFUpdate", "MainActivity.onCreate recriada=" + (savedInstanceState != null));
         CrashReporter.testHook(this);
         // só nos testes: aponta o AppUpdate para a release de mentira (também na TV, onde esta tela passa logo para a TvHomeActivity no mesmo processo)
-        AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
+        if (BuildConfig.GF_BENCH) AppUpdate.testRelease(getIntent().getStringExtra("gfTestRelease"));
         // na TV abre o app nativo da TV (o celular não muda nada)
         if (isTv(this)) {
             startActivity(new android.content.Intent(this, io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity.class));
@@ -204,10 +204,10 @@ public class MainActivity extends Activity {
 
     private void startLoading() {
         // só para os testes automáticos: o site da branch como se fosse o endereço do app (segue o caminho de produção, com o ui/ direto)
-        String testSite = getIntent().getStringExtra("gfTestSite");
+        String testSite = BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestSite") : null;
         if (testSite != null && testSite.startsWith("http://10.0.2.2")) { Site.useTestBase(testSite); testWebHost = true; }
         // só para os testes automáticos: carrega o site de outro endereço (a cópia da branch, servida pelo runner)
-        String testWeb = getIntent().getStringExtra("gfTestWeb");
+        String testWeb = BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestWeb") : null;
         if (testWeb != null && testWeb.startsWith("http://10.0.2.2")) { testWebHost = true; testWebUrl = testWeb; web.loadUrl(testWeb); return; }
         // o site pode estar em /FramePlay/ ou em /GABIFLIX/ (o GitHub Pages não redireciona): usa o que responder
         final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -389,7 +389,7 @@ public class MainActivity extends Activity {
      */
     private void installBridge() {
         final NativeBridge bridge = new NativeBridge();
-        final Set<String> origins = BridgeOrigins.allowed(getIntent().getStringExtra("gfTestWeb"));
+        final Set<String> origins = BridgeOrigins.allowed(BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestWeb") : null);
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             CrashReporter.crumb("MainActivity: WebView sem WebMessageListener; ponte antiga");
