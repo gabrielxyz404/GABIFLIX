@@ -158,7 +158,7 @@
         var hi = el('img', 'fp-top-home-img'); hi.src = '../images/symbol.png'; hi.alt = ''; hi.width = 35; hi.height = 35; hi.draggable = false; hi.style.opacity = 1; homeBtn.appendChild(hi);
         homeBtn.addEventListener('click', function () { if (location.hash === '#/' || location.hash === '' || location.hash === '#') { try { w.scrollTo(0, 0); } catch (e) {} } else FP.router.go('#/'); });
         svcSlot = el('span', 'fp-top-svc'); svcSlot.hidden = true; applySvc();
-        top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(homeBtn); top.appendChild(svcSlot); top.appendChild(logoBox); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
+        top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(homeBtn); top.appendChild(logoBox); top.appendChild(svcSlot); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
         // Início do Mac: o cabeçalho diz "Pesquisar" (abre a pesquisa)
         function openSearch() { if (FP.app === 'mac') enterInline(); else FP.router.go('#/search'); }
         logoBox.addEventListener('click', function () { if (logoBox.classList.contains('is-search')) openSearch(); });
@@ -227,9 +227,9 @@
         top.classList.toggle('is-detail', route === 'detail');
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons' || route === 'discover', dsc = route === 'discover';
         backBtn.hidden = (home || (cfg && mac) || lib || srch || adn);
-        logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && route === 'servico');
+        logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && mac && route === 'servico');
         var showHome = FP.app === 'mac' && mac && !nf && route !== 'login' && route !== 'detail';
-        homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && showHome && route === 'servico');
+        homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
         if (route !== 'servico' && svcNode) { svcNode = null; applySvc(); }
         if (FP._inlineRoute) FP._inlineRoute(route === '' ? 'home' : route);
         var isSearch = (home && mac && route !== 'servico' && !!FP.app) || (srch && inline && FP.app === 'mac');

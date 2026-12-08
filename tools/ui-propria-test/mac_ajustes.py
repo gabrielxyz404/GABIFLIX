@@ -2,7 +2,7 @@
  1. Ficha (1280x800, 1440x900, 1280x640, 1280x560): o primeiro ecrã mede a janela; o bloco de informação não sobrepõe o convite nem a barra de cima; nenhuma miniatura das filas aparece no primeiro ecrã.
  2. O convite («Semelhantes» + seta) leva com scroll suave à fila; Tab/Enter funcionam.
  3. Mac: sem barra lateral em nenhuma página; o cubo do topo (cursor de mão) leva ao Início; o logótipo do serviço está no topo, sem seta de voltar; Esc/gfBack voltam.
- 4. CLS 0 e 0 erros na consola; o telemóvel (412) fica igual à main (píxeis).
+ 4. CLS 0 e 0 erros na consola.\n 5. Telemóvel (360, 390, 412): serviço com o logótipo na cápsula (sem seta nem lateral), gfBack, sem rolagem lateral, CLS 0; CineTime sem «Encontrados na busca»; banner fixo.
 Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 [BASE_OLD=...] [CHROME_EXE=...] python3 mac_ajustes.py. Só dados simulados."""
 import os, sys, json
 import numpy as np
@@ -80,16 +80,46 @@ with sync_playwright() as p:
         pg.evaluate("location.hash='#/library'"); pg.wait_for_timeout(600); pg.click(".fp-top-home"); pg.wait_for_timeout(600)
         check(f"{w}x{h}: cubo de Mais Tarde leva ao Início", pg.evaluate("location.hash") in ("#/", ""), pg.evaluate("location.hash"))
         check(f"{w}x{h}: 0 erros na consola", not errs, errs[:2]); c.close()
-    # telemóvel igual à main
-    if BASE_OLD:
-        for hs in ["#/", "#/detail/movie/tt0816692", "#/servico/disney", "#/library"]:
-            ims = []
-            for tent in range(2):   # a Início anima (carrossel, imagens): uma segunda tentativa com mais espera
-                ims = []
-                for base in (BASE, BASE_OLD):
-                    c = ctx_for(b, "phone", 412, 915, dpr=1); pg = c.new_page(); go(pg, base, hs, 4500); pg.screenshot(path="/tmp/_t.png"); ims.append(np.array(Image.open("/tmp/_t.png").convert("RGB")).astype(int)); c.close()
-                d = int((np.abs(ims[0] - ims[1]).sum(axis=2) > 12).sum())
-                if d == 0: break
-            check(f"telemóvel 412 {hs}: igual à main", d == 0, f"{d} píxeis")
+    # telemóvel (360, 390, 412): serviço com o logótipo na cápsula, sem seta nem lateral; sem rolagem lateral, CLS 0, 0 erros
+    FOUND = "localStorage.setItem('gf-cinetime-found', JSON.stringify([{id:'zz-sem-imagem',type:'movie',name:'Spiderman the Verse',releaseInfo:'2019-'}]))"
+    for (w, h) in [(360, 780), (390, 844), (412, 915)]:
+        c = ctx_for(b, "phone", w, h, dpr=2); c.add_init_script(FOUND); pg = c.new_page(); errs = []; collect_errors(pg, errs); t = f"telemóvel {w}"
+        for name, hs in [("servico", "#/servico/disney"), ("inicio", "#/"), ("ficha-filme", "#/detail/movie/tt0816692"), ("ficha-serie", "#/detail/series/tt0944947"), ("maistarde", "#/library")]:
+            go(pg, BASE, hs, 2500)
+            m = pg.evaluate("""function(){var s=document.querySelector('.fp-side'),sl=document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),hd=document.querySelector('.fp-svc-head'),cap=document.querySelector('.fp-top').getBoundingClientRect(),ct=document.querySelector('.fp-ctabs');
+              var lg=sl&&sl.getBoundingClientRect();
+              return {side:s?getComputedStyle(s).display:'none',sx:document.documentElement.scrollWidth-innerWidth,svcTop:!!sl,inCap:!!lg&&lg.width>0&&lg.right<=cap.right&&lg.top>=cap.top&&lg.bottom<=cap.bottom,head:hd?getComputedStyle(hd).display:'none',back:!!document.querySelector('.fp-svcpage .fp-back')&&getComputedStyle(document.querySelector('.fp-svcpage .fp-back')).display,tabsTop:ct?ct.getBoundingClientRect().top:null,capBottom:cap.bottom,sep:!!document.querySelector('.fp-top-sep')}}""")
+            check(f"{t} {name}: sem barra lateral e sem rolagem lateral", m["side"] == "none" and m["sx"] <= 0, m)
+            if name == "servico":
+                check(f"{t} servico: logótipo dentro da cápsula, separador, sem seta de voltar", m["svcTop"] and m["inCap"] and m["sep"] and m["head"] == "none", m)
+                check(f"{t} servico: separadores sobem para junto da cápsula", m["tabsTop"] is not None and m["tabsTop"] - m["capBottom"] < 40, m)
+            pg.wait_for_timeout(300); cls = pg.evaluate("window.__cls"); check(f"{t} {name}: CLS 0", cls < 0.0001, cls)
+            pg.screenshot(path=f"{OUT}/tel-{name}-{w}-depois-{ENGINE}.png")
+        go(pg, BASE, "#/", 1500); pg.evaluate("location.hash='#/servico/disney'"); pg.wait_for_timeout(1200)
+        r = pg.evaluate("window.gfBack()"); check(f"{t}: gfBack no serviço devolve 'none' (o Android faz o Voltar)", r == "none", r)
+        pg.go_back(); pg.wait_for_timeout(600); check(f"{t}: Voltar do sistema volta ao Início", pg.evaluate("location.hash") in ("#/", ""), pg.evaluate("location.hash"))
+        check(f"{t}: 0 erros na consola", not errs, errs[:2]); c.close()
+    # Serviço CineTime: sem «Encontrados na busca»; destaque nunca sem imagem; banner fixo ao arrastar
+    for (prof, w, h) in [("phone", 390, 844), ("mac", 1280, 800)]:
+        c = ctx_for(b, prof, w, h); c.add_init_script(FOUND); pg = c.new_page(); errs = []; collect_errors(pg, errs); t = f"{prof} {w}"
+        go(pg, BASE, "#/servico/cinemateca", 3000)
+        titles = pg.evaluate("[...document.querySelectorAll('.fp-row-title')].map(function(e){return e.textContent})")
+        check(f"{t} CineTime: sem a secção «Encontrados na busca»", "Encontrados na busca" not in titles and "Spiderman the Verse" not in pg.evaluate("document.body.innerText"), titles)
+        for tab in ("Filmes", "Séries"):
+            pg.click(f".fp-ctab:has-text('{tab}')"); pg.wait_for_timeout(1500)
+            check(f"{t} CineTime {tab}: sem títulos «encontrados na busca» misturados", "Spiderman the Verse" not in pg.evaluate("document.body.innerText"), tab)
+        pg.click(".fp-ctab >> nth=0"); pg.wait_for_timeout(1500)
+        ht = pg.evaluate("(document.querySelector('.fp-hero-title')||{}).textContent"); hb = pg.evaluate("!!document.querySelector('.fp-hero-bg')")
+        check(f"{t} CineTime: destaque com imagem e não o título sem imagem", ht != "Spiderman the Verse" and (hb or ht in ("Destaque indisponível", "A carregar…")), [ht, hb])
+        go(pg, BASE, "#/servico/disney", 2500)
+        r0 = pg.evaluate("(function(){var r=document.querySelector('.fp-hero').getBoundingClientRect();return [r.left,r.top+scrollY,r.width,r.height]})()")
+        bx = pg.locator(".fp-hero").bounding_box(); cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + 60
+        for dx, dy in [(-160, 0), (160, 0), (0, 40), (-160, 30)]:
+            pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx + dx, cy + dy, steps=8); pg.mouse.up(); pg.wait_for_timeout(150)
+        r1 = pg.evaluate("(function(){var r=document.querySelector('.fp-hero').getBoundingClientRect();return [r.left,r.top+scrollY,r.width,r.height]})()")
+        st = pg.evaluate("(function(){var h=document.querySelector('.fp-hero'),i=h.querySelector('.fp-hero-bg');return {sx:scrollX,sl:h.scrollLeft,drag:i?i.draggable:null,ta:getComputedStyle(h).touchAction,pe:i?getComputedStyle(i).pointerEvents:null}})()")
+        check(f"{t} banner do serviço fixo: arrasto horizontal e vertical não o move", r0 == r1 and st["sx"] == 0 and st["sl"] == 0, [r0, r1, st])
+        check(f"{t} banner: imagem sem arrastar e só pan vertical", st["drag"] in (None, False) and st["ta"] == "pan-y" and st["pe"] in (None, "none"), st)
+        check(f"{t}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()
 print("TOTAL", sum(res), "/", len(res)); sys.exit(0 if all(res) else 1)

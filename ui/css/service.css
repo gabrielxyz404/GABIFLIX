@@ -518,3 +518,15 @@ html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; pos
     html[data-fp-app="mac"] .fp-svcpage .fp-svc-head { display: none; }
     html[data-fp-app="mac"] .fp-svcpage { padding-top: 6.4rem; }
 }
+
+/* telemóvel: o logótipo do serviço está na cápsula do topo (ao lado do cubo) e a seta de voltar sai (o Voltar do sistema fica); as abas sobem para o lugar dessa fila */
+@media (max-width: 700px) {
+    .fp-svcpage .fp-svc-head { display: none; }
+    html .fp-svcpage { padding-top: 6.2rem; }
+}
+
+/* banner fixo: sem gesto de deslizar nem arrastar a imagem, sem esticar no fim da página (o scroll vertical da página continua) */
+.fp-svcpage .fp-hero { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fp-svcpage .fp-hero-bg { pointer-events: none; -webkit-user-drag: none; user-drag: none; }
+html[data-fp-route="servico"] { overscroll-behavior-x: none; }
+html[data-fp-route="servico"], html[data-fp-route="servico"] body { overflow-x: clip; }

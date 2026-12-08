@@ -48,13 +48,6 @@
         return homes[svc];
     }
     function loadCatalog(sec) {
-        if (sec.local) return Promise.resolve(foundInSearch(sec.local));
-        if (sec.withLocal) {
-            return loadCatalog(Object.assign({}, sec, { withLocal: null })).catch(function () { return []; }).then(function (list) {
-                var seen = {};
-                return foundInSearch(sec.withLocal).concat(list).filter(function (m) { if (seen[m.id]) return false; seen[m.id] = 1; return true; });
-            });
-        }
         if (sec.home) {
             return homeData(sec.home).then(function (h) {
                 if (sec.key === 'genre') { var g = (h.genres || []).filter(function (x) { return x.code === sec.code; })[0]; return (g && g.metas) || []; }
@@ -101,7 +94,6 @@
         if (s.id === 'cinemateca') {
             switch (tab) {
                 case 'Início': return [
-                    { title: 'Encontrados na busca', local: 'all', hideEmpty: true },
                     { title: 'Nos cinemas e lançamentos', file: 'cine-cinemas' },
                     { title: 'Clássicos', file: 'cine-classicos' },
                     { title: 'Filmes fora dos streamings', file: 'cine-movie' },
@@ -109,8 +101,8 @@
                 ];
                 case 'Nos cinemas': return [{ title: 'Nos cinemas e lançamentos', file: 'cine-cinemas', grid: true }];
                 case 'Clássicos': return [{ title: 'Clássicos', file: 'cine-classicos', grid: true }];
-                case 'Filmes': return [{ title: 'Filmes fora dos streamings', file: 'cine-movie', grid: true, withLocal: 'movie' }];
-                case 'Séries': return [{ title: 'Séries fora dos streamings', file: 'cine-series', grid: true, withLocal: 'series' }];
+                case 'Filmes': return [{ title: 'Filmes fora dos streamings', file: 'cine-movie', grid: true }];
+                case 'Séries': return [{ title: 'Séries fora dos streamings', file: 'cine-series', grid: true }];
                 default: return [];
             }
         }
@@ -160,7 +152,7 @@
     function fillHero(hero, m, ctx) {
         hero.innerHTML = '';
         if (m) {
-            var bg = el('img', 'fp-hero-bg'); bg.alt = '';
+            var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
             bg.onerror = function () { bg.remove(); }; bg.onload = function () { bg.classList.add('is-ready'); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = m.background || FP.backdrop(m.id) || '';
@@ -230,7 +222,8 @@
                 });
                 track.appendChild(frag);
             }
-            if (onFirst) onFirst(list[0]);
+            // o destaque nunca é um título sem imagem: passa ao seguinte que tenha fundo ou cartaz
+            if (onFirst) { var cand = null; for (var ci = 0; ci < list.length && !cand; ci++) if (list[ci].background || FP.backdrop(list[ci].id)) cand = list[ci]; onFirst(cand || false); }
             ctx.settle();
         }).catch(function () {
             fin();
@@ -284,8 +277,8 @@
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         restore = null;
         var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
-        // Mac: o logótipo do serviço (ou o nome, se não houver pasta de logótipos) vai para o topo, ao lado do cubo da app; a seta de voltar sai (Esc e gfBack continuam)
-        if (FP.app === 'mac' && FP.topSvc) {
+        // Mac e telemóvel: o logótipo do serviço (ou o nome, se não houver pasta de logótipos) vai para o topo, ao lado do cubo da app; a seta de voltar sai (Esc, gfBack e o Voltar do sistema continuam; o navegador largo mantém o cabeçalho de sempre)
+        if (FP.topSvc) {
             var tn = el('span', 'fp-svc-top-name', s.name);
             FP.logos.when(s.id, function (lg) {
                 if (!lg || !alive) return;
@@ -360,7 +353,7 @@
         });
         return {
             el: page,
-            destroy: function () { alive = false; if (FP.app === 'mac' && FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
+            destroy: function () { alive = false; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
         };
     });
 })(window);
