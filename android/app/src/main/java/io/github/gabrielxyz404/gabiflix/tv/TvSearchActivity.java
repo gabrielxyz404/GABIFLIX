@@ -151,7 +151,7 @@ public class TvSearchActivity extends TvBase {
                 status.setText(local.size() + " resultados · procurando mais…");
                 focusGridIfReady();
             });
-            return LocalSearch.merge(local, Stremio.search(q));
+            return LocalSearch.merge(local, Conta.search(q));
         }, (list, err) -> {
             if (my != seq || !alive()) return;
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local

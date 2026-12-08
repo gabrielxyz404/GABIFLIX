@@ -50,7 +50,7 @@ final class SimilarLoader {
     private static boolean fresh(Hit h) { return h != null && System.currentTimeMillis() - h.at <= TTL_MS; }
 
     private static String catalogUrl(String type, String genre) {
-        return Stremio.CINEMETA + "/catalog/" + Uri.encode(type) + "/top/genre=" + Uri.encode(genre) + ".json";
+        return Conta.CINEMETA + "/catalog/" + Uri.encode(type) + "/top/genre=" + Uri.encode(genre) + ".json";
     }
 
     /**

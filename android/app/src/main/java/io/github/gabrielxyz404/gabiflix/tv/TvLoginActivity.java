@@ -50,7 +50,7 @@ public class TvLoginActivity extends TvBase {
 
         root.addView(box, new LinearLayout.LayoutParams(Ui.dp(this, 520), ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
-        String saved = Stremio.email(this);
+        String saved = Conta.email(this);
         if (saved != null) email.setText(saved);
         focusLater(email);
     }
@@ -84,7 +84,7 @@ public class TvLoginActivity extends TvBase {
         status.setText("A entrar…");
         go.setEnabled(false);
         android.content.Context c = getApplicationContext();
-        Net.async(() -> { Stremio.login(c, e, p); return true; }, (ok, err) -> {
+        Net.async(() -> { Conta.login(c, e, p); return true; }, (ok, err) -> {
             go.setEnabled(true);
             if (err != null) {
                 status.setTextColor(0xFFFF8A80);

@@ -506,10 +506,10 @@ public class TvCatalogActivity extends TvBase {
                 if (tok != spotTok) return;
                 Net.async(() -> {
                     if (tok != spotTok) return null;   // o foco já passou para outro título: não gasta rede nem processador
-                    String d = Stremio.ptDescription(id), g = "";
+                    String d = Conta.ptDescription(id), g = "";
                     try {
                         if (d == null || d.isEmpty() || (m.optString("genre").isEmpty() && m.optJSONArray("genres") == null)) {
-                            JSONObject f = Stremio.meta(m.optString("type"), id);
+                            JSONObject f = Conta.meta(m.optString("type"), id);
                             if (d == null || d.isEmpty()) d = f.optString("description", "");
                             JSONArray ga = f.optJSONArray("genres");
                             if (ga != null && ga.length() > 0) g = ga.optString(0);
@@ -732,7 +732,7 @@ public class TvCatalogActivity extends TvBase {
      * houver nenhuma fileira para mostrar, aparece a mensagem com o botão "Tentar de novo".
      */
     private void loadSection(Services.Section sec, Row r, int gen, Retry rt) {
-        Net.<Object>async(() -> { if (sec.genres) return Stremio.data(sec.home + "-home"); return load(sec); }, (res, err) -> {
+        Net.<Object>async(() -> { if (sec.genres) return Conta.data(sec.home + "-home"); return load(sec); }, (res, err) -> {
             if (gen != generation || !alive()) return;
             boolean first = !r.answered;
             r.answered = true;
@@ -756,7 +756,7 @@ public class TvCatalogActivity extends TvBase {
                         if (g == null) continue;
                         Row gr = new Row();
                         gr.title = g.optString("title");
-                        gr.metas = cap(Stremio.metas(g.optJSONArray("metas")), 30);
+                        gr.metas = cap(Conta.metas(g.optJSONArray("metas")), 30);
                         gr.loaded = true;
                         rows.slots.add(at++, gr);
                     }
@@ -871,20 +871,20 @@ public class TvCatalogActivity extends TvBase {
 
     private static List<JSONObject> load(Services.Section sec) throws Exception {
         if (sec.file != null) {
-            List<JSONObject> metas = Stremio.metas(Stremio.data(sec.file).optJSONArray("metas"));
+            List<JSONObject> metas = Conta.metas(Conta.data(sec.file).optJSONArray("metas"));
             // abas Filmes/Séries dos serviços: junta o arquivo -extra (até 2000 títulos, como no celular)
             if (sec.grid && sec.file.matches("(netflix|disney|prime|hbo|appletv|paramount|globoplay|clarovideo)-(movie|series)")) {
                 try {
                     Set<String> seen = new HashSet<>();
                     for (JSONObject m : metas) seen.add(m.optString("id"));
-                    for (JSONObject m : Stremio.metas(Stremio.data(sec.file + "-extra").optJSONArray("metas")))
+                    for (JSONObject m : Conta.metas(Conta.data(sec.file + "-extra").optJSONArray("metas")))
                         if (seen.add(m.optString("id"))) metas.add(m);
                 } catch (Exception ignored) {} // sem o arquivo extra, fica a lista de sempre
             }
             return metas;
         }
-        JSONObject home = Stremio.data(sec.home + "-home");
-        return Stremio.metas(home.optJSONArray(sec.key));
+        JSONObject home = Conta.data(sec.home + "-home");
+        return Conta.metas(home.optJSONArray(sec.key));
     }
 
     // ---------- Continuar assistindo (só os títulos deste serviço) ----------
@@ -892,22 +892,22 @@ public class TvCatalogActivity extends TvBase {
     private Retry contRetry;
 
     private void loadContinue(Row r, int gen) {
-        if (!Stremio.loggedIn(this)) { r.loaded = true; r.metas = null; if (rows != null) rows.sync(); return; }
+        if (!Conta.loggedIn(this)) { r.loaded = true; r.metas = null; if (rows != null) rows.sync(); return; }
         Context c = getApplicationContext();
         Net.async(() -> {
-            List<JSONObject> all = Stremio.continueWatching(c);
+            List<JSONObject> all = Conta.continueWatching(c);
             List<JSONObject> out = new ArrayList<>();
             if (all.isEmpty()) return out;
             if (service.id.equals("cinemateca")) {
                 Set<String> any = new HashSet<>();
-                for (String s : Services.SERVICE_IDS) any.addAll(Stremio.ids(s));
-                if (any.isEmpty()) throw new java.io.IOException("sem as listas de códigos dos serviços");   // Stremio.ids devolve vazio quando a rede falha: não é "nenhum título"
+                for (String s : Services.SERVICE_IDS) any.addAll(Conta.ids(s));
+                if (any.isEmpty()) throw new java.io.IOException("sem as listas de códigos dos serviços");   // Conta.ids devolve vazio quando a rede falha: não é "nenhum título"
                 for (JSONObject it : all) if (!any.contains(it.optString("_id"))) out.add(it);
             } else {
-                Set<String> mine = new HashSet<>(Stremio.ids(service.id));
+                Set<String> mine = new HashSet<>(Conta.ids(service.id));
                 if (mine.isEmpty()) throw new java.io.IOException("sem a lista de códigos do serviço");
                 if (service.id.equals("disney")) for (String f : new String[]{"disney-disney", "disney-pixar", "disney-marvel", "disney-starwars", "disney-natgeo"}) {
-                    try { for (JSONObject m : Stremio.metas(Stremio.data(f).optJSONArray("metas"))) mine.add(m.optString("id")); } catch (Exception ignored) {}
+                    try { for (JSONObject m : Conta.metas(Conta.data(f).optJSONArray("metas"))) mine.add(m.optString("id")); } catch (Exception ignored) {}
                 }
                 for (JSONObject it : all) if (mine.contains(it.optString("_id"))) out.add(it);
             }
@@ -920,7 +920,7 @@ public class TvCatalogActivity extends TvBase {
                 return;
             }
             if (contRetry != null) contRetry.ok();
-            Stremio.warmEpisodes(c, list, () -> { if (alive() && gen == generation) loadContinue(r, gen); });
+            Conta.warmEpisodes(c, list, () -> { if (alive() && gen == generation) loadContinue(r, gen); });
             boolean same = r.loaded && sig(r.metas).equals(sig(list));
             r.metas = list;
             r.loaded = true;
@@ -936,7 +936,7 @@ public class TvCatalogActivity extends TvBase {
         StringBuilder b = new StringBuilder();
         for (JSONObject it : l) {
             JSONObject st = it.optJSONObject("state");
-            b.append(it.optString("_id")).append(':').append(st != null ? st.optString("video_id", "") : "").append(':').append(st != null ? st.optLong("timeOffset") / 30000 : 0).append(':').append(Stremio.card(it)).append(',');
+            b.append(it.optString("_id")).append(':').append(st != null ? st.optString("video_id", "") : "").append(':').append(st != null ? st.optLong("timeOffset") / 30000 : 0).append(':').append(Conta.card(it)).append(',');
         }
         return b.toString();
     }
@@ -978,7 +978,7 @@ public class TvCatalogActivity extends TvBase {
                     int target = Math.min(Math.max(at, 0), rows.shown.size() - 1);
                     if (target >= 0) outer.postDelayed(() -> { if (alive()) focusRow(target, 0, 0); }, 60);
                     Context c = getApplicationContext();
-                    Net.async(() -> { Stremio.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
+                    Net.async(() -> { Conta.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })
                 .action("Abrir a página (escolher outra fonte)", () -> PosterAdapter.open(this, item))
                 .action("Cancelar", null)

@@ -144,10 +144,10 @@ public class TvHomeActivity extends TvBase {
         String testHosts = getIntent().getStringExtra("gfTestSiteHosts");
         if (testHosts != null && testHosts.contains(",")) io.github.gabrielxyz404.gabiflix.Site.useTestHosts(testHosts.split(",")[0], testHosts.split(",")[1]);
         if (getIntent().getStringExtra("gfTestApi") != null) {   // só nos testes (gfTestLib: biblioteca de mentira, {"codigo": {item}})
-            Stremio.useTestApi(getIntent().getStringExtra("gfTestApi"));
-            if (getIntent().getBooleanExtra("gfTestApiLive", false)) Stremio.testLogin(getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
-            else Stremio.fakeLibrary(getApplicationContext(), testLibrary(getIntent().getStringExtra("gfTestLib")));
-            Stremio.testShiftHours(getIntent().getIntExtra("gfTestHourShift", 0));
+            Conta.useTestApi(getIntent().getStringExtra("gfTestApi"));
+            if (getIntent().getBooleanExtra("gfTestApiLive", false)) Conta.testLogin(getApplicationContext());   // conta de mentira, mas a biblioteca vem da API de teste (caminho de verdade)
+            else Conta.fakeLibrary(getApplicationContext(), testLibrary(getIntent().getStringExtra("gfTestLib")));
+            Conta.testShiftHours(getIntent().getIntExtra("gfTestHourShift", 0));
         }
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
@@ -343,8 +343,8 @@ public class TvHomeActivity extends TvBase {
         Net.async(() -> {
             Feature f = loadFeature(s);      // os dados do serviço (o erro sobe: é ele que dispara a nova tentativa)
             try {                            // o resto do Início do serviço fica já em memória; se isto falhar o destaque vale na mesma
-                if (s.id.equals("cinemateca")) Stremio.data("cine-classicos");
-                if (s.id.equals("netflix")) { Stremio.data("netflix-top10-br-series"); Stremio.data("netflix-top10-br-movie"); }
+                if (s.id.equals("cinemateca")) Conta.data("cine-classicos");
+                if (s.id.equals("netflix")) { Conta.data("netflix-top10-br-series"); Conta.data("netflix-top10-br-movie"); }
             } catch (Exception ignored) {}
             return f;
         }, (f, e) -> {
@@ -362,8 +362,8 @@ public class TvHomeActivity extends TvBase {
     /** o primeiro título em alta do serviço, com a sinopse em português */
     private static Feature loadFeature(Services.Service s) throws Exception {
         boolean cine = s.id.equals("cinemateca");
-        JSONArray arr = cine ? Stremio.data("cine-cinemas").optJSONArray("metas") : Stremio.data(s.id + "-home").optJSONArray("top10");
-        if ((arr == null || arr.length() == 0) && !cine) arr = Stremio.data(s.id + "-home").optJSONArray("movie");
+        JSONArray arr = cine ? Conta.data("cine-cinemas").optJSONArray("metas") : Conta.data(s.id + "-home").optJSONArray("top10");
+        if ((arr == null || arr.length() == 0) && !cine) arr = Conta.data(s.id + "-home").optJSONArray("movie");
         Feature f = new Feature();
         if (arr == null) return f;
         for (int i = 0; i < arr.length() && i < 10; i++) {
@@ -376,7 +376,7 @@ public class TvHomeActivity extends TvBase {
             f.title = m.optString("name");
             f.image = bg;
             f.info = m.optString("releaseInfo", "");
-            String d = Stremio.ptDescription(id);
+            String d = Conta.ptDescription(id);
             f.text = d != null ? d : "";
             break;
         }
@@ -453,7 +453,7 @@ public class TvHomeActivity extends TvBase {
         // só nos testes (com a API de teste): como se o player tivesse fechado a meio de um vídeo: o próximo onResume entrega o progresso à biblioteca
         // {"meta": {id,type,name,poster}, "videoId": "...", "time": ms, "length": ms}
         String played = i != null ? i.getStringExtra("gfTestPlayed") : null;
-        if (played != null && Stremio.testApi()) {
+        if (played != null && Conta.testApi()) {
             try {
                 JSONObject p = new JSONObject(played);
                 String vid = p.getString("videoId");
@@ -464,7 +464,7 @@ public class TvHomeActivity extends TvBase {
             return;
         }
         if (i != null && i.getBooleanExtra("gfTestPicker", false)) {
-            java.util.List<Stremio.Source> l = new java.util.ArrayList<>();
+            java.util.List<Conta.Source> l = new java.util.ArrayList<>();
             String[][] f = {
                     {"Torrentio", "[RD+] Torrentio\n1080p", "Filme.2024.1080p.WEB-DL.DUAL.mkv\n👤 120 💾 2.4 GB ⚙️ TPB"},
                     {"Torrentio", "[TB+] Torrentio\n4k", "Filme.2024.2160p.HDR.mkv\n👤 80 💾 14.2 GB ⚙️ RARBG"},
@@ -477,18 +477,18 @@ public class TvHomeActivity extends TvBase {
                     {"Torrentio", "[RD+] Torrentio\n4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1 Atmos\n👤 12 💾 18.4 GB ⚙️ YTS"},
                     {"Torrentio", "[TB+] Torrentio\n4k", "Filme.2024.NaoE4K.2160p.WEB-DL.x265-GRP.mkv\n👤 30 💾 7.5 GB ⚙️ TPB"},
                     {"Torrentio", "[RD+] Torrentio\n1080p", "Filme.2024.1080p.WEB-DL.mkv\n👤 120 💾 2.4 GB ⚙️ TPB"}};
-            for (String[] x : f) { Stremio.Source s = new Stremio.Source(); s.addon = x[0]; s.name = x[1]; s.title = x[2]; s.url = "http://x/" + l.size(); l.add(s); }
+            for (String[] x : f) { Conta.Source s = new Conta.Source(); s.addon = x[0]; s.name = x[1]; s.title = x[2]; s.url = "http://x/" + l.size(); l.add(s); }
             SourcePicker p = new SourcePicker(this, "Filme de teste", src -> {});
             p.show();
             if (i.getBooleanExtra("gfTestPickerLate", false)) {
                 // só para os testes: os addons respondem um a um. O 1º traz as fontes que o teste vai percorrer com o controle; os outros chegam
                 // 5 s e 9 s depois (como um addon lento) e a seleção do teste NÃO pode ser mexida por eles.
-                java.util.List<Stremio.Source> first = new java.util.ArrayList<>();
-                for (Stremio.Source s : l) if ("Torrentio".equals(s.addon)) first.add(s);
-                java.util.List<Stremio.Source> second = new java.util.ArrayList<>(first);
-                java.util.List<Stremio.Source> third = new java.util.ArrayList<>(first);
-                for (Stremio.Source s : l) if ("TorrentsDB".equals(s.addon)) { second.add(s); third.add(s); }
-                Stremio.Source extra = new Stremio.Source(); extra.addon = "Outro"; extra.name = "[RD+] Outro 1080p"; extra.title = "Filme 2024 1080p\n💾 1 GB"; extra.url = "http://x/9";
+                java.util.List<Conta.Source> first = new java.util.ArrayList<>();
+                for (Conta.Source s : l) if ("Torrentio".equals(s.addon)) first.add(s);
+                java.util.List<Conta.Source> second = new java.util.ArrayList<>(first);
+                java.util.List<Conta.Source> third = new java.util.ArrayList<>(first);
+                for (Conta.Source s : l) if ("TorrentsDB".equals(s.addon)) { second.add(s); third.add(s); }
+                Conta.Source extra = new Conta.Source(); extra.addon = "Outro"; extra.name = "[RD+] Outro 1080p"; extra.title = "Filme 2024 1080p\n💾 1 GB"; extra.url = "http://x/9";
                 third.add(extra);
                 list.postDelayed(() -> p.update(first, false), 500);
                 list.postDelayed(() -> p.update(second, false), 5000);
@@ -502,11 +502,11 @@ public class TvHomeActivity extends TvBase {
             Net.async(() -> {
                 java.util.Map<String, org.json.JSONObject> m = new java.util.LinkedHashMap<>();
                 int n = 0;
-                for (String id : Stremio.ids("netflix")) {
+                for (String id : Conta.ids("netflix")) {
                     org.json.JSONObject meta = null;
                     String type = "movie";
                     for (String t : new String[]{"movie", "series"}) {
-                        try { meta = Stremio.meta(t, id); type = t; break; } catch (Exception ignored) {}
+                        try { meta = Conta.meta(t, id); type = t; break; } catch (Exception ignored) {}
                     }
                     if (meta == null) continue;
                     org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 900000L).put("duration", 2700000L)
@@ -517,7 +517,7 @@ public class TvHomeActivity extends TvBase {
                 }
                 return m;
             }, (m, e) -> {
-                if (m != null) Stremio.fakeLibrary(getApplicationContext(), m);
+                if (m != null) Conta.fakeLibrary(getApplicationContext(), m);
                 startActivity(new Intent(this, TvCatalogActivity.class).putExtra("service", "netflix"));
             });
             return;
@@ -527,11 +527,11 @@ public class TvHomeActivity extends TvBase {
             Net.async(() -> {
                 java.util.Map<String, org.json.JSONObject> m = new java.util.LinkedHashMap<>();
                 int n = 0;
-                for (String id : Stremio.ids("netflix")) {
+                for (String id : Conta.ids("netflix")) {
                     org.json.JSONObject meta = null;
                     String type = "movie";
                     for (String t : new String[]{"movie", "series"}) {
-                        try { meta = Stremio.meta(t, id); type = t; break; } catch (Exception ignored) {}
+                        try { meta = Conta.meta(t, id); type = t; break; } catch (Exception ignored) {}
                     }
                     if (meta == null) continue;
                     org.json.JSONObject st = new org.json.JSONObject().put("timeOffset", 900000L).put("duration", 2700000L)
@@ -542,7 +542,7 @@ public class TvHomeActivity extends TvBase {
                 }
                 return m;
             }, (m, e) -> {
-                if (m != null) Stremio.fakeLibrary(getApplicationContext(), m);
+                if (m != null) Conta.fakeLibrary(getApplicationContext(), m);
                 loadContinue();
             });
             return;
@@ -566,7 +566,7 @@ public class TvHomeActivity extends TvBase {
                         .put("removed", false).put("temp", false).put("state", st);
                 java.util.Map<String, org.json.JSONObject> m = new java.util.concurrent.ConcurrentHashMap<>();
                 m.put(sid, item);
-                Stremio.fakeLibrary(getApplicationContext(), m);
+                Conta.fakeLibrary(getApplicationContext(), m);
                 org.json.JSONObject meta = new org.json.JSONObject().put("id", sid).put("type", "series").put("name", "Série de teste");
                 org.json.JSONArray vids = new org.json.JSONArray();
                 for (int e = 1; e <= 3; e++) vids.put(new org.json.JSONObject().put("id", sid + ":1:" + e).put("season", 1).put("episode", e).put("name", "Episódio " + e));
@@ -601,7 +601,7 @@ public class TvHomeActivity extends TvBase {
         }
         try {
             org.json.JSONObject meta = new org.json.JSONObject().put("id", "tt1254207").put("type", "movie").put("name", "Big Buck Bunny");
-            Stremio.Source src = new Stremio.Source();
+            Conta.Source src = new Conta.Source();
             src.url = url;
             play(meta, "tt1254207", src);
         } catch (Exception ignored) {}
@@ -621,15 +621,15 @@ public class TvHomeActivity extends TvBase {
      * pedido repete-se sozinho, ao fim de 2, 5 e 15 s e quando a rede volta.
      */
     private void loadContinue() {
-        if (!Stremio.loggedIn(this)) { contRetry.ok(); showContinue(null); return; }
+        if (!Conta.loggedIn(this)) { contRetry.ok(); showContinue(null); return; }
         Context c = getApplicationContext();
-        Net.async(() -> Stremio.continueWatching(c), (l, e) -> {
+        Net.async(() -> Conta.continueWatching(c), (l, e) -> {
             if (!alive()) return;
             if (l == null) { contRetry.fail(); return; }
             contRetry.ok();
             showContinue(l);
             // as listas de episódios (nome do episódio no cartão, passar ao seguinte): se chegaram coisas novas, a fila refaz-se uma vez
-            Stremio.warmEpisodes(c, l, () -> { if (alive()) loadContinue(); });
+            Conta.warmEpisodes(c, l, () -> { if (alive()) loadContinue(); });
         });
     }
 
@@ -672,7 +672,7 @@ public class TvHomeActivity extends TvBase {
         for (JSONObject it : l) {
             JSONObject st = it.optJSONObject("state");
             b.append(it.optString("_id")).append('|').append(st != null ? st.optString("video_id", "") : "").append('|')
-                    .append(st != null ? st.optLong("timeOffset") / 30000 : 0).append('|').append(Stremio.card(it)).append(',');
+                    .append(st != null ? st.optLong("timeOffset") / 30000 : 0).append('|').append(Conta.card(it)).append(',');
         }
         return b.toString();
     }
@@ -698,7 +698,7 @@ public class TvHomeActivity extends TvBase {
                     if (rest.isEmpty()) { contBox.setVisibility(View.GONE); focusCard(lastFocused, 0); }
                     else focusCont(Math.min(Math.max(pos, 0), rest.size() - 1), 0);
                     Context c = getApplicationContext();
-                    Net.async(() -> { Stremio.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
+                    Net.async(() -> { Conta.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })
                 .action("Abrir a página (escolher outra fonte)", () -> PosterAdapter.open(this, item))
                 .action("Cancelar", null)
@@ -888,9 +888,9 @@ public class TvHomeActivity extends TvBase {
     }
 
     private void onAccount() {
-        if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
+        if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
-        sheet(Stremio.email(this), "", new String[]{"Ajustar a TV ao filme: " + (rateOn ? "ligado" : "desligado"), "Sair da conta", "Fechar"},
+        sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme: " + (rateOn ? "ligado" : "desligado"), "Sair da conta", "Fechar"},
                 new Runnable[]{() -> {   // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão
                     io.github.gabrielxyz404.gabiflix.PlayerActivity.storeMatchRate(this, !rateOn);
                     android.widget.Toast.makeText(this, !rateOn ? "A TV vai ajustar-se ao filme" : "A TV deixa de se ajustar ao filme", android.widget.Toast.LENGTH_SHORT).show();
@@ -904,7 +904,7 @@ public class TvHomeActivity extends TvBase {
     private void confirmLogout() {
         if (!alive()) return;
         sheet("Sair da conta?", "Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.", new String[]{"Cancelar", "Sair"},
-                new Runnable[]{null, () -> { Stremio.logout(this); loadContinue(); }}, 0);
+                new Runnable[]{null, () -> { Conta.logout(this); loadContinue(); }}, 0);
     }
 
     /**

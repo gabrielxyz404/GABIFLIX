@@ -298,7 +298,4 @@ final class PlayerFlow {
     EpisodeFlow.Src current() { return cur; }
     List<String[]> bases() { return bases; }
     String metaBase() { return metaBase; }
-    String basesExtra() { return a.getIntent().getStringExtra(X_BASES); }
-
-    void clearSwitching() { switching = false; }
 }

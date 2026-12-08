@@ -4,7 +4,7 @@ import java.util.function.LongSupplier;
 
 /**
  * A cópia da biblioteca da conta e a hora a que foi pedida: decide se a que existe ainda serve e junta os pedidos que chegam ao mesmo tempo num só
- * (quem chega enquanto outro pedido corre espera por esse e fica com o resultado dele). Separado do Stremio para a prova na JVM.
+ * (quem chega enquanto outro pedido corre espera por esse e fica com o resultado dele). Separado da Conta para a prova na JVM.
  */
 final class LibCache<T> {
     interface Loader<T> { T load() throws Exception; }

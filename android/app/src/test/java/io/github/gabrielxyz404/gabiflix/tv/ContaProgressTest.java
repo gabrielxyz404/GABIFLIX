@@ -11,7 +11,7 @@ import org.junit.Test;
 import io.github.gabrielxyz404.gabiflix.EpisodeFlow;
 
 /** Fim de episódio: o Continuar assistindo passa para o episódio seguinte (video_id = o próximo, 1 ms de tempo) e o terminado fica como visto. */
-public class StremioProgressTest {
+public class ContaProgressTest {
     private static final String NOW = "2026-11-29T20:00:00.000Z", TODAY = "2026-11-29";
 
     private static JSONArray eps(int seasons, int perSeason) throws Exception {
@@ -33,27 +33,27 @@ public class StremioProgressTest {
     @Test public void endOfEpisodeAdvancesToTheNextOneAndKeepsTheSeriesInContinueWatching() throws Exception {
         JSONObject it = item("tt1:1:3", 2_400_000, 2_700_000);
         JSONArray v = eps(2, 5);
-        Stremio.applyProgress(it, series(), v, "tt1:1:3", 2_700_000, 2_700_000, true, NOW, TODAY);
+        Conta.applyProgress(it, series(), v, "tt1:1:3", 2_700_000, 2_700_000, true, NOW, TODAY);
         JSONObject st = it.getJSONObject("state");
         assertEquals("o botão passa a oferecer E4, não E3", "tt1:1:4", st.optString("video_id"));
         assertTrue("fica no Continuar assistindo (só aparecem itens com tempo > 0)", st.optLong("timeOffset") > 0);
-        assertTrue("mas conta como 'ainda não começou'", st.optLong("timeOffset") < Stremio.MIN_RESUME_MS);
+        assertTrue("mas conta como 'ainda não começou'", st.optLong("timeOffset") < Conta.MIN_RESUME_MS);
         assertEquals(0, st.optLong("duration"));
         assertEquals(1, st.optInt("timesWatched"));
-        java.util.List<String> ids = Stremio.episodeIds(v);
+        java.util.List<String> ids = Conta.episodeIds(v);
         assertTrue("E3 marcado como visto", EpisodeFlow.isWatched(st.optString("watched"), ids, "tt1:1:3"));
         assertEquals(NOW, st.optString("lastWatched"));
     }
 
     @Test public void lastEpisodeOfASeasonGoesToTheNextSeason() throws Exception {
         JSONObject it = item("tt1:1:5", 100, 2_700_000);
-        Stremio.applyProgress(it, series(), eps(2, 5), "tt1:1:5", 2_650_000, 2_700_000, false, NOW, TODAY);   // passou de 92%: acabou
+        Conta.applyProgress(it, series(), eps(2, 5), "tt1:1:5", 2_650_000, 2_700_000, false, NOW, TODAY);   // passou de 92%: acabou
         assertEquals("tt1:2:1", it.getJSONObject("state").optString("video_id"));
     }
 
     @Test public void lastEpisodeOfTheSeriesLeavesContinueWatching() throws Exception {
         JSONObject it = item("tt1:2:5", 100, 2_700_000);
-        Stremio.applyProgress(it, series(), eps(2, 5), "tt1:2:5", 2_700_000, 2_700_000, true, NOW, TODAY);
+        Conta.applyProgress(it, series(), eps(2, 5), "tt1:2:5", 2_700_000, 2_700_000, true, NOW, TODAY);
         JSONObject st = it.getJSONObject("state");
         assertEquals("tt1:2:5", st.optString("video_id"));
         assertEquals(0, st.optLong("timeOffset"));
@@ -63,13 +63,13 @@ public class StremioProgressTest {
         JSONArray v = eps(1, 3);
         v.getJSONObject(2).put("released", "2026-12-20T00:00:00.000Z");
         JSONObject it = item("tt1:1:2", 100, 2_700_000);
-        Stremio.applyProgress(it, series(), v, "tt1:1:2", 2_700_000, 2_700_000, true, NOW, TODAY);
+        Conta.applyProgress(it, series(), v, "tt1:1:2", 2_700_000, 2_700_000, true, NOW, TODAY);
         assertEquals(0, it.getJSONObject("state").optLong("timeOffset"));
     }
 
     @Test public void midEpisodeKeepsTheEpisodeAndTheTime() throws Exception {
         JSONObject it = item("tt1:1:3", 0, 0);
-        Stremio.applyProgress(it, series(), eps(1, 5), "tt1:1:3", 900_000, 2_700_000, false, NOW, TODAY);
+        Conta.applyProgress(it, series(), eps(1, 5), "tt1:1:3", 900_000, 2_700_000, false, NOW, TODAY);
         JSONObject st = it.getJSONObject("state");
         assertEquals("tt1:1:3", st.optString("video_id"));
         assertEquals(900_000, st.optLong("timeOffset"));
@@ -80,14 +80,14 @@ public class StremioProgressTest {
     @Test public void anotherDeviceAlreadyOnAnotherEpisodeDoesNotCountItsTimeAsOurs() throws Exception {
         // o item relido da conta está noutro episódio com muito tempo: o tempo assistido aqui conta só o que se viu aqui
         JSONObject it = item("tt1:1:5", 2_000_000, 2_700_000);
-        Stremio.applyProgress(it, series(), eps(1, 5), "tt1:1:2", 600_000, 2_700_000, false, NOW, TODAY);
+        Conta.applyProgress(it, series(), eps(1, 5), "tt1:1:2", 600_000, 2_700_000, false, NOW, TODAY);
         assertEquals(600_000, it.getJSONObject("state").optLong("timeWatched"));
     }
 
     @Test public void movieFinishedIsFlaggedWatchedWithNoTime() throws Exception {
         JSONObject it = item(null, 0, 0);
         it.put("_id", "tt9");
-        Stremio.applyProgress(it, new JSONObject().put("id", "tt9").put("type", "movie"), null, "tt9", 7_000_000, 7_200_000, false, NOW, TODAY);
+        Conta.applyProgress(it, new JSONObject().put("id", "tt9").put("type", "movie"), null, "tt9", 7_000_000, 7_200_000, false, NOW, TODAY);
         JSONObject st = it.getJSONObject("state");
         assertEquals(0, st.optLong("timeOffset"));
         assertEquals(1, st.optInt("flaggedWatched"));
@@ -98,14 +98,14 @@ public class StremioProgressTest {
 
     @Test public void finishedMovieLeavesTheWatchlistButKeepsProgressAndWatchedAndComesBackOnlyWhenReopened() throws Exception {
         JSONObject it = item(null, 0, 0);
-        Stremio.applyProgress(it, movie(), null, "tt9", 109 * 60_000L, 120 * 60_000L, true, NOW, TODAY);   // 2 h, genérico de 12 min
+        Conta.applyProgress(it, movie(), null, "tt9", 109 * 60_000L, 120 * 60_000L, true, NOW, TODAY);   // 2 h, genérico de 12 min
         assertTrue(it.optBoolean("removed"));
         JSONObject st = it.getJSONObject("state");
         assertEquals(1, st.optInt("flaggedWatched"));
         assertEquals(1, st.optInt("timesWatched"));
         assertEquals(109 * 60_000L, st.optLong("timeWatched"));
         // a pessoa volta a abrir e para a meio: fica só no Continuar a ver (temp), sem voltar ao Mais Tarde
-        Stremio.applyProgress(it, movie(), null, "tt9", 20 * 60_000L, 120 * 60_000L, false, NOW, TODAY);
+        Conta.applyProgress(it, movie(), null, "tt9", 20 * 60_000L, 120 * 60_000L, false, NOW, TODAY);
         assertTrue(it.optBoolean("removed"));
         assertTrue(it.optBoolean("temp"));
         assertEquals(20 * 60_000L, st.optLong("timeOffset"));
@@ -113,25 +113,25 @@ public class StremioProgressTest {
 
     @Test public void movieStoppedInTheMiddleStaysInTheWatchlist() throws Exception {
         JSONObject it = item(null, 0, 0);
-        Stremio.applyProgress(it, movie(), null, "tt9", 30 * 60_000L, 120 * 60_000L, false, NOW, TODAY);
+        Conta.applyProgress(it, movie(), null, "tt9", 30 * 60_000L, 120 * 60_000L, false, NOW, TODAY);
         assertFalse(it.optBoolean("removed"));
     }
 
     @Test public void seriesStaysInTheWatchlistUntilTheLastEpisodeEnds() throws Exception {
         JSONObject it = item("tt1:2:4", 100, 2_700_000);
-        Stremio.applyProgress(it, series(), eps(2, 5), "tt1:2:4", 2_700_000, 2_700_000, true, NOW, TODAY);
+        Conta.applyProgress(it, series(), eps(2, 5), "tt1:2:4", 2_700_000, 2_700_000, true, NOW, TODAY);
         assertFalse(it.optBoolean("removed"));
         JSONObject last = item("tt1:2:5", 100, 2_700_000);
-        Stremio.applyProgress(last, series(), eps(2, 5), "tt1:2:5", 2_700_000, 2_700_000, true, NOW, TODAY);
+        Conta.applyProgress(last, series(), eps(2, 5), "tt1:2:5", 2_700_000, 2_700_000, true, NOW, TODAY);
         assertTrue(last.optBoolean("removed"));
     }
 
     @Test public void existingWatchedListIsKept() throws Exception {
         JSONArray v = eps(1, 5);
-        java.util.List<String> ids = Stremio.episodeIds(v);
+        java.util.List<String> ids = Conta.episodeIds(v);
         JSONObject it = item("tt1:1:3", 100, 2_700_000);
         it.getJSONObject("state").put("watched", EpisodeFlow.markWatched(null, ids, "tt1:1:1"));
-        Stremio.applyProgress(it, series(), v, "tt1:1:3", 2_700_000, 2_700_000, true, NOW, TODAY);
+        Conta.applyProgress(it, series(), v, "tt1:1:3", 2_700_000, 2_700_000, true, NOW, TODAY);
         String w = it.getJSONObject("state").optString("watched");
         assertTrue(EpisodeFlow.isWatched(w, ids, "tt1:1:1") && EpisodeFlow.isWatched(w, ids, "tt1:1:3"));
         assertEquals(false, EpisodeFlow.isWatched(w, ids, "tt1:1:2"));
@@ -144,7 +144,7 @@ public class StremioProgressTest {
     @Test public void movieClosedInsideALongCreditsRollIsWatchedWhenThePlayerSaysSo() throws Exception {
         // 2 h com 12 min de genérico: fecha aos 109 min (90,8 %); o player detetou o genérico e entrega "ended"
         JSONObject it = item(null, 0, 0);
-        Stremio.applyProgress(it, movie(), null, "tt9", 109 * 60_000L, 120 * 60_000L, true, NOW, TODAY);
+        Conta.applyProgress(it, movie(), null, "tt9", 109 * 60_000L, 120 * 60_000L, true, NOW, TODAY);
         JSONObject st = it.getJSONObject("state");
         assertEquals(0, st.optLong("timeOffset"));
         assertEquals(1, st.optInt("flaggedWatched"));
@@ -152,16 +152,16 @@ public class StremioProgressTest {
 
     @Test public void movieWithLessThanEightMinutesLeftIsWatched() throws Exception {
         JSONObject it = item(null, 0, 0);
-        Stremio.applyProgress(it, movie(), null, "tt9", 83 * 60_000L, 90 * 60_000L, false, NOW, TODAY);   // 90 min: faltam 7 (92,2 %)
+        Conta.applyProgress(it, movie(), null, "tt9", 83 * 60_000L, 90 * 60_000L, false, NOW, TODAY);   // 90 min: faltam 7 (92,2 %)
         assertEquals(0, it.getJSONObject("state").optLong("timeOffset"));
         JSONObject it2 = item(null, 0, 0);
-        Stremio.applyProgress(it2, movie(), null, "tt9", 81 * 60_000L, 90 * 60_000L, false, NOW, TODAY);   // faltam 9: ainda não
+        Conta.applyProgress(it2, movie(), null, "tt9", 81 * 60_000L, 90 * 60_000L, false, NOW, TODAY);   // faltam 9: ainda não
         assertEquals(81 * 60_000L, it2.getJSONObject("state").optLong("timeOffset"));
     }
 
     @Test public void episodeFinishedWithoutTheEpisodeListStaysFinishedAndTheListSendsItToTheNextOne() throws Exception {
         JSONObject it = item("tt1:1:1", 100, 1_320_000);
-        Stremio.applyProgress(it, series(), null, "tt1:1:1", 1_320_000, 1_320_000, true, NOW, TODAY);   // sem lista (sem rede)
+        Conta.applyProgress(it, series(), null, "tt1:1:1", 1_320_000, 1_320_000, true, NOW, TODAY);   // sem lista (sem rede)
         JSONObject st = it.getJSONObject("state");
         assertEquals("tt1:1:1", st.optString("video_id"));
         assertTrue("continua na lista, mas como acabado", st.optLong("timeOffset") >= 1_320_000);
@@ -171,53 +171,53 @@ public class StremioProgressTest {
     }
 
     @Test public void cardsShowTheEpisodeAndTheBarOnlyWhenInTheMiddle() throws Exception {
-        Stremio.fakeEpisodes("tt1", eps(1, 3));
+        Conta.fakeEpisodes("tt1", eps(1, 3));
         JSONObject mid = item("tt1:1:2", 900_000, 1_800_000).put("type", "series").put("name", "Série");
-        io.github.gabrielxyz404.gabiflix.ContinueRules.Card a = Stremio.card(mid);
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card a = Conta.card(mid);
         assertEquals("T1 E2", a.line2);
         assertEquals(50, a.pct);
         JSONObject next = item("tt1:1:2", 1, 0).put("type", "series").put("name", "Série");
-        io.github.gabrielxyz404.gabiflix.ContinueRules.Card b = Stremio.card(next);
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card b = Conta.card(next);
         assertEquals("Próximo episódio", b.badge);
         assertEquals(-1, b.pct);
     }
 
     @Test public void theSameSourceIsPickedForTheNextEpisode() {
-        Stremio.Source cur = src("Torrentio", "Torrentio [RD+] 1080p", "Serie.S01E01.1080p.WEB-DL.x265-GRP\n💾 1.4 GB", "https://x/1");
-        Stremio.Source same = src("Torrentio", "Torrentio [RD+] 1080p", "Serie.S01E02.1080p.WEB-DL.x265-GRP\n💾 1.5 GB", "https://x/2");
-        Stremio.Source k4 = src("Torrentio", "Torrentio [RD+] 4k", "Serie.S01E02.2160p.WEB-DL.x265-GRP\n💾 9 GB", "https://x/4");
-        Stremio.Source other = src("Outro", "Outro [RD+] 1080p", "Serie.S01E02.1080p.WEB-DL.x265-GRP\n💾 1.5 GB", "https://x/5");
-        assertEquals(same, Stremio.matchSame(cur, java.util.Arrays.asList(k4, other, same)));
-        assertEquals(null, Stremio.matchSame(cur, java.util.Arrays.asList(k4, other)));
+        Conta.Source cur = src("Torrentio", "Torrentio [RD+] 1080p", "Serie.S01E01.1080p.WEB-DL.x265-GRP\n💾 1.4 GB", "https://x/1");
+        Conta.Source same = src("Torrentio", "Torrentio [RD+] 1080p", "Serie.S01E02.1080p.WEB-DL.x265-GRP\n💾 1.5 GB", "https://x/2");
+        Conta.Source k4 = src("Torrentio", "Torrentio [RD+] 4k", "Serie.S01E02.2160p.WEB-DL.x265-GRP\n💾 9 GB", "https://x/4");
+        Conta.Source other = src("Outro", "Outro [RD+] 1080p", "Serie.S01E02.1080p.WEB-DL.x265-GRP\n💾 1.5 GB", "https://x/5");
+        assertEquals(same, Conta.matchSame(cur, java.util.Arrays.asList(k4, other, same)));
+        assertEquals(null, Conta.matchSame(cur, java.util.Arrays.asList(k4, other)));
     }
 
-    private static Stremio.Source src(String addon, String name, String title, String url) {
-        Stremio.Source s = new Stremio.Source();
+    private static Conta.Source src(String addon, String name, String title, String url) {
+        Conta.Source s = new Conta.Source();
         s.addon = addon; s.name = name; s.title = title; s.url = url;
         return s;
     }
 
     @Test public void aSavedLinkIsFreshForTwoHoursThenTheSameSourceIsAskedAgainFromTheAddon() {
         long now = 10_000_000_000L;
-        Stremio.Source s = new Stremio.Source();
+        Conta.Source s = new Conta.Source();
         s.url = "http://x/a.mkv"; s.addon = "Torrentio"; s.name = "[RD+] Torrentio 1080p"; s.title = "Filme.2020.1080p.WEB-DL.x264-GRP\n💾 4 GB";
         s.savedAt = now - 10 * 60_000L;
-        assertTrue(Stremio.fresh(s, now));
+        assertTrue(Conta.fresh(s, now));
         s.savedAt = now - 3 * 3600_000L;
-        assertFalse("link velho: volta a pedir a fonte ao addon", Stremio.fresh(s, now));
+        assertFalse("link velho: volta a pedir a fonte ao addon", Conta.fresh(s, now));
         s.savedAt = 0;
-        assertFalse("sem data não se sabe: pede de novo", Stremio.fresh(s, now));
-        assertFalse(Stremio.fresh(null, now));
+        assertFalse("sem data não se sabe: pede de novo", Conta.fresh(s, now));
+        assertFalse(Conta.fresh(null, now));
         // o addon devolve a fonte com um link novo (o antigo expirou): é a mesma (addon, ficheiro, tamanho) e escolhe-se essa, não outra
-        Stremio.Source other = new Stremio.Source();
+        Conta.Source other = new Conta.Source();
         other.url = "http://x/b.mkv"; other.addon = "Torrentio"; other.name = "[RD+] Torrentio 720p"; other.title = "Filme.2020.720p.WEBRip.x264-OUTRO\n💾 1 GB";
-        Stremio.Source renewed = new Stremio.Source();
+        Conta.Source renewed = new Conta.Source();
         renewed.url = "http://x/NOVO-LINK.mkv"; renewed.addon = s.addon; renewed.name = s.name; renewed.title = s.title;
-        java.util.List<Stremio.Source> all = new java.util.ArrayList<>();
+        java.util.List<Conta.Source> all = new java.util.ArrayList<>();
         all.add(other); all.add(renewed);
-        assertEquals("http://x/NOVO-LINK.mkv", Stremio.matchSame(s, all).url);
+        assertEquals("http://x/NOVO-LINK.mkv", Conta.matchSame(s, all).url);
         // só há fontes de outra qualidade: não há fonte igual (abre a janela)
         all.remove(renewed);
-        assertEquals(null, Stremio.matchSame(s, all));
+        assertEquals(null, Conta.matchSame(s, all));
     }
 }
