@@ -1,0 +1,43 @@
+perfil=tv versao=depois
+30
+Physical size: 1920x1080
+x86
+4K: vista: faixa 3840x2160 -> SurfaceView (4K/HDR sem o limite de 1080p da TextureView)|vista: SurfaceView ligada (faixa 3840x2160) no ponto 0 ms|vista: filme reaberto no ponto 0 ms (SurfaceView)|vista: guarda quadros=1 (base 2) ativo=true vout=1 visto|vista: o libVLC conta 6 quadros; confere a superfície|vista: superfície: cópia da imagem código 0 (tentativa 1)|vista: a SurfaceView desenha|
+4K: VIDEOSTATS vista=SurfaceView mostrados=302 perdidos=0 decodificador=software (ffmpeg no libVLC) | faixa=3840x2160 ?fps vista=SurfaceView 1920x1080 ecra=1920x1080 a 60 Hz
+4K: SurfaceFlinger:   [SurfaceView - io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#0] 15.53 1.000 1.000 0.000;* Layer 0xf433c1f0 (Background for -SurfaceView - io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#0);* Layer 0xf4324130 (Background for -SurfaceView - io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#1);* Layer 0xf374a7e0 (SurfaceView - io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity#0); buffer: slot=-1 buffer=0x0 ; buffer: slot=-1 buffer=0x0 ;
+4K: atividade=.PlayerActivity
+4K: ecrã preto=0.000
+4K: legenda no ecrã=sim
+4K: controles: diferença na base=79.62 no topo=47.37 textos=[Voltar|uhd|Retroceder 10 s|Reproduzir ou pausar|Avançar 10 s|0:39|Linha do tempo|3:20|Legendas|Áudio|Ecrã: Normal|]
+4K: depois dos controles: VIDEOSTATS vista=SurfaceView mostrados=571 perdidos=0 decodificador=software (ffmpeg no libVLC) | faixa=3840x2160 ?fps vista=SurfaceView 1920x1080 ecra=1920x1080 a 60 Hz
+4K: depois de os controles sumirem: preto=0.082 VIDEOSTATS vista=SurfaceView mostrados=571 perdidos=0 decodificador=software (ffmpeg no libVLC) | faixa=3840x2160 ?fps vista=SurfaceView 1920x1080 ecra=1920x1080 a 60 Hz
+4K: MENU: INFO4K Imagem 3840x2160 (4K real) · vista SurfaceView (sem o limite de 1080p) · ecrã 1920x1080 a 60 Hz
+1080p: vista: faixa 1920x1080 -> fica TextureView|
+1080p: VIDEOSTATS vista=TextureView mostrados=367 perdidos=213 decodificador=software (ffmpeg no libVLC) | faixa=1920x1080 30fps vista=TextureView 1920x1080 ecra=1920x1080 a 60 Hz
+1080p: preto=0.000 legenda=sim
+HDR dito: vista: faixa 1920x1080 (a fonte diz HDR) -> SurfaceView (4K/HDR sem o limite de 1080p da TextureView)|vista: SurfaceView ligada (faixa 1920x1080 HDR) no ponto 400 ms|vista: filme reaberto no ponto 400 ms (SurfaceView)|vista: guarda quadros=10 (base 5) ativo=true vout=1 visto|vista: o libVLC conta 5 quadros; confere a superfície|vista: superfície: cópia da imagem código 0 (tentativa 1)|vista: a Sur
+HDR dito: VIDEOSTATS vista=SurfaceView mostrados=128 perdidos=105 decodificador=software (ffmpeg no libVLC) | faixa=1920x1080 30fps vista=SurfaceView 1920x1080 ecra=1920x1080 a 60 Hz
+HDR dito: preto=0.000
+Preencher t=1: preto=0.000 0 zooms
+Preencher t=2: preto=0.000 0 zooms
+Preencher t=3: preto=0.000 0 zooms
+Preencher t=4: preto=0.000 2 zooms
+Preencher t=5: preto=0.000 2 zooms
+Preencher t=6: preto=0.000 2 zooms
+Preencher t=7: preto=0.000 2 zooms
+Preencher t=8: preto=0.000 2 zooms
+Preencher t=9: preto=0.000 2 zooms
+Preencher t=10: preto=0.000 2 zooms
+Preencher t=11: preto=0.000 2 zooms
+Preencher: tela: modo Preencher (mede as barras antes de aplicar)|zoom Preencher: vista 1920x1080 (SurfaceView em 0,0), tela 1920x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.000|zoom Preencher: vista 1920x1080 (SurfaceView em 0,0), tela 1920x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.000|
+Preencher: diferença do ecrã inteiro t1/t11=6.36 legenda=sim VIDEOSTATS vista=SurfaceView mostrados=720 perdidos=1 decodificador=software (ffmpeg no libVLC) | faixa=3840x2160 ?fps vista=SurfaceView 1920x1080 ecra=1920x1080 a 60 Hz
+falha[frames]: vista: faixa 3840x2160 -> SurfaceView (4K/HDR sem o limite de 1080p da TextureView)|vista: SurfaceView ligada (faixa 3840x2160) no ponto 0 ms|vista: filme reaberto no ponto 0 ms (SurfaceView)|vista: guarda quadros=1 (base 1) ativo=true vout=1 visto|vista: guarda quadros=1 (base 1) ativo=true vout=1 visto|vista: guarda quadros=1 (base 1) ativo=true vout=1 visto|vista: a SurfaceView não desenhou nos primeiros segundos: volta à TextureView no ponto 5150 ms|vista: TextureView ligada (recuo) no ponto 5150 ms|vista: filme reaberto no ponto 5150 ms (TextureView)|
+falha[frames]: VIDEOSTATS vista=TextureView mostrados=203 perdidos=2 decodificador=software (ffmpeg no libVLC) | faixa=3840x2160 ?fps vista=TextureView 1920x1080 ecra=1920x1080 a 60 Hz
+falha[frames]: preto=0.000 legenda=nao estado: ESTADO tempo=47550 tocando=true fim=false spu=-1 audio=1 legenda=nada tela=Normal video=0 mem=10639k
+falha[erro]: vista: faixa 3840x2160 -> SurfaceView (4K/HDR sem o limite de 1080p da TextureView)|vista: SurfaceView ligada (faixa 3840x2160) no ponto 0 ms|vista: filme reaberto no ponto 0 ms (SurfaceView)|vista: erro simulado do libVLC (teste)|vista: guarda quadros=3 (base 2) ativo=true vout=1 visto|vista: a SurfaceView não desenhou nos primeiros segundos: volta à TextureView no ponto 403 ms|vista: TextureView ligada (recuo) no ponto 403 ms|vista: filme reaberto no ponto 403 ms (TextureView)|
+falha[erro]: VIDEOSTATS vista=TextureView mostrados=263 perdidos=0 decodificador=software (ffmpeg no libVLC) | faixa=3840x2160 ?fps vista=TextureView 1920x1080 ecra=1920x1080 a 60 Hz
+falha[erro]: preto=0.000 legenda=sim estado: ESTADO tempo=24900 tocando=true fim=false spu=-1 audio=1 legenda=visivel tela=Normal video=0 mem=9825k
+lista[antes-de-ver]: ESCOLHER FONTE|Filme de teste|Tocar a melhor|4K|2 fontes|Real-Debrid|Torrentio|⚡ Imediato|DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB|TorBox|Torrentio|⚡ Imediato|SDR|WEB-DL x265 · 7,5 GB|4K (ampliado)|1 fonte|Real-Debrid|Torrentio|⚡ Imediato|HDR · Atmos 5.1|x265 · 18,4 GB|1080p|1 fonte|Real-Debrid|Torrentio|⚡ Imediato|Sem detalhes|WEB-DL · 2,4 GB|
+medida: 4K real: imagem 1920x1080, a fonte dizia 4K|4K real: não é 4K (1080 px de altura); registado: da próxima vez a fonte aparece como "não é 4K"|
+lista[depois-de-ver]: ESCOLHER FONTE|Filme de teste|Tocar a melhor|4K|1 fonte|Real-Debrid|Torrentio|⚡ Imediato|DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB|4K (ampliado)|1 fonte|Real-Debrid|Torrentio|⚡ Imediato|HDR · Atmos 5.1|x265 · 18,4 GB|1080p|2 fontes|Real-Debrid|Torrentio|⚡ Imediato|Sem detalhes|WEB-DL · 2,4 GB|TorBox|Torrentio|⚡ Imediato|não é 4K|WEB-DL x265 · 7,5 GB|
+fatais: 0
