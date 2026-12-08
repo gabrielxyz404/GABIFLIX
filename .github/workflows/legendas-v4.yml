@@ -1,0 +1,23 @@
+name: Legendas v4 passo 1 (provas, sem publicar)
+
+# Só corre nos branches legendas-v4-p1-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): sonda ao addon público e mocks.
+on:
+  push:
+    branches: ['legendas-v4-p1-run-*']
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sonda ao addon público de legendas (M3)
+        run: python3 tools/legendas-v4/sonda.py sonda-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonda
+          path: sonda-out
