@@ -313,7 +313,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             onNot4k?(flow.x.srcKey, h)
         }
     }
-    var flowCurrent: EpisodeFlow.Src { flow.cur }
     var flowBases: [(name: String, base: String)] { flow.x.bases }
     var flowMetaBase: String { flow.x.metaBase }
     private let noticeLabel = NSTextField(labelWithString: "")
@@ -642,11 +641,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             .foregroundColor: NSColor.white, .font: b.font ?? NSFont.boldSystemFont(ofSize: 13)])
         b.setContentHuggingPriority(.required, for: .horizontal)
         b.refusesFirstResponder = true
-    }
-
-    private func setTitle(_ b: NSButton, _ t: String) {
-        b.attributedTitle = NSAttributedString(string: "  \(t)  ", attributes: [
-            .foregroundColor: NSColor.white, .font: NSFont.boldSystemFont(ofSize: 18)])
     }
 
     private func pill(_ title: String, _ action: Selector) -> NSButton {

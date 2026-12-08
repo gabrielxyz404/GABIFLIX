@@ -32,7 +32,6 @@ struct SeekCoalescer {
     mutating func setAbsolute(_ t: Int64, now: Int64) { pending = max(0, t); lastTapAt = now }
 
     func due(now: Int64) -> Bool { pending >= 0 && now - lastTapAt >= SeekCoalescer.windowMs }
-    var hasPending: Bool { pending >= 0 }
 
     /// o destino acumulado a enviar (ou -1) e fecha a rajada
     mutating func commit() -> Int64 {

@@ -8,7 +8,6 @@ import VLCKit
 let TEST_URL: URL? = { let a = CommandLine.arguments; if let i = a.firstIndex(of: "--gf-test-url"), i + 1 < a.count { return URL(string: a[i + 1]) }; return nil }()
 let SITE_NOVO = URL(string: "https://gabrielxyz404.github.io/FramePlay/")!
 let SITE_ANTIGO = URL(string: "https://gabrielxyz404.github.io/GABIFLIX/")!
-let APP_URL = TEST_URL ?? SITE_ANTIGO
 /// O site mora no GitHub Pages, que NÃO redireciona quando o repositório muda de nome: testa os dois endereços ao mesmo tempo
 /// (o novo tem preferência). A origem é a mesma (gabrielxyz404.github.io), então o login e os dados guardados continuam.
 func resolveSite(_ done: @escaping (URL) -> Void) {
@@ -55,15 +54,6 @@ let APP_VERSION: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleSho
 // O site chama window.GabiFlixNative.playSession(...) (o mesmo nome usado no Android).
 let BRIDGE_JS = """
 (function () {
-  window.__gfMacVersion = "\(APP_VERSION)";
-  // o WebKit não tem a API do Chromecast: o aviso "window.cast api not available" é só ruído no console
-  try {
-    var oe = console.error;
-    console.error = function () {
-      try { if (/cast api not available/i.test(Array.prototype.join.call(arguments, ' '))) return; } catch (e) {}
-      return oe.apply(console, arguments);
-    };
-  } catch (e) {}
   if (window.GabiFlixNative) return;
   window.GabiFlixNative = {
     playSession: function (url, subs, type, id, start) {
@@ -498,7 +488,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         return base
     }
 
-    /** comandos que o site manda (gabiflix/mac.js): arrastar a janela pelo cabeçalho, zoom, tela cheia */
+    /** comandos que o site manda: arrastar a janela pelo cabeçalho, zoom, tela cheia */
     private func handleMacCommand(_ body: Any) {
         guard let d = body as? [String: Any], let cmd = d["cmd"] as? String else { return }
         switch cmd {
@@ -581,7 +571,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }, completionHandler: { ov.removeFromSuperview() })
     }
 
-    /// a interface mora em <site>/ui/: abre-se lá diretamente (a raiz ainda é a página da app antiga, que só desviava para ui/)
+    /// a interface mora em <site>/ui/: abre-se lá diretamente
     private func uiURL(_ base: URL) -> URL {
         TEST_URL != nil ? base : base.appendingPathComponent("ui", isDirectory: true)
     }
