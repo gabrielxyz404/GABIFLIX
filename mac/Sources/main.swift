@@ -435,6 +435,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     func openPlayer(url: URL, subs: [URL], type: String, id: String, start: Int64, title: String, extra: FlowExtras) {
         let link = url.absoluteString
         let p = PlayerWindowController(url: url, subtitles: subs, type: type, id: id, startMs: start, title: title, flow: extra)
+        p.onNot4k = { [weak self] key, h in self?.sendNot4kToSite(key: key, height: h) }
         p.onProgress = { time, length in AppDelegate.saveLast(time: time, length: length, ended: false, url: link, videoId: id) }
         p.onFinish = { [weak self] time, length, ended in self?.deliverProgress(time: time, length: length, ended: ended, url: link, videoId: id) }
         p.onAdvance = { [weak self, weak p] req, time, length, ended in
@@ -520,6 +521,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         AppDelegate.saveLast(time: time, length: length, ended: ended, url: url, videoId: videoId)
         sendToSite(time: time, length: length, ended: ended, url: url, videoId: videoId)
         window.makeKeyAndOrderFront(nil)
+    }
+
+    /** 4K de verdade: a fonte dizia 4K e o leitor mediu menos: o site guarda (window.gfNot4k) e da próxima vez mostra "não é 4K" */
+    private func sendNot4kToSite(key: String, height: Int) {
+        guard let q = (try? String(data: JSONSerialization.data(withJSONObject: [[key, height]]), encoding: .utf8)) else { return }
+        web.evaluateJavaScript("(function(){var a=\(q);function go(n){if(window.gfNot4k){window.gfNot4k(a);}else if(n<40){setTimeout(function(){go(n+1)},500);}}go(0);})()", completionHandler: nil)
     }
 
     private func sendToSite(time: Int64, length: Int64, ended: Bool, url: String, videoId: String = "") {
