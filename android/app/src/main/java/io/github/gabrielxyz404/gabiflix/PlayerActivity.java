@@ -1171,7 +1171,14 @@ public class PlayerActivity extends Activity {
         try {
             ViewGroup parent = (ViewGroup) videoLayout.getParent();
             int idx = parent.indexOfChild(videoLayout);
-            { try { player.stop(); } catch (Throwable ignored) {} }   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
+            if (!rebuilding) {   // o estado a repor depois de reabrir (faixa de legenda, áudio): o mesmo que a recuperação de quedas usa
+                try {
+                    restoreAudio = player.getAudioTrack();
+                    restoreSpu = player.getSpuTrack();
+                    restoreSpuPos = restoreSpu != -1 && isDownloaded(restoreSpu) ? downloadedPos(restoreSpu) : -1;
+                } catch (Throwable th) { glog("vista: não leu as faixas: " + th); }
+            }
+            try { player.stop(); } catch (Throwable ignored) {}   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
             player.detachViews();
             parent.removeView(videoLayout);
             VLCVideoLayout nl = new VLCVideoLayout(this);
@@ -1192,7 +1199,9 @@ public class PlayerActivity extends Activity {
                     try {
                         if (player == null || destroyed || isFinishing() || surfaceMode != toSurface) return;
                         Media m2 = makeMedia(reopenAt);
+                        rebuilding = true; rebuildArmed = false; rebuildKeep = true; restoreMs = reopenAt;   // ao tocar, a recuperação repõe legendas baixadas, faixa e áudio
                         player.setMedia(m2); m2.release(); player.play();
+                        rebuildArmed = true;
                         glog("vista: filme reaberto no ponto " + reopenAt + " ms (" + (toSurface ? "SurfaceView" : "TextureView") + ")");
                     } catch (Throwable t) { glog("vista: não reabriu: " + t); }
                 }, 500);
