@@ -178,7 +178,8 @@ jobs:
           web "js location.hash='#/settings'; 'ok'" 3 >/dev/null; O=$(web "js [].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent}).join(',') + ' | zoom=' + !!document.querySelector('[data-fp=set-interfaceScale]') + ' | sem-selects=' + (document.querySelectorAll('select').length === 0)"); say "definições: $O"; shot m02-definicoes
           echo "$O" | grep -q "^Conta,Interface" && echo "$O" | grep -q "sem-selects=true" && say "OK Definições com Conta e Interface" || say "FALHA as Definições nao ficaram so com Conta e Interface: $O"
           web "js location.hash='#/discover'; 'ok'" 3 >/dev/null; O=$(web "js location.hash"); say "#/discover: $O"
-          echo "$O" | grep -q "#/search" && say "OK #/discover vai para a Pesquisa" || say "FALHA #/discover nao foi para a Pesquisa: $O"
+          O=$(web "js String(!!document.querySelector('.fp-top') && !document.querySelector('.fp-nf'))"); say "#/discover mostra o Inicio: $O"
+          echo "$O" | grep -q "true" && say "OK #/discover cai no Inicio" || say "FALHA #/discover nao caiu no Inicio: $O"
           web "js location.hash='#/addons?addon=https://addon.exemplo.test/x/manifest.json'; 'ok'" 3 >/dev/null; O=$(web "js [].map.call(document.querySelectorAll('[data-fp=addons-url]'), function(i){return i.value}).join(',')"); say "?addon=: $O"; shot m03-addons
           echo "$O" | grep -q "addon.exemplo.test" && say "OK ?addon= abre o formulário dos Addons com o endereço" || say "FALHA ?addon= nao preencheu o formulario: $O"
           pkill -x FramePlay || true

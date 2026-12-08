@@ -39,12 +39,10 @@ with sync_playwright() as p:
             ok(ov <= 0 and not vazio, f"{tag} {r}: abre, com conteúdo e sem rolagem lateral (excesso {ov}px)")
             if r in ("#/settings", "#/addons", "#/") and w != 1280: pg.screenshot(path=f"{SHOTS}/{r.strip('#/') or 'inicio'}-{w}-{ENGINE}.png")
         # rotas antigas
-        pg.evaluate("location.hash='#/discover'"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("location.hash") == "#/search", f"{tag}: #/discover (já não existe) vai para a Pesquisa")
-        pg.evaluate("location.hash='#/discover/x/movie/top?genre=Drama'"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("location.hash") == "#/search", f"{tag}: #/discover/... vai para a Pesquisa")
-        pg.evaluate("location.hash='#/continuewatching'"); pg.wait_for_timeout(700)
-        ok(pg.evaluate("location.hash") in ("#/", ""), f"{tag}: #/continuewatching vai para o Início")
+        for old in ("#/discover", "#/discover/x/movie/top?genre=Drama", "#/continuewatching", "#/intro", "#/metadetails/movie/tt0816692"):
+            pg.evaluate(f"location.hash={json.dumps(old)}"); pg.wait_for_timeout(900)
+            home = pg.evaluate("!!document.querySelector('.fp-top') && !document.querySelector('.fp-nf') && document.documentElement.getAttribute('data-fp-route') !== 'notfound'")
+            ok(home, f"{tag}: {old} (rota antiga) cai no Início")
         ok(not errs, f"{tag}: sem erros na consola ({errs[:2]})")
         # nada do Stremio carregado
         gone = pg.evaluate("({i18n: typeof FP.t, old: typeof FP.oldIcon, langs: typeof FP.LANGNAMES, scripts: [].map.call(document.scripts, function(s){return s.src}).filter(function(s){return /discover|i18n|icons\\.js|settings-data/.test(s)}).length})")
