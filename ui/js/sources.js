@@ -82,6 +82,68 @@
         if (DV.test(all)) return h ? 'DV + ' + h : 'Dolby Vision';
         return h || (HLG.test(all) ? 'HLG' : '');
     }
+    // ---- 4K de verdade ou ampliado ----
+    // As MESMAS regras de android/.../SourceRes.java (TV, leitor do Android) e mac/Sources/SourceRes.swift; casos reais em tools/fontes-fixtures/res4k.json.
+    // upscaled: o nome/descrição diz que o 4K foi ampliado; claims4k: diz 4K; isNot4k: o leitor mediu a imagem (menos de 2000 px de altura e de 3000 de largura).
+    // key + memória: "esta fonte disse 4K e não era" (só o nome do ficheiro normalizado, o tamanho em MB e a altura medida; nunca endereços), no aparelho.
+    var RW = 'a-z0-9\\u00e0-\\u00ff', RB = '(?:^|[^' + RW + '])', RE = '(?![' + RW + '])', RS = '[ ._\\-]*';
+    var UPSCALED = new RegExp(RB + '(?:up' + RS + 'scal(?:e|ed|er|ing)|up' + RS + '(?:res|rez)(?:ed|olution)?|up' + RS + '(?:sampl(?:e|ed|ing)|convert(?:ed|ing)?)|ai' + RS +
+        '(?:enhanc(?:e|ed|ement)|remaster(?:ed)?|restor(?:ed|ation)|upscal(?:e|ed|ing)|4k|2160p)|(?:fake|faux|pseudo)' + RS + '(?:4k|uhd|2160p)|topaz' + RS + '(?:video' + RS +
+        ')?ai|gigapixel|esrgan|waifu2x)' + RE, 'i');
+    var FROM_HD = new RegExp(RB + '(?:480p|576p|720p|1080[pi]|f?hd|full' + RS + 'hd|sd)' + RS + '(?:to|into|upto|up' + RS + 'to|->|=>|\\u2192|\\u2794)' + RS + '(?:2160p|4k|uhd)' + RE, 'i');
+    var CLAIM4K = new RegExp(RB + '(?:2160p|4k|uhd)' + RE, 'i');
+    var EXT = /\.(?:mkv|mp4|avi|m4v|mov|ts|webm|wmv|mpg|mpeg)\s*$/i, SIZE_TXT = /(\d+(?:[.,]\d+)?)\s*(GiB|GB|MiB|MB)/i;
+    function resText(a) { var o = []; for (var i = 0; i < a.length; i++) if (a[i] != null && a[i] !== '') o.push(String(a[i])); return o.join('\n'); }
+    function upscaled() { var t = resText(arguments); return UPSCALED.test(t) || FROM_HD.test(t); }
+    function claims4k() { return CLAIM4K.test(resText(arguments)); }
+    function isNot4k(w, h) { return w > 0 && h > 0 && h < 2000 && w < 3000; }
+    /** nome do ficheiro (ou a 1.ª linha da descrição) só com letras e algarismos, sem extensão, e o tamanho em MB; '' se não há nome */
+    function resKey(filename, title, sizeBytes) {
+        var f = String(filename || '').trim(), t = String(title || '');
+        if (!f) { var nl = t.indexOf('\n'); f = (nl >= 0 ? t.slice(0, nl) : t).trim(); }
+        f = f.replace(EXT, '');
+        var n = f.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 120);
+        if (!n) return '';
+        var mb = 0;
+        if (sizeBytes > 0) mb = Math.round(sizeBytes / 1048576);
+        else { var m = SIZE_TXT.exec(t); if (m) { var v = parseFloat(m[1].replace(',', '.')); if (!isNaN(v)) mb = Math.round(m[2].toLowerCase().charAt(0) === 'g' ? v * 1024 : v); } }
+        return n + '|' + mb;
+    }
+    /** a chave de um stream do addon (o filename e o videoSize dos behaviorHints, senão a descrição) */
+    function streamKey(st) {
+        var h = (st && st.behaviorHints) || {};
+        return resKey(h.filename || '', String(st && (st.description != null && st.description !== '' ? st.description : st.title) || ''), +h.videoSize || 0);
+    }
+    var MEM_CAP = 400, MEM_KEY = 'fp-not4k', memCache = null;
+    function memLoad() {
+        if (memCache) return memCache;
+        try { var a = JSON.parse(w.localStorage.getItem(MEM_KEY) || '[]'); memCache = Array.isArray(a) ? a : []; } catch (e) { memCache = []; }
+        return memCache;
+    }
+    function memSave(a) { memCache = a; try { w.localStorage.setItem(MEM_KEY, JSON.stringify(a)); } catch (e) {} }
+    try { w.addEventListener('storage', function (ev) { if (ev && ev.key === MEM_KEY) memCache = null; }); } catch (e) {}
+    /** a altura medida da fonte (0 = nunca medida) */
+    function measured(key) { if (!key) return 0; var a = memLoad(); for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i][0] === key) return a[i][1] | 0; return 0; }
+    /** regista (ou atualiza) a altura medida; as mais antigas saem depois de 400 */
+    function remember(key, height) {
+        height = height | 0; if (!key || height <= 0) return false;
+        var a = memLoad(), cur = 0, out = [];
+        a.forEach(function (e) { if (e && e[0] === key) cur = e[1] | 0; else if (e) out.push(e); });
+        if (cur === height) return false;
+        out.push([key, height]); memSave(out.slice(-MEM_CAP)); return true;
+    }
+    // o leitor nativo avisa a página (telemóvel: ao voltar do filme; Mac: logo que mede): window.gfNot4k([[chave, altura], ...])
+    w.gfNot4k = function (list) { var ch = false; try { (list || []).forEach(function (e) { if (e && remember(String(e[0] || ''), e[1])) ch = true; }); } catch (e) {} if (ch && FP.emit) FP.emit('not4k'); };
+    /** 0 = nativo ou sem 4K; 1 = 4K ampliado; 2 = o leitor já mediu: não é 4K (devolve também a altura medida em .h) */
+    function state(st) {
+        var n = String((st && st.name) || ''), d = String((st && (st.description != null && st.description !== '' ? st.description : st.title)) || ''), h = (st && st.behaviorHints) || {};
+        if (!claims4k(n, d)) return { s: 0, h: 0 };
+        var mh = measured(streamKey(st));
+        if (mh > 0 && mh < 2000) return { s: 2, h: mh };
+        return { s: upscaled(n, d, h.filename) ? 1 : 0, h: 0 };
+    }
+    var RES = { state: state, upscaled: upscaled, claims4k: claims4k, isNot4k: isNot4k, key: resKey, streamKey: streamKey, measured: measured, remember: remember };
+
     var SVC = { RD: 'Real-Debrid', TB: 'TorBox', AD: 'AllDebrid', PM: 'Premiumize', DL: 'Debrid-Link', OC: 'Offcloud', ED: 'EasyDebrid', PKP: 'PikPak' };
     function serviceLabel(code) { return code && SVC.hasOwnProperty(code) ? SVC[code] : 'Direto'; }
 
@@ -111,5 +173,5 @@
     var HEAVY = /\b(DTS|TrueHD|E-?AC-?3|AC-?3|DDP?\+?(\s?[257]\.[01])?|Dolby\s?Digital|Atmos)\b/i;
     // lista simples (sem player nativo): fontes com link direto primeiro, torrents no fim
     function ordered(list) { return list.map(function (st, i) { return { st: st, i: i }; }).sort(function (a, b) { return ((isTorrent(a.st) ? 1 : 0) - (isTorrent(b.st) ? 1 : 0)) || (a.i - b.i); }).map(function (x) { return x.st; }); }
-    FP.sources = { external: external, heavy: HEAVY, ordered: ordered, isTorrent: isTorrent, playable: playable, parse: parse, langs: langs, hdr: hdr, serviceLabel: serviceLabel, tabs: tabs, rows: rows };
+    FP.sources = { res: RES, external: external, heavy: HEAVY, ordered: ordered, isTorrent: isTorrent, playable: playable, parse: parse, langs: langs, hdr: hdr, serviceLabel: serviceLabel, tabs: tabs, rows: rows };
 })(window);
