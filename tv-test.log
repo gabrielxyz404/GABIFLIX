@@ -1,0 +1,1259 @@
++ mkdir -p shots
++ adb install -r android/app/build/outputs/apk/release/app-release.apk
+Performing Streamed Install
+Success
++ n=0
++ adb logcat -c
++ adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
+  bash arg: -p
+  bash arg: io.github.gabrielxyz404.gabiflix
+  bash arg: -c
+  bash arg: android.intent.category.LEANBACK_LAUNCHER
+  bash arg: 1
+args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.gabrielxyz404.gabiflix"
+ arg: "-c"
+ arg: "android.intent.category.LEANBACK_LAUNCHER"
+ arg: "1"
+data="io.github.gabrielxyz404.gabiflix"
+data="android.intent.category.LEANBACK_LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=20ms (0ms mobile, 0ms wifi, 20ms not connected)
++ shot inicio 8
++ sleep 8
++ n=1
+++ printf %02d-%s 1 inicio
++ f=01-inicio
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '01-inicio:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}'
++ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot inicio-direita
++ sleep 3
++ n=2
+++ printf %02d-%s 2 inicio-direita
++ f=02-inicio-direita
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '02-inicio-direita:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}'
++ key DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ shot inicio-esquerda
++ sleep 3
++ n=3
+++ printf %02d-%s 3 inicio-esquerda
++ f=03-inicio-esquerda
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '03-inicio-esquerda:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}'
++ key DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot netflix 9
++ sleep 9
++ n=4
+++ printf %02d-%s 4 netflix
++ f=04-netflix
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '04-netflix:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot fileira1
++ sleep 3
++ n=5
+++ printf %02d-%s 5 fileira1
++ f=05-fileira1
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '05-fileira1:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_DOWN DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot fileira2-pos3
++ sleep 3
++ n=6
+++ printf %02d-%s 6 fileira2-pos3
++ f=06-fileira2-pos3
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '06-fileira2-pos3:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_DOWN DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot desce3
++ sleep 3
++ n=7
+++ printf %02d-%s 7 desce3
++ f=07-desce3
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '07-desce3:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_UP DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot sobe2
++ sleep 3
++ n=8
+++ printf %02d-%s 8 sobe2
++ f=08-sobe2
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '08-sobe2:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot titulo 8
++ sleep 8
++ n=9
+++ printf %02d-%s 9 titulo
++ f=09-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '09-titulo:     mResumedActivity: ActivityRecord{2ecd6ec u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot volta-titulo
++ sleep 3
++ n=10
+++ printf %02d-%s 10 volta-titulo
++ f=10-volta-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '10-volta-titulo:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot foco-aba
++ sleep 3
++ n=11
+++ printf %02d-%s 11 foco-aba
++ f=11-foco-aba
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '11-foco-aba:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot aba-filmes 8
++ sleep 8
++ n=12
+++ printf %02d-%s 12 aba-filmes
++ f=12-aba-filmes
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '12-aba-filmes:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot grade
++ sleep 3
++ n=13
+++ printf %02d-%s 13 grade
++ f=13-grade
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '13-grade:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot grade-topo
++ sleep 3
++ n=14
+++ printf %02d-%s 14 grade-topo
++ f=14-grade-topo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '14-grade-topo:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot volta-inicio-netflix
++ sleep 3
++ n=15
+++ printf %02d-%s 15 volta-inicio-netflix
++ f=15-volta-inicio-netflix
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '15-volta-inicio-netflix:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot home
++ sleep 3
++ n=16
+++ printf %02d-%s 16 home
++ f=16-home
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '16-home:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}'
++ key DPAD_RIGHT DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot disney 9
++ sleep 9
++ n=17
+++ printf %02d-%s 17 disney
++ f=17-disney
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '17-disney:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot disney-desce
++ sleep 3
++ n=18
+++ printf %02d-%s 18 disney-desce
++ f=18-disney-desce
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '18-disney-desce:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot disney-titulo 8
++ sleep 8
++ n=19
+++ printf %02d-%s 19 disney-titulo
++ f=19-disney-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '19-disney-titulo:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}'
++ key DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot episodios
++ sleep 3
++ n=20
+++ printf %02d-%s 20 episodios
++ f=20-episodios
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '20-episodios:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}'
++ key DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot episodios-direita
++ sleep 3
++ n=21
+++ printf %02d-%s 21 episodios-direita
++ f=21-episodios-direita
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '21-episodios-direita:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}'
++ key DPAD_UP DPAD_UP DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot episodios-sobe
++ sleep 3
++ n=22
+++ printf %02d-%s 22 episodios-sobe
++ f=22-episodios-sobe
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '22-episodios-sobe:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot assistir-sem-conta 4
++ sleep 4
++ n=23
+++ printf %02d-%s 23 assistir-sem-conta
++ f=23-assistir-sem-conta
++ adb exec-out screencap -p
+++ grep -m1 mResumedActivity
+++ adb shell dumpsys activity activities
++ echo '23-assistir-sem-conta:     mResumedActivity: ActivityRecord{a9dae88 u0 io.github.gabrielxyz404.gabiflix/.tv.TvLoginActivity t13}'
++ key BACK BACK BACK BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot home2
++ sleep 3
++ n=24
+++ printf %02d-%s 24 home2
++ f=24-home2
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '24-home2:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot topo
++ sleep 3
++ n=25
+++ printf %02d-%s 25 topo
++ f=25-topo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '25-topo:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot pesquisa-aberta 4
++ sleep 4
++ n=26
+++ printf %02d-%s 26 pesquisa-aberta
++ f=26-pesquisa-aberta
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '26-pesquisa-aberta:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}'
++ adb shell input text matrix
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot pesquisa 8
++ sleep 8
++ n=27
+++ printf %02d-%s 27 pesquisa
++ f=27-pesquisa
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '27-pesquisa:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot pesquisa-desce
++ sleep 3
++ n=28
+++ printf %02d-%s 28 pesquisa-desce
++ f=28-pesquisa-desce
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '28-pesquisa-desce:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}'
++ key BACK BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot home3
++ sleep 3
++ n=29
+++ printf %02d-%s 29 home3
++ f=29-home3
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '29-home3:     mResumedActivity: ActivityRecord{b052c4f u0 com.google.android.tvlauncher/.MainActivity t4}'
++ key DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot login 4
++ sleep 4
++ n=30
+++ printf %02d-%s 30 login
++ f=30-login
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '30-login:     mResumedActivity: ActivityRecord{5947a1a u0 com.android.tv.settings/.MainSettings t4}'
++ key BACK BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot fim
++ sleep 3
++ n=31
+++ printf %02d-%s 31 fim
++ f=31-fim
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '31-fim:     mResumedActivity: ActivityRecord{b052c4f u0 com.google.android.tvlauncher/.MainActivity t4}'
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --es gfTestUrl http://10.0.2.2:8000/teste.mkv
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
++ shot player-abre 15
++ sleep 15
++ n=32
+++ printf %02d-%s 32 player-abre
++ f=32-player-abre
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '32-player-abre:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot player-pausa 2
++ sleep 2
++ n=33
+++ printf %02d-%s 33 player-pausa
++ f=33-player-pausa
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '33-player-pausa:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}'
++ key DPAD_CENTER DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot player-avanca 3
++ sleep 3
++ n=34
+++ printf %02d-%s 34 player-avanca
++ f=34-player-avanca
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '34-player-avanca:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}'
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.3
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.3
++ adb shell input keyevent DPAD_RIGHT
++ adb shell input keyevent DPAD_RIGHT
++ adb shell input keyevent DPAD_RIGHT
++ shot player-barra 0.2
++ sleep 0.2
++ n=35
+++ printf %02d-%s 35 player-barra
++ f=35-player-barra
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '35-player-barra:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}'
++ sleep 2
++ shot player-barra-depois 0.5
++ sleep 0.5
++ n=36
+++ printf %02d-%s 36 player-barra-depois
++ f=36-player-barra-depois
++ adb exec-out screencap -p
+++ grep -m1 mResumedActivity
+++ adb shell dumpsys activity activities
++ echo '36-player-barra-depois:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}'
++ adb shell input keyevent BACK
++ shot player-back1 1
++ sleep 1
++ n=37
+++ printf %02d-%s 37 player-back1
++ f=37-player-back1
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '37-player-back1:     mResumedActivity: ActivityRecord{39941a9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t14}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot player-sai 4
++ sleep 4
++ n=38
+++ printf %02d-%s 38 player-sai
++ f=38-player-sai
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '38-player-sai:     mResumedActivity: ActivityRecord{b052c4f u0 com.google.android.tvlauncher/.MainActivity t4}'
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
+  bash arg: -p
+  bash arg: io.github.gabrielxyz404.gabiflix
+  bash arg: -c
+  bash arg: android.intent.category.LEANBACK_LAUNCHER
+  bash arg: 1
+args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.gabrielxyz404.gabiflix"
+ arg: "-c"
+ arg: "android.intent.category.LEANBACK_LAUNCHER"
+ arg: "1"
+data="io.github.gabrielxyz404.gabiflix"
+data="android.intent.category.LEANBACK_LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=8ms (0ms mobile, 0ms wifi, 8ms not connected)
++ sleep 6
++ key DPAD_UP DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot u-botao
++ sleep 3
++ n=39
+++ printf %02d-%s 39 u-botao
++ f=39-u-botao
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '39-u-botao:     mResumedActivity: ActivityRecord{2555ea4 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot u-atualizar 6
++ sleep 6
++ n=40
+++ printf %02d-%s 40 u-atualizar
++ f=40-u-atualizar
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '40-u-atualizar:     mResumedActivity: ActivityRecord{2555ea4 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot u-baixando 25
++ sleep 25
++ n=41
+++ printf %02d-%s 41 u-baixando
++ f=41-u-baixando
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '41-u-baixando:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
+  bash arg: -p
+  bash arg: io.github.gabrielxyz404.gabiflix
+  bash arg: -c
+  bash arg: android.intent.category.LEANBACK_LAUNCHER
+  bash arg: 1
+args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.gabrielxyz404.gabiflix"
+ arg: "-c"
+ arg: "android.intent.category.LEANBACK_LAUNCHER"
+ arg: "1"
+data="io.github.gabrielxyz404.gabiflix"
+data="android.intent.category.LEANBACK_LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=9ms (0ms mobile, 0ms wifi, 9ms not connected)
++ sleep 6
++ key DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot h-prime 2
++ sleep 2
++ n=42
+++ printf %02d-%s 42 h-prime
++ f=42-h-prime
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '42-h-prime:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot h-globo 2
++ sleep 2
++ n=43
+++ printf %02d-%s 43 h-globo
++ f=43-h-globo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '43-h-globo:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ key DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot h-icones 2
++ sleep 2
++ n=44
+++ printf %02d-%s 44 h-icones
++ f=44-h-icones
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '44-h-icones:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ key DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ shot h-primeiro-icone 2
++ sleep 2
++ n=45
+++ printf %02d-%s 45 h-primeiro-icone
++ f=45-h-primeiro-icone
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '45-h-primeiro-icone:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestLibrary true
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
++ shot h-maistarde 6
++ sleep 6
++ n=46
+++ printf %02d-%s 46 h-maistarde
++ f=46-h-maistarde
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '46-h-maistarde:     mResumedActivity: ActivityRecord{687502e u0 io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity t15}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestContinue true
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
++ shot c-continuar 14
++ sleep 14
++ n=47
+++ printf %02d-%s 47 c-continuar
++ f=47-c-continuar
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '47-c-continuar:     mResumedActivity: ActivityRecord{3cd0ff8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t15}'
++ key DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot c-foco 3
++ sleep 3
++ n=48
+++ printf %02d-%s 48 c-foco
++ f=48-c-foco
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '48-c-foco:     mResumedActivity: ActivityRecord{3cd0ff8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t15}'
++ adb shell input keyevent --longpress KEYCODE_DPAD_CENTER
++ shot c-segurar 3
++ sleep 3
++ n=49
+++ printf %02d-%s 49 c-segurar
++ f=49-c-segurar
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '49-c-segurar:     mResumedActivity: ActivityRecord{a2a62c9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot c-removido 5
++ sleep 5
++ n=50
+++ printf %02d-%s 50 c-removido
++ f=50-c-removido
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '50-c-removido:     mResumedActivity: ActivityRecord{a2a62c9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ adb shell input keyevent KEYCODE_MENU
++ shot c-menu 3
++ sleep 3
++ n=51
+++ printf %02d-%s 51 c-menu
++ f=51-c-menu
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '51-c-menu:     mResumedActivity: ActivityRecord{a2a62c9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key BACK BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestPicker true
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
++ shot f-fontes 6
++ sleep 6
++ n=52
+++ printf %02d-%s 52 f-fontes
++ f=52-f-fontes
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '52-f-fontes:     mResumedActivity: ActivityRecord{b818cd9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}'
++ key DPAD_UP DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot f-provedor2 2
++ sleep 2
++ n=53
+++ printf %02d-%s 53 f-provedor2
++ f=53-f-provedor2
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '53-f-provedor2:     mResumedActivity: ActivityRecord{b818cd9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot f-fonte 2
++ sleep 2
++ n=54
+++ printf %02d-%s 54 f-fonte
++ f=54-f-fonte
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '54-f-fonte:     mResumedActivity: ActivityRecord{b818cd9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}'
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
+  bash arg: -p
+  bash arg: io.github.gabrielxyz404.gabiflix
+  bash arg: -c
+  bash arg: android.intent.category.LEANBACK_LAUNCHER
+  bash arg: 1
+args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.gabrielxyz404.gabiflix"
+ arg: "-c"
+ arg: "android.intent.category.LEANBACK_LAUNCHER"
+ arg: "1"
+data="io.github.gabrielxyz404.gabiflix"
+data="android.intent.category.LEANBACK_LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=13ms (0ms mobile, 0ms wifi, 13ms not connected)
++ sleep 6
++ key DPAD_UP DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot s-topo
++ sleep 3
++ n=55
+++ printf %02d-%s 55 s-topo
++ f=55-s-topo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '55-s-topo:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot s-pesquisa 3
++ sleep 3
++ n=56
+++ printf %02d-%s 56 s-pesquisa
++ f=56-s-pesquisa
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '56-s-pesquisa:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ adb shell input text breaking%sbad
++ adb shell input keyevent ENTER
++ shot s-resultados 8
++ sleep 8
++ n=57
+++ printf %02d-%s 57 s-resultados
++ f=57-s-resultados
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '57-s-resultados:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot s-desce
++ sleep 3
++ n=58
+++ printf %02d-%s 58 s-desce
++ f=58-s-desce
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '58-s-desce:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot s-titulo 8
++ sleep 8
++ n=59
+++ printf %02d-%s 59 s-titulo
++ f=59-s-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '59-s-titulo:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}'
++ adb shell am force-stop io.github.gabrielxyz404.gabiflix
++ adb shell 'am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --es gfTestMeta '\''{"id":"tt0903747","type":"series","name":"Breaking Bad"}'\'''
+Starting: Intent { cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras) }
++ shot d-serie 8
++ sleep 8
++ n=60
+++ printf %02d-%s 60 d-serie
++ f=60-d-serie
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '60-d-serie:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot d-foco-episodios
++ sleep 3
++ n=61
+++ printf %02d-%s 61 d-foco-episodios
++ f=61-d-foco-episodios
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '61-d-foco-episodios:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot d-painel 3
++ sleep 3
++ n=62
+++ printf %02d-%s 62 d-painel
++ f=62-d-painel
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '62-d-painel:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key DPAD_LEFT DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot d-temporada 3
++ sleep 3
++ n=63
+++ printf %02d-%s 63 d-temporada
++ f=63-d-temporada
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '63-d-temporada:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key DPAD_RIGHT DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot d-episodio 2
++ sleep 2
++ n=64
+++ printf %02d-%s 64 d-episodio
++ f=64-d-episodio
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '64-d-episodio:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot d-fecha 2
++ sleep 2
++ n=65
+++ printf %02d-%s 65 d-fecha
++ f=65-d-fecha
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '65-d-fecha:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}'
++ adb logcat -d
++ grep -iE 'vlc|PlayerActivity|gabiflix'
++ grep -v 'BroadcastQueue\|ConnectivityService\|NetworkFactory\|Ethernet'
++ tail -60
++ adb logcat -d
++ grep -E 'FATAL|AndroidRuntime: |E/AndroidRuntime|Exception'
++ grep -v 'RuntimeInit\|boot image\|lock profiling\|Calling main\|Shutting down\|VM exiting'
++ head -60
++ cat shots/crash.txt shots/log.txt
+12-08 14:43:54.580  1947  1947 W katniss_search_CloudSearchableSources: android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-08 14:43:54.581  1947  1947 W katniss_search_CloudSearchableSources: android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-08 14:43:54.582  1947  1947 W katniss_search_CloudSearchableSources: android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-08 14:43:54.618  1947  1947 W katniss_search_CloudSearchableSources: android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-08 14:43:54.619  1947  1947 W katniss_search_CloudSearchableSources: android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-08 14:43:54.619  1947  1947 W katniss_search_CloudSearchableSources: android.content.pm.PackageManager$NameNotFoundException: com.netflix.ninja
+12-08 14:44:09.721  1057  1527 W GLSUser : java.io.IOException: Invalid scope
+12-08 14:44:09.756  1057  1527 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-08 14:44:09.756  1057  1527 W GLSUser : java.io.IOException: Invalid device key response.
+12-08 14:44:44.474  4848  4848 W LayerDrawable: java.lang.RuntimeException
+12-08 14:45:11.013  4848  4848 W Glide   : class com.bumptech.glide.load.engine.GlideException: Failed to load resource
+12-08 14:45:11.013  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:11.013  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:11.013  4848  4848 W Glide   :   Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetching data failed, class java.io.InputStream, REMOTE
+12-08 14:45:11.013  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:11.013  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:11.013  4848  4848 W Glide   :     Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetch failed
+12-08 14:45:11.013  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:11.013  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:11.013  4848  4848 W Glide   :       Cause (1 of 1): class com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:11.013  4848  4848 I Glide   : com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:11.013  4848  4848 I Glide   : Caused by: java.io.FileNotFoundException: https://live.metahub.space/logo/medium/tt0193839/img
+12-08 14:45:11.228  5380  5391 I AndroidRuntime: NOTE: attach of thread 'Binder:5380_1' failed
+12-08 14:45:12.290  4848  4848 W Glide   : class com.bumptech.glide.load.engine.GlideException: Failed to load resource
+12-08 14:45:12.290  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.290  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.290  4848  4848 W Glide   :   Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetching data failed, class java.io.InputStream, REMOTE
+12-08 14:45:12.290  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.290  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.290  4848  4848 W Glide   :     Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetch failed
+12-08 14:45:12.290  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.290  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.290  4848  4848 W Glide   :       Cause (1 of 1): class com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:12.292  4848  4848 I Glide   : com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:12.292  4848  4848 I Glide   : Caused by: java.io.FileNotFoundException: https://live.metahub.space/background/medium/tt22184708/img
+12-08 14:45:12.351  4848  4848 W Glide   : class com.bumptech.glide.load.engine.GlideException: Failed to load resource
+12-08 14:45:12.351  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.351  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.351  4848  4848 W Glide   :   Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetching data failed, class java.io.InputStream, REMOTE
+12-08 14:45:12.351  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.351  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.351  4848  4848 W Glide   :     Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetch failed
+12-08 14:45:12.351  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.351  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.351  4848  4848 W Glide   :       Cause (1 of 1): class com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:12.352  4848  4848 I Glide   : com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:12.352  4848  4848 I Glide   : Caused by: java.io.FileNotFoundException: https://live.metahub.space/logo/medium/tt22184708/img
+12-08 14:45:12.396  4848  4848 W Glide   : class com.bumptech.glide.load.engine.GlideException: Failed to load resource
+12-08 14:45:12.396  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.396  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.396  4848  4848 W Glide   :   Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetching data failed, class java.io.InputStream, REMOTE
+12-08 14:45:12.396  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.396  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.396  4848  4848 W Glide   :     Cause (1 of 1): class com.bumptech.glide.load.engine.GlideException: Fetch failed
+12-08 14:45:12.396  4848  4848 W Glide   : com.bumptech.glide.load.HttpException(Failed to connect or obtain data, status code: 404)
+12-08 14:45:12.396  4848  4848 W Glide   :  call GlideException#logRootCauses(String) for more detail
+12-08 14:45:12.396  4848  4848 W Glide   :       Cause (1 of 1): class com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:12.396  4848  4848 I Glide   : com.bumptech.glide.load.HttpException: Failed to connect or obtain data, status code: 404
+12-08 14:45:12.396  4848  4848 I Glide   : Caused by: java.io.FileNotFoundException: https://live.metahub.space/logo/medium/tt2175395/img
+12-08 14:45:16.967  4848  4848 W Glide   : class com.bumptech.glide.load.engine.GlideException: Failed to load resource
+01-inicio:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}
+02-inicio-direita:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}
+03-inicio-esquerda:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}
+04-netflix:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+05-fileira1:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+06-fileira2-pos3:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+07-desce3:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+08-sobe2:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+09-titulo:     mResumedActivity: ActivityRecord{2ecd6ec u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}
+10-volta-titulo:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+11-foco-aba:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+12-aba-filmes:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+13-grade:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+14-grade-topo:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+15-volta-inicio-netflix:     mResumedActivity: ActivityRecord{e746a5c u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+16-home:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}
+17-disney:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+18-disney-desce:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+19-disney-titulo:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}
+20-episodios:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}
+21-episodios-direita:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}
+22-episodios-sobe:     mResumedActivity: ActivityRecord{310fc28 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t13}
+23-assistir-sem-conta:     mResumedActivity: ActivityRecord{a9dae88 u0 io.github.gabrielxyz404.gabiflix/.tv.TvLoginActivity t13}
+24-home2:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+25-topo:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+26-pesquisa-aberta:     mResumedActivity: ActivityRecord{b125b9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t13}
+27-pesquisa:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}
+28-pesquisa-desce:     mResumedActivity: ActivityRecord{219eb8b u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t13}
+29-home3:     mResumedActivity: ActivityRecord{b052c4f u0 com.google.android.tvlauncher/.MainActivity t4}
+30-login:     mResumedActivity: ActivityRecord{5947a1a u0 com.android.tv.settings/.MainSettings t4}
+31-fim:     mResumedActivity: ActivityRecord{b052c4f u0 com.google.android.tvlauncher/.MainActivity t4}
+32-player-abre:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}
+33-player-pausa:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}
+34-player-avanca:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}
+35-player-barra:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}
+36-player-barra-depois:     mResumedActivity: ActivityRecord{b22e0b6 u0 io.github.gabrielxyz404.gabiflix/.PlayerActivity t14}
+37-player-back1:     mResumedActivity: ActivityRecord{39941a9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t14}
+38-player-sai:     mResumedActivity: ActivityRecord{b052c4f u0 com.google.android.tvlauncher/.MainActivity t4}
+39-u-botao:     mResumedActivity: ActivityRecord{2555ea4 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}
+40-u-atualizar:     mResumedActivity: ActivityRecord{2555ea4 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}
+41-u-baixando:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+42-h-prime:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+43-h-globo:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+44-h-icones:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+45-h-primeiro-icone:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+46-h-maistarde:     mResumedActivity: ActivityRecord{687502e u0 io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity t15}
+47-c-continuar:     mResumedActivity: ActivityRecord{3cd0ff8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t15}
+48-c-foco:     mResumedActivity: ActivityRecord{3cd0ff8 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t15}
+49-c-segurar:     mResumedActivity: ActivityRecord{a2a62c9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+50-c-removido:     mResumedActivity: ActivityRecord{a2a62c9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+51-c-menu:     mResumedActivity: ActivityRecord{a2a62c9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+52-f-fontes:     mResumedActivity: ActivityRecord{b818cd9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}
+53-f-provedor2:     mResumedActivity: ActivityRecord{b818cd9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}
+54-f-fonte:     mResumedActivity: ActivityRecord{b818cd9 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t15}
+55-s-topo:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+56-s-pesquisa:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+57-s-resultados:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+58-s-desce:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+59-s-titulo:     mResumedActivity: ActivityRecord{ea49543 u0 com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity t15}
+60-d-serie:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+61-d-foco-episodios:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+62-d-painel:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+63-d-temporada:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+64-d-episodio:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
+65-d-fecha:     mResumedActivity: ActivityRecord{d77a953 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t15}
++ exit 0
