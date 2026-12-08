@@ -1138,17 +1138,6 @@ public class PlayerActivity extends Activity {
         try { return getSharedPreferences(SURF_PREFS, MODE_PRIVATE).getInt(SURF_FAILS, 0) < Video4k.MAX_FAILS; } catch (Throwable t) { return true; }
     }
 
-    /** quadros mostrados até agora (-1 = o libVLC não os diz) */
-    private long displayedPictures() {
-        IMedia sm = null;
-        try {
-            sm = player.getMedia();
-            Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
-            return st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue();
-        } catch (Throwable t) { return -1; }
-        finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
-    }
-
     private void watchVideoLayout(VLCVideoLayout l) {
         l.addOnLayoutChangeListener((v, a, t, r, b, ol, ot, or, ob) -> {
             if (scaleIndex != 0 && (v.getWidth() != lastScaleW || v.getHeight() != lastScaleH)) ui.post(this::applyScale);
