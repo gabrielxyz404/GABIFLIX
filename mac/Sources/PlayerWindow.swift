@@ -293,6 +293,28 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /** o app abre o vídeo seguinte (outro episódio, outra fonte) ou a janela de fontes; (pedido, tempo, duração, terminou) */
     var onAdvance: ((FlowRequest, Int64, Int64, Bool) -> Void)?
     var flowTitle: String { titleText }
+
+    // ---- 4K de verdade: o leitor sabe o tamanho real da imagem; se a fonte dizia 4K e tem menos de 2000 px de altura (e menos de 3000 de largura) avisa o site, que o guarda
+    // no aparelho (nome do ficheiro normalizado, tamanho e altura; nunca endereços) e da próxima vez mostra a fonte como "não é 4K". Não mexe no vídeo.
+    var onNot4k: ((String, Int) -> Void)?
+    private var real4kDone = false, real4kTries = 0
+    private func checkReal4k() {
+        if real4kDone { return }
+        let vs = lastCropSet == nil ? player.videoSize : srcSize   // sem recorte do Preencher, para não ler o quadro já recortado
+        let w = Int(vs.width), h = Int(vs.height)
+        if w <= 0 || h <= 0 {
+            real4kTries += 1
+            if real4kTries < 6 { DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.checkReal4k() } }
+            return
+        }
+        real4kDone = true
+        let claimed = flow.x.srcClaim4k
+        log("4K real: imagem \(w)x\(h)\(claimed ? ", a fonte dizia 4K" : "")")
+        if claimed && SourceRes.isNot4k(width: w, height: h) && !flow.x.srcKey.isEmpty {
+            log("4K real: não é 4K (\(h) px de altura): avisa o site")
+            onNot4k?(flow.x.srcKey, h)
+        }
+    }
     var flowCurrent: EpisodeFlow.Src { flow.cur }
     var flowBases: [(name: String, base: String)] { flow.x.bases }
     var flowMetaBase: String { flow.x.metaBase }
@@ -812,6 +834,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 playingSince = Date()
                 firstFrameUptimeMs = max(1, Int(DispatchTime.now().uptimeNanoseconds / 1_000_000))
                 log("primeiro quadro: tempo=\(t) ms")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.checkReal4k() }
                 startOverlay()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in self?.selectEmbeddedPortuguese() }
             }
