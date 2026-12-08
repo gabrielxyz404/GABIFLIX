@@ -47,7 +47,7 @@ jobs:
           javac -nowarn -encoding UTF-8 -d /tmp/cls $D/*.java tools/legendas-v3/V3Bench.java tools/legendas-v3/V3Parity.java
           java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Parity 6 > /tmp/expected-v3.java.txt
           diff /tmp/expected-v3.java.txt tools/legendas-v3/expected-v3.txt && echo "vetores v3+v4: iguais"
-      - name: Bancada (6 sementes): ANTES (v2), DEPOIS (v3 = origin/main) e V4 (este branch)
+      - name: "Bancada (6 sementes) - ANTES (v2), DEPOIS (v3 = origin/main) e V4 (este branch)"
         run: |
           D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
           java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > bench-v4.txt
