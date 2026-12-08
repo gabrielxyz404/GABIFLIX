@@ -535,3 +535,6 @@ html[data-fp-route="servico"], html[data-fp-route="servico"] body { overflow-x: 
 .fp-svcpage .fp-row-track { overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
 .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom: calc(0.2rem + 1.2rem); margin-bottom: -1.2rem; }
 html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom: calc(0.6rem + 1rem); margin-bottom: calc(-0.4rem - 1rem); }
+
+/* nada passa por trás da cápsula do topo ao rolar (as abas e os cartazes não aparecem através dela): uma faixa com o mesmo degradê do serviço, por baixo da cápsula (no navegador já existia, com 77 px) */
+html[data-fp-route="servico"]:not([data-fp-app="web"]) body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 84px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }

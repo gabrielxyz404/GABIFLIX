@@ -144,5 +144,15 @@ with sync_playwright() as p:
         pg.mouse.wheel(0, 300); pg.wait_for_timeout(500)
         check(f"{t} Top 10: a página continua a rolar", pg.evaluate("scrollY") > y0 + 100 and pg.evaluate("document.querySelector('.fp-row-top10 .fp-row-track').scrollTop") == 0, [y0, pg.evaluate("scrollY")])
         check(f"{t}: 0 erros na consola (filas)", not errs, errs[:2]); c.close()
+    # nada passa por trás da cápsula do topo ao rolar a página de serviço (a faixa de cima fica igual com a página rolada)
+    from io import BytesIO
+    for (prof, w, h) in [("phone", 390, 844), ("phone", 360, 780), ("mac", 1280, 800)]:
+        c = ctx_for(b, prof, w, h); pg = c.new_page(); go(pg, BASE, "#/servico/netflix", 3000); t = f"{prof} {w}"
+        clip = {"x": 0, "y": 0, "width": w, "height": 84}
+        a0 = np.array(Image.open(BytesIO(pg.screenshot(clip=clip))).convert("RGB")).astype(int)
+        pg.evaluate("scrollTo(0, 420)"); pg.wait_for_timeout(700)
+        a1 = np.array(Image.open(BytesIO(pg.screenshot(clip=clip))).convert("RGB")).astype(int)
+        d = int((np.abs(a0 - a1).sum(axis=2) > 24).sum())
+        check(f"{t} serviço: com a página rolada nada aparece por trás da cápsula ({d} px a diferir)", d == 0 and pg.evaluate("scrollY") > 300, d); c.close()
     b.close()
 print("TOTAL", sum(res), "/", len(res)); sys.exit(0 if all(res) else 1)
