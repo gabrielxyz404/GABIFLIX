@@ -1,0 +1,112 @@
+[
+ {
+  "nome": "1 cartão: «T1 E2», o nome do episódio e «Próximo episódio»",
+  "ok": true,
+  "extra": "('Série Teste | Série Teste\\nT1 E2 · Episódio 2 da T1\\nPróximo episódio', [])"
+ },
+ {
+  "nome": "1 clique: abre o player direto, sem passar pela ficha",
+  "ok": true,
+  "extra": "['io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity', 'io.github.gabrielxyz404.gabiflix/.PlayerActivity']"
+ },
+ {
+  "nome": "1 clique: a fonte do E2 fica guardada (a mesma do E1)",
+  "ok": true,
+  "extra": "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"all\">{&quot;tt1000007:1:1&quot;:{&quot;url&quot;:&quot;http:\\/\\/10.0.2.2:8300\\/video\\/test.mp4&quot;,&quot;addon&quot;:"
+ },
+ {
+  "nome": "1 clique: o episódio tocado é o E2",
+  "ok": true,
+  "extra": "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"meta\">{&quot;id&quot;:&quot;tt1000007&quot;,&quot;type&quot;:&quot;series&quot;,&quot;name&quot;:&quot;Série Teste&quot;,&quot;poster&quot;:&quot;https:\\/\\/ima"
+ },
+ {
+  "nome": "2 cartão a meio: «T1 E3» e sem «Próximo episódio»",
+  "ok": true,
+  "extra": "Série Teste | Série Teste\nT1 E3 · Episódio 3 da T1"
+ },
+ {
+  "nome": "2 clique: abre o player no E3 sem passar pela ficha",
+  "ok": true,
+  "extra": "(['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], '<?xml version=\\'1.0\\' encoding=\\'utf-8\\' standalone=\\'yes\\' ?>\\n<map>\\n    <string name=\"meta\">{&quot;id&quot;:&quot;tt1000007&quot;,&quot;type&quot;:&quot;series&quot;,&quot;name&quot"
+ },
+ {
+  "nome": "2 clique: o player retoma aos 40 s guardados (não do início)",
+  "ok": true,
+  "extra": "['         1796697464.158  2658  2658 I GabiFlixPlayer: retomada: ainda em 0 ms, pede 40000 ms de novo (1)']"
+ },
+ {
+  "nome": "3 sem fonte igual: abre a janela de fontes do episódio (não toca)",
+  "ok": true,
+  "extra": "('io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity', ['ESCOLHER FONTE', 'Série Teste', 'T1 E2 · 2022–2024 · 45 min', 'Tocar a melhor', '1080p', '1 fonte'])"
+ },
+ {
+  "nome": "3 a janela é a do T1 E2",
+  "ok": true,
+  "extra": "['ESCOLHER FONTE', 'Série Teste', 'T1 E2 · 2022–2024 · 45 min', 'Tocar a melhor', '1080p', '1 fonte', 'Real-Debrid', 'Torrentio']"
+ },
+ {
+  "nome": "4 E1 a 93 % (outra app): o cartão já mostra o E2 por começar",
+  "ok": true,
+  "extra": "Série Teste | Série Teste\nT1 E2 · Episódio 2 da T1\nPróximo episódio"
+ },
+ {
+  "nome": "4 a conta é posta em dia (E2, E1 visto)",
+  "ok": true,
+  "extra": "['tt1000007:1:2', 'tt1000007:2:6', 'tt1000007:1:2']"
+ },
+ {
+  "nome": "5 último episódio acabado: a série sai do Continuar a ver (o filme fica)",
+  "ok": true,
+  "extra": "['FramePlay', 'EM ALTA NA NETFLIX', 'A Galerista', 'Desesperada para salvar a carreira, a oportunista dona de uma galeria faz um cadáver passar por arte na Art Basel Miami, atraindo a atenção de influencers e da polícia.', 'Serviços', 'Netf"
+ },
+ {
+  "nome": "5 a série acabada sai também do Mais Tarde (removed na conta)",
+  "ok": true,
+  "extra": "[('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True), ('tt1000007', False), ('tt1000007', True)]"
+ },
+ {
+  "nome": "6 filme a meio: «faltam 81 min» no cartão",
+  "ok": true,
+  "extra": "Meia-Noite em Lisboa | Meia-Noite em Lisboa\nfaltam 81 min"
+ },
+ {
+  "nome": "6 filme preso a 95 % e filme com 7 min por ver: não aparecem",
+  "ok": true,
+  "extra": "['FramePlay', 'EM ALTA NO DISNEY+', 'Ponto Sem Retorno', 'Após a população mundial ter sido devastada por uma pandemia, um homem vive uma existência solitária em um hangar de aviões no Colorado com seu cachorro e um pistoleiro taciturno com"
+ },
+ {
+  "nome": "6 os filmes presos ficam vistos na conta, sem tempo",
+  "ok": true,
+  "extra": "{'tt1000007': (0, 0), 'tt1000003': (1, 0), 'tt1000001': (1, 0)}"
+ },
+ {
+  "nome": "6 os filmes presos saem também do Mais Tarde (removed na conta)",
+  "ok": true,
+  "extra": "[('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True), ('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True)]"
+ },
+ {
+  "nome": "7 ficha: o botão principal é «Continuar» e há «Outra fonte»",
+  "ok": true,
+  "extra": "Continuar · 90 min"
+ },
+ {
+  "nome": "7 «Continuar»: toca já na fonte guardada, aos 40 s, sem a janela de fontes",
+  "ok": true,
+  "extra": "(['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], ['         1796697583.233  3853  3853 I GabiFlixPlayer: retomada: confirmada em 39990 ms'])"
+ },
+ {
+  "nome": "8 link expirado: re-resolve a mesma fonte (link novo) e toca, sem janela",
+  "ok": true,
+  "extra": "(['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], '&quot;:&quot;Runner&quot;,&quot;ytId&quot;:&quot;aqz-KE-bpKQ&quot;}]}</string>\\n    <string name=\"videoId\">tt1000001</string>\\n    <string name=\"url\">http://10.0.2.2:8300/video/test.mp"
+ },
+ {
+  "nome": "9 sem fonte igual: abre a janela de fontes (não toca)",
+  "ok": true,
+  "extra": "io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity"
+ },
+ {
+  "nome": "sem falhas fatais (crash/ANR)",
+  "ok": true,
+  "extra": "[]"
+ }
+]

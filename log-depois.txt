@@ -1,0 +1,62 @@
+OK     1 cartão: «T1 E2», o nome do episódio e «Próximo episódio» ('Série Teste | Série Teste\nT1 E2 · Episódio 2 da T1\nPróximo episódio', [])
+OK     1 clique: abre o player direto, sem passar pela ficha ['io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity', 'io.github.gabrielxyz404.gabiflix/.PlayerActivity']
+OK     1 clique: a fonte do E2 fica guardada (a mesma do E1) <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="all">{&quot;tt1000007:1:1&quot;:{&quot;url&quot;:&quot;http:\/\/10.0.2.2:8300\/video\/test.mp4&quot;,&quot;addon&quot;:
+OK     1 clique: o episódio tocado é o E2 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="meta">{&quot;id&quot;:&quot;tt1000007&quot;,&quot;type&quot;:&quot;series&quot;,&quot;name&quot;:&quot;Série Teste&quot
+OK     2 cartão a meio: «T1 E3» e sem «Próximo episódio» Série Teste | Série Teste
+T1 E3 · Episódio 3 da T1
+OK     2 clique: abre o player no E3 sem passar pela ficha (['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], '<?xml version=\'1.0\' encoding=\'utf-8\' standalone=\'yes\' ?>\n<map>\n    <string name="meta">{&quot;id&quot;:&quot;tt1000007&quot;,&quot;type&
+OK     2 clique: o player retoma aos 40 s guardados (não do início) ['         1796696914.344  2639  2639 I GabiFlixPlayer: retomada: ainda em 0 ms, pede 40000 ms de novo (1)']
+OK     3 sem fonte igual: abre a janela de fontes do episódio (não toca) ('io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity', ['ESCOLHER FONTE', 'Série Teste', 'T1 E2 · 2022–2024 · 45 min', 'Tocar a melhor', '1080p', '1 fonte'])
+OK     3 a janela é a do T1 E2 ['ESCOLHER FONTE', 'Série Teste', 'T1 E2 · 2022–2024 · 45 min', 'Tocar a melhor', '1080p', '1 fonte', 'Real-Debrid', 'Torrentio']
+OK     4 E1 a 93 % (outra app): o cartão já mostra o E2 por começar Série Teste | Série Teste
+T1 E2 · Episódio 2 da T1
+Próximo episódio
+OK     4 a conta é posta em dia (E2, E1 visto) ['tt1000007:1:2']
+OK     5 último episódio acabado: a série sai do Continuar a ver (o filme fica) ['FramePlay', 'EM ALTA NA NETFLIX', 'A Galerista', 'Desesperada para salvar a carreira, a oportunista dona de uma galeria faz um cadáver passar por arte na Art Basel Miami, atraindo a atenção de influ
+OK     5 a série acabada sai também do Mais Tarde (removed na conta) [('tt1000007', False), ('tt1000007', True)]
+OK     6 filme a meio: «faltam 81 min» no cartão Meia-Noite em Lisboa | Meia-Noite em Lisboa
+faltam 81 min
+OK     6 filme preso a 95 % e filme com 7 min por ver: não aparecem ['FramePlay', 'EM ALTA NO DISNEY+', 'Ponto Sem Retorno', 'Após a população mundial ter sido devastada por uma pandemia, um homem vive uma existência solitária em um hangar de aviões no Colorado com se
+OK     6 os filmes presos ficam vistos na conta, sem tempo {'tt1000007': (0, 0), 'tt1000003': (1, 0), 'tt1000001': (1, 0)}
+OK     6 os filmes presos saem também do Mais Tarde (removed na conta) [('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True)]
+OK     7 ficha: o botão principal é «Continuar» e há «Outra fonte» Continuar · 90 min
+OK     7 «Continuar»: toca já na fonte guardada, aos 40 s, sem a janela de fontes (['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], ['         1796697033.046  3838  3838 I GabiFlixPlayer: retomada: ainda em 0 ms, pede 40000 ms de novo (1)'])
+OK     8 link expirado: re-resolve a mesma fonte (link novo) e toca, sem janela (['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], '&quot;:&quot;Runner&quot;,&quot;ytId&quot;:&quot;aqz-KE-bpKQ&quot;}]}</string>\n    <string name="videoId">tt1000001</string>\n    <string name=
+FALHA  9 sem fonte igual: abre a janela de fontes (não toca) io.github.gabrielxyz404.gabiflix/.PlayerActivity
+OK     sem falhas fatais (crash/ANR) []
+21/22 OK
+OK     1 cartão: «T1 E2», o nome do episódio e «Próximo episódio» ('Série Teste | Série Teste\nT1 E2 · Episódio 2 da T1\nPróximo episódio', [])
+OK     1 clique: abre o player direto, sem passar pela ficha ['io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity', 'io.github.gabrielxyz404.gabiflix/.PlayerActivity']
+OK     1 clique: a fonte do E2 fica guardada (a mesma do E1) <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="all">{&quot;tt1000007:1:1&quot;:{&quot;url&quot;:&quot;http:\/\/10.0.2.2:8300\/video\/test.mp4&quot;,&quot;addon&quot;:
+OK     1 clique: o episódio tocado é o E2 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="meta">{&quot;id&quot;:&quot;tt1000007&quot;,&quot;type&quot;:&quot;series&quot;,&quot;name&quot;:&quot;Série Teste&quot
+OK     2 cartão a meio: «T1 E3» e sem «Próximo episódio» Série Teste | Série Teste
+T1 E3 · Episódio 3 da T1
+OK     2 clique: abre o player no E3 sem passar pela ficha (['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], '<?xml version=\'1.0\' encoding=\'utf-8\' standalone=\'yes\' ?>\n<map>\n    <string name="meta">{&quot;id&quot;:&quot;tt1000007&quot;,&quot;type&
+OK     2 clique: o player retoma aos 40 s guardados (não do início) ['         1796697464.158  2658  2658 I GabiFlixPlayer: retomada: ainda em 0 ms, pede 40000 ms de novo (1)']
+OK     3 sem fonte igual: abre a janela de fontes do episódio (não toca) ('io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity', ['ESCOLHER FONTE', 'Série Teste', 'T1 E2 · 2022–2024 · 45 min', 'Tocar a melhor', '1080p', '1 fonte'])
+OK     3 a janela é a do T1 E2 ['ESCOLHER FONTE', 'Série Teste', 'T1 E2 · 2022–2024 · 45 min', 'Tocar a melhor', '1080p', '1 fonte', 'Real-Debrid', 'Torrentio']
+OK     4 E1 a 93 % (outra app): o cartão já mostra o E2 por começar Série Teste | Série Teste
+T1 E2 · Episódio 2 da T1
+Próximo episódio
+OK     4 a conta é posta em dia (E2, E1 visto) ['tt1000007:1:2', 'tt1000007:2:6', 'tt1000007:1:2']
+OK     5 último episódio acabado: a série sai do Continuar a ver (o filme fica) ['FramePlay', 'EM ALTA NA NETFLIX', 'A Galerista', 'Desesperada para salvar a carreira, a oportunista dona de uma galeria faz um cadáver passar por arte na Art Basel Miami, atraindo a atenção de influ
+OK     5 a série acabada sai também do Mais Tarde (removed na conta) [('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True), ('tt1000007', False), ('tt1000007', True)]
+OK     6 filme a meio: «faltam 81 min» no cartão Meia-Noite em Lisboa | Meia-Noite em Lisboa
+faltam 81 min
+OK     6 filme preso a 95 % e filme com 7 min por ver: não aparecem ['FramePlay', 'EM ALTA NO DISNEY+', 'Ponto Sem Retorno', 'Após a população mundial ter sido devastada por uma pandemia, um homem vive uma existência solitária em um hangar de aviões no Colorado com se
+OK     6 os filmes presos ficam vistos na conta, sem tempo {'tt1000007': (0, 0), 'tt1000003': (1, 0), 'tt1000001': (1, 0)}
+OK     6 os filmes presos saem também do Mais Tarde (removed na conta) [('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True), ('tt1000007', False), ('tt1000007', True), ('tt1000003', True), ('tt1000001', True)]
+OK     7 ficha: o botão principal é «Continuar» e há «Outra fonte» Continuar · 90 min
+OK     7 «Continuar»: toca já na fonte guardada, aos 40 s, sem a janela de fontes (['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], ['         1796697583.233  3853  3853 I GabiFlixPlayer: retomada: confirmada em 39990 ms'])
+OK     8 link expirado: re-resolve a mesma fonte (link novo) e toca, sem janela (['io.github.gabrielxyz404.gabiflix/.PlayerActivity'], '&quot;:&quot;Runner&quot;,&quot;ytId&quot;:&quot;aqz-KE-bpKQ&quot;}]}</string>\n    <string name="videoId">tt1000001</string>\n    <string name=
+OK     9 sem fonte igual: abre a janela de fontes (não toca) io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity
+OK     sem falhas fatais (crash/ANR) []
+22/22 OK
