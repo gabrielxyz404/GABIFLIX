@@ -1,0 +1,60 @@
+12-08 10:31:21.426   704  3118 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.google.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-08 10:31:21.426   704  3118 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: FATAL EXCEPTION: RecommendationDataManager
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: Process: com.google.android.tv, PID: 3063
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: java.lang.SecurityException: Failed to find PID 3063
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2374)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:2358)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2341)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2283)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.content.IContentService$Stub$Proxy.registerContentObserver(IContentService.java:1229)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.content.ContentResolver.registerContentObserver(ContentResolver.java:2627)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.content.ContentResolver.registerContentObserver(ContentResolver.java:2615)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at bgn.a(PG:17)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at aec.handleMessage(PG:6)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at com.android.server.content.ContentService.registerContentObserver(ContentService.java:355)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.content.IContentService$Stub.onTransact(IContentService.java:482)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-08 10:31:21.634  3063  3145 E AndroidRuntime: 
+12-08 10:31:23.830  1835  1978 W katniss_search_ExternalAppsUtil: Exception while fetching versionCode for package[com.google.android.apps.tv.dreamx].
+12-08 10:31:23.830  1835  1978 W katniss_search_ExternalAppsUtil: android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.dreamx
+12-08 10:31:23.832  1835  1978 W katniss_search_ExternalAppsUtil: Exception while fetching versionCode for package[com.google.android.apps.tv.launcherx].
+12-08 10:31:23.832  1835  1978 W katniss_search_ExternalAppsUtil: android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.launcherx
+12-08 10:31:23.889  1835  1901 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:28.932  1835  1901 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:28.934  1146  1186 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/09252026-sms-denylist-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/09252026-sms-denylist-metadata.txt
+12-08 10:31:28.940  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/09252026-sms-denylist.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/09252026-sms-denylist.txt
+12-08 10:31:28.973  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/08202014-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-metadata.txt
+12-08 10:31:28.978  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/08202014-pins.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-pins.txt
+12-08 10:31:29.014  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/model.smfb.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/model.smfb.metadata
+12-08 10:31:29.023  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/model.smfb: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/model.smfb
+12-08 10:31:29.079  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/en.fb.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.fb.metadata
+12-08 10:31:29.083  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/en.fb: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.fb
+12-08 10:31:29.214  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/en.model.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.model.metadata
+12-08 10:31:29.218  1146  1183 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/en.model: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.model
+12-08 10:31:33.947  1835  1901 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:34.976   472  1299 E WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10048, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10048 has no location permission
+12-08 10:31:34.977   472  3587 E WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10048, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10048 has no location permission
+12-08 10:31:34.977   472  1299 E WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10048, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10048 has no location permission
+12-08 10:31:37.521  2323  2367 W xli     : IOException thrown while closing Closeable.
+12-08 10:31:37.521  2323  2367 W xli     : java.io.IOException: write failed: EBADF (Bad file descriptor)
+12-08 10:31:37.521  2323  2367 W xli     : Caused by: android.system.ErrnoException: write failed: EBADF (Bad file descriptor)
+12-08 10:31:39.045  1835  1901 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:42.935  3832  3859 I Finsky  : [280] mps.i(3): SettingNotFoundException, fall through to G.downloadBytesOverMobileMaximum
+12-08 10:31:42.935  3832  3859 I Finsky  : [280] mps.h(3): SettingNotFoundException, fall through to G.downloadBytesOverMobileRecommended
+12-08 10:31:44.110  1835  1901 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:49.185  1835  1901 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:50.554  3601  4175 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-08 10:31:50.580  1015  1526 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-08 10:31:54.083  3832  3877 W aadg    : IOException thrown while closing Closeable.
+12-08 10:31:54.083  3832  3877 W aadg    : java.io.IOException: write failed: EBADF (Bad file descriptor)
+12-08 10:31:54.083  3832  3877 W aadg    : Caused by: android.system.ErrnoException: write failed: EBADF (Bad file descriptor)
+12-08 10:31:54.087  3832  3877 W aadg    : IOException thrown while closing Closeable.
+12-08 10:31:54.087  3832  3877 W aadg    : java.io.IOException: write failed: EBADF (Bad file descriptor)
+12-08 10:31:54.087  3832  3877 W aadg    : Caused by: android.system.ErrnoException: write failed: EBADF (Bad file descriptor)
+12-08 10:31:54.136  3832  3877 W aadg    : IOException thrown while closing Closeable.
