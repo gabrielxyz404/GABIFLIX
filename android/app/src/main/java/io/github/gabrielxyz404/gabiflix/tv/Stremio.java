@@ -167,6 +167,7 @@ final class Stremio {
     /** uma fonte de vídeo */
     static final class Source {
         String addon, name, title, url;
+        long savedAt;   // quando foi tocada (só nas fontes guardadas); 0 = não se sabe
         boolean torrent;
         String hdrFmt; // formato HDR (calculado uma vez em SourcePicker.parse)
         String langs; // bandeiras dos áudios (calculado uma vez em SourcePicker.parse)
@@ -800,9 +801,15 @@ final class Stremio {
             s.addon = e.optString("addon");
             s.name = e.optString("name");
             s.title = e.optString("title");
+            s.savedAt = e.optLong("t");
             return s;
         } catch (Exception ex) { return null; }
     }
+
+    /** os links dos debrids expiram: uma fonte guardada há mais disto volta a pedir-se ao addon (a mesma fonte, em silêncio) antes de tocar */
+    static final long SRC_FRESH_MS = 2 * 3600_000L;
+
+    static boolean fresh(Source s, long now) { return s != null && s.url != null && s.savedAt > 0 && now - s.savedAt < SRC_FRESH_MS; }
 
     /** a fonte de all que é «a mesma» que cur (EpisodeFlow.matchNext); null se nenhuma serve */
     static Source matchSame(Source cur, List<Source> all) {

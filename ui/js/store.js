@@ -214,6 +214,36 @@
         FP.ls.setJSON('fp.src', all);
     };
     S.savedSource = function (videoId) { var e = FP.ls.getJSON('fp.src', {})[videoId]; return e && e.url ? e : null; };
+    // «Continuar»: toca já, sem janela, na fonte escolhida da primeira vez para este vídeo, no minuto onde parou (FP.player.play lê o minuto da conta). Os links dos
+    // debrids expiram: uma fonte guardada há mais de 2 h volta a pedir-se aos addons, em silêncio, e toca a que é a mesma (addon, qualidade, grupo, tamanho:
+    // FP.continuar.matchNext). Um episódio que ainda não tocou usa a fonte igual à do episódio anterior. Só se não há fonte igual corre fallback (a janela de fontes).
+    S.SRC_FRESH_MS = 2 * 3600 * 1000;
+    S.resumeDirect = function (meta, videoId, fallback) {
+        var saved = S.savedSource(videoId);
+        if (saved && Date.now() - (saved.t || 0) < S.SRC_FRESH_MS && FP.player.play(meta, videoId, saved)) return;
+        var ref = saved || (meta.type !== 'movie' ? S.latestSourceOfSeries(meta.id, videoId) : null);
+        if (!ref) { fallback(); return; }
+        var C = FP.continuar, type = meta.type || 'movie';
+        var cur = C.srcOf(ref.addon && ref.addon.name, ref.name, ref.description, ref.url, ref.behaviorHints && ref.behaviorHints.filename, ref.behaviorHints && ref.behaviorHints.videoSize);
+        var done = false, last = [], cancel = null, timer = 0;
+        function pickSame(list) {
+            var cands = list.filter(function (s) { return s.url && /^https?:/.test(s.url); }).map(function (s) {
+                var c = C.srcOf(s.addon && s.addon.name, s.name, s.description, s.url, s.behaviorHints && s.behaviorHints.filename, s.behaviorHints && s.behaviorHints.videoSize); c.stream = s; return c;
+            });
+            return C.matchNext(cur, cands);
+        }
+        function finish() {
+            if (done) return; done = true; clearTimeout(timer); if (cancel) cancel();
+            var m = pickSame(last);
+            if (m && FP.player.play(meta, videoId, m.stream)) return;
+            fallback();
+        }
+        S.addonsNow().then(function (addons) {
+            if (done) return;
+            cancel = FP.addons.streams(addons, type, videoId, function (list, end) { if (done) return; last = list; if (pickSame(list) || end) finish(); });
+            timer = setTimeout(finish, 8000);
+        }, function () { finish(); });
+    };
     // a fonte mais recente que se tocou noutro episódio desta série (para escolher a «igual» no episódio que vem); null se não há
     S.latestSourceOfSeries = function (seriesId, exceptVideoId) {
         var all = FP.ls.getJSON('fp.src', {}), best = null;

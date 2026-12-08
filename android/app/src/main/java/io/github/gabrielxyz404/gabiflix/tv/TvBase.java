@@ -160,11 +160,20 @@ public abstract class TvBase extends Activity {
         final JSONObject meta;
         try { meta = new JSONObject().put("id", id).put("type", type).put("name", item.optString("name")).put("poster", item.optString("poster", "")); }
         catch (Exception e) { PosterAdapter.open(this, item); return; }
-        Stremio.Source saved = Stremio.savedSource(this, vid);
-        if (saved != null) { play(meta, vid, saved); return; }   // já tocou este vídeo: a mesma fonte, no minuto onde parou (ou do início se ainda não começou)
-        final Stremio.Source cur = movie ? null : Stremio.latestSourceOfSeries(this, id, vid);
-        if (cur == null) { PosterAdapter.open(this, item, vid); return; }   // nenhuma fonte para comparar: abre logo a janela de fontes
-        Toast.makeText(this, "A procurar a mesma fonte…", Toast.LENGTH_SHORT).show();
+        resumeDirect(meta, vid, movie, () -> PosterAdapter.open(this, item, vid));
+    }
+
+    /**
+     * «Continuar» (ficha e Início): toca já, sem janela, na fonte escolhida da primeira vez para este vídeo, no minuto onde parou. Se o link guardado é velho
+     * (os dos debrids expiram, Stremio.fresh) volta a pedir as fontes aos addons, em silêncio, e toca a que é a mesma (addon, qualidade, grupo, tamanho:
+     * EpisodeFlow.matchNext). Um episódio que ainda não tocou usa a fonte igual à do episódio anterior. Só se não há fonte igual é que corre fallback (a janela de fontes).
+     */
+    protected final void resumeDirect(final JSONObject meta, final String vid, boolean movie, final Runnable fallback) {
+        final Stremio.Source saved = Stremio.savedSource(this, vid);
+        if (Stremio.fresh(saved, System.currentTimeMillis())) { play(meta, vid, saved); return; }
+        final Stremio.Source cur = saved != null ? saved : (movie ? null : Stremio.latestSourceOfSeries(this, meta.optString("id"), vid));
+        if (cur == null) { fallback.run(); return; }   // nenhuma fonte para comparar
+        final String type = meta.optString("type");
         final boolean[] done = {false};
         final java.util.concurrent.atomic.AtomicReference<java.util.List<Stremio.Source>> last = new java.util.concurrent.atomic.AtomicReference<>();
         final Runnable finish = () -> {
@@ -172,7 +181,7 @@ public abstract class TvBase extends Activity {
             done[0] = true;
             if (!alive()) return;
             Stremio.Source m = Stremio.matchSame(cur, last.get());
-            if (m != null) play(meta, vid, m); else PosterAdapter.open(this, item, vid);
+            if (m != null) play(meta, vid, m); else fallback.run();
         };
         Stremio.streams(getApplicationContext(), type, vid, (all, finished) -> {
             if (done[0]) return;
