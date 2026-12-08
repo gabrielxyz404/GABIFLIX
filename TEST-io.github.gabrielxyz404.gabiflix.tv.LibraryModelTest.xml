@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-08T01:35:43" hostname="runnervm5g69j" time="0.044">
+  <properties/>
+  <testcase name="seenTitlesAreHiddenAndNotCounted" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.035"/>
+  <testcase name="onlyMoviesAndSeriesThatWereNotRemovedAreListed" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.0"/>
+  <testcase name="aSeriesMarkedAsSeenAfterTheEpisodeAiredIsNotNew" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.001"/>
+  <testcase name="alphabeticalIgnoresAccentsAndLeadingArticlesStay" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.002"/>
+  <testcase name="titlesComeFromTheIndexAndFallBackToTheAccountName" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.001"/>
+  <testcase name="aNewEpisodeAfterTheOneYouAreOnIsNew" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.0"/>
+  <testcase name="aMovieIsSeenWithAFlagOrACounterWithoutProgressButASeriesOnlyWhenFlagged" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.0"/>
+  <testcase name="recentEpisodesKeepOnlyAiredOnesFromTheLast30DaysAndSkipSpecials" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.002"/>
+  <testcase name="theEpisodeYouAreWaitingOnCountsButOneInProgressDoesNot" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.0"/>
+  <testcase name="aSeriesYouNeverStartedHasNoNewEpisodeTagAndMoviesNeverDo" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.0"/>
+  <testcase name="yearOrderIsNewestFirstAndUnknownLast" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.001"/>
+  <testcase name="markingSeenTakesItOutOfTheListAndZeroesTheStoppedTime" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.001"/>
+  <testcase name="removingKeepsAStartedTitleInContinueWatching" classname="io.github.gabrielxyz404.gabiflix.tv.LibraryModelTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
