@@ -1,0 +1,534 @@
++ mkdir -p shots
++ adb install -r android/app/build/outputs/apk/release/app-release.apk
+Performing Streamed Install
+Success
++ n=0
++ adb logcat -c
++ adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
+  bash arg: -p
+  bash arg: io.github.gabrielxyz404.gabiflix
+  bash arg: -c
+  bash arg: android.intent.category.LEANBACK_LAUNCHER
+  bash arg: 1
+args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.gabrielxyz404.gabiflix"
+ arg: "-c"
+ arg: "android.intent.category.LEANBACK_LAUNCHER"
+ arg: "1"
+data="io.github.gabrielxyz404.gabiflix"
+data="android.intent.category.LEANBACK_LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=25ms (0ms mobile, 0ms wifi, 25ms not connected)
++ shot inicio 8
++ sleep 8
++ n=1
+++ printf %02d-%s 1 inicio
++ f=01-inicio
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '01-inicio:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot inicio-direita
++ sleep 3
++ n=2
+++ printf %02d-%s 2 inicio-direita
++ f=02-inicio-direita
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '02-inicio-direita:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_LEFT
++ sleep 0.8
++ shot inicio-esquerda
++ sleep 3
++ n=3
+++ printf %02d-%s 3 inicio-esquerda
++ f=03-inicio-esquerda
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '03-inicio-esquerda:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot netflix 9
++ sleep 9
++ n=4
+++ printf %02d-%s 4 netflix
++ f=04-netflix
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '04-netflix:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot fileira1
++ sleep 3
++ n=5
+++ printf %02d-%s 5 fileira1
++ f=05-fileira1
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '05-fileira1:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_DOWN DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot fileira2-pos3
++ sleep 3
++ n=6
+++ printf %02d-%s 6 fileira2-pos3
++ f=06-fileira2-pos3
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '06-fileira2-pos3:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_DOWN DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot desce3
++ sleep 3
++ n=7
+++ printf %02d-%s 7 desce3
++ f=07-desce3
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '07-desce3:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_UP DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot sobe2
++ sleep 3
++ n=8
+++ printf %02d-%s 8 sobe2
++ f=08-sobe2
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '08-sobe2:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot titulo 8
++ sleep 8
++ n=9
+++ printf %02d-%s 9 titulo
++ f=09-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '09-titulo:     mResumedActivity: ActivityRecord{2ffacca u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t71}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot volta-titulo
++ sleep 3
++ n=10
+++ printf %02d-%s 10 volta-titulo
++ f=10-volta-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '10-volta-titulo:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot foco-aba
++ sleep 3
++ n=11
+++ printf %02d-%s 11 foco-aba
++ f=11-foco-aba
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '11-foco-aba:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot aba-filmes 8
++ sleep 8
++ n=12
+++ printf %02d-%s 12 aba-filmes
++ f=12-aba-filmes
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '12-aba-filmes:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot grade
++ sleep 3
++ n=13
+++ printf %02d-%s 13 grade
++ f=13-grade
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '13-grade:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot grade-topo
++ sleep 3
++ n=14
+++ printf %02d-%s 14 grade-topo
++ f=14-grade-topo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '14-grade-topo:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot volta-inicio-netflix
++ sleep 3
++ n=15
+++ printf %02d-%s 15 volta-inicio-netflix
++ f=15-volta-inicio-netflix
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '15-volta-inicio-netflix:     mResumedActivity: ActivityRecord{fd82d9d u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot home
++ sleep 3
++ n=16
+++ printf %02d-%s 16 home
++ f=16-home
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '16-home:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_RIGHT DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot disney 9
++ sleep 9
++ n=17
+++ printf %02d-%s 17 disney
++ f=17-disney
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '17-disney:     mResumedActivity: ActivityRecord{43705f4 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot disney-desce
++ sleep 3
++ n=18
+++ printf %02d-%s 18 disney-desce
++ f=18-disney-desce
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '18-disney-desce:     mResumedActivity: ActivityRecord{43705f4 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t71}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot disney-titulo 8
++ sleep 8
++ n=19
+++ printf %02d-%s 19 disney-titulo
++ f=19-disney-titulo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '19-disney-titulo:     mResumedActivity: ActivityRecord{6585bcb u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t71}'
++ key DPAD_DOWN DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot episodios
++ sleep 3
++ n=20
+++ printf %02d-%s 20 episodios
++ f=20-episodios
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '20-episodios:     mResumedActivity: ActivityRecord{6585bcb u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t71}'
++ key DPAD_RIGHT DPAD_RIGHT
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_RIGHT
++ sleep 0.8
++ shot episodios-direita
++ sleep 3
++ n=21
+++ printf %02d-%s 21 episodios-direita
++ f=21-episodios-direita
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '21-episodios-direita:     mResumedActivity: ActivityRecord{6585bcb u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t71}'
++ key DPAD_UP DPAD_UP DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot episodios-sobe
++ sleep 3
++ n=22
+++ printf %02d-%s 22 episodios-sobe
++ f=22-episodios-sobe
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '22-episodios-sobe:     mResumedActivity: ActivityRecord{6585bcb u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t71}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot assistir-sem-conta 4
++ sleep 4
++ n=23
+++ printf %02d-%s 23 assistir-sem-conta
++ f=23-assistir-sem-conta
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '23-assistir-sem-conta:     mResumedActivity: ActivityRecord{6585bcb u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity t71}'
++ key BACK BACK BACK BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot home2
++ sleep 3
++ n=24
+++ printf %02d-%s 24 home2
++ f=24-home2
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '24-home2:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_UP
++ for k in "$@"
++ adb shell input keyevent DPAD_UP
++ sleep 0.8
++ shot topo
++ sleep 3
++ n=25
+++ printf %02d-%s 25 topo
++ f=25-topo
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '25-topo:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_CENTER
++ for k in "$@"
++ adb shell input keyevent DPAD_CENTER
++ sleep 0.8
++ shot pesquisa-aberta 4
++ sleep 4
++ n=26
+++ printf %02d-%s 26 pesquisa-aberta
++ f=26-pesquisa-aberta
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '26-pesquisa-aberta:     mResumedActivity: ActivityRecord{ece40ba u0 io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity t71}'
++ adb shell input text matrix
++ key BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot pesquisa 8
++ sleep 8
++ n=27
+++ printf %02d-%s 27 pesquisa
++ f=27-pesquisa
++ adb exec-out screencap -p
+++ grep -m1 mResumedActivity
+++ adb shell dumpsys activity activities
++ echo '27-pesquisa:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key DPAD_DOWN
++ for k in "$@"
++ adb shell input keyevent DPAD_DOWN
++ sleep 0.8
++ shot pesquisa-desce
++ sleep 3
++ n=28
+++ printf %02d-%s 28 pesquisa-desce
++ f=28-pesquisa-desce
++ adb exec-out screencap -p
+++ adb shell dumpsys activity activities
+++ grep -m1 mResumedActivity
++ echo '28-pesquisa-desce:     mResumedActivity: ActivityRecord{63efcde u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t71}'
++ key BACK BACK
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ for k in "$@"
++ adb shell input keyevent BACK
++ sleep 0.8
++ shot home3
++ sleep 3
