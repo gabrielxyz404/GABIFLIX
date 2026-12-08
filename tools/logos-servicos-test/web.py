@@ -78,6 +78,24 @@ def run(b, ver, base, prof):
     txt = pg.evaluate("[].map.call(document.querySelectorAll('.fp-nv-svc'),function(b){var d=b.querySelector('.fp-nv-dot');return (d?d.textContent:b.textContent).trim()})")
     info.update(servicos=n_svc, logos=n_img, logos_carregados=n_ok, textos=txt)
     pg.screenshot(path=f'{OUT}/{tag}-inicio.png')
+    if prof != 'telemovel':
+        # tamanho só com o rato em cima (ou com o teclado): ao abrir, com o rato fora, depois de abrir um serviço e voltar, e com Tab
+        sc = "(function(){return [].map.call(document.querySelectorAll('.fp-nv-svc'),function(e){return +(e.getBoundingClientRect().width/e.offsetWidth).toFixed(3)})})()"
+        info['esc_abrir'] = pg.evaluate(sc); info['foco_ao_abrir'] = pg.evaluate("document.activeElement&&document.activeElement.className||''")
+        pg.mouse.move(2, 2); settle(pg, 300); info['esc_rato_fora'] = pg.evaluate(sc)
+        c1 = pg.evaluate("(function(){var r=document.querySelectorAll('.fp-nv-svc')[1].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        pg.mouse.move(c1[0], c1[1]); settle(pg, 450); info['esc_hover_disney'] = pg.evaluate(sc)
+        pg.mouse.move(2, 2); settle(pg, 450); info['esc_depois_hover'] = pg.evaluate(sc)
+        pg.mouse.move(c1[0], c1[1]); pg.mouse.down(); pg.mouse.up(); settle(pg, 1200)
+        pg.evaluate("history.back()"); pg.wait_for_selector('.fp-nv-svc', timeout=20000); pg.mouse.move(2, 2); settle(pg, 1500); info['esc_voltar_inicio'] = pg.evaluate(sc)
+        pg.keyboard.press('Tab'); settle(pg, 450)
+        info['tab_foco_em'] = pg.evaluate("document.activeElement.getAttribute('data-service')||document.activeElement.className")
+        for _ in range(40):
+            if pg.evaluate("document.activeElement.classList.contains('fp-nv-svc')"): break
+            pg.keyboard.press('Tab'); settle(pg, 150)
+        settle(pg, 450); info['esc_tab'] = pg.evaluate(sc)
+        pg.mouse.move(60, 60); pg.mouse.move(80, 70); settle(pg, 450); info['esc_tab_depois_rato'] = pg.evaluate(sc)
+        pg.evaluate("document.activeElement.blur()")
     # o destaque do Disney+ («EM ALTA NO ...»): segundo ponto do paginador
     try:
         info['geo_inicio'] = pg.evaluate('window.__geoMax'); pg.evaluate("document.querySelectorAll('.fp-nv-pg')[1].click()"); settle(pg, 1800)
@@ -147,6 +165,11 @@ def main():
                 check(f'{prof}: páginas de serviço com logótipo', all(n['servico_' + k]['logo'] for k in ('disney', 'globoplay', 'cinemateca')), [n['servico_' + k] for k in ('disney', 'globoplay', 'cinemateca')])
                 if prof == 'telemovel': check('telemovel: sem sombra nem cor por fora dos mosaicos', n.get('tel_sem_sombra_por_fora'), '')
                 if prof != 'telemovel':
+                    um = lambda l: all(abs(v - 1) < 0.01 for v in l)
+                    check(f'{prof}: ao abrir nenhum mosaico aumentado e sem foco automático', um(n['esc_abrir']) and um(n['esc_rato_fora']) and 'fp-nv-svc' not in n['foco_ao_abrir'], (n['esc_abrir'], n['foco_ao_abrir']))
+                    check(f'{prof}: hover no Disney: só o Disney a 1.1; rato fora: todos a 1', abs(n['esc_hover_disney'][1] - 1.1) < 0.012 and sum(1 for v in n['esc_hover_disney'] if abs(v - 1) > 0.01) == 1 and um(n['esc_depois_hover']), (n['esc_hover_disney'], n['esc_depois_hover']))
+                    check(f'{prof}: depois de abrir um serviço e voltar ao Início nenhum aumentado', um(n['esc_voltar_inicio']), n['esc_voltar_inicio'])
+                    check(f'{prof}: com Tab o focado cresce 1.1; ao mexer o rato deixa de crescer', sum(1 for v in n['esc_tab'] if abs(v - 1.1) < 0.012) == 1 and um(n['esc_tab_depois_rato']), (n['esc_tab'], n['esc_tab_depois_rato']))
                     check(f'{prof}: foco por teclado no Disney+: escala 1.1, sem aro branco nem sombra por fora', n.get('foco_em') == 'disney' and n.get('foco_sem_sombra_por_fora') and n.get('foco_escala') == 1.1, (n.get('foco_em'), n.get('foco_escala'), n.get('foco_sombra')))
                     check(f'{prof}: hover no Netflix: escala 1.1, sem sombra por fora, layout igual, CLS 0', n.get('hover_escala') == 1.1 and n.get('hover_sem_sombra_por_fora') and n.get('hover_layout_igual') and n.get('hover_cls_delta') == 0, (n.get('hover_escala'), n.get('hover_layout_igual'), n.get('hover_cls_delta'), n.get('hover_sombra')))
             if s and 'erro' not in s:

@@ -196,11 +196,12 @@
         page.appendChild(cwSec);
         var off = FP.on('library', paintContinue);
         requestAnimationFrame(function () { if (!mac) { var c = svcs[gridIndex]; if (gridIndex > 1 && c) svcBox.scrollLeft = Math.max(0, c.offsetLeft - 40); } else focusStart(); });
-        function focusStart() {
-            var ae = document.activeElement;
-            if (ae && ae !== document.body && page.contains(ae)) return;
-            var c = svcs[gridIndex >= 0 && gridIndex < svcs.length ? gridIndex : 0]; if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
-        }
+        // Mac: nenhum mosaico recebe foco sozinho (o primeiro ficava aumentado sem o rato lá); a primeira seta dá o foco ao serviço (ver keys)
+        function focusStart() {}
+        // o mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado (Tab ou setas); qualquer movimento ou clique do rato tira o aumento
+        function kbdOn(e) { if (e.key === 'Tab' || e.key.indexOf('Arrow') === 0) page.classList.add('is-kbd'); }
+        function kbdOff(e) { if (e.pointerType === 'touch') return; if (page.classList.contains('is-kbd')) page.classList.remove('is-kbd'); }
+        if (mac) { document.addEventListener('keydown', kbdOn, true); document.addEventListener('pointermove', kbdOff, true); document.addEventListener('pointerdown', kbdOff, true); }
         // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas; Enter abre
         function keys(e) {
             if (!page.isConnected || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !mac) return;
@@ -218,6 +219,6 @@
             e.preventDefault(); if (to) { try { to.focus(); to.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (er) {} }
         }
         document.addEventListener('keydown', keys, true);
-        return { el: page, destroy: function () { off(); heroEl._stop(); document.removeEventListener('keydown', keys, true); } };
+        return { el: page, destroy: function () { off(); heroEl._stop(); document.removeEventListener('keydown', keys, true); document.removeEventListener('keydown', kbdOn, true); document.removeEventListener('pointermove', kbdOff, true); document.removeEventListener('pointerdown', kbdOff, true); } };
     });
 })(window);
