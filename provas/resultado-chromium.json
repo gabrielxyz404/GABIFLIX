@@ -1,0 +1,722 @@
+[
+ {
+  "nome": "chromium/320 sem transbordo lateral (lista)",
+  "ok": true,
+  "info": "{'sw': 320, 'W': 320, 'bad': []}"
+ },
+ {
+  "nome": "chromium/320 sem transbordo lateral (seleção)",
+  "ok": true,
+  "info": "{'sw': 320, 'W': 320, 'bad': []}"
+ },
+ {
+  "nome": "chromium/360 sem transbordo lateral (lista)",
+  "ok": true,
+  "info": "{'sw': 360, 'W': 360, 'bad': []}"
+ },
+ {
+  "nome": "chromium/360 sem transbordo lateral (seleção)",
+  "ok": true,
+  "info": "{'sw': 360, 'W': 360, 'bad': []}"
+ },
+ {
+  "nome": "chromium/390 sem transbordo lateral (lista)",
+  "ok": true,
+  "info": "{'sw': 390, 'W': 390, 'bad': []}"
+ },
+ {
+  "nome": "chromium/390 sem transbordo lateral (seleção)",
+  "ok": true,
+  "info": "{'sw': 390, 'W': 390, 'bad': []}"
+ },
+ {
+  "nome": "chromium/412 sem transbordo lateral (lista)",
+  "ok": true,
+  "info": "{'sw': 412, 'W': 412, 'bad': []}"
+ },
+ {
+  "nome": "chromium/412 sem transbordo lateral (seleção)",
+  "ok": true,
+  "info": "{'sw': 412, 'W': 412, 'bad': []}"
+ },
+ {
+  "nome": "chromium/430 sem transbordo lateral (lista)",
+  "ok": true,
+  "info": "{'sw': 430, 'W': 430, 'bad': []}"
+ },
+ {
+  "nome": "chromium/430 sem transbordo lateral (seleção)",
+  "ok": true,
+  "info": "{'sw': 430, 'W': 430, 'bad': []}"
+ },
+ {
+  "nome": "chromium/phone linhas = filmes + séries (sem canal, sem removido)",
+  "ok": true,
+  "info": "28 de 28"
+ },
+ {
+  "nome": "chromium/phone títulos em português pelo índice (e o nome da conta quando não há)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/phone sem títulos em inglês da conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone contagens Tudo/Filmes/Séries (os vistos ficam de fora)",
+  "ok": true,
+  "info": "{'all': 28, 'movie': 19, 'series': 9}"
+ },
+ {
+  "nome": "chromium/phone sem rolagem lateral",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone ordem 'adicionados há pouco' (mais recente primeiro)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone os 6 vistos não aparecem (nem etiqueta nem linha)",
+  "ok": true,
+  "info": "28"
+ },
+ {
+  "nome": "chromium/phone 'Novo episódio' nas 2 séries com episódio recente",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium/phone 'Novo episódio': um pedido por série que começaste (nenhum para as outras)",
+  "ok": true,
+  "info": "['tt26598805', 'tt19231492', 'tt15469618']"
+ },
+ {
+  "nome": "chromium/phone série a meio e filme revisto a meio continuam na lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone filtro Filmes",
+  "ok": true,
+  "info": "19"
+ },
+ {
+  "nome": "chromium/phone o endereço guarda o filtro",
+  "ok": true,
+  "info": "#/library?f=movie"
+ },
+ {
+  "nome": "chromium/phone Séries",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium/phone ordem A–Z",
+  "ok": true,
+  "info": "['É Natal de Novo, Charlie Brown', 'Entre Estranhos', 'Entre Montanhas']"
+ },
+ {
+  "nome": "chromium/phone ordem por ano (mais recente primeiro, sem ano no fim)",
+  "ok": true,
+  "info": "[2026, 2026, 2026, 2026, 2025, 2025, '...', 1975, 0, 0]"
+ },
+ {
+  "nome": "chromium/phone selecionar: barra '3 escolhidos'",
+  "ok": true,
+  "info": "3 escolhidos Visto Remover"
+ },
+ {
+  "nome": "chromium/phone selecionar: tocar não abre a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium/phone os 3 vistos saem da lista, com toast 'Anular'",
+  "ok": true,
+  "info": "25"
+ },
+ {
+  "nome": "chromium/phone Anular devolve os 3 como estavam (por ver, na lista)",
+  "ok": true,
+  "info": "(28, 28)"
+ },
+ {
+  "nome": "chromium/phone ao sair de selecionar a barra desaparece",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone remover 2: sai da lista e grava de uma vez",
+  "ok": true,
+  "info": "(26, 2)"
+ },
+ {
+  "nome": "chromium/phone contagens acompanham a remoção",
+  "ok": true,
+  "info": "{'all': 26, 'movie': 18, 'series': 8}"
+ },
+ {
+  "nome": "chromium/phone Anular repõe os 2 títulos",
+  "ok": true,
+  "info": "28"
+ },
+ {
+  "nome": "chromium/phone pressão longa: folha com Abrir, Marcar, Selecionar, Remover",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone pressão longa não abriu a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone ação Marcar como visto: sai da lista e grava removed + visto",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "chromium/phone Anular repõe o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone Esc fecha a folha/menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone ação Remover tira o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone clicar abre a ficha",
+  "ok": true,
+  "info": "#/detail/series/tt7772588"
+ },
+ {
+  "nome": "chromium/phone voltar mantém os filtros e a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone CLS do carregamento (PerformanceObserver) = 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium/phone nada se mexeu na chegada (cabeçalho, chips, 1.ª linha)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/phone sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/phone 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita",
+  "ok": true,
+  "info": "(0, 2)"
+ },
+ {
+  "nome": "chromium/phone estado vazio: explica como guardar",
+  "ok": true,
+  "info": "O teu Mais Tarde está vazio\n\nGuarda aqui os filmes e as séri"
+ },
+ {
+  "nome": "chromium/phone estado vazio sem cabeçalho de filtros",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone filtro sem resultados: mensagem e 'Limpar filtros'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone Limpar filtros mostra a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/phone índice lento: esqueleto e depois títulos em português",
+  "ok": true,
+  "info": "['Minority Report: A Nova Lei', 'Mal de Família']"
+ },
+ {
+  "nome": "chromium/phone índice lento: CLS 0 e nada se mexeu",
+  "ok": true,
+  "info": "(0, [])"
+ },
+ {
+  "nome": "chromium/phone índice em falha: mostra os nomes da conta, sem erro",
+  "ok": true,
+  "info": "['Original EN tt0181689', 'Original EN tt15469618']"
+ },
+ {
+  "nome": "chromium/phone índice em falha: CLS 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium/mac1280 linhas = filmes + séries (sem canal, sem removido)",
+  "ok": true,
+  "info": "28 de 28"
+ },
+ {
+  "nome": "chromium/mac1280 títulos em português pelo índice (e o nome da conta quando não há)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/mac1280 sem títulos em inglês da conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 contagens Tudo/Filmes/Séries (os vistos ficam de fora)",
+  "ok": true,
+  "info": "{'all': 28, 'movie': 19, 'series': 9}"
+ },
+ {
+  "nome": "chromium/mac1280 sem rolagem lateral",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 ordem 'adicionados há pouco' (mais recente primeiro)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 os 6 vistos não aparecem (nem etiqueta nem linha)",
+  "ok": true,
+  "info": "28"
+ },
+ {
+  "nome": "chromium/mac1280 'Novo episódio' nas 2 séries com episódio recente",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium/mac1280 'Novo episódio': um pedido por série que começaste (nenhum para as outras)",
+  "ok": true,
+  "info": "['tt26598805', 'tt19231492', 'tt15469618']"
+ },
+ {
+  "nome": "chromium/mac1280 série a meio e filme revisto a meio continuam na lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 filtro Filmes",
+  "ok": true,
+  "info": "19"
+ },
+ {
+  "nome": "chromium/mac1280 o endereço guarda o filtro",
+  "ok": true,
+  "info": "#/library?f=movie"
+ },
+ {
+  "nome": "chromium/mac1280 Séries",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium/mac1280 ordem A–Z",
+  "ok": true,
+  "info": "['É Natal de Novo, Charlie Brown', 'Entre Estranhos', 'Entre Montanhas']"
+ },
+ {
+  "nome": "chromium/mac1280 ordem por ano (mais recente primeiro, sem ano no fim)",
+  "ok": true,
+  "info": "[2026, 2026, 2026, 2026, 2025, 2025, '...', 1975, 0, 0]"
+ },
+ {
+  "nome": "chromium/mac1280 selecionar: barra '3 escolhidos'",
+  "ok": true,
+  "info": "3 escolhidos Visto Remover"
+ },
+ {
+  "nome": "chromium/mac1280 selecionar: tocar não abre a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium/mac1280 os 3 vistos saem da lista, com toast 'Anular'",
+  "ok": true,
+  "info": "25"
+ },
+ {
+  "nome": "chromium/mac1280 Anular devolve os 3 como estavam (por ver, na lista)",
+  "ok": true,
+  "info": "(28, 28)"
+ },
+ {
+  "nome": "chromium/mac1280 ao sair de selecionar a barra desaparece",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 remover 2: sai da lista e grava de uma vez",
+  "ok": true,
+  "info": "(26, 2)"
+ },
+ {
+  "nome": "chromium/mac1280 contagens acompanham a remoção",
+  "ok": true,
+  "info": "{'all': 26, 'movie': 18, 'series': 8}"
+ },
+ {
+  "nome": "chromium/mac1280 Anular repõe os 2 títulos",
+  "ok": true,
+  "info": "28"
+ },
+ {
+  "nome": "chromium/mac1280 clique direito: menu com as 4 ações",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 ação Marcar como visto: sai da lista e grava removed + visto",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "chromium/mac1280 Anular repõe o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 Esc fecha a folha/menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 ação Remover tira o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 Mac: botões ao passar o rato (visto, remover)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 Mac: botão ✓ marca como visto e tira da lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 clicar abre a ficha",
+  "ok": true,
+  "info": "#/detail/series/tt7772588"
+ },
+ {
+  "nome": "chromium/mac1280 voltar mantém os filtros e a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 CLS do carregamento (PerformanceObserver) = 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium/mac1280 nada se mexeu na chegada (cabeçalho, chips, 1.ª linha)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/mac1280 sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/mac1280 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita",
+  "ok": true,
+  "info": "(0, 2)"
+ },
+ {
+  "nome": "chromium/mac1280 estado vazio: explica como guardar",
+  "ok": true,
+  "info": "O teu Mais Tarde está vazio\n\nGuarda aqui os filmes e as séri"
+ },
+ {
+  "nome": "chromium/mac1280 estado vazio sem cabeçalho de filtros",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 filtro sem resultados: mensagem e 'Limpar filtros'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 Limpar filtros mostra a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1280 índice lento: esqueleto e depois títulos em português",
+  "ok": true,
+  "info": "['Minority Report: A Nova Lei', 'Mal de Família']"
+ },
+ {
+  "nome": "chromium/mac1280 índice lento: CLS 0 e nada se mexeu",
+  "ok": true,
+  "info": "(0, [])"
+ },
+ {
+  "nome": "chromium/mac1280 índice em falha: mostra os nomes da conta, sem erro",
+  "ok": true,
+  "info": "['Original EN tt0181689', 'Original EN tt15469618']"
+ },
+ {
+  "nome": "chromium/mac1280 índice em falha: CLS 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium/mac1440 linhas = filmes + séries (sem canal, sem removido)",
+  "ok": true,
+  "info": "28 de 28"
+ },
+ {
+  "nome": "chromium/mac1440 títulos em português pelo índice (e o nome da conta quando não há)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/mac1440 sem títulos em inglês da conta",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 contagens Tudo/Filmes/Séries (os vistos ficam de fora)",
+  "ok": true,
+  "info": "{'all': 28, 'movie': 19, 'series': 9}"
+ },
+ {
+  "nome": "chromium/mac1440 sem rolagem lateral",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 ordem 'adicionados há pouco' (mais recente primeiro)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 os 6 vistos não aparecem (nem etiqueta nem linha)",
+  "ok": true,
+  "info": "28"
+ },
+ {
+  "nome": "chromium/mac1440 'Novo episódio' nas 2 séries com episódio recente",
+  "ok": true,
+  "info": "2"
+ },
+ {
+  "nome": "chromium/mac1440 'Novo episódio': um pedido por série que começaste (nenhum para as outras)",
+  "ok": true,
+  "info": "['tt26598805', 'tt19231492', 'tt15469618']"
+ },
+ {
+  "nome": "chromium/mac1440 série a meio e filme revisto a meio continuam na lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 filtro Filmes",
+  "ok": true,
+  "info": "19"
+ },
+ {
+  "nome": "chromium/mac1440 o endereço guarda o filtro",
+  "ok": true,
+  "info": "#/library?f=movie"
+ },
+ {
+  "nome": "chromium/mac1440 Séries",
+  "ok": true,
+  "info": "9"
+ },
+ {
+  "nome": "chromium/mac1440 ordem A–Z",
+  "ok": true,
+  "info": "['É Natal de Novo, Charlie Brown', 'Entre Estranhos', 'Entre Montanhas']"
+ },
+ {
+  "nome": "chromium/mac1440 ordem por ano (mais recente primeiro, sem ano no fim)",
+  "ok": true,
+  "info": "[2026, 2026, 2026, 2026, 2025, 2025, '...', 1975, 0, 0]"
+ },
+ {
+  "nome": "chromium/mac1440 selecionar: barra '3 escolhidos'",
+  "ok": true,
+  "info": "3 escolhidos Visto Remover"
+ },
+ {
+  "nome": "chromium/mac1440 selecionar: tocar não abre a ficha",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos",
+  "ok": true,
+  "info": "3"
+ },
+ {
+  "nome": "chromium/mac1440 os 3 vistos saem da lista, com toast 'Anular'",
+  "ok": true,
+  "info": "25"
+ },
+ {
+  "nome": "chromium/mac1440 Anular devolve os 3 como estavam (por ver, na lista)",
+  "ok": true,
+  "info": "(28, 28)"
+ },
+ {
+  "nome": "chromium/mac1440 ao sair de selecionar a barra desaparece",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 remover 2: sai da lista e grava de uma vez",
+  "ok": true,
+  "info": "(26, 2)"
+ },
+ {
+  "nome": "chromium/mac1440 contagens acompanham a remoção",
+  "ok": true,
+  "info": "{'all': 26, 'movie': 18, 'series': 8}"
+ },
+ {
+  "nome": "chromium/mac1440 Anular repõe os 2 títulos",
+  "ok": true,
+  "info": "28"
+ },
+ {
+  "nome": "chromium/mac1440 clique direito: menu com as 4 ações",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 ação Marcar como visto: sai da lista e grava removed + visto",
+  "ok": true,
+  "info": "1"
+ },
+ {
+  "nome": "chromium/mac1440 Anular repõe o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 Esc fecha a folha/menu",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 ação Remover tira o título",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 Mac: botões ao passar o rato (visto, remover)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 Mac: botão ✓ marca como visto e tira da lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 clicar abre a ficha",
+  "ok": true,
+  "info": "#/detail/series/tt7772588"
+ },
+ {
+  "nome": "chromium/mac1440 voltar mantém os filtros e a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 CLS do carregamento (PerformanceObserver) = 0",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "nome": "chromium/mac1440 nada se mexeu na chegada (cabeçalho, chips, 1.ª linha)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/mac1440 sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium/mac1440 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita",
+  "ok": true,
+  "info": "(0, 2)"
+ },
+ {
+  "nome": "chromium/mac1440 estado vazio: explica como guardar",
+  "ok": true,
+  "info": "O teu Mais Tarde está vazio\n\nGuarda aqui os filmes e as séri"
+ },
+ {
+  "nome": "chromium/mac1440 estado vazio sem cabeçalho de filtros",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 filtro sem resultados: mensagem e 'Limpar filtros'",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 Limpar filtros mostra a lista",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "chromium/mac1440 índice lento: esqueleto e depois títulos em português",
+  "ok": true,
+  "info": "['Minority Report: A Nova Lei', 'Mal de Família']"
+ },
+ {
+  "nome": "chromium/mac1440 índice lento: CLS 0 e nada se mexeu",
+  "ok": true,
+  "info": "(0, [])"
+ },
+ {
+  "nome": "chromium/mac1440 índice em falha: mostra os nomes da conta, sem erro",
+  "ok": true,
+  "info": "['Original EN tt0181689', 'Original EN tt15469618']"
+ },
+ {
+  "nome": "chromium/mac1440 índice em falha: CLS 0",
+  "ok": true,
+  "info": "0"
+ }
+]
