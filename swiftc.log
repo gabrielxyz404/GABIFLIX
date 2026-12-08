@@ -1,0 +1,15 @@
+mac/Sources/SubSync.swift:289:60: error: cannot find 'AudioPtVariant' in scope
+287 |         var good: [Cand] = [], rest: [Cand] = []
+288 |         for c in all { if c.aligned || c.refSelf { good.append(c) } else { rest.append(c) } }
+289 |         for c in all where c.ptVariant < 0 { c.ptVariant = AudioPtVariant.detect(c.lang, c.text) }
+    |                                                            `- error: cannot find 'AudioPtVariant' in scope
+290 |         good = SubtitleAlign.stableSorted(good) { a, b in
+291 |             if a.refSelf != b.refSelf { return a.refSelf }              // a PT do hash usada como referência vem primeiro
+
+mac/Sources/SubSync.swift:387:71: error: cannot find 'AudioPtVariant' in scope
+385 | 
+386 |     /// 0 = PT-PT, 1 = PT-BR ou desconhecida: só serve para ordenar
+387 |     static func variantTier(_ c: Cand) -> Int { return c.ptVariant == AudioPtVariant.pt ? 0 : 1 }
+    |                                                                       `- error: cannot find 'AudioPtVariant' in scope
+388 | 
+389 |     /// 0,02 se o nome da legenda indica uma taxa de quadros (25 fps / PAL) que o nome do vídeo (BluRay/WEB = 23,976) contradiz, ou o contrário; só ordena
