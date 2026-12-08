@@ -140,12 +140,10 @@ for f in films:
             continue
         cand = [x for x in fl if re.search(r"\.(mp4|mkv|avi|ogv|mpeg|mpg|mov)$", x.get("name", ""), re.I) and int(x.get("size", 0) or 0) > 30_000_000]
         cand.sort(key=lambda x: (x.get("source") != "original", -int(x.get("size", 0))))
-        for x in cand[:2]:
+        for x in cand[:3]:
             FILES.append(("ia_%s_%d" % (f["slug"], len([1 for y in FILES if y[1] == f["imdb"]])), f["imdb"],
                           "https://archive.org/download/%s/%s" % (urllib.parse.quote(ident), urllib.parse.quote(x["name"]))))
-        if cand:
-            break
-    if len(FILES) > 26:
+    if len(FILES) > 70:
         break
 
 real = []  # (rótulo, imdb, hash, size, nome)
@@ -193,10 +191,19 @@ def run_title(kind, imdb, label, hashinfo):
         c = ask(kind, imdb, ex2, label + "_hash_sem_nome")
         ic = items(c)
         row["so_hash"] = {"status": c["status"], "n": len(ic), "m": hist(ic, "m")}
-        ex3 = "filename=%s" % urllib.parse.quote(nm)
-        d = ask(kind, imdb, ex3, label + "_so_nome")
-        idd = items(d)
-        row["so_nome"] = {"status": d["status"], "n": len(idd), "m": hist(idd, "m")}
+        if label.startswith("ia_") and "_0" not in label[-2:]:
+            idd = []
+        else:
+            ex3 = "filename=%s" % urllib.parse.quote(nm)
+            d = ask(kind, imdb, ex3, label + "_so_nome")
+            idd = items(d)
+            row["so_nome"] = {"status": d["status"], "n": len(idd), "m": hist(idd, "m")}
+        hits = [{k: v for k, v in i.items() if k != "url"} for i in ib if i.get("m") != "i"]
+        if hits:
+            row["itens_nao_i"] = hits[:6]
+            row["posicoes_nao_i"] = [n for n, i in enumerate(ib) if i.get("m") != "i"]
+            row["langs_nao_i"] = [i.get("lang") for i in ib if i.get("m") != "i"]
+            row["ids_so_na_simples"] = [i.get("id") for i in ia if i.get("id") not in {j.get("id") for j in ib}][:10]
         ida = {i.get("id"): i for i in ia}
         diff = [(i.get("id"), ida[i.get("id")].get("m") if i.get("id") in ida else "<novo>", i.get("m")) for i in ib if i.get("id") not in ida or ida[i.get("id")].get("m") != i.get("m")]
         row["mudou_com_hash"] = diff[:10]
@@ -228,3 +235,12 @@ say("valores de m:", dict(allm.most_common()))
 say("valores de g:", dict(allg.most_common(15)))
 say("idiomas:", dict(alllang.most_common(25)))
 json.dump(summary, open(OUT + "/resumo.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+# fixtures em base64 no registo (os artefactos não se descarregam a partir daqui)
+import subprocess, base64
+tgz = subprocess.run(["tar", "czf", "-", "-C", OUT, "fixtures", "resumo.json"], capture_output=True).stdout
+b = base64.b64encode(tgz).decode()
+print("=====FIXTURES-INICIO %d" % len(b))
+for i in range(0, len(b), 400):
+    print("FX " + b[i:i + 400])
+print("=====FIXTURES-FIM")
