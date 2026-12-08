@@ -113,7 +113,7 @@ def run(p):
         a = titles(pg); srt = pg.evaluate("t=>{var c=new Intl.Collator('pt',{sensitivity:'base',numeric:true});return t.slice().sort(function(a,b){return c.compare(a.replace(/^[^\\p{L}\\p{N}]+/u,''),b.replace(/^[^\\p{L}\\p{N}]+/u,''))})}", a)
         check(T + " ordem A–Z", a == srt and len(a) == N, a[:3])
         pg.click("[data-fp=mt-sort]"); pg.click("[data-fp=mt-mi-year]"); pg.wait_for_timeout(300)
-        ys = pg.evaluate("()=>Array.from(document.querySelectorAll('[data-fp=mt-row] .fp-mt-mt')).map(function(x){var m=x.textContent.match(/^(\\d{4})/);return m?+m[1]:0})")
+        ys = pg.evaluate("()=>Array.from(document.querySelectorAll('[data-fp=mt-row]')).map(function(x){return +x.getAttribute('data-year')||0})")
         okY = all((ys[i] or -1) >= (ys[i + 1] or -1) or ys[i] == 0 for i in range(len(ys) - 1)) and ys[0] > 0
         check(T + " ordem por ano (mais recente primeiro, sem ano no fim)", okY, ys[:6] + ["..."] + ys[-3:])
         pg.click("[data-fp=mt-sort]"); pg.click("[data-fp=mt-mi-recent]"); pg.wait_for_timeout(300)

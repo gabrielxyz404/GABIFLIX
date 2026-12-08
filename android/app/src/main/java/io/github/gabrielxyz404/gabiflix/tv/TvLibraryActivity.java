@@ -31,13 +31,13 @@ import java.util.Set;
 
 /**
  * Mais Tarde da TV: a lista de desejos (filmes e séries guardados para ver depois), navegável só com o comando.
- * Filtros no topo (Tudo, Filmes, Séries e a ordem), linhas de cerca de 5 por ecrã, OK abre a ficha e OK longo abre a folha de opções
+ * Filtros no topo (Tudo, Filmes, Séries e a ordem) e uma grelha de cartazes igual à das páginas de serviço (mesmo cartão, mesmo aro branco de foco, mais de 12 títulos por ecrã).
+ * O título e o ano do cartão com foco aparecem no cabeçalho. OK abre a ficha e OK longo (ou a tecla Menu) abre a folha de opções
  * (abrir, marcar como visto, selecionar vários, remover), como no Continuar a ver. As regras estão em {@link LibraryModel}.
  */
 public class TvLibraryActivity extends TvBase {
 
     private static final String NE_PREFS = "gf-tv-newep";
-    private static final int ROW_H = 68, ROW_GAP = 8;
 
     // dados
     private List<JSONObject> all = new ArrayList<>();
@@ -55,11 +55,11 @@ public class TvLibraryActivity extends TvBase {
     private String lastFocusId;
 
     // vistas
-    private TextView countView, statusView, hintText;
+    private TextView countView, statusView, hintText, focusInfo;
     private final TextView[] chip = new TextView[4];
     private LinearLayout chipsRow, hintBar;
     private RecyclerView list;
-    private RowAdapter adapter;
+    private Cells adapter;
     private LinearLayout emptyBox;
     private FrameLayout body;
     private LinearLayout filterEmpty;
@@ -85,6 +85,13 @@ public class TvLibraryActivity extends TvBase {
         TvHomeActivity.outfit(countView, 400);
         countView.setPadding(Ui.dp(this, 14), 0, 0, Ui.dp(this, 3));
         head.addView(countView);
+        focusInfo = Ui.text(this, "", 15, true, Ui.TEXT);   // o título (e o ano) do cartão com foco: os cartazes não trazem texto
+        TvHomeActivity.outfit(focusInfo, 600);
+        focusInfo.setSingleLine(true);
+        focusInfo.setEllipsize(TextUtils.TruncateAt.END);
+        focusInfo.setGravity(Gravity.END);
+        focusInfo.setPadding(Ui.dp(this, 24), 0, Ui.dp(this, 4), Ui.dp(this, 3));
+        head.addView(focusInfo, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         chipsRow = new LinearLayout(this);
@@ -114,15 +121,16 @@ public class TvLibraryActivity extends TvBase {
         body = new FrameLayout(this);
         body.setClipChildren(false);
         list = PosterAdapter.list(this);
-        PosterAdapter.Linear lm = new PosterAdapter.Linear(this, androidx.recyclerview.widget.LinearLayoutManager.VERTICAL);
-        lm.smooth = true;
-        list.setLayoutManager(lm);
-        list.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 24));
-        list.setItemViewCacheSize(4);
-        adapter = new RowAdapter();
+        int span = PosterAdapter.span(this, Ui.POSTER_W, 36);   // as mesmas colunas das grades dos serviços
+        PosterAdapter.Grid gm = new PosterAdapter.Grid(this, span);
+        list.setLayoutManager(gm);
+        list.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 30));
+        list.setItemViewCacheSize(span * 2);
+        list.getRecycledViewPool().setMaxRecycledViews(0, 40);
+        adapter = new Cells();
         list.setAdapter(adapter);
         body.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        PosterAdapter.armExtra(list, lm, Ui.dp(this, 160));
+        PosterAdapter.armExtra(list, gm, Ui.dp(this, 175));
 
         statusView = Ui.text(this, "A carregar…", 18, false, Ui.MUTED);
         TvHomeActivity.outfit(statusView, 500);
@@ -263,7 +271,7 @@ public class TvLibraryActivity extends TvBase {
         if (total == 0) {
             selecting = false; picked.clear();
             chipsRow.setVisibility(View.GONE); countView.setText(""); list.setVisibility(View.GONE); statusView.setVisibility(View.GONE); filterEmpty.setVisibility(View.GONE);
-            emptyBox.setVisibility(View.VISIBLE); rows = new ArrayList<>(); adapter.set(rows); paintHint();
+            emptyBox.setVisibility(View.VISIBLE); rows = new ArrayList<>(); adapter.setRows(rows); paintHint();
             return;
         }
         chipsRow.setVisibility(View.VISIBLE); emptyBox.setVisibility(View.GONE); statusView.setVisibility(View.GONE);
@@ -277,7 +285,7 @@ public class TvLibraryActivity extends TvBase {
         int focusPos = lastFocusId == null ? -1 : indexOf(next, lastFocusId);
         int oldFocusPos = lastFocusId == null ? -1 : indexOf(rows, lastFocusId);
         rows = next;
-        adapter.set(rows);
+        adapter.setRows(rows);
         countView.setText(rows.size() + (rows.size() == 1 ? " título" : " títulos"));
         paintChips();
         paintHint();
@@ -372,7 +380,7 @@ public class TvLibraryActivity extends TvBase {
         } else {
             if (undoJson != null) hint("Menu", "Anular: " + (undoCount == 1 ? "título visto" : undoCount + " títulos vistos"));
             hint("OK", "Abrir a ficha");
-            hint("OK longo", "Opções");
+            hint("OK longo", "Remover ou marcar como visto");
             hint("Cima", "Filtros e ordem");
         }
     }
@@ -569,196 +577,84 @@ public class TvLibraryActivity extends TvBase {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_MENU && undoJson != null) { if (e.getAction() == KeyEvent.ACTION_UP) undoSeen(); return true; }
-        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN)
-            PosterAdapter.Linear.hold = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0;
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN)) {
+            View f = getCurrentFocus();
+            View item = f == null ? null : list.findContainingItemView(f);
+            if (item != null) {
+                int pos = list.getChildAdapterPosition(item), span = ((PosterAdapter.Grid) list.getLayoutManager()).getSpanCount();
+                if (k == KeyEvent.KEYCODE_DPAD_UP) { if (pos >= 0 && pos < span) { chip[firstActiveChip()].requestFocus(); return true; } }
+                else if (PosterAdapter.gridDown(list, f)) return true;   // coluna curta na última linha: vai ao último cartão
+            }
+        }
         return super.dispatchKeyEvent(e);
     }
 
     // ---------- a lista ----------
 
-    private final class RowAdapter extends RecyclerView.Adapter<RowAdapter.H> {
-        private List<LibraryModel.Row> cur = new ArrayList<>();
+    private LibraryModel.Row rowById(String id) {
+        int p = id == null ? -1 : indexOf(rows, id);
+        return p < 0 ? null : rows.get(p);
+    }
 
-        void set(List<LibraryModel.Row> next) {
-            final List<LibraryModel.Row> old = cur;
-            final List<LibraryModel.Row> now = new ArrayList<>(next);
-            final boolean selMode = selecting;
-            if (old.isEmpty() || now.isEmpty()) { cur = now; notifyDataSetChanged(); return; }
-            DiffUtil.DiffResult r = DiffUtil.calculateDiff(new DiffUtil.Callback() {
-                @Override public int getOldListSize() { return old.size(); }
-                @Override public int getNewListSize() { return now.size(); }
-                @Override public boolean areItemsTheSame(int o, int n) { return old.get(o).id.equals(now.get(n).id); }
-                @Override public boolean areContentsTheSame(int o, int n) { return false; }   // as marcas de seleção também contam: refaz as linhas que já estão (barato: cabem 5 no ecrã)
-            }, false);
-            cur = now;
-            r.dispatchUpdatesTo(this);
+    private void paintFocusInfo(String id) {
+        LibraryModel.Row r = rowById(id);
+        focusInfo.setText(r == null ? "" : r.title + "   " + r.meta() + (r.newEp ? " · Novo episódio" : ""));
+    }
+
+    /** a grelha: o mesmo cartão de cartaz das páginas de serviço (foco com aro branco e um pouco maior); em cima à esquerda o tipo ou «Novo ep.», em cima à direita a marca da seleção */
+    private final class Cells extends PosterAdapter {
+        Cells() {
+            super(Ui.POSTER_W, Ui.POSTER_H);
+            focusScale = 1.08f;
+            opener = item -> { LibraryModel.Row r = rowById(PosterAdapter.keyOf(item)); if (r != null) onClickRow(r); };
+            longPress = (item, pos) -> { LibraryModel.Row r = rowById(PosterAdapter.keyOf(item)); if (r != null) onLong(r); };   // OK longo ou Menu
+            onFocusItem = (item, pos, has) -> { if (has) { lastFocusId = PosterAdapter.keyOf(item); paintFocusInfo(lastFocusId); } };
         }
 
-        final class H extends RecyclerView.ViewHolder {
-            final FrameLayout row;
-            final View ck;
-            final TextView ckMark, title, meta, tagSeen, tagNew;
-            final ImageView poster;
-            boolean held;
-            Runnable timer;
-            H(FrameLayout v, View ck, TextView ckMark, ImageView poster, TextView title, TextView meta, TextView tagSeen, TextView tagNew) {
-                super(v); row = v; this.ck = ck; this.ckMark = ckMark; this.poster = poster; this.title = title; this.meta = meta; this.tagSeen = tagSeen; this.tagNew = tagNew;
+        void setRows(List<LibraryModel.Row> next) {
+            List<JSONObject> l = new ArrayList<>();
+            for (LibraryModel.Row r : next) {
+                try { l.add(new JSONObject().put("_id", r.id).put("id", r.id).put("type", r.type).put("name", r.title).put("poster", r.poster)); } catch (Exception ignored) {}
             }
+            set(l);
+            notifyItemRangeChanged(0, getItemCount());   // etiquetas e marcas de seleção também contam (o cartaz e o nome iguais não bastam para a comparação)
+            if (lastFocusId != null) paintFocusInfo(lastFocusId);
         }
 
         @NonNull @Override
         public H onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            H h = super.onCreateViewHolder(parent, viewType);
             Context c = parent.getContext();
-            FrameLayout row = new FrameLayout(c);
-            RecyclerView.LayoutParams rlp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, ROW_H));
-            rlp.bottomMargin = Ui.dp(c, ROW_GAP);
-            row.setLayoutParams(rlp);
-            row.setFocusable(true);
-            row.setClickable(true);
-            StateListDrawable bg = new StateListDrawable();
-            GradientDrawable on = Ui.round(0xFF2C2C34, Ui.dp(c, 16)); on.setStroke(Ui.dp(c, 3), 0xFFFFFFFF);
-            bg.addState(new int[]{android.R.attr.state_focused}, on);
-            bg.addState(new int[]{}, Ui.round(0xFF141418, Ui.dp(c, 16)));
-            row.setBackground(bg);
-
-            LinearLayout in = new LinearLayout(c);
-            in.setOrientation(LinearLayout.HORIZONTAL);
-            in.setGravity(Gravity.CENTER_VERTICAL);
-            in.setPadding(Ui.dp(c, 12), 0, Ui.dp(c, 20), 0);
-
-            FrameLayout ckBox = new FrameLayout(c);
-            ckBox.setVisibility(View.GONE);
-            TextView mark = Ui.text(c, "✓", 15, true, Ui.TEXT);
-            mark.setGravity(Gravity.CENTER);
-            ckBox.addView(mark, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            LinearLayout.LayoutParams ckl = new LinearLayout.LayoutParams(Ui.dp(c, 26), Ui.dp(c, 26));
-            ckl.rightMargin = Ui.dp(c, 14);
-            in.addView(ckBox, ckl);
-
-            ImageView img = new ImageView(c);
-            img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            img.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 8)));
-            img.setClipToOutline(true);
-            in.addView(img, new LinearLayout.LayoutParams(Ui.dp(c, 40), Ui.dp(c, 58)));
-
-            LinearLayout col = new LinearLayout(c);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.setGravity(Gravity.CENTER_VERTICAL);
-            TextView title = Ui.text(c, "", 18, true, Ui.TEXT);
-            TvHomeActivity.outfit(title, 600);
-            title.setSingleLine(true);
-            title.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-            title.setMarqueeRepeatLimit(-1);
-            col.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            LinearLayout mrow = new LinearLayout(c);
-            mrow.setOrientation(LinearLayout.HORIZONTAL);
-            mrow.setGravity(Gravity.CENTER_VERTICAL);
-            TextView meta = Ui.text(c, "", 14, false, Ui.MUTED);
-            TvHomeActivity.outfit(meta, 400);
-            mrow.addView(meta);
-            TextView tSeen = tag(c, "Visto", 0x2EFFFFFF, 0xFFE6E6EA);
-            TextView tNew = tag(c, "Novo episódio", 0xFFD32F2F, Color.WHITE);
-            mrow.addView(tSeen);
-            mrow.addView(tNew);
-            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            ml.topMargin = Ui.dp(c, 5);
-            col.addView(mrow, ml);
-            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            cl.leftMargin = Ui.dp(c, 16);
-            in.addView(col, cl);
-            row.addView(in, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-            final H h = new H(row, ckBox, mark, img, title, meta, tSeen, tNew);
-            row.setOnFocusChangeListener((v, has) -> {
-                h.title.setSelected(has);   // o título comprido desliza quando a linha está selecionada
-                int p = h.getBindingAdapterPosition();
-                if (has && p >= 0 && p < cur.size()) lastFocusId = cur.get(p).id;
-                if (has) { RecyclerView.LayoutManager lm = list.getLayoutManager(); if (lm instanceof PosterAdapter.Linear) ((PosterAdapter.Linear) lm).want = -1; }
-            });
-            row.setOnClickListener(v -> { int p = h.getBindingAdapterPosition(); if (p >= 0 && p < cur.size()) onClickRow(cur.get(p)); });
-            row.setOnKeyListener((v, code, ev) -> onRowKey(h, v, code, ev));
+            TextView ck = Ui.text(c, "✓", 14, true, Ui.TEXT);
+            ck.setGravity(Gravity.CENTER);
+            ck.setVisibility(View.GONE);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.dp(c, 26), Ui.dp(c, 26), Gravity.TOP | Gravity.END);
+            lp.setMargins(0, Ui.dp(c, 6), Ui.dp(c, 6), 0);
+            h.poster.addView(ck, lp);   // fica sempre o último filho do cartão
             return h;
-        }
-
-        private TextView tag(Context c, String text, int bg, int fg) {
-            TextView t = Ui.text(c, text, 12, true, fg);
-            TvHomeActivity.outfit(t, 700);
-            t.setPadding(Ui.dp(c, 9), Ui.dp(c, 3), Ui.dp(c, 9), Ui.dp(c, 3));
-            t.setBackground(Ui.round(bg, Ui.dp(c, 12)));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.leftMargin = Ui.dp(c, 10);
-            t.setLayoutParams(lp);
-            t.setVisibility(View.GONE);
-            return t;
-        }
-
-        /** setas: o vizinho é sempre a linha ao lado (rolando se for preciso); OK longo (ou o botão ☰) abre a folha */
-        private boolean onRowKey(H h, View v, int code, KeyEvent ev) {
-            int pos = h.getBindingAdapterPosition();
-            if (pos < 0 || pos >= cur.size()) return false;
-            if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) return true;   // a lista não tem nada ao lado
-            if (code == KeyEvent.KEYCODE_DPAD_UP) {
-                if (ev.getAction() == KeyEvent.ACTION_DOWN) { if (pos == 0) chip[firstActiveChip()].requestFocus(); else PosterAdapter.focusAt(list, pos - 1); }
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_DPAD_DOWN) {
-                if (ev.getAction() == KeyEvent.ACTION_DOWN && pos < cur.size() - 1) PosterAdapter.focusAt(list, pos + 1);
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_MENU) {
-                if (ev.getAction() == KeyEvent.ACTION_UP) onLong(cur.get(pos));
-                return true;
-            }
-            if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER) return false;
-            if (ev.getAction() == KeyEvent.ACTION_DOWN) {
-                if (ev.isLongPress() && !h.held) { fire(h, v, pos); return true; }
-                if (ev.getRepeatCount() > 0) { if (!h.held) fire(h, v, pos); return true; }   // a primeira repetição do comando já conta como "segurar"
-                h.held = false;
-                h.timer = () -> { int p2 = h.getBindingAdapterPosition(); if (p2 >= 0 && p2 < cur.size()) fire(h, v, p2); };
-                v.postDelayed(h.timer, 450);
-                return false;
-            }
-            if (h.timer != null) { v.removeCallbacks(h.timer); h.timer = null; }
-            if (h.held) { h.held = false; v.setPressed(false); return true; }   // não abre a ficha
-            return false;
-        }
-
-        private void fire(H h, View v, int pos) {
-            h.held = true;
-            if (h.timer != null) { v.removeCallbacks(h.timer); h.timer = null; }
-            v.setPressed(false);
-            onLong(cur.get(pos));
         }
 
         @Override
         public void onBindViewHolder(@NonNull H h, int position) {
-            LibraryModel.Row r = cur.get(position);
-            Context c = h.row.getContext();
-            h.title.setText(r.title);
-            h.meta.setText(r.meta());
-            h.tagSeen.setVisibility(View.GONE);
-            h.tagNew.setVisibility(r.newEp ? View.VISIBLE : View.GONE);
-            h.title.setTextColor(Ui.TEXT);
-            h.poster.setAlpha(1f);
-            h.row.setContentDescription(r.title + ", " + r.meta() + (r.newEp ? ", novo episódio" : ""));
-            h.ck.setVisibility(selecting ? View.VISIBLE : View.GONE);
-            boolean on = selecting && picked.contains(r.id);
-            GradientDrawable g = Ui.round(on ? 0xFFE53935 : 0x00000000, Ui.dp(c, 13));
-            if (!on) g.setStroke(Ui.dp(c, 2), 0x66FFFFFF);
-            h.ck.setBackground(g);
-            h.ckMark.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
-            h.held = false;
-            Ui.imageSized(h.poster, r.poster.isEmpty() ? "https://images.metahub.space/poster/medium/" + r.id + "/img" : r.poster, Ui.dp(c, 40), Ui.dp(c, 58), "lib");
+            super.onBindViewHolder(h, position);
+            if (position < 0 || position >= rows.size()) return;
+            LibraryModel.Row r = rows.get(position);
+            Context c = h.poster.getContext();
+            h.num.setVisibility(View.VISIBLE);
+            h.num.setTextSize(11);
+            h.num.setText(r.newEp ? "Novo ep." : ("series".equals(r.type) ? "Série" : "Filme"));
+            h.num.setBackground(Ui.round(r.newEp ? 0xFFD32F2F : 0xCC000000, Ui.dp(c, 6)));
+            h.poster.setContentDescription(r.title + ", " + r.meta() + (r.newEp ? ", novo episódio" : ""));
+            View last = h.poster.getChildAt(h.poster.getChildCount() - 1);
+            if (last instanceof TextView) {
+                boolean on = selecting && picked.contains(r.id);
+                GradientDrawable g = Ui.round(on ? 0xFFE53935 : 0x99000000, Ui.dp(c, 13));
+                if (!on) g.setStroke(Ui.dp(c, 2), 0x99FFFFFF);
+                last.setBackground(g);
+                ((TextView) last).setText(on ? "✓" : "");
+                last.setVisibility(selecting ? View.VISIBLE : View.GONE);
+            }
         }
-
-        @Override
-        public void onViewRecycled(@NonNull H h) {
-            super.onViewRecycled(h);
-            try { com.bumptech.glide.Glide.with(TvImages.safe(h.row.getContext())).clear(h.poster); } catch (Throwable ignored) {}
-            if (h.timer != null) { h.row.removeCallbacks(h.timer); h.timer = null; }
-        }
-
-        @Override public int getItemCount() { return cur.size(); }
     }
 
     private int firstActiveChip() {
