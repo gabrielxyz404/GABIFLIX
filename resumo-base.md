@@ -1,0 +1,8 @@
+- FALHA: semelhantes-rapido: primeira vez (sem cache): os dados chegam até 1 s depois da ficha completa (antes: >= 0,7 s só de espera + pedidos em série; a fila montada, abaixo, é o critério apertado) dados-meta=None
+- FALHA: semelhantes-rapido: a fila fica montada até 1,2 s depois da ficha completa (antes: >= 1,2 s só de espera) fila-meta=None
+- OK: semelhantes-rapido: a dica "Semelhantes" está à vista ~2 s depois de abrir ['Meia-Noite em Lisboa', '2024  ·  2h 1min  ·  Drama, Romance  ·', 'IMDb', '7.8', 'Um transportador de elite tem de entregar um órgão vital para salvar uma meni
+- FALHA: semelhantes-rapido: segunda abertura: a fila vem da cache (disco) sem esperar pela rede (dados <= ficha completa) dados-meta=None
+- FALHA: semelhantes-refina: a dica "Semelhantes" aparece sem esperar o catálogo lento (4 s) ['Filme Lento', '2026  ·  1h 38min  ·  Ação, Lento  ·', 'IMDb', '6.6', 'Um transportador de elite tem de entregar um órgão vital para salvar uma menina de sete 
+- FALHA: semelhantes-refina: a lista refinada chegou com o foco dentro da fila 
+- OK: semelhantes-refina: o foco e a posição não mudaram (a fila espera que o foco saia) ({'desc': '', 'caixa': (764, 892, 988, 968)}, {'desc': '', 'caixa': (764, 892, 988, 968)})
+- OK: semelhantes-refina: ao sair e voltar, a fila já tem os títulos do catálogo lento (refinada) ['Lento Um', 'Lento Dois', 'Runner']
