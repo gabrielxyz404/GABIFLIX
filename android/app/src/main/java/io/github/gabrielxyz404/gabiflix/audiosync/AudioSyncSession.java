@@ -402,10 +402,35 @@ public final class AudioSyncSession {
         public int planned, failed, solves, cutRounds, tail;
         public boolean tailContradicts;
         public boolean stoppedEarly, stage1Accepted, early2;
+        /** v4: com quantas janelas o resultado "early" saiu (0 = não saiu) e se foi a de 2 janelas (T2) */
+        public int earlyWins;
+        public boolean earlyTwo;
     }
 
     public interface Stop { boolean now(); }
     public interface Prefetch { void on(long[][] plan); }
+
+    /**
+     * v4/T1-T2: o resultado da etapa 1 já está tomado e é seguro de mostrar (ver {@link #earlyThree}/{@link #earlyTwo}); chamado na thread da análise, a meio dela: o resto (janela tardia,
+     * 3.ª janela) corre depois como AUDITORIA e o resultado final de analyzeNear é exatamente o do v3. Quem chama compara a decisão final com a que mostrou (Decision.same).
+     */
+    public interface Early { void on(Result r, int windows, boolean two); }
+
+    /** v4/T1: o resultado de 3 janelas é "já certa" ou uma correção pequena, sem sinais de cortes nem de deriva, e não é suspeito (as portas de Decision.markSuspect) */
+    public static boolean earlyThree(Result r, AudioAligner.Params P) {
+        return r.accepted && (r.driftMore == null || r.driftMore.length == 0) && !r.cutsWarning && !r.driftSuspect && !r.driftScale && !r.planB
+                && Math.abs(r.scale - 1.0) < 1e-9 && (r.segments == null || r.segments.length <= 1)
+                && Math.abs(r.rawOffsetMs) < P.bigShiftMs && r.winMaxDev <= P.suspectErrMs;
+    }
+
+    /** v4/T2: com 2 janelas, "já certa" só se as 2 são FORTES, concordam entre si e com o modelo a early2AgreeMs, e o deslocamento é ~0 (a regra de suspeita de 300 ms continua a valer) */
+    public static boolean earlyTwo(Result r, AudioAligner.Params P) {
+        if (!earlyThree(r, P)) return false;
+        if (r.winsValid < 2 || r.winsAgree < r.winsValid || r.winMaxDev > P.early2AgreeMs || Math.abs(r.rawOffsetMs) > P.early2OffsetMs) return false;
+        int strong = 0;
+        if (r.winStrong != null) for (boolean b : r.winStrong) if (b) strong++;
+        return strong >= 2;
+    }
 
     /**
      * O laço do app com TEMPO LIMITADO (porte de analyzeNear do Mac): 3 janelas perto de onde se está a ver; resolve; se o alinhador aceita (sem pedir prova de
@@ -415,6 +440,12 @@ public final class AudioSyncSession {
      */
     public static Result analyzeNear(Cue[] cues, long durMs, long lenMs, long posMs, long gapMs, Source src, AudioAligner.Params P, Stop stop, Prefetch prefetch,
                                      boolean early2, Window[][] usedOut, NearStats stats) throws Exception {
+        return analyzeNear(cues, durMs, lenMs, posMs, gapMs, src, P, stop, prefetch, early2, null, usedOut, stats);
+    }
+
+    /** como acima, com o resultado "early" (v4/T1-T2); sem {@code early} é exatamente o v3 */
+    public static Result analyzeNear(Cue[] cues, long durMs, long lenMs, long posMs, long gapMs, Source src, AudioAligner.Params P, Stop stop, Prefetch prefetch,
+                                     boolean early2, Early early, Window[][] usedOut, NearStats stats) throws Exception {
         long[][] near = planNear(cues, durMs, 3, lenMs, posMs, gapMs);
         if (prefetch != null) prefetch.on(near);
         AudioSyncSession ses = new AudioSyncSession(cues, durMs, P);
@@ -427,6 +458,19 @@ public final class AudioSyncSession {
             if (w == null) { stats.failed++; break; }
             ses.addWindow(w);
             all.add(w);
+            if (early != null && P.early2Ok && all.size() == 2 && stats.earlyWins == 0) {
+                // v4/T2: o resolvedor corre numa sessão à parte (o estado da sessão principal, e por isso o resultado final, ficam como no v3)
+                AudioSyncSession two = new AudioSyncSession(cues, durMs, P);
+                two.addWindow(all.get(0));
+                two.addWindow(all.get(1));
+                Result r2 = two.solve();
+                stats.solves++;
+                if (earlyTwo(r2, P)) {
+                    r2.windows = 2;
+                    stats.earlyWins = 2; stats.earlyTwo = true;
+                    early.on(r2, 2, true);
+                }
+            }
             if (early2 && all.size() == 2) {
                 Result r2 = ses.solve();
                 stats.solves++;
@@ -441,6 +485,15 @@ public final class AudioSyncSession {
         r = ses.solve();
         stats.solves++;
         stats.stage1Accepted = r.accepted && (r.driftMore == null || r.driftMore.length == 0);
+        // v4/T1: a decisão está tomada; a verificação tardia que se segue passa a ser auditoria (só vale a pena avisar se ela vai mesmo correr)
+        if (early != null && P.earlyReturn && stats.earlyWins == 0 && stats.stage1Accepted && P.tailCheck && !stats.stoppedEarly && stats.failed == 0 && earlyThree(r, P)) {
+            boolean late = false;
+            for (Window w : all) if (w.startMs >= P.lateFrac * durMs) late = true;
+            if (!late) {
+                stats.earlyWins = all.size();
+                early.on(r, all.size(), false);
+            }
+        }
         // verificação tardia (v3): as 3 janelas de perto só vêem os primeiros minutos; uma legenda de OUTRO CORTE que é certa no início e errada depois passava como "certa". Com a etapa 1
         // aceite e nenhuma janela tardia, ouve UMA janela mais tarde no filme: só se for FORTE e CONTRADISSER o modelo (desvio > confirmTolMs) é que entra na sessão e a análise
         // continua como se a etapa 1 não tivesse aceite (janelas longe, depois os troços). Confirmada, incerta ou sem captura: o resultado fica como estava (nunca se recusa por isto).

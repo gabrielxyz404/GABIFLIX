@@ -8,6 +8,11 @@ import java.util.concurrent.*;
  * de 250 ms da legenda sobre a fala) mais ruído; janelas fracas (pouca fala, ruído alto, desvio local) onde o cenário o pede. Cada cenário corre com várias sementes pelo
  * fluxo ANTES (o da main: analyzeNear sem troços, decisão, outras legendas só se recusada) e DEPOIS (NearFlow: troços, outras legendas também quando suspeita, confirmação).
  * Saída: uma linha por cenário com acertou / recusou / estragou (aplicou e ficou a mais de 500 ms em > 5% das falas), antes e depois.
+ * v4 (passo 2): terceira coluna "V4" = o fluxo do v3 com T1 (resultado da etapa 1 logo que a decisão está tomada, janela tardia como auditoria), T2 ("já certa" com 2 janelas) e
+ * A3 (troços atrás da posição sem prova), e as colunas de tempo: quantas janelas se ouviram até ao resultado FINAL ser visível (v3 = todas; v4 = as de quando a decisão saiu, se a
+ * auditoria a confirmou). "cedo" = resultados que saíram antes do fim, "rev" = os que a auditoria reviu, "mau" = correções (FIX) que saíram cedo, estavam erradas e foram desfeitas/refeitas
+ * depois (uma "já certa" revista não mexe em nada no ecrã: não conta).
+ * Os cenários 15+ têm a posição de quem vê ao longo do filme (pos) e só contam as falas à frente dela (aheadOnly).
  * Uso: V3Bench [sementes=6] [filtro]
  */
 public class V3Bench {
@@ -87,54 +92,95 @@ public class V3Bench {
         boolean applied; int kind; String how = ""; int used = -2; boolean demoted; int wins;
         double fracGood;
         String cls;
+        /** v4: janelas ouvidas até a decisão final ser visível; o resultado cedo (-1 = não houve), se a auditoria o reviu e a classe do estado cedo */
+        int decWins; int earlyWins = -1, earlyKind = -1; boolean revised; String earlyCls = "";
     }
 
     /** o fluxo ANTES (main): analyzeNear sem troços; recusada -> outras legendas pelo critério antigo (melhor aceite, mesmo suspeita); nada de confirmação */
-    static Run before(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params base) throws Exception {
+    static Run before(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params base, long pos, long from) throws Exception {
         AudioAligner.Params P = clone(base);
         P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false;
         ArrayList<Window> heard = new ArrayList<>();
         Random r = new Random(seed);
-        Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, 60_000, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false, null, new AudioSyncSession.NearStats());
+        Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, pos, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false, null, new AudioSyncSession.NearStats());
         Run o = new Run();
         if (res == null) { o.cls = "erro"; return o; }
-        Decision d = Decision.of(res, 60_000, 0, P);
+        Decision d = Decision.of(res, pos, 0, P);
         o.wins = heard.size();
         o.kind = d.kind;
         if (d.kind == Decision.REFUSED && !others.isEmpty()) {
             ArrayList<CandidateScan.Row> rows = new ArrayList<>();
-            for (int k = 0; k < others.size(); k++) rows.add(CandidateScan.score(new CandidateScan.Cand(k, others.get(k).cues, others.get(k).variant, k), heard.toArray(new Window[0]), DUR, 60_000, 0, P));
+            for (int k = 0; k < others.size(); k++) rows.add(CandidateScan.score(new CandidateScan.Cand(k, others.get(k).cues, others.get(k).variant, k), heard.toArray(new Window[0]), DUR, pos, 0, P));
             CandidateScan.Row b = CandidateScan.best(rows);
             if (b != null) { o.used = b.cand.id; d = b.decision; o.kind = d.kind; }
         }
         o.demoted = false;
-        return finish(o, o.used >= 0 ? others.get(o.used) : act, d);
+        o.decWins = o.wins;
+        return finish(o, o.used >= 0 ? others.get(o.used) : act, d, from);
     }
 
-    static Run after(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params P) throws Exception {
+    static Run after(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params P, long pos, long from) throws Exception {
         ArrayList<Window> heard = new ArrayList<>();
         Random r = new Random(seed);
-        Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, 60_000, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false, null, new AudioSyncSession.NearStats());
+        Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, pos, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false, null, new AudioSyncSession.NearStats());
         Run o = new Run();
         if (res == null) { o.cls = "erro"; return o; }
         ArrayList<CandidateScan.Cand> oc = new ArrayList<>();
         for (int k = 0; k < others.size(); k++) oc.add(new CandidateScan.Cand(k, others.get(k).cues, others.get(k).variant, k));
-        NearFlow.Out f = NearFlow.finish(act.cues, res, DUR, 60_000, 0, P, heard.toArray(new Window[0]), oc, LEN, NEAR_SPAN, (st, ln) -> { Window w = wf.at(st, ln, 99, r); if (w != null) heard.add(w); return w; }, null);
+        NearFlow.Out f = NearFlow.finish(act.cues, res, DUR, pos, 0, P, heard.toArray(new Window[0]), oc, LEN, NEAR_SPAN, (st, ln) -> { Window w = wf.at(st, ln, 99, r); if (w != null) heard.add(w); return w; }, null);
+        o.wins = heard.size();
+        o.decWins = o.wins;
+        o.used = f.altId;
+        o.demoted = f.demoted;
+        o.kind = f.dec.kind;
+        o.how = f.note + " | " + f.dec.note;
+        return finish(o, f.altId >= 0 ? others.get(f.altId) : act, f.dec, from);
+    }
+
+    /** o fluxo v4 (este ramo): o v3 + T1/T2 (resultado cedo, a auditoria corre a seguir) + A3 (troços atrás da posição). O resultado FINAL é o do v3 (a auditoria é o resto do fluxo do v3) */
+    static Run afterV4(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params P, long pos, long from) throws Exception {
+        P.posMs = pos;
+        ArrayList<Window> heard = new ArrayList<>();
+        Random r = new Random(seed);
+        final Decision[] ed = new Decision[1];
+        final int[] ew = {-1};
+        Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, pos, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false,
+                (er, n, two) -> { Decision d = Decision.early(er, pos, 0, P, two); if (d != null) { ed[0] = d; ew[0] = heard.size(); } }, null, new AudioSyncSession.NearStats());
+        Run o = new Run();
+        if (res == null) { o.cls = "erro"; return o; }
+        ArrayList<CandidateScan.Cand> oc = new ArrayList<>();
+        for (int k = 0; k < others.size(); k++) oc.add(new CandidateScan.Cand(k, others.get(k).cues, others.get(k).variant, k));
+        NearFlow.Out f = NearFlow.finish(act.cues, res, DUR, pos, 0, P, heard.toArray(new Window[0]), oc, LEN, NEAR_SPAN, (st, ln) -> { Window w = wf.at(st, ln, 99, r); if (w != null) heard.add(w); return w; }, null);
         o.wins = heard.size();
         o.used = f.altId;
         o.demoted = f.demoted;
         o.kind = f.dec.kind;
         o.how = f.note + " | " + f.dec.note;
-        return finish(o, f.altId >= 0 ? others.get(f.altId) : act, f.dec);
+        o.decWins = o.wins;
+        o.earlyWins = ew[0];
+        if (ed[0] != null) {
+            boolean same = f.altId < 0 && Decision.same(ed[0], f.dec);
+            o.revised = !same;
+            if (same) o.decWins = ew[0];
+            Run e = new Run();
+            finish(e, act, ed[0], from);
+            o.earlyCls = e.cls;
+            o.earlyKind = ed[0].kind;
+        }
+        return finish(o, f.altId >= 0 ? others.get(f.altId) : act, f.dec, from);
     }
 
     /** classifica contra a verdade */
-    static Run finish(Run o, Sub used, Decision d) {
+    static Run finish(Run o, Sub used, Decision d) { return finish(o, used, d, 0); }
+
+    /** @param from só contam as falas (da verdade) a partir daqui (ms): quem já viu o resto do filme não precisa dele certo */
+    static Run finish(Run o, Sub used, Decision d, long from) {
         if (d.kind == Decision.REFUSED) { o.cls = "recusou"; return o; }
         int good = 0, n = 0;
         for (int i = 0; i < used.cues.length; i++) {
             if (used.truthIdx[i] < 0) { n++; continue; }   // legenda de outro filme: nenhuma fala corresponde
             long want = TRUTH.get().cues[used.truthIdx[i]].startMs;
+            if (want < from) continue;
             long got = d.kind == Decision.OK ? used.cues[i].startMs : d.pieces != null ? Decision.retime(d.pieces, used.cues[i].startMs) : Math.round(d.scale * used.cues[i].startMs + d.offsetMs);
             if (d.kind == Decision.FIX && d.pieces == null && d.scale == 1.0 && false) got = used.cues[i].startMs + d.targetDelay;
             n++;
@@ -151,7 +197,7 @@ public class V3Bench {
     static AudioAligner.Params clone(AudioAligner.Params p) { return new AudioAligner.Params(); }
 
     interface Scenario { String name(); void build(long seed, Ctx c); }
-    static final class Ctx { Sub active; List<Sub> others = new ArrayList<>(); WinFn wf; Cue[] truth; boolean control; }
+    static final class Ctx { Sub active; List<Sub> others = new ArrayList<>(); WinFn wf; Cue[] truth; boolean control; long pos = 60_000; boolean aheadOnly; }
 
     static WinFn normal(Cue[] truth) { return (st, ln, i, r) -> win(truth, st, ln, r, 0.12, 1, 0); }
 
@@ -194,11 +240,24 @@ public class V3Bench {
         reg(sc, "14 ativa de 25 fps (+3 s), outras: certa", (s, c) -> {
             c.active = make(c.truth, FPS[0], 3000); Sub o2 = make(c.truth, 1, 0); o2.variant = PtVariant.PT; c.others.add(o2);
         });
+        reg(sc, "15 dois cortes (-12 s aos 30%, +9 s aos 65%), a ver desde os 55%", (s, c) -> {
+            c.active = cuts(c.truth, new long[]{(long) (DUR * 0.30), (long) (DUR * 0.65)}, new long[]{-12_000, 9_000}); c.pos = (long) (DUR * 0.55) / 10 * 10; c.aheadOnly = true;
+        });
+        reg(sc, "16 cortes (-20 s aos 6%, +14 s aos 62%), a ver desde os 55%", (s, c) -> {
+            c.active = cuts(c.truth, new long[]{(long) (DUR * 0.06), (long) (DUR * 0.62)}, new long[]{-20_000, 14_000}); c.pos = (long) (DUR * 0.55) / 10 * 10; c.aheadOnly = true;
+        });
+        reg(sc, "17 corte -20 s aos 6% e a ver desde os 55% (um só corte, já passado)", (s, c) -> {
+            c.active = cuts(c.truth, new long[]{(long) (DUR * 0.06)}, new long[]{-20_000}); c.pos = (long) (DUR * 0.55) / 10 * 10; c.aheadOnly = true;
+        });
+        reg(sc, "18 cortes (-22 s aos 15%, +16 s aos 70%), a ver desde os 62% (trecho de trás sem prova)", (s, c) -> {
+            c.active = cuts(c.truth, new long[]{(long) (DUR * 0.15), (long) (DUR * 0.70)}, new long[]{-22_000, 16_000}); c.pos = (long) (DUR * 0.62) / 10 * 10; c.aheadOnly = true;
+        });
         int fin = 0;
         ExecutorService ex = Executors.newFixedThreadPool(Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors())));
         StringBuilder csv = new StringBuilder();
-        System.out.printf("%-62s | %-17s | %-17s%n", "cenário (" + seeds + " sementes)  [acertou/recusou/estragou/não viu]", "ANTES", "DEPOIS");
-        int[] totB = new int[4], totA = new int[4];
+        System.out.printf("%-62s | %-17s | %-17s | %-17s | %-13s | %-11s%n", "cenário (" + seeds + " sementes)  [acertou/recusou/estragou/não viu]", "ANTES (v2)", "DEPOIS (v3 main)", "V4", "janelas v3>v4", "cedo/rev/mau");
+        int[] totB = new int[4], totA = new int[4], totV = new int[4];
+        double jv3 = 0, jv4 = 0; int jn = 0, tCedo = 0, tRev = 0, tMau = 0;
         for (Map.Entry<String, Scenario> e : sc.entrySet()) {
             if (!filt.isEmpty() && !e.getKey().contains(filt)) continue;
             ArrayList<Future<Run[]>> fs = new ArrayList<>();
@@ -211,22 +270,29 @@ public class V3Bench {
                     c.wf = normal(c.truth);
                     e.getValue().build(seed, c);
                     if (c.wf == null) c.wf = normal(c.truth);
-                    AudioAligner.Params P = new AudioAligner.Params();
-                    return new Run[]{before(c.active, c.others, c.wf, seed, P), after(c.active, c.others, c.wf, seed, P)};
+                    long from = c.aheadOnly ? c.pos : 0;
+                    return new Run[]{before(c.active, c.others, c.wf, seed, new AudioAligner.Params(), c.pos, from), after(c.active, c.others, c.wf, seed, new AudioAligner.Params(), c.pos, from),
+                            afterV4(c.active, c.others, c.wf, seed, new AudioAligner.Params(), c.pos, from)};
                 }));
             }
-            int[] b = new int[4], af = new int[4];
+            int[] b = new int[4], af = new int[4], v4 = new int[4];
             ArrayList<String> notes = new ArrayList<>();
+            double s3 = 0, s4 = 0; int n3 = 0, cedo = 0, rev = 0, mau = 0;
             for (Future<Run[]> f : fs) {
                 Run[] rr = f.get();
-                b[idx(rr[0].cls)]++; af[idx(rr[1].cls)]++;
-                if (!rr[1].how.isEmpty()) notes.add(rr[1].how);
+                b[idx(rr[0].cls)]++; af[idx(rr[1].cls)]++; v4[idx(rr[2].cls)]++;
+                if (!rr[2].how.isEmpty()) notes.add(rr[2].how);
+                if ("acertou".equals(rr[1].cls) && "acertou".equals(rr[2].cls)) { s3 += rr[1].decWins; s4 += rr[2].decWins; n3++; }
+                if (rr[2].earlyWins >= 0) { cedo++; if (rr[2].revised) rev++; if (rr[2].earlyKind == Decision.FIX && !"acertou".equals(rr[2].earlyCls)) mau++; }
             }
-            for (int i = 0; i < 4; i++) { totB[i] += b[i]; totA[i] += af[i]; }
-            System.out.printf("%-62s | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d%n", e.getKey(), b[0], b[1], b[2], b[3], af[0], af[1], af[2], af[3]);
+            for (int i = 0; i < 4; i++) { totB[i] += b[i]; totA[i] += af[i]; totV[i] += v4[i]; }
+            jv3 += s3; jv4 += s4; jn += n3; tCedo += cedo; tRev += rev; tMau += mau;
+            System.out.printf(Locale.ROOT, "%-62s | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %-13s | %d/%d/%d%n", e.getKey(), b[0], b[1], b[2], b[3], af[0], af[1], af[2], af[3], v4[0], v4[1], v4[2], v4[3],
+                    n3 == 0 ? "-" : String.format(Locale.ROOT, "%.1f>%.1f", s3 / n3, s4 / n3), cedo, rev, mau);
             if (System.getProperty("v") != null) for (String n : notes) System.out.println("      " + n);
         }
-        System.out.printf("%-62s | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d%n", "TOTAL", totB[0], totB[1], totB[2], totB[3], totA[0], totA[1], totA[2], totA[3]);
+        System.out.printf(Locale.ROOT, "%-62s | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %-13s | %d/%d/%d%n", "TOTAL", totB[0], totB[1], totB[2], totB[3], totA[0], totA[1], totA[2], totA[3], totV[0], totV[1], totV[2], totV[3],
+                jn == 0 ? "-" : String.format(Locale.ROOT, "%.1f>%.1f", jv3 / jn, jv4 / jn), tCedo, tRev, tMau);
         ex.shutdown();
     }
 

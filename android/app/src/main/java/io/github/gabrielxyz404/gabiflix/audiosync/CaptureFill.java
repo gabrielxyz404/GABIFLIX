@@ -38,6 +38,10 @@ public final class CaptureFill {
         public String trail = "";
         public String fail = "";
         public boolean usedAlt;
+        /** v4/B2: o ficheiro é um vídeo de aviso (muito mais curto do que o título): a fonte não serve, não é falha de captura; nada mais se pede */
+        public boolean notice;
+        /** o áudio que o ficheiro de aviso trouxe (ms) */
+        public long noticeMs;
     }
 
     private static boolean abnormalEnd(String end) {
@@ -49,6 +53,14 @@ public final class CaptureFill {
      * @param maxParts   no máximo tantas capturas para o mesmo pedido (a 1.ª e as continuações); a tentativa com a configuração alternativa vem a mais
      */
     public static Fill fill(long startMs, long lenMs, Cap cap, double minFrac, int maxParts, Stop stop) throws Exception {
+        return fill(startMs, lenMs, cap, minFrac, maxParts, stop, 0);
+    }
+
+    /**
+     * @param expectedMs duração esperada do título/episódio (ms; 0 = não se sabe): com ela, uma captura que acaba em "fim" depois de poucos segundos e de poucos bytes é o ficheiro
+     *                   de aviso inteiro (SourceNotice.byCapture): devolve já {@code notice}, sem pedir o resto nem a configuração alternativa
+     */
+    public static Fill fill(long startMs, long lenMs, Cap cap, double minFrac, int maxParts, Stop stop, long expectedMs) throws Exception {
         Fill f = new Fill();
         final int want = (int) (16L * lenMs);
         short[] acc = new short[0];
@@ -70,6 +82,13 @@ public final class CaptureFill {
                 // uma falha rápida pode ser passageira: tenta o mesmo pedido mais uma vez; uma lenta (minutos à espera do servidor) não se repete
                 if (!abnormalEnd(p.end) || failedParts++ >= 1 || p.wallS >= 20) break;
                 continue;
+            }
+            if (expectedMs > 0 && SourceNotice.byCapture(p.end, (acc.length + (long) p.pcm.length) / 16, lenMs, p.bytes, expectedMs)) {
+                f.notice = true;
+                f.noticeMs = (acc.length + (long) p.pcm.length) / 16;
+                f.fail = SourceNotice.message(f.noticeMs);
+                f.pcm = null;
+                return f;
             }
             int take = (int) Math.min(p.pcm.length, 16L * rem + 16L * 150);   // o excesso (> 150 ms) já foi cortado por quem captura; aqui só não passa do pedido
             short[] n = Arrays.copyOf(acc, acc.length + take);

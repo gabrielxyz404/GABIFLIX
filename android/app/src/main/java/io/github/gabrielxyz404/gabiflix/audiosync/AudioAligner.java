@@ -182,6 +182,16 @@ public final class AudioAligner {
         public boolean trim = true;
         public double trimAgreeMs = 150, trimMinFrac = 0.6, trimStrongOutFrac = 0.25, trimGroupMs = 1000;
         public int trimMinAgree = 4, trimMinWins = 5, trimMinStrongAgree = 3;
+        // ---- v4 (cada uma é um interruptor: false = o comportamento do v3)
+        /** T1: com a etapa 1 decidida (já certa ou correção pequena, sem sinais de cortes nem de deriva), o resultado sai logo; a janela tardia corre depois como auditoria (só tem efeito com um "Early" em analyzeNear) */
+        public boolean earlyReturn = true;
+        /** T2: "já certa" com 2 janelas FORTES que concordam a early2AgreeMs, com o deslocamento a menos de early2OffsetMs (nada se move); a 3.ª janela e a tardia ficam como auditoria */
+        public boolean early2Ok = true;
+        public double early2AgreeMs = 100, early2OffsetMs = 300;
+        /** A3: os trechos de um ajuste por partes inteiramente ATRÁS da posição atual (já vistos) não exigem prova: ficam com o modelo do trecho seguinte (precisa de posMs; fica de pelo menos 2 trechos) */
+        public boolean pieceBehind = true;
+        /** a posição atual no filme (ms; -1 = não se sabe: A3 desligada); quem chama põe-na antes de analisar */
+        public long posMs = -1;
     }
 
     // ------------------------------------------------------------------ estruturas
@@ -1509,6 +1519,8 @@ public final class AudioAligner {
         if (cnt == 0) { R.pieceSuspect = true; return; }
         ArrayList<Segment> segs = new ArrayList<>();
         ArrayList<long[]> more = new ArrayList<>();
+        ArrayList<Long> spans = new ArrayList<>();
+        spans.add(0L);
         segs.add(new Segment(Long.MIN_VALUE / 4, a0, offs[bLab[0]]));
         long lastCut = Long.MIN_VALUE / 4;
         boolean bad = false;
@@ -1523,6 +1535,7 @@ public final class AudioAligner {
             lastCut = cut;
             segs.add(new Segment(cut, a0, oR));
             long span = tR - tL;
+            spans.add(span);
             if (span > R.pieceSpanMs) R.pieceSpanMs = span;
             if (span > P.cutResolutionMs && span > P.bisectLenMs * 8 / 5) {
                 long mid = (tL + tR) / 2;
@@ -1554,6 +1567,8 @@ public final class AudioAligner {
             R.confidence = Math.min(R.confidence, 0.6);
         }
         R.segments = segs.toArray(new Segment[0]);
+        R.cutSpans = new long[spans.size()];
+        for (int i = 0; i < R.cutSpans.length; i++) R.cutSpans[i] = spans.get(i);
         if (!more.isEmpty()) R.more = more.toArray(new long[0][]);
     }
 
@@ -1580,6 +1595,33 @@ public final class AudioAligner {
                 boolean strong = f.speechFrac >= P.minSpeechFrac && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ);
                 if (strong && Math.abs(f.bestDelta) <= P.pieceAgreeMs) R.pieceStrong[k]++;
                 break;
+            }
+        }
+        R.behindDropped = 0;
+        // v4/A3: os trechos INTEIRAMENTE atrás da posição (com a incerteza do corte que os fecha) já foram vistos: não precisam de prova. Ficam com o modelo do trecho seguinte
+        // (o primeiro que fica passa a valer também para a parte de trás). Só se ficarem pelo menos 2 trechos (com 1 só, o ajuste global e as suas portas decidem como antes).
+        if (P.pieceBehind && P.posMs >= 0 && R.cutSpans != null && R.cutSpans.length == n) {
+            int k0 = 0;
+            while (k0 < n - 2 && hi[k0] + R.cutSpans[k0 + 1] <= P.posMs) k0++;
+            if (k0 > 0) {
+                Segment[] ns = Arrays.copyOfRange(sg, k0, n);
+                ns[0] = new Segment(Long.MIN_VALUE / 4, ns[0].scale, ns[0].offsetMs);
+                R.pieceStrong = Arrays.copyOfRange(R.pieceStrong, k0, n);
+                long[] cs = Arrays.copyOfRange(R.cutSpans, k0, n);
+                cs[0] = 0;
+                R.cutSpans = cs;
+                long mx = 0;
+                for (long c : cs) mx = Math.max(mx, c);
+                R.pieceSpanMs = mx;
+                if (R.more != null) {
+                    ArrayList<long[]> keep = new ArrayList<>();
+                    for (long[] m : R.more) if (m[0] + m[1] > P.posMs) keep.add(m);   // sugestões de janelas que ainda estão atrás da posição já não servem
+                    R.more = keep.isEmpty() ? null : keep.toArray(new long[0][]);
+                }
+                R.segments = ns;
+                R.behindDropped = k0;
+                sg = ns;
+                n = ns.length;
             }
         }
         boolean ok = n <= P.maxPieces && R.pieceSpanMs <= P.pieceMaxSpanMs;

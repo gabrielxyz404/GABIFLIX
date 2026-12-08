@@ -351,6 +351,10 @@ final class AudioSyncAuto {
         } catch (Throwable ignored) {}
     }
 
+    private void unmark(String k) {
+        try { act.getSharedPreferences(PREFS, Activity.MODE_PRIVATE).edit().remove(k).apply(); } catch (Throwable ignored) {}
+    }
+
     private static boolean expired(String[] a) {
         long age = System.currentTimeMillis() - Long.parseLong(a[5]);
         // "sem confiança" vale por 3 dias (a causa pode ter sido passageira: rede, faixa errada, versão do app); o confiante por 30 dias
@@ -667,7 +671,7 @@ final class AudioSyncAuto {
                 if (oc.kind == AudioSyncCore.Outcome.OK) { final AudioSyncCore.Outcome ocf = oc; ui.post(() -> finishRun(tok, k, d0, ocf, pool)); return; }
             }
             if (more && activeId >= 0) o = core.runMore(tok, url, dur, pos, d0, all, activeId, RUN_DEADLINE_MS);
-            else o = core.runNear(tok, url, text, dur, pos, d0, RUN_DEADLINE_MS, others);
+            else o = core.runNear(tok, url, text, dur, pos, d0, RUN_DEADLINE_MS, others, eo -> ui.post(() -> finishEarly(tok, k, d0, eo)));
             final java.util.List<SubtitleSync.Cand> poolF = pool;
             ui.post(() -> finishRun(tok, k, d0, o, poolF));
         });
@@ -818,6 +822,25 @@ final class AudioSyncAuto {
         return true;
     }
 
+    // ---- v4/T1-T2: o resultado cedo (a decisão da etapa 1) aplica-se logo; a auditoria que vem a seguir só o confirma (nada a fazer) ou o revê (corrige, sem piscar a legenda)
+    private int earlyTok = -1, earlyD0, earlyDelayAfter;
+    private int earlyKind = -1;
+    private boolean earlyApplied;
+
+    private void finishEarly(int tok, String k, int d0, AudioSyncCore.Outcome eo) {
+        try {
+            if (stopped || tok != token.get() || tok != runTok) { log("resultado cedo descartado (outra execução/legenda/tela)"); return; }
+            Sub s = subs.get(k);
+            if (s == null || (key != null && !k.equals(key))) return;
+            if (h.delayMs() != d0) { log("resultado cedo: o usuário mexeu no atraso durante a análise: descartado"); return; }
+            log("resultado cedo: " + eo.note + " | t_play_ms=" + (SystemClock.uptimeMillis() - firstFrameAt) + " origem=audio");
+            earlyTok = tok; earlyD0 = d0; earlyKind = eo.kind;
+            applyOutcome(k, s, null, d0, eo, false);
+            earlyDelayAfter = h.delayMs();
+            earlyApplied = true;
+        } catch (Throwable t) { fail("resultado cedo", t); }
+    }
+
     private void finishRun0(int tok, String k, int d0, AudioSyncCore.Outcome o) {
         // BUG achado no teste do botão Sincronizar (Mac, mesmo código aqui): o botão cancela a análise automática em andamento (token + 1); o resultado atrasado dela
         // caía aqui e saía SEM soltar "running": o ciclo ficava parado para sempre e a adoção do resultado do botão (escala/acompanhamento) nunca acontecia
@@ -827,7 +850,24 @@ final class AudioSyncAuto {
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary());
         log(healthLine());
         Sub s = subs.get(k);
-        if (s == null || (key != null && !k.equals(key))) return;
+        if (s == null || (key != null && !k.equals(key))) { earlyApplied = false; return; }
+        if (earlyApplied && earlyTok == tok) {
+            earlyApplied = false;
+            boolean usable = o.kind == AudioSyncCore.Outcome.FIX || o.kind == AudioSyncCore.Outcome.OK || o.kind == AudioSyncCore.Outcome.REFUSED;
+            if (o.auditSame || !usable) {
+                log("auditoria: o resultado que já se mostrou fica" + (o.auditSame ? " (confirmado)" : " (a auditoria não deu veredito: " + o.note + ")"));
+                if (!o.auditSame) unmark(k);   // sem veredito da auditoria a marca (que evita reanalisar) não se guarda: da próxima vez volta a conferir
+                return;
+            }
+            if (h.delayMs() != earlyDelayAfter) { log("auditoria: o usuário mexeu no atraso depois do resultado cedo: não reviso"); return; }
+            // a auditoria discorda: o que já se mostrou é revisto pelo caminho de sempre. Se o novo resultado não corrige (recusa / já certa) desfaz-se a correção antiga primeiro
+            if (earlyKind == AudioSyncCore.Outcome.FIX && o.kind != AudioSyncCore.Outcome.FIX) {
+                writeDelay(earlyD0, true);   // com persistência: a correção que se desfaz também tinha sido guardada
+                s.mScale = 1.0; s.mOffset = earlyD0; s.lastWritten = earlyD0;
+            }
+            d0 = h.delayMs();
+            log("auditoria: revejo o resultado que já se mostrou (atraso agora " + d0 + " ms)");
+        }
         if (h.delayMs() != d0) { s.st = OFF; log("o usuário mexeu no atraso durante a análise: descartado"); sendReport(o, s, d0, "descartado: o usuário mexeu no atraso durante a análise"); return; }
         // as quedas do processo de captura que a captura recuperou sozinha (outra configuração, na hora) fazem parte desta mesma tentativa
         if (o.note != null && (o.note.contains("recuper") || o.note.contains("caiu"))) log("tentativa " + (s.attempts + 1) + ": houve queda(s) do processo de captura, tratadas dentro desta mesma tentativa (a captura troca de configuração na hora); contam como UMA tentativa só");

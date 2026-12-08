@@ -35,6 +35,9 @@ public final class Result {
     public int[] pieceStrong;
     public long pieceSpanMs;
     public boolean piecesOk;
+    /** v4/A3: incerteza do corte que abre cada trecho (ms; o do 1.º trecho é 0) e quantos trechos iniciais (atrás da posição) foram deitados fora da prova: o 1.º que ficou vale também para a parte de trás */
+    public long[] cutSpans;
+    public int behindDropped;
     /** o motor pede mais áudio: janelas {inicioMs, duracaoMs} (null/vazio = não precisa) */
     public long[][] more;
     /** só há dúvida de corte: o ajuste global vale por enquanto */

@@ -36,7 +36,8 @@ public final class Decision {
             o.pieces = r.segments;
             o.scale = r.segments[0].scale;
             o.offsetMs = r.segments[0].offsetMs;
-            o.note += " por partes: aplico " + r.segments.length + " trechos (janelas fortes por trecho " + sb + ", corte incerto em " + r.pieceSpanMs / 1000 + " s) " + java.util.Arrays.toString(r.segments);
+            o.note += " por partes: aplico " + r.segments.length + " trechos (janelas fortes por trecho " + sb + ", corte incerto em " + r.pieceSpanMs / 1000 + " s)"
+                    + (r.behindDropped > 0 ? " [" + r.behindDropped + " atrás da posição sem prova]" : "") + " " + java.util.Arrays.toString(r.segments);
             return o;
         }
         if (!r.accepted) {
@@ -60,6 +61,26 @@ public final class Decision {
         o.estErrMs = r.winMaxDev;
         if (o.kind == FIX) markSuspect(o, r, P);
         return o;
+    }
+
+    /**
+     * v4/T1-T2: a decisão que já se pode mostrar com o resultado da etapa 1 (a verificação tardia corre depois, como auditoria). null = esperar pelo resultado final (recusada, suspeita,
+     * por partes, ou, com 2 janelas, qualquer coisa que não seja "já certa").
+     * @param two o resultado vem de 2 janelas (T2: só "já certa" vale)
+     */
+    public static Decision early(Result r, long nowMs, int currentDelay, AudioAligner.Params P, boolean two) {
+        Decision d = of(r, nowMs, currentDelay, P);
+        if (d.kind == REFUSED || d.suspect || d.pieces != null) return null;
+        if (two && d.kind != OK) return null;
+        return d;
+    }
+
+    /** a auditoria confirma a decisão que já tinha sido mostrada? (mesmo tipo e, se corrige, o mesmo atraso a menos de 150 ms: nada se volta a mexer por uma diferença que não se vê) */
+    public static boolean same(Decision a, Decision b) {
+        if (a == null || b == null || a.kind != b.kind || a.suspect != b.suspect) return false;
+        if (a.pieces != null || b.pieces != null) return false;
+        if (a.kind == OK) return true;
+        return Math.abs(a.targetDelay - b.targetDelay) < 150 && Math.abs(a.scale - b.scale) < 1e-9;
     }
 
     /**
