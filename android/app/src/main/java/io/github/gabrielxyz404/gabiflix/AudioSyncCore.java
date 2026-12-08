@@ -7,6 +7,7 @@ import android.os.SystemClock;
 
 import io.github.gabrielxyz404.gabiflix.audiosync.AudioAligner;
 import io.github.gabrielxyz404.gabiflix.audiosync.AudioSyncSession;
+import io.github.gabrielxyz404.gabiflix.audiosync.CaptureFill;
 import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
 import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
 import io.github.gabrielxyz404.gabiflix.audiosync.Decision;
