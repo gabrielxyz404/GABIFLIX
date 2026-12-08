@@ -74,10 +74,20 @@ atualizar() {
 }
 
 VC=$(cat $D/vc.txt)
-atualizar A-publicado-real "$D/publicado.apk" "$D/novo.apk" "$VC" "$((VC+1))" "" ""; A=$?
 atualizar B-x86 "$D/antigo-x86.apk" "$D/novo-x86.apk" "$VC" "$((VC+1))" "$D/antigo-por-cima-x86.apk" "$D/terceiro-x86.apk"; B=$?
 # C: publicado atual (chave nova + linhagem, só v3) -> novo, por cima e sem desinstalar; a chave antiga por cima do novo tem de ser recusada
 atualizar C-publicado-x86 "$D/publicado-x86.apk" "$D/novo-x86.apk" "$VC" "$((VC+1))" "$D/antigo-por-cima-x86.apk" ""; C=$?
+# A corre por último: instala o APK ARM real (tradução ARM), que no emulador de celular Android 14 x86_64 já deixou o aparelho "offline" e levou o job ao limite de tempo.
+# B e C (as provas que decidem) já ficaram escritas. A corre num subprocesso com vigia de 15 min; se o aparelho cair ou o vigia disparar, A fica "não aplicável" com o motivo.
+( atualizar A-publicado-real "$D/publicado.apk" "$D/novo.apk" "$VC" "$((VC+1))" "" "" ) &
+APID=$!
+( sleep 900; kill $APID 2>/dev/null ) & VIGIA=$!
+wait $APID; A=$?
+kill $VIGIA 2>/dev/null
+if [ $A != 0 ] && [ $A != 2 ] && { [ "$(adb get-state 2>&1 | tr -d '\r')" != device ] || [ $A -ge 128 ] || grep -q "device offline" $OUT/A-publicado-real-3-instalar-novo.txt 2>/dev/null; }; then
+  ok A-publicado-real-NAO-APLICAVEL "o emulador ficou offline ou o vigia disparou ao instalar o APK ARM real (tradução ARM no emulador $PERFIL, API $SDK); não é falha de assinatura: B e C provam a mesma cadeia em x86 e o APK real está verificado estaticamente no passo construir"
+  A=2
+fi
 echo "A(publicado real, ARM)=$A  B(x86, antigo->novo)=$B  C(x86, publicado->novo)=$C   [0 passou, 1 falhou, 2 não aplicável]" | tee -a $RES
 cat $RES
 adb logcat -d | grep -E "FATAL EXCEPTION" | head -20 > $OUT/logcat-fatal.txt
