@@ -1,0 +1,225 @@
+name: Topo transparente das páginas de serviço - provas (sem publicar)
+
+# Páginas de serviço: sem faixa opaca nem recorte na cor do serviço, só a cápsula de vidro neutro (cubo mais pequeno, logótipo do serviço maior), site (telemóvel e Mac) e TV.
+# - web (Chromium e WebKit): provas do topo (mac_ajustes), ficha do telemóvel e do Mac, filtro por género, menu, fontes, caça-bugs; capturas a 2x (telemóvel 412 e Mac 1440); fluidez da rolagem antes x depois (CPU 4x).
+# - jvm/tv: testes da JVM, APK da base (antes) e deste ramo (depois) no emulador de TV com o site semeado servido pelo runner.
+# NUNCA publica nada: só corre em push para topo-transparente-run-**. Resultados no branch topo-transparente-out-<ramo>-<trabalho>. Só dados simulados: nenhum endereço de addon nem chave.
+on:
+  push:
+    branches: ['topo-transparente-run-**']
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: 8dbf24399bbe61552cfcc40b9363c2ce9cc6c982
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Sintaxe do JS da UI
+        run: for f in ui/js/*.js; do node --check "$f" || exit 1; done
+      - name: Sites (ramo semeado em 8099, base em 8098)
+        run: |
+          python3 tools/filtro-genero-test/semear.py . /tmp/site-semeado
+          (cd /tmp/site-semeado && nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &)
+          git worktree add --detach /tmp/base $BASE_SHA
+          python3 tools/filtro-genero-test/semear.py /tmp/base /tmp/site-base
+          (cd /tmp/site-base && nohup python3 -m http.server 8098 >/tmp/srv-base.log 2>&1 &)
+          sleep 2; for p in 8099 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: Capturas e geometria do topo (telemóvel 412 e Mac 1440, 2x)
+        id: capt
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+          OUT: /tmp/out/capturas
+        run: set -o pipefail; mkdir -p /tmp/out/capturas; python3 -u tools/topo-transparente-test/capturas.py 2>&1 | tee /tmp/capturas.log
+      - name: Capturas da base (antes)
+        if: matrix.motor == 'chromium'
+        continue-on-error: true
+        env:
+          ENGINE: chromium
+          BASE: http://localhost:8098
+          OUT: /tmp/out/capturas-antes
+        run: mkdir -p /tmp/out/capturas-antes; python3 -u tools/topo-transparente-test/capturas.py 2>&1 | tee /tmp/capturas-antes.log || true
+      - name: Provas do topo, Mac sem lateral e ficha larga (mac_ajustes)
+        id: mac
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/mac
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/mac; cd tools/ui-propria-test && python3 mac_ajustes.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/mac-ajustes.log
+      - name: Ficha do telemóvel e Mac inalterado
+        id: tel
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/tel
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/tel; cd tools/ui-propria-test && python3 ficha_tel.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel.log
+      - name: Ficha larga (Mac)
+        id: ficha
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/ficha
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/ficha; cd tools/ui-propria-test && python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-mac.log
+      - name: Filtro por género (testes do mapa e provas no site)
+        id: gen
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+          SITE: /tmp/site-semeado
+          OUT: /tmp/out/genero
+        run: |
+          set -o pipefail; mkdir -p /tmp/out/genero
+          node --test tools/filtro-genero-test/generos.test.mjs 2>&1 | tee /tmp/generos-node.log
+          python3 -u tools/filtro-genero-test/web.py 2>&1 | tee /tmp/web-genero.log
+      - name: Menu, janela de fontes e correções da ficha
+        id: velhas
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/ficha
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: |
+          mkdir -p /tmp/out/ficha /tmp/out/bugs; rc=0
+          cd tools/ui-propria-test
+          for t in menu_test fontes_web ficha_fixes; do
+            python3 $t.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/$t.log; [ ${PIPESTATUS[0]} -eq 0 ] || { echo "::error::$t falhou"; rc=1; }
+          done
+          if [ "$ENGINE" = chromium ]; then
+            SHOTS=/tmp/out/bugs python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/bugs.log; grep -q '^BUG ' /tmp/bugs.log && { echo "::error::bugs_fluidez"; rc=1; }
+          fi
+          exit $rc
+      - name: Fluidez da rolagem antes x depois (telemóvel, CPU 4x, só Chromium)
+        if: matrix.motor == 'chromium'
+        id: medir
+        continue-on-error: true
+        env:
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+          OUT: /tmp/out/medir
+          ROUNDS: '7'
+        run: set -o pipefail; mkdir -p /tmp/out/medir; python3 -u tools/topo-transparente-test/medir.py 2>&1 | tee /tmp/medir.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/*.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:topo-transparente-out-${{ github.ref_name }}-web-${{ matrix.motor }}
+      - name: Resultado
+        if: steps.capt.outcome == 'failure' || steps.mac.outcome == 'failure' || steps.tel.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.gen.outcome == 'failure' || steps.velhas.outcome == 'failure'
+        run: exit 1
+
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: novo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Testes JVM
+        run: |
+          set -o pipefail
+          gradle -p novo/android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log | tail -30
+      - name: APK novo (x86 / x86_64)
+        env: { GABIFLIX_ABIS: 'x86,x86_64' }
+        run: |
+          set -o pipefail; mkdir -p apks
+          gradle -p novo/android assembleRelease --no-daemon -q 2>&1 | tee build-novo.log | tail -40
+          cp novo/android/app/build/outputs/apk/release/app-release.apk apks/novo.apk
+      - name: APK base
+        env: { GABIFLIX_ABIS: 'x86,x86_64' }
+        run: |
+          set -o pipefail
+          gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
+          cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" jvm.log build-novo.log build-base.log 2>/dev/null | head -40 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: apks }
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp jvm.log /tmp/out/ 2>/dev/null || true; cp -r novo/android/app/build/test-results /tmp/out/test-results 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm jvm
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:topo-transparente-out-${{ github.ref_name }}-jvm
+
+  tv:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
+      - name: Site semeado (8099) para a TV (10.0.2.2:8099)
+        run: |
+          python3 tools/filtro-genero-test/semear.py . /tmp/site-semeado
+          (cd /tmp/site-semeado && nohup python3 -m http.server 8099 --bind 0.0.0.0 >/tmp/srv.log 2>&1 &)
+          sleep 2; curl -sI http://localhost:8099/data/netflix-movie.json | head -1
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV (pouca RAM, como o Fire TV Stick)
+        id: emu
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          heap-size: 256M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/topo-transparente-test/tv.sh apks/base.apk apks/novo.apk http://10.0.2.2:8099/
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p shots; cd shots && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:topo-transparente-out-${{ github.ref_name }}-tv
+      - name: Resultado
+        if: steps.emu.outcome == 'failure'
+        run: exit 1

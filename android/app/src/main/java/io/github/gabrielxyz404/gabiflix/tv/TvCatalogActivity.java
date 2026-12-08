@@ -58,6 +58,7 @@ public class TvCatalogActivity extends TvBase {
     private boolean compact;                      // dentro das fileiras: os botões somem e a área encolhe
     private final Map<String, String> descCache = new HashMap<>(), genreCache = new HashMap<>();
     private int logoW, logoH;
+    private static final int CUBE_DP = 24;
     // falhas de rede: cada pedido que falha tem a sua nova tentativa automática (2, 5, 15 s e quando a rede volta); a mensagem tem o botão "Tentar de novo"
     private final List<Retry> retries = new ArrayList<>();
     private View errorBox;
@@ -83,7 +84,7 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        // topo: o cubo da app à esquerda (com os separadores ao lado), o logótipo do serviço no meio do ecrã e maior (~52 px a 1080p); sem logótipo, o nome centrado.
+        // topo: o cubo da app à esquerda (com os separadores ao lado), o logótipo do serviço no meio do ecrã e maior (~64 px a 1080p), o cubo um pouco mais pequeno (24 dp); sem logótipo, o nome centrado.
         // Se os separadores não couberem sem tocar no logótipo, descem para uma linha logo abaixo, à esquerda (o foco e o comando são os mesmos).
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int sw = dm.widthPixels;
@@ -119,7 +120,7 @@ public class TvCatalogActivity extends TvBase {
         android.graphics.Bitmap titleLogo = ServiceLogos.bitmap(this, service.id);
         if (titleLogo != null) {   // o logótipo do serviço no lugar do nome (sem ele, o nome)
             float a = ServiceLogos.aspect(titleLogo);
-            ch = Math.round(52f * dm.heightPixels / 1080f);
+            ch = Math.round(64f * dm.heightPixels / 1080f);
             cw = Math.round(ch * a);
             int maxW = Math.round(sw * 0.34f);
             if (cw > maxW) { cw = maxW; ch = Math.round(cw / a); }
@@ -134,13 +135,13 @@ public class TvCatalogActivity extends TvBase {
             centre = name;
         }
         tabs.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        int leftEnd = Ui.dp(this, 28 + 30 + 14) + tabs.getMeasuredWidth();
+        int leftEnd = Ui.dp(this, 28 + CUBE_DP + 14) + tabs.getMeasuredWidth();
         boolean collide = leftEnd + Ui.dp(this, 20) > (sw - cw) / 2;
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.HORIZONTAL);
         left.setGravity(Gravity.CENTER_VERTICAL);
-        left.addView(cube, new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30)));
+        left.addView(cube, new LinearLayout.LayoutParams(Ui.dp(this, CUBE_DP), Ui.dp(this, CUBE_DP)));
         if (!collide) { left.addView(Ui.space(this, 14, 1)); left.addView(hs); }
         FrameLayout row = new FrameLayout(this);
         row.addView(left, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL));

@@ -409,7 +409,15 @@
             FP.logos.when(s.id, function (lg) {
                 if (!lg || !alive) return;
                 tn.textContent = ''; tn.classList.add('has-logo');
-                tn.appendChild(FP.logos.img(lg, function () { tn.textContent = s.name; tn.classList.remove('has-logo'); }));
+                var lgImg = FP.logos.img(lg, function () { tn.textContent = s.name; tn.classList.remove('has-logo'); });
+                // tamanho pelo peso visual, não por uma altura única: os desenhos mais quadrados (Paramount+, HBO, Claro) ganham altura e os mais compridos (Netflix, Prime, Globoplay) largura, até ~45 % da cápsula, sempre dentro da altura da cápsula (sem tocar no cubo nem no ☰)
+                function sizeLg() {
+                    var a = lg.a || 1, mac = w.innerWidth > 700, L = mac ? 44 : 38, hMax = mac ? 52 : 46, capW = w.innerWidth - 25.2;
+                    var h = Math.min(L * Math.sqrt(3.48 / a), hMax, 0.45 * capW / a); h = Math.max(h, 20);
+                    lgImg.style.height = h.toFixed(1) + 'px'; lgImg.style.width = (h * a).toFixed(1) + 'px';
+                }
+                sizeLg(); w.addEventListener('resize', sizeLg); cleanups.push(function () { w.removeEventListener('resize', sizeLg); });
+                tn.appendChild(lgImg);
                 tn.appendChild(el('span', 'fp-lg-sr', s.name));
             });
             FP.topSvc(tn);
