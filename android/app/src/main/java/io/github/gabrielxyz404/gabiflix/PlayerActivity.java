@@ -1105,6 +1105,7 @@ public class PlayerActivity extends Activity {
     private String srcKey = "";
     private Video4k.Guard surfaceGuard;
     private int surfaceGuardTicks = 0;
+    private boolean swapCaptured = false;
     private long surfaceGuardLast = 0, surfaceGuardFrames0 = 0, surfaceGuardVoutAt = 0;
     private static final String SURF_PREFS = "gf-player", SURF_FAILS = "surface4kFails";
 
@@ -1171,11 +1172,12 @@ public class PlayerActivity extends Activity {
         try {
             ViewGroup parent = (ViewGroup) videoLayout.getParent();
             int idx = parent.indexOfChild(videoLayout);
-            if (!rebuilding) {   // o estado a repor depois de reabrir (faixa de legenda, áudio): o mesmo que a recuperação de quedas usa
+            if (!rebuilding && !swapCaptured) {   // o estado a repor depois de reabrir (só na 1.ª troca: na 2.ª o player novo ainda não tem faixas) (faixa de legenda, áudio): o mesmo que a recuperação de quedas usa
                 try {
                     restoreAudio = player.getAudioTrack();
                     restoreSpu = player.getSpuTrack();
                     restoreSpuPos = restoreSpu != -1 && isDownloaded(restoreSpu) ? downloadedPos(restoreSpu) : -1;
+                    swapCaptured = true;
                 } catch (Throwable th) { glog("vista: não leu as faixas: " + th); }
             }
             try { player.stop(); } catch (Throwable ignored) {}   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
