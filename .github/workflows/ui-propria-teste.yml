@@ -5,7 +5,7 @@ name: UI própria etapa 1 (provas, sem publicar)
 # Dispara ao enviar um branch chamado ui-propria-run-<nome>; os resultados vão para ui-propria-out-<nome>-<trabalho>.
 on:
   push:
-    branches: ['ui-propria-run-**']
+    branches: ['ui-propria-run-**', 'limpeza-web-run-**']
 
 permissions:
   contents: write

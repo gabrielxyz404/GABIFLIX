@@ -4,7 +4,7 @@ name: Ficha larga (A3+ Central) - provas rápidas, sem publicar
 # Dispara ao enviar um branch chamado ficha-mac-run-<nome>; os resultados vão para ficha-mac-out-<nome>-<motor>.
 on:
   push:
-    branches: ['ficha-mac-run-**']
+    branches: ['ficha-mac-run-**', 'limpeza-web-run-**']
 
 permissions:
   contents: write

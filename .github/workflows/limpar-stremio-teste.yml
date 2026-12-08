@@ -7,7 +7,7 @@ name: Limpar o Stremio - provas web, Mac e TV (sem publicar)
 # NUNCA publica nada (não toca em android.yml nem mac.yml): só corre em push para limpar-stremio-run-**; resultados em limpar-stremio-out-<ramo>-<trabalho>.
 on:
   push:
-    branches: ['limpar-stremio-run-**']
+    branches: ['limpar-stremio-run-**', 'limpeza-web-run-**']
   workflow_dispatch:
 
 permissions:

@@ -9,7 +9,7 @@ name: Ficha do telemóvel (Imersiva com separadores) - provas e medições, sem 
 # Só corre em push para ficha-telemovel-run-** e ficha-tel-2-run-**. Nunca publica nada; resultados no branch ficha-telemovel-out-<rotulo>-<motor>.
 on:
   push:
-    branches: ['ficha-telemovel-run-**', 'ficha-tel-2-run-**']
+    branches: ['ficha-telemovel-run-**', 'ficha-tel-2-run-**', 'limpeza-web-run-**']
   workflow_dispatch:
 
 permissions:

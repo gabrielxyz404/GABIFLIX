@@ -5,13 +5,13 @@ name: Fluidez da UI própria (medição antes/depois, sem publicar)
 # Dispara ao enviar um branch chamado web-fluidez-run-<nome>; os resultados vão para web-fluidez-out-<nome>.
 on:
   push:
-    branches: ['web-fluidez-run-**']
+    branches: ['web-fluidez-run-**', 'limpeza-web-run-**']
 
 permissions:
   contents: write
 
 env:
-  ANTES: e5ed957e11d4962c6ebc1a9fdd293ef6eef1a6c9
+  ANTES: 4722fb4836e5481fce725399e93316c294a7662b
 
 jobs:
   medir:

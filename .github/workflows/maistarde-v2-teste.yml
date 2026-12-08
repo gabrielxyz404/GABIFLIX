@@ -6,7 +6,7 @@ name: Mais Tarde grelha - provas (sem publicar)
 # Só servidores de mentira locais (conta, Cinemeta, imagens): nenhum addon, nenhuma chave de Real-Debrid/TorBox. Resultados nos branches maistarde-v2-out-<ramo>-<parte>.
 on:
   push:
-    branches: ['maistarde-v2-run-**']
+    branches: ['maistarde-v2-run-**', 'limpeza-web-run-**']
 
 permissions:
   contents: write
