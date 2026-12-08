@@ -1,0 +1,55 @@
+name: 4K real - fontes ampliadas, "não é 4K" e SurfaceView na TV (provas, sem publicar)
+
+# Parte A: o que diz 4K é mesmo 4K? "UpScaled"/"AI Upscale" vão para "4K (ampliado)", o leitor mede a imagem e a fonte que dizia 4K e não era volta como "não é 4K"
+#          (casos reais em tools/fontes-fixtures/res4k.json, lidos por JVM, JS e Swift). Parte B: na TV a SurfaceView só entra em 4K/HDR, com recuo para a TextureView.
+# Só corre em push para 4k-real-run-**. Nunca publica nada; resultados nos branches 4k-real-out-<rotulo>-<perfil>. Só servidores de mentira locais: nenhum addon, nenhuma chave.
+on:
+  push:
+    branches: ['4k-real-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BASE_SHA: 575101a8acd9af991ee346a7e60c1894bdcc5cb5
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - name: JS (fontes e 4K real)
+        run: node --test tools/fontes-fixtures/fontes.test.js tools/fontes-fixtures/res4k.test.js
+      - name: Os casos antigos ainda são os do Java da TV (regenera e compara)
+        run: |
+          python3 tools/fontes-fixtures/gerar.py .
+          git diff --exit-code -- tools/fontes-fixtures/fixtures.json
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Java (todos os testes da JVM)
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee jvm.log | tail -30
+      - name: Resultado dos testes novos
+        if: always()
+        run: |
+          mkdir -p out
+          cp jvm.log out/ 2>/dev/null || true
+          for c in SourceResTest SourceItemRes4kTest Video4kTest TvFichaTest; do
+            f=$(find android/app/build/test-results -name "TEST-*$c.xml" | head -1); [ -n "$f" ] && { echo "$c: $(grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' $f | head -1)"; cp $f out/; }
+          done | tee out/resumo-jvm.txt
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: grep -n -E "error:|What went wrong|Could not|FAILURE|e: |FAILED" jvm.log | head -40 | while IFS= read -r line; do echo "::error::$(echo "$line" | cut -c1-900)"; done
+      - name: Guardar
+        if: always()
+        run: |
+          cd out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:4k-real-out-${{ github.ref_name }}-unit
