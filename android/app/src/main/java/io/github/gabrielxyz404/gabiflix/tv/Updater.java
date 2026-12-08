@@ -37,7 +37,7 @@ final class Updater {
     /** esquece o que estava guardado: catálogos, addons e biblioteca vêm de novo */
     static void refreshData(Context c) {
         Net.clearCache();
-        Stremio.forget();
+        Conta.forget();
         Glide.get(c).clearMemory();
     }
 }

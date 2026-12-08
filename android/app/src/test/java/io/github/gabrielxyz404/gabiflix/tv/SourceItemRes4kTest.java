@@ -37,7 +37,7 @@ public class SourceItemRes4kTest {
     }
 
     private static SourceItem item(JSONObject s, int measured) throws Exception {
-        Stremio.Source src = new Stremio.Source();
+        Conta.Source src = new Conta.Source();
         src.addon = "A"; src.name = s.getString("name"); src.title = s.getString("title"); src.url = "http://x/" + s.getString("id");
         return SourceItem.parse(src).applyMeasured(measured);
     }

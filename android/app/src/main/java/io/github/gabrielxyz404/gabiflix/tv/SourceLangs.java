@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 
 /**
  * Descobre os idiomas de áudio de uma fonte a partir do texto do addon (nome, título, descrição).
- * As MESMAS regras existem em gabiflix/detail.js (função sourceLangs): se mudar uma, mude a outra.
+ * As MESMAS regras existem em ui/js/sources.js (função langs): se mudar uma, mude a outra.
  * Devolve "🇧🇷 🇬🇧 +2", "Multi" ou "" (nada encontrado: não chuta).
  */
 final class SourceLangs {

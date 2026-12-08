@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -47,8 +46,6 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private FrameLayout root;
-    private View fullscreenView;
-    private WebChromeClient.CustomViewCallback fullscreenCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -94,7 +91,6 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
@@ -186,32 +182,10 @@ public class MainActivity extends Activity {
             }
         });
 
-        // o site chama window.GabiFlixNative.play(link) para tocar no player embutido (VLC)
+        // a ponte para o código nativo (ver installBridge)
         installBridge();
 
-        web.setWebChromeClient(new WebChromeClient() {
-            // vídeo em tela cheia no player do próprio site
-            @Override
-            public void onShowCustomView(View view, CustomViewCallback callback) {
-                if (fullscreenView != null) { callback.onCustomViewHidden(); return; }
-                fullscreenView = view;
-                fullscreenCallback = callback;
-                root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                if (web != null) web.setVisibility(View.GONE);
-                hideSystemBars(true);
-            }
-
-            @Override
-            public void onHideCustomView() {
-                if (fullscreenView == null) return;
-                root.removeView(fullscreenView);
-                fullscreenView = null;
-                if (web != null) web.setVisibility(View.VISIBLE);
-                hideSystemBars(false);
-                if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
-                fullscreenCallback = null;
-            }
-        });
+        web.setWebChromeClient(new WebChromeClient());
 
     }
 
@@ -220,8 +194,8 @@ public class MainActivity extends Activity {
 
     /** abre o site: no último endereço que respondeu (guardado) e, em paralelo, confere qual dos dois está certo */
     /**
-     * O site abre direto na UI própria ({@code ui/}), sem passar pela raiz: a raiz ou é só um desvio para {@code ui/} ou, até a app antiga sair, ainda
-     * traz a página dela, e os dois casos davam um salto a mais em cada abertura (medido: -279 ms no telemóvel). {@code ui/} existe nos dois casos.
+     * O site abre direto na UI própria ({@code ui/}), sem passar pela raiz: a raiz é só um desvio para {@code ui/}, e passar por ela dava um salto a mais
+     * em cada abertura (medido: -279 ms no telemóvel). {@code ui/} existe nos dois casos.
      */
     static String uiUrl(String base) {
         if (base == null) return null;
@@ -404,7 +378,6 @@ public class MainActivity extends Activity {
         if (w == null) return;
         try { if (w.getParent() == root) root.removeView(w); } catch (Throwable ignored) {}
         try { w.destroy(); } catch (Throwable ignored) {}
-        if (fullscreenView != null) { try { root.removeView(fullscreenView); } catch (Throwable ignored) {} fullscreenView = null; fullscreenCallback = null; }
     }
 
     /**
@@ -471,19 +444,6 @@ public class MainActivity extends Activity {
         return true;
     }
 
-    private void hideSystemBars(boolean hide) {
-        View d = getWindow().getDecorView();
-        if (hide) {
-            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        } else {
-            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        }
-    }
-
     /**
      * O ícone do app foi tocado e já existe uma tarefa do app (com o filme aberto, por exemplo), mas o sistema criou uma tela inicial nova POR CIMA dela
      * (acontece quando a tarefa nasceu de outra intent, como o "Abrir" do instalador). Esta cópia some e a tela de baixo (o filme) volta a aparecer.
@@ -504,10 +464,6 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (fullscreenView != null) {
-            if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
-            return;
-        }
         if (web == null || errorShown) { finish(); return; }
         // o site decide: fecha a janela aberta, volta de página, ou responde false na tela inicial (o app fecha)
         web.evaluateJavascript("(function(){try{return window.gfBack?String(window.gfBack()):'none'}catch(e){return 'none'}})()", result -> {

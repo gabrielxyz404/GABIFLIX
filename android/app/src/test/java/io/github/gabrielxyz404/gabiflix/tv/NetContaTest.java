@@ -11,7 +11,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /** Auditoria 2026-11-27: a busca pede filmes e séries ao mesmo tempo, e addons lentos não prendem a fila dos catálogos. */
-public class NetStremioTest {
+public class NetContaTest {
 
     private static String page(String type, String... ids) {
         StringBuilder b = new StringBuilder("{\"metas\":[");
@@ -22,12 +22,12 @@ public class NetStremioTest {
     /** o Uri.encode do android.jar da JVM devolve null: o endereço fica "...search=null.json", e o tipo é lido pelo "/movie/" ou "/series/" */
     @Test public void searchAsksMoviesAndSeriesAtTheSameTime() {
         final long delayMs = 400;
-        Stremio.Fetch fake = url -> {
+        Conta.Fetch fake = url -> {
             Thread.sleep(delayMs);
             return url.contains("/movie/") ? page("movie", "tt1", "tt2") : page("series", "tt2", "tt3");
         };
         long t0 = System.nanoTime();
-        List<JSONObject> r = Stremio.search("matrix", fake);
+        List<JSONObject> r = Conta.search("matrix", fake);
         long ms = (System.nanoTime() - t0) / 1_000_000;
         // um depois do outro seriam >= 800 ms
         assertTrue("busca demorou " + ms + " ms (devia ser ~" + delayMs + ")", ms < 700);
@@ -42,8 +42,8 @@ public class NetStremioTest {
     }
 
     @Test public void searchSurvivesOneTypeFailing() {
-        Stremio.Fetch fake = url -> { if (url.contains("/series/")) throw new java.io.IOException("HTTP 500"); return page("movie", "tt9"); };
-        List<JSONObject> r = Stremio.search("x", fake);
+        Conta.Fetch fake = url -> { if (url.contains("/series/")) throw new java.io.IOException("HTTP 500"); return page("movie", "tt9"); };
+        List<JSONObject> r = Conta.search("x", fake);
         assertEquals(1, r.size());
         assertEquals("tt9", r.get(0).optString("id"));
     }

@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * Nada vem de chaves nem de endereços. O que não se reconhece fica vazio (e não aparece).
  */
 final class SourceItem {
-    Stremio.Source src;
+    Conta.Source src;
     String service = "";    // RD, TB, AD, PM, DL, … (vazio: desconhecido, sem selo)
     boolean cached;         // pronto no serviço (toca na hora)
     String quality = "";    // 4K, 1080p, 720p, SD (vazio: desconhecida)
@@ -64,7 +64,7 @@ final class SourceItem {
     private static final Pattern UNCACHED = Pattern.compile("uncached|not[ -]cached|(?<![" + W + "])download(?![" + W + "])", Pattern.CASE_INSENSITIVE);
     private static final Pattern CACHED = Pattern.compile("(?<![" + W + "])(cached|instant|imediato)(?![" + W + "])", Pattern.CASE_INSENSITIVE);
 
-    static SourceItem parse(Stremio.Source s) {
+    static SourceItem parse(Conta.Source s) {
         SourceItem it = new SourceItem();
         it.src = s;
         String name = s.name == null ? "" : s.name, title = s.title == null ? "" : s.title;

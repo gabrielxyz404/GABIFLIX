@@ -95,7 +95,7 @@ public class TvDetailActivity extends TvBase {
 
     // etiquetas de qualidade (tiradas das fontes já carregadas)
     private boolean badgeBusy;
-    private List<Stremio.Source> badgeLatest;
+    private List<Conta.Source> badgeLatest;
     private String badgeKey = "";
     private String castSig = "";
 
@@ -371,7 +371,7 @@ public class TvDetailActivity extends TvBase {
         final int[] left = {ids.length};
         for (int i = 0; i < ids.length; i++) {
             final int k = i;
-            Net.async(() -> Stremio.ids(ids[k]).contains(id), (yes, err) -> {
+            Net.async(() -> Conta.ids(ids[k]).contains(id), (yes, err) -> {
                 if (yes != null && yes) has[k] = true;
                 if (--left[0] > 0 || isFinishing()) return;   // as respostas chegam todas na thread principal: sem corrida
                 for (int j = 0; j < ids.length; j++) if (has[j]) { applyService(ids[j]); return; }
@@ -386,8 +386,8 @@ public class TvDetailActivity extends TvBase {
         Context c = getApplicationContext();
         Net.async(() -> {
             // a sinopse em português vem de outro servidor: pede-se ao mesmo tempo que a ficha (antes esperava pela ficha para começar)
-            final java.util.concurrent.Future<String> ptF = Net.IO.submit(() -> Stremio.ptDescription(id));
-            JSONObject m = Stremio.meta(type, id);
+            final java.util.concurrent.Future<String> ptF = Net.IO.submit(() -> Conta.ptDescription(id));
+            JSONObject m = Conta.meta(type, id);
             String pt = null;
             try { pt = ptF.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); }
             catch (java.util.concurrent.TimeoutException late) {
@@ -414,7 +414,7 @@ public class TvDetailActivity extends TvBase {
             String pk = getIntent().getStringExtra("pick");
             if (pk != null && !autoDone) { autoDone = true; sources(pk); }
         });
-        Net.async(() -> Stremio.library(c, false), (lib, err) -> { if (!isFinishing()) { updateButtons(); prefetchSources(); } });
+        Net.async(() -> Conta.library(c, false), (lib, err) -> { if (!isFinishing()) { updateButtons(); prefetchSources(); } });
     }
 
     /** a sinopse em português chegou depois de a ficha abrir */
@@ -430,7 +430,7 @@ public class TvDetailActivity extends TvBase {
             if (!full || isFinishing()) return;
             String vid = mainVideo();
             if (vid != null) {
-                Stremio.prefetchStreams(getApplicationContext(), meta.optString("type"), vid);
+                Conta.prefetchStreams(getApplicationContext(), meta.optString("type"), vid);
                 watchBadges(vid);
             }
         } catch (Throwable ignored) {}
@@ -441,7 +441,7 @@ public class TvDetailActivity extends TvBase {
         String key = meta.optString("type") + "|" + vid;
         if (key.equals(badgeKey)) return;
         badgeKey = key;
-        Stremio.observeStreams(meta.optString("type"), vid, (all, finished) -> {
+        Conta.observeStreams(meta.optString("type"), vid, (all, finished) -> {
             if (isFinishing() || all == null || all.isEmpty()) return;
             badgeLatest = all;
             if (!badgeBusy) runBadges();
@@ -449,7 +449,7 @@ public class TvDetailActivity extends TvBase {
     }
 
     private void runBadges() {
-        final List<Stremio.Source> copy = badgeLatest;
+        final List<Conta.Source> copy = badgeLatest;
         badgeLatest = null;
         if (copy == null) return;
         badgeBusy = true;
@@ -572,7 +572,7 @@ public class TvDetailActivity extends TvBase {
             for (List<JSONObject> l : seasons.values()) l.sort((a, b2) -> Integer.compare(a.optInt("episode"), b2.optInt("episode")));
             if (seasons.size() > 1) seasons.remove(0); // especiais só quando não há mais nada
         }
-        String yt = Stremio.trailerId(meta);
+        String yt = Conta.trailerId(meta);
         trailerBtn.setTag(yt);
         trailerBtn.setVisibility(yt != null ? View.VISIBLE : View.GONE);
         android.util.Log.i(TvTrailerActivity.TAG, yt != null ? "botao trailer visivel id=" + yt : "sem trailer: botao ausente");
@@ -709,26 +709,26 @@ public class TvDetailActivity extends TvBase {
     private String mainVideo() {
         if (!isSeries()) return meta.optString("id");
         // o episódio certo (ContinueRules.plan): onde parou, ou o seguinte se esse já acabou, mesmo que o estado da conta (de outra app) não tenha passado ao seguinte
-        JSONObject lib = Stremio.cachedItem(meta.optString("id"));
+        JSONObject lib = Conta.cachedItem(meta.optString("id"));
         if (lib != null) {
-            io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = Stremio.plan(lib, meta.optJSONArray("videos"));
+            io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = Conta.plan(lib, meta.optJSONArray("videos"));
             if (p.videoId != null && p.kind != io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NONE && video(p.videoId) != null) return p.videoId;
         }
-        String r = Stremio.resumeVideo(this, meta.optString("id"));
+        String r = Conta.resumeVideo(this, meta.optString("id"));
         if (r != null && video(r) != null) return r;
         List<JSONObject> l = seasons.get(firstSeason());
         return l != null && !l.isEmpty() ? l.get(0).optString("id") : null;
     }
 
     private JSONObject libState() {
-        JSONObject it = Stremio.cachedItem(meta.optString("id"));
+        JSONObject it = Conta.cachedItem(meta.optString("id"));
         return it != null ? it.optJSONObject("state") : null;
     }
 
     private void updateButtons() {
         String id = meta.optString("id");
         String vid = full ? mainVideo() : null;
-        long resume = vid != null ? Stremio.resumeFor(this, id, vid) : 0;
+        long resume = vid != null ? Conta.resumeFor(this, id, vid) : 0;
         JSONObject st = libState();
         long dur = st != null ? st.optLong("duration") : 0;
         String ep = null;
@@ -736,7 +736,7 @@ public class TvDetailActivity extends TvBase {
         playBtn.setText(TvFicha.playLabel(resume > 0, TvFicha.remainingMin(resume, dur), ep));
         playBtn.setProgress(resume > 0 ? TvFicha.fraction(resume, dur) : 0f);
         srcBtn.setVisibility(resume > 0 ? View.VISIBLE : View.GONE);
-        boolean in = Stremio.inLibrary(this, id);
+        boolean in = Conta.inLibrary(this, id);
         listBtn.setText(in ? "Na lista" : "Mais Tarde");
         listBtn.setIcon(in ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
         // "Visto": visto = um único ✓ verde (o ícone); por ver = só o texto, sem ícone
@@ -749,7 +749,7 @@ public class TvDetailActivity extends TvBase {
     private boolean isWatchedMovie() {
         if (isSeries()) return false;
         JSONObject st = libState();
-        return st != null && st.optInt("flaggedWatched") > 0 && st.optLong("timeOffset") < Stremio.MIN_RESUME_MS;
+        return st != null && st.optInt("flaggedWatched") > 0 && st.optLong("timeOffset") < Conta.MIN_RESUME_MS;
     }
 
     private boolean hasProgress() {
@@ -766,20 +766,20 @@ public class TvDetailActivity extends TvBase {
     protected void onProgressSaved() { if (full) { updateButtons(); if (lowerReady) epAdapter.refresh(); } }
 
     private void toggleList() {
-        if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
-        boolean add = !Stremio.inLibrary(this, meta.optString("id"));
+        if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
+        boolean add = !Conta.inLibrary(this, meta.optString("id"));
         listBtn.setText(add ? "Na lista" : "Mais Tarde");
         listBtn.setIcon(add ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
         Context c = getApplicationContext();
         JSONObject m = meta;
-        Net.async(() -> { Stremio.setInLibrary(c, m, add); return true; }, (ok, e) -> {
+        Net.async(() -> { Conta.setInLibrary(c, m, add); return true; }, (ok, e) -> {
             if (e != null) { Toast.makeText(this, "Não foi possível guardar.", Toast.LENGTH_SHORT).show(); updateButtons(); }
         });
     }
 
     /** "Visto": filme alterna visto / por ver; série marca o episódio atual como visto (e passa ao seguinte) */
     private void toggleSeen() {
-        if (!Stremio.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
+        if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         if (!full) { say("A carregar…"); return; }
         final String vid = mainVideo();
         if (vid == null) return;
@@ -790,7 +790,7 @@ public class TvDetailActivity extends TvBase {
         final long len = known;
         final Context c = getApplicationContext();
         final JSONObject m = meta;
-        Net.async(() -> { Stremio.setWatched(c, m, vid, len, mark); return true; }, (ok, e) -> {
+        Net.async(() -> { Conta.setWatched(c, m, vid, len, mark); return true; }, (ok, e) -> {
             if (isFinishing()) return;
             if (e != null) { Toast.makeText(this, "Não foi possível guardar.", Toast.LENGTH_SHORT).show(); return; }
             Toast.makeText(this, mark ? "Marcado como visto." : "Marcado como por ver.", Toast.LENGTH_SHORT).show();
@@ -812,7 +812,7 @@ public class TvDetailActivity extends TvBase {
         if (!full || !hasProgress()) return false;
         Context c = getApplicationContext();
         String id = meta.optString("id");
-        Net.async(() -> { Stremio.rewind(c, id); return true; }, (ok, e) -> {
+        Net.async(() -> { Conta.rewind(c, id); return true; }, (ok, e) -> {
             if (e != null) { Toast.makeText(this, "Não foi possível remover.", Toast.LENGTH_SHORT).show(); return; }
             Toast.makeText(this, "Removido do Continuar a ver.", Toast.LENGTH_SHORT).show();
             updateButtons();
@@ -826,7 +826,7 @@ public class TvDetailActivity extends TvBase {
         if (vid == null) { say("Sem episódios disponíveis."); return; }
         // «Continuar» (ou o episódio seguinte de uma série que já se viu): toca já na fonte de sempre, no minuto onde parou; sem fonte igual abre a janela
         String id = meta.optString("id");
-        boolean direct = Stremio.loggedIn(this) && (Stremio.resumeFor(this, id, vid) > 0 || (isSeries() && libState() != null && Stremio.latestSourceOfSeries(this, id, vid) != null));
+        boolean direct = Conta.loggedIn(this) && (Conta.resumeFor(this, id, vid) > 0 || (isSeries() && libState() != null && Conta.latestSourceOfSeries(this, id, vid) != null));
         if (direct) resumeDirect(meta, vid, !isSeries(), () -> sources(vid));
         else sources(vid);
     }
@@ -1021,7 +1021,7 @@ public class TvDetailActivity extends TvBase {
 
     /** janela das fontes: provedores em cima, fontes (Real-Debrid / TorBox e qualidade) em baixo */
     private void sources(String videoId) {
-        if (!Stremio.loggedIn(this)) {
+        if (!Conta.loggedIn(this)) {
             Toast.makeText(this, "Entra na tua conta para ver as fontes.", Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, TvLoginActivity.class));
             return;
@@ -1042,7 +1042,7 @@ public class TvDetailActivity extends TvBase {
         picker = p;
         if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: janela aberta");
         final boolean[] first = {false};
-        Stremio.streams(getApplicationContext(), m.optString("type"), videoId, (all, finished) -> {
+        Conta.streams(getApplicationContext(), m.optString("type"), videoId, (all, finished) -> {
             if ((!first[0] && !all.isEmpty()) || finished) { first[0] = true; if (TvPerf.on) android.util.Log.i("GFPERF", "fontes: lista n=" + all.size() + " fim=" + finished); }
             if (!done[0]) p.update(all, finished);
         });
@@ -1140,8 +1140,8 @@ public class TvDetailActivity extends TvBase {
             h.overview.setText(v.optString("overview", v.optString("description", "")));
             Ui.imageSized(h.img, v.optString("thumbnail", ""), u(Act.EP_W), u(Act.EP_H), "episodio");
             String id = meta.optString("id");
-            String resume = Stremio.resumeVideo(TvDetailActivity.this, id);
-            long off = v.optString("id").equals(resume) ? Stremio.resumeFor(TvDetailActivity.this, id, resume) : 0;
+            String resume = Conta.resumeVideo(TvDetailActivity.this, id);
+            long off = v.optString("id").equals(resume) ? Conta.resumeFor(TvDetailActivity.this, id, resume) : 0;
             h.mark.setVisibility(off > 0 ? View.VISIBLE : View.GONE);
             JSONObject st = libState();
             long dur = st != null ? st.optLong("duration") : 0;

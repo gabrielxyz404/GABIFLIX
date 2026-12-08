@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera fixtures.json: as ENTRADAS vêm de inputs.py e as SAÍDAS ESPERADAS vêm da implementação Java da TV (SourceItem.java), compilada à parte
-(sem Android: só SourceItem, SourceHdr, SourceLangs e uma classe Stremio.Source mínima). Assim o JS (ui/js/fontes.js) é medido contra a TV.
+(sem Android: só SourceItem, SourceHdr, SourceLangs e uma classe Conta.Source mínima). Assim o JS (ui/js/fontes.js) é medido contra a TV.
 Uso: python3 gerar.py <raiz do repositório>   (precisa de javac). Só para atualizar os casos; os testes só leem fixtures.json."""
 import base64, json, os, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ public class Harness {
         while ((l = r.readLine()) != null) {
             String[] p = l.split("\t", -1);
             if (p[0].equals("S")) {
-                Stremio.Source s = new Stremio.Source(); s.addon = "A"; s.name = d(p[2]); s.title = d(p[3]); s.url = "http://x/" + p[1];
+                Conta.Source s = new Conta.Source(); s.addon = "A"; s.name = d(p[2]); s.title = d(p[3]); s.url = "http://x/" + p[1];
                 SourceItem i = SourceItem.parse(s); m.put(p[1], i);
                 o.println(String.join("\t", "S", p[1], e(i.service), String.valueOf(i.cached), e(i.quality), String.valueOf(i.qRank), String.valueOf(i.sizeGb), String.valueOf(i.pt),
                     e(i.hdrFmt), e(i.audio), String.valueOf(i.subsPt), e(i.type), e(i.kindLine()), e(i.metaLine()), e(i.stateLabel()), String.valueOf(i.sizeTier()), e(SourceItem.groupOf(i.qRank))));
@@ -48,10 +48,10 @@ public class Harness {
     }
 }
 '''
-STUB = "package io.github.gabrielxyz404.gabiflix.tv;\nfinal class Stremio { static final class Source { String addon, name, title, url; boolean torrent; String hdrFmt, langs; } }\n"
+STUB = "package io.github.gabrielxyz404.gabiflix.tv;\nfinal class Conta { static final class Source { String addon, name, title, url; boolean torrent; String hdrFmt, langs; } }\n"
 tmp = tempfile.mkdtemp(); pk = os.path.join(tmp, "src/io/github/gabrielxyz404/gabiflix/tv"); os.makedirs(pk)
-open(os.path.join(pk, "Harness.java"), "w").write(HARNESS); open(os.path.join(pk, "Stremio.java"), "w").write(STUB)
-srcs = [os.path.join(pk, "Harness.java"), os.path.join(pk, "Stremio.java")] + [os.path.join(tv, f) for f in ("SourceItem.java", "SourceHdr.java", "SourceLangs.java")]
+open(os.path.join(pk, "Harness.java"), "w").write(HARNESS); open(os.path.join(pk, "Conta.java"), "w").write(STUB)
+srcs = [os.path.join(pk, "Harness.java"), os.path.join(pk, "Conta.java")] + [os.path.join(tv, f) for f in ("SourceItem.java", "SourceHdr.java", "SourceLangs.java")]
 srcs.append(os.path.join(tv, "..", "SourceRes.java"))   # a regra do "4K ampliado" (sem Android)
 subprocess.run(["javac", "-encoding", "UTF-8", "-d", os.path.join(tmp, "out")] + srcs, check=True)
 lines = []

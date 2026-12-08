@@ -24,11 +24,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Conta do Stremio e dados do FramePlay:
  * login, addons da conta, biblioteca (Mais Tarde / Continuar assistindo), títulos, fontes e os catálogos do FramePlay.
  */
-final class Stremio {
-    private Stremio() {}
+final class Conta {
+    private Conta() {}
 
     static String API = "https://api.strem.io/api/";
-    /** o site pode estar em /FramePlay/ ou em /GABIFLIX/: Site.resolve() descobre qual responde (chamado sempre fora da thread principal) */
     /** só nos testes: a API da conta e o Cinemeta de mentira numa máquina de teste (emulador: http://10.0.2.2:porta/) */
     static void useTestApi(String base) {
         if (base == null || !base.startsWith("http://10.0.2.2")) return;
@@ -457,8 +456,6 @@ final class Stremio {
     /** listas de episódios das séries do Continuar assistindo (uma ida à rede por série e por processo) */
     private static final Map<String, JSONArray> EPS = new ConcurrentHashMap<>();
     private static final java.util.Set<String> EPS_ASKED = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
-
-    static JSONArray cachedEpisodes(String seriesId) { return seriesId == null ? null : EPS.get(seriesId); }
 
     /** só nos testes: a lista de episódios de uma série, sem rede */
     static void fakeEpisodes(String seriesId, JSONArray videos) { EPS.put(seriesId, videos); }

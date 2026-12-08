@@ -137,13 +137,13 @@ public abstract class TvBase extends Activity {
      * Sem fonte guardada nem igual abre logo a janela de fontes desse episódio; só se não se sabe qual é o episódio é que abre a ficha.
      */
     protected final void openContinueItem(JSONObject item) {
-        final io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = Stremio.plan(item);
+        final io.github.gabrielxyz404.gabiflix.ContinueRules.Plan p = Conta.plan(item);
         if (p.kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NEED_VIDEOS) {
             final Context c = getApplicationContext();
             final String id = item.optString("_id"), type = item.optString("type", "series");
-            Net.async(() -> { Stremio.warmEpisodesNow(c, item); return true; }, (ok, e) -> {
+            Net.async(() -> { Conta.warmEpisodesNow(c, item); return true; }, (ok, e) -> {
                 if (!alive()) return;
-                io.github.gabrielxyz404.gabiflix.ContinueRules.Plan q = Stremio.plan(item);
+                io.github.gabrielxyz404.gabiflix.ContinueRules.Plan q = Conta.plan(item);
                 if (q.kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NEED_VIDEOS) PosterAdapter.open(this, item);   // sem a lista de episódios: a ficha
                 else openPlanned(item, q);
             });
@@ -165,40 +165,40 @@ public abstract class TvBase extends Activity {
 
     /**
      * «Continuar» (ficha e Início): toca já, sem janela, na fonte escolhida da primeira vez para este vídeo, no minuto onde parou. Se o link guardado é velho
-     * (os dos debrids expiram, Stremio.fresh) volta a pedir as fontes aos addons, em silêncio, e toca a que é a mesma (addon, qualidade, grupo, tamanho:
+     * (os dos debrids expiram, Conta.fresh) volta a pedir as fontes aos addons, em silêncio, e toca a que é a mesma (addon, qualidade, grupo, tamanho:
      * EpisodeFlow.matchNext). Um episódio que ainda não tocou usa a fonte igual à do episódio anterior. Só se não há fonte igual é que corre fallback (a janela de fontes).
      */
     protected final void resumeDirect(final JSONObject meta, final String vid, boolean movie, final Runnable fallback) {
-        final Stremio.Source saved = Stremio.savedSource(this, vid);
-        if (Stremio.fresh(saved, System.currentTimeMillis())) { play(meta, vid, saved); return; }
-        final Stremio.Source cur = saved != null ? saved : (movie ? null : Stremio.latestSourceOfSeries(this, meta.optString("id"), vid));
+        final Conta.Source saved = Conta.savedSource(this, vid);
+        if (Conta.fresh(saved, System.currentTimeMillis())) { play(meta, vid, saved); return; }
+        final Conta.Source cur = saved != null ? saved : (movie ? null : Conta.latestSourceOfSeries(this, meta.optString("id"), vid));
         if (cur == null) { fallback.run(); return; }   // nenhuma fonte para comparar
         final String type = meta.optString("type");
         final boolean[] done = {false};
-        final java.util.concurrent.atomic.AtomicReference<java.util.List<Stremio.Source>> last = new java.util.concurrent.atomic.AtomicReference<>();
+        final java.util.concurrent.atomic.AtomicReference<java.util.List<Conta.Source>> last = new java.util.concurrent.atomic.AtomicReference<>();
         final Runnable finish = () -> {
             if (done[0]) return;
             done[0] = true;
             if (!alive()) return;
-            Stremio.Source m = Stremio.matchSame(cur, last.get());
+            Conta.Source m = Conta.matchSame(cur, last.get());
             if (m != null) play(meta, vid, m); else fallback.run();
         };
-        Stremio.streams(getApplicationContext(), type, vid, (all, finished) -> {
+        Conta.streams(getApplicationContext(), type, vid, (all, finished) -> {
             if (done[0]) return;
             last.set(all);
             // o addon da fonte de antes responde de uma vez: chegou uma fonte igual, já é a melhor; senão espera pelos outros (até 8 s)
-            if (Stremio.matchSame(cur, all) != null || finished) finish.run();
+            if (Conta.matchSame(cur, all) != null || finished) finish.run();
         });
         Net.MAIN.postDelayed(finish, 8000);
     }
 
     /** abre o vídeo no player VLC do app; ao voltar, o progresso vai para o Continuar assistindo */
-    protected void play(JSONObject meta, String videoId, Stremio.Source src) {
+    protected void play(JSONObject meta, String videoId, Conta.Source src) {
         if (src == null || src.url == null) {
             Toast.makeText(this, "Esta fonte é torrent: só toca com Real-Debrid no addon.", Toast.LENGTH_LONG).show();
             return;
         }
-        Stremio.rememberSource(this, videoId, src);
+        Conta.rememberSource(this, videoId, src);
         getSharedPreferences(PLAY_PREFS, MODE_PRIVATE).edit()
                 .putString("meta", meta.toString()).putString("videoId", videoId).putString("url", src.url).apply();
         Intent i = new Intent(this, PlayerActivity.class);
@@ -206,9 +206,9 @@ public abstract class TvBase extends Activity {
         i.putExtra("type", meta.optString("type"));
         i.putExtra("id", videoId);
         i.putExtra("title", titleFor(meta, videoId));
-        i.putExtra("start", Stremio.resumeFor(this, meta.optString("id"), videoId));
+        i.putExtra("start", Conta.resumeFor(this, meta.optString("id"), videoId));
         // para o próximo episódio automático e a fonte de reserva: os addons de fontes e como é a fonte que toca (nomes iguais aos extras do PlayerFlow)
-        i.putExtra("gfBases", Stremio.streamBases(meta.optString("type"), videoId));
+        i.putExtra("gfBases", Conta.streamBases(meta.optString("type"), videoId));
         i.putExtra("gfSrcAddon", src.addon == null ? "" : src.addon).putExtra("gfSrcName", src.name == null ? "" : src.name)
                 .putExtra("gfSrcTitle", src.title == null ? "" : src.title);
         startActivity(i);
@@ -263,11 +263,11 @@ public abstract class TvBase extends Activity {
                 String vid = d.optString("videoId", "");
                 if (vid.isEmpty()) continue;
                 rememberChained(vid, d.optString("url"), d.optString("srcAddon"), d.optString("srcName"), d.optString("srcTitle"));
-                Stremio.saveProgress(this, meta, vid, d.optLong("time"), d.optLong("length"), d.optBoolean("ended"));
+                Conta.saveProgress(this, meta, vid, d.optLong("time"), d.optLong("length"), d.optBoolean("ended"));
             }
             if (saveLast) {
                 if (videoId != null && !videoId.equals(myVideo)) rememberChained(videoId, fUrl, fAddon, fName, fTitle);
-                Stremio.saveProgress(this, meta, videoId, time, length, ended);
+                Conta.saveProgress(this, meta, videoId, time, length, ended);
             }
             return true;
         }, (ok, err) -> {
@@ -280,9 +280,9 @@ public abstract class TvBase extends Activity {
     /** guarda a fonte de um episódio que o player abriu sozinho (para o Continuar assistindo o abrir direto) */
     private void rememberChained(String videoId, String url, String addon, String name, String title) {
         if (url == null || url.isEmpty()) return;
-        Stremio.Source s = new Stremio.Source();
+        Conta.Source s = new Conta.Source();
         s.url = url; s.addon = addon; s.name = name; s.title = title;
-        Stremio.rememberSource(this, videoId, s);
+        Conta.rememberSource(this, videoId, s);
     }
 
     /** o player não achou uma fonte igual no próximo episódio: mostra a janela normal de fontes dele */
