@@ -300,7 +300,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     static String continueLabel(JSONObject m) {
         String n = m.optString("name", "");
         if ("other".equals(m.optString("type"))) return n;
-        io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = Stremio.card(m);
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = Conta.card(m);
         StringBuilder b = new StringBuilder(n);
         if (!k.line2.isEmpty()) b.append('\n').append(k.line2);
         if (!k.line2.isEmpty() && !k.badge.isEmpty()) b.append('\n').append(k.badge);
@@ -310,7 +310,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     @Override public int getItemCount() { return items.size(); }
 
     private void bindBar(H holder, JSONObject m) {
-        io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = progress ? Stremio.card(m) : null;
+        io.github.gabrielxyz404.gabiflix.ContinueRules.Card k = progress ? Conta.card(m) : null;
         long off = k != null ? k.pct : -1, dur = 100;
         if (k != null && k.pct >= 0) {
             holder.bar.setVisibility(View.VISIBLE);

@@ -24,8 +24,8 @@ final class StreamJobs {
 
     /** os pedidos de um título/episódio */
     static final class Job {
-        final List<Stremio.Source> all = new ArrayList<>();
-        final List<Stremio.SourcesCb> cbs = new ArrayList<>();
+        final List<Conta.Source> all = new ArrayList<>();
+        final List<Conta.SourcesCb> cbs = new ArrayList<>();
         final long started;
         int left = -1;            // -1: ainda não se sabe quantos addons respondem (a lista de addons está a chegar)
         boolean finished;
@@ -36,21 +36,21 @@ final class StreamJobs {
             left = n;
             if (n <= 0) { finished = true; push(); }
         }
-        void answer(List<Stremio.Source> got) {
+        void answer(List<Conta.Source> got) {
             if (finished) return;
             if (got != null) all.addAll(got);
             if (left > 0) left--;
             if (left == 0) finished = true;
             push();
         }
-        List<Stremio.Source> sorted() {
-            List<Stremio.Source> s = new ArrayList<>(all);
+        List<Conta.Source> sorted() {
+            List<Conta.Source> s = new ArrayList<>(all);
             s.sort((x, y) -> Boolean.compare(x.torrent, y.torrent));   // links diretos primeiro
             return s;
         }
         private void push() {
-            List<Stremio.Source> s = sorted();
-            for (Stremio.SourcesCb cb : new ArrayList<>(cbs)) cb.update(s, finished);
+            List<Conta.Source> s = sorted();
+            for (Conta.SourcesCb cb : new ArrayList<>(cbs)) cb.update(s, finished);
             if (finished) cbs.clear();   // nada mais vai chegar: não segura as janelas (e a tela) que já fecharam
         }
     }
@@ -93,7 +93,7 @@ final class StreamJobs {
     }
 
     /** quem quer as fontes: recebe já o que chegou (se chegou algo) e depois cada resposta nova; sem pedido válido começa um */
-    void join(String key, Fetcher f, Stremio.SourcesCb cb) {
+    void join(String key, Fetcher f, Conta.SourcesCb cb) {
         Job j = jobs.get(key);
         if (!reusable(j)) j = fresh(key, f);
         if (!j.finished) j.cbs.add(cb);
@@ -101,7 +101,7 @@ final class StreamJobs {
     }
 
     /** só quer ver o que chega: junta-se a um pedido válido (em curso, ou terminado com fontes) sem começar nenhum. false se não há */
-    boolean observe(String key, Stremio.SourcesCb cb) {
+    boolean observe(String key, Conta.SourcesCb cb) {
         Job j = jobs.get(key);
         if (!reusable(j)) return false;
         if (!j.finished) j.cbs.add(cb);

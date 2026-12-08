@@ -241,11 +241,7 @@ final class PlayerUi {
 
         void setSeekable(boolean s) { seekable = s; }
 
-        void setBuffered(float f) { buffered = Math.max(0f, Math.min(1f, f)); invalidate(); }
-
         float getProgress() { return progress; }
-
-        boolean isUserActive() { return dragging || scrubbing; }
 
         /** posição normal da reprodução (ignorada enquanto o usuário arrasta ou corre a barra) */
         void setProgress(float f) {

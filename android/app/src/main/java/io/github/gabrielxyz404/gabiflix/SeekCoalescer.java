@@ -34,13 +34,8 @@ final class SeekCoalescer {
         return t;
     }
 
-    /** destino absoluto (barra arrastada): fica por enviar até a janela acabar */
-    void setAbsolute(long t, long now) { pending = Math.max(0, t); lastTapAt = now; }
-
     /** há toques por enviar e a janela já acabou */
     boolean due(long now) { return pending >= 0 && now - lastTapAt >= WINDOW_MS; }
-
-    boolean hasPending() { return pending >= 0; }
 
     /** o destino acumulado a enviar (ou -1) e fecha a rajada */
     long commit() {

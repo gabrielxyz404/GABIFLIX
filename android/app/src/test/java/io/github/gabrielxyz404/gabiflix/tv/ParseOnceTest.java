@@ -25,7 +25,7 @@ public class ParseOnceTest {
             ts[i] = new Thread(() -> {
                 try {
                     go.await();
-                    got[k] = Stremio.parseOnce("site/data/netflix-home.json", () -> { parses.incrementAndGet(); Thread.sleep(150); return new JSONObject("{\"top10\":[1,2,3]}"); });
+                    got[k] = Conta.parseOnce("site/data/netflix-home.json", () -> { parses.incrementAndGet(); Thread.sleep(150); return new JSONObject("{\"top10\":[1,2,3]}"); });
                 } catch (Exception e) { throw new RuntimeException(e); }
             });
             ts[i].start();
@@ -37,8 +37,8 @@ public class ParseOnceTest {
 
     @Test public void differentFilesAreIndependent() throws Exception {
         AtomicInteger parses = new AtomicInteger();
-        Stremio.parseOnce("a", () -> { parses.incrementAndGet(); return new JSONObject("{}"); });
-        Stremio.parseOnce("b", () -> { parses.incrementAndGet(); return new JSONObject("{}"); });
+        Conta.parseOnce("a", () -> { parses.incrementAndGet(); return new JSONObject("{}"); });
+        Conta.parseOnce("b", () -> { parses.incrementAndGet(); return new JSONObject("{}"); });
         assertEquals(2, parses.get());
     }
 
@@ -51,7 +51,7 @@ public class ParseOnceTest {
         for (int i = 0; i < n; i++) {
             final int k = i;
             ts[i] = new Thread(() -> {
-                try { go.await(); Stremio.parseOnce("x", () -> { calls.incrementAndGet(); Thread.sleep(100); throw new java.io.IOException("HTTP 503"); }); }
+                try { go.await(); Conta.parseOnce("x", () -> { calls.incrementAndGet(); Thread.sleep(100); throw new java.io.IOException("HTTP 503"); }); }
                 catch (java.io.IOException e) { failed[k] = true; }
                 catch (Exception e) { throw new RuntimeException(e); }
             });
@@ -61,9 +61,9 @@ public class ParseOnceTest {
         for (boolean f : failed) assertTrue("todos recebem o erro", f);
         assertEquals(1, calls.get());
         // a falha não fica guardada: a tentativa seguinte (a nova tentativa automática) corre outra vez
-        JSONObject ok = Stremio.parseOnce("x", () -> new JSONObject("{\"ok\":true}"));
+        JSONObject ok = Conta.parseOnce("x", () -> new JSONObject("{\"ok\":true}"));
         assertTrue(ok.optBoolean("ok"));
-        try { Stremio.parseOnce("y", () -> { throw new java.io.IOException("HTTP 404: x"); }); fail(); }
+        try { Conta.parseOnce("y", () -> { throw new java.io.IOException("HTTP 404: x"); }); fail(); }
         catch (java.io.IOException e) { assertTrue(e.getMessage().startsWith("HTTP 404")); }
     }
 }

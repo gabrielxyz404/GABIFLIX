@@ -34,7 +34,7 @@ public class SourceItemFixturesTest {
     }
 
     private static SourceItem parse(JSONObject s) throws Exception {
-        Stremio.Source src = new Stremio.Source();
+        Conta.Source src = new Conta.Source();
         src.addon = "A"; src.name = s.getString("name"); src.title = s.getString("title"); src.url = "http://x/" + s.getString("id");
         return SourceItem.parse(src);
     }

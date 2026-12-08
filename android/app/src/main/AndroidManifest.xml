@@ -24,7 +24,7 @@
         android:roundIcon="@mipmap/ic_frameplay"
         android:banner="@drawable/banner_frameplay"
         android:label="FramePlay"
-        android:theme="@style/GabiFlix.Theme"
+        android:theme="@style/FramePlay.Theme"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
         android:largeHeap="true">
@@ -50,27 +50,27 @@
             android:banner="@drawable/banner_frameplay"
             android:label="FramePlay"
             android:screenOrientation="landscape"
-            android:theme="@style/GabiFlix.TvLaunch">
+            android:theme="@style/FramePlay.TvLaunch">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".tv.TvCatalogActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" />
-        <activity android:name=".tv.TvDetailActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" />
+        <activity android:name=".tv.TvCatalogActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" />
+        <activity android:name=".tv.TvDetailActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" />
         <!-- trailer do YouTube em ecrã inteiro (WebView com a IFrame Player API); as teclas e o ecrã de rotação ficam com a Activity -->
         <activity android:name=".tv.TvTrailerActivity" android:exported="false" android:screenOrientation="landscape" android:hardwareAccelerated="true"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:theme="@style/GabiFlix.Tv" />
-        <activity android:name=".tv.TvSearchActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" android:windowSoftInputMode="stateVisible|adjustPan" />
-        <activity android:name=".tv.TvLibraryActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" />
-        <activity android:name=".tv.TvLoginActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/GabiFlix.Tv" android:windowSoftInputMode="adjustPan" />
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:theme="@style/FramePlay.Tv" />
+        <activity android:name=".tv.TvSearchActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" android:windowSoftInputMode="stateVisible|adjustPan" />
+        <activity android:name=".tv.TvLibraryActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" />
+        <activity android:name=".tv.TvLoginActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" android:screenOrientation="landscape" android:theme="@style/FramePlay.Tv" android:windowSoftInputMode="adjustPan" />
 
         <activity
             android:name=".PlayerActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
-            android:theme="@style/GabiFlix.Player" />
+            android:theme="@style/FramePlay.Player" />
 
         <!-- captura de áudio da sincronização pelo áudio: processo separado, para uma queda nativa do libVLC nunca fechar o player -->
         <service android:name=".AudioCapService" android:process=":audiocap" android:exported="false" />
