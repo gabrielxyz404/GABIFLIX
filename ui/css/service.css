@@ -503,8 +503,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-hero { max-width: 1680px; }
 html[data-fp-app="mac"] .fp-svcpage .fp-progress { height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28); }
 html[data-fp-app="mac"] .fp-svcpage .fp-progress-fill { background: #fff; }
 
-/* navegador: a barra de cima é fixa e o conteúdo rola só por baixo dela (não passa pelo vidro, como no app atual) */
-html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 77px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
+/* topo transparente: sem faixa opaca na cor do serviço nem recorte; o conteúdo rola por baixo e à volta da cápsula (o mesmo vidro neutro do Início e do Mais Tarde). O degradê do serviço fica só no fundo da página (body::after). */
 
 /* logótipo do serviço no lugar do nome (versão privada) */
 .fp-svcpage .fp-svc-name.has-logo { position: relative; }
@@ -536,8 +535,6 @@ html[data-fp-route="servico"], html[data-fp-route="servico"] body { overflow-x: 
 .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom: calc(0.2rem + 1.2rem); margin-bottom: -1.2rem; }
 html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom: calc(0.6rem + 1rem); margin-bottom: calc(-0.4rem - 1rem); }
 
-/* nada passa por trás da cápsula do topo ao rolar (as abas e os cartazes não aparecem através dela): uma faixa com o mesmo degradê do serviço, por baixo da cápsula (no navegador já existia, com 77 px) */
-html[data-fp-route="servico"]:not([data-fp-app="web"]) body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 84px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
 
 /* ---------- filtro por género (separadores Filmes e Séries): seletor ao lado do título da grelha ---------- */
 .fp-svcpage .fp-grid-head { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; margin: 0 0 0.7rem; }   /* a altura já conta com o seletor: ele entrar depois dos dados não mexe em nada */
