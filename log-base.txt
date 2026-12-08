@@ -1,0 +1,35 @@
+[     4s] sistema: {'sdk': '30', 'abi': 'x86', 'ram_kb': '1512528', 'heap': '192m', 'tamanho': 'Physical size: 1920x1080', 'densidade': 'Physical density: 320', 'cpus': '2'}
+[     5s] candidatos de teclas: [(0, '/dev/input/event1', 'AT Translated Set 2 keyboard'), (1, '/dev/input/event13', 'virtual-search')]
+[     5s] dispositivo de teclas: /dev/input/event1
+[    18s]   sendevent: 'uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid) context=u:r:shell:s0\ncrw-rw---- 1 root input 13,  65 2026-12-08 00:11 /dev/input/event1\nsendeve
+[    21s]   sendevent: 'uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid) context=u:r:shell:s0\ncrw-rw---- 1 root input 13,  77 2026-12-08 00:11 /dev/input/event13\nsendev
+[    24s] nenhum dispositivo entregou teclas: a usar input keyevent (sem repetição)
+[    24s] == arranque frio e quente
+[    27s]   frio 0: 587 ms, Início pronto 591 ms
+[    35s]   quente 0: 190 ms, Início pronto 190 ms
+[    39s]   frio 1: 610 ms, Início pronto 611 ms
+[    47s]   quente 1: 174 ms, Início pronto 174 ms
+[    52s]   frio 2: 592 ms, Início pronto 593 ms
+[    59s]   quente 2: 204 ms, Início pronto 204 ms
+[    62s] == quadros: Início (serviços e Continuar a ver)
+[   117s] {'quadros': 809, 'lentos': 749, 'lentos_pct': 92.58, 'p50': 29.0, 'p90': 46.0, 'p95': 48.0, 'p99': 61.0, 'vsync_perdidos': 69.0, 'entrada_lenta': 371.0, 'thread_ui_lenta': 113.0, 'bitmaps_lentos': 9.0, 'desenho_lento': 384.0, 'prazo_perdido': 385.0}
+[   117s] == quadros: página do serviço (filas com a tecla segurada)
+[   193s] {'quadros': 1041, 'lentos': 1002, 'lentos_pct': 96.25, 'p50': 48.0, 'p90': 73.0, 'p95': 81.0, 'p99': 101.0, 'vsync_perdidos': 463.0, 'entrada_lenta': 151.0, 'thread_ui_lenta': 377.0, 'bitmaps_lentos': 22.0, 'desenho_lento': 855.0, 'prazo_perdido': 855.0}
+[   193s] == tempos: abrir a página de serviço e a ficha
+[   220s]   serviço 0: exibido 162 ms, 1ª imagem do destaque 232
+[   247s]   serviço 1: exibido 165 ms, 1ª imagem do destaque 233
+[   275s]   serviço 2: exibido 238 ms, 1ª imagem do destaque 314
+[   318s]   ficha 0: exibida 147 ms, meta pronta 122 ms
+[   328s]   ficha 1: exibida 149 ms, meta pronta 138 ms
+[   338s]   ficha 2: exibida 105 ms, meta pronta 96 ms
+[   348s]   ficha 3: exibida 96 ms, meta pronta 95 ms
+[   358s]   ficha 4: exibida 131 ms, meta pronta 124 ms
+[   358s] == 50 fichas: memória e fugas
+[   396s] antes: {'pss_kb': 80630, 'java_kb': 10472, 'nativo_kb': 49040, 'graficos_kb': 0, 'views': 249, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   449s]   10 fichas
+[   502s]   20 fichas
+[   555s]   30 fichas
+[   607s]   40 fichas
+[   660s]   50 fichas
+[   670s] depois: {'pss_kb': 164047, 'java_kb': 21536, 'nativo_kb': 114736, 'graficos_kb': 0, 'views': 625, 'viewroots': 4, 'activities': 4, 'contextos': 11, 'assets': 8}
+[   670s] == overdraw

@@ -1,0 +1,226 @@
+{
+ "rotulo": "base",
+ "inicio": {
+  "frio_ms": [
+   587,
+   610,
+   592
+  ],
+  "frio_mediana": 592,
+  "frio_pronto_ms": [
+   591,
+   611,
+   593
+  ],
+  "frio_pronto_mediana": 593,
+  "quente_ms": [
+   190,
+   174,
+   204
+  ],
+  "quente_mediana": 190,
+  "quente_pronto_ms": [
+   190,
+   174,
+   204
+  ],
+  "quente_pronto_mediana": 190
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 809,
+   "lentos": 749,
+   "lentos_pct": 92.58,
+   "p50": 29.0,
+   "p90": 46.0,
+   "p95": 48.0,
+   "p99": 61.0,
+   "vsync_perdidos": 69.0,
+   "entrada_lenta": 371.0,
+   "thread_ui_lenta": 113.0,
+   "bitmaps_lentos": 9.0,
+   "desenho_lento": 384.0,
+   "prazo_perdido": 385.0
+  },
+  "servico": {
+   "quadros": 1041,
+   "lentos": 1002,
+   "lentos_pct": 96.25,
+   "p50": 48.0,
+   "p90": 73.0,
+   "p95": 81.0,
+   "p99": 101.0,
+   "vsync_perdidos": 463.0,
+   "entrada_lenta": 151.0,
+   "thread_ui_lenta": 377.0,
+   "bitmaps_lentos": 22.0,
+   "desenho_lento": 855.0,
+   "prazo_perdido": 855.0
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [
+   162,
+   165,
+   238
+  ],
+  "servico_exibido_mediana": 165,
+  "servico_imagem_ms": [
+   232,
+   233,
+   314
+  ],
+  "servico_imagem_mediana": 233,
+  "ficha_exibida_ms": [
+   147,
+   149,
+   105,
+   96,
+   131
+  ],
+  "ficha_exibida_mediana": 131,
+  "ficha_meta_ms": [
+   122,
+   138,
+   96,
+   95,
+   124
+  ],
+  "ficha_meta_mediana": 122
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 80630,
+   "java_kb": 10472,
+   "nativo_kb": 49040,
+   "graficos_kb": 0,
+   "views": 249,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 164047,
+   "java_kb": 21536,
+   "nativo_kb": 114736,
+   "graficos_kb": 0,
+   "views": 625,
+   "viewroots": 4,
+   "activities": 4,
+   "contextos": 11,
+   "assets": 8
+  },
+  "fichas": 50
+ },
+ "rede": {
+  "pedidos": 50,
+  "distintos": 34,
+  "repetidos": 16,
+  "mais_repetidos": [
+   [
+    "v3-cinemeta.strem.io/catalog/series/top/genre=Drama.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/59.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt37433759.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt5622316.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/66.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt12324366.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/61.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt36475261.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/75.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt39395275.json",
+    2
+   ],
+   [
+    "gabrielxyz404.github.io/GABIFLIX/data/desc/54.json",
+    2
+   ],
+   [
+    "v3-cinemeta.strem.io/meta/series/tt39443954.json",
+    2
+   ]
+  ]
+ },
+ "strict": {
+  "violacoes": 0,
+  "tipos": {},
+  "onde": {},
+  "fugas_activity": [],
+  "amostra": []
+ },
+ "imagens": {
+  "backdrop": {
+   "n": 50,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "episodio": {
+   "n": 117,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "poster": {
+   "n": 129,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  },
+  "spot": {
+   "n": 50,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  }
+ },
+ "overdraw": {},
+ "dpad": {},
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ },
+ "teclas": "input keyevent"
+}
