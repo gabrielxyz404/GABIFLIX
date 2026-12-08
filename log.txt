@@ -1,0 +1,69 @@
+OK    [webkit mac1440] E1 a 93 %: a conta passa ao E2 (1 ms) e o E1 fica visto {'lastWatched': '2026-12-08T00:22:48.279Z', 'timeWatched': 2511000, 'timeOffset': 1, 'overallTimeWatched': 2511000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 0, 'video_id': 'tt0944947:1:2', 'watched': 'tt094494
+OK    [webkit mac1440] cartão: «T1 E2» com o nome e «Próximo episódio», sem barra {'name': 'Série de Teste', 'sub': 'T1 E2 · Episódio 1x2 título', 'badge': 'Próximo episódio', 'bar': False, 'w': '3%'}
+OK    [webkit mac1440] clique: o player abre (sem passar pela ficha) ('#/', 1)
+OK    [webkit mac1440] clique: episódio 2 (T1 E2) tt0944947:1:2
+OK    [webkit mac1440] clique: a partir do 0 0
+OK    [webkit mac1440] clique: com a mesma fonte (mesmo addon, qualidade e grupo) ('https://cdn.test/a-1080.mkv', '{"bases":[{"n":"Torrentio","b":"https://mock-streams.test"},{"n":"TorrentsDB","b')
+OK    [webkit mac1440] fluxo: 0 erros na consola []
+OK    [webkit mac1440] a meio: «T1 E2 · nome» e barra a 33 %, sem «Próximo episódio» {'name': 'Série de Teste', 'sub': 'T1 E2 · Episódio 1x2 título', 'badge': '', 'bar': True, 'w': '33%'}
+OK    [webkit mac1440] a meio: abre o E2 no minuto 15 com a fonte guardada ['https://cdn.test/a-1080.mkv', '[]', 'series', 'tt0944947:1:2', '900000']
+OK    [webkit mac1440] sem fonte igual: abre a janela de fontes do T1 E2 (não toca) ('#/detail/series/tt0944947/tt0944947%3A1%3A2', 0)
+OK    [webkit mac1440] último episódio acabado: a série sai do Continuar a ver {'lastWatched': '2026-12-08T00:23:17.149Z', 'timeWatched': 2700000, 'timeOffset': 0, 'overallTimeWatched': 2700000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 2700000, 'video_id': 'tt0944947:2:3', 'watched': 'tt
+OK    [webkit mac1440] último episódio acabado: a série sai também do Mais Tarde (removed) {'lastWatched': '2026-12-08T00:23:17.149Z', 'timeWatched': 2700000, 'timeOffset': 0, 'overallTimeWatched': 2700000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 2700000, 'video_id': 'tt0944947:2:3', 'watched': 'tt
+OK    [webkit mac1440] outra app: E1 acabado a 93 %, sem passar ao seguinte -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit mac1440] outra app: a conta é posta em dia (E2, E1 visto) {'lastWatched': '2026-11-27T10:00:00.000Z', 'timeWatched': 2511000, 'timeOffset': 1, 'overallTimeWatched': 2511000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 0, 'video_id': 'tt0944947:1:2', 'watched': 'tt094494
+OK    [webkit mac1440] outra app: sem video_id -> abre 1:1 ('#/detail/series/tt0944947/tt0944947%3A1%3A1', [])
+OK    [webkit mac1440] outra app: sem video_id, E1 visto -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit mac1440] outra app: video_id já visto e sem tempo (E1 visto) -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit mac1440] outra app: video_id do seguinte com 1 ms -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit mac1440] outra app: E1 preso nos últimos 2 min de 22 -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit mac1440] sem lista ao guardar: acaba o E1 e o cartão mostra o E2 ({'name': 'Série de Teste', 'sub': 'T1 E2 · Episódio 1x2 título', 'badge': 'Próximo episódio', 'bar': False, 'w': '3%'}, 'tt0944947:1:2')
+OK    [webkit mac1440] filme a meio: barra e «faltam 80 min» {'name': 'Interstellar', 'sub': 'faltam 80 min', 'badge': '', 'bar': True, 'w': '33%'}
+OK    [webkit mac1440] filme preso a 95 %: não aparece 
+OK    [webkit mac1440] filme com 7 min por ver (90 min, 92,2 %): não aparece 
+OK    [webkit mac1440] filme com o genérico de 12 min a correr (91 %): ainda aparece (só o player sabe) 
+OK    [webkit mac1440] filmes presos ficam vistos na conta, sem tempo ({'lastWatched': '2026-11-28T10:00:00.000Z', 'timeWatched': 6840000, 'timeOffset': 0, 'overallTimeWatched': 6840000, 'timesWatched': 1, 'flaggedWatched': 1, 'duration': 7200000, 'video_id': 'tt0000301', 'watched': None, 
+OK    [webkit mac1440] filmes presos saem também do Mais Tarde (removed na conta) (True, True)
+OK    [webkit mac1440] filme fechado a meio do genérico (ended): sai e fica visto {'lastWatched': '2026-12-08T00:24:04.967Z', 'timeWatched': 7200000, 'timeOffset': 0, 'overallTimeWatched': 7200000, 'timesWatched': 1, 'flaggedWatched': 1, 'duration': 7200000, 'video_id': 'tt0000303', 'watched': None, '
+OK    [webkit mac1440] filme acabado pelo genérico: sai do Mais Tarde, o visto fica 
+OK    [webkit mac1440] filmes: 0 erros na consola []
+OK    [webkit mac1440] ficha «Continuar»: toca na mesma fonte, no minuto 10, sem janela ['https://cdn.test/a-1080.mkv', '[]', 'movie', 'tt0816692', '600000']
+OK    [webkit mac1440] ficha «Continuar»: há «Outra fonte» para escolher outra 1
+OK    [webkit mac1440] ficha «Continuar» com link expirado: re-resolve a mesma fonte (link novo) no minuto 10, sem janela ['https://cdn.test/a-1080.mkv', '[]', 'movie', 'tt0816692', '600000']
+OK    [webkit mac1440] ficha «Continuar» sem fonte igual: abre a janela de fontes (não toca) (0, 2)
+OK    [webkit mac1440] ficha «Continuar»: 0 erros na consola []
+OK    [webkit phone412] E1 a 93 %: a conta passa ao E2 (1 ms) e o E1 fica visto {'lastWatched': '2026-12-08T00:24:39.507Z', 'timeWatched': 2511000, 'timeOffset': 1, 'overallTimeWatched': 2511000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 0, 'video_id': 'tt0944947:1:2', 'watched': 'tt094494
+OK    [webkit phone412] cartão: «T1 E2» com o nome e «Próximo episódio», sem barra {'name': 'Série de Teste', 'sub': 'T1 E2 · Episódio 1x2 título', 'badge': 'Próximo episódio', 'bar': False, 'w': '3%'}
+OK    [webkit phone412] clique: o player abre (sem passar pela ficha) ('#/', 1)
+OK    [webkit phone412] clique: episódio 2 (T1 E2) tt0944947:1:2
+OK    [webkit phone412] clique: a partir do 0 0
+OK    [webkit phone412] clique: com a mesma fonte (mesmo addon, qualidade e grupo) ('https://cdn.test/a-1080.mkv', '{"bases":[{"n":"Torrentio","b":"https://mock-streams.test"},{"n":"TorrentsDB","b')
+OK    [webkit phone412] fluxo: 0 erros na consola []
+OK    [webkit phone412] a meio: «T1 E2 · nome» e barra a 33 %, sem «Próximo episódio» {'name': 'Série de Teste', 'sub': 'T1 E2 · Episódio 1x2 título', 'badge': '', 'bar': True, 'w': '33%'}
+OK    [webkit phone412] a meio: abre o E2 no minuto 15 com a fonte guardada ['https://cdn.test/a-1080.mkv', '[]', 'series', 'tt0944947:1:2', '900000']
+OK    [webkit phone412] sem fonte igual: abre a janela de fontes do T1 E2 (não toca) ('#/detail/series/tt0944947/tt0944947%3A1%3A2', 0)
+OK    [webkit phone412] último episódio acabado: a série sai do Continuar a ver {'lastWatched': '2026-12-08T00:25:05.464Z', 'timeWatched': 2700000, 'timeOffset': 0, 'overallTimeWatched': 2700000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 2700000, 'video_id': 'tt0944947:2:3', 'watched': 'tt
+OK    [webkit phone412] último episódio acabado: a série sai também do Mais Tarde (removed) {'lastWatched': '2026-12-08T00:25:05.464Z', 'timeWatched': 2700000, 'timeOffset': 0, 'overallTimeWatched': 2700000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 2700000, 'video_id': 'tt0944947:2:3', 'watched': 'tt
+OK    [webkit phone412] outra app: E1 acabado a 93 %, sem passar ao seguinte -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit phone412] outra app: a conta é posta em dia (E2, E1 visto) {'lastWatched': '2026-11-27T10:00:00.000Z', 'timeWatched': 2511000, 'timeOffset': 1, 'overallTimeWatched': 2511000, 'timesWatched': 1, 'flaggedWatched': 0, 'duration': 0, 'video_id': 'tt0944947:1:2', 'watched': 'tt094494
+OK    [webkit phone412] outra app: sem video_id -> abre 1:1 ('#/detail/series/tt0944947/tt0944947%3A1%3A1', [])
+OK    [webkit phone412] outra app: sem video_id, E1 visto -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit phone412] outra app: video_id já visto e sem tempo (E1 visto) -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit phone412] outra app: video_id do seguinte com 1 ms -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit phone412] outra app: E1 preso nos últimos 2 min de 22 -> abre 1:2 ('#/detail/series/tt0944947/tt0944947%3A1%3A2', [])
+OK    [webkit phone412] sem lista ao guardar: acaba o E1 e o cartão mostra o E2 ({'name': 'Série de Teste', 'sub': 'T1 E2 · Episódio 1x2 título', 'badge': 'Próximo episódio', 'bar': False, 'w': '3%'}, 'tt0944947:1:2')
+OK    [webkit phone412] filme a meio: barra e «faltam 80 min» {'name': 'Interstellar', 'sub': 'faltam 80 min', 'badge': '', 'bar': True, 'w': '33%'}
+OK    [webkit phone412] filme preso a 95 %: não aparece 
+OK    [webkit phone412] filme com 7 min por ver (90 min, 92,2 %): não aparece 
+OK    [webkit phone412] filme com o genérico de 12 min a correr (91 %): ainda aparece (só o player sabe) 
+OK    [webkit phone412] filmes presos ficam vistos na conta, sem tempo ({'lastWatched': '2026-11-28T10:00:00.000Z', 'timeWatched': 6840000, 'timeOffset': 0, 'overallTimeWatched': 6840000, 'timesWatched': 1, 'flaggedWatched': 1, 'duration': 7200000, 'video_id': 'tt0000301', 'watched': None, 
+OK    [webkit phone412] filmes presos saem também do Mais Tarde (removed na conta) (True, True)
+OK    [webkit phone412] filme fechado a meio do genérico (ended): sai e fica visto {'lastWatched': '2026-12-08T00:25:53.000Z', 'timeWatched': 7200000, 'timeOffset': 0, 'overallTimeWatched': 7200000, 'timesWatched': 1, 'flaggedWatched': 1, 'duration': 7200000, 'video_id': 'tt0000303', 'watched': None, '
+OK    [webkit phone412] filme acabado pelo genérico: sai do Mais Tarde, o visto fica 
+OK    [webkit phone412] filmes: 0 erros na consola []
+OK    [webkit phone412] ficha «Continuar»: toca na mesma fonte, no minuto 10, sem janela ['https://cdn.test/a-1080.mkv', '[]', 'movie', 'tt0816692', '600000']
+OK    [webkit phone412] ficha «Continuar»: há «Outra fonte» para escolher outra 1
+OK    [webkit phone412] ficha «Continuar» com link expirado: re-resolve a mesma fonte (link novo) no minuto 10, sem janela ['https://cdn.test/a-1080.mkv', '[]', 'movie', 'tt0816692', '600000']
+OK    [webkit phone412] ficha «Continuar» sem fonte igual: abre a janela de fontes (não toca) (0, 2)
+OK    [webkit phone412] ficha «Continuar»: 0 erros na consola []
+68/68 OK
