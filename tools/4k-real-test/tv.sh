@@ -71,10 +71,13 @@ say "HDR dito: $(glog | grep 'vista:' | sed 's/.*vista:/vista:/' | tr '\n' '|' |
 say "HDR dito: $(vstats)"; guarda hdr; snap hdr-tocando 0.5; say "HDR dito: preto=$(python3 $IMG preto $(png hdr-tocando))"
 
 # ------------- caso 4: Preencher com SurfaceView (4K) -------------
-joga uhd.mp4 --es gfOvScript "'tela:1@16000'"; espera_vista; sleep 10; snap preencher-antes 0.3; sleep 12
-say "Preencher: $(glog | grep 'zoom Preencher' | tail -2 | sed 's/.*zoom Preencher/zoom Preencher/' | cut -c1-260 | tr '\n' '|')"
-guarda preencher; snap preencher-depois 0.4
-say "Preencher: diferença do ecrã inteiro antes/depois=$(python3 $IMG dif $(png preencher-antes) $(png preencher-depois) tudo) preto=$(python3 $IMG preto $(png preencher-depois)) legenda=$(legenda) $(vstats)"
+joga uhd.mp4 --es gfOvScript "'tela:1@16000'"; espera_vista
+for t in 1 2 3 4 5 6 7 8 9 10 11; do sleep 3; snap preencher-t$t 0.2; say "Preencher t=$t: preto=$(python3 $IMG preto $(png preencher-t$t)) $(glog | grep -c 'zoom Preencher: vista') zooms"; done
+glog | cut -c1-260 > "$OUT/log-$L-preencher-completo.txt"
+say "Preencher: $(glog | grep -E 'zoom Preencher|tela: modo|barras' | tail -4 | sed 's/.*GabiFlixPlayer: //' | cut -c1-200 | tr '\n' '|')"
+guarda preencher
+say "Preencher: diferença do ecrã inteiro t1/t11=$(python3 $IMG dif $(png preencher-t1) $(png preencher-t11) tudo) legenda=$(legenda) $(vstats)"
+cp $(png preencher-t1) $(png preencher-antes); cp $(png preencher-t11) $(png preencher-depois)
 
 # ------------- caso 5: falha simulada (nenhum quadro / erro do libVLC) -> TextureView no mesmo ponto -------------
 for sim in frames erro; do
