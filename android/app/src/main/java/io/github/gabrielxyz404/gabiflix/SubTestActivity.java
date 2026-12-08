@@ -96,7 +96,20 @@ public class SubTestActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             try { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); } catch (Throwable ignored) {}
         }
+        restoreFinished();
         if (hooks && mockBase != null && "1".equals(getIntent().getStringExtra("gfAutoStart")) && !SubTestService.running) startRun();
+    }
+
+    /**
+     * O processo pode ter morrido depois do fim do teste (atualização da app, o Android a matar a app, abrir pela notificação "concluído"):
+     * o estado em memória perde-se mas o terminado continua gravado no disco. Ao abrir o ecrã sem teste em memória, repõe-se esse estado
+     * para mostrar os resultados (e o botão "Descarregar resultados"). Só lê: nunca apaga nem reescreve o ficheiro; só "Começar" o substitui.
+     * "Novo teste" põe current a null e como isto só corre ao criar o ecrã, não volta a carregar o terminado nessa sessão.
+     */
+    private void restoreFinished() {
+        if (SubTestService.running || SubTestService.current != null) return;
+        SubTestEngine.State saved = SubTestService.load(this);
+        if (saved != null && saved.finished && !saved.rows.isEmpty()) SubTestService.current = saved;
     }
 
     private int customSample = -1;
@@ -181,6 +194,7 @@ public class SubTestActivity extends Activity {
     private void build(int k) {
         root.removeAllViews();
         status = null;
+        savedBox = null; dlButton = null; mainBox = null; mainBtn = null;
         root.addView(text("Teste de legendas", 26, true));
         if (k == 0) buildSetup(); else if (k == 1) buildRunning(); else buildResults();
         scroll.scrollTo(0, 0);
@@ -233,6 +247,7 @@ public class SubTestActivity extends Activity {
             root.addView(pd);
             root.addView(savedBox);
         }
+        addPrevious();
         clampSample();
         final Button bm = button("", null), bn = button("", null), bl = button("", null), bs = button("", null);
         final TextView est = text("", 14, false), warn = text("", 14, false), saver = text("", 14, false);
@@ -350,12 +365,31 @@ public class SubTestActivity extends Activity {
         root.addView(savedBox);
         if (!tv) root.addView(button("Partilhar resultados", v -> share()));
         else root.addView(text("(Também ficam guardados na app: ficheiro resultados.json.)", 12, false));
+        addPrevious();
         root.addView(button("Novo teste", v -> { SubTestService.current = null; shownKey = -1; refresh(); }));
         root.addView(button("Fechar", v -> finish()));
         dl.requestFocus();   // TV: o comando começa no botão novo
     }
 
+    /** se há um teste anterior guardado (substituído por um novo ou protegido de um cancelamento): botão para o descarregar, com a sua própria mensagem */
+    private void addPrevious() {
+        final SubTestEngine.State prev = SubTestService.loadPrevious(this);
+        if (prev == null) return;
+        long when = prev.finishedAt > 0 ? prev.finishedAt : prev.startedAt;
+        String date = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", new java.util.Locale("pt", "PT")).format(new java.util.Date(when));
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final Button b = button("Descarregar o teste anterior (" + prev.rows.size() + " títulos, " + date + ")", null);
+        if (mainBox == null) { mainBox = savedBox; mainBtn = dlButton; }
+        b.setOnClickListener(v -> { savedBox = box; dlButton = b; downloadAt(prev, when > 0 ? when : System.currentTimeMillis()); });
+        root.addView(b);
+        root.addView(box);
+    }
+
     private SubTestEngine.State pendingDownload;
+    private long pendingAt;
+    private LinearLayout mainBox;
+    private Button mainBtn;
     private LinearLayout savedBox;
     private Button dlButton;
     private static final int REQ_STORAGE = 2;
@@ -364,21 +398,26 @@ public class SubTestActivity extends Activity {
     private String jsonText(SubTestEngine.State s) { return SubTestReport.scrub(SubTestReport.json(s), authKey); }
     private String txtText(SubTestEngine.State s) { return SubTestReport.scrub(SubTestReport.txt(s), authKey); }
 
-    private void download(final SubTestEngine.State s) {
+    private void download(final SubTestEngine.State s) {   // os botões principais: mensagem na caixa principal (o botão do anterior tem a sua)
+        if (mainBox != null) { savedBox = mainBox; dlButton = mainBtn; }
+        downloadAt(s, System.currentTimeMillis());
+    }
+
+    private void downloadAt(final SubTestEngine.State s, final long at) {
         if (savedBox == null) return;
         if (s == null || s.rows.isEmpty()) {
             savedBox.removeAllViews();
             savedBox.addView(text("Ainda não há resultados para guardar: o primeiro título ainda não acabou.", 14, false));
             return;
         }
-        pendingDownload = s;
+        pendingDownload = s; pendingAt = at;
         if (SubTestDownload.needsLegacyPermission(this)) {   // só Android 9 ou anterior
             try { requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE); } catch (Throwable ignored) {}
             return;
         }
         savedBox.removeAllViews();
         try {
-            final SubTestDownload.Saved sv = SubTestDownload.save(this, System.currentTimeMillis(), jsonText(s), txtText(s));
+            final SubTestDownload.Saved sv = SubTestDownload.save(this, at, jsonText(s), txtText(s));
             savedBox.addView(text("Guardado em Transferências: " + sv.txtName + "\nGuardado em Transferências: " + sv.jsonName, 14, false));
             if (!tv) savedBox.addView(button("Abrir", v -> openTxt(sv)));
         } catch (Throwable t) {
@@ -397,7 +436,7 @@ public class SubTestActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
-        if (code == REQ_STORAGE && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) download(pendingDownload);
+        if (code == REQ_STORAGE && res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) downloadAt(pendingDownload, pendingAt);
         else if (code == REQ_STORAGE && savedBox != null) { savedBox.removeAllViews(); savedBox.addView(text("Sem autorização para guardar em Transferências.", 14, false)); }
     }
 

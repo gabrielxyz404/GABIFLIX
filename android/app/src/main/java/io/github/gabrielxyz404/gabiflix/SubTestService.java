@@ -60,6 +60,27 @@ public class SubTestService extends Service {
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(stateFile(c)))) { return (SubTestEngine.State) in.readObject(); } catch (Throwable t) { return null; }
     }
 
+    /** o último teste TERMINADO e não cancelado (com linhas) fica guardado em subtest/anterior/ quando se começa outro: um "Começar" por engano, ou um teste cancelado, não o apaga */
+    static File prevDir(Context c) { return new File(dir(c), "anterior"); }
+
+    static SubTestEngine.State loadPrevious(Context c) {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(new File(prevDir(c), "estado.bin")))) {
+            SubTestEngine.State s = (SubTestEngine.State) in.readObject();
+            return s != null && s.finished && !s.rows.isEmpty() ? s : null;
+        } catch (Throwable t) { return null; }
+    }
+
+    private static void keepPrevious(Context c) {
+        try {
+            SubTestEngine.State old = load(c);
+            if (old == null || !old.finished || old.cancelled || old.rows.isEmpty()) return;   // um cancelado não substitui o anterior
+            File d = prevDir(c); d.mkdirs();
+            java.nio.file.CopyOption rep = java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+            for (File f : new File[]{jsonFile(c), txtFile(c)}) if (f.exists()) Files.copy(f.toPath(), new File(d, f.getName()).toPath(), rep);
+            Files.copy(stateFile(c).toPath(), new File(d, "estado.bin").toPath(), rep);   // o estado por último: é ele que marca o anterior como válido
+        } catch (Throwable ignored) {}
+    }
+
     /** cópia profunda do estado no último título acabado (feita na thread do teste, por isso consistente): é o que o botão "Descarregar resultados" usa enquanto o teste corre */
     private static volatile byte[] snapBytes;
 
@@ -87,6 +108,7 @@ public class SubTestService extends Service {
         c.getSharedPreferences("subtest", Context.MODE_PRIVATE).edit().putString("auth", authKey == null ? "" : authKey).apply();
         SubTestEngine.State s = SubTestEngine.fresh(cfg);
         cancelAsked = false;
+        keepPrevious(c);
         save(c, s);
         current = s;
         Intent i = new Intent(c, SubTestService.class).setAction(ACTION_START);
