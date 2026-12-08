@@ -75,6 +75,8 @@ def run(b, vname, prof, w, h):
             ok(pg.get_attribute(".fp-genre-btn", "aria-expanded") == "true", where + ": aria-expanded aberto")
             noscroll(pg, where + " (aberto)")
             if phone:
+                try: pg.wait_for_function("(()=>{const p=document.querySelector('.fp-genre-pop').getBoundingClientRect();return Math.abs(p.bottom-innerHeight)<2})()", timeout=4000)   # a folha sobe em 0,26 s (mais devagar no WebKit frio)
+                except Exception: pass
                 r = pg.evaluate("(()=>{const p=document.querySelector('.fp-genre-pop').getBoundingClientRect();return {b:p.bottom,l:p.left,r:p.right,h:innerHeight,w:innerWidth}})()")
                 ok(abs(r["b"] - r["h"]) < 2 and r["l"] <= 1 and r["r"] >= r["w"] - 1, where + f": folha no fundo {r}")
                 ok(pg.locator(".fp-genre-scrim").count() == 1, where + ": cortina")
