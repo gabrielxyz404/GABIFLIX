@@ -221,7 +221,7 @@
         btn.type = 'button'; btn.setAttribute('data-fp', 'genre-btn'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
         btn.appendChild(lbl); btn.appendChild(FP.svg('M6 9l6 6 6-6', 14, false, 2.4));
         wrap.appendChild(btn); head.appendChild(wrap);
-        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i]; };
+        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i] || 'Género'; };
 
         function apply(i) {
             sel = i;

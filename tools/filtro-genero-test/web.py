@@ -126,7 +126,7 @@ def run(b, vname, prof, w, h):
     else: pg.mouse.click(w - 60, 400)
     pg.wait_for_timeout(350); ok(pg.locator(".fp-genre-pop").count() == 0 and "servico" in pg.url, f"{tag}: toque fora fecha sem abrir nada")
     # vazio: um género que o serviço não tem (índice sem títulos) mostra a mensagem
-    absent = next(i for i in range(18) if i not in {g for m in exp for g in m.get("g", [])})
+    absent = next((i for i in range(19) if i not in {g for m in exp for g in m.get("g", [])}), 19)   # com dados reais há todos os géneros: um número que não existe serve igual
     pg.evaluate("i=>document.querySelector('.fp-grid-head').dispatchEvent(new CustomEvent('fp-genre',{detail:i}))", absent); pg.wait_for_timeout(300)
     ok(pg.locator(".fp-row-msg").count() == 1 and "Nenhum título" in pg.inner_text(".fp-row-msg") and len(ids_in_grid(pg)) == 0, f"{tag}: grelha vazia com mensagem")
     pg.screenshot(path=f"{OUT}/{ENGINE}-{vname}-vazio.png"); noscroll(pg, f"{tag} (vazio)")
