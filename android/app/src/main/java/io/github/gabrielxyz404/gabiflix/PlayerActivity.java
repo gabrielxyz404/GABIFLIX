@@ -1177,6 +1177,7 @@ public class PlayerActivity extends Activity {
                     restoreAudio = player.getAudioTrack();
                     restoreSpu = player.getSpuTrack();
                     restoreSpuPos = restoreSpu != -1 && isDownloaded(restoreSpu) ? downloadedPos(restoreSpu) : -1;
+                    if (restoreSpu == -1) restoreSpu = NO_TRACK;   // nenhuma legenda escolhida ainda (as faixas podem não ter carregado): não a desliga ao repor
                     swapCaptured = true;
                 } catch (Throwable th) { glog("vista: não leu as faixas: " + th); }
             }
