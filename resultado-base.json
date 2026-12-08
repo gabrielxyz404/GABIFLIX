@@ -1,0 +1,400 @@
+{
+ "rotulo": "base",
+ "inicio": {
+  "frio_ms": [
+   1548,
+   1590
+  ],
+  "frio_mediana": 1569.0,
+  "frio_pronto_ms": [
+   1564,
+   1591
+  ],
+  "frio_pronto_mediana": 1577.5,
+  "quente_ms": [
+   1530,
+   315
+  ],
+  "quente_mediana": 922.5,
+  "quente_pronto_ms": [
+   1583,
+   327
+  ],
+  "quente_pronto_mediana": 955.0
+ },
+ "quadros": {
+  "inicio": {
+   "quadros": 164,
+   "lentos": 164,
+   "lentos_pct": 100.0,
+   "p50": 69.0,
+   "p90": 105.0,
+   "p95": 113.0,
+   "p99": 250.0,
+   "vsync_perdidos": 80.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 49.0,
+   "bitmaps_lentos": 2.0,
+   "desenho_lento": 164.0,
+   "prazo_perdido": 164.0
+  },
+  "servico": {
+   "quadros": 364,
+   "lentos": 362,
+   "lentos_pct": 99.45,
+   "p50": 89.0,
+   "p90": 133.0,
+   "p95": 150.0,
+   "p99": 200.0,
+   "vsync_perdidos": 224.0,
+   "entrada_lenta": 10.0,
+   "thread_ui_lenta": 143.0,
+   "bitmaps_lentos": 13.0,
+   "desenho_lento": 354.0,
+   "prazo_perdido": 354.0
+  },
+  "troca_titulo": {
+   "quadros": 77,
+   "lentos": 77,
+   "lentos_pct": 100.0,
+   "p50": 77.0,
+   "p90": 121.0,
+   "p95": 133.0,
+   "p99": 150.0,
+   "vsync_perdidos": 48.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 28.0,
+   "bitmaps_lentos": 0.0,
+   "desenho_lento": 77.0,
+   "prazo_perdido": 77.0,
+   "trocas": 6
+  },
+  "ficha_descer": {
+   "quadros": 24,
+   "lentos": 1,
+   "lentos_pct": 4.17,
+   "p50": 7.0,
+   "p90": 10.0,
+   "p95": 10.0,
+   "p99": 97.0,
+   "vsync_perdidos": 0.0,
+   "entrada_lenta": 0.0,
+   "thread_ui_lenta": 0.0,
+   "bitmaps_lentos": 0.0,
+   "desenho_lento": 1.0,
+   "prazo_perdido": 1.0,
+   "descidas": 6,
+   "registos_desceu": 0,
+   "registos_subiu": 0
+  }
+ },
+ "abrir": {
+  "servico_exibido_ms": [
+   289,
+   273
+  ],
+  "servico_exibido_mediana": 281.0,
+  "servico_imagem_ms": [
+   434,
+   397
+  ],
+  "servico_imagem_mediana": 415.5,
+  "ficha_exibida_ms": [
+   339,
+   212,
+   190
+  ],
+  "ficha_exibida_mediana": 212,
+  "ficha_meta_ms": [
+   210,
+   233,
+   169
+  ],
+  "ficha_meta_mediana": 210
+ },
+ "memoria": {
+  "antes": {
+   "pss_kb": 87632,
+   "java_kb": 15368,
+   "nativo_kb": 50288,
+   "graficos_kb": 0,
+   "views": 270,
+   "viewroots": 2,
+   "activities": 2,
+   "contextos": 7,
+   "assets": 8
+  },
+  "depois": {
+   "pss_kb": 117826,
+   "java_kb": 12708,
+   "nativo_kb": 84340,
+   "graficos_kb": 0,
+   "views": 475,
+   "viewroots": 4,
+   "activities": 4,
+   "contextos": 11,
+   "assets": 8
+  },
+  "fichas": 12
+ },
+ "rede": {
+  "pedidos": 22,
+  "distintos": 22,
+  "repetidos": 0,
+  "mais_repetidos": []
+ },
+ "strict": {
+  "violacoes": 60,
+  "tipos": {
+   "android.os.strictmode.DiskReadViolation": 60
+  },
+  "onde": {
+   "tv.TvBase.onResume": 60
+  },
+  "fugas_activity": [],
+  "amostra": [
+   "StrictMode policy violation; ~duration=9 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=9 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=8 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=8 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=8 ms: android.os.strictmode.DiskReadViolation",
+   "StrictMode policy violation; ~duration=30 ms: android.os.strictmode.DiskReadViolation"
+  ]
+ },
+ "imagens": {
+  "poster": {
+   "n": 5,
+   "razao_media": 1.0,
+   "razao_max": 1.0,
+   "configs": [
+    "RGB_565"
+   ]
+  }
+ },
+ "overdraw": {
+  "inicio": {
+   "azul_1x": 29.39,
+   "verde_2x": 9.0,
+   "rosa_3x": 0.12,
+   "vermelho_4x": 53.55
+  },
+  "servico": {
+   "azul_1x": 9.39,
+   "verde_2x": 14.4,
+   "rosa_3x": 1.69,
+   "vermelho_4x": 74.27
+  },
+  "ficha": {
+   "azul_1x": 0.0,
+   "verde_2x": 47.09,
+   "rosa_3x": 0.0,
+   "vermelho_4x": 5.4
+  }
+ },
+ "dpad": {
+  "inicio": {
+   "servicos_direita": {
+    "eventos": 0,
+    "pos": [],
+    "n": null
+   },
+   "servicos_foco_depois_de_esquerda": {
+    "texto": "Prime Video",
+    "bounds": "[463,596][669,798]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "continuar_entrada": {
+    "eventos": 1,
+    "n": 3,
+    "foco": "Richie Rich  Richie Rich"
+   },
+   "continuar_direita": {
+    "pos": [
+     1,
+     2
+    ],
+    "n": 3
+   },
+   "continuar_segurado": {
+    "eventos": 2,
+    "pos_final": 0
+   },
+   "voltou_aos_servicos": "Prime Video",
+   "botoes_do_topo": "Perfil"
+  },
+  "netflix_inicio": [
+   {
+    "fila": 0,
+    "n": 3,
+    "toques": 7,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 3,
+    "eventos_toques": 7,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 1,
+    "eventos_volta": 1,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "Richie Rich  Richie Rich"
+   },
+   {
+    "fila": 1,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1 Amor Possível"
+   },
+   {
+    "fila": 2,
+    "n": 10,
+    "toques": 14,
+    "alcancou_o_fim": true,
+    "saltos": 0,
+    "visitados": 10,
+    "eventos_toques": 14,
+    "eventos_segurada": 6,
+    "segurada_pos_final": 0,
+    "eventos_volta": 0,
+    "foco_noutra_fila": 0,
+    "foco_perdido": false,
+    "titulo_fim": "1 O Corpo"
+   }
+  ],
+  "grade": {
+   "foco_ao_entrar": {
+    "texto": "Homem-Aranha: Um Novo Dia",
+    "bounds": "[312,566][540,910]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "eventos_entrada": 1,
+   "direita_9": {
+    "eventos": 5,
+    "pos": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "descer_segurado": {
+    "eventos": 5,
+    "pos_final": 41,
+    "n": 2000,
+    "fora": 0
+   },
+   "descer_ate_ao_fim": {
+    "eventos": 9,
+    "pos_final": 104,
+    "n": 2000
+   },
+   "foco_fim": {
+    "texto": "Homem-Aranha: Através do Aranhaverso",
+    "bounds": "[1620,689][1848,1033]",
+    "classe": "android.widget.FrameLayout"
+   },
+   "descer_para_linha_curta": {
+    "antes": 97,
+    "depois": 104,
+    "n": 2000
+   },
+   "subir_segurado": {
+    "eventos": 7,
+    "pos_final": 55
+   },
+   "foco_depois_de_subir": {
+    "texto": "Era Uma Vez em… Hollywood",
+    "bounds": "[1620,553][1848,896]",
+    "classe": "android.widget.FrameLayout"
+   }
+  },
+  "pesquisa": {
+   "foco_ao_descer": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   },
+   "eventos_entrada": 0,
+   "descer_segurado": {
+    "eventos": 0,
+    "pos_final": null,
+    "n": null
+   },
+   "depois_direita_e_baixo": {
+    "pos": [],
+    "n": null
+   },
+   "subir_segurado": {
+    "eventos": 0,
+    "pos_final": null
+   },
+   "foco_no_fim": {
+    "texto": "the the",
+    "bounds": "[56,36][1864,138]",
+    "classe": "android.widget.EditText"
+   }
+  },
+  "ficha": {
+   "botoes": [
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "☰   Episódios ☰   Episódios",
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "botao_episodios": true,
+   "descer_nas_temporadas": [
+    "Temporada 1 Temporada 1",
+    "Temporada 2 Temporada 2",
+    "Temporada 3 Temporada 3",
+    "Temporada 4 Temporada 4",
+    "Temporada 5 Temporada 5",
+    "▶   Temporada 1: E1 ▶   Tempor",
+    "☰   Episódios ☰   Episódios",
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "foco_episodios_fim": {
+    "texto": "10.  Buried While Skyler's past catches up with her, Walt covers his tracks. Jesse continues to struggle with his guilt.",
+    "bounds": "[588,756][1848,1020]",
+    "classe": "android.widget.LinearLayout"
+   },
+   "foco_depois_de_esquerda": {
+    "texto": "Temporada 1 Temporada 1",
+    "bounds": "[80,144][540,228]",
+    "classe": "android.widget.TextView"
+   },
+   "foco_em_botao_escondido": [
+    "▷   Trailer ▷   Trailer",
+    "+   Mais Tarde +   Mais Tarde"
+   ],
+   "depois_de_voltar": {
+    "texto": "☰   Episódios ☰   Episódios",
+    "bounds": "[96,646][856,733]",
+    "classe": "android.widget.TextView"
+   }
+  }
+ },
+ "erros": [],
+ "fatais": [],
+ "sistema": {
+  "sdk": "30",
+  "abi": "x86",
+  "ram_kb": "1512528",
+  "heap": "192m",
+  "tamanho": "Physical size: 1920x1080",
+  "densidade": "Physical density: 320",
+  "cpus": "2"
+ },
+ "teclas": "input keyevent"
+}
