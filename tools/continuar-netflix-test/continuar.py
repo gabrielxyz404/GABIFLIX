@@ -164,13 +164,49 @@ def run(b, prof):
     check(f"{t} filme acabado pelo genérico: sai do Mais Tarde, o visto fica", removed(st, "tt0000303") and state(st, "tt0000303")["flaggedWatched"] == 1)
     check(f"{t} filmes: 0 erros na consola", not errs, errs[:2]); ctx.close()
 
+def ficha_continuar(b, prof):
+    """«Continuar» na ficha: toca já, na mesma fonte, no minuto onde parou, sem a janela; link velho: a mesma fonte pedida de novo ao addon; sem fonte igual: a janela"""
+    t = f"[{ENGINE} {prof}]"
+    def sh(pg, n): pg.screenshot(path=f"{OUT}/{ENGINE}-{prof}-{n}.png", animations="disabled")
+    def abre(prep=None, antigo=None):
+        ctx, st, pg, errs = start(b, prof, [item(MOVIE, "Interstellar", "movie", MOVIE, 10 * M, 169 * M)], prep=prep)
+        pg.evaluate("(s)=>FP.store.rememberSource('%s',s)" % MOVIE, stream_of())   # a fonte escolhida da primeira vez
+        if antigo:   # o link velho: tocado há 3 h e já expirado
+            pg.evaluate("""([id,old])=>{var a=FP.ls.getJSON('fp.src',{});a[id].t=Date.now()-3*3600*1000;a[id].url=old;FP.ls.setJSON('fp.src',a)}""", [MOVIE, antigo])
+        go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-d-play", 1200)
+        pg.wait_for_function("!document.querySelector('.fp-d-play').disabled && /Continuar/.test(document.querySelector('.fp-d-play').textContent)", timeout=15000)
+        pg.evaluate("window.__native=[]")
+        return ctx, st, pg, errs
+
+    # 1. fonte guardada e fresca: toca já, na mesma fonte, no minuto 10 (600 000 ms), sem a janela de fontes
+    ctx, st, pg, errs = abre(); sh(pg, "8-ficha-continuar")
+    pg.click(".fp-d-play"); pg.wait_for_timeout(2500)
+    n = native(pg); a = n[-1]["a"] if n else None
+    check(f"{t} ficha «Continuar»: toca na mesma fonte, no minuto 10, sem janela", bool(a) and a[0] == "https://cdn.test/a-1080.mkv" and a[4] == str(10 * M) and pg.locator("#fp-sheet").count() == 0, a and a[:5])
+    check(f"{t} ficha «Continuar»: há «Outra fonte» para escolher outra", pg.locator("text=Outra fonte").count() >= 1, pg.locator("text=Outra fonte").count())
+    ctx.close()
+
+    # 2. link expirado (guardado há 3 h): a mesma fonte, pedida de novo ao mesmo addon, em silêncio; toca o link novo no minuto 10
+    ctx, st, pg, errs = abre(antigo="https://cdn.test/EXPIRADO-a-1080.mkv")
+    pg.click(".fp-d-play"); pg.wait_for_timeout(3500)
+    n = native(pg); a = n[-1]["a"] if n else None
+    check(f"{t} ficha «Continuar» com link expirado: re-resolve a mesma fonte (link novo) no minuto 10, sem janela", bool(a) and a[0] == "https://cdn.test/a-1080.mkv" and a[4] == str(10 * M) and pg.locator("#fp-sheet").count() == 0, a and a[:5])
+    ctx.close()
+
+    # 3. link expirado e o addon já não tem fonte igual: só então abre a janela de fontes
+    ctx, st, pg, errs = abre(prep=only_4k, antigo="https://cdn.test/EXPIRADO-a-1080.mkv")
+    pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000)
+    check(f"{t} ficha «Continuar» sem fonte igual: abre a janela de fontes (não toca)", len(native(pg)) == 0 and pg.locator(".fp-fs-card").count() >= 1, (len(native(pg)), pg.locator(".fp-fs-card").count()))
+    check(f"{t} ficha «Continuar»: 0 erros na consola", not errs, errs[:2]); ctx.close()
+
+
 def main():
     with sync_playwright() as p:
         kw = {}
         if ENGINE == "chromium":
             kw = dict(executable_path=EXE or "/usr/bin/google-chrome", args=["--no-sandbox"]) if (EXE or os.path.exists("/usr/bin/google-chrome")) else dict(args=["--no-sandbox"])
         b = getattr(p, ENGINE).launch(**kw)
-        for prof in PROFS: run(b, prof)
+        for prof in PROFS: run(b, prof); ficha_continuar(b, prof)
         b.close()
     bad = [r for r in results if not r["ok"]]
     json.dump(results, open(f"{OUT}/resultados-{ENGINE}.json", "w"), ensure_ascii=False, indent=1)

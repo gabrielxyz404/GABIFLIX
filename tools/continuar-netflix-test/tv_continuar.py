@@ -18,8 +18,8 @@ S = 'tt1000007'
 E = lambda s, e: f'{S}:{s}:{e}'
 M = 60000
 VIDEO = MOCK + 'video/test.mp4'
-def src(addon='Torrentio', url=VIDEO):   # a mesma fonte que o addon de mentira dá a todos os episódios da série
-    return dict(url=url, addon=addon, name='[RD+] Addon Teste 1080p', title='Serie.1080p.WEB-DL.DD+ 5.1.x264\n💾 2 GB', t=int(time.time() * 1000))
+def src(addon='Torrentio', url=VIDEO, idade_h=0, filme=False):   # a mesma fonte que o addon de mentira dá a todos os episódios da série
+    return dict(url=url, addon=addon, name='[RD+] Addon Teste 1080p', title=('Filme.1080p.WEB-DL.x264 AAC 2.0\n💾 4 GB' if filme else 'Serie.1080p.WEB-DL.DD+ 5.1.x264\n💾 2 GB'), t=int(time.time() * 1000 - idade_h * 3600000))
 def item(id_, name, type_, vid, off, dur, minutos_atras=1, watched=None):
     ts = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(time.time() - minutos_atras * 60))
     return dict(type=type_, name=name, poster=MOCK + 'img/poster-1.jpg', removed=False, temp=False, state=dict(lastWatched=ts, timeWatched=off, timeOffset=off, overallTimeWatched=off, timesWatched=0, flaggedWatched=0, duration=dur, video_id=vid, watched=watched, noNotif=False))
@@ -161,6 +161,43 @@ time.sleep(3)
 p = {c['_id']: c['state'] for c in puts()}
 check('6 os filmes presos ficam vistos na conta, sem tempo', all(p.get(i, {}).get('flaggedWatched') == 1 and p.get(i, {}).get('timeOffset') == 0 for i in ('tt1000001', 'tt1000003')), {k: (v.get('flaggedWatched'), v.get('timeOffset')) for k, v in p.items()})
 check('6 os filmes presos saem também do Mais Tarde (removed na conta)', all(c.get('removed') is True for c in puts() if c.get('_id') in ('tt1000001', 'tt1000003')) and any(c.get('_id') == 'tt1000001' for c in puts()), [(c.get('_id'), c.get('removed')) for c in puts()])
+
+# ---------- 7 a 9. «Continuar» na ficha: a mesma fonte, no minuto onde parou, sem a janela de fontes ----------
+FILME = 'tt1000001'
+def ficha(fonte):
+    seed({FILME: fonte})
+    ok = lancar(OUT, dict(id=FILME, type='movie', name='Runner'), lib={FILME: item(FILME, 'Runner', 'movie', FILME, M // 2, 90 * M)}, depois=1.5)
+    f = focused(dump()); return ok, (f or {}).get('text', '')
+def janela_de_fontes():
+    return any('Tocar a melhor' in (x or '') for x in texts(dump()))
+
+ok, txt = ficha(src(filme=True)); foto('ficha-continuar')
+check('7 ficha: o botão principal é «Continuar» e há «Outra fonte»', ok and txt.startswith('Continuar') and any('Outra fonte' in (x or '') for x in texts(dump())), txt)
+key('DPAD_CENTER'); t0 = time.time(); vistas = []
+while time.time() - t0 < 18:
+    r = resumed()
+    if not vistas or vistas[-1] != r: vistas.append(r)
+    if 'PlayerActivity' in r: break
+    time.sleep(0.3)
+time.sleep(7)
+m = re.search(r'name="time" value="(\d+)"', prefs('gf-last-session'))
+check('7 «Continuar»: toca já na fonte guardada, aos 30 s, sem a janela de fontes', 'PlayerActivity' in vistas[-1] and bool(m) and 30000 <= int(m.group(1)) < 60000 and VIDEO.split('/')[-1] in prefs('gf-tv-play'), (vistas, m and m.group(1)))
+
+ok, txt = ficha(src(filme=True, idade_h=3, url=MOCK + 'video/EXPIRADO.mp4'))
+key('DPAD_CENTER'); t0 = time.time(); vistas = []
+while time.time() - t0 < 25:
+    r = resumed()
+    if not vistas or vistas[-1] != r: vistas.append(r)
+    if 'PlayerActivity' in r: break
+    time.sleep(0.3)
+pl = prefs('gf-tv-play')
+check('8 link expirado: re-resolve a mesma fonte (link novo) e toca, sem janela', 'PlayerActivity' in vistas[-1] and 'EXPIRADO' not in pl and VIDEO.split('/')[-1] in pl, (vistas, pl[-200:]))
+
+ok, txt = ficha(src(filme=True, idade_h=3, addon='Outro addon', url=MOCK + 'video/EXPIRADO.mp4'))
+key('DPAD_CENTER'); t0 = time.time(); j = False
+while time.time() - t0 < 25 and not j: time.sleep(1); j = janela_de_fontes()
+foto('sem-fonte-igual')
+check('9 sem fonte igual: abre a janela de fontes (não toca)', j and 'PlayerActivity' not in resumed(), resumed())
 
 check('sem falhas fatais (crash/ANR)', not fatais(), fatais()[:1])
 bad = [r for r in RES if not r['ok']]

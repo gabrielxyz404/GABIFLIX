@@ -78,7 +78,7 @@ public class TvDetailActivity extends TvBase {
     private View scrim;
     private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
     private LinearLayout metaRow, badgeBox, hint, bar, castRow;
-    private Act playBtn, listBtn, trailerBtn, seenBtn;
+    private Act playBtn, listBtn, trailerBtn, seenBtn, srcBtn;
     private String badgeSig = "";
 
     // segunda página: temporadas e episódios (séries) e Semelhantes
@@ -251,7 +251,10 @@ public class TvDetailActivity extends TvBase {
         trailerBtn.setVisibility(View.GONE);   // só aparece se o título tiver trailer (chega com o meta completo)
         seenBtn = act("Visto", null);
         seenBtn.setOnClickListener(v -> toggleSeen());
-        for (Act x : new Act[]{playBtn, listBtn, trailerBtn, seenBtn}) {
+        srcBtn = act("Outra fonte", "M4 6h16M4 12h16M4 18h10");   // só com «Continuar»: o botão toca logo na fonte de sempre; este abre a janela para escolher outra
+        srcBtn.setOnClickListener(v -> { String sv = full ? mainVideo() : null; if (sv != null) sources(sv); });
+        srcBtn.setVisibility(View.GONE);
+        for (Act x : new Act[]{playBtn, listBtn, trailerBtn, seenBtn, srcBtn}) {
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(76));
             bl.leftMargin = x == playBtn ? 0 : u(10);
             bar.addView(x, bl);
@@ -732,6 +735,7 @@ public class TvDetailActivity extends TvBase {
         if (isSeries() && vid != null && video(vid) != null) ep = TvFicha.episodeTag(video(vid).optInt("season"), video(vid).optInt("episode"));
         playBtn.setText(TvFicha.playLabel(resume > 0, TvFicha.remainingMin(resume, dur), ep));
         playBtn.setProgress(resume > 0 ? TvFicha.fraction(resume, dur) : 0f);
+        srcBtn.setVisibility(resume > 0 ? View.VISIBLE : View.GONE);
         boolean in = Stremio.inLibrary(this, id);
         listBtn.setText(in ? "Na lista" : "Mais Tarde");
         listBtn.setIcon(in ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
@@ -820,7 +824,11 @@ public class TvDetailActivity extends TvBase {
         if (!full) { say("A carregar…"); return; }
         String vid = mainVideo();
         if (vid == null) { say("Sem episódios disponíveis."); return; }
-        sources(vid);
+        // «Continuar» (ou o episódio seguinte de uma série que já se viu): toca já na fonte de sempre, no minuto onde parou; sem fonte igual abre a janela
+        String id = meta.optString("id");
+        boolean direct = Stremio.loggedIn(this) && (Stremio.resumeFor(this, id, vid) > 0 || (isSeries() && libState() != null && Stremio.latestSourceOfSeries(this, id, vid) != null));
+        if (direct) resumeDirect(meta, vid, !isSeries(), () -> sources(vid));
+        else sources(vid);
     }
 
     // ---------- segunda página: temporadas, episódios e Semelhantes ----------
