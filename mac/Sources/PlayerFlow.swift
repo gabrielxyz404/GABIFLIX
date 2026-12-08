@@ -82,6 +82,36 @@ enum SourceResolver {
         return all
     }
 
+    /// "148 min", "2h 10min", "1h": a duração em ms (0 = não se percebe). Igual a SourceResolver.parseRuntimeMs do Android
+    static func parseRuntimeMs(_ r: String?) -> Int {
+        guard let r = r else { return 0 }
+        let ns = r as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        if let h = try? NSRegularExpression(pattern: "(\\d+)\\s*h(?:\\D+(\\d+))?", options: [.caseInsensitive]), let m = h.firstMatch(in: r, options: [], range: full) {
+            let hours = Int(ns.substring(with: m.range(at: 1))) ?? 0
+            let mins = m.range(at: 2).location == NSNotFound ? 0 : (Int(ns.substring(with: m.range(at: 2))) ?? 0)
+            return (hours * 60 + mins) * 60_000
+        }
+        if let d = try? NSRegularExpression(pattern: "(\\d+)", options: []), let m = d.firstMatch(in: r, options: [], range: full) { return (Int(ns.substring(with: m.range(at: 1))) ?? 0) * 60_000 }
+        return 0
+    }
+
+    /// a duração esperada do filme/série (campo "runtime" da ficha; a base de fichas dada, senão o Cinemeta); 0 = não se sabe. Só para o "ficheiro de aviso" (v4/B2). Bloqueia: chamar fora da thread principal
+    static func runtimeMs(metaBase: String, type: String, id: String) -> Int {
+        var tries: [String] = []
+        if metaBase.hasPrefix("http") { tries.append(metaBase.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)) }
+        tries.append("https://v3-cinemeta.strem.io")
+        for base in tries {
+            guard let u = URL(string: base + "/meta/" + enc(type) + "/" + enc(id) + ".json"),
+                  let d = HttpGet.data(u, timeout: 6, attempts: 1, pause: 0.3),
+                  let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+                  let m = o["meta"] as? [String: Any] else { continue }
+            let ms = parseRuntimeMs(m["runtime"] as? String)
+            if ms > 0 { return ms }
+        }
+        return 0
+    }
+
     /// a lista de episódios da série (a base de fichas dada, senão o Cinemeta)
     static func videos(metaBase: String, seriesId: String) -> [[String: Any]]? {
         var tries: [String] = []
@@ -229,6 +259,39 @@ final class PlayerFlow {
                 n = Next(id: nid, label: label, season: p.season, episode: p.episode, src: pick)
             } else { log?("próximo episódio: não há (último episódio ou ainda não estreou)") }
             DispatchQueue.main.async { self.next = n; self.resolved = true; self.resolving = false }
+        }
+    }
+
+    // ---------- ficheiro de aviso (v4/B2) ----------
+    private var noticeChecked = false
+    private var noticeLen: Int64 = -1
+    private var noticeSeenAt = Date.distantPast
+    /// a verificação do ficheiro de aviso está a decidir: o fim do vídeo não o marca como visto até haver veredito
+    private(set) var noticePending = false
+
+    /// O ficheiro que está a tocar é um vídeo de aviso (dura segundos, o título dura dezenas de minutos)? Vale para qualquer serviço: compara a duração real com a da ficha
+    /// (AudioSourceNotice.byDuration). Barato: um ficheiro normal é despachado pela duração, sem rede; só um ficheiro curto (<= 3 min) pede a ficha, fora da thread principal, e só
+    /// depois de a duração se manter igual durante 1 s. Chamar na thread principal; completion (thread principal) só se for aviso: quem chama passa à fonte seguinte.
+    func checkNotice(length: Int64, completion: @escaping () -> Void) {
+        if noticeChecked || length <= 0 { return }
+        if length > Int64(AudioSourceNotice.maxNoticeMs) { noticeChecked = true; return }
+        let now = Date()
+        if noticeLen != length { noticeLen = length; noticeSeenAt = now; return }
+        if now.timeIntervalSince(noticeSeenAt) < 1.0 { return }
+        noticeChecked = true
+        guard !x.bases.isEmpty, switches < PlayerFlow.maxSwitches, !videoId.isEmpty else { return }
+        noticePending = true
+        let len = Int(length)
+        DispatchQueue.global(qos: .utility).async { [self] in
+            let exp = SourceResolver.runtimeMs(metaBase: x.metaBase, type: isSeries ? "series" : "movie", id: isSeries ? seriesId : videoId)
+            let yes = AudioSourceNotice.byDuration(len, exp)
+            DispatchQueue.main.async {
+                self.noticePending = false
+                if yes {
+                    self.log?("fonte de aviso: o ficheiro dura \(len / 1000) s e o título \(exp / 60_000) min: passa à fonte seguinte")
+                    completion()
+                }
+            }
         }
     }
 

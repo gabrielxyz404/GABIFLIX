@@ -139,6 +139,16 @@ enum AudioAligner {
         var trim = true
         var trimAgreeMs = 150.0, trimMinFrac = 0.6, trimStrongOutFrac = 0.25, trimGroupMs = 1000.0
         var trimMinAgree = 4, trimMinWins = 5, trimMinStrongAgree = 3
+        // ---- v4 (cada uma é um interruptor: false = o comportamento do v3)
+        /** T1: com a etapa 1 decidida (já certa ou correção pequena, sem sinais de cortes nem de deriva), o resultado sai logo; a janela tardia corre depois como auditoria (só tem efeito com um "Early" em analyzeNear) */
+        var earlyReturn = true
+        /** T2: "já certa" com 2 janelas FORTES que concordam a early2AgreeMs, com o deslocamento a menos de early2OffsetMs (nada se move); a 3.ª janela e a tardia ficam como auditoria */
+        var early2Ok = true
+        var early2AgreeMs = 100.0, early2OffsetMs = 300.0
+        /** A3: os trechos de um ajuste por partes inteiramente ATRÁS da posição atual (já vistos) não exigem prova: ficam com o modelo do trecho seguinte (precisa de posMs; fica de pelo menos 2 trechos) */
+        var pieceBehind = true
+        /** a posição atual no filme (ms; -1 = não se sabe: A3 desligada); quem chama põe-na antes de analisar */
+        var posMs = -1
     }
 
     // ------------------------------------------------------------------ estruturas
@@ -1449,6 +1459,7 @@ enum AudioAligner {
         if cnt == 0 { R.pieceSuspect = true; return }
         var segs: [AudioSegment] = []
         var more: [[Int]] = []
+        var spans: [Int] = [0]
         segs.append(AudioSegment(fromSubMs: Int.min / 4, scale: a0, offsetMs: offs[bLab[0]]))
         var lastCut = Int.min / 4
         var bad = false
@@ -1465,6 +1476,7 @@ enum AudioAligner {
             lastCut = cut
             segs.append(AudioSegment(fromSubMs: cut, scale: a0, offsetMs: oR))
             let span = tR - tL
+            spans.append(span)
             if span > R.pieceSpanMs { R.pieceSpanMs = span }
             if span > P.cutResolutionMs && span > P.bisectLenMs * 8 / 5 {
                 let mid = (tL + tR) / 2
@@ -1498,6 +1510,7 @@ enum AudioAligner {
             R.confidence = min(R.confidence, 0.6)
         }
         R.segments = segs
+        R.cutSpans = spans
         if !more.isEmpty { R.more = more }
     }
 
@@ -1506,8 +1519,8 @@ enum AudioAligner {
      * a menos de pieceAgreeMs. Preenche R.pieceStrong e R.piecesOk.
      */
     static func pieceEvidence(_ R: AudioResult, _ ws: [AudioWindow], _ ps: [[Float]], _ fine: [Float], _ P: Params) {
-        guard let sg = R.segments else { return }
-        let n = sg.count
+        guard var sg = R.segments else { return }
+        var n = sg.count
         R.pieceStrong = [Int](repeating: 0, count: n)
         R.piecesOk = false
         let a = sg[0].scale
@@ -1524,6 +1537,32 @@ enum AudioAligner {
                 let strong = f.speechFrac >= P.minSpeechFrac && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ)
                 if strong && abs(f.bestDelta) <= P.pieceAgreeMs { R.pieceStrong[k] += 1 }
                 break
+            }
+        }
+        R.behindDropped = 0
+        // v4/A3: os trechos INTEIRAMENTE atrás da posição (com a incerteza do corte que os fecha) já foram vistos: não precisam de prova. Ficam com o modelo do trecho seguinte
+        // (o primeiro que fica passa a valer também para a parte de trás). Só se ficarem pelo menos 2 trechos (com 1 só, o ajuste global e as suas portas decidem como antes).
+        if P.pieceBehind && P.posMs >= 0 && R.cutSpans.count == n {
+            var k0 = 0
+            while k0 < n - 2 && hi[k0] + Double(R.cutSpans[k0 + 1]) <= Double(P.posMs) { k0 += 1 }
+            if k0 > 0 {
+                var ns = Array(sg[k0..<n])
+                ns[0] = AudioSegment(fromSubMs: Int.min / 4, scale: ns[0].scale, offsetMs: ns[0].offsetMs)
+                R.pieceStrong = Array(R.pieceStrong[k0..<n])
+                var cs = Array(R.cutSpans[k0..<n])
+                cs[0] = 0
+                R.cutSpans = cs
+                var mx = 0
+                for c in cs { mx = max(mx, c) }
+                R.pieceSpanMs = mx
+                if let mo = R.more {
+                    let keep = mo.filter { $0[0] + $0[1] > P.posMs }   // sugestões de janelas que ainda estão atrás da posição já não servem
+                    R.more = keep.isEmpty ? nil : keep
+                }
+                R.segments = ns
+                R.behindDropped = k0
+                sg = ns
+                n = ns.count
             }
         }
         var ok = n <= P.maxPieces && R.pieceSpanMs <= P.pieceMaxSpanMs

@@ -55,6 +55,9 @@ final class AudioResult {
     var pieceStrong: [Int] = []
     var pieceSpanMs = 0
     var piecesOk = false
+    /** v4/A3: incerteza do corte que abre cada trecho (ms; o do 1.º trecho é 0) e quantos trechos iniciais (atrás da posição) foram deitados fora da prova: o 1.º que ficou vale também para a parte de trás */
+    var cutSpans: [Int] = []
+    var behindDropped = 0
     var audioMs = 0
     var rounds = 0
     /** início de fala (diagnóstico): n, mediana e contraste com o modelo final; onsetApplied = correção somada (refino fino) */
