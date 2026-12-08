@@ -26,9 +26,8 @@
         if (!FP.hasNative()) { FP.openTitle(meta); return; }
         var S = FP.store;
         if (it.type === 'movie') {
-            var src = S.savedSource(it._id);
-            if (src && FP.player.play(meta, it._id, src)) return;
-            openEpisodeSources(meta, it._id); return;   // a janela de fontes do filme
+            S.resumeDirect(meta, it._id, function () { openEpisodeSources(meta, it._id); });   // a mesma fonte no minuto onde parou; sem fonte igual, a janela de fontes
+            return;
         }
         var p = S.plan(it);
         if (p.kind === 'NEED_VIDEOS') {
@@ -43,30 +42,7 @@
         if (p.kind === 'NONE' || !vid) { FP.openTitle(meta); return; }
         var videos = S.videosOf(it._id);
         if (videos) meta.videos = videos;
-        var saved = S.savedSource(vid);
-        if (saved && FP.player.play(meta, vid, saved)) return;
-        var ref = S.latestSourceOfSeries(it._id, vid);
-        if (!ref) { openEpisodeSources(meta, vid); return; }
-        // a fonte «igual»: o addon da fonte de antes responde de uma vez; chegou uma igual já é a melhor, senão espera pelos outros
-        var C = FP.continuar, cur = C.srcOf(ref.addon && ref.addon.name, ref.name, ref.description, ref.url, ref.behaviorHints && ref.behaviorHints.filename, ref.behaviorHints && ref.behaviorHints.videoSize);
-        var done = false, last = [], cancel = null, timer = 0;
-        function finish() {
-            if (done) return; done = true; clearTimeout(timer); if (cancel) cancel();
-            var m = pickSame(last);
-            if (m && FP.player.play(meta, vid, m.stream)) return;
-            openEpisodeSources(meta, vid);
-        }
-        function pickSame(list) {
-            var cands = list.filter(function (s) { return s.url && /^https?:/.test(s.url); }).map(function (s) {
-                var c = C.srcOf(s.addon && s.addon.name, s.name, s.description, s.url, s.behaviorHints && s.behaviorHints.filename, s.behaviorHints && s.behaviorHints.videoSize); c.stream = s; return c;
-            });
-            return C.matchNext(cur, cands);
-        }
-        S.addonsNow().then(function (addons) {
-            if (done) return;
-            cancel = FP.addons.streams(addons, it.type, vid, function (list, end) { if (done) return; last = list; if (pickSame(list) || end) finish(); });
-            timer = setTimeout(finish, 8000);
-        }, function () { finish(); });
+        S.resumeDirect(meta, vid, function () { openEpisodeSources(meta, vid); });
     }
 
     // O cartão guarda o item atual em b._it (a biblioteca troca os objetos a cada atualização): quem reaproveita o cartão só o põe em dia

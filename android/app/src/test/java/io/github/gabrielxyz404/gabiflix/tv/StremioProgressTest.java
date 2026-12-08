@@ -196,4 +196,28 @@ public class StremioProgressTest {
         s.addon = addon; s.name = name; s.title = title; s.url = url;
         return s;
     }
+
+    @Test public void aSavedLinkIsFreshForTwoHoursThenTheSameSourceIsAskedAgainFromTheAddon() {
+        long now = 10_000_000_000L;
+        Stremio.Source s = new Stremio.Source();
+        s.url = "http://x/a.mkv"; s.addon = "Torrentio"; s.name = "[RD+] Torrentio 1080p"; s.title = "Filme.2020.1080p.WEB-DL.x264-GRP\n💾 4 GB";
+        s.savedAt = now - 10 * 60_000L;
+        assertTrue(Stremio.fresh(s, now));
+        s.savedAt = now - 3 * 3600_000L;
+        assertFalse("link velho: volta a pedir a fonte ao addon", Stremio.fresh(s, now));
+        s.savedAt = 0;
+        assertFalse("sem data não se sabe: pede de novo", Stremio.fresh(s, now));
+        assertFalse(Stremio.fresh(null, now));
+        // o addon devolve a fonte com um link novo (o antigo expirou): é a mesma (addon, ficheiro, tamanho) e escolhe-se essa, não outra
+        Stremio.Source other = new Stremio.Source();
+        other.url = "http://x/b.mkv"; other.addon = "Torrentio"; other.name = "[RD+] Torrentio 720p"; other.title = "Filme.2020.720p.WEBRip.x264-OUTRO\n💾 1 GB";
+        Stremio.Source renewed = new Stremio.Source();
+        renewed.url = "http://x/NOVO-LINK.mkv"; renewed.addon = s.addon; renewed.name = s.name; renewed.title = s.title;
+        java.util.List<Stremio.Source> all = new java.util.ArrayList<>();
+        all.add(other); all.add(renewed);
+        assertEquals("http://x/NOVO-LINK.mkv", Stremio.matchSame(s, all).url);
+        // só há fontes de outra qualidade: não há fonte igual (abre a janela)
+        all.remove(renewed);
+        assertEquals(null, Stremio.matchSame(s, all));
+    }
 }

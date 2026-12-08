@@ -52,6 +52,16 @@
             renderSheet();
             if (autoplay) setTimeout(function () { if (sheet && sheet.autoplay) renderSheet(); }, 6100);
         }
+        // «Continuar» (e o episódio seguinte de uma série que já se viu): toca já na fonte de sempre, no minuto onde parou, sem a janela; sem fonte igual abre a janela (FP.store.resumeDirect)
+        function openMain(videoId, v, label, isSeries, lib) {
+            var m = fullMeta();
+            if (FP.hasNative() && (label === 'Continuar' || (isSeries && lib && FP.store.latestSourceOfSeries(id, videoId)))) {
+                if (hint && hint.name && hint.name !== m.name) m = Object.assign({}, m, { name: hint.name });
+                FP.store.resumeDirect(m, videoId, function () { openSheet(videoId, v, false); });
+                return;
+            }
+            openSheet(videoId, v, !FP.hasNative());
+        }
         function closeSheet() {
             var root = document.getElementById('fp-sheet');
             if (sheet && sheet.view) sheet.view.destroy();
@@ -438,18 +448,18 @@
                 ph.play.disabled = ws ? !ws.list.length : (isSeries && !epView && !target);
                 ph.onPlay = function () {
                     if (ws) { if (ws.list.length) pick(S.ordered(ws.list)[0], id); }
-                    if (FP.hasNative() || isSeries || epView) openSheet(videoId, vobj, !FP.hasNative());
+                    if (FP.hasNative() || isSeries || epView) openMain(videoId, vobj, label, isSeries, lib);
                 };
             });
             // quatro ações redondas: ligadas às funções de sempre
             var tr = (meta.trailerStreams || [])[0], yt = tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source;
             var canSeen = !isSeries || !!epView, seen = canSeen && watchedNow(meta, isSeries, epView), noSrc = isSeries && !epView && !target;
-            phSet('acts', [inLib, yt || '', canSeen ? seen : 'x', videoId, noSrc].join('|'), function () {
+            phSet('acts', [inLib, yt || '', canSeen ? seen : 'x', videoId, noSrc, label].join('|'), function () {
                 ph.acts.replaceChildren();
                 ph.acts.appendChild(phAction(inLib ? 'inlist' : 'later', inLib ? 'Na lista' : 'Mais tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later', inLib ? 'Na lista' : 'Mais tarde'));
                 if (yt) ph.acts.appendChild(phAction('trailer', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
                 if (canSeen) ph.acts.appendChild(phAction(seen ? 'seenOn' : 'seen', 'Visto', function () { FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {}); }, seen, 'seen', seen ? 'Visto' : 'Marcar como visto'));
-                var fb = phAction('source', 'Fonte', function () { openSheet(videoId, vobj); }, false, 'choose'); fb.disabled = noSrc; ph.acts.appendChild(fb);
+                var fb = phAction('source', label === 'Continuar' ? 'Outra fonte' : 'Fonte', function () { openSheet(videoId, vobj); }, false, 'choose'); fb.disabled = noSrc; ph.acts.appendChild(fb);
             });
             // separadores e painéis: na primeira vez numa tarefa à parte (a parte de cima aparece logo e nenhuma tarefa passa de ~50 ms)
             var parts = function () {
@@ -656,7 +666,7 @@
             if (plain) play.appendChild(document.createTextNode(plain));
             else { play.appendChild(playSvg()); play.appendChild(document.createTextNode(label)); if (rem) play.appendChild(el('span', 'fp-dm-rem', rem)); }
             if (pct >= 0 && !plain) { var pb = el('span', 'fp-dm-bar'); pb.setAttribute('aria-hidden', 'true'); pb.style.width = pct.toFixed(1) + '%'; play.appendChild(pb); }
-            if (FP.hasNative() || isSeries || epView) play.addEventListener('click', function () { openSheet(videoId, vobj, !FP.hasNative()); });
+            if (FP.hasNative() || isSeries || epView) play.addEventListener('click', function () { openMain(videoId, vobj, label, isSeries, lib); });
             var qb = qualityBadges(videoId);
             var se = streamsFor[videoId];
             if (qb.length) { var bd = el('div', 'fp-dm-badges'); qb.forEach(function (q) { bd.appendChild(el('span', null, q)); }); c.appendChild(bd); }
@@ -681,8 +691,8 @@
                     FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {});
                 }, seen, 'seen'));
             }
-            if (!FP.hasNative()) {   // no navegador (sem player nativo) mantém-se "Escolher fonte", como na ficha de sempre
-                var choose = action('list', isSeries && !epView ? (target ? 'Escolher fonte · ' + epLabel(target) : 'Escolher fonte') : 'Escolher fonte', function () { openSheet(videoId, vobj); }, false, 'choose');
+            if (!FP.hasNative() || label === 'Continuar') {   // no navegador mantém-se "Escolher fonte"; na app, com «Continuar», «Outra fonte» (o Continuar toca já na fonte de sempre)
+                var choose = action('list', FP.hasNative() ? 'Outra fonte' : (isSeries && !epView ? (target ? 'Escolher fonte · ' + epLabel(target) : 'Escolher fonte') : 'Escolher fonte'), function () { openSheet(videoId, vobj); }, false, 'choose');
                 choose.classList.add('fp-d-choose'); choose.disabled = isSeries && !epView && !target; acts.appendChild(choose);
             }
             c.appendChild(acts);
