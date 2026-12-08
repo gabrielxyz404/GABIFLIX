@@ -1,0 +1,132 @@
+[
+ {
+  "nome": "chromium phone: ficha com 4K nativo: etiqueta '4K' (e nunca '4K (ampliado)' ao lado)",
+  "ok": true,
+  "info": "['IMDb 8.7', '4K', 'HDR']"
+ },
+ {
+  "nome": "chromium phone: filas por ordem: 4K, 4K (ampliado), 1080p",
+  "ok": true,
+  "info": "['4K', '4K (ampliado)', '1080p']"
+ },
+ {
+  "nome": "chromium phone: 4K nativo tem 2 cartões, ampliado 2, 1080p 1",
+  "ok": true,
+  "info": "[['4K', ['DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB', 'HDR|x265 · 25 GB']], ['4K (ampliado)', ['HDR · Atmos 5.1|x265 · 18,4 GB', 'SDR · 5.1|WEB-DL x265 · 21,7 GB']], ['1080p', ['5.1|BluRay · 11,2 GB']]]"
+ },
+ {
+  "nome": "chromium phone: 'Tocar a melhor' toca o 4K nativo (o ampliado não passa à frente)",
+  "ok": true,
+  "info": "https://cdn.test/native-web-dl.mkv"
+ },
+ {
+  "nome": "chromium phone: a página manda ao leitor a chave da fonte (nome do ficheiro + tamanho) e que dizia 4K, sem endereços",
+  "ok": true,
+  "info": "oppenheimer20232160pwebdldvhdr10ddp51atmosx265grp|18842"
+ },
+ {
+  "nome": "chromium phone: ficha só com 4K ampliado: etiqueta '4K (ampliado)', sem 4K, sem HDR nem Dolby Vision",
+  "ok": true,
+  "info": "['IMDb 8.7', '4K (ampliado)']"
+ },
+ {
+  "nome": "chromium phone: o 4K ampliado fica à frente do 1080p, e não se esconde",
+  "ok": true,
+  "info": "[['4K (ampliado)', ['HDR · Atmos 5.1|x265 · 18,4 GB', 'SDR · 5.1|WEB-DL x265 · 21,7 GB']], ['1080p', ['5.1|BluRay · 11,2 GB']]]"
+ },
+ {
+  "nome": "chromium phone: sem 4K nativo, a melhor é a de 4K (ampliado) (prioridade 4K, depois 1080p)",
+  "ok": true,
+  "info": "https://cdn.test/real-steel-upscaled.mkv"
+ },
+ {
+  "nome": "chromium phone: depois de medida, a fonte volta no 1080p e diz 'não é 4K'",
+  "ok": true,
+  "info": "[['4K', ['HDR|x265 · 25 GB']], ['1080p', ['não é 4K · DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB', '5.1|BluRay · 11,2 GB']]]"
+ },
+ {
+  "nome": "chromium phone: a ficha continua a dizer '4K' (há outra fonte nativa) e o HDR/DV da medida não conta",
+  "ok": true,
+  "info": "['IMDb 8.7', '4K', 'HDR']"
+ },
+ {
+  "nome": "chromium phone: com as duas medidas já não há '4K' na ficha",
+  "ok": true,
+  "info": "['IMDb 8.7']"
+ },
+ {
+  "nome": "chromium phone: filas pela qualidade medida (1080p e 720p)",
+  "ok": true,
+  "info": "[['1080p', ['não é 4K · DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB', '5.1|BluRay · 11,2 GB']], ['720p', ['não é 4K · HDR|x265 · 25 GB']]]"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "chromium mac1440: ficha com 4K nativo: etiqueta '4K' (e nunca '4K (ampliado)' ao lado)",
+  "ok": true,
+  "info": "['4K', 'HDR', 'Dolby Vision', 'Atmos']"
+ },
+ {
+  "nome": "chromium mac1440: filas por ordem: 4K, 4K (ampliado), 1080p",
+  "ok": true,
+  "info": "['4K', '4K (ampliado)', '1080p']"
+ },
+ {
+  "nome": "chromium mac1440: 4K nativo tem 2 cartões, ampliado 2, 1080p 1",
+  "ok": true,
+  "info": "[['4K', ['DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB', 'HDR|x265 · 25 GB']], ['4K (ampliado)', ['HDR · Atmos 5.1|x265 · 18,4 GB', 'SDR · 5.1|WEB-DL x265 · 21,7 GB']], ['1080p', ['5.1|BluRay · 11,2 GB']]]"
+ },
+ {
+  "nome": "chromium mac1440: 'Tocar a melhor' toca o 4K nativo (o ampliado não passa à frente)",
+  "ok": true,
+  "info": "https://cdn.test/native-web-dl.mkv"
+ },
+ {
+  "nome": "chromium mac1440: a página manda ao leitor a chave da fonte (nome do ficheiro + tamanho) e que dizia 4K, sem endereços",
+  "ok": true,
+  "info": "oppenheimer20232160pwebdldvhdr10ddp51atmosx265grp|18842"
+ },
+ {
+  "nome": "chromium mac1440: ficha só com 4K ampliado: etiqueta '4K (ampliado)', sem 4K, sem HDR nem Dolby Vision",
+  "ok": true,
+  "info": "['4K (ampliado)', 'Atmos']"
+ },
+ {
+  "nome": "chromium mac1440: o 4K ampliado fica à frente do 1080p, e não se esconde",
+  "ok": true,
+  "info": "[['4K (ampliado)', ['HDR · Atmos 5.1|x265 · 18,4 GB', 'SDR · 5.1|WEB-DL x265 · 21,7 GB']], ['1080p', ['5.1|BluRay · 11,2 GB']]]"
+ },
+ {
+  "nome": "chromium mac1440: sem 4K nativo, a melhor é a de 4K (ampliado) (prioridade 4K, depois 1080p)",
+  "ok": true,
+  "info": "https://cdn.test/real-steel-upscaled.mkv"
+ },
+ {
+  "nome": "chromium mac1440: depois de medida, a fonte volta no 1080p e diz 'não é 4K'",
+  "ok": true,
+  "info": "[['4K', ['HDR|x265 · 25 GB']], ['1080p', ['não é 4K · DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB', '5.1|BluRay · 11,2 GB']]]"
+ },
+ {
+  "nome": "chromium mac1440: a ficha continua a dizer '4K' (há outra fonte nativa) e o HDR/DV da medida não conta",
+  "ok": true,
+  "info": "['4K', 'HDR', 'Atmos']"
+ },
+ {
+  "nome": "chromium mac1440: com as duas medidas já não há '4K' na ficha",
+  "ok": true,
+  "info": "['1080p', 'Atmos']"
+ },
+ {
+  "nome": "chromium mac1440: filas pela qualidade medida (1080p e 720p)",
+  "ok": true,
+  "info": "[['1080p', ['não é 4K · DV + HDR10 · Atmos 5.1|WEB-DL x265 · 18,4 GB', '5.1|BluRay · 11,2 GB']], ['720p', ['não é 4K · HDR|x265 · 25 GB']]]"
+ },
+ {
+  "nome": "chromium mac1440: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ }
+]
