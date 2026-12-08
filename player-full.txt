@@ -1,0 +1,329 @@
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+hash=e2e95c9a407bbc0e tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+ciclo: evento Vout, saídas=1
+áudio: foco concedido
+4K real: imagem 1280x720
+vistas do vídeo: SurfaceView(vídeo) SurfaceView
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1089
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (nenhuma): 0 ms
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 411 ms)
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=57MB java=3/512MB nativo=76MB livre=942MB limiar=144MB poucaMemoria=false
+AUDIOSYNC legenda ativa: e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+legenda do app: tempo 2877 ms, atraso 0 ms, est 2877 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 01 @0s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+atraso da legenda ativa (d3:u|h:e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+AUDIOSYNC GATILHO motivo=início legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.94 carregando=0 quadros_perdidos=36
+AUDIOSYNC começando: posição 5 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4611 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=12 ms total=147 ms leitura_estimada=0 MB leitura_real=? pss=65->66 MB java=3->3 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+legenda do app: tempo 9700 ms, atraso 0 ms, est 9700 ms -> (nada)
+legenda do app: tempo 9700 ms, atraso 0 ms, est 9935 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 02 @10s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 19536 ms, atraso 0 ms, est 19638 ms -> (nada)
+legenda do app: tempo 19790 ms, atraso 0 ms, est 19890 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 03 @20s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=67MB java=3/512MB nativo=77MB livre=1007MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 29625 ms, atraso 0 ms, est 29625 ms -> (nada)
+legenda do app: tempo 29880 ms, atraso 0 ms, est 29880 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=65MB java=4/512MB nativo=77MB livre=1057MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=67MB java=4/512MB nativo=79MB livre=1040MB limiar=144MB poucaMemoria=false
+=== escolheu item 3 ===
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=69MB java=4/512MB nativo=79MB livre=1144MB limiar=144MB poucaMemoria=false
+=== escolheu item 1 ===
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=69MB java=4/512MB nativo=79MB livre=1148MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=67MB java=2/512MB nativo=79MB livre=1151MB limiar=144MB poucaMemoria=false
+=== escolheu item 2 ===
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=2/512MB nativo=79MB livre=1169MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=3/512MB nativo=79MB livre=1148MB limiar=144MB poucaMemoria=false
+=== escolheu item 3 ===
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=3/512MB nativo=79MB livre=1157MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=3/512MB nativo=79MB livre=1165MB limiar=144MB poucaMemoria=false
+=== escolheu item 1 ===
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=69MB java=3/512MB nativo=79MB livre=1164MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=3/512MB nativo=79MB livre=1091MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=3/512MB nativo=79MB livre=1095MB limiar=144MB poucaMemoria=false
+=== atraso +5 +1 +1 ===
+atraso da legenda: 5000 ms (d3:u|h:e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw)
+ajuste manual: 0 -> 5000 ms (legenda do app ligada, falas=30, tempo 38251 ms)
+atraso da legenda: 6000 ms (d3:u|h:e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw)
+ajuste manual: 5000 -> 6000 ms (legenda do app ligada, falas=30, tempo 38251 ms)
+atraso da legenda: 7000 ms (d3:u|h:e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw)
+ajuste manual: 6000 -> 7000 ms (legenda do app ligada, falas=30, tempo 38251 ms)
+AUDIOSYNC ajuste manual registrado: posição 38 s, atraso 7000 ms
+AUDIOSYNC ajuste manual: 1 ponto(s); nenhum par com mais de 10 min e mudança que bata com uma razão de fps conhecida
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=69MB java=4/512MB nativo=79MB livre=1130MB limiar=144MB poucaMemoria=false
+AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+AUDIOSYNC GATILHO motivo=segunda-tentativa-com-atraso-manual(7000 ms) legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=2 sem_confiança=1 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=35 paradas=0 razão_mínima=0.76 carregando=0 quadros_perdidos=69
+AUDIOSYNC começando: posição 41 s, duração 300 s, atraso atual 7000 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=281372 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=6 ms total=7 ms leitura_estimada=0 MB leitura_real=? pss=69->70 MB java=4->4 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=2 sem_confiança=2 estado=nova]
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=69MB java=3/512MB nativo=79MB livre=1128MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=70MB java=3/512MB nativo=79MB livre=1121MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=69MB java=3/512MB nativo=79MB livre=1101MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=70MB java=3/512MB nativo=79MB livre=1121MB limiar=144MB poucaMemoria=false
+ciclo: finish() chamado por PlayerActivity.lambda$buildControls$46:1987 < PlayerActivity.$r8$lambda$Wn2FHeN19y5mh32EvUXmg_Ta9p0:0 < PlayerActivity$$ExternalSyntheticLambda22.onClick:0 < View.performClick:7448 < View.performClickInternal:7425 < View.access$3600:810 < View$PerformClick.run:28305 < Handler.handleCallback:938 < Handler.dispatchMessage:99 < Looper.loop:223 < ActivityThread.main:7656 < Method.invoke:-2 < RuntimeInit$MethodAndArgsCaller.run:592 <  tempo=43880/300021 usuario=true fim=false
+ciclo: onPause, tocando=false, tempo=43880, escala=0, atraso=7000, vista=SurfaceView 1920x1080, vout=true
+ciclo: onStop, tocando=false, tempo=43880, escala=0, atraso=7000, vista=SurfaceView 1920x1080, vout=false
+=== SAIU ===
+=== VOLTOU ===
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+hash=e2e95c9a407bbc0e tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+ciclo: evento Vout, saídas=1
+áudio: foco concedido
+4K real: imagem 1280x720
+vistas do vídeo: SurfaceView(vídeo) SurfaceView
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC marcas vencidas apagadas: 1
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+retomada: confirmada em 44130 ms
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1089
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (nenhuma): 0 ms
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 33 ms)
+legenda do app: tempo 44942 ms, atraso 0 ms, est 44942 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=58MB java=3/512MB nativo=77MB livre=1133MB limiar=144MB poucaMemoria=false
+AUDIOSYNC legenda ativa: e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+atraso da legenda ativa (d3:u|h:e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw): 7000 ms
+AVISO na tela: Legenda: atraso guardado +7,0 s
+legenda do app: tempo 45714 ms, atraso 7000 ms, est 45714 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 46502 ms, atraso 7000 ms, est 46602 ms -> (nada)
+legenda do app: tempo 46759 ms, atraso 7000 ms, est 46860 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+AUDIOSYNC GATILHO motivo=início-com-atraso-manual(7000 ms) legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.79 carregando=0 quadros_perdidos=8
+AUDIOSYNC começando: posição 48 s, duração 300 s, atraso atual 7000 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4085 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=11 ms total=18 ms leitura_estimada=0 MB leitura_real=? pss=66->66 MB java=3->3 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+legenda do app: tempo 56569 ms, atraso 7000 ms, est 56669 ms -> (nada)
+legenda do app: tempo 56826 ms, atraso 7000 ms, est 56926 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 06 @50s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=68MB java=5/512MB nativo=77MB livre=1147MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 66671 ms, atraso 7000 ms, est 66671 ms -> (nada)
+legenda do app: tempo 66671 ms, atraso 7000 ms, est 66871 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 07 @60s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 76622 ms, atraso 7000 ms, est 76622 ms -> (nada)
+legenda do app: tempo 76878 ms, atraso 7000 ms, est 76878 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 08 @70s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+=== EMB+BAIXADAS ===
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+hash=5259f66a360c0264 tamanho=91531771 arquivo=emb.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem legenda de texto em outro idioma
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+ciclo: evento Vout, saídas=1
+áudio: foco concedido
+legenda embutida (libVLC) ativa: true
+4K real: imagem 1280x720
+vistas do vídeo: SurfaceView(vídeo) SurfaceView
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+legenda PT embutida: faixa 2
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300052ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1088
+escolhida: embutida (faixa 2); melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (d3:u|h:5259f66a360c0264|emb:Track 1 - [Portuguese]): 0 ms
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=61MB java=3/512MB nativo=77MB livre=1157MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=67MB java=3/512MB nativo=77MB livre=1151MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=67MB java=4/512MB nativo=77MB livre=1130MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=69MB java=4/512MB nativo=79MB livre=1146MB limiar=144MB poucaMemoria=false
+=== PLAYPLAY ===
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+hash=e2e95c9a407bbc0e tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+ciclo: evento Vout, saídas=1
+áudio: foco concedido
+4K real: imagem 1280x720
+vistas do vídeo: SurfaceView(vídeo) SurfaceView
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+retomada: confirmada em 81380 ms
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1089
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (d3:u|h:e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw): 7000 ms
+AVISO na tela: Legenda: atraso guardado +7,0 s
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 89 ms)
+legenda do app: tempo 82422 ms, atraso 7000 ms, est 82422 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 08 @70s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=66MB java=4/512MB nativo=79MB livre=1142MB limiar=144MB poucaMemoria=false
+AUDIOSYNC legenda ativa: e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+AUDIOSYNC GATILHO motivo=início-com-atraso-manual(7000 ms) legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=1.01 carregando=0 quadros_perdidos=61
+AUDIOSYNC começando: posição 85 s, duração 300 s, atraso atual 7000 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4095 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=10 ms total=27 ms leitura_estimada=0 MB leitura_real=? pss=68->68 MB java=4->5 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+legenda do app: tempo 86628 ms, atraso 7000 ms, est 86628 ms -> (nada)
+legenda do app: tempo 86880 ms, atraso 7000 ms, est 86880 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 09 @80s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 96740 ms, atraso 7000 ms, est 96740 ms -> (nada)
+legenda do app: tempo 96740 ms, atraso 7000 ms, est 96942 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 10 @90s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=70MB java=6/512MB nativo=79MB livre=1138MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 106421 ms, atraso 7000 ms, est 106621 ms -> (nada)
+legenda do app: tempo 106673 ms, atraso 7000 ms, est 106875 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 11 @100s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=70MB java=7/512MB nativo=79MB livre=1116MB limiar=144MB poucaMemoria=false
+tela: modo Preencher (mede as barras antes de aplicar)
+amostra: imagem 192x108, proporção do vídeo 1.778, quadro 192x108, linhas com imagem 108, preto em cima 0, embaixo 0
+amostra: imagem 192x108, proporção do vídeo 1.778, quadro 192x108, linhas com imagem 108, preto em cima 0, embaixo 0
+zoom Preencher: vista 1920x1080 (SurfaceView em 240,0), tela 2400x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.100
+zoom Preencher: vista 1920x1080 (SurfaceView em 240,0), tela 2400x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.100
+legenda do app: tempo 116586 ms, atraso 7000 ms, est 116726 ms -> (nada)
+legenda do app: tempo 116836 ms, atraso 7000 ms, est 116936 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 12 @110s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+AUDIOSYNC GATILHO motivo=segunda-tentativa-com-atraso-manual(7000 ms) legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=2 sem_confiança=1 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=32 paradas=0 razão_mínima=0.76 carregando=0 quadros_perdidos=20
+AUDIOSYNC começando: posição 118 s, duração 300 s, atraso atual 7000 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=50218 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=6 ms total=45 ms leitura_estimada=0 MB leitura_real=? pss=72->72 MB java=7->7 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=2
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=e2e95c9a407bbc0e|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=2 sem_confiança=2 estado=nova]
+amostra: imagem 192x108, proporção do vídeo 1.778, quadro 192x108, linhas com imagem 108, preto em cima 0, embaixo 0
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=72MB java=8/512MB nativo=79MB livre=1114MB limiar=144MB poucaMemoria=false
+tela: modo Normal
+legenda do app: tempo 126542 ms, atraso 7000 ms, est 126644 ms -> (nada)
+legenda do app: tempo 126796 ms, atraso 7000 ms, est 126899 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 13 @120s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=73MB java=8/512MB nativo=79MB livre=1113MB limiar=144MB poucaMemoria=false
+tela: modo Preencher (barras já medidas)
+zoom Preencher: vista 1920x1080 (SurfaceView em 240,0), tela 2400x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.100
+zoom Preencher: vista 1920x1080 (SurfaceView em 240,0), tela 2400x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.100
+zoom Preencher: vista 1920x1080 (SurfaceView em 240,0), tela 2400x1080, proporção do vídeo 1.778, barras 0.000/0.000/0.000/0.000, fator 1.100
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=SurfaceView 0x0, vout=true
+hash=0ab7de22282a3821 tamanho=83460529 arquivo=wide.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+ciclo: evento Vout, saídas=1
+áudio: foco concedido
+4K real: imagem 1920x804
+vistas do vídeo: SurfaceView(vídeo) SurfaceView
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração absurda -> -98.00
+  grupo 1: 1 legenda(s), nome 0.00, duração absurda -> -99.00
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=200021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.3320
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (d3:u|h:0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 37 ms)
+legenda do app: tempo 1913 ms, atraso 0 ms, est 1913 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 01 @0s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=64MB java=4/512MB nativo=83MB livre=1144MB limiar=144MB poucaMemoria=false
+AUDIOSYNC legenda ativa: 0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+AUDIOSYNC GATILHO motivo=início legenda=0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=1.03 carregando=0 quadros_perdidos=35
+AUDIOSYNC começando: posição 5 s, duração 200 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4095 origem=audio
+AUDIOSYNC resultado: poucas falas na legenda | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=11 ms total=11 ms leitura_estimada=0 MB leitura_real=? pss=69->69 MB java=4->4 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+AUDIOSYNC GATILHO motivo=sem-confiança legenda=0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw decisão=agendar UMA segunda tentativa em 45 s: o áudio não tem certeza [análises=1 sem_confiança=1 estado=nova]
+legenda do app: tempo 9504 ms, atraso 0 ms, est 9606 ms -> (nada)
+legenda do app: tempo 9758 ms, atraso 0 ms, est 9858 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 02 @10s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 19484 ms, atraso 0 ms, est 19688 ms -> (nada)
+legenda do app: tempo 19749 ms, atraso 0 ms, est 19854 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 03 @20s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=72MB java=6/512MB nativo=84MB livre=1178MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 29520 ms, atraso 0 ms, est 29641 ms -> (nada)
+legenda do app: tempo 29774 ms, atraso 0 ms, est 29876 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+tela: modo Preencher (mede as barras antes de aplicar)
+amostra: imagem 192x80, proporção do vídeo 2.388, quadro 191x80, linhas com imagem 80, preto em cima 0, embaixo 0
+amostra: imagem 192x80, proporção do vídeo 2.388, quadro 191x80, linhas com imagem 80, preto em cima 0, embaixo 0
+zoom Preencher: vista 2400x1006 (SurfaceView em 0,37), tela 2400x1080, proporção do vídeo 2.388, barras 0.000/0.000/0.000/0.000, fator 1.075
+zoom Preencher: vista 2400x1006 (SurfaceView em 0,37), tela 2400x1080, proporção do vídeo 2.388, barras 0.000/0.000/0.000/0.000, fator 1.075
+AUDIOSYNC estado: st=nova executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=73MB java=6/512MB nativo=84MB livre=1174MB limiar=144MB poucaMemoria=false
+amostra: imagem 192x80, proporção do vídeo 2.388, quadro 191x80, linhas com imagem 80, preto em cima 0, embaixo 0
+tela: modo Normal
+legenda do app: tempo 39484 ms, atraso 0 ms, est 39704 ms -> (nada)
+legenda do app: tempo 40005 ms, atraso 0 ms, est 40005 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC marca antiga de recusa ignorada: a recusa já não bloqueia a legenda (v2)
+AUDIOSYNC GATILHO motivo=segunda-tentativa-após-sem-confiança legenda=0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=2 sem_confiança=1 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=34 paradas=0 razão_mínima=0.79 carregando=0 quadros_perdidos=58
+AUDIOSYNC começando: posição 41 s, duração 200 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=58308 origem=audio
+AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=4 ms total=6 ms leitura_estimada=0 MB leitura_real=? pss=74->74 MB java=7->7 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC GATILHO motivo=pulado legenda=0ab7de22282a3821|http://10.0.2.2:8000/a1.srt#raw decisão=parar: vídeo curto [análises=2 sem_confiança=1 estado=parada]
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=73MB java=8/512MB nativo=85MB livre=1171MB limiar=144MB poucaMemoria=false
+tela: modo Preencher (barras já medidas)
+zoom Preencher: vista 2400x1006 (SurfaceView em 0,37), tela 2400x1080, proporção do vídeo 2.388, barras 0.000/0.000/0.000/0.000, fator 1.075
+zoom Preencher: vista 2400x1006 (SurfaceView em 0,37), tela 2400x1080, proporção do vídeo 2.388, barras 0.000/0.000/0.000/0.000, fator 1.075
+zoom Preencher: vista 2400x1006 (SurfaceView em 0,37), tela 2400x1080, proporção do vídeo 2.388, barras 0.000/0.000/0.000/0.000, fator 1.075
+legenda do app: tempo 49550 ms, atraso 0 ms, est 49650 ms -> (nada)
+legenda do app: tempo 49810 ms, atraso 0 ms, est 49927 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 06 @50s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=75MB java=8/512MB nativo=85MB livre=1172MB limiar=144MB poucaMemoria=false
