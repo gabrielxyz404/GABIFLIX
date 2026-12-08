@@ -191,7 +191,7 @@ jobs:
           profile: pixel_4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 2400 bash tools/assinatura-test/atualiza.sh tel apks
+          script: SEM_LANCAR=1 timeout 2400 bash tools/assinatura-test/atualiza.sh tel apks
       - name: Emulador de TV (Android 11)
         if: matrix.perfil == 'tv'
         uses: reactivecircus/android-emulator-runner@v2
