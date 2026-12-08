@@ -1,0 +1,26 @@
+perfil=tv versao=antes
+30
+Physical size: 1920x1080
+MemTotal:        2028624 kB
+x86
+fechar pendurado-1: onDestroy_bloqueou_ms=n/d onDestroy_inteiro_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=2.0 anr=0 max_quadros_perdidos=53 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-2: onDestroy_bloqueou_ms=n/d onDestroy_inteiro_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.0 anr=0 max_quadros_perdidos=70 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-3: onDestroy_bloqueou_ms=n/d onDestroy_inteiro_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.8 anr=0 max_quadros_perdidos=53 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-no-inicio-1: onDestroy_bloqueou_ms=n/d onDestroy_inteiro_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.4 anr=0 max_quadros_perdidos=51 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-no-inicio-2: onDestroy_bloqueou_ms=n/d onDestroy_inteiro_ms=n/d libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.9 anr=0 max_quadros_perdidos=54 ecra_depois=.tv.TvHomeActivity
+reabrir logo: ecra=.tv.TvHomeActivity tocando=  fatais=0
+ecras: inicio=.tv.TvHomeActivity
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config ecras (inicio à frente): ecra_agora=.tv.TvHomeActivity eventos_durante_a_ronda[8 wm_relaunch_resume_activity TvHomeActivity;] fatais=0
+ecras: catalogo=.tv.TvCatalogActivity
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config ecras (catalogo à frente): ecra_agora=.tv.TvCatalogActivity eventos_durante_a_ronda[8 wm_relaunch_resume_activity TvCatalogActivity;] fatais=0
+ecras: ficha=.tv.TvDetailActivity
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config ecras (ficha à frente): ecra_agora=.tv.TvDetailActivity eventos_durante_a_ronda[8 wm_relaunch_resume_activity TvDetailActivity;] fatais=0
+config ecras: ao voltar ao catalogo: ecra=.tv.TvCatalogActivity eventos[1 wm_destroy_activity TvDetailActivity;]
+config ecras: ao voltar ao inicio: ecra=.tv.TvCatalogActivity eventos[1 wm_destroy_activity TvDetailActivity;] fatais=0
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config player: criacoes_do_player=0 (esperado 1) pid_igual=sim tocando_no_fim=true ecra=.PlayerActivity eventos[2 wm_relaunch_resume_activity PlayerActivity;] mudancas_sem_recriar=0
+audio na TV (inalterado): tocando_depois_de_BECOMING_NOISY=true (esperado true) pedidos_de_foco_do_app=0
+FIM
