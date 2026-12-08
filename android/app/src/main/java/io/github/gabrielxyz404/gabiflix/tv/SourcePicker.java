@@ -59,7 +59,7 @@ final class SourcePicker {
 
     /** um grupo de qualidade já ordenado */
     private static final class Group {
-        final int rank;           // 4, 3, 2, 0 (outras)
+        final int rank;           // 4, G_UPSCALED (4K ampliado), 3, 2, 0 (outras)
         final List<SourceItem> items;
         Group(int rank, List<SourceItem> items) { this.rank = rank; this.items = items; }
         String label() { return SourceItem.groupOf(rank); }
@@ -197,15 +197,15 @@ final class SourcePicker {
         for (Stremio.Source s : all) {
             if (s.torrent || s.url == null) continue;   // sem Real-Debrid/TorBox não toca
             SourceItem it = parsed.get(s);
-            if (it == null) parsed.put(s, it = SourceItem.parse(s));
+            if (it == null) parsed.put(s, it = SourceItem.parse(s).applyMeasured(it0(s)));
             items.add(it);
         }
         bestItem = SourceItem.best(items);
-        int[] ranks = {4, 3, 2, 0};
+        int[] ranks = {4, SourceItem.G_UPSCALED, 3, 2, 0};
         List<Group> next = new ArrayList<>();
         for (int r : ranks) {
             List<SourceItem> l = new ArrayList<>();
-            for (SourceItem it : items) if (SourceItem.groupRank(it.qRank) == r) l.add(it);
+            for (SourceItem it : items) if (it.gRank == r) l.add(it);
             if (l.isEmpty()) continue;
             java.util.Collections.sort(l, (x, y) -> SourceItem.compareBest(y, x));   // melhor primeiro; estável: a ordem do addon mantém-se nos empates
             next.add(new Group(r, l));
@@ -214,6 +214,12 @@ final class SourcePicker {
         head.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         if (groupsRv.isComputingLayout()) groupsRv.post(() -> groupAdapter.set(next)); else groupAdapter.set(next);
         if (!focusedOnce && !items.isEmpty()) { focusedOnce = true; focusFirstSource(); }
+    }
+
+    /** a altura que o leitor já mediu para esta fonte (0 = nunca): a fonte que dizia 4K e não era volta como "não é 4K" */
+    private int it0(Stremio.Source s) {
+        try { String k = io.github.gabrielxyz404.gabiflix.SourceRes.key("", s.title, 0); return k.isEmpty() ? 0 : io.github.gabrielxyz404.gabiflix.Not4kStore.height(a, k); }
+        catch (Throwable t) { return 0; }
     }
 
     private void focusFirstSource() { focusFirst(0); }
@@ -288,7 +294,7 @@ final class SourcePicker {
         public void onBindViewHolder(@NonNull GH h, int position) {
             Group g = groups.get(position);
             h.label.setText(g.label());
-            h.label.setTextColor(g.rank == 4 ? 0xFFE7C07A : g.rank == 3 ? 0xFFF4F4F6 : 0xFFA1A1AA);
+            h.label.setTextColor(g.rank == 4 ? 0xFFE7C07A : g.rank == SourceItem.G_UPSCALED ? 0xFFB8A07A : g.rank == 3 ? 0xFFF4F4F6 : 0xFFA1A1AA);
             int n = g.items.size();
             h.count.setText(n == 1 ? "1 fonte" : n + " fontes");
             h.cards.submit(g.items);

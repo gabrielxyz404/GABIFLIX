@@ -50,6 +50,19 @@ public class TvFichaTest {
         assertEquals(Arrays.asList("4K", "5.1"), TvFicha.badges(l));
     }
 
+    @Test public void quatroKDeVerdadeOuAmpliado() {
+        Stremio.Source up = src("[RD+] Torrentio 4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1\n💾 18.4 GB");
+        // só ampliado: "4K (ampliado)" e o HDR dessa fonte não conta
+        assertEquals(Arrays.asList("4K (ampliado)", "5.1"), TvFicha.badges(Arrays.asList(up)));
+        // com um 4K de verdade ao lado: "4K" e o HDR dele
+        Stremio.Source nat = src("[RD+] Torrentio 4k", "Oppenheimer.2023.2160p.WEB-DL.HDR10.x265\n💾 18.4 GB");
+        assertEquals(Arrays.asList("4K", "HDR", "5.1"), TvFicha.badges(Arrays.asList(up, nat)));
+        // o leitor já mediu a segunda como 1080p: deixa de ser 4K (e o seu HDR deixa de contar)
+        String k = io.github.gabrielxyz404.gabiflix.SourceRes.key("", nat.title, 0);
+        assertEquals(Arrays.asList("4K (ampliado)", "5.1"), TvFicha.badges(Arrays.asList(up, nat), key -> key.equals(k) ? 1080 : 0));
+        assertTrue(TvFicha.badges(Arrays.asList(nat), key -> key.equals(k) ? 1080 : 0).isEmpty());
+    }
+
     @Test public void semFalsosPositivos() {
         assertTrue(TvFicha.badges(Arrays.asList(src("720p", "Filme.720p.HDRip.x264-GRP"))).isEmpty());          // HDRip não é HDR
         assertTrue(TvFicha.badges(Arrays.asList(src("720p", "Filme.720p.x265.1GB"))).isEmpty());                 // x265.1 não é 5.1
