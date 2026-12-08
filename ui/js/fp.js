@@ -108,7 +108,7 @@
     FP.hasNative = function () { return !!(w.GabiFlixNative && typeof w.GabiFlixNative.playSession === 'function'); };
     FP.today = function () { return new Date().toISOString().slice(0, 10); };
 
-    // serviços de streaming (os mesmos do app atual, com as mesmas cores)
+    // serviços de streaming (com as cores de cada um)
     FP.SERVICES = [
         { id: 'netflix', name: 'Netflix', short: 'Netflix', color: '#e50914', fg: '#FF6B73', bg: '#2A0C10' },
         { id: 'disney', name: 'Disney+', short: 'Disney+', color: '#3aa3ff', fg: '#6FB6FF', bg: '#0A1A38' },

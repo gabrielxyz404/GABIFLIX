@@ -165,13 +165,13 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 /* navegador: a sombra da cápsula de cima é mais forte (a app atual desenha duas camadas) */
 @media (min-width: 701px) { html[data-fp-app="web"][data-fp-route="detail"] .fp-top::before { box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 18px rgba(0,0,0,.28), 0 6px 18px rgba(0,0,0,.28); } }
 /* Página não encontrada */
-.fp-nf-title { letter-spacing: .14px; flex: 1 1 0; margin: 0; padding: 0 14px; font-size: 16.8px; font-weight: 500; color: rgba(143,175,255,.9); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fp-nf-title { letter-spacing: .14px; flex: 1 1 0; margin: 0; padding: 0 14px; font-size: 16.8px; font-weight: 500; color: rgba(255,255,255,.88); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fp-nf-title[hidden] { display: none; }
 .fp-top.is-nf .fp-top-space { display: none; }
 .fp-nf { display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100 * var(--dvh) - 84px); margin-top: 84px; }
 .fp-nf img { display: block; flex: none; width: 168px; height: 168px; margin-bottom: 14px; }
 html[data-fp-route="notfound"] body { background: linear-gradient(41deg, #000 0%, #0e0e0e 100%); }
-.fp-nf-label { max-width: 60%; font-size: 35px; line-height: 44px; text-align: center; color: rgba(143,175,255,.9); }
+.fp-nf-label { max-width: 60%; font-size: 35px; line-height: 44px; text-align: center; color: rgba(255,255,255,.88); }
 html[data-fp-route="notfound"] #view { margin: 0 !important; }
 .fp-top.is-nf .fp-top-back { margin: 0 0 0 14px; }
 @media (max-width: 640px) { .fp-top.is-nf .fp-top-back { margin-right: 14px; } }

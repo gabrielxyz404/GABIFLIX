@@ -42,7 +42,7 @@ with sync_playwright() as p:
     # sem ponte: nem o cartão
     for prof, w in (("phone", 412), ("mac", 1440)):
         ctx, pg, errs = start(b, prof, False, "#/settings?sec=leitor")
-        ok(pg.locator(".fp-sa-tab.is-on").inner_text() == "Leitor" and pg.locator(CARD).count() == 0, f"{w}px: sem ponte, o cartão não existe")
+        ok(pg.locator("[data-fp=tab-leitor]").count() == 0 and pg.locator(".fp-sa-tab.is-on").inner_text() == "Conta" and pg.locator(CARD).count() == 0, f"{w}px: sem ponte, não há separador Leitor nem cartão")
         ctx.close()
     # ponte sem openSubtitleTest (ex.: versão antiga do app): sem cartão
     ctx, st = new_ctx(b, "phone", native=True); ctx.add_init_script(estados.AUTH); pg = ctx.new_page(); estados.new_open(pg, "#/settings?sec=leitor"); pg.wait_for_selector(".fp-sa-tab", timeout=20000); pg.wait_for_timeout(800)

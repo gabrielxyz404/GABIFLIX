@@ -158,7 +158,7 @@ def run_profile(b, prof):
     res["pesquisa"] = q
     # ---- 6. trocar de página (custo síncrono da rota + 2 frames) ----
     tr = {}
-    for h in ("#/library", "#/discover", "#/settings", "#/addons", "#/"):
+    for h in ("#/library", "#/settings", "#/addons", "#/"):
         pg.wait_for_timeout(500)
         t = pg.evaluate("""(h)=>new Promise(function(res){var t0=performance.now();addEventListener('hashchange',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){res(performance.now()-t0)})})},{once:true});location.hash=h})""", h)
         tr[h] = round(t)

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f05252"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c81e1e"/><stop offset="1" stop-color="#8f1414"/></linearGradient>
+    <radialGradient id="s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ef4444" stop-opacity=".28"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="150" cy="258" rx="92" ry="20" fill="url(#s)"/>
+  <!-- aba de trás -->
+  <path d="M90 156 L150 126 L150 92 L84 124 Z" fill="#ff8a8a"/>
+  <path d="M210 156 L150 126 L150 92 L216 124 Z" fill="#f87171"/>
+  <!-- interior -->
+  <path d="M90 156 L150 126 L210 156 L150 186 Z" fill="#5c0f0f"/>
+  <!-- caixa -->
+  <path d="M90 156 L150 186 L150 252 L90 222 Z" fill="url(#l)"/>
+  <path d="M210 156 L150 186 L150 252 L210 222 Z" fill="url(#r)"/>
+  <!-- abas da frente, abertas -->
+  <path d="M90 156 L150 186 L128 204 L72 178 Z" fill="#ff9a9a" opacity=".95"/>
+  <path d="M210 156 L150 186 L172 204 L228 178 Z" fill="#f05252" opacity=".95"/>
+  <!-- play -->
+  <path d="M110 205 L132 217 L110 229 Z" fill="#fff" fill-opacity=".92" transform="translate(-2 6)"/>
+  <!-- confetis -->
+  <g fill="#ef4444"><circle cx="64" cy="82" r="5"/><circle cx="238" cy="70" r="4"/><circle cx="262" cy="146" r="3.5"/><circle cx="40" cy="170" r="3"/></g>
+  <g fill="#fff" fill-opacity=".7"><circle cx="106" cy="56" r="3.5"/><circle cx="196" cy="48" r="3"/><circle cx="250" cy="104" r="2.5"/><circle cx="52" cy="124" r="2.5"/></g>
+  <g stroke="#f87171" stroke-width="3" stroke-linecap="round"><path d="M150 34v14M143 41h14"/><path d="M268 196v10M263 201h10"/><path d="M30 218v10M25 223h10"/></g>
+</svg>

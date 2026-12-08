@@ -13,7 +13,7 @@ def rep(ok, name, info=""):
 
 # a ficha tem dois desenhos: estreito (telemóvel, .fp-dp-*) e largo (Mac e navegador, .fp-dm-*)
 TITLE = ".fp-dp-title, .fp-dm-title"
-ROUTES = ["#/", "#/servico/netflix", "#/detail/movie/tt0816692", "#/detail/series/tt0944947", "#/search?search=inter", "#/library", "#/discover", "#/addons", "#/settings", "#/nao-existe"]
+ROUTES = ["#/", "#/servico/netflix", "#/detail/movie/tt0816692", "#/detail/series/tt0944947", "#/search?search=inter", "#/library", "#/addons", "#/settings", "#/nao-existe"]
 OVER = """() => {
   const vw = document.documentElement.clientWidth, out = [];
   const sc = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p); if (/(auto|scroll|hidden|clip)/.test(o.overflowX)) return true; } return false; };
