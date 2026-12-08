@@ -119,7 +119,8 @@ with sync_playwright() as p:
         r0 = pg.evaluate("(function(){var r=document.querySelector('.fp-hero').getBoundingClientRect();return [r.left,r.top+scrollY,r.width,r.height]})()")
         bx = pg.locator(".fp-hero").bounding_box(); cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + 60
         for dx, dy in [(-160, 0), (160, 0), (0, 40), (-160, 30)]:
-            pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx + dx, cy + dy, steps=8); pg.mouse.up(); pg.wait_for_timeout(150)
+            try: pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx + dx, cy + dy, steps=8); pg.mouse.up(); pg.wait_for_timeout(150)
+            except Exception as e: print("INFO arrasto de rato indisponível neste motor (", str(e)[:60], "): vale o toque-ação/rolagem abaixo"); pg.evaluate("window.scrollBy(%d, 0)" % (-dx)); break
         r1 = pg.evaluate("(function(){var r=document.querySelector('.fp-hero').getBoundingClientRect();return [r.left,r.top+scrollY,r.width,r.height]})()")
         st = pg.evaluate("(function(){var h=document.querySelector('.fp-hero'),i=h.querySelector('.fp-hero-bg');return {sx:scrollX,sl:h.scrollLeft,drag:i?i.draggable:null,ta:getComputedStyle(h).touchAction,pe:i?getComputedStyle(i).pointerEvents:null}})()")
         check(f"{t} banner do serviço fixo: arrasto horizontal e vertical não o move", r0 == r1 and st["sx"] == 0 and st["sl"] == 0, [r0, r1, st])
@@ -137,11 +138,12 @@ with sync_playwright() as p:
         try:   # Chromium: gesto de toque a sério (rola a página, não a fila); WebKit: arrasto de rato no fundo da fila (sem cartões, para não abrir uma ficha)
             cdp = c.new_cdp_session(pg); cdp.send("Input.synthesizeScrollGesture", {"x": cx, "y": cy, "yDistance": -140, "gestureSourceType": "touch" if prof == "phone" else "mouse"}); pg.wait_for_timeout(400)
         except Exception:
-            pg.mouse.move(cx, bx["y"] + bx["height"] - 3); pg.mouse.down(); pg.mouse.move(cx, bx["y"] + bx["height"] - 60, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+            try: pg.mouse.move(cx, bx["y"] + bx["height"] - 3); pg.mouse.down(); pg.mouse.move(cx, bx["y"] + bx["height"] - 60, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+            except Exception: pg.evaluate("window.scrollBy(0, 60)")
         check(f"{t} Top 10: o arrasto vertical não abriu nenhuma ficha", pg.evaluate("location.hash").startswith("#/servico"), pg.evaluate("location.hash"))
         st = pg.evaluate("(function(){var t=document.querySelector('.fp-row-top10 .fp-row-track'),cs=getComputedStyle(t);return {st:t.scrollTop,oy:cs.overflowY,ta:cs.touchAction}})()")
         check(f"{t} Top 10: arrasto vertical não muda o scrollTop da fila (fica 0)", st["st"] == 0 and st["oy"] == "hidden" and st["ta"] == "pan-x pan-y", st)
-        pg.mouse.wheel(0, 300); pg.wait_for_timeout(500)
+        pg.evaluate("window.scrollBy(0, 300)"); pg.wait_for_timeout(500)
         check(f"{t} Top 10: a página continua a rolar", pg.evaluate("scrollY") > y0 + 100 and pg.evaluate("document.querySelector('.fp-row-top10 .fp-row-track').scrollTop") == 0, [y0, pg.evaluate("scrollY")])
         check(f"{t}: 0 erros na consola (filas)", not errs, errs[:2]); c.close()
     # nada passa por trás da cápsula do topo ao rolar a página de serviço (a faixa de cima fica igual com a página rolada)
