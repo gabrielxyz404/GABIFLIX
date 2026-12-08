@@ -216,6 +216,29 @@ final class AudioSyncSession {
         var r = ses.solve()
         stats.solves += 1
         stats.stage1Accepted = r.accepted && (r.driftMore ?? []).isEmpty
+        // verificação tardia (v3): as 3 janelas de perto só vêem os primeiros minutos; uma legenda de OUTRO CORTE que é certa no início e errada depois passava como "certa". Com a etapa 1
+        // aceite e nenhuma janela tardia, ouve UMA janela mais tarde no filme: só se for FORTE e CONTRADISSER o modelo (desvio > confirmTolMs) é que entra na sessão e a análise
+        // continua como se a etapa 1 não tivesse aceite (janelas longe, depois os troços). Confirmada, incerta ou sem captura: o resultado fica como estava (nunca se recusa por isto).
+        if P.tailCheck && stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0 && !stop() {
+            var hasLate = false
+            for w in all where Double(w.startMs) >= P.lateFrac * Double(durMs) { hasLate = true }
+            if !hasLate {
+                let have = all.map { $0.startMs }
+                let pl = planConfirm(cues, r.scale, r.fitOffsetMs, durMs, 1, lenMs, have)
+                if !pl.isEmpty, let w = src(pl[0][0], pl[0][1], all.count, all.count + 1) {
+                    all.append(w)
+                    stats.tail += 1
+                    let ck = AudioAligner.checkModel(cues, w, r.scale, r.fitOffsetMs, P)
+                    if ck.verdict == AudioAligner.checkContradict {
+                        stats.tailContradicts = true
+                        ses.addWindow(w)
+                        r = ses.solve()
+                        stats.solves += 1
+                        stats.stage1Accepted = false
+                    }
+                }
+            }
+        }
         // etapa 2: janelas longe do ponto (as pedidas pela prova de deriva, senão as espalhadas), da mais afastada para a mais próxima
         if !stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0 {
             let cx = all.map { $0.startMs }.reduce(0, +) / max(1, all.count)
@@ -235,6 +258,37 @@ final class AudioSyncSession {
                 r = ses.solve()
                 stats.solves += 1
             }
+        }
+        // troços (cortes): o alinhador viu trechos com deslocamentos diferentes mas a prova por trecho ainda não fecha (o corte é incerto, ou falta uma janela forte dentro de
+        // um trecho): ouve as janelas que ele pede (bisseção do corte) e as que faltam a cada trecho, poucas rodadas e poucas janelas; só se aplica com a prova por trecho
+        // (AudioResult.piecesOk, a mesma de analyze): sem ela continua recusada, como antes
+        var cutRounds = 0, extraWins = 0
+        if r.cutsWarning && !r.piecesOk && r.more == nil { ses.resetRounds(); r = ses.solve(); stats.solves += 1 }   // as rodadas já se gastaram com sugestões que ninguém usou
+        while r.cutsWarning && !r.piecesOk && cutRounds < P.nearCutRounds && extraWins < P.nearCutExtraWins && !stats.stoppedEarly && stats.failed == 0 {
+            var ask: [[Int]] = []
+            if let m = r.more { ask.append(contentsOf: m) }
+            let have = all.map { $0.startMs }
+            ask.append(contentsOf: piecesMore(cues, r, durMs, lenMs, have, P))
+            if ask.isEmpty { break }
+            cutRounds += 1
+            var got = false
+            for m in ask {
+                if extraWins >= P.nearCutExtraWins { break }
+                if stop() { stats.stoppedEarly = true; break }
+                var have2 = false
+                for w in all where m[0] < w.startMs + w.durationMs && m[0] + m[1] > w.startMs { have2 = true }
+                if have2 { continue }
+                guard let w = src(m[0], m[1], all.count, all.count + ask.count) else { stats.failed += 1; break }
+                ses.addWindow(w)
+                all.append(w)
+                extraWins += 1
+                got = true
+            }
+            if !got { break }
+            ses.resetRounds()
+            r = ses.solve()
+            stats.solves += 1
+            stats.cutRounds = cutRounds
         }
         r.windows = ses.windowCount
         let dense = 3
@@ -260,7 +314,8 @@ final class AudioSyncSession {
     }
 
     struct NearStats {
-        var planned = 0, failed = 0, solves = 0
+        var planned = 0, failed = 0, solves = 0, cutRounds = 0, tail = 0
+        var tailContradicts = false
         var stoppedEarly = false
         var stage1Accepted = false
     }
@@ -422,9 +477,117 @@ final class AudioSyncSession {
         return out
     }
 
+    /** densidade (s de fala por s) em blocos de 5 s de uma lista de falas em tempo de VÍDEO, e as somas acumuladas */
+    private static func presum(_ cues: [AudioCue], _ durMs: Int, _ bin: Int, _ nb: Int) -> [Double] {
+        var sp = [Double](repeating: 0, count: nb)
+        for c in cues where c.speech {
+            let e = c.speechEnd(true)
+            var t = max(0, c.startMs)
+            while t < e && t < durMs {
+                sp[t / bin] += Double(min(bin, e - t)) / Double(bin)
+                t += bin
+            }
+        }
+        var pre = [Double](repeating: 0, count: nb + 1)
+        for i in 0..<nb { pre[i + 1] = pre[i] + sp[i] }
+        return pre
+    }
+
+    /** as falas da legenda no tempo do VÍDEO pelo modelo (tempoCorrigido = escala x tempoLegenda + deslocamento) */
+    static func mapCues(_ cues: [AudioCue], _ scale: Double, _ offsetMs: Double) -> [AudioCue] {
+        return cues.map { AudioCue(startMs: jround(scale * Double($0.startMs) + offsetMs), endMs: jround(scale * Double($0.endMs) + offsetMs), chars: $0.chars, speech: $0.speech) }
+    }
+
+    /**
+     * janelas para CONFIRMAR uma correção suspeita: n janelas de lenMs que ainda não foram ouvidas, de preferência MAIS TARDE no filme do que todas as ouvidas (uma correção
+     * que se sustenta no fim do filme não é um acaso do início), no trecho de maior fala (as falas da legenda levadas ao tempo do vídeo pelo modelo). Sem lugar mais tarde,
+     * usa o melhor sítio livre.
+     */
+    static func planConfirm(_ cues: [AudioCue], _ scale: Double, _ offsetMs: Double, _ durMs: Int, _ n: Int, _ lenMs: Int, _ haveStarts: [Int]) -> [[Int]] {
+        let bin = 5000
+        let nb = durMs / bin + 1
+        let pre = presum(mapCues(cues, scale, offsetMs), durMs, bin, nb)
+        let wb = lenMs / bin
+        let lo = max(0, durMs / 25), hi = durMs - durMs / 25
+        var later = 0
+        for h in haveStarts { later = max(later, h + lenMs) }
+        var taken = haveStarts
+        var out: [[Int]] = []
+        for _ in 0..<max(0, n) {
+            var pick = -1
+            var pass = 0
+            while pass < 2 && pick < 0 {
+                var best = -1.0
+                var i = lo / bin
+                while (i + wb) * bin <= hi && i + wb <= nb {
+                    let st = i * bin
+                    i += 1
+                    if pass == 0 && st < later { continue }
+                    var clash = false
+                    for t in taken where abs(st - t) < lenMs + bin { clash = true; break }
+                    if clash { continue }
+                    let d = (pre[st / bin + wb] - pre[st / bin]) / Double(wb)
+                    if d > best { best = d; pick = st }
+                }
+                if best < 0.15 { pick = -1 }
+                pass += 1
+            }
+            if pick < 0 { break }
+            out.append([pick / 10 * 10, lenMs])
+            taken.append(pick)
+        }
+        return out
+    }
+
+    /**
+     * janelas que faltam à PROVA POR TROÇO: para cada trecho do ajuste por partes com menos de pieceMinStrong janelas fortes inteiras dentro dele, uma janela de lenMs no
+     * sítio de maior fala DESSE trecho (as falas da legenda do trecho levadas ao tempo do vídeo pelo modelo dele), longe das bordas (zona incerta do corte) e das já ouvidas.
+     */
+    static func piecesMore(_ cues: [AudioCue], _ r: AudioResult, _ durMs: Int, _ lenMs: Int, _ haveStarts: [Int], _ P: AudioAligner.Params) -> [[Int]] {
+        guard let sg = r.segments, sg.count >= 2, r.pieceStrong.count == sg.count else { return [] }
+        let bin = 5000
+        let nb = durMs / bin + 1
+        let wb = lenMs / bin
+        let n = sg.count
+        var taken = haveStarts
+        var out: [[Int]] = []
+        for k in 0..<n {
+            if r.pieceStrong[k] >= P.pieceMinStrong { continue }
+            let fromSub = k == 0 ? Int.min / 4 : sg[k].fromSubMs, toSub = k == n - 1 ? Int.max / 4 : sg[k + 1].fromSubMs
+            var mine: [AudioCue] = []
+            for c in cues where c.startMs >= fromSub && c.startMs < toSub {
+                mine.append(AudioCue(startMs: jround(sg[k].scale * Double(c.startMs) + sg[k].offsetMs), endMs: jround(sg[k].scale * Double(c.endMs) + sg[k].offsetMs), chars: c.chars, speech: c.speech))
+            }
+            let pre = presum(mine, durMs, bin, nb)
+            // o trecho no tempo do vídeo: do fim do corte anterior ao início do seguinte, com uma folga nas bordas
+            var mlo = k == 0 ? 0 : jround(max(sg[k].scale * Double(sg[k].fromSubMs) + sg[k].offsetMs, sg[k - 1].scale * Double(sg[k].fromSubMs) + sg[k - 1].offsetMs)) + 15_000
+            var mhi = k == n - 1 ? durMs : jround(min(sg[k + 1].scale * Double(sg[k + 1].fromSubMs) + sg[k + 1].offsetMs, sg[k].scale * Double(sg[k + 1].fromSubMs) + sg[k].offsetMs)) - 15_000
+            mlo = max(mlo, durMs / 25); mhi = min(mhi, durMs - durMs / 25)
+            var best = -1.0
+            var pick = -1
+            var i = mlo / bin
+            while (i + wb) * bin <= mhi && i + wb <= nb {
+                let st = i * bin
+                i += 1
+                var clash = false
+                for t in taken where abs(st - t) < lenMs + bin { clash = true; break }
+                if clash { continue }
+                let d = (pre[st / bin + wb] - pre[st / bin]) / Double(wb)
+                if d > best { best = d; pick = st }
+            }
+            if pick < 0 || best < 0.15 { continue }
+            out.append([pick / 10 * 10, lenMs])
+            taken.append(pick)
+        }
+        return out
+    }
+
     var allWindows: [AudioWindow] { return windows }
 
     func addWindow(_ w: AudioWindow) { windows.append(w) }
+
+    /** a análise "near" gasta rodadas com as janelas que o alinhador sugere em cada recusa (suggestMore) sem as usar: antes de pedir as dos troços, recomeça a contagem */
+    func resetRounds() { rounds = 0 }
 
     var windowCount: Int { return windows.count }
 

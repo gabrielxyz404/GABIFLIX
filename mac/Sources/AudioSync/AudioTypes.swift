@@ -33,9 +33,15 @@ final class AudioResult {
     var offsetMs = 0.0
     /** deslocamento estimado antes da banda morta */
     var rawOffsetMs = 0.0
+    /** o deslocamento que as janelas mediram (antes do refino por inícios de fala): o modelo contra o qual uma janela extra confirma (AudioAligner.checkModel) */
+    var fitOffsetMs = 0.0
     var winsValid = 0
     var winsAgree = 0
     var winMaxDev = 0.0
+    /** por janela com fala: o desvio ao modelo final (busca de +-150 ms) e se a janela é forte (confiável sozinha); aceite pela maioria robusta (as outras janelas ficam fora): trimmed */
+    var winDev: [Double] = []
+    var winStrong: [Bool] = []
+    var trimmed = false
     var scaleKnown = false
     var confidence = 0.0
     var reason = ""

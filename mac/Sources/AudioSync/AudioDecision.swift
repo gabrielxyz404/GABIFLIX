@@ -13,6 +13,11 @@ struct AudioDecision {
     var drift = false
     /** ajuste por partes a aplicar reescrevendo os tempos (atraso 0); nil = ajuste global */
     var pieces: [AudioSegment]? = nil
+    /** erro estimado da correção (ms): o maior desvio de uma janela com fala ao modelo (o que o teste de legendas mostra) */
+    var estErrMs = 0.0
+    /** correção ACEITE mas suspeita (erro estimado alto, ou deslocamento grande com poucas janelas): só vale com uma janela extra a confirmar; quem decide é AudioNearFlow */
+    var suspect = false
+    var suspectWhy = ""
 
     private static func segString(_ sg: [AudioSegment]) -> String {
         return "[" + sg.map { String(format: "[legenda>=%.1fs: k=%.5f off=%+.0fms]", Double($0.fromSubMs) / 1000.0, $0.scale, $0.offsetMs) }.joined(separator: ", ") + "]"
@@ -25,6 +30,7 @@ struct AudioDecision {
         let c0 = d.offsetMs, c1 = (d.scale - 1.0) * Double(durMs) + d.offsetMs
         if max(abs(c0), abs(c1)) < P.deadbandMs {
             d.kind = .ok
+            d.suspect = false
             d.targetDelay = 0
             d.note += " (a mudança fica abaixo de \(Int(P.deadbandMs)) ms em todo o filme: não mexo)"
         }
@@ -60,7 +66,20 @@ struct AudioDecision {
         let scaled = abs(a - 1.0) > 1e-9
         o.kind = (scaled || abs(Double(o.targetDelay - currentDelay)) >= P.deadbandMs) ? .fix : .ok
         o.note += String(format: " escala=%.5f deslocamento=%.0f ms", a, off) + (r.driftScale ? " (deriva provada pelas janelas)" : "")
+        o.estErrMs = r.winMaxDev
+        if o.kind == .fix { markSuspect(&o, r, P) }
         return o
+    }
+
+    /**
+     * Correção aceite mas suspeita: o erro estimado (maior desvio de uma janela ao modelo) passa de suspectErrMs, ou o deslocamento é grande (>= bigShiftMs) e há menos de
+     * bigShiftMinWins janelas com fala para o sustentar. Uma correção suspeita não se aplica sem uma janela extra que a confirme (AudioNearFlow); antes estragar menos do que aceitar mal.
+     */
+    static func markSuspect(_ o: inout AudioDecision, _ r: AudioResult, _ P: AudioAligner.Params) {
+        o.suspect = false
+        o.suspectWhy = ""
+        if r.winMaxDev > P.suspectErrMs { o.suspect = true; o.suspectWhy = "erro estimado \(jround(r.winMaxDev)) ms acima de \(jround(P.suspectErrMs)) ms" }
+        else if abs(r.rawOffsetMs) >= P.bigShiftMs && r.winsValid < P.bigShiftMinWins { o.suspect = true; o.suspectWhy = "deslocamento de \(jround(r.rawOffsetMs / 1000.0)) s sustentado por só \(r.winsValid) janelas" }
     }
 
     /** novo tempo de uma fala da legenda pelo ajuste por partes */
@@ -153,7 +172,7 @@ enum AudioCandidateScan {
         return b
     }
 
-    private static func tier(_ v: Int) -> Int { return v == AudioPtVariant.pt ? 0 : v == AudioPtVariant.br ? 1 : 2 }
+    static func tier(_ v: Int) -> Int { return v == AudioPtVariant.pt ? 0 : v == AudioPtVariant.br ? 1 : 2 }
 
     static func better(_ a: Row, _ b: Row) -> Bool {
         let pa = a.decision!.pieces != nil ? 1 : 0, pb = b.decision!.pieces != nil ? 1 : 0
@@ -163,5 +182,84 @@ enum AudioCandidateScan {
         let za = a.result!.z, zb = b.result!.z
         if abs(za - zb) > 1.0 { return za > zb }
         return a.cand.prior < b.cand.prior
+    }
+
+    /** quando parar (cancelamento, prazo): chamado entre uma legenda e outra */
+    typealias Stop = () -> Bool
+
+    /** o resultado de uma passagem pelas outras legendas */
+    struct Scan {
+        var rows: [Row] = []
+        var best: Row? = nil
+        var tested = 0, total = 0
+        var limited = false
+        var ms = 0
+    }
+
+    /**
+     * "Limpa": aceite SEM partes, sem ser suspeita (erro estimado <= suspectErrMs; deslocamento grande só com janelas que cheguem). É o que se pede a uma legenda
+     * que vai TROCAR a escolhida: a troca nunca pode trazer um erro maior do que o que se queria evitar.
+     */
+    static func clean(_ r: Row?, _ P: AudioAligner.Params) -> Bool {
+        guard let r = r, let d = r.decision, r.result != nil else { return false }
+        return d.kind != .refused && d.pieces == nil && !d.suspect && d.estErrMs <= P.suspectErrMs
+    }
+
+    /** as legendas por ordem de tentativa: PT-PT, PT-BR, desconhecida; dentro de cada variante, a ordem do app (ordenação estável como a do Java) */
+    static func order(_ others: [Cand]) -> [Cand] {
+        let idx = others.enumerated().sorted { a, b in
+            let t = tier(a.element.variant) - tier(b.element.variant)
+            if t != 0 { return t < 0 }
+            if a.element.prior != b.element.prior { return a.element.prior < b.element.prior }
+            return a.offset < b.offset
+        }
+        return idx.map { $0.element }
+    }
+
+    /** primeiro as janelas PERTO de onde se está (as da etapa 1): as de longe, escolhidas para a legenda errada, discordam por causa da deriva da referência e recusavam a certa */
+    static func scoreNear(_ c: Cand, _ ws: [AudioWindow], _ durMs: Int, _ nowMs: Int, _ nearSpanMs: Int, _ P: AudioAligner.Params) -> Row {
+        if ws.count > 3 {
+            let near = ws.filter { $0.startMs >= nowMs && $0.startMs <= nowMs + nearSpanMs }
+            if near.count >= 2 && near.count < ws.count {
+                let rn = score(c, near, durMs, nowMs, 0, P)
+                if let d = rn.decision, d.kind == .fix || d.kind == .ok { return rn }
+            }
+        }
+        return score(c, ws, durMs, nowMs, 0, P)
+    }
+
+    /**
+     * Outras legendas PT contra as janelas JÁ capturadas (o áudio não se volta a descarregar por cada candidata): por ordem PT-PT, PT-BR, desconhecida; pára na primeira
+     * LIMPA, ao fim de altMaxCands legendas, ao fim de altMaxMs de tempo ou quando stop(). Nenhuma porta é relaxada; devolve a melhor limpa (ou, sem nenhuma limpa,
+     * a melhor por partes com prova: o ajuste por partes já tem a sua prova por trecho), ou nil.
+     */
+    static func scan(_ others: [Cand]?, _ ws: [AudioWindow], _ durMs: Int, _ nowMs: Int, _ nearSpanMs: Int, _ P: AudioAligner.Params, _ stop: Stop?) -> Scan {
+        var sc = Scan()
+        sc.total = others?.count ?? 0
+        guard let others = others, !others.isEmpty, !ws.isEmpty else { return sc }
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        for c in order(others) {
+            if let s = stop, s() { sc.limited = true; break }
+            if sc.tested >= P.altMaxCands || Int((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000) > P.altMaxMs { sc.limited = true; break }
+            let r = scoreNear(c, ws, durMs, nowMs, nearSpanMs, P)
+            sc.tested += 1
+            sc.rows.append(r)
+            if clean(r, P) { break }
+        }
+        sc.best = bestClean(sc.rows, P)
+        sc.ms = Int((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000)
+        return sc
+    }
+
+    /** a melhor entre as limpas (PT-PT antes de PT-BR, depois z, depois a ordem do app); sem limpas, a melhor aceite POR PARTES; senão nil */
+    static func bestClean(_ rows: [Row], _ P: AudioAligner.Params) -> Row? {
+        var b: Row? = nil
+        for r in rows where clean(r, P) && (b == nil || better(r, b!)) { b = r }
+        if b != nil { return b }
+        for r in rows {
+            guard let d = r.decision, d.kind != .refused, d.pieces != nil else { continue }
+            if b == nil || better(r, b!) { b = r }
+        }
+        return b
     }
 }
