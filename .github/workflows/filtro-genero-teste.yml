@@ -27,8 +27,9 @@ jobs:
         run: node --test tools/filtro-genero-test/generos.test.mjs
       - name: Gerador com dados simulados
         run: tools/filtro-genero-test/run-gerador.sh /tmp/gen-mock
-      - name: Gerador A SÉRIO (JustWatch + Wikidata) numa pasta de provas
+      - name: Gerador A SÉRIO (JustWatch + Wikidata) numa pasta de provas (com "sem-gerador" no nome do ramo salta-se)
         id: real
+        if: ${{ !contains(github.ref_name, 'sem-gerador') }}
         continue-on-error: true
         run: |
           mkdir -p /tmp/gen-real && cd /tmp/gen-real
@@ -142,11 +143,13 @@ jobs:
           BASE: http://localhost:8099
           BASE_OLD: http://localhost:8098
         run: |
-          set -o pipefail; mkdir -p /tmp/out/ficha
+          mkdir -p /tmp/out/ficha /tmp/out/bugs; rc=0
           cd tools/ui-propria-test
-          python3 ficha_tel.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel.log
-          python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-mac.log
-          python3 menu_test.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/menu.log
+          for t in ficha_tel ficha_mac menu_test fontes_web ficha_fixes; do
+            python3 $t.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/$t.log; [ ${PIPESTATUS[0]} -eq 0 ] || { echo "::error::$t falhou"; rc=1; }
+          done
+          SHOTS=/tmp/out/bugs python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/bugs.log; grep -q '^BUG ' /tmp/bugs.log && { echo "::error::bugs_fluidez"; rc=1; }
+          exit $rc
       - name: Fluidez da página de serviço antes x depois (telemóvel, CPU 4x, só Chromium)
         if: matrix.motor == 'chromium'
         id: medir
