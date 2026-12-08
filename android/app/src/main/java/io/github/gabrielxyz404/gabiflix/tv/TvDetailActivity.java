@@ -453,7 +453,7 @@ public class TvDetailActivity extends TvBase {
         badgeLatest = null;
         if (copy == null) return;
         badgeBusy = true;
-        Net.async(() -> TvFicha.badges(copy), (b, e) -> {
+        Net.async(() -> TvFicha.badges(copy, k -> io.github.gabrielxyz404.gabiflix.Not4kStore.height(this, k)), (b, e) -> {
             badgeBusy = false;
             if (isFinishing()) return;
             if (b != null) showBadges(b);
