@@ -1,0 +1,23 @@
+=== antes de abrir semelhantes-rapido (t=5s)
+Tasks: 278 total,   1 running, 277 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2891404K used,  1125120K free,   250632K buffers
+ Swap:  3012388K total,    38912K used,  2973476K free,  1622860K cached
+200%cpu   0%user   0%nice   0%sys 196%idle   4%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7606 root         20   0  10G 5.1M 4.2M R  0.0   0.1   0:00.01 top -n 1 -b -m 8
+ 7578 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:1]
+ 7563 artd         20   0  10G  11M 9.3M S  0.0   0.2   0:00.02 artd
+ 7560 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:2-virtio_vsock]
+ 7559 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/0:1]
+ 6193 root         20   0    0    0    0 I  0.0   0.0   0:00.07 [kworker/u4:2-phy1]
+ 5984 root         20   0    0    0    0 I  0.0   0.0   0:01.09 [kworker/1:0-virtio_vsock]
+ 3338 u0_a104      20   0  29G 133M  86M S  0.0   3.3   0:00.08 com.android.webview:webview_apk
+
+anr: 
+
+0x4b6c76e sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6c6bd5f u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xfaa9e0f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-08 18:29:23.114   802   834 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=69 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{45de74 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x4b6c76e sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6c6bd5f u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xfaa9e0f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-08 18:29:23.114   802   834 V WindowManagerShell: start default transition animation, info = {id=69 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{45de74 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x4b6c76e sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6c6bd5f u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0xfaa9e0f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-08 18:29:23.329   506  5732 D CoreBackPreview: Window{100e40e u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback null
+12-08 18:29:23.329   506  1664 W InputManager-JNI: Input channel object '100e40e io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+
