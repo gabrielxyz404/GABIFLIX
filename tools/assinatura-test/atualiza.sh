@@ -29,10 +29,12 @@ atualizar() {
   if ! grep -q "^Success" $OUT/$N-1-instalar-antigo.txt; then ok $N-0-antigo-instala "NAO APLICAVEL ($(tail -1 $OUT/$N-1-instalar-antigo.txt | cut -c1-120))"; return 2; fi
   [ "$(vcode)" = "$VA" ] && ok $N-1-antigo-instalado "SIM (versionCode $VA)" || { ok $N-1-antigo-instalado "NAO ($(vcode))"; falhou=1; }
   info > $OUT/$N-1-info-antigo.txt
-  adb shell input keyevent KEYCODE_WAKEUP; adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 30
-  snap $N-1-app-aberto-antigo; topact | tee $OUT/$N-1-topact.txt
+  if [ "$SEM_LANCAR" != 1 ]; then
+    adb shell input keyevent KEYCODE_WAKEUP; adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 30
+    snap $N-1-app-aberto-antigo; topact | tee $OUT/$N-1-topact.txt
+  fi
   if [ $raiz = 1 ]; then
-    adb shell "echo marcador-dados-do-app-antigo > /data/data/$PKG/files/marcador.txt"
+    adb shell "mkdir -p /data/data/$PKG/files && echo marcador-dados-do-app-antigo > /data/data/$PKG/files/marcador.txt"
     adb shell "cd /data/data/$PKG && find . -type f | sort | head -80" > $OUT/$N-1-ficheiros-antes.txt
     wc -l < $OUT/$N-1-ficheiros-antes.txt | xargs echo "ficheiros de dados antes:"
   fi
@@ -55,16 +57,21 @@ atualizar() {
   else ok $N-3c-dados-preservados "NAO VERIFICADO (sem root neste emulador; firstInstallTime mantido: $(grep -c firstInstallTime $OUT/$N-3-info-novo.txt))"; fi
   # firstInstallTime igual antes e depois = foi atualização, não reinstalação
   [ "$(grep firstInstallTime $OUT/$N-1-info-antigo.txt)" = "$(grep firstInstallTime $OUT/$N-3-info-novo.txt)" ] && ok $N-3d-firstInstallTime-igual SIM || ok $N-3d-firstInstallTime-igual NAO
-  adb logcat -c
-  for t in 1 2 3; do
-    adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1
-    adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 25
-    topact | grep -q "gabiflix" && break
-  done
-  snap $N-3-app-aberto-novo; topact | tee $OUT/$N-3-topact.txt
-  adb shell pidof $PKG | grep -q . && ok $N-3e-app-novo-corre SIM || { ok $N-3e-app-novo-corre NAO; falhou=1; }
-  adb logcat -d | grep -A4 "FATAL EXCEPTION" | grep -B1 -A3 "Process: $PKG" | head -20 > $OUT/$N-3-crash.txt
-  [ -s $OUT/$N-3-crash.txt ] && { ok $N-3f-sem-queda NAO; falhou=1; } || ok $N-3f-sem-queda SIM
+  if [ "$SEM_LANCAR" = 1 ]; then
+    ok $N-3e-app-novo-corre "NAO VERIFICADO (SEM_LANCAR=1: no emulador $PERFIL lançar a app derruba o emulador, 'adb: device offline', com o antigo e com o novo, em x86 e ARM; a prova aqui é só a assinatura e a atualização no lugar)"
+    adb shell pm path $PKG | grep -q . && ok $N-3f-instalado-no-fim SIM || { ok $N-3f-instalado-no-fim NAO; falhou=1; }
+  else
+    adb logcat -c
+    for t in 1 2 3; do
+      adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard >/dev/null 2>&1
+      adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 25
+      topact | grep -q "gabiflix" && break
+    done
+    snap $N-3-app-aberto-novo; topact | tee $OUT/$N-3-topact.txt
+    adb shell pidof $PKG | grep -q . && ok $N-3e-app-novo-corre SIM || { ok $N-3e-app-novo-corre NAO; falhou=1; }
+    adb logcat -d | grep -A4 "FATAL EXCEPTION" | grep -B1 -A3 "Process: $PKG" | head -20 > $OUT/$N-3-crash.txt
+    [ -s $OUT/$N-3-crash.txt ] && { ok $N-3f-sem-queda NAO; falhou=1; } || ok $N-3f-sem-queda SIM
+  fi
   if [ -n "$CIMA" ]; then
     adb install -r "$CIMA" > $OUT/$N-4-antigo-por-cima.txt 2>&1; cat $OUT/$N-4-antigo-por-cima.txt
     grep -q "^Success" $OUT/$N-4-antigo-por-cima.txt && { ok $N-4-chave-antiga-por-cima-do-novo "ACEITE (mau)"; falhou=1; } || ok $N-4-chave-antiga-por-cima-do-novo "RECUSADA ($(tail -1 $OUT/$N-4-antigo-por-cima.txt | cut -c1-120))"
