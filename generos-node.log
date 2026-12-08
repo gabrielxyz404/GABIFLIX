@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: o gerador usa os números do ficheiro de referência
+ok 1 - o gerador usa os números do ficheiro de referência
+  ---
+  duration_ms: 1.265341
+  ...
+# Subtest: o site usa os mesmos nomes, pela mesma ordem
+ok 2 - o site usa os mesmos nomes, pela mesma ordem
+  ---
+  duration_ms: 0.977697
+  ...
+# Subtest: toMeta: números por ordem, sem repetidos, sem géneros desconhecidos (eur)
+ok 3 - toMeta: números por ordem, sem repetidos, sem géneros desconhecidos (eur)
+  ---
+  duration_ms: 0.422205
+  ...
+# Subtest: clean: "g" só nos catálogos completos e só quando há géneros
+ok 4 - clean: "g" só nos catálogos completos e só quando há géneros
+  ---
+  duration_ms: 0.250261
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50.399584
