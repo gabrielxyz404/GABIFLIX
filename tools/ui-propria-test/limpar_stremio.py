@@ -1,6 +1,6 @@
 """Limpeza do que restava do Stremio na web (WEB-2/3/4): todas as páginas abrem sem erros e sem rolagem lateral (telemóvel 412, Mac 1280 e 1440),
 Definições (Conta, Interface com o zoom, Leitor só com a ponte nativa; sem opções herdadas), zoom guardado em fp.settings e migrado de profile.settings,
-?addon=<endereço> abre o formulário dos Addons (no endereço, no #/addons e noutra rota), #/discover vai para a Pesquisa, ícones de traço e imagens novas.
+?addon=<endereço> abre o formulário dos Addons (no endereço, no #/addons e noutra rota), as rotas herdadas do Stremio (#/discover, #/continuewatching, #/metadetails, #/intro) caem no Início, ícones de traço e imagens novas.
 Uso: [ENGINE=chromium|webkit] [SHOTS=dir] [BASE=http://localhost:8099] python3 limpar_stremio.py"""
 import os, sys, json
 from playwright.sync_api import sync_playwright
@@ -38,13 +38,13 @@ with sync_playwright() as p:
             ov = overflow(pg); vazio = pg.evaluate("!document.getElementById('view') || document.getElementById('view').children.length === 0")
             ok(ov <= 0 and not vazio, f"{tag} {r}: abre, com conteúdo e sem rolagem lateral (excesso {ov}px)")
             if r in ("#/settings", "#/addons", "#/") and w != 1280: pg.screenshot(path=f"{SHOTS}/{r.strip('#/') or 'inicio'}-{w}-{ENGINE}.png")
-        # rotas antigas
-        pg.evaluate("location.hash='#/discover'"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("location.hash") == "#/search", f"{tag}: #/discover (já não existe) vai para a Pesquisa")
-        pg.evaluate("location.hash='#/discover/x/movie/top?genre=Drama'"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("location.hash") == "#/search", f"{tag}: #/discover/... vai para a Pesquisa")
-        pg.evaluate("location.hash='#/continuewatching'"); pg.wait_for_timeout(700)
-        ok(pg.evaluate("location.hash") in ("#/", ""), f"{tag}: #/continuewatching vai para o Início")
+        # rotas antigas: já não têm página nem tratamento próprio, desenham o Início (o endereço fica como está)
+        for h in ("#/discover", "#/discover/x/movie/top?genre=Drama", "#/continuewatching", "#/metadetails/movie/tt0816692", "#/intro"):
+            pg.evaluate("location.hash='#/nao-existe'"); pg.wait_for_timeout(500)
+            pg.evaluate(f"location.hash={json.dumps(h)}")
+            try: pg.wait_for_selector(".fp-nv-svc", state="attached", timeout=8000); inicio = True
+            except Exception: inicio = False
+            ok(inicio and pg.evaluate("document.querySelector('.fp-nf') === null"), f"{tag}: {h} (rota herdada) cai no Início")
         ok(not errs, f"{tag}: sem erros na consola ({errs[:2]})")
         # nada do Stremio carregado
         gone = pg.evaluate("({i18n: typeof FP.t, old: typeof FP.oldIcon, langs: typeof FP.LANGNAMES, scripts: [].map.call(document.scripts, function(s){return s.src}).filter(function(s){return /discover|i18n|icons\\.js|settings-data/.test(s)}).length})")

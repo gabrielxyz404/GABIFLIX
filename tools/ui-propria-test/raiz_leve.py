@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 import common
 
 ENGINE, OUT, BASE = fm.ENGINE, fm.OUT, fm.BASE
-APAGADOS = ("9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css", "gabiflix/home.js", "images/splash/apple-splash-640-1136.jpg", "images/background_1.svg", "images/calendar_placeholder.png")
+APAGADOS = ("9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css", "gabiflix/home.js", "images/splash/apple-splash-640-1136.jpg", "images/background_1.svg", "images/calendar_placeholder.png", "fonts/Outfit.ttf", "fonts/PlusJakartaSans.ttf")
 
 def abre(b, prof, entry, hash_="", init=None, js=True):
     """abre a raiz como a app: devolve (página, erros da consola, pedidos de rede com falha, pedidos à app antiga)"""
@@ -56,13 +56,14 @@ def run():
             pg.wait_for_selector(".fp-nv-svc", state="attached", timeout=30000); pg.wait_for_timeout(800)
             check(f"{tag}: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço)", pg.evaluate("location.pathname").startswith("/ui/") and not antigos and not errs, (pg.evaluate("location.href"), antigos[:2], errs[:2]))
             ctx.close()
-            # 4. rotas que saíram: não levam para fora de ui/ e mostram a página não encontrada
-            for h in ("#/calendar", "#/player/abc", "#/continuewatching"):
+            # 4. rotas que saíram: não levam para fora de ui/; as herdadas do Stremio caem no Início, as outras mostram a página não encontrada
+            for h in ("#/calendar", "#/player/abc", "#/continuewatching", "#/discover"):
                 ctx, pg, errs, falhas, antigos = abre(b, prof, "/ui/index.html", h)
                 pg.wait_for_selector("#view > *", state="attached", timeout=30000); pg.wait_for_timeout(900)
-                loc = pg.evaluate("[location.pathname, location.hash, document.querySelector('#view').innerText.slice(0, 80)]")
-                esperado = "#/" if h == "#/continuewatching" else h
-                check(f"{tag}: {h} fica em ui/ ({'vai para o Início' if h == '#/continuewatching' else 'página não encontrada'}), sem erros", loc[0].startswith("/ui/") and loc[1] == esperado and not errs, (loc, errs[:2]))
+                herdada = h in ("#/continuewatching", "#/discover")
+                loc = pg.evaluate("[location.pathname, location.hash, document.querySelector('#view').innerText.slice(0, 80), !!document.querySelector('.fp-nf'), !!document.querySelector('.fp-nv-svc')]")
+                bom = loc[0].startswith("/ui/") and loc[1] == h and not errs and (loc[4] and not loc[3] if herdada else loc[3])
+                check(f"{tag}: {h} fica em ui/ ({'cai no Início' if herdada else 'página não encontrada'}), sem erros", bom, (loc, errs[:2]))
                 ctx.close()
         # 5. sem JavaScript a raiz também passa para ui/ (meta refresh dentro de noscript)
         ctx = b.new_context(java_script_enabled=False, service_workers="block"); pg = ctx.new_page()
@@ -73,7 +74,7 @@ def run():
             check(f"{ENGINE}: sem JavaScript a raiz passa para ui/", False, repr(e)[:160])
         ctx.close(); b.close()
     # 6. o que as apps testam no site e o que tem de ter saído
-    for ficheiro in ("manifest.json", "service-worker.js", "tv/index.html", "fonts/Outfit.woff2", "fonts/PlusJakartaSans.woff2", "fonts/Outfit.ttf"):
+    for ficheiro in ("manifest.json", "service-worker.js", "tv/index.html", "fonts/Outfit.woff2", "fonts/PlusJakartaSans.woff2"):
         try: st = urllib.request.urlopen(BASE + "/" + ficheiro).status
         except Exception as e: st = getattr(e, "code", repr(e))
         check(f"{ENGINE}: /{ficheiro} responde 200", st == 200, st)
