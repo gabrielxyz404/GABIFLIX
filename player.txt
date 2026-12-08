@@ -1,0 +1,60 @@
+12-08 02:09:40.028   470   507 I ActivityTaskManager: Fully drawn io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity: +787ms
+12-08 02:09:53.474  5584  5614 I GFUpdate: apks da release: [FramePlay-armeabi-v7a.apk, FramePlay.apk, GabiFlix.apk] processadores: [x86] -> FramePlay.apk
+12-08 02:09:54.850   470  5668 W NotificationService: Toast already killed. pkg=io.github.gabrielxyz404.gabiflix token=android.os.BinderProxy@ddc2566
+12-08 02:10:03.730   470  5668 I ActivityTaskManager: START u0 {act=android.settings.MANAGE_UNKNOWN_APP_SOURCES dat=package:io.github.gabrielxyz404.gabiflix cmp=com.android.tv.settings/.device.apps.specialaccess.ExternalSourcesActivity} from uid 10076
+12-08 02:10:07.234   470  5668 W NotificationService: Toast already killed. pkg=io.github.gabrielxyz404.gabiflix token=android.os.BinderProxy@4de7aae
+12-08 02:10:26.894   470  5668 I ActivityManager: Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 5732
+12-08 02:10:26.894   470  5668 I ActivityManager: Killing 5584:io.github.gabrielxyz404.gabiflix/u0a76 (adj 102): stop io.github.gabrielxyz404.gabiflix due to from pid 5732
+12-08 02:10:26.895   470  5668 W ActivityTaskManager: Force removing ActivityRecord{9712f7a u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t7 f}}: app died, no saved state
+12-08 02:10:27.266  5735  5735 W Monkey  : args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+12-08 02:10:27.266  5735  5735 W Monkey  :  arg: "io.github.gabrielxyz404.gabiflix"
+12-08 02:10:27.267  5735  5735 W Monkey  : data="io.github.gabrielxyz404.gabiflix"
+12-08 02:10:27.277   470  3423 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity} from uid 2000
+12-08 02:10:56.702   470  3064 I ActivityManager: Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 5925
+12-08 02:10:56.715   470  3064 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-08 02:10:56.752   470   509 I ActivityManager: Start proc 5933:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-08 02:10:57.108  5933  5933 I TetheringManager: registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-08 02:10:57.114   470  3423 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.tv.TvSearchActivity (has extras)} from uid 10076
+12-08 02:10:57.257   470  3432 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity (has extras)} from uid 10076
+12-08 02:10:57.568   470   507 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvLibraryActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-08 02:10:57.569   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvLibraryActivity: +852ms
+12-08 02:11:04.277   470  3064 I ActivityManager: Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 6009
+12-08 02:11:04.277   470  3064 I ActivityManager: Killing 5933:io.github.gabrielxyz404.gabiflix/u0a76 (adj 0): stop io.github.gabrielxyz404.gabiflix due to from pid 6009
+12-08 02:11:04.279   470  3064 W ActivityTaskManager: Force removing ActivityRecord{d09eed2 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t7 f}}: app died, no saved state
+12-08 02:11:04.350   470  5668 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-08 02:11:04.513   470   509 I ActivityManager: Start proc 6018:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-08 02:11:04.754  6018  6018 I TetheringManager: registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-08 02:11:05.386   470   507 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-08 02:11:05.386   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity: +1s33ms
+12-08 02:11:05.386   470   507 I ActivityTaskManager: Fully drawn io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity: +1s34ms
+12-08 02:11:05.473   470  6012 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity (has extras)} from uid 10076
+12-08 02:11:05.531  6018  6018 W LayerDrawable: 	at io.github.gabrielxyz404.gabiflix.tv.TvCatalogActivity.paintTabs(TvCatalogActivity.java:169)
+12-08 02:11:05.531  6018  6018 W LayerDrawable: 	at io.github.gabrielxyz404.gabiflix.tv.TvCatalogActivity.selectTab(TvCatalogActivity.java:178)
+12-08 02:11:05.531  6018  6018 W LayerDrawable: 	at io.github.gabrielxyz404.gabiflix.tv.TvCatalogActivity.onCreate(TvCatalogActivity.java:146)
+12-08 02:11:05.944   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity: +471ms
+12-08 02:11:26.096   470  1329 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity (has extras)} from uid 10076
+12-08 02:11:26.420   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity: +321ms
+12-08 02:11:43.204   470  3370 I ActivityManager: Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 6216
+12-08 02:11:43.204   470  3370 I ActivityManager: Killing 6018:io.github.gabrielxyz404.gabiflix/u0a76 (adj 0): stop io.github.gabrielxyz404.gabiflix due to from pid 6216
+12-08 02:11:43.204   470  3370 W ActivityTaskManager: Force removing ActivityRecord{e838cd1 u0 io.github.gabrielxyz404.gabiflix/.tv.TvCatalogActivity t7 f}}: app died, no saved state
+12-08 02:11:43.206   470  3370 W ActivityTaskManager: Force removing ActivityRecord{f65684e u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t7 f}}: app died, no saved state
+12-08 02:11:43.260   470  6219 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-08 02:11:43.290   470   509 I ActivityManager: Start proc 6225:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-08 02:11:43.444  6225  6225 I TetheringManager: registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-08 02:11:44.230   470   507 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-08 02:11:44.230   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity: +966ms
+12-08 02:11:44.230   470   507 I ActivityTaskManager: Fully drawn io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity: +968ms
+12-08 02:11:57.758   470   610 I ActivityManager: Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 6333
+12-08 02:11:57.758   470   610 I ActivityManager: Killing 6225:io.github.gabrielxyz404.gabiflix/u0a76 (adj 0): stop io.github.gabrielxyz404.gabiflix due to from pid 6333
+12-08 02:11:57.759   470   610 W ActivityTaskManager: Force removing ActivityRecord{62a8089 u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity t7 f}}: app died, no saved state
+12-08 02:11:58.296  6336  6336 W Monkey  : args: [-p, io.github.gabrielxyz404.gabiflix, -c, android.intent.category.LEANBACK_LAUNCHER, 1]
+12-08 02:11:58.297  6336  6336 W Monkey  :  arg: "io.github.gabrielxyz404.gabiflix"
+12-08 02:11:58.297  6336  6336 W Monkey  : data="io.github.gabrielxyz404.gabiflix"
+12-08 02:11:58.374   470  6219 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity} from uid 2000
+12-08 02:12:38.321   470  3423 I ActivityManager: Force stopping io.github.gabrielxyz404.gabiflix appid=10076 user=0: from pid 6484
+12-08 02:12:38.333   470  3423 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity (has extras)} from uid 2000
+12-08 02:12:38.372   470   509 I ActivityManager: Start proc 6494:io.github.gabrielxyz404.gabiflix/u0a76 for pre-top-activity {io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvHomeActivity}
+12-08 02:12:38.615  6494  6494 I TetheringManager: registerTetheringEventCallback:io.github.gabrielxyz404.gabiflix
+12-08 02:12:38.644   470  1323 I ActivityTaskManager: START u0 {cmp=io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity (has extras)} from uid 10076
+12-08 02:12:39.197   470   507 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.gabrielxyz404.gabiflix/1/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-08 02:12:39.197   470   507 I ActivityTaskManager: Displayed io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity: +863ms
