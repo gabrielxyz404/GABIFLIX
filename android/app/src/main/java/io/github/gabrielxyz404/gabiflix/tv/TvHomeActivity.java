@@ -472,6 +472,11 @@ public class TvHomeActivity extends TvBase {
                     {"Torrentio", "[TB+] Torrentio\n1080p", "Filme.2024.1080p.Dublado.PT-BR.mkv\n💾 3.1 GB"},
                     {"TorrentsDB", "[RD+] TorrentsDB 1080p", "Filme 2024 1080p BluRay\n💾 8.7 GB"},
                     {"TorrentsDB", "[TB⚡] TorrentsDB 720p", "Filme 2024 720p\n💾 1.2 GB"}};
+            if (i.getBooleanExtra("gfTest4k", false)) f = new String[][]{   // só nos testes do 4K de verdade: nativo, ampliado, um que o leitor vai medir e 1080p
+                    {"Torrentio", "[RD+] Torrentio\n4k DV | HDR", "Oppenheimer.2023.2160p.WEB-DL.DV.HDR10.DDP5.1.Atmos.x265-GRP\n👤 80 💾 18.4 GB ⚙️ RARBG"},
+                    {"Torrentio", "[RD+] Torrentio\n4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1 Atmos\n👤 12 💾 18.4 GB ⚙️ YTS"},
+                    {"Torrentio", "[TB+] Torrentio\n4k", "Filme.2024.NaoE4K.2160p.WEB-DL.x265-GRP.mkv\n👤 30 💾 7.5 GB ⚙️ TPB"},
+                    {"Torrentio", "[RD+] Torrentio\n1080p", "Filme.2024.1080p.WEB-DL.mkv\n👤 120 💾 2.4 GB ⚙️ TPB"}};
             for (String[] x : f) { Stremio.Source s = new Stremio.Source(); s.addon = x[0]; s.name = x[1]; s.title = x[2]; s.url = "http://x/" + l.size(); l.add(s); }
             SourcePicker p = new SourcePicker(this, "Filme de teste", src -> {});
             p.show();
