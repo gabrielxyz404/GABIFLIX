@@ -1,0 +1,152 @@
+OK    chromium/320 sem transbordo lateral (lista) {'sw': 320, 'W': 320, 'bad': []}
+OK    chromium/320 sem transbordo lateral (seleção) {'sw': 320, 'W': 320, 'bad': []}
+OK    chromium/360 sem transbordo lateral (lista) {'sw': 360, 'W': 360, 'bad': []}
+OK    chromium/360 sem transbordo lateral (seleção) {'sw': 360, 'W': 360, 'bad': []}
+OK    chromium/390 sem transbordo lateral (lista) {'sw': 390, 'W': 390, 'bad': []}
+OK    chromium/390 sem transbordo lateral (seleção) {'sw': 390, 'W': 390, 'bad': []}
+OK    chromium/412 sem transbordo lateral (lista) {'sw': 412, 'W': 412, 'bad': []}
+OK    chromium/412 sem transbordo lateral (seleção) {'sw': 412, 'W': 412, 'bad': []}
+OK    chromium/430 sem transbordo lateral (lista) {'sw': 430, 'W': 430, 'bad': []}
+OK    chromium/430 sem transbordo lateral (seleção) {'sw': 430, 'W': 430, 'bad': []}
+OK    chromium/phone linhas = filmes + séries (sem canal, sem removido) 28 de 28
+OK    chromium/phone títulos em português pelo índice (e o nome da conta quando não há) []
+OK    chromium/phone sem títulos em inglês da conta 
+OK    chromium/phone contagens Tudo/Filmes/Séries (os vistos ficam de fora) {'all': 28, 'movie': 19, 'series': 9}
+OK    chromium/phone sem rolagem lateral 
+OK    chromium/phone ordem 'adicionados há pouco' (mais recente primeiro) 
+OK    chromium/phone os 6 vistos não aparecem (nem etiqueta nem linha) 28
+OK    chromium/phone 'Novo episódio' nas 2 séries com episódio recente 2
+OK    chromium/phone 'Novo episódio': um pedido por série que começaste (nenhum para as outras) ['tt26598805', 'tt19231492', 'tt15469618']
+OK    chromium/phone série a meio e filme revisto a meio continuam na lista 
+OK    chromium/phone filtro Filmes 19
+OK    chromium/phone o endereço guarda o filtro #/library?f=movie
+OK    chromium/phone Séries 9
+OK    chromium/phone ordem A–Z ['É Natal de Novo, Charlie Brown', 'Entre Estranhos', 'Entre Montanhas']
+OK    chromium/phone ordem por ano (mais recente primeiro, sem ano no fim) [2026, 2026, 2026, 2026, 2025, 2025, '...', 1975, 0, 0]
+OK    chromium/phone selecionar: barra '3 escolhidos' 3 escolhidos Visto Remover
+OK    chromium/phone selecionar: tocar não abre a ficha 
+OK    chromium/phone marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos 3
+OK    chromium/phone os 3 vistos saem da lista, com toast 'Anular' 25
+OK    chromium/phone Anular devolve os 3 como estavam (por ver, na lista) (28, 28)
+OK    chromium/phone ao sair de selecionar a barra desaparece 
+OK    chromium/phone remover 2: sai da lista e grava de uma vez (26, 2)
+OK    chromium/phone contagens acompanham a remoção {'all': 26, 'movie': 18, 'series': 8}
+OK    chromium/phone Anular repõe os 2 títulos 28
+OK    chromium/phone pressão longa: folha com Abrir, Marcar, Selecionar, Remover 
+OK    chromium/phone pressão longa não abriu a ficha 
+OK    chromium/phone ação Marcar como visto: sai da lista e grava removed + visto 1
+OK    chromium/phone Anular repõe o título 
+OK    chromium/phone Esc fecha a folha/menu 
+OK    chromium/phone ação Remover tira o título 
+OK    chromium/phone clicar abre a ficha #/detail/series/tt7772588
+OK    chromium/phone voltar mantém os filtros e a lista 
+OK    chromium/phone CLS do carregamento (PerformanceObserver) = 0 0
+OK    chromium/phone nada se mexeu na chegada (cabeçalho, chips, 1.ª linha) []
+OK    chromium/phone sem erros na consola []
+OK    chromium/phone 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita (0, 2)
+OK    chromium/phone estado vazio: explica como guardar O teu Mais Tarde está vazio
+
+Guarda aqui os filmes e as séri
+OK    chromium/phone estado vazio sem cabeçalho de filtros 
+OK    chromium/phone filtro sem resultados: mensagem e 'Limpar filtros' 
+OK    chromium/phone Limpar filtros mostra a lista 
+OK    chromium/phone índice lento: esqueleto e depois títulos em português ['Minority Report: A Nova Lei', 'Mal de Família']
+OK    chromium/phone índice lento: CLS 0 e nada se mexeu (0, [])
+OK    chromium/phone índice em falha: mostra os nomes da conta, sem erro ['Original EN tt0181689', 'Original EN tt15469618']
+OK    chromium/phone índice em falha: CLS 0 0
+OK    chromium/mac1280 linhas = filmes + séries (sem canal, sem removido) 28 de 28
+OK    chromium/mac1280 títulos em português pelo índice (e o nome da conta quando não há) []
+OK    chromium/mac1280 sem títulos em inglês da conta 
+OK    chromium/mac1280 contagens Tudo/Filmes/Séries (os vistos ficam de fora) {'all': 28, 'movie': 19, 'series': 9}
+OK    chromium/mac1280 sem rolagem lateral 
+OK    chromium/mac1280 ordem 'adicionados há pouco' (mais recente primeiro) 
+OK    chromium/mac1280 os 6 vistos não aparecem (nem etiqueta nem linha) 28
+OK    chromium/mac1280 'Novo episódio' nas 2 séries com episódio recente 2
+OK    chromium/mac1280 'Novo episódio': um pedido por série que começaste (nenhum para as outras) ['tt26598805', 'tt19231492', 'tt15469618']
+OK    chromium/mac1280 série a meio e filme revisto a meio continuam na lista 
+OK    chromium/mac1280 filtro Filmes 19
+OK    chromium/mac1280 o endereço guarda o filtro #/library?f=movie
+OK    chromium/mac1280 Séries 9
+OK    chromium/mac1280 ordem A–Z ['É Natal de Novo, Charlie Brown', 'Entre Estranhos', 'Entre Montanhas']
+OK    chromium/mac1280 ordem por ano (mais recente primeiro, sem ano no fim) [2026, 2026, 2026, 2026, 2025, 2025, '...', 1975, 0, 0]
+OK    chromium/mac1280 selecionar: barra '3 escolhidos' 3 escolhidos Visto Remover
+OK    chromium/mac1280 selecionar: tocar não abre a ficha 
+OK    chromium/mac1280 marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos 3
+OK    chromium/mac1280 os 3 vistos saem da lista, com toast 'Anular' 25
+OK    chromium/mac1280 Anular devolve os 3 como estavam (por ver, na lista) (28, 28)
+OK    chromium/mac1280 ao sair de selecionar a barra desaparece 
+OK    chromium/mac1280 remover 2: sai da lista e grava de uma vez (26, 2)
+OK    chromium/mac1280 contagens acompanham a remoção {'all': 26, 'movie': 18, 'series': 8}
+OK    chromium/mac1280 Anular repõe os 2 títulos 28
+OK    chromium/mac1280 clique direito: menu com as 4 ações 
+OK    chromium/mac1280 ação Marcar como visto: sai da lista e grava removed + visto 1
+OK    chromium/mac1280 Anular repõe o título 
+OK    chromium/mac1280 Esc fecha a folha/menu 
+OK    chromium/mac1280 ação Remover tira o título 
+OK    chromium/mac1280 Mac: botões ao passar o rato (visto, remover) 
+OK    chromium/mac1280 Mac: botão ✓ marca como visto e tira da lista 
+OK    chromium/mac1280 clicar abre a ficha #/detail/series/tt7772588
+OK    chromium/mac1280 voltar mantém os filtros e a lista 
+OK    chromium/mac1280 CLS do carregamento (PerformanceObserver) = 0 0
+OK    chromium/mac1280 nada se mexeu na chegada (cabeçalho, chips, 1.ª linha) []
+OK    chromium/mac1280 sem erros na consola []
+OK    chromium/mac1280 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita (0, 2)
+OK    chromium/mac1280 estado vazio: explica como guardar O teu Mais Tarde está vazio
+
+Guarda aqui os filmes e as séri
+OK    chromium/mac1280 estado vazio sem cabeçalho de filtros 
+OK    chromium/mac1280 filtro sem resultados: mensagem e 'Limpar filtros' 
+OK    chromium/mac1280 Limpar filtros mostra a lista 
+OK    chromium/mac1280 índice lento: esqueleto e depois títulos em português ['Minority Report: A Nova Lei', 'Mal de Família']
+OK    chromium/mac1280 índice lento: CLS 0 e nada se mexeu (0, [])
+OK    chromium/mac1280 índice em falha: mostra os nomes da conta, sem erro ['Original EN tt0181689', 'Original EN tt15469618']
+OK    chromium/mac1280 índice em falha: CLS 0 0
+OK    chromium/mac1440 linhas = filmes + séries (sem canal, sem removido) 28 de 28
+OK    chromium/mac1440 títulos em português pelo índice (e o nome da conta quando não há) []
+OK    chromium/mac1440 sem títulos em inglês da conta 
+OK    chromium/mac1440 contagens Tudo/Filmes/Séries (os vistos ficam de fora) {'all': 28, 'movie': 19, 'series': 9}
+OK    chromium/mac1440 sem rolagem lateral 
+OK    chromium/mac1440 ordem 'adicionados há pouco' (mais recente primeiro) 
+OK    chromium/mac1440 os 6 vistos não aparecem (nem etiqueta nem linha) 28
+OK    chromium/mac1440 'Novo episódio' nas 2 séries com episódio recente 2
+OK    chromium/mac1440 'Novo episódio': um pedido por série que começaste (nenhum para as outras) ['tt26598805', 'tt19231492', 'tt15469618']
+OK    chromium/mac1440 série a meio e filme revisto a meio continuam na lista 
+OK    chromium/mac1440 filtro Filmes 19
+OK    chromium/mac1440 o endereço guarda o filtro #/library?f=movie
+OK    chromium/mac1440 Séries 9
+OK    chromium/mac1440 ordem A–Z ['É Natal de Novo, Charlie Brown', 'Entre Estranhos', 'Entre Montanhas']
+OK    chromium/mac1440 ordem por ano (mais recente primeiro, sem ano no fim) [2026, 2026, 2026, 2026, 2025, 2025, '...', 1975, 0, 0]
+OK    chromium/mac1440 selecionar: barra '3 escolhidos' 3 escolhidos Visto Remover
+OK    chromium/mac1440 selecionar: tocar não abre a ficha 
+OK    chromium/mac1440 marcar 3 como vistos: uma só gravação com 3 itens, vistos e removidos 3
+OK    chromium/mac1440 os 3 vistos saem da lista, com toast 'Anular' 25
+OK    chromium/mac1440 Anular devolve os 3 como estavam (por ver, na lista) (28, 28)
+OK    chromium/mac1440 ao sair de selecionar a barra desaparece 
+OK    chromium/mac1440 remover 2: sai da lista e grava de uma vez (26, 2)
+OK    chromium/mac1440 contagens acompanham a remoção {'all': 26, 'movie': 18, 'series': 8}
+OK    chromium/mac1440 Anular repõe os 2 títulos 28
+OK    chromium/mac1440 clique direito: menu com as 4 ações 
+OK    chromium/mac1440 ação Marcar como visto: sai da lista e grava removed + visto 1
+OK    chromium/mac1440 Anular repõe o título 
+OK    chromium/mac1440 Esc fecha a folha/menu 
+OK    chromium/mac1440 ação Remover tira o título 
+OK    chromium/mac1440 Mac: botões ao passar o rato (visto, remover) 
+OK    chromium/mac1440 Mac: botão ✓ marca como visto e tira da lista 
+OK    chromium/mac1440 clicar abre a ficha #/detail/series/tt7772588
+OK    chromium/mac1440 voltar mantém os filtros e a lista 
+OK    chromium/mac1440 CLS do carregamento (PerformanceObserver) = 0 0
+OK    chromium/mac1440 nada se mexeu na chegada (cabeçalho, chips, 1.ª linha) []
+OK    chromium/mac1440 sem erros na consola []
+OK    chromium/mac1440 'Novo episódio' em cache: 0 pedidos de ficha na 2.ª visita (0, 2)
+OK    chromium/mac1440 estado vazio: explica como guardar O teu Mais Tarde está vazio
+
+Guarda aqui os filmes e as séri
+OK    chromium/mac1440 estado vazio sem cabeçalho de filtros 
+OK    chromium/mac1440 filtro sem resultados: mensagem e 'Limpar filtros' 
+OK    chromium/mac1440 Limpar filtros mostra a lista 
+OK    chromium/mac1440 índice lento: esqueleto e depois títulos em português ['Minority Report: A Nova Lei', 'Mal de Família']
+OK    chromium/mac1440 índice lento: CLS 0 e nada se mexeu (0, [])
+OK    chromium/mac1440 índice em falha: mostra os nomes da conta, sem erro ['Original EN tt0181689', 'Original EN tt15469618']
+OK    chromium/mac1440 índice em falha: CLS 0 0
+
+144 provas, 0 falhas
