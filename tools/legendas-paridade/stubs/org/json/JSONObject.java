@@ -15,6 +15,15 @@ public class JSONObject {
     public JSONObject optJSONObject(String k) { Object o = map.get(k); return o instanceof JSONObject ? (JSONObject) o : null; }
     public String optString(String k, String d) { Object o = map.get(k); return o == null ? d : o instanceof String ? (String) o : String.valueOf(o); }
     public boolean has(String k) { return map.containsKey(k); }
+    // acrescentados pelo leitor offline da repetição do teste de legendas (tools/legendas-v4/Replay.java): só números e objetos
+    public int optInt(String k) { return (int) optLong(k); }
+    public String optString(String k) { return optString(k, ""); }
+    public long optLong(String k) { Object o = map.get(k); return o instanceof Number ? ((Number) o).longValue() : 0L; }
+    public long getLong(String k) throws Exception { Object o = map.get(k); if (!(o instanceof Number)) throw new Exception("sem " + k); return ((Number) o).longValue(); }
+    public int getInt(String k) throws Exception { return (int) getLong(k); }
+    public String getString(String k) throws Exception { Object o = map.get(k); if (!(o instanceof String)) throw new Exception("sem " + k); return (String) o; }
+    public JSONArray getJSONArray(String k) throws Exception { JSONArray a = optJSONArray(k); if (a == null) throw new Exception("sem " + k); return a; }
+    public JSONObject getJSONObject(String k) throws Exception { Object o = map.get(k); if (!(o instanceof JSONObject)) throw new Exception("sem " + k); return (JSONObject) o; }
 
     static final class P {
         final String s; int i = 0;

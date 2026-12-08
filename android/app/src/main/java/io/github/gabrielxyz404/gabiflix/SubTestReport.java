@@ -165,11 +165,22 @@ final class SubTestReport {
         int hTried = 0, hCalc = 0, hIdent = 0, hPt = 0, hNoM = 0;
         Map<String, Integer> hWhy = new LinkedHashMap<>();
         int swapped = 0, triedAny = 0, confAny = 0, demAny = 0, contAny = 0;
+        int embSeen = 0, embFull = 0, embOnly = 0, pAligned = 0, pHashPt = 0, pCons = 0, pList = 0, rHash = 0, rEmb = 0, rNone = 0, product = 0;
         int withSub = 0, hash = 0, noSrc = 0, noSub = 0, fail = 0, aud = 0, ok = 0, fix = 0, ref = 0, err = 0, oldAgree = 0, oldN = 0;
         ArrayList<Double> times = new ArrayList<>(), errs = new ArrayList<>(), div = new ArrayList<>();
         for (SubTestEngine.Row r : s.rows) {
             switch (r.light) { case "ok": withSub++; break; case "sem_fonte": noSrc++; break; case "sem_legenda": noSub++; break; default: fail++; }
             if ("hash".equals(r.subOrigin)) hash++;
+            if ("ok".equals(r.light) && !r.pathKind.isEmpty()) {
+                if (r.embPt > 0) embSeen++;
+                if (r.embPt == 3) embFull++;
+                switch (r.pathKind) { case "outro idioma": pAligned++; break; case "PT do hash": pHashPt++; break; case "consenso": pCons++; break; default: pList++; }
+                switch (r.pathRef) { case "hash": rHash++; break; case "embutida": rEmb++; break; default: rNone++; }
+            }
+            if ("ok".equals(r.light) && (r.embPt == 3 || (r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio))))) {
+                product++;
+                if (r.embPt == 3 && !(r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)))) embOnly++;
+            }
             if (r.hashTried) {
                 hTried++;
                 if (r.hashOk) {
@@ -212,9 +223,17 @@ final class SubTestReport {
             }
         }
         b.append("  legenda escolhida do hash (casa com o ficheiro): ").append(hash).append("/").append(total).append(pc(hash, total)).append('\n');
+        if (embSeen + pAligned + pHashPt + pCons + pList > 0) {
+            b.append("  caminho do player (legenda escolhida como no player): alinhada a outro idioma ").append(pAligned).append(" · PT do hash ").append(pHashPt)
+                    .append(" · consenso ").append(pCons).append(" · só a lista ").append(pList).append('\n');
+            b.append("  referência de tempo: do hash ").append(rHash).append(" · legenda embutida de outro idioma ").append(rEmb).append(" · nenhuma ").append(rNone).append('\n');
+            b.append("  ficheiro com PT embutida completa (o player usa-a): ").append(embFull).append("/").append(embSeen).append(pc(embFull, embSeen)).append('\n');
+        }
         b.append("  sem fonte: ").append(noSrc).append(" · sem legenda: ").append(noSub).append(" · falhas: ").append(fail).append("\n\n");
         b.append("FASE DE ÁUDIO (").append(aud + err).append(" títulos)\n");
         b.append("  já certa: ").append(ok).append(" · corrigida: ").append(fix).append(" · recusada: ").append(ref).append(" · erro: ").append(err).append('\n');
+        if (embSeen > 0) b.append("  taxa do produto (PT embutida, ou áudio certo/corrigido): ").append(product).append("/").append(withSub).append(pc(product, withSub))
+                .append(" · só pela PT embutida: ").append(embOnly).append('\n');
         b.append("  taxa de acerto (certa ou corrigida): ").append(aud + err == 0 ? "–" : pctOf(ok + fix, aud + err)).append('\n');
         b.append("  tempo até acertar: mediana ").append(secs(SubTestReport.median(times))).append(" · p90 ").append(secs(pct(times, 0.9))).append('\n');
         b.append("  erro estimado: mediana ").append(Double.isNaN(median(errs)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(errs)))
@@ -288,6 +307,9 @@ final class SubTestReport {
             if (r.hashTried) b.append(",\"hash_calculado\":").append(r.hashOk).append(",\"hash_enviado\":").append(r.hashSent).append(",\"hash_fonte\":\"").append(esc(r.hashSrc))
                     .append("\",\"addon_itens\":").append(r.addonItems).append(",\"addon_campo_m\":").append(r.addonMatchField).append(",\"pt_do_hash\":").append(r.hashHitsPt)
                     .append(",\"ref_do_hash\":").append(r.hashHitsRef).append(",\"busca_sem_hash\":").append(r.plainFallback);
+            if (r.light.equals("ok") && r.pathKind.length() > 0) b.append(",\"caminho\":\"").append(esc(r.pathKind)).append("\",\"caminho_ref\":\"").append(esc(r.pathRef))
+                    .append("\",\"pt_embutida\":").append(r.embPt).append(",\"alinhadas_texto\":").append(r.pathAligned).append(",\"candidatas_baixadas\":").append(r.pathCands)
+                    .append(",\"escolhida_posicao\":").append(r.pathRank).append(",\"deslocamento_texto_ms\":").append(r.textShiftMs);
             if (r.hashTried && !r.hashOk) b.append(",\"hash_motivo\":\"").append(esc(hashReason(r.hashErr))).append("\"");
             if (r.audioDone) {
                 b.append(",\"audio\":\"").append(esc(r.audio)).append("\",\"deslocamento_ms\":").append(Math.round(r.offsetMs)).append(",\"escala\":").append(String.format(Locale.ROOT, "%.5f", r.scale))
@@ -298,6 +320,7 @@ final class SubTestReport {
                         .append(",\"variante\":\"").append(esc(r.subVariant)).append("\",\"janelas_confirmacao\":").append(r.confirmWins).append(",\"rondas_corte\":").append(r.cutRounds)
                         .append(",\"janelas_fim\":").append(r.tailWins).append(",\"partes_captura\":").append(r.capParts).append(",\"suspeita\":").append(r.suspect).append(",\"rebaixada\":").append(r.demoted)
                         .append(",\"fluxo\":\"").append(esc(r.flowNote)).append("\"");
+                if (!r.replay.isEmpty()) b.append(",\"replay\":").append(r.replay);
                 if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs);
             }
             if (!r.fail.isEmpty()) b.append(",\"falha\":\"").append(esc(r.fail)).append("\"");

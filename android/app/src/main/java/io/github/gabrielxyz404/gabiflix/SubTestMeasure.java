@@ -306,23 +306,125 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             bytes.addAndGet(ho.plainFallback && ho.sent ? 60_000 : 30_000);
             SubTestHash.fill(r, ho, src.label);
             if (ho.sr.pt.isEmpty()) { r.light = "sem_legenda"; return r; }
-            SubtitleSync.Found f = ho.chosen();   // as do hash vêm primeiro, como no player
-            byte[] sub = HttpFetch.get(f.url, 8000, 12000, 20000);
-            if (sub == null || sub.length < 200) { r.light = "falha"; r.fail = "legenda não descarregou"; return r; }
-            bytes.addAndGet(sub.length);
-            String text = SubtitleText.decode(sub);
-            Files.write(new File(dir, idx + ".srt").toPath(), text.getBytes(StandardCharsets.UTF_8));
+            // v4/M1: a escolha segue o caminho do player (PlayerActivity.loadSubtitlesInBackground): descarrega as PT, usa a referência de tempo (a do hash ou os tempos de uma
+            // legenda embutida de outro idioma), alinha por texto, ranking/consenso e PT embutida. O motor de áudio não muda: confere depois o que o texto escolheu.
+            ctl.step = "a escolher a legenda";
+            Pick pk = playerPick(src, ho, fname, t.runtimeMs, idx, bytes);
+            r.embPt = pk.embPt; r.pathRef = pk.refWhy; r.pathCands = pk.ranked.size();
+            if (pk.ranked.isEmpty()) { r.light = "falha"; r.fail = "legenda não descarregou"; return r; }
+            SubtitleSync.Cand f = pk.ranked.get(0);
+            Files.write(new File(dir, idx + ".srt").toPath(), f.text.getBytes(StandardCharsets.UTF_8));
             ArrayList<String[]> oth = new ArrayList<>();
-            for (int i = 1; i < ho.sr.pt.size() && oth.size() < MAX_OTHERS; i++) oth.add(new String[]{ho.sr.pt.get(i).url, ho.sr.pt.get(i).lang == null ? "" : ho.sr.pt.get(i).lang});
+            for (int i = 1; i < pk.ranked.size() && oth.size() < MAX_OTHERS; i++) oth.add(new String[]{pk.ranked.get(i).url, pk.ranked.get(i).lang == null ? "" : pk.ranked.get(i).lang});
             if (!oth.isEmpty()) otherSubs.put(idx, oth);
-            r.subTriedOf = ho.sr.pt.size();
+            r.subTriedOf = pk.ranked.size();
             r.subOrigin = f.hashMatch ? "hash" : "titulo";
+            r.pathKind = pk.kind; r.pathAligned = pk.aligned; r.pathRank = f.rank + 1;
+            r.textShiftMs = f.aligned ? f.alignOffsetMs : 0;
             r.light = "ok";
             return r;
         } finally {
             r.lightMs = System.currentTimeMillis() - t0;
             r.lightBytes = bytes.get();
             live.settle(bytes.get());
+        }
+    }
+
+    // ---------------------------------------------------------------- escolha da legenda (o caminho do player)
+    private static final class Pick {
+        /** as PT válidas, na ordem do ranking do player: a primeira é a que o player poria ativa */
+        ArrayList<SubtitleSync.Cand> ranked = new ArrayList<>();
+        /** como foi escolhida: o que o alinhamento usou (outro idioma, PT do hash, consenso, nenhuma) e, no ranking, se "lista" (sem nada de tempo nem consenso) */
+        String kind = "", refWhy = "nenhuma";
+        int aligned, embPt;
+    }
+
+    /** uma legenda PT como o player a descarrega (PlayerActivity.fetchSubtitle), mas sem a pôr no leitor; null se não for legenda em português */
+    private SubtitleSync.Cand fetchCand(SubtitleSync.Found fo, int rank, File f, java.util.concurrent.atomic.AtomicLong bytes) {
+        try {
+            byte[] b = HttpFetch.get(fo.url, 8000, 12000, 20000);
+            if (b == null || b.length < 200) return null;
+            bytes.addAndGet(b.length);
+            String text = SubtitleText.decode(b);
+            if (text == null || !SubtitleText.looksPortuguese(text)) return null;
+            Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
+            SubtitleSync.Cand c = new SubtitleSync.Cand();
+            c.url = fo.url; c.file = f; c.text = text; c.rawText = text; c.lastMs = SubtitleText.lastCueEnd(text);
+            c.rank = rank; c.hashMatch = fo.hashMatch; c.rel = fo.rel; c.lang = fo.lang;
+            c.ptVariant = PtVariant.detect(fo.lang, text);
+            return c;
+        } catch (Exception e) { return null; }
+    }
+
+    private long[] fetchStarts(String u, java.util.concurrent.atomic.AtomicLong bytes) {
+        try {
+            byte[] b = HttpFetch.get(u, 8000, 12000, 20000);
+            if (b == null) return null;
+            bytes.addAndGet(b.length);
+            String tx = SubtitleText.decode(b);
+            return tx == null ? null : SubtitleAlign.alignStarts(tx);
+        } catch (Exception e) { return null; }
+    }
+
+    /**
+     * O que o player faria com as legendas deste ficheiro (mesmo código: SubtitleSync.alignAll e SubtitleSync.rank, mesmas portas), para o teste medir o produto e não
+     * só o piso "primeira PT do addon + áudio". Mede também se o ficheiro traz PT embutida (o player usa-a). Limites iguais aos do player: até 10 PT, 4 ligações,
+     * 20 s para descarregar, referência de tempo do hash (as que o addon marca m=h) ou, se não houver nenhuma, os tempos de uma legenda embutida de outro idioma (12 s).
+     */
+    private Pick playerPick(Src src, SubTestHash.Outcome ho, String fname, long runtimeMs, int idx, java.util.concurrent.atomic.AtomicLong bytes) {
+        Pick pk = new Pick();
+        SubtitleSync.SearchResult sr = ho.sr;
+        ArrayList<SubtitleSync.Found> merged = new ArrayList<>(sr.pt);
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        try {
+            ArrayList<java.util.concurrent.Future<long[]>> refFut = new ArrayList<>();
+            if (!sr.refsAssumed) for (SubtitleSync.Found rf : sr.refs) { final String ru = rf.url; refFut.add(pool.submit(() -> fetchStarts(ru, bytes))); }
+            final String eu = src.url;
+            java.util.concurrent.Future<EmbeddedSubs.Out> embFut = pool.submit(() -> {
+                EmbeddedSubs.Src es = EmbeddedSubs.source(eu);
+                if (es == null) return new EmbeddedSubs.Out();
+                try { return EmbeddedSubs.foreignStarts(es, () -> false, android.os.SystemClock.uptimeMillis() + 12_000L, m -> {}); }
+                finally { es.close(); }
+            });
+            ArrayList<java.util.concurrent.Callable<SubtitleSync.Cand>> jobs = new ArrayList<>();
+            for (int i = 0; i < merged.size(); i++) {
+                final int n = i;
+                final SubtitleSync.Found fo = merged.get(i);
+                final File cf = new File(dir, idx + "_c" + n + ".srt");
+                jobs.add(() -> fetchCand(fo, n, cf, bytes));
+            }
+            ArrayList<SubtitleSync.Cand> ok = new ArrayList<>();
+            for (java.util.concurrent.Future<SubtitleSync.Cand> f : pool.invokeAll(jobs, 20, java.util.concurrent.TimeUnit.SECONDS)) {
+                try { if (!f.isCancelled()) { SubtitleSync.Cand c = f.get(); if (c != null) ok.add(c); } } catch (Exception ignored) {}
+            }
+            ArrayList<long[]> refStarts = new ArrayList<>();
+            boolean hashRef = false;
+            for (java.util.concurrent.Future<long[]> rf : refFut) {
+                try { long[] st = rf.get(8, java.util.concurrent.TimeUnit.SECONDS); if (st != null && st.length >= 20) { refStarts.add(st); hashRef = true; } } catch (Exception ignored) {}
+            }
+            boolean embRef = false;
+            try {
+                EmbeddedSubs.Out eo = embFut.get(14, java.util.concurrent.TimeUnit.SECONDS);
+                pk.embPt = eo.ptEmb;
+                bytes.addAndGet(400_000);   // a leitura do índice do MKV: cerca de 0,3-1 MB (o motor não diz quanto)
+                if (refFut.isEmpty() && eo.starts != null && eo.starts.length >= 20) { refStarts.add(eo.starts); embRef = true; }   // como o player: só quando não há referência do hash
+            } catch (Exception ignored) {}
+            pk.refWhy = hashRef ? "hash" : embRef ? "embutida" : "nenhuma";
+            if (ok.isEmpty()) return pk;
+            StringBuilder lg = new StringBuilder();
+            SubtitleSync.AlignReport ar = SubtitleSync.alignAll(ok, refStarts, lg);
+            pk.aligned = ar.aligned;
+            long len = runtimeMs > 0 ? runtimeMs : 100 * 60_000L;
+            pk.ranked = SubtitleSync.rank(ok, len, fname, lg);
+            pk.kind = ar.refKind.equals("nenhuma") ? "lista" : ar.refKind;
+            return pk;
+        } catch (Exception e) {
+            return pk;
+        } finally {
+            pool.shutdownNow();
+            File[] fs = dir.listFiles((d, n) -> n.startsWith(idx + "_c"));
+            if (fs != null) for (File x : fs) //noinspection ResultOfMethodCallIgnored
+                x.delete();
         }
     }
 
@@ -393,6 +495,8 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             try { o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others); }
             finally { done[0] = true; watch.interrupt(); }
             fill(r, o, false);
+            // v4/M2: os dados para repetir esta análise offline (janelas de fala quantizadas e falas das legendas; sem áudio, texto, endereços nem chaves)
+            try { r.replay = SubTestReplay.build(t.runtimeMs, 60_000L, o.windows, Cue.parseSrt(text), others); } catch (Throwable ignored) { r.replay = ""; }
             r.subVariant = "?";
             for (CandidateScan.Cand c : others) if (c.id == r.subKept) r.subVariant = varName(c.variant);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);

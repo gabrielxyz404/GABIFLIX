@@ -46,6 +46,8 @@ final class EmbeddedSubs {
         /** só em foreignStarts: início (ms) de cada fala da faixa de OUTRO idioma escolhida, em ordem; null se não deu */
         long[] starts;
         String lang = "";
+        /** só para o teste de legendas (M1): a PT embutida que o player usaria. 0 = não li as faixas, 1 = o ficheiro não tem PT embutida, 2 = só "forçada", 3 = tem PT completa (texto ou imagem) */
+        int ptEmb;
     }
 
     // ---------------------------------------------------------------- fontes
@@ -370,6 +372,7 @@ final class EmbeddedSubs {
         }
         ArrayList<Track> subs = new ArrayList<>();
         for (Track t : tracks) if (t.type == 17) subs.add(t);
+        out.ptEmb = ptEmbedded(subs);
         if (subs.isEmpty()) return fail(out, t0, "o arquivo não tem faixas de legenda");
         if (startsOnly) return foreignStarts0(src, subs, cuesPos, cuesLen, scaleNs, cancel, deadlineUptime, log, out, t0);
         Track pick = ordinal >= 0 && ordinal < subs.size() ? subs.get(ordinal) : null;
@@ -511,6 +514,18 @@ final class EmbeddedSubs {
         out.cues = items.size();
         out.ms = android.os.SystemClock.uptimeMillis() - t0;
         return out;
+    }
+
+    /** a mesma regra do player (PlayerActivity.findEmbeddedPt): a primeira faixa PT que não seja "forçada" vale; só forçadas = 2; nenhuma = 1 */
+    private static int ptEmbedded(ArrayList<Track> subs) {
+        boolean forced = false;
+        for (Track t : subs) {
+            if (!t.isPt()) continue;
+            String n = t.name.toLowerCase(java.util.Locale.ROOT);
+            if (t.forced || n.contains("forced") || n.contains("forçad") || n.contains("forcad") || n.contains("foreign")) forced = true;
+            else return 3;
+        }
+        return forced ? 2 : 1;
     }
 
     private static boolean isEng(Track t) { String l = t.lang.toLowerCase(java.util.Locale.ROOT); return l.equals("eng") || l.startsWith("en"); }

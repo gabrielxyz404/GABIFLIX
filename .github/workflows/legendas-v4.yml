@@ -1,6 +1,6 @@
 name: Legendas v4 passo 1 (provas, sem publicar)
 
-# Só corre nos branches legendas-v4-p1-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): sonda ao addon público e mocks.
+# Só corre nos branches legendas-v4-p1-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): a sonda fala com o addon público de legendas (sem conta) e o resto usa fixtures e mocks.
 on:
   push:
     branches: ['legendas-v4-p1-run-*']
@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   sonda:
+    # M3: só quando a mensagem do último commit leva [sonda] (não bate no addon público a cada empurrão)
+    if: contains(github.event.head_commit.message, '[sonda]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -21,3 +23,114 @@ jobs:
         with:
           name: sonda
           path: sonda-out
+
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários (leitura do addon, gravador de repetição, relatório, motor)
+        run: gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tail -40
+      - name: Leitura da resposta do addon (Java) x vetores esperados
+        run: |
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix; LP=tools/legendas-paridade
+          mkdir -p /tmp/pp
+          javac -nowarn -encoding UTF-8 -d /tmp/pp $SRC/SubtitleAlign.java $SRC/SubtitleText.java $SRC/SubtitleSync.java $SRC/audiosync/PtVariant.java \
+            $LP/stubs/android/net/Uri.java $LP/stubs/android/util/Log.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java $LP/stubs/PlayerActivity.java tools/legendas-v4/ParseParity.java
+          java -cp /tmp/pp io.github.gabrielxyz404.gabiflix.ParseParity tools/legendas-v4/fixtures /tmp/parse-java.tsv
+          diff /tmp/parse-java.tsv tools/legendas-v4/expected-parse.txt && echo "leitura do addon: igual ao esperado"
+          grep -c ':1:' /tmp/parse-java.tsv || true
+      - name: Repetição offline (M2) - ferramenta sobre dados no formato do .json
+        run: |
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix; LP=tools/legendas-paridade
+          mkdir -p /tmp/rp
+          javac -nowarn -encoding UTF-8 -d /tmp/rp $SRC/audiosync/*.java $SRC/SubTestReplay.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java tools/legendas-v4/Replay.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/rp io.github.gabrielxyz404.gabiflix.Replay --selftest /tmp/replay-selftest.json
+      - name: Vetores v3 (Java) x ficheiro esperado - o motor não mudou
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          mkdir -p /tmp/cls
+          javac -nowarn -encoding UTF-8 -d /tmp/cls $D/*.java tools/legendas-v3/V3Bench.java tools/legendas-v3/V3Parity.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Parity 6 > /tmp/expected-v3.java.txt
+          diff /tmp/expected-v3.java.txt tools/legendas-v3/expected-v3.txt && echo "vetores v3: iguais"
+      - name: Bancada v3 (6 sementes) depois (este branch) e antes (origin/main)
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > bench-depois.txt
+          git worktree add /tmp/base origin/main
+          mkdir -p /tmp/clsb
+          javac -nowarn -encoding UTF-8 -d /tmp/clsb /tmp/base/$D/*.java /tmp/base/tools/legendas-v3/V3Bench.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/clsb io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > bench-antes.txt
+          echo "== ANTES (origin/main)"; grep -E '^TOTAL' bench-antes.txt
+          echo "== DEPOIS (este branch)"; grep -E '^TOTAL' bench-depois.txt
+          diff bench-antes.txt bench-depois.txt > /dev/null && echo "bancada: byte a byte igual" || { echo "bancada difere"; diff bench-antes.txt bench-depois.txt | head -20; }
+          awk -F'|' '/^TOTAL/ { split($3,a,"/"); if (a[3]+0 != 0) { print "estragou: " $3; exit 1 } }' bench-depois.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench
+          path: |
+            bench-antes.txt
+            bench-depois.txt
+
+  swift-leitura:
+    # B1: o Swift do Mac lê a resposta do addon como o Java (as respostas reais da sonda e as variações da marca m)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar e correr a leitura da resposta (Swift)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/sw
+          swiftc -O -o /tmp/sw/parseparity mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift tools/legendas-v4/ParseParity.swift 2>&1 | tail -30
+          /tmp/sw/parseparity tools/legendas-v4/fixtures /tmp/parse-swift.tsv
+          diff /tmp/parse-swift.tsv tools/legendas-v4/expected-parse.txt && echo "Swift == Java: leitura do addon idêntica ($(wc -l < /tmp/parse-swift.tsv) casos)"
+
+  paridade-corpus:
+    # a paridade Java x Swift do corpus de legendas reais (o workflow mac-legendas-paridade.yml só corre no branch mac-paridade): aqui com as classes de hoje
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      SRC: android/app/src/main/java/io/github/gabrielxyz404/gabiflix
+      LE: tools/legendas-eval
+      LP: tools/legendas-paridade
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compilar o Swift portado
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/sw /tmp/out
+          swiftc -O -o /tmp/sw/paridade mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift $LP/main.swift 2>&1 | tee /tmp/out/swiftc.log
+      - name: Compilar o Java (classes do Android + stubs)
+        run: |
+          mkdir -p /tmp/j
+          javac -encoding UTF-8 -d /tmp/j $SRC/SubtitleAlign.java $SRC/SubtitleText.java $SRC/SubtitleSync.java $SRC/audiosync/PtVariant.java \
+            $LP/stubs/android/net/Uri.java $LP/stubs/android/util/Log.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java $LP/stubs/PlayerActivity.java \
+            $LE/Fetch.java $LP/Synth.java $LP/Paridade.java
+      - name: Baixar legendas reais (OpenSubtitles do Stremio)
+        run: |
+          mkdir -p /tmp/corpus
+          java -Dfile.encoding=UTF-8 -cp /tmp/j io.github.gabrielxyz404.gabiflix.Fetch $LE/titles.txt /tmp/corpus 2>&1 | cut -c1-200 | tail -5
+          echo "títulos com meta: $(ls /tmp/corpus/*/meta.txt | wc -l)"
+          echo "valores de m no corpus real:"; cat /tmp/corpus/*/meta.txt | awk -F'\t' 'NF>=3 && $1!~/^#/ {print $3}' | sort | uniq -c
+      - name: Sintéticos, Java e Swift, comparar
+        run: |
+          java -Dfile.encoding=UTF-8 -cp /tmp/j io.github.gabrielxyz404.gabiflix.Synth /tmp/syn
+          java -Dfile.encoding=UTF-8 -Xmx4g -cp /tmp/j io.github.gabrielxyz404.gabiflix.Paridade /tmp/corpus /tmp/syn /tmp/out/java.tsv 14 4 2>&1 | tail -4
+          /tmp/sw/paridade /tmp/corpus /tmp/syn /tmp/out/swift.tsv 14 4 2>&1 | tail -4
+          python3 $LP/compara.py /tmp/out/java.tsv /tmp/out/swift.tsv 60 | tail -15
+          python3 $LP/compara.py /tmp/out/java.tsv /tmp/out/swift.tsv 0 > /dev/null && echo "paridade do corpus: sem diferenças"
