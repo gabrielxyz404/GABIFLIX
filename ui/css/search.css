@@ -223,3 +223,73 @@ html[data-fp-mt-sel] .fp-bnav { display: none !important; }
 .fp-mt-ep { max-width: 330px; margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--mut, #A1A1AA); }
 .fp-mt-cta { display: inline-flex; align-items: center; justify-content: center; height: 46px; margin-top: 24px; padding: 0 24px; border-radius: 99px; background: #F4F4F6; color: #0B0B0F; font-weight: 700; font-size: 14.5px; cursor: pointer; }
 .fp-mt-cta.is-g { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+
+/* ====== Mais Tarde: disposições alternativas da parte de baixo (interruptor temporário ?mtv=a|b|c; o topo não muda) ====== */
+/* cabeçalho compacto (A e C): filtros e ferramentas na mesma fila */
+.fp-mt.is-va .fp-mt-head, .fp-mt.is-vc .fp-mt-head { display: flex; align-items: center; gap: 6px; padding-bottom: 12px; }
+.fp-mt.is-va .fp-mt-chips, .fp-mt.is-vc .fp-mt-chips { flex: 1 1 auto; min-width: 0; margin: 0 -4px 0 -16px; padding: 0 4px 0 16px; }
+.fp-mt.is-va .fp-mt-tools, .fp-mt.is-vc .fp-mt-tools { flex: none; margin: 0; height: 36px; gap: 2px; }
+.fp-mt.is-va .fp-mt-tool, .fp-mt.is-vc .fp-mt-tool { height: 36px; min-width: 36px; padding: 0 8px; margin: 0; justify-content: center; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); border-radius: 99px; }
+.fp-mt.is-va .fp-mt-tool b, .fp-mt.is-vc .fp-mt-tool b { color: #fff; }
+@media (max-width: 700px) {
+    .fp-mt.is-va .fp-mt-head:not(.is-sel) .fp-mt-tool span, .fp-mt.is-vc .fp-mt-head:not(.is-sel) .fp-mt-tool span, .fp-mt.is-va .fp-mt-sortbtn b, .fp-mt.is-vc .fp-mt-sortbtn b, .fp-mt.is-va .fp-mt-sortbtn svg:last-child, .fp-mt.is-vc .fp-mt-sortbtn svg:last-child { display: none; }
+    .fp-mt.is-va .fp-mt-head.is-sel .fp-mt-chips, .fp-mt.is-vc .fp-mt-head.is-sel .fp-mt-chips { display: none; }
+    .fp-mt.is-va .fp-mt-head.is-sel .fp-mt-tools, .fp-mt.is-vc .fp-mt-head.is-sel .fp-mt-tools { flex: 1; justify-content: flex-end; }
+    .fp-mt.is-va .fp-mt-tools > .fp-mt-sp, .fp-mt.is-vc .fp-mt-tools > .fp-mt-sp { display: none; }
+}
+.fp-mt.is-vb .fp-mt-hint, .fp-mt.is-va .fp-mt-hint, .fp-mt.is-vc .fp-mt-hint { padding: 0 2px 8px; }
+
+/* A e C: cartaz com título por baixo (a mesma grelha de cartazes das páginas de serviço) */
+.fp-mt.is-va .fp-mt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; padding-top: 4px; }
+@media (min-width: 701px) { .fp-mt.is-va .fp-mt-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; } }
+.fp-mt.is-va .fp-mt-row, .fp-mt.is-vc .fp-mt-row { display: block; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; content-visibility: auto; contain-intrinsic-size: auto 208px; }
+.fp-mt.is-va .fp-mt-link, .fp-mt.is-vc .fp-mt-link { display: block; height: auto; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.fp-mt.is-va .fp-mt-poster, .fp-mt.is-vc .fp-mt-poster { display: block; width: 100%; border-radius: 9.6px; box-shadow: none; border: 1px solid rgba(255,255,255,.07); transition: transform .15s ease, border-color .15s; }
+.fp-mt.is-va .fp-mt-link:active .fp-mt-poster, .fp-mt.is-vc .fp-mt-link:active .fp-mt-poster { transform: scale(.96); }
+.fp-mt.is-va .fp-mt-name, .fp-mt.is-vc .fp-mt-name { margin-top: 7px; font: 600 13px/1.25 Outfit, PlusJakartaSans, sans-serif; -webkit-line-clamp: 1; color: rgba(255,255,255,.92); }
+.fp-mt.is-va .fp-mt-meta { display: none; }
+.fp-mt.is-vc .fp-mt-meta { height: auto; margin-top: 2px; font-size: 12px; }
+.fp-mt-typ { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; letter-spacing: .1px; color: #fff; background: rgba(8,8,10,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.fp-mt.is-vc .fp-mt-typ { display: none; }
+.fp-mt.is-va .fp-mt-tag.is-new, .fp-mt.is-vc .fp-mt-tag.is-new { position: absolute; left: 6px; bottom: 6px; height: 18px; padding: 0 7px; font-size: 10.5px; }
+.fp-mt.is-va .fp-mt-ck, .fp-mt.is-vc .fp-mt-ck { position: absolute; z-index: 2; right: 6px; top: 6px; margin: 0; width: 24px; height: 24px; background: rgba(8,8,10,.55); }
+.fp-mt.is-va .fp-mt-ck.is-on, .fp-mt.is-vc .fp-mt-ck.is-on { background: linear-gradient(145deg, var(--red), var(--red2)); }
+.fp-mt.is-va .fp-mt-row.is-picked, .fp-mt.is-vc .fp-mt-row.is-picked { background: none; box-shadow: none; }
+.fp-mt.is-va .fp-mt-row.is-picked .fp-mt-poster, .fp-mt.is-vc .fp-mt-row.is-picked .fp-mt-poster { box-shadow: 0 0 0 2.5px rgba(248,113,113,.95); }
+.fp-mt.is-va .fp-mt-row.is-sel .fp-mt-name, .fp-mt.is-vc .fp-mt-row.is-sel .fp-mt-name { opacity: .85; }
+.fp-mt.is-va .fp-mt-quick, .fp-mt.is-vc .fp-mt-quick { right: 6px; top: 6px; transform: none; gap: 6px; }
+.fp-mt.is-va .fp-mt-qb, .fp-mt.is-vc .fp-mt-qb { width: 32px; height: 32px; background: rgba(8,8,10,.7); }
+@media (hover: hover) and (pointer: fine) {
+    .fp-mt.is-va .fp-mt-row:not(.is-sel):hover, .fp-mt.is-vc .fp-mt-row:not(.is-sel):hover { background: none; }
+    .fp-mt.is-va .fp-mt-row:hover .fp-mt-poster, .fp-mt.is-vc .fp-mt-row:hover .fp-mt-poster { border-color: rgba(255,255,255,.6); }
+    .fp-mt.is-va .fp-mt-row:not(.is-sel):hover .fp-mt-typ, .fp-mt.is-vc .fp-mt-row:not(.is-sel):hover .fp-mt-typ { display: none; }
+}
+
+/* C: prateleiras de Filmes e Séries com cartazes grandes (como as filas do Início); com um filtro ligado passa a grelha */
+.fp-mt.is-vc .fp-mt-list { display: block; padding-top: 2px; }
+.fp-mt.is-vc .fp-mt-list:not(.is-shelves) { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+@media (min-width: 701px) { .fp-mt.is-vc .fp-mt-list:not(.is-shelves) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; } }
+.fp-mt-shelf { margin-bottom: 22px; }
+.fp-mt-shelf-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font: 700 19px/1.2 Outfit, PlusJakartaSans, sans-serif; color: #fff; letter-spacing: -.1px; }
+.fp-mt-shelf-n { font-size: 13px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
+.fp-mt-track { display: flex; gap: 12px; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: 16px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.fp-mt-track::-webkit-scrollbar { display: none; }
+.fp-mt-track::after { content: ""; flex: none; width: 4px; }
+.fp-mt-track > .fp-mt-row { flex: none; width: 148px; scroll-snap-align: start; }
+@media (min-width: 701px) { .fp-mt-track { margin: 0 -14px; padding: 2px 14px 6px; scroll-padding-inline: 14px; } .fp-mt-track > .fp-mt-row { width: 176px; } .fp-mt-shelf-h { font-size: 21px; } }
+
+/* B: lista compacta, sem cartões, metade da altura, com "adicionado há..." e ⋯ */
+.fp-mt.is-vb .fp-mt-list { gap: 0; padding-top: 0; }
+@media (min-width: 901px) { .fp-mt.is-vb .fp-mt-list { gap: 0 28px; } }
+.fp-mt.is-vb .fp-mt-head { padding-bottom: 6px; }
+.fp-mt.is-vb .fp-mt-row { height: 78px; padding: 0 0 0 2px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,.07); contain-intrinsic-size: auto 78px; }
+.fp-mt.is-vb .fp-mt-link { gap: 14px; border-radius: 12px; }
+.fp-mt.is-vb .fp-mt-poster { width: 48px; border-radius: 8px; }
+.fp-mt.is-vb .fp-mt-name { font-size: 15.5px; -webkit-line-clamp: 1; }
+.fp-mt.is-vb .fp-mt-meta { height: auto; margin-top: 3px; font-size: 12.5px; gap: 6px; }
+.fp-mt-added { margin-top: 2px; font-size: 11.5px; color: rgba(255,255,255,.42); white-space: nowrap; }
+.fp-mt.is-vb .fp-mt-qb.fp-mt-more { flex: none; display: grid; width: 44px; height: 44px; margin-right: 0; background: none; box-shadow: none; color: rgba(255,255,255,.62); }
+.fp-mt.is-vb .fp-mt-qb.fp-mt-more:hover { background: rgba(255,255,255,.08); color: #fff; }
+.fp-mt.is-vb .fp-mt-row.is-sel .fp-mt-more { display: none; }
+.fp-mt.is-vb .fp-mt-row.is-picked { background: rgba(239,68,68,.1); box-shadow: none; border-radius: 12px; }
+@media (hover: hover) and (pointer: fine) { .fp-mt.is-vb .fp-mt-row:not(.is-sel):hover { background: rgba(255,255,255,.05); border-radius: 12px; } }
