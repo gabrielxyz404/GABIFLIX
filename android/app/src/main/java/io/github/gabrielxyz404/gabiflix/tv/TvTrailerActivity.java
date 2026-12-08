@@ -187,7 +187,7 @@ public class TvTrailerActivity extends Activity {
                 }
             });
             root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            String base = Dbg.trailer(this, "gfTrailerBase"), host = Dbg.trailer(this, "gfTrailerHost"), api = Dbg.trailer(this, "gfTrailerApi");
+            String base = TvTestHooks.trailer(this, "gfTrailerBase"), host = TvTestHooks.trailer(this, "gfTrailerHost"), api = TvTestHooks.trailer(this, "gfTrailerApi");
             if (base.isEmpty()) base = BASE;
             Log.i(TAG, "base=" + base + " host=" + (host.isEmpty() ? "(youtube.com)" : host) + (api.isEmpty() ? "" : " api=" + api));
             web.loadDataWithBaseURL(base, page(yt, base, host, api.isEmpty() ? "https://www.youtube.com/iframe_api" : api), "text/html", "utf-8", null);
@@ -360,7 +360,7 @@ public class TvTrailerActivity extends Activity {
 
     /** abre o vídeo na app do YouTube instalada (Fire TV, YouTube da Android TV ou do telemóvel); true se alguma aceitou */
     private boolean openExternal() {
-        if ("1".equals(Dbg.trailer(this, "gfTrailerNoExternal"))) return false;   // só nos testes: simula um aparelho sem a app do YouTube
+        if ("1".equals(TvTestHooks.trailer(this, "gfTrailerNoExternal"))) return false;   // só nos testes: simula um aparelho sem a app do YouTube
         String[] pkgs = {"com.amazon.firetv.youtube", "com.google.android.youtube.tv", "com.google.android.youtube", null};
         for (String p : pkgs) {
             try {

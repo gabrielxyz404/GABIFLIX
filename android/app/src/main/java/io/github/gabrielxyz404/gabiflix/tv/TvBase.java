@@ -60,7 +60,7 @@ public abstract class TvBase extends Activity {
         installCrashHook(getApplicationContext());
         TvImages.init(getApplicationContext());
         Net.init(getApplicationContext());
-        Dbg.apply(getApplicationContext(), getIntent());
+        TvTestHooks.apply(getApplicationContext(), getIntent());
         TvPerf.init(getIntent());
         io.github.gabrielxyz404.gabiflix.Site.init(getApplicationContext());   // o último endereço do site que respondeu (os pedidos de dados usam-no logo, sem testar os dois)
         getWindow().getDecorView().setBackgroundColor(Ui.BG);

@@ -97,7 +97,7 @@ public class TvSearchActivity extends TvBase {
         root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
         LocalSearch.warm();
-        String testQuery = getIntent().getStringExtra("gfTestQuery"); // só nos testes automáticos
+        String testQuery = io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestQuery") : null; // só nos testes automáticos
         if (testQuery != null) input.setText(testQuery);
         input.requestFocus();
         input.postDelayed(() -> {

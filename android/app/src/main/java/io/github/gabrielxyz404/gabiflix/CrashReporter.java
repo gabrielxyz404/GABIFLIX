@@ -390,6 +390,7 @@ public final class CrashReporter {
     // ------------------------------------------------------------ só nos testes: am start --es gfCrashTest post|java|native|event
 
     static void testHook(Activity a) {
+        if (!BuildConfig.GF_BENCH) return;
         String t;
         try { t = a.getIntent().getStringExtra("gfCrashTest"); } catch (Throwable e) { return; }
         if (t == null) return;

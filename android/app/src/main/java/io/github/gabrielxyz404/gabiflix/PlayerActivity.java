@@ -181,8 +181,6 @@ public class PlayerActivity extends Activity {
     // de um episódio para o seguinte (o player abre-se de novo): o modo pedido não se larga, para o ecrã não voltar atrás e trocar outra vez
     private static int keepModeId = 0, keepBaseId = 0;
     private static long keepAt = 0;
-    // só nos testes (gfMatchRateFake): um ecrã de mentira com 60 Hz (id 1) e 24 Hz (id 1001), porque o emulador só tem um modo
-    private static int fakeCurId = 1;
 
     /** o interruptor: ligado por omissão; a primeira leitura com a versão antiga guardada põe-no ligado (uma vez) */
     public static boolean readMatchRate(android.content.Context c) {
@@ -203,13 +201,13 @@ public class PlayerActivity extends Activity {
         android.util.Log.i("GabiFlixPlayer", "cadência: interruptor " + (on ? "ligado" : "desligado"));
     }
 
+    /** extras de teste (gf*): só valem em builds de teste (GF_BENCH, ligado pelos workflows); no APK público são sempre null */
+    private String gx(String key) { return BuildConfig.GF_BENCH ? getIntent().getStringExtra(key) : null; }
+
     private boolean matchRateOn() {
         if (!tv) return false;
         return readMatchRate(this);
     }
-
-    private boolean fakeOn() { return getIntent().getStringExtra("gfMatchRateFake") != null; }
-    private boolean fakeOk() { return "ok".equals(getIntent().getStringExtra("gfMatchRateFake")); }
 
     private static DisplayRate.Mode rateMode(android.view.Display.Mode m) {
         return m == null ? null : new DisplayRate.Mode(m.getModeId(), m.getPhysicalWidth(), m.getPhysicalHeight(), m.getRefreshRate());
@@ -217,9 +215,7 @@ public class PlayerActivity extends Activity {
 
     private DisplayRate.Mode currentDisplayMode() {
         try {
-            DisplayRate.Mode real = rateMode(getWindowManager().getDefaultDisplay().getMode());
-            if (fakeOn() && real != null) return new DisplayRate.Mode(fakeCurId, real.width, real.height, fakeCurId == 1001 ? 24f : 60f);
-            return real;
+            return rateMode(getWindowManager().getDefaultDisplay().getMode());
         } catch (Throwable t) { return null; }
     }
 
@@ -227,8 +223,6 @@ public class PlayerActivity extends Activity {
         ArrayList<DisplayRate.Mode> all = new ArrayList<>();
         android.view.Display.Mode[] sup = getWindowManager().getDefaultDisplay().getSupportedModes();
         if (sup != null) for (android.view.Display.Mode m : sup) all.add(rateMode(m));
-        DisplayRate.Mode real = rateMode(getWindowManager().getDefaultDisplay().getMode());
-        if (fakeOn() && real != null) { all.clear(); all.add(new DisplayRate.Mode(1, real.width, real.height, 60f)); all.add(new DisplayRate.Mode(1001, real.width, real.height, 24f)); }
         return all;
     }
 
@@ -303,11 +297,6 @@ public class PlayerActivity extends Activity {
         getWindow().setAttributes(lp);
         rateApplied = true;
         glog("cadência: pedido o modo " + DisplayRate.describe(want) + " (id " + want.id + "), " + (loading ? "escondido atrás do A carregar" : "em pausa") + " até a TV mudar (máx. " + RATE_WAIT_MS + " ms)");
-        if (fakeOk()) {   // só nos testes: a TV de mentira troca em 0,8 s (ou em gfMatchRateMs, para dar tempo às fotos durante a espera)
-            long fm = 800;
-            try { String g = getIntent().getStringExtra("gfMatchRateMs"); if (g != null) fm = Long.parseLong(g); } catch (Throwable ignored) {}
-            ui.postDelayed(() -> { if (rateHold) { fakeCurId = want.id; endRateSwitch("troca confirmada"); } }, fm);
-        }
         ui.postDelayed(() -> endRateSwitch("tempo-limite"), RATE_WAIT_MS);
     }
 
@@ -348,7 +337,6 @@ public class PlayerActivity extends Activity {
         if (!rateApplied) return;
         rateApplied = false;
         try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {}
-        if (fakeOn()) ui.postDelayed(() -> { fakeCurId = 1; }, 150);   // só nos testes
         glog("cadência: pedido largado, a TV volta ao modo normal");
     }
 
@@ -358,7 +346,7 @@ public class PlayerActivity extends Activity {
         rateHold = false;
         if (handedOff && rateApplied) return;   // episódio seguinte (ver handOff): não se larga nada
         keepModeId = 0;
-        if (rateApplied) { rateApplied = false; try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {} fakeCurId = 1; glog("cadência: pedido largado ao fechar"); }
+        if (rateApplied) { rateApplied = false; try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {} glog("cadência: pedido largado ao fechar"); }
     }
 
     /** o player seguinte (episódio) pede logo o mesmo modo, antes de qualquer imagem, para o ecrã não voltar atrás nem trocar de novo */
@@ -393,7 +381,7 @@ public class PlayerActivity extends Activity {
                 };
                 dm.registerDisplayListener(rateListener, ui);
             }
-            ui.postDelayed(done, fakeOn() ? 500 : EXIT_WAIT_MS);
+            ui.postDelayed(done, EXIT_WAIT_MS);
         }, 240);
     }
 
@@ -719,7 +707,7 @@ public class PlayerActivity extends Activity {
 
     /** só nos testes (am start --es gfOvScript "delay:3000@12000+seek:100@30000"): muda o atraso / pula no filme N ms depois de começar */
     private void ovTestScript() {
-        String sc = getIntent().getStringExtra("gfOvScript");
+        String sc = gx("gfOvScript");
         if (sc == null) return;
         for (String tok : sc.split("\\+")) {
             try {
@@ -849,16 +837,12 @@ public class PlayerActivity extends Activity {
         loadSubtitlesInBackground();
 
         tv = MainActivity.isTv(this);
-        try {   // só nos testes: põe o valor guardado como era antes desta versão (sem número de versão), para provar a migração
-            String old = getIntent().getStringExtra("gfRateOld");
-            if (old != null) getSharedPreferences(RATE_PREFS, MODE_PRIVATE).edit().remove(RATE_VER_KEY).putBoolean(RATE_KEY, "1".equals(old)).commit();
-        } catch (Throwable ignored) {}
         inheritRateMode();
         initRes4k();
-        closeSync = getIntent().getStringExtra("gfCloseSync") != null;   // só nos testes: fecha como antes (tudo na thread da tela), para medir
+        closeSync = gx("gfCloseSync") != null;   // só nos testes: fecha como antes (tudo na thread da tela), para medir
         current = new java.lang.ref.WeakReference<>(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        try { String ps = getIntent().getStringExtra("gfPauseScreenSec"); if (ps != null) pauseScreenMs = Long.parseLong(ps) * 1000L; } catch (Throwable ignored) {}   // só nos testes
+        try { String ps = gx("gfPauseScreenSec"); if (ps != null) pauseScreenMs = Long.parseLong(ps) * 1000L; } catch (Throwable ignored) {}   // só nos testes
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
@@ -942,16 +926,13 @@ public class PlayerActivity extends Activity {
 
         // quanto o libVLC enche antes de começar a tocar (só nos testes o valor vem da intent: gfNetCache, em ms)
         int netCache = NET_CACHE_MS;
-        try { String gc = getIntent().getStringExtra("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
+        try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
         netCacheMs = netCache;
         ArrayList<String> options = new ArrayList<>();
         options.add("--http-reconnect");
         options.add("--network-caching=" + netCache);
         options.add("--audio-time-stretch");
         options.add("--sub-text-scale=90");
-        // só nos testes: opções extras do libVLC separadas por vírgula (por exemplo "--vout=android_display,--avcodec-threads=1"), para isolar a causa do crescimento de memória
-        String gOpt = getIntent().getStringExtra("gfVlcOpt");
-        if (gOpt != null) for (String o : gOpt.trim().split("[\\s,]+")) if (o.startsWith("-")) options.add(o);
         perf("libvlc vai ser criado");
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
         // espera por ele (no máximo 3 s; normalmente 0 ms) antes de criar o novo
@@ -987,8 +968,6 @@ public class PlayerActivity extends Activity {
         Media media = new Media(libVLC, Uri.parse(url));
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
-        String gFast = getIntent().getStringExtra("gfFastSeek");   // só nos testes: "1" liga o seek rápido (input-fast-seek), "0" desliga; sem o extra fica desligado (seek exato)
-        if ("1".equals(gFast)) media.addOption(":input-fast-seek");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         return media;
     }
@@ -1017,16 +996,14 @@ public class PlayerActivity extends Activity {
         } catch (Throwable t) { glog("AUDIOSYNC não iniciou: " + t); }
         // TV: relatório anônimo MEMORIA a cada 15 min de reprodução (máx. 8 por sessão)
         try {
-            long gMemMs = 0;
-            try { String g = getIntent().getStringExtra("gfMemTelMs"); if (g != null) gMemMs = Long.parseLong(g); } catch (Throwable ignored) {}   // só nos testes
             if (memTel == null) memTel = MemTelemetry.startIfTv(this, tv, new MemTelemetry.Host() {
                 @Override public boolean playing() { return player != null && player.isPlaying() && !buffering; }
                 @Override public String decoder() { return decoderKind(); }
                 @Override public String surface() { View v = videoLayout == null ? null : findVideoView(videoLayout); return v == null ? "?" : v.getClass().getSimpleName() + " (" + videoInfoLine() + ")"; }
-            }, gMemMs);
+            });
         } catch (Throwable t) { glog("telemetria de memória não iniciou: " + t); }
         // só nos testes: modo de tela, atraso da legenda e registro da posição (para medir quando cada fala aparece)
-        try {
+        if (BuildConfig.GF_BENCH) try {
             String sc = getIntent().getStringExtra("gfScale");
             if (sc != null) { scaleIndex = Integer.parseInt(sc); applyScale(); }
             // só nos testes (gfRx): ações do usuário por "adb shell am broadcast -a ...TEST --es cmd seek|delay|track --es val N", para provar os
@@ -1082,8 +1059,6 @@ public class PlayerActivity extends Activity {
                 android.content.IntentFilter f = new android.content.IntentFilter("io.github.gabrielxyz404.gabiflix.TEST");
                 if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(testRx, f, 2 /* RECEIVER_EXPORTED */); else registerReceiver(testRx, f);
             }
-            String sd = getIntent().getStringExtra("gfSubDelay");
-            if (sd != null) ui.postDelayed(() -> { subDelayMs = Integer.parseInt(sd); applySubDelay(); glog("teste: atraso da legenda posto em " + subDelayMs + " ms"); }, 4000);
             if (getIntent().getStringExtra("gfTrace") != null) ui.post(new Runnable() { @Override public void run() {
                 if (player == null) return;
                 glog("pos " + player.getTime() + " spu=" + player.getSpuTrack() + " atraso=" + subDelayMs);
@@ -1123,13 +1098,13 @@ public class PlayerActivity extends Activity {
 
     /** TextureView ou SurfaceView para as vistas que o libVLC cria agora */
     private boolean wantTexture() {
-        String g = getIntent().getStringExtra("gfTexture");   // só nos testes: força TextureView (1) ou SurfaceView (0), qualquer que seja o aparelho
+        String g = gx("gfTexture");   // só nos testes: força TextureView (1) ou SurfaceView (0), qualquer que seja o aparelho
         if (g != null) return "1".equals(g);
         return tv && !surfaceMode;
     }
 
     private boolean surfaceAllowed() {
-        if (!tv || getIntent().getStringExtra("gfTexture") != null) return false;
+        if (!tv || gx("gfTexture") != null) return false;
         try { return getSharedPreferences(SURF_PREFS, MODE_PRIVATE).getInt(SURF_FAILS, 0) < Video4k.MAX_FAILS; } catch (Throwable t) { return true; }
     }
 
@@ -1207,8 +1182,6 @@ public class PlayerActivity extends Activity {
         surfaceGuardLast = SystemClock.elapsedRealtime(); surfaceGuardVoutAt = 0;
         ui.removeCallbacks(surfaceGuardTick);
         ui.postDelayed(surfaceGuardTick, 500);
-        String sim = getIntent().getStringExtra("gfSurfaceFail");   // só nos testes: "frames" = a vista nunca desenha; "erro" = o libVLC avisa de um erro aos 2 s
-        if ("erro".equals(sim)) ui.postDelayed(() -> { if (surfaceGuard != null) { glog("vista: erro simulado do libVLC (teste)"); surfaceGuard.error(); } }, 2000);
     }
 
     private final Runnable surfaceGuardTick = new Runnable() {
@@ -1220,8 +1193,7 @@ public class PlayerActivity extends Activity {
                 surfaceGuardLast = now;
                 boolean active = player.isPlaying() && !buffering && !rateHold && !lifecyclePaused && !pausedByUser && !viewsDetached;
                 long frames = displayedPictures();
-                if ("frames".equals(getIntent().getStringExtra("gfSurfaceFail"))) frames = Math.max(0, surfaceGuardFrames0);   // só nos testes: nenhum quadro novo
-                else if (frames < 0) {   // o libVLC não diz os quadros: com saída de vídeo durante 3 s dá-se por boa
+                if (frames < 0) {   // o libVLC não diz os quadros: com saída de vídeo durante 3 s dá-se por boa
                     if (voutSeen && voutCount > 0) { if (surfaceGuardVoutAt == 0) surfaceGuardVoutAt = now; }
                     else surfaceGuardVoutAt = 0;
                     frames = surfaceGuardVoutAt != 0 && now - surfaceGuardVoutAt >= 3000 ? Math.max(0, surfaceGuardFrames0) + Video4k.Guard.OK_FRAMES : Math.max(0, surfaceGuardFrames0);
@@ -1259,7 +1231,7 @@ public class PlayerActivity extends Activity {
 
     private void surfaceVerified() {
         glog("vista: a SurfaceView desenha");
-        if (getIntent().getStringExtra("gfSurfaceFail") == null) { try { getSharedPreferences(SURF_PREFS, MODE_PRIVATE).edit().putInt(SURF_FAILS, 0).apply(); } catch (Throwable ignored) {} }
+        try { getSharedPreferences(SURF_PREFS, MODE_PRIVATE).edit().putInt(SURF_FAILS, 0).apply(); } catch (Throwable ignored) {}
     }
 
     /** a SurfaceView não desenhou: volta à TextureView no mesmo ponto do filme e lembra a falha (duas seguidas e a TV deixa de tentar) */
@@ -1267,9 +1239,7 @@ public class PlayerActivity extends Activity {
         long at = -1;
         try { at = player.getTime(); } catch (Throwable ignored) {}
         glog("vista: a SurfaceView não desenhou nos primeiros segundos: volta à TextureView no ponto " + at + " ms");
-        if (getIntent().getStringExtra("gfSurfaceFail") == null) {
-            try { android.content.SharedPreferences sp = getSharedPreferences(SURF_PREFS, MODE_PRIVATE); sp.edit().putInt(SURF_FAILS, sp.getInt(SURF_FAILS, 0) + 1).apply(); } catch (Throwable ignored) {}
-        }
+        try { android.content.SharedPreferences sp = getSharedPreferences(SURF_PREFS, MODE_PRIVATE); sp.edit().putInt(SURF_FAILS, sp.getInt(SURF_FAILS, 0) + 1).apply(); } catch (Throwable ignored) {}
         swapVideoView(false, "recuo");
 
     }
@@ -1927,7 +1897,7 @@ public class PlayerActivity extends Activity {
         long saved = metaId != null ? startMs : prefs().getLong(key(), 0);
         long len = player.getLength();
         if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
-        String sk = getIntent().getStringExtra("gfSeekSec");   // só nos testes: começa depois (onde há fala)
+        String sk = gx("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
     }
 
@@ -2561,7 +2531,7 @@ public class PlayerActivity extends Activity {
             ArrayList<SubtitleSync.Found> merged = new ArrayList<>();
             java.util.HashSet<String> seen = new java.util.HashSet<>();
             if (sr != null) for (SubtitleSync.Found f : sr.pt) if (seen.add(f.url)) merged.add(f);
-            for (String u : subs) if (u != null && u.startsWith("http") && seen.add(u)) merged.add(new SubtitleSync.Found(u, "1".equals(getIntent().getStringExtra("gfTestHash")), "por"));   // gfTestHash: só nos testes (simula o moviehash coincidente)
+            for (String u : subs) if (u != null && u.startsWith("http") && seen.add(u)) merged.add(new SubtitleSync.Found(u, "1".equals(gx("gfTestHash")), "por"));   // gfTestHash: só nos testes (simula o moviehash coincidente)
             while (merged.size() > 14) merged.remove(merged.size() - 1);
             glog("candidatas para baixar: " + merged.size() + " (do site: " + subs.length + ")");
 
@@ -2626,7 +2596,7 @@ public class PlayerActivity extends Activity {
             }
             final boolean fEmbRef = embRef;
             pool.shutdownNow();
-            String[] testRefs = getIntent().getStringArrayExtra("gfTestRefs"); // só para os testes: referências de tempo conhecidas (links de legendas)
+            String[] testRefs = (BuildConfig.GF_BENCH ? getIntent().getStringArrayExtra("gfTestRefs") : null); // só para os testes: referências de tempo conhecidas (links de legendas)
             if (testRefs != null) for (String tr : testRefs) { long[] st = fetchStarts(tr); if (st != null && st.length >= 20) refStarts.add(st); }
             refStartsAll = new ArrayList<>(refStarts);
             glog("legendas PT válidas: " + ok.size() + " de " + merged.size() + "; referências baixadas: " + refStarts.size());
@@ -3285,7 +3255,7 @@ public class PlayerActivity extends Activity {
     //   "Legenda sincronizada (+X,X s)" | "Legenda já estava certa" | "Não consegui confirmar pelo áudio — ajusta à mão" (e o painel do ajuste manual abre sozinho com o motivo).
     // Nunca ignora o toque em silêncio (durante uma análise responde "Já estou a sincronizar…"), nunca usa o resultado guardado (sempre analisa de novo)
     // e funciona também com a legenda EMBUTIDA no MKV (o texto dela é lido pelo índice do arquivo, ver EmbeddedSubs.java, e passa a ser desenhado pelo app).
-    /** tempo máximo de um toque (leitura da legenda embutida + áudio); só nos testes o intent gfSyncBudgetSec encurta */
+    /** tempo máximo de um toque (leitura da legenda embutida + áudio) */
     private long autoBudgetMs = 300_000L;
     /** geração do toque: o resultado de uma geração antiga (desistida por tempo ou superada) é descartado */
     private int autoGen = 0, autoAttempts = 0, autoTrack = -1, autoEditsAtStart = 0;
@@ -3333,9 +3303,7 @@ public class PlayerActivity extends Activity {
         if (!playing || buffering) { notice("O vídeo ainda está a carregar. Tenta de novo daqui a pouco.", 5000); return; }
         if (track == -1) { notice("Escolhe uma legenda em português (botão Legendas) e toca em Sincronizar de novo.", 6000); return; }
         if (!subsAttached) { notice("Ainda estou a preparar as legendas. Tenta de novo daqui a pouco.", 5000); return; }
-        String bs = getIntent().getStringExtra("gfSyncBudgetSec");   // só nos testes
         autoBudgetMs = 300_000L;
-        if (bs != null) try { autoBudgetMs = Math.max(5, Long.parseLong(bs)) * 1000L; } catch (NumberFormatException ignored) {}
         autoAttempts++;
         autoGen++;
         final int gen = autoGen;
@@ -3648,55 +3616,13 @@ public class PlayerActivity extends Activity {
     }
 
     /**
-     * O VLC lê o arquivo de legenda só para a frente: as falas que ele já mandou para o decodificador (as das próximas dezenas de segundos)
-     * ficam com o tempo ANTIGO quando o atraso muda, e as que vêm depois do novo atraso só chegam quando o relógio alcança o tempo antigo:
-     * a legenda some por um tempo (igual ao tamanho da mudança) e depois volta. Religar a faixa (sem mexer no vídeo) faz o VLC recomeçar
-     * a legenda a partir do instante atual já com o atraso novo. Só para mudanças feitas pelo motor (o ajuste manual de 1 s não precisa).
+     * Registo da mudança de atraso feita pelo motor. O VLC lê o arquivo de legenda só para a frente (as falas já enviadas ficam com o tempo antigo),
+     * mas as estratégias de religar a faixa que se experimentaram (religar, reselecionar, rampa, readicionar) não deram melhor resultado do que não fazer
+     * nada: ficou o atraso simples, sem mexer na faixa.
      */
-    private String delayStrategy = null;
     private void reflushSubs(int before, int after) {
         if (player == null || before == after) return;
-        String st = delayStrategy;
-        if (st == null) { st = getIntent().getStringExtra("gfDelayStrategy"); if (st == null) st = "plain"; delayStrategy = st; }
-        int id = player.getSpuTrack();
-        glog("AUDIOSYNC legenda: atraso " + before + " -> " + after + " ms, estratégia " + st + ", faixa " + id + ", posição " + player.getTime() + " ms");
-        if (id == -1 || "plain".equals(st)) return;
-        try {
-            if ("toggle".equals(st)) { player.setSpuTrack(-1); player.setSpuTrack(id); }
-            else if ("reselect".equals(st)) player.setSpuTrack(id);
-            else if ("ramp".equals(st)) ramp(before, after);
-            else if ("readd".equals(st)) {
-                SubtitleSync.Cand c = candForTrack(id, player.getSpuTracks());
-                if (c != null && c.uri != null) {
-                    player.addSlave(0, c.uri, true);
-                    addedSubs++;
-                    attached.add(c);
-                    subLabels.add("Português " + (subLabels.size() + 1));
-                    glog("AUDIOSYNC legenda: religada como nova faixa (a anterior era " + id + ")");
-                }
-            }
-        } catch (Throwable t) { glog("AUDIOSYNC religar a faixa falhou: " + t); }
-    }
-
-    private int rampCur, rampTo;
-    private final Runnable rampStep = new Runnable() {
-        @Override public void run() {
-            if (player == null) return;
-            int diff = rampTo - rampCur;
-            int step = Math.max(400, Math.abs(diff) / 12);
-            rampCur += Math.abs(diff) <= step ? diff : (diff > 0 ? step : -step);
-            try { player.setSpuDelay(rampCur * 1000L); } catch (Throwable ignored) {}
-            if (rampCur != rampTo) ui.postDelayed(this, 300);
-        }
-    };
-
-    /** muda o atraso aos poucos (o VLC só aplica de uma vez o que já passou pela leitura do arquivo) */
-    private void ramp(int from, int to) {
-        ui.removeCallbacks(rampStep);
-        rampCur = from;
-        rampTo = to;
-        try { player.setSpuDelay(from * 1000L); } catch (Throwable ignored) {}
-        ui.postDelayed(rampStep, 300);
+        glog("AUDIOSYNC legenda: atraso " + before + " -> " + after + " ms, faixa " + player.getSpuTrack() + ", posição " + player.getTime() + " ms");
     }
 
     private void applySubDelay() {
