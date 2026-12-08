@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mais Tarde da TV (emulador Android TV API 30): navegar com o comando, filtros, ordens, OK longo, marcar como visto, selecionar vários e remover, estado vazio.
+# Mais Tarde da TV (grelha de cartazes; emulador Android TV API 30): navegar com o comando, filtros, ordens, OK longo, marcar como visto, selecionar vários e remover, estado vazio.
 # $1 = apk. Servidor de mentira local (site, conta, Cinemeta, imagens): tools/maistarde-lista-test/mock_tv.py. Nenhum addon, nenhuma chave.
 # Cada verificação escreve "OK" ou "FALHA" em shots/resultado-tv.txt; as capturas ficam em shots/.
 APK=$1; OUT=${OUT:-shots}; mkdir -p "$OUT"; RES=$OUT/resultado-tv.txt; : > "$RES"
@@ -47,7 +47,7 @@ ok "título e contagens (Tudo 28: os 5 vistos ficam escondidos)" $(echo "$T" | g
 ok "sem filtros Por ver / Vistos" $(echo "$T" | grep -qE "Por ver|Vistos" && echo 0 || echo 1)
 ok "nenhum título visto aparece (etiqueta Visto, filme visto sem marca)" $(echo "$T" | grep -qE "Visto|Visto Sem Marca" && echo 0 || echo 1)
 ok "títulos em português (nenhum nome em inglês da conta)" $(echo "$T" | grep -q "Original EN" && echo 0 || echo 1)
-ok "há linhas com ano e tipo" $(echo "$T" | grep -qE "20[0-9]{2} · (Filme|Série)" && echo 1 || echo 0)
+ok "há cartazes com ano e tipo (descrição de cada cartaz)" $(echo "$T" | grep -qE "20[0-9]{2} · (Filme|Série)" && echo 1 || echo 0)
 ok "o foco entra na primeira linha" $([ -n "$(focus)" ] && echo 1 || echo 0) "$(focus)"
 F0=$(focus)
 tecla DPAD_DOWN DPAD_DOWN; snap 02-baixo
@@ -130,7 +130,7 @@ ok "Voltar leva ao Início" $(atual | grep -q TvHomeActivity && echo 1 || echo 0
 # ---------- 5. rolagem (informação) ----------
 limpa; curl -s "$H/_ctl?libreset=conta" >/dev/null; abre; sleep 14
 adb shell dumpsys gfxinfo $PKG reset >/dev/null 2>&1
-for i in $(seq 1 24); do adb shell input keyevent DPAD_DOWN; sleep 0.18; done; sleep 1
+for i in $(seq 1 6); do for k in DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_UP DPAD_UP DPAD_UP; do adb shell input keyevent $k; sleep 0.18; done; done; sleep 1
 adb shell dumpsys gfxinfo $PKG | grep -E "Total frames rendered|Janky frames|50th|90th|95th" | tee -a "$RES"
 snap 17-fundo
 
