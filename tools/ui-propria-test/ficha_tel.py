@@ -360,6 +360,11 @@ def mac_unchanged(b):
                 A = Image.open(pa).convert("RGB"); B = Image.open(pb).convert("RGB")
                 cut = min(ca, cb) if (ca and cb) else A.size[1]
                 if ca and cb and abs(ca - cb) > 0: check(f"{ENGINE} {wp} {name}: o bloco de cima começa no mesmo sítio ({ca} x {cb} px)", False, (ca, cb)); continue
+                if name == "erro":
+                    # a caixa vazia (images/empty.png) é ilustração própria desde a limpeza do Stremio: só ela pode diferir (fica no centro, 220 px no máximo); o resto tem de ser igual à main
+                    from PIL import ImageChops
+                    bb = ImageChops.difference(A, B).getbbox(); W = A.size[0]
+                    check(f"{ENGINE} {wp} {name}: Mac/computador igual à main, a não ser a caixa vazia ({bb})", bb is None or (bb[0] >= W / 2 - 150 and bb[2] <= W / 2 + 150 and bb[3] - bb[1] <= 220), str(bb)); continue
                 A.crop((0, 0, A.size[0], cut)).save(pa.replace(".png", "-c.png")); B.crop((0, 0, B.size[0], cut)).save(pb.replace(".png", "-c.png"))
                 pct, n = fm.exact(pa.replace(".png", "-c.png"), pb.replace(".png", "-c.png"), f"{OUT}/{ENGINE}-{wp}-{name}-dif.png")
                 import numpy as np
