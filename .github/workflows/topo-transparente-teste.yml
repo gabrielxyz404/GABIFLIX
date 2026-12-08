@@ -1,6 +1,6 @@
 name: Topo transparente das páginas de serviço - provas (sem publicar)
 
-# Páginas de serviço: sem faixa opaca nem recorte na cor do serviço, só a cápsula de vidro neutro (cubo mais pequeno, logótipo do serviço maior), site (telemóvel e Mac) e TV.
+# Páginas de serviço: telemóvel (<=700 px) sem faixa nem recorte, cápsula de vidro semi-opaca tingida com a cor do serviço; Mac/largo com a faixa fixa de sempre; em todos o cubo mais pequeno e o logótipo do serviço maior; TV com o mesmo logótipo/cubo.
 # - web (Chromium e WebKit): provas do topo (mac_ajustes), ficha do telemóvel e do Mac, filtro por género, menu, fontes, caça-bugs; capturas a 2x (telemóvel 412 e Mac 1440); fluidez da rolagem antes x depois (CPU 4x).
 # - jvm/tv: testes da JVM, APK da base (antes) e deste ramo (depois) no emulador de TV com o site semeado servido pelo runner.
 # NUNCA publica nada: só corre em push para topo-transparente-run-**. Resultados no branch topo-transparente-out-<ramo>-<trabalho>. Só dados simulados: nenhum endereço de addon nem chave.

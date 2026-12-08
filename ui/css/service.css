@@ -503,7 +503,16 @@ html[data-fp-app="mac"] .fp-svcpage .fp-hero { max-width: 1680px; }
 html[data-fp-app="mac"] .fp-svcpage .fp-progress { height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28); }
 html[data-fp-app="mac"] .fp-svcpage .fp-progress-fill { background: #fff; }
 
-/* topo transparente: sem faixa opaca na cor do serviço nem recorte; o conteúdo rola por baixo e à volta da cápsula (o mesmo vidro neutro do Início e do Mais Tarde). O degradê do serviço fica só no fundo da página (body::after). */
+/* topo das páginas de serviço, por largura (o mesmo corte do resto da app: 700 px):
+   - largo (Mac e navegador): a barra de cima é fixa e o conteúdo rola só por baixo dela (não passa pelo vidro): uma faixa com o mesmo degradê do serviço, por baixo da cápsula (77 px no navegador, 84 px no Mac)
+   - telemóvel: sem faixa nem recorte; o conteúdo rola por baixo e à volta da cápsula, que é de vidro tingido com a cor do serviço (semi-opaca, --svc-cap) */
+@media (min-width: 701px) {
+    html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 77px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
+    html[data-fp-route="servico"]:not([data-fp-app="web"]) body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 84px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
+}
+@media (max-width: 700px) {
+    html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 100%), var(--svc-cap, rgba(12,12,14,.64)); -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3); }
+}
 
 /* logótipo do serviço no lugar do nome (versão privada) */
 .fp-svcpage .fp-svc-name.has-logo { position: relative; }
