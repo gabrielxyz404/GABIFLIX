@@ -92,7 +92,9 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p /tmp/sw
-          swiftc -O -o /tmp/sw/parseparity mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift tools/legendas-v4/ParseParity.swift 2>&1 | tail -30
+          # SubSync.swift usa AudioPtVariant (vive em AudioSync/AudioDecision.swift, que arrasta o motor todo): extrai só o enum
+          (echo "import Foundation"; awk '/^enum AudioPtVariant/,/^}/' mac/Sources/AudioSync/AudioDecision.swift) > /tmp/sw/AudioPtVariant.swift
+          swiftc -O -o /tmp/sw/parseparity mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift /tmp/sw/AudioPtVariant.swift tools/legendas-v4/ParseParity.swift 2>&1 | tail -30
           /tmp/sw/parseparity tools/legendas-v4/fixtures /tmp/parse-swift.tsv
           diff /tmp/parse-swift.tsv tools/legendas-v4/expected-parse.txt && echo "Swift == Java: leitura do addon idêntica ($(wc -l < /tmp/parse-swift.tsv) casos)"
 
@@ -114,7 +116,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p /tmp/sw /tmp/out
-          swiftc -O -o /tmp/sw/paridade mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift $LP/main.swift 2>&1 | tee /tmp/out/swiftc.log
+          (echo "import Foundation"; awk '/^enum AudioPtVariant/,/^}/' mac/Sources/AudioSync/AudioDecision.swift) > /tmp/sw/AudioPtVariant.swift
+          swiftc -O -o /tmp/sw/paridade mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift /tmp/sw/AudioPtVariant.swift $LP/main.swift 2>&1 | tee /tmp/out/swiftc.log
       - name: Compilar o Java (classes do Android + stubs)
         run: |
           mkdir -p /tmp/j
