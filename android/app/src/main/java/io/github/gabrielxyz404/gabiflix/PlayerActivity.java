@@ -856,6 +856,7 @@ public class PlayerActivity extends Activity {
             if (old != null) getSharedPreferences(RATE_PREFS, MODE_PRIVATE).edit().remove(RATE_VER_KEY).putBoolean(RATE_KEY, "1".equals(old)).commit();
         } catch (Throwable ignored) {}
         inheritRateMode();
+        initRes4k();
         closeSync = getIntent().getStringExtra("gfCloseSync") != null;   // só nos testes: fecha como antes (tudo na thread da tela), para medir
         current = new java.lang.ref.WeakReference<>(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -966,15 +967,12 @@ public class PlayerActivity extends Activity {
         libVLC = new LibVLC(this, options);
         perf("libvlc pronto");
         player = new MediaPlayer(libVLC);
-        // na TV (Fire TV) o vídeo vai por TextureView: com SurfaceView a imagem ficava preta (só som)
-        // quando os controles sumiam, porque o Fire TV passa o vídeo para outra camada da tela
-        String gTex = getIntent().getStringExtra("gfTexture");   // só nos testes: força TextureView (1) ou SurfaceView (0), qualquer que seja o aparelho
-        player.attachViews(videoLayout, null, true, gTex != null ? "1".equals(gTex) : tv);
+        // na TV (Fire TV) o vídeo começa por TextureView: com SurfaceView a imagem ficava preta (só som) quando os controles sumiam, porque o Fire TV
+        // passa o vídeo para outra camada da tela. Só quando a faixa é 4K (ou a fonte diz HDR) passa para SurfaceView, com guarda (ver "4K e HDR na TV")
+        player.attachViews(videoLayout, null, true, wantTexture());
         player.setEventListener(this::onPlayerEvent);
         // rotação / mudança de tamanho da tela: refaz o zoom do modo Preencher e a proporção do Esticar
-        videoLayout.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (scaleIndex != 0 && (v.getWidth() != lastScaleW || v.getHeight() != lastScaleH)) ui.post(this::applyScale);
-        });
+        watchVideoLayout(videoLayout);
 
         perf("MediaPlayer pronto");
         Media media = makeMedia(0);
@@ -1099,6 +1097,189 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    // ---------- 4K e HDR na TV: SurfaceView (ver Video4k) ----------
+    // A TextureView faz parte da tela da app e o Fire TV desenha-a a 1080p: um 4K sai reduzido e o HDR não chega à TV. A SurfaceView é uma camada própria.
+    // Como o vídeo já ficou preto (só som) com a SurfaceView no Fire TV, ela só entra quando a faixa é 4K (≥ 2000 px de altura ou 3000 de largura) ou a fonte diz
+    // HDR, quando o libVLC diz as faixas (antes do primeiro quadro: a troca não se vê). Os controlos e as legendas continuam por cima: são vistas da janela
+    // (a SurfaceView fica atrás da janela). Uma guarda vigia os primeiros segundos: sem quadros (ou com erro do libVLC / a saída de vídeo perdida) volta
+    // à TextureView no mesmo ponto do filme e, ao fim de duas falhas, a TV deixa de tentar. Só na TV; o telemóvel e o Mac não mudam.
+    private boolean surfaceMode = false, surfaceTried = false, voutSeen = false, real4kDone = false, claim4k = false, hdrClaimed = false;
+    private int voutCount = -1, real4kTries = 0;
+    private String srcKey = "";
+    private Video4k.Guard surfaceGuard;
+    private long surfaceGuardLast = 0, surfaceGuardFrames0 = 0, surfaceGuardVoutAt = 0;
+    private static final String SURF_PREFS = "gf-player", SURF_FAILS = "surface4kFails";
+
+    /** a fonte que toca (para saber se dizia 4K/HDR e para a memória de "não é 4K") */
+    private void initRes4k() {
+        try {
+            android.content.Intent in = getIntent();
+            String name = nz4(in.getStringExtra("gfSrcName")), title = nz4(in.getStringExtra("gfSrcTitle")), file = nz4(in.getStringExtra("gfSrcFile"));
+            String c = in.getStringExtra("gfSrcClaim4k"), k = in.getStringExtra("gfSrcKey");   // o site (telemóvel, Mac) já os calculou com as mesmas regras
+            claim4k = c != null ? "1".equals(c) : SourceRes.claims4k(name, title, file);
+            srcKey = k != null ? k : SourceRes.key(file, title, in.getLongExtra("gfSrcSize", 0));
+            hdrClaimed = Video4k.claimsHdr(name, title, file);
+        } catch (Throwable t) { glog("4K real: " + t); }
+    }
+
+    private static String nz4(String s) { return s == null ? "" : s; }
+
+    /** TextureView ou SurfaceView para as vistas que o libVLC cria agora */
+    private boolean wantTexture() {
+        String g = getIntent().getStringExtra("gfTexture");   // só nos testes: força TextureView (1) ou SurfaceView (0), qualquer que seja o aparelho
+        if (g != null) return "1".equals(g);
+        return tv && !surfaceMode;
+    }
+
+    private boolean surfaceAllowed() {
+        if (!tv || getIntent().getStringExtra("gfTexture") != null || "0".equals(getIntent().getStringExtra("gfSurface"))) return false;   // gfSurface=0: só nos testes (o "antes")
+        try { return getSharedPreferences(SURF_PREFS, MODE_PRIVATE).getInt(SURF_FAILS, 0) < Video4k.MAX_FAILS; } catch (Throwable t) { return true; }
+    }
+
+    /** quadros mostrados até agora (-1 = o libVLC não os diz) */
+    private long displayedPictures() {
+        IMedia sm = null;
+        try {
+            sm = player.getMedia();
+            Object st = sm == null ? null : sm.getClass().getMethod("getStats").invoke(sm);
+            return st == null ? -1 : ((Number) st.getClass().getField("displayedPictures").get(st)).longValue();
+        } catch (Throwable t) { return -1; }
+        finally { if (sm != null) { try { sm.release(); } catch (Throwable ignored) {} } }
+    }
+
+    private void watchVideoLayout(VLCVideoLayout l) {
+        l.addOnLayoutChangeListener((v, a, t, r, b, ol, ot, or, ob) -> {
+            if (scaleIndex != 0 && (v.getWidth() != lastScaleW || v.getHeight() != lastScaleH)) ui.post(this::applyScale);
+        });
+    }
+
+    /** decide (uma só vez por filme) se a vista passa a SurfaceView; {@code lastChance}: já houve o primeiro quadro, se a faixa ainda não se sabe fica como está */
+    private void maybeSurface(boolean lastChance) {
+        if (surfaceTried || player == null || destroyed || isFinishing() || !surfaceAllowed()) return;
+        int w = 0, h = 0;
+        try { IMedia.VideoTrack vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
+        if ((w <= 0 || h <= 0) && !hdrClaimed) { if (lastChance) { surfaceTried = true; glog("vista: faixa desconhecida, fica TextureView"); } return; }
+        surfaceTried = true;
+        boolean want = Video4k.wantSurface(w, h, hdrClaimed);
+        glog("vista: faixa " + w + "x" + h + (hdrClaimed ? " (a fonte diz HDR)" : "") + " -> " + (want ? "SurfaceView (4K/HDR sem o limite de 1080p da TextureView)" : "fica TextureView"));
+        if (want && !surfaceMode) swapVideoView(true, "faixa " + w + "x" + h + (hdrClaimed ? " HDR" : ""));
+    }
+
+    /** troca a vista do vídeo (SurfaceView <-> TextureView): solta o libVLC, põe um VLCVideoLayout novo no mesmo lugar (por baixo de tudo o resto) e liga-o outra vez; o filme continua */
+    private void swapVideoView(boolean toSurface, String why) {
+        if (player == null || videoLayout == null || !(videoLayout.getParent() instanceof ViewGroup)) return;
+        long at = -1;
+        try { at = player.getTime(); } catch (Throwable ignored) {}
+        try {
+            ViewGroup parent = (ViewGroup) videoLayout.getParent();
+            int idx = parent.indexOfChild(videoLayout);
+            player.detachViews();
+            parent.removeView(videoLayout);
+            VLCVideoLayout nl = new VLCVideoLayout(this);
+            parent.addView(nl, idx, match());   // a mesma posição: os controlos, as legendas do app e a cobertura continuam por cima
+            videoLayout = nl;
+            watchVideoLayout(nl);
+            surfaceMode = toSurface;
+            lastScaleW = -1; lastScaleH = -1;
+            player.attachViews(videoLayout, null, true, wantTexture());
+            refreshFrame = true;
+            applySubDelay();
+            if (scaleIndex != 0) ui.post(this::applyScale);
+            ui.postDelayed(this::refreshFrameNow, 2500);
+            glog("vista: " + (toSurface ? "SurfaceView" : "TextureView") + " ligada (" + why + ") no ponto " + at + " ms");
+        } catch (Throwable t) { glog("vista: a troca falhou: " + t); surfaceMode = false; surfaceGuard = null; return; }
+        if (toSurface) startSurfaceGuard();
+    }
+
+    private void startSurfaceGuard() {
+        voutSeen = false; voutCount = -1;
+        surfaceGuardFrames0 = displayedPictures();
+        surfaceGuard = new Video4k.Guard(Math.max(0, surfaceGuardFrames0));
+        surfaceGuardLast = SystemClock.elapsedRealtime(); surfaceGuardVoutAt = 0;
+        ui.removeCallbacks(surfaceGuardTick);
+        ui.postDelayed(surfaceGuardTick, 500);
+        String sim = getIntent().getStringExtra("gfSurfaceFail");   // só nos testes: "frames" = a vista nunca desenha; "erro" = o libVLC avisa de um erro aos 2 s
+        if ("erro".equals(sim)) ui.postDelayed(() -> { if (surfaceGuard != null) { glog("vista: erro simulado do libVLC (teste)"); surfaceGuard.error(); } }, 2000);
+    }
+
+    private final Runnable surfaceGuardTick = new Runnable() {
+        @Override public void run() {
+            Video4k.Guard g = surfaceGuard;
+            if (g == null || player == null || destroyed || isFinishing()) return;
+            try {
+                long now = SystemClock.elapsedRealtime(), dt = now - surfaceGuardLast;
+                surfaceGuardLast = now;
+                boolean active = player.isPlaying() && !buffering && !rateHold && !lifecyclePaused && !pausedByUser && !viewsDetached;
+                long frames = displayedPictures();
+                if ("frames".equals(getIntent().getStringExtra("gfSurfaceFail"))) frames = Math.max(0, surfaceGuardFrames0);   // só nos testes: nenhum quadro novo
+                else if (frames < 0) {   // o libVLC não diz os quadros: com saída de vídeo durante 3 s dá-se por boa
+                    if (voutSeen && voutCount > 0) { if (surfaceGuardVoutAt == 0) surfaceGuardVoutAt = now; }
+                    else surfaceGuardVoutAt = 0;
+                    frames = surfaceGuardVoutAt != 0 && now - surfaceGuardVoutAt >= 3000 ? Math.max(0, surfaceGuardFrames0) + Video4k.Guard.OK_FRAMES : Math.max(0, surfaceGuardFrames0);
+                }
+                int r = g.step(dt, active, frames, voutSeen ? voutCount : 1);   // antes do primeiro quadro não se conta a falta de saída de vídeo
+                if (r == Video4k.Guard.OK) {
+                    surfaceGuard = null;
+                    glog("vista: a SurfaceView desenha (" + (frames - Math.max(0, surfaceGuardFrames0)) + " quadros)");
+                    if (getIntent().getStringExtra("gfSurfaceFail") == null) { try { getSharedPreferences(SURF_PREFS, MODE_PRIVATE).edit().putInt(SURF_FAILS, 0).apply(); } catch (Throwable ignored) {} }
+                    return;
+                }
+                if (r == Video4k.Guard.FALL_BACK) { surfaceGuard = null; surfaceFallBack(); return; }
+            } catch (Throwable t) { glog("vista: guarda: " + t); }
+            ui.postDelayed(this, 500);
+        }
+    };
+
+    /** a SurfaceView não desenhou: volta à TextureView no mesmo ponto do filme e lembra a falha (duas seguidas e a TV deixa de tentar) */
+    private void surfaceFallBack() {
+        long at = -1;
+        try { at = player.getTime(); } catch (Throwable ignored) {}
+        glog("vista: a SurfaceView não desenhou nos primeiros segundos: volta à TextureView no ponto " + at + " ms");
+        if (getIntent().getStringExtra("gfSurfaceFail") == null) {
+            try { android.content.SharedPreferences sp = getSharedPreferences(SURF_PREFS, MODE_PRIVATE); sp.edit().putInt(SURF_FAILS, sp.getInt(SURF_FAILS, 0) + 1).apply(); } catch (Throwable ignored) {}
+        }
+        swapVideoView(false, "recuo");
+        final long back = at;
+        ui.postDelayed(() -> {   // o mesmo ponto: o seek obriga a saída de vídeo nova a desenhar logo
+            try { if (player != null && !destroyed && back > 0) { player.setTime(back); glog("vista: filme no ponto " + back + " ms (era onde estava quando recuou)"); } } catch (Throwable ignored) {}
+        }, 600);
+    }
+
+    /** a imagem real e a vista, uma linha para o comando (botão ≡ na TV) e para o registo */
+    private String videoVerdict() {
+        StringBuilder b = new StringBuilder();
+        try {
+            IMedia.VideoTrack vt = player == null ? null : player.getCurrentVideoTrack();
+            int w = vt == null ? 0 : vt.width, h = vt == null ? 0 : vt.height;
+            View vv = videoLayout == null ? null : findVideoView(videoLayout);
+            b.append("Imagem ").append(w > 0 ? w + "x" + h : "?").append(w > 0 ? (SourceRes.isNot4k(w, h) ? " (não é 4K)" : " (4K real)") : "");
+            b.append(" · vista ").append(vv instanceof android.view.SurfaceView ? "SurfaceView (sem o limite de 1080p)" : vv instanceof android.view.TextureView ? "TextureView (até 1080p)" : "?");
+            b.append(" · ecrã ").append(DisplayRate.describe(currentDisplayMode()));
+            if (claim4k && w > 0 && SourceRes.isNot4k(w, h)) b.append(" · a fonte dizia 4K");
+        } catch (Throwable t) { b.append("erro ").append(t); }
+        return b.toString();
+    }
+
+    private void showVideoInfo() {
+        String v = videoVerdict();
+        glog("INFO4K " + v);
+        noticeQuiet(v, 7000);
+    }
+
+    /** o leitor já sabe o tamanho da imagem: se a fonte dizia 4K e a imagem tem menos de 2000 px de altura (e 3000 de largura), regista-o (só no aparelho, sem endereços) */
+    private void checkReal4k() {
+        if (real4kDone || player == null || destroyed || isFinishing()) return;
+        int w = 0, h = 0;
+        try { IMedia.VideoTrack vt = player.getCurrentVideoTrack(); if (vt != null) { w = vt.width; h = vt.height; } } catch (Throwable ignored) {}
+        if (w <= 0 || h <= 0) { if (++real4kTries < 6) ui.postDelayed(this::checkReal4k, 1000); return; }
+        real4kDone = true;
+        glog("4K real: imagem " + w + "x" + h + (claim4k ? ", a fonte dizia 4K" : ""));
+        if (claim4k && SourceRes.isNot4k(w, h) && !srcKey.isEmpty()) {
+            boolean changed = Not4kStore.record(this, srcKey, h);
+            glog("4K real: não é 4K (" + h + " px de altura); " + (changed ? "registado: da próxima vez a fonte aparece como \"não é 4K\"" : "já estava registado"));
+        }
+    }
+
     // ---------- eventos do VLC ----------
     private void onPlayerEvent(MediaPlayer.Event event) {
         if (player == null || destroyed) return;   // evento que chegou depois de fechar a tela
@@ -1125,8 +1306,11 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.ESAdded:
                 if (tv && !rateTried && matchRateOn()) ui.post(() -> maybeMatchRate("faixa"));   // os quadros/s da faixa, antes do 1.º quadro
+                if (tv && !surfaceTried) ui.post(() -> maybeSurface(false));                      // 4K ou HDR: SurfaceView, antes de haver imagem
                 break;
             case MediaPlayer.Event.Vout:
+                voutCount = event.getVoutCount();
+                if (voutCount > 0) { voutSeen = true; if (!real4kDone) ui.postDelayed(this::checkReal4k, 1200); if (tv && !surfaceTried) ui.post(() -> maybeSurface(true)); }
                 if (!perfVout && event.getVoutCount() > 0) { perfVout = true; perf("primeiro quadro (Vout)"); }
                 glog("ciclo: evento Vout, saídas=" + event.getVoutCount());
                 if (refreshFrame && event.getVoutCount() > 0) ui.postDelayed(this::refreshFrameNow, 400);
@@ -1177,6 +1361,7 @@ public class PlayerActivity extends Activity {
                 ui.post(recoveryTick);
                 break;
             case MediaPlayer.Event.EncounteredError:
+                if (surfaceGuard != null) surfaceGuard.error();   // a SurfaceView acabou de entrar: recua para a TextureView (a recuperação segue o seu caminho)
                 if (rebuilding || gaveUpShown) break;
                 glog("recuperação: erro do libVLC em " + player.getTime() + " ms");
                 pendingEnd = PlayerRecovery.State.ERROR;
@@ -1999,6 +2184,9 @@ public class PlayerActivity extends Activity {
             case android.view.KeyEvent.KEYCODE_MEDIA_PAUSE:
                 // PLAY só toca e PAUSE só pausa (antes os dois alternavam: PLAY com o vídeo tocando pausava)
                 if (down) { if (player.isPlaying() == (k == android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)) togglePlay(); setControlsVisible(true); }
+                return true;
+            case android.view.KeyEvent.KEYCODE_MENU:   // TV: o botão ≡ do comando mostra durante uns segundos o tamanho real da imagem e a vista usada (para confirmar o 4K sem adb)
+                if (tv && down && e.getRepeatCount() == 0) showVideoInfo();
                 return true;
             case android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
                 if (down) skip(30000);
@@ -3819,8 +4007,7 @@ public class PlayerActivity extends Activity {
     private void reattachViews() {
         try {
             lastScaleW = -1; lastScaleH = -1;
-            String gTex = getIntent().getStringExtra("gfTexture");
-            player.attachViews(videoLayout, null, true, gTex != null ? "1".equals(gTex) : tv);
+            player.attachViews(videoLayout, null, true, wantTexture());
             viewsDetached = false;
             refreshFrame = true;
             applySubDelay();
