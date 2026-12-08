@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/filtro-genero-test/web.py", line 161, in <module>
+    t = time.time(); n0 = checks[0]; f0 = len(fails); run(b, *v); print(f"{ENGINE} {v[0]}: {checks[0]-n0} verificações, {len(fails)-f0} falhas, {time.time()-t:.0f}s")
+                                                      ~~~^^^^^^^
+  File "/home/runner/work/GABIFLIX/GABIFLIX/tools/filtro-genero-test/web.py", line 129, in run
+    absent = next(i for i in range(18) if i not in {g for m in exp for g in m.get("g", [])})
+StopIteration
