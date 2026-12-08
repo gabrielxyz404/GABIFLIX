@@ -43,6 +43,8 @@ public class TvCatalogActivity extends TvBase {
     private Row contRow;
     private int generation = 0;
     private RecyclerView outer, gridView;
+    private TvGenres.Bar genreBar;                                       // título da grade Filmes/Séries com o botão do género (null nas outras)
+    private final Map<String, Integer> genreSel = new HashMap<>();       // género escolhido por ficheiro; só enquanto esta página está aberta (ao entrar de novo, "Todos")
     private int pending;         // seções que ainda não responderam
     // página do serviço: a área de cima (fundo à direita, logo/título, informação e botões) fica fixa; só as fileiras rolam por baixo
     private int accent, accent2;
@@ -224,7 +226,7 @@ public class TvCatalogActivity extends TvBase {
         errorBox = null; errorBtn = null; loadingView = null;
         if (TvPerf.on) android.util.Log.i("GFPERF", "tab-switch|" + idx + "|recycled=" + (TvPerf.recycled - recycledBefore));
         contRow = null;
-        featured = null; spotPending = null; gridView = null; outer = null;
+        featured = null; spotPending = null; gridView = null; outer = null; genreBar = null;
         spotBox.removeCallbacks(spotApply);
         spotBox.removeCallbacks(prefRun);
         String name = service.tabs[idx];
@@ -285,6 +287,12 @@ public class TvCatalogActivity extends TvBase {
             View f = getCurrentFocus();
             if (f != null && !tabViews.contains(f) && edgeOfRow(f, k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)) return true;
         }
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && genreBar != null && getCurrentFocus() == genreBar.pill) {
+            // o botão do género: para cima vão as abas, para baixo o primeiro título da grade; para os lados não há nada
+            if (k == android.view.KeyEvent.KEYCODE_DPAD_UP) { tabViews.get(tab).requestFocus(); return true; }
+            if (k == android.view.KeyEvent.KEYCODE_DPAD_DOWN) { if (gridView != null) PosterAdapter.focusAt(gridView, 0); return true; }
+            if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) return true;
+        }
         if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && (k == android.view.KeyEvent.KEYCODE_DPAD_UP || k == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
             View f = getCurrentFocus();
             boolean up = k == android.view.KeyEvent.KEYCODE_DPAD_UP;
@@ -294,7 +302,7 @@ public class TvCatalogActivity extends TvBase {
                 View item = gridView.findContainingItemView(f);
                 int pos = item != null ? gridView.getChildAdapterPosition(item) : -1;
                 int span = ((PosterAdapter.Grid) gridView.getLayoutManager()).getSpanCount();
-                if (pos >= 0 && pos < span) { tabViews.get(tab).requestFocus(); return true; }
+                if (pos >= 0 && pos < span) { (genreBar != null && genreBar.visible() ? genreBar.pill : tabViews.get(tab)).requestFocus(); return true; }
             }
         }
         return super.dispatchKeyEvent(e);
@@ -615,15 +623,41 @@ public class TvCatalogActivity extends TvBase {
         grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, pad) * 2);
         grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
         grid.setAdapter(a);
-        content.addView(grid);
+        TvGenres.Bar bar = null;
+        if (sec.byGenre) {
+            // o título da grade e, ao lado, o botão do género (a lista filtra-se aqui, na memória; a grade troca de lista sem recarregar nada)
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            final TextView[] empty = new TextView[1];
+            bar = new TvGenres.Bar(this, sec.title, accent, pad, (g, list) -> {
+                if (gen != generation || !alive()) return;
+                if (g < 0) genreSel.remove(sec.file); else genreSel.put(sec.file, g);
+                a.set(null);   // sem comparar as duas listas: a troca é uma só, e não pesa com 2000 títulos
+                a.set(list);
+                grid.scrollToPosition(0);
+                if (empty[0] != null) empty[0].setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+                if (!list.isEmpty()) { spotlight(list.get(0), false); prefetchSpotNow(list, 0, 3); }
+            });
+            genreBar = bar;
+            col.addView(bar.view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            FrameLayout body = new FrameLayout(this);
+            body.addView(grid);
+            empty[0] = Ui.text(this, "Nenhum título deste género.", 18, false, Ui.MUTED);
+            empty[0].setGravity(Gravity.CENTER);
+            empty[0].setVisibility(View.GONE);
+            body.addView(empty[0], new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            col.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            content.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else content.addView(grid);
         showLoading();
         final Retry[] rt = new Retry[1];
-        rt[0] = new Retry(() -> loadGrid(sec, a, gen, rt[0]));
+        final TvGenres.Bar fbar = bar;
+        rt[0] = new Retry(() -> loadGrid(sec, a, gen, rt[0], fbar));
         retries.add(rt[0]);
-        loadGrid(sec, a, gen, rt[0]);
+        loadGrid(sec, a, gen, rt[0], bar);
     }
 
-    private void loadGrid(Services.Section sec, PosterAdapter a, int gen, Retry rt) {
+    private void loadGrid(Services.Section sec, PosterAdapter a, int gen, Retry rt, TvGenres.Bar bar) {
         Net.async(() -> load(sec), (list, err) -> {
             if (gen != generation || !alive()) return;
             removeLoading();
@@ -635,7 +669,8 @@ public class TvCatalogActivity extends TvBase {
             rt.ok();
             hideError();
             if (list.isEmpty()) { showError(false); return; }
-            a.set(list);
+            Integer saved = genreSel.get(sec.file);
+            if (bar == null || !bar.setData(list, saved == null ? -1 : saved)) a.set(list);   // com um género guardado a grade já abre filtrada
             if (spotPending == null) { spotlight(list.get(0), true); prefetchSpotNow(list, 0, 3); }
         });
     }

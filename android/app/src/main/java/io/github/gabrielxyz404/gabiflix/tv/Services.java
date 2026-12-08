@@ -19,13 +19,15 @@ final class Services {
         String title;
         String file;          // data/<file>.json com { metas: [...] }
         String home, key;     // data/<home>-home.json, campo top10/movie/series
-        boolean top10, numbered, grid, cont, genres;
+        boolean top10, numbered, grid, cont, genres, byGenre;
         Section(String title) { this.title = title; }
         Section file(String f) { file = f; return this; }
         Section home(String h, String k) { home = h; key = k; return this; }
         Section top10() { top10 = true; return this; }
         Section numbered() { numbered = true; return this; }
         Section grid() { grid = true; return this; }
+        /** a grade tem o filtro por género ao lado do título (abas Filmes e Séries) */
+        Section byGenre() { byGenre = true; return this; }
     }
 
     static final String[] SERVICE_IDS = {"netflix", "disney", "prime", "hbo", "appletv", "paramount", "globoplay", "clarovideo"};
@@ -63,8 +65,8 @@ final class Services {
                     break;
                 case "Nos cinemas": out.add(new Section("Nos cinemas e lançamentos").file("cine-cinemas").grid()); break;
                 case "Clássicos": out.add(new Section("Clássicos").file("cine-classicos").grid()); break;
-                case "Filmes": out.add(new Section("Filmes fora dos streamings").file("cine-movie").grid()); break;
-                case "Séries": out.add(new Section("Séries fora dos streamings").file("cine-series").grid()); break;
+                case "Filmes": out.add(new Section("Filmes fora dos streamings").file("cine-movie").grid().byGenre()); break;
+                case "Séries": out.add(new Section("Séries fora dos streamings").file("cine-series").grid().byGenre()); break;
             }
             return out;
         }
@@ -97,8 +99,8 @@ final class Services {
                 g.home = s.id;
                 out.add(g);
                 break;
-            case "Filmes": out.add(new Section("Todos os filmes").file(s.id + "-movie").grid()); break;
-            case "Séries": out.add(new Section("Todas as séries").file(s.id + "-series").grid()); break;
+            case "Filmes": out.add(new Section("Todos os filmes").file(s.id + "-movie").grid().byGenre()); break;
+            case "Séries": out.add(new Section("Todas as séries").file(s.id + "-series").grid().byGenre()); break;
             case "Bombando":
                 out.add(new Section("Top 10 filmes hoje no Brasil").file("netflix-top10-br-movie").numbered());
                 out.add(new Section("Top 10 séries hoje no Brasil").file("netflix-top10-br-series").numbered());
