@@ -36,12 +36,17 @@ sf() {   # camadas do SurfaceFlinger com SurfaceView e o tamanho do buffer
   grep -A30 -E "SurfaceView" /tmp/sf-$1.txt | grep -m2 -E "activeBuffer|buffer=|3840|2160" | tr -s ' ' | tr '\n' ';'
 }
 
+guarda() { glog | grep -E "vista:|4K real|evento Vout|zoom Preencher|INFO4K|onCreate|onStop|onDestroy|FATAL" | cut -c1-240 > "$OUT/log-$L-$1.txt"; }
+# aquecimento: a primeira abertura do libVLC neste emulador é lenta (cache de plugins)
+joga ok1080.mp4; sleep 20; adb shell input keyevent KEYCODE_BACK; sleep 3
+
 # ------------- caso 1: 4K nativo -------------
 joga uhd.mp4; espera_vista; sleep 8
 say "4K: $(glog | grep 'vista:' | sed 's/.*vista:/vista:/' | tr '\n' '|' | cut -c1-500)"
 say "4K: $(vstats)"
 say "4K: SurfaceFlinger: $(sf 4k)"
 snap 4k-tocando 0.5
+guarda 4k; say "4K: atividade=$(ativ)"
 say "4K: ecrã preto=$(python3 $IMG preto $(png 4k-tocando))"
 say "4K: legenda no ecrã=$(legenda)"
 # controles por cima: com eles escondidos, depois mostrados
@@ -58,17 +63,17 @@ say "4K: MENU: $(glog | grep INFO4K | tail -1 | sed 's/.*INFO4K/INFO4K/')"
 joga ok1080.mp4; sleep 14
 say "1080p: $(glog | grep 'vista:' | sed 's/.*vista:/vista:/' | tr '\n' '|' | cut -c1-300)"
 say "1080p: $(vstats)"
-snap 1080-tocando 0.5; say "1080p: preto=$(python3 $IMG preto $(png 1080-tocando)) legenda=$(legenda)"
+guarda 1080; snap 1080-tocando 0.5; say "1080p: preto=$(python3 $IMG preto $(png 1080-tocando)) legenda=$(legenda)"
 
 # ------------- caso 3: fonte que diz HDR (1080p) passa a SurfaceView -------------
 joga ok1080.mp4 --es gfSrcName "'[RD+] Torrentio HDR10 DV 1080p'"; espera_vista; sleep 6
 say "HDR dito: $(glog | grep 'vista:' | sed 's/.*vista:/vista:/' | tr '\n' '|' | cut -c1-400)"
-say "HDR dito: $(vstats)"; snap hdr-tocando 0.5; say "HDR dito: preto=$(python3 $IMG preto $(png hdr-tocando))"
+say "HDR dito: $(vstats)"; guarda hdr; snap hdr-tocando 0.5; say "HDR dito: preto=$(python3 $IMG preto $(png hdr-tocando))"
 
 # ------------- caso 4: Preencher com SurfaceView (4K) -------------
 joga uhd.mp4 --es gfOvScript "'tela:1@16000'"; espera_vista; sleep 10; snap preencher-antes 0.3; sleep 12
 say "Preencher: $(glog | grep 'zoom Preencher' | tail -2 | sed 's/.*zoom Preencher/zoom Preencher/' | cut -c1-260 | tr '\n' '|')"
-snap preencher-depois 0.4
+guarda preencher; snap preencher-depois 0.4
 say "Preencher: diferença do ecrã inteiro antes/depois=$(python3 $IMG dif $(png preencher-antes) $(png preencher-depois) tudo) preto=$(python3 $IMG preto $(png preencher-depois)) legenda=$(legenda) $(vstats)"
 
 # ------------- caso 5: falha simulada (nenhum quadro / erro do libVLC) -> TextureView no mesmo ponto -------------
@@ -76,7 +81,7 @@ for sim in frames erro; do
   joga uhd.mp4 --es gfSurfaceFail $sim; sleep 24
   say "falha[$sim]: $(glog | grep 'vista:' | sed 's/.*vista:/vista:/' | tr '\n' '|' | cut -c1-700)"
   say "falha[$sim]: $(vstats)"
-  snap falha-$sim 0.4
+  guarda falha-$sim; snap falha-$sim 0.4
   say "falha[$sim]: preto=$(python3 $IMG preto $(png falha-$sim)) legenda=$(legenda) estado: $(estado)"
 done
 
