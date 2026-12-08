@@ -732,7 +732,9 @@
         var rzQ = 0;
         function onResize() { if (rzQ || dead) return; rzQ = w.requestAnimationFrame(function () { rzQ = 0; var nw = isWide(); if (!dead && nw !== wide) { wide = nw; draw(); } }); }
         w.addEventListener('resize', onResize);
-        FP.addons.meta(type, id).then(function (m) {
+        // ecrã largo: o bloco de informação está ancorado ao fundo; se as letras ainda estão a chegar, espera por elas (no máximo 700 ms) para o bloco não subir uns pixéis quando entram
+        function fontsReady(v) { if (!wide || !document.fonts || document.fonts.status !== 'loading') return v; return Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 700); })]).then(function () { return v; }); }
+        FP.addons.meta(type, id).then(fontsReady).then(function (m) {
             if (dead) return;
             meta = m; redraw();
             // Semelhantes e fotos do elenco: logo que a ficha chega, em tempo livre (nunca antes do primeiro desenho)

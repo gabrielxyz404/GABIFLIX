@@ -99,14 +99,16 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
     html[data-fp-app="mac"] .fp-top-home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .fp-top-home-img { width: 35px; height: 35px; display: block; pointer-events: none; }
     html[data-fp-app="mac"] .fp-top-svc:not([hidden]) { display: flex; align-items: center; flex: none; height: 77px; margin-right: 14px; }
-    .fp-top-sep { flex: none; width: 1px; height: 26px; margin-right: 16px; background: rgba(255,255,255,.18); }
-    .fp-svc-top-name { font: 800 24px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.01em; color: rgba(255,255,255,.92); white-space: nowrap; }
-    .fp-svc-top-name .fp-lg { display: block; height: 1.9rem; width: auto; max-width: 11rem; object-fit: contain; opacity: 1; }
-    .fp-svc-top-name .fp-lg[data-a^="0."] { height: 2.2rem; }
-    .fp-svc-top-name .fp-lg[data-a^="4."], .fp-svc-top-name .fp-lg[data-a^="3."] { height: 1.5rem; }
     html[data-fp-app="mac"] .fp-logo { padding-left: 0; }
     html[data-fp-app="mac"] .fp-logo-img { display: none; }
 }
+/* separador e logótipo do serviço no topo (Mac e telemóvel) */
+.fp-top-sep { flex: none; width: 1px; height: 26px; margin-right: 16px; background: rgba(255,255,255,.18); }
+.fp-svc-top-name { font: 800 24px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.01em; color: rgba(255,255,255,.92); white-space: nowrap; }
+.fp-svc-top-name .fp-lg { display: block; height: 1.9rem; width: auto; max-width: 11rem; object-fit: contain; opacity: 1; }
+.fp-svc-top-name .fp-lg[data-a^="0."] { height: 2.2rem; }
+.fp-svc-top-name .fp-lg[data-a^="4."], .fp-svc-top-name .fp-lg[data-a^="3."] { height: 1.5rem; }
+@media (max-width: 700px) { html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { display: flex; align-items: center; flex: none; height: 77px; margin: 0 8px 0 4px; } }
 /* ---------- barra lateral (Mac): só o logótipo e o nome ---------- */
 .fp-side { position: fixed; top: 77px; left: 0; width: 84px; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 19.6px 0 14px; cursor: pointer; }
 .fp-side-logo { width: 36.4px; height: 36.4px; object-fit: contain; display: block; }
