@@ -229,7 +229,7 @@
         function phTitleClass(n) { return 'fp-d-title fp-dp-title' + (n > 64 ? ' is-l3' : n > 44 ? ' is-l2' : n > 28 ? ' is-l1' : ''); }
         function phChips(vid) {
             var qb = qualityBadges(vid, true), out = [];
-            if (qb.indexOf('4K') >= 0) out.push('4K');
+            if (qb.indexOf('4K') >= 0) out.push('4K'); else if (qb.indexOf('4K (ampliado)') >= 0) out.push('4K (ampliado)');
             if (qb.indexOf('HDR') >= 0 || qb.indexOf('Dolby Vision') >= 0) out.push('HDR');
             if (qb.indexOf('Legendas PT') >= 0) out.push('PT');
             return out;
@@ -516,8 +516,12 @@
             var best = 0, bestQ = '', hdr = false, dv = false, a51 = false, atmos = false, ptSub = false, ptAud = false;
             list.forEach(function (st) {
                 var p = S.parse(st), txt = (String(st.name || '') + '\n' + String(st.description || st.title || '')).toLowerCase(), h = S.hdr(st);
-                if (p.rank > best) { best = p.rank; bestQ = p.quality; }
-                if (h) { if (/dolby vision|^dv\b/i.test(h)) dv = true; if (/hdr|hlg/i.test(h)) hdr = true; }
+                // "4K" só se a fonte for 4K de verdade: ampliada conta como "4K (ampliado)" e uma já medida como "não é 4K" conta pela qualidade medida; o HDR/Dolby Vision dessas não conta
+                var rk = p.rank, qn = p.quality, fk = p.rank === 4 ? S.res.state(st) : { s: 0, h: 0 };
+                if (fk.s === 1) { rk = 3.5; qn = '4K (ampliado)'; }
+                else if (fk.s === 2) { rk = fk.h >= 1000 ? 3 : fk.h >= 700 ? 2 : 1; qn = rk === 3 ? '1080p' : rk === 2 ? '720p' : 'SD'; }
+                if (rk > best) { best = rk; bestQ = qn; }
+                if (h && !fk.s) { if (/dolby vision|^dv\b/i.test(h)) dv = true; if (/hdr|hlg/i.test(h)) hdr = true; }
                 if (/(^|[^a-z0-9])(5\.1|7\.1)([^a-z0-9]|$)/.test(txt)) a51 = true;
                 if (/atmos/.test(txt)) atmos = true;
                 if (/(legendas?|subs?|subtitles?)[^\n]{0,24}(pt|por|portugu)|(pt|por|portugu)[^\n]{0,24}(legendas?|subs?|subtitles?)/.test(txt)) ptSub = true;

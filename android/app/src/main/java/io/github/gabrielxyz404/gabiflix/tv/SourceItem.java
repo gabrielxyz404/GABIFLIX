@@ -1,5 +1,7 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.SourceRes;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +26,14 @@ final class SourceItem {
     boolean subsPt;         // legendas em português
     String type = "";       // REMUX, BluRay, WEB-DL, WEBRip, WEB, HDTV… (+ codec x265/AV1)
     String langs = "";
+    boolean upscaled;       // diz 4K mas o nome diz que foi ampliado ("UpScaled 2160p", "AI Upscale"...): fica depois do 4K nativo, com a etiqueta "4K (ampliado)"
+    boolean not4k;          // o leitor já mediu esta fonte (mesmo ficheiro e tamanho) e a imagem não era 4K
+    int measuredH;          // a altura medida (só quando not4k)
+    String key = "";        // nome do ficheiro normalizado + tamanho (SourceRes.key); a identidade para "não é 4K"
+    private double qEff;    // qualidade para ordenar: 4 (nativo), 3,5 (4K ampliado), ou a medida
+    int gRank;              // a fila: 4, G_UPSCALED, 3, 2, 0
+    /** a fila "4K (ampliado)": entre o 4K nativo e o 1080p */
+    static final int G_UPSCALED = 35;
 
     private static final String W = "a-z0-9\\u00e0-\\u00ff";
     private static final Pattern SVC_BRACKET = Pattern.compile("\\[\\s*(RD|TB|AD|PM|DL|OC|ED|PKP)\\s*(\\+|⚡|⬇\\uFE0F?|download|cached)?\\s*\\]", Pattern.CASE_INSENSITIVE);
@@ -118,7 +128,27 @@ final class SourceItem {
         it.langs = s.langs;
         if (s.hdrFmt == null) s.hdrFmt = SourceHdr.detect(s.name, s.title);   // uma vez por fonte
         it.hdrFmt = s.hdrFmt;
+        if (it.qRank == 4) {
+            it.key = SourceRes.key("", s.title, 0);
+            it.upscaled = SourceRes.upscaled(name, title);
+        }
+        it.tier();
         return it;
+    }
+
+    /** o leitor já mediu esta fonte ({@code h} px de altura, 0 = nunca): se tinha dito 4K e a imagem tem menos de 2000 px, passa a "não é 4K" na qualidade medida */
+    SourceItem applyMeasured(int h) {
+        if (qRank == 4 && h > 0 && h < 2000) { not4k = true; measuredH = h; upscaled = false; }
+        else { not4k = false; measuredH = 0; if (qRank == 4) upscaled = SourceRes.upscaled(src == null ? "" : src.name, src == null ? "" : src.title); }
+        tier();
+        return this;
+    }
+
+    private void tier() {
+        int q = qRank;
+        if (not4k) q = measuredH >= 1000 ? 3 : measuredH >= 700 ? 2 : 1;
+        qEff = upscaled ? 3.5 : q;
+        gRank = upscaled ? G_UPSCALED : groupRank(q);
     }
 
     // ---------- texto do cartão ----------
@@ -142,7 +172,8 @@ final class SourceItem {
     /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
     String kindLine() {
         List<String> p = new ArrayList<>();
-        if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (qRank == 4) p.add("SDR");
+        if (not4k) p.add("não é 4K");
+        if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (qRank == 4 && !not4k) p.add("SDR");
         if (!audio.isEmpty()) p.add(audio);
         if (subsPt) p.add("legendas PT");
         return p.isEmpty() ? "Sem detalhes" : join(p);
@@ -176,7 +207,7 @@ final class SourceItem {
     // ---------- grupos e a melhor fonte ----------
 
     /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
-    static String groupOf(int qRank) { return qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : "Outras"; }
+    static String groupOf(int qRank) { return qRank == G_UPSCALED ? "4K (ampliado)" : qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : "Outras"; }
     static int groupRank(int qRank) { return qRank >= 2 ? qRank : 0; }
 
     int hdrRank() {
@@ -199,14 +230,15 @@ final class SourceItem {
     int sizeTier() {
         if (sizeGb <= 0) return 0;
         if (sizeGb > 40) return 2;
-        double min = qRank >= 4 ? 6 : qRank == 3 ? 1.5 : qRank == 2 ? 0.6 : 0;
+        int q = not4k ? (int) qEff : qRank;
+        double min = q >= 4 ? 6 : q == 3 ? 1.5 : q == 2 ? 0.6 : 0;
         return sizeGb < min ? 1 : 0;
     }
 
     /** positivo se {@code a} é melhor que {@code b}: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
     static int compareBest(SourceItem a, SourceItem b) {
         if (a.cached != b.cached) return a.cached ? 1 : -1;
-        if (a.qRank != b.qRank) return Integer.compare(a.qRank, b.qRank);
+        if (a.qEff != b.qEff) return Double.compare(a.qEff, b.qEff);
         if (a.sizeTier() != b.sizeTier()) return Integer.compare(b.sizeTier(), a.sizeTier());
         if (a.hdrRank() != b.hdrRank()) return Integer.compare(a.hdrRank(), b.hdrRank());
         if (a.audioRank() != b.audioRank()) return Integer.compare(a.audioRank(), b.audioRank());
