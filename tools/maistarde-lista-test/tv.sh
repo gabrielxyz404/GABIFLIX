@@ -108,7 +108,7 @@ ok "OK escolhe: '3 escolhidos'" $(tem "3 escolhidos" && echo 1 || echo 0)
 tecla BACK; sleep 1
 ok "Voltar sai da seleção e fica no Mais Tarde" $(! tem "escolhidos" && atual | grep -q TvLibraryActivity && echo 1 || echo 0) "$(atual)"
 longo; tecla DPAD_DOWN DPAD_DOWN DPAD_CENTER; sleep 1
-tecla DPAD_DOWN DPAD_CENTER; sleep 1; tecla DPAD_DOWN DPAD_CENTER; sleep 1
+tecla DPAD_RIGHT DPAD_CENTER; sleep 1; tecla DPAD_RIGHT DPAD_CENTER; sleep 1   # na grelha os vizinhos escolhem-se para o lado
 longo; snap 14-acoes-escolhidos
 ok "OK longo na seleção: ações dos escolhidos" $(tem "Remover do Mais Tarde" && tem "Escolher todos" && echo 1 || echo 0)
 R2=$(nlib "sum(1 for i in d if i.get('removed'))")
