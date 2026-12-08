@@ -289,7 +289,6 @@
         rail.appendChild(railAdd); rail.appendChild(remBox); page.appendChild(col); page.appendChild(rail);
 
         function visiveis() { return (S.addons || []).filter(function (a) { return !filtro || noGrupo(a.manifest, filtro); }); }
-        function porChave(k) { return (S.addons || []).filter(function (a) { return hash(a.transportUrl) === k; })[0]; }
 
         // ---- contadores ----
         function pintarStats() {

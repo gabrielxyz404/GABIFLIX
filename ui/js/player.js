@@ -1,5 +1,5 @@
-// Tocar: entrega o vídeo ao player nativo da app (Mac e telemóvel) pela ponte window.GabiFlixNative, com EXATAMENTE os mesmos dados que a app atual
-// (gabiflix/app.js: launch, streamExtras, saveOne): endereço, tipo, episódio, onde retomar e o JSON com os addons/fonte de reserva/próximo episódio.
+// Tocar: entrega o vídeo ao player nativo da app (Mac e telemóvel) pela ponte window.GabiFlixNative, com os dados que o player precisa:
+// endereço, tipo, episódio, onde retomar e o JSON com os addons/fonte de reserva/próximo episódio.
 // O progresso volta pelo player em window.gfNativeProgress e é gravado na biblioteca da conta.
 (function (w) {
     'use strict';

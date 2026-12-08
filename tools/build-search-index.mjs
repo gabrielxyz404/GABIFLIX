@@ -5,7 +5,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const DIR = 'data';
-const SKIP = /(-ids|info|service-art)\.json$/;
+const SKIP = /(-ids|info)\.json$/;
 const files = (await readdir(DIR)).filter(f => f.endsWith('.json') && !SKIP.test(f));
 // as listas "home" primeiro (são as mais populares): a ordem de entrada serve de desempate na pesquisa
 files.sort((a, b) => (/-home\.json$/.test(a) ? 0 : 1) - (/-home\.json$/.test(b) ? 0 : 1) || a.localeCompare(b));

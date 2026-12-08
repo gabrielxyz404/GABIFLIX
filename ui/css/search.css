@@ -57,37 +57,6 @@ html[data-fp-app="mac"] .fp-search-input::placeholder { color: rgba(255,255,255,
 @keyframes fp-s-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fp-s .fp-s-body, .fp-s .fp-s-idle { animation: none; } }
 
-/* ---------- Mais Tarde ---------- */
-.fp-lib-select { position: relative; flex: 0 1 210px; min-width: 119px; height: 38.5px; margin: 0 21px 0 0; border-radius: 38.5px; background: rgba(255,255,255,.05); }
-.fp-lib-select-btn { display: flex; justify-content: space-between; align-items: center; gap: 0 7px; height: 42px; padding: 10.5px 21px; border-radius: 38.5px; overflow: hidden; cursor: pointer; }
-.fp-lib-select-btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.fp-lib-select-text { overflow: hidden; cursor: pointer; }
-.fp-lib-select-ico { flex: none; display: block; width: 14px; height: 14px; opacity: .6; cursor: pointer; }
-.fp-lib-select-btn.open .fp-lib-select-ico { transform: rotate(180deg); }
-.fp-lib-dd { position: absolute; top: 38.5px; left: 0; right: 0; z-index: 10; max-height: 294px; overflow: hidden auto; border-radius: 10.5px; background: #0b0b0b; box-shadow: 0 0 15px rgba(255,255,255,.22); }
-.fp-lib-opt { display: flex; align-items: center; padding: 14px; height: 42px; overflow: hidden; cursor: pointer; }
-.fp-lib-opt:hover { background: rgba(255,255,255,.15); }
-.fp-lib-opt:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.fp-lib-opt-label { flex: 1 1 auto; overflow: hidden; cursor: pointer; }
-.fp-lib-opt-dot { flex: none; display: block; width: 7px; height: 7px; margin: 0 0 0 14px; border-radius: 100%; background: rgb(220,38,38); }
-
-.fp-lib-item { position: relative; display: block; padding: 7px; }
-@media (min-width: 641px) { .fp-lib-item { padding: 14px; } }
-.fp-lib-link { display: block; cursor: pointer; transition: scale .1s ease-out; }
-.fp-lib-link:focus-visible { outline: none; }
-.fp-lib-link:focus-visible .fp-lib-poster, .fp-lib-link:active .fp-lib-poster { box-shadow: 0 0 0 2.8px rgba(255,255,255,.9); }
-.fp-lib-link:active .fp-lib-poster { scale: .95; }
-.fp-lib-link:active .fp-lib-img { transform: scale(1.05); }
-.fp-lib-item:hover .fp-lib-poster { box-shadow: 0 0 0 2.8px rgba(255,255,255,.9); }
-.fp-lib-poster { position: relative; z-index: 0; display: block; padding: 146.4% 0 0; border-radius: 10.5px; background: rgba(255,255,255,.05); overflow: hidden; transition: scale .1s ease-out; cursor: pointer; }
-.fp-lib-img { position: absolute; inset: 0; z-index: -3; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: transform .1s ease-out; }
-.fp-lib-img-el { display: block; width: 100%; height: 100%; opacity: .9; overflow: hidden; }
-.fp-lib-watched { position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 21px; height: 21px; margin: 7px; border-radius: 50%; background: #f2f2f2; }
-.fp-lib-watched-ico { display: block; width: 10.5px; height: 10.5px; color: rgba(255,255,255,.9); }
-.fp-lib-titlebar { display: flex; align-items: center; height: 56px; margin-top: 7px; cursor: pointer; }
-@media (min-width: 641px) { .fp-lib-titlebar { margin-top: 0; } }
-.fp-lib-title { width: 100%; max-height: 36px; padding: 0 7px; font-weight: 600; line-height: 18px; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-
 /* Mac, Início: "Pesquisar" vira o campo no próprio cabeçalho. O campo fica por cima do título (que continua a ocupar o sítio, só invisível): mesmo tipo de letra, mesma posição, sem saltos.
    left = margem do cabeçalho (73,5 px; 12,6 px em ecrã inteiro) + 15,4 de entrada do logótipo + 21 da lupa + 9,8 de intervalo */
 html[data-fp-app="mac"][data-fp-inline] .fp-logo-title { visibility: hidden; }
@@ -112,7 +81,6 @@ html[data-fp-leaving] .fp-search-bar { display: none !important; }
 .fp-mt-chip:hover { background: rgba(255,255,255,.09); }
 .fp-mt-chip.is-on { background: var(--ink); color: #0B0B0F; box-shadow: none; }
 .fp-mt-chip:focus-visible, .fp-mt-tool:focus-visible, .fp-mt-mi:focus-visible, .fp-mt-pill:focus-visible, .fp-mt-cta:focus-visible, .fp-mt-qb:focus-visible, .fp-mt-undo-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.fp-mt-sep { flex: none; width: 1px; height: 20px; margin: 0 2px; background: rgba(255,255,255,.16); }
 .fp-mt-tools { display: flex; align-items: center; gap: 14px; height: 40px; margin-top: 6px; color: var(--mut); font-size: 13px; }
 .fp-mt-sp { flex: 1; }
 .fp-mt-tool { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 4px; margin: 0 -4px; border-radius: 10px; color: var(--mut); font-size: 13px; cursor: pointer; white-space: nowrap; }

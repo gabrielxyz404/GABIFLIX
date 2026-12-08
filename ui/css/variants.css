@@ -40,8 +40,6 @@
 .fp-sa-tab:hover { color: #fff; background: rgba(255,255,255,.09); }
 .fp-sa-tab.is-on { color: #fff; background: linear-gradient(145deg, #ef4444, #b91c1c); box-shadow: 0 6px 18px rgba(220,38,38,.38); }
 .fp-sa-tab:focus-visible { box-shadow: 0 0 0 2px #0B0B0F, 0 0 0 4px rgba(248,113,113,.9); }
-.fp-sa-h3 { margin: 26px 4px 12px; font: 700 1.5rem Outfit, PlusJakartaSans, system-ui, sans-serif; color: #fff; }
-.fp-sa-h3:first-child { margin-top: 4px; }
 .fp-sa-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 701px) { .fp-sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fp-sa-wide { grid-column: 1 / -1; } }
 .fp-sa-card { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 26px; text-align: left; border: 1px solid rgba(255,255,255,.09);

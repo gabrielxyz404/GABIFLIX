@@ -1,4 +1,4 @@
-// Fontes: tradução do nome/descrição (serviço, qualidade, HDR, idiomas) e a ordem das abas e linhas. Mesmas regras de detail.js / SourcePicker.java / SourceLangs.java / SourceHdr.java.
+// Fontes: tradução do nome/descrição (serviço, qualidade, HDR, idiomas) e a ordem das abas e linhas. Mesmas regras de SourcePicker.java / SourceLangs.java / SourceHdr.java.
 (function (w) {
     'use strict';
     var FP = w.FP;

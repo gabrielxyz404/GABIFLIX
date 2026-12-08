@@ -1,7 +1,7 @@
 // Rotas por # (#/ , #/login , #/servico/<id> , #/detail/<tipo>/<id>[/<episódio>]). Cada vista devolve { el, destroy }. A rolagem volta ao sítio ao regressar.
 (function (w) {
     'use strict';
-    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0, ALIAS = { metadetails: 'detail', intro: 'login' };
+    var FP = w.FP, routes = [], cur = null, mount = null, scrolls = {}, lastKey = '', token = 0, OLD = { metadetails: 1, intro: 1, continuewatching: 1, discover: 1 };
 
     function parse() {
         var h = location.hash.replace(/^#/, '') || '/';
@@ -25,12 +25,9 @@
         var my = ++token;
         if (cur && cur.destroy) { try { cur.destroy(); } catch (e) {} }
         cur = null;
-        var name = ALIAS[r.parts[0]] || r.parts[0] || '';
+        // endereços de antes (metadetails, intro, continuewatching, discover) já não têm página: caem no Início
+        var name = r.parts[0] || ''; if (OLD[name]) name = '';
         if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
-        // Continuar a ver não tem entrada visível: vai para o Início
-        if (name === 'continuewatching') { location.replace('#/'); return; }
-        // a antiga página Descobrir já não existe: quem tem a ligação guardada vai para a Pesquisa
-        if (name === 'discover') { location.replace('#/search'); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
         if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);

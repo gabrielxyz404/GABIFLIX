@@ -176,7 +176,6 @@
         sin.addEventListener('blur', function () { if (inline && !sin.value) setTimeout(function () { if (inline && !sin.value && document.activeElement !== sin) exitInline(); }, 0); });
         // Esc (tecla real ou o que o Voltar da app dispara): sai do campo antes de tudo o resto
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && inline) { e.preventDefault(); e.stopPropagation(); exitInline(); } }, true);
-        FP._inlineOff = function () { if (inline) setInline(false); };
         FP._inlineRoute = function (route) {
             if (!inline) return;
             if (route === 'search') inlineSearched = true;
