@@ -1,6 +1,7 @@
 #!/bin/bash
 # Prova no emulador: o app instalado com a chave ANTIGA atualiza no lugar (adb install -r) para o APK da chave NOVA + linhagem, com os dados preservados.
 # A) o APK publicado de verdade (releases android/tv, ARM) -> APK novo real (ARM): só se o emulador conseguir instalar ARM (tradução).
+# C) o mesmo código em x86 no versionCode publicado, assinado como as releases (chave nova + linhagem) -> novo: o que as apps já na chave nova recebem hoje.
 # B) o mesmo código em x86, antigo (chave antiga, do histórico) -> novo: sempre corre. Controlos: chave de terceiro e chave antiga por cima da nova têm de ser recusadas.
 # uso: atualiza.sh <tel|tv> <pasta com publicado.apk novo.apk antigo-x86.apk novo-x86.apk antigo-por-cima-x86.apk terceiro-x86.apk>
 PKG=io.github.gabrielxyz404.gabiflix
@@ -75,7 +76,10 @@ atualizar() {
 VC=$(cat $D/vc.txt)
 atualizar A-publicado-real "$D/publicado.apk" "$D/novo.apk" "$VC" "$((VC+1))" "" ""; A=$?
 atualizar B-x86 "$D/antigo-x86.apk" "$D/novo-x86.apk" "$VC" "$((VC+1))" "$D/antigo-por-cima-x86.apk" "$D/terceiro-x86.apk"; B=$?
-echo "A(publicado real, ARM)=$A  B(x86)=$B   [0 passou, 1 falhou, 2 não aplicável]" | tee -a $RES
+# C: publicado atual (chave nova + linhagem, só v3) -> novo, por cima e sem desinstalar; a chave antiga por cima do novo tem de ser recusada
+atualizar C-publicado-x86 "$D/publicado-x86.apk" "$D/novo-x86.apk" "$VC" "$((VC+1))" "$D/antigo-por-cima-x86.apk" ""; C=$?
+echo "A(publicado real, ARM)=$A  B(x86, antigo->novo)=$B  C(x86, publicado->novo)=$C   [0 passou, 1 falhou, 2 não aplicável]" | tee -a $RES
 cat $RES
 adb logcat -d | grep -E "FATAL EXCEPTION" | head -20 > $OUT/logcat-fatal.txt
-[ $B = 0 ] && [ $A != 1 ]
+# C: no Android < 9 o APK só v3 não instala (2, esperado); de API 28 em diante tem de passar
+[ $B = 0 ] && [ $A != 1 ] && { [ $C = 0 ] || { [ "$SDK" -lt 28 ] && [ $C = 2 ]; }; }
