@@ -24,7 +24,12 @@ with sync_playwright() as p:
         for sv in SVCS:
             pg.goto(f"{BASE}/ui/index.html#/servico/{sv}", wait_until="load"); pg.wait_for_selector(".fp-top-svc:not([hidden]) img", timeout=30000); pg.wait_for_timeout(2200)
             g = pg.evaluate(GEO); g["svc"] = sv; g["perfil"] = tag; rows.append(g)
-            if g["band"] not in ("none", "normal"): fails.append(f"{tag} {sv}: ainda há faixa (body::before)")
+            if prof == "phone" and g["band"] not in ("none", "normal"): fails.append(f"{tag} {sv}: ainda há faixa (body::before)")
+            if prof == "mac" and g["band"] in ("none", "normal"): fails.append(f"{tag} {sv}: falta a faixa fixa do Mac")
+            if prof == "phone":
+                import re
+                m = re.match(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", g["capBg"] or "")
+                if not (m and 0.55 <= float(m.group(4)) <= 0.72): fails.append(f"{tag} {sv}: cápsula não é semi-opaca tingida ({g['capBg']})")
             if g["gapCubo"] < 8 or g["gapMenu"] < 8: fails.append(f"{tag} {sv}: logótipo toca no cubo/☰ ({g['gapCubo']:.0f}/{g['gapMenu']:.0f})")
             if g["logoTop"] < g["capTop"] or g["logoBottom"] > g["capBottom"]: fails.append(f"{tag} {sv}: logótipo fora da cápsula")
             if g["sx"] > 0: fails.append(f"{tag} {sv}: rolagem horizontal ({g['sx']})")
