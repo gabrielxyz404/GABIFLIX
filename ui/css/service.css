@@ -530,3 +530,8 @@ html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; pos
 .fp-svcpage .fp-hero-bg { pointer-events: none; -webkit-user-drag: none; user-drag: none; }
 html[data-fp-route="servico"] { overscroll-behavior-x: none; }
 html[data-fp-route="servico"], html[data-fp-route="servico"] body { overflow-x: clip; }
+
+/* filas horizontais: sem rolagem vertical própria (os números grandes do Top 10 saíam da fila e o gesto vertical rolava a fila por dentro); o gesto vertical rola a página */
+.fp-svcpage .fp-row-track { overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+.fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom: calc(0.2rem + 1.2rem); margin-bottom: -1.2rem; }
+html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom: calc(0.6rem + 1rem); margin-bottom: calc(-0.4rem - 1rem); }

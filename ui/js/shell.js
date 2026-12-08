@@ -119,7 +119,7 @@
     }
     function applySvc() {
         if (!svcSlot) return;
-        svcSlot.replaceChildren(); if (svcNode) { svcSlot.appendChild(el('i', 'fp-top-sep')); svcSlot.appendChild(svcNode); }
+        svcSlot.replaceChildren(); if (svcNode) { svcSlot.appendChild(svcNode); }
         svcSlot.hidden = !svcNode;
     }
     // página de um serviço (Mac): o logótipo (ou o nome) do serviço vai para o topo; null tira-o
