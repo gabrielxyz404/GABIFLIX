@@ -622,8 +622,47 @@ func runNear(_ expectedPath: String) {
     }
 }
 
+/** paridade do motor de legendas v3 com o Java (tools/legendas-v3/V3Parity.java): cenários 06-13 da bancada x 6 sementes, fluxos antes/depois, e o CaptureFill */
+func runV3(_ expectedPath: String) {
+    let t0 = DispatchTime.now()
+    let lines = v3Lines()
+    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
+    print("v3: \(lines.count) linhas geradas em \(ms(t0)) ms")
+    check(exp.count == lines.count, "v3: \(lines.count) linhas (esperado \(exp.count))")
+    var bad = 0
+    for (i, l) in lines.enumerated() {
+        let e = i < exp.count ? exp[i] : "(falta)"
+        if l != e { bad += 1; print("DIVERGE  v3 swift:    " + l); print("DIVERGE  v3 esperado: " + e) }
+    }
+    check(bad == 0, "v3: linhas divergentes: \(bad) de \(lines.count)")
+    // tabela antes/depois do Swift (acertou / recusou / estragou / não viu, 6 sementes por cenário), para o registo da CI: tem de ser a do Java (V3Bench)
+    var tab: [String: [Int]] = [:]
+    for l in lines where l.hasPrefix("v3 ") && l.contains(" cls=") {
+        let f = l.split(separator: " ")
+        guard f.count > 4, let c = l.range(of: " cls=") else { continue }
+        let cls = l[c.upperBound...].split(separator: " ").first.map(String.init) ?? ""
+        let flow = f[3] == "flow=A" ? 1 : 0
+        let i = cls == "acertou" ? 0 : cls == "estragou" ? 2 : cls == "nao_vi" ? 3 : 1
+        var v = tab[String(f[1]), default: [0, 0, 0, 0, 0, 0, 0, 0]]
+        v[flow * 4 + i] += 1
+        tab[String(f[1])] = v
+    }
+    print("cenário (6 sementes)  [acertou/recusou/estragou/não viu]   ANTES | DEPOIS (Swift)")
+    var tot = [Int](repeating: 0, count: 8)
+    for k in tab.keys.sorted() {
+        let v = tab[k]!
+        for i in 0..<8 { tot[i] += v[i] }
+        print(String(format: "%@ | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d", k, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]))
+    }
+    print(String(format: "TOTAL | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d", tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7]))
+}
+
 let a = CommandLine.arguments
-if a.count >= 3 && a[1] == "near" {
+if a.count >= 3 && a[1] == "v3" {
+    runV3(a[2])
+    print(failures == 0 ? "TUDO CERTO (v3)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 3 && a[1] == "near" {
     runNear(a[2])
     print(failures == 0 ? "TUDO CERTO (planNear)" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
@@ -637,6 +676,7 @@ if a.count >= 3 && a[1] == "near" {
     if a.count >= 5 { runMotorAuto(a[4]) }
     if a.count >= 6 { runNear(a[5]) }
     if a.count >= 7 { runVectorsV2(a[2], a[6]) }
+    if a.count >= 8 { runV3(a[7]) }
     print(failures == 0 ? "TUDO CERTO" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
 } else if a.count >= 2 && a[1] == "driftreplay" {

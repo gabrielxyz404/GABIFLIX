@@ -115,6 +115,30 @@ enum AudioAligner {
         var bisectLenMs = 30_000
         var moreMinZ = 4.5
         var maxWindows = 9
+        // ---- v3: precisão, confirmação, outras legendas, troços na análise "near" (porte de AudioAligner.Params do Android)
+        /** erro estimado (maior desvio de uma janela com fala ao modelo aplicado) acima do qual uma correção ACEITE é suspeita: só vale com uma janela extra a confirmar, senão é recusada */
+        var suspectErrMs = 300.0
+        /** deslocamento grande (|offset| >= bigShiftMs) com menos de bigShiftMinWins janelas com fala: também suspeito */
+        var bigShiftMs = 5000.0
+        var bigShiftMinWins = 3
+        /** janela extra de confirmação: o modelo só se confirma se a janela (com fala, forte) cai a menos de confirmTolMs dele; busca de +-confirmRangeMs */
+        var confirmTolMs = 300.0
+        var confirmRangeMs = 30_000
+        var confirmMaxWindows = 2
+        /** janelas "tardias" (início a partir desta fração do filme) servem de confirmação sem nova captura */
+        var lateFrac = 0.4
+        /** verificação tardia na análise "near": com a etapa 1 aceite e nenhuma janela tardia, ouve uma janela mais tarde no filme e só a usa se CONTRADISSER o modelo */
+        var tailCheck = true
+        /** outras legendas PT: no máximo altMaxCands testadas e altMaxMs de tempo de CPU */
+        var altMaxCands = 8
+        var altMaxMs = 45_000
+        /** análise "near": rodadas e janelas extras para provar os troços (cortes) em vez de recusar */
+        var nearCutRounds = 5
+        var nearCutExtraWins = 8
+        /** maioria robusta (ver AudioAligner.trimMajority); false = regra de antes (recusa) */
+        var trim = true
+        var trimAgreeMs = 150.0, trimMinFrac = 0.6, trimStrongOutFrac = 0.25, trimGroupMs = 1000.0
+        var trimMinAgree = 4, trimMinWins = 5, trimMinStrongAgree = 3
     }
 
     // ------------------------------------------------------------------ estruturas
@@ -687,6 +711,7 @@ enum AudioAligner {
         if !P.legacy { driftCheck(R, cues, windows, ps, fine, mediaDurationMs, P) }
         finalEvidence(windows, ps, fine, R, P)
         decide(R, P)
+        R.fitOffsetMs = R.offsetMs   // o modelo que as janelas mediram (antes do refino por inícios de fala): é contra ele que se confirma com uma janela extra
         if !R.driftScale { analyzeCuts(R, cues, windows, ps, bl, use, nu, P, mediaDurationMs, fine) }
         if let sg = R.segments, sg.count > 1 { pieceEvidence(R, windows, ps, fine, P) }
         if let sg = R.segments, sg.count > 1 {
@@ -1089,6 +1114,8 @@ enum AudioAligner {
                 if m && s { tp += 1 } else if m { fp += 1 } else if s { fn += 1 }
             }
         }
+        R.winDev = devs
+        R.winStrong = strong
         R.winConsensus = consensus(devs, zs, P)
         R.driftAgree = driftAgree(devs, strong, P)
         R.winsFit = driftFitCount(devs, strong, P)
@@ -1180,6 +1207,63 @@ enum AudioAligner {
         return maxd <= tol && sigma <= P.gateSigmaMs
     }
 
+    /**
+     * Maioria robusta (ver Params.trim): a legenda é de escala 1,0 e as janelas com fala estão, na sua maioria, a menos de trimAgreeMs do modelo final; as que ficam fora são
+     * pontuais (não formam uma 2.ª maioria coerente = um corte) e as FORTES contra o modelo são poucas. As janelas fora continuam no erro estimado (winMaxDev).
+     */
+    static func trimMajority(_ R: AudioResult, _ P: Params) -> Bool {
+        if !P.trim || P.legacy || R.driftScale || abs(R.scale - 1.0) > 1e-9 || R.winDev.isEmpty { return false }
+        let n = R.winDev.count
+        if n < P.trimMinWins || R.shiftContra { return false }
+        var agree = 0, strongAgree = 0, strongOut = 0
+        var od: [Double] = []
+        for i in 0..<n {
+            let a = abs(R.winDev[i]) <= P.trimAgreeMs
+            if a { agree += 1; if R.winStrong[i] { strongAgree += 1 } }
+            else { od.append(R.winDev[i]); if R.winStrong[i] { strongOut += 1 } }
+        }
+        if agree < P.trimMinAgree || Double(agree) < P.trimMinFrac * Double(n) || strongAgree < P.trimMinStrongAgree { return false }
+        if strongOut > max(1, Int((P.trimStrongOutFrac * Double(n)).rounded(.down))) { return false }
+        // 2.ª maioria coerente entre as que ficam fora: duas ou mais, perto umas das outras e longe do modelo = outro trecho (corte): deixa para o ajuste por partes
+        for i in 0..<od.count {
+            if abs(od[i]) < P.trimGroupMs { continue }
+            var j = i + 1
+            while j < od.count {
+                if abs(od[j]) >= P.trimGroupMs && abs(od[i] - od[j]) <= P.trimAgreeMs { return false }
+                j += 1
+            }
+        }
+        return true
+    }
+
+    /** veredito da janela extra de confirmação */
+    static let checkConfirm = 0, checkContradict = 1, checkUnsure = 2
+
+    /** o que UMA janela nova diz de um modelo (escala, deslocamento): veredito, desvio (ms; > 0 = a fala vem depois do modelo), NCC e z */
+    struct ModelCheck {
+        var verdict = AudioAligner.checkUnsure
+        var devMs = 0.0, ncc = 0.0, z = 0.0
+        var speech = false, strong = false
+    }
+
+    /**
+     * Confere um modelo contra UMA janela que não entrou no ajuste (a janela extra que confirma uma correção suspeita). CONFIRMA se a janela tem fala, é forte (NCC e pico
+     * próprios, como as janelas confiáveis) e o melhor atraso (busca de +-confirmRangeMs) cai a menos de confirmTolMs do modelo; CONTRADIZ se é forte e o atraso cai
+     * mais longe; senão (sem fala, pico fraco) fica INCERTA e não prova nada. fitOffsetMs = AudioResult.fitOffsetMs (o modelo antes do refino por inícios de fala).
+     */
+    static func checkModel(_ cues: [AudioCue], _ w: AudioWindow, _ scale: Double, _ fitOffsetMs: Double, _ P: Params) -> ModelCheck {
+        var c = ModelCheck()
+        let fine = fineMask(cues, P.trimCues)
+        let p = smooth(w.p, P.smoothMs)
+        let f = fineWindow(p, w.startMs, fine, scale, fitOffsetMs, P.confirmRangeMs / 10)
+        c.devMs = f.bestDelta; c.ncc = f.ncc; c.z = f.z
+        c.speech = f.speechFrac >= P.minSpeechFrac
+        c.strong = c.speech && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ)
+        if !c.strong { c.verdict = checkUnsure }
+        else { c.verdict = abs(c.devMs) <= P.confirmTolMs ? checkConfirm : checkContradict }
+        return c
+    }
+
     private static func decide(_ R: AudioResult, _ P: Params) {
         let agreeFrac = R.blocksValid > 0 ? Double(R.blocksAgree) / Double(R.blocksValid) : 0
         var ok = R.z >= P.minZ && agreeFrac >= P.minAgreeFrac && R.nccMean >= P.minNcc && R.margin >= P.minMargin && R.f1 >= P.minF1
@@ -1190,8 +1274,7 @@ enum AudioAligner {
         let nearUnit = !R.driftScale && abs(R.scale - 1.0) > 1e-9 && abs(R.scale - 1.0) < P.nearUnitEps
         if nearUnit { ok = false }
         // escala 1,0 aceita, mas as janelas confiáveis não ficam numa reta de atraso constante (resíduo acima de driftSafeResMs): ajuste inseguro: recusa
-        let unsafeRes = !P.legacy && !R.driftScale && abs(R.scale - 1.0) < 1e-9 && R.driftConfident >= 3 && R.unitResMs > P.driftSafeResMs
-        if unsafeRes { ok = false }
+        var unsafeRes = !P.legacy && !R.driftScale && abs(R.scale - 1.0) < 1e-9 && R.driftConfident >= 3 && R.unitResMs > P.driftSafeResMs
         // escala de fps (ou 1,001) sem ao menos 2 janelas com fala para conferir o modelo: nada contradiz nem confirma o ajuste, recusa
         // invariantes duros: o ajuste não pode contradizer as janelas por mais de shiftContraMs, nem ter direção oposta à inclinação medida
         let dirBad = !P.legacy && abs(R.scale - 1.0) > 1e-9 && R.driftConfident >= 3 && abs(R.driftSlope) >= P.dirSlopeMin
@@ -1202,8 +1285,11 @@ enum AudioAligner {
         if unverified { ok = false }
         // prova de reta de atraso constante: 4+ janelas confiáveis numa reta (resíduo <= 100 ms) valem como concordância mesmo se as outras janelas (fracas) discordam
         let linePass = !P.legacy && !R.driftScale && abs(R.scale - 1.0) < 1e-9 && R.driftConfident >= 4 && R.unitResMs <= 100
-        let gateDev = P.gateWinDevMs > 0 && R.winsValid >= 2
+        var gateDev = P.gateWinDevMs > 0 && R.winsValid >= 2
             && (P.legacy ? R.winMaxDev > P.gateWinDevMs : R.driftScale ? (!R.driftAgree || (R.winMaxDev > P.driftGateDevMs && R.unitResMs < P.driftRelaxRatio * max(R.driftResMs, P.driftResFloorMs))) : !R.winConsensus && !linePass)
+        // maioria robusta (v3): as duas portas "moles" (janelas fora de uma reta, janelas que discordam) não recusam uma legenda que a MAIORIA das janelas confirma
+        if ok && (unsafeRes || gateDev) && trimMajority(R, P) { unsafeRes = false; gateDev = false; R.trimmed = true }
+        if unsafeRes { ok = false }
         let gateWin = P.gateMinWinsAgree > 0 && R.winsAgree < P.gateMinWinsAgree
         if gateDev || gateWin { ok = false }
         R.accepted = ok

@@ -31,6 +31,8 @@ final class AudioSyncCore {
         var pcmS: [Double] = []
         /** ms que a captura esteve em pausa por engasgo real do filme (o prazo é alongado deste tanto) e janelas cujo comprimento passou do pedido */
         var pausedMs = 0, guardExcess = 0
+        /** capturas a mais para completar janelas que vieram curtas (AudioCaptureFill) */
+        var capParts = 0
 
         func summary() -> String {
             return String(format: "vad=%@ janelas=%d captura=%d ms vad=%d ms (cpu %d) solve=%d ms (cpu %d) cpu_thread=%d ms total=%d ms leitura_estimada=%d MB rss=%d->%d MB",
@@ -61,6 +63,11 @@ final class AudioSyncCore {
         var pieces: [AudioSegment]?
         /** outra legenda PT que o áudio confirmou quando a ativa foi recusada (ouvir uma vez, testar todas) */
         var alt: Alt?
+        /** o que se fez depois da análise (v3): outras legendas testadas, janela extra de confirmação, troços; nil = não correu (ver AudioNearFlow.Out) */
+        var flow: AudioNearFlow.Out?
+        var near: AudioSyncSession.NearStats?
+        /** erro estimado da correção final (ms) e se foi preciso confirmá-la (ver AudioDecision) */
+        var estErrMs = 0.0
     }
 
     /** a melhor outra legenda confirmada pelas janelas já capturadas */
@@ -91,7 +98,7 @@ final class AudioSyncCore {
 
     private func cachePut(_ w: AudioWindow) {
         wcacheLock.lock(); defer { wcacheLock.unlock() }
-        if wcache.count < 16 && !wcache.contains(where: { $0.startMs == w.startMs && $0.durationMs == w.durationMs }) { wcache.append(w) }
+        if wcache.count < 24 && !wcache.contains(where: { $0.startMs == w.startMs && $0.durationMs == w.durationMs }) { wcache.append(w) }
     }
 
     func cachedWindows() -> [AudioWindow] {
@@ -523,45 +530,69 @@ final class AudioSyncCore {
         return String(format: "CAPTURA_TESTE inicio=%d len=%d ok=%d fim=%@ pcm_s=%.3f primeiro_clique_ms=%.1f esperado_ms=%.0f desvio_ms=%.1f cliques=%d", startMs, lenMs, co.ok ? 1 : 0, co.end, co.pcmS, first, exp, sh, peaks.count)
     }
 
-    private func captureWindow(_ url: URL, _ startMs: Int, _ lenMs: Int, _ o: Outcome, deadline: Int? = nil, using capObj: AudioCap? = nil) -> AudioWindow? {
-        let cp = capObj ?? cap
+    /** fração mínima do pedido que ainda serve como janela (mais curta) */
+    static let minPartial = 0.40
+
+    /**
+     * UMA captura (de um pedaço da janela): o PCM que veio e porquê acabou; nil = cancelado. Devolve também o PCM curto (o CaptureFill pede só o RESTO a partir de onde parou).
+     * cfg 1 = configuração alternativa: o VLCKit já corre sem descodificação por hardware, por isso a alternativa é um player de captura NOVO (o anterior pode estar preso).
+     */
+    private func capturePart(_ cp: AudioCap, _ url: URL, _ startMs: Int, _ lenMs: Int, _ o: Outcome, _ deadline: Int?, _ cfg: Int) -> AudioCaptureFill.Part? {
+        if cp.isCancelled { return nil }
         let wav = dir.appendingPathComponent("w\(startMs).wav")
+        defer { try? FileManager.default.removeItem(at: wav) }
         let t0 = AudioSyncCore.nowMs()
         // com prazo (análise do botão e automática): nenhuma leitura de rede pode passar do prazo; sem prazo (reverificação) é o comportamento de sempre
-        func budgetS() -> Double { return deadline.map { Double($0 - AudioSyncCore.nowMs()) / 1000.0 } ?? 420 }
-        func doCapture() -> AudioCap.Out {
-            if deadline == nil { return cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 420) }
-            // primeiro dado em 30 s, parada de 20 s, e uma janela cortada com pelo menos 40% do áudio ainda serve (o alinhador aceita janelas curtas)
-            return cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: max(5, budgetS()), firstDataS: 30, stallS: 20,
-                                    minPartialS: Double(lenMs) / 1000.0 * 0.4)
-        }
-        var co = doCapture()
-        if !co.ok && !cp.isCancelled && (deadline == nil || budgetS() > 45) {
-            log("captura falhou em \(startMs / 1000) s (tentativa 1): \(co.end)")
-            Thread.sleep(forTimeInterval: 2.0)
-            co = doCapture()
+        let budgetS = deadline.map { Double($0 - AudioSyncCore.nowMs()) / 1000.0 } ?? 420
+        if cfg == 1 { cp.close() }
+        let co: AudioCap.Out
+        if deadline == nil { co = cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: 420, minPartialS: 0) }
+        else {
+            // primeiro dado em 30 s, parada de 20 s; o PCM que vier, mesmo curto, volta (quem decide se serve é o CaptureFill)
+            co = cp.capture(url: url, startMs: startMs, durMs: lenMs, out: wav, timeoutS: max(5, budgetS), firstDataS: 30, stallS: 20, minPartialS: 0)
         }
         statLock.lock()
-        if co.partial { o.st.partialWindows += 1 }
         o.st.captureWallMs += AudioSyncCore.nowMs() - t0
         o.st.pausedMs += Int(co.pausedS * 1000)
         statLock.unlock()
-        defer { try? FileManager.default.removeItem(at: wav) }
-        if !co.ok { lastCapFail = co.end; log("captura falhou em \(startMs / 1000) s: \(co.end)"); return nil }
-        log(String(format: "captura %d s +%d s: %.2f s de PCM em %.2f s (%@%@) primeiro_dado=%.1f s", startMs / 1000, lenMs / 1000, co.pcmS, co.wallS, co.end, co.partial ? ", cortada" : "", co.firstDataS))
+        var p = AudioCaptureFill.Part()
+        p.end = co.end
+        p.wallS = co.wallS
+        if !co.ok { p.failed = true; log("captura falhou em \(startMs / 1000) s: \(co.end)"); return cp.isCancelled ? nil : p }
         lastWallS = co.wallS
-        statLock.lock(); o.st.pcmS.append(co.pcmS); statLock.unlock()
         var pcm = AudioCap.readWav(wav)
-        if pcm.count < 16000 * (lenMs / 1000) / 3 { lastCapFail = "áudio curto demais"; return nil }
-        // guarda de comprimento: o comprimento obtido contra o pedido. Sobra (> 150 ms) numa janela que não foi cortada: o motor assume que o PCM começa em startMs e acaba
+        // guarda de comprimento: o comprimento obtido contra o pedido. Sobra (> 150 ms) numa captura que acabou por si: o motor assume que o PCM começa em startMs e acaba
         // em startMs + lenMs; o excesso é cortado do FIM (de que lado ele realmente cai é medido pela prova "cliques"; ver CAPTURA_TESTE) e fica no registro
         let want = 16 * lenMs
         let excessMs = Double(pcm.count - want) / 16.0
-        if !co.partial && excessMs > 150 {
+        log(String(format: "captura %d s +%d s: %.2f s de PCM em %.2f s (%@) primeiro_dado=%.1f s%@", startMs / 1000, lenMs / 1000, co.pcmS, co.wallS, co.end, co.firstDataS, cfg >= 0 ? " cfg=\(cfg)" : ""))
+        if co.end == "fim" && excessMs > 150 {
             statLock.lock(); o.st.guardExcess += 1; statLock.unlock()
             log(String(format: "guarda de comprimento: a janela de %d s em %d s veio com %.0f ms a mais; corto do fim", lenMs / 1000, startMs / 1000, excessMs))
             pcm.removeLast(pcm.count - want)
         }
+        p.pcm = pcm
+        statLock.lock(); o.st.pcmS.append(Double(pcm.count) / 16000.0); statLock.unlock()
+        if pcm.count < want * 97 / 100 { log("captura curta: \(pcm.count / 16000) s de \(lenMs / 1000) s (\(co.end))") }
+        return p
+    }
+
+    private func captureWindow(_ url: URL, _ startMs: Int, _ lenMs: Int, _ o: Outcome, deadline: Int? = nil, using capObj: AudioCap? = nil) -> AudioWindow? {
+        let cp = capObj ?? cap
+        // se a captura acaba CEDO por um motivo anormal (o VLC parou, erro, ligação cortada: "o áudio veio curto (10 s de 90 s)"), pede o RESTO a partir de onde parou e junta;
+        // se ainda ficar abaixo do mínimo útil, tenta a janela inteira com a configuração alternativa (ver AudioCaptureFill)
+        let f = AudioCaptureFill.fill(startMs, lenMs, { s, l, cfg in
+            self.capturePart(cp, url, s, l, o, deadline, cfg)
+        }, AudioSyncCore.minPartial, 3, { cp.isCancelled || (deadline.map { AudioSyncCore.nowMs() >= $0 } ?? false) })
+        if f.parts > 1 || f.pcm == nil { log("janela de \(startMs / 1000) s: \(f.parts) \(f.parts == 1 ? "captura" : "capturas") [\(f.trail)]" + (f.pcm == nil ? " -> não serviu: \(f.fail)" : f.complete ? " -> completa" : " -> cortada (serve)")) }
+        guard let pcm = f.pcm else {
+            if f.fail != "cancelado" && !cp.isCancelled { lastCapFail = f.fail.hasPrefix("o áudio veio curto") ? f.fail + " [" + f.trail + "]" : f.fail }
+            return nil
+        }
+        statLock.lock()
+        if !f.complete { o.st.partialWindows += 1 }
+        o.st.capParts += f.parts - 1
+        statLock.unlock()
         vadLock.lock()
         defer { vadLock.unlock() }
         let c0 = AudioSyncCore.threadCpuMs(), w0 = AudioSyncCore.nowMs()
@@ -717,10 +748,31 @@ final class AudioSyncCore {
         o.windows = used
         o.st.solveCpuMs = AudioSyncCore.threadCpuMs() - c0 - o.st.vadCpuMs
         o.st.solveMs = 0
+        o.near = stats
         o.result = r
         o.cuts = r.cutsWarning
-        AudioSyncCore.fill(o, r, nowMs, currentDelay, P)
-        if o.kind == .refused && !others.isEmpty { o.alt = scanOthers(others, durMs, nowMs, P) }
+        // o que se faz com o resultado (v3): recusada ou suspeita -> as outras legendas PT contra as janelas JÁ ouvidas; suspeita -> janela extra mais tarde no filme
+        let nf = AudioNearFlow.finish(cues, r, durMs, nowMs, currentDelay, P, cachedWindows(), others, lenMs, 3 * 300_000 + lenMs, { st, ln in
+            if self.cap.isCancelled || AudioSyncCore.nowMs() >= deadline + o.st.pausedMs { return nil }
+            if let hit = self.cachedExact(st, ln) { self.statLock.lock(); o.st.windows += 1; self.statLock.unlock(); return hit }
+            guard let w = self.captureWindow(url, st, ln, o, deadline: deadline + o.st.pausedMs) else { return nil }
+            self.statLock.lock(); o.st.windows += 1; self.statLock.unlock()
+            self.cachePut(w)
+            return w
+        }, { self.cap.isCancelled || AudioSyncCore.nowMs() >= deadline + o.st.pausedMs + 60_000 })
+        o.flow = nf
+        o.windows = cachedWindows()
+        AudioSyncCore.applyDecision(o, nf.altId >= 0 ? nf.activeDec : nf.dec)
+        o.estErrMs = nf.dec.estErrMs
+        if nf.altId >= 0 {
+            // a ativa fica recusada (ou rebaixada) e quem chama troca para a outra, já confirmada pelas janelas ouvidas
+            let a = Alt()
+            a.id = nf.altId; a.dec = nf.dec; a.result = nf.result; a.tested = nf.tried; a.scanMs = nf.scanMs
+            o.alt = a
+            o.kind = .refused
+        }
+        if !nf.note.isEmpty { o.note = o.note + " | " + nf.note; log(nf.note) }
+        if nf.tried > 0 { log("outras legendas: \(nf.tried) de \(nf.triedOf) testadas em \(nf.scanMs) ms sobre \(cachedWindows().count) janelas já ouvidas; escolhida=" + (nf.altId >= 0 ? "#\(nf.altId)" : "nenhuma")) }
         return o
     }
 
@@ -818,7 +870,10 @@ final class AudioSyncCore {
 
     /** transforma o resultado do alinhador em decisão (a regra está em AudioDecision, a mesma da bancada): mexer só se aceito e se o atraso certo difere do atual por mais que a banda morta */
     static func fill(_ o: Outcome, _ r: AudioResult, _ nowMs: Int, _ currentDelay: Int, _ P: AudioAligner.Params) {
-        let d = AudioDecision.of(r, nowMs, currentDelay, P)
+        applyDecision(o, AudioDecision.of(r, nowMs, currentDelay, P))
+    }
+
+    static func applyDecision(_ o: Outcome, _ d: AudioDecision) {
         o.note = d.note
         o.msg = d.msg
         o.kind = d.kind == .fix ? .fix : d.kind == .ok ? .ok : .refused
