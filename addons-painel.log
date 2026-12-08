@@ -1,0 +1,213 @@
+OK    telemóvel 412: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas ('3', '1', '2')
+OK    telemóvel 412: 6 cartões, na ordem da conta ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    telemóvel 412: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar» []
+OK    telemóvel 412: sem botão Partilhar nem catálogos de addons do Stremio 
+OK    telemóvel 412: frase conhecida traduzida (Fontes Alfa) Procura fontes de vídeo (torrents) para filmes e séries.
+OK    telemóvel 412: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta) ['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos 
+OK    telemóvel 412: papéis em português nos cartões [['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]
+OK    telemóvel 412: estado inicial «Por testar» e resumo «Ainda não testaste» 
+OK    telemóvel 412: logótipo escuro com mosaico de meio-tom e contorno claro {'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}
+OK    telemóvel 412: logótipo muito largo e addon sem logótipo passam a iniciais ['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']
+OK    telemóvel 412: sem rolagem lateral 0
+OK    telemóvel 412: botões com 38 px ou mais (toque) 38
+OK    telemóvel 412: ações à vista: Configurar, Subir, Descer, Remover [1, 1, 1, 1]
+OK    telemóvel 412: Cinemeta (protegido): cadeado e sem Remover 
+OK    telemóvel 412: informação: cartões inteiros no primeiro ecrã do telemóvel 2
+OK    telemóvel 412: Testar: «A testar…» enquanto corre 
+OK    telemóvel 412: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera ['ok', 'lento', 'testando', 'ok', 'ok']
+OK    telemóvel 412: «Lento · 2,x s» Lento · 2,4 s
+OK    telemóvel 412: sem resposta ao fim do tempo-limite (6 s) (True, 'sem', 6.0)
+OK    telemóvel 412: «Sem resposta» no cartão 
+OK    telemóvel 412: resumo: 4 a responder, 1 lento, 1 sem resposta 4 a responder, 1 lento, 1 sem resposta
+OK    telemóvel 412: cada addon recebeu um só pedido leve ao manifest {'/fontes-alfa/manifest.json': 1, '/fontes-beta/manifest.json': 1, '/fontes-gama/manifest.json': 1, '/legendas/manifest.json': 1, '/catalogos/manifest.json': 1}
+OK    telemóvel 412: o resultado fica guardado (sessão): recarregar não repete o pedido ('lento', 'sem')
+OK    telemóvel 412: o primeiro não sobe e o último não desce ('true', 'true')
+OK    telemóvel 412: Descer: DOM e conta ficam na nova ordem (['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])
+OK    telemóvel 412: o foco fica no botão carregado addon-desce
+OK    telemóvel 412: Subir repõe a ordem ['Fontes Alfa', 'Fontes Beta']
+OK    telemóvel 412: filtro por contador: 3 Fontes ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']
+OK    telemóvel 412: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda ['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    telemóvel 412: filtro desliga ao tocar outra vez 
+OK    telemóvel 412: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.» Remover o Legendas PT?
+
+Sai da conta em todos os aparelhos, incluindo a TV.
+
+Fica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um
+OK    telemóvel 412: Cancelar não remove nada 
+OK    telemóvel 412: Esc fecha a confirmação sem remover 
+OK    telemóvel 412: Voltar (gfBack) fecha a confirmação primeiro True
+OK    telemóvel 412: Remover confirmado: sai da lista e da conta (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])
+OK    telemóvel 412: contador de Legendas passa a 0 
+OK    telemóvel 412: «Removidos recentemente» com o addon e «Voltar a adicionar» REMOVIDOS RECENTEMENTE
+Limpar
+Legendas PT
+Removido agora
+Voltar a adicionar
+OK    telemóvel 412: os removidos ficam só em localStorage, até 10 1
+OK    telemóvel 412: Voltar a adicionar: um toque, volta à conta (no fim) (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'])
+OK    telemóvel 412: o addon que voltou continua a funcionar (Testar mostra «Por testar») 
+OK    telemóvel 412: Configurar: três passos e campo do endereço novo 
+OK    telemóvel 412: «Abrir a página» abre a página de configuração do addon ['http://127.0.0.1:8120/fontes-alfa/configure']
+OK    telemóvel 412: configurar: endereço inválido avisa 
+OK    telemóvel 412: Guardar: o endereço novo entra no lugar do antigo, na mesma posição ['0/fontes-alfa-v2/manifest.json', '8120/fontes-beta/manifest.json', '8120/fontes-gama/manifest.json', '1:8120/catalogos/manifest.json', 'inemeta.strem.io/manifest.json', '.1:8120/legendas/manifest.js
+OK    telemóvel 412: «Adicionar» no cabeçalho abre o campo do endereço 
+OK    telemóvel 412: adicionar: endereço inválido Endereço inválido.
+OK    telemóvel 412: adicionar: sem manifesto → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    telemóvel 412: adicionar: texto → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    telemóvel 412: adicionar: 404 → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    telemóvel 412: adicionar: erro 500 → «O addon não respondeu.» O addon não respondeu.
+OK    telemóvel 412: adicionar: sem ligação → «O addon não respondeu.» O addon não respondeu.
+OK    telemóvel 412: adicionar: já está na conta 
+OK    telemóvel 412: adicionar: addon que pede configuração primeiro não se adiciona 
+OK    telemóvel 412: adicionar: aviso curto para quem vê o que reproduzes 
+OK    telemóvel 412: adicionar: pré-visualização antes de gravar (nome, Fontes, filmes e séries) FD | Fontes Delta | Fontes | Filmes e séries
+OK    telemóvel 412: pré-visualizar não grava nada 
+OK    telemóvel 412: adicionar: válido grava na conta e aparece no fim ('Fontes Delta', 8)
+OK    telemóvel 412: aviso de sucesso e formulário limpo 
+OK    telemóvel 412: o endereço (com a «chave») não aparece no ecrã, nos avisos nem na consola 
+OK    telemóvel 412: a chave só existe em localStorage (removidos), como a conta 
+OK    telemóvel 412: CLS 0 (carregar, testar, ordenar, remover, adicionar) [0]
+OK    telemóvel 412: sem erros na consola []
+OK    telemóvel 412: CLS 0 na chegada (esqueleto → lista) 0
+OK    Mac 1280: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas ('3', '1', '2')
+OK    Mac 1280: 6 cartões, na ordem da conta ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    Mac 1280: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar» []
+OK    Mac 1280: sem botão Partilhar nem catálogos de addons do Stremio 
+OK    Mac 1280: frase conhecida traduzida (Fontes Alfa) Procura fontes de vídeo (torrents) para filmes e séries.
+OK    Mac 1280: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta) ['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos 
+OK    Mac 1280: papéis em português nos cartões [['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]
+OK    Mac 1280: estado inicial «Por testar» e resumo «Ainda não testaste» 
+OK    Mac 1280: logótipo escuro com mosaico de meio-tom e contorno claro {'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}
+OK    Mac 1280: logótipo muito largo e addon sem logótipo passam a iniciais ['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']
+OK    Mac 1280: sem rolagem lateral 0
+OK    Mac 1280: botões com 38 px ou mais (toque) 38
+OK    Mac 1280: ações à vista: Configurar, Subir, Descer, Remover [1, 1, 1, 1]
+OK    Mac 1280: Cinemeta (protegido): cadeado e sem Remover 
+OK    Mac 1280: Testar: «A testar…» enquanto corre 
+OK    Mac 1280: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera ['ok', 'lento', 'testando', 'ok', 'ok']
+OK    Mac 1280: «Lento · 2,x s» Lento · 2,4 s
+OK    Mac 1280: sem resposta ao fim do tempo-limite (6 s) (True, 'sem', 6.0)
+OK    Mac 1280: «Sem resposta» no cartão 
+OK    Mac 1280: resumo: 4 a responder, 1 lento, 1 sem resposta 4 a responder, 1 lento, 1 sem resposta
+OK    Mac 1280: cada addon recebeu um só pedido leve ao manifest {'/fontes-alfa/manifest.json': 3, '/fontes-beta/manifest.json': 3, '/fontes-gama/manifest.json': 3, '/legendas/manifest.json': 3, '/catalogos/manifest.json': 3, '/fontes-alfa-v2/manifest.json': 2, '/n
+OK    Mac 1280: o resultado fica guardado (sessão): recarregar não repete o pedido ('lento', 'sem')
+OK    Mac 1280: o primeiro não sobe e o último não desce ('true', 'true')
+OK    Mac 1280: Descer: DOM e conta ficam na nova ordem (['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])
+OK    Mac 1280: o foco fica no botão carregado addon-desce
+OK    Mac 1280: Subir repõe a ordem ['Fontes Alfa', 'Fontes Beta']
+OK    Mac 1280: filtro por contador: 3 Fontes ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']
+OK    Mac 1280: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda ['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    Mac 1280: filtro desliga ao tocar outra vez 
+OK    Mac 1280: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.» Remover o Legendas PT?
+
+Sai da conta em todos os aparelhos, incluindo a TV.
+
+Fica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um
+OK    Mac 1280: Cancelar não remove nada 
+OK    Mac 1280: Esc fecha a confirmação sem remover 
+OK    Mac 1280: Voltar (gfBack) fecha a confirmação primeiro True
+OK    Mac 1280: Remover confirmado: sai da lista e da conta (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])
+OK    Mac 1280: contador de Legendas passa a 0 
+OK    Mac 1280: «Removidos recentemente» com o addon e «Voltar a adicionar» REMOVIDOS RECENTEMENTE
+Limpar
+Legendas PT
+Removido agora
+Voltar a adicionar
+OK    Mac 1280: os removidos ficam só em localStorage, até 10 1
+OK    Mac 1280: Voltar a adicionar: um toque, volta à conta (no fim) (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'])
+OK    Mac 1280: o addon que voltou continua a funcionar (Testar mostra «Por testar») 
+OK    Mac 1280: Configurar: três passos e campo do endereço novo 
+OK    Mac 1280: «Abrir a página» abre a página de configuração do addon ['http://127.0.0.1:8120/fontes-alfa/configure']
+OK    Mac 1280: configurar: endereço inválido avisa 
+OK    Mac 1280: Guardar: o endereço novo entra no lugar do antigo, na mesma posição ['0/fontes-alfa-v2/manifest.json', '8120/fontes-beta/manifest.json', '8120/fontes-gama/manifest.json', '1:8120/catalogos/manifest.json', 'inemeta.strem.io/manifest.json', '.1:8120/legendas/manifest.js
+OK    Mac 1280: «Adicionar» no cabeçalho abre o campo do endereço 
+OK    Mac 1280: adicionar: endereço inválido Endereço inválido.
+OK    Mac 1280: adicionar: sem manifesto → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    Mac 1280: adicionar: texto → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    Mac 1280: adicionar: 404 → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    Mac 1280: adicionar: erro 500 → «O addon não respondeu.» O addon não respondeu.
+OK    Mac 1280: adicionar: sem ligação → «O addon não respondeu.» O addon não respondeu.
+OK    Mac 1280: adicionar: já está na conta 
+OK    Mac 1280: adicionar: addon que pede configuração primeiro não se adiciona 
+OK    Mac 1280: adicionar: aviso curto para quem vê o que reproduzes 
+OK    Mac 1280: adicionar: pré-visualização antes de gravar (nome, Fontes, filmes e séries) FD | Fontes Delta | Fontes | Filmes e séries
+OK    Mac 1280: pré-visualizar não grava nada 
+OK    Mac 1280: adicionar: válido grava na conta e aparece no fim ('Fontes Delta', 8)
+OK    Mac 1280: aviso de sucesso e formulário limpo 
+OK    Mac 1280: o endereço (com a «chave») não aparece no ecrã, nos avisos nem na consola 
+OK    Mac 1280: a chave só existe em localStorage (removidos), como a conta 
+OK    Mac 1280: CLS 0 (carregar, testar, ordenar, remover, adicionar) [5e-05, {"v": 5.193110704421997e-05, "t": 99, "s": ["fp-ap-pill w 106/40->106/40", "fp-ap-lhn 322/18->322/18", "SPAN 260/20->260/20", "fp-ap-i 262/17->262/17"]}]
+OK    Mac 1280: sem erros na consola []
+OK    Mac 1280: CLS 0 na chegada (esqueleto → lista) 0
+OK    Mac 1440: contadores: 3 Fontes, 1 Legendas, 2 Catálogos e fichas ('3', '1', '2')
+OK    Mac 1440: 6 cartões, na ordem da conta ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    Mac 1440: sem «v.0.24.0», «Series, Movie & Other», «Stremio», «Partilhar» []
+OK    Mac 1440: sem botão Partilhar nem catálogos de addons do Stremio 
+OK    Mac 1440: frase conhecida traduzida (Fontes Alfa) Procura fontes de vídeo (torrents) para filmes e séries.
+OK    Mac 1440: frase gerada pelo papel (Fontes Beta, Legendas, Catálogos, Cinemeta) ['Procura fontes de vídeo para filmes, séries e anime.', 'Dá legendas para filmes e séries.', 'Acrescenta listas de títulos para filmes e séries.', 'Acrescenta listas de títulos e dá a informação dos 
+OK    Mac 1440: papéis em português nos cartões [['Fontes'], ['Legendas'], ['Catálogos', 'Fichas']]
+OK    Mac 1440: estado inicial «Por testar» e resumo «Ainda não testaste» 
+OK    Mac 1440: logótipo escuro com mosaico de meio-tom e contorno claro {'img': True, 'cls': 'fp-ap-tile is-logo', 'fundo': 55.666666666666664, 'filtro': 'drop-shadow(rgba(255, 255, 255, 0.75) 0px 0px 1px) drop-shadow(rgba(255, 255, 255, 0.18) 0px 0px 5px)'}
+OK    Mac 1440: logótipo muito largo e addon sem logótipo passam a iniciais ['fp-ap-tile is-ini', 'fp-ap-tile is-ini', 'fp-ap-tile is-logo']
+OK    Mac 1440: sem rolagem lateral 0
+OK    Mac 1440: botões com 38 px ou mais (toque) 38
+OK    Mac 1440: ações à vista: Configurar, Subir, Descer, Remover [1, 1, 1, 1]
+OK    Mac 1440: Cinemeta (protegido): cadeado e sem Remover 
+OK    Mac 1440: Testar: «A testar…» enquanto corre 
+OK    Mac 1440: a responder (Alfa, Legendas, Catálogos, Cinemeta) e lento (Beta, 2,4 s) enquanto o outro ainda espera ['ok', 'lento', 'testando', 'ok', 'ok']
+OK    Mac 1440: «Lento · 2,x s» Lento · 2,4 s
+OK    Mac 1440: sem resposta ao fim do tempo-limite (6 s) (True, 'sem', 6.0)
+OK    Mac 1440: «Sem resposta» no cartão 
+OK    Mac 1440: resumo: 4 a responder, 1 lento, 1 sem resposta 4 a responder, 1 lento, 1 sem resposta
+OK    Mac 1440: cada addon recebeu um só pedido leve ao manifest {'/fontes-alfa/manifest.json': 5, '/fontes-beta/manifest.json': 5, '/fontes-gama/manifest.json': 5, '/legendas/manifest.json': 5, '/catalogos/manifest.json': 5, '/fontes-alfa-v2/manifest.json': 4, '/n
+OK    Mac 1440: o resultado fica guardado (sessão): recarregar não repete o pedido ('lento', 'sem')
+OK    Mac 1440: o primeiro não sobe e o último não desce ('true', 'true')
+OK    Mac 1440: Descer: DOM e conta ficam na nova ordem (['Fontes Beta', 'Fontes Alfa'], ['Fontes Beta', 'Fontes Alfa'])
+OK    Mac 1440: o foco fica no botão carregado addon-desce
+OK    Mac 1440: Subir repõe a ordem ['Fontes Alfa', 'Fontes Beta']
+OK    Mac 1440: filtro por contador: 3 Fontes ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama']
+OK    Mac 1440: ordenar dentro do filtro troca com o vizinho do filtro e guarda a lista toda ['Fontes Alfa', 'Fontes Gama', 'Fontes Beta', 'Legendas PT', 'Catálogos Streaming', 'Cinemeta']
+OK    Mac 1440: filtro desliga ao tocar outra vez 
+OK    Mac 1440: confirmação: «Sai da conta em todos os aparelhos, incluindo a TV.» Remover o Legendas PT?
+
+Sai da conta em todos os aparelhos, incluindo a TV.
+
+Fica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um
+OK    Mac 1440: Cancelar não remove nada 
+OK    Mac 1440: Esc fecha a confirmação sem remover 
+OK    Mac 1440: Voltar (gfBack) fecha a confirmação primeiro True
+OK    Mac 1440: Remover confirmado: sai da lista e da conta (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta'])
+OK    Mac 1440: contador de Legendas passa a 0 
+OK    Mac 1440: «Removidos recentemente» com o addon e «Voltar a adicionar» REMOVIDOS RECENTEMENTE
+Limpar
+Legendas PT
+Removido agora
+Voltar a adicionar
+OK    Mac 1440: os removidos ficam só em localStorage, até 10 1
+OK    Mac 1440: Voltar a adicionar: um toque, volta à conta (no fim) (['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'], ['Fontes Alfa', 'Fontes Beta', 'Fontes Gama', 'Catálogos Streaming', 'Cinemeta', 'Legendas PT'])
+OK    Mac 1440: o addon que voltou continua a funcionar (Testar mostra «Por testar») 
+OK    Mac 1440: Configurar: três passos e campo do endereço novo 
+OK    Mac 1440: «Abrir a página» abre a página de configuração do addon ['http://127.0.0.1:8120/fontes-alfa/configure']
+OK    Mac 1440: configurar: endereço inválido avisa 
+OK    Mac 1440: Guardar: o endereço novo entra no lugar do antigo, na mesma posição ['0/fontes-alfa-v2/manifest.json', '8120/fontes-beta/manifest.json', '8120/fontes-gama/manifest.json', '1:8120/catalogos/manifest.json', 'inemeta.strem.io/manifest.json', '.1:8120/legendas/manifest.js
+OK    Mac 1440: «Adicionar» no cabeçalho abre o campo do endereço 
+OK    Mac 1440: adicionar: endereço inválido Endereço inválido.
+OK    Mac 1440: adicionar: sem manifesto → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    Mac 1440: adicionar: texto → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    Mac 1440: adicionar: 404 → «Este endereço não é de um addon.» Este endereço não é de um addon.
+OK    Mac 1440: adicionar: erro 500 → «O addon não respondeu.» O addon não respondeu.
+OK    Mac 1440: adicionar: sem ligação → «O addon não respondeu.» O addon não respondeu.
+OK    Mac 1440: adicionar: já está na conta 
+OK    Mac 1440: adicionar: addon que pede configuração primeiro não se adiciona 
+OK    Mac 1440: adicionar: aviso curto para quem vê o que reproduzes 
+OK    Mac 1440: adicionar: pré-visualização antes de gravar (nome, Fontes, filmes e séries) FD | Fontes Delta | Fontes | Filmes e séries
+OK    Mac 1440: pré-visualizar não grava nada 
+OK    Mac 1440: adicionar: válido grava na conta e aparece no fim ('Fontes Delta', 8)
+OK    Mac 1440: aviso de sucesso e formulário limpo 
+OK    Mac 1440: o endereço (com a «chave») não aparece no ecrã, nos avisos nem na consola 
+OK    Mac 1440: a chave só existe em localStorage (removidos), como a conta 
+OK    Mac 1440: CLS 0 (carregar, testar, ordenar, remover, adicionar) [4e-05, {"v": 3.960671758455504e-05, "t": 101, "s": ["fp-ap-pill w 106/40->106/40", "fp-ap-lhn 322/18->322/18", "SPAN 260/20->260/20", "fp-ap-tag is-ficha 892/8->892/8", "fp-ap-i 262/17->262/17"]}]
+OK    Mac 1440: sem erros na consola []
+OK    Mac 1440: CLS 0 na chegada (esqueleto → lista) 3.160422996238426e-05
+
+187/187 OK
