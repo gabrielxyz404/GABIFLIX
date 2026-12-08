@@ -42,7 +42,7 @@ public class SourceItemRes4kTest {
         return SourceItem.parse(src).applyMeasured(measured);
     }
 
-    private static void confere(String what, List<String> ids, Map<String, JSONObject> by, Map<String, Integer> measured, JSONArray groups, String best, JSONArray not4k) {
+    private static void confere(String what, List<String> ids, Map<String, JSONObject> by, Map<String, Integer> measured, JSONArray groups, String best, JSONArray not4k) throws Exception {
         Map<SourceItem, String> idOf = new HashMap<>();
         List<SourceItem> list = new ArrayList<>();
         for (String id : ids) { SourceItem it = item(by.get(id), measured.containsKey(id) ? measured.get(id) : 0); idOf.put(it, id); list.add(it); }
