@@ -1,0 +1,60 @@
+         1796717828.268  6064  6257 I GabiFlixPlayer: hash=c58cd7a7d92cd850 tamanho=790310251 arquivo=film.mkv
+         1796717828.268  6064  6257 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796717828.268  6064  6257 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796717828.328  6064  6257 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796717828.331  6064  6257 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796717828.331  6064  6257 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796717828.331  6064  6257 I GabiFlixPlayer:   alinhadas: 0
+         1796717829.728  6064  6064 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796717829.737  6064  6064 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 5 s depois de a legenda ficar ativa, reverifica a cada 600 s)
+         1796717830.827  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false
+         1796717830.994  6064  6064 I GabiFlixPlayer: legenda PT embutida: não há
+         1796717830.995  6064  6064 I GabiFlixPlayer: ranking das legendas:
+         1796717830.995  6064  6064 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=720000ms
+         1796717830.995  6064  6064 I GabiFlixPlayer:   #0 fim=705471ms hash=false corrigida=false nota=0.0448
+         1796717830.995  6064  6064 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796717830.995  6064  6064 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796717831.844  6064  6064 I GabiFlixPlayer: AUDIOSYNC legenda ativa: d3:u|h:c58cd7a7d92cd850|http://10.0.2.2:8000/film.srt#raw
+         1796717832.499  6064  6064 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:c58cd7a7d92cd850|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796717836.912  6064  6064 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=6 paradas=0 razão_mínima=0.76 carregando=0 quadros_perdidos=80
+         1796717836.912  6064  6064 I GabiFlixPlayer: AUDIOSYNC começando: posição 6 s, duração 720 s, atraso atual 0 ms, faixa de áudio 1
+         1796717851.142  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717871.516  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717886.334  6064  6333 I GabiFlixPlayer: AUDIOSYNC captura 63 s +90 s: 90.08 s de PCM em 48.03 s (fim) leitura=99 MB | usou a faixa -1 (pedida 1) de []
+         1796717892.136  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717901.489  6036  6146 D StrictMode: 	at libcore.io.IoTracker.trackIo(IoTracker.java:35)
+         1796717901.489  6036  6146 D StrictMode: 	at libcore.io.IoTracker.trackIo(IoTracker.java:45)
+         1796717912.555  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717923.290  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717923.304  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717924.073  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+         1796717924.194  6036  6146 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+         1796717932.963  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717942.074  6064  6333 I GabiFlixPlayer: AUDIOSYNC captura 315 s +90 s: 90.08 s de PCM em 44.73 s (fim) leitura=102 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796717953.629  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717974.015  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796717994.216  6064  6064 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
