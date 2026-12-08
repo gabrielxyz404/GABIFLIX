@@ -1,0 +1,55 @@
+TESTE DE LEGENDAS
+Modo: Poupança (amostra de 3) · dados móveis · limite: 5 GB
+Rede em que os dados passaram: Wi-Fi
+Títulos sorteados de todo o catálogo: 5 (proporção de filmes/séries, catálogos, décadas e géneros do catálogo)
+Semente do sorteio: 2936281501661339434 (a lista completa está no fim)
+Estado: concluído
+Títulos medidos: 5 de 5
+Dados gastos: 3,1 MB (fase leve 3,1 MB, fase de áudio 0,0 MB)
+Tempo ativo: 13,8 s · pausas: 0
+
+FASE LEVE (pesquisa, moviehash, escolha)
+  com legenda PT: 4/5 (80 %)
+  moviehash calculado (no ficheiro que o player tocaria): 0/5 (0 %)
+  ficheiro identificado pelo hash (legenda de qualquer idioma casa): 0/0
+  com legenda PT que casa com o hash: 0/0
+  moviehash não calculado por: 5x HTTP 404
+  legenda escolhida do hash (casa com o ficheiro): 0/5 (0 %)
+  caminho do player (legenda escolhida como no player): alinhada a outro idioma 0 · PT do hash 0 · consenso 0 · só a lista 4
+  referência de tempo: do hash 0 · legenda embutida de outro idioma 0 · nenhuma 4
+  ficheiro com PT embutida completa (o player usa-a): 0/0
+  sem fonte: 0 · sem legenda: 0 · falhas: 1
+
+FASE DE ÁUDIO (3 títulos)
+  já certa: 0 · corrigida: 0 · recusada: 0 · erro: 3
+  taxa de acerto (certa ou corrigida): 0 %
+  tempo até acertar: mediana – · p90 –
+  erro estimado: mediana – · p90 –
+  legendas: outra substituiu a ativa em 0 · testadas outras em 0 · confirmação extra em 0 (rebaixadas a recusa: 0) · capturas continuadas: 0
+
+POR CATÁLOGO
+  netflix: 5 títulos, legenda 4, áudio 0 (certa 0, corrigida 0, recusada 0)
+
+POR TIPO
+  filmes: 4 títulos, legenda 3, áudio 0 (certa 0, corrigida 0, recusada 0)
+  séries: 1 títulos, legenda 1, áudio 0 (certa 0, corrigida 0, recusada 0)
+
+FALHAS
+  1x legenda não descarregou
+  1x captura falhou: erro do libVLC
+  2x captura falhou: parou
+
+TABELA POR TÍTULO
+#   | Nome                              | Tipo   | Catálogo      | Leve        | Legenda | Hash    | Áudio   | Desloc.   | Erro est.| Legenda usada | Tempo   | Bytes     | Falha/nota
+1   | Filme de teste 3                  | filme  | netflix       | falha       | nenhuma | não     | –       | –         | –        | –             | 0,6 s   | 0,5 MB    | legenda não descarregou
+2   | Série de teste 1 S1E1             | série  | netflix       | ok          | titulo  | não     | –       | –         | –        | –             | 0,3 s   | 0,6 MB    | 
+3   | Filme de teste 2                  | filme  | netflix       | ok          | titulo  | não     | ERROR   | –         | –        | 1/1           | 2,9 s   | 0,6 MB    | captura falhou: erro do libVLC
+4   | Filme de teste 5                  | filme  | netflix       | ok          | titulo  | não     | ERROR   | –         | –        | 1/1           | 4,3 s   | 0,6 MB    | captura falhou: parou
+5   | Filme de teste 4                  | filme  | netflix       | ok          | titulo  | não     | ERROR   | –         | –        | 1/1           | 4,1 s   | 0,6 MB    | captura falhou: parou
+
+LISTA DE TÍTULOS SORTEADOS (semente 2936281501661339434)
+1 | tt9000003 | filme | netflix | Filme de teste 3
+2 | tt9000010 | série | netflix | Série de teste 1
+3 | tt9000002 | filme | netflix | Filme de teste 2
+4 | tt9000005 | filme | netflix | Filme de teste 5
+5 | tt9000004 | filme | netflix | Filme de teste 4
