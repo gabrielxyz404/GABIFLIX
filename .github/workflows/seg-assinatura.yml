@@ -1,11 +1,11 @@
 name: Assinatura - rotação de chave (testes JVM, release assinado como no android.yml, atualização no lugar no emulador; sem publicar)
 
 # Prova, sem publicar nada, que o APK de release assinado com os segredos (chave NOVA + linhagem) é o que se espera e que quem tem o app instalado
-# com a chave ANTIGA atualiza por cima (adb install -r) sem perder os dados. Só corre em push para run-seg-assinatura. NÃO cria releases.
-# Resultados no branch seg-out-<perfil>.
+# com a chave ANTIGA atualiza por cima (adb install -r) sem perder os dados. Só corre em push para run-seg-assinatura e seg-assinatura-run-*. NÃO cria releases.
+# Resultados no branch seg-assinatura-out-<perfil>.
 on:
   push:
-    branches: [run-seg-assinatura]
+    branches: [run-seg-assinatura, 'seg-assinatura-run-*']
   workflow_dispatch:
 
 permissions:
@@ -53,23 +53,44 @@ jobs:
           print("ReportSanitizerTest:", "presente" if glob.glob('out/*ReportSanitizerTest.xml') else "AUSENTE")
           raise SystemExit(1 if f or e or not glob.glob('out/*ReportSanitizerTest.xml') else 0)
           PY
-      - name: APKs publicados hoje (chave antiga) e o que valem
+      - name: APKs publicados hoje (releases android e tv) - chave NOVA com linhagem desde a antiga, iguais entre si
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          source tools/assinatura/impressoes.env
           BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
           mkdir -p apks pub
-          for t in android tv; do gh release download $t -p FramePlay.apk -D pub/$t --repo ${{ github.repository }}; done
-          cmp pub/android/FramePlay.apk pub/tv/FramePlay.apk && echo "release android e tv têm o MESMO APK"
+          # cada release leva o universal (FramePlay.apk), a cópia GabiFlix.apk e o leve do seu processador (android: arm64-v8a; tv: armeabi-v7a)
+          for t in android tv; do gh release download $t -p '*.apk' -D pub/$t --repo ${{ github.repository }}; done
+          ls -la pub/android pub/tv
+          for t in android tv; do cmp pub/$t/FramePlay.apk pub/$t/GabiFlix.apk && echo "release $t: GabiFlix.apk igual a FramePlay.apk"; done
+          # base do versionCode: o mais alto de todos os APK publicados (as releases andam a velocidades diferentes)
+          PUB_VC=0; : > pub/badging.txt
+          for f in pub/*/*.apk; do
+            VC=$(${BT}aapt2 dump badging $f | grep -E "^package:" | tee -a pub/badging.txt | grep -o "versionCode='[0-9]*'" | grep -o "[0-9]*")
+            echo "$f versionCode=$VC"
+            [ "$VC" -gt "$PUB_VC" ] && PUB_VC=$VC
+          done
+          echo "PUB_VC=$PUB_VC" >> "$GITHUB_ENV"
           cp pub/android/FramePlay.apk apks/publicado.apk
-          ${BT}aapt2 dump badging apks/publicado.apk | grep -E "^package:" | tee pub/badging.txt
-          VC=$(grep -o "versionCode='[0-9]*'" pub/badging.txt | grep -o "[0-9]*")
-          echo "PUB_VC=$VC" >> "$GITHUB_ENV"
-          tools/assinatura/apksigner.sh verify --verbose --print-certs apks/publicado.apk | grep -E "Verifies|Number of signers|certificate SHA-256|scheme" || true
-          # o publicado tem de estar na chave ANTIGA
-          source tools/assinatura/impressoes.env
-          tools/assinatura/apksigner.sh verify --print-certs apks/publicado.apk | grep -i "SHA-256" | grep -q "$FRAMEPLAY_CERT_ANTIGO_SHA256" && echo "publicado: assinado com a chave ANTIGA, como esperado"
+          # todos: v3, certificado NOVO, linhagem antigo -> novo (é isto que deixa as apps já instaladas atualizar por cima), e iguais entre si
+          : > pub/cadeia.txt
+          for f in pub/*/*.apk; do
+            V=$(tools/assinatura/apksigner.sh verify --min-sdk-version 28 --verbose --print-certs $f)
+            echo "$V" | grep -q "^Verifies"
+            echo "$V" | grep -q "v3 scheme (APK Signature Scheme v3): true"
+            echo "$V" | grep -q "v1 scheme (JAR signing): false"
+            echo "$V" | grep -q "v2 scheme (APK Signature Scheme v2): false"
+            echo "$V" | grep -i "certificate SHA-256 digest" | head -1 | grep -q "$FRAMEPLAY_CERT_NOVO_SHA256"
+            java -cp "${BT}lib/apksigner.jar" tools/assinatura/LinhagemNoApk.java $f > pub/lin.txt
+            grep -q "^assinante=$FRAMEPLAY_CERT_NOVO_SHA256" pub/lin.txt
+            grep -q "^linhagem=$FRAMEPLAY_CERT_ANTIGO_SHA256" pub/lin.txt
+            grep -q "^linhagem=$FRAMEPLAY_CERT_NOVO_SHA256" pub/lin.txt
+            echo "$f: v3 ok, assinante=novo, linhagem antigo->novo"
+            grep -E '^(assinante|linhagem)=' pub/lin.txt | tr '\n' ' ' >> pub/cadeia.txt; echo >> pub/cadeia.txt
+          done
+          [ "$(sort -u pub/cadeia.txt | grep -c .)" = 1 ] && echo "os 6 APK publicados têm o mesmo certificado e a mesma linhagem" || { echo "::error::APK publicados com cadeias de assinatura diferentes"; cat pub/cadeia.txt; exit 1; }
       - name: Release como no android.yml (sem assinatura) e assinatura com os segredos
         env:
           GABIFLIX_KEYSTORE_BASE64: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
@@ -93,6 +114,8 @@ jobs:
           git show fab708b8:android/keystore/gabiflix.jks > "$RUNNER_TEMP/antiga.jks"
           export ANTIGA_PW=$(git show fab708b8:android/keystore/password.txt | tr -d '[:space:]')
           assinar_antiga() { tools/assinatura/apksigner.sh sign --ks "$RUNNER_TEMP/antiga.jks" --ks-key-alias gabiflix --ks-pass env:ANTIGA_PW --key-pass env:ANTIGA_PW --out "$2" "$1"; }
+          # publicado-x86: o mesmo código x86 no versionCode publicado, assinado como as releases (chave nova + linhagem); o novo tem de entrar por cima dele
+          tools/assinatura/assinar-release.sh x86-0-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/publicado-x86.apk
           assinar_antiga x86-0-unsigned.apk apks/antigo-x86.apk
           assinar_antiga x86-1-unsigned.apk apks/antigo-por-cima-x86.apk
           rm -f "$RUNNER_TEMP/antiga.jks"; unset ANTIGA_PW
@@ -104,7 +127,7 @@ jobs:
         run: |
           set -euo pipefail
           source tools/assinatura/impressoes.env
-          for f in novo novo-x86; do
+          for f in novo novo-x86 publicado-x86; do
             echo "=== $f"
             V=$(tools/assinatura/apksigner.sh verify --min-sdk-version 28 --verbose --print-certs apks/$f.apk)
             echo "$V" | grep -E "^Verifies|Verified using|certificate SHA-256"
@@ -210,4 +233,4 @@ jobs:
           cd shots || exit 0
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultados
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-out-${{ matrix.perfil }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:seg-assinatura-out-${{ matrix.perfil }}
