@@ -1,0 +1,35 @@
+perfil=tv versao=depois
+30
+Physical size: 1920x1080
+MemTotal:        2028624 kB
+x86
+fechar pendurado-1: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=54 saiu_do_player_s=1.0 anr=0 max_quadros_perdidos=35 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-2: onDestroy_bloqueou_ms=1 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=13 saiu_do_player_s=0.6 anr=0 max_quadros_perdidos=0 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-3: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=130 saiu_do_player_s=0.7 anr=0 max_quadros_perdidos=35 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-no-inicio-1: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=47 saiu_do_player_s=0.9 anr=0 max_quadros_perdidos=45 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-no-inicio-2: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=51 saiu_do_player_s=1.0 anr=0 max_quadros_perdidos=36 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-antigo-1: onDestroy_bloqueou_ms=38 onDestroy_inteiro_ms=39 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.6 anr=0 max_quadros_perdidos=36 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-antigo-2: onDestroy_bloqueou_ms=21 onDestroy_inteiro_ms=21 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.7 anr=0 max_quadros_perdidos=33 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-antigo-3: onDestroy_bloqueou_ms=18 onDestroy_inteiro_ms=19 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=0.6 anr=0 max_quadros_perdidos=43 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-no-inicio-antigo-1: onDestroy_bloqueou_ms=28 onDestroy_inteiro_ms=31 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.2 anr=0 max_quadros_perdidos=42 ecra_depois=.tv.TvHomeActivity
+fechar pendurado-no-inicio-antigo-2: onDestroy_bloqueou_ms=36 onDestroy_inteiro_ms=37 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.1 anr=0 max_quadros_perdidos=45 ecra_depois=.tv.TvHomeActivity
+fechar normal-1: onDestroy_bloqueou_ms=1 onDestroy_inteiro_ms=2 libvlc_solto_na_fila_ms=60 saiu_do_player_s=1.2 anr=0 max_quadros_perdidos=41 ecra_depois=.tv.TvHomeActivity
+fechar normal-2: onDestroy_bloqueou_ms=0 onDestroy_inteiro_ms=1 libvlc_solto_na_fila_ms=30 saiu_do_player_s=1.1 anr=0 max_quadros_perdidos=34 ecra_depois=.tv.TvHomeActivity
+fechar normal-antigo-1: onDestroy_bloqueou_ms=48 onDestroy_inteiro_ms=49 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.3 anr=0 max_quadros_perdidos=45 ecra_depois=.tv.TvHomeActivity
+fechar normal-antigo-2: onDestroy_bloqueou_ms=21 onDestroy_inteiro_ms=33 libvlc_solto_na_fila_ms=n/d saiu_do_player_s=1.1 anr=0 max_quadros_perdidos=44 ecra_depois=.tv.TvHomeActivity
+reabrir logo: ecra=.tv.TvHomeActivity tocando=  fatais=0
+ecras: inicio=.tv.TvHomeActivity
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config ecras (inicio à frente): ecra_agora=.tv.TvHomeActivity eventos_durante_a_ronda[] fatais=0
+ecras: catalogo=.tv.TvCatalogActivity
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config ecras (catalogo à frente): ecra_agora=.tv.TvCatalogActivity eventos_durante_a_ronda[] fatais=0
+ecras: ficha=.tv.TvDetailActivity
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config ecras (ficha à frente): ecra_agora=.tv.TvDetailActivity eventos_durante_a_ronda[] fatais=0
+config ecras: ao voltar ao catalogo: ecra=.tv.TvCatalogActivity eventos[1 wm_destroy_activity TvDetailActivity;]
+config ecras: ao voltar ao inicio: ecra=.tv.TvCatalogActivity eventos[1 wm_destroy_activity TvDetailActivity;] fatais=0
+  teclado virtual: este emulador não tem o comando uinput (a ronda fica sem o teclado)
+config player: criacoes_do_player=1 (esperado 1) pid_igual=sim tocando_no_fim=true ecra=.PlayerActivity eventos[] mudancas_sem_recriar=8
+audio na TV (inalterado): tocando_depois_de_BECOMING_NOISY=true (esperado true) pedidos_de_foco_do_app=0
+FIM
