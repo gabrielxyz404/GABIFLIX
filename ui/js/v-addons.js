@@ -7,7 +7,6 @@
     function hints(m) { return (m && m.behaviorHints) || {}; }
     function needsTrust(m) { return (m.resources || []).some(function (r) { var n = typeof r === 'string' ? r : r && r.name; return n === 'player' || n === 'library'; }); }
     function openExternal(url) { try { var u = new URL(url); w.open(/^https?:$/.test(u.protocol) ? url : 'about:blank', '_blank'); } catch (e) {} }
-    function ico(name, cls) { var s = FP.oldIcon(name); if (cls) s.setAttribute('class', cls); return s; }
 
     // ---------- manifestos ----------
     // o manifesto como a conta o guarda (mesmos campos e valores por omissão)
@@ -40,7 +39,7 @@
     function modal(o) {
         var ov = el('div', 'fp-md ' + (o.cls || '')), box = el('div', 'fp-md-box'); box.tabIndex = 0; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', o.title);
         var bg = el('div', 'fp-md-bg'); if (o.background) bg.style.backgroundImage = 'url("' + o.background + '")';
-        var x = el('div', 'fp-md-x'); x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Fechar'); x.appendChild(ico('ad_close'));
+        var x = el('div', 'fp-md-x'); x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Fechar'); x.appendChild(FP.line('close'));
         var ct = el('div', 'fp-md-content'), title = el('div', 'fp-md-title', o.title), body = el('div', 'fp-md-body'), bts = el('div', 'fp-md-btns');
         box.appendChild(bg); box.appendChild(x); ct.appendChild(title); body.appendChild(o.body); ct.appendChild(body);
         var btnEls = [];
@@ -472,7 +471,7 @@
         pintarStats(); pintarSaude(); pintarLista(); pintarRemovidos();
         if (!S.addons) carregar();
         tick = setInterval(function () { pintarSaude(); }, 30000);
-        // ?addon=<endereço>: vem da Descobrir; abre o formulário já com o endereço e tira-o logo do endereço da página
+        // ?addon=<endereço> (ligação para instalar um addon): abre o formulário já com o endereço e tira-o logo do endereço da página
         function doParam() { var u = parseAddonParam(); if (!u) return false; limparParam(); setTimeout(function () { if (alive) abrirAdd(secure(u)); }, 0); return true; }
         doParam();
         return {

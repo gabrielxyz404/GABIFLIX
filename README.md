@@ -7,7 +7,7 @@ FramePlay é uma app de streaming para ver filmes e séries: catálogos dos serv
 ## O que está neste repositório
 
 - `index.html` — só desvia para `ui/`, mantendo os parâmetros e o `#/...` (as apps instaladas e os atalhos ainda abrem a raiz).
-- `ui/` — a interface do FramePlay (JS e CSS simples, sem passo de construção): início, serviços, pesquisa, página do título, Mais Tarde, definições, addons e descobrir.
+- `ui/` — a interface do FramePlay (JS e CSS simples, sem passo de construção): início, serviços, pesquisa, página do título, Mais Tarde, definições e addons.
 - `fonts/`, `images/`, `favicons/`, `manifest.json`, `service-worker.js` — letras, ícones e o manifesto do site instalável (o `service-worker.js` só limpa a cache de versões antigas).
 - `tv/` — página de instalação da app de TV.
 - `android/` — aplicações Android (telemóvel e TV).

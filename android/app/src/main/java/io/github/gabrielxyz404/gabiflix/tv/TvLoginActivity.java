@@ -81,7 +81,7 @@ public class TvLoginActivity extends TvBase {
         String e = email.getText().toString().trim(), p = password.getText().toString();
         if (e.isEmpty() || p.isEmpty()) { status.setText("Preenche o e-mail e a palavra-passe."); return; }
         status.setTextColor(Ui.MUTED);
-        status.setText("Entrando…");
+        status.setText("A entrar…");
         go.setEnabled(false);
         android.content.Context c = getApplicationContext();
         Net.async(() -> { Stremio.login(c, e, p); return true; }, (ok, err) -> {

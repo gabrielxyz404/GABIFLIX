@@ -1,5 +1,5 @@
 // Limpeza de TODO o texto que sai do app para o relatório (hoje o ANALISE; qualquer relatório novo passa pelo mesmo ponto: AnalysisReport.post).
-// Tira: endereços (com utilizador, caminho, consulta e magnet), chaves e tokens (debrid, API, authKey do Stremio, Authorization/Bearer), e-mails, IPs e MACs,
+// Tira: endereços (com utilizador, caminho, consulta e magnet), chaves e tokens (debrid, API, authKey da conta, Authorization/Bearer), e-mails, IPs e MACs,
 // pastas pessoais (/Users/nome) e nomes de arquivos de vídeo/legenda, e qualquer sequência longa que pareça um token. Idempotente.
 // Os MESMOS padrões estão em android/.../ReportSanitizer.java; os dois testes leem tools/relatorios/sanitizar-casos.tsv e têm de dar o mesmo resultado.
 // Sem dependências do app (Foundation apenas), para compilar nos testes soltos.

@@ -117,16 +117,6 @@ def t9(b, base, tag):
             check(tag, '9 (%s): Voltar fecha o menu do Mais Tarde e não sai da página' % prof, abertos == 1 and depois == 0 and pg.evaluate('location.hash').startswith('#/library'))
         else:
             rec(tag, 'p9.%s.menu_biblioteca' % prof, 'sem seletor'); check(tag, '9 (%s): menu do Mais Tarde encontrado' % prof, False)
-        # Descobrir: seletor aberto
-        pg.evaluate("location.hash='#/discover'"); pg.wait_for_timeout(1500)
-        btn = pg.locator('.fp-lib-select-btn').first
-        if btn.count():
-            btn.click(); pg.wait_for_timeout(250)
-            abertos = pg.locator('.fp-lib-dd:not([hidden])').count()
-            pg.evaluate("window.gfBack()"); pg.wait_for_timeout(250)
-            depois = pg.locator('.fp-lib-dd:not([hidden])').count()
-            rec(tag, 'p9.%s.menu_descobrir' % prof, {'abertos_antes': abertos, 'abertos_depois': depois, 'hash': pg.evaluate('location.hash')})
-            check(tag, '9 (%s): Voltar fecha o seletor do Descobrir' % prof, abertos == 1 and depois == 0 and pg.evaluate('location.hash') == '#/discover')
         # janela de um addon (Addons: abrir a janela "Adicionar addon")
         pg.evaluate("location.hash='#/addons'"); pg.wait_for_timeout(1200)
         add = pg.locator('.fp-ad-add, [data-fp=addon-add], .fp-addons-add').first

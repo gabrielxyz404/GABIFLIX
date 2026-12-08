@@ -150,7 +150,6 @@ def install(ctx, st, site_host="localhost:8099"):
             if st.fail_login or body.get("password") == "errada": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Wrong passphrase", "code": 2}}))
             res = {"authKey": "fake-auth-key", "user": USER}
         elif name == "getUser": res = USER
-        elif name == "dataExport": res = {"exportId": "exp123"}
         elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
         elif name == "addonCollectionSet": st.addon_sets.append(body.get("addons")); st.addons = body.get("addons") or []
         elif name == "datastoreGet":

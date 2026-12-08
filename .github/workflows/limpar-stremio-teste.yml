@@ -1,0 +1,242 @@
+name: Limpar o Stremio - provas web, Mac e TV (sem publicar)
+
+# Limpeza do que restava do Stremio (Definições, Descobrir, ícones, imagens, textos). Junta, num só fluxo, as provas dos workflows
+# ficha-telemovel-teste, ui-propria-teste e pacote-c-teste (Chromium e WebKit, telemóvel 412 e Mac 1280/1440), a prova própria
+# tools/ui-propria-test/limpar_stremio.py (todas as páginas sem erros, Definições, ?addon=, ícones e imagens), o tamanho do site antes (main) e depois,
+# a compilação do app do Mac e a TV (testes JVM + tools/tv-test.sh no emulador). Só servidores de mentira locais: nenhum addon real, nenhuma chave.
+# NUNCA publica nada (não toca em android.yml nem mac.yml): só corre em push para limpar-stremio-run-**; resultados em limpar-stremio-out-<ramo>-<trabalho>.
+on:
+  push:
+    branches: ['limpar-stremio-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o ramo (8099) e a main de antes (8098)
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          git worktree add --detach /tmp/principal origin/main
+          (cd /tmp/principal && nohup python3 -m http.server 8098 >/tmp/srv-principal.log 2>&1 &)
+          sleep 2; for p in 8099 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: Sintaxe do JS e versões do índice em dia
+        run: |
+          for f in ui/js/*.js; do node --check "$f" || exit 1; done
+          python3 tools/ui-versao.py --check
+      - name: Tamanho do site, antes (main) e depois
+        run: |
+          mkdir -p /tmp/out
+          medir() { cd "$1"; echo "== $2"
+            echo "ui/js bytes: $(cat ui/js/*.js | wc -c)  gzip: $(for f in ui/js/*.js; do gzip -9c $f | wc -c; done | paste -sd+ | bc)"
+            echo "ui/css bytes: $(cat ui/css/*.css | wc -c)  gzip: $(for f in ui/css/*.css; do gzip -9c $f | wc -c; done | paste -sd+ | bc)"
+            echo "ui/ total: $(find ui -type f -printf '%s\n' | paste -sd+ | bc)"
+            echo "images/: $(find images -type f -printf '%s\n' | paste -sd+ | bc)"
+            echo "screenshots/: $( [ -d screenshots ] && find screenshots -type f -printf '%s\n' | paste -sd+ | bc || echo 0)"
+            echo "site (ui+images+screenshots+favicons+manifest+raiz+sw): $(find ui images screenshots favicons manifest.json index.html service-worker.js -type f -printf '%s\n' 2>/dev/null | paste -sd+ | bc)"
+            echo "ficheiros em ui/: $(find ui -type f | wc -l)"; cd - >/dev/null; }
+          { medir /tmp/principal antes; medir "$GITHUB_WORKSPACE" depois; } | tee /tmp/out/tamanho.txt
+      - name: Limpeza do Stremio (todas as páginas, Definições, ?addon=, ícones e imagens)
+        id: limpar
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+          SHOTS: /tmp/out/limpar
+        run: set -o pipefail; mkdir -p /tmp/out/limpar; cd tools/ui-propria-test && python3 limpar_stremio.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/limpar.log
+      - name: Entrada visível do Teste de legendas (Definições)
+        id: subtest
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+          SHOTS: /tmp/out/subtest
+        run: set -o pipefail; cd tools/ui-propria-test && python3 subtest_botao.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/subtest.log
+      - name: Menu (fecho por toque, arrastar, Escape e Voltar)
+        id: menu
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+        run: set -o pipefail; cd tools/ui-propria-test && python3 menu_test.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/menu.log
+      - name: Ficha larga (ui-propria-teste)
+        id: ficha
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/ficha
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/ficha; cd tools/ui-propria-test && python3 ficha_mac.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha.log
+      - name: Ficha do telemóvel (412 e 390) e Mac inalterado (ficha-telemovel-teste)
+        id: tel
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/tel
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+        run: set -o pipefail; mkdir -p /tmp/out/tel; cd tools/ui-propria-test && python3 ficha_tel.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-tel.log
+      - name: Janela de fontes e correções da ficha (ficha-telemovel-teste)
+        id: fontes
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          OUT: /tmp/out/fontes
+          BASE: http://localhost:8099
+        run: |
+          set -o pipefail; mkdir -p /tmp/out/fontes
+          cd tools/ui-propria-test
+          python3 fontes_web.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/fontes-web.log
+          OUT=/tmp/out/fixes python3 ficha_fixes.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/ficha-fixes.log
+      - name: Caça-bugs (Esc/Voltar, janela de fontes, todas as rotas)
+        if: matrix.motor == 'chromium'
+        id: bugs
+        continue-on-error: true
+        env:
+          BASE: http://localhost:8099
+          SHOTS: /tmp/out/bugs
+        run: set -o pipefail; mkdir -p /tmp/out/bugs; cd tools/ui-propria-test && python3 bugs_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/bugs.log; ! grep -q '^BUG ' /tmp/bugs.log
+      - name: Pacote C (provas 8, 9, 10, 13, 15, 22, 23 e arranque)
+        id: pacotec
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+          BASE_OLD: http://localhost:8098
+          OUT: /tmp/out/provas
+        run: set -o pipefail; mkdir -p /tmp/out/provas; python3 tools/pacote-c-test/provas.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/provas.log
+      - name: Pacote C (cache do navegador depois de publicar)
+        id: cache
+        continue-on-error: true
+        env:
+          ENGINE: ${{ matrix.motor }}
+          NEW_DIR: ${{ github.workspace }}
+          OLD_DIR: /tmp/principal
+          OUT: /tmp/out/cache
+        run: set -o pipefail; mkdir -p /tmp/out/cache; python3 tools/pacote-c-test/cache.py 2>&1 | tee /tmp/cache.log
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/*.log /tmp/out/ 2>/dev/null || true
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:limpar-stremio-out-${{ github.ref_name }}-web-${{ matrix.motor }}
+      - name: Resultado
+        if: steps.limpar.outcome == 'failure' || steps.subtest.outcome == 'failure' || steps.menu.outcome == 'failure' || steps.ficha.outcome == 'failure' || steps.tel.outcome == 'failure' || steps.fontes.outcome == 'failure' || steps.bugs.outcome == 'failure' || steps.pacotec.outcome == 'failure' || steps.cache.outcome == 'failure'
+        run: exit 1
+
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o FramePlay.app (só compilar)
+        env:
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: grep -n -E "error:|fatal|No such|cannot find" build.log | head -30
+      - name: Abrir o site na janela do Mac (início, definições, página que já não existe)
+        run: |
+          xattr -cr mac/build/FramePlay.app
+          mkdir -p /tmp/telas; R=/tmp/telas/resultado.txt; : > $R
+          APP=mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          say() { echo "$*" | tee -a $R; }
+          web() { rm -f /tmp/gf-web.out; echo "$1" > /tmp/gf-web; sleep "${2:-3}"; cat /tmp/gf-web.out 2>/dev/null; }
+          shot() { screencapture -x "/tmp/telas/$1.png" || true; }
+          defaults delete FramePlay 2>/dev/null || true
+          (cd "$GITHUB_WORKSPACE" && nohup python3 -m http.server 8099 --bind 127.0.0.1 > /tmp/site.log 2>&1 &)
+          sleep 2
+          pkill -x FramePlay || true; sleep 2
+          $APP --gf-test-web --gf-test-url "http://127.0.0.1:8099/index.html" > /tmp/telas/app.log 2>&1 &
+          for k in 1 2 3 4 5 6; do osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' >> /tmp/telas/allow.log 2>&1 && break; sleep 3; done
+          sleep 20
+          INFO="js location.pathname + ' | ' + document.documentElement.getAttribute('data-fp-app') + ' | top=' + !!document.querySelector('.fp-top')"
+          O=$(web "$INFO"); say "raiz: $O"; shot m01-raiz
+          echo "$O" | grep -q "^/ui/" && echo "$O" | grep -q "| mac |" && echo "$O" | grep -q "top=true" && say "OK a raiz abre a UI própria na janela do Mac" || say "FALHA a raiz nao abriu a UI propria: $O"
+          web "js location.hash='#/settings'; 'ok'" 3 >/dev/null; O=$(web "js [].map.call(document.querySelectorAll('.fp-sa-tab'), function(t){return t.textContent}).join(',') + ' | zoom=' + !!document.querySelector('[data-fp=set-interfaceScale]') + ' | sem-selects=' + (document.querySelectorAll('select').length === 0)"); say "definições: $O"; shot m02-definicoes
+          echo "$O" | grep -q "^Conta,Interface" && echo "$O" | grep -q "sem-selects=true" && say "OK Definições com Conta e Interface" || say "FALHA as Definições nao ficaram so com Conta e Interface: $O"
+          web "js location.hash='#/discover'; 'ok'" 3 >/dev/null; O=$(web "js location.hash"); say "#/discover: $O"
+          echo "$O" | grep -q "#/search" && say "OK #/discover vai para a Pesquisa" || say "FALHA #/discover nao foi para a Pesquisa: $O"
+          web "js location.hash='#/addons?addon=https://addon.exemplo.test/x/manifest.json'; 'ok'" 3 >/dev/null; O=$(web "js [].map.call(document.querySelectorAll('[data-fp=addons-url]'), function(i){return i.value}).join(',')"); say "?addon=: $O"; shot m03-addons
+          echo "$O" | grep -q "addon.exemplo.test" && say "OK ?addon= abre o formulário dos Addons com o endereço" || say "FALHA ?addon= nao preencheu o formulario: $O"
+          pkill -x FramePlay || true
+      - name: Guardar (Mac)
+        if: always()
+        run: |
+          cd /tmp/telas || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm mac
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:limpar-stremio-out-${{ github.ref_name }}-mac
+      - name: Resultado (Mac)
+        run: '! grep -q FALHA /tmp/telas/resultado.txt'
+
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM (TV, conta, progresso)
+        run: gradle -p android testReleaseUnitTest --no-daemon -q
+      - name: APK de teste (x86_64)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+        run: gradle -p android assembleRelease --no-daemon -q
+      - name: Vídeo de teste (som AC3, como os do Real-Debrid)
+        continue-on-error: true
+        run: |
+          timeout 300 sudo apt-get install -y -qq ffmpeg >/dev/null || (sudo apt-get update -qq && timeout 300 sudo apt-get install -y -qq ffmpeg >/dev/null)
+          mkdir -p /tmp/video && cd /tmp/video
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 120 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a ac3 -ac 6 teste.mkv
+          nohup npx --yes http-server -p 8000 -s /tmp/video >/dev/null 2>&1 &
+          sleep 8
+          sleep 1 && curl -sI http://127.0.0.1:8000/teste.mkv | head -1
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV (tools/tv-test.sh)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/tv-test.sh
+      - name: Guardar as fotos
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:limpar-stremio-out-${{ github.ref_name }}-tv
