@@ -11,6 +11,9 @@ struct FlowExtras {
     var triedIds: [String] = []
     var triedUrls: [String] = []
     var notice = ""
+    /// 4K de verdade: a chave da fonte (nome do ficheiro + tamanho) e se a fonte dizia 4K, já calculadas pelo site (SourceRes)
+    var srcKey = ""
+    var srcClaim4k = false
     /// só nos testes: duração mínima para o cartão aparecer (ms)
     var minLenMs: Int64 = 4 * 60_000
 
@@ -35,6 +38,8 @@ struct FlowExtras {
             src.filename = f.removingPercentEncoding ?? f
         }
         if src.size <= 0 { src.size = EpisodeFlow.sizeFromText(src.title) }
+        srcKey = (o["srcKey"] as? String) ?? ""
+        srcClaim4k = ((o["srcClaim4k"] as? NSNumber)?.intValue ?? 0) == 1
         if let m = o["metaBase"] as? String, m.hasPrefix("http") { metaBase = m }
         title = ((o["title"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
