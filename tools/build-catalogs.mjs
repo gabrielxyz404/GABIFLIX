@@ -10,6 +10,7 @@
 //   data/info.json           data da atualização e contagens
 
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 
 const API = 'https://apis.justwatch.com/graphql';
 const COUNTRIES = [
@@ -29,6 +30,11 @@ const GENRES = [
     ['hrr', 'Terror'], ['scf', 'Ficção científica'], ['rma', 'Romance'], ['crm', 'Crime'],
     ['ani', 'Animação'], ['fml', 'Família'], ['doc', 'Documentários'], ['rly', 'Reality shows']
 ];
+// Géneros de cada título nos ficheiros de catálogo: lista de números (campo "g"), índices desta lista.
+// Só se acrescenta ao FIM (os números já gravados nos ficheiros e nos apps não mudam de sentido).
+// Os nomes em português vão num mapa igual no site (ui/js/generos.js) e na TV (TvGenres.java).
+// O JustWatch tem ainda "eur" (cinema europeu), que não é um género e fica de fora.
+export const GENRE_IDS = ['act', 'ani', 'cmy', 'crm', 'doc', 'drm', 'fml', 'fnt', 'hist', 'hrr', 'msc', 'rly', 'rma', 'scf', 'spt', 'trl', 'war', 'wsn'];
 const CINE_POOL = 1000;    // títulos populares analisados para a Cinemateca
 const STREAMING_TYPES = new Set(['FLATRATE', 'FREE', 'ADS', 'FLATRATE_AND_BUY']);
 
@@ -90,6 +96,7 @@ const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: I
         externalIds { imdbId }
         posterUrl
         backdrops { backdropUrl }
+        genres { shortName }
       }
       offersBR: offers(country: BR, platform: WEB) { monetizationType }
       offersPT: offers(country: PT, platform: WEB) { monetizationType }
@@ -103,7 +110,7 @@ function jwImage(url, kind, size) {
     return m ? `https://images.justwatch.com/${kind}/${m[1]}/${size}/img` : null;
 }
 
-function toMeta(node) {
+export function toMeta(node) {
     const c = node.content || {};
     const imdb = c.externalIds && c.externalIds.imdbId;
     if (!imdb || !/^tt\d+$/.test(imdb)) return null;
@@ -121,7 +128,8 @@ function toMeta(node) {
         _streaming: [...(node.offersBR || []), ...(node.offersPT || [])].some(o => STREAMING_TYPES.has(o.monetizationType)),
         _cinema: [...(node.offersBR || []), ...(node.offersPT || [])].some(o => o.monetizationType === 'CINEMA'),
         _desc: c.shortDescription || null,
-        _orig: c.originalTitle || null
+        _orig: c.originalTitle || null,
+        _g: [...new Set((c.genres || []).map(x => GENRE_IDS.indexOf(x && x.shortName)).filter(i => i >= 0))].sort((a, b) => a - b)
     };
 }
 
@@ -156,9 +164,11 @@ function interleave(lists) {
 }
 
 const DESC = new Map();
-function clean(metas) {
-    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, ...m }) => {
+// keepG: os ficheiros dos catálogos completos levam os géneros ("g": [números]); as fileiras do Início e os Top 10 não precisam deles
+export function clean(metas, keepG = false) {
+    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, _g, ...m }) => {
         if (_desc && !DESC.has(m.id)) DESC.set(m.id, _desc.trim());
+        if (keepG && _g && _g.length) m.g = _g;
         return m;
     });
 }
@@ -180,7 +190,7 @@ async function saveDescriptions(info) {
 }
 
 async function save(name, metas, opts = {}) {
-    let out = clean(metas);
+    let out = clean(metas, !opts.noGenres);
     if (opts.noBackground) out = out.map(({ background, ...m }) => m);
     await writeFile(`data/${name}.json`, JSON.stringify({ metas: out }));
     console.log(`  data/${name}.json: ${metas.length} títulos`);
@@ -397,7 +407,7 @@ async function netflixTop10(pk, info, ERRORS) {
             }
             info.top10Source = info.top10Source || {};
             info.top10Source[name] = source;
-            info.counts[name] = await save(name, metas.slice(0, 10));
+            info.counts[name] = await save(name, metas.slice(0, 10), { noGenres: true });
         }
     }
 }
@@ -558,4 +568,5 @@ async function serviceArt() {
     } catch (e) { console.error('Erro nas imagens de fundo dos cartões:', e.message); }
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+// só corre quando é chamado diretamente (os testes importam toMeta e clean sem buscar nada)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(e => { console.error(e); process.exit(1); });
