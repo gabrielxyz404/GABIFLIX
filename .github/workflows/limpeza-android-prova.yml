@@ -1,0 +1,29 @@
+name: Limpeza Android - conteudo do APK (sem publicar)
+on:
+  push:
+    branches: ['limpeza-android-apk-**']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, path: novo }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build main e novo
+        run: |
+          for d in main novo; do GABIFLIX_ABIS=armeabi-v7a gradle -p $d/android assembleRelease --no-daemon -q; done
+          for d in main novo; do cp $d/android/app/build/outputs/apk/release/app-release.apk $d.apk; ls -l $d.apk; done
+      - name: unzip -l
+        run: |
+          for d in main novo; do echo "=== $d"; unzip -l $d.apk | grep -E "assets/|resources.arsc|classes" ; unzip -l $d.apk | tail -1; done
+          echo "=== diff assets"; diff <(unzip -l main.apk | awk '{print $4}' | grep assets/ | sort) <(unzip -l novo.apk | awk '{print $4}' | grep assets/ | sort) || true
+          echo "=== servicos fora de tv/ no novo (esperado: so mapa.json)"; unzip -l novo.apk | grep "assets/servicos" | grep -v "/tv/" || true
+          echo "=== styles/manifest"; unzip -p novo.apk AndroidManifest.xml | strings | grep -c GabiFlix || true
