@@ -15,6 +15,9 @@
     var DISNEY_BRANDS = [['Disney', 'disney'], ['Pixar', 'pixar'], ['Marvel', 'marvel'], ['Star Wars', 'starwars'], ['National Geographic', 'natgeo']];
     var SERVICE_IDS = ['netflix', 'disney', 'prime', 'hbo', 'appletv', 'paramount', 'globoplay', 'clarovideo'];
     var ROW_MAX = 30, GENRES_MAX = 99, GRID_BATCH = 60;
+    // Géneros: cada título dos catálogos completos traz "g": [números] (tools/build-catalogs.mjs, GENRE_IDS); os mesmos números e nomes estão na TV (TvGenres.java).
+    // O JustWatch junta "Ação e aventura", "Thriller e mistério" e "Música e musical" num só género, por isso o nome é o mesmo.
+    var GENRE_NAMES = ['Ação e aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História', 'Terror', 'Música e musical', 'Reality show', 'Romance', 'Ficção científica', 'Desporto', 'Thriller e mistério', 'Guerra', 'Western'];
     var EXTRA_FILE = /^(netflix|disney|prime|hbo|appletv|paramount|globoplay|clarovideo)-(movie|series)$/;
 
     // ---------- dados ----------
@@ -101,8 +104,8 @@
                 ];
                 case 'Nos cinemas': return [{ title: 'Nos cinemas e lançamentos', file: 'cine-cinemas', grid: true }];
                 case 'Clássicos': return [{ title: 'Clássicos', file: 'cine-classicos', grid: true }];
-                case 'Filmes': return [{ title: 'Filmes fora dos streamings', file: 'cine-movie', grid: true }];
-                case 'Séries': return [{ title: 'Séries fora dos streamings', file: 'cine-series', grid: true }];
+                case 'Filmes': return [{ title: 'Filmes fora dos streamings', file: 'cine-movie', grid: true, byGenre: true }];
+                case 'Séries': return [{ title: 'Séries fora dos streamings', file: 'cine-series', grid: true, byGenre: true }];
                 default: return [];
             }
         }
@@ -119,8 +122,8 @@
         }
         switch (tab) {
             case 'Início': return homeSections(s, []);
-            case 'Filmes': return [{ title: 'Todos os filmes', file: s.id + '-movie', grid: true }];
-            case 'Séries': return [{ title: 'Todas as séries', file: s.id + '-series', grid: true }];
+            case 'Filmes': return [{ title: 'Todos os filmes', file: s.id + '-movie', grid: true, byGenre: true }];
+            case 'Séries': return [{ title: 'Todas as séries', file: s.id + '-series', grid: true, byGenre: true }];
             case 'Bombando': return [
                 { title: 'Top 10 filmes hoje no Brasil', file: 'netflix-top10-br-movie', numbered: true },
                 { title: 'Top 10 séries hoje no Brasil', file: 'netflix-top10-br-series', numbered: true },
@@ -132,9 +135,10 @@
     }
 
     // ---------- peças ----------
-    var restore = null;   // ao voltar de um título: devolve a aba e a posição da lista
+    var restore = null;   // ao voltar de um título: devolve a aba, a posição da lista e o género escolhido (só na memória: ao entrar de novo no serviço abre em "Todos")
+    var curSel = null;    // géneros escolhidos na página aberta, por ficheiro: { 'netflix-movie': 2 }
     function open(m, svc, tab) {
-        restore = { svc: svc, tab: tab, y: w.scrollY };
+        restore = { svc: svc, tab: tab, y: w.scrollY, sel: curSel };
         FP.openTitle(m, svc);
     }
     function posterEl(m, numbered, ctx) {
@@ -170,19 +174,139 @@
         actions.appendChild(play); actions.appendChild(info); inner.appendChild(actions); hero.appendChild(inner);
     }
     function fillGrid(track, list, sec, ctx) {
-        var shown = 0, sentinel = el('div', 'fp-grid-more'), io = null;
+        var cur = list, shown = 0, sentinel = el('div', 'fp-grid-more'), io = null;
         function more() {
             var frag = document.createDocumentFragment();
-            list.slice(shown, shown + GRID_BATCH).forEach(function (m) { frag.appendChild(posterEl(m, sec.numbered, ctx)); });
-            shown = Math.min(list.length, shown + GRID_BATCH);
+            cur.slice(shown, shown + GRID_BATCH).forEach(function (m) { frag.appendChild(posterEl(m, sec.numbered, ctx)); });
+            shown = Math.min(cur.length, shown + GRID_BATCH);
             track.appendChild(frag);
-            if (shown >= list.length) { sentinel.remove(); if (io) io.disconnect(); } else if (track.parentNode) track.parentNode.appendChild(sentinel);
+            if (shown >= cur.length) { sentinel.remove(); if (io) io.disconnect(); }
+            else if (track.parentNode) {
+                track.parentNode.appendChild(sentinel);
+                // o observador só avisa quando o marcador entra ou sai; se, depois de mais uma leva, ele ainda está dentro da margem (janelas largas: a leva tem ~7 filas),
+                // não havia novo aviso e a grelha ficava a meio (180 de 1300 no Mac). Voltar a observá-lo pede o estado atual: se ainda está perto, vem a leva seguinte.
+                if (io) { io.unobserve(sentinel); io.observe(sentinel); }
+            }
         }
-        io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) more(); }, { rootMargin: '1200px 0px' }) : null;
-        more();
-        if (io && shown < list.length) io.observe(sentinel); else if (!io) while (shown < list.length) more();
-        if (restore && restore.y) { var guard = 0; while (shown < list.length && track.scrollHeight < restore.y + 1500 && guard++ < 40) more(); }
+        function start() {
+            io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) more(); }, { rootMargin: '1200px 0px' }) : null;
+            more();
+            if (io && shown < cur.length) io.observe(sentinel); else if (!io) while (shown < cur.length) more();
+            if (restore && restore.y) { var guard = 0; while (shown < cur.length && track.scrollHeight < restore.y + 1500 && guard++ < 40) more(); }
+        }
+        start();
         ctx.cleanups.push(function () { if (io) io.disconnect(); });
+        // troca a lista (filtro por género): a grelha é a mesma, só mudam as capas
+        return { set: function (l) {
+            if (io) { io.disconnect(); io = null; }
+            sentinel.remove();
+            if (ctx.vis) [].forEach.call(track.children, function (n) { ctx.vis.unwatch(n); });
+            track.textContent = '';
+            cur = l; shown = 0;
+            start();
+        } };
+    }
+
+    // ---------- filtro por género (separadores Filmes e Séries) ----------
+    // O seletor fica ao lado do título da grelha. A lista é a do próprio ficheiro: só aparecem os géneros que existem neste serviço e neste tipo, por ordem alfabética
+    // (a ordem não muda de um serviço para o outro, e cada género mostra quantos títulos tem). Filtra-se aqui, sem pedir nada à rede. Sem "g" nos dados, não aparece.
+    function genrePicker(head, titleEl, track, row, list, sec, gr, ctx) {
+        var counts = [], opts = [];
+        list.forEach(function (m) { if (m.g) m.g.forEach(function (i) { counts[i] = (counts[i] || 0) + 1; }); });
+        GENRE_NAMES.forEach(function (n, i) { if (counts[i]) opts.push({ i: i, name: n, n: counts[i] }); });
+        if (!opts.length) return;
+        opts.sort(function (a, b) { return a.name.localeCompare(b.name, 'pt'); });
+        var sel = curSel && curSel[sec.file] != null && counts[curSel[sec.file]] ? curSel[sec.file] : null;
+        var wrap = el('span', 'fp-genre-wrap'), btn = el('button', 'fp-genre-btn'), lbl = el('span', 'fp-genre-lbl', 'Género');
+        btn.type = 'button'; btn.setAttribute('data-fp', 'genre-btn'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+        btn.appendChild(lbl); btn.appendChild(FP.svg('M6 9l6 6 6-6', 14, false, 2.4));
+        wrap.appendChild(btn); head.appendChild(wrap);
+        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i] || 'Género'; };
+
+        function apply(i) {
+            sel = i;
+            if (curSel) { if (i == null) delete curSel[sec.file]; else curSel[sec.file] = i; }
+            var l = i == null ? list : list.filter(function (m) { return m.g && m.g.indexOf(i) >= 0; });
+            titleEl.textContent = i == null ? sec.title : sec.title + ' › ' + nameOf(i);
+            titleEl.title = titleEl.textContent;
+            lbl.textContent = i == null ? 'Género' : nameOf(i);
+            btn.classList.toggle('is-set', i != null);
+            btn.setAttribute('aria-label', 'Filtrar por género: ' + (i == null ? 'todos' : nameOf(i)));
+            gr.set(l);
+            track.hidden = !l.length;
+            if (!l.length) { if (!msg) { msg = el('div', 'fp-row-msg', 'Nenhum título deste género.'); msg.setAttribute('role', 'status'); } track.after(msg); }
+            else if (msg) { msg.remove(); }
+        }
+        function closeNow() {
+            clearTimeout(closeTimer);
+            if (pop) { pop.remove(); pop = null; }
+            if (scrim) { scrim.remove(); scrim = null; }
+            btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('is-open');
+            document.removeEventListener('keydown', onKey, true); document.removeEventListener('click', away, true); w.removeEventListener('resize', closeNow); w.removeEventListener('scroll', onScroll);
+        }
+        function close(refocus) {
+            if (!pop) return;
+            var p = pop, sc = scrim;
+            document.removeEventListener('keydown', onKey, true); document.removeEventListener('click', away, true);
+            p.classList.add('is-closing'); if (sc) sc.classList.add('is-closing');
+            btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('is-open');
+            if (refocus) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+            closeTimer = setTimeout(closeNow, 140);
+        }
+        function away(e) { if (pop && !pop.contains(e.target) && !btn.contains(e.target)) { e.preventDefault(); e.stopPropagation(); close(false); } }   // toque fora fecha sem accionar o que estava por baixo
+        function onScroll() { if (pop && !pop.classList.contains('is-sheet')) close(false); }
+        function optsEls() { return pop ? [].slice.call(pop.querySelectorAll('.fp-genre-opt')) : []; }
+        function onKey(e) {
+            if (!pop) return;
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+            var os = optsEls(), at = os.indexOf(document.activeElement), n = -1;
+            if (e.key === 'ArrowDown') n = at < 0 ? 0 : (at + 1) % os.length;
+            else if (e.key === 'ArrowUp') n = at <= 0 ? os.length - 1 : at - 1;
+            else if (e.key === 'Home') n = 0;
+            else if (e.key === 'End') n = os.length - 1;
+            else if (e.key === 'Tab') { close(false); return; }
+            else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {   // escrever a primeira letra salta para o género
+                var ch = e.key.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), from = at + 1;
+                for (var k = 0; k < os.length; k++) { var o = os[(from + k) % os.length]; if (o.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0) === ch) { n = (from + k) % os.length; break; } }
+            }
+            if (n >= 0) { e.preventDefault(); e.stopPropagation(); os[n].focus(); }
+        }
+        function open() {
+            if (pop) { close(true); return; }
+            var phone = FP.phone();
+            pop = el('div', 'fp-genre-pop' + (phone ? ' is-sheet' : ''));
+            pop.style.setProperty('--gf-brand', ctx.s.color);
+            if (phone) {
+                scrim = el('div', 'fp-genre-scrim'); document.body.appendChild(scrim);
+                var handle = el('div', 'fp-genre-handle'); pop.appendChild(handle);
+                pop.appendChild(el('div', 'fp-genre-head', 'Género'));
+                var y0 = null;   // arrastar o puxador para baixo fecha a folha
+                pop.addEventListener('pointerdown', function (e) { if (e.target.closest('.fp-genre-handle,.fp-genre-head')) y0 = e.clientY; });
+                pop.addEventListener('pointermove', function (e) { if (y0 != null && e.clientY - y0 > 0) pop.style.transform = 'translateY(' + (e.clientY - y0) + 'px)'; });
+                var end = function (e) { if (y0 == null) return; var d = e.clientY - y0; y0 = null; pop.style.transform = ''; if (d > 70) close(true); };
+                pop.addEventListener('pointerup', end); pop.addEventListener('pointercancel', end);
+            }
+            var box = el('div', 'fp-genre-list'); box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Género');
+            [{ i: null, name: sec.title, n: list.length }].concat(opts).forEach(function (o, k) {
+                var on = (o.i == null ? sel == null : sel === o.i), b = el('button', 'fp-genre-opt' + (k === 0 ? ' is-all' : '') + (on ? ' is-on' : ''));
+                b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.setAttribute('data-fp', 'genre-opt'); b.setAttribute('data-g', o.i == null ? '' : String(o.i));
+                b.appendChild(el('span', 'fp-genre-name', o.name)); b.appendChild(el('span', 'fp-genre-n', String(o.n))); var ck = FP.svg('M5 12.5l4.5 4.5L19 7.5', 16, false, 2.6); ck.setAttribute('class', 'fp-genre-ck'); b.appendChild(ck);
+                b.addEventListener('click', function () { if (o.i !== sel) apply(o.i); close(true); });
+                box.appendChild(b);
+            });
+            pop.appendChild(box);
+            if (phone) document.body.appendChild(pop); else wrap.appendChild(pop);
+            btn.setAttribute('aria-expanded', 'true'); btn.classList.add('is-open');
+            document.addEventListener('keydown', onKey, true); document.addEventListener('click', away, true); w.addEventListener('resize', closeNow); w.addEventListener('scroll', onScroll, { passive: true });
+            var cur = pop.querySelector('.fp-genre-opt.is-on') || pop.querySelector('.fp-genre-opt');
+            try { cur.focus({ preventScroll: true }); } catch (e) { cur.focus(); }   // o foco vai para o género escolhido (sem fazer a página saltar)
+        }
+        btn.addEventListener('click', function () { open(); });
+        btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && !pop) { e.preventDefault(); open(); } });
+        head.addEventListener('fp-genre', function (e) { apply(e.detail == null ? null : Number(e.detail)); });   // gancho das provas
+        ctx.cleanups.push(closeNow);
+        if (sel != null) apply(sel);
+        requestAnimationFrame(function () { btn.classList.add('is-in'); });
     }
     function renderGenres(sec, ctx) {
         var box = el('div', 'fp-genres');
@@ -195,8 +319,8 @@
     }
     function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : ''));
-        row.appendChild(el('h2', 'fp-row-title', sec.title));
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
+        if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track');
         row.appendChild(track);
         for (var i = 0; i < (sec.grid ? 12 : 8); i++) { var ph = el('div', 'fp-poster'); track.appendChild(ph); if (ctx.vis) ctx.vis.watch(ph); }
@@ -211,7 +335,7 @@
             track.innerHTML = '';
             if (!list.length && sec.hideEmpty) { row.remove(); return; }
             if (!list.length) { row.replaceChild(el('div', 'fp-row-msg', 'Nenhum título encontrado.'), track); if (onFirst) onFirst(false); return; }
-            if (sec.grid) fillGrid(track, list, sec, ctx);
+            if (sec.grid) { var gr = fillGrid(track, list, sec, ctx); if (head) genrePicker(head, titleEl, track, row, list, sec, gr, ctx); }
             else {
                 var frag = document.createDocumentFragment();
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
@@ -244,7 +368,7 @@
         FP.longPress(b, function () { pressed = true; FP.continueMenu(it, b); });
         b.addEventListener('click', function (e) {
             if (pressed) { pressed = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
-            e.stopImmediatePropagation(); restore = { svc: ctx.s.id, tab: ctx.tab, y: w.scrollY }; FP.resume(it);
+            e.stopImmediatePropagation(); restore = { svc: ctx.s.id, tab: ctx.tab, y: w.scrollY, sel: curSel }; FP.resume(it);
         }, true);
         return b;
     }
@@ -275,6 +399,8 @@
         rs.setProperty('--svc-bg0', bg[0]); rs.setProperty('--svc-bg1', bg[1]);
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
+        var sel = restore && restore.svc === s.id && restore.sel ? restore.sel : {};
+        curSel = sel;
         restore = null;
         var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
         // Mac e telemóvel: o logótipo do serviço (ou o nome, se não houver pasta de logótipos) vai para o topo, ao lado do cubo da app; a seta de voltar sai (Esc, gfBack e o Voltar do sistema continuam; o navegador largo mantém o cabeçalho de sempre)
@@ -353,7 +479,7 @@
         });
         return {
             el: page,
-            destroy: function () { alive = false; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
+            destroy: function () { alive = false; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
         };
     });
 })(window);
