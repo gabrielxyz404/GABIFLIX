@@ -38,7 +38,7 @@ import java.util.Map;
  */
 final class SourcePicker {
 
-    interface OnPick { void pick(Stremio.Source s); }
+    interface OnPick { void pick(Conta.Source s); }
 
     private static final int GAP_ROW = 18;
 
@@ -53,7 +53,7 @@ final class SourcePicker {
     private final RecyclerView groupsRv;
     private final GroupAdapter groupAdapter = new GroupAdapter();
     private final RecyclerView.RecycledViewPool cardPool = new RecyclerView.RecycledViewPool();
-    private final Map<Stremio.Source, SourceItem> parsed = new HashMap<>();
+    private final Map<Conta.Source, SourceItem> parsed = new HashMap<>();
     private SourceItem bestItem;
     private boolean focusedOnce;
 
@@ -187,14 +187,14 @@ final class SourcePicker {
     // ---------- fontes que chegam ----------
 
     /** chegaram mais fontes (os addons respondem um a um) */
-    void update(List<Stremio.Source> all, boolean finished) {
+    void update(List<Conta.Source> all, boolean finished) {
         try { doUpdate(all, finished); }
         catch (Exception e) { head.setText("Erro ao mostrar as fontes: " + e); head.setVisibility(View.VISIBLE); }
     }
 
-    private void doUpdate(List<Stremio.Source> all, boolean finished) {
+    private void doUpdate(List<Conta.Source> all, boolean finished) {
         List<SourceItem> items = new ArrayList<>();
-        for (Stremio.Source s : all) {
+        for (Conta.Source s : all) {
             if (s.torrent || s.url == null) continue;   // sem Real-Debrid/TorBox não toca
             SourceItem it = parsed.get(s);
             if (it == null) parsed.put(s, it = SourceItem.parse(s).applyMeasured(it0(s)));
@@ -217,7 +217,7 @@ final class SourcePicker {
     }
 
     /** a altura que o leitor já mediu para esta fonte (0 = nunca): a fonte que dizia 4K e não era volta como "não é 4K" */
-    private int it0(Stremio.Source s) {
+    private int it0(Conta.Source s) {
         try { String k = io.github.gabrielxyz404.gabiflix.SourceRes.key("", s.title, 0); return k.isEmpty() ? 0 : io.github.gabrielxyz404.gabiflix.Not4kStore.height(a, k); }
         catch (Throwable t) { return 0; }
     }

@@ -11,23 +11,23 @@ public class TrailerIdTest {
     private static JSONObject j(String s) throws Exception { return new JSONObject(s); }
 
     @Test public void ytIdDoTrailerStreams() throws Exception {
-        assertEquals("zSWdZVtXT7E", Stremio.trailerId(j("{\"trailerStreams\":[{\"title\":\"Interstellar\",\"ytId\":\"zSWdZVtXT7E\"}]}")));
+        assertEquals("zSWdZVtXT7E", Conta.trailerId(j("{\"trailerStreams\":[{\"title\":\"Interstellar\",\"ytId\":\"zSWdZVtXT7E\"}]}")));
     }
 
     @Test public void campoYtEReserva() throws Exception {
-        assertEquals("HhesaQXLuRY", Stremio.trailerId(j("{\"trailerStreams\":[{\"yt\":\"HhesaQXLuRY\"}]}")));
-        assertEquals("abc_DEF-123", Stremio.trailerId(j("{\"trailers\":[{\"source\":\"abc_DEF-123\",\"type\":\"Trailer\"}]}")));
+        assertEquals("HhesaQXLuRY", Conta.trailerId(j("{\"trailerStreams\":[{\"yt\":\"HhesaQXLuRY\"}]}")));
+        assertEquals("abc_DEF-123", Conta.trailerId(j("{\"trailers\":[{\"source\":\"abc_DEF-123\",\"type\":\"Trailer\"}]}")));
     }
 
     @Test public void trailerStreamsTemPrioridade() throws Exception {
-        assertEquals("aaaaaaaaaaa", Stremio.trailerId(j("{\"trailerStreams\":[{\"ytId\":\"aaaaaaaaaaa\"}],\"trailers\":[{\"source\":\"bbbbbbbbbbb\"}]}")));
+        assertEquals("aaaaaaaaaaa", Conta.trailerId(j("{\"trailerStreams\":[{\"ytId\":\"aaaaaaaaaaa\"}],\"trailers\":[{\"source\":\"bbbbbbbbbbb\"}]}")));
     }
 
     @Test public void semTrailerOuInvalido() throws Exception {
-        assertNull(Stremio.trailerId(null));
-        assertNull(Stremio.trailerId(j("{}")));
-        assertNull(Stremio.trailerId(j("{\"trailerStreams\":[]}")));
-        assertNull(Stremio.trailerId(j("{\"trailerStreams\":[{\"ytId\":\"\"}],\"trailers\":[]}")));
-        assertNull(Stremio.trailerId(j("{\"trailerStreams\":[{\"ytId\":\"a b'; alert(1)\"}]}")));   // nunca entra no HTML do player
+        assertNull(Conta.trailerId(null));
+        assertNull(Conta.trailerId(j("{}")));
+        assertNull(Conta.trailerId(j("{\"trailerStreams\":[]}")));
+        assertNull(Conta.trailerId(j("{\"trailerStreams\":[{\"ytId\":\"\"}],\"trailers\":[]}")));
+        assertNull(Conta.trailerId(j("{\"trailerStreams\":[{\"ytId\":\"a b'; alert(1)\"}]}")));   // nunca entra no HTML do player
     }
 }

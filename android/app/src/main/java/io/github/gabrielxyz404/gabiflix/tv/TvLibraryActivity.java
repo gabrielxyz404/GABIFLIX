@@ -170,9 +170,9 @@ public class TvLibraryActivity extends TvBase {
     // ---------- dados ----------
 
     private void load() {
-        if (!Stremio.loggedIn(this)) { chipsRow.setVisibility(View.INVISIBLE); showStatus("Entra na tua conta para ver o Mais Tarde."); return; }
+        if (!Conta.loggedIn(this)) { chipsRow.setVisibility(View.INVISIBLE); showStatus("Entra na tua conta para ver o Mais Tarde."); return; }
         final Context c = getApplicationContext();
-        Net.async(() -> new ArrayList<>(Stremio.library(c, Stremio.LIBRARY_TTL_MS).values()), (l, err) -> {
+        Net.async(() -> new ArrayList<>(Conta.library(c, Conta.LIBRARY_TTL_MS).values()), (l, err) -> {
             if (!alive()) return;
             if (l == null) {
                 if (!loaded) showStatus("Não foi possível carregar. A tentar de novo…");
@@ -247,7 +247,7 @@ public class TvLibraryActivity extends TvBase {
         Net.async(() -> {
             for (String id : todo) {
                 JSONObject rec = new JSONObject().put("t", System.currentTimeMillis());
-                try { rec.put("r", LibraryModel.recentEps(Stremio.meta("series", id).optJSONArray("videos"), System.currentTimeMillis())); }
+                try { rec.put("r", LibraryModel.recentEps(Conta.meta("series", id).optJSONArray("videos"), System.currentTimeMillis())); }
                 catch (Exception e) { rec.put("f", true).put("r", new JSONArray()); }
                 Net.MAIN.post(() -> {   // o resultado entra na cópia só na thread da tela (a lista lê-a lá)
                     if (!alive()) return;
@@ -453,7 +453,7 @@ public class TvLibraryActivity extends TvBase {
 
     private void save(List<JSONObject> its) {
         final Context c = getApplicationContext();
-        Net.async(() -> { Stremio.putMany(c, its); return true; }, (ok, err) -> { if (err != null && alive()) { android.widget.Toast.makeText(this, "Não foi possível guardar. A voltar a ler a lista.", android.widget.Toast.LENGTH_LONG).show(); load(); } });
+        Net.async(() -> { Conta.putMany(c, its); return true; }, (ok, err) -> { if (err != null && alive()) { android.widget.Toast.makeText(this, "Não foi possível guardar. A voltar a ler a lista.", android.widget.Toast.LENGTH_LONG).show(); load(); } });
     }
 
     // marcar como visto tira da lista (e grava removed); durante 12 s a tecla Menu anula

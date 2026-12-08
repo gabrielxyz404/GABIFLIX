@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 /**
  * Descobre o formato HDR de uma fonte (nome, título, descrição).
- * As MESMAS regras existem em gabiflix/detail.js (função sourceHdr): se mudar uma, mude a outra.
+ * As MESMAS regras existem em ui/js/sources.js (função hdr): se mudar uma, mude a outra.
  * Devolve "Dolby Vision", "DV + HDR10", "HDR10+", "HDR10", "HDR", "HLG" ou "" (nada: sem selo).
  * Palavra inteira: HDRip, HDTV, HDCAM etc. NÃO são HDR.
  */

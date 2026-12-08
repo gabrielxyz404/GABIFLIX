@@ -13,8 +13,8 @@ import java.util.List;
 
 /** As regras da ficha do título na TV (desenho "Faixa inferior"): duração, etiquetas das fontes, texto do botão principal. */
 public class TvFichaTest {
-    private static Stremio.Source src(String name, String title) {
-        Stremio.Source s = new Stremio.Source();
+    private static Conta.Source src(String name, String title) {
+        Conta.Source s = new Conta.Source();
         s.name = name; s.title = title; s.url = "http://x/v";
         return s;
     }
@@ -46,16 +46,16 @@ public class TvFichaTest {
         assertTrue(TvFicha.badges(Arrays.asList(src("[RD+] 1080p", "Filme.2020.1080p.WEB-DL.x264 AAC 2.0"))).isEmpty());
         assertEquals(Arrays.asList("4K", "HDR", "5.1"), TvFicha.badges(Arrays.asList(src("[RD+] 4K", "Filme.2160p.WEB-DL.HDR10.DDP5.1.x265"))));
         // espalhadas por fontes diferentes
-        List<Stremio.Source> l = Arrays.asList(src("1080p", "Filme.1080p.DD+ 5.1"), src("[TB+] 2160p", "Filme.UHD"));
+        List<Conta.Source> l = Arrays.asList(src("1080p", "Filme.1080p.DD+ 5.1"), src("[TB+] 2160p", "Filme.UHD"));
         assertEquals(Arrays.asList("4K", "5.1"), TvFicha.badges(l));
     }
 
     @Test public void quatroKDeVerdadeOuAmpliado() {
-        Stremio.Source up = src("[RD+] Torrentio 4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1\n💾 18.4 GB");
+        Conta.Source up = src("[RD+] Torrentio 4k", "Real Steel (2011) UpScaled 2160p H265 10bit HDR DDP5.1\n💾 18.4 GB");
         // só ampliado: "4K (ampliado)" e o HDR dessa fonte não conta
         assertEquals(Arrays.asList("4K (ampliado)", "5.1"), TvFicha.badges(Arrays.asList(up)));
         // com um 4K de verdade ao lado: "4K" e o HDR dele
-        Stremio.Source nat = src("[RD+] Torrentio 4k", "Oppenheimer.2023.2160p.WEB-DL.HDR10.x265\n💾 18.4 GB");
+        Conta.Source nat = src("[RD+] Torrentio 4k", "Oppenheimer.2023.2160p.WEB-DL.HDR10.x265\n💾 18.4 GB");
         assertEquals(Arrays.asList("4K", "HDR", "5.1"), TvFicha.badges(Arrays.asList(up, nat)));
         // o leitor já mediu a segunda como 1080p: deixa de ser 4K (e o seu HDR deixa de contar)
         String k = io.github.gabrielxyz404.gabiflix.SourceRes.key("", nat.title, 0);

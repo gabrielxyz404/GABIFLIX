@@ -116,7 +116,7 @@ final class LocalSearch {
         List<Entry> l = loaded;
         if (l != null && System.currentTimeMillis() - loadedAt < 6 * 3600_000L) return l;
         try {
-            String url = Stremio.site() + "data/search-index.json?v=" + System.currentTimeMillis() / 3600000L;
+            String url = Conta.site() + "data/search-index.json?v=" + System.currentTimeMillis() / 3600000L;
             l = parse(Net.get(url)); // fora do cache de texto (1 MB): o índice já fica guardado em listas
             loaded = l;
             loadedAt = System.currentTimeMillis();

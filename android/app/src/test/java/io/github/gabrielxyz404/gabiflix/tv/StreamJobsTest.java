@@ -13,8 +13,8 @@ import java.util.List;
 /** Fontes pedidas ao abrir a página do título (antes de tocar em Assistir): quando o usuário toca, a janela já recebe o que chegou, sem repetir os pedidos de rede. */
 public class StreamJobsTest {
 
-    private static Stremio.Source src(String addon, String url) {
-        Stremio.Source s = new Stremio.Source();
+    private static Conta.Source src(String addon, String url) {
+        Conta.Source s = new Conta.Source();
         s.addon = addon; s.name = addon; s.url = url; s.torrent = url == null;
         return s;
     }
@@ -28,10 +28,10 @@ public class StreamJobsTest {
     }
 
     /** o que a janela de fontes vê */
-    private static final class Seen implements Stremio.SourcesCb {
+    private static final class Seen implements Conta.SourcesCb {
         final List<Integer> sizes = new ArrayList<>();
         final List<Boolean> finished = new ArrayList<>();
-        public void update(List<Stremio.Source> all, boolean fin) { sizes.add(all.size()); finished.add(fin); }
+        public void update(List<Conta.Source> all, boolean fin) { sizes.add(all.size()); finished.add(fin); }
     }
 
     @Test public void prefetchThenJoinShowsWhatAlreadyArrivedAndKeepsReceiving() {
@@ -40,7 +40,7 @@ public class StreamJobsTest {
         assertEquals(1, f.started.size());
         StreamJobs.Job job = f.started.get(0);
         job.expect(3);
-        List<Stremio.Source> a = new ArrayList<>(); a.add(src("A", "http://a/1")); a.add(src("A", "http://a/2"));
+        List<Conta.Source> a = new ArrayList<>(); a.add(src("A", "http://a/1")); a.add(src("A", "http://a/2"));
         job.answer(a);                                   // o addon A respondeu antes do toque
         Seen seen = new Seen();
         j.join("movie|tt1", f, seen);
@@ -48,7 +48,7 @@ public class StreamJobsTest {
         assertEquals("já recebe as 2 fontes que chegaram", 1, seen.sizes.size());
         assertEquals(2, (int) seen.sizes.get(0));
         assertFalse(seen.finished.get(0));
-        List<Stremio.Source> b = new ArrayList<>(); b.add(src("B", "http://b/1"));
+        List<Conta.Source> b = new ArrayList<>(); b.add(src("B", "http://b/1"));
         job.answer(b); job.answer(null);                 // B responde, C falha
         assertEquals(3, (int) seen.sizes.get(seen.sizes.size() - 1));
         assertTrue(seen.finished.get(seen.finished.size() - 1));
@@ -62,7 +62,7 @@ public class StreamJobsTest {
         assertTrue("nada chegou: nada é mostrado ainda", seen.sizes.isEmpty());
         StreamJobs.Job job = f.started.get(0);
         job.expect(1);
-        List<Stremio.Source> l = new ArrayList<>(); l.add(src("A", null)); l.add(src("A", "http://a/1"));
+        List<Conta.Source> l = new ArrayList<>(); l.add(src("A", null)); l.add(src("A", "http://a/1"));
         job.answer(l);
         assertEquals(1, seen.sizes.size());
         assertTrue(seen.finished.get(0));
@@ -70,7 +70,7 @@ public class StreamJobsTest {
 
     @Test public void finishedWithResultsIsReusedFinishedEmptyIsNot() {
         Fake f = new Fake(); StreamJobs j = new StreamJobs(f);
-        j.prefetch("movie|ok", f); f.started.get(0).expect(1); List<Stremio.Source> l = new ArrayList<>(); l.add(src("A", "http://a/1")); f.started.get(0).answer(l);
+        j.prefetch("movie|ok", f); f.started.get(0).expect(1); List<Conta.Source> l = new ArrayList<>(); l.add(src("A", "http://a/1")); f.started.get(0).answer(l);
         Seen s1 = new Seen(); j.join("movie|ok", f, s1);
         assertEquals("com fontes: reaproveita", 1, f.started.size());
         assertEquals(1, (int) s1.sizes.get(0)); assertTrue(s1.finished.get(0));
@@ -106,7 +106,7 @@ public class StreamJobsTest {
         j.prefetch("movie|tt1", f);
         StreamJobs.Job job = f.started.get(0);
         job.expect(1);
-        List<Stremio.Source> l = new ArrayList<>(); l.add(src("A", "http://a/1"));
+        List<Conta.Source> l = new ArrayList<>(); l.add(src("A", "http://a/1"));
         job.answer(l); job.answer(l);                    // resposta a mais não duplica
         assertEquals(1, job.all.size());
     }

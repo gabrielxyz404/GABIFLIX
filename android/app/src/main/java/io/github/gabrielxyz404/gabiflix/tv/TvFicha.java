@@ -77,15 +77,15 @@ final class TvFicha {
     private static final Pattern A51 = Pattern.compile("(?<![0-9.])[57][. ]1(?![0-9])|atmos|truehd|dd\\+?[ ._-]?[57][. ]1|ddp[ ._-]?[57][. ]1|e-?ac-?3", Pattern.CASE_INSENSITIVE);
 
     /** etiquetas de qualidade da ficha, na ordem "4K", "HDR", "5.1", só as que alguma das fontes já carregadas tem (nada vem escrito à mão) */
-    static List<String> badges(List<Stremio.Source> sources) { return badges(sources, k -> 0); }
+    static List<String> badges(List<Conta.Source> sources) { return badges(sources, k -> 0); }
 
     /**
      * Com a memória do leitor: "4K" só se alguma fonte é 4K de verdade; se as que dizem 4K são todas ampliadas ("UpScaled", "AI Upscale"...), "4K (ampliado)";
      * uma que o leitor já mediu como "não é 4K" não conta. O HDR dessas também não conta. {@code measured}: chave da fonte -> altura medida (0 = nunca).
      */
-    static List<String> badges(List<Stremio.Source> sources, java.util.function.ToIntFunction<String> measured) {
+    static List<String> badges(List<Conta.Source> sources, java.util.function.ToIntFunction<String> measured) {
         boolean k4 = false, k4up = false, hdr = false, a51 = false;
-        if (sources != null) for (Stremio.Source s : sources) {
+        if (sources != null) for (Conta.Source s : sources) {
             if (s == null) continue;
             String name = s.name == null ? "" : s.name, title = s.title == null ? "" : s.title;
             String all = name + " " + title;

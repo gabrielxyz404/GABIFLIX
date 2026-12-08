@@ -15,7 +15,7 @@ import java.util.List;
 /** a interpretação das fontes (janela de fontes da TV) com as formas de texto de Torrentio, TorrentsDB e Comet (dados inventados) */
 public class SourceItemTest {
     private static SourceItem p(String name, String title) {
-        Stremio.Source s = new Stremio.Source();
+        Conta.Source s = new Conta.Source();
         s.addon = "A"; s.name = name; s.title = title; s.url = "http://x/" + Math.abs((name + title).hashCode());
         return SourceItem.parse(s);
     }

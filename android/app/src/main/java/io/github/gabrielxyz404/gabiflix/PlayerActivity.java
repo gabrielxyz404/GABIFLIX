@@ -205,8 +205,6 @@ public class PlayerActivity extends Activity {
 
     private boolean matchRateOn() {
         if (!tv) return false;
-        String g = getIntent().getStringExtra("gfMatchRate");   // só nos testes: força ligado (1) ou desligado (0)
-        if (g != null) return "1".equals(g);
         return readMatchRate(this);
     }
 
@@ -951,8 +949,6 @@ public class PlayerActivity extends Activity {
         options.add("--network-caching=" + netCache);
         options.add("--audio-time-stretch");
         options.add("--sub-text-scale=90");
-        // só nos testes (diagnóstico de memória): log detalhado do libVLC (qual decodificador/saída de vídeo ele escolheu)
-        if (getIntent().getStringExtra("gfVlcV") != null) options.add("-vv");
         // só nos testes: opções extras do libVLC separadas por vírgula (por exemplo "--vout=android_display,--avcodec-threads=1"), para isolar a causa do crescimento de memória
         String gOpt = getIntent().getStringExtra("gfVlcOpt");
         if (gOpt != null) for (String o : gOpt.trim().split("[\\s,]+")) if (o.startsWith("-")) options.add(o);
@@ -989,11 +985,10 @@ public class PlayerActivity extends Activity {
     /** o Media do filme (na abertura e quando a recuperação refaz a ligação); startAtMs > 0 abre já nessa posição (pedido HTTP novo a partir dali) */
     private Media makeMedia(long startAtMs) {
         Media media = new Media(libVLC, Uri.parse(url));
-        String gHw = getIntent().getStringExtra("gfHw");   // só nos testes: "0" = só software, "force" = só hardware (MediaCodec), sem recuo
-        media.setHWDecoderEnabled(!"0".equals(gHw), "force".equals(gHw));
+        media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
-        String gFast = getIntent().getStringExtra("gfFastSeek");   // só nos testes: "1" liga o seek rápido (input-fast-seek), "0" desliga; sem o extra vale FAST_SEEK
-        if (gFast != null ? "1".equals(gFast) : FAST_SEEK) media.addOption(":input-fast-seek");
+        String gFast = getIntent().getStringExtra("gfFastSeek");   // só nos testes: "1" liga o seek rápido (input-fast-seek), "0" desliga; sem o extra fica desligado (seek exato)
+        if ("1".equals(gFast)) media.addOption(":input-fast-seek");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         return media;
     }
@@ -1134,7 +1129,7 @@ public class PlayerActivity extends Activity {
     }
 
     private boolean surfaceAllowed() {
-        if (!tv || getIntent().getStringExtra("gfTexture") != null || "0".equals(getIntent().getStringExtra("gfSurface"))) return false;   // gfSurface=0: só nos testes (o "antes")
+        if (!tv || getIntent().getStringExtra("gfTexture") != null) return false;
         try { return getSharedPreferences(SURF_PREFS, MODE_PRIVATE).getInt(SURF_FAILS, 0) < Video4k.MAX_FAILS; } catch (Throwable t) { return true; }
     }
 
@@ -2353,9 +2348,6 @@ public class PlayerActivity extends Activity {
     };
 
     // ---------- só nos testes: medição do tempo entre o toque em «avançar/recuar» e o quadro novo ----------
-    /** seek rápido do libVLC (input-fast-seek): vai para a chave mais próxima em vez de descodificar até ao tempo exato */
-    private static final boolean FAST_SEEK = false;
-
     /** saltos pedidos ao libVLC pelo utilizador (toque, tecla, barra): a sonda conta quantos cada toque gerou */
     private int userSeekCount = 0;
 
@@ -2785,11 +2777,6 @@ public class PlayerActivity extends Activity {
         }, 2500);
     }
 
-    private static boolean looksLikeVtt(byte[] data) {
-        String head = new String(data, 0, Math.min(data.length, 16), java.nio.charset.StandardCharsets.UTF_8);
-        return head.replace("\uFEFF", "").startsWith("WEBVTT");
-    }
-
     /** download com tempo-limite total (15 s) e uma nova tentativa para falhas passageiras (ver HttpFetch) */
     static byte[] httpGet(String u) throws java.io.IOException {
         return HttpFetch.get(u, 8000, 12000, 15000);
@@ -2892,13 +2879,6 @@ public class PlayerActivity extends Activity {
         @Override public int audioTrackId() {
             if (player == null) return -1;
             try {
-                // só nos testes: usa a N-ésima faixa de áudio da lista (para provar a captura da dublagem sem mexer no que toca)
-                String idx = getIntent().getStringExtra("gfAudioTrackIdx");
-                if (idx != null) {
-                    int n = 0, want = Integer.parseInt(idx);
-                    MediaPlayer.TrackDescription[] t = player.getAudioTracks();
-                    if (t != null) for (MediaPlayer.TrackDescription d : t) if (d.id != -1 && n++ == want) return d.id;
-                }
                 return player.getAudioTrack();
             } catch (Throwable e) { return -1; }
         }
@@ -3867,8 +3847,6 @@ public class PlayerActivity extends Activity {
     // ---------- legendas acima dos botões ----------
     // Com os controles à mostra a legenda sobe para ficar acima da linha do tempo; ao esconder, volta ao lugar. Só mexe na posição
     // da vista das LEGENDAS (a segunda SurfaceView do VLC): a vista do vídeo, a superfície e a escala não são tocadas.
-    private static final boolean RAISE_SUBS = true;
-
     private String lastViewsLog = "";
 
     private View subsView() {
@@ -3885,7 +3863,6 @@ public class PlayerActivity extends Activity {
     }
 
     private void raiseSubs(boolean up) {
-        if (!RAISE_SUBS) return;
         try {
             View sv = subsView();
             if (sv == null && subOverlay == null) return;

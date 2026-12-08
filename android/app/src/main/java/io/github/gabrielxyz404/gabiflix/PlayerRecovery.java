@@ -57,9 +57,6 @@ final class PlayerRecovery {
         if (timeMs >= 0) lastTimeMs = timeMs;
     }
 
-    /** segundos sem andar (0 se ainda não começou) */
-    double stalledSeconds(double now) { return lastTimeMs < 0 ? 0 : Math.max(0, now - progressAt); }
-
     /** chamado a cada ~0,5 s. started: já tocou algum quadro/áudio; userPaused: pausado de propósito (pessoa ou app em segundo plano). */
     Action observe(double now, long timeMs, long lengthMs, State state, boolean started, boolean userPaused) {
         if (gaveUp) return Action.NONE;

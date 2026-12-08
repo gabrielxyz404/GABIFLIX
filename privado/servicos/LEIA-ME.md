@@ -4,7 +4,7 @@ Logótipos de marcas registadas. Só para a versão privada. Na versão pública
 
 **Como se retira:** apagar a pasta `privado/servicos/`. O código lê tudo de `mapa.json` (id do serviço → ficheiro); sem a pasta, ou sem um dos ficheiros, volta às letras/nomes de antes. Não há mais nada a mudar.
 
-- Web (telemóvel e Mac): `ui/js/logos.js` lê `mapa.json` uma vez e usa o campo `web` (SVG ou PNG).
+- Web (telemóvel e Mac): `ui/js/logos.js` lê `mapa.json` uma vez e usa o campo `web` (SVG ou PNG, em `web/`; essa pasta fica fora do APK).
 - TV nativa: `android/app/build.gradle` junta esta pasta aos *assets* do APK; `ServiceLogos.java` lê `servicos/mapa.json` e usa o campo `tv` (PNG recortado, lado maior 320 px). Sem a pasta, o APK compila na mesma e a TV mostra os nomes.
 - O logótipo do **CineTime** é nosso e fica fora desta pasta: `ui/img/cinetime.svg` e `android/app/src/main/res/drawable-xhdpi/logo_cinetime.png`.
 
@@ -12,14 +12,14 @@ Logótipos de marcas registadas. Só para a versão privada. Na versão pública
 
 | id | ficheiros | origem |
 |---|---|---|
-| netflix | `netflix.png`, `tv/netflix.png` | **ficheiro fornecido pelo utilizador** (JPG 700×300, wordmark «NETFLIX» vermelho em fundo preto, 08/12/2026), não é de uma fonte pública. Original em `originais/netflix-utilizador.jpg` |
-| hbo | `hbo.png`, `tv/hbo.png` | **ficheiro fornecido pelo utilizador** (JPG 1000×667, «HBO max» branco em fundo degradê roxo, 08/12/2026), não é de uma fonte pública. Original em `originais/hbo-utilizador.jpg` |
-| appletv | `appletv.svg`, `tv/appletv.png` | simple-icons, `icons/appletv.svg`; fonte indicada: https://en.wikipedia.org/wiki/File:Apple_TV_(logo).svg |
-| paramount | `paramount.png`, `tv/paramount.png` | **ficheiro fornecido pelo utilizador** (PNG 1280×797 com transparência, montanha + «Paramount+», 08/12/2026), não é de uma fonte pública. Original em `originais/paramount-utilizador.png` |
-| disney | `disney.svg`, `tv/disney.png` | dashboard-icons (homarr-labs, commit `a3b1928`), `svg/disney-plus.svg`. Coleção da comunidade: **não confirmado como ficheiro oficial** |
-| prime | `prime.svg`, `tv/prime.png` | dashboard-icons, `svg/prime-video.svg`. Idem: **não confirmado como oficial** |
-| globoplay | `globoplay.png`, `tv/globoplay.png` | **ficheiro fornecido pelo utilizador** (PNG 256×256, 07/12/2026), não é de uma fonte pública. Falta confirmar se é o oficial |
-| clarovideo | `clarovideo.png`, `tv/clarovideo.png` | **ficheiro fornecido pelo utilizador** (PNG 512×512, 07/12/2026), não é de uma fonte pública. Falta confirmar se é o oficial |
+| netflix | `web/netflix.png`, `tv/netflix.png` | **ficheiro fornecido pelo utilizador** (JPG 700×300, wordmark «NETFLIX» vermelho em fundo preto, 08/12/2026), não é de uma fonte pública. Original em `originais/netflix-utilizador.jpg` |
+| hbo | `web/hbo.png`, `tv/hbo.png` | **ficheiro fornecido pelo utilizador** (JPG 1000×667, «HBO max» branco em fundo degradê roxo, 08/12/2026), não é de uma fonte pública. Original em `originais/hbo-utilizador.jpg` |
+| appletv | `web/appletv.svg`, `tv/appletv.png` | simple-icons, `icons/appletv.svg`; fonte indicada: https://en.wikipedia.org/wiki/File:Apple_TV_(logo).svg |
+| paramount | `web/paramount.png`, `tv/paramount.png` | **ficheiro fornecido pelo utilizador** (PNG 1280×797 com transparência, montanha + «Paramount+», 08/12/2026), não é de uma fonte pública. Original em `originais/paramount-utilizador.png` |
+| disney | `web/disney.svg`, `tv/disney.png` | dashboard-icons (homarr-labs, commit `a3b1928`), `svg/disney-plus.svg`. Coleção da comunidade: **não confirmado como ficheiro oficial** |
+| prime | `web/prime.svg`, `tv/prime.png` | dashboard-icons, `svg/prime-video.svg`. Idem: **não confirmado como oficial** |
+| globoplay | `web/globoplay.png`, `tv/globoplay.png` | **ficheiro fornecido pelo utilizador** (PNG 256×256, 07/12/2026), não é de uma fonte pública. Falta confirmar se é o oficial |
+| clarovideo | `web/clarovideo.png`, `tv/clarovideo.png` | **ficheiro fornecido pelo utilizador** (PNG 512×512, 07/12/2026), não é de uma fonte pública. Falta confirmar se é o oficial |
 
 Os ficheiros originais, sem alterações, de simple-icons e dashboard-icons (Apple TV, Disney+, Prime Video) e os ficheiros do utilizador (Netflix, HBO Max, Paramount+, Globoplay e Claro video onde aplicável) estão em `originais/`. Esta pasta não entra no APK.
 
@@ -35,6 +35,6 @@ Os ficheiros originais, sem alterações, de simple-icons e dashboard-icons (App
 
 ## Para substituir qualquer um
 Basta pôr outros ficheiros com **os mesmos nomes** (podem ser SVG: nesse caso mudar `web` em `mapa.json` para `.svg`):
-- `privado/servicos/globoplay.png` e `privado/servicos/tv/globoplay.png`
-- `privado/servicos/clarovideo.png` e `privado/servicos/tv/clarovideo.png`
+- `privado/servicos/web/globoplay.png` e `privado/servicos/tv/globoplay.png`
+- `privado/servicos/web/clarovideo.png` e `privado/servicos/tv/clarovideo.png`
 Fundo transparente, texto claro ou colorido (a app é escura). Recortar rente ao desenho.

@@ -368,6 +368,4 @@ final class SubTestEngine {
         publish();
         return true;
     }
-
-    static List<Row> rowsOf(State s) { return s.rows; }
 }
