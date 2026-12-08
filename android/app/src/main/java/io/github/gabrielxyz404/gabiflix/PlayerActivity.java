@@ -1171,7 +1171,7 @@ public class PlayerActivity extends Activity {
         try {
             ViewGroup parent = (ViewGroup) videoLayout.getParent();
             int idx = parent.indexOfChild(videoLayout);
-            if (toSurface) { try { player.stop(); } catch (Throwable ignored) {} }   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
+            { try { player.stop(); } catch (Throwable ignored) {} }   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
             player.detachViews();
             parent.removeView(videoLayout);
             VLCVideoLayout nl = new VLCVideoLayout(this);
@@ -1186,14 +1186,14 @@ public class PlayerActivity extends Activity {
             if (scaleIndex != 0) ui.post(this::applyScale);
             ui.postDelayed(this::refreshFrameNow, 2500);
             glog("vista: " + (toSurface ? "SurfaceView" : "TextureView") + " ligada (" + why + ") no ponto " + at + " ms");
-            if (toSurface) {   // o libVLC não refaz a saída de vídeo de um filme a tocar numa SurfaceView nova (só a TextureView): reabre o filme no mesmo ponto, já com a SurfaceView, como na abertura
+            {   // o libVLC não refaz a saída de vídeo de um filme a tocar numa SurfaceView nova (só a TextureView): reabre o filme no mesmo ponto, já com a SurfaceView, como na abertura
                 final long reopenAt = Math.max(0, at);
                 ui.postDelayed(() -> {   // dá tempo à SurfaceView nova para ter a sua superfície
                     try {
-                        if (player == null || destroyed || isFinishing() || !surfaceMode) return;
+                        if (player == null || destroyed || isFinishing() || surfaceMode != toSurface) return;
                         Media m2 = makeMedia(reopenAt);
                         player.setMedia(m2); m2.release(); player.play();
-                        glog("vista: filme reaberto no ponto " + reopenAt + " ms para a SurfaceView desenhar");
+                        glog("vista: filme reaberto no ponto " + reopenAt + " ms (" + (toSurface ? "SurfaceView" : "TextureView") + ")");
                     } catch (Throwable t) { glog("vista: não reabriu: " + t); }
                 }, 500);
             }
@@ -1272,10 +1272,7 @@ public class PlayerActivity extends Activity {
             try { android.content.SharedPreferences sp = getSharedPreferences(SURF_PREFS, MODE_PRIVATE); sp.edit().putInt(SURF_FAILS, sp.getInt(SURF_FAILS, 0) + 1).apply(); } catch (Throwable ignored) {}
         }
         swapVideoView(false, "recuo");
-        final long back = at;
-        ui.postDelayed(() -> {   // o mesmo ponto: o seek obriga a saída de vídeo nova a desenhar logo
-            try { if (player != null && !destroyed && back > 0) { player.setTime(back); glog("vista: filme no ponto " + back + " ms (era onde estava quando recuou)"); } } catch (Throwable ignored) {}
-        }, 600);
+
     }
 
     /** a imagem real e a vista, uma linha para o comando (botão ≡ na TV) e para o registo */
