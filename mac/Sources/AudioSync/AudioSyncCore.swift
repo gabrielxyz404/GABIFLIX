@@ -68,6 +68,10 @@ final class AudioSyncCore {
         var near: AudioSyncSession.NearStats?
         /** erro estimado da correção final (ms) e se foi preciso confirmá-la (ver AudioDecision) */
         var estErrMs = 0.0
+        /** v4/B2: o ficheiro é um vídeo de aviso (muito mais curto do que o título): a FONTE não serve (não é falha de captura); quem chama passa à fonte seguinte */
+        var unavailable = false
+        /** v4/T1-T2: este resultado já tinha sido entregue antes (early) e a auditoria o confirmou (auditSame) ou o reviu */
+        var earlyDelivered = false, auditSame = false
     }
 
     /** a melhor outra legenda confirmada pelas janelas já capturadas */
@@ -82,12 +86,19 @@ final class AudioSyncCore {
     // ---- janelas já capturadas e passadas pelo VAD (não dependem da legenda): servem a todas as legendas candidatas e às tentativas seguintes
     private var wcache: [AudioWindow] = []
     private var wcacheKey = ""
+    /** v4/B2: a duração esperada do título (a que quem chama deu) e se uma captura provou que o ficheiro é um vídeo de aviso (sem bytes lidos no Mac, só a duração do leitor decide: ver PlayerFlow.checkNotice) */
+    private var expectedMs = 0
+    private var noticeSeen = false
+    private var noticeMs = 0
     private let wcacheLock = NSLock()
 
     /** o áudio é o mesmo enquanto o filme for o mesmo */
     func cacheKey(_ url: URL, _ durMs: Int) {
         let k = url.absoluteString + "|" + String(durMs)
         wcacheLock.lock(); defer { wcacheLock.unlock() }
+        expectedMs = durMs
+        noticeSeen = false
+        noticeMs = 0
         if k != wcacheKey { wcache = []; wcacheKey = k }
     }
 
@@ -583,7 +594,13 @@ final class AudioSyncCore {
         // se ainda ficar abaixo do mínimo útil, tenta a janela inteira com a configuração alternativa (ver AudioCaptureFill)
         let f = AudioCaptureFill.fill(startMs, lenMs, { s, l, cfg in
             self.capturePart(cp, url, s, l, o, deadline, cfg)
-        }, AudioSyncCore.minPartial, 3, { cp.isCancelled || (deadline.map { AudioSyncCore.nowMs() >= $0 } ?? false) })
+        }, AudioSyncCore.minPartial, 3, { cp.isCancelled || (deadline.map { AudioSyncCore.nowMs() >= $0 } ?? false) }, expectedMs: expectedMs)
+        if f.notice {
+            wcacheLock.lock(); noticeSeen = true; noticeMs = f.noticeMs; wcacheLock.unlock()
+            lastCapFail = f.fail
+            log("janela de \(startMs / 1000) s: \(f.fail) [\(f.trail)]: a fonte não serve (não é falha de captura), sem mais tentativas")
+            return nil
+        }
         if f.parts > 1 || f.pcm == nil { log("janela de \(startMs / 1000) s: \(f.parts) \(f.parts == 1 ? "captura" : "capturas") [\(f.trail)]" + (f.pcm == nil ? " -> não serviu: \(f.fail)" : f.complete ? " -> completa" : " -> cortada (serve)")) }
         guard let pcm = f.pcm else {
             if f.fail != "cancelado" && !cp.isCancelled { lastCapFail = f.fail.hasPrefix("o áudio veio curto") ? f.fail + " [" + f.trail + "]" : f.fail }
@@ -627,7 +644,9 @@ final class AudioSyncCore {
      * nowMs: posição do vídeo agora; currentDelay: atraso aplicado agora (a decisão de mexer compara com ele);
      * maxBytes: pula (.skipped) se a leitura estimada das 3 janelas passar disto; noLimit = botão do usuário (nunca pula)
      */
-    func run(tok: Int = -1, url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = []) -> Outcome {
+    /** earlyHook (v4/T1-T2; nil = como no v3: um só resultado, no fim): recebe, logo que a etapa 1 decide (já certa, ou correção pequena), o resultado a mostrar já; a janela tardia e a 3.ª janela
+     correm depois como auditoria e a Outcome devolvida é a final (earlyDelivered; auditSame = a auditoria confirmou o que já se mostrou) */
+    func run(tok: Int = -1, url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = [], earlyHook: ((Outcome) -> Void)? = nil) -> Outcome {
         runLock.lock()
         defer { runLock.unlock() }
         setBusy(true)
@@ -655,7 +674,24 @@ final class AudioSyncCore {
             o.msg = "Ficheiro muito pesado para analisar sozinho (≈ \(AudioSyncCore.mb(o.st.estBytes)) a ler). Usa Sincronizar automaticamente para analisar."
             return o
         }
-        let P = AudioAligner.Params()
+        var P0 = AudioAligner.Params()
+        P0.posMs = nowMs   // v4/A3: os trechos já vistos (atrás da posição) não exigem prova
+        let P = P0
+        var earlyDec: AudioDecision? = nil
+        var ec: AudioSyncSession.Early? = nil
+        if earlyHook != nil { ec = { er, n, two in
+            guard let d = AudioDecision.early(er, nowMs, currentDelay, P, two: two) else { return }   // nada seguro para mostrar já: espera pelo resultado final
+            earlyDec = d
+            let eo = Outcome()
+            AudioSyncCore.applyDecision(eo, d)
+            eo.result = er
+            eo.estErrMs = d.estErrMs
+            eo.earlyDelivered = true
+            eo.st.windows = n
+            eo.note = "[cedo, com \(n) janelas" + (two ? ", já certa" : "") + "] " + d.note
+            self.log("resultado cedo (\(n) janelas): \(d.note) (a auditoria corre a seguir)")
+            earlyHook?(eo)
+        } }
         // PRAZO: a análise inteira acaba (com resposta) em budgetMs, qualquer que seja a rede. Antes eram ~9 janelas de 90 s espalhadas pelo filme
         // (≈ 12 min de áudio, cada uma com busca longe do começo): numa rede lenta (torrent, link direto com redirecionamentos) passava dos 300 s sempre.
         // Agora: mede a rede, escolhe o tamanho das janelas, ouve 3 janelas à frente da posição atual e só vai mais longe se o alinhador não aceitar.
@@ -729,14 +765,18 @@ final class AudioSyncCore {
                     sl.sem.signal()
                 }
             }
-        }, used: &used, stats: &stats)
+        }, early: ec, used: &used, stats: &stats)
         o.st.planned = stats.planned
         o.st.solves = stats.solves
         log("janelas usadas: \(used.map { "\($0.startMs / 1000)s" }.joined(separator: ",")) | etapa 1 aceita=\(stats.stage1Accepted) | sem tempo=\(o.st.outOfTime) | falhas=\(stats.failed)")
         guard let r = res else {
             if cap.isCancelled { o.kind = .cancelled; o.note = "cancelado"; return o }
             o.kind = .error
-            if o.st.outOfTime {
+            if noticeSeen {
+                o.unavailable = true
+                o.note = AudioSourceNotice.message(noticeMs)
+                o.msg = "Esta fonte é um vídeo de aviso, não o filme. Tenta outra fonte."
+            } else if o.st.outOfTime {
                 o.note = "sem tempo: só \(used.count) janela(s) em \(budgetMs / 1000) s (rede lenta)"
                 o.msg = "A rede está lenta: não deu para ouvir o filme a tempo. Tenta de novo mais tarde ou ajusta à mão."
             } else {
@@ -762,6 +802,11 @@ final class AudioSyncCore {
         }, { self.cap.isCancelled || AudioSyncCore.nowMs() >= deadline + o.st.pausedMs + 60_000 })
         o.flow = nf
         o.windows = cachedWindows()
+        if let ed = earlyDec {
+            o.earlyDelivered = true
+            o.auditSame = nf.altId < 0 && AudioDecision.same(ed, nf.dec)
+            log("auditoria: " + (o.auditSame ? "confirma o resultado que já se mostrou" : "REVÊ o resultado que já se mostrou"))
+        }
         AudioSyncCore.applyDecision(o, nf.altId >= 0 ? nf.activeDec : nf.dec)
         o.estErrMs = nf.dec.estErrMs
         if nf.altId >= 0 {

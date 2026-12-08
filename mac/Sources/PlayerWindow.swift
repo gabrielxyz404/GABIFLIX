@@ -895,9 +895,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
+    /// v4/B2: o ficheiro que tocava era um vídeo de aviso (mais curto do que o título): a mensagem do fim di-lo
+    private var noticeShown = false
+
     private func showFatal() {
         spinner.isHidden = true
-        message.stringValue = startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte."
+        message.stringValue = noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nVolte e escolha outra fonte." : startedPlaying ? "A ligação ao vídeo perdeu-se.\nVolte e escolha outra fonte."
                                              : "Não foi possível reproduzir este vídeo.\nVolte e escolha outra fonte."
         message.isHidden = false
         showControls()
@@ -1066,6 +1069,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func endNow() {
+        if flow.noticePending { log("fim do vídeo curto: à espera do veredito do ficheiro de aviso"); return }
         // série com próximo episódio: passa para ele em vez de fechar
         if flow.shouldAdvanceAtEnd(), !advancing, let req = flow.request() { ended = true; lastTime = lastLength; flowAdvance(req); return }
         ended = true
@@ -3496,6 +3500,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         // o genérico final (também nos filmes): fechar a meio dele conta como acabado no Continuar a ver
         if Date().timeIntervalSince(creditsChAt) > 4 { creditsCh = ch ?? chapterInfo(); creditsChAt = Date() }
         flow.noteCredits(time: t, length: len, chapterNames: creditsCh?.0, chapterStarts: creditsCh?.1, lastCue: cue)
+        flow.checkNotice(length: len) { [weak self] in
+            guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
+            self.noticeShown = true
+            self.flowGiveUp(posMs: self.savedOpenPosition()) { [weak self] in self?.showFatal() }
+        }
         switch flow.tick(time: t, length: len, paused: userPaused, chapterNames: ch?.0, chapterStarts: ch?.1, lastCue: cue) {
         case .show: showNextCard()
         case .hide: hideNextCard(); log("próximo episódio: o cartão saiu (voltou antes dos créditos)")

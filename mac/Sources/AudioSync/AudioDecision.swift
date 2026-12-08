@@ -45,7 +45,8 @@ struct AudioDecision {
             o.pieces = sg
             o.scale = sg[0].scale
             o.offsetMs = sg[0].offsetMs
-            o.note += " por partes: aplico \(sg.count) trechos (janelas fortes por trecho " + r.pieceStrong.map { String($0) }.joined(separator: "/") + ", corte incerto em \(r.pieceSpanMs / 1000) s) " + segString(sg)
+            o.note += " por partes: aplico \(sg.count) trechos (janelas fortes por trecho " + r.pieceStrong.map { String($0) }.joined(separator: "/") + ", corte incerto em \(r.pieceSpanMs / 1000) s)"
+                + (r.behindDropped > 0 ? " [\(r.behindDropped) atrás da posição sem prova]" : "") + " " + segString(sg)
             return o
         }
         if !r.accepted {
@@ -69,6 +70,25 @@ struct AudioDecision {
         o.estErrMs = r.winMaxDev
         if o.kind == .fix { markSuspect(&o, r, P) }
         return o
+    }
+
+    /**
+     * v4/T1-T2: a decisão que já se pode mostrar com o resultado da etapa 1 (a verificação tardia corre depois, como auditoria). nil = esperar pelo resultado final (recusada, suspeita,
+     * por partes, ou, com 2 janelas, qualquer coisa que não seja "já certa").
+     */
+    static func early(_ r: AudioResult, _ nowMs: Int, _ currentDelay: Int, _ P: AudioAligner.Params, two: Bool) -> AudioDecision? {
+        let d = of(r, nowMs, currentDelay, P)
+        if d.kind == .refused || d.suspect || d.pieces != nil { return nil }
+        if two && d.kind != .ok { return nil }
+        return d
+    }
+
+    /** a auditoria confirma a decisão que já tinha sido mostrada? (mesmo tipo e, se corrige, o mesmo atraso a menos de 150 ms: nada se volta a mexer por uma diferença que não se vê) */
+    static func same(_ a: AudioDecision?, _ b: AudioDecision?) -> Bool {
+        guard let a = a, let b = b, a.kind == b.kind, a.suspect == b.suspect else { return false }
+        if a.pieces != nil || b.pieces != nil { return false }
+        if a.kind == .ok { return true }
+        return abs(a.targetDelay - b.targetDelay) < 150 && abs(a.scale - b.scale) < 1e-9
     }
 
     /**

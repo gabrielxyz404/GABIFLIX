@@ -635,7 +635,8 @@ final class AudioSyncAuto {
             }
             let o: AudioSyncCore.Outcome
             if more && activeId >= 0 { o = self.core.runMore(tok: tok, url: url, durMs: dur, nowMs: pos, currentDelay: d0, all: all, activeId: activeId, budgetMs: bud) }
-            else { o = self.core.run(tok: tok, url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others) }
+            else { o = self.core.run(tok: tok, url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others,
+                                     earlyHook: { eo in DispatchQueue.main.async { self.finishEarly(tok, k, d0, eo) } }) }
             DispatchQueue.main.async { self.finishRun(tok, k, d0, o) }
         }
     }
@@ -773,15 +774,52 @@ final class AudioSyncAuto {
         }
     }
 
-    private func finishRun(_ tok: Int, _ k: String, _ d0: Int, _ o: AudioSyncCore.Outcome) {
+    private func unmark(_ k: String) { UserDefaults.standard.removeObject(forKey: AudioSyncAuto.prefs + k) }
+
+    // ---- v4/T1-T2: o resultado cedo (a decisão da etapa 1) aplica-se logo; a auditoria que vem a seguir só o confirma (nada a fazer) ou o revê (corrige, sem piscar a legenda)
+    private var earlyTok = -1, earlyD0 = 0, earlyDelayAfter = 0
+    private var earlyKind = AudioSyncCore.Kind.error
+    private var earlyApplied = false
+
+    private func finishEarly(_ tok: Int, _ k: String, _ d0: Int, _ eo: AudioSyncCore.Outcome) {
+        if stopped || tok != token.value || tok != runTok { log("resultado cedo descartado (outra execução/legenda/tela)"); return }
+        guard let s = subs[k] else { return }
+        if let kk = key, k != kk { return }
+        if h.delayMs() != d0 { log("resultado cedo: o usuário mexeu no atraso durante a análise: descartado"); return }
+        log("resultado cedo: " + eo.note + " | origem=audio")
+        earlyTok = tok; earlyD0 = d0; earlyKind = eo.kind
+        applyOutcome(k, s, nil, d0, eo, false)
+        earlyDelayAfter = h.delayMs()
+        earlyApplied = true
+    }
+
+    private func finishRun(_ tok: Int, _ k: String, _ d0In: Int, _ o: AudioSyncCore.Outcome) {
+        var d0 = d0In
         // BUG achado no teste do botão Sincronizar: o botão cancela a análise automática em andamento (token + 1); o resultado atrasado dela caía aqui
         // e saía SEM soltar "running": o ciclo ficava parado para sempre, e a adoção do resultado do botão (escala/follow) nunca acontecia
         if tok == runTok { running = false; runTok = -1; live.value = nil }
         if stopped || tok != token.value { log("resultado descartado (outra execução/legenda/tela): " + o.note); return }
         log("resultado: " + o.note + (o.cuts ? " [aviso: a legenda parece ter cortes]" : "") + " | " + o.st.summary())
         log(healthLine())
-        guard let s = subs[k] else { return }
-        if let kk = key, k != kk { return }
+        guard let s = subs[k] else { earlyApplied = false; return }
+        if let kk = key, k != kk { earlyApplied = false; return }
+        if earlyApplied && earlyTok == tok {
+            earlyApplied = false
+            let usable = o.kind == .fix || o.kind == .ok || o.kind == .refused
+            if o.auditSame || !usable {
+                log("auditoria: o resultado que já se mostrou fica" + (o.auditSame ? " (confirmado)" : " (a auditoria não deu veredito: " + o.note + ")"))
+                if !o.auditSame { unmark(k) }   // sem veredito da auditoria a marca (que evita reanalisar) não se guarda: da próxima vez volta a conferir
+                return
+            }
+            if h.delayMs() != earlyDelayAfter { log("auditoria: o usuário mexeu no atraso depois do resultado cedo: não reviso"); return }
+            // a auditoria discorda: o que já se mostrou é revisto pelo caminho de sempre. Se o novo resultado não corrige (recusa / já certa) desfaz-se a correção antiga primeiro
+            if earlyKind == .fix && o.kind != .fix {
+                writeDelay(earlyD0, true)   // com persistência: a correção que se desfaz também tinha sido guardada
+                s.mScale = 1.0; s.mOffset = Double(earlyD0); s.lastWritten = earlyD0
+            }
+            d0 = h.delayMs()
+            log("auditoria: revejo o resultado que já se mostrou (atraso agora \(d0) ms)")
+        }
         if h.delayMs() != d0 { s.st = .off; log("o usuário mexeu no atraso durante a análise: descartado"); sendReport(o, s, d0, "descartado: o usuário mexeu no atraso durante a análise"); return }
         applyOutcome(k, s, nil, d0, o, false)
     }

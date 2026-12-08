@@ -200,7 +200,7 @@ final class AudioSyncSession {
      * Plano B igual ao de analyze (motor de antes sobre as 3 primeiras janelas).
      */
     static func analyzeNear(_ cues: [AudioCue], _ durMs: Int, _ lenMs: Int, _ posMs: Int, _ gapMs: Int, _ src: Source, _ P: AudioAligner.Params,
-                            stop: () -> Bool, prefetch: ([[Int]]) -> Void = { _ in }, used: inout [AudioWindow], stats: inout NearStats) -> AudioResult? {
+                            stop: () -> Bool, prefetch: ([[Int]]) -> Void = { _ in }, early: Early? = nil, used: inout [AudioWindow], stats: inout NearStats) -> AudioResult? {
         let near = planNear(cues, durMs, 3, lenMs, posMs, gapMs)
         prefetch(near)
         let ses = AudioSyncSession(cues: cues, mediaDurationMs: durMs, params: P)
@@ -211,11 +211,33 @@ final class AudioSyncSession {
             guard let w = src(p[0], p[1], all.count, near.count) else { stats.failed += 1; break }
             ses.addWindow(w)
             all.append(w)
+            if let e = early, P.early2Ok, all.count == 2, stats.earlyWins == 0 {
+                // v4/T2: o resolvedor corre numa sessão à parte (o estado da sessão principal, e por isso o resultado final, ficam como no v3)
+                let two = AudioSyncSession(cues: cues, mediaDurationMs: durMs, params: P)
+                two.addWindow(all[0])
+                two.addWindow(all[1])
+                let r2 = two.solve()
+                stats.solves += 1
+                if earlyTwo(r2, P) {
+                    r2.windows = 2
+                    stats.earlyWins = 2; stats.earlyTwo = true
+                    e(r2, 2, true)
+                }
+            }
         }
         if all.count < 2 { used = all; return nil }
         var r = ses.solve()
         stats.solves += 1
         stats.stage1Accepted = r.accepted && (r.driftMore ?? []).isEmpty
+        // v4/T1: a decisão está tomada; a verificação tardia que se segue passa a ser auditoria (só vale a pena avisar se ela vai mesmo correr)
+        if let e = early, P.earlyReturn, stats.earlyWins == 0, stats.stage1Accepted, P.tailCheck, !stats.stoppedEarly, stats.failed == 0, earlyThree(r, P) {
+            var late = false
+            for w in all where Double(w.startMs) >= P.lateFrac * Double(durMs) { late = true }
+            if !late {
+                stats.earlyWins = all.count
+                e(r, all.count, false)
+            }
+        }
         // verificação tardia (v3): as 3 janelas de perto só vêem os primeiros minutos; uma legenda de OUTRO CORTE que é certa no início e errada depois passava como "certa". Com a etapa 1
         // aceite e nenhuma janela tardia, ouve UMA janela mais tarde no filme: só se for FORTE e CONTRADISSER o modelo (desvio > confirmTolMs) é que entra na sessão e a análise
         // continua como se a etapa 1 não tivesse aceite (janelas longe, depois os troços). Confirmada, incerta ou sem captura: o resultado fica como estava (nunca se recusa por isto).
@@ -318,6 +340,28 @@ final class AudioSyncSession {
         var tailContradicts = false
         var stoppedEarly = false
         var stage1Accepted = false
+        /** v4: com quantas janelas o resultado "early" saiu (0 = não saiu) e se foi a de 2 janelas (T2) */
+        var earlyWins = 0
+        var earlyTwo = false
+    }
+
+    /** v4/T1-T2: o resultado da etapa 1 já está tomado e é seguro de mostrar (ver earlyThree/earlyTwo); chamado a meio da análise: o resto (janela tardia, 3.ª janela) corre depois como AUDITORIA e o resultado final é exatamente o do v3 */
+    typealias Early = (_ r: AudioResult, _ windows: Int, _ two: Bool) -> Void
+
+    /** v4/T1: o resultado de 3 janelas é "já certa" ou uma correção pequena, sem sinais de cortes nem de deriva, e não é suspeito */
+    static func earlyThree(_ r: AudioResult, _ P: AudioAligner.Params) -> Bool {
+        return r.accepted && (r.driftMore ?? []).isEmpty && !r.cutsWarning && !r.driftSuspect && !r.driftScale && !r.planB
+            && abs(r.scale - 1.0) < 1e-9 && (r.segments?.count ?? 0) <= 1
+            && abs(r.rawOffsetMs) < P.bigShiftMs && r.winMaxDev <= P.suspectErrMs
+    }
+
+    /** v4/T2: com 2 janelas, "já certa" só se as 2 são FORTES, concordam entre si e com o modelo a early2AgreeMs, e o deslocamento é ~0 */
+    static func earlyTwo(_ r: AudioResult, _ P: AudioAligner.Params) -> Bool {
+        if !earlyThree(r, P) { return false }
+        if r.winsValid < 2 || r.winsAgree < r.winsValid || r.winMaxDev > P.early2AgreeMs || abs(r.rawOffsetMs) > P.early2OffsetMs { return false }
+        var strong = 0
+        for b in r.winStrong where b { strong += 1 }
+        return strong >= 2
     }
 
     /** de onde vem o áudio de cada janela: o app captura (VLCKit) e passa o VAD; os testes leem de um arquivo. nil = falhou/cancelado */

@@ -30,6 +30,10 @@ enum AudioCaptureFill {
         var trail = ""
         var fail = ""
         var usedAlt = false
+        /** v4/B2: o ficheiro é um vídeo de aviso (muito mais curto do que o título): a fonte não serve, não é falha de captura; nada mais se pede */
+        var notice = false
+        /** o áudio que o ficheiro de aviso trouxe (ms) */
+        var noticeMs = 0
     }
 
     private static func abnormalEnd(_ end: String) -> Bool {
@@ -44,7 +48,7 @@ enum AudioCaptureFill {
      - minFrac: fração mínima do pedido que ainda serve (a janela cortada com isto ou mais é válida, mais curta)
      - maxParts: no máximo tantas capturas para o mesmo pedido (a 1.ª e as continuações); a tentativa com a configuração alternativa vem a mais
      */
-    static func fill(_ startMs: Int, _ lenMs: Int, _ cap: Cap, _ minFrac: Double, _ maxParts: Int, _ stop: Stop?) -> Fill {
+    static func fill(_ startMs: Int, _ lenMs: Int, _ cap: Cap, _ minFrac: Double, _ maxParts: Int, _ stop: Stop?, expectedMs: Int = 0) -> Fill {
         var f = Fill()
         let want = 16 * lenMs
         var acc: [Int16] = []
@@ -68,6 +72,13 @@ enum AudioCaptureFill {
                 failedParts += 1
                 if !abnormalEnd(p.end) || again || p.wallS >= 20 { break }
                 continue
+            }
+            if expectedMs > 0 && AudioSourceNotice.byCapture(p.end, (acc.count + p.pcm.count) / 16, lenMs, p.bytes, expectedMs) {
+                f.notice = true
+                f.noticeMs = (acc.count + p.pcm.count) / 16
+                f.fail = AudioSourceNotice.message(f.noticeMs)
+                f.pcm = nil
+                return f
             }
             let take = min(p.pcm.count, 16 * rem + 16 * 150)   // o excesso (> 150 ms) já foi cortado por quem captura; aqui só não passa do pedido
             acc.append(contentsOf: p.pcm[0..<take])

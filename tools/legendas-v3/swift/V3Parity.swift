@@ -128,6 +128,9 @@ private struct V3Ctx {
     var others: [V3Sub] = []
     var wf: V3WinFn? = nil
     var truth: [AudioCue] = []
+    /** v4: a posição de quem vê (ms) e se só contam as falas a partir dela */
+    var pos = 60_000
+    var aheadOnly = false
 }
 
 private func v3Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
@@ -157,15 +160,34 @@ private func v3Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
     }
 }
 
+/** os cenários do fluxo v4 (iguais aos de scenarios4 do Java) */
+private func v4Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
+    let d = Double(v3Dur)
+    switch key {
+    case "01": c.active = v3Make(c.truth, 1, 0)
+    case "02": c.active = v3Make(c.truth, 1, Double((s % 2 == 0 ? 1 : -1) * 3000))
+    case "15":
+        c.active = v3Cuts(c.truth, [Int(d * 0.30), Int(d * 0.65)], [-12_000, 9_000]); c.pos = Int(d * 0.55) / 10 * 10; c.aheadOnly = true
+    case "16":
+        c.active = v3Cuts(c.truth, [Int(d * 0.06), Int(d * 0.62)], [-20_000, 14_000]); c.pos = Int(d * 0.55) / 10 * 10; c.aheadOnly = true
+    case "17":
+        c.active = v3Cuts(c.truth, [Int(d * 0.06)], [-20_000]); c.pos = Int(d * 0.55) / 10 * 10; c.aheadOnly = true
+    case "18":
+        c.active = v3Cuts(c.truth, [Int(d * 0.15), Int(d * 0.70)], [-22_000, 16_000]); c.pos = Int(d * 0.62) / 10 * 10; c.aheadOnly = true
+    default: v3Scenario(key, s, &c)   // 06-10
+    }
+}
+
 private func v3Kind(_ d: AudioDecision) -> Int { return d.kind == .fix ? 0 : d.kind == .ok ? 1 : 2 }
 
 /** como V3Bench.finish: classifica contra a verdade (devolve a classe e a fração certa) */
-private func v3Finish(_ used: V3Sub, _ d: AudioDecision, _ truth: [AudioCue]) -> (String, Double) {
+private func v3Finish(_ used: V3Sub, _ d: AudioDecision, _ truth: [AudioCue], _ from: Int = 0) -> (String, Double) {
     if d.kind == .refused { return ("recusou", 0) }
     var good = 0, n = 0
     for i in 0..<used.cues.count {
         if used.truthIdx[i] < 0 { n += 1; continue }
         let want = truth[used.truthIdx[i]].startMs
+        if want < from { continue }
         let got = d.kind == .ok ? used.cues[i].startMs : d.pieces != nil ? AudioDecision.retime(d.pieces!, used.cues[i].startMs) : jround(d.scale * Double(used.cues[i].startMs) + d.offsetMs)
         n += 1
         if abs(got - want) <= 500 { good += 1 }
@@ -245,6 +267,51 @@ private func v3RunAfter(_ key: String, _ seed: Int, _ c: V3Ctx) -> [String] {
     return [line, "nota \(key) seed=\(seed) flow=A | " + note + " | " + f.dec.note]
 }
 
+/** v4: T1/T2 (resultado cedo), A3 (posição) e a auditoria; como runV4 do Java */
+private func v4Run(_ key: String, _ seed: Int, _ c: V3Ctx) -> [String] {
+    var P0 = AudioAligner.Params()
+    P0.posMs = c.pos
+    let P = P0
+    var heard: [AudioWindow] = []
+    let r = V3Rand(seed)
+    var ns = AudioSyncSession.NearStats()
+    var usedW: [AudioWindow] = []
+    let wf = c.wf!
+    var ed: AudioDecision? = nil
+    var ew = -1
+    var two = false
+    let pos = c.pos
+    let res = AudioSyncSession.analyzeNear(c.active.cues, v3Dur, v3Len, pos, 300_000, { st, ln, i, _ in
+        let w = wf(st, ln, i, r)
+        if let w = w { heard.append(w) }
+        return w
+    }, P, stop: { false }, early: { er, _, tw in
+        if let d = AudioDecision.early(er, pos, 0, P, two: tw) { ed = d; ew = heard.count; two = tw }
+    }, used: &usedW, stats: &ns)
+    guard let rs = res else { return ["v4 \(key) seed=\(seed) erro", "nota v4 \(key) seed=\(seed)"] }
+    var oc: [AudioCandidateScan.Cand] = []
+    for (k, o) in c.others.enumerated() { oc.append(AudioCandidateScan.Cand(id: k, cues: o.cues, variant: o.variant, prior: k)) }
+    let nNear = heard.count
+    let snapshot = heard
+    let f = AudioNearFlow.finish(c.active.cues, rs, v3Dur, pos, 0, P, snapshot, oc, v3Len, v3NearSpan, { st, ln in
+        let w = wf(st, ln, 99, r)
+        if let w = w { heard.append(w) }
+        return w
+    }, nil)
+    let from = c.aheadOnly ? pos : 0
+    let (cls, good) = v3Finish(f.altId >= 0 ? c.others[f.altId] : c.active, f.dec, c.truth, from)
+    var early = "-"
+    if let e = ed {
+        let (ecls, _) = v3Finish(c.active, e, c.truth, from)
+        let same = f.altId < 0 && AudioDecision.same(e, f.dec)
+        early = "\(ew)/\(two ? 1 : 0)/ek=\(v3Kind(e))/etgt=\(e.targetDelay)/rev=\(same ? 0 : 1)/ecls=\(ecls)"
+    }
+    let line = String(format: "v4 %@ seed=%d pos=%d alt=%d wins=%d near=%d early=%@ dem=%d conf=%d cw=%d tried=%d/%d bd=%d %@ %@ w=%@", key, seed, pos / 10, f.altId, heard.count, nNear, early, f.demoted ? 1 : 0, f.confirmed ? 1 : 0,
+                      f.confirmWins, f.tried, f.triedOf, rs.behindDropped, v3Stats(ns), v3Dec(f.dec, cls, good), v3Starts(heard))
+    let note = f.note.replacingOccurrences(of: "em \\d+ ms", with: "em X ms", options: .regularExpression)
+    return [line, "nota v4 \(key) seed=\(seed) | " + note + " | " + f.dec.note]
+}
+
 // ------------------------------------------------------------------ AudioCaptureFill com capturas guionadas
 private struct V3Step {
     let pcmMs: Int, end: String, failed: Bool, wall: Double, bytes: Int
@@ -252,7 +319,9 @@ private struct V3Step {
 private func vS(_ pcmMs: Int, _ end: String) -> V3Step? { return V3Step(pcmMs: pcmMs, end: end, failed: false, wall: 3.0, bytes: pcmMs * 32) }
 private func vF(_ end: String, _ wall: Double) -> V3Step? { return V3Step(pcmMs: 0, end: end, failed: true, wall: wall, bytes: -1) }
 
-private func v3Fill(_ name: String, _ start: Int, _ len: Int, _ minFrac: Double, _ maxParts: Int, _ stopAfter: Int, _ steps: [V3Step?]) -> String {
+private func vB(_ pcmMs: Int, _ end: String, _ bytes: Int) -> V3Step? { return V3Step(pcmMs: pcmMs, end: end, failed: false, wall: 3.0, bytes: bytes) }
+
+private func v3Fill(_ name: String, _ start: Int, _ len: Int, _ minFrac: Double, _ maxParts: Int, _ stopAfter: Int, _ steps: [V3Step?], _ expectedMs: Int = 0) -> String {
     var call = 0
     var calls = ""
     let f = AudioCaptureFill.fill(start, len, { s, l, cfg in
@@ -265,10 +334,10 @@ private func v3Fill(_ name: String, _ start: Int, _ len: Int, _ minFrac: Double,
         p.pcm = (0..<(16 * st.pcmMs)).map { Int16((s / 10 + $0) % 20011) }
         p.end = st.end; p.wallS = st.wall; p.bytes = st.bytes; p.failed = st.failed
         return p
-    }, minFrac, maxParts, { stopAfter >= 0 && call >= stopAfter })
+    }, minFrac, maxParts, { stopAfter >= 0 && call >= stopAfter }, expectedMs: expectedMs)
     var sum = 0
     if let pcm = f.pcm { for j in 0..<pcm.count { sum = (sum + (j + 1) * Int(pcm[j])) % 1_000_000_007 } }
-    return "fill \(name) pcm=\(f.pcm == nil ? -1 : f.pcm!.count) sum=\(sum) complete=\(f.complete ? 1 : 0) parts=\(f.parts) alt=\(f.usedAlt ? 1 : 0) fail=[\(f.fail)] trail=[\(f.trail)] calls=\(calls)"
+    return "fill \(name) pcm=\(f.pcm == nil ? -1 : f.pcm!.count) sum=\(sum) complete=\(f.complete ? 1 : 0) parts=\(f.parts) alt=\(f.usedAlt ? 1 : 0) fail=[\(f.fail)] trail=[\(f.trail)] calls=\(calls)" + (expectedMs > 0 ? " notice=\(f.notice ? 1 : 0) noticeMs=\(f.noticeMs)" : "")
 }
 
 private func v3Fills() -> [String] {
@@ -294,6 +363,34 @@ private func v3Fills() -> [String] {
     ]
 }
 
+/** v4/B2: o ficheiro de aviso nas capturas guionadas e as três regras sobre uma grelha de casos (como v4fills do Java) */
+private func v4Fills() -> [String] {
+    let T90 = 5_400_000, MIN = 60_000
+    let E = "erro do libVLC"
+    var out = [
+        v3Fill("aviso_10s", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, "fim", 450_000)], T90),
+        v3Fill("aviso_sem_duracao", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, "fim", 450_000), vS(80_000, "fim")], 0),
+        v3Fill("aviso_bytes_grandes", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, "fim", 50 << 20), vS(80_000, "fim")], T90),
+        v3Fill("aviso_bytes_desconhecidos", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, "fim", -1), vS(80_000, "fim")], T90),
+        v3Fill("aviso_erro_do_libvlc", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, E, 450_000), vS(80_000, "fim")], T90),
+        v3Fill("aviso_titulo_curto", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, "fim", 450_000), vS(80_000, "fim")], 10 * MIN),
+        v3Fill("aviso_depois_de_parte", 100_000, 90_000, 0.4, 3, -1, [vS(10_000, E), vB(3_000, "fim", 96_000)], T90),
+        v3Fill("aviso_parte_grande", 100_000, 90_000, 0.4, 3, -1, [vS(60_000, E), vB(3_000, "fim", 96_000), vS(30_000, "fim")], T90),
+        v3Fill("aviso_metade", 100_000, 90_000, 0.4, 3, -1, [vB(44_000, "fim", 450_000), vS(46_000, "fim")], T90),
+        v3Fill("aviso_prazo", 100_000, 90_000, 0.4, 3, -1, [vB(10_000, "tempo esgotado", 450_000)], T90),
+    ]
+    let reals = [0, 8_000, 10_000, 60_000, 180_000, 181_000, 540_000]
+    let exps = [0, 600_000, 900_000, 1_200_000, 1_800_000, 5_400_000, 7_200_000]
+    for real in reals { for exp in exps { out.append("notice dur real=\(real) exp=\(exp) -> \(AudioSourceNotice.byDuration(real, exp) ? 1 : 0)") } }
+    let sizes = [0, 400_000, 6_000_000, 12_582_911, 12_582_912, 80_000_000]
+    for sz in sizes { for exp in exps { out.append("notice size bytes=\(sz) exp=\(exp) -> \(AudioSourceNotice.bySize(sz, exp) ? 1 : 0)") } }
+    let ends = ["fim", "tempo esgotado", "erro do libVLC"]
+    let gots = [0, 3_000, 10_000, 44_999, 45_000, 180_000]
+    let bys = [-1, 450_000, 8_388_607, 8_388_608]
+    for e in ends { for g in gots { for b in bys { out.append("notice cap end=\(e) got=\(g) bytes=\(b) -> \(AudioSourceNotice.byCapture(e, g, 90_000, b, 5_400_000) ? 1 : 0)") } } }
+    return out
+}
+
 /** as linhas do Swift, na mesma ordem das do Java (cenário, semente, fluxo B e A, depois o CaptureFill) */
 func v3Lines(_ seeds: Int = 6) -> [String] {
     let keys = ["06", "07", "08", "09", "10", "11", "12", "13"]
@@ -311,5 +408,20 @@ func v3Lines(_ seeds: Int = 6) -> [String] {
         let lines = v3RunBefore(key, seed, c) + v3RunAfter(key, seed, c)
         lock.lock(); results[i] = lines; lock.unlock()
     }
-    return results.flatMap { $0 } + v3Fills()
+    // v4: depois das linhas do v3 (que não mudaram), os cenários com o resultado cedo (T1/T2) e a posição (A3), e o ficheiro de aviso (B2)
+    let keys4 = ["01", "02", "06", "07", "08", "09", "10", "15", "16", "17", "18"]
+    var jobs4: [(String, Int)] = []
+    for k in keys4 { for s in 1...seeds { jobs4.append((k, s)) } }
+    var results4 = [[String]](repeating: [], count: jobs4.count)
+    DispatchQueue.concurrentPerform(iterations: jobs4.count) { i in
+        let (key, seed) = jobs4[i]
+        var c = V3Ctx()
+        c.truth = v3Gen(seed)
+        let truth = c.truth
+        c.wf = { st, ln, _, r in v3Win(truth, st, ln, r, 0.12, 1, 0) }
+        v4Scenario(key, seed, &c)
+        let lines = v4Run(key, seed, c)
+        lock.lock(); results4[i] = lines; lock.unlock()
+    }
+    return results.flatMap { $0 } + v3Fills() + results4.flatMap { $0 } + v4Fills()
 }
