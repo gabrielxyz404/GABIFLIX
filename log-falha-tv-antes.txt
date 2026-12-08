@@ -1,0 +1,80 @@
+12-07 23:40:49.607  5824  5885 W katniss_search_LocationTask: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 23:40:49.607  5824  5885 W katniss_search_LocationTask: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 23:40:49.607  5824  5885 W katniss_search_LocationTask: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 23:40:49.607  5824  5885 W katniss_search_LocationTask: 	at java.lang.Thread.run(Thread.java:923)
+12-07 23:40:50.292   472   483 W System  : A resource failed to call release. 
+12-07 23:40:50.951  5920  5922 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 23:40:51.269  5618  5618 D RetryBindingHandler: Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-07 23:40:51.270  2438  2438 E cr_LocalGrpcAuthService: Calling package not allowed.
+12-07 23:40:51.270  5618  5618 E LocalGrpcAuthClientImpl: invalid message
+12-07 23:40:51.270  5618  5618 D RetryBindingHandler: retry get auth info
+12-07 23:40:51.270  5618  5618 D RetryBindingHandler: send message in 8000 ms
+12-07 23:40:51.270  5618  5618 E cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback: the port or token cannot be retrieved from local grpc client
+12-07 23:40:51.561  5824  5876 W katniss_search_MutableApplctnProcess: Mismatched process initialization: [com.google.android.googlequicksearchbox:search] vs [com.google.android.googlequicksearchbox:interactor]
+12-07 23:40:51.566  5824  5914 V ClearcutMetricXmitter: Transmission is done.
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: error parsing cast info Json {"device_info":{"4k_blocked":0,"capabilities":{"audio_hdr_supported":false,"audio_surround_mode_supported":false,"cast_connect_supported":true,"cloudcast_supported":true,"display_supported":true,"fdr_supported":false,"hdmi_prefer_50hz_supported":false,"hdmi_prefer_high_fps_supported":false,"hotspot_supported":false,"https_setup_supported":true,"keep_hotspot_until_connected_supported":true,"opencast_supported":false,"reboot_supported":false,"renaming_supported":true,"set_group_audio_delay_supported":true,"setup_supported":false,"stats_supported":false,"system_sound_effects_supported":false,"wifi_auto_save_supported":true,"wifi_supported":false},"cloud_device_id":"4FBBD0B050327669B84B1739F731C7F8","factory_country_code":"","hotspot_bssid":"FA:8F:21:FF:D1:51","mac_address":"00:00:00:00:00:00","manufacturer":"Google","model_name":"AOSP TV on x86","product_name":"generic_x86","public_key":"MIIBCgKCAQEAg7hB8dpfulwKK6Moo9H7iPhM4Jptl1AUmdpvE\/ZArFJG6dSCnnY1JU7ae6r\/\/SjuJhyIPqO7pjxlUSfAAQHDJEIkmtDW4E2r1c1eh79XVk8qP1PUBatBgGebzFYLI6xx\/RZETFrOtsOsPABGH1dmZWk8Pve6LdeUKlz9zuKXXuqVwz9hdxHqqtDBN10ooB1hg1cFSer3na4i3CJ27S+iCeUWZuR7wvC6H9L4T8PbvgWpRgIII+0JFZL3kJ5olKChB0KM1CQS9CyUT4uAIWHoinZJLFDbcV+A8g47D3kUCUxEhSXoU\/rMxA7j0jjvBp59b2Ob0yTornIiw17FuViHWwIDAQAB","ssdp_udn":"5028b0c0-0074-f2b9-ade4-f7cc82fd4175","uma_client_id":"22ea6bba-5ded-49ed-807e-480082f94304","uptime":669.973477,"weave_device_id":""}}
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: org.json.JSONException: No value for sign
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at org.json.JSONObject.get(JSONObject.java:400)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at org.json.JSONObject.getJSONObject(JSONObject.java:620)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at mrg.a(PG:3)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at mrh.call(PG:25)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at eiw.a(Unknown Source:2)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at vhu.call(PG:2)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at tjh.run(PG:1)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at til.run(PG:2)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at tit.run(PG:3)
+12-07 23:40:51.641  5824  5892 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.lang.Thread.run(Thread.java:923)
+12-07 23:40:51.641  5824  5892 W katniss_search_LoadCastServiceInfoTaskImpl: Failed to get cast id and certificate from cast service.
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: [LoadCastServiceInfoTask] attempt failed. Potentially retrying...
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: java.lang.Exception: Failed to get cast id and certificate.
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at mrh.call(PG:68)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at eiw.a(Unknown Source:2)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at vhu.call(PG:2)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at tjh.run(PG:1)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at til.run(PG:2)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at tit.run(PG:3)
+12-07 23:40:51.641  5824  5872 I katniss_search_RetryingFuture: 	at java.lang.Thread.run(Thread.java:923)
+12-07 23:40:52.865  5618  5799 D BindingManager: with
+12-07 23:40:52.865  2438  2438 W cr_GrpcIpcUidPolicy: Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+12-07 23:40:52.865  2438  2438 E cr_GrpcIpcUidPolicy: Unauthorized access attempt from com.google.android.katniss
+12-07 23:40:52.865  2438  2438 E cr_GrpcIpcSocketService: Calling package not allowed.
+12-07 23:40:52.865  5618  5618 E GrpcIpcSocketClientImpl: invalid message
+12-07 23:40:52.865  5618  5799 E native  : E0000 00:00:1796686852.865943    5799 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+12-07 23:40:52.865  5618  5799 E native  : E0000 00:00:1796686852.865963    5799 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-07 23:40:52.865  5618  5799 E native  : E0000 00:00:1796686852.865971    5799 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-07 23:40:52.865  5618  5799 E native  : E0000 00:00:1796686852.865978    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.865  5618  5799 W native  : W0000 00:00:1796686852.865984    5799 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.865  5618  5799 E native  : E0000 00:00:1796686852.865990    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.865  5618  5799 W native  : W0000 00:00:1796686852.865994    5799 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.865999    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 W native  : W0000 00:00:1796686852.866003    5799 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866008    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 W native  : W0000 00:00:1796686852.866011    5799 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866016    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 W native  : W0000 00:00:1796686852.866020    5799 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866025    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 W native  : W0000 00:00:1796686852.866029    5799 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866034    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866038    5799 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866044    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 W native  : W0000 00:00:1796686852.866048    5799 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866053    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866057    5799 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866063    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866067    5799 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 E native  : E0000 00:00:1796686852.866071    5799 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:52.866  5618  5799 W native  : W0000 00:00:1796686852.866075    5799 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-07 23:40:53.143  5929  5931 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-07 23:40:53.716  5618  5618 W katniss_interactor_CastIdRetrievalTask: Loading Cast Info...
+12-07 23:40:54.237   407   407 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-07 23:40:54.237   407   407 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-07 23:40:54.366  5618  5618 W katniss_interactor_CastIdRetrievalTask: Loading Cast Info...
+12-07 23:40:54.396   427   427 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-07 23:40:54.396   427   427 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-07 23:40:54.598  3597  3597 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
