@@ -1,0 +1,80 @@
+12-08 11:01:42.608  5537  5559 I Finsky  : [317] WM::SCH: Logging work end for 10-12
+12-08 11:01:42.468  2214  2214 W Binder:2214_4: type=1400 audit(0.0:58): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=8237 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-08 11:01:42.683  5537  5537 I Finsky  : [2] SCH: Job 10-39 starting
+12-08 11:01:42.684  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-39
+12-08 11:01:42.684  5537  5537 I Finsky  : [2] Running dev-triggered-update hygiene
+12-08 11:01:42.744  5537  5793 I Finsky  : [398] Removed 0 uncompleted downloaded updates.
+12-08 11:01:42.745  5537  5577 I Finsky  : [332] Removed obsolete update files for 0 packages.
+12-08 11:01:42.750  5537  5793 I Finsky  : [398] Reset 0 obsolete 'installing' bits.
+12-08 11:01:42.783  5537  5572 W Finsky  : [328] SLM: no metadata property com.android.vending.derived.apk.id found for shared library com.google.android.trichromelibrary_443009131:
+12-08 11:01:42.783  5537  5572 W Finsky  : [328] SLM: no metadata property com.android.vending.sdk.version.patch found for shared library com.google.android.trichromelibrary_443009131:
+12-08 11:01:42.793  5537  5794 I Finsky  : [399] Finished completion of 0 dev-triggered updates. Successful: 0. Failed: 0.
+12-08 11:01:42.793  5537  5577 I Finsky  : [332] SCH: jobFinished: 10-39. TimeElapsed: 110ms.
+12-08 11:01:42.793  5537  5577 I Finsky  : [332] WM::SCH: Logging work end for 10-39
+12-08 11:01:42.842  5537  5537 I Finsky  : [2] SCH: Job 10-42 starting
+12-08 11:01:42.843  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-42
+12-08 11:01:42.843  5537  5537 I Finsky  : [2] SCH: jobFinished: 10-42. TimeElapsed: 1ms.
+12-08 11:01:42.843  5537  5537 I Finsky  : [2] WM::SCH: Logging work end for 10-42
+12-08 11:01:42.850  5537  5537 I Finsky  : [2] SCH: Received scheduling request: Id: 24-77777777, Constraints: [{ L: 1, D: 82800000, C: CHARGING_NONE, I: IDLE_REQUIRED, N: NET_NONE, B: BATTERY_ANY }]
+12-08 11:01:42.853  5537  5792 I Finsky  : [397] Wrote 21 rows to frosting DB
+12-08 11:01:42.860  5537  5563 I Finsky  : [321] WM::SCH: Logging work initialize for 24-77777777
+12-08 11:01:42.866  5368  5378 I .gms.persisten: Background concurrent copying GC freed 149841(8956KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 7168KB/14MB, paused 35us total 141.578ms
+12-08 11:01:42.875  5537  5537 I Finsky  : [2] SCH: Job 10-47 starting
+12-08 11:01:42.875  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-47
+12-08 11:01:42.881  5537  5577 I Finsky  : [332] [PLUS] Adding payload case=5
+12-08 11:01:42.882  5537  5577 I Finsky  : [332] [PLUS] Triggering sync due to NOW urgency payload
+12-08 11:01:42.900  5537  5577 I Finsky  : [332] [PLUS] Syncing for users with urgency above: NOW
+12-08 11:01:42.905  5537  5589 I Finsky  : [343] [Counters Flush] scheduling.
+12-08 11:01:42.905  5537  5577 I Finsky  : [332] SCH: Scheduling phonesky job Id: 24-77777777, CT: 1796727702850, Constraints: [{ L: 1, D: 82800000, C: CHARGING_NONE, I: IDLE_REQUIRED, N: NET_NONE, B: BATTERY_ANY }]
+12-08 11:01:42.913  5537  5577 I Finsky  : [332] [PLUS] Syncing 1 train(s)
+12-08 11:01:42.914  5537  5577 I Finsky  : [332] [PLUS] Sending payloads for account: [2fKVkThB4QBVOwc88U06EJ4S6Yyqenathz2XlaLEUMg]
+12-08 11:01:42.917  5537  5577 I Finsky  : [332] SCH: Scheduling 0 system job(s)
+12-08 11:01:42.930  5537  5589 I Finsky  : [343] SCH: Received scheduling request: Id: 26-1414141414, Constraints: [{ L: 900000, D: 1800000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_NONE, B: BATTERY_ANY }]
+12-08 11:01:42.948  5537  5568 I Finsky  : [324] WM::SCH: Logging work initialize for 26-1414141414
+12-08 11:01:42.948  5537  5574 W Finsky  : [330] PSR: Package com.google.android.trichromelibrary not installed
+12-08 11:01:42.952  5537  5577 I Finsky  : [332] SCH: Scheduling phonesky job Id: 26-1414141414, CT: 1796727702931, Constraints: [{ L: 900000, D: 1800000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_NONE, B: BATTERY_ANY }]
+12-08 11:01:42.956  5537  5577 I Finsky  : [332] SCH: Scheduling 0 system job(s)
+12-08 11:01:42.962  5537  5577 I Finsky  : [332] [Counters Flush] finished, scheduled=true
+12-08 11:01:42.962  5537  5577 I Finsky  : [332] SCH: jobFinished: 10-47. TimeElapsed: 86ms.
+12-08 11:01:42.963  5537  5577 I Finsky  : [332] WM::SCH: Logging work end for 10-47
+12-08 11:01:42.970  5537  5537 I Finsky  : [2] SCH: Job 10-49 starting
+12-08 11:01:42.970  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-49
+12-08 11:01:42.971  5537  5537 I Finsky  : [2] PAI late SIM : don't try in hygiene because not triggerable
+12-08 11:01:42.971  5537  5537 I Finsky  : [2] SCH: jobFinished: 10-49. TimeElapsed: 1ms.
+12-08 11:01:42.971  5537  5537 I Finsky  : [2] WM::SCH: Logging work end for 10-49
+12-08 11:01:42.993  5537  5537 I Finsky  : [2] SCH: Job 10-50 starting
+12-08 11:01:42.993  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-50
+12-08 11:01:42.993  5537  5537 I Finsky  : [2] SCH: jobFinished: 10-50. TimeElapsed: 0ms.
+12-08 11:01:42.993  5537  5537 I Finsky  : [2] WM::SCH: Logging work end for 10-50
+12-08 11:01:43.002  5537  5537 I Finsky  : [2] SCH: Job 10-51 starting
+12-08 11:01:43.002  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-51
+12-08 11:01:43.011  5537  5577 I Finsky  : [332] SCH: jobFinished: 10-51. TimeElapsed: 2ms.
+12-08 11:01:43.022  5537  5577 I Finsky  : [332] WM::SCH: Logging work end for 10-51
+12-08 11:01:43.029  5537  5537 I Finsky  : [2] SCH: Job 10-66 starting
+12-08 11:01:43.030  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-66
+12-08 11:01:43.033  5537  5616 I Finsky  : [364] Running asset module service cleaner
+12-08 11:01:43.034  5537  5644 I Finsky  : [367] Removed 0 old sessions.
+12-08 11:01:43.035  5537  5616 I Finsky  : [364] Removed 0 obsolete sessions.
+12-08 11:01:43.036  5537  5616 I Finsky  : [364] Deleted 0 orphaned directories.
+12-08 11:01:43.037  5537  5616 I Finsky  : [364] Logged 0 packages in store.
+12-08 11:01:43.038  5537  5616 I Finsky  : [364] SCH: jobFinished: 10-66. TimeElapsed: 8ms.
+12-08 11:01:43.038  5537  5616 I Finsky  : [364] WM::SCH: Logging work end for 10-66
+12-08 11:01:43.050  5537  5537 I Finsky  : [2] SCH: Job 10-77 starting
+12-08 11:01:43.051  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-77
+12-08 11:01:43.058  5537  5559 I Finsky  : [317] VerifyApps: Running CheckAppUpdatesTask
+12-08 11:01:43.059  5537  5571 I Finsky  : [327] VerifyApps: CheckAppUpdatesTask was run.
+12-08 11:01:43.059  5537  5571 I Finsky  : [327] VerifyApps: CheckAppUpdatesTask found 0 Play-installed PHAs with available updates
+12-08 11:01:43.066  5537  5577 I Finsky  : [332] VerifyApps: Verifying installed packages (AutoScan)
+12-08 11:01:43.078  5537  5571 I Finsky  : [327] setup::PAI: No VPA stub found
+12-08 11:01:43.078  5537  5571 I Finsky  : [327] No PAI stub apk found
+12-08 11:01:43.086  5537  5571 I Finsky  : [327] SCH: jobFinished: 10-77. TimeElapsed: 31ms.
+12-08 11:01:43.090  5537  5571 I Finsky  : [327] WM::SCH: Logging work end for 10-77
+12-08 11:01:43.101  5028  5028 W katniss_interactor_CastIdRetrievalTask: Loading Cast Info...
+12-08 11:01:43.111  5537  5537 I Finsky  : [2] SCH: Job 10-87 starting
+12-08 11:01:43.111  5537  5537 I Finsky  : [2] WM::SCH: Logging work start for 10-87
+12-08 11:01:43.111  5537  5537 I Finsky  : [2] [PLUS] Hygiene sync job starting...
+12-08 11:01:43.133  5537  5571 I Finsky  : [327] [PLUS] Adding payload case=22
+12-08 11:01:43.141  5537  5574 W Finsky  : [330] PSR: Package com.android.apex.cts.shim not installed
+12-08 11:01:43.157  5537  5537 I Finsky  : [2] [PLUS] Received response
+12-08 11:01:43.167  5537  5574 W Finsky  : [330] PSR: Package com.android.i18n not installed
+12-08 11:01:43.172  5537  5574 W Finsky  : [330] PSR: Package com.google.android.runtime not installed
