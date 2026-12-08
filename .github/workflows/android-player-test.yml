@@ -78,6 +78,7 @@ jobs:
       - name: APK de teste (x86)
         env:
           GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
         run: |
           set -o pipefail
           gradle -p appsrc/android assembleRelease --no-daemon 2>&1 | tee build.log

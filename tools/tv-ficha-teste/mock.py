@@ -212,7 +212,7 @@ class H(BaseHTTPRequestHandler):
         mm = re.match(r'/img/(bg|poster|ep|face)-(\d+)\.jpg', p)
         if mm and Image is not None: return self.raw(img(mm.group(1), int(mm.group(2))), 'image/jpeg')
         if p == '/stub/iframe_api.js':
-            return self.raw(open(os.path.join(HERE, '..', 'tv-trailer-teste', 'iframe_stub.js'), 'rb').read(), 'application/javascript')
+            return self.raw(open(os.path.join(HERE, 'iframe_stub.js'), 'rb').read(), 'application/javascript')
         if p.startswith('/video/') and MEDIA:
             if 's=' in self.path: LOG.append({'api': 'video', 'q': self.path.split('?', 1)[1][:40]})
             f = os.path.join(MEDIA, os.path.basename(p))

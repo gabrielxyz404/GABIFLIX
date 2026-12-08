@@ -106,7 +106,7 @@ jobs:
           tools/assinatura/assinar-release.sh $D/app-release-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/novo.apk
           # 2) variantes x86 (só para o emulador, que não corre ARM): antigo = versionCode publicado; novo = +1
           for v in 0 1; do
-            GABIFLIX_ABIS=x86,x86_64 GABIFLIX_VERSION_CODE=$((PUB_VC+v)) gradle -p android assembleRelease --no-daemon > build-x86-$v.log 2>&1 || { tail -40 build-x86-$v.log; exit 1; }
+            GABIFLIX_BENCH=1 GABIFLIX_ABIS=x86,x86_64 GABIFLIX_VERSION_CODE=$((PUB_VC+v)) gradle -p android assembleRelease --no-daemon > build-x86-$v.log 2>&1 || { tail -40 build-x86-$v.log; exit 1; }
             cp $D/app-release-unsigned.apk x86-$v-unsigned.apk
           done
           tools/assinatura/assinar-release.sh x86-1-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/novo-x86.apk

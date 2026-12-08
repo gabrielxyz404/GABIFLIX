@@ -28,6 +28,7 @@ jobs:
           ./mac/tests/sanitizer/run.sh
           ./mac/tests/overlay/run.sh
           ./mac/tests/httpget/run.sh
+          ./mac/tests/seekcoalesce/run.sh
           python3 tools/versao/test_versao.py
       - name: Montar o FramePlay.app
         env:

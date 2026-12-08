@@ -41,6 +41,7 @@ jobs:
       - name: APK novo (x86 / x86_64)
         env:
           GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
         run: |
           set -o pipefail
           mkdir -p apks
@@ -49,6 +50,7 @@ jobs:
       - name: APK base (a main de antes, com os ganchos de teste)
         env:
           GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
         run: |
           set -o pipefail
           gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40

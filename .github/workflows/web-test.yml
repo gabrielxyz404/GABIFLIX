@@ -2,7 +2,7 @@ name: Web - provas (sem publicar)
 
 # Uma só suite para a web (pasta ui/), no lugar das 18 provas soltas que havia (uma por tarefa). NUNCA publica nada (não toca em android.yml, mac.yml nem nas releases).
 # - job "regras": sintaxe do JS da UI, versões do índice em dia e os 4 testes de Node (fontes e 4K real, Continuar a ver, géneros).
-# - job "web" (Chromium e WebKit, telemóvel e Mac, com conta e addons simulados; só dados inventados): ficha do telemóvel e larga, janela de fontes, menu, Mais Tarde,
+# - job "web" (Chromium e WebKit, telemóvel e Mac, com conta e addons simulados; só dados inventados): ficha do telemóvel e larga, Mac sem barra lateral, janela de fontes, menu, Mais Tarde,
 #   página de Addons, Definições e rotas herdadas, raiz leve, entrada do Teste de legendas e a caça-bugs; mais a fluidez antes (main) x depois no Chromium.
 # Dispara ao enviar um branch chamado web-run-<nome>; os resultados vão para web-out-<nome>-<motor>.
 on:
@@ -73,6 +73,7 @@ jobs:
           prova ficha-tel ficha_tel.py
           prova ficha-mac ficha_mac.py
           prova ficha-fixes ficha_fixes.py
+          prova mac-ajustes mac_ajustes.py
           prova fontes fontes_web.py
           prova menu menu_test.py
           prova maistarde maistarde_v2.py
