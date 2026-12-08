@@ -1,4 +1,4 @@
-// Conta (api.strem.io): as mesmas chamadas de tv/Stremio.java. Fica atrás deste módulo para a conta FramePlay própria entrar depois sem mexer nas vistas.
+// Conta (api.strem.io): as mesmas chamadas de tv/Conta.java. Fica atrás deste módulo para a conta FramePlay própria entrar depois sem mexer nas vistas.
 (function (w) {
     'use strict';
     var FP = w.FP, KEY = 'fp.auth', NOLEG = 'fp.noLegacy';

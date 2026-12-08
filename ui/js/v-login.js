@@ -1,4 +1,4 @@
-// Ecrã de entrada: igual ao da app atual (logótipo, e-mail, palavra-passe, "Iniciar sessão" e "Agora não"). A sessão fica guardada; os erros vêm num aviso, como hoje.
+// Ecrã de entrada: logótipo, e-mail, palavra-passe, "Iniciar sessão" e "Agora não". A sessão fica guardada; os erros vêm num aviso.
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
@@ -20,10 +20,10 @@
             e.preventDefault();
             if (busy) return;
             var em = email.value.trim(), pw = pass.value;
-            if (!em || !pw) { FP.toast('error', 'UserAuthenticated', 'Invalid email or password'); return; }
+            if (!em || !pw) { FP.toast('error', 'Não foi possível entrar', 'Escreve o e-mail e a palavra-passe.'); return; }
             busy = true;
             FP.api.login(em, pw).then(function () { busy = false; FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                busy = false; FP.toast('error', 'UserAuthenticated', ex.message);   // igual à app atual: o título é o nome do evento
+                busy = false; FP.toast('error', 'Não foi possível entrar', ex.message);
             });
         });
         var skip = el('button', 'fp-intro-skip', 'Agora não'); skip.type = 'button';

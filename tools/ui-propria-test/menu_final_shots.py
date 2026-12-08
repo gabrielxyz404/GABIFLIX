@@ -19,12 +19,9 @@ def shots(OUT, profs=("phone", "mac", "browser"), engine="chromium"):
             pg.keyboard.press("Escape"); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/menu-{prof}-5-fechado-escape.png")
             if prof != "browser":
                 go(pg, "#/settings")
-                for sid in ("conta", "interface", "leitor", "atalhos"):
+                for sid in ("conta", "interface"):
                     pg.click(f"[data-fp=tab-{sid}]"); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/definicoes-{prof}-{sid}.png", full_page=(prof == "phone"))
-                pg.click("[data-fp=tab-conta]"); pg.hover("[data-fp=set-export]"); pg.wait_for_timeout(400); pg.screenshot(path=f"{OUT}/definicoes-{prof}-hover-cartao.png")
                 pg.click("[data-fp=tab-interface]"); pg.hover("[data-fp=set-interfaceScale] button >> nth=2"); pg.wait_for_timeout(400); pg.screenshot(path=f"{OUT}/definicoes-{prof}-hover-zoom.png")
-                pg.click("[data-fp=tab-leitor]"); pg.focus("[data-fp=set-subtitlesLanguage]"); pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(300); pg.screenshot(path=f"{OUT}/definicoes-{prof}-foco-seletor.png")
-                pg.click("[data-fp=set-subtitlesTextColor-custom]"); pg.wait_for_timeout(400); pg.screenshot(path=f"{OUT}/definicoes-{prof}-cor-personalizada.png")
             ctx.close()
         b.close()
 if __name__ == "__main__": shots(OUT)

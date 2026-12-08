@@ -1,10 +1,24 @@
-// Zoom da interface (Definições > Interface): igual ao da app atual. A página inteira é ampliada com `zoom` e as condições (min|max)-(width|height) dos @media
+// Zoom da interface (Definições > Interface). A página inteira é ampliada com `zoom` e as condições (min|max)-(width|height) dos @media
 // passam a valer ×escala, para que o telemóvel/Mac/navegador escolham o mesmo desenho que escolheriam com a janela do tamanho aparente.
+// Guarda-se em localStorage 'fp.settings' ({ interfaceScale }); quem tinha o valor no objeto antigo 'profile' é migrado uma vez.
 (function (w) {
     'use strict';
     var FP = w.FP, SCALES = [75, 100, 125, 150, 175], orig = new Map();
     FP.scale = 1;
     FP.normScale = function (v) { return SCALES.indexOf(v) >= 0 ? v : 100; };
+    var KEY = 'fp.settings';
+    function load() {
+        var s = FP.ls.getJSON(KEY, null);
+        if (s && typeof s === 'object') return s;
+        var p = FP.ls.getJSON('profile', null), old = p && p.settings && p.settings.interfaceScale;
+        s = { interfaceScale: FP.normScale(Number(old)) };
+        if (old != null) FP.ls.setJSON(KEY, s);
+        return s;
+    }
+    FP.settings = {
+        get: function (k) { var s = load(); return s[k] !== undefined ? s[k] : (k === 'interfaceScale' ? 100 : undefined); },
+        set: function (k, v) { var s = load(); s[k] = v; FP.ls.setJSON(KEY, s); FP.emit('settings', k); }
+    };
     function walk(rules, f) {
         Array.prototype.forEach.call(rules, function (r) { if (r instanceof CSSMediaRule) f(r); if (r.cssRules) walk(r.cssRules, f); });
     }
@@ -23,7 +37,7 @@
         document.documentElement.style.setProperty('--interface-scale', String(sc));
         w.dispatchEvent(new Event('resize'));
     };
-    function cur() { var p = FP.ls.getJSON('profile', null); return p && p.settings ? p.settings.interfaceScale : 100; }
+    function cur() { return FP.settings.get('interfaceScale'); }
     FP.applyScale(cur());
     FP.on('settings', function (k) { if (k === 'interfaceScale') FP.applyScale(cur()); });
 })(window);

@@ -101,7 +101,7 @@
         r.sort(function (a, b) { return (b.p.rank - a.p.rank) || (a.i - b.i); });
         return r;
     }
-    // fontes sem link http direto (YouTube, página externa, outro esquema): abrem fora do player, como na app atual
+    // fontes sem link http direto (YouTube, página externa, outro esquema): abrem fora do player
     function external(st) {
         if (!st) return '';
         if (st.externalUrl) return String(st.externalUrl);

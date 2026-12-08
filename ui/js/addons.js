@@ -7,7 +7,7 @@
     function base(a) { return String((a && a.transportUrl) || '').replace(/\/manifest\.json.*$/, ''); }
     function nameOf(a) { return (a && a.manifest && a.manifest.name) || 'Addon'; }
 
-    // o addon dá este recurso para este tipo/código? (mesma regra de Stremio.servesStreams)
+    // o addon dá este recurso para este tipo/código? (a mesma regra de Conta.servesStreams, na TV)
     function serves(a, resource, type, id) {
         var m = a && a.manifest;
         if (!m || !m.resources) return false;
@@ -33,7 +33,7 @@
         return out;
     }
 
-    // fonte vinda do addon, no formato que o resto da UI lê (como o stremio-core a entrega: "title" passa a "description")
+    // fonte vinda do addon, no formato que o resto da UI lê ("title" passa a "description")
     function normStream(s, a) {
         return { url: s.url || null, name: s.name || '', description: s.description != null ? s.description : (s.title || ''),
             infoHash: s.infoHash || null, ytId: s.ytId || null, externalUrl: s.externalUrl || null,

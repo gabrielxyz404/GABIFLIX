@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /**
  * Limpeza de TODO o texto que sai do app para o relatório de erros (CRASH_JAVA, MORTE_SUSPEITA, MEMORIA, ANALISE, eventos, logcat, migalhas...).
  * Aplicada num só ponto ({@link CrashReporter#send}), por isso nenhum tipo de relatório escapa. Tira: endereços (com utilizador, caminho, consulta e
- * ímanes magnet), chaves e tokens (debrid, API, authKey do Stremio, Authorization/Bearer), e-mails, IPs e MACs, nomes de pastas pessoais e nomes de
+ * ímanes magnet), chaves e tokens (debrid, API, authKey da conta, Authorization/Bearer), e-mails, IPs e MACs, nomes de pastas pessoais e nomes de
  * ficheiros de vídeo/legenda, e qualquer sequência longa que pareça um token.
  * Os mesmos padrões estão em mac/Sources/ReportSanitizer.swift (teste paralelo nos dois lados); mudar um implica mudar o outro.
  * Classe de Java puro (sem Android) para correr nos testes da JVM. A limpeza é idempotente.

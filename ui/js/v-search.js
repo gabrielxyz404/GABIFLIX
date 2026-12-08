@@ -1,5 +1,4 @@
-// Pesquisar: mesmas fontes e mesma ordem da app atual (catálogos de pesquisa dos addons da conta + o índice em português do FramePlay),
-// mesmo histórico (localStorage search_history, o da app atual) e mesmo filtro Filmes/Séries.
+// Pesquisar: catálogos de pesquisa dos addons da conta + o índice em português do FramePlay, histórico (localStorage search_history) e filtro Filmes/Séries.
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el;
@@ -13,7 +12,7 @@
     }
     FP.searchGo = function (q) { location.hash = '#/search?' + new URLSearchParams({ search: q }).toString(); };
 
-    // ---------- histórico (o mesmo da app atual) ----------
+    // ---------- histórico ----------
     function uid() {
         var p = FP.ls.getJSON('profile', null), u = p && p.auth && p.auth.user && p.auth.user._id;
         return u || FP.ls.get('fp.uid') || '';
@@ -36,7 +35,7 @@
         FP.ls.setJSON(HIST, h);
     }
     function clearHist() { var h = readHist(); h.items = {}; FP.ls.setJSON(HIST, h); }
-    // o histórico é da conta: guarda o código do utilizador quando a app atual ainda não o guardou
+    // o histórico é da conta: guarda o código do utilizador se ainda não estiver guardado
     if (FP.api && FP.api.signedIn() && !uid()) FP.api.getUser().then(function (u) { if (u && u._id) FP.ls.set('fp.uid', u._id); }).catch(function () {});
 
     // ---------- índice de títulos em português (data/search-index.json) ----------

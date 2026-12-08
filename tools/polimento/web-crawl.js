@@ -108,8 +108,7 @@ async function run(name, P, browser) {
     ['mais-tarde', async () => { await page.evaluate(() => { location.hash = '#/library'; }); await sleep(4000); }],
     ['configuracoes', async () => { await page.evaluate(() => { location.hash = '#/settings'; }); await sleep(4000); }],
     ['addons', async () => { await page.evaluate(() => { location.hash = '#/addons'; }); await sleep(4000); }],
-    ['calendario', async () => { await page.evaluate(() => { location.hash = '#/calendar'; }); await sleep(3000); }],
-    ['descobrir', async () => { await page.evaluate(() => { location.hash = '#/discover'; }); await sleep(5000); }]
+    ['calendario', async () => { await page.evaluate(() => { location.hash = '#/calendar'; }); await sleep(3000); }]
   ];
   for (const [rn, fn] of routes) {
     try {

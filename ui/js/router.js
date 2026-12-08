@@ -8,7 +8,16 @@
         var q = h.indexOf('?'), path = q < 0 ? h : h.slice(0, q);
         return { path: path, parts: path.split('/').filter(Boolean).map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } }) };
     }
+    // ligação para instalar um addon: ?addon=<endereço> (no endereço ou depois do #/…) abre o formulário dos Addons já com o endereço
+    function addonLink() {
+        var q = location.hash.indexOf('?'), u = (q < 0 ? '' : new URLSearchParams(location.hash.slice(q + 1)).get('addon')) || new URLSearchParams(location.search).get('addon');
+        if (!u || /^#\/addons(\?|$)/.test(location.hash) && q >= 0) return false;
+        var sp = new URLSearchParams(location.search); sp.delete('addon'); var rest = sp.toString();
+        history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + '#/addons?addon=' + encodeURIComponent(u));
+        return true;
+    }
     function render() {
+        addonLink();
         var r = parse(), key = r.path;
         // mesma página, só mudou o que vem depois do ? : a vista atualiza-se sem se reconstruir
         if (cur && cur.update && key === lastKey && cur.update()) return;
@@ -20,6 +29,8 @@
         if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
         // Continuar a ver não tem entrada visível: vai para o Início
         if (name === 'continuewatching') { location.replace('#/'); return; }
+        // a antiga página Descobrir já não existe: quem tem a ligação guardada vai para a Pesquisa
+        if (name === 'discover') { location.replace('#/search'); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
         if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);
