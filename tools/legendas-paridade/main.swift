@@ -164,7 +164,7 @@ func pipeline(_ key: String, _ all: [SubtitleSync.Cand], _ refs: [[Int64]], _ le
 func pipelines(_ t: Title) {
     if t.scenario {
         var all: [SubtitleSync.Cand] = []
-        for p in t.pt where p.text != nil { all.append(mk(p, p.idx, p.m == "f")) }
+        for p in t.pt where p.text != nil { all.append(mk(p, p.idx, SubtitleSync.isHashMark(p.m))) }
         var refs: [[Int64]] = []
         for e in t.en { if let st = e.starts, st.count >= 20 { refs.append(st) } }
         pipeline(t.key + "|S", all, refs, t.scenLen, t.video)
