@@ -59,7 +59,7 @@ public class SourceResTest {
         assertTrue(n >= 5);
     }
 
-    @Test public void memoriaLocal() {
+    @Test public void memoriaLocal() throws Exception {
         String j = Not4kMem.put("[]", "a|1", 1080);
         assertEquals(1080, Not4kMem.get(j, "a|1"));
         assertEquals(0, Not4kMem.get(j, "b|2"));
