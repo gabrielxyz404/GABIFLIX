@@ -13,6 +13,7 @@ permissions:
   contents: write
 
 env:
+  GABIFLIX_BENCH: "1"
   BASE_SHA: fb9b78e7bee8c39b7524c1f0f26eaa46d5c49582      # a main de antes da tv-elenco: já tem a ficha nova e os ganchos de teste, por isso o "antes" é a mesma app sem as mudanças da tv-elenco
 
 jobs:

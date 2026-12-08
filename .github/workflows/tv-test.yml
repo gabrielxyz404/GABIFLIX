@@ -10,6 +10,9 @@ on:
 permissions:
   contents: write
 
+env:
+  GABIFLIX_BENCH: "1"
+
 jobs:
   tv:
     runs-on: ubuntu-latest

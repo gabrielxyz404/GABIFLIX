@@ -13,6 +13,9 @@ on:
 permissions:
   contents: write
 
+env:
+  GABIFLIX_BENCH: "1"
+
 jobs:
   teste:
     runs-on: ubuntu-latest
