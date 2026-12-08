@@ -1171,6 +1171,7 @@ public class PlayerActivity extends Activity {
         try {
             ViewGroup parent = (ViewGroup) videoLayout.getParent();
             int idx = parent.indexOfChild(videoLayout);
+            if (toSurface) { try { player.stop(); } catch (Throwable ignored) {} }   // a saída de vídeo antiga acaba por inteiro antes de haver a vista nova
             player.detachViews();
             parent.removeView(videoLayout);
             VLCVideoLayout nl = new VLCVideoLayout(this);
@@ -1186,9 +1187,15 @@ public class PlayerActivity extends Activity {
             ui.postDelayed(this::refreshFrameNow, 2500);
             glog("vista: " + (toSurface ? "SurfaceView" : "TextureView") + " ligada (" + why + ") no ponto " + at + " ms");
             if (toSurface) {   // o libVLC não refaz a saída de vídeo de um filme a tocar numa SurfaceView nova (só a TextureView): reabre o filme no mesmo ponto, já com a SurfaceView, como na abertura
-                Media m2 = makeMedia(Math.max(0, at));
-                player.setMedia(m2); m2.release(); player.play();
-                glog("vista: filme reaberto no ponto " + Math.max(0, at) + " ms para a SurfaceView desenhar");
+                final long reopenAt = Math.max(0, at);
+                ui.postDelayed(() -> {   // dá tempo à SurfaceView nova para ter a sua superfície
+                    try {
+                        if (player == null || destroyed || isFinishing() || !surfaceMode) return;
+                        Media m2 = makeMedia(reopenAt);
+                        player.setMedia(m2); m2.release(); player.play();
+                        glog("vista: filme reaberto no ponto " + reopenAt + " ms para a SurfaceView desenhar");
+                    } catch (Throwable t) { glog("vista: não reabriu: " + t); }
+                }, 500);
             }
         } catch (Throwable t) { glog("vista: a troca falhou: " + t); surfaceMode = false; surfaceGuard = null; return; }
         if (toSurface) startSurfaceGuard();
@@ -1224,8 +1231,8 @@ public class PlayerActivity extends Activity {
                 int r = g.step(dt, active, frames, voutSeen ? voutCount : 1);   // antes do primeiro quadro não se conta a falta de saída de vídeo
                 if (r == Video4k.Guard.OK) {
                     surfaceGuard = null;
-                    glog("vista: a SurfaceView desenha (" + (frames - Math.max(0, surfaceGuardFrames0)) + " quadros)");
-                    if (getIntent().getStringExtra("gfSurfaceFail") == null) { try { getSharedPreferences(SURF_PREFS, MODE_PRIVATE).edit().putInt(SURF_FAILS, 0).apply(); } catch (Throwable ignored) {} }
+                    glog("vista: o libVLC conta " + (frames - Math.max(0, surfaceGuardFrames0)) + " quadros; confere a superfície");
+                    verifySurface(0);
                     return;
                 }
                 if (r == Video4k.Guard.FALL_BACK) { surfaceGuard = null; surfaceFallBack(); return; }
@@ -1233,6 +1240,28 @@ public class PlayerActivity extends Activity {
             ui.postDelayed(this, 500);
         }
     };
+
+    /** o libVLC conta quadros mas a superfície pode não os ter (a imagem fica preta): pede um pedaço da imagem à SurfaceView; "sem dados" três vezes seguidas = recuo */
+    private void verifySurface(final int n) {
+        if (player == null || destroyed || isFinishing() || !surfaceMode) return;
+        try {
+            View v = videoLayout == null ? null : findVideoView(videoLayout);
+            if (!(v instanceof android.view.SurfaceView) || android.os.Build.VERSION.SDK_INT < 24 || v.getWidth() <= 0) { surfaceVerified(); return; }
+            if (barHandler == null) { barThread = new android.os.HandlerThread("barras"); barThread.start(); barHandler = new Handler(barThread.getLooper()); }
+            final android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(48, 27, android.graphics.Bitmap.Config.ARGB_8888);
+            android.view.PixelCopy.request((android.view.SurfaceView) v, bmp, res -> ui.post(() -> {
+                glog("vista: superfície: cópia da imagem código " + res + " (tentativa " + (n + 1) + ")");
+                if (res == android.view.PixelCopy.SUCCESS || res != 3) { surfaceVerified(); return; }   // 3 = ERROR_SOURCE_NO_DATA
+                if (n >= 2) { surfaceFallBack(); return; }
+                ui.postDelayed(() -> verifySurface(n + 1), 800);
+            }), barHandler);
+        } catch (Throwable t) { glog("vista: superfície: " + t); surfaceVerified(); }
+    }
+
+    private void surfaceVerified() {
+        glog("vista: a SurfaceView desenha");
+        if (getIntent().getStringExtra("gfSurfaceFail") == null) { try { getSharedPreferences(SURF_PREFS, MODE_PRIVATE).edit().putInt(SURF_FAILS, 0).apply(); } catch (Throwable ignored) {} }
+    }
 
     /** a SurfaceView não desenhou: volta à TextureView no mesmo ponto do filme e lembra a falha (duas seguidas e a TV deixa de tentar) */
     private void surfaceFallBack() {
