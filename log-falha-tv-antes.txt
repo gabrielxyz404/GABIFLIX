@@ -1,0 +1,80 @@
+12-08 03:26:29.132   469  1252 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-08 03:26:29.221   469  5630 D HostConnection: HostConnection::get() New Host Connection established 0xf1631e80, tid 5630
+12-08 03:26:29.223   469  1355 D ConnectivityService: requestNetwork for uid/pid:10076/3457 NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ]
+12-08 03:26:29.223   469   621 D ConnectivityService: NetReassign [36 : null → 100]
+12-08 03:26:29.224   469   617 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-08 03:26:29.224   469   617 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-08 03:26:29.226   469  5630 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-08 03:26:29.228   469   648 D Ethernet: got request NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: io.github.gabrielxyz404.gabiflix] ] with score 60 and providerId 2
+12-08 03:26:29.274   469  5630 D EGL_emulation: eglCreateContext: 0xf1632900: maj 3 min 0 rcv 3
+12-08 03:26:29.307   287  3631 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-08 03:26:29.316   287  3631 D goldfish-address-space: claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-08 03:26:29.320   469  5630 D EGL_emulation: eglMakeCurrent: 0xf1632900: ver 3 0 (tinfo 0xf1878ed0) (first time)
+12-08 03:26:29.320   287  3631 D goldfish-address-space: claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-08 03:26:30.161  3457  3483 I OpenGLRenderer: Davey! duration=923ms; Flags=1, IntendedVsync=656599816502, Vsync=656616483168, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=656623940213, AnimationStart=656623941324, PerformTraversalsStart=656623941565, DrawStart=656716105232, SyncQueued=656772874623, SyncStart=656805064973, IssueDrawCommandsStart=656807638895, SwapBuffers=657542362076, FrameCompleted=657555123446, DequeueBufferDuration=22303, QueueBufferDuration=174910, GpuCompleted=72904454231491230, 
+12-08 03:26:30.165  3457  3457 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-08 03:26:30.358   287  3631 D goldfish-address-space: claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: error parsing cast info Json {"device_info":{"4k_blocked":0,"capabilities":{"audio_hdr_supported":false,"audio_surround_mode_supported":false,"cast_connect_supported":true,"cloudcast_supported":true,"display_supported":true,"fdr_supported":false,"hdmi_prefer_50hz_supported":false,"hdmi_prefer_high_fps_supported":false,"hotspot_supported":false,"https_setup_supported":true,"keep_hotspot_until_connected_supported":true,"opencast_supported":false,"reboot_supported":false,"renaming_supported":true,"set_group_audio_delay_supported":true,"setup_supported":false,"stats_supported":false,"system_sound_effects_supported":false,"wifi_auto_save_supported":true,"wifi_supported":false},"cloud_device_id":"FCA9C61E669E7475B55B19BD0C871545","factory_country_code":"","hotspot_bssid":"FA:8F:8B:93:BA:18","mac_address":"00:00:00:00:00:00","manufacturer":"Google","model_name":"AOSP TV on x86","product_name":"generic_x86","public_key":"MIIBCgKCAQEAkEHMFgttb0\/LScXdtM9gW5naoZLfp87aZtaP85jlzeNsu22hTY4F0FIwNdNGxTVXl6266d312nmGhHH9pg0Iq9lJe2XaNb5+mUH00rGaAcLmRGxBrkqvVE2YYemX4IRd5u9RCNyr9e8+gO6dHN6UQruZdyHtRaRxhFT5zP4YtWAWkeP5Y+4zx2cAXFTrUZ1u7MSZsblaAGmfiboGMGi9O3HU0qj3aVN4jalKoxZduduybWA+jPHy\/fRF5Fy3izUGXR1QL2uagxZpOOCyNDRq9D9nHX3htwLwM8m\/ApcZn6yDJvSo3QzpZGM3QdFAYMf19FmV3Ae36nSFPutmK0e\/QQIDAQAB","ssdp_udn":"06927372-2534-8708-a8e4-9cb096345ba0","uma_client_id":"5e322208-ec5f-4dae-8358-01229e9f1d96","uptime":657.740419,"weave_device_id":""}}
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: org.json.JSONException: No value for sign
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at org.json.JSONObject.get(JSONObject.java:400)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at org.json.JSONObject.getJSONObject(JSONObject.java:620)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at mrg.a(PG:3)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at mrh.call(PG:25)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at eiw.a(Unknown Source:2)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at vhu.call(PG:2)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at tjh.run(PG:1)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at til.run(PG:2)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at tit.run(PG:3)
+12-08 03:26:30.361  5546  5601 E katniss_search_LoadCastServiceInfoTaskImpl: 	at java.lang.Thread.run(Thread.java:923)
+12-08 03:26:30.361  5546  5601 W katniss_search_LoadCastServiceInfoTaskImpl: Failed to get cast id and certificate from cast service.
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: [LoadCastServiceInfoTask] attempt failed. Potentially retrying...
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: java.lang.Exception: Failed to get cast id and certificate.
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at mrh.call(PG:68)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at eiw.a(Unknown Source:2)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at vhu.call(PG:2)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at tjh.run(PG:1)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at til.run(PG:2)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at tit.run(PG:3)
+12-08 03:26:30.361  5546  5622 I katniss_search_RetryingFuture: 	at java.lang.Thread.run(Thread.java:923)
+12-08 03:26:30.445   287  3631 D goldfish-address-space: claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-08 03:26:30.446  3457  3483 I OpenGLRenderer: Davey! duration=985ms; Flags=1, IntendedVsync=656649831020, Vsync=657549830984, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=657558590950, AnimationStart=657558591841, PerformTraversalsStart=657558592011, DrawStart=657562625289, SyncQueued=657562666951, SyncStart=657767435744, IssueDrawCommandsStart=657767575031, SwapBuffers=657807569227, FrameCompleted=657839889930, DequeueBufferDuration=1316514, QueueBufferDuration=207288, GpuCompleted=43984843964424, 
+12-08 03:26:30.447  3457  3457 I GabiFlixPlayer: ciclo: onStop, tocando=false, tempo=599885, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+12-08 03:26:30.447  3457  3457 I GFLIFE  : PlayerActivity.onDestroy finishing=true
+12-08 03:26:30.448  3457  3457 I GFPERF  : fechar: onDestroy bloqueou a thread da tela 1 ms (novo, fila); onDestroy inteiro 1 ms
+12-08 03:26:30.458  1032  1032 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-08 03:26:30.459  1032  1032 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-08 03:26:30.459  1032  1032 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-08 03:26:30.514  3457  3627 E BufferQueueProducer: [SurfaceTexture-0-3457-0](id:d8100000000,api:1,p:3457,c:3457) queueBuffer: BufferQueue has been abandoned
+12-08 03:26:30.514  3457  3627 E Surface : queueBuffer: error queuing buffer to SurfaceTexture, -19
+12-08 03:26:30.514  3457  3627 E BufferQueueProducer: [SurfaceTexture-0-3457-0](id:d8100000000,api:1,p:3457,c:3457) dequeueBuffer: BufferQueue has been abandoned
+12-08 03:26:30.514  3457  3627 E EGL_emulation: tid 3627: swapBuffers(681): error 0x300d (EGL_BAD_SURFACE)
+12-08 03:26:30.553  3457  3627 E EGL_emulation: egl_window_surface_t::swapBuffers called with NULL buffer
+12-08 03:26:30.553  3457  3627 E EGL_emulation: tid 3627: swapBuffers(639): error 0x300d (EGL_BAD_SURFACE)
+12-08 03:26:30.587  5635  5637 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-08 03:26:30.614   309   409 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-08 03:26:30.614   309   409 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-08 03:26:30.615  3457  3559 D AudioTrack: stop(16): called with 0 frames delivered
+12-08 03:26:30.616   469   565 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-08 03:26:30.618  3457  5632 I GFPERF  : fechar: libVLC solto na fila em 170 ms (fora da thread da tela)
+12-08 03:26:30.660   309   405 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-08 03:26:30.660   309   405 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-08 03:26:30.660   469  3577 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-08 03:26:30.672  5376  5376 W katniss_interactor_CastIdRetrievalTask: Loading Cast Info...
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: LocationOracle failed to update location within time threshold.
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: java.util.concurrent.TimeoutException: Waited 5000 milliseconds (plus 37 milliseconds, 30372 nanoseconds delay) for agnt@e17153b[status=PENDING, setFuture=[SettableFuture@eee3458[status=PENDING]]]
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at agnp.get(PG:47)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at eqk.a(PG:4)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at eqk.doInBackground(PG:1)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-08 03:26:31.877  5546  5613 W katniss_search_LocationTask: 	at java.lang.Thread.run(Thread.java:923)
+12-08 03:26:32.121   469  3577 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-08 03:26:32.464  3640  4298 I PhenotypeProcessReaper: Memory state is: 125
