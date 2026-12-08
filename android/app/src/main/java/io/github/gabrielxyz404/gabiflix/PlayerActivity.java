@@ -346,7 +346,7 @@ public class PlayerActivity extends Activity {
         rateHold = false;
         if (handedOff && rateApplied) return;   // episódio seguinte (ver handOff): não se larga nada
         keepModeId = 0;
-        if (rateApplied) { rateApplied = false; try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {} fakeCurId = 1; glog("cadência: pedido largado ao fechar"); }
+        if (rateApplied) { rateApplied = false; try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.preferredDisplayModeId = 0; getWindow().setAttributes(lp); } catch (Throwable ignored) {} glog("cadência: pedido largado ao fechar"); }
     }
 
     /** o player seguinte (episódio) pede logo o mesmo modo, antes de qualquer imagem, para o ecrã não voltar atrás nem trocar de novo */
