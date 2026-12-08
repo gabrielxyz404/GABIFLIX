@@ -1,0 +1,34 @@
+{
+ "antes": {
+  "antes_da_publicacao": {
+   "v-home.js": "1",
+   "v-search.js": "1"
+  },
+  "depois_da_publicacao": {
+   "v-home.js": "1",
+   "v-search.js": "2"
+  },
+  "ficheiros_js_css_pedidos_ao_servidor": [
+   "v-search.js"
+  ]
+ },
+ "depois": {
+  "antes_da_publicacao": {
+   "v-home.js": "1",
+   "v-search.js": "1"
+  },
+  "depois_da_publicacao": {
+   "v-home.js": "2",
+   "v-search.js": "2"
+  },
+  "ficheiros_js_css_pedidos_ao_servidor": [
+   "v-home.js",
+   "v-search.js"
+  ]
+ },
+ "verificacao": {
+  "nome": "14: depois de publicar dois ficheiros, a abertura seguinte traz os dois novos (antes: mistura)",
+  "ok": true,
+  "antes_misturou": true
+ }
+}
