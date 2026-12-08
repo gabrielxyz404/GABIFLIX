@@ -1,0 +1,34 @@
+=== antes de abrir semelhantes-rapido (t=5s)
+Tasks: 277 total,   1 running, 276 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  2839424K used,  1177100K free,   250900K buffers
+ Swap:  3012388K total,    38144K used,  2974244K free,  1622524K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7569 root         20   0  10G 5.0M 4.2M R  0.0   0.1   0:00.01 top -n 1 -b -m 8
+ 7528 artd         20   0  10G  11M 9.2M S  0.0   0.2   0:00.02 artd
+ 7526 root         20   0    0    0    0 I  0.0   0.0   0:00.05 [kworker/1:2-events]
+ 6898 root         20   0    0    0    0 I  0.0   0.0   0:00.04 [kworker/0:0-events]
+ 3305 u0_a103      20   0  29G 133M  86M S  0.0   3.3   0:00.09 com.android.webview:webview_apk
+ 3252 u0_a103      20   0  13G 102M  55M S  0.0   2.5   0:00.08 com.android.webview:webview_service
+ 2282 root         20   0  10G 4.5M 3.8M S  0.0   0.1   0:00.00 abb
+ 2225 root         20   0  10G  11M 5.4M S  0.0   0.2   0:01.16 adbd --root_seclabel=u:r:su:s0
+
+anr: 
+
+1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-08 18:59:21.697   801   851 V WindowManagerShell: start default transition animation, info = {id=68 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{9966f05 u0 io.github.gabrielxyz404.gabiflix/.tv.TvDetailActivity)/@0x34579aa sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{95148dd u0 io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity)/@0x322c99b sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+12-08 18:59:21.912   504  2199 D CoreBackPreview: Window{ff80344 u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity}: Setting back callback null
+12-08 18:59:21.913   504  2199 W InputManager-JNI: Input channel object 'ff80344 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.tv.TvDetailActivity (client)' was disposed without first being removed with the input manager!
+12-08 18:59:27.174   504   527 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-08 18:59:27.174   504   527 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-08 18:59:27.174   504   527 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-08 18:59:27.174   504   527 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-08 18:59:27.174   504   527 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-08 18:59:27.368   801   860 W Looper  : Slow delivery took 30ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@4e5a08d m=0
+
+=== antes de abrir semelhantes-refina (t=398s)
+
+anr: 
+
+
+
