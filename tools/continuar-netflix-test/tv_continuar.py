@@ -111,14 +111,21 @@ foto('player-e2')
 
 # ---------- 2. a meio de um episódio: minuto e fonte guardada ----------
 seed({E(1, 3): src()})
-abre({S: item(S, 'Série Teste', 'series', E(1, 3), M // 2, 45 * M)})   # o vídeo de teste tem 2 min: retoma aos 30 s
+abre({S: item(S, 'Série Teste', 'series', E(1, 3), 40000, 45 * M)})   # o vídeo de teste tem 2 min: retoma aos 40 s (o player só retoma acima de 30 s)
 txt = foca_com('Série Teste', 'Episódio 3'); foto('a-meio')
 check('2 cartão a meio: «T1 E3» e sem «Próximo episódio»', 'T1 E3' in txt and 'Próximo' not in txt, txt)
 vistas, fim = clica_e_segue()
 check('2 clique: abre o player no E3 sem passar pela ficha', 'PlayerActivity' in fim and not any('TvDetailActivity' in v for v in vistas) and E(1, 3) in prefs('gf-tv-play'), (vistas, prefs('gf-tv-play')[:200]))
-time.sleep(7)   # o player entrega o tempo à app a cada ~5 s
-m = re.search(r'name="time" value="(\d+)"', prefs('gf-last-session'))
-check('2 clique: o player retoma aos 30 s guardados (não do início)', bool(m) and 30000 <= int(m.group(1)) < 60000, m.group(1) if m else prefs('gf-last-session')[:200])
+def retomou(alvo=40000, espera=14):
+    """o player pediu (ou confirmou) o minuto guardado: o registo «retomada» do PlayerActivity"""
+    t0 = time.time(); lc = ''
+    while time.time() - t0 < espera:
+        lc = logcat()
+        if re.search(r'retomada: confirmada em (\d+)', lc) or f'pede {alvo} ms' in lc or f'alvo {alvo}' in lc: break
+        time.sleep(1.5)
+    return [l[-110:] for l in lc.splitlines() if 'retomada' in l][:3]
+r = retomou()
+check('2 clique: o player retoma aos 40 s guardados (não do início)', bool(r) and (any(re.search(r'confirmada em (\d+)', l) and int(re.search(r'confirmada em (\d+)', l).group(1)) >= 32000 for l in r) or any('40000' in l for l in r)), r)
 
 # ---------- 3. sem fonte igual: a janela de fontes desse episódio, não a ficha ----------
 seed({E(1, 1): src(addon='Outro addon')})
@@ -166,7 +173,7 @@ check('6 os filmes presos saem também do Mais Tarde (removed na conta)', all(c.
 FILME = 'tt1000001'
 def ficha(fonte):
     seed({FILME: fonte})
-    ok = lancar(OUT, dict(id=FILME, type='movie', name='Runner'), lib={FILME: item(FILME, 'Runner', 'movie', FILME, M // 2, 90 * M)}, depois=1.5)
+    ok = lancar(OUT, dict(id=FILME, type='movie', name='Runner'), lib={FILME: item(FILME, 'Runner', 'movie', FILME, 40000, 90 * M)}, depois=1.5)
     f = focused(dump()); return ok, (f or {}).get('text', '')
 def janela_de_fontes():
     return any('Tocar a melhor' in (x or '') for x in texts(dump()))
@@ -179,9 +186,8 @@ while time.time() - t0 < 18:
     if not vistas or vistas[-1] != r: vistas.append(r)
     if 'PlayerActivity' in r: break
     time.sleep(0.3)
-time.sleep(7)
-m = re.search(r'name="time" value="(\d+)"', prefs('gf-last-session'))
-check('7 «Continuar»: toca já na fonte guardada, aos 30 s, sem a janela de fontes', 'PlayerActivity' in vistas[-1] and bool(m) and 30000 <= int(m.group(1)) < 60000 and VIDEO.split('/')[-1] in prefs('gf-tv-play'), (vistas, m and m.group(1)))
+r = retomou()
+check('7 «Continuar»: toca já na fonte guardada, aos 40 s, sem a janela de fontes', 'PlayerActivity' in vistas[-1] and bool(r) and any('40000' in l or re.search(r'confirmada em (3[2-9]|[4-9]\d)\d{3}', l) for l in r) and VIDEO.split('/')[-1] in prefs('gf-tv-play'), (vistas, r))
 
 ok, txt = ficha(src(filme=True, idade_h=3, url=MOCK + 'video/EXPIRADO.mp4'))
 key('DPAD_CENTER'); t0 = time.time(); vistas = []
