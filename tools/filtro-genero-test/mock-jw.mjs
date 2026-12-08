@@ -5,7 +5,7 @@ globalThis.setTimeout = (f, ms, ...a) => realSetTimeout(f, 0, ...a);
 
 const PKG = { BR: ['Netflix', 'Disney Plus', 'Amazon Prime Video', 'Max', 'Apple TV Plus', 'Paramount Plus', 'Globoplay', 'Claro video'], PT: ['Netflix', 'Disney Plus', 'Amazon Prime Video', 'Max', 'Apple TV Plus', 'Paramount Plus'] };
 const SHORT = ['nfx', 'dnp', 'prv', 'hbm', 'atp', 'pmp', 'gop', 'clv'];
-const GEN = ['act', 'ani', 'cmy', 'crm', 'doc', 'drm', 'eur', 'fml', 'fnt', 'hist', 'hrr', 'msc', 'rly', 'rma', 'scf', 'spt', 'trl', 'war', 'wsn'];
+const GEN = ['act', 'ani', 'cmy', 'crm', 'doc', 'drm', 'eur', 'fml', 'fnt', 'hst', 'hrr', 'msc', 'rly', 'rma', 'scf', 'spt', 'trl', 'war', 'wsn'];
 const TOTAL = 140;
 
 function node(i, objectType, country, genreFilter) {

@@ -34,7 +34,9 @@ const GENRES = [
 // Só se acrescenta ao FIM (os números já gravados nos ficheiros e nos apps não mudam de sentido).
 // Os nomes em português vão num mapa igual no site (ui/js/generos.js) e na TV (TvGenres.java).
 // O JustWatch tem ainda "eur" (cinema europeu), que não é um género e fica de fora.
-export const GENRE_IDS = ['act', 'ani', 'cmy', 'crm', 'doc', 'drm', 'fml', 'fnt', 'hist', 'hrr', 'msc', 'rly', 'rma', 'scf', 'spt', 'trl', 'war', 'wsn'];
+export const GENRE_IDS = ['act', 'ani', 'cmy', 'crm', 'doc', 'drm', 'fml', 'fnt', 'hst', 'hrr', 'msc', 'rly', 'rma', 'scf', 'spt', 'trl', 'war', 'wsn'];
+// códigos que o JustWatch devolveu e não estão na lista (ficam de fora dos ficheiros; aparecem no fim da corrida e em info.json para se ver se falta algum género)
+export const UNKNOWN_GENRES = new Map();
 const CINE_POOL = 1000;    // títulos populares analisados para a Cinemateca
 const STREAMING_TYPES = new Set(['FLATRATE', 'FREE', 'ADS', 'FLATRATE_AND_BUY']);
 
@@ -110,6 +112,15 @@ function jwImage(url, kind, size) {
     return m ? `https://images.justwatch.com/${kind}/${m[1]}/${size}/img` : null;
 }
 
+function genreNumbers(genres) {
+    const out = new Set();
+    for (const x of genres || []) {
+        const code = x && x.shortName, i = GENRE_IDS.indexOf(code);
+        if (i >= 0) out.add(i); else if (code) UNKNOWN_GENRES.set(code, (UNKNOWN_GENRES.get(code) || 0) + 1);
+    }
+    return [...out].sort((a, b) => a - b);
+}
+
 export function toMeta(node) {
     const c = node.content || {};
     const imdb = c.externalIds && c.externalIds.imdbId;
@@ -129,7 +140,7 @@ export function toMeta(node) {
         _cinema: [...(node.offersBR || []), ...(node.offersPT || [])].some(o => o.monetizationType === 'CINEMA'),
         _desc: c.shortDescription || null,
         _orig: c.originalTitle || null,
-        _g: [...new Set((c.genres || []).map(x => GENRE_IDS.indexOf(x && x.shortName)).filter(i => i >= 0))].sort((a, b) => a - b)
+        _g: genreNumbers(c.genres)
     };
 }
 
@@ -540,6 +551,8 @@ async function main() {
     await serviceArt();
 
     await saveDescriptions(info);
+    info.unknownGenres = Object.fromEntries(UNKNOWN_GENRES);
+    console.log('  géneros do JustWatch fora da lista:', JSON.stringify(info.unknownGenres));
     await writeFile('data/info.json', JSON.stringify(info, null, 2));
     console.log('Pronto:', JSON.stringify(info.counts));
 }

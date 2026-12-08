@@ -274,7 +274,7 @@
         function open() {
             if (pop) { close(true); return; }
             var phone = FP.phone();
-            pop = el('div', 'fp-genre-pop' + (phone ? ' is-sheet' : '')); pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-label', 'Género');
+            pop = el('div', 'fp-genre-pop' + (phone ? ' is-sheet' : ''));
             pop.style.setProperty('--gf-brand', ctx.s.color);
             if (phone) {
                 scrim = el('div', 'fp-genre-scrim'); document.body.appendChild(scrim);
@@ -286,7 +286,7 @@
                 var end = function (e) { if (y0 == null) return; var d = e.clientY - y0; y0 = null; pop.style.transform = ''; if (d > 70) close(true); };
                 pop.addEventListener('pointerup', end); pop.addEventListener('pointercancel', end);
             }
-            var box = el('div', 'fp-genre-list');
+            var box = el('div', 'fp-genre-list'); box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Género');
             [{ i: null, name: sec.title, n: list.length }].concat(opts).forEach(function (o, k) {
                 var on = (o.i == null ? sel == null : sel === o.i), b = el('button', 'fp-genre-opt' + (k === 0 ? ' is-all' : '') + (on ? ' is-on' : ''));
                 b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.setAttribute('data-fp', 'genre-opt'); b.setAttribute('data-g', o.i == null ? '' : String(o.i));

@@ -39,7 +39,7 @@ for V in antes depois; do
     key DPAD_CENTER; sleep 1.5; T=$(texts); say "depois folha: $T"; snap 03-folha 0.5
     echo "$T" | grep -q "Ação e aventura\|Comédia" || bad "depois: a folha não mostra géneros"
     F=$(focus); echo "$F" | grep -q "Todos os filmes" || bad "depois: a folha devia abrir com «Todos os filmes» em foco (foi: $F)"
-    key DPAD_DOWN DPAD_DOWN; PICK=$(focus | sed 's/ [0-9]*$//'); say "depois escolhe: $PICK"; key DPAD_CENTER; sleep 3
+    key DPAD_DOWN DPAD_DOWN; PICK=$(focus | sed 's/ *[0-9]* *$//'); say "depois escolhe: $PICK"; key DPAD_CENTER; sleep 3
     T=$(texts); say "depois filtrada: $T"; snap 04-filtrada 0.5
     echo "$T" | grep -q "Todos os filmes › " || bad "depois: o título não acompanha a escolha"
     F=$(focus); echo "$F" | grep -q "›\|$PICK" && say "foco voltou ao botão: $F" || bad "depois: o foco devia voltar ao botão (foi: $F)"
