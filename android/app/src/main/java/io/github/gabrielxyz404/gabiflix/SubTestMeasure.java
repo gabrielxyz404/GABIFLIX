@@ -27,6 +27,7 @@ import java.util.regex.Pattern;
 import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
 import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
 import io.github.gabrielxyz404.gabiflix.audiosync.PtVariant;
+import io.github.gabrielxyz404.gabiflix.audiosync.SourceNotice;
 
 /**
  * As medições reais do teste de legendas (o motor e o resumo estão em SubTestEngine/SubTestReport). Sem tocar vídeo: catálogos do app, fontes dos addons da
@@ -273,6 +274,13 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     /** os endereços das OUTRAS legendas PT de cada título (só em memória: nunca vão para o relatório nem para o disco); índice do título -> endereços + etiquetas de idioma */
     private final java.util.Map<Integer, List<String[]>> otherSubs = new java.util.concurrent.ConcurrentHashMap<>();
     private static final int MAX_OTHERS = 6;
+    /** v4/B2: os endereços das fontes que eram um vídeo de aviso, por título (só em memória: nunca vão para o relatório nem para o disco) */
+    private final java.util.Map<Integer, java.util.Set<String>> noticeSkips = new java.util.concurrent.ConcurrentHashMap<>();
+    private void noticeSkipped(int idx, String url) {
+        java.util.Set<String> s = noticeSkips.get(idx);
+        if (s == null) { s = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>()); noticeSkips.put(idx, s); }
+        s.add(url);
+    }
 
     // ---------------------------------------------------------------- fase leve
     @Override public SubTestEngine.Row light(SubTestEngine.Title t, int idx, SubTestEngine.Ctl ctl) throws Exception {
@@ -293,11 +301,22 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (srcs.isEmpty()) { r.light = "sem_fonte"; return r; }
             // o moviehash e a pesquisa de legendas são feitos no ficheiro que o PLAYER tocaria (RD/TB, em cache, melhor qualidade), com o mesmo pedido do player
             // (videoHash + videoSize + filename, e a pesquisa simples se a do hash não traz PT): o ficheiro mais leve não é o que o player abre
-            Src src = chooseComplete(srcs);
+            // v4/B2: um ficheiro de aviso (poucas centenas de KB para um título de dezenas de minutos) não é o filme: passa à fonte seguinte (até 3), sem tratar como falha
+            Src src = null;
+            SubtitleSync.VideoHash vh = null;
+            ArrayList<Src> pool = new ArrayList<>(srcs);
+            for (int tries = 0; tries < 3 && !pool.isEmpty(); tries++) {
+                Src cand = chooseComplete(pool);
+                pool.remove(cand);
+                ctl.step = "moviehash";
+                SubtitleSync.VideoHash h = SubtitleSync.computeHashTimeboxed(cand.url, 25000);
+                bytes.addAndGet(2 * 65536 + 1500);
+                if (SourceNotice.bySize(h.size, t.runtimeMs)) { r.noticeSkips++; noticeSkipped(idx, cand.url); continue; }
+                src = cand; vh = h;
+                break;
+            }
+            if (src == null) { r.light = "sem_fonte"; r.fail = "todas as fontes tentadas eram ficheiros de aviso"; return r; }
             r.fonte = src.label;
-            ctl.step = "moviehash";
-            SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(src.url, 25000);
-            bytes.addAndGet(2 * 65536 + 1500);
             String fname = SubtitleSync.fileNameOf(src.url, vh);
             ctl.step = "a procurar legendas";
             final String subsBase = cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE;
@@ -470,8 +489,11 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (!sf.exists()) { r.audio = "ERROR"; r.note = "legenda em falta na cache"; return; }
             String text = new String(Files.readAllBytes(sf.toPath()), StandardCharsets.UTF_8);
             List<Src> srcs = sources(t.type, r.videoId.isEmpty() ? t.videoId : r.videoId, bytes);
+            // v4/B2: sem os ficheiros de aviso já vistos (só em memória: os endereços nunca vão para o relatório)
+            java.util.Set<String> skipped = noticeSkips.get(r.idx);
+            if (skipped != null) srcs.removeIf(x -> skipped.contains(x.url));
             Src src = srcs.isEmpty() ? null : (complete ? chooseComplete(srcs) : chooseLight(srcs));
-            if (src == null) { r.audio = "ERROR"; r.note = "sem fonte"; return; }
+            if (src == null) { r.audio = "ERROR"; r.note = skipped != null && !skipped.isEmpty() ? "só havia ficheiros de aviso" : "sem fonte"; return; }
             r.fonte = src.label;
             core.maxWindows = complete ? 0 : 3;   // Poupança: só a etapa 1 (3 janelas perto); medido: com 2 janelas o motor recusa sempre (as portas pedem 3)
             // se o player abrir (TV ou telemóvel), o título em curso é abandonado: o teste não disputa rede e CPU com o filme
@@ -492,9 +514,23 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             ctl.step = "outras legendas PT";
             final List<CandidateScan.Cand> others = loadOthers(r.idx, bytes);
             ctl.step = "áudio janela 1/3";
-            try { o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others); }
+            try {
+                o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others);
+                // v4/B2: a fonte era um vídeo de aviso: passa à fonte seguinte (até 2 vezes), sem contar como falha de captura
+                for (int again = 0; again < 2 && o.unavailable && !ctl.cancel; again++) {
+                    r.noticeSkips++; noticeSkipped(r.idx, src.url);
+                    srcs.remove(src);
+                    Src nx = srcs.isEmpty() ? null : (complete ? chooseComplete(srcs) : chooseLight(srcs));
+                    if (nx == null) break;
+                    src = nx; r.fonte = src.label;
+                    ctl.step = "outra fonte";
+                    o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others);
+                }
+                if (o.unavailable) { r.noticeSkips++; noticeSkipped(r.idx, src.url); }
+            }
             finally { done[0] = true; watch.interrupt(); }
             fill(r, o, false);
+            if (o.unavailable) r.origem = "fonte_aviso";
             // v4/M2: os dados para repetir esta análise offline (janelas de fala quantizadas e falas das legendas; sem áudio, texto, endereços nem chaves)
             try { r.replay = SubTestReplay.build(t.runtimeMs, 60_000L, o.windows, Cue.parseSrt(text), others); } catch (Throwable ignored) { r.replay = ""; }
             r.subVariant = "?";

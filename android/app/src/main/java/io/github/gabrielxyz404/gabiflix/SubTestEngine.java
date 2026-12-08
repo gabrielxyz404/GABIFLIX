@@ -86,6 +86,8 @@ final class SubTestEngine {
         boolean suspect, demoted;
         /** v4/M2: os dados para repetir a análise de áudio offline (SubTestReplay: janelas de fala quantizadas + falas das legendas, sem endereços); "" = não gravado */
         String replay = "";
+        /** v4/B2: fontes que eram um vídeo de aviso (muito mais curto do que o título; poucas centenas de KB) e foram saltadas, na fase leve (pelo tamanho) e na de áudio (pela captura); campo novo: linhas antigas ficam a zero */
+        int noticeSkips;
         /** v4/M1: o caminho do player na escolha da legenda (campos novos: linhas antigas ficam vazias/zero). embPt: 0 = não vi, 1 = o ficheiro não tem PT embutida, 2 = só forçada,
          *  3 = tem PT embutida completa (o player usa-a); pathRef = referência de tempo usada (hash, embutida, nenhuma); pathKind = como a legenda foi escolhida (alinhada, PT do hash,
          *  consenso, lista); pathAligned = quantas PT alinharam; textShiftMs = deslocamento que o texto aplicou à legenda escolhida (o áudio mede o que sobra) */

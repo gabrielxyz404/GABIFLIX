@@ -13,6 +13,7 @@ import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
 import io.github.gabrielxyz404.gabiflix.audiosync.Decision;
 import io.github.gabrielxyz404.gabiflix.audiosync.NearFlow;
 import io.github.gabrielxyz404.gabiflix.audiosync.Segment;
+import io.github.gabrielxyz404.gabiflix.audiosync.SourceNotice;
 import io.github.gabrielxyz404.gabiflix.audiosync.DspVad;
 import io.github.gabrielxyz404.gabiflix.audiosync.Recheck;
 import io.github.gabrielxyz404.gabiflix.audiosync.Result;
@@ -90,6 +91,10 @@ final class AudioSyncCore {
         AudioSyncSession.NearStats near;
         /** erro estimado da correção final (ms) e se foi preciso confirmá-la (ver Decision) */
         double estErrMs;
+        /** v4/B2: o ficheiro é um vídeo de aviso (muito mais curto do que o título): a FONTE não serve (não é falha de captura); quem chama passa à fonte seguinte */
+        boolean unavailable;
+        /** v4/T1-T2: este resultado já tinha sido entregue antes (early) e a auditoria o confirmou (igual) ou o reviu (revised) */
+        boolean earlyDelivered, auditSame;
     }
 
     /** a melhor outra legenda confirmada pelas janelas já capturadas */
@@ -107,6 +112,9 @@ final class AudioSyncCore {
 
     /** o áudio é o mesmo enquanto o filme e a faixa de áudio forem os mesmos */
     synchronized void cacheKey(String url, int audioTrack, long durMs) {
+        expectedMs = durMs;
+        noticeSeen = false;
+        noticeMs = 0;
         String k = url + "|" + audioTrack + "|" + durMs;
         if (!k.equals(wcacheKey)) { wcache.clear(); wcacheKey = k; }
     }
@@ -326,6 +334,10 @@ final class AudioSyncCore {
 
     /** por que a última captura falhou (frase curta, para o registro e para o painel) */
     private volatile String lastCapFail = "";
+    /** v4/B2: a duração esperada do título (a que quem chama deu) e se uma captura provou que o ficheiro é um vídeo de aviso */
+    private volatile long expectedMs;
+    private volatile boolean noticeSeen;
+    private volatile long noticeMs;
 
     private Window captureWindow(String url, long startMs, long lenMs, Outcome o) throws Exception {
         return captureWindow(url, startMs, lenMs, o, capAt(0));
@@ -372,7 +384,16 @@ final class AudioSyncCore {
         o.kind = cap != null && cap.isCancelled() ? Outcome.CANCELLED : Outcome.ERROR;
         o.note = "captura da janela " + idx + " falhou: " + lastCapFail;
         o.msg = "Não consegui ouvir o áudio do filme (" + lastCapFail + ").";
+        if (noticeSeen) markUnavailable(o);
         return o;
+    }
+
+    /** v4/B2: não é uma falha de captura: a fonte é um vídeo de aviso */
+    private void markUnavailable(Outcome o) {
+        o.kind = Outcome.ERROR;
+        o.unavailable = true;
+        o.note = SourceNotice.message(noticeMs);
+        o.msg = "Esta fonte é um vídeo de aviso, não o filme. Tenta outra fonte.";
     }
 
     private Outcome cancelledOut(Outcome o) { o.kind = Outcome.CANCELLED; o.note = "cancelado"; return o; }
@@ -665,7 +686,12 @@ final class AudioSyncCore {
      * e junta; se ainda ficar abaixo do mínimo útil, tenta a janela inteira com a configuração alternativa (ver CaptureFill).
      */
     private short[] captureRaw(String url, long st, long ln, Outcome o, long dl) throws Exception {
-        CaptureFill.Fill f = CaptureFill.fill(st, ln, (s, l, cfg) -> capturePart(url, s, l, o, dl, cfg), MIN_PARTIAL, 3, () -> hardCancelled() || SystemClock.uptimeMillis() >= dl);
+        CaptureFill.Fill f = CaptureFill.fill(st, ln, (s, l, cfg) -> capturePart(url, s, l, o, dl, cfg), MIN_PARTIAL, 3, () -> hardCancelled() || SystemClock.uptimeMillis() >= dl, expectedMs);
+        if (f.notice) {
+            noticeSeen = true; noticeMs = f.noticeMs; lastCapFail = f.fail;
+            log("janela de " + st / 1000 + " s: " + f.fail + " [" + f.trail + "]: a fonte não serve (não é falha de captura), sem mais tentativas");
+            return null;
+        }
         if (f.parts > 1 || f.pcm == null) log("janela de " + st / 1000 + " s: " + f.parts + (f.parts == 1 ? " captura" : " capturas") + " [" + f.trail + "]" + (f.pcm == null ? " -> não serviu: " + f.fail : f.complete ? " -> completa" : " -> cortada (serve)"));
         if (f.pcm == null) {
             if (!f.fail.equals("cancelado") && !hardCancel) lastCapFail = f.fail.startsWith("o áudio veio curto") ? f.fail + " [" + f.trail + "]" : f.fail;
@@ -822,6 +848,17 @@ final class AudioSyncCore {
      * (deadlineMs) com resultado parcial (>= 2 janelas), captura em fila e VAD em paralelo. Nunca depende de o filme estar parado.
      */
     Outcome runNear(int tok, String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others) {
+        return runNear(tok, url, subText, durMs, posMs, currentDelay, deadlineMs, others, null);
+    }
+
+    /** v4/T1-T2: chamado na thread da análise com o resultado que já se pode mostrar (a auditoria corre depois); a Outcome final volta marcada earlyDelivered/auditSame */
+    interface EarlyHook { void on(Outcome early); }
+
+    /**
+     * @param earlyHook v4/T1-T2 (null = como no v3: um só resultado, no fim): recebe, logo que a etapa 1 decide (já certa, ou correção pequena), o resultado a mostrar já; a janela tardia e a
+     *                  3.ª janela correm depois como auditoria e a Outcome devolvida é a final (earlyDelivered; auditSame = a auditoria confirmou o que já se mostrou)
+     */
+    Outcome runNear(int tok, String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others, EarlyHook earlyHook) {
         synchronized (lock) {
             busy = true;
             Outcome o = new Outcome();
@@ -841,11 +878,27 @@ final class AudioSyncCore {
                 if (durMs <= 0) { o.kind = Outcome.SKIPPED; o.note = "duração desconhecida"; o.msg = "A duração do filme ainda não é conhecida."; return o; }
                 if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto"; o.msg = "O vídeo é curto demais para conferir pelo áudio."; return o; }
                 say("A acertar legendas…");
-                AudioAligner.Params P = new AudioAligner.Params();
+                final AudioAligner.Params P = new AudioAligner.Params();
+                P.posMs = posMs;   // v4/A3: os trechos já vistos (atrás da posição) não exigem prova
                 pipe = new NearPipe(url, o, dl);
                 final NearPipe pp = pipe;
                 Window[][] used = new Window[1][];
                 AudioSyncSession.NearStats ns = new AudioSyncSession.NearStats();
+                final Decision[] earlyDec = new Decision[1];
+                AudioSyncSession.Early ec = earlyHook == null ? null : (er, n, two) -> {
+                    Decision d = Decision.early(er, posMs, currentDelay, P, two);
+                    if (d == null) return;   // nada seguro para mostrar já: espera pelo resultado final
+                    earlyDec[0] = d;
+                    Outcome eo = new Outcome();
+                    applyDecision(eo, d);
+                    eo.result = er;
+                    eo.estErrMs = d.estErrMs;
+                    eo.earlyDelivered = true;
+                    eo.st.windows = n;
+                    eo.note = "[cedo, com " + n + " janelas" + (two ? ", já certa" : "") + "] " + d.note;
+                    log("resultado cedo (" + n + " janelas): " + d.note + " (a auditoria corre a seguir)");
+                    try { earlyHook.on(eo); } catch (Throwable t) { log("resultado cedo: " + t); }
+                };
                 long cw0 = System.nanoTime();
                 Result r = AudioSyncSession.analyzeNear(cues, durMs, WIN_MS, posMs, NEAR_GAP_MS, (st, ln, i, total) -> {
                     WinProgress wp = winProgress;
@@ -854,7 +907,7 @@ final class AudioSyncCore {
                     Window w = pp.get(st, ln);
                     if (w != null) o.st.windows++;
                     return w;
-                }, P, () -> hardCancelled() || SystemClock.uptimeMillis() >= dl, pipe::prefetch, EARLY2, used, ns);
+                }, P, () -> hardCancelled() || SystemClock.uptimeMillis() >= dl, pipe::prefetch, EARLY2, ec, used, ns);
                 o.st.captureWallMs = (System.nanoTime() - cw0) / 1_000_000;
                 log("análise v2: planeadas=" + ns.planned + " falhadas=" + ns.failed + " resoluções=" + ns.solves + " etapa1_aceite=" + ns.stage1Accepted + " prazo=" + ns.stoppedEarly + " janelas=" + (used[0] == null ? 0 : used[0].length));
                 if (hardCancelled()) { o.kind = Outcome.CANCELLED; o.note = "cancelado"; return o; }
@@ -862,6 +915,7 @@ final class AudioSyncCore {
                     o.kind = Outcome.ERROR;
                     o.note = ns.stoppedEarly ? "sem tempo: menos de 2 janelas dentro do prazo de " + deadlineMs / 1000 + " s" : "captura falhou: " + lastCapFail;
                     o.msg = ns.stoppedEarly ? "A rede está lenta para conferir a legenda." : "Não consegui ouvir o áudio do filme (" + lastCapFail + ").";
+                    if (noticeSeen) markUnavailable(o);
                     return o;
                 }
                 o.windows = used[0];
@@ -882,6 +936,7 @@ final class AudioSyncCore {
                         () -> hardCancelled() || SystemClock.uptimeMillis() >= dl + 60_000);
                 o.flow = nf;
                 o.windows = cachedWindows();
+                if (earlyDec[0] != null) { o.earlyDelivered = true; o.auditSame = nf.altId < 0 && Decision.same(earlyDec[0], nf.dec); log("auditoria: " + (o.auditSame ? "confirma o resultado que já se mostrou" : "REVÊ o resultado que já se mostrou")); }
                 applyDecision(o, nf.altId >= 0 ? nf.activeDec : nf.dec);
                 o.estErrMs = nf.dec.estErrMs;
                 if (nf.altId >= 0) {

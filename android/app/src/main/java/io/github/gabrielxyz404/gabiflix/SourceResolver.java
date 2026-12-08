@@ -72,6 +72,30 @@ final class SourceResolver {
         synchronized (all) { return new ArrayList<>(all); }
     }
 
+    /** "148 min", "2h 10min", "1h": a duração em ms (0 = não se percebe) */
+    static long parseRuntimeMs(String r) {
+        if (r == null) return 0;
+        java.util.regex.Matcher h = java.util.regex.Pattern.compile("(\\d+)\\s*h(?:\\D+(\\d+))?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(r);
+        if (h.find()) return (Long.parseLong(h.group(1)) * 60 + (h.group(2) == null ? 0 : Long.parseLong(h.group(2)))) * 60_000L;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(r);
+        return m.find() ? Long.parseLong(m.group(1)) * 60_000L : 0;
+    }
+
+    /** a duração esperada do filme/série (campo "runtime" da ficha; Cinemeta ou a base de fichas dada); 0 = não se sabe. Só para o aviso de "ficheiro de aviso" (v4/B2) */
+    static long runtimeMs(String metaBase, String type, String id, long totalMs) {
+        String[] tries = metaBase != null && metaBase.startsWith("http") ? new String[]{metaBase.replaceAll("/+$", ""), CINEMETA} : new String[]{CINEMETA};
+        for (String base : tries) {
+            try {
+                byte[] raw = HttpFetch.get(base + "/meta/" + enc(type) + "/" + enc(id) + ".json", 5000, 6000, totalMs);
+                if (raw == null) continue;
+                JSONObject m = new JSONObject(new String(raw, java.nio.charset.StandardCharsets.UTF_8)).optJSONObject("meta");
+                long ms = m == null ? 0 : parseRuntimeMs(m.optString("runtime", ""));
+                if (ms > 0) return ms;
+            } catch (Throwable ignored) {}
+        }
+        return 0;
+    }
+
     /** a lista de episódios da série (Cinemeta, ou a base de fichas dada); null se não veio */
     static JSONArray videos(String metaBase, String seriesId, long totalMs) {
         String[] tries = metaBase != null && metaBase.startsWith("http") ? new String[]{metaBase.replaceAll("/+$", ""), CINEMETA} : new String[]{CINEMETA};

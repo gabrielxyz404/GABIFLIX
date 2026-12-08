@@ -10,6 +10,8 @@ import android.widget.FrameLayout;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import io.github.gabrielxyz404.gabiflix.audiosync.SourceNotice;
+
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
@@ -170,8 +172,47 @@ final class PlayerFlow {
         return EpisodeFlow.creditsReached(timeMs, lenMs, credits);
     }
 
+    // ---------- ficheiro de aviso (v4/B2) ----------
+    private boolean noticeChecked;
+    private long noticeSeenAt, noticeLen = -1;
+    private volatile boolean noticePending;
+    /** a verificação do ficheiro de aviso está a decidir: o fim do vídeo não o marca como visto até haver veredito */
+    boolean noticePending() { return noticePending; }
+
+    /**
+     * O ficheiro que está a tocar é um vídeo de aviso (dura segundos, o título dura dezenas de minutos)? Vale para qualquer serviço: compara a duração real com a da ficha
+     * (SourceNotice.byDuration). Barato: um ficheiro normal é despachado pela duração, sem rede; só um ficheiro curto (<= 3 min) pede a ficha, numa thread à parte, e só depois
+     * de a duração se manter igual durante 1 s (a duração inicial do leitor pode estar errada). Se for aviso, passa à fonte seguinte (a mesma troca da fonte morta).
+     */
+    private void checkNotice(long lenMs) {
+        if (noticeChecked) return;
+        if (lenMs > SourceNotice.MAX_NOTICE_MS) { noticeChecked = true; return; }
+        long now = SystemClock.uptimeMillis();
+        if (noticeLen != lenMs) { noticeLen = lenMs; noticeSeenAt = now; return; }
+        if (now - noticeSeenAt < 1000) return;
+        noticeChecked = true;
+        if (bases.isEmpty() || switches >= MAX_SWITCHES || videoId.isEmpty()) return;
+        final long len = lenMs;
+        noticePending = true;
+        Thread t = new Thread(() -> {
+            long exp = SourceResolver.runtimeMs(metaBase, series ? "series" : "movie", series ? seriesId : videoId, 8000);
+            if (!SourceNotice.byDuration(len, exp)) { noticePending = false; return; }
+            ui.post(() -> {
+                noticePending = false;
+                if (destroyed || switching) return;
+                a.glog("fonte de aviso: o ficheiro dura " + len / 1000 + " s e o título " + exp / 60_000 + " min: passa à fonte seguinte");
+                a.noticeFile();
+                if (!onGiveUp(Math.max(0, a.getIntent().getLongExtra(PlayerActivity.EXTRA_START, 0)))) a.flowNoFallback();
+            });
+        }, "gf-aviso");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
     /** a cada ~0,5 s (thread da tela) */
     void tick(long timeMs, long lenMs, boolean paused) {
+        if (!destroyed && !switching && lenMs > 0) checkNotice(lenMs);
         if (!series || destroyed || switching || lenMs <= 0) return;
         if (!resolved && !resolving && timeMs >= lenMs / 2 && lenMs >= minLenMs) resolveNext();
         if (!resolved || next == null) return;

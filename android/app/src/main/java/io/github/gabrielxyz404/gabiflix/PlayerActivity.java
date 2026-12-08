@@ -1440,6 +1440,7 @@ public class PlayerActivity extends Activity {
 
     private void finishFilm() {
         if (ended) return;
+        if (flow != null && flow.noticePending()) { glog("fim do vídeo curto: à espera do veredito do ficheiro de aviso"); return; }
         if (flow != null && flow.onEnded()) return;   // série com próximo episódio: passa para ele em vez de fechar
         ended = true;
         long len = player == null ? 0 : player.getLength();
@@ -1449,6 +1450,10 @@ public class PlayerActivity extends Activity {
     }
 
     private String giveUpWhy = "";
+    private boolean noticeShown;
+
+    /** v4/B2: o ficheiro que toca é um vídeo de aviso (mais curto do que o título): a mensagem do fim passa a dizê-lo e o fim do vídeo não o marca como visto */
+    void noticeFile() { noticeShown = true; giveUpWhy = "ficheiro de aviso"; }
 
     // ---- fonte morta de vez: renova o link uma vez e, se não der, passa logo à fonte de reserva (sem esperar a escada inteira) ----
     private boolean probing;
@@ -1530,11 +1535,11 @@ public class PlayerActivity extends Activity {
         // a posição boa mais recente fica guardada (o Continuar assistindo volta daqui; o filme NÃO é marcado como visto)
         long len = 0;
         try { len = player.getLength(); } catch (Throwable ignored) {}
-        if (lastGoodMs > 0) { if (metaId == null) prefs().edit().putLong(key(), lastGoodMs).apply(); else reportSession(lastGoodMs, len, false); }
-        messageLabel.setText("A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte.");
+        if (lastGoodMs > 0 && !noticeShown) { if (metaId == null) prefs().edit().putLong(key(), lastGoodMs).apply(); else reportSession(lastGoodMs, len, false); }
+        messageLabel.setText(noticeShown ? "Esta fonte é um vídeo de aviso, não o filme.\nToque em voltar e escolha outra fonte." : "A ligação ao vídeo caiu e não voltou.\nToque em voltar e escolha outra fonte.");
         messageLabel.setVisibility(View.VISIBLE);
         setControlsVisible(true);
-        CrashReporter.event("PLAYER_QUEDA_SEM_RECUPERACAO", "A recuperação desistiu: " + why + "\nposição=" + lastGoodMs + " de " + len);
+        if (!noticeShown) CrashReporter.event("PLAYER_QUEDA_SEM_RECUPERACAO", "A recuperação desistiu: " + why + "\nposição=" + lastGoodMs + " de " + len);
     }
 
     private int downloadedPos(int trackId) {

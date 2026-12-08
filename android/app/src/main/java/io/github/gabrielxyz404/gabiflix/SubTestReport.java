@@ -229,6 +229,9 @@ final class SubTestReport {
             b.append("  referência de tempo: do hash ").append(rHash).append(" · legenda embutida de outro idioma ").append(rEmb).append(" · nenhuma ").append(rNone).append('\n');
             b.append("  ficheiro com PT embutida completa (o player usa-a): ").append(embFull).append("/").append(embSeen).append(pc(embFull, embSeen)).append('\n');
         }
+        int noticeRows = 0, noticeTotal = 0;
+        for (SubTestEngine.Row r : s.rows) if (r.noticeSkips > 0) { noticeRows++; noticeTotal += r.noticeSkips; }
+        if (noticeRows > 0) b.append("  ficheiros de aviso saltados (vídeo curto no lugar do filme; a fonte seguinte foi usada): ").append(noticeTotal).append(" em ").append(noticeRows).append(" títulos\n");
         b.append("  sem fonte: ").append(noSrc).append(" · sem legenda: ").append(noSub).append(" · falhas: ").append(fail).append("\n\n");
         b.append("FASE DE ÁUDIO (").append(aud + err).append(" títulos)\n");
         b.append("  já certa: ").append(ok).append(" · corrigida: ").append(fix).append(" · recusada: ").append(ref).append(" · erro: ").append(err).append('\n');
@@ -310,6 +313,7 @@ final class SubTestReport {
             if (r.light.equals("ok") && r.pathKind.length() > 0) b.append(",\"caminho\":\"").append(esc(r.pathKind)).append("\",\"caminho_ref\":\"").append(esc(r.pathRef))
                     .append("\",\"pt_embutida\":").append(r.embPt).append(",\"alinhadas_texto\":").append(r.pathAligned).append(",\"candidatas_baixadas\":").append(r.pathCands)
                     .append(",\"escolhida_posicao\":").append(r.pathRank).append(",\"deslocamento_texto_ms\":").append(r.textShiftMs);
+            if (r.noticeSkips > 0) b.append(",\"fontes_aviso_saltadas\":").append(r.noticeSkips);
             if (r.hashTried && !r.hashOk) b.append(",\"hash_motivo\":\"").append(esc(hashReason(r.hashErr))).append("\"");
             if (r.audioDone) {
                 b.append(",\"audio\":\"").append(esc(r.audio)).append("\",\"deslocamento_ms\":").append(Math.round(r.offsetMs)).append(",\"escala\":").append(String.format(Locale.ROOT, "%.5f", r.scale))
