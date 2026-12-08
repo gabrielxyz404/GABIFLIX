@@ -81,16 +81,17 @@ ok "uma ficha por série, no máximo (máx por série / séries pedidas: $FICHAS
 tecla DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP; tecla DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_CENTER; sleep 1   # chips: volta a Tudo
 tecla DPAD_DOWN; sleep 0.5
 S0=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0 and i.get('removed'))")
+FIRST=$(focus | awk -F", " '{print $1}')   # o título do primeiro cartão (depende do índice do dia, por isso não vai fixo)
 longo; snap 09-folha
 T=$(texts)
 ok "OK longo abre a folha com Abrir a ficha / Marcar como visto / Selecionar vários / Remover" $(echo "$T" | grep -q "Abrir a ficha" && echo "$T" | grep -q "Marcar como visto" && echo "$T" | grep -q "Selecionar vários" && echo "$T" | grep -q "Remover do Mais Tarde" && echo 1 || echo 0)
 tecla DPAD_DOWN DPAD_CENTER; sleep 2; snap 10-visto
 S1=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0 and i.get('removed'))")
 T=$(texts); tecla MENU; sleep 2; snap 10b-anulado
-ok "Marcar como visto: sai da lista e fica gravado como visto + removido na conta ($S0 -> $S1)" $([ "$S1" -gt "$S0" ] && ! echo "$T" | grep -q "O Pequeno Guerreiro" && echo 1 || echo 0)
+ok "Marcar como visto: sai da lista e fica gravado como visto + removido na conta ($S0 -> $S1)" $([ "$S1" -gt "$S0" ] && [ -n "$FIRST" ] && ! echo "$T" | grep -q "$FIRST" && echo 1 || echo 0)
 ok "aviso 'Menu: Anular' depois de marcar como visto" $(echo "$T" | grep -q "Anular" && echo 1 || echo 0)
 S2=$(nlib "sum(1 for i in d if i['state'].get('flaggedWatched',0)>0 and i.get('removed'))")
-ok "Menu anula: o título volta à lista e à conta ($S1 -> $S2)" $([ "$S2" -lt "$S1" ] && tem "O Pequeno Guerreiro" && echo 1 || echo 0)
+ok "Menu anula: o título volta à lista e à conta ($S1 -> $S2)" $([ "$S2" -lt "$S1" ] && tem "$FIRST" && echo 1 || echo 0)
 tecla DPAD_CENTER; sleep 3
 ok "OK curto abre a ficha" $(atual | grep -q TvDetailActivity && echo 1 || echo 0) "$(atual)"
 tecla BACK; sleep 2
