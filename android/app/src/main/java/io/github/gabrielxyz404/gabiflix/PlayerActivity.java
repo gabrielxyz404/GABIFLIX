@@ -1107,6 +1107,7 @@ public class PlayerActivity extends Activity {
     private int voutCount = -1, real4kTries = 0;
     private String srcKey = "";
     private Video4k.Guard surfaceGuard;
+    private int surfaceGuardTicks = 0;
     private long surfaceGuardLast = 0, surfaceGuardFrames0 = 0, surfaceGuardVoutAt = 0;
     private static final String SURF_PREFS = "gf-player", SURF_FAILS = "surface4kFails";
 
@@ -1187,6 +1188,7 @@ public class PlayerActivity extends Activity {
             if (scaleIndex != 0) ui.post(this::applyScale);
             ui.postDelayed(this::refreshFrameNow, 2500);
             glog("vista: " + (toSurface ? "SurfaceView" : "TextureView") + " ligada (" + why + ") no ponto " + at + " ms");
+            if (toSurface && at > 0) { final long back0 = at; ui.postDelayed(() -> { try { if (player != null && !destroyed) { player.setTime(back0); glog("vista: filme no ponto " + back0 + " ms (a saída de vídeo nova desenha logo)"); } } catch (Throwable ignored) {} }, 700); }
         } catch (Throwable t) { glog("vista: a troca falhou: " + t); surfaceMode = false; surfaceGuard = null; return; }
         if (toSurface) startSurfaceGuard();
     }
@@ -1217,6 +1219,7 @@ public class PlayerActivity extends Activity {
                     else surfaceGuardVoutAt = 0;
                     frames = surfaceGuardVoutAt != 0 && now - surfaceGuardVoutAt >= 3000 ? Math.max(0, surfaceGuardFrames0) + Video4k.Guard.OK_FRAMES : Math.max(0, surfaceGuardFrames0);
                 }
+                if (++surfaceGuardTicks % 4 == 0) glog("vista: guarda quadros=" + frames + " (base " + surfaceGuardFrames0 + ") ativo=" + active + " vout=" + voutCount + (voutSeen ? " visto" : " por ver"));
                 int r = g.step(dt, active, frames, voutSeen ? voutCount : 1);   // antes do primeiro quadro não se conta a falta de saída de vídeo
                 if (r == Video4k.Guard.OK) {
                     surfaceGuard = null;
@@ -1306,11 +1309,10 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.ESAdded:
                 if (tv && !rateTried && matchRateOn()) ui.post(() -> maybeMatchRate("faixa"));   // os quadros/s da faixa, antes do 1.º quadro
-                if (tv && !surfaceTried) ui.post(() -> maybeSurface(false));                      // 4K ou HDR: SurfaceView, antes de haver imagem
                 break;
             case MediaPlayer.Event.Vout:
                 voutCount = event.getVoutCount();
-                if (voutCount > 0) { voutSeen = true; if (!real4kDone) ui.postDelayed(this::checkReal4k, 1200); if (tv && !surfaceTried) ui.post(() -> maybeSurface(true)); }
+                if (voutCount > 0) { voutSeen = true; if (!real4kDone) ui.postDelayed(this::checkReal4k, 1200); if (tv && !surfaceTried) ui.postDelayed(() -> maybeSurface(true), 300); }   // 4K ou HDR: a troca de vista só depois do 1.º quadro (a meio da abertura da saída de vídeo o libVLC não a refaz)
                 if (!perfVout && event.getVoutCount() > 0) { perfVout = true; perf("primeiro quadro (Vout)"); }
                 glog("ciclo: evento Vout, saídas=" + event.getVoutCount());
                 if (refreshFrame && event.getVoutCount() > 0) ui.postDelayed(this::refreshFrameNow, 400);
