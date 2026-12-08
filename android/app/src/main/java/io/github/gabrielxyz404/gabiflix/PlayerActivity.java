@@ -1185,7 +1185,11 @@ public class PlayerActivity extends Activity {
             if (scaleIndex != 0) ui.post(this::applyScale);
             ui.postDelayed(this::refreshFrameNow, 2500);
             glog("vista: " + (toSurface ? "SurfaceView" : "TextureView") + " ligada (" + why + ") no ponto " + at + " ms");
-            if (toSurface && at > 0) { final long back0 = at; ui.postDelayed(() -> { try { if (player != null && !destroyed) { player.setTime(back0); glog("vista: filme no ponto " + back0 + " ms (a saída de vídeo nova desenha logo)"); } } catch (Throwable ignored) {} }, 700); }
+            if (toSurface) {   // o libVLC não refaz a saída de vídeo de um filme a tocar numa SurfaceView nova (só a TextureView): reabre o filme no mesmo ponto, já com a SurfaceView, como na abertura
+                Media m2 = makeMedia(Math.max(0, at));
+                player.setMedia(m2); m2.release(); player.play();
+                glog("vista: filme reaberto no ponto " + Math.max(0, at) + " ms para a SurfaceView desenhar");
+            }
         } catch (Throwable t) { glog("vista: a troca falhou: " + t); surfaceMode = false; surfaceGuard = null; return; }
         if (toSurface) startSurfaceGuard();
     }
