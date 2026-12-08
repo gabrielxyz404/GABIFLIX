@@ -110,6 +110,11 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-svc-top-name .fp-lg[data-a^="0."] { height: calc(var(--svc-lh) * 1.12); width: auto; max-width: 100%; }
 .fp-svc-top-name .fp-lg[data-a^="4."], .fp-svc-top-name .fp-lg[data-a^="3."] { height: calc(var(--svc-lh) * .9); }
 @media (max-width: 700px) { html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { display: flex; --svc-side: 84px; --svc-lh: 27px; } .fp-svc-top-name { font-size: 20px; } }
+/* páginas de serviço: logótipo do serviço maior (+40 %) e cubo da app um pouco menor (35 -> 28 px); o logótipo continua dentro da faixa do meio, que nunca toca no cubo nem no ☰ */
+html[data-fp-route="servico"] .fp-logo-img, html[data-fp-route="servico"] .fp-top-home-img { width: 28px; height: 28px; }
+html[data-fp-route="servico"][data-fp-app="mac"] .fp-top-home:not([hidden]) { width: 28px; }
+html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { --svc-lh: 44px; }
+@media (max-width: 700px) { html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { --svc-lh: 38px; } }
 /* ---------- barra lateral (Mac): só o logótipo e o nome ---------- */
 .fp-side { position: fixed; top: 77px; left: 0; width: 84px; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 19.6px 0 14px; cursor: pointer; }
 .fp-side-logo { width: 36.4px; height: 36.4px; object-fit: contain; display: block; }

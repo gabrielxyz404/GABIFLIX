@@ -95,7 +95,7 @@ with sync_playwright() as p:
                 g = pg.evaluate("""function(){var l=document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),im=l.querySelector('img'),r=(im||l).getBoundingClientRect(),cap=document.querySelector('.fp-top').getBoundingClientRect(),cb=document.querySelector('.fp-logo-img,.fp-top-home-img'),mn=document.querySelector('.fp-top-menu').getBoundingClientRect(),s=l.parentNode.getBoundingClientRect();
                   var cr=cb&&cb.getBoundingClientRect();return {cx:(s.left+s.right)/2,capcx:(cap.left+cap.right)/2,h:r.height,left:s.left,right:s.right,cubeR:cr?cr.right:0,menuL:mn.left,img:!!im}}""")
                 check(f"{t} servico: logótipo centrado na cápsula, sem tocar no cubo nem no menu", abs(g["cx"] - g["capcx"]) <= 2 and g["left"] >= g["cubeR"] and g["right"] <= g["menuL"], g)
-                check(f"{t} servico: altura do logótipo {g['h']:.0f} px (24-34)", 22 <= g["h"] <= 40, g)
+                check(f"{t} servico: altura do logótipo {g['h']:.0f} px (20-60: pelo peso visual)", 20 <= g["h"] <= 60, g)
                 check(f"{t} servico: separadores sobem para junto da cápsula", m["tabsTop"] is not None and m["tabsTop"] - m["capBottom"] < 40, m)
             pg.wait_for_timeout(300); cls = pg.evaluate("window.__cls"); check(f"{t} {name}: CLS 0", cls < 0.0001, cls)
             pg.screenshot(path=f"{OUT}/tel-{name}-{w}-depois-{ENGINE}.png")
@@ -146,15 +146,22 @@ with sync_playwright() as p:
         pg.evaluate("window.scrollBy(0, 300)"); pg.wait_for_timeout(500)
         check(f"{t} Top 10: a página continua a rolar", pg.evaluate("scrollY") > y0 + 100 and pg.evaluate("document.querySelector('.fp-row-top10 .fp-row-track').scrollTop") == 0, [y0, pg.evaluate("scrollY")])
         check(f"{t}: 0 erros na consola (filas)", not errs, errs[:2]); c.close()
-    # nada passa por trás da cápsula do topo ao rolar a página de serviço (a faixa de cima fica igual com a página rolada)
+    # topo transparente nas páginas de serviço: sem faixa opaca na cor do serviço (nenhum body::before), a cápsula é o mesmo vidro neutro do Mais Tarde,
+    # o conteúdo rola por baixo e à volta dela; o logótipo do serviço é maior, o cubo menor, e o logótipo nunca toca no cubo nem no ☰ (todos os serviços e o CineTime)
     from io import BytesIO
-    for (prof, w, h) in [("phone", 390, 844), ("phone", 360, 780), ("mac", 1280, 800)]:
-        c = ctx_for(b, prof, w, h); pg = c.new_page(); go(pg, BASE, "#/servico/netflix", 3000); t = f"{prof} {w}"
-        clip = {"x": 0, "y": 0, "width": w, "height": 84}
-        a0 = np.array(Image.open(BytesIO(pg.screenshot(clip=clip))).convert("RGB")).astype(int)
+    for (prof, w, h) in [("phone", 412, 915), ("phone", 360, 780), ("mac", 1280, 800), ("mac", 1440, 900)]:
+        c = ctx_for(b, prof, w, h); pg = c.new_page(); t = f"{prof} {w}"
+        for sv in ["netflix", "disney", "prime", "hbo", "appletv", "paramount", "globoplay", "clarovideo", "cinemateca"]:
+            go(pg, BASE, "#/servico/" + sv, 2500)
+            g = pg.evaluate("""function(){var cs=getComputedStyle(document.body,'::before'),cap=document.querySelector('.fp-top'),capB=getComputedStyle(cap,'::before'),
+              lg=document.querySelector('.fp-top-svc:not([hidden]) img')||document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),cube=document.querySelector('.fp-top-home:not([hidden]) img')||document.querySelector('.fp-logo-img'),
+              menu=document.querySelector('.fp-top-menu'),r=function(e){return e&&e.getBoundingClientRect()},L=r(lg),C=r(cube),M=r(menu),T=r(cap);
+              return {band:cs.content,capBg:capB.backgroundColor,bf:capB.backdropFilter||capB.webkitBackdropFilter,lh:L&&L.height,lw:L&&L.width,cubeW:C&&C.width,gapL:L&&C&&L.left-C.right,gapR:L&&M&&M.left-L.right,capH:T&&T.height}}""")
+            check(f"{t} {sv}: sem faixa opaca por baixo da cápsula", g["band"] in ("none", "normal"), g)
+            check(f"{t} {sv}: cubo menor (28 px) e logótipo não toca no cubo nem no ☰", 27 <= (g["cubeW"] or 0) <= 29 and g["gapL"] is not None and g["gapL"] >= 8 and g["gapR"] is not None and g["gapR"] >= 8, g)
+        go(pg, BASE, "#/servico/netflix", 3000); a0 = pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height")
         pg.evaluate("scrollTo(0, 420)"); pg.wait_for_timeout(700)
-        a1 = np.array(Image.open(BytesIO(pg.screenshot(clip=clip))).convert("RGB")).astype(int)
-        d = int((np.abs(a0 - a1).sum(axis=2) > 24).sum())
-        check(f"{t} serviço: com a página rolada nada aparece por trás da cápsula ({d} px a diferir)", d == 0 and pg.evaluate("scrollY") > 300, d); c.close()
+        check(f"{t} serviço: cápsula com a mesma altura rolada ({a0:.0f} px) e a página rolou", abs(pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height") - a0) < 1 and pg.evaluate("scrollY") > 300, a0)
+        c.close()
     b.close()
 print("TOTAL", sum(res), "/", len(res)); sys.exit(0 if all(res) else 1)
