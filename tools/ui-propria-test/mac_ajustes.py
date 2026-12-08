@@ -146,8 +146,7 @@ with sync_playwright() as p:
         pg.evaluate("window.scrollBy(0, 300)"); pg.wait_for_timeout(500)
         check(f"{t} Top 10: a página continua a rolar", pg.evaluate("scrollY") > y0 + 100 and pg.evaluate("document.querySelector('.fp-row-top10 .fp-row-track').scrollTop") == 0, [y0, pg.evaluate("scrollY")])
         check(f"{t}: 0 erros na consola (filas)", not errs, errs[:2]); c.close()
-    # topo transparente nas páginas de serviço: sem faixa opaca na cor do serviço (nenhum body::before), a cápsula é o mesmo vidro neutro do Mais Tarde,
-    # o conteúdo rola por baixo e à volta dela; o logótipo do serviço é maior, o cubo menor, e o logótipo nunca toca no cubo nem no ☰ (todos os serviços e o CineTime)
+    # topo das páginas de serviço: telemóvel (<=700 px) sem faixa e com a cápsula semi-opaca tingida com a cor do serviço (o conteúdo rola por baixo e à volta); largo (Mac) com a faixa fixa de sempre; o logótipo do serviço é maior, o cubo menor, e o logótipo nunca toca no cubo nem no ☰ (todos os serviços e o CineTime)
     from io import BytesIO
     for (prof, w, h) in [("phone", 412, 915), ("phone", 360, 780), ("mac", 1280, 800), ("mac", 1440, 900)]:
         c = ctx_for(b, prof, w, h); pg = c.new_page(); t = f"{prof} {w}"
@@ -157,7 +156,12 @@ with sync_playwright() as p:
               lg=document.querySelector('.fp-top-svc:not([hidden]) img')||document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),cube=document.querySelector('.fp-top-home:not([hidden]) img')||document.querySelector('.fp-logo-img'),
               menu=document.querySelector('.fp-top-menu'),r=function(e){return e&&e.getBoundingClientRect()},L=r(lg),C=r(cube),M=r(menu),T=r(cap);
               return {band:cs.content,capBg:capB.backgroundColor,bf:capB.backdropFilter||capB.webkitBackdropFilter,lh:L&&L.height,lw:L&&L.width,cubeW:C&&C.width,gapL:L&&C&&L.left-C.right,gapR:L&&M&&M.left-L.right,capH:T&&T.height}}""")
-            check(f"{t} {sv}: sem faixa opaca por baixo da cápsula", g["band"] in ("none", "normal"), g)
+            if prof == "phone":   # telemóvel: sem faixa; cápsula semi-opaca (55-72 %) tingida com a cor do serviço
+                import re
+                m = re.match(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", g["capBg"] or "")
+                check(f"{t} {sv}: sem faixa e cápsula semi-opaca tingida ({g['capBg']})", g["band"] in ("none", "normal") and m and 0.55 <= float(m.group(4)) <= 0.72, g)
+            else:                 # largo (Mac): a faixa fixa de sempre
+                check(f"{t} {sv}: faixa fixa de sempre no topo", g["band"] not in ("none", "normal"), g)
             check(f"{t} {sv}: cubo menor (28 px) e logótipo não toca no cubo nem no ☰", 27 <= (g["cubeW"] or 0) <= 29 and g["gapL"] is not None and g["gapL"] >= 8 and g["gapR"] is not None and g["gapR"] >= 8, g)
         go(pg, BASE, "#/servico/netflix", 3000); a0 = pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height")
         pg.evaluate("scrollTo(0, 420)"); pg.wait_for_timeout(700)
