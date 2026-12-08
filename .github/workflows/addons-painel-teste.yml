@@ -7,7 +7,7 @@ name: Addons Painel - provas e medições, sem publicar
 # Só corre em push para addons-painel-run-**. Nunca publica nada; resultados no branch addons-painel-out-<rótulo>-<motor>.
 on:
   push:
-    branches: ['addons-painel-run-**']
+    branches: ['addons-painel-run-**', 'limpeza-web-run-**']
   workflow_dispatch:
 
 permissions:
