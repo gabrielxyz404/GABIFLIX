@@ -549,6 +549,7 @@ public class MainActivity extends Activity {
         }
         if (web != null) web.onResume();
         deliverPlayerProgress();
+        pushNot4k();
         // havia um erro à vista e a rede pode ter voltado enquanto estava fora
         if (errorShown) retryLoad("voltou ao primeiro plano");
         // atualização do app: continua depois da permissão de instalar; mostra a versão nova achada enquanto o filme tocava
@@ -587,6 +588,22 @@ public class MainActivity extends Activity {
             if (web != target) return;
             web.evaluateJavascript(js, null);
         }, 400);
+    }
+
+    /**
+     * O leitor registou fontes que diziam 4K e não eram (Not4kStore): a página guarda a sua cópia e passa a mostrá-las como "não é 4K" na janela de fontes.
+     * Só o que mudou desde a última entrega; sem endereços (só o nome do ficheiro normalizado, o tamanho e a altura medida).
+     */
+    private String lastNot4kPush = "[]";
+    private void pushNot4k() {
+        try {
+            final String json = Not4kStore.all(this);
+            if (web == null || json == null || json.equals("[]") || json.equals(lastNot4kPush)) return;
+            lastNot4kPush = json;
+            final String js = "(function(){var a=" + json + ";function go(n){if(window.gfNot4k){window.gfNot4k(a)}else if(n<40){setTimeout(function(){go(n+1)},500)}}go(0)})()";
+            final WebView target = web;
+            web.postDelayed(() -> { if (web == target) web.evaluateJavascript(js, null); }, 600);
+        } catch (Throwable ignored) {}
     }
 
     private volatile int deliverGen = 0;
@@ -674,6 +691,7 @@ public class MainActivity extends Activity {
                         i.putExtra("gfSrcAddon", x.optString("srcAddon", "")).putExtra("gfSrcName", x.optString("srcName", ""))
                                 .putExtra("gfSrcTitle", x.optString("srcTitle", "")).putExtra("gfSrcFile", x.optString("srcFile", ""))
                                 .putExtra("gfSrcSize", x.optLong("srcSize", 0));
+                        if (x.has("srcKey")) i.putExtra("gfSrcKey", x.optString("srcKey", "")).putExtra("gfSrcClaim4k", x.optInt("srcClaim4k", 0) == 1 ? "1" : "0");   // 4K de verdade: a chave e o que a fonte dizia, já calculados pelo site
                         if (x.optString("metaBase", "").startsWith("http")) i.putExtra("gfMetaBase", x.optString("metaBase"));
                         if (x.optString("title", "").length() > 0) i.putExtra(PlayerActivity.EXTRA_TITLE, x.optString("title"));
                     }
