@@ -1020,7 +1020,9 @@ final class AudioSyncAuto {
             guard let self = self else { return }
             let c1 = self.core.recheck(url: url, subText: text, durMs: dur, posMs: pos, scale: scale, offsetMs: off, prev: nil, failing: [], maxBytes: AudioSyncAuto.midMaxBytes)
             var c2: AudioSyncCore.Check? = nil
-            if c1.kind == .ok, let o1 = c1.out, o1.verdict != .keep, let w1 = c1.window {
+            // 2.ª janela quando a 1.ª propôs um salto OU quando o modelo não explica o áudio e a busca ficou sem prova com UMA só janela (o Recheck exige 2 blocos para provar)
+            if c1.kind == .ok, let o1 = c1.out, let w1 = c1.window, !c1.explained,
+               o1.verdict != .keep || (o1.z > 0 && o1.reason.hasPrefix("sem evidência")) {
                 let second = SubtitlePre.midSecondWindow(Int64(pos), Int64(dur))
                 if second > 0 {
                     c2 = self.core.recheck(url: url, subText: text, durMs: dur, captureMs: Int(second), applyMs: pos, scale: scale, offsetMs: off, prev: o1, failing: [w1], maxBytes: AudioSyncAuto.midMaxBytes)

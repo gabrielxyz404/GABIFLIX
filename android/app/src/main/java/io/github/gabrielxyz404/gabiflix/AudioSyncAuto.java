@@ -1163,7 +1163,9 @@ final class AudioSyncAuto {
             core.audioTrackId = trackId;
             AudioSyncCore.Check c1 = core.recheck(url, text, dur, pos, scale, off, null, new ArrayList<>(), MID_MAX_BYTES);
             AudioSyncCore.Check c2 = null;
-            if (c1.kind == AudioSyncCore.Outcome.OK && c1.out != null && c1.out.verdict != io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.KEEP && c1.window != null) {
+            // 2.ª janela quando a 1.ª propôs um salto OU quando o modelo não explica o áudio e a busca ficou sem prova com UMA só janela (o Recheck exige 2 blocos para provar)
+            if (c1.kind == AudioSyncCore.Outcome.OK && c1.out != null && c1.window != null && !c1.explained
+                    && (c1.out.verdict != io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.KEEP || (c1.out.z > 0 && c1.out.reason != null && c1.out.reason.startsWith("sem evidência")))) {
                 long second = SubtitlePre.midSecondWindow(pos, dur);
                 if (second > 0) {
                     ArrayList<io.github.gabrielxyz404.gabiflix.audiosync.Window> failing = new ArrayList<>();
