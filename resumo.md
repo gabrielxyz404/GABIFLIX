@@ -1,0 +1,8 @@
+- narnia: logótipo=logotipo: 490x190; dica=['Elenco e semelhantes']; segunda página: "Elenco" visível=True, foco=''; depois de cima, foco='Ver'
+- fantastic-four: logótipo=logotipo: 490x190; dica=['Elenco e semelhantes']; segunda página: "Elenco" visível=True, foco=''; depois de cima, foco='Ver'
+- the-batman: logótipo=logotipo: 490x190; dica=['Elenco e semelhantes']; segunda página: "Elenco" visível=True, foco=''; depois de cima, foco='Ver'
+- sem-logotipo: logótipo=logotipo: texto; dica=['Elenco e semelhantes']; segunda página: "Elenco" visível=True, foco=''; depois de cima, foco='Ver'
+- serie: logótipo=logotipo: texto; dica=['Episódios']; segunda página: "Elenco" visível=True, foco='1.  Episódio 1 da T1 | Resumo curto do episódio de teste, com o texto a ocupar duas linhas para ver como as miniaturas ficam alinhadas na fila.'; depois de cima, foco='Temporada 1'
+- sem-semelhantes: logótipo=logotipo: texto; dica=['Elenco']; segunda página: "Elenco" visível=True, foco=None; depois de cima, foco='Ver'
+- sem-elenco-nem-semelhantes: logótipo=logotipo: texto; dica=['Semelhantes']; segunda página: "Elenco" visível=False, foco=''; depois de cima, foco='Ver'
+- falhas fatais: 0
