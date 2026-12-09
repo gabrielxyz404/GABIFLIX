@@ -94,11 +94,27 @@ final class SubTestEngine {
         int embPt, pathAligned, pathCands, pathRank;
         String pathRef = "", pathKind = "";
         long textShiftMs;
+        /** v4 passo 3 / M5: também a escala e se foi por partes (o replay precisa deles para DESFAZER o que o texto fez à legenda) */
+        double textScale = 1.0;
+        boolean textPieced;
+        /** v4 passo 3 / M5 (campos novos: linhas antigas ficam a zero/vazio): a legenda escolhida foi alinhada por texto; a referência de tempo foi a embutida (X1) */
+        boolean pathChosenAligned;
+        /** o resultado cedo (T1/T2) que o produto mostra antes do fim: instante (ms desde o início da análise), janelas ouvidas, o que era (OK/FIX), e se a auditoria o confirmou; earlyMs = 0 = não houve */
+        long earlyMs;
+        int earlyWins;
+        String earlyKind = "";
+        boolean earlySame;
+        /** o que o produto faz no ecrã: a legenda trocada por outra PT (a ativa recusada e outra limpa) conta como acerto (audio = SWAP); o tempo até acertar é o do resultado cedo, se a auditoria o confirmou */
+        boolean swapped;
+        long productMs;
+        /** regras do passo 3 que atuaram nesta análise (texto curto: banda, futil@N, longe-falhadas=N, x1, n1) e quantas vezes se tentou outra fonte por erro do libVLC */
+        String rules = "";
+        int srcRetries;
         // motor antigo
         boolean oldDone;
         String oldAudio = "";
         double oldOffsetMs;
-        long oldMs;
+        long oldMs, oldBytes;
         String note = "";
         String fail = "";
     }
@@ -114,6 +130,8 @@ final class SubTestEngine {
         int next;
         ArrayList<Integer> sample = new ArrayList<>();
         long bytesLight, bytesAudio;
+        /** v4 passo 3 / M5: dos bytesAudio, os do motor antigo (só para comparar: não são custo do produto) */
+        long bytesOld;
         long startedAt, finishedAt, pausedMs, activeMs;
         boolean limitHit, cancelled, finished;
         /** por que rede passaram os dados (campos novos: estados guardados antes ficam a false) */
@@ -340,6 +358,7 @@ final class SubTestEngine {
             }
             syncBytes();
             if (ctl.cancel) { st.next = idx; st.rows.remove(st.rows.size() - 1); return false; }   // título interrompido: volta a fazê-lo ao retomar
+            st.bytesOld += r.oldBytes;
         }
         st.next = idx + 1;
         titleDone(tStart);

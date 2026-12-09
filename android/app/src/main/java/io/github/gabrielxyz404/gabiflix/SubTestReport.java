@@ -78,7 +78,7 @@ final class SubTestReport {
 
     /** estatística por grupo (catálogo ou tipo) */
     static final class Group {
-        int titles, withSub, hash, audio, ok, fix, refused, error;
+        int titles, withSub, hash, audio, ok, fix, swap, refused, error;
         final ArrayList<Double> times = new ArrayList<>(), errs = new ArrayList<>();
     }
 
@@ -93,8 +93,8 @@ final class SubTestReport {
             if ("hash".equals(r.subOrigin)) g.hash++;
             if (r.audioDone && !"ERROR".equals(r.audio) && !"SKIPPED".equals(r.audio)) {
                 g.audio++;
-                if ("OK".equals(r.audio)) g.ok++; else if ("FIX".equals(r.audio)) g.fix++; else if ("REFUSED".equals(r.audio)) g.refused++;
-                if (r.audioMs > 0) g.times.add((double) r.audioMs);
+                if ("OK".equals(r.audio)) g.ok++; else if ("FIX".equals(r.audio)) g.fix++; else if ("SWAP".equals(r.audio)) g.swap++; else if ("REFUSED".equals(r.audio)) g.refused++;
+                if (r.audioMs > 0) g.times.add((double) r.productMs > 0 ? (double) r.productMs : (double) r.audioMs);
                 if (r.estErrMs >= 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) g.errs.add(r.estErrMs);
             } else if (r.audioDone) g.error++;
         }
@@ -161,12 +161,17 @@ final class SubTestReport {
         b.append("Estado: ").append(s.limitHit ? "parou no limite de dados" : s.cancelled ? "cancelado (resultados do que foi feito)" : s.finished ? "concluído" : "parcial (o teste não acabou; resultados até ao último título medido)").append('\n');
         b.append("Títulos medidos: ").append(total).append(" de ").append(s.titles.isEmpty() ? s.cfg.titles : s.titles.size()).append('\n');
         b.append("Dados gastos: ").append(bytes(s.bytesLight + s.bytesAudio)).append(" (fase leve ").append(bytes(s.bytesLight)).append(", fase de áudio ").append(bytes(s.bytesAudio)).append(")\n");
+        if (s.bytesOld > 0) b.append("  dos quais o motor antigo (só para comparar, não é custo do produto): ").append(bytes(s.bytesOld)).append(" · custo do produto: ").append(bytes(s.bytesLight + s.bytesAudio - s.bytesOld)).append('\n');
         b.append("Tempo ativo: ").append(secs(s.activeMs)).append(" · pausas: ").append(s.pauseCount).append("\n\n");
         int hTried = 0, hCalc = 0, hIdent = 0, hPt = 0, hNoM = 0;
         Map<String, Integer> hWhy = new LinkedHashMap<>();
         int swapped = 0, triedAny = 0, confAny = 0, demAny = 0, contAny = 0;
         int embSeen = 0, embFull = 0, embOnly = 0, pAligned = 0, pHashPt = 0, pCons = 0, pList = 0, rHash = 0, rEmb = 0, rNone = 0, product = 0;
-        int withSub = 0, hash = 0, noSrc = 0, noSub = 0, fail = 0, aud = 0, ok = 0, fix = 0, ref = 0, err = 0, oldAgree = 0, oldN = 0;
+        int withSub = 0, hash = 0, noSrc = 0, noSub = 0, fail = 0, aud = 0, ok = 0, fix = 0, swp = 0, ref = 0, err = 0, oldAgree = 0, oldN = 0;
+        int noSubEmb = 0, noSubSeen = 0, productAll = 0, withSource = 0, earlyN = 0, earlyRev = 0;
+        long oldBytesTotal = 0;
+        LinkedHashMap<String, int[]> cross = new LinkedHashMap<>();
+        ArrayList<Double> early = new ArrayList<>(), prodTimes = new ArrayList<>();
         ArrayList<Double> times = new ArrayList<>(), errs = new ArrayList<>(), div = new ArrayList<>();
         for (SubTestEngine.Row r : s.rows) {
             switch (r.light) { case "ok": withSub++; break; case "sem_fonte": noSrc++; break; case "sem_legenda": noSub++; break; default: fail++; }
@@ -177,10 +182,19 @@ final class SubTestReport {
                 switch (r.pathKind) { case "outro idioma": pAligned++; break; case "PT do hash": pHashPt++; break; case "consenso": pCons++; break; default: pList++; }
                 switch (r.pathRef) { case "hash": rHash++; break; case "embutida": rEmb++; break; default: rNone++; }
             }
-            if ("ok".equals(r.light) && (r.embPt == 3 || (r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio))))) {
+            if ("ok".equals(r.light) && (r.embPt == 3 || hit(r))) {
                 product++;
-                if (r.embPt == 3 && !(r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)))) embOnly++;
+                if (r.embPt == 3 && !hit(r)) embOnly++;
             }
+            // v4 passo 3 / M5: "sem legenda" também olha para a PT embutida (o player usa-a); o produto conta sobre todos os títulos com fonte
+            if ("sem_legenda".equals(r.light)) { if (r.embPt > 0) noSubSeen++; if (r.embPt == 3) noSubEmb++; }
+            if ("ok".equals(r.light) || "sem_legenda".equals(r.light)) { withSource++; if (hit(r) || r.embPt == 3) productAll++; }
+            if ("ok".equals(r.light) && r.audioDone && !r.pathKind.isEmpty()) {
+                int[] c = cross.get(pathClass(r));
+                if (c == null) { c = new int[3]; cross.put(pathClass(r), c); }
+                c[0]++; if (hit(r)) c[1]++; else if ("REFUSED".equals(r.audio)) c[2]++;
+            }
+            oldBytesTotal += r.oldBytes;
             if (r.hashTried) {
                 hTried++;
                 if (r.hashOk) {
@@ -196,8 +210,9 @@ final class SubTestReport {
                 if (r.confirmWins > 0) confAny++;
                 if (r.demoted) demAny++;
                 if (r.capParts > 0) contAny++;
-                if ("OK".equals(r.audio)) { ok++; aud++; } else if ("FIX".equals(r.audio)) { fix++; aud++; } else if ("REFUSED".equals(r.audio)) { ref++; aud++; } else err++;
-                if (r.audioMs > 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) times.add((double) r.audioMs);
+                if ("OK".equals(r.audio)) { ok++; aud++; } else if ("FIX".equals(r.audio)) { fix++; aud++; } else if ("SWAP".equals(r.audio)) { swp++; aud++; } else if ("REFUSED".equals(r.audio)) { ref++; aud++; } else err++;
+                if (r.audioMs > 0 && hit(r)) { times.add((double) r.audioMs); prodTimes.add((double) (r.productMs > 0 ? r.productMs : r.audioMs)); }
+                if (r.earlyMs > 0) { earlyN++; if (!r.earlySame) earlyRev++; if (hit(r)) early.add((double) r.earlyMs); }
                 if (r.estErrMs >= 0 && ("OK".equals(r.audio) || "FIX".equals(r.audio))) errs.add(r.estErrMs);
                 if (r.oldDone) {
                     oldN++;
@@ -234,11 +249,19 @@ final class SubTestReport {
         if (noticeRows > 0) b.append("  ficheiros de aviso saltados (vídeo curto no lugar do filme; a fonte seguinte foi usada): ").append(noticeTotal).append(" em ").append(noticeRows).append(" títulos\n");
         b.append("  sem fonte: ").append(noSrc).append(" · sem legenda: ").append(noSub).append(" · falhas: ").append(fail).append("\n\n");
         b.append("FASE DE ÁUDIO (").append(aud + err).append(" títulos)\n");
-        b.append("  já certa: ").append(ok).append(" · corrigida: ").append(fix).append(" · recusada: ").append(ref).append(" · erro: ").append(err).append('\n');
-        if (embSeen > 0) b.append("  taxa do produto (PT embutida, ou áudio certo/corrigido): ").append(product).append("/").append(withSub).append(pc(product, withSub))
+        b.append("  já certa: ").append(ok).append(" · corrigida: ").append(fix).append(" · legenda trocada por outra (acerto): ").append(swp).append(" · recusada: ").append(ref).append(" · erro: ").append(err).append('\n');
+        if (embSeen > 0) b.append("  taxa do produto (PT embutida, ou áudio certo/corrigido/trocado), títulos com legenda PT: ").append(product).append("/").append(withSub).append(pc(product, withSub))
                 .append(" · só pela PT embutida: ").append(embOnly).append('\n');
-        b.append("  taxa de acerto (certa ou corrigida): ").append(aud + err == 0 ? "–" : pctOf(ok + fix, aud + err)).append('\n');
-        b.append("  tempo até acertar: mediana ").append(secs(SubTestReport.median(times))).append(" · p90 ").append(secs(pct(times, 0.9))).append('\n');
+        if (noSub > 0) b.append("  sem legenda no addon mas com PT embutida (o player usa-a): ").append(noSubEmb).append("/").append(noSub).append(noSubSeen < noSub ? " (viu as faixas em " + noSubSeen + ")" : "").append('\n');
+        if (withSource > 0) b.append("  taxa do produto sobre todos os títulos com fonte (com e sem legenda no addon): ").append(productAll).append("/").append(withSource).append(pc(productAll, withSource)).append('\n');
+        b.append("  taxa de acerto do áudio (certa, corrigida ou trocada): ").append(aud + err == 0 ? "–" : pctOf(ok + fix + swp, aud + err)).append('\n');
+        b.append("  tempo até acertar (resultado final): mediana ").append(secs(SubTestReport.median(times))).append(" · p90 ").append(secs(pct(times, 0.9))).append('\n');
+        b.append("  tempo até acertar (o que o produto mostra: o resultado cedo, se a auditoria o confirmou): mediana ").append(secs(SubTestReport.median(prodTimes))).append(" · p90 ").append(secs(pct(prodTimes, 0.9)))
+                .append(" · resultados cedo: ").append(earlyN).append(" (revistos pela auditoria: ").append(earlyRev).append(")").append(early.isEmpty() ? "" : ", mediana do instante " + secs(SubTestReport.median(early))).append('\n');
+        if (!cross.isEmpty()) {
+            b.append("  caminho da legenda x resultado do áudio (títulos, acertos, recusas):\n");
+            for (Map.Entry<String, int[]> e : cross.entrySet()) b.append("    ").append(e.getKey()).append(": ").append(e.getValue()[0]).append(" · ").append(e.getValue()[1]).append(" · ").append(e.getValue()[2]).append('\n');
+        }
         b.append("  erro estimado: mediana ").append(Double.isNaN(median(errs)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(errs)))
                 .append(" · p90 ").append(Double.isNaN(pct(errs, 0.9)) ? "–" : String.format(Locale.ROOT, "%.0f ms", pct(errs, 0.9))).append('\n');
         b.append("  legendas: outra substituiu a ativa em ").append(swapped).append(" · testadas outras em ").append(triedAny).append(" · confirmação extra em ").append(confAny)
@@ -251,7 +274,7 @@ final class SubTestReport {
             for (Map.Entry<String, Group> e : groups(s, pass == 1).entrySet()) {
                 Group g = e.getValue();
                 b.append("  ").append(e.getKey()).append(": ").append(g.titles).append(" títulos, legenda ").append(g.withSub).append(", áudio ").append(g.audio)
-                        .append(" (certa ").append(g.ok).append(", corrigida ").append(g.fix).append(", recusada ").append(g.refused).append(")")
+                        .append(" (certa ").append(g.ok).append(", corrigida ").append(g.fix).append(", troca ").append(g.swap).append(", recusada ").append(g.refused).append(")")
                         .append(g.times.isEmpty() ? "" : ", mediana " + secs(median(g.times)))
                         .append(g.errs.isEmpty() ? "" : ", erro " + String.format(Locale.ROOT, "%.0f ms", median(g.errs))).append('\n');
             }
@@ -269,6 +292,16 @@ final class SubTestReport {
             for (Map.Entry<String, Integer> e : why.entrySet()) { if (n++ >= 8) break; b.append("  ").append(e.getValue()).append("x ").append(e.getKey()).append('\n'); }
         }
         return clean0(b.toString());
+    }
+
+    /** o áudio acertou? certa, corrigida ou legenda trocada por outra que o áudio confirmou (v4 passo 3 / M5: a troca é um acerto do produto) */
+    static boolean hit(SubTestEngine.Row r) { return r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio) || "SWAP".equals(r.audio)); }
+
+    /** a linha da tabela "caminho x áudio": como a legenda foi escolhida (a referência de tempo que o texto teve) */
+    static String pathClass(SubTestEngine.Row r) {
+        if ("embutida".equals(r.pathRef)) return r.pathAligned > 0 ? "alinhada por texto à embutida de outro idioma" : "havia embutida mas nenhuma PT validou";
+        if ("hash".equals(r.pathRef) || "PT do hash".equals(r.pathKind)) return "referência do hash";
+        return "sem referência (consenso ou só a lista)";
     }
 
     /** o motivo de o moviehash não ter sido calculado, em poucas palavras fixas (nunca leva endereços nem texto de erro de rede) */
@@ -298,7 +331,7 @@ final class SubTestReport {
         b.append("{\"versao\":1,\"semente\":").append(s.cfg.seed).append(",\"titulos_pedidos\":").append(s.cfg.titles).append(",\"rede_usada\":\"").append(s.sawWifi && s.sawMobile ? "wifi+movel" : s.sawMobile ? "movel" : s.sawWifi ? "wifi" : "").append("\",\"modo\":\"").append(s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
         b.append("\"rede\":\"").append(s.cfg.net == SubTestEngine.NET_WIFI ? "wifi" : "movel").append("\",\"limite_bytes\":").append(s.cfg.limitBytes).append(',');
         b.append("\"parou_no_limite\":").append(s.limitHit).append(",\"cancelado\":").append(s.cancelled).append(",\"concluido\":").append(s.finished).append(',');
-        b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(",\"tempo_ativo_ms\":").append(s.activeMs)
+        b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(",\"bytes_motor_antigo\":").append(s.bytesOld).append(",\"tempo_ativo_ms\":").append(s.activeMs)
                 .append(",\"pausas\":").append(s.pauseCount).append(",\"titulos\":[\n");
         boolean first = true;
         for (SubTestEngine.Row r : s.rows) {
@@ -312,7 +345,9 @@ final class SubTestReport {
                     .append(",\"ref_do_hash\":").append(r.hashHitsRef).append(",\"busca_sem_hash\":").append(r.plainFallback);
             if (r.light.equals("ok") && r.pathKind.length() > 0) b.append(",\"caminho\":\"").append(esc(r.pathKind)).append("\",\"caminho_ref\":\"").append(esc(r.pathRef))
                     .append("\",\"pt_embutida\":").append(r.embPt).append(",\"alinhadas_texto\":").append(r.pathAligned).append(",\"candidatas_baixadas\":").append(r.pathCands)
-                    .append(",\"escolhida_posicao\":").append(r.pathRank).append(",\"deslocamento_texto_ms\":").append(r.textShiftMs);
+                    .append(",\"escolhida_posicao\":").append(r.pathRank).append(",\"deslocamento_texto_ms\":").append(r.textShiftMs)
+                    .append(",\"escala_texto\":").append(String.format(Locale.ROOT, "%.6f", r.textScale)).append(",\"texto_por_partes\":").append(r.textPieced).append(",\"escolhida_alinhada\":").append(r.pathChosenAligned);
+            if ("sem_legenda".equals(r.light) && r.embPt > 0) b.append(",\"pt_embutida\":").append(r.embPt);
             if (r.noticeSkips > 0) b.append(",\"fontes_aviso_saltadas\":").append(r.noticeSkips);
             if (r.hashTried && !r.hashOk) b.append(",\"hash_motivo\":\"").append(esc(hashReason(r.hashErr))).append("\"");
             if (r.audioDone) {
@@ -323,9 +358,12 @@ final class SubTestReport {
                         .append(",\"legendas_pt_total\":").append(r.subTriedOf).append(",\"legendas_testadas\":").append(r.subTried).append(",\"legenda_escolhida\":").append(r.subKept)
                         .append(",\"variante\":\"").append(esc(r.subVariant)).append("\",\"janelas_confirmacao\":").append(r.confirmWins).append(",\"rondas_corte\":").append(r.cutRounds)
                         .append(",\"janelas_fim\":").append(r.tailWins).append(",\"partes_captura\":").append(r.capParts).append(",\"suspeita\":").append(r.suspect).append(",\"rebaixada\":").append(r.demoted)
-                        .append(",\"fluxo\":\"").append(esc(r.flowNote)).append("\"");
+                        .append(",\"fluxo\":\"").append(esc(r.flowNote)).append("\"")
+                        .append(",\"troca\":").append(r.swapped).append(",\"tempo_produto_ms\":").append(r.productMs).append(",\"regras\":\"").append(esc(r.rules)).append("\"");
+                if (r.earlyMs > 0) b.append(",\"cedo_ms\":").append(r.earlyMs).append(",\"cedo_janelas\":").append(r.earlyWins).append(",\"cedo_tipo\":\"").append(esc(r.earlyKind)).append("\",\"cedo_confirmado\":").append(r.earlySame);
+                if (r.srcRetries > 0) b.append(",\"fontes_tentadas_erro\":").append(r.srcRetries);
                 if (!r.replay.isEmpty()) b.append(",\"replay\":").append(r.replay);
-                if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs);
+                if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs).append(",\"antigo_bytes\":").append(r.oldBytes);
             }
             if (!r.fail.isEmpty()) b.append(",\"falha\":\"").append(esc(r.fail)).append("\"");
             if (!r.note.isEmpty()) b.append(",\"nota\":\"").append(esc(r.note)).append("\"");
@@ -378,7 +416,7 @@ final class SubTestReport {
                 .append("| ").append(pad("Legenda", 8)).append("| ").append(pad("Hash", 8)).append("| ").append(pad("Áudio", 8)).append("| ").append(pad("Desloc.", 10)).append("| ").append(pad("Erro est.", 9))
                 .append("| ").append(pad("Legenda usada", 14)).append("| ").append(pad("Tempo", 8)).append("| ").append(pad("Bytes", 10)).append("| Falha/nota\n");
         for (SubTestEngine.Row r : s.rows) {
-            String off = r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)) ? String.format(Locale.ROOT, "%+d ms", Math.round(r.offsetMs)) : "–";
+            String off = r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio)) ? String.format(Locale.ROOT, "%+d ms", Math.round(r.offsetMs)) : r.audioDone && "SWAP".equals(r.audio) ? "troca" : "–";
             String err = r.estErrMs >= 0 && r.audioDone ? Math.round(r.estErrMs) + " ms" : "–";
             long ms = r.lightMs + (r.audioDone ? r.audioMs : 0);
             String why = (r.fail.isEmpty() ? "" : r.fail) + (!r.fail.isEmpty() && !r.note.isEmpty() ? "; " : "") + r.note;

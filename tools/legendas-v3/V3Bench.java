@@ -99,7 +99,7 @@ public class V3Bench {
     /** o fluxo ANTES (main): analyzeNear sem troços; recusada -> outras legendas pelo critério antigo (melhor aceite, mesmo suspeita); nada de confirmação */
     static Run before(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params base, long pos, long from) throws Exception {
         AudioAligner.Params P = clone(base);
-        P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false;
+        P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false; p3off(P);
         ArrayList<Window> heard = new ArrayList<>();
         Random r = new Random(seed);
         Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, pos, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false, null, new AudioSyncSession.NearStats());
@@ -120,6 +120,7 @@ public class V3Bench {
     }
 
     static Run after(Sub act, List<Sub> others, WinFn wf, long seed, AudioAligner.Params P, long pos, long from) throws Exception {
+        p3off(P);
         ArrayList<Window> heard = new ArrayList<>();
         Random r = new Random(seed);
         Result res = AudioSyncSession.analyzeNear(act.cues, DUR, LEN, pos, 300_000, (st, ln, i, tot) -> { Window w = wf.at(st, ln, i, r); if (w != null) heard.add(w); return w; }, P, () -> false, null, false, null, new AudioSyncSession.NearStats());
@@ -196,6 +197,12 @@ public class V3Bench {
 
     static AudioAligner.Params clone(AudioAligner.Params p) { return new AudioAligner.Params(); }
 
+    /** v4 passo 3: os interruptores novos desligados = o comportamento do v3 (origin/main antes do passo 3), para as colunas ANTES e DEPOIS (v3) continuarem a ser o que eram */
+    static AudioAligner.Params p3off(AudioAligner.Params P) {
+        P.band = false; P.futileStop = false; P.farConfirm = false; P.farFailMax = 0; P.altMinWins = 0;
+        return P;
+    }
+
     interface Scenario { String name(); void build(long seed, Ctx c); }
     static final class Ctx { Sub active; List<Sub> others = new ArrayList<>(); WinFn wf; Cue[] truth; boolean control; long pos = 60_000; boolean aheadOnly; }
 
@@ -251,6 +258,21 @@ public class V3Bench {
         });
         reg(sc, "18 cortes (-22 s aos 15%, +16 s aos 70%), a ver desde os 62% (trecho de trás sem prova)", (s, c) -> {
             c.active = cuts(c.truth, new long[]{(long) (DUR * 0.15), (long) (DUR * 0.70)}, new long[]{-22_000, 16_000}); c.pos = (long) (DUR * 0.62) / 10 * 10; c.aheadOnly = true;
+        });
+        // passo 3
+        reg(sc, "19 janelas discordam 450 ms, deslocamento 3 s (R1: banda)", (s, c) -> {
+            c.active = make(c.truth, 1, 3000);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> win(t, st, ln, r, 0.12, 1, i % 2 == 1 ? 450 : 0);
+        });
+        reg(sc, "20 deslocamento 26 s e corte +9 s aos 40% (N1: janela tardia contradiz)", (s, c) -> {
+            c.active = cuts(c.truth, new long[]{0, (long) (DUR * 0.40)}, new long[]{-26_000, 9_000});
+        });
+        reg(sc, "21 deslocamento 26 s, a ver desde os 55% (N1: janela na 2.a metade)", (s, c) -> {
+            c.active = make(c.truth, 1, 26000); c.pos = (long) (DUR * 0.55) / 10 * 10; c.aheadOnly = true;
+        });
+        reg(sc, "22 ativa de outra versao (atrasos todos diferentes), nenhuma outra (F1)", (s, c) -> {
+            c.active = cuts(c.truth, new long[]{(long) (DUR * 0.10), (long) (DUR * 0.30), (long) (DUR * 0.50), (long) (DUR * 0.70)}, new long[]{-9_000, 7_000, -8_000, 12_000});
         });
         int fin = 0;
         ExecutorService ex = Executors.newFixedThreadPool(Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors())));

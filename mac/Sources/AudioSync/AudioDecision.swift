@@ -102,7 +102,8 @@ struct AudioDecision {
     static func markSuspect(_ o: inout AudioDecision, _ r: AudioResult, _ P: AudioAligner.Params) {
         o.suspect = false
         o.suspectWhy = ""
-        if r.winMaxDev > P.suspectErrMs { o.suspect = true; o.suspectWhy = "erro estimado \(jround(r.winMaxDev)) ms acima de \(jround(P.suspectErrMs)) ms" }
+        if r.bandAccepted { o.suspect = true; o.suspectWhy = "correção por banda de \(r.bandWins) janelas confiáveis (largura \(jround(r.bandSpanMs)) ms)" }
+        else if r.winMaxDev > P.suspectErrMs { o.suspect = true; o.suspectWhy = "erro estimado \(jround(r.winMaxDev)) ms acima de \(jround(P.suspectErrMs)) ms" }
         else if abs(r.rawOffsetMs) >= P.bigShiftMs && r.winsValid < P.bigShiftMinWins { o.suspect = true; o.suspectWhy = "deslocamento de \(jround(r.rawOffsetMs / 1000.0)) s sustentado por só \(r.winsValid) janelas" }
     }
 
@@ -181,7 +182,10 @@ enum AudioCandidateScan {
     static func score(_ c: Cand, _ cached: [AudioWindow], _ durMs: Int, _ nowMs: Int, _ currentDelay: Int, _ P: AudioAligner.Params) -> Row {
         var r = Row(cand: c)
         let t0 = Int(DispatchTime.now().uptimeNanoseconds / 1_000_000)
-        r.result = AudioSyncSession.solveCached(c.cues, cached, durMs, P, 3)
+        // v4 passo 3 / R1: a aceitação por banda é para a legenda ATIVA; uma legenda que vai TROCAR a escolhida tem de passar nas portas todas
+        var Pn = P
+        Pn.band = false
+        r.result = AudioSyncSession.solveCached(c.cues, cached, durMs, Pn, 3)
         if let res = r.result { var d = AudioDecision.of(res, nowMs, currentDelay, P); AudioDecision.quiet(&d, durMs, P); r.decision = d }
         r.ms = Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) - t0
         return r

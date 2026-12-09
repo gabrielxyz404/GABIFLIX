@@ -24,6 +24,16 @@ enum AudioSourceNotice {
         return sizeBytes > 0 && expectedMs >= minExpectedForSizeMs && sizeBytes < tinyBytes
     }
 
+    /** v4 passo 3 / E1: o início do ficheiro leu menos de 64 KiB ("início do arquivo curto (N bytes)" no cálculo do hash): o ficheiro todo é isso, e o tamanho fica desconhecido (bySize não decide) */
+    static func byHashError(_ error: String?, _ expectedMs: Int) -> Bool {
+        guard let error = error, expectedMs >= minExpectedForSizeMs, error.hasPrefix("início do arquivo curto (") else { return false }
+        guard let open = error.firstIndex(of: "("), let close = error.range(of: " bytes)") else { return false }
+        let a = error.index(after: open)
+        if close.lowerBound <= a { return false }
+        guard let n = Int64(error[a..<close.lowerBound].trimmingCharacters(in: .whitespaces)) else { return false }
+        return n >= 0 && n < 65536
+    }
+
     /** a captura acabou ("fim") com muito menos áudio do que o pedido, depois de ler muito pouco da rede: o ficheiro todo é isto */
     static func byCapture(_ end: String, _ gotMs: Int, _ wantMs: Int, _ bytes: Int, _ expectedMs: Int) -> Bool {
         return end == "fim" && expectedMs >= minExpectedMs && wantMs >= 20_000 && gotMs < wantMs / 2 && gotMs <= maxNoticeMs && gotMs * 10 <= expectedMs

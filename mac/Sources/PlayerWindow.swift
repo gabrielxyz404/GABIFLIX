@@ -1678,6 +1678,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let lg = StrBuf().a("alinhamento com \(refStarts.count) referência(s):")
             let ar = SubtitleSync.alignAll(ok, refStarts, lg)
             let nAligned = ar.aligned
+            for c in ok { c.refEmb = embRef && ar.refKind == "outro idioma" }   // v4 passo 3 / X1
             self?.log(lg.s + "\n  alinhadas: \(nAligned)")
             let assumed = sr?.refsAssumed ?? false
             let hasRefs = !(sr?.refs.isEmpty ?? true)

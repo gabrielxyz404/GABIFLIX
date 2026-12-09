@@ -614,6 +614,11 @@ final class AudioSyncAuto {
         curPool = pool
         let more = s.attempts > 0 && !s.manualRun
         let manualRun = s.manualRun
+        // v4 passo 3 / X1: havendo referência embutida e nenhuma PT validada por ela (ou a escolhida validada, com a política ligada): só a etapa 1 e a janela tardia
+        var anyRefEmb = false
+        var nAlignedPool = 0
+        for c in pool { if c.refEmb { anyRefEmb = true }; if c.aligned { nAlignedPool += 1 } }
+        let skipFar = !manualRun && AudioPathPolicy.skipFarWindows(anyRefEmb, cand.refEmb && cand.aligned, nAlignedPool)
         core.prepare(tok)   // thread principal, ANTES de entregar à fila: repõe as bandeiras de cancelamento e fixa o token (um cancelamento durante a espera pelo runLock não se perde)
         queue.async { [weak self] in
             guard let self = self else { return }
@@ -636,7 +641,7 @@ final class AudioSyncAuto {
             let o: AudioSyncCore.Outcome
             if more && activeId >= 0 { o = self.core.runMore(tok: tok, url: url, durMs: dur, nowMs: pos, currentDelay: d0, all: all, activeId: activeId, budgetMs: bud) }
             else { o = self.core.run(tok: tok, url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others,
-                                     earlyHook: { eo in DispatchQueue.main.async { self.finishEarly(tok, k, d0, eo) } }) }
+                                     earlyHook: { eo in DispatchQueue.main.async { self.finishEarly(tok, k, d0, eo) } }, skipFar: skipFar) }
             DispatchQueue.main.async { self.finishRun(tok, k, d0, o) }
         }
     }

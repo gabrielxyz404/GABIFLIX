@@ -192,6 +192,28 @@ public final class AudioAligner {
         public boolean pieceBehind = true;
         /** a posição atual no filme (ms; -1 = não se sabe: A3 desligada); quem chama põe-na antes de analisar */
         public long posMs = -1;
+        // ---- v4 passo 3 (cada uma é um interruptor: false/0 = o comportamento do passo 2)
+        /** R1: aceitar por BANDA. Escala 1,0, resultado só recusado pelas portas "moles" (fora de uma reta, janelas discordam) e >= bandMinWins janelas CONFIÁVEIS todas dentro de uma banda de
+         *  bandWidthMs, cobrindo >= bandSpanFrac do filme e com uma depois de bandLateFrac dele: o modelo é a mediana delas. Abaixo da zona morta é "já certa" (nada se move); acima é uma correção
+         *  SUSPEITA (só vale com a janela tardia a confirmar). Basta uma janela confiável fora da banda para a regra não valer. Nunca vale para as OUTRAS legendas (CandidateScan). */
+        public boolean band = true;
+        public int bandMinWins = 4;
+        public double bandWidthMs = 800, bandSpanFrac = 0.35, bandLateFrac = 0.4;
+        /** F1: parar a etapa 2 quando é inútil continuar: com >= futileMinWins janelas e a análise ainda recusada, nenhuma janela confiável e z < futileZ, ou >= futileMinWins confiáveis espalhadas por mais de futileSpreadMs com escala 1,0 */
+        public boolean futileStop = true;
+        public int futileMinWins = 4;
+        public double futileZ = 7.0, futileSpreadMs = 3000;
+        /** E1: numa janela longe que falha, passa à seguinte da fila (até farFailMax falhas) em vez de acabar a análise */
+        public int farFailMax = 2;
+        /** X1: etapa 2 (janelas longe do ponto, e os troços) permitida; false = só a etapa 1 e a janela tardia (legenda já validada por texto contra a embutida) */
+        public boolean farWindows = true;
+        /** X1: com farWindows = false, a etapa 2 corre na mesma se a etapa 1 mostra estrutura por provar (janelas confiáveis a discordar de uma reta = possível deriva, troços, ou a janela tardia contradisse): é aí que o áudio vê o que o texto não vê */
+        public boolean farIfStructure = true;
+        /** N1: uma correção grande (|desloc| >= bigShiftMs) ou com escala != 1 só é final com uma janela confiável na 2.ª metade (farConfirmFrac do filme) que a confirme; se a contradiz, recusa; se nenhuma decide, mantém-se */
+        public boolean farConfirm = true;
+        public double farConfirmFrac = 0.5;
+        /** a troca para OUTRA legenda (NearFlow, "ouvir uma vez, testar todas") exige pelo menos isto de janelas ouvidas: com 2-3 janelas as outras legendas aceitaram trocas erradas no teste real (#65); um limite que corte a análise às 3 janelas não pode deixar trocar */
+        public int altMinWins = 4;
     }
 
     // ------------------------------------------------------------------ estruturas
@@ -667,7 +689,7 @@ public final class AudioAligner {
         R.offsetMs = b0;
         if (!P.legacy) driftCheck(R, cues, windows, ps, fine, mediaDurationMs, P);
         finalEvidence(windows, ps, fine, R, P);
-        decide(R, P);
+        decide(R, P, mediaDurationMs);
         R.fitOffsetMs = R.offsetMs;   // o modelo que as janelas mediram (antes do refino por inícios de fala): é contra ele que se confirma com uma janela extra
         try {
             if (!R.driftScale) analyzeCuts(R, cues, windows, ps, bl, use, nu, P, mediaDurationMs, fine);
@@ -1314,6 +1336,42 @@ public final class AudioAligner {
     }
 
     /**
+     * R1: as janelas CONFIÁVEIS (Result.wins) cabem numa banda de bandWidthMs, são pelo menos bandMinWins, cobrem >= bandSpanFrac do filme (do início da primeira ao início da última) e uma delas
+     * começa depois de bandLateFrac dele. Devolve {1, mediana dos atrasos, largura, quantas, maior desvio à mediana} ou null.
+     */
+    static double[] bandOf(Result R, long durMs, Params P) {
+        if (R.wins == null) return null;
+        int n = 0;
+        long lo = Long.MAX_VALUE, hi = 0;
+        for (Result.Win w : R.wins) if (w.confident) { n++; lo = Math.min(lo, w.startMs); hi = Math.max(hi, w.startMs); }
+        if (n < P.bandMinWins) return null;
+        double[] c = new double[n];
+        int k = 0;
+        for (Result.Win w : R.wins) if (w.confident) c[k++] = w.delayMs;
+        Arrays.sort(c);
+        double span = c[n - 1] - c[0];
+        if (span > P.bandWidthMs) return null;
+        if (!(hi - lo >= P.bandSpanFrac * durMs && hi >= P.bandLateFrac * durMs)) return null;
+        double med = n % 2 == 1 ? c[n / 2] : 0.5 * (c[n / 2 - 1] + c[n / 2]);
+        double dev = 0;
+        for (int i = 0; i < n; i++) dev = Math.max(dev, Math.abs(c[i] - med));
+        return new double[]{1, med, span, n, dev};
+    }
+
+    /**
+     * F1: continuar a ouvir janelas longe é inútil. Com >= futileMinWins janelas ouvidas e a análise ainda recusada: nenhuma janela confiável e z < futileZ (só ruído), ou >= futileMinWins
+     * confiáveis espalhadas por mais de futileSpreadMs com escala 1,0 (a legenda é de outra versão: mais janelas só dão mais atrasos diferentes).
+     */
+    public static boolean futile(Result r, int windowsHeard, Params P) {
+        if (!P.futileStop || P.legacy || r == null || r.accepted || windowsHeard < P.futileMinWins || r.wins == null) return false;
+        int n = 0;
+        double mn = Double.MAX_VALUE, mx = -Double.MAX_VALUE;
+        for (Result.Win w : r.wins) if (w.confident) { n++; mn = Math.min(mn, w.delayMs); mx = Math.max(mx, w.delayMs); }
+        if (n == 0) return r.z < P.futileZ;
+        return Math.abs(r.scale - 1.0) < P.nearUnitEps && n >= P.futileMinWins && mx - mn > P.futileSpreadMs;
+    }
+
+    /**
      * Maioria robusta (ver Params.trim): a legenda é de escala 1,0 e as janelas com fala estão, na sua maioria, a menos de trimAgreeMs do modelo final; as que ficam fora são
      * pontuais (não formam uma 2.ª maioria coerente = um corte) e as FORTES contra o modelo são poucas. As janelas fora continuam no erro estimado (winMaxDev).
      */
@@ -1339,7 +1397,7 @@ public final class AudioAligner {
         return true;
     }
 
-    private static void decide(Result R, Params P) {
+    private static void decide(Result R, Params P, long durMs) {
         double agreeFrac = R.blocksValid > 0 ? R.blocksAgree / (double) R.blocksValid : 0;
         boolean ok = R.z >= P.minZ && agreeFrac >= P.minAgreeFrac && R.nccMean >= P.minNcc && R.margin >= P.minMargin && R.f1 >= P.minF1;
         if (!R.scaleKnown && (!P.allowFreeScale || R.z < P.minZFree || R.nccMean < P.minNccFree)) ok = false;
@@ -1367,6 +1425,18 @@ public final class AudioAligner {
         // maioria robusta (v3): as duas portas "moles" (janelas fora de uma reta, janelas que discordam) não recusam uma legenda que a MAIORIA das janelas confirma
         boolean trimmed = false;
         if (ok && (unsafeRes || gateDev) && trimMajority(R, P)) { trimmed = true; unsafeRes = false; gateDev = false; R.trimmed = true; }
+        // v4 passo 3 / R1: as mesmas duas portas moles não recusam uma legenda de escala 1,0 cujas janelas CONFIÁVEIS (todas) cabem numa banda estreita e cobrem o filme
+        else if (P.band && !P.legacy && ok && (unsafeRes || gateDev) && !R.driftScale && Math.abs(R.scale - 1.0) < 1e-9) {
+            double[] b = bandOf(R, durMs, P);
+            if (b != null) {
+                R.bandAccepted = true; R.bandSpanMs = b[2]; R.bandWins = (int) b[3];
+                R.offsetMs = b[1];
+                R.winMaxDev = b[4];
+                R.driftMore = null;   // a banda explica a suspeita de deriva: não há mais janelas a pedir
+                R.driftNote = "banda: " + (int) b[3] + " janelas confiáveis dentro de " + Math.round(b[2]) + " ms, mediana " + Math.round(b[1]) + " ms (" + (unsafeRes ? "fora de uma reta" : "janelas discordam") + ")";
+                unsafeRes = false; gateDev = false;
+            }
+        }
         if (unsafeRes) ok = false;
         boolean gateWin = P.gateMinWinsAgree > 0 && R.winsAgree < P.gateMinWinsAgree;
         if (gateDev || gateWin) ok = false;

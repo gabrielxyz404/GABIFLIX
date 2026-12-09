@@ -94,6 +94,7 @@ final class SubtitleSync {
         int groupSize;
         boolean consensus;    // escolhida por consenso (não alinhada: não há referência de tempo)
         int ptVariant = -1;   // PtVariant.PT / BR / UNKNOWN (-1 = ainda não calculado)
+        boolean refEmb;       // v4 passo 3 / X1: a referência de tempo do alinhamento por texto foi a legenda EMBUTIDA no próprio ficheiro (não a do hash)
         boolean pieced;       // ajuste por partes (cortes)
         boolean partial;      // cobre só parte do vídeo (ex.: só o CD1 do filme): vai depois das completas
         boolean sparse;       // tem muito menos falas que a referência (forçada / só falas estrangeiras / incompleta): nunca é a primeira

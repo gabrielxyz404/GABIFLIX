@@ -99,7 +99,103 @@ public class Replay {
         return b.append("\n]}\n").toString();
     }
 
+    // ---------------------------------------------------------------- fluxo completo (o que o player faz): analyzeNear + NearFlow.finish com as outras legendas
+    static final class Serve {
+        final Window[] rec; final long len; final ArrayList<Window> heard = new ArrayList<>(); final HashSet<Integer> used = new HashSet<>();
+        int fails;
+        Serve(Window[] rec, long len) { this.rec = rec; this.len = len; }
+        /** a janela gravada que começa onde se pede (tolerância 0, como a repetição da etapa 1); null = o teste não a ouviu (conta como captura falhada) */
+        Window get(long st, long ln) {
+            for (int i = 0; i < rec.length; i++) {
+                if (used.contains(i) || rec[i].startMs != st || Math.abs(rec[i].durationMs() - ln) > 2000) continue;
+                used.add(i); heard.add(rec[i]); return rec[i];
+            }
+            fails++;
+            return null;
+        }
+    }
+
+    static String kind(Decision d) { return d == null ? "ERR" : d.kind == Decision.OK ? "OK" : d.kind == Decision.FIX ? "FIX" : "REF"; }
+
+    /** campo opcional de NearStats/Result/Out por reflexão (a ferramenta compila contra o motor de antes e o de depois) */
+    static String opt(Object o, String f) {
+        try { java.lang.reflect.Field x = o.getClass().getField(f); Object v = x.get(o); return v == null ? "" : String.valueOf(v); } catch (Throwable t) { return ""; }
+    }
+
+    /**
+     * Uma linha TSV por título com replay: n, classe gravada, classe do fluxo completo (OK/FIX/REF/ERR; SWAP = outra legenda escolhida), janelas ouvidas, janelas à data do resultado cedo (0 = não houve),
+     * decisão cedo, auditoria igual?, id da alternativa, deslocamento (ms), escala, erro estimado, suspeita, rebaixada, janelas pedidas que o teste não tinha, flags do motor (futil, banda), inícios das janelas (min), nota.
+     */
+    static void fluxo(String json, java.io.PrintStream out, Set<Integer> only) throws Exception {
+        JSONObject root = new JSONObject(json);
+        JSONArray ts = root.optJSONArray("titulos");
+        out.println("n\tgravado\tclasse\tjanelas\tcedo_n\tcedo\tcedo_igual\talt\tdesloc_ms\tescala\terr_ms\tsuspeita\trebaixada\tfalhadas\tfutil\tbanda\tinicios_min\tnota");
+        for (int i = 0; ts != null && i < ts.length(); i++) {
+            JSONObject t = ts.optJSONObject(i);
+            JSONObject rp = t == null ? null : t.optJSONObject("replay");
+            if (rp == null) continue;
+            int n = t.optInt("n");
+            if (!only.isEmpty() && !only.contains(n)) continue;
+            SubTestReplay.Data d = SubTestReplay.parse(rp);
+            AudioAligner.Params P = params();
+            P.posMs = d.posMs;
+            variant(P, t);
+            Serve sv = new Serve(d.windows, WIN_MS);
+            AudioSyncSession.NearStats ns = new AudioSyncSession.NearStats();
+            Window[][] used = new Window[1][];
+            final Decision[] early = new Decision[1];
+            final int[] earlyN = {0};
+            Result r;
+            try {
+                r = AudioSyncSession.analyzeNear(d.chosen, d.durMs, WIN_MS, d.posMs, GAP_MS, (st, ln, k, tot) -> sv.get(st, ln), P, () -> false, null, false,
+                        (er, nn, two) -> { Decision dd = Decision.early(er, d.posMs, 0, P, two); if (dd != null && early[0] == null) { early[0] = dd; earlyN[0] = nn; } }, used, ns);
+            } catch (Throwable e) { out.println(n + "\t" + t.optString("audio") + "\tEXC\t0\t0\t\t\t-1\t0\t1\t0\t\t\t0\t\t\t\t" + e); continue; }
+            if (r == null) { out.println(n + "\t" + t.optString("audio") + "\tERR\t" + sv.heard.size() + "\t0\t\t\t-1\t0\t1\t0\t\t\t" + sv.fails + "\t" + opt(ns, "futile") + "\t\t" + starts(sv.heard) + "\tsem 2 janelas"); continue; }
+            NearFlow.Out nf = NearFlow.finish(d.chosen, r, d.durMs, d.posMs, 0, P, sv.heard.toArray(new Window[0]), d.others, WIN_MS, 3L * GAP_MS + WIN_MS, (st, ln) -> sv.get(st, ln), () -> false);
+            Decision fin = nf.altId >= 0 ? nf.dec : nf.dec;
+            String cls = nf.altId >= 0 ? "SWAP" : kind(nf.dec);
+            String same = early[0] == null ? "" : String.valueOf(nf.altId < 0 && Decision.same(early[0], nf.dec));
+            double off = fin.kind == Decision.FIX ? fin.targetDelay : 0;
+            if (System.getProperty("dbg") != null) System.err.println("#" + n + " raw=" + Math.round(r.rawOffsetMs) + " ms, banda=" + opt(r, "bandAccepted") + " largura=" + opt(r, "bandSpanMs") + " janelas=" + opt(r, "bandWins") + " alvo=" + fin.targetDelay);
+            out.println(n + "\t" + t.optString("audio") + "\t" + cls + "\t" + sv.heard.size() + "\t" + earlyN[0] + "\t" + (early[0] == null ? "" : kind(early[0])) + "\t" + same + "\t" + nf.altId + "\t"
+                    + String.format(Locale.ROOT, "%.0f", off) + "\t" + String.format(Locale.ROOT, "%.5f", fin.scale) + "\t" + String.format(Locale.ROOT, "%.0f", fin.estErrMs) + "\t" + (nf.altId >= 0 ? nf.activeDec.suspect : fin.suspect) + "\t" + nf.demoted
+                    + "\t" + sv.fails + "\t" + opt(ns, "futile") + "\t" + opt(r, "bandAccepted") + "\t" + starts(sv.heard) + "\t" + (r.accepted ? "" : r.reason.trim()) + (nf.note.isEmpty() ? "" : " | " + nf.note));
+            out.flush();
+        }
+    }
+
+    /**
+     * Interruptores do passo 3 por -Doff=banda,futil,e1,x1off,x1lit,n1 (x1lit = a etapa 2 nunca corre; sem isso corre se a etapa 1 mostra estrutura por provar) (para medir cada regra à parte). X1 aplica-se pelo caminho gravado do título (referência embutida e quantas PT o texto validou).
+     * Os campos só existem no motor de depois: por reflexão, para a ferramenta compilar também contra o de antes.
+     */
+    static void variant(AudioAligner.Params P, JSONObject t) {
+        String off = System.getProperty("off", "");
+        set(P, "band", !off.contains("banda"));
+        set(P, "futileStop", !off.contains("futil"));
+        set(P, "farConfirm", !off.contains("n1"));
+        if (off.contains("e1")) setInt(P, "farFailMax", 0);
+        boolean emb = "embutida".equals(t.optString("caminho_ref")), x1 = !off.contains("x1off");
+        int al = t.optInt("alinhadas_texto");
+        boolean skip = x1 && emb && (al == 0 || System.getProperty("x1a") != null);   // (b) por omissão; (a) só com -Dx1a (desligado no produto: PathPolicy.VALIDATED_SKIPS_FAR)
+        if (skip) { set(P, "farWindows", false); set(P, "farIfStructure", !off.contains("x1lit")); }   // referência embutida: validada por texto (a) ou nenhuma PT validada (b): sem etapa 2 (PathPolicy)
+    }
+
+    static void set(Object o, String f, boolean v) { try { o.getClass().getField(f).setBoolean(o, v); } catch (Throwable ignored) {} }
+    static void setInt(Object o, String f, int v) { try { o.getClass().getField(f).setInt(o, v); } catch (Throwable ignored) {} }
+
+    static String starts(List<Window> l) {
+        StringBuilder b = new StringBuilder();
+        for (Window w : l) b.append(b.length() == 0 ? "" : ",").append(w.startMs / 60000);
+        return b.toString();
+    }
+
     public static void main(String[] a) throws Exception {
+        if (a.length >= 2 && a[0].equals("--fluxo")) {
+            Set<Integer> only = new HashSet<>();
+            if (a.length > 2) for (String x : a[2].split(",")) only.add(Integer.parseInt(x));
+            fluxo(new String(Files.readAllBytes(Paths.get(a[1])), StandardCharsets.UTF_8), System.out, only);
+            return;
+        }
         String json;
         if (a.length >= 2 && a[0].equals("--selftest")) {
             json = selftestJson();

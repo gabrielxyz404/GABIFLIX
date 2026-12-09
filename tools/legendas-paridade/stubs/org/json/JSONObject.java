@@ -14,6 +14,8 @@ public class JSONObject {
     public JSONArray optJSONArray(String k) { Object o = map.get(k); return o instanceof JSONArray ? (JSONArray) o : null; }
     public JSONObject optJSONObject(String k) { Object o = map.get(k); return o instanceof JSONObject ? (JSONObject) o : null; }
     public String optString(String k, String d) { Object o = map.get(k); return o == null ? d : o instanceof String ? (String) o : String.valueOf(o); }
+    public double optDouble(String k, double d) { Object o = map.get(k); return o instanceof Number ? ((Number) o).doubleValue() : d; }
+    public boolean optBoolean(String k, boolean d) { Object o = map.get(k); return o instanceof Boolean ? (Boolean) o : d; }
     public boolean has(String k) { return map.containsKey(k); }
     // acrescentados pelo leitor offline da repetição do teste de legendas (tools/legendas-v4/Replay.java): só números e objetos
     public int optInt(String k) { return (int) optLong(k); }

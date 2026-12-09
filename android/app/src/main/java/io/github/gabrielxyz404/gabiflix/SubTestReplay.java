@@ -16,14 +16,16 @@ import io.github.gabrielxyz404.gabiflix.audiosync.Window;
  *    sequência: "a12 d3 b1 ...". Níveis a/b/c/d = [0;0,15) [0,15;0,5] (0,5;0,85) [0,85;1]; ao ler volta o valor médio do nível. Uma janela de 90 s dá ~3 KB;
  *  - falas da legenda usada (início em delta, duração, nº de letras, sinal de "não é fala"), exatas ao milissegundo; e as das outras legendas PT testadas;
  *  - duração do filme e a posição de partida.
- * Limite por título (MAX_CHARS): se passar, saem primeiro as outras legendas, depois as janelas mais afastadas; no máximo 50 KB por título (100 títulos < 5 MB; o normal é bem menos).
+ * Limite por título (MAX_CHARS): se passar, saem primeiro as outras legendas, depois as janelas mais afastadas (v2: 400 KB; o normal são ~60 KB).
+ * v2: também o que o texto fez à legenda usada (deslocamento, escala, por partes) para o replay o poder DESFAZER ("texto"), em vez de só a legenda já alinhada.
  */
 final class SubTestReplay {
     private SubTestReplay() {}
 
-    static final int VERSION = 1;
-    static final int MAX_WINDOWS = 10, MAX_OTHERS = 2;
-    static final int MAX_CHARS = 50_000;
+    static final int VERSION = 2;
+    /** v4 passo 3 / M5: o replay completo (antes 10 janelas, 2 outras legendas e 50 000 caracteres cortavam análises de 18 janelas e as alternativas escolhidas): todas as janelas que a análise pode ouvir (etapa 1 + 10 + troços + confirmações) e todas as outras PT */
+    static final int MAX_WINDOWS = 30, MAX_OTHERS = 10;
+    static final int MAX_CHARS = 400_000;
     private static final float[] LEVEL_MID = {0.05f, 0.32f, 0.68f, 0.96f};
 
     static int level(float p) { return p < 0.15f ? 0 : p <= 0.5f ? 1 : p < 0.85f ? 2 : 3; }
@@ -99,13 +101,15 @@ final class SubTestReplay {
      * O objeto JSON ("replay") de um título. durMs = duração do filme; posMs = onde o motor começa a ouvir; ws = janelas ouvidas; chosen = as falas da legenda usada;
      * others = as outras legendas PT testadas (só as primeiras MAX_OTHERS). Devolve "" se não há nada que valha a pena guardar (sem janelas).
      */
-    static String build(long durMs, long posMs, Window[] ws, Cue[] chosen, List<CandidateScan.Cand> others) {
+    static String build(long durMs, long posMs, Window[] ws, Cue[] chosen, List<CandidateScan.Cand> others) { return build(durMs, posMs, ws, chosen, others, 0, 1.0, false); }
+
+    static String build(long durMs, long posMs, Window[] ws, Cue[] chosen, List<CandidateScan.Cand> others, long textOffMs, double textScale, boolean textPieced) {
         List<Window> w = pick(ws, posMs, MAX_WINDOWS);
         if (w.isEmpty() || chosen == null || chosen.length == 0) return "";
         ArrayList<CandidateScan.Cand> oth = new ArrayList<>();
         if (others != null) for (CandidateScan.Cand c : others) if (oth.size() < MAX_OTHERS) oth.add(c);
         while (true) {
-            String s = assemble(durMs, posMs, w, chosen, oth);
+            String s = assemble(durMs, posMs, w, chosen, oth, textOffMs, textScale, textPieced);
             if (s.length() <= MAX_CHARS) return s;
             if (!oth.isEmpty()) oth.remove(oth.size() - 1);
             else if (w.size() > 3) { w = pick(w.toArray(new Window[0]), posMs, w.size() - 1); }
@@ -113,8 +117,10 @@ final class SubTestReplay {
         }
     }
 
-    private static String assemble(long durMs, long posMs, List<Window> w, Cue[] chosen, List<CandidateScan.Cand> oth) {
-        StringBuilder b = new StringBuilder("{\"v\":").append(VERSION).append(",\"dur_ms\":").append(durMs).append(",\"pos_ms\":").append(posMs).append(",\"janelas\":[");
+    private static String assemble(long durMs, long posMs, List<Window> w, Cue[] chosen, List<CandidateScan.Cand> oth, long textOffMs, double textScale, boolean textPieced) {
+        StringBuilder b = new StringBuilder("{\"v\":").append(VERSION).append(",\"dur_ms\":").append(durMs).append(",\"pos_ms\":").append(posMs);
+        if (textOffMs != 0 || Math.abs(textScale - 1.0) > 1e-9 || textPieced) b.append(",\"texto_off_ms\":").append(textOffMs).append(",\"texto_escala\":").append(String.format(java.util.Locale.ROOT, "%.6f", textScale)).append(",\"texto_partes\":").append(textPieced);
+        b.append(",\"janelas\":[");
         for (int i = 0; i < w.size(); i++) {
             Window x = w.get(i);
             b.append(i == 0 ? "" : ",").append("{\"t\":").append(x.startMs).append(",\"n\":").append(x.p.length).append(",\"q\":\"").append(encodeFrames(x.p)).append("\"}");
@@ -130,6 +136,10 @@ final class SubTestReplay {
     /** o que se lê de volta de um objeto "replay" (para a ferramenta offline e para as provas) */
     static final class Data {
         long durMs, posMs;
+        /** v2: o que o texto fez à legenda usada (tempo antes do texto = (tempo - off) / escala); partes = por partes (não se desfaz) */
+        long textOffMs;
+        double textScale = 1.0;
+        boolean textPieced;
         Window[] windows = new Window[0];
         Cue[] chosen = new Cue[0];
         ArrayList<CandidateScan.Cand> others = new ArrayList<>();
@@ -141,6 +151,9 @@ final class SubTestReplay {
         Data d = new Data();
         d.durMs = o.optLong("dur_ms");
         d.posMs = o.optLong("pos_ms");
+        d.textOffMs = o.optLong("texto_off_ms");
+        d.textScale = o.optDouble("texto_escala", 1.0);
+        d.textPieced = o.optBoolean("texto_partes", false);
         org.json.JSONArray ja = o.optJSONArray("janelas");
         ArrayList<Window> ws = new ArrayList<>();
         if (ja != null) for (int i = 0; i < ja.length(); i++) {

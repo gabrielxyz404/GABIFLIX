@@ -859,6 +859,14 @@ final class AudioSyncCore {
      *                  3.ª janela correm depois como auditoria e a Outcome devolvida é a final (earlyDelivered; auditSame = a auditoria confirmou o que já se mostrou)
      */
     Outcome runNear(int tok, String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others, EarlyHook earlyHook) {
+        return runNear(tok, url, subText, durMs, posMs, currentDelay, deadlineMs, others, earlyHook, false);
+    }
+
+    /**
+     * @param skipFar v4 passo 3 / X1: a legenda já foi validada por texto contra a legenda EMBUTIDA do ficheiro (PathPolicy.skipFarWindows): só a etapa 1 e a janela tardia; a etapa 2 (janelas longe, troços)
+     *                só corre se a etapa 1 mostrar estrutura por provar (deriva, cortes, janela tardia a contradizer)
+     */
+    Outcome runNear(int tok, String url, String subText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others, EarlyHook earlyHook, boolean skipFar) {
         synchronized (lock) {
             busy = true;
             Outcome o = new Outcome();
@@ -880,6 +888,7 @@ final class AudioSyncCore {
                 say("A acertar legendas…");
                 final AudioAligner.Params P = new AudioAligner.Params();
                 P.posMs = posMs;   // v4/A3: os trechos já vistos (atrás da posição) não exigem prova
+                P.farWindows = !skipFar;   // v4 passo 3 / X1
                 pipe = new NearPipe(url, o, dl);
                 final NearPipe pp = pipe;
                 Window[][] used = new Window[1][];
@@ -909,7 +918,8 @@ final class AudioSyncCore {
                     return w;
                 }, P, () -> hardCancelled() || SystemClock.uptimeMillis() >= dl, pipe::prefetch, EARLY2, ec, used, ns);
                 o.st.captureWallMs = (System.nanoTime() - cw0) / 1_000_000;
-                log("análise v2: planeadas=" + ns.planned + " falhadas=" + ns.failed + " resoluções=" + ns.solves + " etapa1_aceite=" + ns.stage1Accepted + " prazo=" + ns.stoppedEarly + " janelas=" + (used[0] == null ? 0 : used[0].length));
+                log("análise v2: planeadas=" + ns.planned + " falhadas=" + ns.failed + " resoluções=" + ns.solves + " etapa1_aceite=" + ns.stage1Accepted + " prazo=" + ns.stoppedEarly + " janelas=" + (used[0] == null ? 0 : used[0].length)
+                        + (skipFar ? " etapa2=só-se-houver-estrutura" : "") + (ns.futile ? " inútil-às=" + ns.futileWins : "") + (ns.farFailed > 0 ? " longe-falhadas=" + ns.farFailed : ""));
                 if (hardCancelled()) { o.kind = Outcome.CANCELLED; o.note = "cancelado"; return o; }
                 if (r == null) {
                     o.kind = Outcome.ERROR;

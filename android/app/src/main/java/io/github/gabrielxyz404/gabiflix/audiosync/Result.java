@@ -58,6 +58,10 @@ public final class Result {
         public boolean speech, confident;
     }
     public Win[] wins = new Win[0];
+    /** v4 passo 3 / R1: aceite por BANDA (as janelas confiáveis cabem numa banda estreita; o modelo é a mediana): largura da banda (ms) e quantas janelas */
+    public boolean bandAccepted;
+    public double bandSpanMs;
+    public int bandWins;
     /** a escala (1,001 ou outra razão de fps) foi aceita pela evidência das janelas (não por chute) */
     /** índice da janela confiável que ficou fora da reta de deriva (descartada na prova e na porta de desvio); -1 = nenhuma */
     public int driftDropWin = -1;

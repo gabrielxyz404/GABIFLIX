@@ -646,7 +646,7 @@ final class AudioSyncCore {
      */
     /** earlyHook (v4/T1-T2; nil = como no v3: um só resultado, no fim): recebe, logo que a etapa 1 decide (já certa, ou correção pequena), o resultado a mostrar já; a janela tardia e a 3.ª janela
      correm depois como auditoria e a Outcome devolvida é a final (earlyDelivered; auditSame = a auditoria confirmou o que já se mostrou) */
-    func run(tok: Int = -1, url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = [], earlyHook: ((Outcome) -> Void)? = nil) -> Outcome {
+    func run(tok: Int = -1, url: URL, subText: String?, durMs: Int, nowMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int = 285_000, others: [AudioCandidateScan.Cand] = [], earlyHook: ((Outcome) -> Void)? = nil, skipFar: Bool = false) -> Outcome {
         runLock.lock()
         defer { runLock.unlock() }
         setBusy(true)
@@ -676,6 +676,7 @@ final class AudioSyncCore {
         }
         var P0 = AudioAligner.Params()
         P0.posMs = nowMs   // v4/A3: os trechos já vistos (atrás da posição) não exigem prova
+        P0.farWindows = !skipFar   // v4 passo 3 / X1
         let P = P0
         var earlyDec: AudioDecision? = nil
         var ec: AudioSyncSession.Early? = nil
@@ -768,7 +769,7 @@ final class AudioSyncCore {
         }, early: ec, used: &used, stats: &stats)
         o.st.planned = stats.planned
         o.st.solves = stats.solves
-        log("janelas usadas: \(used.map { "\($0.startMs / 1000)s" }.joined(separator: ",")) | etapa 1 aceita=\(stats.stage1Accepted) | sem tempo=\(o.st.outOfTime) | falhas=\(stats.failed)")
+        log("janelas usadas: \(used.map { "\($0.startMs / 1000)s" }.joined(separator: ",")) | etapa 1 aceita=\(stats.stage1Accepted) | sem tempo=\(o.st.outOfTime) | falhas=\(stats.failed)" + (skipFar ? " etapa2=só-se-houver-estrutura" : "") + (stats.futile ? " inútil-às=\(stats.futileWins)" : "") + (stats.farFailed > 0 ? " longe-falhadas=\(stats.farFailed)" : ""))
         guard let r = res else {
             if cap.isCancelled { o.kind = .cancelled; o.note = "cancelado"; return o }
             o.kind = .error

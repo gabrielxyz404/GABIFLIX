@@ -19,6 +19,20 @@ import java.util.Map;
 final class SubTestSample {
     private SubTestSample() {}
 
+    /**
+     * O episódio sorteado de uma série: o índice (0..n-1) de um título. Antes: new Random(semente + idx).nextInt(n); com sementes SEGUIDAS e n potência de 2 isso dá quase sempre o mesmo valor
+     * (o primeiro número de um java.util.Random depende sobretudo dos bits altos da semente), por isso séries de 8 ou 16 episódios saíam sempre com o mesmo episódio. Agora a semente passa
+     * primeiro por uma mistura (splitmix64).
+     */
+    static int episodeIndex(long seed, int idx, int n) {
+        if (n <= 1) return 0;
+        long z = seed + (idx + 1) * 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        return new java.util.Random(z).nextInt(n);
+    }
+
     /** os N títulos da amostra, na ordem equilibrada; se N >= tamanho do conjunto devolve todos (na mesma regra de ordem) */
     static List<SubTestEngine.Title> pick(List<SubTestEngine.Title> pool, int n, long seed) {
         ArrayList<SubTestEngine.Title> all = new ArrayList<>(pool);

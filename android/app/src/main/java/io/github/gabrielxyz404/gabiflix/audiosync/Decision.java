@@ -90,7 +90,8 @@ public final class Decision {
     static void markSuspect(Decision o, Result r, AudioAligner.Params P) {
         o.suspect = false;
         o.suspectWhy = "";
-        if (r.winMaxDev > P.suspectErrMs) { o.suspect = true; o.suspectWhy = "erro estimado " + Math.round(r.winMaxDev) + " ms acima de " + Math.round(P.suspectErrMs) + " ms"; }
+        if (r.bandAccepted) { o.suspect = true; o.suspectWhy = "correção por banda de " + r.bandWins + " janelas confiáveis (largura " + Math.round(r.bandSpanMs) + " ms)"; }
+        else if (r.winMaxDev > P.suspectErrMs) { o.suspect = true; o.suspectWhy = "erro estimado " + Math.round(r.winMaxDev) + " ms acima de " + Math.round(P.suspectErrMs) + " ms"; }
         else if (Math.abs(r.rawOffsetMs) >= P.bigShiftMs && r.winsValid < P.bigShiftMinWins) { o.suspect = true; o.suspectWhy = "deslocamento de " + Math.round(r.rawOffsetMs / 1000.0) + " s sustentado por só " + r.winsValid + " janelas"; }
     }
 

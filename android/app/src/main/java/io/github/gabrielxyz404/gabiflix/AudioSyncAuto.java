@@ -10,6 +10,7 @@ import android.os.SystemClock;
 import io.github.gabrielxyz404.gabiflix.audiosync.AudioAligner;
 import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
 import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
+import io.github.gabrielxyz404.gabiflix.audiosync.PathPolicy;
 import io.github.gabrielxyz404.gabiflix.audiosync.PtVariant;
 import io.github.gabrielxyz404.gabiflix.audiosync.Segment;
 import io.github.gabrielxyz404.gabiflix.audiosync.ManualDrift;
@@ -642,6 +643,11 @@ final class AudioSyncAuto {
         final java.util.List<SubtitleSync.Cand> pool = h.candidates();
         final boolean more = s.attempts > 0 && !s.manualRun;
         /** a confirmação por 1 janela quase nunca confirma (ncc >= 0,40 em 1/18 certas): desligada; a legenda do hash entra direto na análise "near" (decisão do coordenador) */
+        // v4 passo 3 / X1: legenda validada por texto contra a embutida do ficheiro (ou, havendo embutida, nenhuma PT validada): só a etapa 1 e a janela tardia
+        boolean anyRefEmb = false;
+        int nAlignedPool = 0;
+        for (SubtitleSync.Cand c : pool) if (c != null) { if (c.refEmb) anyRefEmb = true; if (c.aligned) nAlignedPool++; }
+        final boolean skipFar = !s.manualRun && PathPolicy.skipFarWindows(anyRefEmb, cand.refEmb && cand.aligned, nAlignedPool);
         final boolean confirmFirst = CONFIRM_FIRST && (cand.hashMatch || cand.refSelf) && !s.manualRun && s.attempts == 0 && !s.confirmTried;
         s.confirmTried = true;
         stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
@@ -671,7 +677,7 @@ final class AudioSyncAuto {
                 if (oc.kind == AudioSyncCore.Outcome.OK) { final AudioSyncCore.Outcome ocf = oc; ui.post(() -> finishRun(tok, k, d0, ocf, pool)); return; }
             }
             if (more && activeId >= 0) o = core.runMore(tok, url, dur, pos, d0, all, activeId, RUN_DEADLINE_MS);
-            else o = core.runNear(tok, url, text, dur, pos, d0, RUN_DEADLINE_MS, others, eo -> ui.post(() -> finishEarly(tok, k, d0, eo)));
+            else o = core.runNear(tok, url, text, dur, pos, d0, RUN_DEADLINE_MS, others, eo -> ui.post(() -> finishEarly(tok, k, d0, eo)), skipFar);
             final java.util.List<SubtitleSync.Cand> poolF = pool;
             ui.post(() -> finishRun(tok, k, d0, o, poolF));
         });

@@ -1,0 +1,109 @@
+name: Legendas v4 passo 3 (provas, sem publicar)
+
+# Só corre nos branches legendas-v4-p3-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): a sonda fala com o addon público de legendas (sem conta) e o resto usa fixtures e mocks.
+on:
+  push:
+    branches: ['legendas-v4-p3-run-*']
+
+permissions:
+  contents: read
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários (leitura do addon, gravador de repetição, relatório, motor)
+        run: gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tail -40
+      - name: Leitura da resposta do addon (Java) x vetores esperados
+        run: |
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix; LP=tools/legendas-paridade
+          mkdir -p /tmp/pp
+          javac -nowarn -encoding UTF-8 -d /tmp/pp $SRC/SubtitleAlign.java $SRC/SubtitleText.java $SRC/SubtitleSync.java $SRC/audiosync/PtVariant.java \
+            $LP/stubs/android/net/Uri.java $LP/stubs/android/util/Log.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java $LP/stubs/PlayerActivity.java tools/legendas-v4/ParseParity.java
+          java -cp /tmp/pp io.github.gabrielxyz404.gabiflix.ParseParity tools/legendas-v4/fixtures /tmp/parse-java.tsv
+          diff /tmp/parse-java.tsv tools/legendas-v4/expected-parse.txt && echo "leitura do addon: igual ao esperado"
+          grep -c ':1:' /tmp/parse-java.tsv || true
+      - name: Repetição offline (M2) - ferramenta sobre dados no formato do .json
+        run: |
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix; LP=tools/legendas-paridade
+          mkdir -p /tmp/rp
+          javac -nowarn -encoding UTF-8 -d /tmp/rp $SRC/audiosync/*.java $SRC/SubTestReplay.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java tools/legendas-v4/Replay.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/rp io.github.gabrielxyz404.gabiflix.Replay --selftest /tmp/replay-selftest.json
+      - name: Vetores v3+v4 (Java) x ficheiro esperado
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          mkdir -p /tmp/cls
+          javac -nowarn -encoding UTF-8 -d /tmp/cls $D/*.java tools/legendas-v3/V3Bench.java tools/legendas-v3/V3Parity.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Parity 6 > /tmp/expected-v3.java.txt
+          diff /tmp/expected-v3.java.txt tools/legendas-v3/expected-v3.txt && echo "vetores v3+v4: iguais"
+      - name: "Bancada (6 sementes) - ANTES (v2), DEPOIS (v3 = origin/main) e V4 (este branch, com o passo 3)"
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > bench-v4.txt
+          git worktree add /tmp/base origin/main
+          mkdir -p /tmp/clsb
+          javac -nowarn -encoding UTF-8 -d /tmp/clsb /tmp/base/$D/*.java /tmp/base/tools/legendas-v3/V3Bench.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/clsb io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > bench-main.txt
+          echo "== origin/main (v3)"; cat bench-main.txt
+          echo "== este branch (v4)"; cat bench-v4.txt
+          # a coluna V4 (4.ª) não pode ter "estragou" (3.º número de acertou/recusou/estragou/não viu)
+          awk -F'|' '/^TOTAL/ { v=$4; gsub(/[^0-9\/]/,"",v); split(v,a,"/"); print "V4 TOTAL acertou/recusou/estragou/não viu = " v; if (a[3]+0 != 0) { print "ESTRAGOU no V4"; exit 1 } }' bench-v4.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench
+          path: |
+            bench-main.txt
+            bench-v4.txt
+
+  swift-leitura:
+    # B1: o Swift do Mac lê a resposta do addon como o Java (as respostas reais da sonda e as variações da marca m)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar e correr a leitura da resposta (Swift)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/sw
+          # SubSync.swift usa AudioPtVariant (vive em AudioSync/AudioDecision.swift, que arrasta o motor todo): extrai só o enum
+          (echo "import Foundation"; awk '/^enum AudioPtVariant/,/^}/' mac/Sources/AudioSync/AudioDecision.swift) > /tmp/sw/AudioPtVariant.swift
+          cp tools/legendas-v4/ParseParity.swift /tmp/sw/main.swift   # código de topo só é permitido num ficheiro chamado main.swift
+          swiftc -O -o /tmp/sw/parseparity mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift /tmp/sw/AudioPtVariant.swift /tmp/sw/main.swift 2>&1 | tail -30
+          /tmp/sw/parseparity tools/legendas-v4/fixtures /tmp/parse-swift.tsv
+          diff /tmp/parse-swift.tsv tools/legendas-v4/expected-parse.txt && echo "Swift == Java: leitura do addon idêntica ($(wc -l < /tmp/parse-swift.tsv) casos)"
+
+  swift-paridade:
+    # o Swift do Mac decide como o Java: os vetores v3 e v4 (T1/T2, A3, B2) com igualdade exata, e a leitura do addon
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar o testador do motor de áudio (Swift)
+        run: |
+          mkdir -p res work
+          ORT_FW=$(mac/ort/fetch.sh "$PWD/work" arm64 | tail -1) || ORT_FW=""
+          echo "ORT_FW=$ORT_FW"
+          set -o pipefail
+          tools/mac-audio/build-test.sh /tmp/audiotest "$ORT_FW" 2>&1 | tee res/compile.txt
+      - name: Paridade com o Java (vetores antigos, v3 e v4)
+        run: |
+          set -o pipefail
+          /tmp/audiotest parity tools/audio-integra/vectors.json tools/mac-audio/expected.txt tools/mac-audio/expected-motorauto.txt tools/legendas-paridade/expected-near.txt tools/audio-integra/expected-aligner-v2.txt tools/legendas-v3/expected-v3.txt 2>&1 | tee res/paridade.txt
+          grep -E "^(FALHA|DIVERGE)" res/paridade.txt | head -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swift-paridade
+          path: res

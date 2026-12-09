@@ -41,9 +41,12 @@ enum AudioNearFlow {
         o.dec = d
         o.activeDec = d
         let refused = d.kind == .refused
-        if !refused && !d.suspect { return o }
+        // v4 passo 3 / N1: uma correção GRANDE (|desloc| >= bigShiftMs) ou com escala != 1, vista só até onde as janelas de perto chegam, só é final com uma janela confiável na 2.ª metade do filme
+        // (antes este ramo nunca corria: a função saía acima dele para tudo o que não era suspeito)
+        let far = P.farConfirm && d.kind == .fix && d.pieces == nil && (abs(r.rawOffsetMs) >= P.bigShiftMs || abs(r.scale - 1.0) > 1e-9)
+        if !refused && !d.suspect && !far { return o }
         // 1) as outras legendas, contra o que já foi ouvido
-        if let others = others, !others.isEmpty, !heard.isEmpty {
+        if let others = others, !others.isEmpty, (refused || d.suspect), heard.count >= max(1, P.altMinWins) {
             let sc = AudioCandidateScan.scan(others, heard, durMs, nowMs, nearSpan, P, stop)
             o.tried = sc.tested; o.triedOf = sc.total; o.scanMs = sc.ms
             if let b = sc.best, let bd = b.decision {
@@ -57,22 +60,23 @@ enum AudioNearFlow {
             o.note = String(format: "outras legendas: %d de %d testadas em %d ms%@, nenhuma alinha de forma limpa", sc.tested, sc.total, sc.ms, sc.limited ? " (limite)" : "")
         }
         if refused { return o }
-        // 2) a correção é suspeita (erro estimado alto, ou poucos pontos para um deslocamento grande) e nenhuma outra legenda serviu, OU é um deslocamento grande que as janelas
+        // 2) a correção é suspeita (erro estimado alto, ou poucos pontos para um deslocamento grande) e nenhuma outra legenda serviu, OU é uma correção grande que as janelas
         // de perto (os primeiros minutos) aceitaram: um corte mais à frente passaria despercebido. Primeiro olha para as janelas TARDIAS já ouvidas; se nenhuma decide, ouve uma
-        // janela extra, mais tarde no filme. Suspeita só fica com uma confirmação; a de deslocamento grande só cai se for CONTRADITA (sem prova, fica: já tem as portas todas).
-        let far = d.kind == .fix && d.pieces == nil && abs(r.rawOffsetMs) >= P.bigShiftMs
-        if !d.suspect && !far { return o }
+        // janela extra, mais tarde no filme. Suspeita só fica com uma confirmação; a grande só cai se for CONTRADITA (sem prova, fica: já tem as portas todas).
+        // A grande pede a 2.ª metade do filme (farConfirmFrac); a suspeita só lateFrac.
+        let lateFrom = far ? jround(P.farConfirmFrac * Double(durMs)) : jround(P.lateFrac * Double(durMs))
         var verdict = AudioAligner.checkUnsure
         var dev = 0.0
         for w in heard {
-            if Double(w.startMs) < P.lateFrac * Double(durMs) { continue }
+            let beforeLate = far ? (w.startMs + w.durationMs / 2 < lateFrom) : (Double(w.startMs) < P.lateFrac * Double(durMs))
+            if beforeLate { continue }
             let ck = AudioAligner.checkModel(cues, w, r.scale, r.fitOffsetMs, P)
             if ck.verdict == AudioAligner.checkContradict { verdict = ck.verdict; dev = ck.devMs; break }
             if ck.verdict == AudioAligner.checkConfirm && verdict != AudioAligner.checkConfirm { verdict = ck.verdict; dev = ck.devMs }
         }
         if verdict == AudioAligner.checkUnsure {
             let have = heard.map { $0.startMs }
-            let plan = AudioSyncSession.planConfirm(cues, r.scale, r.fitOffsetMs, durMs, P.confirmMaxWindows, lenMs, have)
+            let plan = AudioSyncSession.planConfirm(cues, r.scale, r.fitOffsetMs, durMs, P.confirmMaxWindows, lenMs, have, far ? max(0, lateFrom - lenMs / 2) : 0)
             for p in plan {
                 if let s = stop, s() { break }
                 guard let g = grab, let w = g(p[0], p[1]) else { continue }
@@ -82,7 +86,7 @@ enum AudioNearFlow {
                 if verdict != AudioAligner.checkUnsure { break }
             }
         }
-        let why = d.suspect ? d.suspectWhy : "deslocamento de \(jround(r.rawOffsetMs / 1000.0)) s visto só nos primeiros minutos"
+        let why = d.suspect ? d.suspectWhy : abs(r.scale - 1.0) > 1e-9 && abs(r.rawOffsetMs) < P.bigShiftMs ? "escala " + String(format: "%.5f", r.scale) + " vista só nos primeiros minutos" : "deslocamento de \(jround(r.rawOffsetMs / 1000.0)) s visto só nos primeiros minutos"
         if verdict == AudioAligner.checkConfirm {
             o.confirmed = true
             o.note = (o.note.isEmpty ? "" : o.note + "; ") + String(format: "correção (%@) confirmada por uma janela mais tarde no filme (desvio %.0f ms)", why, dev)
@@ -92,7 +96,7 @@ enum AudioNearFlow {
             return o
         }
         if verdict == AudioAligner.checkUnsure && !d.suspect {
-            o.note = (o.note.isEmpty ? "" : o.note + "; ") + "deslocamento grande sem janela tardia que decida: mantém-se (as portas já passaram)"
+            o.note = (o.note.isEmpty ? "" : o.note + "; ") + "correção grande sem janela na 2.ª metade que decida: mantém-se (as portas já passaram)"
             return o
         }
         o.demoted = true

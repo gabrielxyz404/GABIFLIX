@@ -207,7 +207,10 @@ public final class AudioSyncSession {
      * que se sustenta no fim do filme não é um acaso do início), no trecho de maior fala (as falas da legenda levadas ao tempo do vídeo pelo modelo). Sem lugar mais tarde,
      * usa o melhor sítio livre.
      */
-    public static long[][] planConfirm(Cue[] cues, double scale, double offsetMs, long durMs, int n, long lenMs, long[] haveStarts) {
+    public static long[][] planConfirm(Cue[] cues, double scale, double offsetMs, long durMs, int n, long lenMs, long[] haveStarts) { return planConfirm(cues, scale, offsetMs, durMs, n, lenMs, haveStarts, 0); }
+
+    /** v4 passo 3 / N1: como acima, mas só com janelas que COMEÇAM a partir de minStartMs (0 = em qualquer sítio); sem lugar, devolve menos (ou nenhuma) */
+    public static long[][] planConfirm(Cue[] cues, double scale, double offsetMs, long durMs, int n, long lenMs, long[] haveStarts, long minStartMs) {
         final int bin = 5000;
         int nb = (int) (durMs / bin) + 1;
         double[] pre = presum(mapCues(cues, scale, offsetMs), durMs, bin, nb);
@@ -224,6 +227,7 @@ public final class AudioSyncSession {
                 double best = -1;
                 for (int i = (int) (lo / bin); (i + wb) * (long) bin <= hi && i + wb <= nb; i++) {
                     long st = i * (long) bin;
+                    if (st < minStartMs) continue;
                     if (pass == 0 && st < later) continue;
                     boolean clash = false;
                     for (long t : taken) if (Math.abs(st - t) < lenMs + bin) { clash = true; break; }
@@ -405,6 +409,9 @@ public final class AudioSyncSession {
         /** v4: com quantas janelas o resultado "early" saiu (0 = não saiu) e se foi a de 2 janelas (T2) */
         public int earlyWins;
         public boolean earlyTwo;
+        /** v4 passo 3: a etapa 2 parou por ser inútil (F1) e com quantas janelas; janelas longe que falharam e foram saltadas (E1) */
+        public boolean futile;
+        public int futileWins, farFailed;
     }
 
     public interface Stop { boolean now(); }
@@ -521,7 +528,8 @@ public final class AudioSyncSession {
                 }
             }
         }
-        if (!stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0) {
+        final boolean allowFar = P.farWindows || (P.farIfStructure && (stats.tailContradicts || r.cutsWarning || r.driftSuspect));
+        if (allowFar && !stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0) {
             long cx = 0;
             for (Window w : all) cx += w.startMs;
             final long cxf = cx / Math.max(1, all.size());
@@ -533,30 +541,39 @@ public final class AudioSyncSession {
                 if (!clash) queue.add(f);
             }
             queue.sort((x, y) -> Long.compare(Math.abs(y[0] - cxf), Math.abs(x[0] - cxf)));
+            ArrayList<Long> missed = new ArrayList<>();   // E1: os inícios das janelas longe que falharam (não se pedem outra vez)
             while (!(r.accepted && (r.driftMore == null || r.driftMore.length == 0)) && ses.windows() < P.maxDriftWindows) {
                 if (stop.now()) { stats.stoppedEarly = true; break; }
                 long[] next = null;
                 if (r.driftMore != null) for (long[] m : r.driftMore) {
                     boolean have = false;
                     for (Window w : all) if (Math.abs(w.startMs - m[0]) < lenMs / 2) have = true;
+                    for (long ms : missed) if (Math.abs(ms - m[0]) < lenMs / 2) have = true;
                     if (!have) { next = m; break; }
                 }
                 if (next == null && !queue.isEmpty()) next = queue.remove(0);
                 if (next == null) break;
                 Window w = src.capture(next[0], next[1], all.size(), Math.max(all.size() + 1, 6));
-                if (w == null) { stats.failed++; break; }
+                if (w == null) {
+                    // v4 passo 3 / E1: uma janela longe que falha (rede, servidor) não acaba a análise: passa à seguinte da fila, até farFailMax falhas (a seguir a isso é como antes)
+                    if (stats.farFailed < P.farFailMax && !stop.now()) { stats.farFailed++; missed.add(next[0]); continue; }
+                    stats.failed++;
+                    break;
+                }
                 ses.addWindow(w);
                 all.add(w);
                 r = ses.solve();
                 stats.solves++;
+                // v4 passo 3 / F1: continuar é inútil (nenhuma janela confiável, ou confiáveis que não concordam com nenhum atraso): pára, a análise acaba recusada como acabaria
+                if (AudioAligner.futile(r, all.size(), P)) { stats.futile = true; stats.futileWins = all.size(); break; }
             }
         }
         // troços (cortes): o alinhador viu trechos com deslocamentos diferentes mas a prova por trecho ainda não fecha (o corte é incerto, ou falta uma janela forte dentro de
         // um trecho): ouve as janelas que ele pede (bisseção do corte) e as que faltam a cada trecho, poucas rodadas e poucas janelas; só se aplica com a prova por trecho
         // (Result.piecesOk, a mesma de analyze): sem ela continua recusada, como antes
         int cutRounds = 0, extraWins = 0;
-        if (r.cutsWarning && !r.piecesOk && r.more == null) { ses.resetRounds(); r = ses.solve(); stats.solves++; }   // as rodadas já se gastaram com sugestões que ninguém usou
-        while (r.cutsWarning && !r.piecesOk && cutRounds < P.nearCutRounds && extraWins < P.nearCutExtraWins && !stats.stoppedEarly && stats.failed == 0) {
+        if (allowFar && !stats.futile && r.cutsWarning && !r.piecesOk && r.more == null) { ses.resetRounds(); r = ses.solve(); stats.solves++; }   // as rodadas já se gastaram com sugestões que ninguém usou
+        while (allowFar && !stats.futile && r.cutsWarning && !r.piecesOk && cutRounds < P.nearCutRounds && extraWins < P.nearCutExtraWins && !stats.stoppedEarly && stats.failed == 0) {
             ArrayList<long[]> ask = new ArrayList<>();
             if (r.more != null) for (long[] m : r.more) ask.add(m);
             long[] have = new long[all.size()];
@@ -586,7 +603,8 @@ public final class AudioSyncSession {
         }
         r.windows = ses.windows();
         final int dense = 3;
-        if (all.size() >= dense && (!r.accepted || (!r.driftScale && Math.abs(r.scale - 1.0) > 1e-9))) {
+        // v4 passo 3 / F1: parou por ser inútil (janelas confiáveis que não concordam): o plano B (maioria das janelas, verifyModel) NÃO corre; com as janelas que ficaram por ouvir a maioria de 3 contra 2 aceitava um modelo que 2 janelas confiáveis contradizem
+        if (!stats.futile && all.size() >= dense && (!r.accepted || (!r.driftScale && Math.abs(r.scale - 1.0) > 1e-9))) {
             AudioAligner.Params L = new AudioAligner.Params();
             L.legacy = true;
             AudioSyncSession bs = new AudioSyncSession(cues, durMs, L);

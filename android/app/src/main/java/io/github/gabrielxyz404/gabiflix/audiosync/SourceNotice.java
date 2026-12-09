@@ -30,6 +30,17 @@ public final class SourceNotice {
         return sizeBytes > 0 && expectedMs >= MIN_EXPECTED_FOR_SIZE_MS && sizeBytes < TINY_BYTES;
     }
 
+    /** v4 passo 3 / E1: o início do ficheiro leu menos de 64 KiB ("início do arquivo curto (N bytes)" no cálculo do hash): o ficheiro todo é isso, e o tamanho fica desconhecido (bySize não decide) */
+    public static boolean byHashError(String error, long expectedMs) {
+        if (error == null || expectedMs < MIN_EXPECTED_FOR_SIZE_MS || !error.startsWith("início do arquivo curto (")) return false;
+        try {
+            int a = error.indexOf('(') + 1, b = error.indexOf(" bytes)");
+            if (b <= a) return false;
+            long n = Long.parseLong(error.substring(a, b).trim());
+            return n >= 0 && n < 65536;
+        } catch (NumberFormatException e) { return false; }
+    }
+
     /**
      * A captura acabou ("fim", o fluxo acabou: não é erro nem prazo) com muito menos áudio do que o pedido, depois de ler muito pouco da rede: o ficheiro todo é isto.
      * @param gotMs   o áudio que já veio para este pedido (as partes juntas)

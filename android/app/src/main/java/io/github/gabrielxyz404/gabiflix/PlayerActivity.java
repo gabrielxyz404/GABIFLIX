@@ -2610,6 +2610,7 @@ public class PlayerActivity extends Activity {
             StringBuilder lg = new StringBuilder("alinhamento com " + refStarts.size() + " referência(s):");
             SubtitleSync.AlignReport ar = SubtitleSync.alignAll(ok, refStarts, lg);
             int nAligned = ar.aligned;
+            for (SubtitleSync.Cand c : ok) c.refEmb = fEmbRef && ar.refKind.equals("outro idioma");   // v4 passo 3 / X1
             glog(lg.toString() + "\n  alinhadas: " + nAligned);
             String refLine;
             if (ar.refKind.equals("outro idioma")) refLine = "outro idioma (" + langShort(refLang) + ")" + (fEmbRef ? ", do próprio arquivo" : sr != null && sr.refsAssumed ? ", palpite" : ", do hash") + (nAligned == 0 ? ", nenhuma legenda casou" : "");

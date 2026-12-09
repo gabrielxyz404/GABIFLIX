@@ -60,6 +60,15 @@ public class V3Parity {
         m.put("16", sc("16", (s, c) -> { c.active = V3Bench.cuts(c.truth, new long[]{(long) (d * 0.06), (long) (d * 0.62)}, new long[]{-20_000, 14_000}); c.pos = (long) (d * 0.55) / 10 * 10; c.aheadOnly = true; }));
         m.put("17", sc("17", (s, c) -> { c.active = V3Bench.cuts(c.truth, new long[]{(long) (d * 0.06)}, new long[]{-20_000}); c.pos = (long) (d * 0.55) / 10 * 10; c.aheadOnly = true; }));
         m.put("18", sc("18", (s, c) -> { c.active = V3Bench.cuts(c.truth, new long[]{(long) (d * 0.15), (long) (d * 0.70)}, new long[]{-22_000, 16_000}); c.pos = (long) (d * 0.62) / 10 * 10; c.aheadOnly = true; }));
+        // passo 3: R1 (banda), N1 (correção grande: janela na 2.ª metade), F1 (inútil continuar); os mesmos da bancada (19 a 22)
+        m.put("19", sc("19", (s, c) -> {
+            c.active = V3Bench.make(c.truth, 1, 3000);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> V3Bench.win(t, st, ln, r, 0.12, 1, i % 2 == 1 ? 450 : 0);
+        }));
+        m.put("20", sc("20", (s, c) -> c.active = V3Bench.cuts(c.truth, new long[]{0, (long) (d * 0.40)}, new long[]{-26_000, 9_000})));
+        m.put("21", sc("21", (s, c) -> { c.active = V3Bench.make(c.truth, 1, 26000); c.pos = (long) (d * 0.55) / 10 * 10; c.aheadOnly = true; }));
+        m.put("22", sc("22", (s, c) -> c.active = V3Bench.cuts(c.truth, new long[]{(long) (d * 0.10), (long) (d * 0.30), (long) (d * 0.50), (long) (d * 0.70)}, new long[]{-9_000, 7_000, -8_000, 12_000})));
         return m;
     }
 
@@ -90,8 +99,8 @@ public class V3Parity {
             boolean same = f.altId < 0 && Decision.same(ed[0], f.dec);
             early = String.format(Locale.ROOT, "%d/%d/ek=%d/etgt=%d/rev=%d/ecls=%s", ew[0], two[0] ? 1 : 0, ed[0].kind, ed[0].targetDelay, same ? 0 : 1, e.cls);
         }
-        o.line = String.format(Locale.ROOT, "v4 %s seed=%d pos=%d alt=%d wins=%d near=%d early=%s dem=%d conf=%d cw=%d tried=%d/%d bd=%d %s %s w=%s", key, seed, c.pos / 10, f.altId, heard.size(), nNear, early, f.demoted ? 1 : 0, f.confirmed ? 1 : 0,
-                f.confirmWins, f.tried, f.triedOf, res.behindDropped, stats(ns), dec(f.dec, run.cls, run.fracGood), starts(heard));
+        o.line = String.format(Locale.ROOT, "v4 %s seed=%d pos=%d alt=%d wins=%d near=%d early=%s dem=%d conf=%d cw=%d tried=%d/%d bd=%d %s p3=%d/%d/%d/%d %s w=%s", key, seed, c.pos / 10, f.altId, heard.size(), nNear, early, f.demoted ? 1 : 0, f.confirmed ? 1 : 0,
+                f.confirmWins, f.tried, f.triedOf, res.behindDropped, stats(ns), ns.futile ? 1 : 0, ns.futileWins, ns.farFailed, res.bandAccepted ? res.bandWins : 0, dec(f.dec, run.cls, run.fracGood), starts(heard));
         o.note = "nota v4 " + key + " seed=" + seed + " | " + f.note.replaceAll("em \\d+ ms", "em X ms") + " | " + f.dec.note;
         return o;
     }
@@ -115,7 +124,7 @@ public class V3Parity {
 
     static Out runBefore(String key, int seed, V3Bench.Ctx c) throws Exception {
         AudioAligner.Params P = new AudioAligner.Params();
-        P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false;
+        P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false; V3Bench.p3off(P);
         ArrayList<Window> heard = new ArrayList<>();
         Random r = new Random(seed);
         AudioSyncSession.NearStats ns = new AudioSyncSession.NearStats();
@@ -141,7 +150,7 @@ public class V3Parity {
     }
 
     static Out runAfter(String key, int seed, V3Bench.Ctx c) throws Exception {
-        AudioAligner.Params P = new AudioAligner.Params();
+        AudioAligner.Params P = V3Bench.p3off(new AudioAligner.Params());
         ArrayList<Window> heard = new ArrayList<>();
         Random r = new Random(seed);
         AudioSyncSession.NearStats ns = new AudioSyncSession.NearStats();
@@ -236,6 +245,13 @@ public class V3Parity {
         long[] gots = {0, 3_000, 10_000, 44_999, 45_000, 180_000};
         long[] bys = {-1, 450_000, 8_388_607, 8_388_608};
         for (String e : ends) for (long g : gots) for (long b : bys) out.append(String.format(Locale.ROOT, "notice cap end=%s got=%d bytes=%d -> %d%n", e, g, b, SourceNotice.byCapture(e, g, 90_000, b, 5_400_000) ? 1 : 0));
+        // v4 passo 3 / E1: o erro de cálculo do hash por ficheiro curto
+        String[] herr = {"início do arquivo curto (450000 bytes)", "início do arquivo curto (65535 bytes)", "início do arquivo curto (65536 bytes)", "início do arquivo curto (0 bytes)", "início do arquivo curto (abc bytes)",
+                "início do arquivo curto (", "tempo esgotado", "", null};
+        for (String e : herr) for (long exp : exps) out.append(String.format(Locale.ROOT, "notice hash err=%s exp=%d -> %d%n", e, exp, SourceNotice.byHashError(e, exp) ? 1 : 0));
+        // v4 passo 3 / X1: a política do caminho
+        for (int emb = 0; emb < 2; emb++) for (int ch = 0; ch < 2; ch++) for (int n = 0; n < 3; n++)
+            out.append(String.format(Locale.ROOT, "policy emb=%d chosen=%d aligned=%d -> %d%n", emb, ch, n, PathPolicy.skipFarWindows(emb == 1, ch == 1, n) ? 1 : 0));
     }
 
     public static void main(String[] a) throws Exception {

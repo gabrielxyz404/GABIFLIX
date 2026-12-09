@@ -23,6 +23,7 @@ enum SubtitleSync {
         var rel = ""                     // nome da release da legenda (arquivo + release + grupo + formato, do addon)
         var lang = ""                    // etiqueta de idioma do addon (por, pob, pt-br, pt-pt...)
         var rawText: String? = nil       // texto como veio (antes de qualquer reescrita por partes feita pelo áudio)
+        var refEmb = false               // v4 passo 3 / X1: a referência de tempo do alinhamento por texto foi a legenda EMBUTIDA no próprio ficheiro (não a do hash)
         var ptVariant = -1               // AudioPtVariant.pt / br / unknown (-1 = ainda não calculado)
         var group = -1                   // grupo de consenso (legendas PT com os mesmos tempos); -1 = não calculado
         var groupSize = 0

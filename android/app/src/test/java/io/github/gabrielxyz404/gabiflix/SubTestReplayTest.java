@@ -132,7 +132,7 @@ public class SubTestReplayTest {
         assertFalse(row.replay.isEmpty());
         st.rows.add(row);
         String j = SubTestReport.json(st);
-        assertTrue(j.contains("\"replay\":{\"v\":1"));
+        assertTrue(j.contains("\"replay\":{\"v\":2"));
         assertTrue(j.contains("\"caminho\":\"outro idioma\"") && j.contains("\"pt_embutida\":3") && j.contains("\"escolhida_posicao\":2"));
         assertFalse("sem endereços nem chaves", SubTestReport.hasSecrets(j));
         // o replay lê-se de volta do .json inteiro

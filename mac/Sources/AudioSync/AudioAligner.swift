@@ -149,6 +149,28 @@ enum AudioAligner {
         var pieceBehind = true
         /** a posição atual no filme (ms; -1 = não se sabe: A3 desligada); quem chama põe-na antes de analisar */
         var posMs = -1
+        // ---- v4 passo 3 (cada uma é um interruptor: false/0 = o comportamento do passo 2)
+        /** R1: aceitar por BANDA. Escala 1,0, resultado só recusado pelas portas "moles" (fora de uma reta, janelas discordam) e >= bandMinWins janelas CONFIÁVEIS todas dentro de uma banda de
+         *  bandWidthMs, cobrindo >= bandSpanFrac do filme e com uma depois de bandLateFrac dele: o modelo é a mediana delas. Abaixo da zona morta é "já certa" (nada se move); acima é uma correção
+         *  SUSPEITA (só vale com a janela tardia a confirmar). Basta uma janela confiável fora da banda para a regra não valer. Nunca vale para as OUTRAS legendas (AudioCandidateScan). */
+        var band = true
+        var bandMinWins = 4
+        var bandWidthMs = 800.0, bandSpanFrac = 0.35, bandLateFrac = 0.4
+        /** F1: parar a etapa 2 quando é inútil continuar */
+        var futileStop = true
+        var futileMinWins = 4
+        var futileZ = 7.0, futileSpreadMs = 3000.0
+        /** E1: numa janela longe que falha, passa à seguinte da fila (até farFailMax falhas) em vez de acabar a análise */
+        var farFailMax = 2
+        /** X1: etapa 2 (janelas longe do ponto, e os troços) permitida; false = só a etapa 1 e a janela tardia */
+        var farWindows = true
+        /** X1: com farWindows = false, a etapa 2 corre na mesma se a etapa 1 mostra estrutura por provar */
+        var farIfStructure = true
+        /** N1: uma correção grande (|desloc| >= bigShiftMs) ou com escala != 1 só é final com uma janela confiável na 2.ª metade (farConfirmFrac do filme) que a confirme */
+        var farConfirm = true
+        var farConfirmFrac = 0.5
+        /** a troca para OUTRA legenda exige pelo menos isto de janelas ouvidas */
+        var altMinWins = 4
     }
 
     // ------------------------------------------------------------------ estruturas
@@ -720,7 +742,7 @@ enum AudioAligner {
         R.offsetMs = b0
         if !P.legacy { driftCheck(R, cues, windows, ps, fine, mediaDurationMs, P) }
         finalEvidence(windows, ps, fine, R, P)
-        decide(R, P)
+        decide(R, P, mediaDurationMs)
         R.fitOffsetMs = R.offsetMs   // o modelo que as janelas mediram (antes do refino por inícios de fala): é contra ele que se confirma com uma janela extra
         if !R.driftScale { analyzeCuts(R, cues, windows, ps, bl, use, nu, P, mediaDurationMs, fine) }
         if let sg = R.segments, sg.count > 1 { pieceEvidence(R, windows, ps, fine, P) }
@@ -1218,6 +1240,40 @@ enum AudioAligner {
     }
 
     /**
+     * R1: as janelas CONFIÁVEIS (AudioResult.wins) cabem numa banda de bandWidthMs, são pelo menos bandMinWins, cobrem >= bandSpanFrac do filme (do início da primeira ao início da última) e uma delas
+     * começa depois de bandLateFrac dele. Devolve [1, mediana dos atrasos, largura, quantas, maior desvio à mediana] ou nil.
+     */
+    static func bandOf(_ R: AudioResult, _ durMs: Int, _ P: Params) -> [Double]? {
+        var n = 0
+        var lo = Int.max, hi = 0
+        for w in R.wins where w.confident { n += 1; lo = min(lo, w.startMs); hi = max(hi, w.startMs) }
+        if n < P.bandMinWins { return nil }
+        var c: [Double] = []
+        for w in R.wins where w.confident { c.append(w.delayMs) }
+        c.sort()
+        let span = c[n - 1] - c[0]
+        if span > P.bandWidthMs { return nil }
+        if !(Double(hi - lo) >= P.bandSpanFrac * Double(durMs) && Double(hi) >= P.bandLateFrac * Double(durMs)) { return nil }
+        let med = n % 2 == 1 ? c[n / 2] : 0.5 * (c[n / 2 - 1] + c[n / 2])
+        var dev = 0.0
+        for i in 0..<n { dev = max(dev, abs(c[i] - med)) }
+        return [1, med, span, Double(n), dev]
+    }
+
+    /**
+     * F1: continuar a ouvir janelas longe é inútil. Com >= futileMinWins janelas ouvidas e a análise ainda recusada: nenhuma janela confiável e z < futileZ (só ruído), ou >= futileMinWins
+     * confiáveis espalhadas por mais de futileSpreadMs com escala 1,0 (a legenda é de outra versão: mais janelas só dão mais atrasos diferentes).
+     */
+    static func futile(_ r: AudioResult, _ windowsHeard: Int, _ P: Params) -> Bool {
+        if !P.futileStop || P.legacy || r.accepted || windowsHeard < P.futileMinWins { return false }
+        var n = 0
+        var mn = Double.greatestFiniteMagnitude, mx = -Double.greatestFiniteMagnitude
+        for w in r.wins where w.confident { n += 1; mn = min(mn, w.delayMs); mx = max(mx, w.delayMs) }
+        if n == 0 { return r.z < P.futileZ }
+        return abs(r.scale - 1.0) < P.nearUnitEps && n >= P.futileMinWins && mx - mn > P.futileSpreadMs
+    }
+
+    /**
      * Maioria robusta (ver Params.trim): a legenda é de escala 1,0 e as janelas com fala estão, na sua maioria, a menos de trimAgreeMs do modelo final; as que ficam fora são
      * pontuais (não formam uma 2.ª maioria coerente = um corte) e as FORTES contra o modelo são poucas. As janelas fora continuam no erro estimado (winMaxDev).
      */
@@ -1274,7 +1330,7 @@ enum AudioAligner {
         return c
     }
 
-    private static func decide(_ R: AudioResult, _ P: Params) {
+    private static func decide(_ R: AudioResult, _ P: Params, _ durMs: Int) {
         let agreeFrac = R.blocksValid > 0 ? Double(R.blocksAgree) / Double(R.blocksValid) : 0
         var ok = R.z >= P.minZ && agreeFrac >= P.minAgreeFrac && R.nccMean >= P.minNcc && R.margin >= P.minMargin && R.f1 >= P.minF1
         if !R.scaleKnown && (!P.allowFreeScale || R.z < P.minZFree || R.nccMean < P.minNccFree) { ok = false }
@@ -1299,6 +1355,15 @@ enum AudioAligner {
             && (P.legacy ? R.winMaxDev > P.gateWinDevMs : R.driftScale ? (!R.driftAgree || (R.winMaxDev > P.driftGateDevMs && R.unitResMs < P.driftRelaxRatio * max(R.driftResMs, P.driftResFloorMs))) : !R.winConsensus && !linePass)
         // maioria robusta (v3): as duas portas "moles" (janelas fora de uma reta, janelas que discordam) não recusam uma legenda que a MAIORIA das janelas confirma
         if ok && (unsafeRes || gateDev) && trimMajority(R, P) { unsafeRes = false; gateDev = false; R.trimmed = true }
+        // v4 passo 3 / R1: as mesmas duas portas moles não recusam uma legenda de escala 1,0 cujas janelas CONFIÁVEIS (todas) cabem numa banda estreita e cobrem o filme
+        else if P.band && !P.legacy && ok && (unsafeRes || gateDev) && !R.driftScale && abs(R.scale - 1.0) < 1e-9, let b = bandOf(R, durMs, P) {
+            R.bandAccepted = true; R.bandSpanMs = b[2]; R.bandWins = Int(b[3])
+            R.offsetMs = b[1]
+            R.winMaxDev = b[4]
+            R.driftMore = nil   // a banda explica a suspeita de deriva: não há mais janelas a pedir
+            R.driftNote = "banda: \(Int(b[3])) janelas confiáveis dentro de \(jround(b[2])) ms, mediana \(jround(b[1])) ms (" + (unsafeRes ? "fora de uma reta" : "janelas discordam") + ")"
+            unsafeRes = false; gateDev = false
+        }
         if unsafeRes { ok = false }
         let gateWin = P.gateMinWinsAgree > 0 && R.winsAgree < P.gateMinWinsAgree
         if gateDev || gateWin { ok = false }

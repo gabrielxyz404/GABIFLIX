@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 
 import io.github.gabrielxyz404.gabiflix.audiosync.CandidateScan;
 import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
+import io.github.gabrielxyz404.gabiflix.audiosync.PathPolicy;
 import io.github.gabrielxyz404.gabiflix.audiosync.PtVariant;
 import io.github.gabrielxyz404.gabiflix.audiosync.SourceNotice;
 
@@ -273,7 +274,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
 
     /** os endereços das OUTRAS legendas PT de cada título (só em memória: nunca vão para o relatório nem para o disco); índice do título -> endereços + etiquetas de idioma */
     private final java.util.Map<Integer, List<String[]>> otherSubs = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final int MAX_OTHERS = 6;
+    private static final int MAX_OTHERS = 8;   // v4 passo 3 / M5: todas as outras PT que o player tem (até 10 PT no total)
     /** v4/B2: os endereços das fontes que eram um vídeo de aviso, por título (só em memória: nunca vão para o relatório nem para o disco) */
     private final java.util.Map<Integer, java.util.Set<String>> noticeSkips = new java.util.concurrent.ConcurrentHashMap<>();
     private void noticeSkipped(int idx, String url) {
@@ -311,7 +312,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 ctl.step = "moviehash";
                 SubtitleSync.VideoHash h = SubtitleSync.computeHashTimeboxed(cand.url, 25000);
                 bytes.addAndGet(2 * 65536 + 1500);
-                if (SourceNotice.bySize(h.size, t.runtimeMs)) { r.noticeSkips++; noticeSkipped(idx, cand.url); continue; }
+                if (SourceNotice.bySize(h.size, t.runtimeMs) || SourceNotice.byHashError(h.error, t.runtimeMs)) { r.noticeSkips++; noticeSkipped(idx, cand.url); continue; }
                 src = cand; vh = h;
                 break;
             }
@@ -324,7 +325,13 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> SubtitleSync.search(subsBase, tt.type, tt.videoId, ex));
             bytes.addAndGet(ho.plainFallback && ho.sent ? 60_000 : 30_000);
             SubTestHash.fill(r, ho, src.label);
-            if (ho.sr.pt.isEmpty()) { r.light = "sem_legenda"; return r; }
+            if (ho.sr.pt.isEmpty()) {
+                // v4 passo 3 / M5: sem legenda no addon, mas o ficheiro pode trazer PT embutida (o player usa-a): o teste passa a olhar para as faixas
+                ctl.step = "legenda embutida";
+                r.embPt = embPtOf(src.url, bytes);
+                r.light = "sem_legenda";
+                return r;
+            }
             // v4/M1: a escolha segue o caminho do player (PlayerActivity.loadSubtitlesInBackground): descarrega as PT, usa a referência de tempo (a do hash ou os tempos de uma
             // legenda embutida de outro idioma), alinha por texto, ranking/consenso e PT embutida. O motor de áudio não muda: confere depois o que o texto escolheu.
             ctl.step = "a escolher a legenda";
@@ -338,8 +345,9 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (!oth.isEmpty()) otherSubs.put(idx, oth);
             r.subTriedOf = pk.ranked.size();
             r.subOrigin = f.hashMatch ? "hash" : "titulo";
-            r.pathKind = pk.kind; r.pathAligned = pk.aligned; r.pathRank = f.rank + 1;
+            r.pathKind = pk.kind; r.pathAligned = pk.aligned; r.pathRank = f.rank + 1; r.pathChosenAligned = f.aligned;
             r.textShiftMs = f.aligned ? f.alignOffsetMs : 0;
+            r.textScale = f.aligned ? f.alignScale : 1.0; r.textPieced = f.aligned && f.pieced;
             r.light = "ok";
             return r;
         } finally {
@@ -356,6 +364,19 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         /** como foi escolhida: o que o alinhamento usou (outro idioma, PT do hash, consenso, nenhuma) e, no ranking, se "lista" (sem nada de tempo nem consenso) */
         String kind = "", refWhy = "nenhuma";
         int aligned, embPt;
+    }
+
+    /** a PT embutida do ficheiro (como o player a procura): 0 = não vi, 1 = não tem, 2 = só forçada, 3 = tem PT embutida completa (ver EmbeddedSubs.Out.ptEmb); 12 s no máximo, ~0,4 MB */
+    private int embPtOf(String url, java.util.concurrent.atomic.AtomicLong bytes) {
+        try {
+            EmbeddedSubs.Src es = EmbeddedSubs.source(url);
+            if (es == null) return 0;
+            try {
+                EmbeddedSubs.Out eo = EmbeddedSubs.foreignStarts(es, () -> false, android.os.SystemClock.uptimeMillis() + 12_000L, m -> {});
+                bytes.addAndGet(400_000);
+                return eo.ptEmb;
+            } finally { es.close(); }
+        } catch (Throwable t) { return 0; }
     }
 
     /** uma legenda PT como o player a descarrega (PlayerActivity.fetchSubtitle), mas sem a pôr no leitor; null se não for legenda em português */
@@ -465,7 +486,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                         if (v != null && v.optInt("season", 0) >= 1 && v.optInt("episode", 0) >= 1) eps.add(v);
                     }
                     if (!eps.isEmpty()) {
-                        JSONObject v = eps.get(new Random(cfg.seed + idx).nextInt(eps.size()));
+                        JSONObject v = eps.get(SubTestSample.episodeIndex(cfg.seed, idx, eps.size()));   // v4 passo 3 / M5: sem o defeito das sementes seguidas
                         t.videoId = t.imdb + ":" + v.optInt("season") + ":" + v.optInt("episode");
                     }
                 }
@@ -514,29 +535,40 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             ctl.step = "outras legendas PT";
             final List<CandidateScan.Cand> others = loadOthers(r.idx, bytes);
             ctl.step = "áudio janela 1/3";
+            // v4 passo 3 / X1: o mesmo que o player faz com uma legenda validada por texto contra a embutida do ficheiro
+            final boolean skipFar = PathPolicy.skipFarWindows("embutida".equals(r.pathRef) && "outro idioma".equals(r.pathKind), r.pathChosenAligned, r.pathAligned);
+            // v4 passo 3 / M5: o resultado cedo (T1/T2) é o que os pais veem primeiro: regista-se o instante e o que era
+            final long[] earlyAt = {0};
+            final AudioSyncCore.Outcome[] earlyOut = {null};
+            long[] t0 = {System.nanoTime()};
+            AudioSyncCore.EarlyHook hook = eo -> { if (earlyOut[0] == null) { earlyAt[0] = Math.max(1, (System.nanoTime() - t0[0]) / 1_000_000L); earlyOut[0] = eo; } };
             try {
-                o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others);
+                o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others, hook, skipFar);
                 // v4/B2: a fonte era um vídeo de aviso: passa à fonte seguinte (até 2 vezes), sem contar como falha de captura
-                for (int again = 0; again < 2 && o.unavailable && !ctl.cancel; again++) {
-                    r.noticeSkips++; noticeSkipped(r.idx, src.url);
+                // v4 passo 3 / E1: um erro do libVLC na captura (a fonte direta não abre) também tenta a fonte seguinte
+                for (int again = 0; again < 2 && !ctl.cancel && (o.unavailable || libvlcError(o)); again++) {
+                    if (o.unavailable) { r.noticeSkips++; noticeSkipped(r.idx, src.url); } else r.srcRetries++;
                     srcs.remove(src);
                     Src nx = srcs.isEmpty() ? null : (complete ? chooseComplete(srcs) : chooseLight(srcs));
                     if (nx == null) break;
                     src = nx; r.fonte = src.label;
                     ctl.step = "outra fonte";
-                    o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others);
+                    earlyOut[0] = null; earlyAt[0] = 0; t0[0] = System.nanoTime();
+                    o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others, hook, skipFar);
                 }
                 if (o.unavailable) { r.noticeSkips++; noticeSkipped(r.idx, src.url); }
             }
             finally { done[0] = true; watch.interrupt(); }
             fill(r, o, false);
+            fillEarly(r, o, earlyOut[0], earlyAt[0]);
+            r.rules = rulesOf(o, skipFar);
             if (o.unavailable) r.origem = "fonte_aviso";
             // v4/M2: os dados para repetir esta análise offline (janelas de fala quantizadas e falas das legendas; sem áudio, texto, endereços nem chaves)
-            try { r.replay = SubTestReplay.build(t.runtimeMs, 60_000L, o.windows, Cue.parseSrt(text), others); } catch (Throwable ignored) { r.replay = ""; }
+            try { r.replay = SubTestReplay.build(t.runtimeMs, 60_000L, o.windows, Cue.parseSrt(text), others, r.textShiftMs, r.textScale, r.textPieced); } catch (Throwable ignored) { r.replay = ""; }
             r.subVariant = "?";
             for (CandidateScan.Cand c : others) if (c.id == r.subKept) r.subVariant = varName(c.variant);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
-            r.audioBytes = bytes.get();
+            r.audioBytes = bytes.get();   // v4 passo 3 / M5: sem o motor antigo (os bytes dele ficam em oldBytes)
             core.winProgress = null;
             if (compareOld && !ctl.cancel) {
                 ctl.step = "motor antigo";
@@ -546,8 +578,8 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 r.oldOffsetMs = ob.kind == AudioSyncCore.Outcome.FIX ? ob.offsetMs : 0;
                 r.oldMs = ob.st.totalWallMs;
                 long ab = ob.st.realBytes > 0 ? ob.st.realBytes : ob.st.estBytes;
+                r.oldBytes = ab;   // à parte: é só para comparar, não é custo do produto
                 bytes.addAndGet(ab);
-                r.audioBytes = bytes.get();
             }
         } finally {
             core.winProgress = null;
@@ -623,6 +655,32 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
 
     private static String varName(int v) { return v == PtVariant.PT ? "PT" : v == PtVariant.BR ? "BR" : "?"; }
 
+    /** erro do libVLC ao capturar (a fonte não abre): vale tentar a fonte seguinte */
+    static boolean libvlcError(AudioSyncCore.Outcome o) {
+        return o != null && o.kind == AudioSyncCore.Outcome.ERROR && o.note != null && o.note.contains("erro do libVLC");
+    }
+
+    /** o resultado cedo e o tempo do produto: se o resultado cedo foi confirmado pela auditoria, é o instante dele; senão, o do fim */
+    static void fillEarly(SubTestEngine.Row r, AudioSyncCore.Outcome o, AudioSyncCore.Outcome early, long earlyMs) {
+        r.productMs = r.audioMs;
+        if (early == null || !o.earlyDelivered) return;
+        r.earlyMs = earlyMs;
+        r.earlyWins = early.st.windows;
+        r.earlyKind = kindName(early.kind);
+        r.earlySame = o.auditSame;
+        if (o.auditSame && earlyMs > 0 && earlyMs < r.audioMs) r.productMs = earlyMs;
+    }
+
+    static String rulesOf(AudioSyncCore.Outcome o, boolean skipFar) {
+        StringBuilder b = new StringBuilder();
+        if (o.result != null && o.result.bandAccepted) b.append("banda ").append(o.result.bandWins).append(' ');
+        if (o.near != null && o.near.futile) b.append("futil@").append(o.near.futileWins).append(' ');
+        if (o.near != null && o.near.farFailed > 0) b.append("longe-falhadas=").append(o.near.farFailed).append(' ');
+        if (skipFar) b.append("x1 ");
+        if (o.flow != null && o.flow.confirmWins > 0) b.append("confirma=").append(o.flow.confirmWins).append(' ');
+        return b.toString().trim();
+    }
+
     private static void fill(SubTestEngine.Row r, AudioSyncCore.Outcome o, boolean old) {
         r.capParts = o.st.capParts;
         if (o.near != null) { r.cutRounds = o.near.cutRounds; r.tailWins = o.near.tail; }
@@ -633,7 +691,10 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             r.subKept = o.flow.altId >= 0 ? o.flow.altId : 0;
         }
         r.audio = kindName(o.kind);
-        r.offsetMs = o.kind == AudioSyncCore.Outcome.FIX ? o.offsetMs : 0;
+        // v4 passo 3 / M5: a ativa foi recusada e o player troca para outra PT que o áudio confirmou: é um acerto do produto (antes contava como recusa)
+        r.swapped = o.alt != null && o.kind == AudioSyncCore.Outcome.REFUSED;
+        if (r.swapped) r.audio = "SWAP";
+        r.offsetMs = o.kind == AudioSyncCore.Outcome.FIX ? o.offsetMs : r.swapped && o.alt.dec != null && o.alt.dec.kind == io.github.gabrielxyz404.gabiflix.audiosync.Decision.FIX ? o.alt.dec.offsetMs : 0;
         r.scale = o.scale;
         r.windows = o.st.windows;
         r.audioMs = o.st.totalWallMs;
@@ -641,7 +702,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         if (o.result != null) {
             r.z = o.result.z; r.winsAgree = o.result.winsAgree; r.winsValid = o.result.winsValid;
             if (o.result.accepted) r.estErrMs = o.result.winMaxDev;
-            r.origem = o.kind == AudioSyncCore.Outcome.REFUSED ? "recusa" : o.result.windows <= 2 ? "parcial" : o.result.windows <= 3 ? "near_etapa1" : "near_etapa2";
+            r.origem = r.swapped ? "troca" : o.kind == AudioSyncCore.Outcome.REFUSED ? "recusa" : o.result.windows <= 2 ? "parcial" : o.result.windows <= 3 ? "near_etapa1" : "near_etapa2";
         } else r.origem = o.kind == AudioSyncCore.Outcome.ERROR ? "erro" : o.kind == AudioSyncCore.Outcome.SKIPPED ? "saltado" : "";
     }
 }

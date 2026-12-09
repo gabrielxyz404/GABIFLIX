@@ -174,8 +174,21 @@ private func v4Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
         c.active = v3Cuts(c.truth, [Int(d * 0.06)], [-20_000]); c.pos = Int(d * 0.55) / 10 * 10; c.aheadOnly = true
     case "18":
         c.active = v3Cuts(c.truth, [Int(d * 0.15), Int(d * 0.70)], [-22_000, 16_000]); c.pos = Int(d * 0.62) / 10 * 10; c.aheadOnly = true
+    // passo 3: R1 (banda), N1 (correção grande: janela na 2.ª metade), F1 (inútil continuar); os mesmos da bancada (19 a 22)
+    case "19":
+        c.active = v3Make(c.truth, 1, 3000)
+        let t = c.truth
+        c.wf = { st, ln, i, r in v3Win(t, st, ln, r, 0.12, 1, i % 2 == 1 ? 450 : 0) }
+    case "20": c.active = v3Cuts(c.truth, [0, Int(d * 0.40)], [-26_000, 9_000])
+    case "21": c.active = v3Make(c.truth, 1, 26000); c.pos = Int(d * 0.55) / 10 * 10; c.aheadOnly = true
+    case "22": c.active = v3Cuts(c.truth, [Int(d * 0.10), Int(d * 0.30), Int(d * 0.50), Int(d * 0.70)], [-9_000, 7_000, -8_000, 12_000])
     default: v3Scenario(key, s, &c)   // 06-10
     }
+}
+
+/** v4 passo 3: os interruptores novos desligados = o comportamento do v3 (as linhas "v3" não mudam) */
+private func v3P3Off(_ P: inout AudioAligner.Params) {
+    P.band = false; P.futileStop = false; P.farConfirm = false; P.farFailMax = 0; P.altMinWins = 0
 }
 
 private func v3Kind(_ d: AudioDecision) -> Int { return d.kind == .fix ? 0 : d.kind == .ok ? 1 : 2 }
@@ -211,7 +224,7 @@ private func v3Starts(_ ws: [AudioWindow]) -> String { return ws.map { String($0
 
 private func v3RunBefore(_ key: String, _ seed: Int, _ c: V3Ctx) -> [String] {
     var P = AudioAligner.Params()
-    P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false
+    P.nearCutRounds = 0; P.suspectErrMs = 1e12; P.bigShiftMs = 1e12; P.trim = false; P.tailCheck = false; v3P3Off(&P)
     var heard: [AudioWindow] = []
     let r = V3Rand(seed)
     var ns = AudioSyncSession.NearStats()
@@ -239,7 +252,9 @@ private func v3RunBefore(_ key: String, _ seed: Int, _ c: V3Ctx) -> [String] {
 }
 
 private func v3RunAfter(_ key: String, _ seed: Int, _ c: V3Ctx) -> [String] {
-    let P = AudioAligner.Params()
+    var P1 = AudioAligner.Params()
+    v3P3Off(&P1)
+    let P = P1
     var heard: [AudioWindow] = []
     let r = V3Rand(seed)
     var ns = AudioSyncSession.NearStats()
@@ -306,8 +321,8 @@ private func v4Run(_ key: String, _ seed: Int, _ c: V3Ctx) -> [String] {
         let same = f.altId < 0 && AudioDecision.same(e, f.dec)
         early = "\(ew)/\(two ? 1 : 0)/ek=\(v3Kind(e))/etgt=\(e.targetDelay)/rev=\(same ? 0 : 1)/ecls=\(ecls)"
     }
-    let line = String(format: "v4 %@ seed=%d pos=%d alt=%d wins=%d near=%d early=%@ dem=%d conf=%d cw=%d tried=%d/%d bd=%d %@ %@ w=%@", key, seed, pos / 10, f.altId, heard.count, nNear, early, f.demoted ? 1 : 0, f.confirmed ? 1 : 0,
-                      f.confirmWins, f.tried, f.triedOf, rs.behindDropped, v3Stats(ns), v3Dec(f.dec, cls, good), v3Starts(heard))
+    let line = String(format: "v4 %@ seed=%d pos=%d alt=%d wins=%d near=%d early=%@ dem=%d conf=%d cw=%d tried=%d/%d bd=%d %@ p3=%d/%d/%d/%d %@ w=%@", key, seed, pos / 10, f.altId, heard.count, nNear, early, f.demoted ? 1 : 0, f.confirmed ? 1 : 0,
+                      f.confirmWins, f.tried, f.triedOf, rs.behindDropped, v3Stats(ns), ns.futile ? 1 : 0, ns.futileWins, ns.farFailed, rs.bandAccepted ? rs.bandWins : 0, v3Dec(f.dec, cls, good), v3Starts(heard))
     let note = f.note.replacingOccurrences(of: "em \\d+ ms", with: "em X ms", options: .regularExpression)
     return [line, "nota v4 \(key) seed=\(seed) | " + note + " | " + f.dec.note]
 }
@@ -388,6 +403,12 @@ private func v4Fills() -> [String] {
     let gots = [0, 3_000, 10_000, 44_999, 45_000, 180_000]
     let bys = [-1, 450_000, 8_388_607, 8_388_608]
     for e in ends { for g in gots { for b in bys { out.append("notice cap end=\(e) got=\(g) bytes=\(b) -> \(AudioSourceNotice.byCapture(e, g, 90_000, b, 5_400_000) ? 1 : 0)") } } }
+    // v4 passo 3 / E1: o erro de cálculo do hash por ficheiro curto
+    let herr: [String?] = ["início do arquivo curto (450000 bytes)", "início do arquivo curto (65535 bytes)", "início do arquivo curto (65536 bytes)", "início do arquivo curto (0 bytes)", "início do arquivo curto (abc bytes)",
+                           "início do arquivo curto (", "tempo esgotado", "", nil]
+    for e in herr { for exp in exps { out.append("notice hash err=\(e ?? "null") exp=\(exp) -> \(AudioSourceNotice.byHashError(e, exp) ? 1 : 0)") } }
+    // v4 passo 3 / X1: a política do caminho
+    for emb in 0..<2 { for ch in 0..<2 { for n in 0..<3 { out.append("policy emb=\(emb) chosen=\(ch) aligned=\(n) -> \(AudioPathPolicy.skipFarWindows(emb == 1, ch == 1, n) ? 1 : 0)") } } }
     return out
 }
 
@@ -409,7 +430,7 @@ func v3Lines(_ seeds: Int = 6) -> [String] {
         lock.lock(); results[i] = lines; lock.unlock()
     }
     // v4: depois das linhas do v3 (que não mudaram), os cenários com o resultado cedo (T1/T2) e a posição (A3), e o ficheiro de aviso (B2)
-    let keys4 = ["01", "02", "06", "07", "08", "09", "10", "15", "16", "17", "18"]
+    let keys4 = ["01", "02", "06", "07", "08", "09", "10", "15", "16", "17", "18", "19", "20", "21", "22"]
     var jobs4: [(String, Int)] = []
     for k in keys4 { for s in 1...seeds { jobs4.append((k, s)) } }
     var results4 = [[String]](repeating: [], count: jobs4.count)

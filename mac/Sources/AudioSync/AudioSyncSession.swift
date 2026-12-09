@@ -262,31 +262,40 @@ final class AudioSyncSession {
             }
         }
         // etapa 2: janelas longe do ponto (as pedidas pela prova de deriva, senão as espalhadas), da mais afastada para a mais próxima
-        if !stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0 {
+        let allowFar = P.farWindows || (P.farIfStructure && (stats.tailContradicts || r.cutsWarning || r.driftSuspect))
+        if allowFar && !stats.stage1Accepted && !stats.stoppedEarly && stats.failed == 0 {
             let cx = all.map { $0.startMs }.reduce(0, +) / max(1, all.count)
             var far = planUnion(planSpread(cues, durMs, 6, lenMs), planDense(cues, durMs, 3, lenMs), lenMs)
             far = far.filter { f in !all.contains(where: { abs($0.startMs - f[0]) < lenMs }) }
             far.sort { abs($0[0] - cx) > abs($1[0] - cx) }
             var queue = far
+            var missed: [Int] = []   // E1: os inícios das janelas longe que falharam (não se pedem outra vez)
             while !(r.accepted && (r.driftMore ?? []).isEmpty), ses.windowCount < P.maxDriftWindows {
                 if stop() { stats.stoppedEarly = true; break }
                 var next: [Int]? = nil
-                if let more = r.driftMore, let m = more.first(where: { f in !all.contains(where: { abs($0.startMs - f[0]) < lenMs / 2 }) }) { next = m }
+                if let more = r.driftMore, let m = more.first(where: { f in !all.contains(where: { abs($0.startMs - f[0]) < lenMs / 2 }) && !missed.contains(where: { abs($0 - f[0]) < lenMs / 2 }) }) { next = m }
                 else if !queue.isEmpty { next = queue.removeFirst() }
                 guard let p = next else { break }
-                guard let w = src(p[0], p[1], all.count, max(all.count + 1, 6)) else { stats.failed += 1; break }
+                guard let w = src(p[0], p[1], all.count, max(all.count + 1, 6)) else {
+                    // v4 passo 3 / E1: uma janela longe que falha (rede, servidor) não acaba a análise: passa à seguinte da fila, até farFailMax falhas (a seguir a isso é como antes)
+                    if stats.farFailed < P.farFailMax && !stop() { stats.farFailed += 1; missed.append(p[0]); continue }
+                    stats.failed += 1
+                    break
+                }
                 ses.addWindow(w)
                 all.append(w)
                 r = ses.solve()
                 stats.solves += 1
+                // v4 passo 3 / F1: continuar é inútil: pára, a análise acaba recusada como acabaria
+                if AudioAligner.futile(r, all.count, P) { stats.futile = true; stats.futileWins = all.count; break }
             }
         }
         // troços (cortes): o alinhador viu trechos com deslocamentos diferentes mas a prova por trecho ainda não fecha (o corte é incerto, ou falta uma janela forte dentro de
         // um trecho): ouve as janelas que ele pede (bisseção do corte) e as que faltam a cada trecho, poucas rodadas e poucas janelas; só se aplica com a prova por trecho
         // (AudioResult.piecesOk, a mesma de analyze): sem ela continua recusada, como antes
         var cutRounds = 0, extraWins = 0
-        if r.cutsWarning && !r.piecesOk && r.more == nil { ses.resetRounds(); r = ses.solve(); stats.solves += 1 }   // as rodadas já se gastaram com sugestões que ninguém usou
-        while r.cutsWarning && !r.piecesOk && cutRounds < P.nearCutRounds && extraWins < P.nearCutExtraWins && !stats.stoppedEarly && stats.failed == 0 {
+        if allowFar && !stats.futile && r.cutsWarning && !r.piecesOk && r.more == nil { ses.resetRounds(); r = ses.solve(); stats.solves += 1 }   // as rodadas já se gastaram com sugestões que ninguém usou
+        while allowFar && !stats.futile && r.cutsWarning && !r.piecesOk && cutRounds < P.nearCutRounds && extraWins < P.nearCutExtraWins && !stats.stoppedEarly && stats.failed == 0 {
             var ask: [[Int]] = []
             if let m = r.more { ask.append(contentsOf: m) }
             let have = all.map { $0.startMs }
@@ -314,7 +323,8 @@ final class AudioSyncSession {
         }
         r.windows = ses.windowCount
         let dense = 3
-        if all.count >= dense && (!r.accepted || (!r.driftScale && abs(r.scale - 1.0) > 1e-9)) {
+        // v4 passo 3 / F1: parou por ser inútil (janelas confiáveis que não concordam): o plano B (maioria das janelas, verifyModel) NÃO corre; com as janelas que ficaram por ouvir a maioria de 3 contra 2 aceitava um modelo que 2 janelas confiáveis contradizem
+        if !stats.futile && all.count >= dense && (!r.accepted || (!r.driftScale && abs(r.scale - 1.0) > 1e-9)) {
             var L = AudioAligner.Params()
             L.legacy = true
             let bs = AudioSyncSession(cues: cues, mediaDurationMs: durMs, params: L)
@@ -343,6 +353,9 @@ final class AudioSyncSession {
         /** v4: com quantas janelas o resultado "early" saiu (0 = não saiu) e se foi a de 2 janelas (T2) */
         var earlyWins = 0
         var earlyTwo = false
+        /** v4 passo 3: a etapa 2 parou por ser inútil (F1) e com quantas janelas; janelas longe que falharam e foram saltadas (E1) */
+        var futile = false
+        var futileWins = 0, farFailed = 0
     }
 
     /** v4/T1-T2: o resultado da etapa 1 já está tomado e é seguro de mostrar (ver earlyThree/earlyTwo); chamado a meio da análise: o resto (janela tardia, 3.ª janela) corre depois como AUDITORIA e o resultado final é exatamente o do v3 */
@@ -547,7 +560,10 @@ final class AudioSyncSession {
      * que se sustenta no fim do filme não é um acaso do início), no trecho de maior fala (as falas da legenda levadas ao tempo do vídeo pelo modelo). Sem lugar mais tarde,
      * usa o melhor sítio livre.
      */
-    static func planConfirm(_ cues: [AudioCue], _ scale: Double, _ offsetMs: Double, _ durMs: Int, _ n: Int, _ lenMs: Int, _ haveStarts: [Int]) -> [[Int]] {
+    static func planConfirm(_ cues: [AudioCue], _ scale: Double, _ offsetMs: Double, _ durMs: Int, _ n: Int, _ lenMs: Int, _ haveStarts: [Int]) -> [[Int]] { return planConfirm(cues, scale, offsetMs, durMs, n, lenMs, haveStarts, 0) }
+
+    /** v4 passo 3 / N1: como acima, mas só com janelas que COMEÇAM a partir de minStartMs (0 = em qualquer sítio); sem lugar, devolve menos (ou nenhuma) */
+    static func planConfirm(_ cues: [AudioCue], _ scale: Double, _ offsetMs: Double, _ durMs: Int, _ n: Int, _ lenMs: Int, _ haveStarts: [Int], _ minStartMs: Int) -> [[Int]] {
         let bin = 5000
         let nb = durMs / bin + 1
         let pre = presum(mapCues(cues, scale, offsetMs), durMs, bin, nb)
@@ -566,6 +582,7 @@ final class AudioSyncSession {
                 while (i + wb) * bin <= hi && i + wb <= nb {
                     let st = i * bin
                     i += 1
+                    if st < minStartMs { continue }
                     if pass == 0 && st < later { continue }
                     var clash = false
                     for t in taken where abs(st - t) < lenMs + bin { clash = true; break }

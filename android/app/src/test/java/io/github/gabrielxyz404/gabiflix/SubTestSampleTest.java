@@ -165,5 +165,19 @@ public class SubTestSampleTest {
         assertEquals(0, SubTestSample.yearOf("em breve"));
     }
 
+    @Test public void episodeIndexSpreadsAcrossEpisodesEvenWithConsecutiveSeedsAndPowerOfTwoSizes() {
+        for (int n : new int[]{8, 16}) {
+            HashSet<Integer> seen = new HashSet<>();
+            for (int idx = 0; idx < 40; idx++) {
+                int e = SubTestSample.episodeIndex(1_000_000L + idx, idx, n);
+                assertTrue(e >= 0 && e < n);
+                seen.add(e);
+                assertEquals(e, SubTestSample.episodeIndex(1_000_000L + idx, idx, n));   // determinístico
+            }
+            assertTrue("só " + seen.size() + " episódios de " + n, seen.size() >= n / 2);
+        }
+        assertEquals(0, SubTestSample.episodeIndex(5, 0, 1));
+    }
+
     static List<String> ids(List<SubTestEngine.Title> l) { ArrayList<String> o = new ArrayList<>(); for (SubTestEngine.Title t : l) o.add(t.type + t.imdb); return o; }
 }
