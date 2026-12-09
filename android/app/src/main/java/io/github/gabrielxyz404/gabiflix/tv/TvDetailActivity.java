@@ -124,7 +124,7 @@ public class TvDetailActivity extends TvBase {
         backdrop = new ImageView(this);
         backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
         backdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        if (hero == 2) backdrop.setTranslationX(u(230));   // B: a imagem inteira, deslocada para a direita (a faixa da esquerda fica coberta pelo degradê)
+        if (hero == 2) backdrop.setTranslationX(u(200));   // B: a imagem inteira, deslocada para a direita (a faixa da esquerda fica coberta pelo degradê)
         root.addView(backdrop, match);
         // vinheta e sombra de baixo (as duas pretas) numa só camada, em vez de duas vistas do tamanho do ecrã uma por cima da outra
         View shade = new View(this);
@@ -311,11 +311,11 @@ public class TvDetailActivity extends TvBase {
     private Scrim heroScrim() {
         Scrim sc = new Scrim(0x000000);
         if (hero == 2) {
-            sc.linear(Scrim.LEFT, 0.66f, 0, new int[]{0xFC, 0xF0, 0xB8, 0x50, 0x00}, new float[]{0f, 0.30f, 0.55f, 0.80f, 1f});
+            sc.linear(Scrim.LEFT, 0.66f, 0, new int[]{0xFF, 0xFF, 0xF0, 0xB0, 0x50, 0x00}, new float[]{0f, 0.17f, 0.35f, 0.58f, 0.80f, 1f});   // opaco até onde a imagem começa: sem costura
             sc.linear(Scrim.BOTTOM, 0.42f, 0, new int[]{0xD8, 0x70, 0x00}, new float[]{0f, 0.5f, 1f});
         } else {
-            sc.linear(Scrim.BOTTOM, 0.84f, 0, new int[]{0xF2, 0xE6, 0xB4, 0x00}, new float[]{0f, 0.50f, 0.80f, 1f});
-            sc.linear(Scrim.LEFT, 0.45f, 0, new int[]{0x90, 0x00}, null);
+            sc.linear(Scrim.BOTTOM, 0.76f, 0, new int[]{0xF0, 0xE0, 0xA8, 0x00}, new float[]{0f, 0.46f, 0.78f, 1f});
+            sc.linear(Scrim.LEFT, 0.40f, 0, new int[]{0x80, 0x00}, null);
         }
         return sc;
     }
@@ -363,8 +363,11 @@ public class TvDetailActivity extends TvBase {
         metaRow.setGravity(left ? Gravity.START : Gravity.CENTER_VERTICAL);
         metaText = tx("", 22, 0xFFD2D2D8, 500);
         shadow(metaText, u(8), u(2), 0xCC000000);
-        if (left) { metaText.setSingleLine(true); metaText.setEllipsize(TextUtils.TruncateAt.END); metaText.setMaxWidth(colW); }
-        metaRow.addView(metaText);
+        if (left) {
+            metaText.setSingleLine(true);
+            metaText.setEllipsize(TextUtils.TruncateAt.END);
+            metaRow.addView(metaText, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));   // a linha ocupa a coluna toda (com WRAP a largura ficava a da linha da nota)
+        } else metaRow.addView(metaText);
         LinearLayout rate = metaRow;
         if (left) {
             rate = new LinearLayout(this);
@@ -390,7 +393,7 @@ public class TvDetailActivity extends TvBase {
         badgeBox = new LinearLayout(this);
         badgeBox.setOrientation(LinearLayout.HORIZONTAL);
         rate.addView(badgeBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(left ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ml.topMargin = u(12);
         section.addView(metaRow, ml);
 
@@ -942,7 +945,7 @@ public class TvDetailActivity extends TvBase {
      * medido com o próprio pincel do título e com 4 % de folga na largura; se nem o mais pequeno couber, o texto acaba em "…" (nunca cortado a meio).
      */
     private void fitTitleHero(String name) {
-        final int[] sizes = hero == 2 ? new int[]{84, 76, 68, 60, 54, 48} : hero == 3 ? new int[]{88, 80, 72, 64, 56, 48} : new int[]{120, 108, 96, 86, 76, 68, 60, 52};
+        final int[] sizes = hero == 2 ? new int[]{84, 76, 68, 60, 54, 48} : hero == 3 ? new int[]{88, 80, 72, 64, 56, 48} : new int[]{104, 96, 88, 80, 72, 64, 56, 48};
         final int maxLines = hero == 2 ? 3 : 2;
         final int width = Math.round((hero == 2 ? u(760) : hero == 3 ? u(900) : u(1560)) * 0.96f);
         TextPaint tp = new TextPaint(title.getPaint());
@@ -955,6 +958,17 @@ public class TvDetailActivity extends TvBase {
         title.setTextSize(TypedValue.COMPLEX_UNIT_PX, u(chosen));
         title.setLineSpacing(0, lines > 1 ? 0.92f : 1f);
         title.setText(name);
+        if (hero == 1 && lines == 2) {
+            // duas linhas equilibradas (sem a última palavra sozinha): a menor largura que ainda dá 2 linhas, ao centro
+            tp.setTextSize(u(chosen));
+            int w = width;
+            for (int t = width; t >= width / 2; t -= Math.max(4, u(8))) {
+                if (new StaticLayout(name, tp, t, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false).getLineCount() > 2) break;
+                w = t;
+            }
+            ViewGroup.LayoutParams lp = title.getLayoutParams();
+            if (lp != null) { lp.width = Math.min(u(1560), Math.round(w / 0.96f)); title.setLayoutParams(lp); }
+        }
     }
 
     /** abre o trailer (YouTube) em ecrã inteiro dentro da app */
