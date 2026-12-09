@@ -55,7 +55,6 @@ jobs:
           GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
         run: |
           set -o pipefail
-          python3 novo/tools/tv-fluidez-teste/gancho_base.py base
           gradle -p base/android assembleRelease --no-daemon -q 2>&1 | tee build-base.log | tail -40
           cp base/android/app/build/outputs/apk/release/app-release.apk apks/base.apk
           ls -la apks
