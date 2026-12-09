@@ -146,6 +146,25 @@ def catalog(type_, genre):
     own = [m('tt1000001', 'movie', 'Runner')] if type_ == 'movie' else []       # inclui o próprio título: a app tem de o tirar
     return own + [x for x in POOL.get(type_, []) if genre in x['genres']]
 
+# REAL_META=1: títulos que o servidor de mentira não conhece vêm do Cinemeta de verdade (sem chaves de nada; só o runner com internet). A sinopse portuguesa de alguns títulos
+# (a que a app lê do site) é posta à mão, para a prova mostrar o mesmo comprimento de texto da TV.
+REAL_META = os.environ.get('REAL_META') == '1'
+REAL_CACHE = {}
+PT_DESC = {
+    'tt0363771': 'Durante os bombardeios da Segunda Guerra Mundial de Londres, quatro irmãos ingleses são enviados para uma casa de campo onde eles estarão seguros. Um dia, Lucy encontra um guarda-roupa que a transporta para um mundo mágico chamado Nárnia. Depois de voltar, ela logo volta a Nárnia com seus irmãos.',
+    'tt10676052': 'No vibrante cenário de um mundo retrofuturista inspirado nos anos 1960, a Primeira Família da Marvel é forçada a equilibrar seus papéis como heróis com a força de seus laços familiares, enquanto defendem a Terra de um deus espacial voraz chamado Galactus e sua enigmática arauta, a Surfista Prateada.',
+}
+def real_meta(type_, id_):
+    if id_ in REAL_CACHE: return REAL_CACHE[id_]
+    try:
+        import urllib.request
+        d = json.loads(urllib.request.urlopen(f'https://v3-cinemeta.strem.io/meta/{type_}/{id_}.json', timeout=20).read())['meta']
+        if id_ in PT_DESC: d['description'] = PT_DESC[id_]
+        REAL_CACHE[id_] = d
+        return d
+    except Exception as e:
+        print('real_meta falhou', id_, e, flush=True); return None
+
 VIDEO = BASE + '/video/test.mp4'
 def V(tag): return VIDEO + '?s=' + tag        # cada fonte tem o seu "?s=": o registo dos pedidos de vídeo prova QUAL tocou
 # Três addons de mentira com os formatos de texto do Torrentio, do TorrentsDB e do Comet (sem chaves de Real-Debrid/TorBox: os links são todos o mesmo vídeo de teste).
@@ -198,6 +217,9 @@ class H(BaseHTTPRequestHandler):
         if p.startswith('/cinemeta/') and LAT: time.sleep(LAT)
         mm = re.match(r'/cinemeta/meta/(\w+)/(tt\d+)\.json', p)
         if mm and mm.group(2) in METAS: return self.send({'meta': METAS[mm.group(2)]})
+        if REAL_META and (mm := re.match(r'/cinemeta/meta/(\w+)/(tt\d+)\.json', p)):
+            r = real_meta(mm.group(1), mm.group(2))      # só na prova dos desenhos da ficha (REAL_META=1): o Cinemeta de verdade, para as imagens e textos serem os reais
+            if r: return self.send({'meta': r})
         mm = re.match(r'/cinemeta/catalog/(\w+)/top/genre=(.+)\.json', p)
         if mm:
             c = catalog(mm.group(1), mm.group(2))
