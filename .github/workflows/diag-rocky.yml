@@ -1,0 +1,44 @@
+name: Diagnóstico Rocky (só leitura, sem publicar)
+
+# Só corre nos branches diag-rocky-run-*. Nunca publica. Sem chaves. Lê os relatórios ANALISE (já limpos) do tópico de relatórios,
+# limpa-os de novo com o ReportSanitizer e guarda-os num artefacto de 1 dia. Nada do conteúdo vai para os logs.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['diag-rocky-run-*']
+
+permissions:
+  contents: read
+
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Relatórios ANALISE das últimas 24 h (limpos de novo)
+        env:
+          DESTINO_PRIVADO: ${{ vars.GABIFLIX_REPORT_URL != '' }}
+        run: |
+          set -u
+          OUT="$RUNNER_TEMP/diag"; RAW="$RUNNER_TEMP/raw"; mkdir -p "$OUT" "$RAW" /tmp/san
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix
+          TOPICO=$(grep -o 'LEGACY_TOPIC_URL = "[^"]*"' $SRC/CrashReporter.java | cut -d'"' -f2)
+          curl -sS -m 60 -A "FramePlayDiag/1.0" -o "$RAW/t.ndjson" -w "http=%{http_code} bytes=%{size_download}\n" "$TOPICO/json?poll=1&since=24h" > "$OUT/ntfy-estado.txt" 2>&1 || echo "curl falhou" >> "$OUT/ntfy-estado.txt"
+          echo "destino_privado_configurado=$DESTINO_PRIVADO" >> "$OUT/ntfy-estado.txt"
+          python3 -I tools/diag-rocky/filtra.py "$RAW/t.ndjson" "$RAW/analise.txt" "$OUT/ntfy-estado.txt"
+          javac -nowarn -encoding UTF-8 -d /tmp/san $SRC/ReportSanitizer.java tools/diag-rocky/Limpa.java
+          java -cp /tmp/san io.github.gabrielxyz404.gabiflix.Limpa "$RAW/analise.txt" "$OUT/analise-limpo.txt"
+          rm -rf "$RAW"
+          wc -c "$OUT"/* | tail -1
+      - name: Addon público de legendas (metadados e tempos, sem chaves)
+        run: python3 -I tools/diag-rocky/legendas.py "$RUNNER_TEMP/diag" > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diag-rocky
+          path: ${{ runner.temp }}/diag
+          retention-days: 1
