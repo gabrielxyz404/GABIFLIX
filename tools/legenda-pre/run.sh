@@ -52,7 +52,7 @@ grep -E "AUDIOSYNC resultado:" $OUT/log-fps24.txt | head -2 | tee -a $OUT/result
 grep -E "pré-arranque: fim .*25000 fps declarados, escala 1.04" $OUT/log-fps24.txt >/dev/null && ok "fps24: escala de 25 fps aplicada antes de a legenda ser ligada" || bad "fps24: escala não aplicada"
 # fica certa de uma das duas maneiras: o áudio confirma-a (aceita / já certa) ou corrige-a (aplicado:); recusar ou ficar sem resultado é falha
 grep -E "AUDIOSYNC resultado: (aceita|ja certa|já certa)|aplicado:" $OUT/log-fps24.txt >/dev/null && ok "fps24: o áudio confirmou ou corrigiu (nunca recusou a legenda certa)" || bad "fps24: o áudio não confirmou nem corrigiu"
-grep -E "AUDIOSYNC resultado: recusada|sem confiança" $OUT/log-fps24.txt >/dev/null && bad "fps24: o áudio recusou a legenda certa" || ok "fps24: sem recusa"
+grep -E "AUDIOSYNC resultado: (recusa|[Ss]em confian)" $OUT/log-fps24.txt >/dev/null && bad "fps24: o áudio recusou a legenda certa" || ok "fps24: sem recusa"
 
 # ---------------- cap (5 legendas, não 10)
 start cap 8002 t.mkv d1.srt
