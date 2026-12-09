@@ -10,9 +10,11 @@ phrases = ["Não, você não está entendendo isso, eu já disse que não vai da
            "Obrigado, mas isso não é tudo, ele também tem uma filha.", "Nós já fomos até lá, meu amigo, e foi muito bem, sim.",
            "Ela vai ficar aqui, minha casa é dela também, pra mim tudo bem.", "Isso são coisas que você tem que saber, porque nós não temos tempo."]
 DUR_B, DUR_A, STRETCH = 1860, 2100, 1.13
-cues = []; t = 18.0; i = 0
+import random
+rnd = random.Random(7)   # falas e intervalos irregulares: com um ritmo fixo o áudio tem picos ambíguos e o motor recusa até a legenda certa
+cues = []; t = 18.0
 while t + 6 < DUR_B - 10:
-    cues.append((t, phrases[i % len(phrases)])); t += 10.5; i += 1
+    cues.append((t, phrases[rnd.randrange(len(phrases))])); t += rnd.uniform(6.5, 17.0)
 pcm = {}; SR = None
 for k, ph in enumerate(phrases):
     f = os.path.join(tmp, 'p%d.wav' % k)
