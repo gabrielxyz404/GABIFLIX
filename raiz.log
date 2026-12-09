@@ -1,0 +1,65 @@
+OK    chromium phone: o endereço do site abre a UI (/ui/), com a app reconhecida (android) e a ponte nativa ['/ui/', '', '', 'android', 'object']
+OK    chromium phone: sem erros na consola, sem pedidos falhados e nada pedido à app antiga ([], [], [])
+OK    chromium phone: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido [True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]
+OK    chromium phone: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']
+OK    chromium phone: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga ([], [])
+OK    chromium phone: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?x=1&y=a%20b', '#/library']
+OK    chromium phone: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga ([], [])
+OK    chromium phone: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/detail/movie/tt0816692']
+OK    chromium phone: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga ([], [])
+OK    chromium phone: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/servico/netflix']
+OK    chromium phone: /index.html#/servico/netflix: sem erros nem pedidos à app antiga ([], [])
+OK    chromium phone: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço) ('http://localhost:8099/ui/?ui=off', [], [])
+OK    chromium phone: #/calendar fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])
+OK    chromium phone: #/player/abc fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])
+OK    chromium phone: #/continuewatching fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/continuewatching', 'Netflix\nDisney+\nPrime\nHBO Max\nApple TV+\nParamount+\nGloboplay\nClaro\nCineTime\nEM A', False, True], [])
+OK    chromium phone: #/discover fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/discover', 'Netflix\nDisney+\nPrime\nHBO Max\nApple TV+\nParamount+\nGloboplay\nClaro\nCineTime\nEM A', False, True], [])
+OK    chromium mac: o endereço do site abre a UI (/ui/), com a app reconhecida (mac) e a ponte nativa ['/ui/', '', '', 'mac', 'object']
+OK    chromium mac: sem erros na consola, sem pedidos falhados e nada pedido à app antiga ([], [], [])
+OK    chromium mac: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido [True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]
+OK    chromium mac: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada True
+OK    chromium mac: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']
+OK    chromium mac: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?x=1&y=a%20b', '#/library']
+OK    chromium mac: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/detail/movie/tt0816692']
+OK    chromium mac: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/servico/netflix']
+OK    chromium mac: /index.html#/servico/netflix: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço) ('http://localhost:8099/ui/?ui=off', [], [])
+OK    chromium mac: #/calendar fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])
+OK    chromium mac: #/player/abc fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])
+OK    chromium mac: #/continuewatching fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/continuewatching', 'Boa noite\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    chromium mac: #/discover fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/discover', 'Boa noite\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    chromium mac1280: o endereço do site abre a UI (/ui/), com a app reconhecida (mac) e a ponte nativa ['/ui/', '', '', 'mac', 'object']
+OK    chromium mac1280: sem erros na consola, sem pedidos falhados e nada pedido à app antiga ([], [], [])
+OK    chromium mac1280: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido [True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]
+OK    chromium mac1280: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada True
+OK    chromium mac1280: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']
+OK    chromium mac1280: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac1280: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?x=1&y=a%20b', '#/library']
+OK    chromium mac1280: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac1280: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/detail/movie/tt0816692']
+OK    chromium mac1280: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac1280: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/servico/netflix']
+OK    chromium mac1280: /index.html#/servico/netflix: sem erros nem pedidos à app antiga ([], [])
+OK    chromium mac1280: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço) ('http://localhost:8099/ui/?ui=off', [], [])
+OK    chromium mac1280: #/calendar fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])
+OK    chromium mac1280: #/player/abc fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])
+OK    chromium mac1280: #/continuewatching fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/continuewatching', 'Boa noite\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    chromium mac1280: #/discover fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/discover', 'Boa noite\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    chromium: sem JavaScript a raiz passa para ui/ http://localhost:8099/ui/
+OK    chromium: /manifest.json responde 200 200
+OK    chromium: /service-worker.js responde 200 200
+OK    chromium: /tv/index.html responde 200 200
+OK    chromium: /fonts/Outfit.woff2 responde 200 200
+OK    chromium: /fonts/PlusJakartaSans.woff2 responde 200 200
+OK    chromium: /9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css já não existe (404) 404
+OK    chromium: /gabiflix/home.js já não existe (404) 404
+OK    chromium: /images/splash/apple-splash-640-1136.jpg já não existe (404) 404
+OK    chromium: /images/background_1.svg já não existe (404) 404
+OK    chromium: /images/calendar_placeholder.png já não existe (404) 404
+OK    chromium: /fonts/Outfit.ttf já não existe (404) 404
+OK    chromium: /fonts/PlusJakartaSans.ttf já não existe (404) 404
+
+63/63 OK

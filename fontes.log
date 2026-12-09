@@ -1,0 +1,124 @@
+OK    chromium phone: etapa 1 (só Torrentio): grupos, ordem e textos como a TV 
+OK    chromium phone: o torrent sem Real-Debrid/TorBox não aparece 4
+OK    chromium phone: 'Tocar a melhor' já ativo e a dizer que ainda procura mais Procurando mais fontes…
+OK    chromium phone: enquanto procura, 4K/1080p/720p têm o lugar reservado (4K ainda sem fontes: 'a procurar…') [['4K', 'a procurar…', True], ['1080p', '3 fontes', False], ['720p', '1 fonte', False]]
+OK    chromium phone: cartão 260x124 {'cw': 260, 'ch': 124, 'bw': 380, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}
+OK    chromium phone: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar) {'cw': 260, 'ch': 124, 'bw': 380, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}
+OK    chromium phone: a janela ocupa o ecrã e a página não rola para o lado {'cw': 260, 'ch': 124, 'bw': 380, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}
+OK    chromium phone: botão 'Tocar a melhor' em toda a largura {'cw': 260, 'ch': 124, 'bw': 380, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 412, 'iw': 412, 'pw': 412, 'ph': 915, 'ih': 915}
+OK    chromium phone: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0) ({'x': 16, 'y': 341.59375, 'w': 57, 'h': 25}, {'x': 16, 'y': 341.59375, 'w': 57, 'h': 25})
+OK    chromium phone: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS 0.0000 < 0,02) 0
+OK    chromium phone: terminada a procura, os grupos sem fontes desaparecem 4
+OK    chromium phone: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (288,377) ({'x': 288, 'y': 376.59375, 'w': 260, 'h': 124}, {'x': 288, 'y': 376.59375, 'w': 260, 'h': 124})
+OK    chromium phone: e continua com o foco 
+OK    chromium phone: etapa 2: grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium phone: o grupo 4K ficou por cima dos que já lá estavam 
+OK    chromium phone: fila já rolada para o lado: o 1.º cartão visível fica no mesmo sítio quando entram 2 à frente (Δx=0.0) ({'x': -104, 'y': 376.59375, 'txt': 'Real-DebridTorrentio⚡ Imediato5.1 · legendas PTWEB-DL · 4,1 GB'}, {'x': -104, 'y': 376.59375})
+OK    chromium phone: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium phone: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos) 
+OK    chromium phone: terminou: já não diz 'a procurar' 
+OK    chromium phone: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv) https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium phone: a janela fecha depois de tocar 
+OK    chromium phone: 9 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte []
+OK    chromium phone: cabeçalho fixo: título e 'Tocar a melhor' ficam quando a lista rola (0 px; a lista cabe no ecrã) ({'x': 0, 'y': 0, 'w': 412, 'h': 158.59375}, {'x': 0, 'y': 0, 'w': 412, 'h': 158.59375})
+OK    chromium phone: arrastar a fila para o lado com o dedo (386 px) sem mexer na rolagem vertical (0) (386, 0)
+OK    chromium phone: arrastar a lista para cima (0 de 0 px possíveis; a lista cabe no ecrã) (0, 0)
+OK    chromium phone: com o dedo em cima as fontes novas esperam (cartões 4, posição igual) (4, {'x': 137, 'y': 376.59375, 'w': 260, 'h': 124}, {'x': 137, 'y': 376.59375, 'w': 260, 'h': 124})
+OK    chromium phone: levantar o dedo toca exatamente o cartão em que ele estava (sc-t-1080-b) https://cdn.test/sc-t-1080-b.mkv
+OK    chromium phone: dedo parado em cima durante 2 s: a chegada entra mesmo assim e o cartão não se mexe ({'x': 288, 'y': 376.59375, 'w': 260, 'h': 124}, {'x': 288, 'y': 376.59375, 'w': 260, 'h': 124})
+OK    chromium phone390: etapa 1 (só Torrentio): grupos, ordem e textos como a TV 
+OK    chromium phone390: o torrent sem Real-Debrid/TorBox não aparece 4
+OK    chromium phone390: 'Tocar a melhor' já ativo e a dizer que ainda procura mais Procurando mais fontes…
+OK    chromium phone390: enquanto procura, 4K/1080p/720p têm o lugar reservado (4K ainda sem fontes: 'a procurar…') [['4K', 'a procurar…', True], ['1080p', '3 fontes', False], ['720p', '1 fonte', False]]
+OK    chromium phone390: cartão 260x124 {'cw': 260, 'ch': 124, 'bw': 358, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}
+OK    chromium phone390: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar) {'cw': 260, 'ch': 124, 'bw': 358, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}
+OK    chromium phone390: a janela ocupa o ecrã e a página não rola para o lado {'cw': 260, 'ch': 124, 'bw': 358, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}
+OK    chromium phone390: botão 'Tocar a melhor' em toda a largura {'cw': 260, 'ch': 124, 'bw': 358, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 390, 'iw': 390, 'pw': 390, 'ph': 844, 'ih': 844}
+OK    chromium phone390: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0) ({'x': 16, 'y': 341.59375, 'w': 57, 'h': 25}, {'x': 16, 'y': 341.59375, 'w': 57, 'h': 25})
+OK    chromium phone390: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS 0.0000 < 0,02) 0
+OK    chromium phone390: terminada a procura, os grupos sem fontes desaparecem 4
+OK    chromium phone390: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (288,377) ({'x': 288, 'y': 376.59375, 'w': 260, 'h': 124}, {'x': 288, 'y': 376.59375, 'w': 260, 'h': 124})
+OK    chromium phone390: e continua com o foco 
+OK    chromium phone390: etapa 2: grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium phone390: o grupo 4K ficou por cima dos que já lá estavam 
+OK    chromium phone390: fila já rolada para o lado: o 1.º cartão visível fica no mesmo sítio quando entram 2 à frente (Δx=0.0) ({'x': -104, 'y': 376.59375, 'txt': 'Real-DebridTorrentio⚡ Imediato5.1 · legendas PTWEB-DL · 4,1 GB'}, {'x': -104, 'y': 376.59375})
+OK    chromium phone390: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium phone390: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos) 
+OK    chromium phone390: terminou: já não diz 'a procurar' 
+OK    chromium phone390: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv) https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium phone390: a janela fecha depois de tocar 
+OK    chromium phone390: 9 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte []
+OK    chromium phone390: cabeçalho fixo: título e 'Tocar a melhor' ficam quando a lista rola (51 px) ({'x': 0, 'y': 0, 'w': 390, 'h': 158.59375}, {'x': 0, 'y': 0, 'w': 390, 'h': 158.59375})
+OK    chromium phone390: arrastar a fila para o lado com o dedo (394 px) sem mexer na rolagem vertical (0) (394, 0)
+OK    chromium phone390: arrastar a lista para cima (51 de 51 px possíveis) (51, 51)
+OK    chromium phone390: com o dedo em cima as fontes novas esperam (cartões 4, posição igual) (4, {'x': 115, 'y': 376.59375, 'w': 260, 'h': 124}, {'x': 115, 'y': 376.59375, 'w': 260, 'h': 124})
+OK    chromium phone390: levantar o dedo toca exatamente o cartão em que ele estava (sc-t-1080-b) https://cdn.test/sc-t-1080-b.mkv
+OK    chromium phone390: dedo parado em cima durante 2 s: a chegada entra mesmo assim e o cartão não se mexe ({'x': 288, 'y': 376.59375, 'w': 260, 'h': 124}, {'x': 288, 'y': 376.59375, 'w': 260, 'h': 124})
+OK    chromium mac1440: etapa 1 (só Torrentio): grupos, ordem e textos como a TV 
+OK    chromium mac1440: o torrent sem Real-Debrid/TorBox não aparece 4
+OK    chromium mac1440: 'Tocar a melhor' já ativo e a dizer que ainda procura mais Procurando mais fontes…
+OK    chromium mac1440: enquanto procura, 4K/1080p/720p têm o lugar reservado (4K ainda sem fontes: 'a procurar…') [['4K', 'a procurar…', True], ['1080p', '3 fontes', False], ['720p', '1 fonte', False]]
+OK    chromium mac1440: cartão 300x140 {'cw': 300, 'ch': 140, 'bw': 174, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 1440, 'iw': 1440, 'pw': 1440, 'ph': 900, 'ih': 900}
+OK    chromium mac1440: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar) {'cw': 300, 'ch': 140, 'bw': 174, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 1440, 'iw': 1440, 'pw': 1440, 'ph': 900, 'ih': 900}
+OK    chromium mac1440: a janela ocupa o ecrã e a página não rola para o lado {'cw': 300, 'ch': 140, 'bw': 174, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 1440, 'iw': 1440, 'pw': 1440, 'ph': 900, 'ih': 900}
+OK    chromium mac1440: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0) ({'x': 64, 'y': 370, 'w': 68, 'h': 30}, {'x': 64, 'y': 370, 'w': 68, 'h': 30})
+OK    chromium mac1440: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS 0.0000 < 0,02) 0
+OK    chromium mac1440: terminada a procura, os grupos sem fontes desaparecem 4
+OK    chromium mac1440: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (380,416) ({'x': 380, 'y': 416, 'w': 300, 'h': 140}, {'x': 380, 'y': 416, 'w': 300, 'h': 140})
+OK    chromium mac1440: e continua com o foco 
+OK    chromium mac1440: etapa 2: grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium mac1440: o grupo 4K ficou por cima dos que já lá estavam 
+OK    chromium mac1440: fila já rolada para o lado: o 1.º cartão visível fica no mesmo sítio quando entram 2 à frente (Δx=0.0) ({'x': -56, 'y': 416, 'txt': 'Real-DebridTorrentio⚡ Imediato5.1 · legendas PTWEB-DL · 4,1 GB'}, {'x': -56, 'y': 416})
+OK    chromium mac1440: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium mac1440: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos) 
+OK    chromium mac1440: terminou: já não diz 'a procurar' 
+OK    chromium mac1440: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv) https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium mac1440: a janela fecha depois de tocar 
+OK    chromium mac1440: 9 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte []
+OK    chromium mac1440: rato por cima: cartão realçado (fundo claro) rgb(244, 244, 246)
+OK    chromium mac1440: rato por cima: entram 10 fontes e o cartão apontado não se mexe (Δ 0.0, 0.0) ({'x': 374, 'y': 413.20001220703125, 'w': 312, 'h': 145.5999755859375}, {'x': 374, 'y': 413.20001220703125, 'w': 312, 'h': 145.5999755859375})
+OK    chromium mac1440: a primeira fonte fica com o foco ao abrir (rato/teclado) 
+OK    chromium mac1440: setas: direita, baixo, cima, cima (vai ao 'Tocar a melhor'), baixo (1, 5, 1, 'best', 0)
+OK    chromium mac1440: End/Home vão ao fim/início da fila (3, 0)
+OK    chromium mac1440: Enter no cartão em foco toca essa fonte (sc-d-1080-ptbr) (7, 'https://cdn.test/sc-d-1080-ptbr.mkv')
+OK    chromium mac1440: Tab não sai da janela de fontes 
+OK    chromium mac1440: Esc fecha a janela (sem tocar nada) 
+OK    chromium mac1440: o botão Voltar da app fecha a janela True
+OK    chromium mac1440: roda/trackpad horizontal anda a fila (500 px) 500
+OK    chromium mac1440: a seta da fila anda para o lado (500 -> 884 px) (500, 884)
+OK    chromium mac1440: Shift+roda volta atrás (884 -> 584 px) (884, 584)
+OK    chromium mac1280: etapa 1 (só Torrentio): grupos, ordem e textos como a TV 
+OK    chromium mac1280: o torrent sem Real-Debrid/TorBox não aparece 4
+OK    chromium mac1280: 'Tocar a melhor' já ativo e a dizer que ainda procura mais Procurando mais fontes…
+OK    chromium mac1280: enquanto procura, 4K/1080p/720p têm o lugar reservado (4K ainda sem fontes: 'a procurar…') [['4K', 'a procurar…', True], ['1080p', '3 fontes', False], ['720p', '1 fonte', False]]
+OK    chromium mac1280: cartão 300x140 {'cw': 300, 'ch': 140, 'bw': 174, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 1280, 'iw': 1280, 'pw': 1280, 'ph': 800, 'ih': 800}
+OK    chromium mac1280: alvos de toque >= 44 px (cartão, 'Tocar a melhor', fechar) {'cw': 300, 'ch': 140, 'bw': 174, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 1280, 'iw': 1280, 'pw': 1280, 'ph': 800, 'ih': 800}
+OK    chromium mac1280: a janela ocupa o ecrã e a página não rola para o lado {'cw': 300, 'ch': 140, 'bw': 174, 'bh': 48, 'xw': 44, 'xh': 44, 'sw': 1280, 'iw': 1280, 'pw': 1280, 'ph': 800, 'ih': 800}
+OK    chromium mac1280: sem interação, a chegada de 4K não desloca o grupo 1080p (Δy 0.0) ({'x': 64, 'y': 370, 'w': 68, 'h': 30}, {'x': 64, 'y': 370, 'w': 68, 'h': 30})
+OK    chromium mac1280: sem interação, a chegada dos 3 addons e a arrumação final não deslocam nada (CLS 0.0000 < 0,02) 0
+OK    chromium mac1280: terminada a procura, os grupos sem fontes desaparecem 4
+OK    chromium mac1280: chega TorrentsDB (4K novo por cima, 1080p/720p intercalados): o cartão com foco não se mexeu (380,416) ({'x': 380, 'y': 416, 'w': 300, 'h': 140}, {'x': 380, 'y': 416, 'w': 300, 'h': 140})
+OK    chromium mac1280: e continua com o foco 
+OK    chromium mac1280: etapa 2: grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium mac1280: o grupo 4K ficou por cima dos que já lá estavam 
+OK    chromium mac1280: fila já rolada para o lado: o 1.º cartão visível fica no mesmo sítio quando entram 2 à frente (Δx=0.0) ({'x': -56, 'y': 416, 'txt': 'Real-DebridTorrentio⚡ Imediato5.1 · legendas PTWEB-DL · 4,1 GB'}, {'x': -56, 'y': 416})
+OK    chromium mac1280: etapa 3 (os três addons): grupos e textos como a TV (os novos entram no fim da fila) 
+OK    chromium mac1280: terminada a procura, a ordem fica a da TV (fila arrumada tapada, sem saltos) 
+OK    chromium mac1280: terminou: já não diz 'a procurar' 
+OK    chromium mac1280: 'Tocar a melhor' toca a fonte que a TV escolhe (sc-c-4k-dv) https://cdn.test/sc-c-4k-dv.mkv
+OK    chromium mac1280: a janela fecha depois de tocar 
+OK    chromium mac1280: 9 cartões tocados (primeiro/meio/último de cada grupo): cada um toca exatamente a sua fonte []
+OK    chromium mac1280: rato por cima: cartão realçado (fundo claro) rgb(244, 244, 246)
+OK    chromium mac1280: rato por cima: entram 10 fontes e o cartão apontado não se mexe (Δ 0.0, 0.0) ({'x': 374, 'y': 413.20001220703125, 'w': 312, 'h': 145.5999755859375}, {'x': 374, 'y': 413.20001220703125, 'w': 312, 'h': 145.5999755859375})
+OK    chromium mac1280: a primeira fonte fica com o foco ao abrir (rato/teclado) 
+OK    chromium mac1280: setas: direita, baixo, cima, cima (vai ao 'Tocar a melhor'), baixo (1, 5, 1, 'best', 0)
+OK    chromium mac1280: End/Home vão ao fim/início da fila (3, 0)
+OK    chromium mac1280: Enter no cartão em foco toca essa fonte (sc-d-1080-ptbr) (7, 'https://cdn.test/sc-d-1080-ptbr.mkv')
+OK    chromium mac1280: Tab não sai da janela de fontes 
+OK    chromium mac1280: Esc fecha a janela (sem tocar nada) 
+OK    chromium mac1280: o botão Voltar da app fecha a janela True
+OK    chromium mac1280: roda/trackpad horizontal anda a fila (500 px) 500
+OK    chromium mac1280: a seta da fila anda para o lado (500 -> 1044 px) (500, 1044)
+OK    chromium mac1280: Shift+roda volta atrás (1044 -> 744 px) (1044, 744)
+
+122/122 OK
