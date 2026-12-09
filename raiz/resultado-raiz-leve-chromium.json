@@ -1,0 +1,317 @@
+[
+ {
+  "nome": "chromium phone: o endereço do site abre a UI (/ui/), com a app reconhecida (android) e a ponte nativa",
+  "ok": true,
+  "info": "['/ui/', '', '', 'android', 'object']"
+ },
+ {
+  "nome": "chromium phone: sem erros na consola, sem pedidos falhados e nada pedido à app antiga",
+  "ok": true,
+  "info": "([], [], [])"
+ },
+ {
+  "nome": "chromium phone: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido",
+  "ok": true,
+  "info": "[True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]"
+ },
+ {
+  "nome": "chromium phone: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']"
+ },
+ {
+  "nome": "chromium phone: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium phone: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '?x=1&y=a%20b', '#/library']"
+ },
+ {
+  "nome": "chromium phone: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium phone: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '', '#/detail/movie/tt0816692']"
+ },
+ {
+  "nome": "chromium phone: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium phone: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '', '#/servico/netflix']"
+ },
+ {
+  "nome": "chromium phone: /index.html#/servico/netflix: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium phone: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço)",
+  "ok": true,
+  "info": "('http://localhost:8099/ui/?ui=off', [], [])"
+ },
+ {
+  "nome": "chromium phone: #/calendar fica em ui/ (página não encontrada), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])"
+ },
+ {
+  "nome": "chromium phone: #/player/abc fica em ui/ (página não encontrada), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])"
+ },
+ {
+  "nome": "chromium phone: #/continuewatching fica em ui/ (cai no Início), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/continuewatching', 'Netflix\\nDisney+\\nPrime\\nHBO Max\\nApple TV+\\nParamount+\\nGloboplay\\nClaro\\nCineTime\\nEM A', False, True], [])"
+ },
+ {
+  "nome": "chromium phone: #/discover fica em ui/ (cai no Início), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/discover', 'Netflix\\nDisney+\\nPrime\\nHBO Max\\nApple TV+\\nParamount+\\nGloboplay\\nClaro\\nCineTime\\nEM A', False, True], [])"
+ },
+ {
+  "nome": "chromium mac: o endereço do site abre a UI (/ui/), com a app reconhecida (mac) e a ponte nativa",
+  "ok": true,
+  "info": "['/ui/', '', '', 'mac', 'object']"
+ },
+ {
+  "nome": "chromium mac: sem erros na consola, sem pedidos falhados e nada pedido à app antiga",
+  "ok": true,
+  "info": "([], [], [])"
+ },
+ {
+  "nome": "chromium mac: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido",
+  "ok": true,
+  "info": "[True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]"
+ },
+ {
+  "nome": "chromium mac: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "chromium mac: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']"
+ },
+ {
+  "nome": "chromium mac: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '?x=1&y=a%20b', '#/library']"
+ },
+ {
+  "nome": "chromium mac: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '', '#/detail/movie/tt0816692']"
+ },
+ {
+  "nome": "chromium mac: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '', '#/servico/netflix']"
+ },
+ {
+  "nome": "chromium mac: /index.html#/servico/netflix: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço)",
+  "ok": true,
+  "info": "('http://localhost:8099/ui/?ui=off', [], [])"
+ },
+ {
+  "nome": "chromium mac: #/calendar fica em ui/ (página não encontrada), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])"
+ },
+ {
+  "nome": "chromium mac: #/player/abc fica em ui/ (página não encontrada), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])"
+ },
+ {
+  "nome": "chromium mac: #/continuewatching fica em ui/ (cai no Início), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/continuewatching', 'Boa noite\\nEM ALTA NA\\nNetflix\\nA Galerista\\nVer\\nDetalhes\\nOs teus serviços\\nContinuar', False, True], [])"
+ },
+ {
+  "nome": "chromium mac: #/discover fica em ui/ (cai no Início), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/discover', 'Boa noite\\nEM ALTA NA\\nNetflix\\nA Galerista\\nVer\\nDetalhes\\nOs teus serviços\\nContinuar', False, True], [])"
+ },
+ {
+  "nome": "chromium mac1280: o endereço do site abre a UI (/ui/), com a app reconhecida (mac) e a ponte nativa",
+  "ok": true,
+  "info": "['/ui/', '', '', 'mac', 'object']"
+ },
+ {
+  "nome": "chromium mac1280: sem erros na consola, sem pedidos falhados e nada pedido à app antiga",
+  "ok": true,
+  "info": "([], [], [])"
+ },
+ {
+  "nome": "chromium mac1280: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido",
+  "ok": true,
+  "info": "[True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]"
+ },
+ {
+  "nome": "chromium mac1280: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada",
+  "ok": true,
+  "info": "True"
+ },
+ {
+  "nome": "chromium mac1280: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']"
+ },
+ {
+  "nome": "chromium mac1280: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac1280: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '?x=1&y=a%20b', '#/library']"
+ },
+ {
+  "nome": "chromium mac1280: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac1280: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '', '#/detail/movie/tt0816692']"
+ },
+ {
+  "nome": "chromium mac1280: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac1280: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais",
+  "ok": true,
+  "info": "['/ui/', '', '#/servico/netflix']"
+ },
+ {
+  "nome": "chromium mac1280: /index.html#/servico/netflix: sem erros nem pedidos à app antiga",
+  "ok": true,
+  "info": "([], [])"
+ },
+ {
+  "nome": "chromium mac1280: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço)",
+  "ok": true,
+  "info": "('http://localhost:8099/ui/?ui=off', [], [])"
+ },
+ {
+  "nome": "chromium mac1280: #/calendar fica em ui/ (página não encontrada), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])"
+ },
+ {
+  "nome": "chromium mac1280: #/player/abc fica em ui/ (página não encontrada), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])"
+ },
+ {
+  "nome": "chromium mac1280: #/continuewatching fica em ui/ (cai no Início), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/continuewatching', 'Boa noite\\nEM ALTA NA\\nNetflix\\nA Galerista\\nVer\\nDetalhes\\nOs teus serviços\\nContinuar', False, True], [])"
+ },
+ {
+  "nome": "chromium mac1280: #/discover fica em ui/ (cai no Início), sem erros",
+  "ok": true,
+  "info": "(['/ui/index.html', '#/discover', 'Boa noite\\nEM ALTA NA\\nNetflix\\nA Galerista\\nVer\\nDetalhes\\nOs teus serviços\\nContinuar', False, True], [])"
+ },
+ {
+  "nome": "chromium: sem JavaScript a raiz passa para ui/",
+  "ok": true,
+  "info": "http://localhost:8099/ui/"
+ },
+ {
+  "nome": "chromium: /manifest.json responde 200",
+  "ok": true,
+  "info": "200"
+ },
+ {
+  "nome": "chromium: /service-worker.js responde 200",
+  "ok": true,
+  "info": "200"
+ },
+ {
+  "nome": "chromium: /tv/index.html responde 200",
+  "ok": true,
+  "info": "200"
+ },
+ {
+  "nome": "chromium: /fonts/Outfit.woff2 responde 200",
+  "ok": true,
+  "info": "200"
+ },
+ {
+  "nome": "chromium: /fonts/PlusJakartaSans.woff2 responde 200",
+  "ok": true,
+  "info": "200"
+ },
+ {
+  "nome": "chromium: /9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css já não existe (404)",
+  "ok": true,
+  "info": "404"
+ },
+ {
+  "nome": "chromium: /gabiflix/home.js já não existe (404)",
+  "ok": true,
+  "info": "404"
+ },
+ {
+  "nome": "chromium: /images/splash/apple-splash-640-1136.jpg já não existe (404)",
+  "ok": true,
+  "info": "404"
+ },
+ {
+  "nome": "chromium: /images/background_1.svg já não existe (404)",
+  "ok": true,
+  "info": "404"
+ },
+ {
+  "nome": "chromium: /images/calendar_placeholder.png já não existe (404)",
+  "ok": true,
+  "info": "404"
+ },
+ {
+  "nome": "chromium: /fonts/Outfit.ttf já não existe (404)",
+  "ok": true,
+  "info": "404"
+ },
+ {
+  "nome": "chromium: /fonts/PlusJakartaSans.ttf já não existe (404)",
+  "ok": true,
+  "info": "404"
+ }
+]
