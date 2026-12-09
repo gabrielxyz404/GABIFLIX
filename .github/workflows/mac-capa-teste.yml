@@ -1,0 +1,81 @@
+name: Mac capa - prova da ficha (sem publicar)
+
+# Compila o FramePlay.app e abre a ficha do filme/série no Mac a sério (com dados reais do Cinemeta: logótipo, imagem, elenco, Semelhantes), em 1280x800, 1440x900 e 1024x700,
+# a tirar fotos da janela e a medir o layout (logótipo e texto sem sobreposição nem corte). NÃO publica nada; dispara só ao enviar um branch chamado mac-capa-run-<n>.
+on:
+  push:
+    branches: ['mac-capa-run-**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-capa-teste-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o FramePlay.app
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log
+      - name: Mostrar o erro (se houver)
+        if: failure()
+        run: |
+          grep -n -E "error:|fatal|No such|cannot find|VLCKit |framework:" build.log | sort -u -k2 | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
+      - name: Ficha no Mac (capturas e medidas)
+        run: |
+          set -u
+          xattr -cr mac/build/FramePlay.app
+          mkdir -p /tmp/capa
+          # tenta um ecrã maior (o do runner pode ser 1024x768, e a altura da janela fica presa ao ecrã); se não der, as medidas dizem o tamanho que se obteve
+          (brew install displayplacer >/dev/null 2>&1 && displayplacer list | tee /tmp/capa/displayplacer.txt | head -30) || echo "sem displayplacer"
+          DID=$(displayplacer list 2>/dev/null | sed -n 's/^Persistent screen id: //p' | head -1)
+          if [ -n "$DID" ]; then for R in 1920x1080 1680x1050 1440x900 1280x800; do displayplacer "id:$DID res:$R hz:60 color_depth:8 scaling:off" >/tmp/capa/dp-$R.txt 2>&1 && { echo "ecrã posto a $R"; break; } || true; done; sleep 4; fi
+          system_profiler SPDisplaysDataType 2>/dev/null | grep -i -E "resolution|display type|mirror" | tee /tmp/capa/ecra.txt || true
+          SEMLOGO=$(python3 tools/mac-capa-teste/achar_sem_logo.py 120 2>/tmp/capa/achar.log || true)
+          cat /tmp/capa/achar.log | tail -12
+          if [ -n "$SEMLOGO" ]; then
+            python3 tools/mac-capa-teste/gerar_mock.py /tmp/capa/mock.js
+            echo "sem logótipo: $SEMLOGO (título real do Cinemeta sem logótipo)" | tee /tmp/capa/sem-logotipo.txt
+          else
+            SEMLOGO=tt0068646
+            python3 tools/mac-capa-teste/gerar_mock.py /tmp/capa/mock.js "$SEMLOGO"
+            echo "sem logótipo: $SEMLOGO (não achei um real sem logótipo: título real cujo logótipo faço falhar com 404)" | tee /tmp/capa/sem-logotipo.txt
+          fi
+          (nohup python3 -m http.server 8766 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" > /tmp/capa/site.log 2>&1 &)
+          sleep 2; curl -sI http://127.0.0.1:8766/ui/index.html | head -1
+          APP=mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true; defaults delete FramePlay 2>/dev/null || true
+          rm -f /tmp/gf-web /tmp/gf-web.out
+          $APP --gf-test-web --gf-test-no-open --gf-test-url "http://127.0.0.1:8766/ui/index.html#/" --gf-test-inject /tmp/capa/mock.js > /tmp/capa/app.log 2>&1 &
+          sleep 25
+          set +e
+          python3 tools/mac-capa-teste/capturas.py /tmp/capa/telas "$SEMLOGO"
+          echo $? > /tmp/capa/saida.txt
+          pkill -x FramePlay || true
+          set -e
+          [ "$(cat /tmp/capa/saida.txt)" = "0" ]
+      - name: Guardar as capturas
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/capa/telas && cp build.log /tmp/capa/telas/ 2>/dev/null || true
+          cp /tmp/capa/app.log /tmp/capa/sem-logotipo.txt /tmp/capa/ecra.txt /tmp/capa/displayplacer.txt /tmp/capa/achar.log /tmp/capa/telas/ 2>/dev/null || true
+          cd /tmp/capa/telas
+          BR="mac-capa-out-${GITHUB_REF_NAME#mac-capa-run-}"
+          git init -q && git checkout -q -b "$BR"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "capturas da ficha do Mac" || true
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou as capturas"

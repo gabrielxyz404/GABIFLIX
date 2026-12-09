@@ -155,7 +155,11 @@ def run():
                 check(f"{t} {name}: sem rolagem lateral", m["sw"] <= iw, f"sw={m['sw']} iw={iw}")
                 check(f"{t} {name}: título, botão e ações dentro do ecrã", m["title"]["y"] >= 84 and m["acts"]["b"] <= ih, f"título y={m['title']['y']:.0f} ações b={m['acts']['b']:.0f} de {ih}")
                 check(f"{t} {name}: primeiro ecrã sem filas (a fila começa logo a seguir)", m["rail"] is not None and m["acts"]["b"] < ih and ih - 1 <= m["rail"]["y"] < ih + 4, m["rail"] and f"rail y={m['rail']['y']:.0f}")
-                check(f"{t} {name}: título centrado e escalado com a largura", abs((m["title"]["x"] + m["title"]["w"] / 2) - iw / 2) < 4 and (name != "filme-progresso" or abs(m["fs"] - min(6.2 * iw / 100, 10 * ih / 100)) < 6), f"fonte {m['fs']:.0f}px")
+                if native:   # Mac: título numa caixa fixa (logótipo ou texto adaptado a 1-2 linhas), centrada, sem cortar nem passar da caixa (prova própria em mac_capa.py)
+                    bx = pg.evaluate("(function(){var b=document.querySelector('.fp-dm-tbox'),h=document.querySelector('.fp-dm-title');if(!b)return null;var r=b.getBoundingClientRect(),q=h.getBoundingClientRect();return {x:r.x,w:r.width,h:r.height,th:q.height,ty:q.y-r.y}})()")
+                    check(f"{t} {name}: título do Mac numa caixa fixa, centrada, sem passar da caixa", bool(bx) and abs((bx["x"] + bx["w"] / 2) - iw / 2) < 4 and bx["th"] <= bx["h"] + 1 and bx["ty"] >= -1, bx)
+                else:
+                    check(f"{t} {name}: título centrado e escalado com a largura", abs((m["title"]["x"] + m["title"]["w"] / 2) - iw / 2) < 4 and (name != "filme-progresso" or abs(m["fs"] - min(6.2 * iw / 100, 10 * ih / 100)) < 6), f"fonte {m['fs']:.0f}px")
                 check(f"{t} {name}: imagem de fundo cobre o ecrã e carregou", m["imgok"] and abs(m["img"]["w"] - iw) < 2 and abs(m["img"]["h"] - ih) < 2, m["img"])
                 check(f"{t} {name}: animações só transform/opacity", not k["bad"] and not k["tr"], k)
                 ctx.close()

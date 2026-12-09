@@ -30,7 +30,7 @@ with sync_playwright() as p:
     kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
     b = getattr(p, ENGINE).launch(**kw)
     for (w, h) in [(1280, 800), (1440, 900), (1280, 640), (1280, 560)]:
-        for (kind, hs, label) in [("filme", "#/detail/movie/tt0816692", "Semelhantes"), ("serie", "#/detail/series/tt0944947", "Episódios")]:
+        for (kind, hs, label) in [("filme", "#/detail/movie/tt0816692", "Elenco e semelhantes"), ("serie", "#/detail/series/tt0944947", "Episódios")]:
             c = ctx_for(b, "mac", w, h, dpr=2 if (w, h) in [(1280, 800), (1440, 900)] else 1); pg = c.new_page(); errs = []; collect_errors(pg, errs)
             go(pg, BASE, hs, 3000); tag = f"{w}x{h} {kind}"
             m = pg.evaluate("""function(){var q=function(s){return document.querySelector(s)},r=function(e){return e?e.getBoundingClientRect():null};
