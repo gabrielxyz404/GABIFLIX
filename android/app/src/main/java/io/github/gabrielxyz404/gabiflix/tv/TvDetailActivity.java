@@ -5,13 +5,10 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -63,8 +60,10 @@ import java.util.TreeMap;
 public class TvDetailActivity extends TvBase {
 
     private static final int Z_NONE = 0, Z_BAR = 1, Z_CHIPS = 2, Z_EPS = 3, Z_SIM = 4;
+    private static final int CAST_MAX = 4;             // nomes do elenco na segunda página
     private static final int FACE = 56;                 // diâmetro das fotos do elenco (no desenho de 1920x1080)
     private static final DecelerateInterpolator DECEL = new DecelerateInterpolator();
+    private static final int TITLE_W = 900, TITLE_H = 210;   // caixa fixa do título (logótipo ou texto), no desenho de 1920x1080
 
     private JSONObject meta;
     private float S = 1f;                       // escala do desenho (1920x1080) para o ecrã
@@ -73,11 +72,15 @@ public class TvDetailActivity extends TvBase {
 
     // fundo e primeira página
     private ImageView backdrop;
-    private Shade glow;
     private FrameLayout rootView, pageA;
     private View scrim;
     private TextView presents, title, desc, metaText, imdbBadge, imdbVal, hintText, status;
     private LinearLayout metaRow, badgeBox, hint, bar, castRow;
+    private LinearLayout castBlock;            // o elenco vive na segunda página, por cima de Semelhantes
+    private boolean hasCast;
+    private FrameLayout titleBox;              // C: caixa fixa do título (logótipo ou, sem ele, texto): nada se mexe quando o logótipo chega
+    private LogoView logoView;
+    private int logoState;                     // C: 0 à espera, 1 logótipo à vista, 2 texto
     private Act playBtn, listBtn, trailerBtn, seenBtn, srcBtn;
     private String badgeSig = "";
 
@@ -112,6 +115,7 @@ public class TvDetailActivity extends TvBase {
 
         FrameLayout root = new FrameLayout(this);
         ViewGroup.LayoutParams match = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        root.setBackgroundColor(0xFF000000);
         backdrop = new ImageView(this);
         backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
         backdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -119,15 +123,8 @@ public class TvDetailActivity extends TvBase {
         // vinheta e sombra de baixo (as duas pretas) numa só camada, em vez de duas vistas do tamanho do ecrã uma por cima da outra
         View shade = new View(this);
         shade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        shade.setBackground(new Scrim(0x000000)
-                .radial(0.5f, 0.3f, 1.3f, 1f, new int[]{0x00, 0x00, 0xA6}, new float[]{0f, 0.55f, 1f})   // radial-gradient(130% 100% at 50% 30%, transparente 55%, #000000A6 100%)
-                .linear(Scrim.BOTTOM, 0f, u(600), new int[]{0xFF, 0xFF, 0x00}, new float[]{0f, 0.52f, 1f})); // linear-gradient(0deg, #000 52%, transparente 100%) nos 600 de baixo
+        shade.setBackground(heroScrim());
         root.addView(shade, new FrameLayout.LayoutParams(match));
-        glow = new Shade(this, Shade.GLOW);
-        glow.setAlpha(0f);
-        FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(u(1200), u(600), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        gl.topMargin = u(350);
-        root.addView(glow, gl);
         scrim = new View(this);
         scrim.setBackgroundColor(0xFF000000);
         scrim.setAlpha(0f);
@@ -138,6 +135,7 @@ public class TvDetailActivity extends TvBase {
         setContentView(root);
 
         applyTitle(meta.optString("name"));
+        startLogo();
         backdropImage();
         focusLater(playBtn);
         updateButtons();
@@ -161,84 +159,13 @@ public class TvDetailActivity extends TvBase {
         return t;
     }
 
-    private FrameLayout buildPageA() {
-        FrameLayout a = new FrameLayout(this);
-
-        // bloco centrado, ancorado em baixo (250 acima do fundo)
-        LinearLayout section = new LinearLayout(this);
-        section.setOrientation(LinearLayout.VERTICAL);
-        section.setGravity(Gravity.CENTER_HORIZONTAL);
-        presents = tx("", 19, 0xFFE7C07A, 700);
-        presents.setLetterSpacing(0.21f);
-        presents.setVisibility(View.GONE);
-        section.addView(presents, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        title = tx("", 136, 0xFFF4F4F6, 800);
-        title.setGravity(Gravity.CENTER);
-        title.setLetterSpacing(-0.03f);
-        title.setMaxLines(2);
-        title.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(u(1560), ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.topMargin = u(14);
-        section.addView(title, tl);
-
-        metaRow = new LinearLayout(this);
-        metaRow.setOrientation(LinearLayout.HORIZONTAL);
-        metaRow.setGravity(Gravity.CENTER_VERTICAL);
-        metaText = tx("", 22, 0xFFC4C4CC, 500);
-        metaRow.addView(metaText);
-        imdbBadge = tx("IMDb", 17, 0xFF0B0B0F, 800);
-        imdbBadge.setPadding(u(9), u(3), u(9), u(3));
-        imdbBadge.setBackground(Ui.round(0xFFF5C518, u(6)));
-        imdbBadge.setVisibility(View.GONE);
-        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        il.leftMargin = u(10);
-        metaRow.addView(imdbBadge, il);
-        imdbVal = tx("", 22, 0xFFF4F4F6, 600);
-        imdbVal.setVisibility(View.GONE);
-        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vl.leftMargin = u(10);
-        metaRow.addView(imdbVal, vl);
-        badgeBox = new LinearLayout(this);
-        badgeBox.setOrientation(LinearLayout.HORIZONTAL);
-        metaRow.addView(badgeBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ml.topMargin = u(14);
-        section.addView(metaRow, ml);
-
-        desc = tx("", 22, 0xFFD4D4DA, 400);
-        desc.setGravity(Gravity.CENTER);
-        desc.setLineSpacing(0, 1.3f);
-        desc.setMaxLines(3);
-        desc.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT);
-        dl.topMargin = u(14);
-        section.addView(desc, dl);
-
-        // elenco: círculos com as iniciais (a foto entra por cima quando chega) e o nome; o espaço fica reservado desde que a linha aparece
-        castRow = new LinearLayout(this);
-        castRow.setOrientation(LinearLayout.HORIZONTAL);
-        castRow.setGravity(Gravity.CENTER_VERTICAL);
-        castRow.setVisibility(View.GONE);
-        LinearLayout.LayoutParams crl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(FACE));
-        crl.topMargin = u(18);
-        section.addView(castRow, crl);
-
-        status = tx("", 18, 0xFFA1A1AA, 500);
-        status.setGravity(Gravity.CENTER);
-        status.setVisibility(View.GONE);
-        section.addView(status, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        sl.bottomMargin = u(250);
-        a.addView(section, sl);
-
-        // faixa de vidro com os botões
+    /** a faixa de vidro com os botões (a mesma em todos os desenhos) */
+    private void makeBar() {
         bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(u(12), u(12), u(12), u(12));
-        GradientDrawable glass = Ui.round(0x14FFFFFF, u(52));
+        GradientDrawable glass = Ui.round(0x33000000, u(52));
         glass.setStroke(Math.max(1, u(1)), 0x26FFFFFF);
         bar.setBackground(glass);
         playBtn = act("Ver", "M7 4l13 8-13 8z");
@@ -259,11 +186,10 @@ public class TvDetailActivity extends TvBase {
             bl.leftMargin = x == playBtn ? 0 : u(10);
             bar.addView(x, bl);
         }
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        barLp.bottomMargin = u(100);
-        a.addView(bar, barLp);
+    }
 
-        // dica "Semelhantes ⌄"
+    /** a dica "Semelhantes ⌄" */
+    private void makeHint() {
         hint = new LinearLayout(this);
         hint.setOrientation(LinearLayout.VERTICAL);
         hint.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -272,10 +198,205 @@ public class TvDetailActivity extends TvBase {
         hint.addView(hintText);
         hint.addView(new Chev(this, u(22)), new LinearLayout.LayoutParams(u(22), u(22)));
         hint.setVisibility(View.GONE);
+    }
+
+    /** sombra de leitura dos textos sobre a imagem */
+    private static void shadow(TextView t, float radiusPx, float dyPx, int color) {
+        t.setShadowLayer(radiusPx, 0f, dyPx, color);
+    }
+
+    // ---------- primeira página: imagem inteira escurecida, logótipo do título, informação, sinopse e botões ----------
+
+    /**
+     * Degradês estáticos numa só camada: a imagem cobre o ecrã todo e escurece de baixo para cima (forte atrás do texto, que assim se lê mesmo sobre arte clara)
+     * e um pouco à esquerda.
+     */
+    private Scrim heroScrim() {
+        return new Scrim(0x000000)
+                .linear(Scrim.BOTTOM, 0.76f, 0, new int[]{0xF0, 0xE0, 0xA8, 0x00}, new float[]{0f, 0.46f, 0.78f, 1f})
+                .linear(Scrim.LEFT, 0.40f, 0, new int[]{0x80, 0x00}, null);
+    }
+
+    private FrameLayout buildPageA() {
+        FrameLayout a = new FrameLayout(this);
+
+        LinearLayout section = new LinearLayout(this);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        presents = tx("", 19, 0xFFE7C07A, 700);
+        presents.setLetterSpacing(0.21f);
+        presents.setVisibility(View.GONE);
+        shadow(presents, u(8), u(2), 0xCC000000);
+        section.addView(presents, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // título: caixa de tamanho fixo (o logótipo pode chegar depois e não empurra nada); sem logótipo, o texto ocupa o mesmo sítio
+        title = tx("", 80, 0xFFF4F4F6, 800);
+        title.setGravity(Gravity.CENTER);
+        title.setLetterSpacing(-0.03f);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setAlpha(0f);
+        shadow(title, u(18), u(5), 0xE6000000);
+        titleBox = new FrameLayout(this);
+        logoView = new LogoView(this);
+        titleBox.addView(logoView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        titleBox.addView(title, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(u(TITLE_W), u(TITLE_H));
+        bl.topMargin = u(12);
+        section.addView(titleBox, bl);
+
+        metaRow = new LinearLayout(this);
+        metaRow.setOrientation(LinearLayout.HORIZONTAL);
+        metaRow.setGravity(Gravity.CENTER_VERTICAL);
+        metaText = tx("", 22, 0xFFD2D2D8, 500);
+        shadow(metaText, u(8), u(2), 0xCC000000);
+        metaRow.addView(metaText);
+        imdbBadge = tx("IMDb", 17, 0xFF0B0B0F, 800);
+        imdbBadge.setPadding(u(9), u(3), u(9), u(3));
+        imdbBadge.setBackground(Ui.round(0xFFF5C518, u(6)));
+        imdbBadge.setVisibility(View.GONE);
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        il.leftMargin = u(10);
+        metaRow.addView(imdbBadge, il);
+        imdbVal = tx("", 22, 0xFFF4F4F6, 600);
+        imdbVal.setVisibility(View.GONE);
+        shadow(imdbVal, u(8), u(2), 0xCC000000);
+        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vl.leftMargin = u(10);
+        metaRow.addView(imdbVal, vl);
+        badgeBox = new LinearLayout(this);
+        badgeBox.setOrientation(LinearLayout.HORIZONTAL);
+        metaRow.addView(badgeBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ml.topMargin = u(12);
+        section.addView(metaRow, ml);
+
+        desc = tx("", 22, 0xFFDEDEE4, 400);
+        desc.setGravity(Gravity.CENTER);
+        desc.setLineSpacing(0, 1.3f);
+        desc.setMaxLines(3);
+        desc.setEllipsize(TextUtils.TruncateAt.END);
+        shadow(desc, u(8), u(2), 0xCC000000);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT);
+        dl.topMargin = u(12);
+        section.addView(desc, dl);
+
+        // a linha do elenco não vive aqui: é montada na segunda página (ver buildLower), mas os nomes e as fotos chegam como sempre, em segundo plano
+        castRow = new LinearLayout(this);
+        castRow.setOrientation(LinearLayout.HORIZONTAL);
+        castRow.setGravity(Gravity.CENTER_VERTICAL);
+        castRow.setVisibility(View.GONE);
+
+        status = tx("", 18, 0xFFA1A1AA, 500);
+        status.setGravity(Gravity.CENTER);
+        status.setVisibility(View.GONE);
+        section.addView(status, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        sl.bottomMargin = u(236);
+        a.addView(section, sl);
+
+        makeBar();
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        barLp.bottomMargin = u(100);
+        a.addView(bar, barLp);
+
+        makeHint();
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
         hl.bottomMargin = u(26);
         a.addView(hint, hl);
         return a;
+    }
+
+    // ---------- o logótipo oficial do título ----------
+
+    /**
+     * Pede o logótipo (o endereço já vem na ficha do Cinemeta, campo "logo", ou deriva-se do código IMDb: nenhum pedido a mais para o descobrir) em paralelo com
+     * tudo o resto; nada espera por ele. Glide guarda-o em memória e em disco com o tamanho da caixa: da segunda vez abre sem rede. Se não chegar em 1,2 s, ou
+     * não existir, o título aparece em texto (com o tamanho adaptado). Se o logótipo chegar depois do texto, troca com um fade curto (só transparência, na mesma
+     * caixa de tamanho fixo, por isso nada se mexe): mantê-lo só em texto deixava a primeira abertura de cada título, na rede lenta, sem logótipo para sempre.
+     */
+    private void startLogo() {
+        final String url = TvImages.logoUrl(meta);
+        if (url.isEmpty()) { useTextTitle(); return; }
+        final int w = u(TITLE_W), h = u(TITLE_H - 20);
+        Glide.with(TvImages.safe(this)).asBitmap().load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
+                .format(com.bumptech.glide.load.DecodeFormat.PREFER_ARGB_8888).disallowHardwareConfig().override(w, h).fitCenter().dontAnimate()
+                .into(new CustomTarget<Bitmap>(w, h) {
+                    @Override public void onResourceReady(@NonNull Bitmap r, @Nullable Transition<? super Bitmap> tr) { logoReady(r); }
+                    @Override public void onLoadFailed(@Nullable Drawable errorDrawable) { useTextTitle(); }
+                    @Override public void onLoadCleared(@Nullable Drawable placeholder) { }
+                });
+        titleBox.postDelayed(this::useTextTitle, 1200);
+    }
+
+    private void logoReady(final Bitmap b) {
+        if (logoState == 1 || isFinishing()) return;
+        if (b.getWidth() < 16 || b.getHeight() < 8) { useTextTitle(); return; }
+        final int blur = u(14), dy = u(5);
+        // a sombra (desfocar a transparência do logótipo) calcula-se fora da thread da tela
+        Net.async(() -> LogoView.shadowOf(b, blur, dy), (sh, e) -> {
+            if (logoState == 1 || isFinishing()) return;
+            boolean late = logoState == 2;
+            logoState = 1;
+            logoView.set(b, sh);
+            fadeIn(logoView);
+            if (late) title.animate().alpha(0f).setDuration(220).start();
+            if (TvPerf.on) android.util.Log.i("GFFICHA", "logotipo: " + b.getWidth() + "x" + b.getHeight() + (late ? " (depois do texto)" : ""));
+        });
+    }
+
+    private void useTextTitle() {
+        if (logoState != 0 || isFinishing()) return;
+        logoState = 2;
+        fadeIn(title);
+        if (TvPerf.on) android.util.Log.i("GFFICHA", "logotipo: texto");
+    }
+
+    /** o logótipo com sombra suave (a sombra é a transparência do próprio logótipo, desfocada) */
+    static final class LogoView extends View {
+        /** a sombra pronta: bitmap só de transparência e o seu deslocamento */
+        static final class Shadow {
+            final Bitmap bmp; final float dx, dy;
+            Shadow(Bitmap bmp, float dx, float dy) { this.bmp = bmp; this.dx = dx; this.dy = dy; }
+        }
+
+        private Bitmap bmp;
+        private Shadow sh;
+        private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG), sp = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+
+        LogoView(Context c) {
+            super(c);
+            sp.setColor(0xFF000000);
+            sp.setAlpha(230);
+            setAlpha(0f);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        /** null se não deu (o logótipo aparece sem sombra) */
+        static Shadow shadowOf(Bitmap b, float blur, float dy) {
+            try {
+                Paint bp = new Paint();
+                bp.setMaskFilter(new android.graphics.BlurMaskFilter(Math.max(1f, blur), android.graphics.BlurMaskFilter.Blur.NORMAL));
+                int[] off = new int[2];
+                Bitmap a = b.extractAlpha(bp, off);
+                return new Shadow(a, off[0], off[1] + dy);
+            } catch (Throwable t) { return null; }
+        }
+
+        void set(Bitmap b, Shadow s) {
+            bmp = b;
+            sh = s;
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            if (bmp == null) return;
+            float x = (getWidth() - bmp.getWidth()) / 2f, y = getHeight() - bmp.getHeight();   // centrado e encostado ao fundo da caixa
+            if (sh != null) { c.drawBitmap(sh.bmp, x + sh.dx, y + sh.dy, sp); c.drawBitmap(sh.bmp, x + sh.dx, y + sh.dy, sp); }
+            c.drawBitmap(bmp, x, y, p);
+        }
     }
 
     private Act act(String label, String path) {
@@ -318,6 +439,20 @@ public class TvDetailActivity extends TvBase {
         epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 160)));
         col.addView(epBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // B e C: o elenco (saiu da primeira página), por cima de Semelhantes
+        {
+            castBlock = new LinearLayout(this);
+            castBlock.setOrientation(LinearLayout.VERTICAL);
+            castBlock.setVisibility(castRow.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+            TextView ct = tx("Elenco", 30, 0xFFF4F4F6, 700);
+            ct.setPadding(u(96), u(10), 0, u(8));
+            castBlock.addView(ct);
+            if (castRow.getParent() instanceof ViewGroup) ((ViewGroup) castRow.getParent()).removeView(castRow);
+            castRow.setPadding(u(96), 0, u(96), u(14));
+            castBlock.addView(castRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            col.addView(castBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+
         // Semelhantes
         simBlock = new LinearLayout(this);
         simBlock.setOrientation(LinearLayout.VERTICAL);
@@ -356,8 +491,6 @@ public class TvDetailActivity extends TvBase {
         presents.setText(TvFicha.presents(Services.find(id).name));
         presents.setVisibility(View.VISIBLE);
         fadeIn(presents);
-        glow.setColor((TvHomeActivity.look(id)[0] & 0x00FFFFFF) | 0x3A000000);
-        glow.animate().alpha(1f).setDuration(260).start();
     }
 
     private void loadWhere() {
@@ -550,12 +683,12 @@ public class TvDetailActivity extends TvBase {
         imdbVal.setText(rating);
 
         String d = meta.optString("gfDesc", meta.optString("description", ""));
-        List<String> cast = TvFicha.castNames(meta.optJSONArray("cast"), 3);
+        List<String> cast = TvFicha.castNames(meta.optJSONArray("cast"), CAST_MAX);
         if (cast.isEmpty()) cast = castFromExtras();
         desc.setText(d);
         desc.setVisibility(d.isEmpty() ? View.GONE : View.VISIBLE);
         showCast(cast);
-        if (!faded) { faded = true; fadeIn(metaRow); fadeIn(desc); fadeIn(castRow); }
+        if (!faded) { faded = true; fadeIn(metaRow); fadeIn(desc); }
         if (backdrop.getDrawable() == null) backdropImage();
 
         JSONArray vids = meta.optJSONArray("videos");
@@ -588,7 +721,7 @@ public class TvDetailActivity extends TvBase {
             if (c == null) return new ArrayList<>();
             JSONArray names = new JSONArray();
             for (int i = 0; i < c.length(); i++) { JSONObject o = c.optJSONObject(i); if (o != null) names.put(o.optString("name")); }
-            return TvFicha.castNames(names, 3);
+            return TvFicha.castNames(names, CAST_MAX);
         } catch (Exception e) { return new ArrayList<>(); }
     }
 
@@ -601,7 +734,7 @@ public class TvDetailActivity extends TvBase {
         if (sig.equals(castSig)) return;
         castSig = sig;
         castRow.removeAllViews();
-        if (names.isEmpty()) { castRow.setVisibility(View.GONE); return; }
+        if (names.isEmpty()) { castRow.setVisibility(View.GONE); if (castBlock != null) castBlock.setVisibility(View.GONE); hasCast = false; updateHint(); return; }
         final int d = u(FACE);
         final java.util.Map<String, CastFace> faces = new java.util.HashMap<>();
         final List<String> ask = new ArrayList<>();
@@ -612,7 +745,7 @@ public class TvDetailActivity extends TvBase {
             item.setGravity(Gravity.CENTER_VERTICAL);
             final CastFace face = new CastFace(this, n, d, TvHomeActivity.font(this, 700));
             item.addView(face, new LinearLayout.LayoutParams(d, d));
-            TextView t = tx(n, 21, 0xFFC4C4CC, 500);
+            TextView t = tx(n, 21, 0xFFD2D2D8, 500);
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             t.setMaxWidth(u(260));
@@ -634,6 +767,9 @@ public class TvDetailActivity extends TvBase {
             loadFace(f, name, url, d);
         });
         castRow.setVisibility(View.VISIBLE);
+        if (castBlock != null) castBlock.setVisibility(View.VISIBLE);
+        hasCast = true;
+        updateHint();     // sem Semelhantes, o elenco sozinho já dá a segunda página
     }
 
     /** foto que a própria ficha traz (app_extras.cast[].photo ou directors[].photo, só https) */
@@ -664,19 +800,23 @@ public class TvDetailActivity extends TvBase {
                 });
     }
 
-    /** título grande (136 px no desenho); os compridos encolhem e passam a 2 linhas */
     private String titleDone;
 
+    /**
+     * O título em texto (só aparece sem logótipo) nunca se corta: escolhe-se o maior tamanho com que cabe em 2 linhas na caixa, medido com o próprio pincel
+     * do título e com 4 % de folga na largura; se nem o mais pequeno couber, acaba em "…" (nunca cortado a meio).
+     */
     private void applyTitle(String name) {
         if (name.equals(titleDone)) return;
         titleDone = name;
-        final int[] sizes = {136, 120, 104, 92, 80, 72, 64};
+        final int[] sizes = {80, 72, 64, 56, 48};
+        final int width = Math.round(u(TITLE_W) * 0.96f);
         TextPaint tp = new TextPaint(title.getPaint());
-        int chosen = 64, lines = 2;
+        int chosen = sizes[sizes.length - 1], lines = 2;
         for (int sz : sizes) {
             tp.setTextSize(u(sz));
-            int n = new StaticLayout(name, tp, u(1560), Layout.Alignment.ALIGN_CENTER, 1f, 0f, false).getLineCount();
-            if ((sz >= 104 && n <= 1) || (sz < 104 && n <= 2)) { chosen = sz; lines = n; break; }
+            int n = new StaticLayout(name, tp, width, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false).getLineCount();
+            if (n <= 2) { chosen = sz; lines = n; break; }
         }
         title.setTextSize(TypedValue.COMPLEX_UNIT_PX, u(chosen));
         title.setLineSpacing(0, lines > 1 ? 0.92f : 1f);
@@ -835,11 +975,11 @@ public class TvDetailActivity extends TvBase {
 
     private boolean hasEpisodes() { return isSeries() && !seasons.isEmpty(); }
 
-    private boolean hasLower() { return full && (hasEpisodes() || simReady); }
+    private boolean hasLower() { return full && (hasEpisodes() || simReady || hasCast); }
 
     private void updateHint() {
         boolean show = hasLower();
-        hintText.setText(hasEpisodes() ? "Episódios" : "Semelhantes");
+        hintText.setText(hasEpisodes() ? "Episódios" : hasCast && simReady ? "Elenco e semelhantes" : hasCast ? "Elenco" : "Semelhantes");
         if (show && hint.getVisibility() != View.VISIBLE) { hint.setVisibility(View.VISIBLE); fadeIn(hint); }
         else if (!show) hint.setVisibility(View.GONE);
     }
@@ -951,7 +1091,11 @@ public class TvDetailActivity extends TvBase {
                 return true;
             default:
                 // o foco perdeu-se (uma fila ainda a mudar): leva-o para onde faz sentido
-                if (lowerOpen) { if (hasEpisodes()) focusEpisodes(); else focusSimilar(); } else playBtn.requestFocus();
+                if (lowerOpen) {
+                    if (hasEpisodes()) focusEpisodes();
+                    else if (simAdapter.items.size() > 0) focusSimilar();
+                    else if (!down && !repeat) closeLower();   // só o elenco (nada com foco): seta para cima volta à primeira página
+                } else playBtn.requestFocus();
                 return true;
         }
     }
@@ -1263,49 +1407,5 @@ public class TvDetailActivity extends TvBase {
         }
 
         @Override protected void onDraw(Canvas c) { if (path != null) c.drawPath(path, p); }
-    }
-
-    /** fundos estáticos do desenho: gradiente preto de baixo (52 % sólido), vinheta radial suave e brilho atrás do título */
-    static final class Shade extends View {
-        static final int BOTTOM = 0, VIGNETTE = 1, GLOW = 2;
-        private final int kind;
-        private final Paint p = new Paint();
-        private int color;
-
-        Shade(Context c, int kind) {
-            super(c);
-            this.kind = kind;
-            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-
-        void setColor(int c) { color = c; build(getWidth(), getHeight()); invalidate(); }
-
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); build(w, h); }
-
-        private void build(int w, int h) {
-            if (w <= 0 || h <= 0) return;
-            if (kind == BOTTOM) {
-                // linear-gradient(0deg, #000 52%, transparente 100%): preto sólido nos 52 % de baixo
-                p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x00000000, 0xFF000000, 0xFF000000}, new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
-            } else if (kind == VIGNETTE) {
-                // radial-gradient(130% 100% at 50% 30%, transparente 55%, #000000A6 100%)
-                float cx = w * 0.5f, cy = h * 0.3f, rx = w * 1.3f;
-                RadialGradient g = new RadialGradient(cx, cy, rx, new int[]{0x00000000, 0x00000000, 0xA6000000}, new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
-                Matrix m = new Matrix();
-                m.setScale(1f, h / rx, cx, cy);
-                g.setLocalMatrix(m);
-                p.setShader(g);
-            } else {
-                if (color == 0) { p.setShader(null); return; }
-                float cx = w * 0.5f, cy = h * 0.5f, rx = w * 0.5f;
-                RadialGradient g = new RadialGradient(cx, cy, rx, new int[]{color, color & 0x00FFFFFF}, null, Shader.TileMode.CLAMP);
-                Matrix m = new Matrix();
-                m.setScale(1f, 0.5f, cx, cy);
-                g.setLocalMatrix(m);
-                p.setShader(g);
-            }
-        }
-
-        @Override protected void onDraw(Canvas c) { if (p.getShader() != null) c.drawRect(0, 0, getWidth(), getHeight(), p); }
     }
 }
