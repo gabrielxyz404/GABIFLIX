@@ -1,0 +1,7 @@
+- atual/narnia: janky 7 (100.00%), p90 1200ms
+- atual/fantastic-four: janky 5 (100.00%), p90 1100ms
+- atual/the-batman: janky 6 (100.00%), p90 1150ms
+- b/narnia: janky 7 (100.00%), p90 1000ms
+- b/fantastic-four: janky 7 (100.00%), p90 750ms
+- b/the-batman: janky 7 (100.00%), p90 750ms
+- falhas fatais: 0
