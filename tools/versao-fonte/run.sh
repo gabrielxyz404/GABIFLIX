@@ -30,7 +30,7 @@ N=$(grep -c "fonte de outra versão: trocando para" $OUT/log-troca.txt)
 echo "troca: trocas_de_versao=$N (esperado 1)" | tee -a $OUT/resultado.txt; [ "$N" = 1 ] || FAILS=$((FAILS+1))
 grep -q "sonda: fonte 1 duração=1860 s (bate)" $OUT/log-troca.txt && echo "troca: sonda mediu 1860 s pelo cabeçalho" | tee -a $OUT/resultado.txt || { echo "troca: SONDA NÃO MEDIU" | tee -a $OUT/resultado.txt; FAILS=$((FAILS+1)); }
 grep -E "AUDIOSYNC resultado:" $OUT/log-troca.txt | tail -2 | tee -a $OUT/resultado.txt
-grep -E "AUDIOSYNC resultado:.*(fix|ok|acert|certa)" -i $OUT/log-troca.txt | tail -1 | grep -q . && echo "troca: legenda acertou na fonte nova" | tee -a $OUT/resultado.txt || { echo "troca: LEGENDA NÃO CONFIRMADA na fonte nova" | tee -a $OUT/resultado.txt; FAILS=$((FAILS+1)); }
+grep -E "AUDIOSYNC resultado: (aceita|ok|já|certa)" -i $OUT/log-troca.txt | tail -1 | grep -q . && echo "troca: legenda acertou na fonte nova" | tee -a $OUT/resultado.txt || { echo "troca: LEGENDA NÃO CONFIRMADA na fonte nova" | tee -a $OUT/resultado.txt; FAILS=$((FAILS+1)); }
 resumed | grep -q PlayerActivity || { echo "troca: saiu do player" | tee -a $OUT/resultado.txt; FAILS=$((FAILS+1)); }
 # caso 2
 adb shell am force-stop $PKG
