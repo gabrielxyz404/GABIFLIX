@@ -74,6 +74,11 @@ enum AudioAligner {
         /** a porta relaxada (janela fraca a mais de driftGateDevMs da reta) só vale com prova forte: resíduo da reta sem escala >= isto vezes o da reta de deriva */
         var driftRelaxRatio = 5.0
         var driftRatio = 3.0
+        /** v5 (razões vizinhas): ver AudioAligner.java; porte 1:1 */
+        var candRemeasure = true
+        var candAlphaTol = 3e-3, candMinAlpha = 0.005, candMinZ = 2.4, candSupportMs = 1000.0, candSupportFrac = 0.6
+        var candMinSupport = 4, candRangeFrames = 200
+        var candMargin = 0.7
         var driftContentMs = 800.0
         var winMinNcc = 0.15
         var winMinMargin = 0.08
@@ -843,6 +848,7 @@ enum AudioAligner {
             info.append(wi)
         }
         driftFromWins(R, cues, ws, info, durMs, P)
+        if !P.legacy && P.candRemeasure && !R.driftScale && !R.wins.isEmpty { candidateRemeasure(R, ws, ps, fine, durMs, P) }
     }
 
     /**
@@ -959,11 +965,137 @@ enum AudioAligner {
             R.driftNote = "escala 1,001 sem prova: a reta sem escala explica as janelas (resíduo \(jround(unit.1)) ms): fica 1,0"
             return
         }
-        R.driftNote = "sem prova de deriva: resíduo da reta sem escala \(jround(unit.1)) ms" + (nearMiss ? " (" + why.trimmingCharacters(in: .whitespaces) + ")" : "")
+        // o resíduo do relatório é o da escala que o ajuste escolheu (antes ficava igual ao da reta sem escala)
+        var chosenRes = unit.1
+        let chosenScaled = abs(R.scale - 1.0) > 1e-9 && R.scaleKnown
+        if chosenScaled { chosenRes = fitFixedAlpha(x, y, wt, n, alphaOf(R.scale)).1; R.driftResMs = chosenRes }
+        R.driftNote = "sem prova de deriva: resíduo da reta sem escala \(jround(unit.1)) ms" + (chosenScaled ? ", com a escala " + String(format: "%.6f", R.scale) + " \(jround(chosenRes)) ms" : "") + (nearMiss ? " (" + why.trimmingCharacters(in: .whitespaces) + ")" : "")
         if unit.1 > P.driftSuspectMs || nearMiss {
             R.driftSuspect = true
             if let ws = ws, let cues = cues, W < P.maxDriftWindows { R.driftMore = moreSpread(cues, ws, durMs, P) }
         }
+    }
+
+    // ------------------------------------------------------------------ v5: razões de fps vizinhas (25/23,976 x 25/24...)
+    /** inclinação robusta (Theil-Sen) das janelas indicativas; nil se há menos de 3 pares afastados >= 300 s */
+    static func robustSlope(_ x: [Double], _ y: [Double], _ n: Int) -> Double? {
+        var sl: [Double] = []
+        for i in 0..<n {
+            for j in (i + 1)..<max(n, i + 1) {
+                let dx = x[j] - x[i]
+                if abs(dx) >= 300_000 { sl.append((y[j] - y[i]) / dx) }
+            }
+        }
+        if sl.count < 3 { return nil }
+        return median(sl)
+    }
+
+    /** as janelas indicativas (fala e z >= candMinZ, ou confiáveis) */
+    static func candIndicative(_ info: [AudioResult.Win], _ P: Params) -> [Int] {
+        var idx: [Int] = []
+        for w in 0..<info.count where info[w].speech && (info[w].confident || info[w].z >= P.candMinZ) { idx.append(w) }
+        return idx
+    }
+
+    /** as razões de fps conhecidas (|alfa| >= candMinAlpha) a menos de candAlphaTol da inclinação robusta das janelas indicativas */
+    static func candidateScales(_ info: [AudioResult.Win], _ P: Params) -> [Double] {
+        let ix = candIndicative(info, P)
+        let n = ix.count
+        if n < P.candMinSupport { return [] }
+        var x = [Double](repeating: 0, count: n), y = [Double](repeating: 0, count: n)
+        for i in 0..<n { x[i] = info[ix[i]].centerMs; y[i] = info[ix[i]].delayMs }
+        guard let slope = robustSlope(x, y, n) else { return [] }
+        var out: [Double] = []
+        for ks in P.knownScales {
+            let al = alphaOf(ks)
+            if abs(al) < P.candMinAlpha || abs(al) > P.maxAlpha { continue }
+            if abs(al - slope) <= P.candAlphaTol { out.append(ks) }
+        }
+        return out
+    }
+
+    /** o apoio não viesado de uma razão candidata (porte de candidateSupport): (beta, apoios, cobertura) ou nil; supportOut marca as janelas que apoiam */
+    static func candidateSupport(_ info: [AudioResult.Win], _ scale: Double, _ durMs: Int, _ P: Params, _ supportOut: inout [Bool]) -> (Double, Double, Double)? {
+        let ix = candIndicative(info, P)
+        let n = ix.count
+        if n < P.candMinSupport { return nil }
+        let al = alphaOf(scale)
+        var r = [Double](repeating: 0, count: n)
+        for i in 0..<n { r[i] = info[ix[i]].delayMs - al * info[ix[i]].centerMs }
+        var beta = median(r)
+        for _ in 0..<2 {
+            var inl: [Double] = []
+            for i in 0..<n where abs(r[i] - beta) <= P.candSupportMs { inl.append(r[i]) }
+            if inl.isEmpty { return nil }
+            beta = median(inl)
+        }
+        var sup = 0
+        var lo = Double.greatestFiniteMagnitude, hi = -Double.greatestFiniteMagnitude
+        for i in 0..<n {
+            let isSup = abs(r[i] - beta) <= P.candSupportMs
+            if supportOut.count > ix[i] { supportOut[ix[i]] = isSup }
+            if isSup { sup += 1; lo = min(lo, info[ix[i]].centerMs); hi = max(hi, info[ix[i]].centerMs) }
+        }
+        if sup < max(P.candMinSupport, Int((P.candSupportFrac * Double(n) - 1e-9).rounded(.up))) { return nil }
+        let span = hi - lo
+        if span < max(Double(P.driftMinSpanMs), P.driftMinSpanFrac * Double(durMs)) { return nil }
+        return (beta, Double(sup), span)
+    }
+
+    /** razões vizinhas (porte de candidateRemeasure): mede de novo as janelas em volta de cada razão candidata com apoio e refaz a prova de deriva */
+    private static func candidateRemeasure(_ R: AudioResult, _ ws: [AudioWindow], _ ps: [[Float]], _ fine: [Float], _ durMs: Int, _ P: Params) {
+        let info = R.wins
+        let cands = candidateScales(info, P)
+        if cands.isEmpty { return }
+        var bestR: AudioResult? = nil
+        var bestRes = Double.greatestFiniteMagnitude, secondRes = Double.greatestFiniteMagnitude
+        for ks in cands {
+            var sup = [Bool](repeating: false, count: info.count)
+            guard let cs = candidateSupport(info, ks, durMs, P, &sup) else { continue }
+            let al = alphaOf(ks), beta = cs.0, off = beta * ks
+            var i2: [AudioResult.Win] = []
+            for w in 0..<info.count {
+                let o = info[w]
+                let f = fineWindow(ps[w], ws[w].startMs, fine, ks, off, P.candRangeFrames)
+                var wi = AudioResult.Win()
+                wi.startMs = o.startMs
+                wi.centerMs = o.centerMs
+                wi.delayMs = beta + al * o.centerMs + f.bestDelta / ks
+                wi.ncc = f.ncc
+                wi.z = f.z
+                wi.second = f.nccSecond
+                wi.speech = f.speechFrac >= P.minSpeechFrac
+                wi.confident = sup[w] && wi.speech && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ)
+                i2.append(wi)
+            }
+            let R2 = AudioResult()
+            R2.scale = ks; R2.offsetMs = off; R2.scaleKnown = true
+            driftFromWins(R2, nil, nil, i2, durMs, P)
+            if !R2.driftScale || abs(R2.scale - ks) > 1e-12 { continue }
+            if R2.driftResMs < bestRes { secondRes = bestRes; bestRes = R2.driftResMs; bestR = R2 }
+            else if R2.driftResMs < secondRes { secondRes = R2.driftResMs }
+        }
+        guard let b = bestR else { return }
+        if secondRes < Double.greatestFiniteMagnitude && !(bestRes <= P.candMargin * secondRes) {
+            R.driftNote += " | razões vizinhas empatadas (resíduos \(jround(bestRes)) e \(jround(secondRes)) ms): sem prova"
+            return
+        }
+        let before = R.driftNote
+        R.scale = b.scale
+        R.offsetMs = b.offsetMs
+        R.scaleKnown = true
+        R.driftScale = true
+        R.driftDropWin = b.driftDropWin
+        R.driftResMs = b.driftResMs
+        R.unitResMs = b.unitResMs
+        R.driftMeasMs = b.driftMeasMs
+        R.driftContentMs = b.driftContentMs
+        R.driftConfident = b.driftConfident
+        R.driftSlope = b.driftSlope
+        R.driftSuspect = false
+        R.driftMore = nil
+        R.wins = b.wins
+        R.driftNote = "razão vizinha provada a seguir a medir de novo as janelas em volta dela: " + b.driftNote + " (antes: " + before + ")"
     }
 
     /** janelas extras espalhadas: das posições do plano de maxDriftWindows janelas, as mais afastadas das que já existem */

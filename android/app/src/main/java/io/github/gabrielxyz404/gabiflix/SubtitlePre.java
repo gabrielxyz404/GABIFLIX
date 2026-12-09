@@ -40,7 +40,15 @@ public final class SubtitlePre {
     /** 23,976 e 24 são a mesma família (0,1 %: nenhuma duração as distingue) */
     static boolean sameFps(int a, int b) {
         if (a == b) return true;
-        return (a == 23976 && b == 24000) || (a == 24000 && b == 23976);
+        return a > 0 && b > 0 && Math.abs(a - b) <= 30;   // 23976, 23980 e 24000 são a mesma família; 25000 nunca
+    }
+
+    /** a família de fps de uma legenda: 24 (23,976/24), 25, o próprio valor, ou 0 = desconhecida */
+    static int fpsFamily(int f) {
+        if (f <= 0) return 0;
+        if (sameFps(f, 24000) || sameFps(f, 23976)) return 24;
+        if (Math.abs(f - 25000) <= 30) return 25;
+        return f;
     }
 
     /** 0 = hash 'h'; 1 = mesma release que o ficheiro; 2 = fps compatível (ou desconhecido); 3 = fps incompatível */
@@ -62,9 +70,38 @@ public final class SubtitlePre {
         for (int i = 0; i < n; i++) { idx[i] = i; key[i] = tier(hash[i], nameSim[i], subFps[i], fileFpsHint) * 4 + (variant[i] == 0 ? 0 : 1); }
         java.util.Arrays.sort(idx, (a, b) -> key[a] != key[b] ? Integer.compare(key[a], key[b]) : Integer.compare(a, b));
         int m = Math.min(n, max);
-        int[] out = new int[m];
-        for (int i = 0; i < m; i++) out[i] = idx[i];
-        return out;
+        int[] sel = new int[m];
+        for (int i = 0; i < m; i++) sel[i] = idx[i];
+        // diversidade de fps (v1.0.191, Rocky IV): o nome do ficheiro sugere o fps mas não o prova; uma família de fps com legendas fora das m primeiras (no máximo 2 famílias)
+        // fica representada pela sua melhor, no lugar da última legenda que não é do hash nem a única da sua família. Só depois, com a duração, se sabe qual serve.
+        if (n > m && m >= 3) {
+            int added = 0;
+            for (int j = m; j < n && added < 2; j++) {
+                int fam = fpsFamily(subFps[idx[j]]);
+                if (fam == 0) continue;
+                boolean present = false;
+                for (int k = 0; k < m; k++) if (fpsFamily(subFps[sel[k]]) == fam) { present = true; break; }
+                if (present) continue;
+                int evict = -1;
+                for (int k = m - 1; k >= 0; k--) {
+                    if (hash[sel[k]]) continue;
+                    int fk = fpsFamily(subFps[sel[k]]);
+                    int same = 0;
+                    for (int q = 0; q < m; q++) if (fpsFamily(subFps[sel[q]]) == fk) same++;
+                    if (fk != 0 && same <= 1) continue;
+                    evict = k; break;
+                }
+                if (evict < 0) continue;
+                sel[evict] = idx[j];
+                added++;
+            }
+            // a ordem final volta a ser a da chave (estável)
+            Integer[] fin = new Integer[m];
+            for (int i = 0; i < m; i++) fin[i] = sel[i];
+            java.util.Arrays.sort(fin, (a, b) -> key[a] != key[b] ? Integer.compare(key[a], key[b]) : Integer.compare(a, b));
+            for (int i = 0; i < m; i++) sel[i] = fin[i];
+        }
+        return sel;
     }
 
     /** a variante PT pelo código do idioma do addon (antes de ler o texto): "por" = PT-PT (0), "pob" e afins = PT-BR (1) */
@@ -109,6 +146,36 @@ public final class SubtitlePre {
             if (diff >= -tol && diff <= SourceVersion.CREDITS_TAIL_MS && Math.abs(diff) < bestAbs) { best = r; bestAbs = Math.abs(diff); }
         }
         return best;
+    }
+
+    /** depois do fim da última fala os créditos podem durar mais do que CREDITS_TAIL_MS (Rocky IV: ~290 s): só para ORDENAR (nunca para aplicar escala), vale até aqui */
+    public static final long LOOSE_TAIL_MS = 330_000L;
+
+    /**
+     * Quão bem o fim da legenda explica a duração do ficheiro, a ESCALA SÓ COMO ÚLTIMO RECURSO: 0 = bate sem escala (créditos normais); 1 = bate sem escala com créditos longos
+     * (até LOOSE_TAIL_MS); 2 = só bate com uma razão de fps (escala); 3 = só bate com escala e créditos longos; 4 = não bate; -1 = não se sabe. Razões a menos de 0,15 % de 1
+     * (24 x 23,976) contam como sem escala.
+     */
+    public static int endTier(long realMs, long subEndMs, int subFps) {
+        if (realMs < SourceVersion.MIN_REAL_MS || subEndMs <= 0) return -1;
+        long tol = SourceVersion.tolMs(realMs);
+        boolean us = false, ul = false, ss = false, sl = false;
+        for (double r : SourceVersion.subRatios(subFps)) {
+            double d = realMs - subEndMs * r;
+            boolean strict = d >= -tol && d <= SourceVersion.CREDITS_TAIL_MS, loose = d >= -tol && d <= LOOSE_TAIL_MS;
+            if (Math.abs(r - 1.0) < 0.0015) { us |= strict; ul |= loose; } else { ss |= strict; sl |= loose; }
+        }
+        return us ? 0 : ul ? 1 : ss ? 2 : sl ? 3 : 4;
+    }
+
+    /** o ajuste da nota (menor = melhor) pelo nível de endTier: sem escala vale mais do que com escala; -1 = nada */
+    public static double tierAdj(int tier) {
+        switch (tier) { case 0: return -0.05; case 1: return -0.03; case 2: return -0.01; case 3: return 0.01; case 4: return 0.04; default: return 0; }
+    }
+
+    /** o peso de uma legenda como referência de fim (a escolha da referência no ranking): sem escala pesa mais do que um grupo de 2 */
+    public static double refBonus(int tier) {
+        switch (tier) { case 0: return 2.0; case 1: return 1.5; case 2: return 0.5; default: return 0; }
     }
 
     /** o ajuste da nota (menor = melhor) por a duração: bate = bónus; não bate = penalização; a legenda do hash fica sempre à frente das outras (ver {@link #hashFirst}) */

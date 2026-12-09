@@ -69,6 +69,16 @@ public class V3Parity {
         m.put("20", sc("20", (s, c) -> c.active = V3Bench.cuts(c.truth, new long[]{0, (long) (d * 0.40)}, new long[]{-26_000, 9_000})));
         m.put("21", sc("21", (s, c) -> { c.active = V3Bench.make(c.truth, 1, 26000); c.pos = (long) (d * 0.55) / 10 * 10; c.aheadOnly = true; }));
         m.put("22", sc("22", (s, c) -> c.active = V3Bench.cuts(c.truth, new long[]{(long) (d * 0.10), (long) (d * 0.30), (long) (d * 0.50), (long) (d * 0.70)}, new long[]{-9_000, 7_000, -8_000, 12_000})));
+        m.put("23", sc("23", (s, c) -> {
+            c.active = V3Bench.make(c.truth, 25.0 / 24.0, 500);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> i % 2 == 1 ? V3Bench.win(t, st, ln, r, 0.30, 0.35, 0) : V3Bench.win(t, st, ln, r, 0.12, 1, 0);
+        }));
+        m.put("24", sc("24", (s, c) -> {
+            c.active = V3Bench.make(c.truth, 25 / 23.976, 500);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> i % 2 == 1 ? V3Bench.win(t, st, ln, r, 0.30, 0.35, 0) : V3Bench.win(t, st, ln, r, 0.12, 1, 0);
+        }));
         return m;
     }
 

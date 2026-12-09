@@ -182,6 +182,15 @@ private func v4Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
     case "20": c.active = v3Cuts(c.truth, [0, Int(d * 0.40)], [-26_000, 9_000])
     case "21": c.active = v3Make(c.truth, 1, 26000); c.pos = Int(d * 0.55) / 10 * 10; c.aheadOnly = true
     case "22": c.active = v3Cuts(c.truth, [Int(d * 0.10), Int(d * 0.30), Int(d * 0.50), Int(d * 0.70)], [-9_000, 7_000, -8_000, 12_000])
+    // v5 (razões vizinhas): 25->24 e 25->23,976 com janelas intercaladas fracas
+    case "23":
+        c.active = v3Make(c.truth, 25.0 / 24.0, 500)
+        let t = c.truth
+        c.wf = { st, ln, i, r in i % 2 == 1 ? v3Win(t, st, ln, r, 0.30, 0.35, 0) : v3Win(t, st, ln, r, 0.12, 1, 0) }
+    case "24":
+        c.active = v3Make(c.truth, 25 / 23.976, 500)
+        let t = c.truth
+        c.wf = { st, ln, i, r in i % 2 == 1 ? v3Win(t, st, ln, r, 0.30, 0.35, 0) : v3Win(t, st, ln, r, 0.12, 1, 0) }
     default: v3Scenario(key, s, &c)   // 06-10
     }
 }
@@ -430,7 +439,7 @@ func v3Lines(_ seeds: Int = 6) -> [String] {
         lock.lock(); results[i] = lines; lock.unlock()
     }
     // v4: depois das linhas do v3 (que não mudaram), os cenários com o resultado cedo (T1/T2) e a posição (A3), e o ficheiro de aviso (B2)
-    let keys4 = ["01", "02", "06", "07", "08", "09", "10", "15", "16", "17", "18", "19", "20", "21", "22"]
+    let keys4 = ["01", "02", "06", "07", "08", "09", "10", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"]
     var jobs4: [(String, Int)] = []
     for k in keys4 { for s in 1...seeds { jobs4.append((k, s)) } }
     var results4 = [[String]](repeating: [], count: jobs4.count)

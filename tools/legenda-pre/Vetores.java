@@ -40,6 +40,16 @@ public final class Vetores {
         ord("corta-em-10", new boolean[]{false, false, false, false, false, false, false, true, false}, new double[]{0, 0, 0, 0, 0, 0, 0, 0, 0.8}, new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{1, 1, 1, 1, 1, 1, 1, 1, 1}, 0, 10);
         ord("24-e-23976-sao-iguais", new boolean[]{false, false}, new double[]{0, 0}, new int[]{25000, 24000}, new int[]{1, 1}, 23976, 5);
         ord("vazio", new boolean[]{}, new double[]{}, new int[]{}, new int[]{}, 0, 5);
+        // diversidade de fps (Rocky IV): o nome do ficheiro sugere 25 fps (HDTV) mas as legendas 23,976 não podem ficar todas de fora
+        ord("diversidade-fps", new boolean[]{false, false, false, false, false, false, false}, new double[]{0, 0, 0, 0, 0, 0, 0}, new int[]{25000, 25000, 25000, 25000, 25000, 23976, 23980}, new int[]{1, 1, 1, 1, 1, 1, 1}, 25000, 5);
+        ord("diversidade-fps-hash-nao-sai", new boolean[]{true, true, true, true, true, false}, new double[]{0, 0, 0, 0, 0, 0}, new int[]{25000, 25000, 25000, 25000, 25000, 23976}, new int[]{1, 1, 1, 1, 1, 1}, 25000, 5);
+        ord("diversidade-fps-ja-presente", new boolean[]{false, false, false, false, false, false}, new double[]{0, 0, 0, 0, 0, 0}, new int[]{25000, 23976, 25000, 25000, 25000, 25000}, new int[]{1, 1, 1, 1, 1, 1}, 0, 5);
+        ord("rocky-5-legendas-do-dono", new boolean[]{false, false, false, false}, new double[]{0, 0, 0.7, 0}, new int[]{25000, 23980, 23976, 23976}, new int[]{0, 1, 1, 1}, 0, 5);
+        // o nível do fim: a escala só como último recurso (Rocky IV: ficheiro de 5490 s)
+        for (long[] r : new long[][]{{4988_800, 25000}, {4988_600, 23980}, {5200_100, 23976}, {5771_100, 23976}, {5490_000 - 60_000, 23976}, {5490_000 - 60_000, 25000}, {4988_800, 0}})
+            v("fimnivel real=5490000 end=" + r[0] + " fps=" + r[1], SubtitlePre.endTier(5490_000, r[0], (int) r[1]));
+        v("fimnivel curto", SubtitlePre.endTier(5 * 60_000L, 4 * 60_000L, 23976));
+        for (int t = -1; t <= 4; t++) v("fimajuste tier=" + t, f4(SubtitlePre.tierAdj(t)) + "," + f4(SubtitlePre.refBonus(t)));
 
         // prova da escala de fps (25 fps num ficheiro de 23,976 etc.)
         long film = 100 * 60_000L;                        // 6 000 000 ms

@@ -23,7 +23,15 @@ enum SubtitlePre {
 
     static func sameFps(_ a: Int, _ b: Int) -> Bool {
         if a == b { return true }
-        return (a == 23976 && b == 24000) || (a == 24000 && b == 23976)
+        return a > 0 && b > 0 && abs(a - b) <= 30   // 23976, 23980 e 24000 são a mesma família; 25000 nunca
+    }
+
+    /// a família de fps de uma legenda: 24 (23,976/24), 25, o próprio valor, ou 0 = desconhecida
+    static func fpsFamily(_ f: Int) -> Int {
+        if f <= 0 { return 0 }
+        if sameFps(f, 24000) || sameFps(f, 23976) { return 24 }
+        if abs(f - 25000) <= 30 { return 25 }
+        return f
     }
 
     static func tier(_ hash: Bool, _ nameSim: Double, _ subFps: Int, _ fileFpsHint: Int) -> Int {
@@ -39,7 +47,33 @@ enum SubtitlePre {
         var key = [Int](repeating: 0, count: n)
         for i in 0..<n { key[i] = tier(hash[i], nameSim[i], subFps[i], fileFpsHint) * 4 + (variant[i] == 0 ? 0 : 1) }
         let idx = (0..<n).sorted { key[$0] != key[$1] ? key[$0] < key[$1] : $0 < $1 }
-        return Array(idx.prefix(Swift.max(0, max)))
+        let m = Swift.min(n, Swift.max(0, max))
+        var sel = Array(idx.prefix(m))
+        // diversidade de fps (v1.0.191, Rocky IV): ver SubtitlePre.order do Android
+        if n > m && m >= 3 {
+            var added = 0
+            var j = m
+            while j < n && added < 2 {
+                defer { j += 1 }
+                let fam = fpsFamily(subFps[idx[j]])
+                if fam == 0 { continue }
+                if sel.contains(where: { fpsFamily(subFps[$0]) == fam }) { continue }
+                var evict = -1
+                var k = m - 1
+                while k >= 0 {
+                    if hash[sel[k]] { k -= 1; continue }
+                    let fk = fpsFamily(subFps[sel[k]])
+                    let same = sel.filter { fpsFamily(subFps[$0]) == fk }.count
+                    if fk != 0 && same <= 1 { k -= 1; continue }
+                    evict = k; break
+                }
+                if evict < 0 { continue }
+                sel[evict] = idx[j]
+                added += 1
+            }
+            sel.sort { key[$0] != key[$1] ? key[$0] < key[$1] : $0 < $1 }
+        }
+        return sel
     }
 
     static func variantOfLang(_ lang: String?) -> Int {
@@ -74,6 +108,30 @@ enum SubtitlePre {
             if diff >= -tol && diff <= Double(SourceVersion.creditsTailMs) && abs(diff) < bestAbs { best = r; bestAbs = abs(diff) }
         }
         return best
+    }
+
+    /// depois do fim da última fala os créditos podem durar mais do que creditsTailMs (Rocky IV: ~290 s): só para ORDENAR (nunca para aplicar escala)
+    static let looseTailMs: Int64 = 330_000
+
+    /// quão bem o fim da legenda explica a duração, a escala só como último recurso (ver SubtitlePre.endTier do Android): 0..4, -1 = não se sabe
+    static func endTier(_ realMs: Int64, _ subEndMs: Int64, _ subFps: Int) -> Int {
+        if realMs < SourceVersion.minRealMs || subEndMs <= 0 { return -1 }
+        let tol = Double(SourceVersion.tolMs(realMs))
+        var us = false, ul = false, ss = false, sl = false
+        for r in SourceVersion.subRatios(subFps) {
+            let d = Double(realMs) - Double(subEndMs) * r
+            let strict = d >= -tol && d <= Double(SourceVersion.creditsTailMs), loose = d >= -tol && d <= Double(looseTailMs)
+            if abs(r - 1.0) < 0.0015 { us = us || strict; ul = ul || loose } else { ss = ss || strict; sl = sl || loose }
+        }
+        return us ? 0 : ul ? 1 : ss ? 2 : sl ? 3 : 4
+    }
+
+    static func tierAdj(_ tier: Int) -> Double {
+        switch tier { case 0: return -0.05; case 1: return -0.03; case 2: return -0.01; case 3: return 0.01; case 4: return 0.04; default: return 0 }
+    }
+
+    static func refBonus(_ tier: Int) -> Double {
+        switch tier { case 0: return 2.0; case 1: return 1.5; case 2: return 0.5; default: return 0 }
     }
 
     static func scoreAdj(_ fit: Int) -> Double { fit > 0 ? -0.04 : fit < 0 ? 0.04 : 0 }

@@ -403,6 +403,32 @@ func runDriftReplay() {
     check(!R3.driftScale || R3.unitResMs < P.driftRelaxRatio * max(R3.driftResMs, P.driftResFloorMs), "replay bancada: sem prova forte a porta relaxada não vale")
 }
 
+// ------------------------------------------------------------------ razões vizinhas (porte de RockyNeighbourRatiosTest.java)
+func runRockyNeighbours() {
+    func win(_ centerS: Double, _ delay: Double, _ z: Double, _ conf: Bool) -> AudioResult.Win {
+        var w = AudioResult.Win()
+        w.centerMs = centerS * 1000; w.startMs = Int((centerS - 45) * 1000)
+        w.delayMs = delay; w.z = z; w.speech = true; w.confident = conf
+        w.ncc = conf ? 0.40 : 0.20; w.second = conf ? 0.20 : 0.15
+        return w
+    }
+    let ws = [win(585, 24449, 4.7, true), win(1090, 44987, 2.4, false), win(2190, 90230, 3.2, false), win(2825, 116173, 6.1, true), win(4240, 181281, 1.8, false),
+              win(4790, 197358, 2.7, false), win(3700, 155592, 4.7, false), win(1680, 69739, 3.0, false), win(2290, 101955, 1.5, false)]
+    let P = AudioAligner.Params()
+    let dur = 5_490_000
+    let cands = AudioAligner.candidateScales(ws, P)
+    check(cands.contains { abs($0 - 25.0 / 23.976) < 1e-9 } && cands.contains { abs($0 - 25.0 / 24.0) < 1e-9 }, "rocky: 25/23,976 e 25/24 são candidatas")
+    var sup = [Bool](repeating: false, count: ws.count)
+    let s1 = AudioAligner.candidateSupport(ws, 25.0 / 23.976, dur, P, &sup)
+    check(s1 != nil && s1!.1 == 6 && abs(s1!.0 - 507.5) < 60, "rocky: 25/23,976 tem 6 apoios e deslocamento ~0,5 s (igual ao Java: 507.5)")
+    var sup2 = [Bool](repeating: false, count: ws.count)
+    check(AudioAligner.candidateSupport(ws, 25.0 / 24.0, dur, P, &sup2) == nil, "rocky: 25/24 sem apoio")
+    let R = AudioResult()
+    R.scale = 1.042709; R.offsetMs = 503; R.scaleKnown = true
+    AudioAligner.driftFromWins(R, nil, nil, ws, dur, P)
+    check(!R.driftScale && R.unitResMs > 30_000 && R.driftResMs < 1000, "rocky: o resíduo do relatório é o da escala escolhida (\(R.driftResMs))")
+}
+
 // ------------------------------------------------------------------ deriva para TODAS as razões de fps conhecidas (porte de DriftRatiosReplayTest.java)
 func runDriftRatios() {
     func win(_ startS: Double, _ delay: Double, _ ncc: Double, _ second: Double, _ z: Double, _ conf: Bool) -> AudioResult.Win {
@@ -673,6 +699,7 @@ if a.count >= 3 && a[1] == "v3" {
     runFuzz()
     runDriftReplay()
     runDriftRatios()
+    runRockyNeighbours()
     if a.count >= 5 { runMotorAuto(a[4]) }
     if a.count >= 6 { runNear(a[5]) }
     if a.count >= 7 { runVectorsV2(a[2], a[6]) }
@@ -682,6 +709,7 @@ if a.count >= 3 && a[1] == "v3" {
 } else if a.count >= 2 && a[1] == "driftreplay" {
     runDriftReplay()
     runDriftRatios()
+    runRockyNeighbours()
     print(failures == 0 ? "TUDO CERTO" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
 } else if a.count >= 5 && a[1] == "silero" {

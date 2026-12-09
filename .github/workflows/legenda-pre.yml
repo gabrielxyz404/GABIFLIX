@@ -70,7 +70,7 @@ jobs:
           python3 tools/legenda-pre/mk-media.py /tmp/media
           ls -la /tmp/media
           nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
-          for p in "8001 fps" "8002 cap" "8003 versao" "8004 meio" "8005 certa"; do set -- $p; nohup python3 tools/legenda-pre/fake-addon.py $1 http://10.0.2.2:8000 $2 >/tmp/addon$1.out 2>&1 & done
+          for p in "8001 fps" "8006 fps24" "8002 cap" "8003 versao" "8004 meio" "8005 certa"; do set -- $p; nohup python3 tools/legenda-pre/fake-addon.py $1 http://10.0.2.2:8000 $2 >/tmp/addon$1.out 2>&1 & done
           sleep 3; curl -s http://127.0.0.1:8001/stream/movie/tt9999999.json | head -c 300; echo
       - name: KVM
         run: |

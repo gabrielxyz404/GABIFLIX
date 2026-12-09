@@ -35,6 +35,7 @@ enum SubtitleSync {
         var fpsMilli = 0                 // taxa de quadros declarada pelo addon (milésimos: 23976, 25000...; 0 = não declarada)
         var durFit = 0                   // pré-arranque: 1 = o fim da legenda bate com a duração do ficheiro, -1 = não bate, 0 = não se sabe
         var preScale = 1.0               // pré-arranque: a escala de fps aplicada ANTES de tocar (1 = nenhuma)
+        var endTier = -1                 // SubtitlePre.endTier: 0 bate sem escala ... 4 não bate; -1 = não se sabe (só ordena)
     }
 
     /// um resultado da busca no addon
@@ -403,6 +404,7 @@ enum SubtitleSync {
         for c in all {
             guard let text = c.text else { continue }
             c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli)
+            c.endTier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli)
             if c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed { continue }
             let r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint)
             if r <= 0 || c.file == nil { continue }
@@ -416,6 +418,7 @@ enum SubtitleSync {
             c.fixed = true
             c.preScale = r
             c.durFit = 1
+            c.endTier = 2   // bate, mas só com escala
             c.sig = "pre" + f4(r)
         }
     }
@@ -446,11 +449,14 @@ enum SubtitleSync {
         for c in sorted where c.hashMatch && plausible(c.lastMs, len) { ref = c.lastMs; refCand = c; why = "legenda do hash #\(c.rank)"; break }
         if ref == 0 {
             var bestN = 0
+            var bestW = 0.0
             for a in sorted {
                 if !plausible(a.lastMs, len) { continue }
                 var n = 0
                 for b in sorted where b !== a && b.lastMs > 0 && abs(Double(b.lastMs) / Double(a.lastMs) - 1) <= 0.015 { n += 1 }
-                if n > bestN { bestN = n; ref = a.lastMs; refCand = a }
+                // a escala é o último recurso: uma legenda cujo fim bate SEM escala pesa mais do que um pequeno grupo que só bate com escala
+                let w = Double(n) + SubtitlePre.refBonus(a.endTier)
+                if w > bestW { bestW = w; bestN = n; ref = a.lastMs; refCand = a }
             }
             if ref > 0 { why = "grupo de \(bestN + 1) legendas parecidas" }
         }
@@ -493,7 +499,7 @@ enum SubtitleSync {
             // só ordena (nenhuma porta muda): parecença do nome da release, taxa de quadros que o nome sugere, e PT-PT antes de PT-BR
             c.score = fit + 0.01 * Double(c.rank) + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0)
                 - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * Double(variantTier(c))
-                + (c.hashMatch ? 0 : SubtitlePre.scoreAdj(c.durFit))
+                + (c.hashMatch ? 0 : c.endTier >= 0 ? SubtitlePre.tierAdj(c.endTier) : SubtitlePre.scoreAdj(c.durFit))
             lg.a("\n  #\(c.rank) fim=\(c.lastMs)ms hash=\(c.hashMatch) corrigida=\(c.fixed) nota=" + f4(c.score))
         }
         return SubtitleAlign.stableSorted(use) { a, b in

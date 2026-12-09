@@ -31,6 +31,18 @@ ord("corta-em-5", [false, false, false, false, false, false, false, true, false]
 ord("corta-em-10", [false, false, false, false, false, false, false, true, false], [0, 0, 0, 0, 0, 0, 0, 0, 0.8], [Int](repeating: 0, count: 9), [Int](repeating: 1, count: 9), 0, 10)
 ord("24-e-23976-sao-iguais", [false, false], [0, 0], [25000, 24000], [1, 1], 23976, 5)
 ord("vazio", [], [], [], [], 0, 5)
+// diversidade de fps (Rocky IV)
+ord("diversidade-fps", [false, false, false, false, false, false, false], [0, 0, 0, 0, 0, 0, 0], [25000, 25000, 25000, 25000, 25000, 23976, 23980], [1, 1, 1, 1, 1, 1, 1], 25000, 5)
+ord("diversidade-fps-hash-nao-sai", [true, true, true, true, true, false], [0, 0, 0, 0, 0, 0], [25000, 25000, 25000, 25000, 25000, 23976], [1, 1, 1, 1, 1, 1], 25000, 5)
+ord("diversidade-fps-ja-presente", [false, false, false, false, false, false], [0, 0, 0, 0, 0, 0], [25000, 23976, 25000, 25000, 25000, 25000], [1, 1, 1, 1, 1, 1], 0, 5)
+ord("rocky-5-legendas-do-dono", [false, false, false, false], [0, 0, 0.7, 0], [25000, 23980, 23976, 23976], [0, 1, 1, 1], 0, 5)
+// o nível do fim: a escala só como último recurso (Rocky IV: ficheiro de 5490 s)
+let rockyEnds: [[Int64]] = [[4988_800, 25000], [4988_600, 23980], [5200_100, 23976], [5771_100, 23976], [5490_000 - 60_000, 23976], [5490_000 - 60_000, 25000], [4988_800, 0]]
+for r in rockyEnds {
+    v("fimnivel real=5490000 end=\(r[0]) fps=\(r[1])", SubtitlePre.endTier(5490_000, r[0], Int(r[1])))
+}
+v("fimnivel curto", SubtitlePre.endTier(5 * 60_000, 4 * 60_000, 23976))
+for t in -1...4 { v("fimajuste tier=\(t)", f4(SubtitlePre.tierAdj(t)) + "," + f4(SubtitlePre.refBonus(t))) }
 
 let film: Int64 = 100 * 60_000
 sp("25-em-23976", jr(Double(film) * 25.0 / 23.976) - 60_000, film - 60_000, 25000, 0)

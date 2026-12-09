@@ -274,6 +274,28 @@ public class V3Bench {
         reg(sc, "22 ativa de outra versao (atrasos todos diferentes), nenhuma outra (F1)", (s, c) -> {
             c.active = cuts(c.truth, new long[]{(long) (DUR * 0.10), (long) (DUR * 0.30), (long) (DUR * 0.50), (long) (DUR * 0.70)}, new long[]{-9_000, 7_000, -8_000, 12_000});
         });
+        // v5 (razoes vizinhas): fps 25->24 / 25->23,976 com janelas intercaladas fracas (ruido alto, pouca fala): o encaixe grosso pode cair na razao vizinha
+        reg(sc, "23 fps 25->24 +0,5 s, janelas intercaladas fracas (razoes vizinhas)", (s, c) -> {
+            c.active = make(c.truth, 25.0 / 24.0, 500);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> i % 2 == 1 ? win(t, st, ln, r, 0.30, 0.35, 0) : win(t, st, ln, r, 0.12, 1, 0);
+        });
+        reg(sc, "24 fps 25->23,976 +0,5 s, janelas intercaladas fracas (razoes vizinhas)", (s, c) -> {
+            c.active = make(c.truth, 25 / 23.976, 500);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> i % 2 == 1 ? win(t, st, ln, r, 0.30, 0.35, 0) : win(t, st, ln, r, 0.12, 1, 0);
+        });
+        // as duas únicas janelas boas (a 1.ª e a 4.ª) e as outras muito fracas (ruído alto, pouca fala): o caso do relatório do Rocky IV (só 2 janelas confiáveis)
+        reg(sc, "25 fps 25->23,976 +0,5 s, so 2 janelas boas (as outras muito fracas)", (s, c) -> {
+            c.active = make(c.truth, 25 / 23.976, 500);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> i == 0 || i == 3 ? win(t, st, ln, r, 0.12, 1, 0) : win(t, st, ln, r, 0.35, 0.30, 0);
+        });
+        reg(sc, "26 fps 25->24 +0,5 s, so 2 janelas boas (as outras muito fracas)", (s, c) -> {
+            c.active = make(c.truth, 25.0 / 24.0, 500);
+            final Cue[] t = c.truth;
+            c.wf = (st, ln, i, r) -> i == 0 || i == 3 ? win(t, st, ln, r, 0.12, 1, 0) : win(t, st, ln, r, 0.35, 0.30, 0);
+        });
         int fin = 0;
         ExecutorService ex = Executors.newFixedThreadPool(Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors())));
         StringBuilder csv = new StringBuilder();

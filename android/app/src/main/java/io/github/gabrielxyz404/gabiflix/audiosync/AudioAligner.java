@@ -106,6 +106,16 @@ public final class AudioAligner {
          *  (medido: a deriva falsa que a bancada achou num filme só com deslocamento tinha 3,9; as de verdade, 6,5 ou mais) */
         public double driftRelaxRatio = 5.0;
         public double driftRatio = 3.0;
+        /** v5 (razões vizinhas): quando as janelas confiáveis não bastam para provar a deriva, avalia-se CADA razão de fps conhecida compatível com a inclinação robusta das janelas
+         *  (Theil-Sen, a menos de candAlphaTol) em vez de ficar com a vizinha do ajuste grosso (25/23,976 e 25/24 diferem 0,1 %: ~5 s no fim do filme). Cada candidata precisa de apoio
+         *  NÃO viesado (janelas com z >= candMinZ, medidas em busca larga, a menos de candSupportMs da reta da razão: pelo menos candMinSupport e candSupportFrac das indicativas,
+         *  cobrindo o filme); depois todas as janelas são medidas de novo numa faixa estreita (candRangeFrames x 10 ms) em volta do modelo dela e a prova de deriva normal corre
+         *  sobre essas medidas (só as janelas que já apoiavam podem contar como confiáveis). Só razões com |alfa| >= candMinAlpha (a família 1,001 tem a sua prova própria). */
+        public boolean candRemeasure = true;
+        public double candAlphaTol = 3e-3, candMinAlpha = 0.005, candMinZ = 2.4, candSupportMs = 1000, candSupportFrac = 0.6;
+        public int candMinSupport = 4, candRangeFrames = 200;
+        /** duas candidatas provadas: a de menor resíduo só ganha com esta margem (resíduo <= candMargin x o da outra); senão recusa */
+        public double candMargin = 0.7;
         public double driftContentMs = 800;
         public double winMinNcc = 0.15;
         /** o pico da janela se destaca do melhor pico a mais de 500 ms dele por pelo menos isto (NCC), ou tem z >= winMinZ */
@@ -787,6 +797,7 @@ public final class AudioAligner {
             info[w] = wi;
         }
         driftFromWins(R, cues, ws, info, durMs, P);
+        if (!P.legacy && P.candRemeasure && !R.driftScale && R.wins != null) candidateRemeasure(R, ws, ps, fine, durMs, P);
     }
 
     /**
@@ -909,11 +920,149 @@ public final class AudioAligner {
                 return;
             }
         }
-        R.driftNote = "sem prova de deriva: resíduo da reta sem escala " + Math.round(unit[1]) + " ms" + (nearMiss ? " (" + why.trim() + ")" : "");
+        // o resíduo do relatório é o da escala que o ajuste escolheu (antes ficava igual ao da reta sem escala e parecia que a escala não explicava nada)
+        double chosenRes = unit[1];
+        if (Math.abs(R.scale - 1.0) > 1e-9 && R.scaleKnown) { chosenRes = fitFixedAlpha(x, y, wt, n, alphaOf(R.scale))[1]; R.driftResMs = chosenRes; }
+        R.driftNote = "sem prova de deriva: resíduo da reta sem escala " + Math.round(unit[1]) + " ms" + (Math.abs(R.scale - 1.0) > 1e-9 && R.scaleKnown ? ", com a escala " + String.format(java.util.Locale.ROOT, "%.6f", R.scale) + " " + Math.round(chosenRes) + " ms" : "") + (nearMiss ? " (" + why.trim() + ")" : "");
         if (unit[1] > P.driftSuspectMs || nearMiss) {
             R.driftSuspect = true;
             if (ws != null && cues != null && W < P.maxDriftWindows) R.driftMore = moreSpread(cues, ws, durMs, P);
         }
+    }
+
+    // ------------------------------------------------------------------ v5: razões de fps vizinhas (25/23,976 x 25/24...)
+    /** inclinação robusta (Theil-Sen: mediana das inclinações entre pares de janelas afastadas >= 300 s) das janelas indicativas; NaN se há menos de 3 pares */
+    static double robustSlope(double[] x, double[] y, int n) {
+        double[] sl = new double[n * (n - 1) / 2 + 1];
+        int m = 0;
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) {
+            double dx = x[j] - x[i];
+            if (Math.abs(dx) >= 300_000) sl[m++] = (y[j] - y[i]) / dx;
+        }
+        if (m < 3) return Double.NaN;
+        return median(Arrays.copyOf(sl, m), m);
+    }
+
+    /** as janelas indicativas (fala e z do pico >= candMinZ, ou confiáveis): medidas em busca larga, por isso sem viés para nenhuma razão candidata */
+    static int[] candIndicative(Result.Win[] info, Params P) {
+        int[] idx = new int[info.length];
+        int n = 0;
+        for (int w = 0; w < info.length; w++) if (info[w].speech && (info[w].confident || info[w].z >= P.candMinZ)) idx[n++] = w;
+        return Arrays.copyOf(idx, n);
+    }
+
+    /** as razões de fps conhecidas (|alfa| >= candMinAlpha) a menos de candAlphaTol da inclinação robusta das janelas indicativas; vazio se não há inclinação */
+    public static double[] candidateScales(Result.Win[] info, Params P) {
+        int[] ix = candIndicative(info, P);
+        int n = ix.length;
+        if (n < P.candMinSupport) return new double[0];
+        double[] x = new double[n], y = new double[n];
+        for (int i = 0; i < n; i++) { x[i] = info[ix[i]].centerMs; y[i] = info[ix[i]].delayMs; }
+        double slope = robustSlope(x, y, n);
+        if (Double.isNaN(slope)) return new double[0];
+        double[] out = new double[P.knownScales.length];
+        int k = 0;
+        for (double ks : P.knownScales) {
+            double al = alphaOf(ks);
+            if (Math.abs(al) < P.candMinAlpha || Math.abs(al) > P.maxAlpha) continue;
+            if (Math.abs(al - slope) <= P.candAlphaTol) out[k++] = ks;
+        }
+        return Arrays.copyOf(out, k);
+    }
+
+    /**
+     * O apoio NÃO viesado de uma razão candidata: das janelas indicativas, as que ficam a menos de candSupportMs da reta (escala fixa, deslocamento = mediana). Devolve
+     * {beta (atraso na origem, ms), nº de apoios, cobertura (ms)} ou null se o apoio não chega (pelo menos candMinSupport e candSupportFrac das indicativas, cobrindo
+     * driftMinSpanFrac do filme). Pura: testada com as medidas de um relatório real.
+     */
+    public static double[] candidateSupport(Result.Win[] info, double scale, long durMs, Params P, boolean[] supportOut) {
+        int[] ix = candIndicative(info, P);
+        int n = ix.length;
+        if (n < P.candMinSupport) return null;
+        double al = alphaOf(scale);
+        double[] r = new double[n];
+        for (int i = 0; i < n; i++) r[i] = info[ix[i]].delayMs - al * info[ix[i]].centerMs;
+        double beta = median(r, n);
+        for (int it = 0; it < 2; it++) {
+            double[] in = new double[n];
+            int m = 0;
+            for (int i = 0; i < n; i++) if (Math.abs(r[i] - beta) <= P.candSupportMs) in[m++] = r[i];
+            if (m == 0) return null;
+            beta = median(in, m);
+        }
+        int sup = 0;
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            boolean is = Math.abs(r[i] - beta) <= P.candSupportMs;
+            if (supportOut != null) supportOut[ix[i]] = is;
+            if (is) { sup++; lo = Math.min(lo, info[ix[i]].centerMs); hi = Math.max(hi, info[ix[i]].centerMs); }
+        }
+        if (sup < Math.max(P.candMinSupport, (int) Math.ceil(P.candSupportFrac * n - 1e-9))) return null;
+        double span = hi - lo;
+        if (span < Math.max((double) P.driftMinSpanMs, P.driftMinSpanFrac * durMs)) return null;
+        return new double[]{beta, sup, span};
+    }
+
+    /**
+     * Razões vizinhas: a prova normal de deriva não fechou (poucas janelas confiáveis, ou o ajuste grosso encaixou a razão vizinha errada). Para cada razão conhecida compatível
+     * com a inclinação robusta das janelas e com apoio não viesado (ver candidateSupport) mede-se TODA janela de novo, numa faixa estreita em volta do modelo dela, e corre-se
+     * a prova de deriva sobre essas medidas (só as janelas que já apoiavam a razão podem contar como confiáveis: a faixa estreita não fabrica provas). Duas razões provadas:
+     * ganha a de menor resíduo se for claramente menor (candMargin), senão nada muda (recusar é melhor que aplicar mal).
+     */
+    private static void candidateRemeasure(Result R, Window[] ws, float[][] ps, float[] fine, long durMs, Params P) {
+        Result.Win[] info = R.wins;
+        double[] cands = candidateScales(info, P);
+        if (cands.length == 0) return;
+        Result bestR = null;
+        double bestRes = Double.MAX_VALUE, secondRes = Double.MAX_VALUE;
+        for (double ks : cands) {
+            boolean[] sup = new boolean[info.length];
+            double[] cs = candidateSupport(info, ks, durMs, P, sup);
+            if (cs == null) continue;
+            double al = alphaOf(ks), beta = cs[0], off = beta * ks;
+            Result.Win[] i2 = new Result.Win[info.length];
+            for (int w = 0; w < info.length; w++) {
+                Result.Win o = info[w];
+                Fine f = fineWindow(ps[w], ws[w].startMs, fine, ks, off, P.candRangeFrames);
+                Result.Win wi = new Result.Win();
+                wi.startMs = o.startMs;
+                wi.centerMs = o.centerMs;
+                wi.delayMs = beta + al * o.centerMs + f.bestDelta / ks;
+                wi.ncc = f.ncc;
+                wi.z = f.z;
+                wi.second = f.nccSecond;
+                wi.speech = f.speechFrac >= P.minSpeechFrac;
+                wi.confident = sup[w] && wi.speech && f.ncc >= P.winMinNcc && (f.ncc - f.nccSecond >= P.winMinMargin || f.z >= P.winMinZ);
+                i2[w] = wi;
+            }
+            Result R2 = new Result();
+            R2.scale = ks; R2.offsetMs = off; R2.scaleKnown = true;
+            driftFromWins(R2, null, null, i2, durMs, P);
+            if (!R2.driftScale || Math.abs(R2.scale - ks) > 1e-12) continue;
+            if (R2.driftResMs < bestRes) { secondRes = bestRes; bestRes = R2.driftResMs; bestR = R2; }
+            else if (R2.driftResMs < secondRes) secondRes = R2.driftResMs;
+        }
+        if (bestR == null) return;
+        if (secondRes < Double.MAX_VALUE && !(bestRes <= P.candMargin * secondRes)) {
+            R.driftNote += " | razões vizinhas empatadas (resíduos " + Math.round(bestRes) + " e " + Math.round(secondRes) + " ms): sem prova";
+            return;
+        }
+        String before = R.driftNote;
+        R.scale = bestR.scale;
+        R.offsetMs = bestR.offsetMs;
+        R.scaleKnown = true;
+        R.driftScale = true;
+        R.driftDropWin = bestR.driftDropWin;
+        R.driftResMs = bestR.driftResMs;
+        R.unitResMs = bestR.unitResMs;
+        R.driftMeasMs = bestR.driftMeasMs;
+        R.driftContentMs = bestR.driftContentMs;
+        R.driftConfident = bestR.driftConfident;
+        R.driftSlope = bestR.driftSlope;
+        R.driftSuspect = false;
+        R.driftMore = null;
+        R.wins = bestR.wins;
+        R.driftNote = "razão vizinha provada a seguir a medir de novo as janelas em volta dela: " + bestR.driftNote + " (antes: " + before + ")";
     }
 
     /** janelas extras espalhadas: das posições do plano de maxDriftWindows janelas, as mais afastadas das que já existem */

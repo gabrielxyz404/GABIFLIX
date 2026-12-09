@@ -150,4 +150,33 @@ public class SubtitlePreTest {
         ArrayList<SubtitleSync.Cand> ranked = SubtitleSync.rank(all, FILM, "x.mkv", new StringBuilder());
         assertEquals(right, ranked.get(0));
     }
+
+    /** Rocky IV (1985), ficheiro de 5490 s: a legenda 23,976 que acaba aos 5200 s bate SEM escala (créditos longos) e tem de ficar à frente da de 25 fps (4988,8 s), que só bate com escala */
+    @Test public void rockyUnscaledSubtitleBeatsTheOneThatNeedsAScale() throws Exception {
+        File dir = Files.createTempDirectory("rocky").toFile();
+        long real = 5_490_000L;
+        SubtitleSync.Cand por25 = cand(dir, "por25.srt", 4_988_800L, 25000, false, 0); por25.lang = "por";
+        SubtitleSync.Cand pob98 = cand(dir, "pob98.srt", 4_988_600L, 23980, false, 1);
+        SubtitleSync.Cand good = cand(dir, "good.srt", 5_200_100L, 23976, false, 2); good.rel = "rocky.4.1985.dvd5.720p.hdtv.x264-nbs";
+        SubtitleSync.Cand dmd = cand(dir, "dmd.srt", 5_771_100L, 23976, false, 3); dmd.rel = "dmd-rocky";
+        for (String vn : new String[]{"Rocky.IV.1985.mkv", "Rocky.IV.1985.1080p.BluRay.x264-GRP.mkv", "Rocky.IV.1985.HDTV.x264.mkv"}) {
+            List<SubtitleSync.Cand> all = new ArrayList<>();
+            Collections.addAll(all, por25, pob98, good, dmd);
+            ArrayList<SubtitleSync.Cand> ranked = SubtitleSync.rank(all, real, vn, new StringBuilder());
+            assertEquals("a que bate sem escala vem primeiro (" + vn + ")", good, ranked.get(0));
+            assertEquals("a de 25 fps só bate com escala: nunca à frente", true, ranked.indexOf(por25) > 0);
+        }
+        assertEquals(1, SubtitlePre.endTier(real, 5_200_100L, 23976));
+        assertEquals(3, SubtitlePre.endTier(real, 4_988_800L, 25000));
+    }
+
+    @Test public void everyFpsFamilyKeepsASlotAmongTheFive() {
+        // 5 legendas de 25 fps e 2 de 23,976 (o ficheiro sugere 25 fps): a melhor de 23,976 entra no lugar da última de 25 fps
+        int[] o = SubtitlePre.order(new boolean[7], new double[7], new int[]{25000, 25000, 25000, 25000, 25000, 23976, 23980}, new int[]{1, 1, 1, 1, 1, 1, 1}, 25000, 5);
+        assertArrayEquals(new int[]{0, 1, 2, 3, 5}, o);
+        // as do hash nunca saem
+        int[] h = SubtitlePre.order(new boolean[]{true, true, true, true, true, false}, new double[6], new int[]{25000, 25000, 25000, 25000, 25000, 23976}, new int[]{1, 1, 1, 1, 1, 1}, 25000, 5);
+        assertArrayEquals(new int[]{0, 1, 2, 3, 4}, h);
+        assertTrue(SubtitlePre.sameFps(23976, 23980) && SubtitlePre.sameFps(23976, 24000) && !SubtitlePre.sameFps(25000, 24000));
+    }
 }

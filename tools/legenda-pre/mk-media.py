@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Filmes e legendas de teste do pré-arranque (tudo sintético: fala do espeak-ng, vídeo de teste do ffmpeg; nada real).
   t.mkv      70 min (4200 s), falas nas horas de film.srt (a verdade)
-  film.srt   certa para t.mkv;  film25.srt = a mesma, com os tempos de uma legenda feita para 25 fps (x 23,976/25): acaba 187 s antes do fim do ficheiro
+  film.srt   certa para t.mkv;  film25.srt = a mesma, com os tempos de uma legenda feita para 25 fps (x 23,976/25): acaba 187 s antes do fim do ficheiro;  film2425.srt = idem para um ficheiro de 24,000 fps (x 24/25)
   jump.srt   certa, menos entre 1950 e 2300 s onde está +4,0 s atrasada (um trecho que só se vê a meio do filme)
   d1..d10.srt  dez legendas PT diferentes só para contar quantas o player descarrega (texto igual, tempos deslocados)
   b.mkv / a.mkv  31 min: a versão do catálogo e "outra versão" (2100 s, falas esticadas 13 %);  v.srt / v2.srt = certas para b.mkv (duas, para haver prova)
@@ -53,6 +53,7 @@ DUR_T = 4200
 ct = mkcues(DUR_T, 11)
 srt('film.srt', ct)
 srt('film25.srt', ct, lambda t: t * 23.976 / 25.0)
+srt('film2425.srt', ct, lambda t: t * 24.0 / 25.0)   # legenda de 25 fps num ficheiro de 24,000 fps (Rocky IV): x 24/25
 srt('jump.srt', ct, lambda t: t + 4.0 if 1950 <= t < 2300 else t)
 for i in range(1, 11): srt('d%d.srt' % i, ct, lambda t, i=i: t + 7.0 * i)
 print('t:', len(ct), 'falas; última em', ct[-1][0])

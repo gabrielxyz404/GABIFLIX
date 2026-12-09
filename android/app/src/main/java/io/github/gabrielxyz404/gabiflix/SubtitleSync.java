@@ -102,6 +102,7 @@ final class SubtitleSync {
         int fpsMilli;         // taxa de quadros declarada pelo addon (milésimos: 23976, 25000...; 0 = não declarada)
         int durFit;           // pré-arranque: 1 = o fim da legenda bate com a duração do ficheiro, -1 = não bate, 0 = não se sabe (SubtitlePre.durFit)
         double preScale = 1.0;// pré-arranque: a escala de fps aplicada ANTES de tocar (1 = nenhuma)
+        int endTier = -1;     // SubtitlePre.endTier: 0 bate sem escala ... 4 não bate; -1 = não se sabe (só ordena)
     }
 
     /** um resultado da busca no addon */
@@ -617,6 +618,7 @@ final class SubtitleSync {
         for (Cand c : all) {
             if (c.text == null) continue;
             c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli);
+            c.endTier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli);
             if (c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed) continue;
             double r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint);
             if (r <= 0 || c.file == null) continue;
@@ -635,6 +637,7 @@ final class SubtitleSync {
             c.fixed = true;
             c.preScale = r;
             c.durFit = 1;
+            c.endTier = 2;   // bate, mas só com escala
             c.sig = "pre" + String.format(Locale.ROOT, "%.4f", r);
         }
     }
@@ -748,11 +751,14 @@ final class SubtitleSync {
         }
         if (ref == 0) {
             int bestN = 0;
+            double bestW = 0;
             for (Cand a : sorted) {
                 if (!plausible(a.lastMs, len)) continue;
                 int n = 0;
                 for (Cand b : sorted) if (b != a && b.lastMs > 0 && Math.abs((double) b.lastMs / a.lastMs - 1) <= 0.015) n++;
-                if (n > bestN) { bestN = n; ref = a.lastMs; refCand = a; }
+                // a escala é o último recurso: uma legenda cujo fim bate com o ficheiro SEM escala pesa mais do que um pequeno grupo que só bate com escala (ou nunca)
+                double w = n + SubtitlePre.refBonus(a.endTier);
+                if (w > bestW) { bestW = w; bestN = n; ref = a.lastMs; refCand = a; }
             }
             if (ref > 0) why = "grupo de " + (bestN + 1) + " legendas parecidas";
         }
@@ -801,7 +807,7 @@ final class SubtitleSync {
             // só ordena (nenhuma porta muda): parecença do nome da release, taxa de quadros que o nome sugere, e PT-PT antes de PT-BR
             c.score = fit + 0.01 * c.rank + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0)
                     - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * variantTier(c)
-                    + (c.hashMatch ? 0 : SubtitlePre.scoreAdj(c.durFit));
+                    + (c.hashMatch ? 0 : c.endTier >= 0 ? SubtitlePre.tierAdj(c.endTier) : SubtitlePre.scoreAdj(c.durFit));
             lg.append("\n  #").append(c.rank).append(" fim=").append(c.lastMs).append("ms hash=").append(c.hashMatch)
                     .append(" corrigida=").append(c.fixed).append(" nota=").append(String.format(Locale.ROOT, "%.4f", c.score));
         }

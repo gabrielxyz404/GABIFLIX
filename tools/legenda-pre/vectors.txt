@@ -103,6 +103,24 @@ ordem corta-em-5 hash=0,0,0,0,0,0,0,1,0 sim=0.0000,0.0000,0.0000,0.0000,0.0000,0
 ordem corta-em-10 hash=0,0,0,0,0,0,0,1,0 sim=0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.8000 fps=0,0,0,0,0,0,0,0,0 var=1,1,1,1,1,1,1,1,1 hint=0 max=10|7,8,0,1,2,3,4,5,6
 ordem 24-e-23976-sao-iguais hash=0,0 sim=0.0000,0.0000 fps=25000,24000 var=1,1 hint=23976 max=5|1,0
 ordem vazio hash= sim= fps= var= hint=0 max=5|
+ordem diversidade-fps hash=0,0,0,0,0,0,0 sim=0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 fps=25000,25000,25000,25000,25000,23976,23980 var=1,1,1,1,1,1,1 hint=25000 max=5|0,1,2,3,5
+ordem diversidade-fps-hash-nao-sai hash=1,1,1,1,1,0 sim=0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 fps=25000,25000,25000,25000,25000,23976 var=1,1,1,1,1,1 hint=25000 max=5|0,1,2,3,4
+ordem diversidade-fps-ja-presente hash=0,0,0,0,0,0 sim=0.0000,0.0000,0.0000,0.0000,0.0000,0.0000 fps=25000,23976,25000,25000,25000,25000 var=1,1,1,1,1,1 hint=0 max=5|0,1,2,3,4
+ordem rocky-5-legendas-do-dono hash=0,0,0,0 sim=0.0000,0.0000,0.7000,0.0000 fps=25000,23980,23976,23976 var=0,1,1,1 hint=0 max=5|2,0,1,3
+fimnivel real=5490000 end=4988800 fps=25000|3
+fimnivel real=5490000 end=4988600 fps=23980|4
+fimnivel real=5490000 end=5200100 fps=23976|1
+fimnivel real=5490000 end=5771100 fps=23976|2
+fimnivel real=5490000 end=5430000 fps=23976|0
+fimnivel real=5490000 end=5430000 fps=25000|0
+fimnivel real=5490000 end=4988800 fps=0|4
+fimnivel curto|-1
+fimajuste tier=-1|0.0000,0.0000
+fimajuste tier=0|-0.0500,2.0000
+fimajuste tier=1|-0.0300,1.5000
+fimajuste tier=2|-0.0100,0.5000
+fimajuste tier=3|0.0100,0.0000
+fimajuste tier=4|0.0400,0.0000
 prova 25-em-23976 real=6196256 end=5940000 fps=25000 hint=0|1.0427
 prova 25-em-23976-dica real=6196256 end=5940000 fps=25000 hint=23976|1.0427
 prova 25-em-23976-dica-25-contradiz real=6196256 end=5940000 fps=25000 hint=25000|0.0000
