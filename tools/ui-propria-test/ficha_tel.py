@@ -300,7 +300,7 @@ def sim_cast_wide(b, wp, t):
     prof = fm.WIDE[wp]
     ctx, st = ctx_for(b, prof, None); ctx.add_init_script(CLS_JS); pg = ctx.new_page(); errs = []; common.collect_errors(pg, errs)
     go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-dm-title", 3000)
-    n = pg.locator(".fp-dm-rail.is-sim .fp-dm-card").count()
+    n = pg.locator(".fp-dm-rail.is-simrail .fp-dm-card").count()
     check(f"{t} largo filme: fila Semelhantes com {n} cartões (3 pedidos de catálogo)", n == 14 and len(st.cat_hits) == 3, (n, len(st.cat_hits)))
     pg.evaluate("document.querySelector('.fp-dm-rail.is-cast').scrollIntoView({block:'center'})")
     try: pg.wait_for_function("document.querySelectorAll('.fp-dm-rail.is-cast .fp-dp-av img.is-ready').length>=4", timeout=6000)
@@ -314,7 +314,7 @@ def sim_cast_wide(b, wp, t):
     pg.screenshot(path=f"{OUT}/{ENGINE}-{wp}-11-ficha.png", animations="disabled")
     ctx.close()
     ctx, st = ctx_for(b, prof, None); ctx.add_init_script(CLS_JS); pg = ctx.new_page(); go(pg, BASE, f"#/detail/series/{SERIES}", ".fp-d-ep", 3000)
-    check(f"{t} largo série: Episódios, Semelhantes e Elenco por esta ordem, sem sobreposição", pg.evaluate("(function(){var r=['.fp-dm-rail.is-eps','.fp-dm-rail.is-more','.fp-dm-rail.is-cast'].map(function(s){var e=document.querySelector(s);return e&&e.getBoundingClientRect()});if(r.some(function(x){return !x}))return false;return r[0].top<r[1].top&&r[1].top<r[2].top&&r[1].top>=r[0].bottom-170&&r[2].top>=r[1].bottom-1})()") and pg.evaluate("window.__cls") < 0.001, pg.evaluate("window.__cls"))
+    check(f"{t} largo série: Episódios, Elenco e Semelhantes por esta ordem (Mac), sem sobreposição", pg.evaluate("(function(){var r=['.fp-dm-rail.is-eps','.fp-dm-rail.is-cast','.fp-dm-rail.is-more'].map(function(s){var e=document.querySelector(s);return e&&e.getBoundingClientRect()});if(r.some(function(x){return !x}))return false;return r[0].top<r[1].top&&r[1].top<r[2].top&&r[1].top>=r[0].bottom-170&&r[2].top>=r[1].bottom-1})()") and pg.evaluate("window.__cls") < 0.001, pg.evaluate("window.__cls"))
     ctx.close()
 
 
