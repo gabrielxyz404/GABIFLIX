@@ -1190,7 +1190,7 @@ final class AudioSyncAuto {
             if (last.kind != AudioSyncCore.Outcome.OK || ro == null) decision = "nada: " + last.note;
             else if (c1.explained) decision = "mantida: o modelo atual explica o áudio a meio";
             else if (ro.verdict == io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.KEEP) decision = "mantida: " + ro.reason;
-            else if (ro.verdict == io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.PROPOSED) decision = "mantida: salto proposto, sem confirmação (" + ro.reason + ")";
+            else if (ro.verdict == io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.PROPOSED) decision = "mantida: salto proposto de " + Math.round(ro.newOffsetMs - off) + " ms, sem confirmação (" + ro.reason + ")";
             else {
                 double jump = ro.newOffsetMs - off;
                 if (!SubtitlePre.midApply(true, windows, jump, ro.applyFromSubMs != Long.MAX_VALUE)) decision = "mantida: salto de " + Math.round(jump) + " ms sem prova suficiente (janelas=" + windows + ", pausa para aplicar=" + (ro.applyFromSubMs != Long.MAX_VALUE) + ")";

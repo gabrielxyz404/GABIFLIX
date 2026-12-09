@@ -1043,7 +1043,7 @@ final class AudioSyncAuto {
         if last.kind != .ok || ro == nil { decision = "nada: " + last.note }
         else if c1.explained { decision = "mantida: o modelo atual explica o áudio a meio" }
         else if ro!.verdict == .keep { decision = "mantida: " + ro!.reason }
-        else if ro!.verdict == .proposed { decision = "mantida: salto proposto, sem confirmação (" + ro!.reason + ")" }
+        else if ro!.verdict == .proposed { decision = "mantida: salto proposto de \(Int((ro!.newOffsetMs - off).rounded())) ms, sem confirmação (" + ro!.reason + ")" }
         else {
             let r = ro!
             let jump = r.newOffsetMs - off
