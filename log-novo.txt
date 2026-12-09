@@ -1,0 +1,55 @@
+[     8s] sistema: {'sdk': '30', 'abi': 'x86', 'ram_kb': '1512528', 'heap': '192m', 'tamanho': 'Physical size: 1920x1080', 'densidade': 'Physical density: 320', 'cpus': '2'}
+[     8s] candidatos de teclas: [(0, '/dev/input/event1', 'AT Translated Set 2 keyboard'), (1, '/dev/input/event13', 'virtual-search')]
+[     8s] dispositivo de teclas: /dev/input/event1
+[    22s]   sendevent: 'uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid) context=u:r:shell:s0\ncrw-rw---- 1 root input 13,  65 2026-12-09 12:25 /dev/input/event1\nsendeve
+[    25s] teclas confirmadas em /dev/input/event1 AT Translated Set 2 keyboard
+[    26s] == arranque frio e quente
+[    28s]   frio 0: 1098 ms, Início pronto 1099 ms
+[    55s]   quente 0: 0 ms, Início pronto None ms
+[    61s]   frio 1: 1083 ms, Início pronto 1087 ms
+[    88s]   quente 1: 0 ms, Início pronto None ms
+[    93s]   frio 2: 1054 ms, Início pronto 1059 ms
+[   120s]   quente 2: 0 ms, Início pronto None ms
+[   123s] == quadros: Início (serviços e Continuar a ver)
+[   175s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0}
+[   175s] == quadros: página do serviço (filas com a tecla segurada)
+[   245s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0}
+[   245s] == tempos: abrir a página de serviço e a ficha
+[   275s]   serviço 0: exibido ? ms, 1ª imagem do destaque ?
+[   305s]   serviço 1: exibido ? ms, 1ª imagem do destaque ?
+[   332s]   serviço 2: exibido ? ms, 1ª imagem do destaque ?
+[   373s]   ficha 0: exibida ? ms, meta pronta ? ms
+[   382s]   ficha 1: exibida ? ms, meta pronta ? ms
+[   390s]   ficha 2: exibida ? ms, meta pronta ? ms
+[   399s]   ficha 3: exibida ? ms, meta pronta ? ms
+[   407s]   ficha 4: exibida ? ms, meta pronta ? ms
+[   407s] == 50 fichas: memória e fugas
+[   445s] antes: {'pss_kb': 55468, 'java_kb': 6616, 'nativo_kb': 31592, 'graficos_kb': 0, 'views': 131, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   483s]   10 fichas
+[   522s]   20 fichas
+[   560s]   30 fichas
+[   599s]   40 fichas
+[   638s]   50 fichas
+[   648s] depois: {'pss_kb': 56756, 'java_kb': 7188, 'nativo_kb': 31592, 'graficos_kb': 0, 'views': 131, 'viewroots': 2, 'activities': 2, 'contextos': 7, 'assets': 8}
+[   648s] == overdraw
+[   736s] {'inicio': {'azul_1x': np.float64(29.15), 'verde_2x': np.float64(9.07), 'rosa_3x': np.float64(50.56), 'vermelho_4x': np.float64(4.93)}, 'servico': {'azul_1x': np.float64(0.0), 'verde_2x': np.float64(21.81), 'rosa_3x': np.float64(0.24), 'vermelho_4x': np.float64(73.08)}, 'ficha': {'azul_1x': np.float64(0.0), 'verde_2x': np.float64(0.0), 'rosa_3x': np.float64(0.0), 'vermelho_4x': np.float64(10.6)}}
+[   736s] == animações: trocar de título na página do serviço
+[   786s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0, 'trocas': 20}
+[   786s] == animações: descer e subir na ficha
+[   913s] {'quadros': 0, 'lentos': 0, 'lentos_pct': 0.0, 'p50': 4950.0, 'p90': 4950.0, 'p95': 4950.0, 'p99': 4950.0, 'vsync_perdidos': 0.0, 'entrada_lenta': 0.0, 'thread_ui_lenta': 0.0, 'bitmaps_lentos': 0.0, 'desenho_lento': 0.0, 'prazo_perdido': 0.0, 'descidas': 20}
+[   913s] == D-pad: Início (serviços e Continuar a ver)
+[   963s] == D-pad: todas as filas da página do serviço
+[  1040s] == D-pad: todas as filas da página do serviço
+Traceback (most recent call last):
+  File "/home/runner/work/GABIFLIX/GABIFLIX/novo/tools/tv-fluidez-teste/medir.py", line 27, in run
+    try: return fn(*a, **k)
+                ~~^^^^^^^^^
+  File "/home/runner/work/GABIFLIX/GABIFLIX/novo/tools/tv-fluidez-teste/medir.py", line 425, in dpad_filas
+    if 'TvCatalogActivity' not in tela_atual(): raise RuntimeError('a página do serviço não abriu')
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: a página do serviço não abriu
+[  1076s] == D-pad: abas e grades (Filmes)
+[  1159s] == D-pad: pesquisa
+[  1210s] == D-pad: ficha, botões e painel de episódios
+[  1307s] == capturas do aspeto
+[  1495s] fim; erros: ["D-pad: todas as filas da página do serviço: RuntimeError('a página do serviço não abriu')"] ; fatais: 0
