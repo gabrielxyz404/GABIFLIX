@@ -69,6 +69,10 @@ let BRIDGE_JS = """
         id: String(id || ''), start: String(start || '0'), extra: String(extra || '')
       });
     },
+    // trailer dentro da app (só no Mac): sobreposição com o player do YouTube, sem abrir o navegador
+    playTrailer: function (id, title) {
+      window.webkit.messageHandlers.gfmac.postMessage({ cmd: 'trailer', id: String(id || ''), title: String(title || '') });
+    },
     version: function () { return 5; }
   };
 })();
@@ -83,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     var leftoverTried = false
     var overlay: LoadingOverlay?
     var keyMonitor: Any?
+    var trailer: TrailerOverlayView?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
@@ -95,7 +100,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let content = WKUserContentController()
         content.addUserScript(WKUserScript(source: BRIDGE_JS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         content.add(self, name: "gabiflix")
-        content.add(self, name: "gfmac") // comandos do site (arrastar a janela pelo cabeçalho, tela cheia)
+        content.add(self, name: "gfmac") // comandos do site (arrastar a janela pelo cabeçalho, tela cheia, trailer)
+        // só nos testes automáticos: um script de dados simulados que corre antes do site (--gf-test-inject <ficheiro>)
+        if let f = gfTestArg("--gf-test-inject"), let src = try? String(contentsOfFile: f, encoding: .utf8) {
+            content.addUserScript(WKUserScript(source: src, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         config.userContentController = content
         // Web Inspector só nos testes automáticos ou quando ligado à mão (defaults write io.github.gabrielxyz404.gabiflix gf-devtools -bool YES)
         let devTools = UserDefaults.standard.bool(forKey: "gf-devtools") || CommandLine.arguments.contains(where: { $0.hasPrefix("--gf-test") })
@@ -147,6 +156,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         // Esc volta uma tela (como o botão Voltar do site); só na janela do site, nunca no player
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
+            // com o trailer aberto: Esc fecha-o, Espaço pausa, setas ±10 s, F ecrã inteiro (o site por baixo não recebe estas teclas)
+            if let self = self, let t = self.trailer, e.window === self.window {
+                if e.modifierFlags.intersection([.command, .control, .option]).isEmpty, t.handleKey(e.keyCode) { return nil }
+                return e
+            }
             guard let self = self, e.keyCode == 53, e.window === self.window, self.player == nil else { return e }
             self.goBackInApp(blurFirst: true)
             return nil
@@ -182,6 +196,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                         self.window.toggleFullScreen(nil)
                     } else if l == "esc" {
                         self.goBackInApp(blurFirst: true)
+                    } else if l == "trailer" {
+                        // estado da sobreposição do trailer (JSON) e quantas vezes a app abriu o navegador
+                        let out = (self.trailer?.statusJSON() ?? "{\"aberto\":false,\"externos\":\(ExternalOpen.count)}") + "\n"
+                        try? out.write(toFile: "/tmp/gf-web.out", atomically: true, encoding: .utf8)
+                    } else if l.hasPrefix("key ") {
+                        // uma tecla a sério pelo caminho do teclado (passa pelo monitor de teclas da app): "key 53" = Esc
+                        if let n = UInt16(l.dropFirst(4).trimmingCharacters(in: .whitespaces)),
+                           let ev = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                     windowNumber: self.window.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: n) {
+                            NSApp.sendEvent(ev)
+                        }
                     } else if l.hasPrefix("hit ") {
                         // qual vista recebe o clique neste ponto (x, y a partir do topo da janela)? usado para conferir os botões do cabeçalho
                         let n = l.split(separator: " ").compactMap { Double($0) }
@@ -343,6 +368,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     /** vai para uma tela do site (o site usa o endereço depois do # como rota) */
     private func goRoute(_ hash: String) {
         if player != nil { return } // com o player aberto os atalhos do site não valem
+        trailer?.close()
         web.evaluateJavaScript("location.hash = '\(hash)'; true")
         window.makeKeyAndOrderFront(nil)
     }
@@ -358,6 +384,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     @objc func reloadSite() {
+        trailer?.close()
         // mesmo efeito do "Atualizar" do menu do site: busca a versão nova
         web.evaluateJavaScript("window.gfUpdateApp ? (window.gfUpdateApp(), true) : false") { result, _ in
             if (result as? Bool) != true { self.web.reloadFromOrigin() }
@@ -370,8 +397,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web.evaluateJavaScript("(function(){" + blur + "return window.gfBack ? window.gfBack() : false;})()")
     }
 
-    @objc func goBack() { if player == nil { goBackInApp(blurFirst: false) } }
-    @objc func goForward() { if player == nil && web.canGoForward { web.goForward() } }
+    @objc func goBack() { if let t = trailer { t.close(); return }; if player == nil { goBackInApp(blurFirst: false) } }
+    @objc func goForward() { if trailer == nil && player == nil && web.canGoForward { web.goForward() } }
 
     @objc func showShortcuts() {
         let a = NSAlert()
@@ -411,6 +438,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             subs = arr.compactMap { URL(string: $0) }.filter { $0.scheme == "http" || $0.scheme == "https" }
         }
         player?.close()
+        trailer?.close()
         let extra = FlowExtras(json: body["extra"] as? String, url: link)
         // o título que está na tela do site (a página do filme/série) vai para o topo do player
         let js = "(function(){var t=document.querySelector('.gf-d-title');return t?String(t.textContent||'').trim():'';})()"
@@ -498,8 +526,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                e.type == .leftMouseDown || e.type == .leftMouseDragged { window.performDrag(with: e) }
         case "zoom": window.performZoom(nil)
         case "fullscreen": window.toggleFullScreen(nil)
+        case "trailer":
+            // o botão Trailer da ficha: abre o trailer dentro da app (o mesmo comportamento da TV)
+            openTrailer(id: d["id"] as? String ?? "", title: d["title"] as? String ?? "")
         default: break
         }
+    }
+
+    /** trailer do YouTube dentro da janela da app (sobreposição por cima do site); só cria o WKWebView quando se carrega em Trailer e liberta-o ao fechar */
+    func openTrailer(id: String, title: String) {
+        guard TrailerLogic.validId(id), trailer == nil, player == nil, let host = window.contentView else { return }
+        let t = TrailerOverlayView(ytId: id, title: String(title.prefix(160)))
+        t.onClosed = { [weak self, weak t] in if let s = self, s.trailer === t { s.trailer = nil } }
+        t.onToggleFullScreen = { [weak self] in self?.window.toggleFullScreen(nil) }
+        trailer = t
+        t.present(in: host)
     }
 
     /** devolve ao site onde o vídeo parou (o site guarda em Continuar a ver) */
@@ -906,14 +947,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         // qualquer outro link (YouTube, sites) abre no navegador do Mac
         if action.targetFrame?.isMainFrame == true || action.targetFrame == nil {
-            NSWorkspace.shared.open(url)
+            ExternalOpen.open(url, why: "link-do-site")
             decisionHandler(.cancel); return
         }
         decisionHandler(.allow)
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url { NSWorkspace.shared.open(url) }
+        if let url = action.request.url { ExternalOpen.open(url, why: "janela-nova-do-site") }
         return nil
     }
 

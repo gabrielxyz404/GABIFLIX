@@ -10,6 +10,12 @@
     function resumable(st, isSeries, vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
     // identificador do trailer no YouTube (ou nada)
     function trailerId(meta) { var tr = (meta.trailerStreams || [])[0]; return tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source; }
+    // Trailer: no Mac abre dentro da app (sobreposição nativa com o player do YouTube, como na TV); em qualquer outro sítio (telemóvel, web, Mac antigo sem esta função) abre o YouTube como sempre
+    function openTrailer(yt, name) {
+        var N = w.GabiFlixNative;
+        if (FP.app === 'mac' && N && typeof N.playTrailer === 'function') { try { N.playTrailer(String(yt), String(name || '')); return; } catch (e) {} }
+        window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank');
+    }
     function epLabel(v) { return v && v.season != null && v.episode != null ? 'T' + v.season + ':E' + v.episode : ''; }
     function fmtRuntime(r) {
         var m = r && String(r).match(/(\d+)\s*min/);
@@ -460,7 +466,7 @@
             phSet('acts', [inLib, yt || '', canSeen ? seen : 'x', videoId, noSrc, label].join('|'), function () {
                 ph.acts.replaceChildren();
                 ph.acts.appendChild(phAction(inLib ? 'inlist' : 'later', inLib ? 'Na lista' : 'Mais tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later', inLib ? 'Na lista' : 'Mais tarde'));
-                if (yt) ph.acts.appendChild(phAction('trailer', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
+                if (yt) ph.acts.appendChild(phAction('trailer', 'Trailer', function () { openTrailer(yt, meta.name); }, false, 'trailer'));
                 if (canSeen) ph.acts.appendChild(phAction(seen ? 'seenOn' : 'seen', 'Visto', function () { FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {}); }, seen, 'seen', seen ? 'Visto' : 'Marcar como visto'));
                 var fb = phAction('source', 'Fonte', function () { openSheet(videoId, vobj); }, false, 'choose'); fb.disabled = noSrc; ph.acts.appendChild(fb);
             });
@@ -690,7 +696,7 @@
             var acts = el('div', 'fp-d-actions fp-dm-actions'), inLib = FP.store.inLibrary(id);
             acts.appendChild(action(inLib ? 'check' : 'plus', inLib ? 'Na lista' : 'Mais Tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later'));
             var yt = trailerId(meta);
-            if (yt) acts.appendChild(action('film', 'Trailer', function () { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank'); }, false, 'trailer'));
+            if (yt) acts.appendChild(action('film', 'Trailer', function () { openTrailer(yt, meta.name); }, false, 'trailer'));
             if (!isSeries || epView) {
                 var seen = watchedNow(meta, isSeries, epView);
                 acts.appendChild(action(seen ? 'check' : null, 'Visto', function () {

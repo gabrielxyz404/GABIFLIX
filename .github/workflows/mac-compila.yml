@@ -3,7 +3,7 @@ name: Mac compila (só montar o app, sem publicar)
 # Verificação rápida de que o app do Mac compila (mesma montagem do mac.yml, mas sem testes nem publicação).
 on:
   push:
-    branches: [run-mac-compila]
+    branches: [run-mac-compila, 'mac-trailer-run-**']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
           ./mac/tests/overlay/run.sh
           ./mac/tests/httpget/run.sh
           ./mac/tests/seekcoalesce/run.sh
+          ./mac/tests/trailer/run.sh
           python3 tools/versao/test_versao.py
       - name: Montar o FramePlay.app
         env:
