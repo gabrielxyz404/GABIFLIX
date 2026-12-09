@@ -5,7 +5,7 @@ name: Mac app teste (sem publicar)
 on:
   workflow_dispatch:
   push:
-    branches: [mac-paridade, mac-revisao]
+    branches: [mac-paridade, mac-revisao, 'mac-trailer-run-**']
     paths:
       - mac/**
       - .github/workflows/mac-app-teste.yml
@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: mac-app-teste
+  group: mac-app-teste-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -118,6 +118,126 @@ jobs:
           shot w09-titulo
           pkill -x FramePlay || true
           sleep 2
+      - name: Testar o trailer dentro da app
+        run: |
+          set -u
+          xattr -cr mac/build/FramePlay.app
+          mkdir -p /tmp/trailer /tmp/telas
+          python3 tools/mac-trailer-teste/gerar_mock.py /tmp/trailer/mock.js
+          (nohup python3 -m http.server 8766 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" > /tmp/trailer/site.log 2>&1 &)
+          sleep 2; curl -sI http://127.0.0.1:8766/ui/index.html | head -1
+          APP=mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          FAILS=0
+          shot() { screencapture -x "/tmp/telas/trailer-$1.png" || true; }
+          W() { rm -f /tmp/gf-web.out; echo "$1" > /tmp/gf-web; sleep "${2:-1.5}"; }
+          st() { W trailer 1.2; cat /tmp/gf-web.out 2>/dev/null || echo '{}'; }
+          jget() { python3 -c "import json,sys; d=json.loads(sys.stdin.read() or '{}'); print(d.get('$1'))"; }
+          ok() { echo "OK    $1"; }
+          bad() { echo "::error::FALHA $1"; FAILS=$((FAILS+1)); }
+          expect() { if [ "$2" = "$3" ]; then ok "$1 ($2)"; else bad "$1: obtido [$2], esperado [$3]"; fi; }
+          # espera até o campo $1 do estado ficar $2 (no máximo $3 s)
+          until_st() { for i in $(seq 1 "$3"); do v=$(st | jget "$1"); [ "$v" = "$2" ] && return 0; sleep 0.5; done; return 1; }
+          # espera até a ficha ter o botão Trailer (a ficha carrega os dados simulados)
+          ficha() { for i in $(seq 1 40); do W "js document.querySelector('[data-fp=trailer]') ? 'sim' : 'nao'" 0.8; grep -q "^sim" /tmp/gf-web.out 2>/dev/null && return 0; sleep 0.5; done; return 1; }
+          abrir_ficha() { W "js location.hash='#/detail/movie/$1'; 'ok'" 2; ficha || bad "a ficha $1 não mostrou o botão Trailer"; sleep 1; }
+
+          # ---------- A) player simulado: sobreposição, sem navegador, teclas, Esc ----------
+          rm -f /tmp/frameplay-trailer.log /tmp/gf-web /tmp/gf-web.out
+          defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true; defaults delete FramePlay 2>/dev/null || true
+          $APP --gf-test-web --gf-test-no-open --gf-test-url "http://127.0.0.1:8766/ui/index.html#/detail/movie/tt0816692" --gf-test-inject /tmp/trailer/mock.js \
+               --gf-test-trailer-base http://127.0.0.1:8766/ --gf-test-trailer-api http://127.0.0.1:8766/tools/mac-trailer-teste/yt_stub.js > /tmp/trailer/appA.log 2>&1 &
+          sleep 22
+          W "js document.documentElement.getAttribute('data-fp-app') + ' | ' + (typeof window.GabiFlixNative.playTrailer)" 1; cat /tmp/gf-web.out
+          ficha || bad "a ficha não mostrou o botão Trailer"
+          sleep 1.5; shot 01-ficha-com-botao-trailer
+          expect "antes de carregar: sem sobreposição" "$(st | jget aberto)" "False"
+          E0=$(st | jget externos); echo "chamadas ao navegador antes do clique: $E0"
+          W "js document.querySelector('[data-fp=trailer]').click(); 'clicado'" 1
+          until_st started True 40 && ok "o trailer começou a tocar dentro da app" || bad "o trailer não começou"
+          sleep 2; shot 02-trailer-a-tocar-dentro-da-app
+          S=$(st); echo "$S"
+          expect "sobreposição aberta" "$(echo "$S" | jget aberto)" "True"
+          expect "falhou" "$(echo "$S" | jget failed)" "False"
+          expect "WKWebView criado" "$(echo "$S" | jget web)" "True"
+          expect "armazenamento não persistente (sem cookies nem conta)" "$(echo "$S" | jget persistente)" "False"
+          expect "NSWorkspace/navegador: chamadas novas desde o clique em Trailer" "$(echo "$S" | jget externos)" "$E0"
+          expect "só a janela da app (nenhuma janela nova)" "$(echo "$S" | jget janelas)" "1"
+          W "key 49" 1; expect "Espaço pausa" "$(st | jget paused)" "True"; shot 03-trailer-em-pausa
+          W "key 49" 1; expect "Espaço retoma" "$(st | jget paused)" "False"
+          C0=$(st | jget cur); W "key 124" 1.5; C1=$(st | jget cur)
+          python3 -c "import sys; sys.exit(0 if float('$C1') >= float('$C0') + 8 else 1)" && ok "seta direita avança 10 s ($C0 -> $C1)" || bad "seta direita não avançou ($C0 -> $C1)"
+          W "key 53" 1.5
+          S=$(st); echo "$S"
+          expect "Esc fecha a sobreposição" "$(echo "$S" | jget aberto)" "False"
+          expect "Esc: continua na ficha (o site não recuou)" "$(W "js document.querySelector('[data-fp=trailer]') ? 'ficha' : 'outra'" 1; cat /tmp/gf-web.out | head -c 5)" "ficha"
+          shot 04-depois-do-esc-volta-a-ficha
+          grep -q "webview libertado" /tmp/frameplay-trailer.log && ok "WKWebView libertado ao fechar" || bad "WKWebView não foi libertado"
+          # ---------- B) erro 153: mensagem dentro da app, sem navegador, só o botão explícito abre o YouTube ----------
+          abrir_ficha tt0000103
+          W "js document.querySelector('[data-fp=trailer]').click(); 'clicado'" 1
+          until_st failed True 40 && ok "erro 153 detetado" || bad "o erro 153 não foi detetado"
+          sleep 1; shot 05-erro-153-mensagem-dentro-da-app
+          S=$(st); echo "$S"
+          expect "mensagem 'Este trailer não pode ser visto aqui' visível" "$(echo "$S" | jget message)" "True"
+          expect "WKWebView libertado na falha" "$(echo "$S" | jget web)" "False"
+          expect "falha sem abrir o navegador (chamadas novas)" "$(echo "$S" | jget externos)" "$E0"
+          W "key 53" 1.5; expect "Esc fecha a mensagem" "$(st | jget aberto)" "False"
+          W "js document.querySelector('[data-fp=trailer]').click(); 'clicado'" 1
+          until_st failed True 40 && ok "erro 153 outra vez" || bad "o erro 153 não repetiu"
+          W "trailer-yt" 1.5
+          S=$(st); echo "$S"
+          expect "o botão explícito fecha a sobreposição" "$(echo "$S" | jget aberto)" "False"
+          N=$(grep -c "ABRIR-EXTERNO why=botao-abrir-no-youtube" /tmp/frameplay-trailer.log || true)
+          expect "o navegador abriu uma vez, pelo botão Abrir no YouTube" "$N" "1"
+          expect "total de chamadas ao navegador = antes + 1" "$(grep -c "ABRIR-EXTERNO" /tmp/frameplay-trailer.log || true)" "$((E0 + 1))"
+          grep "ABRIR-EXTERNO" /tmp/frameplay-trailer.log | head -3
+          cp /tmp/frameplay-trailer.log /tmp/telas/trailer-A-frameplay-trailer.log; cp /tmp/trailer/appA.log /tmp/telas/trailer-A-app.log
+          pkill -x FramePlay || true
+          sleep 3
+          # ---------- C) YouTube verdadeiro (informativo: depende da rede do runner e do arranque automático); experimenta vídeos que o oEmbed diz embebíveis ----------
+          PLAYED=no
+          for YT in M7lc1UVf-VE dQw4w9WgXcQ jNQXAC9IVRw aqz-KE-bpKQ; do
+            [ "$PLAYED" = "yes" ] && break
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$YT&format=json" || true)
+            echo "oEmbed $YT -> $code"
+            [ "$code" = "200" ] || continue
+            python3 tools/mac-trailer-teste/gerar_mock.py /tmp/trailer/mock-real.js "$YT"
+            rm -f /tmp/frameplay-trailer.log /tmp/gf-web /tmp/gf-web.out
+            defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
+            $APP --gf-test-web --gf-test-no-open --gf-test-url "http://127.0.0.1:8766/ui/index.html#/detail/movie/tt0000104" --gf-test-inject /tmp/trailer/mock-real.js > /tmp/trailer/appC.log 2>&1 &
+            sleep 22
+            ficha || echo "::warning::a ficha C não mostrou o botão Trailer"
+            sleep 1.5
+            E0=$(st | jget externos)
+            W "js document.querySelector('[data-fp=trailer]').click(); 'clicado'" 1
+            sleep 3; shot "05a-youtube-real-$YT-a-carregar"
+            for i in $(seq 1 60); do S=$(st); [ "$(echo "$S" | jget started)" = "True" ] || [ "$(echo "$S" | jget failed)" = "True" ] && break; sleep 0.5; done
+            sleep 0.5; shot "06a-youtube-real-$YT-durante-o-carregamento"
+            sleep 4; shot "06-youtube-real-$YT"
+            S=$(st); echo "YouTube real ($YT): $S"
+            if [ "$(echo "$S" | jget started)" = "True" ]; then
+              PLAYED=yes; echo "::notice::YouTube real: o trailer $YT tocou dentro da app"
+              sleep 6; shot "07-youtube-real-$YT-mais-tarde"
+              W "key 124" 2; shot "08-youtube-real-$YT-apos-seta-direita"
+              W "key 49" 1.5; echo "pausa: $(st)"; shot "09-youtube-real-$YT-em-pausa"; W "key 49" 1
+            else
+              echo "::warning::YouTube real: $YT não tocou ($S)"; grep -E "erro do player|falhou" /tmp/frameplay-trailer.log | head -3
+            fi
+            expect "YouTube real ($YT): chamadas novas ao navegador" "$(st | jget externos)" "$E0"
+            W "key 53" 1.5; expect "YouTube real ($YT): Esc fecha" "$(st | jget aberto)" "False"
+            cp /tmp/frameplay-trailer.log "/tmp/telas/trailer-C-$YT-frameplay-trailer.log"; cp /tmp/trailer/appC.log "/tmp/telas/trailer-C-$YT-app.log"
+            pkill -x FramePlay || true
+            sleep 3
+          done
+          if [ "$PLAYED" != "yes" ]; then
+            # controlo: a mesma página do YouTube no Safari do runner. Se o YouTube também recusar aí (verificação anti-robô para IPs de centros de dados), o problema é do runner e não da app
+            open -a Safari "https://www.youtube.com/watch?v=M7lc1UVf-VE" || true
+            sleep 25; shot "10-controlo-safari-youtube-no-runner"
+            osascript -e 'tell application "Safari" to quit' 2>/dev/null || true
+          fi
+          [ "$PLAYED" = "yes" ] || echo "::warning::YouTube real: nenhum dos vídeos de teste tocou dentro da app (ver os registos)"
+          echo "falhas: $FAILS"
+          [ "$FAILS" = "0" ]
       - name: Testar o player (telas)
         run: |
           xattr -cr mac/build/FramePlay.app
@@ -178,7 +298,9 @@ jobs:
         run: |
           mkdir -p /tmp/telas && cp build.log /tmp/telas/ 2>/dev/null || true
           cd /tmp/telas
-          git init -q && git checkout -q -b mac-revisao-app
+          BR=mac-revisao-app
+          case "${GITHUB_REF_NAME}" in mac-trailer-run-*) BR="mac-trailer-out-${GITHUB_REF_NAME#mac-trailer-run-}";; esac
+          git init -q && git checkout -q -b "$BR"
           git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
           git add -A && git commit -qm "telas do teste do Mac (paridade)" || true
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" mac-revisao-app || echo "::warning::não guardou as telas"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou as telas"
