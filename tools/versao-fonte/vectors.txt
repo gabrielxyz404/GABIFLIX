@@ -1,0 +1,72 @@
+outra rocky-2021 real=5632000 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=false|true
+outra rocky-2021-sem-legendas real=5632000 exp=5460000 ends= fps= serie=false ok=false|true
+outra rocky-1985 real=5440000 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=false|false
+outra pal real=5236358 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=false|false
+outra pal-24 real=5241600 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=false|false
+outra serie real=5632000 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=true ok=false|false
+outra legenda-certa real=5632000 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=true|false
+outra sem-runtime real=5632000 exp=0 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=false|false
+outra curto real=720000 exp=1200000 ends=600000 fps=0 serie=false ok=false|false
+outra extended-legendas-certas real=6480000 exp=5460000 ends=6420000 fps=23976 serie=false ok=false|false
+outra extended-legendas-1985 real=6480000 exp=5460000 ends=4988800,5162900,5384000,5386600 fps=25000,25000,23976,0 serie=false ok=false|true
+outra catalogo-errado real=7000000 exp=6000000 ends=6900000 fps=23976 serie=false ok=false|false
+outra curto-demais real=4800000 exp=5460000 ends=4988800,5162900,5384000,5386600,5229100 fps=25000,25000,23976,0,30000 serie=false ok=false|true
+outra limiar-90s real=5549000 exp=5460000 ends=1 fps=0 serie=false ok=false|false
+outra limiar-fora real=5632000 exp=5460000 ends=1 fps=0 serie=false ok=false|true
+outra longo-1_5pc real=8119000 exp=8000000 ends=1 fps=0 serie=false ok=false|false
+outra longo-fora real=8125000 exp=8000000 ends=1 fps=0 serie=false ok=false|true
+outra mais-longo-4pc real=5693193 exp=5460000 ends=1 fps=0 serie=false ok=false|true
+tol 5632000|90000
+tol 9000000|135000
+fit 5632000 5384000 23976|-1
+fit 5460000 5384000 23976|1
+fit 5237000 5384000 23976|1
+fit 5614000 5384000 25000|1
+fit 5460000 0 23976|0
+fit 100000 50000 0|0
+fitExp 5632000 5460000|-1
+fitExp 5460000 5460000|1
+fitExp 5460000 0|0
+matriz linha 0|-1,-1,-1,-1,-1
+matriz linha 1|-1,1,1,1,-1
+matriz linha 2|0,0,0,0,0
+matriz serie|0,0,0,0,0
+preferir|1
+preferir-outro-pool|-1
+preferir-primeira-serve|-1
+subs-compativeis 0|0,1,2,3,4
+subs-compativeis 1|1,2,3
+melhor-legenda 1|1
+melhor-legenda 1 hash|2
+melhor-legenda 0|-1
+pos 600000 5632000 5460000|581676
+pos 600000 5632000 9000000|600000
+pos 0|0
+txt recusa|true
+txt recusa2|true
+txt rede|false
+txt cortes|false
+txt certa|true
+txt acertada|true
+txt recusa-nao-certa|false
+marca Rocky.IV.Rocky.vs.Drago.2021.1080p.BluRay.x264-GRP.mkv / Rocky IV|[vs]
+marca Rocky.IV.1985.1080p.BluRay.x264-GRP.mkv / Rocky IV|[]
+marca Blade.Runner.Final.Cut.2007.2160p.UHD / Blade Runner|[final.cut]
+marca Blade.Runner.Final.Cut.2007.2160p.UHD / Blade Runner: The Final Cut|[]
+marca Aliens.Directors.Cut.1986.1080p / Aliens|[directors.cut]
+marca Aliens.Director's.Cut.1986.1080p / Aliens|[director's.cut]
+marca Batman.v.Superman.2016.Ultimate.Edition.1080p / Batman v Superman: Dawn of Justice|[ultimate.edition]
+marca Heat.1995.Extended.1080p / Heat|[extended]
+marca Avatar.2009.Remastered.4K / Avatar|[remastered]
+marca Avatar.2009.1080p.WEB-DL / Avatar|[]
+marca Jaws.1975.IMAX.1080p / Jaws|[imax]
+marca Pulp Fiction (1994) 1080p [Uncut] / Pulp Fiction|[uncut]
+mkv f32|5460000
+mkv f64 escala 1ms|5632000
+mkv f64 escala 1us|5632000
+mkv truncado|0
+mp4 moov-no-inicio|5632000
+mp4 v1|5460000
+mp4 moov-no-fim hint|56
+mp4 moov-no-fim parse|0
+lixo|0

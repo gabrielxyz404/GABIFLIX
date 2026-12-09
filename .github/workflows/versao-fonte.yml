@@ -1,0 +1,47 @@
+name: Fonte de outra versão (provas, sem publicar)
+
+# Só dispara nas branches versao-fonte-run-*; nunca publica nada. Provas: testes unitários da regra e da matriz, vetores de paridade Java <-> Swift, testes do JS.
+on:
+  push:
+    branches: ['versao-fonte-run-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vetores Java (regra, matriz, cabeçalhos) x ficheiro esperado
+        run: |
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix
+          mkdir -p /tmp/sv
+          javac -nowarn -encoding UTF-8 -d /tmp/sv $SRC/SourceVersion.java $SRC/HeaderDuration.java tools/versao-fonte/Vetores.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/sv Vetores conferir tools/versao-fonte/vectors.txt
+      - name: Testes do JS (marcas e desempate)
+        run: node --test tools/versao-fonte/fontes-versao.test.js tools/fontes-fixtures/fontes.test.js tools/fontes-fixtures/res4k.test.js
+      - name: Testes unitários + APK (compila tudo)
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee build.log | tail -40
+
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paridade Swift x vetores do Java
+        run: ./mac/tests/versao/run.sh

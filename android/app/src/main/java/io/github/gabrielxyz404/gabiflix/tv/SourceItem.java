@@ -28,6 +28,7 @@ final class SourceItem {
     String langs = "";
     boolean upscaled;       // diz 4K mas o nome diz que foi ampliado ("UpScaled 2160p", "AI Upscale"...): fica depois do 4K nativo, com a etiqueta "4K (ampliado)"
     boolean not4k;          // o leitor já mediu esta fonte (mesmo ficheiro e tamanho) e a imagem não era 4K
+    String verText = "";    // nome + descrição crus (para a marca de "outra versão")
     int measuredH;          // a altura medida (só quando not4k)
     String key = "";        // nome do ficheiro normalizado + tamanho (SourceRes.key); a identidade para "não é 4K"
     private double qEff;    // qualidade para ordenar: 4 (nativo), 3,5 (4K ampliado), ou a medida
@@ -67,6 +68,7 @@ final class SourceItem {
     static SourceItem parse(Conta.Source s) {
         SourceItem it = new SourceItem();
         it.src = s;
+        it.verText = (s.name == null ? "" : s.name) + " " + (s.title == null ? "" : s.title);
         String name = s.name == null ? "" : s.name, title = s.title == null ? "" : s.title;
         String all = name + "\n" + title;
         String low = all.toLowerCase(Locale.ROOT);
@@ -235,6 +237,11 @@ final class SourceItem {
         return sizeGb < min ? 1 : 0;
     }
 
+    private static volatile String catalogTitle = "";
+    /** o título do catálogo da janela de fontes aberta (vazio = sem desempate por versão) */
+    static void setTitle(String t) { catalogTitle = t == null ? "" : t; }
+    boolean otherVersion() { String t = catalogTitle; return !t.isEmpty() && !io.github.gabrielxyz404.gabiflix.SourceVersion.versionMark(verText, t).isEmpty(); }
+
     /** positivo se {@code a} é melhor que {@code b}: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
     static int compareBest(SourceItem a, SourceItem b) {
         if (a.cached != b.cached) return a.cached ? 1 : -1;
@@ -242,6 +249,8 @@ final class SourceItem {
         if (a.sizeTier() != b.sizeTier()) return Integer.compare(b.sizeTier(), a.sizeTier());
         if (a.hdrRank() != b.hdrRank()) return Integer.compare(a.hdrRank(), b.hdrRank());
         if (a.audioRank() != b.audioRank()) return Integer.compare(a.audioRank(), b.audioRank());
+        boolean oa = a.otherVersion(), ob = b.otherVersion();   // desempate: a que traz marca de outra versão (que o título não traz) fica atrás
+        if (oa != ob) return oa ? -1 : 1;
         double sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
         return Double.compare(sb, sa);
     }

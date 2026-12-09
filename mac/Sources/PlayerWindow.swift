@@ -316,6 +316,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     var flowBases: [(name: String, base: String)] { flow.x.bases }
     var flowMetaBase: String { flow.x.metaBase }
     private let noticeLabel = NSTextField(labelWithString: "")
+    /** fonte de outra versão sem outra fonte para onde passar: o botão discreto "Outra fonte" por baixo do aviso (10 s) */
+    private let otherSourceBtn = NSButton(title: "Outra fonte", target: nil, action: nil)
+    private var otherSourceUntil = Date.distantPast
     /** a nota breve "Legendas acertadas" (canto superior direito): só aparece quando o motor mexeu na legenda, ~2,5 s; nunca há indicador durante a análise */
     private let tuneLabel = NSTextField(labelWithString: "")
     private var tuneUntil = Date.distantPast
@@ -400,6 +403,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         noticeLabel.isHidden = true
         noticeLabel.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(noticeLabel)
+
+        otherSourceBtn.bezelStyle = .rounded
+        otherSourceBtn.isBordered = false
+        otherSourceBtn.wantsLayer = true
+        otherSourceBtn.layer?.cornerRadius = 9
+        otherSourceBtn.layer?.backgroundColor = NSColor(white: 1, alpha: 0.22).cgColor
+        otherSourceBtn.font = .systemFont(ofSize: 13, weight: .semibold)
+        otherSourceBtn.contentTintColor = .white
+        otherSourceBtn.focusRingType = .none
+        otherSourceBtn.target = self
+        otherSourceBtn.action = #selector(otherSourceTapped)
+        otherSourceBtn.isHidden = true
+        otherSourceBtn.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(otherSourceBtn)
 
         tuneLabel.stringValue = "  Legendas acertadas  "
         tuneLabel.textColor = NSColor(white: 1, alpha: 0.75)
@@ -517,6 +534,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             noticeLabel.centerXAnchor.constraint(equalTo: root.centerXAnchor),
             noticeLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 84),
             noticeLabel.widthAnchor.constraint(lessThanOrEqualTo: root.widthAnchor, constant: -80),
+            otherSourceBtn.centerXAnchor.constraint(equalTo: root.centerXAnchor),
+            otherSourceBtn.topAnchor.constraint(equalTo: noticeLabel.bottomAnchor, constant: 8),
+            otherSourceBtn.widthAnchor.constraint(equalToConstant: 130),
+            otherSourceBtn.heightAnchor.constraint(equalToConstant: 30),
             tuneLabel.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -28),
             tuneLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 54),
 
@@ -732,6 +753,15 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let a = AudioSyncAuto(host: host)
         audioAuto = a
         AnalysisReport.log = { [weak self] in self?.log($0) }
+        AnalysisReport.onVerdict = { [weak self] origin, result, reason, body in
+            // fonte de outra versão: o que o motor concluiu (confirmou ou recusou por "não casa"; recusas por cortes ou rede não contam)
+            let accepted = ["fix", "ok", "sincronizada", "ja_certa"].contains(result)
+            let tail = reason.components(separatedBy: " | ").last ?? reason
+            let refused = origin == "automatico" ? (result == "refused" && !body.contains("por partes") && !reason.contains("cortes"))
+                                                 : (result == "nao_confirmou" && SourceVersion.audioRefusedText(tail))
+            if !accepted && !refused { return }
+            DispatchQueue.main.async { self?.flow.onAudioVerdict(accepted: accepted, refused: refused) }
+        }
         AnalysisReport.flushPending()
         log("FramePlay \(AnalysisReport.appVersion())")
         a.setProgress { [weak self] i, n in DispatchQueue.main.async { self?.autoProgress = n > 1 ? " (janela \(i) de \(n))" : "" } }
@@ -864,6 +894,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         tickN += 1
         if tickN % 5 == 0 { checkSourceSize() }
         if !noticeLabel.isHidden && Date() > noticeUntil { noticeLabel.isHidden = true }
+        if !otherSourceBtn.isHidden && Date() > otherSourceUntil { otherSourceBtn.isHidden = true }
         hideTuned(force: false)
 
         setPlayIcon(player.isPlaying)
@@ -3501,6 +3532,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         // o genérico final (também nos filmes): fechar a meio dele conta como acabado no Continuar a ver
         if Date().timeIntervalSince(creditsChAt) > 4 { creditsCh = ch ?? chapterInfo(); creditsChAt = Date() }
         flow.noteCredits(time: t, length: len, chapterNames: creditsCh?.0, chapterStarts: creditsCh?.1, lastCue: cue)
+        // fonte de outra versão: só depois de o áudio recusar a legenda (nada de pedidos no arranque); séries, legenda certa ou mexida à mão: nunca
+        let subEnds: [Int64] = attached.map { Int64($0.lastMs) }.filter { $0 > 0 }
+        flow.checkVersion(length: len, time: t, subEnds: subEnds, userEdits: userEdits, swap: { [weak self] req in
+            guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
+            self.flowAdvance(req)
+        }, noOther: { [weak self] in self?.showVersionNotice() })
         flow.checkNotice(length: len) { [weak self] in
             guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
             self.noticeShown = true
@@ -3553,6 +3590,22 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         flowAdvance(req)
     }
 
+    /** a fonte parece ser outra versão e não há outra para onde passar: mensagem curta e discreta com o botão "Outra fonte"; nunca bloqueia a reprodução */
+    private func showVersionNotice() {
+        guard !finished, !advancing else { return }
+        log("fonte de outra versão: sem outra fonte compatível; aviso na tela")
+        notice(SourceVersion.message, seconds: 10)
+        otherSourceBtn.isHidden = false
+        otherSourceUntil = Date().addingTimeInterval(10)
+    }
+
+    @objc private func otherSourceTapped() {
+        otherSourceBtn.isHidden = true
+        guard !advancing, !metaId.isEmpty else { return }
+        log("fonte de outra versão: a pessoa pediu outra fonte; abre a janela de fontes")
+        flowAdvance(.picker(id: metaId))
+    }
+
     /** a recuperação desistiu: tenta a próxima fonte da mesma qualidade na mesma posição; sem ela, a mensagem de sempre */
     private func flowGiveUp(posMs: Int64, orElse: @escaping () -> Void) {
         guard !advancing, !switchingSource, flow.switches < PlayerFlow.maxSwitches, !flow.x.bases.isEmpty else { orElse(); return }
@@ -3574,6 +3627,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         case .next(let id, _, _, _, let src): log("próximo episódio: tocando \(id) (\(src.addon) | \(src.filename))")
         case .picker(let id): log("próximo episódio: sem fonte igual; abre a janela de fontes de \(id)")
         case .swap(let src, let pos, let n, _, _): log("fonte de reserva: trocando para \(src.addon) | \(src.filename) em \(pos) ms (troca \(n) de \(PlayerFlow.maxSwitches))")
+        case .versionSwap(let src, let pos, _, let vn, _, _): log("fonte de outra versão: trocando para \(src.addon) | \(src.filename) em \(pos) ms (troca de versão \(vn) de \(PlayerFlow.maxVerSwitches))")
         }
         let cb = onAdvance
         onFinish = nil

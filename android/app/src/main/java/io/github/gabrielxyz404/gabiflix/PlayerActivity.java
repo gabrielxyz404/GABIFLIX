@@ -1647,6 +1647,38 @@ public class PlayerActivity extends Activity {
     long flowLastCueEnd() { SubtitleSync.Cand c = ovCand; return c != null && c.lastMs > 0 ? c.lastMs + subDelayMs : 0; }
     boolean flowUserPaused() { return pausedByUser || lifecyclePaused; }
     void flowNotice(String s) { noticeQuiet(s, 2000); }
+    int flowUserEdits() { return userEdits; }
+
+    /** o fim da última fala de cada legenda baixada (ms) e o fps declarado (0 = desconhecido: o Cand não o guarda); só as que já têm falas lidas. Cópia: qualquer thread */
+    long[][] flowSubEnds() {
+        ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached);
+        long[] e = new long[l.size()], f = new long[l.size()];
+        int n = 0;
+        for (SubtitleSync.Cand c : l) if (c != null && c.lastMs > 0) e[n++] = c.lastMs;
+        return new long[][]{java.util.Arrays.copyOf(e, n), java.util.Arrays.copyOf(f, n)};
+    }
+
+    private long versionPromptUntil;
+
+    /** a fonte é outra versão e não há outra para onde passar: mensagem curta e discreta; na TV, OK abre a janela de fontes (o toque no aviso, no telemóvel); nunca bloqueia a reprodução */
+    void flowVersionNotice() {
+        glog("fonte de outra versão: sem outra fonte compatível; aviso na tela");
+        versionPromptUntil = SystemClock.uptimeMillis() + 10_000;
+        noticeQuiet(PlayerFlow.versionMessage(tv), 10_000);
+        if (noticeLabel != null) noticeLabel.setOnClickListener(v -> { if (SystemClock.uptimeMillis() < versionPromptUntil) openSamePicker(); });
+    }
+
+
+    /** "Outra fonte": fecha o player e o site abre a janela de fontes deste mesmo vídeo (o mesmo caminho do próximo episódio sem fonte igual) */
+    void openSamePicker() {
+        if (metaId == null || ended) return;
+        long len = 0;
+        try { len = player.getLength(); } catch (Throwable ignored) {}
+        ended = true;
+        getSharedPreferences(PICK_PREFS, MODE_PRIVATE).edit().putString("videoId", metaId).putString("type", metaType == null ? "movie" : metaType).apply();
+        glog("fonte de outra versão: a pessoa pediu outra fonte; o player fecha e abre a janela de fontes");
+        finish();
+    }
 
     private MediaPlayer.Chapter[] flowChapters;
     private long flowChaptersAt = -1;
@@ -1735,6 +1767,16 @@ public class PlayerActivity extends Activity {
         Intent in = copyIntent();
         in.putExtra(EXTRA_URL, p.url).putExtra(EXTRA_START, Math.max(0, posMs)).putExtra(PlayerFlow.X_SWITCHES, switches).putExtra(PlayerFlow.X_TRIED, tried)
           .putExtra(PlayerFlow.X_NOTICE, "Fonte trocada ✓");
+        putSrc(in, p);
+        handOff(in, "A trocar de fonte…");
+    }
+
+    /** fonte de outra versão: a mesma ideia de openSwitch, com a posição já mapeada e a contagem das trocas por versão (nunca mais de MAX_VER_SWITCHES por título) */
+    void openVersionSwitch(EpisodeFlow.Src p, long posMs, int switches, int verSwitches, String tried) {
+        glog("fonte de outra versão: trocando para " + p.addon + " | " + p.filename + " em " + posMs + " ms (troca de versão " + verSwitches + " de " + PlayerFlow.MAX_VER_SWITCHES + ")");
+        Intent in = copyIntent();
+        in.putExtra(EXTRA_URL, p.url).putExtra(EXTRA_START, Math.max(0, posMs)).putExtra(PlayerFlow.X_SWITCHES, switches).putExtra(PlayerFlow.X_VERSW, verSwitches)
+          .putExtra(PlayerFlow.X_TRIED, tried).putExtra(PlayerFlow.X_NOTICE, "Outra versão do filme: fonte trocada");
         putSrc(in, p);
         handOff(in, "A trocar de fonte…");
     }
@@ -2154,6 +2196,10 @@ public class PlayerActivity extends Activity {
         if (flow != null && flow.cardShown()) {
             if (k == android.view.KeyEvent.KEYCODE_BACK && down && e.getRepeatCount() == 0) panelBackEat = true;   // o "soltar" do Voltar não pode sair do player
             if (flow.onKey(k, down, e.getRepeatCount())) return true;
+        }
+        if (versionPromptUntil > 0 && SystemClock.uptimeMillis() < versionPromptUntil && (k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER) && tv) {
+            if (down && e.getRepeatCount() == 0) { versionPromptUntil = 0; openSamePicker(); }
+            return true;
         }
         if (loading) { // carregando: nenhuma tecla traz os controles; só o Voltar (que sai)
             if (k == android.view.KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
@@ -2859,6 +2905,7 @@ public class PlayerActivity extends Activity {
             } catch (Throwable e) { return -1; }
         }
         @Override public void status(String text, int tone) {
+            if (flow != null) flow.onAudioStatus(text);   // fonte de outra versão: a recusa "não casa" arma a regra, a confirmação desliga-a
             audioStatus = text;
             audioTone = tone;
             ui.post(() -> {
@@ -3397,6 +3444,7 @@ public class PlayerActivity extends Activity {
             concludeAutoSync("descartado", "o usuário mexeu no atraso à mão durante a análise", res, "Ajuste manual feito: não alterei.", null);
             return;
         }
+        if (flow != null) flow.onButtonResult(res.status == AutoSync.FIXED || res.status == AutoSync.OK, res.userMsg);
         if (res.status == AutoSync.FIXED) {
             boolean scaled = res.fromAudio && Math.abs(res.scale - 1.0) > 1e-9;
             int dBefore = subDelayMs;

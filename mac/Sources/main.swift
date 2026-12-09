@@ -456,6 +456,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             window.makeKeyAndOrderFront(nil)
             let q = (try? String(data: JSONSerialization.data(withJSONObject: [nid]), encoding: .utf8)) ?? "[\"\"]"
             web.evaluateJavaScript("(function(){var i=\(q)[0];function go(n){if(window.gfOpenEpisodeSources){window.gfOpenEpisodeSources(i);}else if(n<20){setTimeout(function(){go(n+1)},400);}}go(0);})()", completionHandler: nil)
+        case .versionSwap(let src, let pos, let switches, let vSw, let tIds, let tUrls):
+            x.src = src
+            x.title = p.flowTitle
+            x.switches = switches
+            x.verSwitches = vSw
+            x.triedIds = tIds
+            x.triedUrls = tUrls
+            x.notice = "Outra versão do filme: fonte trocada"
+            guard let u = URL(string: src.url) else { return }
+            openPlayer(url: u, subs: subs, type: type, id: oldId, start: pos, title: x.title, extra: x)
         case .swap(let src, let pos, let switches, let tIds, let tUrls):
             x.src = src
             x.title = p.flowTitle

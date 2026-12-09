@@ -70,6 +70,7 @@ final class SourcePicker {
     SourcePicker(Activity a, String title, OnPick onPick) {
         this.a = a;
         this.onPick = onPick;
+        SourceItem.setTitle(title);   // desempate por "outra versão"
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         S = Math.max(0.3f, Math.min(dm.widthPixels / 1920f, dm.heightPixels / 1080f));
         d = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);

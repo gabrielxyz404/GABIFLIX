@@ -65,9 +65,13 @@ enum AnalysisReport {
         return "Mac | macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion) | \(arch)"
     }
 
+    /** quem quiser saber o veredito de cada análise (fonte de outra versão): (origem, resultado, motivo, corpo do motor). Chamado na thread de quem envia; o ouvinte passa para a principal */
+    static var onVerdict: ((String, String, String, String) -> Void)?
+
     /** monta e envia (numa fila de fundo); nunca bloqueia nem falha para quem chama */
     static func send(origin: String, result: String, reason: String, scale: Double, offsetMs: Double, z: Double, subSource: String, fpsHint: String,
                      url: URL, durationMs: Int, attempt: Int, engineBody: String) {
+        onVerdict?(origin, result, reason, engineBody)
         var b = "FramePlay \(appVersion()) | ANALISE | processo main\n"
         b += "Aparelho: \(osLine())\n"
         b += "origem=\(origin) tentativa=\(attempt)\n"

@@ -8,6 +8,8 @@ struct FlowExtras {
     var metaBase = ""
     var title = ""
     var switches = 0
+    /// trocas por "fonte de outra versão" já feitas neste título (no máximo PlayerFlow.maxVerSwitches)
+    var verSwitches = 0
     var triedIds: [String] = []
     var triedUrls: [String] = []
     var notice = ""
@@ -50,6 +52,8 @@ enum FlowRequest {
     case next(id: String, label: String, season: Int, episode: Int, src: EpisodeFlow.Src)
     case picker(id: String)
     case swap(src: EpisodeFlow.Src, posMs: Int64, switches: Int, triedIds: [String], triedUrls: [String])
+    /// fonte de outra versão: como swap, com a posição já mapeada e a contagem das trocas por versão
+    case versionSwap(src: EpisodeFlow.Src, posMs: Int64, switches: Int, verSwitches: Int, triedIds: [String], triedUrls: [String])
 }
 
 /// Pedidos aos addons (sempre fora da thread principal): as fontes de um vídeo e a ficha da série.
@@ -195,7 +199,7 @@ final class NextUpCard: NSView {
 
 /// O estado do próximo episódio e da fonte de reserva de UM vídeo (a parte sem janela). A janela chama tick()/onEnded()/giveUp()/refreshedUrl().
 final class PlayerFlow {
-    static let maxSwitches = 3, maxRefresh = 3
+    static let maxSwitches = 3, maxRefresh = 3, maxVerSwitches = 2
 
     struct Next { let id: String; let label: String; let season: Int; let episode: Int; let src: EpisodeFlow.Src? }
 
@@ -210,6 +214,7 @@ final class PlayerFlow {
     private var triedIds: Set<String>, triedUrls: Set<String>
     private var refreshes = 0
     private(set) var switches: Int
+    private(set) var verSwitches: Int
     private var creditsCache: EpisodeFlow.CreditsAt?
     private var creditsLen: Int64 = -1
     private var creditsAt = Date.distantPast
@@ -225,6 +230,7 @@ final class PlayerFlow {
         cur = extras.src
         cur.url = url
         switches = extras.switches
+        verSwitches = extras.verSwitches
         triedIds = Set(extras.triedIds)
         triedUrls = Set(extras.triedUrls)
         triedIds.insert(EpisodeFlow.identity(cur))
@@ -343,6 +349,80 @@ final class PlayerFlow {
                                  triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
             }
         }
+    }
+
+    // ---------- fonte de outra versão (SourceVersion) ----------
+    private var subOk = false, audioRefused = false, verChecked = false, verPending = false
+
+    /// o veredito do motor de áudio (AnalysisReport.onVerdict; thread principal): recusa "não casa" arma a regra, confirmação desliga-a para sempre
+    func onAudioVerdict(accepted: Bool, refused: Bool) {
+        if accepted { subOk = true } else if refused { audioRefused = true }
+    }
+
+    /// só corre depois de o áudio ter recusado a legenda (nada de pedidos extra no arranque): conta local primeiro (duração do leitor x fim das legendas); só se nenhuma legenda a
+    /// explica pede o runtime do catálogo, uma vez, em fundo. Séries, legenda que acertou ou mexida à mão: nunca. Thread principal. noOther: nada a fazer / sem outra fonte (mostra o aviso)
+    func checkVersion(length: Int64, time: Int64, subEnds: [Int64], userEdits: Int, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
+        if !audioRefused || verChecked || verPending || isSeries || subOk || userEdits > 0 || length <= 0 { return }
+        verChecked = true
+        let fps = [Int](repeating: 0, count: subEnds.count)
+        if !SourceVersion.worthAsking(length, subEnds, fps, series: false, subOk: false) {
+            log?("fonte de outra versão: a duração (\(length / 1000) s) é explicada pelas legendas: nada a fazer")
+            return
+        }
+        verPending = true
+        DispatchQueue.global(qos: .utility).async { [self] in
+            let exp = Int64(SourceResolver.runtimeMs(metaBase: x.metaBase, type: "movie", id: videoId))
+            let other = SourceVersion.otherVersion(length, exp, subEnds, fps, series: false, subOk: false)
+            DispatchQueue.main.async {
+                self.verPending = false
+                if self.subOk { return }
+                self.log?("fonte de outra versão: ficheiro \(length / 1000) s, catálogo \(exp / 1000) s, legendas \(subEnds.count) -> " + (other ? "OUTRA VERSÃO" : "compatível"))
+                if !other { return }
+                if self.x.bases.isEmpty || self.verSwitches >= PlayerFlow.maxVerSwitches || self.switches >= PlayerFlow.maxSwitches { noOther(); return }
+                self.swapVersion(length: length, exp: exp, time: time, swap: swap, noOther: noOther)
+            }
+        }
+    }
+
+    private func swapVersion(length: Int64, exp: Int64, time: Int64, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
+        DispatchQueue.global(qos: .utility).async { [self] in
+            let found = SourceResolver.streams(bases: x.bases, type: "movie", videoId: videoId)
+            let ranked = SourceVersion.rankedAlternatives(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls, catalogTitle: x.title)
+            let pick = probeAndPick(ranked, exp)
+            log?("fonte de outra versão: \(found.count) fontes, \(ranked.count) do mesmo nível, escolhida=\(pick.map { $0.addon + " | " + $0.filename } ?? "nenhuma")")
+            DispatchQueue.main.async {
+                guard let p = pick else { noOther(); return }
+                swap(.versionSwap(src: p, posMs: SourceVersion.mapPosition(time, length, exp), switches: self.switches + 1, verSwitches: self.verSwitches + 1,
+                                  triedIds: Array(self.triedIds) + [EpisodeFlow.identity(p)], triedUrls: Array(self.triedUrls) + [p.url]))
+            }
+        }
+    }
+
+    /// as 4 primeiras da ordem, sondadas em paralelo pelo cabeçalho (até ~144 KiB cada, 4 s no total): a primeira cuja duração bate com o catálogo ganha; as de duração desconhecida só
+    /// valem se nenhuma bateu. Bloqueia: fora da thread principal
+    private func probeAndPick(_ ranked: [EpisodeFlow.Src], _ exp: Int64) -> EpisodeFlow.Src? {
+        let top = Array(ranked.prefix(4))
+        if top.isEmpty { return nil }
+        let box = AudioBox<[Int64]>([Int64](repeating: 0, count: top.count))
+        let group = DispatchGroup()
+        for (i, c) in top.enumerated() {
+            group.enter()
+            DispatchQueue.global(qos: .utility).async {
+                let d = SourceProbe.duration(key: EpisodeFlow.identity(c), url: c.url, total: 3.5)
+                var v = box.value; v[i] = d; box.value = v
+                group.leave()
+            }
+        }
+        _ = group.wait(timeout: .now() + 4)
+        let dur = box.value
+        var unknown: EpisodeFlow.Src? = nil
+        for (i, c) in top.enumerated() {
+            let fit = SourceVersion.fitExpected(dur[i], exp)
+            log?("sonda: fonte \(i + 1) duração=\(dur[i] / 1000) s (" + (fit > 0 ? "bate" : fit < 0 ? "outra versão" : "desconhecida") + ")")
+            if fit > 0 { return c }
+            if fit == 0 && unknown == nil { unknown = c }
+        }
+        return unknown
     }
 
     /// vale a pena pedir o link de novo ao addon antes de refazer a ligação?

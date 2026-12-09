@@ -33,6 +33,7 @@
         var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', 'Fechar'); close.setAttribute('data-fp', 'fs-close');
         close.appendChild(FP.svg(FP.ICON.close, 22, false, '2.4')); close.addEventListener('click', function () { o.onClose(); });
         head.appendChild(close);
+        F.setTitle(o.title);   // desempate por "outra versão" (marca no nome que o título não traz)
         var h1 = el('h1', 'fp-fs-title'); h1.appendChild(el('span', 'fp-fs-name', o.title || 'Fontes'));
         if (o.sub) h1.appendChild(el('span', 'fp-fs-sub', o.sub));
         head.appendChild(h1);

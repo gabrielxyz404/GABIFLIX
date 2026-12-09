@@ -32,9 +32,11 @@ import java.util.TimeZone;
  */
 final class PlayerFlow {
     static final String X_BASES = "gfBases", X_SRC_ADDON = "gfSrcAddon", X_SRC_NAME = "gfSrcName", X_SRC_TITLE = "gfSrcTitle", X_SRC_FILE = "gfSrcFile",
-            X_SRC_SIZE = "gfSrcSize", X_META_BASE = "gfMetaBase", X_SWITCHES = "gfSwitches", X_TRIED = "gfTried", X_NOTICE = "gfNotice";
+            X_SRC_SIZE = "gfSrcSize", X_META_BASE = "gfMetaBase", X_SWITCHES = "gfSwitches", X_TRIED = "gfTried", X_NOTICE = "gfNotice", X_VERSW = "gfVerSw";
     /** trocas de fonte seguidas permitidas por episódio, e renovações de link por sessão (nunca em ciclo) */
     static final int MAX_SWITCHES = 3, MAX_REFRESH = 3;
+    /** trocas por "fonte de outra versão" por título (dentro das MAX_SWITCHES; nunca em ciclo: as fontes já tentadas viajam em gfTried) */
+    static final int MAX_VER_SWITCHES = 2;
 
     /** o próximo episódio já resolvido: src == null = nenhuma fonte "igual" achada, abre-se a janela normal de fontes */
     static final class Next {
@@ -50,7 +52,7 @@ final class PlayerFlow {
     private final boolean series;
     private final EpisodeFlow.Src cur;
     private final Set<String> triedIds = new HashSet<>(), triedUrls = new HashSet<>();
-    private int switches, refreshes;
+    private int switches, refreshes, verSwitches;
     private final NextUpCard card;
     private final EpisodeFlow.Gate gate = new EpisodeFlow.Gate();
     private long minLenMs = 4 * 60_000L;
@@ -60,6 +62,7 @@ final class PlayerFlow {
     private long creditsLen = -1, creditsAt = 0;
     private long remainingMs;
     private long lastCountTick;
+    private String catalogTitle = "";
 
     PlayerFlow(PlayerActivity a, FrameLayout root, boolean tv, String type, String videoId) {
         this.a = a;
@@ -80,6 +83,8 @@ final class PlayerFlow {
         if (cur.filename.isEmpty()) { try { String f = SubtitleSync.fileNameOf(cur.url, null); if (f != null) cur.filename = f; } catch (Throwable ignored) {} }
         if (cur.size <= 0) cur.size = EpisodeFlow.sizeFromText(cur.title);
         switches = in.getIntExtra(X_SWITCHES, 0);
+        verSwitches = in.getIntExtra(X_VERSW, 0);
+        catalogTitle = nz(in.getStringExtra(PlayerActivity.EXTRA_TITLE));
         try {
             JSONArray t = new JSONArray(nz(in.getStringExtra(X_TRIED)).isEmpty() ? "[]" : in.getStringExtra(X_TRIED));
             for (int i = 0; i < t.length(); i++) { String s = t.optString(i); if (s.startsWith("http")) triedUrls.add(s); else triedIds.add(s); }
@@ -210,9 +215,113 @@ final class PlayerFlow {
         t.start();
     }
 
+    // ---------- fonte de outra versão (SourceVersion) ----------
+    private boolean subOk, audioRefused, verChecked, verPending;
+
+    /** a frase do aviso (na TV diz como pedir outra fonte: o comando só tem OK) */
+    static String versionMessage(boolean tv) { return SourceVersion.MESSAGE + (tv ? " (OK)" : " (toca aqui)"); }
+
+    /** o texto de estado do motor de áudio (thread da tela): recusa "não casa" arma a regra; confirmação (ou ajuste do utilizador) desliga-a para sempre */
+    void onAudioStatus(String text) {
+        if (destroyed) return;
+        if (SourceVersion.audioAcceptedText(text)) { subOk = true; return; }
+        if (SourceVersion.audioRefusedText(text)) audioRefused = true;
+    }
+
+    /** o botão Sincronizar acabou: certa/acertada desliga a regra; recusada arma-a */
+    void onButtonResult(boolean accepted, String userMsg) {
+        if (accepted) subOk = true; else onAudioStatus(userMsg);
+    }
+
+    /**
+     * Sem pedidos extra no arranque: só corre depois de o áudio ter recusado a legenda. Primeiro uma conta local (a duração do leitor contra o fim das legendas); só se nenhuma
+     * legenda a explica é que se pede o runtime do catálogo (uma vez, em fundo). Séries, legenda que acertou ou mexida à mão: nunca.
+     */
+    private void checkVersion(final long lenMs, final long posMs) {
+        if (verChecked || verPending || series || subOk || a.flowUserEdits() > 0) return;
+        verChecked = true;
+        final long[][] ends = a.flowSubEnds();
+        final long[] e = ends[0];
+        final int[] f = new int[e.length];
+        for (int i = 0; i < f.length; i++) f[i] = (int) ends[1][i];
+        if (!SourceVersion.worthAsking(lenMs, e, f, series, false)) { a.glog("fonte de outra versão: a duração (" + lenMs / 1000 + " s) é explicada pelas legendas: nada a fazer"); return; }
+        verPending = true;
+        Thread t = new Thread(() -> {
+            long exp = SourceResolver.runtimeMs(metaBase, "movie", videoId, 8000);
+            final boolean other = SourceVersion.otherVersion(lenMs, exp, e, f, false, false);
+            final long fexp = exp;
+            ui.post(() -> {
+                verPending = false;
+                if (destroyed || switching || subOk || a.flowUserEdits() > 0) return;
+                a.glog("fonte de outra versão: ficheiro " + lenMs / 1000 + " s, catálogo " + fexp / 1000 + " s, legendas " + e.length + " -> " + (other ? "OUTRA VERSÃO" : "compatível"));
+                if (!other) return;
+                swapVersion(lenMs, fexp, posMs);
+            });
+        }, "gf-versao");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    /** a fonte é outra versão: passa a outra (verificada pelo cabeçalho, no máximo 1-2 trocas por título); sem outra, a mensagem discreta */
+    private void swapVersion(final long lenMs, final long expMs, final long posMs) {
+        if (bases.isEmpty() || verSwitches >= MAX_VER_SWITCHES || switches >= MAX_SWITCHES) { a.flowVersionNotice(); return; }
+        switching = true;
+        Thread t = new Thread(() -> {
+            EpisodeFlow.Src pick = null;
+            try {
+                List<EpisodeFlow.Src> found = SourceResolver.streams(bases, "movie", videoId, 10000);
+                java.util.List<EpisodeFlow.Src> ranked = SourceSwap.ranked(cur, found, triedIds, triedUrls, catalogTitle);
+                pick = probeAndPick(ranked, expMs);
+                a.glog("fonte de outra versão: " + found.size() + " fontes, " + ranked.size() + " do mesmo nível, escolhida=" + (pick == null ? "nenhuma" : pick.addon + " | " + pick.filename));
+            } catch (Throwable e) { a.glog("fonte de outra versão: falhou: " + e); }
+            final EpisodeFlow.Src p = pick;
+            ui.post(() -> {
+                if (destroyed) return;
+                if (p == null) { switching = false; a.flowVersionNotice(); return; }
+                JSONArray tried = new JSONArray();
+                for (String s : triedIds) tried.put(s);
+                for (String s : triedUrls) tried.put(s);
+                tried.put(EpisodeFlow.identity(p)); tried.put(p.url);
+                a.openVersionSwitch(p, SourceVersion.mapPosition(posMs, lenMs, expMs), switches + 1, verSwitches + 1, tried.toString());
+            });
+        }, "gf-versao-troca");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /**
+     * As 4 primeiras da ordem, sondadas em paralelo pelo cabeçalho (até ~144 KiB cada, 3,5 s no total, cache por fonte): a primeira cuja duração bate com o catálogo ganha;
+     * as de duração desconhecida só valem se nenhuma bateu (a nova fonte é avaliada pela mesma regra ao abrir). Bloqueia: chamar fora da thread da tela.
+     */
+    private EpisodeFlow.Src probeAndPick(List<EpisodeFlow.Src> ranked, final long expMs) {
+        int n = Math.min(4, ranked.size());
+        if (n == 0) return null;
+        final long[] dur = new long[n];
+        Thread[] th = new Thread[n];
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            final EpisodeFlow.Src c = ranked.get(i);
+            th[i] = new Thread(() -> dur[k] = SourceProbe.duration(EpisodeFlow.identity(c), c.url, 3500), "gf-sonda");
+            th[i].setDaemon(true);
+            th[i].start();
+        }
+        long end = SystemClock.uptimeMillis() + 4000;
+        for (Thread x : th) { try { x.join(Math.max(1, end - SystemClock.uptimeMillis())); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; } }
+        EpisodeFlow.Src unknown = null;
+        for (int i = 0; i < n; i++) {
+            int fit = SourceVersion.fitExpected(dur[i], expMs);
+            a.glog("sonda: fonte " + (i + 1) + " duração=" + dur[i] / 1000 + " s (" + (fit > 0 ? "bate" : fit < 0 ? "outra versão" : "desconhecida") + ")");
+            if (fit > 0) return ranked.get(i);
+            if (fit == 0 && unknown == null) unknown = ranked.get(i);
+        }
+        return unknown;
+    }
+
     /** a cada ~0,5 s (thread da tela) */
     void tick(long timeMs, long lenMs, boolean paused) {
         if (!destroyed && !switching && lenMs > 0) checkNotice(lenMs);
+        if (!destroyed && !switching && lenMs > 0 && audioRefused) checkVersion(lenMs, timeMs);
         if (!series || destroyed || switching || lenMs <= 0) return;
         if (!resolved && !resolving && timeMs >= lenMs / 2 && lenMs >= minLenMs) resolveNext();
         if (!resolved || next == null) return;
