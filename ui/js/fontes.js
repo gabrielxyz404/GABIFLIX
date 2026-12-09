@@ -46,7 +46,7 @@
         name = name.replace(UPACC, '\u00b7'); title = title.replace(UPACC, '\u00b7');
         var all = name + '\n' + title;
         var it = { st: st, addon: txt(st && st.addon && st.addon.name).trim(), service: '', cached: false, quality: '', qRank: 0, sizeGb: 0, pt: false,
-            hdrFmt: '', audio: '', subsPt: false, type: '', upscaled: false, not4k: false, measuredH: 0, key: '', gRank: 0, qEff: 0 };
+            hdrFmt: '', audio: '', subsPt: false, type: '', upscaled: false, not4k: false, measuredH: 0, key: '', gRank: 0, qEff: 0, verText: rawName + ' ' + rawTitle };
         // serviço de debrid e se já está pronto
         var flag = null, m;
         if ((m = SVC_BRACKET.exec(all))) { it.service = m[1].toUpperCase(); flag = m[2]; }
@@ -177,7 +177,25 @@
         return it.sizeGb < min ? 1 : 0;
     }
     function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
-    /** positivo se a é melhor que b: pronta na hora, qualidade, tamanho razoável, HDR, áudio, e por fim a mais pequena */
+    // "outra versão": o nome da fonte traz uma marca de recorte (Director's Cut, Extended, "Rocky vs Drago"...) que o título do catálogo não traz. Só desempata (depois de
+    // qualidade, tamanho, HDR e áudio), nunca muda a preferência de qualidade. Mesmas marcas de SourceVersion.java/.swift (vetores em tools/versao-fonte).
+    var VER_MARK = /(?:^|[^a-z0-9])(director'?s?[ ._-]?cut|extended|unrated|uncut|final[ ._-]?cut|redux|ultimate[ ._-]?(?:cut|edition)|special[ ._-]?edition|vs\.?|versus|remaster(?:ed)?|imax)(?![a-z0-9])/g;
+    var ctxTitle = '';
+    function normV(x) { return String(x || '').toLowerCase().replace(/\u2019/g, "'").replace(/_/g, ' '); }
+    /** a marca de outra versão do texto da fonte que o título não traz ('' = nenhuma) */
+    function versionMark(text, title) {
+        var s = normV(text), t = normV(title), m;
+        VER_MARK.lastIndex = 0;
+        while ((m = VER_MARK.exec(s))) {
+            var g = m[1] === 'vs.' ? 'vs' : m[1];
+            if (t.indexOf(g.replace(/\./g, ' ').trim()) < 0) return g;
+        }
+        return '';
+    }
+    /** o título do catálogo da janela de fontes aberta (vazio = sem desempate por versão) */
+    function setTitle(t) { ctxTitle = String(t || ''); }
+    function otherVer(it) { return !!ctxTitle && !!it.verText && versionMark(it.verText, ctxTitle) !== ''; }
+    /** positivo se a é melhor que b: pronta na hora, qualidade, tamanho razoável, HDR, áudio, sem marca de outra versão, e por fim a mais pequena */
     function compareBest(a, b) {
         if (a.cached !== b.cached) return a.cached ? 1 : -1;
         if (a.qEff !== b.qEff) return cmp(a.qEff, b.qEff);
@@ -185,6 +203,8 @@
         if (ta !== tb) return cmp(tb, ta);
         if (hdrRank(a) !== hdrRank(b)) return cmp(hdrRank(a), hdrRank(b));
         if (audioRank(a) !== audioRank(b)) return cmp(audioRank(a), audioRank(b));
+        var oa = otherVer(a), ob = otherVer(b);
+        if (oa !== ob) return oa ? -1 : 1;
         var sa = a.sizeGb > 0 ? a.sizeGb : 1e6, sb = b.sizeGb > 0 ? b.sizeGb : 1e6;
         return cmp(sb, sa);
     }
@@ -208,5 +228,5 @@
     function usable(st) { return !!st && (/^https?:\/\//i.test(st.url || '') || !!st.externalUrl); }
 
     FP.fontes = { applyTier: applyTier, parse: parse, serviceName: serviceName, stateLabel: stateLabel, kindLine: kindLine, metaLine: metaLine, sizeLabel: sizeLabel, groupOf: groupOf, groupRank: groupRank,
-        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, best: best, groups: groups, usable: usable };
+        hdrRank: hdrRank, audioRank: audioRank, sizeTier: sizeTier, compareBest: compareBest, setTitle: setTitle, versionMark: versionMark, best: best, groups: groups, usable: usable };
 })(window);

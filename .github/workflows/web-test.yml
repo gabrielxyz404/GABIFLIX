@@ -25,7 +25,7 @@ jobs:
       - name: Versões dos ficheiros no índice em dia
         run: python3 tools/ui-versao.py --check
       - name: Fontes (agrupar, ordenar) e 4K real
-        run: node --test tools/fontes-fixtures/fontes.test.js tools/fontes-fixtures/res4k.test.js
+        run: node --test tools/fontes-fixtures/fontes.test.js tools/fontes-fixtures/res4k.test.js tools/versao-fonte/fontes-versao.test.js
       - name: Continuar a ver (os mesmos casos que a JVM)
         run: node tools/continuar-netflix-test/continuar.test.js | tail -60
       - name: Mapa de géneros
