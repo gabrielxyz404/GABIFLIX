@@ -200,10 +200,11 @@ if quer(nome) and abrir(M1, nome, lib=LIB, service='netflix', sim=True):
     check(f'{nome}: "NETFLIX APRESENTA"', 'NETFLIX APRESENTA' in T)
     check(f'{nome}: título, ano, duração, géneros, IMDb e nota', all(x in ' '.join(T) for x in ('Runner', '2026', '1h 38min', 'Ação, Comédia, Suspense', 'IMDb', '6.6')), [t for t in T if '2026' in t])
     # (a linha de texto "Com A, B, C." foi trocada por círculos com a foto e o nome de cada um: continuam a ser só os 3 nomes que se veem)
-    check(f'{nome}: sinopse e elenco (3 nomes em círculos, sem o 4.o)', all(x in T for x in ('Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro')) and not any('Quarto Nome' in t for t in T) and any('transportador' in t for t in T))
+    # (o elenco já não vive na primeira página: está na segunda, "Elenco e semelhantes"; ver a cena "elenco")
+    check(f'{nome}: sinopse à vista e o elenco fora da primeira página', not any(x in T for x in ('Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro')) and any('transportador' in t for t in T))
     check(f'{nome}: etiquetas 4K, HDR e 5.1 vindas das fontes', all(x in T for x in ('4K', 'HDR', '5.1')), T)
     check(f'{nome}: botões Continuar, Mais Tarde, Trailer, Visto', all(x in ' '.join(T) for x in ('Mais Tarde', 'Trailer', 'Visto')))
-    check(f'{nome}: dica Semelhantes visível', 'Semelhantes' in T)
+    check(f'{nome}: dica "Elenco e semelhantes" visível', 'Elenco e semelhantes' in T)
     lg = logcat('-s', 'GFFICHA')
     check(f'{nome}: fila Semelhantes sem o próprio título, sem capa, ordenada por semelhança (todos os géneros primeiro)', 'semelhantes n=19 ids=tt1000104,tt1000103,tt1000106,tt1000107' in lg, lg[-200:])
     f, r = press('DPAD_RIGHT', nome, esperado=eq('Mais Tarde')); check(f'{nome}: direita -> Mais Tarde', eq('Mais Tarde')(f), txt(f))
@@ -375,8 +376,10 @@ if quer(nome) and abrir(M5, nome, service='cinemateca'):
 nome = 'sem-semelhantes'
 if quer(nome) and abrir(M6, nome):
     r = dump(); T = texts(r); shot(OUT, f'depois-{nome}-1-inicial')
-    check(f'{nome}: catálogo falhou: a dica e a fila não aparecem', 'Semelhantes' not in T, T[:10])
-    f, r = press('DPAD_DOWN', nome, espera=1.2); check(f'{nome}: baixo não faz nada', eq('Ver')(f), txt(f))
+    check(f'{nome}: catálogo falhou: a fila Semelhantes não aparece, mas a dica diz só "Elenco" (o elenco continua acessível)', 'Semelhantes' not in T and 'Elenco e semelhantes' not in T and 'Elenco' in T, T[:10])
+    f, r = press('DPAD_DOWN', nome, espera=1.5); T2 = texts(dump()); shot(OUT, f'depois-{nome}-2-so-elenco')
+    check(f'{nome}: baixo abre a segunda página só com o elenco (3 nomes, sem Semelhantes)', all(x in T2 for x in ('Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro')) and 'Semelhantes' not in T2 and 'Quarto Nome' not in T2, T2[:10])
+    f, r = press('DPAD_UP', nome, espera=1.5); check(f'{nome}: cima volta à primeira página (foco no Ver)', eq('Ver')(f), txt(f))
 
 # ---------------- Semelhantes depressa (sem esperar nem pelo catálogo mais lento) ----------------
 M8 = meta('tt1000008', 'movie', 'Filme Lento')
@@ -391,7 +394,7 @@ if quer(nome):
         a1 = (da[0] - me[0]) if ok_t else None
         check(f'{nome}: primeira vez (sem cache): os dados chegam até 1 s depois da ficha completa (antes: >= 0,7 s só de espera + pedidos em série; a fila montada, abaixo, é o critério apertado)', ok_t and a1 <= 1.0, f'dados-meta={a1}')
         check(f'{nome}: a fila fica montada até 1,2 s depois da ficha completa (antes: >= 1,2 s só de espera)', ok_t and (fi[0] - me[0]) <= 1.2, f'fila-meta={(fi[0] - me[0]) if ok_t else None}')
-        T = texts(dump()); check(f'{nome}: a dica "Semelhantes" está à vista ~2 s depois de abrir', 'Semelhantes' in T, T[:10])
+        T = texts(dump()); check(f'{nome}: a dica "Elenco e semelhantes" está à vista ~2 s depois de abrir', 'Elenco e semelhantes' in T, T[:10])
         RES['cenarios'][nome] = dict(dados_menos_meta=a1, fila_menos_meta=(fi[0] - me[0]) if ok_t else None)
         # segunda abertura (processo novo): a lista vem da cache em disco, antes de a ficha completa chegar
         if lancar(OUT, M2, depois=1.0, marca=True):
@@ -404,7 +407,7 @@ nome = 'semelhantes-refina'
 if quer(nome):
     apaga_caches('similar-v1.json')
     if abrir(M8, nome, depois=1.5):
-        T = texts(dump()); check(f'{nome}: a dica "Semelhantes" aparece sem esperar o catálogo lento (4 s)', 'Semelhantes' in T and 'semelhantes: refinada' not in logcat('-s', 'GFPERF'), T[:8])
+        T = texts(dump()); check(f'{nome}: a dica "Elenco e semelhantes" aparece sem esperar o catálogo lento (4 s)', 'Elenco e semelhantes' in T and 'semelhantes: refinada' not in logcat('-s', 'GFPERF'), T[:8])
         f, r = press('DPAD_DOWN', nome, espera=1.4); f, r = press('DPAD_RIGHT', nome)
         fa = foco_desc(); shot(OUT, f'depois-{nome}-1-provisoria')
         lg0 = logcat('-s', 'GFFICHA').count('semelhantes n=')
@@ -426,22 +429,23 @@ if quer(nome):
     apaga_caches('cast-photos-v1.json')
     n0 = len(mock_log())
     if abrir(M1, nome, depois=0.5):
+        key('DPAD_DOWN'); time.sleep(1.6)           # o elenco está na segunda página
         rA = dump(); TA = texts(rA); fA = focused(rA)
         NOMES = ('Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro')
         iA = rostos(rA, NOMES)
         shot(OUT, 'depois-elenco-1-iniciais')
         check(f'{nome}: os 3 nomes do elenco que se veem, cada um com o seu círculo, e nenhum 4.o', all(x in TA for x in NOMES) and all(iA.values()) and not any('Quarto Nome' in t for t in TA), (TA[:12], iA))
         check(f'{nome}: à chegada, círculos com as iniciais (a foto ainda não chegou)', all(i and 0 <= i['cores'] <= 4 for i in iA.values()), iA)
-        pA = pos(rA, list(NOMES) + ['Runner', 'Ver', 'Um transportador*'])
+        pA = pos(rA, list(NOMES))
         ok = espera_log(['elenco foto: Alan Ritchson', 'elenco foto: Owen Wilson', 'elenco sem foto: Rodrigo Santoro'], 40)
         time.sleep(1.2); rB = dump(); fB = focused(rB)
         iB = rostos(rB, NOMES)
         shot(OUT, 'depois-elenco-2-fotos')
         check(f'{nome}: as fotos de quem tem chegaram e quem não tem ficou sem pedido repetido', ok, logcat('-s', 'GFFICHA')[-300:])
         check(f'{nome}: com a foto, o círculo deixa de ser liso (Alan e Owen: retrato; Rodrigo, sem foto: iniciais)', iB['Alan Ritchson'] and iB['Alan Ritchson']['cores'] >= 6 and iB['Owen Wilson'] and iB['Owen Wilson']['cores'] >= 6 and iB['Rodrigo Santoro'] and 0 <= iB['Rodrigo Santoro']['cores'] <= 4, iB)
-        pB = pos(rB, list(NOMES) + ['Runner', 'Ver', 'Um transportador*'])
+        pB = pos(rB, list(NOMES))
         mud = {k: (pA[k], pB.get(k)) for k in pA if pB.get(k) != pA[k]}
-        check(f'{nome}: a foto entra sem deslocar nada (títulos, nomes, sinopse e botões nas mesmas caixas) nem o foco', len(pA) >= 5 and not mud and txt(fA) == txt(fB) and all(iA[k]['caixa'] == iB[k]['caixa'] for k in NOMES), (mud, txt(fA), txt(fB)))
+        check(f'{nome}: a foto entra sem deslocar nada (os nomes nas mesmas caixas) nem o foco', len(pA) >= 3 and not mud and txt(fA) == txt(fB) and all(iA[k]['caixa'] == iB[k]['caixa'] for k in NOMES), (mud, txt(fA), txt(fB)))
         W = pedidos_wiki(n0)
         check(f'{nome}: um só pedido em lote à Wikipédia com o elenco que se vê (3 nomes, nenhum do 4.o), com User-Agent FramePlay/', len(W) == 1 and sorted(W[0]) == sorted(['Alan Ritchson', 'Owen Wilson', 'Rodrigo Santoro']) and any(x.get('ua', '').startswith('FramePlay/') for x in mock_log()[n0:] if x.get('api') == 'wiki'), W)
         n1 = len(mock_log())
