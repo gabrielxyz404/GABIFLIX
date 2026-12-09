@@ -1,0 +1,79 @@
+         1796817009.181  1050  1672 W VerdictProvider: 	at libcore.io.Linux.android_getaddrinfo(Native Method)
+         1796817009.181  1050  1672 W VerdictProvider: 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:73)
+         1796817009.181  1050  1672 W VerdictProvider: 	at libcore.io.BlockGuardOs.android_getaddrinfo(BlockGuardOs.java:202)
+         1796817009.181  1050  1672 W VerdictProvider: 	at libcore.io.ForwardingOs.android_getaddrinfo(ForwardingOs.java:73)
+         1796817010.623  2997  3045 I GabiFlixPlayer: hash não calculado: início do arquivo: ConnectException Failed to connect to /10.0.2.2:8000; arquivo=film.mkv
+         1796817010.623  2997  3045 I GabiFlixPlayer: Vídeo não identificado (sem hash: início do arquivo: ConnectException Failed to co)
+         1796817010.623  2997  3045 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796817010.639  2997  2997 I GFPERF  : player +26 ms: libvlc vai ser criado
+         1796817010.681  2997  2997 I GFPERF  : player +68 ms: libvlc pronto
+         1796817010.682  2997  2997 E VLC     : [e4dc97d0/bb5] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796817010.703  2997  2997 I GabiFlixPlayer: ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796817010.704  2997  2997 I GabiFlixPlayer: ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+         1796817010.793  2997  3054 E VLC     : [eafe19e0/bee] libvlc stream: HTTP connection failure
+         1796817010.797  2997  3054 E VLC     : [eafe19e0/bee] libvlc stream: connection failed: Network is unreachable
+         1796817010.797  2997  3054 E VLC     : [eafe19e0/bee] libvlc stream: cannot connect to 10.0.2.2:8000
+         1796817010.797  2997  3054 E VLC     : [e4291720/bee] libvlc input: Your input can't be opened
+         1796817010.797  2997  3054 E VLC     : [e4291720/bee] libvlc input: VLC is unable to open the MRL 'http://10.0.2.2:8000/film.mkv'. Check the log for details.
+         1796817010.930  2997  3045 I GabiFlixPlayer: sem referência embutida: não consegui ler o começo do arquivo (ConnectException: Failed to connect to /10.0.2.2:8000)
+         1796817010.930  2997  3045 I GabiFlixPlayer: legendas PT válidas: 0 de 1; referências baixadas: 0
+         1796817010.930  2997  3045 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796817010.930  2997  3045 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796817010.930  2997  3045 I GabiFlixPlayer:   alinhadas: 0
+         1796817011.327  2997  2997 I GabiFlixPlayer: recuperação: erro do libVLC em 0 ms
+         1796817011.327  2997  2997 I GabiFlixPlayer: recuperação: refazendo a ligação na posição 0 ms: erro ao abrir
+         1796817011.353  2997  2997 I GabiFlixPlayer: recuperação: Media novo aberto (abertura de novo)
+         1796817011.360  2997  3059 E VLC     : [eafef320/bf3] libvlc stream: HTTP connection failure
+         1796817011.375  2997  3059 E VLC     : [eafef320/bf3] libvlc stream: connection failed: Network is unreachable
+         1796817011.376  2997  3059 E VLC     : [eafef320/bf3] libvlc stream: cannot connect to 10.0.2.2:8000
+         1796817011.377  2997  3059 E VLC     : [e428bc30/bf3] libvlc input: Your input can't be opened
+         1796817011.377  2997  3059 E VLC     : [e428bc30/bf3] libvlc input: VLC is unable to open the MRL 'http://10.0.2.2:8000/film.mkv'. Check the log for details.
+         1796817014.529  1990  2006 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796817014.529  1990  2006 E libc    : Access denied finding property "service.adb.tls.port"
+         1796817014.840  1990  2931 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796817014.840  1990  2931 E libc    : Access denied finding property "service.adb.tls.port"
+         1796817016.831  2354  2460 E libc    : Access denied finding property "ro.odm.cast.ssid_suffix"
+         1796817051.342  2997  2997 I GabiFlixPlayer: recuperação: refazendo a ligação na posição 0 ms: sem tocar há 40 s
+         1796817051.349  2997  2997 I GabiFlixPlayer: recuperação: Media novo aberto (abertura de novo)
+         1796817051.534  2997  2997 I GabiFlixPlayer: cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+         1796817051.549  2997  3513 E VLC     : [e4dc8830/db9] libvlc audio output: too low audio sample frequency (0)
+         1796817051.549  2997  3513 E VLC     : [eaf45c20/db9] libvlc decoder: failed to create audio output
+         1796817051.562  2997  3520 E VLC     : [e4dc8830/dc0] libvlc audio output: module not functional
+         1796817051.562  2997  3520 E VLC     : [eaf45c20/dc0] libvlc decoder: failed to create audio output
+         1796817051.569  2997  3521 E VLC     : [eb2b7a20/dc1] libvlc window: request 1 not implemented
+         1796817051.584  2997  2997 I GabiFlixPlayer: cadência: filme 24 quadros/s (play, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+         1796817051.584  2997  2997 I GabiFlixPlayer: cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+         1796817051.798  2997  3521 E VLC     : [eb2b7a20/dc1] libvlc window: request 0 not implemented
+         1796817051.798  2997  3521 E VLC     : [eb2b7a20/dc1] libvlc window: request 0 not implemented
+         1796817051.799  2997  3521 E VLC     : [eb2b7a20/dc1] libvlc window: request 1 not implemented
+         1796817051.800  2997  2997 I GabiFlixPlayer: ciclo: evento Vout, saídas=1
+         1796817051.815  2997  2997 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796817051.815  2997  2997 I GabiFlixPlayer: AUDIOSYNC T0 primeiro_quadro
+         1796817051.826  2997  2997 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+         1796817052.270  2997  2997 I GabiFlixPlayer: vista: faixa 1920x1080 -> fica TextureView
+         1796817052.471  2997  3521 E VLC     : [eb2b7a20/dc1] libvlc window: request 1 not implemented
+         1796817052.694  2997  3521 E VLC     : [eb2b7a20/dc1] libvlc window: request 3 not implemented
+         1796817052.856  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=175MB java=8/512MB nativo=155MB livre=1061MB limiar=144MB poucaMemoria=false
+         1796817053.010  2997  2997 I GabiFlixPlayer: 4K real: imagem 1920x1080
+         1796817053.111  2997  2997 I GabiFlixPlayer: legenda PT embutida: não há
+         1796817067.255  1206  1814 E libc    : Access denied finding property "ro.vendor.opa.device_model_id"
+         1796817073.443  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=175MB java=7/512MB nativo=156MB livre=1034MB limiar=144MB poucaMemoria=false
+         1796817093.805  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=177MB java=8/512MB nativo=158MB livre=1057MB limiar=144MB poucaMemoria=false
+         1796817114.300  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=179MB java=8/512MB nativo=159MB livre=1066MB limiar=144MB poucaMemoria=false
+         1796817134.622  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=180MB java=9/512MB nativo=160MB livre=1055MB limiar=144MB poucaMemoria=false
+         1796817155.136  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=181MB java=10/512MB nativo=161MB livre=1091MB limiar=144MB poucaMemoria=false
+         1796817175.356  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=183MB java=10/512MB nativo=162MB livre=1098MB limiar=144MB poucaMemoria=false
+         1796817195.465  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=184MB java=11/512MB nativo=163MB livre=1079MB limiar=144MB poucaMemoria=false
+         1796817215.800  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=185MB java=12/512MB nativo=164MB livre=1072MB limiar=144MB poucaMemoria=false
+         1796817236.191  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=187MB java=12/512MB nativo=165MB livre=1088MB limiar=144MB poucaMemoria=false
+         1796817256.667  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=188MB java=13/512MB nativo=166MB livre=1084MB limiar=144MB poucaMemoria=false
+         1796817277.162  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=189MB java=14/512MB nativo=167MB livre=1078MB limiar=144MB poucaMemoria=false
+         1796817297.640  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=191MB java=14/512MB nativo=168MB livre=1077MB limiar=144MB poucaMemoria=false
+         1796817318.354  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=189MB java=8/512MB nativo=169MB livre=1084MB limiar=144MB poucaMemoria=false
+         1796817338.840  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=191MB java=8/512MB nativo=170MB livre=1082MB limiar=144MB poucaMemoria=false
+         1796817359.108  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=192MB java=9/512MB nativo=171MB livre=1080MB limiar=144MB poucaMemoria=false
+         1796817379.575  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=193MB java=10/512MB nativo=172MB livre=1077MB limiar=144MB poucaMemoria=false
+         1796817399.976  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=194MB java=10/512MB nativo=173MB livre=1074MB limiar=144MB poucaMemoria=false
+         1796817420.389  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=196MB java=11/512MB nativo=175MB livre=1072MB limiar=144MB poucaMemoria=false
+         1796817440.706  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=197MB java=12/512MB nativo=176MB livre=1077MB limiar=144MB poucaMemoria=false
+         1796817461.147  2997  2997 I GabiFlixPlayer: AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=true faixas=[] cand=false | pss=199MB java=12/512MB nativo=177MB livre=1078MB limiar=144MB poucaMemoria=false
