@@ -1,0 +1,38 @@
+OK   fps: duração do cabeçalho 4200 s lida em paralelo
+espera extra 0 ms
+OK   fps: espera extra no arranque 0 ms (<= 700)
+OK   fps: escala 25/23,976 aplicada antes de a legenda ser ligada
+OK   fps: a escala veio antes de a legenda ser ligada ao leitor (linha 22 < 23)
+         1796849145.113  3359  3359 I GabiFlixPlayer: AUDIOSYNC resultado: aceita z=9.8 janelas=3/3 escala=1.00000 deslocamento=-6678 ms | correção grande sem janela na 2.ª metade que decida: mantém-se (as portas já passaram) | vad=silero janelas=6 captura=66159 ms vad=70567 ms (cpu 28) solve=0 ms (cpu 0) cpu_thread=1383 ms total=79524 ms leitura_estimada=0 MB leitura_real=20 MB pss=113->116 MB java=12->24 MB
+OK   fps: o áudio aceita a legenda SEM escala (a escala do pré-arranque já estava certa; o resto é desvio fixo do material de teste)
+fps: correções do áudio depois do arranque: 1
+         1796849158.196  4556  4603 I GabiFlixPlayer:   #0 pré-arranque: fim 4012739->4184121ms (25000 fps declarados, escala 1.0427, duração do ficheiro 4200046ms)
+         1796849225.603  4556  4556 I GabiFlixPlayer: AUDIOSYNC resultado: aceita z=9.8 janelas=3/3 escala=1.00000 deslocamento=-6678 ms | correção grande sem janela na 2.ª metade que decida: mantém-se (as portas já passaram) | vad=silero janelas=6 captura=37239 ms vad=49938 ms (cpu 31) solve=0 ms (cpu 0) cpu_thread=1393 ms total=61190 ms leitura_estimada=0 MB leitura_real=18 MB pss=115->112 MB java=11->21 MB
+OK   fps24: escala de 25 fps aplicada antes de a legenda ser ligada
+OK   fps24: o áudio confirmou ou corrigiu (nunca recusou a legenda certa)
+FALHA fps24: o áudio recusou a legenda certa
+cap: pedidos de legendas ao servidor = 5
+OK   cap: 5 legendas distintas descarregadas (máximo 5)
+         1796849231.409  5201  5247 I GabiFlixPlayer: candidatas para baixar: 5 (do site: 1)
+OK   versao: o pré-arranque viu que a fonte é outra versão
+OK   versao: 1 troca
+OK   versao: a fonte nova foi provada pelo cabeçalho (1860 s)
+OK   versao: a troca veio antes de qualquer veredito do áudio
+         1796849241.892  5345  5345 I GabiFlixPlayer: pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+         1796849242.420  5345  5421 I GFCrash : 20:47:21.892 pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+OK   versao: continua no player
+         1796849315.441  5537  5537 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2006 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796849325.402  5537  5537 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: sem evidência de salto (janelas discordam;) | janelas=2 análise=9962 ms | KEEP (sem evidência de salto (janelas discordam;)) ncc=0.35 z=7.7 análise=549 ms | origem=meio
+meio: verificações a meio: 1
+OK   meio: UMA verificação a meio
+OK   meio: 1-2 janelas
+         1796849383.395  5786  5786 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2005 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796849392.989  5786  5786 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: desvio pequeno | janelas=2 análise=9595 ms | KEEP (desvio pequeno) ncc=0.84 z=8.1 análise=499 ms | origem=meio
+certa: verificações a meio: 1
+OK   certa: UMA verificação a meio
+OK   certa: 1-2 janelas
+FALHA meio: salto não visto (ou fora de ~4 s)
+meio: não aplicado por falta de prova forte (prudência)
+OK   certa: a legenda certa não foi mexida
+OK   certa: nenhuma correção
+FALHAS=2
