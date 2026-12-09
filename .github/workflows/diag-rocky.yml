@@ -37,6 +37,15 @@ jobs:
           wc -c "$OUT"/* | tail -1
       - name: Addon público de legendas (metadados e tempos, sem chaves)
         run: python3 -I tools/diag-rocky/legendas.py "$RUNNER_TEMP/diag" > /dev/null
+      - name: Cópia cifrada (a sessão de análise não chega ao armazenamento de artefactos; só quem tem a chave privada lê)
+        run: |
+          cd "$RUNNER_TEMP" && tar czf d.tgz diag
+          openssl rand -hex 32 > k.txt
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:k.txt -in d.tgz -out d.enc
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/tools/diag-rocky/pub.pem" -pkeyopt rsa_padding_mode:oaep -in k.txt -out k.enc
+          echo "CIFRA-K $(base64 -w0 k.enc)"
+          base64 -w 4000 d.enc | sed 's/^/CIFRA-D /'
+          rm -f k.txt d.tgz
       - uses: actions/upload-artifact@v4
         with:
           name: diag-rocky
