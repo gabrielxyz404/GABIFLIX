@@ -312,6 +312,9 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     /* página de baixo do Mac: Episódios, Elenco e Semelhantes sobre a imagem escurecida (a imagem fica fixa; este bloco sobe por cima dela e escurece-a) */
     .fp-dm-dim { position: absolute; inset: 0; background: rgba(11,11,15,.9); opacity: 0; will-change: opacity; }
     .fp-dm-lower { position: relative; background: linear-gradient(180deg, rgba(11,11,15,0) 0, rgba(11,11,15,.95) 170px); }
+    /* sem a barra de deslocação horizontal das filas (aparecia branca, de lado a lado, com rato ou com «mostrar sempre as barras»); continua a deslocar-se com o trackpad, o rato (shift + roda) e o teclado */
+    .fp-dm-lower .fp-dm-row, .fp-dm-lower .fp-dm-eps { scrollbar-width: none; }
+    .fp-dm-lower .fp-dm-row::-webkit-scrollbar, .fp-dm-lower .fp-dm-eps::-webkit-scrollbar { display: none; width: 0; height: 0; }
     .fp-dm-lower .fp-dm-rail { padding: 22px 0 22px; }
     .fp-dm-lower .fp-dm-rail:first-child { padding-top: 48px; }
     .fp-dm-lower .fp-dm-rail:last-child { padding-bottom: 64px; }
