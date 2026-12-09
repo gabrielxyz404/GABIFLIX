@@ -1,0 +1,34 @@
+OK   fps: duração do cabeçalho 4200 s lida em paralelo
+espera extra 0 ms
+OK   fps: espera extra no arranque 0 ms (<= 700)
+OK   fps: escala 25/23,976 aplicada antes de a legenda ser ligada
+OK   fps: a escala veio antes de a legenda ser ligada ao leitor (linha 20 < 22)
+         1796835220.058  3332  3332 I GabiFlixPlayer: AUDIOSYNC resultado: aceita z=10.0 janelas=3/3 escala=1.00000 deslocamento=641 ms | vad=silero janelas=4 captura=48460 ms vad=38454 ms (cpu 17) solve=0 ms (cpu 0) cpu_thread=1129 ms total=48550 ms leitura_estimada=0 MB leitura_real=11 MB pss=112->109 MB java=11->20 MB
+FALHA fps: o áudio ainda corrigiu
+fps: correções do áudio depois do arranque: 0
+cap: pedidos de legendas ao servidor = 5
+OK   cap: 5 legendas distintas descarregadas (máximo 5)
+         1796835234.802  4179  4247 I GabiFlixPlayer: candidatas para baixar: 5 (do site: 1)
+OK   versao: o pré-arranque viu que a fonte é outra versão
+FALHA versao: trocas=2
+OK   versao: a fonte nova foi provada pelo cabeçalho (1860 s)
+OK   versao: a troca veio antes de qualquer veredito do áudio
+         1796835245.868  4549  4549 I GabiFlixPlayer: pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+         1796835246.624  4549  4626 I GFCrash : 16:54:05.868 pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+OK   versao: continua no player
+meio: verificações a meio: 0
+FALHA meio: verificações=0
+FALHA meio: janelas
+         1796835949.998  6250  6250 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2005 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796835954.921  6250  6250 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: sem evidência de salto (z baixo; escala fora das razões de fps; escala sem 2 janelas com fala para conferir;) | janelas=1 análise=4923 ms | KEEP (sem evidência de salto (z baixo; escala fora das razões de fps; escala sem 2 janelas com fala para conferir;)) ncc=0.83 z=6.3 análise=342 ms | origem=meio
+certa: verificações a meio: 1
+OK   certa: UMA verificação a meio
+OK   certa: 1-2 janelas
+FALHA meio: não corrigiu
+FALHA meio: salto fora de ~4 s
+OK   certa: a legenda certa não foi mexida
+OK   certa: nenhuma correção
+FALHA fps: erro fatal
+FALHA meio: erro fatal
+FALHA certa: erro fatal
+FALHAS=9
