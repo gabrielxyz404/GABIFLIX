@@ -218,6 +218,7 @@ final class TvTestHooks {
             Intent d = new Intent(a, TvDetailActivity.class);
             d.putExtra("meta", testMeta);
             if (i.getStringExtra("gfTestService") != null) d.putExtra("service", i.getStringExtra("gfTestService")); // só nos testes: de que serviço se "veio"
+            if (i.hasExtra("gfHero")) d.putExtra("gfHero", i.getIntExtra("gfHero", 0)); // só nos testes: o desenho da ficha a provar (0 atual, 1 A, 2 B, 3 C)
             a.startActivity(d);
             return;
         }
