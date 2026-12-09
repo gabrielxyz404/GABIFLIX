@@ -1,0 +1,65 @@
+OK    webkit phone: o endereço do site abre a UI (/ui/), com a app reconhecida (android) e a ponte nativa ['/ui/', '', '', 'android', 'object']
+OK    webkit phone: sem erros na consola, sem pedidos falhados e nada pedido à app antiga ([], [], [])
+OK    webkit phone: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido [True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]
+OK    webkit phone: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']
+OK    webkit phone: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga ([], [])
+OK    webkit phone: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?x=1&y=a%20b', '#/library']
+OK    webkit phone: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga ([], [])
+OK    webkit phone: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/detail/movie/tt0816692']
+OK    webkit phone: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga ([], [])
+OK    webkit phone: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/servico/netflix']
+OK    webkit phone: /index.html#/servico/netflix: sem erros nem pedidos à app antiga ([], [])
+OK    webkit phone: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço) ('http://localhost:8099/ui/?ui=off', [], [])
+OK    webkit phone: #/calendar fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])
+OK    webkit phone: #/player/abc fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])
+OK    webkit phone: #/continuewatching fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/continuewatching', 'Netflix\nDisney+\nPrime\nHBO Max\nApple TV+\nParamount+\nGloboplay\nClaro\nCineTime\nEM A', False, True], [])
+OK    webkit phone: #/discover fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/discover', 'Netflix\nDisney+\nPrime\nHBO Max\nApple TV+\nParamount+\nGloboplay\nClaro\nCineTime\nEM A', False, True], [])
+OK    webkit mac: o endereço do site abre a UI (/ui/), com a app reconhecida (mac) e a ponte nativa ['/ui/', '', '', 'mac', 'object']
+OK    webkit mac: sem erros na consola, sem pedidos falhados e nada pedido à app antiga ([], [], [])
+OK    webkit mac: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido [True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]
+OK    webkit mac: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada True
+OK    webkit mac: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']
+OK    webkit mac: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?x=1&y=a%20b', '#/library']
+OK    webkit mac: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/detail/movie/tt0816692']
+OK    webkit mac: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/servico/netflix']
+OK    webkit mac: /index.html#/servico/netflix: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço) ('http://localhost:8099/ui/?ui=off', [], [])
+OK    webkit mac: #/calendar fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])
+OK    webkit mac: #/player/abc fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])
+OK    webkit mac: #/continuewatching fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/continuewatching', 'Boa tarde\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    webkit mac: #/discover fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/discover', 'Boa tarde\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    webkit mac1280: o endereço do site abre a UI (/ui/), com a app reconhecida (mac) e a ponte nativa ['/ui/', '', '', 'mac', 'object']
+OK    webkit mac1280: sem erros na consola, sem pedidos falhados e nada pedido à app antiga ([], [], [])
+OK    webkit mac1280: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido [True, True, ['Outfit.woff2', 'PlusJakartaSans.woff2']]
+OK    webkit mac1280: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada True
+OK    webkit mac1280: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?fpt=http://10.0.2.2:8097', '#/search?search=inter']
+OK    webkit mac1280: /index.html?fpt=http://10.0.2.2:8097#/search?search=inter: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac1280: /?x=1&y=a%20b#/library chega a ui/ com os parâmetros e o hash iguais ['/ui/', '?x=1&y=a%20b', '#/library']
+OK    webkit mac1280: /?x=1&y=a%20b#/library: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac1280: /index.html#/detail/movie/tt0816692 chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/detail/movie/tt0816692']
+OK    webkit mac1280: /index.html#/detail/movie/tt0816692: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac1280: /index.html#/servico/netflix chega a ui/ com os parâmetros e o hash iguais ['/ui/', '', '#/servico/netflix']
+OK    webkit mac1280: /index.html#/servico/netflix: sem erros nem pedidos à app antiga ([], [])
+OK    webkit mac1280: ?ui=off e a chave guardada fp-ui=off são ignorados (continua na UI, sem laço) ('http://localhost:8099/ui/?ui=off', [], [])
+OK    webkit mac1280: #/calendar fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/calendar', 'Página não encontrada!', True, False], [])
+OK    webkit mac1280: #/player/abc fica em ui/ (página não encontrada), sem erros (['/ui/index.html', '#/player/abc', 'Página não encontrada!', True, False], [])
+OK    webkit mac1280: #/continuewatching fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/continuewatching', 'Boa tarde\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    webkit mac1280: #/discover fica em ui/ (cai no Início), sem erros (['/ui/index.html', '#/discover', 'Boa tarde\nEM ALTA NA\nNetflix\nA Galerista\nVer\nDetalhes\nOs teus serviços\nContinuar', False, True], [])
+OK    webkit: sem JavaScript a raiz passa para ui/ http://localhost:8099/ui/
+OK    webkit: /manifest.json responde 200 200
+OK    webkit: /service-worker.js responde 200 200
+OK    webkit: /tv/index.html responde 200 200
+OK    webkit: /fonts/Outfit.woff2 responde 200 200
+OK    webkit: /fonts/PlusJakartaSans.woff2 responde 200 200
+OK    webkit: /9f991f0e5de35babe83e7d632d2521e8a22855cb/styles/main.css já não existe (404) 404
+OK    webkit: /gabiflix/home.js já não existe (404) 404
+OK    webkit: /images/splash/apple-splash-640-1136.jpg já não existe (404) 404
+OK    webkit: /images/background_1.svg já não existe (404) 404
+OK    webkit: /images/calendar_placeholder.png já não existe (404) 404
+OK    webkit: /fonts/Outfit.ttf já não existe (404) 404
+OK    webkit: /fonts/PlusJakartaSans.ttf já não existe (404) 404
+
+63/63 OK
