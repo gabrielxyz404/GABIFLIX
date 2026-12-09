@@ -22,7 +22,7 @@ elif cen == 'cap':    # 10 PT: o player só pode descarregar 5
     subs = [sub(i, 'd%d.srt' % i, lang='por' if i % 2 else 'pob', fps=23976) for i in range(1, 11)]
 elif cen == 'versao':  # duas fontes: a = outra versão, b = a do catálogo; duas legendas certas para b
     streams, runtime, subs = [src('a'), src('b', NOME.replace('AAA', 'BBB'))], '31 min', [sub(1, 'v.srt', fps=23976), sub(2, 'v2.srt', fps=23976)]
-elif cen == 'meio':   # a legenda tem um salto de +4 s depois dos 1500 s
+elif cen == 'meio':   # a legenda tem um trecho +4 s atrasado entre os 1950 e 2300 s
     streams, runtime, subs = [src('t')], '70 min', [sub(1, 'jump.srt', fps=23976)]
 else:                 # certa: a legenda certa, sem salto (controlo da verificação a meio)
     streams, runtime, subs = [src('t')], '70 min', [sub(1, 'film.srt', fps=23976)]
