@@ -404,7 +404,8 @@ enum SubtitleSync {
         for c in all {
             guard let text = c.text else { continue }
             c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli)
-            c.endTier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli)
+            let tier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli)
+            c.endTier = c.fixed && tier >= 0 ? Swift.max(2, tier) : tier   // já reescalada: no melhor dos casos só bate com escala
             if c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed { continue }
             let r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint)
             if r <= 0 || c.file == nil { continue }

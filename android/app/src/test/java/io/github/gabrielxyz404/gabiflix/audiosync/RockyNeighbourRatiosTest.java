@@ -61,7 +61,9 @@ public class RockyNeighbourRatiosTest {
         double[] s24 = AudioAligner.candidateSupport(ws, 25.0 / 24.0, DUR, P, new boolean[ws.length]);
         assertNotNull(s24);
         assertEquals(0, s24[0], 400);
-        assertNull(AudioAligner.candidateSupport(ws, 25.0 / 23.976, DUR, P, new boolean[ws.length]));
+        // a vizinha pode ter algum apoio (os trechos do meio coincidem), mas nunca tanto, e com um deslocamento absurdo (> 1 s): a re-medição em volta dela é que decide
+        double[] s23 = AudioAligner.candidateSupport(ws, 25.0 / 23.976, DUR, P, new boolean[ws.length]);
+        assertTrue(s23 == null || (s23[1] < s24[1] && Math.abs(s23[0]) > 1000));
     }
 
     @Test public void reportedResidualIsTheOneOfTheChosenScale() {

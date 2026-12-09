@@ -155,16 +155,19 @@ public class SubtitlePreTest {
     @Test public void rockyUnscaledSubtitleBeatsTheOneThatNeedsAScale() throws Exception {
         File dir = Files.createTempDirectory("rocky").toFile();
         long real = 5_490_000L;
-        SubtitleSync.Cand por25 = cand(dir, "por25.srt", 4_988_800L, 25000, false, 0); por25.lang = "por";
-        SubtitleSync.Cand pob98 = cand(dir, "pob98.srt", 4_988_600L, 23980, false, 1);
-        SubtitleSync.Cand good = cand(dir, "good.srt", 5_200_100L, 23976, false, 2); good.rel = "rocky.4.1985.dvd5.720p.hdtv.x264-nbs";
-        SubtitleSync.Cand dmd = cand(dir, "dmd.srt", 5_771_100L, 23976, false, 3); dmd.rel = "dmd-rocky";
         for (String vn : new String[]{"Rocky.IV.1985.mkv", "Rocky.IV.1985.1080p.BluRay.x264-GRP.mkv", "Rocky.IV.1985.HDTV.x264.mkv"}) {
+            SubtitleSync.Cand por25 = cand(dir, "por25.srt", 4_988_800L, 25000, false, 0); por25.lang = "por";
+            SubtitleSync.Cand pob98 = cand(dir, "pob98.srt", 4_988_600L, 23980, false, 1);
+            SubtitleSync.Cand good = cand(dir, "good.srt", 5_200_100L, 23976, false, 2); good.rel = "rocky.4.1985.dvd5.720p.hdtv.x264-nbs";
+            SubtitleSync.Cand dmd = cand(dir, "dmd.srt", 5_771_100L, 23976, false, 3); dmd.rel = "dmd-rocky";
             List<SubtitleSync.Cand> all = new ArrayList<>();
             Collections.addAll(all, por25, pob98, good, dmd);
             ArrayList<SubtitleSync.Cand> ranked = SubtitleSync.rank(all, real, vn, new StringBuilder());
             assertEquals("a que bate sem escala vem primeiro (" + vn + ")", good, ranked.get(0));
-            assertEquals("a de 25 fps só bate com escala: nunca à frente", true, ranked.indexOf(por25) > 0);
+            assertTrue("a de 25 fps só bate com escala: nunca à frente", ranked.indexOf(por25) > 0);
+            // o rank volta a correr com a duração do leitor sobre as mesmas legendas (já reescaladas): a ordem não muda
+            ArrayList<SubtitleSync.Cand> again = SubtitleSync.rank(all, real, vn, new StringBuilder());
+            assertEquals("segunda passagem (" + vn + ")", good, again.get(0));
         }
         assertEquals(1, SubtitlePre.endTier(real, 5_200_100L, 23976));
         assertEquals(3, SubtitlePre.endTier(real, 4_988_800L, 25000));

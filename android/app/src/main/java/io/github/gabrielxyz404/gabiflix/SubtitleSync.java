@@ -618,7 +618,8 @@ final class SubtitleSync {
         for (Cand c : all) {
             if (c.text == null) continue;
             c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli);
-            c.endTier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli);
+            int tier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli);
+            c.endTier = c.fixed && tier >= 0 ? Math.max(2, tier) : tier;   // já reescalada (por aqui ou pela heurística de fps): no melhor dos casos só bate com escala
             if (c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed) continue;
             double r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint);
             if (r <= 0 || c.file == null) continue;
