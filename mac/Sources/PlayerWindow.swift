@@ -1602,6 +1602,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let given = subtitleURLs.map { $0.absoluteString }
         let type = metaType, id = metaId
         let videoURL = url
+        // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
+        let probeBox = AudioBox<Int64>(0)
+        let probeSem = DispatchSemaphore(value: 0)
+        let preT0 = Date()
+        DispatchQueue.global(qos: .utility).async {
+            probeBox.value = SourceProbe.duration(key: "pre|" + videoURL.absoluteString, url: videoURL.absoluteString, total: 3.0)
+            probeSem.signal()
+        }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let vh = PlayerWindowController.computeHashTimeboxed(videoURL, seconds: 25)
             let fname = PlayerWindowController.fileName(of: videoURL, vh)
@@ -1612,9 +1620,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             var sr: SubtitleSync.SearchResult? = nil
             if !type.isEmpty && !id.isEmpty {
                 let extras = PlayerWindowController.makeExtras(vh, fname)
-                if !extras.isEmpty { sr = PlayerWindowController.search(type, id, extras) }
+                if !extras.isEmpty { sr = PlayerWindowController.search(type, id, extras, videoName: fname) }
                 if sr == nil || (sr?.pt.isEmpty ?? true) {
-                    let plain = PlayerWindowController.search(type, id, "")
+                    let plain = PlayerWindowController.search(type, id, "", videoName: fname)
                     if let cur = sr {
                         cur.pt.append(contentsOf: plain.pt)
                         if cur.refs.isEmpty { cur.refs.append(contentsOf: plain.refs); cur.refsAssumed = plain.refsAssumed }
@@ -1642,7 +1650,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             var seen = Set<String>()
             for f in (sr?.pt ?? []) where seen.insert(f.url).inserted { merged.append(f) }
             for u in given where u.hasPrefix("http") && seen.insert(u).inserted { merged.append(SubtitleSync.Found(u, false, "por")) }
-            while merged.count > 14 { merged.removeLast() }
+            while merged.count > SubtitlePre.maxPt { merged.removeLast() }   // no máximo 5 legendas PT por título
             self?.log("candidatas para baixar: \(merged.count) (do site: \(given.count))")
 
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("frameplay-legendas", isDirectory: true)
@@ -1718,6 +1726,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             else if ar.refKind == "PT do hash" { refLine = "PT do hash" }
             else if ar.refKind == "consenso" { refLine = "nenhuma de tempo; consenso entre \(ar.ptCount) PT (maior grupo: \(ar.consensusMax)) escolhe a legenda certa, não alinha" }
             else { refLine = (assumed && hasRefs) ? "nenhuma (o addon não confirma o hash: referência de palpite ignorada)" : hasRefs ? "nenhuma (a referência não baixou)" : "nenhuma" }
+            // pré-arranque: com a duração do ficheiro à mão (espera no máximo ~600 ms), a legenda mais compatível fica à frente e a escala de fps provada entra ANTES de ser ligada;
+            // sem resposta a tempo arranca-se como sempre e a mesma conta corre com a duração do leitor (SubtitleSync.rank)
+            let preWait0 = Date()
+            var preMs: Int64 = 0
+            if probeSem.wait(timeout: .now() + .milliseconds(Int(SubtitlePre.preWaitMs))) == .success { preMs = probeBox.value }
+            let preWaitedMs = Int(Date().timeIntervalSince(preWait0) * 1000)
+            let preLg = StrBuf()
+            if preMs >= SourceVersion.minRealMs { SubtitleSync.prepareByDuration(ok, preMs, fname, preLg) }
+            self?.log("pré-arranque: duração do ficheiro pelo cabeçalho " + (preMs > 0 ? "\(preMs / 1000) s" : "não chegou a tempo (usa a do leitor)") + "; espera extra \(preWaitedMs) ms (sonda \(Int(Date().timeIntervalSince(preT0) * 1000)) ms desde o início, \(SourceProbe.lastBytes) bytes)" + preLg.s)
+            var preEnds: [Int64] = [], preFps: [Int] = []
+            let anyHashPre = ok.contains { $0.hashMatch }
+            for c in ok where c.lastMs > 0 { preEnds.append(Int64(c.lastMs)); preFps.append(c.fpsMilli) }
+            let fPreMs = preMs, fPreEnds = preEnds, fPreFps = preFps
+
             if ar.pieced > 0 { refLine += "; \(ar.pieced) por partes (cortes)" }
             if ar.freeScaled > 0 { refLine += "; \(ar.freeScaled) com escala livre" }
             let trusted = (ar.refKind == "outro idioma" && (embRef || !assumed)) || ar.refKind == "PT do hash"
@@ -1733,6 +1755,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 self.refTrusted = trusted
                 self.subsDownloaded = true
                 self.attachReadySubs()
+                if fPreMs >= SourceVersion.minRealMs {   // fonte de outra versão ANTES de tocar (só com prova)
+                    self.flow.preVersion(length: fPreMs, ends: fPreEnds, fps: fPreFps, anyHash: anyHashPre, time: { [weak self] in Int64(self?.player.time.intValue ?? 0) }, userEdits: { [weak self] in self?.userEdits ?? 0 }, swap: { [weak self] req in
+                        guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
+                        self.flowAdvance(req)
+                    })
+                }
             }
         }
     }
@@ -1784,6 +1812,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         c.hashMatch = fo.hashMatch
         c.rel = fo.rel
         c.lang = fo.lang
+        c.fpsMilli = fo.fpsMilli
         c.rawText = text
         c.ptVariant = AudioPtVariant.detect(fo.lang, text)   // aqui (fila de download), nunca na thread principal
         return c
@@ -3492,13 +3521,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return parts.joined(separator: "&")
     }
 
-    private static func search(_ type: String, _ id: String, _ extras: String) -> SubtitleSync.SearchResult {
+    private static func search(_ type: String, _ id: String, _ extras: String, videoName: String? = nil) -> SubtitleSync.SearchResult {
         // FP_TEST_ADDON_BASE só existe nos testes (um addon falso local); nunca afeta o uso normal
         let base = ProcessInfo.processInfo.environment["FP_TEST_ADDON_BASE"] ?? "https://opensubtitles-v3.strem.io"
         let path = base + "/subtitles/\(encodeComponent(type))/\(encodeComponent(id, keep: ":"))"
             + (extras.isEmpty ? "" : "/" + extras) + ".json"
         guard let api = URL(string: path) else { return SubtitleSync.SearchResult() }
-        return SubtitleSync.parseSearch(get(api))
+        return SubtitleSync.parseSearch(get(api), videoName: videoName)
     }
 
     // ---------- próximo episódio e fonte de reserva ----------
@@ -3533,8 +3562,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if Date().timeIntervalSince(creditsChAt) > 4 { creditsCh = ch ?? chapterInfo(); creditsChAt = Date() }
         flow.noteCredits(time: t, length: len, chapterNames: creditsCh?.0, chapterStarts: creditsCh?.1, lastCue: cue)
         // fonte de outra versão: só depois de o áudio recusar a legenda (nada de pedidos no arranque); séries, legenda certa ou mexida à mão: nunca
-        let subEnds: [Int64] = attached.map { Int64($0.lastMs) }.filter { $0 > 0 }
-        flow.checkVersion(length: len, time: t, subEnds: subEnds, userEdits: userEdits, swap: { [weak self] req in
+        let withEnd = attached.filter { $0.lastMs > 0 }
+        let subEnds: [Int64] = withEnd.map { Int64($0.lastMs) }
+        flow.checkVersion(length: len, time: t, subEnds: subEnds, subFps: withEnd.map { $0.fpsMilli }, userEdits: userEdits, swap: { [weak self] req in
             guard let self = self, !self.finished, !self.advancing, !self.switchingSource else { return }
             self.flowAdvance(req)
         }, noOther: { [weak self] in self?.showVersionNotice() })

@@ -139,26 +139,4 @@ enum SourceVersion {
         if k < 0.85 || k > 1.15 { return posMs }
         return jround(Double(posMs) * k)
     }
-
-    /// as fontes alternativas, da melhor para a pior: mesma qualidade, ainda não tentadas, sem marca de outra versão, de outro addon/grupo; empates mantêm a ordem de chegada
-    static func rankedAlternatives(cur: EpisodeFlow.Src, cands: [EpisodeFlow.Src], triedIds: Set<String>, triedUrls: Set<String>, catalogTitle: String) -> [EpisodeFlow.Src] {
-        var out: [(EpisodeFlow.Src, Int)] = []
-        for c in cands {
-            if c.url.isEmpty || triedUrls.contains(c.url) || triedIds.contains(EpisodeFlow.identity(c)) { continue }
-            let sim = EpisodeFlow.similarity(cur, c)
-            if sim < 0 { continue }
-            var s = 0
-            if !versionMark(c.name + " " + c.title + " " + c.filename, catalogTitle).isEmpty { s -= 200 }
-            if cur.addon != c.addon { s += 25 }
-            let gc = EpisodeFlow.group(cur), gd = EpisodeFlow.group(c)
-            if !gc.isEmpty && gc != gd { s += 30 }
-            if cur.size > 0 && c.size > 0 && c.size == cur.size { s -= 100 }
-            s += sim / 4
-            if s < -150 { continue }
-            var at = out.count
-            while at > 0 && out[at - 1].1 < s { at -= 1 }
-            out.insert((c, s), at: at)
-        }
-        return out.map { $0.0 }
-    }
 }

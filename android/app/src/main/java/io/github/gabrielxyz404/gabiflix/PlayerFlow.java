@@ -263,22 +263,54 @@ final class PlayerFlow {
         t.start();
     }
 
+    /**
+     * PRÉ-ARRANQUE (sem esperar pela recusa do áudio): chamado pela thread das legendas logo que as 5 PT estão lidas e a duração do ficheiro (cabeçalho) é conhecida.
+     * Só vale para filmes, sem legenda do hash (o hash prova que o ficheiro é aquele), sem nenhuma legenda a explicar a duração, e só nos primeiros 2 min de reprodução; só troca
+     * para uma fonte provadamente compatível (a duração pelo cabeçalho bate com o catálogo). Nunca em série, nunca com ajuste manual. Em dúvida, fica.
+     */
+    void preVersion(final long realMs, final long[] ends, final int[] fps, final boolean anyHash) {
+        if (destroyed || switching || verChecked || verPending || series || subOk || a.flowUserEdits() > 0) return;
+        if (!SubtitlePre.preVersionWorth(realMs, ends, fps, anyHash, series)) { a.glog("pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer"); return; }
+        verChecked = true;
+        verPending = true;
+        final long pos0 = a.flowPosMs();
+        Thread t = new Thread(() -> {
+            long exp = SourceResolver.runtimeMs(metaBase, "movie", videoId, 8000);
+            final boolean other = SourceVersion.otherVersion(realMs, exp, ends, fps, false, false);
+            final long fexp = exp;
+            ui.post(() -> {
+                verPending = false;
+                long pos = a.flowPosMs();
+                if (destroyed || switching || subOk || a.flowUserEdits() > 0 || pos > SubtitlePre.PRE_SWAP_MAX_POS_MS) { verChecked = false; return; }
+                a.glog("pré-arranque: ficheiro " + realMs / 1000 + " s, catálogo " + fexp / 1000 + " s, legendas " + ends.length + " -> " + (other ? "OUTRA VERSÃO" : "compatível"));
+                if (!other) return;
+                swapVersion(realMs, fexp, Math.max(pos, pos0), true);
+            });
+        }, "gf-pre-versao");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
     /** a fonte é outra versão: passa a outra (verificada pelo cabeçalho, no máximo 1-2 trocas por título); sem outra, a mensagem discreta */
-    private void swapVersion(final long lenMs, final long expMs, final long posMs) {
-        if (bases.isEmpty() || verSwitches >= MAX_VER_SWITCHES || switches >= MAX_SWITCHES) { a.flowVersionNotice(); return; }
+    private void swapVersion(final long lenMs, final long expMs, final long posMs) { swapVersion(lenMs, expMs, posMs, false); }
+
+    /** strict (pré-arranque): só uma fonte cuja duração BATE com o catálogo; sem ela não troca e não avisa (a regra pós-recusa do áudio continua a valer depois) */
+    private void swapVersion(final long lenMs, final long expMs, final long posMs, final boolean strict) {
+        if (bases.isEmpty() || verSwitches >= MAX_VER_SWITCHES || switches >= MAX_SWITCHES) { if (strict) verChecked = false; else a.flowVersionNotice(); return; }
         switching = true;
         Thread t = new Thread(() -> {
             EpisodeFlow.Src pick = null;
             try {
                 List<EpisodeFlow.Src> found = SourceResolver.streams(bases, "movie", videoId, 10000);
                 java.util.List<EpisodeFlow.Src> ranked = SourceSwap.ranked(cur, found, triedIds, triedUrls, catalogTitle);
-                pick = probeAndPick(ranked, expMs);
+                pick = probeAndPick(ranked, expMs, strict);
                 a.glog("fonte de outra versão: " + found.size() + " fontes, " + ranked.size() + " do mesmo nível, escolhida=" + (pick == null ? "nenhuma" : pick.addon + " | " + pick.filename));
             } catch (Throwable e) { a.glog("fonte de outra versão: falhou: " + e); }
             final EpisodeFlow.Src p = pick;
             ui.post(() -> {
                 if (destroyed) return;
-                if (p == null) { switching = false; a.flowVersionNotice(); return; }
+                if (p == null) { switching = false; if (strict) { verChecked = false; a.glog("pré-arranque: nenhuma outra fonte provadamente compatível: fico com esta"); } else a.flowVersionNotice(); return; }
                 JSONArray tried = new JSONArray();
                 for (String s : triedIds) tried.put(s);
                 for (String s : triedUrls) tried.put(s);
@@ -294,7 +326,7 @@ final class PlayerFlow {
      * As 4 primeiras da ordem, sondadas em paralelo pelo cabeçalho (até ~144 KiB cada, 3,5 s no total, cache por fonte): a primeira cuja duração bate com o catálogo ganha;
      * as de duração desconhecida só valem se nenhuma bateu (a nova fonte é avaliada pela mesma regra ao abrir). Bloqueia: chamar fora da thread da tela.
      */
-    private EpisodeFlow.Src probeAndPick(List<EpisodeFlow.Src> ranked, final long expMs) {
+    private EpisodeFlow.Src probeAndPick(List<EpisodeFlow.Src> ranked, final long expMs, final boolean strict) {
         int n = Math.min(4, ranked.size());
         if (n == 0) return null;
         final long[] dur = new long[n];
@@ -312,10 +344,10 @@ final class PlayerFlow {
         for (int i = 0; i < n; i++) {
             int fit = SourceVersion.fitExpected(dur[i], expMs);
             a.glog("sonda: fonte " + (i + 1) + " duração=" + dur[i] / 1000 + " s (" + (fit > 0 ? "bate" : fit < 0 ? "outra versão" : "desconhecida") + ")");
-            if (fit > 0) return ranked.get(i);
+            if (SubtitlePre.swapTargetOk(fit)) return ranked.get(i);
             if (fit == 0 && unknown == null) unknown = ranked.get(i);
         }
-        return unknown;
+        return strict ? null : unknown;
     }
 
     /** a cada ~0,5 s (thread da tela) */

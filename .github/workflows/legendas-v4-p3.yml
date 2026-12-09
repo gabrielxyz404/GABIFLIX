@@ -29,7 +29,7 @@ jobs:
         run: |
           SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix; LP=tools/legendas-paridade
           mkdir -p /tmp/pp
-          javac -nowarn -encoding UTF-8 -d /tmp/pp $SRC/SubtitleAlign.java $SRC/SubtitleText.java $SRC/SubtitleSync.java $SRC/audiosync/PtVariant.java \
+          javac -nowarn -encoding UTF-8 -d /tmp/pp $SRC/SubtitleAlign.java $SRC/SubtitleText.java $SRC/SubtitleSync.java $SRC/SubtitlePre.java $SRC/SourceVersion.java $SRC/audiosync/PtVariant.java \
             $LP/stubs/android/net/Uri.java $LP/stubs/android/util/Log.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java $LP/stubs/PlayerActivity.java tools/legendas-v4/ParseParity.java
           java -cp /tmp/pp io.github.gabrielxyz404.gabiflix.ParseParity tools/legendas-v4/fixtures /tmp/parse-java.tsv
           diff /tmp/parse-java.tsv tools/legendas-v4/expected-parse.txt && echo "leitura do addon: igual ao esperado"
@@ -80,7 +80,7 @@ jobs:
           # SubSync.swift usa AudioPtVariant (vive em AudioSync/AudioDecision.swift, que arrasta o motor todo): extrai só o enum
           (echo "import Foundation"; awk '/^enum AudioPtVariant/,/^}/' mac/Sources/AudioSync/AudioDecision.swift) > /tmp/sw/AudioPtVariant.swift
           cp tools/legendas-v4/ParseParity.swift /tmp/sw/main.swift   # código de topo só é permitido num ficheiro chamado main.swift
-          swiftc -O -o /tmp/sw/parseparity mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift /tmp/sw/AudioPtVariant.swift /tmp/sw/main.swift 2>&1 | tail -30
+          swiftc -O -o /tmp/sw/parseparity mac/Sources/SubText.swift mac/Sources/SubAlign.swift mac/Sources/SubSync.swift mac/Sources/SubtitlePre.swift mac/Sources/SourceVersion.swift /tmp/sw/AudioPtVariant.swift /tmp/sw/main.swift 2>&1 | tail -30
           /tmp/sw/parseparity tools/legendas-v4/fixtures /tmp/parse-swift.tsv
           diff /tmp/parse-swift.tsv tools/legendas-v4/expected-parse.txt && echo "Swift == Java: leitura do addon idêntica ($(wc -l < /tmp/parse-swift.tsv) casos)"
 

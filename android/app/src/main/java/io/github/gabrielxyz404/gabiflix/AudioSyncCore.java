@@ -1023,6 +1023,12 @@ final class AudioSyncCore {
      * @param model (scale, offsetMs) em uso;  failing = janelas recentes que o modelo não explicava (até 2)
      */
     Check recheck(String url, String subText, long durMs, long posMs, double scale, double offsetMs, Recheck.Out prev, List<Window> failing, long maxBytes) {
+        return recheck(url, subText, durMs, posMs, posMs, scale, offsetMs, prev, failing, maxBytes);
+    }
+
+    /** captura em captureMs; applyMs = a posição de reprodução de que se parte para "a próxima pausa entre falas" (a verificação a meio captura 2 janelas seguidas e aplica a partir da 1.ª) */
+    Check recheck(String url, String subText, long durMs, long captureMs, long applyMs, double scale, double offsetMs, Recheck.Out prev, List<Window> failing, long maxBytes) {
+        final long posMs = captureMs;
         synchronized (lock) {
             busy = true;
             Check ck = new Check();
@@ -1050,7 +1056,7 @@ final class AudioSyncCore {
                 Window[] wins = new Window[1 + failing.size()];
                 wins[0] = w;
                 for (int i = 0; i < failing.size(); i++) wins[1 + i] = failing.get(i);
-                Recheck.Out ro = Recheck.check(cues, wins, cur, posMs, durMs, false, prev, new AudioAligner.Params(), new Recheck.Params());
+                Recheck.Out ro = Recheck.check(cues, wins, cur, applyMs, durMs, false, prev, new AudioAligner.Params(), new Recheck.Params());
                 ck.out = ro;
                 ck.explained = ro.verdict == Recheck.Verdict.KEEP && "ok".equals(ro.reason);
                 ck.kind = Outcome.OK;

@@ -1648,13 +1648,14 @@ public class PlayerActivity extends Activity {
     boolean flowUserPaused() { return pausedByUser || lifecyclePaused; }
     void flowNotice(String s) { noticeQuiet(s, 2000); }
     int flowUserEdits() { return userEdits; }
+    long flowPosMs() { try { return player == null ? 0 : Math.max(0, player.getTime()); } catch (Throwable t) { return 0; } }
 
-    /** o fim da última fala de cada legenda baixada (ms) e o fps declarado (0 = desconhecido: o Cand não o guarda); só as que já têm falas lidas. Cópia: qualquer thread */
+    /** o fim da última fala de cada legenda baixada (ms) e o fps declarado pelo addon (0 = não declarado); só as que já têm falas lidas. Cópia: qualquer thread */
     long[][] flowSubEnds() {
         ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached);
         long[] e = new long[l.size()], f = new long[l.size()];
         int n = 0;
-        for (SubtitleSync.Cand c : l) if (c != null && c.lastMs > 0) e[n++] = c.lastMs;
+        for (SubtitleSync.Cand c : l) if (c != null && c.lastMs > 0) { f[n] = c.fpsMilli; e[n++] = c.lastMs; }
         return new long[][]{java.util.Arrays.copyOf(e, n), java.util.Arrays.copyOf(f, n)};
     }
 
@@ -1946,7 +1947,11 @@ public class PlayerActivity extends Activity {
         if (saved > 30000 && (len <= 0 || saved < len - 60000)) { resumeTarget = saved; resumeTries = 0; player.setTime(saved); ui.postDelayed(resumeCheck, 1500); }
         String sk = gx("gfSeekSec");   // só nos testes: começa depois (onde há fala)
         if (sk != null) try { player.setTime(Long.parseLong(sk) * 1000); } catch (Throwable ignored) {}
+        String so = gx("gfSeekAfterOkSec");   // só nos testes: depois de o motor de áudio confirmar a legenda, salta para aqui (a verificação a meio do filme)
+        if (so != null) try { seekAfterOkMs = Long.parseLong(so) * 1000; } catch (Throwable ignored) {}
     }
+
+    private long seekAfterOkMs = -1;
 
     /** retomada: o player pode ignorar o setTime se ainda não está pronto; repete até confirmar e, enquanto isso, não grava progresso (gravava ~0:05 e o filme reabria do começo) */
     private long resumeTarget = -1;
@@ -2540,6 +2545,16 @@ public class PlayerActivity extends Activity {
     }
 
     private void loadSubtitlesInBackground() {
+        // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
+        final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;   // gfSubsBase: só nos testes (addon de legendas falso)
+        final long[] probeBox = {0};
+        final java.util.concurrent.CountDownLatch probeDone = new java.util.concurrent.CountDownLatch(1);
+        final long preT0 = SystemClock.uptimeMillis();
+        Thread probeT = new Thread(() -> {
+            try { probeBox[0] = SourceProbe.duration(null, url, 3000); } catch (Throwable ignored) {} finally { probeDone.countDown(); }
+        }, "gf-pre-sonda");
+        probeT.setDaemon(true);
+        probeT.start();
         new Thread(() -> {
             // 1) hash do arquivo (como o Stremio desktop); o link do debrid pode demorar a resolver
             SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(url, 25000);
@@ -2553,9 +2568,9 @@ public class PlayerActivity extends Activity {
             SubtitleSync.SearchResult sr = null;
             if (metaId != null && metaType != null) {
                 String extras = SubtitleSync.extras(vh, fname);
-                if (!extras.isEmpty()) sr = SubtitleSync.search(metaType, metaId, extras);
+                if (!extras.isEmpty()) sr = SubtitleSync.search(subsBase, metaType, metaId, extras, fname);
                 if (sr == null || sr.pt.isEmpty()) {
-                    SubtitleSync.SearchResult plain = SubtitleSync.search(metaType, metaId, "");
+                    SubtitleSync.SearchResult plain = SubtitleSync.search(subsBase, metaType, metaId, "", fname);
                     if (sr == null) sr = plain;
                     else {
                         sr.pt.addAll(plain.pt);
@@ -2583,7 +2598,7 @@ public class PlayerActivity extends Activity {
             java.util.HashSet<String> seen = new java.util.HashSet<>();
             if (sr != null) for (SubtitleSync.Found f : sr.pt) if (seen.add(f.url)) merged.add(f);
             for (String u : subs) if (u != null && u.startsWith("http") && seen.add(u)) merged.add(new SubtitleSync.Found(u, "1".equals(gx("gfTestHash")), "por"));   // gfTestHash: só nos testes (simula o moviehash coincidente)
-            while (merged.size() > 14) merged.remove(merged.size() - 1);
+            while (merged.size() > SubtitlePre.MAX_PT) merged.remove(merged.size() - 1);   // no máximo 5 legendas PT por título
             glog("candidatas para baixar: " + merged.size() + " (do site: " + subs.length + ")");
 
             java.io.File dir = new java.io.File(getCacheDir(), "legendas");
@@ -2665,11 +2680,33 @@ public class PlayerActivity extends Activity {
             else refLine = (sr != null && sr.refsAssumed && !sr.refs.isEmpty()) ? "nenhuma (o addon não confirma o hash: referência de palpite ignorada)"
                     : (sr != null && !sr.refs.isEmpty()) ? "nenhuma (a referência não baixou)" : "nenhuma";
 
+            // pré-arranque: com a duração do ficheiro já à mão (espera no máximo ~600 ms por ela), a legenda mais compatível fica à frente e a escala de fps provada entra ANTES de a
+            // legenda ser ligada; sem resposta a tempo, arranca-se como sempre e a mesma conta corre com a duração do leitor (SubtitleSync.rank)
+            long preMs = 0;
+            long preWait0 = SystemClock.uptimeMillis();
+            try { if (probeDone.await(SubtitlePre.PRE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) preMs = probeBox[0]; } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+            final long preWaitedMs = SystemClock.uptimeMillis() - preWait0;
+            final long fPreMs = preMs;
+            StringBuilder preLg = new StringBuilder();
+            if (preMs >= SourceVersion.MIN_REAL_MS) SubtitleSync.prepareByDuration(ok, preMs, fname, preLg);
+            glog("pré-arranque: duração do ficheiro pelo cabeçalho " + (preMs > 0 ? preMs / 1000 + " s" : "não chegou a tempo (usa a do leitor)") + "; espera extra " + preWaitedMs + " ms (sonda " + (SystemClock.uptimeMillis() - preT0) + " ms desde o início, " + SourceProbe.lastBytes + " bytes)" + preLg);
+            boolean anyHashPre = false;
+            ArrayList<Long> endsL = new ArrayList<>();
+            ArrayList<Integer> fpsL = new ArrayList<>();
+            for (SubtitleSync.Cand c : ok) { if (c.hashMatch) anyHashPre = true; if (c.lastMs > 0) { endsL.add(c.lastMs); fpsL.add(c.fpsMilli); } }
+            final long[] preEnds = new long[endsL.size()];
+            final int[] preFps = new int[endsL.size()];
+            for (int i = 0; i < preEnds.length; i++) { preEnds[i] = endsL.get(i); preFps[i] = fpsL.get(i); }
+            final boolean fAnyHashPre = anyHashPre;
+
             if (ar.pieced > 0) refLine += "; " + ar.pieced + " por partes (cortes)";
             if (ar.freeScaled > 0) refLine += "; " + ar.freeScaled + " com escala livre";
             refTrusted = (ar.refKind.equals("outro idioma") && (fEmbRef || sr != null && !sr.refsAssumed)) || ar.refKind.equals("PT do hash");
             final String fIdLine = idLine, fRefLine = refLine;
-            ui.post(() -> { cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs(); });
+            ui.post(() -> {
+                cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs();
+                if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
+            });
         }).start();
     }
 
@@ -2703,6 +2740,7 @@ public class PlayerActivity extends Activity {
             c.hashMatch = fo.hashMatch;
             c.rel = fo.rel;
             c.lang = fo.lang;
+            c.fpsMilli = fo.fpsMilli;
             c.rawText = text;
             c.ptVariant = io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(fo.lang, text);   // aqui (thread de download), nunca na da tela
             return c;
@@ -2905,6 +2943,7 @@ public class PlayerActivity extends Activity {
             } catch (Throwable e) { return -1; }
         }
         @Override public void status(String text, int tone) {
+            if (seekAfterOkMs > 0 && SourceVersion.audioAcceptedText(text)) { final long to = seekAfterOkMs; seekAfterOkMs = -1; ui.postDelayed(() -> { try { glog("teste: salto para " + to / 1000 + " s depois de o áudio confirmar a legenda"); player.setTime(to); } catch (Throwable ignored) {} }, 3000); }
             if (flow != null) flow.onAudioStatus(text);   // fonte de outra versão: a recusa "não casa" arma a regra, a confirmação desliga-a
             audioStatus = text;
             audioTone = tone;

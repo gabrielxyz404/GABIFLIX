@@ -32,6 +32,9 @@ enum SubtitleSync {
         var partial = false              // cobre só parte do vídeo (ex.: só o CD1 do filme): vai depois das completas
         var sparse = false               // tem muito menos falas que a referência: nunca é a primeira
         var sig = "raw"                  // assinatura da reescrita automática: o atraso manual guardado só vale para a MESMA reescrita
+        var fpsMilli = 0                 // taxa de quadros declarada pelo addon (milésimos: 23976, 25000...; 0 = não declarada)
+        var durFit = 0                   // pré-arranque: 1 = o fim da legenda bate com a duração do ficheiro, -1 = não bate, 0 = não se sabe
+        var preScale = 1.0               // pré-arranque: a escala de fps aplicada ANTES de tocar (1 = nenhuma)
     }
 
     /// um resultado da busca no addon
@@ -40,6 +43,7 @@ enum SubtitleSync {
         let hashMatch: Bool
         let lang: String
         var rel = ""
+        var fpsMilli = 0                 // taxa de quadros declarada pelo addon (0 = não declarada)
         init(_ url: String, _ hashMatch: Bool, _ lang: String) { self.url = url; self.hashMatch = hashMatch; self.lang = lang }
     }
 
@@ -72,7 +76,11 @@ enum SubtitleSync {
     }
 
     /// legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma)
-    static func parseSearch(_ data: Data?) -> SearchResult {
+    static func parseSearch(_ data: Data?) -> SearchResult { return parseSearch(data, videoName: nil) }
+
+    /// No máximo SubtitlePre.maxPt (5) legendas PT, pela compatibilidade com o ficheiro (videoName = o nome dele, pode ser nil): hash 'h' > mesma release > fps compatível > resto,
+    /// PT-PT antes de PT-BR em empate, depois a ordem do addon (igual a SubtitleSync.parse(data, videoName) do Android).
+    static func parseSearch(_ data: Data?, videoName: String?) -> SearchResult {
         let res = SearchResult()
         guard let data = data,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -88,12 +96,14 @@ enum SubtitleSync {
             // o addon marca as que casam com o hash do ficheiro (medido no addon público a 08/12/2026: m="h"; m="i" = só o id do título)
             let hash = isHashMark(optString(o, "m"))
             let fo = Found(url, hash, lang)
+            if let n = o["fpsMilli"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { fo.fpsMilli = Swift.max(0, n.intValue) }
             let rel = optString(o, "subtitleFileName") + " " + optString(o, "movieReleaseName") + " " + optString(o, "releaseGroup") + " " + optString(o, "releaseFormat")
             fo.rel = J.str(J.trim(J.u16(rel)))
             if isPtLang(lang) { ptAll.append(fo) } else { others.append(fo) }
         }
-        // as que casam com o hash vêm primeiro (mantém a ordem do addon dentro de cada grupo) antes de cortar em 10
-        for pass in 0..<2 { for f in ptAll where f.hashMatch == (pass == 0) && res.pt.count < 10 { res.pt.append(f) } }
+        // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
+        let hs = ptAll.map { $0.hashMatch }, ns = ptAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = ptAll.map { $0.fpsMilli }, vr = ptAll.map { SubtitlePre.variantOfLang($0.lang) }
+        for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { res.pt.append(ptAll[i]) }
         // referência: de preferência inglês (eng) com hash; até 3
         for pass in 0..<2 {
             for f in others {
@@ -285,6 +295,7 @@ enum SubtitleSync {
     /// Ordem final: primeiro as ALINHADAS a uma referência (maior nota primeiro); depois as demais pela heurística de fim da legenda,
     /// usada também quando não há referência (ver o comentário do SubtitleSync.rank no Android).
     static func rank(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) -> [Cand] {
+        prepareByDuration(all, len, videoName, lg)
         var good: [Cand] = [], rest: [Cand] = []
         for c in all { if c.aligned || c.refSelf { good.append(c) } else { rest.append(c) } }
         for c in all where c.ptVariant < 0 { c.ptVariant = AudioPtVariant.detect(c.lang, c.text) }
@@ -384,6 +395,31 @@ enum SubtitleSync {
         return out
     }
 
+    /// Pré-arranque (igual a SubtitleSync.prepareByDuration do Android): com a duração do ficheiro marca em cada legenda se o fim dela bate (durFit) e, SÓ com prova
+    /// (SubtitlePre.scaleProof), reescala uma legenda de outro fps ANTES de ser mostrada. Nunca mexe na do hash, na já alinhada, nem em "por partes".
+    static func prepareByDuration(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) {
+        if len < SourceVersion.minRealMs { return }
+        let hint = SubtitlePre.fileFpsHint(videoName)
+        for c in all {
+            guard let text = c.text else { continue }
+            c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli)
+            if c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed { continue }
+            let r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint)
+            if r <= 0 || c.file == nil { continue }
+            let fixed = J.str(SubtitleAlign.transform(J.u16(text), r, 0))
+            let nl = SubtitleText.lastCueEnd(fixed)
+            if !SubtitlePre.endsAt(len, nl) { continue }   // depois de reescalada tem de bater SEM mais escala nenhuma
+            do { try Data(fixed.utf8).write(to: c.file!) } catch { continue }
+            lg.a("\n  #\(c.rank) pré-arranque: fim \(c.lastMs)->\(nl)ms (\(c.fpsMilli) fps declarados, escala " + f4(r) + ", duração do ficheiro \(len)ms)")
+            c.text = fixed
+            c.lastMs = nl
+            c.fixed = true
+            c.preScale = r
+            c.durFit = 1
+            c.sig = "pre" + f4(r)
+        }
+    }
+
     /// 0 = PT-PT, 1 = PT-BR ou desconhecida: só serve para ordenar
     static func variantTier(_ c: Cand) -> Int { return c.ptVariant == AudioPtVariant.pt ? 0 : 1 }
 
@@ -457,8 +493,13 @@ enum SubtitleSync {
             // só ordena (nenhuma porta muda): parecença do nome da release, taxa de quadros que o nome sugere, e PT-PT antes de PT-BR
             c.score = fit + 0.01 * Double(c.rank) + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0)
                 - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * Double(variantTier(c))
+                + (c.hashMatch ? 0 : SubtitlePre.scoreAdj(c.durFit))
             lg.a("\n  #\(c.rank) fim=\(c.lastMs)ms hash=\(c.hashMatch) corrigida=\(c.fixed) nota=" + f4(c.score))
         }
-        return SubtitleAlign.stableSorted(use) { $0.score < $1.score }
+        return SubtitleAlign.stableSorted(use) { a, b in
+            let ha = SubtitlePre.hashFirst(a.hashMatch, a.durFit), hb = SubtitlePre.hashFirst(b.hashMatch, b.durFit)
+            if ha != hb { return ha }   // a do hash fica à frente (a não ser que o fim dela prove que não é deste ficheiro)
+            return a.score < b.score
+        }
     }
 }

@@ -322,7 +322,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             ctl.step = "a procurar legendas";
             final String subsBase = cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE;
             final SubTestEngine.Title tt = t;
-            SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> SubtitleSync.search(subsBase, tt.type, tt.videoId, ex));
+            SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> SubtitleSync.search(subsBase, tt.type, tt.videoId, ex, fname));
             bytes.addAndGet(ho.plainFallback && ho.sent ? 60_000 : 30_000);
             SubTestHash.fill(r, ho, src.label);
             if (ho.sr.pt.isEmpty()) {
@@ -390,7 +390,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
             SubtitleSync.Cand c = new SubtitleSync.Cand();
             c.url = fo.url; c.file = f; c.text = text; c.rawText = text; c.lastMs = SubtitleText.lastCueEnd(text);
-            c.rank = rank; c.hashMatch = fo.hashMatch; c.rel = fo.rel; c.lang = fo.lang;
+            c.rank = rank; c.hashMatch = fo.hashMatch; c.rel = fo.rel; c.lang = fo.lang; c.fpsMilli = fo.fpsMilli;
             c.ptVariant = PtVariant.detect(fo.lang, text);
             return c;
         } catch (Exception e) { return null; }
@@ -408,7 +408,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
 
     /**
      * O que o player faria com as legendas deste ficheiro (mesmo código: SubtitleSync.alignAll e SubtitleSync.rank, mesmas portas), para o teste medir o produto e não
-     * só o piso "primeira PT do addon + áudio". Mede também se o ficheiro traz PT embutida (o player usa-a). Limites iguais aos do player: até 10 PT, 4 ligações,
+     * só o piso "primeira PT do addon + áudio". Mede também se o ficheiro traz PT embutida (o player usa-a). Limites iguais aos do player: até 5 PT (SubtitlePre.MAX_PT), 4 ligações,
      * 20 s para descarregar, referência de tempo do hash (as que o addon marca m=h) ou, se não houver nenhuma, os tempos de uma legenda embutida de outro idioma (12 s).
      */
     private Pick playerPick(Src src, SubTestHash.Outcome ho, String fname, long runtimeMs, int idx, java.util.concurrent.atomic.AtomicLong bytes) {
@@ -454,7 +454,10 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             StringBuilder lg = new StringBuilder();
             SubtitleSync.AlignReport ar = SubtitleSync.alignAll(ok, refStarts, lg);
             pk.aligned = ar.aligned;
-            long len = runtimeMs > 0 ? runtimeMs : 100 * 60_000L;
+            // pré-arranque: a duração REAL do ficheiro (cabeçalho, 1-2 pedidos Range de ~144 KiB) manda, como no player; sem ela o runtime do catálogo
+            long fileMs = SourceProbe.duration(null, src.url, 2500);
+            if (fileMs > 0) bytes.addAndGet(SourceProbe.lastBytes);
+            long len = fileMs >= SourceVersion.MIN_REAL_MS ? fileMs : runtimeMs > 0 ? runtimeMs : 100 * 60_000L;
             pk.ranked = SubtitleSync.rank(ok, len, fname, lg);
             pk.kind = ar.refKind.equals("nenhuma") ? "lista" : ar.refKind;
             return pk;

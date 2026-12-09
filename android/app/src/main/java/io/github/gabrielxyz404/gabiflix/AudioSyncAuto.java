@@ -158,6 +158,12 @@ final class AudioSyncAuto {
         boolean manualRun;
         /** a confirmação com 1 janela (referência fiável) já foi tentada nesta sessão */
         boolean confirmTried;
+        /** verificação a meio (SubtitlePre.midDue): feita (uma vez por legenda e sessão), ou a legenda não a admite (por partes) */
+        boolean midDone, pcs;
+        /** a correção a meio: a partir deste instante do vídeo vale o deslocamento midOff (antes dele o antigo); midOn = ligada */
+        boolean midOn;
+        double midOff;
+        long midFrom;
         /** ajustes manuais do atraso: {tempo do vídeo (ms), atraso (ms), relógio (ms)}; os últimos 4 ficam guardados por legenda */
         final ArrayList<long[]> pts = new ArrayList<>();
     }
@@ -543,11 +549,14 @@ final class AudioSyncAuto {
                 if (h.delayMs() != s.lastWritten) {
                     s.st = HOLD;
                     s.manualEdited = true;
+                    s.midOn = false;
                     log("atraso mexido à mão: não mexo no atraso; só uma nova análise se também houver um salto de mais de " + farSeekMs / 1000 + " s na linha do tempo");
                     return;
                 }
                 if (running || core.busy()) return;
-                if (Math.abs(s.mScale - 1.0) > 1e-9 && now >= s.nextFollowAt && pl) follow(s, now);
+                if (s.midOn && now >= s.nextFollowAt && pl) midFollow(s, now);
+                else if (Math.abs(s.mScale - 1.0) > 1e-9 && now >= s.nextFollowAt && pl) follow(s, now);
+                if (pl && !s.midDone && midReady(s, k, now)) startMid(s, cand, k, now);
                 break;
             case HOLD:
                 if (running || core.busy() || !pl) return;
@@ -581,6 +590,7 @@ final class AudioSyncAuto {
                     String sg = act.getSharedPreferences(PREFS_PC, Activity.MODE_PRIVATE).getString(k, null);
                     if (sg != null && saved == 0 && h.delayMs() == 0) {
                         h.applyPieces(cand, segsFromString(sg));
+                        s.pcs = true;
                         s.mScale = 1.0; s.mOffset = 0; s.lastWritten = 0; s.st = DONE; s.nextFollowAt = 0;
                         trigger("início", k, "ignorado: ajuste por partes confiante guardado: reaplicado sem captura");
                         status("Legenda acertada pelo áudio antes (por partes).", TONE_GOOD);
@@ -993,6 +1003,7 @@ final class AudioSyncAuto {
     private void applyPieced(String k, Sub s, SubtitleSync.Cand c, int d0, AudioSyncCore.Outcome o) {
         if (c == null) { log("por partes: sem legenda ativa para reescrever"); return; }
         h.applyPieces(c, o.pieces);
+        s.pcs = true;
         h.corrected();
         if (d0 != 0) writeDelay(0, false);
         s.mScale = 1.0; s.mOffset = 0; s.lastWritten = h.delayMs();
@@ -1076,7 +1087,7 @@ final class AudioSyncAuto {
         }
         if (best == null) {
             log("ajuste manual: " + s.pts.size() + " ponto(s); nenhum par com mais de 10 min e mudança que bata com uma razão de fps conhecida");
-            if (s.st == DONE && Math.abs(s.mScale - 1.0) < 1e-9 && d != s.lastWritten) { s.st = HOLD; s.manualEdited = true; }
+            if (s.st == DONE && Math.abs(s.mScale - 1.0) < 1e-9 && d != s.lastWritten) { s.st = HOLD; s.manualEdited = true; s.midOn = false; }
             return;
         }
         s.mScale = best.scale;
@@ -1111,6 +1122,108 @@ final class AudioSyncAuto {
                     : o.kind == AudioSyncCore.Outcome.CANCELLED ? "cancelado" : o.kind == AudioSyncCore.Outcome.SKIPPED ? "pulado" : "erro", decision, o.scale, o.offsetMs, o.result == null ? 0 : o.result.z,
                     h.subSource(), h.url(), h.durationMs(), s.attempts + 1, body);
         } catch (Throwable ignored) {}
+    }
+
+
+    // ------------------------------------------------------------ verificação a meio do filme (uma vez, 1-2 janelas, origem=meio)
+
+    /** o limite de leitura por janela da verificação a meio (a estimativa é o tamanho do ficheiro repartido pela duração): remuxes enormes não se reverificam */
+    private static final long MID_MAX_BYTES = 160L * 1024 * 1024;
+    private long midLogAt;
+
+    /** pronta: a legenda ativa está confirmada (DONE), sem ajuste manual nem por partes, o filme toca há um bocado sem engasgos e a posição está em 45-55 % */
+    private boolean midReady(Sub s, String k, long now) {
+        if (running || core.busy() || s.manualRun || s.manualEdited || s.pcs) return false;
+        if (!SubtitlePre.midDue(h.timeMs(), h.durationMs(), false)) return false;
+        if (now - playingSince < 5_000 || (lastStallAt > 0 && now - lastStallAt < 8_000) || now - lastSeekAt < 6_000) return false;
+        if (!memOk()) return false;
+        return true;
+    }
+
+    private void startMid(final Sub s, final SubtitleSync.Cand cand, final String k, long now) {
+        s.midDone = true;
+        if (cand == null || cand.text == null) return;
+        final int tok = token.incrementAndGet();
+        running = true;
+        runTok = tok;
+        s.analyses++;
+        trigger("meio-do-filme", k, "reverificação (1-2 janelas, origem=meio)");
+        final int d0 = h.delayMs();
+        final long pos = h.timeMs(), dur = h.durationMs();
+        final String url = h.url(), text = cand.text;
+        final double scale = s.mScale, off = s.mOffset;
+        final int trackId = h.audioTrackId();
+        final long t0 = SystemClock.uptimeMillis();
+        log("meio do filme: posição " + pos / 1000 + " s de " + dur / 1000 + " s (" + Math.round(100.0 * pos / dur) + " %), modelo escala " + scale + " desl " + Math.round(off) + " ms");
+        resetHealth();
+        runStartedAt = t0;
+        stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
+        core.prepare(tok);
+        exec(() -> {
+            core.audioTrackId = trackId;
+            AudioSyncCore.Check c1 = core.recheck(url, text, dur, pos, scale, off, null, new ArrayList<>(), MID_MAX_BYTES);
+            AudioSyncCore.Check c2 = null;
+            if (c1.kind == AudioSyncCore.Outcome.OK && c1.out != null && c1.out.verdict != io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.KEEP && c1.window != null) {
+                long second = SubtitlePre.midSecondWindow(pos, dur);
+                if (second > 0) {
+                    ArrayList<io.github.gabrielxyz404.gabiflix.audiosync.Window> failing = new ArrayList<>();
+                    failing.add(c1.window);
+                    c2 = core.recheck(url, text, dur, second, pos, scale, off, c1.out, failing, MID_MAX_BYTES);
+                }
+            }
+            final AudioSyncCore.Check f1 = c1, f2 = c2;
+            ui.post(() -> finishMid(tok, k, s, d0, pos, dur, scale, off, f1, f2, SystemClock.uptimeMillis() - t0));
+        });
+    }
+
+    private void finishMid(int tok, String k, Sub s, int d0, long pos, long dur, double scale, double off, AudioSyncCore.Check c1, AudioSyncCore.Check c2, long tookMs) {
+        try {
+            if (tok == runTok) { running = false; runTok = -1; core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; }
+            if (stopped || tok != token.get()) { log("meio do filme: resultado descartado (outra execução/legenda/tela)"); return; }
+            AudioSyncCore.Check last = c2 != null ? c2 : c1;
+            int windows = (c1.window != null ? 1 : 0) + (c2 != null && c2.window != null ? 1 : 0);
+            io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Out ro = last.out;
+            String decision;
+            boolean apply = false;
+            if (last.kind != AudioSyncCore.Outcome.OK || ro == null) decision = "nada: " + last.note;
+            else if (c1.explained) decision = "mantida: o modelo atual explica o áudio a meio";
+            else if (ro.verdict == io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.KEEP) decision = "mantida: " + ro.reason;
+            else if (ro.verdict == io.github.gabrielxyz404.gabiflix.audiosync.Recheck.Verdict.PROPOSED) decision = "mantida: salto proposto, sem confirmação (" + ro.reason + ")";
+            else {
+                double jump = ro.newOffsetMs - off;
+                if (!SubtitlePre.midApply(true, windows, jump, ro.applyFromSubMs != Long.MAX_VALUE)) decision = "mantida: salto de " + Math.round(jump) + " ms sem prova suficiente (janelas=" + windows + ", pausa para aplicar=" + (ro.applyFromSubMs != Long.MAX_VALUE) + ")";
+                else if (h.delayMs() != d0 || s.st != DONE || s.manualEdited) decision = "mantida: o utilizador mexeu no atraso";
+                else if (key == null || !key.equals(k)) decision = "mantida: a legenda ativa mudou";
+                else {
+                    apply = true;
+                    s.midOn = true;
+                    s.midOff = ro.newOffsetMs;
+                    s.midFrom = Math.round(scale * ro.applyFromSubMs + off);
+                    s.nextFollowAt = 0;
+                    decision = "corrigida: salto de " + Math.round(jump) + " ms a partir de " + s.midFrom / 1000 + " s (" + ro.reason + ")";
+                }
+            }
+            log("meio do filme: " + decision + " | janelas=" + windows + " análise=" + tookMs + " ms | " + last.note + " | origem=meio");
+            if (apply) {
+                h.corrected();
+                status("Legenda acertada a meio do filme (" + secs(Math.round(s.midOff - off)) + ").", TONE_GOOD);
+            }
+            try {
+                String body = "origem=meio\nduracao_s=" + dur / 1000 + " posicao_s=" + pos / 1000 + " janelas=" + windows + " motor=" + AudioSyncCore.VERSION + "\ndecisao=" + decision + "\nmodelo escala=" + scale + " deslocamento_ms=" + Math.round(off)
+                        + "\ntempos total_ms=" + tookMs + " captura_ms=" + c1.tookMs + (c2 != null ? "+" + c2.tookMs : "") + "\nnota=" + last.note + "\n";
+                CrashReporter.analise("automatico", apply ? "corrigir" : "ja_certa", decision, scale, apply ? s.midOff : off, ro == null ? 0 : ro.z, h.subSource(), h.url(), dur, 1, body);
+            } catch (Throwable ignored) {}
+        } catch (Throwable t) { fail("verificação a meio", t); }
+    }
+
+    /** a correção a meio vale a partir de midFrom (instante do vídeo): antes, o deslocamento antigo; depois, o novo (acompanha saltos para trás e para a frente) */
+    private void midFollow(Sub s, long now) {
+        s.nextFollowAt = now + 1_000;
+        long t = h.timeMs();
+        int d = delayAt(s.mScale, t >= s.midFrom ? s.midOff : s.mOffset, t);
+        if (Math.abs(d - h.delayMs()) < 100) return;
+        writeDelay(d, false);
+        s.lastWritten = d;
     }
 
     // ------------------------------------------------------------ escala diferente de 1: o atraso acompanha o modelo (sem nova análise)

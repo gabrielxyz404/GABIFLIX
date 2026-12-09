@@ -101,6 +101,12 @@ final class AudioSyncAuto {
         var stallAborts = 0
         /** a análise corrente começou com um atraso manual (só a escala pode mudar) */
         var manualRun = false
+        /** verificação a meio (SubtitlePre.midDue): feita (uma vez por legenda e sessão), ou a legenda não a admite (por partes) */
+        var midDone = false, pcs = false
+        /** a correção a meio: a partir de midFrom (instante do vídeo) vale o deslocamento midOff (antes, o antigo); midOn = ligada */
+        var midOn = false
+        var midOff = 0.0
+        var midFrom = 0
         /** ajustes manuais do atraso: (tempo do vídeo ms, atraso ms, relógio ms); os últimos 4 ficam guardados por legenda */
         var pts: [(Int, Int, Int)] = []
     }
@@ -521,11 +527,14 @@ final class AudioSyncAuto {
             if h.delayMs() != s.lastWritten {
                 s.st = .hold
                 s.manualEdited = true
+                s.midOn = false
                 log("atraso mexido à mão: não mexo no atraso; só uma nova análise se também houver um salto de mais de \(farSeekMs / 1000) s na linha do tempo")
                 return
             }
             if running || core.busy { return }
-            if abs(s.mScale - 1.0) > 1e-9 && now >= s.nextFollowAt && pl { follow(s, now) }
+            if s.midOn && now >= s.nextFollowAt && pl { midFollow(s, now) }
+            else if abs(s.mScale - 1.0) > 1e-9 && now >= s.nextFollowAt && pl { follow(s, now) }
+            if pl && !s.midDone && midReady(s, now) { startMid(s, cd, kk) }
         case .hold:
             if running || core.busy || !pl { return }
             if s.manualEdited && s.farSeek && h.durationMs() > 0 {
@@ -546,6 +555,7 @@ final class AudioSyncAuto {
             if m[1] == "pc" {
                 if let sg = UserDefaults.standard.string(forKey: AudioSyncAuto.pcPrefix + k).flatMap({ AudioSyncAuto.segsFromString($0) }), saved == 0, h.delayMs() == 0 {
                     h.applyPieces(cand, sg)
+                    s.pcs = true
                     s.mScale = 1.0; s.mOffset = 0; s.lastWritten = 0; s.st = .done; s.nextFollowAt = 0
                     trigger("início", k, "ignorado: ajuste por partes confiante guardado: reaplicado sem captura")
                     return
@@ -878,6 +888,7 @@ final class AudioSyncAuto {
     private func applyPieced(_ k: String, _ s: Sub, _ c: SubtitleSync.Cand?, _ d0: Int, _ o: AudioSyncCore.Outcome) {
         guard let c = c, let pcs = o.pieces else { log("por partes: sem legenda ativa para reescrever"); return }
         h.applyPieces(c, pcs)
+        s.pcs = true
         h.corrected()
         if d0 != 0 { writeDelay(0, false) }
         s.mScale = 1.0; s.mOffset = 0; s.lastWritten = h.delayMs()
@@ -972,6 +983,102 @@ final class AudioSyncAuto {
         }
     }
 
+
+    // ------------------------------------------------------------ verificação a meio do filme (uma vez, 1-2 janelas, origem=meio)
+
+    /** o limite de leitura por janela da verificação a meio (a estimativa é o tamanho do ficheiro repartido pela duração): remuxes enormes não se reverificam */
+    private static let midMaxBytes = 160 * 1024 * 1024
+
+    /** pronta: a legenda ativa está confirmada (done), sem ajuste manual nem por partes, o filme toca sem engasgos e a posição está em 45-55 % */
+    private func midReady(_ s: Sub, _ now: Int) -> Bool {
+        if running || core.busy || s.manualRun || s.manualEdited || s.pcs { return false }
+        if !SubtitlePre.midDue(Int64(h.timeMs()), Int64(h.durationMs()), done: false) { return false }
+        let sp = sincePlayMs()
+        if sp >= 0 && sp < 5000 { return false }
+        if stalled || (lastStallAt > 0 && now - lastStallAt < 8000) || now < seekGraceUntil { return false }
+        return true
+    }
+
+    private func startMid(_ s: Sub, _ cand: SubtitleSync.Cand, _ k: String) {
+        s.midDone = true
+        guard let text = cand.text else { return }
+        token.value += 1
+        let tok = token.value
+        running = true
+        runTok = tok
+        s.analyses += 1
+        trigger("meio-do-filme", k, "reverificação (1-2 janelas, origem=meio)")
+        let d0 = h.delayMs()
+        let pos = h.timeMs(), dur = h.durationMs()
+        let url = h.url()
+        let scale = s.mScale, off = s.mOffset
+        let t0 = AudioSyncAuto.now()
+        log("meio do filme: posição \(pos / 1000) s de \(dur / 1000) s (\(Int((100.0 * Double(pos) / Double(dur)).rounded())) %), modelo escala \(scale) desl \(Int(off.rounded())) ms")
+        resetHealth()
+        core.prepare(tok)
+        queue.async { [weak self] in
+            guard let self = self else { return }
+            let c1 = self.core.recheck(url: url, subText: text, durMs: dur, posMs: pos, scale: scale, offsetMs: off, prev: nil, failing: [], maxBytes: AudioSyncAuto.midMaxBytes)
+            var c2: AudioSyncCore.Check? = nil
+            if c1.kind == .ok, let o1 = c1.out, o1.verdict != .keep, let w1 = c1.window {
+                let second = SubtitlePre.midSecondWindow(Int64(pos), Int64(dur))
+                if second > 0 {
+                    c2 = self.core.recheck(url: url, subText: text, durMs: dur, captureMs: Int(second), applyMs: pos, scale: scale, offsetMs: off, prev: o1, failing: [w1], maxBytes: AudioSyncAuto.midMaxBytes)
+                }
+            }
+            DispatchQueue.main.async { self.finishMid(tok, k, s, d0, pos, dur, scale, off, c1, c2, AudioSyncAuto.now() - t0) }
+        }
+    }
+
+    private func finishMid(_ tok: Int, _ k: String, _ s: Sub, _ d0: Int, _ pos: Int, _ dur: Int, _ scale: Double, _ off: Double, _ c1: AudioSyncCore.Check, _ c2: AudioSyncCore.Check?, _ tookMs: Int) {
+        if tok == runTok { running = false; runTok = -1 }
+        if stopped || tok != token.value { log("meio do filme: resultado descartado (outra execução/legenda/tela)"); return }
+        let last = c2 ?? c1
+        let windows = (c1.window != nil ? 1 : 0) + (c2?.window != nil ? 1 : 0)
+        let ro = last.out
+        var decision: String
+        var apply = false
+        if last.kind != .ok || ro == nil { decision = "nada: " + last.note }
+        else if c1.explained { decision = "mantida: o modelo atual explica o áudio a meio" }
+        else if ro!.verdict == .keep { decision = "mantida: " + ro!.reason }
+        else if ro!.verdict == .proposed { decision = "mantida: salto proposto, sem confirmação (" + ro!.reason + ")" }
+        else {
+            let r = ro!
+            let jump = r.newOffsetMs - off
+            let hasGap = r.applyFromSubMs != Int.max
+            if !SubtitlePre.midApply(change: true, windows: windows, jumpMs: jump, hasGap: hasGap) { decision = "mantida: salto de \(Int(jump.rounded())) ms sem prova suficiente (janelas=\(windows), pausa para aplicar=\(hasGap))" }
+            else if h.delayMs() != d0 || s.st != .done || s.manualEdited { decision = "mantida: o utilizador mexeu no atraso" }
+            else if key == nil || key! != k { decision = "mantida: a legenda ativa mudou" }
+            else {
+                apply = true
+                s.midOn = true
+                s.midOff = r.newOffsetMs
+                s.midFrom = Int((scale * Double(r.applyFromSubMs) + off).rounded())
+                s.nextFollowAt = 0
+                decision = "corrigida: salto de \(Int(jump.rounded())) ms a partir de \(s.midFrom / 1000) s (\(r.reason))"
+            }
+        }
+        log("meio do filme: \(decision) | janelas=\(windows) análise=\(tookMs) ms | \(last.note) | origem=meio")
+        if apply {
+            h.corrected()
+            h.notice("Legenda acertada a meio do filme (" + AudioSyncAuto.secs(Int((s.midOff - off).rounded())) + ").")
+        }
+        let body = "origem=meio\nduracao_s=\(dur / 1000) posicao_s=\(pos / 1000) janelas=\(windows)\ndecisao=\(decision)\nmodelo escala=\(scale) deslocamento_ms=\(Int(off.rounded()))\ntempos total_ms=\(tookMs) captura_ms=\(c1.tookMs)" + (c2 != nil ? "+\(c2!.tookMs)" : "") + "\nnota=\(last.note)\n"
+        log("ANALISE\n" + body)
+        AnalysisReport.send(origin: "automatico", result: apply ? "corrigir" : "ja_certa", reason: decision, scale: scale, offsetMs: apply ? s.midOff : off, z: ro?.z ?? 0,
+                            subSource: "externa", fpsHint: AnalysisReport.fpsHint(scale), url: h.url(), durationMs: dur, attempt: 1, engineBody: body)
+    }
+
+    /** a correção a meio vale a partir de midFrom (instante do vídeo): antes, o deslocamento antigo; depois, o novo (acompanha saltos para trás e para a frente) */
+    private func midFollow(_ s: Sub, _ now: Int) {
+        s.nextFollowAt = now + 1_000
+        let t = h.timeMs()
+        let d = AudioSyncAuto.delayAt(s.mScale, t >= s.midFrom ? s.midOff : s.mOffset, t)
+        if abs(d - h.delayMs()) < 100 { return }
+        writeDelay(d, false)
+        s.lastWritten = d
+    }
+
     // ------------------------------------------------------------ escala diferente de 1: o atraso acompanha o modelo (sem nova análise)
 
     private static func delayAt(_ a: Double, _ off: Double, _ t: Int) -> Int {
@@ -1050,7 +1157,7 @@ final class AudioSyncAuto {
         }
         guard let b = best, let w = with else {
             log("ajuste manual: \(s.pts.count) ponto(s); nenhum par com mais de 10 min e mudança que bata com uma razão de fps conhecida")
-            if s.st == .done && abs(s.mScale - 1.0) < 1e-9 && d != s.lastWritten { s.st = .hold; s.manualEdited = true }
+            if s.st == .done && abs(s.mScale - 1.0) < 1e-9 && d != s.lastWritten { s.st = .hold; s.manualEdited = true; s.midOn = false }
             return
         }
         s.mScale = b.scale

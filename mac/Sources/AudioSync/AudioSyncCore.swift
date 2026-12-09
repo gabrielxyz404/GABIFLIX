@@ -937,6 +937,12 @@ final class AudioSyncCore {
      * model = (scale, offsetMs) em uso; failing = janelas recentes que o modelo não explicava (até 2)
      */
     func recheck(url: URL, subText: String?, durMs: Int, posMs: Int, scale: Double, offsetMs: Double, prev: AudioRecheck.Out?, failing: [AudioWindow], maxBytes: Int) -> Check {
+        return recheck(url: url, subText: subText, durMs: durMs, captureMs: posMs, applyMs: posMs, scale: scale, offsetMs: offsetMs, prev: prev, failing: failing, maxBytes: maxBytes)
+    }
+
+    /// captura em captureMs; applyMs = a posição de reprodução de que se parte para "a próxima pausa entre falas" (a verificação a meio captura 2 janelas seguidas e aplica a partir da 1.ª)
+    func recheck(url: URL, subText: String?, durMs: Int, captureMs: Int, applyMs: Int, scale: Double, offsetMs: Double, prev: AudioRecheck.Out?, failing: [AudioWindow], maxBytes: Int) -> Check {
+        let posMs = captureMs
         runLock.lock()
         defer { runLock.unlock() }
         setBusy(true)
@@ -969,7 +975,7 @@ final class AudioSyncCore {
         cur.scale = scale
         cur.offsetMs = offsetMs
         let wins = [w] + failing
-        let ro = AudioRecheck.check(cues, wins, cur, posMs, durMs, false, prev, AudioAligner.Params(), AudioRecheck.Params())
+        let ro = AudioRecheck.check(cues, wins, cur, applyMs, durMs, false, prev, AudioAligner.Params(), AudioRecheck.Params())
         ck.out = ro
         ck.explained = ro.verdict == .keep && ro.reason == "ok"
         ck.kind = .ok

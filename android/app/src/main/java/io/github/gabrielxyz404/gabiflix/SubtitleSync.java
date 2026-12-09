@@ -99,6 +99,9 @@ final class SubtitleSync {
         boolean partial;      // cobre só parte do vídeo (ex.: só o CD1 do filme): vai depois das completas
         boolean sparse;       // tem muito menos falas que a referência (forçada / só falas estrangeiras / incompleta): nunca é a primeira
         String sig = "raw";   // assinatura da reescrita automática (escala/deslocamento/partes): o atraso manual guardado só vale para a MESMA reescrita
+        int fpsMilli;         // taxa de quadros declarada pelo addon (milésimos: 23976, 25000...; 0 = não declarada)
+        int durFit;           // pré-arranque: 1 = o fim da legenda bate com a duração do ficheiro, -1 = não bate, 0 = não se sabe (SubtitlePre.durFit)
+        double preScale = 1.0;// pré-arranque: a escala de fps aplicada ANTES de tocar (1 = nenhuma)
     }
 
     /** um resultado da busca no addon */
@@ -107,6 +110,7 @@ final class SubtitleSync {
         final boolean hashMatch;
         final String lang;
         String rel = "";
+        int fpsMilli;         // taxa de quadros declarada pelo addon (0 = não declarada)
         Found(String url, boolean hashMatch, String lang) { this.url = url; this.hashMatch = hashMatch; this.lang = lang; }
     }
 
@@ -308,16 +312,18 @@ final class SubtitleSync {
     /** legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma) */
     static final String SUBS_BASE = "https://opensubtitles-v3.strem.io";
 
-    static SearchResult search(String type, String id, String extras) { return search(SUBS_BASE, type, id, extras); }
+    static SearchResult search(String type, String id, String extras) { return search(SUBS_BASE, type, id, extras, null); }
 
-    /** {@code base}: só o teste de legendas com servidor falso passa outro endereço (nunca um estado global) */
-    static SearchResult search(String base, String type, String id, String extras) {
+    static SearchResult search(String base, String type, String id, String extras) { return search(base, type, id, extras, null); }
+
+    /** {@code base}: só o teste de legendas com servidor falso passa outro endereço (nunca um estado global); {@code videoName}: o nome do ficheiro (ordena as 5 PT pela release) */
+    static SearchResult search(String base, String type, String id, String extras, String videoName) {
         try {
             String api = base + "/subtitles/" + Uri.encode(type) + "/" + Uri.encode(id, ":")
                     + (extras == null || extras.isEmpty() ? "" : "/" + extras) + ".json";
             byte[] data = PlayerActivity.httpGet(api);
             if (data == null) return new SearchResult();
-            return parse(data);
+            return parse(data, videoName);
         } catch (Exception ignored) { return new SearchResult(); }
     }
 
@@ -333,7 +339,13 @@ final class SubtitleSync {
     }
 
     /** a resposta do addon já descarregada -> português (hash primeiro) e referências; separada de search() para ser provada na JVM (sem rede nem Android) */
-    static SearchResult parse(byte[] data) {
+    static SearchResult parse(byte[] data) { return parse(data, null); }
+
+    /**
+     * No máximo SubtitlePre.MAX_PT (5) legendas PT, pela compatibilidade com o ficheiro (videoName = o nome dele, pode ser null): hash 'h' > mesma release > fps compatível > resto,
+     * PT-PT antes de PT-BR em empate, depois a ordem do addon.
+     */
+    static SearchResult parse(byte[] data, String videoName) {
         SearchResult res = new SearchResult();
         try {
             org.json.JSONArray arr = new org.json.JSONObject(new String(data, StandardCharsets.UTF_8)).optJSONArray("subtitles");
@@ -350,12 +362,18 @@ final class SubtitleSync {
                 // o addon marca as que casam com o hash do ficheiro (medido no addon público a 08/12/2026: m="h"; m="i" = só o id do título)
                 boolean hash = isHashMark(o.optString("m", ""));
                 Found fo = new Found(url, hash, lang);
+                fo.fpsMilli = Math.max(0, o.optInt("fpsMilli"));
                 fo.rel = (o.optString("subtitleFileName", "") + " " + o.optString("movieReleaseName", "") + " " + o.optString("releaseGroup", "") + " " + o.optString("releaseFormat", "")).trim();
                 if (isPtLang(lang)) ptAll.add(fo);
                 else others.add(fo);
             }
-            // as que casam com o hash vêm primeiro (mantém a ordem do addon dentro de cada grupo) antes de cortar em 10
-            for (int pass = 0; pass < 2; pass++) for (Found f : ptAll) if (f.hashMatch == (pass == 0) && res.pt.size() < 10) res.pt.add(f);
+            // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
+            int n = ptAll.size();
+            boolean[] hs = new boolean[n];
+            double[] ns = new double[n];
+            int[] fp = new int[n], vr = new int[n];
+            for (int i = 0; i < n; i++) { Found f = ptAll.get(i); hs[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; vr[i] = SubtitlePre.variantOfLang(f.lang); }
+            for (int i : SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_PT)) res.pt.add(ptAll.get(i));
             // referência: de preferência inglês (eng) com hash; até 3
             for (int pass = 0; pass < 2; pass++) {
                 for (Found f : others) {
@@ -561,6 +579,7 @@ final class SubtitleSync {
 
     /** videoName = nome do arquivo de vídeo (para comparar com a release de cada legenda no consenso); pode ser null */
     static ArrayList<Cand> rank(List<Cand> all, long len, String videoName, StringBuilder lg) {
+        prepareByDuration(all, len, videoName, lg);
         ArrayList<Cand> good = new ArrayList<>(), rest = new ArrayList<>();
         for (Cand c : all) { if (c.aligned || c.refSelf) good.add(c); else rest.add(c); }
         for (Cand c : all) if (c.ptVariant < 0) c.ptVariant = io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(c.lang, c.text);
@@ -584,6 +603,40 @@ final class SubtitleSync {
         for (Cand c : out) (c.sparse && !c.refSelf ? thin : full).add(c);
         full.addAll(thin);
         return full;
+    }
+
+    // ---------- pré-arranque: a duração do ficheiro ----------
+    /**
+     * Com a duração do ficheiro (do cabeçalho ou do leitor): marca em cada legenda se o fim dela bate (durFit) e, SÓ com prova (SubtitlePre.scaleProof), reescala uma legenda
+     * de outro fps ANTES de ela ser mostrada (25 fps num ficheiro de 23,976: x1,0427). Nunca mexe na do hash, nem numa já alinhada a uma referência, nem em "por partes".
+     * Mesmo caminho no player e no teste de legendas (rank).
+     */
+    static void prepareByDuration(List<Cand> all, long len, String videoName, StringBuilder lg) {
+        if (len < SourceVersion.MIN_REAL_MS) return;
+        int hint = SubtitlePre.fileFpsHint(videoName);
+        for (Cand c : all) {
+            if (c.text == null) continue;
+            c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli);
+            if (c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed) continue;
+            double r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint);
+            if (r <= 0 || c.file == null) continue;
+            String fixed = SubtitleAlign.transform(c.text, r, 0);
+            long nl = SubtitleText.lastCueEnd(fixed);
+            if (!SubtitlePre.endsAt(len, nl)) continue;   // depois de reescalada tem de bater SEM mais escala nenhuma
+            try {
+                FileOutputStream os = new FileOutputStream(c.file);
+                os.write(fixed.getBytes(StandardCharsets.UTF_8));
+                os.close();
+            } catch (IOException e) { continue; }
+            lg.append("\n  #").append(c.rank).append(" pré-arranque: fim ").append(c.lastMs).append("->").append(nl).append("ms (").append(c.fpsMilli).append(" fps declarados, escala ")
+                    .append(String.format(Locale.ROOT, "%.4f", r)).append(", duração do ficheiro ").append(len).append("ms)");
+            c.text = fixed;
+            c.lastMs = nl;
+            c.fixed = true;
+            c.preScale = r;
+            c.durFit = 1;
+            c.sig = "pre" + String.format(Locale.ROOT, "%.4f", r);
+        }
     }
 
     // ---------- consenso (sem nenhuma referência de tempo) ----------
@@ -747,11 +800,16 @@ final class SubtitleSync {
             }
             // só ordena (nenhuma porta muda): parecença do nome da release, taxa de quadros que o nome sugere, e PT-PT antes de PT-BR
             c.score = fit + 0.01 * c.rank + (c.fixed ? 0.01 : 0) - (c.hashMatch ? 0.02 : 0)
-                    - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * variantTier(c);
+                    - 0.03 * SubtitleAlign.nameSimilarity(videoName, c.rel) + fpsPenalty(videoName, c.rel) + 0.012 * variantTier(c)
+                    + (c.hashMatch ? 0 : SubtitlePre.scoreAdj(c.durFit));
             lg.append("\n  #").append(c.rank).append(" fim=").append(c.lastMs).append("ms hash=").append(c.hashMatch)
                     .append(" corrigida=").append(c.fixed).append(" nota=").append(String.format(Locale.ROOT, "%.4f", c.score));
         }
-        Collections.sort(use, (a, b) -> Double.compare(a.score, b.score));
+        Collections.sort(use, (a, b) -> {
+            boolean ha = SubtitlePre.hashFirst(a.hashMatch, a.durFit), hb = SubtitlePre.hashFirst(b.hashMatch, b.durFit);
+            if (ha != hb) return ha ? -1 : 1;   // a do hash fica à frente (a não ser que o fim dela prove que não é deste ficheiro)
+            return Double.compare(a.score, b.score);
+        });
         return use;
     }
 }

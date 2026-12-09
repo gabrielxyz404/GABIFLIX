@@ -361,10 +361,10 @@ final class PlayerFlow {
 
     /// só corre depois de o áudio ter recusado a legenda (nada de pedidos extra no arranque): conta local primeiro (duração do leitor x fim das legendas); só se nenhuma legenda a
     /// explica pede o runtime do catálogo, uma vez, em fundo. Séries, legenda que acertou ou mexida à mão: nunca. Thread principal. noOther: nada a fazer / sem outra fonte (mostra o aviso)
-    func checkVersion(length: Int64, time: Int64, subEnds: [Int64], userEdits: Int, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
+    func checkVersion(length: Int64, time: Int64, subEnds: [Int64], subFps: [Int]? = nil, userEdits: Int, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
         if !audioRefused || verChecked || verPending || isSeries || subOk || userEdits > 0 || length <= 0 { return }
         verChecked = true
-        let fps = [Int](repeating: 0, count: subEnds.count)
+        let fps = subFps ?? [Int](repeating: 0, count: subEnds.count)
         if !SourceVersion.worthAsking(length, subEnds, fps, series: false, subOk: false) {
             log?("fonte de outra versão: a duração (\(length / 1000) s) é explicada pelas legendas: nada a fazer")
             return
@@ -384,11 +384,35 @@ final class PlayerFlow {
         }
     }
 
-    private func swapVersion(length: Int64, exp: Int64, time: Int64, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
+    /// PRÉ-ARRANQUE (sem esperar pela recusa do áudio; igual a PlayerFlow.preVersion do Android): chamado logo que as 5 PT estão lidas e a duração do ficheiro (cabeçalho) é conhecida.
+    /// Só filmes, sem legenda do hash, sem nenhuma legenda a explicar a duração, e só nos primeiros 2 min de reprodução; só troca para uma fonte provadamente compatível
+    /// (duração pelo cabeçalho bate com o catálogo). Nunca em série, nunca com ajuste manual. Em dúvida, fica. Thread principal.
+    func preVersion(length: Int64, ends: [Int64], fps: [Int], anyHash: Bool, time: @escaping () -> Int64, userEdits: @escaping () -> Int, swap: @escaping (FlowRequest) -> Void) {
+        if verChecked || verPending || isSeries || subOk || userEdits() > 0 { return }
+        if !SubtitlePre.preVersionWorth(length, ends, fps, anyHash: anyHash, series: isSeries) { log?("pré-arranque: fonte compatível com as legendas (ou sem prova): nada a fazer"); return }
+        verChecked = true
+        verPending = true
+        let pos0 = time()
+        DispatchQueue.global(qos: .utility).async { [self] in
+            let exp = Int64(SourceResolver.runtimeMs(metaBase: x.metaBase, type: "movie", id: videoId))
+            let other = SourceVersion.otherVersion(length, exp, ends, fps, series: false, subOk: false)
+            DispatchQueue.main.async {
+                self.verPending = false
+                let pos = time()
+                if self.subOk || userEdits() > 0 || pos > SubtitlePre.preSwapMaxPosMs { self.verChecked = false; return }
+                self.log?("pré-arranque: ficheiro \(length / 1000) s, catálogo \(exp / 1000) s, legendas \(ends.count) -> " + (other ? "OUTRA VERSÃO" : "compatível"))
+                if !other { return }
+                if self.x.bases.isEmpty || self.verSwitches >= PlayerFlow.maxVerSwitches || self.switches >= PlayerFlow.maxSwitches { self.verChecked = false; return }
+                self.swapVersion(length: length, exp: exp, time: Swift.max(pos, pos0), strict: true, swap: swap, noOther: { self.verChecked = false; self.log?("pré-arranque: nenhuma outra fonte provadamente compatível: fico com esta") })
+            }
+        }
+    }
+
+    private func swapVersion(length: Int64, exp: Int64, time: Int64, strict: Bool = false, swap: @escaping (FlowRequest) -> Void, noOther: @escaping () -> Void) {
         DispatchQueue.global(qos: .utility).async { [self] in
             let found = SourceResolver.streams(bases: x.bases, type: "movie", videoId: videoId)
             let ranked = SourceVersion.rankedAlternatives(cur: cur, cands: found, triedIds: triedIds, triedUrls: triedUrls, catalogTitle: x.title)
-            let pick = probeAndPick(ranked, exp)
+            let pick = probeAndPick(ranked, exp, strict: strict)
             log?("fonte de outra versão: \(found.count) fontes, \(ranked.count) do mesmo nível, escolhida=\(pick.map { $0.addon + " | " + $0.filename } ?? "nenhuma")")
             DispatchQueue.main.async {
                 guard let p = pick else { noOther(); return }
@@ -400,7 +424,7 @@ final class PlayerFlow {
 
     /// as 4 primeiras da ordem, sondadas em paralelo pelo cabeçalho (até ~144 KiB cada, 4 s no total): a primeira cuja duração bate com o catálogo ganha; as de duração desconhecida só
     /// valem se nenhuma bateu. Bloqueia: fora da thread principal
-    private func probeAndPick(_ ranked: [EpisodeFlow.Src], _ exp: Int64) -> EpisodeFlow.Src? {
+    private func probeAndPick(_ ranked: [EpisodeFlow.Src], _ exp: Int64, strict: Bool = false) -> EpisodeFlow.Src? {
         let top = Array(ranked.prefix(4))
         if top.isEmpty { return nil }
         let box = AudioBox<[Int64]>([Int64](repeating: 0, count: top.count))
@@ -419,10 +443,10 @@ final class PlayerFlow {
         for (i, c) in top.enumerated() {
             let fit = SourceVersion.fitExpected(dur[i], exp)
             log?("sonda: fonte \(i + 1) duração=\(dur[i] / 1000) s (" + (fit > 0 ? "bate" : fit < 0 ? "outra versão" : "desconhecida") + ")")
-            if fit > 0 { return c }
+            if SubtitlePre.swapTargetOk(fit) { return c }
             if fit == 0 && unknown == nil { unknown = c }
         }
-        return unknown
+        return strict ? nil : unknown
     }
 
     /// vale a pena pedir o link de novo ao addon antes de refazer a ligação?
