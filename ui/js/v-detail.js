@@ -42,6 +42,47 @@
         // ecrã largo (Mac/computador): desenho "A3+ Central"; no telemóvel a ficha é a de sempre. A condição é a do CSS (os @media são ajustados pelo zoom da interface)
         function isWide() { var sc = FP.scale || 1; return w.matchMedia('(min-width: ' + 900 * sc + 'px) and (min-height: ' + 560 * sc + 'px)').matches; }
         var wide = isWide(), wideVid = null, bgLayer = null, wImg = null, wSrc = '', wGlow = null, sim = null, simAsked = false, shownOnce = false;
+        // só no Mac (FP.app === 'mac'): logótipo oficial do título e página de baixo com Elenco + Semelhantes (a TV tem o mesmo desenho); a web e o telemóvel ficam como estavam
+        var mac = FP.app === 'mac', logo = { st: 0, img: null, timer: 0 }, titleRO = null;   // logo.st: 0 à espera, 1 logótipo à vista, 2 título em texto
+        // o endereço vem na própria ficha do Cinemeta (campo logo) ou deriva-se do código IMDb: nenhum pedido a mais para o descobrir; um só pedido (a imagem), em paralelo, que nunca bloqueia o desenho
+        function logoUrl(m) {
+            var u = m && typeof m.logo === 'string' ? m.logo : '';
+            if (/^https:\/\//.test(u)) return u;
+            var i = String((m && (m.imdb_id || m.id)) || id || '');
+            return /^tt\d+$/.test(i) ? 'https://images.metahub.space/logo/medium/' + i + '/img' : '';
+        }
+        function startLogo(m) {
+            if (!mac || !wide || !m || logo.st || logo.img) return;
+            var u = logoUrl(m);
+            if (!u) { logo.st = 2; return; }
+            var im = new Image(); im.alt = ''; im.className = 'fp-dm-logo'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.setAttribute('aria-hidden', 'true');
+            im.onload = function () {
+                if (dead || logo.st === 1) return;
+                if (im.naturalWidth < 16 || im.naturalHeight < 8) { useText(); return; }
+                logo.st = 1; if (logo.timer) { clearTimeout(logo.timer); logo.timer = 0; }
+                var box = holder.querySelector('.fp-dm-tbox');   // fade curto (só opacidade) na mesma caixa de tamanho fixo: nada se mexe; se o texto já estava à vista, sai por fade
+                if (box) { if (im.parentNode !== box) box.insertBefore(im, box.firstChild); box.classList.remove('is-text'); box.classList.add('is-logo'); }
+            };
+            im.onerror = function () { useText(); };
+            logo.img = im; im.src = u;
+            logo.timer = setTimeout(useText, 1200);   // não chegou a tempo: título em texto (se o logótipo chegar depois, troca com um fade)
+        }
+        function useText() {
+            if (dead || logo.st) return;
+            logo.st = 2; if (logo.timer) { clearTimeout(logo.timer); logo.timer = 0; }
+            var box = holder.querySelector('.fp-dm-tbox'); if (box) box.classList.add('is-text');
+        }
+        // título em texto na caixa fixa: o maior tamanho que cabe em 1-2 linhas sem cortar (pesquisa binária, 6-7 medições)
+        function fitTitle(box) {
+            var h = box && box.querySelector('.fp-dm-title'); if (!h) return;
+            var bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
+            var lo = 18, hi = Math.min(120, Math.floor(bh)), best = lo;
+            while (lo <= hi) {
+                var mid = (lo + hi) >> 1; h.style.fontSize = mid + 'px';
+                if (h.offsetHeight <= bh + 1 && h.offsetHeight <= Math.ceil(2 * mid * 0.96) + 1 && h.scrollWidth <= bw + 1) { best = mid; lo = mid + 1; } else hi = mid - 1;
+            }
+            h.style.fontSize = best + 'px';
+        }
         var page = el('main', 'fp-detail-page');
         var holder = el('div', 'fp-d'); page.appendChild(holder);
 
@@ -638,7 +679,7 @@
             // de que serviço se veio (ou, sem isso, o primeiro onde o título está); sem serviço conhecido não há rótulo nem brilho
             var svc = (FP.origin && FP.origin.id === id ? FP.service(FP.origin.svc) : null) || (where && where[0]) || (meta && whereDone ? FP.service('cinemateca') : null);
             var gc = meta && svc && /^#[0-9a-f]{6}$/i.test(svc.color) ? svc.color : '';
-            wGlow.style.background = gc ? 'radial-gradient(closest-side, ' + gc + '4D, ' + gc + '00)' : 'none';
+            wGlow.style.background = gc && !mac ? 'radial-gradient(closest-side, ' + gc + '4D, ' + gc + '00)' : 'none';
             var first = meta && !shownOnce; if (meta) shownOnce = true;
             var box = el('div', 'fp-detail fp-dm' + (meta ? '' : ' is-loading') + (first ? ' is-in' : '')); box.id = 'fp-detail';
             var scene = el('section', 'fp-dm-scene'), c = el('div', 'fp-dm-center');
@@ -649,7 +690,14 @@
                 return;
             }
             if (svc) c.appendChild(el('span', 'fp-dm-presents', svc.name.toUpperCase() + ' APRESENTA'));
-            var nm = m.name || '', tl = el('h1', 'fp-dm-title' + (nm.length > 36 ? ' is-l2' : nm.length > 22 ? ' is-l1' : ''), nm); c.appendChild(tl);
+            var nm = m.name || '', tl = el('h1', 'fp-dm-title' + (!mac && nm.length > 36 ? ' is-l2' : !mac && nm.length > 22 ? ' is-l1' : ''), nm), tbox = null;
+            if (mac) {
+                // caixa de tamanho fixo: logótipo (encostado ao fundo, centrado) ou, sem ele, o título em texto; nada se mexe quando o logótipo chega
+                startLogo(meta);
+                tbox = el('div', 'fp-dm-tbox' + (logo.st === 1 ? ' is-logo' : logo.st === 2 ? ' is-text' : ''));
+                if (logo.img) tbox.appendChild(logo.img);
+                tbox.appendChild(tl); c.appendChild(tbox);
+            } else c.appendChild(tl);
             var info = el('div', 'fp-dm-meta'), bits = [];
             if (meta.releaseInfo) bits.push(meta.releaseInfo);
             if (!isSeries && meta.runtime) bits.push(fmtRuntime(meta.runtime));
@@ -712,6 +760,29 @@
             // o primeiro ecrã é só a cena (imagem + bloco de informação); as filas começam logo a seguir, fora dele, e um convite no fundo leva à primeira
             var showEps = isSeries && !epView, first = null, firstLabel = '';
             box.appendChild(scene);
+            if (mac) {
+                // Mac: a página de baixo (sobre a imagem escurecida) tem, por esta ordem, Episódios (séries), Elenco e Semelhantes; o convite diz o que lá está
+                var lw = el('div', 'fp-dm-lower'), ppl = phPeople(), hasSim = !!(sim && sim.length);
+                if (showEps) {
+                    var er = el('section', 'fp-dm-rail is-eps'); er.setAttribute('aria-label', 'Episódios');
+                    var eb = episodes(meta, target, lib, true);
+                    if (!eb.querySelector('.fp-d-seasons')) { er.classList.add('no-chips'); er.appendChild(el('h2', 'fp-dm-h', 'EPISÓDIOS')); }
+                    er.appendChild(eb); lw.appendChild(er);
+                }
+                if (ppl.length) lw.appendChild(castRail(ppl, ''));
+                if (hasSim) lw.appendChild(simRow('is-more'));
+                firstLabel = showEps ? 'Episódios' : ppl.length && hasSim ? 'Elenco e semelhantes' : ppl.length ? 'Elenco' : hasSim ? 'Semelhantes' : '';
+                if (lw.firstChild) { box.appendChild(lw); first = lw.firstChild; }
+                scene.appendChild(cue(first ? firstLabel : ''));
+                holder.replaceChildren(box);
+                if (titleRO) titleRO.disconnect();
+                if (tbox) {
+                    fitTitle(tbox);
+                    if (w.ResizeObserver) { titleRO = new w.ResizeObserver(function () { if (!dead) fitTitle(tbox); }); titleRO.observe(tbox); }
+                    if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { if (!dead && tbox.isConnected) fitTitle(tbox); });
+                }
+                return;
+            }
             if (showEps) {
                 var rail = el('section', 'fp-dm-rail is-eps'); rail.setAttribute('aria-label', 'Episódios');
                 var ew = episodes(meta, target, lib, true);
@@ -761,7 +832,7 @@
         w.addEventListener('resize', onResize);
         // ecrã largo: o bloco de informação está ancorado ao fundo; se as letras ainda estão a chegar, espera por elas (no máximo 700 ms) para o bloco não subir uns pixéis quando entram
         function fontsReady(v) { if (!wide || !document.fonts || document.fonts.status !== 'loading') return v; return Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 700); })]).then(function () { return v; }); }
-        FP.addons.meta(type, id).then(fontsReady).then(function (m) {
+        FP.addons.meta(type, id).then(function (m) { if (!dead) startLogo(m); return m; }).then(fontsReady).then(function (m) {
             if (dead) return;
             meta = m; redraw();
             // Semelhantes e fotos do elenco: logo que a ficha chega, em tempo livre (nunca antes do primeiro desenho)
@@ -779,7 +850,7 @@
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {
             el: page,
-            destroy: function () { dead = true; if (simH) simH.cancel(); offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
+            destroy: function () { dead = true; if (titleRO) titleRO.disconnect(); if (logo.timer) clearTimeout(logo.timer); if (simH) simH.cancel(); offLib(); w.removeEventListener('resize', onResize); document.documentElement.removeAttribute('data-fp-dw'); document.removeEventListener('keydown', onKey); if (FP.closeSheet === closeFn) FP.closeSheet = null; Object.keys(streamsFor).forEach(function (k) { if (streamsFor[k].cancel) streamsFor[k].cancel(); }); var r = document.getElementById('fp-sheet'); if (r) r.remove(); }
         };
     });
 })(window);
