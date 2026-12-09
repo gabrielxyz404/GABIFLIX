@@ -1,0 +1,33 @@
+OK   fps: duração do cabeçalho 4200 s lida em paralelo
+espera extra 0 ms
+OK   fps: espera extra no arranque 0 ms (<= 700)
+OK   fps: escala 25/23,976 aplicada antes de a legenda ser ligada
+OK   fps: a escala veio antes de a legenda ser ligada ao leitor (linha 15 < 18)
+         1796836999.198  3245  3245 I GabiFlixPlayer: AUDIOSYNC resultado: aceita z=10.0 janelas=3/3 escala=1.00000 deslocamento=641 ms | vad=silero janelas=4 captura=121679 ms vad=105883 ms (cpu 43) solve=0 ms (cpu 0) cpu_thread=1588 ms total=122602 ms leitura_estimada=0 MB leitura_real=17 MB pss=127->105 MB java=26->13 MB
+OK   fps: o áudio aceita a legenda SEM escala (a escala do pré-arranque já estava certa; o resto é desvio fixo do material de teste)
+fps: correções do áudio depois do arranque: 0
+cap: pedidos de legendas ao servidor = 5
+OK   cap: 5 legendas distintas descarregadas (máximo 5)
+         1796837011.281  4431  4483 I GabiFlixPlayer: candidatas para baixar: 5 (do site: 1)
+OK   versao: o pré-arranque viu que a fonte é outra versão
+OK   versao: 1 troca
+OK   versao: a fonte nova foi provada pelo cabeçalho (1860 s)
+OK   versao: a troca veio antes de qualquer veredito do áudio
+         1796837023.017  4562  4562 I GabiFlixPlayer: pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+         1796837025.647  4562  4644 I GFCrash : 17:23:43.017 pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+OK   versao: continua no player
+         1796837180.770  4787  4787 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2006 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796837189.114  4787  4787 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: sem evidência de salto (z baixo; escala fora das razões de fps; escala sem 2 janelas com fala para conferir;) | janelas=1 análise=8344 ms | KEEP (sem evidência de salto (z baixo; escala fora das razões de fps; escala sem 2 janelas com fala para conferir;)) ncc=0.34 z=6.6 análise=544 ms | origem=meio
+meio: verificações a meio: 1
+OK   meio: UMA verificação a meio
+OK   meio: 1-2 janelas
+         1796837272.263  5506  5506 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2005 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796837280.498  5506  5506 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: sem evidência de salto (z baixo; escala fora das razões de fps; escala sem 2 janelas com fala para conferir;) | janelas=1 análise=8236 ms | KEEP (sem evidência de salto (z baixo; escala fora das razões de fps; escala sem 2 janelas com fala para conferir;)) ncc=0.83 z=6.3 análise=729 ms | origem=meio
+certa: verificações a meio: 1
+OK   certa: UMA verificação a meio
+OK   certa: 1-2 janelas
+FALHA meio: não corrigiu
+FALHA meio: salto fora de ~4 s
+OK   certa: a legenda certa não foi mexida
+OK   certa: nenhuma correção
+FALHAS=2
