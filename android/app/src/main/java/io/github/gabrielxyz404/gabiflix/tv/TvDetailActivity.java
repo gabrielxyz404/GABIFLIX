@@ -66,7 +66,7 @@ public class TvDetailActivity extends TvBase {
     private static final int FACE = 56;                 // diâmetro das fotos do elenco (no desenho de 1920x1080)
     private static final DecelerateInterpolator DECEL = new DecelerateInterpolator();
     /** desenho da ficha (PROVA, só para aprovar): 0 = o atual; 1 = A "Imagem inteira + sombra"; 2 = B "Estilo cinema, texto à esquerda"; 3 = C "Logótipo oficial do filme" */
-    static final int HERO = 0;
+    static final int HERO = 2;
     private int hero = HERO;
 
     private JSONObject meta;
