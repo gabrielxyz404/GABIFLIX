@@ -132,3 +132,65 @@ for f in films:
             n_gain += 1 if sim == 1 and m.get("certaN0") != 1 else 0
             n_bad += 1 if sim == 0 and m.get("certaN0") == 1 else 0
 print("  -> %d filmes dev com resultado v5; com >=1 referencia m=h: %d; com a referencia hash no grupo da ativa: %d (unanimes: %d, ref 'bate' no oraculo: %d); certa no 1.o fotograma se aplicado (unanimes): %d; ganhos sobre o atual: %d; estragos (certa->errada): %d" % (n_all, n_any, n_grp, n_un, n_refbate, n_sim, n_gain, n_bad))
+
+print()
+print("== (j) SO_DESLOCAMENTO (oraculo, dev): pares filme x legenda PT em que UM unico deslocamento (escala 1 ou de fps conhecida) deixa >=80% das falas em [-900,+500]; inclui os rotulados bate_trocos")
+SD = []   # (filme, sub, frac, k, off)
+for f in films:
+    for s in f.get("subs", []):
+        sd = s.get("so_desl")
+        if s.get("kind") == "pt" and sd and sd[0] is not None and sd[0] >= 0.8:
+            SD.append((f, s, sd))
+pares = len(SD)
+por_classe = {}
+for f, s, sd in SD:
+    por_classe[s.get("classe")] = por_classe.get(s.get("classe"), 0) + 1
+pt_bons = sum(1 for f in films for s in f.get("subs", []) if s.get("kind") == "pt" and s.get("classe") in ("bate", "bate_trocos"))
+fs = {}
+for f, s, sd in SD:
+    fs.setdefault(f["id"], f)
+print("  pares PT com verdade (bate/bate_trocos): %d; destes SO_DESLOCAMENTO: %d (por classe do oraculo: %s); filmes dev com >=1: %d de %d" % (pt_bons, pares, por_classe, len(fs), len(films)))
+escalas = {}
+for f, s, sd in SD:
+    k = int(sd[1]); escalas[k] = escalas.get(k, 0) + 1
+print("  escala do melhor deslocamento unico (indice do dominio do oraculo; 0 = escala 1): %s" % dict(sorted(escalas.items())))
+
+
+def causa(m):
+    t = " ".join(str(m.get(k) or "") for k in ("nota", "v5_diag", "v5_melhor")).lower()
+    if m.get("kind") != "REFUSED":
+        return "aplicou_errado"
+    if "segment_mismatch" in t or "segment" in t:
+        return "SEGMENT_MISMATCH"
+    if "contradi" in t:
+        return "contradicao"
+    est = m.get("v5_estado") or "?"
+    mg = m.get("v5_margem")
+    if est in ("NEED_MORE", "REJECT") and mg is not None and mg < 2.5:
+        return "pico_ambiguo(%s)" % est
+    return est
+
+
+for etiqueta, chave in (("v4", "motor"), ("v5", "motor_v5")):
+    nok = nbad = nref = nestr = 0
+    causas = {}
+    det = []
+    for fid, f in sorted(fs.items()):
+        m = f.get(chave)
+        if not m:
+            continue
+        if m.get("certaN1") == 1:
+            nok += 1
+            if m.get("certaN0") == 0 and m.get("kind") == "REFUSED":
+                pass
+        else:
+            nbad += 1
+            c = causa(m) if chave == "motor_v5" else ("recusou" if m.get("kind") == "REFUSED" else "aplicou_errado")
+            causas[c] = causas.get(c, 0) + 1
+            det.append((fid, c, m))
+        if m.get("certaN0") == 1 and m.get("certaN1") == 0:
+            nestr += 1
+    print("  %s: filmes SO_DESLOCAMENTO certos no fim: %d de %d (%.0f%%); falhas: %d; estragou: %d; causas das falhas: %s" % (etiqueta, nok, len(fs), 100.0 * nok / max(1, len(fs)), nbad, nestr, causas))
+    if chave == "motor_v5":
+        for fid, c, m in det:
+            print("      %-34s %-18s estado=%s margem=%s melhor=%s | %s" % (fid[:34], c, m.get("v5_estado"), f0(m.get("v5_margem")), (m.get("v5_melhor") or "")[:70], (m.get("nota") or "")[:90]))

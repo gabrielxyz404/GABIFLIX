@@ -83,13 +83,14 @@ def main():
         fixo = None
     if fixo is not None:
         antes = len(items)
-        items = [s for s in items if hid(s) in set(fixo)]
+        # a lista fixa vale para as PT (o que variou entre corridas); as de outro idioma (referencias SO para o consenso, como no produto corrigido) escolhem-se pela regra do produto entre as do addon
+        items = [s for s in items if hid(s) in set(fixo) or not is_pt(s.get("lang"))]
         log("  pool fixo: %d de %d itens do addon; %d do pool fixo em falta" % (len(items), antes, len(set(fixo)) - len(items)))
     pt = [s for s in items if is_pt(s.get("lang"))][:40]
     hmark = lambda s: str(s.get("m", "")).lower() in ("h", "hash", "moviehash")
     eng = [s for s in items if (s.get("lang") or "").lower() in ("eng", "en")]
     refs = [s for s in eng if hmark(s)][:3] + [s for s in items if hmark(s) and not is_pt(s.get("lang")) and s not in eng][:3]
-    extra_eng = [s for s in eng if s not in refs][: max(0, 2 - len([s for s in refs if s in eng]))]
+    extra_eng = [s for s in eng if s not in refs][: max(0, 5 - len([s for s in refs if s in eng]))]   # ate 5 EN descarregadas: o motor escolhe 3 pela regra do produto (SubtitleSync.parse: refs + consRefs)
     sel = [("pt", s) for s in pt] + [("eng", s) for s in refs + extra_eng]
     tsv = os.path.join(cache, "subs.tsv")
     rows = []
@@ -103,6 +104,7 @@ def main():
             open(p, "wb").write(body)
         rel = " ".join(str(s.get(x, "")) for x in ("subtitleFileName", "movieReleaseName", "releaseGroup", "releaseFormat")).replace("\t", " ").replace("\n", " ").strip()
         rows.append("%d\t%s\t%s\t%s\t%d\t%s\t%s\t%s" % (i, k, (s.get("lang") or ""), str(s.get("m", "")), int(s.get("fpsMilli") or 0), s["url"], fn, rel))
+    rows_base = rows
     if os.environ.get("FONTES"):
         # prova das fontes extra: acrescenta as legendas PT de fontes sem chave (idx >= 1000) e escreve a variante (PT-PT/PT-BR) de todas
         import fontes
@@ -116,6 +118,7 @@ def main():
                     meta[c[0]] = {"fonte": "addon", "variante_etiqueta": "pt" if c[2] in ("por", "pt-pt") else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
                 except Exception:
                     pass
+        rows_base = list(rows)
         xr, xm, xres = fontes.baixar_extras(f, cache, ja_urls=seen)
         rows += xr
         meta.update(xm)
@@ -131,11 +134,10 @@ def main():
     r = run(["ffmpeg", "-v", "error", "-y", "-i", flac, "-f", "s16le", "-ac", "1", "-ar", "16000", pcm], capture_output=True, text=True)
     if r.returncode != 0:
         log("  ffmpeg (flac -> pcm) falhou"); return
-    res = os.path.join(outdir, fid + ".json")
-    tmp = os.path.join(outdir, fid + ".tempos.json")
     env = dict(os.environ, SILERO_WEIGHTS="android/app/src/main/assets/silero_v5_16k.bin")
     t0 = time.time()
-    try:
+
+    def corre_motor(res, tmp):
         r = run(["java", "-Xmx3g", "-Dfile.encoding=UTF-8", "-cp", os.environ.get("BANCADA_CLS", "/tmp/bancada-cls"), "io.github.gabrielxyz404.gabiflix.Bancada", cache, res, tmp],
                 env=env, capture_output=True, text=True, timeout=5400)
         for ln in (r.stdout or "").splitlines():
@@ -144,6 +146,22 @@ def main():
         if r.returncode != 0:
             log("  JAVA FALHOU: " + (r.stderr or "")[-1500:])
             json.dump({"id": fid, "erro": "java: " + (r.stderr or "")[-300:]}, open(res, "w"))
+
+    res = os.path.join(outdir, fid + ".json")
+    tmp = os.path.join(outdir, fid + ".tempos.json")
+    try:
+        if os.environ.get("FONTES_V51"):
+            # motor v5.1 duas vezes sobre o mesmo audio: so com o addon (v3) e com v3 + as fontes aprovadas (FONTES_APROVADAS = nomes, ou vazio = todas)
+            apr = set(x for x in os.environ.get("FONTES_APROVADAS", "").split(",") if x)
+            extras_ok = [r for r in rows if r not in rows_base and (not apr or r.split("\t")[5].split("/")[2] in apr or r.split("\t")[5].split("/")[2].split("_")[0] in apr)]
+            open(tsv, "w", encoding="utf-8").write("\n".join(rows_base) + "\n")
+            corre_motor(res, tmp)
+            open(tsv, "w", encoding="utf-8").write("\n".join(rows_base + extras_ok) + "\n")
+            mais = os.path.join(outdir, fid + ".mais.json")
+            corre_motor(mais, os.path.join(outdir, fid + ".mais.tempos.json"))
+            log("  v51: %d legendas extra no segundo passo" % len(extras_ok))
+        else:
+            corre_motor(res, tmp)
     finally:
         try: os.remove(pcm)
         except OSError: pass

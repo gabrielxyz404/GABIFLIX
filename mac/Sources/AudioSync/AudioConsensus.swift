@@ -514,7 +514,7 @@ enum AudioConsensus {
         var ng = 0
         for i in 0..<n where tracks[i].n < P.minTrackCues { G.group[i] = -1 }
         while true {
-            // candidatos a pivô: as P.pivotCandidates legendas livres com mais falas; pivô = o medoide (a que, alinhada às outras, soma mais qualidade nas arestas "same" não parciais)
+            // candidatos a pivô: as P.pivotCandidates legendas livres com mais falas; pivô = o medoide (a que, alinhada às outras, liga mais legendas "same": cada aresta vale 1, mais 1 se não parcial, mais a qualidade)
             var cand: [Int] = []
             var used = [Bool](repeating: false, count: n)
             while cand.count < P.pivotCandidates {
@@ -545,7 +545,7 @@ enum AudioConsensus {
                         let e = align(tracks[i], tracks[rc], P)
                         es[i] = e
                         G.alignments += 1
-                        if e.same && !e.partial { sc += e.quality }
+                        if e.same { sc += 1.0 + (e.partial ? 0.0 : 1.0) + e.quality }
                     }
                     if sc > bestScore + 1e-9 { bestScore = sc; r = rc; bestEdges = es }
                     // pivô limpo: todas as outras livres ligadas por arestas "same" não parciais: não há melhor medoide a procurar (poupa CPU no caso comum)
@@ -610,7 +610,7 @@ enum AudioConsensus {
                 a += 1
             }
             var worst = -1
-            for i in mem where tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst]) { worst = i }
+            for i in mem where tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst] || (bad[i] == bad[worst] && G.toRoot[i]!.quality < G.toRoot[worst]!.quality - 1e-9)) { worst = i }
             if worst >= 0 { G.group[worst] = -1; G.toRoot[worst] = nil; G.evicted += 1 }
         }
     }

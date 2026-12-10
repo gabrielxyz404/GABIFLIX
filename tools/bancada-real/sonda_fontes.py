@@ -147,7 +147,6 @@ def outras(f):
         "addic7ed_home": "https://www.addic7ed.com/",
         "opensubtitles_org_rest_ua_proprio": "https://rest.opensubtitles.org/search/imdbid-%s/sublanguageid-por" % f["imdb"].lstrip("t"),
         "subsense_manifest": SUBSENSE + "/manifest.json",
-        "legendasdivx_home": "https://www.legendasdivx.pt/",
         "pipocas_home": "https://pipocas.tv/",
     }
     for k, u in alvos.items():

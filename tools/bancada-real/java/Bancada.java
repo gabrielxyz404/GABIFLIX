@@ -51,6 +51,7 @@ public final class Bancada {
         Map<String, byte[]> files = new HashMap<>();   // url -> bytes
         long vadMsTotal;
         int refsUsed;
+        int refsV5;
     }
 
     // ------------------------------------------------------------------------------------------------ JSON mínimo
@@ -231,6 +232,8 @@ public final class Bancada {
             if (s.or != null && s.or.hasTruth()) {
                 double[] st = errStats(s.cues, s.cues, s.or, x -> x, ctx.durMs);
                 o.n("cru_frac", st[0]).n("cru_med_ms", st[1]).n("cru_max_ms", st[2]);
+                double[] sd = soDeslocamento(s.cues, s.or, ctx.durMs);
+                o.raw("so_desl", Eng.arr(sd));
             }
             o.end();
             j.item(o.toString());
@@ -277,6 +280,43 @@ public final class Bancada {
     interface Map1 { double f(double procMs); }
 
     /** {fração com erro < 300 ms, mediana, máx, p95, n avaliadas, n incertas}; legenda "processada" (a do produto depois de alignAll/escala) e "crua" têm as mesmas falas, por índice */
+    /**
+     * SO_DESLOCAMENTO (so bancada): o melhor UM unico (escala de fps conhecida, deslocamento) para a legenda inteira, escolhido contra a verdade do oraculo: {fracao das falas avaliadas em [-900,+500],
+     * indice da escala (Oracle.DOMAIN), deslocamento (ms), n, fracao so com escala 1, deslocamento da escala 1}. Se a fracao >= 0,8, "bastava ajustar a mao um deslocamento".
+     */
+    static double[] soDeslocamento(Cue[] cues, Oracle.Out or, long durMs) {
+        double[] none = {Double.NaN, -1, Double.NaN, 0, Double.NaN, Double.NaN};
+        if (or == null || !or.hasTruth()) return none;
+        double[] st = new double[cues.length], tt = new double[cues.length];
+        int n = 0;
+        for (Cue c : cues) {
+            if (!c.speech || or.uncertain(c.startMs)) continue;
+            double t = or.map(c.startMs);
+            if (Double.isNaN(t) || t < 0 || t > durMs - 1000) continue;
+            st[n] = c.startMs; tt[n] = t; n++;
+        }
+        if (n < 30) return none;
+        double best = -1, bestOff = 0; int bestK = -1; double f1 = Double.NaN, o1 = Double.NaN;
+        for (int k = 0; k < Oracle.DOMAIN.length; k++) {
+            double a = Oracle.DOMAIN[k];
+            double[] x = new double[n];
+            for (int i = 0; i < n; i++) x[i] = a * st[i] - tt[i];
+            Arrays.sort(x);
+            int bi = 0, bc = 0, j = 0;
+            for (int i = 0; i < n; i++) {
+                while (x[i] - x[j] > PERC_HI - PERC_LO) j++;
+                if (i - j + 1 > bc) { bc = i - j + 1; bi = j; }
+            }
+            // deslocamento d (somado a legenda) que poe a janela [x[bi], x[bi+bc-1]] no meio de [-900,+500]
+            double lo = x[bi], hi = x[bi + bc - 1];
+            double d = ((PERC_LO + PERC_HI) / 2) - (lo + hi) / 2;
+            double fr = bc / (double) n;
+            if (k == 0) { f1 = fr; o1 = d; }
+            if (fr > best + 1e-9) { best = fr; bestK = k; bestOff = d; }
+        }
+        return new double[]{best, bestK, bestOff, n, f1, o1};
+    }
+
     static double[] errStats(Cue[] raw, Cue[] proc, Oracle.Out or, Map1 m, long durMs) {
         if (or == null || !or.hasTruth() || raw.length != proc.length) return new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0, 0};
         ArrayList<Double> e = new ArrayList<>();
@@ -449,6 +489,26 @@ public final class Bancada {
         return ranked;
     }
 
+    /** os enderecos das referencias que o produto entrega ao consenso (por ordem): as do hash (refs) e as so para o consenso (consRefs; com o addon sem campo m, as de palpite tambem) */
+    static List<String> productRefUrls(Ctx ctx) {
+        ArrayList<String> out = new ArrayList<>();
+        if (ctx.addon == null && ctx.addonPlain == null) return out;
+        SubtitleSync.SearchResult sr = ctx.addon != null ? SubtitleSync.parse(ctx.addon, ctx.fname) : SubtitleSync.parse(ctx.addonPlain, ctx.fname);
+        if (sr.pt.isEmpty() && ctx.addonPlain != null && ctx.addon != null) {
+            SubtitleSync.SearchResult plain = SubtitleSync.parse(ctx.addonPlain, ctx.fname);
+            if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
+            if (sr.consRefs.isEmpty()) sr.consRefs.addAll(plain.consRefs);
+        }
+        HashSet<String> seen = new HashSet<>();
+        int hashRefs = sr.refsAssumed ? 0 : sr.refs.size();
+        if (!sr.refsAssumed) for (SubtitleSync.Found f : sr.refs) if (seen.add(f.url)) out.add(f.url);
+        ArrayList<SubtitleSync.Found> cons = new ArrayList<>();
+        if (sr.refsAssumed) cons.addAll(sr.refs);
+        cons.addAll(sr.consRefs);
+        for (SubtitleSync.Found f : cons) if (hashRefs + (out.size() - hashRefs) < 3 && seen.add(f.url)) out.add(f.url);
+        return out;
+    }
+
     static SubIn subByUrl(Ctx ctx, String url) {
         for (SubIn s : ctx.subs) if (s.url.equals(url)) return s;
         return null;
@@ -494,7 +554,7 @@ public final class Bancada {
             if (vf1 != null) j.raw("vad_frac1", arr(vf1));
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
-            if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
+            if (!v5Estado.isEmpty()) j.i("v5_refs", ctx.refsV5).s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
                     .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
             return j.end().toString();
@@ -655,12 +715,16 @@ public final class Bancada {
             poolOf.add(i);
         }
         int nPt = in.size();
-        for (SubIn s : ctx.subs) {
-            if (s.kind.equals("pt") || s.raw == null || nPt + 3 <= in.size()) continue;
+        // referencias de outro idioma como no produto corrigido (build 198): as do hash e, sem hash (m="i"), ate 3 no total (ingles primeiro, release mais parecida): SubtitleSync.parse (refs + consRefs)
+        for (String ru : productRefUrls(ctx)) {
+            if (nPt + 3 <= in.size()) break;
+            SubIn s = subByUrl(ctx, ru);
+            if (s == null || s.raw == null || s.kind.equals("pt")) continue;
             Cue[] rc = Cue.parseSrt(s.raw);
             if (countSpeech(rc) < 60) continue;
             in.add(new V5Flow.SubIn("r" + s.idx, rc, false, 0));
             poolOf.add(-1);
+            ctx.refsV5++;
         }
         final Heard heard = new Heard(ctx);
         Arbiter.Params AB = new Arbiter.Params();

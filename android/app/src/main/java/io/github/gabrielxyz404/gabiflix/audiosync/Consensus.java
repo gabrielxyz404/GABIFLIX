@@ -587,7 +587,7 @@ public final class Consensus {
         int ng = 0;
         for (int i = 0; i < n; i++) if (tracks[i].n < P.minTrackCues) G.group[i] = -1;
         while (true) {
-            // candidatos a pivô: as P.pivotCandidates legendas livres com mais falas; pivô = o medoide (a que, alinhada às outras, soma mais qualidade nas arestas "same" não parciais)
+            // candidatos a pivô: as P.pivotCandidates legendas livres com mais falas; pivô = o medoide (a que liga mais legendas "same": cada aresta vale 1, mais 1 se não parcial, mais a qualidade)
             int[] cand = new int[P.pivotCandidates];
             int nc = 0;
             boolean[] used = new boolean[n];
@@ -620,7 +620,7 @@ public final class Consensus {
                         if (G.group[i] != -2 || i == rc) continue;
                         es[i] = align(tracks[i], tracks[rc], P);
                         G.alignments++;
-                        if (es[i].same && !es[i].partial) sc += es[i].quality;
+                        if (es[i].same) sc += 1.0 + (es[i].partial ? 0.0 : 1.0) + es[i].quality;
                     }
                     if (sc > bestScore + 1e-9) { bestScore = sc; r = rc; bestEdges = es; }
                     // pivô limpo: todas as outras livres ligadas por arestas "same" não parciais: não há melhor medoide a procurar (poupa CPU no caso comum)
@@ -696,7 +696,7 @@ public final class Consensus {
             }
             // quem tem mais discordâncias sai (uma de cada vez, se discorda em mais de metade dos seus pares)
             int worst = -1;
-            for (int i : mem) if (tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst])) worst = i;
+            for (int i : mem) if (tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst] || (bad[i] == bad[worst] && G.toRoot[i].quality < G.toRoot[worst].quality - 1e-9))) worst = i;
             if (worst >= 0) { G.group[worst] = -1; G.toRoot[worst] = null; G.evicted++; }
         }
     }

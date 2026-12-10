@@ -34,7 +34,7 @@ jobs:
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou"
 
   plano:
-    if: contains(github.event.head_commit.message, '[bancada]')
+    if: contains(github.event.head_commit.message, '[bancada]') || contains(github.event.head_commit.message, '[v51]')
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.p.outputs.shards }}
@@ -90,9 +90,12 @@ jobs:
         run: tools/bancada-real/build.sh /tmp/bancada-cls 2>&1 | grep -v '^Note'
       - name: Correr os filmes (legendas do addon + fontes extra)
         env:
-          FONTES: yify,subsense,os_pro,tugasubs,legendasdivx
+          FONTES: yify,subsense,os_pro,tugasubs
           FONTES_OUT: fontes-out
+          FONTES_V51: ${{ contains(github.event.head_commit.message, '[v51]') && '1' || '' }}
         run: |
+          # [v51]: o motor v5.1 corre duas vezes por filme (so v3 / v3 + fontes aprovadas); FONTES_APROVADAS vem de tools/bancada-real/aprovadas.txt (vazio = todas)
+          export FONTES_APROVADAS="$(tr -d ' \n' < tools/bancada-real/aprovadas.txt 2>/dev/null || true)"
           mkdir -p cache-filmes res fontes-out
           while read id; do
             [ -z "$id" ] && continue
@@ -123,10 +126,19 @@ jobs:
         run: |
           mkdir -p saida
           ls tudo; ls tudo/res | wc -l
-          python3 tools/bancada-real/fontes_ganho.py tudo/res tudo/fontes-out saida/ganho.md | tee saida/ganho.txt
+          python3 tools/bancada-real/fontes_ganho.py tudo/res tudo/fontes-out saida/ganho.md | tee saida/ganho.txt || true
           cat saida/ganho.md >> $GITHUB_STEP_SUMMARY
           cp -r tudo/fontes-out saida/fontes-out
-          mkdir -p saida/res && for f in tudo/res/*.json; do case "$f" in *.tempos.json) ;; *) cp "$f" saida/res/;; esac; done
+          if ls tudo/res/*.mais.json >/dev/null 2>&1; then
+            mkdir -p tudo/res-mais
+            for f in tudo/res/*.mais.json; do b=$(basename "$f" .mais.json); cp "$f" "tudo/res-mais/$b.json"; done
+            mkdir -p tudo/res-base && for f in tudo/res/*.json; do case "$f" in *.tempos.json|*.mais.json) ;; *) cp "$f" tudo/res-base/;; esac; done
+            python3 tools/bancada-real/compara.py tudo/res-base saida/v51-so-v3.md
+            python3 tools/bancada-real/compara.py tudo/res-mais saida/v51-v3-mais-addons.md
+            python3 tools/bancada-real/fontes_v51.py tudo/res-base tudo/res-mais tudo/fontes-out saida/v51-ganho.md | tee saida/v51-ganho.txt
+            cat saida/v51-ganho.md >> $GITHUB_STEP_SUMMARY
+          fi
+          mkdir -p saida/res && for f in tudo/res/*.json; do case "$f" in *.tempos.json|*.mais.json) ;; *) cp "$f" saida/res/;; esac; done
       - name: Guardar no ramo de saída
         if: always()
         env:
@@ -134,6 +146,7 @@ jobs:
         run: |
           cd saida
           BR="fontes-out-${GITHUB_REF_NAME#bancada-real-run-fontes-}-bancada"
+          case "${{ github.event.head_commit.message }}" in *'[v51]'*) BR="fontes-out-${GITHUB_REF_NAME#bancada-real-run-fontes-}-v51";; esac
           git init -q && git checkout -q -b "$BR"
           git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
           git add -A && git commit -qm "ganho por fonte (dev)" || true
