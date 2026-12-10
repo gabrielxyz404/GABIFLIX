@@ -2517,6 +2517,9 @@ public class PlayerActivity extends Activity {
     }
 
     // ---------- legendas em português ----------
+    /** prazo (ms desde o início dos downloads) para as PT extra do consenso */
+    private static final long EXTRA_PT_MS = 6_000, EXTRA_GRACE_MS = 300;
+
     // Baixa as legendas (dos addons, ou direto do OpenSubtitles do Stremio) para arquivos .srt
     // no celular e liga no VLC. Arquivo local com extensão é o jeito mais confiável para o VLC.
     private final ArrayList<SubtitleSync.Cand> cands = new ArrayList<>();
@@ -2607,7 +2610,7 @@ public class PlayerActivity extends Activity {
             java.io.File[] old = dir.listFiles();
             if (old != null) for (java.io.File f : old) f.delete();
             // baixa várias ao mesmo tempo; cada uma é convertida para UTF-8 e só fica se for mesmo português
-            java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+            java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(6);
             // referências de tempo (outro idioma, nunca mostradas)
             ArrayList<java.util.concurrent.Future<long[]>> refFut = new ArrayList<>();
             ArrayList<String> refLangs = new ArrayList<>();
@@ -2630,6 +2633,13 @@ public class PlayerActivity extends Activity {
                     finally { es.close(); }
                 });
             }
+            // PT extra (fora do menu, só para o consenso): em paralelo com os downloads do menu, com prazo curto; nunca atrasam o arranque além disso
+            final long extraT0 = SystemClock.uptimeMillis();
+            final ArrayList<java.util.concurrent.Future<String>> extraFut = new ArrayList<>();
+            if (sr != null && !merged.isEmpty()) for (SubtitleSync.Found xf : sr.extraPt) {
+                final String xu = xf.url;
+                extraFut.add(pool.submit((java.util.concurrent.Callable<String>) () -> { String t = fetchText(xu); return t != null && looksPortuguese(t) ? t : null; }));
+            }
             ArrayList<java.util.concurrent.Callable<SubtitleSync.Cand>> jobs = new ArrayList<>();
             for (int i = 0; i < merged.size(); i++) {
                 final int n = i;
@@ -2650,6 +2660,13 @@ public class PlayerActivity extends Activity {
                     if (st != null && st.length >= 20) { refStarts.add(st); if (refLang.isEmpty()) refLang = refLangs.get(i); }
                 } catch (Exception ignored) {}
             }
+            final ArrayList<String> extraTexts = new ArrayList<>();
+            // nunca atrasam o arranque: depois do fim dos downloads do menu só se espera mais uma folga curta (EXTRA_GRACE_MS) pelas que faltam; o resto cai
+            final long graceEnd = Math.min(extraT0 + EXTRA_PT_MS, SystemClock.uptimeMillis() + EXTRA_GRACE_MS);
+            for (java.util.concurrent.Future<String> xf : extraFut) {
+                try { String t = xf.get(Math.max(1L, graceEnd - SystemClock.uptimeMillis()), java.util.concurrent.TimeUnit.MILLISECONDS); if (t != null) extraTexts.add(t); } catch (Exception ignored) { xf.cancel(true); }
+            }
+            if (!extraFut.isEmpty()) glog("PT extra só para o consenso: " + extraTexts.size() + " de " + extraFut.size() + " em " + (SystemClock.uptimeMillis() - extraT0) + " ms (prazo " + EXTRA_PT_MS + " ms)");
             refTextsAll = new ArrayList<>(refTextBox);   // v5: os textos das referências (no máximo 3), para o consenso por tempos (depois de as transferências acabarem)
             boolean embRef = false;
             final long[][] embStartsBox = {null};
@@ -2703,6 +2720,15 @@ public class PlayerActivity extends Activity {
                     ri.id = "r" + pctx.refs.size();
                     ri.cues = io.github.gabrielxyz404.gabiflix.audiosync.Cue.parseSrt(rt);
                     if (ri.cues.length >= 20 && !(sr != null && sr.refsAssumed)) pctx.refs.add(ri);
+                } catch (Throwable ignored) {}
+            }
+            for (String xt : extraTexts) {
+                try {
+                    SubtitleSync.RefIn xi = new SubtitleSync.RefIn();
+                    xi.id = "x" + pctx.refs.size();
+                    xi.hash = false;
+                    xi.cues = io.github.gabrielxyz404.gabiflix.audiosync.Cue.parseSrt(xt);
+                    if (xi.cues.length >= 20) pctx.refs.add(xi);
                 } catch (Throwable ignored) {}
             }
             if (embStartsBox[0] != null) pctx.embStarts = embStartsBox[0];

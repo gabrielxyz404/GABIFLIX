@@ -146,9 +146,14 @@ final class SubtitleSync {
     }
 
     /** resposta do addon: legendas em português + candidatas a referência de tempo (outros idiomas, nunca mostradas) */
+    /** total de legendas que o consenso pode usar (PT do menu + PT extra + referências): igual a AudioSyncCore.V5_MAX_SUBS */
+    static final int CONSENSUS_MAX = 8;
+
     static final class SearchResult {
         final ArrayList<Found> pt = new ArrayList<>();
         final ArrayList<Found> refs = new ArrayList<>();
+        /** PT além das 5 do menu: só para o consenso (descarregadas em segundo plano, nunca mostradas); no máximo o que falta para CONSENSUS_MAX com as referências */
+        final ArrayList<Found> extraPt = new ArrayList<>();
         boolean sawMatchField = false; // o addon mandou o campo "m" em algum item?
         boolean refsAssumed = false;   // sem campo "m": referências são só um palpite (as primeiras de outro idioma)
         int total = 0;
@@ -413,7 +418,8 @@ final class SubtitleSync {
             double[] ns = new double[n];
             int[] fp = new int[n], vr = new int[n];
             for (int i = 0; i < n; i++) { Found f = ptAll.get(i); hs[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; vr[i] = SubtitlePre.variantOfLang(f.lang); }
-            for (int i : SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_PT)) res.pt.add(ptAll.get(i));
+            int[] ord = SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), n);
+            for (int q = 0; q < ord.length && q < SubtitlePre.MAX_PT; q++) res.pt.add(ptAll.get(ord[q]));
             // referência: de preferência inglês (eng) com hash; até 3
             for (int pass = 0; pass < 2; pass++) {
                 for (Found f : others) {
@@ -422,6 +428,9 @@ final class SubtitleSync {
                     if (f.hashMatch && (pass == 0) == eng) res.refs.add(f);
                 }
             }
+            // as PT que ficaram de fora do menu servem o consenso: no máximo o que falta para CONSENSUS_MAX (nunca mostradas)
+            int room = Math.max(0, CONSENSUS_MAX - res.pt.size() - res.refs.size());
+            for (int q = SubtitlePre.MAX_PT; q < ord.length && res.extraPt.size() < room; q++) res.extraPt.add(ptAll.get(ord[q]));
             if (res.refs.isEmpty() && !res.sawMatchField) {
                 // sem o campo "m" não dá para saber quem casa com o hash: usa as primeiras (inglês antes) e o alinhamento confere
                 res.refsAssumed = true;

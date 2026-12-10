@@ -76,7 +76,10 @@ for i in $(seq 1 24); do sleep 5; glog | grep -q "legendas PT válidas" && break
 sleep 3; filtra cap
 N=$(grep -cE "GET /d[0-9]+\.srt|d[0-9]+\.srt" /tmp/server-bytes.log); echo "cap: pedidos de legendas ao servidor = $N" | tee -a $OUT/resultado.txt
 D=$(grep -oE "d[0-9]+\.srt" /tmp/server-bytes.log | sort -u | wc -l)
-[ "$D" -le 5 ] && [ "$D" -ge 1 ] && ok "cap: $D legendas distintas descarregadas (máximo 5)" || bad "cap: $D legendas descarregadas"
+glog | grep -E "PT extra só para o consenso|pré-arranque: duração do ficheiro" | head -3 | cut -c40-330 | sed "s/^/cap: /" | tee -a $OUT/resultado.txt
+# o menu mostra no máximo 5; as PT extra (só para o consenso, nunca mostradas) vão até 8 no total
+V=$(glog | grep -oE "legendas PT válidas: [0-9]+" | head -1 | grep -oE "[0-9]+$")
+[ "$D" -le 8 ] && [ "$D" -ge 1 ] && [ "${V:-9}" -le 5 ] && ok "cap: $D legendas distintas descarregadas (máximo 8 com as extra do consenso); no menu ${V:-?} (máximo 5)" || bad "cap: $D descarregadas, no menu ${V:-?}"
 grep -E "candidatas para baixar: [0-9]+" $OUT/log-cap.txt | head -1 | tee -a $OUT/resultado.txt
 grep -oE "d[0-9]+\.srt [0-9]+" /tmp/server-bytes.log | sort -u | tee -a $OUT/resultado.txt
 

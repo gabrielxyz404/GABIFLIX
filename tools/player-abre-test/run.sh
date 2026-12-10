@@ -47,7 +47,7 @@ run_case() {
   glog | grep -E "GabiFlixPlayer|AUDIOSYNC|vlc|libc|DEBUG|AndroidRuntime|am_crash|am_proc_died" | tail -200 > "$OUT/log-$name.txt"
   fatal > "$OUT/fatal-$name.txt"
   # 1.a fala (janela curta durante os logotipos): o que decidiu, quanto custou, e se o filme engasgou/perdeu quadros enquanto ela corria
-  glog | grep -E "fala: (estado|sem resultado|erro)|engasgo real do filme|o vídeo perdeu quadros|quadros perdidos|saúde" | cut -c1-300 | sed "s/^/$name /" | tee -a $OUT/primeira-fala.txt | head -12
+  glog | grep -E "PT extra só para o consenso|fala: (estado|sem resultado|erro)|engasgo real do filme|o vídeo perdeu quadros|quadros perdidos|saúde" | cut -c1-300 | sed "s/^/$name /" | tee -a $OUT/primeira-fala.txt | head -12
   adb shell ls /data/tombstones > "$OUT/tombstones-$name.txt" 2>&1
   echo "$name: vivo=$alive analise_terminou=$done $why | linhas fatais=$(wc -l < $OUT/fatal-$name.txt) | $(glog | grep -o 'pos [0-9]*' | tail -1)" | tee -a $OUT/resultado.txt
   [ $alive = 1 ] || FAILS=$((FAILS+1))
