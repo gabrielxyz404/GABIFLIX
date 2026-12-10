@@ -217,7 +217,15 @@ def tugasubs(f):
 
 LISTA_MS = {}
 
-FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense, "os_pro": os_pro, "tugasubs": tugasubs}
+# ---------------------------------------------------------------------------------------------- LegendasDivx.pt (addon Stremio; a página do catálogo diz que exige conta/chave de membro: mede-se SEM chave para o provar)
+LDX_BASE = os.environ.get("LDX_BASE", "https://e1d6cc1ff4a7-legendasdivx-stremio.baby-beamup.club")
+
+
+def legendasdivx(f):
+    return addon_stremio(LDX_BASE, "legendasdivx", f)
+
+
+FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense, "os_pro": os_pro, "tugasubs": tugasubs, "legendasdivx": legendasdivx}
 
 
 def descarregar(item):
