@@ -92,6 +92,11 @@ for nome in ("desenvolvimento", "teste"):
     w("estados finais do v5: " + ", ".join("%s %d" % kv for kv in st.most_common()))
     w("v4 aplicou errado: " + (", ".join(a["wrong"]) or "nenhum"))
     w("v5 aplicou errado: " + (", ".join(b["wrong"]) or "nenhum"))
+    w("v4 aplicou errado (perceptual): " + (", ".join(a["n_wrong"]) or "nenhum"))
+    w("v5 aplicou errado (perceptual): " + (", ".join(b["n_wrong"]) or "nenhum"))
+    w("v4 OK mas fora (perceptual): " + (", ".join(a["n_okfora"]) or "nenhum"))
+    w("v5 OK mas fora (perceptual): " + (", ".join(b["n_okfora"]) or "nenhum"))
+    w("v5 trocas de legenda (certa perceptual): " + (", ".join("%s=%s" % (f["id"][:24], f["motor_v5"].get("certaN1")) for f in S if f["motor_v5"]["alt"]) or "nenhuma"))
     w("v4 OK mas fora: " + (", ".join(a["okfora"]) or "nenhum"))
     w("v5 OK mas fora: " + (", ".join(b["okfora"]) or "nenhum"))
     w("")
@@ -104,7 +109,7 @@ for nome in ("desenvolvimento", "teste"):
         len(res), len(solved), len(swapped), len(wrongs), sum(1 for f in res if f["motor_v5"]["kind"] == "REFUSED")))
     w("")
     w("### por filme com diferenca ou erro (%s)\n" % nome)
-    w("| filme | pool boas | v4 | v5 estado | v5 resultado | melhor | 2.a | regioes | extra | janelas | erro med v4/v5 (ms) | sinal cru p10/p50/p90 | sinal v5 p10/p50/p90 | inicios n/med/corr/ev |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    w("| filme | pool boas | v4 | v5 estado | v5 resultado | melhor | 2.a | regioes | extra | janelas | erro med v4/v5 (ms) | sinal cru p10/p50/p90 | sinal v5 p10/p50/p90 | inicios n/med/corr/ev | certaN0/N1 v4 | certaN0/N1 v5 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for f in S:
         m4, m5 = f["motor"], f["motor_v5"]
         if m4["certa2"] == m5["certa2"] and m4["kind"] == m5["kind"] and m5["certa2"] != 0 and not m5["alterada"] and not m4["alterada"]:
@@ -113,10 +118,12 @@ for nome in ("desenvolvimento", "teste"):
         def sg(a):
             return "/".join("%.0f" % x if x is not None else "?" for x in a[:3]) if a else "?"
         on = "%s/%s/%s/%s" % (m5.get("on_n", "-"), "%.0f" % m5["on_med"] if m5.get("on_med") is not None else "-", "%.0f" % m5["on_corr"] if m5.get("on_corr") is not None else "-", m5.get("on_ev", "-"))
-        w(("| %s | %d | %s/%s/%s | %s | %s/%s%s | %s | %s | %d | %d | %d | %s / %s | " + sg(m5.get("serr0")) + " | " + sg(m5.get("serr1")) + " | " + on + " |") % (
+        w(("| %s | %d | %s/%s/%s | %s | %s/%s%s | %s | %s | %d | %d | %d | %s / %s | " + sg(m5.get("serr0")) + " | " + sg(m5.get("serr1")) + " | " + on + " | %s/%s | %s/%s |") % (
             f["id"][:28], f["pt_boas_pool"], m4["kind"], m4["ativa_classe"], m4["certa2"], m5.get("v5_estado", "?"), m5["kind"], m5["certa2"], "+troca" if m5["alt"] else "",
             (m5.get("v5_melhor") or "")[:60], (m5.get("v5_segunda") or "")[:50], m5.get("v5_regioes", 0), m5.get("v5_extra", 0), m5["janelas"],
-            "%.0f" % e4 if e4 is not None else "?", "%.0f" % e5 if e5 is not None else "?"))
+            "%.0f" % e4 if e4 is not None else "?", "%.0f" % e5 if e5 is not None else "?", m4.get("certaN0"), m4.get("certaN1"), m5.get("certaN0"), m5.get("certaN1")))
+        if m5["alt"]:
+            w("  - troca: " + (m5.get("nota") or "")[:400])
     w("")
 txt = "\n".join(L) + "\n"
 open(OUT, "w", encoding="utf-8").write(txt)
