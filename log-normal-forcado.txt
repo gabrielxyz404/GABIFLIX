@@ -1,0 +1,59 @@
+         1796945141.918  4439  4439 E VLC     : [e3009960/1157] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796945141.926  4439  4481 I GabiFlixPlayer: hash=34f1a80bfb188699 tamanho=790318048 arquivo=film.mkv
+         1796945141.926  4439  4481 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796945141.926  4439  4481 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796945141.983  4439  4481 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796945141.989  4439  4481 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796945141.989  4439  4481 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796945141.989  4439  4481 I GabiFlixPlayer:   alinhadas: 0
+         1796945142.086  4439  4487 E VLC     : [e3009960/1187] libvlc audio output: too low audio sample frequency (0)
+         1796945142.086  4439  4487 E VLC     : [e928e9e0/1187] libvlc decoder: failed to create audio output
+         1796945142.095  4439  4495 E VLC     : [e3009960/118f] libvlc audio output: module not functional
+         1796945142.095  4439  4495 E VLC     : [e928e9e0/118f] libvlc decoder: failed to create audio output
+         1796945142.119  4439  4498 E VLC     : [e95392e0/1192] libvlc window: request 1 not implemented
+         1796945142.434  4439  4498 E VLC     : [e95392e0/1192] libvlc window: request 0 not implemented
+         1796945142.434  4439  4498 E VLC     : [e95392e0/1192] libvlc window: request 0 not implemented
+         1796945142.542  4439  4439 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796945142.542  4439  4439 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 5 s depois de a legenda ficar ativa, reverifica a cada 600 s)
+         1796945142.759  4439  4498 E VLC     : [e95392e0/1192] libvlc window: request 1 not implemented
+         1796945142.759  4439  4498 E VLC     : [e95392e0/1192] libvlc window: request 1 not implemented
+         1796945143.187  4439  4498 E VLC     : [e95392e0/1192] libvlc window: request 3 not implemented
+         1796945143.582  4439  4439 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false
+         1796945143.904  4439  4439 I GabiFlixPlayer: legenda PT embutida: não há
+         1796945143.921  4439  4439 I GabiFlixPlayer: ranking das legendas:
+         1796945143.921  4439  4439 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=720000ms
+         1796945143.921  4439  4439 I GabiFlixPlayer:   #0 fim=705471ms hash=false corrigida=false nota=0.0448
+         1796945143.922  4439  4439 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796945143.922  4439  4439 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796945144.583  4439  4439 I GabiFlixPlayer: AUDIOSYNC legenda ativa: d3:u|h:34f1a80bfb188699|http://10.0.2.2:8000/film.srt#raw
+         1796945145.429  4439  4439 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:34f1a80bfb188699|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796945149.591  4439  4439 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=6 paradas=0 razão_mínima=0.80 carregando=0 quadros_perdidos=27
+         1796945149.591  4439  4439 I GabiFlixPlayer: AUDIOSYNC começando: posição 6 s, duração 720 s, atraso atual 0 ms, faixa de áudio 1
+         1796945150.721  4439  4508 E VLC     : [e9384640/119c] libvlc mux: cannot add this stream
+         1796945150.721  4439  4508 E VLC     : [e928a840/119c] libvlc decoder: cannot create packetizer output (h264)
+         1796945150.820  4439  4506 E VLC     : [e928a840/119a] libvlc decoder: buffer deadlock prevented
+         1796945150.823  4439  4510 E VLC     : [e9384640/119e] libvlc mux: cannot add this stream
+         1796945150.823  4439  4510 E VLC     : [e9294b00/119e] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796945160.083  2021  2069 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796945160.083  2021  2069 E libc    : Access denied finding property "service.adb.tls.port"
+         1796945163.760  4439  4439 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796945178.528  4439  4504 I GabiFlixPlayer: AUDIOSYNC captura 63 s +90 s: 90.08 s de PCM em 28.43 s (fim) leitura=98 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796945182.769  4439  4699 E VLC     : [a8280400/125b] libvlc mux: cannot add this stream
+         1796945182.769  4439  4699 E VLC     : [e9296fc0/125b] libvlc decoder: cannot create packetizer output (h264)
+         1796945182.861  4439  4688 E VLC     : [e9296fc0/1250] libvlc decoder: buffer deadlock prevented
+         1796945182.883  4439  4701 E VLC     : [a8280400/125d] libvlc mux: cannot add this stream
+         1796945182.883  4439  4701 E VLC     : [e92945c0/125d] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796945184.024  4439  4439 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796945201.281  4439  4504 I GabiFlixPlayer: AUDIOSYNC captura 315 s +90 s: 90.08 s de PCM em 19.28 s (fim) leitura=102 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796945204.206  4439  4439 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796945204.562  4439  4736 E VLC     : [a8280180/1280] libvlc mux: cannot add this stream
+         1796945204.562  4439  4736 E VLC     : [e9291920/1280] libvlc decoder: cannot create packetizer output (h264)
+         1796945204.829  4439  4734 E VLC     : [e9291920/127e] libvlc decoder: buffer deadlock prevented
+         1796945204.847  4439  4738 E VLC     : [a8280180/1282] libvlc mux: cannot add this stream
+         1796945204.847  4439  4738 E VLC     : [e929c120/1282] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796945223.881  4439  4504 I GabiFlixPlayer: AUDIOSYNC captura 567 s +90 s: 90.08 s de PCM em 20.59 s (fim) leitura=103 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796945224.494  4439  4439 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796945225.735  4439  4439 I GabiFlixPlayer: AUDIOSYNC resultado: recusada z=4.2 janelas=3/3 (z baixo; pico ambíguo;) | vad=silero janelas=3 captura=75593 ms vad=5320 ms (cpu 2130) solve=447 ms (cpu 180) cpu_thread=2366 ms total=76103 ms leitura_estimada=282 MB leitura_real=304 MB pss=168->218 MB java=4->17 MB
+         1796945225.736  4439  4439 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=75 paradas=0 razão_mínima=0.77 carregando=0 quadros_perdidos=95
+         1796945225.736  4439  4439 I GabiFlixPlayer: AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+         1796945244.596  4439  4439 I GabiFlixPlayer: AUDIOSYNC estado: st=3 executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
