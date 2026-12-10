@@ -14,7 +14,7 @@ def ids(f, n, seed):
 def consulta(tipo, vid):
     for t in range(3):
         try:
-            d = json.load(urllib.request.urlopen(f"{BASE}/{tipo}/{vid}.json", timeout=45))
+            d = json.load(urllib.request.urlopen(urllib.request.Request(f"{BASE}/{tipo}/{vid}.json", headers={"User-Agent": "FramePlay-medicao/1.0 (contagens, sem dados pessoais)", "Accept": "application/json"}), timeout=45))
             subs = d.get("subtitles", [])
             langs = [str(s.get("lang", "")).lower() for s in subs]
             return {"total": len(subs), "pt": sum(l in PT for l in langs), "en": sum(l in EN for l in langs), "outras": sum(l not in PT | EN for l in langs)}

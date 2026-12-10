@@ -80,6 +80,7 @@ def engine_bergamot_pip(src, work):
     info["help"] = (r.stdout + r.stderr)[:1500]
     ls = subprocess.run([sys.executable, "-m", "bergamot", "ls"], capture_output=True, text=True, timeout=300)
     info["ls_en_pt"] = [l for l in (ls.stdout + ls.stderr).splitlines() if re.search(r"\ben-?pt\b|en.*pt", l)][:20]
+    info["ls_bruto"] = (ls.stdout + ls.stderr)[:1200]
     info["ls_total_linhas"] = len((ls.stdout + ls.stderr).splitlines())
     mods = [l.split()[0] for l in info["ls_en_pt"] if l.split()]
     if not mods: raise RuntimeError("bergamot sem modelo en-pt na lista: " + json.dumps(info)[:1800])
