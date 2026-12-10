@@ -1,0 +1,300 @@
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/iterator.h:13,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/impl.h:11,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/yaml.h:17,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/config.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:5,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/translator/beam_search.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/response.h:12,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/request.h:13:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/node_iterator.h:56:19: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   56 |     : public std::iterator<std::forward_iterator_tag, node_iterator_value<V>,
+      |                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:21:35: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   21 | class iterator_base : public std::iterator<std::forward_iterator_tag, V,
+      |                                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:219,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/functional.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/tensors/cpu/add.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/tensors/tensor_operators.h:20,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/graph/node_initializers.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/graph/expression_graph.h:10,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:14:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h: In function ‘void convertFloat32ToI16_C(float*, int16_t*, int, int, int)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:811:24: error: ‘FE_TOWARDZERO’ was not declared in this scope; did you mean ‘FP_INT_TOWARDZERO’?
+  811 |             fesetround(FE_TOWARDZERO);
+      |                        ^~~~~~~~~~~~~
+      |                        FP_INT_TOWARDZERO
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:811:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  811 |             fesetround(FE_TOWARDZERO);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:813:24: error: ‘FE_TONEAREST’ was not declared in this scope; did you mean ‘FP_INT_TONEAREST’?
+  813 |             fesetround(FE_TONEAREST);
+      |                        ^~~~~~~~~~~~
+      |                        FP_INT_TONEAREST
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:813:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  813 |             fesetround(FE_TONEAREST);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h: In function ‘void convertFloat32ToU16_C(float*, uint16_t*, int, int, int)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:842:24: error: ‘FE_TOWARDZERO’ was not declared in this scope; did you mean ‘FP_INT_TOWARDZERO’?
+  842 |             fesetround(FE_TOWARDZERO);
+      |                        ^~~~~~~~~~~~~
+      |                        FP_INT_TOWARDZERO
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:842:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  842 |             fesetround(FE_TOWARDZERO);
+      |             ^~~~~~~~~~
+      |             setreuid
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:219,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/functional.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/tensors/cpu/add.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/tensors/tensor_operators.h:20,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/graph/node_initializers.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/graph/expression_graph.h:10,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:14:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h: In function ‘void convertFloat32ToI16_C(float*, int16_t*, int, int, int)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:811:24: error: ‘FE_TOWARDZERO’ was not declared in this scope; did you mean ‘FP_INT_TOWARDZERO’?
+  811 |             fesetround(FE_TOWARDZERO);
+      |                        ^~~~~~~~~~~~~
+      |                        FP_INT_TOWARDZERO
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:844:24: error: ‘FE_TONEAREST’ was not declared in this scope; did you mean ‘FP_INT_TONEAREST’?
+  844 |             fesetround(FE_TONEAREST);
+      |                        ^~~~~~~~~~~~
+      |                        FP_INT_TONEAREST
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:844:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  844 |             fesetround(FE_TONEAREST);
+      |             ^~~~~~~~~~
+      |             setreuid
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:219,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/functional.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/tensors/cpu/add.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/tensors/tensor_operators.h:20,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/graph/node_initializers.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/graph/expression_graph.h:10,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:14:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h: In function ‘void convertFloat32ToI16_C(float*, int16_t*, int, int, int)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:811:24: error: ‘FE_TOWARDZERO’ was not declared in this scope; did you mean ‘FP_INT_TOWARDZERO’?
+  811 |             fesetround(FE_TOWARDZERO);
+      |                        ^~~~~~~~~~~~~
+      |                        FP_INT_TOWARDZERO
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:811:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  811 |             fesetround(FE_TOWARDZERO);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:811:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  811 |             fesetround(FE_TOWARDZERO);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:813:24: error: ‘FE_TONEAREST’ was not declared in this scope; did you mean ‘FP_INT_TONEAREST’?
+  813 |             fesetround(FE_TONEAREST);
+      |                        ^~~~~~~~~~~~
+      |                        FP_INT_TONEAREST
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:813:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  813 |             fesetround(FE_TONEAREST);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:813:24: error: ‘FE_TONEAREST’ was not declared in this scope; did you mean ‘FP_INT_TONEAREST’?
+  813 |             fesetround(FE_TONEAREST);
+      |                        ^~~~~~~~~~~~
+      |                        FP_INT_TONEAREST
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sin(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:263:60: error: ‘sin_ps’ was not declared in this scope; did you mean ‘sincos’?
+  263 |   static inline float32x4 sin(const float32x4& x) { return sin_ps(x); }
+      |                                                            ^~~~~~
+      |                                                            sincos
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:813:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  813 |             fesetround(FE_TONEAREST);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h: In function ‘void convertFloat32ToU16_C(float*, uint16_t*, int, int, int)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:842:24: error: ‘FE_TOWARDZERO’ was not declared in this scope; did you mean ‘FP_INT_TOWARDZERO’?
+  842 |             fesetround(FE_TOWARDZERO);
+      |                        ^~~~~~~~~~~~~
+      |                        FP_INT_TOWARDZERO
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::cos(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:264:60: error: ‘cos_ps’ was not declared in this scope
+  264 |   static inline float32x4 cos(const float32x4& x) { return cos_ps(x); }
+      |                                                            ^~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:842:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  842 |             fesetround(FE_TOWARDZERO);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h: In function ‘void convertFloat32ToU16_C(float*, uint16_t*, int, int, int)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:842:24: error: ‘FE_TOWARDZERO’ was not declared in this scope; did you mean ‘FP_INT_TOWARDZERO’?
+  842 |             fesetround(FE_TOWARDZERO);
+      |                        ^~~~~~~~~~~~~
+      |                        FP_INT_TOWARDZERO
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::log(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:266:60: error: ‘log_ps’ was not declared in this scope; did you mean ‘loops’?
+  266 |   static inline float32x4 log(const float32x4& x) { return log_ps(x); }
+      |                                                            ^~~~~~
+      |                                                            loops
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:842:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  842 |             fesetround(FE_TOWARDZERO);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:844:24: error: ‘FE_TONEAREST’ was not declared in this scope; did you mean ‘FP_INT_TONEAREST’?
+  844 |             fesetround(FE_TONEAREST);
+      |                        ^~~~~~~~~~~~
+      |                        FP_INT_TONEAREST
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:844:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  844 |             fesetround(FE_TONEAREST);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::exp(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:267:60: error: ‘exp_ps’ was not declared in this scope
+  267 |   static inline float32x4 exp(const float32x4& x) { return exp_ps(x); }
+      |                                                            ^~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:844:24: error: ‘FE_TONEAREST’ was not declared in this scope; did you mean ‘FP_INT_TONEAREST’?
+  844 |             fesetround(FE_TONEAREST);
+      |                        ^~~~~~~~~~~~
+      |                        FP_INT_TONEAREST
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/simd_utils.h:844:13: error: ‘fesetround’ was not declared in this scope; did you mean ‘setreuid’?
+  844 |             fesetround(FE_TONEAREST);
+      |             ^~~~~~~~~~
+      |             setreuid
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sqr(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:271:61: error: ‘_mm_mul_ps’ was not declared in this scope
+  271 |   static inline float32x4 sqr(const float32x4& x)  { return _mm_mul_ps(x, x); }
+      |                                                             ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sin(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:263:60: error: ‘sin_ps’ was not declared in this scope; did you mean ‘sincos’?
+  263 |   static inline float32x4 sin(const float32x4& x) { return sin_ps(x); }
+      |                                                            ^~~~~~
+      |                                                            sincos
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sin(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:263:60: error: ‘sin_ps’ was not declared in this scope; did you mean ‘sincos’?
+  263 |   static inline float32x4 sin(const float32x4& x) { return sin_ps(x); }
+      |                                                            ^~~~~~
+      |                                                            sincos
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::cos(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:264:60: error: ‘cos_ps’ was not declared in this scope
+  264 |   static inline float32x4 cos(const float32x4& x) { return cos_ps(x); }
+      |                                                            ^~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sqrt(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:272:61: error: ‘_mm_sqrt_ps’ was not declared in this scope
+  272 |   static inline float32x4 sqrt(const float32x4& x) { return _mm_sqrt_ps(x); }
+      |                                                             ^~~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::cos(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:264:60: error: ‘cos_ps’ was not declared in this scope
+  264 |   static inline float32x4 cos(const float32x4& x) { return cos_ps(x); }
+      |                                                            ^~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::log(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:266:60: error: ‘log_ps’ was not declared in this scope; did you mean ‘loops’?
+  266 |   static inline float32x4 log(const float32x4& x) { return log_ps(x); }
+      |                                                            ^~~~~~
+      |                                                            loops
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::log(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:266:60: error: ‘log_ps’ was not declared in this scope; did you mean ‘loops’?
+  266 |   static inline float32x4 log(const float32x4& x) { return log_ps(x); }
+      |                                                            ^~~~~~
+      |                                                            loops
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::add(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:286:80: error: ‘_mm_add_ps’ was not declared in this scope
+  286 |   static inline float32x4 add(const float32x4& x, const float32x4& y) { return _mm_add_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::exp(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:267:60: error: ‘exp_ps’ was not declared in this scope
+  267 |   static inline float32x4 exp(const float32x4& x) { return exp_ps(x); }
+      |                                                            ^~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::exp(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:267:60: error: ‘exp_ps’ was not declared in this scope
+  267 |   static inline float32x4 exp(const float32x4& x) { return exp_ps(x); }
+      |                                                            ^~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sub(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:287:80: error: ‘_mm_sub_ps’ was not declared in this scope
+  287 |   static inline float32x4 sub(const float32x4& x, const float32x4& y) { return _mm_sub_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sqr(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:271:61: error: ‘_mm_mul_ps’ was not declared in this scope
+  271 |   static inline float32x4 sqr(const float32x4& x)  { return _mm_mul_ps(x, x); }
+      |                                                             ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sqr(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:271:61: error: ‘_mm_mul_ps’ was not declared in this scope
+  271 |   static inline float32x4 sqr(const float32x4& x)  { return _mm_mul_ps(x, x); }
+      |                                                             ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::mul(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:288:80: error: ‘_mm_mul_ps’ was not declared in this scope
+  288 |   static inline float32x4 mul(const float32x4& x, const float32x4& y) { return _mm_mul_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sqrt(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:272:61: error: ‘_mm_sqrt_ps’ was not declared in this scope
+  272 |   static inline float32x4 sqrt(const float32x4& x) { return _mm_sqrt_ps(x); }
+      |                                                             ^~~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sqrt(const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:272:61: error: ‘_mm_sqrt_ps’ was not declared in this scope
+  272 |   static inline float32x4 sqrt(const float32x4& x) { return _mm_sqrt_ps(x); }
+      |                                                             ^~~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::div(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:289:80: error: ‘_mm_div_ps’ was not declared in this scope
+  289 |   static inline float32x4 div(const float32x4& x, const float32x4& y) { return _mm_div_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::add(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:286:80: error: ‘_mm_add_ps’ was not declared in this scope
+  286 |   static inline float32x4 add(const float32x4& x, const float32x4& y) { return _mm_add_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::add(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:286:80: error: ‘_mm_add_ps’ was not declared in this scope
+  286 |   static inline float32x4 add(const float32x4& x, const float32x4& y) { return _mm_add_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::max(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:291:80: error: ‘_mm_max_ps’ was not declared in this scope
+  291 |   static inline float32x4 max(const float32x4& x, const float32x4& y) { return _mm_max_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sub(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:287:80: error: ‘_mm_sub_ps’ was not declared in this scope
+  287 |   static inline float32x4 sub(const float32x4& x, const float32x4& y) { return _mm_sub_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::sub(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:287:80: error: ‘_mm_sub_ps’ was not declared in this scope
+  287 |   static inline float32x4 sub(const float32x4& x, const float32x4& y) { return _mm_sub_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::min(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:292:80: error: ‘_mm_min_ps’ was not declared in this scope
+  292 |   static inline float32x4 min(const float32x4& x, const float32x4& y) { return _mm_min_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::mul(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:288:80: error: ‘_mm_mul_ps’ was not declared in this scope
+  288 |   static inline float32x4 mul(const float32x4& x, const float32x4& y) { return _mm_mul_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::mul(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:288:80: error: ‘_mm_mul_ps’ was not declared in this scope
+  288 |   static inline float32x4 mul(const float32x4& x, const float32x4& y) { return _mm_mul_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::div(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:289:80: error: ‘_mm_div_ps’ was not declared in this scope
+  289 |   static inline float32x4 div(const float32x4& x, const float32x4& y) { return _mm_div_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::div(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:289:80: error: ‘_mm_div_ps’ was not declared in this scope
+  289 |   static inline float32x4 div(const float32x4& x, const float32x4& y) { return _mm_div_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::max(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:291:80: error: ‘_mm_max_ps’ was not declared in this scope
+  291 |   static inline float32x4 max(const float32x4& x, const float32x4& y) { return _mm_max_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::max(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:291:80: error: ‘_mm_max_ps’ was not declared in this scope
+  291 |   static inline float32x4 max(const float32x4& x, const float32x4& y) { return _mm_max_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::min(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:292:80: error: ‘_mm_min_ps’ was not declared in this scope
+  292 |   static inline float32x4 min(const float32x4& x, const float32x4& y) { return _mm_min_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h: In static member function ‘static marian::float32x4 marian::functional::Ops<marian::float32x4>::min(const marian::float32x4&, const marian::float32x4&)’:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/functional/operators.h:292:80: error: ‘_mm_min_ps’ was not declared in this scope
+  292 |   static inline float32x4 min(const float32x4& x, const float32x4& y) { return _mm_min_ps(x, y); }
+      |                                                                                ^~~~~~~~~~
+make[3]: *** [src/translator/CMakeFiles/bergamot-translator.dir/build.make:79: src/translator/CMakeFiles/bergamot-translator.dir/byte_array_util.cpp.o] Error 1
+make[3]: *** Waiting for unfinished jobs....
+make[3]: *** [src/translator/CMakeFiles/bergamot-translator.dir/build.make:121: src/translator/CMakeFiles/bergamot-translator.dir/request.cpp.o] Error 1
+make[3]: *** [src/translator/CMakeFiles/bergamot-translator.dir/build.make:107: src/translator/CMakeFiles/bergamot-translator.dir/translation_model.cpp.o] Error 1
+make[2]: *** [CMakeFiles/Makefile2:2135: src/translator/CMakeFiles/bergamot-translator.dir/all] Error 2
+make[1]: *** [CMakeFiles/Makefile2:2209: app/CMakeFiles/bergamot.dir/rule] Error 2
+make: *** [Makefile:748: bergamot] Error 2
