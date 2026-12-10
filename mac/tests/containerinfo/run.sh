@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${TMPDIR:-/tmp}/containerinfo-test"
-swiftc Sources/HeaderDuration.swift Sources/HeaderInfo.swift tests/containerinfo/main.swift -o "$OUT"
+swiftc Sources/SourceVersion.swift Sources/HeaderDuration.swift Sources/HeaderInfo.swift tests/containerinfo/main.swift -o "$OUT"
 "$OUT" "${1:-/tmp/ci-media}"

@@ -1118,6 +1118,50 @@ final class AudioSyncCore {
     }
 
     /**
+     * A 1.ª fala certa: UMA janela curta (FirstWindow.WIN_MS) em 01:00-04:00, lida enquanto passam os logótipos. Só corre se o motor está livre (nunca espera pelo trinco: não atrasa a análise normal),
+     * em prioridade de fundo e com prazo. Devolve null se não correu.
+     */
+    io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.Out runFirst(int tok, String url, Cue[] mask, long durMs, long deadlineMs) {
+        if (busy || durMs < MIN_DURATION_MS) return null;
+        synchronized (lock) {
+            if (busy) return null;
+            busy = true;
+            Outcome o = new Outcome();
+            long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
+            final long dl = SystemClock.uptimeMillis() + deadlineMs;
+            NearPipe pipe = null;
+            int myTid = Process.myTid();
+            try {
+                runTok = tok;
+                if (hardCancelled()) return null;
+                tids.add(myTid);
+                begin(o);
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+                cacheKey(url, audioTrackId, durMs);
+                long st = io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.pickStart(mask, durMs);
+                if (st < 0) { io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.Out r = new io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.Out(); r.note = "zona sem fala"; return r; }
+                pipe = new NearPipe(url, o, dl);
+                Window w = pipe.get(st, io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.WIN_MS);
+                if (w == null || hardCancelled()) return null;
+                AudioAligner.Params AP = new AudioAligner.Params();
+                return io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.check(mask, w, durMs, AP, 1.0);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            } catch (Throwable t) {
+                return null;
+            } finally {
+                if (pipe != null) pipe.close();
+                tids.remove(myTid);
+                end(o, cpu0, wall0);
+                busy = false;
+                gateClosed = false;
+                closeCap();
+            }
+        }
+    }
+
+    /**
      * O caminho completo do produto: v5; sem grupo, o v4 como até aqui; v5 em NEED_MORE (nunca REJECT/SEGMENT_MISMATCH/APPLY) e o v4 propõe uma correção global que é a melhor ou a
      * segunda hipótese do árbitro: vale a do v4 (as janelas já ouvidas vêm da cache). Em qualquer outro caso o v5 decide sozinho.
      */

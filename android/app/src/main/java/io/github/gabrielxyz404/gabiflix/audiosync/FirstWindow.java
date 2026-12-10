@@ -15,6 +15,8 @@ public final class FirstWindow {
         /** 0 = sem resultado, 1 = confirma (atraso atual certo), 2 = corrige (deltaMs), 3 = contradiz sem hipótese clara */
         public int state;
         public double deltaMs;
+        /** Z da melhor hipótese (só para decidir se vale aplicar) */
+        public double z;
         public String note = "";
         public long cpuNs;
     }
@@ -72,6 +74,7 @@ public final class FirstWindow {
             Arbiter.regionize(l, P);
             Arbiter.Verdict v = Arbiter.decide(new Arbiter.Obs[][]{l.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, P, new boolean[]{true});
             o.note = v.describe();
+            if (v.best != null) o.z = v.best.z;
             if (v.state == Arbiter.ALREADY_ALIGNED) o.state = 1;
             else if (v.state == Arbiter.APPLY && v.best != null) {
                 if (Math.abs(v.best.deltaMs) <= P.noCorrTolMs) o.state = 1;

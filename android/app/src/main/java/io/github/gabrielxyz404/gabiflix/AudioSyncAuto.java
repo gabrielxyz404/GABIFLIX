@@ -164,6 +164,8 @@ final class AudioSyncAuto {
         boolean manualRun;
         /** a confirmação com 1 janela (referência fiável) já foi tentada nesta sessão */
         boolean confirmTried;
+        /** a janela curta da 1.ª fala (durante os logótipos) já foi lançada para esta legenda */
+        boolean firstTried;
         /** verificação a meio (SubtitlePre.midDue): feita (uma vez por legenda e sessão), ou a legenda não a admite (por partes) */
         boolean midDone, pcs;
         /** a correção a meio: a partir deste instante do vídeo vale o deslocamento midOff (antes dele o antigo); midOn = ligada */
@@ -529,6 +531,48 @@ final class AudioSyncAuto {
 
     private long lastDiag;
 
+    /** a janela curta da 1.ª fala só vale nos primeiros 90 s do filme (logótipos) e com o motor livre */
+    private static final long FIRST_MAX_POS_MS = 90_000, FIRST_APPLY_Z = 12.0;
+
+    /** v5 "1.ª fala certa": 1 janela de 18 s em 01:00-04:00 numa thread de fundo; nunca bloqueia o player nem a análise normal (se o motor está ocupado, desiste) */
+    private void maybeFirstWindow(final Sub s, SubtitleSync.Cand cand, final String k, long now, boolean pl) {
+        if (!v5On || cand == null || cand.text == null || running || core.busy() || !pl) return;
+        long dur = h.durationMs(), pos = h.timeMs();
+        if (dur <= 0 || playingSince == 0 || now - playingSince < 1_000 || pos > FIRST_MAX_POS_MS || !memOk()) return;
+        s.firstTried = true;
+        final io.github.gabrielxyz404.gabiflix.audiosync.Cue[] mask;
+        try {
+            io.github.gabrielxyz404.gabiflix.audiosync.Cue[] c0 = io.github.gabrielxyz404.gabiflix.audiosync.Cue.parseSrt(cand.text);
+            long dly = h.delayMs();
+            mask = new io.github.gabrielxyz404.gabiflix.audiosync.Cue[c0.length];
+            for (int i = 0; i < c0.length; i++) mask[i] = new io.github.gabrielxyz404.gabiflix.audiosync.Cue(c0[i].startMs + dly, c0[i].endMs + dly, c0[i].chars, c0[i].speech);
+        } catch (Throwable t) { return; }
+        final int tok = token.get();
+        final String url = h.url();
+        final int audioTrack = h.audioTrackId();
+        final int dly0 = h.delayMs();
+        Thread t = new Thread(() -> {
+            long t0 = SystemClock.uptimeMillis();
+            io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.Out o = null;
+            try { core.audioTrackId = audioTrack; core.prepare(tok); o = core.runFirst(tok, url, mask, dur, 25_000); } catch (Throwable e) { log("1.ª fala: erro " + e); }
+            final io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.Out r = o;
+            final long ms = SystemClock.uptimeMillis() - t0;
+            ui.post(() -> {
+                if (stopped || r == null) { log("1.ª fala: sem resultado (" + ms + " ms)"); return; }
+                log("1.ª fala: estado=" + r.state + " delta=" + (int) r.deltaMs + " z=" + (int) r.z + " cpu=" + r.cpuNs / 1_000_000 + " ms total=" + ms + " ms | " + r.note);
+                // só corrige com prova forte, se nada mudou entretanto (a mesma legenda, o mesmo atraso, nada a correr) e dentro de +-45 s
+                if (r.state == 2 && r.z >= FIRST_APPLY_Z && Math.abs(r.deltaMs) <= io.github.gabrielxyz404.gabiflix.audiosync.FirstWindow.LAG_MS
+                        && k.equals(key) && h.delayMs() == dly0 && !running && s.st == NEW && !s.manualEdited) {
+                    writeDelay(dly0 + (int) Math.round(r.deltaMs), false);
+                    log("1.ª fala: atraso corrigido em " + (int) r.deltaMs + " ms (a análise completa confirma depois)");
+                }
+            });
+        }, "primeira-fala");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
     private void onTick() {
         long now = SystemClock.uptimeMillis();
         if (now - lastDiag >= 20_000) { lastDiag = now; log("estado: st=" + (cur == null ? "-" : stName(cur.st)) + " executando=" + running + " " + h.debug() + " | " + CrashReporter.memLine()); }
@@ -555,6 +599,7 @@ final class AudioSyncAuto {
                 trigger("botão-adotar-resultado", k, "sem análise (só lê a marca que o botão guardou)");
             }
         }
+        if (s.st == NEW && !s.firstTried) { try { maybeFirstWindow(s, cand, k, now, pl); } catch (Throwable t) { s.firstTried = true; log("1.ª fala: erro " + t); } }
         switch (s.st) {
             case NEW:
                 if (running || !pl || (s.retryPending && now < s.retryAt)) return;

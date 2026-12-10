@@ -45,7 +45,7 @@ def fala(name, dur, cues, k=1.0):
     return p
 
 def video(name, dur, wav):
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=12', '-i', wav, '-t', str(dur), '-c:v', 'libx264', '-preset', 'ultrafast',
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=24000/1001', '-i', wav, '-t', str(dur), '-c:v', 'libx264', '-preset', 'ultrafast',
                     '-b:v', '120k', '-g', '120', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', os.path.join(out, name + '.mkv')], check=True)
 
 # filme longo
