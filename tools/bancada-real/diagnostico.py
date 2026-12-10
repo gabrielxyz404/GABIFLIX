@@ -107,3 +107,28 @@ for f in films:
     recup += 1 if ok else 0
     print("  %-34s v5=%-16s melhor=%s | hip: melhor membro frac=%s p50=%s n=%s idx=%s | ativa frac=%s p50=%s %s" % (f["id"][:34], m["v5_estado"], (m.get("v5_melhor") or "")[:60], "%.2f" % h[0] if h and h[0] is not None else "-", f0(h[1]) if h else "-", f0(h[2]) if h else "-", f0(h[3]) if h else "-", "%.2f" % h[4] if h and h[4] is not None else "-", f0(h[5]) if h else "-", "RECUPERAVEL" if ok else ""))
 print("  -> %d recusas com legenda boa; recuperaveis (a melhor hipotese global dava 'certa' perceptual para algum PT do grupo): %d" % (rec, recup))
+print()
+print("== (i) 1.o fotograma por referencia com hash (m=h), so dev: referencias nao-PT com m=h baixadas; no grupo da ativa; grupo unanime; 'certa' perceptual se a transformacao ativa->pivo->referencia fosse aplicada antes de tocar (oraculo)")
+n_all = n_any = n_grp = n_un = n_sim = n_gain = n_bad = n_refbate = 0
+for f in films:
+    m = f["motor_v5"]
+    h = m.get("v5_h1")
+    if not h:
+        continue
+    n_all += 1
+    if h[0] and h[0] > 0:
+        n_any += 1
+    if h[1] and h[1] > 0 and h[2]:
+        pass
+    sim = h[6]
+    if h[0] and h[0] > 0:
+        print("  %-34s refs_hash=%s no_pool_v5=%s grupo_da_ativa(ref)=%s unanime=%s ref_oraculo_bate=%s | sim frac=%s p50=%s certaN_sim=%s | certaN0_atual=%s" % (f["id"][:34], f0(h[0]), f0(h[1]), "sim" if h[6] is not None and h[6] >= 0 else "nao", f0(h[3]), f0(h[7]), "%.2f" % h[4] if h[4] is not None else "-", f0(h[5]), f0(h[6]), m.get("certaN0")))
+    if sim is not None and sim >= 0:
+        n_grp += 1
+        n_un += 1 if h[3] else 0
+        n_refbate += 1 if h[7] == 1 else 0
+        if h[3]:
+            n_sim += 1 if sim == 1 else 0
+            n_gain += 1 if sim == 1 and m.get("certaN0") != 1 else 0
+            n_bad += 1 if sim == 0 and m.get("certaN0") == 1 else 0
+print("  -> %d filmes dev com resultado v5; com >=1 referencia m=h: %d; com a referencia hash no grupo da ativa: %d (unanimes: %d, ref 'bate' no oraculo: %d); certa no 1.o fotograma se aplicado (unanimes): %d; ganhos sobre o atual: %d; estragos (certa->errada): %d" % (n_all, n_any, n_grp, n_un, n_refbate, n_sim, n_gain, n_bad))
