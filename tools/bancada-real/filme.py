@@ -2,7 +2,7 @@
 """Um filme da bancada real, no CI. Uso: filme.py CATALOGO.json ID CACHE_DIR SAIDA_DIR CLASSES_DIR
 cache/<id>/: audio.flac (áudio 16 kHz mono sem perdas), meta.tsv, addon*.json, subs/, subs.tsv, vad.u8, vad20.bin (VAD a 20 ms + energia, para re-testar o motor offline).
 SAIDA_DIR/<id>.json (resultado, só números e tempos) e SAIDA_DIR/<id>.tempos.json (início/fim de cada fala; nunca texto). Nada de texto de legendas nos logs."""
-import json, os, re, shutil, subprocess, sys, time
+import hashlib, json, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import *
@@ -75,6 +75,16 @@ def main():
             for s in (json.load(open(p, encoding="utf-8")).get("subtitles") or []):
                 if s.get("url") and s["url"] not in seen:
                     seen.add(s["url"]); items.append(s)
+    # pool FIXO por filme (pool-fixo.json: sha1 do url, so os 12 primeiros hex; nunca os urls): as comparacoes entre corridas tem de usar as mesmas legendas
+    hid = lambda s: hashlib.sha1(s["url"].encode()).hexdigest()[:12]
+    try:
+        fixo = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pool-fixo.json"), encoding="utf-8")).get(fid)
+    except Exception:
+        fixo = None
+    if fixo is not None:
+        antes = len(items)
+        items = [s for s in items if hid(s) in set(fixo)]
+        log("  pool fixo: %d de %d itens do addon; %d do pool fixo em falta" % (len(items), antes, len(set(fixo)) - len(items)))
     pt = [s for s in items if is_pt(s.get("lang"))][:40]
     hmark = lambda s: str(s.get("m", "")).lower() in ("h", "hash", "moviehash")
     eng = [s for s in items if (s.get("lang") or "").lower() in ("eng", "en")]
@@ -94,6 +104,7 @@ def main():
         rel = " ".join(str(s.get(x, "")) for x in ("subtitleFileName", "movieReleaseName", "releaseGroup", "releaseFormat")).replace("\t", " ").replace("\n", " ").strip()
         rows.append("%d\t%s\t%s\t%s\t%d\t%s\t%s\t%s" % (i, k, (s.get("lang") or ""), str(s.get("m", "")), int(s.get("fpsMilli") or 0), s["url"], fn, rel))
     open(tsv, "w", encoding="utf-8").write("\n".join(rows) + "\n")
+    log("POOL %s %s" % (fid, ",".join(hid(sv) for i, (k, sv) in enumerate(sel) if any(r.startswith("%d\t" % i) for r in rows))))
     log("  legendas: %d PT, %d eng/ref baixadas de %d itens" % (sum(1 for r in rows if "\tpt\t" in r), sum(1 for r in rows if "\teng\t" in r), len(items)))
     # PCM temporário
     pcm = os.path.join(cache, "pcm.raw")
