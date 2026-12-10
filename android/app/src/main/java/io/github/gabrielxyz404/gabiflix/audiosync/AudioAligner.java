@@ -311,7 +311,7 @@ public final class AudioAligner {
     }
 
     // ------------------------------------------------------------------ etapa grossa
-    private static Block[] makeBlocks(Window[] ws, Params P) {
+    static Block[] makeBlocks(Window[] ws, Params P) {
         ArrayList<Block> out = new ArrayList<>();
         int k = P.frameMs / 10;
         int n = P.blockMs / P.frameMs;
@@ -361,7 +361,7 @@ public final class AudioAligner {
         return out.toArray(new Block[0]);
     }
 
-    private static void correlate(Block bl, float[] m, Params P, Fft fft, double[] xr, double[] xi, double[] yr, double[] yi) {
+    static void correlate(Block bl, float[] m, Params P, Fft fft, double[] xr, double[] xi, double[] yr, double[] yi) {
         int Q = P.lagFrames, n = bl.n, N = fft.size();
         int ylen = 2 * Q + n;
         long g = bl.uMs / P.frameMs;
@@ -1865,7 +1865,7 @@ public final class AudioAligner {
     }
 
     /** corte (tempo da legenda) no maior intervalo entre falas dentro de [lo, hi]; no meio do intervalo se não houver falas */
-    private static long pickCut(Cue[] cues, double lo, double hi) {
+    static long pickCut(Cue[] cues, double lo, double hi) {
         int n = cues.length;
         long[] st = new long[n], en = new long[n];
         for (int i = 0; i < n; i++) { st[i] = cues[i].startMs; en[i] = cues[i].endMs; }
