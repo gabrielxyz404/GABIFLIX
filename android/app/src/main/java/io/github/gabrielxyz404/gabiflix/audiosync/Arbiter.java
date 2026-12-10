@@ -25,7 +25,7 @@ public final class Arbiter {
         /** blocos de janelas cujos centros distam menos disto (ms) são a MESMA região do filme (não independentes) */
         public double regionGapMs = 150_000;
         /** cada região conta no máximo zCap (e no mínimo zFloor): nenhuma domina */
-        public double zCap = 6.0, zFloor = -3.0;
+        public double zCap = 6.0, zFloor = -3.0, capSlope = 0.1;
         /** agregação por região: 0 = soma de Stouffer (z), 1 = razão de verosimilhança de uma mistura (uma região "informativa" tem o pico no atraso previsto com prob. llrPi e z ~ N(llrMu,1);
          *  senão é fundo N(0,1)): uma região que contradiz (música, outro sítio) custa no máximo ln(1-pi), não arrasta as outras */
         public int agg = 1;
@@ -47,8 +47,10 @@ public final class Arbiter {
         /** "já certa" não exige cobertura do filme (se está errada, ficar como está não piora nada) */
         public double alreadyCoverage = 0.0;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
-        public double zContra = 6.0;
+        public double zContra = 5.0;
         public int maxContra = 0;
+        /** família 1,001 (24 x 23,976, 30 x 29,97: |k - k'| <= kFamily): se a melhor hipótese tem uma colega da família a menos de famMargin no total, só se aplica com cobertura >= famCoverage (a deriva só se vê com braço longo) */
+        public double famMargin = 4.0, famCoverage = 0.55;
         /** NEED_MORE: algum sinal (Z) e ainda há espaço (regiões) */
         public double needMoreZ = 3.5;
         public int maxRegions = 9;
@@ -194,9 +196,10 @@ public final class Arbiter {
             double s = 0;
             for (int r = 0; r < R; r++) {
                 double e = acc[r] * inv[r];
-                if (e > P.zCap) e = P.zCap; else if (e < P.zFloor) e = P.zFloor;
+                if (eOut != null) eOut[r][mi] = e > P.zCap ? P.zCap : e;
+                // limite suave: acima de zCap a região quase não pesa mais (nenhuma domina) mas o pico não fica plano (o deslocamento certo é o do máximo, não o primeiro empate)
+                if (e > P.zCap) e = P.zCap + P.capSlope * (e - P.zCap); else if (e < P.zFloor) e = P.zFloor;
                 s += P.agg == 1 ? llr(e, P) : e;
-                if (eOut != null) eOut[r][mi] = e;
             }
             S[mi] = s;
         }
@@ -309,6 +312,9 @@ public final class Arbiter {
             s = c; break;
         }
         V.best = b; V.second = s;
+        Cand mate = null;
+        for (Cand c : all) if (c != b && c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.k - b.k) > 1e-9 && (mate == null || c.total > mate.total)) mate = c;
+        boolean famAmbiguous = mate != null && !b.cur && b.total - mate.total < P.famMargin;
         b.contra = contradictions(obs[b.g], b, P);
         V.contradicts = b.contra;
         double margin = s == null ? 99 : b.total - s.total;
@@ -320,6 +326,7 @@ public final class Arbiter {
         if (b.total < P.zApply) { ok = false; why += String.format(Locale.ROOT, " Z %.1f < %.1f;", b.total, P.zApply); }
         if (margin < P.margin) { ok = false; why += String.format(Locale.ROOT, " margem %.1f < %.1f;", margin, P.margin); }
         if (b.support < needReg) { ok = false; why += " apoio " + b.support + " < " + needReg + " regiões;"; }
+        if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
         if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%;", b.coverage * 100, needCov * 100); }
         if (ok && b.contra > P.maxContra) {
             ok = false;
