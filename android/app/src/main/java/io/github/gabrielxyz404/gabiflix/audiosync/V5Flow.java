@@ -89,9 +89,16 @@ public final class V5Flow {
         boolean[] whole = new boolean[G.nGroups];
         for (int g = 0; g < G.nGroups; g++) {
             int[] mm = G.membersOf(g);
-            boolean w = mm.length >= 2;
-            for (int i : mm) if (i != G.root[g] && (G.toRoot[i] == null || G.toRoot[i].partial || G.toRoot[i].t.from.length != 1)) w = false;
-            whole[g] = w;
+            boolean w = true;
+            int corro = 0;   // membros (PT ou referência) ligados ao pivô por um só troço, sem parcialidade: corroboram que a legenda é inteira
+            for (int i : mm) {
+                if (i == G.root[g]) continue;
+                Consensus.Edge e = G.toRoot[i];
+                if (e == null) { w = false; continue; }
+                if (e.partial) { if (subs[i].pt) w = false; continue; }   // uma referência parcial (outro idioma, mais curta) não desfaz a prova dos outros
+                if (e.t.from.length != 1) w = false; else corro++;
+            }
+            whole[g] = w && corro >= 1;
         }
         double[] curK = new double[G.nGroups], curD = new double[G.nGroups];
         java.util.Arrays.fill(curK, Double.NaN);
@@ -193,6 +200,7 @@ public final class V5Flow {
                     all[x.g] = x.obs.toArray(new Arbiter.Obs[0]);
                 }
                 v = Arbiter.decide(all, curK, curD, durMs, AB, whole);
+                b0 = v.best;   // as janelas extra seguintes planeiam-se pela melhor hipótese ATUAL
                 o.arbiterNs += System.nanoTime() - ta;
                 o.rounds++;
             }
@@ -339,7 +347,7 @@ public final class V5Flow {
                 if (memberDev(subs, G, m.i, c, n.i, n.v.best) <= AB.memberAgreeMs) agree++; else dis++;
             }
             double dMain = main.best == null ? 1e9 : mainDev(subs, G, m.i, c, main.best);
-            boolean agrees = acc.size() > 1 ? (agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs : dMain <= AB.memberAgreeMs;   // um só membro aceite: tem de concordar com a hipótese do pivô (sem exceção por cobertura fraca do pivô)
+            boolean agrees = acc.size() > 1 ? (agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs : true;   // um só membro aceite: não se exige acordo com um pivô que falhou (a prova é a do membro: forte, e o estado atual sem apoio)
             lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f eRegiao=%s regioes=%d] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain, evid(c), m.v.regions));
             if (sel == null && strong && agrees) sel = m;
         }
@@ -454,16 +462,18 @@ public final class V5Flow {
         final int bin = 1000;
         int nb = (int) (durMs / bin) + 1;
         double[] sp = new double[nb + 1];
+        double[] on = new double[nb + 1];
         for (Cue c : mask) {
             if (!c.speech) continue;
             double a = k * c.startMs + delta, e = k * c.speechEnd(true) + delta;
+            if (a >= 0 && a < durMs) on[(int) (a / bin)] += 1;
             for (long t = (long) Math.max(0, a) / bin * bin; t < e && t < durMs; t += bin) {
                 double ov = Math.min(t + bin, e) - Math.max(t, a);
                 if (ov > 0) sp[(int) (t / bin)] += ov / bin;
             }
         }
-        double[] pre = new double[nb + 2];
-        for (int i = 0; i <= nb; i++) pre[i + 1] = pre[i] + sp[i];
+        double[] pre = new double[nb + 2], preOn = new double[nb + 2];
+        for (int i = 0; i <= nb; i++) { pre[i + 1] = pre[i] + sp[i]; preOn[i + 1] = preOn[i] + on[i]; }
         int wb = (int) Math.max(1, lenMs / bin);
         long lo = Math.max(durMs / 25, (long) (frac * durMs - 0.05 * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + 0.05 * durMs));
         double best = -1;
@@ -475,11 +485,17 @@ public final class V5Flow {
             if (clash) continue;
             int i = (int) (s0 / bin);
             if (i + wb > nb) break;
-            double d = (pre[i + wb] - pre[i]) / wb - Math.abs(s0 + lenMs / 2 - frac * durMs) / (0.5 * durMs) * 0.05;   // desempate: o mais perto da fração
+            double fala = (pre[i + wb] - pre[i]) / wb, nOn = preOn[i + wb] - preOn[i];
+            if (fala < PLAN_MIN_DENSITY || nOn <= 0) continue;
+            // score = inícios de fala na janela x (1 - |fração de fala - 0,5|): muitos inícios e uma janela nem toda falada nem toda calada (só com os tempos das legendas)
+            double d = nOn * (1.0 - Math.abs(fala - 0.5)) - Math.abs(s0 + lenMs / 2 - frac * durMs) / (0.5 * durMs) * 0.05;
             if (d > best) { best = d; pick = s0; }
         }
-        return best < 0.25 ? -1 : pick / 10 * 10;
+        return best < 0 ? -1 : pick / 10 * 10;
     }
+
+    /** densidade mínima de fala (fração da janela) para uma janela extra valer a pena (era 0,25) */
+    static final double PLAN_MIN_DENSITY = 0.10;
 
     /**
      * Regra da reserva v4 (F3): a decisão do v4 so conta se o v5 ficou em NEED_MORE (nunca REJECT, SEGMENT_MISMATCH nem APPLY/ALREADY: ai o v5 decide sozinho) E o que o v4 propoe
