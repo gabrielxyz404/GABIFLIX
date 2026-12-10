@@ -28,7 +28,9 @@ jobs:
           find . -type f -printf '%s %p\n' | sort -k2 | tee ../../out/ficheiros.txt
           cat package.json | head -40
           { echo "== translator.js"; cat translator.js; } > ../../out/fonte-translator.txt 2>&1 || true
-          ls worker 2>/dev/null; ls test 2>/dev/null; cat test/*.js 2>/dev/null | head -150 > ../../out/exemplo-test.txt || true
+          ls -la worker 2>/dev/null || true; ls test 2>/dev/null || true; cat test/*.js 2>/dev/null | head -150 > ../../out/exemplo-test.txt || true
+          for f in worker/translator-worker.js; do [ -f $f ] && { echo "== $f"; head -c 6000 $f; } > ../../out/fonte-worker.txt; done || true
+          ls *.md *.js 2>/dev/null || true; cat README.md 2>/dev/null | head -120 > ../../out/readme.txt || true
       - name: Modelo en-pt da Mozilla
         run: python3 tools/legendas-traducao/modelo_mozilla.py modelo | tee out/modelo.txt
       - name: Medir (tentativa com o código em tools/legendas-traducao/wasm-bench.mjs, se existir)
@@ -49,7 +51,7 @@ jobs:
         if: always()
         run: |
           cd out || exit 0
-          { nproc; lscpu | head -12; ls -la ../modelo; } > maquina.txt 2>&1
+          { nproc; lscpu | head -12; ls -la ../modelo || true; } > maquina.txt 2>&1
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultado
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-wasm-${GITHUB_REF_NAME##*-}
