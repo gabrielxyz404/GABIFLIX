@@ -1,0 +1,28 @@
+== antigo (modo off) analise_terminou=1 em 234 s
+        1796889571.798  3257  3402 I GabiFlixPlayer: AUDIOSYNC captura 55 s +90 s: 90.08 s de PCM em 66.14 s (fim) excesso_ms=80 leitura=103 MB
+        1796889616.920  3257  3402 I GabiFlixPlayer: AUDIOSYNC captura 310 s +90 s: 90.05 s de PCM em 45.07 s (fim) excesso_ms=48 leitura=108 MB
+        1796889670.121  3257  3402 I GabiFlixPlayer: AUDIOSYNC captura 600 s +90 s: 90.05 s de PCM em 52.98 s (fim) excesso_ms=48 leitura=106 MB
+        1796889711.423  3257  3402 I GabiFlixPlayer: AUDIOSYNC captura 495 s +90 s: 89.96 s de PCM em 31.81 s (fim) excesso_ms=-40 leitura=106 MB
+        1796889721.727  3257  3257 I GabiFlixPlayer: AUDIOSYNC resultado: recusada z=4.3 janelas=4/4 (z baixo; pico ambíguo; ajuste contradiz as janelas (> 1 s);) | vad=silero janelas=4 captura=216025 ms vad=54557 ms (cpu 24) solve=0 ms (cpu 0) cpu_thread=1886 ms total=216035 ms leitura_estimada=0 MB leitura_real=424 MB pss=179->206 MB java=8->30 MB
+antigo linhas fatais: 0
+servidor enviou 462.0 MB no total (inclui o filme a tocar no player)
+== comparar (modo compare) analise_terminou=1 em 271 s
+        1796889742.313  4530  4549 I GabiFlixPlayer: AUDIOSYNC RANGE índice lido: mkv, faixa escolhida #4 aac 2ch und ~128kbps de [#2 ac3 6ch und ~448kbps | #3 ac3 6ch und ~448kbps | #4 aac 2ch und ~128kbps]
+        1796889834.033  4530  4549 I GabiFlixPlayer: AUDIOSYNC RANGE janela 55-145 s: mkv faixa 4 aac 2ch und ~128kbps: 4254 pacotes, 19947681 B em 2940 pedidos (índice 32784 B em 2), 91719 ms
+        1796889893.179  4530  4549 I GabiFlixPlayer: AUDIOSYNC RANGE COMPARA caminho novo x antigo: corr(lag 0)=-0.0030 melhor corr=0.1818 desvio=1269 amostras (79.3 ms) bytes novo=19980465 antigo=107996095 amostras novo=1440000 antigo=1441280
+        1796889983.958  4530  4549 I GabiFlixPlayer: AUDIOSYNC RANGE janela 310-400 s: mkv faixa 4 aac 2ch und ~128kbps: 4254 pacotes, 21025304 B em 3100 pedidos (índice 0 B em 0), 90514 ms
+        1796889893.441  4443  4528 I GabiFlixPlayer: AUDIOSYNC captura 55 s +90 s: 90.08 s de PCM em 151.19 s (fim) excesso_ms=80 leitura=102 MB
+        1796889997.086  4443  4443 I GabiFlixPlayer: AUDIOSYNC resultado: captura falhou:  | vad=silero janelas=1 captura=358622 ms vad=5473 ms (cpu 4) solve=0 ms (cpu 0) cpu_thread=7 ms total=255040 ms leitura_estimada=0 MB leitura_real=102 MB pss=179->202 MB java=8->28 MB
+comparar linhas fatais: 0
+servidor enviou 194.4 MB no total (inclui o filme a tocar no player)
+== novo (modo on) analise_terminou=1 em 283 s
+        1796890014.989  4982  5001 I GabiFlixPlayer: AUDIOSYNC RANGE índice lido: mkv, faixa escolhida #4 aac 2ch und ~128kbps de [#2 ac3 6ch und ~448kbps | #3 ac3 6ch und ~448kbps | #4 aac 2ch und ~128kbps]
+        1796890111.422  4982  5001 I GabiFlixPlayer: AUDIOSYNC RANGE janela 55-145 s: mkv faixa 4 aac 2ch und ~128kbps: 4254 pacotes, 19947681 B em 2940 pedidos (índice 32784 B em 2), 96433 ms
+        1796890219.231  4982  5001 I GabiFlixPlayer: AUDIOSYNC RANGE janela 310-400 s: mkv faixa 4 aac 2ch und ~128kbps: 4254 pacotes, 21025304 B em 3100 pedidos (índice 0 B em 0), 106049 ms
+        1796890275.967  4982  5001 I GabiFlixPlayer: AUDIOSYNC RANGE falhou (java.io.IOException: interrompido): caminho antigo
+        1796890113.174  4892  4980 I GabiFlixPlayer: AUDIOSYNC captura 55 s +90 s: 90.00 s de PCM em 98.17 s (fim) excesso_ms=0 leitura=19 MB
+        1796890223.089  4892  4980 I GabiFlixPlayer: AUDIOSYNC captura 310 s +90 s: 90.00 s de PCM em 109.86 s (fim) excesso_ms=0 leitura=20 MB
+        1796890276.059  4892  4892 I GabiFlixPlayer: AUDIOSYNC resultado: recusada z=3.4 janelas=2/2 (z baixo; pico ambíguo;) | vad=silero janelas=2 captura=313652 ms vad=21995 ms (cpu 9) solve=0 ms (cpu 0) cpu_thread=931 ms total=260995 ms leitura_estimada=0 MB leitura_real=39 MB pss=180->193 MB java=8->12 MB
+novo linhas fatais: 0
+servidor enviou 52.1 MB no total (inclui o filme a tocar no player)
+FIM
