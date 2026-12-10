@@ -11,7 +11,7 @@ def sub(n, f, lang, m='i'):
     return {'id': str(n), 'lang': lang, 'url': '%s/%s' % (base, f), 'm': m, 'SubEncoding': 'UTF-8'}
 
 if cen == 'rocky': subs = [sub(1, 'rk1.srt', 'por'), sub(2, 'rk2.srt', 'pob'), sub(3, 'rk3.srt', 'pob')]
-elif cen == 'rockyref': subs = [sub(1, 'rk1.srt', 'por'), sub(2, 'ref_en.srt', 'eng')]
+elif cen == 'rockyref': subs = [sub(1, 'rk1.srt', 'por'), sub(2, 'ref_en.srt', 'eng', m='h')]
 elif cen == 'corte': subs = [sub(1, 'corte1.srt', 'por'), sub(2, 'corte2.srt', 'pob')]
 else: subs = [sub(1, 'certa1.srt', 'por'), sub(2, 'certa2.srt', 'pob')]
 

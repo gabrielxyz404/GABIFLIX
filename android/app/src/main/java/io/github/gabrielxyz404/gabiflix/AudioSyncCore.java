@@ -995,6 +995,8 @@ final class AudioSyncCore {
         final int poolIdx; final String id; final String text; final boolean pt; final int variant;
         /** já lidas (a bancada de testes do app tem as falas e não o texto); null = ler de text */
         final Cue[] cues;
+        /** termos de release em comum com o nome do ficheiro (só desempata) */
+        int rel;
         V5Sub(int poolIdx, String id, String text, boolean pt, int variant) { this.poolIdx = poolIdx; this.id = id; this.text = text; this.pt = pt; this.variant = variant; this.cues = null; }
         V5Sub(int poolIdx, String id, Cue[] cues, boolean pt, int variant) { this.poolIdx = poolIdx; this.id = id; this.text = null; this.pt = pt; this.variant = variant; this.cues = cues; }
     }
@@ -1038,7 +1040,7 @@ final class AudioSyncCore {
                     Cue[] cs;
                     try { cs = x.cues != null ? x.cues : x.text == null ? new Cue[0] : Cue.parseSrt(x.text); } catch (Throwable t) { continue; }
                     if (x == in.get(0) && countSpeech(cs) < MIN_SPEECH_CUES) { o.kind = Outcome.REFUSED; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o; }
-                    subs.add(new V5Flow.SubIn(x.id, cs, x.pt, x.variant));
+                    subs.add(new V5Flow.SubIn(x.id, cs, x.pt, x.variant, x.rel));
                     kept.add(x);
                 }
                 say("A acertar legendas…");
