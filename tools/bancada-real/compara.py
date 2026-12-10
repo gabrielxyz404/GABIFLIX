@@ -97,6 +97,20 @@ for nome in ("desenvolvimento", "teste"):
     w("v4 OK mas fora (perceptual): " + (", ".join(a["n_okfora"]) or "nenhum"))
     w("v5 OK mas fora (perceptual): " + (", ".join(b["n_okfora"]) or "nenhum"))
     w("v5 trocas de legenda (certa perceptual): " + (", ".join("%s=%s" % (f["id"][:24], f["motor_v5"].get("certaN1")) for f in S if f["motor_v5"]["alt"]) or "nenhuma"))
+    def emed(m):
+        e = m.get("err1") or []
+        return e[1] if len(e) > 1 and e[1] is not None else None
+    # estragou ALARGADO: a legenda que o produto mostraria primeiro (a ativa) estava certa bruta (classe 'bate' do oraculo ou perceptual) e o resultado final nao esta; vale para v4 e para v5
+    for nm, key in (("v4", "motor"), ("v5", "motor_v5")):
+        lst = [f["id"] for f in S if (f[key].get("ativa_classe") == "bate" or f[key].get("certaN0", -1) == 1) and f[key].get("certaN1", -1) == 0]
+        w("%s estragou ALARGADO (ativa certa bruta, errada no fim): %s" % (nm, ", ".join(lst) or "nenhum"))
+    # regressao face ao v4: o erro mediano do v5 e mais de 1 s pior que o do v4 (as duas nao certas ou so a do v5)
+    reg = []
+    for f in S:
+        e4, e5 = emed(f["motor"]), emed(f["motor_v5"])
+        if e4 is not None and e5 is not None and e5 - e4 > 1000 and f["motor_v5"].get("certaN1", -1) != 1:
+            reg.append("%s(v4 %.0f -> v5 %.0f ms)" % (f["id"][:28], e4, e5))
+    w("v5 PIOR que o v4 (erro mediano > 1 s acima, e nao certa): " + (", ".join(reg) or "nenhum"))
     w("v4 OK mas fora: " + (", ".join(a["okfora"]) or "nenhum"))
     w("v5 OK mas fora: " + (", ".join(b["okfora"]) or "nenhum"))
     w("")
