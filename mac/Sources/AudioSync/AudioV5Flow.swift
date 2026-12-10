@@ -105,6 +105,7 @@ enum AudioV5Flow {
             curD[ga] = -dT / kT
         }
         var heard: [AudioWindow] = []
+        var blk: [Int] = []
         var starts: [Int] = []
         var plan = AudioSyncSession.planNear(subs[act].cues, durMs, 3, lenMs, posMs, 300_000)
         var v: AudioArbiter.Verdict! = nil
@@ -116,6 +117,7 @@ enum AudioV5Flow {
                 guard let w = try grab(p[0], p[1]) else { continue }
                 o.bytesEst += Int(Double(w.durationMs) / 1000.0 * AB.bytesPerSec)
                 heard.append(w)
+                blk.append(0)
                 starts.append(w.startMs)
                 added += 1
                 let ta = nowNs()
@@ -157,6 +159,7 @@ enum AudioV5Flow {
                 if st < 0 { continue }
                 guard let w = try grab(st, AB.extraLenMs) else { continue }
                 heard.append(w)
+                blk.append(bms)
                 starts.append(w.startMs)
                 extra += 1
                 extraBytes += Int(Double(w.durationMs) / 1000.0 * AB.bytesPerSec)
@@ -179,6 +182,21 @@ enum AudioV5Flow {
             o.extraBytes = extraBytes
         }
         o.verdict = v
+        // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara: só quando o veredicto do pivô não é APPLY/ALREADY
+        var mem: [Member] = []
+        if v.state != AudioArbiter.APPLY && v.state != AudioArbiter.ALREADY_ALIGNED, let vb = v.best {
+            for i in G.membersOf(vb.g) {
+                if !subs[i].pt || i == G.root[vb.g] { continue }
+                var ob: [AudioArbiter.Obs] = []
+                for wi in 0..<heard.count {
+                    let q = blk[wi] == 0 ? AudioArbiter.observe(subs[i].cues, [heard[wi]], AP, AB) : AudioArbiter.observe(subs[i].cues, [heard[wi]], AP, AB, blk[wi])
+                    for x in q { x.win = wi; ob.append(x) }
+                }
+                AudioArbiter.regionize(ob, AB)
+                let m = Member(i: i, v: AudioArbiter.decide([ob], [1.0], [0.0], durMs, AB))
+                mem.append(m)
+            }
+        }
         o.windows = heard.count
         o.regions = v.regions
         for w in heard { o.audioMs += w.durationMs }
@@ -186,13 +204,19 @@ enum AudioV5Flow {
         var d = AudioDecision()
         defer { o.dec = d }
         d.note = v.describe()
+        let longW = heard.filter { $0.durationMs >= AB.refineMinMs }
+        let hw = longW.isEmpty ? heard : longW
         if v.state == AudioArbiter.ALREADY_ALIGNED {
-            d.kind = .ok
             o.chosen = act
+            d.kind = .ok
             d.msg = "A legenda já está sincronizada."
             return o
         }
         if v.state != AudioArbiter.APPLY {
+            if AB.memberRetry && !mem.isEmpty, let sel = chooseMember(mem, subs, G, v, AB) {
+                d.note += " | membro \(subs[sel.i].id) aceite com a sua máscara: " + sel.v.describe()
+                return finish(o, &d, subs, act, sel.i, AudioConsensus.Xform.affine(1.0, 0.0), subs[sel.i].cues, sel.v.best!, sel.v.state == AudioArbiter.ALREADY_ALIGNED, hw, AP, AB, nowMs)
+            }
             d.kind = .refused
             d.msg = v.state == AudioArbiter.SEGMENT_MISMATCH ? "A legenda parece ser de outra montagem do filme: não mexi." : "Sem confiança: o áudio não confirma esta legenda."
             return o
@@ -211,40 +235,130 @@ enum AudioV5Flow {
             }
         }
         if pick < 0 { d.kind = .refused; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o }
-        var hw: [AudioWindow] = heard.filter { $0.durationMs >= AB.refineMinMs }
-        if hw.isEmpty { hw = heard }
-        let dRef = AudioArbiter.refine(gi[b.g].mask, hw, b.k, b.deltaMs, AP, AB)
-        var X = G.toRoot[pick]!.t.then(b.k, dRef)
-        var corr = 0.0
-        if AP.onsetRefine {
-            var mapped: [AudioCue] = []
-            for c in subs[pick].cues { mapped.append(AudioCue(startMs: X.mapMs(c.startMs), endMs: X.mapMs(c.endMs), chars: c.chars, speech: c.speech)) }
-            let on = AudioAligner.onsetCorr(mapped, hw, 1.0, 0.0, AP)
-            let n = Int(on[0])
-            let ev = n >= AP.onsetMinN && on[2] >= AP.onsetMinContrast && abs(on[1]) < AP.onsetMaxMs - 20 && on[3] >= max(AP.onsetMinPeak, AP.onsetPeakFrac * Double(n))
-                && on[3] >= AP.onsetPeakRatio * on[4] && on[5] >= Double(AP.onsetMinWins) && on[6] <= AP.onsetWinSpreadMs
-            if ev { corr = max(-AP.onsetClampMs, min(AP.onsetClampMs, on[1] - AP.onsetLeadMs)) }
-            d.note += String(format: " | inícios n=%d med=%.0f corr=%.0f", n, on[1], corr)
+        d.note += pick != act ? " | troca para " + subs[pick].id : ""
+        return finish(o, &d, subs, act, pick, G.toRoot[pick]!.t, gi[b.g].mask, b, false, hw, AP, AB, nowMs)
+    }
+
+    final class Member {
+        let i: Int
+        let v: AudioArbiter.Verdict
+        init(i: Int, v: AudioArbiter.Verdict) { self.i = i; self.v = v }
+    }
+
+    /** o tempo da legenda cujo tempo no pivô é r (inversa por bisecção) */
+    static func invert(_ X: AudioConsensus.Xform, _ r: Double) -> Double {
+        var lo = -1e7, hi = 2e8
+        for _ in 0..<80 {
+            let mid = (lo + hi) / 2
+            if X.map(mid) < r { lo = mid } else { hi = mid }
         }
-        if corr != 0 {
-            var oo = X.off
-            for i in 0..<oo.count { oo[i] += corr }
-            X = AudioConsensus.Xform(X.from, X.k, oo)
+        return (lo + hi) / 2
+    }
+
+    static func memberDev(_ subs: [SubIn], _ G: AudioConsensus.Groups, _ m: Int, _ cm: AudioArbiter.Cand, _ j: Int, _ cj: AudioArbiter.Cand) -> Double {
+        var dev = 0.0
+        let ac = subs[m].cues
+        for q in 0..<16 where !ac.isEmpty {
+            let t = Double(ac[(ac.count - 1) * q / 15].startMs)
+            let r = G.toRoot[m]!.t.map(t)
+            let fm = cm.k * t + cm.deltaMs
+            let fj = cj.k * invert(G.toRoot[j]!.t, r) + cj.deltaMs
+            dev = max(dev, abs(fm - fj))
         }
-        if pick == act {
-            var dev = 0.0
-            let ac = subs[act].cues
-            for q in 0..<16 where !ac.isEmpty {
-                let t = ac[(ac.count - 1) * q / 15].startMs
-                dev = max(dev, abs(X.map(Double(t)) - Double(t)))
+        return dev
+    }
+
+    static func mainDev(_ subs: [SubIn], _ G: AudioConsensus.Groups, _ m: Int, _ cm: AudioArbiter.Cand, _ H: AudioArbiter.Cand) -> Double {
+        var dev = 0.0
+        let ac = subs[m].cues
+        for q in 0..<16 where !ac.isEmpty {
+            let t = Double(ac[(ac.count - 1) * q / 15].startMs)
+            let r = G.toRoot[m]!.t.map(t)
+            dev = max(dev, abs((cm.k * t + cm.deltaMs) - (H.k * r + H.deltaMs)))
+        }
+        return dev
+    }
+
+    static func chooseMember(_ mem: [Member], _ subs: [SubIn], _ G: AudioConsensus.Groups, _ main: AudioArbiter.Verdict, _ AB: AudioArbiter.Params) -> Member? {
+        var acc: [Member] = mem.filter { ($0.v.state == AudioArbiter.APPLY || $0.v.state == AudioArbiter.ALREADY_ALIGNED) && $0.v.best != nil }
+        // ordenação estável por Z decrescente (como List.sort do Java)
+        acc = acc.enumerated().sorted { a, b in
+            let za = a.element.v.best!.total, zb = b.element.v.best!.total
+            return za != zb ? za > zb : a.offset < b.offset
+        }.map { $0.element }
+        var sel: Member? = nil
+        for m in acc {
+            let c = m.v.best!
+            let strong = c.total >= AB.memberMinZ && c.coverage >= AB.memberMinCov
+            var agree = 0, dis = 0
+            for n in acc where n !== m {
+                if memberDev(subs, G, m.i, c, n.i, n.v.best!) <= AB.memberAgreeMs { agree += 1 } else { dis += 1 }
             }
-            if dev <= AB.noCorrTolMs {
+            let dMain = main.best == nil ? 1e9 : mainDev(subs, G, m.i, c, main.best!)
+            let weakMain = main.best == nil || main.best!.coverage < AB.minCoverage
+            let agrees = acc.count > 1 ? ((agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs) : (dMain <= AB.memberAgreeMs || weakMain)
+            if sel == nil && strong && agrees { sel = m }
+        }
+        return sel
+    }
+
+    static func devFromIdentity(_ ac: [AudioCue], _ X: AudioConsensus.Xform) -> Double {
+        var dev = 0.0
+        for q in 0..<16 where !ac.isEmpty {
+            let t = ac[(ac.count - 1) * q / 15].startMs
+            dev = max(dev, abs(X.map(Double(t)) - Double(t)))
+        }
+        return dev
+    }
+
+    /** o fim do APPLY (e de um membro aceite): ver V5Flow.finish */
+    static func finish(_ o: Out, _ d: inout AudioDecision, _ subs: [SubIn], _ act: Int, _ pick: Int, _ base: AudioConsensus.Xform, _ mask: [AudioCue], _ b: AudioArbiter.Cand, _ alreadyHyp: Bool,
+                       _ hw: [AudioWindow], _ AP: AudioAligner.Params, _ AB: AudioArbiter.Params, _ nowMs: Int) -> Out {
+        let X0 = base.then(b.k, b.deltaMs)
+        var X = alreadyHyp ? AudioConsensus.Xform.affine(1.0, 0.0) : X0
+        if !alreadyHyp {
+            let dev0 = pick == act ? devFromIdentity(subs[act].cues, X0) : 1e18
+            if pick == act && dev0 <= AB.noCorrTolMs {
                 d.kind = .ok
                 o.chosen = act
                 d.msg = "A legenda já está sincronizada."
-                d.note += String(format: " | a correção calculada (%.0f ms no máximo) fica abaixo de %.0f ms: não mexo", dev, AB.noCorrTolMs)
                 return o
             }
+            let dRef = AudioArbiter.refine(mask, hw, b.k, b.deltaMs, AP, AB)
+            let X1 = base.then(b.k, dRef)
+            var corr = 0.0
+            if AP.onsetRefine {
+                var mapped: [AudioCue] = []
+                for c in subs[pick].cues { mapped.append(AudioCue(startMs: X1.mapMs(c.startMs), endMs: X1.mapMs(c.endMs), chars: c.chars, speech: c.speech)) }
+                let on = AudioAligner.onsetCorr(mapped, hw, 1.0, 0.0, AP)
+                let n = Int(on[0])
+                let ev = n >= AP.onsetMinN && on[2] >= AP.onsetMinContrast && abs(on[1]) < AP.onsetMaxMs - 20 && on[3] >= max(AP.onsetMinPeak, AP.onsetPeakFrac * Double(n))
+                    && on[3] >= AP.onsetPeakRatio * on[4] && on[5] >= Double(AP.onsetMinWins) && on[6] <= AP.onsetWinSpreadMs
+                if ev { corr = max(-AP.onsetClampMs, min(AP.onsetClampMs, on[1] - AB.leadMs)) }
+                d.note += String(format: " | inícios n=%d med=%.0f corr=%.0f", n, on[1], corr)
+            }
+            let shift = (dRef - b.deltaMs) + corr
+            if abs(shift) > AB.refineMaxMs {
+                d.note += String(format: " | o refino somaria %.0f ms (> %.0f): fica a hipótese sem refino", shift, AB.refineMaxMs)
+            } else {
+                X = X1
+                if corr != 0 {
+                    var oo = X.off
+                    for i in 0..<oo.count { oo[i] += corr }
+                    X = AudioConsensus.Xform(X.from, X.k, oo)
+                }
+            }
+            if pick == act && devFromIdentity(subs[act].cues, X) <= AB.noCorrTolMs {
+                d.kind = .ok
+                o.chosen = act
+                d.msg = "A legenda já está sincronizada."
+                return o
+            }
+        } else if pick == act {
+            d.kind = .ok
+            o.chosen = act
+            d.msg = "A legenda já está sincronizada."
+            return o
         }
         o.chosen = pick
         o.xform = X
@@ -264,7 +378,7 @@ enum AudioV5Flow {
             d.scale = X.k[0]
             d.offsetMs = X.off[0]
         }
-        d.note += (pick != act ? " | troca para " + subs[pick].id : "") + " | " + describe(X)
+        d.note += " | " + describe(X)
         return o
     }
 
