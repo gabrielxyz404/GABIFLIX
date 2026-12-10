@@ -19,6 +19,9 @@ import io.github.gabrielxyz404.gabiflix.audiosync.Recheck;
 import io.github.gabrielxyz404.gabiflix.audiosync.Result;
 import io.github.gabrielxyz404.gabiflix.audiosync.Vad;
 import io.github.gabrielxyz404.gabiflix.audiosync.Window;
+import io.github.gabrielxyz404.gabiflix.audiosync.Arbiter;
+import io.github.gabrielxyz404.gabiflix.audiosync.Consensus;
+import io.github.gabrielxyz404.gabiflix.audiosync.V5Flow;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -95,6 +98,16 @@ final class AudioSyncCore {
         boolean unavailable;
         /** v4/T1-T2: este resultado já tinha sido entregue antes (early) e a auditoria o confirmou (igual) ou o reviu (revised) */
         boolean earlyDelivered, auditSame;
+        /** v5 (F3): o resultado do fluxo consenso + arbitragem (null = não correu) e a linha de números dele; v5Fallback = não havia grupo: quem chama usa o caminho v4 */
+        V5Flow.Out v5;
+        String v5Line = "";
+        boolean v5Fallback;
+        /** v5: estado do árbitro depois do último pedido (NEED_MORE = o v4 pode ser consultado, com a regra de V5Flow.v4Agrees) */
+        int v5State = -1;
+        V5Flow.SubIn[] v5Subs;
+        ArrayList<V5Sub> v5Kept;
+        /** o v4 foi consultado e a hipótese dele coincide com a melhor ou a segunda do v5 (decisão do coordenador: só assim o v4 conta) */
+        boolean v4Counted;
     }
 
     /** a melhor outra legenda confirmada pelas janelas já capturadas */
@@ -977,6 +990,158 @@ final class AudioSyncCore {
         }
     }
 
+    /** uma legenda para o v5: índice no conjunto de candidatas do app (-1 = referência de outro idioma), texto, se é PT (pode ser mostrada) e a variante PT-PT/PT-BR */
+    static final class V5Sub {
+        final int poolIdx; final String id; final String text; final boolean pt; final int variant;
+        /** já lidas (a bancada de testes do app tem as falas e não o texto); null = ler de text */
+        final Cue[] cues;
+        V5Sub(int poolIdx, String id, String text, boolean pt, int variant) { this.poolIdx = poolIdx; this.id = id; this.text = text; this.pt = pt; this.variant = variant; this.cues = null; }
+        V5Sub(int poolIdx, String id, Cue[] cues, boolean pt, int variant) { this.poolIdx = poolIdx; this.id = id; this.text = null; this.pt = pt; this.variant = variant; this.cues = cues; }
+    }
+
+    /** o consenso corre no máximo com este número de legendas (CPU da Fire TV): a ativa, as outras PT e depois as referências */
+    static final int V5_MAX_SUBS = 8;
+    /** limite de leitura (bytes) das janelas curtas EXTRA; 0 = sem limite */
+    static volatile long v5ExtraBudget = 256L << 20;
+
+    /**
+     * Legendas v5 (F3): consenso por tempos entre todas as legendas (a ativa, as outras PT, as referências), arbitragem pelo áudio com janelas 3 de 90 s perto da posição e,
+     * se faltar prova, até 6 janelas curtas (12 s) longe delas (V5Flow). O resultado vem no mesmo Outcome do v4 (a ativa pode ser trocada por outra do grupo: Outcome.alt).
+     * Sem grupo (poucas falas) devolve Outcome.v5Fallback para quem chama usar o v4. Corre em segundo plano; nunca mexe no player.
+     * @param actPos posição da legenda ativa em {@code in}
+     */
+    Outcome runV5(int tok, String url, List<V5Sub> inAll, int actPos, long durMs, long posMs, int currentDelay, long deadlineMs) {
+        synchronized (lock) {
+            busy = true;
+            Outcome o = new Outcome();
+            long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
+            final long dl = SystemClock.uptimeMillis() + deadlineMs;
+            NearPipe pipe = null;
+            int myTid = Process.myTid();
+            try {
+                runTok = tok;
+                if (hardCancelled()) return cancelledOut(o);
+                tids.add(myTid);
+                begin(o);
+                Process.setThreadPriority(prio);
+                cacheKey(url, audioTrackId, durMs);
+                if (durMs <= 0) { o.kind = Outcome.SKIPPED; o.note = "duração desconhecida"; o.msg = "A duração do filme ainda não é conhecida."; return o; }
+                if (durMs < MIN_DURATION_MS) { o.kind = Outcome.SKIPPED; o.note = "vídeo curto"; o.msg = "O vídeo é curto demais para conferir pelo áudio."; return o; }
+                // no máximo V5_MAX_SUBS: a ativa primeiro, depois as PT, depois as referências
+                ArrayList<V5Sub> in = new ArrayList<>();
+                in.add(inAll.get(actPos));
+                for (int i = 0; i < inAll.size(); i++) if (i != actPos && inAll.get(i).pt && in.size() < V5_MAX_SUBS) in.add(inAll.get(i));
+                for (int i = 0; i < inAll.size(); i++) if (i != actPos && !inAll.get(i).pt && in.size() < V5_MAX_SUBS) in.add(inAll.get(i));
+                ArrayList<V5Flow.SubIn> subs = new ArrayList<>();
+                ArrayList<V5Sub> kept = new ArrayList<>();
+                for (V5Sub x : in) {
+                    Cue[] cs;
+                    try { cs = x.cues != null ? x.cues : x.text == null ? new Cue[0] : Cue.parseSrt(x.text); } catch (Throwable t) { continue; }
+                    if (x == in.get(0) && countSpeech(cs) < MIN_SPEECH_CUES) { o.kind = Outcome.REFUSED; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o; }
+                    subs.add(new V5Flow.SubIn(x.id, cs, x.pt, x.variant));
+                    kept.add(x);
+                }
+                say("A acertar legendas…");
+                final AudioAligner.Params AP = new AudioAligner.Params();
+                AP.posMs = posMs;
+                final Arbiter.Params AB = new Arbiter.Params();
+                final Consensus.Params CP = new Consensus.Params();
+                long len = v5ExtraBudget > 0 ? contentLength(url) : -1;
+                if (len > 0) { AB.bytesPerSec = len / (durMs / 1000.0); AB.byteBudget = v5ExtraBudget; }
+                pipe = new NearPipe(url, o, dl);
+                final NearPipe pp = pipe;
+                long[][] near = AudioSyncSession.planNear(subs.get(0).cues, durMs, 3, WIN_MS, posMs, NEAR_GAP_MS);
+                pp.prefetch(near);   // as 3 janelas perto da posição começam já (o consenso corre enquanto elas chegam)
+                final int[] done = {0};
+                V5Flow.Grab grab = (st, ln) -> {
+                    if (hardCancelled() || SystemClock.uptimeMillis() >= dl) return null;
+                    WinProgress wp = winProgress;
+                    if (wp != null) { try { wp.on(done[0] + 1, 3 + AB.extraWins); } catch (Throwable ignored) {} }
+                    if (maxWindows > 0 && o.st.windows >= maxWindows) return null;
+                    Window w = pp.get(st, ln);
+                    if (w != null) { o.st.windows++; done[0]++; }
+                    return w;
+                };
+                long cw0 = System.nanoTime();
+                V5Flow.Out out = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, durMs, posMs, WIN_MS, grab, AP, AB, CP, posMs);
+                o.st.captureWallMs = (System.nanoTime() - cw0) / 1_000_000;
+                o.st.solveCpuMs = (out.consensusNs + out.arbiterNs) / 1_000_000;
+                o.v5 = out;
+                o.v5Subs = subs.toArray(new V5Flow.SubIn[0]);
+                o.v5Kept = kept;
+                o.v5Line = V5Flow.summary(out);
+                o.v5State = out.verdict == null ? -1 : out.verdict.state;
+                log("v5: " + o.v5Line + " consenso_ms=" + out.consensusNs / 1_000_000 + " arbitro_ms=" + out.arbiterNs / 1_000_000);
+                if (hardCancelled()) { o.kind = Outcome.CANCELLED; o.note = "cancelado"; return o; }
+                o.windows = cachedWindows();
+                if (out.noGroup) { o.v5Fallback = true; o.kind = Outcome.REFUSED; o.note = out.note + " | " + o.v5Line; return o; }
+                V5Flow.adjustToDelay(out, currentDelay, AB.noCorrTolMs);
+                Decision d = out.dec;
+                if (out.verdict != null && out.windows < 2 && out.verdict.state == Arbiter.NEED_MORE && grabFailed(o, done[0])) {
+                    o.kind = Outcome.ERROR; o.note = "captura falhou: " + lastCapFail + " | " + o.v5Line;
+                    o.msg = "Não consegui ouvir o áudio do filme (" + lastCapFail + ").";
+                    if (noticeSeen) markUnavailable(o);
+                    return o;
+                }
+                if (out.chosen >= 0 && out.chosen != 0 && (d.kind == Decision.FIX || d.kind == Decision.OK)) {
+                    // outra legenda PT do grupo é a que o áudio confirma: a ativa fica recusada e quem chama troca para a outra
+                    Alt a = new Alt();
+                    a.id = kept.get(out.chosen).poolIdx; a.dec = d; a.result = null; a.tested = kept.size(); a.scanMs = (out.consensusNs + out.arbiterNs) / 1_000_000;
+                    o.alt = a;
+                    o.kind = Outcome.REFUSED;
+                    o.note = d.note + " | " + o.v5Line;
+                    o.msg = "Sem confiança: o áudio não confirma esta legenda.";
+                    return o;
+                }
+                applyDecision(o, d);
+                o.note = d.note + " | " + o.v5Line;
+                o.cuts = out.verdict != null && out.verdict.state == Arbiter.SEGMENT_MISMATCH;
+                return o;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                o.kind = Outcome.CANCELLED; o.note = "interrompido";
+                return o;
+            } catch (Throwable t) {
+                o.kind = Outcome.ERROR; o.note = "erro: " + t;
+                return o;
+            } finally {
+                if (pipe != null) pipe.close();
+                tids.remove(myTid);
+                end(o, cpu0, wall0);
+                busy = false;
+                gateClosed = false;
+                closeCap();
+            }
+        }
+    }
+
+    /**
+     * O caminho completo do produto: v5; sem grupo, o v4 como até aqui; v5 em NEED_MORE (nunca REJECT/SEGMENT_MISMATCH/APPLY) e o v4 propõe uma correção global que é a melhor ou a
+     * segunda hipótese do árbitro: vale a do v4 (as janelas já ouvidas vêm da cache). Em qualquer outro caso o v5 decide sozinho.
+     */
+    Outcome runAuto(int tok, String url, List<V5Sub> in, int actPos, String activeText, long durMs, long posMs, int currentDelay, long deadlineMs, List<CandidateScan.Cand> others, EarlyHook earlyHook, boolean skipFar) {
+        Outcome o = runV5(tok, url, in, actPos, durMs, posMs, currentDelay, deadlineMs);
+        if (o.v5Fallback) {
+            log("v5: sem grupo de consenso: caminho v4");
+            Outcome o4 = runNear(tok, url, activeText, durMs, posMs, currentDelay, deadlineMs, others, earlyHook, skipFar);
+            o4.v5Line = o.v5Line + " (v4)";
+            return o4;
+        }
+        if (o.kind == Outcome.REFUSED && o.v5State == Arbiter.NEED_MORE && o.alt == null && !hardCancelled()) {
+            Outcome o4 = runNear(tok, url, activeText, durMs, posMs, currentDelay, deadlineMs, null, null, skipFar);
+            if (o4.kind == Outcome.FIX && o4.pieces == null && o4.alt == null && V5Flow.v4Agrees(o.v5, o.v5Subs, 0, o4.scale, o4.offsetMs, 700)) {
+                o4.v5 = o.v5; o4.v5Line = o.v5Line; o4.v5State = o.v5State; o4.v4Counted = true;
+                o4.note = "v4 confirmado por uma das duas melhores hipóteses do v5 | " + o4.note + " | " + o.v5Line;
+                log("v5 NEED_MORE + v4 coincide com a melhor/segunda hipótese: vale o v4");
+                return o4;
+            }
+            log("v5 NEED_MORE e o v4 " + (o4.kind == Outcome.FIX ? "propõe outra coisa" : "não propõe nada") + ": sem alteração");
+        }
+        return o;
+    }
+
+    private boolean grabFailed(Outcome o, int got) { return got < 2 && lastCapFail != null && !lastCapFail.isEmpty(); }
+
     /**
      * Corpo do relatório anônimo ANALISE (vai para o ntfy como o CrashReporter): só números do motor. Sem título, sem endereço, sem nome de arquivo.
      * @param durMs duração do conteúdo; o resto (decisão final, atrasos manuais) vem de quem decide, em extra
@@ -997,6 +1162,7 @@ final class AudioSyncCore {
                     r.accepted ? 1 : 0, r.inSync ? 1 : 0, r.z, r.margin, r.nccMean, r.winsAgree, r.winsValid, r.winMaxDev, r.scaleKnown ? 1 : 0, r.driftSuspect ? 1 : 0, r.cutsWarning ? 1 : 0, r.planB ? 1 : 0, r.winConsensus ? 1 : 0));
             b.append("motivo=").append(r.reason == null ? "" : r.reason.trim()).append(" | ").append(r.driftNote).append('\n');
         }
+        if (!o.v5Line.isEmpty()) b.append(o.v5Line).append('\n');
         b.append("resultado=").append(o.kind == Outcome.FIX ? "corrigir" : o.kind == Outcome.OK ? "ja_certa" : o.kind == Outcome.REFUSED ? "sem_confianca" : o.kind == Outcome.ERROR ? "erro" : o.kind == Outcome.CANCELLED ? "cancelado" : "pulado")
                 .append(" nota=").append(o.note).append('\n');
         b.append(String.format(Locale.ROOT, "tempos captura_ms=%d vad_ms=%d total_ms=%d leitura_mb=%d%n", o.st.captureWallMs, o.st.vadMs, o.st.totalWallMs, o.st.realBytes >> 20));

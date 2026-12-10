@@ -31,7 +31,7 @@ public class V5Bench {
         return o.toArray(new Cue[0]);
     }
 
-    static final class Res { V3Bench.Run v4, v5, both; int wins5; double cpuMs; String note = ""; }
+    static final class Res { V3Bench.Run v4, v5, both, gated; boolean gateUsed; String state = "-"; int extra; int wins5; double cpuMs; String note = ""; }
 
     public static void main(String[] a) throws Exception {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 6;
@@ -40,7 +40,7 @@ public class V5Bench {
         boolean refs = !"0".equals(System.getProperty("v5.refs"));
         LinkedHashMap<String, V3Bench.Scenario> sc = V3Bench.scenarios(true);
         ExecutorService ex = Executors.newFixedThreadPool(Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors())));
-        int[] t4 = new int[4], t5 = new int[4], tb = new int[4];
+        int[] t4 = new int[4], t5 = new int[4], tb = new int[4], tg = new int[4]; int tgu = 0; int xw = 0; java.util.TreeMap<String,Integer> states = new java.util.TreeMap<>();
         double w4 = 0, w5 = 0; int wn = 0;
         System.out.printf("%-62s | %-17s | %-17s | %-17s | jan v4>v5 | ms%n", "cenário (" + seeds + " sementes)  [acertou/recusou/estragou/não viu]", "V4", "V5", "V5+v4");
         for (Map.Entry<String, V3Bench.Scenario> e : sc.entrySet()) {
@@ -85,26 +85,39 @@ public class V5Bench {
                     o.how = out.dec.note;
                     r.v5 = o;
                     r.both = o.kind == Decision.REFUSED ? r.v4 : o;
+                    // reserva v4 com a regra de F3: so se o v5 ficou em NEED_MORE e a proposta do v4 e a melhor ou a segunda hipotese do v5 (sem grupo: o v4 como no produto atual)
+                    r.gated = o;
+                    if (o.kind == Decision.REFUSED) {
+                        if (out.noGroup) r.gated = r.v4;
+                        else if (r.v4.dec != null && r.v4.dec.kind == Decision.FIX && r.v4.dec.pieces == null) {
+                            int si = r.v4.used >= 0 ? r.v4.used + 1 : 0;
+                            if (V5Flow.v4Agrees(out, subs.toArray(new V5Flow.SubIn[0]), si, r.v4.dec.scale, r.v4.dec.offsetMs, 700)) { r.gated = r.v4; r.gateUsed = true; }
+                        }
+                    }
                     r.note = out.dec.note;
+                    r.state = out.verdict == null ? "semgrupo" : Arbiter.STATE[out.verdict.state]; r.extra = out.extraWins;
                     return r;
                 }));
             }
-            int[] b4 = new int[4], b5 = new int[4], bb = new int[4];
+            int[] b4 = new int[4], b5 = new int[4], bb = new int[4], bg = new int[4]; int gu = 0;
             double s4 = 0, s5 = 0, ms = 0; int n = 0;
             ArrayList<String> notes = new ArrayList<>();
             for (Future<Res> f : fs) {
                 Res r = f.get();
-                b4[V3Bench.idx(r.v4.cls)]++; b5[V3Bench.idx(r.v5.cls)]++; bb[V3Bench.idx(r.both.cls)]++;
+                b4[V3Bench.idx(r.v4.cls)]++; b5[V3Bench.idx(r.v5.cls)]++; bb[V3Bench.idx(r.both.cls)]++; bg[V3Bench.idx(r.gated.cls)]++; if (r.gateUsed) gu++; states.merge(r.state + ("acertou".equals(r.v5.cls) ? "/acertou" : ""), 1, Integer::sum); xw += r.extra;
                 s4 += r.v4.wins; s5 += r.wins5; ms += r.cpuMs; n++;
                 if ("estragou".equals(r.v5.cls)) notes.add("ESTRAGOU V5: " + r.note);
+                if ("estragou".equals(r.gated.cls) && !"estragou".equals(r.v5.cls)) notes.add("ESTRAGOU V5+v4(regra): " + r.note + " | v4: " + r.v4.how);
             }
-            for (int i = 0; i < 4; i++) { t4[i] += b4[i]; t5[i] += b5[i]; tb[i] += bb[i]; }
+            for (int i = 0; i < 4; i++) { t4[i] += b4[i]; t5[i] += b5[i]; tb[i] += bb[i]; tg[i] += bg[i]; } tgu += gu;
             w4 += s4; w5 += s5; wn += n;
             System.out.printf(Locale.ROOT, "%-62s | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %.1f>%.1f | %.0f%n", e.getKey(), b4[0], b4[1], b4[2], b4[3], b5[0], b5[1], b5[2], b5[3], bb[0], bb[1], bb[2], bb[3], s4 / n, s5 / n, ms / n);
             for (String nt : notes) System.out.println("      " + nt);
             if (System.getProperty("v") != null) for (Future<Res> f : fs) System.out.println("      " + f.get().v5.cls + " " + f.get().note);
         }
         System.out.printf(Locale.ROOT, "%-62s | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d | %.1f>%.1f |%n", "TOTAL", t4[0], t4[1], t4[2], t4[3], t5[0], t5[1], t5[2], t5[3], tb[0], tb[1], tb[2], tb[3], w4 / wn, w5 / wn);
+        System.out.printf(Locale.ROOT, "%-62s | %2d / %2d / %2d / %2d | v4 contou em %d casos%n", "V5+v4 so com a regra (NEED_MORE e hipotese melhor/segunda)", tg[0], tg[1], tg[2], tg[3], tgu);
+        System.out.println("estados finais do V5: " + states + " | janelas curtas extra: " + xw);
         ex.shutdown();
     }
 }

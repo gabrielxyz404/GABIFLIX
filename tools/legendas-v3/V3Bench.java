@@ -92,6 +92,7 @@ public class V3Bench {
         boolean applied; int kind; String how = ""; int used = -2; boolean demoted; int wins;
         double fracGood;
         String cls;
+        Decision dec;
         /** v4: janelas ouvidas até a decisão final ser visível; o resultado cedo (-1 = não houve), se a auditoria o reviu e a classe do estado cedo */
         int decWins; int earlyWins = -1, earlyKind = -1; boolean revised; String earlyCls = "";
     }
@@ -134,6 +135,7 @@ public class V3Bench {
         o.used = f.altId;
         o.demoted = f.demoted;
         o.kind = f.dec.kind;
+        o.dec = f.dec;
         o.how = f.note + " | " + f.dec.note;
         return finish(o, f.altId >= 0 ? others.get(f.altId) : act, f.dec, from);
     }

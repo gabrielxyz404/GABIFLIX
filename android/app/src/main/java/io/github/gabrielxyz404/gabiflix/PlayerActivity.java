@@ -2610,11 +2610,12 @@ public class PlayerActivity extends Activity {
             // referências de tempo (outro idioma, nunca mostradas)
             ArrayList<java.util.concurrent.Future<long[]>> refFut = new ArrayList<>();
             ArrayList<String> refLangs = new ArrayList<>();
+            final java.util.List<String> refTextBox = java.util.Collections.synchronizedList(new ArrayList<String>());
             // referência "de palpite" (o addon não diz quem casa com o hash): outra versão do filme daria um tempo errado com cara de certo; na dúvida não usa
             if (sr != null && !sr.refsAssumed) for (SubtitleSync.Found rf : sr.refs) {
                 final String ru = rf.url;
                 refLangs.add(rf.lang);
-                refFut.add(pool.submit((java.util.concurrent.Callable<long[]>) () -> fetchStarts(ru)));
+                refFut.add(pool.submit((java.util.concurrent.Callable<long[]>) () -> fetchRefStarts(ru, refTextBox)));
             }
             // sem referência do hash: os tempos das falas de uma faixa de texto em OUTRO idioma que o próprio MKV traz (lidos só do índice, sem texto, uma conexão, em paralelo
             // com os downloads). São os tempos do arquivo exato que está tocando: servem de referência como a do hash (SubtitleAlign, as mesmas portas)
@@ -2641,6 +2642,7 @@ public class PlayerActivity extends Activity {
                 }
             } catch (InterruptedException ignored) {}
             ArrayList<long[]> refStarts = new ArrayList<>();
+            refTextsAll = new ArrayList<>(refTextBox);   // v5: os textos das referências (no máximo 3), para o consenso por tempos
             String refLang = "";
             for (int i = 0; i < refFut.size(); i++) {
                 try {
@@ -2663,7 +2665,7 @@ public class PlayerActivity extends Activity {
             final boolean fEmbRef = embRef;
             pool.shutdownNow();
             String[] testRefs = (BuildConfig.GF_BENCH ? getIntent().getStringArrayExtra("gfTestRefs") : null); // só para os testes: referências de tempo conhecidas (links de legendas)
-            if (testRefs != null) for (String tr : testRefs) { long[] st = fetchStarts(tr); if (st != null && st.length >= 20) refStarts.add(st); }
+            if (testRefs != null) { for (String tr : testRefs) { long[] st = fetchRefStarts(tr, refTextBox); if (st != null && st.length >= 20) refStarts.add(st); } refTextsAll = new ArrayList<>(refTextBox); }
             refStartsAll = new ArrayList<>(refStarts);
             glog("legendas PT válidas: " + ok.size() + " de " + merged.size() + "; referências baixadas: " + refStarts.size());
 
@@ -2713,6 +2715,42 @@ public class PlayerActivity extends Activity {
     /** texto UTF-8 de uma legenda baixada (null se não for legenda): gzip/zip, BOM, UTF-16, cp1252, ASS, fins de linha (ver SubtitleText) */
     private static String fetchText(String u) {
         try { return SubtitleText.decode(httpGet(u)); } catch (Exception e) { return null; }
+    }
+
+    /** v5: no máximo 3 referências de outro idioma entram no consenso e cada texto tem um limite de tamanho */
+    static final int REF_TEXT_MAX = 3;
+    static final int REF_TEXT_MAX_CHARS = 700_000;
+    static final long REF_CACHE_TTL_MS = 7L * 86_400_000L;
+
+    /** a referência: texto (com cache em disco por 7 dias, chave = SHA-1 do endereço: o endereço nunca é guardado) e os inícios das falas; o texto fica em box se couber */
+    private long[] fetchRefStarts(String u, java.util.List<String> box) {
+        String t = null;
+        java.io.File cf = null;
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-1").digest(u.getBytes("UTF-8"));
+            StringBuilder hx = new StringBuilder();
+            for (byte b : h) hx.append(String.format("%02x", b));
+            java.io.File dir = new java.io.File(getCacheDir(), "refsub");
+            dir.mkdirs();
+            cf = new java.io.File(dir, hx + ".srt");
+            if (cf.isFile() && System.currentTimeMillis() - cf.lastModified() < REF_CACHE_TTL_MS && cf.length() < REF_TEXT_MAX_CHARS * 3L) {
+                t = new String(java.nio.file.Files.readAllBytes(cf.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            }
+        } catch (Throwable ignored) { cf = null; }
+        if (t == null) {
+            t = fetchText(u);
+            if (t != null && cf != null && t.length() <= REF_TEXT_MAX_CHARS) {
+                try {
+                    java.io.File[] all = cf.getParentFile().listFiles();
+                    if (all != null && all.length > 24) for (java.io.File f : all) if (System.currentTimeMillis() - f.lastModified() > REF_CACHE_TTL_MS) f.delete();
+                    java.nio.file.Files.write(cf.toPath(), t.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } catch (Throwable ignored) {}
+            }
+        }
+        if (t == null) return null;
+        long[] st = SubtitleAlign.alignStarts(t);
+        if (st != null && st.length >= 20 && t.length() <= REF_TEXT_MAX_CHARS) { synchronized (box) { if (box.size() < REF_TEXT_MAX) box.add(t); } }
+        return st;
     }
 
     private static long[] fetchStarts(String u) {
@@ -2869,6 +2907,8 @@ public class PlayerActivity extends Activity {
     private static int toneColor(int tone) { return tone == AudioSyncAuto.TONE_GOOD ? 0xFF7BD88F : tone == AudioSyncAuto.TONE_WARN ? 0xFFFFC857 : 0xFFC8C8C8; }
     /** referências de tempo (outro idioma) baixadas pela thread de legendas; o motor automático usa as mesmas */
     private volatile ArrayList<long[]> refStartsAll = new ArrayList<>();
+    /** v5: textos das referências de outro idioma (no máximo 3) */
+    private volatile ArrayList<String> refTextsAll = new ArrayList<>();
     private volatile ArrayList<SubtitleSync.Cand> candsSnap = new ArrayList<>();
     /** motor da sincronização automática: para ligar outro (ex.: o que ouve o áudio) basta trocar este campo por outro AutoSync.Engine */
     private AutoSync.Engine autoEngine = new AutoSync.RefEngine(() -> refStartsAll, () -> candsSnap);
@@ -2953,6 +2993,7 @@ public class PlayerActivity extends Activity {
                 if (!statusFixed) refreshSubPanel();
             });
         }
+        @Override public java.util.List<String> refTexts() { return refTextsAll; }
         @Override public String subSource() {
             SubtitleSync.Cand c = player == null ? null : candForTrack(player.getSpuTrack(), player.getSpuTracks());
             return c != null && c.url != null && c.url.startsWith("emb:") ? autoSource : "externa";

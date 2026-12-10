@@ -36,6 +36,8 @@ public final class Arbiter {
         public double curPrior = 0.50;
         /** decisão */
         public double zApply = 7.5, margin = 2.5, zSupport = 1.8;
+        /** uma região só de janelas curtas (12 s) precisa de mais z para contar como apoio (o acaso passa 1,8 muito mais vezes com tão poucos quadros) */
+        public double zSupportShort = 1.2;
         public int minRegions = 3;
         public double minCoverage = 0.25;
         /** correção grande (escala diferente da atual ou deslocamento >= bigShiftMs): evidência mais distribuída */
@@ -47,10 +49,19 @@ public final class Arbiter {
         /** "já certa" não exige cobertura do filme (se está errada, ficar como está não piora nada) */
         public double alreadyCoverage = 0.0;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
-        public double zContra = 5.0;
+        public double zContra = 5.0, zContraShort = 1.5;
         public int maxContra = 0;
         /** família 1,001 (24 x 23,976, 30 x 29,97: |k - k'| <= kFamily): se a melhor hipótese tem uma colega da família a menos de famMargin no total, só se aplica com cobertura >= famCoverage (a deriva só se vê com braço longo) */
         public double famMargin = 4.0, famCoverage = 0.55;
+        /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
+        public int extraWins = 6;
+        public long extraLenMs = 12_000;
+        /** o refino fino só usa janelas com pelo menos esta duração */
+        public long refineMinMs = 30_000;
+        public double[] extraFracs = {0.20, 0.50, 0.80, 0.35, 0.65, 0.92};
+        /** orçamento de bytes lidos do ficheiro (0 = sem limite) e bytes por segundo de áudio capturado (estimativa; 0 = não conta) */
+        public long byteBudget = 0;
+        public double bytesPerSec = 0;
         /** NEED_MORE: algum sinal (Z) e ainda há espaço (regiões) */
         public double needMoreZ = 3.5;
         public int maxRegions = 9;
@@ -71,6 +82,8 @@ public final class Arbiter {
         public long uMs, winCenterMs;
         public int region, win;
         public float[] z;
+        /** bloco de janela curta (menos quadros: o máximo do fundo sobre todos os atrasos é mais alto) */
+        public boolean shortBlock;
     }
 
     /** atribui a região de cada observação (as janelas cujos centros distam < regionGapMs são a mesma região): chamar sempre que chegam janelas novas */
@@ -91,9 +104,12 @@ public final class Arbiter {
 
     // ------------------------------------------------------------------ observações
     /** as curvas de um grupo: máscara = falas do pivô (tempo do pivô); janelas = o áudio (VAD) */
-    public static Obs[] observe(Cue[] mask, Window[] ws, AudioAligner.Params AP, Params P) {
+    public static Obs[] observe(Cue[] mask, Window[] ws, AudioAligner.Params AP, Params P) { return observe(mask, ws, AP, P, P.blockMs); }
+
+    /** como acima, com blocos de blockMs (janelas curtas de 8-15 s: um bloco por janela) */
+    public static Obs[] observe(Cue[] mask, Window[] ws, AudioAligner.Params AP, Params P, int blockMs) {
         AudioAligner.Params Q = new AudioAligner.Params();
-        Q.frameMs = P.frameMs; Q.blockMs = P.blockMs; Q.lagFrames = P.lagFrames; Q.trimCues = AP.trimCues; Q.smoothMs = AP.smoothMs; Q.minSpeechFrac = AP.minSpeechFrac; Q.topK = 1;
+        Q.frameMs = P.frameMs; Q.blockMs = blockMs; Q.lagFrames = P.lagFrames; Q.trimCues = AP.trimCues; Q.smoothMs = AP.smoothMs; Q.minSpeechFrac = AP.minSpeechFrac; Q.topK = 1;
         float[] fine = AudioAligner.fineMask(mask, Q.trimCues);
         float[] coarse = AudioAligner.coarseMask(fine, Q.frameMs);
         AudioAligner.Block[] bl = AudioAligner.makeBlocks(ws, Q);
@@ -116,6 +132,7 @@ public final class Arbiter {
             o.uMs = b.centerMs; o.win = b.win; o.region = region[b.win];
             o.winCenterMs = ws[b.win].startMs + ws[b.win].durationMs() / 2;
             o.z = pool(z, P.poolFrames);
+            o.shortBlock = blockMs < P.blockMs * 3 / 4;
             out.add(o);
             b.c = null;
         }
@@ -278,6 +295,9 @@ public final class Arbiter {
                 for (double k : P.scales) if (Math.abs(k - curK[g]) < 1e-9) have = true;
                 if (!have) ks.add(curK[g]);
             }
+            boolean[] shortReg = new boolean[R];
+            java.util.Arrays.fill(shortReg, true);
+            for (Obs o : obs[g]) if (!o.shortBlock) shortReg[o.region] = false;
             for (double k : ks) {
                 double[][] e = new double[R][2 * P.lagFrames + 1];
                 double[] S = sumCurve(obs[g], R, k, P, e);
@@ -290,7 +310,7 @@ public final class Arbiter {
                     long lo = Long.MAX_VALUE, hi = Long.MIN_VALUE;
                     for (int r = 0; r < R; r++) {
                         c.eRegion[r] = e[r][c.m + P.lagFrames];
-                        if (c.eRegion[r] >= P.zSupport) {
+                        if (c.eRegion[r] >= P.zSupport + (shortReg[r] ? P.zSupportShort : 0)) {
                             c.support++;
                             for (Obs o : obs[g]) if (o.region == r) { lo = Math.min(lo, o.uMs); hi = Math.max(hi, o.uMs); }
                         }
@@ -362,7 +382,7 @@ public final class Arbiter {
             if (at >= P.zSupport) continue;
             double alt = -1e18;
             for (int q = 0; q < o.z.length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
-            if (alt >= P.zContra) n++;
+            if (alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0)) n++;
         }
         return n;
     }
