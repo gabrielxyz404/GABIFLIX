@@ -33,7 +33,9 @@ public class TrocosSynth {
     }
 
     /** o filme: t_filme = t_pivô + d1 antes de c, + d2 depois (c = tempo do pivô) */
-    static double toVideo(double t, double c, double d1, double d2) { return t < c ? t + d1 : t + d2; }
+    static double driftK = 1.0;
+    static long engDur = DUR;     // duração que o motor conhece (menor que a do filme = veto de fim)   // deriva global do filme (1,001 = 0,1 %)
+    static double toVideo(double t, double c, double d1, double d2) { double v = t < c ? t + d1 : t + d2; return driftK == 1.0 ? v : v * driftK; }
 
     static Cue[] shift(Cue[] a, double c, double d1, double d2, Random r, double drop) {
         ArrayList<Cue> o = new ArrayList<>();
@@ -91,7 +93,7 @@ public class TrocosSynth {
         AB.bytesPerSec = 20_000;
         AudioAligner.Params AP = new AudioAligner.Params();
         AB.leadMs = 0;
-        return V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, DUR, 10_000, 90_000, (st, ln) -> vad(st, ln, audioCues, wr), AP, AB, new Consensus.Params(), 10_000, TP);
+        return V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, engDur, 10_000, 90_000, (st, ln) -> vad(st, ln, audioCues, wr), AP, AB, new Consensus.Params(), 10_000, TP);
     }
 
     /** fração das falas do pivô cuja hora final (pela transformação escolhida) fica a < 700 ms da verdade */
@@ -184,6 +186,61 @@ public class TrocosSynth {
         System.out.println("modo B: aplicou " + bAp + "/" + bTot + ", certo " + bRight + "; sem corte aplicou por troços " + bNeg);
         check(bNeg == 0, "modo B sem corte no áudio: nunca por troços");
         check(bRight == bAp, "modo B: tudo o que aplicou ficou certo");
+        // ---- regras de segurança do modo B (2.ª ronda): deriva de 0,1 % nunca vista como corte, veto de fim, salto < 2,5 s
+        int dr = 0, drTot = 0;
+        for (double dk : new double[]{1.001, 1.0 / 1.001, 1.002, 1.0005, 1.0007, 1.0011}) {
+            driftK = dk;
+            for (int sd = 1; sd <= seeds; sd++) {
+                V5Flow.Out o = run(sd, c, -15827, -15827, false, 0, 0, TB, null);
+                drTot++;
+                if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) dr++;
+            }
+        }
+        driftK = 1.0;
+        {
+            Trocos.Params TX = new Trocos.Params(); TX.modeB = true; TX.driftNeighbour = 1.0;
+            int ctl = 0;
+            for (double dk : new double[]{1.001, 1.0005, 1.0007, 1.0011}) { driftK = dk;
+            for (int sd = 1; sd <= seeds; sd++) { V5Flow.Out o = run(sd, c, -15827, -15827, false, 0, 0, TX, null); if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) ctl++; } }
+            driftK = 1.0;
+            System.out.println("   controlo sem escalas vizinhas: aplicaria por troços " + ctl + "/" + (4 * seeds));
+        }
+        check(dr == 0, "modo B: deriva global de 0,1 % (k 1,001, 1/1,001, 1,002, 1,0005, 1,0007, 1,0011) nunca vista como corte (" + dr + "/" + drTot + ")");
+        int vt = 0, vtTot = 0, vtWhy = 0;
+        engDur = DUR - 100_000;
+        for (int sd = 1; sd <= seeds; sd++) {
+            Cue[][] hold = new Cue[1][];
+            V5Flow.Out o = run(sd, c, 2000, 22_000, false, 0, 0, TB, hold);   // o motor julga o ficheiro ~100 s mais curto: o último troço projetado passa da duração
+            vtTot++;
+            if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) vt++;
+            if (o.trocos != null && o.trocos.why != null && o.trocos.why.contains("fim da legenda projetado")) vtWhy++;
+        }
+        System.out.println("   veto de fim: aplicou " + vt + "/" + vtTot + ", motivo registado em " + vtWhy);
+        engDur = DUR - 100_000;
+        {   // controlo: sem o veto o mesmo caso aplica (prova que é o veto que recusa)
+            Trocos.Params TX = new Trocos.Params(); TX.modeB = true; TX.endVetoMs = 1e12;
+            int ctl = 0;
+            for (int sd = 1; sd <= seeds; sd++) { V5Flow.Out o = run(sd, c, 2000, 22_000, false, 0, 0, TX, null); if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) ctl++; else if (sd <= 2) System.out.println("   ctl veto sem aplicar: " + (o.trocos == null ? "trocos=null v5=" + Arbiter.STATE[o.verdict.state] : Trocos.STATE[o.trocos.state] + " " + o.trocos.why)); }
+            System.out.println("   controlo sem veto de fim: aplicaria " + ctl + "/" + vtTot);
+        }
+        engDur = DUR;
+        check(vt == 0, "modo B: veto de fim (último troço > duração + 15 s) nunca aplica (" + vt + ")");
+        int sj = 0, sjTot = 0, sjOk = 0;
+        for (int sd = 1; sd <= seeds; sd++) {
+            V5Flow.Out o = run(sd, c, -5000, -3500, false, 0, 0, TB, null);   // salto de 1,5 s
+            sjTot++;
+            if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) sj++;
+            V5Flow.Out o2 = run(sd, c, -5000, -2000, false, 0, 0, TB, null);  // controlo: salto de 3 s é permitido
+            if (o2.dec.kind == Decision.FIX && o2.xform != null && o2.xform.pieces() > 1) sjOk++;
+        }
+        {
+            Trocos.Params TX = new Trocos.Params(); TX.modeB = true; TX.bMinJumpMs = 0;
+            int ctl = 0;
+            for (int sd = 1; sd <= seeds; sd++) { V5Flow.Out o = run(sd, c, -5000, -3500, false, 0, 0, TX, null); if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) ctl++; }
+            System.out.println("   controlo sem salto mínimo de 2,5 s: aplicaria " + ctl + "/" + sjTot);
+        }
+        check(sj == 0, "modo B: salto < 2,5 s nunca aplica por troços (" + sj + "/" + sjTot + ")");
+        System.out.println("   controlo salto 3 s: aplicou " + sjOk + "/" + sjTot);
         System.out.println("CPU do módulo de troços: modo A " + q(cpuA) + " | modo B " + q(cpuB));
         if (bad > 0) { System.out.println(bad + " verificações falharam"); System.exit(1); }
         System.out.println("tudo certo");

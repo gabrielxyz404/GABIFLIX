@@ -258,9 +258,14 @@ public final class Bancada {
             Trocos.Params tpb = new Trocos.Params(); tpb.requireAgree = false;
             try { etb = engineV5(ctx, pool, tpb); } catch (Throwable t) { etb = new Eng(); etb.kind = "ERROR"; etb.note = "v5tb: " + t; t.printStackTrace(); }
             j.raw("motor_v5tb", etb.toJson(ctx));
+            // v5 + troços com o modo B ligado (cortes só pelo áudio; todas as guardas, incl. as 5 regras da 2.ª ronda)
+            Eng etB = null;
+            Trocos.Params tpB = new Trocos.Params(); tpB.modeB = true;
+            try { etB = engineV5(ctx, pool, tpB); } catch (Throwable t) { etB = new Eng(); etB.kind = "ERROR"; etB.note = "v5tB: " + t; t.printStackTrace(); }
+            j.raw("motor_v5tB", etB.toJson(ctx));
             if (isDev(ctx.id)) {
-                for (Eng x : new Eng[]{et, etb}) {
-                    System.out.println("DIAG TROCOS " + (x == et ? "A" : "B") + " " + ctx.id + " v5=" + e5.v5Estado + "/" + e5.kind + " tr=" + x.trEstado + "/" + x.kind + " cortes=" + x.trCortes + " modelos=" + x.trModelos + " extra=" + x.trJanelas + " certaN1=" + rightPerc(x.s1, x.chosen == null || x.chosen.or == null ? "" : x.chosen.or.cls) + " acordo=" + x.trAcordo + " | " + x.trModelo + " | porque:" + x.trPorque + (x == et ? " | blocos:" + x.trBlocos : ""));
+                for (Eng x : new Eng[]{et, etb, etB}) {
+                    System.out.println("DIAG TROCOS " + (x == et ? "A" : x == etb ? "B" : "M") + " " + ctx.id + " v5=" + e5.v5Estado + "/" + e5.kind + " tr=" + x.trEstado + "/" + x.kind + " cortes=" + x.trCortes + " modelos=" + x.trModelos + " extra=" + x.trJanelas + " certaN1=" + rightPerc(x.s1, x.chosen == null || x.chosen.or == null ? "" : x.chosen.or.cls) + " acordo=" + x.trAcordo + " | " + x.trModelo + " | porque:" + x.trPorque + (x == et ? " | blocos:" + x.trBlocos : ""));
                 }
             }
         } else { j.raw("motor_v5", "null"); }
@@ -487,7 +492,7 @@ public final class Bancada {
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
         double[] s0, s1, vf0, vf1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
         // trocos: veredicto (NONE/APPLY/NEED_MORE/REJECT), cortes propostos pelo consenso, janelas extra, modelo, porque não, saltos (áudio/consenso), blocos (só números)
-        String trEstado = "", trModelo = "", trPorque = "", trBlocos = ""; int trCortes, trJanelas, trModelos; double trSaltoAudio = Double.NaN, trSaltoCons = Double.NaN; boolean trAcordo;
+        String trEstado = "", trModelo = "", trPorque = "", trBlocos = ""; int trCortes, trJanelas, trModelos; long trNs; double trSaltoAudio = Double.NaN, trSaltoCons = Double.NaN; boolean trAcordo;
         String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
@@ -506,7 +511,7 @@ public final class Bancada {
             if (vf1 != null) j.raw("vad_frac1", arr(vf1));
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
-            if (!trEstado.isEmpty()) j.s("tr_estado", trEstado).s("tr_modelo", trModelo).s("tr_porque", trPorque).s("tr_blocos", trBlocos).i("tr_cortes", trCortes).i("tr_janelas", trJanelas).i("tr_modelos", trModelos).n("tr_salto_audio", trSaltoAudio).n("tr_salto_cons", trSaltoCons).z("tr_acordo", trAcordo);
+            if (!trEstado.isEmpty()) j.s("tr_estado", trEstado).s("tr_modelo", trModelo).s("tr_porque", trPorque).s("tr_blocos", trBlocos).i("tr_cortes", trCortes).i("tr_janelas", trJanelas).i("tr_modelos", trModelos).i("tr_us", (int) (trNs / 1000)).n("tr_salto_audio", trSaltoAudio).n("tr_salto_cons", trSaltoCons).z("tr_acordo", trAcordo);
             if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
                     .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
@@ -710,7 +715,7 @@ public final class Bancada {
                 E.trModelo = tr.best; E.trPorque = tr.why; E.trBlocos = tr.blocks; E.trCortes = tr.nCuts; E.trModelos = tr.nModels;
                 E.trSaltoAudio = tr.jumpAudioMs; E.trSaltoCons = tr.jumpConsMs; E.trAcordo = tr.agreeAll;
             }
-            E.trJanelas = out.trocosWins;
+            E.trJanelas = out.trocosWins; E.trNs = out.trocosNs;
         }
         {
             StringBuilder pb = new StringBuilder();

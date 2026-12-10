@@ -131,6 +131,17 @@ for nome in ("desenvolvimento", "teste"):
         gb = [f["id"] for f in S if f["motor_v5tb"].get("certaN1") == 1 and f["motor_v5"].get("certaN1") != 1]
         eb = [f["id"] for f in S if f["motor_v5tb"]["alterada"] and f["motor_v5tb"].get("certaN1") == 0 and not (f["motor_v5"]["alterada"] and f["motor_v5"].get("certaN1") == 0)]
         w("SO MEDICAO (variante sem a guarda do acordo de salto; nao e a que se publica): certa no fim %s; ganhos %d: %s; alterados errados novos %d: %s" % (pct(sb["n_fin"], sb["n"]), len(gb), ", ".join(gb) or "nenhum", len(eb), ", ".join(eb) or "nenhum"))
+    # o modo B (cortes so pelo audio): resultados e custo do modulo
+    if all(f.get("motor_v5tB") for f in S):
+        sB = stats(S, "motor_v5tB")
+        gB = [f["id"] for f in S if f["motor_v5tB"].get("certaN1") == 1 and f["motor_v5"].get("certaN1") != 1]
+        lB = [f["id"] for f in S if f["motor_v5"].get("certaN1") == 1 and f["motor_v5tB"].get("certaN1") != 1]
+        eB = [f["id"] for f in S if f["motor_v5tB"]["alterada"] and f["motor_v5tB"].get("certaN1") == 0 and not (f["motor_v5"]["alterada"] and f["motor_v5"].get("certaN1") == 0)]
+        cB = [f["id"] for f in S if f["motor_v5tB"].get("catastrofe")]
+        w("MODO B (v5 + troços A+B): certa no fim %s; ganhos %d: %s; perdas %d: %s; alterados errados novos %d: %s; catastroficos %d: %s" % (pct(sB["n_fin"], sB["n"]), len(gB), ", ".join(gB) or "nenhum", len(lB), ", ".join(lB) or "nenhum", len(eB), ", ".join(eB) or "nenhum", len(cB), ", ".join(cB) or "nenhum"))
+        us = sorted(f["motor_v5tB"].get("tr_us", 0) / 1000.0 for f in S if f["motor_v5tB"].get("tr_estado"))
+        if us:
+            w("custo CPU do modulo (modo B, ms por decisao em que correu): n %d p50 %.0f p90 %.0f max %.0f (runner de CI; o orcamento do Fire TV e <=100 ms p90)" % (len(us), us[len(us) // 2], us[min(len(us) - 1, int(len(us) * 0.9))], us[-1]))
     w("")
     w("### filmes em que o modulo de troços correu ou mudou o resultado (%s)\n" % nome)
     w("| filme | pool boas | v4 certaN1 | v5 estado/res/certaN1 | troços estado | cortes | extra | v5t res/certaN1 | acordo | salto audio/cons | v5t sinal p10/p50/p90 |\n|---|---|---|---|---|---|---|---|---|---|---|")

@@ -66,6 +66,7 @@ public final class Trocos {
         public long probeLenMs = 15_000;
         public double probeDecide = 2.0, locMaxUncertMs = 120_000, snapPauseMs = 4000;
         /** segurança do modo B (2.ª ronda da auditoria): salto mínimo, sonda fora da amostra (nats), veto de fim, escala vizinha da família 1,001 */
+        public int dpScales = 1;   // escalas do DP do modo B (a melhor do árbitro; mais custa uma tabela cada)
         public double bMinJumpMs = 2500, oosNats = 3.0, endVetoMs = 15_000, driftNeighbour = 1.001;
         /** depois das sondas, uma incerteza maior que isto (ms) recusa: as falas dessa zona ficariam sem prova */
         public double locAcceptMs = 240_000;
@@ -227,29 +228,31 @@ public final class Trocos {
         T.ell = new short[R][M];
         if (withE) T.e = new short[R][M];
         int nb = obs.length;
-        int[] shift = new int[nb], reg = new int[nb];
-        int[] cnt = new int[R];
         double alpha = 1.0 - 1.0 / k;
-        for (int b = 0; b < nb; b++) { shift[b] = (int) Math.floor(alpha * obs[b].uMs / AB.frameMs + 0.5); reg[b] = obs[b].region; cnt[reg[b]]++; }
-        double[] inv = new double[R];
-        for (int r = 0; r < R; r++) inv[r] = cnt[r] == 0 ? 0 : 1.0 / Math.sqrt(cnt[r]);
-        float[][] zz = new float[nb][];
-        for (int b = 0; b < nb; b++) zz[b] = obs[b].z;
-        double[] acc = new double[R];
-        for (int mi = 0; mi < M; mi++) {
-            Arrays.fill(acc, 0);
-            for (int b = 0; b < nb; b++) {
-                int idx = mi + shift[b];
-                if (idx >= 0 && idx < M) acc[reg[b]] += zz[b][idx];
+        int[] cnt = new int[R];
+        for (Arbiter.Obs o : obs) cnt[o.region]++;
+        // por região, em varrimento sequencial: uma linha de soma (reutilizada) e a conversão para as tabelas curtas
+        double[] row = new double[M];
+        for (int r = 0; r < R; r++) {
+            if (cnt[r] == 0) continue;
+            Arrays.fill(row, 0);
+            for (Arbiter.Obs o : obs) {
+                if (o.region != r) continue;
+                int sh = (int) Math.floor(alpha * o.uMs / AB.frameMs + 0.5);
+                float[] z = o.z;
+                int lo = Math.max(0, -sh), hi = Math.min(M, z.length - sh);
+                for (int mi = lo; mi < hi; mi++) row[mi] += z[mi + sh];
             }
-            for (int r = 0; r < R; r++) {
-                double e = acc[r] * inv[r];
-                double ec = e > AB.zCap ? AB.zCap : e;
-                double x = e > AB.zCap ? AB.zCap + AB.capSlope * (e - AB.zCap) : (e < AB.zFloor ? AB.zFloor : e);
+            double inv = 1.0 / Math.sqrt(cnt[r]);
+            short[] el = T.ell[r], ee = withE ? T.e[r] : null;
+            for (int mi = 0; mi < M; mi++) {
+                double e = row[mi] * inv;
+                double x;
+                if (e > AB.zCap) { x = AB.zCap + AB.capSlope * (e - AB.zCap); if (ee != null) ee[mi] = (short) Math.round(AB.zCap * 1000.0); }
+                else { x = e < AB.zFloor ? AB.zFloor : e; if (ee != null) ee[mi] = (short) Math.round(e * 1000.0); }
                 int li = (int) ((x - AB.zFloor) / 0.01 + 0.5);
                 if (li >= lut.length) li = lut.length - 1;
-                T.ell[r][mi] = (short) Math.round(lut[li] * 1000.0);
-                if (withE) T.e[r][mi] = (short) Math.round(ec * 1000.0);
+                el[mi] = (short) Math.round(lut[li] * 1000.0);
             }
         }
         return T;
@@ -545,7 +548,8 @@ public final class Trocos {
         double multi = 0;
         for (int j = 0; j < f.J; j++) multi += f.sc[j];
         double singleBest = singleSc;
-        if (best.sel.get(0).audioOnly) {
+        // saída cedo: se o ganho bruto sobre o modelo único (esta escala) já não chega, as escalas vizinhas não mudam o veredicto (só podem baixar o ganho)
+        if (best.sel.get(0).audioOnly && multi - singleSc >= P.gainB * (f.J - 1)) {
             // o ganho tem de ser sobre o MELHOR modelo único de qualquer escala, incluindo as vizinhas da família 1,001
             ArrayList<Double> sc = new ArrayList<>();
             for (double kk : kSet) { sc.add(kk); }
@@ -685,7 +689,7 @@ public final class Trocos {
         act.sort((x, y) -> Double.compare(reg[x].c, reg[y].c));
         int A = act.size();
         if (A < 2 * P.minRegionsPerPiece) return out;
-        for (int ki = 0; ki < Math.min(2, kSet.length); ki++) {
+        for (int ki = 0; ki < Math.min(P.dpScales, kSet.length); ki++) {
             double k = kSet[ki];
             Tab T = buildTab(obs, R, k, true, AB, lut);
             double[] Sall = sumRows(T, act);
