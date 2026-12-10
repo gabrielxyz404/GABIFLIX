@@ -155,7 +155,7 @@ jobs:
           cat res/real/falhas.txt 2>/dev/null || true
           python3 tools/audio-dialogo/resumo.py --por tudo res/real/*_51.txt > res/resumo_real_51.md || true
           python3 tools/audio-dialogo/resumo.py res/real/*.txt > res/resumo_real.md || true
-          cat res/resumo_real.md
+          cat res/resumo_real_51.md
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: reais, path: res }

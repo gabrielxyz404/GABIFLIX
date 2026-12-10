@@ -12,12 +12,12 @@ for film in tos sintel; do
   ffmpeg -v error -y -i $SRC -ac 2 -ar 16000 -c:a pcm_s16le ${film}_st.wav
   ls -la ${film}_*.wav
   java -cp "$CP" io.github.gabrielxyz404.gabiflix.audiosync.ProbeOrder ${film}_51.wav > "$O/${film}_ordem.txt" 2>&1 || true
-  for l in en pt es fr de it nl ru; do
+  for l in en eng pt por es spa fr fre de ger it ita nl dut ru rus; do
     [ -f ${film}_$l.srt ] || continue
     bash "$HERE/run_bench.sh" "$CP" "$W" "$O" ${film}_${l}_51 ${film}_51.wav ${film}_$l.srt truth=auto mono=$PWD/${film}_mono.wav &
     while [ $(jobs -r | wc -l) -ge 3 ]; do wait -n; done
   done
   wait
-  l=en; [ -f ${film}_$l.srt ] || l=$(ls ${film}_*.srt | head -1 | sed -E 's/.*_(.*)\.srt/\1/')
+  l=en; [ -f ${film}_$l.srt ] || { [ -f ${film}_eng.srt ] && l=eng; } || l=$(ls ${film}_*.srt | head -1 | sed -E 's/.*_(.*)\.srt/\1/')
   bash "$HERE/run_bench.sh" "$CP" "$W" "$O" ${film}_${l}_st ${film}_st.wav ${film}_$l.srt truth=auto
 done

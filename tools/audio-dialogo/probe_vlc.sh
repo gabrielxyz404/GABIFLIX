@@ -26,13 +26,14 @@ ffmpeg -v error -y -i t51.wav -c:a ac3 -b:a 640k t51.ac3
 ffmpeg -v error -y -i t51s.wav -c:a ac3 -b:a 640k t51s.ac3
 ffmpeg -v error -y -i t51.wav -c:a eac3 -b:a 768k t51.eac3
 ffmpeg -v error -y -i t51.wav -c:a aac -b:a 384k t51aac.mka
-ffmpeg -v error -y -strict -2 -i t51.wav -c:a dca -b:a 1509k t51dts.mka || echo "sem codificador DTS"
+ffmpeg -v error -y -i t51.wav -c:a flac t51flac.flac
+ffmpeg -v error -y -i t51.wav -strict -2 -c:a dca -b:a 1509k t51dts.mka || echo "sem codificador DTS"
 ffmpeg -v error -y -i t50.wav -c:a ac3 -b:a 448k t50.ac3
 ffmpeg -v error -y -i t71.wav -c:a flac t71.flac
 ffmpeg -v error -y -i t71.wav -c:a pcm_s16le t71pcm.wav
 ffmpeg -v error -y -i t20.wav -c:a ac3 -b:a 192k t20.ac3
 ffmpeg -v error -y -i t20.wav -c:a aac -b:a 128k t20aac.m4a
-for t in t51.ac3 t51s.ac3 t51.eac3 t51aac.mka t51dts.mka; do [ -f $t ] && { vlcwav $t "${t%.*}_multi.wav" ""; check "$t sem channels=" "${t%.*}_multi.wav" 6; }; done
+for t in t51.ac3 t51s.ac3 t51.eac3 t51aac.mka t51dts.mka t51flac.flac; do [ -f $t ] && { vlcwav $t "${t%.*}_multi.wav" ""; check "$t sem channels=" "${t%.*}_multi.wav" 6; }; done
 vlcwav t50.ac3 t50_multi.wav ""; check "5.0 AC3 sem channels=" t50_multi.wav 5
 vlcwav t71.flac t71_multi.wav ""; check "7.1 FLAC sem channels=" t71_multi.wav 8
 vlcwav t71pcm.wav t71pcm_multi.wav ""; check "7.1 PCM sem channels=" t71pcm_multi.wav 8
