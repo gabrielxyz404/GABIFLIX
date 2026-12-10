@@ -47,7 +47,7 @@ public final class Arbiter {
         /** "já certa" não exige cobertura do filme (se está errada, ficar como está não piora nada) */
         public double alreadyCoverage = 0.0;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
-        public double zContra = 5.5;
+        public double zContra = 6.0;
         public int maxContra = 0;
         /** NEED_MORE: algum sinal (Z) e ainda há espaço (regiões) */
         public double needMoreZ = 3.5;
@@ -287,12 +287,6 @@ public final class Arbiter {
                     long lo = Long.MAX_VALUE, hi = Long.MIN_VALUE;
                     for (int r = 0; r < R; r++) {
                         c.eRegion[r] = e[r][c.m + P.lagFrames];
-                        if (c.eRegion[r] < P.zSupport) {
-                            double alt = -1e18;
-                            int p0 = c.m + P.lagFrames;
-                            for (int q = 0; q < e[r].length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && e[r][q] > alt) alt = e[r][q];
-                            if (alt >= P.zContra) c.contra++;
-                        }
                         if (c.eRegion[r] >= P.zSupport) {
                             c.support++;
                             for (Obs o : obs[g]) if (o.region == r) { lo = Math.min(lo, o.uMs); hi = Math.max(hi, o.uMs); }
@@ -315,6 +309,8 @@ public final class Arbiter {
             s = c; break;
         }
         V.best = b; V.second = s;
+        b.contra = contradictions(obs[b.g], b, P);
+        V.contradicts = b.contra;
         double margin = s == null ? 99 : b.total - s.total;
         boolean big = !b.cur && (hasBigK(b, curK) || Math.abs(b.deltaMs - curDelta(b, curD)) >= P.bigShiftMs);
         int needReg = big ? P.bigRegions : P.minRegions;
@@ -344,6 +340,24 @@ public final class Arbiter {
         V.state = REJECT;
         V.note = "sem prova:" + why;
         return V;
+    }
+
+    /**
+     * blocos que CONTRADIZEM a hipótese: no atraso previsto não chegam a zSupport e têm noutro atraso (a mais de jumpTolFrames) um pico forte (>= zContra): outro patamar de
+     * deslocamento (corte, outra montagem). Música/ruído (picos fracos) não contam.
+     */
+    static int contradictions(Obs[] obs, Cand b, Params P) {
+        int Q = P.lagFrames, n = 0;
+        double alpha = 1.0 - 1.0 / b.k;
+        for (Obs o : obs) {
+            int p0 = Q + (int) Math.floor(alpha * o.uMs / P.frameMs + 0.5) + b.m;
+            double at = (p0 >= 0 && p0 < o.z.length) ? o.z[p0] : 0;
+            if (at >= P.zSupport) continue;
+            double alt = -1e18;
+            for (int q = 0; q < o.z.length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
+            if (alt >= P.zContra) n++;
+        }
+        return n;
     }
 
     static boolean hasBigK(Cand b, double[] curK) { return curK == null || b.g >= curK.length || Double.isNaN(curK[b.g]) || Math.abs(b.k - curK[b.g]) > 0.0005; }
