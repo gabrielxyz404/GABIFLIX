@@ -55,7 +55,7 @@ public final class Arbiter {
         public double famMargin = 4.0, famCoverage = 0.55;
         /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
         public int extraWins = 6;
-        public long extraLenMs = 12_000;
+        public long extraLenMs = 20_000;
         /** o refino fino só usa janelas com pelo menos esta duração */
         public long refineMinMs = 30_000;
         public double[] extraFracs = {0.20, 0.50, 0.80, 0.35, 0.65, 0.92};
