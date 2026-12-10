@@ -1,0 +1,31 @@
+name: Bancada de fontes de legendas PT (provas, sem publicar)
+
+# Só nos ramos bancada-real-run-fontes-**. Nunca publica. Sem chaves nem contas. Marcas na mensagem do último commit: [sonda] corre a sonda às fontes; [bancada] corre o conjunto de desenvolvimento (nunca o de teste).
+# Os resultados são empurrados para o ramo fontes-out-<n>-<parte> (só números; nada de texto de legendas).
+on:
+  push:
+    branches: ['bancada-real-run-fontes-**']
+
+permissions:
+  contents: write
+
+jobs:
+  sonda:
+    if: contains(github.event.head_commit.message, '[sonda]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sonda às fontes
+        run: python3 tools/bancada-real/sonda_fontes.py tools/bancada-real/catalogo.json sonda-out 4 2>&1 | tail -n 400
+      - name: Guardar no ramo de saída
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd sonda-out
+          BR="fontes-out-${GITHUB_REF_NAME#bancada-real-run-fontes-}-sonda"
+          git init -q && git checkout -q -b "$BR"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "sonda às fontes de legendas" || true
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou"

@@ -16,7 +16,7 @@ on:
         description: 'nº máximo de filmes ao refazer o catálogo'
         default: '90'
   push:
-    branches: ['bancada-real-run-**']
+    branches: ['bancada-real-run-**', '!bancada-real-run-fontes-**']
 
 permissions:
   contents: read
