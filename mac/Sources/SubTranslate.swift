@@ -134,6 +134,16 @@ enum SubTranslate {
         return sb
     }
 
+    enum Reason { case none, noPt, noPtMatches }
+
+    /// regra de produto (paridade com SubTranslate.decide do Android): (a) sem nenhuma PT e há EN; (b) há PT mas todas recusadas pelo motor de sincronização e há EN que bate com esta versão.
+    static func decide(hasAnyPt: Bool, allPtRejected: Bool, anyEn: Bool, enMatchesThisVersion: Bool, enabled: Bool = SubTranslate.enabled) -> Reason {
+        if !enabled { return .none }
+        if !hasAnyPt { return anyEn ? .noPt : .none }
+        if allPtRejected && enMatchesThisVersion { return .noPtMatches }
+        return .none
+    }
+
     struct Stats { var total = 0, translated = 0, skippedMusic = 0, failedBatches = 0; var ms = 0; var stopped = false }
 
     /// ordem de trabalho: da fala mais perto de startMs para a frente; depois do início até à posição

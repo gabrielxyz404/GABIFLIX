@@ -76,14 +76,26 @@ jobs:
           python3 - <<'PY'
           import re
           t=open("tools/legendas-traducao/fixtures/alice-pd.en.srt",encoding="utf-8").read().replace("\r","")
-          xs=[" ".join(l.strip() for l in b.split("\n")[2:] if l.strip()) for b in re.split(r"\n\s*\n",t.strip()) if "-->" in b]
-          open("out/entrada100.txt","w",encoding="utf-8").write("\n".join(xs[:100])+"\n")
-          print(len(xs[:100]),"falas",sum(len(x.split()) for x in xs[:100]),"palavras")
+          def ms(s):
+              h,m,r=s.strip().split(":"); sec,ms_=r.replace(".",",").split(","); return ((int(h)*60+int(m))*60+int(sec))*1000+int(ms_)
+          cues=[]
+          for b in re.split(r"\n\s*\n",t.strip()):
+              ls=b.split("\n"); i=next((k for k,l in enumerate(ls) if "-->" in l),None)
+              if i is None: continue
+              cues.append((ms(ls[i].split("-->")[0])," ".join(l.strip() for l in ls[i+1:] if l.strip())))
+          first=[x for s0,x in cues if s0<300000]
+          open("out/entrada100.txt","w",encoding="utf-8").write("\n".join(x for _,x in cues[:100])+"\n")
+          open("out/entrada5min.txt","w",encoding="utf-8").write("\n".join(first)+"\n")
+          open("out/entrada_total.txt","w",encoding="utf-8").write("\n".join(x for _,x in cues)+"\n")
+          print(len(first),"falas nos primeiros 5 min;",len(cues),"no total;",cues[-1][0]//60000,"min de legenda")
           PY
           for th in 1 2 4; do
-            /usr/bin/time -v -o out/tempo-$th.txt bt/build/app/bergamot --model-config-paths modelo/config.yml --cpu-threads $th < out/entrada100.txt > out/saida-$th.txt 2> out/erro-$th.txt || true
-            echo "== threads=$th"; grep -E "Elapsed|Maximum resident" out/tempo-$th.txt; wc -l out/saida-$th.txt; head -3 out/saida-$th.txt; tail -3 out/erro-$th.txt
+            for in in 5min 100 _total; do
+              /usr/bin/time -v -o out/tempo-$in-$th.txt bt/build/app/bergamot --model-config-paths modelo/config.yml --cpu-threads $th < out/entrada$( [ $in = _total ] && echo _total || echo $in ).txt > out/saida-$in-$th.txt 2> out/erro-$in-$th.txt || true
+              echo "== entrada=$in threads=$th: $(grep -E 'Elapsed' out/tempo-$in-$th.txt) $(grep -E 'Maximum resident' out/tempo-$in-$th.txt) linhas=$(wc -l < out/saida-$in-$th.txt)"
+            done
           done
+          head -3 out/saida-100-1.txt; tail -3 out/erro-100-1.txt
           { nproc; lscpu | head -12; ls -la modelo; du -sh modelo; } > out/maquina.txt 2>&1
           cat out/maquina.txt | head -30
       - name: Publicar os resultados

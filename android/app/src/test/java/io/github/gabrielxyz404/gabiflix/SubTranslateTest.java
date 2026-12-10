@@ -120,6 +120,24 @@ public class SubTranslateTest {
         assertEquals("n", r.get(1)[1]);
     }
 
+    @Test public void regraDeProdutoUltimoRecurso() {
+        SubTranslate.enabled = true;
+        try {
+            assertEquals(SubTranslate.Reason.NO_PT, SubTranslate.decide(false, false, true, false));            // (a) sem nenhuma PT, há EN
+            assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(false, false, false, false));           // sem PT e sem EN: nada a traduzir
+            assertEquals(SubTranslate.Reason.NO_PT_MATCHES, SubTranslate.decide(true, true, true, true));      // (b) todas as PT recusadas e EN que bate
+            assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(true, true, true, false));              // EN não bate: não traduz
+            assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(true, false, true, true));              // há uma PT utilizável: nunca
+        } finally { SubTranslate.enabled = false; }
+        assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(false, false, true, true));                 // desligado: nada
+    }
+
+    @Test public void cacheDistingueOFicheiro() {
+        String a = SubTranslate.cacheKey("tt1", "hashA", "http://x/1", "m"), b = SubTranslate.cacheKey("tt1", "hashB", "http://x/1", "m");
+        assertTrue(!a.equals(b));
+        assertEquals(a, SubTranslate.cacheKey("tt1", "hashA", "http://x/1", "m"));
+    }
+
     @Test public void desligadoPorOmissao() { assertFalse(SubTranslate.enabled); }
 
     @Test public void legendaDeDominioPublicoDoRepositorio() throws Exception {

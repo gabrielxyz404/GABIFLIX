@@ -47,6 +47,11 @@ func run() async {
     check(st4.translated == 0 && st4.failedBatches == 3 && st4.stopped, "3 falhas")
 
     check(!SubTranslate.enabled, "desligado por omissão")
+    check(SubTranslate.decide(hasAnyPt: false, allPtRejected: false, anyEn: true, enMatchesThisVersion: false, enabled: true) == .noPt, "regra (a)")
+    check(SubTranslate.decide(hasAnyPt: true, allPtRejected: true, anyEn: true, enMatchesThisVersion: true, enabled: true) == .noPtMatches, "regra (b)")
+    check(SubTranslate.decide(hasAnyPt: true, allPtRejected: true, anyEn: true, enMatchesThisVersion: false, enabled: true) == .none, "(b) sem EN que bata")
+    check(SubTranslate.decide(hasAnyPt: true, allPtRejected: false, anyEn: true, enMatchesThisVersion: true, enabled: true) == .none, "há PT utilizável")
+    check(SubTranslate.decide(hasAnyPt: false, allPtRejected: false, anyEn: true, enMatchesThisVersion: true, enabled: false) == .none, "desligado")
 
     // legenda de domínio público do repositório (se existir)
     let fx = FileManager.default.currentDirectoryPath + "/../tools/legendas-traducao/fixtures/alice-pd.en.srt"

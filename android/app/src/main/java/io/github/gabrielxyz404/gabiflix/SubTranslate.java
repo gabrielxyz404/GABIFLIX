@@ -250,12 +250,31 @@ public final class SubTranslate {
         return out;
     }
 
+    // ---------- quando usar (regra de produto: só como último recurso) ----------
+    public enum Reason { NONE, NO_PT, NO_PT_MATCHES }
+
+    /**
+     * (a) NO_PT: não há nenhuma legenda PT (PT-PT, PT-BR, nem embutida) e há alguma EN.
+     * (b) NO_PT_MATCHES: há PT, mas o motor de sincronização recusou TODAS (REJECT/SEGMENT_MISMATCH em todos os membros) e existe uma EN que bate
+     *     com esta versão (m="h", embutida, ou provada pelo áudio/consenso). Qualquer outro caso: NONE (nunca substitui uma PT utilizável).
+     * Respeita o interruptor {@link #enabled}.
+     */
+    public static Reason decide(boolean hasAnyPt, boolean allPtRejected, boolean anyEn, boolean enMatchesThisVersion) {
+        if (!enabled) return Reason.NONE;
+        if (!hasAnyPt) return anyEn ? Reason.NO_PT : Reason.NONE;
+        if (allPtRejected && enMatchesThisVersion) return Reason.NO_PT_MATCHES;
+        return Reason.NONE;
+    }
+
     // ---------- cache ----------
     /** chave: SHA-1 de título + endereço da inglesa + motor/modelo. Nunca contém o endereço em claro (nem vai para logs). */
-    public static String cacheKey(String titleId, String enUrl, String engineId) {
+    public static String cacheKey(String titleId, String enUrl, String engineId) { return cacheKey(titleId, "", enUrl, engineId); }
+
+    /** com a identidade do ficheiro (moviehash ou tamanho+nome): a mesma tradução nunca se repete para o mesmo título/ficheiro */
+    public static String cacheKey(String titleId, String fileId, String enUrl, String engineId) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-1");
-            byte[] d = md.digest((titleId + "\n" + enUrl + "\n" + engineId).getBytes(StandardCharsets.UTF_8));
+            byte[] d = md.digest((titleId + "\n" + (fileId == null ? "" : fileId) + "\n" + enUrl + "\n" + engineId).getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (byte b : d) sb.append(String.format(Locale.ROOT, "%02x", b));
             return sb.toString();
