@@ -1,0 +1,92 @@
+name: Tradução de legendas (provas do protótipo, sem publicar)
+
+# Só dispara nas branches legendas-traducao-run-*; nunca publica o app. Provas: testes unitários (JVM), testes Swift + idiomas da Apple (macOS),
+# compilação do app com o ficheiro novo, e medição de tempo por 100 falas, tamanho e RAM de motores abertos em x86 e ARM (ubuntu-24.04-arm).
+on:
+  push:
+    branches: ['legendas-traducao-run-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários (tudo) + APK
+        run: |
+          set -o pipefail
+          gradle -p android testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee build.log | tail -40
+
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode e SDK
+        run: xcodebuild -version; xcrun --show-sdk-version; swiftc --version
+      - name: Testes Swift da tradução + idiomas da Apple
+        run: ./mac/tests/subtranslate/run.sh 2>&1 | tee mac-teste.log
+      - name: Montar o FramePlay.app (compila com o ficheiro novo)
+        env:
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+          FRAMEPLAY_ARCH: x86_64
+        run: |
+          set -o pipefail
+          ./mac/build.sh 2>&1 | tee build.log | tail -30
+
+  mac26:
+    runs-on: macos-26
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode e SDK
+        run: xcodebuild -version; xcrun --show-sdk-version; swiftc --version
+      - name: Testes Swift (com o motor sem janela do macOS 26) + idiomas
+        run: ./mac/tests/subtranslate/run.sh 2>&1 | tee mac26.log
+
+  medir:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar os motores abertos
+        continue-on-error: true
+        run: |
+          python -m pip install --upgrade pip
+          pip install argostranslate 2>&1 | tail -3
+          pip install bergamot 2>&1 | tail -3
+      - name: Medir (um processo por motor, para a RAM não se misturar)
+        run: |
+          mkdir -p out
+          for e in mozilla-info argos bergamot-pip; do
+            python tools/legendas-traducao/bench.py --srt tools/legendas-traducao/fixtures/alice-pd.en.srt --out out/$e --engines $e || true
+          done
+          nproc; free -m; lscpu | head -15
+          find out -name medidas.json | xargs -I{} sh -c 'echo ---- {}; cat {}'
+      - name: Publicar os resultados
+        if: always()
+        run: |
+          cd out || exit 0
+          { nproc; free -m; lscpu | head -15; } > maquina.txt 2>&1
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultado
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-${{ matrix.runner }}
