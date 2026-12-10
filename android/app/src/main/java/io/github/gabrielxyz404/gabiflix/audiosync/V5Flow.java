@@ -47,6 +47,9 @@ public final class V5Flow {
         public String note = "";
         /** a transformação aplicada (tempo da legenda escolhida -> tempo do ficheiro); null se OK/recusada (para guardar e desfazer) */
         public Consensus.Xform xform;
+        /** trocos: o veredicto da correção por troços (null = não correu: desligada ou o árbitro já decidiu) e as janelas curtas que pediu */
+        public Trocos.Result trocos;
+        public int trocosWins;
     }
 
     /** uma linha só com números (sem endereços nem nomes): estado, melhor e segunda hipótese, regiões, cobertura, grupos, janelas, bytes estimados */
@@ -70,6 +73,11 @@ public final class V5Flow {
     static final class GroupInfo { int g; Cue[] mask; boolean hasPt; ArrayList<Arbiter.Obs> obs = new ArrayList<>(); }
 
     public static Out run(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
+        return run(subs, act, durMs, posMs, lenMs, grab, AP, AB, CP, nowMs, null);
+    }
+
+    /** @param TP parâmetros da correção por troços; null = desligada (o comportamento é o do v5 sem troços, bit a bit) */
+    public static Out run(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs, Trocos.Params TP) throws Exception {
         Out o = new Out();
         Consensus.Track[] tr = new Consensus.Track[subs.length];
         for (int i = 0; i < subs.length; i++) tr[i] = Consensus.track(subs[i].id, subs[i].cues);
@@ -252,6 +260,10 @@ public final class V5Flow {
                     return finish(o, subs, act, sel.i, Consensus.Xform.affine(1.0, 0.0), subs[sel.i].cues, sel.v.best, sel.v.state == Arbiter.ALREADY_ALIGNED, hw, AP, AB, nowMs);
                 }
             }
+            if (TP != null) {
+                Out t = tryTrocos(o, subs, act, G, tr, gi, heard, blk, starts, v, curK, curD, grab, AP, AB, CP, TP, durMs, nowMs);
+                if (t != null) return t;
+            }
             d.kind = Decision.REFUSED;
             d.msg = v.state == Arbiter.SEGMENT_MISMATCH ? "A legenda parece ser de outra montagem do filme: não mexi." : "Sem confiança: o áudio não confirma esta legenda.";
             return o;
@@ -272,6 +284,119 @@ public final class V5Flow {
         if (pick < 0) { d.kind = Decision.REFUSED; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o; }
         d.note += (pick != act ? " | troca para " + subs[pick].id : "");
         return finish(o, subs, act, pick, G.toRoot[pick].t, gi[b.g].mask, b, false, hw, AP, AB, nowMs);
+    }
+
+    /**
+     * Correção por troços (só depois de o árbitro e a troca de membro não terem aplicado). Devolve o se aplicou (FIX por partes), null se não (o chamador recusa como antes).
+     * Pede janelas curtas extra nos troços sem apoio suficiente (no máximo TP.extraWins).
+     */
+    static Out tryTrocos(Out o, SubIn[] subs, int act, Consensus.Groups G, Consensus.Track[] tr, GroupInfo[] gi, ArrayList<Window> heard, ArrayList<Integer> blk, ArrayList<Long> starts,
+                         Arbiter.Verdict v, double[] curK, double[] curD, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, Trocos.Params TP, long durMs, long nowMs) throws Exception {
+        ArrayList<Integer> gs = new ArrayList<>();
+        if (v.best != null && gi[v.best.g].hasPt) gs.add(v.best.g);
+        int ga = G.group[act];
+        if (ga >= 0 && gi[ga].hasPt && !gs.contains(ga)) gs.add(ga);
+        Trocos.Result bestR = null;
+        long len = AB.extraLenMs > 0 ? AB.extraLenMs : 20_000;
+        int bms = (int) (len / AB.frameMs - 5) * AB.frameMs;
+        int extra = 0;
+        for (int g : gs) {
+            ArrayList<Trocos.Cut> cuts = Trocos.consensusCuts(tr, G, g, CP, TP);
+            ArrayList<Double> ks = new ArrayList<>();
+            if (v.best != null && v.best.g == g) ks.add(v.best.k);
+            if (v.second != null && v.second.g == g && !ks.contains(v.second.k)) ks.add(v.second.k);
+            if (g < curK.length && !Double.isNaN(curK[g]) && !ks.contains(curK[g])) ks.add(curK[g]);
+            if (!ks.contains(1.0)) ks.add(1.0);
+            double[] kSet = new double[ks.size()];
+            for (int i = 0; i < kSet.length; i++) kSet[i] = ks.get(i);
+            double ck = g < curK.length ? curK[g] : Double.NaN, cd = g < curD.length ? curD[g] : Double.NaN;
+            Trocos.Result r = null;
+            while (true) {
+                Arbiter.regionize(gi[g].obs, AB);
+                r = Trocos.evaluate(gi[g].obs.toArray(new Arbiter.Obs[0]), g, gi[g].mask, cuts, kSet, ck, cd, durMs, AB, TP);
+                if (r.state != Trocos.NEED_MORE || extra >= TP.extraWins) break;
+                ArrayList<double[]> need = Trocos.needFor(r, durMs, TP);
+                boolean got = false;
+                for (double[] nd : need) {
+                    long st = planSpread(gi[g].mask, nd[2], nd[1], durMs, nd[0], len, heard, AB.regionGapMs, nd[5]);
+                    if (st < 0) continue;
+                    Window w = grab.get(st, len);
+                    if (w == null) continue;
+                    heard.add(w);
+                    blk.add(bms);
+                    starts.add(w.startMs);
+                    extra++;
+                    o.extraBytes += (long) (w.durationMs() / 1000.0 * AB.bytesPerSec);
+                    for (GroupInfo x : gi) {
+                        if (!x.hasPt) continue;
+                        Arbiter.Obs[] ob = Arbiter.observe(x.mask, new Window[]{w}, AP, AB, bms);
+                        for (Arbiter.Obs q : ob) { q.win = heard.size() - 1; x.obs.add(q); }
+                    }
+                    got = true;
+                    break;
+                }
+                if (!got) break;
+            }
+            if (bestR == null || (r.state == Trocos.APPLY && bestR.state != Trocos.APPLY) || (r.state == bestR.state && r.total > bestR.total)) bestR = r;
+        }
+        o.trocosWins = extra;
+        o.windows = heard.size();
+        o.audioMs = 0;
+        for (Window w : heard) o.audioMs += w.durationMs();
+        o.bytesEst = (long) (o.audioMs / 1000.0 * AB.bytesPerSec);
+        o.trocos = bestR;
+        if (bestR == null || bestR.state != Trocos.APPLY) return null;
+        Trocos.Result r = bestR;
+        int g = r.g;
+        // a PT a mostrar: a ativa se está no grupo; senão a melhor PT do grupo (como no APPLY)
+        int pick = -1;
+        if (G.group[act] == g && subs[act].pt) pick = act;
+        else {
+            for (int i : G.membersOf(g)) {
+                if (!subs[i].pt) continue;
+                if (pick < 0) { pick = i; continue; }
+                boolean better = subs[i].rel != subs[pick].rel ? subs[i].rel > subs[pick].rel
+                        : (subs[i].variant == 0 && subs[pick].variant != 0) || (subs[i].variant == subs[pick].variant && tr[i].n > tr[pick].n);
+                if (better) pick = i;
+            }
+        }
+        if (pick < 0 || G.toRoot[pick] == null || (G.toRoot[pick].partial && pick != G.root[g])) { r.state = Trocos.REJECT; r.why += " sem PT inteira no grupo;"; return null; }
+        // refino por troço (Huber nas janelas do troço: as longas se as há, senão as que houver), só vale se somar pouco
+        int J = r.d.length;
+        double[] dd = r.d.clone();
+        for (int j = 0; j < J; j++) {
+            double lo = j == 0 ? -1e9 : r.k * r.cutPivot[j - 1] + r.d[j], hi = j == J - 1 ? 1e12 : r.k * r.cutPivot[j] + r.d[j];
+            ArrayList<Window> lw = new ArrayList<>(), aw = new ArrayList<>();
+            for (Window w : heard) {
+                double c = w.startMs + w.durationMs() / 2.0;
+                if (c < lo + 5000 || c > hi - 5000) continue;
+                aw.add(w);
+                if (w.durationMs() >= AB.refineMinMs) lw.add(w);
+            }
+            ArrayList<Window> use = lw.isEmpty() ? aw : lw;
+            if (use.isEmpty()) continue;
+            double dRef = Arbiter.refine(gi[g].mask, use.toArray(new Window[0]), r.k, r.d[j], AP, AB);
+            if (Math.abs(dRef - r.d[j]) <= TP.refineMaxMs) dd[j] = dRef;
+        }
+        Consensus.Xform X = Trocos.compose(G.toRoot[pick].t, r.cutPivot, r.k, dd);
+        Decision d = o.dec;
+        o.chosen = pick;
+        o.xform = X;
+        d.kind = Decision.FIX;
+        d.drift = false;
+        Segment[] sg = new Segment[X.from.length];
+        for (int i = 0; i < sg.length; i++) sg[i] = new Segment(X.from[i], X.k[i], X.off[i]);
+        d.pieces = sg.length > 1 ? sg : null;
+        d.scale = X.k[0];
+        d.offsetMs = X.off[0];
+        if (sg.length == 1) {
+            double cue = (nowMs - d.offsetMs) / d.scale;
+            double target = (d.scale - 1.0) * cue + d.offsetMs;
+            target = Math.max(-600_000, Math.min(600_000, target));
+            d.targetDelay = (int) (Math.round(target / 10.0) * 10);
+        }
+        d.note += " | TROCOS " + r.best + (pick != act ? " | troca para " + subs[pick].id : "") + " | " + X.describe();
+        return o;
     }
 
     static final class Member { int i; Arbiter.Verdict v; }
@@ -441,6 +566,11 @@ public final class V5Flow {
      * de todas as ouvidas (uma região só conta uma vez). -1 = não há lugar.
      */
     public static long planSpread(Cue[] mask, double k, double delta, long durMs, double frac, long lenMs, java.util.List<Window> heard, double gapMs) {
+        return planSpread(mask, k, delta, durMs, frac, lenMs, heard, gapMs, 0.05);
+    }
+
+    /** como acima com a banda de procura (fração do filme) à volta de frac */
+    public static long planSpread(Cue[] mask, double k, double delta, long durMs, double frac, long lenMs, java.util.List<Window> heard, double gapMs, double bandFrac) {
         final int bin = 1000;
         int nb = (int) (durMs / bin) + 1;
         double[] sp = new double[nb + 1];
@@ -455,7 +585,7 @@ public final class V5Flow {
         double[] pre = new double[nb + 2];
         for (int i = 0; i <= nb; i++) pre[i + 1] = pre[i] + sp[i];
         int wb = (int) Math.max(1, lenMs / bin);
-        long lo = Math.max(durMs / 25, (long) (frac * durMs - 0.05 * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + 0.05 * durMs));
+        long lo = Math.max(durMs / 25, (long) (frac * durMs - bandFrac * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + bandFrac * durMs));
         double best = -1;
         long pick = -1;
         for (long s0 = lo / bin * bin; s0 <= hi; s0 += bin) {

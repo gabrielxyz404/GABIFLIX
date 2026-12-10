@@ -103,10 +103,12 @@ jobs:
         run: |
           if [ -f catalogo-novo/catalogo.json ]; then cp catalogo-novo/catalogo.json catalogo-uso.json; else cp tools/bancada-real/catalogo.json catalogo-uso.json; fi
           python3 - <<'PY'
-          import json
+          import json, zlib
           c = json.load(open('catalogo-uso.json'))
           n = int("${{ needs.plano.outputs.n }}")
           fs = c['filmes'][:n] if n > 0 else c['filmes']
+          # legendas-trocos: SO o conjunto de desenvolvimento (crc32 do id % 10 >= 3); o TESTE fica fechado e nem sequer corre neste ramo
+          fs = [f for f in fs if zlib.crc32(f['id'].encode()) % 10 >= 3]
           mine = [f['id'] for i, f in enumerate(fs) if i % ${{ strategy.job-total }} == ${{ matrix.shard }}]
           open('meus.txt', 'w').write("\n".join(mine) + "\n")
           print("filmes deste grupo:", len(mine), "de", len(fs))
@@ -169,7 +171,7 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           if echo "$MSG" | grep -q '\[teste\]'; then export TESTE=1; fi
-          python3 tools/bancada-real/compara.py res compara.md | head -150
+          python3 tools/bancada-real/compara.py res compara.md | head -400
           cat compara.md >> $GITHUB_STEP_SUMMARY
           python3 tools/bancada-real/diagnostico.py res | tee diagnostico.txt
       - uses: actions/upload-artifact@v4

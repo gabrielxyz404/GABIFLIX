@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v4 (caminho do produto) x v5 (consenso + arbitro) lado a lado, sobre os mesmos filmes. Uso: compara.py RES_DIR SAIDA.md  (TESTE=1 inclui o conjunto de teste; sem isso so se escreve o de desenvolvimento)"""
+"""v4 (caminho do produto) x v5 (consenso + arbitro) x v5+trocos lado a lado, sobre os mesmos filmes. Uso: compara.py RES_DIR SAIDA.md  (TESTE=1 inclui o conjunto de teste; sem isso so se escreve o de desenvolvimento)"""
 import glob, json, os, sys, zlib, collections
 
 RES, OUT = sys.argv[1], sys.argv[2]
@@ -9,7 +9,7 @@ for p in sorted(glob.glob(os.path.join(RES, "*.json"))):
     if p.endswith(".tempos.json"):
         continue
     j = json.load(open(p, encoding="utf-8"))
-    if "erro" not in j and j.get("motor") and j.get("motor_v5"):
+    if "erro" not in j and j.get("motor") and j.get("motor_v5") and j.get("motor_v5t"):
         films.append(j)
 
 
@@ -54,90 +54,95 @@ def q(xs, p):
     return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else 0
 
 
+
+def q(xs, p):
+    return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else 0
+
+
+def emed(m):
+    e = m.get("err1") or []
+    return e[1] if len(e) > 1 and e[1] is not None else None
+
+
+def estragou_alargado(S, key):
+    return [f["id"] for f in S if (f[key].get("ativa_classe") == "bate" or f[key].get("certaN0", -1) == 1) and f[key].get("certaN1", -1) == 0]
+
+
+def pior_que_v4(S, key):
+    reg = []
+    for f in S:
+        e4, e5 = emed(f["motor"]), emed(f[key])
+        if e4 is not None and e5 is not None and e5 - e4 > 1000 and f[key].get("certaN1", -1) != 1:
+            reg.append("%s(v4 %.0f -> %.0f ms)" % (f["id"][:28], e4, e5))
+    return reg
+
+
 L = []
 w = L.append
-w("# Bancada real: v4 (produto) x v5 (consenso + arbitro)\n")
+w("# Bancada real: v4 (produto) x v5 (consenso + arbitro) x v5+trocos\n")
+KEYS = [("v4", "motor"), ("v5", "motor_v5"), ("v5+trocos", "motor_v5t")]
 for nome in ("desenvolvimento", "teste"):
     if nome == "teste" and not SHOW_TEST:
         continue
     S = [f for f in films if conjunto(f["id"]) == nome]
-    a, b = stats(S, "motor"), stats(S, "motor_v5")
+    st = [stats(S, k) for _, k in KEYS]
+    a, b, c = st
     w("## %s (%d filmes)\n" % (nome, len(S)))
-    w("| metrica | v4 | v5 |\n|---|---|---|")
-    w("| APLICAR (alterou a legenda) | %d | %d |" % (a["apply"], b["apply"]))
-    w("| precisao de APLICAR (alterados que ficaram certos, com verdade) | %s | %s |" % (pct(a["apply_ok"], a["apply_known"]), pct(b["apply_ok"], b["apply_known"])))
-    w("| catastroficos (alterado, erro mediano > 1 s) | %d | %d |" % (a["cat"], b["cat"]))
-    w("| ESTRAGOU (certa -> errada) | %d | %d |" % (a["est"], b["est"]))
-    w("| certa no fim, sobre todos | %s | %s |" % (pct(a["final"], a["n"]), pct(b["final"], b["n"])))
-    w("| certa no fim, so filmes com legenda boa no pool (teto %d) | %s | %s |" % (a["teto"], pct(a["final_t"], a["teto"]), pct(b["final_t"], b["teto"])))
-    w("| recusas | %d | %d |" % (a["rec"], b["rec"]))
-    w("| recusas com legenda boa disponivel e nao certa | %d | %d |" % (a["rec_boa"], b["rec_boa"]))
-    w("| aplicou errado | %d | %d |" % (len(a["wrong"]), len(b["wrong"])))
-    w("| OK mas fora (aceitou sem mexer e esta errada) | %d | %d |" % (len(a["okfora"]), len(b["okfora"])))
-    w("| **criterio perceptual (p50 do erro com sinal em [-600,+300] e >=80% das falas em [-900,+500])** | | |")
-    w("| precisao de APLICAR (perceptual) | %s | %s |" % (pct(a["n_ok"], a["n_known"]), pct(b["n_ok"], b["n_known"])))
-    w("| ESTRAGOU (perceptual) | %d | %d |" % (a["n_est"], b["n_est"]))
-    w("| certa no fim, sobre todos (perceptual) | %s | %s |" % (pct(a["n_fin"], a["n"]), pct(b["n_fin"], b["n"])))
-    w("| certa no fim, so filmes com legenda boa no pool (perceptual) | %s | %s |" % (pct(a["n_fint"], a["teto"]), pct(b["n_fint"], b["teto"])))
-    w("| aplicou errado (perceptual) | %d | %d |" % (len(a["n_wrong"]), len(b["n_wrong"])))
-    w("| OK mas fora (perceptual) | %d | %d |" % (len(a["n_okfora"]), len(b["n_okfora"])))
-    w("| janelas ouvidas mediana/p90/max | %d / %d / %d | %d / %d / %d |" % (q(a["jan"], .5), q(a["jan"], .9), a["jan"][-1] if a["jan"] else 0, q(b["jan"], .5), q(b["jan"], .9), b["jan"][-1] if b["jan"] else 0))
-    w("| MB lidos mediana/p90/max | %.0f / %.0f / %.0f | %.0f / %.0f / %.0f |" % (q(a["mb"], .5), q(a["mb"], .9), a["mb"][-1] if a["mb"] else 0, q(b["mb"], .5), q(b["mb"], .9), b["mb"][-1] if b["mb"] else 0))
-    w("| tempo do motor mediana/p90/max (s) | %.1f / %.1f / %.1f | %.1f / %.1f / %.1f |" % (q(a["cpu"], .5), q(a["cpu"], .9), a["cpu"][-1] if a["cpu"] else 0, q(b["cpu"], .5), q(b["cpu"], .9), b["cpu"][-1] if b["cpu"] else 0))
+    w("| metrica | v4 | v5 | v5+trocos |\n|---|---|---|---|")
+    def row(label, fn):
+        w("| %s | %s |" % (label, " | ".join(str(fn(x)) for x in st)))
+    row("APLICAR (alterou a legenda)", lambda x: x["apply"])
+    row("catastroficos (alterado, erro mediano > 1 s)", lambda x: x["cat"])
+    row("ESTRAGOU (certa -> errada)", lambda x: x["est"])
+    row("recusas", lambda x: x["rec"])
+    row("recusas com legenda boa disponivel e nao certa", lambda x: x["rec_boa"])
+    row("**criterio perceptual (p50 do erro com sinal em [-600,+300] e >=80% das falas em [-900,+500])**", lambda x: "")
+    row("**certa no fim, sobre todos (perceptual)**", lambda x: pct(x["n_fin"], x["n"]))
+    row("certa no fim, so filmes com legenda boa no pool (teto %d) (perceptual)" % a["teto"], lambda x: pct(x["n_fint"], x["teto"]))
+    row("precisao de APLICAR (perceptual)", lambda x: pct(x["n_ok"], x["n_known"]))
+    row("ESTRAGOU (perceptual)", lambda x: x["n_est"])
+    row("aplicou errado (perceptual)", lambda x: len(x["n_wrong"]))
+    row("OK mas fora (perceptual)", lambda x: len(x["n_okfora"]))
+    row("janelas ouvidas mediana/p90/max", lambda x: "%d / %d / %d" % (q(x["jan"], .5), q(x["jan"], .9), x["jan"][-1] if x["jan"] else 0))
+    row("MB lidos mediana/p90/max", lambda x: "%.0f / %.0f / %.0f" % (q(x["mb"], .5), q(x["mb"], .9), x["mb"][-1] if x["mb"] else 0))
+    row("tempo do motor mediana/p90/max (s)", lambda x: "%.1f / %.1f / %.1f" % (q(x["cpu"], .5), q(x["cpu"], .9), x["cpu"][-1] if x["cpu"] else 0))
     w("")
-    prec_ok = b["n_known"] == 0 or b["n_ok"] / b["n_known"] >= 0.95
-    w("metas (v5): catastroficos 0 -> %s; estragou 0 (antigo e perceptual) -> %s; precisao APLICAR perceptual >= 95%% -> %s; certa no fim perceptual > v4 -> %s\n" % (
-        "OK" if b["cat"] == 0 else "FALHA", "OK" if b["est"] == 0 and b["n_est"] == 0 else "FALHA", "OK" if prec_ok else "FALHA", "OK" if b["n_fin"] > a["n_fin"] else "FALHA"))
-    st = collections.Counter(f["motor_v5"].get("v5_estado", "?") for f in S)
-    w("estados finais do v5: " + ", ".join("%s %d" % kv for kv in st.most_common()))
-    w("v4 aplicou errado: " + (", ".join(a["wrong"]) or "nenhum"))
-    w("v5 aplicou errado: " + (", ".join(b["wrong"]) or "nenhum"))
-    w("v4 aplicou errado (perceptual): " + (", ".join(a["n_wrong"]) or "nenhum"))
-    w("v5 aplicou errado (perceptual): " + (", ".join(b["n_wrong"]) or "nenhum"))
-    w("v4 OK mas fora (perceptual): " + (", ".join(a["n_okfora"]) or "nenhum"))
-    w("v5 OK mas fora (perceptual): " + (", ".join(b["n_okfora"]) or "nenhum"))
-    w("v5 trocas de legenda (certa perceptual): " + (", ".join("%s=%s" % (f["id"][:24], f["motor_v5"].get("certaN1")) for f in S if f["motor_v5"]["alt"]) or "nenhuma"))
-    def emed(m):
-        e = m.get("err1") or []
-        return e[1] if len(e) > 1 and e[1] is not None else None
-    # estragou ALARGADO: a legenda que o produto mostraria primeiro (a ativa) estava certa bruta (classe 'bate' do oraculo ou perceptual) e o resultado final nao esta; vale para v4 e para v5
-    for nm, key in (("v4", "motor"), ("v5", "motor_v5")):
-        lst = [f["id"] for f in S if (f[key].get("ativa_classe") == "bate" or f[key].get("certaN0", -1) == 1) and f[key].get("certaN1", -1) == 0]
-        w("%s estragou ALARGADO (ativa certa bruta, errada no fim): %s" % (nm, ", ".join(lst) or "nenhum"))
-    # regressao face ao v4: o erro mediano do v5 e mais de 1 s pior que o do v4 (as duas nao certas ou so a do v5)
-    reg = []
+    for lab, key in KEYS:
+        w("%s estragou ALARGADO (ativa certa bruta, errada no fim): %s" % (lab, ", ".join(estragou_alargado(S, key)) or "nenhum"))
+    for lab, key in KEYS[1:]:
+        w("%s PIOR que o v4 (erro mediano > 1 s acima, e nao certa): %s" % (lab, ", ".join(pior_que_v4(S, key)) or "nenhum"))
+    for (lab, key), x in zip(KEYS, st):
+        w("%s aplicou errado (perceptual): %s" % (lab, ", ".join(x["n_wrong"]) or "nenhum"))
+        w("%s OK mas fora (perceptual): %s" % (lab, ", ".join(x["n_okfora"]) or "nenhum"))
+    w("")
+    ganhos = [f["id"] for f in S if f["motor_v5t"].get("certaN1") == 1 and f["motor_v5"].get("certaN1") != 1]
+    perdas = [f["id"] for f in S if f["motor_v5"].get("certaN1") == 1 and f["motor_v5t"].get("certaN1") != 1]
+    novos_estragos = [f["id"] for f in S if f["motor_v5t"]["alterada"] and f["motor_v5t"].get("certaN1") == 0 and not (f["motor_v5"]["alterada"] and f["motor_v5"].get("certaN1") == 0)]
+    w("**troços: filmes ganhos (v5 nao certo -> v5+trocos certo): %d: %s**" % (len(ganhos), ", ".join(ganhos) or "nenhum"))
+    w("troços: filmes perdidos (v5 certo -> v5+trocos nao certo): %d: %s" % (len(perdas), ", ".join(perdas) or "nenhum"))
+    w("troços: alterados errados NOVOS (nao estavam errados no v5): %d: %s" % (len(novos_estragos), ", ".join(novos_estragos) or "nenhum"))
+    w("meta: +5 certos no fim sem catastrofico nem estragou novo -> ganho liquido %d; catastroficos novos %d; estragou novo %d" % (
+        c["n_fin"] - b["n_fin"], c["cat"] - b["cat"], (c["est"] + c["n_est"]) - (b["est"] + b["n_est"])))
+    ct = collections.Counter(f["motor_v5t"].get("tr_estado", "?") for f in S)
+    w("troços: estados do modulo: " + ", ".join("%s %d" % kv for kv in ct.most_common()))
+    # a variante sem a guarda do acordo de salto (so medicao)
+    if all(f.get("motor_v5tb") for f in S):
+        sb = stats(S, "motor_v5tb")
+        gb = [f["id"] for f in S if f["motor_v5tb"].get("certaN1") == 1 and f["motor_v5"].get("certaN1") != 1]
+        eb = [f["id"] for f in S if f["motor_v5tb"]["alterada"] and f["motor_v5tb"].get("certaN1") == 0 and not (f["motor_v5"]["alterada"] and f["motor_v5"].get("certaN1") == 0)]
+        w("SO MEDICAO (variante sem a guarda do acordo de salto; nao e a que se publica): certa no fim %s; ganhos %d: %s; alterados errados novos %d: %s" % (pct(sb["n_fin"], sb["n"]), len(gb), ", ".join(gb) or "nenhum", len(eb), ", ".join(eb) or "nenhum"))
+    w("")
+    w("### filmes em que o modulo de troços correu ou mudou o resultado (%s)\n" % nome)
+    w("| filme | pool boas | v4 certaN1 | v5 estado/res/certaN1 | troços estado | cortes | extra | v5t res/certaN1 | acordo | salto audio/cons | v5t sinal p10/p50/p90 |\n|---|---|---|---|---|---|---|---|---|---|---|")
+    def sg(a):
+        return "/".join("%.0f" % x if x is not None else "?" for x in a[:3]) if a else "?"
     for f in S:
-        e4, e5 = emed(f["motor"]), emed(f["motor_v5"])
-        if e4 is not None and e5 is not None and e5 - e4 > 1000 and f["motor_v5"].get("certaN1", -1) != 1:
-            reg.append("%s(v4 %.0f -> v5 %.0f ms)" % (f["id"][:28], e4, e5))
-    w("v5 PIOR que o v4 (erro mediano > 1 s acima, e nao certa): " + (", ".join(reg) or "nenhum"))
-    w("v4 OK mas fora: " + (", ".join(a["okfora"]) or "nenhum"))
-    w("v5 OK mas fora: " + (", ".join(b["okfora"]) or "nenhum"))
-    w("")
-    # recusas do v4 com legenda boa: o que o v5 faz
-    res = [f for f in S if f["motor"]["kind"] == "REFUSED" and f["pt_boas"] > 0 and f["motor"]["certa2"] != 1]
-    solved = [f for f in res if f["motor_v5"]["certa2"] == 1]
-    swapped = [f for f in solved if f["motor_v5"]["alterada"] and f["motor_v5"]["escolhida_idx"] != f["motor_v5"]["ativa_idx"]]
-    wrongs = [f for f in res if f["motor_v5"]["alterada"] and f["motor_v5"]["certa2"] == 0]
-    w("recusas do v4 com legenda boa: %d; o v5 resolve %d (por troca de legenda %d); aplica errado %d; continua a recusar %d" % (
-        len(res), len(solved), len(swapped), len(wrongs), sum(1 for f in res if f["motor_v5"]["kind"] == "REFUSED")))
-    w("")
-    w("### por filme com diferenca ou erro (%s)\n" % nome)
-    w("| filme | pool boas | v4 | v5 estado | v5 resultado | melhor | 2.a | regioes | extra | janelas | erro med v4/v5 (ms) | sinal cru p10/p50/p90 | sinal v5 p10/p50/p90 | inicios n/med/corr/ev | certaN0/N1 v4 | certaN0/N1 v5 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for f in S:
-        m4, m5 = f["motor"], f["motor_v5"]
-        if m4["certa2"] == m5["certa2"] and m4["kind"] == m5["kind"] and m5["certa2"] != 0 and not m5["alterada"] and not m4["alterada"]:
+        m4, m5, mt = f["motor"], f["motor_v5"], f["motor_v5t"]
+        if mt.get("tr_estado", "NAO_CORREU") in ("NAO_CORREU", "NONE") and mt["certa2"] == m5["certa2"] and mt["kind"] == m5["kind"]:
             continue
-        e4 = (m4["err2"] or [None, None])[1]; e5 = (m5["err2"] or [None, None])[1]
-        def sg(a):
-            return "/".join("%.0f" % x if x is not None else "?" for x in a[:3]) if a else "?"
-        on = "%s/%s/%s/%s" % (m5.get("on_n", "-"), "%.0f" % m5["on_med"] if m5.get("on_med") is not None else "-", "%.0f" % m5["on_corr"] if m5.get("on_corr") is not None else "-", m5.get("on_ev", "-"))
-        w(("| %s | %d | %s/%s/%s | %s | %s/%s%s | %s | %s | %d | %d | %d | %s / %s | " + sg(m5.get("serr0")) + " | " + sg(m5.get("serr1")) + " | " + on + " | %s/%s | %s/%s |") % (
-            f["id"][:28], f["pt_boas_pool"], m4["kind"], m4["ativa_classe"], m4["certa2"], m5.get("v5_estado", "?"), m5["kind"], m5["certa2"], "+troca" if m5["alt"] else "",
-            (m5.get("v5_melhor") or "")[:60], (m5.get("v5_segunda") or "")[:50], m5.get("v5_regioes", 0), m5.get("v5_extra", 0), m5["janelas"],
-            "%.0f" % e4 if e4 is not None else "?", "%.0f" % e5 if e5 is not None else "?", m4.get("certaN0"), m4.get("certaN1"), m5.get("certaN0"), m5.get("certaN1")))
-        if m5["alt"]:
-            w("  - troca: " + (m5.get("nota") or "")[:400])
+        w("| %s | %d | %s | %s/%s/%s | %s | %s | %s | %s/%s | %s | %s/%s | %s |" % (
+            f["id"][:28], f["pt_boas_pool"], m4.get("certaN1"), m5.get("v5_estado"), m5["kind"], m5.get("certaN1"), mt.get("tr_estado"), mt.get("tr_cortes"), mt.get("tr_janelas"),
+            mt["kind"], mt.get("certaN1"), mt.get("tr_acordo"), "%.0f" % mt["tr_salto_audio"] if mt.get("tr_salto_audio") is not None else "?", "%.0f" % mt["tr_salto_cons"] if mt.get("tr_salto_cons") is not None else "?", sg(mt.get("serr1"))))
     w("")
 txt = "\n".join(L) + "\n"
 open(OUT, "w", encoding="utf-8").write(txt)
