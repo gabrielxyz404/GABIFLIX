@@ -313,6 +313,12 @@ public final class V5Flow {
     }
 
     /** o membro de maior Z entre os que o árbitro aceita (APPLY/ALREADY) com a sua máscara, com Z e cobertura fortes e a concordar com o referencial do grupo; null = nenhum serve */
+    static String evid(Arbiter.Cand c) {
+        StringBuilder b = new StringBuilder("[");
+        if (c.eRegion != null) for (int r = 0; r < c.eRegion.length; r++) b.append(r > 0 ? "," : "").append(String.format(Locale.ROOT, "%.1f", c.eRegion[r]));
+        return b.append("]").toString();
+    }
+
     static Member chooseMember(ArrayList<Member> mem, SubIn[] subs, Consensus.Groups G, Arbiter.Verdict main, long durMs, Arbiter.Params AB, Out o) {
         ArrayList<Member> acc = new ArrayList<>();
         for (Member m : mem) if ((m.v.state == Arbiter.APPLY || m.v.state == Arbiter.ALREADY_ALIGNED) && m.v.best != null) acc.add(m);
@@ -328,9 +334,8 @@ public final class V5Flow {
                 if (memberDev(subs, G, m.i, c, n.i, n.v.best) <= AB.memberAgreeMs) agree++; else dis++;
             }
             double dMain = main.best == null ? 1e9 : mainDev(subs, G, m.i, c, main.best);
-            boolean weakMain = main.best == null || main.best.coverage < AB.minCoverage;
-            boolean agrees = acc.size() > 1 ? (agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs : (dMain <= AB.memberAgreeMs || weakMain);
-            lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain));
+            boolean agrees = acc.size() > 1 ? (agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs : dMain <= AB.memberAgreeMs;   // um só membro aceite: tem de concordar com a hipótese do pivô (sem exceção por cobertura fraca do pivô)
+            lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f eRegiao=%s regioes=%d] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain, evid(c), m.v.regions));
             if (sel == null && strong && agrees) sel = m;
         }
         o.members = lg.toString();

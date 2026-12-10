@@ -77,3 +77,19 @@ for f in res:
     n_ok += 1 if (m["alterada"] and m["alt"]) else 0
     print("  %-34s v5=%s->%s troca=%s certaN1=%s grupo=%s membros(oraculo)=%s | 'bate' no grupo: %s | membros aceites: %s" % (f["id"][:34], m["v5_estado"], m["kind"], m["alt"], m.get("certaN1"), bg, ",".join("%s=%s" % (k, v[1]) for k, v in sorted(in_group.items())) or "-", ",".join(bate) or "nenhum", mem or "-"))
 print("  -> %d recusas com legenda boa; com alternativa 'bate' no grupo: %d; em que o v5 trocou para outro membro: %d" % (len(res), n_alt, n_ok))
+print()
+print("== (f) fração das falas do FILME INTEIRO em [-900,+500] ms de um início de fala do VAD (legenda original / depois do motor / controlos +20 s e -45 s da depois); só dev, FIX ou classe 'outra_versao'")
+for f in films:
+    m = f["motor_v5"]
+    v0, v1 = m.get("vad_frac0"), m.get("vad_frac1")
+    if not v1 or v1[0] is None:
+        continue
+    if m["kind"] == "FIX" or (m.get("ativa_classe") == "outra_versao"):
+        print("  %-34s classe_ativa=%s kind=%s certaN1=%s | antes=%s depois=%s (n=%s) ctrl+20s=%s ctrl-45s=%s" % (f["id"][:34], m.get("ativa_classe"), m["kind"], m.get("certaN1"), "%.2f" % v0[0] if v0 and v0[0] is not None else "-", "%.2f" % v1[0], f0(v1[1]), "%.2f" % v1[2] if v1[2] is not None else "-", "%.2f" % v1[3] if v1[3] is not None else "-"))
+print()
+print("== (g) trocas para outro membro do grupo (dev): evidência por região do membro e concordância")
+for f in films:
+    m = f["motor_v5"]
+    if m.get("alt") and m["kind"] == "FIX" or (m.get("v5_membros") or "").strip():
+        print("  %-34s v5=%s->%s troca=%s certa1=%s certaN1=%s" % (f["id"][:34], m["v5_estado"], m["kind"], m.get("alt"), m.get("certa1"), m.get("certaN1")))
+        print("      membros: %s" % (m.get("v5_membros") or "-"))

@@ -312,6 +312,34 @@ public final class Bancada {
         return new double[]{e.get((int) (e.size() * 0.10)), e.get(e.size() / 2), e.get((int) Math.min(e.size() - 1, e.size() * 0.90)), e.size(), inR / (double) e.size()};
     }
 
+    /** fração das falas (filme INTEIRO) cujo início, depois de m, cai em [-900,+500] ms de um início de fala do VAD (p>0,5 com 25 quadros anteriores <=0,5); {fração, n, controlo +20 s, controlo -45 s}; independe do oráculo */
+    static double[] vadFrac(Cue[] raw, Cue[] proc, Map1 m, Ctx ctx) {
+        if (raw.length != proc.length || ctx.vad100 == null) return new double[]{Double.NaN, 0, Double.NaN, Double.NaN};
+        float[] p = ctx.vad100;
+        ArrayList<Integer> on = new ArrayList<>();
+        int quiet = 25;
+        for (int i = 0; i < p.length; i++) {
+            if (p[i] > 0.5f) { if (quiet >= 25) on.add(i * 10); quiet = 0; } else quiet++;
+        }
+        int[] sh = {0, 20000, -45000};
+        int[] in = new int[3]; int n = 0;
+        for (int i = 0; i < raw.length; i++) {
+            if (!raw[i].speech) continue;
+            n++;
+            double t0 = m.f(proc[i].startMs);
+            for (int q = 0; q < 3; q++) {
+                double t = t0 + sh[q];
+                int lo = 0, hi = on.size();
+                while (lo < hi) { int mid = (lo + hi) >>> 1; if (on.get(mid) < t) lo = mid + 1; else hi = mid; }
+                double bd = 1e18, be = 0;
+                for (int c = Math.max(0, lo - 1); c <= Math.min(on.size() - 1, lo); c++) { double e = t - on.get(c); if (Math.abs(e) < bd) { bd = Math.abs(e); be = e; } }
+                if (bd < 1e17 && be >= PERC_LO && be <= PERC_HI) in[q]++;
+            }
+        }
+        if (n < 30) return new double[]{Double.NaN, n, Double.NaN, Double.NaN};
+        return new double[]{in[0] / (double) n, n, in[1] / (double) n, in[2] / (double) n};
+    }
+
     /** critério PERCEPTUAL (assimétrico: cedo é tolerável, tarde não; relativo à verdade VAD): certa se o p50 do erro com sinal está em [-600, +300] ms e >= 80 % das falas avaliadas em [-900, +500]; só na bancada, nunca no motor */
     static final double PERC_LO = -900, PERC_HI = 500, P50_LO = -600, P50_HI = 300, PERC_FRAC = 0.80;
     static int rightPerc(double[] s, String cls) {
@@ -445,7 +473,7 @@ public final class Bancada {
         boolean activeIsHash;
         boolean changed, catastrophic;
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
-        double[] s0, s1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
+        double[] s0, s1, vf0, vf1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
         String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
@@ -460,6 +488,8 @@ public final class Bancada {
             j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
             j.s("classe", cls).s("classe_meio", cls2);
             j.raw("serr0", arr(s0)).raw("serr1", arr(s1));
+            if (vf0 != null) j.raw("vad_frac0", arr(vf0));
+            if (vf1 != null) j.raw("vad_frac1", arr(vf1));
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
             if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
@@ -681,6 +711,8 @@ public final class Bancada {
         E.e2 = E.e1; E.right2 = E.right1;
         E.s0 = signedStats(E.active == null ? new Cue[0] : E.active.cues, cues, E.active == null ? null : E.active.or, x -> x, ctx.durMs);
         E.s1 = signedStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
+        E.vf0 = vadFrac(E.active == null ? new Cue[0] : E.active.cues, cues, x -> x, ctx);
+        E.vf1 = vadFrac(chosenRaw, chosenProc, afterEngine, ctx);
         E.onN = out.onN; E.onMed = out.onMed; E.onCorr = out.onCorr; E.onEv = out.onEv;
         E.midDecision = "não aplicável (v5)";
         E.totalMs = (System.nanoTime() - tEng) / 1_000_000;
