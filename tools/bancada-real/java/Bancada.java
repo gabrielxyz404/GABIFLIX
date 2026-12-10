@@ -184,10 +184,10 @@ public final class Bancada {
             if (s.or.dbg != null && !s.or.dbg.isEmpty() && s.idx < 2) System.out.println("DIAG " + ctx.id + " #" + s.idx + " " + s.or.dbg);
             System.out.printf(Locale.ROOT, "ORACULO %s #%d %s %s falas=%d: %s %s %s%n", ctx.id, s.idx, s.kind, s.lang, s.cues.length, s.or.cls, s.or.modelStr(), s.or.why);
         }
-        // uma legenda com poucas janelas com pico, num filme em que OUTRA legenda mostrou que o áudio serve, é de outra versão (e não "sem prova")
-        int filmInf = 0;
-        for (SubIn s : ctx.subs) if (s.or != null) filmInf = Math.max(filmInf, s.or.nInf);
-        for (SubIn s : ctx.subs) if (s.or != null && s.or.cls.equals("sem_prova") && s.or.nWin >= 8 && filmInf >= Math.max(8, 0.4 * s.or.nWin)) { s.or.cls = "outra_versao"; s.or.why = "poucas janelas com pico (" + s.or.nInf + "), e o áudio serve a outras legendas deste filme (" + filmInf + ")"; }
+        // uma legenda sem modelo, num filme em que OUTRA legenda mostrou que o áudio serve (>= 6 janelas explicadas), é de outra versão (e não "sem prova")
+        int filmExpl = 0;
+        for (SubIn s : ctx.subs) if (s.or != null) filmExpl = Math.max(filmExpl, s.or.nExpl);
+        for (SubIn s : ctx.subs) if (s.or != null && s.or.cls.equals("sem_prova") && s.or.nInf >= 8 && filmExpl >= 6 && s.or.nExpl < 6) { s.or.cls = "outra_versao"; s.or.why = "sem modelo (" + s.or.nExpl + " janelas explicadas) e o áudio serve a outra legenda deste filme (" + filmExpl + ")"; }
         long oracleMs = (System.nanoTime() - tOr) / 1_000_000;
         // 2) validação cruzada do oráculo (legendas da mesma versão têm de dar o mesmo modelo)
         String coer = coherence(ctx);

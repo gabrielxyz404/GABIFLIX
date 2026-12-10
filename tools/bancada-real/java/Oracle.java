@@ -25,12 +25,12 @@ final class Oracle {
     static final double[] DOMAIN = {1.0, 25000 / 23976.0, 23976 / 25000.0, 25.0 / 24, 24.0 / 25, 24000 / 23976.0, 23976 / 24000.0};
     static final String[] DOMAIN_NAME = {"1", "25/23,976", "23,976/25", "25/24", "24/25", "24/23,976", "23,976/24"};
     static final int BIN_MS = 50, WIN_MS = 75_000, STEP_MS = 150_000, LAG_MS = 600_000, NFFT = 32768;
-    static final double MIN_Z = 6.0, MIN_NCC = 0.15, TOL_MS = 250, MAX_SLOPE = 0.012;
+    static final double MIN_Z = 4.0, MIN_NCC = 0.10, STRONG_Z = 6.0, STRONG_NCC = 0.20, MIN_MEANX = 0.06, TOL_MS = 250, MAX_SLOPE = 0.012;
     static final int NL = 2 * LAG_MS / BIN_MS + 1;                 // 24001 atrasos
     static final int NV = WIN_MS / BIN_MS;                           // 1500 quadros por janela
     static final int LX = NL - 1 + NV;                               // 25500 quadros da legenda por janela
 
-    static final class Peak { double offMs, ncc, z; boolean pass; }
+    static final class Peak { double offMs, ncc, z; boolean pass, strong; }
 
     static final class Win {
         int w; long startMs; double centerMs; boolean ok;
@@ -38,7 +38,7 @@ final class Oracle {
         double normV;
         List<List<Peak>> pk = new ArrayList<>();   // por domínio: picos que passam (z e NCC)
         List<List<Peak>> rx = new ArrayList<>();   // por domínio: picos com z >= 3,5 (diagnóstico)
-        boolean informative;
+        boolean informative, pot, strong;
         int assigned = -1;                // troço (hipótese) a que ficou atribuída
     }
 
@@ -112,6 +112,9 @@ final class Oracle {
             W.re = new double[NFFT]; W.im = new double[NFFT];
             for (int i = 0; i < NV; i++) { double d = v[i0 + i] - mean; W.re[i] = d; ss += d * d; }
             W.normV = Math.sqrt(ss);
+            int vs = 0;
+            for (int i = 0; i < NV; i++) if (v[i0 + i] > 0.5) vs++;
+            W.pot = vs >= 0.10 * NV;
             W.ok = Math.sqrt(ss / NV) >= 0.05;          // áudio sem variação (só silêncio, ou fala contínua): não informa
             if (W.ok) fft.transform(W.re, W.im, false);
             wins.add(W);
@@ -168,7 +171,7 @@ final class Oracle {
         double[] dev = new double[smp.length];
         for (int i = 0; i < smp.length; i++) dev[i] = Math.abs(smp[i] - med);
         Arrays.sort(dev);
-        double mad = 1.4826 * dev[dev.length / 2] + 1e-4;
+        double mad = Math.max(0.02, 1.4826 * dev[dev.length / 2]);
         List<Peak> out = new ArrayList<>();
         boolean[] dead = new boolean[NL];
         for (int r = 0; r < 3; r++) {
@@ -185,7 +188,8 @@ final class Oracle {
                 if (d < -1e-12) fj = bj + 0.5 * (l - rr) / d;
             }
             Peak p = new Peak();
-            p.offMs = LAG_MS - fj * BIN_MS; p.ncc = bv; p.z = z; p.pass = z >= MIN_Z && bv >= MIN_NCC;
+            double mx = (sx[bj + NV] - sx[bj]) / NV;
+            p.offMs = LAG_MS - fj * BIN_MS; p.ncc = bv; p.z = z; p.pass = z >= MIN_Z && bv >= MIN_NCC && mx >= MIN_MEANX && mx <= 0.95; p.strong = p.pass && z >= STRONG_Z && bv >= STRONG_NCC;
             out.add(p);
         }
         return out;
@@ -193,7 +197,7 @@ final class Oracle {
 
     Out analyze(Cue[] cues) {
         Out o = new Out();
-        for (Win W : wins) { W.pk.clear(); W.rx.clear(); W.informative = false; W.assigned = -1; }
+        for (Win W : wins) { W.pk.clear(); W.rx.clear(); W.informative = false; W.strong = false; W.assigned = -1; }
         int nOk = 0;
         for (Win W : wins) if (W.ok) nOk++;
         o.nWin = wins.size();
@@ -208,14 +212,14 @@ final class Oracle {
                 if (!W.ok) continue;
                 List<Peak> p = peaks(W, x, ncc, re, im, sx, sx2);
                 W.rx.get(k).addAll(p);
-                for (Peak q : p) if (q.pass) { W.pk.get(k).add(q); W.informative = true; }
+                for (Peak q : p) if (q.pass) { W.pk.get(k).add(q); W.informative = true; if (q.strong) W.strong = true; }
             }
         }
         int nInf = 0;
-        for (Win W : wins) if (W.informative) nInf++;
+        for (Win W : wins) if (W.pot) nInf++;
         o.nInf = nInf;
         o.dbg = debug();
-        if (nInf < Math.max(8, 0.4 * wins.size())) { o.why = "só " + nInf + " de " + wins.size() + " janelas com pico fiável"; return o; }
+        if (nInf < 8) { o.why = "só " + nInf + " janelas com fala no áudio"; return o; }
         // ---- hipóteses
         ArrayList<Hyp> hyps = new ArrayList<>();
         java.util.HashSet<String> seen = new java.util.HashSet<>();
@@ -239,7 +243,7 @@ final class Oracle {
         }
         // ---- segmentação gulosa
         ArrayList<Win> remaining = new ArrayList<>();
-        for (Win W : wins) if (W.informative) remaining.add(W);
+        for (Win W : wins) if (W.informative && W.pot) remaining.add(W);
         ArrayList<Hyp> chosen = new ArrayList<>();
         for (int it = 0; it < 5 && !remaining.isEmpty(); it++) {
             Hyp best = null;
@@ -283,7 +287,7 @@ final class Oracle {
         int expl = 0;
         for (Run r : runs) { expl += r.nWin; r.a = r.h.a(); r.off = r.h.off(); r.sigLo = (r.tLo - r.off) / r.a; r.sigHi = (r.tHi - r.off) / r.a; }
         o.runs = runs; o.nExpl = expl; o.nRuns = runs.size();
-        o.cover = expl / (double) nInf;
+        o.nExpl = expl;
         // resíduos
         ArrayList<Double> res = new ArrayList<>();
         for (Win W : seq) {
@@ -304,11 +308,14 @@ final class Oracle {
             if (lo > hi) { double m = (lo + hi) / 2; lo = m; hi = m; }
             o.boundLo[i] = lo; o.boundHi[i] = hi;
         }
-        // classe
-        if (runs.isEmpty() || o.cover < 0.5) { o.cls = "outra_versao"; o.why = String.format(Locale.ROOT, "nenhum modelo explica mais de %.0f%% das %d janelas com pico", 100 * o.cover, nInf); }
-        else if (o.cover >= 0.85 && o.spanFrac >= 0.6 && runs.size() == 1) { o.cls = "bate"; }
-        else if (o.cover >= 0.85 && o.spanFrac >= 0.6 && runs.size() <= 4) { o.cls = "bate_trocos"; }
-        else { o.cls = "parcial"; o.why = String.format(Locale.ROOT, "cobre %.0f%% das janelas com pico, %d troços, abrange %.0f%% do filme", 100 * o.cover, runs.size(), 100 * o.spanFrac); }
+        // classe: janelas explicadas (E) contra janelas FORTES que nenhum troço explica (conflito); janelas sem pico forte não pesam
+        int conf = 0;
+        for (Win W : wins) if (W.pot && W.strong && W.assigned < 0) conf++;
+        o.cover = expl / (double) Math.max(1, expl + conf);
+        if (expl < 6) { o.cls = "sem_prova"; o.why = "só " + expl + " janelas explicadas por um modelo (" + conf + " janelas fortes sem modelo)"; }
+        else if (o.cover >= 0.8 && o.spanFrac >= 0.5 && runs.size() == 1) { o.cls = "bate"; }
+        else if (o.cover >= 0.8 && o.spanFrac >= 0.5 && runs.size() <= 4) { o.cls = "bate_trocos"; }
+        else { o.cls = "parcial"; o.why = String.format(Locale.ROOT, "explica %d janelas, %d fortes sem modelo (cobertura %.0f%%), %d troços, abrange %.0f%% do filme", expl, conf, 100 * o.cover, runs.size(), 100 * o.spanFrac); }
         if (o.hasTruth()) lead(o, cues);
         return o;
     }
