@@ -1,0 +1,17 @@
+{
+ "maquina": {
+  "arch": "x86_64",
+  "so": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "cpus": 4
+ },
+ "falas": 100,
+ "palavras": 1161,
+ "motores": {
+  "bergamot-pip": {
+   "rss_antes_mb": 14.1,
+   "ok": false,
+   "erro": "RuntimeError: bergamot sem modelo en-pt na lista: {\"help\": \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: No module named bergamot\\n\", \"ls_en_pt\": [], \"ls_bruto\": \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: No module named bergamot\\n\", \"ls_total_linhas\": 1}",
+   "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GABIFLIX/GABIFLIX/tools/legendas-traducao/bench.py\", line 112, in main\n    fn, info = ENGINES[name](src, work); r.update(info)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/GABIFLIX/GABIFLIX/tools/legendas-traducao/bench.py\", line 86, in engine_bergamot_pip\n    if not mods: raise RuntimeError(\"bergamot sem modelo en-pt na lista: \" + json.dumps(info)[:1800])\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: bergamot sem modelo en-pt na lista: {\"help\": \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: No module named bergamot\\n\", \"ls_en_pt\": [], \"ls_bruto\": \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: No module named bergamot\\n\", \"ls_total_linhas\": 1}\n"
+  }
+ }
+}
