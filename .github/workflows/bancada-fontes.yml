@@ -18,6 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sonda às fontes
         run: python3 tools/bancada-real/sonda_fontes.py tools/bancada-real/catalogo.json sonda-out 4 2>&1 | tail -n 400
+      - name: Sonda aos addons Stremio de legendas
+        if: always()
+        run: python3 tools/bancada-real/sonda_addons.py tools/bancada-real/catalogo.json sonda-out 4 2>&1 | tail -n 300
       - name: Guardar no ramo de saída
         if: always()
         env:
