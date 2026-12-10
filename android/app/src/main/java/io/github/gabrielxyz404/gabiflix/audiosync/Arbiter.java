@@ -50,6 +50,14 @@ public final class Arbiter {
         public double alreadyCoverage = 0.0;
         /** ALREADY_ALIGNED: com evidência dos inícios de fala e uma correção medida >= isto (ms), aplica-se em vez de deixar (0 = desligado) */
         public double alreadyOnsetTolMs = 0;
+        /** antecedência típica de uma legenda humana certa sobre o início da fala, medida com o MESMO VAD: mediana do erro com sinal de -133 ms (9 legendas certas, bancada real, desenvolvimento);
+         *  o v4 mantém 250 ms (AudioAligner.onsetLeadMs). O refino por inícios do v5 desconta esta */
+        public double leadMs = 130;
+        /** o refino (Huber + inícios) só vale se somar no máximo isto à hipótese do árbitro; senão fica a hipótese sem refino */
+        public double refineMaxMs = 400;
+        /** quando o pivô não passa: testar os outros membros do grupo com a sua máscara (Z e cobertura fortes, a concordar dentro de memberAgreeMs com o referencial do grupo) */
+        public boolean memberRetry = true;
+        public double memberMinZ = 15, memberMinCov = 0.6, memberAgreeMs = 500;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
         public double zContra = 5.0, zContraShort = 1.5;
         public int maxContra = 0;
@@ -349,6 +357,7 @@ public final class Arbiter {
         {
             StringBuilder dg = new StringBuilder();
             double[] ce = curEg.get(b.g);
+            dg.append(String.format(Locale.ROOT, "cur_k=%.5f cur_d=%.0f melhor_menos_cur_d=%.0f ", hasCurG(curK, b.g) ? curK[b.g] : 0, hasCurG(curK, b.g) ? curD[b.g] : 0, hasCurG(curK, b.g) ? b.deltaMs - curD[b.g] : 0));
             dg.append(String.format(Locale.ROOT, "cur_z=%s cur_e=[", curSg.get(b.g) == null ? "-" : String.format(Locale.ROOT, "%.1f", curSg.get(b.g))));
             if (ce != null) for (int r = 0; r < ce.length; r++) dg.append(r > 0 ? "," : "").append(String.format(Locale.ROOT, "%.1f", ce[r]));
             dg.append("] best_e=[");
@@ -415,6 +424,8 @@ public final class Arbiter {
         }
         return n;
     }
+
+    static boolean hasCurG(double[] curK, int g) { return curK != null && g < curK.length && !Double.isNaN(curK[g]); }
 
     static boolean hasBigK(Cand b, double[] curK) { return curK == null || b.g >= curK.length || Double.isNaN(curK[b.g]) || Math.abs(b.k - curK[b.g]) > 0.0005; }
     static double curDelta(Cand b, double[] curD) { return curD == null || b.g >= curD.length || Double.isNaN(curD[b.g]) ? 0 : curD[b.g]; }

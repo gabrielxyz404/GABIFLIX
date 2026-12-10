@@ -73,6 +73,8 @@ public class V5Bench {
                     Arbiter.Params AB = new Arbiter.Params();
                     Consensus.Params CP = new Consensus.Params();
                     AudioAligner.Params AP = new AudioAligner.Params();
+                    // as janelas sintéticas põem a fala 250 ms depois da cue (V3Bench.LEAD): o refino da bancada sintética desconta essa antecedência (a real, medida, é 130 ms: Arbiter.Params.leadMs)
+                    AB.leadMs = V3Bench.LEAD; AB.refineMaxMs = 700;
                     override(AB, "ab."); override(CP, "cs."); override(AP, "ap.");
                     long t0 = System.nanoTime();
                     V5Flow.Out out = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, V3Bench.DUR, c.pos, V3Bench.LEN, (st, ln) -> { Window w = c.wf.at(st, ln, heard.size(), wr); if (w != null) heard.add(w); return w; }, AP, AB, CP, c.pos);
