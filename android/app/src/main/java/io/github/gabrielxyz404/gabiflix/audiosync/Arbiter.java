@@ -271,6 +271,8 @@ public final class Arbiter {
         public long[] levelFromMs = new long[0];
         public boolean noCorr;
         public int contradicts;
+        /** só diagnóstico (numeros): evidência por região da hipótese "sem correção" e da melhor, e o centro de cada região (minutos de filme) */
+        public String diag = "";
         public String describe() {
             return STATE[state] + " " + note + (best == null ? "" : " | melhor " + best.label()) + (second == null ? "" : " | 2.ª " + second.label());
         }
@@ -284,6 +286,9 @@ public final class Arbiter {
         Verdict V = new Verdict();
         ArrayList<Cand> all = new ArrayList<>();
         int regions = 0, blocks = 0;
+        int diagG = -1;
+        java.util.HashMap<Integer, double[]> curEg = new java.util.HashMap<>();
+        java.util.HashMap<Integer, Double> curSg = new java.util.HashMap<>();
         for (int g = 0; g < obs.length; g++) {
             if (obs[g] == null || obs[g].length == 0) continue;
             int R = nRegions(obs[g]);
@@ -297,12 +302,19 @@ public final class Arbiter {
                 for (double k : P.scales) if (Math.abs(k - curK[g]) < 1e-9) have = true;
                 if (!have) ks.add(curK[g]);
             }
+            double[] curE = null; double curS = Double.NaN;
             boolean[] shortReg = new boolean[R];
             java.util.Arrays.fill(shortReg, true);
             for (Obs o : obs[g]) if (!o.shortBlock) shortReg[o.region] = false;
             for (double k : ks) {
                 double[][] e = new double[R][2 * P.lagFrames + 1];
                 double[] S = sumCurve(obs[g], R, k, P, e);
+                if (hasCur && Math.abs(k - curK[g]) < 1e-9 && !Double.isNaN(curD[g])) {
+                    int ci = (int) Math.floor(curD[g] / (P.frameMs * k) + 0.5) + P.lagFrames;
+                    if (ci >= 0 && ci < S.length) { curS = S[ci]; curE = new double[R]; for (int r = 0; r < R; r++) curE[r] = e[r][ci]; }
+                    if (g == 0 || diagG < 0) diagG = g;
+                    curEg.put(g, curE); curSg.put(g, curS);
+                }
                 Cand[] pk = peaks(S, 2, P);
                 double lp = Math.log(priorOf(P, k, hasCur ? curK[g] : Double.NaN, hasCur));
                 for (Cand c : pk) {
@@ -334,6 +346,21 @@ public final class Arbiter {
             s = c; break;
         }
         V.best = b; V.second = s;
+        {
+            StringBuilder dg = new StringBuilder();
+            double[] ce = curEg.get(b.g);
+            dg.append(String.format(Locale.ROOT, "cur_z=%s cur_e=[", curSg.get(b.g) == null ? "-" : String.format(Locale.ROOT, "%.1f", curSg.get(b.g))));
+            if (ce != null) for (int r = 0; r < ce.length; r++) dg.append(r > 0 ? "," : "").append(String.format(Locale.ROOT, "%.1f", ce[r]));
+            dg.append("] best_e=[");
+            if (b.eRegion != null) for (int r = 0; r < b.eRegion.length; r++) dg.append(r > 0 ? "," : "").append(String.format(Locale.ROOT, "%.1f", b.eRegion[r]));
+            dg.append("] centros_min=[");
+            int R = nRegions(obs[b.g]);
+            long[] cs = new long[R]; int[] cn = new int[R];
+            for (Obs o : obs[b.g]) { cs[o.region] += o.winCenterMs; cn[o.region]++; }
+            for (int r = 0; r < R; r++) dg.append(r > 0 ? "," : "").append(cn[r] == 0 ? 0 : cs[r] / cn[r] / 60000);
+            dg.append(']');
+            V.diag = dg.toString();
+        }
         Cand mate = null;
         for (Cand c : all) if (c != b && c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.k - b.k) > 1e-9 && (mate == null || c.total > mate.total)) mate = c;
         boolean famAmbiguous = mate != null && !b.cur && b.total - mate.total < P.famMargin;

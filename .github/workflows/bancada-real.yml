@@ -171,10 +171,12 @@ jobs:
           if echo "$MSG" | grep -q '\[teste\]'; then export TESTE=1; fi
           python3 tools/bancada-real/compara.py res compara.md | head -150
           cat compara.md >> $GITHUB_STEP_SUMMARY
+          python3 tools/bancada-real/diagnostico.py res | tee diagnostico.txt
       - uses: actions/upload-artifact@v4
         with:
           name: relatorio
           path: |
             relatorio.md
             compara.md
+            diagnostico.txt
             res

@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Diagnostico do vies (so o conjunto de desenvolvimento): erro com sinal contra o oraculo, falsos positivos fortes, alternativas no grupo. Uso: diagnostico.py RES_DIR"""
+import glob, json, os, re, statistics, sys, zlib
+
+RES = sys.argv[1]
+films = []
+for p in sorted(glob.glob(os.path.join(RES, "*.json"))):
+    if p.endswith(".tempos.json"):
+        continue
+    j = json.load(open(p, encoding="utf-8"))
+    if "erro" not in j and j.get("motor") and j.get("motor_v5") and zlib.crc32(j["id"].encode()) % 10 >= 3:
+        films.append(j)
+
+
+def f0(x):
+    return "?" if x is None else "%.0f" % x
+
+
+def sg(a):
+    return "/".join(f0(x) for x in (a or [None] * 3)[:3])
+
+
+def q(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else None
+
+
+print("== (b) filmes DEV com a legenda original 'bate' (oraculo) e o v5 sem a mexer: erro com sinal cru (p10/p50/p90, ms; legenda - verdade)")
+sel = [f for f in films if f["motor_v5"]["ativa_classe"] == "bate" and not f["motor_v5"]["alterada"] and f["motor_v5"].get("serr0") and f["motor_v5"]["serr0"][1] is not None]
+for f in sel:
+    m = f["motor_v5"]
+    print("  %-34s certa0=%s v5=%s/%s serr0 p10/p50/p90=%s | erro abs mediano=%s | inicios n/med/corr=%s/%s/%s" % (f["id"][:34], m["certa0"], m["v5_estado"], m["kind"], sg(m["serr0"]), f0((m["err0"] or [0, None])[1]), m.get("on_n", "-"), f0(m.get("on_med")), f0(m.get("on_corr"))))
+meds = [f["motor_v5"]["serr0"][1] for f in sel]
+if meds:
+    print("  -> n=%d; p50 do erro com sinal: mediana %.0f ms, p25 %.0f, p75 %.0f, min %.0f, max %.0f; positivos %d, negativos %d" % (len(meds), statistics.median(meds), q(meds, .25), q(meds, .75), min(meds), max(meds), sum(1 for x in meds if x > 0), sum(1 for x in meds if x < 0)))
+    ab = [abs(x) for x in meds]
+    print("  -> |p50|: mediana %.0f ms; |p50| >= 350: %d de %d" % (statistics.median(ab), sum(1 for x in ab if x >= 350), len(ab)))
+print()
+print("== (c) filmes DEV em que o v5 aplicou (FIX): erro com sinal DEPOIS (p10/p50/p90) e inicios")
+for f in films:
+    m = f["motor_v5"]
+    if m["alterada"] and m.get("serr1"):
+        print("  %-34s certa=%s estado=%s melhor=%s | antes %s | depois %s | inicios n/med/corr=%s/%s/%s" % (f["id"][:34], m["certa2"], m["v5_estado"], (m["v5_melhor"] or "")[:64], sg(m.get("serr0")), sg(m["serr1"]), m.get("on_n", "-"), f0(m.get("on_med")), f0(m.get("on_corr"))))
+ap = [f["motor_v5"]["serr1"][1] for f in films if f["motor_v5"]["alterada"] and f["motor_v5"].get("serr1") and f["motor_v5"]["serr1"][1] is not None]
+if ap:
+    print("  -> n=%d; p50 do erro com sinal depois: mediana %.0f, p25 %.0f, p75 %.0f" % (len(ap), statistics.median(ap), q(ap, .25), q(ap, .75)))
+allb = [f["motor"]["serr0"][1] for f in films if f["motor"]["ativa_classe"] in ("bate",) and f["motor"].get("serr0") and f["motor"]["serr0"][1] is not None]
+if allb:
+    print("  -> (todas as 'bate', cru) n=%d: p50 do erro com sinal: mediana %.0f, p25 %.0f, p75 %.0f" % (len(allb), statistics.median(allb), q(allb, .25), q(allb, .75)))
+print()
+print("== (d) falsos positivos fortes: a legenda original estava CERTA (certa0=1) e a melhor hipotese do v5 nao e 'sem correcao'")
+for f in films:
+    m = f["motor_v5"]
+    if m["certa0"] == 1 and m["v5_estado"] in ("REJECT", "SEGMENT_MISMATCH", "NEED_MORE", "APPLY"):
+        print("  %-34s estado=%s | melhor: %s | 2.a: %s | regioes=%s extra=%s | %s" % (f["id"][:34], m["v5_estado"], m["v5_melhor"], m["v5_segunda"], m["v5_regioes"], m["v5_extra"], m.get("v5_diag", "")))
+for f in films:
+    if "detour" in f["id"]:
+        m = f["motor_v5"]
+        print("  [detour] estado=%s ativa=%s certa0=%s | melhor: %s | 2.a: %s | %s | nota: %s" % (m["v5_estado"], m["ativa_classe"], m["certa0"], m["v5_melhor"], m["v5_segunda"], m.get("v5_diag", ""), m["nota"][:300]))
+print()
+print("== (e) recusas do v4 com legenda boa nao certa: alternativa no grupo da melhor hipotese (oraculo 'bate' = sem cortes)")
+res = [f for f in films if f["motor"]["kind"] == "REFUSED" and f["pt_boas"] > 0 and f["motor"]["certa2"] != 1]
+n_alt = n_ok = 0
+for f in res:
+    m = f["motor_v5"]
+    pool = {}
+    for it in (m.get("v5_pool") or "").split(";"):
+        if it:
+            a = it.split(":")
+            pool[a[0]] = (a[1], a[2])
+    bg = re.match(r"g(\d+)", m.get("v5_melhor") or "")
+    bg = "g" + bg.group(1) if bg else None
+    in_group = {k: v for k, v in pool.items() if v[0] == bg}
+    bate = [k for k, v in in_group.items() if v[1] == "bate"]
+    mem = [x for x in (m.get("v5_membros") or "").split(";") if x]
+    mem_ok = [x for x in mem if x.split(":")[1] in ("APPLY", "ALREADY_ALIGNED")]
+    n_alt += 1 if bate else 0
+    n_ok += 1 if mem_ok else 0
+    print("  %-34s v5=%s grupo=%s membros(oraculo)=%s | 'bate' no grupo: %s | veredictos dos membros: %s" % (f["id"][:34], m["v5_estado"], bg, ",".join("%s=%s" % (k, v[1]) for k, v in sorted(in_group.items())) or "-", ",".join(bate) or "nenhum", ";".join(mem) or "-"))
+print("  -> %d recusas com legenda boa; com alternativa 'bate' no grupo: %d; com um membro que o arbitro aceitaria (APPLY/ALREADY na sua propria mascara): %d" % (len(res), n_alt, n_ok))

@@ -42,6 +42,8 @@ public final class V5Flow {
         public int onN = -1;
         public double onMed = Double.NaN, onCorr = Double.NaN;
         public boolean onEv;
+        /** só diagnóstico: por membro PT do grupo vencedor (que não o pivô), o que o árbitro diria se a máscara fosse a dele ("p<i>:ESTADO:total:k:delta:apoio:cob") */
+        public String members = "";
         public String note = "";
         /** a transformação aplicada (tempo da legenda escolhida -> tempo do ficheiro); null se OK/recusada (para guardar e desfazer) */
         public Consensus.Xform xform;
@@ -95,6 +97,7 @@ public final class V5Flow {
             curD[ga] = -dT / kT;
         }
         ArrayList<Window> heard = new ArrayList<>();
+        ArrayList<Integer> blk = new ArrayList<>();
         ArrayList<Long> starts = new ArrayList<>();
         long[][] plan = AudioSyncSession.planNear(subs[act].cues, durMs, 3, lenMs, posMs, 300_000);
         Arbiter.Verdict v = null;
@@ -107,6 +110,7 @@ public final class V5Flow {
                 if (w == null) continue;
                 o.bytesEst += (long) (w.durationMs() / 1000.0 * AB.bytesPerSec);
                 heard.add(w);
+                blk.add(0);
                 starts.add(w.startMs);
                 added++;
                 long ta = System.nanoTime();
@@ -155,6 +159,7 @@ public final class V5Flow {
                 Window w = grab.get(st, AB.extraLenMs);
                 if (w == null) continue;
                 heard.add(w);
+                blk.add(bms);
                 starts.add(w.startMs);
                 extra++;
                 extraBytes += (long) (w.durationMs() / 1000.0 * AB.bytesPerSec);
@@ -178,6 +183,23 @@ public final class V5Flow {
             o.extraBytes = extraBytes;
         }
         o.verdict = v;
+        if ((v.state != Arbiter.APPLY && v.state != Arbiter.ALREADY_ALIGNED) && v.best != null) {
+            // diagnóstico: a máscara de cada outro membro PT do grupo da melhor hipótese (o pivô é só um deles; um corte do pivô não é um corte dos outros)
+            StringBuilder mb = new StringBuilder();
+            for (int i : G.membersOf(v.best.g)) {
+                if (!subs[i].pt || i == G.root[v.best.g]) continue;
+                ArrayList<Arbiter.Obs> ob = new ArrayList<>();
+                for (int wi = 0; wi < heard.size(); wi++) {
+                    Arbiter.Obs[] q = blk.get(wi) == 0 ? Arbiter.observe(subs[i].cues, new Window[]{heard.get(wi)}, AP, AB) : Arbiter.observe(subs[i].cues, new Window[]{heard.get(wi)}, AP, AB, blk.get(wi));
+                    for (Arbiter.Obs x : q) { x.win = wi; ob.add(x); }
+                }
+                Arbiter.regionize(ob, AB);
+                Arbiter.Verdict mv = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB);
+                Arbiter.Cand mc = mv.best;
+                mb.append(mb.length() == 0 ? "" : ";").append(String.format(Locale.ROOT, "%s:%s:%.1f:%.5f:%.0f:%d:%.2f", subs[i].id, Arbiter.STATE[mv.state], mc == null ? 0 : mc.total, mc == null ? 0 : mc.k, mc == null ? 0 : mc.deltaMs, mc == null ? 0 : mc.support, mc == null ? 0 : mc.coverage));
+            }
+            o.members = mb.toString();
+        }
         o.windows = heard.size();
         o.regions = v.regions;
         for (Window w : heard) o.audioMs += w.durationMs();

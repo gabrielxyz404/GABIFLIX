@@ -436,7 +436,7 @@ public final class Bancada {
         boolean changed, catastrophic;
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
         double[] s0, s1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
-        String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
+        String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
             J j = new J().obj();
@@ -451,7 +451,7 @@ public final class Bancada {
             j.s("classe", cls).s("classe_meio", cls2);
             j.raw("serr0", arr(s0)).raw("serr1", arr(s1));
             if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
-            if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes);
+            if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
                     .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
             return j.end().toString();
@@ -635,6 +635,18 @@ public final class Bancada {
             E.v5Melhor = v.best == null ? "" : v.best.label();
             E.v5Segunda = v.second == null ? "" : v.second.label();
             if (v.best != null && v.second != null) E.v5Margem = v.best.total - v.second.total;
+        }
+        if (v != null) E.v5Diag = v.diag;
+        E.v5Membros = out.members;
+        {
+            StringBuilder pb = new StringBuilder();
+            for (int i = 0; i < in.size() && out.groups != null; i++) {
+                int pi = poolOf.get(i);
+                if (pi < 0) continue;
+                SubIn sx = subByUrl(ctx, pool.get(pi).url);
+                pb.append(pb.length() == 0 ? "" : ";").append("p").append(i).append(":g").append(out.groups.group[i]).append(":").append(sx == null || sx.or == null ? "?" : sx.or.cls);
+            }
+            E.v5Pool = pb.toString();
         }
         E.v5Regioes = out.regions; E.v5Extra = out.extraWins; E.v5ExtraBytes = out.extraBytes; E.v5Grupos = out.groups == null ? 0 : out.groups.nGroups;
         E.note = V5Flow.summary(out) + " | " + d.note;
