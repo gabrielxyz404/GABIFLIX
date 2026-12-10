@@ -48,7 +48,7 @@ grep -E "addons de legendas:" $OUT/log-lento.txt | cut -c1-400 | head -2 | tee -
 grep -E "Conta Lenta=0 PT/0 \(tempo esgotado\)" $OUT/log-lento.txt >/dev/null && ok "lento: o addon lento foi cortado (tempo esgotado)" || bad "lento: sem 'tempo esgotado'"
 T0=$(t_de lento "hash=|hash não calculado"); T1=$(t_de lento "addons de legendas:")
 if [ -n "$T0" ] && [ -n "$T1" ]; then D=$(python3 -c "print(round($T1-$T0,1))"); echo "lento: da pesquisa a nota = $D s" | tee -a $OUT/resultado.txt; python3 -c "import sys; sys.exit(0 if $D < 6.5 else 1)" && ok "lento: as legendas do principal chegaram em $D s (< 6,5 s), nao esperaram os 8 s" || bad "lento: a pesquisa demorou $D s"; else bad "lento: sem instantes no registo"; fi
-grep -E "candidatas para baixar: 2" $OUT/log-lento.txt >/dev/null && ok "lento: as 2 PT do principal ficaram na lista" || bad "lento: lista sem as 2 PT do principal"
+grep -E "addons de legendas:.*-> 2 PT" $OUT/log-lento.txt >/dev/null && ok "lento: as 2 PT do principal ficaram na lista" || bad "lento: lista sem as 2 PT do principal"
 grep -E "corpo de ANALISE" $OUT/log-lento.txt >/dev/null && ok "lento: o motor correu ate ao ANALISE (leitor nao encravou)" || bad "lento: sem ANALISE"
 fatal lento && bad "lento: erro fatal" || ok "lento: sem erro fatal"
 
@@ -57,7 +57,7 @@ start erro 8014 "[{\"n\":\"Conta Erro\",\"b\":\"http://10.0.2.2:8024/$CHAVE\"},{
 espera "corpo de ANALISE" 40; sleep 3; snap erro-1; filtra erro
 grep -E "addons de legendas:" $OUT/log-erro.txt | cut -c1-400 | head -2 | tee -a $OUT/resultado.txt
 grep -E "Conta Erro=0 PT" $OUT/log-erro.txt >/dev/null && grep -E "Conta Morta=0 PT" $OUT/log-erro.txt >/dev/null && ok "erro: os dois addons com falha ficaram a 0 PT" || bad "erro: nota sem os dois addons"
-grep -E "candidatas para baixar: 2" $OUT/log-erro.txt >/dev/null && ok "erro: as PT do principal chegaram" || bad "erro: lista sem as PT do principal"
+grep -E "addons de legendas:.*-> 2 PT" $OUT/log-erro.txt >/dev/null && ok "erro: as PT do principal chegaram" || bad "erro: lista sem as PT do principal"
 grep -E "corpo de ANALISE" $OUT/log-erro.txt >/dev/null && ok "erro: o motor correu ate ao ANALISE" || bad "erro: sem ANALISE"
 fatal erro && bad "erro: erro fatal" || ok "erro: sem erro fatal"
 

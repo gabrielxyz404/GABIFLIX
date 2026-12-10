@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.sun.net.httpserver.HttpServer;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -103,29 +102,48 @@ public class SubtitleAddonsTest {
         assertEquals("idempotente", limpa, SubtitleAddons.scrub(limpa));
     }
 
-    private static HttpServer addon(String body, long delayMs) throws Exception {
-        HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        s.createContext("/", ex -> {
-            try { Thread.sleep(delayMs); } catch (InterruptedException ignored) {}
-            byte[] b = body.getBytes(StandardCharsets.UTF_8);
-            ex.getResponseHeaders().add("Content-Type", "application/json");
-            ex.sendResponseHeaders(200, b.length);
-            ex.getResponseBody().write(b);
-            ex.close();
-        });
-        s.start();
-        return s;
+    /** servidor HTTP minimo (java.net, sem com.sun: o android.jar das provas JVM nao o tem): responde a tudo com o corpo JSON, apos o atraso */
+    static final class Srv {
+        final java.net.ServerSocket ss;
+        Srv(String body, long delayMs) throws Exception {
+            ss = new java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"));
+            Thread t = new Thread(() -> {
+                while (!ss.isClosed()) {
+                    try {
+                        final java.net.Socket c = ss.accept();
+                        Thread h = new Thread(() -> {
+                            try (java.net.Socket cc = c) {
+                                java.io.InputStream in = cc.getInputStream();
+                                byte[] buf = new byte[4096]; int n = 0, k;
+                                while (n < buf.length && (k = in.read(buf, n, buf.length - n)) > 0) { n += k; if (new String(buf, 0, n, StandardCharsets.ISO_8859_1).contains("\r\n\r\n")) break; }
+                                try { Thread.sleep(delayMs); } catch (InterruptedException ignored) {}
+                                byte[] b = body.getBytes(StandardCharsets.UTF_8);
+                                String head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + b.length + "\r\nConnection: close\r\n\r\n";
+                                java.io.OutputStream o = cc.getOutputStream();
+                                o.write(head.getBytes(StandardCharsets.ISO_8859_1)); o.write(b); o.flush();
+                            } catch (Exception ignored) {}
+                        });
+                        h.setDaemon(true); h.start();
+                    } catch (Exception e) { return; }
+                }
+            });
+            t.setDaemon(true); t.start();
+        }
+        int port() { return ss.getLocalPort(); }
+        void stop() { try { ss.close(); } catch (Exception ignored) {} }
     }
 
+    private static Srv addon(String body, long delayMs) throws Exception { return new Srv(body, delayMs); }
+
     @Test public void emParaleloComPrazoCurtoUmAddonLentoNaoSegraANinguem() throws Exception {
-        HttpServer v3 = addon(new String(json(sub("http://x/v3.srt", "por", "i", "a.release.v3.srt")), StandardCharsets.UTF_8), 50);
-        HttpServer lento = addon(new String(json(sub("http://x/lento.srt", "por", "i", "a.release.lento.srt")), StandardCharsets.UTF_8), 4000);
-        HttpServer conta = addon(new String(json(sub("http://x/conta.srt", "pob", "i", "a.release.conta.srt"), sub("http://x/en.srt", "eng", "h", "en.srt")), StandardCharsets.UTF_8), 50);
+        Srv v3 = addon(new String(json(sub("http://x/v3.srt", "por", "i", "a.release.v3.srt")), StandardCharsets.UTF_8), 50);
+        Srv lento = addon(new String(json(sub("http://x/lento.srt", "por", "i", "a.release.lento.srt")), StandardCharsets.UTF_8), 4000);
+        Srv conta = addon(new String(json(sub("http://x/conta.srt", "pob", "i", "a.release.conta.srt"), sub("http://x/en.srt", "eng", "h", "en.srt")), StandardCharsets.UTF_8), 50);
         try {
             List<SubtitleAddons.Addon> as = Arrays.asList(
-                    ad("Principal", "http://127.0.0.1:" + v3.getAddress().getPort(), false, false),
-                    ad("Lento", "http://127.0.0.1:" + lento.getAddress().getPort(), true, false),
-                    ad("Conta", "http://127.0.0.1:" + conta.getAddress().getPort(), true, false));
+                    ad("Principal", "http://127.0.0.1:" + v3.port(), false, false),
+                    ad("Lento", "http://127.0.0.1:" + lento.port(), true, false),
+                    ad("Conta", "http://127.0.0.1:" + conta.port(), true, false));
             SubtitleAddons.Fetch fetch = (a, primary, type, id, extras, name, ms) -> SubtitleSync.searchShort(a.base, type, id, extras, name, primary ? 8000 : ms);
             long t0 = System.currentTimeMillis();
             SubtitleSync.SearchResult r = SubtitleAddons.searchAll(as, "movie", "tt0000001", "videoHash=0123456789abcdef&videoSize=1&filename=a.mkv", "a.mkv", 1500, fetch);
@@ -136,7 +154,7 @@ public class SubtitleAddonsTest {
             assertEquals("Conta", r.pt.get(1).origin);
             assertTrue(r.note, r.note.contains("Lento=0 PT/0 (tempo esgotado)"));
             assertFalse("o registo só tem nomes, nunca endereços", r.note.contains("127.0.0.1"));
-        } finally { v3.stop(0); lento.stop(0); conta.stop(0); }
+        } finally { v3.stop(); lento.stop(); conta.stop(); }
     }
 
     @Test public void comAFlagLigadaUmEnderecoDeTesteNuncaVaiAosOutros() {
