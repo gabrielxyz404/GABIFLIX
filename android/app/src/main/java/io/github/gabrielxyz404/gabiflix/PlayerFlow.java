@@ -26,12 +26,13 @@ import java.util.TimeZone;
  *
  * Extras da Intent (todos opcionais; sem eles o player continua como antes):
  *   gfBases      [{"n":addon,"b":endereço}] dos addons de fontes da conta
+ *   gfSubBases   [{"n":addon,"b":endereço}] dos addons de LEGENDAS da conta (o endereço pode levar uma chave pessoal: nunca em logs nem relatórios)
  *   gfSrcAddon, gfSrcName, gfSrcTitle, gfSrcFile, gfSrcSize   a fonte que está tocando (para achar a parecida no episódio seguinte)
  *   gfMetaBase   endereço-base dos addons de fichas (senão o Cinemeta)
  *   gfSwitches, gfTried   quantas trocas de fonte já houve neste episódio e as fontes já tentadas
  */
 final class PlayerFlow {
-    static final String X_BASES = "gfBases", X_SRC_ADDON = "gfSrcAddon", X_SRC_NAME = "gfSrcName", X_SRC_TITLE = "gfSrcTitle", X_SRC_FILE = "gfSrcFile",
+    static final String X_BASES = "gfBases", X_SUB_BASES = "gfSubBases", X_SRC_ADDON = "gfSrcAddon", X_SRC_NAME = "gfSrcName", X_SRC_TITLE = "gfSrcTitle", X_SRC_FILE = "gfSrcFile",
             X_SRC_SIZE = "gfSrcSize", X_META_BASE = "gfMetaBase", X_SWITCHES = "gfSwitches", X_TRIED = "gfTried", X_NOTICE = "gfNotice", X_VERSW = "gfVerSw";
     /** trocas de fonte seguidas permitidas por episódio, e renovações de link por sessão (nunca em ciclo) */
     static final int MAX_SWITCHES = 3, MAX_REFRESH = 3;

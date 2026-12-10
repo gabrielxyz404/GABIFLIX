@@ -209,6 +209,7 @@ public abstract class TvBase extends Activity {
         i.putExtra("start", Conta.resumeFor(this, meta.optString("id"), videoId));
         // para o próximo episódio automático e a fonte de reserva: os addons de fontes e como é a fonte que toca (nomes iguais aos extras do PlayerFlow)
         i.putExtra("gfBases", Conta.streamBases(meta.optString("type"), videoId));
+        i.putExtra("gfSubBases", Conta.subtitleBases(meta.optString("type"), videoId));   // addons de legendas da conta (podem ter chave no endereço: nunca em logs)
         i.putExtra("gfSrcAddon", src.addon == null ? "" : src.addon).putExtra("gfSrcName", src.name == null ? "" : src.name)
                 .putExtra("gfSrcTitle", src.title == null ? "" : src.title);
         startActivity(i);

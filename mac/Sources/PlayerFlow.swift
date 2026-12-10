@@ -4,6 +4,8 @@ import Foundation
 /// Dados que o site manda com o vídeo (playSessionX) para o próximo episódio automático e a fonte de reserva.
 struct FlowExtras {
     var bases: [(name: String, base: String)] = []
+    /// addons de LEGENDAS da conta [(nome, endereço)]: o endereço pode levar uma chave pessoal (nunca em logs nem relatórios; ver SubtitleAddons.scrub)
+    var subBases: [(name: String, base: String)] = []
     var src = EpisodeFlow.Src()
     var metaBase = ""
     var title = ""
@@ -28,6 +30,11 @@ struct FlowExtras {
         for b in (o["bases"] as? [[String: Any]]) ?? [] {
             if let base = b["b"] as? String, base.hasPrefix("http") {
                 bases.append(((b["n"] as? String) ?? "Addon", base.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)))
+            }
+        }
+        for b in (o["subBases"] as? [[String: Any]]) ?? [] {
+            if let base = b["b"] as? String, base.hasPrefix("http") {
+                subBases.append(((b["n"] as? String) ?? "Addon", base.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)))
             }
         }
         src.addon = (o["srcAddon"] as? String) ?? ""

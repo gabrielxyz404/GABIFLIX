@@ -58,6 +58,7 @@ enum SubtitleSync {
         var total = 0
         var ok = false
         var note = ""                    // resumo para o registo quando se consultaram vários addons ("" = um só)
+        var ai: [Found] = []             // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
 
     static func isPtLang(_ lang: String) -> Bool {

@@ -644,6 +644,7 @@ public class MainActivity extends Activity {
                     org.json.JSONObject x = extraJson == null || extraJson.isEmpty() ? null : new org.json.JSONObject(extraJson);
                     if (x != null) {
                         if (x.optJSONArray("bases") != null) i.putExtra("gfBases", x.optJSONArray("bases").toString());
+                        if (x.optJSONArray("subBases") != null) i.putExtra("gfSubBases", x.optJSONArray("subBases").toString());   // addons de legendas da conta
                         i.putExtra("gfSrcAddon", x.optString("srcAddon", "")).putExtra("gfSrcName", x.optString("srcName", ""))
                                 .putExtra("gfSrcTitle", x.optString("srcTitle", "")).putExtra("gfSrcFile", x.optString("srcFile", ""))
                                 .putExtra("gfSrcSize", x.optLong("srcSize", 0));

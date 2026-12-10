@@ -114,7 +114,12 @@ final class Conta {
     }
 
     /** o addon dá fontes para este tipo/código? */
-    static boolean servesStreams(JSONObject addon, String type, String id) {
+    static boolean servesStreams(JSONObject addon, String type, String id) { return serves(addon, "stream", type, id); }
+
+    /** o addon dá legendas para este tipo/código (movie/series)? */
+    static boolean servesSubtitles(JSONObject addon, String type, String id) { return serves(addon, "subtitles", type, id); }
+
+    static boolean serves(JSONObject addon, String resource, String type, String id) {
         JSONObject m = addon.optJSONObject("manifest");
         if (m == null) return false;
         JSONArray res = m.optJSONArray("resources");
@@ -122,10 +127,10 @@ final class Conta {
         for (int i = 0; i < res.length(); i++) {
             Object r = res.opt(i);
             JSONArray types = m.optJSONArray("types"), prefixes = m.optJSONArray("idPrefixes");
-            if (r instanceof String) { if (!"stream".equals(r)) continue; }
+            if (r instanceof String) { if (!resource.equals(r)) continue; }
             else if (r instanceof JSONObject) {
                 JSONObject o = (JSONObject) r;
-                if (!"stream".equals(o.optString("name"))) continue;
+                if (!resource.equals(o.optString("name"))) continue;
                 if (o.has("types")) types = o.optJSONArray("types");
                 if (o.has("idPrefixes")) prefixes = o.optJSONArray("idPrefixes");
             } else continue;
@@ -154,6 +159,23 @@ final class Conta {
                 if (!servesStreams(a, type, videoId)) continue;
                 JSONObject m = a.optJSONObject("manifest");
                 out.put(new JSONObject().put("n", m != null ? m.optString("name", "Addon") : "Addon").put("b", base(a)));
+            } catch (JSONException ignored) {}
+        }
+        return out.toString();
+    }
+
+    /** os addons da conta que dão legendas para este vídeo, como o player lê: [{"n":nome,"b":endereço}]. O OpenSubtitles v3 fica de fora (é fixo no player).
+     *  O endereço pode levar uma chave pessoal: só vai no extra do player, nunca em logs nem relatórios. */
+    static String subtitleBases(String type, String videoId) {
+        JSONArray out = new JSONArray();
+        if (!"movie".equals(type) && !"series".equals(type)) return out.toString();
+        List<JSONObject> list = addons;
+        if (list != null) for (JSONObject a : list) {
+            try {
+                String b = base(a);
+                if (!b.startsWith("http") || b.startsWith("https://opensubtitles-v3.strem.io") || !servesSubtitles(a, type, videoId)) continue;
+                JSONObject m = a.optJSONObject("manifest");
+                out.put(new JSONObject().put("n", m != null ? m.optString("name", "Addon") : "Addon").put("b", b));
             } catch (JSONException ignored) {}
         }
         return out.toString();

@@ -34,6 +34,7 @@ final class SubtitleSync {
 
     static final String TAG = "GabiFlixPlayer";
     static void log(String s) {
+        s = SubtitleAddons.scrub(s);   // endereços dos addons da conta podem levar chaves pessoais: nunca chegam ao registo
         try { Log.i(TAG, s); } catch (Throwable ignored) {}
         try { CrashReporter.crumb(s); } catch (Throwable ignored) {}
         try {
@@ -125,6 +126,7 @@ final class SubtitleSync {
         int total = 0;
         boolean ok = false;
         String note = "";              // resumo para o registo quando se consultaram vários addons ("" = um só)
+        final ArrayList<Found> ai = new ArrayList<>();   // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
 
     static final class VideoHash {

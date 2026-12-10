@@ -2547,6 +2547,8 @@ public class PlayerActivity extends Activity {
     private void loadSubtitlesInBackground() {
         // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
         final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;   // gfSubsBase: só nos testes (addon de legendas falso)
+        // addons de legendas da conta (gfSubBases; o endereço pode levar uma chave pessoal: nunca em logs). Só se usam com a flag de SubtitleAddons ligada
+        final java.util.List<SubtitleAddons.Addon> subAccount = SubtitleAddons.enabled() ? SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES)) : null;
         final long[] probeBox = {0};
         final java.util.concurrent.CountDownLatch probeDone = new java.util.concurrent.CountDownLatch(1);
         final long preT0 = SystemClock.uptimeMillis();
@@ -2568,9 +2570,9 @@ public class PlayerActivity extends Activity {
             SubtitleSync.SearchResult sr = null;
             if (metaId != null && metaType != null) {
                 String extras = SubtitleSync.extras(vh, fname);
-                if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, metaType, metaId, extras, fname);
+                if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, metaType, metaId, extras, fname, subAccount);
                 if (sr == null || sr.pt.isEmpty()) {
-                    SubtitleSync.SearchResult plain = SubtitleAddons.search(subsBase, metaType, metaId, "", fname);
+                    SubtitleSync.SearchResult plain = SubtitleAddons.search(subsBase, metaType, metaId, "", fname, subAccount);
                     if (sr == null) sr = plain;
                     else {
                         sr.pt.addAll(plain.pt);

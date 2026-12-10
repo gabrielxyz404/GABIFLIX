@@ -33,6 +33,19 @@
         return out;
     }
 
+    // legendas: os addons da conta que dão o recurso "subtitles" para este tipo/código (movie/series), SEM o OpenSubtitles v3 (esse é fixo no player) [{n, b}]
+    // O endereço pode levar uma chave pessoal (ex.: Auto-Subs): vai só para o player nativo e nunca para logs nem relatórios (o player faz a limpeza).
+    function subtitleBases(addons, type, videoId) {
+        var out = [];
+        if (type !== 'movie' && type !== 'series') return out;
+        (addons || []).forEach(function (a) {
+            var b = base(a);
+            if (!/^https?:/.test(b) || /^https?:\/\/opensubtitles-v3\.strem\.io(\/|$)/.test(b)) return;
+            if (serves(a, 'subtitles', type, videoId)) out.push({ n: nameOf(a), b: b });
+        });
+        return out;
+    }
+
     // fonte vinda do addon, no formato que o resto da UI lê ("title" passa a "description")
     function normStream(s, a) {
         return { url: s.url || null, name: s.name || '', description: s.description != null ? s.description : (s.title || ''),
@@ -106,5 +119,5 @@
         if (FP.data) { FP.data.ptDesc(id); FP.data.where(id).catch(function () {}); }
     }
 
-    FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, streams: streams, meta: meta, prefetch: prefetch };
+    FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, subtitleBases: subtitleBases, streams: streams, meta: meta, prefetch: prefetch };
 })(window);

@@ -826,7 +826,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         as listas de faixas de legenda e de áudio pedidas ao libvlc, só para a deitar fora no uso normal */
     private func log(_ text: @autoclosure () -> String) {
         guard PlayerWindowController.testLog else { return }
-        let line = "\(Date().timeIntervalSince1970) \(text())\n"
+        let line = "\(Date().timeIntervalSince1970) \(SubtitleAddons.scrub(text()))\n"   // endereços dos addons da conta podem levar chaves pessoais: nunca chegam ao registo
         let url = URL(fileURLWithPath: "/tmp/frameplay-player.log")
         if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); h.closeFile() }
         else { try? line.write(to: url, atomically: true, encoding: .utf8) }
@@ -1620,9 +1620,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             var sr: SubtitleSync.SearchResult? = nil
             if !type.isEmpty && !id.isEmpty {
                 let extras = PlayerWindowController.makeExtras(vh, fname)
-                if !extras.isEmpty { sr = PlayerWindowController.search(type, id, extras, videoName: fname) }
+                if !extras.isEmpty { sr = PlayerWindowController.search(type, id, extras, videoName: fname, account: self?.flow.x.subBases ?? []) }
                 if sr == nil || (sr?.pt.isEmpty ?? true) {
-                    let plain = PlayerWindowController.search(type, id, "", videoName: fname)
+                    let plain = PlayerWindowController.search(type, id, "", videoName: fname, account: self?.flow.x.subBases ?? [])
                     if let cur = sr {
                         cur.pt.append(contentsOf: plain.pt)
                         if cur.refs.isEmpty { cur.refs.append(contentsOf: plain.refs); cur.refsAssumed = plain.refsAssumed }
@@ -3522,7 +3522,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         return parts.joined(separator: "&")
     }
 
-    private static func search(_ type: String, _ id: String, _ extras: String, videoName: String? = nil) -> SubtitleSync.SearchResult {
+    private static func search(_ type: String, _ id: String, _ extras: String, videoName: String? = nil, account: [(name: String, base: String)] = []) -> SubtitleSync.SearchResult {
         // FP_TEST_ADDON_BASE só existe nos testes (um addon falso local); nunca afeta o uso normal
         let base = ProcessInfo.processInfo.environment["FP_TEST_ADDON_BASE"] ?? SubtitleAddons.osV3.base
         // um addon: o principal com os prazos de hoje (primary), os outros com prazo curto e sem repetir o pedido
@@ -3535,7 +3535,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         }
         // vários addons de legendas: só com a flag ligada e com o endereço de produção (o de teste fala só com o addon falso)
         if SubtitleAddons.isEnabled && base == SubtitleAddons.osV3.base {
-            return SubtitleAddons.searchAll(SubtitleAddons.included, videoName: videoName) { a, primary in one(a.base, primary) }
+            // FP_TEST_SUBBASES ("nome|endereço,nome|endereço"): só nos testes (addons da conta falsos locais)
+            var acc = account
+            if let t = ProcessInfo.processInfo.environment["FP_TEST_SUBBASES"] {
+                for part in t.split(separator: ",") { let kv = part.split(separator: "|", maxSplits: 1).map(String.init); if kv.count == 2 { acc.append((kv[0], kv[1])) } }
+            }
+            return SubtitleAddons.searchAll(SubtitleAddons.included + SubtitleAddons.accountAddons(acc), videoName: videoName) { a, primary in one(a.base, primary) }
         }
         return one(base, true)
     }
