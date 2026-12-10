@@ -1209,6 +1209,33 @@ final class AudioSyncAuto {
         runStartedAt = t0;
         stallEps = 0; gateState = false; lostPrev = -1; calmSince = 0; boosted = false;
         core.prepare(tok);
+        // v5 (F3): a verificação a meio usa a MESMA arbitragem do início, sobre a legenda já levada ao modelo aplicado: "já certa" confirma; qualquer outra coisa (salto, outra montagem,
+        // sem prova) só se regista: cortes e saltos a meio nunca se corrigem sozinhos (decisão do coordenador); o v4 (Recheck) só corre sem v5 (uma legenda sozinha, ou v5 desligado)
+        final java.util.List<SubtitleSync.Cand> poolM = h.candidates();
+        final java.util.List<String> refsM = new ArrayList<>(h.refTexts());
+        if (v5On && (poolM.size() + refsM.size()) >= 2) {
+            exec(() -> {
+                core.audioTrackId = trackId;
+                ArrayList<AudioSyncCore.V5Sub> in = new ArrayList<>();
+                int act = buildV5(poolM, cand, refsM, in);
+                AudioSyncCore.Outcome o;
+                if (act < 0) { o = new AudioSyncCore.Outcome(); o.kind = AudioSyncCore.Outcome.ERROR; o.note = "legenda ativa fora da lista"; }
+                else {
+                    // a ativa já no modelo aplicado (tempo do ficheiro): o árbitro vê o estado atual da legenda
+                    try {
+                        io.github.gabrielxyz404.gabiflix.audiosync.Cue[] src = io.github.gabrielxyz404.gabiflix.audiosync.Cue.parseSrt(in.get(act).text);
+                        io.github.gabrielxyz404.gabiflix.audiosync.Cue[] mp = new io.github.gabrielxyz404.gabiflix.audiosync.Cue[src.length];
+                        for (int i = 0; i < src.length; i++) mp[i] = new io.github.gabrielxyz404.gabiflix.audiosync.Cue(Math.round(scale * src[i].startMs + off), Math.round(scale * src[i].endMs + off), src[i].chars, src[i].speech);
+                        AudioSyncCore.V5Sub a = in.get(act);
+                        in.set(act, new AudioSyncCore.V5Sub(a.poolIdx, a.id, mp, true, a.variant));
+                        o = core.runV5(tok, url, in, act, dur, pos, 0, RUN_DEADLINE_MS);
+                    } catch (Throwable t) { o = new AudioSyncCore.Outcome(); o.kind = AudioSyncCore.Outcome.ERROR; o.note = "erro: " + t; }
+                }
+                final AudioSyncCore.Outcome of = o;
+                ui.post(() -> finishMidV5(tok, k, s, pos, dur, scale, off, of, SystemClock.uptimeMillis() - t0));
+            });
+            return;
+        }
         exec(() -> {
             core.audioTrackId = trackId;
             AudioSyncCore.Check c1 = core.recheck(url, text, dur, pos, scale, off, null, new ArrayList<>(), MID_MAX_BYTES);
@@ -1226,6 +1253,24 @@ final class AudioSyncAuto {
             final AudioSyncCore.Check f1 = c1, f2 = c2;
             ui.post(() -> finishMid(tok, k, s, d0, pos, dur, scale, off, f1, f2, SystemClock.uptimeMillis() - t0));
         });
+    }
+
+    /** o fim da verificação a meio pelo v5: só confirma ou regista (nunca mexe na legenda) */
+    private void finishMidV5(int tok, String k, Sub s, long pos, long dur, double scale, double off, AudioSyncCore.Outcome o, long tookMs) {
+        try {
+            if (tok == runTok) { running = false; runTok = -1; core.setPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); boosted = false; }
+            if (stopped || tok != token.get()) { log("meio do filme (v5): resultado descartado (outra execução/legenda/tela)"); return; }
+            String decision;
+            if (o.kind == AudioSyncCore.Outcome.OK) decision = "confirmada: o áudio a meio confirma o modelo aplicado";
+            else if (o.kind == AudioSyncCore.Outcome.FIX) decision = "mantida: o áudio a meio pede outra correção (" + Math.round(o.offsetMs) + " ms, escala " + o.scale + "); saltos a meio não se corrigem sozinhos";
+            else if (o.kind == AudioSyncCore.Outcome.REFUSED) decision = "mantida: " + (o.v5State == io.github.gabrielxyz404.gabiflix.audiosync.Arbiter.SEGMENT_MISMATCH ? "o áudio a meio indica outra montagem; não mexo" : "sem prova suficiente a meio");
+            else decision = "nada: " + o.note;
+            log("meio do filme (v5): " + decision + " | " + o.v5Line + " | análise=" + tookMs + " ms | origem=meio");
+            try {
+                String body = "origem=meio_v5\nduracao_s=" + dur / 1000 + " posicao_s=" + pos / 1000 + " motor=" + AudioSyncCore.VERSION + "\ndecisao=" + decision + "\nmodelo escala=" + scale + " deslocamento_ms=" + Math.round(off) + "\n" + o.v5Line + "\n";
+                CrashReporter.analise("automatico", o.kind == AudioSyncCore.Outcome.OK ? "ja_certa" : "sem_confianca", decision, scale, off, 0, h.subSource(), h.url(), dur, 1, body);
+            } catch (Throwable ignored) {}
+        } catch (Throwable t) { fail("verificação a meio (v5)", t); }
     }
 
     private void finishMid(int tok, String k, Sub s, int d0, long pos, long dur, double scale, double off, AudioSyncCore.Check c1, AudioSyncCore.Check c2, long tookMs) {
