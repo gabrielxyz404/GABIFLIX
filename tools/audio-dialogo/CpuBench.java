@@ -48,7 +48,7 @@ public class CpuBench {
             for (int w = 1; w < Math.min(nWin, 9); w++) {
                 int n = 16000 * lenS;
                 short[] seg = Arrays.copyOfRange(x, w * n * ch, (w + 1) * n * ch);
-                File wav = File.createTempFile("cb", ".wav"), mono = File.createTempFile("cb", ".mono.wav");
+                File wav = File.createTempFile("cpub", ".wav"), mono = File.createTempFile("cpub", ".mono.wav");
                 ParityDump.writeWav(wav, seg, ch, f.mask);
                 short[] ml = new short[n], mr = new short[n], mm = new short[n];
                 for (int i = 0; i < n; i++) { ml[i] = seg[i * ch + li]; mr[i] = seg[i * ch + ri]; mm[i] = DialogReduce.clip(0.5 * (ml[i] + mr[i])); }

@@ -83,13 +83,30 @@ public final class DialogReduce {
 
     private static boolean maskOk(int channels, int mask) { return mask != 0 && Integer.bitCount(mask) == channels; }
 
-    /** posição (no quadro intercalado) de um canal da máscara WAVE (bit 0 = FL, 1 = FR, 2 = FC...), ou -1; sem máscara válida vale a ordem WAVE padrão (L R C ...) */
+    /**
+     * posição (no quadro intercalado) de um canal da máscara WAVE (bit 0 = FL, 1 = FR, 2 = FC, 3 = LFE, 4/5 = BL/BR, 9/10 = SL/SR), ou -1.
+     * Com máscara coerente (nº de bits = nº de canais, como a dos WAV do ffmpeg) vale a ordem WAVE da máscara. O libVLC 3 (medido na CI com AC3, E-AC3 e AAC, 5.0 e 5.1)
+     * escreve uma máscara INCOERENTE (0x33, 4 bits para 6 canais) e deixa os canais na ordem interna dele: L R RL RR C LFE (C = índice 4, não 2); por isso, sem máscara
+     * coerente, vale a ordem do libVLC. 7 e 8 canais sem máscara coerente: ordem não confirmada, nenhum índice (a redução faz a média de todos os canais).
+     */
     static int indexOf(int channels, int mask, int bit) {
         if (!maskOk(channels, mask)) {
-            if (bit == 0) return channels >= 2 ? 0 : -1;
-            if (bit == 1) return channels >= 2 ? 1 : -1;
-            if (bit == 2) return channels == 3 || channels >= 5 ? 2 : -1;   // 4 canais = quad (L R RL RR): sem central
-            return -1;
+            if (channels == 2) return bit == 0 ? 0 : bit == 1 ? 1 : -1;
+            switch (channels) {
+                case 3: return bit == 0 ? 0 : bit == 1 ? 1 : bit == 2 ? 2 : -1;
+                case 4: return bit == 0 ? 0 : bit == 1 ? 1 : bit == 4 || bit == 9 ? 2 : bit == 5 || bit == 10 ? 3 : -1;
+                case 5: case 6:
+                    switch (bit) {
+                        case 0: return 0;
+                        case 1: return 1;
+                        case 4: case 9: return 2;
+                        case 5: case 10: return 3;
+                        case 2: return 4;
+                        case 3: return channels == 6 ? 5 : -1;
+                        default: return -1;
+                    }
+                default: return -1;
+            }
         }
         if ((mask & (1 << bit)) == 0) return -1;
         return Integer.bitCount(mask & ((1 << bit) - 1));

@@ -66,6 +66,11 @@ for (i, t) in tr.enumerated() {
     let d = DubTrack.crossCheck(Double(i) * 0.3, i % 3) ? 1 : 0
     print("dub \(i) \(a)\(b)\(c)\(d)")
 }
+for ch in 2...8 {
+    var sb = ""
+    for bit in [0, 1, 2, 3, 4, 5, 9, 10] { sb += "\(DialogReduce.indexOf(ch, 0x33, bit) + 2)\(DialogReduce.indexOf(ch, 0x3F, bit) + 2)" }
+    print("idx \(ch) \(sb)")
+}
 var xs = x6
 for i in 0..<(xs.count / 6) { xs[i * 6 + 2] = 0 }
 dump("c51mudo", DialogReduce.reduce(xs, 6, 0x3F, P))

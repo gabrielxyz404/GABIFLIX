@@ -64,12 +64,25 @@ enum DialogReduce {
 
     private static func maskOk(_ channels: Int, _ mask: Int) -> Bool { return mask != 0 && mask.nonzeroBitCount == channels }
 
+    /** ver DialogReduce.indexOf (Java): máscara coerente = ordem WAVE; sem ela, a ordem do libVLC 3 (L R RL RR C LFE); 7 e 8 canais sem máscara coerente: nenhum índice */
     static func indexOf(_ channels: Int, _ mask: Int, _ bit: Int) -> Int {
         if !maskOk(channels, mask) {
-            if bit == 0 { return channels >= 2 ? 0 : -1 }
-            if bit == 1 { return channels >= 2 ? 1 : -1 }
-            if bit == 2 { return channels == 3 || channels >= 5 ? 2 : -1 }
-            return -1
+            if channels == 2 { return bit == 0 ? 0 : bit == 1 ? 1 : -1 }
+            switch channels {
+            case 3: return bit == 0 ? 0 : bit == 1 ? 1 : bit == 2 ? 2 : -1
+            case 4: return bit == 0 ? 0 : bit == 1 ? 1 : (bit == 4 || bit == 9) ? 2 : (bit == 5 || bit == 10) ? 3 : -1
+            case 5, 6:
+                switch bit {
+                case 0: return 0
+                case 1: return 1
+                case 4, 9: return 2
+                case 5, 10: return 3
+                case 2: return 4
+                case 3: return channels == 6 ? 5 : -1
+                default: return -1
+                }
+            default: return -1
+            }
         }
         if (mask & (1 << bit)) == 0 { return -1 }
         return (mask & ((1 << bit) - 1)).nonzeroBitCount
