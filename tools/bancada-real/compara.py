@@ -45,7 +45,9 @@ def stats(S, key):
     fin_nt = [1 for f, m in teto if m.get("certaN1", -1) == 1]
     wrong_n = [f["id"] for f, m in alt if m.get("certaN1", -1) == 0]
     ok_fora_n = [f["id"] for f, m in M if m["kind"] == "OK" and m.get("certaN1", -1) == 0]
-    return dict(n_known=len(alt_n), n_ok=len(apl_n_ok), n_est=len(est_n), n_fin=len(fin_n), n_fint=len(fin_nt), n_wrong=wrong_n, n_okfora=ok_fora_n, n=len(S), apply=len(alt), apply_known=len(alt_known), apply_ok=len(apl_ok), cat=len(cat), est=len(est), teto=len(teto), final=len(final), final_t=len(final_t),
+    prim_n = [1 for f, m in M if m.get("certaN0", -1) == 1]
+    prim_o = [1 for f, m in M if m.get("certa0", -1) == 1]
+    return dict(prim_n=len(prim_n), prim_o=len(prim_o), n_known=len(alt_n), n_ok=len(apl_n_ok), n_est=len(est_n), n_fin=len(fin_n), n_fint=len(fin_nt), n_wrong=wrong_n, n_okfora=ok_fora_n, n=len(S), apply=len(alt), apply_known=len(alt_known), apply_ok=len(apl_ok), cat=len(cat), est=len(est), teto=len(teto), final=len(final), final_t=len(final_t),
                 rec=len(rec), rec_boa=len(rec_boa), wrong=[f["id"] for f in wrong_apply], okfora=[f["id"] for f in ok_fora], ids_cat=[f["id"] for f in cat],
                 jan=sorted(jan), mb=sorted(mb), cpu=sorted(cpu))
 
@@ -67,6 +69,7 @@ for nome in ("desenvolvimento", "teste"):
     w("| APLICAR (alterou a legenda) | %d | %d |" % (a["apply"], b["apply"]))
     w("| precisao de APLICAR (alterados que ficaram certos, com verdade) | %s | %s |" % (pct(a["apply_ok"], a["apply_known"]), pct(b["apply_ok"], b["apply_known"])))
     w("| catastroficos (alterado, erro mediano > 1 s) | %d | %d |" % (a["cat"], b["cat"]))
+    w("| **certa no 1.o fotograma (antes de qualquer audio), criterio antigo / perceptual** | %d/%d / %d/%d | %d/%d / %d/%d |" % (a["prim_o"], a["n"], a["prim_n"], a["n"], b["prim_o"], b["n"], b["prim_n"], b["n"]))
     w("| ESTRAGOU (certa -> errada) | %d | %d |" % (a["est"], b["est"]))
     w("| certa no fim, sobre todos | %s | %s |" % (pct(a["final"], a["n"]), pct(b["final"], b["n"])))
     w("| certa no fim, so filmes com legenda boa no pool (teto %d) | %s | %s |" % (a["teto"], pct(a["final_t"], a["teto"]), pct(b["final_t"], b["teto"])))

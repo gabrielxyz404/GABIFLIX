@@ -93,3 +93,17 @@ for f in films:
     if m.get("alt") and m["kind"] == "FIX" or (m.get("v5_membros") or "").strip():
         print("  %-34s v5=%s->%s troca=%s certa1=%s certaN1=%s" % (f["id"][:34], m["v5_estado"], m["kind"], m.get("alt"), m.get("certa1"), m.get("certaN1")))
         print("      membros: %s" % (m.get("v5_membros") or "-"))
+
+print()
+print("== (h) SO DIAGNOSTICO (oraculo, dev): recusas do v5 com legenda boa e o que daria aplicar a melhor hipotese a cada PT do grupo (fracao das falas em [-900,+500] e p50 do erro com sinal)")
+rec = 0; recup = 0
+for f in films:
+    m = f["motor_v5"]
+    if m["kind"] != "REFUSED" or f["pt_boas"] <= 0 or m.get("certaN1") == 1:
+        continue
+    h = m.get("v5_hip")
+    rec += 1
+    ok = h and h[0] is not None and h[0] >= 0.8 and h[1] is not None and -600 <= h[1] <= 300
+    recup += 1 if ok else 0
+    print("  %-34s v5=%-16s melhor=%s | hip: melhor membro frac=%s p50=%s n=%s idx=%s | ativa frac=%s p50=%s %s" % (f["id"][:34], m["v5_estado"], (m.get("v5_melhor") or "")[:60], "%.2f" % h[0] if h and h[0] is not None else "-", f0(h[1]) if h else "-", f0(h[2]) if h else "-", f0(h[3]) if h else "-", "%.2f" % h[4] if h and h[4] is not None else "-", f0(h[5]) if h else "-", "RECUPERAVEL" if ok else ""))
+print("  -> %d recusas com legenda boa; recuperaveis (a melhor hipotese global dava 'certa' perceptual para algum PT do grupo): %d" % (rec, recup))
