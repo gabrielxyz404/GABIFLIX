@@ -21,7 +21,7 @@ public final class DialogReduce {
         public double centerLR = 0.0;
         /** o C com energia menor que isto (dB) em relação a (L+R)/2 conta como mudo: usa a extração de centro de L/R */
         public double silentCenterDb = -20.0;
-        public int stereoMode = STEREO_BANDS;
+        public int stereoMode = STEREO_MID;   // a extração de centro estéreo (GATE, BANDS, MS) foi medida e não ganhou: por omissão fica a média (L+R)/2 = o mono de hoje
         /** memória no tempo das estatísticas por banda (por salto de 16 ms): 0..1 */
         public double timeAlpha = 0.7;
         /** vizinhos de cada lado, em frequência, somados às estatísticas por banda */

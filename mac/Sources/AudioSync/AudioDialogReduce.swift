@@ -7,7 +7,7 @@ import Foundation
 struct DialogParams {
     var centerLR = 0.0
     var silentCenterDb = -20.0
-    var stereoMode = 2
+    var stereoMode = 0   // extração de centro estéreo medida e dispensada: por omissão a média (L+R)/2 = o mono de hoje
     var timeAlpha = 0.7
     var freqSpan = 2
     var power = 2.0

@@ -172,7 +172,7 @@ public class DialogoBench {
         }
         Sig[] sigs = new Sig[]{new Sig("mono", mono), new Sig("dialogo", dial)};
         if (ch >= 3 && left != null) {   // 5.1: também o centro "fantasma" de L/R (o que se faria se o C estivesse mudo)
-            DialogReduce.Params q = new DialogReduce.Params();
+            DialogReduce.Params q = new DialogReduce.Params(); q.stereoMode = DialogReduce.STEREO_BANDS;
             short[] ph = DialogReduce.stereo(left, right, n, q);
             sigs = new Sig[]{sigs[0], sigs[1], new Sig("fantasmaLR", ph)};
         }
