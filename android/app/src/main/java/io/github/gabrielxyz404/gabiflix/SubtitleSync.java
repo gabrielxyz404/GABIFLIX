@@ -119,6 +119,8 @@ final class SubtitleSync {
     static final class SearchResult {
         final ArrayList<Found> pt = new ArrayList<>();
         final ArrayList<Found> refs = new ArrayList<>();
+        /** referências SÓ para o consenso por tempos do v5 (até 3 no total com as de refs; inglês primeiro, a release mais parecida primeiro): NÃO casam com o hash e nunca servem de verdade de tempo (alinhar PT) nem aparecem; quem decide é o áudio */
+        final ArrayList<Found> consRefs = new ArrayList<>();
         boolean sawMatchField = false; // o addon mandou o campo "m" em algum item?
         boolean refsAssumed = false;   // sem campo "m": referências são só um palpite (as primeiras de outro idioma)
         int total = 0;
@@ -382,6 +384,19 @@ final class SubtitleSync {
                     boolean eng = f.lang.equals("eng") || f.lang.equals("en");
                     if (f.hashMatch && (pass == 0) == eng) res.refs.add(f);
                 }
+            }
+            // para o consenso do v5: o ficheiro pode não ter hash no addon (m="i": só o id do título; é o normal em filmes com várias releases), mas as legendas de outro idioma do mesmo título
+            // dão ao consenso os tempos para ligar as PT entre si; a verdade de tempo continua a ser o áudio
+            ArrayList<Found> pool = new ArrayList<>(others);
+            final String vn = videoName;
+            java.util.Collections.sort(pool, (a, b) -> {
+                boolean ea = a.lang.equals("eng") || a.lang.equals("en"), eb = b.lang.equals("eng") || b.lang.equals("en");
+                if (ea != eb) return ea ? -1 : 1;
+                return Double.compare(SubtitleAlign.nameSimilarity(vn, b.rel), SubtitleAlign.nameSimilarity(vn, a.rel));
+            });
+            for (Found f : pool) {
+                if (res.refs.size() + res.consRefs.size() >= 3) break;
+                if (!res.refs.contains(f)) res.consRefs.add(f);
             }
             if (res.refs.isEmpty() && !res.sawMatchField) {
                 // sem o campo "m" não dá para saber quem casa com o hash: usa as primeiras (inglês antes) e o alinhamento confere

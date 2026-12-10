@@ -8,7 +8,7 @@ name: Teste do texto das legendas
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'sweep-**']
+    branches: [main, 'sweep-**', 'rocky-ref-fix-run-*']
     paths:
       - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/SubtitleOverlay.java
       - android/app/src/main/java/io/github/gabrielxyz404/gabiflix/SubtitleText.java
