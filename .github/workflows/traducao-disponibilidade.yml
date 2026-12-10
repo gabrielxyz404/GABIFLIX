@@ -1,0 +1,28 @@
+name: Tradução de legendas, disponibilidade de EN (só contagens)
+
+# Pergunta ao addon público do OpenSubtitles (sem chave) quantos títulos de uma amostra não têm PT e quantos desses têm EN. Só contagens.
+on:
+  push:
+    branches: ['legendas-traducao-run-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  contar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contar
+        run: |
+          mkdir -p out
+          python3 tools/legendas-traducao/disponibilidade_en.py out/disponibilidade.json
+      - name: Publicar
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm contagens
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-disponibilidade
