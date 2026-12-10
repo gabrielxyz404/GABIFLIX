@@ -33,7 +33,7 @@ jobs:
           ls *.md *.js 2>/dev/null || true; cat README.md 2>/dev/null | head -120 > ../../out/readme.txt || true
       - name: Modelo en-pt da Mozilla
         run: python3 tools/legendas-traducao/modelo_mozilla.py modelo | tee out/modelo.txt
-      - name: Medir (wasm-bench.mjs: primeiros 5 min, 100 falas e fixture toda, 1 worker)
+      - name: Medir com wasm-bench.mjs (primeiros 5 min, 100 falas e fixture toda)
         continue-on-error: true
         run: |
           cp tools/legendas-traducao/wasm-bench.mjs pkg/package/
