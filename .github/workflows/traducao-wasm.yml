@@ -33,20 +33,28 @@ jobs:
           ls *.md *.js 2>/dev/null || true; cat README.md 2>/dev/null | head -120 > ../../out/readme.txt || true
       - name: Modelo en-pt da Mozilla
         run: python3 tools/legendas-traducao/modelo_mozilla.py modelo | tee out/modelo.txt
-      - name: Medir (tentativa com o código em tools/legendas-traducao/wasm-bench.mjs, se existir)
+      - name: Medir (wasm-bench.mjs: primeiros 5 min, 100 falas e fixture toda, 1 worker)
         continue-on-error: true
         run: |
-          if [ -f tools/legendas-traducao/wasm-bench.mjs ]; then
-            cp tools/legendas-traducao/wasm-bench.mjs pkg/package/ && cd pkg/package
-            python3 - <<'PY'
+          cp tools/legendas-traducao/wasm-bench.mjs pkg/package/
+          python3 - <<'PY'
           import re
-          t=open("../../tools/legendas-traducao/fixtures/alice-pd.en.srt",encoding="utf-8").read().replace("\r","")
-          xs=[" ".join(l.strip() for l in b.split("\n")[2:] if l.strip()) for b in re.split(r"\n\s*\n",t.strip()) if "-->" in b]
-          open("../../out/entrada100.txt","w",encoding="utf-8").write("\n".join(xs[:100])+"\n")
+          t=open("tools/legendas-traducao/fixtures/alice-pd.en.srt",encoding="utf-8").read().replace("\r","")
+          def ms(s):
+              h,m,r=s.strip().split(":"); sec,ms_=r.replace(".",",").split(","); return ((int(h)*60+int(m))*60+int(sec))*1000+int(ms_)
+          cues=[]
+          for b in re.split(r"\n\s*\n",t.strip()):
+              ls=b.split("\n"); i=next((k for k,l in enumerate(ls) if "-->" in l),None)
+              if i is None: continue
+              cues.append((ms(ls[i].split("-->")[0])," ".join(l.strip() for l in ls[i+1:] if l.strip())))
+          open("out/entrada5min.txt","w",encoding="utf-8").write("\n".join(x for s0,x in cues if s0<300000)+"\n")
+          open("out/entrada100.txt","w",encoding="utf-8").write("\n".join(x for _,x in cues[:100])+"\n")
+          open("out/entrada_total.txt","w",encoding="utf-8").write("\n".join(x for _,x in cues)+"\n")
+          print(len(cues),"falas")
           PY
-            /usr/bin/time -v -o ../../out/tempo-wasm.txt node --max-old-space-size=512 wasm-bench.mjs ../../modelo ../../out/entrada100.txt ../../out/saida-wasm.txt 2>&1 | tee ../../out/wasm.log | tail -30
-            grep -E "Elapsed|Maximum resident" ../../out/tempo-wasm.txt
-          else echo "sem wasm-bench.mjs: só inspeção"; fi
+          cd pkg/package
+          /usr/bin/time -v -o ../../out/tempo-wasm.txt node wasm-bench.mjs ../../modelo ../../out 2>&1 | tee ../../out/wasm.log | tail -40
+          grep -E "Elapsed|Maximum resident" ../../out/tempo-wasm.txt
       - name: Publicar os resultados
         if: always()
         run: |
