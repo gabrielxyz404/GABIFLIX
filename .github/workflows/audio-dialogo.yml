@@ -1,0 +1,182 @@
+name: Audio diálogo (mono x canal de diálogo)
+
+# Prova offline do modo "diálogo" da captura de áudio (ver tools/audio-dialogo): material sintético (voz no canal central, música e efeitos em L/R/surround),
+# o mesmo material pela cadeia real do app (AC3 -> libVLC, com e sem channels=1), os filmes abertos da Blender (Tears of Steel e Sintel, 5.1 + legendas),
+# a ordem dos canais do WAV do libVLC (AC3, E-AC3, AAC, DTS, FLAC), o CPU em ARM e x86 (p50/p90), e a paridade Java x Swift.
+# Sem chaves, sem addons, sem publicar nada.
+on:
+  push:
+    branches: ['audio-dialogo-run-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java-dump:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Compilar e gerar a saída de referência (Java)
+        run: |
+          mkdir -p cls res
+          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ParityDump.java tools/audio-dialogo/CpuBench.java tools/audio-dialogo/ProbeOrder.java
+          java -cp cls io.github.gabrielxyz404.gabiflix.audiosync.ParityDump /tmp/pd6.wav > res/java_dump.txt
+          wc -l res/java_dump.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: java-dump, path: res/java_dump.txt }
+
+  swift-paridade:
+    needs: java-dump
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: java-dump, path: res }
+      - name: Compilar o Swift (só o modo diálogo) e comparar com o Java
+        run: |
+          set -o pipefail
+          swiftc -O -target "$(uname -m)-apple-macos11.0" mac/Sources/AudioSync/AudioFft.swift mac/Sources/AudioSync/AudioDialogReduce.swift mac/Sources/AudioSync/AudioDialogClean.swift tools/audio-dialogo/swift/main.swift -o /tmp/dialogo-swift 2>&1 | tee res/compila.txt
+          /tmp/dialogo-swift /tmp/pd6s.wav > res/swift_dump.txt
+          python3 tools/audio-dialogo/compara.py res/java_dump.txt res/swift_dump.txt | tee res/paridade.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: swift-paridade, path: res }
+
+  ordem-canais-vlc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Instalar ffmpeg e libVLC
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg vlc-bin vlc-plugin-base
+      - name: Compilar
+        run: |
+          mkdir -p cls
+          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ProbeOrder.java
+      - name: Um tom por canal, pela cadeia sout do app, sem channels=
+        run: |
+          set -o pipefail
+          mkdir -p res
+          tools/audio-dialogo/probe_vlc.sh "$PWD/probe" "$PWD/cls" 2>&1 | tee res/ordem.txt || echo "ORDEM COM FALHAS" | tee -a res/ordem.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ordem-canais, path: res }
+
+  sintetico:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Instalar ffmpeg, espeak-ng, libVLC e Python
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng vlc-bin vlc-plugin-base python3-numpy python3-scipy
+      - name: Compilar
+        run: |
+          mkdir -p cls
+          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ProbeOrder.java
+      - name: Gerar o material (voz espeak-ng no C; música, efeitos e burburinho fora do C)
+        run: |
+          mkdir -p syn
+          for s in 1 2 3; do python3 tools/audio-dialogo/gen_sintetico.py --out syn --seed $s --minutes 6 --tts espeak --snr -6 -10 -15; done
+          ls -la syn | head -30
+      - name: Medir mono x diálogo (WAV direto, mono emulado)
+        run: |
+          CP=$PWD/cls; W=$PWD/android/app/src/main/assets/silero_v5_16k.bin; O=$PWD/res/direto
+          for s in 1 2 3; do for snr in -6 -10 -15; do for k in 51 st; do
+            echo "bash tools/audio-dialogo/run_bench.sh $CP $W $O s${s}_m${snr#-}_$k syn/s${s}_snr${snr}_$k.wav syn/s$s.srt"
+          done; done; done | xargs -P 3 -I{} bash -c "{}"
+          cat $O/falhas.txt 2>/dev/null || true
+      - name: Medir pela cadeia real (AC3 -> libVLC), mono do libVLC contra diálogo
+        run: |
+          CP=$PWD/cls; W=$PWD/android/app/src/main/assets/silero_v5_16k.bin; O=$PWD/res/vlc
+          mkdir -p vlc
+          vw() { cvlc -I dummy --no-video --no-spu --no-lua --no-osd --play-and-exit "$1" --sout "#transcode{acodec=s16l,${3}samplerate=16000}:std{access=file,mux=wav,dst=$PWD/$2}" vlc://quit > /dev/null 2>&1; }
+          for s in 1 2; do for snr in -6 -10 -15; do
+            b=syn/s${s}_snr${snr}
+            ffmpeg -v error -y -i ${b}_51.wav -ar 48000 -c:a ac3 -b:a 640k vlc/s${s}_${snr}_51.ac3
+            ffmpeg -v error -y -i ${b}_st.wav -ar 48000 -c:a ac3 -b:a 192k vlc/s${s}_${snr}_st.ac3
+            for k in 51 st; do
+              vw vlc/s${s}_${snr}_$k.ac3 vlc/s${s}_${snr}_${k}_multi.wav ""
+              vw vlc/s${s}_${snr}_$k.ac3 vlc/s${s}_${snr}_${k}_mono.wav "channels=1,"
+              echo "bash tools/audio-dialogo/run_bench.sh $CP $W $O s${s}_vlc${snr#-}_$k vlc/s${s}_${snr}_${k}_multi.wav syn/s$s.srt mono=$PWD/vlc/s${s}_${snr}_${k}_mono.wav"
+            done
+          done; done | xargs -P 3 -I{} bash -c "{}"
+          cat $O/falhas.txt 2>/dev/null || true
+      - name: Custo do libVLC (CPU e bytes lidos), mono contra layout nativo
+        run: |
+          mkdir -p res
+          f=vlc/s1_-10_51.ac3
+          for i in 1 2 3; do python3 tools/audio-dialogo/vlcrun.py $f /tmp/m.wav mono 0 120; python3 tools/audio-dialogo/vlcrun.py $f /tmp/n.wav nativo 0 120; done | tee res/vlc_custo.txt
+      - name: Resumo
+        run: |
+          python3 tools/audio-dialogo/resumo.py res/direto/*.txt > res/resumo_direto.md
+          python3 tools/audio-dialogo/resumo.py res/vlc/*.txt > res/resumo_vlc.md
+          cat res/resumo_direto.md res/resumo_vlc.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sintetico, path: res }
+
+  reais-blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Instalar ffmpeg, libVLC e Python
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg vlc-bin vlc-plugin-base python3
+      - name: Compilar
+        run: |
+          mkdir -p cls
+          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ProbeOrder.java
+      - name: Baixar (espelhos oficiais da Blender)
+        run: |
+          mkdir -p res
+          bash tools/audio-dialogo/blender.sh "$PWD/blender" 2>&1 | tee res/blender.txt
+          cp blender/candidatos.txt res/ 2>/dev/null || true
+      - name: Medir
+        run: |
+          bash tools/audio-dialogo/run_real.sh "$PWD/blender" "$PWD/res/real" "$PWD/cls" "$PWD/android/app/src/main/assets/silero_v5_16k.bin" 2>&1 | tee res/real_log.txt
+          cat res/real/falhas.txt 2>/dev/null || true
+          python3 tools/audio-dialogo/resumo.py --por tudo res/real/*_51.txt > res/resumo_real_51.md || true
+          python3 tools/audio-dialogo/resumo.py res/real/*.txt > res/resumo_real.md || true
+          cat res/resumo_real.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reais, path: res }
+
+  cpu:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Instalar ffmpeg, espeak-ng e Python
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng python3-numpy python3-scipy
+      - name: Compilar e gerar material
+        run: |
+          mkdir -p cls syn res
+          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ParityDump.java tools/audio-dialogo/CpuBench.java
+          python3 tools/audio-dialogo/gen_sintetico.py --out syn --seed 1 --minutes 6 --tts espeak --snr -10
+          uname -m | tee res/arch.txt; nproc | tee -a res/arch.txt; (lscpu | head -20) | tee -a res/arch.txt
+      - name: CPU por peça, janelas de 20 s e de 90 s (p50/p90)
+        run: |
+          for k in 51 st; do
+            java -Xmx2g -cp cls io.github.gabrielxyz404.gabiflix.audiosync.CpuBench syn/s1_snr-10_$k.wav syn/s1.srt android/app/src/main/assets/silero_v5_16k.bin res/cpu_${{ matrix.os }}.txt 5
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cpu-${{ matrix.os }}, path: res }

@@ -78,7 +78,7 @@ public final class AudioCapService extends Service {
                 int cfg = b.getInt("cfg", 0);
                 String hook = b.getString("hook");   // só nos testes: "capture" (cai com a configuração 0) ou "capture-all" (cai com todas)
                 boolean crashTest = "capture-all".equals(hook) || ("capture".equals(hook) && cfg == 0);
-                AudioCapEngine.Out o = engine.capture(b.getString("url"), b.getLong("start"), b.getLong("dur"), new File(b.getString("out")), b.getLong("timeout"), b.getInt("track", -1), cfg, crashTest);
+                AudioCapEngine.Out o = engine.capture(b.getString("url"), b.getLong("start"), b.getLong("dur"), new File(b.getString("out")), b.getLong("timeout"), b.getInt("track", -1), cfg, crashTest, b.getBoolean("dlg", false));
                 r.putBoolean("ok", o.ok);
                 r.putString("end", o.end);
                 r.putDouble("wallS", o.wallS);

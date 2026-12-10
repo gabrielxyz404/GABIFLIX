@@ -39,6 +39,8 @@ final class AudioCapEngine {
     private static int users;
     /** quantas configurações de captura existem: 0 = padrão; 1 = alternativa só com código de software (sem MediaCodec, 1 thread, reamostrador simples) */
     static final int NCFG = 2;
+    /** a redução do modo diálogo falhou neste processo: volta ao mono do libVLC */
+    private static volatile boolean dlgBroken;
     private volatile CountDownLatch curLatch;
     private volatile boolean cancelled;
 
@@ -122,7 +124,12 @@ final class AudioCapEngine {
      * @param cfg          configuração de captura (0 = padrão, 1 = alternativa de software)
      * @param crashTest    só nos testes: derruba este processo (SIGSEGV) 2 s depois de começar a tocar, para provar a recuperação
      */
-    Out capture(String url, long startMs, long durMs, File out, long timeoutMs, int audioTrackId, int cfg, boolean crashTest) {
+    Out capture(String url, long startMs, long durMs, File out, long timeoutMs, int audioTrackId, int cfg, boolean crashTest, boolean dialogo) {
+        // modo diálogo: sem channels= o libVLC mantém o layout nativo da faixa e a redução (DialogReduce) corre depois da captura, neste mesmo processo e thread.
+        // Se ela falhar uma vez, este processo volta ao mono do libVLC até fechar.
+        final boolean dlg = dialogo && !dlgBroken;
+        // o cabeçalho de um WAV multicanal (EXTENSIBLE) tem 68 bytes, não 44: "já veio áudio" só vale acima disto
+        final long hdr = dlg ? 128 : 44;
         Out r = new Out();
         if (out.exists()) out.delete();
         if (cancelled) { r.end = "cancelado"; return r; }
@@ -137,7 +144,7 @@ final class AudioCapEngine {
         if (audioTrackId >= 0) media.addOption(":audio-track-id=" + audioTrackId);
         media.addOption(":start-time=" + (startMs / 1000.0));
         media.addOption(":stop-time=" + ((startMs + durMs) / 1000.0));
-        media.addOption(":sout=#transcode{acodec=s16l,channels=1,samplerate=16000}:std{access=file,mux=wav,dst=" + out.getAbsolutePath() + "}");
+        media.addOption(":sout=#transcode{acodec=s16l," + (dlg ? "" : "channels=1,") + "samplerate=16000}:std{access=file,mux=wav,dst=" + out.getAbsolutePath() + "}");
         MediaPlayer mp = new MediaPlayer(v);
         final CountDownLatch done = new CountDownLatch(1);
         curLatch = done;
@@ -170,8 +177,8 @@ final class AudioCapEngine {
                 if (len > lastLen) { lastLen = len; lastGrow = now; }
                 if (!tracked && now - t0 > 3_000_000_000L) { tracked = true; r.track = trackInfo(mp, audioTrackId); }
                 // antes do primeiro dado: a busca no arquivo remoto pode demorar (60 s); depois, 30 s parado = rede ou servidor travou
-                long idleLimit = (lastLen > 44 ? 30_000L : 60_000L) * 1_000_000L;
-                if (now - lastGrow > idleLimit) { why[0] = lastLen > 44 ? "a leitura parou" : "sem dados do servidor"; break; }
+                long idleLimit = (lastLen > hdr ? 30_000L : 60_000L) * 1_000_000L;
+                if (now - lastGrow > idleLimit) { why[0] = lastLen > hdr ? "a leitura parou" : "sem dados do servidor"; break; }
                 if (now - t0 > timeoutMs * 1_000_000L) { why[0] = "tempo esgotado"; break; }
             }
             fin[0] = why[0];   // o Stopped que o stop() dispara a seguir não pode trocar o motivo
@@ -191,6 +198,17 @@ final class AudioCapEngine {
         CrashReporter.stage("captura cfg=" + cfg + " terminou (" + r.end + ")");
         // o arquivo só fecha direito depois do stop
         try { Thread.sleep(300); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+        if (dlg && out.exists() && !cancelled && out.length() > hdr) {
+            try {
+                int chs = io.github.gabrielxyz404.gabiflix.audiosync.DialogReduce.reduceFile(out, out, new io.github.gabrielxyz404.gabiflix.audiosync.DialogReduce.Params());
+                r.track += " | diálogo: " + chs + " canais";
+                if (chs == 0) { dlgBroken = true; r.end = "o WAV multicanal não pôde ser lido (modo diálogo desligado)"; out.delete(); }
+            } catch (Throwable t) {
+                dlgBroken = true;
+                r.end = "a redução do diálogo falhou (modo diálogo desligado): " + t;
+                out.delete();
+            }
+        }
         if (out.exists()) {
             r.pcmS = Math.max(0, out.length() - 44) / 32000.0;
             r.ok = r.pcmS > 0 && !cancelled;

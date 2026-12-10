@@ -339,6 +339,7 @@ final class AudioCap {
             b.putLong("timeout", timeoutMs);
             b.putInt("track", audioTrackId);
             b.putInt("cfg", cfg);
+            b.putBoolean("dlg", AudioDialogo.enabled(ctx));   // modo diálogo (desligado por omissão): captura multicanal reduzida no serviço
             if (testHook != null) b.putString("hook", testHook);
             if (!send(AudioCapService.MSG_CAPTURE, b, reply)) { pending.remove(id); r.end = "o serviço de captura não respondeu (sem ligação)"; return r; }
             long limit = System.nanoTime() + (timeoutMs + 90_000L) * 1_000_000L;

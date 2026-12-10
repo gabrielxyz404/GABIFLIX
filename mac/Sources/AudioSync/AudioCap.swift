@@ -63,9 +63,16 @@ final class AudioCap {
         try? FileManager.default.removeItem(at: out)
         if isCancelled { r.end = "cancelado"; return r }
         let startS = Double(startMs) / 1000.0, durS = Double(durMs) / 1000.0
+        // modo diálogo (AudioDialogFlag, desligado por omissão): sem channels= o libVLC mantém o layout nativo da faixa e a redução (DialogReduce) corre depois da captura;
+        // se ela falhar uma vez, este processo volta ao mono do libVLC.
+        let dlg = AudioDialogFlag.enabled && !AudioDialogFlag.broken
         let opts: [String] = [":no-video", ":no-spu", ":network-caching=600", ":http-reconnect",
                               ":start-time=\(String(format: "%.3f", startS))", ":stop-time=\(String(format: "%.3f", startS + durS))",
-                              ":sout=#transcode{acodec=s16l,channels=1,samplerate=16000}:std{access=file,mux=wav,dst=\(out.path)}"]
+                              ":sout=#transcode{acodec=s16l,\(dlg ? "" : "channels=1,")samplerate=16000}:std{access=file,mux=wav,dst=\(out.path)}"]
+        /** bytes por segundo no ficheiro: 32000 em mono; com o diálogo, 32000 x canais (lido do cabeçalho quando já existe) */
+        var bytesPerS = 32000.0
+        var chansKnown = !dlg
+        let hdrLen = dlg ? 128 : 44
         var pl: VLCMediaPlayer! = nil
         onMain {
             let p = self.instance()
@@ -77,7 +84,7 @@ final class AudioCap {
         }
         let t0 = Date()
         var why = "tempo esgotado"
-        let need = Int(durS * 32000 * 0.985)
+        var need = Int(durS * 32000 * 0.985)
         var deadline = t0.addingTimeInterval(timeoutS)
         var lastGrow = t0, lastSz = 0
         var pausedNow = false
@@ -100,12 +107,18 @@ final class AudioCap {
             }
             if pausedNow { Thread.sleep(forTimeInterval: 0.05); continue }
             if let at = try? FileManager.default.attributesOfItem(atPath: out.path), let sz = at[.size] as? Int {
-                if sz >= need { why = "fim"; break }
+                if !chansKnown && sz > hdrLen, let fh = try? FileHandle(forReadingFrom: out) {
+                    let head = [UInt8](fh.readData(ofLength: 128))
+                    try? fh.close()
+                    let fm = DialogReduce.parse(head, head.count, sz)
+                    if fm.channels > 0 { chansKnown = true; bytesPerS = 32000.0 * Double(fm.channels); need = Int(durS * bytesPerS * 0.985) }
+                }
+                if chansKnown && sz >= need { why = "fim"; break }
                 if sz > lastSz { lastSz = sz; lastGrow = Date() }
             }
             // antes do primeiro dado a busca no arquivo remoto pode demorar (60 s); depois, 30 s parado = rede ou servidor travou
-            if lastSz > 44 && r.firstDataS < 0 { r.firstDataS = Date().timeIntervalSince(t0) }
-            if Date().timeIntervalSince(lastGrow) > (lastSz > 44 ? stallS : firstDataS) { why = lastSz > 44 ? "a leitura parou" : "sem dados do servidor"; break }
+            if lastSz > hdrLen && r.firstDataS < 0 { r.firstDataS = Date().timeIntervalSince(t0) }
+            if Date().timeIntervalSince(lastGrow) > (lastSz > hdrLen ? stallS : firstDataS) { why = lastSz > hdrLen ? "a leitura parou" : "sem dados do servidor"; break }
             let st = pl.state
             if Date().timeIntervalSince(t0) > 1.5 {
                 if st == .error { why = "erro"; break }
@@ -127,6 +140,18 @@ final class AudioCap {
             waited += 0.15
             let sz = ((try? FileManager.default.attributesOfItem(atPath: out.path))?[.size] as? Int) ?? -1
             if sz == lastSize { stable += 1 } else { stable = 0; lastSize = sz }
+        }
+        if dlg, let at = try? FileManager.default.attributesOfItem(atPath: out.path), let sz = at[.size] as? Int, sz > hdrLen, why != "cancelado" {
+            let tmp = out.appendingPathExtension("mono")
+            let chs = (try? DialogReduce.reduceFile(out, tmp, DialogParams())) ?? 0
+            if chs > 1 || chs == 1 {
+                if chs > 1 { try? FileManager.default.removeItem(at: out); try? FileManager.default.moveItem(at: tmp, to: out) }
+            } else {
+                AudioDialogFlag.broken = true
+                try? FileManager.default.removeItem(at: out)
+                try? FileManager.default.removeItem(at: tmp)
+                r.end = "a redução do diálogo falhou (modo diálogo desligado)"
+            }
         }
         if let at = try? FileManager.default.attributesOfItem(atPath: out.path), let sz = at[.size] as? Int {
             r.pcmS = Double(max(0, sz - 44)) / 32000.0
