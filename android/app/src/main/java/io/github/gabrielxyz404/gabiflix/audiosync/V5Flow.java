@@ -334,7 +334,7 @@ public final class V5Flow {
                 if (memberDev(subs, G, m.i, c, n.i, n.v.best) <= AB.memberAgreeMs) agree++; else dis++;
             }
             double dMain = main.best == null ? 1e9 : mainDev(subs, G, m.i, c, main.best);
-            boolean agrees = acc.size() > 1 ? (agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs : dMain <= AB.memberAgreeMs;   // um só membro aceite: tem de concordar com a hipótese do pivô (sem exceção por cobertura fraca do pivô)
+            boolean agrees = acc.size() > 1 ? (agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs : dMain <= AB.memberAgreeMs;   // um só membro aceite: tem de concordar com a hipótese do pivô (sem exceção por cobertura fraca do pivô)
             lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f eRegiao=%s regioes=%d] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain, evid(c), m.v.regions));
             if (sel == null && strong && agrees) sel = m;
         }
