@@ -2642,7 +2642,6 @@ public class PlayerActivity extends Activity {
                 }
             } catch (InterruptedException ignored) {}
             ArrayList<long[]> refStarts = new ArrayList<>();
-            refTextsAll = new ArrayList<>(refTextBox);   // v5: os textos das referências (no máximo 3), para o consenso por tempos
             String refLang = "";
             for (int i = 0; i < refFut.size(); i++) {
                 try {
@@ -2650,6 +2649,7 @@ public class PlayerActivity extends Activity {
                     if (st != null && st.length >= 20) { refStarts.add(st); if (refLang.isEmpty()) refLang = refLangs.get(i); }
                 } catch (Exception ignored) {}
             }
+            refTextsAll = new ArrayList<>(refTextBox);   // v5: os textos das referências (no máximo 3), para o consenso por tempos (depois de as transferências acabarem)
             boolean embRef = false;
             if (embFut != null) {
                 try {

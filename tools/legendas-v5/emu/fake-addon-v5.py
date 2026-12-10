@@ -13,7 +13,7 @@ def sub(n, f, lang, m='i'):
 if cen == 'rocky': subs = [sub(1, 'rk1.srt', 'por'), sub(2, 'rk2.srt', 'pob'), sub(3, 'rk3.srt', 'pob')]
 elif cen == 'rockyref': subs = [sub(1, 'rk1.srt', 'por'), sub(2, 'ref_en.srt', 'eng')]
 elif cen == 'corte': subs = [sub(1, 'corte1.srt', 'por'), sub(2, 'corte2.srt', 'pob')]
-else: subs = [sub(1, 'film.srt', 'por'), sub(2, 'certa2.srt', 'pob')]
+else: subs = [sub(1, 'certa1.srt', 'por'), sub(2, 'certa2.srt', 'pob')]
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
