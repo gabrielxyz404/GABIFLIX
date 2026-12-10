@@ -90,3 +90,35 @@ jobs:
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm resultado
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-${{ matrix.runner }}
+
+  bergamot:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+        py: ['3.10', '3.11']
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.py }}
+      - name: Instalar o pacote bergamot (guarda o registo do pip)
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          python -m pip install --upgrade pip 2>&1 | tail -1
+          pip install bergamot 2>&1 | tee out/pip.log | tail -15
+      - name: Medir
+        run: |
+          python tools/legendas-traducao/bench.py --srt tools/legendas-traducao/fixtures/alice-pd.en.srt --out out/bergamot-pip --engines bergamot-pip || true
+          find out -name medidas.json | xargs -I{} sh -c 'echo ---- {}; cat {}'
+      - name: Publicar os resultados
+        if: always()
+        run: |
+          cd out || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultado
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-bergamot-${{ matrix.runner }}-${{ matrix.py }}

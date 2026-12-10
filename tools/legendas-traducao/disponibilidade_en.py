@@ -19,9 +19,11 @@ def consulta(tipo, vid):
             langs = [str(s.get("lang", "")).lower() for s in subs]
             return {"total": len(subs), "pt": sum(l in PT for l in langs), "en": sum(l in EN for l in langs), "outras": sum(l not in PT | EN for l in langs)}
         except Exception as e:
-            err = type(e).__name__
+            err = (type(e).__name__ + ": " + str(e))[:160]
             time.sleep(2 * (t + 1))
+    erros.append(err)
     return {"erro": err}
+erros = []
 res = {"filmes": [], "series": []}
 for tipo, f, chave, suf in (("movie", "data/cine-movie.json", "filmes", ""), ("series", "data/cine-series.json", "series", ":1:1")):
     for vid in ids(f, 20, 20261210):
@@ -35,5 +37,5 @@ def resumo(rs):
             "sem_pt": len(sem_pt), "sem_pt_com_en": sum(r["en"] > 0 for r in sem_pt), "sem_pt_sem_en": sum(r["en"] == 0 for r in sem_pt),
             "mediana_en_nos_sem_pt": sorted(r["en"] for r in sem_pt)[len(sem_pt) // 2] if sem_pt else None,
             "com_pt": sum(r["pt"] > 0 for r in ok)}
-out = {"filmes": resumo(res["filmes"]), "series_1x1": resumo(res["series"]), "nota": "sem hash do ficheiro: o addon devolve o conjunto por título; catálogo do repositório, amostra aleatória"}
+out = {"filmes": resumo(res["filmes"]), "series_1x1": resumo(res["series"]), "erros_distintos": sorted(set(erros))[:5], "nota": "sem hash do ficheiro: o addon devolve o conjunto por título; catálogo do repositório, amostra aleatória"}
 json.dump(out, open(sys.argv[1], "w"), indent=1); print(json.dumps(out, indent=1))
