@@ -684,7 +684,11 @@ func runV3(_ expectedPath: String) {
 }
 
 let a = CommandLine.arguments
-if a.count >= 3 && a[1] == "v3" {
+if a.count >= 4 && a[1] == "consensus" {
+    runConsensus(a[2], a[3])
+    print(failures == 0 ? "TUDO CERTO (consenso)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 3 && a[1] == "v3" {
     runV3(a[2])
     print(failures == 0 ? "TUDO CERTO (v3)" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
