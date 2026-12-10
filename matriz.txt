@@ -1,0 +1,88 @@
+INFO multi.mkv mkv 41 MB; faixas: #2 ac3 6ch eng ~448kbps | #3 aac 2ch eng ~128kbps | #4 aac 2ch por ~128kbps | #5 aac 1ch eng "Director Commentary" ~128kbps comentário; escolhida: #3 aac 2ch eng ~128kbps
+RESULT label=multi.mkv t0=8.0 dur=20 status=OK corr0=0.98512 corrMax=0.98512 lag=0 frac=-0.35 corrFrac=0.99995 refS=320000 gotS=320000 decS=332117 skip=9563 codec=aac ch=2 kbps=128 lang=eng cues=true segs=12 pkts=973 bytes=4093208 reqs=616 srvBytes=4093208 srvReqs=616 idxBytes=32784 idxReqs=2 payload=331583 wallMs=7342
+RESULT label=multi.mkv t0=26.0 dur=20 status=OK corr0=0.98605 corrMax=0.98605 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332117 skip=9477 codec=aac ch=2 kbps=128 lang=eng cues=true segs=12 pkts=973 bytes=4113358 reqs=619 srvBytes=4113358 srvReqs=619 idxBytes=0 idxReqs=0 payload=331399 wallMs=7716
+TOTAL label=multi.mkv bytes=8239350 reqs=1237 fails=0
+INFO c-aac.mkv mkv 34 MB; faixas: #2 aac 2ch und ~128kbps; escolhida: #2 aac 2ch und ~128kbps
+RESULT label=c-aac.mkv t0=8.0 dur=20 status=OK corr0=0.98514 corrMax=0.98514 lag=0 frac=-0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332117 skip=9563 codec=aac ch=2 kbps=128 lang=und cues=true segs=12 pkts=973 bytes=711016 reqs=570 srvBytes=711016 srvReqs=570 idxBytes=32784 idxReqs=2 payload=415015 wallMs=7130
+RESULT label=c-aac.mkv t0=26.0 dur=20 status=OK corr0=0.98602 corrMax=0.98602 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332117 skip=9477 codec=aac ch=2 kbps=128 lang=und cues=true segs=12 pkts=973 bytes=710541 reqs=568 srvBytes=710541 srvReqs=568 idxBytes=0 idxReqs=0 payload=414559 wallMs=6967
+TOTAL label=c-aac.mkv bytes=1454341 reqs=1140 fails=0
+INFO c-ac3.mkv mkv 36 MB; faixas: #2 ac3 2ch und ~192kbps; escolhida: #2 ac3 2ch und ~192kbps
+RESULT label=c-ac3.mkv t0=8.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=331776 skip=9216 codec=ac3 ch=2 kbps=192 lang=und cues=true segs=12 pkts=648 bytes=2095887 reqs=731 srvBytes=2095887 srvReqs=731 idxBytes=32784 idxReqs=2 payload=995328 wallMs=8632
+RESULT label=c-ac3.mkv t0=26.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332288 skip=9472 codec=ac3 ch=2 kbps=192 lang=und cues=true segs=12 pkts=649 bytes=2094247 reqs=729 srvBytes=2094247 srvReqs=729 idxBytes=0 idxReqs=0 payload=996864 wallMs=8376
+TOTAL label=c-ac3.mkv bytes=4222918 reqs=1462 fails=0
+INFO c-eac3.mkv mkv 34 MB; faixas: #2 eac3 2ch und ~192kbps; escolhida: #2 eac3 2ch und ~192kbps
+RESULT label=c-eac3.mkv t0=8.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=331776 skip=9216 codec=eac3 ch=2 kbps=192 lang=und cues=true segs=12 pkts=648 bytes=1243211 reqs=731 srvBytes=1243211 srvReqs=731 idxBytes=32784 idxReqs=2 payload=580608 wallMs=8652
+RESULT label=c-eac3.mkv t0=26.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332288 skip=9472 codec=eac3 ch=2 kbps=192 lang=und cues=true segs=12 pkts=649 bytes=1241873 reqs=729 srvBytes=1241873 srvReqs=729 idxBytes=0 idxReqs=0 payload=581504 wallMs=8372
+TOTAL label=c-eac3.mkv bytes=2517868 reqs=1462 fails=0
+INFO c-flac.mkv mkv 36 MB; faixas: #2 flac 2ch und ~1400kbps; escolhida: #2 flac 2ch und ~1400kbps
+RESULT label=c-flac.mkv t0=8.0 dur=20 status=OK corr0=-0.01480 corrMax=1.00000 lag=1024 frac=1024.00 corrFrac=1.00000 refS=318976 gotS=318976 decS=331776 skip=8192 codec=flac ch=2 kbps=1400 lang=und cues=true segs=12 pkts=216 bytes=3274458 reqs=572 srvBytes=3274458 srvReqs=572 idxBytes=32784 idxReqs=2 payload=891601 wallMs=6791
+RESULT label=c-flac.mkv t0=26.0 dur=20 status=OK corr0=-0.08484 corrMax=1.00000 lag=256 frac=256.00 corrFrac=1.00000 refS=319744 gotS=319744 decS=331776 skip=8960 codec=flac ch=2 kbps=1400 lang=und cues=true segs=12 pkts=216 bytes=3267001 reqs=569 srvBytes=3267001 srvReqs=569 idxBytes=0 idxReqs=0 payload=889434 wallMs=6574
+TOTAL label=c-flac.mkv bytes=6574243 reqs=1143 fails=0
+INFO c-opus.mkv mkv 33 MB; faixas: #2 opus 2ch und ~96kbps; escolhida: #2 opus 2ch und ~96kbps
+RESULT label=c-opus.mkv t0=8.0 dur=20 status=OK corr0=-0.03521 corrMax=1.00000 lag=-112 frac=-112.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332160 skip=9688 codec=opus ch=2 kbps=96 lang=und cues=true segs=12 pkts=1038 bytes=334519 reqs=579 srvBytes=334519 srvReqs=579 idxBytes=32784 idxReqs=2 payload=172155 wallMs=6943
+RESULT label=c-opus.mkv t0=26.0 dur=20 status=OK corr0=-0.10371 corrMax=1.00000 lag=-112 frac=-112.00 corrFrac=0.99958 refS=320000 gotS=320000 decS=332160 skip=9688 codec=opus ch=2 kbps=96 lang=und cues=true segs=12 pkts=1038 bytes=337568 reqs=579 srvBytes=337568 srvReqs=579 idxBytes=0 idxReqs=0 payload=173492 wallMs=6778
+TOTAL label=c-opus.mkv bytes=704871 reqs=1160 fails=0
+INFO c-vorbis.mkv mkv 33 MB; faixas: #2 vorbis 2ch und ~128kbps; escolhida: #2 vorbis 2ch und ~128kbps
+RESULT label=c-vorbis.mkv t0=8.0 dur=20 status=OK corr0=0.03204 corrMax=0.98576 lag=-45 frac=-45.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=331989 skip=9600 codec=vorbis ch=2 kbps=128 lang=und cues=true segs=12 pkts=3120 bytes=553448 reqs=615 srvBytes=553448 srvReqs=615 idxBytes=32784 idxReqs=2 payload=279179 wallMs=7555
+RESULT label=c-vorbis.mkv t0=26.0 dur=20 status=OK corr0=-0.00591 corrMax=0.98638 lag=-349 frac=-349.35 corrFrac=0.99679 refS=320000 gotS=320000 decS=331691 skip=9408 codec=vorbis ch=2 kbps=128 lang=und cues=true segs=12 pkts=2805 bytes=549272 reqs=627 srvBytes=549272 srvReqs=627 idxBytes=0 idxReqs=0 payload=271327 wallMs=7472
+TOTAL label=c-vorbis.mkv bytes=1135504 reqs=1244 fails=0
+INFO c-mp3.mkv mkv 33 MB; faixas: #2 mp3 2ch und ~160kbps; escolhida: #2 mp3 2ch und ~160kbps
+RESULT label=c-mp3.mkv t0=8.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=331776 skip=9344 codec=mp3 ch=2 kbps=160 lang=und cues=true segs=12 pkts=864 bytes=582524 reqs=570 srvBytes=582524 srvReqs=570 idxBytes=32784 idxReqs=2 payload=331776 wallMs=6777
+RESULT label=c-mp3.mkv t0=26.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=331776 skip=9344 codec=mp3 ch=2 kbps=160 lang=und cues=true segs=12 pkts=864 bytes=581579 reqs=568 srvBytes=581579 srvReqs=568 idxBytes=0 idxReqs=0 payload=331776 wallMs=6571
+TOTAL label=c-mp3.mkv bytes=1196887 reqs=1140 fails=0
+INFO c-dts.mkv mkv 40 MB; faixas: #2 dts 2ch und ~768kbps; escolhida: #2 dts 2ch und ~768kbps
+RESULT label=c-dts.mkv t0=8.0 dur=20 status=OK corr0=0.98509 corrMax=0.98509 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332117 skip=9557 codec=dts ch=2 kbps=768 lang=und cues=true segs=12 pkts=1946 bytes=3236801 reqs=606 srvBytes=3236801 srvReqs=606 idxBytes=32784 idxReqs=2 payload=1992704 wallMs=7165
+RESULT label=c-dts.mkv t0=26.0 dur=20 status=OK corr0=-0.01884 corrMax=0.98502 lag=85 frac=85.35 corrFrac=0.99995 refS=319917 gotS=319917 decS=331947 skip=9472 codec=dts ch=2 kbps=768 lang=und cues=true segs=12 pkts=1945 bytes=3236078 reqs=604 srvBytes=3236078 srvReqs=604 idxBytes=0 idxReqs=0 payload=1991680 wallMs=6949
+TOTAL label=c-dts.mkv bytes=6505663 reqs=1212 fails=0
+INFO c-truehd.mkv mkv 38 MB; faixas: #2 truehd 2ch und ~1346kbps; escolhida: #2 truehd 2ch und ~1346kbps
+RESULT label=c-truehd.mkv t0=8.0 dur=20 status=OK corr0=0.87210 corrMax=1.00000 lag=1 frac=1.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332013 skip=9599 codec=truehd ch=2 kbps=1346 lang=und cues=true segs=12 pkts=24901 bytes=2254844 reqs=619 srvBytes=2254844 srvReqs=619 idxBytes=32784 idxReqs=2 payload=1243644 wallMs=7401
+RESULT label=c-truehd.mkv t0=26.0 dur=20 status=OK corr0=0.87950 corrMax=1.00000 lag=1 frac=1.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332013 skip=9599 codec=truehd ch=2 kbps=1346 lang=und cues=true segs=12 pkts=24901 bytes=2248854 reqs=615 srvBytes=2248854 srvReqs=615 idxBytes=0 idxReqs=0 payload=1241280 wallMs=7051
+TOTAL label=c-truehd.mkv bytes=4536482 reqs=1236 fails=0
+INFO cuesfront.mkv mkv 37 MB; faixas: #2 ac3 6ch eng ~448kbps; escolhida: #2 ac3 6ch eng ~448kbps
+RESULT label=cuesfront.mkv t0=8.0 dur=20 status=OK corr0=0.00699 corrMax=1.00000 lag=336 frac=336.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332288 skip=9392 codec=ac3 ch=6 kbps=448 lang=eng cues=true segs=12 pkts=649 bytes=3461136 reqs=731 srvBytes=3461136 srvReqs=731 idxBytes=32784 idxReqs=2 payload=1661440 wallMs=8642
+RESULT label=cuesfront.mkv t0=26.0 dur=20 status=OK corr0=-0.00658 corrMax=1.00000 lag=336 frac=336.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=331776 skip=9136 codec=ac3 ch=6 kbps=448 lang=eng cues=true segs=12 pkts=648 bytes=3454217 reqs=728 srvBytes=3454217 srvReqs=728 idxBytes=0 idxReqs=0 payload=1658880 wallMs=8379
+TOTAL label=cuesfront.mkv bytes=6948137 reqs=1461 fails=0
+INFO smallcl.mkv mkv 37 MB; faixas: #2 ac3 6ch eng ~448kbps; escolhida: #2 ac3 6ch eng ~448kbps
+RESULT label=smallcl.mkv t0=8.0 dur=20 status=OK corr0=0.00699 corrMax=1.00000 lag=336 frac=336.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332288 skip=9392 codec=ac3 ch=6 kbps=448 lang=eng cues=true segs=12 pkts=649 bytes=3461094 reqs=731 srvBytes=3461094 srvReqs=731 idxBytes=32784 idxReqs=2 payload=1661440 wallMs=8641
+RESULT label=smallcl.mkv t0=26.0 dur=20 status=OK corr0=-0.00658 corrMax=1.00000 lag=336 frac=336.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=331776 skip=9136 codec=ac3 ch=6 kbps=448 lang=eng cues=true segs=12 pkts=648 bytes=3454187 reqs=728 srvBytes=3454187 srvReqs=728 idxBytes=0 idxReqs=0 payload=1658880 wallMs=8376
+TOTAL label=smallcl.mkv bytes=6948065 reqs=1461 fails=0
+INFO wm.webm webm 9 MB; faixas: #2 opus 2ch und ~96kbps; escolhida: #2 opus 2ch und ~96kbps
+RESULT label=wm.webm t0=8.0 dur=20 status=OK corr0=-0.03521 corrMax=1.00000 lag=-112 frac=-112.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332160 skip=9688 codec=opus ch=2 kbps=96 lang=und cues=true segs=5 pkts=1038 bytes=338897 reqs=578 srvBytes=338897 srvReqs=578 idxBytes=32784 idxReqs=2 payload=172155 wallMs=7149
+RESULT label=wm.webm t0=26.0 dur=20 status=OK corr0=-0.10371 corrMax=1.00000 lag=-112 frac=-112.00 corrFrac=0.99958 refS=320000 gotS=320000 decS=332160 skip=9688 codec=opus ch=2 kbps=96 lang=und cues=true segs=5 pkts=1038 bytes=368206 reqs=625 srvBytes=368206 srvReqs=625 idxBytes=0 idxReqs=0 payload=173492 wallMs=9073
+TOTAL label=wm.webm bytes=739887 reqs=1205 fails=0
+INFO audioonly.mkv mkv 1 MB; faixas: #1 aac 2ch und ~128kbps; escolhida: #1 aac 2ch und ~128kbps
+RESULT label=audioonly.mkv t0=8.0 dur=20 status=OK corr0=0.98512 corrMax=0.98512 lag=0 frac=-0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332117 skip=9563 codec=aac ch=2 kbps=128 lang=und cues=true segs=5 pkts=973 bytes=370870 reqs=555 srvBytes=370870 srvReqs=555 idxBytes=32784 idxReqs=2 payload=331583 wallMs=8229
+RESULT label=audioonly.mkv t0=26.0 dur=20 status=OK corr0=0.98605 corrMax=0.98605 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332117 skip=9477 codec=aac ch=2 kbps=128 lang=und cues=true segs=6 pkts=973 bytes=407243 reqs=626 srvBytes=407243 srvReqs=626 idxBytes=0 idxReqs=0 payload=331399 wallMs=9849
+TOTAL label=audioonly.mkv bytes=810897 reqs=1183 fails=0
+INFO mp4-end.mp4 mp4 35 MB; faixas: #2 aac 2ch eng ~128kbps padrão | #3 aac 2ch por ~128kbps; escolhida: #2 aac 2ch eng ~128kbps padrão
+RESULT label=mp4-end.mp4 t0=8.0 dur=20 status=OK corr0=0.98516 corrMax=0.98516 lag=0 frac=-0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332459 skip=9899 codec=aac ch=2 kbps=128 lang=eng cues=true segs=499 pkts=974 bytes=501219 reqs=501 srvBytes=501219 srvReqs=501 idxBytes=53415 idxReqs=8 payload=331934 wallMs=5286
+RESULT label=mp4-end.mp4 t0=26.0 dur=20 status=OK corr0=0.98598 corrMax=0.98598 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332459 skip=9813 codec=aac ch=2 kbps=128 lang=eng cues=true segs=499 pkts=974 bytes=500933 reqs=501 srvBytes=500933 srvReqs=501 idxBytes=0 idxReqs=0 payload=331722 wallMs=5139
+TOTAL label=mp4-end.mp4 bytes=1055567 reqs=1010 fails=0
+INFO mp4-fs.mp4 mp4 33 MB; faixas: #2 aac 2ch eng ~128kbps padrão; escolhida: #2 aac 2ch eng ~128kbps padrão
+RESULT label=mp4-fs.mp4 t0=8.0 dur=20 status=OK corr0=0.98516 corrMax=0.98516 lag=0 frac=-0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332459 skip=9899 codec=aac ch=2 kbps=128 lang=eng cues=true segs=499 pkts=974 bytes=337826 reqs=501 srvBytes=337826 srvReqs=501 idxBytes=32784 idxReqs=5 payload=331934 wallMs=5258
+RESULT label=mp4-fs.mp4 t0=26.0 dur=20 status=OK corr0=0.98598 corrMax=0.98598 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332459 skip=9813 codec=aac ch=2 kbps=128 lang=eng cues=true segs=499 pkts=974 bytes=337614 reqs=501 srvBytes=337614 srvReqs=501 idxBytes=0 idxReqs=0 payload=331722 wallMs=5135
+TOTAL label=mp4-fs.mp4 bytes=708224 reqs=1007 fails=0
+INFO mp4-ac3.mp4 mp4 36 MB; faixas: #2 ac3 2ch und ~192kbps padrão; escolhida: #2 ac3 2ch und ~192kbps padrão
+RESULT label=mp4-ac3.mp4 t0=8.0 dur=20 status=OK corr0=0.98510 corrMax=0.98510 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332288 skip=9813 codec=ac3 ch=2 kbps=192 lang= cues=true segs=498 pkts=649 bytes=998856 reqs=499 srvBytes=998856 srvReqs=499 idxBytes=53045 idxReqs=7 payload=996864 wallMs=5235
+RESULT label=mp4-ac3.mp4 t0=26.0 dur=20 status=OK corr0=0.98591 corrMax=0.98591 lag=0 frac=0.35 corrFrac=0.99996 refS=320000 gotS=320000 decS=332800 skip=10069 codec=ac3 ch=2 kbps=192 lang= cues=true segs=500 pkts=650 bytes=1000400 reqs=501 srvBytes=1000400 srvReqs=501 idxBytes=0 idxReqs=0 payload=998400 wallMs=5135
+TOTAL label=mp4-ac3.mp4 bytes=2052301 reqs=1007 fails=0
+INFO mp4-flac.mp4 mp4 36 MB; faixas: #2 flac 2ch und ~1400kbps padrão; escolhida: #2 flac 2ch und ~1400kbps padrão
+RESULT label=mp4-flac.mp4 t0=8.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=333312 skip=9728 codec=flac ch=2 kbps=1400 lang= cues=true segs=217 pkts=217 bytes=898331 reqs=219 srvBytes=898331 srvReqs=219 idxBytes=40876 idxReqs=4 payload=896595 wallMs=2364
+RESULT label=mp4-flac.mp4 t0=26.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=333312 skip=10496 codec=flac ch=2 kbps=1400 lang= cues=true segs=217 pkts=217 bytes=894855 reqs=219 srvBytes=894855 srvReqs=219 idxBytes=0 idxReqs=0 payload=893119 wallMs=2298
+TOTAL label=mp4-flac.mp4 bytes=1834062 reqs=442 fails=0
+INFO mp4-opus.mp4 mp4 33 MB; faixas: #2 opus 2ch und ~96kbps padrão; escolhida: #2 opus 2ch und ~96kbps padrão
+RESULT label=mp4-opus.mp4 t0=8.0 dur=20 status=OK corr0=1.00000 corrMax=1.00000 lag=0 frac=0.00 corrFrac=1.00000 refS=320000 gotS=320000 decS=332160 skip=9704 codec=opus ch=2 kbps=96 lang= cues=true segs=499 pkts=1038 bytes=178303 reqs=501 srvBytes=178303 srvReqs=501 idxBytes=45231 idxReqs=6 payload=172155 wallMs=5266
+RESULT label=mp4-opus.mp4 t0=26.0 dur=20 status=OK corr0=0.99993 corrMax=0.99993 lag=0 frac=0.00 corrFrac=0.99995 refS=320000 gotS=320000 decS=332160 skip=9704 codec=opus ch=2 kbps=96 lang= cues=true segs=499 pkts=1038 bytes=179640 reqs=501 srvBytes=179640 srvReqs=501 idxBytes=0 idxReqs=0 payload=173492 wallMs=5134
+TOTAL label=mp4-opus.mp4 bytes=403174 reqs=1008 fails=0
+ESCOLHA multi.mkv OK
+ESCOLHA por OK
+INFO multi.mkv mkv 41 MB; faixas: #2 ac3 6ch eng ~448kbps | #3 aac 2ch eng ~128kbps | #4 aac 2ch por ~128kbps | #5 aac 1ch eng "Director Commentary" ~128kbps comentário; escolhida: #2 ac3 6ch eng ~448kbps
+RESULT label=multi.mkv t0=12.0 dur=15 status=OK corr0=-0.07661 corrMax=1.00000 lag=-256 frac=-256.00 corrFrac=0.99187 refS=240000 gotS=240000 decS=251904 skip=9216 codec=ac3 ch=6 kbps=448 lang=eng cues=true segs=9 pkts=492 bytes=3177490 reqs=474 srvBytes=3177490 srvReqs=474 idxBytes=32784 idxReqs=2 payload=1259520 wallMs=6231
+TOTAL label=multi.mkv bytes=3210274 reqs=476 fails=0
+INFO nocues.mkv mkv 37 MB; faixas: #2 ac3 6ch eng ~448kbps; escolhida: #2 ac3 6ch eng ~448kbps
+RESULT label=nocues.mkv t0=20.0 dur=15 status=OK corr0=-0.05257 corrMax=1.00000 lag=336 frac=336.00 corrFrac=1.00000 refS=240000 gotS=240000 decS=251904 skip=9392 codec=ac3 ch=6 kbps=448 lang=eng cues=false segs=1 pkts=492 bytes=3521458 reqs=551 srvBytes=3521458 srvReqs=551 idxBytes=32784 idxReqs=2 payload=1259520 wallMs=22858
+TOTAL label=nocues.mkv bytes=3554242 reqs=553 fails=0
+INFO live.mkv mkv 37 MB; faixas: #2 ac3 6ch eng ~448kbps; escolhida: #2 ac3 6ch eng ~448kbps
+RESULT label=live.mkv t0=20.0 dur=15 status=OK corr0=-0.05257 corrMax=1.00000 lag=336 frac=336.00 corrFrac=1.00000 refS=240000 gotS=240000 decS=251904 skip=9392 codec=ac3 ch=6 kbps=448 lang=eng cues=false segs=1 pkts=492 bytes=3787187 reqs=549 srvBytes=3787187 srvReqs=549 idxBytes=32784 idxReqs=2 payload=1259520 wallMs=22715
+TOTAL label=live.mkv bytes=3819971 reqs=551 fails=0
+MATRIZ-FALHAS 0
