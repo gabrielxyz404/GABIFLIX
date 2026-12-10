@@ -2,7 +2,7 @@ import Foundation
 
 /// Vários addons de legendas do Stremio ao mesmo tempo (como o Stremio faz com os instalados), atrás de uma flag DESLIGADA. Igual a SubtitleAddons.java do Android.
 ///
-/// - A lista "incluída" de origem: OpenSubtitles v3 (o de sempre) e OpenSubtitles PRO (configuração pública sem segredos: português + português-BR, fonte "all", sem IA, autoAdjustment).
+/// - A lista "incluída" de origem: OpenSubtitles v3 (o de sempre), TugaSubs (PT-PT) e OpenSubtitles PRO (configuração pública sem segredos: português + português-BR, fonte "all", sem IA, autoAdjustment).
 /// - Pedidos em paralelo, com os mesmos extras de hoje (videoHash/videoSize/filename). O addon de sempre mantém os prazos de hoje; os outros têm um prazo curto
 ///   (extraTimeout desde o início) e, se não chegarem a tempo, não entram. A busca já corre fora do arranque do vídeo.
 /// - Deduplicação (a mesma legenda em dois addons), depois a mesma escolha de hoje (SubtitlePre.order: hash, release, fps; PT-PT antes de PT-BR em empate) com o máximo
@@ -29,8 +29,11 @@ enum SubtitleAddons {
     static let osPro = Addon(id: "os_pro", name: "OpenSubtitles PRO",
                              base: "https://opensubtitlesv3-pro.dexter21767.com/eyJsYW5ncyI6WyJwb3J0dWd1ZXNlIiwicG9ydHVndWVzZS1iciJdLCJzb3VyY2UiOiJhbGwiLCJhaVRyYW5zbGF0ZWQiOmZhbHNlLCJhdXRvQWRqdXN0bWVudCI6dHJ1ZX0=")
 
+    /// TugaSubs: legendas só em PT-PT (filmes, séries e anime); sem configuração. Entra à frente do PRO (PT-PT antes de PT-BR).
+    static let tugaSubs = Addon(id: "tugasubs", name: "TugaSubs", base: "https://tugasubs.pt-pt.workers.dev")
+
     /// os addons de legendas incluídos de origem (o primeiro é o principal)
-    static var included: [Addon] { return [osV3, osPro] }
+    static var included: [Addon] { return [osV3, tugaSubs, osPro] }
 
     private final class Slot {
         let lock = NSLock()

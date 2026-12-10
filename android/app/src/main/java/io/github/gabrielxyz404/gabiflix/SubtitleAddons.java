@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Vários addons de legendas do Stremio ao mesmo tempo (como o Stremio faz com os instalados), atrás de uma flag DESLIGADA.
  *
- * - A lista "incluída" de origem: OpenSubtitles v3 (o de sempre) e OpenSubtitles PRO (configuração pública sem segredos: português + português-BR, fonte "all", sem IA, autoAdjustment).
+ * - A lista "incluída" de origem: OpenSubtitles v3 (o de sempre), TugaSubs (PT-PT) e OpenSubtitles PRO (configuração pública sem segredos: português + português-BR, fonte "all", sem IA, autoAdjustment).
  * - Pedidos em paralelo, com videoHash/videoSize/filename (os mesmos extras de hoje). O addon de sempre mantém os prazos de hoje; os outros têm um prazo curto
  *   (EXTRA_TIMEOUT_MS contado desde o início) e, se não chegarem a tempo, simplesmente não entram. A busca já corre fora do arranque do vídeo (thread própria).
  * - Deduplicação (o mesmo ficheiro de legenda em dois addons), depois a mesma escolha de hoje (SubtitlePre.order: hash, release, fps; PT-PT antes de PT-BR em empate)
@@ -42,8 +42,11 @@ final class SubtitleAddons {
     static final Addon OS_PRO = new Addon("os_pro", "OpenSubtitles PRO",
             "https://opensubtitlesv3-pro.dexter21767.com/eyJsYW5ncyI6WyJwb3J0dWd1ZXNlIiwicG9ydHVndWVzZS1iciJdLCJzb3VyY2UiOiJhbGwiLCJhaVRyYW5zbGF0ZWQiOmZhbHNlLCJhdXRvQWRqdXN0bWVudCI6dHJ1ZX0=");
 
+    /** TugaSubs: legendas só em PT-PT (filmes, séries e anime); sem configuração. Entra à frente do PRO (PT-PT antes de PT-BR). */
+    static final Addon TUGASUBS = new Addon("tugasubs", "TugaSubs", "https://tugasubs.pt-pt.workers.dev");
+
     /** os addons de legendas incluídos de origem (o primeiro é o principal) */
-    static List<Addon> included() { return Arrays.asList(OS_V3, OS_PRO); }
+    static List<Addon> included() { return Arrays.asList(OS_V3, TUGASUBS, OS_PRO); }
 
     private static final ExecutorService POOL = Executors.newFixedThreadPool(4, r -> {
         Thread t = new Thread(r, "gf-addons-legendas");

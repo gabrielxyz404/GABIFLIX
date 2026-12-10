@@ -23,7 +23,7 @@ public class SubtitleAddonsTest {
     @Test public void flagDesligadaPorOmissao() {
         assertFalse(SubtitleAddons.ENABLED);
         assertFalse(SubtitleAddons.enabled());
-        assertEquals(Arrays.asList("os_v3", "os_pro"), Arrays.asList(SubtitleAddons.included().get(0).id, SubtitleAddons.included().get(1).id));
+        assertEquals(Arrays.asList("os_v3", "tugasubs", "os_pro"), Arrays.asList(SubtitleAddons.included().get(0).id, SubtitleAddons.included().get(1).id, SubtitleAddons.included().get(2).id));
     }
 
     @Test public void deduplicaPeloEnderecoESemParametros() {
