@@ -8,7 +8,7 @@ on:
         description: branch onde as fotos são publicadas
         default: android-revisao-out
   push:
-    branches: [android-revisao-run]
+    branches: [android-revisao-run, 'rocky-ref-fix-run-*']
 
 permissions:
   contents: write

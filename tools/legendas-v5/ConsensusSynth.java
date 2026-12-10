@@ -54,7 +54,7 @@ public class ConsensusSynth {
         Random r = new Random(7);
 
         // 1) escalas e deslocamentos conhecidos, ruído de 120 ms, 25 % das falas a menos
-        double[][] cases = {{1.0, 0}, {1.0, 1500}, {1.0, -2200}, {25.0 / 23.976, -400}, {23.976 / 25.0, 800}, {25.0 / 24.0, 3000}, {24.0 / 23.976, 600}, {1.0, 45_000}, {1.0, -60_000}, {30.0 / 25.0, 0}};
+        double[][] cases = {{1.0, 0}, {1.0, 1500}, {1.0, -2200}, {25.0 / 23.976, -400}, {23.976 / 25.0, 800}, {25.0 / 24.0, 3000}, {24.0 / 23.976, 600}, {1.0, 45_000}, {1.0, -60_000}, {24.0 / 25.0, 1700}};
         for (double[] c : cases) {
             Consensus.Track a = derive("a", bs, be, c[0], c[1], 120, 0.25, 0, 0, r);
             Consensus.Edge e = Consensus.align(a, truth, P);
