@@ -21,18 +21,24 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential cmake git libprotobuf-dev protobuf-compiler libpcre2-dev libboost-all-dev libgoogle-perftools-dev time ccache
           nproc; free -m; cmake --version | head -1; g++ --version | head -1
-      - name: Obter o bergamot-translator com os submódulos
+      - name: Obter o bergamot-translator e um Marian com ARM/ruy
         run: |
           git clone --depth 1 https://github.com/mozilla/bergamot-translator bt
           cd bt
-          git submodule update --init --depth 1 3rd_party/marian-dev 3rd_party/ssplit-cpp 3rd_party/pybind11 || git submodule update --init 3rd_party/marian-dev 3rd_party/ssplit-cpp 3rd_party/pybind11
-          cd 3rd_party/marian-dev && git submodule update --init --depth 1 --recursive src/3rd_party/sentencepiece src/3rd_party/ruy src/3rd_party/simd_utils src/3rd_party/intgemm 2>&1 | tail -5 || git submodule update --init --recursive
-          cd ../.. && git -C 3rd_party/marian-dev log -1 --format=%h && git log -1 --format=%h
+          git submodule update --init --depth 1 3rd_party/marian-dev 3rd_party/ssplit-cpp 3rd_party/pybind11
+          echo "marian fixado pelo bergamot: $(git -C 3rd_party/marian-dev log -1 --format='%h %cs') (sem ruy)"
+          # o Marian fixado pelo bergamot (abril de 2022) não tem ARM; o master (2022-06 em diante) tem o caminho ruy
+          cd 3rd_party/marian-dev
+          git fetch --depth 1 origin 2781d735d4a10dca876d61be587afdab2726293c
+          git checkout -q FETCH_HEAD
+          git submodule update --init --depth 1 src/3rd_party/sentencepiece src/3rd_party/intgemm src/3rd_party/simd_utils
+          git submodule update --init --recursive src/3rd_party/ruy
+          git log -1 --format='marian usado: %h %cs'; ls src/3rd_party/ruy | head -5
       - name: Compilar (ruy em ARM)
         run: |
           cd bt && mkdir -p build && cd build
           T0=$(date +%s)
-          cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF -DCMAKE_CXX_COMPILER_LAUNCHER=ccache 2>&1 | tee ../../cmake.log | tail -25
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on -DUSE_ONNX_SGEMM=off -DUSE_RUY=on -DUSE_RUY_SGEMM=on -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF 2>&1 | tee ../../cmake.log | tail -25
           make -j4 bergamot 2>&1 | tee ../../make.log | tail -25
           echo "compilacao_s=$(( $(date +%s) - T0 ))" | tee ../../compilacao.txt
           ls -la app/bergamot && ./app/bergamot --version
