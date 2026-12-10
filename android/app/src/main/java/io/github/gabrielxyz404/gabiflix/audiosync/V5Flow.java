@@ -386,12 +386,17 @@ public final class V5Flow {
                         if (hi - lo > TP.locAcceptMs) { okLoc = false; loc.append(String.format(Locale.ROOT, "[corte %d: incerteza %.0f s > %.0f s: recusa]", j, (hi - lo) / 1000, TP.locAcceptMs / 1000)); break; }
                         double loP = (lo - d1) / ac.k, hiP = (hi - d2) / ac.k;
                         if (hiP < loP) { double x = loP; loP = hiP; hiP = x; }
-                        double at = Trocos.snapToPause(gi[g].mask, loP - 1000, hiP + 1000, TP);
-                        loc.append(String.format(Locale.ROOT, "[corte %d: incerteza %.0f s, pausa %s]", j, (hi - lo) / 1000, Double.isNaN(at) ? "-" : String.format(Locale.ROOT, "%.0f s", at / 1000)));
-                        if (Double.isNaN(at)) { okLoc = false; break; }
+                        double at = Trocos.snapPositioned(gi[g].mask, loP - 1000, hiP + 1000, TP);
+                        loc.append(String.format(Locale.ROOT, "[corte %d: incerteza %.0f s, tc %.0f s]", j, (hi - lo) / 1000, at / 1000));
                         Trocos.Cut c = new Trocos.Cut();
                         c.pb = at; c.pa = at; c.jumpS = -(d2 - d1); c.audioOnly = true; c.srcs = "a";
                         bc.add(c);
+                    }
+                    if (okLoc) {
+                        // sonda fora da amostra de 1 bit: 1 janela NOVA no troço mais fraco; só d_fraco contra d_vizinho, exige ell(d_fraco) - ell(d_viz) >= oosNats
+                        String oos = oosProbe(t, g, ac, bc, AP, AB, TP);
+                        loc.append(' ').append(oos);
+                        if (!oos.startsWith("[oos ok")) okLoc = false;
                     }
                     if (!okLoc) { if (bestR == null || bestR.state == Trocos.NONE) { bestR = r; } r.why += " | B: " + ac.note + " " + loc + " sem pausa >= " + (long) (TP.snapPauseMs / 1000) + " s;"; continue; }
                     Trocos.Result rb = evalLoop(t, g, bc, new double[]{ac.k}, ck, cd);
@@ -460,6 +465,44 @@ public final class V5Flow {
         }
         d.note += " | TROCOS " + r.best + (pick != act ? " | troca para " + subs[pick].id : "") + " | " + X.describe();
         return o;
+    }
+
+    /** devolve "[oos ok ...]" ou "[oos recusa ...]" */
+    static String oosProbe(TCtx t, int g, Trocos.AudioCand ac, ArrayList<Trocos.Cut> bc, AudioAligner.Params AP, Arbiter.Params AB, Trocos.Params TP) throws Exception {
+        int J = ac.d.length;
+        // fronteiras em tempo de ficheiro (meio do intervalo de incerteza de cada corte)
+        double[] bound = new double[J + 1];
+        bound[0] = 0; bound[J] = t.durMs;
+        for (int j = 0; j < J - 1; j++) bound[j + 1] = (ac.tA[j] + ac.tB[j]) / 2;
+        int w = 0;
+        for (int j = 1; j < J; j++) {
+            boolean weaker = ac.supportPerPiece[j] < ac.supportPerPiece[w] || (ac.supportPerPiece[j] == ac.supportPerPiece[w] && bound[j + 1] - bound[j] < bound[w + 1] - bound[w]);
+            if (weaker) w = j;
+        }
+        int o2 = w > 0 ? w - 1 : w + 1;
+        double margin = 20_000;
+        double lo = bound[w] + (w > 0 ? margin + Math.abs(ac.tB[w - 1] - ac.tA[w - 1]) / 2 : 0), hi = bound[w + 1] - (w < J - 1 ? margin + Math.abs(ac.tB[w] - ac.tA[w]) / 2 : 0);
+        if (hi - lo < TP.probeLenMs) return "[oos recusa: troço fraco sem espaço]";
+        Cue[] mask = t.gi[g].mask;
+        double bestScore = -1, bestSt = Double.NaN;
+        for (int q = 1; q <= 9; q++) {
+            double st = Math.floor((lo + (hi - lo - TP.probeLenMs) * (q - 1) / 8.0) / 10) * 10;
+            boolean heardOverlap = false;
+            for (Window h : t.heard) if (st < h.startMs + h.durationMs() && st + TP.probeLenMs > h.startMs) { heardOverlap = true; break; }
+            if (heardOverlap) continue;
+            double a = (st - ac.d[w]) / ac.k, b = (st + TP.probeLenMs - ac.d[w]) / ac.k;
+            double speech = 0;
+            for (Cue c : mask) if (c.speech && c.endMs > a && c.startMs < b) speech += Math.min(c.endMs, b) - Math.max(c.startMs, a);
+            if (speech > bestScore) { bestScore = speech; bestSt = st; }
+        }
+        if (Double.isNaN(bestSt) || bestScore < 3000) return "[oos recusa: sem janela nova com fala]";
+        Window win = t.add((long) bestSt, TP.probeLenMs);
+        if (win == null) return "[oos recusa: janela não veio]";
+        Arbiter.Obs[] po = Arbiter.observe(mask, new Window[]{win}, AP, AB, t.bms(TP.probeLenMs));
+        if (po.length == 0) return "[oos recusa: janela sem observação]";
+        double lw = Arbiter.llr(Trocos.zAt(po[0], ac.k, ac.d[w], AB), AB), lv = Arbiter.llr(Trocos.zAt(po[0], ac.k, ac.d[o2], AB), AB);
+        String m = String.format(Locale.ROOT, "troço %d @%.0f s: ell(d)-ell(vizinho)=%.1f (>= %.1f)", w, bestSt / 1000, lw - lv, TP.oosNats);
+        return lw - lv >= TP.oosNats ? "[oos ok " + m + "]" : "[oos recusa " + m + "]";
     }
 
     static Trocos.Result better(Trocos.Result a, Trocos.Result b) {

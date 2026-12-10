@@ -65,6 +65,8 @@ public final class Trocos {
         public int probes = 3;
         public long probeLenMs = 15_000;
         public double probeDecide = 2.0, locMaxUncertMs = 120_000, snapPauseMs = 4000;
+        /** segurança do modo B (2.ª ronda da auditoria): salto mínimo, sonda fora da amostra (nats), veto de fim, escala vizinha da família 1,001 */
+        public double bMinJumpMs = 2500, oosNats = 3.0, endVetoMs = 15_000, driftNeighbour = 1.001;
         /** depois das sondas, uma incerteza maior que isto (ms) recusa: as falas dessa zona ficariam sem prova */
         public double locAcceptMs = 240_000;
         /** bordas sem áudio ouvido (< edgeLo ou > edgeHi do filme): pede 1 sonda a 5 % / 95 % (o patamar vizinho estende-se sem contradição) */
@@ -455,6 +457,16 @@ public final class Trocos {
             for (int j = 0; j + 1 < f.J; j++) if (Math.abs(f.d[j + 1] - f.d[j]) < P.minJumpMs) { c.valid = false; c.why = "salto do áudio < " + f0(P.minJumpMs) + " ms"; }
             if (!c.valid) continue;
             boolean audioOnlyM = c.sel.get(0).audioOnly;
+            if (audioOnlyM) {
+                for (int j = 0; j + 1 < f.J; j++) if (Math.abs(f.d[j + 1] - f.d[j]) < P.bMinJumpMs) { c.valid = false; c.why = "modo B: salto " + f0(Math.abs(f.d[j + 1] - f.d[j])) + " ms < " + f0(P.bMinJumpMs); }
+                if (!c.valid) continue;
+                // veto de fim: o último troço projetado não pode passar da duração do ficheiro
+                double endP = 0;
+                for (Cue cu : mask) if (cu.speech) endP = Math.max(endP, cu.endMs);
+                double lastEnd = f.k * endP + f.d[f.J - 1];
+                if (lastEnd > durMs + P.endVetoMs) { c.valid = false; c.why = String.format(Locale.ROOT, "modo B: fim da legenda projetado em %.0f s > duração %.0f s + %.0f s", lastEnd / 1000, durMs / 1000.0, P.endVetoMs / 1000); }
+                if (!c.valid) continue;
+            }
             for (int j = 0; j < f.J; j++) {
                 double lo = j == 0 ? 0 : f.zh[j - 1], hi = j == f.J - 1 ? durMs : f.zl[j];
                 boolean sizeOk = audioOnlyM ? (hi - lo >= P.minPieceFracB * durMs || hi - lo >= P.minPieceMsB) : hi - lo >= P.minPieceFrac * durMs;
@@ -532,7 +544,21 @@ public final class Trocos {
         res.zSum = f.zSum; res.total = best.total; res.alt = altBest; res.margin = best.total - altBest;
         double multi = 0;
         for (int j = 0; j < f.J; j++) multi += f.sc[j];
-        res.gainNats = multi - singleSc;
+        double singleBest = singleSc;
+        if (best.sel.get(0).audioOnly) {
+            // o ganho tem de ser sobre o MELHOR modelo único de qualquer escala, incluindo as vizinhas da família 1,001
+            ArrayList<Double> sc = new ArrayList<>();
+            for (double kk : kSet) { sc.add(kk); }
+            sc.add(f.k * P.driftNeighbour); sc.add(f.k / P.driftNeighbour);
+            for (double kk : sc) {
+                Tab tn = null;
+                for (Tab tt : tabs) if (tt != null && Math.abs(tt.k - kk) < 1e-12) tn = tt;
+                if (tn == null) tn = buildTab(obs, R, kk, false, AB, lut);
+                double[] ps2 = peakStat(sumRows(tn, keptRows), AB);
+                singleBest = Math.max(singleBest, ps2[1]);
+            }
+        }
+        res.gainNats = multi - singleBest;
         if (f.J >= 2) {
             res.jumpAudioMs = f.d[1] - f.d[0];
             res.jumpConsMs = -best.sel.get(0).jumpS;
@@ -763,6 +789,17 @@ public final class Trocos {
 
     /** a maior pausa entre falas (>= snapPauseMs) cujo centro cai em [loP, hiP] (tempo do pivô): o centro dessa pausa; NaN se não há */
     public static double snapToPause(Cue[] mask, double loP, double hiP, Params P) {
+        return snapToPause(mask, loP, hiP, P.snapPauseMs);
+    }
+
+    /** a pausa serve só para POSICIONAR o corte, nunca para recusar: sem pausa >= snapPauseMs usa a maior que houver e, sem nenhuma, o meio do intervalo */
+    public static double snapPositioned(Cue[] mask, double loP, double hiP, Params P) {
+        double a = snapToPause(mask, loP, hiP, P.snapPauseMs);
+        if (Double.isNaN(a)) a = snapToPause(mask, loP, hiP, 1.0);
+        return Double.isNaN(a) ? (loP + hiP) / 2 : a;
+    }
+
+    public static double snapToPause(Cue[] mask, double loP, double hiP, double minGap) {
         double bestGap = 0, bestAt = Double.NaN;
         Cue prev = null;
         for (Cue c : mask) {
@@ -770,7 +807,7 @@ public final class Trocos {
             if (prev != null) {
                 double a = Math.min(prev.endMs, prev.startMs + 7000), b = c.startMs;
                 double gap = b - a, mid = (a + b) / 2;
-                if (gap >= P.snapPauseMs && mid >= loP && mid <= hiP && gap > bestGap) { bestGap = gap; bestAt = mid; }
+                if (gap >= minGap && mid >= loP && mid <= hiP && gap > bestGap) { bestGap = gap; bestAt = mid; }
             }
             if (prev == null || c.startMs >= prev.startMs) prev = c;
         }
