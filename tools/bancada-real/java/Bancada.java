@@ -473,7 +473,7 @@ public final class Bancada {
         boolean activeIsHash;
         boolean changed, catastrophic;
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
-        double[] s0, s1, vf0, vf1, hip; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
+        double[] s0, s1, vf0, vf1, hip, h1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
         String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
@@ -489,6 +489,7 @@ public final class Bancada {
             j.s("classe", cls).s("classe_meio", cls2);
             j.raw("serr0", arr(s0)).raw("serr1", arr(s1));
             if (hip != null) j.raw("v5_hip", arr(hip));
+            if (h1 != null) j.raw("v5_h1", arr(h1));
             if (vf0 != null) j.raw("vad_frac0", arr(vf0));
             if (vf1 != null) j.raw("vad_frac1", arr(vf1));
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
@@ -731,6 +732,36 @@ public final class Bancada {
                 if (score > bf) { bf = score; bp = ss[1]; bn = ss[3]; bi = i; }
             }
             E.hip = new double[]{bf < 0 ? bf + 1 : bf, bp, bn, bi, af, ap};
+        }
+        // SO DIAGNOSTICO (1.o fotograma): referencias (nao PT) com m=h (hash do ficheiro) contam como tempo verdadeiro; a transformacao PT activa -> pivo -> referencia aplicava-se ANTES de tocar
+        {
+            int nHashAll = 0;
+            for (SubIn x : ctx.subs) if (!x.kind.equals("pt") && x.raw != null && (x.m.equalsIgnoreCase("h") || x.m.equalsIgnoreCase("hash") || x.m.equalsIgnoreCase("moviehash"))) nHashAll++;
+            double nIn = 0, unan = 0, actIn = 0, frac = Double.NaN, p50 = Double.NaN, cn = -1, refOk = -1;
+            if (out.groups != null && !out.noGroup) {
+                Consensus.Groups G = out.groups;
+                int ref = -1;
+                for (int i = 0; i < in.size(); i++) {
+                    if (poolOf.get(i) >= 0 || !in.get(i).id.startsWith("r")) continue;
+                    int sidx = Integer.parseInt(in.get(i).id.substring(1));
+                    SubIn rs = null; for (SubIn x : ctx.subs) if (x.idx == sidx) rs = x;
+                    if (rs == null || !(rs.m.equalsIgnoreCase("h") || rs.m.equalsIgnoreCase("hash") || rs.m.equalsIgnoreCase("moviehash"))) continue;
+                    nIn++;
+                    if (G.group[i] == G.group[0] && ref < 0) { ref = i; refOk = rs.or != null && rs.or.cls.equals("bate") ? 1 : 0; }
+                }
+                actIn = G.group[0] >= 0 ? 1 : 0;
+                if (ref >= 0 && G.group[0] >= 0) {
+                    boolean u = true; int n = 0;
+                    for (int i = 0; i < in.size(); i++) if (G.group[i] == G.group[0]) { n++; if (i != G.root[G.group[0]] && (G.toRoot[i] == null || G.toRoot[i].partial || G.toRoot[i].t.from.length != 1)) u = false; }
+                    unan = u && n >= 2 ? 1 : 0;
+                    final Consensus.Xform TA = G.toRoot[0].t, TR = G.toRoot[ref].t;
+                    Map1 sim = x -> { double r = TA.map(x), lo = -1e7, hi = 2e8; for (int it = 0; it < 80; it++) { double mid = (lo + hi) / 2; if (TR.map(mid) < r) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+                    double[] ss = signedStats(E.active == null ? new Cue[0] : E.active.cues, cues, E.active == null ? null : E.active.or, sim, ctx.durMs);
+                    frac = ss[4]; p50 = ss[1];
+                    cn = Double.isNaN(frac) ? -1 : (p50 >= P50_LO && p50 <= P50_HI && frac >= PERC_FRAC ? 1 : 0);
+                }
+            }
+            E.h1 = new double[]{nHashAll, nIn, actIn, unan, frac, p50, cn, refOk};
         }
         E.onN = out.onN; E.onMed = out.onMed; E.onCorr = out.onCorr; E.onEv = out.onEv;
         E.midDecision = "não aplicável (v5)";
