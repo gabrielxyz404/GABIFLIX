@@ -298,9 +298,10 @@ public final class Arbiter {
     public static Verdict decide(Obs[][] obs, double[] curK, double[] curD, long durMs, Params P) { return decide(obs, curK, curD, durMs, P, null); }
 
     /** terços do filme (bits) em que há pelo menos uma observação (centro da janela) */
-    static int thirdsMask(Obs[] obs, long durMs) {
+    /** terços do filme com pelo menos uma janela cuja região APOIA a hipótese (eRegion >= zSupport): uma janela que não confirma (corte, outra montagem) não prova o terço */
+    static int thirdsMask(Obs[] obs, long durMs, Cand b, Params P) {
         int m = 0;
-        for (Obs o : obs) m |= 1 << (int) Math.max(0, Math.min(2, 3L * o.winCenterMs / Math.max(1, durMs)));
+        for (Obs o : obs) if (b.eRegion != null && o.region < b.eRegion.length && b.eRegion[o.region] >= P.zSupport) m |= 1 << (int) Math.max(0, Math.min(2, 3L * o.winCenterMs / Math.max(1, durMs)));
         return m;
     }
 
@@ -407,7 +408,7 @@ public final class Arbiter {
             V.contradicts = b.contra;
         }
         if (ok && !b.cur && P.thirdsRule && b.coverage < P.thirdsCoverage && !(whole != null && b.g < whole.length && whole[b.g])) {
-            int tm = thirdsMask(obs[b.g], durMs);
+            int tm = thirdsMask(obs[b.g], durMs, b, P);
             if (tm != 7) {
                 V.missingThirds = 7 & ~tm;
                 V.state = regions < P.maxRegions ? NEED_MORE : REJECT;

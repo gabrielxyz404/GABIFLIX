@@ -242,9 +242,9 @@ enum AudioArbiter {
 
     static func decide(_ obs: [[Obs]], _ curK: [Double]?, _ curD: [Double]?, _ durMs: Int, _ P: Params) -> Verdict { return decide(obs, curK, curD, durMs, P, nil) }
 
-    static func thirdsMask(_ obs: [Obs], _ durMs: Int) -> Int {
+    static func thirdsMask(_ obs: [Obs], _ durMs: Int, _ b: Cand, _ P: Params) -> Int {
         var m = 0
-        for o in obs { m |= 1 << max(0, min(2, 3 * o.winCenterMs / max(1, durMs))) }
+        for o in obs where o.region < b.eRegion.count && b.eRegion[o.region] >= P.zSupport { m |= 1 << max(0, min(2, 3 * o.winCenterMs / max(1, durMs))) }
         return m
     }
 
@@ -324,7 +324,7 @@ enum AudioArbiter {
             V.contradicts = b.contra
         }
         if ok && !b.cur && P.thirdsRule && b.coverage < P.thirdsCoverage && !(whole != nil && b.g < whole!.count && whole![b.g]) {
-            let tm = thirdsMask(obs[b.g], durMs)
+            let tm = thirdsMask(obs[b.g], durMs, b, P)
             if tm != 7 {
                 V.missingThirds = 7 & ~tm
                 V.state = regions < P.maxRegions ? NEED_MORE : REJECT
