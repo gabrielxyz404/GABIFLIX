@@ -462,7 +462,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             long fileMs = hdrInfo.durationMs;
             if (fileMs > 0) bytes.addAndGet(SourceProbe.lastBytes);
             SubtitleSync.PreCtx pctx = new SubtitleSync.PreCtx();
-            pctx.ctrFpsMilli = hdrInfo.fpsMilli;
+            pctx.ctrFpsMilli = hdrInfo.fpsMilli; pctx.ctrLastChapterMs = hdrInfo.lastChapterStartMs;
             pctx.embeddedText = hdrInfo.embeddedTextSubs();
             long len = fileMs >= SourceVersion.MIN_REAL_MS ? fileMs : runtimeMs > 0 ? runtimeMs : 100 * 60_000L;
             pk.ranked = SubtitleSync.rank(ok, len, fname, pctx, lg);

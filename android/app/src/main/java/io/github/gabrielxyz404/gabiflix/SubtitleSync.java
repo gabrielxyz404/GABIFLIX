@@ -120,8 +120,11 @@ final class SubtitleSync {
      * para medir cada passo à parte: 0 = comportamento antigo; 1 = + a correção do endTier/scaleProof (sem contentor: só o consenso prova); 2 = + o fps do contentor;
      * 3 ou mais = + a escolha por níveis (PreStart). O produto usa sempre {@link #STEP_ALL}.
      */
+    static PreStart.Ctr ctrOf(long len, PreCtx ctx, String videoName) { PreStart.Ctr c = new PreStart.Ctr(len, ctx.ctrClass(), ctx.embeddedText, videoName); c.lastChapterMs = ctx.ctrLastChapterMs; return c; }
+
     static final class PreCtx {
         static final int STEP_ALL = 9;
+        long ctrLastChapterMs;                 // MKV: início do último capítulo (0 = não há)
         int ctrFpsMilli;                       // fps real do contentor (0 = não se sabe)
         int embeddedText;                      // legendas embutidas de texto (qualquer idioma)
         long[] embStarts;                      // início das falas de uma legenda embutida (se já se leu), ou null
@@ -617,7 +620,7 @@ final class SubtitleSync {
         ArrayList<Cand> candOf = new ArrayList<>();
         lastPick = null; lastPicked = null;
         if (ctx.step >= 1 && len >= SourceVersion.MIN_REAL_MS) {
-            pk = PreStart.decide(preItems(all, ctx, candOf), new PreStart.Ctr(len, ctx.ctrClass(), ctx.embeddedText, videoName), null);
+            pk = PreStart.decide(preItems(all, ctx, candOf), ctrOf(len, ctx, videoName), null);
             lg.append("\n  pré-arranque (consenso): ").append(pk.groups).append(pk.item >= 0 ? " | " + pk.why : "");
         }
         prepareByDuration(all, len, videoName, ctx, pk, lg);
@@ -739,7 +742,7 @@ final class SubtitleSync {
         if (len < SourceVersion.MIN_REAL_MS) return;
         PreStart.Pick pk = null;
         if (ctx.step >= 1) {
-            pk = PreStart.decide(preItems(all, ctx, new ArrayList<>()), new PreStart.Ctr(len, ctx.ctrClass(), ctx.embeddedText, videoName), null);
+            pk = PreStart.decide(preItems(all, ctx, new ArrayList<>()), ctrOf(len, ctx, videoName), null);
             lg.append("\n  pré-arranque (consenso): ").append(pk.groups);
         }
         prepareByDuration(all, len, videoName, ctx, pk, lg);

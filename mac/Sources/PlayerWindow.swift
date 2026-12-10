@@ -1740,7 +1740,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let preLg = StrBuf()
             // o que o cabeçalho (os mesmos 128 KiB da duração) diz do ficheiro: fps REAL e legendas embutidas; as referências (só os tempos) e os da embutida entram no consenso
             let pctx = SubtitleSync.PreCtx()
-            if preMs > 0 { let hi = infoBox.value; pctx.ctrFpsMilli = hi.fpsMilli; pctx.embeddedText = hi.embeddedTextSubs }
+            if preMs > 0 { let hi = infoBox.value; pctx.ctrFpsMilli = hi.fpsMilli; pctx.ctrLastChapterMs = hi.lastChapterStartMs; pctx.embeddedText = hi.embeddedTextSubs }
             if !(sr?.refsAssumed ?? false) {
                 for (i, st) in refStarts.enumerated() where !embRef || i < refStarts.count - 1 {
                     let ri = SubtitleSync.RefIn()

@@ -2696,7 +2696,7 @@ public class PlayerActivity extends Activity {
             // o que o cabeçalho (os mesmos 128 KiB da duração) diz do ficheiro: fps REAL e legendas embutidas; mais as referências e os tempos da embutida (se já se leram) para o consenso
             final HeaderInfo hdr = preMs > 0 ? infoBox[0] : null;
             final SubtitleSync.PreCtx pctx = new SubtitleSync.PreCtx();
-            if (hdr != null) { pctx.ctrFpsMilli = hdr.fpsMilli; pctx.embeddedText = hdr.embeddedTextSubs(); }
+            if (hdr != null) { pctx.ctrFpsMilli = hdr.fpsMilli; pctx.ctrLastChapterMs = hdr.lastChapterStartMs; pctx.embeddedText = hdr.embeddedTextSubs(); }
             for (String rt : refTextsAll) {
                 try {
                     SubtitleSync.RefIn ri = new SubtitleSync.RefIn();

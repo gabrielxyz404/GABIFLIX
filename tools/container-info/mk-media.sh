@@ -11,6 +11,9 @@ ffmpeg -v error -y $(V 24000/1001) -c:v libx264 mp4_2397_end.mp4
 ffmpeg -v error -y $(V 25) -i a.srt -map 0 -map 1 -c:v libx264 -c:s mov_text mp4_25_sub.mp4
 ffmpeg -v error -y $(V 60000/1001) -c:v libx264 -movflags +faststart mp4_5994.mp4
 ffmpeg -v error -y $(V 24000/1001) -i a.srt -i a.srt -map 0 -map 1 -map 2 -c:v libx264 -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:1 language=spa mkv_2397_2subs.mkv
+FM=';FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/1000\nSTART=0\nEND=2500\ntitle=a\n[CHAPTER]\nTIMEBASE=1/1000\nSTART=2500\nEND=4000\ntitle=b\n'
+printf "$FM" > cap.txt
+ffmpeg -v error -y $(V 24000/1001) -i cap.txt -map 0 -map_chapters 1 -c:v libx264 mkv_cap.mkv
 : > esperado.txt
 for f in mkv_2397_sub.mkv mkv_25.mkv mp4_2997_fast.mp4 mp4_2397_end.mp4 mp4_25_sub.mp4 mp4_5994.mp4 mkv_2397_2subs.mkv; do
   fps=$(ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate -of csv=p=0 $f | python3 -c "from fractions import Fraction;import sys;print(round(float(Fraction(sys.stdin.read().strip()))*1000))")

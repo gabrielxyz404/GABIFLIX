@@ -16,6 +16,9 @@ public final class HeaderInfo {
     public long durationMs;
     /** fps real do vídeo em milésimos (23976, 25000, 29970...); 0 = não se sabe */
     public int fpsMilli;
+    /** MKV: início do último capítulo (ms; 0 = sem capítulos) e quantos há */
+    public long lastChapterStartMs;
+    public int chapters;
     /** nome do contentor: "mkv", "mp4" ou "" */
     public String container = "";
     /** faixas de legendas embutidas, por ordem de aparição (qualquer idioma) */
@@ -132,9 +135,27 @@ public final class HeaderInfo {
             if (id == 0x1F43B675L) return;                                                                                 // Cluster: já passou tudo o que interessa
             if (sz[0] < 0) return;
             long end = body + sz[0];
-            if (id == 0x1654AE6BL) { tracks(d, body, (int) Math.min(len, end), h); return; }                               // Tracks
+            if (id == 0x1654AE6BL) { tracks(d, body, (int) Math.min(len, end), h); if (end > len) return; p = (int) end; continue; }   // Tracks (os Chapters podem vir a seguir)
+            if (id == 0x1043A770L) { if (end <= len) chapters(d, body, (int) end, h, 0); else chapters(d, body, len, h, 0); if (end > len) return; p = (int) end; continue; }   // Chapters
             if (end > len) return;                                                                                         // o elemento passa do que lemos
             p = (int) end;
+        }
+    }
+
+    /** início (ms) do último capítulo: o maior ChapterTimeStart (0x91, ns) dentro de EditionEntry/ChapterAtom */
+    private static void chapters(byte[] d, int p, int end, HeaderInfo h, int depth) {
+        while (p < end && depth < 6) {
+            long id = readId(d, p, end);
+            if (id < 0) return;
+            int il = idLen(d[p]);
+            long[] sz = readSize(d, p + il, end);
+            if (sz == null || sz[0] < 0) return;
+            int body = p + il + (int) sz[1];
+            int e = (int) Math.min(end, body + sz[0]);
+            if (id == 0x45B9L || id == 0xB6L) chapters(d, body, e, h, depth + 1);
+            else if (id == 0x91L && body + sz[0] <= end) { long ms = uint(d, body, (int) sz[0]) / 1_000_000L; if (ms > h.lastChapterStartMs) h.lastChapterStartMs = ms; h.chapters++; }
+            if (body + sz[0] > end) return;
+            p = body + (int) sz[0];
         }
     }
 

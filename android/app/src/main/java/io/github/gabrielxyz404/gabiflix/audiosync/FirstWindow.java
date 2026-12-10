@@ -85,6 +85,11 @@ public final class FirstWindow {
         return o;
     }
 
+    /** interface para o canal C (outro agente): recebe o PCM JÁ REDUZIDO (probabilidade de fala a 10 ms por amostra) e a posição no filme, sem ler áudio aqui */
+    public static Out checkReduced(Cue[] mask, long startMs, float[] speechP10ms, long durMs, AudioAligner.Params AP, double scale) {
+        return check(mask, new Window(startMs, speechP10ms), durMs, AP, scale);
+    }
+
     /** lê e verifica numa thread de fundo (prioridade mínima); cb corre nessa thread, no máximo uma vez; deadlineMs corta a espera da captura */
     public static Thread launch(final Cue[] mask, final long durMs, final V5Flow.Grab grab, final AudioAligner.Params AP, final double scale, final java.util.function.Consumer<Out> cb) {
         Thread t = new Thread(() -> {

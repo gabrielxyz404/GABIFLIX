@@ -53,6 +53,7 @@ enum SubtitleSync {
     final class PreCtx {
         static let stepAll = 9
         var ctrFpsMilli = 0
+        var ctrLastChapterMs: Int64 = 0
         var embeddedText = 0
         var embStarts: [Int64]? = nil
         var refs: [RefIn] = []
@@ -324,7 +325,7 @@ enum SubtitleSync {
         var pk: PreStart.Pick? = nil
         var candOf: [Cand?] = []
         if ctx.step >= 1 && len >= SourceVersion.minRealMs {
-            let p = PreStart.decide(preItems(all, ctx, &candOf), PreStart.Ctr(durMs: len, fpsClass: ctx.ctrClass, embeddedText: ctx.embeddedText, fname: videoName ?? ""))
+            let p = PreStart.decide(preItems(all, ctx, &candOf), PreStart.Ctr(durMs: len, fpsClass: ctx.ctrClass, embeddedText: ctx.embeddedText, fname: videoName ?? "", lastChapterMs: ctx.ctrLastChapterMs))
             lg.a("\n  pré-arranque (consenso): " + p.groups + (p.item >= 0 ? " | " + p.why : ""))
             pk = p
         }
@@ -483,7 +484,7 @@ enum SubtitleSync {
         var pk: PreStart.Pick? = nil
         if ctx.step >= 1 {
             var tmp: [Cand?] = []
-            let p = PreStart.decide(preItems(all, ctx, &tmp), PreStart.Ctr(durMs: len, fpsClass: ctx.ctrClass, embeddedText: ctx.embeddedText, fname: videoName ?? ""))
+            let p = PreStart.decide(preItems(all, ctx, &tmp), PreStart.Ctr(durMs: len, fpsClass: ctx.ctrClass, embeddedText: ctx.embeddedText, fname: videoName ?? "", lastChapterMs: ctx.ctrLastChapterMs))
             lg.a("\n  pré-arranque (consenso): " + p.groups)
             pk = p
         }

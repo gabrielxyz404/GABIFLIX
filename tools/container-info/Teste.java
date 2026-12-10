@@ -22,6 +22,14 @@ public final class Teste {
             System.out.println((ok ? "OK    " : "FALHA ") + p[0] + " -> " + h);
             if (!ok) bad++;
         }
+        // capítulos MKV: o último começa em 2500 ms
+        if (Files.exists(dir.resolve("mkv_cap.mkv"))) {
+            byte[] all = Files.readAllBytes(dir.resolve("mkv_cap.mkv"));
+            HeaderInfo h = HeaderInfo.parse(all, Math.min(all.length, HeaderDuration.HEAD_BYTES));
+            boolean ok = Math.abs(h.lastChapterStartMs - 2500) <= 5 && h.chapters == 2 && Math.abs(h.fpsMilli - 23976) <= 2;
+            System.out.println((ok ? "OK    " : "FALHA ") + "mkv_cap.mkv capítulos=" + h.chapters + " último=" + h.lastChapterStartMs + " fps=" + h.fpsMilli);
+            if (!ok) bad++;
+        }
         // famílias
         int[][] fam = {{23976, 24}, {24000, 24}, {29970, 24}, {30000, 24}, {59940, 24}, {25000, 25}, {50000, 25}, {19200, 0}, {0, 0}};
         for (int[] f : fam) if (HeaderInfo.fpsClassOf(f[0]) != f[1]) { System.out.println("FALHA família " + f[0]); bad++; }

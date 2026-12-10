@@ -65,6 +65,8 @@ public final class PreStart {
         public int fpsClass;
         public int embeddedText;
         public String fname = "";
+        /** MKV: início do último capítulo (ms; 0 = não há): referência auxiliar do fim do diálogo se cair entre dur-600 s e dur-45 s */
+        public long lastChapterMs;
         public Ctr(long durMs, int fpsClass, int embeddedText, String fname) { this.durMs = durMs; this.fpsClass = fpsClass; this.embeddedText = embeddedText; this.fname = fname == null ? "" : fname; }
         public static final Ctr NONE = new Ctr(0, 0, 0, "");
     }
@@ -292,7 +294,21 @@ public final class PreStart {
             for (int[] x : keys) if (x[0] == k[0] && x[1] == k[1]) has = true;
             if (!has) keys.add(k);
         }
-        for (int[] key : keys) {
+        // o fim (tempo próprio, mediana dos membros) de cada subfamília e quantas subfamílias válidas há por grupo (DurScore do nível 2)
+        double[] rawEnd = new double[keys.size()];
+        for (int q = 0; q < keys.size(); q++) {
+            int[] key = keys.get(q);
+            ArrayList<Double> e = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                boolean inKey = key[0] >= 0 ? grp[i] == key[0] && sub[i] == key[1] : i == -1 - key[0];
+                if (inKey && items.get(i).lastMs > 0) e.add((double) items.get(i).lastMs);
+            }
+            java.util.Collections.sort(e);
+            rawEnd[q] = e.isEmpty() ? 0 : e.get(e.size() / 2);
+        }
+        double[] durSc = durScores(D, ctr == null ? 0 : ctr.lastChapterMs, keys, rawEnd);
+        for (int qk = 0; qk < keys.size(); qk++) {
+            int[] key = keys.get(qk);
             int members = 0;
             boolean anyPt = false, anyOther = false;
             ArrayList<Integer> mem = new ArrayList<>();
@@ -324,7 +340,7 @@ public final class PreStart {
             for (int q = 0; q < ends.length; q++) { Item it = items.get(mem.get(q)); double ff = pick.scaleOf[mem.get(q)] > 0 ? pick.scaleOf[mem.get(q)] : 1.0; ends[q] = ff * it.lastMs; }
             java.util.Arrays.sort(ends);
             double medEnd = ends.length == 0 ? 0 : ends[ends.length / 2];
-            double dur = durScore(D, medEnd);
+            double dur = durSc[qk];
             double score = W_MEMBERS * members + (anyPt && anyOther ? W_BOTH : 0) + (compat ? W_FPS : 0) + dur - (needScale ? PEN_SCALE : 0);
             // dentro da subfamília, a PT melhor: hash > mais completa > PT-PT > ordem do addon
             int bi = -1;
@@ -360,6 +376,57 @@ public final class PreStart {
         int dc = HeaderInfo.fpsClassOf(it.fps);
         if (dc == 0 || dc == C) return 1.0;
         return 0;
+    }
+
+    /**
+     * DurScore do nível 2 (auditoria externa). g = dur - fim (tempo próprio da legenda). Capítulos: se o último começa entre dur-600 s e dur-45 s serve de referência auxiliar do fim do diálogo.
+     * Caso A (2 ou mais subfamílias no mesmo grupo): g < -15 s veta (-10); entre as válidas a mais longa (menor g) +3, a mais curta -3.
+     * Caso B (1 só): g < -15 s: -10; [-15,30): +1; [30,240]: +2,5; (240, min(450, dPAL+180)]: decai de +2,5 a 0; g > max(420, dPAL+180): -2,5. Nunca se reescala só pela duração.
+     */
+    public static double[] durScores(long D, long chapMs, ArrayList<int[]> keys, double[] rawEnd) {
+        int n = keys.size();
+        double[] r = new double[n];
+        if (D < SourceVersion.MIN_REAL_MS) return r;
+        boolean chap = chapMs >= D - 600_000L && chapMs <= D - 45_000L;
+        double dPal = 0.04271 * D;
+        boolean[] done = new boolean[n];
+        for (int a = 0; a < n; a++) {
+            if (done[a]) continue;
+            ArrayList<Integer> same = new ArrayList<>();
+            for (int b = a; b < n; b++) if (!done[b] && keys.get(b)[0] == keys.get(a)[0] && keys.get(a)[0] >= 0) same.add(b);
+            if (same.isEmpty()) same.add(a);
+            for (int b : same) done[b] = true;
+            if (same.size() >= 2) {
+                // caso A
+                int lo = -1, hi = -1;
+                double gLo = 1e18, gHi = -1e18;
+                for (int b : same) {
+                    if (rawEnd[b] <= 0) continue;
+                    double g = D - rawEnd[b];
+                    if (g < -15_000) { r[b] = -10; continue; }
+                    if (g < gLo) { gLo = g; lo = b; }
+                    if (g > gHi) { gHi = g; hi = b; }
+                }
+                if (lo >= 0 && hi >= 0 && lo != hi) { r[lo] = 3.0; r[hi] = -3.0; }
+                else if (lo >= 0) r[lo] = 0;
+            } else {
+                int b = same.get(0);
+                if (rawEnd[b] <= 0) continue;
+                double g = (D - rawEnd[b]) / 1000.0, dp = dPal / 1000.0;
+                double up = Math.min(450, dp + 180);
+                if (g < -15) r[b] = -10;
+                else if (g < 30) r[b] = 1.0;
+                else if (g <= 240) r[b] = 2.5;
+                else if (g <= up) r[b] = up > 240 ? 2.5 * (up - g) / (up - 240) : 0;
+                else if (g > Math.max(420, dp + 180)) r[b] = -2.5;
+                if (chap) {
+                    // auxiliar: o fim do diálogo perto do início dos créditos (capítulo final) reforça; muito antes dele, enfraquece
+                    double de = rawEnd[b] - chapMs;
+                    if (de >= -60_000 && de <= 120_000) r[b] += 0.5; else if (de < -300_000) r[b] -= 0.5;
+                }
+            }
+        }
+        return r;
     }
 
     /** a pontuação da duração (relativa): -1 a +2 pela distância entre a duração do ficheiro e o fim da legenda (na escala do contentor) */

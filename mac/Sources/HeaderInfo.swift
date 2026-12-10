@@ -6,6 +6,9 @@ struct HeaderInfo {
     struct Sub { var lang = ""; var codec = ""; var text = false; var forced = false }
     var durationMs: Int64 = 0
     var fpsMilli = 0
+    /// MKV: início do último capítulo (ms; 0 = não há) e quantos há
+    var lastChapterStartMs: Int64 = 0
+    var chapters = 0
     var container = ""
     var subs: [Sub] = []
 
@@ -89,9 +92,26 @@ struct HeaderInfo {
             if id == 0x1F43B675 { return }
             if sz.0 < 0 { return }
             let end = Int64(body) + sz.0
-            if id == 0x1654AE6B { tracks(d, body, Int(min(Int64(len), end)), &h); return }
+            if id == 0x1654AE6B { tracks(d, body, Int(min(Int64(len), end)), &h); if end > Int64(len) { return }; p = Int(end); continue }
+            if id == 0x1043A770 { chapters(d, body, Int(min(Int64(len), end)), &h, 0); if end > Int64(len) { return }; p = Int(end); continue }
             if end > Int64(len) { return }
             p = Int(end)
+        }
+    }
+
+    private static func chapters(_ d: [UInt8], _ p0: Int, _ end: Int, _ h: inout HeaderInfo, _ depth: Int) {
+        var p = p0
+        while p < end && depth < 6 {
+            let id = readId(d, p, end)
+            if id < 0 { return }
+            let il = idLen(d[p])
+            guard let sz = readSize(d, p + il, end), sz.0 >= 0 else { return }
+            let body = p + il + sz.1
+            let e = Int(min(Int64(end), Int64(body) + sz.0))
+            if id == 0x45B9 || id == 0xB6 { chapters(d, body, e, &h, depth + 1) }
+            else if id == 0x91 && Int64(body) + sz.0 <= Int64(end) { let ms = uint(d, body, Int(sz.0)) / 1_000_000; if ms > h.lastChapterStartMs { h.lastChapterStartMs = ms }; h.chapters += 1 }
+            if Int64(body) + sz.0 > Int64(end) { return }
+            p = body + Int(sz.0)
         }
     }
 

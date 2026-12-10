@@ -29,6 +29,8 @@ enum PreStart {
         var fpsClass = 0
         var embeddedText = 0
         var fname = ""
+        /// MKV: início do último capítulo (ms; 0 = não há)
+        var lastChapterMs: Int64 = 0
     }
 
     final class Pick {
@@ -77,6 +79,50 @@ enum PreStart {
         let dc = HeaderInfo.fpsClassOf(it.fps)
         if dc == 0 || dc == C { return 1.0 }
         return 0
+    }
+
+    /// DurScore do nível 2 (auditoria externa); espelha PreStart.durScores do Java
+    static func durScores(_ D: Int64, _ chapMs: Int64, _ keys: [[Int]], _ rawEnd: [Double]) -> [Double] {
+        let n = keys.count
+        var r = [Double](repeating: 0, count: n)
+        if D < SourceVersion.minRealMs { return r }
+        let chap = chapMs >= D - 600_000 && chapMs <= D - 45_000
+        let dPal = 0.04271 * Double(D)
+        var done = [Bool](repeating: false, count: n)
+        for a in 0..<n {
+            if done[a] { continue }
+            var same: [Int] = []
+            for b in a..<n where !done[b] && keys[b][0] == keys[a][0] && keys[a][0] >= 0 { same.append(b) }
+            if same.isEmpty { same.append(a) }
+            for b in same { done[b] = true }
+            if same.count >= 2 {
+                var lo = -1, hi = -1
+                var gLo = 1e18, gHi = -1e18
+                for b in same {
+                    if rawEnd[b] <= 0 { continue }
+                    let g = Double(D) - rawEnd[b]
+                    if g < -15_000 { r[b] = -10; continue }
+                    if g < gLo { gLo = g; lo = b }
+                    if g > gHi { gHi = g; hi = b }
+                }
+                if lo >= 0 && hi >= 0 && lo != hi { r[lo] = 3.0; r[hi] = -3.0 } else if lo >= 0 { r[lo] = 0 }
+            } else {
+                let b = same[0]
+                if rawEnd[b] <= 0 { continue }
+                let g = (Double(D) - rawEnd[b]) / 1000.0, dp = dPal / 1000.0
+                let up = min(450.0, dp + 180)
+                if g < -15 { r[b] = -10 }
+                else if g < 30 { r[b] = 1.0 }
+                else if g <= 240 { r[b] = 2.5 }
+                else if g <= up { r[b] = up > 240 ? 2.5 * (up - g) / (up - 240) : 0 }
+                else if g > max(420.0, dp + 180) { r[b] = -2.5 }
+                if chap {
+                    let de = rawEnd[b] - Double(chapMs)
+                    if de >= -60_000 && de <= 120_000 { r[b] += 0.5 } else if de < -300_000 { r[b] -= 0.5 }
+                }
+            }
+        }
+        return r
     }
 
     static func durScore(_ D: Int64, _ endMs: Double) -> Double {
@@ -247,7 +293,19 @@ enum PreStart {
             let k = grp[i] >= 0 && sub[i] >= 0 ? [grp[i], sub[i]] : [-1 - i, 0]
             if !keys.contains(where: { $0[0] == k[0] && $0[1] == k[1] }) { keys.append(k) }
         }
-        for key in keys {
+        var rawEnd = [Double](repeating: 0, count: keys.count)
+        for q in 0..<keys.count {
+            let key = keys[q]
+            var e: [Double] = []
+            for i in 0..<n {
+                let inKey = key[0] >= 0 ? (grp[i] == key[0] && sub[i] == key[1]) : (i == -1 - key[0])
+                if inKey && items[i].lastMs > 0 { e.append(Double(items[i].lastMs)) }
+            }
+            e.sort()
+            rawEnd[q] = e.isEmpty ? 0 : e[e.count / 2]
+        }
+        let durSc = durScores(D, ctr.lastChapterMs, keys, rawEnd)
+        for (qk, key) in keys.enumerated() {
             var members = 0
             var anyPt = false, anyOther = false
             var mem: [Int] = []
@@ -276,7 +334,8 @@ enum PreStart {
             for i in mem { let ff = pick.scaleOf[i] > 0 ? pick.scaleOf[i] : 1.0; ends.append(ff * Double(items[i].lastMs)) }
             ends.sort()
             let medEnd = ends.isEmpty ? 0 : ends[ends.count / 2]
-            let dur = durScore(D, medEnd)
+            _ = medEnd
+            let dur = durSc[qk]
             let score = wMembers * Double(members) + (anyPt && anyOther ? wBoth : 0) + (compat ? wFps : 0) + dur - (needScale ? penScale : 0)
             var bi = -1
             var bq = -1e9

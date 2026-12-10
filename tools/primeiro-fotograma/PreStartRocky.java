@@ -68,6 +68,21 @@ public class PreStartRocky {
         // 5) âncora com fim incompatível com a duração: não vale
         PreStart.Pick bad2 = PreStart.decide(items, new PreStart.Ctr(5_490_000L + 900_000L, 24, 0, ""), null);
         check(bad2.level != 0, "âncora cujo fim não bate com a duração não decide (nível " + bad2.level + ")");
+        // DurScore da auditoria: caso B (1 subfamília) e caso A (2 no mesmo grupo)
+        long DD = 6_000_000L;
+        double dp = 0.04271 * DD / 1000;
+        double[] tests = {-20, 0, 29, 30, 240, 240 + (Math.min(450, dp + 180) - 240) / 2, Math.min(450, dp + 180), Math.max(420, dp + 180) + 1};
+        double[] want = {-10, 1.0, 1.0, 2.5, 2.5, 1.25, 0.0, -2.5};
+        for (int qq = 0; qq < tests.length; qq++) {
+            java.util.ArrayList<int[]> k1 = new java.util.ArrayList<>(); k1.add(new int[]{0, 0});
+            double got = PreStart.durScores(DD, 0, k1, new double[]{DD - tests[qq] * 1000})[0];
+            check(Math.abs(got - want[qq]) < 0.01, "DurScore B g=" + tests[qq] + "s -> " + got + " (esperado " + want[qq] + ")");
+        }
+        java.util.ArrayList<int[]> k2 = new java.util.ArrayList<>(); k2.add(new int[]{0, 0}); k2.add(new int[]{0, 1});
+        double[] A = PreStart.durScores(DD, 0, k2, new double[]{DD - 60_000, (DD - 60_000) / 1.04271});
+        check(A[0] == 3.0 && A[1] == -3.0, "DurScore A: a mais longa +3, a mais curta -3 (" + A[0] + ", " + A[1] + ")");
+        A = PreStart.durScores(DD, 0, k2, new double[]{DD + 60_000, DD - 60_000});
+        check(A[0] == -10 && A[1] == 0.0, "DurScore A: veto da que passa o ficheiro (" + A[0] + ", " + A[1] + ")");
         long[] ns = new long[30];
         for (int i = 0; i < ns.length; i++) { long t0 = System.nanoTime(); PreStart.decide(items, new PreStart.Ctr(5_490_000L, 24, 0, ""), null); ns[i] = System.nanoTime() - t0; }
         System.out.printf(Locale.ROOT, "CPU decide (11 legendas, 1.ª chamada a frio): %.0f ms%n", ns[0] / 1e6);
