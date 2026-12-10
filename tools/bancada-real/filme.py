@@ -83,13 +83,14 @@ def main():
         fixo = None
     if fixo is not None:
         antes = len(items)
-        items = [s for s in items if hid(s) in set(fixo)]
+        # a lista fixa vale para as PT (o que variou entre corridas); as de outro idioma (referencias SO para o consenso, como no produto corrigido) escolhem-se pela regra do produto entre as do addon
+        items = [s for s in items if hid(s) in set(fixo) or not is_pt(s.get("lang"))]
         log("  pool fixo: %d de %d itens do addon; %d do pool fixo em falta" % (len(items), antes, len(set(fixo)) - len(items)))
     pt = [s for s in items if is_pt(s.get("lang"))][:40]
     hmark = lambda s: str(s.get("m", "")).lower() in ("h", "hash", "moviehash")
     eng = [s for s in items if (s.get("lang") or "").lower() in ("eng", "en")]
     refs = [s for s in eng if hmark(s)][:3] + [s for s in items if hmark(s) and not is_pt(s.get("lang")) and s not in eng][:3]
-    extra_eng = [s for s in eng if s not in refs][: max(0, 2 - len([s for s in refs if s in eng]))]
+    extra_eng = [s for s in eng if s not in refs][: max(0, 5 - len([s for s in refs if s in eng]))]   # ate 5 EN descarregadas: o motor escolhe 3 pela regra do produto (SubtitleSync.parse: refs + consRefs)
     sel = [("pt", s) for s in pt] + [("eng", s) for s in refs + extra_eng]
     tsv = os.path.join(cache, "subs.tsv")
     rows = []
