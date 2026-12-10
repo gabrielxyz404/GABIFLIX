@@ -24,7 +24,7 @@ jobs:
         run: |
           D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
           mkdir -p /tmp/v5
-          javac -nowarn -encoding UTF-8 -d /tmp/v5 $D/*.java $(ls tools/legendas-v5/*.java | grep -v V5Replay)
+          javac -nowarn -encoding UTF-8 -d /tmp/v5 $D/*.java $(ls tools/legendas-v5/*.java | grep -v V5Replay) tools/legendas-v3/V3Bench.java
           F=tools/legendas-v5/fixtures/rocky4-tempos.json
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 5 | tee consenso-rocky.txt
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusSynth $F | tee consenso-synth.txt
