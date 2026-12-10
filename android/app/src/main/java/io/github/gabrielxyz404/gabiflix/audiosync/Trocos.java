@@ -49,6 +49,26 @@ public final class Trocos {
         public double maxEdgeMs = 300_000, edgeProbeMs = 100_000;
         /** nenhum bloco de um troço pode ter um pico forte noutro atraso e não apoiar o do troço (como o árbitro, maxContra) */
         public int maxContra = 0;
+        // ---- especificação da auditoria externa (nats = a unidade do LLR do Arbiter: se ele mudar a definição, mudam estes limiares)
+        /** ganho (nats) do modelo por troços sobre o modelo único nos mesmos blocos: modo A (corte visto no consenso) total; modo B (corte só pelo áudio) por corte */
+        public double gainA = 6.0, gainB = 12.0;
+        /** modo B ligado (corte só pelo áudio, localizado por busca binária): nas medições da bancada o modo A é o do produto até haver prova */
+        public boolean modeB = false;
+        /** DP sobre as regiões: custo (nats) de um corte e saltos permitidos (ms); duas tramas ou menos = o mesmo patamar */
+        public double lambdaCut = 6.0, cutMinMs = 1500, cutMaxMs = 180_000;
+        public int sameFrames = 2;
+        /** modo B: troço >= 15 % do filme ou >= 10 min */
+        public double minPieceFracB = 0.15, minPieceMsB = 600_000;
+        /** modo A: uma região forte basta num troço com menos de cleanPieceFrac do filme se o consenso está limpo (os saltos concordam com o áudio) */
+        public double strongRegionZ = 4.0, cleanPieceFrac = 0.20;
+        /** localização do corte: sondas curtas em busca binária (s1 - s2 >= probeDecide decide), pára com incerteza <= locMaxUncertMs; encaixa na maior pausa >= snapPauseMs */
+        public int probes = 3;
+        public long probeLenMs = 15_000;
+        public double probeDecide = 2.0, locMaxUncertMs = 120_000, snapPauseMs = 4000;
+        /** depois das sondas, uma incerteza maior que isto (ms) recusa: as falas dessa zona ficariam sem prova */
+        public double locAcceptMs = 240_000;
+        /** bordas sem áudio ouvido (< edgeLo ou > edgeHi do filme): pede 1 sonda a 5 % / 95 % (o patamar vizinho estende-se sem contradição) */
+        public double edgeLo = 0.15, edgeHi = 0.85;
         /** um bloco que no atraso de outro troço tem z >= crossZ (mais zSupportShort se curto), mais crossGap acima do seu, e não apoia o seu: contradição cruzada */
         public double crossZ = 2.5, crossGap = 2.5;
     }
@@ -59,6 +79,8 @@ public final class Trocos {
         public int nConf = 1;
         public double gapS, gapP;
         public String srcs = "";
+        /** corte localizado só pelo áudio (modo B) */
+        public boolean audioOnly;
         public double mid() { return pb; }
     }
 
@@ -80,6 +102,8 @@ public final class Trocos {
         /** zona de cada fronteira no tempo do ficheiro e a distância (ms) do bloco mais próximo de cada lado; contradições nos troços */
         public double[] zl = new double[0], zh = new double[0], edgeL = new double[0], edgeR = new double[0];
         public int contra;
+        public double gainNats = Double.NaN;
+        public boolean edgeLoNeed, edgeHiNeed, audioOnly;
         /** por bloco de cada troço: "troço:segundo do filme:z no atraso do troço:maior z noutro atraso" (só números) */
         public String blocks = "";
         /** o resultado melhor, mesmo sem aplicar (para registo) */
@@ -156,31 +180,100 @@ public final class Trocos {
         return best;
     }
 
+    // ------------------------------------------------------------------ tabelas por região (rápidas)
+    /** a região: blocos, centro e extensão no tempo do ficheiro */
+    static final class Reg {
+        int n;
+        double c, t0 = 1e18, t1 = -1e18;
+        boolean shortOnly = true;
+        ArrayList<Arbiter.Obs> blocks = new ArrayList<>();
+    }
+
+    /** por escala k: o LLR (milésimos de nat) e o e (z da região, limitado a zCap) de cada região em cada atraso; short para caber em poucos MB */
+    static final class Tab {
+        double k;
+        int R, M;
+        short[][] ell, e;
+    }
+
+    static Reg[] regionsOfObs(Arbiter.Obs[] obs, int R, Arbiter.Params AB) {
+        Reg[] reg = new Reg[R];
+        for (int r = 0; r < R; r++) reg[r] = new Reg();
+        for (Arbiter.Obs o : obs) {
+            Reg g = reg[o.region];
+            double hw = o.shortBlock ? 10_000 : AB.blockMs / 2.0;
+            g.n++; g.c += o.uMs; g.t0 = Math.min(g.t0, o.uMs - hw); g.t1 = Math.max(g.t1, o.uMs + hw);
+            if (!o.shortBlock) g.shortOnly = false;
+            g.blocks.add(o);
+        }
+        for (Reg g : reg) if (g.n > 0) g.c /= g.n;
+        return reg;
+    }
+
+    /** tabela do LLR por z (passo 0,01) para não chamar exp nos 30 mil atrasos de cada região */
+    static double[] lut(Arbiter.Params AB) {
+        int n = (int) ((20.0 - AB.zFloor) / 0.01) + 2;
+        double[] t = new double[n];
+        for (int i = 0; i < n; i++) t[i] = Arbiter.llr(AB.zFloor + i * 0.01, AB);
+        return t;
+    }
+
+    static Tab buildTab(Arbiter.Obs[] obs, int R, double k, boolean withE, Arbiter.Params AB, double[] lut) {
+        int Q = AB.lagFrames, M = 2 * Q + 1;
+        Tab T = new Tab();
+        T.k = k; T.R = R; T.M = M;
+        T.ell = new short[R][M];
+        if (withE) T.e = new short[R][M];
+        int nb = obs.length;
+        int[] shift = new int[nb], reg = new int[nb];
+        int[] cnt = new int[R];
+        double alpha = 1.0 - 1.0 / k;
+        for (int b = 0; b < nb; b++) { shift[b] = (int) Math.floor(alpha * obs[b].uMs / AB.frameMs + 0.5); reg[b] = obs[b].region; cnt[reg[b]]++; }
+        double[] inv = new double[R];
+        for (int r = 0; r < R; r++) inv[r] = cnt[r] == 0 ? 0 : 1.0 / Math.sqrt(cnt[r]);
+        float[][] zz = new float[nb][];
+        for (int b = 0; b < nb; b++) zz[b] = obs[b].z;
+        double[] acc = new double[R];
+        for (int mi = 0; mi < M; mi++) {
+            Arrays.fill(acc, 0);
+            for (int b = 0; b < nb; b++) {
+                int idx = mi + shift[b];
+                if (idx >= 0 && idx < M) acc[reg[b]] += zz[b][idx];
+            }
+            for (int r = 0; r < R; r++) {
+                double e = acc[r] * inv[r];
+                double ec = e > AB.zCap ? AB.zCap : e;
+                double x = e > AB.zCap ? AB.zCap + AB.capSlope * (e - AB.zCap) : (e < AB.zFloor ? AB.zFloor : e);
+                int li = (int) ((x - AB.zFloor) / 0.01 + 0.5);
+                if (li >= lut.length) li = lut.length - 1;
+                T.ell[r][mi] = (short) Math.round(lut[li] * 1000.0);
+                if (withE) T.e[r][mi] = (short) Math.round(ec * 1000.0);
+            }
+        }
+        return T;
+    }
+
     // ------------------------------------------------------------------ (b) o ajuste por troços
     static final class Fit {
         int J;
         double k;
-        double[] d, z, sc, mu, sd;
-        int[] sup, nblk, nreg;
+        double[] d, z, sc, mu, sd, maxE;
+        int[] sup, nreg, pieceOf;
         double[] zl, zh;      // zona (tempo do ficheiro) de cada fronteira
-        ArrayList<Arbiter.Obs> kept = new ArrayList<>();
         double zSum;
-        boolean full;         // todos os troços têm blocos
-        Arbiter.Obs[][] parts;
+        boolean full;         // todos os troços têm regiões
+        ArrayList<Arbiter.Obs>[] parts;
         int contra, cross;
         double[] edgeL, edgeR;
+        double[] S1;          // soma dos LLR das regiões mantidas (um só deslocamento, a mesma escala)
     }
 
     /** {índice do pico, valor, média do fundo, desvio do fundo, z} */
     static double[] peakStat(double[] S, Arbiter.Params P) {
         int M = S.length, bi = 0;
         for (int i = 1; i < M; i++) if (S[i] > S[bi]) bi = i;
-        double mu = 0, s2 = 0;
-        int c = 0;
-        for (int i = 0; i < M; i++) if (Math.abs(i - bi) > P.bgExcl) { mu += S[i]; s2 += S[i] * S[i]; c++; }
-        mu /= Math.max(1, c);
-        double sd = Math.sqrt(Math.max(1e-12, s2 / Math.max(1, c) - mu * mu));
-        return new double[]{bi, S[bi], mu, sd, (S[bi] - mu) / sd};
+        double[] bg = bgOf(S, bi, P);
+        return new double[]{bi, S[bi], bg[0], bg[1], (S[bi] - bg[0]) / bg[1]};
     }
 
     static double[] bgOf(double[] S, int bi, Arbiter.Params P) {
@@ -191,68 +284,64 @@ public final class Trocos {
         return new double[]{mu, Math.sqrt(Math.max(1e-12, s2 / Math.max(1, c) - mu * mu))};
     }
 
-    static double zAt(Arbiter.Obs o, double k, double d, Arbiter.Params AB) {
+    public static double zAt(Arbiter.Obs o, double k, double d, Arbiter.Params AB) {
         int p0 = AB.lagFrames + (int) Math.floor((1.0 - 1.0 / k) * o.uMs / AB.frameMs + 0.5) + (int) Math.round(d / (AB.frameMs * k));
         return p0 >= 0 && p0 < o.z.length ? o.z[p0] : 0;
     }
 
-    static boolean[] shortRegions(Arbiter.Obs[] obs, int R) {
-        boolean[] sr = new boolean[R];
-        Arrays.fill(sr, true);
-        for (Arbiter.Obs o : obs) if (!o.shortBlock) sr[o.region] = false;
-        return sr;
+    static double[] sumRows(Tab T, java.util.List<Integer> rows) {
+        double[] S = new double[T.M];
+        for (int r : rows) { short[] a = T.ell[r]; for (int m = 0; m < T.M; m++) S[m] += a[m]; }
+        for (int m = 0; m < T.M; m++) S[m] /= 1000.0;
+        return S;
     }
 
-    static Fit fit(Arbiter.Obs[] obs, int R, double k, ArrayList<Cut> sel, double dInit, Arbiter.Params AB, Params P, long durMs) {
-        int J = sel.size() + 1;
+    @SuppressWarnings("unchecked")
+    static Fit fit(Tab T, Reg[] reg, ArrayList<Cut> sel, double dInit, Arbiter.Params AB, Params P) {
+        int J = sel.size() + 1, R = T.R;
+        double k = T.k;
         Fit F = new Fit();
         F.J = J; F.k = k;
         F.d = new double[J];
         Arrays.fill(F.d, dInit);
-        F.z = new double[J]; F.sc = new double[J]; F.mu = new double[J]; F.sd = new double[J];
-        F.sup = new int[J]; F.nblk = new int[J]; F.nreg = new int[J];
+        F.z = new double[J]; F.sc = new double[J]; F.mu = new double[J]; F.sd = new double[J]; F.maxE = new double[J];
+        F.sup = new int[J]; F.nreg = new int[J];
         F.zl = new double[Math.max(0, J - 1)]; F.zh = new double[Math.max(0, J - 1)];
+        F.pieceOf = new int[R];
         final double slack = 2000;
-        for (int it = 0; it < 5; it++) {
+        for (int it = 0; it < 4; it++) {
             for (int c = 0; c < J - 1; c++) {
                 double lo = k * sel.get(c).pb + F.d[c], hi = k * sel.get(c).pa + F.d[c + 1];
                 F.zl[c] = Math.min(lo, hi); F.zh[c] = Math.max(lo, hi);
             }
-            ArrayList<ArrayList<Arbiter.Obs>> sub = new ArrayList<>();
-            for (int j = 0; j < J; j++) sub.add(new ArrayList<>());
-            F.kept.clear();
-            for (Arbiter.Obs o : obs) {
-                double hw = o.shortBlock ? 10_000 : AB.blockMs / 2.0;
+            ArrayList<ArrayList<Integer>> rows = new ArrayList<>();
+            for (int j = 0; j < J; j++) rows.add(new ArrayList<>());
+            for (int r = 0; r < R; r++) {
+                F.pieceOf[r] = -1;
+                if (reg[r].n == 0) continue;
                 for (int j = 0; j < J; j++) {
-                    boolean afterPrev = j == 0 || o.uMs - hw - slack >= F.zh[j - 1];
-                    boolean beforeNext = j == J - 1 || o.uMs + hw + slack <= F.zl[j];
-                    if (afterPrev && beforeNext) { sub.get(j).add(o); F.kept.add(o); break; }
+                    boolean afterPrev = j == 0 || reg[r].t0 - slack >= F.zh[j - 1];
+                    boolean beforeNext = j == J - 1 || reg[r].t1 + slack <= F.zl[j];
+                    if (afterPrev && beforeNext) { rows.get(j).add(r); F.pieceOf[r] = j; break; }
                 }
             }
             boolean full = true;
-            F.parts = new Arbiter.Obs[J][];
-            for (int j = 0; j < J; j++) F.parts[j] = sub.get(j).toArray(new Arbiter.Obs[0]);
             double[] nd = F.d.clone();
-            boolean[] sr = shortRegions(obs, R);
             for (int j = 0; j < J; j++) {
-                Arbiter.Obs[] so = sub.get(j).toArray(new Arbiter.Obs[0]);
-                F.nblk[j] = so.length;
-                if (so.length == 0) { full = false; F.sup[j] = 0; F.nreg[j] = 0; F.z[j] = 0; continue; }
-                double[][] e = new double[R][2 * AB.lagFrames + 1];
-                double[] S = Arbiter.sumCurve(so, R, k, AB, e);
+                if (rows.get(j).isEmpty()) { full = false; F.sup[j] = 0; F.nreg[j] = 0; F.z[j] = 0; continue; }
+                double[] S = sumRows(T, rows.get(j));
                 double[] ps = peakStat(S, AB);
                 int bi = (int) ps[0];
                 nd[j] = (bi - AB.lagFrames) * (double) AB.frameMs * k;
                 F.sc[j] = ps[1]; F.mu[j] = ps[2]; F.sd[j] = ps[3]; F.z[j] = ps[4];
-                boolean[] has = new boolean[R];
-                for (Arbiter.Obs o : so) has[o.region] = true;
-                int sup = 0, nr = 0;
-                for (int r = 0; r < R; r++) {
-                    if (!has[r]) continue;
-                    nr++;
-                    if (e[r][bi] >= AB.zSupport + (sr[r] ? AB.zSupportShort : 0)) sup++;
+                int sup = 0;
+                F.maxE[j] = 0;
+                for (int r : rows.get(j)) {
+                    double e = T.e[r][bi] / 1000.0;
+                    if (e >= AB.zSupport + (reg[r].shortOnly ? AB.zSupportShort : 0)) sup++;
+                    F.maxE[j] = Math.max(F.maxE[j], e);
                 }
-                F.sup[j] = sup; F.nreg[j] = nr;
+                F.sup[j] = sup; F.nreg[j] = rows.get(j).size();
             }
             F.full = full;
             boolean same = true;
@@ -260,7 +349,6 @@ public final class Trocos {
             F.d = nd;
             if (same || !full) break;
         }
-        // as zonas finais com os d finais
         for (int c = 0; c < J - 1; c++) {
             double lo = k * sel.get(c).pb + F.d[c], hi = k * sel.get(c).pa + F.d[c + 1];
             F.zl[c] = Math.min(lo, hi); F.zh[c] = Math.max(lo, hi);
@@ -268,16 +356,25 @@ public final class Trocos {
         double num = 0, den = 0;
         for (int j = 0; j < J; j++) { num += F.sc[j] - F.mu[j]; den += F.sd[j] * F.sd[j]; }
         F.zSum = den > 0 ? num / Math.sqrt(den) : 0;
-        // contradições e distância dos blocos às fronteiras
+        return F;
+    }
+
+    /** contradições, blocos que se ajustam ao deslocamento de outro troço e distância das fronteiras: só para os modelos que ainda podem ganhar (custa um varrimento dos blocos) */
+    @SuppressWarnings("unchecked")
+    static void checks(Fit F, Reg[] reg, Arbiter.Params AB, Params P) {
+        int J = F.J;
+        double k = F.k;
+        F.parts = new ArrayList[J];
+        for (int j = 0; j < J; j++) F.parts[j] = new ArrayList<>();
+        for (int r = 0; r < reg.length; r++) if (F.pieceOf[r] >= 0) F.parts[F.pieceOf[r]].addAll(reg[r].blocks);
         F.contra = 0; F.cross = 0;
         F.edgeL = new double[Math.max(0, J - 1)]; F.edgeR = new double[Math.max(0, J - 1)];
         Arrays.fill(F.edgeL, 1e12); Arrays.fill(F.edgeR, 1e12);
         for (int j = 0; j < J; j++) {
             Arbiter.Cand cc = new Arbiter.Cand();
             cc.k = k; cc.m = (int) Math.round(F.d[j] / (AB.frameMs * k));
-            if (F.parts[j].length > 0) F.contra += Arbiter.contradictions(F.parts[j], cc, AB);
+            if (!F.parts[j].isEmpty()) F.contra += Arbiter.contradictions(F.parts[j].toArray(new Arbiter.Obs[0]), cc, AB);
             for (Arbiter.Obs o : F.parts[j]) {
-                // um bloco que se ajusta ao deslocamento de OUTRO troço (z claro) e não ao do seu: o corte está no sítio errado
                 double own = zAt(o, k, F.d[j], AB);
                 for (int i = 0; i < J; i++) {
                     if (i == j) continue;
@@ -289,66 +386,58 @@ public final class Trocos {
                 if (j > 0) F.edgeR[j - 1] = Math.min(F.edgeR[j - 1], (o.uMs - hw) - F.zh[j - 1]);
             }
         }
-        return F;
-    }
-
-    /** o melhor modelo de UM só deslocamento (cada escala) nos mesmos blocos: {total, z, k, d} do melhor, e o total da hipótese "sem correção" (NaN se não há) */
-    static double[] singleAlt(Arbiter.Obs[] kept, int R, double[] kSet, double curK, double curD, Arbiter.Params AB) {
-        double best = -1e18, bz = 0, bk = 1, bd = 0, cur = Double.NaN;
-        boolean hasCur = !Double.isNaN(curK) && !Double.isNaN(curD);
-        for (double k : kSet) {
-            double[] S = Arbiter.sumCurve(kept, R, k, AB, null);
-            double[] ps = peakStat(S, AB);
-            double lp = Math.log(Arbiter.priorOf(AB, k, hasCur ? curK : Double.NaN, hasCur));
-            double tot = ps[4] + lp;
-            if (tot > best) { best = tot; bz = ps[4]; bk = k; bd = (ps[0] - AB.lagFrames) * (double) AB.frameMs * k; }
-            if (hasCur && Math.abs(k - curK) < 1e-9) {
-                int ci = (int) Math.floor(curD / (AB.frameMs * k) + 0.5) + AB.lagFrames;
-                if (ci >= 0 && ci < S.length) {
-                    double[] bg = bgOf(S, (int) ps[0], AB);
-                    double zc = (S[ci] - bg[0]) / bg[1];
-                    cur = zc + lp;
-                }
-            }
-        }
-        return new double[]{best, bz, bk, bd, cur};
     }
 
     static String f0(double x) { return String.format(Locale.ROOT, "%.0f", x); }
 
     /**
-     * Avalia os modelos por troços (1 ou 2 cortes entre os propostos) para as escalas de kSet e devolve o veredicto.
+     * Avalia os modelos por troços (1 ou 2 cortes entre os propostos) e devolve o veredicto. A escala dos modelos é a das primeiras (no máximo 2) de kSet; as alternativas
+     * de um só deslocamento usam todas as de kSet. CPU: uma tabela por escala (a única parte cara) e depois só somas de linhas.
      * @param obs observações do grupo (já com regiões); @param mask as falas do pivô (para a zona sem prova)
      */
     public static Result evaluate(Arbiter.Obs[] obs, int g, Cue[] mask, ArrayList<Cut> cuts, double[] kSet, double curK, double curD, long durMs, Arbiter.Params AB, Params P) {
         Result res = new Result();
         res.g = g;
         res.nCuts = cuts.size();
-        if (cuts.isEmpty() && P.requireConsensus) { res.state = NONE; res.why = "sem pontos de corte do consenso"; return res; }
+        if (cuts.isEmpty()) { res.state = NONE; res.why = "sem pontos de corte"; return res; }
         if (obs.length == 0) { res.state = NONE; res.why = "sem blocos"; return res; }
         int R = 0;
         for (Arbiter.Obs o : obs) R = Math.max(R, o.region + 1);
+        Reg[] reg = regionsOfObs(obs, R, AB);
         boolean hasCur = !Double.isNaN(curK) && !Double.isNaN(curD);
         int nSpeech = 0;
         for (Cue c : mask) if (c.speech) nSpeech++;
-        // candidatos de d inicial: os 3 melhores picos globais de cada escala
+        double[] lut = lut(AB);
+        int nModelK = Math.min(2, kSet.length);
+        Tab[] tabs = new Tab[kSet.length];
+        for (int i = 0; i < kSet.length; i++) tabs[i] = buildTab(obs, R, kSet[i], i < nModelK, AB, lut);
         ArrayList<ArrayList<Cut>> subsets = new ArrayList<>();
         for (int i = 0; i < cuts.size(); i++) { ArrayList<Cut> s = new ArrayList<>(); s.add(cuts.get(i)); subsets.add(s); }
         if (P.maxPieces >= 3) for (int i = 0; i < cuts.size(); i++) for (int j = i + 1; j < cuts.size(); j++) {
             ArrayList<Cut> s = new ArrayList<>(); s.add(cuts.get(i)); s.add(cuts.get(j)); subsets.add(s);
         }
-        class Cand { Fit f; ArrayList<Cut> sel; double total, alt, altZ, curTot; boolean valid; String why = ""; double[] sa; }
+        class Cand { Fit f; ArrayList<Cut> sel; double total, alt; boolean valid; String why = ""; }
         ArrayList<Cand> cands = new ArrayList<>();
-        for (double k : kSet) {
-            double[] Sall = Arbiter.sumCurve(obs, R, k, AB, null);
+        ArrayList<Integer> allRows = new ArrayList<>();
+        for (int r = 0; r < R; r++) if (reg[r].n > 0) allRows.add(r);
+        for (int ki = 0; ki < nModelK; ki++) {
+            Tab T = tabs[ki];
+            double k = T.k;
+            double[] Sall = sumRows(T, allRows);
             ArrayList<Double> inits = new ArrayList<>();
-            Arbiter.Cand[] pk = Arbiter.peaks(Sall, 3, AB);
-            for (Arbiter.Cand c : pk) inits.add(c.m * (double) AB.frameMs * k);
+            ArrayList<Integer> pk = new ArrayList<>();
+            double[] tmp = Sall.clone();
+            for (int t = 0; t < 2; t++) {
+                int bi = 0;
+                for (int i = 1; i < tmp.length; i++) if (tmp[i] > tmp[bi]) bi = i;
+                inits.add((bi - AB.lagFrames) * (double) AB.frameMs * k);
+                for (int i = Math.max(0, bi - AB.bgExcl); i <= Math.min(tmp.length - 1, bi + AB.bgExcl); i++) tmp[i] = -1e18;
+            }
             double lp = Math.log(Arbiter.priorOf(AB, k, hasCur ? curK : Double.NaN, hasCur));
             for (ArrayList<Cut> sel : subsets) {
                 Cand best = null;
                 for (double d0 : inits) {
-                    Fit f = fit(obs, R, k, sel, d0, AB, P, durMs);
+                    Fit f = fit(T, reg, sel, d0, AB, P);
                     Cand c = new Cand();
                     c.f = f; c.sel = sel;
                     c.total = f.zSum - P.penPerPiece * (f.J - 1) + lp;
@@ -358,22 +447,20 @@ public final class Trocos {
             }
         }
         res.nModels = cands.size();
-        // validade estrutural de cada modelo
+        // validade estrutural barata
         for (Cand c : cands) {
             Fit f = c.f;
             c.valid = f.full;
-            if (!f.full) { c.why = "troço sem blocos"; continue; }
+            if (!f.full) { c.why = "troço sem regiões"; continue; }
             for (int j = 0; j + 1 < f.J; j++) if (Math.abs(f.d[j + 1] - f.d[j]) < P.minJumpMs) { c.valid = false; c.why = "salto do áudio < " + f0(P.minJumpMs) + " ms"; }
             if (!c.valid) continue;
-            // troços com pelo menos minPieceFrac do filme (tempo do ficheiro)
+            boolean audioOnlyM = c.sel.get(0).audioOnly;
             for (int j = 0; j < f.J; j++) {
                 double lo = j == 0 ? 0 : f.zh[j - 1], hi = j == f.J - 1 ? durMs : f.zl[j];
-                if (hi - lo < P.minPieceFrac * durMs) { c.valid = false; c.why = "troço " + j + " com menos de " + f0(100 * P.minPieceFrac) + "% do filme"; }
+                boolean sizeOk = audioOnlyM ? (hi - lo >= P.minPieceFracB * durMs || hi - lo >= P.minPieceMsB) : hi - lo >= P.minPieceFrac * durMs;
+                if (!sizeOk) { c.valid = false; c.why = "troço " + j + " pequeno demais (" + f0((hi - lo) / 1000) + " s)"; }
             }
             if (!c.valid) continue;
-            if (f.cross > P.maxContra) { c.valid = false; c.why = f.cross + " bloco(s) ajustam-se melhor ao deslocamento de outro troço"; continue; }
-            if (f.contra > P.maxContra) { c.valid = false; c.why = f.contra + " bloco(s) com pico forte noutro atraso dentro de um troço"; continue; }
-            // falas do pivô na zona sem prova
             int zone = 0;
             for (int q = 0; q < f.J - 1; q++) {
                 double a = c.sel.get(q).pb, b = c.sel.get(q).pa;
@@ -381,18 +468,20 @@ public final class Trocos {
             }
             if (zone > Math.max(P.zoneFalasMin, P.zoneFalasFrac * nSpeech)) { c.valid = false; c.why = zone + " falas do pivô numa zona sem prova"; }
         }
-        // alternativas nos MESMOS blocos de cada modelo
-        for (Cand c : cands) {
-            if (!c.valid) continue;
-            double[] sa = singleAlt(c.f.kept.toArray(new Arbiter.Obs[0]), R, kSet, curK, curD, AB);
-            c.sa = sa;
-            c.alt = sa[0];
-            if (!Double.isNaN(sa[4])) c.alt = Math.max(c.alt, sa[4]);
-        }
-        // o melhor modelo e a melhor alternativa distinta
+        // do melhor para o pior: o primeiro que passa as contradições é o melhor modelo
+        ArrayList<Cand> order = new ArrayList<>();
+        for (Cand c : cands) if (c.valid) order.add(c);
+        order.sort((x, y) -> Double.compare(y.total, x.total));
         Cand best = null;
-        for (Cand c : cands) if (c.valid && (best == null || c.total > best.total)) best = c;
-        res.consensusProof = !cuts.isEmpty();
+        String firstWhy = "";
+        for (Cand c : order) {
+            checks(c.f, reg, AB, P);
+            if (c.f.cross > P.maxContra) { c.valid = false; c.why = c.f.cross + " bloco(s) ajustam-se melhor ao deslocamento de outro troço"; }
+            else if (c.f.contra > P.maxContra) { c.valid = false; c.why = c.f.contra + " bloco(s) com pico forte noutro atraso dentro de um troço"; }
+            if (c.valid) { best = c; break; }
+            if (firstWhy.isEmpty()) firstWhy = c.why;
+        }
+        res.consensusProof = !cuts.isEmpty() && !cuts.get(0).audioOnly;
         if (best == null) {
             res.state = REJECT;
             StringBuilder w = new StringBuilder("nenhum modelo válido:");
@@ -405,12 +494,32 @@ public final class Trocos {
             res.why = w.toString();
             if (sparse != null) {
                 fill(res, sparse.f, sparse.sel, g);
+                res.edgeL = new double[0]; res.edgeR = new double[0];
                 res.need = needFor(res, durMs, P);
                 if (!res.need.isEmpty()) res.state = NEED_MORE;
             }
             return res;
         }
-        double altBest = best.alt;
+        Fit f = best.f;
+        // alternativas nos MESMOS blocos: um só deslocamento em cada escala (e "sem correção"), e os outros modelos distintos
+        ArrayList<Integer> keptRows = new ArrayList<>();
+        for (int r = 0; r < R; r++) if (f.pieceOf[r] >= 0) keptRows.add(r);
+        double altBest = -1e18, singleSc = 0;
+        for (int i = 0; i < kSet.length; i++) {
+            double k = kSet[i];
+            double[] S = sumRows(tabs[i], keptRows);
+            double[] ps = peakStat(S, AB);
+            double lp = Math.log(Arbiter.priorOf(AB, k, hasCur ? curK : Double.NaN, hasCur));
+            altBest = Math.max(altBest, ps[4] + lp);
+            if (Math.abs(k - f.k) < 1e-9) singleSc = ps[1];
+            if (hasCur && Math.abs(k - curK) < 1e-9) {
+                int ci = (int) Math.floor(curD / (AB.frameMs * k) + 0.5) + AB.lagFrames;
+                if (ci >= 0 && ci < S.length) {
+                    double[] bg = bgOf(S, (int) ps[0], AB);
+                    altBest = Math.max(altBest, (S[ci] - bg[0]) / bg[1] + lp);
+                }
+            }
+        }
         Cand second = null;
         for (Cand c : cands) {
             if (!c.valid || c == best) continue;
@@ -419,18 +528,18 @@ public final class Trocos {
             if (second == null || c.total > second.total) second = c;
         }
         if (second != null) altBest = Math.max(altBest, second.total);
-        Fit f = best.f;
         fill(res, f, best.sel, g);
         res.zSum = f.zSum; res.total = best.total; res.alt = altBest; res.margin = best.total - altBest;
+        double multi = 0;
+        for (int j = 0; j < f.J; j++) multi += f.sc[j];
+        res.gainNats = multi - singleSc;
         if (f.J >= 2) {
             res.jumpAudioMs = f.d[1] - f.d[0];
-            res.jumpConsMs = -best.sel.get(0).jumpS;     // se a outra legenda é inteira em relação ao filme, o salto do áudio é o simétrico do salto do consenso
+            res.jumpConsMs = -best.sel.get(0).jumpS;
         }
-        StringBuilder dg = new StringBuilder();
-        dg.append(String.format(Locale.ROOT, "J=%d k=%.5f d=%s cortes_pivo_s=%s pz=%s apoio=%s blocos=%s zsum=%.1f total=%.1f alt=%.1f margem=%.1f saltoAudio=%s saltoCons=%s",
+        res.best = String.format(Locale.ROOT, "J=%d k=%.5f d=%s cortes_pivo_s=%s pz=%s apoio=%s regioes=%s zsum=%.1f total=%.1f alt=%.1f margem=%.1f ganho=%.1f saltoAudio=%s saltoCons=%s",
                 f.J, f.k, Arrays.toString(Arrays.stream(f.d).mapToLong(Math::round).toArray()), Arrays.toString(Arrays.stream(res.cutPivot).mapToLong(x -> Math.round(x / 1000)).toArray()),
-                fmtArr(f.z), Arrays.toString(f.sup), Arrays.toString(f.nblk), f.zSum, best.total, altBest, res.margin, f0(res.jumpAudioMs), f0(res.jumpConsMs)));
-        res.best = dg.toString();
+                fmtArr(f.z), Arrays.toString(f.sup), Arrays.toString(f.nreg), f.zSum, best.total, altBest, res.margin, res.gainNats, f0(res.jumpAudioMs), f0(res.jumpConsMs));
         {
             StringBuilder bb = new StringBuilder();
             for (int j = 0; j < f.J; j++) {
@@ -438,9 +547,8 @@ public final class Trocos {
                 int m = (int) Math.round(f.d[j] / (AB.frameMs * f.k));
                 for (Arbiter.Obs o : f.parts[j]) {
                     int p0 = AB.lagFrames + (int) Math.floor(alpha * o.uMs / AB.frameMs + 0.5) + m;
-                    double at = p0 >= 0 && p0 < o.z.length ? o.z[p0] : 0, alt = -1e9;
-                    for (int q = 0; q < o.z.length; q++) if (Math.abs(q - p0) > AB.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
-                    bb.append(j).append(':').append(o.uMs / 1000).append(':').append(String.format(Locale.ROOT, "%.1f:%.1f", at, alt)).append(o.shortBlock ? "s " : " ");
+                    double at = p0 >= 0 && p0 < o.z.length ? o.z[p0] : 0;
+                    bb.append(j).append(':').append(o.uMs / 1000).append(':').append(String.format(Locale.ROOT, "%.1f", at)).append(o.shortBlock ? "s " : " ");
                 }
             }
             res.blocks = bb.toString().trim();
@@ -448,21 +556,33 @@ public final class Trocos {
         // as condições de aplicação
         StringBuilder why = new StringBuilder();
         boolean ok = true, needMore = false;
-        for (int j = 0; j < f.J; j++) {
-            if (f.sup[j] < P.minRegionsPerPiece) { ok = false; needMore = true; why.append(" troço ").append(j).append(" com apoio ").append(f.sup[j]).append(" < ").append(P.minRegionsPerPiece).append(';'); }
-            if (f.z[j] < P.pieceZMin) { ok = false; why.append(String.format(Locale.ROOT, " troço %d com z %.1f < %.1f;", j, f.z[j], P.pieceZMin)); }
-        }
-        for (int j = 0; j + 1 < f.J; j++) {
-            if (f.edgeL[j] > P.maxEdgeMs || f.edgeR[j] > P.maxEdgeMs) { ok = false; needMore = true; why.append(String.format(Locale.ROOT, " fronteira %d sem blocos a menos de %.0f s (esq %.0f dir %.0f s);", j, P.maxEdgeMs / 1000, Math.min(f.edgeL[j], 9e9) / 1000, Math.min(f.edgeR[j], 9e9) / 1000)); }
-        }
-        if (best.total < P.zApply) { ok = false; why.append(String.format(Locale.ROOT, " Z %.1f < %.1f;", best.total, P.zApply)); }
-        if (res.margin < P.margin) { ok = false; why.append(String.format(Locale.ROOT, " margem %.1f < %.1f;", res.margin, P.margin)); }
+        res.audioOnly = best.sel.get(0).audioOnly;
         res.agreeAll = true;
         for (int j = 0; j + 1 < f.J; j++) {
             double ja = f.d[j + 1] - f.d[j], jc = -best.sel.get(j).jumpS;
             if (Math.abs(ja - jc) > P.agreeTolMs) res.agreeAll = false;
         }
-        if (P.requireAgree && !res.agreeAll) { ok = false; why.append(" o salto do áudio não concorda com o do consenso;"); }
+        for (int j = 0; j < f.J; j++) {
+            double spanLo = j == 0 ? 0 : f.zh[j - 1], spanHi = j == f.J - 1 ? durMs : f.zl[j];
+            boolean cleanStrong = !res.audioOnly && res.agreeAll && f.sup[j] == 1 && f.maxE[j] >= P.strongRegionZ && (spanHi - spanLo) < P.cleanPieceFrac * durMs;
+            if (f.sup[j] < P.minRegionsPerPiece && !cleanStrong) { ok = false; needMore = true; why.append(" troço ").append(j).append(" com apoio ").append(f.sup[j]).append(" < ").append(P.minRegionsPerPiece).append(';'); }
+            if (f.z[j] < P.pieceZMin) { ok = false; why.append(String.format(Locale.ROOT, " troço %d com z %.1f < %.1f;", j, f.z[j], P.pieceZMin)); }
+        }
+        for (int j = 0; j + 1 < f.J; j++) {
+            if (f.edgeL[j] > P.maxEdgeMs || f.edgeR[j] > P.maxEdgeMs) { ok = false; needMore = true; why.append(String.format(Locale.ROOT, " fronteira %d sem blocos a menos de %.0f s (esq %.0f dir %.0f s);", j, P.maxEdgeMs / 1000, Math.min(f.edgeL[j], 9e9) / 1000, Math.min(f.edgeR[j], 9e9) / 1000)); }
+        }
+        double needGain = res.audioOnly ? P.gainB * (f.J - 1) : P.gainA;
+        if (res.gainNats < needGain) { ok = false; why.append(String.format(Locale.ROOT, " ganho %.1f nats < %.1f;", res.gainNats, needGain)); }
+        if (best.total < P.zApply) { ok = false; why.append(String.format(Locale.ROOT, " Z %.1f < %.1f;", best.total, P.zApply)); }
+        if (res.margin < P.margin) { ok = false; why.append(String.format(Locale.ROOT, " margem %.1f < %.1f;", res.margin, P.margin)); }
+        if (P.requireAgree && !res.audioOnly && !res.agreeAll) { ok = false; why.append(" o salto do áudio não concorda com o do consenso;"); }
+        {
+            double mn = 1e18, mx = -1e18;
+            for (int r : keptRows) { mn = Math.min(mn, reg[r].c); mx = Math.max(mx, reg[r].c); }
+            res.edgeLoNeed = mn > P.edgeLo * durMs;
+            res.edgeHiNeed = mx < P.edgeHi * durMs;
+            if (ok && (res.edgeLoNeed || res.edgeHiNeed)) { ok = false; needMore = true; why.append(" sem áudio ouvido numa borda do filme;"); }
+        }
         res.why = why.toString();
         if (ok) { res.state = APPLY; return res; }
         res.state = REJECT;
@@ -501,6 +621,8 @@ public final class Trocos {
             if (j < r.edgeL.length && r.edgeL[j] > P.maxEdgeMs) out.add(new double[]{(r.zl[j] - P.edgeProbeMs) / durMs, r.d[j], r.k, 0, 0, band});
             if (j < r.edgeR.length && r.edgeR[j] > P.maxEdgeMs) out.add(new double[]{(r.zh[j] + P.edgeProbeMs) / durMs, r.d[j + 1], r.k, 0, 0, band});
         }
+        if (r.edgeLoNeed) out.add(new double[]{0.05, r.d[0], r.k, 0, 0, 0.02});
+        if (r.edgeHiNeed) out.add(new double[]{0.95, r.d[J - 1], r.k, 0, 0, 0.02});
         for (int j = 0; j < J; j++) {
             int s = j < r.support.length ? r.support[j] : 0;
             if (s >= P.minRegionsPerPiece) continue;
@@ -509,6 +631,150 @@ public final class Trocos {
             for (double q : new double[]{0.5, 0.25, 0.75}) out.add(new double[]{(a + q * (b - a)) / durMs, r.d[j], r.k, a, b, 0.05});
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ modo B: cortes só pelo áudio (DP sobre as regiões)
+    /** um modelo de c cortes encontrado pela DP: níveis d (ms, pivô -> ficheiro) por troço e, por corte, o intervalo de tempo do ficheiro [tA, tB] entre o fim da última região do patamar anterior e o início da primeira do seguinte */
+    public static final class AudioCand {
+        public double k, gain;
+        public double[] d, tA, tB;
+        public int cuts;
+        public int[] supportPerPiece;
+        public String note = "";
+    }
+
+    /**
+     * DP sobre as regiões (por ordem de tempo): V[r,m,c] = l_r(m) + max_m' (V[r-1,m',c'] - C(m',m)); C = 0 se |m-m'| <= sameFrames, lambdaCut se o salto está entre cutMinMs e cutMaxMs (c' = c-1), proibido fora disso.
+     * Uma só escala k por modelo, no máximo 2 cortes (3 troços). Só devolve os caminhos cujo ganho sobre o melhor nível único é >= gainB por corte e em que cada troço tem pelo menos minRegionsPerPiece regiões de apoio.
+     */
+    public static ArrayList<AudioCand> audioCandidates(Arbiter.Obs[] obs, double[] kSet, Arbiter.Params AB, Params P) {
+        ArrayList<AudioCand> out = new ArrayList<>();
+        int R = 0;
+        for (Arbiter.Obs o : obs) R = Math.max(R, o.region + 1);
+        if (R < 2 * P.minRegionsPerPiece) return out;
+        Reg[] reg = regionsOfObs(obs, R, AB);
+        double[] lut = lut(AB);
+        ArrayList<Integer> act = new ArrayList<>();
+        for (int r = 0; r < R; r++) if (reg[r].n > 0) act.add(r);
+        act.sort((x, y) -> Double.compare(reg[x].c, reg[y].c));
+        int A = act.size();
+        if (A < 2 * P.minRegionsPerPiece) return out;
+        for (int ki = 0; ki < Math.min(2, kSet.length); ki++) {
+            double k = kSet[ki];
+            Tab T = buildTab(obs, R, k, true, AB, lut);
+            double[] Sall = sumRows(T, act);
+            ArrayList<Integer> lv = new ArrayList<>();
+            double[] tmp = Sall.clone();
+            for (int t = 0; t < 3; t++) {
+                int bi = 0;
+                for (int i = 1; i < tmp.length; i++) if (tmp[i] > tmp[bi]) bi = i;
+                addLevel(lv, bi, P.sameFrames);
+                for (int i = Math.max(0, bi - AB.bgExcl); i <= Math.min(tmp.length - 1, bi + AB.bgExcl); i++) tmp[i] = -1e18;
+            }
+            for (int r : act) {
+                double[] x = new double[T.M];
+                for (int i = 0; i < T.M; i++) x[i] = T.e[r][i] / 1000.0;
+                for (int t = 0; t < 3; t++) {
+                    int bi = 0;
+                    for (int i = 1; i < x.length; i++) if (x[i] > x[bi]) bi = i;
+                    if (x[bi] < 1.0) break;
+                    addLevel(lv, bi, P.sameFrames);
+                    for (int i = Math.max(0, bi - 50); i <= Math.min(x.length - 1, bi + 50); i++) x[i] = -1e9;
+                }
+            }
+            lv.sort(null);
+            int L = lv.size();
+            double[][] ell = new double[A][L], raw = new double[A][L];
+            for (int a = 0; a < A; a++) for (int l = 0; l < L; l++) {
+                int mi = lv.get(l);
+                double mxl = -1e18, mxe = -1e18;
+                for (int q = Math.max(0, mi - P.sameFrames); q <= Math.min(T.M - 1, mi + P.sameFrames); q++) { mxl = Math.max(mxl, T.ell[act.get(a)][q] / 1000.0); mxe = Math.max(mxe, T.e[act.get(a)][q] / 1000.0); }
+                ell[a][l] = mxl; raw[a][l] = mxe;
+            }
+            int C = 3;
+            double NEG = -1e18;
+            double[][][] V = new double[A][L][C];
+            int[][][] fl = new int[A][L][C];
+            for (double[][] a2 : V) for (double[] b2 : a2) Arrays.fill(b2, NEG);
+            for (int l = 0; l < L; l++) V[0][l][0] = ell[0][l];
+            for (int a = 1; a < A; a++) for (int l = 0; l < L; l++) for (int c = 0; c < C; c++) {
+                double bestPrev = NEG; int bp = -1;
+                for (int q = 0; q < L; q++) {
+                    int dm = Math.abs(lv.get(q) - lv.get(l));
+                    double cost; int pc;
+                    if (dm <= P.sameFrames) { cost = 0; pc = c; }
+                    else {
+                        double jump = dm * (double) AB.frameMs * k;
+                        if (jump < P.cutMinMs || jump > P.cutMaxMs || c == 0) continue;
+                        cost = P.lambdaCut; pc = c - 1;
+                    }
+                    double v = V[a - 1][q][pc];
+                    if (v <= NEG / 2) continue;
+                    v -= cost;
+                    if (v > bestPrev) { bestPrev = v; bp = q * C + pc; }
+                }
+                if (bp >= 0) { V[a][l][c] = bestPrev + ell[a][l]; fl[a][l][c] = bp; }
+            }
+            double single = NEG;
+            for (int l = 0; l < L; l++) single = Math.max(single, V[A - 1][l][0]);
+            for (int c = 1; c < C; c++) {
+                int bl = -1; double bv = NEG;
+                for (int l = 0; l < L; l++) if (V[A - 1][l][c] > bv) { bv = V[A - 1][l][c]; bl = l; }
+                if (bl < 0) continue;
+                double gain = bv + P.lambdaCut * c - single;
+                if (gain < P.gainB * c) continue;
+                int[] path = new int[A];
+                int cl = bl, cc = c;
+                for (int a = A - 1; a >= 0; a--) {
+                    path[a] = cl;
+                    int bp = fl[a][cl][cc];
+                    if (a > 0) { cc = bp % C; cl = bp / C; }
+                }
+                ArrayList<int[]> runs = new ArrayList<>();
+                int st = 0;
+                for (int a = 1; a <= A; a++) if (a == A || Math.abs(lv.get(path[a]) - lv.get(path[st])) > P.sameFrames) { runs.add(new int[]{st, a - 1}); st = a; }
+                if (runs.size() != c + 1) continue;
+                AudioCand ac = new AudioCand();
+                ac.k = k; ac.gain = gain; ac.cuts = c;
+                ac.d = new double[runs.size()]; ac.tA = new double[c]; ac.tB = new double[c]; ac.supportPerPiece = new int[runs.size()];
+                boolean ok = true;
+                for (int q = 0; q < runs.size(); q++) {
+                    int[] rn = runs.get(q);
+                    ac.d[q] = (lv.get(path[rn[0]]) - AB.lagFrames) * (double) AB.frameMs * k;
+                    int sup = 0;
+                    for (int a = rn[0]; a <= rn[1]; a++) if (raw[a][path[a]] >= AB.zSupport + (reg[act.get(a)].shortOnly ? AB.zSupportShort : 0)) sup++;
+                    ac.supportPerPiece[q] = sup;
+                    if (sup < P.minRegionsPerPiece) ok = false;
+                    if (q < c) { ac.tA[q] = reg[act.get(rn[1])].t1; ac.tB[q] = reg[act.get(runs.get(q + 1)[0])].t0; }
+                }
+                ac.note = "k=" + String.format(Locale.ROOT, "%.5f", k) + " cortes=" + c + " ganho=" + String.format(Locale.ROOT, "%.1f", gain) + " d=" + Arrays.toString(Arrays.stream(ac.d).mapToLong(Math::round).toArray()) + " apoio=" + Arrays.toString(ac.supportPerPiece);
+                if (!ok) { ac.note += " (apoio curto)"; ac.cuts = -ac.cuts; }
+                out.add(ac);
+            }
+        }
+        out.sort((x, y) -> Double.compare(y.gain, x.gain));
+        return out;
+    }
+
+    static void addLevel(ArrayList<Integer> lv, int m, int tol) {
+        for (int q : lv) if (Math.abs(q - m) <= tol) return;
+        lv.add(m);
+    }
+
+    /** a maior pausa entre falas (>= snapPauseMs) cujo centro cai em [loP, hiP] (tempo do pivô): o centro dessa pausa; NaN se não há */
+    public static double snapToPause(Cue[] mask, double loP, double hiP, Params P) {
+        double bestGap = 0, bestAt = Double.NaN;
+        Cue prev = null;
+        for (Cue c : mask) {
+            if (!c.speech) continue;
+            if (prev != null) {
+                double a = Math.min(prev.endMs, prev.startMs + 7000), b = c.startMs;
+                double gap = b - a, mid = (a + b) / 2;
+                if (gap >= P.snapPauseMs && mid >= loP && mid <= hiP && gap > bestGap) { bestGap = gap; bestAt = mid; }
+            }
+            if (prev == null || c.startMs >= prev.startMs) prev = c;
+        }
+        return bestAt;
     }
 
     // ------------------------------------------------------------------ a transformação final

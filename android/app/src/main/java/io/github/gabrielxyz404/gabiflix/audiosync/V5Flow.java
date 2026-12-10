@@ -50,6 +50,8 @@ public final class V5Flow {
         /** trocos: o veredicto da correção por troços (null = não correu: desligada ou o árbitro já decidiu) e as janelas curtas que pediu */
         public Trocos.Result trocos;
         public int trocosWins;
+        /** CPU (ns) gasto no módulo de troços (sem o VAD) */
+        public long trocosNs;
     }
 
     /** uma linha só com números (sem endereços nem nomes): estado, melhor e segunda hipótese, regiões, cobertura, grupos, janelas, bytes estimados */
@@ -286,9 +288,52 @@ public final class V5Flow {
         return finish(o, subs, act, pick, G.toRoot[pick].t, gi[b.g].mask, b, false, hw, AP, AB, nowMs);
     }
 
+    /** o estado partilhado da correção por troços: as janelas ouvidas (que crescem), as observações por grupo e o contador de janelas extra pedidas */
+    static final class TCtx {
+        Out o; Grab grab; AudioAligner.Params AP; Arbiter.Params AB; Trocos.Params TP; GroupInfo[] gi;
+        ArrayList<Window> heard; ArrayList<Integer> blk; ArrayList<Long> starts;
+        long durMs; int extra;
+        long len() { return AB.extraLenMs > 0 ? AB.extraLenMs : 20_000; }
+        int bms(long len) { return (int) (len / AB.frameMs - 5) * AB.frameMs; }
+        /** ouve uma janela e põe as suas observações em todos os grupos com PT; devolve null se não veio */
+        Window add(long st, long len) throws Exception {
+            Window w = grab.get(st, len);
+            if (w == null) return null;
+            heard.add(w);
+            blk.add(bms(len));
+            starts.add(w.startMs);
+            extra++;
+            o.extraBytes += (long) (w.durationMs() / 1000.0 * AB.bytesPerSec);
+            for (GroupInfo x : gi) {
+                if (!x.hasPt) continue;
+                Arbiter.Obs[] ob = Arbiter.observe(x.mask, new Window[]{w}, AP, AB, bms(len));
+                for (Arbiter.Obs q : ob) { q.win = heard.size() - 1; x.obs.add(q); }
+            }
+            return w;
+        }
+    }
+
+    /** avalia os cortes dados no grupo g, pedindo janelas curtas extra enquanto o módulo disser NEED_MORE (no máximo TP.extraWins no total) */
+    static Trocos.Result evalLoop(TCtx t, int g, ArrayList<Trocos.Cut> cuts, double[] kSet, double ck, double cd) throws Exception {
+        Trocos.Result r;
+        while (true) {
+            Arbiter.regionize(t.gi[g].obs, t.AB);
+            r = Trocos.evaluate(t.gi[g].obs.toArray(new Arbiter.Obs[0]), g, t.gi[g].mask, cuts, kSet, ck, cd, t.durMs, t.AB, t.TP);
+            if (r.state != Trocos.NEED_MORE || t.extra >= t.TP.extraWins) break;
+            boolean got = false;
+            for (double[] nd : Trocos.needFor(r, t.durMs, t.TP)) {
+                long st = planSpread(t.gi[g].mask, nd[2], nd[1], t.durMs, nd[0], t.len(), t.heard, t.AB.regionGapMs, nd[5]);
+                if (st < 0) continue;
+                if (t.add(st, t.len()) != null) { got = true; break; }
+            }
+            if (!got) break;
+        }
+        return r;
+    }
+
     /**
      * Correção por troços (só depois de o árbitro e a troca de membro não terem aplicado). Devolve o se aplicou (FIX por partes), null se não (o chamador recusa como antes).
-     * Pede janelas curtas extra nos troços sem apoio suficiente (no máximo TP.extraWins).
+     * Modo A: cortes propostos pelo consenso. Modo B (TP.modeB): cortes só pelo áudio (DP sobre as regiões), localizados por busca binária com sondas curtas.
      */
     static Out tryTrocos(Out o, SubIn[] subs, int act, Consensus.Groups G, Consensus.Track[] tr, GroupInfo[] gi, ArrayList<Window> heard, ArrayList<Integer> blk, ArrayList<Long> starts,
                          Arbiter.Verdict v, double[] curK, double[] curD, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, Trocos.Params TP, long durMs, long nowMs) throws Exception {
@@ -296,12 +341,11 @@ public final class V5Flow {
         if (v.best != null && gi[v.best.g].hasPt) gs.add(v.best.g);
         int ga = G.group[act];
         if (ga >= 0 && gi[ga].hasPt && !gs.contains(ga)) gs.add(ga);
+        long tn0 = System.nanoTime();
+        TCtx t = new TCtx();
+        t.o = o; t.grab = grab; t.AP = AP; t.AB = AB; t.TP = TP; t.gi = gi; t.heard = heard; t.blk = blk; t.starts = starts; t.durMs = durMs;
         Trocos.Result bestR = null;
-        long len = AB.extraLenMs > 0 ? AB.extraLenMs : 20_000;
-        int bms = (int) (len / AB.frameMs - 5) * AB.frameMs;
-        int extra = 0;
         for (int g : gs) {
-            ArrayList<Trocos.Cut> cuts = Trocos.consensusCuts(tr, G, g, CP, TP);
             ArrayList<Double> ks = new ArrayList<>();
             if (v.best != null && v.best.g == g) ks.add(v.best.k);
             if (v.second != null && v.second.g == g && !ks.contains(v.second.k)) ks.add(v.second.k);
@@ -310,36 +354,55 @@ public final class V5Flow {
             double[] kSet = new double[ks.size()];
             for (int i = 0; i < kSet.length; i++) kSet[i] = ks.get(i);
             double ck = g < curK.length ? curK[g] : Double.NaN, cd = g < curD.length ? curD[g] : Double.NaN;
-            Trocos.Result r = null;
-            while (true) {
+            ArrayList<Trocos.Cut> cuts = Trocos.consensusCuts(tr, G, g, CP, TP);
+            Trocos.Result r = evalLoop(t, g, cuts, kSet, ck, cd);
+            bestR = better(bestR, r);
+            if (r.state != Trocos.APPLY && TP.modeB) {
                 Arbiter.regionize(gi[g].obs, AB);
-                r = Trocos.evaluate(gi[g].obs.toArray(new Arbiter.Obs[0]), g, gi[g].mask, cuts, kSet, ck, cd, durMs, AB, TP);
-                if (r.state != Trocos.NEED_MORE || extra >= TP.extraWins) break;
-                ArrayList<double[]> need = Trocos.needFor(r, durMs, TP);
-                boolean got = false;
-                for (double[] nd : need) {
-                    long st = planSpread(gi[g].mask, nd[2], nd[1], durMs, nd[0], len, heard, AB.regionGapMs, nd[5]);
-                    if (st < 0) continue;
-                    Window w = grab.get(st, len);
-                    if (w == null) continue;
-                    heard.add(w);
-                    blk.add(bms);
-                    starts.add(w.startMs);
-                    extra++;
-                    o.extraBytes += (long) (w.durationMs() / 1000.0 * AB.bytesPerSec);
-                    for (GroupInfo x : gi) {
-                        if (!x.hasPt) continue;
-                        Arbiter.Obs[] ob = Arbiter.observe(x.mask, new Window[]{w}, AP, AB, bms);
-                        for (Arbiter.Obs q : ob) { q.win = heard.size() - 1; x.obs.add(q); }
+                ArrayList<Trocos.AudioCand> cands = Trocos.audioCandidates(gi[g].obs.toArray(new Arbiter.Obs[0]), kSet, AB, TP);
+                int tried = 0;
+                for (Trocos.AudioCand ac : cands) {
+                    if (ac.cuts <= 0 || tried >= 2) continue;
+                    tried++;
+                    ArrayList<Trocos.Cut> bc = new ArrayList<>();
+                    boolean okLoc = true;
+                    StringBuilder loc = new StringBuilder();
+                    for (int j = 0; j < ac.cuts && okLoc; j++) {
+                        double lo = ac.tA[j], hi = ac.tB[j], d1 = ac.d[j], d2 = ac.d[j + 1];
+                        int pr = 0;
+                        while (pr < TP.probes && hi - lo > TP.locMaxUncertMs && t.extra < TP.extraWins + 2 * TP.probes) {
+                            double mid = (lo + hi) / 2;
+                            long st = Math.max(0, Math.round(mid - TP.probeLenMs / 2.0)) / 10 * 10;
+                            Window w = t.add(st, TP.probeLenMs);
+                            pr++;
+                            if (w == null) break;
+                            Arbiter.Obs[] po = Arbiter.observe(gi[g].mask, new Window[]{w}, AP, AB, t.bms(TP.probeLenMs));
+                            if (po.length == 0) break;
+                            double s1 = Trocos.zAt(po[0], ac.k, d1, AB), s2 = Trocos.zAt(po[0], ac.k, d2, AB);
+                            if (s1 - s2 >= TP.probeDecide) lo = st + w.durationMs();
+                            else if (s2 - s1 >= TP.probeDecide) hi = st;
+                            else break;
+                        }
+                        if (hi - lo > TP.locAcceptMs) { okLoc = false; loc.append(String.format(Locale.ROOT, "[corte %d: incerteza %.0f s > %.0f s: recusa]", j, (hi - lo) / 1000, TP.locAcceptMs / 1000)); break; }
+                        double loP = (lo - d1) / ac.k, hiP = (hi - d2) / ac.k;
+                        if (hiP < loP) { double x = loP; loP = hiP; hiP = x; }
+                        double at = Trocos.snapToPause(gi[g].mask, loP - 1000, hiP + 1000, TP);
+                        loc.append(String.format(Locale.ROOT, "[corte %d: incerteza %.0f s, pausa %s]", j, (hi - lo) / 1000, Double.isNaN(at) ? "-" : String.format(Locale.ROOT, "%.0f s", at / 1000)));
+                        if (Double.isNaN(at)) { okLoc = false; break; }
+                        Trocos.Cut c = new Trocos.Cut();
+                        c.pb = at; c.pa = at; c.jumpS = -(d2 - d1); c.audioOnly = true; c.srcs = "a";
+                        bc.add(c);
                     }
-                    got = true;
-                    break;
+                    if (!okLoc) { if (bestR == null || bestR.state == Trocos.NONE) { bestR = r; } r.why += " | B: " + ac.note + " " + loc + " sem pausa >= " + (long) (TP.snapPauseMs / 1000) + " s;"; continue; }
+                    Trocos.Result rb = evalLoop(t, g, bc, new double[]{ac.k}, ck, cd);
+                    rb.why = "B " + ac.note + " " + loc + " | " + rb.why;
+                    bestR = better(bestR, rb);
+                    if (rb.state == Trocos.APPLY) break;
                 }
-                if (!got) break;
             }
-            if (bestR == null || (r.state == Trocos.APPLY && bestR.state != Trocos.APPLY) || (r.state == bestR.state && r.total > bestR.total)) bestR = r;
         }
-        o.trocosWins = extra;
+        o.trocosNs = System.nanoTime() - tn0;
+        o.trocosWins = t.extra;
         o.windows = heard.size();
         o.audioMs = 0;
         for (Window w : heard) o.audioMs += w.durationMs();
@@ -397,6 +460,14 @@ public final class V5Flow {
         }
         d.note += " | TROCOS " + r.best + (pick != act ? " | troca para " + subs[pick].id : "") + " | " + X.describe();
         return o;
+    }
+
+    static Trocos.Result better(Trocos.Result a, Trocos.Result b) {
+        if (a == null) return b;
+        if (b.state == Trocos.APPLY && a.state != Trocos.APPLY) return b;
+        if (a.state == Trocos.APPLY && b.state != Trocos.APPLY) return a;
+        if (b.state != Trocos.NONE && a.state == Trocos.NONE) return b;
+        return b.total > a.total && b.state != Trocos.NONE ? b : a;
     }
 
     static final class Member { int i; Arbiter.Verdict v; }

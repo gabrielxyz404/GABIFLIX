@@ -10,6 +10,8 @@ import java.util.*;
  */
 public class TrocosSynth {
     static int bad = 0;
+    static ArrayList<Double> cpuA = new ArrayList<>(), cpuB = new ArrayList<>();
+    static String q(ArrayList<Double> x) { ArrayList<Double> y = new ArrayList<>(x); java.util.Collections.sort(y); return y.isEmpty() ? "-" : String.format(Locale.ROOT, "p50 %.0f p90 %.0f max %.0f ms", y.get(y.size() / 2), y.get((int) (y.size() * 0.9)), y.get(y.size() - 1)); }
     static void check(boolean ok, String msg) { System.out.println((ok ? "OK     " : "FALHA  ") + msg); if (!ok) bad++; }
 
     static final long DUR = 5_400_000L;
@@ -116,6 +118,7 @@ public class TrocosSynth {
             for (int s = 1; s <= seeds; s++) {
                 Cue[][] hold = new Cue[1][];
                 V5Flow.Out o = run(s, c, cs[0], cs[1], true, 0, 0, TP, hold);
+                cpuA.add(o.trocosNs / 1e6);
                 V5Flow.Out o0 = run(s, c, cs[0], cs[1], true, 0, 0, off, null);
                 tot++;
                 if (o0.dec.kind == Decision.FIX && o0.dec.pieces != null) offApplied++;
@@ -156,6 +159,32 @@ public class TrocosSynth {
         check(n1 == 0, "corte no áudio sem prova do consenso: nunca por troços (" + n1 + ")");
         check(n2 == 0, "salto no consenso sem corte no áudio: nunca por troços (" + n2 + ")");
         check(n3 == 0, "sem corte em lado nenhum: nunca por troços (" + n3 + ")");
+        // ---- modo B: corte só pelo áudio (sem referência): localiza por sondas e aplica; sem corte no áudio nunca
+        Trocos.Params TB = new Trocos.Params();
+        TB.modeB = true;
+        int bAp = 0, bRight = 0, bTot = 0, bNeg = 0;
+        for (double[] cs : cases) {
+            for (int sd = 1; sd <= seeds; sd++) {
+                Cue[][] hold = new Cue[1][];
+                V5Flow.Out o = run(sd, c, cs[0], cs[1], false, 0, 0, TB, hold);
+                cpuB.add(o.trocosNs / 1e6);
+                bTot++;
+                if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) {
+                    bAp++;
+                    double ac = acc(o, hold[0], c, cs[0], cs[1], c - 1000, c + Math.max(0, cs[0] - cs[1]) + 1000);
+                    // a localização é só até a pausa mais próxima: aceita-se que as falas entre o corte verdadeiro e o encaixado falhem (<= 3 %)
+                    if (ac >= 0.95) bRight++; else System.out.println("   B semente " + sd + " exatidao " + ac + " " + (o.trocos == null ? "" : o.trocos.why));
+                } else if (sd <= 1) System.out.println("   B nao aplicou (" + cs[0] + "," + cs[1] + "): " + (o.trocos == null ? "trocos=null v5=" + Arbiter.STATE[o.verdict.state] : Trocos.STATE[o.trocos.state] + " " + o.trocos.why));
+            }
+        }
+        for (int sd = 1; sd <= seeds; sd++) {
+            V5Flow.Out o = run(sd, c, -15827, -15827, false, 0, 0, TB, null);
+            if (o.dec.kind == Decision.FIX && o.xform != null && o.xform.pieces() > 1) bNeg++;
+        }
+        System.out.println("modo B: aplicou " + bAp + "/" + bTot + ", certo " + bRight + "; sem corte aplicou por troços " + bNeg);
+        check(bNeg == 0, "modo B sem corte no áudio: nunca por troços");
+        check(bRight == bAp, "modo B: tudo o que aplicou ficou certo");
+        System.out.println("CPU do módulo de troços: modo A " + q(cpuA) + " | modo B " + q(cpuB));
         if (bad > 0) { System.out.println(bad + " verificações falharam"); System.exit(1); }
         System.out.println("tudo certo");
     }
