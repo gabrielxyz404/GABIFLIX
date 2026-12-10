@@ -2575,6 +2575,7 @@ public class PlayerActivity extends Activity {
                     else {
                         sr.pt.addAll(plain.pt);
                         if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
+                        if (sr.consRefs.isEmpty()) sr.consRefs.addAll(plain.consRefs);
                         if (!sr.ok) sr.ok = plain.ok;
                     }
                 }
@@ -2591,7 +2592,7 @@ public class PlayerActivity extends Activity {
             else if (!sr.sawMatchField) idLine = "Hash calculado (o addon não confirma a correspondência)";
             else if (hashHits > 0) idLine = "Vídeo identificado ✓";
             else idLine = "Hash calculado, sem correspondência no OpenSubtitles";
-            glog(idLine + (sr != null ? "; addon: " + sr.total + " itens, PT=" + sr.pt.size() + ", referências=" + sr.refs.size()
+            glog(idLine + (sr != null ? "; addon: " + sr.total + " itens, PT=" + sr.pt.size() + ", referências=" + sr.refs.size() + "+" + sr.consRefs.size() + " só para o consenso"
                     + (sr.refsAssumed ? " (palpite)" : "") + ", hash igual=" + hashHits : ""));
 
             ArrayList<SubtitleSync.Found> merged = new ArrayList<>();
@@ -2616,6 +2617,22 @@ public class PlayerActivity extends Activity {
                 final String ru = rf.url;
                 refLangs.add(rf.lang);
                 refFut.add(pool.submit((java.util.concurrent.Callable<long[]>) () -> fetchRefStarts(ru, refTextBox)));
+            }
+            // v5: referências SÓ para o consenso por tempos (outro idioma, sem hash confirmado: o normal quando o addon manda m="i"). Só os textos vão para refTextsAll; os tempos NÃO entram em
+            // refStarts (não são verdade de tempo para alinhar as PT: outra release dá outro tempo) e o "palpite" do addon sem campo "m" também só serve ao consenso
+            ArrayList<java.util.concurrent.Future<long[]>> consFut = new ArrayList<>();
+            if (sr != null) {
+                java.util.HashSet<String> consJa = new java.util.HashSet<>();
+                if (!sr.refsAssumed) for (SubtitleSync.Found rf : sr.refs) consJa.add(rf.url);
+                ArrayList<SubtitleSync.Found> consLst = new ArrayList<>();
+                if (sr.refsAssumed) consLst.addAll(sr.refs);
+                consLst.addAll(sr.consRefs);
+                int consHashRefs = sr.refsAssumed ? 0 : sr.refs.size();
+                for (SubtitleSync.Found rf : consLst) {
+                    if (consHashRefs + consFut.size() >= 3 || !consJa.add(rf.url)) continue;
+                    final String ru = rf.url;
+                    consFut.add(pool.submit((java.util.concurrent.Callable<long[]>) () -> fetchRefStarts(ru, refTextBox)));
+                }
             }
             // sem referência do hash: os tempos das falas de uma faixa de texto em OUTRO idioma que o próprio MKV traz (lidos só do índice, sem texto, uma conexão, em paralelo
             // com os downloads). São os tempos do arquivo exato que está tocando: servem de referência como a do hash (SubtitleAlign, as mesmas portas)
@@ -2649,6 +2666,7 @@ public class PlayerActivity extends Activity {
                     if (st != null && st.length >= 20) { refStarts.add(st); if (refLang.isEmpty()) refLang = refLangs.get(i); }
                 } catch (Exception ignored) {}
             }
+            for (java.util.concurrent.Future<long[]> cfu : consFut) { try { cfu.get(8, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception ignored) {} }
             refTextsAll = new ArrayList<>(refTextBox);   // v5: os textos das referências (no máximo 3), para o consenso por tempos (depois de as transferências acabarem)
             boolean embRef = false;
             if (embFut != null) {
@@ -2911,7 +2929,7 @@ public class PlayerActivity extends Activity {
     private volatile ArrayList<String> refTextsAll = new ArrayList<>();
     private volatile ArrayList<SubtitleSync.Cand> candsSnap = new ArrayList<>();
     /** motor da sincronização automática: para ligar outro (ex.: o que ouve o áudio) basta trocar este campo por outro AutoSync.Engine */
-    private AutoSync.Engine autoEngine = new AutoSync.RefEngine(() -> refStartsAll, () -> candsSnap);
+    private AutoSync.Engine autoEngine = new AutoSync.RefEngine(() -> refStartsAll, () -> candsSnap, () -> refTextsAll == null ? 0 : refTextsAll.size());
 
     // ---------- sincronização pelo áudio (AudioSyncAuto): o que a tela empresta ao controlador ----------
     private AudioSyncAuto audioSync;
