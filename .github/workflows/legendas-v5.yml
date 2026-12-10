@@ -24,12 +24,14 @@ jobs:
         run: |
           D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
           mkdir -p /tmp/v5
-          javac -nowarn -encoding UTF-8 -d /tmp/v5 $D/*.java $(ls tools/legendas-v5/*.java | grep -v V5Replay) tools/legendas-v3/V3Bench.java
+          javac -nowarn -encoding UTF-8 -d /tmp/v5 $D/*.java $(ls tools/legendas-v5/*.java | grep -v V5Replay) tools/legendas-v3/V3Bench.java tools/legendas-v3/V3Parity.java
           F=tools/legendas-v5/fixtures/rocky4-tempos.json
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 5 | tee consenso-rocky.txt
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusSynth $F | tee consenso-synth.txt
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusParity $F > /tmp/consensus.java.txt
           diff /tmp/consensus.java.txt tools/legendas-v5/expected-consensus.txt && echo "vetores do consenso: iguais ao esperado"
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 > /tmp/v5.java.txt
+          diff /tmp/v5.java.txt tools/legendas-v5/expected-v5.txt && echo "vetores do V5Flow: iguais ao esperado"
           echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
           java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 1 | grep CPU | tee -a consenso-rocky.txt
       - name: Arbitragem com as janelas reais do Rocky IV (build 191)
@@ -83,11 +85,14 @@ jobs:
         run: |
           tools/mac-audio/build-test.sh /tmp/audiotest 2>&1 | tail -30
           /tmp/audiotest consensus tools/legendas-v5/fixtures/rocky4-tempos.json tools/legendas-v5/expected-consensus.txt | tee consenso-swift.txt
+          /tmp/audiotest v5 tools/legendas-v5/expected-v5.txt | tee v5-swift.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: consenso-swift
-          path: consenso-swift.txt
+          path: |
+            consenso-swift.txt
+            v5-swift.txt
 
   emulador:
     runs-on: ubuntu-latest

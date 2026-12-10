@@ -55,16 +55,16 @@ final class V3Rand {
     }
 }
 
-private let v3Dur = 5_400_000, v3Len = 90_000, v3NearSpan = 3 * 300_000 + 90_000
+let v3Dur = 5_400_000, v3Len = 90_000, v3NearSpan = 3 * 300_000 + 90_000
 private let v3Lead = 250.0
 
-private struct V3Sub {
+struct V3Sub {
     var cues: [AudioCue] = []
     var truthIdx: [Int] = []
     var variant = AudioPtVariant.unknown
 }
 
-private func v3Gen(_ seed: Int) -> [AudioCue] {
+func v3Gen(_ seed: Int) -> [AudioCue] {
     let r = V3Rand(seed)
     var out: [AudioCue] = []
     var t = 30_000
@@ -78,7 +78,7 @@ private func v3Gen(_ seed: Int) -> [AudioCue] {
 }
 
 /** tempoDaLegenda = (tempoVideo - off) / k */
-private func v3Make(_ truth: [AudioCue], _ k: Double, _ off: Double) -> V3Sub {
+func v3Make(_ truth: [AudioCue], _ k: Double, _ off: Double) -> V3Sub {
     var s = V3Sub()
     for (i, c) in truth.enumerated() {
         s.cues.append(AudioCue(startMs: jround((Double(c.startMs) - off) / k), endMs: jround((Double(c.endMs) - off) / k), chars: c.chars, speech: c.speech))
@@ -87,7 +87,7 @@ private func v3Make(_ truth: [AudioCue], _ k: Double, _ off: Double) -> V3Sub {
     return s
 }
 
-private func v3Cuts(_ truth: [AudioCue], _ at: [Int], _ shift: [Int]) -> V3Sub {
+func v3Cuts(_ truth: [AudioCue], _ at: [Int], _ shift: [Int]) -> V3Sub {
     var s = V3Sub()
     for (i, c) in truth.enumerated() {
         var sh = 0
@@ -103,13 +103,13 @@ private func v3Cuts(_ truth: [AudioCue], _ at: [Int], _ shift: [Int]) -> V3Sub {
     return s
 }
 
-private func v3Other(_ seed: Int) -> V3Sub {
+func v3Other(_ seed: Int) -> V3Sub {
     var s = v3Make(v3Gen(seed), 1, 0)
     s.truthIdx = [Int](repeating: -1, count: s.truthIdx.count)
     return s
 }
 
-private func v3Win(_ truth: [AudioCue], _ st: Int, _ len: Int, _ r: V3Rand, _ noise: Double, _ keep: Double, _ devMs: Double) -> AudioWindow {
+func v3Win(_ truth: [AudioCue], _ st: Int, _ len: Int, _ r: V3Rand, _ noise: Double, _ keep: Double, _ devMs: Double) -> AudioWindow {
     var p = [Float](repeating: 0, count: len / 10)
     for c in truth {
         if keep < 1 && r.nextDouble() > keep { continue }
@@ -121,9 +121,9 @@ private func v3Win(_ truth: [AudioCue], _ st: Int, _ len: Int, _ r: V3Rand, _ no
     return AudioWindow(startMs: st, p: p)
 }
 
-private typealias V3WinFn = (_ st: Int, _ ln: Int, _ idx: Int, _ r: V3Rand) -> AudioWindow?
+typealias V3WinFn = (_ st: Int, _ ln: Int, _ idx: Int, _ r: V3Rand) -> AudioWindow?
 
-private struct V3Ctx {
+struct V3Ctx {
     var active = V3Sub()
     var others: [V3Sub] = []
     var wf: V3WinFn? = nil
@@ -133,7 +133,7 @@ private struct V3Ctx {
     var aheadOnly = false
 }
 
-private func v3Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
+func v3Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
     let d = Double(v3Dur)
     switch key {
     case "06": c.active = v3Cuts(c.truth, [Int(d * 0.30)], [-20_000])
@@ -161,7 +161,7 @@ private func v3Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
 }
 
 /** os cenários do fluxo v4 (iguais aos de scenarios4 do Java) */
-private func v4Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
+func v4Scenario(_ key: String, _ s: Int, _ c: inout V3Ctx) {
     let d = Double(v3Dur)
     switch key {
     case "01": c.active = v3Make(c.truth, 1, 0)

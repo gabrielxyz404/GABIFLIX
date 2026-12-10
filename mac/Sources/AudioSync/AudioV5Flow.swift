@@ -1,0 +1,367 @@
+import Foundation
+
+/**
+ * Legendas v5 / F4: porte 1:1 de audiosync/V5Flow.java (consenso + arbitragem sobre janelas de áudio injetadas).
+ * Mesmo fluxo, mesmas constantes, mesmas ordens de iteração: a paridade com o Java é verificada por vetores (V5Parity) no CI.
+ */
+enum AudioV5Flow {
+    typealias Grab = (_ startMs: Int, _ lenMs: Int) throws -> AudioWindow?
+
+    struct SubIn {
+        let id: String
+        let cues: [AudioCue]
+        /** true = legenda PT que se pode aplicar; false = só referência (outro idioma) */
+        let pt: Bool
+        let variant: Int
+        /** termos de release em comum com o nome do ficheiro (relScore): só desempata a escolha da PT dentro do grupo */
+        let rel: Int
+        init(_ id: String, _ cues: [AudioCue], _ pt: Bool, _ variant: Int, _ rel: Int = 0) {
+            self.id = id; self.cues = cues; self.pt = pt; self.variant = variant; self.rel = rel
+        }
+    }
+
+    final class Out {
+        var dec = AudioDecision()
+        var verdict: AudioArbiter.Verdict?
+        var groups: AudioConsensus.Groups?
+        /** índice (em subs) da legenda a mostrar; -1 = nenhuma */
+        var chosen = -1
+        var noGroup = false
+        var windows = 0, regions = 0, rounds = 0
+        var audioMs = 0, consensusNs = 0, arbiterNs = 0, bytesEst = 0, extraBytes = 0
+        var extraWins = 0
+        var budgetStop = false
+        var note = ""
+        var xform: AudioConsensus.Xform?
+    }
+
+    static func describe(_ X: AudioConsensus.Xform) -> String {
+        var sb = ""
+        for i in 0..<X.from.count {
+            if i > 0 { sb += " " }
+            sb += String(format: "[%@ k=%.5f off=%+.0fms]", i == 0 ? "0" : "\(X.from[i] / 1000)s", X.k[i], X.off[i])
+        }
+        return sb
+    }
+
+    /** uma linha só com números (sem endereços nem nomes) */
+    static func summary(_ o: Out?) -> String {
+        guard let o = o else { return "" }
+        var b = "v5"
+        if o.noGroup { return b + " sem_grupo" }
+        let v = o.verdict
+        b += " estado=" + (v == nil ? "?" : AudioArbiter.STATE[v!.state])
+        if let g = o.groups { b += " grupos=\(g.nGroups)" }
+        b += " janelas=\(o.windows) extra=\(o.extraWins) regioes=\(o.regions)"
+        b += " bytes_est_mb=\(o.bytesEst >> 20)"
+        if let v = v {
+            if let be = v.best, let se = v.second { b += String(format: " margem=%.1f", be.total - se.total) }
+            if let be = v.best { b += " melhor{" + be.label() + "}" }
+            if let se = v.second { b += " segunda{" + se.label() + "}" }
+        }
+        return b
+    }
+
+    private final class GroupInfo {
+        var g = 0
+        var mask: [AudioCue] = []
+        var hasPt = false
+        var obs: [AudioArbiter.Obs] = []
+    }
+
+    private static func nowNs() -> Int { return Int(DispatchTime.now().uptimeNanoseconds) }
+
+    static func run(_ subs: [SubIn], _ act: Int, _ durMs: Int, _ posMs: Int, _ lenMs: Int, _ grab: Grab,
+                    _ AP: AudioAligner.Params, _ AB: AudioArbiter.Params, _ CP: AudioConsensus.Params, _ nowMs: Int) throws -> Out {
+        let o = Out()
+        var tr: [AudioConsensus.Track] = []
+        for s in subs { tr.append(AudioConsensus.track(s.id, s.cues)) }
+        let t0 = nowNs()
+        let G = AudioConsensus.cluster(tr, CP)
+        o.consensusNs = nowNs() - t0
+        o.groups = G
+        if G.group[act] < 0 {
+            o.noGroup = true
+            o.note = "a legenda ativa tem poucas falas para o consenso"
+            o.dec.kind = .refused
+            return o
+        }
+        var gi: [GroupInfo] = []
+        for g in 0..<G.nGroups {
+            let x = GroupInfo()
+            x.g = g
+            x.mask = subs[G.root[g]].cues
+            for i in G.membersOf(g) where subs[i].pt { x.hasPt = true }
+            gi.append(x)
+        }
+        var curK = [Double](repeating: Double.nan, count: G.nGroups)
+        var curD = [Double](repeating: Double.nan, count: G.nGroups)
+        let ga = G.group[act]
+        do {
+            let T = G.toRoot[act]!.t
+            let mid = Double(tr[act].first() + tr[act].lastStart()) / 2.0
+            let kT = T.scaleAt(mid), dT = T.offsetAt(mid)
+            curK[ga] = 1.0 / kT
+            curD[ga] = -dT / kT
+        }
+        var heard: [AudioWindow] = []
+        var starts: [Int] = []
+        var plan = AudioSyncSession.planNear(subs[act].cues, durMs, 3, lenMs, posMs, 300_000)
+        var v: AudioArbiter.Verdict! = nil
+        let maxWins = AB.maxRegions
+        while true {
+            var added = 0
+            for p in plan {
+                if heard.count >= maxWins { break }
+                guard let w = try grab(p[0], p[1]) else { continue }
+                o.bytesEst += Int(Double(w.durationMs) / 1000.0 * AB.bytesPerSec)
+                heard.append(w)
+                starts.append(w.startMs)
+                added += 1
+                let ta = nowNs()
+                for x in gi where x.hasPt {
+                    let ob = AudioArbiter.observe(x.mask, [w], AP, AB)
+                    for q in ob { q.win = heard.count - 1; x.obs.append(q) }
+                }
+                o.arbiterNs += nowNs() - ta
+            }
+            var all = [[AudioArbiter.Obs]](repeating: [], count: G.nGroups)
+            let ta = nowNs()
+            for x in gi {
+                if !x.hasPt { all[x.g] = []; continue }
+                AudioArbiter.regionize(x.obs, AB)
+                all[x.g] = x.obs
+            }
+            v = AudioArbiter.decide(all, curK, curD, durMs, AB)
+            o.arbiterNs += nowNs() - ta
+            o.rounds += 1
+            if v.state != AudioArbiter.NEED_MORE || added == 0 || heard.count >= maxWins { break }
+            let b = v.best
+            let m = b == nil ? subs[G.root[ga]].cues : gi[b!.g].mask
+            let bk = b == nil ? 1.0 : b!.k, bd = b == nil ? 0.0 : b!.deltaMs
+            if AB.extraLenMs > 0 && AB.extraWins > 0 { break }
+            plan = AudioSyncSession.planConfirm(m, bk, bd, durMs, 2, lenMs, starts)
+            if plan.isEmpty { break }
+        }
+        if v.state == AudioArbiter.NEED_MORE && AB.extraLenMs > 0 && AB.extraWins > 0 && heard.count < AB.maxRegions + AB.extraWins {
+            let bms = (AB.extraLenMs / AB.frameMs - 5) * AB.frameMs
+            let b0 = v.best
+            var extra = 0
+            var extraBytes = 0
+            for f in AB.extraFracs {
+                if extra >= AB.extraWins || v.state != AudioArbiter.NEED_MORE { break }
+                if AB.byteBudget > 0 && AB.bytesPerSec > 0 && Double(extraBytes) + Double(AB.extraLenMs) / 1000.0 * AB.bytesPerSec > Double(AB.byteBudget) { o.budgetStop = true; break }
+                let m = b0 == nil ? subs[G.root[ga]].cues : gi[b0!.g].mask
+                let bk = b0 == nil ? 1.0 : b0!.k, bd = b0 == nil ? 0.0 : b0!.deltaMs
+                let st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs)
+                if st < 0 { continue }
+                guard let w = try grab(st, AB.extraLenMs) else { continue }
+                heard.append(w)
+                starts.append(w.startMs)
+                extra += 1
+                extraBytes += Int(Double(w.durationMs) / 1000.0 * AB.bytesPerSec)
+                let ta = nowNs()
+                for x in gi where x.hasPt {
+                    let ob = AudioArbiter.observe(x.mask, [w], AP, AB, bms)
+                    for q in ob { q.win = heard.count - 1; x.obs.append(q) }
+                }
+                var all = [[AudioArbiter.Obs]](repeating: [], count: G.nGroups)
+                for x in gi {
+                    if !x.hasPt { all[x.g] = []; continue }
+                    AudioArbiter.regionize(x.obs, AB)
+                    all[x.g] = x.obs
+                }
+                v = AudioArbiter.decide(all, curK, curD, durMs, AB)
+                o.arbiterNs += nowNs() - ta
+                o.rounds += 1
+            }
+            o.extraWins = extra
+            o.extraBytes = extraBytes
+        }
+        o.verdict = v
+        o.windows = heard.count
+        o.regions = v.regions
+        for w in heard { o.audioMs += w.durationMs }
+        o.bytesEst = Int(Double(o.audioMs) / 1000.0 * AB.bytesPerSec)
+        var d = AudioDecision()
+        defer { o.dec = d }
+        d.note = v.describe()
+        if v.state == AudioArbiter.ALREADY_ALIGNED {
+            d.kind = .ok
+            o.chosen = act
+            d.msg = "A legenda já está sincronizada."
+            return o
+        }
+        if v.state != AudioArbiter.APPLY {
+            d.kind = .refused
+            d.msg = v.state == AudioArbiter.SEGMENT_MISMATCH ? "A legenda parece ser de outra montagem do filme: não mexi." : "Sem confiança: o áudio não confirma esta legenda."
+            return o
+        }
+        let b = v.best!
+        var pick = -1
+        if G.group[act] == b.g && subs[act].pt { pick = act }
+        else {
+            for i in G.membersOf(b.g) {
+                if !subs[i].pt { continue }
+                if pick < 0 { pick = i; continue }
+                let better: Bool
+                if subs[i].rel != subs[pick].rel { better = subs[i].rel > subs[pick].rel }
+                else { better = (subs[i].variant == 0 && subs[pick].variant != 0) || (subs[i].variant == subs[pick].variant && tr[i].n > tr[pick].n) }
+                if better { pick = i }
+            }
+        }
+        if pick < 0 { d.kind = .refused; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o }
+        var hw: [AudioWindow] = heard.filter { $0.durationMs >= AB.refineMinMs }
+        if hw.isEmpty { hw = heard }
+        let dRef = AudioArbiter.refine(gi[b.g].mask, hw, b.k, b.deltaMs, AP, AB)
+        var X = G.toRoot[pick]!.t.then(b.k, dRef)
+        var corr = 0.0
+        if AP.onsetRefine {
+            var mapped: [AudioCue] = []
+            for c in subs[pick].cues { mapped.append(AudioCue(startMs: X.mapMs(c.startMs), endMs: X.mapMs(c.endMs), chars: c.chars, speech: c.speech)) }
+            let on = AudioAligner.onsetCorr(mapped, hw, 1.0, 0.0, AP)
+            let n = Int(on[0])
+            let ev = n >= AP.onsetMinN && on[2] >= AP.onsetMinContrast && abs(on[1]) < AP.onsetMaxMs - 20 && on[3] >= max(AP.onsetMinPeak, AP.onsetPeakFrac * Double(n))
+                && on[3] >= AP.onsetPeakRatio * on[4] && on[5] >= Double(AP.onsetMinWins) && on[6] <= AP.onsetWinSpreadMs
+            if ev { corr = max(-AP.onsetClampMs, min(AP.onsetClampMs, on[1] - AP.onsetLeadMs)) }
+            d.note += String(format: " | inícios n=%d med=%.0f corr=%.0f", n, on[1], corr)
+        }
+        if corr != 0 {
+            var oo = X.off
+            for i in 0..<oo.count { oo[i] += corr }
+            X = AudioConsensus.Xform(X.from, X.k, oo)
+        }
+        if pick == act {
+            var dev = 0.0
+            let ac = subs[act].cues
+            for q in 0..<16 where !ac.isEmpty {
+                let t = ac[(ac.count - 1) * q / 15].startMs
+                dev = max(dev, abs(X.map(Double(t)) - Double(t)))
+            }
+            if dev <= AB.noCorrTolMs {
+                d.kind = .ok
+                o.chosen = act
+                d.msg = "A legenda já está sincronizada."
+                d.note += String(format: " | a correção calculada (%.0f ms no máximo) fica abaixo de %.0f ms: não mexo", dev, AB.noCorrTolMs)
+                return o
+            }
+        }
+        o.chosen = pick
+        o.xform = X
+        d.kind = .fix
+        d.drift = abs(X.k[0] - 1.0) > 1e-9
+        if X.from.count == 1 {
+            d.scale = X.k[0]
+            d.offsetMs = X.off[0]
+            let cue = (Double(nowMs) - d.offsetMs) / d.scale
+            var target = (d.scale - 1.0) * cue + d.offsetMs
+            target = max(-600_000, min(600_000, target))
+            d.targetDelay = AudioConsensus.jround(target / 10.0) * 10
+        } else {
+            var sg: [AudioSegment] = []
+            for i in 0..<X.from.count { sg.append(AudioSegment(fromSubMs: X.from[i], scale: X.k[i], offsetMs: X.off[i])) }
+            d.pieces = sg
+            d.scale = X.k[0]
+            d.offsetMs = X.off[0]
+        }
+        d.note += (pick != act ? " | troca para " + subs[pick].id : "") + " | " + describe(X)
+        return o
+    }
+
+    /** onde pôr uma janela curta de lenMs perto da fração frac do filme (porte de V5Flow.planSpread); -1 = não há lugar */
+    static func planSpread(_ mask: [AudioCue], _ k: Double, _ delta: Double, _ durMs: Int, _ frac: Double, _ lenMs: Int, _ heard: [AudioWindow], _ gapMs: Double) -> Int {
+        let bin = 1000
+        let nb = durMs / bin + 1
+        var sp = [Double](repeating: 0, count: nb + 1)
+        for c in mask {
+            if !c.speech { continue }
+            let a = k * Double(c.startMs) + delta, e = k * Double(c.speechEnd(true)) + delta
+            var t = Int(max(0.0, a)) / bin * bin
+            while Double(t) < e && t < durMs {
+                let ov = min(Double(t + bin), e) - max(Double(t), a)
+                if ov > 0 { sp[t / bin] += ov / Double(bin) }
+                t += bin
+            }
+        }
+        var pre = [Double](repeating: 0, count: nb + 2)
+        for i in 0...nb { pre[i + 1] = pre[i] + sp[i] }
+        let wb = max(1, lenMs / bin)
+        let lo = max(durMs / 25, Int(frac * Double(durMs) - 0.05 * Double(durMs)))
+        let hi = min(durMs - durMs / 25 - lenMs, Int(frac * Double(durMs) + 0.05 * Double(durMs)))
+        var best = -1.0
+        var pick = -1
+        var s0 = lo / bin * bin
+        while s0 <= hi {
+            defer { s0 += bin }
+            let center = s0 + lenMs / 2
+            var clash = false
+            for w in heard where abs(Double(center - (w.startMs + w.durationMs / 2))) < gapMs { clash = true; break }
+            if clash { continue }
+            let i = s0 / bin
+            if i + wb > nb { break }
+            let d = (pre[i + wb] - pre[i]) / Double(wb) - abs(Double(s0 + lenMs / 2) - frac * Double(durMs)) / (0.5 * Double(durMs)) * 0.05
+            if d > best { best = d; pick = s0 }
+        }
+        return best < 0.25 ? -1 : pick / 10 * 10
+    }
+
+    /** regra da reserva v4 (F3): só conta se o v5 ficou em NEED_MORE e o v4 coincide com a melhor ou a segunda hipótese */
+    static func v4Agrees(_ o: Out?, _ subs: [SubIn], _ sub: Int, _ v4scale: Double, _ v4offsetMs: Double, _ tolMs: Double) -> Bool {
+        guard let o = o, let G = o.groups, let V = o.verdict, V.state == AudioArbiter.NEED_MORE else { return false }
+        let g = G.group[sub]
+        if g < 0 { return false }
+        let ac = subs[sub].cues
+        for c in [V.best, V.second] {
+            guard let c = c, c.g == g else { continue }
+            let X = G.toRoot[sub]!.t.then(c.k, c.deltaMs)
+            var dev = 0.0
+            for q in 0..<16 where !ac.isEmpty {
+                let t = ac[(ac.count - 1) * q / 15].startMs
+                dev = max(dev, abs(X.map(Double(t)) - (v4scale * Double(t) + v4offsetMs)))
+            }
+            if dev <= tolMs { return true }
+        }
+        return false
+    }
+
+    /** o atraso que o leitor aplica AGORA conta (porte de V5Flow.adjustToDelay) */
+    static func adjustToDelay(_ o: Out, _ currentDelay: Int, _ deadbandMs: Double) {
+        var d = o.dec
+        defer { o.dec = d }
+        if o.chosen != 0 && o.chosen >= 0 { return }
+        if d.kind == .ok && abs(Double(currentDelay)) >= deadbandMs {
+            d.kind = .fix
+            d.scale = 1.0; d.offsetMs = 0; d.targetDelay = 0; d.drift = false; d.pieces = nil
+            d.note += " | atraso atual \(currentDelay) ms: volta a 0"
+        } else if d.kind == .fix && d.pieces == nil && abs(d.scale - 1.0) < 1e-9 && abs(Double(d.targetDelay - currentDelay)) < deadbandMs {
+            d.kind = .ok
+            d.note += " | o atraso atual (\(currentDelay) ms) já é o certo"
+        }
+    }
+
+    private static let COMMON: Set<String> = ["the", "and", "mkv", "mp4", "avi", "srt", "sub", "subs", "por", "pob", "eng", "pt", "br", "movie", "film", "filme", "com", "www", "net", "org", "dvd", "cd1", "cd2"]
+
+    private static func tokens(_ s: String) -> [String] {
+        var out: [String] = []
+        var cur = ""
+        for u in s.lowercased().unicodeScalars {
+            if (u.value >= 97 && u.value <= 122) || (u.value >= 48 && u.value <= 57) { cur.unicodeScalars.append(u) }
+            else { if !cur.isEmpty { out.append(cur); cur = "" } }
+        }
+        if !cur.isEmpty { out.append(cur) }
+        return out
+    }
+
+    private static func isYear(_ t: String) -> Bool { return t.count == 4 && t.unicodeScalars.allSatisfy { $0.value >= 48 && $0.value <= 57 } }
+
+    /** termos de release em comum entre o nome do vídeo e o da legenda: 0 = nada em comum / sem nomes */
+    static func relScore(_ video: String?, _ rel: String?) -> Int {
+        guard let video = video, let rel = rel, !video.isEmpty, !rel.isEmpty else { return 0 }
+        var a = Set<String>()
+        for t in tokens(video) where t.count >= 3 && !COMMON.contains(t) && !isYear(t) { a.insert(t) }
+        var n = 0
+        var seen = Set<String>()
+        for t in tokens(rel) where t.count >= 3 && !COMMON.contains(t) && seen.insert(t).inserted && a.contains(t) { n += 1 }
+        return n
+    }
+}
