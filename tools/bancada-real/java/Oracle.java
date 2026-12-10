@@ -284,6 +284,27 @@ final class Oracle {
                 runs.add(r);
             }
         }
+        // fundir troços vizinhos cujos modelos concordam (< 500 ms em todo o intervalo): a fragmentação por deriva minúscula não é corte
+        boolean merged = true;
+        while (merged && runs.size() > 1) {
+            merged = false;
+            for (int i = 0; i + 1 < runs.size(); i++) {
+                Run p = runs.get(i), q = runs.get(i + 1);
+                double a1 = p.h.a(), o1 = p.h.off(), a2 = q.h.a(), o2 = q.h.off();
+                double s0 = (p.tLo - o1) / a1, s1 = (q.tHi - o2) / a2, worst = 0;
+                for (int k = 0; k <= 8; k++) {
+                    double s = s0 + (s1 - s0) * k / 8.0;
+                    worst = Math.max(worst, Math.abs((a1 * s + o1) - (a2 * s + o2)));
+                }
+                if (worst >= 500) continue;
+                Run keep = p.nWin >= q.nWin ? p : q, drop = keep == p ? q : p;
+                int keepId = chosen.indexOf(keep.h);
+                for (Win W : seq) if (W.assigned >= 0 && chosen.get(W.assigned) == drop.h) W.assigned = keepId;
+                keep.nWin = p.nWin + q.nWin; keep.firstW = p.firstW; keep.lastW = q.lastW; keep.tLo = p.tLo; keep.tHi = q.tHi;
+                runs.set(i, keep); runs.remove(i + 1);
+                merged = true; break;
+            }
+        }
         int expl = 0;
         for (Run r : runs) { expl += r.nWin; r.a = r.h.a(); r.off = r.h.off(); r.sigLo = (r.tLo - r.off) / r.a; r.sigHi = (r.tHi - r.off) / r.a; }
         o.runs = runs; o.nExpl = expl; o.nRuns = runs.size();
