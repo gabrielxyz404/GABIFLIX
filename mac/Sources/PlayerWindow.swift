@@ -1694,7 +1694,28 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     egroup.leave()
                 }
             }
+            // PT extra (fora do menu, só para o consenso): em paralelo com os downloads do menu, prazo curto; nunca atrasam o arranque
+            let extraT0 = Date()
+            let extraList: [SubtitleSync.Found] = (sr != nil && !merged.isEmpty) ? sr!.extraPt : []
+            var extraResults = [[Int64]?](repeating: nil, count: extraList.count)
+            let xgroup = DispatchGroup()
+            for (i, xf) in extraList.enumerated() {
+                xgroup.enter()
+                DispatchQueue.global(qos: .utility).async {
+                    var st: [Int64]? = nil
+                    if let t = PlayerWindowController.fetchText(xf.url), SubtitleText.looksPortuguese(t) { st = SubtitleAlign.alignStarts(t) }
+                    lock.lock(); extraResults[i] = st; lock.unlock()
+                    xgroup.leave()
+                }
+            }
             let ok = PlayerWindowController.fetchAll(merged, dir: dir)
+            // depois do fim dos downloads do menu só se espera mais uma folga de 300 ms (prazo total 6 s): o resto cai
+            let graceMs = Swift.max(1, Swift.min(6000 - Int(Date().timeIntervalSince(extraT0) * 1000), 300))
+            if !extraList.isEmpty { _ = xgroup.wait(timeout: .now() + .milliseconds(graceMs)) }
+            lock.lock(); let gotExtra = extraResults; lock.unlock()
+            var extraStarts: [[Int64]] = []
+            for st in gotExtra { if let st = st, st.count >= 20 { extraStarts.append(st) } }
+            if !extraList.isEmpty { self?.log("PT extra só para o consenso: \(extraStarts.count) de \(extraList.count) em \(Int(Date().timeIntervalSince(extraT0) * 1000)) ms (prazo 6000 ms)") }
             _ = rgroup.wait(timeout: .now() + 10)
             _ = egroup.wait(timeout: .now() + 6)
             lock.lock()
@@ -1748,6 +1769,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     ri.cues = st.enumerated().map { (q, s) in AudioCue(startMs: Int(s), endMs: Int(s) + (q + 1 < st.count ? Swift.min(2500, Swift.max(500, Int(st[q + 1] - s) - 50)) : 2500), chars: 30, speech: true) }
                     pctx.refs.append(ri)
                 }
+            }
+            for (i, st) in extraStarts.enumerated() {
+                let xi = SubtitleSync.RefIn()
+                xi.id = "x\(i)"
+                xi.hash = false
+                xi.cues = st.enumerated().map { (q, s) in AudioCue(startMs: Int(s), endMs: Int(s) + (q + 1 < st.count ? Swift.min(2500, Swift.max(500, Int(st[q + 1] - s) - 50)) : 2500), chars: 30, speech: true) }
+                pctx.refs.append(xi)
             }
             if embRef, let last = refStarts.last { pctx.embStarts = last }
             DispatchQueue.main.async { self?.preCtx = pctx }

@@ -72,10 +72,15 @@ enum SubtitleSync {
         init(_ url: String, _ hashMatch: Bool, _ lang: String) { self.url = url; self.hashMatch = hashMatch; self.lang = lang }
     }
 
+    /// total de legendas que o consenso pode usar (PT do menu + PT extra + referências); igual a SubtitleSync.CONSENSUS_MAX do Android
+    static let consensusMax = 8
+
     /// resposta do addon: legendas em português + candidatas a referência de tempo (outros idiomas, nunca mostradas)
     final class SearchResult {
         var pt: [Found] = []
         var refs: [Found] = []
+        /// PT além das 5 do menu: só para o consenso (baixadas em segundo plano, nunca mostradas); no máximo o que falta para consensusMax
+        var extraPt: [Found] = []
         var sawMatchField = false
         var refsAssumed = false
         var total = 0
@@ -137,7 +142,8 @@ enum SubtitleSync {
         }
         // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
         let hs = ptAll.map { $0.hashMatch }, ns = ptAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = ptAll.map { $0.fpsMilli }, vr = ptAll.map { SubtitlePre.variantOfLang($0.lang) }
-        for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { res.pt.append(ptAll[i]) }
+        let ord = SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), ptAll.count)
+        for q in 0..<Swift.min(ord.count, SubtitlePre.maxPt) { res.pt.append(ptAll[ord[q]]) }
         // referência: de preferência inglês (eng) com hash; até 3
         for pass in 0..<2 {
             for f in others {
@@ -146,6 +152,10 @@ enum SubtitleSync {
                 if f.hashMatch && (pass == 0) == eng { res.refs.append(f) }
             }
         }
+        // as PT que ficaram de fora do menu servem o consenso: no máximo o que falta para consensusMax (nunca mostradas)
+        let room = Swift.max(0, consensusMax - res.pt.count - res.refs.count)
+        var qx = SubtitlePre.maxPt
+        while qx < ord.count && res.extraPt.count < room { res.extraPt.append(ptAll[ord[qx]]); qx += 1 }
         if res.refs.isEmpty && !res.sawMatchField {
             // sem o campo "m" não dá para saber quem casa com o hash: usa as primeiras (inglês antes) e o alinhamento confere
             res.refsAssumed = true
