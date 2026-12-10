@@ -21,6 +21,7 @@ enum SubtitleSync {
         var manualMs = 0
         var score = 0.0
         var rel = ""                     // nome da release da legenda (arquivo + release + grupo + formato, do addon)
+        var origin = ""                  // NOME do addon de origem (nunca o endereço): vai para o registo e para o relatório ANALISE
         var lang = ""                    // etiqueta de idioma do addon (por, pob, pt-br, pt-pt...)
         var rawText: String? = nil       // texto como veio (antes de qualquer reescrita por partes feita pelo áudio)
         var refEmb = false               // v4 passo 3 / X1: a referência de tempo do alinhamento por texto foi a legenda EMBUTIDA no próprio ficheiro (não a do hash)

@@ -91,6 +91,7 @@ final class SubtitleSync {
         String lang = "";     // etiqueta de idioma do addon (por, pob, pt-br, pt-pt...)
         String rawText;       // texto como veio (antes de qualquer reescrita por partes feita pelo áudio)
         String rel = "";      // nome da release da legenda (arquivo + release + grupo + formato, do addon)
+        String origin = "";   // NOME do addon de origem (nunca o endereço): vai para o registo e para o relatório ANALISE
         int group = -1;       // grupo de consenso (legendas PT com os mesmos tempos); -1 = não calculado
         int groupSize;
         boolean consensus;    // escolhida por consenso (não alinhada: não há referência de tempo)

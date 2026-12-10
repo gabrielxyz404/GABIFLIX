@@ -1812,6 +1812,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         c.rank = rank
         c.hashMatch = fo.hashMatch
         c.rel = fo.rel
+        c.origin = fo.origin
         c.lang = fo.lang
         c.fpsMilli = fo.fpsMilli
         c.rawText = text
@@ -2103,6 +2104,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         autoProgress = ""
         autoCtx = AutoCtx()
         autoCtx.track = track
+        if let c = candForTrack(track), !c.origin.isEmpty { autoCtx.source = "externa addon=" + String(c.origin.filter { $0.isLetter || $0.isNumber || " ._+-".contains($0) }) }
         autoCtx.edits = userEdits
         autoCtx.delayAtStart = subDelayMs
         log("sincronização: toque #\(autoAttempts) faixa=\(track) atraso=\(subDelayMs) ms (sempre analisa de novo; limite \(Int(PlayerWindowController.autoBudgetS)) s)")
@@ -3533,14 +3535,16 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let data = primary ? get(api) : HttpGet.data(api, timeout: 4, attempts: 1)
             return SubtitleSync.parseSearch(data, videoName: videoName)
         }
-        // vários addons de legendas: só com a flag ligada e com o endereço de produção (o de teste fala só com o addon falso)
-        if SubtitleAddons.isEnabled && base == SubtitleAddons.osV3.base {
+        // vários addons de legendas: os da conta sempre, os incluídos extra só com a flag; só com o endereço de produção (o de teste fala só com o addon falso)
+        if base == SubtitleAddons.osV3.base {
             // FP_TEST_SUBBASES ("nome|endereço,nome|endereço"): só nos testes (addons da conta falsos locais)
             var acc = account
             if let t = ProcessInfo.processInfo.environment["FP_TEST_SUBBASES"] {
                 for part in t.split(separator: ",") { let kv = part.split(separator: "|", maxSplits: 1).map(String.init); if kv.count == 2 { acc.append((kv[0], kv[1])) } }
             }
-            return SubtitleAddons.searchAll(SubtitleAddons.included + SubtitleAddons.accountAddons(acc), videoName: videoName) { a, primary in one(a.base, primary) }
+            let accA = SubtitleAddons.accountAddons(acc)
+            if !SubtitleAddons.isEnabled && accA.isEmpty { return one(base, true) }
+            return SubtitleAddons.searchAll(SubtitleAddons.active + accA, videoName: videoName) { a, primary in one(a.base, primary) }
         }
         return one(base, true)
     }

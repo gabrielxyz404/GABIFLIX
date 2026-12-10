@@ -35,6 +35,8 @@ enum SubtitleAddons {
 
     /// os addons de legendas incluídos de origem (o primeiro é o principal)
     static var included: [Addon] { return [osV3, tugaSubs, osPro] }
+    /// os que se perguntam de facto: com a flag desligada só o OpenSubtitles v3; os da CONTA entram sempre (requisito do utilizador)
+    static var active: [Addon] { return isEnabled ? included : [osV3] }
 
     // ---------- addons da conta ----------
     private static func canonBase(_ b: String) -> String { return b.replacingOccurrences(of: "/+$", with: "", options: .regularExpression).lowercased() }

@@ -2547,8 +2547,8 @@ public class PlayerActivity extends Activity {
     private void loadSubtitlesInBackground() {
         // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
         final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;   // gfSubsBase: só nos testes (addon de legendas falso)
-        // addons de legendas da conta (gfSubBases; o endereço pode levar uma chave pessoal: nunca em logs). Só se usam com a flag de SubtitleAddons ligada
-        final java.util.List<SubtitleAddons.Addon> subAccount = SubtitleAddons.enabled() ? SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES)) : null;
+        // addons de legendas da conta (gfSubBases; o endereço pode levar uma chave pessoal: nunca em logs). Usam-se sempre (não dependem da flag)
+        final java.util.List<SubtitleAddons.Addon> subAccount = SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES));
         final long[] probeBox = {0};
         final java.util.concurrent.CountDownLatch probeDone = new java.util.concurrent.CountDownLatch(1);
         final long preT0 = SystemClock.uptimeMillis();
@@ -2780,6 +2780,7 @@ public class PlayerActivity extends Activity {
             c.rank = rank;
             c.hashMatch = fo.hashMatch;
             c.rel = fo.rel;
+            c.origin = fo.origin;
             c.lang = fo.lang;
             c.fpsMilli = fo.fpsMilli;
             c.rawText = text;
@@ -3000,7 +3001,7 @@ public class PlayerActivity extends Activity {
         @Override public String videoName() { return srcName == null ? "" : srcName; }
         @Override public String subSource() {
             SubtitleSync.Cand c = player == null ? null : candForTrack(player.getSpuTrack(), player.getSpuTracks());
-            return c != null && c.url != null && c.url.startsWith("emb:") ? autoSource : "externa";
+            return c != null && c.url != null && c.url.startsWith("emb:") ? autoSource : (c != null && c.origin != null && !c.origin.isEmpty() ? "externa addon=" + c.origin.replaceAll("[^\\p{L}\\p{N} ._+-]", "") : "externa");
         }
         @Override public long lostFrames() {
             // MediaPlayer.getMedia() faz retain() no Media (confirmado no bytecode do libVLC 3.6): quem chama tem de dar release(). Sem isso, a contagem do Media

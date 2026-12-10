@@ -146,4 +146,14 @@ public class SubtitleAddonsTest {
             assertEquals("", r.note);
         } finally { SubtitleAddons.testOverride = null; }
     }
+
+    @Test public void activeComFlagDesligadaSoOPrincipal_eAContaEntraSempre() {
+        assertEquals(1, SubtitleAddons.active().size());
+        assertEquals("OpenSubtitles", SubtitleAddons.active().get(0).name);
+        SubtitleAddons.testOverride = Boolean.TRUE;
+        try { assertEquals(3, SubtitleAddons.active().size()); } finally { SubtitleAddons.testOverride = null; }
+        java.util.List<SubtitleAddons.Addon> acc = SubtitleAddons.accountAddons("[{\"n\":\"Conta X\",\"b\":\"http://127.0.0.1:9/chavechavechave123\"}]");
+        assertEquals(1, acc.size());
+        assertTrue(acc.get(0).account);
+    }
 }

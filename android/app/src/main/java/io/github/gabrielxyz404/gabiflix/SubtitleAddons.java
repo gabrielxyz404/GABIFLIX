@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Vários addons de legendas do Stremio ao mesmo tempo (como o Stremio faz com os instalados), atrás de uma flag DESLIGADA.
+ * Vários addons de legendas do Stremio ao mesmo tempo (como o Stremio faz com os instalados), ; os da CONTA do utilizador são lidos sempre; os incluídos extra (TugaSubs, PRO) atrás de uma flag DESLIGADA.
  *
  * - Fixo: OpenSubtitles v3 (o principal, com os prazos de hoje). Incluídos de origem: TugaSubs (PT-PT) e OpenSubtitles PRO (configuração pública sem segredos).
  * - Da conta do utilizador (account): todos os addons da coleção da conta que declaram o recurso "subtitles" para movie/series (o site/TV calcula a lista [{n,b}] e passa-a ao
@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * - Legendas de addons de tradução por IA (ex.: Auto-Subs) ficam em SearchResult.ai, nunca entram no lote humano: só como último recurso (aiAllowed).
  * - Cada legenda leva o NOME do addon de origem (Found.origin), nunca o endereço.
  * - O PRO pode ter autoAdjustment ligado (o servidor dele pode já ter mexido nos tempos): o motor mede o tempo real de qualquer legenda.
- * - Com a flag desligada, ou com um endereço de teste (gfSubsBase), nada muda: é só SubtitleSync.search().
+ * - Com a flag desligada e sem addons da conta, ou com um endereço de teste (gfSubsBase), nada muda: é só SubtitleSync.search().
  */
 final class SubtitleAddons {
     private SubtitleAddons() {}
@@ -57,6 +57,9 @@ final class SubtitleAddons {
 
     /** os addons de legendas incluídos de origem (o primeiro é o principal) */
     static List<Addon> included() { return Arrays.asList(OS_V3, TUGASUBS, OS_PRO); }
+
+    /** os que se perguntam de facto: com a flag desligada só o OpenSubtitles v3; os da CONTA entram sempre (requisito do utilizador, não dependem da flag) */
+    static List<Addon> active() { return enabled() ? included() : Arrays.asList(OS_V3); }
 
     // ---------- addons da conta ----------
     private static final Pattern AI_NAME = Pattern.compile("auto[\\s_-]?subs|translat|traduz|\\bAI\\b|\\bIA\\b", Pattern.CASE_INSENSITIVE);
@@ -143,10 +146,11 @@ final class SubtitleAddons {
             ? SubtitleSync.search(a.base, type, id, extras, videoName)
             : SubtitleSync.searchShort(a.base, type, id, extras, videoName, totalMs);
 
-    /** o ponto de entrada: igual a SubtitleSync.search(), mas com os addons incluídos e os da conta quando a flag está ligada e a base é a de produção */
+    /** o ponto de entrada: igual a SubtitleSync.search(), mas com os addons ativos (OpenSubtitles v3 + os incluídos se a flag está ligada) e SEMPRE os da conta, quando a base é a de produção */
     static SubtitleSync.SearchResult search(String base, String type, String id, String extras, String videoName, List<Addon> account) {
-        if (!enabled() || !SubtitleSync.SUBS_BASE.equals(base)) return SubtitleSync.search(base, type, id, extras, videoName);
-        ArrayList<Addon> all = new ArrayList<>(included());
+        if (!SubtitleSync.SUBS_BASE.equals(base)) return SubtitleSync.search(base, type, id, extras, videoName);
+        if (!enabled() && (account == null || account.isEmpty())) return SubtitleSync.search(base, type, id, extras, videoName);
+        ArrayList<Addon> all = new ArrayList<>(active());
         if (account != null) all.addAll(account);
         return searchAll(all, type, id, extras, videoName, EXTRA_TIMEOUT_MS, NET);
     }
