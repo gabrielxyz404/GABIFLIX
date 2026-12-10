@@ -183,9 +183,9 @@ public final class V5Flow {
             o.extraBytes = extraBytes;
         }
         o.verdict = v;
+        // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara (um corte do pivô não é um corte dos outros): só se avaliam quando o veredicto do pivô não é APPLY/ALREADY
+        ArrayList<Member> mem = new ArrayList<>();
         if ((v.state != Arbiter.APPLY && v.state != Arbiter.ALREADY_ALIGNED) && v.best != null) {
-            // diagnóstico: a máscara de cada outro membro PT do grupo da melhor hipótese (o pivô é só um deles; um corte do pivô não é um corte dos outros)
-            StringBuilder mb = new StringBuilder();
             for (int i : G.membersOf(v.best.g)) {
                 if (!subs[i].pt || i == G.root[v.best.g]) continue;
                 ArrayList<Arbiter.Obs> ob = new ArrayList<>();
@@ -194,11 +194,11 @@ public final class V5Flow {
                     for (Arbiter.Obs x : q) { x.win = wi; ob.add(x); }
                 }
                 Arbiter.regionize(ob, AB);
-                Arbiter.Verdict mv = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB);
-                Arbiter.Cand mc = mv.best;
-                mb.append(mb.length() == 0 ? "" : ";").append(String.format(Locale.ROOT, "%s:%s:%.1f:%.5f:%.0f:%d:%.2f", subs[i].id, Arbiter.STATE[mv.state], mc == null ? 0 : mc.total, mc == null ? 0 : mc.k, mc == null ? 0 : mc.deltaMs, mc == null ? 0 : mc.support, mc == null ? 0 : mc.coverage));
+                Member m = new Member();
+                m.i = i;
+                m.v = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB);
+                mem.add(m);
             }
-            o.members = mb.toString();
         }
         o.windows = heard.size();
         o.regions = v.regions;
@@ -212,34 +212,29 @@ public final class V5Flow {
         if (longW.isEmpty()) longW.addAll(heard);
         Window[] hw = longW.toArray(new Window[0]);
         if (v.state == Arbiter.ALREADY_ALIGNED) {
-            // a hipótese que ganhou é a do estado atual (a menos de noCorrTolMs): a tolerância vem do RESÍDUO MEDIDO nos inícios de fala, não de uma banda fixa:
-            // com evidência de inícios (n, contraste, pico) e correção >= alreadyOnsetTolMs, aplica-se um deslocamento puro (escala 1); senão a legenda ativa fica
+            // a hipótese que ganhou é a do estado atual: NÃO há refino nenhum (uma legenda já certa nunca leva um empurrão). Os inícios só se medem para o registo
             o.chosen = act;
             if (AP.onsetRefine) {
                 double[] on = AudioAligner.onsetCorr(subs[act].cues, hw, 1.0, 0.0, AP);
                 int n = (int) on[0];
                 boolean ev = onsetEvidence(AP, on, n);
-                double corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AP.onsetLeadMs));
+                double corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AB.leadMs));
                 o.onN = n; o.onMed = on[1]; o.onCorr = corr; o.onEv = ev;
-                d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f ev=%b", n, on[1], corr, ev);
-                if (ev && AB.alreadyOnsetTolMs > 0 && Math.abs(corr) >= AB.alreadyOnsetTolMs) {
-                    Consensus.Xform X0 = Consensus.Xform.affine(1.0, corr);
-                    o.xform = X0;
-                    d.kind = Decision.FIX;
-                    d.drift = false;
-                    d.scale = 1.0;
-                    d.offsetMs = corr;
-                    double target = Math.max(-600_000, Math.min(600_000, corr));
-                    d.targetDelay = (int) (Math.round(target / 10.0) * 10);
-                    d.note += " | resíduo medido acima de " + (int) AB.alreadyOnsetTolMs + " ms: aplico o deslocamento";
-                    return o;
-                }
+                d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f ev=%b (só registo)", n, on[1], corr, ev);
             }
             d.kind = Decision.OK;
             d.msg = "A legenda já está sincronizada.";
             return o;
         }
         if (v.state != Arbiter.APPLY) {
+            // outro membro do grupo que o árbitro aceite com a sua máscara, "sem cortes", de Z alto e a concordar com o referencial do grupo
+            if (AB.memberRetry && !mem.isEmpty()) {
+                Member sel = chooseMember(mem, subs, G, v, durMs, AB, o);
+                if (sel != null) {
+                    d.note += String.format(Locale.ROOT, " | membro %s aceite com a sua máscara: %s", subs[sel.i].id, sel.v.describe());
+                    return finish(o, subs, act, sel.i, Consensus.Xform.affine(1.0, 0.0), subs[sel.i].cues, sel.v.best, sel.v.state == Arbiter.ALREADY_ALIGNED, hw, AP, AB, nowMs);
+                }
+            }
             d.kind = Decision.REFUSED;
             d.msg = v.state == Arbiter.SEGMENT_MISMATCH ? "A legenda parece ser de outra montagem do filme: não mexi." : "Sem confiança: o áudio não confirma esta legenda.";
             return o;
@@ -258,44 +253,130 @@ public final class V5Flow {
             }
         }
         if (pick < 0) { d.kind = Decision.REFUSED; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o; }
-        double dRef = Arbiter.refine(gi[b.g].mask, hw, b.k, b.deltaMs, AP, AB);
-        Consensus.Xform X = G.toRoot[pick].t.then(b.k, dRef);
-        // refino por inícios de fala (como no v4): a legenda levada ao tempo do ficheiro; só quando vai ser mexida
-        double corr = 0;
-        if (AP.onsetRefine) {
-            Cue[] mapped = new Cue[subs[pick].cues.length];
-            for (int i = 0; i < mapped.length; i++) {
-                Cue c = subs[pick].cues[i];
-                mapped[i] = new Cue(X.mapMs(c.startMs), X.mapMs(c.endMs), c.chars, c.speech);
-            }
-            double[] on = AudioAligner.onsetCorr(mapped, hw, 1.0, 0.0, AP);
-            int n = (int) on[0];
-            boolean ev = onsetEvidence(AP, on, n);
-            o.onN = n; o.onMed = on[1]; o.onEv = ev;
-            if (ev) corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AP.onsetLeadMs));
-            o.onCorr = corr;
-            d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f", n, on[1], corr);
+        d.note += (pick != act ? " | troca para " + subs[pick].id : "");
+        return finish(o, subs, act, pick, G.toRoot[pick].t, gi[b.g].mask, b, false, hw, AP, AB, nowMs);
+    }
+
+    static final class Member { int i; Arbiter.Verdict v; }
+
+    /** o tempo da legenda cujo tempo no pivô é r (inversa por bisecção da transformação por partes, crescente) */
+    static double invert(Consensus.Xform X, double r) {
+        double lo = -1e7, hi = 2e8;
+        for (int it = 0; it < 80; it++) {
+            double mid = (lo + hi) / 2;
+            if (X.map(mid) < r) lo = mid; else hi = mid;
         }
-        if (corr != 0) {
-            double[] oo = X.off.clone();
-            for (int i = 0; i < oo.length; i++) oo[i] += corr;
-            X = new Consensus.Xform(X.from, X.k, oo);
+        return (lo + hi) / 2;
+    }
+
+    /** o maior desvio (ms) entre o que a hipótese (k, delta) da legenda m diz e o que diz a de j (os dois levados ao tempo do ficheiro por amostras da legenda m via pivô) */
+    static double memberDev(SubIn[] subs, Consensus.Groups G, int m, Arbiter.Cand cm, int j, Arbiter.Cand cj) {
+        double dev = 0;
+        Cue[] ac = subs[m].cues;
+        for (int q = 0; q < 16 && ac.length > 0; q++) {
+            double t = ac[(int) ((long) (ac.length - 1) * q / 15)].startMs;
+            double r = G.toRoot[m].t.map(t);
+            double fm = cm.k * t + cm.deltaMs;
+            double fj = cj.k * invert(G.toRoot[j].t, r) + cj.deltaMs;
+            dev = Math.max(dev, Math.abs(fm - fj));
         }
-        // a legenda ativa já fica a menos de noCorrTolMs do que a transformação diz em toda a sua extensão: não se mexe (o resíduo de ~250 ms de antecedência não justifica um salto)
-        if (pick == act) {
-            double dev = 0;
-            Cue[] ac = subs[act].cues;
-            for (int q = 0; q < 16 && ac.length > 0; q++) {
-                long t = ac[(int) ((long) (ac.length - 1) * q / 15)].startMs;
-                dev = Math.max(dev, Math.abs(X.map((double) t) - t));
+        return dev;
+    }
+
+    /** a hipótese do pivô (k, delta no tempo do pivô) contra a do membro m */
+    static double mainDev(SubIn[] subs, Consensus.Groups G, int m, Arbiter.Cand cm, Arbiter.Cand H) {
+        double dev = 0;
+        Cue[] ac = subs[m].cues;
+        for (int q = 0; q < 16 && ac.length > 0; q++) {
+            double t = ac[(int) ((long) (ac.length - 1) * q / 15)].startMs;
+            double r = G.toRoot[m].t.map(t);
+            dev = Math.max(dev, Math.abs((cm.k * t + cm.deltaMs) - (H.k * r + H.deltaMs)));
+        }
+        return dev;
+    }
+
+    /** o membro de maior Z entre os que o árbitro aceita (APPLY/ALREADY) com a sua máscara, com Z e cobertura fortes e a concordar com o referencial do grupo; null = nenhum serve */
+    static Member chooseMember(ArrayList<Member> mem, SubIn[] subs, Consensus.Groups G, Arbiter.Verdict main, long durMs, Arbiter.Params AB, Out o) {
+        ArrayList<Member> acc = new ArrayList<>();
+        for (Member m : mem) if ((m.v.state == Arbiter.APPLY || m.v.state == Arbiter.ALREADY_ALIGNED) && m.v.best != null) acc.add(m);
+        acc.sort((x, y) -> Double.compare(y.v.best.total, x.v.best.total));
+        StringBuilder lg = new StringBuilder();
+        Member sel = null;
+        for (Member m : acc) {
+            Arbiter.Cand c = m.v.best;
+            boolean strong = c.total >= AB.memberMinZ && c.coverage >= AB.memberMinCov;
+            int agree = 0, dis = 0;
+            for (Member n : acc) {
+                if (n == m) continue;
+                if (memberDev(subs, G, m.i, c, n.i, n.v.best) <= AB.memberAgreeMs) agree++; else dis++;
             }
-            if (dev <= AB.noCorrTolMs) {
+            double dMain = main.best == null ? 1e9 : mainDev(subs, G, m.i, c, main.best);
+            boolean weakMain = main.best == null || main.best.coverage < AB.minCoverage;
+            boolean agrees = acc.size() > 1 ? (agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs : (dMain <= AB.memberAgreeMs || weakMain);
+            lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain));
+            if (sel == null && strong && agrees) sel = m;
+        }
+        o.members = lg.toString();
+        return sel;
+    }
+
+    /**
+     * O fim do APPLY (e de um membro aceite): X0 = a hipótese sem refino; se a legenda ativa já fica a menos de noCorrTolMs dela, não se mexe e não há refino.
+     * Senão o refino (Huber e inícios, só janelas longas) só vale se somar no máximo refineMaxMs à hipótese; se discordar mais, fica a hipótese sem refino.
+     * @param base tempo da legenda escolhida -> tempo da máscara; mask a máscara (pivô ou o próprio membro); alreadyHyp a hipótese é a do estado atual do membro (sem correção)
+     */
+    static Out finish(Out o, SubIn[] subs, int act, int pick, Consensus.Xform base, Cue[] mask, Arbiter.Cand b, boolean alreadyHyp, Window[] hw, AudioAligner.Params AP, Arbiter.Params AB, long nowMs) {
+        Decision d = o.dec;
+        Consensus.Xform X0 = base.then(b.k, b.deltaMs);
+        Consensus.Xform X = alreadyHyp ? Consensus.Xform.affine(1.0, 0.0) : X0;
+        if (!alreadyHyp) {
+            double dev0 = pick == act ? devFromIdentity(subs[act].cues, X0) : 1e18;
+            if (pick == act && dev0 <= AB.noCorrTolMs) {
                 d.kind = Decision.OK;
                 o.chosen = act;
                 d.msg = "A legenda já está sincronizada.";
-                d.note += String.format(Locale.ROOT, " | a correção calculada (%.0f ms no máximo) fica abaixo de %.0f ms: não mexo", dev, AB.noCorrTolMs);
+                d.note += String.format(Locale.ROOT, " | a hipótese move %.0f ms no máximo (<= %.0f ms): não mexo e não refino", dev0, AB.noCorrTolMs);
                 return o;
             }
+            double dRef = Arbiter.refine(mask, hw, b.k, b.deltaMs, AP, AB);
+            Consensus.Xform X1 = base.then(b.k, dRef);
+            double corr = 0;
+            if (AP.onsetRefine) {
+                Cue[] mapped = new Cue[subs[pick].cues.length];
+                for (int i = 0; i < mapped.length; i++) {
+                    Cue c = subs[pick].cues[i];
+                    mapped[i] = new Cue(X1.mapMs(c.startMs), X1.mapMs(c.endMs), c.chars, c.speech);
+                }
+                double[] on = AudioAligner.onsetCorr(mapped, hw, 1.0, 0.0, AP);
+                int n = (int) on[0];
+                boolean ev = onsetEvidence(AP, on, n);
+                o.onN = n; o.onMed = on[1]; o.onEv = ev;
+                if (ev) corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AB.leadMs));
+                o.onCorr = corr;
+                d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f", n, on[1], corr);
+            }
+            double shift = (dRef - b.deltaMs) + corr;
+            if (Math.abs(shift) > AB.refineMaxMs) {
+                d.note += String.format(Locale.ROOT, " | o refino somaria %.0f ms (> %.0f): fica a hipótese sem refino", shift, AB.refineMaxMs);
+            } else {
+                X = X1;
+                if (corr != 0) {
+                    double[] oo = X.off.clone();
+                    for (int i = 0; i < oo.length; i++) oo[i] += corr;
+                    X = new Consensus.Xform(X.from, X.k, oo);
+                }
+            }
+            if (pick == act && devFromIdentity(subs[act].cues, X) <= AB.noCorrTolMs) {
+                d.kind = Decision.OK;
+                o.chosen = act;
+                d.msg = "A legenda já está sincronizada.";
+                return o;
+            }
+        } else if (pick == act) {
+            d.kind = Decision.OK;
+            o.chosen = act;
+            d.msg = "A legenda já está sincronizada.";
+            return o;
         }
         o.chosen = pick;
         o.xform = X;
@@ -315,8 +396,17 @@ public final class V5Flow {
             d.scale = X.k[0];
             d.offsetMs = X.off[0];
         }
-        d.note += (pick != act ? " | troca para " + subs[pick].id : "") + " | " + X.describe();
+        d.note += " | " + X.describe();
         return o;
+    }
+
+    static double devFromIdentity(Cue[] ac, Consensus.Xform X) {
+        double dev = 0;
+        for (int q = 0; q < 16 && ac.length > 0; q++) {
+            long t = ac[(int) ((long) (ac.length - 1) * q / 15)].startMs;
+            dev = Math.max(dev, Math.abs(X.map((double) t) - t));
+        }
+        return dev;
     }
 
     static boolean onsetEvidence(AudioAligner.Params AP, double[] on, int n) {

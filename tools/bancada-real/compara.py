@@ -38,7 +38,14 @@ def stats(S, key):
     jan = [m["janelas"] for f, m in M]
     mb = [m["bytes_est"] / 1e6 for f, m in M]
     cpu = [m["total_ms"] / 1000 for f, m in M]
-    return dict(n=len(S), apply=len(alt), apply_known=len(alt_known), apply_ok=len(apl_ok), cat=len(cat), est=len(est), teto=len(teto), final=len(final), final_t=len(final_t),
+    alt_n = [(f, m) for f, m in alt if m.get("certaN1", -1) >= 0]
+    apl_n_ok = [1 for f, m in alt_n if m["certaN1"] == 1]
+    est_n = [f for f, m in M if m.get("certaN0", -1) == 1 and m.get("certaN1", -1) == 0]
+    fin_n = [1 for f, m in M if m.get("certaN1", -1) == 1]
+    fin_nt = [1 for f, m in teto if m.get("certaN1", -1) == 1]
+    wrong_n = [f["id"] for f, m in alt if m.get("certaN1", -1) == 0]
+    ok_fora_n = [f["id"] for f, m in M if m["kind"] == "OK" and m.get("certaN1", -1) == 0]
+    return dict(n_known=len(alt_n), n_ok=len(apl_n_ok), n_est=len(est_n), n_fin=len(fin_n), n_fint=len(fin_nt), n_wrong=wrong_n, n_okfora=ok_fora_n, n=len(S), apply=len(alt), apply_known=len(alt_known), apply_ok=len(apl_ok), cat=len(cat), est=len(est), teto=len(teto), final=len(final), final_t=len(final_t),
                 rec=len(rec), rec_boa=len(rec_boa), wrong=[f["id"] for f in wrong_apply], okfora=[f["id"] for f in ok_fora], ids_cat=[f["id"] for f in cat],
                 jan=sorted(jan), mb=sorted(mb), cpu=sorted(cpu))
 
@@ -67,10 +74,20 @@ for nome in ("desenvolvimento", "teste"):
     w("| recusas com legenda boa disponivel e nao certa | %d | %d |" % (a["rec_boa"], b["rec_boa"]))
     w("| aplicou errado | %d | %d |" % (len(a["wrong"]), len(b["wrong"])))
     w("| OK mas fora (aceitou sem mexer e esta errada) | %d | %d |" % (len(a["okfora"]), len(b["okfora"])))
+    w("| **criterio perceptual (p50 do erro com sinal em [-600,+300] e >=80% das falas em [-900,+500])** | | |")
+    w("| precisao de APLICAR (perceptual) | %s | %s |" % (pct(a["n_ok"], a["n_known"]), pct(b["n_ok"], b["n_known"])))
+    w("| ESTRAGOU (perceptual) | %d | %d |" % (a["n_est"], b["n_est"]))
+    w("| certa no fim, sobre todos (perceptual) | %s | %s |" % (pct(a["n_fin"], a["n"]), pct(b["n_fin"], b["n"])))
+    w("| certa no fim, so filmes com legenda boa no pool (perceptual) | %s | %s |" % (pct(a["n_fint"], a["teto"]), pct(b["n_fint"], b["teto"])))
+    w("| aplicou errado (perceptual) | %d | %d |" % (len(a["n_wrong"]), len(b["n_wrong"])))
+    w("| OK mas fora (perceptual) | %d | %d |" % (len(a["n_okfora"]), len(b["n_okfora"])))
     w("| janelas ouvidas mediana/p90/max | %d / %d / %d | %d / %d / %d |" % (q(a["jan"], .5), q(a["jan"], .9), a["jan"][-1] if a["jan"] else 0, q(b["jan"], .5), q(b["jan"], .9), b["jan"][-1] if b["jan"] else 0))
     w("| MB lidos mediana/p90/max | %.0f / %.0f / %.0f | %.0f / %.0f / %.0f |" % (q(a["mb"], .5), q(a["mb"], .9), a["mb"][-1] if a["mb"] else 0, q(b["mb"], .5), q(b["mb"], .9), b["mb"][-1] if b["mb"] else 0))
     w("| tempo do motor mediana/p90/max (s) | %.1f / %.1f / %.1f | %.1f / %.1f / %.1f |" % (q(a["cpu"], .5), q(a["cpu"], .9), a["cpu"][-1] if a["cpu"] else 0, q(b["cpu"], .5), q(b["cpu"], .9), b["cpu"][-1] if b["cpu"] else 0))
     w("")
+    prec_ok = b["n_known"] == 0 or b["n_ok"] / b["n_known"] >= 0.95
+    w("metas (v5): catastroficos 0 -> %s; estragou 0 (antigo e perceptual) -> %s; precisao APLICAR perceptual >= 95%% -> %s; certa no fim perceptual > v4 -> %s\n" % (
+        "OK" if b["cat"] == 0 else "FALHA", "OK" if b["est"] == 0 and b["n_est"] == 0 else "FALHA", "OK" if prec_ok else "FALHA", "OK" if b["n_fin"] > a["n_fin"] else "FALHA"))
     st = collections.Counter(f["motor_v5"].get("v5_estado", "?") for f in S)
     w("estados finais do v5: " + ", ".join("%s %d" % kv for kv in st.most_common()))
     w("v4 aplicou errado: " + (", ".join(a["wrong"]) or "nenhum"))

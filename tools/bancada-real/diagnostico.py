@@ -72,9 +72,8 @@ for f in res:
     bg = "g" + bg.group(1) if bg else None
     in_group = {k: v for k, v in pool.items() if v[0] == bg}
     bate = [k for k, v in in_group.items() if v[1] == "bate"]
-    mem = [x for x in (m.get("v5_membros") or "").split(";") if x]
-    mem_ok = [x for x in mem if x.split(":")[1] in ("APPLY", "ALREADY_ALIGNED")]
+    mem = (m.get("v5_membros") or "").strip()
     n_alt += 1 if bate else 0
-    n_ok += 1 if mem_ok else 0
-    print("  %-34s v5=%s grupo=%s membros(oraculo)=%s | 'bate' no grupo: %s | veredictos dos membros: %s" % (f["id"][:34], m["v5_estado"], bg, ",".join("%s=%s" % (k, v[1]) for k, v in sorted(in_group.items())) or "-", ",".join(bate) or "nenhum", ";".join(mem) or "-"))
-print("  -> %d recusas com legenda boa; com alternativa 'bate' no grupo: %d; com um membro que o arbitro aceitaria (APPLY/ALREADY na sua propria mascara): %d" % (len(res), n_alt, n_ok))
+    n_ok += 1 if (m["alterada"] and m["alt"]) else 0
+    print("  %-34s v5=%s->%s troca=%s certaN1=%s grupo=%s membros(oraculo)=%s | 'bate' no grupo: %s | membros aceites: %s" % (f["id"][:34], m["v5_estado"], m["kind"], m["alt"], m.get("certaN1"), bg, ",".join("%s=%s" % (k, v[1]) for k, v in sorted(in_group.items())) or "-", ",".join(bate) or "nenhum", mem or "-"))
+print("  -> %d recusas com legenda boa; com alternativa 'bate' no grupo: %d; em que o v5 trocou para outro membro: %d" % (len(res), n_alt, n_ok))

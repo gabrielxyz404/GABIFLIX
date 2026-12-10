@@ -297,7 +297,7 @@ public final class Bancada {
 
     /** erro COM SINAL (legenda levada ao vídeo - verdade) das falas avaliadas: {p10, p50, p90, n}; para ver se um deslocamento global resolvia */
     static double[] signedStats(Cue[] raw, Cue[] proc, Oracle.Out or, Map1 m, long durMs) {
-        if (or == null || !or.hasTruth() || raw.length != proc.length) return new double[]{Double.NaN, Double.NaN, Double.NaN, 0};
+        if (or == null || !or.hasTruth() || raw.length != proc.length) return new double[]{Double.NaN, Double.NaN, Double.NaN, 0, Double.NaN};
         ArrayList<Double> e = new ArrayList<>();
         for (int i = 0; i < raw.length; i++) {
             if (!raw[i].speech || or.uncertain(raw[i].startMs)) continue;
@@ -305,9 +305,19 @@ public final class Bancada {
             if (Double.isNaN(t) || t < 0 || t > durMs - 1000) continue;
             e.add(m.f(proc[i].startMs) - t);
         }
-        if (e.size() < 30) return new double[]{Double.NaN, Double.NaN, Double.NaN, e.size()};
+        if (e.size() < 30) return new double[]{Double.NaN, Double.NaN, Double.NaN, e.size(), Double.NaN};
         Collections.sort(e);
-        return new double[]{e.get((int) (e.size() * 0.10)), e.get(e.size() / 2), e.get((int) Math.min(e.size() - 1, e.size() * 0.90)), e.size()};
+        int inR = 0;
+        for (double x : e) if (x >= PERC_LO && x <= PERC_HI) inR++;
+        return new double[]{e.get((int) (e.size() * 0.10)), e.get(e.size() / 2), e.get((int) Math.min(e.size() - 1, e.size() * 0.90)), e.size(), inR / (double) e.size()};
+    }
+
+    /** critério PERCEPTUAL (assimétrico: cedo é tolerável, tarde não; relativo à verdade VAD): certa se o p50 do erro com sinal está em [-600, +300] ms e >= 80 % das falas avaliadas em [-900, +500]; só na bancada, nunca no motor */
+    static final double PERC_LO = -900, PERC_HI = 500, P50_LO = -600, P50_HI = 300, PERC_FRAC = 0.80;
+    static int rightPerc(double[] s, String cls) {
+        if ("outra_versao".equals(cls)) return 0;
+        if (s == null || Double.isNaN(s[1]) || Double.isNaN(s[4])) return -1;
+        return s[1] >= P50_LO && s[1] <= P50_HI && s[4] >= PERC_FRAC ? 1 : 0;
     }
 
     /** 1 = certa (erro < 300 ms em >= 90 %), 0 = errada, -1 = indeterminado (sem verdade) */
@@ -450,6 +460,7 @@ public final class Bancada {
             j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
             j.s("classe", cls).s("classe_meio", cls2);
             j.raw("serr0", arr(s0)).raw("serr1", arr(s1));
+            j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
             if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
