@@ -1,0 +1,1051 @@
+{
+ "ua": "FramePlayBench/1.0 (subtitle-source research; automated, low volume)",
+ "quando": "2026-12-10T18:38:23Z",
+ "catalogo": {
+  "tugasubs": {
+   "st": 200,
+   "ms": 835,
+   "n": 86545,
+   "manifests": [
+    "https://tugasubs.pt-pt.workers.dev/manifest.json"
+   ]
+  },
+  "legendasdivx-pt": {
+   "st": 200,
+   "ms": 743,
+   "n": 81117,
+   "manifests": [
+    "https://e1d6cc1ff4a7-legendasdivx-stremio.baby-beamup.club/manifest.json"
+   ]
+  },
+  "streamio-auto-subs": {
+   "st": 200,
+   "ms": 823,
+   "n": 89979,
+   "manifests": [
+    "https://streamio.auto-subs.com/<redigido>/manifest.json"
+   ]
+  },
+  "subsense": {
+   "st": 200,
+   "ms": 895,
+   "n": 82518,
+   "manifests": [
+    "https://subsense.nepiraw.com/manifest.json"
+   ]
+  },
+  "stremio-community-subtitles": {
+   "st": 200,
+   "ms": 762,
+   "n": 81497,
+   "manifests": [
+    "https://stremio-community-subtitles.top/manifest.json"
+   ]
+  },
+  "aio-subtitle-pro": {
+   "st": 200,
+   "ms": 827,
+   "n": 88055,
+   "manifests": [
+    "https://api.aiosubtitle.org/stremio/manifest.json"
+   ]
+  },
+  "subpool-by-diavelin": {
+   "st": 200,
+   "ms": 777,
+   "n": 91185,
+   "manifests": [
+    "https://subpool-diavelin.vercel.app/manifest.json"
+   ]
+  },
+  "wyzie-subs": {
+   "st": 200,
+   "ms": 702,
+   "n": 82172,
+   "manifests": [
+    "https://stremio.wyzie.io/manifest.json"
+   ]
+  },
+  "pipocas-tv-legendas": {
+   "st": 404,
+   "ms": 477,
+   "n": 0,
+   "manifests": []
+  },
+  "opensubtitles-pro": {
+   "st": 200,
+   "ms": 738,
+   "n": 90855,
+   "manifests": [
+    "https://opensubtitlesv3-pro.dexter21767.com/manifest.json"
+   ]
+  },
+  "subsource-subtitles": {
+   "st": 200,
+   "ms": 711,
+   "n": 78516,
+   "manifests": [
+    "https://subsource.strem.top/manifest.json"
+   ]
+  },
+  "subdl": {
+   "st": 200,
+   "ms": 731,
+   "n": 84664,
+   "manifests": [
+    "https://api3.subdl.com/manifest.json"
+   ]
+  }
+ },
+ "addons": {
+  "opensubtitles_pro_dexter": {
+   "base": "https://opensubtitlesv3-pro.dexter21767.com",
+   "manifest": {
+    "st": 200,
+    "ms": 112,
+    "err": null,
+    "name": "opensubtitles PRO",
+    "version": "0.1.0",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 500,
+     "ms": 497,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 500,
+     "ms": 194,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 502,
+     "ms": 463,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 500,
+     "ms": 483,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 194,
+    "max": 497,
+    "media": 409
+   }
+  },
+  "opensubtitles_v3_ref": {
+   "base": "https://opensubtitles-v3.strem.io",
+   "manifest": {
+    "st": 200,
+    "ms": 42,
+    "err": null,
+    "name": "OpenSubtitles v3",
+    "version": "1.0.0",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt"
+    ],
+    "configurationRequired": null,
+    "configurable": null,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 200,
+     "ms": 45,
+     "n": 10,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 200,
+     "ms": 41,
+     "n": 84,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 200,
+     "ms": 38,
+     "n": 16,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 200,
+     "ms": 44,
+     "n": 20,
+     "err": null
+    }
+   ],
+   "total": 130,
+   "pt": 7,
+   "langs": {
+    "pob": 6,
+    "hun": 3,
+    "fra": 6,
+    "ita": 2,
+    "cat": 1,
+    "pol": 3,
+    "ron": 12,
+    "srp": 5,
+    "tur": 7,
+    "spa": 9,
+    "sqi": 2,
+    "eng": 14,
+    "ara": 9,
+    "fas": 11,
+    "tha": 2,
+    "bul": 3,
+    "spl": 1,
+    "ind": 9,
+    "tam": 2,
+    "heb": 2,
+    "vie": 2,
+    "mya": 1,
+    "sin": 2,
+    "ell": 4,
+    "hin": 1,
+    "tel": 1,
+    "msa": 2,
+    "kan": 1,
+    "slk": 1,
+    "por": 1,
+    "hrv": 2,
+    "ces": 1,
+    "nld": 1,
+    "dan": 1
+   },
+   "pt_por_fonte": {
+    "6907085": 1,
+    "5077504": 1,
+    "5621842": 1,
+    "3658054": 1,
+    "7427268": 1,
+    "7536862": 1,
+    "7536861": 1
+   },
+   "latencia_ms": {
+    "min": 38,
+    "max": 45,
+    "media": 42
+   },
+   "download_pt": {
+    "st": 200,
+    "ms": 595,
+    "n": 16044,
+    "webvtt": false,
+    "dominio": "subs5.strem.io"
+   }
+  },
+  "subsense_publico": {
+   "base": "https://subsense.nepiraw.com",
+   "manifest": {
+    "st": 200,
+    "ms": 299,
+    "err": null,
+    "name": "SubSense",
+    "version": "2.4.3",
+    "types": [
+     "movie",
+     "series",
+     "subtitles"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 404,
+     "ms": 275,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 404,
+     "ms": 288,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 404,
+     "ms": 244,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 404,
+     "ms": 211,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 211,
+    "max": 288,
+    "media": 254
+   }
+  },
+  "cat_tugasubs_0": {
+   "base": "https://tugasubs.pt-pt.workers.dev",
+   "manifest": {
+    "st": 200,
+    "ms": 442,
+    "err": null,
+    "name": "TugaSubs",
+    "version": "1.3.1",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": null,
+    "configurationRequired": null,
+    "configurable": null,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 200,
+     "ms": 1188,
+     "n": 2,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 200,
+     "ms": 1430,
+     "n": 2,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 200,
+     "ms": 755,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 200,
+     "ms": 948,
+     "n": 2,
+     "err": null
+    }
+   ],
+   "total": 7,
+   "pt": 7,
+   "langs": {
+    "por": 7
+   },
+   "pt_por_fonte": {
+    "tugasubs-translating": 6,
+    "tugasubs-3658054": 1
+   },
+   "latencia_ms": {
+    "min": 755,
+    "max": 1430,
+    "media": 1080
+   },
+   "download_pt": {
+    "st": 200,
+    "ms": 604,
+    "n": 166,
+    "webvtt": false,
+    "dominio": "tugasubs.vercel.app"
+   }
+  },
+  "cat_legendasdivx-pt_0": {
+   "base": "https://e1d6cc1ff4a7-legendasdivx-stremio.baby-beamup.club",
+   "manifest": {
+    "st": 200,
+    "ms": 1176,
+    "err": null,
+    "name": "LegendasDivx.pt",
+    "version": "0.1.4",
+    "types": [
+     "movie",
+     "series",
+     "subtitles"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [
+     null
+    ],
+    "config_tipos": [
+     null
+    ]
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 200,
+     "ms": 415,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 200,
+     "ms": 476,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 200,
+     "ms": 1188,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 200,
+     "ms": 468,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 415,
+    "max": 1188,
+    "media": 636
+   }
+  },
+  "cat_subsense_0": {
+   "base": "https://subsense.nepiraw.com",
+   "manifest": {
+    "st": 200,
+    "ms": 100,
+    "err": null,
+    "name": "SubSense",
+    "version": "2.4.3",
+    "types": [
+     "movie",
+     "series",
+     "subtitles"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 404,
+     "ms": 109,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 404,
+     "ms": 134,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 404,
+     "ms": 127,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 404,
+     "ms": 126,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 109,
+    "max": 134,
+    "media": 124
+   }
+  },
+  "cat_stremio-community-subtitles_0": {
+   "base": "https://stremio-community-subtitles.top",
+   "manifest": {
+    "st": 200,
+    "ms": 462,
+    "err": null,
+    "name": "Stremio Community Subtitles",
+    "version": "0.8.8",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": null,
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 404,
+     "ms": 430,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 404,
+     "ms": 404,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 404,
+     "ms": 230,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 404,
+     "ms": 398,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 230,
+    "max": 430,
+    "media": 365
+   }
+  },
+  "cat_aio-subtitle-pro_0": {
+   "base": "https://api.aiosubtitle.org/stremio",
+   "manifest": {
+    "st": 200,
+    "ms": 129,
+    "err": null,
+    "name": "AIO Subtitle PRO",
+    "version": "2.8.1",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 200,
+     "ms": 248,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 200,
+     "ms": 229,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 200,
+     "ms": 217,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 200,
+     "ms": 221,
+     "n": 1,
+     "err": null
+    }
+   ],
+   "total": 4,
+   "pt": 0,
+   "langs": {
+    "eng": 4
+   },
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 217,
+    "max": 248,
+    "media": 228
+   }
+  },
+  "cat_subpool-by-diavelin_0": {
+   "base": "https://subpool-diavelin.vercel.app",
+   "manifest": {
+    "st": 200,
+    "ms": 167,
+    "err": null,
+    "name": "SubPool by Diavelin",
+    "version": "3.17.0",
+    "types": [
+     "movie",
+     "series",
+     "anime"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu",
+     "mal",
+     "anilist",
+     "anidb"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 200,
+     "ms": 168,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 200,
+     "ms": 160,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 200,
+     "ms": 161,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 200,
+     "ms": 146,
+     "n": 1,
+     "err": null
+    }
+   ],
+   "total": 4,
+   "pt": 0,
+   "langs": {
+    "eng": 4
+   },
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 146,
+    "max": 168,
+    "media": 158
+   }
+  },
+  "cat_wyzie-subs_0": {
+   "base": "https://stremio.wyzie.io",
+   "manifest": {
+    "st": 200,
+    "ms": 119,
+    "err": null,
+    "name": "Wyzie Subs",
+    "version": "1.7.5",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [
+     "apiKey",
+     "languages",
+     "hi",
+     "nomachine",
+     "plain",
+     "maxlines",
+     "mindur",
+     "ai",
+     "dual",
+     "sdh",
+     "clean",
+     "censor",
+     "level"
+    ],
+    "config_tipos": [
+     "text",
+     "text",
+     "checkbox",
+     "checkbox",
+     "checkbox",
+     "text",
+     "text",
+     "checkbox",
+     "text",
+     "select",
+     "checkbox",
+     "checkbox",
+     "select"
+    ]
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 200,
+     "ms": 89,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 200,
+     "ms": 67,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 200,
+     "ms": 235,
+     "n": 1,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 200,
+     "ms": 70,
+     "n": 1,
+     "err": null
+    }
+   ],
+   "total": 4,
+   "pt": 0,
+   "langs": {
+    "Wyzie: no API key set. Open the addon settings to add one.": 4
+   },
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 67,
+    "max": 235,
+    "media": 115
+   }
+  },
+  "cat_opensubtitles-pro_0": {
+   "base": "https://opensubtitlesv3-pro.dexter21767.com",
+   "manifest": {
+    "st": 200,
+    "ms": 52,
+    "err": null,
+    "name": "opensubtitles PRO",
+    "version": "0.1.0",
+    "types": [
+     "movie",
+     "series"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 502,
+     "ms": 3526,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 500,
+     "ms": 187,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 500,
+     "ms": 474,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 500,
+     "ms": 486,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 187,
+    "max": 3526,
+    "media": 1168
+   }
+  },
+  "cat_subsource-subtitles_0": {
+   "base": "https://subsource.strem.top",
+   "manifest": {
+    "st": 200,
+    "ms": 121,
+    "err": null,
+    "name": "SubSource Subtitles",
+    "version": "1.4.2",
+    "types": [
+     "movie",
+     "series",
+     "anime",
+     "subtitles"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "kitsu"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 404,
+     "ms": 254,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 404,
+     "ms": 262,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 404,
+     "ms": 232,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 404,
+     "ms": 286,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 232,
+    "max": 286,
+    "media": 258
+   }
+  },
+  "cat_subdl_0": {
+   "base": "https://api3.subdl.com",
+   "manifest": {
+    "st": 200,
+    "ms": 258,
+    "err": null,
+    "name": "SubDL Official Subtitles",
+    "version": "1.1.3",
+    "types": [
+     "movie",
+     "series",
+     "anime"
+    ],
+    "resources": [
+     "subtitles"
+    ],
+    "idPrefixes": [
+     "tt",
+     "tmdb:",
+     "kitsu:",
+     "mal:",
+     "anilist:",
+     "anidb:"
+    ],
+    "configurationRequired": true,
+    "configurable": true,
+    "config_chaves": [],
+    "config_tipos": []
+   },
+   "consulta": "não testado: o manifest exige configuração (conta/chave/língua) antes de responder",
+   "filmes": [
+    {
+     "id": "20_000_leagues_under_sea_tt0006333",
+     "st": 404,
+     "ms": 196,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "aashiqui_2_tt2203308",
+     "st": 404,
+     "ms": 214,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "abraham_lincoln_tt0020620",
+     "st": 404,
+     "ms": 190,
+     "n": 0,
+     "err": null
+    },
+    {
+     "id": "africa_screams_tt0041098",
+     "st": 404,
+     "ms": 193,
+     "n": 0,
+     "err": null
+    }
+   ],
+   "total": 0,
+   "pt": 0,
+   "langs": {},
+   "pt_por_fonte": {},
+   "latencia_ms": {
+    "min": 190,
+    "max": 214,
+    "media": 198
+   }
+  }
+ }
+}
