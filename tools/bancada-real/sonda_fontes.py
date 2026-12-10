@@ -96,6 +96,45 @@ def subf2m(f, out):
     return {"pesquisa": dict(resumo(r), titulos=len(re.findall(r"class=['\"]title['\"]", t)), cloudflare_desafio=("Just a moment" in t or "challenge-platform" in t))}
 
 
+SUBSENSE = "https://subsense.nepiraw.com"
+UID = "fpbench1"          # identificador de 8 letras exigido pelo addon (não é conta nem chave)
+
+
+def extras(f):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from comum import enc_name
+    return "videoHash=%s&videoSize=%d&filename=%s" % (f["hash"], f["size"], enc_name(f["ficheiro"]))
+
+
+def addons(f, out):
+    """addons Stremio de legendas sem chave do utilizador: OpenSubtitles v3 (referência) e SubSense (instância pública)"""
+    res = {}
+    ex = extras(f)
+    r = get("https://opensubtitles-v3.strem.io/subtitles/movie/%s/%s.json" % (f["imdb"], ex))
+    j = js(r) or {}
+    subs = j.get("subtitles") or []
+    res["opensubtitles_v3"] = dict(resumo(r), n=len(subs), pt=sum(1 for x in subs if (x.get("lang") or "").lower() in ("por", "pob", "pt", "pt-br")), langs_pt=sorted({x.get("lang") for x in subs if "po" in (x.get("lang") or "").lower() or "pt" in (x.get("lang") or "").lower()}))
+    cfg = urllib.parse.quote(json.dumps({"languages": ["pt", "pt-BR"], "maxSubtitles": 100}, separators=(",", ":")), safe="")
+    r = get("%s/%s-%s/subtitles/movie/%s/%s.json" % (SUBSENSE, UID, cfg, f["imdb"], ex), timeout=40)
+    j = js(r) or {}
+    subs = j.get("subtitles") or []
+    d = dict(resumo(r), n=len(subs))
+    d["por_lang"] = {}
+    d["por_fonte"] = {}
+    for x in subs:
+        d["por_lang"][str(x.get("lang"))] = d["por_lang"].get(str(x.get("lang")), 0) + 1
+        d["por_fonte"][str(x.get("source"))] = d["por_fonte"].get(str(x.get("source")), 0) + 1
+    d["campos"] = sorted(subs[0].keys()) if subs else []
+    d["exemplo_label"] = (subs[0].get("label") if subs else None)
+    d["urls_dominios"] = sorted({urllib.parse.urlparse(x.get("url", "")).netloc for x in subs})
+    if subs:
+        x = [y for y in subs if str(y.get("source", "")).lower() != "opensubtitles"][:1] or subs[:1]
+        z = get(x[0]["url"], timeout=40)
+        d["download"] = dict(resumo(z), comeca_webvtt=z["body"][:6] == b"WEBVTT", fonte=x[0].get("source"))
+    res["subsense"] = d
+    return res
+
+
 def outras(f):
     res = {}
     alvos = {
@@ -107,6 +146,7 @@ def outras(f):
         "tvsubtitles_home": "https://www.tvsubtitles.net/",
         "addic7ed_home": "https://www.addic7ed.com/",
         "opensubtitles_org_rest_ua_proprio": "https://rest.opensubtitles.org/search/imdbid-%s/sublanguageid-por" % f["imdb"].lstrip("t"),
+        "subsense_manifest": SUBSENSE + "/manifest.json",
         "legendasdivx_home": "https://www.legendasdivx.pt/",
         "pipocas_home": "https://pipocas.tv/",
     }
@@ -125,6 +165,7 @@ def legal(out):
     os.makedirs(os.path.join(out, "legal"), exist_ok=True)
     sites = {
         "podnapisi": ["https://www.podnapisi.net/robots.txt", "https://www.podnapisi.net/terms", "https://www.podnapisi.net/en/terms-of-use", "https://www.podnapisi.net/about"],
+        "subsense": ["https://subsense.nepiraw.com/robots.txt", "https://subsense.nepiraw.com/configure"],
         "yify": ["https://yifysubtitles.ch/robots.txt", "https://yifysubtitles.ch/terms"],
         "subf2m": ["https://subf2m.co/robots.txt", "https://subf2m.co/terms"],
         "subtitlecat": ["https://www.subtitlecat.com/robots.txt"],
@@ -158,7 +199,7 @@ def main():
     R = {"ua": UA, "quando": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "filmes": []}
     for f in films:
         print("== sonda", f["id"], flush=True)
-        R["filmes"].append({"id": f["id"], "podnapisi": podnapisi(f, out), "yify": yify(f, out), "subf2m": subf2m(f, out)})
+        R["filmes"].append({"id": f["id"], "podnapisi": podnapisi(f, out), "yify": yify(f, out), "subf2m": subf2m(f, out), "addons": addons(f, out)})
     R["outras"] = outras(films[0])
     R["legal"] = legal(out)
     json.dump(R, open(os.path.join(out, "sonda.json"), "w"), indent=1, ensure_ascii=False)

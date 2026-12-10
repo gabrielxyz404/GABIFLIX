@@ -68,6 +68,14 @@ w("| só addon OpenSubtitles (antes) | %s | %s | - | - |" % (pct(b_pt), pct(b_al
 for f in fontes:
     u = base | {f}
     w("| addon + %s | %s | %s | %+d | %+d |" % (f, pct(disp(u, "pt")), pct(disp(u)), disp(u, "pt") - b_pt, disp(u) - b_all))
+ss = {f for f in fontes if f.startswith("subsense_")}
+if len(ss) > 1:
+    u = base | ss
+    w("| addon + SubSense (todas as origens) | %s | %s | %+d | %+d |" % (pct(disp(u, "pt")), pct(disp(u)), disp(u, "pt") - b_pt, disp(u) - b_all))
+dir_ = {f for f in fontes if not f.startswith("subsense_")}
+if ss and dir_:
+    u = base | dir_
+    w("| addon + fontes diretas (Podnapisi, YIFY) | %s | %s | %+d | %+d |" % (pct(disp(u, "pt")), pct(disp(u)), disp(u, "pt") - b_pt, disp(u) - b_all))
 if len(fontes) > 1:
     u = base | set(fontes)
     w("| addon + todas | %s | %s | %+d | %+d |" % (pct(disp(u, "pt")), pct(disp(u)), disp(u, "pt") - b_pt, disp(u) - b_all))

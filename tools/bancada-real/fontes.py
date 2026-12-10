@@ -104,7 +104,68 @@ def resolver_yify(item):
     return ("https://yifysubtitles.ch" + m.group(1)) if m else None
 
 
-FONTES = {"podnapisi": podnapisi, "yify": yify}
+
+# ---------------------------------------------------------------------------------------------- SubSense (addon Stremio público, mesmo protocolo do OpenSubtitles v3)
+SUBSENSE = os.environ.get("SUBSENSE_BASE", "https://subsense.nepiraw.com")
+SUBSENSE_UID = "fpbench1"       # identificador de 8 caracteres exigido pelo addon; não é conta nem chave
+_ORIGENS_JA_NO_BASE = ("opensubtitles",)   # a origem OpenSubtitles é a mesma base do addon atual: só se conta, não se descarrega
+
+
+def _enc_name(n):
+    return urllib.parse.quote(n, safe="_-.!~*'()")
+
+
+def subsense(f):
+    cfg = urllib.parse.quote(json.dumps({"languages": ["pt", "pt-BR"], "maxSubtitles": 100}, separators=(",", ":")), safe="")
+    ex = "videoHash=%s&videoSize=%d&filename=%s" % (f["hash"], f["size"], _enc_name(f["ficheiro"]))
+    st, body, _ = _get("%s/%s-%s/subtitles/movie/%s/%s.json" % (SUBSENSE, SUBSENSE_UID, cfg, f["imdb"], ex), {"Accept": "application/json"}, timeout=40)
+    if st != 200:
+        return [{"erro": "subsense: http %d" % st}]
+    try:
+        subs = json.loads(body.decode("utf-8", "replace")).get("subtitles") or []
+    except Exception:
+        return [{"erro": "subsense: JSON inválido"}]
+    out, vistos = [], set()
+    for x in subs:
+        lg = str(x.get("lang") or "").lower()
+        lab = str(x.get("label") or "").lower()
+        if not (lg in ("por", "pob", "pt", "pt-br", "ptbr", "pb") or "portug" in lab or "brazil" in lab):
+            continue
+        origem = re.sub(r"[^a-z0-9]+", "", str(x.get("source") or "desconhecida").lower()) or "desconhecida"
+        url = x.get("url")
+        if not url or url in vistos:
+            continue
+        vistos.add(url)
+        br = lg in ("pob", "pt-br", "ptbr", "pb") or "brazil" in lab or "pt-br" in lab
+        out.append({"fonte": "subsense_" + origem, "id": re.sub(r"[^A-Za-z0-9]+", "_", url)[-60:], "lang": "pob" if br else "por", "lang_raw": lg,
+                    "rel": str(x.get("releaseName") or x.get("fileName") or "")[:200], "url": url, "zip": False, "hi": "hi" in lab.split("·")[-1] if lab else False,
+                    "so_contar": origem in _ORIGENS_JA_NO_BASE})
+    return out
+
+
+def vtt_para_srt(b):
+    t = decodificar(b)
+    if not t.lstrip("\ufeff").startswith("WEBVTT"):
+        return b
+    t = t.replace("\r\n", "\n")
+    blocos = re.split(r"\n\n+", t)
+    out, n = [], 0
+    for bl in blocos:
+        ls = bl.split("\n")
+        for i, ln in enumerate(ls):
+            if "-->" in ln:
+                n += 1
+                a, b2 = ln.split("-->", 1)
+                fix = lambda s: (s.strip().split(" ")[0] if s.strip() else s) if True else s
+                def tt(s):
+                    s = s.strip().split(" ")[0].replace(".", ",")
+                    return s if s.count(":") == 2 else "00:" + s
+                out.append("%d\n%s --> %s\n%s\n" % (n, tt(a), tt(b2), "\n".join(ls[i + 1:])))
+                break
+    return "\n".join(out).encode("utf-8")
+
+
+FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense}
 
 
 def descarregar(item):
@@ -119,7 +180,7 @@ def descarregar(item):
         return None
     if item.get("zip") or body[:2] == b"PK":
         return _zip_first_sub(body)
-    return body
+    return vtt_para_srt(body)
 
 
 # ---------------------------------------------------------------------------------------------- variante PT-PT / PT-BR pelo texto (só contagens)
@@ -167,19 +228,31 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None):
         itens = [i for i in itens if "erro" not in i]
         # PT-PT primeiro, depois PT-BR; dentro de cada, sem HI primeiro
         itens.sort(key=lambda i: (i["lang"] != "por", i.get("hi", False)))
-        n_ok = 0
-        for it in itens[:MAX_POR_FONTE]:
+        n_ok, por_f, n_por_f = 0, {}, {}
+        for it in itens:
+            fn_ = it.get("fonte", nome)
+            r_ = resumo.setdefault(fn_, {"candidatas": 0, "pt_etiqueta_pt": 0, "pt_etiqueta_br": 0, "baixadas": 0, "erros": [], "s": 0, "langs_raw": {}})
+            r_["candidatas"] += 1
+            r_["pt_etiqueta_pt" if it["lang"] == "por" else "pt_etiqueta_br"] += 1
+            r_["langs_raw"][it.get("lang_raw", it["lang"])] = r_["langs_raw"].get(it.get("lang_raw", it["lang"]), 0) + 1
+            if it.get("so_contar") or por_f.get(fn_, 0) >= MAX_POR_FONTE:
+                continue
             b = descarregar(it)
             if not b:
                 continue
+            por_f[fn_] = por_f.get(fn_, 0) + 1
             p = os.path.join(cache, "subs", "%d.bin" % idx)
             open(p, "wb").write(b)
             v, npt, nbr = variante_texto(b)
-            url = "fonte://%s/%s" % (nome, it["id"])
+            url = "fonte://%s/%s" % (fn_, it["id"])
             relx = (it.get("rel") or "").replace("\t", " ").replace("\n", " ")
             rows.append("%d\tpt\t%s\t\t0\t%s\tsubs/%d.bin\t%s" % (idx, it["lang"], url, idx, relx))
-            meta[str(idx)] = {"fonte": nome, "variante_etiqueta": "pt" if it["lang"] == "por" else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
+            meta[str(idx)] = {"fonte": fn_, "variante_etiqueta": "pt" if it["lang"] == "por" else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
             idx += 1
-            n_ok += 1
-        resumo[nome] = {"candidatas": len(itens), "pt_etiqueta_pt": sum(1 for i in itens if i["lang"] == "por"), "pt_etiqueta_br": sum(1 for i in itens if i["lang"] == "pob"), "baixadas": n_ok, "erros": erros, "s": round(time.time() - t0, 1)}
+            r_["baixadas"] += 1
+        for fn_, r_ in resumo.items():
+            r_["erros"] = r_["erros"] or erros
+        if not itens and erros:
+            resumo.setdefault(nome, {"candidatas": 0, "pt_etiqueta_pt": 0, "pt_etiqueta_br": 0, "baixadas": 0, "erros": erros, "s": 0, "langs_raw": {}})
+        resumo.setdefault(nome + "__tempo", {})["s"] = round(time.time() - t0, 1)
     return rows, meta, resumo
