@@ -231,6 +231,8 @@ public final class Bancada {
             if (s.or != null && s.or.hasTruth()) {
                 double[] st = errStats(s.cues, s.cues, s.or, x -> x, ctx.durMs);
                 o.n("cru_frac", st[0]).n("cru_med_ms", st[1]).n("cru_max_ms", st[2]);
+                double[] sd = soDeslocamento(s.cues, s.or, ctx.durMs);
+                o.raw("so_desl", Eng.arr(sd));
             }
             o.end();
             j.item(o.toString());
@@ -277,6 +279,43 @@ public final class Bancada {
     interface Map1 { double f(double procMs); }
 
     /** {fração com erro < 300 ms, mediana, máx, p95, n avaliadas, n incertas}; legenda "processada" (a do produto depois de alignAll/escala) e "crua" têm as mesmas falas, por índice */
+    /**
+     * SO_DESLOCAMENTO (so bancada): o melhor UM unico (escala de fps conhecida, deslocamento) para a legenda inteira, escolhido contra a verdade do oraculo: {fracao das falas avaliadas em [-900,+500],
+     * indice da escala (Oracle.DOMAIN), deslocamento (ms), n, fracao so com escala 1, deslocamento da escala 1}. Se a fracao >= 0,8, "bastava ajustar a mao um deslocamento".
+     */
+    static double[] soDeslocamento(Cue[] cues, Oracle.Out or, long durMs) {
+        double[] none = {Double.NaN, -1, Double.NaN, 0, Double.NaN, Double.NaN};
+        if (or == null || !or.hasTruth()) return none;
+        double[] st = new double[cues.length], tt = new double[cues.length];
+        int n = 0;
+        for (Cue c : cues) {
+            if (!c.speech || or.uncertain(c.startMs)) continue;
+            double t = or.map(c.startMs);
+            if (Double.isNaN(t) || t < 0 || t > durMs - 1000) continue;
+            st[n] = c.startMs; tt[n] = t; n++;
+        }
+        if (n < 30) return none;
+        double best = -1, bestOff = 0; int bestK = -1; double f1 = Double.NaN, o1 = Double.NaN;
+        for (int k = 0; k < Oracle.DOMAIN.length; k++) {
+            double a = Oracle.DOMAIN[k];
+            double[] x = new double[n];
+            for (int i = 0; i < n; i++) x[i] = a * st[i] - tt[i];
+            Arrays.sort(x);
+            int bi = 0, bc = 0, j = 0;
+            for (int i = 0; i < n; i++) {
+                while (x[i] - x[j] > PERC_HI - PERC_LO) j++;
+                if (i - j + 1 > bc) { bc = i - j + 1; bi = j; }
+            }
+            // deslocamento d (somado a legenda) que poe a janela [x[bi], x[bi+bc-1]] no meio de [-900,+500]
+            double lo = x[bi], hi = x[bi + bc - 1];
+            double d = ((PERC_LO + PERC_HI) / 2) - (lo + hi) / 2;
+            double fr = bc / (double) n;
+            if (k == 0) { f1 = fr; o1 = d; }
+            if (fr > best + 1e-9) { best = fr; bestK = k; bestOff = d; }
+        }
+        return new double[]{best, bestK, bestOff, n, f1, o1};
+    }
+
     static double[] errStats(Cue[] raw, Cue[] proc, Oracle.Out or, Map1 m, long durMs) {
         if (or == null || !or.hasTruth() || raw.length != proc.length) return new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0, 0};
         ArrayList<Double> e = new ArrayList<>();
