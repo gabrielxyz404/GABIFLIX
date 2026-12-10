@@ -94,6 +94,15 @@ enum AudioV5Flow {
             for i in G.membersOf(g) where subs[i].pt { x.hasPt = true }
             gi.append(x)
         }
+        var whole = [Bool](repeating: false, count: G.nGroups)
+        for g in 0..<G.nGroups {
+            let mm = G.membersOf(g)
+            var w = mm.count >= 2
+            for i in mm where i != G.root[g] {
+                if G.toRoot[i] == nil || G.toRoot[i]!.partial || G.toRoot[i]!.t.from.count != 1 { w = false }
+            }
+            whole[g] = w
+        }
         var curK = [Double](repeating: Double.nan, count: G.nGroups)
         var curD = [Double](repeating: Double.nan, count: G.nGroups)
         let ga = G.group[act]
@@ -134,7 +143,7 @@ enum AudioV5Flow {
                 AudioArbiter.regionize(x.obs, AB)
                 all[x.g] = x.obs
             }
-            v = AudioArbiter.decide(all, curK, curD, durMs, AB)
+            v = AudioArbiter.decide(all, curK, curD, durMs, AB, whole)
             o.arbiterNs += nowNs() - ta
             o.rounds += 1
             if v.state != AudioArbiter.NEED_MORE || added == 0 || heard.count >= maxWins { break }
@@ -150,8 +159,17 @@ enum AudioV5Flow {
             let b0 = v.best
             var extra = 0
             var extraBytes = 0
-            for f in AB.extraFracs {
+            var fi = 0, triedThirds = 0
+            while true {
                 if extra >= AB.extraWins || v.state != AudioArbiter.NEED_MORE { break }
+                let f: Double
+                let want = v.missingThirds & ~triedThirds
+                if want != 0 {
+                    let t = want.trailingZeroBitCount
+                    triedThirds |= 1 << t
+                    f = Double(2 * t + 1) / 6.0
+                } else if fi < AB.extraFracs.count { f = AB.extraFracs[fi]; fi += 1 }
+                else { break }
                 if AB.byteBudget > 0 && AB.bytesPerSec > 0 && Double(extraBytes) + Double(AB.extraLenMs) / 1000.0 * AB.bytesPerSec > Double(AB.byteBudget) { o.budgetStop = true; break }
                 let m = b0 == nil ? subs[G.root[ga]].cues : gi[b0!.g].mask
                 let bk = b0 == nil ? 1.0 : b0!.k, bd = b0 == nil ? 0.0 : b0!.deltaMs
@@ -174,7 +192,7 @@ enum AudioV5Flow {
                     AudioArbiter.regionize(x.obs, AB)
                     all[x.g] = x.obs
                 }
-                v = AudioArbiter.decide(all, curK, curD, durMs, AB)
+                v = AudioArbiter.decide(all, curK, curD, durMs, AB, whole)
                 o.arbiterNs += nowNs() - ta
                 o.rounds += 1
             }
@@ -193,7 +211,7 @@ enum AudioV5Flow {
                     for x in q { x.win = wi; ob.append(x) }
                 }
                 AudioArbiter.regionize(ob, AB)
-                let m = Member(i: i, v: AudioArbiter.decide([ob], [1.0], [0.0], durMs, AB))
+                let m = Member(i: i, v: AudioArbiter.decide([ob], [1.0], [0.0], durMs, AB, [whole[vb.g]]))
                 mem.append(m)
             }
         }
@@ -295,8 +313,7 @@ enum AudioV5Flow {
                 if memberDev(subs, G, m.i, c, n.i, n.v.best!) <= AB.memberAgreeMs { agree += 1 } else { dis += 1 }
             }
             let dMain = main.best == nil ? 1e9 : mainDev(subs, G, m.i, c, main.best!)
-            let weakMain = main.best == nil || main.best!.coverage < AB.minCoverage
-            let agrees = acc.count > 1 ? ((agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs) : (dMain <= AB.memberAgreeMs || weakMain)
+            let agrees = acc.count > 1 ? ((agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs) : dMain <= AB.memberAgreeMs
             if sel == nil && strong && agrees { sel = m }
         }
         return sel
