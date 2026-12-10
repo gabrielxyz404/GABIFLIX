@@ -1,0 +1,145 @@
+name: Legendas v5 (provas, sem publicar)
+
+# Só corre nos branches legendas-v5-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): usa fixtures (só tempos, sem texto) e mocks.
+on:
+  push:
+    branches: ['legendas-v5-run-*']
+
+permissions:
+  contents: read
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Consenso por tempos (Rocky IV real, sintéticos, CPU) e vetores de paridade
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          mkdir -p /tmp/v5
+          javac -nowarn -encoding UTF-8 -d /tmp/v5 $D/*.java $(ls tools/legendas-v5/*.java | grep -v V5Replay) tools/legendas-v3/V3Bench.java tools/legendas-v3/V3Parity.java
+          F=tools/legendas-v5/fixtures/rocky4-tempos.json
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 5 | tee consenso-rocky.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusSynth $F | tee consenso-synth.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusParity $F > /tmp/consensus.java.txt
+          diff /tmp/consensus.java.txt tools/legendas-v5/expected-consensus.txt && echo "vetores do consenso: iguais ao esperado"
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 > /tmp/v5.java.txt
+          diff /tmp/v5.java.txt tools/legendas-v5/expected-v5.txt && echo "vetores do V5Flow: iguais ao esperado"
+          echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
+          java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 1 | grep CPU | tee -a consenso-rocky.txt
+      - name: Arbitragem com as janelas reais do Rocky IV (build 191)
+        run: |
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ArbiterRocky tools/legendas-v5/fixtures/rocky4-tempos.json | tee consenso-arbitro-rocky.txt
+      - name: "V3Bench (6 sementes) depois (este branch) e antes (origin/main), estragou não pode subir"
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          mkdir -p /tmp/cls /tmp/clsb
+          javac -nowarn -encoding UTF-8 -d /tmp/cls $D/*.java tools/legendas-v3/V3Bench.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/cls io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > consenso-bench3-depois.txt
+          git worktree add /tmp/base origin/main
+          javac -nowarn -encoding UTF-8 -d /tmp/clsb /tmp/base/$D/*.java /tmp/base/tools/legendas-v3/V3Bench.java
+          java -Dfile.encoding=UTF-8 -cp /tmp/clsb io.github.gabrielxyz404.gabiflix.audiosync.V3Bench 6 > consenso-bench3-antes.txt
+          echo "== ANTES"; grep -E '^TOTAL' consenso-bench3-antes.txt; echo "== DEPOIS"; grep -E '^TOTAL' consenso-bench3-depois.txt
+          diff consenso-bench3-antes.txt consenso-bench3-depois.txt > /dev/null && echo "V3Bench: byte a byte igual" || { echo "V3Bench difere"; diff consenso-bench3-antes.txt consenso-bench3-depois.txt | head; exit 1; }
+      - name: V5Bench - sementes de desenvolvimento (1-6) e de teste (101-106, nunca usadas para afinar)
+        run: |
+          java -Dfile.encoding=UTF-8 -Dv5.first=1 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Bench 6 | tee consenso-v5bench-dev.txt
+          java -Dfile.encoding=UTF-8 -Dv5.first=101 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Bench 6 | tee consenso-v5bench-test.txt
+          for f in consenso-v5bench-dev.txt consenso-v5bench-test.txt; do
+            awk -F'|' '/^TOTAL/ { split($3,a,"/"); if (a[3]+0 != 0) { print "V5 estragou em " FILENAME ": " $3; exit 1 } }' $f
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consenso-jvm
+          path: consenso-*.txt
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários do app (o motor v4 não pode partir)
+        run: gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tail -40
+
+  mac-consenso:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar o testador (só o motor) e verificar a paridade do consenso Java x Swift
+        run: |
+          set -o pipefail
+          tools/mac-audio/build-test.sh /tmp/audiotest 2>&1 | tail -30
+          /tmp/audiotest consensus tools/legendas-v5/fixtures/rocky4-tempos.json tools/legendas-v5/expected-consensus.txt | tee consenso-swift.txt
+          /tmp/audiotest v5 tools/legendas-v5/expected-v5.txt | tee v5-swift.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consenso-swift
+          path: |
+            consenso-swift.txt
+            v5-swift.txt
+
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK de teste (x86)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
+        run: |
+          gradle -p android assembleRelease --no-daemon -q
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/teste.apk
+      - name: Filmes, legendas e servidores falsos
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
+          python3 tools/legenda-pre/mk-media.py /tmp/media
+          python3 tools/legendas-v5/emu/mk-subs-v5.py /tmp/media
+          nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
+          for p in "8011 rocky" "8012 rockyref" "8013 corte" "8014 certa"; do set -- $p; nohup python3 tools/legendas-v5/emu/fake-addon-v5.py $1 http://10.0.2.2:8000 $2 >/tmp/addon$1.out 2>&1 & done
+          sleep 3; curl -s http://127.0.0.1:8011/subtitles/movie/tt9999999.json | head -c 300; echo
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV (2 GB)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 3300 bash tools/legendas-v5/emu/run-v5.sh /tmp/teste.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador-v5
+          path: shots

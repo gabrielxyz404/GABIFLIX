@@ -280,7 +280,7 @@ enum AudioAligner {
     }
 
     // ------------------------------------------------------------------ etapa grossa
-    private static func makeBlocks(_ ws: [AudioWindow], _ P: Params) -> [Block] {
+    static func makeBlocks(_ ws: [AudioWindow], _ P: Params) -> [Block] {
         var out: [Block] = []
         let k = P.frameMs / 10
         let n = P.blockMs / P.frameMs
@@ -330,7 +330,7 @@ enum AudioAligner {
         return out
     }
 
-    private static func correlate(_ bl: Block, _ m: [Float], _ P: Params, _ fft: AudioFft,
+    static func correlate(_ bl: Block, _ m: [Float], _ P: Params, _ fft: AudioFft,
                                   _ xr: inout [Double], _ xi: inout [Double], _ yr: inout [Double], _ yi: inout [Double]) {
         let Q = P.lagFrames, n = bl.n, N = fft.n
         let ylen = 2 * Q + n

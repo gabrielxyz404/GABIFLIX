@@ -247,6 +247,11 @@ public final class Bancada {
         }
         j.i("pt_n", nPt).i("pt_pool_n", nPtPool).i("pt_boas", goodAll).i("pt_boas_pool", goodPool);
         if (eng != null) j.raw("motor", eng.toJson(ctx)); else j.raw("motor", "null");
+        if (!pool.isEmpty()) {
+            Eng e5;
+            try { e5 = engineV5(ctx, pool); } catch (Throwable t) { e5 = new Eng(); e5.kind = "ERROR"; e5.note = "v5: " + t; t.printStackTrace(); }
+            j.raw("motor_v5", e5.toJson(ctx));
+        } else j.raw("motor_v5", "null");
         j.i("total_ms", (System.nanoTime() - tAll) / 1_000_000);
         j.end();
         if (temposOut != null) Files.write(Paths.get(temposOut), tempos(ctx).getBytes(StandardCharsets.UTF_8));
@@ -414,6 +419,8 @@ public final class Bancada {
         SubIn active, chosen;
         boolean activeIsHash;
         boolean changed, catastrophic;
+        // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
+        String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
             J j = new J().obj();
@@ -426,6 +433,7 @@ public final class Bancada {
             j.i("certa0", right0).i("certa1", right1).i("certa2", right2);
             j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
             j.s("classe", cls).s("classe_meio", cls2);
+            if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
                     .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
             return j.end().toString();
@@ -553,6 +561,82 @@ public final class Bancada {
             mid(ctx, E, chosenCand, chosenProc, chosenRaw, kind.equals("OK") ? 1.0 : fd.scale, kind.equals("OK") ? 0 : fd.offsetMs, afterEngine);
             E.midMs = (System.nanoTime() - m0) / 1_000_000;
         } else E.midDecision = "não correu (" + (kind.equals("REFUSED") ? "recusada" : fd.pieces != null ? "por partes" : "filme curto") + ")";
+        E.totalMs = (System.nanoTime() - tEng) / 1_000_000;
+        classify(E);
+        return E;
+    }
+
+
+    // ------------------------------------------------------------------------------------------------ o motor v5 (consenso + árbitro) pelo mesmo pool e as mesmas janelas
+    static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception {
+        long tEng = System.nanoTime();
+        Eng E = new Eng();
+        SubtitleSync.Cand active = pool.get(0);
+        E.activeIdx = 0; E.chosenIdx = 0;
+        E.active = subByUrl(ctx, active.url); E.chosen = E.active;
+        E.activeIsHash = active.hashMatch;
+        Cue[] cues = Cue.parseSrt(active.text);
+        E.e0 = errStats(E.active == null ? new Cue[0] : E.active.cues, cues, E.active == null ? null : E.active.or, x -> x, ctx.durMs);
+        E.right0 = right(E.active, E.e0);
+        if (countSpeech(cues) < MIN_SPEECH_CUES) { E.kind = "REFUSED"; E.note = "poucas falas na legenda"; E.right1 = E.right0; E.right2 = E.right0; E.e1 = E.e0; E.e2 = E.e0; classify(E); return E; }
+        if (ctx.durMs < MIN_DURATION_MS) { E.kind = "SKIPPED"; E.note = "vídeo curto"; E.right1 = E.right0; E.right2 = E.right0; E.e1 = E.e0; E.e2 = E.e0; classify(E); return E; }
+        ArrayList<V5Flow.SubIn> in = new ArrayList<>();
+        ArrayList<Integer> poolOf = new ArrayList<>();
+        for (int i = 0; i < pool.size() && in.size() < 5; i++) {
+            SubtitleSync.Cand c = pool.get(i);
+            if (c == null || c.text == null) continue;
+            Cue[] cc;
+            try { cc = i == 0 ? cues : Cue.parseSrt(c.text); } catch (Throwable t) { continue; }
+            int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
+            in.add(new V5Flow.SubIn("p" + i, cc, true, var, V5Flow.relScore(ctx.fname, c.rel)));
+            poolOf.add(i);
+        }
+        int nPt = in.size();
+        for (SubIn s : ctx.subs) {
+            if (s.kind.equals("pt") || s.raw == null || nPt + 3 <= in.size()) continue;
+            Cue[] rc = Cue.parseSrt(s.raw);
+            if (countSpeech(rc) < 60) continue;
+            in.add(new V5Flow.SubIn("r" + s.idx, rc, false, 0));
+            poolOf.add(-1);
+        }
+        final Heard heard = new Heard(ctx);
+        Arbiter.Params AB = new Arbiter.Params();
+        AB.bytesPerSec = ctx.durMs > 0 ? ctx.size / (ctx.durMs / 1000.0) : 0;
+        AudioAligner.Params AP = new AudioAligner.Params();
+        AP.posMs = POS_MS;
+        long s0 = System.nanoTime();
+        V5Flow.Out out = V5Flow.run(in.toArray(new V5Flow.SubIn[0]), 0, ctx.durMs, POS_MS, WIN_MS, (st, ln) -> heard.get(st, ln), AP, AB, new Consensus.Params(), POS_MS);
+        E.solveMs = (System.nanoTime() - s0) / 1_000_000 - heard.vadMs;
+        E.vadMs = heard.vadMs;
+        Decision d = out.dec;
+        Arbiter.Verdict v = out.verdict;
+        E.v5Estado = out.noGroup ? "SEM_GRUPO" : v == null ? "?" : Arbiter.STATE[v.state];
+        if (v != null) {
+            E.v5Melhor = v.best == null ? "" : v.best.label();
+            E.v5Segunda = v.second == null ? "" : v.second.label();
+            if (v.best != null && v.second != null) E.v5Margem = v.best.total - v.second.total;
+        }
+        E.v5Regioes = out.regions; E.v5Extra = out.extraWins; E.v5ExtraBytes = out.extraBytes; E.v5Grupos = out.groups == null ? 0 : out.groups.nGroups;
+        E.note = V5Flow.summary(out) + " | " + d.note;
+        E.reason = out.note.isEmpty() ? d.msg : out.note;
+        E.windows = heard.list.size();
+        for (Window w : heard.list) E.audioMs += w.durationMs();
+        E.bytes = ctx.durMs > 0 ? (long) ((double) ctx.size * E.audioMs / ctx.durMs) : 0;
+        E.kind = d.kind == Decision.FIX ? "FIX" : d.kind == Decision.OK ? "OK" : "REFUSED";
+        E.scale = d.scale; E.offMs = d.offsetMs; E.targetDelay = d.targetDelay; E.pieces = d.pieces;
+        int pick = out.chosen >= 0 && out.chosen < poolOf.size() ? poolOf.get(out.chosen) : 0;
+        if (pick < 0) pick = 0;
+        SubtitleSync.Cand chosenCand = pool.get(pick);
+        if (pick != 0 && E.kind.equals("FIX")) { E.alt = true; E.chosenIdx = pick; E.chosen = subByUrl(ctx, chosenCand.url); }
+        final Cue[] chosenProc = Cue.parseSrt(chosenCand.text);
+        final Cue[] chosenRaw = E.chosen == null ? new Cue[0] : E.chosen.cues;
+        final Consensus.Xform X = out.xform;
+        final String kind = E.kind;
+        final Map1 afterEngine = x -> kind.equals("FIX") && X != null ? X.map(x) : x;
+        E.e1 = errStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
+        E.right1 = right(E.chosen, E.e1);
+        E.e2 = E.e1; E.right2 = E.right1;
+        E.midDecision = "não aplicável (v5)";
         E.totalMs = (System.nanoTime() - tEng) / 1_000_000;
         classify(E);
         return E;

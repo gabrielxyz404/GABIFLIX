@@ -683,10 +683,33 @@ func runV3(_ expectedPath: String) {
     print(String(format: "TOTAL | %2d / %2d / %2d / %2d | %2d / %2d / %2d / %2d", tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7]))
 }
 
+/** paridade do V5Flow com o Java (tools/legendas-v5/V5Parity.java): cenarios da bancada x 3 sementes, fluxo completo (consenso + arbitragem + janelas extra + refino) */
+func runV5(_ expectedPath: String) {
+    let t0 = DispatchTime.now()
+    let lines = v5Lines()
+    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
+    print("v5: \(lines.count) linhas geradas em \(ms(t0)) ms")
+    check(exp.count == lines.count, "v5: \(lines.count) linhas (esperado \(exp.count))")
+    var bad = 0
+    for (i, l) in lines.enumerated() {
+        let e = i < exp.count ? exp[i] : "(falta)"
+        if l != e { bad += 1; print("DIVERGE  v5 swift:    " + l); print("DIVERGE  v5 esperado: " + e) }
+    }
+    check(bad == 0, "v5: linhas divergentes: \(bad) de \(lines.count)")
+}
+
 let a = CommandLine.arguments
-if a.count >= 3 && a[1] == "v3" {
+if a.count >= 4 && a[1] == "consensus" {
+    runConsensus(a[2], a[3])
+    print(failures == 0 ? "TUDO CERTO (consenso)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 3 && a[1] == "v3" {
     runV3(a[2])
     print(failures == 0 ? "TUDO CERTO (v3)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 3 && a[1] == "v5" {
+    runV5(a[2])
+    print(failures == 0 ? "TUDO CERTO (v5)" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)
 } else if a.count >= 3 && a[1] == "near" {
     runNear(a[2])

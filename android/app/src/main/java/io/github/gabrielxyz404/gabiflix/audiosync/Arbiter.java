@@ -1,0 +1,508 @@
+package io.github.gabrielxyz404.gabiflix.audiosync;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
+
+/**
+ * Legendas v5 / F2: ARBITRAGEM POR HIPÓTESES no áudio. Em vez de ajustar escala + deslocamento livres a poucas janelas, testa um conjunto pequeno de hipóteses
+ * H = {grupo g, escala k (razão de fps conhecida), deslocamento global d} (mais a hipótese "SEM CORREÇÃO": o estado atual). Cada bloco de áudio dá uma curva de correlação
+ * (z) em função do atraso, contra a máscara de falas do PIVÔ do grupo (qualquer idioma: o consenso por tempos já relaciona as legendas); a hipótese (k, d) prevê, para cada bloco,
+ * um atraso (1 - 1/k) * u + d / k. A evidência é a soma de Stouffer das curvas nesses atrasos (blocos da mesma região do filme contam como UM: não são independentes; cada região
+ * é limitada), padronizada pelo FUNDO empírico (a mesma soma noutros deslocamentos), mais ln P(k) (a escala 1 é a mais provável).
+ * Estados finais: ALREADY_ALIGNED / APPLY / NEED_MORE / REJECT / SEGMENT_MISMATCH. Aplicar mal é pior do que recusar: sem >= 3 regiões independentes e margem sobre a 2.ª hipótese
+ * distinta, não se aplica. Cortes (montagem diferente) NÃO se aplicam: detetam-se (SEGMENT_MISMATCH) para recusar ou escolher outra legenda/grupo.
+ * Núcleo puro (sem Android): corre em JVM com janelas injetadas.
+ */
+public final class Arbiter {
+    private Arbiter() {}
+
+    public static final int ALREADY_ALIGNED = 0, APPLY = 1, NEED_MORE = 2, REJECT = 3, SEGMENT_MISMATCH = 4;
+    public static final String[] STATE = {"ALREADY_ALIGNED", "APPLY", "NEED_MORE", "REJECT", "SEGMENT_MISMATCH"};
+
+    public static final class Params {
+        public int frameMs = 40, blockMs = 30_000, lagFrames = 15_000, poolFrames = 1;
+        /** blocos de janelas cujos centros distam menos disto (ms) são a MESMA região do filme (não independentes) */
+        public double regionGapMs = 150_000;
+        /** cada região conta no máximo zCap (e no mínimo zFloor): nenhuma domina */
+        public double zCap = 6.0, zFloor = -3.0, capSlope = 0.1;
+        /** agregação por região: 0 = soma de Stouffer (z), 1 = razão de verosimilhança de uma mistura (uma região "informativa" tem o pico no atraso previsto com prob. llrPi e z ~ N(llrMu,1);
+         *  senão é fundo N(0,1)): uma região que contradiz (música, outro sítio) custa no máximo ln(1-pi), não arrasta as outras */
+        public int agg = 1;
+        public double llrMu = 2.5, llrPi = 0.6;
+        /** razões de fps e o prior de cada uma (a escala do estado atual entra com curPrior) */
+        public double[] scales = new Consensus.Params().scales;
+        public double[] prior = {0.50, 0.04, 0.04, 0.14, 0.08, 0.07, 0.04, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.005, 0.005};
+        public double curPrior = 0.50;
+        /** decisão */
+        public double zApply = 7.5, margin = 2.5, zSupport = 1.8;
+        /** uma região só de janelas curtas (12 s) precisa de mais z para contar como apoio (o acaso passa 1,8 muito mais vezes com tão poucos quadros) */
+        public double zSupportShort = 1.2;
+        public int minRegions = 3;
+        public double minCoverage = 0.25;
+        /** correção grande (escala diferente da atual ou deslocamento >= bigShiftMs): evidência mais distribuída */
+        public double bigShiftMs = 5000;
+        public int bigRegions = 4;
+        public double bigCoverage = 0.40;
+        /** "sem correção": hipótese a esta distância do estado atual (ms) e escala */
+        public double noCorrTolMs = 350, noCorrKEps = 0.0005;
+        /** "já certa" não exige cobertura do filme (se está errada, ficar como está não piora nada) */
+        public double alreadyCoverage = 0.0;
+        /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
+        public double zContra = 5.0, zContraShort = 1.5;
+        public int maxContra = 0;
+        /** família 1,001 (24 x 23,976, 30 x 29,97: |k - k'| <= kFamily): se a melhor hipótese tem uma colega da família a menos de famMargin no total, só se aplica com cobertura >= famCoverage (a deriva só se vê com braço longo) */
+        public double famMargin = 4.0, famCoverage = 0.55;
+        /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
+        public int extraWins = 6;
+        public long extraLenMs = 20_000;
+        /** o refino fino só usa janelas com pelo menos esta duração */
+        public long refineMinMs = 30_000;
+        public double[] extraFracs = {0.20, 0.50, 0.80, 0.35, 0.65, 0.92};
+        /** orçamento de bytes lidos do ficheiro (0 = sem limite) e bytes por segundo de áudio capturado (estimativa; 0 = não conta) */
+        public long byteBudget = 0;
+        public double bytesPerSec = 0;
+        /** NEED_MORE: algum sinal (Z) e ainda há espaço (regiões) */
+        public double needMoreZ = 3.5;
+        public int maxRegions = 9;
+        /** hipóteses da mesma família de escala (|k - k'| <= kFamily) e deslocamento a menos de distinctSepMs são a mesma hipótese; fundo exclui +-bgExcl quadros do pico */
+        public double kFamily = 0.0015, distinctSepMs = 2000;
+        public int bgExcl = 50;
+        /** cortes (SEGMENT_MISMATCH): penalização de salto (em z), tolerância de "mesmo patamar" (quadros), ganho mínimo e apoio mínimo por patamar */
+        public double jumpLambda = 4.5;
+        public int jumpTolFrames = 8;
+        public double mismatchGain = 2.0, mismatchStrongZ = 3.0;
+        public int mismatchSupport = 2;
+        /** refino robusto na vizinhança (Huber): limite (ms) e c do Huber */
+        public double refineClampMs = 250, huberMs = 100;
+    }
+
+    /** um bloco de áudio: a curva de z por atraso (índice = lag/frameMs + lagFrames), o centro (ms de vídeo) e a região do filme */
+    public static final class Obs {
+        public long uMs, winCenterMs;
+        public int region, win;
+        public float[] z;
+        /** bloco de janela curta (menos quadros: o máximo do fundo sobre todos os atrasos é mais alto) */
+        public boolean shortBlock;
+    }
+
+    /** atribui a região de cada observação (as janelas cujos centros distam < regionGapMs são a mesma região): chamar sempre que chegam janelas novas */
+    public static void regionize(java.util.List<Obs> obs, Params P) {
+        int n = obs.size();
+        Integer[] ord = new Integer[n];
+        for (int i = 0; i < n; i++) ord[i] = i;
+        Arrays.sort(ord, (a, b) -> obs.get(a).winCenterMs != obs.get(b).winCenterMs ? Long.compare(obs.get(a).winCenterMs, obs.get(b).winCenterMs) : Integer.compare(a, b));
+        int r = -1;
+        double prev = -1e18;
+        for (int k = 0; k < n; k++) {
+            Obs o = obs.get(ord[k]);
+            if (o.winCenterMs - prev > P.regionGapMs) r++;
+            o.region = r;
+            prev = o.winCenterMs;
+        }
+    }
+
+    // ------------------------------------------------------------------ observações
+    /** as curvas de um grupo: máscara = falas do pivô (tempo do pivô); janelas = o áudio (VAD) */
+    public static Obs[] observe(Cue[] mask, Window[] ws, AudioAligner.Params AP, Params P) { return observe(mask, ws, AP, P, P.blockMs); }
+
+    /** como acima, com blocos de blockMs (janelas curtas de 8-15 s: um bloco por janela) */
+    public static Obs[] observe(Cue[] mask, Window[] ws, AudioAligner.Params AP, Params P, int blockMs) {
+        AudioAligner.Params Q = new AudioAligner.Params();
+        Q.frameMs = P.frameMs; Q.blockMs = blockMs; Q.lagFrames = P.lagFrames; Q.trimCues = AP.trimCues; Q.smoothMs = AP.smoothMs; Q.minSpeechFrac = AP.minSpeechFrac; Q.topK = 1;
+        float[] fine = AudioAligner.fineMask(mask, Q.trimCues);
+        float[] coarse = AudioAligner.coarseMask(fine, Q.frameMs);
+        AudioAligner.Block[] bl = AudioAligner.makeBlocks(ws, Q);
+        int N = Fft.nextPow2(2 * Q.lagFrames + Q.blockMs / Q.frameMs);
+        Fft fft = new Fft(N);
+        double[] xr = new double[N], xi = new double[N], yr = new double[N], yi = new double[N];
+        int[] region = regionsOf(ws, P);
+        ArrayList<Obs> out = new ArrayList<>();
+        for (AudioAligner.Block b : bl) {
+            if (!b.valid) continue;
+            AudioAligner.correlate(b, coarse, Q, fft, xr, xi, yr, yi);
+            float[] c = b.c;
+            double mu = 0, s2 = 0;
+            for (float v : c) { mu += v; s2 += (double) v * v; }
+            mu /= c.length;
+            double sd = Math.sqrt(Math.max(1e-12, s2 / c.length - mu * mu));
+            float[] z = new float[c.length];
+            for (int i = 0; i < c.length; i++) z[i] = (float) ((c[i] - mu) / sd);
+            Obs o = new Obs();
+            o.uMs = b.centerMs; o.win = b.win; o.region = region[b.win];
+            o.winCenterMs = ws[b.win].startMs + ws[b.win].durationMs() / 2;
+            o.z = pool(z, P.poolFrames);
+            o.shortBlock = blockMs < P.blockMs * 3 / 4;
+            out.add(o);
+            b.c = null;
+        }
+        return out.toArray(new Obs[0]);
+    }
+
+    static float[] pool(float[] z, int r) {
+        if (r <= 0) return z;
+        float[] o = new float[z.length];
+        for (int i = 0; i < z.length; i++) {
+            float m = z[i];
+            for (int j = Math.max(0, i - r); j <= Math.min(z.length - 1, i + r); j++) if (z[j] > m) m = z[j];
+            o[i] = m;
+        }
+        return o;
+    }
+
+    /** a região de cada janela (índice na lista): as janelas cujos centros distam < regionGapMs ficam na mesma região */
+    static int[] regionsOf(Window[] ws, Params P) {
+        int n = ws.length;
+        Integer[] ord = new Integer[n];
+        for (int i = 0; i < n; i++) ord[i] = i;
+        Arrays.sort(ord, (a, b) -> Long.compare(ws[a].startMs + ws[a].durationMs() / 2, ws[b].startMs + ws[b].durationMs() / 2));
+        int[] reg = new int[n];
+        int r = -1;
+        double prev = -1e18;
+        for (int k = 0; k < n; k++) {
+            int i = ord[k];
+            double c = ws[i].startMs + ws[i].durationMs() / 2.0;
+            if (c - prev > P.regionGapMs) r++;
+            reg[i] = r;
+            prev = c;
+        }
+        return reg;
+    }
+
+    // ------------------------------------------------------------------ evidência
+    /** uma hipótese avaliada */
+    public static final class Cand {
+        public int g;
+        public double k, deltaMs;
+        public int m;
+        /** Z padronizado pelo fundo, ln P(k) e o total */
+        public double z, lnP, total;
+        public int support, contra;
+        public double coverage;
+        public double[] eRegion;
+        public boolean cur;
+        public String label() { return String.format(Locale.ROOT, "g%d k=%.5f d=%+.0fms Z=%.1f%+.1f=%.1f apoio=%d cob=%.0f%%", g, k, deltaMs, z, lnP, total, support, coverage * 100); }
+    }
+
+    static int nRegions(Obs[] obs) {
+        int m = -1;
+        for (Obs o : obs) m = Math.max(m, o.region);
+        return m + 1;
+    }
+
+    /** e_r(m) por região para a escala k: Stouffer dos blocos da região, limitado; m em quadros */
+    static double[] sumCurve(Obs[] obs, int R, double k, Params P, double[][] eOut) {
+        int Q = P.lagFrames, M = 2 * Q + 1;
+        double alpha = 1.0 - 1.0 / k;
+        int nb = obs.length;
+        int[] shift = new int[nb];
+        for (int b = 0; b < nb; b++) shift[b] = (int) Math.floor(alpha * obs[b].uMs / P.frameMs + 0.5);
+        int[] cnt = new int[R];
+        for (Obs o : obs) cnt[o.region]++;
+        double[] inv = new double[R];
+        for (int r = 0; r < R; r++) inv[r] = cnt[r] == 0 ? 0 : 1.0 / Math.sqrt(cnt[r]);
+        double[] S = new double[M];
+        double[] acc = new double[R];
+        for (int mi = 0; mi < M; mi++) {
+            int m = mi - Q;
+            Arrays.fill(acc, 0);
+            for (int b = 0; b < nb; b++) {
+                int idx = Q + shift[b] + m;
+                if (idx >= 0 && idx < M) acc[obs[b].region] += obs[b].z[idx];
+            }
+            double s = 0;
+            for (int r = 0; r < R; r++) {
+                double e = acc[r] * inv[r];
+                if (eOut != null) eOut[r][mi] = e > P.zCap ? P.zCap : e;
+                // limite suave: acima de zCap a região quase não pesa mais (nenhuma domina) mas o pico não fica plano (o deslocamento certo é o do máximo, não o primeiro empate)
+                if (e > P.zCap) e = P.zCap + P.capSlope * (e - P.zCap); else if (e < P.zFloor) e = P.zFloor;
+                s += P.agg == 1 ? llr(e, P) : e;
+            }
+            S[mi] = s;
+        }
+        return S;
+    }
+
+    static double llr(double z, Params P) {
+        return Math.log(P.llrPi * Math.exp(P.llrMu * z - 0.5 * P.llrMu * P.llrMu) + (1.0 - P.llrPi));
+    }
+
+    /** os melhores picos (até n, separados por >= bgExcl quadros) de S padronizados pelo fundo */
+    static Cand[] peaks(double[] S, int n, Params P) {
+        int M = S.length;
+        double[] used = S.clone();
+        ArrayList<Cand> out = new ArrayList<>();
+        for (int t = 0; t < n; t++) {
+            int bi = 0;
+            for (int i = 1; i < M; i++) if (used[i] > used[bi]) bi = i;
+            if (used[bi] <= -1e17) break;
+            // fundo: média e desvio de S fora de +-bgExcl do pico
+            double mu = 0, s2 = 0;
+            int c = 0;
+            for (int i = 0; i < M; i++) if (Math.abs(i - bi) > P.bgExcl) { mu += S[i]; s2 += S[i] * S[i]; c++; }
+            mu /= Math.max(1, c);
+            double sd = Math.sqrt(Math.max(1e-12, s2 / Math.max(1, c) - mu * mu));
+            Cand cd = new Cand();
+            cd.m = bi - P.lagFrames;
+            cd.z = (S[bi] - mu) / sd;
+            out.add(cd);
+            for (int i = Math.max(0, bi - P.bgExcl); i <= Math.min(M - 1, bi + P.bgExcl); i++) used[i] = -1e18;
+        }
+        return out.toArray(new Cand[0]);
+    }
+
+    static double priorOf(Params P, double k, double curK, boolean hasCur) {
+        double p = 0.001;
+        for (int i = 0; i < P.scales.length; i++) if (Math.abs(P.scales[i] - k) < 1e-9) p = P.prior[i];
+        if (hasCur && Math.abs(k - curK) < 1e-9) p = Math.max(p, P.curPrior);
+        return p;
+    }
+
+    // ------------------------------------------------------------------ decisão
+    public static final class Verdict {
+        public int state = REJECT;
+        public Cand best, second;
+        public int regions, blocks;
+        public String note = "";
+        /** SEGMENT_MISMATCH: os patamares de deslocamento (ms) e a região onde cada um começa (ms de vídeo) */
+        public double[] levelDelta = new double[0];
+        public long[] levelFromMs = new long[0];
+        public boolean noCorr;
+        public int contradicts;
+        public String describe() {
+            return STATE[state] + " " + note + (best == null ? "" : " | melhor " + best.label()) + (second == null ? "" : " | 2.ª " + second.label());
+        }
+    }
+
+    /**
+     * @param obs   as observações por grupo (obs[g]); um grupo sem observações (sem blocos válidos) fica de fora
+     * @param curK  por grupo, a escala (pivô -> ficheiro) do ESTADO ATUAL da legenda e curD o deslocamento (ms); NaN = não se sabe (sem hipótese "sem correção" nesse grupo)
+     */
+    public static Verdict decide(Obs[][] obs, double[] curK, double[] curD, long durMs, Params P) {
+        Verdict V = new Verdict();
+        ArrayList<Cand> all = new ArrayList<>();
+        int regions = 0, blocks = 0;
+        for (int g = 0; g < obs.length; g++) {
+            if (obs[g] == null || obs[g].length == 0) continue;
+            int R = nRegions(obs[g]);
+            regions = Math.max(regions, R);
+            blocks = Math.max(blocks, obs[g].length);
+            boolean hasCur = curK != null && g < curK.length && !Double.isNaN(curK[g]);
+            ArrayList<Double> ks = new ArrayList<>();
+            for (double k : P.scales) ks.add(k);
+            if (hasCur) {
+                boolean have = false;
+                for (double k : P.scales) if (Math.abs(k - curK[g]) < 1e-9) have = true;
+                if (!have) ks.add(curK[g]);
+            }
+            boolean[] shortReg = new boolean[R];
+            java.util.Arrays.fill(shortReg, true);
+            for (Obs o : obs[g]) if (!o.shortBlock) shortReg[o.region] = false;
+            for (double k : ks) {
+                double[][] e = new double[R][2 * P.lagFrames + 1];
+                double[] S = sumCurve(obs[g], R, k, P, e);
+                Cand[] pk = peaks(S, 2, P);
+                double lp = Math.log(priorOf(P, k, hasCur ? curK[g] : Double.NaN, hasCur));
+                for (Cand c : pk) {
+                    c.g = g; c.k = k; c.lnP = lp; c.total = c.z + lp;
+                    c.deltaMs = c.m * (double) P.frameMs * k;
+                    c.eRegion = new double[R];
+                    long lo = Long.MAX_VALUE, hi = Long.MIN_VALUE;
+                    for (int r = 0; r < R; r++) {
+                        c.eRegion[r] = e[r][c.m + P.lagFrames];
+                        if (c.eRegion[r] >= P.zSupport + (shortReg[r] ? P.zSupportShort : 0)) {
+                            c.support++;
+                            for (Obs o : obs[g]) if (o.region == r) { lo = Math.min(lo, o.uMs); hi = Math.max(hi, o.uMs); }
+                        }
+                    }
+                    c.coverage = c.support == 0 || durMs <= 0 ? 0 : (hi - lo) / (double) durMs;
+                    c.cur = hasCur && Math.abs(k - curK[g]) <= P.noCorrKEps && Math.abs(c.deltaMs - curD[g]) <= P.noCorrTolMs;
+                    all.add(c);
+                }
+            }
+        }
+        V.regions = regions; V.blocks = blocks;
+        if (all.isEmpty()) { V.state = regions < P.maxRegions ? NEED_MORE : REJECT; V.note = "sem blocos válidos"; return V; }
+        all.sort((a, b) -> Double.compare(b.total, a.total));
+        Cand b = all.get(0), s = null;
+        for (int i = 1; i < all.size(); i++) {
+            Cand c = all.get(i);
+            boolean sameFamily = c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily;
+            if (sameFamily && Math.abs(c.deltaMs - b.deltaMs) <= Math.max(P.distinctSepMs, 0.0015 * durMs)) continue;
+            s = c; break;
+        }
+        V.best = b; V.second = s;
+        Cand mate = null;
+        for (Cand c : all) if (c != b && c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.k - b.k) > 1e-9 && (mate == null || c.total > mate.total)) mate = c;
+        boolean famAmbiguous = mate != null && !b.cur && b.total - mate.total < P.famMargin;
+        b.contra = contradictions(obs[b.g], b, P);
+        V.contradicts = b.contra;
+        double margin = s == null ? 99 : b.total - s.total;
+        boolean big = !b.cur && (hasBigK(b, curK) || Math.abs(b.deltaMs - curDelta(b, curD)) >= P.bigShiftMs);
+        int needReg = big ? P.bigRegions : P.minRegions;
+        double needCov = big ? P.bigCoverage : P.minCoverage;
+        String why = "";
+        boolean ok = true;
+        if (b.total < P.zApply) { ok = false; why += String.format(Locale.ROOT, " Z %.1f < %.1f;", b.total, P.zApply); }
+        if (margin < P.margin) { ok = false; why += String.format(Locale.ROOT, " margem %.1f < %.1f;", margin, P.margin); }
+        if (b.support < needReg) { ok = false; why += " apoio " + b.support + " < " + needReg + " regiões;"; }
+        if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
+        if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%;", b.coverage * 100, needCov * 100); }
+        if (ok && b.contra > P.maxContra) {
+            ok = false;
+            why += " " + b.contra + " região(ões) com pico forte noutro atraso;";
+            V.contradicts = b.contra;
+        }
+        if (b.cur && !ok && b.total >= P.zApply && margin >= P.margin && b.support >= needReg && b.contra <= P.maxContra) ok = true;   // já certa: sem cobertura
+        if (ok) {
+            V.state = b.cur ? ALREADY_ALIGNED : APPLY;
+            V.noCorr = b.cur;
+            V.note = b.cur ? "a legenda já está certa" : (big ? "correção grande com evidência distribuída" : "correção");
+            return V;
+        }
+        // cortes: o melhor modelo único não explica as regiões mas patamares de deslocamento sim
+        if (V.contradicts > 0 && b.support >= 2 && b.total >= P.needMoreZ) { V.state = SEGMENT_MISMATCH; V.note = "montagem diferente (uma região contradiz):" + why; return V; }
+        if (regions >= 3 && mismatch(V, obs[b.g], b, durMs, P)) { V.state = SEGMENT_MISMATCH; V.note = "montagem diferente:" + why; return V; }
+        if (regions < P.maxRegions && (regions < P.minRegions || b.total >= P.needMoreZ)) { V.state = NEED_MORE; V.note = "falta evidência:" + why; return V; }
+        V.state = REJECT;
+        V.note = "sem prova:" + why;
+        return V;
+    }
+
+    /**
+     * blocos que CONTRADIZEM a hipótese: no atraso previsto não chegam a zSupport e têm noutro atraso (a mais de jumpTolFrames) um pico forte (>= zContra): outro patamar de
+     * deslocamento (corte, outra montagem). Música/ruído (picos fracos) não contam.
+     */
+    static int contradictions(Obs[] obs, Cand b, Params P) {
+        int Q = P.lagFrames, n = 0;
+        double alpha = 1.0 - 1.0 / b.k;
+        for (Obs o : obs) {
+            int p0 = Q + (int) Math.floor(alpha * o.uMs / P.frameMs + 0.5) + b.m;
+            double at = (p0 >= 0 && p0 < o.z.length) ? o.z[p0] : 0;
+            if (at >= P.zSupport) continue;
+            double alt = -1e18;
+            for (int q = 0; q < o.z.length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
+            if (alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0)) n++;
+        }
+        return n;
+    }
+
+    static boolean hasBigK(Cand b, double[] curK) { return curK == null || b.g >= curK.length || Double.isNaN(curK[b.g]) || Math.abs(b.k - curK[b.g]) > 0.0005; }
+    static double curDelta(Cand b, double[] curD) { return curD == null || b.g >= curD.length || Double.isNaN(curD[b.g]) ? 0 : curD[b.g]; }
+
+    /** programação dinâmica sobre as regiões ordenadas: patamares de deslocamento com penalização de salto; true se >= 2 patamares apoiados explicam melhor que um só */
+    static boolean mismatch(Verdict V, Obs[] obs, Cand b, long durMs, Params P) {
+        int R = nRegions(obs);
+        double[][] e = new double[R][2 * P.lagFrames + 1];
+        sumCurve(obs, R, b.k, P, e);
+        long[] ru = new long[R];
+        int[] rc = new int[R];
+        for (Obs o : obs) { ru[o.region] += o.uMs; rc[o.region]++; }
+        for (int r = 0; r < R; r++) ru[r] = rc[r] == 0 ? 0 : ru[r] / rc[r];
+        // níveis candidatos: os picos de cada região (>= 1.0) e o do melhor global
+        ArrayList<Integer> lv = new ArrayList<>();
+        lv.add(b.m + P.lagFrames);
+        for (int r = 0; r < R; r++) {
+            double[] x = e[r].clone();
+            for (int t = 0; t < 3; t++) {
+                int bi = 0;
+                for (int i = 1; i < x.length; i++) if (x[i] > x[bi]) bi = i;
+                if (x[bi] < 1.0) break;
+                boolean dup = false;
+                for (int l : lv) if (Math.abs(l - bi) <= P.jumpTolFrames) dup = true;
+                if (!dup) lv.add(bi);
+                for (int i = Math.max(0, bi - 50); i <= Math.min(x.length - 1, bi + 50); i++) x[i] = -1e9;
+            }
+        }
+        int L = lv.size();
+        double[][] dp = new double[R][L];
+        int[][] from = new int[R][L];
+        for (int r = 0; r < R; r++) {
+            for (int l = 0; l < L; l++) {
+                double sc = localMax(e[r], lv.get(l), 2);
+                if (r == 0) { dp[r][l] = sc; continue; }
+                double bestPrev = -1e18;
+                int bp = 0;
+                for (int q = 0; q < L; q++) {
+                    double v = dp[r - 1][q] - (Math.abs(lv.get(q) - lv.get(l)) <= P.jumpTolFrames ? 0 : P.jumpLambda);
+                    if (v > bestPrev) { bestPrev = v; bp = q; }
+                }
+                dp[r][l] = sc + bestPrev;
+                from[r][l] = bp;
+            }
+        }
+        int bl = 0;
+        for (int l = 1; l < L; l++) if (dp[R - 1][l] > dp[R - 1][bl]) bl = l;
+        int[] path = new int[R];
+        int cur = bl;
+        for (int r = R - 1; r >= 0; r--) { path[r] = cur; cur = from[r][cur]; }
+        double single = 0;
+        for (int r = 0; r < R; r++) single += e[r][b.m + P.lagFrames];
+        double gain = dp[R - 1][bl] - single;
+        // patamares: corridas de níveis a menos de jumpTol
+        ArrayList<int[]> runs = new ArrayList<>();
+        int start = 0;
+        for (int r = 1; r <= R; r++) {
+            if (r == R || Math.abs(lv.get(path[r]) - lv.get(path[start])) > P.jumpTolFrames) { runs.add(new int[]{start, r - 1}); start = r; }
+        }
+        if (runs.size() < 2 || gain < P.mismatchGain) return false;
+        int strongRuns = 0;
+        double[] lvl = new double[runs.size()];
+        long[] frm = new long[runs.size()];
+        for (int q = 0; q < runs.size(); q++) {
+            int[] ru2 = runs.get(q);
+            int sup = 0;
+            for (int r = ru2[0]; r <= ru2[1]; r++) if (localMax(e[r], lv.get(path[r]), 2) >= P.mismatchStrongZ) sup++;
+            if (sup >= P.mismatchSupport) strongRuns++;
+            lvl[q] = (lv.get(path[ru2[0]]) - P.lagFrames) * (double) P.frameMs * b.k;
+            frm[q] = ru[ru2[0]];
+        }
+        if (strongRuns < 2) return false;
+        V.levelDelta = lvl; V.levelFromMs = frm;
+        return true;
+    }
+
+    static double localMax(double[] a, int i, int r) {
+        double m = -1e18;
+        for (int j = Math.max(0, i - r); j <= Math.min(a.length - 1, i + r); j++) if (a[j] > m) m = a[j];
+        return m;
+    }
+
+    // ------------------------------------------------------------------ refino robusto (vizinhança)
+    /**
+     * Depois de a hipótese discreta ganhar: refina o deslocamento (ms) numa vizinhança limitada (+-refineClampMs) pelas janelas, a 10 ms, com média de Huber dos desvios das janelas
+     * com z >= zSupport. Nunca salta para outra transformação. Devolve o deslocamento refinado (no mesmo sistema de d).
+     */
+    public static double refine(Cue[] mask, Window[] ws, double k, double deltaMs, AudioAligner.Params AP, Params P) {
+        float[] fine = AudioAligner.fineMask(mask, AP.trimCues);
+        int R = (int) (P.refineClampMs / 10) + 8;
+        double[] d = new double[ws.length];
+        double[] w = new double[ws.length];
+        int n = 0;
+        for (Window win : ws) {
+            float[] p = AudioAligner.smooth(win.p, AP.smoothMs);
+            AudioAligner.Fine f = AudioAligner.fineWindow(p, win.startMs, fine, k, deltaMs, R);
+            if (f.speechFrac < AP.minSpeechFrac || f.z < P.zSupport) continue;
+            d[n] = f.bestDelta;
+            w[n] = Math.min(1.0, f.ncc);
+            n++;
+        }
+        if (n == 0) return deltaMs;
+        double c = 0;
+        double[] sorted = Arrays.copyOf(d, n);
+        Arrays.sort(sorted);
+        c = sorted[n / 2];
+        for (int it = 0; it < 6; it++) {
+            double sw = 0, sx = 0;
+            for (int i = 0; i < n; i++) {
+                double r = Math.abs(d[i] - c);
+                double h = r <= P.huberMs ? 1.0 : P.huberMs / r;
+                sw += w[i] * h; sx += w[i] * h * d[i];
+            }
+            if (sw <= 0) break;
+            c = sx / sw;
+        }
+        c = Math.max(-P.refineClampMs, Math.min(P.refineClampMs, c));
+        return deltaMs + c;
+    }
+}

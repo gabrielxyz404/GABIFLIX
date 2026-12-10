@@ -164,9 +164,17 @@ jobs:
           grep -E '^(=====RELATORIO|RP )' relatorio.log > relatorio-b64.log || true
           cat relatorio-b64.log
           cat relatorio.md >> $GITHUB_STEP_SUMMARY
+      - name: v4 x v5 lado a lado (só o desenvolvimento; o teste só com a marca [teste] na mensagem do commit)
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if echo "$MSG" | grep -q '\[teste\]'; then export TESTE=1; fi
+          python3 tools/bancada-real/compara.py res compara.md | head -150
+          cat compara.md >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: relatorio
           path: |
             relatorio.md
+            compara.md
             res
