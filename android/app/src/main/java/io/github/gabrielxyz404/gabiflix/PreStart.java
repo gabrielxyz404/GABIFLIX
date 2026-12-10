@@ -343,7 +343,18 @@ public final class PreStart {
             java.util.Arrays.sort(ends);
             double medEnd = ends.length == 0 ? 0 : ends[ends.length / 2];
             double dur = durSc[qk];
-            double score = W_MEMBERS * members + (anyPt && anyOther ? W_BOTH : 0) + (compat ? W_FPS : 0) + dur - (needScale ? PEN_SCALE : 0);
+            // só contam por inteiro os membros que concordam com o ficheiro: o fim (na escala da subfamília) cabe na duração e, com o fps do contentor conhecido, a classe bate ou a escala provada leva-os lá
+            int agree = 0;
+            for (int i : mem) {
+                double ff = pick.scaleOf[i] > 0 ? pick.scaleOf[i] : f;
+                double tl = D - ff * items.get(i).lastMs;
+                boolean fits = D < SourceVersion.MIN_REAL_MS || items.get(i).lastMs <= 0 || (tl >= -SourceVersion.tolMs(D) && tl <= TAIL_LOOSE_MS);
+                int mc = pick.classOf[i] != 0 ? pick.classOf[i] : HeaderInfo.fpsClassOf(items.get(i).fps);
+                boolean fpsOk = C == 0 || mc == 0 || mc == C || Math.abs(ff - 1.0) > 0.0015;
+                if (fits && fpsOk) agree++;
+            }
+            double eff = agree + 0.5 * (members - agree);
+            double score = W_MEMBERS * eff + (anyPt && anyOther ? W_BOTH : 0) + (compat ? W_FPS : 0) + dur - (needScale ? PEN_SCALE : 0);
             // dentro da subfamília, a PT melhor: hash > mais completa > PT-PT > ordem do addon
             int bi = -1;
             double bq = -1e9;
@@ -356,7 +367,7 @@ public final class PreStart {
             if (bi < 0) continue;
             if (score > best || (score == best && bi >= 0 && bestItem >= 0 && items.get(bi).rank < items.get(bestItem).rank)) {
                 best = score; bestItem = bi; bestScale = needScale ? f : 1.0;
-                bestWhy = String.format(Locale.ROOT, "nível 2: %s membros=%d PT+outra=%b fps(classe %d%s, contentor %d)=%b duração=%.1f escala=%.5f", key[0] >= 0 ? "g" + key[0] + "/s" + key[1] : "sem grupo", members, anyPt && anyOther, cls, declared ? " declarada" : "", C, compat, dur, f);
+                bestWhy = String.format(Locale.ROOT, "nível 2: %s membros=%d(concordam %d) PT+outra=%b fps(classe %d%s, contentor %d)=%b duração=%.1f escala=%.5f", key[0] >= 0 ? "g" + key[0] + "/s" + key[1] : "sem grupo", members, agree, anyPt && anyOther, cls, declared ? " declarada" : "", C, compat, dur, f);
             }
         }
         if (bestItem >= 0) {

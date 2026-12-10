@@ -336,7 +336,17 @@ enum PreStart {
             let medEnd = ends.isEmpty ? 0 : ends[ends.count / 2]
             _ = medEnd
             let dur = durSc[qk]
-            let score = wMembers * Double(members) + (anyPt && anyOther ? wBoth : 0) + (compat ? wFps : 0) + dur - (needScale ? penScale : 0)
+            var agree = 0
+            for i in mem {
+                let ff = pick.scaleOf[i] > 0 ? pick.scaleOf[i] : f
+                let tl = Double(D) - ff * Double(items[i].lastMs)
+                let fits = D < SourceVersion.minRealMs || items[i].lastMs <= 0 || (tl >= -Double(SourceVersion.tolMs(D)) && tl <= Double(tailLooseMs))
+                let mc = pick.classOf[i] != 0 ? pick.classOf[i] : HeaderInfo.fpsClassOf(items[i].fps)
+                let fpsOk = C == 0 || mc == 0 || mc == C || abs(ff - 1.0) > 0.0015
+                if fits && fpsOk { agree += 1 }
+            }
+            let eff = Double(agree) + 0.5 * Double(members - agree)
+            let score = wMembers * eff + (anyPt && anyOther ? wBoth : 0) + (compat ? wFps : 0) + dur - (needScale ? penScale : 0)
             var bi = -1
             var bq = -1e9
             for i in mem {

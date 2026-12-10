@@ -363,6 +363,15 @@ final class SubtitleSync {
      * 08/12/2026 (tools/legendas-v4/SONDA.md). Tolerante ao nome por extenso ("hash", "moviehash") e à caixa; "f" NÃO conta (nunca foi medido como hash e, no
      * OpenSubtitles, a letra de texto livre/nome de ficheiro dá uma legenda sem prova de ser deste ficheiro).
      */
+    /** a marca de hash de QUALQUER addon: m="h" (OpenSubtitles do Stremio) ou os nomes que outros usam (matchedBy/matched_by = moviehash, hashMatch/moviehash_match = true) */
+    static boolean hashOf(org.json.JSONObject o) {
+        if (isHashMark(o.optString("m", ""))) return true;
+        String mb = o.optString("matchedBy", o.optString("matched_by", "")).trim().toLowerCase(Locale.ROOT);
+        if (mb.equals("moviehash") || mb.equals("hash")) return true;
+        for (String k : new String[]{"hashMatch", "hash_match", "moviehash_match", "moviehashMatch"}) if (o.optBoolean(k, false)) return true;
+        return false;
+    }
+
     static boolean isHashMark(String m) {
         if (m == null) return false;
         String v = m.trim().toLowerCase(Locale.ROOT);
@@ -389,9 +398,9 @@ final class SubtitleSync {
                 if (o == null) continue;
                 String lang = o.optString("lang", "").toLowerCase(Locale.ROOT), url = o.optString("url", "");
                 if (!url.startsWith("http")) continue;
-                if (o.has("m")) res.sawMatchField = true;
+                if (o.has("m") || o.has("matchedBy") || o.has("matched_by") || o.has("hashMatch") || o.has("hash_match") || o.has("moviehash_match") || o.has("moviehashMatch")) res.sawMatchField = true;
                 // o addon marca as que casam com o hash do ficheiro (medido no addon público a 08/12/2026: m="h"; m="i" = só o id do título)
-                boolean hash = isHashMark(o.optString("m", ""));
+                boolean hash = hashOf(o);
                 Found fo = new Found(url, hash, lang);
                 fo.fpsMilli = Math.max(0, o.optInt("fpsMilli"));
                 fo.rel = (o.optString("subtitleFileName", "") + " " + o.optString("movieReleaseName", "") + " " + o.optString("releaseGroup", "") + " " + o.optString("releaseFormat", "")).trim();

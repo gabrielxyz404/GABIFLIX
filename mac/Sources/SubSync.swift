@@ -100,6 +100,15 @@ enum SubtitleSync {
         return v == "h" || v == "hash" || v == "moviehash"
     }
 
+    /// A marca de hash de QUALQUER addon (igual a SubtitleSync.hashOf do Android): m="h", matchedBy/matched_by = moviehash, hashMatch/hash_match/moviehash_match = true
+    static func hashOf(_ o: [String: Any]) -> Bool {
+        if isHashMark(optString(o, "m")) { return true }
+        let mb = (optString(o, "matchedBy").isEmpty ? optString(o, "matched_by") : optString(o, "matchedBy")).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if mb == "moviehash" || mb == "hash" { return true }
+        for k in ["hashMatch", "hash_match", "moviehash_match", "moviehashMatch"] { if let b = o[k] as? Bool, b { return true } }
+        return false
+    }
+
     /// legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma)
     static func parseSearch(_ data: Data?) -> SearchResult { return parseSearch(data, videoName: nil) }
 
@@ -117,9 +126,9 @@ enum SubtitleSync {
             guard let o = item as? [String: Any] else { continue }
             let lang = optString(o, "lang").lowercased(), url = optString(o, "url")
             if !url.hasPrefix("http") { continue }
-            if o["m"] != nil { res.sawMatchField = true }
+            if o["m"] != nil || o["matchedBy"] != nil || o["matched_by"] != nil || o["hashMatch"] != nil || o["hash_match"] != nil || o["moviehash_match"] != nil || o["moviehashMatch"] != nil { res.sawMatchField = true }
             // o addon marca as que casam com o hash do ficheiro (medido no addon público a 08/12/2026: m="h"; m="i" = só o id do título)
-            let hash = isHashMark(optString(o, "m"))
+            let hash = hashOf(o)
             let fo = Found(url, hash, lang)
             if let n = o["fpsMilli"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { fo.fpsMilli = Swift.max(0, n.intValue) }
             let rel = optString(o, "subtitleFileName") + " " + optString(o, "movieReleaseName") + " " + optString(o, "releaseGroup") + " " + optString(o, "releaseFormat")
