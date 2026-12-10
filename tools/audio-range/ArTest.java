@@ -126,13 +126,14 @@ public class ArTest {
         boolean doAssert = false, lackOk = false;
         String label = null;
         int maxLag = 2048, search = 2048;
-        String wavOut = null;
+        String wavOut = null, keep = null;
         for (int i = 3; i < a.length; i++) {
             switch (a[i]) {
                 case "--ra": pol.readAhead = Integer.parseInt(a[++i]); break;
                 case "--factor": pol.aheadFactor = Double.parseDouble(a[++i]); break;
                 case "--codecs": pol.codecs = new HashSet<>(Arrays.asList(a[++i].split(","))); break;
                 case "--wav": wavOut = a[++i]; break;
+                case "--keep": keep = a[++i]; break;
                 case "--merge": pol.mergeGapBytes = Integer.parseInt(a[++i]); break;
                 case "--threads": pol.threads = Integer.parseInt(a[++i]); break;
                 case "--lang": pol.preferLang = a[++i]; break;
@@ -207,6 +208,10 @@ public class ArTest {
                     label, t0, dur, ok ? "OK" : silent ? "SILENT" : "FALHA", xc[0], xc[1], (int) xc[2], fb[1], fb[0], ref.length, n, dec.length, skip, r.codec, r.channels, (int) r.estKbps, r.lang,
                     r.viaCues, r.segments, r.packets, r.bytes, r.requests, sBytes, sReqs, r.indexBytes, r.indexRequests, r.audioPayloadBytes, r.wallMs, silent ? " silent=1" : "");
             if (!ok && !silent) fails++;
+            if (keep != null) {
+                java.nio.file.Files.copy(mini.toPath(), new File(keep + "-" + (int) t0 + ".mkv").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                System.out.printf(Locale.ROOT, "MINI t0=%d baseUs=%d baseUsF=%.3f endUs=%.3f pkts=%d%n", (int) t0, r.baseUs, r.baseUsF, r.endUs, r.packets);
+            }
             mini.delete();
         }
         if (srv != null) srv.stop(0);

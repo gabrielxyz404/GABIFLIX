@@ -47,6 +47,48 @@ jobs:
           grep -q "MATRIZ-FALHAS 0" res/matriz.txt
           grep -q "CLICK-FALHAS 0" res/click.txt
 
+  swift:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Ferramentas
+        run: brew install ffmpeg >/dev/null 2>&1; python3 -m pip install numpy --break-system-packages -q 2>&1 | tail -1 || true
+      - name: Compila o porte Swift e o módulo do Mac
+        run: |
+          mkdir -p sw && swiftc -O -o sw/arswift mac/Sources/AudioSync/AudioOnlyRange.swift tools/audio-range/swift/main.swift 2>&1 | tee sw/compile.txt
+      - name: Ficheiros e comparação com o Java
+        run: |
+          mkdir -p media sw/j sw/s
+          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiorange
+          mkdir -p classes && javac -d classes $SRC/*.java tools/audio-range/ArTest.java
+          bash tools/audio-range/mk-matrix.sh media/mx 60 640x360 > sw/mk.txt 2>&1 || true
+          FAIL=0
+          for f in multi.mkv c-aac.mkv c-ac3.mkv c-opus.mkv c-flac.mkv nocues.mkv live.mkv smallcl.mkv wm.webm mp4-end.mp4 mp4-fs.mp4 mp4-ac3.mp4 mp4-opus.mp4 mov-aac.mov; do
+            [ -f media/mx/$f ] || { echo "SEM $f"; continue; }
+            java -cp classes ArTest media/mx/$f 8,26 20 --keep sw/j/$f 2>&1 | grep "^MINI" | sed "s/^/J $f /" > sw/j/$f.txt || true
+            for t in 8 26; do sw/arswift media/mx/$f $t 20 sw/s/$f 2>&1 | sed "s/^/S $f /" >> sw/s/$f.txt || true; done
+            for t in 8 26; do
+              if cmp -s sw/j/$f-$t.mkv sw/s/$f-$t.mkv; then echo "IGUAL $f t=$t"; else echo "DIFERENTE $f t=$t"; FAIL=$((FAIL+1)); fi
+            done
+            cat sw/j/$f.txt sw/s/$f.txt
+          done | tee sw/comparacao.txt
+          echo "SWIFT-FALHAS $(grep -c '^DIFERENTE' sw/comparacao.txt)" | tee -a sw/comparacao.txt
+      - name: Publicar
+        if: always()
+        run: |
+          cd sw || exit 0
+          rm -rf j/*.mkv s/*.mkv arswift
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:audio-range-out-swift-${GITHUB_SHA::7}
+      - name: Falha se diferir
+        run: grep -q "SWIFT-FALHAS 0" sw/comparacao.txt
+
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 90
