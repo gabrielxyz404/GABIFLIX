@@ -532,7 +532,8 @@ final class AudioSyncAuto {
     private long lastDiag;
 
     /** a janela curta da 1.ª fala só vale nos primeiros 90 s do filme (logótipos) e com o motor livre */
-    private static final long FIRST_MAX_POS_MS = 90_000, FIRST_APPLY_Z = 12.0;
+    private static final long FIRST_MAX_POS_MS = 90_000;
+    private static final double FIRST_APPLY_Z = 12.0;
 
     /** v5 "1.ª fala certa": 1 janela de 18 s em 01:00-04:00 numa thread de fundo; nunca bloqueia o player nem a análise normal (se o motor está ocupado, desiste) */
     private void maybeFirstWindow(final Sub s, SubtitleSync.Cand cand, final String k, long now, boolean pl) {
