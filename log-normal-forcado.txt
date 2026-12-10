@@ -1,0 +1,66 @@
+         1796926212.960  5433  5433 E VLC     : [ece0a770/1539] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+         1796926212.962  5433  5473 I GabiFlixPlayer: hash=ae3b9ccf4f182589 tamanho=790319904 arquivo=film.mkv
+         1796926212.962  5433  5473 I GabiFlixPlayer: Hash calculado, mas a busca de legendas falhou
+         1796926212.962  5433  5473 I GabiFlixPlayer: candidatas para baixar: 1 (do site: 1)
+         1796926213.144  5433  5473 I GabiFlixPlayer: legendas PT válidas: 1 de 1; referências baixadas: 0
+         1796926213.164  5433  5473 I GabiFlixPlayer: alinhamento com 0 referência(s):
+         1796926213.164  5433  5473 I GabiFlixPlayer:   sem referência (nem outro idioma, nem PT do hash) e menos de 2 PT para comparar: ranking antigo
+         1796926213.164  5433  5473 I GabiFlixPlayer:   alinhadas: 0
+         1796926213.525  5433  5478 E VLC     : [ece0a770/1566] libvlc audio output: too low audio sample frequency (0)
+         1796926213.525  5433  5478 E VLC     : [f24c7e40/1566] libvlc decoder: failed to create audio output
+         1796926213.547  5433  5484 E VLC     : [ece0a770/156c] libvlc audio output: module not functional
+         1796926213.547  5433  5484 E VLC     : [f24c7e40/156c] libvlc decoder: failed to create audio output
+         1796926213.558  5433  5486 E VLC     : [f277b920/156e] libvlc window: request 1 not implemented
+         1796926213.775  5433  5486 E VLC     : [f277b920/156e] libvlc window: request 0 not implemented
+         1796926213.775  5433  5486 E VLC     : [f277b920/156e] libvlc window: request 0 not implemented
+         1796926213.789  5433  5486 E VLC     : [f277b920/156e] libvlc window: request 1 not implemented
+         1796926213.793  5433  5433 I GabiFlixPlayer: vistas do vídeo: TextureView(vídeo)
+         1796926213.794  5433  5433 I GabiFlixPlayer: AUDIOSYNC pronto (sem limite de dados; automático=true, começa 5 s depois de a legenda ficar ativa, reverifica a cada 600 s)
+         1796926214.200  5433  5486 E VLC     : [f277b920/156e] libvlc window: request 1 not implemented
+         1796926214.574  5433  5486 E VLC     : [f277b920/156e] libvlc window: request 3 not implemented
+         1796926214.887  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false
+         1796926215.142  5433  5433 I GabiFlixPlayer: legenda PT embutida: não há
+         1796926215.143  5433  5433 I GabiFlixPlayer: ranking das legendas:
+         1796926215.143  5433  5433 I GabiFlixPlayer:   referência de fim=0ms (sem referência), duração=720000ms
+         1796926215.143  5433  5433 I GabiFlixPlayer:   #0 fim=705471ms hash=false corrigida=false nota=0.0448
+         1796926215.143  5433  5433 I GabiFlixPlayer: escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 1 no menu
+         1796926215.143  5433  5433 I GabiFlixPlayer: atraso da legenda ativa (nenhuma): 0 ms
+         1796926215.887  5433  5433 I GabiFlixPlayer: AUDIOSYNC legenda ativa: d3:u|h:ae3b9ccf4f182589|http://10.0.2.2:8000/film.srt#raw
+         1796926216.709  5433  5433 I GabiFlixPlayer: atraso da legenda ativa (d3:u|h:ae3b9ccf4f182589|http://10.0.2.2:8000/film.srt#raw): 0 ms
+         1796926220.953  5433  5433 I GabiFlixPlayer: AUDIOSYNC antes da análise: saúde da reprodução: amostras=6 paradas=0 razão_mínima=0.79 carregando=0 quadros_perdidos=52
+         1796926220.953  5433  5433 I GabiFlixPlayer: AUDIOSYNC começando: posição 6 s, duração 720 s, atraso atual 0 ms, faixa de áudio 1
+         1796926223.479  5433  5504 E VLC     : [f25c7c00/1580] libvlc mux: cannot add this stream
+         1796926223.479  5433  5504 E VLC     : [f24d2640/1580] libvlc decoder: cannot create packetizer output (h264)
+         1796926223.805  5433  5497 E VLC     : [f24d2640/1579] libvlc decoder: buffer deadlock prevented
+         1796926223.904  5433  5506 E VLC     : [f25c7c00/1582] libvlc mux: cannot add this stream
+         1796926223.904  5433  5506 E VLC     : [f24d4da0/1582] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796926235.116  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926241.118  2185  2201 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796926241.118  2185  2201 E libc    : Access denied finding property "service.adb.tls.port"
+         1796926254.412  2464  2552 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgTRAxh1GhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BUREYmnx3qUv-cdY7_9h4ii0Rebza-Y5kIMI87JU4YFXqvIvmD37GpLBSYQO4pb0ux70zVj0MRNcNvvDgP2I3KGXG-e7VdEH0RHannncT0WH2_GF01qd_OA1orwzvhBcUbkyx2hS5lN7KDvu3JhG1AZ4BIHJQl3UrNCydATwE8yVxghR3bP13UCwXmdEdBK6JT-d-tOS-HP9gV-n7eNoOHzDU5rOikkQ28YEqsXXeRuQvMDBHZOerAUK9BB9YPfsK-pYTy9tmvklZgfrQhPbmIeSkO9SkrqN-eNtTtx4_dRznWmgfQia_P5I5HH4tOHLsuSX4TZNspT9Y_zMSIShSQjgzxhgfuhOxohOFbPjQ4L6KHRi8a_UFY9UOysdZjsqvjZyXPiZv9Diw5mDmDAvPRHgPXnAQl5Yoyj7d39kmfljJ6rBbzU_2QjImn4xWC1hGgg9L6iXUPcb9uz91ilAjPdko_yaoGxhs7Em0LdF6WqVXbbCBxN9Bg6VDFYqs5BMm_UIUz2XEyxiVC3Cma9fta5tlP61Zz0YG3Zv2N8OIPnnLs2YutfuHOvDZckqWEkYR0BiLqMavst4m8Mp_8gwAEQ_Z5R0kjKOntPzVMs9EJKReAv7cG21_XW3btStZcY6bP-pnCvX1TYY8mUN8gysNY7da3BvmaLDX71MWg8p5SZIa6Gf754UhOQHzigJhbpFb9e1qFlmQuKyPD31GM3GGjkX_DXjZfJtNwTpT7aVmvmxgty8qjAx7kJq4YWyyoiYj0wr45D6V6DmMc9XOvPx_WVgrKHIFaPOI7c9yz1XD6Joclx22YSlxb08j4p-I8ec7cqdCLiWAw8ORPatcxM2zEwawZgUCG5OSQojNef3Zbyd7QZTxL73zZc7wPTnY0FmmLaB324gLvFxFbT-_XvRCklpP33-tF6L1kSxJ5LKe0Qd43g5h-cq6F_gA6ldF9C24hs7-h6mx78mJM7HxAD7j0LzJH-wSvmuTp-6ogaPLp_DWWbARV6qXF8lsfdCWhbP8PVmz6ObEvDk-BCrLSKLZPgFg0aT7EvsgwttOIU626ocrVIPsYGCs4_i6uFcRBi0Y_6ZXWQJJg9PGo4mlbWvsMxHKT8TPOyHrbjG5TKX9BwZ0Mq8TdObkAHZEMOMirCQRnbdAf3EE6geFQXxDn8Kad8GfvrT4YK_bAS0ZD_JSOUjQ6mhU4GjgtuuU3mMmrptsZGMv513cb8znJKTbCGrW-GoylfUx0nHyZ8MzIODZx7BLYwpvBVqgSp5P3m_81VFWmLxrgolPxXF-H4nOSWuwY7cW3Gh9FRsD0qzWHkD5DJSDlC6oqfVr486LWBXF3L-ZkgtPA3-wvhGvovlcMI39RlZhdG1ej8cJn_rmgwvAGvlXkijaLK7EyK7BizJ46weesGQldcsE49aJ3ef23drQgUcL0t1hVOC3q6l8g8nthfiVZHa21OQ2HRk2zw_13c-KYJOPY4IsfY5p_4X9K2s_PcHfgCORKlbCJUU49TLuStueSkI2-1THM_90QxfI2-u2K49KLG8KHgte8XKautwjENrW_fGBTj5LpZDB-Zrr6F7MGq6fjIwgQNsk4rAUoL2s_U1rVWHh8h1XE7Ot8AUUIVAZaFFH0OY2rkNBGiGkyE4dSFu3DVGcYf12CaiWUnN26IHDmzyVSPaogwYWLgTZemw_nXmSgb2ocg5Emr-B4UyKEhahYO_J3MAzWCOxQNRbmKWmm-4hmrIwymSlR_QWVFjCUOTD5clZmCXKD94-tuEkeW13UAeYil4A9Jdu1L1HQ1Vklqgq49N9-xhoJPb6gQVPhn9Lvqjf5iBc_MCFPGPMZUjB-NaTl4FUo2X7LbzF2UNabg1kX-CQ-0rMwN1gwEpIlLw8TH36LUcYuIi1Ed09Sr70c-ryh8DLXQBRJ2MCaNm8PtiSIPQtJk40CkkM6vebZTHyNqxmTAexAkNmbFfa2k0CYM7jJhApWBOHO2HQwSNJTMvjHqId9L0YrAnf6LNDdnuFbIpji0RE50scQccNWDHCZjWq2077g0BHvcQqUufP4a_XJolVNcqL3ykbQ9xdMHxXu3Pp0WodpINzRlIj3RsxPg0Zy_jJDutsCRrXFpuCOea1F_1xyvK9qaphqZkNksbjCDv_EQih9fa-eyyzwqdwCbQLVZe1VL6UOrChDZhHTtpCQNmCAeU1F1JaVdctfaGYvtJQRGMpkN0ZQ13Dmkda2OPrct2lqnsrxhK3lsC4mHcV0Fa1DxwJpBI6J6FFG_oXOeL-VrVQfG7QEGlPBgR3oFmRjJcm8A3Q1IqSDNCKK56bVHUpkFWYuTfXEdXpDJ3-HSG9v4DUOHOmOch0ps7mqVpPkzJtgW-AxzTx0I8ejmVjnAfW6Ilpt93RONbLvkuw2xXeZ-RIWXNyc1zhbrC_a0qgLoZfHKypLn-bp9CNIIBwWGV40IeV7NMDKnh7fcq6hKWvakN9F9B6itDnqpXoMhQHv1k8ZR4cFak9xWj5pBUe6K1mkVUFDfbvXnHZb_h2HO6E4Fo_08_srPp3V6ejRIDWva0Amn23WoQmEsjDdPg6A5hKD0SYpqlWXKAffSDNoREmmWHa-nk3wjDlNuo2m6t4TmVNkmwNpJirofuqkBFBWMoy--Z8Nw8IyI_yzo-uYzYzZt-BCts-bBqmAeeCvFL8HEHVG1Wanlrbk7_rWzjgXWtCpfi6NH2BRX1zeVVeZv8BDjqpxOj_2v9xIIiCSMCw4c0eGYrF6-D-ZYWf6mFgy6jlCBfDmnaURIO-92wEC27igOgv5eJUhnmejMnnkcVkHvIx2GhXT2Wnk-yzmR_kAMxusaHw_ydfrjmn-zzK3IVJrHqoLL91FMNzFuVQCX4OxOOLz2uLXpX07J6wWbwlNY-OFRs-fOxGFr3wBi8pUNhPPI9NQKH7jlGXgWOLncgrLczI7lnmuKHXXXJmPGtTwcG6WYg5-Z8gPNlY3WXykIcGK54RMVv5aJRGbVkEtcCd2pp-PGb47NmFPR3AJOV3rdsR0rB-BZK53RkeZRhi3kIr96UubMAUSOWpZP7BlrVGOAVYW1K8UpXsZ0P_N12z206cH66hy0vZY5Jr_5hrMRDDu4de-ZqPxoWty2D4VkXMSHbVBcFhhybqHzjTxjIbtbzefBMlURKx20kYfiRSIytGOeERWV9y0JSc9UMepWCD8WVyagOl-tuRQx6ytmETJWhfc77UgM2DDcAr1IgK441nZnb_YSc6ArkkzNdADGrk-WAxOwsbuwSZvPz9d7yUSPAt7XD0VMrU2rX-g_NkINaNH41buPDV2NfRvxEy5Uvf8eh_6LZi3UUDtNsW-J3BycHze_r0pq8ANPfQoc0uDUVGPv9zup7MBBurCKWoPjFdGmkuYJ1DmG7XNfIHHVJCmnEr2h2fpzV-iarqSU1iochNIvhR6Wn3sAb5SygvDygdbW8A7WOccWo4LzmLmi2sEWfgv4gWe_ozRwOthy9gqTD0LvAuG6MfGG0gWKFVVgq2lSQCBepIIIYof5F2Cfh25YJokxDnfLHOlNZf_XxRzH0wlgQyJZTj1dpYzoj7UFRuujRd_gjNrZ6cPWApCIfNH6IiB0Pzp1-c9JG_GrX_i7A1y2Ze1bSRvLYV71RWg4NbmxhDL2DMYVmXs9P7GLm_b4qQLA3WjFSxq65YttmiO4Cnywah9EzKNhbx_Dfka2g092pVD2_JrdeOHFpg7nfU8GlGzJh98-Xni3IhB6B7QrFh9sqqppJ-P2EbhmKoACDb
+         1796926255.289  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926263.422  5433  5495 I GabiFlixPlayer: AUDIOSYNC captura 63 s +90 s: 90.08 s de PCM em 41.76 s (fim) leitura=100 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796926273.853  5433  5602 E VLC     : [f25cae00/15e2] libvlc mux: cannot add this stream
+         1796926273.853  5433  5602 E VLC     : [f24d3b40/15e2] libvlc decoder: cannot create packetizer output (h264)
+         1796926274.130  5433  5600 E VLC     : [f24d3b40/15e0] libvlc decoder: buffer deadlock prevented
+         1796926274.177  5433  5604 E VLC     : [f25cae00/15e4] libvlc mux: cannot add this stream
+         1796926274.177  5433  5604 E VLC     : [f24d8f40/15e4] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796926275.514  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926295.906  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926311.099  5433  5495 I GabiFlixPlayer: AUDIOSYNC captura 315 s +90 s: 90.08 s de PCM em 40.30 s (fim) leitura=101 MB | usou a faixa 2 (pedida 1) de [1:Track 1; 2:Track 2; ]
+         1796926316.436  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926321.069  5433  5702 E VLC     : [b0ac0400/1646] libvlc mux: cannot add this stream
+         1796926321.069  5433  5702 E VLC     : [f24e39e0/1646] libvlc decoder: cannot create packetizer output (h264)
+         1796926321.527  5433  5689 E VLC     : [f24e39e0/1639] libvlc decoder: buffer deadlock prevented
+         1796926321.570  5433  5704 E VLC     : [b0ac0400/1648] libvlc mux: cannot add this stream
+         1796926321.570  5433  5704 E VLC     : [f24daec0/1648] libvlc decoder: cannot continue streaming due to errors with codec a52 
+         1796926336.857  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926357.272  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=0 executando=true tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926367.862  5433  5495 I GabiFlixPlayer: AUDIOSYNC captura 567 s +90 s: 90.08 s de PCM em 51.52 s (fim) leitura=104 MB | usou a faixa -1 (pedida 1) de []
+         1796926374.524  5433  5433 I GabiFlixPlayer: AUDIOSYNC resultado: recusada z=4.2 janelas=3/3 (z baixo; pico ambíguo;) | vad=silero janelas=3 captura=151820 ms vad=15915 ms (cpu 4317) solve=1602 ms (cpu 366) cpu_thread=4760 ms total=153559 ms leitura_estimada=282 MB leitura_real=306 MB pss=168->221 MB java=4->22 MB
+         1796926374.524  5433  5433 I GabiFlixPlayer: AUDIOSYNC saúde da reprodução: amostras=150 paradas=0 razão_mínima=0.76 carregando=0 quadros_perdidos=1037
+         1796926374.525  5433  5433 I GabiFlixPlayer: AUDIOSYNC o áudio não tem certeza: legenda deixada como estava
+         1796926377.702  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=3 executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
+         1796926390.549  2185  2330 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+         1796926390.549  2185  2330 E libc    : Access denied finding property "service.adb.tls.port"
+         1796926398.137  5433  5433 I GabiFlixPlayer: AUDIOSYNC estado: st=3 executando=false tocando=true carregando=false faixa=3 baixadas=1 addedSubs=1 embeddedKnown=true faixas=[-1:Disable; 3:Track 1 - [gabiflix/cache/legendas/1](baixada); ] cand=true
