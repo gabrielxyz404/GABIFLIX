@@ -1,0 +1,44 @@
+OK   fps: duração do cabeçalho 4200 s lida em paralelo
+espera extra 0 ms
+OK   fps: espera extra no arranque 0 ms (<= 700)
+OK   fps: escala 25/23,976 aplicada antes de a legenda ser ligada
+OK   fps: a escala veio antes de a legenda ser ligada ao leitor (linha 12 < 28)
+         1796938826.503  3347  3347 I GabiFlixPlayer: AUDIOSYNC resultado: REJECT sem prova: apoio 3 < 4 regiões; cobertura 16% < 40%; | melhor g0 k=1.00000 d=-6360ms Z=27.6-0.6=27.0 apoio=3 cob=16% | 2.ª g0 k=0.95904 d=-132463ms Z=6.3-2.5=3.9 apoio=3 cob=16% | v5 estado=REJECT grupos=1 janelas=9 extra=6 regioes=9 bytes_est_mb=7 margem=23.1 melhor{g0 k=1.00000 d=-6360ms Z=27.6-0.6=27.0 apoio=3 cob=16%} segunda{g0 k=0.95904 d=-132463ms Z=6.3-2.5=3.9 apoio=3 cob=16%} | vad=silero janelas=9 captura=52809 ms vad=33234 ms (cpu 28) solve=0 ms (cpu 6366) cpu_thread=1855 ms total=53068 ms leitura_estimada=0 MB leitura_real=26 MB pss=110->119 MB java=11->27 MB
+OK   fps: o áudio não a confirmou (REJECT/NEED_MORE: marcada só como não confirmada)
+OK   fps: sem troca de legenda nem de fonte (a ativa é a esperada)
+OK   fps: a escala do pré-arranque ficou exatamente a mesma (escala 1.0427)
+OK   fps: o áudio não aplicou nenhuma correção (sem "aplicado:")
+fps: correções do áudio depois do arranque: 0
+         1796938841.018  4499  4546 I GabiFlixPlayer:   #0 pré-arranque: fim 4012739->4184121ms (25000 fps declarados, escala 1.0427, duração do ficheiro 4200046ms)
+         1796938872.586  4499  4499 I GabiFlixPlayer: AUDIOSYNC resultado: REJECT sem prova: apoio 3 < 4 regiões; cobertura 16% < 40%; | melhor g0 k=1.00000 d=-6360ms Z=27.6-0.6=27.0 apoio=3 cob=16% | 2.ª g0 k=0.95904 d=-132463ms Z=6.3-2.5=3.9 apoio=3 cob=16% | v5 estado=REJECT grupos=1 janelas=9 extra=6 regioes=9 bytes_est_mb=7 margem=23.1 melhor{g0 k=1.00000 d=-6360ms Z=27.6-0.6=27.0 apoio=3 cob=16%} segunda{g0 k=0.95904 d=-132463ms Z=6.3-2.5=3.9 apoio=3 cob=16%} | vad=silero janelas=9 captura=25824 ms vad=15611 ms (cpu 26) solve=0 ms (cpu 3296) cpu_thread=1673 ms total=25889 ms leitura_estimada=0 MB leitura_real=16 MB pss=115->116 MB java=11->26 MB
+OK   fps24: escala de 25 fps aplicada antes de a legenda ser ligada
+OK   fps24: o áudio não a confirmou (REJECT/NEED_MORE: marcada só como não confirmada)
+OK   fps24: sem troca de legenda nem de fonte (a ativa é a esperada)
+OK   fps24: a escala do pré-arranque ficou exatamente a mesma (escala 1.0427)
+OK   fps24: o áudio não aplicou nenhuma correção (sem "aplicado:")
+OK   fps24: sem recusa
+cap: pedidos de legendas ao servidor = 5
+OK   cap: 5 legendas distintas descarregadas (máximo 5)
+         1796938884.878  4981  5062 I GabiFlixPlayer: candidatas para baixar: 5 (do site: 1)
+OK   versao: o pré-arranque viu que a fonte é outra versão
+OK   versao: 1 troca
+OK   versao: a fonte nova foi provada pelo cabeçalho (1860 s)
+OK   versao: a troca veio antes de qualquer veredito do áudio
+         1796938895.292  5195  5195 I GabiFlixPlayer: pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+         1796938895.848  5195  5280 I GFCrash : 21:41:35.292 pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+OK   versao: continua no player
+         1796938958.528  5400  5400 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2006 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796938964.878  5400  5400 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: sem evidência de salto (janelas discordam;) | janelas=2 análise=6351 ms | KEEP (sem evidência de salto (janelas discordam;)) ncc=0.35 z=7.8 análise=476 ms | origem=meio
+meio: verificações a meio: 1
+OK   meio: UMA verificação a meio
+OK   meio: 1-2 janelas
+         1796939015.290  5640  5640 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2006 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796939021.973  5640  5640 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: desvio pequeno | janelas=2 análise=6683 ms | KEEP (desvio pequeno) ncc=0.83 z=8.1 análise=425 ms | origem=meio
+certa: verificações a meio: 1
+OK   certa: UMA verificação a meio
+OK   certa: 1-2 janelas
+FALHA meio: salto não visto (ou fora de ~4 s)
+meio: não aplicado por falta de prova forte (prudência)
+OK   certa: a legenda certa não foi mexida
+OK   certa: nenhuma correção
+FALHAS=1
