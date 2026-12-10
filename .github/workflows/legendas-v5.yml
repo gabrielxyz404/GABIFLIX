@@ -35,7 +35,7 @@ jobs:
       - name: Arbitragem com as janelas reais do Rocky IV (build 191)
         run: |
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ArbiterRocky tools/legendas-v5/fixtures/rocky4-tempos.json | tee consenso-arbitro-rocky.txt
-      - name: V3Bench (6 sementes) depois (este branch) e antes (origin/main): estragou não pode subir
+      - name: "V3Bench (6 sementes) depois (este branch) e antes (origin/main), estragou não pode subir"
         run: |
           D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
           mkdir -p /tmp/cls /tmp/clsb
