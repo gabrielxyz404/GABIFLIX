@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * - Legendas de addons de tradução por IA (ex.: Auto-Subs) ficam em SearchResult.ai, nunca entram no lote humano: só como último recurso (aiAllowed).
  * - Cada legenda leva o NOME do addon de origem (Found.origin), nunca o endereço.
  * - O PRO pode ter autoAdjustment ligado (o servidor dele pode já ter mexido nos tempos): o motor mede o tempo real de qualquer legenda.
- * - Com a flag desligada e sem addons da conta, ou com um endereço de teste (gfSubsBase), nada muda: é só SubtitleSync.search().
+ * - Com a flag desligada e sem addons da conta, ou sem addons da conta e com um endereço de teste (gfSubsBase), nada muda: é só SubtitleSync.search().
  */
 final class SubtitleAddons {
     private SubtitleAddons() {}
@@ -148,9 +148,11 @@ final class SubtitleAddons {
 
     /** o ponto de entrada: igual a SubtitleSync.search(), mas com os addons ativos (OpenSubtitles v3 + os incluídos se a flag está ligada) e SEMPRE os da conta, quando a base é a de produção */
     static SubtitleSync.SearchResult search(String base, String type, String id, String extras, String videoName, List<Addon> account) {
-        if (!SubtitleSync.SUBS_BASE.equals(base)) return SubtitleSync.search(base, type, id, extras, videoName);
-        if (!enabled() && (account == null || account.isEmpty())) return SubtitleSync.search(base, type, id, extras, videoName);
-        ArrayList<Addon> all = new ArrayList<>(active());
+        if (account == null || account.isEmpty()) {
+            if (!SubtitleSync.SUBS_BASE.equals(base) || !enabled()) return SubtitleSync.search(base, type, id, extras, videoName);
+        }
+        // com o endereço de teste (gfSubsBase) o principal é esse addon falso e os extras embutidos nunca entram (só os da conta, para as provas)
+        ArrayList<Addon> all = new ArrayList<>(SubtitleSync.SUBS_BASE.equals(base) ? active() : Arrays.asList(new Addon("OpenSubtitles", base, false, false)));
         if (account != null) all.addAll(account);
         return searchAll(all, type, id, extras, videoName, EXTRA_TIMEOUT_MS, NET);
     }
@@ -185,7 +187,10 @@ final class SubtitleAddons {
             notes.add(addons.get(i).name + "=" + r.pt.size() + " PT/" + r.total + (r.pt.isEmpty() && !r.ai.isEmpty() ? " (IA " + r.ai.size() + ")" : "") + " (" + (state.equals("ok") ? doneAt[i] + " ms" : state) + ")");
         }
         SubtitleSync.SearchResult m = merge(rs, addons, videoName);
-        m.note = "addons de legendas: " + String.join(", ", notes) + " -> " + m.pt.size() + " PT" + (m.ai.isEmpty() ? "" : ", " + m.ai.size() + " IA (último recurso)");
+        // último recurso: sem NENHUMA PT humana, as traduzidas por IA (ex.: Auto-Subs) passam a ser as candidatas; havendo humanas, a IA fica de fora
+        boolean usouIa = m.pt.isEmpty() && !m.ai.isEmpty();
+        if (usouIa) m.pt.addAll(m.ai);
+        m.note = "addons de legendas: " + String.join(", ", notes) + " -> " + m.pt.size() + " PT" + (m.ai.isEmpty() ? "" : ", " + m.ai.size() + " IA (último recurso" + (usouIa ? ", usada" : ", não usada") + ")");
         return m;
     }
 

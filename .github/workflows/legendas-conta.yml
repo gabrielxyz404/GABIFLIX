@@ -1,0 +1,79 @@
+name: Legendas da conta (provas, sem publicar)
+
+# Addons de legendas da CONTA do utilizador (gfSubBases): provas JVM + emulador com servidores falsos (nada de serviços reais nem chaves verdadeiras).
+on:
+  push:
+    branches: ['fontes-produto-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes unitários do app (inclui SubtitleAddonsTest)
+        run: gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tail -40
+
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK de teste (x86)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
+        run: |
+          gradle -p android assembleRelease --no-daemon -q
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/teste.apk
+      - name: Filmes, legendas e servidores falsos
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
+          python3 tools/legenda-pre/mk-media.py /tmp/media
+          python3 tools/legendas-v5/emu/mk-subs-v5.py /tmp/media
+          nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
+          nohup python3 tools/legendas-v5/emu/fake-addon-v5.py 8014 http://10.0.2.2:8000 certa >/tmp/addon8014.out 2>&1 &
+          nohup python3 tools/legendas-conta/fake-addon-conta.py 8021 http://10.0.2.2:8000 principal-vazio >/tmp/addon8021.out 2>&1 &
+          nohup python3 tools/legendas-conta/fake-addon-conta.py 8022 http://10.0.2.2:8000 conta-ok SEGREDOCHAVE0123456789 >/tmp/addon8022.out 2>&1 &
+          nohup python3 tools/legendas-conta/fake-addon-conta.py 8023 http://10.0.2.2:8000 conta-lenta SEGREDOCHAVE0123456789 >/tmp/addon8023.out 2>&1 &
+          nohup python3 tools/legendas-conta/fake-addon-conta.py 8024 http://10.0.2.2:8000 conta-erro SEGREDOCHAVE0123456789 >/tmp/addon8024.out 2>&1 &
+          sleep 3; curl -s http://127.0.0.1:8021/subtitles/movie/tt9999999.json | head -c 300; echo
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV (2 GB)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: timeout 2400 bash tools/legendas-conta/run-conta.sh /tmp/teste.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador-conta
+          path: shots

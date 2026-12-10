@@ -143,7 +143,7 @@ public class SubtitleAddonsTest {
         SubtitleAddons.testOverride = Boolean.TRUE;
         try {
             SubtitleSync.SearchResult r = SubtitleAddons.search("http://127.0.0.1:9", "movie", "tt0000001", "", null, null);
-            assertEquals("", r.note);
+            assertEquals("", r.note);   // sem addons da conta: só o endereço de teste
         } finally { SubtitleAddons.testOverride = null; }
     }
 

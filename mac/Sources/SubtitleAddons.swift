@@ -144,7 +144,10 @@ enum SubtitleAddons {
             notes.append("\(a.name)=\(r.pt.count) PT/\(r.total)" + (r.pt.isEmpty && !r.ai.isEmpty ? " (IA \(r.ai.count))" : "") + " (\(state == "ok" ? "\(ms) ms" : state))")
         }
         let m = merge(rs, addons, videoName: videoName)
-        m.note = "addons de legendas: " + notes.joined(separator: ", ") + " -> \(m.pt.count) PT" + (m.ai.isEmpty ? "" : ", \(m.ai.count) IA (último recurso)")
+        // último recurso: sem NENHUMA PT humana, as traduzidas por IA (ex.: Auto-Subs) passam a ser as candidatas
+        let usouIa = m.pt.isEmpty && !m.ai.isEmpty
+        if usouIa { m.pt.append(contentsOf: m.ai) }
+        m.note = "addons de legendas: " + notes.joined(separator: ", ") + " -> \(m.pt.count) PT" + (m.ai.isEmpty ? "" : ", \(m.ai.count) IA (último recurso" + (usouIa ? ", usada" : ", não usada") + ")")
         return m
     }
 

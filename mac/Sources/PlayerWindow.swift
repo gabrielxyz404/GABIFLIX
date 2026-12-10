@@ -3535,16 +3535,17 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let data = primary ? get(api) : HttpGet.data(api, timeout: 4, attempts: 1)
             return SubtitleSync.parseSearch(data, videoName: videoName)
         }
-        // vários addons de legendas: os da conta sempre, os incluídos extra só com a flag; só com o endereço de produção (o de teste fala só com o addon falso)
-        if base == SubtitleAddons.osV3.base {
-            // FP_TEST_SUBBASES ("nome|endereço,nome|endereço"): só nos testes (addons da conta falsos locais)
-            var acc = account
-            if let t = ProcessInfo.processInfo.environment["FP_TEST_SUBBASES"] {
-                for part in t.split(separator: ",") { let kv = part.split(separator: "|", maxSplits: 1).map(String.init); if kv.count == 2 { acc.append((kv[0], kv[1])) } }
-            }
-            let accA = SubtitleAddons.accountAddons(acc)
-            if !SubtitleAddons.isEnabled && accA.isEmpty { return one(base, true) }
-            return SubtitleAddons.searchAll(SubtitleAddons.active + accA, videoName: videoName) { a, primary in one(a.base, primary) }
+        // vários addons de legendas: os da conta sempre, os incluídos extra só com a flag e só com o endereço de produção (um endereço de teste é o principal falso; só entram os da conta)
+        // FP_TEST_SUBBASES ("nome|endereço,nome|endereço"): só nos testes (addons da conta falsos locais)
+        var acc = account
+        if let t = ProcessInfo.processInfo.environment["FP_TEST_SUBBASES"] {
+            for part in t.split(separator: ",") { let kv = part.split(separator: "|", maxSplits: 1).map(String.init); if kv.count == 2 { acc.append((kv[0], kv[1])) } }
+        }
+        let accA = SubtitleAddons.accountAddons(acc)
+        let prod = base == SubtitleAddons.osV3.base
+        if !accA.isEmpty || (prod && SubtitleAddons.isEnabled) {
+            let first: [SubtitleAddons.Addon] = prod ? SubtitleAddons.active : [SubtitleAddons.Addon(name: "OpenSubtitles", base: base, account: false, ai: false)]
+            return SubtitleAddons.searchAll(first + accA, videoName: videoName) { a, primary in one(a.base, primary) }
         }
         return one(base, true)
     }
