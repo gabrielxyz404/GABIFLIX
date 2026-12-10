@@ -1,0 +1,11 @@
+name: Rocky subs (diag, sem publicar)
+on:
+  push:
+    branches: ['rocky-subs-run-**']
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/rocky-subs/tempos.py tt0089927 tt14462810
+      - run: echo "TEMPOS $(gzip -c tempos.json | base64 -w0)"
