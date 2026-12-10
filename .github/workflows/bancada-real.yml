@@ -1,0 +1,180 @@
+name: Bancada real de legendas (provas, sem publicar)
+
+# Só corre à mão (workflow_dispatch) e nos branches bancada-real-run-**. Nunca publica. Sem chaves: archive.org (ficheiros públicos), Cinemeta e o addon público de legendas do Stremio.
+# Marcas na mensagem do último commit (nos pushes): [catalogo] refaz o catálogo; [n=K] só os K primeiros filmes; [so-oraculo] reservado.
+on:
+  workflow_dispatch:
+    inputs:
+      catalogo:
+        description: 'refazer o catálogo (archive.org + addon público)'
+        type: boolean
+        default: false
+      n:
+        description: 'nº de filmes (0 = todos os do catálogo)'
+        default: '0'
+      max_catalogo:
+        description: 'nº máximo de filmes ao refazer o catálogo'
+        default: '90'
+  push:
+    branches: ['bancada-real-run-**']
+
+permissions:
+  contents: read
+
+jobs:
+  plano:
+    runs-on: ubuntu-latest
+    outputs:
+      novo: ${{ steps.p.outputs.novo }}
+      n: ${{ steps.p.outputs.n }}
+      maxcat: ${{ steps.p.outputs.maxcat }}
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          IN_CAT: ${{ inputs.catalogo }}
+          IN_N: ${{ inputs.n }}
+          IN_MAX: ${{ inputs.max_catalogo }}
+        run: |
+          novo=false
+          [ "$IN_CAT" = "true" ] && novo=true
+          echo "$MSG" | grep -q '\[catalogo\]' && novo=true
+          [ -f tools/bancada-real/catalogo.json ] || novo=true
+          n=${IN_N:-0}
+          m=$(echo "$MSG" | grep -o '\[n=[0-9]*\]' | head -1 | tr -dc 0-9)
+          [ -n "$m" ] && n=$m
+          maxcat=${IN_MAX:-90}
+          [ "$n" -gt 0 ] && [ "$novo" = true ] && maxcat=$n
+          if [ "$n" -gt 0 ]; then s=$(( n < 16 ? n : 16 )); else s=16; fi
+          shards=$(python3 -c "print([i for i in range($s)])")
+          echo "novo=$novo" >> $GITHUB_OUTPUT; echo "n=$n" >> $GITHUB_OUTPUT; echo "maxcat=$maxcat" >> $GITHUB_OUTPUT; echo "shards=$shards" >> $GITHUB_OUTPUT
+          echo "novo=$novo n=$n maxcat=$maxcat shards=$shards"
+
+  catalogo:
+    needs: plano
+    if: needs.plano.outputs.novo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Construir o catálogo
+        run: python3 tools/bancada-real/catalogo.py catalogo.json --max ${{ needs.plano.outputs.maxcat }} --paralelo 6
+      - name: Catálogo em base64 (para o copiar do registo)
+        run: |
+          python3 - <<'PY'
+          import base64, gzip
+          b = base64.b64encode(gzip.compress(open('catalogo.json','rb').read())).decode()
+          print("=====CATALOGO-INICIO %d" % len(b))
+          for i in range(0, len(b), 400): print("CT " + b[i:i+400])
+          print("=====CATALOGO-FIM")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogo
+          path: catalogo.json
+
+  filmes:
+    needs: [plano, catalogo]
+    if: always() && needs.plano.result == 'success' && (needs.catalogo.result == 'success' || needs.catalogo.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plano.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        if: needs.plano.outputs.novo == 'true'
+        with:
+          name: catalogo
+          path: catalogo-novo
+      - name: Escolher o catálogo
+        run: |
+          if [ -f catalogo-novo/catalogo.json ]; then cp catalogo-novo/catalogo.json catalogo-uso.json; else cp tools/bancada-real/catalogo.json catalogo-uso.json; fi
+          python3 - <<'PY'
+          import json
+          c = json.load(open('catalogo-uso.json'))
+          n = int("${{ needs.plano.outputs.n }}")
+          fs = c['filmes'][:n] if n > 0 else c['filmes']
+          mine = [f['id'] for i, f in enumerate(fs) if i % ${{ strategy.job-total }} == ${{ matrix.shard }}]
+          open('meus.txt', 'w').write("\n".join(mine) + "\n")
+          print("filmes deste grupo:", len(mine), "de", len(fs))
+          PY
+      # a cache do áudio (flac sem perdas) e dos resultados intermédios (legendas, VAD a 10 e 20 ms + energia): guarda-se por grupo; as chaves novas só quando o catálogo muda
+      - name: Cache do áudio
+        uses: actions/cache@v4
+        with:
+          path: cache-filmes
+          key: bancada-audio-v1-${{ matrix.shard }}-${{ hashFiles('catalogo-uso.json') }}
+          restore-keys: |
+            bancada-audio-v1-${{ matrix.shard }}-
+      - name: Compilar o motor e a bancada
+        run: tools/bancada-real/build.sh /tmp/bancada-cls 2>&1 | grep -v '^Note'
+      - name: Prova local (sintética) do oráculo e do caminho do motor
+        run: java -Xmx2g -Dfile.encoding=UTF-8 -cp /tmp/bancada-cls io.github.gabrielxyz404.gabiflix.SynthTest 1 | grep -E '^ORACULO' | cut -c1-200
+      - name: Correr os filmes
+        run: |
+          mkdir -p cache-filmes res
+          while read id; do
+            [ -z "$id" ] && continue
+            timeout 3600 python3 tools/bancada-real/filme.py catalogo-uso.json "$id" cache-filmes res < /dev/null || echo "FALHOU $id"
+            rm -f cache-filmes/$id/pcm.raw
+          done < meus.txt
+          ls res | head -50; du -sh cache-filmes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.shard }}
+          path: res
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vad-${{ matrix.shard }}
+          path: |
+            cache-filmes/*/vad20.bin
+            cache-filmes/*/meta.tsv
+          retention-days: 30
+
+  relatorio:
+    needs: [filmes]
+    if: always() && needs.filmes.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: res-*
+          merge-multiple: true
+          path: res
+      - name: Relatório
+        run: |
+          ls res | wc -l
+          python3 tools/bancada-real/relatorio.py res relatorio.md | tee relatorio.log | grep -v '^RP ' | head -80
+          grep -E '^(=====RELATORIO|RP )' relatorio.log > relatorio-b64.log || true
+          cat relatorio-b64.log
+          cat relatorio.md >> $GITHUB_STEP_SUMMARY
+      - name: v4 x v5 lado a lado (só o desenvolvimento; o teste só com a marca [teste] na mensagem do commit)
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if echo "$MSG" | grep -q '\[teste\]'; then export TESTE=1; fi
+          python3 tools/bancada-real/compara.py res compara.md | head -150
+          cat compara.md >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio
+          path: |
+            relatorio.md
+            compara.md
+            res
