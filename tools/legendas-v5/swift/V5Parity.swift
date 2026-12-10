@@ -17,7 +17,7 @@ private func v5Ref(_ truth: [AudioCue], _ k: Double, _ off: Double, _ drop: Doub
 
 private func v5Cand(_ c: AudioArbiter.Cand?) -> String {
     guard let c = c else { return "-" }
-    return v5f("g%d/%.5f/%+.0f/%.1f/%d/%.2f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage)
+    return v5f("g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage)
 }
 
 private func v5Kind(_ d: AudioDecision) -> String { return d.kind == .fix ? "fix" : d.kind == .ok ? "ok" : "recusa" }

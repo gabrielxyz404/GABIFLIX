@@ -83,6 +83,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compilar o testador (só o motor) e verificar a paridade do consenso Java x Swift
         run: |
+          set -o pipefail
           tools/mac-audio/build-test.sh /tmp/audiotest 2>&1 | tail -30
           /tmp/audiotest consensus tools/legendas-v5/fixtures/rocky4-tempos.json tools/legendas-v5/expected-consensus.txt | tee consenso-swift.txt
           /tmp/audiotest v5 tools/legendas-v5/expected-v5.txt | tee v5-swift.txt
