@@ -37,6 +37,8 @@ jobs:
         continue-on-error: true
         run: |
           cp tools/legendas-traducao/wasm-bench.mjs pkg/package/
+          # o worker do pacote usa require() mas o package.json é "type":"module" (wasm-3 caiu aí): a pasta worker/ passa a CommonJS
+          echo '{"type":"commonjs"}' > pkg/package/worker/package.json
           python3 - <<'PY'
           import re
           t=open("tools/legendas-traducao/fixtures/alice-pd.en.srt",encoding="utf-8").read().replace("\r","")
