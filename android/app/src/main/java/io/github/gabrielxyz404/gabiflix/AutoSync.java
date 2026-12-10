@@ -61,7 +61,11 @@ final class AutoSync {
         private final Source<List<long[]>> refs;
         private final Source<List<SubtitleSync.Cand>> others;
 
-        RefEngine(Source<List<long[]>> refs, Source<List<SubtitleSync.Cand>> others) { this.refs = refs; this.others = others; }
+        private final Source<Integer> consRefs;   // quantas referências só para o consenso (sem hash) há: o áudio decide com elas, não é "sem referência"
+
+        RefEngine(Source<List<long[]>> refs, Source<List<SubtitleSync.Cand>> others) { this(refs, others, () -> 0); }
+
+        RefEngine(Source<List<long[]>> refs, Source<List<SubtitleSync.Cand>> others, Source<Integer> consRefs) { this.refs = refs; this.others = others; this.consRefs = consRefs; }
 
         @Override
         public Result sync(SubtitleSync.Cand active, long videoTimeMs, int currentDelayMs) {
@@ -80,6 +84,12 @@ final class AutoSync {
             }
             if (use.isEmpty()) {
                 if (active.refSelf) return Result.ok("é a própria referência");
+                // "sem legenda de referência" só quando não há MESMO nenhuma outra legenda (nem PT, nem de outro idioma); com outras legendas o consenso e o áudio decidem, só falta a confirmação de tempo do hash
+                int nOther = 0;
+                for (SubtitleSync.Cand o : others.get()) if (o != active && o.text != null) nOther++;
+                int nc = 0;
+                try { Integer v = consRefs.get(); nc = v == null ? 0 : v; } catch (Throwable ignored) {}
+                if (nOther > 0 || nc > 0) return Result.failed("sem legenda com o hash do ficheiro (" + nOther + " outras PT, " + nc + " de outro idioma para o consenso): só o áudio decide");
                 return Result.failed("sem legenda de referência: só o áudio decide");
             }
             SubtitleAlign.Fit best = null;
