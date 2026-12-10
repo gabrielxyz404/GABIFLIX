@@ -1,0 +1,643 @@
+package io.github.gabrielxyz404.gabiflix;
+
+import io.github.gabrielxyz404.gabiflix.audiosync.*;
+
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.*;
+
+/**
+ * Bancada REAL de legendas (um filme): áudio real + legendas PT/eng reais; verdade pelo {@link Oracle}; o motor corre pelo CAMINHO DO PRODUTO na JVM
+ * (SubtitleSync.parse/alignAll/rank + SubtitlePre -> AudioSyncSession.analyzeNear -> NearFlow.finish -> verificação a meio = Recheck, como AudioSyncAuto.startMid).
+ * Nada de texto de legendas nas saídas: só tempos e números.
+ *
+ * Uso: Bancada DIR_DO_FILME RESULT.json TEMPOS.json   (DIR: meta.tsv, subs.tsv, addon.json[, addon_plain.json], pcm.raw[, vad.u8], silero_v5_16k.bin em SILERO_WEIGHTS)
+ */
+public final class Bancada {
+    static final long WIN_MS = 90_000, NEAR_GAP_MS = 300_000, POS_MS = 10_000;
+    static final int MIN_SPEECH_CUES = 40;
+    static final long MIN_DURATION_MS = 8 * 60_000L;
+    static final double RIGHT_MS = 350, RIGHT_FRAC = 0.90, CATASTROPHIC_MS = 1000;
+
+    // ------------------------------------------------------------------------------------------------ contexto
+    interface WinSource { Window get(long startMs, long lenMs); }
+
+    static final class SubIn {
+        int idx; String kind = "pt", lang = "", m = "", url = "", rel = "", file = "";
+        int fps;
+        String raw;               // texto decodificado (UTF-8)
+        Cue[] cues = new Cue[0];
+        Oracle.Out or;
+        boolean inPool;
+        int poolPos = -1;
+    }
+
+    static final class Ctx {
+        String id = "", imdb = "", fname = "";
+        long durMs, size;
+        int fpsMilli;
+        String hash = "";
+        float[] vad100;
+        WinSource win;
+        List<SubIn> subs = new ArrayList<>();
+        byte[] addon, addonPlain;
+        Map<String, byte[]> files = new HashMap<>();   // url -> bytes
+        long vadMsTotal;
+        int refsUsed;
+    }
+
+    // ------------------------------------------------------------------------------------------------ JSON mínimo
+    static final class J {
+        final StringBuilder b = new StringBuilder();
+        boolean first = true;
+        J obj() { b.append('{'); first = true; return this; }
+        J end() { b.append('}'); first = false; return this; }
+        J arr() { b.append('['); first = true; return this; }
+        J endArr() { b.append(']'); first = false; return this; }
+        private void sep() { if (!first) b.append(','); first = false; }
+        J k(String k) { sep(); b.append('"').append(esc(k)).append("\":"); first = true; return this; }
+        J s(String k, String v) { k(k); b.append('"').append(esc(v)).append('"'); first = false; return this; }
+        J n(String k, double v) { k(k); b.append(Double.isNaN(v) || Double.isInfinite(v) ? "null" : fmt(v)); first = false; return this; }
+        J i(String k, long v) { k(k); b.append(v); first = false; return this; }
+        J z(String k, boolean v) { k(k); b.append(v); first = false; return this; }
+        J raw(String k, String v) { k(k); b.append(v); first = false; return this; }
+        J item(String v) { sep(); b.append(v); first = false; return this; }
+        static String fmt(double v) { return v == Math.rint(v) && Math.abs(v) < 1e12 ? Long.toString((long) v) : String.format(Locale.ROOT, "%.4f", v); }
+        static String esc(String s) { return s.replace("\\", "\\\\").replace("\"", "'").replace("\n", " ").replace("\r", " ").replace("\t", " "); }
+        @Override public String toString() { return b.toString(); }
+    }
+
+    // ------------------------------------------------------------------------------------------------ main (CI)
+    public static void main(String[] a) throws Exception {
+        Path dir = Paths.get(a[0]);
+        Ctx ctx = new Ctx();
+        for (String ln : Files.readAllLines(dir.resolve("meta.tsv"), StandardCharsets.UTF_8)) {
+            String[] p = ln.split("\t", 2);
+            if (p.length < 2) continue;
+            switch (p[0]) {
+                case "id": ctx.id = p[1]; break;
+                case "imdb": ctx.imdb = p[1]; break;
+                case "fname": ctx.fname = p[1]; break;
+                case "dur_ms": ctx.durMs = Long.parseLong(p[1].trim()); break;
+                case "size": ctx.size = Long.parseLong(p[1].trim()); break;
+                case "fps_milli": ctx.fpsMilli = Integer.parseInt(p[1].trim()); break;
+                case "hash": ctx.hash = p[1]; break;
+                default: break;
+            }
+        }
+        for (String ln : Files.readAllLines(dir.resolve("subs.tsv"), StandardCharsets.UTF_8)) {
+            String[] p = ln.split("\t", -1);
+            if (p.length < 7) continue;
+            SubIn s = new SubIn();
+            s.idx = Integer.parseInt(p[0]); s.kind = p[1]; s.lang = p[2]; s.m = p[3]; s.fps = Integer.parseInt(p[4].isEmpty() ? "0" : p[4]); s.url = p[5]; s.file = p[6];
+            s.rel = p.length > 7 ? p[7] : "";
+            Path f = dir.resolve(s.file);
+            if (Files.exists(f)) ctx.files.put(s.url, Files.readAllBytes(f));
+            ctx.subs.add(s);
+        }
+        ctx.addon = Files.exists(dir.resolve("addon.json")) ? Files.readAllBytes(dir.resolve("addon.json")) : null;
+        ctx.addonPlain = Files.exists(dir.resolve("addon_plain.json")) ? Files.readAllBytes(dir.resolve("addon_plain.json")) : null;
+        // áudio
+        final short[] pcm = readPcm(dir.resolve("pcm.raw"));
+        String wp = System.getenv("SILERO_WEIGHTS");
+        byte[] weights = Files.readAllBytes(Paths.get(wp != null && !wp.isEmpty() ? wp : "android/app/src/main/assets/silero_v5_16k.bin"));
+        int thr = Integer.parseInt(System.getenv().getOrDefault("VAD_THREADS", "4"));
+        final JavaSileroVad vad = new JavaSileroVad(weights, thr, null);
+        Path vf = dir.resolve("vad.u8");
+        long t0 = System.nanoTime();
+        if (Files.exists(vf)) {
+            byte[] u = Files.readAllBytes(vf);
+            ctx.vad100 = new float[u.length];
+            for (int i = 0; i < u.length; i++) ctx.vad100[i] = (u[i] & 0xff) / 255f;
+        } else {
+            ctx.vad100 = vad.speechProb(pcm, pcm.length, 16000);
+            byte[] u = new byte[ctx.vad100.length];
+            for (int i = 0; i < u.length; i++) u[i] = (byte) Math.round(Math.min(1f, Math.max(0f, ctx.vad100[i])) * 255f);
+            Files.write(vf, u);
+        }
+        Path v20 = dir.resolve("vad20.bin");
+        if (!Files.exists(v20)) writeVad20(v20, pcm, ctx.vad100);
+        System.out.printf(Locale.ROOT, "BANCADA %s: VAD do filme inteiro em %d s (%d min de áudio)%n", ctx.id, (System.nanoTime() - t0) / 1_000_000_000L, pcm.length / 16000 / 60);
+        ctx.win = (st, ln) -> {
+            long a0 = st * 16, n = ln * 16;
+            if (a0 >= pcm.length) return null;
+            int len = (int) Math.min(n, pcm.length - a0);
+            if (len < 16000L * (ln / 1000) / 3) return null;      // como o app: janela curta demais
+            short[] sl = Arrays.copyOfRange(pcm, (int) a0, (int) a0 + len);
+            long v0 = System.nanoTime();
+            float[] p = vad.speechProb(sl, sl.length, 16000);
+            ctx.vadMsTotal += (System.nanoTime() - v0) / 1_000_000;
+            return new Window(st, p);
+        };
+        String res = run(ctx, a.length > 2 ? a[2] : null);
+        Files.write(Paths.get(a[1]), res.getBytes(StandardCharsets.UTF_8));
+        vad.close();
+    }
+
+    /** ficheiro compacto para re-testar o motor offline: cabeçalho "FPV1" + n (int LE) + por quadro de 20 ms: prob. de fala (0..255) e energia RMS (0..255 = -80..0 dBFS) */
+    static void writeVad20(Path f, short[] pcm, float[] v100) throws Exception {
+        int n = pcm.length / 320;
+        ByteBuffer bb = ByteBuffer.allocate(8 + 2 * n).order(ByteOrder.LITTLE_ENDIAN);
+        bb.put((byte) 'F').put((byte) 'P').put((byte) 'V').put((byte) '1').putInt(n);
+        for (int i = 0; i < n; i++) {
+            double p = 0; int c = 0;
+            for (int k = 0; k < 2; k++) { int j = i * 2 + k; if (j < v100.length) { p += v100[j]; c++; } }
+            bb.put((byte) Math.round(Math.min(1.0, Math.max(0.0, c == 0 ? 0 : p / c)) * 255));
+            double ss = 0;
+            for (int k = 0; k < 320; k++) { double s = pcm[i * 320 + k] / 32768.0; ss += s * s; }
+            double db = 10 * Math.log10(ss / 320 + 1e-12);
+            bb.put((byte) Math.round(Math.min(1.0, Math.max(0.0, (db + 80) / 80)) * 255));
+        }
+        Files.write(f, bb.array());
+    }
+
+    static short[] readPcm(Path f) throws Exception {
+        try (FileChannel ch = FileChannel.open(f, StandardOpenOption.READ)) {
+            long n = ch.size() / 2;
+            short[] out = new short[(int) n];
+            ByteBuffer bb = ch.map(FileChannel.MapMode.READ_ONLY, 0, n * 2).order(ByteOrder.LITTLE_ENDIAN);
+            bb.asShortBuffer().get(out);
+            return out;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ o filme
+    static String run(Ctx ctx, String temposOut) throws Exception {
+        long tAll = System.nanoTime();
+        // 1) legendas e VERDADE
+        Oracle oracle = new Oracle(ctx.vad100, ctx.durMs);
+        long tOr = System.nanoTime();
+        for (SubIn s : ctx.subs) {
+            byte[] by = ctx.files.get(s.url);
+            if (by == null) continue;
+            try { s.raw = SubtitleText.decode(by); } catch (Throwable t) { s.raw = null; }
+            if (s.raw == null) continue;
+            s.cues = Cue.parseSrt(s.raw);
+            s.or = oracle.analyze(s.cues);
+            System.out.printf(Locale.ROOT, "ORACULO %s #%d %s %s falas=%d: %s %s %s%n", ctx.id, s.idx, s.kind, s.lang, s.cues.length, s.or.cls, s.or.modelStr(), s.or.why);
+        }
+        // uma legenda com poucas janelas com pico, num filme em que OUTRA legenda mostrou que o áudio serve, é de outra versão (e não "sem prova")
+        int filmInf = 0;
+        for (SubIn s : ctx.subs) if (s.or != null) filmInf = Math.max(filmInf, s.or.nInf);
+        for (SubIn s : ctx.subs) if (s.or != null && s.or.cls.equals("sem_prova") && s.or.nWin >= 8 && filmInf >= Math.max(8, 0.4 * s.or.nWin)) { s.or.cls = "outra_versao"; s.or.why = "poucas janelas com pico (" + s.or.nInf + "), e o áudio serve a outras legendas deste filme (" + filmInf + ")"; }
+        long oracleMs = (System.nanoTime() - tOr) / 1_000_000;
+        // 2) validação cruzada do oráculo (legendas da mesma versão têm de dar o mesmo modelo)
+        String coer = coherence(ctx);
+        // 3) o caminho do produto
+        List<SubtitleSync.Cand> pool = buildPool(ctx);
+        Eng eng = pool.isEmpty() ? null : engine(ctx, pool);
+        // 4) resultado
+        J j = new J().obj();
+        j.s("id", ctx.id).s("imdb", ctx.imdb).s("fname", ctx.fname).i("dur_ms", ctx.durMs).i("size", ctx.size).i("fps_milli", ctx.fpsMilli).s("hash", ctx.hash);
+        j.i("oraculo_ms", oracleMs).i("janelas_oraculo", oracle.windows());
+        boolean goodAny = false;
+        for (SubIn s : ctx.subs) if (s.or != null && s.or.hasTruth()) goodAny = true;
+        // perfil do filme: diálogo (falas por minuto da melhor legenda), cauda depois da última fala (genérico longo), variantes PT
+        double fpm = 0, cauda = 0; int nPor = 0, nPob = 0;
+        for (SubIn s : ctx.subs) {
+            if (!s.kind.equals("pt")) continue;
+            if (s.lang.equals("por") || s.lang.equals("pt-pt")) nPor++; else nPob++;
+            if (s.or != null && s.or.hasTruth() && s.cues.length > 0) {
+                double sp = 0; long last = 0;
+                for (Cue c : s.cues) { if (c.speech) sp++; last = Math.max(last, c.endMs); }
+                double f = sp / (ctx.durMs / 60000.0);
+                if (f > fpm) { fpm = f; double mapped = s.or.map(last); cauda = Double.isNaN(mapped) ? 0 : (ctx.durMs - mapped) / 1000.0; }
+            }
+        }
+        j.n("falas_por_min", fpm).n("cauda_s", cauda).i("n_por", nPor).i("n_pob", nPob);
+        j.k("subs").arr();
+        for (SubIn s : ctx.subs) {
+            J o = new J().obj();
+            o.s("rotulo", rotulo(s.or, goodAny)).i("idx", s.idx).s("kind", s.kind).s("lang", s.lang).s("m", s.m).i("fps", s.fps).z("baixada", s.raw != null).i("falas", s.cues.length).i("pool", s.poolPos);
+            if (s.or != null) {
+                long lastEnd = 0;
+                for (Cue c : s.cues) lastEnd = Math.max(lastEnd, c.endMs);
+                o.i("fim_ms", lastEnd);
+                o.s("classe", s.or.cls).s("porque", s.or.why).i("janelas", s.or.nWin).i("janelas_pico", s.or.nInf).i("janelas_explicadas", s.or.nExpl).n("cobertura", s.or.cover)
+                        .n("lead_med_ms", s.or.leadMed).i("lead_n", s.or.leadN).n("residuo_med_ms", s.or.medResMs).n("residuo_max_ms", s.or.maxResMs).n("abrange", s.or.spanFrac).i("trocos", s.or.nRuns);
+                o.k("modelo").arr();
+                for (Oracle.Run r : s.or.runs) o.item(new J().obj().i("t0", r.tLo).i("t1", r.tHi).n("a", r.a).n("off", r.off).i("janelas", r.nWin).s("dominio", Oracle.DOMAIN_NAME[r.h.k]).n("c1", r.h.c1).end().toString());
+                o.endArr();
+            }
+            // erro do filme se a legenda fosse posta sem mexer (tal como o addon a dá)
+            if (s.or != null && s.or.hasTruth()) {
+                double[] st = errStats(s.cues, s.cues, s.or, x -> x, ctx.durMs);
+                o.n("cru_frac", st[0]).n("cru_med_ms", st[1]).n("cru_max_ms", st[2]);
+            }
+            o.end();
+            j.item(o.toString());
+        }
+        j.endArr();
+        j.s("coerencia", coer);
+        // teto: há legenda boa nas PT (todas as descarregadas) / nas do pool?
+        int goodAll = 0, goodPool = 0, nPt = 0, nPtPool = 0, goodAllRaw = 0;
+        for (SubIn s : ctx.subs) {
+            if (!s.kind.equals("pt")) continue;
+            nPt++;
+            if (s.inPool) nPtPool++;
+            if (s.or != null && s.or.hasTruth()) { goodAll++; if (s.inPool) goodPool++; }
+        }
+        j.i("pt_n", nPt).i("pt_pool_n", nPtPool).i("pt_boas", goodAll).i("pt_boas_pool", goodPool);
+        if (eng != null) j.raw("motor", eng.toJson(ctx)); else j.raw("motor", "null");
+        j.i("total_ms", (System.nanoTime() - tAll) / 1_000_000);
+        j.end();
+        if (temposOut != null) Files.write(Paths.get(temposOut), tempos(ctx).getBytes(StandardCharsets.UTF_8));
+        return j.toString();
+    }
+
+    /** só tempos (início/fim de cada fala) de cada legenda: sem texto */
+    static String tempos(Ctx ctx) {
+        J j = new J().obj();
+        j.s("id", ctx.id);
+        j.k("subs").arr();
+        for (SubIn s : ctx.subs) {
+            if (s.raw == null) continue;
+            StringBuilder b = new StringBuilder();
+            for (Cue c : s.cues) b.append(c.startMs).append(',').append(c.endMs).append(c.speech ? "" : "n").append(';');
+            j.item(new J().obj().i("idx", s.idx).s("lang", s.lang).s("kind", s.kind).s("t", b.toString()).end().toString());
+        }
+        j.endArr().end();
+        return j.toString();
+    }
+
+    // ------------------------------------------------------------------------------------------------ avaliação do erro
+    interface Map1 { double f(double procMs); }
+
+    /** {fração com erro < 300 ms, mediana, máx, p95, n avaliadas, n incertas}; legenda "processada" (a do produto depois de alignAll/escala) e "crua" têm as mesmas falas, por índice */
+    static double[] errStats(Cue[] raw, Cue[] proc, Oracle.Out or, Map1 m, long durMs) {
+        if (or == null || !or.hasTruth() || raw.length != proc.length) return new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0, 0};
+        ArrayList<Double> e = new ArrayList<>();
+        int unc = 0, ok = 0;
+        for (int i = 0; i < raw.length; i++) {
+            if (!raw[i].speech) continue;
+            if (or.uncertain(raw[i].startMs)) { unc++; continue; }
+            double t = or.map(raw[i].startMs);
+            if (Double.isNaN(t) || t < 0 || t > durMs - 1000) continue;
+            double err = Math.abs(m.f(proc[i].startMs) - t);
+            e.add(err);
+            if (err < RIGHT_MS) ok++;
+        }
+        if (e.size() < 30) return new double[]{Double.NaN, Double.NaN, Double.NaN, Double.NaN, e.size(), unc};
+        Collections.sort(e);
+        return new double[]{ok / (double) e.size(), e.get(e.size() / 2), e.get(e.size() - 1), e.get((int) Math.min(e.size() - 1, Math.floor(e.size() * 0.95))), e.size(), unc};
+    }
+
+    /** 1 = certa (erro < 300 ms em >= 90 %), 0 = errada, -1 = indeterminado (sem verdade) */
+    static int right(SubIn s, double[] st) {
+        if (s == null || s.or == null) return -1;
+        if (s.or.cls.equals("outra_versao")) return 0;
+        if (!s.or.hasTruth() || Double.isNaN(st[0])) return -1;
+        return st[0] >= RIGHT_FRAC ? 1 : 0;
+    }
+
+    // ------------------------------------------------------------------------------------------------ validação cruzada do oráculo
+    /**
+     * Duas legendas da MESMA versão têm de dar o mesmo modelo: o tempo de uma legenda B que o oráculo leva ao vídeo tem de coincidir com o que o oráculo de A dá para o tempo de A que
+     * o alinhamento por TEXTO/TEMPOS (SubtitleAlign, sem áudio nenhum) diz ser o mesmo instante. Só pares em que o alinhamento por tempos é aceite e o oráculo tem verdade nas duas.
+     */
+    static String coherence(Ctx ctx) {
+        int pairs = 0, agree = 0, ptpt = 0, ptptAgree = 0, pteng = 0, ptengAgree = 0;
+        ArrayList<Double> meds = new ArrayList<>();
+        StringBuilder det = new StringBuilder();
+        List<SubIn> ok = new ArrayList<>();
+        for (SubIn s : ctx.subs) if (s.or != null && s.or.hasTruth() && s.raw != null) ok.add(s);
+        long[][] starts = new long[ok.size()][];
+        for (int i = 0; i < ok.size(); i++) starts[i] = SubtitleAlign.alignStarts(ok.get(i).raw);
+        for (int i = 0; i < ok.size(); i++) {
+            for (int k = 0; k < ok.size(); k++) {
+                if (i == k || starts[i].length < 40 || starts[k].length < 40) continue;
+                if (ok.get(i).idx > ok.get(k).idx) continue;
+                SubtitleAlign.Fit f = SubtitleAlign.align(starts[i], starts[k]);   // k -> i (tempo de k leva ao de i)
+                if (!f.ok()) continue;
+                ArrayList<Double> d = new ArrayList<>();
+                for (long b : starts[k]) {
+                    if (ok.get(k).or.uncertain(b)) continue;
+                    long ai = f.map(b);
+                    if (ok.get(i).or.uncertain(ai)) continue;
+                    double tb = ok.get(k).or.map(b), ta = ok.get(i).or.map(ai);
+                    if (Double.isNaN(tb) || Double.isNaN(ta) || tb < 0 || tb > ctx.durMs) continue;
+                    d.add(Math.abs(tb - ta));
+                }
+                if (d.size() < 30) continue;
+                Collections.sort(d);
+                double med = d.get(d.size() / 2);
+                int near = 0;
+                for (double x : d) if (x < 500) near++;
+                boolean agr = near / (double) d.size() >= 0.8;
+                pairs++; if (agr) agree++;
+                boolean eng = !ok.get(i).kind.equals("pt") || !ok.get(k).kind.equals("pt");
+                if (eng) { pteng++; if (agr) ptengAgree++; } else { ptpt++; if (agr) ptptAgree++; }
+                meds.add(med);
+            }
+        }
+        Collections.sort(meds);
+        return String.format(Locale.ROOT, "pares=%d concordam=%d (PT-PT %d/%d, PT-eng %d/%d) mediana_das_medianas=%.0fms", pairs, agree, ptptAgree, ptpt, ptengAgree, pteng, meds.isEmpty() ? 0 : meds.get(meds.size() / 2));
+    }
+
+    // ------------------------------------------------------------------------------------------------ o pool como o player o monta
+    static List<SubtitleSync.Cand> buildPool(Ctx ctx) throws Exception {
+        List<SubtitleSync.Cand> ok = new ArrayList<>();
+        if (ctx.addon == null && ctx.addonPlain == null) return ok;
+        SubtitleSync.SearchResult sr = ctx.addon != null ? SubtitleSync.parse(ctx.addon, ctx.fname) : SubtitleSync.parse(ctx.addonPlain, ctx.fname);
+        if (sr.pt.isEmpty() && ctx.addonPlain != null && ctx.addon != null) {
+            SubtitleSync.SearchResult plain = SubtitleSync.parse(ctx.addonPlain, ctx.fname);
+            sr.pt.addAll(plain.pt);
+            if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
+            if (!sr.ok) sr.ok = plain.ok;
+        }
+        ArrayList<SubtitleSync.Found> merged = new ArrayList<>();
+        HashSet<String> seen = new HashSet<>();
+        for (SubtitleSync.Found f : sr.pt) if (seen.add(f.url)) merged.add(f);
+        while (merged.size() > SubtitlePre.MAX_PT) merged.remove(merged.size() - 1);
+        File tmp = Files.createTempDirectory("bancada-legendas").toFile();
+        for (int n = 0; n < merged.size(); n++) {
+            SubtitleSync.Found fo = merged.get(n);
+            byte[] by = ctx.files.get(fo.url);
+            if (by == null) continue;
+            String text;
+            try { text = SubtitleText.decode(by); } catch (Throwable t) { continue; }
+            if (text == null || !SubtitleText.looksPortuguese(text)) continue;
+            File out = new File(tmp, (n + 1) + ".srt");
+            Files.write(out.toPath(), text.getBytes(StandardCharsets.UTF_8));
+            SubtitleSync.Cand c = new SubtitleSync.Cand();
+            c.url = fo.url; c.file = out; c.text = text; c.lastMs = SubtitleText.lastCueEnd(text); c.rank = n; c.hashMatch = fo.hashMatch; c.rel = fo.rel; c.lang = fo.lang;
+            c.fpsMilli = fo.fpsMilli; c.rawText = text; c.ptVariant = PtVariant.detect(fo.lang, text);
+            ok.add(c);
+        }
+        ArrayList<long[]> refStarts = new ArrayList<>();
+        if (!sr.refsAssumed) for (SubtitleSync.Found rf : sr.refs) {
+            byte[] by = ctx.files.get(rf.url);
+            if (by == null) continue;
+            try { long[] st = SubtitleAlign.alignStarts(SubtitleText.decode(by)); if (st != null && st.length >= 20) refStarts.add(st); } catch (Throwable ignored) {}
+        }
+        StringBuilder lg = new StringBuilder();
+        SubtitleSync.alignAll(ok, refStarts, lg);
+        for (SubtitleSync.Cand c : ok) c.refEmb = false;
+        if (ctx.durMs >= SourceVersion.MIN_REAL_MS) SubtitleSync.prepareByDuration(ok, ctx.durMs, ctx.fname, new StringBuilder());
+        List<SubtitleSync.Cand> ranked = SubtitleSync.rank(ok, ctx.durMs, ctx.fname, new StringBuilder());
+        ctx.refsUsed = refStarts.size();
+        for (int i = 0; i < ranked.size(); i++) {
+            SubIn s = subByUrl(ctx, ranked.get(i).url);
+            if (s != null) { s.inPool = true; s.poolPos = i; }
+        }
+        return ranked;
+    }
+
+    static SubIn subByUrl(Ctx ctx, String url) {
+        for (SubIn s : ctx.subs) if (s.url.equals(url)) return s;
+        return null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ o motor (caminho do produto)
+    static final class Eng {
+        String kind = "ERROR", note = "", reason = "";
+        int activeIdx = 0, chosenIdx = 0;
+        double scale = 1, offMs; int targetDelay; Segment[] pieces;
+        boolean suspect, confirmed, demoted; int tried, triedOf, confirmWins;
+        int windows, earlyWins; long audioMs, bytes, vadMs, solveMs, totalMs;
+        boolean alt, skipFar;
+        // etapa 1 (o resultado do alinhador da ativa, antes do fluxo)
+        boolean r1Accepted; String r1Reason = ""; double r1Z; int r1Wins;
+        // meio do filme
+        String midDecision = "não correu"; int midWindows; boolean midApplied; double midNewOff; long midFromSub = Long.MAX_VALUE, midMs;
+        // erros
+        double[] e0, e1, e2; int right0 = -1, right1 = -1, right2 = -1;
+        String cls = "", cls2 = "";
+        SubIn active, chosen;
+        boolean activeIsHash;
+        boolean changed, catastrophic;
+
+        String toJson(Ctx ctx) {
+            J j = new J().obj();
+            j.s("kind", kind).s("nota", note).s("razao", reason).i("pool_ativa", activeIdx).i("pool_escolhida", chosenIdx).z("alt", alt).z("suspeita", suspect).z("confirmada", confirmed).z("rebaixada", demoted)
+                    .i("testadas", tried).i("testadas_de", triedOf).i("janelas_confirm", confirmWins).z("skipFar", skipFar);
+            j.n("escala", scale).n("deslocamento_ms", offMs).i("atraso", targetDelay).i("trocos", pieces == null ? 0 : pieces.length);
+            j.z("etapa1_aceite", r1Accepted).s("etapa1_razao", r1Reason).n("etapa1_z", r1Z).i("etapa1_janelas_ok", r1Wins);
+            j.i("janelas", windows).i("early_janelas", earlyWins).i("audio_s", audioMs / 1000).i("bytes_est", bytes).i("vad_ms", vadMs).i("resolve_ms", solveMs).i("total_ms", totalMs);
+            j.s("meio", midDecision).i("meio_janelas", midWindows).z("meio_aplicada", midApplied).n("meio_off", midNewOff).i("meio_ms", midMs);
+            j.i("certa0", right0).i("certa1", right1).i("certa2", right2);
+            j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
+            j.s("classe", cls).s("classe_meio", cls2);
+            j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
+                    .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
+            return j.end().toString();
+        }
+        static String arr(double[] a) {
+            if (a == null) return "null";
+            StringBuilder b = new StringBuilder("[");
+            for (int i = 0; i < a.length; i++) b.append(i > 0 ? "," : "").append(Double.isNaN(a[i]) ? "null" : J.fmt(a[i]));
+            return b.append(']').toString();
+        }
+    }
+
+    /** a janela em cache + o contador (como o NearPipe/cachePut do AudioSyncCore: no máximo 24, nunca duas vezes a mesma) */
+    static final class Heard {
+        final ArrayList<Window> list = new ArrayList<>();
+        long vadMs; final Ctx ctx;
+        Heard(Ctx c) { ctx = c; }
+        Window get(long st, long ln) {
+            for (Window w : list) if (w.startMs == st && w.durationMs() == ln) return w;
+            long v0 = ctx.vadMsTotal;
+            Window w = ctx.win.get(st, ln);
+            vadMs += ctx.vadMsTotal - v0;
+            if (w != null && list.size() < 24) list.add(w);
+            return w;
+        }
+        Window[] all() { return list.toArray(new Window[0]); }
+    }
+
+    /** rótulo do par (filme, legenda): mesma montagem sem correção / offset / escala / deriva / cortes; montagem diferente; sem correspondência */
+    static String rotulo(Oracle.Out or, boolean filmHasGood) {
+        if (or == null) return "sem_correspondencia";
+        if (or.cls.equals("bate")) {
+            Oracle.Run r = or.runs.get(0);
+            double a = r.a;
+            boolean known = false;
+            for (double k : Oracle.DOMAIN) if (Math.abs(a - k) < 0.0007) known = true;
+            if (Math.abs(a - 1.0) < 0.0007) return Math.abs(r.off) < RIGHT_MS ? "mesma_montagem_certa" : "offset";
+            return known ? "escala" : (Math.abs(a - 1.0) < 0.012 ? "deriva" : "escala");
+        }
+        if (or.cls.equals("bate_trocos")) return "cortes";
+        if (or.cls.equals("parcial")) return "montagem_diferente";
+        return filmHasGood ? "montagem_diferente" : "sem_correspondencia";
+    }
+
+    static int countSpeech(Cue[] cues) { int n = 0; for (Cue c : cues) if (c.speech) n++; return n; }
+
+    static Eng engine(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception {
+        long tEng = System.nanoTime();
+        Eng E = new Eng();
+        SubtitleSync.Cand active = pool.get(0);
+        E.activeIdx = 0; E.chosenIdx = 0;
+        E.active = subByUrl(ctx, active.url); E.chosen = E.active;
+        E.activeIsHash = active.hashMatch;
+        Cue[] cues = Cue.parseSrt(active.text);
+        // o que o produto vê no 1.º fotograma: a ativa tal como ficou depois de alignAll/escala de fps
+        E.e0 = errStats(E.active == null ? new Cue[0] : E.active.cues, cues, E.active == null ? null : E.active.or, x -> x, ctx.durMs);
+        E.right0 = right(E.active, E.e0);
+        if (countSpeech(cues) < MIN_SPEECH_CUES) { E.kind = "REFUSED"; E.note = "poucas falas na legenda"; E.right1 = E.right0; E.right2 = E.right0; E.e1 = E.e0; E.e2 = E.e0; classify(E); return E; }
+        if (ctx.durMs < MIN_DURATION_MS) { E.kind = "SKIPPED"; E.note = "vídeo curto"; E.right1 = E.right0; E.right2 = E.right0; E.e1 = E.e0; E.e2 = E.e0; classify(E); return E; }
+        final AudioAligner.Params P = new AudioAligner.Params();
+        P.posMs = POS_MS;
+        int nAligned = 0;
+        boolean anyRefEmb = false;
+        for (SubtitleSync.Cand c : pool) { if (c.refEmb) anyRefEmb = true; if (c.aligned) nAligned++; }
+        boolean skipFar = PathPolicy.skipFarWindows(anyRefEmb, active.refEmb && active.aligned, nAligned);
+        E.skipFar = skipFar;
+        P.farWindows = !skipFar;
+        ArrayList<CandidateScan.Cand> others = new ArrayList<>();
+        for (int i = 0; i < pool.size(); i++) {
+            SubtitleSync.Cand c = pool.get(i);
+            if (c == null || c.text == null || c == active) continue;
+            Cue[] cc;
+            try { cc = Cue.parseSrt(c.text); } catch (Throwable t) { continue; }
+            int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
+            others.add(new CandidateScan.Cand(i, cc, var, i));
+        }
+        final Heard heard = new Heard(ctx);
+        AudioSyncSession.NearStats ns = new AudioSyncSession.NearStats();
+        Window[][] used = new Window[1][];
+        final Decision[] earlyDec = new Decision[1];
+        AudioSyncSession.Early ec = (er, n, two) -> {
+            Decision d = Decision.early(er, POS_MS, 0, P, two);
+            if (d == null) return;
+            earlyDec[0] = d;
+        };
+        long s0 = System.nanoTime();
+        Result r = AudioSyncSession.analyzeNear(cues, ctx.durMs, WIN_MS, POS_MS, NEAR_GAP_MS, (st, ln, i, total) -> heard.get(st, ln), P, () -> false, null, false, ec, used, ns);
+        if (r == null) {
+            E.kind = "ERROR"; E.note = "menos de 2 janelas"; E.windows = heard.list.size(); E.right1 = E.right0; E.right2 = E.right0; E.e1 = E.e0; E.e2 = E.e0;
+            classify(E);
+            return E;
+        }
+        E.r1Accepted = r.accepted; E.r1Reason = r.reason == null ? "" : r.reason.trim(); E.r1Z = r.z; E.r1Wins = r.winsAgree;
+        NearFlow.Out nf = NearFlow.finish(cues, r, ctx.durMs, POS_MS, 0, P, heard.all(), others, WIN_MS, 3L * NEAR_GAP_MS + WIN_MS, (st, ln) -> heard.get(st, ln), () -> false);
+        E.solveMs = (System.nanoTime() - s0) / 1_000_000 - heard.vadMs;
+        E.vadMs = heard.vadMs;
+        E.earlyWins = ns.earlyWins;
+        Decision d = nf.dec;
+        E.note = (nf.activeDec == null ? "" : nf.activeDec.note) + (nf.note.isEmpty() ? "" : " | " + nf.note);
+        E.reason = r.reason == null ? "" : r.reason.trim();
+        E.suspect = nf.activeDec != null && nf.activeDec.suspect; E.confirmed = nf.confirmed; E.demoted = nf.demoted; E.tried = nf.tried; E.triedOf = nf.triedOf; E.confirmWins = nf.confirmWins;
+        SubtitleSync.Cand chosenCand = active;
+        if (nf.altId >= 0) { E.alt = true; E.chosenIdx = nf.altId; chosenCand = pool.get(nf.altId); E.chosen = subByUrl(ctx, chosenCand.url); }
+        E.kind = d.kind == Decision.FIX ? "FIX" : d.kind == Decision.OK ? "OK" : "REFUSED";
+        E.scale = d.scale; E.offMs = d.offsetMs; E.targetDelay = d.targetDelay; E.pieces = d.pieces;
+        E.windows = heard.list.size();
+        long bytesPerMs = ctx.durMs > 0 ? ctx.size / ctx.durMs : 0;
+        E.audioMs = heard.list.size() * WIN_MS;
+        E.bytes = ctx.durMs > 0 ? (long) ((double) ctx.size * E.audioMs / ctx.durMs) : 0;
+        final Cue[] chosenProc = Cue.parseSrt(chosenCand.text);
+        final Cue[] chosenRaw = E.chosen == null ? new Cue[0] : E.chosen.cues;
+        final Decision fd = d;
+        final String kind = E.kind;
+        final Map1 afterEngine = x -> {
+            if (kind.equals("REFUSED") || kind.equals("OK")) return x;
+            if (fd.pieces != null) return Decision.retime(fd.pieces, Math.round(x));
+            return fd.scale * x + (Math.abs(fd.scale - 1.0) > 1e-9 ? fd.offsetMs : fd.targetDelay);
+        };
+        E.e1 = errStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
+        E.right1 = right(E.chosen, E.e1);
+        // 2) verificação a meio (só com resultado confiante, sem partes, filme >= 20 min)
+        E.e2 = E.e1; E.right2 = E.right1;
+        if ((kind.equals("FIX") || kind.equals("OK")) && fd.pieces == null && ctx.durMs >= SubtitlePre.MID_MIN_DURATION_MS) {
+            long m0 = System.nanoTime();
+            mid(ctx, E, chosenCand, chosenProc, chosenRaw, kind.equals("OK") ? 1.0 : fd.scale, kind.equals("OK") ? 0 : fd.offsetMs, afterEngine);
+            E.midMs = (System.nanoTime() - m0) / 1_000_000;
+        } else E.midDecision = "não correu (" + (kind.equals("REFUSED") ? "recusada" : fd.pieces != null ? "por partes" : "filme curto") + ")";
+        E.totalMs = (System.nanoTime() - tEng) / 1_000_000;
+        classify(E);
+        return E;
+    }
+
+    /** a verificação a meio como AudioSyncAuto.startMid/finishMid + AudioSyncCore.recheck */
+    static void mid(Ctx ctx, Eng E, SubtitleSync.Cand cand, Cue[] proc, Cue[] raw, double scale, double off, Map1 afterEngine) {
+        long pos = Math.round(0.46 * ctx.durMs), dur = ctx.durMs;
+        Cue[] cues = proc;
+        Recheck.Out prev = null;
+        AudioAligner.Params AP = new AudioAligner.Params();
+        Recheck.Params RP = new Recheck.Params();
+        int nWin = 0;
+        // 1.ª janela
+        Window w1 = recheckWindow(ctx, pos);
+        if (w1 == null) { E.midDecision = "nada: a janela não veio"; return; }
+        nWin++;
+        Recheck.Out ro1 = recheck(cues, new Window[]{w1}, scale, off, pos, dur, null, AP, RP);
+        boolean explained1 = ro1.verdict == Recheck.Verdict.KEEP && "ok".equals(ro1.reason);
+        Recheck.Out last = ro1;
+        if (!explained1 && (ro1.verdict != Recheck.Verdict.KEEP || (ro1.z > 0 && ro1.reason != null && ro1.reason.startsWith("sem evidência")))) {
+            long second = SubtitlePre.midSecondWindow(pos, dur);
+            if (second > 0) {
+                Window w2 = recheckWindow(ctx, second);
+                if (w2 != null) {
+                    nWin++;
+                    last = recheck(cues, new Window[]{w2, w1}, scale, off, pos, dur, ro1, AP, RP);
+                }
+            }
+        }
+        E.midWindows = nWin;
+        E.windows += nWin;
+        E.audioMs += nWin * WIN_MS;
+        E.bytes = ctx.durMs > 0 ? (long) ((double) ctx.size * E.audioMs / ctx.durMs) : 0;
+        String dec;
+        if (explained1) dec = "mantida: o modelo atual explica o áudio a meio";
+        else if (last.verdict == Recheck.Verdict.KEEP) dec = "mantida: " + last.reason;
+        else if (last.verdict == Recheck.Verdict.PROPOSED) dec = "mantida: salto proposto de " + Math.round(last.newOffsetMs - off) + " ms, sem confirmação (" + last.reason + ")";
+        else {
+            double jump = last.newOffsetMs - off;
+            if (!SubtitlePre.midApply(true, nWin, jump, last.applyFromSubMs != Long.MAX_VALUE)) dec = "mantida: salto de " + Math.round(jump) + " ms sem prova suficiente (janelas=" + nWin + ")";
+            else {
+                E.midApplied = true; E.midNewOff = last.newOffsetMs; E.midFromSub = last.applyFromSubMs;
+                dec = "corrigida: salto de " + Math.round(jump) + " ms (" + last.reason + ")";
+            }
+        }
+        E.midDecision = dec;
+        if (E.midApplied) {
+            final double no = E.midNewOff; final long from = E.midFromSub;
+            final double sc = scale, of = off;
+            Map1 m2 = x -> x >= from ? sc * x + no : sc * x + of;
+            E.e2 = errStats(raw, proc, E.chosen == null ? null : E.chosen.or, m2, ctx.durMs);
+            E.right2 = right(E.chosen, E.e2);
+        }
+    }
+
+    static Window recheckWindow(Ctx ctx, long posMs) {
+        long st = Math.max(0, Math.min(posMs, ctx.durMs - WIN_MS)) / 10 * 10;
+        long v0 = ctx.vadMsTotal;
+        return ctx.win.get(st, WIN_MS);
+    }
+
+    static Recheck.Out recheck(Cue[] cues, Window[] wins, double scale, double off, long applyMs, long dur, Recheck.Out prev, AudioAligner.Params AP, Recheck.Params RP) {
+        Result cur = new Result();
+        cur.accepted = true; cur.scale = scale; cur.offsetMs = off;
+        return Recheck.check(cues, wins, cur, applyMs, dur, false, prev, AP, RP);
+    }
+
+    static void classify(Eng E) {
+        String k = E.kind;
+        E.changed = k.equals("FIX") || E.alt || E.midApplied;
+        double[] fin = E.e2 != null ? E.e2 : E.e1;
+        // erro catastrófico: título ALTERADO pelo motor que ficou com erro > 1,0 s (mediana das falas avaliadas; sem verdade = não conta)
+        E.catastrophic = E.changed && fin != null && !Double.isNaN(fin[1]) && fin[1] > CATASTROPHIC_MS;
+        if (k.equals("ERROR") || k.equals("SKIPPED")) { E.cls = k.equals("ERROR") ? "erro" : "pulada"; E.cls2 = E.cls; return; }
+        int r0 = E.right0, r1 = E.right1, r2 = E.right2;
+        boolean changed = k.equals("FIX") || E.alt;
+        if (r1 < 0) E.cls = "indeterminada";
+        else if (r0 == 1 && r1 == 1) E.cls = "certa_ja";
+        else if (r0 == 1 && r1 == 0) E.cls = "ESTRAGOU";
+        else if (r0 != 1 && r1 == 1) E.cls = "corrigida";
+        else if (k.equals("REFUSED")) E.cls = "recusada";
+        else E.cls = changed ? "aplicou_errado" : "ja_certa_errada";
+        if (r2 < 0) E.cls2 = E.cls;
+        else if (r1 == 1 && r2 == 0) E.cls2 = "ESTRAGOU_NO_MEIO";
+        else if (r1 != 1 && r2 == 1) E.cls2 = "corrigida_no_meio";
+        else E.cls2 = E.cls;
+    }
+}
