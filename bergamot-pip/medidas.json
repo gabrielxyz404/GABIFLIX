@@ -1,0 +1,17 @@
+{
+ "maquina": {
+  "arch": "x86_64",
+  "so": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "cpus": 4
+ },
+ "falas": 100,
+ "palavras": 1161,
+ "motores": {
+  "bergamot-pip": {
+   "rss_antes_mb": 11.8,
+   "ok": false,
+   "erro": "RuntimeError: bergamot sem modelo en-pt na lista: {\"help\": \"usage: bergamot [-h] {translate,download,ls} ...\\n\\noptions:\\n  -h, --help            show this help message and exit\\n\\nactions:\\n  The following actions are available through the bergamot package\\n\\n  {translate,download,ls}\\n                        To obtain help on how to run these actions supply\\n                        <cmd> -h.\\n\", \"ls_en_pt\": [], \"ls_bruto\": \"Available models: \\n\\n\", \"ls_total_linhas\": 2}",
+   "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GABIFLIX/GABIFLIX/tools/legendas-traducao/bench.py\", line 112, in main\n    fn, info = ENGINES[name](src, work); r.update(info)\n  File \"/home/runner/work/GABIFLIX/GABIFLIX/tools/legendas-traducao/bench.py\", line 86, in engine_bergamot_pip\n    if not mods: raise RuntimeError(\"bergamot sem modelo en-pt na lista: \" + json.dumps(info)[:1800])\nRuntimeError: bergamot sem modelo en-pt na lista: {\"help\": \"usage: bergamot [-h] {translate,download,ls} ...\\n\\noptions:\\n  -h, --help            show this help message and exit\\n\\nactions:\\n  The following actions are available through the bergamot package\\n\\n  {translate,download,ls}\\n                        To obtain help on how to run these actions supply\\n                        <cmd> -h.\\n\", \"ls_en_pt\": [], \"ls_bruto\": \"Available models: \\n\\n\", \"ls_total_linhas\": 2}\n"
+  }
+ }
+}
