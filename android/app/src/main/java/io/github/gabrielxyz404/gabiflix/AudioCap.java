@@ -38,6 +38,8 @@ final class AudioCap {
 
     /** só nos testes (extra gfAudioCrash): "vad" (cai no modo normal do Silero), "vad-all" (cai em todos), "capture" (cai com a configuração 0) ou "capture-all" */
     static volatile String testHook;
+    /** só nos testes (extra gfAudioRange): on | off | compare; null = o que a versão decidir (ver AudioRangeCapture.DEFAULT_ON) */
+    static volatile String rangeMode;
 
     private static final String FB_PREFS = "audiocap-fallback";
     /**
@@ -340,6 +342,7 @@ final class AudioCap {
             b.putInt("track", audioTrackId);
             b.putInt("cfg", cfg);
             if (testHook != null) b.putString("hook", testHook);
+            if (rangeMode != null) b.putString("arange", rangeMode);
             if (!send(AudioCapService.MSG_CAPTURE, b, reply)) { pending.remove(id); r.end = "o serviço de captura não respondeu (sem ligação)"; return r; }
             long limit = System.nanoTime() + (timeoutMs + 90_000L) * 1_000_000L;
             long cancelAt = 0;

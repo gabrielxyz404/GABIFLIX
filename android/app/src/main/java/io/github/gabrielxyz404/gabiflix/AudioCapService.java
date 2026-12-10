@@ -58,9 +58,9 @@ public final class AudioCapService extends Service {
                         case MSG_CAPTURE: capture(m); break;
                         case MSG_VAD: vad(m); break;
                         case MSG_PRIO: setPrio(m.getData().getInt("prio", Process.THREAD_PRIORITY_BACKGROUND)); break;
-                        case MSG_CANCEL: engine.cancel(); break;
+                        case MSG_CANCEL: engine.cancel(); AudioRangeCapture.cancel(); break;
                         case MSG_RESET: engine.reset(); break;
-                        case MSG_CLOSE: engine.cancel(); break;
+                        case MSG_CLOSE: engine.cancel(); AudioRangeCapture.cancel(); break;
                         default: break;
                     }
                 } catch (Throwable ignored) {}
@@ -78,7 +78,23 @@ public final class AudioCapService extends Service {
                 int cfg = b.getInt("cfg", 0);
                 String hook = b.getString("hook");   // só nos testes: "capture" (cai com a configuração 0) ou "capture-all" (cai com todas)
                 boolean crashTest = "capture-all".equals(hook) || ("capture".equals(hook) && cfg == 0);
-                AudioCapEngine.Out o = engine.capture(b.getString("url"), b.getLong("start"), b.getLong("dur"), new File(b.getString("out")), b.getLong("timeout"), b.getInt("track", -1), cfg, crashTest);
+                String arMode = b.getString("arange");   // null/"" = o que a versão decidir; on | off | compare (só nos testes)
+                File outF = new File(b.getString("out"));
+                AudioCapEngine.Out o = null;
+                if (AudioRangeCapture.enabled(arMode) && !crashTest) {
+                    o = AudioRangeCapture.capture(engine, getCacheDir(), arMode, b.getString("url"), b.getLong("start"), b.getLong("dur"), outF, b.getLong("timeout"), cfg, false);
+                    if ("compare".equals(arMode) && o != null) {   // prova: o PCM do caminho novo fica de lado, corre o antigo e compara os dois
+                        File keep = new File(outF.getPath() + ".range");
+                        long nb = o.bytes;
+                        if (keep.exists()) keep.delete();
+                        outF.renameTo(keep);
+                        AudioCapEngine.Out old = engine.capture(b.getString("url"), b.getLong("start"), b.getLong("dur"), outF, b.getLong("timeout"), b.getInt("track", -1), cfg, false);
+                        AudioRangeCapture.compare(keep, outF, old.bytes, nb);
+                        keep.delete();
+                        o = old;
+                    }
+                }
+                if (o == null) o = engine.capture(b.getString("url"), b.getLong("start"), b.getLong("dur"), outF, b.getLong("timeout"), b.getInt("track", -1), cfg, crashTest);
                 r.putBoolean("ok", o.ok);
                 r.putString("end", o.end);
                 r.putDouble("wallS", o.wallS);

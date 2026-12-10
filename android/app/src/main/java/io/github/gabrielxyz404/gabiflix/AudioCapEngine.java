@@ -135,8 +135,10 @@ final class AudioCapEngine {
         if (cfg == 1) { media.addOption(":avcodec-hw=none"); media.addOption(":avcodec-threads=1"); }
         media.addOption(":http-reconnect");
         if (audioTrackId >= 0) media.addOption(":audio-track-id=" + audioTrackId);
-        media.addOption(":start-time=" + (startMs / 1000.0));
-        media.addOption(":stop-time=" + ((startMs + durMs) / 1000.0));
+        if (startMs >= 0 && durMs > 0) {   // startMs < 0: ficheiro local pequeno do AudioRangeCapture, descodifica-se inteiro
+            media.addOption(":start-time=" + (startMs / 1000.0));
+            media.addOption(":stop-time=" + ((startMs + durMs) / 1000.0));
+        }
         media.addOption(":sout=#transcode{acodec=s16l,channels=1,samplerate=16000}:std{access=file,mux=wav,dst=" + out.getAbsolutePath() + "}");
         MediaPlayer mp = new MediaPlayer(v);
         final CountDownLatch done = new CountDownLatch(1);

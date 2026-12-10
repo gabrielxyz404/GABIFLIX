@@ -210,6 +210,7 @@ final class AudioSyncAuto {
         if (v != null) try { farSeekMs = Integer.parseInt(v) * 1000L; } catch (NumberFormatException ignored) {}
         if ("true".equals(extra(in, "gfAudioDsp"))) core.forceDsp = true;
         if ("true".equals(extra(in, "gfNoReport"))) CrashReporter.analiseOff = true;   // só nos testes: o relatório ANALISE vai só para o registro, não para o ntfy
+        AudioCap.rangeMode = extra(in, "gfAudioRange");   // só nos testes: on | off | compare (captura só dos pacotes de áudio por HTTP Range)
         AudioCap.testHook = extra(in, "gfAudioCrash");   // só nos testes: vad | capture | capture-all (derruba o processo de captura de propósito)
         core.progress = s2 -> ui.post(() -> { if (!stopped) h.status(s2, TONE_NEUTRAL); });
     }
