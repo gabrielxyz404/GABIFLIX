@@ -14,7 +14,7 @@ import java.io.RandomAccessFile;
  * Só Java e aritmética de double, sem regex nem bibliotecas: porta 1:1 para Swift (mac/Sources/AudioSync/AudioDialogReduce.swift).
  */
 public final class DialogReduce {
-    public static final int STEREO_MID = 0, STEREO_GATE = 1, STEREO_BANDS = 2;
+    public static final int STEREO_MID = 0, STEREO_GATE = 1, STEREO_BANDS = 2, STEREO_MS = 3;
 
     public static final class Params {
         /** fração de (L+R)/2 subtraída do C (0 = só o C) */
@@ -28,6 +28,9 @@ public final class DialogReduce {
         public int freqSpan = 2;
         /** expoente da semelhança L/R (1 = suave, 2 = mais seletivo) */
         public double power = 2.0;
+        // STEREO_MS (média/diferença por bin, com rejeição tonal estável): banda útil, peso da diferença, EMA da base tonal, quadros de 16 ms da janela do mínimo (25 = 400 ms)
+        public double msLowHz = 220, msHighHz = 3800, msSide = 0.8, msTonal = 0.75, msFloor = 0.15, msEma = 0.9;
+        public int msHist = 25;
     }
 
     /** o que o cabeçalho do WAV diz */
@@ -181,6 +184,10 @@ public final class DialogReduce {
         private final double[] num = new double[BINS], den = new double[BINS];
         private final double[] lr = new double[BINS], li = new double[BINS], rr = new double[BINS], ri = new double[BINS];
         private double gNum, gDen;
+        // STEREO_MS: histórico circular de A por bin (mínimo deslizante de msHist quadros) e a base tonal B (EMA do mínimo)
+        private double[][] hist;
+        private double[] base;
+        private int histN, histPos;
         private int have;          // amostras novas acumuladas na metade alta do buffer de entrada
         private long frames;       // quadros processados
         private long emitted;      // amostras de saída já entregues (posição 0 = primeira amostra de entrada)
@@ -211,7 +218,40 @@ public final class DialogReduce {
 
         private void frame(Sink sink) {
             int bins = BINS;
-            if (P.stereoMode == STEREO_GATE) {
+            if (P.stereoMode == STEREO_MS) {
+                for (int i = 0; i < N; i++) { re[i] = inL[i] * win[i]; im[i] = inR[i] * win[i]; }
+                fft.transform(re, im, false);
+                if (hist == null) { hist = new double[P.msHist][BINS]; base = new double[BINS]; }
+                int kLo = (int) Math.ceil(P.msLowHz * N / 16000.0), kHi = (int) Math.floor(P.msHighHz * N / 16000.0);
+                double[] cur = hist[histPos];
+                double[] mre = lr, mim = li;   // reaproveita os vetores: média M = (L+R)/2
+                for (int k = 0; k < bins; k++) {
+                    int nk = (N - k) & (N - 1);
+                    double ar = re[k], ai = im[k], br = re[nk], bi = im[nk];
+                    double l_r = 0.5 * (ar + br), l_i = 0.5 * (ai - bi), r_r = 0.5 * (ai + bi), r_i = -0.5 * (ar - br);
+                    double m_r = 0.5 * (l_r + r_r), m_i = 0.5 * (l_i + r_i), s_r = 0.5 * (l_r - r_r), s_i = 0.5 * (l_i - r_i);
+                    mre[k] = m_r; mim[k] = m_i;
+                    double mm = Math.sqrt(m_r * m_r + m_i * m_i), ss = Math.sqrt(s_r * s_r + s_i * s_i);
+                    cur[k] = (k >= kLo && k <= kHi) ? Math.max(0.0, mm - P.msSide * ss) : 0.0;
+                }
+                histPos = (histPos + 1) % P.msHist;
+                if (histN < P.msHist) histN++;
+                for (int k = 0; k < bins; k++) {
+                    double mn = Double.MAX_VALUE;
+                    for (int h = 0; h < histN; h++) { double v = hist[h][k]; if (v < mn) mn = v; }
+                    base[k] = P.msEma * base[k] + (1 - P.msEma) * mn;
+                    double A = cur[k];
+                    double Ac = Math.max(P.msFloor * A, A - P.msTonal * base[k]);
+                    double mm = Math.sqrt(mre[k] * mre[k] + mim[k] * mim[k]);
+                    double g = mm > 1e-12 ? Ac / mm : 0.0;
+                    re[k] = mre[k] * g; im[k] = mim[k] * g;
+                    if (k > 0 && k < bins - 1) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+                }
+                im[0] = 0; im[bins - 1] = 0;
+                fft.transform(re, im, true);
+                double inv = 1.0 / N;
+                for (int i = 0; i < N; i++) acc[i] += re[i] * inv * win[i];
+            } else if (P.stereoMode == STEREO_GATE) {
                 double sumLR = 0, sumPow = 0;
                 for (int i = 0; i < N; i++) { double a = inL[i] * win[i], b = inR[i] * win[i]; sumLR += a * b; sumPow += 0.5 * (a * a + b * b); }
                 gNum = P.timeAlpha * gNum + (1 - P.timeAlpha) * sumLR;

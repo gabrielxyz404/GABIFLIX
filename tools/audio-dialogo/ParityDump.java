@@ -40,7 +40,9 @@ public class ParityDump {
         dump("c51", DialogReduce.reduce(x6, 6, 0x3F, P));
         DialogReduce.Params q = new DialogReduce.Params(); q.centerLR = 0.25;
         dump("c51k", DialogReduce.reduce(x6, 6, 0x60F, q));
-        for (int mode = 0; mode < 3; mode++) { DialogReduce.Params m = new DialogReduce.Params(); m.stereoMode = mode; dump("st" + mode, DialogReduce.reduce(x2, 2, 0x3, m)); }
+        for (int mode = 0; mode < 4; mode++) { DialogReduce.Params m = new DialogReduce.Params(); m.stereoMode = mode; dump("st" + mode, DialogReduce.reduce(x2, 2, 0x3, m)); }
+        String[][] tr = {{"pt", "Portuguese 5.1", "0"}, {"por", "Commentary", "0"}, {"ru", "Lektor", "0"}, {"eng", "Audio Description", "0"}, {"ja", "", "0"}, {"pl", "", "0"}, {"fr", "Director cut", "0"}, {"xx", "", "0"}, {"de-DE", "Voice Over", "0"}, {"kor", "Dolby", "0"}};
+        for (int i = 0; i < tr.length; i++) System.out.println("dub " + i + " " + (DubTrack.eligible(tr[i][0], tr[i][1], false, false, 6) ? 1 : 0) + (DubTrack.eligible(tr[i][0], tr[i][1], false, true, 6) ? 1 : 0) + (DubTrack.eligible(tr[i][0], tr[i][1], false, false, 2) ? 1 : 0) + (DubTrack.crossCheck(i * 0.3, i % 3) ? 1 : 0));
         // C mudo -> cai no centro de L/R
         short[] xs = x6.clone();
         for (int i = 0; i < xs.length / 6; i++) xs[i * 6 + 2] = 0;

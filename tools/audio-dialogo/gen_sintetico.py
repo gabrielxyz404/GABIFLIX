@@ -395,6 +395,7 @@ def main():
     ap.add_argument("--minutes", type=float, default=8)
     ap.add_argument("--snr", type=float, nargs="+", default=[-6, -10, -15])
     ap.add_argument("--tts", default="flite", choices=["flite", "espeak"])
+    ap.add_argument("--dub", action="store_true", help="gera tambem a faixa 5.1 'dobrada' (outras vozes, mesmas falas e tempos com +-8%% de duracao): s<seed>_snr<N>_dub51.wav")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     cache = os.path.join(a.out, "tts")
@@ -414,6 +415,8 @@ def main():
         t += dur
     # ---- dialogo
     dlg = np.zeros(n)
+    dlg_d = np.zeros(n)
+    dvoices = voices[2:] + voices[:2]
     cues = []
     speakers = {}
     li = 0
@@ -423,19 +426,29 @@ def main():
         turn = 0
         while t < b0 - 2:
             k = 1 if rng.random() < 0.7 else 2
-            text_parts = []; start = t; xs = []
+            text_parts = []; start = t; xs = []; xd = []
             for _ in range(k):
                 line = LINES[(li * 7 + int(rng.integers(0, 3))) % len(LINES)]; li += 1
                 x = tts(line, pair[turn % 2], cache, a.tts)
                 xs.append(x); text_parts.append(line)
+                if a.dub:   # a dobragem: outra voz, mesma fala, duracao +-8% (sincronizada com os labios, nao identica)
+                    dv = dvoices[voices.index(pair[turn % 2])]
+                    xx = tts(line, dv, cache, a.tts)
+                    xd.append(signal.resample(xx, max(1, int(len(x) * rng.uniform(0.92, 1.08)))))
                 if len(xs) < k:
-                    xs.append(np.zeros(int(rng.uniform(0.25, 0.6) * SR)))
+                    gap_s = np.zeros(int(rng.uniform(0.25, 0.6) * SR))
+                    xs.append(gap_s)
+                    if a.dub: xd.append(gap_s)
             x = np.concatenate(xs)
+            xdub = np.concatenate(xd) if a.dub else None
             x = x * rng.uniform(0.8, 1.0)
             i = int(start * SR)
             if i + len(x) >= n:
                 break
             dlg[i:i + len(x)] += x
+            if a.dub:
+                m = min(len(xdub), n - i)
+                dlg_d[i:i + m] += xdub[:m] * (0.8 if False else 1.0)
             # legenda "humana": entra ~um pouco antes/depois da voz, sai um pouco depois
             cs = start + rng.normal(0.0, 0.07); ce = start + len(x) / SR + rng.uniform(0.15, 0.6)
             cues.append((cs, ce, " ".join(text_parts)))
@@ -499,6 +512,11 @@ def main():
         # mesma escala nos dois para a comparacao ser justa: usa o maior
         kk = min(k6, k2 * 1.0)
         write_wav(os.path.join(a.out, "s%d_snr%d_51.wav" % (a.seed, snr)), x6 * k6, SR, 0x3F)
+        if a.dub:
+            gd = g * np.sqrt(np.mean(dlg[sp] ** 2) / max(1e-12, np.mean(dlg_d[sp] ** 2)))   # a mesma relacao voz/musica da faixa original
+            xd6 = np.stack([FL + 0.03 * gd * decorrelate(dlg_d, rng), FR + 0.03 * gd * decorrelate(dlg_d, rng), Cb + gd * dlg_d, LFE,
+                            SL + 0.07 * gd * decorrelate(dlg_d, rng), SRr + 0.07 * gd * decorrelate(dlg_d, rng)], axis=1)
+            write_wav(os.path.join(a.out, "s%d_snr%d_dub51.wav" % (a.seed, snr)), xd6 * (0.9 / max(np.abs(xd6).max(), 1e-9)), SR, 0x3F)
         write_wav(os.path.join(a.out, "s%d_snr%d_st.wav" % (a.seed, snr)), st * k2, SR, 0x3)
         print("ok", a.seed, snr, "g=%.3f" % g, "pico51=%.2f" % np.abs(x6 * k6).max(), flush=True)
 

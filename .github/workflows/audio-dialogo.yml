@@ -40,7 +40,7 @@ jobs:
       - name: Compilar o Swift (só o modo diálogo) e comparar com o Java
         run: |
           set -o pipefail
-          swiftc -O -target "$(uname -m)-apple-macos11.0" mac/Sources/AudioSync/AudioFft.swift mac/Sources/AudioSync/AudioDialogReduce.swift mac/Sources/AudioSync/AudioDialogClean.swift tools/audio-dialogo/swift/main.swift -o /tmp/dialogo-swift 2>&1 | tee res/compila.txt
+          swiftc -O -target "$(uname -m)-apple-macos11.0" mac/Sources/AudioSync/AudioFft.swift mac/Sources/AudioSync/AudioDialogReduce.swift mac/Sources/AudioSync/AudioDialogClean.swift mac/Sources/AudioSync/AudioDubTrack.swift tools/audio-dialogo/swift/main.swift -o /tmp/dialogo-swift 2>&1 | tee res/compila.txt
           /tmp/dialogo-swift /tmp/pd6s.wav > res/swift_dump.txt
           python3 tools/audio-dialogo/compara.py res/java_dump.txt res/swift_dump.txt | tee res/paridade.txt
       - uses: actions/upload-artifact@v4

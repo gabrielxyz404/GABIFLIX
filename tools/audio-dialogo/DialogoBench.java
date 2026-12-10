@@ -176,6 +176,14 @@ public class DialogoBench {
             short[] ph = DialogReduce.stereo(left, right, n, q);
             sigs = new Sig[]{sigs[0], sigs[1], new Sig("fantasmaLR", ph)};
         }
+        if (ch == 2) {   // variantes do centro estéreo (só medição): porta de banda larga e bandas mais seletivas
+            DialogReduce.Params g1 = new DialogReduce.Params(); g1.stereoMode = DialogReduce.STEREO_GATE;
+            DialogReduce.Params g2 = new DialogReduce.Params(); g2.timeAlpha = 0.85; g2.freqSpan = 3; g2.power = 3.0;
+            DialogReduce.Params g3 = new DialogReduce.Params(); g3.stereoMode = DialogReduce.STEREO_MS;
+            long cm = cpu(); short[] msOut = DialogReduce.reduce(x, ch, mask, g3); cm = cpu() - cm;
+            System.out.printf(Locale.ROOT, "C %s estereo_ms %.2f%n", label, cm / 1e6 / secs);
+            sigs = new Sig[]{sigs[0], sigs[1], new Sig("estereo_porta", DialogReduce.reduce(x, ch, mask, g1)), new Sig("estereo_bandas_seletivas", DialogReduce.reduce(x, ch, mask, g2)), new Sig("estereo_ms", msOut)};
+        }
         x = null;
 
         VadHolder vad = new VadHolder(weights);
@@ -208,6 +216,14 @@ public class DialogoBench {
         };
         HashMap<String, short[]> byName = new HashMap<>();
         for (Sig s : sigs) byName.put(s.name, s.pcm);
+for (String extraName : new String[]{"estereo_porta", "estereo_bandas_seletivas", "estereo_ms"}) if (byName.containsKey(extraName)) {
+            String[][] nv = new String[V.length + 1][];
+            System.arraycopy(V, 0, nv, 0, V.length); nv[V.length] = new String[]{extraName, extraName, "0", "0", "0"}; V = nv;
+        }
+        if (byName.containsKey("estereo_ms")) {
+            String[][] nv = new String[V.length + 1][];
+            System.arraycopy(V, 0, nv, 0, V.length); nv[V.length] = new String[]{"estereo_ms+onsets", "estereo_ms", "0", "0", "1"}; V = nv;
+        }
         if (byName.containsKey("fantasmaLR")) {
             String[][] extra = {{"fantasmaLR", "fantasmaLR", "0", "0", "0"}};
             String[][] nv = new String[V.length + 1][];

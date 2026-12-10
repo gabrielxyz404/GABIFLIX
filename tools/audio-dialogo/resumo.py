@@ -41,7 +41,7 @@ for fn in files:
             C[(grp(p[1]), p[2])].append(float(p[3]))
 
 groups = sorted({k[0] for k in W})
-variants_order = ["mono", "dialogo", "fantasmaLR", "mono+centro", "mono+silabica", "mono+onsets", "dialogo+centro", "dialogo+silabica", "dialogo+onsets", "mono+tudo", "dialogo+tudo"]
+variants_order = ["mono", "dialogo", "fantasmaLR", "estereo_porta", "estereo_bandas_seletivas", "estereo_ms", "estereo_ms+onsets", "mono+centro", "mono+silabica", "mono+onsets", "dialogo+centro", "dialogo+silabica", "dialogo+onsets", "mono+tudo", "dialogo+tudo"]
 out = []
 for g in groups:
     for win in (20, 90):

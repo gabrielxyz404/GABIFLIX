@@ -11,6 +11,9 @@ struct DialogParams {
     var timeAlpha = 0.7
     var freqSpan = 2
     var power = 2.0
+    // stereoMS (média/diferença por bin, com rejeição tonal estável)
+    var msLowHz = 220.0, msHighHz = 3800.0, msSide = 0.8, msTonal = 0.75, msFloor = 0.15, msEma = 0.9
+    var msHist = 25
 }
 
 struct DialogFmt {
@@ -21,7 +24,7 @@ struct DialogFmt {
 }
 
 enum DialogReduce {
-    static let stereoMid = 0, stereoGate = 1, stereoBands = 2
+    static let stereoMid = 0, stereoGate = 1, stereoBands = 2, stereoMS = 3
 
     // ------------------------------------------------------------------ cabeçalho do WAV
     private static func u16(_ b: [UInt8], _ i: Int) -> Int { return Int(b[i]) | Int(b[i + 1]) << 8 }
@@ -162,6 +165,8 @@ enum DialogReduce {
         private var lr = [Double](repeating: 0, count: 257), li = [Double](repeating: 0, count: 257)
         private var rr = [Double](repeating: 0, count: 257), ri = [Double](repeating: 0, count: 257)
         private var gNum = 0.0, gDen = 0.0
+        private var hist = [[Double]](), base = [Double]()
+        private var histN = 0, histPos = 0
         private var have = 0
         private var frames = 0
         private(set) var emitted = 0
@@ -191,7 +196,40 @@ enum DialogReduce {
 
         private func frame(_ sink: ([Int16], Int) -> Void) {
             let N = StereoCenter.N, H = StereoCenter.H, bins = StereoCenter.BINS
-            if P.stereoMode == DialogReduce.stereoGate {
+            if P.stereoMode == DialogReduce.stereoMS {
+                for i in 0..<N { re[i] = inL[i] * win[i]; im[i] = inR[i] * win[i] }
+                fft.transform(&re, &im, false)
+                if hist.isEmpty { hist = [[Double]](repeating: [Double](repeating: 0, count: bins), count: P.msHist); base = [Double](repeating: 0, count: bins) }
+                let kLo = Int((P.msLowHz * Double(N) / 16000.0).rounded(.up)), kHi = Int((P.msHighHz * Double(N) / 16000.0).rounded(.down))
+                var mre = [Double](repeating: 0, count: bins), mim = [Double](repeating: 0, count: bins)
+                for k in 0..<bins {
+                    let nk = (N - k) & (N - 1)
+                    let ar = re[k], ai = im[k], br = re[nk], bi = im[nk]
+                    let l_r = 0.5 * (ar + br), l_i = 0.5 * (ai - bi), r_r = 0.5 * (ai + bi), r_i = -0.5 * (ar - br)
+                    let m_r = 0.5 * (l_r + r_r), m_i = 0.5 * (l_i + r_i), s_r = 0.5 * (l_r - r_r), s_i = 0.5 * (l_i - r_i)
+                    mre[k] = m_r; mim[k] = m_i
+                    let mm = (m_r * m_r + m_i * m_i).squareRoot(), ss = (s_r * s_r + s_i * s_i).squareRoot()
+                    hist[histPos][k] = (k >= kLo && k <= kHi) ? max(0.0, mm - P.msSide * ss) : 0.0
+                }
+                let curIdx = histPos
+                histPos = (histPos + 1) % P.msHist
+                if histN < P.msHist { histN += 1 }
+                for k in 0..<bins {
+                    var mn = Double.greatestFiniteMagnitude
+                    for h in 0..<histN { let v = hist[h][k]; if v < mn { mn = v } }
+                    base[k] = P.msEma * base[k] + (1 - P.msEma) * mn
+                    let A = hist[curIdx][k]
+                    let Ac = max(P.msFloor * A, A - P.msTonal * base[k])
+                    let mm = (mre[k] * mre[k] + mim[k] * mim[k]).squareRoot()
+                    let g = mm > 1e-12 ? Ac / mm : 0.0
+                    re[k] = mre[k] * g; im[k] = mim[k] * g
+                    if k > 0 && k < bins - 1 { re[N - k] = re[k]; im[N - k] = -im[k] }
+                }
+                im[0] = 0; im[bins - 1] = 0
+                fft.transform(&re, &im, true)
+                let inv = 1.0 / Double(N)
+                for i in 0..<N { acc[i] += re[i] * inv * win[i] }
+            } else if P.stereoMode == DialogReduce.stereoGate {
                 var sumLR = 0.0, sumPow = 0.0
                 for i in 0..<N { let a = inL[i] * win[i], b = inR[i] * win[i]; sumLR += a * b; sumPow += 0.5 * (a * a + b * b) }
                 gNum = P.timeAlpha * gNum + (1 - P.timeAlpha) * sumLR

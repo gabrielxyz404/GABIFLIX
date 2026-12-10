@@ -57,7 +57,15 @@ let x6 = signal(6, 12), x2 = signal(2, 12)
 dump("c51", DialogReduce.reduce(x6, 6, 0x3F, P))
 var q = DialogParams(); q.centerLR = 0.25
 dump("c51k", DialogReduce.reduce(x6, 6, 0x60F, q))
-for mode in 0..<3 { var m = DialogParams(); m.stereoMode = mode; dump("st\(mode)", DialogReduce.reduce(x2, 2, 0x3, m)) }
+for mode in 0..<4 { var m = DialogParams(); m.stereoMode = mode; dump("st\(mode)", DialogReduce.reduce(x2, 2, 0x3, m)) }
+let tr: [(String, String)] = [("pt", "Portuguese 5.1"), ("por", "Commentary"), ("ru", "Lektor"), ("eng", "Audio Description"), ("ja", ""), ("pl", ""), ("fr", "Director cut"), ("xx", ""), ("de-DE", "Voice Over"), ("kor", "Dolby")]
+for (i, t) in tr.enumerated() {
+    let a = DubTrack.eligible(t.0, t.1, visualImpaired: false, commentary: false, channels: 6) ? 1 : 0
+    let b = DubTrack.eligible(t.0, t.1, visualImpaired: false, commentary: true, channels: 6) ? 1 : 0
+    let c = DubTrack.eligible(t.0, t.1, visualImpaired: false, commentary: false, channels: 2) ? 1 : 0
+    let d = DubTrack.crossCheck(Double(i) * 0.3, i % 3) ? 1 : 0
+    print("dub \(i) \(a)\(b)\(c)\(d)")
+}
 var xs = x6
 for i in 0..<(xs.count / 6) { xs[i * 6 + 2] = 0 }
 dump("c51mudo", DialogReduce.reduce(xs, 6, 0x3F, P))
