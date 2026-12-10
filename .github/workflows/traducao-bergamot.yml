@@ -1,0 +1,91 @@
+name: Tradução de legendas, Bergamot nativo em ARM (medição, sem publicar)
+
+# Compila o bergamot-translator (Marian, caminho ruy) no runner ARM e mede o modelo en-pt do Firefox Translations: tempo por 100 falas, RAM de pico.
+# Só dispara em legendas-traducao-berg-*. Resultados na branch legendas-traducao-out-berg-<ramo>.
+on:
+  push:
+    branches: ['legendas-traducao-berg-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential cmake git libprotobuf-dev protobuf-compiler libpcre2-dev libboost-all-dev libgoogle-perftools-dev time ccache
+          nproc; free -m; cmake --version | head -1; g++ --version | head -1
+      - name: Obter o bergamot-translator com os submódulos
+        run: |
+          git clone --depth 1 https://github.com/mozilla/bergamot-translator bt
+          cd bt
+          git submodule update --init --depth 1 3rd_party/marian-dev 3rd_party/ssplit-cpp 3rd_party/pybind11 || git submodule update --init 3rd_party/marian-dev 3rd_party/ssplit-cpp 3rd_party/pybind11
+          cd 3rd_party/marian-dev && git submodule update --init --depth 1 --recursive src/3rd_party/sentencepiece src/3rd_party/ruy src/3rd_party/simd_utils src/3rd_party/intgemm 2>&1 | tail -5 || git submodule update --init --recursive
+          cd ../.. && git -C 3rd_party/marian-dev log -1 --format=%h && git log -1 --format=%h
+      - name: Compilar (ruy em ARM)
+        run: |
+          cd bt && mkdir -p build && cd build
+          T0=$(date +%s)
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF -DCMAKE_CXX_COMPILER_LAUNCHER=ccache 2>&1 | tee ../../cmake.log | tail -25
+          make -j4 bergamot 2>&1 | tee ../../make.log | tail -25
+          echo "compilacao_s=$(( $(date +%s) - T0 ))" | tee ../../compilacao.txt
+          ls -la app/bergamot && ./app/bergamot --version
+      - name: Modelo en-pt da Mozilla e medição
+        run: |
+          mkdir -p modelo out
+          python3 tools/legendas-traducao/modelo_mozilla.py modelo | tee out/modelo.txt
+          PREF=$(realpath bt/3rd_party/ssplit-cpp/nonbreaking_prefixes/nonbreaking_prefix.en)
+          cat > modelo/config.yml <<CFG
+          relative-paths: true
+          models:
+            - model.enpt.intgemm.alphas.bin
+          vocabs:
+            - vocab.enpt.spm
+            - vocab.enpt.spm
+          shortlist:
+            - lex.50.50.enpt.s2t.bin
+            - false
+          beam-size: 1
+          normalize: 1.0
+          word-penalty: 0
+          max-length-break: 128
+          mini-batch-words: 1024
+          workspace: 128
+          max-length-factor: 2.0
+          skip-cost: true
+          quiet: true
+          quiet-translation: true
+          gemm-precision: int8shiftAlphaAll
+          alignment: soft
+          ssplit-mode: paragraph
+          ssplit-prefix-file: $PREF
+          CFG
+          sed -i 's/^          //' modelo/config.yml
+          python3 - <<'PY'
+          import re
+          t=open("tools/legendas-traducao/fixtures/alice-pd.en.srt",encoding="utf-8").read().replace("\r","")
+          xs=[" ".join(l.strip() for l in b.split("\n")[2:] if l.strip()) for b in re.split(r"\n\s*\n",t.strip()) if "-->" in b]
+          open("out/entrada100.txt","w",encoding="utf-8").write("\n".join(xs[:100])+"\n")
+          print(len(xs[:100]),"falas",sum(len(x.split()) for x in xs[:100]),"palavras")
+          PY
+          for th in 1 2 4; do
+            /usr/bin/time -v -o out/tempo-$th.txt bt/build/app/bergamot --model-config-paths modelo/config.yml --cpu-threads $th < out/entrada100.txt > out/saida-$th.txt 2> out/erro-$th.txt || true
+            echo "== threads=$th"; grep -E "Elapsed|Maximum resident" out/tempo-$th.txt; wc -l out/saida-$th.txt; head -3 out/saida-$th.txt; tail -3 out/erro-$th.txt
+          done
+          { nproc; lscpu | head -12; ls -la modelo; du -sh modelo; } > out/maquina.txt 2>&1
+          cat out/maquina.txt | head -30
+      - name: Publicar os resultados
+        if: always()
+        run: |
+          mkdir -p out; cp -f cmake.log make.log compilacao.txt out/ 2>/dev/null || true
+          tail -300 out/make.log > out/make-fim.log 2>/dev/null; rm -f out/make.log
+          cd out
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultado
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-berg-${GITHUB_REF_NAME##*-}
