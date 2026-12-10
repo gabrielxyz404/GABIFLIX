@@ -458,10 +458,14 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             SubtitleSync.AlignReport ar = SubtitleSync.alignAll(ok, refStarts, lg);
             pk.aligned = ar.aligned;
             // pré-arranque: a duração REAL do ficheiro (cabeçalho, 1-2 pedidos Range de ~144 KiB) manda, como no player; sem ela o runtime do catálogo
-            long fileMs = SourceProbe.duration(null, src.url, 2500);
+            HeaderInfo hdrInfo = SourceProbe.info(null, src.url, 2500);
+            long fileMs = hdrInfo.durationMs;
             if (fileMs > 0) bytes.addAndGet(SourceProbe.lastBytes);
+            SubtitleSync.PreCtx pctx = new SubtitleSync.PreCtx();
+            pctx.ctrFpsMilli = hdrInfo.fpsMilli;
+            pctx.embeddedText = hdrInfo.embeddedTextSubs();
             long len = fileMs >= SourceVersion.MIN_REAL_MS ? fileMs : runtimeMs > 0 ? runtimeMs : 100 * 60_000L;
-            pk.ranked = SubtitleSync.rank(ok, len, fname, lg);
+            pk.ranked = SubtitleSync.rank(ok, len, fname, pctx, lg);
             pk.kind = ar.refKind.equals("nenhuma") ? "lista" : ar.refKind;
             return pk;
         } catch (Exception e) {

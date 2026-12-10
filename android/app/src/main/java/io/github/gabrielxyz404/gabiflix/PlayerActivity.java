@@ -2548,10 +2548,11 @@ public class PlayerActivity extends Activity {
         // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
         final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;   // gfSubsBase: só nos testes (addon de legendas falso)
         final long[] probeBox = {0};
+        final HeaderInfo[] infoBox = {null};
         final java.util.concurrent.CountDownLatch probeDone = new java.util.concurrent.CountDownLatch(1);
         final long preT0 = SystemClock.uptimeMillis();
         Thread probeT = new Thread(() -> {
-            try { probeBox[0] = SourceProbe.duration(null, url, 3000); } catch (Throwable ignored) {} finally { probeDone.countDown(); }
+            try { HeaderInfo hi = SourceProbe.info(null, url, 3000); infoBox[0] = hi; probeBox[0] = hi.durationMs; } catch (Throwable ignored) {} finally { probeDone.countDown(); }
         }, "gf-pre-sonda");
         probeT.setDaemon(true);
         probeT.start();
@@ -2651,11 +2652,13 @@ public class PlayerActivity extends Activity {
             }
             refTextsAll = new ArrayList<>(refTextBox);   // v5: os textos das referências (no máximo 3), para o consenso por tempos (depois de as transferências acabarem)
             boolean embRef = false;
+            final long[][] embStartsBox = {null};
             if (embFut != null) {
                 try {
                     EmbeddedSubs.Out eo = embFut.get(6, java.util.concurrent.TimeUnit.SECONDS);
                     if (eo.starts != null && eo.starts.length >= 20) {
                         refStarts.add(eo.starts);
+                        embStartsBox[0] = eo.starts;
                         refLang = eo.lang;
                         embRef = true;
                         glog("referência de tempo do próprio arquivo: legenda embutida " + langShort(eo.lang) + " (" + eo.starts.length + " falas lidas do índice em " + eo.ms + " ms)");
@@ -2690,7 +2693,22 @@ public class PlayerActivity extends Activity {
             final long preWaitedMs = SystemClock.uptimeMillis() - preWait0;
             final long fPreMs = preMs;
             StringBuilder preLg = new StringBuilder();
-            if (preMs >= SourceVersion.MIN_REAL_MS) SubtitleSync.prepareByDuration(ok, preMs, fname, preLg);
+            // o que o cabeçalho (os mesmos 128 KiB da duração) diz do ficheiro: fps REAL e legendas embutidas; mais as referências e os tempos da embutida (se já se leram) para o consenso
+            final HeaderInfo hdr = preMs > 0 ? infoBox[0] : null;
+            final SubtitleSync.PreCtx pctx = new SubtitleSync.PreCtx();
+            if (hdr != null) { pctx.ctrFpsMilli = hdr.fpsMilli; pctx.embeddedText = hdr.embeddedTextSubs(); }
+            for (String rt : refTextsAll) {
+                try {
+                    SubtitleSync.RefIn ri = new SubtitleSync.RefIn();
+                    ri.id = "r" + pctx.refs.size();
+                    ri.cues = io.github.gabrielxyz404.gabiflix.audiosync.Cue.parseSrt(rt);
+                    if (ri.cues.length >= 20 && !(sr != null && sr.refsAssumed)) pctx.refs.add(ri);
+                } catch (Throwable ignored) {}
+            }
+            if (embStartsBox[0] != null) pctx.embStarts = embStartsBox[0];
+            preCtx = pctx;
+            if (preMs >= SourceVersion.MIN_REAL_MS) SubtitleSync.preparePre(ok, preMs, fname, pctx, preLg);
+            if (hdr != null) glog("pré-arranque: contentor " + hdr);
             glog("pré-arranque: duração do ficheiro pelo cabeçalho " + (preMs > 0 ? preMs / 1000 + " s" : "não chegou a tempo (usa a do leitor)") + "; espera extra " + preWaitedMs + " ms (sonda " + (SystemClock.uptimeMillis() - preT0) + " ms desde o início, " + SourceProbe.lastBytes + " bytes)" + preLg);
             boolean anyHashPre = false;
             ArrayList<Long> endsL = new ArrayList<>();
@@ -2827,7 +2845,7 @@ public class PlayerActivity extends Activity {
                 : "PT embutida mantida, sem validação (sem referência de tempo confiável)";
         if (cands.isEmpty()) return;
         StringBuilder lg = new StringBuilder("ranking das legendas:");
-        ArrayList<SubtitleSync.Cand> use = SubtitleSync.rank(cands, len, srcName, lg);
+        ArrayList<SubtitleSync.Cand> use = SubtitleSync.rank(cands, len, srcName, preCtx, lg);
         glog(lg.toString());
         final boolean embeddedFirst = embeddedPtId != NO_TRACK;
         for (int i = 0; i < use.size() && i < 6; i++) {
@@ -2909,6 +2927,8 @@ public class PlayerActivity extends Activity {
     private volatile ArrayList<long[]> refStartsAll = new ArrayList<>();
     /** v5: textos das referências de outro idioma (no máximo 3) */
     private volatile ArrayList<String> refTextsAll = new ArrayList<>();
+    /** o que o pré-arranque sabe do ficheiro (fps real do contentor, referências, embutida); usado também no ranking com a duração do leitor */
+    private volatile SubtitleSync.PreCtx preCtx = new SubtitleSync.PreCtx();
     private volatile ArrayList<SubtitleSync.Cand> candsSnap = new ArrayList<>();
     /** motor da sincronização automática: para ligar outro (ex.: o que ouve o áudio) basta trocar este campo por outro AutoSync.Engine */
     private AutoSync.Engine autoEngine = new AutoSync.RefEngine(() -> refStartsAll, () -> candsSnap);

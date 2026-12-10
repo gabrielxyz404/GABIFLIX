@@ -1,3 +1,4 @@
+import io.github.gabrielxyz404.gabiflix.HeaderInfo;
 import io.github.gabrielxyz404.gabiflix.SubtitlePre;
 
 import java.util.Locale;
@@ -104,6 +105,17 @@ public final class Vetores {
         v("meio aplica negativo", SubtitlePre.midApply(true, 2, -30_000, true));
         v("meio aplica sem change", SubtitlePre.midApply(false, 2, 4000, true));
         v("constantes", SubtitlePre.MAX_PT + "," + SubtitlePre.PRE_WAIT_MS + "," + SubtitlePre.PRE_SWAP_MAX_POS_MS + "," + SubtitlePre.MID_MAX_WINDOWS);
+
+        // primeiro fotograma: o contentor (família de fps) desempata a escala contra o "genérico longo"; a escala provada pelo consenso manda
+        for (int f : new int[]{0, 19200, 23976, 23980, 24000, 25000, 29970, 30000, 47952, 50000, 59940, 60000}) v("familia fps=" + f, HeaderInfo.fpsClassOf(f));
+        // uma legenda PAL (25 fps) num filme de 23,976 de 100 min: acaba ~4,3 % antes (a diferença cabe no genérico longo de 330 s)
+        long pal = Math.round(film * 23.976 / 25.0) - 60_000;   // fim da legenda de 25 fps quando o ficheiro tem 'film' de duração e 60 s de créditos na escala certa
+        for (int ctr : new int[]{0, 24, 25}) for (double pr : new double[]{0, 1.0, 25.0 / 23.976}) for (int fp : new int[]{0, 23976, 25000})
+            v("tier5 real=" + film + " end=" + (film - 290_000) + " fps=" + fp + " ctr=" + ctr + " prova=" + f4(pr), SubtitlePre.endTier(film, film - 290_000 * 1L - 0, fp, ctr, pr));
+        for (int ctr : new int[]{0, 24, 25}) for (int fp : new int[]{23976, 25000}) for (long e : new long[]{film - 290_000, film - 60_000, film - 20_000})
+            v("prova5 real=" + film + " end=" + e + " fps=" + fp + " ctr=" + ctr, f4(SubtitlePre.scaleProof(film, Math.round(e / 1.0), fp, 0, ctr)));
+        v("prova5 rocky-25", f4(SubtitlePre.scaleProof(5490_000, 4991_000, 25000, 0, 24)) + "," + f4(SubtitlePre.scaleProof(5490_000, 4991_000, 25000, 0, 0)));
+        v("tier5 rocky-pob", SubtitlePre.endTier(5490_000, 5202_000, 23976, 24, 0) + "," + SubtitlePre.endTier(5490_000, 5202_000, 23976, 0, 0) + "," + SubtitlePre.endTier(5490_000, 5202_000, 25000, 24, 0) + "," + SubtitlePre.endTier(5490_000, 5202_000, 25000, 0, 0));
 
         String res = out.toString();
         if (a.length > 1 && a[0].equals("conferir")) {
