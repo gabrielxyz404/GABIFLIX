@@ -21,7 +21,7 @@ public class V5Parity {
 
     static String f(String fmt, Object... a) { return String.format(Locale.ROOT, fmt, a); }
 
-    static String cand(Arbiter.Cand c) { return c == null ? "-" : f("g%d/%.5f/%+.0f/%.1f/%d/%.2f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage); }
+    static String cand(Arbiter.Cand c) { return c == null ? "-" : f("g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage); }
 
     public static void main(String[] a) throws Exception {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 3;
