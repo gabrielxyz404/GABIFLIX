@@ -61,6 +61,8 @@ public final class Arbiter {
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
         public boolean thirdsRule = true;
         public double thirdsCoverage = 0.60;
+        /** troca de membro: nunca se o estado ATUAL da legenda ativa tem apoio (>= swapBlockSupport regiões com e >= zSupport no seu atraso) ou é a 2.ª hipótese a menos de 2*margin da melhor: só se troca quando o estado atual é claramente contrariado */
+        public int swapBlockSupport = 2;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
         public double zContra = 5.0, zContraShort = 1.5;
         public int maxContra = 0;
@@ -284,6 +286,10 @@ public final class Arbiter {
         public int contradicts;
         /** só diagnóstico (numeros): evidência por região da hipótese "sem correção" e da melhor, e o centro de cada região (minutos de filme) */
         public String diag = "";
+        /** regiões que apoiam o estado atual da ativa (e >= zSupport no atraso cur); só o grupo da ativa tem estado atual */
+        public int curSupport;
+        /** a 2.ª hipótese é o estado atual e está a menos de 2*margin da melhor */
+        public boolean curNearBest;
         /** NEED_MORE por falta de janelas nalgum terço do filme: máscara de bits (1 = 1.º terço, 2 = 2.º, 4 = 3.º) dos terços SEM janela */
         public int missingThirds;
         public String describe() {
@@ -386,6 +392,13 @@ public final class Arbiter {
             dg.append(']');
             V.diag = dg.toString();
         }
+        for (double[] ce2 : curEg.values()) {
+            if (ce2 == null) continue;
+            int n = 0;
+            for (double x : ce2) if (x >= P.zSupport) n++;
+            V.curSupport = Math.max(V.curSupport, n);
+        }
+        V.curNearBest = s != null && s.cur && b.total - s.total < 2 * P.margin;
         Cand mate = null;
         for (Cand c : all) if (c != b && c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.k - b.k) > 1e-9 && (mate == null || c.total > mate.total)) mate = c;
         boolean famAmbiguous = mate != null && !b.cur && b.total - mate.total < P.famMargin;

@@ -313,6 +313,11 @@ public final class V5Flow {
     }
 
     /** o membro de maior Z entre os que o árbitro aceita (APPLY/ALREADY) com a sua máscara, com Z e cobertura fortes e a concordar com o referencial do grupo; null = nenhum serve */
+    /** o estado atual da ativa tem apoio: não se troca de legenda por membro (só quando está claramente contrariado) */
+    static boolean b0blocked(Arbiter.Verdict main, Arbiter.Params AB) {
+        return main.curSupport >= AB.swapBlockSupport || main.curNearBest;
+    }
+
     static String evid(Arbiter.Cand c) {
         StringBuilder b = new StringBuilder("[");
         if (c.eRegion != null) for (int r = 0; r < c.eRegion.length; r++) b.append(r > 0 ? "," : "").append(String.format(Locale.ROOT, "%.1f", c.eRegion[r]));
@@ -337,6 +342,11 @@ public final class V5Flow {
             boolean agrees = acc.size() > 1 ? (agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs : dMain <= AB.memberAgreeMs;   // um só membro aceite: tem de concordar com a hipótese do pivô (sem exceção por cobertura fraca do pivô)
             lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f eRegiao=%s regioes=%d] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain, evid(c), m.v.regions));
             if (sel == null && strong && agrees) sel = m;
+        }
+        if (sel != null && !b0blocked(main, AB)) { /* troca permitida */ }
+        else if (sel != null) {
+            lg.append(String.format(Locale.ROOT, "TROCA BLOQUEADA: o estado atual tem apoio (regioes=%d, 2.a hipotese e o estado atual=%b) ", main.curSupport, main.curNearBest));
+            sel = null;
         }
         o.members = lg.toString();
         return sel;

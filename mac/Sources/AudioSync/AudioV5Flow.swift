@@ -316,6 +316,8 @@ enum AudioV5Flow {
             let agrees = acc.count > 1 ? ((agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs) : dMain <= AB.memberAgreeMs
             if sel == nil && strong && agrees { sel = m }
         }
+        // o estado atual da ativa tem apoio: não se troca de legenda por membro (só quando está claramente contrariado)
+        if sel != nil && (main.curSupport >= AB.swapBlockSupport || main.curNearBest) { return nil }
         return sel
     }
 
