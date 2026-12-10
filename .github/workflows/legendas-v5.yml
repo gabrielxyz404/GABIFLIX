@@ -1,0 +1,54 @@
+name: Legendas v5 (provas, sem publicar)
+
+# Só corre nos branches legendas-v5-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): usa fixtures (só tempos, sem texto) e mocks.
+on:
+  push:
+    branches: ['legendas-v5-run-*']
+
+permissions:
+  contents: read
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Consenso por tempos (Rocky IV real, sintéticos, CPU) e vetores de paridade
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
+          mkdir -p /tmp/v5
+          javac -nowarn -encoding UTF-8 -d /tmp/v5 $D/*.java tools/legendas-v5/*.java
+          F=tools/legendas-v5/fixtures/rocky4-tempos.json
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 5 | tee consenso-rocky.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusSynth $F | tee consenso-synth.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusParity $F > /tmp/consensus.java.txt
+          diff /tmp/consensus.java.txt tools/legendas-v5/expected-consensus.txt && echo "vetores do consenso: iguais ao esperado"
+          echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
+          java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 1 | grep CPU | tee -a consenso-rocky.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consenso-jvm
+          path: consenso-*.txt
+
+  mac-consenso:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar o testador (só o motor) e verificar a paridade do consenso Java x Swift
+        run: |
+          tools/mac-audio/build-test.sh /tmp/audiotest 2>&1 | tail -30
+          /tmp/audiotest consensus tools/legendas-v5/fixtures/rocky4-tempos.json tools/legendas-v5/expected-consensus.txt | tee consenso-swift.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consenso-swift
+          path: consenso-swift.txt
