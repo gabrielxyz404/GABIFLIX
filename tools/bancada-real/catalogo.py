@@ -27,13 +27,20 @@ def clean_title(t):
     return t.strip()
 
 
+def sv(x):
+    """os campos do archive.org podem vir como lista"""
+    if isinstance(x, list):
+        x = x[0] if x else ""
+    return "" if x is None else str(x)
+
+
 def year_of(doc):
     for k in ("year", "date"):
-        v = str(doc.get(k) or "")
+        v = sv(doc.get(k))
         m = re.search(r"(1[89]\d\d|20\d\d)", v)
         if m:
             return int(m.group(1))
-    m = re.search(r"\((1[89]\d\d|20\d\d)\)", doc.get("title") or "")
+    m = re.search(r"\((1[89]\d\d|20\d\d)\)", sv(doc.get("title")))
     return int(m.group(1)) if m else 0
 
 
@@ -51,10 +58,10 @@ def descobrir(limite):
             if not docs:
                 break
             for d in docs:
-                i = d.get("identifier")
+                i = sv(d.get("identifier"))
                 if i and i not in seen:
                     seen.add(i)
-                    out.append({"ia": i, "titulo": d.get("title") if isinstance(d.get("title"), str) else (d.get("title") or [""])[0], "ano": year_of(d), "downloads": int(d.get("downloads") or 0)})
+                    out.append({"ia": i, "titulo": sv(d.get("title")), "ano": year_of(d), "downloads": int(float(sv(d.get("downloads")) or 0))})
     out.sort(key=lambda x: -x["downloads"])
     return out[:limite]
 
