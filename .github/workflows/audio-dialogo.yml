@@ -81,11 +81,11 @@ jobs:
       - name: Compilar
         run: |
           mkdir -p cls
-          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ProbeOrder.java
+          javac -nowarn -d cls $(find android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync -name '*.java') tools/audio-dialogo/DialogoBench.java tools/audio-dialogo/ProbeOrder.java tools/audio-dialogo/ArbBench.java
       - name: Gerar o material (voz espeak-ng no C; música, efeitos e burburinho fora do C)
         run: |
           mkdir -p syn
-          for s in 1 2 3; do python3 tools/audio-dialogo/gen_sintetico.py --out syn --seed $s --minutes 6 --tts espeak --snr -6 -10 -15; done
+          for s in 1 2 3; do python3 tools/audio-dialogo/gen_sintetico.py --out syn --seed $s --minutes 6 --tts espeak --dub --snr -6 -10 -15; done
           ls -la syn | head -30
       - name: Medir mono x diálogo (WAV direto, mono emulado)
         run: |
@@ -115,6 +115,13 @@ jobs:
           mkdir -p res
           f=vlc/s1_-10_51.ac3
           for i in 1 2 3; do python3 tools/audio-dialogo/vlcrun.py $f /tmp/m.wav mono 0 120; python3 tools/audio-dialogo/vlcrun.py $f /tmp/n.wav nativo 0 120; done | tee res/vlc_custo.txt
+      - name: Arbitragem com a faixa 5.1 dobrada (principal 2.0 + dobragem 5.1 de outra voz)
+        run: |
+          mkdir -p res/arb
+          for s in 1 2 3; do for snr in -6 -10 -15; do
+            java -Xmx3g -cp cls io.github.gabrielxyz404.gabiflix.audiosync.ArbBench s${s}_arb${snr#-} syn/s${s}_snr${snr}_st.wav syn/s${s}_snr${snr}_dub51.wav syn/s$s.srt android/app/src/main/assets/silero_v5_16k.bin > res/arb/s${s}_${snr}.txt
+          done; done
+          python3 tools/audio-dialogo/resumo_arb.py res/arb/*.txt | tee res/resumo_arb.md
       - name: Resumo
         run: |
           python3 tools/audio-dialogo/resumo.py res/direto/*.txt > res/resumo_direto.md
