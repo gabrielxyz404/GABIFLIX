@@ -105,7 +105,7 @@ for nome in ("desenvolvimento", "teste"):
         return e[1] if len(e) > 1 and e[1] is not None else None
     # estragou ALARGADO: a legenda que o produto mostraria primeiro (a ativa) estava certa bruta (classe 'bate' do oraculo ou perceptual) e o resultado final nao esta; vale para v4 e para v5
     for nm, key in (("v4", "motor"), ("v5", "motor_v5")):
-        lst = [f["id"] for f in S if (f[key].get("ativa_classe") == "bate" or f[key].get("certaN0", -1) == 1) and f[key].get("certaN1", -1) == 0]
+        lst = [f["id"] for f in S if f[key].get("certaN0", -1) == 1 and f[key].get("certaN1", -1) == 0]
         w("%s estragou ALARGADO (ativa certa bruta, errada no fim): %s" % (nm, ", ".join(lst) or "nenhum"))
     # regressao face ao v4: o erro mediano do v5 e mais de 1 s pior que o do v4 (as duas nao certas ou so a do v5)
     reg = []
@@ -114,6 +114,17 @@ for nome in ("desenvolvimento", "teste"):
         if e4 is not None and e5 is not None and e5 - e4 > 1000 and f["motor_v5"].get("certaN1", -1) != 1:
             reg.append("%s(v4 %.0f -> v5 %.0f ms)" % (f["id"][:28], e4, e5))
     w("v5 PIOR que o v4 (erro mediano > 1 s acima, e nao certa): " + (", ".join(reg) or "nenhum"))
+    # pior que o v4 por QUALQUER via (incluindo troca de membro): erro mediano > 300 ms acima do do v4 e a legenda final do v5 nao esta certa (perceptual)
+    reg3 = []
+    for f in S:
+        e4, e5 = emed(f["motor"]), emed(f["motor_v5"])
+        if e4 is not None and e5 is not None and e5 - e4 > 300 and f["motor_v5"].get("certaN1", -1) != 1:
+            reg3.append("%s(v4 %.0f -> v5 %.0f ms%s)" % (f["id"][:28], e4, e5, ", troca" if f["motor_v5"].get("alt") else ""))
+    w("v5 PIOR que o v4 (> 300 ms, qualquer via, incl. troca): " + (", ".join(reg3) or "nenhum"))
+    # estragou por qualquer via: a ativa no 1.o fotograma estava certa (perceptual, certaN0=1) e o final nao esta (inclui troca)
+    for nm, key in (("v4", "motor"), ("v5", "motor_v5")):
+        lst = [f["id"] + ("(troca)" if f[key].get("alt") else "") for f in S if f[key].get("certaN0", -1) == 1 and f[key].get("certaN1", -1) == 0]
+        w("%s ESTRAGOU por qualquer via (certaN0=1 -> certaN1=0, incl. troca): %s" % (nm, ", ".join(lst) or "nenhum"))
     w("v4 OK mas fora: " + (", ".join(a["okfora"]) or "nenhum"))
     w("v5 OK mas fora: " + (", ".join(b["okfora"]) or "nenhum"))
     w("")

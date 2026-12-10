@@ -31,6 +31,8 @@ enum AudioArbiter {
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme ou se o consenso diz que a legenda é inteira; senão NEED_MORE e pede o terço em falta */
         var thirdsRule = true
         var thirdsCoverage = 0.60
+        /** troca de membro: nunca se o estado ATUAL da ativa tem apoio (>= swapBlockSupport regiões com e >= zSupport no atraso cur) ou é a 2.ª hipótese a menos de 2*margin da melhor */
+        var swapBlockSupport = 2
         var zContra = 5.0, zContraShort = 1.5
         var maxContra = 0
         var famMargin = 4.0, famCoverage = 0.55
@@ -235,6 +237,9 @@ enum AudioArbiter {
         var contradicts = 0
         /** NEED_MORE por falta de janelas nalgum terço: máscara de bits dos terços SEM janela */
         var missingThirds = 0
+        /** regiões que apoiam o estado atual da ativa; a 2.ª hipótese é o estado atual e está a menos de 2*margin da melhor */
+        var curSupport = 0
+        var curNearBest = false
         func describe() -> String {
             return STATE[state] + " " + note + (best == nil ? "" : " | melhor " + best!.label()) + (second == nil ? "" : " | 2.ª " + second!.label())
         }
@@ -252,6 +257,7 @@ enum AudioArbiter {
         let V = Verdict()
         var all: [Cand] = []
         var regions = 0, blocks = 0
+        var curSupportMax = 0
         for g in 0..<obs.count {
             if obs[g].isEmpty { continue }
             let R = nRegions(obs[g])
@@ -269,6 +275,14 @@ enum AudioArbiter {
             for k in ks {
                 var e = [[Double]](repeating: [Double](repeating: 0, count: 2 * P.lagFrames + 1), count: R)
                 let S = sumCurve(obs[g], R, k, P, &e)
+                if hasCur && abs(k - curK![g]) < 1e-9 && !curD![g].isNaN {
+                    let ci = Int(floor(curD![g] / (Double(P.frameMs) * k) + 0.5)) + P.lagFrames
+                    if ci >= 0 && ci < S.count {
+                        var n = 0
+                        for r in 0..<R where e[r][ci] >= P.zSupport { n += 1 }
+                        curSupportMax = max(curSupportMax, n)
+                    }
+                }
                 let pk = peaks(S, 2, P)
                 let lp = log(priorOf(P, k, hasCur ? curK![g] : Double.nan, hasCur))
                 for c in pk {
@@ -302,6 +316,8 @@ enum AudioArbiter {
             s = c; break
         }
         V.best = b; V.second = s
+        V.curSupport = curSupportMax
+        V.curNearBest = s != nil && s!.cur && b.total - s!.total < 2 * P.margin
         var mate: Cand? = nil
         for c in all where c !== b && c.g == b.g && abs(c.k - b.k) <= P.kFamily && abs(c.k - b.k) > 1e-9 && (mate == nil || c.total > mate!.total) { mate = c }
         let famAmbiguous = mate != nil && !b.cur && b.total - mate!.total < P.famMargin
