@@ -48,6 +48,8 @@ public final class Arbiter {
         public double noCorrTolMs = 350, noCorrKEps = 0.0005;
         /** "já certa" não exige cobertura do filme (se está errada, ficar como está não piora nada) */
         public double alreadyCoverage = 0.0;
+        /** ALREADY_ALIGNED: com evidência dos inícios de fala e uma correção medida >= isto (ms), aplica-se em vez de deixar (0 = desligado) */
+        public double alreadyOnsetTolMs = 250;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
         public double zContra = 5.0, zContraShort = 1.5;
         public int maxContra = 0;

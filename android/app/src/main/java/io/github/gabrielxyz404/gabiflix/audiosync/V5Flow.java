@@ -38,6 +38,10 @@ public final class V5Flow {
         /** quantas janelas curtas extra se pediram e se o orçamento de bytes as limitou */
         public int extraWins;
         public boolean budgetStop;
+        /** inícios de fala (VAD) contra os da legenda levada ao tempo final: n, mediana (ms), correção proposta (ms), se tem evidência (so para registo e para a regra do ALREADY_ALIGNED) */
+        public int onN = -1;
+        public double onMed = Double.NaN, onCorr = Double.NaN;
+        public boolean onEv;
         public String note = "";
         /** a transformação aplicada (tempo da legenda escolhida -> tempo do ficheiro); null se OK/recusada (para guardar e desfazer) */
         public Consensus.Xform xform;
@@ -180,10 +184,36 @@ public final class V5Flow {
         o.bytesEst = (long) (o.audioMs / 1000.0 * AB.bytesPerSec);
         Decision d = o.dec;
         d.note = v.describe();
+        // o refino fino (Huber e inícios de fala) só usa as janelas longas: as curtas servem para provar, não para medir ao milissegundo
+        ArrayList<Window> longW = new ArrayList<>();
+        for (Window w : heard) if (w.durationMs() >= AB.refineMinMs) longW.add(w);
+        if (longW.isEmpty()) longW.addAll(heard);
+        Window[] hw = longW.toArray(new Window[0]);
         if (v.state == Arbiter.ALREADY_ALIGNED) {
-            // a hipótese que ganhou é a do estado atual: nada se mexe (a legenda ativa fica)
-            d.kind = Decision.OK;
+            // a hipótese que ganhou é a do estado atual (a menos de noCorrTolMs): a tolerância vem do RESÍDUO MEDIDO nos inícios de fala, não de uma banda fixa:
+            // com evidência de inícios (n, contraste, pico) e correção >= alreadyOnsetTolMs, aplica-se um deslocamento puro (escala 1); senão a legenda ativa fica
             o.chosen = act;
+            if (AP.onsetRefine) {
+                double[] on = AudioAligner.onsetCorr(subs[act].cues, hw, 1.0, 0.0, AP);
+                int n = (int) on[0];
+                boolean ev = onsetEvidence(AP, on, n);
+                double corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AP.onsetLeadMs));
+                o.onN = n; o.onMed = on[1]; o.onCorr = corr; o.onEv = ev;
+                d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f ev=%b", n, on[1], corr, ev);
+                if (ev && AB.alreadyOnsetTolMs > 0 && Math.abs(corr) >= AB.alreadyOnsetTolMs) {
+                    Consensus.Xform X0 = Consensus.Xform.affine(1.0, corr);
+                    o.xform = X0;
+                    d.kind = Decision.FIX;
+                    d.drift = false;
+                    d.scale = 1.0;
+                    d.offsetMs = corr;
+                    double target = Math.max(-600_000, Math.min(600_000, corr));
+                    d.targetDelay = (int) (Math.round(target / 10.0) * 10);
+                    d.note += " | resíduo medido acima de " + (int) AB.alreadyOnsetTolMs + " ms: aplico o deslocamento";
+                    return o;
+                }
+            }
+            d.kind = Decision.OK;
             d.msg = "A legenda já está sincronizada.";
             return o;
         }
@@ -206,11 +236,6 @@ public final class V5Flow {
             }
         }
         if (pick < 0) { d.kind = Decision.REFUSED; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o; }
-        // o refino fino (Huber e inícios de fala) só usa as janelas longas: as curtas (12 s) servem para provar, não para medir ao milissegundo
-        ArrayList<Window> longW = new ArrayList<>();
-        for (Window w : heard) if (w.durationMs() >= AB.refineMinMs) longW.add(w);
-        if (longW.isEmpty()) longW.addAll(heard);
-        Window[] hw = longW.toArray(new Window[0]);
         double dRef = Arbiter.refine(gi[b.g].mask, hw, b.k, b.deltaMs, AP, AB);
         Consensus.Xform X = G.toRoot[pick].t.then(b.k, dRef);
         // refino por inícios de fala (como no v4): a legenda levada ao tempo do ficheiro; só quando vai ser mexida
@@ -223,9 +248,10 @@ public final class V5Flow {
             }
             double[] on = AudioAligner.onsetCorr(mapped, hw, 1.0, 0.0, AP);
             int n = (int) on[0];
-            boolean ev = n >= AP.onsetMinN && on[2] >= AP.onsetMinContrast && Math.abs(on[1]) < AP.onsetMaxMs - 20 && on[3] >= Math.max(AP.onsetMinPeak, AP.onsetPeakFrac * n)
-                    && on[3] >= AP.onsetPeakRatio * on[4] && on[5] >= AP.onsetMinWins && on[6] <= AP.onsetWinSpreadMs;
+            boolean ev = onsetEvidence(AP, on, n);
+            o.onN = n; o.onMed = on[1]; o.onEv = ev;
             if (ev) corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AP.onsetLeadMs));
+            o.onCorr = corr;
             d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f", n, on[1], corr);
         }
         if (corr != 0) {
@@ -269,6 +295,11 @@ public final class V5Flow {
         }
         d.note += (pick != act ? " | troca para " + subs[pick].id : "") + " | " + X.describe();
         return o;
+    }
+
+    static boolean onsetEvidence(AudioAligner.Params AP, double[] on, int n) {
+        return n >= AP.onsetMinN && on[2] >= AP.onsetMinContrast && Math.abs(on[1]) < AP.onsetMaxMs - 20 && on[3] >= Math.max(AP.onsetMinPeak, AP.onsetPeakFrac * n)
+                && on[3] >= AP.onsetPeakRatio * on[4] && on[5] >= AP.onsetMinWins && on[6] <= AP.onsetWinSpreadMs;
     }
 
     /**

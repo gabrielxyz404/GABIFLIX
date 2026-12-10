@@ -295,6 +295,21 @@ public final class Bancada {
         return new double[]{ok / (double) e.size(), e.get(e.size() / 2), e.get(e.size() - 1), e.get((int) Math.min(e.size() - 1, Math.floor(e.size() * 0.95))), e.size(), unc};
     }
 
+    /** erro COM SINAL (legenda levada ao vídeo - verdade) das falas avaliadas: {p10, p50, p90, n}; para ver se um deslocamento global resolvia */
+    static double[] signedStats(Cue[] raw, Cue[] proc, Oracle.Out or, Map1 m, long durMs) {
+        if (or == null || !or.hasTruth() || raw.length != proc.length) return new double[]{Double.NaN, Double.NaN, Double.NaN, 0};
+        ArrayList<Double> e = new ArrayList<>();
+        for (int i = 0; i < raw.length; i++) {
+            if (!raw[i].speech || or.uncertain(raw[i].startMs)) continue;
+            double t = or.map(raw[i].startMs);
+            if (Double.isNaN(t) || t < 0 || t > durMs - 1000) continue;
+            e.add(m.f(proc[i].startMs) - t);
+        }
+        if (e.size() < 30) return new double[]{Double.NaN, Double.NaN, Double.NaN, e.size()};
+        Collections.sort(e);
+        return new double[]{e.get((int) (e.size() * 0.10)), e.get(e.size() / 2), e.get((int) Math.min(e.size() - 1, e.size() * 0.90)), e.size()};
+    }
+
     /** 1 = certa (erro < 300 ms em >= 90 %), 0 = errada, -1 = indeterminado (sem verdade) */
     static int right(SubIn s, double[] st) {
         if (s == null || s.or == null) return -1;
@@ -420,6 +435,7 @@ public final class Bancada {
         boolean activeIsHash;
         boolean changed, catastrophic;
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
+        double[] s0, s1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
         String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
@@ -433,6 +449,8 @@ public final class Bancada {
             j.i("certa0", right0).i("certa1", right1).i("certa2", right2);
             j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
             j.s("classe", cls).s("classe_meio", cls2);
+            j.raw("serr0", arr(s0)).raw("serr1", arr(s1));
+            if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
             if (!v5Estado.isEmpty()) j.s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
                     .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
@@ -554,6 +572,8 @@ public final class Bancada {
         };
         E.e1 = errStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
         E.right1 = right(E.chosen, E.e1);
+        E.s0 = signedStats(E.active == null ? new Cue[0] : E.active.cues, cues, E.active == null ? null : E.active.or, x -> x, ctx.durMs);
+        E.s1 = signedStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
         // 2) verificação a meio (só com resultado confiante, sem partes, filme >= 20 min)
         E.e2 = E.e1; E.right2 = E.right1;
         if ((kind.equals("FIX") || kind.equals("OK")) && fd.pieces == null && ctx.durMs >= SubtitlePre.MID_MIN_DURATION_MS) {
@@ -636,6 +656,9 @@ public final class Bancada {
         E.e1 = errStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
         E.right1 = right(E.chosen, E.e1);
         E.e2 = E.e1; E.right2 = E.right1;
+        E.s0 = signedStats(E.active == null ? new Cue[0] : E.active.cues, cues, E.active == null ? null : E.active.or, x -> x, ctx.durMs);
+        E.s1 = signedStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
+        E.onN = out.onN; E.onMed = out.onMed; E.onCorr = out.onCorr; E.onEv = out.onEv;
         E.midDecision = "não aplicável (v5)";
         E.totalMs = (System.nanoTime() - tEng) / 1_000_000;
         classify(E);
