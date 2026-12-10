@@ -200,9 +200,21 @@ def os_pro(f):
     return addon_stremio(PRO_BASE, "os_pro", f)
 
 
+# ---------------------------------------------------------------------------------------------- TugaSubs (addon Stremio público, PT-PT; sem configuração)
+TUGA_BASE = os.environ.get("TUGA_BASE", "https://tugasubs.pt-pt.workers.dev")
+
+
+def tugasubs(f):
+    itens = addon_stremio(TUGA_BASE, "tugasubs", f)
+    for i in itens:
+        if "erro" not in i and i["lang"] == "por":
+            i["lang_raw"] = i.get("lang_raw", "por")   # é um addon só PT-PT: a etiqueta 'por' fica
+    return itens
+
+
 LISTA_MS = {}
 
-FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense, "os_pro": os_pro}
+FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense, "os_pro": os_pro, "tugasubs": tugasubs}
 
 
 def descarregar(item):

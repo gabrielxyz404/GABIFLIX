@@ -7,7 +7,7 @@ import json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
 
 UA = "FramePlayBench/1.0 (subtitle-source research; automated, low volume)"
 SLUGS = ["tugasubs", "legendasdivx-pt", "streamio-auto-subs", "subsense", "stremio-community-subtitles", "aio-subtitle-pro", "subpool-by-diavelin", "wyzie-subs", "pipocas-tv-legendas", "opensubtitles-pro", "subsource-subtitles", "subdl"]
-FIXOS = {"opensubtitles_pro_dexter": "https://opensubtitlesv3-pro.dexter21767.com", "opensubtitles_v3_ref": "https://opensubtitles-v3.strem.io", "subsense_publico": "https://subsense.nepiraw.com"}
+FIXOS = {"tugasubs": "https://tugasubs.pt-pt.workers.dev", "opensubtitles_pro_configurado": "https://opensubtitlesv3-pro.dexter21767.com/eyJsYW5ncyI6WyJwb3J0dWd1ZXNlIiwicG9ydHVndWVzZS1iciJdLCJzb3VyY2UiOiJhbGwiLCJhaVRyYW5zbGF0ZWQiOmZhbHNlLCJhdXRvQWRqdXN0bWVudCI6dHJ1ZX0=", "opensubtitles_pro_dexter": "https://opensubtitlesv3-pro.dexter21767.com", "opensubtitles_v3_ref": "https://opensubtitles-v3.strem.io", "subsense_publico": "https://subsense.nepiraw.com"}
 PAUSA = 1.2
 
 

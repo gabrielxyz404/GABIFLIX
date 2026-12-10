@@ -90,7 +90,7 @@ jobs:
         run: tools/bancada-real/build.sh /tmp/bancada-cls 2>&1 | grep -v '^Note'
       - name: Correr os filmes (legendas do addon + fontes extra)
         env:
-          FONTES: yify,subsense,os_pro
+          FONTES: yify,subsense,os_pro,tugasubs
           FONTES_OUT: fontes-out
         run: |
           mkdir -p cache-filmes res fontes-out
