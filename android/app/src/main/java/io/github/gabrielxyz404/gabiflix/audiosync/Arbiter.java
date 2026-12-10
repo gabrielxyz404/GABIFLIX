@@ -479,13 +479,26 @@ public final class Arbiter {
         java.util.Arrays.fill(shortReg, true);
         for (Obs o : obs) if (!o.shortBlock) shortReg[o.region] = false;
         int p0 = Q + b.m;
+        double alpha = 1.0 - 1.0 / b.k;
+        boolean[] bad = new boolean[R];
         for (int r = 0; r < R; r++) {
             double at = p0 >= 0 && p0 < e[r].length ? e[r][p0] : 0;
             if (at >= P.zSupport + (shortReg[r] ? P.zSupportShort : 0)) continue;
             double alt = -1e18;
             for (int q = 0; q < e[r].length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && e[r][q] > alt) alt = e[r][q];
-            if (alt >= P.zContra + (shortReg[r] ? P.zContraShort : 0)) n++;
+            if (alt >= P.zContra + (shortReg[r] ? P.zContraShort : 0)) bad[r] = true;
         }
+        // a soma da região pode diluir o pico de UMA janela que contradiz (outro patamar): uma janela que, no atraso previsto, não chega a zSupport e noutro atraso tem pico forte também marca a região
+        for (Obs o : obs) {
+            if (bad[o.region]) continue;
+            int pw = Q + (int) Math.floor(alpha * o.uMs / P.frameMs + 0.5) + b.m;
+            double at = (pw >= 0 && pw < o.z.length) ? o.z[pw] : 0;
+            if (at >= P.zSupport) continue;
+            double alt = -1e18;
+            for (int q = 0; q < o.z.length; q++) if (Math.abs(q - pw) > P.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
+            if (alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0)) bad[o.region] = true;
+        }
+        for (int r = 0; r < R; r++) if (bad[r]) n++;
         return n;
     }
 

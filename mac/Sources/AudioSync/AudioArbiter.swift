@@ -394,13 +394,26 @@ enum AudioArbiter {
         var shortReg = [Bool](repeating: true, count: R)
         for o in obs where !o.shortBlock { shortReg[o.region] = false }
         let p0 = Q + b.m
+        var bad = [Bool](repeating: false, count: R)
         for r in 0..<R {
             let at = p0 >= 0 && p0 < e[r].count ? e[r][p0] : 0
             if at >= P.zSupport + (shortReg[r] ? P.zSupportShort : 0) { continue }
             var alt = -1e18
             for q in 0..<e[r].count where abs(q - p0) > P.jumpTolFrames && e[r][q] > alt { alt = e[r][q] }
-            if alt >= P.zContra + (shortReg[r] ? P.zContraShort : 0) { n += 1 }
+            if alt >= P.zContra + (shortReg[r] ? P.zContraShort : 0) { bad[r] = true }
         }
+        // a soma da região pode diluir o pico de UMA janela que contradiz (outro patamar): uma janela que, no atraso previsto, não chega a zSupport e noutro atraso tem pico forte também marca a região
+        let alpha = 1.0 - 1.0 / b.k
+        for o in obs {
+            if bad[o.region] { continue }
+            let pw = Q + Int((alpha * Double(o.uMs) / Double(P.frameMs) + 0.5).rounded(.down)) + b.m
+            let at = (pw >= 0 && pw < o.z.count) ? Double(o.z[pw]) : 0
+            if at >= P.zSupport { continue }
+            var alt = -1e18
+            for q in 0..<o.z.count where abs(q - pw) > P.jumpTolFrames && Double(o.z[q]) > alt { alt = Double(o.z[q]) }
+            if alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0) { bad[o.region] = true }
+        }
+        for r in 0..<R where bad[r] { n += 1 }
         return n
     }
 
