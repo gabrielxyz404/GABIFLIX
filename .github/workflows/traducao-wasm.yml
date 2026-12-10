@@ -1,0 +1,55 @@
+name: "Tradução de legendas, plano B (Bergamot WASM em Node)"
+
+# Plano B se o nativo em ARM não der número: o pacote npm @browsermt/bergamot-translator (WASM pronto, sem compilar) a correr em Node no runner ARM,
+# como aproximação do que um WebView Chromium faria na Fire TV. Só dispara em legendas-traducao-wasm-*.
+# Volta 1 = inspecionar o pacote (ficheiros, tamanhos, API) e tentar a medição; resultados em legendas-traducao-out-wasm-<n>.
+on:
+  push:
+    branches: ['legendas-traducao-wasm-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Obter e inspecionar o pacote
+        run: |
+          mkdir -p out pkg && cd pkg
+          npm pack @browsermt/bergamot-translator@0.4.9 2>&1 | tail -2
+          tar xzf *.tgz && cd package
+          find . -type f -printf '%s %p\n' | sort -k2 | tee ../../out/ficheiros.txt
+          cat package.json | head -40
+          { echo "== translator.js"; cat translator.js; } > ../../out/fonte-translator.txt 2>&1 || true
+          ls worker 2>/dev/null; ls test 2>/dev/null; cat test/*.js 2>/dev/null | head -150 > ../../out/exemplo-test.txt || true
+      - name: Modelo en-pt da Mozilla
+        run: python3 tools/legendas-traducao/modelo_mozilla.py modelo | tee out/modelo.txt
+      - name: Medir (tentativa com o código em tools/legendas-traducao/wasm-bench.mjs, se existir)
+        continue-on-error: true
+        run: |
+          if [ -f tools/legendas-traducao/wasm-bench.mjs ]; then
+            cp tools/legendas-traducao/wasm-bench.mjs pkg/package/ && cd pkg/package
+            python3 - <<'PY'
+          import re
+          t=open("../../tools/legendas-traducao/fixtures/alice-pd.en.srt",encoding="utf-8").read().replace("\r","")
+          xs=[" ".join(l.strip() for l in b.split("\n")[2:] if l.strip()) for b in re.split(r"\n\s*\n",t.strip()) if "-->" in b]
+          open("../../out/entrada100.txt","w",encoding="utf-8").write("\n".join(xs[:100])+"\n")
+          PY
+            /usr/bin/time -v -o ../../out/tempo-wasm.txt node --max-old-space-size=512 wasm-bench.mjs ../../modelo ../../out/entrada100.txt ../../out/saida-wasm.txt 2>&1 | tee ../../out/wasm.log | tail -30
+            grep -E "Elapsed|Maximum resident" ../../out/tempo-wasm.txt
+          else echo "sem wasm-bench.mjs: só inspeção"; fi
+      - name: Publicar os resultados
+        if: always()
+        run: |
+          cd out || exit 0
+          { nproc; lscpu | head -12; ls -la ../modelo; } > maquina.txt 2>&1
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultado
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:legendas-traducao-out-wasm-${GITHUB_REF_NAME##*-}
