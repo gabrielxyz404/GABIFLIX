@@ -116,7 +116,7 @@ def main():
                     meta[c[0]] = {"fonte": "addon", "variante_etiqueta": "pt" if c[2] in ("por", "pt-pt") else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
                 except Exception:
                     pass
-        xr, xm, xres = fontes.baixar_extras(f, cache)
+        xr, xm, xres = fontes.baixar_extras(f, cache, ja_urls=seen)
         rows += xr
         meta.update(xm)
         fo = os.environ.get("FONTES_OUT", "fontes-out")

@@ -7,7 +7,7 @@ import io, json, os, re, time, urllib.parse, urllib.request, urllib.error, zipfi
 
 UA = "FramePlayBench/1.0 (subtitle-source research; automated, low volume)"
 PAUSA = float(os.environ.get("FONTES_PAUSA", "1.2"))
-MAX_POR_FONTE = int(os.environ.get("FONTES_MAX", "4"))   # no máximo N legendas PT por fonte e por filme (PT-PT primeiro)
+MAX_POR_FONTE = int(os.environ.get("FONTES_MAX", "6"))   # no máximo N legendas PT por fonte e por filme (PT-PT primeiro)
 LOG = []
 
 
@@ -165,7 +165,44 @@ def vtt_para_srt(b):
     return "\n".join(out).encode("utf-8")
 
 
-FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense}
+# ---------------------------------------------------------------------------------------------- OpenSubtitles PRO (addon Stremio público; configuração sem segredos: portuguese + portuguese-br, source all, sem IA, autoAdjustment)
+PRO_BASE = os.environ.get("PRO_BASE", "https://opensubtitlesv3-pro.dexter21767.com/eyJsYW5ncyI6WyJwb3J0dWd1ZXNlIiwicG9ydHVndWVzZS1iciJdLCJzb3VyY2UiOiJhbGwiLCJhaVRyYW5zbGF0ZWQiOmZhbHNlLCJhdXRvQWRqdXN0bWVudCI6dHJ1ZX0=")
+
+
+def addon_stremio(base, fonte, f, timeout=40):
+    """qualquer addon Stremio de legendas pelo protocolo /subtitles/{type}/{id}/{extra}.json (extra = videoHash, videoSize, filename), como a app"""
+    ex = "videoHash=%s&videoSize=%d&filename=%s" % (f["hash"], f["size"], _enc_name(f["ficheiro"]))
+    t0 = time.time()
+    st, body, _ = _get("%s/subtitles/movie/%s/%s.json" % (base, f["imdb"], ex), {"Accept": "application/json"}, timeout=timeout)
+    LISTA_MS[fonte] = int((time.time() - t0 - PAUSA) * 1000)
+    if st != 200:
+        return [{"erro": "%s: http %d" % (fonte, st)}]
+    try:
+        subs = json.loads(body.decode("utf-8", "replace")).get("subtitles") or []
+    except Exception:
+        return [{"erro": "%s: JSON inválido" % fonte}]
+    out, vistos = [], set()
+    for x in subs:
+        lg = str(x.get("lang") or "").lower()
+        if lg not in ("por", "pob", "pt", "pt-br", "ptbr", "pb", "pt-pt"):
+            continue
+        url = x.get("url")
+        if not url or url in vistos:
+            continue
+        vistos.add(url)
+        br = lg in ("pob", "pt-br", "ptbr", "pb")
+        out.append({"fonte": fonte, "id": re.sub(r"[^A-Za-z0-9]+", "_", url)[-60:], "lang": "pob" if br else "por", "lang_raw": lg, "rel": str(x.get("releaseName") or x.get("fileName") or x.get("id") or "")[:200],
+                    "url": url, "zip": False, "hi": False, "m": str(x.get("m", ""))})
+    return out
+
+
+def os_pro(f):
+    return addon_stremio(PRO_BASE, "os_pro", f)
+
+
+LISTA_MS = {}
+
+FONTES = {"podnapisi": podnapisi, "yify": yify, "subsense": subsense, "os_pro": os_pro}
 
 
 def descarregar(item):
@@ -210,7 +247,7 @@ def variante_texto(b):
     return "?", npt, nbr
 
 
-def baixar_extras(f, cache, primeiro_idx=1000, fontes=None):
+def baixar_extras(f, cache, primeiro_idx=1000, fontes=None, ja_urls=()):
     """Descarrega as legendas PT das fontes extra para cache/subs/<idx>.bin. -> (linhas do subs.tsv, metadados por idx, resumo por fonte)"""
     fontes = fontes or [x for x in os.environ.get("FONTES", "podnapisi,yify").split(",") if x]
     rows, meta, resumo = [], {}, {}
@@ -235,6 +272,9 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None):
             r_["candidatas"] += 1
             r_["pt_etiqueta_pt" if it["lang"] == "por" else "pt_etiqueta_br"] += 1
             r_["langs_raw"][it.get("lang_raw", it["lang"])] = r_["langs_raw"].get(it.get("lang_raw", it["lang"]), 0) + 1
+            if it.get("url") in ja_urls:
+                r_["dup_url_addon_base"] = r_.get("dup_url_addon_base", 0) + 1
+                continue
             if it.get("so_contar") or por_f.get(fn_, 0) >= MAX_POR_FONTE:
                 continue
             b = descarregar(it)
@@ -255,4 +295,6 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None):
         if not itens and erros:
             resumo.setdefault(nome, {"candidatas": 0, "pt_etiqueta_pt": 0, "pt_etiqueta_br": 0, "baixadas": 0, "erros": erros, "s": 0, "langs_raw": {}})
         resumo.setdefault(nome + "__tempo", {})["s"] = round(time.time() - t0, 1)
+        if nome in LISTA_MS:
+            resumo[nome + "__tempo"]["lista_ms"] = LISTA_MS[nome]
     return rows, meta, resumo
