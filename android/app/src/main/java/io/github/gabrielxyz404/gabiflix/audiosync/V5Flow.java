@@ -161,6 +161,22 @@ public final class V5Flow {
             for (int i = 0; i < oo.length; i++) oo[i] += corr;
             X = new Consensus.Xform(X.from, X.k, oo);
         }
+        // a legenda ativa já fica a menos de noCorrTolMs do que a transformação diz em toda a sua extensão: não se mexe (o resíduo de ~250 ms de antecedência não justifica um salto)
+        if (pick == act) {
+            double dev = 0;
+            Cue[] ac = subs[act].cues;
+            for (int q = 0; q < 16 && ac.length > 0; q++) {
+                long t = ac[(int) ((long) (ac.length - 1) * q / 15)].startMs;
+                dev = Math.max(dev, Math.abs(X.map((double) t) - t));
+            }
+            if (dev <= AB.noCorrTolMs) {
+                d.kind = Decision.OK;
+                o.chosen = act;
+                d.msg = "A legenda já está sincronizada.";
+                d.note += String.format(Locale.ROOT, " | a correção calculada (%.0f ms no máximo) fica abaixo de %.0f ms: não mexo", dev, AB.noCorrTolMs);
+                return o;
+            }
+        }
         o.chosen = pick;
         o.xform = X;
         d.kind = Decision.FIX;
