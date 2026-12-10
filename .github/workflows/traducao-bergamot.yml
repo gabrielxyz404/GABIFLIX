@@ -90,13 +90,19 @@ jobs:
           open("out/entrada_total.txt","w",encoding="utf-8").write("\n".join(x for _,x in cues)+"\n")
           print(len(first),"falas nos primeiros 5 min;",len(cues),"no total;",cues[-1][0]//60000,"min de legenda")
           PY
-          for th in 1 2 4; do
-            for in in 5min 100 _total; do
-              /usr/bin/time -v -o out/tempo-$in-$th.txt bt/build/app/bergamot --model-config-paths modelo/config.yml --cpu-threads $th < out/entrada$( [ $in = _total ] && echo _total || echo $in ).txt > out/saida-$in-$th.txt 2> out/erro-$in-$th.txt || true
-              echo "== entrada=$in threads=$th: $(grep -E 'Elapsed' out/tempo-$in-$th.txt) $(grep -E 'Maximum resident' out/tempo-$in-$th.txt) linhas=$(wc -l < out/saida-$in-$th.txt)"
+          echo "Ola." > out/entrada_minima.txt
+          # berg-6: só a RAM. 1 fio; workspace x mini-batch-words; cada configuração com a entrada mínima (custo de carregar) e com a fixture toda
+          for ws in 128 64 32 16; do
+            for mb in 1024 256 64; do
+              sed -e "s/^workspace: .*/workspace: $ws/" -e "s/^mini-batch-words: .*/mini-batch-words: $mb/" modelo/config.yml > modelo/config-$ws-$mb.yml
+              for ent in _minima _total; do
+                /usr/bin/time -v -o out/tempo-${ws}-${mb}${ent}.txt bt/build/app/bergamot --model-config-paths modelo/config-${ws}-${mb}.yml --cpu-threads 1 < out/entrada${ent}.txt > out/saida-${ws}-${mb}${ent}.txt 2> out/erro-${ws}-${mb}${ent}.txt || true
+              done
+              T0=out/tempo-${ws}-${mb}_minima.txt; T1=out/tempo-${ws}-${mb}_total.txt
+              echo "== workspace=${ws} mini-batch-words=${mb} | so carregar: $(grep Elapsed $T0 | sed 's/.*: //') $(grep 'Maximum resident' $T0 | sed 's/.*: //') KB | fixture toda: $(grep Elapsed $T1 | sed 's/.*: //') $(grep 'Maximum resident' $T1 | sed 's/.*: //') KB linhas=$(wc -l < out/saida-${ws}-${mb}_total.txt) $(tail -c 200 out/erro-${ws}-${mb}_total.txt | tr '\n' ' ')"
             done
           done
-          head -3 out/saida-100-1.txt; tail -3 out/erro-100-1.txt
+          head -3 out/saida-128-1024_total.txt
           { nproc; lscpu | head -12; ls -la modelo; du -sh modelo; } > out/maquina.txt 2>&1
           cat out/maquina.txt | head -30
       - name: Publicar os resultados
