@@ -262,7 +262,7 @@ public final class PreStart {
             // um token que está em (quase) todas as legendas (o título, o ano) não distingue nada
             java.util.HashMap<String, Integer> docFreq = new java.util.HashMap<>();
             for (int i : pts) for (String t : tokens(items.get(i).rel)) docFreq.merge(t, 1, Integer::sum);
-            int bestI = -1, bestN = 0;
+            int bestI = -1, bestN = 0, secondN = 0;
             for (int i : pts) {
                 int m = 0;
                 for (String t : tokens(items.get(i).rel)) if (ft.contains(t) && docFreq.get(t) * 2 <= pts.size() + 1) m++;
@@ -271,9 +271,11 @@ public final class PreStart {
                 if (f <= 0) continue;
                 double tail = D - f * items.get(i).lastMs;
                 if (tail < -SourceVersion.tolMs(D) || tail > TAIL_LOOSE_MS) continue;
-                if (m > bestN || (m == bestN && bestI >= 0 && items.get(i).rank < items.get(bestI).rank)) { bestN = m; bestI = i; }
+                if (m > bestN) { secondN = bestN; bestN = m; bestI = i; }
+                else if (m > secondN) secondN = m;
             }
-            if (bestI >= 0) {
+            // um único token coincidente (ou empate com outra) não prova nada: a bancada mostrou um nível 1 a trocar a legenda certa por uma com UM termo em comum; exigem-se 2 termos e vencer a segunda
+            if (bestI >= 0 && bestN >= 2 && bestN > secondN) {
                 double f = fitScale(items.get(bestI), pick.scaleOf[bestI], C);
                 pick.item = bestI; pick.level = 1; pick.scale = f; pick.proven = true; pick.score = 50 + bestN;
                 pick.why = String.format(Locale.ROOT, "nível 1: %d token(s) raros de release coincidem, fps compatível (contentor %d), duração-fim %.0f s", bestN, C, (D - f * items.get(bestI).lastMs) / 1000.0);

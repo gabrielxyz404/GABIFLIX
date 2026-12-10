@@ -264,7 +264,7 @@ enum PreStart {
         if !ft.isEmpty && D >= SourceVersion.minRealMs && C > 0 {
             var docFreq: [String: Int] = [:]
             for i in pts { for t in tokens(items[i].rel) { docFreq[t, default: 0] += 1 } }
-            var bestI = -1, bestN = 0
+            var bestI = -1, bestN = 0, secondN = 0
             for i in pts {
                 var m = 0
                 for t in tokens(items[i].rel) where ft.contains(t) && (docFreq[t] ?? 0) * 2 <= pts.count + 1 { m += 1 }
@@ -273,9 +273,9 @@ enum PreStart {
                 if f <= 0 { continue }
                 let tail = Double(D) - f * Double(items[i].lastMs)
                 if tail < -Double(SourceVersion.tolMs(D)) || tail > Double(tailLooseMs) { continue }
-                if m > bestN || (m == bestN && bestI >= 0 && items[i].rank < items[bestI].rank) { bestN = m; bestI = i }
+                if m > bestN { secondN = bestN; bestN = m; bestI = i } else if m > secondN { secondN = m }
             }
-            if bestI >= 0 {
+            if bestI >= 0 && bestN >= 2 && bestN > secondN {
                 let f = fitScale(items[bestI], pick.scaleOf[bestI], C)
                 pick.item = bestI; pick.level = 1; pick.scale = f; pick.proven = true; pick.score = 50 + Double(bestN)
                 pick.why = String(format: "nível 1: %d token(s) raros de release coincidem, fps compatível (contentor %d), duração-fim %.0f s", bestN, C, (Double(D) - f * Double(items[bestI].lastMs)) / 1000.0)
