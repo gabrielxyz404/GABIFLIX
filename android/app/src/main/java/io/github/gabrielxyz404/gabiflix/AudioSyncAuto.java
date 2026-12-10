@@ -90,6 +90,8 @@ final class AudioSyncAuto {
         void status(String text, int tone);
         /** v5: os textos das legendas de referência de outro idioma (no máximo 3; vazio se não há) */
         default java.util.List<String> refTexts() { return java.util.Collections.emptyList(); }
+        /** nome do ficheiro de vídeo (só o nome, sem endereço): desempata a PT dentro do grupo pelos termos de release */
+        default String videoName() { return ""; }
         /** de onde vem o texto da legenda analisada: "externa" (baixada) ou "embutida(...)" (lida do próprio arquivo); só para o relatório */
         String subSource();
     }
@@ -321,7 +323,7 @@ final class AudioSyncAuto {
             // v5 (F3): o botão usa o mesmo motor do automático (consenso entre as legendas + arbitragem pelo áudio, janelas curtas extra se faltar prova); sem o v5 (uma legenda só, ou
             // sem grupo) o caminho v4 de sempre. Nunca há duas análises ao mesmo tempo: a execução automática foi cancelada acima (token + core.cancel)
             ArrayList<AudioSyncCore.V5Sub> v5in = new ArrayList<>();
-            int v5Act = buildV5(h.candidates(), active, h.refTexts(), v5in);
+            int v5Act = buildV5(h.candidates(), active, h.refTexts(), h.videoName(), v5in);
             AudioSyncCore.Outcome o;
             if (v5On && v5Act >= 0 && v5in.size() >= 2) {
                 ArrayList<CandidateScan.Cand> oth = new ArrayList<>();
@@ -359,14 +361,16 @@ final class AudioSyncAuto {
     }
 
     /** monta a lista do v5 (a ativa, as outras PT e as referências) e devolve a posição da ativa (-1 = não está na lista) */
-    private static int buildV5(java.util.List<SubtitleSync.Cand> pool, SubtitleSync.Cand cand, java.util.List<String> refs, ArrayList<AudioSyncCore.V5Sub> in) {
+    private static int buildV5(java.util.List<SubtitleSync.Cand> pool, SubtitleSync.Cand cand, java.util.List<String> refs, String video, ArrayList<AudioSyncCore.V5Sub> in) {
         int act = -1;
         for (int i = 0; i < pool.size(); i++) {
             SubtitleSync.Cand c = pool.get(i);
             if (c == null || c.text == null) continue;
             if (c == cand) act = in.size();
             int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
-            in.add(new AudioSyncCore.V5Sub(i, "p" + i, c.text, true, var));
+            AudioSyncCore.V5Sub sb = new AudioSyncCore.V5Sub(i, "p" + i, c.text, true, var);
+            sb.rel = io.github.gabrielxyz404.gabiflix.audiosync.V5Flow.relScore(video, c.rel);
+            in.add(sb);
         }
         int nr = 0;
         for (String rt : refs) if (rt != null) in.add(new AudioSyncCore.V5Sub(-1, "r" + nr++, rt, false, 0));
@@ -683,6 +687,7 @@ final class AudioSyncAuto {
         // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na thread de trabalho, sem tocar a da tela)
         final java.util.List<SubtitleSync.Cand> pool = h.candidates();
         final java.util.List<String> refsNow = new ArrayList<>(h.refTexts());
+        final String videoNameNow = h.videoName();
         final boolean more = s.attempts > 0 && !s.manualRun;
         /** a confirmação por 1 janela quase nunca confirma (ncc >= 0,40 em 1/18 certas): desligada; a legenda do hash entra direto na análise "near" (decisão do coordenador) */
         // v4 passo 3 / X1: legenda validada por texto contra a embutida do ficheiro (ou, havendo embutida, nenhuma PT validada): só a etapa 1 e a janela tardia
@@ -713,6 +718,7 @@ final class AudioSyncAuto {
                 if (!isActive) others.add(cc);
             }
             // v5 (F3): o conjunto para o consenso: a ativa e as outras PT (as cópias já tiradas) e os textos das referências de outro idioma
+            final String vname = videoNameNow;
             ArrayList<AudioSyncCore.V5Sub> v5in = new ArrayList<>();
             int v5Act = -1;
             for (int i = 0; i < pool.size(); i++) {
@@ -720,7 +726,9 @@ final class AudioSyncAuto {
                 if (c == null || c.text == null) continue;
                 if (c == cand) v5Act = v5in.size();
                 int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
-                v5in.add(new AudioSyncCore.V5Sub(i, "p" + i, c.text, true, var));
+                AudioSyncCore.V5Sub sb = new AudioSyncCore.V5Sub(i, "p" + i, c.text, true, var);
+                sb.rel = io.github.gabrielxyz404.gabiflix.audiosync.V5Flow.relScore(vname, c.rel);
+                v5in.add(sb);
             }
             int nr = 0;
             for (String rt : refsNow) if (rt != null) v5in.add(new AudioSyncCore.V5Sub(-1, "r" + nr++, rt, false, 0));
@@ -1217,7 +1225,7 @@ final class AudioSyncAuto {
             exec(() -> {
                 core.audioTrackId = trackId;
                 ArrayList<AudioSyncCore.V5Sub> in = new ArrayList<>();
-                int act = buildV5(poolM, cand, refsM, in);
+                int act = buildV5(poolM, cand, refsM, h.videoName(), in);
                 AudioSyncCore.Outcome o;
                 if (act < 0) { o = new AudioSyncCore.Outcome(); o.kind = AudioSyncCore.Outcome.ERROR; o.note = "legenda ativa fora da lista"; }
                 else {

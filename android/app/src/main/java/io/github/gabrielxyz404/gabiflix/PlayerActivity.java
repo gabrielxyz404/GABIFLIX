@@ -2994,6 +2994,7 @@ public class PlayerActivity extends Activity {
             });
         }
         @Override public java.util.List<String> refTexts() { return refTextsAll; }
+        @Override public String videoName() { return srcName == null ? "" : srcName; }
         @Override public String subSource() {
             SubtitleSync.Cand c = player == null ? null : candForTrack(player.getSpuTrack(), player.getSpuTracks());
             return c != null && c.url != null && c.url.startsWith("emb:") ? autoSource : "externa";

@@ -20,7 +20,10 @@ public final class V5Flow {
         /** true = legenda PT que se pode aplicar; false = só referência (outro idioma) */
         public final boolean pt;
         public final int variant;
-        public SubIn(String id, Cue[] cues, boolean pt, int variant) { this.id = id; this.cues = cues; this.pt = pt; this.variant = variant; }
+        /** quantos termos de release a legenda tem em comum com o nome do ficheiro (relScore); só desempata a escolha da PT dentro do grupo */
+        public final int rel;
+        public SubIn(String id, Cue[] cues, boolean pt, int variant) { this(id, cues, pt, variant, 0); }
+        public SubIn(String id, Cue[] cues, boolean pt, int variant, int rel) { this.id = id; this.cues = cues; this.pt = pt; this.variant = variant; this.rel = rel; }
     }
 
     public static final class Out {
@@ -197,7 +200,8 @@ public final class V5Flow {
             for (int i : G.membersOf(b.g)) {
                 if (!subs[i].pt) continue;
                 if (pick < 0) { pick = i; continue; }
-                boolean better = (subs[i].variant == 0 && subs[pick].variant != 0) || (subs[i].variant == subs[pick].variant && tr[i].n > tr[pick].n);
+                boolean better = subs[i].rel != subs[pick].rel ? subs[i].rel > subs[pick].rel
+                        : (subs[i].variant == 0 && subs[pick].variant != 0) || (subs[i].variant == subs[pick].variant && tr[i].n > tr[pick].n);
                 if (better) pick = i;
             }
         }
@@ -341,5 +345,18 @@ public final class V5Flow {
             d.kind = Decision.OK;
             d.note += " | o atraso atual (" + currentDelay + " ms) já é o certo";
         }
+    }
+
+    private static final java.util.Set<String> COMMON = new java.util.HashSet<>(java.util.Arrays.asList("the", "and", "mkv", "mp4", "avi", "srt", "sub", "subs", "por", "pob", "eng", "pt", "br", "br", "movie", "film", "filme", "com", "www", "net", "org", "dvd", "cd1", "cd2"));
+
+    /** termos de release em comum (resolução, fonte, codec, grupo) entre o nome do vídeo e o da legenda: 0 = nada em comum / sem nomes. Só serve de desempate */
+    public static int relScore(String video, String rel) {
+        if (video == null || rel == null || video.isEmpty() || rel.isEmpty()) return 0;
+        java.util.HashSet<String> a = new java.util.HashSet<>();
+        for (String t : video.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) if (t.length() >= 3 && !COMMON.contains(t) && !t.matches("[0-9]{4}")) a.add(t);
+        int n = 0;
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        for (String t : rel.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) if (t.length() >= 3 && !COMMON.contains(t) && seen.add(t) && a.contains(t)) n++;
+        return n;
     }
 }
