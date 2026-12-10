@@ -42,11 +42,6 @@ def rock(off_ms, drop=0, jit=0, seed=1):
 write('rk1.srt', rock(500)); write('rk2.srt', rock(300, drop=9)); write('rk3.srt', rock(700, jit=80, seed=3))
 r = random.Random(5)
 write('ref_en.srt', [(a + r.uniform(-100, 100), e + r.uniform(-100, 100), t) for (a, e, t) in film if r.random() > 0.15])
-# Rocky REAL (m="i"): mais duas EN do mesmo título sem hash: uma com os tempos do ficheiro (outra seed), outra de uma release PAL (25 fps: escala 25/23,976 e +0,4 s)
-r2 = random.Random(8)
-write('ref_en2.srt', [(a + r2.uniform(-120, 120), e + r2.uniform(-120, 120), t) for (a, e, t) in film if r2.random() > 0.10])
-r3 = random.Random(9)
-write('ref_en3.srt', [((a - 400) / K + r3.uniform(-100, 100), (e - 400) / K + r3.uniform(-100, 100), t) for (a, e, t) in film if r3.random() > 0.12])
 cut = [(a + (9000 if a >= 0.4 * 4200 * 1000 else 0), e + (9000 if a >= 0.4 * 4200 * 1000 else 0), t) for (a, e, t) in film]
 write('corte1.srt', cut); write('corte2.srt', cut)
 write('certa1.srt', film); write('certa2.srt', [(a + 300, e + 300, t) for (a, e, t) in film])

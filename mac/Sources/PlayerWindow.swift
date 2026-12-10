@@ -335,10 +335,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var speechNow: Int64 = 0
     private var speechWasPlaying = false
     private var attached: [SubtitleSync.Cand] = []
-    /** v5: os textos das legendas de referência de outro idioma (no máximo 3: as do hash e as só para o consenso) e o nome do ficheiro; escritos na fila de download, lidos pela análise */
-    private let refTextsLock = NSLock()
-    private var refTextsAll: [String] = []
-    private var videoNameNow: String?
     private var userPickedSub = false
     private var embeddedPtId: Int? = nil
     /** diagnóstico mostrado no topo do menu de legendas */
@@ -737,16 +733,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             notice: { [weak self] s in self?.notice(s, seconds: 2) },   // aviso discreto de 2 s
             corrected: { [weak self] in DispatchQueue.main.async { self?.showTuned() } },
             candidates: { [weak self] in self?.attached ?? [] },
-            refTexts: { [weak self] in
-                guard let s = self else { return [] }
-                s.refTextsLock.lock(); defer { s.refTextsLock.unlock() }
-                return s.refTextsAll
-            },
-            videoName: { [weak self] in
-                guard let s = self else { return nil }
-                s.refTextsLock.lock(); defer { s.refTextsLock.unlock() }
-                return s.videoNameNow
-            },
             keyOfCand: { [weak self] c in
                 guard let s = self else { return nil }
                 return "d3:" + (s.metaId.isEmpty ? "u" : s.metaId) + "|" + s.sourceId() + "|" + (c.url ?? "cand\(c.rank)") + "#" + c.sig
@@ -1640,7 +1626,6 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     if let cur = sr {
                         cur.pt.append(contentsOf: plain.pt)
                         if cur.refs.isEmpty { cur.refs.append(contentsOf: plain.refs); cur.refsAssumed = plain.refsAssumed }
-                        if cur.consRefs.isEmpty { cur.consRefs.append(contentsOf: plain.consRefs) }
                         if !cur.ok { cur.ok = plain.ok }
                     } else { sr = plain }
                 }
@@ -1658,7 +1643,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             else if hashHits > 0 { idLine = "Vídeo identificado ✓" }
             else { idLine = "Hash calculado, sem correspondência no OpenSubtitles" }
             var addonLine = ""
-            if let s = sr { addonLine = "; addon: \(s.total) itens, PT=\(s.pt.count), referências=\(s.refs.count)+\(s.consRefs.count) só para o consenso" + (s.refsAssumed ? " (palpite)" : "") + ", hash igual=\(hashHits)" }
+            if let s = sr { addonLine = "; addon: \(s.total) itens, PT=\(s.pt.count), referências=\(s.refs.count)" + (s.refsAssumed ? " (palpite)" : "") + ", hash igual=\(hashHits)" }
             self?.log(idLine + addonLine)
 
             var merged: [SubtitleSync.Found] = []
@@ -1677,38 +1662,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             var refList: [SubtitleSync.Found] = []
             if let s = sr, !s.refsAssumed { refList = s.refs }
             var refResults = [[Int64]?](repeating: nil, count: refList.count)
-            var refTextsGot = [String?](repeating: nil, count: refList.count)
             let lock = NSLock()
             let rgroup = DispatchGroup()
             for (i, r) in refList.enumerated() {
                 rgroup.enter()
                 DispatchQueue.global(qos: .userInitiated).async {
-                    let t = PlayerWindowController.fetchText(r.url)
-                    let st = t.map { SubtitleAlign.alignStarts($0) }
+                    let st = PlayerWindowController.fetchStarts(r.url)
                     lock.lock()
                     refResults[i] = st
-                    refTextsGot[i] = t
-                    lock.unlock()
-                    rgroup.leave()
-                }
-            }
-            // v5: referências SÓ para o consenso por tempos (outro idioma, sem hash confirmado: o normal quando o addon manda m="i"). Só os textos vão para o consenso; os tempos NÃO entram em
-            // refStarts (não são verdade de tempo para alinhar as PT: outra release dá outro tempo) e o "palpite" do addon sem campo "m" também só serve ao consenso
-            var consList: [SubtitleSync.Found] = []
-            if let sx = sr {
-                var consSeen = Set<String>()
-                if !sx.refsAssumed { for rf in sx.refs { consSeen.insert(rf.url) } }
-                let consAll = (sx.refsAssumed ? sx.refs : []) + sx.consRefs
-                let consHash = sx.refsAssumed ? 0 : sx.refs.count
-                for rf in consAll where consHash + consList.count < 3 && consSeen.insert(rf.url).inserted { consList.append(rf) }
-            }
-            var consGot = [String?](repeating: nil, count: consList.count)
-            for (i, r) in consList.enumerated() {
-                rgroup.enter()
-                DispatchQueue.global(qos: .userInitiated).async {
-                    let t = PlayerWindowController.fetchText(r.url)
-                    lock.lock()
-                    consGot[i] = t
                     lock.unlock()
                     rgroup.leave()
                 }
@@ -1733,16 +1694,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             _ = egroup.wait(timeout: .now() + 6)
             lock.lock()
             let gotRefs = refResults
-            let gotRefTexts = refTextsGot
-            let gotCons = consGot
             lock.unlock()
-            // v5: os textos das referências (no máximo 3, de tamanho razoável) para o consenso, só depois de as transferências acabarem
-            var v5Refs: [String] = []
-            for t in gotRefTexts + gotCons {
-                if v5Refs.count >= 3 { break }
-                if let t = t, t.count <= 600_000, SubtitleAlign.alignStarts(t).count >= 20 { v5Refs.append(t) }
-            }
-            self?.refTextsLock.lock(); self?.refTextsAll = v5Refs; self?.videoNameNow = fname; self?.refTextsLock.unlock()
             var refStarts: [[Int64]] = []
             var refLang = ""
             for (i, st) in gotRefs.enumerated() {

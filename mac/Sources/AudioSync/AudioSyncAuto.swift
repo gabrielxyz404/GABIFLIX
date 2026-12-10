@@ -47,10 +47,6 @@ struct AudioSyncHost {
     var corrected: () -> Void
     /** as legendas PT baixadas e ligadas ao player, na ordem do menu */
     var candidates: () -> [SubtitleSync.Cand]
-    /** v5: os textos das legendas de referência de outro idioma (no máximo 3; vazio se não há): só servem ao consenso por tempos, nunca são mostradas */
-    var refTexts: () -> [String]
-    /** v5: o nome do ficheiro em reprodução (só desempata a escolha da PT dentro do grupo, pela release) */
-    var videoName: () -> String?
     /** chave do atraso guardado de uma legenda baixada (a mesma que delayKey dá quando ela é a ativa) */
     var keyOfCand: (SubtitleSync.Cand) -> String?
     /** "Português (Portugal) 2": o nome dela no menu */
@@ -127,8 +123,6 @@ final class AudioSyncAuto {
     private var baseSince = 0, editSeenAt = 0
 
     private let h: AudioSyncHost
-    /** v5 ligado (por omissão; o ambiente GF_V5=0 desliga, só para testes) */
-    private let v5On: Bool = ProcessInfo.processInfo.environment["GF_V5"] != "0"
     private let core = AudioSyncCore()
     private let queue = DispatchQueue(label: "frameplay.audiosync", qos: .utility)
     private let token = AudioBox<Int>(0)
@@ -296,19 +290,7 @@ final class AudioSyncAuto {
         }
         live.value = nil
         core.parallel = 3
-        // v5: o botão usa o mesmo motor do automático (consenso entre as legendas + arbitragem pelo áudio, janelas curtas extra se faltar prova); sem o v5 (uma legenda só, ou sem grupo) o caminho v4
-        // de sempre. Nunca há duas análises ao mesmo tempo: a execução automática foi cancelada acima (token + core.cancel)
-        var v5in: [AudioSyncCore.V5Sub] = []
-        // o painel do botão corre fora da thread principal e o host fala com a janela: os dados do player vêm da thread principal
-        let snap: ([SubtitleSync.Cand], [String], String?) = Thread.isMainThread ? (h.candidates(), h.refTexts(), h.videoName()) : DispatchQueue.main.sync { (h.candidates(), h.refTexts(), h.videoName()) }
-        let v5Act = AudioSyncAuto.buildV5(snap.0, active, snap.1, snap.2, &v5in)
-        let o: AudioSyncCore.Outcome
-        if v5On && v5Act >= 0 && v5in.count >= 2 {
-            core.prepare(token.value)   // repõe as bandeiras de cancelamento (o cancel() de cima era para a execução automática)
-            o = core.runAuto(tok: token.value, url: url, inAll: v5in, actPos: v5Act, activeText: active.text, durMs: durationMs, posMs: Int(videoTimeMs), currentDelay: d1, maxBytes: AudioSyncCore.noLimit, budgetMs: budgetMs, others: [], earlyHook: nil, skipFar: false)
-        } else {
-            o = core.run(url: url, subText: active.text, durMs: durationMs, nowMs: Int(videoTimeMs), currentDelay: d1, maxBytes: AudioSyncCore.noLimit, budgetMs: budgetMs)
-        }
+        let o = core.run(url: url, subText: active.text, durMs: durationMs, nowMs: Int(videoTimeMs), currentDelay: d1, maxBytes: AudioSyncCore.noLimit, budgetMs: budgetMs)
         // o botão só aplica um atraso/escala global: o ajuste por partes é do automático (que reescreve os tempos); aqui continua como antes: avisa e não mexe
         if o.kind == .fix && o.pieces != nil { o.kind = .refused; o.pieces = nil; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual." }
         log("botão: \(o.note) | \(o.st.summary())")
@@ -336,29 +318,12 @@ final class AudioSyncAuto {
             // uma recusa do botão não apaga um resultado confiante que já estava guardado (senão a legenda já certa deixava de ser acompanhada)
             if let k = k, readMark(k).map({ $0[1] == "no" }) ?? true { mark(k, "no", 1.0, 0, 0) }
             rescanAt.value = AudioSyncAuto.now() + 1500
-            // com o v5 quem decide é o árbitro: uma recusa dele não se desfaz com o resultado da referência (só texto)
-            return tag(r1.status == .failed || (o.v5 != nil && !o.v5Fallback) ? AutoSyncResult.failedMsg(r1.note + " | áudio: " + o.note, o.msg) : r1)
+            return tag(r1.status == .failed ? AutoSyncResult.failedMsg(r1.note + " | áudio: " + o.note, o.msg) : r1)
         case .cancelled:
             return r1
         default: // erro de captura, pulado: diz o motivo em vez de um "não consegui" genérico (se a referência já acertou, vale a referência)
             return tag(r1.status == .failed ? AutoSyncResult.failedMsg(r1.note + " | áudio: " + o.note, o.msg.isEmpty ? "Não consegui ouvir o áudio do filme." : o.msg) : r1)
         }
-    }
-
-    /** monta a lista do v5 (a ativa, as outras PT e as referências) e devolve a posição da ativa (-1 = não está na lista) */
-    fileprivate static func buildV5(_ pool: [SubtitleSync.Cand], _ cand: SubtitleSync.Cand, _ refs: [String], _ video: String?, _ inList: inout [AudioSyncCore.V5Sub]) -> Int {
-        var act = -1
-        for (i, c) in pool.enumerated() {
-            guard let text = c.text else { continue }
-            if c === cand { act = inList.count }
-            let v = c.ptVariant >= 0 ? c.ptVariant : AudioPtVariant.detect(c.lang, text)
-            var sb = AudioSyncCore.V5Sub(i, "p\(i)", text: text, pt: true, variant: v)
-            sb.rel = AudioV5Flow.relScore(video, c.rel)
-            inList.append(sb)
-        }
-        var nr = 0
-        for rt in refs { inList.append(AudioSyncCore.V5Sub(-1, "r\(nr)", text: rt, pt: false, variant: 0)); nr += 1 }
-        return act
     }
 
     // ------------------------------------------------------------ marcas guardadas (cache por filme+legenda)
@@ -659,8 +624,6 @@ final class AudioSyncAuto {
         curPool = pool
         let more = s.attempts > 0 && !s.manualRun
         let manualRun = s.manualRun
-        let refsNow = h.refTexts()
-        let vname = h.videoName()
         // v4 passo 3 / X1: havendo referência embutida e nenhuma PT validada por ela (ou a escolhida validada, com a política ligada): só a etapa 1 e a janela tardia
         var anyRefEmb = false
         var nAlignedPool = 0
@@ -685,15 +648,8 @@ final class AudioSyncAuto {
                     if !isActive { others.append(cc) }
                 }
             }
-            // v5: o conjunto para o consenso: a ativa e as outras PT (as cópias já tiradas) e os textos das referências de outro idioma
-            var v5in: [AudioSyncCore.V5Sub] = []
-            let v5Act = AudioSyncAuto.buildV5(pool, cand, refsNow, vname, &v5in)
             let o: AudioSyncCore.Outcome
             if more && activeId >= 0 { o = self.core.runMore(tok: tok, url: url, durMs: dur, nowMs: pos, currentDelay: d0, all: all, activeId: activeId, budgetMs: bud) }
-            else if self.v5On && !manualRun && v5Act >= 0 && v5in.count >= 2 {
-                o = self.core.runAuto(tok: tok, url: url, inAll: v5in, actPos: v5Act, activeText: text, durMs: dur, posMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others,
-                                      earlyHook: { eo in DispatchQueue.main.async { self.finishEarly(tok, k, d0, eo) } }, skipFar: skipFar)
-            }
             else { o = self.core.run(tok: tok, url: url, subText: text, durMs: dur, nowMs: pos, currentDelay: d0, maxBytes: budget, budgetMs: bud, others: others,
                                      earlyHook: { eo in DispatchQueue.main.async { self.finishEarly(tok, k, d0, eo) } }, skipFar: skipFar) }
             DispatchQueue.main.async { self.finishRun(tok, k, d0, o) }
@@ -1060,33 +1016,6 @@ final class AudioSyncAuto {
         log("meio do filme: posição \(pos / 1000) s de \(dur / 1000) s (\(Int((100.0 * Double(pos) / Double(dur)).rounded())) %), modelo escala \(scale) desl \(Int(off.rounded())) ms")
         resetHealth()
         core.prepare(tok)
-        // v5: a verificação a meio usa a MESMA arbitragem do início, sobre a legenda já levada ao modelo aplicado: "já certa" confirma; qualquer outra coisa (salto, outra montagem, sem prova)
-        // só se regista: cortes e saltos a meio nunca se corrigem sozinhos (igual ao Android); o v4 (Recheck) só corre sem v5 (uma legenda sozinha, ou v5 desligado)
-        let poolM = h.candidates()
-        let refsM = h.refTexts()
-        if v5On && (poolM.count + refsM.count) >= 2 {
-            let vname = h.videoName()
-            queue.async { [weak self] in
-                guard let self = self else { return }
-                var inList: [AudioSyncCore.V5Sub] = []
-                let act = AudioSyncAuto.buildV5(poolM, cand, refsM, vname, &inList)
-                let o: AudioSyncCore.Outcome
-                if act < 0 { o = AudioSyncCore.Outcome(); o.kind = .error; o.note = "legenda ativa fora da lista" }
-                else {
-                    // a ativa já no modelo aplicado (tempo do ficheiro): o árbitro vê o estado atual da legenda
-                    let src = AudioCue.parseSrt(inList[act].text)
-                    var mp: [AudioCue] = []
-                    for c in src { mp.append(AudioCue(startMs: Int((scale * Double(c.startMs) + off).rounded()), endMs: Int((scale * Double(c.endMs) + off).rounded()), chars: c.chars, speech: c.speech)) }
-                    let a = inList[act]
-                    var ma = AudioSyncCore.V5Sub(a.poolIdx, a.id, cues: mp, pt: true, variant: a.variant)
-                    ma.rel = a.rel
-                    inList[act] = ma
-                    o = self.core.runV5(tok: tok, url: url, inAll: inList, actPos: act, durMs: dur, posMs: pos, currentDelay: 0, budgetMs: self.autoBudgetMs)
-                }
-                DispatchQueue.main.async { self.finishMidV5(tok, k, s, pos, dur, scale, off, o, AudioSyncAuto.now() - t0) }
-            }
-            return
-        }
         queue.async { [weak self] in
             guard let self = self else { return }
             let c1 = self.core.recheck(url: url, subText: text, durMs: dur, posMs: pos, scale: scale, offsetMs: off, prev: nil, failing: [], maxBytes: AudioSyncAuto.midMaxBytes)
@@ -1101,18 +1030,6 @@ final class AudioSyncAuto {
             }
             DispatchQueue.main.async { self.finishMid(tok, k, s, d0, pos, dur, scale, off, c1, c2, AudioSyncAuto.now() - t0) }
         }
-    }
-
-    /** o fim da verificação a meio pelo v5: só confirma ou regista (nunca mexe na legenda) */
-    private func finishMidV5(_ tok: Int, _ k: String, _ s: Sub, _ pos: Int, _ dur: Int, _ scale: Double, _ off: Double, _ o: AudioSyncCore.Outcome, _ tookMs: Int) {
-        if tok == runTok { running = false; runTok = -1 }
-        if stopped || tok != token.value { log("meio do filme (v5): resultado descartado (outra execução/legenda/tela)"); return }
-        let decision: String
-        if o.kind == .ok { decision = "confirmada: o áudio a meio confirma o modelo aplicado" }
-        else if o.kind == .fix { decision = "mantida: o áudio a meio pede outra correção (\(Int(o.offsetMs.rounded())) ms, escala \(o.scale)); saltos a meio não se corrigem sozinhos" }
-        else if o.kind == .refused { decision = "mantida: " + (o.v5State == AudioArbiter.SEGMENT_MISMATCH ? "o áudio a meio indica outra montagem; não mexo" : "sem prova suficiente a meio") }
-        else { decision = "nada: " + o.note }
-        log("meio do filme (v5): " + decision + " | " + o.v5Line + " | análise=\(tookMs) ms | origem=meio")
     }
 
     private func finishMid(_ tok: Int, _ k: String, _ s: Sub, _ d0: Int, _ pos: Int, _ dur: Int, _ scale: Double, _ off: Double, _ c1: AudioSyncCore.Check, _ c2: AudioSyncCore.Check?, _ tookMs: Int) {

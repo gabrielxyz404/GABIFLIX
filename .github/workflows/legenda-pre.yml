@@ -3,7 +3,7 @@ name: Legenda certa antes de começar (provas, sem publicar)
 # Só dispara nas branches legenda-pre-run-*; nunca publica nada. Provas: vetores Java <-> Swift do SubtitlePre, testes unitários, teste de emulador com servidores falsos.
 on:
   push:
-    branches: ['legenda-pre-run-*', 'rocky-ref-fix-run-*']
+    branches: ['legenda-pre-run-*']
   workflow_dispatch:
 
 permissions:

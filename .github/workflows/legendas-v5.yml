@@ -3,7 +3,7 @@ name: Legendas v5 (provas, sem publicar)
 # Só corre nos branches legendas-v5-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): usa fixtures (só tempos, sem texto) e mocks.
 on:
   push:
-    branches: ['legendas-v5-run-*', 'rocky-ref-fix-run-*']
+    branches: ['legendas-v5-run-*']
 
 permissions:
   contents: read
@@ -34,13 +34,6 @@ jobs:
           diff /tmp/v5.java.txt tools/legendas-v5/expected-v5.txt && echo "vetores do V5Flow: iguais ao esperado"
           echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
           java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 1 | grep CPU | tee -a consenso-rocky.txt
-      - name: Referências sem hash para o consenso (Rocky real, m="i"), na JVM
-        run: |
-          SRC=android/app/src/main/java/io/github/gabrielxyz404/gabiflix; LP=tools/legendas-paridade
-          mkdir -p /tmp/rr
-          javac -nowarn -encoding UTF-8 -d /tmp/rr $SRC/SubtitleAlign.java $SRC/SubtitleText.java $SRC/SubtitleSync.java $SRC/SubtitlePre.java $SRC/SourceVersion.java $SRC/audiosync/PtVariant.java $LP/stubs/android/net/Uri.java $LP/stubs/android/util/Log.java $LP/stubs/org/json/JSONArray.java $LP/stubs/org/json/JSONObject.java $LP/stubs/PlayerActivity.java tools/rocky-ref/RefParseTest.java
-          java -cp /tmp/rr io.github.gabrielxyz404.gabiflix.RefParseTest | tee referencias-sem-hash.txt
-          ! grep -q FALHA referencias-sem-hash.txt
       - name: Arbitragem com as janelas reais do Rocky IV (build 191)
         run: |
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ArbiterRocky tools/legendas-v5/fixtures/rocky4-tempos.json | tee consenso-arbitro-rocky.txt
@@ -127,7 +120,7 @@ jobs:
           python3 tools/legenda-pre/mk-media.py /tmp/media
           python3 tools/legendas-v5/emu/mk-subs-v5.py /tmp/media
           nohup python3 tools/audio-integra/server.py /tmp/media 8000 >/tmp/server.out 2>&1 &
-          for p in "8011 rocky" "8012 rockyref" "8013 corte" "8014 certa" "8015 rockyi"; do set -- $p; nohup python3 tools/legendas-v5/emu/fake-addon-v5.py $1 http://10.0.2.2:8000 $2 >/tmp/addon$1.out 2>&1 & done
+          for p in "8011 rocky" "8012 rockyref" "8013 corte" "8014 certa"; do set -- $p; nohup python3 tools/legendas-v5/emu/fake-addon-v5.py $1 http://10.0.2.2:8000 $2 >/tmp/addon$1.out 2>&1 & done
           sleep 3; curl -s http://127.0.0.1:8011/subtitles/movie/tt9999999.json | head -c 300; echo
       - name: KVM
         run: |
@@ -150,24 +143,3 @@ jobs:
         with:
           name: emulador-v5
           path: shots
-  arm-cpu:
-    # orçamento da Fire TV (ARM fraco): consenso + árbitro <= 300 ms de CPU por decisão; mede-se num runner ARM com o compilador de arranque (C1) como proxy de um núcleo lento
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: CPU do consenso (Rocky IV real) e do árbitro por decisão, em ARM
-        run: |
-          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix/audiosync
-          mkdir -p /tmp/arm
-          javac -nowarn -encoding UTF-8 -d /tmp/arm $D/*.java $(ls tools/legendas-v5/*.java | grep -v V5Replay) tools/legendas-v3/V3Bench.java tools/legendas-v3/V3Parity.java
-          F=tools/legendas-v5/fixtures/rocky4-tempos.json
-          uname -m; nproc
-          echo "== consenso, C1 só (11 legendas; o produto limita a 8)"
-          for i in 1 2 3; do java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/arm io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 5 | grep CPU; done | tee arm-consenso.txt
-          echo "== arbitragem com as janelas reais do Rocky IV"
-          java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/arm io.github.gabrielxyz404.gabiflix.audiosync.ArbiterRocky $F | tee arm-arbitro.txt

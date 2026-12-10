@@ -7,7 +7,7 @@ name: Android player - quedas de ligação, ecrã acordado, controle remoto (ant
 # Resultados nos branches android-aud-out-<perfil>-<versao> e android-aud-out-jvm.
 on:
   push:
-    branches: [run-android-player, 'rocky-ref-fix-run-*']
+    branches: [run-android-player]
   workflow_dispatch:
 
 permissions:

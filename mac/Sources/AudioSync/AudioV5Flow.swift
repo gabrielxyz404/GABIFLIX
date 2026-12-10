@@ -97,14 +97,11 @@ enum AudioV5Flow {
         var whole = [Bool](repeating: false, count: G.nGroups)
         for g in 0..<G.nGroups {
             let mm = G.membersOf(g)
-            var w = true
-            var corro = 0   // membros (PT ou referência) ligados ao pivô por um só troço, sem parcialidade: corroboram que a legenda é inteira
+            var w = mm.count >= 2
             for i in mm where i != G.root[g] {
-                guard let e = G.toRoot[i] else { w = false; continue }
-                if e.partial { if subs[i].pt { w = false }; continue }   // uma referência parcial (outro idioma, mais curta) não desfaz a prova dos outros
-                if e.t.from.count != 1 { w = false } else { corro += 1 }
+                if G.toRoot[i] == nil || G.toRoot[i]!.partial || G.toRoot[i]!.t.from.count != 1 { w = false }
             }
-            whole[g] = w && corro >= 1
+            whole[g] = w
         }
         var curK = [Double](repeating: Double.nan, count: G.nGroups)
         var curD = [Double](repeating: Double.nan, count: G.nGroups)
@@ -159,7 +156,7 @@ enum AudioV5Flow {
         }
         if v.state == AudioArbiter.NEED_MORE && AB.extraLenMs > 0 && AB.extraWins > 0 && heard.count < AB.maxRegions + AB.extraWins {
             let bms = (AB.extraLenMs / AB.frameMs - 5) * AB.frameMs
-            var b0 = v.best
+            let b0 = v.best
             var extra = 0
             var extraBytes = 0
             var fi = 0, triedThirds = 0
@@ -196,7 +193,6 @@ enum AudioV5Flow {
                     all[x.g] = x.obs
                 }
                 v = AudioArbiter.decide(all, curK, curD, durMs, AB, whole)
-                b0 = v.best   // as janelas extra seguintes planeiam-se pela melhor hipótese ATUAL
                 o.arbiterNs += nowNs() - ta
                 o.rounds += 1
             }
@@ -317,11 +313,9 @@ enum AudioV5Flow {
                 if memberDev(subs, G, m.i, c, n.i, n.v.best!) <= AB.memberAgreeMs { agree += 1 } else { dis += 1 }
             }
             let dMain = main.best == nil ? 1e9 : mainDev(subs, G, m.i, c, main.best!)
-            let agrees = acc.count > 1 ? ((agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs) : true
+            let agrees = acc.count > 1 ? ((agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs) : dMain <= AB.memberAgreeMs
             if sel == nil && strong && agrees { sel = m }
         }
-        // o estado atual da ativa tem apoio: não se troca de legenda por membro (só quando está claramente contrariado)
-        if sel != nil && (main.curSupport >= AB.swapBlockSupport || main.curNearBest) { return nil }
         return sel
     }
 
@@ -410,11 +404,9 @@ enum AudioV5Flow {
         let bin = 1000
         let nb = durMs / bin + 1
         var sp = [Double](repeating: 0, count: nb + 1)
-        var on = [Double](repeating: 0, count: nb + 1)
         for c in mask {
             if !c.speech { continue }
             let a = k * Double(c.startMs) + delta, e = k * Double(c.speechEnd(true)) + delta
-            if a >= 0 && a < Double(durMs) { on[Int(a / Double(bin))] += 1 }
             var t = Int(max(0.0, a)) / bin * bin
             while Double(t) < e && t < durMs {
                 let ov = min(Double(t + bin), e) - max(Double(t), a)
@@ -423,8 +415,7 @@ enum AudioV5Flow {
             }
         }
         var pre = [Double](repeating: 0, count: nb + 2)
-        var preOn = [Double](repeating: 0, count: nb + 2)
-        for i in 0...nb { pre[i + 1] = pre[i] + sp[i]; preOn[i + 1] = preOn[i] + on[i] }
+        for i in 0...nb { pre[i + 1] = pre[i] + sp[i] }
         let wb = max(1, lenMs / bin)
         let lo = max(durMs / 25, Int(frac * Double(durMs) - 0.05 * Double(durMs)))
         let hi = min(durMs - durMs / 25 - lenMs, Int(frac * Double(durMs) + 0.05 * Double(durMs)))
@@ -439,17 +430,11 @@ enum AudioV5Flow {
             if clash { continue }
             let i = s0 / bin
             if i + wb > nb { break }
-            let fala = (pre[i + wb] - pre[i]) / Double(wb), nOn = preOn[i + wb] - preOn[i]
-            if fala < planMinDensity || nOn <= 0 { continue }
-            // score = inícios de fala na janela x (1 - |fração de fala - 0,5|): só com os tempos das legendas
-            let d = nOn * (1.0 - abs(fala - 0.5)) - abs(Double(s0 + lenMs / 2) - frac * Double(durMs)) / (0.5 * Double(durMs)) * 0.05
+            let d = (pre[i + wb] - pre[i]) / Double(wb) - abs(Double(s0 + lenMs / 2) - frac * Double(durMs)) / (0.5 * Double(durMs)) * 0.05
             if d > best { best = d; pick = s0 }
         }
-        return best < 0 ? -1 : pick / 10 * 10
+        return best < 0.25 ? -1 : pick / 10 * 10
     }
-
-    /// densidade mínima de fala (fração da janela) para uma janela extra valer a pena (era 0,25)
-    static let planMinDensity = 0.10
 
     /** regra da reserva v4 (F3): só conta se o v5 ficou em NEED_MORE e o v4 coincide com a melhor ou a segunda hipótese */
     static func v4Agrees(_ o: Out?, _ subs: [SubIn], _ sub: Int, _ v4scale: Double, _ v4offsetMs: Double, _ tolMs: Double) -> Bool {

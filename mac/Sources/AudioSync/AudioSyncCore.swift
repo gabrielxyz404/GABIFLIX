@@ -72,37 +72,7 @@ final class AudioSyncCore {
         var unavailable = false
         /** v4/T1-T2: este resultado já tinha sido entregue antes (early) e a auditoria o confirmou (auditSame) ou o reviu */
         var earlyDelivered = false, auditSame = false
-        /** v5: o resultado do fluxo consenso + arbitragem (nil = não correu) e a linha de números dele; v5Fallback = não havia grupo: quem chama usa o caminho v4 */
-        var v5: AudioV5Flow.Out?
-        var v5Line = ""
-        var v5Fallback = false
-        /** v5: estado do árbitro depois do último pedido (NEED_MORE = o v4 pode ser consultado, com a regra de AudioV5Flow.v4Agrees) */
-        var v5State = -1
-        var v5Subs: [AudioV5Flow.SubIn] = []
-        var v5Kept: [V5Sub] = []
-        /** o v4 foi consultado e a hipótese dele coincide com a melhor ou a segunda do v5 (só assim o v4 conta) */
-        var v4Counted = false
     }
-
-    /** uma legenda para o v5: índice no conjunto de candidatas do app (-1 = referência de outro idioma), texto, se é PT (pode ser mostrada) e a variante PT-PT/PT-BR */
-    struct V5Sub {
-        let poolIdx: Int
-        let id: String
-        let text: String?
-        let pt: Bool
-        let variant: Int
-        /** já lidas (a bancada tem as falas e não o texto); nil = ler de text */
-        let cues: [AudioCue]?
-        /** termos de release em comum com o nome do ficheiro (só desempata) */
-        var rel = 0
-        init(_ poolIdx: Int, _ id: String, text: String?, pt: Bool, variant: Int) { self.poolIdx = poolIdx; self.id = id; self.text = text; self.pt = pt; self.variant = variant; self.cues = nil }
-        init(_ poolIdx: Int, _ id: String, cues: [AudioCue], pt: Bool, variant: Int) { self.poolIdx = poolIdx; self.id = id; self.text = nil; self.pt = pt; self.variant = variant; self.cues = cues }
-    }
-
-    /** o consenso corre no máximo com este número de legendas: a ativa, as outras PT e depois as referências (igual ao Android) */
-    static let v5MaxSubs = 8
-    /** limite de leitura (bytes) das janelas curtas EXTRA; 0 = sem limite */
-    static var v5ExtraBudget = 256 << 20
 
     /** a melhor outra legenda confirmada pelas janelas já capturadas */
     final class Alt {
@@ -853,127 +823,6 @@ final class AudioSyncCore {
     }
 
     /**
-     * Legendas v5 (porte de AudioSyncCore.runV5): consenso por tempos entre todas as legendas (a ativa, as outras PT, as referências), arbitragem pelo áudio com janelas de 90 s perto da
-     * posição e, se faltar prova, até 6 janelas curtas (12 s) longe delas. O resultado vem na mesma Outcome do v4 (a ativa pode ser trocada por outra do grupo: Outcome.alt). Sem grupo (poucas falas)
-     * devolve v5Fallback: quem chama usa o v4. Corre em segundo plano; nunca mexe no player.
-     */
-    func runV5(tok: Int = -1, url: URL, inAll: [V5Sub], actPos: Int, durMs: Int, posMs: Int, currentDelay: Int, budgetMs: Int) -> Outcome {
-        runLock.lock()
-        defer { runLock.unlock() }
-        setBusy(true)
-        defer { setBusy(false) }
-        let o = Outcome()
-        let cpu0 = AudioSyncCore.threadCpuMs(), wall0 = AudioSyncCore.nowMs()
-        defer { end(o, cpu0, wall0) }
-        if !began(tok) { o.kind = .cancelled; o.note = "cancelado antes de começar"; return o }
-        begin(o)
-        cacheKey(url, durMs)
-        if durMs <= 0 { o.kind = .skipped; o.note = "duração desconhecida"; o.msg = "A duração do filme ainda não é conhecida."; return o }
-        if durMs < AudioSyncCore.minDurationMs { o.kind = .skipped; o.note = "vídeo curto"; o.msg = "O vídeo é curto demais para conferir pelo áudio."; return o }
-        if actPos < 0 || actPos >= inAll.count { o.kind = .error; o.note = "legenda ativa fora da lista"; return o }
-        // no máximo v5MaxSubs: a ativa primeiro, depois as PT, depois as referências
-        var ordered: [V5Sub] = [inAll[actPos]]
-        for i in 0..<inAll.count where i != actPos && inAll[i].pt && ordered.count < AudioSyncCore.v5MaxSubs { ordered.append(inAll[i]) }
-        for i in 0..<inAll.count where i != actPos && !inAll[i].pt && ordered.count < AudioSyncCore.v5MaxSubs { ordered.append(inAll[i]) }
-        var subs: [AudioV5Flow.SubIn] = []
-        var kept: [V5Sub] = []
-        for (n, x) in ordered.enumerated() {
-            let cs = x.cues ?? AudioCue.parseSrt(x.text)
-            if n == 0 && AudioSyncCore.countSpeech(cs) < AudioSyncCore.minSpeechCues { o.kind = .refused; o.note = "poucas falas na legenda"; o.msg = "A legenda tem poucas falas para conferir pelo áudio."; return o }
-            subs.append(AudioV5Flow.SubIn(x.id, cs, x.pt, x.variant, x.rel))
-            kept.append(x)
-        }
-        var AP = AudioAligner.Params()
-        AP.posMs = posMs
-        var AB = AudioArbiter.Params()
-        let CP = AudioConsensus.Params()
-        let dl = AudioSyncCore.nowMs() + budgetMs
-        let len = AudioSyncCore.v5ExtraBudget > 0 ? AudioSyncCore.contentLength(url) : -1
-        if len > 0 { AB.bytesPerSec = Double(len) / (Double(durMs) / 1000.0); AB.byteBudget = AudioSyncCore.v5ExtraBudget }
-        probeLinkAsync(url, posMs: posMs, durMs: durMs)
-        var got = 0
-        let APf = AP, ABf = AB
-        let grab: AudioV5Flow.Grab = { st, ln in
-            if self.cap.isCancelled || AudioSyncCore.nowMs() >= dl + o.st.pausedMs { return nil }
-            self.progress?(got + 1, 3 + ABf.extraWins)
-            if let hit = self.cachedExact(st, ln) { self.statLock.lock(); o.st.windows += 1; self.statLock.unlock(); got += 1; return hit }
-            guard let w = self.captureWindow(url, st, ln, o, deadline: dl + o.st.pausedMs) else { return nil }
-            self.statLock.lock(); o.st.windows += 1; self.statLock.unlock()
-            got += 1
-            self.cachePut(w)
-            return w
-        }
-        let cw0 = AudioSyncCore.nowMs()
-        let out: AudioV5Flow.Out
-        do { out = try AudioV5Flow.run(subs, 0, durMs, posMs, AudioSyncCore.winMs, grab, APf, ABf, CP, posMs) }
-        catch { o.kind = .error; o.note = "erro: \(error)"; return o }
-        o.st.captureWallMs = AudioSyncCore.nowMs() - cw0
-        o.st.solveCpuMs = (out.consensusNs + out.arbiterNs) / 1_000_000
-        o.v5 = out
-        o.v5Subs = subs
-        o.v5Kept = kept
-        o.v5Line = AudioV5Flow.summary(out)
-        o.v5State = out.verdict?.state ?? -1
-        log("v5: " + o.v5Line + " consenso_ms=\(out.consensusNs / 1_000_000) arbitro_ms=\(out.arbiterNs / 1_000_000)")
-        if cap.isCancelled { o.kind = .cancelled; o.note = "cancelado"; return o }
-        o.windows = cachedWindows()
-        if out.noGroup { o.v5Fallback = true; o.kind = .refused; o.note = out.note + " | " + o.v5Line; return o }
-        AudioV5Flow.adjustToDelay(out, currentDelay, ABf.noCorrTolMs)
-        let d = out.dec
-        if let v = out.verdict, out.windows < 2, v.state == AudioArbiter.NEED_MORE, got < 2, !lastCapFail.isEmpty {
-            o.kind = .error
-            if noticeSeen {
-                o.unavailable = true
-                o.note = AudioSourceNotice.message(noticeMs)
-                o.msg = "Esta fonte é um vídeo de aviso, não o filme. Tenta outra fonte."
-            } else {
-                o.note = "captura falhou: \(lastCapFail) | " + o.v5Line
-                o.msg = "Não consegui ouvir o áudio do filme (\(lastCapFail))."
-            }
-            return o
-        }
-        if out.chosen >= 0 && out.chosen != 0 && (d.kind == .fix || d.kind == .ok) {
-            // outra legenda PT do grupo é a que o áudio confirma: a ativa fica recusada e quem chama troca para a outra
-            let a = Alt()
-            a.id = kept[out.chosen].poolIdx; a.dec = d; a.result = nil; a.tested = kept.count; a.scanMs = (out.consensusNs + out.arbiterNs) / 1_000_000
-            o.alt = a
-            o.kind = .refused
-            o.note = d.note + " | " + o.v5Line
-            o.msg = "Sem confiança: o áudio não confirma esta legenda."
-            return o
-        }
-        AudioSyncCore.applyDecision(o, d)
-        o.note = d.note + " | " + o.v5Line
-        o.cuts = out.verdict?.state == AudioArbiter.SEGMENT_MISMATCH
-        return o
-    }
-
-    /**
-     * O caminho completo do produto (porte de runAuto): v5; sem grupo, o v4 como até aqui; v5 em NEED_MORE (nunca REJECT/SEGMENT_MISMATCH/APPLY) e o v4 propõe uma correção global que é a
-     * melhor ou a segunda hipótese do árbitro: vale a do v4 (as janelas já ouvidas vêm da cache). Em qualquer outro caso o v5 decide sozinho.
-     */
-    func runAuto(tok: Int = -1, url: URL, inAll: [V5Sub], actPos: Int, activeText: String?, durMs: Int, posMs: Int, currentDelay: Int, maxBytes: Int, budgetMs: Int, others: [AudioCandidateScan.Cand], earlyHook: ((Outcome) -> Void)?, skipFar: Bool) -> Outcome {
-        let o = runV5(tok: tok, url: url, inAll: inAll, actPos: actPos, durMs: durMs, posMs: posMs, currentDelay: currentDelay, budgetMs: budgetMs)
-        if o.v5Fallback {
-            log("v5: sem grupo de consenso: caminho v4")
-            let o4 = run(tok: tok, url: url, subText: activeText, durMs: durMs, nowMs: posMs, currentDelay: currentDelay, maxBytes: maxBytes, budgetMs: budgetMs, others: others, earlyHook: earlyHook, skipFar: skipFar)
-            o4.v5Line = o.v5Line + " (v4)"
-            return o4
-        }
-        if o.kind == .refused && o.v5State == AudioArbiter.NEED_MORE && o.alt == nil && !cap.isCancelled {
-            let o4 = run(tok: tok, url: url, subText: activeText, durMs: durMs, nowMs: posMs, currentDelay: currentDelay, maxBytes: maxBytes, budgetMs: budgetMs, others: [], earlyHook: nil, skipFar: skipFar)
-            if o4.kind == .fix && o4.pieces == nil && o4.alt == nil && AudioV5Flow.v4Agrees(o.v5, o.v5Subs, 0, o4.scale, o4.offsetMs, 700) {
-                o4.v5 = o.v5; o4.v5Line = o.v5Line; o4.v5State = o.v5State; o4.v4Counted = true
-                o4.note = "v4 confirmado por uma das duas melhores hipóteses do v5 | " + o4.note + " | " + o.v5Line
-                log("v5 NEED_MORE + v4 coincide com a melhor/segunda hipótese: vale o v4")
-                return o4
-            }
-            log("v5 NEED_MORE e o v4 " + (o4.kind == .fix ? "propõe outra coisa" : "não propõe nada") + ": sem alteração")
-        }
-        return o
-    }
-
-    /**
      * Segunda tentativa sem recomeçar do zero (porte de runMore): ouve trechos NOVOS (fora dos já em cache) e testa de novo TODAS as legendas contra todas as janelas já
      * ouvidas. Mesmas portas; a ativa vence se passar; senão a melhor das outras (alt).
      */
@@ -1060,7 +909,6 @@ final class AudioSyncCore {
             b += "plano_b=\(r.planB ? 1 : 0) consenso=\(r.winConsensus ? 1 : 0) deriva_concorda=\(r.driftAgree ? 1 : 0) janelas_na_reta=\(r.winsFit)/\(r.winsValid)\n"
             b += "motivo=" + r.reason.trimmingCharacters(in: .whitespaces) + " | " + r.driftNote + "\n"
         }
-        if !o.v5Line.isEmpty { b += o.v5Line + "\n" }
         b += "resultado=\(o.kind) nota=\(o.note)\n"
         b += "estat: " + o.st.summary() + "\n"
         return b + extra

@@ -52,8 +52,6 @@ enum SubtitleSync {
     final class SearchResult {
         var pt: [Found] = []
         var refs: [Found] = []
-        /// referências SÓ para o consenso por tempos do v5 (até 3 no total com as de refs; inglês primeiro, a release mais parecida primeiro): sem hash, nunca verdade de tempo (igual a SubtitleSync.SearchResult.consRefs do Android)
-        var consRefs: [Found] = []
         var sawMatchField = false
         var refsAssumed = false
         var total = 0
@@ -114,19 +112,6 @@ enum SubtitleSync {
                 let eng = f.lang == "eng" || f.lang == "en"
                 if f.hashMatch && (pass == 0) == eng { res.refs.append(f) }
             }
-        }
-        // para o consenso do v5: m="i" (nenhuma casa com o hash) é o normal em filmes com várias releases; as legendas de outro idioma do mesmo título ligam as PT entre si (ordenação estável como no Android)
-        let poolIdx = others.indices.sorted { a, b in
-            let ea = others[a].lang == "eng" || others[a].lang == "en", eb = others[b].lang == "eng" || others[b].lang == "en"
-            if ea != eb { return ea }
-            let sa = SubtitleAlign.nameSimilarity(videoName, others[a].rel), sb = SubtitleAlign.nameSimilarity(videoName, others[b].rel)
-            if sa != sb { return sa > sb }
-            return a < b
-        }
-        for i in poolIdx {
-            if res.refs.count + res.consRefs.count >= 3 { break }
-            let f = others[i]
-            if !res.refs.contains(where: { $0 === f }) { res.consRefs.append(f) }
         }
         if res.refs.isEmpty && !res.sawMatchField {
             // sem o campo "m" não dá para saber quem casa com o hash: usa as primeiras (inglês antes) e o alinhamento confere
