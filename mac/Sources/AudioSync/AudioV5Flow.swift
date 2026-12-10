@@ -313,8 +313,7 @@ enum AudioV5Flow {
                 if memberDev(subs, G, m.i, c, n.i, n.v.best!) <= AB.memberAgreeMs { agree += 1 } else { dis += 1 }
             }
             let dMain = main.best == nil ? 1e9 : mainDev(subs, G, m.i, c, main.best!)
-            let weakMain = main.best == nil || main.best!.coverage < AB.minCoverage
-            let agrees = acc.count > 1 ? ((agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs) : (dMain <= AB.memberAgreeMs || weakMain)
+            let agrees = acc.count > 1 ? ((agree >= 1 && agree >= dis) || dMain <= AB.memberAgreeMs) : dMain <= AB.memberAgreeMs
             if sel == nil && strong && agrees { sel = m }
         }
         return sel
