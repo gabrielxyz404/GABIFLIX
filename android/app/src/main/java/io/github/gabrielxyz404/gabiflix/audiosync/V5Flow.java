@@ -85,6 +85,14 @@ public final class V5Flow {
             gi[g].mask = subs[G.root[g]].cues;
             for (int i : G.membersOf(g)) if (subs[i].pt) gi[g].hasPt = true;
         }
+        // o consenso diz que o grupo é "inteiro": pelo menos 2 legendas e todas ligadas ao pivô por uma transformação de um só troço, sem parcialidade
+        boolean[] whole = new boolean[G.nGroups];
+        for (int g = 0; g < G.nGroups; g++) {
+            int[] mm = G.membersOf(g);
+            boolean w = mm.length >= 2;
+            for (int i : mm) if (i != G.root[g] && (G.toRoot[i] == null || G.toRoot[i].partial || G.toRoot[i].t.from.length != 1)) w = false;
+            whole[g] = w;
+        }
         double[] curK = new double[G.nGroups], curD = new double[G.nGroups];
         java.util.Arrays.fill(curK, Double.NaN);
         java.util.Arrays.fill(curD, Double.NaN);
@@ -128,7 +136,7 @@ public final class V5Flow {
                 Arbiter.regionize(x.obs, AB);
                 all[x.g] = x.obs.toArray(new Arbiter.Obs[0]);
             }
-            v = Arbiter.decide(all, curK, curD, durMs, AB);
+            v = Arbiter.decide(all, curK, curD, durMs, AB, whole);
             o.arbiterNs += System.nanoTime() - ta;
             o.rounds++;
             if (v.state != Arbiter.NEED_MORE || added == 0 || heard.size() >= maxWins) break;
@@ -149,8 +157,17 @@ public final class V5Flow {
             Arbiter.Cand b0 = v.best;
             int extra = 0;
             long extraBytes = 0;
-            for (double f : AB.extraFracs) {
+            int fi = 0, triedThirds = 0;
+            while (true) {
                 if (extra >= AB.extraWins || v.state != Arbiter.NEED_MORE) break;
+                double f;
+                int want = v.missingThirds & ~triedThirds;
+                if (want != 0) {
+                    int t = Integer.numberOfTrailingZeros(want);
+                    triedThirds |= 1 << t;
+                    f = (2 * t + 1) / 6.0;
+                } else if (fi < AB.extraFracs.length) f = AB.extraFracs[fi++];
+                else break;
                 if (AB.byteBudget > 0 && AB.bytesPerSec > 0 && extraBytes + AB.extraLenMs / 1000.0 * AB.bytesPerSec > AB.byteBudget) { o.budgetStop = true; break; }
                 Cue[] m = b0 == null ? subs[G.root[ga]].cues : gi[b0.g].mask;
                 double bk = b0 == null ? 1.0 : b0.k, bd = b0 == null ? 0.0 : b0.deltaMs;
@@ -175,7 +192,7 @@ public final class V5Flow {
                     Arbiter.regionize(x.obs, AB);
                     all[x.g] = x.obs.toArray(new Arbiter.Obs[0]);
                 }
-                v = Arbiter.decide(all, curK, curD, durMs, AB);
+                v = Arbiter.decide(all, curK, curD, durMs, AB, whole);
                 o.arbiterNs += System.nanoTime() - ta;
                 o.rounds++;
             }
@@ -196,7 +213,7 @@ public final class V5Flow {
                 Arbiter.regionize(ob, AB);
                 Member m = new Member();
                 m.i = i;
-                m.v = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB);
+                m.v = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB, new boolean[]{whole[v.best.g]});
                 mem.add(m);
             }
         }

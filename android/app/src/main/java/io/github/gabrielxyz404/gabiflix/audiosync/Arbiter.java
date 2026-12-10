@@ -58,6 +58,9 @@ public final class Arbiter {
         /** quando o pivô não passa: testar os outros membros do grupo com a sua máscara (Z e cobertura fortes, a concordar dentro de memberAgreeMs com o referencial do grupo) */
         public boolean memberRetry = true;
         public double memberMinZ = 15, memberMinCov = 0.6, memberAgreeMs = 500;
+        /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
+        public boolean thirdsRule = true;
+        public double thirdsCoverage = 0.60;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
         public double zContra = 5.0, zContraShort = 1.5;
         public int maxContra = 0;
@@ -281,6 +284,8 @@ public final class Arbiter {
         public int contradicts;
         /** só diagnóstico (numeros): evidência por região da hipótese "sem correção" e da melhor, e o centro de cada região (minutos de filme) */
         public String diag = "";
+        /** NEED_MORE por falta de janelas nalgum terço do filme: máscara de bits (1 = 1.º terço, 2 = 2.º, 4 = 3.º) dos terços SEM janela */
+        public int missingThirds;
         public String describe() {
             return STATE[state] + " " + note + (best == null ? "" : " | melhor " + best.label()) + (second == null ? "" : " | 2.ª " + second.label());
         }
@@ -290,7 +295,17 @@ public final class Arbiter {
      * @param obs   as observações por grupo (obs[g]); um grupo sem observações (sem blocos válidos) fica de fora
      * @param curK  por grupo, a escala (pivô -> ficheiro) do ESTADO ATUAL da legenda e curD o deslocamento (ms); NaN = não se sabe (sem hipótese "sem correção" nesse grupo)
      */
-    public static Verdict decide(Obs[][] obs, double[] curK, double[] curD, long durMs, Params P) {
+    public static Verdict decide(Obs[][] obs, double[] curK, double[] curD, long durMs, Params P) { return decide(obs, curK, curD, durMs, P, null); }
+
+    /** terços do filme (bits) em que há pelo menos uma observação (centro da janela) */
+    static int thirdsMask(Obs[] obs, long durMs) {
+        int m = 0;
+        for (Obs o : obs) m |= 1 << (int) Math.max(0, Math.min(2, 3L * o.winCenterMs / Math.max(1, durMs)));
+        return m;
+    }
+
+    /** @param whole por grupo: o consenso diz que as legendas do grupo são inteiras (sem troços nem diferenças em relação ao pivô); null = não se sabe */
+    public static Verdict decide(Obs[][] obs, double[] curK, double[] curD, long durMs, Params P, boolean[] whole) {
         Verdict V = new Verdict();
         ArrayList<Cand> all = new ArrayList<>();
         int regions = 0, blocks = 0;
@@ -390,6 +405,15 @@ public final class Arbiter {
             ok = false;
             why += " " + b.contra + " região(ões) com pico forte noutro atraso;";
             V.contradicts = b.contra;
+        }
+        if (ok && !b.cur && P.thirdsRule && b.coverage < P.thirdsCoverage && !(whole != null && b.g < whole.length && whole[b.g])) {
+            int tm = thirdsMask(obs[b.g], durMs);
+            if (tm != 7) {
+                V.missingThirds = 7 & ~tm;
+                V.state = regions < P.maxRegions ? NEED_MORE : REJECT;
+                V.note = String.format(Locale.ROOT, "cobertura %.0f%% < %.0f%% sem janelas em todos os terços (faltam máscara %d) e o consenso não garante a legenda inteira", b.coverage * 100, P.thirdsCoverage * 100, V.missingThirds);
+                return V;
+            }
         }
         if (b.cur && !ok && b.total >= P.zApply && margin >= P.margin && b.support >= needReg && b.contra <= P.maxContra) ok = true;   // já certa: sem cobertura
         if (ok) {

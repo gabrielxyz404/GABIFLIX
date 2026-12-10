@@ -28,6 +28,9 @@ enum AudioArbiter {
         var refineMaxMs = 400.0
         var memberRetry = true
         var memberMinZ = 15.0, memberMinCov = 0.6, memberAgreeMs = 500.0
+        /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme ou se o consenso diz que a legenda é inteira; senão NEED_MORE e pede o terço em falta */
+        var thirdsRule = true
+        var thirdsCoverage = 0.60
         var zContra = 5.0, zContraShort = 1.5
         var maxContra = 0
         var famMargin = 4.0, famCoverage = 0.55
@@ -230,12 +233,22 @@ enum AudioArbiter {
         var levelFromMs: [Int] = []
         var noCorr = false
         var contradicts = 0
+        /** NEED_MORE por falta de janelas nalgum terço: máscara de bits dos terços SEM janela */
+        var missingThirds = 0
         func describe() -> String {
             return STATE[state] + " " + note + (best == nil ? "" : " | melhor " + best!.label()) + (second == nil ? "" : " | 2.ª " + second!.label())
         }
     }
 
-    static func decide(_ obs: [[Obs]], _ curK: [Double]?, _ curD: [Double]?, _ durMs: Int, _ P: Params) -> Verdict {
+    static func decide(_ obs: [[Obs]], _ curK: [Double]?, _ curD: [Double]?, _ durMs: Int, _ P: Params) -> Verdict { return decide(obs, curK, curD, durMs, P, nil) }
+
+    static func thirdsMask(_ obs: [Obs], _ durMs: Int) -> Int {
+        var m = 0
+        for o in obs { m |= 1 << max(0, min(2, 3 * o.winCenterMs / max(1, durMs))) }
+        return m
+    }
+
+    static func decide(_ obs: [[Obs]], _ curK: [Double]?, _ curD: [Double]?, _ durMs: Int, _ P: Params, _ whole: [Bool]?) -> Verdict {
         let V = Verdict()
         var all: [Cand] = []
         var regions = 0, blocks = 0
@@ -309,6 +322,15 @@ enum AudioArbiter {
             ok = false
             why += " \(b.contra) região(ões) com pico forte noutro atraso;"
             V.contradicts = b.contra
+        }
+        if ok && !b.cur && P.thirdsRule && b.coverage < P.thirdsCoverage && !(whole != nil && b.g < whole!.count && whole![b.g]) {
+            let tm = thirdsMask(obs[b.g], durMs)
+            if tm != 7 {
+                V.missingThirds = 7 & ~tm
+                V.state = regions < P.maxRegions ? NEED_MORE : REJECT
+                V.note = String(format: "cobertura %.0f%% < %.0f%% sem janelas em todos os terços (faltam máscara %d) e o consenso não garante a legenda inteira", b.coverage * 100, P.thirdsCoverage * 100, V.missingThirds)
+                return V
+            }
         }
         if b.cur && !ok && b.total >= P.zApply && margin >= P.margin && b.support >= needReg && b.contra <= P.maxContra { ok = true }
         if ok {
