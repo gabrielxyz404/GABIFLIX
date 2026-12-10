@@ -204,6 +204,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private var subLabels: [String] = []
     /** tempos das falas das referências (outros idiomas ou PT do hash), para a sincronização automática */
     private var refStartsAll: [[Int64]] = []
+    /// o que o pré-arranque sabe do ficheiro (fps real do contentor, referências, embutida); usado também no ranking com a duração do leitor
+    private var preCtx = SubtitleSync.PreCtx()
     private var autoRunning = false
     private var autoCtx = AutoCtx()
     /** geração da sincronização do botão: o resultado de uma geração antiga (desistida por tempo ou superada) é descartado */
@@ -1604,10 +1606,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let videoURL = url
         // pré-arranque: a duração do ficheiro pelo cabeçalho (sondagem Range de ~144 KiB), EM PARALELO com o hash e as legendas (nunca bloqueia o arranque)
         let probeBox = AudioBox<Int64>(0)
+        let infoBox = AudioBox<HeaderInfo>(HeaderInfo())
         let probeSem = DispatchSemaphore(value: 0)
         let preT0 = Date()
         DispatchQueue.global(qos: .utility).async {
-            probeBox.value = SourceProbe.duration(key: "pre|" + videoURL.absoluteString, url: videoURL.absoluteString, total: 3.0)
+            let hi = SourceProbe.info(key: "pre|" + videoURL.absoluteString, url: videoURL.absoluteString, total: 3.0)
+            infoBox.value = hi
+            probeBox.value = hi.durationMs
             probeSem.signal()
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -1733,7 +1738,21 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if probeSem.wait(timeout: .now() + .milliseconds(Int(SubtitlePre.preWaitMs))) == .success { preMs = probeBox.value }
             let preWaitedMs = Int(Date().timeIntervalSince(preWait0) * 1000)
             let preLg = StrBuf()
-            if preMs >= SourceVersion.minRealMs { SubtitleSync.prepareByDuration(ok, preMs, fname, preLg) }
+            // o que o cabeçalho (os mesmos 128 KiB da duração) diz do ficheiro: fps REAL e legendas embutidas; as referências (só os tempos) e os da embutida entram no consenso
+            let pctx = SubtitleSync.PreCtx()
+            if preMs > 0 { let hi = infoBox.value; pctx.ctrFpsMilli = hi.fpsMilli; pctx.embeddedText = hi.embeddedTextSubs }
+            if !(sr?.refsAssumed ?? false) {
+                for (i, st) in refStarts.enumerated() where !embRef || i < refStarts.count - 1 {
+                    let ri = SubtitleSync.RefIn()
+                    ri.id = "\(i)"
+                    ri.cues = st.enumerated().map { (q, s) in AudioCue(startMs: Int(s), endMs: Int(s) + (q + 1 < st.count ? Swift.min(2500, Swift.max(500, Int(st[q + 1] - s) - 50)) : 2500), chars: 30, speech: true) }
+                    pctx.refs.append(ri)
+                }
+            }
+            if embRef, let last = refStarts.last { pctx.embStarts = last }
+            DispatchQueue.main.async { self?.preCtx = pctx }
+            if preMs >= SourceVersion.minRealMs { SubtitleSync.preparePre(ok, preMs, fname, pctx, preLg) }
+            if preMs > 0 { self?.log("pré-arranque: contentor \(infoBox.value.container) fps \(infoBox.value.fpsMilli) (família \(infoBox.value.fpsClass)), legendas embutidas \(infoBox.value.embeddedSubs) [\(infoBox.value.subLangs)]") }
             self?.log("pré-arranque: duração do ficheiro pelo cabeçalho " + (preMs > 0 ? "\(preMs / 1000) s" : "não chegou a tempo (usa a do leitor)") + "; espera extra \(preWaitedMs) ms (sonda \(Int(Date().timeIntervalSince(preT0) * 1000)) ms desde o início, \(SourceProbe.lastBytes) bytes)" + preLg.s)
             var preEnds: [Int64] = [], preFps: [Int] = []
             let anyHashPre = ok.contains { $0.hashMatch }
@@ -1861,7 +1880,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             : "PT embutida mantida, sem validação (sem referência de tempo confiável)"
         if cands.isEmpty { return }
         let lg = StrBuf().a("ranking das legendas:")
-        let use = SubtitleSync.rank(cands, len, srcName, lg)
+        let use = SubtitleSync.rank(cands, len, srcName, preCtx, lg)
         log(lg.s)
         let embeddedFirst = embeddedPtId != nil
         for (i, c) in use.enumerated() where i < 6 {

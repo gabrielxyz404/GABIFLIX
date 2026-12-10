@@ -30,6 +30,30 @@ enum SourceProbe {
         return ms
     }
 
+    private static var icache: [String: HeaderInfo] = [:]
+
+    /// duração + fps real + legendas embutidas dos MESMOS pedidos Range; nunca nil (campos a 0 = não se sabe)
+    static func info(key: String, url: String, total: Double = 3.5) -> HeaderInfo {
+        lock.lock(); let c = icache[key]; lock.unlock()
+        if let c = c { return c }
+        let deadline = Date().addingTimeInterval(total)
+        var bytes = 0
+        var h = HeaderInfo()
+        if let head = range(url, from: 0, length: HeaderDuration.headBytes, deadline: deadline) {
+            bytes += head.count
+            h = HeaderInfo.parse(head, head.count)
+            if h.durationMs == 0 {
+                let off = HeaderDuration.mp4MoovOffset(head, head.count)
+                if off > 0, let tail = range(url, from: off, length: HeaderDuration.moovBytes, deadline: deadline) {
+                    bytes += tail.count
+                    h.merge(HeaderInfo.parse(tail, tail.count))
+                }
+            }
+        }
+        lock.lock(); lastBytes = bytes; if Date() <= deadline { cache[key] = h.durationMs; icache[key] = h }; lock.unlock()
+        return h
+    }
+
     private static func range(_ u: String, from: Int64, length: Int, deadline: Date) -> [UInt8]? {
         let left = deadline.timeIntervalSinceNow
         guard left > 0.3, let url = URL(string: u) else { return nil }

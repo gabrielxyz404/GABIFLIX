@@ -95,6 +95,17 @@ v("meio aplica negativo", SubtitlePre.midApply(change: true, windows: 2, jumpMs:
 v("meio aplica sem change", SubtitlePre.midApply(change: false, windows: 2, jumpMs: 4000, hasGap: true))
 v("constantes", "\(SubtitlePre.maxPt),\(SubtitlePre.preWaitMs),\(SubtitlePre.preSwapMaxPosMs),\(SubtitlePre.midMaxWindows)")
 
+// primeiro fotograma: o contentor (família de fps) desempata a escala contra o "genérico longo"; a escala provada pelo consenso manda
+for f in [0, 19200, 23976, 23980, 24000, 25000, 29970, 30000, 47952, 50000, 59940, 60000] { v("familia fps=\(f)", HeaderInfo.fpsClassOf(f)) }
+for ctr in [0, 24, 25] { for pr in [0.0, 1.0, 25.0 / 23.976] { for fp in [0, 23976, 25000] {
+    v("tier5 real=\(film) end=\(film - 290_000) fps=\(fp) ctr=\(ctr) prova=\(f4(pr))", SubtitlePre.endTier(film, film - 290_000, fp, ctr, pr))
+} } }
+for ctr in [0, 24, 25] { for fp in [23976, 25000] { for e in [film - 290_000, film - 60_000, film - 20_000] {
+    v("prova5 real=\(film) end=\(e) fps=\(fp) ctr=\(ctr)", f4(SubtitlePre.scaleProof(film, e, fp, 0, ctr)))
+} } }
+v("prova5 rocky-25", f4(SubtitlePre.scaleProof(5490_000, 4991_000, 25000, 0, 24)) + "," + f4(SubtitlePre.scaleProof(5490_000, 4991_000, 25000, 0, 0)))
+v("tier5 rocky-pob", "\(SubtitlePre.endTier(5490_000, 5202_000, 23976, 24, 0)),\(SubtitlePre.endTier(5490_000, 5202_000, 23976, 0, 0)),\(SubtitlePre.endTier(5490_000, 5202_000, 25000, 24, 0)),\(SubtitlePre.endTier(5490_000, 5202_000, 25000, 0, 0))")
+
 guard CommandLine.arguments.count > 1, let want = try? String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8) else { print(out); exit(0) }
 if want == out { print("vetores iguais: \(out.split(separator: "\n").count) linhas"); exit(0) }
 let x = want.split(separator: "\n", omittingEmptySubsequences: false).map(String.init), y = out.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)

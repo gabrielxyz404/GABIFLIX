@@ -110,6 +110,32 @@ enum SubtitlePre {
         return best
     }
 
+    /// com o fps REAL do contentor (ctrClass 24/25/0; ver HeaderInfo.fpsClassOf): quando a escala conhecida e o "genérico longo" competem decide o contentor; sem ele, sem prova, não se aplica
+    static func scaleProof(_ realMs: Int64, _ subEndMs: Int64, _ subFps: Int, _ fileFpsHint0: Int, _ ctrClass: Int) -> Double {
+        var fileFpsHint = fileFpsHint0
+        if realMs < SourceVersion.minRealMs || subEndMs <= 0 || subFps <= 0 { return 0 }
+        if !stdFps.contains(subFps) { return 0 }
+        let tol = Double(SourceVersion.tolMs(realMs))
+        if endsAt(realMs, subEndMs) { return 0 }
+        let dl = Double(realMs) - Double(subEndMs)
+        let looseUnscaled = dl >= -tol && dl <= Double(looseTailMs)
+        let dc = HeaderInfo.fpsClassOf(subFps)
+        if ctrClass > 0 {
+            fileFpsHint = ctrClass == 25 ? 25000 : 23976
+            if dc == ctrClass { return 0 }
+        }
+        var best = 0.0, bestAbs = Double.greatestFiniteMagnitude
+        for f in stdFps {
+            if sameFps(f, subFps) { continue }
+            if fileFpsHint > 0 && !sameFps(f, fileFpsHint) { continue }
+            let r = Double(subFps) / Double(f)
+            let diff = Double(realMs) - Double(subEndMs) * r
+            if diff >= -tol && diff <= Double(SourceVersion.creditsTailMs) && abs(diff) < bestAbs { best = r; bestAbs = abs(diff) }
+        }
+        if best > 0 && looseUnscaled && ctrClass <= 0 { return 0 }
+        return best
+    }
+
     /// depois do fim da última fala os créditos podem durar mais do que creditsTailMs (Rocky IV: ~290 s): só para ORDENAR (nunca para aplicar escala)
     static let looseTailMs: Int64 = 330_000
 
@@ -124,6 +150,29 @@ enum SubtitlePre {
             if abs(r - 1.0) < 0.0015 { us = us || strict; ul = ul || loose } else { ss = ss || strict; sl = sl || loose }
         }
         return us ? 0 : ul ? 1 : ss ? 2 : sl ? 3 : 4
+    }
+
+    /// com o fps real do contentor (ctrClass) e a escala PROVADA pelo consenso (proven; 0 = sem prova): ver SubtitlePre.endTier do Android
+    static func endTier(_ realMs: Int64, _ subEndMs: Int64, _ subFps: Int, _ ctrClass: Int, _ proven: Double) -> Int {
+        if realMs < SourceVersion.minRealMs || subEndMs <= 0 { return -1 }
+        let tol = Double(SourceVersion.tolMs(realMs))
+        if proven > 0 {
+            let d = Double(realMs) - Double(subEndMs) * proven
+            let strict = d >= -tol && d <= Double(SourceVersion.creditsTailMs), loose = d >= -tol && d <= Double(looseTailMs)
+            let unity = abs(proven - 1.0) < 0.0015
+            return unity ? (strict ? 0 : (loose ? 1 : 4)) : (strict ? 2 : (loose ? 3 : 4))
+        }
+        var us = false, ul = false, ss = false, sl = false
+        for r in SourceVersion.subRatios(subFps) {
+            let d = Double(realMs) - Double(subEndMs) * r
+            let strict = d >= -tol && d <= Double(SourceVersion.creditsTailMs), loose = d >= -tol && d <= Double(looseTailMs)
+            if abs(r - 1.0) < 0.0015 { us = us || strict; ul = ul || loose } else { ss = ss || strict; sl = sl || loose }
+        }
+        if !us && ul && ss && ctrClass > 0 {
+            let dc = HeaderInfo.fpsClassOf(subFps)
+            if dc != 0 && dc != ctrClass { return 2 }
+        }
+        return us ? 0 : (ul ? 1 : (ss ? 2 : (sl ? 3 : 4)))
     }
 
     static func tierAdj(_ tier: Int) -> Double {

@@ -35,7 +35,30 @@ enum SubtitleSync {
         var fpsMilli = 0                 // taxa de quadros declarada pelo addon (milésimos: 23976, 25000...; 0 = não declarada)
         var durFit = 0                   // pré-arranque: 1 = o fim da legenda bate com a duração do ficheiro, -1 = não bate, 0 = não se sabe
         var preScale = 1.0               // pré-arranque: a escala de fps aplicada ANTES de tocar (1 = nenhuma)
+        var preOffsetMs: Int64 = 0       // pré-arranque: o deslocamento aplicado ANTES de tocar (só com âncora: hash ou embutida)
         var endTier = -1                 // SubtitlePre.endTier: 0 bate sem escala ... 4 não bate; -1 = não se sabe (só ordena)
+    }
+
+    /// uma referência (outra língua) para o consenso do pré-arranque: só os tempos
+    final class RefIn {
+        var id = ""
+        var cues: [AudioCue] = []
+        var fps = 0
+        var hash = true
+        var rel = ""
+    }
+
+    /// o que se sabe ANTES de tocar (PreStart): fps real do contentor, legendas embutidas, referências. step só serve à bancada: 0 = antigo, 1 = + correção endTier/scaleProof,
+    /// 2 = + fps do contentor, 3 ou mais = + a escolha por níveis. O produto usa sempre stepAll.
+    final class PreCtx {
+        static let stepAll = 9
+        var ctrFpsMilli = 0
+        var embeddedText = 0
+        var embStarts: [Int64]? = nil
+        var refs: [RefIn] = []
+        var step = PreCtx.stepAll
+        var ctrClass: Int { step >= 2 ? HeaderInfo.fpsClassOf(ctrFpsMilli) : 0 }
+        static let none: PreCtx = { let p = PreCtx(); p.step = 0; return p }()
     }
 
     /// um resultado da busca no addon
@@ -295,8 +318,17 @@ enum SubtitleSync {
 
     /// Ordem final: primeiro as ALINHADAS a uma referência (maior nota primeiro); depois as demais pela heurística de fim da legenda,
     /// usada também quando não há referência (ver o comentário do SubtitleSync.rank no Android).
-    static func rank(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) -> [Cand] {
-        prepareByDuration(all, len, videoName, lg)
+    static func rank(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) -> [Cand] { return rank(all, len, videoName, PreCtx.none, lg) }
+
+    static func rank(_ all: [Cand], _ len: Int64, _ videoName: String?, _ ctx: PreCtx, _ lg: StrBuf) -> [Cand] {
+        var pk: PreStart.Pick? = nil
+        var candOf: [Cand?] = []
+        if ctx.step >= 1 && len >= SourceVersion.minRealMs {
+            let p = PreStart.decide(preItems(all, ctx, &candOf), PreStart.Ctr(durMs: len, fpsClass: ctx.ctrClass, embeddedText: ctx.embeddedText, fname: videoName ?? ""))
+            lg.a("\n  pré-arranque (consenso): " + p.groups + (p.item >= 0 ? " | " + p.why : ""))
+            pk = p
+        }
+        prepareByDuration(all, len, videoName, ctx, pk, lg)
         var good: [Cand] = [], rest: [Cand] = []
         for c in all { if c.aligned || c.refSelf { good.append(c) } else { rest.append(c) } }
         for c in all where c.ptVariant < 0 { c.ptVariant = AudioPtVariant.detect(c.lang, c.text) }
@@ -315,6 +347,15 @@ enum SubtitleSync {
             rest.removeAll { c in cons.contains { $0 === c } }
         }
         out.append(contentsOf: rankHeuristic(rest, len, videoName, lg))
+        if let p = pk, ctx.step >= 3, p.item >= 0, p.item < candOf.count, let ch = candOf[p.item] {
+            // a alinhada a uma referência (alignAll) tem a prova do alinhamento: a escolha determinística só manda quando ninguém foi alinhado
+            if good.isEmpty && !ch.sparse && ch.text != nil, let pos = out.firstIndex(where: { $0 === ch }) {
+                if p.level == 0 { applyPick(ch, p, len, lg) }
+                out.remove(at: pos)
+                out.insert(ch, at: 0)
+                lg.a("\n  pré-arranque: escolhida #\(ch.rank) (\(p.why))")
+            }
+        }
         // forçadas/incompletas nunca vão na frente das outras (ficam no menu, no fim)
         var full: [Cand] = [], thin: [Cand] = []
         for c in out { if c.sparse && !c.refSelf { thin.append(c) } else { full.append(c) } }
@@ -398,22 +439,34 @@ enum SubtitleSync {
 
     /// Pré-arranque (igual a SubtitleSync.prepareByDuration do Android): com a duração do ficheiro marca em cada legenda se o fim dela bate (durFit) e, SÓ com prova
     /// (SubtitlePre.scaleProof), reescala uma legenda de outro fps ANTES de ser mostrada. Nunca mexe na do hash, na já alinhada, nem em "por partes".
-    static func prepareByDuration(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) {
+    static func prepareByDuration(_ all: [Cand], _ len: Int64, _ videoName: String?, _ lg: StrBuf) { prepareByDuration(all, len, videoName, PreCtx.none, nil, lg) }
+
+    static func prepareByDuration(_ all: [Cand], _ len: Int64, _ videoName: String?, _ ctx: PreCtx, _ pk: PreStart.Pick?, _ lg: StrBuf) {
         if len < SourceVersion.minRealMs { return }
-        let hint = SubtitlePre.fileFpsHint(videoName)
+        let cc = ctx.ctrClass
+        let hint = cc > 0 ? (cc == 25 ? 25000 : 23976) : SubtitlePre.fileFpsHint(videoName)
+        var idx = -1
         for c in all {
+            idx += 1
             guard let text = c.text else { continue }
             c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli)
-            let tier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli)
+            let proven = pk != nil && idx < pk!.scaleOf.count ? pk!.scaleOf[idx] : 0
+            let tier = ctx.step >= 1 ? SubtitlePre.endTier(len, c.lastMs, c.fpsMilli, cc, proven) : SubtitlePre.endTier(len, c.lastMs, c.fpsMilli)
             c.endTier = c.fixed && tier >= 0 ? Swift.max(2, tier) : tier   // já reescalada: no melhor dos casos só bate com escala
             if c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed { continue }
-            let r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint)
+            var r = 0.0
+            var viaConsensus = false
+            if ctx.step >= 1 && proven > 0 && abs(proven - 1.0) > 0.0015 && cc > 0 {
+                let d = Double(len) - proven * Double(c.lastMs)
+                r = d >= -Double(SourceVersion.tolMs(len)) && d <= Double(PreStart.tailLooseMs) ? proven : 0
+                viaConsensus = r > 0
+            } else { r = ctx.step >= 1 ? SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint, cc) : SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint) }
             if r <= 0 || c.file == nil { continue }
             let fixed = J.str(SubtitleAlign.transform(J.u16(text), r, 0))
             let nl = SubtitleText.lastCueEnd(fixed)
-            if !SubtitlePre.endsAt(len, nl) { continue }   // depois de reescalada tem de bater SEM mais escala nenhuma
+            if !viaConsensus && !SubtitlePre.endsAt(len, nl) { continue }   // depois de reescalada tem de bater SEM mais escala nenhuma
             do { try Data(fixed.utf8).write(to: c.file!) } catch { continue }
-            lg.a("\n  #\(c.rank) pré-arranque: fim \(c.lastMs)->\(nl)ms (\(c.fpsMilli) fps declarados, escala " + f4(r) + ", duração do ficheiro \(len)ms)")
+            lg.a("\n  #\(c.rank) pré-arranque: fim \(c.lastMs)->\(nl)ms (\(c.fpsMilli) fps declarados, escala " + f4(r) + (viaConsensus ? " provada pelo consenso" : "") + ", duração do ficheiro \(len)ms)")
             c.text = fixed
             c.lastMs = nl
             c.fixed = true
@@ -422,6 +475,79 @@ enum SubtitleSync {
             c.endTier = 2   // bate, mas só com escala
             c.sig = "pre" + f4(r)
         }
+    }
+
+    /// o pré-arranque (com a duração do cabeçalho): o consenso prova as escalas e prepareByDuration aplica as provadas; a ordem final vem de rank()
+    static func preparePre(_ all: [Cand], _ len: Int64, _ videoName: String?, _ ctx: PreCtx, _ lg: StrBuf) {
+        if len < SourceVersion.minRealMs { return }
+        var pk: PreStart.Pick? = nil
+        if ctx.step >= 1 {
+            var tmp: [Cand?] = []
+            let p = PreStart.decide(preItems(all, ctx, &tmp), PreStart.Ctr(durMs: len, fpsClass: ctx.ctrClass, embeddedText: ctx.embeddedText, fname: videoName ?? ""))
+            lg.a("\n  pré-arranque (consenso): " + p.groups)
+            pk = p
+        }
+        prepareByDuration(all, len, videoName, ctx, pk, lg)
+    }
+
+    /// os itens (PT candidatas + referências + embutida) para o PreStart, como estão agora; candOf[i] = a candidata do item i (nil nas referências)
+    static func preItems(_ all: [Cand], _ ctx: PreCtx, _ candOf: inout [Cand?]) -> [PreStart.Item] {
+        var items: [PreStart.Item] = []
+        for c in all {
+            let it = PreStart.Item("p\(c.rank)", true)
+            it.cues = AudioCue.parseSrt(c.text)
+            it.lastMs = c.lastMs
+            it.hash = c.hashMatch
+            it.fps = c.fpsMilli
+            it.rel = c.rel
+            it.rank = c.rank
+            it.variant = c.ptVariant >= 0 ? (c.ptVariant == AudioPtVariant.pt ? 0 : 1) : SubtitlePre.variantOfLang(c.lang)
+            it.scaledByDuration = c.fixed && c.preScale != 1.0
+            items.append(it); candOf.append(c)
+        }
+        for r in ctx.refs {
+            let it = PreStart.Item("r" + r.id, false)
+            it.cues = r.cues
+            for q in r.cues { it.lastMs = Swift.max(it.lastMs, Int64(q.endMs)) }
+            it.hash = r.hash; it.fps = r.fps; it.rel = r.rel; it.rank = 99
+            items.append(it); candOf.append(nil)
+        }
+        if let st = ctx.embStarts, st.count >= 20 {
+            var cs: [AudioCue] = []
+            var last: Int64 = 0
+            for i in 0..<st.count {
+                let e = st[i] + (i + 1 < st.count ? Swift.min(2500, Swift.max(500, st[i + 1] - st[i] - 50)) : 2500)
+                cs.append(AudioCue(startMs: Int(st[i]), endMs: Int(e), chars: 30, speech: true))
+                last = Swift.max(last, e)
+            }
+            let it = PreStart.Item("emb", false)
+            it.cues = cs; it.lastMs = last; it.embedded = true; it.rank = 98
+            items.append(it); candOf.append(nil)
+        }
+        return items
+    }
+
+    /// nível 0 (âncora: hash ou embutida): leva a PT ao tempo da âncora (escala provada + deslocamento), corrigindo o que prepareByDuration já fez (c.preScale)
+    private static func applyPick(_ c: Cand, _ pk: PreStart.Pick, _ len: Int64, _ lg: StrBuf) {
+        guard let text = c.text, let file = c.file else { return }
+        if c.aligned || c.refSelf || c.hashMatch || c.pieced { return }
+        var kk = pk.scale / (c.preScale > 0 ? c.preScale : 1.0)
+        let off = Int64((pk.offsetMs).rounded())
+        if abs(kk - 1.0) <= 0.0015 { kk = 1.0 }
+        if kk == 1.0 && off == 0 { return }
+        let fixed = J.str(SubtitleAlign.transform(J.u16(text), kk, off))
+        let nl = SubtitleText.lastCueEnd(fixed)
+        let d = Double(len) - Double(nl)
+        if d < -Double(SourceVersion.tolMs(len)) || d > Double(PreStart.tailLooseMs) { lg.a("\n  #\(c.rank) âncora: fim fora da duração depois da transformação, não aplicada"); return }
+        do { try Data(fixed.utf8).write(to: file) } catch { return }
+        lg.a("\n  #\(c.rank) âncora: escala " + String(format: "%.5f", pk.scale) + " deslocamento \(off) ms")
+        c.text = fixed
+        c.lastMs = nl
+        c.fixed = true
+        c.preScale = pk.scale
+        c.preOffsetMs = off
+        c.durFit = 1
+        c.sig = "anc" + f4(pk.scale) + "/\(off)"
     }
 
     /// 0 = PT-PT, 1 = PT-BR ou desconhecida: só serve para ordenar
