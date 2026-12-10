@@ -102,7 +102,34 @@ final class SubtitleSync {
         int fpsMilli;         // taxa de quadros declarada pelo addon (milésimos: 23976, 25000...; 0 = não declarada)
         int durFit;           // pré-arranque: 1 = o fim da legenda bate com a duração do ficheiro, -1 = não bate, 0 = não se sabe (SubtitlePre.durFit)
         double preScale = 1.0;// pré-arranque: a escala de fps aplicada ANTES de tocar (1 = nenhuma)
+        long preOffsetMs;     // pré-arranque: o deslocamento aplicado ANTES de tocar (só com âncora: hash ou embutida)
         int endTier = -1;     // SubtitlePre.endTier: 0 bate sem escala ... 4 não bate; -1 = não se sabe (só ordena)
+    }
+
+    /** uma referência (outra língua) para o consenso do pré-arranque: só os tempos; hash = o addon diz que casa com o hash do ficheiro */
+    static final class RefIn {
+        String id = "";
+        io.github.gabrielxyz404.gabiflix.audiosync.Cue[] cues = new io.github.gabrielxyz404.gabiflix.audiosync.Cue[0];
+        int fps;
+        boolean hash = true;
+        String rel = "";
+    }
+
+    /**
+     * O que se sabe ANTES de tocar e que o pré-arranque usa (PreStart): o fps real do contentor (HeaderInfo), as legendas embutidas, as referências. {@code step} só serve a bancada
+     * para medir cada passo à parte: 0 = comportamento antigo; 1 = + a correção do endTier/scaleProof (sem contentor: só o consenso prova); 2 = + o fps do contentor;
+     * 3 ou mais = + a escolha por níveis (PreStart). O produto usa sempre {@link #STEP_ALL}.
+     */
+    static final class PreCtx {
+        static final int STEP_ALL = 9;
+        int ctrFpsMilli;                       // fps real do contentor (0 = não se sabe)
+        int embeddedText;                      // legendas embutidas de texto (qualquer idioma)
+        long[] embStarts;                      // início das falas de uma legenda embutida (se já se leu), ou null
+        final ArrayList<RefIn> refs = new ArrayList<>();
+        int step = STEP_ALL;
+        int ctrClass() { return step >= 2 ? HeaderInfo.fpsClassOf(ctrFpsMilli) : 0; }
+        static final PreCtx NONE = new PreCtx();
+        static { NONE.step = 0; }
     }
 
     /** um resultado da busca no addon */
@@ -579,8 +606,21 @@ final class SubtitleSync {
     static ArrayList<Cand> rank(List<Cand> all, long len, StringBuilder lg) { return rank(all, len, null, lg); }
 
     /** videoName = nome do arquivo de vídeo (para comparar com a release de cada legenda no consenso); pode ser null */
-    static ArrayList<Cand> rank(List<Cand> all, long len, String videoName, StringBuilder lg) {
-        prepareByDuration(all, len, videoName, lg);
+    static ArrayList<Cand> rank(List<Cand> all, long len, String videoName, StringBuilder lg) { return rank(all, len, videoName, PreCtx.NONE, lg); }
+
+    /** a última escolha do pré-arranque (para o registo e para a bancada): o PreStart.Pick e a candidata escolhida; só diagnóstico */
+    static volatile PreStart.Pick lastPick;
+    static volatile Cand lastPicked;
+
+    static ArrayList<Cand> rank(List<Cand> all, long len, String videoName, PreCtx ctx, StringBuilder lg) {
+        PreStart.Pick pk = null;
+        ArrayList<Cand> candOf = new ArrayList<>();
+        lastPick = null; lastPicked = null;
+        if (ctx.step >= 1 && len >= SourceVersion.MIN_REAL_MS) {
+            pk = PreStart.decide(preItems(all, ctx, candOf), new PreStart.Ctr(len, ctx.ctrClass(), ctx.embeddedText, videoName), null);
+            lg.append("\n  pré-arranque (consenso): ").append(pk.groups).append(pk.item >= 0 ? " | " + pk.why : "");
+        }
+        prepareByDuration(all, len, videoName, ctx, pk, lg);
         ArrayList<Cand> good = new ArrayList<>(), rest = new ArrayList<>();
         for (Cand c : all) { if (c.aligned || c.refSelf) good.add(c); else rest.add(c); }
         for (Cand c : all) if (c.ptVariant < 0) c.ptVariant = io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.detect(c.lang, c.text);
@@ -599,6 +639,17 @@ final class SubtitleSync {
             rest.removeAll(cons);
         }
         out.addAll(rankHeuristic(rest, len, videoName, lg));
+        if (pk != null && ctx.step >= 3 && pk.item >= 0 && pk.item < all.size() && candOf.get(pk.item) != null) {
+            Cand ch = candOf.get(pk.item);
+            // a alinhada a uma referência (alignAll) tem a prova do alinhamento: a escolha determinística só manda quando ninguém foi alinhado
+            if (good.isEmpty() && !ch.sparse && ch.text != null && out.contains(ch)) {
+                if (pk.level == 0) applyPick(ch, pk, len, lg);
+                out.remove(ch);
+                out.add(0, ch);
+                lastPick = pk; lastPicked = ch;
+                lg.append("\n  pré-arranque: escolhida #").append(ch.rank).append(" (").append(pk.why).append(")");
+            }
+        }
         // forçadas/incompletas nunca vão na frente das outras (ficam no menu, no fim)
         ArrayList<Cand> full = new ArrayList<>(), thin = new ArrayList<>();
         for (Cand c : out) (c.sparse && !c.refSelf ? thin : full).add(c);
@@ -612,27 +663,40 @@ final class SubtitleSync {
      * de outro fps ANTES de ela ser mostrada (25 fps num ficheiro de 23,976: x1,0427). Nunca mexe na do hash, nem numa já alinhada a uma referência, nem em "por partes".
      * Mesmo caminho no player e no teste de legendas (rank).
      */
-    static void prepareByDuration(List<Cand> all, long len, String videoName, StringBuilder lg) {
+    static void prepareByDuration(List<Cand> all, long len, String videoName, StringBuilder lg) { prepareByDuration(all, len, videoName, PreCtx.NONE, null, lg); }
+
+    static void prepareByDuration(List<Cand> all, long len, String videoName, PreCtx ctx, PreStart.Pick pk, StringBuilder lg) {
         if (len < SourceVersion.MIN_REAL_MS) return;
-        int hint = SubtitlePre.fileFpsHint(videoName);
+        final int cc = ctx.ctrClass();
+        int hint = cc > 0 ? (cc == 25 ? 25000 : 23976) : SubtitlePre.fileFpsHint(videoName);
+        int idx = -1;
         for (Cand c : all) {
+            idx++;
             if (c.text == null) continue;
             c.durFit = SubtitlePre.durFit(len, c.lastMs, c.fpsMilli);
-            int tier = SubtitlePre.endTier(len, c.lastMs, c.fpsMilli);
+            double proven = pk != null && idx < pk.scaleOf.length ? pk.scaleOf[idx] : 0;
+            int tier = ctx.step >= 1 ? SubtitlePre.endTier(len, c.lastMs, c.fpsMilli, cc, proven) : SubtitlePre.endTier(len, c.lastMs, c.fpsMilli);
             c.endTier = c.fixed && tier >= 0 ? Math.max(2, tier) : tier;   // já reescalada (por aqui ou pela heurística de fps): no melhor dos casos só bate com escala
             if (c.aligned || c.refSelf || c.hashMatch || c.pieced || c.fixed) continue;
-            double r = SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint);
+            double r;
+            boolean viaConsensus = false;
+            if (ctx.step >= 1 && proven > 0 && Math.abs(proven - 1.0) > 0.0015 && cc > 0) {
+                // o consenso provou a razão exata e o contentor diz qual é a do ficheiro: aplica se o fim, na escala, ainda cabe na duração (créditos até 360 s)
+                double d = len - proven * c.lastMs;
+                r = d >= -SourceVersion.tolMs(len) && d <= PreStart.TAIL_LOOSE_MS ? proven : 0;
+                viaConsensus = r > 0;
+            } else r = ctx.step >= 1 ? SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint, cc) : SubtitlePre.scaleProof(len, c.lastMs, c.fpsMilli, hint);
             if (r <= 0 || c.file == null) continue;
             String fixed = SubtitleAlign.transform(c.text, r, 0);
             long nl = SubtitleText.lastCueEnd(fixed);
-            if (!SubtitlePre.endsAt(len, nl)) continue;   // depois de reescalada tem de bater SEM mais escala nenhuma
+            if (!viaConsensus && !SubtitlePre.endsAt(len, nl)) continue;   // depois de reescalada tem de bater SEM mais escala nenhuma
             try {
                 FileOutputStream os = new FileOutputStream(c.file);
                 os.write(fixed.getBytes(StandardCharsets.UTF_8));
                 os.close();
             } catch (IOException e) { continue; }
             lg.append("\n  #").append(c.rank).append(" pré-arranque: fim ").append(c.lastMs).append("->").append(nl).append("ms (").append(c.fpsMilli).append(" fps declarados, escala ")
-                    .append(String.format(Locale.ROOT, "%.4f", r)).append(", duração do ficheiro ").append(len).append("ms)");
+                    .append(String.format(Locale.ROOT, "%.4f", r)).append(viaConsensus ? " provada pelo consenso" : "").append(", duração do ficheiro ").append(len).append("ms)");
             c.text = fixed;
             c.lastMs = nl;
             c.fixed = true;
@@ -642,6 +706,88 @@ final class SubtitleSync {
             c.sig = "pre" + String.format(Locale.ROOT, "%.4f", r);
         }
     }
+
+    /** nível 0 (âncora: hash ou embutida): leva a PT ao tempo da âncora (escala provada + deslocamento), corrigindo o que prepareByDuration já fez (c.preScale) */
+    private static void applyPick(Cand c, PreStart.Pick pk, long len, StringBuilder lg) {
+        if (c.file == null || c.aligned || c.refSelf || c.hashMatch || c.pieced) return;
+        double kk = pk.scale / (c.preScale > 0 ? c.preScale : 1.0);
+        long off = Math.round(pk.offsetMs);
+        if (Math.abs(kk - 1.0) <= 0.0015) kk = 1.0;
+        if (kk == 1.0 && off == 0) return;
+        String fixed = SubtitleAlign.transform(c.text, kk, off);
+        long nl = SubtitleText.lastCueEnd(fixed);
+        // depois de levada à âncora o fim tem de continuar compatível com a duração (créditos normais)
+        double d = len - (double) nl;
+        if (d < -SourceVersion.tolMs(len) || d > PreStart.TAIL_LOOSE_MS) { lg.append("\n  #").append(c.rank).append(" âncora: fim fora da duração depois da transformação, não aplicada"); return; }
+        try {
+            FileOutputStream os = new FileOutputStream(c.file);
+            os.write(fixed.getBytes(StandardCharsets.UTF_8));
+            os.close();
+        } catch (IOException e) { return; }
+        lg.append("\n  #").append(c.rank).append(" âncora: escala ").append(String.format(Locale.ROOT, "%.5f", pk.scale)).append(" deslocamento ").append(off).append(" ms");
+        c.text = fixed;
+        c.lastMs = nl;
+        c.fixed = true;
+        c.preScale = pk.scale;
+        c.preOffsetMs = off;
+        c.durFit = 1;
+        c.sig = "anc" + String.format(Locale.ROOT, "%.4f", pk.scale) + "/" + off;
+    }
+
+    /** o pré-arranque (com a duração do cabeçalho): o consenso prova as escalas e prepareByDuration aplica as provadas; a ordem final vem de rank() */
+    static void preparePre(List<Cand> all, long len, String videoName, PreCtx ctx, StringBuilder lg) {
+        if (len < SourceVersion.MIN_REAL_MS) return;
+        PreStart.Pick pk = null;
+        if (ctx.step >= 1) {
+            pk = PreStart.decide(preItems(all, ctx, new ArrayList<>()), new PreStart.Ctr(len, ctx.ctrClass(), ctx.embeddedText, videoName), null);
+            lg.append("\n  pré-arranque (consenso): ").append(pk.groups);
+        }
+        prepareByDuration(all, len, videoName, ctx, pk, lg);
+    }
+
+    // ---------- pré-arranque: a escolha determinística (PreStart) ----------
+    /**
+     * Os itens (PT candidatas + referências) para o PreStart, como estão agora. {@code candOf[i]} = a candidata do item i (null nas referências). Só as que têm texto.
+     */
+    static List<PreStart.Item> preItems(List<Cand> all, PreCtx ctx, List<Cand> candOf) {
+        ArrayList<PreStart.Item> items = new ArrayList<>();
+        for (Cand c : all) {   // uma por candidata (a posição do item é a da lista), as sem texto ficam sem falas
+            PreStart.Item it = new PreStart.Item("p" + c.rank, true);
+            it.cues = io.github.gabrielxyz404.gabiflix.audiosync.Cue.parseSrt(c.text);
+            it.lastMs = c.lastMs;
+            it.hash = c.hashMatch;
+            it.fps = c.fpsMilli;
+            it.rel = c.rel;
+            it.rank = c.rank;
+            it.variant = PreStartVariant(c);
+            it.scaledByDuration = c.fixed && c.preScale != 1.0;
+            items.add(it);
+            candOf.add(c);
+        }
+        for (RefIn r : ctx.refs) {
+            PreStart.Item it = new PreStart.Item("r" + r.id, false);
+            it.cues = r.cues;
+            for (io.github.gabrielxyz404.gabiflix.audiosync.Cue q : r.cues) it.lastMs = Math.max(it.lastMs, q.endMs);
+            it.hash = r.hash;
+            it.fps = r.fps;
+            it.rel = r.rel;
+            it.rank = 99;
+            items.add(it);
+            candOf.add(null);
+        }
+        if (ctx.embStarts != null && ctx.embStarts.length >= 20) {
+            io.github.gabrielxyz404.gabiflix.audiosync.Cue[] cs = new io.github.gabrielxyz404.gabiflix.audiosync.Cue[ctx.embStarts.length];
+            long last = 0;
+            for (int i = 0; i < cs.length; i++) { long e = ctx.embStarts[i] + (i + 1 < cs.length ? Math.min(2500, Math.max(500, ctx.embStarts[i + 1] - ctx.embStarts[i] - 50)) : 2500); cs[i] = new io.github.gabrielxyz404.gabiflix.audiosync.Cue(ctx.embStarts[i], e, 30, true); last = Math.max(last, e); }
+            PreStart.Item it = new PreStart.Item("emb", false);
+            it.cues = cs; it.lastMs = last; it.embedded = true; it.rank = 98;
+            items.add(it);
+            candOf.add(null);
+        }
+        return items;
+    }
+
+    private static int PreStartVariant(Cand c) { return c.ptVariant >= 0 ? (c.ptVariant == io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.PT ? 0 : 1) : SubtitlePre.variantOfLang(c.lang); }
 
     // ---------- consenso (sem nenhuma referência de tempo) ----------
     /**

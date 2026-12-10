@@ -51,6 +51,8 @@ public final class Bancada {
         Map<String, byte[]> files = new HashMap<>();   // url -> bytes
         long vadMsTotal;
         int refsUsed;
+        String preLog = "";
+        boolean isTeste() { return Bancada.isTeste(id); }
     }
 
     // ------------------------------------------------------------------------------------------------ JSON mínimo
@@ -169,6 +171,27 @@ public final class Bancada {
     }
 
     // ------------------------------------------------------------------------------------------------ o filme
+    static String j0 = "";
+
+    /** o 1.º fotograma do passo st: a legenda que fica ativa (pool[0]) tal como o produto a deixa antes de tocar, medida contra o oráculo; imprime a linha PRIMEIRO e devolve o JSON */
+    static String primeiroFotograma(Ctx ctx, int st) throws Exception {
+        List<SubtitleSync.Cand> pool = buildPool(ctx, st);
+        if (pool.isEmpty()) return "";
+        SubtitleSync.Cand a = pool.get(0);
+        SubIn sa = subByUrl(ctx, a.url);
+        Cue[] cues = Cue.parseSrt(a.text);
+        double[] e0 = errStats(sa == null ? new Cue[0] : sa.cues, cues, sa == null ? null : sa.or, x -> x, ctx.durMs);
+        int r = right(sa, e0);
+        boolean aplicou = Math.abs(a.preScale - 1.0) > 0.0015 || a.preOffsetMs != 0 || (a.aligned && (Math.abs(a.alignScale - 1.0) > 0.0015 || a.alignOffsetMs != 0));
+        boolean preAplicou = Math.abs(a.preScale - 1.0) > 0.0015 || a.preOffsetMs != 0;
+        String nivel = SubtitleSync.lastPick != null && SubtitleSync.lastPicked == a ? "n" + SubtitleSync.lastPick.level : "-";
+        if (ctx.isTeste()) return "";
+        System.out.printf(Locale.ROOT, "PRIMEIRO %s passo=%d certa=%d frac=%s med=%s aplicou=%b pre=%b escala=%.5f desl=%d nivel=%s classe=%s alinhada=%b hash=%b fps=%d pool=%d%n", ctx.id, st, r,
+                Double.isNaN(e0[0]) ? "nan" : String.format(Locale.ROOT, "%.3f", e0[0]), Double.isNaN(e0[1]) ? "nan" : String.format(Locale.ROOT, "%.0f", e0[1]), aplicou, preAplicou, a.preScale, a.preOffsetMs, nivel,
+                sa == null || sa.or == null ? "?" : sa.or.cls, a.aligned, a.hashMatch, a.fpsMilli, pool.size());
+        return "";
+    }
+
     static String run(Ctx ctx, String temposOut) throws Exception {
         long tAll = System.nanoTime();
         // 1) legendas e VERDADE
@@ -192,6 +215,12 @@ public final class Bancada {
         // 2) validação cruzada do oráculo (legendas da mesma versão têm de dar o mesmo modelo)
         String coer = coherence(ctx);
         // 3) o caminho do produto
+        // 3a) o 1.º fotograma em cada passo do pré-arranque (0 = a base; o último, o produto): só números, sem texto
+        StringBuilder primeiro = new StringBuilder();
+        for (int st : new int[]{0, 1, 2, 3}) {
+            try { primeiro.append(primeiroFotograma(ctx, st)); } catch (Throwable t) { System.out.println("PRIMEIRO erro passo " + st + ": " + t); }
+        }
+        j0 = primeiro.toString();
         List<SubtitleSync.Cand> pool = buildPool(ctx);
         Eng eng = pool.isEmpty() ? null : engine(ctx, pool);
         // 4) resultado
@@ -433,7 +462,10 @@ public final class Bancada {
     }
 
     // ------------------------------------------------------------------------------------------------ o pool como o player o monta
-    static List<SubtitleSync.Cand> buildPool(Ctx ctx) throws Exception {
+    static List<SubtitleSync.Cand> buildPool(Ctx ctx) throws Exception { return buildPool(ctx, SubtitleSync.PreCtx.STEP_ALL); }
+
+    /** step: o passo do pré-arranque (SubtitleSync.PreCtx.step): 0 = comportamento da base, 1 = + correção endTier/scaleProof, 2 = + fps do contentor, 3 = + níveis 0/1/2 */
+    static List<SubtitleSync.Cand> buildPool(Ctx ctx, int step) throws Exception {
         List<SubtitleSync.Cand> ok = new ArrayList<>();
         if (ctx.addon == null && ctx.addonPlain == null) return ok;
         SubtitleSync.SearchResult sr = ctx.addon != null ? SubtitleSync.parse(ctx.addon, ctx.fname) : SubtitleSync.parse(ctx.addonPlain, ctx.fname);
@@ -471,10 +503,27 @@ public final class Bancada {
         StringBuilder lg = new StringBuilder();
         SubtitleSync.alignAll(ok, refStarts, lg);
         for (SubtitleSync.Cand c : ok) c.refEmb = false;
-        if (ctx.durMs >= SourceVersion.MIN_REAL_MS) SubtitleSync.prepareByDuration(ok, ctx.durMs, ctx.fname, new StringBuilder());
-        List<SubtitleSync.Cand> ranked = SubtitleSync.rank(ok, ctx.durMs, ctx.fname, new StringBuilder());
+        // as referências (as que o produto descarrega: sr.refs, no máximo 3) também entram no consenso do pré-arranque; hash = o addon diz que casa com o ficheiro
+        SubtitleSync.PreCtx pc = new SubtitleSync.PreCtx();
+        pc.step = step;
+        pc.ctrFpsMilli = ctx.fpsMilli;
+        if (!sr.refsAssumed) for (SubtitleSync.Found rf : sr.refs) {
+            byte[] by = ctx.files.get(rf.url);
+            if (by == null) continue;
+            try {
+                SubtitleSync.RefIn r = new SubtitleSync.RefIn();
+                r.id = rf.lang + "/" + pc.refs.size();
+                r.cues = Cue.parseSrt(SubtitleText.decode(by));
+                r.fps = rf.fpsMilli; r.hash = rf.hashMatch; r.rel = rf.rel;
+                if (r.cues.length >= 20) pc.refs.add(r);
+            } catch (Throwable ignored) {}
+        }
+        StringBuilder plg = new StringBuilder();
+        if (ctx.durMs >= SourceVersion.MIN_REAL_MS) SubtitleSync.preparePre(ok, ctx.durMs, ctx.fname, pc, plg);
+        List<SubtitleSync.Cand> ranked = SubtitleSync.rank(ok, ctx.durMs, ctx.fname, pc, plg);
         ctx.refsUsed = refStarts.size();
-        for (int i = 0; i < ranked.size(); i++) {
+        ctx.preLog = plg.toString();
+        if (step == SubtitleSync.PreCtx.STEP_ALL) for (int i = 0; i < ranked.size(); i++) {
             SubIn s = subByUrl(ctx, ranked.get(i).url);
             if (s != null) { s.inPool = true; s.poolPos = i; }
         }

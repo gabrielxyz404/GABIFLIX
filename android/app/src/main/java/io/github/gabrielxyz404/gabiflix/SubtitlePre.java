@@ -148,6 +148,38 @@ public final class SubtitlePre {
         return best;
     }
 
+    /**
+     * Com o fps REAL do contentor (ctrClass: 24 = ritmo do filme e telecine NTSC, 25 = PAL, 0 = não se sabe; ver HeaderInfo.fpsClassOf). Duas explicações podem competir: a escala
+     * conhecida (o fim, já escalado, bate com créditos normais) e o "genérico longo" (o fim bate SEM escala com até LOOSE_TAIL_MS de créditos). Uma legenda PAL (25 fps) num
+     * filme de 23,976 fps de 90 a 120 min acaba 230 a 300 s antes do fim: cabe no genérico longo! Quando competem decide o contentor: só se aplica a escala se o fps declarado da
+     * legenda é de OUTRA família que o do contentor; sem contentor, não se aplica (sem prova). Se só a escala explica, a duração prova-a, como sempre.
+     */
+    public static double scaleProof(long realMs, long subEndMs, int subFps, int fileFpsHint, int ctrClass) {
+        if (realMs < SourceVersion.MIN_REAL_MS || subEndMs <= 0 || subFps <= 0) return 0;
+        boolean std = false;
+        for (int f : STD_FPS) if (f == subFps) std = true;
+        if (!std) return 0;
+        long tol = SourceVersion.tolMs(realMs);
+        if (endsAt(realMs, subEndMs)) return 0;   // já bate sem escala
+        double dl = realMs - (double) subEndMs;
+        boolean looseUnscaled = dl >= -tol && dl <= LOOSE_TAIL_MS;
+        int dc = HeaderInfo.fpsClassOf(subFps);
+        if (ctrClass > 0) {
+            fileFpsHint = ctrClass == 25 ? 25000 : 23976;   // o contentor manda no nome do ficheiro
+            if (dc == ctrClass) return 0;                    // o fps declarado já é o do contentor: a escala não tem de onde vir
+        }
+        double best = 0, bestAbs = Double.MAX_VALUE;
+        for (int f : STD_FPS) {
+            if (sameFps(f, subFps)) continue;
+            if (fileFpsHint > 0 && !sameFps(f, fileFpsHint)) continue;
+            double r = subFps / (double) f;
+            double diff = realMs - subEndMs * r;
+            if (diff >= -tol && diff <= SourceVersion.CREDITS_TAIL_MS && Math.abs(diff) < bestAbs) { best = r; bestAbs = Math.abs(diff); }
+        }
+        if (best > 0 && looseUnscaled && ctrClass <= 0) return 0;   // as duas explicações competem e nada as desempata: sem prova, não se aplica
+        return best;
+    }
+
     /** depois do fim da última fala os créditos podem durar mais do que CREDITS_TAIL_MS (Rocky IV: ~290 s): só para ORDENAR (nunca para aplicar escala), vale até aqui */
     public static final long LOOSE_TAIL_MS = 330_000L;
 
@@ -156,14 +188,32 @@ public final class SubtitlePre {
      * (até LOOSE_TAIL_MS); 2 = só bate com uma razão de fps (escala); 3 = só bate com escala e créditos longos; 4 = não bate; -1 = não se sabe. Razões a menos de 0,15 % de 1
      * (24 x 23,976) contam como sem escala.
      */
-    public static int endTier(long realMs, long subEndMs, int subFps) {
+    public static int endTier(long realMs, long subEndMs, int subFps) { return endTier(realMs, subEndMs, subFps, 0, 0); }
+
+    /**
+     * Como endTier, mas com o fps real do contentor (ctrClass) e a escala PROVADA pelo consenso (proven: a razão exata para o ficheiro; 0 = sem prova). O erro que isto corrige:
+     * LOOSE_TAIL_MS (5,5 min) é maior do que a diferença de fim de uma legenda de 25 fps num filme de 23,976 fps de 90 a 120 min (230 a 300 s), por isso uma legenda PAL era
+     * classificada "bate sem escala, com genérico longo" (nível 1) em vez de "só bate com escala" (nível 2). Quando as duas explicações competem decide, por esta ordem:
+     * a escala provada pelo consenso; o fps do contentor contra o fps declarado da legenda; sem nenhuma das duas, fica o nível 1 mas NUNCA se aplica escala (quem aplica é scaleProof).
+     */
+    public static int endTier(long realMs, long subEndMs, int subFps, int ctrClass, double proven) {
         if (realMs < SourceVersion.MIN_REAL_MS || subEndMs <= 0) return -1;
         long tol = SourceVersion.tolMs(realMs);
+        if (proven > 0) {
+            double d = realMs - subEndMs * proven;
+            boolean strict = d >= -tol && d <= SourceVersion.CREDITS_TAIL_MS, loose = d >= -tol && d <= LOOSE_TAIL_MS;
+            boolean unity = Math.abs(proven - 1.0) < 0.0015;
+            return unity ? (strict ? 0 : loose ? 1 : 4) : (strict ? 2 : loose ? 3 : 4);
+        }
         boolean us = false, ul = false, ss = false, sl = false;
         for (double r : SourceVersion.subRatios(subFps)) {
             double d = realMs - subEndMs * r;
             boolean strict = d >= -tol && d <= SourceVersion.CREDITS_TAIL_MS, loose = d >= -tol && d <= LOOSE_TAIL_MS;
             if (Math.abs(r - 1.0) < 0.0015) { us |= strict; ul |= loose; } else { ss |= strict; sl |= loose; }
+        }
+        if (!us && ul && ss && ctrClass > 0) {
+            int dc = HeaderInfo.fpsClassOf(subFps);
+            if (dc != 0 && dc != ctrClass) return 2;   // o contentor diz que o fps declarado não é o do ficheiro: é a escala que explica
         }
         return us ? 0 : ul ? 1 : ss ? 2 : sl ? 3 : 4;
     }
