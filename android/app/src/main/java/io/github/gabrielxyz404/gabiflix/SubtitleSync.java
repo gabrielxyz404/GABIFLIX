@@ -112,6 +112,7 @@ final class SubtitleSync {
         final String lang;
         String rel = "";
         int fpsMilli;         // taxa de quadros declarada pelo addon (0 = não declarada)
+        String origin = "";   // de que addon veio (id em SubtitleAddons; "" = o addon único de antes); só para registo e diagnóstico
         Found(String url, boolean hashMatch, String lang) { this.url = url; this.hashMatch = hashMatch; this.lang = lang; }
     }
 
@@ -123,6 +124,7 @@ final class SubtitleSync {
         boolean refsAssumed = false;   // sem campo "m": referências são só um palpite (as primeiras de outro idioma)
         int total = 0;
         boolean ok = false;
+        String note = "";              // resumo para o registo quando se consultaram vários addons ("" = um só)
     }
 
     static final class VideoHash {
@@ -319,10 +321,19 @@ final class SubtitleSync {
 
     /** {@code base}: só o teste de legendas com servidor falso passa outro endereço (nunca um estado global); {@code videoName}: o nome do ficheiro (ordena as 5 PT pela release) */
     static SearchResult search(String base, String type, String id, String extras, String videoName) {
+        return search(base, type, id, extras, videoName, 8000, 12000, 15000);
+    }
+
+    /** como search(), com prazos próprios (os addons secundários usam prazos curtos: nunca seguram a busca principal) */
+    static SearchResult searchShort(String base, String type, String id, String extras, String videoName, int totalMs) {
+        return search(base, type, id, extras, videoName, Math.min(3000, totalMs), Math.min(4000, totalMs), totalMs);
+    }
+
+    private static SearchResult search(String base, String type, String id, String extras, String videoName, int connectMs, int readMs, long totalMs) {
         try {
             String api = base + "/subtitles/" + Uri.encode(type) + "/" + Uri.encode(id, ":")
                     + (extras == null || extras.isEmpty() ? "" : "/" + extras) + ".json";
-            byte[] data = PlayerActivity.httpGet(api);
+            byte[] data = connectMs == 8000 ? PlayerActivity.httpGet(api) : HttpFetch.get(api, connectMs, readMs, totalMs);
             if (data == null) return new SearchResult();
             return parse(data, videoName);
         } catch (Exception ignored) { return new SearchResult(); }

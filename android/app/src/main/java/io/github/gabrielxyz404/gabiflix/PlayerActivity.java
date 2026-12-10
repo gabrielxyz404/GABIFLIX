@@ -2568,9 +2568,9 @@ public class PlayerActivity extends Activity {
             SubtitleSync.SearchResult sr = null;
             if (metaId != null && metaType != null) {
                 String extras = SubtitleSync.extras(vh, fname);
-                if (!extras.isEmpty()) sr = SubtitleSync.search(subsBase, metaType, metaId, extras, fname);
+                if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, metaType, metaId, extras, fname);
                 if (sr == null || sr.pt.isEmpty()) {
-                    SubtitleSync.SearchResult plain = SubtitleSync.search(subsBase, metaType, metaId, "", fname);
+                    SubtitleSync.SearchResult plain = SubtitleAddons.search(subsBase, metaType, metaId, "", fname);
                     if (sr == null) sr = plain;
                     else {
                         sr.pt.addAll(plain.pt);
@@ -2593,6 +2593,7 @@ public class PlayerActivity extends Activity {
             else idLine = "Hash calculado, sem correspondência no OpenSubtitles";
             glog(idLine + (sr != null ? "; addon: " + sr.total + " itens, PT=" + sr.pt.size() + ", referências=" + sr.refs.size()
                     + (sr.refsAssumed ? " (palpite)" : "") + ", hash igual=" + hashHits : ""));
+            if (sr != null && !sr.note.isEmpty()) glog(sr.note);   // só com vários addons (flag em SubtitleAddons): quantas PT deu cada um e em quanto tempo
 
             ArrayList<SubtitleSync.Found> merged = new ArrayList<>();
             java.util.HashSet<String> seen = new java.util.HashSet<>();

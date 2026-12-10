@@ -1645,6 +1645,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             var addonLine = ""
             if let s = sr { addonLine = "; addon: \(s.total) itens, PT=\(s.pt.count), referências=\(s.refs.count)" + (s.refsAssumed ? " (palpite)" : "") + ", hash igual=\(hashHits)" }
             self?.log(idLine + addonLine)
+            if let s = sr, !s.note.isEmpty { self?.log(s.note) }   // só com vários addons (flag em SubtitleAddons): quantas PT deu cada um e em quanto tempo
 
             var merged: [SubtitleSync.Found] = []
             var seen = Set<String>()
@@ -3523,11 +3524,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private static func search(_ type: String, _ id: String, _ extras: String, videoName: String? = nil) -> SubtitleSync.SearchResult {
         // FP_TEST_ADDON_BASE só existe nos testes (um addon falso local); nunca afeta o uso normal
-        let base = ProcessInfo.processInfo.environment["FP_TEST_ADDON_BASE"] ?? "https://opensubtitles-v3.strem.io"
-        let path = base + "/subtitles/\(encodeComponent(type))/\(encodeComponent(id, keep: ":"))"
-            + (extras.isEmpty ? "" : "/" + extras) + ".json"
-        guard let api = URL(string: path) else { return SubtitleSync.SearchResult() }
-        return SubtitleSync.parseSearch(get(api), videoName: videoName)
+        let base = ProcessInfo.processInfo.environment["FP_TEST_ADDON_BASE"] ?? SubtitleAddons.osV3.base
+        // um addon: o principal com os prazos de hoje (primary), os outros com prazo curto e sem repetir o pedido
+        let one: (String, Bool) -> SubtitleSync.SearchResult = { b, primary in
+            let path = b + "/subtitles/\(encodeComponent(type))/\(encodeComponent(id, keep: ":"))"
+                + (extras.isEmpty ? "" : "/" + extras) + ".json"
+            guard let api = URL(string: path) else { return SubtitleSync.SearchResult() }
+            let data = primary ? get(api) : HttpGet.data(api, timeout: 4, attempts: 1)
+            return SubtitleSync.parseSearch(data, videoName: videoName)
+        }
+        // vários addons de legendas: só com a flag ligada e com o endereço de produção (o de teste fala só com o addon falso)
+        if SubtitleAddons.isEnabled && base == SubtitleAddons.osV3.base {
+            return SubtitleAddons.searchAll(SubtitleAddons.included, videoName: videoName) { a, primary in one(a.base, primary) }
+        }
+        return one(base, true)
     }
 
     // ---------- próximo episódio e fonte de reserva ----------

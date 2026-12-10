@@ -45,6 +45,7 @@ enum SubtitleSync {
         let lang: String
         var rel = ""
         var fpsMilli = 0                 // taxa de quadros declarada pelo addon (0 = não declarada)
+        var origin = ""                  // de que addon veio (id em SubtitleAddons; "" = o addon único de antes); só para registo e diagnóstico
         init(_ url: String, _ hashMatch: Bool, _ lang: String) { self.url = url; self.hashMatch = hashMatch; self.lang = lang }
     }
 
@@ -56,6 +57,7 @@ enum SubtitleSync {
         var refsAssumed = false
         var total = 0
         var ok = false
+        var note = ""                    // resumo para o registo quando se consultaram vários addons ("" = um só)
     }
 
     static func isPtLang(_ lang: String) -> Bool {
