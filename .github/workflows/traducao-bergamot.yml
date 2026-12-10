@@ -39,7 +39,7 @@ jobs:
           # as definições ARM/SSE/ruy do Marian só valem dentro da pasta dele (add_compile_definitions): as fontes do bergamot não as veem e falhavam em _mm_max_ps (berg-2); passam-se aqui para tudo
           cd bt && mkdir -p build && cd build
           T0=$(date +%s)
-          cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on -DUSE_ONNX_SGEMM=off -DUSE_RUY=on -DUSE_RUY_SGEMM=on -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF "-DCMAKE_CXX_FLAGS=-DARM -DFMA -DSSE -DUSE_RUY_SGEMM=1 -DCOMPILE_CPU=1 -flax-vector-conversions -fno-strict-aliasing -Wno-comment -include $GITHUB_WORKSPACE/bt/3rd_party/marian-dev/src/3rd_party/simd_utils/sse2neon_wrapper.h" 2>&1 | tee ../../cmake.log | tail -25
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on -DUSE_ONNX_SGEMM=off -DUSE_RUY=on -DUSE_RUY_SGEMM=on -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF -DCMAKE_PROJECT_INCLUDE=$GITHUB_WORKSPACE/tools/legendas-traducao/arm-defs.cmake 2>&1 | tee ../../cmake.log | tail -25
           make -j4 VERBOSE=1 bergamot 2>&1 | tee ../../make.log | tail -25
           echo "compilacao_s=$(( $(date +%s) - T0 ))" | tee ../../compilacao.txt
           ls -la app/bergamot && ./app/bergamot --version
