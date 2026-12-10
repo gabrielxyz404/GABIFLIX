@@ -128,7 +128,7 @@ jobs:
           mkdir -p cache-filmes res
           while read id; do
             [ -z "$id" ] && continue
-            timeout 3600 python3 tools/bancada-real/filme.py catalogo-uso.json "$id" cache-filmes res || echo "FALHOU $id"
+            timeout 3600 python3 tools/bancada-real/filme.py catalogo-uso.json "$id" cache-filmes res < /dev/null || echo "FALHOU $id"
             rm -f cache-filmes/$id/pcm.raw
           done < meus.txt
           ls res | head -50; du -sh cache-filmes
