@@ -328,7 +328,8 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None, ja_urls=()):
             por_f[fn_] = por_f.get(fn_, 0) + 1
             guardar(it, fn_, b)
         for fn_, r_ in resumo.items():
-            r_["erros"] = r_["erros"] or erros
+            if "erros" in r_:
+                r_["erros"] = r_["erros"] or erros
         if not itens and erros:
             resumo.setdefault(nome, {"candidatas": 0, "pt_etiqueta_pt": 0, "pt_etiqueta_br": 0, "baixadas": 0, "erros": erros, "s": 0, "langs_raw": {}})
         resumo.setdefault(nome + "__tempo", {})["s"] = round(time.time() - t0, 1)
