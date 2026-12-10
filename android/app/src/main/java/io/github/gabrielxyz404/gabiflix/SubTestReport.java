@@ -362,6 +362,9 @@ final class SubTestReport {
                         .append(",\"troca\":").append(r.swapped).append(",\"tempo_produto_ms\":").append(r.productMs).append(",\"regras\":\"").append(esc(r.rules)).append("\"");
                 if (r.earlyMs > 0) b.append(",\"cedo_ms\":").append(r.earlyMs).append(",\"cedo_janelas\":").append(r.earlyWins).append(",\"cedo_tipo\":\"").append(esc(r.earlyKind)).append("\",\"cedo_confirmado\":").append(r.earlySame);
                 if (r.srcRetries > 0) b.append(",\"fontes_tentadas_erro\":").append(r.srcRetries);
+                if (!r.v5Estado.isEmpty()) b.append(",\"v5\":{\"estado\":\"").append(esc(r.v5Estado)).append("\",\"melhor\":\"").append(esc(r.v5Melhor)).append("\",\"segunda\":\"").append(esc(r.v5Segunda))
+                        .append("\",\"margem\":").append(String.format(Locale.ROOT, "%.1f", r.v5Margem)).append(",\"regioes\":").append(r.v5Regioes).append(",\"grupos\":").append(r.v5Grupos)
+                        .append(",\"janelas_curtas_extra\":").append(r.v5Extra).append(",\"leitura_mb\":").append(r.v5Mb).append(",\"v4_contou\":").append(r.v5V4).append("}");
                 if (!r.replay.isEmpty()) b.append(",\"replay\":").append(r.replay);
                 if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs).append(",\"antigo_bytes\":").append(r.oldBytes);
             }

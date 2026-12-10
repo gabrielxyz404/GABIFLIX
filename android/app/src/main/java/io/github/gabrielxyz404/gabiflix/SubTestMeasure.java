@@ -273,6 +273,8 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     }
 
     /** os endereços das OUTRAS legendas PT de cada título (só em memória: nunca vão para o relatório nem para o disco); índice do título -> endereços + etiquetas de idioma */
+    /** v5: as referências de outro idioma por título (só em memória: os endereços nunca vão para o relatório), no máximo 3 */
+    private final java.util.Map<Integer, List<String>> refUrls = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<Integer, List<String[]>> otherSubs = new java.util.concurrent.ConcurrentHashMap<>();
     private static final int MAX_OTHERS = 8;   // v4 passo 3 / M5: todas as outras PT que o player tem (até 10 PT no total)
     /** v4/B2: os endereços das fontes que eram um vídeo de aviso, por título (só em memória: nunca vão para o relatório nem para o disco) */
@@ -418,6 +420,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
         try {
             ArrayList<java.util.concurrent.Future<long[]>> refFut = new ArrayList<>();
+            if (!sr.refsAssumed) { ArrayList<String> ru3 = new ArrayList<>(); for (SubtitleSync.Found rf : sr.refs) if (ru3.size() < 3) ru3.add(rf.url); refUrls.put(idx, ru3); }
             if (!sr.refsAssumed) for (SubtitleSync.Found rf : sr.refs) { final String ru = rf.url; refFut.add(pool.submit(() -> fetchStarts(ru, bytes))); }
             final String eu = src.url;
             java.util.concurrent.Future<EmbeddedSubs.Out> embFut = pool.submit(() -> {
@@ -537,6 +540,12 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             AudioSyncCore.Outcome o;
             ctl.step = "outras legendas PT";
             final List<CandidateScan.Cand> others = loadOthers(r.idx, bytes);
+            // v5 (F3): as mesmas legendas que o player junta no consenso (a ativa, as outras PT e as referências de outro idioma)
+            final ArrayList<AudioSyncCore.V5Sub> v5in = new ArrayList<>();
+            v5in.add(new AudioSyncCore.V5Sub(0, "p0", text, true, PtVariant.detect("", text)));
+            for (CandidateScan.Cand c : others) v5in.add(new AudioSyncCore.V5Sub(c.id, "p" + c.id, c.cues, true, c.variant));
+            int nrf = 0;
+            for (Cue[] rc : loadRefs(r.idx, bytes)) v5in.add(new AudioSyncCore.V5Sub(-1, "r" + nrf++, rc, false, 0));
             ctl.step = "áudio janela 1/3";
             // v4 passo 3 / X1: o mesmo que o player faz com uma legenda validada por texto contra a embutida do ficheiro
             final boolean skipFar = PathPolicy.skipFarWindows("embutida".equals(r.pathRef) && "outro idioma".equals(r.pathKind), r.pathChosenAligned, r.pathAligned);
@@ -546,7 +555,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             long[] t0 = {System.nanoTime()};
             AudioSyncCore.EarlyHook hook = eo -> { if (earlyOut[0] == null) { earlyAt[0] = Math.max(1, (System.nanoTime() - t0[0]) / 1_000_000L); earlyOut[0] = eo; } };
             try {
-                o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others, hook, skipFar);
+                o = core.runAuto(tok, src.url, v5in, 0, text, t.runtimeMs, 60_000L, 0, 240_000L, others, hook, skipFar);
                 // v4/B2: a fonte era um vídeo de aviso: passa à fonte seguinte (até 2 vezes), sem contar como falha de captura
                 // v4 passo 3 / E1: um erro do libVLC na captura (a fonte direta não abre) também tenta a fonte seguinte
                 for (int again = 0; again < 2 && !ctl.cancel && (o.unavailable || libvlcError(o)); again++) {
@@ -557,7 +566,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                     src = nx; r.fonte = src.label;
                     ctl.step = "outra fonte";
                     earlyOut[0] = null; earlyAt[0] = 0; t0[0] = System.nanoTime();
-                    o = core.runNear(tok, src.url, text, t.runtimeMs, 60_000L, 0, 240_000L, others, hook, skipFar);
+                    o = core.runAuto(tok, src.url, v5in, 0, text, t.runtimeMs, 60_000L, 0, 240_000L, others, hook, skipFar);
                 }
                 if (o.unavailable) { r.noticeSkips++; noticeSkipped(r.idx, src.url); }
             }
@@ -638,6 +647,25 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     }
 
     /** descarrega (só para o teste, em memória) as outras legendas PT do título; falhas contam como "não havia" */
+    /** v5: as falas das referências de outro idioma (no máximo 3, até 700 000 caracteres cada) */
+    private List<Cue[]> loadRefs(int idx, java.util.concurrent.atomic.AtomicLong bytes) {
+        ArrayList<Cue[]> out = new ArrayList<>();
+        List<String> l = refUrls.get(idx);
+        if (l == null) return out;
+        for (String u : l) {
+            try {
+                byte[] b = HttpFetch.get(u, 8000, 12000, 20000);
+                if (b == null || b.length < 200 || b.length > 2_000_000) continue;
+                bytes.addAndGet(b.length);
+                String tx = SubtitleText.decode(b);
+                if (tx == null || tx.length() > 700_000) continue;
+                Cue[] cues = Cue.parseSrt(tx);
+                if (cues.length >= 20) out.add(cues);
+            } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
     private List<CandidateScan.Cand> loadOthers(int idx, java.util.concurrent.atomic.AtomicLong bytes) {
         ArrayList<CandidateScan.Cand> out = new ArrayList<>();
         List<String[]> l = otherSubs.get(idx);
@@ -693,6 +721,16 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             r.flowNote = SubTestReport.clean(o.flow.note);
             r.subKept = o.flow.altId >= 0 ? o.flow.altId : 0;
         }
+        if (o.v5 != null && !o.v5Fallback) {
+            io.github.gabrielxyz404.gabiflix.audiosync.Arbiter.Verdict v = o.v5.verdict;
+            r.v5Estado = v == null ? "?" : io.github.gabrielxyz404.gabiflix.audiosync.Arbiter.STATE[v.state];
+            if (v != null && v.best != null) r.v5Melhor = v.best.label();
+            if (v != null && v.second != null) r.v5Segunda = v.second.label();
+            if (v != null && v.best != null && v.second != null) r.v5Margem = v.best.total - v.second.total;
+            r.v5Regioes = o.v5.regions; r.v5Grupos = o.v5.groups == null ? 0 : o.v5.groups.nGroups; r.v5Extra = o.v5.extraWins; r.v5Mb = (int) (o.v5.bytesEst >> 20); r.v5V4 = o.v4Counted;
+            if (v != null && v.best != null) r.z = v.best.total;
+        } else if (o.v5Fallback) r.v5Estado = "SEM_GRUPO";
+        if (o.alt != null && o.v5 != null) r.subKept = o.alt.id;
         r.audio = kindName(o.kind);
         // v4 passo 3 / M5: a ativa foi recusada e o player troca para outra PT que o áudio confirmou: é um acerto do produto (antes contava como recusa)
         r.swapped = o.alt != null && o.kind == AudioSyncCore.Outcome.REFUSED;

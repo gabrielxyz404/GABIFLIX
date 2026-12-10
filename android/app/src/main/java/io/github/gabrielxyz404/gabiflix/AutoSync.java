@@ -80,7 +80,7 @@ final class AutoSync {
             }
             if (use.isEmpty()) {
                 if (active.refSelf) return Result.ok("é a própria referência");
-                return Result.failed("sem referência de tempo");
+                return Result.failed("sem legenda de referência: só o áudio decide");
             }
             SubtitleAlign.Fit best = null;
             ArrayList<SubtitleAlign.Fit> oks = new ArrayList<>();

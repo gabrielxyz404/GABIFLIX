@@ -110,6 +110,11 @@ final class SubTestEngine {
         /** regras do passo 3 que atuaram nesta análise (texto curto: banda, futil@N, longe-falhadas=N, x1, n1) e quantas vezes se tentou outra fonte por erro do libVLC */
         String rules = "";
         int srcRetries;
+        /** legendas v5 (F3; campos novos: linhas antigas ficam vazias/zero): estado do árbitro, melhor e segunda hipótese (só números), margem, regiões, grupos, janelas curtas extra, leitura estimada (MB) e se o v4 contou (NEED_MORE + hipótese coincidente) */
+        String v5Estado = "", v5Melhor = "", v5Segunda = "";
+        double v5Margem;
+        int v5Regioes, v5Grupos, v5Extra, v5Mb;
+        boolean v5V4;
         // motor antigo
         boolean oldDone;
         String oldAudio = "";

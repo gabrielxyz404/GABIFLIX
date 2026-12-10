@@ -88,6 +88,8 @@ final class AudioSyncAuto {
         int audioTrackId();
         /** o estado da análise, em português simples, para a linha de estado do painel de legendas (null = nada a dizer); tom: 0 neutro, 1 bom, 2 aviso */
         void status(String text, int tone);
+        /** v5: os textos das legendas de referência de outro idioma (no máximo 3; vazio se não há) */
+        default java.util.List<String> refTexts() { return java.util.Collections.emptyList(); }
         /** de onde vem o texto da legenda analisada: "externa" (baixada) ou "embutida(...)" (lida do próprio arquivo); só para o relatório */
         String subSource();
     }
@@ -138,6 +140,8 @@ final class AudioSyncAuto {
     private boolean boosted;
     /** relógio (uptime) do primeiro quadro: o tempo das metas conta daqui (t_play_ms no registo e no relatório) */
     private long firstFrameAt;
+    /** v5 ligado (só os testes o desligam, com gfV5=false) */
+    private boolean v5On = true;
 
     /** estado de UMA legenda (por filme+fonte+legenda) nesta sessão do player; fica guardado se a faixa for religada ou trocada e voltar */
     private static final class Sub {
@@ -202,6 +206,7 @@ final class AudioSyncAuto {
         // só nos testes (am start --es gfAudio...): automático desligado, tempos mais curtos, VAD por DSP
         android.content.Intent in = act.getIntent();
         autoOn = !"false".equals(extra(in, "gfAudioAuto"));
+        v5On = !"false".equals(extra(in, "gfV5"));
         String v = extra(in, "gfAudioStartSec");
         if (v != null) try { startAfterMs = Integer.parseInt(v) * 1000L; needPlayMs = 0; } catch (NumberFormatException ignored) {}
         v = extra(in, "gfAudioRetrySec");
@@ -313,7 +318,17 @@ final class AudioSyncAuto {
             final String k = buttonKey != null ? buttonKey : keyNow;
             ui.post(() -> { Sub s = k == null ? null : subs.get(k); if (s != null) s.analyses++; trigger("botão-sincronizar", k, "análise (o botão ignora o resultado guardado: sempre analisa de novo)"); });
             core.audioTrackId = h.audioTrackId();
-            AudioSyncCore.Outcome o = core.run(h.url(), active.text, h.durationMs(), videoTimeMs, d1, AudioSyncCore.NO_LIMIT);
+            // v5 (F3): o botão usa o mesmo motor do automático (consenso entre as legendas + arbitragem pelo áudio, janelas curtas extra se faltar prova); sem o v5 (uma legenda só, ou
+            // sem grupo) o caminho v4 de sempre. Nunca há duas análises ao mesmo tempo: a execução automática foi cancelada acima (token + core.cancel)
+            ArrayList<AudioSyncCore.V5Sub> v5in = new ArrayList<>();
+            int v5Act = buildV5(h.candidates(), active, h.refTexts(), v5in);
+            AudioSyncCore.Outcome o;
+            if (v5On && v5Act >= 0 && v5in.size() >= 2) {
+                ArrayList<CandidateScan.Cand> oth = new ArrayList<>();
+                final int tokB = token.get();
+                core.prepare(tokB);   // repõe as bandeiras de cancelamento (o cancel() de cima era para a execução automática) e fixa o token do botão
+                o = core.runAuto(tokB, h.url(), v5in, v5Act, active.text, h.durationMs(), videoTimeMs, d1, 240_000, oth, null, false);
+            } else o = core.run(h.url(), active.text, h.durationMs(), videoTimeMs, d1, AudioSyncCore.NO_LIMIT);
             // o botão só aplica um atraso/escala global: o ajuste por partes é do automático (que reescreve os tempos); aqui continua como antes: avisa e não mexe
             if (o.kind == AudioSyncCore.Outcome.FIX && o.pieces != null) { o.kind = AudioSyncCore.Outcome.REFUSED; o.pieces = null; o.msg = "A legenda parece ter cortes em relação ao filme: não mexi. Usa o ajuste manual."; }
             log("botão: " + o.note + " | " + o.st.summary());
@@ -333,13 +348,29 @@ final class AudioSyncAuto {
                 case AudioSyncCore.Outcome.REFUSED:
                     if (k != null) mark(k, "no", 1.0, 0, 0);
                     rescanAt = SystemClock.uptimeMillis() + 1500;
-                    return tag(r1.status == AutoSync.FAILED ? AutoSync.Result.failedMsg(r1.note + " | áudio: " + o.note, o.msg) : r1, o, body);
+                    // com o v5 quem decide é o árbitro: uma recusa dele não se desfaz com o resultado da referência (só texto)
+                    return tag(r1.status == AutoSync.FAILED || (o.v5 != null && !o.v5Fallback) ? AutoSync.Result.failedMsg(r1.note + " | áudio: " + o.note, o.msg) : r1, o, body);
                 case AudioSyncCore.Outcome.CANCELLED:
                     return r1;
                 default: // erro de captura, pulado: diz o motivo em vez de um "não consegui" genérico (se a referência já acertou, vale a referência)
                     return tag(r1.status == AutoSync.FAILED ? AutoSync.Result.failedMsg(r1.note + " | áudio: " + o.note, o.msg.isEmpty() ? "Não consegui ouvir o áudio do filme." : o.msg) : r1, o, body);
             }
         };
+    }
+
+    /** monta a lista do v5 (a ativa, as outras PT e as referências) e devolve a posição da ativa (-1 = não está na lista) */
+    private static int buildV5(java.util.List<SubtitleSync.Cand> pool, SubtitleSync.Cand cand, java.util.List<String> refs, ArrayList<AudioSyncCore.V5Sub> in) {
+        int act = -1;
+        for (int i = 0; i < pool.size(); i++) {
+            SubtitleSync.Cand c = pool.get(i);
+            if (c == null || c.text == null) continue;
+            if (c == cand) act = in.size();
+            int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
+            in.add(new AudioSyncCore.V5Sub(i, "p" + i, c.text, true, var));
+        }
+        int nr = 0;
+        for (String rt : refs) if (rt != null) in.add(new AudioSyncCore.V5Sub(-1, "r" + nr++, rt, false, 0));
+        return act;
     }
 
     private static AutoSync.Result tag(AutoSync.Result r, AudioSyncCore.Outcome o, String body) {
@@ -651,6 +682,7 @@ final class AudioSyncAuto {
         status("A verificar a legenda pelo áudio…", TONE_NEUTRAL);
         // ouvir uma vez, testar todas: as outras legendas PT (cópia tirada aqui; lidas e testadas na thread de trabalho, sem tocar a da tela)
         final java.util.List<SubtitleSync.Cand> pool = h.candidates();
+        final java.util.List<String> refsNow = new ArrayList<>(h.refTexts());
         final boolean more = s.attempts > 0 && !s.manualRun;
         /** a confirmação por 1 janela quase nunca confirma (ncc >= 0,40 em 1/18 certas): desligada; a legenda do hash entra direto na análise "near" (decisão do coordenador) */
         // v4 passo 3 / X1: legenda validada por texto contra a embutida do ficheiro (ou, havendo embutida, nenhuma PT validada): só a etapa 1 e a janela tardia
@@ -680,6 +712,18 @@ final class AudioSyncAuto {
                 all.add(cc);
                 if (!isActive) others.add(cc);
             }
+            // v5 (F3): o conjunto para o consenso: a ativa e as outras PT (as cópias já tiradas) e os textos das referências de outro idioma
+            ArrayList<AudioSyncCore.V5Sub> v5in = new ArrayList<>();
+            int v5Act = -1;
+            for (int i = 0; i < pool.size(); i++) {
+                SubtitleSync.Cand c = pool.get(i);
+                if (c == null || c.text == null) continue;
+                if (c == cand) v5Act = v5in.size();
+                int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
+                v5in.add(new AudioSyncCore.V5Sub(i, "p" + i, c.text, true, var));
+            }
+            int nr = 0;
+            for (String rt : refsNow) if (rt != null) v5in.add(new AudioSyncCore.V5Sub(-1, "r" + nr++, rt, false, 0));
             AudioSyncCore.Outcome o;
             if (confirmFirst) {
                 AudioSyncCore.Outcome oc = core.runConfirm(tok, url, text, dur, pos, d0, 90_000);
@@ -687,10 +731,16 @@ final class AudioSyncAuto {
                 if (oc.kind == AudioSyncCore.Outcome.OK) { final AudioSyncCore.Outcome ocf = oc; ui.post(() -> finishRun(tok, k, d0, ocf, pool)); return; }
             }
             if (more && activeId >= 0) o = core.runMore(tok, url, dur, pos, d0, all, activeId, RUN_DEADLINE_MS);
+            else if (useV5(s, v5in, v5Act)) o = core.runAuto(tok, url, v5in, v5Act, text, dur, pos, d0, RUN_DEADLINE_MS, others, eo -> ui.post(() -> finishEarly(tok, k, d0, eo)), skipFar);
             else o = core.runNear(tok, url, text, dur, pos, d0, RUN_DEADLINE_MS, others, eo -> ui.post(() -> finishEarly(tok, k, d0, eo)), skipFar);
             final java.util.List<SubtitleSync.Cand> poolF = pool;
             ui.post(() -> finishRun(tok, k, d0, o, poolF));
         });
+    }
+
+    /** v5 (F3): consenso + arbitragem em vez do v4 quando há a ativa e pelo menos mais uma legenda (outra PT ou uma referência) e nenhum atraso manual; gfV5=false (só nos testes) desliga */
+    private boolean useV5(Sub s, java.util.List<AudioSyncCore.V5Sub> in, int act) {
+        return v5On && !s.manualRun && act >= 0 && in.size() >= 2;
     }
 
     /** nada do que roda aqui pode derrubar o app: uma exceção vira registro + relatório, e a análise desta legenda para */
