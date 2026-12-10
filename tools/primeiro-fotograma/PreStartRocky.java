@@ -68,9 +68,12 @@ public class PreStartRocky {
         // 5) âncora com fim incompatível com a duração: não vale
         PreStart.Pick bad2 = PreStart.decide(items, new PreStart.Ctr(5_490_000L + 900_000L, 24, 0, ""), null);
         check(bad2.level != 0, "âncora cujo fim não bate com a duração não decide (nível " + bad2.level + ")");
-        long t0 = System.nanoTime();
-        for (int i = 0; i < 5; i++) PreStart.decide(items, new PreStart.Ctr(5_490_000L, 24, 0, ""), null);
-        System.out.printf(Locale.ROOT, "CPU decide (11 legendas): %.0f ms por chamada%n", (System.nanoTime() - t0) / 5e6);
+        long[] ns = new long[30];
+        for (int i = 0; i < ns.length; i++) { long t0 = System.nanoTime(); PreStart.decide(items, new PreStart.Ctr(5_490_000L, 24, 0, ""), null); ns[i] = System.nanoTime() - t0; }
+        System.out.printf(Locale.ROOT, "CPU decide (11 legendas, 1.ª chamada a frio): %.0f ms%n", ns[0] / 1e6);
+        long[] w = java.util.Arrays.copyOfRange(ns, 5, ns.length);
+        java.util.Arrays.sort(w);
+        System.out.printf(Locale.ROOT, "CPU decide p50=%.1f ms p90=%.1f ms (%s, %d nucleos)%n", w[w.length / 2] / 1e6, w[(int) (w.length * 0.9)] / 1e6, System.getProperty("os.arch"), Runtime.getRuntime().availableProcessors());
         System.out.println(bad == 0 ? "TUDO OK" : "FALHAS=" + bad);
         System.exit(bad == 0 ? 0 : 1);
     }

@@ -55,3 +55,27 @@ jobs:
           path: /tmp/ci-media
       - name: HeaderInfo (Swift) x ffprobe
         run: ./mac/tests/containerinfo/run.sh /tmp/ci-media
+
+  arm-cpu:
+    # CPU do pré-arranque e da janela curta num runner ARM (proxy da Fire TV Stick 4K Max): p50/p90 da escolha (decide) e da verificação da janela; também só com C1 (arranque lento)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: CPU em ARM (p50/p90)
+        run: |
+          D=android/app/src/main/java/io/github/gabrielxyz404/gabiflix
+          mkdir -p /tmp/arm
+          javac -nowarn -encoding UTF-8 -d /tmp/arm $D/audiosync/*.java $D/SubtitlePre.java $D/SourceVersion.java $D/HeaderInfo.java $D/HeaderDuration.java $D/PreStart.java tools/legendas-v5/ConsensusRocky.java tools/primeiro-fotograma/*.java
+          F=tools/legendas-v5/fixtures/rocky4-tempos.json
+          echo "== escolha (decide), JIT normal"
+          java -Dfile.encoding=UTF-8 -cp /tmp/arm io.github.gabrielxyz404.gabiflix.audiosync.PreStartRocky $F | grep -E "CPU|TUDO|FALHAS"
+          echo "== escolha (decide), so C1"
+          java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/arm io.github.gabrielxyz404.gabiflix.audiosync.PreStartRocky $F | grep -E "CPU|TUDO|FALHAS"
+          echo "== janela curta (18 s), JIT normal e so C1"
+          java -cp /tmp/arm io.github.gabrielxyz404.gabiflix.audiosync.FirstWindowTest | grep -E "cpu|FIRSTWINDOW"
+          java -XX:TieredStopAtLevel=1 -cp /tmp/arm io.github.gabrielxyz404.gabiflix.audiosync.FirstWindowTest | grep -E "cpu|FIRSTWINDOW"
