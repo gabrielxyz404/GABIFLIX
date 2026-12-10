@@ -1,0 +1,43 @@
+OK   fps: duração do cabeçalho 4200 s lida em paralelo
+espera extra 0 ms
+OK   fps: espera extra no arranque 0 ms (<= 700)
+FALHA fps: escala não aplicada
+FALHA fps: ordem
+         1796924058.893  3164  3164 I GabiFlixPlayer: AUDIOSYNC resultado: REJECT sem prova: apoio 3 < 4 regiões; cobertura 16% < 40%; | melhor g0 k=1.00000 d=-6320ms Z=28.5-0.7=27.9 apoio=3 cob=16% | 2.ª g0 k=0.95904 d=-132808ms Z=6.1-2.5=3.6 apoio=3 cob=16% | membro p2 aceite com a sua máscara: APPLY correção grande com evidência distribuída | melhor g0 k=1.04271 d=+542ms Z=27.3-2.0=25.4 apoio=4 cob=90% | 2.ª g0 k=1.00000 d=-125960ms Z=6.8-0.7=6.1 apoio=3 cob=16% | inícios n=24 med=-377 corr=-400 | [0 k=1.04271 off=+142ms] | v5 estado=REJECT grupos=1 janelas=9 extra=6 regioes=9 bytes_est_mb=7 margem=24.3 melhor{g0 k=1.00000 d=-6320ms Z=28.5-0.7=27.9 apoio=3 cob=16%} segunda{g0 k=0.95904 d=-132808ms Z=6.1-2.5=3.6 apoio=3 cob=16%} | vad=silero janelas=9 captura=76037 ms vad=46308 ms (cpu 26) solve=0 ms (cpu 13118) cpu_thread=3103 ms total=76751 ms leitura_estimada=0 MB leitura_real=20 MB pss=145->116 MB java=34->23 MB
+OK   fps: o áudio não a confirmou (REJECT/NEED_MORE: marcada só como não confirmada)
+FALHA fps: houve 1 troca(s) de legenda ou de fonte
+FALHA fps: a escala do pré-arranque mudou ( -> )
+FALHA fps: o áudio aplicou 1 correção(ões)
+fps: correções do áudio depois do arranque: 1
+         1796924135.639  4225  4225 I GabiFlixPlayer: AUDIOSYNC resultado: REJECT sem prova: apoio 3 < 4 regiões; cobertura 16% < 40%; | melhor g0 k=1.00000 d=-6320ms Z=28.5-0.7=27.9 apoio=3 cob=16% | 2.ª g0 k=0.95904 d=-132808ms Z=6.1-2.5=3.6 apoio=3 cob=16% | membro p2 aceite com a sua máscara: APPLY correção grande com evidência distribuída | melhor g0 k=1.04167 d=+542ms Z=27.4-2.7=24.8 apoio=4 cob=90% | 2.ª g0 k=1.00000 d=-126880ms Z=6.7-0.7=6.0 apoio=3 cob=16% | inícios n=24 med=-376 corr=-400 | [0 k=1.04167 off=+142ms] | v5 estado=REJECT grupos=1 janelas=9 extra=6 regioes=9 bytes_est_mb=7 margem=24.3 melhor{g0 k=1.00000 d=-6320ms Z=28.5-0.7=27.9 apoio=3 cob=16%} segunda{g0 k=0.95904 d=-132808ms Z=6.1-2.5=3.6 apoio=3 cob=16%} | vad=silero janelas=9 captura=52282 ms vad=34181 ms (cpu 24) solve=0 ms (cpu 8207) cpu_thread=3044 ms total=52789 ms leitura_estimada=0 MB leitura_real=13 MB pss=151->131 MB java=34->31 MB
+FALHA fps24: escala não aplicada
+OK   fps24: o áudio não a confirmou (REJECT/NEED_MORE: marcada só como não confirmada)
+FALHA fps24: houve 1 troca(s) de legenda ou de fonte
+FALHA fps24: a escala do pré-arranque mudou ( -> )
+FALHA fps24: o áudio aplicou 1 correção(ões)
+OK   fps24: sem recusa
+cap: pedidos de legendas ao servidor = 5
+OK   cap: 5 legendas distintas descarregadas (máximo 5)
+         1796924154.552  4784  4838 I GabiFlixPlayer: candidatas para baixar: 5 (do site: 1)
+OK   versao: o pré-arranque viu que a fonte é outra versão
+OK   versao: 1 troca
+OK   versao: a fonte nova foi provada pelo cabeçalho (1860 s)
+OK   versao: a troca veio antes de qualquer veredito do áudio
+         1796924167.018  5109  5109 I GabiFlixPlayer: pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+         1796924170.054  5109  5214 I GFCrash : 17:36:07.018 pré-arranque: ficheiro 2100 s, catálogo 1860 s, legendas 2 -> OUTRA VERSÃO
+OK   versao: continua no player
+         1796924243.337  5381  5381 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2006 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796924253.710  5381  5381 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: salto proposto de -3565 ms, sem confirmação (aguardando confirmação) | janelas=2 análise=10372 ms | PROPOSED (aguardando confirmação) ncc=0.36 z=7.8 análise=1035 ms | origem=meio
+meio: verificações a meio: 1
+OK   meio: UMA verificação a meio
+OK   meio: 1-2 janelas
+         1796924310.557  5628  5628 I GabiFlixPlayer: AUDIOSYNC meio do filme: posição 2006 s de 4200 s (48 %), modelo escala 1.0 desl 0 ms
+         1796924321.175  5628  5628 I GabiFlixPlayer: AUDIOSYNC meio do filme: mantida: sem evidência de salto (janelas discordam;) | janelas=2 análise=10618 ms | KEEP (sem evidência de salto (janelas discordam;)) ncc=0.83 z=8.1 análise=911 ms | origem=meio
+certa: verificações a meio: 1
+OK   certa: UMA verificação a meio
+OK   certa: 1-2 janelas
+OK   meio: salto de ~4 s visto com 2 janelas (corrigido, ou proposto sem prova forte e por isso não aplicado)
+meio: não aplicado por falta de prova forte (prudência)
+OK   certa: a legenda certa não foi mexida
+OK   certa: nenhuma correção
+FALHAS=9
