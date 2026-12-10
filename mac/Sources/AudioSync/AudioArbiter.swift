@@ -12,7 +12,7 @@ enum AudioArbiter {
         var agg = 1
         var llrMu = 2.5, llrPi = 0.6
         var scales: [Double] = AudioConsensus.Params().scales
-        var prior: [Double] = [0.537634, 0.043011, 0.043011, 0.150538, 0.086022, 0.075269, 0.043011, 0.010753, 0.010753]
+        var prior: [Double] = [0.50, 0.04, 0.04, 0.14, 0.08, 0.07, 0.04, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.005, 0.005]
         var curPrior = 0.50
         var zApply = 7.5, margin = 2.5, zSupport = 1.8
         var zSupportShort = 1.2
@@ -31,10 +31,6 @@ enum AudioArbiter {
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme ou se o consenso diz que a legenda é inteira; senão NEED_MORE e pede o terço em falta */
         var thirdsRule = true
         var thirdsCoverage = 0.60
-        /** troca de membro: nunca se o estado ATUAL da ativa tem apoio (>= swapBlockSupport regiões com e >= zSupport no atraso cur) ou é a 2.ª hipótese a menos de 2*margin da melhor */
-        var swapBlockSupport = 2
-        /** a melhor hipótese tem contradições por região: passa à seguinte que cumpra todas as regras com 0 contradições */
-        var contraFallthrough = true
         var zContra = 5.0, zContraShort = 1.5
         var maxContra = 0
         var famMargin = 4.0, famCoverage = 0.55
@@ -239,9 +235,6 @@ enum AudioArbiter {
         var contradicts = 0
         /** NEED_MORE por falta de janelas nalgum terço: máscara de bits dos terços SEM janela */
         var missingThirds = 0
-        /** regiões que apoiam o estado atual da ativa; a 2.ª hipótese é o estado atual e está a menos de 2*margin da melhor */
-        var curSupport = 0
-        var curNearBest = false
         func describe() -> String {
             return STATE[state] + " " + note + (best == nil ? "" : " | melhor " + best!.label()) + (second == nil ? "" : " | 2.ª " + second!.label())
         }
@@ -259,7 +252,6 @@ enum AudioArbiter {
         let V = Verdict()
         var all: [Cand] = []
         var regions = 0, blocks = 0
-        var curSupportMax = 0
         for g in 0..<obs.count {
             if obs[g].isEmpty { continue }
             let R = nRegions(obs[g])
@@ -277,14 +269,6 @@ enum AudioArbiter {
             for k in ks {
                 var e = [[Double]](repeating: [Double](repeating: 0, count: 2 * P.lagFrames + 1), count: R)
                 let S = sumCurve(obs[g], R, k, P, &e)
-                if hasCur && abs(k - curK![g]) < 1e-9 && !curD![g].isNaN {
-                    let ci = Int(floor(curD![g] / (Double(P.frameMs) * k) + 0.5)) + P.lagFrames
-                    if ci >= 0 && ci < S.count {
-                        var n = 0
-                        for r in 0..<R where e[r][ci] >= P.zSupport { n += 1 }
-                        curSupportMax = max(curSupportMax, n)
-                    }
-                }
                 let pk = peaks(S, 2, P)
                 let lp = log(priorOf(P, k, hasCur ? curK![g] : Double.nan, hasCur))
                 for c in pk {
@@ -306,12 +290,6 @@ enum AudioArbiter {
             }
         }
         V.regions = regions; V.blocks = blocks
-        return evaluate(V, all, obs, curK, curD, durMs, P, whole, regions, curSupportMax, 0)
-    }
-
-    /// a avaliação das hipóteses candidatas (ordenadas por total); depth > 0 = repetição sem a hipótese anterior que tinha contradições
-    static func evaluate(_ V: Verdict, _ allIn: [Cand], _ obs: [[Obs]], _ curK: [Double]?, _ curD: [Double]?, _ durMs: Int, _ P: Params, _ whole: [Bool]?, _ regions: Int, _ curSupportMax: Int, _ depth: Int) -> Verdict {
-        var all = allIn
         if all.isEmpty { V.state = regions < P.maxRegions ? NEED_MORE : REJECT; V.note = "sem blocos válidos"; return V }
         // ordenação estável por total decrescente (como List.sort do Java)
         all = all.enumerated().sorted { a, b in a.element.total != b.element.total ? a.element.total > b.element.total : a.offset < b.offset }.map { $0.element }
@@ -324,8 +302,6 @@ enum AudioArbiter {
             s = c; break
         }
         V.best = b; V.second = s
-        V.curSupport = curSupportMax
-        V.curNearBest = s != nil && s!.cur && b.total - s!.total < 2 * P.margin
         var mate: Cand? = nil
         for c in all where c !== b && c.g == b.g && abs(c.k - b.k) <= P.kFamily && abs(c.k - b.k) > 1e-9 && (mate == nil || c.total > mate!.total) { mate = c }
         let famAmbiguous = mate != nil && !b.cur && b.total - mate!.total < P.famMargin
@@ -346,20 +322,6 @@ enum AudioArbiter {
             ok = false
             why += " \(b.contra) região(ões) com pico forte noutro atraso;"
             V.contradicts = b.contra
-            // a melhor tem contradições: passa a outra hipótese (de outro grupo ou outro patamar) que cumpra TODAS as regras com 0 contradições
-            if P.contraFallthrough && depth < 2 {
-                var rest: [Cand] = []
-                for c in all where !(c.g == b.g && abs(c.k - b.k) <= P.kFamily && abs(c.deltaMs - b.deltaMs) <= max(P.distinctSepMs, 0.0015 * Double(durMs))) { rest.append(c) }
-                if !rest.isEmpty {
-                    let V2 = Verdict()
-                    V2.regions = V.regions; V2.blocks = V.blocks
-                    let r = evaluate(V2, rest, obs, curK, curD, durMs, P, whole, regions, curSupportMax, depth + 1)
-                    if (r.state == APPLY || r.state == ALREADY_ALIGNED) && r.best != nil && r.best!.contra == 0 {
-                        r.note = "(a 1.ª hipótese tinha contradições; passou a seguinte) " + r.note
-                        return r
-                    }
-                }
-            }
         }
         if ok && !b.cur && P.thirdsRule && b.coverage < P.thirdsCoverage && !(whole != nil && b.g < whole!.count && whole![b.g]) {
             let tm = thirdsMask(obs[b.g], durMs, b, P)
@@ -387,19 +349,15 @@ enum AudioArbiter {
 
     static func contradictions(_ obs: [Obs], _ b: Cand, _ P: Params) -> Int {
         let Q = P.lagFrames
-        let R = nRegions(obs)
         var n = 0
-        var e = [[Double]](repeating: [Double](repeating: 0, count: 2 * Q + 1), count: R)
-        _ = sumCurve(obs, R, b.k, P, &e)
-        var shortReg = [Bool](repeating: true, count: R)
-        for o in obs where !o.shortBlock { shortReg[o.region] = false }
-        let p0 = Q + b.m
-        for r in 0..<R {
-            let at = p0 >= 0 && p0 < e[r].count ? e[r][p0] : 0
-            if at >= P.zSupport + (shortReg[r] ? P.zSupportShort : 0) { continue }
+        let alpha = 1.0 - 1.0 / b.k
+        for o in obs {
+            let p0 = Q + Int((alpha * Double(o.uMs) / Double(P.frameMs) + 0.5).rounded(.down)) + b.m
+            let at: Double = (p0 >= 0 && p0 < o.z.count) ? Double(o.z[p0]) : 0
+            if at >= P.zSupport { continue }
             var alt = -1e18
-            for q in 0..<e[r].count where abs(q - p0) > P.jumpTolFrames && e[r][q] > alt { alt = e[r][q] }
-            if alt >= P.zContra + (shortReg[r] ? P.zContraShort : 0) { n += 1 }
+            for q in 0..<o.z.count where abs(q - p0) > P.jumpTolFrames && Double(o.z[q]) > alt { alt = Double(o.z[q]) }
+            if alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0) { n += 1 }
         }
         return n
     }
