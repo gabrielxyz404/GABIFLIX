@@ -46,6 +46,12 @@ public final class Consensus {
         public int constTolMs = 150, lineTolMs = 200, cutMs = 1200;
         /** encaixe da escala de uma reta de deriva a uma razão de fps conhecida */
         public double snapTol = 0.0004;
+        /** verificação de ciclos: pares de membros de um grupo (no máximo cycleMaxPairs por grupo) alinhados diretamente têm de concordar com a composição via pivô (A->B vs B->pivô inverso)
+         *  em pelo menos cycleAgreeFrac das amostras (a menos de cycleTolMs); o membro que discorda mais sai do grupo */
+        public boolean verifyCycles = true;
+        public int cycleMaxPairs = 6, cycleSamples = 12;
+        public double cycleAgreeFrac = 0.7;
+        public int cycleTolMs = 500;
         /** legendas com menos falas não entram */
         public int minTrackCues = 60;
         /** duração máxima de uma fala (ms) para o envelope (as legendas que ficam no ecrã muito tempo não contam) e mínima */
@@ -537,7 +543,7 @@ public final class Consensus {
         public Edge[] toRoot;
         public int nGroups;
         public long cpuNs;
-        public int alignments;
+        public int alignments, evicted;
         public int[] membersOf(int g) {
             int c = 0;
             for (int i = 0; i < group.length; i++) if (group[i] == g) c++;
@@ -599,7 +605,58 @@ public final class Consensus {
         G.root = Arrays.copyOf(roots, ng);
         // as que ficaram -2 já não existem (cada uma é pivô de si mesma no mais); por segurança
         for (int i = 0; i < n; i++) if (G.group[i] == -2) G.group[i] = -1;
+        if (P.verifyCycles) verifyCycles(G, P);
         G.cpuNs = System.nanoTime() - t0;
         return G;
+    }
+
+    /** o inverso numérico de uma transformação monótona (bisseção em [lo, hi]); y fora do intervalo devolve o extremo */
+    static double invert(Xform t, double y, double lo, double hi) {
+        for (int i = 0; i < 40; i++) {
+            double mid = (lo + hi) / 2;
+            if (t.map(mid) < y) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2;
+    }
+
+    /**
+     * Consistência de ciclos: para pares de membros (i, j) de um grupo (fora o pivô) alinha-se i a j diretamente e compara-se com T_j^-1(T_i(t)). O membro que mais discorda
+     * (com os outros) sai do grupo (fica sem grupo: a mesma montagem não está provada). Poucos pares: o custo é de ~1 alinhamento por par.
+     */
+    static void verifyCycles(Groups G, Params P) {
+        for (int g = 0; g < G.nGroups; g++) {
+            int[] mem = G.membersOf(g);
+            int cnt = 0;
+            int[] bad = new int[G.tracks.length];
+            int[] tot = new int[G.tracks.length];
+            for (int a = 0; a < mem.length && cnt < P.cycleMaxPairs; a++) {
+                for (int b = a + 1; b < mem.length && cnt < P.cycleMaxPairs; b++) {
+                    int i = mem[a], j = mem[b];
+                    if (i == G.root[g] || j == G.root[g] || G.toRoot[i].partial || G.toRoot[j].partial) continue;
+                    cnt++;
+                    Edge e = align(G.tracks[i], G.tracks[j], P);
+                    G.alignments++;
+                    tot[i]++; tot[j]++;
+                    boolean ok = e.same;
+                    if (ok) {
+                        Track A = G.tracks[i];
+                        int agree = 0, n = 0;
+                        for (int q = 0; q < P.cycleSamples; q++) {
+                            long t = A.st[(int) ((long) (A.n - 1) * q / Math.max(1, P.cycleSamples - 1))];
+                            double viaRoot = G.toRoot[i].t.map((double) t);
+                            double direct = G.toRoot[j].t.map(e.t.map((double) t));
+                            n++;
+                            if (Math.abs(viaRoot - direct) <= P.cycleTolMs) agree++;
+                        }
+                        ok = agree >= P.cycleAgreeFrac * n;
+                    }
+                    if (!ok) { bad[i]++; bad[j]++; }
+                }
+            }
+            // quem tem mais discordâncias sai (uma de cada vez, se discorda em mais de metade dos seus pares)
+            int worst = -1;
+            for (int i : mem) if (tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst])) worst = i;
+            if (worst >= 0) { G.group[worst] = -1; G.toRoot[worst] = null; G.evicted++; }
+        }
     }
 }

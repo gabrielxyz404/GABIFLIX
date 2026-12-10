@@ -26,6 +26,10 @@ enum AudioConsensus {
         var partialCov = 0.7
         var constTolMs = 150, lineTolMs = 200, cutMs = 1200
         var snapTol = 0.0004
+        var verifyCycles = true
+        var cycleMaxPairs = 6, cycleSamples = 12
+        var cycleAgreeFrac = 0.7
+        var cycleTolMs = 500
         var minTrackCues = 60
         var maxCueMs = 7000, minCueMs = 300
     }
@@ -490,7 +494,7 @@ enum AudioConsensus {
         var root: [Int] = []
         var toRoot: [Edge?] = []
         var nGroups = 0
-        var alignments = 0
+        var alignments = 0, evicted = 0
         func membersOf(_ g: Int) -> [Int] {
             var r: [Int] = []
             for i in 0..<group.count where group[i] == g { r.append(i) }
@@ -528,6 +532,48 @@ enum AudioConsensus {
         G.nGroups = ng
         G.root = roots
         for i in 0..<n where G.group[i] == -2 { G.group[i] = -1 }
+        if P.verifyCycles { verifyCycles(G, P) }
         return G
+    }
+
+    /** consistência de ciclos (ver Consensus.verifyCycles): o membro que mais discorda sai do grupo */
+    static func verifyCycles(_ G: Groups, _ P: Params) {
+        for g in 0..<G.nGroups {
+            let mem = G.membersOf(g)
+            var cnt = 0
+            var bad = [Int](repeating: 0, count: G.tracks.count)
+            var tot = [Int](repeating: 0, count: G.tracks.count)
+            var a = 0
+            while a < mem.count && cnt < P.cycleMaxPairs {
+                var b = a + 1
+                while b < mem.count && cnt < P.cycleMaxPairs {
+                    let i = mem[a], j = mem[b]
+                    b += 1
+                    if i == G.root[g] || j == G.root[g] || G.toRoot[i]!.partial || G.toRoot[j]!.partial { continue }
+                    cnt += 1
+                    let e = align(G.tracks[i], G.tracks[j], P)
+                    G.alignments += 1
+                    tot[i] += 1; tot[j] += 1
+                    var ok = e.same
+                    if ok {
+                        let A = G.tracks[i]
+                        var agree = 0, n = 0
+                        for q in 0..<P.cycleSamples {
+                            let t = A.st[(A.n - 1) * q / max(1, P.cycleSamples - 1)]
+                            let viaRoot = G.toRoot[i]!.t.map(Double(t))
+                            let direct = G.toRoot[j]!.t.map(e.t.map(Double(t)))
+                            n += 1
+                            if abs(viaRoot - direct) <= Double(P.cycleTolMs) { agree += 1 }
+                        }
+                        ok = Double(agree) >= P.cycleAgreeFrac * Double(n)
+                    }
+                    if !ok { bad[i] += 1; bad[j] += 1 }
+                }
+                a += 1
+            }
+            var worst = -1
+            for i in mem where tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst]) { worst = i }
+            if worst >= 0 { G.group[worst] = -1; G.toRoot[worst] = nil; G.evicted += 1 }
+        }
     }
 }
