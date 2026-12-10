@@ -473,7 +473,7 @@ public final class Bancada {
         boolean activeIsHash;
         boolean changed, catastrophic;
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
-        double[] s0, s1, vf0, vf1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
+        double[] s0, s1, vf0, vf1, hip; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
         String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
@@ -488,6 +488,7 @@ public final class Bancada {
             j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
             j.s("classe", cls).s("classe_meio", cls2);
             j.raw("serr0", arr(s0)).raw("serr1", arr(s1));
+            if (hip != null) j.raw("v5_hip", arr(hip));
             if (vf0 != null) j.raw("vad_frac0", arr(vf0));
             if (vf1 != null) j.raw("vad_frac1", arr(vf1));
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
@@ -713,6 +714,24 @@ public final class Bancada {
         E.s1 = signedStats(chosenRaw, chosenProc, E.chosen == null ? null : E.chosen.or, afterEngine, ctx.durMs);
         E.vf0 = vadFrac(E.active == null ? new Cue[0] : E.active.cues, cues, x -> x, ctx);
         E.vf1 = vadFrac(chosenRaw, chosenProc, afterEngine, ctx);
+        // SO DIAGNOSTICO (oraculo): o que daria aplicar a melhor hipotese do arbitro (k, delta) a cada legenda PT do grupo (sem a decisao do motor)
+        if (v != null && v.best != null && out.groups != null) {
+            double bf = -1, bp = Double.NaN, bn = 0, af = Double.NaN, ap = Double.NaN; int bi = -1; int actGroupOk = out.groups.group[0] == v.best.g ? 1 : 0;
+            for (int i = 0; i < in.size(); i++) {
+                int pi = poolOf.get(i);
+                if (pi < 0 || out.groups.group[i] != v.best.g || out.groups.toRoot[i] == null) continue;
+                SubIn sx = subByUrl(ctx, pool.get(pi).url);
+                if (sx == null || sx.or == null || !sx.or.hasTruth()) continue;
+                final Consensus.Xform HX = out.groups.toRoot[i].t.then(v.best.k, v.best.deltaMs);
+                double[] ss = signedStats(sx.cues, Cue.parseSrt(pool.get(pi).text), sx.or, x -> HX.map(x), ctx.durMs);
+                if (Double.isNaN(ss[4])) continue;
+                boolean perc = ss[1] >= P50_LO && ss[1] <= P50_HI;
+                double score = perc ? ss[4] : ss[4] - 1;
+                if (i == 0) { af = ss[4]; ap = ss[1]; }
+                if (score > bf) { bf = score; bp = ss[1]; bn = ss[3]; bi = i; }
+            }
+            E.hip = new double[]{bf < 0 ? bf + 1 : bf, bp, bn, bi, af, ap};
+        }
         E.onN = out.onN; E.onMed = out.onMed; E.onCorr = out.onCorr; E.onEv = out.onEv;
         E.midDecision = "não aplicável (v5)";
         E.totalMs = (System.nanoTime() - tEng) / 1_000_000;
