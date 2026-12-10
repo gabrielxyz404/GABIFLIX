@@ -32,7 +32,7 @@ public final class Arbiter {
         public double llrMu = 2.5, llrPi = 0.6;
         /** razões de fps e o prior de cada uma (a escala do estado atual entra com curPrior) */
         public double[] scales = new Consensus.Params().scales;
-        public double[] prior = {0.50, 0.04, 0.04, 0.14, 0.08, 0.07, 0.04, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.005, 0.005};
+        public double[] prior = {0.537634, 0.043011, 0.043011, 0.150538, 0.086022, 0.075269, 0.043011, 0.010753, 0.010753};   // 9 escalas, renormalizado
         public double curPrior = 0.50;
         /** decisão */
         public double zApply = 7.5, margin = 2.5, zSupport = 1.8;
@@ -61,6 +61,10 @@ public final class Arbiter {
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
         public boolean thirdsRule = true;
         public double thirdsCoverage = 0.60;
+        /** troca de membro: nunca se o estado ATUAL da legenda ativa tem apoio (>= swapBlockSupport regiões com e >= zSupport no seu atraso) ou é a 2.ª hipótese a menos de 2*margin da melhor: só se troca quando o estado atual é claramente contrariado */
+        public int swapBlockSupport = 2;
+        /** a melhor hipótese tem contradições por região: passa à seguinte que cumpra todas as regras com 0 contradições */
+        public boolean contraFallthrough = true;
         /** uma região CONTRADIZ a hipótese se tem um pico forte (>= zContra) noutro atraso (a mais de jumpTolFrames) e no atraso previsto não chega a zSupport: música (z baixo) não conta, outro patamar sim */
         public double zContra = 5.0, zContraShort = 1.5;
         public int maxContra = 0;
@@ -284,6 +288,10 @@ public final class Arbiter {
         public int contradicts;
         /** só diagnóstico (numeros): evidência por região da hipótese "sem correção" e da melhor, e o centro de cada região (minutos de filme) */
         public String diag = "";
+        /** regiões que apoiam o estado atual da ativa (e >= zSupport no atraso cur); só o grupo da ativa tem estado atual */
+        public int curSupport;
+        /** a 2.ª hipótese é o estado atual e está a menos de 2*margin da melhor */
+        public boolean curNearBest;
         /** NEED_MORE por falta de janelas nalgum terço do filme: máscara de bits (1 = 1.º terço, 2 = 2.º, 4 = 3.º) dos terços SEM janela */
         public int missingThirds;
         public String describe() {
@@ -360,6 +368,12 @@ public final class Arbiter {
             }
         }
         V.regions = regions; V.blocks = blocks;
+        return evaluate(V, all, obs, curK, curD, durMs, P, whole, regions, curEg, curSg, diagG, 0);
+    }
+
+    /** a avaliação das hipóteses candidatas (ordenadas por total); depth > 0 = repetição sem a hipótese anterior que tinha contradições */
+    static Verdict evaluate(Verdict V, ArrayList<Cand> all, Obs[][] obs, double[] curK, double[] curD, long durMs, Params P, boolean[] whole, int regions,
+                            java.util.HashMap<Integer, double[]> curEg, java.util.HashMap<Integer, Double> curSg, int diagG, int depth) {
         if (all.isEmpty()) { V.state = regions < P.maxRegions ? NEED_MORE : REJECT; V.note = "sem blocos válidos"; return V; }
         all.sort((a, b) -> Double.compare(b.total, a.total));
         Cand b = all.get(0), s = null;
@@ -386,6 +400,13 @@ public final class Arbiter {
             dg.append(']');
             V.diag = dg.toString();
         }
+        for (double[] ce2 : curEg.values()) {
+            if (ce2 == null) continue;
+            int n = 0;
+            for (double x : ce2) if (x >= P.zSupport) n++;
+            V.curSupport = Math.max(V.curSupport, n);
+        }
+        V.curNearBest = s != null && s.cur && b.total - s.total < 2 * P.margin;
         Cand mate = null;
         for (Cand c : all) if (c != b && c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.k - b.k) > 1e-9 && (mate == null || c.total > mate.total)) mate = c;
         boolean famAmbiguous = mate != null && !b.cur && b.total - mate.total < P.famMargin;
@@ -406,6 +427,20 @@ public final class Arbiter {
             ok = false;
             why += " " + b.contra + " região(ões) com pico forte noutro atraso;";
             V.contradicts = b.contra;
+            // a melhor tem contradições: passa a outra hipótese (de outro grupo ou outro patamar) que cumpra TODAS as regras com 0 contradições
+            if (P.contraFallthrough && depth < 2) {
+                ArrayList<Cand> rest = new ArrayList<>();
+                for (Cand c : all) if (!(c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.deltaMs - b.deltaMs) <= Math.max(P.distinctSepMs, 0.0015 * durMs))) rest.add(c);
+                if (!rest.isEmpty()) {
+                    Verdict V2 = new Verdict();
+                    V2.regions = V.regions; V2.blocks = V.blocks;
+                    Verdict r = evaluate(V2, rest, obs, curK, curD, durMs, P, whole, regions, curEg, curSg, diagG, depth + 1);
+                    if ((r.state == APPLY || r.state == ALREADY_ALIGNED) && r.best != null && r.best.contra == 0) {
+                        r.note = "(a 1.ª hipótese tinha contradições; passou a seguinte) " + r.note;
+                        return r;
+                    }
+                }
+            }
         }
         if (ok && !b.cur && P.thirdsRule && b.coverage < P.thirdsCoverage && !(whole != null && b.g < whole.length && whole[b.g])) {
             int tm = thirdsMask(obs[b.g], durMs, b, P);
@@ -437,16 +472,33 @@ public final class Arbiter {
      * deslocamento (corte, outra montagem). Música/ruído (picos fracos) não contam.
      */
     static int contradictions(Obs[] obs, Cand b, Params P) {
-        int Q = P.lagFrames, n = 0;
+        int Q = P.lagFrames, R = nRegions(obs), n = 0;
+        double[][] e = new double[R][2 * Q + 1];
+        sumCurve(obs, R, b.k, P, e);
+        boolean[] shortReg = new boolean[R];
+        java.util.Arrays.fill(shortReg, true);
+        for (Obs o : obs) if (!o.shortBlock) shortReg[o.region] = false;
+        int p0 = Q + b.m;
         double alpha = 1.0 - 1.0 / b.k;
+        boolean[] bad = new boolean[R];
+        for (int r = 0; r < R; r++) {
+            double at = p0 >= 0 && p0 < e[r].length ? e[r][p0] : 0;
+            if (at >= P.zSupport + (shortReg[r] ? P.zSupportShort : 0)) continue;
+            double alt = -1e18;
+            for (int q = 0; q < e[r].length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && e[r][q] > alt) alt = e[r][q];
+            if (alt >= P.zContra + (shortReg[r] ? P.zContraShort : 0)) bad[r] = true;
+        }
+        // a soma da região pode diluir o pico de UMA janela que contradiz (outro patamar): uma janela que, no atraso previsto, não chega a zSupport e noutro atraso tem pico forte também marca a região
         for (Obs o : obs) {
-            int p0 = Q + (int) Math.floor(alpha * o.uMs / P.frameMs + 0.5) + b.m;
-            double at = (p0 >= 0 && p0 < o.z.length) ? o.z[p0] : 0;
+            if (bad[o.region]) continue;
+            int pw = Q + (int) Math.floor(alpha * o.uMs / P.frameMs + 0.5) + b.m;
+            double at = (pw >= 0 && pw < o.z.length) ? o.z[pw] : 0;
             if (at >= P.zSupport) continue;
             double alt = -1e18;
-            for (int q = 0; q < o.z.length; q++) if (Math.abs(q - p0) > P.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
-            if (alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0)) n++;
+            for (int q = 0; q < o.z.length; q++) if (Math.abs(q - pw) > P.jumpTolFrames && o.z[q] > alt) alt = o.z[q];
+            if (alt >= P.zContra + (o.shortBlock ? P.zContraShort : 0)) bad[o.region] = true;
         }
+        for (int r = 0; r < R; r++) if (bad[r]) n++;
         return n;
     }
 

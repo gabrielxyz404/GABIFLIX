@@ -52,6 +52,19 @@ def stats(S, key):
                 jan=sorted(jan), mb=sorted(mb), cpu=sorted(cpu))
 
 
+def kpis(S, key):
+    """os 5 KPIs separados (criterio perceptual): Disponibilidade (ha legenda boa no pool), Selecao (a mostrada no fim e boa), Alinhamento (a boa mostrada fica certa), Seguranca (nenhum filme piorado ou aplicado/aceite errado), Arranque (certa no 1.o fotograma)"""
+    M = [(f, f[key]) for f in S]
+    teto = [(f, m) for f, m in M if f["pt_boas_pool"] > 0]
+    sel = [(f, m) for f, m in teto if m.get("escolhida_classe") in ("bate", "bate_trocos")]
+    ali = [(f, m) for f, m in sel if m.get("certaN1", -1) == 1]
+    unsafe = [f["id"] for f, m in M if (m.get("certaN0", -1) == 1 and m.get("certaN1", -1) == 0)
+              or (m["alterada"] and m.get("certaN1", -1) == 0) or (m["kind"] == "OK" and m.get("certaN1", -1) == 0)]
+    arr = [1 for f, m in M if m.get("certaN0", -1) == 1]
+    arr_t = [1 for f, m in teto if m.get("certaN0", -1) == 1]
+    return dict(n=len(S), disp=len(teto), sel=len(sel), ali=len(ali), unsafe=unsafe, arr=len(arr), arr_t=len(arr_t))
+
+
 def q(xs, p):
     return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else 0
 
@@ -84,6 +97,13 @@ for nome in ("desenvolvimento", "teste"):
     w("| certa no fim, so filmes com legenda boa no pool (perceptual) | %s | %s |" % (pct(a["n_fint"], a["teto"]), pct(b["n_fint"], b["teto"])))
     w("| aplicou errado (perceptual) | %d | %d |" % (len(a["n_wrong"]), len(b["n_wrong"])))
     w("| OK mas fora (perceptual) | %d | %d |" % (len(a["n_okfora"]), len(b["n_okfora"])))
+    ka, kb = kpis(S, "motor"), kpis(S, "motor_v5")
+    w("| **5 KPIs (perceptual)** | | |")
+    w("| 1 Disponibilidade: filmes com legenda boa no pool / todos | %s | %s |" % (pct(ka["disp"], ka["n"]), pct(kb["disp"], kb["n"])))
+    w("| 2 Selecao: a legenda mostrada no fim e boa / com legenda boa no pool | %s | %s |" % (pct(ka["sel"], ka["disp"]), pct(kb["sel"], kb["disp"])))
+    w("| 3 Alinhamento: certa no fim / com a boa mostrada | %s | %s |" % (pct(ka["ali"], ka["sel"]), pct(kb["ali"], kb["sel"])))
+    w("| 4 Seguranca: filmes sem dano (nao piorou, nao aplicou/aceitou errado) / todos | %s | %s |" % (pct(ka["n"] - len(ka["unsafe"]), ka["n"]), pct(kb["n"] - len(kb["unsafe"]), kb["n"])))
+    w("| 5 Arranque: certa no 1.o fotograma / todos (e / com legenda boa) | %s (%d/%d) | %s (%d/%d) |" % (pct(ka["arr"], ka["n"]), ka["arr_t"], ka["disp"], pct(kb["arr"], kb["n"]), kb["arr_t"], kb["disp"]))
     w("| janelas ouvidas mediana/p90/max | %d / %d / %d | %d / %d / %d |" % (q(a["jan"], .5), q(a["jan"], .9), a["jan"][-1] if a["jan"] else 0, q(b["jan"], .5), q(b["jan"], .9), b["jan"][-1] if b["jan"] else 0))
     w("| MB lidos mediana/p90/max | %.0f / %.0f / %.0f | %.0f / %.0f / %.0f |" % (q(a["mb"], .5), q(a["mb"], .9), a["mb"][-1] if a["mb"] else 0, q(b["mb"], .5), q(b["mb"], .9), b["mb"][-1] if b["mb"] else 0))
     w("| tempo do motor mediana/p90/max (s) | %.1f / %.1f / %.1f | %.1f / %.1f / %.1f |" % (q(a["cpu"], .5), q(a["cpu"], .9), a["cpu"][-1] if a["cpu"] else 0, q(b["cpu"], .5), q(b["cpu"], .9), b["cpu"][-1] if b["cpu"] else 0))
@@ -93,6 +113,7 @@ for nome in ("desenvolvimento", "teste"):
         "OK" if b["cat"] == 0 else "FALHA", "OK" if b["est"] == 0 and b["n_est"] == 0 else "FALHA", "OK" if prec_ok else "FALHA", "OK" if b["n_fin"] > a["n_fin"] else "FALHA"))
     st = collections.Counter(f["motor_v5"].get("v5_estado", "?") for f in S)
     w("estados finais do v5: " + ", ".join("%s %d" % kv for kv in st.most_common()))
+    w("filmes com dano (v4): " + (", ".join(ka["unsafe"]) or "nenhum") + " | (v5.1): " + (", ".join(kb["unsafe"]) or "nenhum"))
     w("v4 aplicou errado: " + (", ".join(a["wrong"]) or "nenhum"))
     w("v5 aplicou errado: " + (", ".join(b["wrong"]) or "nenhum"))
     w("v4 aplicou errado (perceptual): " + (", ".join(a["n_wrong"]) or "nenhum"))

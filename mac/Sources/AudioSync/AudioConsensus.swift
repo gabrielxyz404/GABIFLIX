@@ -9,8 +9,10 @@ import Foundation
 enum AudioConsensus {
     struct Params {
         var scales: [Double] = [1.0, 24.0 / 23.976, 23.976 / 24.0, 25.0 / 23.976, 23.976 / 25.0, 25.0 / 24.0, 24.0 / 25.0,
-                                30.0 / 29.97, 29.97 / 30.0, 25.0 / 29.97, 29.97 / 25.0, 30.0 / 25.0, 25.0 / 30.0, 30.0 / 24.0, 24.0 / 30.0]
+                                30.0 / 29.97, 29.97 / 30.0]
         var scalePenalty = 0.03
+        /** pivô = medoide entre as legendas livres com mais falas (número de candidatos) */
+        var pivotCandidates = 2
         var coarseMs = 1000, fineMs = 100
         var lagMs = 120_000
         var pieceMs = 540_000
@@ -512,9 +514,46 @@ enum AudioConsensus {
         var ng = 0
         for i in 0..<n where tracks[i].n < P.minTrackCues { G.group[i] = -1 }
         while true {
-            var r = -1
-            for i in 0..<n where G.group[i] == -2 && (r < 0 || tracks[i].n > tracks[r].n) { r = i }
-            if r < 0 { break }
+            // candidatos a pivô: as P.pivotCandidates legendas livres com mais falas; pivô = o medoide (a que, alinhada às outras, liga mais legendas "same": cada aresta vale 1, mais 1 se não parcial, mais a qualidade)
+            var cand: [Int] = []
+            var used = [Bool](repeating: false, count: n)
+            while cand.count < P.pivotCandidates {
+                var r = -1
+                for i in 0..<n where G.group[i] == -2 && !used[i] && (r < 0 || tracks[i].n > tracks[r].n) { r = i }
+                if r < 0 { break }
+                used[r] = true
+                cand.append(r)
+            }
+            if cand.isEmpty { break }
+            var free = 0
+            for i in 0..<n where G.group[i] == -2 { free += 1 }
+            var r = cand[0]
+            var bestEdges = [Edge?](repeating: nil, count: n)
+            if cand.count == 1 || free < 3 {
+                for i in 0..<n {
+                    if G.group[i] != -2 || i == r { continue }
+                    bestEdges[i] = align(tracks[i], tracks[r], P)
+                    G.alignments += 1
+                }
+            } else {
+                var bestScore = -1.0
+                for rc in cand {
+                    var es = [Edge?](repeating: nil, count: n)
+                    var sc = 0.0
+                    for i in 0..<n {
+                        if G.group[i] != -2 || i == rc { continue }
+                        let e = align(tracks[i], tracks[rc], P)
+                        es[i] = e
+                        G.alignments += 1
+                        if e.same { sc += 1.0 + (e.partial ? 0.0 : 1.0) + e.quality }
+                    }
+                    if sc > bestScore + 1e-9 { bestScore = sc; r = rc; bestEdges = es }
+                    // pivô limpo: todas as outras livres ligadas por arestas "same" não parciais: não há melhor medoide a procurar (poupa CPU no caso comum)
+                    var clean = true
+                    for i in 0..<n { if let e = es[i], !(e.same && !e.partial) { clean = false } }
+                    if clean && rc == cand[0] { break }
+                }
+            }
             roots.append(r)
             G.group[r] = ng
             let id = Edge()
@@ -522,8 +561,7 @@ enum AudioConsensus {
             G.toRoot[r] = id
             for i in 0..<n {
                 if G.group[i] != -2 { continue }
-                let e = align(tracks[i], tracks[r], P)
-                G.alignments += 1
+                guard let e = bestEdges[i] else { continue }
                 e.a = i; e.b = r
                 if e.same { G.group[i] = ng; G.toRoot[i] = e }
             }
@@ -572,7 +610,7 @@ enum AudioConsensus {
                 a += 1
             }
             var worst = -1
-            for i in mem where tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst]) { worst = i }
+            for i in mem where tot[i] > 0 && bad[i] * 2 > tot[i] && (worst < 0 || bad[i] > bad[worst] || (bad[i] == bad[worst] && G.toRoot[i]!.quality < G.toRoot[worst]!.quality - 1e-9)) { worst = i }
             if worst >= 0 { G.group[worst] = -1; G.toRoot[worst] = nil; G.evicted += 1 }
         }
     }
