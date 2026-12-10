@@ -108,8 +108,8 @@ def main():
         r = run(["java", "-Xmx3g", "-Dfile.encoding=UTF-8", "-cp", os.environ.get("BANCADA_CLS", "/tmp/bancada-cls"), "io.github.gabrielxyz404.gabiflix.Bancada", cache, res, tmp],
                 env=env, capture_output=True, text=True, timeout=5400)
         for ln in (r.stdout or "").splitlines():
-            if ln.startswith(("ORACULO", "BANCADA")):
-                log("  " + ln[:400])
+            if ln.startswith(("ORACULO", "BANCADA", "DIAG")):
+                log("  " + ln[:1800])
         if r.returncode != 0:
             log("  JAVA FALHOU: " + (r.stderr or "")[-1500:])
             json.dump({"id": fid, "erro": "java: " + (r.stderr or "")[-300:]}, open(res, "w"))

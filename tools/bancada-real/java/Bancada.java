@@ -181,6 +181,7 @@ public final class Bancada {
             if (s.raw == null) continue;
             s.cues = Cue.parseSrt(s.raw);
             s.or = oracle.analyze(s.cues);
+            if (s.or.dbg != null && !s.or.dbg.isEmpty() && s.idx < 2) System.out.println("DIAG " + ctx.id + " #" + s.idx + " " + s.or.dbg);
             System.out.printf(Locale.ROOT, "ORACULO %s #%d %s %s falas=%d: %s %s %s%n", ctx.id, s.idx, s.kind, s.lang, s.cues.length, s.or.cls, s.or.modelStr(), s.or.why);
         }
         // uma legenda com poucas janelas com pico, num filme em que OUTRA legenda mostrou que o áudio serve, é de outra versão (e não "sem prova")

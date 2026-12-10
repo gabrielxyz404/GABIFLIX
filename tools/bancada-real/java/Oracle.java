@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 /**
@@ -29,13 +30,14 @@ final class Oracle {
     static final int NV = WIN_MS / BIN_MS;                           // 1500 quadros por janela
     static final int LX = NL - 1 + NV;                               // 25500 quadros da legenda por janela
 
-    static final class Peak { double offMs, ncc, z; }
+    static final class Peak { double offMs, ncc, z; boolean pass; }
 
     static final class Win {
         int w; long startMs; double centerMs; boolean ok;
         double[] re, im;                  // FFT da janela de áudio (média zero)
         double normV;
         List<List<Peak>> pk = new ArrayList<>();   // por domínio: picos que passam (z e NCC)
+        List<List<Peak>> rx = new ArrayList<>();   // por domínio: picos com z >= 3,5 (diagnóstico)
         boolean informative;
         int assigned = -1;                // troço (hipótese) a que ficou atribuída
     }
@@ -59,6 +61,7 @@ final class Oracle {
         double cover, medResMs, maxResMs, spanFrac;
         /** viés de início de fala: mediana (início do VAD - início da fala da legenda levada ao vídeo pelo modelo) e quantas falas a deram */
         double leadMed = Double.NaN; int leadN;
+        String dbg = "";
         double[] boundLo = new double[0], boundHi = new double[0];   // por fronteira entre troços: intervalo incerto em tempo de legenda
         /** a classe tem verdade por fala (bate, bate_trocos) */
         boolean hasTruth() { return cls.equals("bate") || cls.equals("bate_trocos"); }
@@ -175,14 +178,14 @@ final class Oracle {
             if (bj < 0) break;
             for (int j = Math.max(0, bj - 20); j <= Math.min(NL - 1, bj + 20); j++) dead[j] = true;
             double z = (bv - med) / mad;
-            if (z < MIN_Z || bv < MIN_NCC) break;
+            if (z < 3.5) break;
             double fj = bj;
             if (bj > 0 && bj < NL - 1) {                // refino parabólico
                 double l = ncc[bj - 1], c = ncc[bj], rr = ncc[bj + 1], d = l - 2 * c + rr;
                 if (d < -1e-12) fj = bj + 0.5 * (l - rr) / d;
             }
             Peak p = new Peak();
-            p.offMs = LAG_MS - fj * BIN_MS; p.ncc = bv; p.z = z;
+            p.offMs = LAG_MS - fj * BIN_MS; p.ncc = bv; p.z = z; p.pass = z >= MIN_Z && bv >= MIN_NCC;
             out.add(p);
         }
         return out;
@@ -190,7 +193,7 @@ final class Oracle {
 
     Out analyze(Cue[] cues) {
         Out o = new Out();
-        for (Win W : wins) { W.pk.clear(); W.informative = false; W.assigned = -1; }
+        for (Win W : wins) { W.pk.clear(); W.rx.clear(); W.informative = false; W.assigned = -1; }
         int nOk = 0;
         for (Win W : wins) if (W.ok) nOk++;
         o.nWin = wins.size();
@@ -198,19 +201,20 @@ final class Oracle {
         for (Cue c : cues) if (c.speech) sp++;
         if (sp < 40 || nOk < 8) { o.why = sp < 40 ? "legenda com poucas falas" : "áudio sem janelas úteis"; return o; }
         double[] ncc = new double[NL], re = new double[NFFT], im = new double[NFFT], sx = new double[LX + 1], sx2 = new double[LX + 1];
-        for (Win W : wins) for (int k = 0; k < DOMAIN.length; k++) W.pk.add(new ArrayList<>());
+        for (Win W : wins) for (int k = 0; k < DOMAIN.length; k++) { W.pk.add(new ArrayList<>()); W.rx.add(new ArrayList<>()); }
         for (int k = 0; k < DOMAIN.length; k++) {
             double[] x = raster(cues, DOMAIN[k]);
             for (Win W : wins) {
                 if (!W.ok) continue;
                 List<Peak> p = peaks(W, x, ncc, re, im, sx, sx2);
-                W.pk.get(k).addAll(p);
-                if (!p.isEmpty()) W.informative = true;
+                W.rx.get(k).addAll(p);
+                for (Peak q : p) if (q.pass) { W.pk.get(k).add(q); W.informative = true; }
             }
         }
         int nInf = 0;
         for (Win W : wins) if (W.informative) nInf++;
         o.nInf = nInf;
+        o.dbg = debug();
         if (nInf < Math.max(8, 0.4 * wins.size())) { o.why = "só " + nInf + " de " + wins.size() + " janelas com pico fiável"; return o; }
         // ---- hipóteses
         ArrayList<Hyp> hyps = new ArrayList<>();
@@ -307,6 +311,36 @@ final class Oracle {
         else { o.cls = "parcial"; o.why = String.format(Locale.ROOT, "cobre %.0f%% das janelas com pico, %d troços, abrange %.0f%% do filme", 100 * o.cover, runs.size(), 100 * o.spanFrac); }
         if (o.hasTruth()) lead(o, cues);
         return o;
+    }
+
+    /** diagnóstico (só números): por janela o melhor pico em qualquer domínio e os aglomerados de atraso (domínio, atraso a 400 ms, janelas, z mediano) com picos relaxados */
+    String debug() {
+        StringBuilder b = new StringBuilder();
+        double vf = 0; int n = 0;
+        for (Win W : wins) if (W.ok) { n++; }
+        for (float x : v100) if (x > 0.5f) vf++;
+        b.append(String.format(Locale.ROOT, "vadfala=%.2f janelas_ok=%d/%d;", vf / Math.max(1, v100.length), n, wins.size()));
+        StringBuilder per = new StringBuilder();
+        java.util.HashMap<String, ArrayList<Double>> cl = new java.util.HashMap<>();
+        for (Win W : wins) {
+            Peak bp = null; int bk = -1;
+            for (int k = 0; k < DOMAIN.length; k++) for (Peak p : W.rx.get(k)) {
+                if (bp == null || p.z > bp.z) { bp = p; bk = k; }
+                cl.computeIfAbsent(k + ":" + Math.round(p.offMs / 400.0), x -> new ArrayList<>()).add(p.z);
+            }
+            per.append(bp == null ? "-" : String.format(Locale.ROOT, "%d/%.0f/%.2f/%.0f", bk, bp.z, bp.ncc, bp.offMs / 1000)).append(' ');
+        }
+        b.append(" melhor_por_janela(dom/z/ncc/off_s)=").append(per);
+        ArrayList<Map.Entry<String, ArrayList<Double>>> es = new ArrayList<>(cl.entrySet());
+        es.sort((x, y) -> y.getValue().size() - x.getValue().size());
+        b.append(" aglomerados:");
+        for (int i = 0; i < Math.min(4, es.size()); i++) {
+            ArrayList<Double> zs = es.get(i).getValue();
+            Collections.sort(zs);
+            String[] kk = es.get(i).getKey().split(":");
+            b.append(String.format(Locale.ROOT, " [dom %s off %.1fs n=%d zmed=%.1f]", kk[0], Long.parseLong(kk[1]) * 0.4, zs.size(), zs.get(zs.size() / 2)));
+        }
+        return b.toString();
     }
 
     /** o início de fala do VAD (p >= 0,5 depois de 300 ms abaixo de 0,3) perto do início de cada fala isolada da legenda levada ao vídeo; mediana da diferença */
