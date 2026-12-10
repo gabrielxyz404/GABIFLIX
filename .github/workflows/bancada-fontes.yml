@@ -29,3 +29,109 @@ jobs:
           git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
           git add -A && git commit -qm "sonda às fontes de legendas" || true
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou"
+
+  plano:
+    if: contains(github.event.head_commit.message, '[bancada]')
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          # só o conjunto de desenvolvimento (o de teste está fechado e nunca é tocado aqui)
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json, zlib
+          c = json.load(open('tools/bancada-real/catalogo.json'))['filmes']
+          dev = [f['id'] for f in c if zlib.crc32(f['id'].encode()) % 10 >= 3]
+          print("shards=" + str(list(range(16))))
+          PY
+          cat $GITHUB_OUTPUT
+
+  filmes:
+    needs: plano
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plano.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Filmes deste grupo (só desenvolvimento)
+        run: |
+          cp tools/bancada-real/catalogo.json catalogo-uso.json
+          python3 - <<'PY'
+          import json, zlib
+          c = json.load(open('catalogo-uso.json'))['filmes']
+          dev = [f['id'] for f in c if zlib.crc32(f['id'].encode()) % 10 >= 3]
+          mine = [x for i, x in enumerate(dev) if i % 16 == ${{ matrix.shard }}]
+          open('meus.txt', 'w').write("\n".join(mine) + "\n")
+          print("filmes deste grupo:", len(mine), "de", len(dev))
+          PY
+      # a chave é a da bancada original: no mesmo repositório só se restaura dentro do mesmo ramo (ou do ramo por omissão); se não vier, o áudio volta a ser descarregado
+      - name: Cache do áudio
+        uses: actions/cache@v4
+        with:
+          path: cache-filmes
+          key: bancada-audio-v1-${{ matrix.shard }}-${{ hashFiles('catalogo-uso.json') }}
+          restore-keys: |
+            bancada-audio-v1-${{ matrix.shard }}-
+      - name: Compilar o motor e a bancada
+        run: tools/bancada-real/build.sh /tmp/bancada-cls 2>&1 | grep -v '^Note'
+      - name: Correr os filmes (legendas do addon + fontes extra)
+        env:
+          FONTES: podnapisi,yify
+          FONTES_OUT: fontes-out
+        run: |
+          mkdir -p cache-filmes res fontes-out
+          while read id; do
+            [ -z "$id" ] && continue
+            timeout 3600 python3 tools/bancada-real/filme.py catalogo-uso.json "$id" cache-filmes res < /dev/null || echo "FALHOU $id"
+            rm -f cache-filmes/$id/pcm.raw
+          done < meus.txt
+          ls res | head -50; du -sh cache-filmes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.shard }}
+          path: |
+            res
+            fontes-out
+
+  relatorio:
+    needs: filmes
+    if: always() && needs.filmes.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: res-*
+          merge-multiple: true
+          path: tudo
+      - name: Ganho por fonte
+        run: |
+          mkdir -p saida
+          ls tudo; ls tudo/res | wc -l
+          python3 tools/bancada-real/fontes_ganho.py tudo/res tudo/fontes-out saida/ganho.md | tee saida/ganho.txt
+          cat saida/ganho.md >> $GITHUB_STEP_SUMMARY
+          cp -r tudo/fontes-out saida/fontes-out
+          mkdir -p saida/res && for f in tudo/res/*.json; do case "$f" in *.tempos.json) ;; *) cp "$f" saida/res/;; esac; done
+      - name: Guardar no ramo de saída
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd saida
+          BR="fontes-out-${GITHUB_REF_NAME#bancada-real-run-fontes-}-bancada"
+          git init -q && git checkout -q -b "$BR"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "ganho por fonte (dev)" || true
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou"

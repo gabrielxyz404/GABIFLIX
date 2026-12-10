@@ -103,6 +103,26 @@ def main():
             open(p, "wb").write(body)
         rel = " ".join(str(s.get(x, "")) for x in ("subtitleFileName", "movieReleaseName", "releaseGroup", "releaseFormat")).replace("\t", " ").replace("\n", " ").strip()
         rows.append("%d\t%s\t%s\t%s\t%d\t%s\t%s\t%s" % (i, k, (s.get("lang") or ""), str(s.get("m", "")), int(s.get("fpsMilli") or 0), s["url"], fn, rel))
+    if os.environ.get("FONTES"):
+        # prova das fontes extra: acrescenta as legendas PT de fontes sem chave (idx >= 1000) e escreve a variante (PT-PT/PT-BR) de todas
+        import fontes
+        meta = {}
+        for ln in rows:
+            c = ln.split("\t")
+            if c[1] == "pt":
+                try:
+                    b = open(os.path.join(cache, c[6]), "rb").read()
+                    v, npt, nbr = fontes.variante_texto(b)
+                    meta[c[0]] = {"fonte": "addon", "variante_etiqueta": "pt" if c[2] in ("por", "pt-pt") else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
+                except Exception:
+                    pass
+        xr, xm, xres = fontes.baixar_extras(f, cache)
+        rows += xr
+        meta.update(xm)
+        fo = os.environ.get("FONTES_OUT", "fontes-out")
+        os.makedirs(fo, exist_ok=True)
+        json.dump({"id": fid, "subs": meta, "fontes": xres}, open(os.path.join(fo, fid + ".fontes.json"), "w"))
+        log("  fontes extra: " + json.dumps(xres)[:600])
     open(tsv, "w", encoding="utf-8").write("\n".join(rows) + "\n")
     log("POOL %s %s" % (fid, ",".join(hid(sv) for i, (k, sv) in enumerate(sel) if any(r.startswith("%d\t" % i) for r in rows))))
     log("  legendas: %d PT, %d eng/ref baixadas de %d itens" % (sum(1 for r in rows if "\tpt\t" in r), sum(1 for r in rows if "\teng\t" in r), len(items)))
