@@ -28,7 +28,7 @@ public class V5Replay {
         Consensus.Params CP = new Consensus.Params();
         AudioAligner.Params AP = new AudioAligner.Params();
         for (int i = 0; i < a.length; i++) if (a[i].startsWith("-Dab.")) { }
-        int n = 0, withRep = 0, agree = 0, v5new = 0, v5lost = 0, conflict = 0, noGroup = 0, groupsMulti = 0, needMoreEnd = 0, mismatch = 0;
+        int onlyCov = 0, n = 0, withRep = 0, agree = 0, v5new = 0, v5lost = 0, conflict = 0, noGroup = 0, groupsMulti = 0, needMoreEnd = 0, mismatch = 0;
         int[] states = new int[5];
         ArrayList<Double> diffs = new ArrayList<>();
         ArrayList<Double> cpu = new ArrayList<>();
@@ -57,6 +57,8 @@ public class V5Replay {
                 states[o.verdict.state]++;
                 s5 = o.dec.kind == Decision.OK ? "certa" : o.dec.kind == Decision.FIX ? "corrige" : "recusa";
                 if (o.verdict.state == Arbiter.NEED_MORE) needMoreEnd++;
+                String nt = o.verdict.note;
+                if (o.verdict.state == Arbiter.NEED_MORE && nt.contains("cobertura") && !nt.contains(" Z ") && !nt.contains("margem") && !nt.contains("apoio") && !nt.contains("contradiz")) onlyCov++;
                 if (o.verdict.state == Arbiter.SEGMENT_MISMATCH) mismatch++;
                 if (o.dec.kind == Decision.FIX) { k5 = o.dec.scale; off5 = o.dec.offsetMs; }
                 int ng = o.groups.nGroups;
@@ -83,6 +85,7 @@ public class V5Replay {
         System.out.println(String.format(Locale.ROOT, "RESUMO titulos=%d com_replay=%d", n, withRep));
         System.out.println(String.format(Locale.ROOT, "  estados V5: APPLY=%d ALREADY_ALIGNED=%d NEED_MORE(no fim)=%d REJECT=%d SEGMENT_MISMATCH=%d sem_grupo=%d; titulos com mais de um grupo=%d",
                 states[Arbiter.APPLY], states[Arbiter.ALREADY_ALIGNED], states[Arbiter.NEED_MORE], states[Arbiter.REJECT], states[Arbiter.SEGMENT_MISMATCH], noGroup, groupsMulti));
+        System.out.println(String.format(Locale.ROOT, "  NEED_MORE só por falta de cobertura do filme (Z, margem e apoio já passam; faltam janelas longe)=%d", onlyCov));
         System.out.println(String.format(Locale.ROOT, "  concordam com o gravado (certa/corrige/recusa)=%d; v5 aplica onde o v4 recusou=%d; v5 recusa onde o v4 aplicou=%d; CONFLITOS (aplicam e diferem > 1 s)=%d", agree, v5new, v5lost, conflict));
         if (!diffs.isEmpty()) System.out.println(String.format(Locale.ROOT, "  ambos corrigem: n=%d diferença a meio do filme: mediana %.0f ms, p90 %.0f ms, máx %.0f ms", diffs.size(), diffs.get(diffs.size() / 2), diffs.get((int) (diffs.size() * 0.9)), diffs.get(diffs.size() - 1)));
         if (!cpu.isEmpty()) System.out.println(String.format(Locale.ROOT, "  CPU por título (consenso + arbitragem, JVM): mediana %.0f ms, p90 %.0f ms, máx %.0f ms", cpu.get(cpu.size() / 2), cpu.get((int) (cpu.size() * 0.9)), cpu.get(cpu.size() - 1)));
