@@ -1,0 +1,150 @@
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/filesystem.h:25,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/file_stream.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/data/corpus.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/data/batch_stats.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/data/batch_generator.h:5,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:11,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/parser.h:13:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/entry_iterator.hpp:91:37: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   91 |   class entry_iterator: public std::iterator<std::input_iterator_tag, Path, int>
+      |                                     ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/path.hpp:38,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/filesystem.h:25,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/file_stream.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/data/vocab_base.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/definitions.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/annotation.h:9,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/response.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/response.cpp:1:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/entry_iterator.hpp:91:37: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   91 |   class entry_iterator: public std::iterator<std::input_iterator_tag, Path, int>
+      |                                     ^~~~~~~~
+In file included from /usr/include/c++/13/bits/stl_iterator_base_funcs.h:66,
+                 from /usr/include/c++/13/string:47,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/response.h:5:
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:12,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/iterator.h:13,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/impl.h:11,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/yaml.h:17,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/config.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:5,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/translator/beam_search.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/response.h:12:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/node_iterator.h:56:19: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   56 |     : public std::iterator<std::forward_iterator_tag, node_iterator_value<V>,
+      |                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:21:35: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   21 | class iterator_base : public std::iterator<std::forward_iterator_tag, V,
+      |                                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+[ 98%] Building CXX object src/translator/CMakeFiles/bergamot-translator.dir/html.cpp.o
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build/src/translator && /usr/bin/c++ -DARM -DCOMPILE_CPU=1 -DCPUINFO_SUPPORTED_PLATFORM=1 -DFMA -DSSE -DUSE_RUY_SGEMM=1 -DUSE_SSE2 -DWASM_COMPATIBLE_SOURCE -I/home/runner/work/GABIFLIX/GABIFLIX/bt -I/home/runner/work/GABIFLIX/GABIFLIX/bt/src -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/. -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/SQLiteCpp/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/sentencepiece -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/sentencepiece/third_party/protobuf-lite -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/intgemm -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/ruy -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/3rd_party/marian-dev/src/3rd_party/intgemm -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/3rd_party/marian-dev/src/3rd_party -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/local/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/ssplit-cpp/src/ssplit -std=c++11 -pthread -Wl,--no-as-needed -fPIC -Wno-unused-result    -fno-strict-aliasing -Wno-comment -march=native   -DUSE_SENTENCEPIECE -D_USE_INTERNAL_STRING_VIEW -O3 -DNDEBUG -std=gnu++17 -flax-vector-conversions -MD -MT src/translator/CMakeFiles/bergamot-translator.dir/html.cpp.o -MF CMakeFiles/bergamot-translator.dir/html.cpp.o.d -o CMakeFiles/bergamot-translator.dir/html.cpp.o -c /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/html.cpp
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/path.hpp:38,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/filesystem.h:25,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/file_stream.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/data/vocab_base.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/definitions.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/annotation.h:9,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/html.h:10,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/html.cpp:1:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/entry_iterator.hpp:91:37: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   91 |   class entry_iterator: public std::iterator<std::input_iterator_tag, Path, int>
+      |                                     ^~~~~~~~
+In file included from /usr/include/c++/13/bits/forward_list.h:36,
+                 from /usr/include/c++/13/forward_list:40,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/html.h:4:
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:12,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/iterator.h:13,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/impl.h:11,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/yaml.h:17,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/config.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:5,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/translator/beam_search.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/response.h:12,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/html.cpp:5:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/node_iterator.h:56:19: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   56 |     : public std::iterator<std::forward_iterator_tag, node_iterator_value<V>,
+      |                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:21:35: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   21 | class iterator_base : public std::iterator<std::forward_iterator_tag, V,
+      |                                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+[ 98%] Building CXX object src/translator/CMakeFiles/bergamot-translator.dir/xh_scanner.cpp.o
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build/src/translator && /usr/bin/c++ -DARM -DCOMPILE_CPU=1 -DCPUINFO_SUPPORTED_PLATFORM=1 -DFMA -DSSE -DUSE_RUY_SGEMM=1 -DUSE_SSE2 -DWASM_COMPATIBLE_SOURCE -I/home/runner/work/GABIFLIX/GABIFLIX/bt -I/home/runner/work/GABIFLIX/GABIFLIX/bt/src -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/. -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/SQLiteCpp/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/sentencepiece -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/sentencepiece/third_party/protobuf-lite -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/intgemm -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/ruy -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/3rd_party/marian-dev/src/3rd_party/intgemm -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/3rd_party/marian-dev/src/3rd_party -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/local/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/ssplit-cpp/src/ssplit -std=c++11 -pthread -Wl,--no-as-needed -fPIC -Wno-unused-result    -fno-strict-aliasing -Wno-comment -march=native   -DUSE_SENTENCEPIECE -D_USE_INTERNAL_STRING_VIEW -O3 -DNDEBUG -std=gnu++17 -flax-vector-conversions -MD -MT src/translator/CMakeFiles/bergamot-translator.dir/xh_scanner.cpp.o -MF CMakeFiles/bergamot-translator.dir/xh_scanner.cpp.o.d -o CMakeFiles/bergamot-translator.dir/xh_scanner.cpp.o -c /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/xh_scanner.cpp
+[100%] Linking CXX static library libbergamot-translator.a
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build/src/translator && /usr/local/bin/cmake -P CMakeFiles/bergamot-translator.dir/cmake_clean_target.cmake
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build/src/translator && /usr/local/bin/cmake -E cmake_link_script CMakeFiles/bergamot-translator.dir/link.txt --verbose=1
+/usr/bin/ar qc libbergamot-translator.a "CMakeFiles/bergamot-translator.dir/byte_array_util.cpp.o" "CMakeFiles/bergamot-translator.dir/text_processor.cpp.o" "CMakeFiles/bergamot-translator.dir/translation_model.cpp.o" "CMakeFiles/bergamot-translator.dir/request.cpp.o" "CMakeFiles/bergamot-translator.dir/batching_pool.cpp.o" "CMakeFiles/bergamot-translator.dir/aggregate_batching_pool.cpp.o" "CMakeFiles/bergamot-translator.dir/response_builder.cpp.o" "CMakeFiles/bergamot-translator.dir/quality_estimator.cpp.o" "CMakeFiles/bergamot-translator.dir/batch.cpp.o" "CMakeFiles/bergamot-translator.dir/annotation.cpp.o" "CMakeFiles/bergamot-translator.dir/service.cpp.o" "CMakeFiles/bergamot-translator.dir/parser.cpp.o" "CMakeFiles/bergamot-translator.dir/response.cpp.o" "CMakeFiles/bergamot-translator.dir/html.cpp.o" "CMakeFiles/bergamot-translator.dir/xh_scanner.cpp.o"
+/usr/bin/ranlib libbergamot-translator.a
+make[3]: Leaving directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
+[100%] Built target bergamot-translator
+make  -f app/CMakeFiles/bergamot.dir/build.make app/CMakeFiles/bergamot.dir/depend
+make[3]: Entering directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build && /usr/local/bin/cmake -E cmake_depends "Unix Makefiles" /home/runner/work/GABIFLIX/GABIFLIX/bt /home/runner/work/GABIFLIX/GABIFLIX/bt/app /home/runner/work/GABIFLIX/GABIFLIX/bt/build /home/runner/work/GABIFLIX/GABIFLIX/bt/build/app /home/runner/work/GABIFLIX/GABIFLIX/bt/build/app/CMakeFiles/bergamot.dir/DependInfo.cmake "--color="
+make[3]: Leaving directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
+make  -f app/CMakeFiles/bergamot.dir/build.make app/CMakeFiles/bergamot.dir/build
+make[3]: Entering directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
+[100%] Building CXX object app/CMakeFiles/bergamot.dir/bergamot.cpp.o
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build/app && /usr/bin/c++ -DARM -DCOMPILE_CPU=1 -DCPUINFO_SUPPORTED_PLATFORM=1 -DFMA -DSSE -DUSE_RUY_SGEMM=1 -DUSE_SSE2 -DWASM_COMPATIBLE_SOURCE -I/home/runner/work/GABIFLIX/GABIFLIX/bt -I/home/runner/work/GABIFLIX/GABIFLIX/bt/src -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/. -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/SQLiteCpp/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/sentencepiece -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/sentencepiece/third_party/protobuf-lite -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/intgemm -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/ruy -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/3rd_party/marian-dev/src/3rd_party/intgemm -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/3rd_party/marian-dev/src/3rd_party -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/local/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/build/include -I/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/ssplit-cpp/src/ssplit -std=c++11 -pthread -Wl,--no-as-needed -fPIC -Wno-unused-result    -fno-strict-aliasing -Wno-comment -march=native   -DUSE_SENTENCEPIECE -D_USE_INTERNAL_STRING_VIEW -O3 -DNDEBUG -std=gnu++17 -flax-vector-conversions -MD -MT app/CMakeFiles/bergamot.dir/bergamot.cpp.o -MF CMakeFiles/bergamot.dir/bergamot.cpp.o.d -o CMakeFiles/bergamot.dir/bergamot.cpp.o -c /home/runner/work/GABIFLIX/GABIFLIX/bt/app/bergamot.cpp
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/path.hpp:38,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/filesystem.h:25,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/file_stream.h:7,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/data/vocab_base.h:6,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/definitions.h:8,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/byte_array_util.h:1,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/app/bergamot.cpp:1:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/pathie-cpp/include/entry_iterator.hpp:91:37: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   91 |   class entry_iterator: public std::iterator<std::input_iterator_tag, Path, int>
+      |                                     ^~~~~~~~
+In file included from /usr/include/c++/13/bits/stl_algobase.h:65,
+                 from /usr/include/c++/13/vector:62,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/definitions.h:4:
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+In file included from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:12,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/iterator.h:13,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/impl.h:11,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/yaml.h:17,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/common/config.h:3,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/marian.h:5,
+                 from /home/runner/work/GABIFLIX/GABIFLIX/bt/src/translator/byte_array_util.h:2:
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/node_iterator.h:56:19: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   56 |     : public std::iterator<std::forward_iterator_tag, node_iterator_value<V>,
+      |                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/yaml-cpp/node/detail/iterator.h:21:35: warning: ‘template<class _Category, class _Tp, class _Distance, class _Pointer, class _Reference> struct std::iterator’ is deprecated [-Wdeprecated-declarations]
+   21 | class iterator_base : public std::iterator<std::forward_iterator_tag, V,
+      |                                   ^~~~~~~~
+/usr/include/c++/13/bits/stl_iterator_base_types.h:127:34: note: declared here
+  127 |     struct _GLIBCXX17_DEPRECATED iterator
+      |                                  ^~~~~~~~
+[100%] Linking CXX executable bergamot
+cd /home/runner/work/GABIFLIX/GABIFLIX/bt/build/app && /usr/local/bin/cmake -E cmake_link_script CMakeFiles/bergamot.dir/link.txt --verbose=1
+/usr/bin/c++ -std=c++11 -pthread -Wl,--no-as-needed -fPIC -Wno-unused-result    -fno-strict-aliasing -Wno-comment -march=native   -DUSE_SENTENCEPIECE -D_USE_INTERNAL_STRING_VIEW -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/bergamot.dir/link.d CMakeFiles/bergamot.dir/bergamot.cpp.o -o bergamot  ../src/translator/libbergamot-translator.a ../libmarian.a ../3rd_party/marian-dev/src/3rd_party/sentencepiece/src/libsentencepiece_train.a ../3rd_party/marian-dev/src/3rd_party/sentencepiece/src/libsentencepiece.a -ldl /usr/lib/aarch64-linux-gnu/libtcmalloc_minimal.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_context_get_ctx.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_context.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_frontend.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_kernel_arm.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_kernel_avx.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_kernel_avx2_fma.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_kernel_avx512.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_apply_multiplier.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_pack_arm.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_pack_avx.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_pack_avx2_fma.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_pack_avx512.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_prepare_packed_matrices.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_trmul.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_ctx.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_allocator.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_prepacked_cache.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_system_aligned_alloc.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_have_built_path_for_avx.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_have_built_path_for_avx2_fma.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_have_built_path_for_avx512.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_thread_pool.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_blocking_counter.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_wait.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_denormal.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_block_map.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_tune.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/libruy_cpuinfo.a ../3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/libcpuinfo.a ../3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/deps/clog/libclog.a ../3rd_party/marian-dev/src/3rd_party/ruy/ruy/profiler/libruy_profiler_instrumentation.a -pthread ../libssplit.a ../lib/libpcre2-8.a
+make[3]: Leaving directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
+[100%] Built target bergamot
+make[2]: Leaving directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
+/usr/local/bin/cmake -E cmake_progress_start /home/runner/work/GABIFLIX/GABIFLIX/bt/build/CMakeFiles 0
+make[1]: Leaving directory '/home/runner/work/GABIFLIX/GABIFLIX/bt/build'
