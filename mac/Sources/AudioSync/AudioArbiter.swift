@@ -23,6 +23,11 @@ enum AudioArbiter {
         var bigCoverage = 0.40
         var noCorrTolMs = 350.0, noCorrKEps = 0.0005
         var alreadyCoverage = 0.0
+        /** antecedência típica de uma legenda humana certa sobre o início da fala, medida com o mesmo VAD (mediana -133 ms, bancada real); o v4 mantém 250 */
+        var leadMs = 130.0
+        var refineMaxMs = 400.0
+        var memberRetry = true
+        var memberMinZ = 15.0, memberMinCov = 0.6, memberAgreeMs = 500.0
         var zContra = 5.0, zContraShort = 1.5
         var maxContra = 0
         var famMargin = 4.0, famCoverage = 0.55
