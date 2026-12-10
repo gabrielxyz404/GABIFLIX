@@ -17,8 +17,9 @@ public final class Consensus {
 
     public static final class Params {
         /** razões de fps conhecidas (tempo da outra = escala * tempo desta); a 1,0 primeiro */
+        /** só escalas que existem fisicamente (o telecine 3:2 preserva a duração: 30/24, 30/25, 29,97/25 e inversas não existem); a família 1,001 (30/29,97) fica */
         public double[] scales = {1.0, 24.0 / 23.976, 23.976 / 24.0, 25.0 / 23.976, 23.976 / 25.0, 25.0 / 24.0, 24.0 / 25.0,
-                30.0 / 29.97, 29.97 / 30.0, 25.0 / 29.97, 29.97 / 25.0, 30.0 / 25.0, 25.0 / 30.0, 30.0 / 24.0, 24.0 / 30.0};
+                30.0 / 29.97, 29.97 / 30.0};
         /** custo (em NCC) de preferir uma escala diferente de 1,0 quando as pontuações empatam (a família 1,001 é só deriva de 0,1 %: o caminho por troços já a absorve) */
         public double scalePenalty = 0.03;
         public int coarseMs = 1000, fineMs = 100;
@@ -48,6 +49,8 @@ public final class Consensus {
         public double snapTol = 0.0004;
         /** verificação de ciclos: pares de membros de um grupo (no máximo cycleMaxPairs por grupo) alinhados diretamente têm de concordar com a composição via pivô (A->B vs B->pivô inverso)
          *  em pelo menos cycleAgreeFrac das amostras (a menos de cycleTolMs); o membro que discorda mais sai do grupo */
+        /** pivô = medoide entre as legendas livres com mais falas (número de candidatos) */
+        public int pivotCandidates = 2;
         public boolean verifyCycles = true;
         public int cycleMaxPairs = 6, cycleSamples = 12;
         public double cycleAgreeFrac = 0.7;
@@ -584,18 +587,56 @@ public final class Consensus {
         int ng = 0;
         for (int i = 0; i < n; i++) if (tracks[i].n < P.minTrackCues) G.group[i] = -1;
         while (true) {
-            int r = -1;
-            for (int i = 0; i < n; i++) if (G.group[i] == -2 && (r < 0 || tracks[i].n > tracks[r].n)) r = i;
-            if (r < 0) break;
+            // candidatos a pivô: as P.pivotCandidates legendas livres com mais falas; pivô = o medoide (a que, alinhada às outras, soma mais qualidade nas arestas "same" não parciais)
+            int[] cand = new int[P.pivotCandidates];
+            int nc = 0;
+            boolean[] used = new boolean[n];
+            while (nc < cand.length) {
+                int r = -1;
+                for (int i = 0; i < n; i++) if (G.group[i] == -2 && !used[i] && (r < 0 || tracks[i].n > tracks[r].n)) r = i;
+                if (r < 0) break;
+                used[r] = true;
+                cand[nc++] = r;
+            }
+            if (nc == 0) break;
+            int free = 0;
+            for (int i = 0; i < n; i++) if (G.group[i] == -2) free++;
+            int r = cand[0];
+            Edge[] bestEdges = null;
+            if (nc == 1 || free < 3) {
+                bestEdges = new Edge[n];
+                for (int i = 0; i < n; i++) {
+                    if (G.group[i] != -2 || i == r) continue;
+                    bestEdges[i] = align(tracks[i], tracks[r], P);
+                    G.alignments++;
+                }
+            } else {
+                double bestScore = -1;
+                for (int ci = 0; ci < nc; ci++) {
+                    int rc = cand[ci];
+                    Edge[] es = new Edge[n];
+                    double sc = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (G.group[i] != -2 || i == rc) continue;
+                        es[i] = align(tracks[i], tracks[rc], P);
+                        G.alignments++;
+                        if (es[i].same && !es[i].partial) sc += es[i].quality;
+                    }
+                    if (sc > bestScore + 1e-9) { bestScore = sc; r = rc; bestEdges = es; }
+                    // pivô limpo: todas as outras livres ligadas por arestas "same" não parciais: não há melhor medoide a procurar (poupa CPU no caso comum)
+                    boolean clean = true;
+                    for (int i = 0; i < n; i++) if (es[i] != null && !(es[i].same && !es[i].partial)) clean = false;
+                    if (clean && ci == 0) break;
+                }
+            }
             roots[ng] = r;
             G.group[r] = ng;
             Edge id = new Edge();
             id.a = r; id.b = r; id.same = true; id.quality = 1.0; id.coverage = 1.0; id.t = Xform.affine(1.0, 0.0);
             G.toRoot[r] = id;
             for (int i = 0; i < n; i++) {
-                if (G.group[i] != -2) continue;
-                Edge e = align(tracks[i], tracks[r], P);
-                G.alignments++;
+                if (G.group[i] != -2 || bestEdges[i] == null) continue;
+                Edge e = bestEdges[i];
                 e.a = i; e.b = r;
                 if (e.same) { G.group[i] = ng; G.toRoot[i] = e; }
             }
