@@ -7,6 +7,7 @@ import io, json, os, re, time, urllib.parse, urllib.request, urllib.error, zipfi
 
 UA = "FramePlayBench/1.0 (subtitle-source research; automated, low volume)"
 PAUSA = float(os.environ.get("FONTES_PAUSA", "1.2"))
+MIN_SUB_BYTES = 1200   # uma legenda de filme tem muitos KB; abaixo disto é um aviso/placeholder
 MAX_POR_FONTE = int(os.environ.get("FONTES_MAX", "6"))   # no máximo N legendas PT por fonte e por filme (PT-PT primeiro)
 LOG = []
 
@@ -192,7 +193,9 @@ def addon_stremio(base, fonte, f, timeout=40):
         vistos.add(url)
         br = lg in ("pob", "pt-br", "ptbr", "pb")
         out.append({"fonte": fonte, "id": re.sub(r"[^A-Za-z0-9]+", "_", url)[-60:], "lang": "pob" if br else "por", "lang_raw": lg, "rel": str(x.get("releaseName") or x.get("fileName") or x.get("id") or "")[:200],
-                    "url": url, "zip": False, "hi": False, "m": str(x.get("m", ""))})
+                    "url": url, "zip": False, "hi": False, "m": str(x.get("m", "")), "sid": str(x.get("id", ""))})
+        if fonte == "tugasubs" and "translat" in str(x.get("id", "")).lower():
+            out[-1]["fonte"] = "tugasubs_traducao"     # tradução automática a pedido (não é uma legenda de pessoa): conta à parte
     return out
 
 
@@ -228,8 +231,13 @@ def descarregar(item):
     if st != 200 or len(body) < 100:
         return None
     if item.get("zip") or body[:2] == b"PK":
-        return _zip_first_sub(body)
-    return vtt_para_srt(body)
+        b = _zip_first_sub(body)
+    else:
+        b = vtt_para_srt(body)
+    if b is not None and len(b) < MIN_SUB_BYTES:
+        item["curto"] = len(b)       # p.ex. o aviso "a traduzir..." do TugaSubs: não é uma legenda
+        return None
+    return b
 
 
 # ---------------------------------------------------------------------------------------------- variante PT-PT / PT-BR pelo texto (só contagens)
@@ -264,6 +272,20 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None, ja_urls=()):
     fontes = fontes or [x for x in os.environ.get("FONTES", "podnapisi,yify").split(",") if x]
     rows, meta, resumo = [], {}, {}
     idx = primeiro_idx
+    pend = []
+
+    def guardar(it, fn_, b):
+        nonlocal idx
+        p = os.path.join(cache, "subs", "%d.bin" % idx)
+        open(p, "wb").write(b)
+        v, npt, nbr = variante_texto(b)
+        url = "fonte://%s/%s" % (fn_, it["id"])
+        relx = (it.get("rel") or "").replace("\t", " ").replace("\n", " ")
+        rows.append("%d\tpt\t%s\t\t0\t%s\tsubs/%d.bin\t%s" % (idx, it["lang"], url, idx, relx))
+        meta[str(idx)] = {"fonte": fn_, "variante_etiqueta": "pt" if it["lang"] == "por" else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
+        idx += 1
+        resumo[fn_]["baixadas"] += 1
+
     for nome in fontes:
         fn = FONTES.get(nome)
         if not fn:
@@ -291,17 +313,12 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None, ja_urls=()):
                 continue
             b = descarregar(it)
             if not b:
+                if it.get("curto") is not None:
+                    r_["curtas"] = r_.get("curtas", 0) + 1
+                    pend.append((it, fn_))
                 continue
             por_f[fn_] = por_f.get(fn_, 0) + 1
-            p = os.path.join(cache, "subs", "%d.bin" % idx)
-            open(p, "wb").write(b)
-            v, npt, nbr = variante_texto(b)
-            url = "fonte://%s/%s" % (fn_, it["id"])
-            relx = (it.get("rel") or "").replace("\t", " ").replace("\n", " ")
-            rows.append("%d\tpt\t%s\t\t0\t%s\tsubs/%d.bin\t%s" % (idx, it["lang"], url, idx, relx))
-            meta[str(idx)] = {"fonte": fn_, "variante_etiqueta": "pt" if it["lang"] == "por" else "br", "variante_texto": v, "n_pt": npt, "n_br": nbr, "bytes": len(b)}
-            idx += 1
-            r_["baixadas"] += 1
+            guardar(it, fn_, b)
         for fn_, r_ in resumo.items():
             r_["erros"] = r_["erros"] or erros
         if not itens and erros:
@@ -309,4 +326,13 @@ def baixar_extras(f, cache, primeiro_idx=1000, fontes=None, ja_urls=()):
         resumo.setdefault(nome + "__tempo", {})["s"] = round(time.time() - t0, 1)
         if nome in LISTA_MS:
             resumo[nome + "__tempo"]["lista_ms"] = LISTA_MS[nome]
+    # as que vieram como aviso (ex.: "a traduzir"): uma nova tentativa passado um tempo, para ver se a tradução ficou pronta
+    if pend:
+        time.sleep(float(os.environ.get("FONTES_RETRY_S", "30")))
+        for it, fn_ in pend[:4]:
+            it.pop("curto", None)
+            b = descarregar(it)
+            if b:
+                guardar(it, fn_, b)
+                resumo[fn_]["prontas_na_2a"] = resumo[fn_].get("prontas_na_2a", 0) + 1
     return rows, meta, resumo
