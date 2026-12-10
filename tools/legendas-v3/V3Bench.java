@@ -197,20 +197,8 @@ public class V3Bench {
 
     static AudioAligner.Params clone(AudioAligner.Params p) { return new AudioAligner.Params(); }
 
-    /** v4 passo 3: os interruptores novos desligados = o comportamento do v3 (origin/main antes do passo 3), para as colunas ANTES e DEPOIS (v3) continuarem a ser o que eram */
-    static AudioAligner.Params p3off(AudioAligner.Params P) {
-        P.band = false; P.futileStop = false; P.farConfirm = false; P.farFailMax = 0; P.altMinWins = 0;
-        return P;
-    }
-
-    interface Scenario { String name(); void build(long seed, Ctx c); }
-    static final class Ctx { Sub active; List<Sub> others = new ArrayList<>(); WinFn wf; Cue[] truth; boolean control; long pos = 60_000; boolean aheadOnly; }
-
-    static WinFn normal(Cue[] truth) { return (st, ln, i, r) -> win(truth, st, ln, r, 0.12, 1, 0); }
-
-    public static void main(String[] a) throws Exception {
-        int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 6;
-        String filt = a.length > 1 ? a[1] : "";
+    /** os cenários da bancada (V5Bench reusa-os); extra = também os 23 a 26 */
+    static LinkedHashMap<String, Scenario> scenarios(boolean extra) {
         final double[] FPS = {25 / 23.976, 23.976 / 25, 25.0 / 24, 24.0 / 25, 24 / 23.976, 23.976 / 24};
         final String[] FN = {"25->23,976", "23,976->25", "25->24", "24->25", "24->23,976", "23,976->24"};
         LinkedHashMap<String, Scenario> sc = new LinkedHashMap<>();
@@ -275,7 +263,7 @@ public class V3Bench {
             c.active = cuts(c.truth, new long[]{(long) (DUR * 0.10), (long) (DUR * 0.30), (long) (DUR * 0.50), (long) (DUR * 0.70)}, new long[]{-9_000, 7_000, -8_000, 12_000});
         });
         // v5 (razoes vizinhas): cenarios 23 a 26 so correm com filtro (V3Bench 6 23) ou -Dv3.extra=1, para a bancada por omissao ficar byte a byte igual a da main
-        if (!filt.isEmpty() || Boolean.getBoolean("v3.extra")) {
+        if (extra) {
         reg(sc, "23 fps 25->24 +0,5 s, janelas intercaladas fracas (razoes vizinhas)", (s, c) -> {
             c.active = make(c.truth, 25.0 / 24.0, 500);
             final Cue[] t = c.truth;
@@ -298,6 +286,24 @@ public class V3Bench {
             c.wf = (st, ln, i, r) -> i == 0 || i == 3 ? win(t, st, ln, r, 0.12, 1, 0) : win(t, st, ln, r, 0.35, 0.30, 0);
         });
         }
+        return sc;
+    }
+
+    /** v4 passo 3: os interruptores novos desligados = o comportamento do v3 (origin/main antes do passo 3), para as colunas ANTES e DEPOIS (v3) continuarem a ser o que eram */
+    static AudioAligner.Params p3off(AudioAligner.Params P) {
+        P.band = false; P.futileStop = false; P.farConfirm = false; P.farFailMax = 0; P.altMinWins = 0;
+        return P;
+    }
+
+    interface Scenario { String name(); void build(long seed, Ctx c); }
+    static final class Ctx { Sub active; List<Sub> others = new ArrayList<>(); WinFn wf; Cue[] truth; boolean control; long pos = 60_000; boolean aheadOnly; }
+
+    static WinFn normal(Cue[] truth) { return (st, ln, i, r) -> win(truth, st, ln, r, 0.12, 1, 0); }
+
+    public static void main(String[] a) throws Exception {
+        int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 6;
+        String filt = a.length > 1 ? a[1] : "";
+        LinkedHashMap<String, Scenario> sc = scenarios(!filt.isEmpty() || Boolean.getBoolean("v3.extra"));
         int fin = 0;
         ExecutorService ex = Executors.newFixedThreadPool(Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors())));
         StringBuilder csv = new StringBuilder();
