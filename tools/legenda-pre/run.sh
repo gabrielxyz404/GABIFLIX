@@ -28,6 +28,22 @@ start() {   # $1 = nome, $2 = porta do addon, $3 = ficheiro de vídeo, $4 = lege
     --es gfSrcFile Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv --es gfSrcTitle Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv --es gfAudioStartSec 5 --es gfNoReport true --es gfTrace 1 $*" > $OUT/am-$nome.txt 2>&1
 }
 filtra() { glog | grep -E "GabiFlixPlayer|AUDIOSYNC|GFCrash|AndroidRuntime|FATAL" > $OUT/log-$1.txt; }
+# o áudio confirma a legenda (aceita / já certa) OU não a confirma (REJECT / NEED_MORE: sem prova suficiente); em qualquer dos casos NÃO PODE mexer em nada:
+# (1) a legenda ativa e a fonte são as mesmas (nenhuma troca de legenda nem de fonte), (2) a escala do pré-arranque fica exatamente a mesma, (3) nenhum "aplicado:" do áudio
+confere_sem_mexer() {   # $1 = nome do cenário
+  local L=$OUT/log-$1.txt
+  local conf nconf troca apl s1 sn
+  conf=$(grep -cE "AUDIOSYNC resultado: (aceita|ja certa|já certa|ALREADY_ALIGNED)" $L)
+  nconf=$(grep -cE "AUDIOSYNC resultado: (REJECT|NEED_MORE)" $L)
+  [ "$conf" -gt 0 ] && ok "$1: o áudio confirmou a legenda" || { [ "$nconf" -gt 0 ] && ok "$1: o áudio não a confirmou (REJECT/NEED_MORE: marcada só como não confirmada)" || bad "$1: o áudio nem confirmou nem se absteve (sem resultado, ou recusa por outra montagem)"; }
+  troca=$(grep -cE "legenda trocada pelo áudio|trocando para|fonte de outra versão: trocando" $L)
+  [ "$troca" = 0 ] && ok "$1: sem troca de legenda nem de fonte (a ativa é a esperada)" || bad "$1: houve $troca troca(s) de legenda ou de fonte"
+  s1=$(grep -oE "pré-arranque: fim .*escala [0-9.]+" $L | head -1 | grep -oE "escala [0-9.]+$")
+  sn=$(grep -oE "pré-arranque: fim .*escala [0-9.]+" $L | tail -1 | grep -oE "escala [0-9.]+$")
+  [ -n "$s1" ] && [ "$s1" = "$sn" ] && ok "$1: a escala do pré-arranque ficou exatamente a mesma ($s1)" || bad "$1: a escala do pré-arranque mudou ($s1 -> $sn)"
+  apl=$(grep -cE "aplicado(:| em volta| por partes)" $L)
+  [ "$apl" = 0 ] && ok "$1: o áudio não aplicou nenhuma correção (sem \"aplicado:\")" || bad "$1: o áudio aplicou $apl correção(ões)"
+}
 
 # ---------------- fps
 start fps 8001 t.mkv film25.srt
@@ -40,7 +56,7 @@ grep -E "pré-arranque: fim .*25000 fps declarados, escala 1.04" $OUT/log-fps.tx
 L1=$(grep -nE "pré-arranque: fim" $OUT/log-fps.txt | head -1 | cut -d: -f1); L2=$(grep -nE "legenda PT embutida:" $OUT/log-fps.txt | head -1 | cut -d: -f1)
 [ -n "$L1" ] && [ -n "$L2" ] && [ "$L1" -le "$L2" ] && ok "fps: a escala veio antes de a legenda ser ligada ao leitor (linha $L1 < $L2)" || bad "fps: ordem"
 grep -E "AUDIOSYNC resultado:" $OUT/log-fps.txt | head -2 | tee -a $OUT/resultado.txt
-grep -E "AUDIOSYNC resultado: aceita .*escala=1\.00000" $OUT/log-fps.txt >/dev/null && ok "fps: o áudio aceita a legenda SEM escala (a escala do pré-arranque já estava certa; o resto é desvio fixo do material de teste)" || bad "fps: o áudio ainda pediu escala"
+confere_sem_mexer fps
 grep -c "aplicado:" $OUT/log-fps.txt | sed 's/^/fps: correções do áudio depois do arranque: /' | tee -a $OUT/resultado.txt
 
 # ---------------- fps24 (25 fps num ficheiro de 24,000 fps: 25/24, vizinha de 25/23,976)
@@ -51,7 +67,7 @@ grep -E "pré-arranque: fim .*25000 fps declarados, escala 1.04" $OUT/log-fps24.
 grep -E "AUDIOSYNC resultado:" $OUT/log-fps24.txt | head -2 | tee -a $OUT/resultado.txt
 grep -E "pré-arranque: fim .*25000 fps declarados, escala 1.04" $OUT/log-fps24.txt >/dev/null && ok "fps24: escala de 25 fps aplicada antes de a legenda ser ligada" || bad "fps24: escala não aplicada"
 # fica certa de uma das duas maneiras: o áudio confirma-a (aceita / já certa) ou corrige-a (aplicado:); recusar ou ficar sem resultado é falha
-grep -E "AUDIOSYNC resultado: (aceita|ja certa|já certa)|aplicado:" $OUT/log-fps24.txt >/dev/null && ok "fps24: o áudio confirmou ou corrigiu (nunca recusou a legenda certa)" || bad "fps24: o áudio não confirmou nem corrigiu"
+confere_sem_mexer fps24
 grep -E "AUDIOSYNC resultado: (recusa|[Ss]em confian)" $OUT/log-fps24.txt >/dev/null && bad "fps24: o áudio recusou a legenda certa" || ok "fps24: sem recusa"
 
 # ---------------- cap (5 legendas, não 10)
