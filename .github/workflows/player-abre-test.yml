@@ -4,7 +4,7 @@ name: Player abre e continua (TV de pouca memoria)
 # ate o fim e com o processo de captura morto de proposito. Compara o APK base com o desta versao. Resultados nos branches player-abre-out-*.
 on:
   push:
-    branches: [run-player-abre]
+    branches: [run-player-abre, 'primeiro-fotograma-run-*']
   workflow_dispatch:
     inputs:
       which:

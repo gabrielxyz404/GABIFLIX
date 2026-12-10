@@ -3,7 +3,7 @@ name: Legendas v5 (provas, sem publicar)
 # Só corre nos branches legendas-v5-run-*. Nunca publica. Sem chaves (RD/TorBox/addon): usa fixtures (só tempos, sem texto) e mocks.
 on:
   push:
-    branches: ['legendas-v5-run-*']
+    branches: ['legendas-v5-run-*', 'primeiro-fotograma-run-*']
 
 permissions:
   contents: read

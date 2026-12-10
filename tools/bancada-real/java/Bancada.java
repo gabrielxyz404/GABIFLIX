@@ -254,8 +254,40 @@ public final class Bancada {
         } else j.raw("motor_v5", "null");
         j.i("total_ms", (System.nanoTime() - tAll) / 1_000_000);
         j.end();
+        try { dump(ctx); } catch (Throwable t) { System.out.println("PFD erro " + t); }
         if (temposOut != null) Files.write(Paths.get(temposOut), tempos(ctx).getBytes(StandardCharsets.UTF_8));
         return j.toString();
+    }
+
+    // ------------------------------------------------------------------------------------------------ dump para repetir a escolha do 1.º fotograma offline (sem áudio nem texto)
+    /** o mesmo corte fixo do relatório: ~30 % dos filmes são TESTE e NUNCA saem daqui (nem em dump, nem em contas) */
+    static boolean isTeste(String id) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(id.getBytes(StandardCharsets.UTF_8)); return c.getValue() % 10 < 3; }
+
+    /** linha "PFD id n chunk": meta + por legenda (idioma, marca m, fps, nome da release, tempos das falas SEM texto, modelo do oráculo). Só do conjunto de desenvolvimento. */
+    static void dump(Ctx ctx) throws Exception {
+        if (isTeste(ctx.id)) return;
+        StringBuilder b = new StringBuilder();
+        b.append("M\t").append(ctx.id).append('\t').append(ctx.fname.replace('\t', ' ')).append('\t').append(ctx.durMs).append('\t').append(ctx.size).append('\t').append(ctx.fpsMilli).append('\t').append(ctx.hash).append('\n');
+        for (SubIn s : ctx.subs) {
+            if (s.raw == null) continue;
+            b.append("S\t").append(s.idx).append('\t').append(s.kind).append('\t').append(s.lang).append('\t').append(s.m).append('\t').append(s.fps).append('\t').append(s.rel.replace('\t', ' ').replace('\n', ' ')).append('\n');
+            b.append("C\t");
+            for (Cue c : s.cues) b.append(c.startMs).append(',').append(c.endMs).append(',').append(c.chars).append(c.speech ? "" : "n").append(';');
+            b.append('\n');
+            if (s.or != null) {
+                b.append("O\t").append(s.or.cls).append('\t');
+                for (Oracle.Run r : s.or.runs) b.append(r.tLo).append(',').append(r.tHi).append(',').append(r.a).append(',').append(r.off).append(';');
+                b.append('\t');
+                for (int i = 0; i < s.or.boundLo.length; i++) b.append(s.or.boundLo[i]).append(',').append(s.or.boundHi[i]).append(';');
+                b.append('\n');
+            }
+        }
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(bo)) { gz.write(b.toString().getBytes(StandardCharsets.UTF_8)); }
+        String b64 = Base64.getEncoder().encodeToString(bo.toByteArray());
+        int n = 0;
+        for (int i = 0; i < b64.length(); i += 1400) System.out.println("PFD " + ctx.id + " " + (n++) + " " + b64.substring(i, Math.min(b64.length(), i + 1400)));
+        System.out.println("PFD " + ctx.id + " FIM " + n);
     }
 
     /** só tempos (início/fim de cada fala) de cada legenda: sem texto */

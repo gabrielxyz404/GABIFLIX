@@ -27,6 +27,13 @@ def conjunto(fid):
     return "teste" if zlib.crc32(fid.encode()) % 10 < 3 else "desenvolvimento"
 
 
+# o conjunto de TESTE está fechado: só entra com TESTE=1 (nunca nos relatórios de afinação)
+if os.environ.get("TESTE") != "1":
+    films = [f for f in films if conjunto(f["id"]) == "desenvolvimento"]
+    errs = [f for f in errs if conjunto(f.get("id", "")) == "desenvolvimento"]
+    M = [f for f in films if f.get("motor")]
+
+
 def boot(vals, n=2000, seed=7):
     """intervalo de confiança a 95 % por bootstrap sobre filmes: vals = lista de 0/1 (ou números); devolve (média, lo, hi)"""
     vals = list(vals)
