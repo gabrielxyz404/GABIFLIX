@@ -1,0 +1,142 @@
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The CXX compiler identification is GNU 13.3.0
+-- The C compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Project name: bergamot_translator
+-- Project version: v0.4.4+5ae1b1e
+-- Project name: marian
+-- Project version: v1.9.56+2781d73
+Submodule 'examples' (https://github.com/marian-nmt/marian-examples) registered for path 'examples'
+Submodule 'regression-tests' (https://github.com/marian-nmt/marian-regression-tests) registered for path 'regression-tests'
+Submodule 'src/3rd_party/fbgemm' (https://github.com/marian-nmt/FBGEMM) registered for path 'src/3rd_party/fbgemm'
+Submodule 'src/3rd_party/nccl' (https://github.com/marian-nmt/nccl) registered for path 'src/3rd_party/nccl'
+Submodule 'src/3rd_party/onnxjs' (https://github.com/browsermt/onnxjs) registered for path 'src/3rd_party/onnxjs'
+Submodule 'src/3rd_party/simple-websocket-server' (https://github.com/marian-nmt/Simple-WebSocket-Server) registered for path 'src/3rd_party/simple-websocket-server'
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/examples'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/regression-tests'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/nccl'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/onnxjs'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/simple-websocket-server'...
+Submodule path 'examples': checked out 'c19b7814d71febf1053bd93af6ac314b46204092'
+Submodule path 'regression-tests': checked out '16914ae94c80f338c678f0461c4e45965149f6aa'
+Submodule path 'src/3rd_party/fbgemm': checked out '0e33146d3e7f070c7de9494efef49147a9d20558'
+Submodule 'third_party/asmjit' (https://github.com/asmjit/asmjit.git) registered for path 'src/3rd_party/fbgemm/third_party/asmjit'
+Submodule 'third_party/cpuinfo' (https://github.com/pytorch/cpuinfo) registered for path 'src/3rd_party/fbgemm/third_party/cpuinfo'
+Submodule 'third_party/googletest' (https://github.com/google/googletest) registered for path 'src/3rd_party/fbgemm/third_party/googletest'
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm/third_party/asmjit'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm/third_party/cpuinfo'...
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/fbgemm/third_party/googletest'...
+Submodule path 'src/3rd_party/fbgemm/third_party/asmjit': checked out '4da474ac9aa2689e88d5e40a2f37628f302d7e3c'
+Submodule path 'src/3rd_party/fbgemm/third_party/cpuinfo': checked out 'd5e37adf1406cf899d7d9ec1d317c47506ccb970'
+Submodule path 'src/3rd_party/fbgemm/third_party/googletest': checked out '0fc5466dbb9e623029b1ada539717d10bd45e99e'
+Submodule path 'src/3rd_party/nccl': checked out '7d3486128ebc865b9f2cad63a5cfd3a8f6abcb5a'
+Submodule path 'src/3rd_party/onnxjs': checked out '924924b08e9596b41aeebada4a172f026be95f5a'
+Submodule 'deps/eigen' (https://github.com/abhi-agg/eigen-git-mirror.git) registered for path 'src/3rd_party/onnxjs/deps/eigen'
+Cloning into '/home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/marian-dev/src/3rd_party/onnxjs/deps/eigen'...
+Submodule path 'src/3rd_party/onnxjs/deps/eigen': checked out 'fff37f4ca0397af9ed7e04f3bd6b893a1ea2b08e'
+Submodule path 'src/3rd_party/simple-websocket-server': checked out '417a2a9e9dbd720b8d2dfa1dafe57cf1b37ca0d7'
+-- Checking support for CPU intrinsics
+CMake Warning (dev) at 3rd_party/marian-dev/cmake/FindSSE.cmake:5 (EXEC_PROGRAM):
+  Policy CMP0153 is not set: The exec_program command should not be called.
+  Run "cmake --help-policy CMP0153" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+
+  Use execute_process() instead.
+Call Stack (most recent call first):
+  3rd_party/marian-dev/CMakeLists.txt:264 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Could not find hardware support for SSE2 on this machine.
+-- Could not find hardware support for SSE3 on this machine.
+-- Could not find hardware support for SSSE3 on this machine.
+-- Could not find hardware support for SSE4.1 on this machine.
+-- Could not find hardware support for AVX on this machine.
+-- Could not find hardware support for AVX2 on this machine.
+-- Could not find hardware support for AVX512 on this machine.
+CMake Warning at 3rd_party/marian-dev/CMakeLists.txt:577 (message):
+  COMPILE_CUDA=off : Building only CPU version
+
+
+-- Found Tcmalloc: /usr/lib/aarch64-linux-gnu/libtcmalloc_minimal.a
+CMake Deprecation Warning at 3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+CMake Deprecation Warning at 3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo/deps/clog/CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at 3rd_party/marian-dev/src/3rd_party/sentencepiece/CMakeLists.txt:15 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- VERSION: 0.1.94
+-- Found TCMalloc: /usr/lib/aarch64-linux-gnu/libtcmalloc_minimal.a
+-- Could NOT find Doxygen (missing: DOXYGEN_EXECUTABLE) 
+CMake Deprecation Warning at 3rd_party/ssplit-cpp/CMakeLists.txt:3 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+Downloading pcre2 source code from https://github.com/PhilipHazel/pcre2/releases/download/pcre2-10.39/pcre2-10.39.tar.gz
+CMake Warning (dev) at /usr/local/share/cmake-3.31/Modules/ExternalProject/shared_internal_commands.cmake:1276 (message):
+  The DOWNLOAD_EXTRACT_TIMESTAMP option was not given and policy CMP0135 is
+  not set.  The policy's OLD behavior will be used.  When using a URL
+  download, the timestamps of extracted files should preferably be that of
+  the time of extraction, otherwise code that depends on the extracted
+  contents might not be rebuilt if the URL changes.  The OLD behavior
+  preserves the timestamps from the archive instead, but this is usually not
+  what you want.  Update your project to the NEW behavior or specify the
+  DOWNLOAD_EXTRACT_TIMESTAMP option with a value of true to avoid this
+  robustness issue.
+Call Stack (most recent call first):
+  /usr/local/share/cmake-3.31/Modules/ExternalProject.cmake:3041 (_ep_add_download_command)
+  3rd_party/ssplit-cpp/cmake/FindPCRE2.cmake:62 (ExternalProject_Add)
+  3rd_party/ssplit-cpp/CMakeLists.txt:40 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+   Using these libraries: /home/runner/work/GABIFLIX/GABIFLIX/bt/build/lib/libpcre2-8.a
+Added subdirectory /home/runner/work/GABIFLIX/GABIFLIX/bt/3rd_party/ssplit-cpp/src
+-- Configuring done (11.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/runner/work/GABIFLIX/GABIFLIX/bt/build
