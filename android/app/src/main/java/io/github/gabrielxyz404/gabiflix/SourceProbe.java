@@ -18,33 +18,42 @@ final class SourceProbe {
     /** bytes realmente lidos pela última sondagem (para medir o custo; só diagnóstico) */
     static volatile int lastBytes;
 
+    private static final ConcurrentHashMap<String, HeaderInfo> ICACHE = new ConcurrentHashMap<>();
+
     /** a duração em ms (0 = não se sabe); chave = identidade da fonte (não o link: expira) */
     static long duration(String key, String url, long totalMs) {
         Long c = key == null ? null : CACHE.get(key);
         if (c != null) return c;
+        return info(key, url, totalMs).durationMs;
+    }
+
+    /** duração + fps real + legendas embutidas, dos MESMOS pedidos Range (128 KiB do início e, num MP4 com o moov no fim, 16 KiB dele); nunca null */
+    static HeaderInfo info(String key, String url, long totalMs) {
+        HeaderInfo ci = key == null ? null : ICACHE.get(key);
+        if (ci != null) return ci;
         long deadline = System.currentTimeMillis() + totalMs;
         int bytes = 0;
-        long ms = 0;
+        HeaderInfo h = new HeaderInfo();
         try {
             byte[] head = new byte[HeaderDuration.HEAD_BYTES];
             int n = range(url, 0, head, deadline);
             bytes += Math.max(0, n);
             if (n > 0) {
-                ms = HeaderDuration.parse(head, n);
-                if (ms == 0) {
+                h = HeaderInfo.parse(head, n);
+                if (h.durationMs == 0) {
                     long off = HeaderDuration.mp4MoovOffset(head, n);
                     if (off > 0) {
                         byte[] tail = new byte[HeaderDuration.MOOV_BYTES];
                         int m = range(url, off, tail, deadline);
                         bytes += Math.max(0, m);
-                        if (m > 0) ms = HeaderDuration.parse(tail, m);
+                        if (m > 0) h.merge(HeaderInfo.parse(tail, m));
                     }
                 }
             }
         } catch (Throwable ignored) {}
         lastBytes = bytes;
-        if (key != null && System.currentTimeMillis() <= deadline) CACHE.put(key, ms);
-        return ms;
+        if (key != null && System.currentTimeMillis() <= deadline) { CACHE.put(key, h.durationMs); ICACHE.put(key, h); }
+        return h;
     }
 
     private static int range(String u, long from, byte[] buf, long deadline) throws java.io.IOException {
