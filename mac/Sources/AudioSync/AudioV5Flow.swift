@@ -29,6 +29,14 @@ enum AudioV5Flow {
         var noGroup = false
         var windows = 0, regions = 0, rounds = 0
         var audioMs = 0, consensusNs = 0, arbiterNs = 0, bytesEst = 0, extraBytes = 0
+        /** tempo (ns) à espera das janelas (rede + descodificação + VAD) e o do árbitro por ronda */
+        var grabNs = 0
+        var roundNs: [Int] = []
+        private var lastArbiterNs = 0
+        func endRound() { rounds += 1; roundNs.append(arbiterNs - lastArbiterNs); lastArbiterNs = arbiterNs }
+        func phases() -> String {
+            return "fases_ms espera_janelas=\(grabNs / 1_000_000) consenso=\(consensusNs / 1_000_000) arbitro=\(arbiterNs / 1_000_000) rondas_arbitro=[" + roundNs.map { String($0 / 1_000_000) }.joined(separator: ",") + "]"
+        }
         var extraWins = 0
         var budgetStop = false
         var note = ""
@@ -71,9 +79,14 @@ enum AudioV5Flow {
 
     private static func nowNs() -> Int { return Int(DispatchTime.now().uptimeNanoseconds) }
 
-    static func run(_ subs: [SubIn], _ act: Int, _ durMs: Int, _ posMs: Int, _ lenMs: Int, _ grab: Grab,
+    static func run(_ subs: [SubIn], _ act: Int, _ durMs: Int, _ posMs: Int, _ lenMs: Int, _ grabIn: Grab,
                     _ AP: AudioAligner.Params, _ AB: AudioArbiter.Params, _ CP: AudioConsensus.Params, _ nowMs: Int) throws -> Out {
         let o = Out()
+        let grab: Grab = { st, ln in
+            let tg = nowNs()
+            defer { o.grabNs += nowNs() - tg }
+            return try grabIn(st, ln)
+        }
         var tr: [AudioConsensus.Track] = []
         for s in subs { tr.append(AudioConsensus.track(s.id, s.cues)) }
         let t0 = nowNs()
@@ -145,7 +158,7 @@ enum AudioV5Flow {
             }
             v = AudioArbiter.decide(all, curK, curD, durMs, AB, whole)
             o.arbiterNs += nowNs() - ta
-            o.rounds += 1
+            o.endRound()
             if v.state != AudioArbiter.NEED_MORE || added == 0 || heard.count >= maxWins { break }
             let b = v.best
             let m = b == nil ? subs[G.root[ga]].cues : gi[b!.g].mask
@@ -194,7 +207,7 @@ enum AudioV5Flow {
                 }
                 v = AudioArbiter.decide(all, curK, curD, durMs, AB, whole)
                 o.arbiterNs += nowNs() - ta
-                o.rounds += 1
+                o.endRound()
             }
             o.extraWins = extra
             o.extraBytes = extraBytes
