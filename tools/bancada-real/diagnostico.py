@@ -344,7 +344,7 @@ else:
     # os 2 filmes do ponto 1 (house_on_haunted_hill: k=1,00013 e o snapK; at_war_with_army: a legenda ativa e outra versao): o que cada variante fez, em detalhe
     print()
     print("  -- house_on_haunted_hill e at_war_with_army por variante: escala/desloc. finais, quantis do erro (serr1 = p10/p50/p90 ms), snapK aplicado, membros")
-    for fid in ("house_on_haunted_hill_tt0051744", "at_war_with_army_tt0042209"):
+    for fid in ("house_on_haunted_hill_tt0051744", "at_war_with_army_tt0042209", "angel_on_my_shoulder_tt0038300"):
         f = next((x for x in var_films if x["id"] == fid), None)
         if not f:
             continue
@@ -352,7 +352,7 @@ else:
         print("      %-34s base: %s/%s certaN1=%s serr1=%s escala=%s desloc=%s" % (fid[:34], bm.get("kind"), bm.get("v5_estado"), bm.get("certaN1"), bm.get("serr1"), bm.get("escala"), bm.get("deslocamento_ms")))
         for nome in nomes:
             vm = f["variantes_v5"].get(nome) or {}
-            print("          %-18s %s/%-9s certaN1=%s serr1=%s escala=%s desloc=%s snapk=%s alt=%s | %s" % (nome, vm.get("kind"), vm.get("v5_estado"), vm.get("certaN1"), vm.get("serr1"), vm.get("escala"), vm.get("deslocamento_ms"), vm.get("snapk"), vm.get("alt"), (vm.get("membros") or "")[:330]))
+            print("          %-18s %s/%-9s certaN1=%s serr1=%s escala=%s desloc=%s snapk=%s alt=%s escolhida=%s/%s | %s" % (nome, vm.get("kind"), vm.get("v5_estado"), vm.get("certaN1"), vm.get("serr1"), vm.get("escala"), vm.get("deslocamento_ms"), vm.get("snapk"), vm.get("alt"), vm.get("escolhida_idx"), vm.get("escolhida_classe"), (vm.get("membros") or "")[-700:]))
             print("              nota: %s" % (vm.get("nota") or "")[:420])
 
     # CUSTO por variante (orcamento do Fire TV): MB de audio lidos (estimativa por janelas), janelas, e tempo de CPU do motor (consenso + arbitro, SEM descodificar audio; tempo de CI x86, nao do Fire TV)

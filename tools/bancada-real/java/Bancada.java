@@ -733,8 +733,8 @@ public final class Bancada {
         String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
         m.put("sfr", SFR);
         m.put("sfr+snapk", cat(SFR, new String[]{"snapk"}));
-        m.put("sfr+pickev", cat(SFR, new String[]{"pickev"}));
-        m.put("sfr+snapk+pickev", cat(SFR, new String[]{"snapk", "pickev"}));
+        m.put("sfr+pickev2", cat(SFR, new String[]{"pickev2"}));
+        m.put("sfr+snapk+pickev2", cat(SFR, new String[]{"snapk", "pickev2"}));
         return m;
     }
 
@@ -769,6 +769,7 @@ public final class Bancada {
             case "early": ab.earlyContra = true; break;                    // contradicao precoce: 1 regiao a contradizer com poucas regioes pede mais janelas em vez de SEGMENT_MISMATCH
             case "pickw": ab.pickWhole = true; break;                      // escolha de membro: a ativa so liga ao pivo por troco parcial/partido -> membro PT com ligacao inteira
             case "pickev": ab.pickEvid = true; break;                      // escolha de membro por prova propria (a ativa sem prova e outro membro forte que concorda com o pivo)
+            case "pickev2": ab.pickEvid = true; ab.pickEvAny = true; break;     // pickev tambem quando o pick ja nao e a ativa (a escolhida vs os outros membros)
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);

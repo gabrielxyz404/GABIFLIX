@@ -65,6 +65,8 @@ public final class Arbiter {
         /** EXPERIMENTAL (bancada, desligado): escolha de membro por prova. No APPLY com a legenda ativa no grupo, cada membro PT é avaliado com a SUA máscara; se a ativa não tem prova própria (ou tem menos de 1/pickEvRatio do Z de outro membro FORTE, memberMinZ/memberMinCov) e esse membro concorda com a hipótese do pivô (memberAgreeMs), mostra-se esse membro */
         public boolean pickEvid = false;
         public double pickEvRatio = 1.5;
+        /** pickEvid também quando o membro já escolhido (por rel/variante/n) NÃO é a ativa: avalia-se a escolhida contra os outros */
+        public boolean pickEvAny = false;
         public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;
         public int memberVoteMinAgree = 2;
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
