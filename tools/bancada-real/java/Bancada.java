@@ -722,28 +722,23 @@ public final class Bancada {
     static long crc32(String id) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(id.getBytes(StandardCharsets.UTF_8)); return c.getValue(); }
 
     // ------------------------------------------------------------------------------------------------ variantes do arbitro (so bancada; o motor nao muda)
-    /** 3.a corrida: o voto entre membros (voto) e o planeamento adaptativo (adapt, que so conta com orcamento de 12 janelas), isolados, juntos, com o conjunto seguro (seg) e com o melhor da 2.a corrida (BEST2) */
-    static final String[] SEG = {"orc12", "contra1", "cobmin10"};
-    static final String[] BEST2 = {"tol150"};   // 2.a corrida: tol150 +1 (aashiqui_2) sem erros novos e sem tocar nas ja-certas; ref800 nao fez nada
+    /** 4.a corrida: o conjunto SEGURO da 3.a (orc12 + contra1 + tol150 + voto) e o adapt em cima: puro, "seguro" (adaptc: so confirma o lider), com snapK (escala fisica) e os dois */
+    static final String[] SAFE = {"orc12", "contra1", "tol150", "voto"};
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
-        m.put("seg", SEG);
-        m.put("orc12", new String[]{"orc12"});
-        m.put("voto", new String[]{"voto"});
+        m.put("safe", SAFE);
+        m.put("orc12+contra1+tol150", new String[]{"orc12", "contra1", "tol150"});
+        m.put("orc12+contra1+voto", new String[]{"orc12", "contra1", "voto"});
+        m.put("safe+snapk", cat(SAFE, new String[]{"snapk"}));
+        m.put("safe+adapt", cat(SAFE, new String[]{"adapt"}));
+        m.put("safe+adaptc", cat(SAFE, new String[]{"adaptc"}));
+        m.put("safe+adapt+snapk", cat(SAFE, new String[]{"adapt", "snapk"}));
+        m.put("safe+adaptc+snapk", cat(SAFE, new String[]{"adaptc", "snapk"}));
         m.put("orc12+adapt", new String[]{"orc12", "adapt"});
-        m.put("voto+orc12+adapt", new String[]{"voto", "orc12", "adapt"});
-        m.put("seg+voto", cat(SEG, new String[]{"voto"}));
-        m.put("seg+adapt", cat(SEG, new String[]{"adapt"}));
-        m.put("seg+voto+adapt", cat(SEG, new String[]{"voto", "adapt"}));
-        if (BEST2.length > 0) m.put("seg+voto+adapt+best2", cat(SEG, new String[]{"voto", "adapt"}, BEST2));
-        // o seg da 2.a corrida teve 1 catastrofe nova (over_hill_gang: aplicou -6000 ms errado) que nenhuma das 3 regras tinha sozinha: os pares dizem qual combinacao a causa
-        m.put("orc12+contra1", new String[]{"orc12", "contra1"});
-        m.put("orc12+cobmin10", new String[]{"orc12", "cobmin10"});
-        m.put("contra1+cobmin10", new String[]{"contra1", "cobmin10"});
-        // o nucleo seguro (so orc12) com o melhor da 2.a e o novo
-        m.put("orc12+tol150", cat(new String[]{"orc12"}, BEST2));
-        m.put("orc12+voto+adapt+best2", cat(new String[]{"orc12", "voto", "adapt"}, BEST2));
+        m.put("orc12+adaptc", new String[]{"orc12", "adaptc"});
+        m.put("orc12+adapt+snapk", new String[]{"orc12", "adapt", "snapk"});
+        m.put("orc12+contra1+adapt", new String[]{"orc12", "contra1", "adapt"});
         return m;
     }
 
@@ -763,6 +758,8 @@ public final class Bancada {
             case "semmembro": ab.memberRetry = false; break;
             case "voto": ab.memberVote = true; break;                      // voto entre membros (memberMinCov 0,45 com acordo e maioria estrita)
             case "adapt": ab.adaptPlan = true; break;                      // planeamento adaptativo das janelas extra (so tem efeito com mais de 6 extra, ie. com orc12)
+            case "adaptc": ab.adaptPlan = true; ab.adaptConfirm = true; break;   // adapt-seguro: so confirma a hipotese que liderava (aos tempos 0, 1/2 e fim, a menos de 500 ms), nunca a vira
+            case "snapk": ab.snapK = true; break;                          // escala continua da familia 1,001 -> escala fisica
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);

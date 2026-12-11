@@ -33,6 +33,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 > /tmp/v5.java.txt
           diff /tmp/v5.java.txt tools/legendas-v5/expected-v5.txt && echo "vetores do V5Flow: iguais ao esperado"
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.MemberVoteTest | tee voto-membros.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.SnapKTest | tee snapk.txt
           echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
           java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 1 | grep CPU | tee -a consenso-rocky.txt
       - name: Referências sem hash para o consenso (Rocky real, m="i"), na JVM

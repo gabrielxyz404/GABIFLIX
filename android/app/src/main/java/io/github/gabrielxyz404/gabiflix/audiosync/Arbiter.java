@@ -83,6 +83,12 @@ public final class Arbiter {
         /** EXPERIMENTAL (bancada, desligado): planeamento adaptativo das janelas extra: a janela seguinte escolhe-se onde a melhor e a 2.ª hipótese mais diferem (inícios só da melhor), e quando já não há sítio relaxa o intervalo mínimo (adaptGapMs) e alarga a faixa (±15 %), e continua com frações novas até ao orçamento */
         public boolean adaptPlan = false;
         public double adaptGapMs = 90_000;
+        /** EXPERIMENTAL (bancada, desligado): com adaptPlan, um APPLY só vale se a hipótese final coincide com a que LIDERAVA ao entrar na fase das janelas extra (mesmo grupo e, aos tempos 0, 1/2 e fim do pivô, a menos de adaptConfirmMs): as janelas adaptativas nunca viram a decisão, só a confirmam; senão REJECT */
+        public boolean adaptConfirm = false;
+        public double adaptConfirmMs = 500;
+        /** EXPERIMENTAL (bancada, desligado): num APPLY, uma escala a menos de snapKTol de uma escala física (a mesma família 1,001: 1,00121 em vez de 1,001001) passa à escala física e o deslocamento refaz-se para manter o mesmo mapa no centro das janelas ouvidas (a escala contínua mal medida dá erro de 0,0002 x duração, ~1,5 s ao fim de 2 h) */
+        public boolean snapK = false;
+        public double snapKTol = 0.0004;
         public double fineMinMs = 60;
         /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
         public int extraWins = 6;
