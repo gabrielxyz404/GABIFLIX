@@ -161,7 +161,9 @@ public final class V5Flow {
             plan = AudioSyncSession.planConfirm(m, bk, bd, durMs, 2, lenMs, have);
             if (plan.length == 0) break;
         }
+        Arbiter.Cand lead0 = null;   // a hipótese que liderava ao entrar na fase das janelas extra (para adaptConfirm)
         if (v.state == Arbiter.NEED_MORE && AB.extraLenMs > 0 && AB.extraWins > 0 && heard.size() < AB.maxRegions + AB.extraWins) {
+            lead0 = v.best;
             // F3: janelas curtas (8-15 s) longe das já ouvidas, nas zonas com fala (segundo a melhor hipótese): perto de 20 %, 50 % e 80 % do filme, depois mais; decide-se a cada janela
             AudioAligner.Params shortAp = AP;
             int bms = (int) (AB.extraLenMs / AB.frameMs - 5) * AB.frameMs;
@@ -218,6 +220,23 @@ public final class V5Flow {
             }
             o.extraWins = extra;
             o.extraBytes = extraBytes;
+        }
+        if (AB.adaptPlan && AB.adaptConfirm && lead0 != null && v.state == Arbiter.APPLY && v.best != null) {
+            double dv = v.best.g != lead0.g ? 1e18 : hypDev(lead0, v.best, durMs);
+            if (dv > AB.adaptConfirmMs) {
+                v.state = Arbiter.REJECT;
+                v.note = String.format(Locale.ROOT, "adapt-confirm: a hipótese final (k=%.5f d=%+.0f) difere %.0f ms da que liderava (k=%.5f d=%+.0f): recusa; ", v.best.k, v.best.deltaMs, Math.min(dv, 99999), lead0.k, lead0.deltaMs) + v.note;
+            }
+        }
+        if (AB.snapK && v.state == Arbiter.APPLY && v.best != null && !heard.isEmpty()) {
+            double tc = 0;
+            for (Window w : heard) tc += w.startMs + w.durationMs() / 2.0;
+            tc /= heard.size();
+            double[] kd = snapScale(v.best.k, v.best.deltaMs, tc, CP.scales, AB.snapKTol);
+            if (kd != null) {
+                v.note = String.format(Locale.ROOT, "snapK: k %.5f -> %.6f, d %+.0f -> %+.0f; ", v.best.k, kd[0], v.best.deltaMs, kd[1]) + v.note;
+                v.best.k = kd[0]; v.best.deltaMs = kd[1];
+            }
         }
         o.verdict = v;
         // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara (um corte do pivô não é um corte dos outros): só se avaliam quando o veredicto do pivô não é APPLY/ALREADY
@@ -475,6 +494,22 @@ public final class V5Flow {
         }
         d.note += " | " + X.describe();
         return o;
+    }
+
+    /** o maior desvio (ms) entre duas hipóteses (k, delta) do mesmo grupo, aos tempos 0, 1/2 e fim do pivô */
+    static double hypDev(Arbiter.Cand a, Arbiter.Cand b, long durMs) {
+        double dev = 0;
+        for (double t : new double[]{0, durMs / 2.0, (double) durMs}) dev = Math.max(dev, Math.abs((a.k * t + a.deltaMs) - (b.k * t + b.deltaMs)));
+        return dev;
+    }
+
+    /** a escala física mais próxima (a menos de tol, e diferente de k): {k', delta'} que dá o mesmo valor que (k, delta) no ponto do vídeo tcVideo; null se nenhuma */
+    static double[] snapScale(double k, double delta, double tcVideo, double[] scales, double tol) {
+        double best = Double.NaN;
+        for (double p : scales) if (Math.abs(p - k) <= tol && Math.abs(p - k) > 1e-9 && (Double.isNaN(best) || Math.abs(p - k) < Math.abs(best - k))) best = p;
+        if (Double.isNaN(best)) return null;
+        double t = (tcVideo - delta) / k;
+        return new double[]{best, tcVideo - best * t};
     }
 
     static Cue[] mapCues(Cue[] cues, Consensus.Xform X) {
