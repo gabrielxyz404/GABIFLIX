@@ -99,6 +99,7 @@ final class HttpFetch {
     /** estado sem texto de erro com endereços: só o motivo (o endereço pode levar uma chave pessoal) */
     static final class Patient {
         byte[] body;
+        byte[] sample;   // a última resposta 200 que ready recusou (para diagnóstico: só o texto, nunca o endereço)
         int attempts;
         String why = "";
     }
@@ -139,6 +140,7 @@ final class HttpFetch {
                     byte[] body = buf.toByteArray();
                     if (ready == null || ready.test(body)) { p.body = body; p.why = "ok"; return p; }
                     p.why = "provisória";
+                    p.sample = body;
                 } else if (code == 202 || code == 204 || code == 425 || code == 429 || code == 408 || code >= 500) {
                     p.why = "HTTP " + code;
                 } else {

@@ -403,6 +403,7 @@ final class SubTestReport {
                 }
                 b.append("},\"addon_escolhida\":\"").append(esc(addonName(r.addonChosen))).append('"');
                 if (!r.addonTried.isEmpty()) b.append(",\"addon_tentada\":\"").append(esc(addonName(r.addonTried))).append("\",\"legenda_motivo\":\"").append(esc(r.subWhy)).append('"');
+                if (r.subSample != null) { b.append(",\"legenda_resposta\":["); for (int q = 0; q < r.subSample.size(); q++) { if (q > 0) b.append(','); b.append('"').append(esc(r.subSample.get(q))).append('"'); } b.append(']'); }
             }
             if (r.hashTried && !r.hashOk) b.append(",\"hash_motivo\":\"").append(esc(hashReason(r.hashErr))).append("\"");
             if (r.audioDone) {

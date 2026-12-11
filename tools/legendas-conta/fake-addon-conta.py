@@ -7,7 +7,7 @@ Uso: fake-addon-conta.py PORTA BASE PAPEL [CHAVE]
  conta-lenta     : como conta-ok, mas responde só ao fim de 8 s
  conta-erro      : responde HTTP 500
  conta-ia        : simula um addon de traducao por IA (como o Auto-Subs; so a chave e falsa): lista 1 PT cujo endereco (com a CHAVE) da primeiro um redirect; a legenda so existe
-                   ao fim de ~22 s do 1.o pedido: ate aos 8 s responde 202 (Retry-After 2), ate aos 22 s HTTP 200 com uma legenda-aviso de 1 fala ("A traduzir..."), depois a .srt de verdade
+                   ao fim de ~22 s do 1.o pedido: ate aos 8 s responde 202 (Retry-After 2), depois aviso de 1 fala, aviso em ingles com 5 falas, o original em ingles (40 falas) e so aos 22 s a .srt em PT
 Cada pedido recebido e escrito em /tmp/addon-PORTA.req (so o caminho sem a chave)."""
 import json, sys, time, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,6 +26,12 @@ def ia_srt(n=40):
         a = i * 10000
         out.append('%d\n%s --> %s\nVocê não sabe o que ela fez para nós, mas eu também estou aqui [IA %02d]\ne isso é uma linha de baixo que tem de ficar inteira, com você\n' % (i + 1, ts(a), ts(a + 9600), i + 1))
     return '\n'.join(out)
+
+IA_EN_AVISO = '\n'.join('%d\n00:00:%02d,000 --> 00:00:%02d,500\n%s\n' % (i + 1, 1 + i * 5, 4 + i * 5, t) for i, t in enumerate(['The subtitle is being prepared.', 'Come back in a minute.', 'Thank you for your patience.', 'This may take a while.', 'Stay with us.']))
+
+def ia_en(n=40):   # a legenda original em ingles, devolvida enquanto traduz
+    def ts(ms): return '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+    return '\n'.join('%d\n%s --> %s\nI don\'t know what you are saying, but that is what you want and they have it [EN %02d]\n' % (i + 1, ts(i * 10000), ts(i * 10000 + 9600), i + 1) for i in range(n))
 
 IA_AVISO = '1\n00:00:01,000 --> 00:00:09,000\nA traduzir a legenda, aguarde um momento...\n'
 
@@ -56,7 +62,8 @@ class H(BaseHTTPRequestHandler):
             if p.startswith('/ia/9.srt'):   # 1.o salto: redirect para o ficheiro final (o endereco continua a levar a chave)
                 self.send_response(302); self.send_header('Location', '/%s/ia/final.srt' % chave); self.send_header('Content-Length', '0'); self.end_headers(); return
             if dt < 8: self.send_response(202); self.send_header('Retry-After', '2'); self.send_header('Content-Length', '0'); self.end_headers(); return
-            raw = (IA_AVISO if dt < 22 else ia_srt()).encode('utf-8')
+            # 8-12 s: aviso de 1 fala; 12-16 s: aviso em INGLES com varias falas; 16-22 s: o original em INGLES; depois a traducao em PT
+            raw = (IA_AVISO if dt < 12 else IA_EN_AVISO if dt < 16 else ia_en() if dt < 22 else ia_srt()).encode('utf-8')
             self.send_response(200); self.send_header('Content-Type', 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw); return
         if p.startswith('/subtitles/'):
             if papel == 'conta-ia': return self.send({'subtitles': [{'id': '9', 'lang': 'por', 'url': 'http://10.0.2.2:%d/%s/ia/9.srt' % (port, chave), 'm': 'i', 'SubEncoding': 'UTF-8'}]})

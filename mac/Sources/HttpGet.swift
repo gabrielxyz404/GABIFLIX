@@ -55,6 +55,7 @@ enum HttpGet {
     /// resultado: data != nil se chegou uma resposta pronta; why = motivo curto (nunca leva o endereço, que pode ter uma chave pessoal)
     struct Patient {
         var data: Data? = nil
+        var sample: Data? = nil    // a última resposta 200 que `ready` recusou (diagnóstico: só o texto, nunca o endereço)
         var attempts = 0
         var why = ""
     }
@@ -103,6 +104,7 @@ enum HttpGet {
                     let body = d.count > maxBytes ? Data(d.prefix(maxBytes)) : d
                     if ready(body) { p.data = body; p.why = "ok"; return p }
                     p.why = "provisória"
+                    p.sample = body
                 } else if s == 202 || s == 204 || s == 425 || s == 429 || s == 408 || s >= 500 {
                     p.why = "HTTP \(s)"
                 } else {

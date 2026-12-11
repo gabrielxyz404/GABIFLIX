@@ -1851,10 +1851,10 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let t0 = Date()
             let p = AiSubs.fetch(url, cancelled: { self?.finished ?? true })
             DispatchQueue.main.async { self?.aiSubPending = false }
-            guard let body = p.data else { DispatchQueue.main.async { self?.log("legenda de IA (\(name)): não chegou (\(p.why), \(p.attempts) tentativas, \(Int(Date().timeIntervalSince(t0))) s)") }; return }
+            guard let body = p.data else { DispatchQueue.main.async { self?.log("legenda de IA (\(name)): não chegou (\(p.why), \(p.attempts) tentativas, \(Int(Date().timeIntervalSince(t0))) s)" + (p.sample != nil ? "; a resposta nunca veio em português, falas: \(AiSubs.sampleCues(p.sample))" : "")) }; return }
             let rankDir = dir.appendingPathComponent("ia", isDirectory: true)
             try? FileManager.default.createDirectory(at: rankDir, withIntermediateDirectories: true)
-            guard let c = PlayerWindowController.candFromText(fo, dir: rankDir, rank: 900, text: SubtitleText.decode([UInt8](body))) else {
+            guard let c = PlayerWindowController.candFromText(fo, dir: rankDir, rank: 900, text: AiSubs.toPortuguese(SubtitleText.decode([UInt8](body)))) else {
                 DispatchQueue.main.async { self?.log("legenda de IA (\(name)): chegou mas não é português") }
                 return
             }

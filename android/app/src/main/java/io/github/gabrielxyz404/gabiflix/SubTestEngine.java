@@ -85,6 +85,8 @@ final class SubTestEngine {
         String addonChosen = "";
         /** quando a legenda PT existia mas não descarregou: o addon (só o NOME) a que se foi buscar e o motivo curto (sem endereços); campos novos: linhas antigas ficam vazias */
         String addonTried = "", subWhy = "";
+        /** só nas falhas com legenda de IA: as 2 primeiras falas da resposta recebida (só texto da legenda, 80 caracteres cada, sem endereços); null = sem amostra */
+        java.util.ArrayList<String> subSample;
         // áudio
         boolean audioDone;
         /** FIX | OK | REFUSED | ERROR | CANCELLED | SKIPPED */

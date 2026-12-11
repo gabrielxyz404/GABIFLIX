@@ -328,6 +328,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     /** prazo total do download paciente das legendas de addons de IA (AiSubs); mais curto só nos testes automáticos */
     static volatile long aiTotalMs = 150_000L;
     /** porque é que a legenda de um addon de IA não chegou, por título (só o motivo curto, sem endereços) */
+    private final java.util.Map<Integer, java.util.List<String>> aiSample = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<Integer, String> aiWhy = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<Integer, List<String>> refUrls = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<Integer, List<String[]>> otherSubs = new java.util.concurrent.ConcurrentHashMap<>();
@@ -346,7 +347,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
         SubTestEngine.Row r = new SubTestEngine.Row();
         ctl.title = SubTestReport.label(t.name, t.type, t.videoId.isEmpty() ? t.imdb : t.videoId);
-        aiWhy.remove(idx);
+        aiWhy.remove(idx); aiSample.remove(idx);
         ctl.step = "a procurar fontes";
         // os bytes de rede vão para ctl.light ao vivo (o ecrã lê-os); no fim, settle() troca a leitura ao vivo pelo total da linha
         final LiveRx live = new LiveRx(ctl.light);
@@ -408,7 +409,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             r.embPt = pk.embPt; r.pathRef = pk.refWhy; r.pathCands = pk.ranked.size();
             if (pk.ranked.isEmpty()) {
                 r.light = "falha"; r.fail = "legenda não descarregou";
-                if (!ho.sr.pt.isEmpty()) { r.addonTried = stats.keyOfOrigin(ho.sr.pt.get(0).origin); r.subWhy = aiWhy.containsKey(idx) ? aiWhy.get(idx) : ho.sr.pt.get(0).ai ? "IA: sem resposta" : "descarga falhou ou não era português"; }
+                if (!ho.sr.pt.isEmpty()) { r.addonTried = stats.keyOfOrigin(ho.sr.pt.get(0).origin); if (aiSample.containsKey(idx)) r.subSample = new ArrayList<>(aiSample.get(idx)); r.subWhy = aiWhy.containsKey(idx) ? aiWhy.get(idx) : ho.sr.pt.get(0).ai ? "IA: sem resposta" : "descarga falhou ou não era português"; }
                 return r;
             }
             SubtitleSync.Cand f = pk.ranked.get(0);
@@ -461,12 +462,16 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 // addon de tradução por IA: a 1.ª tradução demora minutos; descarga paciente (segue redirects, repete respostas provisórias), como o player
                 HttpFetch.Patient p = AiSubs.fetch(fo.url, aiTotalMs);
                 b = p.body;
-                if (b == null) aiWhy.put(idx, "IA: " + p.why + " (" + p.attempts + " tentativas)");
+                if (b == null) {
+                    aiWhy.put(idx, "IA: " + p.why + " (" + p.attempts + " tentativas)" + (p.sample != null ? "; a resposta nunca veio em português" : ""));
+                    if (p.sample != null) aiSample.put(idx, AiSubs.sampleCues(p.sample));
+                }
             } else b = HttpFetch.get(fo.url, 8000, 12000, 20000);
             if (b == null || b.length < 200) return null;
             bytes.addAndGet(b.length);
             String text = SubtitleText.decode(b);
-            if (text == null || !SubtitleText.looksPortuguese(text)) { if (fo.ai) aiWhy.put(idx, "IA: chegou mas não era português"); return null; }
+            if (fo.ai) text = AiSubs.toPortuguese(text);   // legenda dupla (original + tradução): só as linhas em português
+            if (text == null || !SubtitleText.looksPortuguese(text)) { if (fo.ai) { aiWhy.put(idx, "IA: chegou mas não era português"); aiSample.put(idx, AiSubs.sampleCues(b)); } return null; }
             Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
             SubtitleSync.Cand c = new SubtitleSync.Cand();
             c.url = fo.url; c.file = f; c.text = text; c.rawText = text; c.lastMs = SubtitleText.lastCueEnd(text);

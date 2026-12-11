@@ -39,6 +39,15 @@ check("  repetiu a resposta provisória (>= 3 pedidos)", p1.attempts >= 3, true)
 check("  era a legenda de verdade", AiSubs.isReal(p1.data.flatMap { SubtitleText.decode([UInt8]($0)) }), true)
 check("  não esperou além do necessário (< 25 s)", Date().timeIntervalSince(t0) < 25, true)
 
+// 1b) provisória em inglês (várias falas) e original em inglês nunca valem: repete até chegar o português
+let p1b = AiSubs.fetch(u("ingles/\(KEY)-b.srt"), total: 40)
+check("em inglês primeiro, depois PT: chegou", p1b.data != nil, true)
+check("  o texto final é português", AiSubs.toPortuguese(p1b.data.flatMap { SubtitleText.decode([UInt8]($0)) }) != nil, true)
+check("  repetiu >= 3 vezes", p1b.attempts >= 3, true)
+let enText = (0..<40).map { "\($0 + 1)\n00:00:\(String(format: "%02d", $0)),000 --> 00:00:\(String(format: "%02d", $0)),500\nI don't know what you are saying, but that is what you want and they have it.\n" }.joined(separator: "\n")
+check("inglês nunca é português", AiSubs.toPortuguese(enText) == nil, true)
+check("amostra: 2 falas a 80", AiSubs.sampleCues(Data(enText.utf8)).count == 2 && AiSubs.sampleCues(Data(enText.utf8)).allSatisfy { $0.count <= 80 }, true)
+
 // 2) 404 é definitivo: um pedido só
 let t1 = Date()
 let p2 = AiSubs.fetch(u("nada/x.srt"), total: 40)

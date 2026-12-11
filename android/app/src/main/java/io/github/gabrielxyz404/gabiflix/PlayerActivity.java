@@ -2738,10 +2738,10 @@ public class PlayerActivity extends Activity {
             HttpFetch.Patient p = AiSubs.fetch(fo.url, AiSubs.TOTAL_MS);
             aiSubPending = false;
             if (destroyed) return;
-            if (p.body == null) { ui.post(() -> glog("legenda de IA (" + name + "): não chegou (" + p.why + ", " + p.attempts + " tentativas, " + (SystemClock.uptimeMillis() - t0) / 1000 + " s)")); return; }
+            if (p.body == null) { ui.post(() -> glog("legenda de IA (" + name + "): não chegou (" + p.why + ", " + p.attempts + " tentativas, " + (SystemClock.uptimeMillis() - t0) / 1000 + " s)" + (p.sample != null ? "; a resposta nunca veio em português, falas: " + AiSubs.sampleCues(p.sample) : ""))); return; }
             java.io.File dir = new java.io.File(getCacheDir(), "legendas");
             if (!dir.exists()) dir.mkdirs();
-            SubtitleSync.Cand c = candFromText(fo, 900, new java.io.File(dir, "ia-1.srt"), SubtitleText.decode(p.body));
+            SubtitleSync.Cand c = candFromText(fo, 900, new java.io.File(dir, "ia-1.srt"), AiSubs.toPortuguese(SubtitleText.decode(p.body)));
             if (c == null) { ui.post(() -> glog("legenda de IA (" + name + "): chegou mas não é português")); return; }
             // espera (no máximo 2 min) pelo fim do arranque das outras legendas para entrar depois delas, sem mexer na ordem das faixas
             for (int i = 0; i < 240 && !subsDownloaded && !destroyed; i++) { try { Thread.sleep(500); } catch (InterruptedException ie) { return; } }

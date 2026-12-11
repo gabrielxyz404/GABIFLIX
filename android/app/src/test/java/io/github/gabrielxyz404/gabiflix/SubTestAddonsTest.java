@@ -104,7 +104,9 @@ public class SubTestAddonsTest {
         r.addonMs = new java.util.LinkedHashMap<>(st.ms);
         r.addonTried = st.keyOfOrigin(sr.pt.get(0).origin);
         r.subWhy = "IA: prazo (3 tentativas)";
+        r.subSample = new ArrayList<>(java.util.Arrays.asList("The subtitle is being prepared. https://x.example.com/" + KEY, "Come back in a minute."));
         String json = SubTestReport.json(state(r));
+        assertTrue(json, json.contains("\"legenda_resposta\":[\"The subtitle is being prepared. [link]\",\"Come back in a minute.\"]"));
         assertTrue(json, json.contains("\"addon_escolhida\":\"\""));
         assertTrue(json, json.contains("\"addon_tentada\":\"Auto-Subs\",\"legenda_motivo\":\"IA: prazo (3 tentativas)\""));
         assertFalse(json, json.contains("\"Addon\"") || json.contains(KEY) || json.contains("https://"));

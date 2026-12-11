@@ -70,7 +70,7 @@ public class AiSubsTest {
         for (int i = 0; i < cues; i++) {
             int s = 5 + i * 3;
             b.append(i + 1).append('\n').append(String.format("00:%02d:%02d,000 --> 00:%02d:%02d,500\n", s / 60, s % 60, (s + 2) / 60, (s + 2) % 60))
-                    .append("Não sei o que você está a dizer, mas é isso que eu quero.\n\n");
+                    .append("Você não sabe o que ela fez para nós, mas eu também estou aqui, então isso é muito bem porque ele já foi.\n\n");
         }
         return b.toString();
     }
@@ -157,5 +157,55 @@ public class AiSubsTest {
         assertTrue(HttpFetch.backoffMs(10, 0) <= 8000);
         assertEquals(5000, HttpFetch.backoffMs(0, 5000));
         assertEquals(15000, HttpFetch.backoffMs(0, 120_000));
+    }
+
+    static String en(int cues, String tag) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < cues; i++) {
+            int s = 5 + i * 3;
+            b.append(i + 1).append('\n').append(String.format("00:%02d:%02d,000 --> 00:%02d:%02d,500\n", s / 60, s % 60, (s + 2) / 60, (s + 2) % 60))
+                    .append("I don't know what you are saying, but that is what I want. ").append(tag).append("\n\n");
+        }
+        return b.toString();
+    }
+
+    @Test public void englishOriginalOrMultiCueEnglishNoticeIsProvisionalUntilPortugueseComes() throws Exception {
+        String notice = "1\n00:00:01,000 --> 00:00:05,000\nThe subtitle is being prepared.\n\n2\n00:00:06,000 --> 00:00:10,000\nCome back in a minute.\n\n"
+                + "3\n00:00:11,000 --> 00:00:15,000\nThank you for your patience.\n\n4\n00:00:16,000 --> 00:00:20,000\nThis may take a while.\n\n5\n00:00:21,000 --> 00:00:25,000\nStay with us.\n\n";
+        String u = serve((n, path, o) -> {
+            if (n == 1) send(o, 200, notice);              // provisória com várias falas, em inglês, sem palavras de aviso conhecidas
+            else if (n == 2) send(o, 200, en(120, "orig"));  // a legenda original em inglês, enquanto traduz
+            else send(o, 200, srt(120));
+        });
+        HttpFetch.Patient p = AiSubs.fetch(u, 40_000);
+        assertNotNull(p.why, p.body);
+        assertEquals(3, p.attempts);
+        assertTrue(SubtitleText.looksPortuguese(SubtitleText.decode(p.body)));
+    }
+
+    @Test public void neverPortugueseGivesUpWithASampleOfTheFirstTwoCuesCutAt80() throws Exception {
+        String u = serve((n, path, o) -> send(o, 200, en(120, "x".repeat(0)).replace("what I want.", "what I want. " + "z".repeat(120) + " http://exemplo.test/chave?k=" + KEY)));
+        HttpFetch.Patient p = AiSubs.fetch(u, 5_000);
+        assertNull(p.body);
+        assertNotNull(p.sample);
+        java.util.List<String> cues = AiSubs.sampleCues(p.sample);
+        assertEquals(2, cues.size());
+        for (String c : cues) { assertTrue(c.length() <= 80); assertFalse(c.contains(KEY) || c.contains("http")); }
+        assertTrue(cues.get(0).startsWith("I don't know"));
+    }
+
+    @Test public void dualSubtitlesKeepOnlyThePortugueseLines() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 60; i++) {
+            int s = 5 + i * 3;
+            b.append(i + 1).append('\n').append(String.format("00:%02d:%02d,000 --> 00:%02d:%02d,500\n", s / 60, s % 60, (s + 2) / 60, (s + 2) % 60))
+                    .append("I don't know what you are saying, but that is what you want.\nVocê não sabe o que ela fez para nós, mas eu também estou aqui, então isso é muito bem porque ele já foi.\n\n");
+        }
+        String dual = b.toString();
+        String pt = AiSubs.toPortuguese(dual);
+        assertNotNull(pt);
+        assertFalse(pt.contains("I don't know"));
+        assertEquals(60, SubtitleText.cueCount(pt));
+        assertNull(AiSubs.toPortuguese(en(80, "")));
     }
 }
