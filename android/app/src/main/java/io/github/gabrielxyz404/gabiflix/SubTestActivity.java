@@ -56,7 +56,7 @@ public class SubTestActivity extends Activity {
     // escolhas do ecrã inicial
     private int mode = SubTestEngine.MODE_COMPLETE, net = SubTestEngine.NET_WIFI, limitIdx = 5, sampleIdx = 1;
     private boolean limitTouched;
-    private String mockBase;
+    private String mockBase, mockSubBases;
     /** quantos títulos medir (50, 100 ou 300; por omissão 50): a amostra sai dos 300 do catálogo */
     private int titles = SubTestEngine.DEFAULT_TITLES;
     private int shownKey = -1;
@@ -84,6 +84,7 @@ public class SubTestActivity extends Activity {
         if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
         if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
         if (hooks && "1".equals(getIntent().getStringExtra("gfMotorAntigo"))) runOld = true;
+        if (hooks && mockBase != null) mockSubBases = getIntent().getStringExtra("gfSubBases");   // só com o servidor falso: addons de legendas da conta falsos "nome=endereço,..."; na conta a sério vêm do addonCollectionGet
         if (hooks && (v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0A0A10);
@@ -206,6 +207,7 @@ public class SubTestActivity extends Activity {
         c.mode = mode; c.net = net; c.limitBytes = LIMITS[limitIdx]; c.titles = titles; c.seed = SubTestEngine.newSeed();
         c.sampleN = customSample > 0 ? customSample : SAMPLES[sampleIdx];
         c.mockBase = mockBase;
+        c.mockSubBases = mockSubBases;
         c.compareOld = mode == SubTestEngine.MODE_COMPLETE && runOld;
         return c;
     }

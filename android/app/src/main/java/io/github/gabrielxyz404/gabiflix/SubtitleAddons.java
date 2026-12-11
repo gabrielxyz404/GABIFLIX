@@ -148,13 +148,25 @@ final class SubtitleAddons {
 
     /** o ponto de entrada: igual a SubtitleSync.search(), mas com os addons ativos (OpenSubtitles v3 + os incluídos se a flag está ligada) e SEMPRE os da conta, quando a base é a de produção */
     static SubtitleSync.SearchResult search(String base, String type, String id, String extras, String videoName, List<Addon> account) {
+        return search(base, type, id, extras, videoName, account, NET);
+    }
+
+    /** os addons que a pesquisa pergunta, pela ordem (o 1.º é o principal). Um só = a pesquisa simples de sempre (sem addons da conta e sem a flag, ou com endereço de teste). */
+    static List<Addon> addonsFor(String base, List<Addon> account) {
         if (account == null || account.isEmpty()) {
-            if (!SubtitleSync.SUBS_BASE.equals(base) || !enabled()) return SubtitleSync.search(base, type, id, extras, videoName);
+            if (!SubtitleSync.SUBS_BASE.equals(base) || !enabled()) return Collections.singletonList(new Addon("OpenSubtitles", base, false, false));
         }
         // com o endereço de teste (gfSubsBase) o principal é esse addon falso e os extras embutidos nunca entram (só os da conta, para as provas)
         ArrayList<Addon> all = new ArrayList<>(SubtitleSync.SUBS_BASE.equals(base) ? active() : Arrays.asList(new Addon("OpenSubtitles", base, false, false)));
         if (account != null) all.addAll(account);
-        return searchAll(all, type, id, extras, videoName, EXTRA_TIMEOUT_MS, NET);
+        return all;
+    }
+
+    /** igual a search(), com a forma de perguntar a cada addon trocável (o teste de legendas em lote usa-a para medir cada addon; o player usa NET) */
+    static SubtitleSync.SearchResult search(String base, String type, String id, String extras, String videoName, List<Addon> account, Fetch fetch) {
+        List<Addon> all = addonsFor(base, account);
+        if (all.size() == 1) return fetch.get(all.get(0), true, type, id, extras, videoName, 0);
+        return searchAll(all, type, id, extras, videoName, EXTRA_TIMEOUT_MS, fetch);
     }
 
     static SubtitleSync.SearchResult searchAll(List<Addon> addons, String type, String id, String extras, String videoName, int extraTimeoutMs, Fetch fetch) {

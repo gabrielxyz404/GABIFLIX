@@ -47,6 +47,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     private final File dir;
     private final AudioSyncCore core;
     private volatile List<String> bases;   // endereços dos addons de fontes (contêm chaves: só em memória)
+    private volatile List<JSONObject> subAddons = new ArrayList<>();   // addons da conta que dão legendas (o endereço pode ter uma chave: só em memória)
     private final Random rnd;
     private int runTok;
 
@@ -169,6 +170,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     private synchronized List<String> bases(java.util.concurrent.atomic.AtomicLong counter) throws Exception {
         if (bases != null) return bases;
         ArrayList<String> out = new ArrayList<>();
+        ArrayList<JSONObject> subs = new ArrayList<>();
         if (cfg.mockBase != null) out.add(cfg.mockBase + "/addon");
         else if (authKey != null && !authKey.isEmpty()) {
             HttpURLConnection h = (HttpURLConnection) new URL(API + "addonCollectionGet").openConnection();
@@ -182,14 +184,63 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 JSONArray arr = new JSONObject(bo.toString("UTF-8")).getJSONObject("result").optJSONArray("addons");
                 if (arr != null) for (int i = 0; i < arr.length(); i++) {
                     JSONObject a = arr.optJSONObject(i);
-                    if (a == null || !servesStream(a.optJSONObject("manifest"))) continue;
+                    if (a == null) continue;
                     String b = a.optString("transportUrl").replaceAll("/manifest\\.json.*$", "");
-                    if (b.startsWith("http")) out.add(b);
+                    if (!b.startsWith("http")) continue;
+                    if (servesStream(a.optJSONObject("manifest"))) out.add(b);
+                    if (a.optJSONObject("manifest") != null) subs.add(a);
                 }
             } finally { h.disconnect(); }
         }
+        subAddons = subs;
         bases = out;
         return out;
+    }
+
+    /** os addons de legendas da conta para este título, como o player os recebe: [{"n":nome,"b":endereço}] (a mesma regra de tv.Conta.subtitleBases; sem o OpenSubtitles v3, que é fixo).
+     *  Só em memória: o endereço pode levar uma chave pessoal. */
+    private String subBasesFor(String type, String videoId) {
+        if (cfg.mockBase != null) return cfg.mockSubBases == null ? "" : cfg.mockSubBases;
+        return subBasesJson(subAddons, type, videoId);
+    }
+
+    static String subBasesJson(List<JSONObject> addons, String type, String videoId) {
+        JSONArray out = new JSONArray();
+        if (!"movie".equals(type) && !"series".equals(type)) return out.toString();
+        for (JSONObject a : addons) {
+            try {
+                String b = a.optString("transportUrl").replaceAll("/manifest\\.json.*$", "");
+                JSONObject m = a.optJSONObject("manifest");
+                if (!b.startsWith("http") || b.startsWith("https://opensubtitles-v3.strem.io") || m == null || !serves(m, "subtitles", type, videoId == null ? "" : videoId)) continue;
+                out.put(new JSONObject().put("n", m.optString("name", "Addon")).put("b", b));
+            } catch (Exception ignored) {}
+        }
+        return out.toString();
+    }
+
+    /** o addon dá este recurso para este tipo/código (a mesma regra de tv.Conta.serves) */
+    static boolean serves(JSONObject m, String resource, String type, String id) {
+        JSONArray res = m.optJSONArray("resources");
+        if (res == null) return false;
+        for (int i = 0; i < res.length(); i++) {
+            Object r = res.opt(i);
+            JSONArray types = m.optJSONArray("types"), prefixes = m.optJSONArray("idPrefixes");
+            if (r instanceof String) { if (!resource.equals(r)) continue; }
+            else if (r instanceof JSONObject) {
+                JSONObject o = (JSONObject) r;
+                if (!resource.equals(o.optString("name"))) continue;
+                if (o.has("types")) types = o.optJSONArray("types");
+                if (o.has("idPrefixes")) prefixes = o.optJSONArray("idPrefixes");
+            } else continue;
+            if (types != null) { boolean ok = false; for (int k = 0; k < types.length(); k++) if (type.equals(types.optString(k))) { ok = true; break; } if (!ok) continue; }
+            if (prefixes != null && prefixes.length() > 0) {
+                boolean ok = false;
+                for (int k = 0; k < prefixes.length(); k++) if (id.startsWith(prefixes.optString(k))) { ok = true; break; }
+                if (!ok) continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     private static boolean servesStream(JSONObject m) {
@@ -324,8 +375,19 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             ctl.step = "a procurar legendas";
             final String subsBase = cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE;
             final SubTestEngine.Title tt = t;
-            SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> SubtitleSync.search(subsBase, tt.type, tt.videoId, ex, fname));
-            bytes.addAndGet(ho.plainFallback && ho.sent ? 60_000 : 30_000);
+            // os addons de legendas da CONTA entram como no player (PlayerActivity.loadSubtitlesInBackground: SubtitleAddons.accountAddons + SubtitleAddons.search); só se mede cada addon
+            final List<SubtitleAddons.Addon> acct = SubTestAddons.account(subBasesFor(tt.type, tt.videoId));
+            final SubTestAddons.Stats stats = new SubTestAddons.Stats(SubtitleAddons.addonsFor(subsBase, acct));
+            SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> {
+                SubTestAddons.Stats one = new SubTestAddons.Stats(SubtitleAddons.addonsFor(subsBase, acct));
+                SubtitleSync.SearchResult res = SubtitleAddons.search(subsBase, tt.type, tt.videoId, ex, fname, acct, one.wrap(SubtitleAddons.NET));
+                one.finish();
+                stats.mergeFrom(one);
+                return res;
+            });
+            bytes.addAndGet((ho.plainFallback && ho.sent ? 60_000 : 30_000) + (long) acct.size() * (ho.plainFallback && ho.sent ? 40_000 : 20_000));
+            r.addonPt = new java.util.LinkedHashMap<>(stats.pt);
+            r.addonMs = new java.util.LinkedHashMap<>(stats.ms);
             SubTestHash.fill(r, ho, src.label);
             if (ho.sr.pt.isEmpty()) {
                 // v4 passo 3 / M5: sem legenda no addon, mas o ficheiro pode trazer PT embutida (o player usa-a): o teste passa a olhar para as faixas
@@ -347,6 +409,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (!oth.isEmpty()) otherSubs.put(idx, oth);
             r.subTriedOf = pk.ranked.size();
             r.subOrigin = f.hashMatch ? "hash" : "titulo";
+            r.addonChosen = SubTestAddons.chosenName(ho.sr, f.url, stats);
             r.pathKind = pk.kind; r.pathAligned = pk.aligned; r.pathRank = f.rank + 1; r.pathChosenAligned = f.aligned;
             r.textShiftMs = f.aligned ? f.alignOffsetMs : 0;
             r.textScale = f.aligned ? f.alignScale : 1.0; r.textPieced = f.aligned && f.pieced;

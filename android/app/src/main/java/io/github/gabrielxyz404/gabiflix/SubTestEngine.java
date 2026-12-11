@@ -38,6 +38,8 @@ final class SubTestEngine {
         /** só nos testes automáticos: servidor falso (catálogos, fontes, legendas) em vez da conta */
         String mockBase;
         boolean compareOld = RUN_OLD_ENGINE;
+        /** só nos testes automáticos: addons de legendas da conta falsos, "nome=endereço,nome=endereço" (na conta a sério vêm do addonCollectionGet; nunca se guardam endereços reais) */
+        String mockSubBases;
     }
 
     static long newSeed() { return new java.security.SecureRandom().nextLong(); }
@@ -73,6 +75,10 @@ final class SubTestEngine {
         int addonItems, hashHitsPt, hashHitsRef;
         String fonte = "";
         long lightMs, lightBytes;
+        /** addons de legendas (só NOMES, nunca endereços; linhas guardadas antes ficam a null): PT que cada um deu, o tempo (ms, "timeout" ou "erro") e o que deu a legenda escolhida */
+        java.util.LinkedHashMap<String, Integer> addonPt;
+        java.util.LinkedHashMap<String, String> addonMs;
+        String addonChosen = "";
         // áudio
         boolean audioDone;
         /** FIX | OK | REFUSED | ERROR | CANCELLED | SKIPPED */

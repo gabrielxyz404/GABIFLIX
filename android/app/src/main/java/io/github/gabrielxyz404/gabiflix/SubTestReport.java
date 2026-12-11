@@ -248,6 +248,7 @@ final class SubTestReport {
         for (SubTestEngine.Row r : s.rows) if (r.noticeSkips > 0) { noticeRows++; noticeTotal += r.noticeSkips; }
         if (noticeRows > 0) b.append("  ficheiros de aviso saltados (vídeo curto no lugar do filme; a fonte seguinte foi usada): ").append(noticeTotal).append(" em ").append(noticeRows).append(" títulos\n");
         b.append("  sem fonte: ").append(noSrc).append(" · sem legenda: ").append(noSub).append(" · falhas: ").append(fail).append("\n\n");
+        b.append(addonSummary(s));
         b.append("FASE DE ÁUDIO (").append(aud + err).append(" títulos)\n");
         b.append("  já certa: ").append(ok).append(" · corrigida: ").append(fix).append(" · legenda trocada por outra (acerto): ").append(swp).append(" · recusada: ").append(ref).append(" · erro: ").append(err).append('\n');
         if (embSeen > 0) b.append("  taxa do produto (PT embutida, ou áudio certo/corrigido/trocado), títulos com legenda PT: ").append(product).append("/").append(withSub).append(pc(product, withSub))
@@ -295,6 +296,44 @@ final class SubTestReport {
     }
 
     /** o áudio acertou? certa, corrigida ou legenda trocada por outra que o áudio confirmou (v4 passo 3 / M5: a troca é um acerto do produto) */
+    /** o nome de um addon como pode sair no relatório: sem endereços nem chaves (SubtitleAddons.scrub) */
+    static String addonName(String n) { return n == null ? "" : SubTestAddons.safeName(n); }
+
+    /** resumo por addon de legendas: títulos em que deu PT, em que foi o ÚNICO, em que deu a escolhida, tempo mediano (e timeouts/erros); vazio se o teste não mediu addons */
+    static String addonSummary(SubTestEngine.State s) {
+        int n = 0;
+        LinkedHashMap<String, int[]> a = new LinkedHashMap<>();   // [com PT, único, escolhida, timeouts, erros]
+        LinkedHashMap<String, List<Double>> ms = new LinkedHashMap<>();
+        for (SubTestEngine.Row r : s.rows) {
+            if (r.addonPt == null || r.addonPt.isEmpty()) continue;
+            n++;
+            int with = 0;
+            for (int v : r.addonPt.values()) if (v > 0) with++;
+            for (Map.Entry<String, Integer> e : r.addonPt.entrySet()) {
+                String k = addonName(e.getKey());
+                int[] c = a.computeIfAbsent(k, x -> new int[5]);
+                ms.computeIfAbsent(k, x -> new ArrayList<>());
+                if (e.getValue() > 0) { c[0]++; if (with == 1) c[1]++; }
+                String m = r.addonMs == null ? null : r.addonMs.get(e.getKey());
+                if (SubTestAddons.isNum(m)) ms.get(k).add(Double.parseDouble(m));
+                else if (SubTestAddons.TIMEOUT.equals(m)) c[3]++;
+                else if (SubTestAddons.ERROR.equals(m)) c[4]++;
+            }
+            if (!r.addonChosen.isEmpty()) a.computeIfAbsent(addonName(r.addonChosen), x -> new int[5])[2]++;
+        }
+        if (n == 0) return "";
+        StringBuilder b = new StringBuilder("ADDONS DE LEGENDAS (").append(n).append(" títulos pesquisados; só nomes)\n");
+        for (Map.Entry<String, int[]> e : a.entrySet()) {
+            int[] c = e.getValue();
+            List<Double> t = ms.get(e.getKey());
+            b.append("  ").append(e.getKey()).append(": deu PT em ").append(c[0]).append("/").append(n).append(" · único a dar PT em ").append(c[1])
+                    .append(" · deu a escolhida em ").append(c[2]).append(" · tempo mediano ").append(t == null || t.isEmpty() ? "–" : String.format(Locale.ROOT, "%.0f ms", median(t)));
+            if (c[3] + c[4] > 0) b.append(" · sem resposta: ").append(c[3]).append(" timeout, ").append(c[4]).append(" erro");
+            b.append('\n');
+        }
+        return b.append('\n').toString();
+    }
+
     static boolean hit(SubTestEngine.Row r) { return r.audioDone && ("OK".equals(r.audio) || "FIX".equals(r.audio) || "SWAP".equals(r.audio)); }
 
     /** a linha da tabela "caminho x áudio": como a legenda foi escolhida (a referência de tempo que o texto teve) */
@@ -349,6 +388,20 @@ final class SubTestReport {
                     .append(",\"escala_texto\":").append(String.format(Locale.ROOT, "%.6f", r.textScale)).append(",\"texto_por_partes\":").append(r.textPieced).append(",\"escolhida_alinhada\":").append(r.pathChosenAligned);
             if ("sem_legenda".equals(r.light) && r.embPt > 0) b.append(",\"pt_embutida\":").append(r.embPt);
             if (r.noticeSkips > 0) b.append(",\"fontes_aviso_saltadas\":").append(r.noticeSkips);
+            if (r.addonPt != null && !r.addonPt.isEmpty()) {
+                // só NOMES de addons (nunca endereços: têm chaves pessoais); todos passam por SubtitleAddons.scrub
+                b.append(",\"pt_por_addon\":{");
+                boolean fa = true;
+                for (Map.Entry<String, Integer> e : r.addonPt.entrySet()) { if (!fa) b.append(','); fa = false; b.append('"').append(esc(addonName(e.getKey()))).append("\":").append(e.getValue()); }
+                b.append("},\"addon_ms\":{");
+                fa = true;
+                if (r.addonMs != null) for (Map.Entry<String, String> e : r.addonMs.entrySet()) {
+                    if (!fa) b.append(','); fa = false;
+                    b.append('"').append(esc(addonName(e.getKey()))).append("\":");
+                    if (SubTestAddons.isNum(e.getValue())) b.append(e.getValue()); else b.append('"').append(esc(e.getValue())).append('"');
+                }
+                b.append("},\"addon_escolhida\":\"").append(esc(addonName(r.addonChosen))).append('"');
+            }
             if (r.hashTried && !r.hashOk) b.append(",\"hash_motivo\":\"").append(esc(hashReason(r.hashErr))).append("\"");
             if (r.audioDone) {
                 b.append(",\"audio\":\"").append(esc(r.audio)).append("\",\"deslocamento_ms\":").append(Math.round(r.offsetMs)).append(",\"escala\":").append(String.format(Locale.ROOT, "%.5f", r.scale))
