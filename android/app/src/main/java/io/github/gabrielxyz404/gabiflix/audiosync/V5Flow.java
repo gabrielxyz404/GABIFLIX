@@ -47,10 +47,6 @@ public final class V5Flow {
         public String note = "";
         /** a transformação aplicada (tempo da legenda escolhida -> tempo do ficheiro); null se OK/recusada (para guardar e desfazer) */
         public Consensus.Xform xform;
-        /** EXPERIMENTAL (bancada): todas as janelas ouvidas (longas e curtas), para o refino fino extra */
-        public Window[] heardAll;
-        /** EXPERIMENTAL: deslocamento fino extra aplicado (ms), NaN se nenhum */
-        public double fineShift = Double.NaN;
     }
 
     /** uma linha só com números (sem endereços nem nomes): estado, melhor e segunda hipótese, regiões, cobertura, grupos, janelas, bytes estimados */
@@ -240,7 +236,6 @@ public final class V5Flow {
         for (Window w : heard) if (w.durationMs() >= AB.refineMinMs) longW.add(w);
         if (longW.isEmpty()) longW.addAll(heard);
         Window[] hw = longW.toArray(new Window[0]);
-        o.heardAll = heard.toArray(new Window[0]);
         if (v.state == Arbiter.ALREADY_ALIGNED) {
             // a hipótese que ganhou é a do estado atual: NÃO há refino nenhum (uma legenda já certa nunca leva um empurrão). Os inícios só se medem para o registo
             o.chosen = act;
@@ -251,14 +246,6 @@ public final class V5Flow {
                 double corr = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AB.leadMs));
                 o.onN = n; o.onMed = on[1]; o.onCorr = corr; o.onEv = ev;
                 d.note += String.format(Locale.ROOT, " | inícios n=%d med=%.0f corr=%.0f ev=%b (só registo)", n, on[1], corr, ev);
-            }
-            if (AB.fineMode > 0) {
-                double fs = fineShift(subs[act].cues, o.heardAll, hw, AP, AB);
-                if (!Double.isNaN(fs)) {
-                    o.fineShift = fs;
-                    d.note += String.format(Locale.ROOT, " | fino(%d) %.0f ms sobre a já-certa", AB.fineMode, fs);
-                    return commit(o, act, shifted(Consensus.Xform.affine(1.0, 0.0), fs), nowMs);
-                }
             }
             d.kind = Decision.OK;
             d.msg = "A legenda já está sincronizada.";
@@ -362,7 +349,9 @@ public final class V5Flow {
             double dMain = main.best == null ? 1e9 : mainDev(subs, G, m.i, c, main.best);
             boolean agrees = acc.size() > 1 ? (agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs : true;   // um só membro aceite: não se exige acordo com um pivô que falhou (a prova é a do membro: forte, e o estado atual sem apoio)
             lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f eRegiao=%s regioes=%d] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain, evid(c), m.v.regions));
-            if (sel == null && strong && agrees) sel = m;
+            boolean vote = AB.memberVote && !strong && c.total >= AB.memberVoteMinZ && c.coverage >= AB.memberVoteMinCov && agree >= AB.memberVoteMinAgree && agree >= dis && (agree + 1) * 2 > acc.size();
+            if (vote) lg.append("[voto] ");
+            if (sel == null && (strong && agrees || vote)) sel = m;
         }
         if (sel != null && !b0blocked(main, AB)) { /* troca permitida */ }
         else if (sel != null) {
@@ -385,14 +374,6 @@ public final class V5Flow {
         if (!alreadyHyp) {
             double dev0 = pick == act ? devFromIdentity(subs[act].cues, X0) : 1e18;
             if (pick == act && dev0 <= AB.noCorrTolMs) {
-                if (AB.fineMode > 0) {
-                    double fs = fineShift(mapCues(subs[act].cues, X0), o.heardAll, hw, AP, AB);
-                    if (!Double.isNaN(fs)) {
-                        o.fineShift = fs;
-                        d.note += String.format(Locale.ROOT, " | fino(%d) %.0f ms (a hipótese move %.0f ms)", AB.fineMode, fs, dev0);
-                        return commit(o, pick, shifted(X0, fs), nowMs);
-                    }
-                }
                 d.kind = Decision.OK;
                 o.chosen = act;
                 d.msg = "A legenda já está sincronizada.";
@@ -427,7 +408,7 @@ public final class V5Flow {
                     X = new Consensus.Xform(X.from, X.k, oo);
                 }
             }
-            if (pick == act && devFromIdentity(subs[act].cues, X) <= AB.noCorrTolMs) {
+            if (pick == act && devFromIdentity(subs[act].cues, X) <= (AB.postTolMs >= 0 ? AB.postTolMs : AB.noCorrTolMs)) {
                 d.kind = Decision.OK;
                 o.chosen = act;
                 d.msg = "A legenda já está sincronizada.";
@@ -439,12 +420,6 @@ public final class V5Flow {
             d.msg = "A legenda já está sincronizada.";
             return o;
         }
-        return commit(o, pick, X, nowMs);
-    }
-
-    /** a transformação final fica no resultado: FIX com escala/deslocamento (ou troços) e o atraso alvo */
-    static Out commit(Out o, int pick, Consensus.Xform X, long nowMs) {
-        Decision d = o.dec;
         o.chosen = pick;
         o.xform = X;
         d.kind = Decision.FIX;
@@ -465,74 +440,6 @@ public final class V5Flow {
         }
         d.note += " | " + X.describe();
         return o;
-    }
-
-    static Cue[] mapCues(Cue[] cues, Consensus.Xform X) {
-        Cue[] m = new Cue[cues.length];
-        for (int i = 0; i < m.length; i++) { Cue c = cues[i]; m[i] = new Cue(X.mapMs(c.startMs), X.mapMs(c.endMs), c.chars, c.speech); }
-        return m;
-    }
-
-    static Consensus.Xform shifted(Consensus.Xform X, double sh) {
-        double[] oo = X.off.clone();
-        for (int i = 0; i < oo.length; i++) oo[i] += sh;
-        return new Consensus.Xform(X.from, X.k, oo);
-    }
-
-    /**
-     * EXPERIMENTAL (bancada): deslocamento fino (ms) a somar a "mapped" (a legenda já levada ao tempo da hipótese), ou NaN se não há prova ou se é < fineMinMs.
-     * fineMode 1 = pico dos inícios de fala sobre TODAS as janelas, 2 = o mesmo só sobre as longas (o refino de hoje), 3 = mediana dos resíduos por fala (início mais próximo do VAD a +-onsetMaxMs) sobre todas as janelas; sempre com a antecedência leadMs (130 ms) da legenda humana.
-     */
-    static double fineShift(Cue[] mapped, Window[] allW, Window[] longW, AudioAligner.Params AP, Arbiter.Params AB) {
-        double sh;
-        if (AB.fineMode == 1 || AB.fineMode == 2) {
-            Window[] ws = AB.fineMode == 1 ? allW : longW;
-            if (ws == null || ws.length == 0) return Double.NaN;
-            double[] on = AudioAligner.onsetCorr(mapped, ws, 1.0, 0.0, AP);
-            int n = (int) on[0];
-            if (!onsetEvidence(AP, on, n)) return Double.NaN;
-            sh = Math.max(-AP.onsetClampMs, Math.min(AP.onsetClampMs, on[1] - AB.leadMs));
-        } else if (AB.fineMode == 3) {
-            sh = onsetMedianShift(mapped, allW, AP, AB);
-        } else return Double.NaN;
-        return Double.isNaN(sh) || Math.abs(sh) < AB.fineMinMs ? Double.NaN : sh;
-    }
-
-    /** mediana dos resíduos (início do VAD mais próximo menos início da fala da legenda) com os mesmos filtros de onsetCorr; NaN se poucas falas ou dispersão alta */
-    static double onsetMedianShift(Cue[] cues, Window[] ws, AudioAligner.Params P, Arbiter.Params AB) {
-        if (ws == null) return Double.NaN;
-        double range = P.onsetMaxMs, pad = range + 3 * P.onsetSigmaMs;
-        ArrayList<Double> res = new ArrayList<>();
-        for (Window w : ws) {
-            ArrayList<Double> on = new ArrayList<>();
-            for (int i = 26; i < w.p.length; i++) {
-                if (!(w.p[i] > 0.5f)) continue;
-                boolean sil = true;
-                for (int j = i - 25; j < i; j++) if (w.p[j] > 0.5f) { sil = false; break; }
-                if (sil) on.add(w.startMs + i * 10.0 + 5.0);
-            }
-            double lo = w.startMs + 300, hi = w.startMs + w.p.length * 10.0 - 300;
-            for (int k = 0; k < cues.length; k++) {
-                if (!cues[k].speech) continue;
-                double cs = cues[k].startMs;
-                if (cs - pad < lo || cs + pad > hi) continue;
-                if (k > 0 && cs - cues[k - 1].endMs < P.onsetGapMs) continue;
-                double best = Double.NaN;
-                for (double t : on) { double e = t - cs; if (Math.abs(e) <= range && (Double.isNaN(best) || Math.abs(e) < Math.abs(best))) best = e; }
-                if (!Double.isNaN(best)) res.add(best);
-            }
-        }
-        if (res.size() < P.onsetMinN) return Double.NaN;
-        double[] r = new double[res.size()];
-        for (int i = 0; i < r.length; i++) r[i] = res.get(i);
-        java.util.Arrays.sort(r);
-        double med = r.length % 2 == 1 ? r[r.length / 2] : 0.5 * (r[r.length / 2 - 1] + r[r.length / 2]);
-        double[] ad = new double[r.length];
-        for (int i = 0; i < r.length; i++) ad[i] = Math.abs(r[i] - med);
-        java.util.Arrays.sort(ad);
-        double mad = ad[ad.length / 2];
-        if (mad > P.onsetMaxMad) return Double.NaN;
-        return Math.max(-P.onsetClampMs, Math.min(P.onsetClampMs, med - AB.leadMs));
     }
 
     static double devFromIdentity(Cue[] ac, Consensus.Xform X) {

@@ -32,6 +32,10 @@ jobs:
           diff /tmp/consensus.java.txt tools/legendas-v5/expected-consensus.txt && echo "vetores do consenso: iguais ao esperado"
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 > /tmp/v5.java.txt
           diff /tmp/v5.java.txt tools/legendas-v5/expected-v5.txt && echo "vetores do V5Flow: iguais ao esperado"
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 safe > /tmp/v5safe.java.txt
+          diff /tmp/v5safe.java.txt tools/legendas-v5/expected-v5-safe.txt && echo "vetores do V5Flow (conjunto safe): iguais ao esperado"
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.MemberVoteTest > /tmp/membervote.java.txt
+          diff /tmp/membervote.java.txt tools/legendas-v5/expected-membervote.txt && echo "voto entre membros: iguais ao esperado"
           echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
           java -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.ConsensusRocky $F 1 | grep CPU | tee -a consenso-rocky.txt
       - name: Referências sem hash para o consenso (Rocky real, m="i"), na JVM
@@ -94,6 +98,8 @@ jobs:
           tools/mac-audio/build-test.sh /tmp/audiotest 2>&1 | tail -30
           /tmp/audiotest consensus tools/legendas-v5/fixtures/rocky4-tempos.json tools/legendas-v5/expected-consensus.txt | tee consenso-swift.txt
           /tmp/audiotest v5 tools/legendas-v5/expected-v5.txt | tee v5-swift.txt
+          /tmp/audiotest v5safe tools/legendas-v5/expected-v5-safe.txt | tee v5safe-swift.txt
+          /tmp/audiotest membervote tools/legendas-v5/expected-membervote.txt | tee membervote-swift.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -101,6 +107,8 @@ jobs:
           path: |
             consenso-swift.txt
             v5-swift.txt
+            v5safe-swift.txt
+            membervote-swift.txt
 
   emulador:
     runs-on: ubuntu-latest

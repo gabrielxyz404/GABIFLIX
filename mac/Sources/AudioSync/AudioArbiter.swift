@@ -28,6 +28,12 @@ enum AudioArbiter {
         var refineMaxMs = 400.0
         var memberRetry = true
         var memberMinZ = 15.0, memberMinCov = 0.6, memberAgreeMs = 500.0
+        /** voto entre membros (conjunto "safe", desligado por omissão): ver Arbiter.java */
+        var memberVote = false
+        var memberVoteMinCov = 0.45, memberVoteMinZ = 20.0
+        var memberVoteMinAgree = 2
+        /** tolerância SÓ da verificação final (depois do refino); -1 = igual a noCorrTolMs (conjunto "safe": 150) */
+        var postTolMs = -1.0
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme ou se o consenso diz que a legenda é inteira; senão NEED_MORE e pede o terço em falta */
         var thirdsRule = true
         var thirdsCoverage = 0.60
@@ -46,6 +52,14 @@ enum AudioArbiter {
         var bytesPerSec = 0.0
         var needMoreZ = 3.5
         var maxRegions = 9
+        /** o conjunto "safe" (bancada dev): até 12 janelas, uma região contraditória já não veta, tolerância final de 150 ms, voto entre membros; ver Arbiter.applySafeSet */
+        mutating func applySafeSet() {
+            maxRegions = 12; extraWins = 9
+            extraFracs = [0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72]
+            maxContra = 1
+            postTolMs = 150
+            memberVote = true
+        }
         var kFamily = 0.0015, distinctSepMs = 2000.0
         var bgExcl = 50
         var jumpLambda = 4.5

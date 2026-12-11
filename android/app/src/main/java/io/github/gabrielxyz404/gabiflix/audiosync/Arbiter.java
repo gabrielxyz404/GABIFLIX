@@ -58,6 +58,23 @@ public final class Arbiter {
         /** quando o pivô não passa: testar os outros membros do grupo com a sua máscara (Z e cobertura fortes, a concordar dentro de memberAgreeMs com o referencial do grupo) */
         public boolean memberRetry = true;
         public double memberMinZ = 15, memberMinCov = 0.6, memberAgreeMs = 500;
+        /** voto entre membros (conjunto "safe", desligado por omissão): um membro com cobertura entre memberVoteMinCov e memberMinCov também serve se Z >= memberVoteMinZ e concorda (memberAgreeMs) com pelo menos memberVoteMinAgree outros membros aceites que sejam MAIORIA ESTRITA dos aceites: um membro forte isolado nunca é vencido por uma minoria fraca, nem se aceita sozinho contra a maioria */
+        public boolean memberVote = false;
+        public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;
+        public int memberVoteMinAgree = 2;
+        /** tolerância SÓ da verificação final (depois do refino) a partir da qual uma correção pequena já não se aplica; -1 = igual a noCorrTolMs. A hipótese e o ALREADY_ALIGNED continuam com noCorrTolMs (conjunto "safe": 150) */
+        public double postTolMs = -1;
+        /**
+         * o conjunto "safe" (bancada dev, 20 de 29 SO_DESLOCAMENTO contra 15, 0 erros novos): até 12 janelas (3 perto + 9 extra), uma região contraditória já não veta, tolerância final de 150 ms, voto entre membros.
+         * Por omissão NADA disto está ligado: o produto liga-o chamando este método.
+         */
+        public void applySafeSet() {
+            maxRegions = 12; extraWins = 9;
+            extraFracs = new double[]{0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72};
+            maxContra = 1;
+            postTolMs = 150;
+            memberVote = true;
+        }
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
         public boolean thirdsRule = true;
         public double thirdsCoverage = 0.60;
@@ -70,11 +87,6 @@ public final class Arbiter {
         public int maxContra = 0;
         /** família 1,001 (24 x 23,976, 30 x 29,97: |k - k'| <= kFamily): se a melhor hipótese tem uma colega da família a menos de famMargin no total, só se aplica com cobertura >= famCoverage (a deriva só se vê com braço longo) */
         public double famMargin = 4.0, famCoverage = 0.55;
-        /** EXPERIMENTAL (bancada, desligado): quando Z e margem chegam e NÃO há contradições mas só falta cobertura/apoio/prova da família 1,001, em vez de recusar pede mais janelas (NEED_MORE) enquanto houver regiões livres */
-        public boolean coverRetry = false;
-        /** EXPERIMENTAL (bancada, desligado): refino fino extra mesmo quando a hipótese está a menos de noCorrTolMs da atual (e no ALREADY): 1 = pico dos inícios sobre TODAS as janelas, 2 = pico dos inícios sobre as janelas longas (o refino de hoje), 3 = mediana dos resíduos por fala sobre todas as janelas; só mexe com |desvio| >= fineMinMs */
-        public int fineMode = 0;
-        public double fineMinMs = 60;
         /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
         public int extraWins = 6;
         public long extraLenMs = 20_000;
@@ -422,13 +434,12 @@ public final class Arbiter {
         int needReg = big ? P.bigRegions : P.minRegions;
         double needCov = big ? P.bigCoverage : P.minCoverage;
         String why = "";
-        boolean ok = true, failZ = false, failMargin = false, failCover = false;
-        if (b.total < P.zApply) { ok = false; failZ = true; why += String.format(Locale.ROOT, " Z %.1f < %.1f;", b.total, P.zApply); }
-        if (margin < P.margin) { ok = false; failMargin = true; why += String.format(Locale.ROOT, " margem %.1f < %.1f;", margin, P.margin); }
-        if (b.support < needReg) { ok = false; failCover = true; why += " apoio " + b.support + " < " + needReg + " regiões" + (big ? " (grande)" : "") + ";"; }
-        if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; failCover = true; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
-        if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; failCover = true; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%%s;", b.coverage * 100, needCov * 100, big ? " (grande)" : ""); }
-        if (!ok && b.contra > 0) why += " [contradições=" + b.contra + "]";
+        boolean ok = true;
+        if (b.total < P.zApply) { ok = false; why += String.format(Locale.ROOT, " Z %.1f < %.1f;", b.total, P.zApply); }
+        if (margin < P.margin) { ok = false; why += String.format(Locale.ROOT, " margem %.1f < %.1f;", margin, P.margin); }
+        if (b.support < needReg) { ok = false; why += " apoio " + b.support + " < " + needReg + " regiões;"; }
+        if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
+        if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%;", b.coverage * 100, needCov * 100); }
         if (ok && b.contra > P.maxContra) {
             ok = false;
             why += " " + b.contra + " região(ões) com pico forte noutro atraso;";
@@ -463,10 +474,6 @@ public final class Arbiter {
             V.noCorr = b.cur;
             V.note = b.cur ? "a legenda já está certa" : (big ? "correção grande com evidência distribuída" : "correção");
             return V;
-        }
-        // EXPERIMENTAL: só a cobertura bloqueia (Z e margem chegam, sem contradições): mais janelas em vez de recusar
-        if (P.coverRetry && !failZ && !failMargin && failCover && b.contra <= P.maxContra && regions < P.maxRegions) {
-            V.state = NEED_MORE; V.note = "só falta cobertura (Z e margem chegam): mais janelas:" + why; return V;
         }
         // cortes: o melhor modelo único não explica as regiões mas patamares de deslocamento sim
         if (V.contradicts > 0 && b.support >= 2 && b.total >= P.needMoreZ) { V.state = SEGMENT_MISMATCH; V.note = "montagem diferente (uma região contradiz):" + why; return V; }

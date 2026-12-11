@@ -684,11 +684,11 @@ func runV3(_ expectedPath: String) {
 }
 
 /** paridade do V5Flow com o Java (tools/legendas-v5/V5Parity.java): cenarios da bancada x 3 sementes, fluxo completo (consenso + arbitragem + janelas extra + refino) */
-func runV5(_ expectedPath: String) {
+func runV5(_ expectedPath: String, safe: Bool = false) {
     let t0 = DispatchTime.now()
-    let lines = v5Lines()
+    let lines = v5Lines(3, safe: safe)
     let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
-    print("v5: \(lines.count) linhas geradas em \(ms(t0)) ms")
+    print("v5\(safe ? "-safe" : ""): \(lines.count) linhas geradas em \(ms(t0)) ms")
     check(exp.count == lines.count, "v5: \(lines.count) linhas (esperado \(exp.count))")
     var bad = 0
     for (i, l) in lines.enumerated() {
@@ -698,8 +698,72 @@ func runV5(_ expectedPath: String) {
     check(bad == 0, "v5: linhas divergentes: \(bad) de \(lines.count)")
 }
 
+/** prova do voto entre membros (tools/legendas-v5/MemberVoteTest.java): os mesmos 6 casos; as linhas tem de ser iguais as de expected-membervote.txt */
+func memberVoteLines() -> [String] {
+    func cues() -> [AudioCue] { (0..<40).map { AudioCue(startMs: 20_000 + $0 * 4_000, endMs: 22_000 + $0 * 4_000, chars: 20, speech: true) } }
+    func run(_ delta: [Double], _ total: [Double], _ cov: [Double], _ vote: Bool) -> Int {
+        let n = delta.count
+        var subs: [AudioV5Flow.SubIn] = []
+        let G = AudioConsensus.Groups()
+        G.group = [Int](repeating: 0, count: n); G.root = [0]; G.nGroups = 1
+        var mem: [AudioV5Flow.Member] = []
+        for i in 0..<n {
+            subs.append(AudioV5Flow.SubIn("p\(i)", cues(), true, 0))
+            let e = AudioConsensus.Edge(); e.t = AudioConsensus.Xform.affine(1.0, 0.0)
+            G.toRoot.append(e)
+            let v = AudioArbiter.Verdict(); v.state = AudioArbiter.APPLY
+            let c = AudioArbiter.Cand(); c.k = 1.0; c.deltaMs = delta[i]; c.total = total[i]; c.coverage = cov[i]; c.support = 5
+            v.best = c; v.regions = 9
+            mem.append(AudioV5Flow.Member(i: i, v: v))
+        }
+        let main = AudioArbiter.Verdict(); main.state = AudioArbiter.REJECT
+        let mc = AudioArbiter.Cand(); mc.k = 1.0; mc.deltaMs = 7600; mc.total = 8.1; mc.coverage = 0.08
+        main.best = mc
+        var AB = AudioArbiter.Params(); AB.memberVote = vote
+        return AudioV5Flow.chooseMember(mem, subs, G, main, AB)?.i ?? -1
+    }
+    var out: [String] = []
+    var ok = true
+    func chk(_ nome: String, _ got: Int, _ esperaAlgum: Bool, _ validos: [Int] = []) {
+        let good = esperaAlgum ? validos.contains(got) : got == -1
+        out.append((good ? "OK    " : "FALHA ") + nome + " -> escolheu \(got)")
+        ok = ok && good
+    }
+    let dA = [-95_300.0, -95_290, -90_000, -95_310], zA = [24.6, 24.6, 21.3, 23.2], cA = [0.48, 0.48, 0.89, 0.48]
+    chk("A sem voto (como hoje: nenhum serve)", run(dA, zA, cA, false), false)
+    chk("A com voto (um dos 3 que concordam, nunca o p2)", run(dA, zA, cA, true), true, [0, 1, 3])
+    let dB = [-95_300.0, -95_290, -90_000, -50_000], zB = [24.6, 24.6, 21.3, 22.0], cB = [0.48, 0.48, 0.89, 0.70]
+    let rb = run(dB, zB, cB, true)
+    chk("B empate 2 de 4: os fracos nao ganham ao forte (nao escolhe 0/1)", (rb == 0 || rb == 1) ? 0 : -1, false)
+    chk("C so 2 membros fracos (agree 1 < 2): nao escolhe", run([-95_300.0, -95_290], [24.6, 24.6], [0.48, 0.48], true), false)
+    chk("D Z < 20: nao escolhe", run(dA, [18.0, 18.5, 21.3, 17.0], cA, true), false)
+    chk("E empate 3-3: o voto fraco nao ganha (nenhum escolhido, seguro)", run([-95_300.0, -95_290, -95_310, -50_000, -50_020, -49_990], [26.0, 25.5, 25.0, 22.0, 21.5, 21.0], [0.48, 0.48, 0.48, 0.90, 0.88, 0.86], true), false)
+    out.append(ok ? "TUDO OK" : "HA FALHAS")
+    return out
+}
+
+func runMemberVote(_ expectedPath: String) {
+    let lines = memberVoteLines()
+    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
+    check(exp.count == lines.count, "membervote: \(lines.count) linhas (esperado \(exp.count))")
+    var bad = 0
+    for (i, l) in lines.enumerated() {
+        let e = i < exp.count ? exp[i] : "(falta)"
+        if l != e { bad += 1; print("DIVERGE  membervote swift:    " + l); print("DIVERGE  membervote esperado: " + e) }
+    }
+    check(bad == 0, "membervote: linhas divergentes: \(bad) de \(lines.count)")
+}
+
 let a = CommandLine.arguments
-if a.count >= 4 && a[1] == "consensus" {
+if a.count >= 3 && a[1] == "v5safe" {
+    runV5(a[2], safe: true)
+    print(failures == 0 ? "TUDO CERTO (v5 safe)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 3 && a[1] == "membervote" {
+    runMemberVote(a[2])
+    print(failures == 0 ? "TUDO CERTO (voto entre membros)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+} else if a.count >= 4 && a[1] == "consensus" {
     runConsensus(a[2], a[3])
     print(failures == 0 ? "TUDO CERTO (consenso)" : "FALHAS: \(failures)")
     exit(failures == 0 ? 0 : 1)

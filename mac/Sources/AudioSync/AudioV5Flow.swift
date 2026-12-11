@@ -318,7 +318,8 @@ enum AudioV5Flow {
             }
             let dMain = main.best == nil ? 1e9 : mainDev(subs, G, m.i, c, main.best!)
             let agrees = acc.count > 1 ? ((agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs) : true
-            if sel == nil && strong && agrees { sel = m }
+            let vote = AB.memberVote && !strong && c.total >= AB.memberVoteMinZ && c.coverage >= AB.memberVoteMinCov && agree >= AB.memberVoteMinAgree && agree >= dis && (agree + 1) * 2 > acc.count
+            if sel == nil && ((strong && agrees) || vote) { sel = m }
         }
         // o estado atual da ativa tem apoio: não se troca de legenda por membro (só quando está claramente contrariado)
         if sel != nil && (main.curSupport >= AB.swapBlockSupport || main.curNearBest) { return nil }
@@ -371,7 +372,7 @@ enum AudioV5Flow {
                     X = AudioConsensus.Xform(X.from, X.k, oo)
                 }
             }
-            if pick == act && devFromIdentity(subs[act].cues, X) <= AB.noCorrTolMs {
+            if pick == act && devFromIdentity(subs[act].cues, X) <= (AB.postTolMs >= 0 ? AB.postTolMs : AB.noCorrTolMs) {
                 d.kind = .ok
                 o.chosen = act
                 d.msg = "A legenda já está sincronizada."
