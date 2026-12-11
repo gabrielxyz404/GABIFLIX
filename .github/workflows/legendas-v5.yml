@@ -34,6 +34,8 @@ jobs:
           diff /tmp/v5.java.txt tools/legendas-v5/expected-v5.txt && echo "vetores do V5Flow: iguais ao esperado"
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 safe > /tmp/v5safe.java.txt
           diff /tmp/v5safe.java.txt tools/legendas-v5/expected-v5-safe.txt && echo "vetores do V5Flow (conjunto safe): iguais ao esperado"
+          java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.V5Parity 3 plus > /tmp/v5plus.java.txt
+          diff /tmp/v5plus.java.txt tools/legendas-v5/expected-v5-safeplus.txt && echo "vetores do V5Flow (safe + adaptFallback + refineMore): iguais ao esperado"
           java -Dfile.encoding=UTF-8 -cp /tmp/v5 io.github.gabrielxyz404.gabiflix.audiosync.MemberVoteTest > /tmp/membervote.java.txt
           diff /tmp/membervote.java.txt tools/legendas-v5/expected-membervote.txt && echo "voto entre membros: iguais ao esperado"
           echo "== CPU com o compilador de arranque (C1 só, proxy de um núcleo lento)"
@@ -99,6 +101,7 @@ jobs:
           /tmp/audiotest consensus tools/legendas-v5/fixtures/rocky4-tempos.json tools/legendas-v5/expected-consensus.txt | tee consenso-swift.txt
           /tmp/audiotest v5 tools/legendas-v5/expected-v5.txt | tee v5-swift.txt
           /tmp/audiotest v5safe tools/legendas-v5/expected-v5-safe.txt | tee v5safe-swift.txt
+          /tmp/audiotest v5safeplus tools/legendas-v5/expected-v5-safeplus.txt | tee v5safeplus-swift.txt
           /tmp/audiotest membervote tools/legendas-v5/expected-membervote.txt | tee membervote-swift.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -108,6 +111,7 @@ jobs:
             consenso-swift.txt
             v5-swift.txt
             v5safe-swift.txt
+            v5safeplus-swift.txt
             membervote-swift.txt
 
   emulador:

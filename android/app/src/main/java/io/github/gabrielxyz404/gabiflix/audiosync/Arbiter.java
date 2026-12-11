@@ -64,6 +64,13 @@ public final class Arbiter {
         public int memberVoteMinAgree = 2;
         /** tolerância SÓ da verificação final (depois do refino) a partir da qual uma correção pequena já não se aplica; -1 = igual a noCorrTolMs. A hipótese e o ALREADY_ALIGNED continuam com noCorrTolMs (conjunto "safe": 150) */
         public double postTolMs = -1;
+        /** adaptFallback (desligado): o planeamento NORMAL das janelas extra manda; só quando já não há sítio (planSpread = -1) se relaxa o intervalo (adaptGapMs) e a faixa (+-15 %), e se continua com frações novas até ao orçamento */
+        public boolean adaptFallback = false;
+        public double adaptGapMs = 90_000;
+        /** refineMore (desligado): num APPLY com correção real e cobertura < refineMoreCov, até refineMoreWins janelas extra SÓ para afinar o deslocamento: só valem se a hipótese continua a ser a mesma (mesmo grupo, a menos de refineMoreMaxMs) e APPLY; senão fica a anterior */
+        public boolean refineMore = false;
+        public double refineMoreCov = 0.60, refineMoreMaxMs = 1000;
+        public int refineMoreWins = 3;
         /**
          * o conjunto "safe" (bancada dev, 20 de 29 SO_DESLOCAMENTO contra 15, 0 erros novos): até 12 janelas (3 perto + 9 extra), uma região contraditória já não veta, tolerância final de 150 ms, voto entre membros.
          * Por omissão NADA disto está ligado: o produto liga-o chamando este método.
@@ -74,6 +81,13 @@ public final class Arbiter {
             maxContra = 1;
             postTolMs = 150;
             memberVote = true;
+        }
+
+        /** o conjunto "safe" + adaptFallback + refineMore (bancada dev, 5.ª corrida: 22 de 29 SO_DESLOCAMENTO contra 15, 0 erros novos); por omissão nada está ligado */
+        public void applySafePlusSet() {
+            applySafeSet();
+            adaptFallback = true;
+            refineMore = true;
         }
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
         public boolean thirdsRule = true;

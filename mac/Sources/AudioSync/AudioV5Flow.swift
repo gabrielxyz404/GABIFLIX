@@ -172,11 +172,18 @@ enum AudioV5Flow {
                     triedThirds |= 1 << t
                     f = Double(2 * t + 1) / 6.0
                 } else if fi < AB.extraFracs.count { f = AB.extraFracs[fi]; fi += 1 }
+                else if AB.adaptFallback && fi < AB.extraFracs.count + 12 {
+                    f = 0.05 + (Double(fi - AB.extraFracs.count) * 0.137 + 0.06).truncatingRemainder(dividingBy: 0.9); fi += 1
+                }
                 else { break }
                 if AB.byteBudget > 0 && AB.bytesPerSec > 0 && Double(extraBytes) + Double(AB.extraLenMs) / 1000.0 * AB.bytesPerSec > Double(AB.byteBudget) { o.budgetStop = true; break }
                 let m = b0 == nil ? subs[G.root[ga]].cues : gi[b0!.g].mask
                 let bk = b0 == nil ? 1.0 : b0!.k, bd = b0 == nil ? 0.0 : b0!.deltaMs
-                let st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs)
+                var st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs)
+                if st < 0 && AB.adaptFallback {
+                    st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.05)
+                    if st < 0 { st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.15) }
+                }
                 if st < 0 { continue }
                 guard let w = try grab(st, AB.extraLenMs) else { continue }
                 heard.append(w)
@@ -202,6 +209,40 @@ enum AudioV5Flow {
             }
             o.extraWins = extra
             o.extraBytes = extraBytes
+        }
+        if AB.refineMore && v.state == AudioArbiter.APPLY, let vb0 = v.best, !vb0.cur, vb0.coverage < AB.refineMoreCov {
+            let v0: AudioArbiter.Verdict = v
+            var add = 0, fj = 0
+            let m = gi[vb0.g].mask
+            let fr: [Double] = [0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72]
+            let bms = (AB.extraLenMs / AB.frameMs - 5) * AB.frameMs
+            while add < AB.refineMoreWins && fj < fr.count {
+                let fF = fr[fj]; fj += 1
+                let st = planSpread(m, vb0.k, vb0.deltaMs, durMs, fF, AB.extraLenMs, heard, AB.regionGapMs)
+                if st < 0 { continue }
+                guard let w = try grab(st, AB.extraLenMs) else { continue }
+                heard.append(w); blk.append(bms); starts.append(w.startMs); add += 1
+                for x in gi where x.hasPt {
+                    let ob = AudioArbiter.observe(x.mask, [w], AP, AB, bms)
+                    for q in ob { q.win = heard.count - 1; x.obs.append(q) }
+                }
+            }
+            if add > 0 {
+                var all2 = [[AudioArbiter.Obs]](repeating: [], count: G.nGroups)
+                for x in gi {
+                    if !x.hasPt { all2[x.g] = []; continue }
+                    AudioArbiter.regionize(x.obs, AB)
+                    all2[x.g] = x.obs
+                }
+                let v2 = AudioArbiter.decide(all2, curK, curD, durMs, AB, whole)
+                o.extraWins += add
+                if v2.state == AudioArbiter.APPLY, let b2 = v2.best, b2.g == vb0.g, hypDev(vb0, b2, durMs) <= AB.refineMoreMaxMs {
+                    v2.note = String(format: "refineMore: +%d janelas, delta %+.0f -> %+.0f; ", add, vb0.deltaMs, b2.deltaMs) + v2.note
+                    v = v2
+                } else {
+                    v0.note = String(format: "refineMore: +%d janelas não confirmam a mesma hipótese (%@): fica a anterior; ", add, AudioArbiter.STATE[v2.state]) + v0.note
+                }
+            }
         }
         o.verdict = v
         // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara: só quando o veredicto do pivô não é APPLY/ALREADY
@@ -407,7 +448,14 @@ enum AudioV5Flow {
     }
 
     /** onde pôr uma janela curta de lenMs perto da fração frac do filme (porte de V5Flow.planSpread); -1 = não há lugar */
-    static func planSpread(_ mask: [AudioCue], _ k: Double, _ delta: Double, _ durMs: Int, _ frac: Double, _ lenMs: Int, _ heard: [AudioWindow], _ gapMs: Double) -> Int {
+    /** o maior desvio (ms) entre duas hipóteses (k, delta) do mesmo grupo, aos tempos 0, 1/2 e fim do pivô */
+    static func hypDev(_ a: AudioArbiter.Cand, _ b: AudioArbiter.Cand, _ durMs: Int) -> Double {
+        var dev = 0.0
+        for t in [0.0, Double(durMs) / 2.0, Double(durMs)] { dev = max(dev, abs((a.k * t + a.deltaMs) - (b.k * t + b.deltaMs))) }
+        return dev
+    }
+
+    static func planSpread(_ mask: [AudioCue], _ k: Double, _ delta: Double, _ durMs: Int, _ frac: Double, _ lenMs: Int, _ heard: [AudioWindow], _ gapMs: Double, _ band: Double = 0.05) -> Int {
         let bin = 1000
         let nb = durMs / bin + 1
         var sp = [Double](repeating: 0, count: nb + 1)
@@ -427,8 +475,8 @@ enum AudioV5Flow {
         var preOn = [Double](repeating: 0, count: nb + 2)
         for i in 0...nb { pre[i + 1] = pre[i] + sp[i]; preOn[i + 1] = preOn[i] + on[i] }
         let wb = max(1, lenMs / bin)
-        let lo = max(durMs / 25, Int(frac * Double(durMs) - 0.05 * Double(durMs)))
-        let hi = min(durMs - durMs / 25 - lenMs, Int(frac * Double(durMs) + 0.05 * Double(durMs)))
+        let lo = max(durMs / 25, Int(frac * Double(durMs) - band * Double(durMs)))
+        let hi = min(durMs - durMs / 25 - lenMs, Int(frac * Double(durMs) + band * Double(durMs)))
         var best = -1.0
         var pick = -1
         var s0 = lo / bin * bin

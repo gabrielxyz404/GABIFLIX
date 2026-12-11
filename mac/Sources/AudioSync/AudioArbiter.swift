@@ -34,6 +34,12 @@ enum AudioArbiter {
         var memberVoteMinAgree = 2
         /** tolerância SÓ da verificação final (depois do refino); -1 = igual a noCorrTolMs (conjunto "safe": 150) */
         var postTolMs = -1.0
+        /** adaptFallback / refineMore (desligados): ver Arbiter.Params; applySafePlusSet liga os dois */
+        var adaptFallback = false
+        var adaptGapMs = 90_000.0
+        var refineMore = false
+        var refineMoreCov = 0.60, refineMoreMaxMs = 1000.0
+        var refineMoreWins = 3
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme ou se o consenso diz que a legenda é inteira; senão NEED_MORE e pede o terço em falta */
         var thirdsRule = true
         var thirdsCoverage = 0.60
@@ -59,6 +65,12 @@ enum AudioArbiter {
             maxContra = 1
             postTolMs = 150
             memberVote = true
+        }
+        /** o conjunto "safe" + adaptFallback + refineMore (Arbiter.Params.applySafePlusSet) */
+        mutating func applySafePlusSet() {
+            applySafeSet()
+            adaptFallback = true
+            refineMore = true
         }
         var kFamily = 0.0015, distinctSepMs = 2000.0
         var bgExcl = 50

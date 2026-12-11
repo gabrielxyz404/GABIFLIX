@@ -6,7 +6,7 @@ import java.util.*;
  * Legendas v5 / F4: vetores de paridade do V5Flow (Java -> Swift). Os cenarios da bancada (V3Parity.scenarios + scenarios4), 3 sementes, com as legendas ativa/outras (PT) e duas
  * de referencia (como V5Bench), pelo fluxo completo: consenso, janelas perto, arbitragem, janelas curtas extra e refino. O audio das janelas vem de java.util.Random
  * (o mesmo que o Swift reproduz) na ordem em que o motor PEDE as janelas: a linha confere tambem o PLANO de janelas, nao so o resultado.
- * Uso: V5Parity [sementes=3] [safe] > expected-v5.txt (ou expected-v5-safe.txt com safe)
+ * Uso: V5Parity [sementes=3] [safe] > expected-v5.txt (expected-v5-safe.txt com safe; expected-v5-safeplus.txt com plus)
  */
 public class V5Parity {
     static Cue[] ref(Cue[] truth, double k, double off, double drop, double jit, Random r) {
@@ -19,7 +19,7 @@ public class V5Parity {
         return o.toArray(new Cue[0]);
     }
 
-    static Arbiter.Params abParams(boolean safe) { Arbiter.Params p = new Arbiter.Params(); if (safe) p.applySafeSet(); return p; }
+    static Arbiter.Params abParams(boolean safe, boolean plus) { Arbiter.Params p = new Arbiter.Params(); if (plus) p.applySafePlusSet(); else if (safe) p.applySafeSet(); return p; }
 
     static String f(String fmt, Object... a) { return String.format(Locale.ROOT, fmt, a); }
 
@@ -27,7 +27,7 @@ public class V5Parity {
 
     public static void main(String[] a) throws Exception {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 3;
-        final boolean safe = a.length > 1 && a[1].equals("safe");   // o conjunto safe (Arbiter.Params.applySafeSet): vetores proprios
+        final boolean safe = a.length > 1 && (a[1].equals("safe") || a[1].equals("plus")), plus = a.length > 1 && a[1].equals("plus");   // o conjunto safe (Arbiter.Params.applySafeSet): vetores proprios
         LinkedHashMap<String, V3Bench.Scenario> m = new LinkedHashMap<>(V3Parity.scenarios4());
         for (Map.Entry<String, V3Bench.Scenario> e : V3Parity.scenarios().entrySet()) m.putIfAbsent(e.getKey(), e.getValue());
         String[] keys = {"01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"};
@@ -54,7 +54,7 @@ public class V5Parity {
                     if (w != null) heard.add(w);
                     plan.append(plan.length() == 0 ? "" : ",").append(st).append(':').append(ln);
                     return w;
-                }, new AudioAligner.Params(), abParams(safe), new Consensus.Params(), c.pos);
+                }, new AudioAligner.Params(), abParams(safe, plus), new Consensus.Params(), c.pos);
                 Arbiter.Verdict v = o.verdict;
                 String kind = o.dec.kind == Decision.FIX ? "fix" : o.dec.kind == Decision.OK ? "ok" : "recusa";
                 out.append(f("v5 %s seed=%d nogrupo=%d estado=%s ch=%d jan=%d reg=%d extra=%d bud=%d tipo=%s scale=%.6f off=%.0f tgt=%d pcs=%d ngr=%d", key, seed, o.noGroup ? 1 : 0,

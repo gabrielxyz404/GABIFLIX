@@ -684,11 +684,11 @@ func runV3(_ expectedPath: String) {
 }
 
 /** paridade do V5Flow com o Java (tools/legendas-v5/V5Parity.java): cenarios da bancada x 3 sementes, fluxo completo (consenso + arbitragem + janelas extra + refino) */
-func runV5(_ expectedPath: String, safe: Bool = false) {
+func runV5(_ expectedPath: String, safe: Bool = false, plus: Bool = false) {
     let t0 = DispatchTime.now()
-    let lines = v5Lines(3, safe: safe)
+    let lines = v5Lines(3, safe: safe, plus: plus)
     let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
-    print("v5\(safe ? "-safe" : ""): \(lines.count) linhas geradas em \(ms(t0)) ms")
+    print("v5\(plus ? "-safeplus" : safe ? "-safe" : ""): \(lines.count) linhas geradas em \(ms(t0)) ms")
     check(exp.count == lines.count, "v5: \(lines.count) linhas (esperado \(exp.count))")
     var bad = 0
     for (i, l) in lines.enumerated() {
@@ -755,6 +755,11 @@ func runMemberVote(_ expectedPath: String) {
 }
 
 let a = CommandLine.arguments
+if a.count >= 3 && a[1] == "v5safeplus" {
+    runV5(a[2], safe: true, plus: true)
+    print(failures == 0 ? "TUDO CERTO (v5 safe+)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+}
 if a.count >= 3 && a[1] == "v5safe" {
     runV5(a[2], safe: true)
     print(failures == 0 ? "TUDO CERTO (v5 safe)" : "FALHAS: \(failures)")

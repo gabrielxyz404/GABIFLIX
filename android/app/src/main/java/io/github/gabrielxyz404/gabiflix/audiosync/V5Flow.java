@@ -174,11 +174,16 @@ public final class V5Flow {
                     triedThirds |= 1 << t;
                     f = (2 * t + 1) / 6.0;
                 } else if (fi < AB.extraFracs.length) f = AB.extraFracs[fi++];
+                else if (AB.adaptFallback && fi < AB.extraFracs.length + 12) f = 0.05 + ((fi++ - AB.extraFracs.length) * 0.137 + 0.06) % 0.9;
                 else break;
                 if (AB.byteBudget > 0 && AB.bytesPerSec > 0 && extraBytes + AB.extraLenMs / 1000.0 * AB.bytesPerSec > AB.byteBudget) { o.budgetStop = true; break; }
                 Cue[] m = b0 == null ? subs[G.root[ga]].cues : gi[b0.g].mask;
                 double bk = b0 == null ? 1.0 : b0.k, bd = b0 == null ? 0.0 : b0.deltaMs;
                 long st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs);
+                if (st < 0 && AB.adaptFallback) {
+                    st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.05);
+                    if (st < 0) st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.15);
+                }
                 if (st < 0) continue;
                 Window w = grab.get(st, AB.extraLenMs);
                 if (w == null) continue;
@@ -206,6 +211,41 @@ public final class V5Flow {
             }
             o.extraWins = extra;
             o.extraBytes = extraBytes;
+        }
+        if (AB.refineMore && v.state == Arbiter.APPLY && v.best != null && !v.best.cur && v.best.coverage < AB.refineMoreCov) {
+            Arbiter.Verdict v0 = v;
+            int add = 0, fj = 0;
+            Cue[] m = gi[v0.best.g].mask;
+            double[] fr = {0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72};
+            int bms = (int) (AB.extraLenMs / AB.frameMs - 5) * AB.frameMs;
+            while (add < AB.refineMoreWins && fj < fr.length) {
+                long st = planSpread(m, v0.best.k, v0.best.deltaMs, durMs, fr[fj++], AB.extraLenMs, heard, AB.regionGapMs);
+                if (st < 0) continue;
+                Window w = grab.get(st, AB.extraLenMs);
+                if (w == null) continue;
+                heard.add(w); blk.add(bms); starts.add(w.startMs); add++;
+                for (GroupInfo x : gi) {
+                    if (!x.hasPt) continue;
+                    Arbiter.Obs[] ob = Arbiter.observe(x.mask, new Window[]{w}, AP, AB, bms);
+                    for (Arbiter.Obs q : ob) { q.win = heard.size() - 1; x.obs.add(q); }
+                }
+            }
+            if (add > 0) {
+                Arbiter.Obs[][] all2 = new Arbiter.Obs[G.nGroups][];
+                for (GroupInfo x : gi) {
+                    if (!x.hasPt) { all2[x.g] = new Arbiter.Obs[0]; continue; }
+                    Arbiter.regionize(x.obs, AB);
+                    all2[x.g] = x.obs.toArray(new Arbiter.Obs[0]);
+                }
+                Arbiter.Verdict v2 = Arbiter.decide(all2, curK, curD, durMs, AB, whole);
+                o.extraWins += add;
+                if (v2.state == Arbiter.APPLY && v2.best != null && v2.best.g == v0.best.g && hypDev(v0.best, v2.best, durMs) <= AB.refineMoreMaxMs) {
+                    v2.note = String.format(Locale.ROOT, "refineMore: +%d janelas, delta %+.0f -> %+.0f; ", add, v0.best.deltaMs, v2.best.deltaMs) + v2.note;
+                    v = v2;
+                } else {
+                    v0.note = String.format(Locale.ROOT, "refineMore: +%d janelas não confirmam a mesma hipótese (%s): fica a anterior; ", add, Arbiter.STATE[v2.state]) + v0.note;
+                }
+            }
         }
         o.verdict = v;
         // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara (um corte do pivô não é um corte dos outros): só se avaliam quando o veredicto do pivô não é APPLY/ALREADY
@@ -442,6 +482,13 @@ public final class V5Flow {
         return o;
     }
 
+    /** o maior desvio (ms) entre duas hipóteses (k, delta) do mesmo grupo, aos tempos 0, 1/2 e fim do pivô */
+    static double hypDev(Arbiter.Cand a, Arbiter.Cand b, long durMs) {
+        double dev = 0;
+        for (double t : new double[]{0, durMs / 2.0, (double) durMs}) dev = Math.max(dev, Math.abs((a.k * t + a.deltaMs) - (b.k * t + b.deltaMs)));
+        return dev;
+    }
+
     static double devFromIdentity(Cue[] ac, Consensus.Xform X) {
         double dev = 0;
         for (int q = 0; q < 16 && ac.length > 0; q++) {
@@ -461,6 +508,11 @@ public final class V5Flow {
      * de todas as ouvidas (uma região só conta uma vez). -1 = não há lugar.
      */
     public static long planSpread(Cue[] mask, double k, double delta, long durMs, double frac, long lenMs, java.util.List<Window> heard, double gapMs) {
+        return planSpread(mask, k, delta, durMs, frac, lenMs, heard, gapMs, 0.05);
+    }
+
+    /** como planSpread, com a largura da faixa em torno de frac (por omissão 0,05 da duração) */
+    public static long planSpread(Cue[] mask, double k, double delta, long durMs, double frac, long lenMs, java.util.List<Window> heard, double gapMs, double band) {
         final int bin = 1000;
         int nb = (int) (durMs / bin) + 1;
         double[] sp = new double[nb + 1];
@@ -477,7 +529,7 @@ public final class V5Flow {
         double[] pre = new double[nb + 2], preOn = new double[nb + 2];
         for (int i = 0; i <= nb; i++) { pre[i + 1] = pre[i] + sp[i]; preOn[i + 1] = preOn[i] + on[i]; }
         int wb = (int) Math.max(1, lenMs / bin);
-        long lo = Math.max(durMs / 25, (long) (frac * durMs - 0.05 * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + 0.05 * durMs));
+        long lo = Math.max(durMs / 25, (long) (frac * durMs - band * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + band * durMs));
         double best = -1;
         long pick = -1;
         for (long s0 = lo / bin * bin; s0 <= hi; s0 += bin) {
