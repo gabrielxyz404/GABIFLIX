@@ -101,6 +101,8 @@ final class AudioSyncCore {
         /** v5 (F3): o resultado do fluxo consenso + arbitragem (null = não correu) e a linha de números dele; v5Fallback = não havia grupo: quem chama usa o caminho v4 */
         V5Flow.Out v5;
         String v5Line = "";
+        /** só números: fases do motor (espera das janelas, consenso, árbitro por ronda, CPU do fio do motor, VAD) para medir o limite de 300 ms no aparelho real */
+        String v5Phases = "";
         boolean v5Fallback;
         /** v5: estado do árbitro depois do último pedido (NEED_MORE = o v4 pode ser consultado, com a regra de V5Flow.v4Agrees) */
         int v5State = -1;
@@ -1064,7 +1066,7 @@ final class AudioSyncCore {
                     if (w != null) { o.st.windows++; done[0]++; }
                     return w;
                 };
-                long cw0 = System.nanoTime();
+                long cw0 = System.nanoTime(), cpuFio0 = Debug.threadCpuTimeNanos();
                 V5Flow.Out out = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, durMs, posMs, WIN_MS, grab, AP, AB, CP, posMs);
                 o.st.captureWallMs = (System.nanoTime() - cw0) / 1_000_000;
                 o.st.solveCpuMs = (out.consensusNs + out.arbiterNs) / 1_000_000;
@@ -1073,7 +1075,8 @@ final class AudioSyncCore {
                 o.v5Kept = kept;
                 o.v5Line = V5Flow.summary(out);
                 o.v5State = out.verdict == null ? -1 : out.verdict.state;
-                log("v5: " + o.v5Line + " consenso_ms=" + out.consensusNs / 1_000_000 + " arbitro_ms=" + out.arbiterNs / 1_000_000);
+                o.v5Phases = out.phases() + " cpu_fio_motor_ms=" + (Debug.threadCpuTimeNanos() - cpuFio0) / 1_000_000 + " vad_wall_ms=" + o.st.vadMs + " vad_cpu_ms=" + o.st.vadCpuMs;
+                log("v5: " + o.v5Line + " consenso_ms=" + out.consensusNs / 1_000_000 + " arbitro_ms=" + out.arbiterNs / 1_000_000 + " | " + o.v5Phases);
                 if (hardCancelled()) { o.kind = Outcome.CANCELLED; o.note = "cancelado"; return o; }
                 o.windows = cachedWindows();
                 if (out.noGroup) { o.v5Fallback = true; o.kind = Outcome.REFUSED; o.note = out.note + " | " + o.v5Line; return o; }
@@ -1165,6 +1168,7 @@ final class AudioSyncCore {
             b.append("motivo=").append(r.reason == null ? "" : r.reason.trim()).append(" | ").append(r.driftNote).append('\n');
         }
         if (!o.v5Line.isEmpty()) b.append(o.v5Line).append('\n');
+        if (!o.v5Phases.isEmpty()) b.append(o.v5Phases).append('\n');
         b.append("resultado=").append(o.kind == Outcome.FIX ? "corrigir" : o.kind == Outcome.OK ? "ja_certa" : o.kind == Outcome.REFUSED ? "sem_confianca" : o.kind == Outcome.ERROR ? "erro" : o.kind == Outcome.CANCELLED ? "cancelado" : "pulado")
                 .append(" nota=").append(o.note).append('\n');
         b.append(String.format(Locale.ROOT, "tempos captura_ms=%d vad_ms=%d total_ms=%d leitura_mb=%d%n", o.st.captureWallMs, o.st.vadMs, o.st.totalWallMs, o.st.realBytes >> 20));

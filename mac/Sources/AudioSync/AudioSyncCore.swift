@@ -911,6 +911,8 @@ final class AudioSyncCore {
         }
         b += "resultado=\(o.kind) nota=\(o.note)\n"
         b += "estat: " + o.st.summary() + "\n"
+        // fases do motor (só medidas): captura = rede + descodificação (parede, somada por janela), VAD (parede e CPU) e o CPU do fio do motor; o consenso e o árbitro por ronda entram quando o motor v5 estiver ligado (o.v5Phases)
+        b += String(format: "fases_ms captura_rede_e_descodificacao=%d vad_wall=%d vad_cpu=%d motor_cpu=%d total_wall=%d\n", o.st.captureWallMs, o.st.vadMs, o.st.vadCpuMs, o.st.solveCpuMs, o.st.totalWallMs)
         return b + extra
     }
 
