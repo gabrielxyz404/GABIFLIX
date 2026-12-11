@@ -767,6 +767,7 @@ public final class Bancada {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
         String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
         m.put("sfr", SFR);
+        m.put("sfr+determnl", cat(SFR, new String[]{"determnl"}));
         m.put("sfr+mscore+determnl", cat(SFR, new String[]{"mscore", "determnl"}));   // o candidato (decidido na 10.a corrida dev); a base v5.1 e o v4 vao nos campos motor_v5 e motor
         return m;
     }
