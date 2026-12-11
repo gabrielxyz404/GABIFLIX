@@ -340,3 +340,22 @@ else:
     if "voto" in nomes:
         mud = [(f["id"], f["variantes_v5"]["voto"]) for f in var_films if f["variantes_v5"].get("voto") and "[voto]" in (f["variantes_v5"]["voto"].get("membros") or "")]
         print("  voto entre membros: filmes em que o voto entrou: %d -> certos %d, errados %d: %s" % (len(mud), sum(1 for _, m in mud if m.get("certaN1") == 1), sum(1 for _, m in mud if m.get("certaN1") == 0), ",".join("%s:%s" % (i[:18], m.get("certaN1")) for i, m in mud)))
+
+    # CUSTO por variante (orcamento do Fire TV): MB de audio lidos (estimativa por janelas), janelas, e tempo de CPU do motor (consenso + arbitro, SEM descodificar audio; tempo de CI x86, nao do Fire TV)
+    def _q(v, p):
+        v = sorted(x for x in v if x is not None)
+        if not v:
+            return None
+        return v[min(len(v) - 1, int(round(p * (len(v) - 1))))]
+    print()
+    print("  CUSTO (dev, todos os filmes com variantes): MB lidos mediana/p90/max | janelas mediana/p90/max | CPU motor (consenso+arbitro) ms mediana/p90/max")
+    def _linha(nome, ms):
+        mb = [m.get("bytes_est") / 1e6 for m in ms if m.get("bytes_est") is not None]
+        jn = [m.get("janelas") for m in ms if m.get("janelas") is not None]
+        cp = [m.get("cpu_ms") for m in ms if m.get("cpu_ms") is not None]
+        if not mb:
+            return
+        print("    %-22s MB %6.1f/%6.1f/%6.1f | jan %4s/%4s/%4s | cpu %6s/%6s/%6s" % (nome, _q(mb, .5), _q(mb, .9), max(mb), _q(jn, .5), _q(jn, .9), max(jn) if jn else None, _q(cp, .5), _q(cp, .9), max(cp) if cp else None))
+    _linha("base v5.1", [f["motor_v5"] for f in var_films])
+    for nome in nomes:
+        _linha(nome, [f["variantes_v5"][nome] for f in var_films if f["variantes_v5"].get(nome) and "erro" not in f["variantes_v5"][nome]])

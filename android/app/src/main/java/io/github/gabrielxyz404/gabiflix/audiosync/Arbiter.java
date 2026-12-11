@@ -60,6 +60,8 @@ public final class Arbiter {
         public double memberMinZ = 15, memberMinCov = 0.6, memberAgreeMs = 500;
         /** EXPERIMENTAL (bancada, desligado): voto entre membros. Um membro com cobertura entre memberVoteMinCov e memberMinCov também serve se Z >= memberVoteMinZ e concorda (memberAgreeMs) com pelo menos memberVoteMinAgree outros membros aceites que sejam MAIORIA ESTRITA dos aceites (um membro forte isolado nunca é vencido por uma minoria fraca, nem é aceite sozinho contra a maioria) */
         public boolean memberVote = false;
+        /** EXPERIMENTAL (bancada, desligado): escolha de membro. No APPLY, se a legenda ativa só liga ao pivô por um troço parcial ou partido, mostra outro membro PT do grupo com ligação inteira de troço único e qualidade >= */
+        public boolean pickWhole = false;
         public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;
         public int memberVoteMinAgree = 2;
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
@@ -76,6 +78,9 @@ public final class Arbiter {
         public double famMargin = 4.0, famCoverage = 0.55;
         /** EXPERIMENTAL (bancada, desligado): quando Z e margem chegam e NÃO há contradições mas só falta cobertura/apoio/prova da família 1,001, em vez de recusar pede mais janelas (NEED_MORE) enquanto houver regiões livres */
         public boolean coverRetry = false;
+        /** EXPERIMENTAL (bancada, desligado): contradição precoce. Se a única coisa que impede é UMA região que contradiz (contradições <= earlyContraMax) e há poucas regiões (< earlyContraRegions), pede mais janelas (NEED_MORE) em vez de dar SEGMENT_MISMATCH logo */
+        public boolean earlyContra = false;
+        public int earlyContraMax = 1, earlyContraRegions = 6;
         /** EXPERIMENTAL (bancada, desligado): refino fino extra mesmo quando a hipótese está a menos de noCorrTolMs da atual (e no ALREADY): 1 = pico dos inícios sobre TODAS as janelas, 2 = pico dos inícios sobre as janelas longas (o refino de hoje), 3 = mediana dos resíduos por fala sobre todas as janelas; só mexe com |desvio| >= fineMinMs */
         public int fineMode = 0;
         /** EXPERIMENTAL (bancada, desligado = -1: igual a noCorrTolMs): tolerância SÓ da verificação final (depois do refino) a partir da qual uma correção pequena já não se aplica; a hipótese e o ALREADY_ALIGNED continuam com noCorrTolMs */
@@ -488,6 +493,9 @@ public final class Arbiter {
         // EXPERIMENTAL: só a cobertura bloqueia (Z e margem chegam, sem contradições): mais janelas em vez de recusar
         if (P.coverRetry && !failZ && !failMargin && failCover && b.contra <= P.maxContra && regions < P.maxRegions) {
             V.state = NEED_MORE; V.note = "só falta cobertura (Z e margem chegam): mais janelas:" + why; return V;
+        }
+        if (P.earlyContra && V.contradicts > 0 && b.contra <= P.earlyContraMax && regions < P.earlyContraRegions && regions < P.maxRegions) {
+            V.state = NEED_MORE; V.note = "contradição precoce (poucas regiões): mais janelas:" + why; return V;
         }
         // cortes: o melhor modelo único não explica as regiões mas patamares de deslocamento sim
         if (V.contradicts > 0 && b.support >= 2 && b.total >= P.needMoreZ) { V.state = SEGMENT_MISMATCH; V.note = "montagem diferente (uma região contradiz):" + why; return V; }
