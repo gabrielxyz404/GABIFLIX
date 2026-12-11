@@ -70,6 +70,11 @@ public final class Arbiter {
         public int maxContra = 0;
         /** família 1,001 (24 x 23,976, 30 x 29,97: |k - k'| <= kFamily): se a melhor hipótese tem uma colega da família a menos de famMargin no total, só se aplica com cobertura >= famCoverage (a deriva só se vê com braço longo) */
         public double famMargin = 4.0, famCoverage = 0.55;
+        /** EXPERIMENTAL (bancada, desligado): quando Z e margem chegam e NÃO há contradições mas só falta cobertura/apoio/prova da família 1,001, em vez de recusar pede mais janelas (NEED_MORE) enquanto houver regiões livres */
+        public boolean coverRetry = false;
+        /** EXPERIMENTAL (bancada, desligado): refino fino extra mesmo quando a hipótese está a menos de noCorrTolMs da atual (e no ALREADY): 1 = pico dos inícios sobre TODAS as janelas, 2 = pico dos inícios sobre as janelas longas (o refino de hoje), 3 = mediana dos resíduos por fala sobre todas as janelas; só mexe com |desvio| >= fineMinMs */
+        public int fineMode = 0;
+        public double fineMinMs = 60;
         /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
         public int extraWins = 6;
         public long extraLenMs = 20_000;
@@ -417,12 +422,13 @@ public final class Arbiter {
         int needReg = big ? P.bigRegions : P.minRegions;
         double needCov = big ? P.bigCoverage : P.minCoverage;
         String why = "";
-        boolean ok = true;
-        if (b.total < P.zApply) { ok = false; why += String.format(Locale.ROOT, " Z %.1f < %.1f;", b.total, P.zApply); }
-        if (margin < P.margin) { ok = false; why += String.format(Locale.ROOT, " margem %.1f < %.1f;", margin, P.margin); }
-        if (b.support < needReg) { ok = false; why += " apoio " + b.support + " < " + needReg + " regiões;"; }
-        if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
-        if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%;", b.coverage * 100, needCov * 100); }
+        boolean ok = true, failZ = false, failMargin = false, failCover = false;
+        if (b.total < P.zApply) { ok = false; failZ = true; why += String.format(Locale.ROOT, " Z %.1f < %.1f;", b.total, P.zApply); }
+        if (margin < P.margin) { ok = false; failMargin = true; why += String.format(Locale.ROOT, " margem %.1f < %.1f;", margin, P.margin); }
+        if (b.support < needReg) { ok = false; failCover = true; why += " apoio " + b.support + " < " + needReg + " regiões" + (big ? " (grande)" : "") + ";"; }
+        if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; failCover = true; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
+        if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; failCover = true; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%%s;", b.coverage * 100, needCov * 100, big ? " (grande)" : ""); }
+        if (!ok && b.contra > 0) why += " [contradições=" + b.contra + "]";
         if (ok && b.contra > P.maxContra) {
             ok = false;
             why += " " + b.contra + " região(ões) com pico forte noutro atraso;";
@@ -457,6 +463,10 @@ public final class Arbiter {
             V.noCorr = b.cur;
             V.note = b.cur ? "a legenda já está certa" : (big ? "correção grande com evidência distribuída" : "correção");
             return V;
+        }
+        // EXPERIMENTAL: só a cobertura bloqueia (Z e margem chegam, sem contradições): mais janelas em vez de recusar
+        if (P.coverRetry && !failZ && !failMargin && failCover && b.contra <= P.maxContra && regions < P.maxRegions) {
+            V.state = NEED_MORE; V.note = "só falta cobertura (Z e margem chegam): mais janelas:" + why; return V;
         }
         // cortes: o melhor modelo único não explica as regiões mas patamares de deslocamento sim
         if (V.contradicts > 0 && b.support >= 2 && b.total >= P.needMoreZ) { V.state = SEGMENT_MISMATCH; V.note = "montagem diferente (uma região contradiz):" + why; return V; }
