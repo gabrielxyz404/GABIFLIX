@@ -2,11 +2,13 @@ package io.github.gabrielxyz404.gabiflix;
 
 import static org.junit.Assert.*;
 
-import com.sun.net.httpserver.HttpServer;
-
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
@@ -18,27 +20,50 @@ import org.junit.Test;
 public class AiSubsTest {
     static final String KEY = "SEGREDOCHAVE0123456789";
 
-    private HttpServer srv;
+    private ServerSocket ss;
     private final AtomicInteger hits = new AtomicInteger();
 
-    @After public void down() { if (srv != null) srv.stop(0); }
-
-    interface H { void on(int n, com.sun.net.httpserver.HttpExchange ex) throws Exception; }
+    /** n = número do pedido (1, 2, ...); path = caminho pedido */
+    interface H { void on(int n, String path, OutputStream out) throws Exception; }
 
     private String serve(H h) throws Exception {
-        srv = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
-        srv.setExecutor(java.util.concurrent.Executors.newCachedThreadPool(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }));
-        srv.createContext("/", ex -> { try { h.on(hits.incrementAndGet(), ex); } catch (Exception e) { ex.close(); } });
-        srv.start();
-        return "http://127.0.0.1:" + srv.getAddress().getPort() + "/" + KEY + "/sub.srt";
+        ss = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
+        Thread t = new Thread(() -> {
+            while (!ss.isClosed()) {
+                try {
+                    final Socket s = ss.accept();
+                    final int n = hits.incrementAndGet();
+                    Thread w = new Thread(() -> {
+                        try {
+                            BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.ISO_8859_1));
+                            String first = r.readLine(), ln;
+                            while ((ln = r.readLine()) != null && !ln.isEmpty()) { /* cabeçalhos */ }
+                            String path = first == null ? "" : first.split(" ")[1];
+                            h.on(n, path, s.getOutputStream());
+                        } catch (Exception ignored) {
+                        } finally { try { s.close(); } catch (IOException ignored) {} }
+                    });
+                    w.setDaemon(true);
+                    w.start();
+                } catch (IOException e) { return; }
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+        return "http://127.0.0.1:" + ss.getLocalPort() + "/" + KEY + "/sub.srt";
     }
 
-    static void send(com.sun.net.httpserver.HttpExchange ex, int code, String body) throws Exception {
+    @After public void down() throws IOException { if (ss != null) ss.close(); }
+
+    static void send(OutputStream o, int code, String body, String... headers) throws IOException {
         byte[] b = body.getBytes(StandardCharsets.UTF_8);
-        ex.sendResponseHeaders(code, b.length == 0 ? -1 : b.length);
-        if (b.length > 0) try (OutputStream o = ex.getResponseBody()) { o.write(b); }
-        ex.close();
+        StringBuilder h = new StringBuilder("HTTP/1.1 " + code + " X\r\nContent-Length: " + b.length + "\r\nConnection: close\r\n");
+        for (String x : headers) h.append(x).append("\r\n");
+        o.write(h.append("\r\n").toString().getBytes(StandardCharsets.ISO_8859_1));
+        o.write(b);
+        o.flush();
     }
+
 
     static String srt(int cues) {
         StringBuilder b = new StringBuilder();
@@ -62,10 +87,10 @@ public class AiSubsTest {
     }
 
     @Test public void waitsThroughProvisional202ThenPlaceholderThenTheRealSrt() throws Exception {
-        String u = serve((n, ex) -> {
-            if (n == 1) { ex.getResponseHeaders().add("Retry-After", "1"); send(ex, 202, ""); }
-            else if (n == 2) send(ex, 200, PLACEHOLDER);
-            else send(ex, 200, srt(200));
+        String u = serve((n, path, o) -> {
+            if (n == 1) send(o, 202, "", "Retry-After: 1");
+            else if (n == 2) send(o, 200, PLACEHOLDER);
+            else send(o, 200, srt(200));
         });
         long t0 = System.currentTimeMillis();
         HttpFetch.Patient p = AiSubs.fetch(u, 30_000);
@@ -77,9 +102,9 @@ public class AiSubsTest {
     }
 
     @Test public void slowFirstResponseBeyondTheReadTimeoutIsRetriedUntilTheSrtComes() throws Exception {
-        String u = serve((n, ex) -> {
-            if (n == 1) { Thread.sleep(2500); send(ex, 200, srt(100)); }   // o cliente já desistiu desta ligação
-            else send(ex, 200, srt(100));
+        String u = serve((n, path, o) -> {
+            if (n == 1) { Thread.sleep(2500); send(o, 200, srt(100)); }   // o cliente já desistiu desta ligação
+            else send(o, 200, srt(100));
         });
         HttpFetch.Patient p = HttpFetch.getPatient(u, 1000, 800, 20_000, AiSubs.READY);
         assertNotNull(p.why, p.body);
@@ -87,10 +112,9 @@ public class AiSubsTest {
     }
 
     @Test public void followsRedirectsIncludingRelativeOnes() throws Exception {
-        String u = serve((n, ex) -> {
-            String path = ex.getRequestURI().getPath();
-            if (path.endsWith("/sub.srt")) { ex.getResponseHeaders().add("Location", "/cdn/final.srt"); send(ex, 302, ""); }
-            else send(ex, 200, srt(60));
+        String u = serve((n, path, o) -> {
+            if (path.endsWith("/sub.srt")) send(o, 302, "", "Location: /cdn/final.srt");
+            else send(o, 200, srt(60));
         });
         HttpFetch.Patient p = AiSubs.fetch(u, 10_000);
         assertNotNull(p.why, p.body);
@@ -98,10 +122,10 @@ public class AiSubsTest {
     }
 
     @Test public void serverErrorsAreRetriedButNotFoundGivesUpAtOnce() throws Exception {
-        String u = serve((n, ex) -> { if (n < 3) send(ex, 503, "ocupado"); else send(ex, 200, srt(80)); });
+        String u = serve((n, path, o) -> { if (n < 3) send(o, 503, "ocupado"); else send(o, 200, srt(80)); });
         assertNotNull(AiSubs.fetch(u, 30_000).body);
-        srv.stop(0); hits.set(0);
-        String u2 = serve((n, ex) -> send(ex, 404, "nada"));
+        ss.close(); hits.set(0);
+        String u2 = serve((n, path, o) -> send(o, 404, "nada"));
         long t0 = System.currentTimeMillis();
         HttpFetch.Patient p = AiSubs.fetch(u2, 30_000);
         assertNull(p.body);
@@ -111,7 +135,7 @@ public class AiSubsTest {
     }
 
     @Test public void giveUpAtTheDeadlineAndNeverReturnsThePlaceholder() throws Exception {
-        String u = serve((n, ex) -> send(ex, 200, PLACEHOLDER));
+        String u = serve((n, path, o) -> send(o, 200, PLACEHOLDER));
         long t0 = System.currentTimeMillis();
         HttpFetch.Patient p = AiSubs.fetch(u, 6_000);
         assertNull("o aviso nunca vira legenda", p.body);
@@ -121,9 +145,9 @@ public class AiSubsTest {
     }
 
     @Test public void plainGetAlsoFollowsHttpRedirects() throws Exception {
-        String u = serve((n, ex) -> {
-            if (ex.getRequestURI().getPath().endsWith("/sub.srt")) { ex.getResponseHeaders().add("Location", "/ok.srt"); send(ex, 301, ""); }
-            else send(ex, 200, "ola");
+        String u = serve((n, path, o) -> {
+            if (path.endsWith("/sub.srt")) send(o, 301, "", "Location: /ok.srt");
+            else send(o, 200, "ola");
         });
         assertArrayEquals("ola".getBytes(), HttpFetch.get(u, 2000, 2000, 5000));
     }
