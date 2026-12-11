@@ -371,10 +371,10 @@ public final class V5Flow {
             }
             if (alt >= 0) { d.note += " | pickw: a ativa só liga ao pivô por troço parcial/partido"; pick = alt; }
         }
-        if (pick >= 0 && AB.pickEvid && pick == act && !heard.isEmpty()) {
+        if (pick >= 0 && AB.pickEvid && (AB.pickEvAny || pick == act) && !heard.isEmpty()) {
             Member best = null; double actEv = -1;
             StringBuilder lg = new StringBuilder();
-            if (act == G.root[b.g]) actEv = b.total;
+            if (pick == G.root[b.g]) actEv = b.total;
             ArrayList<Member> cand = new ArrayList<>();
             for (int i : G.membersOf(b.g)) {
                 if (!subs[i].pt || i == G.root[b.g]) continue;
@@ -388,7 +388,7 @@ public final class V5Flow {
                 m.i = i;
                 m.v = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB, new boolean[]{whole[b.g]});
                 boolean acc = (m.v.state == Arbiter.APPLY || m.v.state == Arbiter.ALREADY_ALIGNED) && m.v.best != null;
-                if (i == act) actEv = acc ? m.v.best.total : 0;
+                if (i == pick) actEv = acc ? m.v.best.total : 0;
                 else if (acc) cand.add(m);
                 lg.append(String.format(Locale.ROOT, "%s[%s Z=%.1f cob=%.2f] ", subs[i].id, Arbiter.STATE[m.v.state], m.v.best == null ? 0 : m.v.best.total, m.v.best == null ? 0 : m.v.best.coverage));
             }
@@ -399,7 +399,7 @@ public final class V5Flow {
                 if (mainDev(subs, G, m.i, c, b) > AB.memberAgreeMs) continue;
                 if (best == null || c.total > best.v.best.total) best = m;
             }
-            o.members = (o.members == null ? "" : o.members) + "pickev: " + lg + "ativa Z=" + String.format(Locale.ROOT, "%.1f", actEv) + (best == null ? " -> mantém" : " -> troca para " + subs[best.i].id);
+            o.members = (o.members == null ? "" : o.members) + "pickev: " + lg + "escolhida Z=" + String.format(Locale.ROOT, "%.1f", actEv) + (best == null ? " -> mantém" : " -> troca para " + subs[best.i].id);
             if (best != null) {
                 d.note += String.format(Locale.ROOT, " | pickev: membro %s tem prova própria (%s) e a ativa não (Z=%.1f)", subs[best.i].id, best.v.describe(), actEv);
                 return finish(o, subs, act, best.i, Consensus.Xform.affine(1.0, 0.0), subs[best.i].cues, best.v.best, best.v.state == Arbiter.ALREADY_ALIGNED, hw, AP, AB, nowMs);
