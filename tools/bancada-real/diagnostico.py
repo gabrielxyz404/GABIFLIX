@@ -194,3 +194,113 @@ for etiqueta, chave in (("v4", "motor"), ("v5", "motor_v5")):
     if chave == "motor_v5":
         for fid, c, m in det:
             print("      %-34s %-18s estado=%s margem=%s melhor=%s | %s" % (fid[:34], c, m.get("v5_estado"), f0(m.get("v5_margem")), (m.get("v5_melhor") or "")[:70], (m.get("nota") or "")[:90]))
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# (k) VARIANTES DO ARBITRO sobre as mesmas janelas (so dev): o efeito de afrouxar cada regra sozinha, do "mais cobertura antes de recusar" (a) e do refino fino (f1/f2/f3)
+print()
+print("== (k) VARIANTES do arbitro (dev, mesmas janelas): ganho em filmes SO_DESLOCAMENTO certos e erros NOVOS contra o v5.1 de base")
+print("   regras: contra1=1 regiao contradiz ja nao veta; tercos0=sem regra dos tercos; cobmin10=cobertura minima 10%; big3=bigShift 3 regioes/25%; fam25=familia 1,001 a 25%; margem15=margem 1,5;")
+print("   orc12=ate 12 janelas; a=mais cobertura antes de recusar (so cobertura bloqueia, Z e margem chegam, 0 contradicoes) com ate 12 janelas; f1=refino fino: pico dos inicios sobre TODAS as janelas (-130 ms);")
+print("   f2=o mesmo so nas janelas longas; f3=mediana dos residuos por fala; semmembro=sem troca de membro; todas=contra1+tercos0+cobmin10+big3+fam25+a; todas_sem_X = todas menos X; todas+fN = todas + refino fino")
+var_films = [f for f in films if f.get("variantes_v5")]
+if not var_films:
+    print("  (sem variantes nesta corrida)")
+else:
+    nomes = list(var_films[0]["variantes_v5"].keys())
+    sd_ids = set(fs.keys())
+
+
+    def ok(m):
+        return m is not None and m.get("certaN1") == 1
+
+
+    def dano(m):
+        # erro NOVO possivel: catastrofe, estragou (certaN0=1 -> certaN1=0) ou aplicou errado (alterada e certaN1=0)
+        if m is None:
+            return []
+        t = []
+        if m.get("catastrofe"):
+            t.append("catastrofe")
+        if m.get("certaN0") == 1 and m.get("certaN1") == 0:
+            t.append("estragou")
+        if m.get("alterada") and m.get("certaN1") == 0:
+            t.append("aplicou_errado")
+        return t
+
+
+    base_sd_ok = sum(1 for fid in sd_ids if ok((next(f for f in var_films if f["id"] == fid) if any(f["id"] == fid for f in var_films) else {}).get("motor_v5")))
+    nbase_all = sum(1 for f in var_films if ok(f["motor_v5"]))
+    print("  filmes com variantes: %d; SO_DESLOCAMENTO entre eles: %d; certos no fim (base): SO_DESL=%d, todos=%d de %d" % (len(var_films), len(sd_ids & {f["id"] for f in var_films}), base_sd_ok, nbase_all, len(var_films)))
+    print("  %-22s %6s %6s %6s | %9s %9s | %5s %5s %5s | %s" % ("variante", "SD_ok", "ganha", "perde", "todos_ok", "d_todos", "catas", "estr", "apl.err", "erros NOVOS (filme:tipo) / ganhos SD"))
+    base_dano = {f["id"]: dano(f["motor_v5"]) for f in var_films}
+    resumo = {}
+    for nome in nomes:
+        sdok = ganha = perde = todos = 0
+        novos = []
+        gan = []
+        c_cat = c_estr = c_apl = 0
+        for f in var_films:
+            vm = f["variantes_v5"].get(nome)
+            if not vm or "erro" in vm:
+                continue
+            bm = f["motor_v5"]
+            if ok(vm):
+                todos += 1
+            if f["id"] in sd_ids:
+                if ok(vm):
+                    sdok += 1
+                if ok(vm) and not ok(bm):
+                    ganha += 1
+                    gan.append(f["id"][:18])
+                if ok(bm) and not ok(vm):
+                    perde += 1
+            dv, db = dano(vm), base_dano[f["id"]]
+            for t in dv:
+                if t not in db:
+                    novos.append("%s:%s" % (f["id"][:18], t))
+                    if t == "catastrofe":
+                        c_cat += 1
+                    elif t == "estragou":
+                        c_estr += 1
+                    else:
+                        c_apl += 1
+        resumo[nome] = (sdok, ganha, perde, todos, c_cat, c_estr, c_apl, novos, gan)
+        print("  %-22s %6d %+6d %6d | %9d %+9d | %5d %5d %5d | %s || %s" % (nome, sdok, ganha, perde, todos, todos - nbase_all, c_cat, c_estr, c_apl, ",".join(novos[:6]) or "0 erros novos", ",".join(gan[:8])))
+    print("  (SD_ok = filmes SO_DESLOCAMENTO certos no fim com a variante; ganha/perde = contra a base; erros novos = catastrofe / estragou (certa->errada) / aplicou errado que a base nao tinha)")
+    print()
+    print("  -- por falha SO_DESLOCAMENTO da base: que variantes a deixam certa (e a regra que decidiu na base)")
+    for fid in sorted(sd_ids):
+        f = next((x for x in var_films if x["id"] == fid), None)
+        if f is None or ok(f["motor_v5"]):
+            continue
+        bm = f["motor_v5"]
+        quais = [n for n in nomes if ok(f["variantes_v5"].get(n)) and "erro" not in f["variantes_v5"].get(n, {})]
+        print("      %-34s base=%-16s margem=%s | regra: %s | certa com: %s" % (fid[:34], bm.get("v5_estado"), f0(bm.get("v5_margem")), (bm.get("v5_why") or "")[:200], ",".join(quais) or "nenhuma"))
+        for n in ("a", "todas"):
+            vm = f["variantes_v5"].get(n) or {}
+            print("          %-8s estado=%s melhor=%s janelas=%s extra=%s | %s" % (n, vm.get("v5_estado"), (vm.get("v5_melhor") or "")[:60], vm.get("janelas"), vm.get("v5_extra"), (vm.get("why") or "")[:140]))
+    print()
+    print("  -- refino fino: filmes ja-certos (certaN0=1) e o que cada refino lhes faz; e os APPLY errados de base (deslocamento fino)")
+    for nome in ("f1", "f2", "f3"):
+        pior = []; mexeu = 0; melhor = []; dp = []
+        for f in var_films:
+            bm, vm = f["motor_v5"], f["variantes_v5"].get(nome) or {}
+            if vm.get("fino_ms") is not None:
+                mexeu += 1
+            if bm.get("certaN0") == 1 and (bm.get("serr1") or [None, None])[1] is not None and (vm.get("serr1") or [None, None])[1] is not None:
+                dp.append(abs(vm["serr1"][1]) - abs(bm["serr1"][1]))
+            if bm.get("certaN0") == 1 and not ok(vm):
+                pior.append(f["id"][:18])
+            if not ok(bm) and ok(vm) and vm.get("fino_ms") is not None:
+                melhor.append("%s(%+.0f)" % (f["id"][:18], vm["fino_ms"]))
+        print("      %-4s mexeu_em=%d filmes; ja-certos que ficam NAO certos (piora): %s; passam a certos com o refino: %s; ja-certos: |p50| depois-antes mediana=%s ms, piora >100 ms em %d de %d" % (nome, mexeu, ",".join(pior) or "nenhum", ",".join(melhor) or "nenhum", f0(q(dp, 0.5)) if dp else "-", sum(1 for x in dp if x > 100), len(dp)))
+    for fid in ("aashiqui_2_tt2203308", "sherlock_holmes_secret_weapon_tt0035317", "house_on_haunted_hill_tt0051744", "at_war_with_army_tt0042209", "secret_agent_tt0028231"):
+        f = next((x for x in var_films if x["id"] == fid), None)
+        if not f:
+            continue
+        bm = f["motor_v5"]
+        lin = []
+        for nome in ("f1", "f2", "f3", "semmembro", "a", "todas"):
+            vm = f["variantes_v5"].get(nome) or {}
+            lin.append("%s:%s/%s/p50=%s/fino=%s" % (nome, vm.get("kind"), vm.get("certaN1"), f0((vm.get("serr1") or [None, None])[1]), f0(vm.get("fino_ms"))))
+        print("      %-34s base=%s/%s p50=%s | %s" % (fid[:34], bm.get("kind"), bm.get("certaN1"), f0((bm.get("serr1") or [None, None])[1]), "  ".join(lin)))

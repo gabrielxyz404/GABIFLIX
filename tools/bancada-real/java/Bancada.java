@@ -50,6 +50,7 @@ public final class Bancada {
         byte[] addon, addonPlain;
         Map<String, byte[]> files = new HashMap<>();   // url -> bytes
         long vadMsTotal;
+        HashMap<Long, Window> winCache = new HashMap<>();   // variantes do arbitro: a mesma janela (inicio, duracao) so se processa uma vez por filme
         int refsUsed;
         int refsV5;
     }
@@ -254,6 +255,19 @@ public final class Bancada {
             Eng e5;
             try { e5 = engineV5(ctx, pool); } catch (Throwable t) { e5 = new Eng(); e5.kind = "ERROR"; e5.note = "v5: " + t; t.printStackTrace(); }
             j.raw("motor_v5", e5.toJson(ctx));
+            // as variantes do arbitro sobre as MESMAS janelas (so no desenvolvimento: o teste fica fechado)
+            boolean teste = (crc32(ctx.id) % 10) < 3;
+            if (!teste && !"0".equals(System.getenv("VARIANTES")) && !"ERROR".equals(e5.kind)) {
+                J vj = new J().obj();
+                for (Map.Entry<String, String[]> ve : variantes().entrySet()) {
+                    try {
+                        final String[] toks = ve.getValue();
+                        Eng ev = engineV5(ctx, pool, ab -> { for (String t : toks) aplicaVar(t, ab); });
+                        vj.raw(ve.getKey(), ev.toJsonVar());
+                    } catch (Throwable t) { vj.raw(ve.getKey(), "{\"erro\":\"" + J.esc(String.valueOf(t)) + "\"}"); }
+                }
+                j.raw("variantes_v5", vj.end().toString());
+            }
         } else j.raw("motor_v5", "null");
         j.i("total_ms", (System.nanoTime() - tAll) / 1_000_000);
         j.end();
@@ -534,7 +548,7 @@ public final class Bancada {
         boolean changed, catastrophic;
         // v5: estado do árbitro, melhor/segunda hipótese, regiões, janelas curtas extra, grupos, bytes das extra
         double[] s0, s1, vf0, vf1, hip, h1; int onN = -1; double onMed = Double.NaN, onCorr = Double.NaN; boolean onEv;
-        String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
+        double fine = Double.NaN; String v5Why = ""; String v5Diag = "", v5Membros = "", v5Pool = ""; String v5Estado = "", v5Melhor = "", v5Segunda = ""; double v5Margem = Double.NaN; int v5Regioes, v5Extra, v5Grupos; long v5ExtraBytes;
 
         String toJson(Ctx ctx) {
             J j = new J().obj();
@@ -554,9 +568,19 @@ public final class Bancada {
             if (vf1 != null) j.raw("vad_frac1", arr(vf1));
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             if (onN >= 0) j.i("on_n", onN).n("on_med", onMed).n("on_corr", onCorr).z("on_ev", onEv);
-            if (!v5Estado.isEmpty()) j.i("v5_refs", ctx.refsV5).s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
+            if (!v5Estado.isEmpty()) j.i("v5_refs", ctx.refsV5).s("v5_estado", v5Estado).s("v5_melhor", v5Melhor).s("v5_why", v5Why).s("v5_segunda", v5Segunda).n("v5_margem", v5Margem).i("v5_regioes", v5Regioes).i("v5_extra", v5Extra).i("v5_grupos", v5Grupos).i("v5_extra_bytes", v5ExtraBytes).s("v5_diag", v5Diag).s("v5_membros", v5Membros).s("v5_pool", v5Pool);
             j.i("ativa_idx", active == null ? -1 : active.idx).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("ativa_classe", active == null || active.or == null ? "?" : active.or.cls)
                     .s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls).z("ativa_hash", activeIsHash).z("alterada", changed).z("catastrofe", catastrophic);
+            return j.end().toString();
+        }
+        /** compacto, para as variantes do arbitro (so o necessario para contar certas, erros novos e a regra que decidiu) */
+        String toJsonVar() {
+            J j = new J().obj();
+            j.s("kind", kind).s("v5_estado", v5Estado).n("v5_margem", v5Margem).s("v5_melhor", v5Melhor).s("why", v5Why).s("nota", note.length() > 500 ? note.substring(0, 500) : note);
+            j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
+            j.raw("serr1", arr(s1)).s("classe", cls).z("alterada", changed).z("catastrofe", catastrophic).z("alt", alt);
+            j.i("janelas", windows).i("v5_extra", v5Extra).i("v5_regioes", v5Regioes).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls);
+            j.n("escala", scale).n("deslocamento_ms", offMs).n("fino_ms", fine).i("on_n", onN).n("on_corr", onCorr);
             return j.end().toString();
         }
         static String arr(double[] a) {
@@ -574,9 +598,14 @@ public final class Bancada {
         Heard(Ctx c) { ctx = c; }
         Window get(long st, long ln) {
             for (Window w : list) if (w.startMs == st && w.durationMs() == ln) return w;
-            long v0 = ctx.vadMsTotal;
-            Window w = ctx.win.get(st, ln);
-            vadMs += ctx.vadMsTotal - v0;
+            long key = st * 1_000_003L + ln;
+            Window w = ctx.winCache.get(key);
+            if (w == null) {
+                long v0 = ctx.vadMsTotal;
+                w = ctx.win.get(st, ln);
+                vadMs += ctx.vadMsTotal - v0;
+                if (w != null) ctx.winCache.put(key, w);
+            }
             if (w != null && list.size() < 24) list.add(w);
             return w;
         }
@@ -690,8 +719,50 @@ public final class Bancada {
     }
 
 
+    static long crc32(String id) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(id.getBytes(StandardCharsets.UTF_8)); return c.getValue(); }
+
+    // ------------------------------------------------------------------------------------------------ variantes do arbitro (so bancada; o motor nao muda)
+    /** as regras que se afrouxam (uma a uma e todas juntas) e o refino fino; o primeiro grupo e cada uma sozinha */
+    static final String[] SOLTAS = {"contra1", "tercos0", "cobmin10", "big3", "fam25", "a"};
+    static LinkedHashMap<String, String[]> variantes() {
+        LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
+        for (String t : new String[]{"contra1", "tercos0", "cobmin10", "big3", "fam25", "margem15", "orc12", "a", "f1", "f2", "f3", "semmembro"}) m.put(t, new String[]{t});
+        m.put("todas", SOLTAS);
+        for (String x : SOLTAS) {
+            ArrayList<String> r = new ArrayList<>();
+            for (String t : SOLTAS) if (!t.equals(x)) r.add(t);
+            m.put("todas_sem_" + x, r.toArray(new String[0]));
+        }
+        for (String f : new String[]{"f1", "f2", "f3"}) {
+            ArrayList<String> r = new ArrayList<>(Arrays.asList(SOLTAS));
+            r.add(f);
+            m.put("todas+" + f, r.toArray(new String[0]));
+        }
+        return m;
+    }
+
+    static void aplicaVar(String t, Arbiter.Params ab) {
+        switch (t) {
+            case "contra1": ab.maxContra = 1; break;                       // uma regiao com pico forte noutro atraso ja nao veta
+            case "tercos0": ab.thirdsRule = false; break;                  // sem a regra dos tercos
+            case "cobmin10": ab.minCoverage = 0.10; break;                 // cobertura minima 25 % -> 10 %
+            case "big3": ab.bigRegions = 3; ab.bigCoverage = 0.25; break;  // bigShift: 4 regioes/40 % -> 3 regioes/25 %
+            case "fam25": ab.famCoverage = 0.25; break;                    // familia 1,001: 55 % -> 25 %
+            case "margem15": ab.margin = 1.5; break;                       // margem sobre a 2.a hipotese 2,5 -> 1,5
+            case "orc12": ab.maxRegions = 12; ab.extraWins = 9; ab.extraFracs = new double[]{0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72}; break;   // ate 12 janelas no total (3 + 9)
+            case "a": ab.coverRetry = true; aplicaVar("orc12", ab); break; // "mais cobertura antes de recusar"
+            case "f1": ab.fineMode = 1; break;
+            case "f2": ab.fineMode = 2; break;
+            case "f3": ab.fineMode = 3; break;
+            case "semmembro": ab.memberRetry = false; break;
+            default: throw new IllegalArgumentException(t);
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ o motor v5 (consenso + árbitro) pelo mesmo pool e as mesmas janelas
-    static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception {
+    static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception { return engineV5(ctx, pool, null); }
+
+    static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool, java.util.function.Consumer<Arbiter.Params> mod) throws Exception {
         long tEng = System.nanoTime();
         Eng E = new Eng();
         SubtitleSync.Cand active = pool.get(0);
@@ -715,6 +786,7 @@ public final class Bancada {
             poolOf.add(i);
         }
         int nPt = in.size();
+        ctx.refsV5 = 0;
         // referencias de outro idioma como no produto corrigido (build 198): as do hash e, sem hash (m="i"), ate 3 no total (ingles primeiro, release mais parecida): SubtitleSync.parse (refs + consRefs)
         for (String ru : productRefUrls(ctx)) {
             if (nPt + 3 <= in.size()) break;
@@ -728,6 +800,7 @@ public final class Bancada {
         }
         final Heard heard = new Heard(ctx);
         Arbiter.Params AB = new Arbiter.Params();
+        if (mod != null) mod.accept(AB);
         AB.bytesPerSec = ctx.durMs > 0 ? ctx.size / (ctx.durMs / 1000.0) : 0;
         AudioAligner.Params AP = new AudioAligner.Params();
         AP.posMs = POS_MS;
@@ -744,6 +817,8 @@ public final class Bancada {
             if (v.best != null && v.second != null) E.v5Margem = v.best.total - v.second.total;
         }
         if (v != null) E.v5Diag = v.diag;
+        E.v5Why = v == null || v.note == null ? "" : v.note;
+        E.fine = out.fineShift;
         E.v5Membros = out.members;
         {
             StringBuilder pb = new StringBuilder();
