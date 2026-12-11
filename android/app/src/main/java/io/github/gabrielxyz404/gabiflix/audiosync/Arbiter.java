@@ -67,6 +67,29 @@ public final class Arbiter {
         public double pickEvRatio = 1.5;
         /** pickEvid também quando o membro já escolhido (por rel/variante/n) NÃO é a ativa: avalia-se a escolhida contra os outros */
         public boolean pickEvAny = false;
+        /** EXPERIMENTAL (bancada, desligado): `lowcov`. Quando SO a cobertura do bigShift (40 %) bloqueia (cobertura >= lowCovMin), aceita se passam as 3 provas (IQR dos inícios <= lowCovIqrMs com >= lowCovFrac a <= 200 ms da mediana; rho = apoio/regiões com fala >= lowCovRho com 0 contradições e >= 3 regiões de apoio) E a prova leave-one-region-out (loroMargin) */
+        public boolean lowCov = false;
+        public double lowCovMin = 0.28, lowCovIqrMs = 180, lowCovFrac = 0.60, lowCovRho = 0.75, loroMargin = 1.5;
+        /** EXPERIMENTAL (bancada, desligado): `lever`. Escala 1,001/0,999 (|k-1| de 0,0004 a 0,0025) só com braço (1.ª a última região de apoio) >= leverArmFrac da duração e >= leverMinArmMs; 1,0 vs 1,001 a menos de leverMargin pede janelas nos extremos (~10 % e ~88 %); confirmação pelo declive de Huber dos desfasamentos por região (|declive-(k-1)| <= leverSlopeTol e reduz o erro mediano >= leverGainMs) */
+        public boolean lever = false;
+        public double leverArmFrac = 0.45, leverMargin = 4.0, leverSlopeTol = 0.0003, leverGainMs = 150;
+        public long leverMinArmMs = 35L * 60000;
+        /** EXPERIMENTAL (bancada, desligado): `determ`. Ordem canónica das legendas antes do consenso (SubIn.key), 1 repetição por janela falhada e a prova LORO como trava de todo o APPLY */
+        public boolean determ = false;
+        /** EXPERIMENTAL (bancada, desligado): `loro` sozinho: a trava LORO em todo o APPLY */
+        public boolean loroGate = false;
+        /** EXPERIMENTAL (bancada, desligado): `mscore`. Escolha do membro do grupo vencedor por pontuação (LLR do áudio - 3 contradições - 2 se por partes + 1,5 bordas + 0,5 PT-PT), com preferência pela ativa/PT-PT a menos de mscoreTol nats e 0 contradições */
+        public boolean mscore = false;
+        public double mscoreTol = 1.5;
+        /** mscore em modo sombra (so regista a escolha que faria, nunca troca) e margem de pontuacao para trocar de facto */
+        public boolean mscoreShadow = false;
+        public double mscoreMargin = 2.0;
+        /** lowcov so como VETO (APPLY -> REJECT se falha uma prova; nunca baixa limiares) e o teste de permutacao (K=200, semente fixa, p < 0,01) */
+        public boolean lowCovVeto = false, lowCovPerm = false;
+        /** determ: politica de janela falhada depois da repeticao: false = saltar a posicao (conta no orcamento); true = usar a proxima posicao pre-definida da lista */
+        public boolean detNext = false;
+        /** estabilidade por subamostras (sem 1/3 do filme de cada vez): se o APPLY so aparece em alguns, NEED_MORE */
+        public boolean detStab = false;
         public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;
         public int memberVoteMinAgree = 2;
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
@@ -330,6 +353,10 @@ public final class Arbiter {
         public boolean curNearBest;
         /** NEED_MORE por falta de janelas nalgum terço do filme: máscara de bits (1 = 1.º terço, 2 = 2.º, 4 = 3.º) dos terços SEM janela */
         public int missingThirds;
+        /** só a cobertura do bigShift bloqueou (Z, margem, apoio, família OK, sem contradições a mais): candidata do lowcov */
+        public boolean coverOnly;
+        /** NEED_MORE por falta de janelas nos extremos do braço (lever): pede ~10 % e ~88 % */
+        public boolean extremeNeed;
         public String describe() {
             return STATE[state] + " " + note + (best == null ? "" : " | melhor " + best.label()) + (second == null ? "" : " | 2.ª " + second.label());
         }
@@ -459,6 +486,29 @@ public final class Arbiter {
         if (b.support < needReg) { ok = false; failCover = true; why += " apoio " + b.support + " < " + needReg + " regiões" + (big ? " (grande)" : "") + ";"; }
         if (famAmbiguous && b.coverage < P.famCoverage) { ok = false; failCover = true; why += String.format(Locale.ROOT, " família 1,001 por provar (cobertura %.0f%% < %.0f%%);", b.coverage * 100, P.famCoverage * 100); }
         if (b.coverage < (b.cur ? P.alreadyCoverage : needCov)) { ok = false; failCover = true; why += String.format(Locale.ROOT, " cobertura %.0f%% < %.0f%%%s;", b.coverage * 100, needCov * 100, big ? " (grande)" : ""); }
+        boolean famFail = famAmbiguous && b.coverage < P.famCoverage;
+        boolean covFail = b.coverage < (b.cur ? P.alreadyCoverage : needCov);
+        V.coverOnly = big && !b.cur && covFail && !failZ && !failMargin && b.support >= needReg && !famFail && b.contra <= P.maxContra && b.coverage >= P.lowCovMin;
+        if (P.lever && !b.cur && isFamilyScale(b.k)) {
+            // lever-arm: o braço entre a 1.ª e a última região de apoio (a cobertura) e a confirmação do declive
+            long arm = (long) (b.coverage * durMs);
+            boolean hasLow = false, hasHigh = false;
+            for (Obs o : obs[b.g]) { if (o.winCenterMs < 0.14 * durMs) hasLow = true; if (o.winCenterMs > 0.84 * durMs) hasHigh = true; }
+            if (mate != null && Math.abs(b.total - mate.total) < P.leverMargin && regions < P.maxRegions && !(hasLow && hasHigh)) {
+                V.state = NEED_MORE; V.extremeNeed = true;
+                V.note = "lever: 1,0 vs 1,001 a menos de " + P.leverMargin + " nats sem janelas nos extremos: mais janelas (~10 % e ~88 %);";
+                return V;
+            }
+            if (b.coverage < P.leverArmFrac || arm < P.leverMinArmMs) { ok = false; failCover = true; why += String.format(Locale.ROOT, " lever: braço %.0f%% < %.0f%% (ou < %d min);", b.coverage * 100, P.leverArmFrac * 100, P.leverMinArmMs / 60000); }
+            else {
+                String lv = leverSlope(obs[b.g], b, P);
+                if (lv != null) { ok = false; failCover = true; why += " lever: " + lv + ";"; }
+            }
+        } else if (P.lever && mate != null && b.cur == false && Math.abs(b.k - 1.0) < 1e-9 && isFamilyScale(mate.k) && Math.abs(b.total - mate.total) < P.leverMargin && regions < P.maxRegions) {
+            boolean hasLow = false, hasHigh = false;
+            for (Obs o : obs[b.g]) { if (o.winCenterMs < 0.14 * durMs) hasLow = true; if (o.winCenterMs > 0.84 * durMs) hasHigh = true; }
+            if (!(hasLow && hasHigh)) { V.state = NEED_MORE; V.extremeNeed = true; V.note = "lever: 1,0 vs 1,001 a menos de " + P.leverMargin + " nats sem janelas nos extremos: mais janelas;"; return V; }
+        }
         if (!ok && b.contra > 0) why += " [contradições=" + b.contra + "]";
         if (ok && b.contra > P.maxContra) {
             ok = false;
@@ -544,6 +594,85 @@ public final class Arbiter {
         }
         for (int r = 0; r < R; r++) if (bad[r]) n++;
         return n;
+    }
+
+    static boolean isFamilyScale(double k) { double d = Math.abs(k - 1.0); return d > 0.0004 && d <= 0.0025; }
+
+    /** declive de Huber dos desfasamentos por região (pico da curva e_r a k=1) contra o tempo: null se confirma a escala b.k, senão o motivo */
+    static String leverSlope(Obs[] obs, Cand b, Params P) {
+        int Q = P.lagFrames, R = nRegions(obs);
+        double[][] e = new double[R][2 * Q + 1];
+        sumCurve(obs, R, 1.0, P, e);
+        double[] ts = new double[R], ds = new double[R];
+        long[] ct = new long[R]; int[] cn = new int[R];
+        for (Obs o : obs) { ct[o.region] += o.winCenterMs; cn[o.region]++; }
+        int n = 0;
+        for (int r = 0; r < R; r++) {
+            if (cn[r] == 0) continue;
+            int bi = 0;
+            for (int q = 1; q < e[r].length; q++) if (e[r][q] > e[r][bi]) bi = q;
+            if (e[r][bi] < P.zSupport) continue;
+            ts[n] = ct[r] / (double) cn[r]; ds[n] = (bi - Q) * (double) P.frameMs; n++;
+        }
+        if (n < 3) return "declive: menos de 3 regiões com pico";
+        // Huber (IRLS) de d = a + s t
+        double a = 0, sl = 0;
+        double[] w = new double[n];
+        java.util.Arrays.fill(w, 1.0);
+        for (int it = 0; it < 20; it++) {
+            double sw = 0, st = 0, sd = 0, stt = 0, std = 0;
+            for (int i = 0; i < n; i++) { sw += w[i]; st += w[i] * ts[i]; sd += w[i] * ds[i]; stt += w[i] * ts[i] * ts[i]; std += w[i] * ts[i] * ds[i]; }
+            double den = sw * stt - st * st;
+            if (Math.abs(den) < 1e-9) break;
+            sl = (sw * std - st * sd) / den; a = (sd - sl * st) / sw;
+            double[] r = new double[n];
+            for (int i = 0; i < n; i++) r[i] = Math.abs(ds[i] - a - sl * ts[i]);
+            double[] sr = r.clone(); java.util.Arrays.sort(sr);
+            double c = Math.max(60.0, 1.345 * 1.4826 * sr[n / 2]);
+            for (int i = 0; i < n; i++) w[i] = r[i] <= c ? 1.0 : c / r[i];
+        }
+        double[] dd = ds.clone(); java.util.Arrays.sort(dd);
+        double medD = dd[n / 2];
+        double[] r1 = new double[n], r2 = new double[n];
+        double want = b.k - 1.0;
+        double[] off = new double[n];
+        for (int i = 0; i < n; i++) off[i] = ds[i] - want * ts[i];
+        double[] os = off.clone(); java.util.Arrays.sort(os);
+        double medO = os[n / 2];
+        for (int i = 0; i < n; i++) { r1[i] = Math.abs(ds[i] - medD); r2[i] = Math.abs(off[i] - medO); }
+        java.util.Arrays.sort(r1); java.util.Arrays.sort(r2);
+        double gain = r1[n / 2] - r2[n / 2];
+        // fora da amostra: ajusta sem a ultima regiao (a de maior t) e prevê o desfasamento dela com o declive da hipotese; o IC (95 %) do declive tem de excluir 0 (k=1)
+        {
+            int hold = 0;
+            for (int i = 1; i < n; i++) if (ts[i] > ts[hold]) hold = i;
+            double mt = 0, md = 0; int c = 0;
+            for (int i = 0; i < n; i++) if (i != hold) { mt += ts[i]; md += ds[i] - want * ts[i]; c++; }
+            mt /= c; md /= c;
+            double pred = md + want * ts[hold];
+            double errOut = Math.abs(ds[hold] - pred);
+            double sxx = 0, sse = 0;
+            for (int i = 0; i < n; i++) { sxx += (ts[i] - (mt * c + ts[hold]) / n) * (ts[i] - (mt * c + ts[hold]) / n); double ri = ds[i] - a - sl * ts[i]; sse += ri * ri; }
+            double se = n > 2 && sxx > 0 ? Math.sqrt(sse / (n - 2) / sxx) : 1.0;
+            if (errOut > 250) return String.format(Locale.ROOT, "fora da amostra: a regiao retida erra %.0f ms (> 250)", errOut);
+            if (Math.abs(sl) - 1.96 * se <= 0) return String.format(Locale.ROOT, "o IC do declive (%.5f +- %.5f) nao exclui k=1", sl, 1.96 * se);
+        }
+        if (Math.abs(sl - want) > P.leverSlopeTol) return String.format(Locale.ROOT, "declive de Huber %.5f longe de %.5f (> %.4f)", sl, want, P.leverSlopeTol);
+        if (gain < P.leverGainMs) return String.format(Locale.ROOT, "o declive só reduz o erro mediano %.0f ms (< %.0f)", gain, P.leverGainMs);
+        return null;
+    }
+
+    /** a prova do áudio para uma legenda já levada ao tempo do vídeo: LLR em (k=1, d=0) somado pelas regiões e as contradições nesse ponto; {llr, contradições} */
+    public static double[] llrAtZero(Obs[] obs, Params P) {
+        int Q = P.lagFrames, R = nRegions(obs);
+        if (R == 0) return new double[]{0, 0};
+        double[][] e = new double[R][2 * Q + 1];
+        double[] S = sumCurve(obs, R, 1.0, P, e);
+        Cand c = new Cand();
+        c.g = 0; c.k = 1.0; c.deltaMs = 0; c.m = 0;
+        c.eRegion = new double[R];
+        for (int r = 0; r < R; r++) c.eRegion[r] = e[r][Q];
+        return new double[]{S[Q], contradictions(obs, c, P)};
     }
 
     static boolean hasCurG(double[] curK, int g) { return curK != null && g < curK.length && !Double.isNaN(curK[g]); }

@@ -268,6 +268,24 @@ public final class Bancada {
                     } catch (Throwable t) { vj.raw(ve.getKey(), "{\"erro\":\"" + J.esc(String.valueOf(t)) + "\"}"); }
                 }
                 j.raw("variantes_v5", vj.end().toString());
+                if (!"0".equals(System.getenv("SIMFALHAS"))) {
+                    J sj = new J().obj();
+                    Map<String, String[]> all = variantes();
+                    for (String nome : SIM_VARS) {
+                        final String[] toks = all.get(nome);
+                        StringBuilder arr = new StringBuilder("[");
+                        for (int sd = -1; sd < 5; sd++) {
+                            failSeed = sd;
+                            try {
+                                Eng ev = engineV5(ctx, pool, (ab, ap) -> { for (String t : toks) aplicaVar(t, ab, ap); });
+                                arr.append(sd > -1 ? "," : "").append("{\"sd\":").append(sd).append(",\"kind\":\"").append(ev.kind).append("\",\"estado\":\"").append(ev.v5Estado).append("\",\"escolhida\":").append(ev.chosenIdx).append(",\"off\":").append(J.fmt(ev.offMs)).append(",\"scale\":").append(J.fmt(ev.scale)).append(",\"falhas\":").append(ev.simFails).append(",\"janelas\":").append(ev.windows).append("}");
+                            } catch (Throwable t) { arr.append(sd > -1 ? "," : "").append("{\"sd\":").append(sd).append(",\"erro\":1}"); }
+                            finally { failSeed = -1; }
+                        }
+                        sj.raw(nome, arr.append("]").toString());
+                    }
+                    j.raw("sim_falhas", sj.end().toString());
+                }
             }
         } else j.raw("motor_v5", "null");
         j.i("total_ms", (System.nanoTime() - tAll) / 1_000_000);
@@ -535,6 +553,7 @@ public final class Bancada {
         int activeIdx = 0, chosenIdx = 0;
         double scale = 1, offMs; int targetDelay; Segment[] pieces;
         boolean suspect, confirmed, demoted; int tried, triedOf, confirmWins;
+        int simFails;
         int windows, earlyWins; long audioMs, bytes, vadMs, solveMs, totalMs, v5CpuMs;
         boolean alt, skipFar;
         // etapa 1 (o resultado do alinhador da ativa, antes do fluxo)
@@ -732,11 +751,14 @@ public final class Bancada {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
         String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
         m.put("sfr", SFR);
-        m.put("sfr+snapk", cat(SFR, new String[]{"snapk"}));
-        m.put("sfr+pickev2", cat(SFR, new String[]{"pickev2"}));
-        m.put("sfr+snapk+pickev2", cat(SFR, new String[]{"snapk", "pickev2"}));
+        // cada proposta ISOLADA sobre sfr (9.a corrida); combinacoes so depois, uma a uma
+        for (String t : new String[]{"lowcov", "lowcovperm", "lowcovveto", "lowcovvetoperm", "loro", "lever", "determ", "determnext", "detstab", "mscoreshadow", "mscore"})
+            m.put("sfr+" + t, cat(SFR, new String[]{t}));
         return m;
     }
+
+    /** as variantes com simulacao de falhas de rede (5 sementes, 15 % das janelas) */
+    static final String[] SIM_VARS = {"sfr", "sfr+determ", "sfr+determnext", "sfr+detstab"};
 
     /** a prova final no conjunto TESTE: so o motor 6 proposto (preenchido depois da 7.a corrida; uma unica execucao, sem afinar depois) */
     static LinkedHashMap<String, String[]> variantesTeste() {
@@ -770,6 +792,17 @@ public final class Bancada {
             case "pickw": ab.pickWhole = true; break;                      // escolha de membro: a ativa so liga ao pivo por troco parcial/partido -> membro PT com ligacao inteira
             case "pickev": ab.pickEvid = true; break;                      // escolha de membro por prova propria (a ativa sem prova e outro membro forte que concorda com o pivo)
             case "pickev2": ab.pickEvid = true; ab.pickEvAny = true; break;     // pickev tambem quando o pick ja nao e a ativa (a escolhida vs os outros membros)
+            case "lowcov": ab.lowCov = true; break;                          // so com IQR + rho + LORO, bigCoverage 40 % -> 28 %
+            case "lowcovperm": ab.lowCov = true; ab.lowCovPerm = true; break;
+            case "lowcovveto": ab.lowCovVeto = true; break;                  // as provas so podem passar APPLY -> REJECT
+            case "lowcovvetoperm": ab.lowCovVeto = true; ab.lowCovPerm = true; break;
+            case "loro": ab.loroGate = true; break;
+            case "lever": ab.lever = true; break;
+            case "determ": ab.determ = true; break;                          // ordem canonica + 1 repeticao + LORO; falha = saltar a posicao
+            case "determnext": ab.determ = true; ab.detNext = true; break;   // idem, mas falha = proxima posicao da lista
+            case "detstab": ab.detStab = true; break;                        // estabilidade por subamostras (sem 1/3 de cada vez)
+            case "mscoreshadow": ab.mscoreShadow = true; break;              // modo sombra: so regista
+            case "mscore": ab.mscore = true; break;                          // troca de facto (margem 2,0)
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);
@@ -777,6 +810,9 @@ public final class Bancada {
     }
 
     // ------------------------------------------------------------------------------------------------ o motor v5 (consenso + árbitro) pelo mesmo pool e as mesmas janelas
+    /** simulacao de falhas de rede nas janelas (so a bancada): semente (< 0 = sem falhas) e taxa */
+    static int failSeed = -1;
+    static double failRate = 0.15;
     static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception { return engineV5(ctx, pool, null); }
 
     static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool, java.util.function.BiConsumer<Arbiter.Params, AudioAligner.Params> mod) throws Exception {
@@ -799,7 +835,9 @@ public final class Bancada {
             Cue[] cc;
             try { cc = i == 0 ? cues : Cue.parseSrt(c.text); } catch (Throwable t) { continue; }
             int var = c.ptVariant >= 0 ? c.ptVariant : PtVariant.detect(c.lang, c.text);
-            in.add(new V5Flow.SubIn("p" + i, cc, true, var, V5Flow.relScore(ctx.fname, c.rel)));
+            V5Flow.SubIn sip = new V5Flow.SubIn("p" + i, cc, true, var, V5Flow.relScore(ctx.fname, c.rel));
+            sip.key = (c.hashMatch ? "0" : "1") + "|" + (c.lang == null ? "" : c.lang) + "|" + c.url;   // so para ordenar (determ); nunca vai para o JSON
+            in.add(sip);
             poolOf.add(i);
         }
         int nPt = in.size();
@@ -811,18 +849,28 @@ public final class Bancada {
             if (s == null || s.raw == null || s.kind.equals("pt")) continue;
             Cue[] rc = Cue.parseSrt(s.raw);
             if (countSpeech(rc) < 60) continue;
-            in.add(new V5Flow.SubIn("r" + s.idx, rc, false, 0));
+            V5Flow.SubIn sir = new V5Flow.SubIn("r" + s.idx, rc, false, 0);
+            sir.key = "2|" + s.idx;
+            in.add(sir);
             poolOf.add(-1);
             ctx.refsV5++;
         }
         final Heard heard = new Heard(ctx);
+        final java.util.HashMap<Long, Integer> attempts = new java.util.HashMap<>();
         Arbiter.Params AB = new Arbiter.Params();
         AudioAligner.Params AP = new AudioAligner.Params();
         if (mod != null) mod.accept(AB, AP);
         AB.bytesPerSec = ctx.durMs > 0 ? ctx.size / (ctx.durMs / 1000.0) : 0;
         AP.posMs = POS_MS;
         long s0 = System.nanoTime();
-        V5Flow.Out out = V5Flow.run(in.toArray(new V5Flow.SubIn[0]), 0, ctx.durMs, POS_MS, WIN_MS, (st, ln) -> heard.get(st, ln), AP, AB, new Consensus.Params(), POS_MS);
+        V5Flow.Out out = V5Flow.run(in.toArray(new V5Flow.SubIn[0]), 0, ctx.durMs, POS_MS, WIN_MS, (st, ln) -> {
+            if (failSeed >= 0) {
+                int a = attempts.merge(st * 131L + ln, 1, Integer::sum);
+                double u = new java.util.Random(failSeed * 1000003L + st * 31L + ln * 7L + a * 0x9E3779B1L).nextDouble();
+                if (u < failRate) { E.simFails++; return null; }
+            }
+            return heard.get(st, ln);
+        }, AP, AB, new Consensus.Params(), POS_MS);
         E.solveMs = (System.nanoTime() - s0) / 1_000_000 - heard.vadMs;
         E.vadMs = heard.vadMs;
         Decision d = out.dec;
