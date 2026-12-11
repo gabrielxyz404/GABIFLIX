@@ -23,7 +23,9 @@ public class V5Parity {
 
     static String f(String fmt, Object... a) { return String.format(Locale.ROOT, fmt, a); }
 
-    static String cand(Arbiter.Cand c) { return c == null ? "-" : f("g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage); }
+    static String cand(Arbiter.Cand c) { return cand(c, false); }
+    /** a 2.a hipótese só com 2 casas na cobertura: um limiar de apoio na fronteira pode mudar uma região entre Java e Swift (FMA) sem afetar a decisão */
+    static String cand(Arbiter.Cand c, boolean second) { return c == null ? "-" : f(second ? "g%d/%.5f/%+.0f/%.1f/%d/%.2f" : "g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage); }
 
     public static void main(String[] a) throws Exception {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 3;
@@ -60,7 +62,7 @@ public class V5Parity {
                 out.append(f("v5 %s seed=%d nogrupo=%d estado=%s ch=%d jan=%d reg=%d extra=%d bud=%d tipo=%s scale=%.6f off=%.0f tgt=%d pcs=%d ngr=%d", key, seed, o.noGroup ? 1 : 0,
                         v == null ? "-" : Arbiter.STATE[v.state], o.chosen, o.windows, o.regions, o.extraWins, o.budgetStop ? 1 : 0, kind, o.dec.scale, o.dec.offsetMs, o.dec.targetDelay,
                         o.dec.pieces == null ? 0 : o.dec.pieces.length, o.groups == null ? 0 : o.groups.nGroups));
-                out.append(" melhor=").append(v == null ? "-" : cand(v.best)).append(" segunda=").append(v == null ? "-" : cand(v.second)).append(" w=").append(plan).append('\n');
+                out.append(" melhor=").append(v == null ? "-" : cand(v.best)).append(" segunda=").append(v == null ? "-" : cand(v.second, true)).append(" w=").append(plan).append('\n');
                 // adjustToDelay com um atraso antigo, para a paridade da regra
                 V5Flow.adjustToDelay(o, 1500, 350);
                 out.append(f("adj %s seed=%d tipo=%s tgt=%d scale=%.6f\n", key, seed, o.dec.kind == Decision.FIX ? "fix" : o.dec.kind == Decision.OK ? "ok" : "recusa", o.dec.targetDelay, o.dec.scale));
