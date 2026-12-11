@@ -373,3 +373,70 @@ else:
     _linha("base v5.1", [f["motor_v5"] for f in var_films])
     for nome in nomes:
         _linha(nome, [f["variantes_v5"][nome] for f in var_films if f["variantes_v5"].get(nome) and "erro" not in f["variantes_v5"][nome]])
+
+    # ---- 9.a corrida: VETOS (APPLY de sfr que a variante deixa de aplicar), mscore em modo sombra, determinismo sob falhas de janelas
+    print()
+    print("  -- VETOS: filmes em que sfr aplica (FIX) e a variante deixa de aplicar: apanha ERRADO (sfr certaN1=0) ou perde CERTO (certaN1=1)")
+    for nome in nomes:
+        if nome == "sfr" or "mscore" in nome:
+            continue
+        ap_err, ap_ok, outros = [], [], []
+        for f in var_films:
+            sm = f["variantes_v5"].get("sfr") or {}
+            vm = f["variantes_v5"].get(nome) or {}
+            if sm.get("kind") == "FIX" and vm.get("kind") != "FIX" and "erro" not in vm:
+                (ap_ok if sm.get("certaN1") == 1 else ap_err if sm.get("certaN1") == 0 else outros).append(f["id"][:20])
+        print("      %-22s apanha errados=%d %s | perde certos=%d %s | sem oraculo=%d" % (nome, len(ap_err), ",".join(ap_err), len(ap_ok), ",".join(ap_ok), len(outros)))
+
+    print()
+    print("  -- mscore em modo SOMBRA (sfr+mscoreshadow): em todos os APPLY, quantos trocaria e se cada troca e para um membro 'bate' (oraculo)")
+    nap = ntr = 0
+    for f in var_films:
+        vm = f["variantes_v5"].get("sfr+mscoreshadow") or {}
+        mb = vm.get("membros") or ""
+        m = re.search(r"mscore: pick=(\S+)\(([-\d.NaN]+)\) choice=(\S+)\(([-\d.NaN]+)\) troca=(\w+)", mb)
+        if not m:
+            continue
+        nap += 1
+        if m.group(5) == "true":
+            ntr += 1
+            pool = (f.get("motor_v5") or {}).get("v5_pool") or ""
+            cls = {}
+            for it in pool.split(";"):
+                pp = it.split(":")
+                if len(pp) == 3:
+                    cls[pp[0]] = pp[2]
+            sm = f["variantes_v5"].get("sfr") or {}
+            print("      %-34s troca %s(%s) -> %s(%s) score %s -> %s | sfr certaN1=%s" % (f["id"][:34], m.group(1), cls.get(m.group(1), "?"), m.group(3), cls.get(m.group(3), "?"), m.group(2), m.group(4), sm.get("certaN1")))
+    print("      APPLY avaliados: %d; trocaria: %d; concorda com a escolha atual: %d" % (nap, ntr, nap - ntr))
+
+    print()
+    print("  -- DETERMINISMO sob falhas de janela (15 %% das janelas, sementes 0-4): %% de filmes cuja decisao muda ENTRE sementes, e a causa")
+    for nome in ("sfr", "sfr+determ", "sfr+determnext", "sfr+detstab"):
+        tot = mudam = tocados = tocados_mudam = 0
+        causas = {}
+        face = 0
+        for f in var_films:
+            sim = (f.get("sim_falhas") or {}).get(nome)
+            if not sim:
+                continue
+            ok_ = [x for x in sim if "erro" not in x]
+            base = [x for x in ok_ if x["sd"] == -1]
+            seeds = [x for x in ok_ if x["sd"] >= 0]
+            if len(seeds) < 2 or not base:
+                continue
+            tot += 1
+            sig = lambda x: (x["kind"], x["escolhida"], round(x["off"] / 250.0), round(x["scale"] * 1000))
+            sigs = set(sig(x) for x in seeds)
+            tocou = any(x["falhas"] > 0 for x in seeds)
+            tocados += 1 if tocou else 0
+            if len(sigs) > 1:
+                mudam += 1
+                tocados_mudam += 1 if tocou else 0
+                ks = set(s_[0] for s_ in sigs); cs_ = set(s_[1] for s_ in sigs)
+                c = "aplica/recusa" if len(ks) > 1 else "membro" if len(cs_) > 1 else "deslocamento/escala"
+                causas[c] = causas.get(c, 0) + 1
+            if any(sig(x) != sig(base[0]) for x in seeds):
+                face += 1
+        if tot:
+            print("      %-18s filmes=%d muda entre sementes=%d (%.1f%%) | filmes com >=1 falha=%d | muda face ao sem-falhas=%d (%.1f%%) | causas=%s" % (nome, tot, mudam, 100.0 * mudam / tot, tocados, face, 100.0 * face / tot, causas))

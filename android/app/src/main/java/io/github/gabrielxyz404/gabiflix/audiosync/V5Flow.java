@@ -22,6 +22,8 @@ public final class V5Flow {
         public final int variant;
         /** quantos termos de release a legenda tem em comum com o nome do ficheiro (relScore); só desempata a escolha da PT dentro do grupo */
         public final int rel;
+        /** chave canónica de ordenação (hasHash desc, língua, addon, subId) usada por `determ`; null = o id */
+        public String key;
         public SubIn(String id, Cue[] cues, boolean pt, int variant) { this(id, cues, pt, variant, 0); }
         public SubIn(String id, Cue[] cues, boolean pt, int variant, int rel) { this.id = id; this.cues = cues; this.pt = pt; this.variant = variant; this.rel = rel; }
     }
@@ -73,7 +75,26 @@ public final class V5Flow {
 
     static final class GroupInfo { int g; Cue[] mask; boolean hasPt; ArrayList<Arbiter.Obs> obs = new ArrayList<>(); }
 
-    public static Out run(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
+    public static Out run(SubIn[] subs0, int act0, long durMs, long posMs, long lenMs, Grab grab0, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
+        if (!AB.determ || subs0.length < 2) return run0(subs0, act0, durMs, posMs, lenMs, grab0, AP, AB, CP, nowMs);
+        // determ: ordem canónica das legendas (o consenso e os desempates deixam de depender da ordem de chegada) e 1 repetição por janela falhada (nunca uma posição substituta)
+        Integer[] ord = new Integer[subs0.length];
+        for (int i = 0; i < ord.length; i++) ord[i] = i;
+        java.util.Arrays.sort(ord, (a, b) -> {
+            String ka = subs0[a].key != null ? subs0[a].key : subs0[a].id, kb = subs0[b].key != null ? subs0[b].key : subs0[b].id;
+            int c = ka.compareTo(kb);
+            return c != 0 ? c : Integer.compare(a, b);
+        });
+        SubIn[] subs = new SubIn[subs0.length];
+        int act = 0;
+        for (int i = 0; i < ord.length; i++) { subs[i] = subs0[ord[i]]; if (ord[i] == act0) act = i; }
+        Grab grab = (st, ln) -> { Window w = grab0.get(st, ln); return w != null ? w : grab0.get(st, ln); };
+        Out o = run0(subs, act, durMs, posMs, lenMs, grab, AP, AB, CP, nowMs);
+        if (o.chosen >= 0 && o.chosen < ord.length) o.chosen = ord[o.chosen];
+        return o;
+    }
+
+    static Out run0(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
         Out o = new Out();
         Consensus.Track[] tr = new Consensus.Track[subs.length];
         for (int i = 0; i < subs.length; i++) tr[i] = Consensus.track(subs[i].id, subs[i].cues);
@@ -170,12 +191,15 @@ public final class V5Flow {
             Arbiter.Cand b0 = v.best;
             int extra = 0;
             long extraBytes = 0;
-            int fi = 0, triedThirds = 0;
+            int fi = 0, triedThirds = 0, extremesTried = 0;
             while (true) {
                 if (extra >= AB.extraWins || v.state != Arbiter.NEED_MORE) break;
                 double f;
                 int want = v.missingThirds & ~triedThirds;
-                if (want != 0) {
+                if (v.extremeNeed && extremesTried < 2) {
+                    f = extremesTried == 0 ? 0.10 : 0.88;
+                    extremesTried++;
+                } else if (want != 0) {
                     int t = Integer.numberOfTrailingZeros(want);
                     triedThirds |= 1 << t;
                     f = (2 * t + 1) / 6.0;
@@ -201,7 +225,7 @@ public final class V5Flow {
                 }
                 if (st < 0) continue;
                 Window w = grab.get(st, AB.extraLenMs);
-                if (w == null) continue;
+                if (w == null) { if (AB.determ && !AB.detNext) extra++; continue; }   // determ: saltar a posicao (gasta orcamento) ou, com detNext, passar a proxima da lista
                 heard.add(w);
                 blk.add(bms);
                 starts.add(w.startMs);
@@ -279,6 +303,44 @@ public final class V5Flow {
                 v.note = String.format(Locale.ROOT, "snapK: k %.5f -> %.6f, d %+.0f -> %+.0f; ", v.best.k, kd[0], v.best.deltaMs, kd[1]) + v.note;
                 v.best.k = kd[0]; v.best.deltaMs = kd[1];
             }
+        }
+        if (AB.lowCov && v.state != Arbiter.APPLY && v.state != Arbiter.ALREADY_ALIGNED && v.coverOnly && v.best != null) {
+            String why = lowCovGates(v.best, gi, heard, AB, durMs);
+            if (why == null) why = loro(v, gi, curK, curD, durMs, AB, whole, G.nGroups);
+            if (why == null) {
+                v.note = String.format(Locale.ROOT, "lowcov: cobertura %.0f%% aceite (IQR, rho e LORO); ", v.best.coverage * 100) + v.note;
+                v.state = Arbiter.APPLY;
+            } else v.note = "lowcov recusa: " + why + "; " + v.note;
+        }
+        if (AB.lowCovVeto && v.state == Arbiter.APPLY && v.best != null && !v.best.cur) {
+            String why = lowCovGates(v.best, gi, heard, AB, durMs);
+            if (why == null) why = loro(v, gi, curK, curD, durMs, AB, whole, G.nGroups);
+            if (why != null && !why.startsWith("INCONCL")) { v.state = Arbiter.REJECT; v.note = "veto (lowcov): " + why + "; " + v.note; }
+            else if (why != null) v.note = "(veto inconclusivo: " + why + ") " + v.note;
+        }
+        if (AB.detStab && v.state == Arbiter.APPLY && v.best != null && !v.best.cur) {
+            int good = 0, bad = 0;
+            StringBuilder sb = new StringBuilder();
+            for (int t = 0; t < 3; t++) {
+                Arbiter.Obs[][] all = new Arbiter.Obs[G.nGroups][];
+                for (GroupInfo x : gi) {
+                    if (!x.hasPt) { all[x.g] = new Arbiter.Obs[0]; continue; }
+                    ArrayList<Arbiter.Obs> keep = new ArrayList<>();
+                    for (Arbiter.Obs q : x.obs) if (x.g != v.best.g || (int) Math.min(2, 3L * q.winCenterMs / Math.max(1, durMs)) != t) keep.add(q);
+                    all[x.g] = keep.toArray(new Arbiter.Obs[0]);
+                }
+                Arbiter.Verdict v2 = Arbiter.decide(all, curK, curD, durMs, AB, whole);
+                Arbiter.Cand c = v2.best;
+                boolean same = c != null && c.g == v.best.g && Math.abs(c.k - v.best.k) <= AB.kFamily && Math.abs(c.deltaMs - v.best.deltaMs) <= Math.max(AB.distinctSepMs, 0.0015 * durMs);
+                if (v2.regions < AB.minRegions) { sb.append(" t" + t + "=poucas"); continue; }
+                if (same && v2.state == Arbiter.APPLY) { good++; sb.append(" t" + t + "=ok"); } else { bad++; sb.append(" t" + t + "=" + Arbiter.STATE[v2.state]); }
+            }
+            if (bad > 0 && good > 0) { v.state = Arbiter.NEED_MORE; v.note = "estabilidade por subamostras: o APPLY so aparece em alguns (" + sb.toString().trim() + "); " + v.note; }
+            else v.note = "(estabilidade:" + sb + ") " + v.note;
+        }
+        if ((AB.loroGate || AB.determ) && v.state == Arbiter.APPLY && v.best != null && !v.best.cur) {
+            String why = loro(v, gi, curK, curD, durMs, AB, whole, G.nGroups);
+            if (why != null) { v.state = Arbiter.REJECT; v.note = "LORO trava o APPLY: " + why + "; " + v.note; }
         }
         o.verdict = v;
         // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara (um corte do pivô não é um corte dos outros): só se avaliam quando o veredicto do pivô não é APPLY/ALREADY
@@ -404,6 +466,38 @@ public final class V5Flow {
                 d.note += String.format(Locale.ROOT, " | pickev: membro %s tem prova própria (%s) e a ativa não (Z=%.1f)", subs[best.i].id, best.v.describe(), actEv);
                 return finish(o, subs, act, best.i, Consensus.Xform.affine(1.0, 0.0), subs[best.i].cues, best.v.best, best.v.state == Arbiter.ALREADY_ALIGNED, hw, AP, AB, nowMs);
             }
+        }
+        if (pick >= 0 && (AB.mscore || AB.mscoreShadow) && !heard.isEmpty()) {
+            int nm = subs.length;
+            double[] sc = new double[nm], ll = new double[nm], ct = new double[nm];
+            boolean[] has = new boolean[nm];
+            for (int i : G.membersOf(b.g)) {
+                if (!subs[i].pt) continue;
+                Consensus.Xform Xm = G.toRoot[i].t.then(b.k, b.deltaMs);
+                Cue[] mc = mapCues(subs[i].cues, Xm);
+                ArrayList<Arbiter.Obs> ob = new ArrayList<>();
+                for (int wi = 0; wi < heard.size(); wi++) {
+                    Arbiter.Obs[] q = blk.get(wi) == 0 ? Arbiter.observe(mc, new Window[]{heard.get(wi)}, AP, AB) : Arbiter.observe(mc, new Window[]{heard.get(wi)}, AP, AB, blk.get(wi));
+                    for (Arbiter.Obs x : q) { x.win = wi; ob.add(x); }
+                }
+                Arbiter.regionize(ob, AB);
+                double[] lc = Arbiter.llrAtZero(ob.toArray(new Arbiter.Obs[0]), AB);
+                boolean bordas = mc.length > 0 && mc[0].startMs >= -5000 && (durMs - mc[mc.length - 1].endMs) >= -15000 && (durMs - mc[mc.length - 1].endMs) <= 360000;
+                ll[i] = lc[0]; ct[i] = lc[1]; has[i] = true;
+                sc[i] = lc[0] - 3 * lc[1] - (G.toRoot[i].t.pieces() > 1 ? 2 : 0) + (bordas ? 1.5 : 0) + (subs[i].variant == 0 ? 0.5 : 0);
+            }
+            int top = -1;
+            for (int i = 0; i < nm; i++) if (has[i] && (top < 0 || sc[i] > sc[top])) top = i;
+            int choice = top;
+            if (top >= 0) {
+                int pref = -1;
+                if (has[act] && ct[act] == 0 && ll[top] - ll[act] < AB.mscoreTol) pref = act;
+                else for (int i = 0; i < nm; i++) if (has[i] && subs[i].variant == 0 && ct[i] == 0 && ll[top] - ll[i] < AB.mscoreTol && (pref < 0 || sc[i] > sc[pref])) pref = i;
+                if (pref >= 0) choice = pref;
+            }
+            boolean sw = top >= 0 && has[pick] && choice != pick && sc[choice] - sc[pick] >= AB.mscoreMargin;
+            o.members = (o.members == null ? "" : o.members) + String.format(Locale.ROOT, "mscore: pick=%s(%.1f) choice=%s(%.1f) troca=%b ", subs[pick].id, has[pick] ? sc[pick] : Double.NaN, top < 0 ? "-" : subs[choice].id, top < 0 ? Double.NaN : sc[choice], sw);
+            if (sw && AB.mscore && !AB.mscoreShadow) { d.note += " | mscore: troca para " + subs[choice].id; pick = choice; }
         }
         if (pick < 0) { d.kind = Decision.REFUSED; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o; }
         d.note += (pick != act ? " | troca para " + subs[pick].id : "");
@@ -582,6 +676,132 @@ public final class V5Flow {
         }
         d.note += " | " + X.describe();
         return o;
+    }
+
+    /** leave-one-region-out: sem a região de maior LLR a hipótese tem de continuar 1.ª (mesmo grupo/escala/deslocamento), com LLR líquido > 0 e margem >= loroMargin; null = passa */
+    static String loro(Arbiter.Verdict v, GroupInfo[] gi, double[] curK, double[] curD, long durMs, Arbiter.Params AB, boolean[] whole, int nGroups) {
+        Arbiter.Cand b = v.best;
+        if (b == null || b.eRegion == null || b.eRegion.length < 2) return "poucas regiões";
+        int rmax = 0;
+        double mx = -1e18;
+        for (int r = 0; r < b.eRegion.length; r++) { double l = Arbiter.llr(Math.min(b.eRegion[r], AB.zCap), AB); if (l > mx) { mx = l; rmax = r; } }
+        Arbiter.Obs[][] all = new Arbiter.Obs[nGroups][];
+        for (GroupInfo x : gi) {
+            if (!x.hasPt) { all[x.g] = new Arbiter.Obs[0]; continue; }
+            ArrayList<Arbiter.Obs> keep = new ArrayList<>();
+            for (Arbiter.Obs q : x.obs) if (x.g != b.g || q.region != rmax) keep.add(q);
+            all[x.g] = keep.toArray(new Arbiter.Obs[0]);
+        }
+        Arbiter.Verdict v2 = Arbiter.decide(all, curK, curD, durMs, AB, whole);
+        Arbiter.Cand c = v2.best;
+        if (c == null) return "sem hipótese sem a região " + rmax;
+        boolean same = c.g == b.g && Math.abs(c.k - b.k) <= AB.kFamily && Math.abs(c.deltaMs - b.deltaMs) <= Math.max(AB.distinctSepMs, 0.0015 * durMs);
+        if (!same) return String.format(Locale.ROOT, "sem a região %d a 1.ª passa a k=%.5f d=%+.0f", rmax, c.k, c.deltaMs);
+        if (c.total <= 0) return String.format(Locale.ROOT, "sem a região %d o LLR líquido é %.1f", rmax, c.total);
+        double mg = v2.second == null ? 99 : c.total - v2.second.total;
+        if (mg < AB.loroMargin) return String.format(Locale.ROOT, "sem a região %d a margem cai para %.1f (< %.1f)", rmax, mg, AB.loroMargin);
+        return null;
+    }
+
+    /** as 3 provas do lowcov (IQR dos inícios nas regiões de apoio; rho = regiões de apoio / regiões com fala; 0 contradições e >= 3 regiões de apoio); null = passam */
+    static String lowCovGates(Arbiter.Cand b, GroupInfo[] gi, ArrayList<Window> heard, Arbiter.Params AB, long durMs) {
+        if (b.contra != 0) return "contradições " + b.contra;
+        if (b.support < 3) return "apoio " + b.support + " < 3";
+        GroupInfo x = gi[b.g];
+        int R = b.eRegion.length;
+        double[] sf = new double[R]; int[] sn = new int[R];
+        boolean[] sup = new boolean[R];
+        for (int r = 0; r < R; r++) sup[r] = b.eRegion[r] >= AB.zSupport;
+        java.util.HashSet<Integer> wins = new java.util.HashSet<>();
+        java.util.HashSet<Long> seen = new java.util.HashSet<>();
+        for (Arbiter.Obs q : x.obs) {
+            if (q.region < 0 || q.region >= R || q.win < 0 || q.win >= heard.size()) continue;
+            if (!seen.add(((long) q.region << 32) | q.win)) continue;
+            Window w = heard.get(q.win);
+            int sp = 0;
+            for (float pv : w.p) if (pv > 0.5f) sp++;
+            sf[q.region] += sp / (double) Math.max(1, w.p.length); sn[q.region]++;
+            if (sup[q.region]) wins.add(q.win);
+        }
+        int rFala = 0;
+        for (int r = 0; r < R; r++) if (sn[r] > 0 && sf[r] / sn[r] >= 0.10) rFala++;
+        double rho = rFala == 0 ? 0 : b.support / (double) rFala;
+        if (rho < AB.lowCovRho) return String.format(Locale.ROOT, "rho %.2f < %.2f", rho, AB.lowCovRho);
+        // IQR dos inícios: cada início de fala da máscara (hipótese b) emparelhado com o início do VAD mais próximo a +-500 ms
+        ArrayList<Double> res = new ArrayList<>();
+        for (int wi : wins) {
+            Window w = heard.get(wi);
+            ArrayList<Double> on = new ArrayList<>();
+            for (int i = 26; i < w.p.length; i++) {
+                if (!(w.p[i] > 0.5f)) continue;
+                boolean sil = true;
+                for (int j = i - 25; j < i; j++) if (w.p[j] > 0.5f) { sil = false; break; }
+                if (sil) on.add(w.startMs + i * 10.0 + 5.0);
+            }
+            double lo = w.startMs + 800, hi = w.startMs + w.p.length * 10.0 - 800;
+            Cue[] m = x.mask;
+            for (int k = 0; k < m.length; k++) {
+                if (!m[k].speech) continue;
+                double cs = b.k * m[k].startMs + b.deltaMs;
+                if (cs < lo || cs > hi) continue;
+                if (k > 0 && cs - (b.k * m[k - 1].endMs + b.deltaMs) < 1500) continue;
+                double bestE = 1e18;
+                for (double t : on) { double e = t - cs; if (Math.abs(e) <= 500 && Math.abs(e) < Math.abs(bestE)) bestE = e; }
+                if (Math.abs(bestE) <= 500) res.add(bestE);
+            }
+        }
+        if (res.size() < 20) return "INCONCL: so " + res.size() + " inícios emparelhados (< 20)";
+        java.util.Collections.sort(res);
+        int n = res.size();
+        double med = res.get(n / 2), iqr = res.get((int) (n * 0.75)) - res.get((int) (n * 0.25));
+        int near = 0;
+        for (double e : res) if (Math.abs(e - med) <= 200) near++;
+        if (AB.lowCovPerm) {
+            // teste de permutacao: a associacao inicio<->fala de cada janela e baralhada entre janelas (K=200, semente fixa); o estatistico e a fracao a <= 200 ms da mediana
+            java.util.ArrayList<Window> wl = new java.util.ArrayList<>();
+            for (int wi : wins) wl.add(heard.get(wi));
+            if (wl.size() < 3) return "INCONCL: so " + wl.size() + " janelas de apoio para a permutacao";
+            double obsStat = near / (double) n;
+            java.util.Random rnd = new java.util.Random(20240611L + wl.size());
+            int ge = 0, K = 200;
+            for (int kk = 0; kk < K; kk++) {
+                ArrayList<Double> rr = new ArrayList<>();
+                int[] pi = new int[wl.size()];
+                for (int i = 0; i < pi.length; i++) pi[i] = i;
+                for (int i = pi.length - 1; i > 0; i--) { int j = rnd.nextInt(i + 1); int t = pi[i]; pi[i] = pi[j]; pi[j] = t; }
+                for (int i = 0; i < wl.size(); i++) {
+                    Window wa = wl.get(i), wb = wl.get(pi[i]);
+                    ArrayList<Double> on = new ArrayList<>();
+                    for (int q = 26; q < wb.p.length; q++) {
+                        if (!(wb.p[q] > 0.5f)) continue;
+                        boolean sil = true;
+                        for (int j = q - 25; j < q; j++) if (wb.p[j] > 0.5f) { sil = false; break; }
+                        if (sil) on.add(q * 10.0 + 5.0);
+                    }
+                    double hiA = wa.p.length * 10.0 - 800;
+                    for (int k = 0; k < x.mask.length; k++) {
+                        if (!x.mask[k].speech) continue;
+                        double cs = b.k * x.mask[k].startMs + b.deltaMs - wa.startMs;
+                        if (cs < 800 || cs > hiA) continue;
+                        if (k > 0 && (b.k * x.mask[k].startMs + b.deltaMs) - (b.k * x.mask[k - 1].endMs + b.deltaMs) < 1500) continue;
+                        double bestE = 1e18;
+                        for (double t : on) { double e = t - cs; if (Math.abs(e) <= 500 && Math.abs(e) < Math.abs(bestE)) bestE = e; }
+                        if (Math.abs(bestE) <= 500) rr.add(bestE);
+                    }
+                }
+                if (rr.size() < 10) continue;
+                java.util.Collections.sort(rr);
+                double md = rr.get(rr.size() / 2);
+                int nn = 0;
+                for (double e : rr) if (Math.abs(e - md) <= 200) nn++;
+                if (nn / (double) rr.size() >= obsStat) ge++;
+            }
+            double pval = (1.0 + ge) / (K + 1.0);
+            if (pval >= 0.01) return String.format(Locale.ROOT, "permutacao p=%.3f >= 0,01", pval);
+        }
+        if (iqr > AB.lowCovIqrMs) return String.format(Locale.ROOT, "IQR dos inícios %.0f ms > %.0f", iqr, AB.lowCovIqrMs);
+        if (near < AB.lowCovFrac * n) return String.format(Locale.ROOT, "so %.0f%% dos inícios a <= 200 ms da mediana (< %.0f%%)", 100.0 * near / n, 100 * AB.lowCovFrac);
+        return null;
     }
 
     /** o maior desvio (ms) entre duas hipóteses (k, delta) do mesmo grupo, aos tempos 0, 1/2 e fim do pivô */
