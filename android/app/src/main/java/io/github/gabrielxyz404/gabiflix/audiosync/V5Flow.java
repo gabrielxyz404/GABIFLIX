@@ -371,6 +371,40 @@ public final class V5Flow {
             }
             if (alt >= 0) { d.note += " | pickw: a ativa só liga ao pivô por troço parcial/partido"; pick = alt; }
         }
+        if (pick >= 0 && AB.pickEvid && pick == act && !heard.isEmpty()) {
+            Member best = null; double actEv = -1;
+            StringBuilder lg = new StringBuilder();
+            if (act == G.root[b.g]) actEv = b.total;
+            ArrayList<Member> cand = new ArrayList<>();
+            for (int i : G.membersOf(b.g)) {
+                if (!subs[i].pt || i == G.root[b.g]) continue;
+                ArrayList<Arbiter.Obs> ob = new ArrayList<>();
+                for (int wi = 0; wi < heard.size(); wi++) {
+                    Arbiter.Obs[] q = blk.get(wi) == 0 ? Arbiter.observe(subs[i].cues, new Window[]{heard.get(wi)}, AP, AB) : Arbiter.observe(subs[i].cues, new Window[]{heard.get(wi)}, AP, AB, blk.get(wi));
+                    for (Arbiter.Obs x : q) { x.win = wi; ob.add(x); }
+                }
+                Arbiter.regionize(ob, AB);
+                Member m = new Member();
+                m.i = i;
+                m.v = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB, new boolean[]{whole[b.g]});
+                boolean acc = (m.v.state == Arbiter.APPLY || m.v.state == Arbiter.ALREADY_ALIGNED) && m.v.best != null;
+                if (i == act) actEv = acc ? m.v.best.total : 0;
+                else if (acc) cand.add(m);
+                lg.append(String.format(Locale.ROOT, "%s[%s Z=%.1f cob=%.2f] ", subs[i].id, Arbiter.STATE[m.v.state], m.v.best == null ? 0 : m.v.best.total, m.v.best == null ? 0 : m.v.best.coverage));
+            }
+            for (Member m : cand) {
+                Arbiter.Cand c = m.v.best;
+                if (c.total < AB.memberMinZ || c.coverage < AB.memberMinCov) continue;
+                if (actEv > 0 && c.total < actEv * AB.pickEvRatio) continue;
+                if (mainDev(subs, G, m.i, c, b) > AB.memberAgreeMs) continue;
+                if (best == null || c.total > best.v.best.total) best = m;
+            }
+            o.members = (o.members == null ? "" : o.members) + "pickev: " + lg + "ativa Z=" + String.format(Locale.ROOT, "%.1f", actEv) + (best == null ? " -> mantém" : " -> troca para " + subs[best.i].id);
+            if (best != null) {
+                d.note += String.format(Locale.ROOT, " | pickev: membro %s tem prova própria (%s) e a ativa não (Z=%.1f)", subs[best.i].id, best.v.describe(), actEv);
+                return finish(o, subs, act, best.i, Consensus.Xform.affine(1.0, 0.0), subs[best.i].cues, best.v.best, best.v.state == Arbiter.ALREADY_ALIGNED, hw, AP, AB, nowMs);
+            }
+        }
         if (pick < 0) { d.kind = Decision.REFUSED; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o; }
         d.note += (pick != act ? " | troca para " + subs[pick].id : "");
         return finish(o, subs, act, pick, G.toRoot[pick].t, gi[b.g].mask, b, false, hw, AP, AB, nowMs);
