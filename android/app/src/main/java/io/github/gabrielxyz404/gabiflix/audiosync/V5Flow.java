@@ -359,6 +359,18 @@ public final class V5Flow {
                 if (better) pick = i;
             }
         }
+        if (pick >= 0 && AB.pickWhole && pick == act && (G.toRoot[act].partial || G.toRoot[act].t.from.length != 1)) {
+            // a ativa só se relaciona com o pivô por um troço parcial/partido: prefere outro membro PT do grupo com ligação inteira, de troço único e pelo menos igual em qualidade
+            int alt = -1;
+            for (int i : G.membersOf(b.g)) {
+                if (!subs[i].pt || i == act || G.toRoot[i].partial || G.toRoot[i].t.from.length != 1 || G.toRoot[i].quality < G.toRoot[act].quality) continue;
+                if (alt < 0) { alt = i; continue; }
+                boolean better = subs[i].rel != subs[alt].rel ? subs[i].rel > subs[alt].rel
+                        : (subs[i].variant == 0 && subs[alt].variant != 0) || (subs[i].variant == subs[alt].variant && tr[i].n > tr[alt].n);
+                if (better) alt = i;
+            }
+            if (alt >= 0) { d.note += " | pickw: a ativa só liga ao pivô por troço parcial/partido"; pick = alt; }
+        }
         if (pick < 0) { d.kind = Decision.REFUSED; d.msg = "Sem legenda PT no grupo que o áudio confirma."; return o; }
         d.note += (pick != act ? " | troca para " + subs[pick].id : "");
         return finish(o, subs, act, pick, G.toRoot[pick].t, gi[b.g].mask, b, false, hw, AP, AB, nowMs);

@@ -534,7 +534,7 @@ public final class Bancada {
         int activeIdx = 0, chosenIdx = 0;
         double scale = 1, offMs; int targetDelay; Segment[] pieces;
         boolean suspect, confirmed, demoted; int tried, triedOf, confirmWins;
-        int windows, earlyWins; long audioMs, bytes, vadMs, solveMs, totalMs;
+        int windows, earlyWins; long audioMs, bytes, vadMs, solveMs, totalMs, v5CpuMs;
         boolean alt, skipFar;
         // etapa 1 (o resultado do alinhador da ativa, antes do fluxo)
         boolean r1Accepted; String r1Reason = ""; double r1Z; int r1Wins;
@@ -556,7 +556,7 @@ public final class Bancada {
                     .i("testadas", tried).i("testadas_de", triedOf).i("janelas_confirm", confirmWins).z("skipFar", skipFar);
             j.n("escala", scale).n("deslocamento_ms", offMs).i("atraso", targetDelay).i("trocos", pieces == null ? 0 : pieces.length);
             j.z("etapa1_aceite", r1Accepted).s("etapa1_razao", r1Reason).n("etapa1_z", r1Z).i("etapa1_janelas_ok", r1Wins);
-            j.i("janelas", windows).i("early_janelas", earlyWins).i("audio_s", audioMs / 1000).i("bytes_est", bytes).i("vad_ms", vadMs).i("resolve_ms", solveMs).i("total_ms", totalMs);
+            j.i("janelas", windows).i("early_janelas", earlyWins).i("audio_s", audioMs / 1000).i("bytes_est", bytes).i("vad_ms", vadMs).i("resolve_ms", solveMs).i("total_ms", totalMs).i("cpu_ms", v5CpuMs);
             j.s("meio", midDecision).i("meio_janelas", midWindows).z("meio_aplicada", midApplied).n("meio_off", midNewOff).i("meio_ms", midMs);
             j.i("certa0", right0).i("certa1", right1).i("certa2", right2);
             j.raw("err0", arr(e0)).raw("err1", arr(e1)).raw("err2", arr(e2));
@@ -581,6 +581,7 @@ public final class Bancada {
             j.raw("serr1", arr(s1)).s("classe", cls).z("alterada", changed).z("catastrofe", catastrophic).z("alt", alt);
             j.s("membros", v5Membros.length() > 600 ? v5Membros.substring(0, 600) : v5Membros).i("janelas", windows).i("v5_extra", v5Extra).i("v5_regioes", v5Regioes).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls);
             j.n("escala", scale).n("deslocamento_ms", offMs).n("fino_ms", fine).i("on_n", onN).n("on_corr", onCorr);
+            j.i("audio_s", audioMs / 1000).i("bytes_est", bytes).i("cpu_ms", v5CpuMs);
             return j.end().toString();
         }
         static String arr(double[] a) {
@@ -727,11 +728,14 @@ public final class Bancada {
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
+        String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
         m.put("safe", SAFE);
-        m.put("safe+adaptfb", cat(SAFE, new String[]{"adaptfb"}));
-        m.put("safe+refmore", cat(SAFE, new String[]{"refmore"}));
-        m.put("safe+adaptfb+refmore", cat(SAFE, new String[]{"adaptfb", "refmore"}));
-        m.put("safe+adaptfb+refmore+snapk", cat(SAFE, new String[]{"adaptfb", "refmore", "snapk"}));
+        m.put("sfr", SFR);
+        m.put("early", new String[]{"early"});
+        m.put("pickw", new String[]{"pickw"});
+        m.put("sfr+early", cat(SFR, new String[]{"early"}));
+        m.put("sfr+pickw", cat(SFR, new String[]{"pickw"}));
+        m.put("sfr+early+pickw", cat(SFR, new String[]{"early", "pickw"}));
         return m;
     }
 
@@ -755,6 +759,8 @@ public final class Bancada {
             case "snapk": ab.snapK = true; break;                          // escala continua da familia 1,001 -> escala fisica
             case "adaptfb": ab.adaptFallback = true; break;                // planeamento normal; so sem sitio, relaxa (adapt como ultimo recurso)
             case "refmore": ab.refineMore = true; break;                   // APPLY com cobertura < 60 %: +3 janelas so para afinar o delta, mesma hipotese
+            case "early": ab.earlyContra = true; break;                    // contradicao precoce: 1 regiao a contradizer com poucas regioes pede mais janelas em vez de SEGMENT_MISMATCH
+            case "pickw": ab.pickWhole = true; break;                      // escolha de membro: a ativa so liga ao pivo por troco parcial/partido -> membro PT com ligacao inteira
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);
@@ -832,6 +838,7 @@ public final class Bancada {
             }
             E.v5Pool = pb.toString();
         }
+        E.v5CpuMs = (out.consensusNs + out.arbiterNs) / 1_000_000;
         E.v5Regioes = out.regions; E.v5Extra = out.extraWins; E.v5ExtraBytes = out.extraBytes; E.v5Grupos = out.groups == null ? 0 : out.groups.nGroups;
         E.note = V5Flow.summary(out) + " | " + d.note;
         E.reason = out.note.isEmpty() ? d.msg : out.note;
