@@ -582,7 +582,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
             r.audioBytes = bytes.get();   // v4 passo 3 / M5: sem o motor antigo (os bytes dele ficam em oldBytes)
             core.winProgress = null;
-            if (compareOld && !ctl.cancel) {
+            if (compareOld && !ctl.cancel) {   // desligado por omissão (SubTestEngine.RUN_OLD_ENGINE)
                 ctl.step = "motor antigo";
                 AudioSyncCore.Outcome ob = core.run(src.url, text, t.runtimeMs, 60_000L, 0, OLD_MAX_BYTES);
                 r.oldDone = true;

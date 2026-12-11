@@ -83,6 +83,7 @@ public class SubTestActivity extends Activity {
         if (hooks && (v = getIntent().getStringExtra("gfNet")) != null) net = "mobile".equals(v) ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI;
         if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
         if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
+        if (hooks && "1".equals(getIntent().getStringExtra("gfMotorAntigo"))) runOld = true;
         if (hooks && (v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFF0A0A10);
@@ -205,9 +206,12 @@ public class SubTestActivity extends Activity {
         c.mode = mode; c.net = net; c.limitBytes = LIMITS[limitIdx]; c.titles = titles; c.seed = SubTestEngine.newSeed();
         c.sampleN = customSample > 0 ? customSample : SAMPLES[sampleIdx];
         c.mockBase = mockBase;
-        c.compareOld = mode == SubTestEngine.MODE_COMPLETE;
+        c.compareOld = mode == SubTestEngine.MODE_COMPLETE && runOld;
         return c;
     }
+
+    /** o passo "motor antigo" só corre se RUN_OLD_ENGINE ou o extra de teste gfMotorAntigo=1; a estimativa e o texto do ecrã seguem o mesmo valor */
+    private boolean runOld = SubTestEngine.RUN_OLD_ENGINE;
 
     private int sampleN() { return customSample > 0 ? customSample : SAMPLES[sampleIdx]; }
 
@@ -282,13 +286,13 @@ public class SubTestActivity extends Activity {
             bs.setVisibility(mode == SubTestEngine.MODE_SAVER ? View.VISIBLE : View.GONE);
             for (Seg sg : segs) {
                 boolean on = sg.n == titles;
-                SubTestEstimate.Cost c = SubTestEstimate.of(mode, sg.n, sampleN(), net, LIMITS[limitIdx]);
+                SubTestEstimate.Cost c = SubTestEstimate.of(mode, sg.n, sampleN(), net, LIMITS[limitIdx], runOld);
                 sg.b.setText((on ? "✓ " : "") + sg.n + " títulos\n≈ " + SubTestEstimate.gbText(c.gb));
                 sg.b.setBackground(segBg(on));
                 sg.b.setSelected(on);
                 sg.b.setContentDescription(sg.n + " títulos, cerca de " + SubTestEstimate.gbText(c.gb) + (on ? ", escolhido" : ""));
             }
-            SubTestEstimate.Cost cost = SubTestEstimate.of(mode, titles, sampleN(), net, LIMITS[limitIdx]);
+            SubTestEstimate.Cost cost = SubTestEstimate.of(mode, titles, sampleN(), net, LIMITS[limitIdx], runOld);
             est.setText(SubTestEstimate.line(cost, net, LIMITS[limitIdx]));
             String w = SubTestEstimate.mobileWarning(cost, net);
             warn.setVisibility(w == null ? View.GONE : View.VISIBLE);

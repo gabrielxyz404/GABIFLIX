@@ -331,7 +331,7 @@ final class SubTestReport {
         b.append("{\"versao\":1,\"semente\":").append(s.cfg.seed).append(",\"titulos_pedidos\":").append(s.cfg.titles).append(",\"rede_usada\":\"").append(s.sawWifi && s.sawMobile ? "wifi+movel" : s.sawMobile ? "movel" : s.sawWifi ? "wifi" : "").append("\",\"modo\":\"").append(s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
         b.append("\"rede\":\"").append(s.cfg.net == SubTestEngine.NET_WIFI ? "wifi" : "movel").append("\",\"limite_bytes\":").append(s.cfg.limitBytes).append(',');
         b.append("\"parou_no_limite\":").append(s.limitHit).append(",\"cancelado\":").append(s.cancelled).append(",\"concluido\":").append(s.finished).append(',');
-        b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(",\"bytes_motor_antigo\":").append(s.bytesOld).append(",\"tempo_ativo_ms\":").append(s.activeMs)
+        b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(s.bytesOld > 0 ? ",\"bytes_motor_antigo\":" + s.bytesOld : "").append(",\"tempo_ativo_ms\":").append(s.activeMs)
                 .append(",\"pausas\":").append(s.pauseCount).append(",\"titulos\":[\n");
         boolean first = true;
         for (SubTestEngine.Row r : s.rows) {

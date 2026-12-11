@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * Teste de legendas (modo escondido): a lógica toda, sem Android, para ser provada na JVM. Mede, por título, sem tocar vídeo: pesquisa de legendas PT,
  * moviehash (128 KB + tamanho), escolha da legenda e, na fase de áudio, o acerto pelo áudio só com janelas HTTP Range.
  *
- * Modos: COMPLETO (por título: fase leve + áudio com a fonte que o player escolheria e as janelas do motor de produção, mais o motor antigo para comparar)
+ * Modos: COMPLETO (por título: fase leve + áudio com a fonte que o player escolheria e as janelas do motor de produção, e, só se RUN_OLD_ENGINE estiver ligado, o motor antigo para comparar; desligado por omissão)
  * e POUPANÇA (fase leve em todos os títulos; áudio só numa amostra de N, com a fonte 1080p mais leve e só a etapa 1 do motor (3 janelas perto)).
  * Limite de dados em bytes (-1 = sem limite): pára sozinho e fica com os resultados do que já fez. Pausa por rede errada, bateria < 20 % sem carregar
  * e (na TV) quando o utilizador começa a ver algo; retoma onde ficou. O estado é Serializable: sobrevive a o processo morrer.
@@ -22,6 +22,9 @@ final class SubTestEngine {
     static final long GB = 1L << 30;
     static final int NETK_NONE = 0, NETK_WIFI = 1, NETK_MOBILE = 2;
     /** o teste por omissão e as escolhas do ecrã: quantos títulos medir (sorteados de todo o catálogo) */
+    /** o passo "motor antigo" (corre o motor antigo só para comparar) está desligado por omissão: o teste é mais rápido e gasta menos dados. Para o voltar a ligar: true aqui ou, em builds de teste, extra de intent gfMotorAntigo=1 */
+    static final boolean RUN_OLD_ENGINE = false;
+
     static final int DEFAULT_TITLES = 50;
     static final int[] TITLE_CHOICES = {50, 100, 300};
 
@@ -34,7 +37,7 @@ final class SubTestEngine {
         long seed = newSeed();
         /** só nos testes automáticos: servidor falso (catálogos, fontes, legendas) em vez da conta */
         String mockBase;
-        boolean compareOld = true;
+        boolean compareOld = RUN_OLD_ENGINE;
     }
 
     static long newSeed() { return new java.security.SecureRandom().nextLong(); }

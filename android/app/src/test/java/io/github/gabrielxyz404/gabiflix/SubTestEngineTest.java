@@ -11,7 +11,7 @@ public class SubTestEngineTest {
     static final String SECRET_URL = "https://torrentio.strem.fun/realdebrid=ABCDEF0123456789ABCDEF0123456789ABCDEF/stream/movie/tt1.json";
 
     static class FakeMeasurer implements SubTestEngine.Measurer {
-        int lights, audios;
+        int lights, audios, oldRuns;
         long lightBytes = 200_000, audioBytes = 60L << 20;
         Runnable beforeTitle;
         public List<SubTestEngine.Title> pick(SubTestEngine.Config c) {
@@ -38,6 +38,7 @@ public class SubTestEngineTest {
             r.audioDone = true; r.audio = r.idx % 5 == 0 ? "FIX" : r.idx % 7 == 0 ? "REFUSED" : "OK";
             r.offsetMs = r.idx % 5 == 0 ? -3000 : 0; r.audioMs = 8000 + r.idx * 10L; r.estErrMs = 90; r.windows = 3; r.winsAgree = 3; r.winsValid = 3; r.origem = "near_etapa1";
             r.note = "veio de " + SECRET_URL + " token=SEGREDOSEGREDOSEGREDOSEGREDO123456";
+            if (old) oldRuns++;
             if (old) { r.oldDone = true; r.oldAudio = "OK"; r.oldOffsetMs = r.offsetMs + 40; r.oldMs = 20000; }
         }
     }
@@ -389,5 +390,35 @@ public class SubTestEngineTest {
         e.st.finished = false; e.st.cancelled = false;   // teste ainda a correr (descarga parcial)
         assertTrue(SubTestReport.summary(e.st).contains("parcial (o teste não acabou"));
         assertTrue(SubTestReport.json(e.st).contains("\"concluido\":false"));
+    }
+
+    @Test public void oldEngineStepDoesNotRunByDefaultAndTheReportStaysCoherent() {
+        assertFalse("RUN_OLD_ENGINE desligado por omissão", SubTestEngine.RUN_OLD_ENGINE);
+        assertFalse(new SubTestEngine.Config().compareOld);
+        SubTestEngine.Config c = cfg(SubTestEngine.MODE_COMPLETE, 12, -1);   // cfg() não mexe em compareOld: fica o valor por omissão
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null);
+        e.run();
+        assertTrue(e.st.finished);
+        assertTrue(m.audios > 0);
+        assertEquals("o motor antigo não corre", 0, m.oldRuns);
+        assertEquals(0L, e.st.bytesOld);
+        String all = SubTestReport.summary(e.st) + SubTestReport.txt(e.st) + SubTestReport.json(e.st);
+        assertFalse(all, all.contains("motor antigo"));
+        assertFalse(all, all.contains("bytes_motor_antigo"));
+        assertFalse(all, all.contains("\"antigo"));
+        assertFalse(all, all.contains("0/0"));
+        assertFalse(all, all.contains("NaN"));
+    }
+
+    @Test public void oldEngineStepStillRunsWhenSwitchedOnAndTheReportComparesIt() {
+        SubTestEngine.Config c = cfg(SubTestEngine.MODE_COMPLETE, 12, -1);
+        c.compareOld = true;
+        FakeMeasurer m = new FakeMeasurer();
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null);
+        e.run();
+        assertEquals(m.audios, m.oldRuns);
+        assertTrue(SubTestReport.txt(e.st).contains("motor antigo: concorda com o novo em"));
+        assertTrue(SubTestReport.json(e.st).contains("\"antigo\":\"OK\""));
     }
 }

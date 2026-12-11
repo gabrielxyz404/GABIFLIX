@@ -4,14 +4,14 @@ import java.util.Locale;
 
 /**
  * Custo estimado do teste de legendas (dados e tempo), em Java puro (provado na JVM). Os números por título vêm do desenho do teste (Completo: fase leve + 3 janelas de
- * 90 s da fonte do player + o motor antigo, cerca de 0,7 GB; Poupança: fase leve em todos + amostra com 3 janelas da fonte 1080p mais leve, cerca de 0,18 GB).
+ * 90 s da fonte do player, cerca de 0,3 GB, mais cerca de 0,4 GB se o motor antigo (só para comparar; desligado por omissão) estiver ligado, 0,7 GB no total; Poupança: fase leve em todos + amostra com 3 janelas da fonte 1080p mais leve, cerca de 0,18 GB).
  * O TEMPO é só uma ordem de grandeza: usa velocidades típicas (Wi-Fi 40 Mbps, 5G 25 Mbps) e um custo fixo por título; depende da ligação, e o ecrã de progresso
  * troca esta estimativa pela real (média dos títulos já acabados) logo a seguir ao 1.º título.
  */
 final class SubTestEstimate {
     private SubTestEstimate() {}
 
-    static final double LIGHT_GB = 0.0003, COMPLETE_AUDIO_GB = 0.7, SAVER_AUDIO_GB = 0.18;
+    static final double LIGHT_GB = 0.0003, COMPLETE_AUDIO_GB = 0.3, OLD_ENGINE_GB = 0.4, SAVER_AUDIO_GB = 0.18;
     /** MB/s úteis (megabits típicos / 8) */
     static final double WIFI_MBPS = 40, MOBILE_MBPS = 25;
     /** segundos fixos por título além da transferência: fase leve (pesquisas, moviehash, legenda) e análise do áudio (arranque, descodificação, ajuste) */
@@ -30,11 +30,16 @@ final class SubTestEstimate {
 
     /** titles = quantos títulos; sampleN = amostra de áudio da Poupança (limitada aos títulos); net = NET_WIFI ou NET_MOBILE; limitBytes < 0 = sem limite */
     static Cost of(int mode, int titles, int sampleN, int net, long limitBytes) {
+        return of(mode, titles, sampleN, net, limitBytes, SubTestEngine.RUN_OLD_ENGINE);
+    }
+
+    /** oldEngine: conta o passo "motor antigo" (só no Completo; a Poupança nunca o corre) */
+    static Cost of(int mode, int titles, int sampleN, int net, long limitBytes, boolean oldEngine) {
         Cost c = new Cost();
         double mbps = net == SubTestEngine.NET_MOBILE ? MOBILE_MBPS : WIFI_MBPS;
         double bytesPerSec = mbps * 1_000_000 / 8.0;
         int audio = mode == SubTestEngine.MODE_COMPLETE ? titles : Math.min(sampleN, titles);
-        double audioGb = mode == SubTestEngine.MODE_COMPLETE ? COMPLETE_AUDIO_GB : SAVER_AUDIO_GB;
+        double audioGb = mode == SubTestEngine.MODE_COMPLETE ? COMPLETE_AUDIO_GB + (oldEngine ? OLD_ENGINE_GB : 0) : SAVER_AUDIO_GB;
         c.gb = titles * LIGHT_GB + audio * audioGb;
         double secs = titles * LIGHT_SECS + audio * AUDIO_SECS + c.gb * SubTestEngine.GB / bytesPerSec;
         c.ms = Math.round(secs * 1000);
