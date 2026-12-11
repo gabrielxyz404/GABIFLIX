@@ -30,6 +30,8 @@ jobs:
           ./mac/tests/updateparse/run.sh
           ./mac/tests/recovery/run.sh
           ./mac/tests/sanitizer/run.sh
+          ./mac/tests/subaddons/run.sh
+          ./mac/tests/analiseaddon/run.sh
           python3 tools/versao/test_versao.py
       - name: Ler a versão mostrada (ficheiro VERSAO; não sobe sozinha)
         run: |

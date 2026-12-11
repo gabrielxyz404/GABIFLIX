@@ -195,6 +195,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     // legendas baixadas (arquivos já em UTF-8) e as que já vinham no vídeo
     private var cands: [SubtitleSync.Cand] = []
+    private var addonInfo = ""   // AnalysisAddons.section: pt_disponiveis, candidatas PT e nota por addon (só nomes) para o relatório ANALISE
     private var subsDownloaded = false
     private var subsAttached = false
     private var addedSubs = 0
@@ -1630,6 +1631,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                     } else { sr = plain }
                 }
             }
+            if let s = sr { for f in s.pt where f.origin.isEmpty { f.origin = "OpenSubtitles" } }   // um só addon: sem nome o relatório não diria de onde veio
             var hashHits = 0
             if let s = sr {
                 for f in s.pt where f.hashMatch { hashHits += 1 }
@@ -1650,7 +1652,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             var merged: [SubtitleSync.Found] = []
             var seen = Set<String>()
             for f in (sr?.pt ?? []) where seen.insert(f.url).inserted { merged.append(f) }
-            for u in given where u.hasPrefix("http") && seen.insert(u).inserted { merged.append(SubtitleSync.Found(u, false, "por")) }
+            for u in given where u.hasPrefix("http") && seen.insert(u).inserted { let g = SubtitleSync.Found(u, false, "por"); g.origin = "site"; merged.append(g) }
             while merged.count > SubtitlePre.maxPt { merged.removeLast() }   // no máximo 5 legendas PT por título
             self?.log("candidatas para baixar: \(merged.count) (do site: \(given.count))")
 
@@ -1746,9 +1748,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let trusted = (ar.refKind == "outro idioma" && (embRef || !assumed)) || ar.refKind == "PT do hash"
 
             let fId = idLine, fRef = refLine, fHash = hashLine
+            let fAddon = AnalysisAddons.section(pt: merged, note: sr?.note ?? "", total: sr?.total ?? 0)
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.cands = ok
+                self.addonInfo = fAddon
                 self.refStartsAll = refStarts
                 self.diagId = fId
                 self.diagRef = fRef
@@ -2104,7 +2108,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         autoProgress = ""
         autoCtx = AutoCtx()
         autoCtx.track = track
-        if let c = candForTrack(track), !c.origin.isEmpty { autoCtx.source = "externa addon=" + String(c.origin.filter { $0.isLetter || $0.isNumber || " ._+-".contains($0) }) }
+        if let c = candForTrack(track), !c.origin.isEmpty { autoCtx.source = AnalysisAddons.sourceLabel(origin: c.origin) }
         autoCtx.edits = userEdits
         autoCtx.delayAtStart = subDelayMs
         log("sincronização: toque #\(autoAttempts) faixa=\(track) atraso=\(subDelayMs) ms (sempre analisa de novo; limite \(Int(PlayerWindowController.autoBudgetS)) s)")
@@ -2156,7 +2160,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         notice(msg, seconds: 8)
         AnalysisReport.send(origin: "botao_sincronizar", result: label, reason: reason, scale: res?.scale ?? 1.0, offsetMs: res?.offsetMs ?? 0, z: res?.z ?? 0,
                             subSource: autoCtx.source, fpsHint: AnalysisReport.fpsHint(res?.scale ?? 1.0), url: url, durationMs: Int(player.media?.length.intValue ?? 0),
-                            attempt: autoAttempts, engineBody: res?.report ?? "")
+                            attempt: autoAttempts, engineBody: res?.report ?? "", addonInfo: addonInfo)
         if let m = manual, !finished {
             syncReason = m
             showSyncPanel()

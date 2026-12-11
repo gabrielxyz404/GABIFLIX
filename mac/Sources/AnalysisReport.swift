@@ -53,7 +53,7 @@ enum AnalysisReport {
     }
 
     /// a limpeza é a de ReportSanitizer (a mesma do Android), aplicada aqui e outra vez no envio (post): nada sai sem passar por ela
-    static func clean(_ s: String) -> String { ReportSanitizer.clean(s) }
+    static func clean(_ s: String) -> String { ReportSanitizer.clean(SubtitleAddons.scrub(s)) }   // + as chaves dos addons da conta (SubtitleAddons.scrub)
 
     private static func osLine() -> String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
@@ -68,10 +68,9 @@ enum AnalysisReport {
     /** quem quiser saber o veredito de cada análise (fonte de outra versão): (origem, resultado, motivo, corpo do motor). Chamado na thread de quem envia; o ouvinte passa para a principal */
     static var onVerdict: ((String, String, String, String) -> Void)?
 
-    /** monta e envia (numa fila de fundo); nunca bloqueia nem falha para quem chama */
-    static func send(origin: String, result: String, reason: String, scale: Double, offsetMs: Double, z: Double, subSource: String, fpsHint: String,
-                     url: URL, durationMs: Int, attempt: Int, engineBody: String) {
-        onVerdict?(origin, result, reason, engineBody)
+    /** o texto do relatório, já limpo (nada com endereço ou chave sai daqui); addonInfo = AnalysisAddons.section (pt_disponiveis, candidatas, nota por addon) */
+    static func buildText(origin: String, result: String, reason: String, scale: Double, offsetMs: Double, z: Double, subSource: String, fpsHint: String,
+                          url: URL, durationMs: Int, attempt: Int, engineBody: String, addonInfo: String = "") -> String {
         var b = "FramePlay \(appVersion()) | ANALISE | processo main\n"
         b += "Aparelho: \(osLine())\n"
         b += "origem=\(origin) tentativa=\(attempt)\n"
@@ -79,9 +78,18 @@ enum AnalysisReport {
         b += "motivo=\(reason)\n"
         b += String(format: "escala=%.6f deslocamento_ms=%.0f z=%.1f\n", scale, offsetMs, z)
         b += "legenda=\(subSource) fps_dica=\(fpsHint)\n"
+        b += addonInfo
         b += "fluxo=\(streamType(url)) duracao_s=\(durationMs / 1000)\n"
         if !engineBody.isEmpty { b += "\n" + engineBody }
-        let text = clean(b)
+        return clean(b)
+    }
+
+    /** monta e envia (numa fila de fundo); nunca bloqueia nem falha para quem chama */
+    static func send(origin: String, result: String, reason: String, scale: Double, offsetMs: Double, z: Double, subSource: String, fpsHint: String,
+                     url: URL, durationMs: Int, attempt: Int, engineBody: String, addonInfo: String = "") {
+        onVerdict?(origin, result, reason, engineBody)
+        let text = buildText(origin: origin, result: result, reason: reason, scale: scale, offsetMs: offsetMs, z: z, subSource: subSource, fpsHint: fpsHint,
+                             url: url, durationMs: durationMs, attempt: attempt, engineBody: engineBody, addonInfo: addonInfo)
         if offline {
             log?("ANALISE (teste: não enviada)\n" + text)
             lastStatus = "offline"
