@@ -262,7 +262,7 @@ public final class Bancada {
                 for (Map.Entry<String, String[]> ve : variantes().entrySet()) {
                     try {
                         final String[] toks = ve.getValue();
-                        Eng ev = engineV5(ctx, pool, ab -> { for (String t : toks) aplicaVar(t, ab); });
+                        Eng ev = engineV5(ctx, pool, (ab, ap) -> { for (String t : toks) aplicaVar(t, ab, ap); });
                         vj.raw(ve.getKey(), ev.toJsonVar());
                     } catch (Throwable t) { vj.raw(ve.getKey(), "{\"erro\":\"" + J.esc(String.valueOf(t)) + "\"}"); }
                 }
@@ -722,26 +722,21 @@ public final class Bancada {
     static long crc32(String id) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(id.getBytes(StandardCharsets.UTF_8)); return c.getValue(); }
 
     // ------------------------------------------------------------------------------------------------ variantes do arbitro (so bancada; o motor nao muda)
-    /** as regras que se afrouxam (uma a uma e todas juntas) e o refino fino; o primeiro grupo e cada uma sozinha */
-    static final String[] SOLTAS = {"contra1", "tercos0", "cobmin10", "big3", "fam25", "a"};
+    /** 2.a corrida: o conjunto seguro da 1.a (orc12 + contra1 + cobmin10), a tolerancia final (tol150) e o teto do refino (ref800), cada um isolado e combinados */
+    static final String[] SEG = {"orc12", "contra1", "cobmin10"};
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
-        for (String t : new String[]{"contra1", "tercos0", "cobmin10", "big3", "fam25", "margem15", "orc12", "a", "f1", "f2", "f3", "semmembro"}) m.put(t, new String[]{t});
-        m.put("todas", SOLTAS);
-        for (String x : SOLTAS) {
-            ArrayList<String> r = new ArrayList<>();
-            for (String t : SOLTAS) if (!t.equals(x)) r.add(t);
-            m.put("todas_sem_" + x, r.toArray(new String[0]));
-        }
-        for (String f : new String[]{"f1", "f2", "f3"}) {
-            ArrayList<String> r = new ArrayList<>(Arrays.asList(SOLTAS));
-            r.add(f);
-            m.put("todas+" + f, r.toArray(new String[0]));
-        }
+        m.put("seg", SEG);
+        m.put("tol150", new String[]{"tol150"});
+        m.put("ref800", new String[]{"ref800"});
+        m.put("tol150+ref800", new String[]{"tol150", "ref800"});
+        m.put("seg+tol150", new String[]{"orc12", "contra1", "cobmin10", "tol150"});
+        m.put("seg+ref800", new String[]{"orc12", "contra1", "cobmin10", "ref800"});
+        m.put("total", new String[]{"orc12", "contra1", "cobmin10", "tol150", "ref800"});
         return m;
     }
 
-    static void aplicaVar(String t, Arbiter.Params ab) {
+    static void aplicaVar(String t, Arbiter.Params ab, AudioAligner.Params ap) {
         switch (t) {
             case "contra1": ab.maxContra = 1; break;                       // uma regiao com pico forte noutro atraso ja nao veta
             case "tercos0": ab.thirdsRule = false; break;                  // sem a regra dos tercos
@@ -750,11 +745,13 @@ public final class Bancada {
             case "fam25": ab.famCoverage = 0.25; break;                    // familia 1,001: 55 % -> 25 %
             case "margem15": ab.margin = 1.5; break;                       // margem sobre a 2.a hipotese 2,5 -> 1,5
             case "orc12": ab.maxRegions = 12; ab.extraWins = 9; ab.extraFracs = new double[]{0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72}; break;   // ate 12 janelas no total (3 + 9)
-            case "a": ab.coverRetry = true; aplicaVar("orc12", ab); break; // "mais cobertura antes de recusar"
+            case "a": ab.coverRetry = true; aplicaVar("orc12", ab, ap); break; // "mais cobertura antes de recusar"
             case "f1": ab.fineMode = 1; break;
             case "f2": ab.fineMode = 2; break;
             case "f3": ab.fineMode = 3; break;
             case "semmembro": ab.memberRetry = false; break;
+            case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
+            case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);
         }
     }
@@ -762,7 +759,7 @@ public final class Bancada {
     // ------------------------------------------------------------------------------------------------ o motor v5 (consenso + árbitro) pelo mesmo pool e as mesmas janelas
     static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception { return engineV5(ctx, pool, null); }
 
-    static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool, java.util.function.Consumer<Arbiter.Params> mod) throws Exception {
+    static Eng engineV5(Ctx ctx, List<SubtitleSync.Cand> pool, java.util.function.BiConsumer<Arbiter.Params, AudioAligner.Params> mod) throws Exception {
         long tEng = System.nanoTime();
         Eng E = new Eng();
         SubtitleSync.Cand active = pool.get(0);
@@ -800,9 +797,9 @@ public final class Bancada {
         }
         final Heard heard = new Heard(ctx);
         Arbiter.Params AB = new Arbiter.Params();
-        if (mod != null) mod.accept(AB);
-        AB.bytesPerSec = ctx.durMs > 0 ? ctx.size / (ctx.durMs / 1000.0) : 0;
         AudioAligner.Params AP = new AudioAligner.Params();
+        if (mod != null) mod.accept(AB, AP);
+        AB.bytesPerSec = ctx.durMs > 0 ? ctx.size / (ctx.durMs / 1000.0) : 0;
         AP.posMs = POS_MS;
         long s0 = System.nanoTime();
         V5Flow.Out out = V5Flow.run(in.toArray(new V5Flow.SubIn[0]), 0, ctx.durMs, POS_MS, WIN_MS, (st, ln) -> heard.get(st, ln), AP, AB, new Consensus.Params(), POS_MS);
