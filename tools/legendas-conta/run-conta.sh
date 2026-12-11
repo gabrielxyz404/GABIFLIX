@@ -14,6 +14,7 @@ CHAVE=SEGREDOCHAVE0123456789
 adb install -r "$APK" || exit 1
 adb root >/dev/null 2>&1; sleep 3
 adb shell settings put global hide_error_dialogs 1
+adb logcat -G 16M >/dev/null 2>&1   # o registo cheio de gfTrace enche o buffer de 256 KB em poucos minutos e perdia as linhas do arranque
 glog() { adb logcat -v epoch -d 2>/dev/null; }
 snap() { adb exec-out screencap -p > "$OUT/$1.png"; }
 FAILS=0
@@ -25,7 +26,9 @@ t_de() { grep -m1 -E "$2" $OUT/log-$1.txt | awk '{print $1}'; }   # instante (ep
 start() {   # $1 = nome, $2 = porta do principal, $3 = gfSubBases
   local nome=$1 porta=$2 subb=$3
   adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c
-  local subsx="--es gfTestSubs $BASE/rk1.srt"; [ -n "$SEMSUBS" ] && subsx=""
+  local subsx="--es gfTestSubs $BASE/rk1.srt"
+  # sem gfTestSubs o gancho abre o filme de demonstracao e ignora o resto: "nenhuma" nao e http, por isso nao entra como legenda do site
+  if [ -n "$SEMSUBS" ]; then subsx="--es gfTestSubs nenhuma"; fi
   adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $BASE/t.mkv $subsx --es gfTestType movie --es gfTestId tt9999999 --es gfTestTitle 'Filme Teste' \
     --es gfBases '[{\"n\":\"fake\",\"b\":\"http://10.0.2.2:$porta\"}]' --es gfMetaBase http://10.0.2.2:$porta --es gfSubsBase http://10.0.2.2:$porta --es gfSrcAddon fake --es gfSrcName 'Fake 1080p' \
     --es gfSrcFile Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv --es gfSrcTitle Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv --es gfNoReport true --es gfTrace 1 --es gfRx 1 --es gfAudioStartSec 8 \
@@ -68,7 +71,8 @@ fatal erro && bad "erro: erro fatal" || ok "erro: sem erro fatal"
 : > /tmp/addon-8025.req
 SEMSUBS=1 start ia 8021 "[{\"n\":\"Auto-Subs\",\"b\":\"http://10.0.2.2:8025/$CHAVE\"}]"
 espera "legenda de IA \(Auto-Subs\): (chegou|não chegou)" 40; sleep 4; snap ia-1; filtra ia
-grep -E "addons de legendas:|legenda de IA" $OUT/log-ia.txt | cut -c1-300 | head -8 | tee -a $OUT/resultado.txt
+grep -E "addons de legendas:|legenda de IA|candidatas para baixar|legendas PT válidas|hash=|hash não|Vídeo|AVISO na tela" $OUT/log-ia.txt | cut -c1-300 | head -20 | tee -a $OUT/resultado.txt
+echo "ia: linhas no registo = $(wc -l < $OUT/log-ia.txt); am: $(head -c 300 $OUT/am-ia.txt)" | tee -a $OUT/resultado.txt
 grep -E "addons de legendas:.*Auto-Subs=.*IA \(último recurso, usada\)" $OUT/log-ia.txt >/dev/null && ok "ia: o addon de IA é o último recurso e foi usado (sem PT humana)" || bad "ia: a nota não mostra a IA como último recurso usado"
 grep -E "legenda de IA \(Auto-Subs\): a pedir em segundo plano" $OUT/log-ia.txt >/dev/null && ok "ia: o nome do addon (Auto-Subs) aparece, não 'Addon'" || bad "ia: sem o pedido em segundo plano com o nome do addon"
 grep -E "legendas PT válidas: 0" $OUT/log-ia.txt >/dev/null && ok "ia: o arranque terminou sem a legenda de IA (não esperou)" || bad "ia: o arranque não terminou sem a IA"
