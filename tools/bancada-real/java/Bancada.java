@@ -582,6 +582,7 @@ public final class Bancada {
             j.s("membros", v5Membros.length() > 600 ? v5Membros.substring(0, 600) : v5Membros).i("janelas", windows).i("v5_extra", v5Extra).i("v5_regioes", v5Regioes).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls);
             j.n("escala", scale).n("deslocamento_ms", offMs).n("fino_ms", fine).i("on_n", onN).n("on_corr", onCorr);
             j.i("audio_s", audioMs / 1000).i("bytes_est", bytes).i("cpu_ms", v5CpuMs);
+            j.z("snapk", note.contains("snapK:"));
             return j.end().toString();
         }
         static String arr(double[] a) {
@@ -729,13 +730,10 @@ public final class Bancada {
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
         String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
-        m.put("safe", SAFE);
         m.put("sfr", SFR);
-        m.put("early", new String[]{"early"});
-        m.put("pickw", new String[]{"pickw"});
-        m.put("sfr+early", cat(SFR, new String[]{"early"}));
-        m.put("sfr+pickw", cat(SFR, new String[]{"pickw"}));
-        m.put("sfr+early+pickw", cat(SFR, new String[]{"early", "pickw"}));
+        m.put("sfr+snapk", cat(SFR, new String[]{"snapk"}));
+        m.put("sfr+pickev", cat(SFR, new String[]{"pickev"}));
+        m.put("sfr+snapk+pickev", cat(SFR, new String[]{"snapk", "pickev"}));
         return m;
     }
 
@@ -761,6 +759,7 @@ public final class Bancada {
             case "refmore": ab.refineMore = true; break;                   // APPLY com cobertura < 60 %: +3 janelas so para afinar o delta, mesma hipotese
             case "early": ab.earlyContra = true; break;                    // contradicao precoce: 1 regiao a contradizer com poucas regioes pede mais janelas em vez de SEGMENT_MISMATCH
             case "pickw": ab.pickWhole = true; break;                      // escolha de membro: a ativa so liga ao pivo por troco parcial/partido -> membro PT com ligacao inteira
+            case "pickev": ab.pickEvid = true; break;                      // escolha de membro por prova propria (a ativa sem prova e outro membro forte que concorda com o pivo)
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);
