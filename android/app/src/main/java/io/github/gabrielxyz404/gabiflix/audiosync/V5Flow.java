@@ -338,7 +338,7 @@ public final class V5Flow {
             if (bad > 0 && good > 0) { v.state = Arbiter.NEED_MORE; v.note = "estabilidade por subamostras: o APPLY so aparece em alguns (" + sb.toString().trim() + "); " + v.note; }
             else v.note = "(estabilidade:" + sb + ") " + v.note;
         }
-        if ((AB.loroGate || AB.determ) && v.state == Arbiter.APPLY && v.best != null && !v.best.cur) {
+        if ((AB.loroGate || (AB.determ && !AB.detNoLoro)) && v.state == Arbiter.APPLY && v.best != null && !v.best.cur) {
             String why = loro(v, gi, curK, curD, durMs, AB, whole, G.nGroups);
             if (why != null) { v.state = Arbiter.REJECT; v.note = "LORO trava o APPLY: " + why + "; " + v.note; }
         }

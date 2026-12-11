@@ -88,6 +88,8 @@ public final class Arbiter {
         public boolean lowCovVeto = false, lowCovPerm = false;
         /** determ: politica de janela falhada depois da repeticao: false = saltar a posicao (conta no orcamento); true = usar a proxima posicao pre-definida da lista */
         public boolean detNext = false;
+        /** determ sem a trava LORO (so a ordem canonica e a repeticao por janela falhada) */
+        public boolean detNoLoro = false;
         /** estabilidade por subamostras (sem 1/3 do filme de cada vez): se o APPLY so aparece em alguns, NEED_MORE */
         public boolean detStab = false;
         public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;
