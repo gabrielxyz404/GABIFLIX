@@ -40,6 +40,10 @@ final class SubTestEngine {
         boolean compareOld = RUN_OLD_ENGINE;
         /** só nos testes automáticos: addons de legendas da conta falsos, "nome=endereço,nome=endereço" (na conta a sério vêm do addonCollectionGet; nunca se guardam endereços reais) */
         String mockSubBases;
+        /** repetição: a lista EXATA de títulos de um teste anterior (em vez de sortear) e de onde veio (ultimo | ficheiro); seed passa a ser a do original. Campos novos: estados antigos ficam null/0 */
+        ArrayList<Title> repeatList;
+        String repeatDe = "";
+        long repeatSeed;
     }
 
     static long newSeed() { return new java.security.SecureRandom().nextLong(); }
@@ -305,9 +309,12 @@ final class SubTestEngine {
                 ctl.title = ""; ctl.step = "a escolher títulos";
                 st.phaseNote = "a escolher títulos";
                 publish();
-                st.titles.addAll(m.pick(cfg));
+                if (SubTestRepeat.isRepeat(cfg)) st.titles.addAll(SubTestRepeat.copy(cfg.repeatList));   // repetição: a mesma lista, sem sortear nem gastar dados
+                else {
+                    st.titles.addAll(m.pick(cfg));
+                    ctl.light.addAndGet(m.takePickBytes());
+                }
                 if (st.titles.size() > cfg.titles) { st.titles.subList(cfg.titles, st.titles.size()).clear(); }
-                ctl.light.addAndGet(m.takePickBytes());
             }
             boolean complete = cfg.mode == MODE_COMPLETE;
             if (st.phase == 1) {

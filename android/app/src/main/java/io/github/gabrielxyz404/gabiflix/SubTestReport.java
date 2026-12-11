@@ -158,6 +158,7 @@ final class SubTestReport {
         if (!used.isEmpty()) b.append("Rede em que os dados passaram: ").append(used).append('\n');
         b.append("Títulos sorteados de todo o catálogo: ").append(s.cfg.titles).append(" (proporção de filmes/séries, catálogos, décadas e géneros do catálogo)\n");
         b.append("Semente do sorteio: ").append(s.cfg.seed).append(" (a lista completa está no fim)\n");
+        if (SubTestRepeat.isRepeat(s.cfg)) b.append("REPETIÇÃO — ").append(SubTestRepeat.describe(s.cfg)).append(" (para comparar filme a filme)\n");
         b.append("Estado: ").append(s.limitHit ? "parou no limite de dados" : s.cancelled ? "cancelado (resultados do que foi feito)" : s.finished ? "concluído" : "parcial (o teste não acabou; resultados até ao último título medido)").append('\n');
         b.append("Títulos medidos: ").append(total).append(" de ").append(s.titles.isEmpty() ? s.cfg.titles : s.titles.size()).append('\n');
         b.append("Dados gastos: ").append(bytes(s.bytesLight + s.bytesAudio)).append(" (fase leve ").append(bytes(s.bytesLight)).append(", fase de áudio ").append(bytes(s.bytesAudio)).append(")\n");
@@ -367,7 +368,7 @@ final class SubTestReport {
     /** JSON completo (uma linha por título); títulos = código IMDb + nome */
     static String json(SubTestEngine.State s) {
         StringBuilder b = new StringBuilder();
-        b.append("{\"versao\":1,\"semente\":").append(s.cfg.seed).append(",\"titulos_pedidos\":").append(s.cfg.titles).append(",\"rede_usada\":\"").append(s.sawWifi && s.sawMobile ? "wifi+movel" : s.sawMobile ? "movel" : s.sawWifi ? "wifi" : "").append("\",\"modo\":\"").append(s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
+        b.append("{\"versao\":1,\"semente\":").append(s.cfg.seed).append(",\"titulos_pedidos\":").append(s.cfg.titles).append(repeatJson(s.cfg)).append(",\"rede_usada\":\"").append(s.sawWifi && s.sawMobile ? "wifi+movel" : s.sawMobile ? "movel" : s.sawWifi ? "wifi" : "").append("\",\"modo\":\"").append(s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
         b.append("\"rede\":\"").append(s.cfg.net == SubTestEngine.NET_WIFI ? "wifi" : "movel").append("\",\"limite_bytes\":").append(s.cfg.limitBytes).append(',');
         b.append("\"parou_no_limite\":").append(s.limitHit).append(",\"cancelado\":").append(s.cancelled).append(",\"concluido\":").append(s.finished).append(',');
         b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(s.bytesOld > 0 ? ",\"bytes_motor_antigo\":" + s.bytesOld : "").append(",\"tempo_ativo_ms\":").append(s.activeMs)
@@ -434,6 +435,12 @@ final class SubTestReport {
         }
         b.append("]}\n");
         return b.toString();
+    }
+
+    /** só nas repetições: ,"repete_de":"ultimo|ficheiro","repete_semente":N (a semente do teste original, igual à "semente" deste) */
+    static String repeatJson(SubTestEngine.Config c) {
+        if (!SubTestRepeat.isRepeat(c)) return "";
+        return ",\"repete_de\":\"" + (SubTestRepeat.DE_FICHEIRO.equals(c.repeatDe) ? "ficheiro" : "ultimo") + "\",\"repete_semente\":" + c.repeatSeed;
     }
 
     /** nome dos ficheiros descarregados: gabiflix-teste-legendas-yyyyMMdd-HHmm + extensão */
