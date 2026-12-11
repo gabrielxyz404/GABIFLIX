@@ -75,6 +75,8 @@ final class AudioSyncCore {
         /** v5: o resultado do fluxo consenso + arbitragem (nil = não correu) e a linha de números dele; v5Fallback = não havia grupo: quem chama usa o caminho v4 */
         var v5: AudioV5Flow.Out?
         var v5Line = ""
+        /** só números: fases do motor (espera das janelas, consenso, árbitro por ronda, CPU do fio do motor, VAD) */
+        var v5Phases = ""
         var v5Fallback = false
         /** v5: estado do árbitro depois do último pedido (NEED_MORE = o v4 pode ser consultado, com a regra de AudioV5Flow.v4Agrees) */
         var v5State = -1
@@ -903,7 +905,7 @@ final class AudioSyncCore {
             self.cachePut(w)
             return w
         }
-        let cw0 = AudioSyncCore.nowMs()
+        let cw0 = AudioSyncCore.nowMs(), cpu0 = AudioSyncCore.threadCpuMs()
         let out: AudioV5Flow.Out
         do { out = try AudioV5Flow.run(subs, 0, durMs, posMs, AudioSyncCore.winMs, grab, APf, ABf, CP, posMs) }
         catch { o.kind = .error; o.note = "erro: \(error)"; return o }
@@ -914,7 +916,8 @@ final class AudioSyncCore {
         o.v5Kept = kept
         o.v5Line = AudioV5Flow.summary(out)
         o.v5State = out.verdict?.state ?? -1
-        log("v5: " + o.v5Line + " consenso_ms=\(out.consensusNs / 1_000_000) arbitro_ms=\(out.arbiterNs / 1_000_000)")
+        o.v5Phases = out.phases() + " cpu_fio_motor_ms=\(AudioSyncCore.threadCpuMs() - cpu0) vad_wall_ms=\(o.st.vadMs) vad_cpu_ms=\(o.st.vadCpuMs)"
+        log("v5: " + o.v5Line + " consenso_ms=\(out.consensusNs / 1_000_000) arbitro_ms=\(out.arbiterNs / 1_000_000) | " + o.v5Phases)
         if cap.isCancelled { o.kind = .cancelled; o.note = "cancelado"; return o }
         o.windows = cachedWindows()
         if out.noGroup { o.v5Fallback = true; o.kind = .refused; o.note = out.note + " | " + o.v5Line; return o }

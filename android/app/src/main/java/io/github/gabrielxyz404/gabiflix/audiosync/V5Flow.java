@@ -35,6 +35,17 @@ public final class V5Flow {
         public boolean noGroup;
         public int windows, regions, rounds;
         public long audioMs, consensusNs, arbiterNs, bytesEst, extraBytes;
+        /** tempo (ns) em que o motor esteve parado à espera das janelas (rede + descodificação + VAD, vistas do fio do motor) e o do árbitro por ronda */
+        public long grabNs;
+        public final ArrayList<Long> roundNs = new ArrayList<>();
+        private long lastArbiterNs;
+        public void endRound() { rounds++; roundNs.add(arbiterNs - lastArbiterNs); lastArbiterNs = arbiterNs; }
+        /** só números: fases do motor em ms (espera das janelas, consenso, árbitro total e por ronda) */
+        public String phases() {
+            StringBuilder b = new StringBuilder(String.format(java.util.Locale.ROOT, "fases_ms espera_janelas=%d consenso=%d arbitro=%d rondas_arbitro=[", grabNs / 1_000_000, consensusNs / 1_000_000, arbiterNs / 1_000_000));
+            for (int i = 0; i < roundNs.size(); i++) b.append(i > 0 ? "," : "").append(roundNs.get(i) / 1_000_000);
+            return b.append(']').toString();
+        }
         /** quantas janelas curtas extra se pediram e se o orçamento de bytes as limitou */
         public int extraWins;
         public boolean budgetStop;
@@ -69,8 +80,9 @@ public final class V5Flow {
 
     static final class GroupInfo { int g; Cue[] mask; boolean hasPt; ArrayList<Arbiter.Obs> obs = new ArrayList<>(); }
 
-    public static Out run(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grab, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
+    public static Out run(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grabIn, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
         Out o = new Out();
+        final Grab grab = (st, ln) -> { long tg = System.nanoTime(); try { return grabIn.get(st, ln); } finally { o.grabNs += System.nanoTime() - tg; } };
         Consensus.Track[] tr = new Consensus.Track[subs.length];
         for (int i = 0; i < subs.length; i++) tr[i] = Consensus.track(subs[i].id, subs[i].cues);
         long t0 = System.nanoTime();
@@ -145,7 +157,7 @@ public final class V5Flow {
             }
             v = Arbiter.decide(all, curK, curD, durMs, AB, whole);
             o.arbiterNs += System.nanoTime() - ta;
-            o.rounds++;
+            o.endRound();
             if (v.state != Arbiter.NEED_MORE || added == 0 || heard.size() >= maxWins) break;
             Arbiter.Cand b = v.best;
             Cue[] m = b == null ? subs[G.root[ga]].cues : gi[b.g].mask;
@@ -207,7 +219,7 @@ public final class V5Flow {
                 v = Arbiter.decide(all, curK, curD, durMs, AB, whole);
                 b0 = v.best;   // as janelas extra seguintes planeiam-se pela melhor hipótese ATUAL
                 o.arbiterNs += System.nanoTime() - ta;
-                o.rounds++;
+                o.endRound();
             }
             o.extraWins = extra;
             o.extraBytes = extraBytes;
