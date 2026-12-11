@@ -1,0 +1,183 @@
+OK     pos0: swift accepted=1 off=0.0 raw=-3.6 k=1.000000 z=11.48 | esperado accepted=1 off=0.0 k=1.000000 z=11.48 | 260 ms | 
+OK     pos1: swift accepted=1 off=6997.5 raw=6997.5 k=1.000000 z=14.51 | esperado accepted=1 off=6997.5 k=1.000000 z=14.51 | 242 ms | 
+OK     pos2: swift accepted=1 off=-45000.9 raw=-45000.9 k=1.000000 z=13.20 | esperado accepted=1 off=-45000.9 k=1.000000 z=13.20 | 232 ms | 
+OK     pos3: swift accepted=1 off=119997.0 raw=119997.0 k=1.000000 z=14.93 | esperado accepted=1 off=119997.0 k=1.000000 z=14.93 | 256 ms | 
+OK     pos4: swift accepted=1 off=-56.0 raw=-56.0 k=1.042709 z=12.26 | esperado accepted=1 off=-56.0 k=1.042709 z=12.26 | 233 ms | 
+OK     pos5: swift accepted=1 off=12050.2 raw=12050.2 k=0.959040 z=10.37 | esperado accepted=1 off=12050.2 k=0.959040 z=10.37 | 227 ms | 
+OK     pos6: swift accepted=1 off=-2066.0 raw=-2066.0 k=1.041667 z=11.83 | esperado accepted=1 off=-2066.0 k=1.041667 z=11.83 | 219 ms | 
+OK     pos7: swift accepted=1 off=0.0 raw=-2.7 k=1.000000 z=14.18 | esperado accepted=1 off=0.0 k=1.000000 z=14.18 | 222 ms | 
+OK     neg8: swift accepted=0 off=-112627.1 raw=-112627.1 k=0.914273 z=5.81 | esperado accepted=0 off=-112627.1 k=0.914273 z=5.81 | 262 ms | z baixo; pico ambíguo; escala fora das razões de fps; janelas discordam; 
+OK     neg9: swift accepted=0 off=-300070.1 raw=-300070.1 k=0.934063 z=5.22 | esperado accepted=0 off=-300070.1 k=0.934063 z=5.22 | 321 ms | z baixo; pico ambíguo; escala fora das razões de fps; 
+OK     neg10: swift accepted=0 off=-75762.4 raw=-75762.4 k=0.926149 z=5.08 | esperado accepted=0 off=-75762.4 k=0.926149 z=5.08 | 259 ms | z baixo; pico ambíguo; escala fora das razões de fps; ajuste contradiz as janelas (> 1 s); 
+OK     neg11: swift accepted=0 off=-308648.8 raw=-308648.8 k=1.000000 z=5.39 | esperado accepted=0 off=-308648.8 k=1.000000 z=5.39 | 224 ms | z baixo; pico ambíguo; ajuste contradiz as janelas (> 1 s); janelas discordam; 
+OK     vetores do motor: 12, divergentes: 0
+OK     PLAN dense-5700000 => 1360000,90000 3000000,90000 3635000,90000
+OK     PLAN dense-2400000 => 195000,90000 1360000,90000 2020000,90000
+OK     PLAN uniform-5700000 => 810000,90000 2805000,90000 4800000,90000
+OK     PLAN dense-sparse-4800000 => 675000,90000 2355000,90000 4035000,90000
+OK     PLAN dense-short-600000 => 45000,90000 255000,90000 465000,90000
+OK     SRT 1000,3500,10,1
+OK     SRT 4250,6000,0,0
+OK     SRT 7500,9250,24,1
+OK     SRT 3723004,3725999,13,1
+OK     SRT 600000,602000,0,0
+OK     SRT 11000,11020,12,1
+OK     sinal sintético igual ao do Java (-5713243986401912247) [DSPPCM checksum=-5713243986401912247]
+DSP em 45 ms
+OK     DSP: 2000 quadros (esperado 2000)
+OK     DSP: média 0.415192 (esperado 0.415192)
+OK     DSP: maior diferença nas amostras 0.00000 (limite 0,002)
+OK     fuzz: 120 sessões aleatórias, reverificação, planos, SRT e DSP sem travar (0 aceitas) em 14284 ms
+OK     replay real: deriva provada (deriva provada: escala 0.999000, resíduo 138 ms (reta sem escala deixaria 2061 ms), deriva medida 2988 ms nas janelas e 5621 ms no filme, 4 janelas confiáveis)
+OK     replay real: escala 0,999 (0.999)
+OK     replay real: deslocamento ~+14,6 s (14601.114320346445)
+OK     replay real: igual ao Java (offset 14601.114, resíduo sem escala 2060.697, resíduo 137.755, 4 confiáveis)
+OK     replay real: prova forte da porta relaxada (2060.696969696968 / 137.75543508868577)
+OK     replay real: desvios por janela iguais ao Java
+OK     replay real: o desvio máximo bruto passava de 200 ms (a janela fraca fora é a de z baixo)
+OK     replay real: as janelas concordam com a reta (7 de 7)
+OK     replay: janela forte a 450 ms da reta continua a recusar
+OK     replay: minoria a caber não chega
+OK     replay: atraso constante sem deriva
+OK     replay bancada: igual ao Java (offset -8771.251, resíduos 639.508 / 165.520, janela 4 fora)
+OK     replay bancada: sem prova forte a porta relaxada não vale
+OK     razões: 1.001001001001001 desl. 8000.0 provada (deriva provada: escala 1.001001, resíduo 58 ms (reta sem escala deixaria 2480 ms), deriva medida 4500 ms nas janelas e 5400 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.001001001001001 prova forte
+OK     razões: 1.001001001001001 janela fraca desviada cabe
+OK     razões: 1.001001001001001 desl. -12000.0 provada (deriva provada: escala 1.001001, resíduo 58 ms (reta sem escala deixaria 2480 ms), deriva medida 4500 ms nas janelas e 5400 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.001001001001001 prova forte
+OK     razões: 1.001001001001001 janela fraca desviada cabe
+OK     razões: 0.999 desl. 8000.0 provada (deriva provada: escala 0.999000, resíduo 58 ms (reta sem escala deixaria 2426 ms), deriva medida 4505 ms nas janelas e 5405 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.999 prova forte
+OK     razões: 0.999 janela fraca desviada cabe
+OK     razões: 0.999 desl. -12000.0 provada (deriva provada: escala 0.999000, resíduo 58 ms (reta sem escala deixaria 2426 ms), deriva medida 4505 ms nas janelas e 5405 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.999 prova forte
+OK     razões: 0.999 janela fraca desviada cabe
+OK     razões: 1.0427093760427095 desl. 8000.0 provada (deriva provada: escala 1.042709, resíduo 58 ms (reta sem escala deixaria 100448 ms), deriva medida 184320 ms nas janelas e 221184 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.0427093760427095 prova forte
+OK     razões: 1.0427093760427095 janela fraca desviada cabe
+OK     razões: 1.0427093760427095 desl. -12000.0 provada (deriva provada: escala 1.042709, resíduo 58 ms (reta sem escala deixaria 100448 ms), deriva medida 184320 ms nas janelas e 221184 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.0427093760427095 prova forte
+OK     razões: 1.0427093760427095 janela fraca desviada cabe
+OK     razões: 0.95904 desl. 8000.0 provada (deriva provada: escala 0.959040, resíduo 58 ms (reta sem escala deixaria 104681 ms), deriva medida 192192 ms nas janelas e 230631 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.95904 prova forte
+OK     razões: 0.95904 janela fraca desviada cabe
+OK     razões: 0.95904 desl. -12000.0 provada (deriva provada: escala 0.959040, resíduo 58 ms (reta sem escala deixaria 104681 ms), deriva medida 192192 ms nas janelas e 230631 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.95904 prova forte
+OK     razões: 0.95904 janela fraca desviada cabe
+OK     razões: 1.0416666666666667 desl. 8000.0 provada (deriva provada: escala 1.041667, resíduo 58 ms (reta sem escala deixaria 98094 ms), deriva medida 180000 ms nas janelas e 216000 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.0416666666666667 prova forte
+OK     razões: 1.0416666666666667 janela fraca desviada cabe
+OK     razões: 1.0416666666666667 desl. -12000.0 provada (deriva provada: escala 1.041667, resíduo 58 ms (reta sem escala deixaria 98094 ms), deriva medida 180000 ms nas janelas e 216000 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.0416666666666667 prova forte
+OK     razões: 1.0416666666666667 janela fraca desviada cabe
+OK     razões: 0.96 desl. 8000.0 provada (deriva provada: escala 0.960000, resíduo 58 ms (reta sem escala deixaria 102124 ms), deriva medida 187500 ms nas janelas e 225000 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.96 prova forte
+OK     razões: 0.96 janela fraca desviada cabe
+OK     razões: 0.96 desl. -12000.0 provada (deriva provada: escala 0.960000, resíduo 58 ms (reta sem escala deixaria 102124 ms), deriva medida 187500 ms nas janelas e 225000 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.96 prova forte
+OK     razões: 0.96 janela fraca desviada cabe
+OK     razões: 1.001001001001001 desl. 8000.0 provada (deriva provada: escala 1.001001, resíduo 58 ms (reta sem escala deixaria 2480 ms), deriva medida 4500 ms nas janelas e 5400 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.001001001001001 prova forte
+OK     razões: 1.001001001001001 janela fraca desviada cabe
+OK     razões: 1.001001001001001 desl. -12000.0 provada (deriva provada: escala 1.001001, resíduo 58 ms (reta sem escala deixaria 2480 ms), deriva medida 4500 ms nas janelas e 5400 ms no filme, 6 janelas confiáveis)
+OK     razões: 1.001001001001001 prova forte
+OK     razões: 1.001001001001001 janela fraca desviada cabe
+OK     razões: 0.999 desl. 8000.0 provada (deriva provada: escala 0.999000, resíduo 58 ms (reta sem escala deixaria 2426 ms), deriva medida 4505 ms nas janelas e 5405 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.999 prova forte
+OK     razões: 0.999 janela fraca desviada cabe
+OK     razões: 0.999 desl. -12000.0 provada (deriva provada: escala 0.999000, resíduo 58 ms (reta sem escala deixaria 2426 ms), deriva medida 4505 ms nas janelas e 5405 ms no filme, 6 janelas confiáveis)
+OK     razões: 0.999 prova forte
+OK     razões: 0.999 janela fraca desviada cabe
+OK     razões: todas testadas (8)
+OK     razões: 1.0427093760427095 igual ao Java (offset 7993.536354033593, sem escala 100448.0883977903)
+OK     razões: 1.0416666666666667 igual ao Java (offset 7993.5428176795585, sem escala 98094.49723756917)
+OK     razões: 0.96 igual ao Java (offset -12005.95093922652, sem escala 102124.19521178653)
+OK     razões: atraso constante 0.0 não é deriva
+OK     razões: atraso constante 3000.0 não é deriva
+OK     razões: atraso constante -9000.0 não é deriva
+OK     razões: atraso constante 14000.0 não é deriva
+OK     razões: janelas incoerentes (200) nunca viram deriva
+OK     razões: minoria na reta não é deriva
+OK     razões: inclinação 0.012 de nenhuma razão não é deriva
+OK     razões: inclinação 0.02 de nenhuma razão não é deriva
+OK     razões: inclinação 0.03 de nenhuma razão não é deriva
+OK     razões: inclinação -0.02 de nenhuma razão não é deriva
+OK     razões: inclinação 0.07 de nenhuma razão não é deriva
+OK     razões: duas janelas confiáveis não chegam
+OK     rocky: 25/23,976 e 25/24 são candidatas
+OK     rocky: 25/23,976 tem 6 apoios e deslocamento ~0,5 s (igual ao Java: 507.5)
+OK     rocky: 25/24 sem apoio
+OK     rocky: o resíduo do relatório é o da escala escolhida (12.812627492559841)
+OK     motor automático: 26 linhas (esperado 26)
+OK     motor automático: scan seed=4 row=0 kind=2 target=0 z=5.0 acc=0 reasonEmpty=0
+OK     motor automático: scan seed=4 row=1 kind=0 target=-3250 z=23.8 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=4 row=2 kind=2 target=0 z=4.9 acc=0 reasonEmpty=0
+OK     motor automático: scan seed=4 row=3 kind=0 target=2250 z=22.4 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=4 row=4 kind=1 target=0 z=24.7 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=4 best=3
+OK     motor automático: cut seed=4 kind=0 pieces=2 offs=-2,19999, strong=[2, 3] span=0 ok=1 windows=6
+OK     motor automático: scan seed=5 row=0 kind=2 target=0 z=5.0 acc=0 reasonEmpty=0
+OK     motor automático: scan seed=5 row=1 kind=0 target=-3250 z=22.6 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=5 row=2 kind=2 target=0 z=5.7 acc=0 reasonEmpty=0
+OK     motor automático: scan seed=5 row=3 kind=0 target=2250 z=21.6 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=5 row=4 kind=1 target=0 z=23.6 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=5 best=3
+OK     motor automático: cut seed=5 kind=0 pieces=2 offs=-5,19998, strong=[6, 6] span=28760 ok=1 windows=12
+OK     motor automático: scan seed=6 row=0 kind=2 target=0 z=4.9 acc=0 reasonEmpty=0
+OK     motor automático: scan seed=6 row=1 kind=0 target=-3250 z=22.4 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=6 row=2 kind=2 target=0 z=5.2 acc=0 reasonEmpty=0
+OK     motor automático: scan seed=6 row=3 kind=0 target=2250 z=21.6 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=6 row=4 kind=1 target=0 z=24.0 acc=1 reasonEmpty=0
+OK     motor automático: scan seed=6 best=3
+OK     motor automático: cut seed=6 kind=2 pieces=0 offs= strong=[4, 6] span=311240 ok=0 windows=13
+OK     motor automático: variant 0 1 1 1 0 2
+OK     motor automático: fresh 1275000 1905000 3320000
+OK     motor automático: single seed=4 first=0/-3250 z=16.7 second=0/-3250 z=23.1 windows=6
+OK     motor automático: single seed=5 first=0/-3250 z=17.5 second=0/-3250 z=23.2 windows=6
+OK     motor automático: single seed=6 first=0/-3250 z=16.9 second=0/-3250 z=22.0 windows=6
+OK     planNear: 26 linhas (esperado 26)
+OK     planNear: plano 5400000 3 60000 0 300000 -> 230000,60000;520000,60000;840000,60000
+OK     planNear: plano 5400000 3 90000 0 300000 -> 200000,90000;490000,90000;845000,90000
+OK     planNear: plano 5400000 3 60000 60000 300000 -> 230000,60000;520000,60000;840000,60000
+OK     planNear: plano 5400000 3 90000 60000 300000 -> 200000,90000;490000,90000;845000,90000
+OK     planNear: plano 5400000 3 60000 600000 300000 -> 630000,60000;935000,60000;1175000,60000
+OK     planNear: plano 5400000 3 90000 600000 300000 -> 605000,90000;930000,90000;1230000,90000
+OK     planNear: plano 5400000 3 60000 3000000 300000 -> 3005000,60000;3325000,60000;3600000,60000
+OK     planNear: plano 5400000 3 90000 3000000 300000 -> 3005000,90000;3330000,90000;3595000,90000
+OK     planNear: plano 5400000 3 60000 5300000 300000 -> 4524000,60000;4845000,60000;5115000,60000
+OK     planNear: plano 5400000 3 90000 5300000 300000 -> 4494000,90000;4795000,90000;5085000,90000
+OK     planNear: plano 7200000 3 60000 0 300000 -> 290000,60000;565000,60000;885000,60000
+OK     planNear: plano 7200000 3 90000 0 300000 -> 290000,90000;565000,90000;915000,90000
+OK     planNear: plano 7200000 3 60000 60000 300000 -> 290000,60000;565000,60000;885000,60000
+OK     planNear: plano 7200000 3 90000 60000 300000 -> 290000,90000;565000,90000;915000,90000
+OK     planNear: plano 7200000 3 60000 600000 300000 -> 605000,60000;925000,60000;1175000,60000
+OK     planNear: plano 7200000 3 90000 600000 300000 -> 605000,90000;915000,90000;1175000,90000
+OK     planNear: plano 7200000 3 60000 3000000 300000 -> 3035000,60000;3295000,60000;3575000,60000
+OK     planNear: plano 7200000 3 90000 3000000 300000 -> 3030000,90000;3275000,90000;3575000,90000
+OK     planNear: plano 7200000 3 60000 5300000 300000 -> 5310000,60000;5605000,60000;5935000,60000
+OK     planNear: plano 7200000 3 90000 5300000 300000 -> 5330000,90000;5600000,90000;5915000,90000
+OK     planNear: plano 2700000 3 60000 0 300000 -> 115000,60000;430000,60000;680000,60000
+OK     planNear: plano 2700000 3 90000 0 300000 -> 115000,90000;435000,90000;680000,90000
+OK     planNear: plano 2700000 3 60000 60000 300000 -> 115000,60000;430000,60000;680000,60000
+OK     planNear: plano 2700000 3 90000 60000 300000 -> 115000,90000;435000,90000;680000,90000
+OK     planNear: plano 2700000 3 60000 600000 300000 -> 610000,60000;925000,60000;1180000,60000
+OK     planNear: plano 2700000 3 90000 600000 300000 -> 635000,90000;910000,90000;1195000,90000
+OK     vetores de início de fala: 3 cenários (esperado 3 linhas)
+OK     início de fala concordam
+OK     início de fala discordam
+OK     início de fala uma_janela
+OK     vetores v2: 12 casos (esperado 12 linhas)
+OK     vetores v2 pos0
+OK     vetores v2 pos1
+OK     vetores v2 pos2
+OK     vetores v2 pos3
+OK     vetores v2 pos4
+OK     vetores v2 pos5
+OK     vetores v2 pos6
+OK     vetores v2 pos7
+OK     vetores v2 neg8
+OK     vetores v2 neg9
+OK     vetores v2 neg10
+OK     vetores v2 neg11
+TUDO CERTO
