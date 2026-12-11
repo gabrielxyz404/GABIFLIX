@@ -277,6 +277,13 @@ public class SubTestActivity extends Activity {
             segs[i] = sg;
             segRow.addView(sg.b);
         }
+        // repetir: a mesma lista de títulos (e semente) do último teste guardado no aparelho; usa o modo, a rede e o limite escolhidos acima
+        final SubTestRepeat.Source last = SubTestRepeat.last(saved, SubTestService.loadPrevious(this));
+        final Button rep = button("", v -> startRepeat(last));
+        final Button repFile = button("Repetir a partir de um ficheiro (JSON de um teste)", v -> pickFile());
+        repMsg = text("", 14, false);
+        repMsg.setTextColor(ORANGE);
+        repMsg.setVisibility(View.GONE);
         final Runnable upd = () -> {
             SubTestEngine.Config cc = config();
             cc.sampleN = Math.min(sampleN(), titles);
@@ -296,6 +303,10 @@ public class SubTestActivity extends Activity {
             }
             SubTestEstimate.Cost cost = SubTestEstimate.of(mode, titles, sampleN(), net, LIMITS[limitIdx], runOld);
             est.setText(SubTestEstimate.line(cost, net, LIMITS[limitIdx]));
+            if (last != null) {
+                SubTestEstimate.Cost rc = SubTestEstimate.of(mode, last.titles.size(), Math.min(sampleN(), last.titles.size()), net, LIMITS[limitIdx], runOld);
+                rep.setText("Repetir o último teste (mesmos títulos)\n" + last.titles.size() + " títulos de " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", new java.util.Locale("pt", "PT")).format(new java.util.Date(last.when)) + " · ≈ " + SubTestEstimate.gbText(rc.gb));
+            }
             String w = SubTestEstimate.mobileWarning(cost, net);
             warn.setVisibility(w == null ? View.GONE : View.VISIBLE);
             if (w != null) warn.setText(w);
@@ -323,6 +334,10 @@ public class SubTestActivity extends Activity {
         root.addView(text("Pausa sozinho com bateria abaixo de 20 % (sem carregar)" + (tv ? ", quando começar a ver algo" : "") + " e quando a rede não é a escolhida.", 13, false));
         upd.run();
         root.addView(button("Começar", v -> startRun()));
+        if (last != null) root.addView(rep);
+        else root.addView(text("Repetir o último teste: ainda não há nenhum teste guardado neste aparelho.", 13, false));
+        if (!tv) root.addView(repFile);   // o seletor de ficheiros do sistema não é fiável com o comando da TV: lá basta repetir o último
+        root.addView(repMsg);
         root.addView(button("Fechar", v -> finish()));
         bm.requestFocus();
     }
@@ -333,6 +348,53 @@ public class SubTestActivity extends Activity {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             return Build.VERSION.SDK_INT >= 24 && cm != null && cm.getRestrictBackgroundStatus() == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED;
         } catch (Throwable t) { return false; }
+    }
+
+    private TextView repMsg;
+    private static final int REQ_PICK = 7;
+    private static final int MAX_FILE_BYTES = 8 << 20;
+
+    /** repete o último teste: mesma lista e mesma semente, com o modo/rede/limite escolhidos no ecrã */
+    private void startRepeat(SubTestRepeat.Source src) {
+        if (src == null || src.titles.isEmpty()) return;
+        SubTestEngine.Config c = config();
+        SubTestRepeat.apply(c, src);
+        SubTestService.start(this, c, authKey);
+        delayRefresh();
+    }
+
+    private void pickFile() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+            startActivityForResult(i, REQ_PICK);
+        } catch (Throwable t) { showRepMsg("Não consegui abrir o seletor de ficheiros neste aparelho."); }
+    }
+
+    private void showRepMsg(String m) { if (repMsg != null) { repMsg.setText(m); repMsg.setVisibility(View.VISIBLE); } }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PICK || res != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        showRepMsg("A ler o ficheiro…");
+        new Thread(() -> {
+            String txt = null;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[16384]; int n;
+                while (in != null && (n = in.read(buf)) > 0 && bo.size() <= MAX_FILE_BYTES) bo.write(buf, 0, n);
+                if (bo.size() <= MAX_FILE_BYTES) txt = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+            } catch (Throwable ignored) {}
+            final SubTestRepeat.Source src = txt == null ? null : SubTestRepeat.fromJson(txt);
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (src == null) showRepMsg("Não consegui ler o ficheiro.");
+                else if (!src.error.isEmpty()) showRepMsg(src.error);
+                else if (SubTestService.running) showRepMsg("Já há um teste a correr.");
+                else startRepeat(src);
+            });
+        }).start();
     }
 
     private void startRun() {
