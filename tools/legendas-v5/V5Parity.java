@@ -21,11 +21,45 @@ public class V5Parity {
 
     static Arbiter.Params abParams(boolean safe, boolean plus) { Arbiter.Params p = new Arbiter.Params(); if (plus) p.applySafePlusSet(); else if (safe) p.applySafeSet(); return p; }
 
-    static String f(String fmt, Object... a) { return String.format(Locale.ROOT, fmt, a); }
+    /** como String.format, mas com os %f/%+f a arredondar como o printf do C (valor binário EXATO, empate ao par): o Formatter do Java arredonda o texto mais curto do double (0,6735 -> 0,674) e o Swift/C dá 0,673 */
+    static String f(String fmt, Object... a) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("%(\\+?)(?:\\.(\\d+))?f").matcher(fmt);
+        StringBuilder nf = new StringBuilder();
+        java.util.ArrayList<Object> out = new java.util.ArrayList<>();
+        int ai = 0, last = 0;
+        java.util.regex.Matcher any = java.util.regex.Pattern.compile("%[-+# 0,(]*\\d*(?:\\.\\d+)?[a-zA-Z%]").matcher(fmt);
+        while (any.find()) {
+            String spec = any.group();
+            nf.append(fmt, last, any.start());
+            last = any.end();
+            if (spec.equals("%%") || spec.equals("%n")) { nf.append(spec); continue; }
+            Object arg = a[ai++];
+            if (spec.endsWith("f") && arg instanceof Double) {
+                java.util.regex.Matcher q = m.reset(spec);
+                if (q.matches()) {
+                    double d = (Double) arg;
+                    int prec = q.group(2) == null ? 6 : Integer.parseInt(q.group(2));
+                    boolean neg = d < 0 || (d == 0 && 1 / d < 0);
+                    String t = new java.math.BigDecimal(Math.abs(d)).setScale(prec, java.math.RoundingMode.HALF_EVEN).toPlainString();
+                    nf.append("%s");
+                    out.add((neg ? "-" : q.group(1).isEmpty() ? "" : "+") + t);
+                    continue;
+                }
+            }
+            nf.append(spec);
+            out.add(arg);
+        }
+        nf.append(fmt.substring(last));
+        return String.format(Locale.ROOT, nf.toString(), out.toArray());
+    }
 
-    static String cand(Arbiter.Cand c) { return cand(c, false); }
-    /** a 2.a hipótese só com 2 casas na cobertura: um limiar de apoio na fronteira pode mudar uma região entre Java e Swift (FMA) sem afetar a decisão */
-    static String cand(Arbiter.Cand c, boolean second) { return c == null ? "-" : f(second ? "g%d/%.5f/%+.0f/%.1f/%d/%.2f" : "g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage); }
+    static String dbg(Arbiter.Cand c) {
+        if (c == null) return "-";
+        StringBuilder b = new StringBuilder(String.format(java.util.Locale.ROOT, "k=%.17g d=%.17g z=%.17g sup=%d cov=%.17g e=[", c.k, c.deltaMs, c.z, c.support, c.coverage));
+        for (double e : c.eRegion) b.append(String.format(java.util.Locale.ROOT, "%.17g,", e));
+        return b.append(']').toString();
+    }
+    static String cand(Arbiter.Cand c) { return c == null ? "-" : f("g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage); }
 
     public static void main(String[] a) throws Exception {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 3;
@@ -62,7 +96,8 @@ public class V5Parity {
                 out.append(f("v5 %s seed=%d nogrupo=%d estado=%s ch=%d jan=%d reg=%d extra=%d bud=%d tipo=%s scale=%.6f off=%.0f tgt=%d pcs=%d ngr=%d", key, seed, o.noGroup ? 1 : 0,
                         v == null ? "-" : Arbiter.STATE[v.state], o.chosen, o.windows, o.regions, o.extraWins, o.budgetStop ? 1 : 0, kind, o.dec.scale, o.dec.offsetMs, o.dec.targetDelay,
                         o.dec.pieces == null ? 0 : o.dec.pieces.length, o.groups == null ? 0 : o.groups.nGroups));
-                out.append(" melhor=").append(v == null ? "-" : cand(v.best)).append(" segunda=").append(v == null ? "-" : cand(v.second, true)).append(" w=").append(plan).append('\n');
+                out.append(" melhor=").append(v == null ? "-" : cand(v.best)).append(" segunda=").append(v == null ? "-" : cand(v.second)).append(" w=").append(plan).append('\n');
+                if (System.getenv("V5DBG") != null && v != null) System.err.println("DBG " + key + " seed=" + seed + " melhor " + dbg(v.best) + " segunda " + dbg(v.second));
                 // adjustToDelay com um atraso antigo, para a paridade da regra
                 V5Flow.adjustToDelay(o, 1500, 350);
                 out.append(f("adj %s seed=%d tipo=%s tgt=%d scale=%.6f\n", key, seed, o.dec.kind == Decision.FIX ? "fix" : o.dec.kind == Decision.OK ? "ok" : "recusa", o.dec.targetDelay, o.dec.scale));

@@ -15,9 +15,14 @@ private func v5Ref(_ truth: [AudioCue], _ k: Double, _ off: Double, _ drop: Doub
     return o
 }
 
-private func v5Cand(_ c: AudioArbiter.Cand?, second: Bool = false) -> String {
+private func v5Dbg(_ c: AudioArbiter.Cand?) -> String {
     guard let c = c else { return "-" }
-    return v5f(second ? "g%d/%.5f/%+.0f/%.1f/%d/%.2f" : "g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage)
+    return v5f("k=%.17g d=%.17g z=%.17g sup=%d cov=%.17g e=[", c.k, c.deltaMs, c.z, c.support, c.coverage) + c.eRegion.map { v5f("%.17g,", $0) }.joined() + "]"
+}
+
+private func v5Cand(_ c: AudioArbiter.Cand?) -> String {
+    guard let c = c else { return "-" }
+    return v5f("g%d/%.5f/%+.0f/%.1f/%d/%.3f", c.g, c.k, c.deltaMs, c.total, c.support, c.coverage)
 }
 
 private func v5Kind(_ d: AudioDecision) -> String { return d.kind == .fix ? "fix" : d.kind == .ok ? "ok" : "recusa" }
@@ -56,7 +61,8 @@ func v5Lines(_ seeds: Int = 3, safe: Bool = false, plus: Bool = false) -> [Strin
             lines.append(v5f("v5 %@ seed=%d nogrupo=%d estado=%@ ch=%d jan=%d reg=%d extra=%d bud=%d tipo=%@ scale=%.6f off=%.0f tgt=%d pcs=%d ngr=%d", key, seed, o.noGroup ? 1 : 0,
                              v == nil ? "-" : AudioArbiter.STATE[v!.state], o.chosen, o.windows, o.regions, o.extraWins, o.budgetStop ? 1 : 0, v5Kind(o.dec), o.dec.scale, o.dec.offsetMs, o.dec.targetDelay,
                              o.dec.pieces?.count ?? 0, o.groups?.nGroups ?? 0)
-                + " melhor=" + (v == nil ? "-" : v5Cand(v!.best)) + " segunda=" + (v == nil ? "-" : v5Cand(v!.second, second: true)) + " w=" + plan.joined(separator: ","))
+                + " melhor=" + (v == nil ? "-" : v5Cand(v!.best)) + " segunda=" + (v == nil ? "-" : v5Cand(v!.second)) + " w=" + plan.joined(separator: ","))
+            if ProcessInfo.processInfo.environment["V5DBG"] != nil, let vv = v { print("DBG \(key) seed=\(seed) melhor \(v5Dbg(vv.best)) segunda \(v5Dbg(vv.second))") }
             AudioV5Flow.adjustToDelay(o, 1500, 350)
             lines.append(v5f("adj %@ seed=%d tipo=%@ tgt=%d scale=%.6f", key, seed, v5Kind(o.dec), o.dec.targetDelay, o.dec.scale))
         } catch {
