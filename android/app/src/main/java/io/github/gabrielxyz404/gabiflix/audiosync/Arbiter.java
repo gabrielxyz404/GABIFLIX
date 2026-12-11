@@ -83,6 +83,12 @@ public final class Arbiter {
         /** EXPERIMENTAL (bancada, desligado): planeamento adaptativo das janelas extra: a janela seguinte escolhe-se onde a melhor e a 2.ª hipótese mais diferem (inícios só da melhor), e quando já não há sítio relaxa o intervalo mínimo (adaptGapMs) e alarga a faixa (±15 %), e continua com frações novas até ao orçamento */
         public boolean adaptPlan = false;
         public double adaptGapMs = 90_000;
+        /** EXPERIMENTAL (bancada, desligado): o planeamento NORMAL das janelas extra manda; só quando já não há sítio (planSpread = -1) se relaxa o intervalo (adaptGapMs) e a faixa, e se continua com frações novas. Não escolhe janelas pela 2.ª hipótese, por isso não muda o que já funcionava */
+        public boolean adaptFallback = false;
+        /** EXPERIMENTAL (bancada, desligado): num APPLY com correção real e cobertura < refineMoreCov, até refineMoreWins janelas extra SÓ para afinar o deslocamento: só valem se a hipótese continua a ser a mesma (mesmo grupo, a menos de refineMoreMaxMs) e APPLY; senão fica a anterior */
+        public boolean refineMore = false;
+        public double refineMoreCov = 0.60, refineMoreMaxMs = 1000;
+        public int refineMoreWins = 3;
         /** EXPERIMENTAL (bancada, desligado): com adaptPlan, um APPLY só vale se a hipótese final coincide com a que LIDERAVA ao entrar na fase das janelas extra (mesmo grupo e, aos tempos 0, 1/2 e fim do pivô, a menos de adaptConfirmMs): as janelas adaptativas nunca viram a decisão, só a confirmam; senão REJECT */
         public boolean adaptConfirm = false;
         public double adaptConfirmMs = 500;

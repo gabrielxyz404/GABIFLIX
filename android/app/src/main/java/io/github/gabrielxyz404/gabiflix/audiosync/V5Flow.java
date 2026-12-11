@@ -180,7 +180,7 @@ public final class V5Flow {
                     triedThirds |= 1 << t;
                     f = (2 * t + 1) / 6.0;
                 } else if (fi < AB.extraFracs.length) f = AB.extraFracs[fi++];
-                else if (AB.adaptPlan && fi < AB.extraFracs.length + 12) f = 0.05 + ((fi++ - AB.extraFracs.length) * 0.137 + 0.06) % 0.9;
+                else if ((AB.adaptPlan || AB.adaptFallback) && fi < AB.extraFracs.length + 12) f = 0.05 + ((fi++ - AB.extraFracs.length) * 0.137 + 0.06) % 0.9;
                 else break;
                 if (AB.byteBudget > 0 && AB.bytesPerSec > 0 && extraBytes + AB.extraLenMs / 1000.0 * AB.bytesPerSec > AB.byteBudget) { o.budgetStop = true; break; }
                 Cue[] m = b0 == null ? subs[G.root[ga]].cues : gi[b0.g].mask;
@@ -192,7 +192,13 @@ public final class V5Flow {
                     st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs, 0.05, m2, k2, d2);
                     if (st < 0) st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.05, m2, k2, d2);
                     if (st < 0) st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.15, m2, k2, d2);
-                } else st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs);
+                } else {
+                    st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs);
+                    if (st < 0 && AB.adaptFallback) {
+                        st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.05, null, 1.0, 0.0);
+                        if (st < 0) st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.15, null, 1.0, 0.0);
+                    }
+                }
                 if (st < 0) continue;
                 Window w = grab.get(st, AB.extraLenMs);
                 if (w == null) continue;
@@ -220,6 +226,42 @@ public final class V5Flow {
             }
             o.extraWins = extra;
             o.extraBytes = extraBytes;
+        }
+        if (AB.refineMore && v.state == Arbiter.APPLY && v.best != null && !v.best.cur && v.best.coverage < AB.refineMoreCov) {
+            Arbiter.Verdict v0 = v;
+            int add = 0, fj = 0;
+            Cue[] m = gi[v0.best.g].mask;
+            double[] fr = {0.20, 0.50, 0.80, 0.35, 0.65, 0.92, 0.12, 0.42, 0.72};
+            int bms = (int) (AB.extraLenMs / AB.frameMs - 5) * AB.frameMs;
+            ArrayList<Window> extraW = new ArrayList<>();
+            while (add < AB.refineMoreWins && fj < fr.length) {
+                long st = planSpread(m, v0.best.k, v0.best.deltaMs, durMs, fr[fj++], AB.extraLenMs, heard, AB.regionGapMs);
+                if (st < 0) continue;
+                Window w = grab.get(st, AB.extraLenMs);
+                if (w == null) continue;
+                heard.add(w); blk.add(bms); starts.add(w.startMs); extraW.add(w); add++;
+                for (GroupInfo x : gi) {
+                    if (!x.hasPt) continue;
+                    Arbiter.Obs[] ob = Arbiter.observe(x.mask, new Window[]{w}, AP, AB, bms);
+                    for (Arbiter.Obs q : ob) { q.win = heard.size() - 1; x.obs.add(q); }
+                }
+            }
+            if (add > 0) {
+                Arbiter.Obs[][] all2 = new Arbiter.Obs[G.nGroups][];
+                for (GroupInfo x : gi) {
+                    if (!x.hasPt) { all2[x.g] = new Arbiter.Obs[0]; continue; }
+                    Arbiter.regionize(x.obs, AB);
+                    all2[x.g] = x.obs.toArray(new Arbiter.Obs[0]);
+                }
+                Arbiter.Verdict v2 = Arbiter.decide(all2, curK, curD, durMs, AB, whole);
+                o.extraWins += add;
+                if (v2.state == Arbiter.APPLY && v2.best != null && v2.best.g == v0.best.g && hypDev(v0.best, v2.best, durMs) <= AB.refineMoreMaxMs) {
+                    v2.note = String.format(Locale.ROOT, "refineMore: +%d janelas, delta %+.0f -> %+.0f; ", add, v0.best.deltaMs, v2.best.deltaMs) + v2.note;
+                    v = v2;
+                } else {
+                    v0.note = String.format(Locale.ROOT, "refineMore: +%d janelas não confirmam a mesma hipótese (%s): fica a anterior; ", add, Arbiter.STATE[v2.state]) + v0.note;
+                }
+            }
         }
         if (AB.adaptPlan && AB.adaptConfirm && lead0 != null && v.state == Arbiter.APPLY && v.best != null) {
             double dv = v.best.g != lead0.g ? 1e18 : hypDev(lead0, v.best, durMs);

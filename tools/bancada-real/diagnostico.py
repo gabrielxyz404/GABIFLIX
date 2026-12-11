@@ -296,7 +296,7 @@ else:
         bm = f["motor_v5"]
         quais = [n for n in nomes if ok(f["variantes_v5"].get(n)) and "erro" not in f["variantes_v5"].get(n, {})]
         print("      %-34s base=%-16s margem=%s | regra: %s | certa com: %s" % (fid[:34], bm.get("v5_estado"), f0(bm.get("v5_margem")), (bm.get("v5_why") or "")[:200], ",".join(quais) or "nenhuma"))
-        for n in [x for x in ("safe", "safe+adaptc+snapk") if x in nomes]:
+        for n in [x for x in ("safe", "safe+adaptfb+refmore") if x in nomes]:
             vm = f["variantes_v5"].get(n) or {}
             print("          %-8s estado=%s melhor=%s janelas=%s extra=%s | %s" % (n, vm.get("v5_estado"), (vm.get("v5_melhor") or "")[:60], vm.get("janelas"), vm.get("v5_extra"), (vm.get("why") or "")[:140]))
     print()
