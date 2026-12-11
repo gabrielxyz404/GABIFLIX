@@ -722,7 +722,7 @@ public final class Bancada {
     static long crc32(String id) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(id.getBytes(StandardCharsets.UTF_8)); return c.getValue(); }
 
     // ------------------------------------------------------------------------------------------------ variantes do arbitro (so bancada; o motor nao muda)
-    /** 4.a corrida: o conjunto SEGURO da 3.a (orc12 + contra1 + tol150 + voto: cada par e cada uma sozinha sem erros novos) em conjunto, e o adapt em cima (so ele tinha erros) */
+    /** 4.a corrida: o conjunto SEGURO da 3.a (orc12 + contra1 + tol150 + voto) e o adapt em cima: puro, "seguro" (adaptc: so confirma o lider), com snapK (escala fisica) e os dois */
     static final String[] SAFE = {"orc12", "contra1", "tol150", "voto"};
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
@@ -730,8 +730,14 @@ public final class Bancada {
         m.put("safe", SAFE);
         m.put("orc12+contra1+tol150", new String[]{"orc12", "contra1", "tol150"});
         m.put("orc12+contra1+voto", new String[]{"orc12", "contra1", "voto"});
+        m.put("safe+snapk", cat(SAFE, new String[]{"snapk"}));
         m.put("safe+adapt", cat(SAFE, new String[]{"adapt"}));
+        m.put("safe+adaptc", cat(SAFE, new String[]{"adaptc"}));
+        m.put("safe+adapt+snapk", cat(SAFE, new String[]{"adapt", "snapk"}));
+        m.put("safe+adaptc+snapk", cat(SAFE, new String[]{"adaptc", "snapk"}));
         m.put("orc12+adapt", new String[]{"orc12", "adapt"});
+        m.put("orc12+adaptc", new String[]{"orc12", "adaptc"});
+        m.put("orc12+adapt+snapk", new String[]{"orc12", "adapt", "snapk"});
         m.put("orc12+contra1+adapt", new String[]{"orc12", "contra1", "adapt"});
         return m;
     }
@@ -752,6 +758,8 @@ public final class Bancada {
             case "semmembro": ab.memberRetry = false; break;
             case "voto": ab.memberVote = true; break;                      // voto entre membros (memberMinCov 0,45 com acordo e maioria estrita)
             case "adapt": ab.adaptPlan = true; break;                      // planeamento adaptativo das janelas extra (so tem efeito com mais de 6 extra, ie. com orc12)
+            case "adaptc": ab.adaptPlan = true; ab.adaptConfirm = true; break;   // adapt-seguro: so confirma a hipotese que liderava (aos tempos 0, 1/2 e fim, a menos de 500 ms), nunca a vira
+            case "snapk": ab.snapK = true; break;                          // escala continua da familia 1,001 -> escala fisica
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);

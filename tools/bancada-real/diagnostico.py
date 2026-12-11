@@ -296,7 +296,7 @@ else:
         bm = f["motor_v5"]
         quais = [n for n in nomes if ok(f["variantes_v5"].get(n)) and "erro" not in f["variantes_v5"].get(n, {})]
         print("      %-34s base=%-16s margem=%s | regra: %s | certa com: %s" % (fid[:34], bm.get("v5_estado"), f0(bm.get("v5_margem")), (bm.get("v5_why") or "")[:200], ",".join(quais) or "nenhuma"))
-        for n in [x for x in ("safe", "safe+adapt") if x in nomes]:
+        for n in [x for x in ("safe", "safe+adaptc+snapk") if x in nomes]:
             vm = f["variantes_v5"].get(n) or {}
             print("          %-8s estado=%s melhor=%s janelas=%s extra=%s | %s" % (n, vm.get("v5_estado"), (vm.get("v5_melhor") or "")[:60], vm.get("janelas"), vm.get("v5_extra"), (vm.get("why") or "")[:140]))
     print()
@@ -327,7 +327,7 @@ else:
 
     print()
     print("  -- os 3 filmes de falta de prova (e os de voto): estado, janelas, extra, certa e o voto entre membros, por variante")
-    for fid in ("utopia_tt0042210", "his_girl_friday_tt0032599", "mclintock_tt0057298", "snows_kilimanjaro_tt0045162", "angel_on_my_shoulder_tt0038300"):
+    for fid in ("utopia_tt0042210", "his_girl_friday_tt0032599", "mclintock_tt0057298", "snows_kilimanjaro_tt0045162", "angel_on_my_shoulder_tt0038300", "cyrano_de_bergerac_tt0042367", "over_hill_gang_rides_again_tt0066194", "sherlock_holmes_secret_weapon_tt0035317"):
         f = next((x for x in var_films if x["id"] == fid), None)
         if not f:
             continue
@@ -335,7 +335,7 @@ else:
         print("      %-34s base: %s/%s janelas=%s certaN1=%s" % (fid[:34], bm.get("kind"), bm.get("v5_estado"), bm.get("janelas"), bm.get("certaN1")))
         for nome in nomes:
             vm = f["variantes_v5"].get(nome) or {}
-            print("          %-20s %s/%-16s janelas=%s extra=%s certaN1=%s p50=%s %s" % (nome, vm.get("kind"), vm.get("v5_estado"), vm.get("janelas"), vm.get("v5_extra"), vm.get("certaN1"), f0((vm.get("serr1") or [None, None])[1]), "[voto]" if "[voto]" in (vm.get("membros") or "") else ""))
+            print("          %-20s %s/%-16s janelas=%s extra=%s certaN1=%s p50=%s %s | %s | %s" % (nome, vm.get("kind"), vm.get("v5_estado"), vm.get("janelas"), vm.get("v5_extra"), vm.get("certaN1"), f0((vm.get("serr1") or [None, None])[1]), "[voto]" if "[voto]" in (vm.get("membros") or "") else "", (vm.get("v5_melhor") or "")[:62], (vm.get("why") or "")[:110]))
     # voto: nunca aceita um membro sem acordo (prova na bancada): lista os filmes onde o voto mudou a legenda mostrada e se ficou certa
     if "voto" in nomes:
         mud = [(f["id"], f["variantes_v5"]["voto"]) for f in var_films if f["variantes_v5"].get("voto") and "[voto]" in (f["variantes_v5"]["voto"].get("membros") or "")]
