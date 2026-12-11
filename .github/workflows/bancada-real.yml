@@ -29,6 +29,7 @@ jobs:
       n: ${{ steps.p.outputs.n }}
       maxcat: ${{ steps.p.outputs.maxcat }}
       shards: ${{ steps.p.outputs.shards }}
+      so: ${{ steps.p.outputs.so }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -45,11 +46,13 @@ jobs:
           n=${IN_N:-0}
           m=$(echo "$MSG" | grep -o '\[n=[0-9]*\]' | head -1 | tr -dc 0-9)
           [ -n "$m" ] && n=$m
+          so=""
+          echo "$MSG" | grep -q '\[so=teste\]' && so=teste
           maxcat=${IN_MAX:-90}
           [ "$n" -gt 0 ] && [ "$novo" = true ] && maxcat=$n
           if [ "$n" -gt 0 ]; then s=$(( n < 16 ? n : 16 )); else s=16; fi
           shards=$(python3 -c "print([i for i in range($s)])")
-          echo "novo=$novo" >> $GITHUB_OUTPUT; echo "n=$n" >> $GITHUB_OUTPUT; echo "maxcat=$maxcat" >> $GITHUB_OUTPUT; echo "shards=$shards" >> $GITHUB_OUTPUT
+          echo "so=$so" >> $GITHUB_OUTPUT; echo "novo=$novo" >> $GITHUB_OUTPUT; echo "n=$n" >> $GITHUB_OUTPUT; echo "maxcat=$maxcat" >> $GITHUB_OUTPUT; echo "shards=$shards" >> $GITHUB_OUTPUT
           echo "novo=$novo n=$n maxcat=$maxcat shards=$shards"
 
   catalogo:
@@ -107,7 +110,10 @@ jobs:
           c = json.load(open('catalogo-uso.json'))
           n = int("${{ needs.plano.outputs.n }}")
           fs = c['filmes'][:n] if n > 0 else c['filmes']
-          mine = [f['id'] for i, f in enumerate(fs) if i % ${{ strategy.job-total }} == ${{ matrix.shard }}]
+          import zlib
+          so = "${{ needs.plano.outputs.so }}"
+          # [so=teste]: so os filmes do conjunto TESTE (crc32(id) % 10 < 3); o grupo e o da posicao no catalogo inteiro (a cache do audio continua a servir)
+          mine = [f['id'] for i, f in enumerate(fs) if i % ${{ strategy.job-total }} == ${{ matrix.shard }} and (so != 'teste' or zlib.crc32(f['id'].encode()) % 10 < 3)]
           open('meus.txt', 'w').write("\n".join(mine) + "\n")
           print("filmes deste grupo:", len(mine), "de", len(fs))
           PY
@@ -124,6 +130,8 @@ jobs:
       - name: Prova local (sintética) do oráculo e do caminho do motor
         run: java -Xmx2g -Dfile.encoding=UTF-8 -cp /tmp/bancada-cls io.github.gabrielxyz404.gabiflix.SynthTest 1 | grep -E '^ORACULO' | cut -c1-200
       - name: Correr os filmes
+        env:
+          SO_TESTE: ${{ needs.plano.outputs.so == 'teste' && '1' || '0' }}
         run: |
           mkdir -p cache-filmes res
           while read id; do

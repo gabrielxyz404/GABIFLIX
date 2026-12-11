@@ -8,7 +8,7 @@ for p in sorted(glob.glob(os.path.join(RES, "*.json"))):
     if p.endswith(".tempos.json"):
         continue
     j = json.load(open(p, encoding="utf-8"))
-    if "erro" not in j and j.get("motor") and j.get("motor_v5") and zlib.crc32(j["id"].encode()) % 10 >= 3:
+    if "erro" not in j and j.get("motor") and j.get("motor_v5") and ((zlib.crc32(j["id"].encode()) % 10 < 3) if os.environ.get("TESTE") == "1" else (zlib.crc32(j["id"].encode()) % 10 >= 3)):
         films.append(j)
 
 

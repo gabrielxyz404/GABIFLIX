@@ -257,9 +257,10 @@ public final class Bancada {
             j.raw("motor_v5", e5.toJson(ctx));
             // as variantes do arbitro sobre as MESMAS janelas (so no desenvolvimento: o teste fica fechado)
             boolean teste = (crc32(ctx.id) % 10) < 3;
-            if (!teste && !"0".equals(System.getenv("VARIANTES")) && !"ERROR".equals(e5.kind)) {
+            final boolean soTeste = "1".equals(System.getenv("SO_TESTE"));   // 8.a corrida: a prova final no TESTE (uma vez, so as variantes de variantesTeste())
+            if ((soTeste ? teste : !teste) && !"0".equals(System.getenv("VARIANTES")) && !"ERROR".equals(e5.kind)) {
                 J vj = new J().obj();
-                for (Map.Entry<String, String[]> ve : variantes().entrySet()) {
+                for (Map.Entry<String, String[]> ve : (soTeste ? variantesTeste() : variantes()).entrySet()) {
                     try {
                         final String[] toks = ve.getValue();
                         Eng ev = engineV5(ctx, pool, (ab, ap) -> { for (String t : toks) aplicaVar(t, ab, ap); });
@@ -734,6 +735,14 @@ public final class Bancada {
         m.put("sfr+snapk", cat(SFR, new String[]{"snapk"}));
         m.put("sfr+pickev", cat(SFR, new String[]{"pickev"}));
         m.put("sfr+snapk+pickev", cat(SFR, new String[]{"snapk", "pickev"}));
+        return m;
+    }
+
+    /** a prova final no conjunto TESTE: so o motor 6 proposto (preenchido depois da 7.a corrida; uma unica execucao, sem afinar depois) */
+    static LinkedHashMap<String, String[]> variantesTeste() {
+        LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
+        String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
+        m.put("sfr", SFR);
         return m;
     }
 
