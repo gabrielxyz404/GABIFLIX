@@ -412,7 +412,7 @@ else:
 
     print()
     print("  -- DETERMINISMO sob falhas de janela (15 %% das janelas, sementes 0-4): %% de filmes cuja decisao muda ENTRE sementes, e a causa")
-    for nome in ("sfr", "sfr+determ", "sfr+determnext", "sfr+detstab"):
+    for nome in ("sfr", "sfr+mscore", "sfr+determnl", "sfr+mscore+determnl", "sfr+determ", "sfr+determnext", "sfr+detstab"):
         tot = mudam = tocados = tocados_mudam = 0
         causas = {}
         face = 0
@@ -440,3 +440,20 @@ else:
                 face += 1
         if tot:
             print("      %-18s filmes=%d muda entre sementes=%d (%.1f%%) | filmes com >=1 falha=%d | muda face ao sem-falhas=%d (%.1f%%) | causas=%s" % (nome, tot, mudam, 100.0 * mudam / tot, tocados, face, 100.0 * face / tot, causas))
+
+    # ---- KPIs finais por variante (todas as faixas, mesmos criterios): certa no fim, erros por categoria, precisao de APPLY, recusas e custo
+    print()
+    print("  -- KPIs por variante (todos os filmes com variantes): certa no fim; APPLY = FIX; precisao de APPLY = FIX certos / FIX; erros: catastrofe / estragou (certa->errada) / aplicou errado; recusas = REFUSED")
+    print("     %-22s %6s %6s %6s %8s | %5s %5s %5s | %7s %7s" % ("variante", "certas", "FIX", "FIXok", "prec.APL", "catas", "estr", "aplE", "recusas", "SD_ok"))
+    def _kpi(nome, ms):
+        n_ok = sum(1 for m in ms if m.get("certaN1") == 1)
+        fix = [m for m in ms if m.get("kind") == "FIX"]
+        fixok = sum(1 for m in fix if m.get("certaN1") == 1)
+        cat_ = sum(1 for m in ms if m.get("catastrofe"))
+        est = sum(1 for m in ms if m.get("certaN0") == 1 and m.get("certaN1") == 0)
+        apl = sum(1 for m in ms if m.get("alterada") and m.get("certaN1") == 0)
+        rec = sum(1 for m in ms if m.get("kind") == "REFUSED")
+        print("     %-22s %6d %6d %6d %7.0f%% | %5d %5d %5d | %7d" % (nome, n_ok, len(fix), fixok, 100.0 * fixok / max(1, len(fix)), cat_, est, apl, rec))
+    _kpi("base v5.1", [f["motor_v5"] for f in var_films])
+    for nome in nomes:
+        _kpi(nome, [f["variantes_v5"][nome] for f in var_films if f["variantes_v5"].get(nome) and "erro" not in f["variantes_v5"][nome]])

@@ -270,8 +270,9 @@ public final class Bancada {
                 j.raw("variantes_v5", vj.end().toString());
                 if (!"0".equals(System.getenv("SIMFALHAS"))) {
                     J sj = new J().obj();
-                    Map<String, String[]> all = variantes();
-                    for (String nome : SIM_VARS) {
+                    Map<String, String[]> all = soTeste ? variantesTeste() : variantes();
+                    for (String nome : all.keySet()) {
+                        if (!SIM_VARS.contains(nome)) continue;
                         final String[] toks = all.get(nome);
                         StringBuilder arr = new StringBuilder("[");
                         for (int sd = -1; sd < 5; sd++) {
@@ -751,20 +752,22 @@ public final class Bancada {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
         String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
         m.put("sfr", SFR);
-        // cada proposta ISOLADA sobre sfr (9.a corrida); combinacoes so depois, uma a uma
-        for (String t : new String[]{"lowcov", "lowcovperm", "lowcovveto", "lowcovvetoperm", "loro", "lever", "determ", "determnext", "detstab", "mscoreshadow", "mscore"})
-            m.put("sfr+" + t, cat(SFR, new String[]{t}));
+        // 10.a corrida: mscore, determ sem LORO e a combinacao
+        m.put("sfr+mscore", cat(SFR, new String[]{"mscore"}));
+        m.put("sfr+determnl", cat(SFR, new String[]{"determnl"}));
+        m.put("sfr+mscore+determnl", cat(SFR, new String[]{"mscore", "determnl"}));
         return m;
     }
 
     /** as variantes com simulacao de falhas de rede (5 sementes, 15 % das janelas) */
-    static final String[] SIM_VARS = {"sfr", "sfr+determ", "sfr+determnext", "sfr+detstab"};
+    static final java.util.Set<String> SIM_VARS = new java.util.HashSet<>(Arrays.asList("sfr", "sfr+mscore", "sfr+determnl", "sfr+mscore+determnl"));
 
     /** a prova final no conjunto TESTE: so o motor 6 proposto (preenchido depois da 7.a corrida; uma unica execucao, sem afinar depois) */
     static LinkedHashMap<String, String[]> variantesTeste() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
         String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
         m.put("sfr", SFR);
+        m.put("sfr+mscore+determnl", cat(SFR, new String[]{"mscore", "determnl"}));   // o candidato (decidido na 10.a corrida dev); a base v5.1 e o v4 vao nos campos motor_v5 e motor
         return m;
     }
 
@@ -800,6 +803,7 @@ public final class Bancada {
             case "lever": ab.lever = true; break;
             case "determ": ab.determ = true; break;                          // ordem canonica + 1 repeticao + LORO; falha = saltar a posicao
             case "determnext": ab.determ = true; ab.detNext = true; break;   // idem, mas falha = proxima posicao da lista
+            case "determnl": ab.determ = true; ab.detNoLoro = true; break;   // determ sem a trava LORO (so ordem canonica + repeticao)
             case "detstab": ab.detStab = true; break;                        // estabilidade por subamostras (sem 1/3 de cada vez)
             case "mscoreshadow": ab.mscoreShadow = true; break;              // modo sombra: so regista
             case "mscore": ab.mscore = true; break;                          // troca de facto (margem 2,0)
