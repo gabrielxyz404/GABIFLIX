@@ -178,11 +178,19 @@ public final class V5Flow {
                     triedThirds |= 1 << t;
                     f = (2 * t + 1) / 6.0;
                 } else if (fi < AB.extraFracs.length) f = AB.extraFracs[fi++];
+                else if (AB.adaptPlan && fi < AB.extraFracs.length + 12) f = 0.05 + ((fi++ - AB.extraFracs.length) * 0.137 + 0.06) % 0.9;
                 else break;
                 if (AB.byteBudget > 0 && AB.bytesPerSec > 0 && extraBytes + AB.extraLenMs / 1000.0 * AB.bytesPerSec > AB.byteBudget) { o.budgetStop = true; break; }
                 Cue[] m = b0 == null ? subs[G.root[ga]].cues : gi[b0.g].mask;
                 double bk = b0 == null ? 1.0 : b0.k, bd = b0 == null ? 0.0 : b0.deltaMs;
-                long st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs);
+                long st;
+                if (AB.adaptPlan) {
+                    Cue[] m2 = null; double k2 = 1.0, d2 = 0.0;
+                    if (v.second != null && v.second.g >= 0 && v.second.g < gi.length) { m2 = gi[v.second.g].mask; k2 = v.second.k; d2 = v.second.deltaMs; }
+                    st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs, 0.05, m2, k2, d2);
+                    if (st < 0) st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.05, m2, k2, d2);
+                    if (st < 0) st = planSpreadX(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.adaptGapMs, 0.15, m2, k2, d2);
+                } else st = planSpread(m, bk, bd, durMs, f, AB.extraLenMs, heard, AB.regionGapMs);
                 if (st < 0) continue;
                 Window w = grab.get(st, AB.extraLenMs);
                 if (w == null) continue;
@@ -362,7 +370,9 @@ public final class V5Flow {
             double dMain = main.best == null ? 1e9 : mainDev(subs, G, m.i, c, main.best);
             boolean agrees = acc.size() > 1 ? (agree >= 2 && agree >= dis) || dMain <= AB.memberAgreeMs : true;   // um só membro aceite: não se exige acordo com um pivô que falhou (a prova é a do membro: forte, e o estado atual sem apoio)
             lg.append(String.format(Locale.ROOT, "%s[Z=%.1f cob=%.2f forte=%b concordam=%d discordam=%d dPivo=%.0f eRegiao=%s regioes=%d] ", subs[m.i].id, c.total, c.coverage, strong, agree, dis, dMain, evid(c), m.v.regions));
-            if (sel == null && strong && agrees) sel = m;
+            boolean vote = AB.memberVote && !strong && c.total >= AB.memberVoteMinZ && c.coverage >= AB.memberVoteMinCov && agree >= AB.memberVoteMinAgree && agree >= dis && (agree + 1) * 2 > acc.size();
+            if (vote) lg.append("[voto] ");
+            if (sel == null && (strong && agrees || vote)) sel = m;
         }
         if (sel != null && !b0blocked(main, AB)) { /* troca permitida */ }
         else if (sel != null) {
@@ -554,6 +564,11 @@ public final class V5Flow {
      * de todas as ouvidas (uma região só conta uma vez). -1 = não há lugar.
      */
     public static long planSpread(Cue[] mask, double k, double delta, long durMs, double frac, long lenMs, java.util.List<Window> heard, double gapMs) {
+        return planSpreadX(mask, k, delta, durMs, frac, lenMs, heard, gapMs, 0.05, null, 1.0, 0.0);
+    }
+
+    /** como planSpread, com a largura da faixa em torno de frac e (opcional) a 2.ª hipótese: os inícios da melhor que a 2.ª não prevê (a +-1 s) pesam 1, os que ela também prevê pesam 0,25 */
+    static long planSpreadX(Cue[] mask, double k, double delta, long durMs, double frac, long lenMs, java.util.List<Window> heard, double gapMs, double band, Cue[] mask2, double k2, double d2) {
         final int bin = 1000;
         int nb = (int) (durMs / bin) + 1;
         double[] sp = new double[nb + 1];
@@ -567,10 +582,23 @@ public final class V5Flow {
                 if (ov > 0) sp[(int) (t / bin)] += ov / bin;
             }
         }
+        if (mask2 != null) {
+            double[] on2 = new double[nb + 1];
+            for (Cue c : mask2) {
+                if (!c.speech) continue;
+                double a = k2 * c.startMs + d2;
+                if (a >= 0 && a < durMs) on2[(int) (a / bin)] += 1;
+            }
+            for (int i = 0; i <= nb; i++) {
+                if (on[i] <= 0) continue;
+                boolean both = on2[i] > 0 || (i > 0 && on2[i - 1] > 0) || (i < nb && on2[i + 1] > 0);
+                on[i] *= both ? 0.25 : 1.0;
+            }
+        }
         double[] pre = new double[nb + 2], preOn = new double[nb + 2];
         for (int i = 0; i <= nb; i++) { pre[i + 1] = pre[i] + sp[i]; preOn[i + 1] = preOn[i] + on[i]; }
         int wb = (int) Math.max(1, lenMs / bin);
-        long lo = Math.max(durMs / 25, (long) (frac * durMs - 0.05 * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + 0.05 * durMs));
+        long lo = Math.max(durMs / 25, (long) (frac * durMs - band * durMs)), hi = Math.min(durMs - durMs / 25 - lenMs, (long) (frac * durMs + band * durMs));
         double best = -1;
         long pick = -1;
         for (long s0 = lo / bin * bin; s0 <= hi; s0 += bin) {

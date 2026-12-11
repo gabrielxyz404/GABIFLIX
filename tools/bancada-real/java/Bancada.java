@@ -579,7 +579,7 @@ public final class Bancada {
             j.s("kind", kind).s("v5_estado", v5Estado).n("v5_margem", v5Margem).s("v5_melhor", v5Melhor).s("why", v5Why).s("nota", note.length() > 500 ? note.substring(0, 500) : note);
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             j.raw("serr1", arr(s1)).s("classe", cls).z("alterada", changed).z("catastrofe", catastrophic).z("alt", alt);
-            j.i("janelas", windows).i("v5_extra", v5Extra).i("v5_regioes", v5Regioes).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls);
+            j.s("membros", v5Membros.length() > 600 ? v5Membros.substring(0, 600) : v5Membros).i("janelas", windows).i("v5_extra", v5Extra).i("v5_regioes", v5Regioes).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls);
             j.n("escala", scale).n("deslocamento_ms", offMs).n("fino_ms", fine).i("on_n", onN).n("on_corr", onCorr);
             return j.end().toString();
         }
@@ -722,17 +722,28 @@ public final class Bancada {
     static long crc32(String id) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(id.getBytes(StandardCharsets.UTF_8)); return c.getValue(); }
 
     // ------------------------------------------------------------------------------------------------ variantes do arbitro (so bancada; o motor nao muda)
-    /** 2.a corrida: o conjunto seguro da 1.a (orc12 + contra1 + cobmin10), a tolerancia final (tol150) e o teto do refino (ref800), cada um isolado e combinados */
+    /** 3.a corrida: o voto entre membros (voto) e o planeamento adaptativo (adapt, que so conta com orcamento de 12 janelas), isolados, juntos, com o conjunto seguro (seg) e com o melhor da 2.a corrida (BEST2) */
     static final String[] SEG = {"orc12", "contra1", "cobmin10"};
+    static final String[] BEST2 = {"tol150"};   // 2.a corrida: tol150 +1 (aashiqui_2) sem erros novos e sem tocar nas ja-certas; ref800 nao fez nada
+    static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
         m.put("seg", SEG);
-        m.put("tol150", new String[]{"tol150"});
-        m.put("ref800", new String[]{"ref800"});
-        m.put("tol150+ref800", new String[]{"tol150", "ref800"});
-        m.put("seg+tol150", new String[]{"orc12", "contra1", "cobmin10", "tol150"});
-        m.put("seg+ref800", new String[]{"orc12", "contra1", "cobmin10", "ref800"});
-        m.put("total", new String[]{"orc12", "contra1", "cobmin10", "tol150", "ref800"});
+        m.put("orc12", new String[]{"orc12"});
+        m.put("voto", new String[]{"voto"});
+        m.put("orc12+adapt", new String[]{"orc12", "adapt"});
+        m.put("voto+orc12+adapt", new String[]{"voto", "orc12", "adapt"});
+        m.put("seg+voto", cat(SEG, new String[]{"voto"}));
+        m.put("seg+adapt", cat(SEG, new String[]{"adapt"}));
+        m.put("seg+voto+adapt", cat(SEG, new String[]{"voto", "adapt"}));
+        if (BEST2.length > 0) m.put("seg+voto+adapt+best2", cat(SEG, new String[]{"voto", "adapt"}, BEST2));
+        // o seg da 2.a corrida teve 1 catastrofe nova (over_hill_gang: aplicou -6000 ms errado) que nenhuma das 3 regras tinha sozinha: os pares dizem qual combinacao a causa
+        m.put("orc12+contra1", new String[]{"orc12", "contra1"});
+        m.put("orc12+cobmin10", new String[]{"orc12", "cobmin10"});
+        m.put("contra1+cobmin10", new String[]{"contra1", "cobmin10"});
+        // o nucleo seguro (so orc12) com o melhor da 2.a e o novo
+        m.put("orc12+tol150", cat(new String[]{"orc12"}, BEST2));
+        m.put("orc12+voto+adapt+best2", cat(new String[]{"orc12", "voto", "adapt"}, BEST2));
         return m;
     }
 
@@ -750,6 +761,8 @@ public final class Bancada {
             case "f2": ab.fineMode = 2; break;
             case "f3": ab.fineMode = 3; break;
             case "semmembro": ab.memberRetry = false; break;
+            case "voto": ab.memberVote = true; break;                      // voto entre membros (memberMinCov 0,45 com acordo e maioria estrita)
+            case "adapt": ab.adaptPlan = true; break;                      // planeamento adaptativo das janelas extra (so tem efeito com mais de 6 extra, ie. com orc12)
             case "tol150": ab.postTolMs = 150; break;                      // verificacao final (depois do refino): 350 -> 150 ms; a hipotese e o ALREADY ficam a 350
             case "ref800": ab.refineMaxMs = 800; ap.onsetClampMs = 800; break;   // teto do refino e clamp dos inicios 400 -> 800 ms
             default: throw new IllegalArgumentException(t);

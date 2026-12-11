@@ -58,6 +58,10 @@ public final class Arbiter {
         /** quando o pivô não passa: testar os outros membros do grupo com a sua máscara (Z e cobertura fortes, a concordar dentro de memberAgreeMs com o referencial do grupo) */
         public boolean memberRetry = true;
         public double memberMinZ = 15, memberMinCov = 0.6, memberAgreeMs = 500;
+        /** EXPERIMENTAL (bancada, desligado): voto entre membros. Um membro com cobertura entre memberVoteMinCov e memberMinCov também serve se Z >= memberVoteMinZ e concorda (memberAgreeMs) com pelo menos memberVoteMinAgree outros membros aceites que sejam MAIORIA ESTRITA dos aceites (um membro forte isolado nunca é vencido por uma minoria fraca, nem é aceite sozinho contra a maioria) */
+        public boolean memberVote = false;
+        public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;
+        public int memberVoteMinAgree = 2;
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
         public boolean thirdsRule = true;
         public double thirdsCoverage = 0.60;
@@ -76,6 +80,9 @@ public final class Arbiter {
         public int fineMode = 0;
         /** EXPERIMENTAL (bancada, desligado = -1: igual a noCorrTolMs): tolerância SÓ da verificação final (depois do refino) a partir da qual uma correção pequena já não se aplica; a hipótese e o ALREADY_ALIGNED continuam com noCorrTolMs */
         public double postTolMs = -1;
+        /** EXPERIMENTAL (bancada, desligado): planeamento adaptativo das janelas extra: a janela seguinte escolhe-se onde a melhor e a 2.ª hipótese mais diferem (inícios só da melhor), e quando já não há sítio relaxa o intervalo mínimo (adaptGapMs) e alarga a faixa (±15 %), e continua com frações novas até ao orçamento */
+        public boolean adaptPlan = false;
+        public double adaptGapMs = 90_000;
         public double fineMinMs = 60;
         /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
         public int extraWins = 6;
