@@ -79,6 +79,8 @@ final class SubTestEngine {
         java.util.LinkedHashMap<String, Integer> addonPt;
         java.util.LinkedHashMap<String, String> addonMs;
         String addonChosen = "";
+        /** quando a legenda PT existia mas não descarregou: o addon (só o NOME) a que se foi buscar e o motivo curto (sem endereços); campos novos: linhas antigas ficam vazias */
+        String addonTried = "", subWhy = "";
         // áudio
         boolean audioDone;
         /** FIX | OK | REFUSED | ERROR | CANCELLED | SKIPPED */

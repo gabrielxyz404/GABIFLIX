@@ -3,6 +3,8 @@
 #  conta  : o addon principal nao da PT; o da conta da 1: tem de aparecer na lista (nome) e no ANALISE (legenda=externa addon=<nome>)
 #  lento  : um addon da conta demora 8 s (>3 s): nao atrasa as legendas do principal nem o leitor; a nota diz "tempo esgotado"
 #  erro   : um addon da conta com HTTP 500 e outro inalcancavel: o leitor continua e as legendas do principal chegam
+#  ia     : addon de traducao por IA (simulado; a 1.a resposta e um redirect, depois 202, depois uma legenda-aviso e so ao fim de ~22 s a .srt): o leitor arranca sem esperar,
+#           a legenda entra em segundo plano quando chega e o nome do addon (Auto-Subs) aparece, nunca o endereco
 #  segredo: a chave nunca aparece em nenhum registo (logcat completo) nem no corpo do ANALISE
 PKG=io.github.gabrielxyz404.gabiflix
 APK=$1
@@ -23,7 +25,8 @@ t_de() { grep -m1 -E "$2" $OUT/log-$1.txt | awk '{print $1}'; }   # instante (ep
 start() {   # $1 = nome, $2 = porta do principal, $3 = gfSubBases
   local nome=$1 porta=$2 subb=$3
   adb shell am force-stop $PKG; sleep 1; adb shell pm clear $PKG >/dev/null; adb logcat -c
-  adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $BASE/t.mkv --es gfTestSubs $BASE/rk1.srt --es gfTestType movie --es gfTestId tt9999999 --es gfTestTitle 'Filme Teste' \
+  local subsx="--es gfTestSubs $BASE/rk1.srt"; [ -n "$SEMSUBS" ] && subsx=""
+  adb shell "am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl $BASE/t.mkv $subsx --es gfTestType movie --es gfTestId tt9999999 --es gfTestTitle 'Filme Teste' \
     --es gfBases '[{\"n\":\"fake\",\"b\":\"http://10.0.2.2:$porta\"}]' --es gfMetaBase http://10.0.2.2:$porta --es gfSubsBase http://10.0.2.2:$porta --es gfSrcAddon fake --es gfSrcName 'Fake 1080p' \
     --es gfSrcFile Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv --es gfSrcTitle Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv --es gfNoReport true --es gfTrace 1 --es gfRx 1 --es gfAudioStartSec 8 \
     --es gfSubBases '$subb'" > $OUT/am-$nome.txt 2>&1
@@ -61,10 +64,26 @@ grep -E "addons de legendas:.*-> 2 PT" $OUT/log-erro.txt >/dev/null && ok "erro:
 grep -E "corpo de ANALISE" $OUT/log-erro.txt >/dev/null && ok "erro: o motor correu ate ao ANALISE" || bad "erro: sem ANALISE"
 fatal erro && bad "erro: erro fatal" || ok "erro: sem erro fatal"
 
-# 4) segredo: a chave nunca aparece (logcat completo de cada cenario, corpo do ANALISE, capturas de ecra nao contam)
-for c in conta lento erro; do
+# 4) ia: addon de traducao por IA (Auto-Subs simulado): 22 s ate existir a legenda; o leitor nao espera
+: > /tmp/addon-8025.req
+SEMSUBS=1 start ia 8021 "[{\"n\":\"Auto-Subs\",\"b\":\"http://10.0.2.2:8025/$CHAVE\"}]"
+espera "legenda de IA \(Auto-Subs\): (chegou|não chegou)" 40; sleep 4; snap ia-1; filtra ia
+grep -E "addons de legendas:|legenda de IA" $OUT/log-ia.txt | cut -c1-300 | head -8 | tee -a $OUT/resultado.txt
+grep -E "addons de legendas:.*Auto-Subs=.*IA \(último recurso, usada\)" $OUT/log-ia.txt >/dev/null && ok "ia: o addon de IA é o último recurso e foi usado (sem PT humana)" || bad "ia: a nota não mostra a IA como último recurso usado"
+grep -E "legenda de IA \(Auto-Subs\): a pedir em segundo plano" $OUT/log-ia.txt >/dev/null && ok "ia: o nome do addon (Auto-Subs) aparece, não 'Addon'" || bad "ia: sem o pedido em segundo plano com o nome do addon"
+grep -E "legendas PT válidas: 0" $OUT/log-ia.txt >/dev/null && ok "ia: o arranque terminou sem a legenda de IA (não esperou)" || bad "ia: o arranque não terminou sem a IA"
+T0=$(t_de ia "legendas PT válidas: 0"); T1=$(t_de ia "legenda de IA \(Auto-Subs\): chegou")
+if [ -n "$T0" ] && [ -n "$T1" ]; then D=$(python3 -c "print(round($T1-$T0,1))"); echo "ia: arranque -> legenda de IA = $D s" | tee -a $OUT/resultado.txt; python3 -c "import sys; sys.exit(0 if $D >= 10 else 1)" && ok "ia: a legenda de IA chegou $D s depois de o leitor já estar a funcionar (>= 10 s)" || bad "ia: a legenda chegou cedo demais ($D s): a espera não foi simulada?"; else bad "ia: a legenda de IA não chegou (sem instantes no registo)"; fi
+grep -E "legenda de IA \(Auto-Subs\): chegou em [0-9]+ s \(([3-9]|[1-9][0-9]) tentativas\)" $OUT/log-ia.txt >/dev/null && ok "ia: repetiu as respostas provisórias (202 e aviso) até à .srt" || bad "ia: não repetiu as respostas provisórias"
+grep -E "AVISO na tela: Legenda em português \(Auto-Subs, tradução por IA\) pronta" $OUT/log-ia.txt >/dev/null && ok "ia: a legenda entrou no leitor e foi ativada com o nome do addon" || bad "ia: a legenda não entrou no leitor"
+grep -c "/ia/" /tmp/addon-8025.req | awk '{ if ($1 >= 4) exit 0; else exit 1 }' && ok "ia: o servidor falso viu o redirect e as repetições" || bad "ia: poucos pedidos ao servidor falso"
+grep -E "IA dt=(2[2-9]|[3-9][0-9])" /tmp/addon-8025.req >/dev/null && ok "ia: a .srt só foi servida depois de ~22 s" || bad "ia: a .srt verdadeira não foi pedida"
+fatal ia && bad "ia: erro fatal" || ok "ia: sem erro fatal"
+
+# 5) segredo: a chave nunca aparece (logcat completo de cada cenario, corpo do ANALISE, capturas de ecra nao contam)
+for c in conta lento erro ia; do
   if grep -q "$CHAVE" $OUT/logcat-completo-$c.txt; then bad "segredo: a chave apareceu no logcat ($c)"; grep -n "$CHAVE" $OUT/logcat-completo-$c.txt | sed "s/$CHAVE/<CHAVE>/g" | cut -c1-200 | head -3; else ok "segredo: a chave nao aparece no logcat ($c)"; fi
 done
-for c in conta lento erro; do rm -f $OUT/logcat-completo-$c.txt; done   # nao se guarda o registo completo
+for c in conta lento erro ia; do rm -f $OUT/logcat-completo-$c.txt; done   # nao se guarda o registo completo
 echo "FALHAS=$FAILS" | tee -a $OUT/resultado.txt
 exit $((FAILS>0))

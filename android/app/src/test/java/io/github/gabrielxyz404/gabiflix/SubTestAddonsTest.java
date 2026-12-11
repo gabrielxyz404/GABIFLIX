@@ -88,6 +88,36 @@ public class SubTestAddonsTest {
         assertTrue(json, json.contains("\"addon_escolhida\":\""));
     }
 
+    /** o caso real: a única PT veio do addon de IA e a descarga falhou; o relatório diz QUAL addon (nome) e porquê, nunca "Addon" nem o endereço/chave */
+    @Test public void failedDownloadNamesTheAddonAndNeverTheKeyOrTheGenericName() {
+        List<SubtitleAddons.Addon> acct = SubTestAddons.account("[{\"n\":\"Auto-Subs\",\"b\":\"https://auto.example.com/" + KEY + "\"}]");
+        List<SubtitleAddons.Addon> all = SubtitleAddons.addonsFor("https://mock.example.com", acct);
+        SubTestAddons.Stats st = new SubTestAddons.Stats(all);
+        SubtitleAddons.Fetch fake = (a, primary, type, id, extras, videoName, totalMs) -> a.name.equals("Auto-Subs") ? res(1, "auto") : res(0, "os");
+        SubtitleSync.SearchResult sr = SubtitleAddons.searchAll(all, "movie", "tt9", "", "Filme.1080p", 500, st.wrap(fake));
+        st.finish();
+        assertEquals(1, sr.pt.size());
+        assertTrue("marcada como IA para o download paciente", sr.pt.get(0).ai);
+        SubTestEngine.Row r = new SubTestEngine.Row();
+        r.idx = 0; r.imdb = "tt9"; r.name = "Filme"; r.type = "movie"; r.light = "falha"; r.fail = "legenda não descarregou";
+        r.addonPt = new java.util.LinkedHashMap<>(st.pt);
+        r.addonMs = new java.util.LinkedHashMap<>(st.ms);
+        r.addonTried = st.keyOfOrigin(sr.pt.get(0).origin);
+        r.subWhy = "IA: prazo (3 tentativas)";
+        String json = SubTestReport.json(state(r));
+        assertTrue(json, json.contains("\"addon_escolhida\":\"\""));
+        assertTrue(json, json.contains("\"addon_tentada\":\"Auto-Subs\",\"legenda_motivo\":\"IA: prazo (3 tentativas)\""));
+        assertFalse(json, json.contains("\"Addon\"") || json.contains(KEY) || json.contains("https://"));
+        assertTrue(json, json.contains("\"Auto-Subs\":1"));
+    }
+
+    @Test public void nameSurvivesEvenWhenTheAddressPathHasWordsAndAKey() {
+        SubTestAddons.account("[{\"n\":\"Auto-Subs\",\"b\":\"https://auto.example.com/pt/" + KEY + "/auto-subs\"}]");
+        assertEquals("Auto-Subs", SubTestAddons.safeName("Auto-Subs"));
+        assertEquals("", SubTestReport.addonName(""));
+        assertFalse(SubTestAddons.safeName("Auto-Subs " + KEY).contains(KEY));
+    }
+
     @Test public void textSummaryPerAddon() {
         SubTestEngine.Row r0 = runTitle(0, true, true), r1 = runTitle(1, false, true), r2 = runTitle(2, false, false);
         r0.addonChosen = "OpenSubtitles"; r1.addonChosen = "Conta Ok"; r2.addonChosen = "";

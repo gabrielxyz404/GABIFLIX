@@ -47,6 +47,7 @@ enum SubtitleSync {
         var rel = ""
         var fpsMilli = 0                 // taxa de quadros declarada pelo addon (0 = não declarada)
         var origin = ""                  // de que addon veio (id em SubtitleAddons; "" = o addon único de antes); só para registo e diagnóstico
+        var ai = false                   // vem de um addon de tradução por IA (demora a gerar: download paciente em fundo, AiSubs)
         init(_ url: String, _ hashMatch: Bool, _ lang: String) { self.url = url; self.hashMatch = hashMatch; self.lang = lang }
     }
 

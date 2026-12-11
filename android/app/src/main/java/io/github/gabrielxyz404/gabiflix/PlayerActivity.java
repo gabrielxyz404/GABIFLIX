@@ -2602,6 +2602,15 @@ public class PlayerActivity extends Activity {
             if (sr != null) for (SubtitleSync.Found f : sr.pt) if (seen.add(f.url)) merged.add(f);
             for (String u : subs) if (u != null && u.startsWith("http") && seen.add(u)) merged.add(new SubtitleSync.Found(u, "1".equals(gx("gfTestHash")), "por"));   // gfTestHash: só nos testes (simula o moviehash coincidente)
             while (merged.size() > SubtitlePre.MAX_PT) merged.remove(merged.size() - 1);   // no máximo 5 legendas PT por título
+            // addons de tradução por IA (ex.: Auto-Subs): a 1.ª tradução de um título demora minutos, por isso NÃO entram nos downloads curtos de baixo (o filme não espera):
+            // só quando não há PT humana (aiAllowed), pedem-se em segundo plano com paciência e a legenda entra no leitor quando chegar (lateAttachAi)
+            SubtitleSync.Found aiFound = null;
+            for (java.util.Iterator<SubtitleSync.Found> it = merged.iterator(); it.hasNext(); ) {
+                SubtitleSync.Found f = it.next();
+                if (f.ai) { if (aiFound == null) aiFound = f; it.remove(); }
+            }
+            if (aiFound != null && SubtitleAddons.aiAllowed(!merged.isEmpty(), false)) startAiSubtitle(aiFound);
+            else if (aiFound != null) glog("legenda de IA ignorada: há PT humana");
             glog("candidatas para baixar: " + merged.size() + " (do site: " + subs.length + ")");
 
             java.io.File dir = new java.io.File(getCacheDir(), "legendas");
@@ -2715,6 +2724,65 @@ public class PlayerActivity extends Activity {
         }).start();
     }
 
+    // ---------- legenda de addon de tradução por IA: em segundo plano, entra quando chegar ----------
+    private volatile boolean aiSubStarted = false, aiSubPending = false;
+
+    private void startAiSubtitle(final SubtitleSync.Found fo) {
+        if (aiSubStarted) return;
+        aiSubStarted = true;
+        aiSubPending = true;
+        final String name = fo.origin.isEmpty() ? "IA" : fo.origin;
+        glog("legenda de IA (" + name + "): a pedir em segundo plano (até " + AiSubs.TOTAL_MS / 1000 + " s, repete respostas provisórias); o filme não espera");
+        Thread t = new Thread(() -> {
+            long t0 = SystemClock.uptimeMillis();
+            HttpFetch.Patient p = AiSubs.fetch(fo.url, AiSubs.TOTAL_MS);
+            aiSubPending = false;
+            if (destroyed) return;
+            if (p.body == null) { ui.post(() -> glog("legenda de IA (" + name + "): não chegou (" + p.why + ", " + p.attempts + " tentativas, " + (SystemClock.uptimeMillis() - t0) / 1000 + " s)")); return; }
+            java.io.File dir = new java.io.File(getCacheDir(), "legendas");
+            if (!dir.exists()) dir.mkdirs();
+            SubtitleSync.Cand c = candFromText(fo, 900, new java.io.File(dir, "ia-1.srt"), SubtitleText.decode(p.body));
+            if (c == null) { ui.post(() -> glog("legenda de IA (" + name + "): chegou mas não é português")); return; }
+            // espera (no máximo 2 min) pelo fim do arranque das outras legendas para entrar depois delas, sem mexer na ordem das faixas
+            for (int i = 0; i < 240 && !subsDownloaded && !destroyed; i++) { try { Thread.sleep(500); } catch (InterruptedException ie) { return; } }
+            if (destroyed) return;
+            final long ms = SystemClock.uptimeMillis() - t0;
+            ui.post(() -> { glog("legenda de IA (" + name + "): chegou em " + ms / 1000 + " s (" + p.attempts + " tentativas)"); lateAttachAi(c, name, 0); });
+        }, "gf-ia-legenda");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    /** a legenda de IA chegou depois do arranque: junta-a como mais uma faixa (a última) e, se não há nenhuma PT melhor nem escolha da pessoa, ativa-a */
+    private void lateAttachAi(final SubtitleSync.Cand c, final String name, int tries) {
+        if (player == null || destroyed || isFinishing()) return;
+        if (!subsAttached) { if (tries < 60) ui.postDelayed(() -> lateAttachAi(c, name, tries + 1), 1000); return; }
+        if (!cands.isEmpty()) { glog("legenda de IA ignorada: entretanto há PT humana"); return; }
+        MediaPlayer.TrackDescription[] tr = player.getSpuTracks();
+        boolean embFull = embeddedPtId != NO_TRACK && findEmbeddedPt(tr, false) != NO_TRACK;   // PT embutida completa: não precisa de IA (a "forçada" não conta)
+        if (embFull) { glog("legenda de IA ignorada: o ficheiro traz PT embutida"); return; }
+        Uri b = blankSubtitle(70);
+        if (b == null) return;
+        c.uri = b;
+        final java.util.HashSet<Integer> before = trackIds();
+        try { player.addSlave(0 /* legenda */, b, false); }
+        catch (Throwable th) { glog("legenda de IA: o libVLC não aceitou a faixa: " + th); return; }
+        addedSubs++;
+        attached.add(c);
+        cands.add(c);
+        candsSnap = new ArrayList<>(cands);
+        subLabels.add("Português (tradução por IA)");
+        awaitNewTrack(before, 24, id -> {
+            if (id == null || player == null || destroyed) { glog("legenda de IA: o libVLC não mostrou a faixa nova"); return; }
+            if (userPickedSub) { notice("Legenda traduzida por IA disponível no menu de legendas", 4000); return; }
+            player.setSpuTrack(id);
+            panelTrack = id;
+            syncDelayToTrack(id);
+            notice("Legenda em português (" + name + ", tradução por IA) pronta", 4000);
+        });
+    }
+
     /** texto UTF-8 de uma legenda baixada (null se não for legenda): gzip/zip, BOM, UTF-16, cp1252, ASS, fins de linha (ver SubtitleText) */
     private static String fetchText(String u) {
         try { return SubtitleText.decode(httpGet(u)); } catch (Exception e) { return null; }
@@ -2763,8 +2831,12 @@ public class PlayerActivity extends Activity {
 
     /** baixa uma legenda; devolve null se não for uma legenda válida em português */
     private static SubtitleSync.Cand fetchSubtitle(SubtitleSync.Found fo, int rank, java.io.File f) {
+        try { return candFromText(fo, rank, f, fetchText(fo.url)); } catch (Exception e) { return null; }
+    }
+
+    /** a legenda já descarregada (texto UTF-8) vira candidata; null se não for português */
+    private static SubtitleSync.Cand candFromText(SubtitleSync.Found fo, int rank, java.io.File f, String text) {
         try {
-            String text = fetchText(fo.url);
             if (text == null) return null;
             if (!looksPortuguese(text)) return null; // legenda de outro idioma com etiqueta errada
             java.io.File out = text.startsWith("WEBVTT") ? new java.io.File(f.getParentFile(), f.getName().replace(".srt", ".vtt")) : f;
@@ -3258,7 +3330,7 @@ public class PlayerActivity extends Activity {
             panelRows.add(r);
         }
         if (entries.size() <= 1) {
-            TextView none = text(subsDownloaded ? "Não há legendas em português para este vídeo." : "A procurar legendas…", 13, false);
+            TextView none = text(aiSubPending ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos; o filme não espera." : subsDownloaded ? "Não há legendas em português para este vídeo." : "A procurar legendas…", 13, false);
             none.setTextColor(0xFFA0A0A0);
             none.setPadding(dp(4), dp(6), dp(4), 0);
             panelList.addView(none);

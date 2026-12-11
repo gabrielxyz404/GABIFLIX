@@ -297,7 +297,7 @@ final class SubTestReport {
 
     /** o áudio acertou? certa, corrigida ou legenda trocada por outra que o áudio confirmou (v4 passo 3 / M5: a troca é um acerto do produto) */
     /** o nome de um addon como pode sair no relatório: sem endereços nem chaves (SubtitleAddons.scrub) */
-    static String addonName(String n) { return n == null ? "" : SubTestAddons.safeName(n); }
+    static String addonName(String n) { return n == null || n.isEmpty() ? "" : SubTestAddons.safeName(n); }
 
     /** resumo por addon de legendas: títulos em que deu PT, em que foi o ÚNICO, em que deu a escolhida, tempo mediano (e timeouts/erros); vazio se o teste não mediu addons */
     static String addonSummary(SubTestEngine.State s) {
@@ -401,6 +401,7 @@ final class SubTestReport {
                     if (SubTestAddons.isNum(e.getValue())) b.append(e.getValue()); else b.append('"').append(esc(e.getValue())).append('"');
                 }
                 b.append("},\"addon_escolhida\":\"").append(esc(addonName(r.addonChosen))).append('"');
+                if (!r.addonTried.isEmpty()) b.append(",\"addon_tentada\":\"").append(esc(addonName(r.addonTried))).append("\",\"legenda_motivo\":\"").append(esc(r.subWhy)).append('"');
             }
             if (r.hashTried && !r.hashOk) b.append(",\"hash_motivo\":\"").append(esc(hashReason(r.hashErr))).append("\"");
             if (r.audioDone) {

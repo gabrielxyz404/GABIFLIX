@@ -6,13 +6,28 @@ Uso: fake-addon-conta.py PORTA BASE PAPEL [CHAVE]
  conta-ok        : addon da conta (o endereço leva CHAVE como 1.º segmento do caminho): 1 PT (rk1.srt), so se o caminho trouxer a chave
  conta-lenta     : como conta-ok, mas responde só ao fim de 8 s
  conta-erro      : responde HTTP 500
+ conta-ia        : simula um addon de traducao por IA (como o Auto-Subs; so a chave e falsa): lista 1 PT cujo endereco (com a CHAVE) da primeiro um redirect; a legenda so existe
+                   ao fim de ~22 s do 1.o pedido: ate aos 8 s responde 202 (Retry-After 2), ate aos 22 s HTTP 200 com uma legenda-aviso de 1 fala ("A traduzir..."), depois a .srt de verdade
 Cada pedido recebido e escrito em /tmp/addon-PORTA.req (so o caminho sem a chave)."""
-import json, sys, time
+import json, sys, time, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 port, base, papel = int(sys.argv[1]), sys.argv[2], sys.argv[3]
 chave = sys.argv[4] if len(sys.argv) > 4 else ''
 NOME = 'Filme.Teste.1985.1080p.BluRay.x264-AAA.mkv'
 streams = [{'name': 'Fake 1080p', 'title': NOME + '\n💾 0.2 GB', 'url': '%s/t.mkv' % base, 'behaviorHints': {'filename': NOME, 'videoSize': 200_000_000}}]
+
+IA_T0 = [0.0]
+IA_LOCK = threading.Lock()
+
+def ia_srt(n=40):
+    def ts(ms): return '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+    out = []
+    for i in range(n):
+        a = i * 10000
+        out.append('%d\n%s --> %s\nVocê não sabe o que ela fez para nós, mas eu também estou aqui [IA %02d]\ne isso é uma linha de baixo que tem de ficar inteira, com você\n' % (i + 1, ts(a), ts(a + 9600), i + 1))
+    return '\n'.join(out)
+
+IA_AVISO = '1\n00:00:01,000 --> 00:00:09,000\nA traduzir a legenda, aguarde um momento...\n'
 
 def sub(n, f, lang, m='i'):
     return {'id': str(n), 'lang': lang, 'url': '%s/%s' % (base, f), 'm': m, 'SubEncoding': 'UTF-8'}
@@ -33,7 +48,18 @@ class H(BaseHTTPRequestHandler):
         if papel == 'conta-lenta': time.sleep(8)
         if p.startswith('/stream/'): return self.send({'streams': streams})
         if p.startswith('/meta/'): return self.send({'meta': {'id': 'tt9999999', 'type': 'movie', 'name': 'Filme Teste', 'runtime': '70 min'}})
+        if papel == 'conta-ia' and p.startswith('/ia/'):
+            with IA_LOCK:
+                if not IA_T0[0]: IA_T0[0] = time.time()
+                dt = time.time() - IA_T0[0]
+            open('/tmp/addon-%d.req' % port, 'a').write('  IA dt=%.0f\n' % dt)
+            if p.startswith('/ia/9.srt'):   # 1.o salto: redirect para o ficheiro final (o endereco continua a levar a chave)
+                self.send_response(302); self.send_header('Location', '/%s/ia/final.srt' % chave); self.send_header('Content-Length', '0'); self.end_headers(); return
+            if dt < 8: self.send_response(202); self.send_header('Retry-After', '2'); self.send_header('Content-Length', '0'); self.end_headers(); return
+            raw = (IA_AVISO if dt < 22 else ia_srt()).encode('utf-8')
+            self.send_response(200); self.send_header('Content-Type', 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw); return
         if p.startswith('/subtitles/'):
+            if papel == 'conta-ia': return self.send({'subtitles': [{'id': '9', 'lang': 'por', 'url': 'http://10.0.2.2:%d/%s/ia/9.srt' % (port, chave), 'm': 'i', 'SubEncoding': 'UTF-8'}]})
             if papel == 'principal-vazio': return self.send({'subtitles': []})
             if papel == 'principal-certa': return self.send({'subtitles': [sub(1, 'certa1.srt', 'por'), sub(2, 'certa2.srt', 'pob')]})
             return self.send({'subtitles': [sub(7, 'rk1.srt', 'por')]})

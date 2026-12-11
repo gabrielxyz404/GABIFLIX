@@ -235,7 +235,7 @@ final class SubtitleAddons {
                 if (f.origin.isEmpty()) f.origin = a.name;
                 String fk = fileKey(f);
                 if (!urls.add(canonUrl(f.url))) continue;
-                if (a.ai) { if (out.ai.size() < SubtitlePre.MAX_PT) out.ai.add(f); continue; }
+                if (a.ai) { f.ai = true; if (out.ai.size() < SubtitlePre.MAX_PT) out.ai.add(f); continue; }
                 if (fk != null && !files.add(fk)) continue;
                 all.add(f);
             }

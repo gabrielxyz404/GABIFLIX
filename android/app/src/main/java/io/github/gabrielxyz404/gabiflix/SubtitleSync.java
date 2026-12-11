@@ -114,6 +114,7 @@ final class SubtitleSync {
         final String lang;
         String rel = "";
         int fpsMilli;         // taxa de quadros declarada pelo addon (0 = não declarada)
+        boolean ai;           // vem de um addon de tradução por IA (demora a gerar: download paciente em fundo, AiSubs)
         String origin = "";   // de que addon veio (id em SubtitleAddons; "" = o addon único de antes); só para registo e diagnóstico
         Found(String url, boolean hashMatch, String lang) { this.url = url; this.hashMatch = hashMatch; this.lang = lang; }
     }

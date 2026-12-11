@@ -1654,11 +1654,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             for f in (sr?.pt ?? []) where seen.insert(f.url).inserted { merged.append(f) }
             for u in given where u.hasPrefix("http") && seen.insert(u).inserted { let g = SubtitleSync.Found(u, false, "por"); g.origin = "site"; merged.append(g) }
             while merged.count > SubtitlePre.maxPt { merged.removeLast() }   // no máximo 5 legendas PT por título
+            // addons de tradução por IA (ex.: Auto-Subs): a 1.ª tradução de um título demora minutos, por isso NÃO entram nos downloads curtos de baixo (o filme não espera):
+            // só quando não há PT humana (aiAllowed), pedem-se em fundo com paciência e a legenda entra no leitor quando chegar (lateAttachAi)
+            let aiFound = merged.first { $0.ai }
+            merged.removeAll { $0.ai }
             self?.log("candidatas para baixar: \(merged.count) (do site: \(given.count))")
 
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("frameplay-legendas", isDirectory: true)
             try? FileManager.default.removeItem(at: dir)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            if let ai = aiFound {
+                if SubtitleAddons.aiAllowed(hasHumanPt: !merged.isEmpty, allHumanPtRejected: false) { DispatchQueue.main.async { self?.startAiSubtitle(ai, dir: dir) } }
+                else { self?.log("legenda de IA ignorada: há PT humana") }
+            }
 
             // referências de tempo (outro idioma, nunca mostradas), baixadas ao mesmo tempo que as legendas PT.
             // Referência "de palpite" (o addon não diz quem casa com o hash): outra versão do filme daria um tempo errado com cara de certo; na dúvida não usa
@@ -1804,7 +1812,12 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     /** baixa uma legenda; devolve nil se não for uma legenda válida em português */
     private static func fetchSubtitle(_ fo: SubtitleSync.Found, dir: URL, rank: Int) -> SubtitleSync.Cand? {
-        guard let text = fetchText(fo.url) else { return nil }
+        return candFromText(fo, dir: dir, rank: rank, text: fetchText(fo.url))
+    }
+
+    /** a legenda já descarregada (texto UTF-8) vira candidata; nil se não for português */
+    private static func candFromText(_ fo: SubtitleSync.Found, dir: URL, rank: Int, text: String?) -> SubtitleSync.Cand? {
+        guard let text = text else { return nil }
         if !SubtitleText.looksPortuguese(text) { return nil } // legenda de outro idioma com etiqueta errada
         let out = dir.appendingPathComponent("\(rank + 1)." + (text.hasPrefix("WEBVTT") ? "vtt" : "srt"))
         do { try Data(text.utf8).write(to: out) } catch { return nil } // sempre UTF-8: acentos certos no VLC
@@ -1822,6 +1835,72 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         c.rawText = text
         c.ptVariant = AudioPtVariant.detect(fo.lang, text)   // aqui (fila de download), nunca na thread principal
         return c
+    }
+
+    // ---------- legenda de addon de tradução por IA: em fundo, entra quando chegar ----------
+    private var aiSubStarted = false
+    private var aiSubPending = false
+
+    private func startAiSubtitle(_ fo: SubtitleSync.Found, dir: URL) {
+        guard !aiSubStarted, !finished, let url = URL(string: fo.url) else { return }
+        aiSubStarted = true
+        aiSubPending = true
+        let name = fo.origin.isEmpty ? "IA" : fo.origin
+        log("legenda de IA (\(name)): a pedir em segundo plano (até \(Int(AiSubs.totalSeconds)) s, repete respostas provisórias); o filme não espera")
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let t0 = Date()
+            let p = AiSubs.fetch(url, cancelled: { self?.finished ?? true })
+            DispatchQueue.main.async { self?.aiSubPending = false }
+            guard let body = p.data else { DispatchQueue.main.async { self?.log("legenda de IA (\(name)): não chegou (\(p.why), \(p.attempts) tentativas, \(Int(Date().timeIntervalSince(t0))) s)") }; return }
+            let rankDir = dir.appendingPathComponent("ia", isDirectory: true)
+            try? FileManager.default.createDirectory(at: rankDir, withIntermediateDirectories: true)
+            guard let c = PlayerWindowController.candFromText(fo, dir: rankDir, rank: 900, text: SubtitleText.decode([UInt8](body))) else {
+                DispatchQueue.main.async { self?.log("legenda de IA (\(name)): chegou mas não é português") }
+                return
+            }
+            // espera (no máximo 2 min) pelo fim do arranque das outras legendas, para entrar depois delas sem mexer na ordem das faixas
+            var waited = 0.0
+            while waited < 120 {
+                var done = false
+                DispatchQueue.main.sync { done = (self?.subsDownloaded ?? true) || (self?.finished ?? true) }
+                if done { break }
+                Thread.sleep(forTimeInterval: 0.5); waited += 0.5
+            }
+            let secs = Int(Date().timeIntervalSince(t0))
+            DispatchQueue.main.async {
+                self?.log("legenda de IA (\(name)): chegou em \(secs) s (\(p.attempts) tentativas)")
+                self?.lateAttachAi(c, name: name, tries: 0)
+            }
+        }
+    }
+
+    /** a legenda de IA chegou depois do arranque: junta-a como mais uma faixa (a última) e, se não há nenhuma PT melhor nem escolha da pessoa, ativa-a */
+    private func lateAttachAi(_ c: SubtitleSync.Cand, name: String, tries: Int) {
+        guard !finished else { return }
+        if !subsAttached {
+            if tries < 60 { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.lateAttachAi(c, name: name, tries: tries + 1) } }
+            return
+        }
+        if !cands.isEmpty { log("legenda de IA ignorada: entretanto há PT humana"); return }
+        if embeddedPtId != nil && findEmbeddedPt(allowForced: false) != nil { log("legenda de IA ignorada: o ficheiro traz PT embutida"); return }   // a "forçada" não conta
+        guard let f = c.file else { return }
+        let blank = f.deletingLastPathComponent().appendingPathComponent("branco-ia.srt")
+        guard (try? Data("1\n00:00:00,000 --> 00:00:00,001\n\u{200B}\n".utf8).write(to: blank)) != nil else { log("legenda de IA: legenda em branco não gravada"); return }
+        overlayCues[c.rank] = OverlayCues.parse(c.text ?? "")
+        let before = Set(subTracks().map { $0.0 })
+        _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false)
+        addedSubs += 1
+        attached.append(c)
+        cands.append(c)
+        subLabels.append("Português (tradução por IA)")
+        awaitNewTrack(before: before, tries: 24) { [weak self] id in
+            guard let self = self, !self.finished else { return }
+            guard let tid = id else { self.log("legenda de IA: o VLC não mostrou a faixa nova"); return }
+            if self.userPickedSub { self.notice("Legenda traduzida por IA disponível no menu de legendas", seconds: 4); return }
+            self.player.currentVideoSubTitleIndex = Int32(tid)
+            self.syncDelayToTrack(tid)
+            self.notice("Legenda em português (\(name), tradução por IA) pronta", seconds: 4)
+        }
     }
 
     /** legenda PT/BR que veio dentro do arquivo (a primeira que não seja "forçada"); nil se não houver.
@@ -1977,7 +2056,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 item.state = current == id ? .on : .off
                 menu.addItem(item)
             }
-            menu.addItem(greyItem(!subsDownloaded ? "A procurar legendas em português…" : "Não há legendas em português"))
+            menu.addItem(greyItem(!subsDownloaded ? "A procurar legendas em português…" : aiSubPending ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos" : "Não há legendas em português"))
         } else {
             for (title, id) in rows {
                 let item = menuAction(title, #selector(pickSubtitle(_:)), tag: id)

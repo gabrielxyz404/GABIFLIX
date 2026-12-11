@@ -178,7 +178,7 @@ enum SubtitleAddons {
                 if f.origin.isEmpty { f.origin = a.name }
                 let fk = fileKey(f)
                 if !urls.insert(canonUrl(f.url)).inserted { continue }
-                if a.ai { if out.ai.count < SubtitlePre.maxPt { out.ai.append(f) }; continue }
+                if a.ai { f.ai = true; if out.ai.count < SubtitlePre.maxPt { out.ai.append(f) }; continue }
                 if let fk = fk, !files.insert(fk).inserted { continue }
                 all.append(f)
             }

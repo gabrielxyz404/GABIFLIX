@@ -325,6 +325,10 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
 
     /** os endereços das OUTRAS legendas PT de cada título (só em memória: nunca vão para o relatório nem para o disco); índice do título -> endereços + etiquetas de idioma */
     /** v5: as referências de outro idioma por título (só em memória: os endereços nunca vão para o relatório), no máximo 3 */
+    /** prazo total do download paciente das legendas de addons de IA (AiSubs); mais curto só nos testes automáticos */
+    static volatile long aiTotalMs = 150_000L;
+    /** porque é que a legenda de um addon de IA não chegou, por título (só o motivo curto, sem endereços) */
+    private final java.util.Map<Integer, String> aiWhy = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<Integer, List<String>> refUrls = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<Integer, List<String[]>> otherSubs = new java.util.concurrent.ConcurrentHashMap<>();
     private static final int MAX_OTHERS = 8;   // v4 passo 3 / M5: todas as outras PT que o player tem (até 10 PT no total)
@@ -342,6 +346,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
         SubTestEngine.Row r = new SubTestEngine.Row();
         ctl.title = SubTestReport.label(t.name, t.type, t.videoId.isEmpty() ? t.imdb : t.videoId);
+        aiWhy.remove(idx);
         ctl.step = "a procurar fontes";
         // os bytes de rede vão para ctl.light ao vivo (o ecrã lê-os); no fim, settle() troca a leitura ao vivo pelo total da linha
         final LiveRx live = new LiveRx(ctl.light);
@@ -401,7 +406,11 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             ctl.step = "a escolher a legenda";
             Pick pk = playerPick(src, ho, fname, t.runtimeMs, idx, bytes);
             r.embPt = pk.embPt; r.pathRef = pk.refWhy; r.pathCands = pk.ranked.size();
-            if (pk.ranked.isEmpty()) { r.light = "falha"; r.fail = "legenda não descarregou"; return r; }
+            if (pk.ranked.isEmpty()) {
+                r.light = "falha"; r.fail = "legenda não descarregou";
+                if (!ho.sr.pt.isEmpty()) { r.addonTried = stats.keyOfOrigin(ho.sr.pt.get(0).origin); r.subWhy = aiWhy.containsKey(idx) ? aiWhy.get(idx) : ho.sr.pt.get(0).ai ? "IA: sem resposta" : "descarga falhou ou não era português"; }
+                return r;
+            }
             SubtitleSync.Cand f = pk.ranked.get(0);
             Files.write(new File(dir, idx + ".srt").toPath(), f.text.getBytes(StandardCharsets.UTF_8));
             ArrayList<String[]> oth = new ArrayList<>();
@@ -445,13 +454,19 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
     }
 
     /** uma legenda PT como o player a descarrega (PlayerActivity.fetchSubtitle), mas sem a pôr no leitor; null se não for legenda em português */
-    private SubtitleSync.Cand fetchCand(SubtitleSync.Found fo, int rank, File f, java.util.concurrent.atomic.AtomicLong bytes) {
+    private SubtitleSync.Cand fetchCand(SubtitleSync.Found fo, int rank, File f, java.util.concurrent.atomic.AtomicLong bytes, int idx) {
         try {
-            byte[] b = HttpFetch.get(fo.url, 8000, 12000, 20000);
+            byte[] b;
+            if (fo.ai) {
+                // addon de tradução por IA: a 1.ª tradução demora minutos; descarga paciente (segue redirects, repete respostas provisórias), como o player
+                HttpFetch.Patient p = AiSubs.fetch(fo.url, aiTotalMs);
+                b = p.body;
+                if (b == null) aiWhy.put(idx, "IA: " + p.why + " (" + p.attempts + " tentativas)");
+            } else b = HttpFetch.get(fo.url, 8000, 12000, 20000);
             if (b == null || b.length < 200) return null;
             bytes.addAndGet(b.length);
             String text = SubtitleText.decode(b);
-            if (text == null || !SubtitleText.looksPortuguese(text)) return null;
+            if (text == null || !SubtitleText.looksPortuguese(text)) { if (fo.ai) aiWhy.put(idx, "IA: chegou mas não era português"); return null; }
             Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
             SubtitleSync.Cand c = new SubtitleSync.Cand();
             c.url = fo.url; c.file = f; c.text = text; c.rawText = text; c.lastMs = SubtitleText.lastCueEnd(text);
@@ -481,6 +496,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         SubtitleSync.SearchResult sr = ho.sr;
         ArrayList<SubtitleSync.Found> merged = new ArrayList<>(sr.pt);
         java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        java.util.concurrent.ExecutorService aiPool = java.util.concurrent.Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "gf-ia-legenda"); t.setDaemon(true); return t; });
         try {
             ArrayList<java.util.concurrent.Future<long[]>> refFut = new ArrayList<>();
             if (!sr.refsAssumed) { ArrayList<String> ru3 = new ArrayList<>(); for (SubtitleSync.Found rf : sr.refs) if (ru3.size() < 3) ru3.add(rf.url); refUrls.put(idx, ru3); }
@@ -493,15 +509,24 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 finally { es.close(); }
             });
             ArrayList<java.util.concurrent.Callable<SubtitleSync.Cand>> jobs = new ArrayList<>();
+            // as de addons de IA têm o prazo paciente delas, à parte (não seguram nem são cortadas pelos 20 s das humanas)
+            ArrayList<java.util.concurrent.Future<SubtitleSync.Cand>> aiFut = new ArrayList<>();
+            final long aiT0 = System.currentTimeMillis();
             for (int i = 0; i < merged.size(); i++) {
                 final int n = i;
                 final SubtitleSync.Found fo = merged.get(i);
                 final File cf = new File(dir, idx + "_c" + n + ".srt");
-                jobs.add(() -> fetchCand(fo, n, cf, bytes));
+                if (fo.ai) aiFut.add(aiPool.submit(() -> fetchCand(fo, n, cf, bytes, idx)));
+                else jobs.add(() -> fetchCand(fo, n, cf, bytes, idx));
             }
             ArrayList<SubtitleSync.Cand> ok = new ArrayList<>();
             for (java.util.concurrent.Future<SubtitleSync.Cand> f : pool.invokeAll(jobs, 20, java.util.concurrent.TimeUnit.SECONDS)) {
                 try { if (!f.isCancelled()) { SubtitleSync.Cand c = f.get(); if (c != null) ok.add(c); } } catch (Exception ignored) {}
+            }
+            for (java.util.concurrent.Future<SubtitleSync.Cand> f : aiFut) {
+                try { SubtitleSync.Cand c = f.get(Math.max(1000L, aiTotalMs + 15_000L - (System.currentTimeMillis() - aiT0)), java.util.concurrent.TimeUnit.MILLISECONDS); if (c != null) ok.add(c); }
+                catch (java.util.concurrent.TimeoutException te) { f.cancel(true); aiWhy.putIfAbsent(idx, "IA: prazo"); }
+                catch (Exception ignored) {}
             }
             ArrayList<long[]> refStarts = new ArrayList<>();
             boolean hashRef = false;
@@ -531,6 +556,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             return pk;
         } finally {
             pool.shutdownNow();
+            aiPool.shutdownNow();
             File[] fs = dir.listFiles((d, n) -> n.startsWith(idx + "_c"));
             if (fs != null) for (File x : fs) //noinspection ResultOfMethodCallIgnored
                 x.delete();

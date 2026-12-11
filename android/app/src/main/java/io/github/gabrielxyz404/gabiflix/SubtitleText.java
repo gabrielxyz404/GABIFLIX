@@ -671,4 +671,13 @@ final class SubtitleText {
         }
         return max;
     }
+
+    /** número de falas (linhas "inicio --> fim") */
+    static int cueCount(String text) {
+        if (text == null) return 0;
+        Matcher m = CUE_END.matcher(text);
+        int n = 0;
+        while (m.find()) n++;
+        return n;
+    }
 }
