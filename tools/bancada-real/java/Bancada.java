@@ -724,7 +724,7 @@ public final class Bancada {
     // ------------------------------------------------------------------------------------------------ variantes do arbitro (so bancada; o motor nao muda)
     /** 3.a corrida: o voto entre membros (voto) e o planeamento adaptativo (adapt, que so conta com orcamento de 12 janelas), isolados, juntos, com o conjunto seguro (seg) e com o melhor da 2.a corrida (BEST2) */
     static final String[] SEG = {"orc12", "contra1", "cobmin10"};
-    static final String[] BEST2 = {};   // preenche-se com o que a 2.a corrida mostrar sem erros novos (tol150 / ref800)
+    static final String[] BEST2 = {"tol150"};   // 2.a corrida: tol150 +1 (aashiqui_2) sem erros novos e sem tocar nas ja-certas; ref800 nao fez nada
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
@@ -737,6 +737,13 @@ public final class Bancada {
         m.put("seg+adapt", cat(SEG, new String[]{"adapt"}));
         m.put("seg+voto+adapt", cat(SEG, new String[]{"voto", "adapt"}));
         if (BEST2.length > 0) m.put("seg+voto+adapt+best2", cat(SEG, new String[]{"voto", "adapt"}, BEST2));
+        // o seg da 2.a corrida teve 1 catastrofe nova (over_hill_gang: aplicou -6000 ms errado) que nenhuma das 3 regras tinha sozinha: os pares dizem qual combinacao a causa
+        m.put("orc12+contra1", new String[]{"orc12", "contra1"});
+        m.put("orc12+cobmin10", new String[]{"orc12", "cobmin10"});
+        m.put("contra1+cobmin10", new String[]{"contra1", "cobmin10"});
+        // o nucleo seguro (so orc12) com o melhor da 2.a e o novo
+        m.put("orc12+tol150", cat(new String[]{"orc12"}, BEST2));
+        m.put("orc12+voto+adapt+best2", cat(new String[]{"orc12", "voto", "adapt"}, BEST2));
         return m;
     }
 
