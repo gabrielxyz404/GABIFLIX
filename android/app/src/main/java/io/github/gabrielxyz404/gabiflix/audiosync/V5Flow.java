@@ -427,7 +427,7 @@ public final class V5Flow {
                     X = new Consensus.Xform(X.from, X.k, oo);
                 }
             }
-            if (pick == act && devFromIdentity(subs[act].cues, X) <= AB.noCorrTolMs) {
+            if (pick == act && devFromIdentity(subs[act].cues, X) <= (AB.postTolMs >= 0 ? AB.postTolMs : AB.noCorrTolMs)) {
                 d.kind = Decision.OK;
                 o.chosen = act;
                 d.msg = "A legenda já está sincronizada.";

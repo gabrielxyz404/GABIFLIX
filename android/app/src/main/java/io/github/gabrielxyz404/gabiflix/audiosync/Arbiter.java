@@ -74,6 +74,8 @@ public final class Arbiter {
         public boolean coverRetry = false;
         /** EXPERIMENTAL (bancada, desligado): refino fino extra mesmo quando a hipótese está a menos de noCorrTolMs da atual (e no ALREADY): 1 = pico dos inícios sobre TODAS as janelas, 2 = pico dos inícios sobre as janelas longas (o refino de hoje), 3 = mediana dos resíduos por fala sobre todas as janelas; só mexe com |desvio| >= fineMinMs */
         public int fineMode = 0;
+        /** EXPERIMENTAL (bancada, desligado = -1: igual a noCorrTolMs): tolerância SÓ da verificação final (depois do refino) a partir da qual uma correção pequena já não se aplica; a hipótese e o ALREADY_ALIGNED continuam com noCorrTolMs */
+        public double postTolMs = -1;
         public double fineMinMs = 60;
         /** F3: janelas CURTAS longe das ouvidas quando o resultado é NEED_MORE (falta de regiões ou de cobertura): até extraWins, de extraLenMs, perto destas frações do filme (0 = desligado: o v5 de F2, 2 janelas longas de cada vez) */
         public int extraWins = 6;
