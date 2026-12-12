@@ -128,6 +128,7 @@ final class SubtitleSync {
         int total = 0;
         boolean ok = false;
         String note = "";              // resumo para o registo quando se consultaram vários addons ("" = um só)
+        final ArrayList<Found> en = new ArrayList<>();   // inglês (até 3, as que casam com o hash primeiro): só para a tradução no aparelho (TradutorFlow), nunca mostradas
         final ArrayList<Found> ai = new ArrayList<>();   // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
 
@@ -390,6 +391,8 @@ final class SubtitleSync {
             int[] fp = new int[n], vr = new int[n];
             for (int i = 0; i < n; i++) { Found f = ptAll.get(i); hs[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; vr[i] = SubtitlePre.variantOfLang(f.lang); }
             for (int i : SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_PT)) res.pt.add(ptAll.get(i));
+            // inglês para a tradução no aparelho (TradutorFlow): as que casam com o hash primeiro; até 3
+            for (int pass = 0; pass < 2; pass++) for (Found f : others) if ((f.lang.equals("eng") || f.lang.equals("en")) && f.hashMatch == (pass == 0) && res.en.size() < 3) res.en.add(f);
             // referência: de preferência inglês (eng) com hash; até 3
             for (int pass = 0; pass < 2; pass++) {
                 for (Found f : others) {

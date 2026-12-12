@@ -260,6 +260,14 @@ final class EmbeddedSubs {
         }
     }
 
+    /** ordinal especial de extract(): "a faixa de texto em inglês completa" (a que a tradução no aparelho traduz) */
+    static final int ORDINAL_ENGLISH = -2;
+
+    /** o texto (SRT) da legenda inglesa embutida no MKV, lido pelo índice sem baixar o filme; Out.srt = null e Out.why dizem o porquê quando não dá (não MKV, sem inglês, só imagem, sem índice) */
+    static Out extractEnglish(final Src src, final Cancel cancel, final long deadlineUptime, final int workers, final Say log) {
+        return extract(src, ORDINAL_ENGLISH, cancel, deadlineUptime, workers, log);
+    }
+
     private static Out fail(Out out, long t0, String why) {
         out.srt = null;
         out.why = why;
@@ -376,7 +384,17 @@ final class EmbeddedSubs {
         if (subs.isEmpty()) return fail(out, t0, "o arquivo não tem faixas de legenda");
         if (startsOnly) return foreignStarts0(src, subs, cuesPos, cuesLen, scaleNs, cancel, deadlineUptime, log, out, t0);
         Track pick = ordinal >= 0 && ordinal < subs.size() ? subs.get(ordinal) : null;
-        if (pick == null || !pick.isPt()) {
+        if (ordinal == ORDINAL_ENGLISH) {
+            // tradução no aparelho: a faixa de texto em inglês completa (nunca "forçada", letreiros, canções ou comentários)
+            pick = null;
+            for (Track t : subs) {
+                String n = t.name.toLowerCase(java.util.Locale.ROOT);
+                if (!t.isText() || !isEng(t) || t.forced || n.contains("forced") || n.contains("forçad") || n.contains("foreign") || n.contains("sign") || n.contains("song") || n.contains("commentary")) continue;
+                pick = t;   // a primeira faixa inglesa completa ("English [CC]" serve)
+                break;
+            }
+            if (pick == null) return fail(out, t0, "o arquivo não tem legenda de texto em inglês");
+        } else if (pick == null || !pick.isPt()) {
             ArrayList<Track> pts = new ArrayList<>();
             for (Track t : subs) if (t.isPt() && t.isText()) pts.add(t);
             if (pts.size() == 1) pick = pts.get(0);

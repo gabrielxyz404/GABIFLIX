@@ -1,0 +1,195 @@
+import Foundation
+
+/// Tradução automática de uma legenda inglesa para português (protótipo, DESLIGADO por omissão: `SubTranslate.enabled`).
+/// Paridade com android/.../SubTranslate.java: lê o SRT, tira as marcações, pede a tradução a um motor, repõe as marcações e devolve
+/// um SRT com EXATAMENTE os tempos da inglesa (o motor de sincronização trata a traduzida como qualquer outra candidata).
+/// Motor do Mac: framework Translation da Apple (macOS 15+), tudo no dispositivo, em mac/prototipos/AppleTranslate.swift (de fora do app até se decidir a ligação fraca ao framework, ver o relatório).
+/// Nada aqui é chamado pelo player enquanto estiver desligado.
+enum SubTranslate {
+    /// definição própria (UserDefaults), falso por omissão; nada a liga
+    static var enabled: Bool { UserDefaults.standard.bool(forKey: "traducaoLegendas") }
+    static let label = "Português (tradução automática)"
+
+    final class Entry {
+        let index: Int
+        let startMs: Int64, endMs: Int64
+        let raw: String
+        let plain: String
+        let italic: Bool
+        let music: Bool
+        var translated: String? = nil
+        init(index: Int, startMs: Int64, endMs: Int64, raw: String) {
+            self.index = index; self.startMs = startMs; self.endMs = endMs; self.raw = raw
+            let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            let firstClose = t.range(of: "<i>", range: t.index(t.startIndex, offsetBy: min(3, t.count))..<t.endIndex)
+            self.italic = t.hasPrefix("<i>") && t.hasSuffix("</i>") && firstClose == nil
+            let p = SubTranslate.stripTags(raw)
+            let ls = p.components(separatedBy: "\n")
+            var dashes = 0
+            for l in ls where l.trimmingCharacters(in: .whitespaces).hasPrefix("-") { dashes += 1 }
+            let dialog = dashes >= 2
+            var sb = ""
+            for l in ls {
+                let s = l.trimmingCharacters(in: .whitespaces)
+                if s.isEmpty { continue }
+                if !sb.isEmpty { sb += dialog ? "\n" : " " }
+                sb += s
+            }
+            self.plain = sb
+            let letters = sb.contains { $0.isLetter }
+            self.music = !letters || (sb.contains("♪") && !SubTranslate.hasWordsOutsideNotes(sb))
+        }
+    }
+
+    static func hasWordsOutsideNotes(_ s: String) -> Bool {
+        var words = 0
+        for w in s.replacingOccurrences(of: "♪", with: " ").split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" }) {
+            if let c = w.first, c.isLetter { words += 1 }
+        }
+        return words >= 3
+    }
+
+    /// tira <tags> e {\ass}
+    static func stripTags(_ s: String) -> String {
+        let c = Array(s)
+        var out = ""
+        var i = 0
+        while i < c.count {
+            if c[i] == "<" {
+                var e = i + 1
+                while e < c.count && c[e] != ">" && e - i <= 12 { e += 1 }
+                if e < c.count && c[e] == ">" && e > i { i = e + 1; continue }
+            } else if c[i] == "{" && i + 1 < c.count && c[i + 1] == "\\" {
+                var e = i + 1
+                while e < c.count && c[e] != "}" && e - i <= 40 { e += 1 }
+                if e < c.count && c[e] == "}" { i = e + 1; continue }
+            }
+            out.append(c[i])
+            i += 1
+        }
+        return out
+    }
+
+    static func ts(_ str: String) -> Int64 {
+        var s = str.trimmingCharacters(in: .whitespaces)
+        if let sp = s.firstIndex(of: " ") { s = String(s[s.startIndex..<sp]) }
+        let p = s.replacingOccurrences(of: ".", with: ",").split(whereSeparator: { $0 == ":" || $0 == "," }).map { String($0).trimmingCharacters(in: .whitespaces) }
+        if p.count != 4 { return -1 }
+        guard let h = Int64(p[0]), let m = Int64(p[1]), let sec = Int64(p[2]), let ms = Int64(p[3]) else { return -1 }
+        return h * 3_600_000 + m * 60_000 + sec * 1000 + ms
+    }
+
+    static func fmt(_ ms: Int64) -> String {
+        return String(format: "%02ld:%02ld:%02ld,%03ld", Int(ms / 3_600_000), Int(ms / 60_000 % 60), Int(ms / 1000 % 60), Int(ms % 1000))
+    }
+
+    static func parse(_ srt: String) -> [Entry] {
+        var out: [Entry] = []
+        var text = srt
+        if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n").components(separatedBy: "\n")
+        var i = 0
+        while i < lines.count {
+            guard let r = lines[i].range(of: "-->") else { i += 1; continue }
+            let a = ts(String(lines[i][lines[i].startIndex..<r.lowerBound])), b = ts(String(lines[i][r.upperBound...]))
+            i += 1
+            var body: [String] = []
+            while i < lines.count && !lines[i].trimmingCharacters(in: .whitespaces).isEmpty && !lines[i].contains("-->") {
+                body.append(lines[i]); i += 1
+            }
+            if a >= 0 && b >= a && !body.isEmpty { out.append(Entry(index: out.count, startMs: a, endMs: b, raw: body.joined(separator: "\n"))) }
+        }
+        return out
+    }
+
+    /// duas linhas equilibradas se passar de 42 letras; repõe o itálico
+    static func rewrap(_ t: String, _ italic: Bool) -> String {
+        var s = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !s.contains("\n") && s.count > 42 {
+            let c = Array(s)
+            let mid = c.count / 2
+            var best = -1
+            var d = 0
+            while d < mid {
+                if mid - d > 0 && c[mid - d] == " " { best = mid - d; break }
+                if mid + d < c.count && c[mid + d] == " " { best = mid + d; break }
+                d += 1
+            }
+            if best > 0 { s = String(c[0..<best]) + "\n" + String(c[(best + 1)...]) }
+        }
+        return italic ? "<i>" + s.replacingOccurrences(of: "\n", with: "</i>\n<i>") + "</i>" : s
+    }
+
+    /// SRT só com as falas já traduzidas, mesmos tempos da original
+    static func toSrt(_ es: [Entry]) -> String {
+        var sb = ""
+        var n = 0
+        for e in es {
+            var body: String
+            if e.music { body = e.raw } else if let t = e.translated { body = rewrap(t, e.italic) } else { continue }
+            if body.isEmpty { continue }
+            n += 1
+            sb += "\(n)\n\(fmt(e.startMs)) --> \(fmt(e.endMs))\n\(body)\n\n"
+        }
+        return sb
+    }
+
+    enum Reason { case none, noPt, noPtMatches }
+
+    /// regra de produto (paridade com SubTranslate.decide do Android): (a) sem nenhuma PT e há EN; (b) há PT mas todas recusadas pelo motor de sincronização e há EN que bate com esta versão.
+    static func decide(hasAnyPt: Bool, allPtRejected: Bool, anyEn: Bool, enMatchesThisVersion: Bool, enabled: Bool = SubTranslate.enabled) -> Reason {
+        if !enabled { return .none }
+        if !hasAnyPt { return anyEn ? .noPt : .none }
+        if allPtRejected && enMatchesThisVersion { return .noPtMatches }
+        return .none
+    }
+
+    struct Stats { var total = 0, translated = 0, skippedMusic = 0, failedBatches = 0; var ms = 0; var stopped = false }
+
+    /// ordem de trabalho: da fala mais perto de startMs para a frente; depois do início até à posição
+    static func order(_ es: [Entry], _ startMs: Int64) -> [Int] {
+        var first = es.count
+        for i in 0..<es.count where es[i].endMs >= startMs { first = i; break }
+        return Array(first..<es.count) + Array(0..<first)
+    }
+
+    /// Traduz por lotes na ordem de `order`. Para ao passar `budgetMs` (0 = sem limite) ou quando `stop()` devolve true. Lote que falha deixa as falas por traduzir;
+    /// 3 falhas seguidas param.
+    static func translate(_ es: [Entry], startMs: Int64, batch: Int, budgetMs: Int, stop: () -> Bool,
+                          engine: ([String]) async throws -> [String]) async -> Stats {
+        var st = Stats()
+        st.total = es.count
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        func elapsedMs() -> Int { return Int((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000) }
+        let ord = order(es, startMs)
+        var cur: [Entry] = []
+        var fails = 0
+        var p = 0
+        while p <= ord.count {
+            if p < ord.count {
+                let e = es[ord[p]]
+                if e.music { st.skippedMusic += 1 } else { cur.append(e) }
+            }
+            let flush = cur.count >= batch || (p == ord.count && !cur.isEmpty)
+            p += 1
+            if !flush { continue }
+            if stop() || (budgetMs > 0 && elapsedMs() > budgetMs) { st.stopped = true; break }
+            do {
+                let dst = try await engine(cur.map { $0.plain })
+                if dst.count != cur.count { throw NSError(domain: "SubTranslate", code: 1) }
+                for i in 0..<dst.count {
+                    let d = dst[i].trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !d.isEmpty { cur[i].translated = d; st.translated += 1 }
+                }
+                fails = 0
+            } catch {
+                st.failedBatches += 1
+                fails += 1
+                if fails >= 3 { st.stopped = true; break }
+            }
+            cur.removeAll()
+        }
+        st.ms = elapsedMs()
+        return st
+    }
+}
