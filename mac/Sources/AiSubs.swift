@@ -95,7 +95,131 @@ enum AiSubs {
         return out
     }
 
+    // ---------- erro de CONTA/CHAVE do addon (configuração, não tradução em curso) ----------
+
+    /// motivo fixo (PT-PT) que vai para o relatório ANALISE; nunca leva endereço nem chave
+    static let brokenWhy = "addon mal configurado (chave/conta)"
+    /// motivo fixo quando a resposta diz que o período grátis/teste terminou (conta sem plano pago)
+    static let planWhy = "addon sem plano (teste grátis terminou)"
+
+    /// "Seu teste grátis de 7 dias terminou. Planos pagos a partir de $1.99/mês — faça upgrade em dash.auto-subs.com/…": conta sem plano (PT/EN/ES)
+    private static let planErrRe = try! NSRegularExpression(pattern: [
+        #"(?:teste|trial|per[ií]odo|prueba)\b.{0,60}?(?:terminou|acabou|expirou|chegou\s+ao\s+fim|ended|expired|\bover\b|termin[óo]|finaliz|venci[óo])"#,
+        #"|(?:terminou|acabou|expirou|ended|expired|termin[óo]|venci[óo])\b.{0,40}?(?:teste\s+gr[aá]tis|free\s+trial|trial|per[ií]odo\s+(?:de\s+teste|gr[aá]tis|gratuito)|prueba\s+gratu)"#,
+        #"|teste\s+gr[aá]tis|free\s+trial|prueba\s+gratu"#,
+        #"|\bplanos?\s+pagos?\b|\bpaid\s+plans?\b|\bplanes?\s+de\s+pago\b"#,
+        #"|(?:fa[cç]a|make|hacer|do)\s+(?:o\s+|an?\s+)?upgrade|\bupgrade\s+(?:to|para|your|a)\b|\bupgrade\b.{0,40}?(?:plano|plan)\b"#,
+        #"|\$\s?\d+(?:[.,]\d{1,2})?\s*/\s*(?:m[êe]s|month|mes|mo)\b"#,
+        #"|(?:a\s+partir\s+de|starting\s+(?:at|from)|from)\s+(?:US)?\$\s?\d"#,
+    ].joined(), options: [.caseInsensitive, .dotMatchesLineSeparators])
+
+    /// Alguns addons respondem a uma chave errada/antiga com uma LEGENDA cujas falas são a mensagem de erro ("A sua chave de API do Auto-Subs não foi reconhecida. Verifique em dash…"),
+    /// repetida. Isso não é tradução em curso: repetir o pedido até ao prazo é em vão. Padrões em PT/EN/ES (igual ao Android, AiSubs.java).
+    private static let accountErrRe = try! NSRegularExpression(pattern: [
+        #"(?:chave|\bkeys?\b|clave|\bapi\b|\btoken\b|licen[cç]a|license|licencia)\b.{0,60}?(?:n[ãa]o\s+(?:foi\s+|[ée]\s+|est[áa]\s+)?(?:reconhecid|v[áa]lid)|not\s+(?:been\s+)?(?:recogni[sz]ed|valid|found)|invalid|inv[áa]lid|incorrect|expired|expirad|caducad|no\s+(?:ha\s+sido\s+|es\s+)?(?:reconocid|v[áa]lid)|wrong|errad|revogad|revoked)"#,
+        #"|(?:invalid|inv[áa]lid[ao]?|incorrect[ao]?|wrong|expired|expirad[ao]|revoked)\s+(?:\w+\s+){0,3}?(?:api|key|chave|clave|token)\b"#,
+        #"|unauthori[sz]ed|n[ãa]o\s+autorizad|no\s+autorizad|access\s+denied|acesso\s+negado|acceso\s+denegado"#,
+        #"|(?:subscription|subscri[cç][ãa]o|assinatura|suscripci[óo]n)\b.{0,40}?(?:expir|inactiv|inativ|cancel|venc|caduc|suspen|ended|terminad)"#,
+        #"|(?:expired|expirad|vencid|caducad|inactiv|inativ|suspen)\w*\s+(?:\w+\s+){0,3}?(?:subscription|subscri[cç][ãa]o|assinatura|suscripci[óo]n)"#,
+        #"|(?:quota|\bcota\b|cuota|rate\s+limit|limite|\blimit\b)\b.{0,40}?(?:exceed|exced|reached|atingid|alcanz|esgotad|agotad|ultrapassad)"#,
+        #"|(?:exceeded|excedeu|excedido|atingiu|esgotou)\b.{0,40}?(?:quota|\bcota\b|cuota|limit|limite)"#,
+        #"|\bdash\.[a-z0-9-]{3,}"#,
+    ].joined(),
+        options: [.caseInsensitive, .dotMatchesLineSeparators])
+
+    /// as falas (só o texto, uma por entrada) de um SRT/VTT
+    static func cueTexts(_ text: String) -> [String] {
+        var out: [String] = [], cur: [String] = []
+        var inCue = false
+        for raw in text.components(separatedBy: "\n") {
+            let ln = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if ln.contains("-->") { if inCue && !cur.isEmpty { out.append(cur.joined(separator: " ")) }; inCue = true; cur = []; continue }
+            if inCue && ln.isEmpty { if !cur.isEmpty { out.append(cur.joined(separator: " ")) }; inCue = false; cur = []; continue }
+            if inCue { cur.append(ln.replacingOccurrences(of: "<[^>]*>", with: "", options: .regularExpression)) }
+        }
+        if inCue && !cur.isEmpty { out.append(cur.joined(separator: " ")) }
+        return out
+    }
+
+    /// no máximo isto de falas: uma resposta de erro tem 1-3 falas repetidas; uma legenda a sério tem centenas
+    static let errMaxCues = 6
+
+    /// brokenWhy (chave/conta), planWhy (teste grátis terminou / sem plano pago) ou nil se a resposta não é um erro de conta. Exige (1) poucas falas (<= 6) e (2) que PELO MENOS METADE
+    /// delas tenha um padrão de erro: uma legenda de verdade em que uma fala de diálogo fala numa "chave" ("Perdi a chave do carro") nunca é apanhada.
+    static func accountErrorReason(_ text: String?) -> String? {
+        guard let text = text else { return nil }
+        let cues = cueTexts(text)
+        let n = cues.count
+        if n < 1 || n > errMaxCues { return nil }
+        var hit = 0, plan = 0
+        for c in cues {
+            let r = NSRange(c.startIndex..., in: c)
+            let pl = planErrRe.firstMatch(in: c, options: [], range: r) != nil
+            if pl { plan += 1 }
+            if pl || accountErrRe.firstMatch(in: c, options: [], range: r) != nil { hit += 1 }
+        }
+        if hit < 1 || hit * 2 < n { return nil }
+        return plan > 0 ? planWhy : brokenWhy
+    }
+
+    static func isAccountError(_ text: String?) -> Bool { return accountErrorReason(text) != nil }
+
+    static func accountErrorReason(body: Data) -> String? {
+        if body.isEmpty || body.count > 6000 { return nil }   // uma mensagem de erro é minúscula
+        guard let t = SubtitleText.decode([UInt8](body)) else { return nil }
+        return accountErrorReason(t)
+    }
+
+    static func isAccountError(body: Data) -> Bool { return accountErrorReason(body: body) != nil }
+
+    /// para HttpGet.patient: devolve o motivo fixo se a resposta é erro de conta/chave/plano (parar já), senão nil
+    static let abort: (Data) -> String? = { AiSubs.accountErrorReason(body: $0) }
+
+    // ---------- addons mal configurados nesta sessão (em memória: recomeça quando a app reinicia) ----------
+    private static let lock = NSLock()
+    private static var broken: [String: (name: String, why: String)] = [:]   // nome em minúsculas -> nome limpo para mostrar e motivo
+    private static var warned = false
+    /// só os testes o desligam; na app fica sempre ligado
+    static var skipBroken = true
+
+    private static func key(_ a: String) -> String { return a.trimmingCharacters(in: .whitespaces).lowercased() }
+
+    /// o nome como pode sair em relatórios e avisos: sem endereços, sem chaves (SubtitleAddons.scrub) e só letras/números/espaços/._+-
+    static func cleanName(_ n: String) -> String {
+        var s = SubtitleAddons.scrub(n).replacingOccurrences(of: #"(?i)(https?://|www\.)\S+"#, with: "", options: .regularExpression)
+        s = String(s.filter { $0.isLetter || $0.isNumber || " ._+-".contains($0) }).trimmingCharacters(in: .whitespaces)
+        return String(s.prefix(40))
+    }
+
+    static func markBroken(_ addon: String, why: String = AiSubs.brokenWhy) { lock.lock(); broken[key(addon)] = (cleanName(addon), why == AiSubs.planWhy ? AiSubs.planWhy : AiSubs.brokenWhy); lock.unlock() }
+    static func isBroken(_ addon: String) -> Bool { lock.lock(); defer { lock.unlock() }; return broken[key(addon)] != nil }
+    static var anyBroken: Bool { lock.lock(); defer { lock.unlock() }; return !broken.isEmpty }
+    /// os nomes (nunca endereços), ordenados, para o relatório
+    static var brokenNames: [String] { lock.lock(); defer { lock.unlock() }; return broken.values.map { $0.name }.sorted() }
+    /// as linhas `legenda_motivo=<motivo> addon=<nomes>` do ANALISE, uma por motivo (só nomes); vazio se nenhum (igual ao Android)
+    static func reportLines() -> String {
+        lock.lock(); defer { lock.unlock() }
+        var b = ""
+        for why in [brokenWhy, planWhy] {
+            let l = broken.values.filter { $0.why == why }.map { $0.name }.sorted()
+            if !l.isEmpty { b += "legenda_motivo=\(why) addon=\(l.joined(separator: ","))\n" }
+        }
+        return b
+    }
+    /// true só na 1.ª vez da sessão: o aviso ao utilizador aparece no máximo uma vez
+    static func takeWarning() -> Bool { lock.lock(); defer { lock.unlock() }; if warned { return false }; warned = true; return true }
+    /// só os testes
+    static func resetSession() { lock.lock(); broken = [:]; warned = false; skipBroken = true; lock.unlock() }
+
+    /// o aviso discreto (PT-PT) mostrado no player; o nome sai já limpo (sem endereços nem chaves)
+    static func warningText(_ addonName: String?, why: String = AiSubs.brokenWhy) -> String {
+        var n = cleanName(addonName ?? "")
+        if n.isEmpty { n = "Addon de IA" }
+        if why == planWhy { return n + ": o período grátis terminou — as traduções IA precisam de plano pago" }
+        return n + ": a chave da conta não é válida — atualiza o addon na tua conta Stremio"
+    }
+
     static func fetch(_ url: URL, total: Double = totalSeconds, session: URLSession = .shared, cancelled: () -> Bool = { false }) -> HttpGet.Patient {
-        return HttpGet.patient(url, total: total, session: session, cancelled: cancelled, ready: ready)
+        return HttpGet.patient(url, total: total, session: session, cancelled: cancelled, abort: abort, ready: ready)
     }
 }

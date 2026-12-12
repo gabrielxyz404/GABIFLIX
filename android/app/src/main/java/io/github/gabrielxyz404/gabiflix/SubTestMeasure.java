@@ -383,6 +383,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             final String subsBase = cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE;
             final SubTestEngine.Title tt = t;
             // os addons de legendas da CONTA entram como no player (PlayerActivity.loadSubtitlesInBackground: SubtitleAddons.accountAddons + SubtitleAddons.search); só se mede cada addon
+            AiSubs.skipBroken = false;   // o teste em lote pergunta ao addon em cada título (e conta os "mal configurado"); só o player o salta durante a sessão
             final List<SubtitleAddons.Addon> acct = SubTestAddons.account(subBasesFor(tt.type, tt.videoId));
             final SubTestAddons.Stats stats = new SubTestAddons.Stats(SubtitleAddons.addonsFor(subsBase, acct));
             SubTestHash.Outcome ho = SubTestHash.run(vh, fname, ex -> {
@@ -463,6 +464,11 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 // addon de tradução por IA: a 1.ª tradução demora minutos; descarga paciente (segue redirects, repete respostas provisórias), como o player
                 HttpFetch.Patient p = AiSubs.fetch(fo.url, aiTotalMs);
                 b = p.body;
+                if (p.broken) {
+                    // erro de conta/chave do addon dito numa legenda: parou à primeira, nada guardado (nem o texto, nem a amostra); só o motivo fixo, sem endereço nem chave
+                    aiWhy.put(idx, AiSubs.PLAN_WHY.equals(p.why) ? AiSubs.PLAN_WHY : AiSubs.BROKEN_WHY);
+                    return null;
+                }
                 if (b == null) {
                     aiWhy.put(idx, "IA: " + p.why + " (" + p.attempts + " tentativas)" + (p.sample != null ? "; a resposta nunca veio em português" : ""));
                     if (p.sample != null) aiSample.put(idx, AiSubs.sampleCues(p.sample));

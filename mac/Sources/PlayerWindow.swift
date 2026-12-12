@@ -1851,6 +1851,15 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             let t0 = Date()
             let p = AiSubs.fetch(url, cancelled: { self?.finished ?? true })
             DispatchQueue.main.async { self?.aiSubPending = false }
+            if p.broken {
+                // erro de conta/chave do addon (não é tradução em curso): parou já, nada foi mostrado; fica marcado como mal configurado até a app reiniciar (sem endereço nem chave em lado nenhum)
+                AiSubs.markBroken(fo.origin, why: p.why)
+                DispatchQueue.main.async {
+                    self?.log("legenda de IA (\(name)): \(p.why == AiSubs.planWhy ? AiSubs.planWhy : AiSubs.brokenWhy) (\(p.attempts) pedido(s), \(Int(Date().timeIntervalSince(t0))) s); não volta a ser pedida nesta sessão")
+                    if AiSubs.takeWarning() { self?.notice(AiSubs.warningText(name, why: p.why), seconds: 6) }
+                }
+                return
+            }
             guard let body = p.data else { DispatchQueue.main.async { self?.log("legenda de IA (\(name)): não chegou (\(p.why), \(p.attempts) tentativas, \(Int(Date().timeIntervalSince(t0))) s)" + (p.sample != nil ? "; a resposta nunca veio em português, falas: \(AiSubs.sampleCues(p.sample))" : "")) }; return }
             let rankDir = dir.appendingPathComponent("ia", isDirectory: true)
             try? FileManager.default.createDirectory(at: rankDir, withIntermediateDirectories: true)
@@ -2239,7 +2248,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         notice(msg, seconds: 8)
         AnalysisReport.send(origin: "botao_sincronizar", result: label, reason: reason, scale: res?.scale ?? 1.0, offsetMs: res?.offsetMs ?? 0, z: res?.z ?? 0,
                             subSource: autoCtx.source, fpsHint: AnalysisReport.fpsHint(res?.scale ?? 1.0), url: url, durationMs: Int(player.media?.length.intValue ?? 0),
-                            attempt: autoAttempts, engineBody: res?.report ?? "", addonInfo: addonInfo)
+                            attempt: autoAttempts, engineBody: res?.report ?? "", addonInfo: addonInfo + AiSubs.reportLines())
         if let m = manual, !finished {
             syncReason = m
             showSyncPanel()
@@ -3624,7 +3633,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if let t = ProcessInfo.processInfo.environment["FP_TEST_SUBBASES"] {
             for part in t.split(separator: ",") { let kv = part.split(separator: "|", maxSplits: 1).map(String.init); if kv.count == 2 { acc.append((kv[0], kv[1])) } }
         }
-        let accA = SubtitleAddons.accountAddons(acc)
+        // um addon de IA que já respondeu com erro de conta/chave nesta sessão (AiSubs.markBroken) não se volta a perguntar até a app reiniciar
+        let accA = SubtitleAddons.accountAddons(acc).filter { !($0.ai && AiSubs.skipBroken && AiSubs.isBroken($0.name)) }
         let prod = base == SubtitleAddons.osV3.base
         if !accA.isEmpty || (prod && SubtitleAddons.isEnabled) {
             let first: [SubtitleAddons.Addon] = prod ? SubtitleAddons.active : [SubtitleAddons.Addon(name: "OpenSubtitles", base: base, account: false, ai: false)]

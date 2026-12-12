@@ -113,6 +113,38 @@ public class SubTestAddonsTest {
         assertTrue(json, json.contains("\"Auto-Subs\":1"));
     }
 
+    /** addon de IA com a chave errada: o motivo fixo vai para a linha do título (legenda_motivo) e o resumo tem uma linha por addon com a contagem de "mal configurado"; sem resposta, sem chave */
+    @Test public void misconfiguredAddonIsCountedPerAddonAndNeverLeaksTheKey() {
+        List<SubtitleAddons.Addon> acct = java.util.Collections.singletonList(new SubtitleAddons.Addon("Auto-Subs", "https://auto.example.com/" + KEY, true, true));
+        AiSubs.skipBroken = false;
+        try {
+            List<SubtitleAddons.Addon> all = SubtitleAddons.addonsFor("https://mock.example.com", acct);
+            ArrayList<SubTestEngine.Row> rows = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                SubTestAddons.Stats st = new SubTestAddons.Stats(all);
+                SubtitleAddons.Fetch fake = (a, primary, type, id, extras, videoName, totalMs) -> a.name.equals("Auto-Subs") ? res(1, "auto") : res(0, "os");
+                SubtitleSync.SearchResult sr = SubtitleAddons.searchAll(all, "movie", "tt" + i, "", "Filme.1080p", 500, st.wrap(fake));
+                st.finish();
+                SubTestEngine.Row r = new SubTestEngine.Row();
+                r.idx = i; r.imdb = "tt" + i; r.name = "Filme " + i; r.type = "movie"; r.light = "falha"; r.fail = "legenda não descarregou";
+                r.addonPt = new java.util.LinkedHashMap<>(st.pt);
+                r.addonMs = new java.util.LinkedHashMap<>(st.ms);
+                r.addonTried = st.keyOfOrigin(sr.pt.get(0).origin);
+                r.subWhy = i < 2 ? AiSubs.BROKEN_WHY : "IA: prazo (3 tentativas)";   // 2 títulos com a chave errada, 1 com outra falha
+                rows.add(r);
+            }
+            SubTestEngine.State s = state(rows.toArray(new SubTestEngine.Row[0]));
+            String t = SubTestReport.addonSummary(s);
+            assertTrue(t, t.contains("Auto-Subs: deu PT em 3/3"));
+            assertTrue(t, t.contains("mal configurado (chave/conta): 2 títulos"));
+            assertFalse("só o addon de IA aparece como mal configurado", t.split("OpenSubtitles: ")[1].split("\n")[0].contains("mal configurado"));
+            String json = SubTestReport.json(s);
+            assertTrue(json, json.contains("\"legenda_motivo\":\"addon mal configurado (chave/conta)\""));
+            assertFalse(json, json.contains("legenda_resposta"));
+            assertFalse(t + json + SubTestReport.txt(s), (t + json + SubTestReport.txt(s)).contains(KEY));
+        } finally { AiSubs.resetSession(); }
+    }
+
     @Test public void nameSurvivesEvenWhenTheAddressPathHasWordsAndAKey() {
         SubTestAddons.account("[{\"n\":\"Auto-Subs\",\"b\":\"https://auto.example.com/pt/" + KEY + "/auto-subs\"}]");
         assertEquals("Auto-Subs", SubTestAddons.safeName("Auto-Subs"));

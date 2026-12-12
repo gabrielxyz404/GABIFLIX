@@ -2738,6 +2738,16 @@ public class PlayerActivity extends Activity {
             HttpFetch.Patient p = AiSubs.fetch(fo.url, AiSubs.TOTAL_MS);
             aiSubPending = false;
             if (destroyed) return;
+            if (p.broken) {
+                // erro de conta/chave do addon (não é tradução em curso): parou já, nada foi mostrado; fica marcado como mal configurado até a app reiniciar (sem endereço nem chave em lado nenhum)
+                AiSubs.markBroken(fo.origin, p.why);
+                final String wmsg = AiSubs.warningText(name, p.why);
+                ui.post(() -> {
+                    glog("legenda de IA (" + name + "): " + (AiSubs.PLAN_WHY.equals(p.why) ? AiSubs.PLAN_WHY : AiSubs.BROKEN_WHY) + " (" + p.attempts + " pedido(s), " + (SystemClock.uptimeMillis() - t0) / 1000 + " s); não volta a ser pedida nesta sessão");
+                    if (!destroyed && AiSubs.takeWarning()) notice(wmsg, 6000);
+                });
+                return;
+            }
             if (p.body == null) { ui.post(() -> glog("legenda de IA (" + name + "): não chegou (" + p.why + ", " + p.attempts + " tentativas, " + (SystemClock.uptimeMillis() - t0) / 1000 + " s)" + (p.sample != null ? "; a resposta nunca veio em português, falas: " + AiSubs.sampleCues(p.sample) : ""))); return; }
             java.io.File dir = new java.io.File(getCacheDir(), "legendas");
             if (!dir.exists()) dir.mkdirs();

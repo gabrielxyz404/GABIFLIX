@@ -58,6 +58,7 @@ enum HttpGet {
         var sample: Data? = nil    // a última resposta 200 que `ready` recusou (diagnóstico: só o texto, nunca o endereço)
         var attempts = 0
         var why = ""
+        var broken = false         // o addon respondeu com um erro de conta/chave (configuração): não repetir nem mostrar
     }
 
     /// espera entre tentativas: a 1.ª resposta de uma tradução nova pode demorar minutos; as seguintes vêm da cache do addon
@@ -69,7 +70,7 @@ enum HttpGet {
     /// Pede ao endereço até haver uma resposta pronta (`ready`) ou o prazo total acabar: segue redirects (o URLSession segue-os, também http -> https), repete respostas
     /// provisórias (202/204/425/429/5xx, corpo que `ready` recusa) e ligações que caem ou estouram o tempo. 4xx definitivo (404, 403...) desiste. Correr SEMPRE fora da thread principal.
     static func patient(_ url: URL, readTimeout: Double = 75, total: Double, maxBytes: Int = 5_000_000, session: URLSession = .shared,
-                        cancelled: () -> Bool = { false }, ready: (Data) -> Bool) -> Patient {
+                        cancelled: () -> Bool = { false }, abort: ((Data) -> String?)? = nil, ready: (Data) -> Bool) -> Patient {
         var p = Patient()
         let deadline = Date().addingTimeInterval(total)
         while true {
@@ -102,6 +103,7 @@ enum HttpGet {
             } else if let s = status {
                 if (s == 200 || s == 206), let d = d {
                     let body = d.count > maxBytes ? Data(d.prefix(maxBytes)) : d
+                    if let stop = abort?(body) { p.why = stop; p.broken = true; p.sample = nil; return p }   // erro de conta/chave: parar já, sem repetir nem guardar o texto
                     if ready(body) { p.data = body; p.why = "ok"; return p }
                     p.why = "provisória"
                     p.sample = body
@@ -109,6 +111,7 @@ enum HttpGet {
                     p.why = "HTTP \(s)"
                 } else {
                     p.why = "HTTP \(s)"
+                    if abort != nil && (s == 401 || s == 402) { p.broken = true }   // não autorizado / pagamento necessário: a conta do addon
                     return p   // 404/403/410...: definitivo
                 }
             } else { p.why = "ligação" }

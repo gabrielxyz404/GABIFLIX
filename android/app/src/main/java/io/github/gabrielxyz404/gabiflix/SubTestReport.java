@@ -343,7 +343,7 @@ final class SubTestReport {
     /** resumo por addon de legendas: títulos em que deu PT, em que foi o ÚNICO, em que deu a escolhida, tempo mediano (e timeouts/erros); vazio se o teste não mediu addons */
     static String addonSummary(SubTestEngine.State s) {
         int n = 0;
-        LinkedHashMap<String, int[]> a = new LinkedHashMap<>();   // [com PT, único, escolhida, timeouts, erros]
+        LinkedHashMap<String, int[]> a = new LinkedHashMap<>();   // [com PT, único, escolhida, timeouts, erros, mal configurado (chave/conta), sem plano]
         LinkedHashMap<String, List<Double>> ms = new LinkedHashMap<>();
         for (SubTestEngine.Row r : s.rows) {
             if (r.addonPt == null || r.addonPt.isEmpty()) continue;
@@ -352,7 +352,7 @@ final class SubTestReport {
             for (int v : r.addonPt.values()) if (v > 0) with++;
             for (Map.Entry<String, Integer> e : r.addonPt.entrySet()) {
                 String k = addonName(e.getKey());
-                int[] c = a.computeIfAbsent(k, x -> new int[5]);
+                int[] c = a.computeIfAbsent(k, x -> new int[7]);
                 ms.computeIfAbsent(k, x -> new ArrayList<>());
                 if (e.getValue() > 0) { c[0]++; if (with == 1) c[1]++; }
                 String m = r.addonMs == null ? null : r.addonMs.get(e.getKey());
@@ -360,7 +360,9 @@ final class SubTestReport {
                 else if (SubTestAddons.TIMEOUT.equals(m)) c[3]++;
                 else if (SubTestAddons.ERROR.equals(m)) c[4]++;
             }
-            if (!r.addonChosen.isEmpty()) a.computeIfAbsent(addonName(r.addonChosen), x -> new int[5])[2]++;
+            if (!r.addonChosen.isEmpty()) a.computeIfAbsent(addonName(r.addonChosen), x -> new int[7])[2]++;
+            if (AiSubs.BROKEN_WHY.equals(r.subWhy) && !r.addonTried.isEmpty()) a.computeIfAbsent(addonName(r.addonTried), x -> new int[7])[5]++;
+            if (AiSubs.PLAN_WHY.equals(r.subWhy) && !r.addonTried.isEmpty()) a.computeIfAbsent(addonName(r.addonTried), x -> new int[7])[6]++;
         }
         if (n == 0) return "";
         StringBuilder b = new StringBuilder("ADDONS DE LEGENDAS (").append(n).append(" títulos pesquisados; só nomes)\n");
@@ -370,6 +372,8 @@ final class SubTestReport {
             b.append("  ").append(e.getKey()).append(": deu PT em ").append(c[0]).append("/").append(n).append(" · único a dar PT em ").append(c[1])
                     .append(" · deu a escolhida em ").append(c[2]).append(" · tempo mediano ").append(t == null || t.isEmpty() ? "–" : String.format(Locale.ROOT, "%.0f ms", median(t)));
             if (c[3] + c[4] > 0) b.append(" · sem resposta: ").append(c[3]).append(" timeout, ").append(c[4]).append(" erro");
+            if (c[5] > 0) b.append(" · mal configurado (chave/conta): ").append(c[5]).append(c[5] == 1 ? " título" : " títulos");
+            if (c[6] > 0) b.append(" · sem plano (teste grátis terminou): ").append(c[6]).append(c[6] == 1 ? " título" : " títulos");
             b.append('\n');
         }
         return b.append('\n').toString();

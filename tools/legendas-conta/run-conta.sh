@@ -5,6 +5,8 @@
 #  erro   : um addon da conta com HTTP 500 e outro inalcancavel: o leitor continua e as legendas do principal chegam
 #  ia     : addon de traducao por IA (simulado; a 1.a resposta e um redirect, depois 202, depois uma legenda-aviso e so ao fim de ~22 s a .srt): o leitor arranca sem esperar,
 #           a legenda entra em segundo plano quando chega e o nome do addon (Auto-Subs) aparece, nunca o endereco
+#  chave  : addon de IA com a chave errada: a resposta e uma legenda com a mensagem de erro; o leitor para ao 1.o pedido (sem repetir), nunca mostra a legenda, avisa UMA vez
+#  plano  : como chave, mas a mensagem e "teste gratis terminou": aviso proprio
 #  segredo: a chave nunca aparece em nenhum registo (logcat completo) nem no corpo do ANALISE
 PKG=io.github.gabrielxyz404.gabiflix
 APK=$1
@@ -84,10 +86,26 @@ grep -c "/ia/" /tmp/addon-8025.req | awk '{ if ($1 >= 4) exit 0; else exit 1 }' 
 grep -E "IA dt=(2[2-9]|[3-9][0-9])" /tmp/addon-8025.req >/dev/null && ok "ia: a .srt só foi servida depois de ~22 s" || bad "ia: a .srt verdadeira não foi pedida"
 fatal ia && bad "ia: erro fatal" || ok "ia: sem erro fatal"
 
+# 4b) chave / plano: addon de IA que responde com uma mensagem de erro de conta (nao e traducao em curso)
+for CASO in chave plano; do
+  if [ "$CASO" = chave ]; then PORTA=8026; MOTIVO="addon mal configurado \(chave/conta\)"; AVISO="Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta Stremio"; else PORTA=8027; MOTIVO="addon sem plano \(teste grátis terminou\)"; AVISO="Auto-Subs: o período grátis terminou — as traduções IA precisam de plano pago"; fi
+  : > /tmp/addon-$PORTA.req
+  SEMSUBS=1 start $CASO 8021 "[{\"n\":\"Auto-Subs\",\"b\":\"http://10.0.2.2:$PORTA/$CHAVE\"}]"
+  espera "legenda de IA \(Auto-Subs\): (addon |chegou|não chegou)" 40; sleep 20; snap $CASO-1; filtra $CASO
+  grep -E "legenda de IA|AVISO na tela" $OUT/log-$CASO.txt | cut -c1-300 | head -8 | tee -a $OUT/resultado.txt
+  grep -E "legenda de IA \(Auto-Subs\): $MOTIVO" $OUT/log-$CASO.txt >/dev/null && ok "$CASO: o motivo fixo ($CASO) ficou no registo" || bad "$CASO: sem o motivo fixo no registo"
+  N=$(grep -c "/ia/9.srt" /tmp/addon-$PORTA.req); [ "$N" = 1 ] && ok "$CASO: o servidor viu 1 pedido da legenda (sem repetições, mesmo 20 s depois)" || bad "$CASO: o servidor viu $N pedidos da legenda"
+  grep -E "legenda de IA \(Auto-Subs\): (chegou|não chegou)" $OUT/log-$CASO.txt >/dev/null && bad "$CASO: tratou a mensagem de erro como legenda/provisória" || ok "$CASO: nunca tratada como legenda nem como provisória"
+  N=$(grep -c "AVISO na tela: $AVISO" $OUT/log-$CASO.txt); [ "$N" = 1 ] && ok "$CASO: o aviso apareceu uma só vez" || bad "$CASO: o aviso apareceu $N vezes"
+  grep -E "reconhecida|teste grátis|dash\.auto-subs|Planos pagos" $OUT/logcat-completo-$CASO.txt >/dev/null && bad "$CASO: o texto da mensagem de erro apareceu no registo (foi tratado como legenda?)" || ok "$CASO: o texto da mensagem de erro nunca aparece"
+  grep -E "legenda de IA: o libVLC|lateAttachAi" $OUT/log-$CASO.txt >/dev/null && bad "$CASO: a legenda chegou ao leitor" || ok "$CASO: nada foi posto no leitor"
+  fatal $CASO && bad "$CASO: erro fatal" || ok "$CASO: sem erro fatal"
+done
+
 # 5) segredo: a chave nunca aparece (logcat completo de cada cenario, corpo do ANALISE, capturas de ecra nao contam)
-for c in conta lento erro ia; do
+for c in conta lento erro ia chave plano; do
   if grep -q "$CHAVE" $OUT/logcat-completo-$c.txt; then bad "segredo: a chave apareceu no logcat ($c)"; grep -n "$CHAVE" $OUT/logcat-completo-$c.txt | sed "s/$CHAVE/<CHAVE>/g" | cut -c1-200 | head -3; else ok "segredo: a chave nao aparece no logcat ($c)"; fi
 done
-for c in conta lento erro ia; do rm -f $OUT/logcat-completo-$c.txt; done   # nao se guarda o registo completo
+for c in conta lento erro ia chave plano; do rm -f $OUT/logcat-completo-$c.txt; done   # nao se guarda o registo completo
 echo "FALHAS=$FAILS" | tee -a $OUT/resultado.txt
 exit $((FAILS>0))

@@ -8,6 +8,9 @@ Uso: fake-addon-conta.py PORTA BASE PAPEL [CHAVE]
  conta-erro      : responde HTTP 500
  conta-ia        : simula um addon de traducao por IA (como o Auto-Subs; so a chave e falsa): lista 1 PT cujo endereco (com a CHAVE) da primeiro um redirect; a legenda so existe
                    ao fim de ~22 s do 1.o pedido: ate aos 8 s responde 202 (Retry-After 2), depois aviso de 1 fala, aviso em ingles com 5 falas, o original em ingles (40 falas) e so aos 22 s a .srt em PT
+conta-chave     : addon de IA (Auto-Subs) com a CHAVE ERRADA: lista 1 PT e o endereco dessa legenda responde SEMPRE 200 com uma legenda de 3 falas que e a mensagem de erro
+                   ("A sua chave de API do Auto-Subs nao foi reconhecida. Verifique em dash...")
+ conta-plano     : como conta-chave, mas a mensagem e a do teste gratis terminado ("Seu teste gratis de 7 dias terminou. Planos pagos ... faca upgrade em dash...")
 Cada pedido recebido e escrito em /tmp/addon-PORTA.req (so o caminho sem a chave)."""
 import json, sys, time, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,6 +36,12 @@ def ia_en(n=40):   # a legenda original em ingles, devolvida enquanto traduz
     def ts(ms): return '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
     return '\n'.join('%d\n%s --> %s\nI don\'t know what you are saying, but that is what you want and they have it [EN %02d]\n' % (i + 1, ts(i * 10000), ts(i * 10000 + 9600), i + 1) for i in range(n))
 
+ERRO_CHAVE = 'A sua chave de API do Auto-Subs não foi reconhecida. Verifique em dash.auto-subs.example'
+ERRO_PLANO = 'Seu teste grátis de 7 dias terminou. Planos pagos a partir de $1.99/mês — faça upgrade em dash.auto-subs.example/plano. Os títulos que você já assistiu continuam grátis para reassistir.'
+
+def erro_srt(msg, n):
+    return '\n'.join('%d\n00:00:%02d,000 --> 00:00:%02d,500\n%s\n' % (i + 1, 1 + i * 6, 5 + i * 6, msg) for i in range(n))
+
 IA_AVISO = '1\n00:00:01,000 --> 00:00:09,000\nA traduzir a legenda, aguarde um momento...\n'
 
 def sub(n, f, lang, m='i'):
@@ -54,6 +63,9 @@ class H(BaseHTTPRequestHandler):
         if papel == 'conta-lenta': time.sleep(8)
         if p.startswith('/stream/'): return self.send({'streams': streams})
         if p.startswith('/meta/'): return self.send({'meta': {'id': 'tt9999999', 'type': 'movie', 'name': 'Filme Teste', 'runtime': '70 min'}})
+        if papel in ('conta-chave', 'conta-plano') and p.startswith('/ia/'):
+            raw = (erro_srt(ERRO_CHAVE, 3) if papel == 'conta-chave' else erro_srt(ERRO_PLANO, 1)).encode('utf-8')
+            self.send_response(200); self.send_header('Content-Type', 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw); return
         if papel == 'conta-ia' and p.startswith('/ia/'):
             with IA_LOCK:
                 if not IA_T0[0]: IA_T0[0] = time.time()
@@ -66,7 +78,7 @@ class H(BaseHTTPRequestHandler):
             raw = (IA_AVISO if dt < 12 else IA_EN_AVISO if dt < 16 else ia_en() if dt < 22 else ia_srt()).encode('utf-8')
             self.send_response(200); self.send_header('Content-Type', 'application/x-subrip; charset=utf-8'); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw); return
         if p.startswith('/subtitles/'):
-            if papel == 'conta-ia': return self.send({'subtitles': [{'id': '9', 'lang': 'por', 'url': 'http://10.0.2.2:%d/%s/ia/9.srt' % (port, chave), 'm': 'i', 'SubEncoding': 'UTF-8'}]})
+            if papel in ('conta-ia', 'conta-chave', 'conta-plano'): return self.send({'subtitles': [{'id': '9', 'lang': 'por', 'url': 'http://10.0.2.2:%d/%s/ia/9.srt' % (port, chave), 'm': 'i', 'SubEncoding': 'UTF-8'}]})
             if papel == 'principal-vazio': return self.send({'subtitles': []})
             if papel == 'principal-certa': return self.send({'subtitles': [sub(1, 'certa1.srt', 'por'), sub(2, 'certa2.srt', 'pob')]})
             return self.send({'subtitles': [sub(7, 'rk1.srt', 'por')]})
