@@ -12,21 +12,21 @@
             if (type === 'email') { i.autocapitalize = 'none'; i.spellcheck = false; i.setAttribute('inputmode', 'email'); }
             form.appendChild(i); return i;
         }
-        var email = input('email', 'E-mail', 'username'), pass = input('password', 'Palavra-passe', 'current-password');
-        var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.appendChild(el('span', 'fp-intro-btn-label', 'Iniciar sessão'));
+        var email = input('email', FP.t('E-mail'), 'username'), pass = input('password', FP.t('Palavra-passe'), 'current-password');
+        var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.appendChild(el('span', 'fp-intro-btn-label', FP.t('Iniciar sessão')));
         form.appendChild(btn);
         var busy = false;
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (busy) return;
             var em = email.value.trim(), pw = pass.value;
-            if (!em || !pw) { FP.toast('error', 'Não foi possível entrar', 'Escreve o e-mail e a palavra-passe.'); return; }
+            if (!em || !pw) { FP.toast('error', FP.t('Não foi possível entrar'), FP.t('Escreve o e-mail e a palavra-passe.')); return; }
             busy = true;
             FP.api.login(em, pw).then(function () { busy = false; FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                busy = false; FP.toast('error', 'Não foi possível entrar', ex.message);
+                busy = false; FP.toast('error', FP.t('Não foi possível entrar'), ex.message);
             });
         });
-        var skip = el('button', 'fp-intro-skip', 'Agora não'); skip.type = 'button';
+        var skip = el('button', 'fp-intro-skip', FP.t('Agora não')); skip.type = 'button';
         skip.addEventListener('click', function () { FP.router.go('#/'); });
         content.appendChild(form); content.appendChild(skip);
         page.appendChild(head); page.appendChild(content);

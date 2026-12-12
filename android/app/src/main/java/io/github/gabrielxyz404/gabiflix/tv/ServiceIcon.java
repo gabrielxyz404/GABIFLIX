@@ -129,6 +129,16 @@ class ServiceIcon extends View {
                 p.addRoundRect(new RectF(18, 58, 82, 92), new float[]{30, 30, 30, 30, 6, 6, 6, 6}, Path.Direction.CW);
                 c.drawPath(p, fill);
                 break;
+            case "settings": // roda dentada: anel com 8 dentes
+                line.setStrokeWidth(8);
+                c.drawCircle(50, 50, 17, line);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.toRadians(i * 45);
+                    float cx = (float) Math.cos(a), cy = (float) Math.sin(a);
+                    c.drawLine(50 + cx * 29, 50 + cy * 29, 50 + cx * 40, 50 + cy * 40, line);
+                }
+                c.drawCircle(50, 50, 29, line);
+                break;
             case "later": // relógio (como o "Mais Tarde" do celular)
                 line.setStrokeWidth(8);
                 c.drawCircle(50, 50, 36, line);

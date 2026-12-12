@@ -4,7 +4,7 @@
     'use strict';
     var FP = w.FP, el = FP.el;
 
-    var ZOOM = { k: 'interfaceScale', label: 'Zoom da interface', desc: 'Aumenta ou diminui tudo o que vês no ecrã.', opts: [[75, '75%'], [100, '100%'], [125, '125%'], [150, '150%'], [175, '175%']] };
+    var ZOOM = { k: 'interfaceScale', label: FP.t('Zoom da interface'), desc: FP.t('Aumenta ou diminui tudo o que vês no ecrã.'), opts: [[75, '75%'], [100, '100%'], [125, '125%'], [150, '150%'], [175, '175%']] };
 
     // ---------- controlo: zoom em botões lado a lado ----------
     function seg(row) {
@@ -18,8 +18,8 @@
     function account() {
         var c = el('div', 'fp-set-account'), av = el('div', 'fp-menu-avatar'), d = el('div', 'fp-set-acc-d'), si = FP.api.signedIn();
         av.classList.toggle('is-anon', !si);
-        d.appendChild(el('div', 'fp-menu-mail', si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'));
-        var out = el('button', 'fp-menu-logout'); out.type = 'button'; out.setAttribute('data-fp', 'set-logout'); out.appendChild(FP.line('logout')); out.appendChild(document.createTextNode(si ? 'Terminar sessão' : 'Iniciar sessão'));
+        d.appendChild(el('div', 'fp-menu-mail', si ? (FP.api.email() || FP.t('Conta')) : FP.t('Utilizador anónimo')));
+        var out = el('button', 'fp-menu-logout'); out.type = 'button'; out.setAttribute('data-fp', 'set-logout'); out.appendChild(FP.line('logout')); out.appendChild(document.createTextNode(si ? FP.t('Terminar sessão') : FP.t('Iniciar sessão')));
         out.addEventListener('click', function () { if (FP.api.signedIn()) { FP.api.logout(); FP.store.lib = null; FP.store.addons = null; } FP.router.go('#/login'); });
         d.appendChild(out); c.appendChild(av); c.appendChild(d); return c;
     }
@@ -40,20 +40,34 @@
     function subtitleTestCard() {
         var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
         g.style.marginTop = '14px'; c.type = 'button'; c.setAttribute('data-fp', 'set-subtest'); c.style.touchAction = 'manipulation';
-        ic.appendChild(FP.line('subs')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', 'Teste de legendas')); c.appendChild(el('span', 'fp-sa-d', 'Mede a sincronização automática das legendas em vários títulos.'));
+        ic.appendChild(FP.line('subs')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', FP.t('Teste de legendas'))); c.appendChild(el('span', 'fp-sa-d', FP.t('Mede a sincronização automática das legendas em vários títulos.')));
         c.addEventListener('click', openSubtitleTest); g.appendChild(c); return g;
     }
 
     // ---------- página: pílulas em cima e cartões grandes ----------
     function sections() {
-        var s = [{ id: 'conta', title: 'Conta' }, { id: 'interface', title: 'Interface' }];
-        if (hasSubtitleTest()) s.push({ id: 'leitor', title: 'Leitor' });
+        var s = [{ id: 'conta', title: FP.t('Conta') }, { id: 'interface', title: FP.t('Interface') }];
+        if (hasSubtitleTest()) s.push({ id: 'leitor', title: FP.t('Leitor') });
         return s;
     }
     function zoomCard() {
         var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl');
         ic.appendChild(FP.line('zoom')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', ZOOM.label)); c.appendChild(el('div', 'fp-sa-d', ZOOM.desc));
         cw.appendChild(seg(ZOOM)); c.appendChild(cw); g.appendChild(c); return g;
+    }
+    // ---------- idioma: cinco linhas (cada língua escrita nela própria); a escolha muda a interface e a língua das legendas, e recarrega a página ----------
+    function langCard() {
+        var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), list = el('div', 'fp-lang-list');
+        ic.appendChild(FP.line('lang')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t('Idioma'))); c.appendChild(el('div', 'fp-sa-d', FP.t('A interface e as legendas passam para o idioma escolhido.')));
+        list.setAttribute('role', 'radiogroup'); list.setAttribute('data-fp', 'set-lang');
+        FP.i18n.LANGS.forEach(function (code) {
+            var on = code === FP.i18n.lang(), b = el('button', 'fp-lang-opt' + (on ? ' is-on' : ''));
+            b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('data-fp', 'lang-' + code); b.setAttribute('lang', code);
+            b.appendChild(el('span', 'fp-lang-n', FP.i18n.name(code))); b.appendChild(el('span', 'fp-lang-ck', on ? '✓' : ''));
+            b.addEventListener('click', function () { if (!on) FP.i18n.set(code); });
+            list.appendChild(b);
+        });
+        c.appendChild(list); g.appendChild(c); return g;
     }
     FP.router.add('settings', function () {
         var page = el('div', 'fp-set fp-sa'), tabs = el('div', 'fp-sa-tabs'), body = el('div', 'fp-sa-body'), list = sections();
@@ -63,7 +77,7 @@
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
             if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); body.appendChild(versionLine()); }
-            else if (id === 'interface') body.appendChild(zoomCard());
+            else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); }
             else if (id === 'leitor') body.appendChild(subtitleTestCard());
         }
         list.forEach(function (s) { var t = el('button', 'fp-sa-tab', s.title); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.id = s.id; t.setAttribute('data-fp', 'tab-' + s.id); t.addEventListener('click', function () { show(s.id); }); tabs.appendChild(t); });

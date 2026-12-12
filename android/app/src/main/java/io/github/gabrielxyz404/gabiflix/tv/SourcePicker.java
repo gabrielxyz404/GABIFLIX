@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -91,7 +92,7 @@ final class SourcePicker {
         header.setGravity(Gravity.BOTTOM);
         LinearLayout left = new LinearLayout(a);
         left.setOrientation(LinearLayout.VERTICAL);
-        TextView kicker = px(a, "ESCOLHER FONTE", 18, 0xFFE7C07A, 700);
+        TextView kicker = px(a, Idioma.t("ESCOLHER FONTE"), 18, 0xFFE7C07A, 700);
         kicker.setLetterSpacing(0.17f);
         left.addView(kicker);
         titleRow = new LinearLayout(a);
@@ -113,7 +114,7 @@ final class SourcePicker {
 
         bestBtn = new TvDetailActivity.Act(a, S, "M7 4l13 8-13 8z", 0xFFE2323A);
         bestBtn.setIconFilled(true);   // como no desenho: triângulo cheio
-        bestBtn.setText("Tocar a melhor");
+        bestBtn.setText(Idioma.t("Tocar a melhor"));
         bestBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 21 * S);
         TvHomeActivity.outfit(bestBtn, 700);
         StateListDrawable bs = new StateListDrawable();
@@ -128,7 +129,7 @@ final class SourcePicker {
         hl.leftMargin = u(90); hl.rightMargin = u(90); hl.topMargin = u(70);
         root.addView(header, hl);
 
-        head = px(a, "A procurar fontes…", 24, 0xFF8A8A96, 500);
+        head = px(a, Idioma.t("A procurar fontes…"), 24, 0xFF8A8A96, 500);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         ml.leftMargin = u(90); ml.topMargin = u(280);
         root.addView(head, ml);
@@ -211,7 +212,7 @@ final class SourcePicker {
             java.util.Collections.sort(l, (x, y) -> SourceItem.compareBest(y, x));   // melhor primeiro; estável: a ordem do addon mantém-se nos empates
             next.add(new Group(r, l));
         }
-        if (items.isEmpty()) head.setText(finished ? "Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons." : "A procurar fontes…");
+        if (items.isEmpty()) head.setText(finished ? Idioma.t("Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons.") : Idioma.t("A procurar fontes…"));
         head.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         if (groupsRv.isComputingLayout()) groupsRv.post(() -> groupAdapter.set(next)); else groupAdapter.set(next);
         if (!focusedOnce && !items.isEmpty()) { focusedOnce = true; focusFirstSource(); }
@@ -297,7 +298,7 @@ final class SourcePicker {
             h.label.setText(g.label());
             h.label.setTextColor(g.rank == 4 ? 0xFFE7C07A : g.rank == SourceItem.G_UPSCALED ? 0xFFB8A07A : g.rank == 3 ? 0xFFF4F4F6 : 0xFFA1A1AA);
             int n = g.items.size();
-            h.count.setText(n == 1 ? "1 fonte" : n + " fontes");
+            h.count.setText(Idioma.n("{0} fonte", "{0} fontes", n));
             h.cards.submit(g.items);
         }
 

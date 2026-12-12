@@ -40,7 +40,7 @@ public final class ReleaseVersion {
      * ou desconhecida, "Nova atualização disponível."; com outra versão, "Versão 1.0 disponível."
      */
     public static String offerText(String shown, String installed) {
-        if (shown == null || shown.isEmpty() || shown.equals(installed)) return "Nova atualização disponível.";
-        return "Versão " + shown + " disponível.";
+        if (shown == null || shown.isEmpty() || shown.equals(installed)) return Idioma.t("Nova atualização disponível.");
+        return Idioma.t("Versão {0} disponível.", shown);
     }
 }
