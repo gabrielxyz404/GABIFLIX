@@ -25,6 +25,8 @@ final class SubTestReplay {
     static final int VERSION = 2;
     /** v4 passo 3 / M5: o replay completo (antes 10 janelas, 2 outras legendas e 50 000 caracteres cortavam análises de 18 janelas e as alternativas escolhidas): todas as janelas que a análise pode ouvir (etapa 1 + 10 + troços + confirmações) e todas as outras PT */
     static final int MAX_WINDOWS = 30, MAX_OTHERS = 10;
+    /** v4 (modo verdade): quantas referências e faixas embutidas se guardam, no máximo */
+    static final int MAX_REFS_FULL = 8, MAX_EMB_FULL = 8;
     static final int MAX_CHARS = 400_000;
     private static final float[] LEVEL_MID = {0.05f, 0.32f, 0.68f, 0.96f};
 
@@ -135,10 +137,41 @@ final class SubTestReplay {
 
     // ------------------------------------------------------------------------------------------------------------------ v3: o modo verdade
     /** v3 (modo verdade): TODAS as janelas lidas (as do produto, marca "p", e as do modo verdade, marca "v"), a legenda usada, as outras PT e as referências de outro idioma */
-    static final int VERSION_FULL = 3;
+    static final int VERSION_FULL = 4;
     static final int MAX_CHARS_FULL = 2_500_000;
 
+    /**
+     * v4: o que se sabe de cada candidata, SEM texto de fala e sem endereços: id anonimizado (p0 = a mostrada primeiro, pN = N-ésima do ranking do produto, rN = referências, eN = faixas
+     * embutidas), de onde veio (nome do addon ou "embutida"), língua e variante, marca (h = hash; i = tradução por IA; vazio = nada), fps declarado (milésimos; 0 = não declarado),
+     * posição no ranking do produto (-1 = não está), se o produto a usou no consenso (refs) e, nas embutidas, o tipo de dados ("inicios": só inícios das falas, durações estimadas).
+     */
+    static final class Meta {
+        String id = "", origin = "", lang = "", variant = "", mark = "", kind = "";
+        int fpsMilli, pos = -1, urlIdx = -1;
+        boolean product, forced;
+        Meta(String id) { this.id = id; }
+    }
+
+    /** uma faixa embutida: metadados e falas (início/fim estimados; sem texto) */
+    static final class Emb {
+        final Meta meta;
+        final Cue[] cues;
+        Emb(Meta m, Cue[] c) { meta = m; cues = c; }
+    }
+
+    /** o que o produto tinha à saída da escolha: a ordem do ranking, a que mostrou primeiro e se o ficheiro trazia PT embutida (0-3, ver EmbeddedSubs.Out.ptEmb) */
+    static final class Choice {
+        List<String> order = new ArrayList<>();
+        String first = "";
+        int embPt;
+    }
+
     static String buildFull(long durMs, long posMs, Window[] productWs, Window[] truthWs, Cue[] chosen, List<CandidateScan.Cand> others, List<Cue[]> refs, long textOffMs, double textScale, boolean textPieced) {
+        return buildFull(durMs, posMs, productWs, truthWs, chosen, others, refs, textOffMs, textScale, textPieced, null, null, null);
+    }
+
+    static String buildFull(long durMs, long posMs, Window[] productWs, Window[] truthWs, Cue[] chosen, List<CandidateScan.Cand> others, List<Cue[]> refs, long textOffMs, double textScale, boolean textPieced,
+                            List<Meta> metas, List<Emb> embs, Choice choice) {
         ArrayList<Window> ws = new ArrayList<>();
         ArrayList<Character> src = new ArrayList<>();
         if (productWs != null) for (Window w : productWs) if (w != null && w.p != null && w.p.length > 0) { ws.add(w); src.add('p'); }
@@ -152,17 +185,21 @@ final class SubTestReplay {
         ArrayList<CandidateScan.Cand> oth = new ArrayList<>();
         if (others != null) for (CandidateScan.Cand c : others) if (oth.size() < MAX_OTHERS) oth.add(c);
         ArrayList<Cue[]> rf = new ArrayList<>();
-        if (refs != null) for (Cue[] c : refs) if (c != null && c.length > 0 && rf.size() < 3) rf.add(c);
+        if (refs != null) for (Cue[] c : refs) if (c != null && c.length > 0 && rf.size() < MAX_REFS_FULL) rf.add(c);
+        ArrayList<Emb> em = new ArrayList<>();
+        if (embs != null) for (Emb e : embs) if (e != null && e.cues != null && e.cues.length > 0 && em.size() < MAX_EMB_FULL) em.add(e);
         while (true) {
-            String s = assembleFull(durMs, posMs, ws, src, chosen, oth, rf, textOffMs, textScale, textPieced);
+            String s = assembleFull(durMs, posMs, ws, src, chosen, oth, rf, textOffMs, textScale, textPieced, metas, em, choice);
             if (s.length() <= MAX_CHARS_FULL) return s;
-            if (!rf.isEmpty()) rf.remove(rf.size() - 1);
+            if (!em.isEmpty()) em.remove(em.size() - 1);
+            else if (!rf.isEmpty()) rf.remove(rf.size() - 1);
             else if (!oth.isEmpty()) oth.remove(oth.size() - 1);
             else return "";
         }
     }
 
-    private static String assembleFull(long durMs, long posMs, List<Window> w, List<Character> src, Cue[] chosen, List<CandidateScan.Cand> oth, List<Cue[]> refs, long textOffMs, double textScale, boolean textPieced) {
+    private static String assembleFull(long durMs, long posMs, List<Window> w, List<Character> src, Cue[] chosen, List<CandidateScan.Cand> oth, List<Cue[]> refs, long textOffMs, double textScale, boolean textPieced,
+                                       List<Meta> metas, List<Emb> embs, Choice choice) {
         StringBuilder b = new StringBuilder("{\"v\":").append(VERSION_FULL).append(",\"dur_ms\":").append(durMs).append(",\"pos_ms\":").append(posMs);
         if (textOffMs != 0 || Math.abs(textScale - 1.0) > 1e-9 || textPieced) b.append(",\"texto_off_ms\":").append(textOffMs).append(",\"texto_escala\":").append(String.format(java.util.Locale.ROOT, "%.6f", textScale)).append(",\"texto_partes\":").append(textPieced);
         b.append(",\"janelas\":[");
@@ -177,7 +214,58 @@ final class SubTestReplay {
         }
         b.append("],\"refs\":[");
         for (int i = 0; i < refs.size(); i++) b.append(i == 0 ? "" : ",").append("{\"c\":\"").append(encodeCues(refs.get(i))).append("\"}");
-        return b.append("]}").toString();
+        b.append("]");
+        // v4: os metadados das candidatas (só dos ids que estão no ficheiro), as embutidas e a escolha do produto
+        java.util.HashSet<String> have = new java.util.HashSet<>();
+        have.add("p0");
+        for (CandidateScan.Cand c : oth) have.add("p" + c.id);
+        for (int i = 0; i < refs.size(); i++) have.add("r" + i);
+        for (Emb e : embs) have.add(e.meta.id);
+        if (metas != null || !embs.isEmpty()) {
+            b.append(",\"cands\":[");
+            boolean first = true;
+            ArrayList<Meta> all = new ArrayList<>();
+            if (metas != null) for (Meta m : metas) if (have.contains(m.id)) all.add(m);
+            for (Emb e : embs) all.add(e.meta);
+            for (Meta m : all) { b.append(first ? "" : ",").append(metaJson(m)); first = false; }
+            b.append("],\"emb\":[");
+            for (int i = 0; i < embs.size(); i++) b.append(i == 0 ? "" : ",").append("{\"i\":\"").append(embs.get(i).meta.id).append("\",\"c\":\"").append(encodeCues(embs.get(i).cues)).append("\"}");
+            b.append("]");
+        }
+        if (choice != null) {
+            b.append(",\"escolha\":{\"ordem\":[");
+            boolean first = true;
+            for (String id : choice.order) { b.append(first ? "" : ",").append('"').append(safeId(id)).append('"'); first = false; }
+            b.append("],\"primeira\":\"").append(safeId(choice.first)).append("\",\"emb_pt\":").append(choice.embPt).append('}');
+        }
+        return b.append("}").toString();
+    }
+
+    /** falas só com início: a duração é o intervalo até à seguinte (entre 0,8 s e 3,5 s); "chars" dá o fim de fala estimado (Cue.speechEnd) igual a essa duração */
+    static Cue[] cuesFromStarts(long[] st) {
+        ArrayList<Cue> l = new ArrayList<>();
+        for (int i = 0; i < st.length; i++) {
+            if (i > 0 && st[i] == st[i - 1]) continue;
+            long next = i + 1 < st.length ? st[i + 1] : st[i] + 3500;
+            long d = Math.max(800L, Math.min(3500L, next - st[i] - 100));
+            l.add(new Cue(st[i], st[i] + d, (int) Math.max(1, (d - 500) / 62), true));
+        }
+        return l.toArray(new Cue[0]);
+    }
+
+    /** só letras, dígitos e _ - . (nunca texto livre) */
+    static String safeId(String s) {
+        if (s == null) return "";
+        String lo = s.toLowerCase(java.util.Locale.ROOT);
+        if (lo.contains("http") || lo.contains("://") || lo.contains("www.") || lo.contains("token") || lo.contains("key=")) return "";   // nunca um endereço nem uma chave, mesmo que um nome venha mal
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length() && b.length() < 40; i++) { char c = s.charAt(i); if (Character.isLetterOrDigit(c) && c < 128 || c == '_' || c == '-' || c == '.') b.append(c); }
+        return b.toString();
+    }
+
+    private static String metaJson(Meta m) {
+        return "{\"i\":\"" + safeId(m.id) + "\",\"o\":\"" + safeId(m.origin) + "\",\"l\":\"" + safeId(m.lang) + "\",\"v\":\"" + safeId(m.variant) + "\",\"m\":\"" + safeId(m.mark) + "\",\"f\":" + m.fpsMilli
+                + ",\"pos\":" + m.pos + ",\"u\":" + m.urlIdx + ",\"pr\":" + (m.product ? 1 : 0) + ",\"fc\":" + (m.forced ? 1 : 0) + ",\"t\":\"" + safeId(m.kind) + "\"}";
     }
 
     /** o que se lê de volta de um objeto "replay" (para a ferramenta offline e para as provas) */
@@ -194,6 +282,10 @@ final class SubTestReplay {
         ArrayList<CandidateScan.Cand> others = new ArrayList<>();
         /** v3: as legendas de referência (outro idioma) */
         ArrayList<Cue[]> refs = new ArrayList<>();
+        /** v4: metadados por id (p0, pN, rN, eN), as faixas embutidas (mesma ordem que cands com id eN) e a escolha do produto */
+        java.util.LinkedHashMap<String, Meta> metas = new java.util.LinkedHashMap<>();
+        ArrayList<Emb> embs = new ArrayList<>();
+        Choice choice = new Choice();
         int version = 2;
     }
 
@@ -227,6 +319,29 @@ final class SubTestReplay {
             String v = x.optString("var", "?");
             d.others.add(new CandidateScan.Cand(x.getInt("id"), decodeCues(x.optString("c", "")),
                     "PT".equals(v) ? io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.PT : "BR".equals(v) ? io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.BR : io.github.gabrielxyz404.gabiflix.audiosync.PtVariant.UNKNOWN, x.getInt("id")));
+        }
+        org.json.JSONArray ca = o.optJSONArray("cands");
+        if (ca != null) for (int i = 0; i < ca.length(); i++) {
+            org.json.JSONObject x = ca.getJSONObject(i);
+            Meta m = new Meta(x.optString("i", ""));
+            m.origin = x.optString("o", ""); m.lang = x.optString("l", ""); m.variant = x.optString("v", ""); m.mark = x.optString("m", ""); m.kind = x.optString("t", "");
+            m.fpsMilli = (int) x.optLong("f"); m.pos = x.has("pos") ? (int) x.optLong("pos") : -1; m.urlIdx = x.has("u") ? (int) x.optLong("u") : -1;
+            m.product = x.optLong("pr") != 0; m.forced = x.optLong("fc") != 0;
+            d.metas.put(m.id, m);
+        }
+        org.json.JSONArray ea = o.optJSONArray("emb");
+        if (ea != null) for (int i = 0; i < ea.length(); i++) {
+            org.json.JSONObject x = ea.getJSONObject(i);
+            Meta m = d.metas.get(x.optString("i", ""));
+            if (m == null) m = new Meta(x.optString("i", ""));
+            d.embs.add(new Emb(m, decodeCues(x.optString("c", ""))));
+        }
+        org.json.JSONObject ch = o.optJSONObject("escolha");
+        if (ch != null) {
+            org.json.JSONArray oa2 = ch.optJSONArray("ordem");
+            if (oa2 != null) for (int i = 0; i < oa2.length(); i++) d.choice.order.add(oa2.optString(i));
+            d.choice.first = ch.optString("primeira", "");
+            d.choice.embPt = (int) ch.optLong("emb_pt");
         }
         return d;
     }

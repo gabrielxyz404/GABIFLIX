@@ -128,7 +128,11 @@ public class Verdade {
         ArrayList<String> ids = new ArrayList<>();
         subs.add(new V5Flow.SubIn("p0", d.chosen, true, PtVariant.UNKNOWN)); ids.add("p0");
         for (CandidateScan.Cand c : d.others) { subs.add(new V5Flow.SubIn("p" + c.id, c.cues, true, c.variant, 0)); ids.add("p" + c.id); }
-        for (int i = 0; i < d.refs.size(); i++) { subs.add(new V5Flow.SubIn("r" + i, d.refs.get(i), false, 0)); ids.add("r" + i); }
+        for (int i = 0; i < d.refs.size(); i++) {
+            SubTestReplay.Meta mt = d.metas.get("r" + i);
+            if (mt != null && !mt.product) continue;   // v4: as referências a mais (só para a verdade) não entram no consenso do produto
+            subs.add(new V5Flow.SubIn("r" + i, d.refs.get(i), false, 0)); ids.add("r" + i);
+        }
         Counters cn = new Counters();
         V5Flow.Out out = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, d.durMs, d.posMs, 90_000L, grab(ws, o, cn, exactOnly), new AudioAligner.Params(), new Arbiter.Params(), new Consensus.Params(), d.posMs);
         r.windows = out.windows; r.exact = cn.exact; r.subst = cn.subst; r.none = cn.none;
@@ -173,6 +177,7 @@ public class Verdade {
             vs.put("p0", SubTestTruth.analyze(twa, d.chosen, d.durMs, P));
             for (CandidateScan.Cand c : d.others) vs.put("p" + c.id, SubTestTruth.analyze(twa, c.cues, d.durMs, P));
             for (int r = 0; r < d.refs.size(); r++) vs.put("r" + r, SubTestTruth.analyze(twa, d.refs.get(r), d.durMs, P));
+            for (SubTestReplay.Emb e : d.embs) vs.put(e.meta.id, SubTestTruth.analyze(twa, e.cues, d.durMs, P));
             SubTestTruth.classifyTitle(vs);
         }
         m = new HashMap<>();
@@ -245,6 +250,8 @@ public class Verdade {
         JSONArray ts = root.optJSONArray("titulos");
         TreeMap<String, Integer> sub = new TreeMap<>(), tit = new TreeMap<>();
         TreeMap<String, Integer> newSub = new TreeMap<>(), newTit = new TreeMap<>(), oldSub = new TreeMap<>(), oldTit = new TreeMap<>();
+        TreeMap<String, Integer> byKind = new TreeMap<>(), firstCls = new TreeMap<>();
+        int ptOkButFirstNot = 0, withFirst = 0;
         int n = 0, used = 0, skipped = 0;
         SubTestTruth.Params P = new SubTestTruth.Params();
         for (int i = 0; ts != null && i < ts.length(); i++) {
@@ -263,6 +270,7 @@ public class Verdade {
             vs.put("p0", SubTestTruth.analyze(twa, d.chosen, d.durMs, P));
             for (CandidateScan.Cand c : d.others) vs.put("p" + c.id, SubTestTruth.analyze(twa, c.cues, d.durMs, P));
             for (int r = 0; r < d.refs.size(); r++) vs.put("r" + r, SubTestTruth.analyze(twa, d.refs.get(r), d.durMs, P));
+            for (SubTestReplay.Emb e : d.embs) vs.put(e.meta.id, SubTestTruth.analyze(twa, e.cues, d.durMs, P));
             String best = SubTestTruth.classifyTitle(vs);
             JSONObject leg = vd.optJSONObject("legendas");
             for (Map.Entry<String, SubTestTruth.Verdict> e : vs.entrySet()) {
@@ -270,6 +278,21 @@ public class Verdade {
                 String oc = old == null ? "?" : old.optString("classe", "?"), nc = e.getValue().cls;
                 sub.merge(oc + " -> " + nc, 1, Integer::sum);
                 oldSub.merge(oc, 1, Integer::sum); newSub.merge(nc, 1, Integer::sum);
+            }
+            for (Map.Entry<String, SubTestTruth.Verdict> e : vs.entrySet()) {
+                String id = e.getKey();
+                String kind = id.startsWith("p") ? "PT" : id.startsWith("r") ? "referencia" : "embutida";
+                SubTestReplay.Meta mt = d.metas.get(id);
+                if (kind.equals("embutida") && mt != null && mt.lang.toLowerCase(Locale.ROOT).startsWith("p")) kind = "embutida_PT";
+                byKind.merge(kind + ": " + e.getValue().cls, 1, Integer::sum);
+            }
+            if (!d.choice.first.isEmpty() && vs.containsKey(d.choice.first)) {   // a escolha ao play: a que o produto mostrou primeiro
+                withFirst++;
+                SubTestTruth.Verdict fv = vs.get(d.choice.first);
+                firstCls.merge(fv.cls, 1, Integer::sum);
+                boolean anyPt = false;
+                for (Map.Entry<String, SubTestTruth.Verdict> e : vs.entrySet()) if (e.getKey().startsWith("p") && e.getValue().hasTruth()) anyPt = true;
+                if (anyPt && !fv.hasTruth()) ptOkButFirstNot++;
             }
             JSONObject ot = vd.optJSONObject("titulo");
             String oc = ot == null ? "?" : ot.optString("classe", "?"), nc = best == null ? "inconclusivo" : vs.get(best).cls;
@@ -280,6 +303,8 @@ public class Verdade {
         out.println(String.format(Locale.ROOT, "RECLASSIFICAR (sem reler audio): titulos=%d reclassificados=%d sem_janelas_v3=%d", n, used, skipped));
         out.println("  por titulo, gravado: " + oldTit + "  ->  agora: " + newTit);
         out.println("  por legenda, gravado: " + oldSub + "  ->  agora: " + newSub);
+        out.println("  por tipo de candidata (agora): " + byKind);
+        if (withFirst > 0) out.println("  escolha ao play (a primeira mostrada pelo produto): titulos=" + withFirst + " classe da primeira=" + firstCls + "; ha PT que bate mas a primeira nao bate=" + ptOkButFirstNot);
         out.println("  transicoes por titulo: " + tit);
         out.println("  transicoes por legenda: " + sub);
     }
