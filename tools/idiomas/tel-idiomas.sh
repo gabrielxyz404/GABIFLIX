@@ -4,10 +4,11 @@
 set -x
 APK=${1:-apks/novo.apk}; PKG=io.github.gabrielxyz404.gabiflix
 rm -rf shots-tel site; mkdir -p shots-tel site; : > shots-tel/log.txt
-adb wait-for-device; for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 8
-adb shell settings put global hide_error_dialogs 1; adb shell input keyevent HOME
-
-adb uninstall $PKG >/dev/null 2>&1; adb install -r "$APK"
+# arranque do emulador e instalação como nas outras provas do telemóvel (pronto: espera o sistema assentar, adb root, sem launcher)
+P=tel; L=idiomas; OUT=shots-tel; . tools/pacote-b-test/comum.sh
+pronto
+adb shell wm size 1080x2400; adb shell wm density 420
+instala "$APK"
 cp -r ui/. site/
 for L in de en; do for R in home settings library addons; do
   case $R in home) H="#/";; *) H="#/$R";; esac
