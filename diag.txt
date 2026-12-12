@@ -1,0 +1,80 @@
+
+Thread 8 (Thread 0xffffd10361a0 (LWP 6967) "VM Thread"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0xffffd1035730, op=137, expected=0, futex_word=0xfffff0026b40) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0xffffd1035730, clockid=-790458368, expected=0, futex_word=0xfffff0026b40) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff0026b40, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0xffffd1035730, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7de4cb0 in __pthread_cond_wait_common (abstime=0xffffd1035730, clockid=1, mutex=0xfffff0026ae8, cond=0xfffff0026b18) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_timedwait64 (cond=0xfffff0026b18, mutex=0xfffff0026ae8, abstime=0xffffd1035730) at ./nptl/pthread_cond_wait.c:652
+#5  0x0000fffff75a8130 in os::PlatformMonitor::wait(long) () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#6  0x0000fffff7559918 in Monitor::wait_without_safepoint_check(long) () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#7  0x0000fffff78503f8 in VMThread::wait_for_operation() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+
+Thread 7 (Thread 0xffffd13611a0 (LWP 6966) "G1 Service"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0xffffd13607b0, op=137, expected=0, futex_word=0xfffff014abc8) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0xffffd13607b0, clockid=-784988128, expected=0, futex_word=0xfffff014abc8) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff014abc8, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0xffffd13607b0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7de4cb0 in __pthread_cond_wait_common (abstime=0xffffd13607b0, clockid=1, mutex=0xfffff014ab70, cond=0xfffff014aba0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_timedwait64 (cond=0xfffff014aba0, mutex=0xfffff014ab70, abstime=0xffffd13607b0) at ./nptl/pthread_cond_wait.c:652
+#5  0x0000fffff75a8130 in os::PlatformMonitor::wait(long) () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#6  0x0000fffff7559918 in Monitor::wait_without_safepoint_check(long) () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#7  0x0000fffff7141608 in G1ServiceThread::sleep_before_next_cycle() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+
+Thread 6 (Thread 0xffffd156f1a0 (LWP 6965) "G1 Refine#0"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0xfffff014a580) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x0, clockid=0, expected=0, futex_word=0xfffff014a580) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff014a580, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7dee090 in do_futex_wait (sem=sem@entry=0xfffff014a580, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x0000fffff7dee150 in __new_sem_wait_slow64 (sem=0xfffff014a580, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x0000fffff76490cc in PosixSemaphore::wait() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#6  0x0000fffff70ec30c in G1ConcurrentRefineThread::run_service() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#7  0x0000fffff6fead78 in ConcurrentGCThread::run() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+
+Thread 5 (Thread 0xfffff453b1a0 (LWP 6964) "G1 Conc#0"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0xfffff00a54e0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x0, clockid=0, expected=0, futex_word=0xfffff00a54e0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff00a54e0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7dee090 in do_futex_wait (sem=sem@entry=0xfffff00a54e0, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x0000fffff7dee150 in __new_sem_wait_slow64 (sem=0xfffff00a54e0, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x0000fffff76490cc in PosixSemaphore::wait() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#6  0x0000fffff786aba8 in GangWorker::loop() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#7  0x0000fffff786ac40 in GangWorker::run() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+
+Thread 4 (Thread 0xfffff47491a0 (LWP 6963) "G1 Main Marker"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0xfffff0024e30) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0xfffff0024e30) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff0024e30, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7de4980 in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0xfffff0024dd8, cond=0xfffff0024e08) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0xfffff0024e08, mutex=0xfffff0024dd8) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000fffff75a8180 in os::PlatformMonitor::wait(long) () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#6  0x0000fffff7559918 in Monitor::wait_without_safepoint_check(long) () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#7  0x0000fffff70e9968 in G1ConcurrentMarkThread::wait_for_next_cycle() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+
+Thread 3 (Thread 0xfffff49571a0 (LWP 6962) "GC Thread#0"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0xfffff00937b0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x0, clockid=0, expected=0, futex_word=0xfffff00937b0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff00937b0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7dee090 in do_futex_wait (sem=sem@entry=0xfffff00937b0, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x0000fffff7dee150 in __new_sem_wait_slow64 (sem=0xfffff00937b0, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x0000fffff76490cc in PosixSemaphore::wait() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#6  0x0000fffff786aba8 in GangWorker::loop() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+#7  0x0000fffff786ac40 in GangWorker::run() () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/lib/server/libjvm.so
+
+Thread 2 (Thread 0xfffff694f1a0 (LWP 6961) "java"):
+#0  0x0000ffffc10afd90 in ruy::Kernel8bitNeonDotprod(ruy::KernelParams8bit<8, 8> const&) () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#1  0x0000ffffc0e5f214 in ruy::RunKernel<ruy::Kernel<(ruy::Path)32, signed char, signed char, int, int> >::RunTyped(ruy::Tuning, ruy::PMat<signed char> const&, ruy::PMat<signed char> const&, ruy::MulParams<int, int> const&, ruy::SidePair<int> const&, ruy::SidePair<int> const&, ruy::Mat<int>*) () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#2  0x0000ffffc0e5f878 in ruy::RunKernel<ruy::Kernel<(ruy::Path)32, signed char, signed char, int, int> >::Run(ruy::Tuning, ruy::SidePair<ruy::PEMat> const&, void const*, ruy::SidePair<int> const&, ruy::SidePair<int> const&, ruy::EMat*) () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#3  0x0000ffffc10b6ea0 in ?? () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#4  0x0000ffffc10b7450 in ruy::TrMul(ruy::Ctx*, ruy::TrMulParams*) () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#5  0x0000ffffc10adf84 in ruy::MulFrontEndFromTrMulParams(ruy::Ctx*, ruy::TrMulParams*) () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#6  0x0000ffffc0e5a780 in marian::cpu::integer::AffineOrDotNodeOp::forwardOps()::{lambda()#1}::operator()() const () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#7  0x0000ffffc0c6edd0 in marian::Node::forward() () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+
+Thread 1 (Thread 0xfffff7fe8420 (LWP 6959) "java"):
+#0  0x0000fffff7de1cfc in __futex_abstimed_wait_common64 (private=128, cancel=true, abstime=0x0, op=265, expected=6961, futex_word=0xfffff694f270) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=128, abstime=0x0, clockid=0, expected=6961, futex_word=0xfffff694f270) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xfffff694f270, expected=6961, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=128) at ./nptl/futex-internal.c:139
+#3  0x0000fffff7de71a8 in __pthread_clockjoin_ex (threadid=281474818699680, thread_return=0xffffffffa170, clockid=0, abstime=0x0, block=<optimized out>) at ./nptl/pthread_join_common.c:102
+#4  0x0000fffff7f8cbd0 in CallJavaMainInNewThread () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/bin/../lib/libjli.so
+#5  0x0000fffff7f8a194 in ContinueInNewThread () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/bin/../lib/libjli.so
+#6  0x0000fffff7f8b318 in JLI_Launch () from /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-100000002/arm64/bin/../lib/libjli.so
+#7  0x0000aaaaaaaa0cf0 in main ()
