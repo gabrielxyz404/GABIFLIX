@@ -124,6 +124,26 @@ snap 13-pause-pause-c
 sleep 3
 snap 13-pause-pause-d
 
+# ================= 6b. tradução no aparelho: MKV com inglesa embutida, 0 PT, 0 referências do addon (celular; a TV nunca traduz) =================
+TRFAIL=0
+if [ "$P" = tel ]; then
+  adb shell am force-stop $PKG; sleep 1
+  adb logcat -c
+  mark "TRADUCAO"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1
+  for t in $(seq 1 24); do sleep 5; glog | grep -q 'tradução no aparelho: faixa' && break; done
+  sleep 3; snap 13b-traducao
+  glog | grep -E "tradução no aparelho|legendas PT válidas|legenda PT embutida" | tee -a $LOG | tee $OUT/traducao-log.txt
+  grep -q 'tradução no aparelho: arrancou' $OUT/traducao-log.txt || { note "FALHA TRADUCAO: não registou o arranque"; TRFAIL=1; }
+  grep -q 'inglesa embutida lida' $OUT/traducao-log.txt || { note "FALHA TRADUCAO: não leu a inglesa embutida"; TRFAIL=1; }
+  grep -q 'faixa "PT (tradução no aparelho)" pronta (fonte embutida' $OUT/traducao-log.txt || { note "FALHA TRADUCAO: a faixa PT (tradução no aparelho) não apareceu"; TRFAIL=1; }
+  pause; show_controls; click "Legendas"; sleep 1; snap 13c-traducao-menu; texts trmenu
+  grep -q "tradução no aparelho" "$OUT/$(printf %02d $N)-$P-trmenu.txt" || { note "FALHA TRADUCAO: a faixa não está no menu de legendas"; TRFAIL=1; }
+  # o painel Detalhes mostra as decisões
+  click "Sincronizar legenda"; sleep 1; xy=$(dump | python3 tools/android-subs-test/ui.py xy "Detalhes"); [ -n "$xy" ] && { adb shell input tap $xy; sleep 1; snap 13d-traducao-detalhes; texts trdet; grep -q "Tradução no aparelho" "$OUT/$(printf %02d $N)-$P-trdet.txt" || { note "FALHA TRADUCAO: Detalhes sem as linhas da tradução"; TRFAIL=1; }; }
+  note "TRADUCAO falhas=$TRFAIL"
+fi
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -159,4 +179,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit 0
+exit ${TRFAIL:-0}

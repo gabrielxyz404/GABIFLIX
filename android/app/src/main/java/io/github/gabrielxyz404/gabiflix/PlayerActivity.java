@@ -2720,8 +2720,12 @@ public class PlayerActivity extends Activity {
             final String fIdLine = idLine, fRefLine = refLine;
             final java.util.List<SubtitleSync.Found> enForTr = sr == null ? null : new ArrayList<>(sr.en);
             ui.post(() -> {
-                cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs();
-                startTradutor(enForTr);
+                try {
+                    cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs();
+                } finally {
+                    // com 0 candidatas PT e 0 referências também se chega aqui: a decisão da tradução não depende de haver legendas baixadas
+                    try { startTradutor(enForTr); } catch (Throwable th) { glog("tradução no aparelho: erro ao arrancar: " + th); }
+                }
                 if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
             });
         }).start();
@@ -2801,8 +2805,14 @@ public class PlayerActivity extends Activity {
     private volatile SubtitleSync.Cand trCand;
 
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
-        String off = TradutorFlow.unavailable(this, tv, TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA)));
-        if (off != null) { glog("tradução no aparelho: desligada (" + off + ")"); return; }
+        final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
+        final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
+        String off = fakeEng ? (settingOn ? null : "desligada nas definições") : TradutorFlow.unavailable(this, tv, settingOn);
+        if (off != null) {
+            glog("tradução no aparelho: desligada (" + off + ")");
+            if (!tv) try { CrashReporter.analise("traducao_aparelho", "desligada", off, 1.0, 0, 0, "traducao", url, player == null ? 0 : Math.max(0, player.getLength()), 1, "tradutor=desligado\nmotivo=" + off + "\n"); } catch (Throwable ignored) {}
+            return;
+        }
         tradutor = new TradutorFlow(new TradutorFlow.Host() {
             @Override public android.content.Context ctx() { return PlayerActivity.this; }
             @Override public boolean dead() { return destroyed || isFinishing(); }
@@ -2818,6 +2828,28 @@ public class PlayerActivity extends Activity {
             @Override public void log(String m) { ui.post(() -> glog(m)); }
             @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
             @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
+            @Override public boolean testFake() { return fakeEng; }
+            @Override public boolean metered() {
+                try { android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE); return cm != null && cm.isActiveNetworkMetered(); } catch (Throwable t) { return false; }
+            }
+            @Override public boolean askDownload(final int mb) {
+                final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+                final boolean[] yes = {false};
+                ui.post(() -> {
+                    try {
+                        if (destroyed || isFinishing()) { l.countDown(); return; }
+                        new android.app.AlertDialog.Builder(PlayerActivity.this)
+                                .setTitle("Tradução no aparelho")
+                                .setMessage("Esta rede tem limite de dados. Descarregar o modelo de tradução (" + mb + " MB, só desta vez) para ter legenda em português neste título?")
+                                .setPositiveButton("Descarregar", (d, w) -> { yes[0] = true; l.countDown(); })
+                                .setNegativeButton("Agora não", (d, w) -> l.countDown())
+                                .setOnCancelListener(d -> l.countDown())
+                                .show();
+                    } catch (Throwable t) { l.countDown(); }
+                });
+                try { l.await(180, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                return yes[0];
+            }
             @Override public void report(String body, String result) { try { CrashReporter.analise("traducao_aparelho", result, "", 1.0, 0, 0, "traducao", url, player == null ? 0 : Math.max(0, player.getLength()), 1, body); } catch (Throwable ignored) {} }
         }, en);
         // o sincronizador recusou a PT (relatório "sem_confianca"): se foram todas e há inglesa que prova a versão, a tradução é último recurso válido
@@ -3224,6 +3256,8 @@ public class PlayerActivity extends Activity {
         SubtitleSync.Cand c = activeCand();
         b.append("Legenda: ").append(c == null ? (panelTrack == -1 ? "nenhuma" : "do próprio vídeo (não é analisada)") : "baixada").append(" · atraso ").append(delayLabel()).append('\n');
         b.append("Estado: ").append(audioStatus == null ? "—" : audioStatus).append("\n\n");
+        String trl = SubtitleSync.recent(40, "tradução no aparelho");
+        b.append("Tradução no aparelho:\n").append(trl.isEmpty() ? "(nenhuma decisão registada: o arranque não correu)\n" : trl).append('\n');
         String log = SubtitleSync.recent(70, "AUDIOSYNC");
         b.append(log.isEmpty() ? "(o motor ainda não registou nada: ele começa ~25 s depois de a legenda baixada ficar ativa)\n" : log);
         FrameLayout box = new FrameLayout(this);
