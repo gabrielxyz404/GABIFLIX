@@ -1,0 +1,21 @@
+relative-paths: true
+models:
+  - model.enpt.intgemm.alphas.bin
+vocabs:
+  - vocab.enpt.spm
+  - vocab.enpt.spm
+shortlist:
+  - lex.50.50.enpt.s2t.bin
+  - false
+beam-size: 1
+normalize: 1.0
+word-penalty: 0
+max-length-break: 128
+mini-batch-words: 256
+workspace: 128
+max-length-factor: 2.0
+skip-cost: true
+gemm-precision: int8shiftAlphaAll
+alignment: soft
+ssplit-mode: paragraph
+ssplit-prefix-file: /home/runner/work/GABIFLIX/GABIFLIX/out/modelo/nonbreaking_prefix.en
