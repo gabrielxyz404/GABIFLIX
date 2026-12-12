@@ -136,7 +136,9 @@ WIKI_FILM = {"Realizador Um"}
 class State:
     def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []
 
-def install(ctx, st, site_host="localhost:8099"):
+def install(ctx, st, site_host="localhost:8099", abertura=False):
+    # a abertura animada (arranque a frio) cobre a página e apanhava os cliques: nas provas que não são dela, a janela já "abriu" (sessionStorage do próprio site)
+    if not abertura: ctx.add_init_script("try{sessionStorage.setItem('fp.ab','1')}catch(e){}")
     def api(route):
         req = route.request
         if req.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)

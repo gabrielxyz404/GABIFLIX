@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     /** horas (relógio desde o arranque) das últimas reaberturas da página depois de o processo da WebView morrer */
     private static final long[] RENDER_RESTARTS = new long[3];
     private static int renderRestartSlot = 0;
+    private static boolean processoJaAbriu = false;   // true depois do primeiro MainActivity deste processo
 
 
     static final String APP_HOST = Site.HOST;
@@ -101,7 +102,11 @@ public class MainActivity extends Activity {
         // o desenho do site não foi pensado para a letra do sistema aumentada: o texto fica no tamanho do site (a acessibilidade do app é a do próprio site)
         s.setTextZoom(100);
         // o site reconhece que está dentro do app e liga o VLC como player
-        s.setUserAgentString(s.getUserAgentString() + " GabiFlixApp/" + BuildConfigHelper.versionName(this));
+        // a abertura animada («Montagem», ui/) só aparece no arranque a frio: com o processo já vivo (ícone tocado outra vez depois de sair) ou nos testes, o site recebe GfSemAbertura
+        boolean arranqueFrio = !processoJaAbriu;
+        processoJaAbriu = true;
+        boolean teste = BuildConfig.GF_BENCH && (getIntent().getStringExtra("gfTestWeb") != null || getIntent().getStringExtra("gfTestSite") != null);
+        s.setUserAgentString(s.getUserAgentString() + " GabiFlixApp/" + BuildConfigHelper.versionName(this) + (arranqueFrio && !teste ? "" : " GfSemAbertura"));
         // na TV o controle remoto mexe no site (setas, OK)
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);

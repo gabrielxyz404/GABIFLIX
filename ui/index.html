@@ -13,6 +13,9 @@
 <style>html,body{background:#0B0B0F;margin:0}</style>
 <script>/* nas apps, com sessão e a abrir no Início: o catálogo do primeiro destaque (Netflix) já vai a caminho enquanto os scripts carregam; o endereço é o mesmo que fp.js e data.js pedem */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/netflix-home.json?v='+Math.floor(Date.now()/3600000);document.head.appendChild(l)}}catch(e){}})()</script>
+<script>/* abertura «Montagem»: só no arranque a frio. sessionStorage (e window.name, se aquele falhar) vive tanto quanto a janela: recarregar a página não repete; uma janela nova (processo novo) repete. As apps põem GfSemAbertura no agente quando não é um arranque a frio (Android: já havia um MainActivity neste processo) ou nos testes */
+(function(){try{var d=document.documentElement,k='fp.ab',v=0;if(/GfSemAbertura/.test(navigator.userAgent))return;try{v=sessionStorage.getItem(k)}catch(e){}if(v||String(window.name).indexOf(k)>=0)return;try{sessionStorage.setItem(k,'1')}catch(e){try{window.name=String(window.name||'')+k}catch(e2){}}d.setAttribute('data-ab','1');var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff';l.crossOrigin='anonymous';l.href='../fonts/Poppins-Bold-abertura.woff';document.head.appendChild(l)}catch(e){}})()</script>
+<link rel="stylesheet" href="css/abertura.css?v=bb0f9d97">
 <link rel="stylesheet" href="css/base.css?v=2d9f45fb">
 <link rel="stylesheet" href="css/home.css?v=6fa017e1">
 <link rel="stylesheet" href="css/detail.css?v=101b0ae3">
@@ -22,6 +25,7 @@
 <link rel="stylesheet" href="css/variants.css?v=0d4805a0">
 <link rel="stylesheet" href="css/search.css?v=feff661c">
 <link rel="stylesheet" href="css/addons.css?v=ed96aad9">
+<script defer src="js/abertura.js?v=3474ffee"></script>
 <script defer src="js/fp.js?v=58a20541"></script>
 <script defer src="js/scale.js?v=2ebbf540"></script>
 <script defer src="js/api.js?v=ee3faa09"></script>
@@ -53,6 +57,9 @@
 <script defer src="js/app.js?v=1ac0e8f3"></script>
 </head>
 <body>
+<div id="abertura" aria-hidden="true"><div class="ab-cena"><div class="ab-pers"><div class="ab-cubo">
+<i class="ab-f ab-top"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z" fill="#C81822"/></svg></i><i class="ab-f ab-l">F</i><i class="ab-f ab-r">P</i>
+</div></div><div class="ab-nome">Frame<span>Play</span></div></div></div>
 <div id="app"><div id="view"></div></div>
 <noscript>O FramePlay precisa de JavaScript.</noscript>
 </body>

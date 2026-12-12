@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default() // guarda o login e as configurações
-        config.applicationNameForUserAgent = "Version/17.0 Safari/605.1.15 GabiFlixApp/mac"
+        config.applicationNameForUserAgent = "Version/17.0 Safari/605.1.15 GabiFlixApp/mac" + (TEST_URL != nil ? " GfSemAbertura" : "")   // a abertura animada não aparece nos testes automáticos
         config.mediaTypesRequiringUserActionForPlayback = []
         let content = WKUserContentController()
         content.addUserScript(WKUserScript(source: BRIDGE_JS, injectionTime: .atDocumentStart, forMainFrameOnly: true))

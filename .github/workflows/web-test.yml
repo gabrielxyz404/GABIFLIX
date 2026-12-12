@@ -73,6 +73,7 @@ jobs:
             r=${PIPESTATUS[0]}; echo "::endgroup::"
             [ $r -eq 0 ] || { echo "::error::$n falhou (saída $r)"; echo $n >> /tmp/falhas.txt; }
           }
+          prova abertura abertura.py   # abertura animada «Montagem»: aparece no arranque a frio, sai em <= 2 s, um clique salta-a, não volta ao navegar, sem erros
           prova ficha-tel ficha_tel.py
           prova ficha-mac ficha_mac.py
           prova mac-capa mac_capa.py
