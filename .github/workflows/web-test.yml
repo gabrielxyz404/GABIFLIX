@@ -106,7 +106,7 @@ jobs:
             BASE=http://localhost:8099 LABEL=depois-$r python3 fluidez.py 2>&1 | grep -v '^Task\|^task' | tail -3 | tee -a /tmp/out/fluidez/fluidez.log
           done
           python3 relatorio_fluidez.py /tmp/out/fluidez | tee /tmp/out/fluidez/relatorio.md
-      - name: Fluidez da rolagem da página de serviço (telemóvel, CPU 4x): referência 9ffae1f51 x main x esta versão (só Chromium)
+      - name: "Fluidez da rolagem da página de serviço (telemóvel, CPU 4x), referência 9ffae1f51 x main x esta versão (só Chromium)"
         if: matrix.motor == 'chromium'
         continue-on-error: true
         env:
