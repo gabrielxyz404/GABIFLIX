@@ -28,7 +28,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           echo "NDK: $ANDROID_NDK_HOME"
-          set -o pipefail; tools/traducao/nativo/compilar.sh android-arm64 2>&1 | tee compilar-android.log | tail -60
+          set -o pipefail; tools/traducao/nativo/compilar.sh android-arm64 2>&1 | tee compilar-android.log | tail -220
       - name: Tamanho
         run: |
           L=tools/traducao/nativo/saida/android-arm64/libgfbergamot.so
@@ -61,7 +61,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake git
-          set -o pipefail; tools/traducao/nativo/compilar.sh linux-arm64 2>&1 | tee compilar-linux.log | tail -60
+          set -o pipefail; tools/traducao/nativo/compilar.sh linux-arm64 2>&1 | tee compilar-linux.log | tail -220
       - name: Traduzir a legenda de fixture e medir um filme de ~1500 falas
         run: |
           set -o pipefail
