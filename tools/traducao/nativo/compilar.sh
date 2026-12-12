@@ -61,8 +61,20 @@ T0=$(date +%s)
 case "$ALVO" in
   android-arm64)
     : "${ANDROID_NDK_HOME:?falta ANDROID_NDK_HOME}"
+    # o pcre2 "interno" do ssplit saiu com a arquitetura errada ("incompatible with aarch64linux"): compila-se aqui, com a cadeia do NDK, e o ssplit usa-o
+    PCRE_V=10.39; PCRE_DIR="$TRAB/pcre2-inst"
+    if [ ! -f "$PCRE_DIR/lib/libpcre2-8.a" ]; then
+      rm -rf "$TRAB/pcre2-src" "$TRAB/pcre2-bld"; mkdir -p "$TRAB/pcre2-src"
+      curl -fsSL "https://github.com/PhilipHazel/pcre2/releases/download/pcre2-$PCRE_V/pcre2-$PCRE_V.tar.gz" | tar xz -C "$TRAB/pcre2-src" --strip-components=1
+      cmake -S "$TRAB/pcre2-src" -B "$TRAB/pcre2-bld" -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+        -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DPCRE2_BUILD_PCRE2GREP=OFF -DPCRE2_BUILD_TESTS=OFF \
+        -DPCRE2_SUPPORT_JIT=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX="$PCRE_DIR" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 > "$TRAB/pcre2.log" 2>&1 || { tail -30 "$TRAB/pcre2.log"; exit 1; }
+      cmake --build "$TRAB/pcre2-bld" -j"$(nproc)" >> "$TRAB/pcre2.log" 2>&1 && cmake --install "$TRAB/pcre2-bld" >> "$TRAB/pcre2.log" 2>&1 || { tail -30 "$TRAB/pcre2.log"; exit 1; }
+    fi
+    readelf -h "$PCRE_DIR/lib/libpcre2-8.a" 2>/dev/null | grep -m1 Machine || true
+    PCRE_ARGS=(-DSSPLIT_USE_INTERNAL_PCRE2=OFF -DPCRE2_LIBRARIES="$PCRE_DIR/lib/libpcre2-8.a" -DPCRE2_INCLUDE_DIRS="$PCRE_DIR/include")
     cmake .. "${COMUM[@]}" -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
-      -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static -DBUILD_ARCH=armv8-a \
+      -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static -DBUILD_ARCH=armv8-a "${PCRE_ARGS[@]}" \
       -DCMAKE_C_FLAGS_RELEASE="-O2 -g0" -DCMAKE_CXX_FLAGS_RELEASE="-O2 -g0" ;;
   linux-arm64)
     cmake .. "${COMUM[@]}" -DBUILD_ARCH=armv8-a ;;

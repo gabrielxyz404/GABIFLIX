@@ -134,7 +134,9 @@ final class MacTradutor {
         if enText == nil && !forced {
             var texts: [(String, String)] = [], starts: [[Int64]] = []
             for f in en where !f.hashMatch && texts.count < 3 {
-                guard let t = host.fetchText(f.url), TradutorRegras.isEnglishSrt(t), let st = SubtitleAlign.alignStarts(t), st.count >= TradutorRegras.minCues else { continue }
+                guard let t = host.fetchText(f.url), TradutorRegras.isEnglishSrt(t) else { continue }
+                let st = SubtitleAlign.alignStarts(t)
+                if st.count < TradutorRegras.minCues { continue }
                 texts.append((f.url, t)); starts.append(st)
             }
             outer: for a in 0..<texts.count { for b in (a + 1)..<max(a + 1, texts.count) where TradutorRegras.agree(starts[a], starts[b]) {

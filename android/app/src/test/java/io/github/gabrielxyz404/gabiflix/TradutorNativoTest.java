@@ -52,7 +52,17 @@ public class TradutorNativoTest {
             // o inglês não pode ter sobrado em todas as falas
             assertTrue(!pt.contains("Alice was beginning to get very tired"));
             filme(eng, en);
+            ok = true;
         } finally { eng.close(); }
+    }
+
+    private static volatile boolean ok = false;
+
+    /** o Marian aborta ao destruir os seus estáticos quando a JVM sai (no telemóvel o processo :traducao é morto com killProcess, por isso nunca chega lá): no CI sai-se sem passar por aí */
+    @org.junit.AfterClass public static void fim() {
+        System.out.println("GFTR fim ok=" + ok);
+        System.out.flush();
+        if (ok && env("GF_HALT") != null) Runtime.getRuntime().halt(0);
     }
 
     /** uma legenda do tamanho de um filme (~1500 falas), com o MESMO modelo (um por processo) */
