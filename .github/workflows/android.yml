@@ -19,6 +19,7 @@ on:
       - tools/versao/**
       - .github/workflows/android.yml
       - tools/publicar/**
+      - tools/traducao/nativo/**
 
 permissions:
   contents: write
@@ -33,7 +34,7 @@ jobs:
     # só a main publica. Noutra branch só corre o ensaio (workflow_dispatch com ensaio=true), que gera e assina mas nunca publica
     if: github.ref == 'refs/heads/main' || inputs.ensaio
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75   # a primeira vez (cache fria) compila o tradutor nativo: ~3 min
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,6 +62,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Cache do tradutor nativo (Bergamot, arm64)
+        id: cache-trad
+        uses: actions/cache@v4
+        with:
+          path: tools/traducao/nativo/saida/android-arm64
+          key: bergamot-android-arm64-${{ hashFiles('tools/traducao/nativo/**') }}
+      - name: Compilar o tradutor nativo (só se a cache não o tem)
+        if: steps.cache-trad.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          tools/traducao/nativo/compilar.sh android-arm64 2>&1 | tail -60
+      - name: Pôr o tradutor nativo no APK de 64 bits (a TV, de 32 bits, não o leva)
+        run: |
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          cp tools/traducao/nativo/saida/android-arm64/libgfbergamot.so android/app/src/main/jniLibs/arm64-v8a/
+          ls -la android/app/src/main/jniLibs/arm64-v8a
       - name: Testes JVM (classificação dos avisos de erro)
         run: gradle -p android testReleaseUnitTest --no-daemon
       - name: Que releases publicar (pelos ficheiros mudados desde o que cada uma já publicou)
