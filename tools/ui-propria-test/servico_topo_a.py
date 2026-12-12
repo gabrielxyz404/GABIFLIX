@@ -90,6 +90,19 @@ with sync_playwright() as p:
             # troca de separador mantém o topo fixo e o sublinhado no separador novo
             abrir(pg, "disney"); pg.click(".fp-ctab:nth-of-type(2)"); pg.wait_for_timeout(1000); mt = pg.evaluate(M)
             check(f"{tag}: ao mudar de separador o sublinhado passa para o novo e o topo continua fixo", mt["pos"] == "sticky" and abs(mt["top"]["top"]) < 0.5 and mt["ulDisp"] == "block", [mt["pos"], mt["top"], mt["ulDisp"]])
+        if prof == "mac" and tag == "mac1440":
+            # pior caso de legibilidade: imagem do destaque muito clara (quase branca); o vidro do Mac (película 0,21, mesma transparência) tem de dar >= 4,5:1 ao texto branco
+            import io
+            from PIL import Image
+            abrir(pg, "netflix"); pg.add_style_tag(content=".fp-hero-bg{filter:brightness(5) saturate(0) !important}"); pg.wait_for_timeout(400)
+            rr = pg.evaluate("() => { var a = document.querySelector('.fp-hero-title').getBoundingClientRect(), b = document.querySelector('.fp-hero-actions').getBoundingClientRect(); return {x: a.left, y: a.top, width: Math.max(a.right, b.right) - a.left, height: b.bottom - a.top}; }")
+            pg.add_style_tag(content=".fp-hero-inner *{visibility:hidden !important}"); pg.wait_for_timeout(200)
+            px = list(Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB").getdata())
+            def lum(c):
+                f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
+                return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+            ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
+            check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e película do vidro 0,21", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
         check(f"{tag} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)
