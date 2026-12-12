@@ -230,6 +230,14 @@ enum EmbeddedSubs {
         em português e houver uma única de texto em português, usa essa. cancelled: devolve true para parar; deadline: limite de tempo. */
     /// REFERÊNCIA DE TEMPO BARATA: os inícios das falas da melhor faixa de texto em OUTRO idioma (inglês de preferência), só do índice (Cues), sem ler nenhuma fala.
     /// São os tempos do arquivo exato que está tocando: servem de referência para alinhar a legenda PT baixada (texto contra texto), como a do hash.
+    /// ordinal especial de extract(): "a faixa de texto em inglês completa" (a que a tradução no aparelho traduz)
+    static let ordinalEnglish = -2
+
+    /// o texto (SRT) da legenda inglesa embutida no MKV, lido pelo índice sem baixar o filme; Out.srt = nil e Out.why dizem o porquê quando não dá
+    static func extractEnglish(source src: EmbByteSource, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void) -> Out {
+        return extract(source: src, ordinal: ordinalEnglish, cancelled: cancelled, deadline: deadline, log: log)
+    }
+
     static func foreignStarts(source src: EmbByteSource, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void) -> Out {
         return extract(source: src, ordinal: -1, cancelled: cancelled, deadline: deadline, log: log, startsOnly: true)
     }
@@ -358,7 +366,14 @@ enum EmbeddedSubs {
             return out
         }
         var pick: Track? = ordinal >= 0 && ordinal < subs.count ? subs[ordinal] : nil
-        if pick == nil || !(pick!.isPt) {
+        if ordinal == EmbeddedSubs.ordinalEnglish {
+            // tradução no aparelho: a faixa de texto em inglês completa (nunca "forçada", letreiros, canções ou comentários)
+            pick = subs.first(where: { t in
+                let n = t.name.lowercased(), l = t.lang.lowercased()
+                return t.isText && (l == "eng" || l.hasPrefix("en")) && !t.forced && !n.contains("forced") && !n.contains("forçad") && !n.contains("foreign") && !n.contains("sign") && !n.contains("song") && !n.contains("commentary")
+            })
+            if pick == nil { return fail("o arquivo não tem legenda de texto em inglês") }
+        } else if pick == nil || !(pick!.isPt) {
             let pts = subs.filter { $0.isPt && $0.isText }
             if pts.count == 1 { pick = pts[0] }
             else if pick == nil { pick = pts.first(where: { !$0.forced }) ?? pts.first }

@@ -3,7 +3,7 @@ name: Mac compila (só montar o app, sem publicar)
 # Verificação rápida de que o app do Mac compila (mesma montagem do mac.yml, mas sem testes nem publicação).
 on:
   push:
-    branches: [run-mac-compila, 'mac-trailer-run-**', 'mac-analise-addon-run-**']
+    branches: [run-mac-compila, 'mac-trailer-run-**', 'mac-analise-addon-run-**', 'tradutor-aparelho-run-**']
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,7 @@ jobs:
           ./mac/tests/aisubs/run.sh
           ./mac/tests/seekcoalesce/run.sh
           ./mac/tests/trailer/run.sh
+          ./mac/tests/subtranslate/run.sh
           python3 tools/versao/test_versao.py
       - name: Montar o FramePlay.app
         env:
@@ -48,6 +49,13 @@ jobs:
           b=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" mac/build/FramePlay.app/Contents/Info.plist)
           echo "::notice::versão=$v build=$b"
           [ "$v" = "$(tr -d "[:space:]" < VERSAO)" ] && [ "$b" = "${{ github.run_number }}" ]
+      - name: Conferir que o framework Translation (macOS 15+) está ligado FRACO (o app abre em macOS mais velhos)
+        run: |
+          B=mac/build/FramePlay.app/Contents/MacOS/FramePlay
+          otool -l "$B" | grep -B1 -A4 "Translation.framework" | head -12
+          otool -l "$B" | grep -A2 "LC_LOAD_WEAK_DYLIB" | grep -q "Translation.framework" && echo "ok: Translation ligado fraco" || { echo "::error::Translation não está ligado fraco"; exit 1; }
+          otool -l "$B" | grep -A2 "LC_LOAD_DYLIB" | grep -q "Translation.framework" && { echo "::error::Translation também aparece forte"; exit 1; } || true
+          ls -l "$B" | awk '{print "binário: " $5 " bytes"}'
       - name: Mostrar o erro (se houver)
         if: failure()
         run: |

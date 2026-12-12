@@ -46,7 +46,8 @@ func run() async {
     let st4 = await SubTranslate.translate(es, startMs: 0, batch: 1, budgetMs: 0, stop: { false }, engine: { _ in throw NSError(domain: "x", code: 1) })
     check(st4.translated == 0 && st4.failedBatches == 3 && st4.stopped, "3 falhas")
 
-    check(!SubTranslate.enabled, "desligado por omissão")
+    check(SubTranslate.enabled, "ligado por omissão (a definição manda)")
+    check(SubTranslate.label == "PT-BR (tradução no aparelho)", "rótulo diz pt-BR")
     check(SubTranslate.decide(hasAnyPt: false, allPtRejected: false, anyEn: true, enMatchesThisVersion: false, enabled: true) == .noPt, "regra (a)")
     check(SubTranslate.decide(hasAnyPt: true, allPtRejected: true, anyEn: true, enMatchesThisVersion: true, enabled: true) == .noPtMatches, "regra (b)")
     check(SubTranslate.decide(hasAnyPt: true, allPtRejected: true, anyEn: true, enMatchesThisVersion: false, enabled: true) == .none, "(b) sem EN que bata")
@@ -62,17 +63,47 @@ func run() async {
         check(sa.translated == ae.count && SubTranslate.parse(SubTranslate.toSrt(ae)).count == ae.count, "fixture ida e volta")
     }
 
-    #if canImport(Translation)
-    if #available(macOS 15.0, *) {
-        let pt = await AppleTranslate.supportedPortuguese()
-        print("APPLE idiomas pt suportados: \(pt)")
-        print("APPLE en->pt-BR: \(await AppleTranslate.status(target: "pt-BR"))")
-        print("APPLE en->pt-PT: \(await AppleTranslate.status(target: "pt-PT"))")
-        print("APPLE en->pt: \(await AppleTranslate.status(target: "pt"))")
-    } else { print("APPLE: macOS < 15") }
-    #else
-    print("APPLE: sem o framework Translation neste SDK")
-    #endif
+    // fonte da inglesa: embutida > hash > consenso
+    check(SubTranslate.pickSource(embeddedEn: true, hashEn: true, consensusEn: true) == .embedded, "fonte: embutida primeiro")
+    check(SubTranslate.pickSource(embeddedEn: false, hashEn: true, consensusEn: true) == .hash, "fonte: hash")
+    check(SubTranslate.pickSource(embeddedEn: false, hashEn: false, consensusEn: true) == .consensus, "fonte: consenso")
+    check(SubTranslate.pickSource(embeddedEn: false, hashEn: false, consensusEn: false) == nil, "fonte: nenhuma")
+
+    // consenso por tempos
+    let a1 = (0..<100).map { Int64($0) * 4000 }, b1 = a1.map { $0 + 800 }, c1 = (0..<100).map { Int64($0) * 4000 + ($0 % 2 == 0 ? 30_000 : 60_000) }
+    check(TradutorRegras.agree(a1, b1), "consenso: mesma versão")
+    check(!TradutorRegras.agree(a1, c1), "consenso: outra versão")
+    check(!TradutorRegras.agree(a1, nil), "consenso: sem dados")
+
+    // validação: português + os mesmos tempos
+    func mk(_ n: Int, _ off: Int64, _ txt: String) -> String { (0..<n).map { "\($0 + 1)\n\(SubTranslate.fmt(off + Int64($0) * 4000)) --> \(SubTranslate.fmt(off + Int64($0) * 4000 + 2500))\n\(txt) \($0)\n" }.joined(separator: "\n") }
+    let enS = mk(60, 1000, "I am going home now"), ptOk = mk(60, 1000, "Eu não sei o que você quer fazer com isso, mas está tudo bem")
+    check(TradutorRegras.validate(enS, ptOk) == nil, "validação: português com os mesmos tempos")
+    check(TradutorRegras.validate(enS, mk(60, 1500, "Eu não sei o que você quer fazer com isso, mas está tudo bem")) != nil, "validação: tempos deslocados")
+    check(TradutorRegras.validate(enS, mk(60, 1000, "I do not know what you want to do with that, but it is fine")) != nil, "validação: ainda inglês")
+    check(TradutorRegras.settingOn(nil) && TradutorRegras.settingOn(true) && !TradutorRegras.settingOn(false), "definição ligada por omissão")
+
+    // a fixture inteira com um motor falso em português: sai português e com os mesmos tempos (a prova com o tradutor da Apple a sério só é possível num Mac com o idioma instalado)
+    if let d = FileManager.default.contents(atPath: fx), let s = String(data: d, encoding: .utf8) {
+        let ae = SubTranslate.parse(s)
+        let ptFake: ([String]) async throws -> [String] = { src in src.map { _ in "Eu não sei o que você quer fazer com isso, mas está tudo bem" } }
+        _ = await SubTranslate.translate(ae, startMs: 0, batch: 25, budgetMs: 0, stop: { false }, engine: ptFake)
+        let ptSrt = SubTranslate.toSrt(ae)
+        check(TradutorRegras.validate(s, ptSrt) == nil, "fixture: português e mesmos tempos")
+        check(SubTranslate.sameTimes(SubTranslate.parse(s), SubTranslate.parse(ptSrt)), "fixture: sameTimes")
+    }
+
+    // cache: uma vez por (título, ficheiro, inglesa, motor)
+    let cdir = FileManager.default.temporaryDirectory.appendingPathComponent("tr-cache-\(UInt32.random(in: 0..<UInt32.max))")
+    let k1 = TradutorCache.key(title: "tt0111161", file: "abc", enId: "emb", engineId: "apple")
+    check(TradutorCache.get(cdir, k1) == nil, "cache vazia")
+    TradutorCache.put(cdir, k1, "x")
+    check(TradutorCache.get(cdir, k1) == "x", "cache guarda")
+    check(k1 != TradutorCache.key(title: "tt0111161", file: "abc", enId: "h:http://a", engineId: "apple") && !k1.contains("tt0111161"), "cache: chave por inglesa e sem o título em claro")
+
+    // o tradutor da Apple: só estado (num runner sem o idioma instalado não se traduz)
+    let ast = await AppleTranslator.status()
+    print("APPLE en->pt-BR: \(ast) (\(AppleTranslator.unavailableReason(ast) ?? "pode traduzir"))")
 
     print(fails == 0 ? "OK" : "FALHAS: \(fails)")
     exit(fails == 0 ? 0 : 1)

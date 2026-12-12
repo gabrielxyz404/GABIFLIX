@@ -1,14 +1,30 @@
 import Foundation
 
-/// Tradução automática de uma legenda inglesa para português (protótipo, DESLIGADO por omissão: `SubTranslate.enabled`).
-/// Paridade com android/.../SubTranslate.java: lê o SRT, tira as marcações, pede a tradução a um motor, repõe as marcações e devolve
-/// um SRT com EXATAMENTE os tempos da inglesa (o motor de sincronização trata a traduzida como qualquer outra candidata).
-/// Motor do Mac: framework Translation da Apple (macOS 15+), tudo no dispositivo, em mac/prototipos/AppleTranslate.swift (de fora do app até se decidir a ligação fraca ao framework, ver o relatório).
-/// Nada aqui é chamado pelo player enquanto estiver desligado.
+/// Tradução de uma legenda inglesa para português NO APARELHO (Mac): lê o SRT, tira as marcações, pede a tradução a um motor, repõe as marcações e devolve
+/// um SRT com EXATAMENTE os tempos da inglesa (o motor de sincronização trata a traduzida como qualquer outra candidata). Paridade com android/.../SubTranslate.java.
+/// Motor do Mac: framework Translation da Apple (macOS 15+), tudo no dispositivo (AppleTranslator.swift). Quando usar: ver MacTradutor.swift.
 enum SubTranslate {
-    /// definição própria (UserDefaults), falso por omissão; nada a liga
-    static var enabled: Bool { UserDefaults.standard.bool(forKey: "traducaoLegendas") }
-    static let label = "Português (tradução automática)"
+    /// definição "Tradução no aparelho" (UserDefaults, ligada por omissão; o site manda o valor com cada vídeo, ver FlowExtras.traducao)
+    static var enabled: Bool { UserDefaults.standard.object(forKey: "traducaoLegendas") == nil ? true : UserDefaults.standard.bool(forKey: "traducaoLegendas") }
+    /// o framework Translation da Apple só traduz para o português do Brasil: o rótulo di-lo
+    static let label = "PT-BR (tradução no aparelho)"
+
+    /// de onde veio a legenda inglesa traduzida, por ordem de preferência: a embutida no próprio ficheiro de vídeo herda tempos certos desde o 1.º fotograma
+    enum Source: String { case embedded = "embutida", hash = "hash", consensus = "consenso" }
+
+    /// a melhor fonte disponível (embutida > hash > consenso com o áudio); nil se não há nenhuma
+    static func pickSource(embeddedEn: Bool, hashEn: Bool, consensusEn: Bool) -> Source? {
+        if embeddedEn { return .embedded }
+        if hashEn { return .hash }
+        return consensusEn ? .consensus : nil
+    }
+
+    /// as duas listas têm as mesmas falas (nº, início e fim em ms, por ordem): é a prova de que a traduzida herda os tempos da inglesa
+    static func sameTimes(_ a: [Entry], _ b: [Entry]) -> Bool {
+        if a.count != b.count { return false }
+        for i in 0..<a.count where a[i].startMs != b[i].startMs || a[i].endMs != b[i].endMs { return false }
+        return true
+    }
 
     final class Entry {
         let index: Int

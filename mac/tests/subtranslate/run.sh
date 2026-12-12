@@ -1,7 +1,8 @@
 #!/bin/bash
-# Compila e corre os testes da tradução de legendas (lógica comum + sonda de idiomas da Apple). Precisa de swiftc; corre no macOS do CI.
+# Testes da tradução no aparelho do Mac (lógica comum, fontes da inglesa, consenso, validação, cache, estado do tradutor da Apple). Precisa de swiftc; corre no macOS do CI.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${TMPDIR:-/tmp}/subtranslate-test"
-swiftc Sources/SubTranslate.swift prototipos/AppleTranslate.swift tests/subtranslate/main.swift -o "$OUT"
+swiftc -framework SwiftUI -Xfrontend -disable-autolink-framework -Xfrontend Translation -Xlinker -weak_framework -Xlinker Translation \
+  Sources/SubTranslate.swift Sources/TradutorRegras.swift Sources/SubText.swift Sources/AppleTranslator.swift tests/subtranslate/main.swift -o "$OUT"
 "$OUT"

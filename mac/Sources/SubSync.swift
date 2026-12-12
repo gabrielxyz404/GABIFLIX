@@ -60,6 +60,7 @@ enum SubtitleSync {
         var total = 0
         var ok = false
         var note = ""                    // resumo para o registo quando se consultaram vários addons ("" = um só)
+        var en: [Found] = []             // inglês (até 3, as que casam com o hash primeiro): só para a tradução no aparelho (TradutorFlow), nunca mostradas
         var ai: [Found] = []             // PT de addons de tradução por IA (ex.: Auto-Subs): nunca misturadas com as humanas; só último recurso (SubtitleAddons.aiAllowed)
     }
 
@@ -110,6 +111,8 @@ enum SubtitleSync {
         // as 5 mais compatíveis com o ficheiro (hash primeiro, depois a mesma release, depois o fps compatível; PT-PT antes de PT-BR em empate; resto na ordem do addon)
         let hs = ptAll.map { $0.hashMatch }, ns = ptAll.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = ptAll.map { $0.fpsMilli }, vr = ptAll.map { SubtitlePre.variantOfLang($0.lang) }
         for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { res.pt.append(ptAll[i]) }
+        // inglês para a tradução no aparelho (TradutorFlow): as que casam com o hash primeiro; até 3
+        for pass in 0..<2 { for f in others where (f.lang == "eng" || f.lang == "en") && f.hashMatch == (pass == 0) && res.en.count < 3 { res.en.append(f) } }
         // referência: de preferência inglês (eng) com hash; até 3
         for pass in 0..<2 {
             for f in others {

@@ -18,6 +18,8 @@ struct FlowExtras {
     /// 4K de verdade: a chave da fonte (nome do ficheiro + tamanho) e se a fonte dizia 4K, já calculadas pelo site (SourceRes)
     var srcKey = ""
     var srcClaim4k = false
+    /// definição "Tradução no aparelho" que o site manda com cada vídeo (nil = o site não disse: ligada)
+    var traducao: Bool? = nil
     /// só nos testes: duração mínima para o cartão aparecer (ms)
     var minLenMs: Int64 = 4 * 60_000
 
@@ -47,6 +49,7 @@ struct FlowExtras {
             src.filename = f.removingPercentEncoding ?? f
         }
         if src.size <= 0 { src.size = EpisodeFlow.sizeFromText(src.title) }
+        if let t = o["traducao"] as? NSNumber { traducao = t.boolValue }
         srcKey = (o["srcKey"] as? String) ?? ""
         srcClaim4k = ((o["srcClaim4k"] as? NSNumber)?.intValue ?? 0) == 1
         if let m = o["metaBase"] as? String, m.hasPrefix("http") { metaBase = m }
