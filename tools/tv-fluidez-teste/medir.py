@@ -22,9 +22,10 @@ def sh(*a, timeout=180):
 def shs(*a, timeout=180): return sh(*a, timeout=timeout).decode('utf8', 'ignore')
 def say(*a): print(f'[{time.time() - T0:6.0f}s]', *a, flush=True)
 def guarda(): json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
+SO_ARRANQUE = os.environ.get('SO_ARRANQUE') == '1'   # só as fases do arranque (frio/quente e quadros dos primeiros segundos): para repetir a comparação do arranque em ordens diferentes
 def fase(nome, t4=False):
     def deco(fn):
-        if SO_T4 and not t4: return lambda *a, **k: None
+        if (SO_T4 and not t4) or (SO_ARRANQUE and 'arranque' not in nome): return lambda *a, **k: None
         def run(*a, **k):
             say('==', nome)
             try: return fn(*a, **k)

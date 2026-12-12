@@ -12,4 +12,12 @@ if [[ "$1" != *so-novo* ]]; then
   python3 "$D/medir.py" apks/base.apk base "$OUT" 2>&1 | tee "$OUT/log-base.txt"
 fi
 ABERTURA=1 python3 "$D/medir.py" apks/novo.apk novo "$OUT" 2>&1 | tee "$OUT/log-novo.txt"
+# "ordem": o arranque frio mede-se melhor na 2ª versão que corre (emulador já aquecido, dex já compilado), por isso repete-se o arranque noutras ordens: base, novo | novo, base | base, novo
+if [[ "$1" == *ordem* ]]; then
+  SO_ARRANQUE=1 ABERTURA=1 python3 "$D/medir.py" apks/novo.apk novo2 "$OUT" 2>&1 | tee "$OUT/log-novo2.txt"
+  SO_ARRANQUE=1 python3 "$D/medir.py" apks/base.apk base2 "$OUT" 2>&1 | tee "$OUT/log-base2.txt"
+  SO_ARRANQUE=1 python3 "$D/medir.py" apks/base.apk base3 "$OUT" 2>&1 | tee "$OUT/log-base3.txt"
+  SO_ARRANQUE=1 ABERTURA=1 python3 "$D/medir.py" apks/novo.apk novo3 "$OUT" 2>&1 | tee "$OUT/log-novo3.txt"
+  python3 "$D/ordem.py" "$OUT" | tee "$OUT/ordem.md"
+fi
 exit 0
