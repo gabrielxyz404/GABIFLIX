@@ -895,3 +895,9 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 
 /* Mac e navegador largo: legibilidade do texto do painel com qualquer imagem. O vidro mantém a mesma transparência (película 0,21, mesmo desfoque); o fundo desfocado é só escurecido na proporção (brightness 0,55 dentro do backdrop-filter): mesmo sobre uma imagem quase branca o branco fica a >= 4,5:1; sobre as escuras quase não se nota. O telemóvel não muda (película 0,55 no canvas). */
 @media (min-width: 701px) { .fp-svcpage .fp-hero-inner { -webkit-backdrop-filter: blur(22px) saturate(1.25) brightness(0.55); backdrop-filter: blur(22px) saturate(1.25) brightness(0.55); } }
+
+/* topo «Cinema»: com o logótipo do serviço no centro (sem logótipo fica o nome em texto) */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-vd-title.has-logo { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; letter-spacing: normal; text-indent: 0; }
+    html:not([data-fp-app="mac"]) .fp-vd-title .fp-lg { display: block; flex: none; max-width: 100%; object-fit: contain; object-position: center; opacity: 1; -webkit-user-drag: none; pointer-events: none; }
+}

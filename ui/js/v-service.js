@@ -552,6 +552,13 @@
             var vh = el('header', 'fp-vd-head');
             var vb = el('button', 'fp-vd-back'); vb.type = 'button'; vb.setAttribute('aria-label', 'Voltar'); vb.appendChild(FP.svg('M15 18l-6-6 6-6', 20, false, 1.8)); vb.addEventListener('click', FP.router.back);
             var vt = el('div', 'fp-vd-title', s.name);
+            // o logótipo real do serviço (os mesmos da fila de serviços) no lugar do texto, 22 a 26 px de altura (sempre dentro de metade da largura); sem logótipo, ou se o ficheiro falhar, fica o nome em texto
+            FP.logos.when(s.id, function (lg) {
+                if (!lg || !alive || my !== gen) return;
+                var h = Math.max(18, Math.min(24, Math.floor(0.46 * w.innerWidth / (lg.a || 1)))), im = FP.logos.img(lg, function () { vt.textContent = s.name; vt.classList.remove('has-logo'); });
+                im.style.height = h + 'px'; im.style.width = (h * (lg.a || 1)).toFixed(1) + 'px';
+                vt.textContent = ''; vt.classList.add('has-logo'); vt.appendChild(im); vt.appendChild(el('span', 'fp-lg-sr', s.name));
+            });
             var vs = el('a', 'fp-vd-search'); vs.href = '#/search'; vs.setAttribute('aria-label', 'Pesquisar'); vs.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 19, false, 1.8));
             vh.appendChild(vb); vh.appendChild(vt); vh.appendChild(vs); topBox.insertBefore(vh, head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');

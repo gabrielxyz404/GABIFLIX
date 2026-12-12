@@ -32,7 +32,7 @@ M = """() => {
   var top = q('.fp-vd-top'), tabs = q('.fp-ctabs'), act = q('.fp-ctab.is-active'), back = q('.fp-vd-back'), ser = q('.fp-vd-search'), ttl = q('.fp-vd-title'), all = document.querySelectorAll('.fp-ctab'), last = all[all.length - 1];
   var bf = function (e) { var s = cs(e); return e && (s.backdropFilter || s.webkitBackdropFilter || 'none') };
   return { sy: scrollY, sx: document.documentElement.scrollWidth - innerWidth, top: r(top), pos: top && cs(top).position, topBg: top && cs(top).backgroundColor, topBf: bf(top),
-    back: r(back), backTag: back && back.tagName, ser: r(ser), ttl: r(ttl), ttlTxt: ttl && ttl.textContent, ttlCase: ttl && cs(ttl).textTransform, ttlLs: ttl && parseFloat(cs(ttl).letterSpacing), ttlCol: ttl && cs(ttl).color, ttlPos: ttl && ttl.getBoundingClientRect().width > 0,
+    back: r(back), backTag: back && back.tagName, ser: r(ser), ttl: r(ttl), ttlTxt: ttl && ttl.textContent, ttlCase: ttl && cs(ttl).textTransform, ttlLs: ttl && parseFloat(cs(ttl).letterSpacing), ttlCol: ttl && cs(ttl).color, ttlPos: ttl && ttl.getBoundingClientRect().width > 0, logo: (function () { var i = q('.fp-vd-title img'); if (!i) return null; var b = i.getBoundingClientRect(); return {h: b.height, w: b.width, cx: (b.left + b.right) / 2, loaded: i.complete && i.naturalWidth > 0, vis: getComputedStyle(i).visibility !== 'hidden' && getComputedStyle(i).opacity !== '0', sr: !!q('.fp-vd-title .fp-lg-sr')} })(),
     tabs: r(tabs), tabsBg: tabs && cs(tabs).backgroundColor, tabsBf: bf(tabs), tabsOx: tabs && cs(tabs).overflowX, tabsSw: tabs && tabs.scrollWidth, tabsCw: tabs && tabs.clientWidth, n: all.length,
     actCol: act && cs(act).color, actBg: act && cs(act).backgroundColor, ulH: act && parseFloat(cs(act, '::after').height), ulBg: act && cs(act, '::after').backgroundColor, ulDisp: act && cs(act, '::after').display, lastR: last && last.getBoundingClientRect().right,
     inactiveCol: (function () { var e = q('.fp-ctab:not(.is-active)'); return e && cs(e).color })(), tabsTop: tabs && tabs.getBoundingClientRect().top, barName: r(q('.fp-vd-bar-name')), field: r(q('.fp-vd-field')),
@@ -56,7 +56,12 @@ with sync_playwright() as p:
             check(f"{t}: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar)", not m0["cube"] and not m1["cube"] and m0["capDisp"] == "none" and m1["capDisp"] == "none", [m0["cube"], m1["cube"], m0["capDisp"]])
             if prof == "phone":
                 check(f"{t}: topo da A: voltar (botão redondo) à esquerda, pesquisa à direita, nome ao centro", m0["backTag"] == "BUTTON" and abs(m0["back"]["w"] - m0["back"]["h"]) < 1 and m0["back"]["left"] < 30 and m0["ser"]["right"] > w - 30 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3, [m0["back"], m0["ser"], m0["ttl"]])
-                check(f"{t}: nome em maiúsculas espaçadas na cor do serviço", m0["ttlCase"] == "uppercase" and m0["ttlLs"] >= 3 and close(rgba(m0["ttlCol"]), col), [m0["ttlCase"], m0["ttlLs"], m0["ttlCol"], col])
+                lg = m0["logo"]
+                if lg:   # o logótipo real do serviço ao centro (22 a 26 px de altura), com o nome para leitores de ecrã
+                    check(f"{t}: logótipo do serviço ao centro do topo, 22 a 26 px de altura, carregado e visível", 22 <= lg["h"] <= 26.5 and lg["loaded"] and lg["vis"] and lg["sr"] and abs(lg["cx"] - w / 2) < 3 and lg["w"] <= w * 0.5, lg)
+                else:   # sem logótipo: o nome em maiúsculas espaçadas na cor do serviço
+                    check(f"{t}: sem logótipo, nome em maiúsculas espaçadas na cor do serviço", m0["ttlCase"] == "uppercase" and m0["ttlLs"] >= 3 and close(rgba(m0["ttlCol"]), col), [m0["ttlCase"], m0["ttlLs"], m0["ttlCol"], col])
+                print(f"INFO {t}: topo com {'logótipo' if lg else 'texto'}", flush=True)
                 check(f"{t}: sem espaço vazio no topo (topo da caixa a 0, botões a <= 16 px do cimo, separadores a < 120 px)", abs(m0["top"]["top"]) < 0.5 and m0["back"]["top"] <= 16 and m0["tabsTop"] < 120, [m0["top"]["top"], m0["back"]["top"], m0["tabsTop"]])
                 check(f"{t}: topo FIXO ao rolar (sticky; a página rolou {m1['sy']:.0f} px e o topo continua a 0)", m0["pos"] == "sticky" and m1["sy"] > 800 and abs(m1["top"]["top"]) < 0.5 and abs(m1["back"]["top"] - m0["back"]["top"]) < 0.5 and abs(m1["tabsTop"] - m0["tabsTop"]) < 0.5, [m1["sy"], m1["top"], m1["tabsTop"]])
                 tb = rgba(m0["topBg"])
