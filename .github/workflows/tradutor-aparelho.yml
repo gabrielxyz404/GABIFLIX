@@ -91,7 +91,7 @@ jobs:
           export GF_FIXTURE=$PWD/tools/legendas-traducao/fixtures/alice-pd.en.srt
           export GF_MODEL_DIR=$PWD/out/modelo
           export GF_OUT=$PWD/out/filme.txt
-          gdb -batch -ex "handle SIGSEGV nostop noprint pass" -ex run -ex bt -ex "thread apply all bt 8" --args java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | grep -v "^GFTR 00\|New Thread\|Thread .* exited" | tail -80 | tee out/diag.txt || true
+          gdb -batch -ex "handle SIGSEGV nostop noprint pass" -ex run -ex "x/3i \$pc" -ex bt --args java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | grep -v "^GFTR 00\|New Thread\|Thread .* exited" | tee out/diag-full.txt | grep -n -i -A3 "Program received\|signal\|=> \|0x.*:" | head -30 | tee out/diag.txt; lscpu | grep -i flags | tr ' ' '\\n' | grep -E 'asimddp|i8mm|sve' | sort -u | tee -a out/diag.txt || true
       - name: Publicar os resultados (ramo tradutor-aparelho-out-arm-<n>)
         if: always()
         run: |
