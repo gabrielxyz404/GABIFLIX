@@ -22,6 +22,12 @@ git submodule update --init --depth 1 3rd_party/marian-dev 3rd_party/ssplit-cpp
   git checkout -q FETCH_HEAD
   git submodule update --init --depth 1 src/3rd_party/sentencepiece src/3rd_party/intgemm src/3rd_party/simd_utils
   git submodule update --init --recursive src/3rd_party/ruy )
+# Android com minSdk 24: o glob() do Bionic só existe a partir da API 28 e o pathie-cpp do Marian usa-o (só em Path::glob, que o tradutor nunca chama): tira-se
+if [ "$ALVO" = android-arm64 ]; then
+  P=3rd_party/marian-dev/src/3rd_party/pathie-cpp/src/path.cpp
+  sed -i -e 's|int result = ::glob(nstr.c_str(), flags, NULL, &globinfo);|int result = GLOB_NOMATCH; (void)flags; (void)nstr;|' -e 's|^\(\s*\)globfree(&globinfo);|\1(void)globinfo;|' "$P"
+  grep -n "GLOB_NOMATCH; (void)flags" "$P" | head -2
+fi
 # a ponte JNI entra como mais um alvo do bergamot (liga tudo estaticamente: uma só .so)
 cp "$AQUI/gf_bergamot_jni.cpp" app/gf_bergamot_jni.cpp
 if ! grep -q gfbergamot app/CMakeLists.txt; then
