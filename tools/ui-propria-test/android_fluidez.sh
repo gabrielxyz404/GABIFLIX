@@ -8,5 +8,5 @@ adb shell pm clear com.android.chrome || true
 adb shell am start -a android.intent.action.VIEW -d about:blank com.android.chrome; sleep 8
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 curl -s localhost:9222/json/version | head -5
-cd tools/ui-propria-test && mkdir -p /tmp/out/android-fluidez && BASES="9ffae1f51=8097|7a349086c=8098|novo=8099" RONDAS=${RONDAS:-3} SERV=netflix OUT=/tmp/out/android-fluidez python3 android_fluidez.py 2>&1 | tee /tmp/out/android-fluidez/android-fluidez.log
+cd tools/ui-propria-test && mkdir -p /tmp/out/android-fluidez && BASES="9ffae1f51=8097|7a349086c=8098|novo=8099" CENSO=1 RONDAS=${RONDAS:-3} SERV=netflix OUT=/tmp/out/android-fluidez python3 android_fluidez.py 2>&1 | tee /tmp/out/android-fluidez/android-fluidez.log
 adb exec-out screencap -p > /tmp/out/android-fluidez/ecra.png || true

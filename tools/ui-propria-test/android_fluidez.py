@@ -24,16 +24,26 @@ def swipes(vertical):
 def medir(p, port, sv):
     br = p.chromium.connect_over_cdp("http://localhost:9222"); ctx = br.contexts[0]; mocks.install(ctx, mocks.State(), site_host=f"localhost:{port}"); ctx.add_init_script(NATIVE_JS); ctx.add_init_script(AUTH)
     pg = ctx.new_page(); pg.goto(f"http://localhost:{port}/ui/index.html#/servico/{sv}"); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=60000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=60000); pg.wait_for_timeout(3000)
-    cdp = ctx.new_cdp_session(pg); r = {}
+    cdp = br.new_browser_cdp_session(); r = {}
+    pg.add_init_script("window.__fr=[];(function(){var l=0;function t(x){if(window.__rec&&l)window.__fr.push(x-l);l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})()"); pg.evaluate("window.__fr=[];window.__rec=false;(function(){var l=0;function t(x){if(window.__rec&&l)window.__fr.push(x-l);l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})()")
     def fase(nome, fn):
         ev = []; done = []; cdp.on("Tracing.dataCollected", lambda e: ev.extend(e["value"])); cdp.on("Tracing.tracingComplete", lambda e: done.append(1))
-        cdp.send("Tracing.start", {"categories": "cc,viz,benchmark", "transferMode": "ReportEvents"}); fn(); time.sleep(0.4); cdp.send("Tracing.end")
+        pg.evaluate("window.__fr=[];window.__rec=true"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
+        cdp.send("Tracing.start", {"categories": "cc,viz,gpu,benchmark,disabled-by-default-cc.debug.display_trace", "transferMode": "ReportEvents"}); fn(); time.sleep(0.4); cdp.send("Tracing.end")
+        pg.evaluate("window.__rec=false"); fr = pg.evaluate("window.__fr"); gi = adb("shell", "dumpsys", "gfxinfo", "com.android.chrome")
         for _ in range(150):
             if done: break
             time.sleep(0.1)
-        dr = sorted((e["ts"] / 1000, e["dur"] / 1000) for e in ev if e.get("name") == "Display::DrawAndSwap" and e.get("ph") == "X")
+        import collections
+        nomes = collections.Counter(e.get("name") for e in ev)
+        if os.environ.get("CENSO"): print("EVENTOS", nome, len(ev), nomes.most_common(25), flush=True)
+        dr = sorted((e["ts"] / 1000, e["dur"] / 1000) for e in ev if e.get("name") in ("Display::DrawAndSwap",) and e.get("ph") == "X")
+        if not dr: dr = sorted((e["ts"] / 1000, max(e.get("dur", 0), 1) / 1000) for e in ev if e.get("name") in ("DrawAndSwap", "Graphics.Pipeline.DrawAndSwap", "SwapBuffers", "ProxyImpl::ScheduledActionDraw") and e.get("ph") in ("X", "b"))
+        import re
+        jk = re.search(r"Janky frames: (\d+) \(([\d.]+)%\)", gi); tot = re.search(r"Total frames rendered: (\d+)", gi); pc = {k: re.search(k + r" percentile: (\d+)ms", gi) for k in ("50th", "90th", "95th", "99th")}
         iv = [b[0] - a[0] for a, b in zip(dr, dr[1:]) if b[0] - a[0] < 120]; d = [x[1] for x in dr]
         r[nome] = {"quadros": len(dr), "intervalo_p50": round(pct(iv, .5), 1), "intervalo_p90": round(pct(iv, .9), 1), "intervalo_p99": round(pct(iv, .99), 1), "perdidos25": round(100 * sum(1 for x in iv if x > 25) / max(1, len(iv)), 1),
+                   "raf_p50": round(pct(fr, .5), 1), "raf_p90": round(pct(fr, .9), 1), "raf_p99": round(pct(fr, .99), 1), "raf_n": len(fr), "gfx_total": int(tot[1]) if tot else None, "gfx_janky_pct": float(jk[2]) if jk else None, "gfx_p": {k: int(v[1]) if v else None for k, v in pc.items()},
                    "desenho_p50": round(pct(d, .5), 2), "desenho_p90": round(pct(d, .9), 2), "desenho_p99": round(pct(d, .99), 2), "desenho_medio": round(sum(d) / max(1, len(d)), 2)}
     def vert():
         for _ in range(3):
@@ -64,5 +74,5 @@ for lb, _ in BASES:
             xs = [x[fase] for x in rs if fase in x]
             if not xs: continue
             g = lambda k: round(statistics.median(x[k] for x in xs), 2)
-            print(f"{lb:10s} {sv:8s} {fase:10s} desenho p50/p90/p99 {g('desenho_p50')}/{g('desenho_p90')}/{g('desenho_p99')} ms (médio {g('desenho_medio')}) | intervalo p50/p90/p99 {g('intervalo_p50')}/{g('intervalo_p90')}/{g('intervalo_p99')} ms | quadros perdidos > 25 ms {g('perdidos25')}% | {len(xs)} rondas", flush=True)
+            print(f"{lb:10s} {sv:8s} {fase:10s} desenho p50/p90/p99 {g('desenho_p50')}/{g('desenho_p90')}/{g('desenho_p99')} ms (médio {g('desenho_medio')}) | intervalo p50/p90/p99 {g('intervalo_p50')}/{g('intervalo_p90')}/{g('intervalo_p99')} ms | quadros perdidos > 25 ms {g('perdidos25')}% | rAF p50/p90/p99 {g('raf_p50')}/{g('raf_p90')}/{g('raf_p99')} ms ({g('raf_n')} quadros) | {len(xs)} rondas", flush=True)
 json.dump(res, open(f"{OUT}/android-fluidez.json", "w"), indent=1)
