@@ -57,7 +57,8 @@ case "$ALVO" in
     cmake .. "${COMUM[@]}" -DBUILD_ARCH=armv8-a ;;
   *) echo "alvo desconhecido: $ALVO"; exit 2 ;;
 esac
-make -j"$(nproc)" gfbergamot 2>&1 | tail -40
+make -j"$(nproc)" gfbergamot > make.log 2>&1 || { echo "=== ERROS DA COMPILAÇÃO"; grep -n -B2 -A6 -E "error:|Error 1|fatal|undefined reference|CMake Error" make.log | cut -c1-400 | head -150; exit 1; }
+tail -3 make.log
 echo "compilacao_s=$(( $(date +%s) - T0 ))"
 LIB=$(find . -name libgfbergamot.so | head -1)
 cp "$LIB" "$SAIDA/libgfbergamot.so"
