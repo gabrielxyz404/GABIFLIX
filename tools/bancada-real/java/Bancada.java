@@ -753,13 +753,11 @@ public final class Bancada {
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
-        // 13.a corrida (k=4, todos os filmes): sfr, sfr sem orc12, sfr+detretry, sfr com o orc12 limitado (janelas alem da base so confirmam a lider)
-        String[] SEM = {"contra1", "tol150", "voto", "adaptfb", "refmore"};
+        // TEST2 (corrida unica): a base v5.1, o sfr-lim e, se a regra da corrida 14 o decidiu, o candidato sfr-lim+detretry (TEST2_CAND=retry); o v4 vai no campo "motor"
+        String[] LIM = {"orc12", "capconf", "contra1", "tol150", "voto", "adaptfb", "refmore"};
         m.put("base", new String[0]);
-        m.put("sfr", cat(SAFE, new String[]{"adaptfb", "refmore"}));
-        m.put("sfr-orc12", SEM);
-        m.put("sfr+detretry", cat(SAFE, new String[]{"adaptfb", "refmore", "detretry"}));
-        m.put("sfr-lim", cat(new String[]{"orc12", "capconf"}, SEM));
+        m.put("sfr-lim", LIM);
+        if ("retry".equals(System.getenv("TEST2_CAND"))) m.put("sfr-lim+detretry", cat(LIM, new String[]{"detretry"}));
         return m;
     }
 

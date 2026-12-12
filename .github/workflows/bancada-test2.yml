@@ -42,9 +42,15 @@ jobs:
             bancada-test2-audio-v1-${{ matrix.shard }}-
       - name: Compilar o motor e a bancada
         run: tools/bancada-real/build.sh /tmp/bancada-cls 2>&1 | grep -v '^Note'
-      - name: Cache e oráculo (sem motor)
+      # mensagem do commit: sem marca = so cache e oraculo (nenhum motor); [corre cand=retry] ou [corre cand=lim] = a corrida UNICA do TEST2 (candidato, sfr-lim, base v5.1, v4, simulacao de falhas)
+      - name: Plano
         env:
-          SO_ORACULO: '1'
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if echo "$MSG" | grep -q '\[corre cand=retry\]'; then echo "SO_ORACULO=0" >> $GITHUB_ENV; echo "SO_TODOS=1" >> $GITHUB_ENV; echo "TEST2_CAND=retry" >> $GITHUB_ENV
+          elif echo "$MSG" | grep -q '\[corre cand=lim\]'; then echo "SO_ORACULO=0" >> $GITHUB_ENV; echo "SO_TODOS=1" >> $GITHUB_ENV; echo "TEST2_CAND=lim" >> $GITHUB_ENV
+          else echo "SO_ORACULO=1" >> $GITHUB_ENV; fi
+      - name: Cache e oráculo (e, na corrida unica, os motores)
         run: |
           mkdir -p cache-filmes res
           while read id; do
@@ -69,5 +75,30 @@ jobs:
           pattern: res-*
           merge-multiple: true
           path: res
-      - name: So contagens agregadas
-        run: python3 tools/bancada-real/agregados.py res | tee agregados.txt
+      - name: So contagens agregadas (corrida so de oraculo)
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          echo "$MSG" | grep -q '\[corre ' || python3 tools/bancada-real/agregados.py res | tee agregados.txt
+      - name: Relatorio, v4 x v5 e diagnostico (so na corrida unica)
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if echo "$MSG" | grep -q '\[corre '; then
+            export TESTE=1 TODOS=1
+            python3 tools/bancada-real/relatorio.py res relatorio.md | tee relatorio.log | grep -v '^RP ' | head -80
+            grep -E '^(=====RELATORIO|RP )' relatorio.log > relatorio-b64.log || true
+            cat relatorio-b64.log
+            python3 tools/bancada-real/compara.py res compara.md | head -150
+            python3 tools/bancada-real/diagnostico.py res | tee diagnostico.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio
+          path: |
+            relatorio.md
+            compara.md
+            diagnostico.txt
+            agregados.txt
+            res
