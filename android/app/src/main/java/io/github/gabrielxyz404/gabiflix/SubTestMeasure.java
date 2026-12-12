@@ -421,6 +421,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             r.subTriedOf = pk.ranked.size();
             r.subOrigin = f.hashMatch ? "hash" : "titulo";
             r.addonChosen = SubTestAddons.chosenName(ho.sr, f.url, stats);
+            if (cfg.truth) captureMeta(idx, ho.sr, pk, stats);
             r.pathKind = pk.kind; r.pathAligned = pk.aligned; r.pathRank = f.rank + 1; r.pathChosenAligned = f.aligned;
             r.textShiftMs = f.aligned ? f.alignOffsetMs : 0;
             r.textScale = f.aligned ? f.alignScale : 1.0; r.textPieced = f.aligned && f.pieced;
@@ -431,6 +432,62 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             r.lightBytes = bytes.get();
             live.settle(bytes.get());
         }
+    }
+
+    // ---------------------------------------------------------------- modo verdade: metadados das candidatas (sem endereços nem texto)
+    private final java.util.Map<Integer, List<SubTestReplay.Meta>> candMeta = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Integer, List<SubTestReplay.Meta>> refMeta = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Integer, SubTestReplay.Choice> choiceOf = new java.util.concurrent.ConcurrentHashMap<>();
+    /** as referências que o produto TINHA (até 3, as do addon marcadas com o hash), por ordem do addon; o modo verdade carrega todas */
+    private final java.util.Map<Integer, List<String>> refUrlsAll = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String markOf(SubtitleSync.SearchResult sr, boolean hash) { return hash ? "h" : sr.sawMatchField ? "i" : ""; }
+
+    /**
+     * v4: guarda (em memória, sem endereços) o que o produto tinha à saída da escolha: para cada PT do ranking e cada referência, de onde veio (nome do addon), língua, variante,
+     * marca (h = hash; i = o addon trouxe o campo m sem ser hash, visto ao nível da resposta; vazio = nada), fps declarado e a posição; e a ordem do ranking e a que ficou ativa.
+     */
+    private void captureMeta(int idx, SubtitleSync.SearchResult sr, Pick pk, SubTestAddons.Stats stats) {
+        try {
+            ArrayList<SubTestReplay.Meta> ms = new ArrayList<>();
+            SubTestReplay.Choice ch = new SubTestReplay.Choice();
+            for (int i = 0; i < pk.ranked.size(); i++) {
+                SubtitleSync.Cand c = pk.ranked.get(i);
+                SubTestReplay.Meta m = new SubTestReplay.Meta("p" + i);
+                SubtitleSync.Found fo = null;
+                for (SubtitleSync.Found q : sr.pt) if (q.url.equals(c.url)) { fo = q; break; }
+                m.origin = fo == null ? "" : stats.keyOfOrigin(fo.origin);
+                m.lang = c.lang == null ? "" : c.lang;
+                m.variant = varName(c.ptVariant);
+                m.mark = markOf(sr, c.hashMatch);
+                m.fpsMilli = c.fpsMilli;
+                m.pos = i;
+                m.kind = fo != null && fo.ai ? "ia" : "srt";
+                ms.add(m);
+                ch.order.add(m.id);
+            }
+            ch.first = ch.order.isEmpty() ? "" : ch.order.get(0);
+            ch.embPt = pk.embPt;
+            candMeta.put(idx, ms);
+            choiceOf.put(idx, ch);
+            ArrayList<SubTestReplay.Meta> rm = new ArrayList<>();
+            ArrayList<String> ru = new ArrayList<>();
+            if (!sr.refsAssumed || !sr.refs.isEmpty()) for (SubtitleSync.Found rf : sr.refs) {
+                if (ru.size() >= SubTestReplay.MAX_REFS_FULL) break;
+                SubTestReplay.Meta m = new SubTestReplay.Meta("");
+                m.origin = stats.keyOfOrigin(rf.origin);
+                m.lang = rf.lang == null ? "" : rf.lang;
+                m.mark = markOf(sr, rf.hashMatch);
+                m.fpsMilli = rf.fpsMilli;
+                m.urlIdx = ru.size();
+                m.product = !sr.refsAssumed && ru.size() < 3;   // as que o produto carregou para o consenso
+                m.kind = "srt";
+                rm.add(m);
+                ru.add(rf.url);
+            }
+            refMeta.put(idx, rm);
+            refUrlsAll.put(idx, ru);
+        } catch (Throwable ignored) {}
     }
 
     // ---------------------------------------------------------------- escolha da legenda (o caminho do player)
@@ -762,26 +819,35 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             final Window[] tw = got.toArray(new Window[0]);
             List<CandidateScan.Cand> others = othersCache.get(r.idx);
             if (others == null) others = loadOthers(r.idx, bytes);
-            List<Cue[]> refs = refsCache.get(r.idx);
-            if (refs == null) refs = loadRefs(r.idx, bytes);
+            // v4: TODAS as referências que o produto tinha (não só as 3 do consenso) e TODAS as faixas embutidas de texto do ficheiro, todas classificadas pelo oráculo
+            ArrayList<SubTestReplay.Meta> refMetas = new ArrayList<>();
+            List<Cue[]> refs = loadRefsAll(r.idx, bytes, refMetas);
+            ctl.step = "verdade: faixas embutidas";
+            List<SubTestReplay.Emb> embs = loadEmbedded(src.url, bytes);
+            ctl.step = "verdade: a calcular";
             java.util.LinkedHashMap<String, SubTestTruth.Verdict> vs = new java.util.LinkedHashMap<>();
             vs.put("p0", SubTestTruth.analyze(tw, chosen, durMs, P));
             for (CandidateScan.Cand c : others) vs.put("p" + c.id, SubTestTruth.analyze(tw, c.cues, durMs, P));
             for (int i = 0; i < refs.size(); i++) vs.put("r" + i, SubTestTruth.analyze(tw, refs.get(i), durMs, P));
+            for (SubTestReplay.Emb e : embs) vs.put(e.meta.id, SubTestTruth.analyze(tw, e.cues, durMs, P));
             String best = SubTestTruth.classifyTitle(vs);
             r.truth = SubTestTruth.json(vs, best, plan.length, P.winMs, tw.length, r.truthPartial, durMs);
             r.truthClass = best == null ? SubTestTruth.INCONCLUSIVO : vs.get(best).cls;
             r.truthWinsInfo = vs.get("p0").info;
             r.truthClassP0 = vs.get("p0").cls;
             r.productRight = SubTestTruth.productRight(vs.get("p0"), r.audio, r.scale, r.offsetMs, durMs, 500);
-            String full = SubTestReplay.buildFull(durMs, 60_000L, productWins.get(r.idx), tw, chosen, others, refs, r.textShiftMs, r.textScale, r.textPieced);
+            ArrayList<SubTestReplay.Meta> metas = new ArrayList<>();
+            List<SubTestReplay.Meta> pm = candMeta.get(r.idx);
+            if (pm != null) metas.addAll(pm);
+            metas.addAll(refMetas);
+            String full = SubTestReplay.buildFull(durMs, 60_000L, productWins.get(r.idx), tw, chosen, others, refs, r.textShiftMs, r.textScale, r.textPieced, metas, embs, choiceOf.get(r.idx));
             if (!full.isEmpty()) r.replay = full;
             else r.truthNote = "replay maior do que o limite: só o do produto";
         } finally {
             r.truthMs = System.currentTimeMillis() - tStart;
             r.truthBytes = bytes.get();
             live.settle(bytes.get());
-            productWins.remove(r.idx); othersCache.remove(r.idx); refsCache.remove(r.idx);
+            productWins.remove(r.idx); othersCache.remove(r.idx); refsCache.remove(r.idx); candMeta.remove(r.idx); refMeta.remove(r.idx); choiceOf.remove(r.idx); refUrlsAll.remove(r.idx);
         }
     }
 
@@ -849,6 +915,54 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
                 if (cues.length >= 20) out.add(cues);
             } catch (Exception ignored) {}
         }
+        return out;
+    }
+
+    /** modo verdade: TODAS as referências que o produto tinha (até MAX_REFS_FULL), com os metadados das que carregaram (ids r0, r1... pela ordem de carga) */
+    private List<Cue[]> loadRefsAll(int idx, java.util.concurrent.atomic.AtomicLong bytes, List<SubTestReplay.Meta> metaOut) {
+        ArrayList<Cue[]> out = new ArrayList<>();
+        List<String> l = refUrlsAll.get(idx);
+        List<SubTestReplay.Meta> rm = refMeta.get(idx);
+        if (l == null) return out;
+        for (int u = 0; u < l.size(); u++) {
+            try {
+                byte[] b = HttpFetch.get(l.get(u), 8000, 12000, 20000);
+                if (b == null || b.length < 200 || b.length > 2_000_000) continue;
+                bytes.addAndGet(b.length);
+                String tx = SubtitleText.decode(b);
+                if (tx == null || tx.length() > 700_000) continue;
+                Cue[] cues = Cue.parseSrt(tx);
+                if (cues.length < 20) continue;
+                SubTestReplay.Meta m = new SubTestReplay.Meta("r" + out.size());
+                SubTestReplay.Meta src = rm != null && u < rm.size() ? rm.get(u) : null;
+                if (src != null) { m.origin = src.origin; m.lang = src.lang; m.mark = src.mark; m.fpsMilli = src.fpsMilli; m.urlIdx = src.urlIdx; m.product = src.product; m.kind = src.kind; }
+                metaOut.add(m);
+                out.add(cues);
+            } catch (Exception ignored) {}
+        }
+        return out;
+    }
+
+    /** modo verdade: as faixas de texto embutidas (todas, também PT e forçadas) como falas só com início (a duração é estimada pelo intervalo até à seguinte); ids e0, e1... */
+    private List<SubTestReplay.Emb> loadEmbedded(String url, java.util.concurrent.atomic.AtomicLong bytes) {
+        ArrayList<SubTestReplay.Emb> out = new ArrayList<>();
+        try {
+            EmbeddedSubs.Src es = EmbeddedSubs.source(url);
+            if (es == null) return out;
+            try {
+                EmbeddedSubs.Out eo = EmbeddedSubs.foreignStarts(es, () -> false, android.os.SystemClock.uptimeMillis() + 20_000L, m -> {}, true);
+                bytes.addAndGet(400_000);
+                for (EmbeddedSubs.Trk k : eo.tracks) {
+                    if (out.size() >= SubTestReplay.MAX_EMB_FULL) break;
+                    Cue[] cues = SubTestReplay.cuesFromStarts(k.starts);
+                    if (cues.length < 20) continue;
+                    SubTestReplay.Meta m = new SubTestReplay.Meta("e" + out.size());
+                    m.origin = "embutida"; m.lang = k.lang == null ? "" : k.lang; m.variant = k.pt ? (m.lang.toLowerCase(java.util.Locale.ROOT).startsWith("pob") ? "BR" : "PT") : "";
+                    m.kind = "inicios"; m.forced = k.forced;
+                    out.add(new SubTestReplay.Emb(m, cues));
+                }
+            } finally { es.close(); }
+        } catch (Throwable ignored) {}
         return out;
     }
 
