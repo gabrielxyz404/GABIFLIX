@@ -522,3 +522,20 @@ else:
         tst = sum(1 for f in var_films if f["id"] in sd_ids and ok(_v(f, nome)) and _z.crc32(f["id"].encode()) % 10 < 3)
         print("     %-12s %s | %d  (dev %d, antigo-TEST %d)" % (nome, row, sum(row), dev, tst))
     print("   ja-certas pioradas por variante (certaN0=1 e deixa de estar certa): ver KPIs 'estr' acima; instabilidade entre sementes: bloco DETERMINISMO (inclui todas as variantes desta corrida)")
+
+    # ---- (m) DIAGNOSTICO dos erros novos: filmes em que alguma variante aplica errado e a base nao (janelas extra, regioes, evidencia por regiao da lider)
+    print()
+    print("== (m) DIAGNOSTICO dos APPLY errados novos (variante vs base): estado, janelas, regioes e a evidencia Z por regiao (diag: best_e = Z da hipotese final em cada regiao; centros_min = minuto do filme de cada regiao)")
+    for f in var_films:
+        b = f["motor_v5"]
+        novos = [n_ for n_ in nomes if n_ != "base" and _v(f, n_) is not None and "aplicou_errado" in dano(_v(f, n_)) and "aplicou_errado" not in dano(b)]
+        if not novos:
+            continue
+        print("   %s | duracao_min=? | serr0 p10/p50/p90=%s | pt_boas=%s" % (f["id"], sg(b.get("serr0")), f.get("pt_boas")))
+        for n_ in ["base"] + [x for x in nomes if x != "base"]:
+            m = _v(f, n_)
+            if m is None:
+                continue
+            print("      %-14s %s/%-9s janelas=%s extra=%s regioes=%s certaN1=%s serr1=%s melhor=%s | segunda=%s" % (n_, m.get("kind"), m.get("v5_estado"), m.get("janelas"), m.get("v5_extra"), m.get("v5_regioes"), m.get("certaN1"), sg(m.get("serr1")), (m.get("v5_melhor") or "")[:90], (m.get("v5_segunda") or "")[:90]))
+            print("                     why=%s" % (m.get("why") or "")[:300])
+            print("                     diag=%s" % (m.get("diag") or "-")[:500])

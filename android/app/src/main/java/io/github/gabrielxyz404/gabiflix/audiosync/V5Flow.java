@@ -184,6 +184,8 @@ public final class V5Flow {
             plan = AudioSyncSession.planConfirm(m, bk, bd, durMs, 2, lenMs, have);
             if (plan.length == 0) break;
         }
+        Arbiter.Cand capLead = null;   // capConfirm: a lider ao chegar ao orcamento de janelas da base v5.1
+        if (AB.capConfirm && heard.size() >= AB.capWins) capLead = v.best;
         Arbiter.Cand lead0 = null;   // a hipótese que liderava ao entrar na fase das janelas extra (para adaptConfirm)
         if (v.state == Arbiter.NEED_MORE && AB.extraLenMs > 0 && AB.extraWins > 0 && heard.size() < AB.maxRegions + AB.extraWins) {
             lead0 = v.best;
@@ -247,11 +249,19 @@ public final class V5Flow {
                 }
                 v = Arbiter.decide(all, curK, curD, durMs, AB, whole);
                 b0 = v.best;   // as janelas extra seguintes planeiam-se pela melhor hipótese ATUAL
+                if (AB.capConfirm && capLead == null && heard.size() >= AB.capWins) capLead = v.best;
                 o.arbiterNs += System.nanoTime() - ta;
                 o.rounds++;
             }
             o.extraWins = extra;
             o.extraBytes = extraBytes;
+        }
+        if (AB.capConfirm && capLead != null && v.state == Arbiter.APPLY && v.best != null && !v.best.cur) {
+            double dv = v.best.g != capLead.g ? 1e18 : hypDev(capLead, v.best, durMs);
+            if (dv > (AB.postTolMs >= 0 ? AB.postTolMs : AB.noCorrTolMs)) {
+                v.state = Arbiter.REJECT;
+                v.note = String.format(Locale.ROOT, "capConfirm: as janelas alem de %d viraram a decisao (final k=%.5f d=%+.0f; lider k=%.5f d=%+.0f; desvio %.0f ms): recusa; ", AB.capWins, v.best.k, v.best.deltaMs, capLead.k, capLead.deltaMs, Math.min(dv, 99999)) + v.note;
+            }
         }
         if (AB.refineMore && v.state == Arbiter.APPLY && v.best != null && !v.best.cur && v.best.coverage < AB.refineMoreCov) {
             Arbiter.Verdict v0 = v;

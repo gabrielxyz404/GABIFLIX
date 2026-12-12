@@ -601,6 +601,7 @@ public final class Bancada {
             j.s("kind", kind).s("v5_estado", v5Estado).n("v5_margem", v5Margem).s("v5_melhor", v5Melhor).s("why", v5Why).s("nota", note.length() > 500 ? note.substring(0, 500) : note);
             j.i("certaN0", rightPerc(s0, active == null || active.or == null ? "" : active.or.cls)).i("certaN1", rightPerc(s1, chosen == null || chosen.or == null ? "" : chosen.or.cls));
             j.raw("serr1", arr(s1)).s("classe", cls).z("alterada", changed).z("catastrofe", catastrophic).z("alt", alt);
+            j.s("diag", v5Diag.length() > 700 ? v5Diag.substring(0, 700) : v5Diag).s("v5_segunda", v5Segunda);
             j.s("membros", v5Membros.length() > 600 ? v5Membros.substring(0, 600) : v5Membros).i("janelas", windows).i("v5_extra", v5Extra).i("v5_regioes", v5Regioes).i("escolhida_idx", chosen == null ? -1 : chosen.idx).s("escolhida_classe", chosen == null || chosen.or == null ? "?" : chosen.or.cls);
             j.n("escala", scale).n("deslocamento_ms", offMs).n("fino_ms", fine).i("on_n", onN).n("on_corr", onCorr);
             j.i("audio_s", audioMs / 1000).i("bytes_est", bytes).i("cpu_ms", v5CpuMs);
@@ -751,11 +752,13 @@ public final class Bancada {
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
-        // validacao cruzada (12.a corrida, todos os filmes): cada regra SOZINHA contra a base v5.1, mais sfr de referencia
+        // 13.a corrida (k=4, todos os filmes): sfr, sfr sem orc12, sfr+detretry, sfr com o orc12 limitado (janelas alem da base so confirmam a lider)
+        String[] SEM = {"contra1", "tol150", "voto", "adaptfb", "refmore"};
         m.put("base", new String[0]);
-        for (String t : new String[]{"orc12", "contra1", "tol150", "voto", "adaptfb", "refmore", "mscore", "detretry", "detorder"})
-            m.put(t, new String[]{t});
         m.put("sfr", cat(SAFE, new String[]{"adaptfb", "refmore"}));
+        m.put("sfr-orc12", SEM);
+        m.put("sfr+detretry", cat(SAFE, new String[]{"adaptfb", "refmore", "detretry"}));
+        m.put("sfr-lim", cat(new String[]{"orc12", "capconf"}, SEM));
         return m;
     }
 
@@ -805,6 +808,7 @@ public final class Bancada {
             case "determ": ab.determ = true; break;                          // ordem canonica + 1 repeticao + LORO; falha = saltar a posicao
             case "determnext": ab.determ = true; ab.detNext = true; break;   // idem, mas falha = proxima posicao da lista
             case "determnl": ab.determ = true; ab.detNoLoro = true; break;   // determ sem a trava LORO (so ordem canonica + repeticao)
+            case "capconf": ab.capConfirm = true; break;                   // janelas alem do orcamento da base so confirmam a lider
             case "detorder": ab.detOrder = true; break;                      // so a ordem canonica
             case "detretry": ab.detRetry = true; break;                      // so a repeticao por janela falhada
             case "detstab": ab.detStab = true; break;                        // estabilidade por subamostras (sem 1/3 de cada vez)
