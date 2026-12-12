@@ -1,0 +1,93 @@
+#!/bin/bash
+# Prova de compatibilidade num emulador de TV: instala o APK, abre a página inicial, navega com o comando (DPAD), abre uma ficha, volta e confere que a app
+# não fechou com erro. Corre dentro do emulador (android-emulator-runner). Sem rede própria nem chaves: só abre o site público do app.
+#   $1 = pasta de saída   $2 = etiqueta do cenário   (opcional WM_SIZE=1280x720 WM_DENSITY=213 para forçar 720p)
+# Sai com 1 se alguma verificação falhar; o que mediu fica em $OUT/resultado.txt e as capturas em $OUT/*.png
+OUT=${1:-out}; ROT=${2:-cenario}; mkdir -p "$OUT"
+PKG=io.github.gabrielxyz404.gabiflix
+APK=${APK:-apks/app.apk}
+FALHAS=0
+res() { echo "$*" | tee -a "$OUT/resultado.txt"; }
+ok() { res "OK    $*"; }
+mau() { res "FALHA $*"; FALHAS=$((FALHAS+1)); }
+
+adb wait-for-device
+for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+sleep 8
+adb shell input keyevent HOME; sleep 2
+API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+res "cenario=$ROT api=$API abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') modelo=$(adb shell getprop ro.product.model | tr -d '\r')"
+if [ -n "$WM_SIZE" ]; then adb shell wm size "$WM_SIZE"; [ -n "$WM_DENSITY" ] && adb shell wm density "$WM_DENSITY"; sleep 2; fi
+res "ecra=$(adb shell wm size | tr '\n\r' '  ') $(adb shell wm density | tr '\n\r' '  ')"
+res "ram=$(adb shell grep MemTotal /proc/meminfo | tr -s ' \r' ' ') heapsize=$(adb shell getprop dalvik.vm.heapsize | tr -d '\r') lowram=$(adb shell getprop ro.config.low_ram | tr -d '\r')"
+
+shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$ROT-$1.png" 2>/dev/null; }
+foco() { adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | tr -d '\r' | head -2 | tr '\n' ' '; }
+# espera até $2 s que a janela com foco seja a atividade $1
+espera() { for i in $(seq 1 "${2:-30}"); do foco | grep -q "$1" && return 0; sleep 1; done; return 1; }
+viva() { adb shell pidof $PKG >/dev/null 2>&1 && [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; }
+key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.7; done; }
+
+adb logcat -c
+if adb install -r -t "$APK" 2>&1 | tee "$OUT/install.txt" | grep -q Success; then ok "instalou"; else mau "instalação: $(tail -2 "$OUT/install.txt" | tr '\n' ' ')"; exit 1; fi
+
+# 1. página inicial (o ícone da TV)
+adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
+if espera "TvHomeActivity" 45; then ok "abre a página inicial da TV"; else mau "a página inicial não ficou em primeiro plano em 45 s ($(foco))"; fi
+shot inicio 12
+adb shell am start -W -S -n $PKG/.tv.TvHomeActivity 2>/dev/null | grep -E "ThisTime|TotalTime|WaitTime" | tr -d '\r' | tr '\n' ' ' | sed 's/^/arranque frio (emulador, só para comparar cenários): /' | tee -a "$OUT/resultado.txt"; echo | tee -a "$OUT/resultado.txt" >/dev/null
+espera "TvHomeActivity" 30
+
+# 2. navegação só com o comando
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_DOWN DPAD_DOWN DPAD_LEFT DPAD_UP DPAD_RIGHT DPAD_DOWN
+shot navega 1
+if viva && foco | grep -q "$PKG"; then ok "navega com DPAD sem fechar ($(foco))"; else mau "a app fechou ou perdeu o foco ao navegar ($(foco))"; fi
+
+# 3. abre uma ficha (filme de teste) e volta. O JSON vai num ficheiro de comandos: o adb shell comia as aspas dele.
+cat > "$OUT/go.sh" <<'GO'
+am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfPerf true --es gfTestMeta '{"id":"tt0133093","type":"movie","name":"The Matrix"}'
+GO
+adb push "$OUT/go.sh" /data/local/tmp/go.sh 2>&1 | tail -1
+adb shell am force-stop $PKG; sleep 2
+adb shell input keyevent DPAD_RIGHT   # um emulador recém-arrancado está em modo de toque: sem uma tecla nenhuma vista aceita foco
+adb shell sh /data/local/tmp/go.sh 2>&1 | tr -d '\r' | tee -a "$OUT/resultado.txt"
+if espera "TvDetailActivity" 30; then ok "abre a ficha de um título"; else mau "a ficha não abriu em 30 s ($(foco))"; fi
+shot ficha 8
+key DPAD_DOWN DPAD_RIGHT DPAD_LEFT DPAD_UP
+if viva && foco | grep -q "TvDetailActivity"; then ok "navega na ficha com DPAD"; else mau "a ficha fechou ao navegar ($(foco))"; fi
+key BACK
+sleep 3
+if viva; then ok "BACK na ficha não fecha a app com erro ($(foco))"; else mau "a app morreu ao voltar da ficha"; fi
+shot volta 1
+
+# 3b. o leitor (VLC) com um vídeo de teste servido pelo runner (10.0.2.2): abre, toca, pausa e sai sem fechar a app
+if [ -n "$VIDEO" ]; then
+  adb shell am force-stop $PKG; sleep 2
+  adb shell input keyevent DPAD_RIGHT
+  adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "$VIDEO" 2>&1 | tr -d '\r' | tail -1 | tee -a "$OUT/resultado.txt"
+  if espera "PlayerActivity" 40; then ok "abre o leitor"; else mau "o leitor não abriu em 40 s ($(foco))"; fi
+  sleep 15; shot leitor 1
+  if viva && foco | grep -q "PlayerActivity"; then ok "o leitor continua aberto 15 s depois"; else mau "o leitor fechou ou a app morreu em 15 s ($(foco))"; fi
+  key DPAD_CENTER DPAD_RIGHT DPAD_CENTER
+  sleep 2
+  if viva && foco | grep -q "PlayerActivity"; then ok "pausa/avança com o comando sem fechar"; else mau "o leitor fechou ao usar o comando ($(foco))"; fi
+  key BACK; sleep 3
+  if viva; then ok "BACK no leitor sai sem matar a app"; else mau "a app morreu ao sair do leitor"; fi
+fi
+
+# 4. memória e erros do sistema
+adb shell dumpsys meminfo $PKG 2>/dev/null | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap|Graphics" | head -6 | tr -s ' ' | sed 's/^/mem: /' | tee -a "$OUT/resultado.txt"
+adb logcat -d > "$OUT/$ROT-logcat.txt" 2>/dev/null
+# só conta o processo da app (o emulador tem erros próprios noutros processos, p. ex. com.android.tv)
+if awk -v p="Process: $PKG" '/FATAL EXCEPTION/{getline n; if (index(n,p)) f=1} END{exit !f}' "$OUT/$ROT-logcat.txt" || grep -q "ANR in $PKG" "$OUT/$ROT-logcat.txt"; then
+  mau "erro fatal ou ANR da app no registo:"; grep -E -A14 "FATAL EXCEPTION|ANR in $PKG" "$OUT/$ROT-logcat.txt" | grep -E -B1 -A14 "Process: $PKG|ANR in" | head -40 | tee -a "$OUT/resultado.txt"
+else ok "sem erro fatal nem ANR da app no registo"; fi
+if grep -E "NoSuchMethodError|NoClassDefFoundError|AbstractMethodError|IncompatibleClassChangeError|SSLHandshakeException|CertPathValidatorException" "$OUT/$ROT-logcat.txt" | grep -q "gabiflix"; then
+  mau "erros de versão/TLS no registo (NoSuchMethod, NoClassDef, SSL...):"; grep -E "NoSuchMethodError|NoClassDefFoundError|SSLHandshakeException|CertPathValidatorException" "$OUT/$ROT-logcat.txt" | head -8 | tee -a "$OUT/resultado.txt"
+else ok "sem NoSuchMethod/NoClassDef/TLS no registo"; fi
+for f in "$OUT/$ROT-inicio.png"; do
+  S=$(stat -c %s "$f" 2>/dev/null || echo 0)
+  if [ "$S" -gt 15000 ]; then ok "captura da página inicial não está vazia ($S bytes)"; else mau "captura da página inicial vazia ($S bytes)"; fi
+done
+res "total de falhas: $FALHAS"
+[ "$FALHAS" = 0 ]

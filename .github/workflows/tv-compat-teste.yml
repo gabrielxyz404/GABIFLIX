@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        minsdk: [24, 21]
+        minsdk: [21, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -33,8 +33,99 @@ jobs:
         run: |
           set +e
           gradle -p android lintRelease --no-daemon -q > lint.log 2>&1
-          st=$?
-          tail -5 lint.log
-          grep -E "^.*\.java:[0-9]+: Error" android/app/build/reports/lint-newapi.txt | sed -E 's#.*/gabiflix/##' | sort -u | head -300
-          echo "minSdk ${{ matrix.minsdk }}: $(grep -cE '\.java:[0-9]+: Error' android/app/build/reports/lint-newapi.txt) erros NewApi"
-          exit $st
+          tail -3 lint.log
+          python3 tools/tv-compat-teste/lint_filtrar.py android/app/build/reports/lint-newapi.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testes JVM
+        run: gradle -p android testReleaseUnitTest --no-daemon -q 2>&1 | tail -30
+      - name: APK de teste (x86 / x86_64, o minSdk do app)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
+        run: |
+          mkdir -p apks
+          gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -30
+          cp android/app/build/outputs/apk/release/app-release.apk apks/app.apk
+      - name: Manifesto final (versões, funcionalidades e permissões)
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          for a in app; do
+            echo "### $a" | tee -a "$GITHUB_STEP_SUMMARY"
+            "$AAPT" dump badging apks/$a.apk > badging-$a.txt
+            grep -E "^(package|sdkVersion|minSdkVersion|targetSdkVersion|compileSdkVersion|uses-feature|uses-implied-feature|feature-group|uses-gl|supports-screens|native-code|leanback-launchable-activity|launchable-activity|application-banner|banner)|uses-permission|uses-feature" badging-$a.txt | sed 's/^/    /' | tee -a "$GITHUB_STEP_SUMMARY"
+            "$AAPT" dump xmltree --file AndroidManifest.xml apks/$a.apk | grep -E "minSdkVersion|targetSdkVersion|compileSdkVersion" | head -4 | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+  tv:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # do Android mais antigo ao mais novo, 720p e 1080p, com pouca RAM (Fire OS 5 = API 22, Fire OS 6 = API 25, Fire OS 7 = API 28).
+          # API 21 não se emula (a imagem Android TV 21 do SDK não traz o kernel ranchu e o emulador não arranca): fica coberta pelo Lint a minSdk 21 e pelo API 22
+          - { nome: api24-720p-1gb,   api: 24, apk: app,       perfil: tv_720p,  ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: false }
+          - { nome: api28-1080p-1.5gb, api: 28, apk: app,      perfil: tv_1080p, ram: 1536M, heap: 256M, wm: "",         dens: "",    exp: false }
+          - { nome: api28-720p-1gb,   api: 28, apk: app,       perfil: tv_1080p, ram: 1024M, heap: 128M, wm: "1280x720", dens: "213", exp: false }
+          - { nome: api34-1080p-2gb,  api: 34, apk: app,       perfil: tv_1080p, ram: 2048M, heap: 256M, wm: "",         dens: "",    exp: false }
+          - { nome: api22-720p-1gb,   api: 22, apk: app,       perfil: tv_720p,  ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: false }
+          - { nome: api23-1080p-1gb,  api: 23, apk: app,       perfil: tv_1080p, ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: false }
+    continue-on-error: ${{ matrix.exp }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Vídeo de teste (H.264 + AC3, como os do Real-Debrid) servido ao emulador
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1)
+          mkdir -p /tmp/video && cd /tmp/video
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 90 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a ac3 -ac 6 teste.mkv
+          nohup python3 -m http.server 8000 --bind 0.0.0.0 >/dev/null 2>&1 &
+          sleep 3; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV ${{ matrix.nome }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: ${{ matrix.perfil }}
+          ram-size: ${{ matrix.ram }}
+          heap-size: ${{ matrix.heap }}
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: VIDEO=http://10.0.2.2:8000/teste.mkv APK=apks/${{ matrix.apk }}.apk WM_SIZE=${{ matrix.wm }} WM_DENSITY=${{ matrix.dens }} bash tools/tv-compat-teste/rodar.sh out ${{ matrix.nome }}
+      - name: Resultado
+        if: always()
+        run: |
+          { echo "### ${{ matrix.nome }}"; cat out/resultado.txt 2>/dev/null || echo "sem resultado (o emulador não arrancou?)"; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-${{ matrix.nome }}
+          path: out
