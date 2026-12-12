@@ -25,7 +25,7 @@ final class Abertura {
     private static final int CUBO_W = 374, CUBO_H = 430, NOME_W = 386, NOME_H = 75, FOLGA = 44;
     private static final int[][] POS = {{0, 0}, {0, 107}, {186, 107}};   // cima, esquerda (F), direita (P)
     private static final int[] RES = {R.drawable.ab_cima, R.drawable.ab_esq, R.drawable.ab_dir};
-    private static final float TAMANHO = 0.78f;   // altura do cubo / altura do ecrã (a 1080p: 335 px)
+    private static final float TAMANHO = 0.38f;   // altura do cubo / altura do ecrã (a 1080p: 410 px; com o nome ocupa metade do ecrã, como na versão web)
 
     private static boolean jaMostrou;   // só o primeiro Início de cada processo (arranque a frio)
 
