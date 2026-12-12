@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicReference;
 final class TradutorFlow {
     static final String EXTRA = "gfTraducao";
     static final long MAX_AGE_MS = 90L * 86_400_000L;
-    static final int MAX_CACHE_FILES = 60, MIN_CUES = 40;
+    static final int MAX_CACHE_FILES = 60, MIN_CUES = TradutorRegras.MIN_CUES;
 
     interface Host {
         Context ctx();
@@ -66,7 +66,7 @@ final class TradutorFlow {
     static final class Result {
         String srt, engineId = "", modelVersion = "";
         SubTranslate.Source source;
-        boolean hashMatch, cached;
+        boolean hashMatch, cached, forced;
         long extractMs, modelMs, loadMs, translateMs, totalMs, peakKb;
         int translated, total, skipped;
         String enName = "";
@@ -81,6 +81,8 @@ final class TradutorFlow {
     TradutorFlow(Host host, List<SubtitleSync.Found> english) { this.h = host; this.en = english == null ? new ArrayList<>() : new ArrayList<>(english); }
 
     // ---------- quando se pode traduzir ----------
+    static File modelDir(Context c) { return new File(c.getFilesDir(), "traducao/enpt"); }
+
     /** só no telemóvel de 64 bits com a biblioteca no APK e RAM que chegue; a TV nunca (nem tenta carregar a biblioteca) */
     static String unavailable(Context c, boolean tv, boolean settingOn) {
         if (tv) return "TV";
@@ -94,9 +96,6 @@ final class TradutorFlow {
         if (mi.totalMem < 3L << 30) return "pouca RAM (" + (mi.totalMem >> 20) + " MB)";
         return null;
     }
-
-    /** a definição vem do site pelo extra; ausente = ligada (omissão do telemóvel) */
-    static boolean settingOn(String extra) { return extra == null || !(extra.equals("0") || extra.equalsIgnoreCase("false")); }
 
     // ---------- arranque ----------
     /** depois da procura nos addons: espera (sem bloquear nada) que se perceba se há PT e, se não houver, traduz */
@@ -139,8 +138,9 @@ final class TradutorFlow {
             if (h.ptAvailable() || h.embeddedPtFull()) { h.log("tradução no aparelho: não é preciso (há legenda PT)"); return; }
         }
         final Result r = new Result();
+        r.forced = forced;
         File cdir = new File(h.ctx().getCacheDir(), "traducao");
-        String ver = TradutorModelo.version(TradutorModelo.dir(h.ctx()));
+        String ver = TradutorModelo.version(modelDir(h.ctx()));
         String engineId = "bergamot-enpt-" + (ver == null ? "?" : ver);
         String title = h.titleId() == null ? "" : h.titleId(), file = h.fileId() == null ? "" : h.fileId();
 
@@ -180,7 +180,7 @@ final class TradutorFlow {
         if (enText == null) for (SubtitleSync.Found f : en) {
             if (!f.hashMatch) continue;
             String t = h.fetchText(f.url);
-            if (t != null && isEnglishSrt(t)) { enText = t; enId = "h:" + f.url; r.source = SubTranslate.Source.HASH; r.hashMatch = true; r.enName = f.origin; break; }
+            if (t != null && TradutorRegras.isEnglishSrt(t)) { enText = t; enId = "h:" + f.url; r.source = SubTranslate.Source.HASH; r.hashMatch = true; r.enName = f.origin; break; }
         }
         if (enText == null && !forced) {
             ArrayList<String[]> texts = new ArrayList<>();   // {url, texto}
@@ -188,21 +188,21 @@ final class TradutorFlow {
             for (SubtitleSync.Found f : en) {
                 if (f.hashMatch || texts.size() >= 3) continue;
                 String t = h.fetchText(f.url);
-                if (t == null || !isEnglishSrt(t)) continue;
+                if (t == null || !TradutorRegras.isEnglishSrt(t)) continue;
                 long[] st = SubtitleAlign.alignStarts(t);
                 if (st == null || st.length < MIN_CUES) continue;
                 texts.add(new String[]{f.url, t, f.origin}); starts.add(st);
             }
             outer:
             for (int i = 0; i < texts.size(); i++) for (int j = i + 1; j < texts.size(); j++) {
-                if (agree(starts.get(i), starts.get(j))) { enText = texts.get(i)[1]; enId = "c:" + texts.get(i)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(i)[2]; break outer; }
+                if (TradutorRegras.agree(starts.get(i), starts.get(j))) { enText = texts.get(i)[1]; enId = "c:" + texts.get(i)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(i)[2]; break outer; }
             }
         }
         r.extractMs = SystemClock.elapsedRealtime() - x0;
         if (enText == null || gone()) { if (!gone()) h.log("tradução no aparelho: nenhuma legenda inglesa utilizável (embutida, hash ou consenso)"); return; }
 
         // 3) o modelo (36 MB, só da primeira vez)
-        File md = TradutorModelo.dir(h.ctx());
+        File md = modelDir(h.ctx());
         long m0 = SystemClock.elapsedRealtime();
         if (ver == null) {
             h.notice("A descarregar o modelo de tradução (" + (TradutorModelo.APPROX_BYTES / 1_000_000L) + " MB), só desta vez", 6000);
@@ -237,7 +237,7 @@ final class TradutorFlow {
             }
             fill(r, res);
             String srt = new String(Files.readAllBytes(out.toPath()), StandardCharsets.UTF_8);
-            String bad = validate(enText, srt);
+            String bad = TradutorRegras.validate(enText, srt);
             if (bad != null) { h.log("tradução no aparelho: descartada (" + bad + ")"); h.report(reportBody(r, bad, t0), "descartada"); return; }
             r.srt = srt;
             SubTranslate.cachePut(cdir, SubTranslate.cacheKey(title, file, enId, engineId), srt, true);
@@ -294,40 +294,6 @@ final class TradutorFlow {
             if (cc != null) { try { h.ctx().unbindService(cc); } catch (Throwable ignored) {} }
         }
         return res.get();
-    }
-
-    // ---------- funções puras (provadas na JVM) ----------
-    /** é uma legenda com falas e NÃO é portuguesa (a inglesa que se traduz) */
-    static boolean isEnglishSrt(String t) {
-        if (t == null) return false;
-        try { return SubTranslate.parse(t).size() >= MIN_CUES && !SubtitleText.looksPortuguese(t); } catch (Throwable x) { return false; }
-    }
-
-    /** duas listas de inícios "concordam" se 90% das falas de uma têm outra da segunda a menos de 2 s (a mesma versão do filme; outra versão desvia dezenas de segundos) */
-    static boolean agree(long[] a, long[] b) {
-        if (a == null || b == null || a.length < MIN_CUES || b.length < MIN_CUES) return false;
-        int j = 0, ok = 0;
-        for (long x : a) {
-            while (j + 1 < b.length && b[j + 1] <= x) j++;
-            long d = Math.abs(b[j] - x);
-            if (j + 1 < b.length) d = Math.min(d, Math.abs(b[j + 1] - x));
-            if (d <= 2000) ok++;
-        }
-        return ok >= 0.9 * a.length;
-    }
-
-    /** a saída tem de ser português e cada fala dela tem de ter os tempos de uma fala da inglesa, pela mesma ordem (>= 95% das falas); null = boa */
-    static String validate(String enSrt, String ptSrt) {
-        List<SubTranslate.Entry> a = SubTranslate.parse(enSrt), b = SubTranslate.parse(ptSrt);
-        if (b.size() < MIN_CUES || b.size() < 0.95 * a.size()) return "poucas falas (" + b.size() + " de " + a.size() + ")";
-        int i = 0;
-        for (SubTranslate.Entry e : b) {
-            while (i < a.size() && (a.get(i).startMs != e.startMs || a.get(i).endMs != e.endMs)) i++;
-            if (i >= a.size()) return "os tempos não são os da inglesa";
-            i++;
-        }
-        if (!SubtitleText.looksPortuguese(ptSrt)) return "o resultado não parece português";
-        return null;
     }
 
     static void trim(File dir) {

@@ -16,7 +16,7 @@
         return s;
     }
     FP.settings = {
-        get: function (k) { var s = load(); return s[k] !== undefined ? s[k] : (k === 'interfaceScale' ? 100 : undefined); },
+        get: function (k) { var s = load(); return s[k] !== undefined ? s[k] : (k === 'interfaceScale' ? 100 : k === 'traducaoAparelho' ? true : undefined); },
         set: function (k, v) { var s = load(); s[k] = v; FP.ls.setJSON(KEY, s); FP.emit('settings', k); }
     };
     function walk(rules, f) {

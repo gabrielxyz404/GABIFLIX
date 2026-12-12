@@ -9,3 +9,8 @@ android/keystore/password*
 # Python
 __pycache__/
 *.pyc
+
+# a biblioteca do tradutor entra pelo CI (tools/traducao/nativo), nunca no repositório
+android/app/src/main/jniLibs/
+tools/traducao/nativo/saida/
+tools/traducao/nativo/bt-*/

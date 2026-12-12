@@ -44,10 +44,22 @@
         c.addEventListener('click', openSubtitleTest); g.appendChild(c); return g;
     }
 
+    // "Tradução no aparelho" (telemóvel e Mac; a TV nunca traduz): quando não há legenda em português, traduz a inglesa no próprio aparelho, em segundo plano
+    function translateCard() {
+        var mac = /GabiFlixApp\/mac/.test(navigator.userAgent), g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg');
+        g.style.marginTop = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-traducaoAparelho');
+        ic.appendChild(FP.line('subs')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', 'Tradução no aparelho'));
+        c.appendChild(el('div', 'fp-sa-d', mac ? 'Quando um título não tem legenda em português, traduz a inglesa neste Mac com o tradutor da Apple (português do Brasil), em segundo plano. Só se usa como último recurso.'
+            : 'Quando um título não tem legenda em português, traduz a inglesa neste telemóvel, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.'));
+        function paint() { var on = FP.settings.get('traducaoAparelho') !== false; [].forEach.call(sg.children, function (b) { var is = (b.dataset.v === '1') === on; b.classList.toggle('is-on', is); b.setAttribute('aria-checked', is ? 'true' : 'false'); }); }
+        [['1', 'Ligada'], ['0', 'Desligada']].forEach(function (o) { var b = el('button', 'fp-set-seg-b', o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.addEventListener('click', function () { FP.settings.set('traducaoAparelho', o[0] === '1'); paint(); }); sg.appendChild(b); });
+        paint(); cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
+    }
+
     // ---------- página: pílulas em cima e cartões grandes ----------
     function sections() {
         var s = [{ id: 'conta', title: 'Conta' }, { id: 'interface', title: 'Interface' }];
-        if (hasSubtitleTest()) s.push({ id: 'leitor', title: 'Leitor' });
+        if (hasSubtitleTest() || FP.hasNative()) s.push({ id: 'leitor', title: 'Leitor' });
         return s;
     }
     function zoomCard() {
@@ -64,7 +76,7 @@
             body.replaceChildren();
             if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); body.appendChild(versionLine()); }
             else if (id === 'interface') body.appendChild(zoomCard());
-            else if (id === 'leitor') body.appendChild(subtitleTestCard());
+            else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
         }
         list.forEach(function (s) { var t = el('button', 'fp-sa-tab', s.title); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.id = s.id; t.setAttribute('data-fp', 'tab-' + s.id); t.addEventListener('click', function () { show(s.id); }); tabs.appendChild(t); });
         page.appendChild(tabs); page.appendChild(body); show((/[?&]sec=(\w+)/.exec(location.hash) || [])[1] || 'conta');

@@ -23,6 +23,11 @@ final class NativeBergamot implements SubTranslate.Engine {
         return true;
     }
 
+    /** só nos testes da JVM (Linux ARM): carrega a biblioteca por caminho absoluto */
+    static boolean loadFrom(String absPath) {
+        try { System.load(absPath); loaded = true; return true; } catch (Throwable t) { return false; }
+    }
+
     /** configPath: o config.yml do modelo (TradutorModelo); lança se o modelo não carrega */
     NativeBergamot(String configPath, String modelId) {
         if (!load()) throw new IllegalStateException("biblioteca do tradutor indisponível");

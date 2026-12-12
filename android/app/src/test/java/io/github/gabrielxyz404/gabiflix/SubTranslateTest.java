@@ -128,8 +128,8 @@ public class SubTranslateTest {
             assertEquals(SubTranslate.Reason.NO_PT_MATCHES, SubTranslate.decide(true, true, true, true));      // (b) todas as PT recusadas e EN que bate
             assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(true, true, true, false));              // EN não bate: não traduz
             assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(true, false, true, true));              // há uma PT utilizável: nunca
-        } finally { SubTranslate.enabled = false; }
-        assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(false, false, true, true));                 // desligado: nada
+        } finally { SubTranslate.enabled = true; }
+        assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(false, false, false, true, true));          // desligado: nada
     }
 
     @Test public void cacheDistingueOFicheiro() {
@@ -138,7 +138,7 @@ public class SubTranslateTest {
         assertEquals(a, SubTranslate.cacheKey("tt1", "hashA", "http://x/1", "m"));
     }
 
-    @Test public void desligadoPorOmissao() { assertFalse(SubTranslate.enabled); }
+    @Test public void ligadoPorOmissaoMasDecidePeloInterruptorDado() { assertTrue(SubTranslate.enabled); assertEquals(SubTranslate.Reason.NONE, SubTranslate.decide(false, false, false, true, true)); assertEquals(SubTranslate.Reason.NO_PT, SubTranslate.decide(true, false, false, true, false)); }
 
     @Test public void legendaDeDominioPublicoDoRepositorio() throws Exception {
         File f = new File(System.getProperty("user.dir"), "../../tools/legendas-traducao/fixtures/alice-pd.en.srt");

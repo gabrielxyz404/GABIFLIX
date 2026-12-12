@@ -375,7 +375,11 @@ public final class CrashReporter {
         return b.toString();
     }
 
+    /** só observa (origem, resultado) de cada ANALISE: a tradução no aparelho vê assim que o sincronizador recusou a PT, sem tocar no motor */
+    static volatile java.util.function.BiConsumer<String, String> analiseHook;
+
     static void analise(String origin, String result, String reason, double scale, double offsetMs, double z, String subSource, String url, long durationMs, int attempt, String engineBody) {
+        try { java.util.function.BiConsumer<String, String> hk = analiseHook; if (hk != null) hk.accept(origin, result); } catch (Throwable ignored) {}
         analise(analiseBody(origin, result, reason, scale, offsetMs, z, subSource, url, durationMs, attempt, engineBody));
     }
 
