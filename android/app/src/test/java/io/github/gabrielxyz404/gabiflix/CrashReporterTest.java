@@ -80,4 +80,18 @@ public class CrashReporterTest {
                 "legenda=embutida(texto lido: 900 falas", "fps_dica=25/23.976", "fluxo=https duracao_s=5400", "duracao_s=5400 janelas=3"}) assertTrue(k + " em:\n" + b, b.contains(k));
         assertFalse(b.contains("x.example"));
     }
+
+    @Test public void analiseBodyNamesAMisconfiguredAiAddonOnlyByNameAndOnlyWhenThereIsOne() {
+        AiSubs.resetSession();
+        try {
+            String antes = CrashReporter.analiseBody("botao_sincronizar", "sincronizada", "ok", 1.0, 0, 8, "externa", "https://x.example/film.mkv", 60_000, 1, "");
+            assertFalse(antes, antes.contains("legenda_motivo"));
+            AiSubs.markBroken("Auto-Subs");
+            String b = CrashReporter.analiseBody("botao_sincronizar", "sincronizada", "ok", 1.0, 0, 8, "externa", "https://x.example/film.mkv", 60_000, 1, "");
+            assertTrue(b, b.contains("legenda_motivo=addon mal configurado (chave/conta) addon=Auto-Subs\n"));
+            String limpo = ReportSanitizer.clean(b);
+            assertTrue("o sanitizador não estraga a linha:\n" + limpo, limpo.contains("legenda_motivo=addon mal configurado (chave/conta) addon=Auto-Subs"));
+            assertFalse(b.contains("SEGREDOCHAVE0123456789") || b.contains("x.example"));
+        } finally { AiSubs.resetSession(); }
+    }
 }

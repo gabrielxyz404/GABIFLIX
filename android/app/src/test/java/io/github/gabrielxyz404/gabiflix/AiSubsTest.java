@@ -208,4 +208,155 @@ public class AiSubsTest {
         assertEquals(60, SubtitleText.cueCount(pt));
         assertNull(AiSubs.toPortuguese(en(80, "")));
     }
+
+    // ---------- erro de conta/chave do addon dito numa legenda (achado real: "A sua chave de API do Auto-Subs não foi reconhecida. Verifique em dash.auto-subs…") ----------
+
+    static String cues(String... texts) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < texts.length; i++) {
+            int s = 1 + i * 10;
+            b.append(i + 1).append('\n').append(String.format("00:%02d:%02d,000 --> 00:%02d:%02d,500\n", s / 60, s % 60, (s + 8) / 60, (s + 8) % 60)).append(texts[i]).append("\n\n");
+        }
+        return b.toString();
+    }
+
+    static final String ERRO_PT = "A sua chave de API do Auto-Subs não foi reconhecida. Verifique em dash.auto-subs.example";
+
+    @Test public void accountErrorMessagesAreDetectedInPtEnEs() {
+        assertTrue("o achado real, repetido", AiSubs.isAccountError(cues(ERRO_PT, ERRO_PT, ERRO_PT)));
+        assertTrue("uma só fala", AiSubs.isAccountError(cues(ERRO_PT)));
+        assertTrue("EN: not recognized", AiSubs.isAccountError(cues("Your API key was not recognized. Please check dash.example.io", "Your API key was not recognized. Please check dash.example.io")));
+        assertTrue("EN: invalid API key", AiSubs.isAccountError(cues("Invalid API key")));
+        assertTrue("ES: clave", AiSubs.isAccountError(cues("Su clave de API no ha sido reconocida. Revise su cuenta.")));
+        assertTrue("unauthorized", AiSubs.isAccountError(cues("401 Unauthorized", "401 Unauthorized")));
+        assertTrue("assinatura expirada", AiSubs.isAccountError(cues("A sua assinatura expirou. Renove em dash.exemplo.pt")));
+        assertTrue("subscription expired", AiSubs.isAccountError(cues("Your subscription has expired.")));
+        assertTrue("quota", AiSubs.isAccountError(cues("Quota exceeded for this month", "Limite diário excedido")));
+        assertTrue("limite excedido", AiSubs.isAccountError(cues("O limite de pedidos foi excedido.")));
+        assertTrue("maiúsculas", AiSubs.isAccountError(cues("A SUA CHAVE DE API NÃO FOI RECONHECIDA.")));
+        assertTrue("legenda VTT", AiSubs.isAccountError("WEBVTT\n\n00:00:01.000 --> 00:00:09.000\n<i>Invalid API key</i>\n"));
+    }
+
+    @Test public void normalSubtitlesAreNeverTakenForAccountErrors() {
+        // várias falas de diálogo que falam em "chave"/"key" (nenhuma é mensagem de erro) e uma legenda a sério com centenas de falas
+        assertFalse(AiSubs.isAccountError(cues("Perdi a chave do carro.", "Procura na gaveta, a chave está lá.", "Não é a chave certa.", "A chave de casa não é a mesma.")));
+        assertFalse("falas de diálogo em inglês", AiSubs.isAccountError(cues("Where is the key?", "The key is not here.", "Your key is in the drawer.")));
+        assertFalse(AiSubs.isAccountError(srt(300)));
+        // 1 fala de erro no meio de uma legenda normal (menos de metade das falas): não é apanhada
+        assertFalse("uma fala suspeita entre falas normais", AiSubs.isAccountError(cues("Bom dia.", "Não, a chave de API não foi reconhecida, disse o polícia.", "Vamos embora.", "Depressa.", "Sim.")));
+        // legenda longa em que o início repete o aviso: tem falas a mais para ser uma resposta de erro
+        String[] many = new String[40];
+        java.util.Arrays.fill(many, ERRO_PT);
+        assertFalse("muitas falas: nunca é a resposta de erro", AiSubs.isAccountError(cues(many)));
+        assertFalse(AiSubs.isAccountError((String) null));
+        assertFalse(AiSubs.isAccountError(""));
+        assertFalse("o aviso de tradução em curso continua a ser provisório (repete-se), não erro de conta", AiSubs.isAccountError(PLACEHOLDER));
+    }
+
+    @Test public void accountErrorStopsAtTheFirstRequestAndNeverKeepsTheTextNorTheKey() throws Exception {
+        final String eco = "A sua chave de API (" + KEY + ") do Auto-Subs não foi reconhecida. Verifique em dash.auto-subs.example";
+        String u = serve((n, path, o) -> send(o, 200, cues(eco, eco, eco)));
+        long t0 = System.currentTimeMillis();
+        HttpFetch.Patient p = AiSubs.fetch(u, 30_000);
+        assertNull("nunca é devolvida como legenda", p.body);
+        assertNull("nem guardada como amostra de diagnóstico", p.sample);
+        assertTrue(p.broken);
+        assertEquals(AiSubs.BROKEN_WHY, p.why);
+        assertEquals("parou à 1.ª resposta, sem repetir", 1, p.attempts);
+        assertEquals(1, hits.get());
+        assertTrue("sem esperar (nenhum backoff)", System.currentTimeMillis() - t0 < 5_000);
+        assertFalse(p.why.contains(KEY) || p.why.contains("127.0.0.1") || p.why.contains("dash."));
+    }
+
+    @Test public void aPlaceholderStillRepeatsAndAnHttp401IsAlsoMarkedBroken() throws Exception {
+        String u = serve((n, path, o) -> { if (n < 3) send(o, 200, PLACEHOLDER); else send(o, 200, srt(100)); });
+        HttpFetch.Patient p = AiSubs.fetch(u, 30_000);
+        assertNotNull(p.body);
+        assertFalse(p.broken);
+        assertEquals(3, p.attempts);
+        down();
+        hits.set(0);
+        String u2 = serve((n, path, o) -> send(o, 401, "unauthorized"));
+        HttpFetch.Patient q = AiSubs.fetch(u2, 30_000);
+        assertNull(q.body);
+        assertTrue(q.broken);
+        assertEquals(1, q.attempts);
+    }
+
+    @Test public void brokenAddonIsRememberedForTheSessionAndNotAskedAgain() {
+        AiSubs.resetSession();
+        try {
+            SubtitleAddons.Addon ia = new SubtitleAddons.Addon("Auto-Subs", "http://127.0.0.1:1/" + KEY, true, true);
+            SubtitleAddons.Addon hum = new SubtitleAddons.Addon("Outro", "http://127.0.0.1:2/" + KEY, true, false);
+            java.util.List<SubtitleAddons.Addon> acct = java.util.Arrays.asList(ia, hum);
+            assertEquals(3, SubtitleAddons.addonsFor(SubtitleSync.SUBS_BASE, acct).size());
+            assertFalse(AiSubs.anyBroken());
+            AiSubs.markBroken("auto-subs");   // o nome vem de Found.origin
+            assertTrue(AiSubs.isBroken("Auto-Subs"));
+            assertEquals("o addon de IA mal configurado já não é perguntado; o outro continua", 2, SubtitleAddons.addonsFor(SubtitleSync.SUBS_BASE, acct).size());
+            AiSubs.skipBroken = false;   // teste em lote: pergunta sempre
+            assertEquals(3, SubtitleAddons.addonsFor(SubtitleSync.SUBS_BASE, acct).size());
+            assertTrue(AiSubs.takeWarning());
+            assertFalse("o aviso só aparece uma vez por sessão", AiSubs.takeWarning());
+            assertEquals(java.util.Collections.singletonList("auto-subs"), AiSubs.brokenNames());
+        } finally { AiSubs.resetSession(); }
+    }
+
+    @Test public void warningTextIsShortUsefulAndCarriesNoAddressNorKey() {
+        String w = AiSubs.warningText("Auto-Subs");
+        assertEquals("Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta Stremio", w);
+        String bad = AiSubs.warningText("https://x.example/" + KEY + "/manifest.json");
+        assertFalse(bad.contains("http") || bad.contains("manifest"));
+        assertEquals("Addon de IA: a chave da conta não é válida — atualiza o addon na tua conta Stremio", AiSubs.warningText(null));
+    }
+
+    // ---------- conta sem plano: o teste grátis terminou (achado real no Stremio oficial) ----------
+
+    static final String PLANO_PT = "Seu teste grátis de 7 dias terminou. Planos pagos a partir de $1.99/mês — faça upgrade em dash.auto-subs.example/plano. Os títulos que você já assistiu continuam grátis para reassistir.";
+
+    @Test public void freeTrialEndedMessageIsDetectedAsPlanNotAsKey() {
+        assertEquals(AiSubs.PLAN_WHY, AiSubs.accountErrorReason(cues(PLANO_PT)));
+        assertEquals(AiSubs.PLAN_WHY, AiSubs.accountErrorReason(cues(PLANO_PT, PLANO_PT)));
+        assertEquals(AiSubs.PLAN_WHY, AiSubs.accountErrorReason(cues("Your free trial has ended. Upgrade to a paid plan from $1.99/month at dash.example.io")));
+        assertEquals(AiSubs.PLAN_WHY, AiSubs.accountErrorReason(cues("Su prueba gratuita ha terminado. Planes de pago desde $1.99/mes.")));
+        assertEquals(AiSubs.PLAN_WHY, AiSubs.accountErrorReason(cues("O seu período de teste expirou.")));
+        assertEquals(AiSubs.PLAN_WHY, AiSubs.accountErrorReason(cues("Faça upgrade para o plano pago.")));
+        assertEquals("a chave errada continua a ser chave/conta", AiSubs.BROKEN_WHY, AiSubs.accountErrorReason(cues(ERRO_PT, ERRO_PT)));
+        assertTrue(AiSubs.isAccountError(cues(PLANO_PT)));
+    }
+
+    @Test public void planPatternsNeverCatchNormalDialogue() {
+        assertNull(AiSubs.accountErrorReason(cues("O teste de matemática foi difícil.", "O período da aula terminou.", "Vou fazer o teste amanhã.", "Acabou o tempo.")));
+        assertNull(AiSubs.accountErrorReason(cues("The trial ended yesterday.", "The judge said the plan was good.", "I paid the bill.", "It costs ten dollars a month.")));
+        assertNull(AiSubs.accountErrorReason(cues("Não preciso de upgrade nenhum.", "O plano era simples.", "Pagaste a renda?", "Sim, paguei 800 por mês.")));
+        assertNull("1 fala de plano entre falas normais", AiSubs.accountErrorReason(cues("Bom dia.", "O teste grátis terminou, disse ele.", "Vamos.", "Sim.", "Depressa.")));
+        assertNull(AiSubs.accountErrorReason(srt(300)));
+    }
+
+    @Test public void planErrorStopsAtTheFirstRequestWithThePlanReason() throws Exception {
+        String u = serve((n, path, o) -> send(o, 200, cues(PLANO_PT)));
+        HttpFetch.Patient p = AiSubs.fetch(u, 30_000);
+        assertNull(p.body);
+        assertNull(p.sample);
+        assertTrue(p.broken);
+        assertEquals(AiSubs.PLAN_WHY, p.why);
+        assertEquals(1, p.attempts);
+        assertEquals(1, hits.get());
+        assertFalse(p.why.contains(KEY) || p.why.contains("dash.") || p.why.contains("$"));
+    }
+
+    @Test public void planReasonHasItsOwnWarningAndReportLine() {
+        AiSubs.resetSession();
+        try {
+            AiSubs.markBroken("Auto-Subs", AiSubs.PLAN_WHY);
+            AiSubs.markBroken("Outro IA");   // chave
+            assertTrue(AiSubs.isBroken("auto-subs"));
+            assertEquals("Auto-Subs: o período grátis terminou — as traduções IA precisam de plano pago", AiSubs.warningText("Auto-Subs", AiSubs.PLAN_WHY));
+            assertEquals("Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta Stremio", AiSubs.warningText("Auto-Subs", AiSubs.BROKEN_WHY));
+            assertEquals("legenda_motivo=addon mal configurado (chave/conta) addon=Outro IA\nlegenda_motivo=addon sem plano (teste grátis terminou) addon=Auto-Subs\n", AiSubs.reportLines());
+            AiSubs.skipBroken = true;
+            SubtitleAddons.Addon ia = new SubtitleAddons.Addon("Auto-Subs", "http://127.0.0.1:1/" + KEY, true, true);
+            assertEquals("addon sem plano também não é perguntado outra vez (só fica o principal)", 1, SubtitleAddons.addonsFor(SubtitleSync.SUBS_BASE, java.util.Collections.singletonList(ia)).size());
+        } finally { AiSubs.resetSession(); }
+    }
 }

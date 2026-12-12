@@ -369,6 +369,7 @@ public final class CrashReporter {
         b.append("motivo=").append(reason).append('\n');
         b.append(String.format(java.util.Locale.ROOT, "escala=%.6f deslocamento_ms=%.0f z=%.1f", scale, offsetMs, z)).append('\n');
         b.append("legenda=").append(subSource).append(" fps_dica=").append(fpsHint(scale)).append('\n');
+        b.append(AiSubs.reportLines());
         b.append("fluxo=").append(streamType(url)).append(" duracao_s=").append(durationMs / 1000).append('\n');
         if (engineBody != null && !engineBody.isEmpty()) b.append('\n').append(engineBody);
         return b.toString();

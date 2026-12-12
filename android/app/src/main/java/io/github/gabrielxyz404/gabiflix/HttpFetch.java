@@ -90,6 +90,9 @@ final class HttpFetch {
     /** a legenda já é a verdadeira (e não uma resposta provisória do tipo "a traduzir…")? */
     interface Ready { boolean test(byte[] body); }
 
+    /** a resposta é um erro DEFINITIVO do addon (ex.: chave/conta inválida, dito numa legenda)? Devolve o motivo fixo (parar já, sem repetir) ou null para continuar */
+    interface Abort { String test(byte[] body); }
+
     /** esperas entre tentativas (ms): a 1.ª resposta de uma tradução nova pode demorar minutos; as seguintes vêm da cache do addon */
     static long backoffMs(int attempt, long retryAfterMs) {
         long base = Math.min(8000L, 1500L * (1L << Math.min(attempt, 3)));
@@ -102,6 +105,7 @@ final class HttpFetch {
         byte[] sample;   // a última resposta 200 que ready recusou (para diagnóstico: só o texto, nunca o endereço)
         int attempts;
         String why = "";
+        boolean broken;  // o addon respondeu com um erro de conta/chave (configuração): não repetir nem mostrar
     }
 
     /**
@@ -109,7 +113,10 @@ final class HttpFetch {
      * ready recusa) ou a ligação cai/estoura o tempo (um servidor que gera a legenda a pedido segura a ligação ou responde "a traduzir"). 4xx definitivo (404, 403...)
      * desiste. Fica numa thread de fundo: nunca chamar da thread da tela. Interrompível. Nunca guarda nem devolve o endereço no motivo.
      */
-    static Patient getPatient(String u, int connectMs, int readMs, long totalMs, Ready ready) {
+    static Patient getPatient(String u, int connectMs, int readMs, long totalMs, Ready ready) { return getPatient(u, connectMs, readMs, totalMs, ready, null); }
+
+    /** com `abort` (opcional): uma resposta que ele reconhece como erro de configuração do addon pára já (broken, sem repetir, sem guardar o texto); 401/402 também */
+    static Patient getPatient(String u, int connectMs, int readMs, long totalMs, Ready ready, Abort abort) {
         Patient p = new Patient();
         long deadline = System.currentTimeMillis() + totalMs;
         long retryAfter = 0;
@@ -138,6 +145,8 @@ final class HttpFetch {
                     long promised = c.getContentLengthLong();
                     if (promised >= 0 && buf.size() < promised && buf.size() <= MAX_BYTES) throw new IOException("corpo truncado");
                     byte[] body = buf.toByteArray();
+                    String stop = abort == null ? null : abort.test(body);
+                    if (stop != null) { p.why = stop; p.broken = true; p.sample = null; return p; }
                     if (ready == null || ready.test(body)) { p.body = body; p.why = "ok"; return p; }
                     p.why = "provisória";
                     p.sample = body;
@@ -145,6 +154,7 @@ final class HttpFetch {
                     p.why = "HTTP " + code;
                 } else {
                     p.why = "HTTP " + code;
+                    if (abort != null && (code == 401 || code == 402)) p.broken = true;   // não autorizado / pagamento necessário: a conta do addon
                     return p;   // 404/403/410...: definitivo
                 }
             } catch (IOException e) {

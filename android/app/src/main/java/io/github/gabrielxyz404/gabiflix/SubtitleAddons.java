@@ -158,7 +158,11 @@ final class SubtitleAddons {
         }
         // com o endereço de teste (gfSubsBase) o principal é esse addon falso e os extras embutidos nunca entram (só os da conta, para as provas)
         ArrayList<Addon> all = new ArrayList<>(SubtitleSync.SUBS_BASE.equals(base) ? active() : Arrays.asList(new Addon("OpenSubtitles", base, false, false)));
-        if (account != null) all.addAll(account);
+        if (account != null) for (Addon a : account) {
+            // um addon de IA que já respondeu com erro de conta/chave nesta sessão (AiSubs.markBroken) não se volta a perguntar até a app reiniciar
+            if (a.ai && AiSubs.skipBroken && AiSubs.isBroken(a.name)) continue;
+            all.add(a);
+        }
         return all;
     }
 

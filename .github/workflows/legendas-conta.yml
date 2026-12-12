@@ -56,6 +56,8 @@ jobs:
           nohup python3 tools/legendas-conta/fake-addon-conta.py 8023 http://10.0.2.2:8000 conta-lenta SEGREDOCHAVE0123456789 >/tmp/addon8023.out 2>&1 &
           nohup python3 tools/legendas-conta/fake-addon-conta.py 8024 http://10.0.2.2:8000 conta-erro SEGREDOCHAVE0123456789 >/tmp/addon8024.out 2>&1 &
           nohup python3 tools/legendas-conta/fake-addon-conta.py 8025 http://10.0.2.2:8000 conta-ia SEGREDOCHAVE0123456789 >/tmp/addon8025.out 2>&1 &
+          nohup python3 tools/legendas-conta/fake-addon-conta.py 8026 http://10.0.2.2:8000 conta-chave SEGREDOCHAVE0123456789 >/tmp/addon8026.out 2>&1 &
+          nohup python3 tools/legendas-conta/fake-addon-conta.py 8027 http://10.0.2.2:8000 conta-plano SEGREDOCHAVE0123456789 >/tmp/addon8027.out 2>&1 &
           sleep 3; curl -s http://127.0.0.1:8021/subtitles/movie/tt9999999.json | head -c 300; echo
       - name: KVM
         run: |
