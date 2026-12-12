@@ -115,7 +115,7 @@ final class TradutorModelo {
         File pref = new File(d, "nonbreaking_prefix.en");
         java.nio.file.Files.write(pref.toPath(), PREFIXES.getBytes(StandardCharsets.UTF_8));
         String y = "relative-paths: true\nmodels:\n  - " + names[0] + "\nvocabs:\n  - " + names[2] + "\n  - " + names[2] + "\nshortlist:\n  - " + names[1] + "\n  - false\n"
-                + "beam-size: 1\nnormalize: 1.0\nword-penalty: 0\nmax-length-break: 128\nmini-batch-words: 256\nworkspace: 128\nmax-length-factor: 2.0\nskip-cost: true\nquiet: true\nquiet-translation: true\n"
+                + "beam-size: 1\nnormalize: 1.0\nword-penalty: 0\nmax-length-break: 128\nmini-batch-words: 256\nworkspace: 128\nmax-length-factor: 2.0\nskip-cost: true\nlog-level: err\n"
                 + "gemm-precision: int8shiftAlphaAll\nalignment: soft\nssplit-mode: paragraph\nssplit-prefix-file: " + pref.getAbsolutePath() + "\n";
         java.nio.file.Files.write(new File(d, CONFIG).toPath(), y.getBytes(StandardCharsets.UTF_8));
     }
