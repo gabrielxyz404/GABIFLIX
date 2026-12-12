@@ -200,6 +200,19 @@
         ctx.cleanups.push(FP.on('library', paint));
         return b;
     }
+    // cartão do desenho «Vidro»: imagem larga real de cantos arredondados, nome e tipo/ano por baixo
+    function cardEl(m, i, ctx) {
+        var b = el('button', 'fp-vd-card'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id);
+        var im = el('div', 'fp-vd-card-img'), img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+        img.onload = function () { b.classList.add('img-ready'); };
+        img.onerror = function () { var alt = m.poster; if (alt && img.src !== alt) { img.src = alt; } else { img.remove(); b.classList.add('no-img'); } };
+        img.src = m.background || m.poster || '';
+        im.appendChild(img); im.appendChild(el('span', 'fp-vd-card-n', String(i + 1))); b.appendChild(im);
+        b.appendChild(el('div', 'fp-vd-card-t', m.name || ''));
+        b.appendChild(el('div', 'fp-vd-card-s', [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo].filter(Boolean).join(' · ')));
+        b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
+        return b;
+    }
     function fillHero(hero, m, ctx) {
         hero.innerHTML = '';
         if (m) {
@@ -385,7 +398,7 @@
     }
     function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10 fp-row-cards' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track');
         row.appendChild(track);
@@ -406,9 +419,8 @@
                 var frag = document.createDocumentFragment();
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && !m.order) m = Object.assign({}, m, { order: i + 1 });
-                    var p = posterEl(m, sec.numbered || sec.top10, ctx);
-                    if (sec.top10) { var wrap = el('div', 'fp-top10-item'); wrap.appendChild(el('span', 'fp-top10-num', String(i + 1))); wrap.appendChild(p); frag.appendChild(wrap); }
-                    else frag.appendChild(p);
+                    if (sec.top10) { frag.appendChild(cardEl(m, i, ctx)); return; }
+                    frag.appendChild(posterEl(m, sec.numbered, ctx));
                 });
                 track.appendChild(frag);
             }
@@ -529,14 +541,25 @@
                 nameEl.appendChild(el('span', 'fp-lg-sr', s.name));
             });
             head.appendChild(back); head.appendChild(nameEl);
-            box.appendChild(head);
+            var topBox = el('div', 'fp-vd-top'); topBox.appendChild(head);
+            // cabeçalho do desenho (telemóvel): quadrado com a inicial, «Serviço» e o nome, botão redondo de pesquisa
+            var vh = el('header', 'fp-vd-head'), mark = el('div', 'fp-vd-mark', (s.name || '?').charAt(0)); mark.setAttribute('aria-hidden', 'true'); mark.style.color = s.color;
+            var vt = el('div', 'fp-vd-head-t'); vt.appendChild(el('div', 'fp-vd-head-k', 'Serviço')); vt.appendChild(el('div', 'fp-vd-head-n', s.name));
+            var vs = el('a', 'fp-vd-search'); vs.href = '#/search'; vs.setAttribute('aria-label', 'Pesquisar'); vs.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 19, false, 1.8));
+            vh.appendChild(mark); vh.appendChild(vt); vh.appendChild(vs); topBox.insertBefore(vh, head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
                 var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
                 b.addEventListener('click', function () { if (t === tab) return; tab = t; pendingY = 0; render(true); });
                 bar.appendChild(b);
             });
-            box.appendChild(bar);
+            // Mac: o nome do serviço dentro do controlo de vidro, antes dos separadores; e o campo de pesquisa à direita
+            var bn = el('span', 'fp-vd-bar-name', s.name); bn.style.color = s.color; bar.insertBefore(bn, bar.firstChild);
+            topBox.appendChild(bar);
+            var sl = el('label', 'fp-vd-field'); sl.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 15, false, 1.8));
+            var si = el('input'); si.type = 'text'; si.placeholder = 'Pesquisar'; si.setAttribute('aria-label', 'Pesquisar'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
+            si.addEventListener('keydown', function (e) { if (e.key === 'Enter') FP.router.go('#/search' + (si.value.trim() ? '?' + new URLSearchParams({ search: si.value }).toString() : '')); });
+            sl.appendChild(si); topBox.appendChild(sl); box.appendChild(topBox);
             if (tabsScroll) requestAnimationFrame(function () { bar.scrollLeft = tabsScroll; });
             var body = el('div', 'fp-ctab-body'), hero = null;
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço

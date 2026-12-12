@@ -594,7 +594,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom
    ===================================================================================================================== */
 @property --vd-svc { syntax: '<color>'; inherits: true; initial-value: #E50914; }
 @property --vd-img { syntax: '<color>'; inherits: true; initial-value: #C98A6B; }
-html[data-fp-route="servico"] { --vd-svc: #E50914; --vd-img: #C98A6B; --vd-gut: 1.25rem; --vd-glass: rgba(255, 255, 255, 0.08); --vd-glass-line: rgba(255, 255, 255, 0.14); transition: --vd-svc 0.8s ease, --vd-img 0.8s ease; }
+html[data-fp-route="servico"] { --vd-svc: #E50914; --vd-img: #C98A6B; --vd-gut: 20px; --vd-glass: rgba(255, 255, 255, 0.08); --vd-glass-line: rgba(255, 255, 255, 0.14); transition: --vd-svc 0.8s ease, --vd-img 0.8s ease; }
 @media (min-width: 701px) { html[data-fp-route="servico"] { --vd-gut: 1.6rem; } }
 
 /* as duas manchas: uma na cor do serviço (em cima à esquerda) e outra na cor dominante do fundo do destaque (à direita); só desenho, sem eventos, paradas se a pessoa pediu menos movimento */
@@ -633,7 +633,7 @@ html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba
 
 /* destaque: cartão grande de cantos de 28 px com a imagem real; por cima, o painel de vidro */
 .fp-svcpage .fp-hero {
-    display: block; min-height: 0; height: 25rem; margin: 0 0 1.6rem; padding: 0; isolation: isolate;
+    display: block; min-height: 0; height: 400px; margin: 0 0 1.6rem; padding: 0; isolation: isolate;
     border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 28px; overflow: hidden;
     background: linear-gradient(165deg, color-mix(in srgb, var(--vd-img) 60%, #20121a) 0%, color-mix(in srgb, var(--vd-img) 28%, #140c12) 55%, #0f0a10 100%);
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
@@ -672,7 +672,7 @@ html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba
 @keyframes vd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 @media (min-width: 701px) {
-    .fp-svcpage .fp-hero { height: 26.25rem; border-radius: 32px; max-width: none; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }
+    .fp-svcpage .fp-hero { height: 420px; border-radius: 32px; max-width: none; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }
     .fp-svcpage .fp-hero-bg { object-position: 70% 25%; }
     .fp-svcpage .fp-hero::after { background: linear-gradient(90deg, rgba(8, 5, 8, 0.5) 0%, rgba(8, 5, 8, 0) 60%); }
     .fp-svcpage .fp-hero-inner { left: 24px; right: auto; bottom: 24px; width: min(480px, calc(100% - 48px)); padding: 30px; border-radius: 24px; -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); }
@@ -718,4 +718,71 @@ html[data-fp-app="mac"] .fp-svcpage .fp-row-track { scroll-padding-inline: var(-
     .fp-svcpage .fp-hero-inner { animation: none; }
     .fp-svcpage .fp-hero-btn, .fp-svcpage .fp-ctab { transition: none; }
     .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: none; }
+}
+
+/* =====================================================================================================================
+   «Vidro» fiel ao desenho (B-Telemovel / B-Mac): cabeçalho próprio (sem a barra da app), separadores em grelha, destaque com o painel de vidro,
+   Top 10 em cartões do desenho (cantos de 18 px, 22 px no Mac), barra de baixo em grelha de 3 colunas.
+   ===================================================================================================================== */
+html[data-fp-route="servico"] .fp-top { display: none; }
+html .fp-svcpage, html[data-fp-route="servico"] .fp-svcpage, html[data-fp-app="mac"] .fp-svcpage { padding-top: 0; }
+.fp-svcpage .fp-svc-head { display: none; }
+.fp-vd-top { display: block; }
+
+/* cabeçalho do telemóvel */
+.fp-vd-head { display: flex; align-items: center; gap: 12px; padding-top: 56px; }
+.fp-vd-mark { flex: none; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); font-weight: 800; font-size: 20px; }
+.fp-vd-head-k { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.fp-vd-head-n { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.fp-vd-search { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; }
+.fp-vd-search:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-vd-bar-name, .fp-vd-field { display: none; }
+
+/* separadores em grelha de 4 colunas (telemóvel), por baixo do cabeçalho */
+@media (max-width: 700px) {
+    .fp-svcpage .fp-ctabs { margin: 18px 0 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; }
+    .fp-svcpage .fp-ctabs:has(.fp-ctab:nth-of-type(5)) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; }
+    .fp-svcpage .fp-ctab { padding: 0 4px; }
+    .fp-svcpage .fp-hero { margin-top: 18px; margin-bottom: 22px; }
+}
+
+/* Mac: o controlo de vidro com o nome do serviço dentro, e o campo de pesquisa à direita */
+@media (min-width: 701px) {
+    .fp-vd-head { display: none; }
+    .fp-vd-top { display: flex; align-items: center; gap: 20px; padding-top: 18px; margin-bottom: 20px; }
+    .fp-svcpage .fp-ctabs { margin: 0; align-items: center; border-radius: 16px; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+    .fp-vd-bar-name { display: flex; align-items: center; padding: 0 12px 0 10px; font-size: 14px; font-weight: 800; }
+    .fp-vd-field { display: flex; align-items: center; gap: 8px; margin-left: auto; height: 40px; width: 280px; padding: 0 14px; box-sizing: border-box; border-radius: 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+    .fp-vd-field input { background: none; border: 0; outline: 0; color: #fff; font: inherit; width: 100%; }
+    .fp-svcpage .fp-hero { margin: 0 0 28px; }
+    /* painel à esquerda, a toda a altura do cartão, com os botões na base (como no desenho) */
+    .fp-svcpage .fp-hero-inner { top: 24px; bottom: 24px; box-sizing: border-box; }
+    .fp-svcpage .fp-hero-actions { margin-top: auto; padding-top: 18px; }
+}
+
+/* Top 10 em cartões do desenho */
+.fp-svcpage .fp-row-cards .fp-row-title { margin-left: 0; }
+.fp-svcpage .fp-row-cards .fp-row-track { grid-auto-columns: 220px; gap: 12px; }
+.fp-vd-card { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 0; }
+.fp-vd-card-img { position: relative; height: 124px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(140deg, rgba(255,255,255,.1), rgba(255,255,255,.03)); }
+.fp-vd-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; -webkit-user-drag: none; }
+.fp-vd-card.img-ready .fp-vd-card-img img { opacity: 1; }
+.fp-vd-card-n { position: absolute; left: 10px; top: 10px; min-width: 24px; height: 24px; padding: 0 7px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(20, 12, 16, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+.fp-vd-card-t { margin-top: 8px; font-size: 14px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-vd-card-s { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.fp-vd-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 18px; }
+@media (hover: hover) { .fp-vd-card { transition: transform 0.15s ease; } .fp-vd-card:hover { transform: translateY(-3px); } }
+@media (min-width: 701px) {
+    .fp-svcpage .fp-row-cards .fp-row-track { grid-auto-columns: 310px; gap: 18px; }
+    .fp-vd-card-img { height: 174px; border-radius: 22px; }
+    .fp-vd-card-t { margin-top: 10px; font-size: 15px; }
+    .fp-vd-card-s { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .fp-vd-card { transition: none !important; transform: none !important; } .fp-vd-card-img img { transition: none; } }
+
+/* barra de baixo do telemóvel: grelha de 3 colunas, de vidro */
+@media (max-width: 700px) {
+    html[data-fp-route="servico"] .fp-bnav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: normal; align-items: stretch; }
+    html[data-fp-route="servico"] .fp-tab { height: 52px; gap: 3px; }
+    html[data-fp-route="servico"] .fp-tab svg { margin-bottom: 0; width: 20px; height: 20px; }
 }
