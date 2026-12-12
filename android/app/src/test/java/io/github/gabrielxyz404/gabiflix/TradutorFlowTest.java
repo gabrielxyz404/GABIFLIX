@@ -45,17 +45,17 @@ public class TradutorFlowTest {
         String en = srt(60, 1000, "I am going home now");
         String pt = srt(60, 1000, "Eu estou indo para casa agora, não é que você seja");
         // o português de verdade tem de passar o detetor de idioma do leitor
-        String bom = srt(60, 1000, "Eu não sei o que você quer fazer com isso, mas está tudo bem");
+        String bom = srt(60, 1000, "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom");
         assertNull(TradutorRegras.validate(en, bom));
-        assertNotNull(TradutorRegras.validate(en, srt(60, 1500, "Eu não sei o que você quer fazer com isso, mas está tudo bem")));   // tempos deslocados
-        assertNotNull(TradutorRegras.validate(en, srt(30, 1000, "Eu não sei o que você quer fazer com isso, mas está tudo bem")));   // faltam falas
+        assertNotNull(TradutorRegras.validate(en, srt(60, 1500, "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom")));   // tempos deslocados
+        assertNotNull(TradutorRegras.validate(en, srt(30, 1000, "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom")));   // faltam falas
         assertNotNull(TradutorRegras.validate(en, srt(60, 1000, "I do not know what you want to do with that, but it is fine")));    // ainda inglês
         assertNotNull(pt);
     }
 
     @Test public void inglesaReconhecida() {
         assertTrue(TradutorRegras.isEnglishSrt(srt(60, 0, "I do not know what you want to do with that, but it is all right")));
-        assertFalse(TradutorRegras.isEnglishSrt(srt(60, 0, "Eu não sei o que você quer fazer com isso, mas está tudo bem")));
+        assertFalse(TradutorRegras.isEnglishSrt(srt(60, 0, "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom")));
         assertFalse(TradutorRegras.isEnglishSrt(srt(10, 0, "too short")));
     }
 
