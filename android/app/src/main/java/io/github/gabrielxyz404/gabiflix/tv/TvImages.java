@@ -19,6 +19,22 @@ final class TvImages {
 
     /** Limites fixos para o Fire TV Stick 4K Max (2 GB, o app com pouco mais de 200 MB de heap): 24 MB de imagens decodificadas em memória, 16 MB de reserva de bitmaps. */
     static final int MEM_CACHE_BYTES = 24 * 1024 * 1024, POOL_BYTES = 16 * 1024 * 1024;
+    /** TVs e boxes de 1 GB de RAM (ou o sistema a marcar o aparelho como de pouca memória): menos de metade, para o heap, o decodificador de vídeo e o resto do sistema caberem */
+    static final int LOW_MEM_CACHE_BYTES = 10 * 1024 * 1024, LOW_POOL_BYTES = 6 * 1024 * 1024;
+    /** abaixo disto de RAM total conta como pouca (uma TV de "1 GB" diz ~0,9 GB; aparelhos de 1,5 GB e de 2 GB, como o Fire TV Stick 4K Max, ficam bem acima e mantêm os valores medidos) */
+    static final long LOW_RAM_TOTAL_BYTES = 1200L * 1024 * 1024;
+
+    /** pouca memória? Fire TV Stick 4K Max (2 GB) e acima: não; boxes de 1 GB e aparelhos com isLowRamDevice: sim */
+    static boolean lowRam(Context c) {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return false;
+            if (am.isLowRamDevice()) return true;
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            return android.os.Build.VERSION.SDK_INT >= 16 && mi.totalMem > 0 && mi.totalMem < LOW_RAM_TOTAL_BYTES;
+        } catch (Throwable t) { return false; }
+    }
 
     private static boolean started;
 
@@ -27,8 +43,9 @@ final class TvImages {
         if (started) return;
         started = true;
         try {
+            boolean low = lowRam(c);
             Glide.init(c.getApplicationContext(), new GlideBuilder()
-                    .setMemoryCache(new LruResourceCache(MEM_CACHE_BYTES)).setBitmapPool(new LruBitmapPool(POOL_BYTES)));
+                    .setMemoryCache(new LruResourceCache(low ? LOW_MEM_CACHE_BYTES : MEM_CACHE_BYTES)).setBitmapPool(new LruBitmapPool(low ? LOW_POOL_BYTES : POOL_BYTES)));
         } catch (Throwable ignored) {}
     }
 
