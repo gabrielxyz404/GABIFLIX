@@ -1,0 +1,84 @@
+"""Página de cada serviço, versão final «Vidro»: topo da B fiel, fundo com a cor do SERVIÇO (contínua, sem faixa), destaque da B (painel do Mac igual ao do telemóvel),
+ Top 10 e capas como na A (números pesados em degradê atrás das capas, cor do serviço em hover), barra de baixo mais opaca e legível, Inter 800 nos títulos, sem «Continuar a ver».
+Capturas: $OUT/<telemovel|mac>-<netflix|disney|hbo>-<topo|top10|meio>.png
+Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 servico_final.py   (IMG_MOCK=1 sem internet)"""
+import os, re, sys
+from playwright.sync_api import sync_playwright
+import common, mocks
+from common import PROFILES, NATIVE_JS, collect_errors
+ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/servico-final"); os.makedirs(OUT, exist_ok=True)
+BASE = os.environ.get("BASE", "http://localhost:8099"); EXE = os.environ.get("CHROME_EXE", "")
+AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+SERVICOS = {"netflix": (26, 7, 9), "disney": (7, 16, 42), "hbo": (18, 10, 38)}   # tom de base esperado (R, G, B)
+res = []
+def check(n, ok, info=""):
+    res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:260], flush=True)
+
+def ctx_for(b, prof, w, h, dpr):
+    kw = dict(PROFILES[prof]); kw["viewport"] = {"width": w, "height": h}; kw["locale"] = "pt-PT"; kw["service_workers"] = "block"; kw["device_scale_factor"] = dpr
+    c = b.new_context(**kw); c.add_init_script(NATIVE_JS); mocks.install(c, mocks.State()); c.add_init_script(AUTH)
+    if not os.environ.get("IMG_MOCK"):
+        for host in ("images.metahub.space", "images.justwatch.com"):
+            c.route(f"https://{host}/**", lambda r: r.continue_())
+    return c
+
+def rgba(s):
+    m = re.match(r"rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?", s or ""); return (float(m[1]), float(m[2]), float(m[3]), float(m[4]) if m[4] else 1.0) if m else None
+def lum(c):
+    f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+def contrast(a, b):
+    la, lb = lum(a), lum(b); la, lb = max(la, lb), min(la, lb); return (la + 0.05) / (lb + 0.05)
+def over(fg, bg):   # fg rgba sobre bg rgb
+    a = fg[3]; return tuple(fg[i] * a + bg[i] * (1 - a) for i in range(3))
+
+MEASURE = """function(){
+  var q=function(s){return document.querySelector(s)},cs=function(e,p){return e?getComputedStyle(e,p||null):null};
+  var inner=q('.fp-hero-inner'),n=q('.fp-top10-num'),po=q('.fp-top10-item .fp-poster'),bn=q('.fp-bnav'),lab=q('.fp-tab:not(.selected) .fp-tab-label'),tab=q('.fp-tab:not(.selected)'),t=q('.fp-hero-title'),c=q('.fp-poster.is-filled');
+  var bf=function(e){var s=cs(e);return e&&(s.backdropFilter||s.webkitBackdropFilter)};
+  return {sx:document.documentElement.scrollWidth-innerWidth,htmlBg:cs(document.documentElement).backgroundColor,pageH:document.documentElement.scrollHeight,
+    innerBg:inner&&cs(inner).backgroundColor,innerBf:bf(inner),titleF:t&&cs(t).fontFamily,titleW:t&&cs(t).fontWeight,
+    nf:n&&cs(n).fontFamily,nw:n&&cs(n).fontWeight,nclip:n&&(cs(n).webkitBackgroundClip||cs(n).backgroundClip),nimg:n&&cs(n).backgroundImage,nov:(n&&po)?n.getBoundingClientRect().right-po.getBoundingClientRect().left:null,
+    posterR:c&&parseFloat(cs(c).borderTopLeftRadius),
+    bnBg:bn&&cs(bn).backgroundColor,bnBf:bn&&bf(bn),tabCol:tab&&cs(tab).color,labOp:lab&&cs(lab).opacity,
+    cont:[].some.call(document.querySelectorAll('.fp-row-title'),function(x){return x.textContent==='Continuar a ver'}),appTop:(function(){var e=q('.fp-top');return e?cs(e).display:null})(),
+    mark:!!q('.fp-vd-mark')&&q('.fp-vd-mark').getBoundingClientRect().width>0,bar:!!q('.fp-vd-bar-name')&&q('.fp-vd-bar-name').getBoundingClientRect().width>0,field:!!q('.fp-vd-field')&&q('.fp-vd-field').getBoundingClientRect().width>0,
+    blobs:[cs(document.body,'::before').display,cs(document.body,'::after').filter]}}"""
+
+glass = {}
+with sync_playwright() as p:
+    kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
+    b = getattr(p, ENGINE).launch(**kw)
+    for prof, w, h, dpr, nome in [("phone", 390, 844, 2, "telemovel"), ("mac", 1440, 900, 1, "mac")]:
+        c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs)
+        for sv, (r0, g0, b0) in SERVICOS.items():
+            t = f"{nome} {w} {sv}"
+            pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1800)
+            m = pg.evaluate(MEASURE); hb = rgba(m["htmlBg"])
+            check(f"{t}: fundo no tom do serviço ({m['htmlBg']})", hb and all(abs(hb[i] - e) <= 2 for i, e in enumerate((r0, g0, b0))), [m["htmlBg"], (r0, g0, b0)])
+            check(f"{t}: sem manchas fortes (a mancha de baixo desligada; só um brilho suave)", m["blobs"][0] == "none" and m["blobs"][1] == "none", m["blobs"])
+            check(f"{t}: topo da B fiel", m["appTop"] == "none" and ((m["mark"] and not m["field"]) if prof == "phone" else (m["bar"] and m["field"])), [m["appTop"], m["mark"], m["bar"], m["field"]])
+            check(f"{t}: título Inter 800", "Inter" in (m["titleF"] or "") and m["titleW"] == "800", [m["titleF"], m["titleW"]])
+            check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
+            check(f"{t}: capas das filas como na A (cantos ~11 px)", 10 <= m["posterR"] <= 13, m["posterR"])
+            check(f"{t}: sem «Continuar a ver» e sem rolagem lateral", not m["cont"] and m["sx"] <= 0, [m["cont"], m["sx"]])
+            if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"])
+            if prof == "phone":
+                bb = rgba(m["bnBg"]); tc = rgba(m["tabCol"]); op = float(m["labOp"])
+                # pior caso: por trás do vidro uma capa branca; o texto (branco com a opacidade da etiqueta) sobre o vidro
+                bg = over(bb, (255, 255, 255)); fg = over((tc[0], tc[1], tc[2], op), bg)
+                check(f"{t}: barra de baixo opaca (>= 0,72), blur 24 px e contraste do texto >= 4,5 (pior caso {contrast(fg, bg):.1f})", bb[3] >= 0.72 and "blur(24px)" in (m["bnBf"] or "") and contrast(fg, bg) >= 4.5, [m["bnBg"], m["bnBf"], m["labOp"]])
+            pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); pg.screenshot(path=f"{OUT}/{nome}-{sv}-topo.png")
+            pg.evaluate("""() => { var r = document.querySelector('.fp-row-top10'); if (!r) return; window.scrollTo(0, r.getBoundingClientRect().top + scrollY - innerHeight * 0.15); }""")
+            pg.wait_for_timeout(900)
+            if prof == "mac" and sv == "netflix":
+                pg.hover(".fp-top10-item:nth-child(3) .fp-poster"); pg.wait_for_timeout(500)
+                chk = pg.evaluate("getComputedStyle(document.querySelectorAll('.fp-top10-num')[2]).backgroundImage")
+                check(f"{t}: número em hover na cor do serviço", "rgb(229" in chk or "srgb" in chk or "color(" in chk or "229, 9, 20" in chk, chk[:140])
+            pg.screenshot(path=f"{OUT}/{nome}-{sv}-top10.png"); pg.mouse.move(2, 2)
+            pg.evaluate("window.scrollTo(0, Math.max(0, (document.documentElement.scrollHeight - innerHeight) / 2))"); pg.wait_for_timeout(1200); pg.screenshot(path=f"{OUT}/{nome}-{sv}-meio.png")
+            pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
+        check(f"{nome} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
+    b.close()
+check("painel de vidro do Mac igual ao do telemóvel (mesma opacidade e desfoque)", glass.get("mac") == glass.get("phone"), glass)
+print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

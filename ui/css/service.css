@@ -760,29 +760,71 @@ html .fp-svcpage, html[data-fp-route="servico"] .fp-svcpage, html[data-fp-app="m
     .fp-svcpage .fp-hero-actions { margin-top: auto; padding-top: 18px; }
 }
 
-/* Top 10 em cartões do desenho */
-.fp-svcpage .fp-row-cards .fp-row-title { margin-left: 0; }
-.fp-svcpage .fp-row-cards .fp-row-track { grid-auto-columns: 220px; gap: 12px; }
-.fp-vd-card { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 0; }
-.fp-vd-card-img { position: relative; height: 124px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(140deg, rgba(255,255,255,.1), rgba(255,255,255,.03)); }
-.fp-vd-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; -webkit-user-drag: none; }
-.fp-vd-card.img-ready .fp-vd-card-img img { opacity: 1; }
-.fp-vd-card-n { position: absolute; left: 10px; top: 10px; min-width: 24px; height: 24px; padding: 0 7px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(20, 12, 16, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
-.fp-vd-card-t { margin-top: 8px; font-size: 14px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fp-vd-card-s { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
-.fp-vd-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 18px; }
-@media (hover: hover) { .fp-vd-card { transition: transform 0.15s ease; } .fp-vd-card:hover { transform: translateY(-3px); } }
-@media (min-width: 701px) {
-    .fp-svcpage .fp-row-cards .fp-row-track { grid-auto-columns: 310px; gap: 18px; }
-    .fp-vd-card-img { height: 174px; border-radius: 22px; }
-    .fp-vd-card-t { margin-top: 10px; font-size: 15px; }
-    .fp-vd-card-s { font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) { .fp-vd-card { transition: none !important; transform: none !important; } .fp-vd-card-img img { transition: none; } }
-
 /* barra de baixo do telemóvel: grelha de 3 colunas, de vidro */
 @media (max-width: 700px) {
     html[data-fp-route="servico"] .fp-bnav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: normal; align-items: stretch; }
     html[data-fp-route="servico"] .fp-tab { height: 52px; gap: 3px; }
     html[data-fp-route="servico"] .fp-tab svg { margin-bottom: 0; width: 20px; height: 20px; }
+}
+
+
+/* =====================================================================================================================
+   Versão final «Vidro»: topo da B fiel; fundo com a cor do SERVIÇO (contínua, sem faixa); destaque da B; Top 10 e capas como na A; barra de baixo mais opaca
+   ===================================================================================================================== */
+@property --vd-base { syntax: '<color>'; inherits: true; initial-value: #121214; }
+html[data-fp-route="servico"] { --vd-base: #121214; background-color: var(--vd-base); transition: --vd-base 0.6s ease, --vd-svc 0.6s ease; }
+/* um só brilho muito suave da cor do serviço, fixo na janela e do mesmo tom da página (sem manchas fortes nem faixa no topo) */
+html[data-fp-route="servico"] body::before { display: none; }
+html[data-fp-route="servico"] body::after {
+    left: 0; top: 0; width: 100%; height: calc(100 * var(--vh)); border-radius: 0; opacity: 1; filter: none; animation: none; will-change: auto;
+    background: radial-gradient(75% 55% at 12% 0%, color-mix(in srgb, var(--vd-svc) 17%, transparent) 0%, transparent 70%), radial-gradient(70% 50% at 100% 55%, color-mix(in srgb, var(--vd-svc) 9%, transparent) 0%, transparent 70%);
+}
+@media (min-width: 701px) { html[data-fp-route="servico"] body::after { left: 0; top: 0; width: 100%; height: calc(100 * var(--vh)); opacity: 1; filter: none; } }
+.fp-svcpage .fp-hero { background: linear-gradient(165deg, color-mix(in srgb, var(--vd-svc) 38%, #0d0a10) 0%, color-mix(in srgb, var(--vd-svc) 16%, #0b0910) 100%); }
+
+/* destaque: o painel de vidro do Mac igual ao do telemóvel (mesma opacidade e mesmo desfoque), sem o degradê escuro por baixo */
+@media (min-width: 701px) {
+    .fp-svcpage .fp-hero::after { background: linear-gradient(0deg, rgba(8, 5, 8, 0.3) 0%, rgba(8, 5, 8, 0) 55%); }
+    .fp-svcpage .fp-hero-inner { background: rgba(20, 12, 16, 0.42); -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25); }
+}
+
+/* Top 10 como na A: números grandes, pesados e sólidos, degradê de branco quente a cinza, contorno subtil, um pouco atrás da capa e sobrepostos a ela; em foco ou hover ficam na cor do serviço */
+.fp-svcpage .fp-row-top10 .fp-row-track { grid-auto-columns: max-content; gap: 0.9rem; }
+.fp-svcpage .fp-top10-item { position: relative; display: flex; align-items: flex-end; min-width: 0; }
+.fp-svcpage .fp-top10-num {
+    flex: none; width: auto; margin-right: -1.3rem; font-family: Outfit, Inter, system-ui, sans-serif; font-size: 9.4rem; font-weight: 800; line-height: 0.86; height: 0.86em; overflow: hidden;
+    letter-spacing: -0.07em; text-align: right; color: transparent; -webkit-text-stroke: 0; -webkit-text-fill-color: transparent; paint-order: normal; user-select: none; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(180deg, #FFF4E2 0%, #C9C2B8 48%, #77726D 100%); -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 0 1px rgba(255, 244, 226, 0.3)); opacity: 0.92; transition: opacity 0.2s ease;
+}
+.fp-svcpage .fp-top10-num.is-one { margin-right: -0.5rem; }
+.fp-svcpage .fp-top10-item .fp-poster { flex: none; width: clamp(7.4rem, calc(26 * var(--vw)), 9rem); position: relative; z-index: 1; }
+.fp-svcpage .fp-top10-item .fp-order { display: none; }
+@media (min-width: 701px) {
+    .fp-svcpage .fp-row-top10 .fp-row-track { gap: 1.1rem; }
+    .fp-svcpage .fp-top10-item .fp-poster { width: clamp(9rem, 9.4vw, 10.6rem); }
+    .fp-svcpage .fp-top10-num { margin-right: -1.6rem; font-size: 10.6rem; }
+    .fp-svcpage .fp-top10-num.is-one { margin-right: -0.6rem; }
+}
+.fp-svcpage .fp-top10-item:hover .fp-top10-num, .fp-svcpage .fp-top10-item:focus-within .fp-top10-num {
+    opacity: 1; background-image: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 70%, #fff) 0%, var(--vd-svc) 55%, color-mix(in srgb, var(--vd-svc) 60%, #000) 100%);
+}
+html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
+/* capas das filas como na A: cantos de 0,8 rem, sombra só nas filas, sobem ao passar o rato */
+.fp-svcpage .fp-poster { border-radius: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.1); }
+.fp-svcpage .fp-row-track { gap: 0.8rem; }
+.fp-svcpage .fp-row-track .fp-poster.is-filled { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
+.fp-svcpage .fp-poster.is-filled:hover { border-color: rgba(255, 255, 255, 0.6); }
+@media (hover: hover) { .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: translateY(-3px); } }
+@media (min-width: 701px) { .fp-svcpage .fp-row-track { grid-auto-columns: clamp(8.6rem, 10vw, 10.5rem); } .fp-svcpage .fp-row-top10 .fp-row-track { grid-auto-columns: max-content; } }
+@media (prefers-reduced-motion: reduce) { .fp-svcpage .fp-top10-num { transition: none; } .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: none; } }
+
+/* barra de baixo do telemóvel: vidro mais opaco (fundo escuro semitransparente 0,78 e desfoque de 24 px) para os botões se verem; ícones e texto a branco, contraste acima de 4,5:1 */
+@media (max-width: 700px) {
+    html[data-fp-route="servico"] .fp-bnav { background: rgba(12, 12, 18, 0.78); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); border-color: rgba(255, 255, 255, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 34px rgba(0, 0, 0, 0.5); }
+    html[data-fp-route="servico"] .fp-tab { color: #fff; }
+    html[data-fp-route="servico"] .fp-tab:not(.selected) svg { opacity: 0.88; }
+    html[data-fp-route="servico"] .fp-tab:not(.selected) .fp-tab-label { opacity: 0.88; }
+    html[data-fp-route="servico"] .fp-tab.selected .fp-tab-label { opacity: 1; }
+    html[data-fp-route="servico"] .fp-tab.selected { background: rgba(255, 255, 255, 0.2); }
 }

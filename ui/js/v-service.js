@@ -153,33 +153,21 @@
         b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
         return b;
     }
-    // ---------- fundo ambiente (desenho «Vidro») ----------
-    // duas manchas de cor desfocadas por trás de tudo: uma na cor do serviço e outra na cor dominante do fundo do destaque (lida de uma miniatura de 24x14 px, uma vez por imagem);
-    // sem leitura possível (CORS) a segunda usa um tom quente neutro
-    var AMB = {};
-    function paintAmb(c, how) {
-        var r = document.documentElement;
-        r.style.setProperty('--vd-img', c); r.setAttribute('data-amb', how);
+    // ---------- fundo (desenho «Vidro», versão final) ----------
+    // a cor da página vem do SERVIÇO: um tom muito escuro e sóbrio com a cor presente, o mesmo do topo ao fundo (sem faixa no topo); só um brilho suave da cor do serviço que se funde no mesmo tom.
+    // os serviços que não estão na tabela derivam o tom da cor do serviço
+    var BASE = { netflix: '#1A0709', disney: '#07102A', prime: '#061A24', hbo: '#120A26', appletv: '#121214', paramount: '#071433', globoplay: '#10150A', clarovideo: '#1A0F06', cinemateca: '#16110B' };
+    function hexHsl(hex) {
+        var c = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!c) return { h: 24, s: 0.3 };
+        var r = parseInt(c[1].slice(0, 2), 16) / 255, g = parseInt(c[1].slice(2, 4), 16) / 255, b = parseInt(c[1].slice(4), 16) / 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+        if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+        return { h: h, s: mx ? d / mx : 0 };
     }
-    function ambFallback() { paintAmb('hsl(22 46% 56%)', 'neutro'); }
-    function ambFrom(img, key) {
-        if (AMB[key]) return paintAmb(AMB[key], 'imagem');
-        try {
-            var cv = document.createElement('canvas'); cv.width = 24; cv.height = 14;
-            var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, 24, 14);
-            var d = cx.getImageData(0, 0, 24, 14).data, R = 0, G = 0, B = 0, W = 0;
-            for (var i = 0; i < d.length; i += 4) {
-                var mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), wgt = (mx - mn) + 8;
-                if (mx < 24) wgt *= 0.15;   // os pretos puros quase não contam
-                R += d[i] * wgt; G += d[i + 1] * wgt; B += d[i + 2] * wgt; W += wgt;
-            }
-            R /= W; G /= W; B /= W;
-            var mx2 = Math.max(R, G, B), mn2 = Math.min(R, G, B), dd = mx2 - mn2, h = 0;
-            if (dd) { h = mx2 === R ? ((G - B) / dd) % 6 : mx2 === G ? (B - R) / dd + 2 : (R - G) / dd + 4; h *= 60; if (h < 0) h += 360; }
-            var sat = mx2 ? dd / mx2 : 0;
-            AMB[key] = 'hsl(' + Math.round(h) + ' ' + Math.round(Math.min(70, Math.max(28, sat * 100)) ) + '% 54%)';
-            paintAmb(AMB[key], 'imagem');
-        } catch (e) { ambFallback(); }
+    function paintBase(s) {
+        var r = document.documentElement, base = BASE[s.id];
+        if (!base) { var hs = hexHsl(s.color), sat = Math.round(Math.min(0.62, Math.max(0.3, hs.s * 0.6)) * 100); base = 'hsl(' + Math.round(hs.h) + ' ' + sat + '% 8.5%)'; }
+        r.style.setProperty('--vd-base', base); r.style.setProperty('--vd-svc', s.color); r.style.setProperty('--vd-img', s.color); r.setAttribute('data-amb', 'servico');
     }
     var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
     // "Mais tarde": põe o título na lista (ou tira, se já lá está): o mesmo gesto e os mesmos rótulos da ficha; no telemóvel só o ícone, no Mac ícone e texto
@@ -200,31 +188,14 @@
         ctx.cleanups.push(FP.on('library', paint));
         return b;
     }
-    // cartão do desenho «Vidro»: imagem larga real de cantos arredondados, nome e tipo/ano por baixo
-    function cardEl(m, i, ctx) {
-        var b = el('button', 'fp-vd-card'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id);
-        var im = el('div', 'fp-vd-card-img'), img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
-        img.onload = function () { b.classList.add('img-ready'); };
-        img.onerror = function () { var alt = m.poster; if (alt && img.src !== alt) { img.src = alt; } else { img.remove(); b.classList.add('no-img'); } };
-        img.src = m.background || m.poster || '';
-        im.appendChild(img); im.appendChild(el('span', 'fp-vd-card-n', String(i + 1))); b.appendChild(im);
-        b.appendChild(el('div', 'fp-vd-card-t', m.name || ''));
-        b.appendChild(el('div', 'fp-vd-card-s', [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo].filter(Boolean).join(' · ')));
-        b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
-        return b;
-    }
     function fillHero(hero, m, ctx) {
         hero.innerHTML = '';
         if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
-            var src = m.background || FP.backdrop(m.id) || '', cors = true;
-            bg.onerror = function () {
-                // o servidor da imagem pode não aceitar o pedido com CORS (preciso para ler a cor): tenta sem, e a mancha usa o tom neutro
-                if (cors) { cors = false; bg.removeAttribute('crossorigin'); ambFallback(); bg.src = src; } else bg.remove();
-            };
-            bg.onload = function () { bg.classList.add('is-ready'); if (cors) ambFrom(bg, src); };
-            bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async'; bg.crossOrigin = 'anonymous';
-            if (!src) ambFallback();
+            var src = m.background || FP.backdrop(m.id) || '';
+            bg.onerror = function () { bg.remove(); };
+            bg.onload = function () { bg.classList.add('is-ready'); };
+            bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = src;
             hero.appendChild(bg);
         }
@@ -398,7 +369,7 @@
     }
     function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10 fp-row-cards' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track');
         row.appendChild(track);
@@ -419,8 +390,9 @@
                 var frag = document.createDocumentFragment();
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && !m.order) m = Object.assign({}, m, { order: i + 1 });
-                    if (sec.top10) { frag.appendChild(cardEl(m, i, ctx)); return; }
-                    frag.appendChild(posterEl(m, sec.numbered, ctx));
+                    var p = posterEl(m, sec.numbered || sec.top10, ctx);
+                    if (sec.top10) { var wrap = el('div', 'fp-top10-item'); wrap.appendChild(el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1))); wrap.appendChild(p); frag.appendChild(wrap); }
+                    else frag.appendChild(p);
                 });
                 track.appendChild(frag);
             }
@@ -477,7 +449,7 @@
         rs.setProperty('--svc-bg0', bg[0]); rs.setProperty('--svc-bg1', bg[1]);
         // telemóvel: a cápsula do topo é de vidro tingido com a cor do serviço, semi-opaca (64 %): o conteúdo que rola por baixo ainda se adivinha e o logótipo lê-se sobre cartazes carregados
         (function () { var h = String(bg[1]).replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); rs.setProperty('--svc-cap', 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',.64)'); })();
-        rs.setProperty('--vd-svc', s.color); ambFallback();   // até a imagem do destaque chegar (ou se falhar)
+        paintBase(s);
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         var sel = restore && restore.svc === s.id && restore.sel ? restore.sel : {};
@@ -574,7 +546,7 @@
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         return {
             el: page,
-            destroy: function () { alive = false; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); document.documentElement.removeAttribute('data-amb'); }
+            destroy: function () { alive = false; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); }
         };
     });
 })(window);
