@@ -1,0 +1,21 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+JUnit version 4.13.2
+GFTR fixture falas=108 traduzidas=108 ms=1049 carregar_ms=706 pico_kb=342564
+
+Thread 25 "Keep-Alive-Time" received signal SIGABRT, Aborted.
+[Switching to Thread 0xffff77df11a0 (LWP 6896)]
+__pthread_kill_implementation (threadid=281472692851104, signo=signo@entry=6, no_tid=no_tid@entry=0) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+=> 0xfffff7de7468 <__pthread_kill_implementation+312>:	cmn	w0, #0x1, lsl #12
+   0xfffff7de746c <__pthread_kill_implementation+316>:	csneg	w0, wzr, w0, ls	// ls = plast
+   0xfffff7de7470 <__pthread_kill_implementation+320>:	b	0xfffff7de73ec <__pthread_kill_implementation+188>
+#0  __pthread_kill_implementation (threadid=281472692851104, signo=signo@entry=6, no_tid=no_tid@entry=0) at ./nptl/pthread_kill.c:44
+#1  0x0000fffff7de74d0 in __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  0x0000fffff7d9cb3c in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#3  0x0000fffff7d87e00 in __GI_abort () at ./stdlib/abort.c:79
+#4  0x0000ffffc0b6b334 in ?? () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#5  0x0000ffffc0b6b350 in ?? () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+#6  <signal handler called>
+#7  0x0000ffffe0d5cff8 in ?? ()
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)

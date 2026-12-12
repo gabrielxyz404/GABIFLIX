@@ -1,0 +1,17 @@
+6:Thread 25 "Keep-Alive-Time" received signal SIGABRT, Aborted.
+7-[Switching to Thread 0xffff77df11a0 (LWP 6896)]
+8-__pthread_kill_implementation (threadid=281472692851104, signo=signo@entry=6, no_tid=no_tid@entry=0) at ./nptl/pthread_kill.c:44
+9-warning: 44	./nptl/pthread_kill.c: No such file or directory
+10:=> 0xfffff7de7468 <__pthread_kill_implementation+312>:	cmn	w0, #0x1, lsl #12
+11:   0xfffff7de746c <__pthread_kill_implementation+316>:	csneg	w0, wzr, w0, ls	// ls = plast
+12:   0xfffff7de7470 <__pthread_kill_implementation+320>:	b	0xfffff7de73ec <__pthread_kill_implementation+188>
+13-#0  __pthread_kill_implementation (threadid=281472692851104, signo=signo@entry=6, no_tid=no_tid@entry=0) at ./nptl/pthread_kill.c:44
+14:#1  0x0000fffff7de74d0 in __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+15:#2  0x0000fffff7d9cb3c in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+16:#3  0x0000fffff7d87e00 in __GI_abort () at ./stdlib/abort.c:79
+17-#4  0x0000ffffc0b6b334 in ?? () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+18-#5  0x0000ffffc0b6b350 in ?? () from /home/runner/work/GABIFLIX/GABIFLIX/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+19:#6  <signal handler called>
+20-#7  0x0000ffffe0d5cff8 in ?? ()
+21-Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+Flags:\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\fp\asimd\evtstrm\aes\pmull\sha1\sha2\crc32\atomics\fphp\asimdhp\cpuid\asimdrdm\jscvt\fcma\lrcpc\dcpop\sha3\sm3\sm4\asimddp\sha512\sve\asimdfhm\uscat\ilrcpc\flagm\sb\paca\pacg\dcpodp\sve2\sveaes\svebitperm\svesha3\svesm4\flagm2\frint\svei8mm\svebf16\i8mm\bf16\rng\ecv\afp
