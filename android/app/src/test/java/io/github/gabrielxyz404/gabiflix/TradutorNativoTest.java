@@ -51,15 +51,12 @@ public class TradutorNativoTest {
             for (int i = 0; i < 4; i++) System.out.println("GFTR " + SubTranslate.fmt(es.get(i).startMs) + " | " + es.get(i).plain.replace('\n', ' ') + "  =>  " + back.get(i).plain.replace('\n', ' '));
             // o inglês não pode ter sobrado em todas as falas
             assertTrue(!pt.contains("Alice was beginning to get very tired"));
+            filme(eng, en);
         } finally { eng.close(); }
     }
 
-    @Test public void filmeInteiroDe1500Falas() throws Exception {
-        String so = env("GF_BERGAMOT_SO"), fx = env("GF_FIXTURE");
-        Assume.assumeTrue(so != null && fx != null);
-        assertTrue(NativeBergamot.loadFrom(so));
-        File md = new File(env("GF_MODEL_DIR") != null ? env("GF_MODEL_DIR") : Files.createTempDirectory("enpt").toString());
-        String base = new String(Files.readAllBytes(new File(fx).toPath()), StandardCharsets.UTF_8);
+    /** uma legenda do tamanho de um filme (~1500 falas), com o MESMO modelo (um por processo) */
+    private static void filme(NativeBergamot eng, String base) throws Exception {
         List<SubTranslate.Entry> one = SubTranslate.parse(base);
         // 14 cópias da fixture, cada uma deslocada: 1512 falas (um filme de ~2 h)
         long span = one.get(one.size() - 1).endMs + 5000;
@@ -70,8 +67,7 @@ public class TradutorNativoTest {
         }
         String en = sb.toString();
         List<SubTranslate.Entry> es = SubTranslate.parse(en);
-        NativeBergamot eng = abrir(md);
-        try {
+        {
             SubTranslate.Stats st = SubTranslate.translate(es, eng, 0, 48, 0, null, null);
             String pt = SubTranslate.toSrt(es);
             long peak = NativeBergamot.peakRssKb();
@@ -81,6 +77,6 @@ public class TradutorNativoTest {
             if (out != null) Files.write(new File(out).toPath(), (line + "\n").getBytes(StandardCharsets.UTF_8));
             assertTrue(st.total >= 1500);
             assertNull(TradutorRegras.validate(en, pt));
-        } finally { eng.close(); }
+        }
     }
 }

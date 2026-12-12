@@ -17,6 +17,9 @@
 using namespace marian::bergamot;
 
 namespace {
+// o Marian regista registadores globais ao ler a configuração e aborta o processo se um segundo modelo for criado no mesmo processo:
+// por isso é UM modelo por processo (o TradutorService morre no fim de cada tradução) e um segundo pedido falha com uma exceção em vez de abortar
+bool g_used = false;
 struct Handle {
   std::unique_ptr<BlockingService> svc;
   std::shared_ptr<TranslationModel> model;
@@ -38,6 +41,8 @@ std::string toStd(JNIEnv* env, jbyteArray a) {
 extern "C" {
 
 JNIEXPORT jlong JNICALL Java_io_github_gabrielxyz404_gabiflix_NativeBergamot_nCreate(JNIEnv* env, jclass, jstring cfg) {
+  if (g_used) { throwJava(env, "bergamot: só um modelo por processo"); return 0; }
+  g_used = true;
   try {
     const char* p = env->GetStringUTFChars(cfg, nullptr);
     std::string path(p ? p : "");
