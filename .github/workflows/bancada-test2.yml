@@ -1,0 +1,73 @@
+# TEST2 fechado (60 filmes novos): so constroi a cache do audio (flac, VAD) e o oraculo. NENHUM motor nem variante corre (SO_ORACULO=1); nunca publica.
+# A cache fica neste ramo (bancada-test2): a corrida final do TEST2 tem de ser feita neste mesmo ramo para a reaproveitar.
+name: Bancada TEST2 (cache e oraculo)
+on:
+  push:
+    branches: ['bancada-test2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  filmes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Catalogo do TEST2
+        run: |
+          cp tools/bancada-real/catalogo-test2.json catalogo-uso.json
+          python3 - <<'PY'
+          import json
+          c = json.load(open('catalogo-uso.json'))
+          mine = [f['id'] for i, f in enumerate(c['filmes']) if i % 10 == ${{ matrix.shard }}]
+          open('meus.txt', 'w').write("\n".join(mine) + "\n")
+          print("filmes deste grupo:", len(mine), "de", len(c['filmes']))
+          PY
+      - name: Cache do áudio
+        uses: actions/cache@v4
+        with:
+          path: cache-filmes
+          key: bancada-test2-audio-v1-${{ matrix.shard }}-${{ hashFiles('catalogo-uso.json') }}
+          restore-keys: |
+            bancada-test2-audio-v1-${{ matrix.shard }}-
+      - name: Compilar o motor e a bancada
+        run: tools/bancada-real/build.sh /tmp/bancada-cls 2>&1 | grep -v '^Note'
+      - name: Cache e oráculo (sem motor)
+        env:
+          SO_ORACULO: '1'
+        run: |
+          mkdir -p cache-filmes res
+          while read id; do
+            [ -z "$id" ] && continue
+            timeout 3600 python3 tools/bancada-real/filme.py catalogo-uso.json "$id" cache-filmes res < /dev/null || echo "FALHOU $id"
+            rm -f cache-filmes/$id/pcm.raw
+          done < meus.txt
+          du -sh cache-filmes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.shard }}
+          path: res
+  agregados:
+    needs: [filmes]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: res-*
+          merge-multiple: true
+          path: res
+      - name: So contagens agregadas
+        run: python3 tools/bancada-real/agregados.py res | tee agregados.txt

@@ -195,7 +195,8 @@ public final class Bancada {
         String coer = coherence(ctx);
         // 3) o caminho do produto
         List<SubtitleSync.Cand> pool = buildPool(ctx);
-        Eng eng = pool.isEmpty() ? null : engine(ctx, pool);
+        final boolean soOraculo = "1".equals(System.getenv("SO_ORACULO"));   // TEST2: so a cache e o oraculo, NENHUM motor corre
+        Eng eng = pool.isEmpty() || soOraculo ? null : engine(ctx, pool);
         // 4) resultado
         J j = new J().obj();
         j.s("id", ctx.id).s("imdb", ctx.imdb).s("fname", ctx.fname).i("dur_ms", ctx.durMs).i("size", ctx.size).i("fps_milli", ctx.fpsMilli).s("hash", ctx.hash);
@@ -251,7 +252,7 @@ public final class Bancada {
         }
         j.i("pt_n", nPt).i("pt_pool_n", nPtPool).i("pt_boas", goodAll).i("pt_boas_pool", goodPool);
         if (eng != null) j.raw("motor", eng.toJson(ctx)); else j.raw("motor", "null");
-        if (!pool.isEmpty()) {
+        if (!pool.isEmpty() && !soOraculo) {
             Eng e5;
             try { e5 = engineV5(ctx, pool); } catch (Throwable t) { e5 = new Eng(); e5.kind = "ERROR"; e5.note = "v5: " + t; t.printStackTrace(); }
             j.raw("motor_v5", e5.toJson(ctx));
