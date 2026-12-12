@@ -1,0 +1,33 @@
+# Alarga o catálogo da bancada real (só dispatch manual; só constrói o catálogo, não corre filmes; nunca publica). Sem chaves.
+name: Catálogo alargado (bancada real)
+on:
+  workflow_dispatch:
+    inputs:
+      max_catalogo:
+        description: 'nº total de filmes (inclui os já existentes)'
+        default: '150'
+permissions:
+  contents: read
+jobs:
+  catalogo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Construir o catálogo (mantém os filmes existentes)
+        run: python3 tools/bancada-real/catalogo.py catalogo-novo.json --max ${{ inputs.max_catalogo }} --paralelo 6 --base tools/bancada-real/catalogo.json
+      - name: Catálogo em base64 (para o copiar do registo)
+        run: |
+          python3 - <<'PY'
+          import base64, gzip
+          b = base64.b64encode(gzip.compress(open('catalogo-novo.json','rb').read())).decode()
+          print("=====CATALOGO-INICIO %d" % len(b))
+          for i in range(0, len(b), 400): print("CT " + b[i:i+400])
+          print("=====CATALOGO-FIM")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogo-novo
+          path: catalogo-novo.json

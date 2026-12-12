@@ -10,7 +10,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import *
 
 VIDEO_EXT = re.compile(r"\.(mp4|mkv|avi|m4v|mov|mpg|mpeg|ogv|webm|wmv)$", re.I)
-COLECOES = ["feature_films", "SciFi_Horror", "film_noir", "comedy_films", "classic_cinema", "FeatureFilms", "moviesandfilms"]
+COLECOES = ["feature_films", "SciFi_Horror", "film_noir", "comedy_films", "classic_cinema", "FeatureFilms", "moviesandfilms",
+            # alargamento (anos 50-80): colecoes de longas de dominio publico do archive.org
+            "Film_Noir", "sci-fi_horror", "silent_films_and_early_cinema", "classic_tv_movies", "western_films", "drive-in-movies", "horror_movies", "scifi_movies", "action_movies", "comedy_movies"]
 
 
 def norm(s):
@@ -124,6 +126,17 @@ def escolher_ficheiro(ia):
     return {"nome": f["name"], "size": size, "length": ln, "formato": f.get("format", ""), "url": "https://archive.org/download/%s/%s" % (urllib.parse.quote(ia), urllib.parse.quote(f["name"]))}
 
 
+def sonda_audio(url):
+    """canais do primeiro fluxo de audio e do melhor fluxo (ffprobe): (max_canais, n_fluxos, codec do primeiro); 5.1 = 6 canais"""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-rw_timeout", "60000000", "-select_streams", "a", "-show_entries", "stream=channels,codec_name", "-of", "json", url],
+                           capture_output=True, text=True, timeout=120)
+        ss = (json.loads(r.stdout or "{}")).get("streams") or []
+        return (max([int(s.get("channels") or 0) for s in ss] or [0]), len(ss), (ss[0].get("codec_name") if ss else "") or "")
+    except Exception:
+        return 0, 0, ""
+
+
 def sonda_fps(url):
     """fps e duração do contentor pelo ffprobe (leitura de alguns pedidos Range); (fpsMilli, duração_s) ou (0, 0)"""
     try:
@@ -163,19 +176,22 @@ def trabalhar(c):
     if npt < 1:
         return None, "sem legendas PT (eng=%d)" % neng
     fps, dur = sonda_fps(f["url"])
+    canais, nfluxos, codec = sonda_audio(f["url"])
     slug = re.sub(r"[^a-z0-9]+", "_", norm(nome)).strip("_")[:40] + "_" + imdb
     return {"id": slug, "imdb": imdb, "titulo": nome, "ano": ano, "ia": c["ia"], "ficheiro": fname, "formato": f["formato"], "url": f["url"], "size": f["size"], "hash": hsh,
-            "duracao_s_ia": f["length"], "duracao_s": dur, "fpsMilli": fps, "downloads": c["downloads"],
+            "duracao_s_ia": f["length"], "duracao_s": dur, "fpsMilli": fps, "audio_canais": canais, "audio_fluxos": nfluxos, "audio_codec": codec, "downloads": c["downloads"],
             "addon": {"pt": npt, "eng": neng, "hash_itens": nh, "hash_pt": nhpt, "total": len(todas)}}, "ok"
 
 
 def main():
     out = sys.argv[1]
-    mx, par = 90, 6
+    mx, par, base = 90, 6, None
     a = sys.argv[2:]
     while a:
         if a[0] == "--max":
             mx = int(a[1]); a = a[2:]
+        elif a[0] == "--base":
+            base = a[1]; a = a[2:]
         elif a[0] == "--paralelo":
             par = int(a[1]); a = a[2:]
         else:
@@ -183,6 +199,16 @@ def main():
     cands = descobrir(max(400, mx * 8))
     log("candidatos:", len(cands))
     films, motivos, usados_imdb = [], {}, set()
+    antigos = []
+    if base and os.path.exists(base):
+        # alargamento: mantem os filmes do catalogo anterior (mesmos ids, logo as mesmas dobras) e so acrescenta novos
+        antigos = json.load(open(base, encoding="utf-8")).get("filmes", [])
+        usados_imdb = {f["imdb"] for f in antigos}
+        films = list(antigos)
+        log("base:", len(antigos), "filmes mantidos")
+        with ThreadPoolExecutor(par) as ex2:
+            for f, (c_, n_, k_) in zip(antigos, ex2.map(lambda f: sonda_audio(f["url"]), antigos)):
+                f["audio_canais"], f["audio_fluxos"], f["audio_codec"] = c_, n_, k_
     t0 = time.time()
     with ThreadPoolExecutor(par) as ex:
         futs = {}
@@ -209,6 +235,7 @@ def main():
                     res, why = None, "erro %s" % type(e).__name__
                 if res and res["imdb"] not in usados_imdb:
                     usados_imdb.add(res["imdb"])
+                    res["novo"] = True
                     films.append(res)
                     log("FILME %d: %s (%s) imdb=%s ia=%s %s MB fps=%s PT=%d eng=%d hash=%d/%d" % (len(films), res["titulo"], res["ano"], res["imdb"], res["ia"], res["size"] // 1048576, res["fpsMilli"],
                                                                                        res["addon"]["pt"], res["addon"]["eng"], res["addon"]["hash_pt"], res["addon"]["hash_itens"]))
@@ -221,7 +248,9 @@ def main():
     # as ferramentas só usam um nome por filme: o id é único
     cat = {"gerado_em": time.strftime("%Y-%m-%d", time.gmtime()), "origem": "archive.org (domínio público) + Cinemeta + addon público de legendas do Stremio; sem chaves", "filmes": films}
     json.dump(cat, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    log("novos:", sum(1 for f in films if f.get("novo")), "| novos 5.1+:", sum(1 for f in films if f.get("novo") and f.get("audio_canais", 0) >= 6), "| novos 1950-89:", sum(1 for f in films if f.get("novo") and 1950 <= f["ano"] <= 1989))
     log("catálogo: %d filmes em %d s; recusados: %s" % (len(films), time.time() - t0, json.dumps(motivos, ensure_ascii=False)))
+    log("canais de audio:", {k: sum(1 for f in films if f.get("audio_canais") == k) for k in sorted({f.get("audio_canais", 0) for f in films})}, "| 5.1 ou mais:", sum(1 for f in films if f.get("audio_canais", 0) >= 6), "| 1950-89:", sum(1 for f in films if 1950 <= f["ano"] <= 1989))
     log("fps:", {k: sum(1 for f in films if f["fpsMilli"] == k) for k in sorted({f["fpsMilli"] for f in films})})
     log("itens com hash do addon (PT):", sum(1 for f in films if f["addon"]["hash_pt"] > 0), "filmes")
 
