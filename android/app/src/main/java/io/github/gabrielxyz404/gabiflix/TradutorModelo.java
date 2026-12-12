@@ -25,8 +25,6 @@ final class TradutorModelo {
 
     interface Progress { void on(long done, long total); }
 
-    static File dir(android.content.Context c) { return new File(c.getFilesDir(), "traducao/enpt"); }
-
     /** o modelo está completo (manifesto + os 3 ficheiros com o tamanho certo + config) */
     static boolean present(File d) { return version(d) != null; }
 

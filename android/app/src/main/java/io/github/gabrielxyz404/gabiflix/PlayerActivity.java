@@ -2577,6 +2577,7 @@ public class PlayerActivity extends Activity {
                     else {
                         sr.pt.addAll(plain.pt);
                         if (sr.refs.isEmpty()) { sr.refs.addAll(plain.refs); sr.refsAssumed = plain.refsAssumed; }
+                        if (sr.en.isEmpty()) sr.en.addAll(plain.en);   // inglês para a tradução no aparelho
                         if (!sr.ok) sr.ok = plain.ok;
                     }
                 }
@@ -2717,8 +2718,10 @@ public class PlayerActivity extends Activity {
             if (ar.freeScaled > 0) refLine += "; " + ar.freeScaled + " com escala livre";
             refTrusted = (ar.refKind.equals("outro idioma") && (fEmbRef || sr != null && !sr.refsAssumed)) || ar.refKind.equals("PT do hash");
             final String fIdLine = idLine, fRefLine = refLine;
+            final java.util.List<SubtitleSync.Found> enForTr = sr == null ? null : new ArrayList<>(sr.en);
             ui.post(() -> {
                 cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs();
+                startTradutor(enForTr);
                 if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
             });
         }).start();
@@ -2780,6 +2783,80 @@ public class PlayerActivity extends Activity {
             panelTrack = id;
             syncDelayToTrack(id);
             notice("Legenda em português (" + name + ", tradução por IA) pronta", 4000);
+        });
+    }
+
+    // ---------- tradução no aparelho (só telemóvel; a TV nunca): ver TradutorFlow ----------
+    private TradutorFlow tradutor;
+    private volatile SubtitleSync.Cand trCand;
+
+    private void startTradutor(java.util.List<SubtitleSync.Found> en) {
+        String off = TradutorFlow.unavailable(this, tv, TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA)));
+        if (off != null) { glog("tradução no aparelho: desligada (" + off + ")"); return; }
+        tradutor = new TradutorFlow(new TradutorFlow.Host() {
+            @Override public android.content.Context ctx() { return PlayerActivity.this; }
+            @Override public boolean dead() { return destroyed || isFinishing(); }
+            @Override public boolean subsAttached() { return subsAttached; }
+            @Override public boolean aiStarted() { return aiSubStarted; }
+            @Override public boolean aiPending() { return aiSubPending; }
+            @Override public boolean ptAvailable() { for (SubtitleSync.Cand c : new ArrayList<>(cands)) if (c != trCand) return true; return false; }
+            @Override public boolean embeddedPtFull() { return embeddedPtId != NO_TRACK && player != null && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK; }
+            @Override public String titleId() { return metaId; }
+            @Override public String fileId() { return srcHash != null ? srcHash : String.valueOf(srcName); }
+            @Override public String videoUrl() { return url; }
+            @Override public String fetchText(String u) { return PlayerActivity.fetchText(u); }
+            @Override public void log(String m) { ui.post(() -> glog(m)); }
+            @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
+            @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
+            @Override public void report(String body, String result) { try { CrashReporter.analise("traducao_aparelho", result, "", 1.0, 0, 0, "traducao", url, player == null ? 0 : Math.max(0, player.getLength()), 1, body); } catch (Throwable ignored) {} }
+        }, en);
+        // o sincronizador recusou a PT (relatório "sem_confianca"): se foram todas e há inglesa que prova a versão, a tradução é último recurso válido
+        CrashReporter.analiseHook = (origin, result) -> {
+            if (!"automatico".equals(origin) || !"sem_confianca".equals(result)) return;
+            ui.post(() -> {
+                SubtitleSync.Cand ac = activeCand();
+                int n = 0;
+                for (SubtitleSync.Cand c : new ArrayList<>(cands)) if (c != trCand) n++;
+                if (tradutor != null && ac != null && ac != trCand) tradutor.ptNotConfirmed(ac, n);
+            });
+        };
+        tradutor.start();
+    }
+
+    /** a tradução ficou pronta: junta-a como mais uma faixa ("PT (tradução no aparelho)") e, se não há PT melhor nem escolha da pessoa, ativa-a */
+    private void lateAttachTr(final TradutorFlow.Result r) {
+        if (player == null || destroyed || isFinishing()) return;
+        if (!subsAttached) { ui.postDelayed(() -> lateAttachTr(r), 1000); return; }
+        boolean plain = false;
+        for (SubtitleSync.Cand c : cands) if (c != trCand) plain = true;
+        if (plain && !r.forced) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
+        java.io.File dir = new java.io.File(getCacheDir(), "legendas");
+        if (!dir.exists()) dir.mkdirs();
+        SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
+        fo.origin = "Tradução no aparelho";
+        SubtitleSync.Cand c = candFromText(fo, 901, new java.io.File(dir, "tr-1.srt"), r.srt);
+        if (c == null) { glog("tradução no aparelho: o resultado não passou como legenda PT"); return; }
+        Uri b = blankSubtitle(71);
+        if (b == null) return;
+        c.uri = b;
+        trCand = c;
+        final java.util.HashSet<Integer> before = trackIds();
+        try { player.addSlave(0 /* legenda */, b, false); }
+        catch (Throwable th) { glog("tradução no aparelho: o libVLC não aceitou a faixa: " + th); return; }
+        addedSubs++;
+        attached.add(c);
+        cands.add(c);
+        candsSnap = new ArrayList<>(cands);
+        subLabels.add(SubTranslate.LABEL);
+        glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
+        try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
+        awaitNewTrack(before, 24, id -> {
+            if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
+            if (userPickedSub) { notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
+            player.setSpuTrack(id);
+            panelTrack = id;
+            syncDelayToTrack(id);
+            notice("Legenda em português (tradução no aparelho) pronta", 4000);
         });
     }
 
@@ -4215,6 +4292,7 @@ public class PlayerActivity extends Activity {
         android.util.Log.i("GFLIFE", "PlayerActivity.onDestroy finishing=" + isFinishing());
         final long tAll = SystemClock.elapsedRealtime();
         hideAcertadas();
+        if (tradutor != null) { tradutor.cancel(); tradutor = null; CrashReporter.analiseHook = null; }   // sair do vídeo cancela a tradução (o processo dela morre)
         if (flow != null) flow.destroy();
         ui.removeCallbacksAndMessages(null);
         if (memTel != null) { memTel.stop(); memTel = null; }

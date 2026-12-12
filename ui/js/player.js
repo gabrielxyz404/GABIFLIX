@@ -22,7 +22,9 @@
         return { bases: FP.addons.streamBases(addons, meta.type, videoId), subBases: FP.addons.subtitleBases(addons, meta.type, videoId), srcAddon: srcAddon, srcName: String(stream.name || '').replace(/\n/g, ' '),
             srcTitle: String(stream.description || ''), srcFile: h.filename || '', srcSize: h.videoSize || 0, metaBase: FP.CINEMETA, title: episodeTitle(meta, videoId),
             // 4K de verdade: a chave da fonte (nome do ficheiro + tamanho) e se dizia 4K; o leitor mede a imagem e, se não for 4K, regista-o (window.gfNot4k)
-            srcKey: FP.sources.res.streamKey(stream), srcClaim4k: FP.sources.res.claims4k(stream.name, stream.description || stream.title) ? 1 : 0 };
+            srcKey: FP.sources.res.streamKey(stream), srcClaim4k: FP.sources.res.claims4k(stream.name, stream.description || stream.title) ? 1 : 0,
+            // definição "Tradução no aparelho" (ligada por omissão): sem PT, o leitor traduz a inglesa no próprio aparelho (telemóvel e Mac)
+            traducao: FP.settings.get('traducaoAparelho') !== false };
     }
 
     // devolve true se o player nativo abriu; false se não há ponte (navegador) ou a fonte não tem link direto

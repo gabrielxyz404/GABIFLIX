@@ -1,7 +1,10 @@
 name: Tradutor no aparelho (provas, sem publicar)
 
-# Só dispara nos ramos tradutor-aparelho-run-*; nunca publica nada. Compila o Bergamot (tradutor do Firefox) em ARM64 para o Android (NDK) e para Linux ARM
-# (onde corre o teste que traduz uma legenda inglesa de verdade), mede o tempo e a RAM, e junta o resultado num ramo tradutor-aparelho-out-<n>.
+# Só dispara nos ramos tradutor-aparelho-run-*; nunca publica nada. Provas:
+#  - nativo-android: o Bergamot (tradutor do Firefox) compilado com o NDK para arm64 (a biblioteca que vai no APK de 64 bits)
+#  - arm-traduz: no Linux ARM (mesma ponte JNI) descarrega o modelo pelo código do app, traduz uma legenda EN de fixture, confirma português + os mesmos tempos e mede
+#    uma legenda de filme (~1500 falas): tempo e RAM de pico
+#  - apk: testes JVM do app + quanto o APK cresce com a biblioteca (por processador)
 on:
   push:
     branches: ['tradutor-aparelho-run-*']
@@ -24,13 +27,14 @@ jobs:
       - name: Compilar o Bergamot para Android arm64 (NDK)
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          echo "NDK: $ANDROID_NDK_HOME"; cmake --version | head -1
+          echo "NDK: $ANDROID_NDK_HOME"
           set -o pipefail; tools/traducao/nativo/compilar.sh android-arm64 2>&1 | tee compilar-android.log | tail -60
       - name: Tamanho
         run: |
-          ls -la tools/traducao/nativo/saida/android-arm64
-          file tools/traducao/nativo/saida/android-arm64/libgfbergamot.so
-          gzip -c tools/traducao/nativo/saida/android-arm64/libgfbergamot.so | wc -c | sed 's/^/gzip bytes: /'
+          L=tools/traducao/nativo/saida/android-arm64/libgfbergamot.so
+          ls -la "$L"; file "$L"
+          echo "gzip bytes: $(gzip -9 -c "$L" | wc -c)"
+          "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -d "$L" | grep -E "NEEDED|SONAME"
       - uses: actions/upload-artifact@v4
         with:
           name: libgfbergamot-android-arm64
@@ -39,7 +43,7 @@ jobs:
         if: failure()
         run: grep -n -E "error|Error|undefined reference" compilar-android.log | head -40 || true
 
-  nativo-linux-arm:
+  arm-traduz:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:
@@ -53,12 +57,71 @@ jobs:
         with:
           path: tools/traducao/nativo/saida/linux-arm64
           key: bergamot-linux-arm64-${{ hashFiles('tools/traducao/nativo/**') }}
-      - name: Compilar (Linux ARM)
+      - name: Compilar (Linux ARM, a mesma ponte JNI)
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake git
           set -o pipefail; tools/traducao/nativo/compilar.sh linux-arm64 2>&1 | tee compilar-linux.log | tail -60
-      - uses: actions/upload-artifact@v4
+      - name: Traduzir a legenda de fixture e medir um filme de ~1500 falas
+        run: |
+          set -o pipefail
+          mkdir -p cp classes out
+          M=https://repo1.maven.org/maven2
+          curl -fsSL -o cp/junit.jar $M/junit/junit/4.13.2/junit-4.13.2.jar
+          curl -fsSL -o cp/hamcrest.jar $M/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
+          curl -fsSL -o cp/json.jar $M/org/json/json/20240303/json-20240303.jar
+          J=android/app/src/main/java/io/github/gabrielxyz404/gabiflix
+          T=android/app/src/test/java/io/github/gabrielxyz404/gabiflix
+          javac -d classes -cp "cp/*" $J/SubTranslate.java $J/SubtitleText.java $J/NativeBergamot.java $J/TradutorModelo.java $J/TradutorRegras.java $T/TradutorNativoTest.java
+          export GF_BERGAMOT_SO=$PWD/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+          export GF_FIXTURE=$PWD/tools/legendas-traducao/fixtures/alice-pd.en.srt
+          export GF_MODEL_DIR=$PWD/out/modelo
+          export GF_OUT=$PWD/out/filme.txt
+          nproc; free -m | head -2; lscpu | grep -E "Model name|Flags" | cut -c1-120
+          java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | tee out/junit.txt
+          cat out/filme.txt
+          ls -la out/modelo
+      - name: Publicar os resultados (ramo tradutor-aparelho-out-arm-<n>)
+        if: always()
+        run: |
+          mkdir -p out; cd out
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultado
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:tradutor-aparelho-out-arm-${GITHUB_REF_NAME##*-}
+
+  apk:
+    needs: nativo-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
         with:
-          name: libgfbergamot-linux-arm64
-          path: tools/traducao/nativo/saida/linux-arm64
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/download-artifact@v4
+        with:
+          name: libgfbergamot-android-arm64
+          path: lib
+      - name: Testes JVM do app
+        run: set -o pipefail; gradle -p android testReleaseUnitTest --no-daemon 2>&1 | tee test.log | tail -30
+      - name: APK sem e com a biblioteca (por processador)
+        run: |
+          set -o pipefail
+          B=android/app/build/outputs/apk/release
+          medir() { GABIFLIX_ABIS="$2" gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -5; cp $B/app-release.apk "$1.apk"; stat -c "%s" "$1.apk" | sed "s/^/$1 bytes: /"; }
+          rm -rf android/app/src/main/jniLibs
+          medir sem-arm64 arm64-v8a
+          medir sem-univ arm64-v8a,armeabi-v7a
+          medir sem-v7 armeabi-v7a
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a && cp lib/libgfbergamot.so android/app/src/main/jniLibs/arm64-v8a/
+          medir com-arm64 arm64-v8a
+          medir com-univ arm64-v8a,armeabi-v7a
+          medir com-v7 armeabi-v7a
+          for n in arm64 univ v7; do echo "crescimento $n: $(( $(stat -c %s com-$n.apk) - $(stat -c %s sem-$n.apk) )) bytes"; done
+          unzip -l com-arm64.apk | grep -E "libgfbergamot|libvlc" | head
+          unzip -l com-v7.apk | grep -c libgfbergamot || true
+          ls -la *.apk

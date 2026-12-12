@@ -645,6 +645,7 @@ public class MainActivity extends Activity {
                     if (x != null) {
                         if (x.optJSONArray("bases") != null) i.putExtra("gfBases", x.optJSONArray("bases").toString());
                         if (x.optJSONArray("subBases") != null) i.putExtra("gfSubBases", x.optJSONArray("subBases").toString());   // addons de legendas da conta
+                        if (x.has("traducao")) i.putExtra("gfTraducao", x.optBoolean("traducao", true) ? "1" : "0");   // definição "Tradução no aparelho" (ligada por omissão)
                         i.putExtra("gfSrcAddon", x.optString("srcAddon", "")).putExtra("gfSrcName", x.optString("srcName", ""))
                                 .putExtra("gfSrcTitle", x.optString("srcTitle", "")).putExtra("gfSrcFile", x.optString("srcFile", ""))
                                 .putExtra("gfSrcSize", x.optLong("srcSize", 0));
