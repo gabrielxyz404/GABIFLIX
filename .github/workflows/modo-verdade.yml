@@ -46,6 +46,11 @@ jobs:
           tools/modo-verdade/run.sh reclass "$RUNNER_TEMP/antigo.json" | tee "$RUNNER_TEMP/reclass.txt"
           grep -q "reclassificados=12" "$RUNNER_TEMP/reclass.txt"
           grep -Eq "inconclusivo -> bate" "$RUNNER_TEMP/reclass.txt"
+          # a avaliação usa por omissão o oráculo atual (12 com verdade) e só com --verdade-gravada a classe gravada (0 com verdade)
+          tools/modo-verdade/run.sh "$RUNNER_TEMP/antigo.json" --pool produto | tee "$RUNNER_TEMP/av-atual.txt"
+          grep -q "com_verdade=12" "$RUNNER_TEMP/av-atual.txt"
+          tools/modo-verdade/run.sh "$RUNNER_TEMP/antigo.json" --pool produto --verdade-gravada | tee "$RUNNER_TEMP/av-gravada.txt"
+          grep -q "com_verdade=0" "$RUNNER_TEMP/av-gravada.txt"
       - name: A política produto é exata (nenhum pedido servido por aproximação)
         run: |
           tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool produto | tee "$RUNNER_TEMP/produto.txt"

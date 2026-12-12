@@ -14,7 +14,7 @@ import org.json.JSONObject;
  * árbitro, os mesmos ficheiros do produto) sobre as janelas gravadas e compara a decisão com a verdade. Nunca lê áudio: o que o motor pede ("dá-me 90 s a partir de X") é
  * servido pelas janelas gravadas.
  *
- *   Verdade resultados.json [--pool produto|extra:K|so:K]... [--tol-ms 1000] [--min-frac 0.25] [--subst-ms 30000] [--detalhe saida.tsv] [--exigir minimo_certos]
+ *   Verdade resultados.json [--pool produto|extra:K|so:K]... [--tol-ms 1000] [--min-frac 0.25] [--subst-ms 30000] [--detalhe saida.tsv] [--exigir minimo_certos] [--verdade-gravada]
  *
  * Políticas de janelas (--pool, pode repetir-se; por omissão produto):
  *   produto   só as janelas que o produto leu ('p'): é o que o motor atual faria, igual ao que correu no telemóvel;
@@ -24,6 +24,7 @@ import org.json.JSONObject;
  * Nas outras políticas: 1) a janela gravada com o mesmo início e duração (±2 s); 2) senão a mais perto (até --subst-ms de diferença no início) com pelo menos --min-frac da
  * duração pedida (as da verdade têm 20-30 s e o produto pede 90 s: é uma aproximação, contada e mostrada); 3) senão "não ouvi" (captura falhada, como no produto).
  *
+ * A VERDADE usada é, por omissão, a do oráculo ATUAL (reclassificada sobre as janelas 'v' gravadas, como o modo reclass); --verdade-gravada usa a classe, k e d gravadas no JSON.
  * Resultado por título, só para os que têm verdade na legenda escolhida (bate / bate_trocos):
  *   certo_aplica  corrigiu e a correção cai a menos de --tol-ms da verdade;   certo_deixa  deixou como estava e a legenda já estava certa;
  *   perdido       não corrigiu mas a legenda precisava;                      ERRADO       corrigiu para o sítio errado, ou mexeu numa legenda que já estava certa.
@@ -36,6 +37,8 @@ public class Verdade {
         long substMs = 30_000;
         String detalhe;
         int exigir = -1;
+        /** --verdade-gravada: usa a classe/k/d gravadas no JSON (o oráculo do dia da corrida); por omissão reclassifica com o oráculo ATUAL */
+        boolean gravada;
         String file;
     }
 
@@ -117,7 +120,7 @@ public class Verdade {
         int windows, exact, subst, none;
     }
 
-    static Res one(JSONObject t, SubTestReplay.Data d, Window[] ws, Opts o, boolean exactOnly) throws Exception {
+    static Res one(JSONObject t, SubTestReplay.Data d, Window[] ws, Opts o, boolean exactOnly, Map<String, Truth> fresh) throws Exception {
         Res r = new Res();
         JSONObject vd = t.optJSONObject("verdade");
         JSONObject leg = vd == null ? null : vd.optJSONObject("legendas");
@@ -132,7 +135,7 @@ public class Verdade {
         int pick = out.chosen < 0 ? 0 : out.chosen;
         r.chosen = ids.get(pick);
         r.dec = out.noGroup ? "sem_grupo" : out.dec.kind == Decision.FIX ? "corrige" : out.dec.kind == Decision.OK ? "certa" : "recusa";
-        Truth tr = truthOf(leg, r.chosen);
+        Truth tr = fresh != null ? fresh.getOrDefault(r.chosen, new Truth()) : truthOf(leg, r.chosen);
         if (!tr.has()) return r;
         boolean fix = out.dec.kind == Decision.FIX && out.xform != null;
         double worst = 0;
@@ -157,12 +160,47 @@ public class Verdade {
         return r;
     }
 
+    /** a verdade do oráculo ATUAL, por legenda, sobre as janelas da verdade ('v') gravadas no replay (uma vez por título) */
+    static Map<String, Truth> freshTruth(Map<Integer, Map<String, Truth>> cache, int idx, SubTestReplay.Data d) {
+        Map<String, Truth> m = cache.get(idx);
+        if (m != null) return m;
+        ArrayList<Window> tw = new ArrayList<>();
+        for (int w = 0; w < d.windows.length; w++) if (w < d.winSrc.length && d.winSrc[w] == 'v') tw.add(d.windows[w]);
+        LinkedHashMap<String, SubTestTruth.Verdict> vs = new LinkedHashMap<>();
+        SubTestTruth.Params P = new SubTestTruth.Params();
+        Window[] twa = tw.toArray(new Window[0]);
+        if (twa.length > 0) {
+            vs.put("p0", SubTestTruth.analyze(twa, d.chosen, d.durMs, P));
+            for (CandidateScan.Cand c : d.others) vs.put("p" + c.id, SubTestTruth.analyze(twa, c.cues, d.durMs, P));
+            for (int r = 0; r < d.refs.size(); r++) vs.put("r" + r, SubTestTruth.analyze(twa, d.refs.get(r), d.durMs, P));
+            SubTestTruth.classifyTitle(vs);
+        }
+        m = new HashMap<>();
+        for (Map.Entry<String, SubTestTruth.Verdict> e : vs.entrySet()) {
+            SubTestTruth.Verdict v = e.getValue();
+            Truth t = new Truth();
+            t.cls = v.cls;
+            if (v.hasTruth() && !v.runs.isEmpty()) {
+                if (v.runs.size() == 1) t.runs = new double[][]{{Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, v.runs.get(0).k, v.runs.get(0).d}};
+                else {
+                    t.runs = new double[v.runs.size()][];
+                    for (int i = 0; i < t.runs.length; i++) { SubTestTruth.Run r = v.runs.get(i); t.runs[i] = new double[]{r.tLo, r.tHi, r.k, r.d}; }
+                }
+            }
+            m.put(e.getKey(), t);
+        }
+        cache.put(idx, m);
+        return m;
+    }
+
     public static int run(String json, Opts o, PrintStream out, StringBuilder detail) throws Exception {
         JSONObject root = new JSONObject(json);
         JSONArray ts = root.optJSONArray("titulos");
         if (o.pools.isEmpty()) o.pools.add("produto");
         int minOk = Integer.MAX_VALUE;
-        out.println("MODO VERDADE offline: motor de producao (V5Flow) sobre as janelas gravadas; tolerancia " + (long) o.tolMs + " ms");
+        HashMap<Integer, Map<String, Truth>> cache = new HashMap<>();
+        out.println("MODO VERDADE offline: motor de producao (V5Flow) sobre as janelas gravadas; tolerancia " + (long) o.tolMs + " ms; verdade: "
+                + (o.gravada ? "a GRAVADA no JSON (--verdade-gravada)" : "reclassificada com o oraculo atual (SubTestTruth) sobre as janelas 'v' gravadas"));
         for (String pol : o.pools) {
             int n = 0, withReplay = 0, noTruth = 0;
             int[] cnt = new int[5];
@@ -178,7 +216,7 @@ public class Verdade {
                 SubTestReplay.Data d = SubTestReplay.parse(rp);
                 if (d.version < 3) continue;
                 withReplay++;
-                Res r = one(t, d, pool(d, pol), o, pol.equals("produto"));
+                Res r = one(t, d, pool(d, pol), o, pol.equals("produto"), o.gravada ? null : freshTruth(cache, i, d));
                 int k = Arrays.asList(names).indexOf(r.outcome);
                 cnt[k]++;
                 if (k == 4) noTruth++;
@@ -261,11 +299,12 @@ public class Verdade {
                 case "--min-frac": o.minFrac = Double.parseDouble(a[++i]); break;
                 case "--subst-ms": o.substMs = Long.parseLong(a[++i]); break;
                 case "--detalhe": o.detalhe = a[++i]; break;
+                case "--verdade-gravada": o.gravada = true; break;
                 case "--exigir": o.exigir = Integer.parseInt(a[++i]); break;
                 default: o.file = a[i];
             }
         }
-        if (o.file == null) { System.err.println("uso: Verdade resultados.json [--pool produto|extra:K|so:K]... [--tol-ms N] [--min-frac F] [--subst-ms N] [--detalhe f.tsv] [--exigir N]"); System.exit(2); }
+        if (o.file == null) { System.err.println("uso: Verdade resultados.json [--pool produto|extra:K|so:K]... [--tol-ms N] [--min-frac F] [--subst-ms N] [--detalhe f.tsv] [--exigir N] [--verdade-gravada]"); System.exit(2); }
         StringBuilder det = o.detalhe == null ? null : new StringBuilder("politica\tn\tgravado\tmotor\tlegenda\tresultado\tjanelas\texactas\taproximadas\tsem_janela\n");
         int ok = run(new String(Files.readAllBytes(Paths.get(o.file)), StandardCharsets.UTF_8), o, System.out, det);
         if (det != null) Files.write(Paths.get(o.detalhe), det.toString().getBytes(StandardCharsets.UTF_8));
