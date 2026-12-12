@@ -3,7 +3,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..', '..');
-const win = { FP: {} };
+const win = { FP: { t: (s) => s } };   // FP.t (i18n.js) sem tradução: o próprio texto em português, como a TV
 for (const f of ['sources.js', 'fontes.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'ui/js', f), 'utf8'), { window: win }, { filename: f });
 const F = win.FP.fontes, fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures.json'), 'utf8'));
 const items = {};

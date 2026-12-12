@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -102,7 +103,7 @@ final class TvFicha {
             if (k4 && hdr && a51) break;
         }
         List<String> out = new ArrayList<>();
-        if (k4) out.add("4K"); else if (k4up) out.add("4K (ampliado)");
+        if (k4) out.add("4K"); else if (k4up) out.add(Idioma.t("4K (ampliado)"));
         if (hdr) out.add("HDR");
         if (a51) out.add("5.1");
         return out;
@@ -126,7 +127,7 @@ final class TvFicha {
      * "Ver · T1 E1", "Continuar · T2 E5 · 37 min".
      */
     static String playLabel(boolean resume, int remainMin, String episode) {
-        StringBuilder b = new StringBuilder(resume ? "Continuar" : "Ver");
+        StringBuilder b = new StringBuilder(resume ? Idioma.t("Continuar") : Idioma.t("Ver"));
         if (episode != null && !episode.isEmpty()) b.append(" · ").append(episode);
         if (resume && remainMin > 0) b.append(" · ").append(remainMin).append(" min");
         return b.toString();
@@ -134,11 +135,11 @@ final class TvFicha {
 
     /** "T2 E5" (ou "Especial E3") */
     static String episodeTag(int season, int episode) {
-        return (season == 0 ? "Especial" : "T" + season) + " E" + episode;
+        return season == 0 ? Idioma.t("Especial E{0}", episode) : Idioma.t("T{0} E{1}", season, episode);
     }
 
     /** nome do serviço em maiúsculas para "NETFLIX APRESENTA" */
     static String presents(String serviceName) {
-        return serviceName == null || serviceName.isEmpty() ? "" : serviceName.toUpperCase(Locale.ROOT) + " APRESENTA";
+        return serviceName == null || serviceName.isEmpty() ? "" : Idioma.t("{0} APRESENTA", serviceName.toUpperCase(Locale.ROOT));
     }
 }

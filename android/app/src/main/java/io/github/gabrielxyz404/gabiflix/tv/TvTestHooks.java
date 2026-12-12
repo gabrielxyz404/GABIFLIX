@@ -23,6 +23,8 @@ final class TvTestHooks {
     static void apply(android.content.Context c, Intent i) {
         if (!ON || i == null) return;
         try {
+            // só nos testes: língua da interface (pt, en, es, fr, de) escolhida pela intent, como se fosse nas Definições
+            if (i.hasExtra("gfLang")) io.github.gabrielxyz404.gabiflix.Idioma.definir(c, i.getStringExtra("gfLang"));
             android.content.SharedPreferences.Editor e = p(c).edit();
             // só nos testes do trailer: endereço base da página do player, servidor do player e endereço do script da API (vazio = o normal)
             for (String k : new String[]{"gfTrailerBase", "gfTrailerHost", "gfTrailerApi", "gfTrailerNoExternal"}) if (i.hasExtra(k)) e.putString(k, String.valueOf(i.getExtras().get(k)));

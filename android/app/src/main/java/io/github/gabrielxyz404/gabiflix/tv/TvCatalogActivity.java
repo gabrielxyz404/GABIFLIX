@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
@@ -104,7 +105,7 @@ public class TvCatalogActivity extends TvBase {
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < service.tabs.length; i++) {
             final int idx = i;
-            TextView t = Ui.button(this, service.tabs[i], 0x00000000, Ui.TEXT);
+            TextView t = Ui.button(this, Idioma.t(service.tabs[i]), 0x00000000, Ui.TEXT);
             t.setTextSize(15);
             TvHomeActivity.outfit(t, 500);
             t.setPadding(Ui.dp(this, 16), Ui.dp(this, 9), Ui.dp(this, 16), Ui.dp(this, 9));
@@ -420,8 +421,8 @@ public class TvCatalogActivity extends TvBase {
         spotBox.addView(spotDesc, dl);
         spotBtns = new LinearLayout(this);
         spotBtns.setOrientation(LinearLayout.HORIZONTAL);
-        spotPlay = Ui.glass(this, "▶  Ver", accent, true);
-        spotMore = Ui.glass(this, "ⓘ  Mais informações", accent, false);
+        spotPlay = Ui.glass(this, "▶  " + Idioma.t("Ver"), accent, true);
+        spotMore = Ui.glass(this, "ⓘ  " + Idioma.t("Mais informações"), accent, false);
         spotBtns.addView(spotPlay);
         spotBtns.addView(Ui.space(this, 12, 1));
         spotBtns.addView(spotMore);
@@ -476,7 +477,7 @@ public class TvCatalogActivity extends TvBase {
     /** o texto do meio: tipo · ano · gênero */
     private void setSpotMeta(JSONObject m, String id) {
         List<String> parts = new ArrayList<>();
-        parts.add("series".equals(m.optString("type")) ? "Série" : "Filme");
+        parts.add("series".equals(m.optString("type")) ? Idioma.t("Série") : Idioma.t("Filme"));
         if (!m.optString("releaseInfo").isEmpty()) parts.add(m.optString("releaseInfo"));
         String g = m.optString("genre", "");
         JSONArray ga = m.optJSONArray("genres");
@@ -643,7 +644,7 @@ public class TvCatalogActivity extends TvBase {
             col.addView(bar.view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             FrameLayout body = new FrameLayout(this);
             body.addView(grid);
-            empty[0] = Ui.text(this, "Nenhum título deste género.", 18, false, Ui.MUTED);
+            empty[0] = Ui.text(this, Idioma.t("Nenhum título deste género."), 18, false, Ui.MUTED);
             empty[0].setGravity(Gravity.CENTER);
             empty[0].setVisibility(View.GONE);
             body.addView(empty[0], new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -820,11 +821,11 @@ public class TvCatalogActivity extends TvBase {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        TextView t = Ui.text(this, retryable ? "Não foi possível carregar. Verifique a internet." : "Nada por aqui.", 18, false, Ui.MUTED);
+        TextView t = Ui.text(this, retryable ? Idioma.t("Não foi possível carregar. Verifique a internet.") : Idioma.t("Nada por aqui."), 18, false, Ui.MUTED);
         t.setGravity(Gravity.CENTER);
         box.addView(t);
         if (retryable) {
-            TextView b = Ui.button(this, "Tentar de novo", 0xFFFFFFFF, 0xFF000000);
+            TextView b = Ui.button(this, Idioma.t("Tentar de novo"), 0xFFFFFFFF, 0xFF000000);
             b.setOnClickListener(v -> retryNow());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.topMargin = Ui.dp(this, 18);
@@ -965,10 +966,10 @@ public class TvCatalogActivity extends TvBase {
         String sub = "";
         if (st != null && st.optLong("duration") > 0) {
             long off = st.optLong("timeOffset") / 60000, dur = st.optLong("duration") / 60000;
-            sub = "Parou em " + off + " min de " + dur + " min";
+            sub = Idioma.t("Parou em {0} min de {1} min", off, dur);
         }
         new TvSheet(this, item, sub)
-                .action("✕   Remover do Continuar a ver", () -> {
+                .action("✕   " + Idioma.t("Remover do Continuar a ver"), () -> {
                     int pos = r.metas.indexOf(item), at = rows.shown.indexOf(r);
                     r.metas.remove(item);
                     r.focus = Math.min(Math.max(pos, 0), r.metas.size() - 1);
@@ -980,8 +981,8 @@ public class TvCatalogActivity extends TvBase {
                     Context c = getApplicationContext();
                     Net.async(() -> { Conta.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })
-                .action("Abrir a página (escolher outra fonte)", () -> PosterAdapter.open(this, item))
-                .action("Cancelar", null)
+                .action(Idioma.t("Abrir a página (escolher outra fonte)"), () -> PosterAdapter.open(this, item))
+                .action(Idioma.t("Cancelar"), null)
                 .show();
     }
 
@@ -1082,7 +1083,7 @@ public class TvCatalogActivity extends TvBase {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder vh, int position) {
             Row r = shown.get(position);
             RH h = (RH) vh;
-            h.title.setText(r.title);
+            h.title.setText(Idioma.t(r.title));
             h.adapter.mode(r.numbered, r.cont);
             h.adapter.longPress = r.cont ? (item, p) -> removeDialog(item, r) : null;
             h.adapter.opener = r.cont ? TvCatalogActivity.this::openContinue : null;
@@ -1095,7 +1096,7 @@ public class TvCatalogActivity extends TvBase {
 
     // ---------- textos de estado ----------
 
-    private TextView loading() { return message("A carregar…"); }
+    private TextView loading() { return message(Idioma.t("A carregar…")); }
 
     private TextView message(String s) {
         TextView t = Ui.text(this, s, 18, false, Ui.MUTED);

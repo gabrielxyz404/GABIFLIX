@@ -64,14 +64,14 @@ public final class AppUpdate {
         }
         /** exatamente os textos que a TV sempre usou */
         public static Texts tv() {
-            return new Texts("A transferir a atualização…", "Não foi possível transferir a atualização.",
-                    "Permite que o FramePlay instale aplicações e carrega em Atualizar de novo.",
-                    "Abre o Downloader para instalar: " + Site.tvHint());
+            return new Texts(Idioma.t("A transferir a atualização…"), Idioma.t("Não foi possível transferir a atualização."),
+                    Idioma.t("Permite que o FramePlay instale aplicações e carrega em Atualizar de novo."),
+                    Idioma.t("Abre o Downloader para instalar: {0}", Site.tvHint()));
         }
         static Texts phone() {
-            return new Texts("A transferir a atualização…", "Não foi possível transferir a atualização.",
-                    "Permite que o FramePlay instale aplicações e volta para continuar a atualização.",
-                    "Não foi possível abrir o instalador. Tenta outra vez mais tarde.");
+            return new Texts(Idioma.t("A transferir a atualização…"), Idioma.t("Não foi possível transferir a atualização."),
+                    Idioma.t("Permite que o FramePlay instale aplicações e volta para continuar a atualização."),
+                    Idioma.t("Não foi possível abrir o instalador. Tenta outra vez mais tarde."));
         }
     }
 
@@ -221,7 +221,7 @@ public final class AppUpdate {
         Texts t = waitingTexts;
         waitingApk = null; waitingTexts = null;
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-            Toast.makeText(a, "Sem essa permissão não é possível instalar a atualização.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, Idioma.t("Sem essa permissão não é possível instalar a atualização."), Toast.LENGTH_LONG).show();
             return;
         }
         if (apk.exists()) install(a, apk, t, false);
@@ -247,7 +247,7 @@ public final class AppUpdate {
 
     /** botão "Atualizar" do site (ponte JS): procura já e responde sempre, com diálogo ou aviso. */
     public static void checkManual(Activity a, BooleanSupplier inFront) {
-        Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, Idioma.t("A procurar atualização…"), Toast.LENGTH_SHORT).show();
         check(a, inFront, true);
     }
 
@@ -263,11 +263,11 @@ public final class AppUpdate {
                 boolean gone = a.isFinishing() || a.isDestroyed();
                 android.util.Log.i("GFUpdate", "release=" + (r == null ? "null" : r.latest + " " + r.url) + " minha=" + mine + " manual=" + manual + " frente=" + inFront.getAsBoolean());
                 if (r == null || r.url == null) {
-                    if (manual && !gone) Toast.makeText(a, "Sem acesso às versões agora. Tente mais tarde.", Toast.LENGTH_LONG).show();
+                    if (manual && !gone) Toast.makeText(a, Idioma.t("Sem acesso às versões agora. Tente mais tarde."), Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (r.latest <= mine) {
-                    if (manual && !gone) Toast.makeText(a, "O app já está na versão mais recente.", Toast.LENGTH_LONG).show();
+                    if (manual && !gone) Toast.makeText(a, Idioma.t("O app já está na versão mais recente."), Toast.LENGTH_LONG).show();
                     return;
                 }
                 offer = r; offerMine = mine;
@@ -290,14 +290,14 @@ public final class AppUpdate {
         if (offerDialog != null && offerDialog.isShowing()) return;
         android.util.Log.i("GFUpdate", "showOffer " + r.latest);
         offerDialog = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Nova versão do FramePlay")
+                .setTitle(Idioma.t("Nova versão do FramePlay"))
                 .setMessage(r.offerText(a) + " Instalar agora?")
-                .setPositiveButton("Instalar", (d, w) -> {
+                .setPositiveButton(Idioma.t("Instalar"), (d, w) -> {
                     offer = null;
-                    Toast.makeText(a, "A transferir…", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Idioma.t("A transferir…"), Toast.LENGTH_SHORT).show();
                     download(a, r.url, Texts.phone(), true);
                 })
-                .setNegativeButton("Depois", (d, w) -> offer = null)
+                .setNegativeButton(Idioma.t("Depois"), (d, w) -> offer = null)
                 .setOnCancelListener(d -> offer = null)
                 .setOnDismissListener(d -> { android.util.Log.i("GFUpdate", "diálogo fechado (resposta=" + (offer == null) + ")"); offerDialog = null; })
                 .show();

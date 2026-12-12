@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -78,7 +79,7 @@ public class TvLibraryActivity extends TvBase {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.BOTTOM);
-        TextView title = Ui.text(this, "Mais Tarde", 26, true, Ui.TEXT);
+        TextView title = Ui.text(this, Idioma.t("Mais Tarde"), 26, true, Ui.TEXT);
         TvHomeActivity.outfit(title, 700);
         head.addView(title);
         countView = Ui.text(this, "", 14, false, Ui.MUTED);
@@ -132,7 +133,7 @@ public class TvLibraryActivity extends TvBase {
         body.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         PosterAdapter.armExtra(list, gm, Ui.dp(this, 175));
 
-        statusView = Ui.text(this, "A carregar…", 18, false, Ui.MUTED);
+        statusView = Ui.text(this, Idioma.t("A carregar…"), 18, false, Ui.MUTED);
         TvHomeActivity.outfit(statusView, 500);
         statusView.setGravity(Gravity.CENTER);
         body.addView(statusView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -144,7 +145,7 @@ public class TvLibraryActivity extends TvBase {
         TvHomeActivity.outfit(filterEmptyTitle, 700);
         filterEmptyTitle.setGravity(Gravity.CENTER);
         filterEmpty.addView(filterEmptyTitle);
-        TextView fe2 = Ui.text(this, "Nenhum título corresponde a estes filtros. Carrega em cima para escolher outro.", 15, false, Ui.MUTED);
+        TextView fe2 = Ui.text(this, Idioma.t("Nenhum título corresponde a estes filtros. Carrega em cima para escolher outro."), 15, false, Ui.MUTED);
         fe2.setGravity(Gravity.CENTER);
         fe2.setPadding(0, Ui.dp(this, 8), 0, 0);
         filterEmpty.addView(fe2);
@@ -163,19 +164,19 @@ public class TvLibraryActivity extends TvBase {
         setContentView(root);
         paintHint();
         paintChips();
-        showStatus("A carregar…");
+        showStatus(Idioma.t("A carregar…"));
         load();
     }
 
     // ---------- dados ----------
 
     private void load() {
-        if (!Conta.loggedIn(this)) { chipsRow.setVisibility(View.INVISIBLE); showStatus("Entra na tua conta para ver o Mais Tarde."); return; }
+        if (!Conta.loggedIn(this)) { chipsRow.setVisibility(View.INVISIBLE); showStatus(Idioma.t("Entra na tua conta para ver o Mais Tarde.")); return; }
         final Context c = getApplicationContext();
         Net.async(() -> new ArrayList<>(Conta.library(c, Conta.LIBRARY_TTL_MS).values()), (l, err) -> {
             if (!alive()) return;
             if (l == null) {
-                if (!loaded) showStatus("Não foi possível carregar. A tentar de novo…");
+                if (!loaded) showStatus(Idioma.t("Não foi possível carregar. A tentar de novo…"));
                 libRetry.fail();   // repete-se sozinho (2, 5 e 15 s, e quando a rede volta)
                 return;
             }
@@ -275,9 +276,9 @@ public class TvLibraryActivity extends TvBase {
             return;
         }
         chipsRow.setVisibility(View.VISIBLE); emptyBox.setVisibility(View.GONE); statusView.setVisibility(View.GONE);
-        String[] labels = {"Tudo", "Filmes", "Séries"};
+        String[] labels = {Idioma.t("Tudo"), Idioma.t("Filmes"), Idioma.t("Séries")};
         for (int i = 0; i < 3; i++) chip[i].setText(labels[i] + "  " + c[i]);
-        chip[3].setText("Ordenar: " + LibraryModel.SORT_LABELS[sort]);
+        chip[3].setText(Idioma.t("Ordenar: {0}", Idioma.t(LibraryModel.SORT_LABELS[sort])));
         List<LibraryModel.Row> next = LibraryModel.rows(all, titles, newEps, fType, sort, System.currentTimeMillis());
         if (selecting) { Set<String> have = new LinkedHashSet<>(); for (LibraryModel.Row r : next) have.add(r.id); picked.retainAll(have); }
         View f = getCurrentFocus();
@@ -286,13 +287,13 @@ public class TvLibraryActivity extends TvBase {
         int oldFocusPos = lastFocusId == null ? -1 : indexOf(rows, lastFocusId);
         rows = next;
         adapter.setRows(rows);
-        countView.setText(rows.size() + (rows.size() == 1 ? " título" : " títulos"));
+        countView.setText(Idioma.n("{0} título", "{0} títulos", rows.size()));
         paintChips();
         paintHint();
         boolean none = rows.isEmpty();
         list.setVisibility(none ? View.GONE : View.VISIBLE);
         filterEmpty.setVisibility(none ? View.VISIBLE : View.GONE);
-        if (none) filterEmptyTitle.setText(fType == LibraryModel.SERIES ? "Sem séries na lista" : "Sem filmes na lista");
+        if (none) filterEmptyTitle.setText(fType == LibraryModel.SERIES ? Idioma.t("Sem séries na lista") : Idioma.t("Sem filmes na lista"));
         if (none) return;
         if (firstFocus) { firstFocus = false; focusRow(0); return; }
         if (listHadFocus && (focusPos < 0 || focusPos != oldFocusPos)) {   // a linha onde estava o foco saiu ou mudou de sítio: o foco fica no vizinho
@@ -370,18 +371,18 @@ public class TvLibraryActivity extends TvBase {
     private void paintHint() {
         hintBar.removeAllViews();
         if (selecting) {
-            TextView n = Ui.text(this, picked.size() + (picked.size() == 1 ? " escolhido" : " escolhidos"), 15, true, Ui.TEXT);
+            TextView n = Ui.text(this, Idioma.n("{0} escolhido", "{0} escolhidos", picked.size()), 15, true, Ui.TEXT);
             TvHomeActivity.outfit(n, 700);
             n.setPadding(0, 0, Ui.dp(this, 22), 0);
             hintBar.addView(n);
-            hint("OK", "Escolher");
-            hint("OK longo", "Ações dos escolhidos");
-            hint("Voltar", "Sair da seleção");
+            hint(Idioma.t("OK"), Idioma.t("Escolher"));
+            hint(Idioma.t("OK longo"), Idioma.t("Ações dos escolhidos"));
+            hint(Idioma.t("Voltar"), Idioma.t("Sair da seleção"));
         } else {
-            if (undoJson != null) hint("Menu", "Anular: " + (undoCount == 1 ? "título visto" : undoCount + " títulos vistos"));
-            hint("OK", "Abrir a ficha");
-            hint("OK longo", "Remover ou marcar como visto");
-            hint("Cima", "Filtros e ordem");
+            if (undoJson != null) hint(Idioma.t("Menu"), undoCount == 1 ? Idioma.t("Anular: título visto") : Idioma.t("Anular: {0} títulos vistos", undoCount));
+            hint(Idioma.t("OK"), Idioma.t("Abrir a ficha"));
+            hint(Idioma.t("OK longo"), Idioma.t("Remover ou marcar como visto"));
+            hint(Idioma.t("Cima"), Idioma.t("Filtros e ordem"));
         }
     }
 
@@ -412,12 +413,12 @@ public class TvLibraryActivity extends TvBase {
         mid.addView(clock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         art.addView(mid, cardLp(0, 0));
         box.addView(art, new LinearLayout.LayoutParams(Ui.dp(this, 190), Ui.dp(this, 118)));
-        TextView t = Ui.text(this, "O teu Mais Tarde está vazio", 26, true, Ui.TEXT);
+        TextView t = Ui.text(this, Idioma.t("O teu Mais Tarde está vazio"), 26, true, Ui.TEXT);
         TvHomeActivity.outfit(t, 700);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, Ui.dp(this, 18), 0, 0);
         box.addView(t);
-        TextView d = Ui.text(this, "Guarda aqui os filmes e as séries que queres ver depois. Na página de um título, escolhe «Mais Tarde»: fica nesta lista, à espera de ti.", 16, false, Ui.MUTED);
+        TextView d = Ui.text(this, Idioma.t("Guarda aqui os filmes e as séries que queres ver depois. Na página de um título, escolhe «Mais Tarde»: fica nesta lista, à espera de ti."), 16, false, Ui.MUTED);
         TvHomeActivity.outfit(d, 400);
         d.setGravity(Gravity.CENTER);
         d.setPadding(Ui.dp(this, 120), Ui.dp(this, 10), Ui.dp(this, 120), 0);
@@ -453,7 +454,7 @@ public class TvLibraryActivity extends TvBase {
 
     private void save(List<JSONObject> its) {
         final Context c = getApplicationContext();
-        Net.async(() -> { Conta.putMany(c, its); return true; }, (ok, err) -> { if (err != null && alive()) { android.widget.Toast.makeText(this, "Não foi possível guardar. A voltar a ler a lista.", android.widget.Toast.LENGTH_LONG).show(); load(); } });
+        Net.async(() -> { Conta.putMany(c, its); return true; }, (ok, err) -> { if (err != null && alive()) { android.widget.Toast.makeText(this, Idioma.t("Não foi possível guardar. A voltar a ler a lista."), android.widget.Toast.LENGTH_LONG).show(); load(); } });
     }
 
     // marcar como visto tira da lista (e grava removed); durante 12 s a tecla Menu anula
@@ -512,25 +513,25 @@ public class TvLibraryActivity extends TvBase {
     private void onLong(LibraryModel.Row r) {
         if (selecting) { bulkSheet(r); return; }
         new TvSheet(this, sheetItem(r, r.title), r.meta())
-                .action("Abrir a ficha", () -> PosterAdapter.open(this, r.item))
-                .action("Marcar como visto", () -> applySeenOut(one(r.id)))
-                .action("Selecionar vários", () -> enterSelect(r.id))
-                .action("Remover do Mais Tarde", () -> applyRemove(one(r.id)))
-                .action("Cancelar", null)
+                .action(Idioma.t("Abrir a ficha"), () -> PosterAdapter.open(this, r.item))
+                .action(Idioma.t("Marcar como visto"), () -> applySeenOut(one(r.id)))
+                .action(Idioma.t("Selecionar vários"), () -> enterSelect(r.id))
+                .action(Idioma.t("Remover do Mais Tarde"), () -> applyRemove(one(r.id)))
+                .action(Idioma.t("Cancelar"), null)
                 .show();
     }
 
     private void bulkSheet(LibraryModel.Row r) {
         final Set<String> ids = new LinkedHashSet<>(picked);
         int n = ids.size();
-        TvSheet s = new TvSheet(this, sheetItem(r, n == 0 ? "Nenhum escolhido" : n + (n == 1 ? " título escolhido" : " títulos escolhidos")), "");
+        TvSheet s = new TvSheet(this, sheetItem(r, n == 0 ? Idioma.t("Nenhum escolhido") : Idioma.n("{0} título escolhido", "{0} títulos escolhidos", n)), "");
         if (n > 0) {
-            s.action("Marcar como vistos", () -> { applySeenOut(ids); exitSelect(); });
-            s.action("Remover do Mais Tarde", () -> confirmRemove(ids));
+            s.action(Idioma.t("Marcar como vistos"), () -> { applySeenOut(ids); exitSelect(); });
+            s.action(Idioma.t("Remover do Mais Tarde"), () -> confirmRemove(ids));
         }
-        s.action("Escolher todos os que estão no ecrã", () -> { for (LibraryModel.Row x : rows) picked.add(x.id); rebuild(); })
-                .action("Sair da seleção", this::exitSelect)
-                .action("Cancelar", null)
+        s.action(Idioma.t("Escolher todos os que estão no ecrã"), () -> { for (LibraryModel.Row x : rows) picked.add(x.id); rebuild(); })
+                .action(Idioma.t("Sair da seleção"), this::exitSelect)
+                .action(Idioma.t("Cancelar"), null)
                 .show();
     }
 
@@ -539,9 +540,9 @@ public class TvLibraryActivity extends TvBase {
         LibraryModel.Row any = null;
         for (LibraryModel.Row x : rows) if (ids.contains(x.id)) { any = x; break; }
         if (any == null) return;
-        new TvSheet(this, sheetItem(any, "Remover " + n + (n == 1 ? " título?" : " títulos?")), "Podes voltar a guardá-los na ficha de cada um.")
-                .action("Cancelar", null)
-                .action("Remover", () -> { applyRemove(ids); exitSelect(); })
+        new TvSheet(this, sheetItem(any, Idioma.n("Remover {0} título?", "Remover {0} títulos?", n)), Idioma.t("Podes voltar a guardá-los na ficha de cada um."))
+                .action(Idioma.t("Cancelar"), null)
+                .action(Idioma.t("Remover"), () -> { applyRemove(ids); exitSelect(); })
                 .show();
     }
 
@@ -598,7 +599,7 @@ public class TvLibraryActivity extends TvBase {
 
     private void paintFocusInfo(String id) {
         LibraryModel.Row r = rowById(id);
-        focusInfo.setText(r == null ? "" : r.title + "   " + r.meta() + (r.newEp ? " · Novo episódio" : ""));
+        focusInfo.setText(r == null ? "" : r.title + "   " + r.meta() + (r.newEp ? " · " + Idioma.t("Novo episódio") : ""));
     }
 
     /** a grelha: o mesmo cartão de cartaz das páginas de serviço (foco com aro branco e um pouco maior); em cima à esquerda o tipo ou «Novo ep.», em cima à direita a marca da seleção */
@@ -642,9 +643,9 @@ public class TvLibraryActivity extends TvBase {
             Context c = h.poster.getContext();
             h.num.setVisibility(View.VISIBLE);
             h.num.setTextSize(11);
-            h.num.setText(r.newEp ? "Novo ep." : ("series".equals(r.type) ? "Série" : "Filme"));
+            h.num.setText(r.newEp ? Idioma.t("Novo ep.") : ("series".equals(r.type) ? Idioma.t("Série") : Idioma.t("Filme")));
             h.num.setBackground(Ui.round(r.newEp ? 0xFFD32F2F : 0xCC000000, Ui.dp(c, 6)));
-            h.poster.setContentDescription(r.title + ", " + r.meta() + (r.newEp ? ", novo episódio" : ""));
+            h.poster.setContentDescription(r.title + ", " + r.meta() + (r.newEp ? ", " + Idioma.t("Novo episódio").toLowerCase(Idioma.locale()) : ""));
             View last = h.poster.getChildAt(h.poster.getChildCount() - 1);
             if (last instanceof TextView) {
                 boolean on = selecting && picked.contains(r.id);

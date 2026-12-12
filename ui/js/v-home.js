@@ -1,6 +1,8 @@
 // Início: destaque (recomendações dos serviços), serviços e Continuar a ver. Phone: serviços no topo; Mac: destaque primeiro.
 (function (w) {
     'use strict';
+    // «faltam X min» vem de continuar.js em português (a regra é partilhada com a JVM): traduz-se só ao mostrar
+    function line2(k) { var m = /^faltam (\d+) min$/.exec(k.line2 || ''); return m ? FP.t('faltam {0} min', m[1]) : k.line2; }
     var FP = w.FP, el = FP.el, gridIndex = 0, ART = { netflix: 'NA', hbo: 'NA', appletv: 'NA', clarovideo: 'NA' };
 
     FP.openTitle = function (m, svc) {
@@ -10,7 +12,7 @@
         FP.router.go('#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id));
     };
 
-    function greeting() { var h = new Date().getHours(); return h >= 5 && h < 12 ? 'Bom dia' : (h >= 12 && h < 20 ? 'Boa tarde' : 'Boa noite'); }
+    function greeting() { var h = new Date().getHours(); return h >= 5 && h < 12 ? FP.t('Bom dia') : (h >= 12 && h < 20 ? FP.t('Boa tarde') : FP.t('Boa noite')); }
 
     // Retomar, como na Netflix: o filme toca no minuto onde parou; a série vai direto ao episódio certo (FP.store.plan): a meio de um episódio abre o player no
     // minuto onde parou com a fonte guardada; um episódio por começar toca do início com a fonte «igual» à do episódio anterior (mesmo addon, qualidade e
@@ -61,17 +63,17 @@
     function updateContinue(b, it) {
         b._it = it;
         var k = FP.store.card(it);
-        b.setAttribute('aria-label', [it.name || 'Título', k.line2, k.badge].filter(Boolean).join(', '));
+        b.setAttribute('aria-label', [it.name || FP.t('Título'), line2(k), FP.t(k.badge)].filter(Boolean).join(', '));
         if (it.type) b.setAttribute('data-type', it.type); else b.removeAttribute('data-type');
         setText(b.querySelector('.fp-nv-wide-name'), it.name || '');
-        setText(b.querySelector('.fp-nv-wide-sub'), k.line2);
-        setText(b.querySelector('.fp-nv-wide-badge'), k.badge);
+        setText(b.querySelector('.fp-nv-wide-sub'), line2(k));
+        setText(b.querySelector('.fp-nv-wide-badge'), k.badge ? FP.t(k.badge) : '');
         var bar = b.querySelector('.fp-nv-bar'); bar.hidden = k.pct < 0;
         bar.querySelector('i').style.width = Math.max(3, k.pct).toFixed(1) + '%';
     }
 
     function hero(page, mac, onFirst) {
-        var box = el('section', 'fp-nv-hero is-loading'); box.setAttribute('aria-label', 'Destaque');
+        var box = el('section', 'fp-nv-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque'));
         var N = FP.SERVICES.length, idx = -1, timer = 0, busy = 0, first = true;
         var slides = FP.SERVICES.map(function (s) { return { s: s, p: null, meta: null }; });
         var slide = el('div', 'fp-nv-slide'); box.appendChild(slide);
@@ -79,12 +81,12 @@
         function arrow(dir, label, d) {
             var b = el('button', 'fp-nv-arrow'); b.type = 'button'; b.setAttribute('aria-label', label); b.appendChild(FP.svg(d, 18)); b.addEventListener('click', function () { go(idx + dir, dir, true); }); return b;
         }
-        if (mac) bar.appendChild(arrow(-1, 'Destaque anterior', 'M15 5l-7 7 7 7'));
+        if (mac) bar.appendChild(arrow(-1, FP.t('Destaque anterior'), 'M15 5l-7 7 7 7'));
         slides.forEach(function (sl, i) {
-            var d = el('button', 'fp-nv-pg'); d.type = 'button'; d.setAttribute('aria-label', 'Destaque ' + (i + 1) + ': ' + sl.s.name);
+            var d = el('button', 'fp-nv-pg'); d.type = 'button'; d.setAttribute('aria-label', FP.t('Destaque {0}: {1}', i + 1, sl.s.name));
             d.addEventListener('click', function () { go(i, i >= idx ? 1 : -1, true); }); pts.push(d); bar.appendChild(d);
         });
-        if (mac) bar.appendChild(arrow(1, 'Destaque seguinte', 'M9 5l7 7-7 7'));
+        if (mac) bar.appendChild(arrow(1, FP.t('Destaque seguinte'), 'M9 5l7 7-7 7'));
         box.appendChild(bar);
         function src(m) { return !mac && m.poster ? FP.bigPoster(m.poster) : (m.background || FP.backdrop(m.id)); }
         function load(i) {
@@ -99,21 +101,21 @@
             var wide = m.background || FP.backdrop(m.id);
             var fr = el('div', 'fp-nv-img' + (tall ? ' is-tall' : '')); fr.appendChild(FP.img(tall || wide, true, tall ? wide : '')); frag.appendChild(fr);
             var copy = el('div', 'fp-nv-copy');
-            var tagTxt = 'EM ALTA ' + (ART[sl.s.id] || 'NO') + ' ' + sl.s.name.toUpperCase();
+            var tagTxt = FP.t((ART[sl.s.id] || 'NO') === 'NA' ? 'EM ALTA NA {0}' : 'EM ALTA NO {0}', sl.s.name.toUpperCase());
             var tag = el('span', 'fp-nv-tag', tagTxt); tag.style.color = sl.s.fg; copy.appendChild(tag);
             FP.logos.when(sl.s.id, function (lg) {   // «EM ALTA NO» + logótipo do serviço (sem logótipo fica o texto de sempre)
                 if (!lg) return;
                 tag.textContent = ''; tag.classList.add('has-logo');
-                tag.appendChild(el('span', null, 'EM ALTA ' + (ART[sl.s.id] || 'NO')));
+                tag.appendChild(el('span', null, FP.t((ART[sl.s.id] || 'NO') === 'NA' ? 'EM ALTA NA' : 'EM ALTA NO')));
                 var li = FP.logos.img(lg, function () { tag.textContent = tagTxt; tag.classList.remove('has-logo'); }); tag.appendChild(li);
                 tag.appendChild(el('span', 'fp-lg-sr', sl.s.name));
             });
             copy.appendChild(el('h2', 'fp-nv-title', m.name || ''));
             var act = el('div', 'fp-nv-actions');
-            var main = el('button', 'fp-nv-btn is-main'); main.type = 'button'; main.setAttribute('data-fp', 'hero-play'); main.appendChild(FP.svg(FP.ICON.play, 16, true)); main.appendChild(document.createTextNode('Ver'));
+            var main = el('button', 'fp-nv-btn is-main'); main.type = 'button'; main.setAttribute('data-fp', 'hero-play'); main.appendChild(FP.svg(FP.ICON.play, 16, true)); main.appendChild(document.createTextNode(FP.t('Ver')));
             main.addEventListener('click', function () { FP.openTitle(m, sl.s.id); });
             var more = el('button', 'fp-nv-btn' + (mac ? '' : ' is-round')); more.type = 'button';
-            if (mac) more.textContent = 'Detalhes'; else { more.setAttribute('aria-label', 'Detalhes'); more.appendChild(FP.svg(FP.ICON.info, 20)); }
+            if (mac) more.textContent = FP.t('Detalhes'); else { more.setAttribute('aria-label', FP.t('Detalhes')); more.appendChild(FP.svg(FP.ICON.info, 20)); }
             more.addEventListener('click', function () { FP.openTitle(m, sl.s.id); });
             act.appendChild(main); act.appendChild(more); copy.appendChild(act); frag.appendChild(copy);
             slide.replaceChildren(frag);
@@ -138,7 +140,7 @@
                 });
             })(i);
         }
-        function emptyHero() { var c = el('div', 'fp-nv-copy'); c.appendChild(el('span', 'fp-nv-tag', 'FRAMEPLAY')); c.appendChild(el('h2', 'fp-nv-title', 'Escolhe um serviço')); return c; }
+        function emptyHero() { var c = el('div', 'fp-nv-copy'); c.appendChild(el('span', 'fp-nv-tag', 'FRAMEPLAY')); c.appendChild(el('h2', 'fp-nv-title', FP.t('Escolhe um serviço'))); return c; }
         function restart() {
             clearInterval(timer);
             timer = setInterval(function () {
@@ -173,7 +175,7 @@
             if (g) b.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + g.join(', ') + ')');
             b.style.setProperty('--gf-tint1', g ? g[0] : color); b.style.setProperty('--gf-tint2', g ? g[1] : color);
             b.appendChild(el('span', 'fp-card-name' + (g ? ' fp-grad-text' : ''), s.name));
-            b.appendChild(el('span', 'fp-card-hint', wide ? 'Cinema, clássicos e o que não está nos streamings' : 'Ver catálogo'));
+            b.appendChild(el('span', 'fp-card-hint', wide ? FP.t('Cinema, clássicos e o que não está nos streamings') : FP.t('Ver catálogo')));
             b.addEventListener('pointerdown', function () { FP.data.home(s.id).catch(function () {}); }, { passive: true });
             b.addEventListener('click', function () { FP.router.go('#/servico/' + s.id); });
             grid.appendChild(b);
@@ -199,11 +201,11 @@
             b.addEventListener('focus', function () { gridIndex = i; });
             svcs.push(b); svcBox.appendChild(b);
         });
-        var svcSec = el('section', 'fp-nv-sec'); svcSec.setAttribute('aria-label', 'Serviços');
-        if (mac) svcSec.appendChild(el('h3', 'fp-nv-h', 'Os teus serviços'));
+        var svcSec = el('section', 'fp-nv-sec'); svcSec.setAttribute('aria-label', FP.t('Serviços'));
+        if (mac) svcSec.appendChild(el('h3', 'fp-nv-h', FP.t('Os teus serviços')));
         svcSec.appendChild(svcBox);
         var cwSec = el('section', 'fp-nv-sec fp-nv-cw'); cwSec.hidden = true;
-        var cwBox = el('div', 'fp-nv-row'); cwSec.appendChild(el('h3', 'fp-nv-h', 'Continuar a ver')); cwSec.appendChild(cwBox);
+        var cwBox = el('div', 'fp-nv-row'); cwSec.appendChild(el('h3', 'fp-nv-h', FP.t('Continuar a ver'))); cwSec.appendChild(cwBox);
         // a fila só muda o que mudou: os cartões que já lá estão ficam (a imagem não volta a esmaecer, o dedo e o foco não se perdem), só a barra e a ordem se põem em dia
         var cwNodes = {};
         function paintContinue() {

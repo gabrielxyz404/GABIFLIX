@@ -220,7 +220,7 @@ final class PlayerFlow {
     private boolean subOk, audioRefused, verChecked, verPending;
 
     /** a frase do aviso (na TV diz como pedir outra fonte: o comando só tem OK) */
-    static String versionMessage(boolean tv) { return SourceVersion.MESSAGE + (tv ? " (OK)" : " (toca aqui)"); }
+    static String versionMessage(boolean tv) { return Idioma.t(SourceVersion.MESSAGE) + (tv ? " (OK)" : " (" + Idioma.t("toca aqui") + ")"); }
 
     /** o texto de estado do motor de áudio (thread da tela): recusa "não casa" arma a regra; confirmação (ou ajuste do utilizador) desliga-a para sempre */
     void onAudioStatus(String text) {
@@ -372,8 +372,8 @@ final class PlayerFlow {
             if (!a.flowUserPaused()) remainingMs -= now - lastCountTick;
             lastCountTick = now;
             if (remainingMs <= 0) { watchNow(); return; }
-            if (next != null && next.src != null) card.setHead("Próximo episódio em " + ((remainingMs + 999) / 1000) + " s");
-            else card.setHead("Próximo episódio: escolher a fonte em " + ((remainingMs + 999) / 1000) + " s");
+            if (next != null && next.src != null) card.setHead(Idioma.t("Próximo episódio em {0} s", (remainingMs + 999) / 1000));
+            else card.setHead(Idioma.t("Próximo episódio: escolher a fonte em {0} s", (remainingMs + 999) / 1000));
             ui.postDelayed(this, 250);
         }
     };
@@ -384,7 +384,7 @@ final class PlayerFlow {
         card.setEpisode(n.label);
         remainingMs = EpisodeFlow.COUNTDOWN_S * 1000L;
         lastCountTick = SystemClock.uptimeMillis();
-        card.setHead("Próximo episódio em " + EpisodeFlow.COUNTDOWN_S + " s");
+        card.setHead(Idioma.t("Próximo episódio em {0} s", EpisodeFlow.COUNTDOWN_S));
         card.show();
         a.glog("próximo episódio: cartão à vista (" + n.label + ", fonte " + (n.src == null ? "a escolher" : "igual achada") + ")");
         ui.removeCallbacks(countdown);

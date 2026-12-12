@@ -139,7 +139,7 @@
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
     function card(m, vis) {
-        var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', m.name || 'Título'); a.setAttribute('data-fp', 'search-item');
+        var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', m.name || FP.t('Título')); a.setAttribute('data-fp', 'search-item');
         var box = el('span', 'fp-s-poster'), img = el('img');
         img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.onload = function () { box.classList.add('img-ready'); if (vis) vis.unwatch(box); };
@@ -158,8 +158,8 @@
         function chips() {
             var bar = root.querySelector('.fp-s-filters');
             if (bar) return bar;
-            bar = el('div', 'fp-s-filters'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Filtrar resultados');
-            [['movie', 'Filmes'], ['series', 'Séries']].forEach(function (f) {
+            bar = el('div', 'fp-s-filters'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', FP.t('Filtrar resultados'));
+            [['movie', FP.t('Filmes')], ['series', FP.t('Séries')]].forEach(function (f) {
                 var b = el('button', 'fp-s-chip', f[1]); b.type = 'button'; b.setAttribute('data-filter', f[0]); b.setAttribute('data-fp', 'search-filter-' + f[0]);
                 b.addEventListener('click', function () {
                     filter = filter === f[0] ? null : f[0];
@@ -187,7 +187,7 @@
                     var sk = el('div', 'fp-s-grid'); sk.setAttribute('data-fp', 'search-loading');
                     for (var i = 0; i < 9; i++) sk.appendChild(el('div', 'fp-s-skel'));
                     body.appendChild(sk);
-                } else body.appendChild(el('div', 'fp-s-empty', filter === 'movie' ? 'Nenhum filme encontrado.' : filter === 'series' ? 'Nenhuma série encontrada.' : 'Nenhum resultado encontrado.'));
+                } else body.appendChild(el('div', 'fp-s-empty', filter === 'movie' ? FP.t('Nenhum filme encontrado.') : filter === 'series' ? FP.t('Nenhuma série encontrada.') : FP.t('Nenhum resultado encontrado.')));
                 return;
             }
             // a grelha cresce com cada catálogo que responde: os cartões que já lá estão ficam (imagens e posição), só entram, saem ou mudam de sítio os que mudaram
@@ -204,10 +204,10 @@
 
         function idle() {
             var items = history(), box = el('div', 'fp-s-idle');
-            if (!items.length) { box.appendChild(el('div', 'fp-s-hint', 'Pesquise filmes e séries')); root.appendChild(box); return; }
+            if (!items.length) { box.appendChild(el('div', 'fp-s-hint', FP.t('Pesquise filmes e séries'))); root.appendChild(box); return; }
             var head = el('div', 'fp-s-idle-head');
-            head.appendChild(el('h2', 'fp-s-idle-title', 'Pesquisas recentes'));
-            var clear = el('button', 'fp-s-clear', 'Limpar'); clear.type = 'button'; clear.setAttribute('data-fp', 'search-clear');
+            head.appendChild(el('h2', 'fp-s-idle-title', FP.t('Pesquisas recentes')));
+            var clear = el('button', 'fp-s-clear', FP.t('Limpar')); clear.type = 'button'; clear.setAttribute('data-fp', 'search-clear');
             clear.addEventListener('click', function () { clearHist(); root.replaceChildren(); idle(); });
             head.appendChild(clear); box.appendChild(head);
             var list = el('div', 'fp-s-recent');
