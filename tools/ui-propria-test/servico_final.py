@@ -69,6 +69,15 @@ with sync_playwright() as p:
                 bg = over(bb, (255, 255, 255)); fg = over((tc[0], tc[1], tc[2], op), bg)
                 check(f"{t}: barra de baixo opaca (>= 0,72), blur 24 px e contraste do texto >= 4,5 (pior caso {contrast(fg, bg):.1f})", bb[3] >= 0.72 and "blur(24px)" in (m["bnBf"] or "") and contrast(fg, bg) >= 4.5, [m["bnBg"], m["bnBf"], m["labOp"]])
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); pg.screenshot(path=f"{OUT}/{nome}-{sv}-topo.png")
+            # legibilidade do painel: sem o texto, mede o fundo atrás do título, dos metadados e dos botões (o que se vê através do vidro) e calcula o contraste do branco sobre os 90 % mais claros
+            rr = pg.evaluate("""() => { var a = document.querySelector('.fp-hero-title').getBoundingClientRect(), b = document.querySelector('.fp-hero-actions').getBoundingClientRect(); return {x: a.left, y: a.top, width: Math.max(a.right, b.right) - a.left, height: b.bottom - a.top}; }""")
+            pg.add_style_tag(content=".fp-hero-inner *{visibility:hidden !important}"); pg.wait_for_timeout(150)
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB"); px = list(im.getdata())
+            ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
+            check(f"{t}: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: {1.05 / (l90 + 0.05):.1f})", 1.05 / (l90 + 0.05) >= 4.5, [round(l90, 3)])
+            pg.evaluate("document.querySelectorAll('style').forEach(function(e){ if (e.textContent.indexOf('.fp-hero-inner *{visibility') === 0) e.remove() })")
             pg.evaluate("""() => { var r = document.querySelector('.fp-row-top10'); if (!r) return; window.scrollTo(0, r.getBoundingClientRect().top + scrollY - innerHeight * 0.15); }""")
             pg.wait_for_timeout(900)
             if prof == "mac" and sv == "netflix":
