@@ -3,10 +3,10 @@
 # O site de teste: /set-<lang>.html grava a língua e uma conta de mentira e salta para a rota pedida. Capturas em shots-tel/. Uso: tel-idiomas.sh <apk>
 set -x
 APK=${1:-apks/novo.apk}; PKG=io.github.gabrielxyz404.gabiflix
-mkdir -p shots-tel site; : > shots-tel/log.txt
+rm -rf shots-tel site; mkdir -p shots-tel site; : > shots-tel/log.txt
 adb wait-for-device; for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 8
 adb shell settings put global hide_error_dialogs 1; adb shell input keyevent HOME
-adb shell wm size 1080x2400; adb shell wm density 420
+
 adb uninstall $PKG >/dev/null 2>&1; adb install -r "$APK"
 cp -r ui/. site/
 for L in de en; do for R in home settings library addons; do
@@ -31,3 +31,5 @@ done
 abre set-en-settings.html; sleep 14; tocar Interface; sleep 2; tocar Français; shot escolher-frances 8
 adb shell dumpsys activity activities | grep -m1 ResumedActivity >> shots-tel/log.txt
 adb logcat -d | grep -E "FATAL EXCEPTION|ANR in" | head -5 > shots-tel/falhas.txt || true
+# se o emulador caiu a meio (capturas vazias), falha para o CI tentar de novo
+for f in shots-tel/*.png; do [ -s "$f" ] || { echo "captura vazia: $f"; exit 1; }; done
