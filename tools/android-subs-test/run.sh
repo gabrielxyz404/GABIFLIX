@@ -127,6 +127,7 @@ snap 13-pause-pause-d
 # ================= 6b. tradução no aparelho: MKV com inglesa embutida, 0 PT, 0 referências do addon (celular; a TV nunca traduz) =================
 TRFAIL=0
 if [ "$P" = tel ]; then
+  adb root >/dev/null 2>&1; sleep 4   # o adbd pode ter reiniciado: sem root o PlayerActivity (não exportada) não arranca por am start
   adb shell am force-stop $PKG; sleep 1
   adb logcat -c
   mark "TRADUCAO"
