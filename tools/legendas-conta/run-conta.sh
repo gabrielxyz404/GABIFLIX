@@ -97,7 +97,7 @@ for CASO in chave plano; do
   N=$(grep -c "/ia/9.srt" /tmp/addon-$PORTA.req); [ "$N" = 1 ] && ok "$CASO: o servidor viu 1 pedido da legenda (sem repetições, mesmo 20 s depois)" || bad "$CASO: o servidor viu $N pedidos da legenda"
   grep -E "legenda de IA \(Auto-Subs\): (chegou|não chegou)" $OUT/log-$CASO.txt >/dev/null && bad "$CASO: tratou a mensagem de erro como legenda/provisória" || ok "$CASO: nunca tratada como legenda nem como provisória"
   N=$(grep -c "AVISO na tela: $AVISO" $OUT/log-$CASO.txt); [ "$N" = 1 ] && ok "$CASO: o aviso apareceu uma só vez" || bad "$CASO: o aviso apareceu $N vezes"
-  grep -E "reconhecida|teste grátis|dash\.auto-subs|Planos pagos" $OUT/logcat-completo-$CASO.txt >/dev/null && bad "$CASO: o texto da mensagem de erro apareceu no registo (foi tratado como legenda?)" || ok "$CASO: o texto da mensagem de erro nunca aparece"
+  grep -E "reconhecida|7 dias|dash\.auto-subs|Planos pagos|reassistir" $OUT/logcat-completo-$CASO.txt >/dev/null && bad "$CASO: o texto da mensagem de erro apareceu no registo (foi tratado como legenda?)" || ok "$CASO: o texto da mensagem de erro nunca aparece"
   grep -E "legenda de IA: o libVLC|lateAttachAi" $OUT/log-$CASO.txt >/dev/null && bad "$CASO: a legenda chegou ao leitor" || ok "$CASO: nada foi posto no leitor"
   fatal $CASO && bad "$CASO: erro fatal" || ok "$CASO: sem erro fatal"
 done
