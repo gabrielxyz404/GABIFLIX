@@ -195,7 +195,10 @@ public final class Bancada {
         String coer = coherence(ctx);
         // 3) o caminho do produto
         List<SubtitleSync.Cand> pool = buildPool(ctx);
-        Eng eng = pool.isEmpty() ? null : engine(ctx, pool);
+        final boolean soOraculo = "1".equals(System.getenv("SO_ORACULO"));   // so cache, oraculo e escolha ao play: NENHUM motor corre
+        String escolhaPlayJson = null;
+        try { if (!pool.isEmpty()) escolhaPlayJson = escolhaPlay(ctx, pool); } catch (Throwable t) { escolhaPlayJson = "{\"erro\":\"" + J.esc(String.valueOf(t)) + "\"}"; }
+        Eng eng = pool.isEmpty() || soOraculo ? null : engine(ctx, pool);
         // 4) resultado
         J j = new J().obj();
         j.s("id", ctx.id).s("imdb", ctx.imdb).s("fname", ctx.fname).i("dur_ms", ctx.durMs).i("size", ctx.size).i("fps_milli", ctx.fpsMilli).s("hash", ctx.hash);
@@ -250,8 +253,9 @@ public final class Bancada {
             if (s.or != null && s.or.hasTruth()) { goodAll++; if (s.inPool) goodPool++; }
         }
         j.i("pt_n", nPt).i("pt_pool_n", nPtPool).i("pt_boas", goodAll).i("pt_boas_pool", goodPool);
+        if (escolhaPlayJson != null) j.raw("escolha_play", escolhaPlayJson);
         if (eng != null) j.raw("motor", eng.toJson(ctx)); else j.raw("motor", "null");
-        if (!pool.isEmpty()) {
+        if (!pool.isEmpty() && !soOraculo) {
             Eng e5;
             try { e5 = engineV5(ctx, pool); } catch (Throwable t) { e5 = new Eng(); e5.kind = "ERROR"; e5.note = "v5: " + t; t.printStackTrace(); }
             j.raw("motor_v5", e5.toJson(ctx));
@@ -654,6 +658,40 @@ public final class Bancada {
     }
 
     static int countSpeech(Cue[] cues) { int n = 0; for (Cue c : cues) if (c.speech) n++; return n; }
+
+    /**
+     * ESCOLHA AO PLAY (sem audio): a ordem explicita 1) PT embutida (nao medivel na bancada: sem contentor), 2) PT que casa com o hash, 3) PT alinhada por texto/tempos a uma referencia que bate com o ficheiro
+     * (so com referencias reais, nao assumidas), 4) PT do maior grupo do consenso, 5) a ordem atual (pool[0]). Por candidato: certa no 1.o fotograma (criterio perceptual, tal como o produto a mostra, ja alinhada).
+     * Devolve o JSON com o candidato de cada passo e se estaria certa (1), errada (0) ou sem verdade (-1); -2 = o passo nao se aplica.
+     */
+    static String escolhaPlay(Ctx ctx, List<SubtitleSync.Cand> pool) {
+        int n = pool.size();
+        int[] rt = new int[n];
+        for (int i = 0; i < n; i++) {
+            SubtitleSync.Cand c = pool.get(i);
+            SubIn s = subByUrl(ctx, c.url);
+            if (s == null || s.or == null || s.cues == null || s.cues.length == 0) { rt[i] = -1; continue; }
+            double[] st = signedStats(s.cues, Cue.parseSrt(c.text), s.or, x -> x, ctx.durMs);
+            rt[i] = rightPerc(st, s.or.cls);
+        }
+        int p2 = -1, p3 = -1, p4 = -1, maxG = 1;
+        for (int i = 0; i < n; i++) if (pool.get(i).hashMatch) { p2 = i; break; }
+        if (ctx.refsUsed > 0) for (int i = 0; i < n; i++) if (pool.get(i).aligned) { p3 = i; break; }
+        for (int i = 0; i < n; i++) maxG = Math.max(maxG, pool.get(i).groupSize);
+        if (maxG >= 2) for (int i = 0; i < n; i++) if (pool.get(i).groupSize == maxG) { p4 = i; break; }
+        int casc = p2 >= 0 ? p2 : p3 >= 0 ? p3 : p4 >= 0 ? p4 : 0;
+        int passo = p2 >= 0 ? 2 : p3 >= 0 ? 3 : p4 >= 0 ? 4 : 5;
+        boolean haBoa = false;
+        for (int r : rt) if (r == 1) haBoa = true;
+        J j = new J().obj();
+        j.i("n", n).i("refs", ctx.refsUsed).z("ha_boa", haBoa);
+        j.i("p2", p2).i("r2", p2 < 0 ? -2 : rt[p2]).i("p3", p3).i("r3", p3 < 0 ? -2 : rt[p3]).i("p4", p4).i("r4", p4 < 0 ? -2 : rt[p4]);
+        j.i("p5", 0).i("r5", rt[0]).i("casc", casc).i("rc", rt[casc]).i("passo", passo);
+        j.k("cands").arr();
+        for (int i = 0; i < n; i++) { SubtitleSync.Cand c = pool.get(i); j.item("[" + (c.hashMatch ? 1 : 0) + "," + (c.aligned ? 1 : 0) + "," + c.groupSize + "," + rt[i] + "]"); }
+        j.endArr();
+        return j.end().toString();
+    }
 
     static Eng engine(Ctx ctx, List<SubtitleSync.Cand> pool) throws Exception {
         long tEng = System.nanoTime();
