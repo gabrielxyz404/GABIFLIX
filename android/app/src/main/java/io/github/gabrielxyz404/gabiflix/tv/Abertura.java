@@ -37,6 +37,12 @@ final class Abertura {
     private ImageView[] iv = new ImageView[4];   // cima, F, P, nome
     private boolean ativa, saltou;
 
+    /** a camada de cima: o esmorecer (alpha) aplica-se a cada imagem em vez de criar uma camada do ecrã inteiro fora do ecrã (poupa memória e tempo de GPU na TV fraca) */
+    private static final class Camada extends FrameLayout {
+        Camada(android.content.Context c) { super(c); }
+        @Override public boolean hasOverlappingRendering() { return false; }
+    }
+
     private Abertura(TvHomeActivity a) {
         this.a = a;
         leitura = new Thread(this::ler, "gf-abertura");
@@ -74,12 +80,11 @@ final class Abertura {
             if (f == null || n == null || f[0] == null || f[1] == null || f[2] == null || n == null) return;   // sem as imagens a tempo: sem abertura
             int altEcra = a.getResources().getDisplayMetrics().heightPixels;
             float s = TAMANHO * altEcra / (float) CUBO_H;
-            raiz = new FrameLayout(a);
+            raiz = new Camada(a);
             raiz.setBackgroundColor(BG);
             raiz.setClickable(true);                 // toques e cliques do rato ficam aqui (e saltam)
             raiz.setOnClickListener(v -> salta());
             raiz.setFocusable(false);
-            raiz.setHasOverlappingRendering(false);  // o esmorecer aplica-se a cada imagem, sem camada fora do ecrã
             raiz.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             int totalH = CUBO_H + FOLGA + NOME_H;
             FrameLayout cena = new FrameLayout(a);
@@ -89,7 +94,6 @@ final class Abertura {
             for (int i = 0; i < 3; i++) {
                 ImageView v = new ImageView(a);
                 v.setImageBitmap(f[i]);
-                v.setHasOverlappingRendering(false);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(f[i].getWidth(), f[i].getHeight());
                 lp.leftMargin = POS[i][0]; lp.topMargin = POS[i][1];
                 cena.addView(v, lp);
@@ -98,7 +102,6 @@ final class Abertura {
             ImageView nv = new ImageView(a);
             nv.setImageBitmap(n);
             nv.setScaleType(ImageView.ScaleType.FIT_XY);
-            nv.setHasOverlappingRendering(false);
             FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(NOME_W, NOME_H);
             nl.leftMargin = (CUBO_W - NOME_W) / 2; nl.topMargin = CUBO_H + FOLGA;
             cena.addView(nv, nl);
