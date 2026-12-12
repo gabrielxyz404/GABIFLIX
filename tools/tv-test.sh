@@ -7,6 +7,16 @@ n=0
 shot() { sleep "${2:-3}"; n=$((n+1)); f=$(printf "%02d-%s" $n "$1"); adb exec-out screencap -p > "shots/$f.png"; echo "$f: $(adb shell dumpsys activity activities | grep -m1 mResumedActivity)" >> shots/log.txt; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 adb logcat -c
+# abertura animada «Montagem» (só no arranque a frio): grava o ecrã e confirma nos registos; num APK de teste só aparece com gfAbertura
+adb shell am force-stop io.github.gabrielxyz404.gabiflix; sleep 1
+(adb shell screenrecord --time-limit 4 --size 960x540 --bit-rate 4000000 /sdcard/abertura.mp4 >/dev/null 2>&1 &)
+sleep 1.5
+adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfAbertura true
+sleep 6
+adb pull /sdcard/abertura.mp4 shots/abertura-tv.mp4 || true
+adb logcat -d -s GFABERTURA:I > shots/abertura-log.txt
+adb shell am force-stop io.github.gabrielxyz404.gabiflix; sleep 1
+adb logcat -c
 adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
 shot inicio 8
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot inicio-direita

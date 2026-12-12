@@ -33,6 +33,7 @@ public class TvHomeActivity extends TvBase {
     private static final int BG = 0xFF07070A;
     private static final int N = Services.ALL.size();
 
+    private Abertura abertura;   // só no arranque a frio
     RecyclerView list;   // pacote: TvTestHooks
     private ImageView heroImg;
     private TextView heroTag, heroTitle, heroText;
@@ -127,6 +128,7 @@ public class TvHomeActivity extends TvBase {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
+        abertura = Abertura.preparar(this, b);   // arranque a frio: lê as imagens da abertura em paralelo com a construção da Início (montar() no fim do onCreate)
         TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
         Ui.warmFonts(this);   // as fontes da página de serviço lêem-se já, em segundo plano (abrir a página não as decodifica)
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
@@ -299,6 +301,7 @@ public class TvHomeActivity extends TvBase {
         showHero(0, true);
         focusCard(0, 0);
         prefetch();
+        if (abertura != null) abertura.montar();   // por cima da Início, que continua a carregar por baixo
         // Um fecho com erro NÃO mostra nada aos pais (era uma janela com o rasto técnico): o CrashReporter já guardou o erro (java-*.txt) e envia-o sozinho
         // no arranque seguinte. Aqui só se apaga o ficheiro antigo da TV, que ficava à espera de ser mostrado.
         String crash = takeCrash(this);
@@ -539,6 +542,10 @@ public class TvHomeActivity extends TvBase {
     /** setas: serviços ↓ Continuar a ver ↑ serviços (volta ao mesmo serviço); nas pontas das filas o foco não salta */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (abertura != null && abertura.ativa()) {   // qualquer tecla (OK, Voltar...) salta a abertura e não chega à Início
+            if (e.getAction() == KeyEvent.ACTION_DOWN) abertura.salta();
+            return true;
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             int k = e.getKeyCode();
             View f = getCurrentFocus();
@@ -572,6 +579,7 @@ public class TvHomeActivity extends TvBase {
 
     @Override
     protected void onDestroy() {
+        if (abertura != null) abertura.limpar();
         contRetry.cancel();
         for (Retry r : heroRetry.values()) r.cancel();
         super.onDestroy();

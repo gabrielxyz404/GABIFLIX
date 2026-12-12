@@ -16,8 +16,8 @@
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowDisablePreview">false</item>
     </style>
-    <!-- só a tela de abertura da TV mostra o cubo da marca; as outras telas ficam pretas (sem piscar o logo a cada troca) -->
+    <!-- a tela de abertura da TV é a animação «Montagem» (tv/Abertura.java): antes dela só o fundo escuro, o cubo monta-se por cima; as outras telas ficam pretas -->
     <style name="FramePlay.TvLaunch" parent="FramePlay.Tv">
-        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowBackground">@drawable/splash_tv</item>
     </style>
 </resources>

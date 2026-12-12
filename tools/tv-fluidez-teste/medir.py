@@ -7,6 +7,9 @@ PKG = 'io.github.gabrielxyz404.gabiflix'
 apk, ROT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RAPIDO = os.environ.get('RAPIDO') == '1'
 SO_T4 = os.environ.get('SO_T4') == '1'          # só as fases das animações (T4: trocas de título e descidas da ficha), para comparar variantes
+ABERTURA = os.environ.get('ABERTURA') == '1'     # só na versão nova: liga a abertura animada (gfAbertura) nos arranques medidos e grava-a
+AB = '--ez gfAbertura true' if ABERTURA else ''
+N_ARRANQUES = int(os.environ.get('ARRANQUES', '0'))   # nº de arranques frios/quentes medidos (0 = o normal: 3, ou 2 no rápido)
 GF_EXTRAS = os.environ.get('GF_EXTRAS', '')      # extras acrescentados a todos os arranques (por exemplo --es gfAnim B)
 FOTOS = f'{OUT}/fotos-{ROT}'
 os.makedirs(FOTOS, exist_ok=True)
@@ -161,6 +164,17 @@ def nav_events(texto):
         if m: out.append(dict(t=ts(l), row=m.group(1), pos=int(m.group(2)), n=int(m.group(3)), nome=m.group(4)))
     return out
 
+def abertura_log(t):
+    """linhas GFABERTURA (montada, inicio, salta, fim) de um arranque: eventos e duração do inicio ao fim em ms"""
+    ev = []
+    for l in t.splitlines():
+        m = re.search(r'GFABERTURA\s*:\s*(\w+)', l)
+        if m: ev.append((ts(l), m.group(1)))
+    d = dict(eventos=[e for _, e in ev])
+    i = [t_ for t_, e in ev if e == 'inicio']; f = [t_ for t_, e in ev if e == 'fim']
+    if i and f and i[0] and f[-1]: d['duracao_ms'] = round((f[-1] - i[0]) * 1000)
+    return d
+
 # ---------------- preparação ----------------
 sh('root'); time.sleep(3)
 sh('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
@@ -185,7 +199,8 @@ confirma_teclas()
 
 @fase('arranque frio e quente')
 def arranque():
-    N = 2 if RAPIDO else 3
+    N = N_ARRANQUES or (2 if RAPIDO else 3)
+    ab_frio, ab_quente = [], []   # linhas GFABERTURA de cada arranque (a abertura só pode aparecer no frio)
     frio, quente, frio_pronto, quente_pronto = [], [], [], []
     def pronto():
         for _ in range(40):
@@ -197,26 +212,55 @@ def arranque():
         sh('shell', 'am', 'force-stop', PKG); time.sleep(1)
         sh('shell', 'sync; echo 3 > /proc/sys/vm/drop_caches')
         limpa()
-        o = shs('shell', f'am start -W -n {PKG}/{HOME} --ez gfPerf true --ez gfStrict true')
+        o = shs('shell', f'am start -W -n {PKG}/{HOME} --ez gfPerf true --ez gfStrict true {AB}')
         m = re.search(r'TotalTime: (\d+)', o)
         if m: frio.append(int(m.group(1)))
         p = pronto()
         if p: frio_pronto.append(p)
+        time.sleep(2)   # a abertura (~0,9 s) já acabou
+        ab_frio.append(abertura_log(logcat('-s', 'GFABERTURA:I')))
         say(f'  frio {i}: {m.group(1) if m else "?"} ms, Início pronto {p} ms')
         time.sleep(4)
         # quente: o processo continua vivo, a Activity é recriada
         tap('BACK'); time.sleep(2.5)
         limpa()
-        o = shs('shell', f'am start -W -n {PKG}/{HOME} --ez gfPerf true')
+        o = shs('shell', f'am start -W -n {PKG}/{HOME} --ez gfPerf true {AB}')
         m = re.search(r'TotalTime: (\d+)', o)
         if m: quente.append(int(m.group(1)))
         p = pronto()
         if p: quente_pronto.append(p)
+        time.sleep(2)
+        ab_quente.append(abertura_log(logcat('-s', 'GFABERTURA:I')))
         say(f'  quente {i}: {m.group(1) if m else "?"} ms, Início pronto {p} ms')
         time.sleep(3)
     RES['inicio'] = dict(frio_ms=frio, frio_mediana=mediana(frio), frio_pronto_ms=frio_pronto, frio_pronto_mediana=mediana(frio_pronto),
                          quente_ms=quente, quente_mediana=mediana(quente), quente_pronto_ms=quente_pronto, quente_pronto_mediana=mediana(quente_pronto))
+    if ABERTURA: RES['abertura'] = dict(frio=ab_frio, quente=ab_quente, so_no_frio=all('montada' in a['eventos'] for a in ab_frio) and not any(a['eventos'] for a in ab_quente))
 arranque()
+
+@fase('quadros do arranque frio (primeiros 3,5 s) e gravação da abertura')
+def arranque_quadros():
+    """os quadros desenhados e os lentos nos primeiros segundos de um arranque frio (a abertura anima aqui); com ABERTURA grava também o ecrã (abertura-tv.mp4)"""
+    res = []
+    for i in range(2 if RAPIDO else 3):
+        sh('shell', 'am', 'force-stop', PKG); time.sleep(1.5)
+        sh('shell', 'rm', '-f', '/sdcard/abertura.mp4')
+        gravando = ABERTURA and i == 0
+        if gravando: subprocess.Popen(['adb', 'shell', 'screenrecord', '--time-limit', '4', '--size', '960x540', '--bit-rate', '4000000', '/sdcard/abertura.mp4'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1 if gravando else 0)
+        limpa()
+        sh('shell', f'am start -n {PKG}/{HOME} --ez gfPerf true {AB}')
+        time.sleep(3.5)
+        res.append(gfx())
+        if gravando:
+            time.sleep(1.5)
+            sh('pull', '/sdcard/abertura.mp4', f'{OUT}/abertura-tv.mp4')
+            shot('abertura-fim')
+    RES['quadros']['arranque'] = dict(quadros=mediana([r['quadros'] for r in res if r['quadros'] is not None]), lentos=mediana([r['lentos'] for r in res if r['lentos'] is not None]),
+                                       lentos_pct=mediana([r['lentos_pct'] for r in res if r['lentos_pct'] is not None]), p90=mediana([r['p90'] for r in res if r['p90'] is not None]),
+                                       p95=mediana([r['p95'] for r in res if r['p95'] is not None]), p99=mediana([r['p99'] for r in res if r['p99'] is not None]), todas=res)
+    say(RES['quadros']['arranque'])
+arranque_quadros()
 
 # ---------------- 2) quadros ao percorrer com a tecla segurada ----------------
 @fase('quadros: Início (serviços e Continuar a ver)')
