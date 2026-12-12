@@ -829,9 +829,9 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html[data-fp-route="servico"] .fp-tab.selected { background: rgba(255, 255, 255, 0.2); }
 }
 
-/* painel de vidro do destaque mais claro e transparente (Mac 0,21; telemóvel 0,40: sobre as imagens reais claras o texto não chegava a 4,5:1 com menos): cerca de metade da opacidade, desfoque de 22 px, sem escurecimento por baixo; sombra de texto subtil para o título e os botões se lerem sobre a imagem */
+/* painel de vidro do destaque mais claro e transparente (Mac 0,21; telemóvel 0,55: sobre as imagens reais claras (no WebKit) o texto não chegava a 4,5:1 com menos): cerca de metade da opacidade, desfoque de 22 px, sem escurecimento por baixo; sombra de texto subtil para o título e os botões se lerem sobre a imagem */
 .fp-svcpage .fp-hero::after { content: none; }
-.fp-svcpage .fp-hero-inner { background: rgba(20, 12, 16, 0.4); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+.fp-svcpage .fp-hero-inner { background: rgba(20, 12, 16, 0.55); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
 @media (min-width: 701px) { .fp-svcpage .fp-hero-inner { background: rgba(20, 12, 16, 0.21); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); } }
 .fp-svcpage .fp-hero-title, .fp-svcpage .fp-hero-meta, .fp-svcpage .fp-hero-badge { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
 .fp-svcpage .fp-hero-btn:not(.is-primary) { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
