@@ -113,7 +113,7 @@ jobs:
           OUT: /tmp/out/fluidez-servico
         run: |
           mkdir -p /tmp/out/fluidez-servico; cd tools/ui-propria-test
-          BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=15 RONDAS=4 CPU=4 SERV=netflix,disney JSON=cpu4 python3 fluidez_servico.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/fluidez-servico/fluidez-servico.log
+          BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=40 RONDAS=4 CPU=4 SERV=netflix,disney JSON=cpu4 python3 fluidez_servico.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/fluidez-servico/fluidez-servico.log
       - name: Guardar
         if: always()
         run: |

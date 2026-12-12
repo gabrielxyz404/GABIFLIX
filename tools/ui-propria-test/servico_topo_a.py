@@ -36,7 +36,7 @@ M = """() => {
     tabs: r(tabs), tabsBg: tabs && cs(tabs).backgroundColor, tabsBf: bf(tabs), tabsOx: tabs && cs(tabs).overflowX, tabsSw: tabs && tabs.scrollWidth, tabsCw: tabs && tabs.clientWidth, n: all.length,
     actCol: act && cs(act).color, actBg: act && cs(act).backgroundColor, ulH: act && parseFloat(cs(act, '::after').height), ulBg: act && cs(act, '::after').backgroundColor, ulDisp: act && cs(act, '::after').display, lastR: last && last.getBoundingClientRect().right,
     inactiveCol: (function () { var e = q('.fp-ctab:not(.is-active)'); return e && cs(e).color })(), tabsTop: tabs && tabs.getBoundingClientRect().top, barName: r(q('.fp-vd-bar-name')), field: r(q('.fp-vd-field')),
-    bnBf: bf(q('.fp-bnav')), bnBg: cs(q('.fp-bnav')).backgroundColor, heroBf: bf(q('.fp-hero-inner')), glass: !!q('.fp-hero-glass') && cs(q('.fp-hero-glass')).display !== 'none', capTop: r(q('.fp-top')) } }"""
+    bnBf: bf(q('.fp-bnav')), bnBg: cs(q('.fp-bnav')).backgroundColor, heroBf: bf(q('.fp-hero-inner')), glass: !!q('.fp-hero-glass') && cs(q('.fp-hero-glass')).display !== 'none', capTop: r(q('.fp-top')), cube: [].some.call(document.querySelectorAll('img[src*="symbol"], .fp-logo, .fp-logo-img, .fp-top-home, .fp-top-home-img, .fp-top-svc'), function (e) { var b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' }), capDisp: cs(q('.fp-top')).display } }"""
 
 def abrir(pg, sv):
     pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1500)
@@ -53,6 +53,7 @@ with sync_playwright() as p:
             col = rgba(pg.evaluate("FP.service('%s').color" % sv) and pg.evaluate("(function(){var d=document.createElement('i');d.style.color=FP.service('%s').color;document.body.appendChild(d);var c=getComputedStyle(d).color;d.remove();return c})()" % sv))
             m0 = pg.evaluate(M); pg.screenshot(path=f"{OUT}/{tag}-{sv}-inicio.png")
             pg.evaluate("window.scrollTo(0,900)"); pg.wait_for_timeout(600); m1 = pg.evaluate(M); pg.screenshot(path=f"{OUT}/{tag}-{sv}-rolado.png")
+            check(f"{t}: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar)", not m0["cube"] and not m1["cube"] and m0["capDisp"] == "none" and m1["capDisp"] == "none", [m0["cube"], m1["cube"], m0["capDisp"]])
             if prof == "phone":
                 check(f"{t}: topo da A: voltar (botão redondo) à esquerda, pesquisa à direita, nome ao centro", m0["backTag"] == "BUTTON" and abs(m0["back"]["w"] - m0["back"]["h"]) < 1 and m0["back"]["left"] < 30 and m0["ser"]["right"] > w - 30 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3, [m0["back"], m0["ser"], m0["ttl"]])
                 check(f"{t}: nome em maiúsculas espaçadas na cor do serviço", m0["ttlCase"] == "uppercase" and m0["ttlLs"] >= 3 and close(rgba(m0["ttlCol"]), col), [m0["ttlCase"], m0["ttlLs"], m0["ttlCol"], col])

@@ -847,7 +847,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 
     html:not([data-fp-app="mac"]) .fp-vd-top {
         position: sticky; top: 0; z-index: 30; margin: 0 calc(-1 * var(--vd-gut)); padding: calc(var(--safe-area-inset-top, 0px) + 8px) var(--vd-gut) 0;
-        background: color-mix(in srgb, var(--vd-base) 94%, transparent); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        background: color-mix(in srgb, var(--vd-base) 96%, transparent); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
     html:not([data-fp-app="mac"]) .fp-vd-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: 0; }
     html:not([data-fp-app="mac"]) .fp-vd-back, html:not([data-fp-app="mac"]) .fp-vd-search {
