@@ -754,7 +754,59 @@ func runMemberVote(_ expectedPath: String) {
     check(bad == 0, "membervote: linhas divergentes: \(bad) de \(lines.count)")
 }
 
+/** prova da cache de decisões por ficheiro (tools/legendas-v5/DecisionCacheTest.java): as linhas têm de ser iguais às de expected-deccache.txt */
+func deccacheLines() -> [String] {
+    func ent(_ e: AudioDecisionCache.Entry?) -> String { guard let e = e else { return "null" }; return "st=\(e.state) scale=\(e.scale) off=\(e.offsetMs) at=\(e.atMs)" }
+    var o: [String] = []
+    let c = AudioDecisionCache(engineVersion: 7)
+    let k1 = AudioDecisionCache.fileKey(hash: "ABC123def", size: 0, headCrc: 0), k2 = AudioDecisionCache.fileKey(hash: "", size: 1234567890123, headCrc: 0xBEEF12)
+    o.append("keys \(k1) \(k2)")
+    o.append("put apply \(c.put(k1, "s1", verdictState: AudioArbiter.APPLY, pieces: false, scale: 1.04271, offsetMs: 1250.5, nowMs: 1000))")
+    o.append("put already \(c.put(k1, "s2", verdictState: AudioArbiter.ALREADY_ALIGNED, pieces: false, scale: 1.0, offsetMs: 0.0, nowMs: 2000))")
+    o.append("put needmore \(c.put(k1, "s3", verdictState: AudioArbiter.NEED_MORE, pieces: false, scale: 1.0, offsetMs: 5.0, nowMs: 3000))")
+    o.append("put reject \(c.put(k1, "s4", verdictState: AudioArbiter.REJECT, pieces: false, scale: 1.0, offsetMs: 5.0, nowMs: 3000))")
+    o.append("put mismatch \(c.put(k1, "s5", verdictState: AudioArbiter.SEGMENT_MISMATCH, pieces: false, scale: 1.0, offsetMs: 5.0, nowMs: 3000))")
+    o.append("put pieces \(c.put(k1, "s6", verdictState: AudioArbiter.APPLY, pieces: true, scale: 1.0, offsetMs: 5.0, nowMs: 3000))")
+    o.append("put sizekey \(c.put(k2, "s1", verdictState: AudioArbiter.APPLY, pieces: false, scale: 0.95904, offsetMs: -3200.0, nowMs: 4000))")
+    o.append("size \(c.size)")
+    o.append("get1 \(ent(c.get(k1, "s1")))")
+    o.append("get2 \(ent(c.get(k1, "s2")))")
+    o.append("get3 \(ent(c.get(k1, "s3")))")
+    o.append("get4 \(ent(c.get(k2, "s1")))")
+    o.append("get5 \(ent(c.get(k2, "s9")))")
+    let txt = c.serialize()
+    o.append("serialize \(txt.components(separatedBy: "\n").filter { !$0.isEmpty }.count) linhas")
+    for ln in txt.components(separatedBy: "\n") where !ln.isEmpty { o.append(ln) }
+    let same = AudioDecisionCache.parse(txt, engineVersion: 7), other = AudioDecisionCache.parse(txt, engineVersion: 8)
+    o.append("parse v7 \(same.size) v8 \(other.size)")
+    o.append("parse get \(ent(same.get(k1, "s1")))")
+    o.append("parse lixo \(AudioDecisionCache.parse("7|x|y\t9\t1\t1\t1\nlixo\n7|x|z\t0\tnan?\t1\t1\n", engineVersion: 7).size)")
+    let d = AudioDecisionCache(engineVersion: 1)
+    for i in 0..<205 { d.put("hf", "s\(i)", verdictState: AudioArbiter.APPLY, pieces: false, scale: 1.0, offsetMs: Double(i), nowMs: 100 + i) }
+    o.append("lru size \(d.size) s0 \(ent(d.get("hf", "s0"))) s4 \(ent(d.get("hf", "s4"))) s5 \(ent(d.get("hf", "s5")))")
+    d.put("hf", "s5", verdictState: AudioArbiter.APPLY, pieces: false, scale: 1.0, offsetMs: 999.0, nowMs: 9999)
+    o.append("lru size \(d.size) s5 \(ent(d.get("hf", "s5")))")
+    return o
+}
+
+func runDecCache(_ expectedPath: String) {
+    let lines = deccacheLines()
+    let exp = ((try? String(contentsOfFile: expectedPath, encoding: .utf8)) ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
+    check(exp.count == lines.count, "deccache: \(lines.count) linhas (esperado \(exp.count))")
+    var bad = 0
+    for (i, l) in lines.enumerated() {
+        let e = i < exp.count ? exp[i] : "(falta)"
+        if l != e { bad += 1; print("DIVERGE  deccache swift:    " + l); print("DIVERGE  deccache esperado: " + e) }
+    }
+    check(bad == 0, "deccache: linhas divergentes: \(bad) de \(lines.count)")
+}
+
 let a = CommandLine.arguments
+if a.count >= 3 && a[1] == "deccache" {
+    runDecCache(a[2])
+    print(failures == 0 ? "TUDO CERTO (cache de decisoes)" : "FALHAS: \(failures)")
+    exit(failures == 0 ? 0 : 1)
+}
 if a.count >= 3 && a[1] == "v5retry" {
     runV5(a[2], safe: true, plus: true, retry: true)
     print(failures == 0 ? "TUDO CERTO (v5 retry)" : "FALHAS: \(failures)")

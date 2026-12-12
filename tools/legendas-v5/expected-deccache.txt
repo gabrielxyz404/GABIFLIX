@@ -1,0 +1,23 @@
+keys habc123def s1234567890123:00beef12
+put apply true
+put already true
+put needmore false
+put reject false
+put mismatch false
+put pieces false
+put sizekey true
+size 3
+get1 st=0 scale=1.04271 off=1250.5 at=1000
+get2 st=1 scale=1.0 off=0.0 at=2000
+get3 null
+get4 st=0 scale=0.95904 off=-3200.0 at=4000
+get5 null
+serialize 3 linhas
+7|habc123def|s1	0	1.04271	1250.5	1000
+7|habc123def|s2	1	1.0	0.0	2000
+7|s1234567890123:00beef12|s1	0	0.95904	-3200.0	4000
+parse v7 3 v8 0
+parse get st=0 scale=1.04271 off=1250.5 at=1000
+parse lixo 0
+lru size 200 s0 null s4 null s5 st=0 scale=1.0 off=5.0 at=105
+lru size 200 s5 st=0 scale=1.0 off=999.0 at=9999
