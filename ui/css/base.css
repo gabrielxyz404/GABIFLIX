@@ -11,6 +11,7 @@ html[data-fp-route="detail"] body { background: #000; }
 * { -webkit-appearance: none; appearance: none; background: none; border: none; box-shadow: none; color: inherit; font-family: inherit; font-size: 1rem; list-style: none; margin: 0; outline: none; padding: 0; text-decoration: none; word-break: break-word; }
 button, input, a { font-family: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a, [role="button"], [tabindex] { -webkit-tap-highlight-color: transparent; }
 a { text-decoration: none; }
 button:focus { outline: none; }
 [hidden] { display: none !important; }
@@ -83,7 +84,7 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-bnav { position: fixed; z-index: 1; bottom: 12.6px; left: 38px; right: 38px; height: 61.6px; display: flex; justify-content: space-around; align-items: center; padding: 0 6.3px; overflow: hidden; border-radius: 30.8px;
     border: 1px solid rgba(255,255,255,.18); background: transparent;
     -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.55); transform: translateZ(0); }
-.fp-tab { flex: 1 1 0; height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 24.5px; overflow: hidden; color: #F2F2F2; transition: background-color .2s ease; }
+.fp-tab { -webkit-tap-highlight-color: transparent; flex: 1 1 0; height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 24.5px; overflow: hidden; color: #F2F2F2; transition: background-color .2s ease; }
 .fp-tab:not(.selected) svg { opacity: .6; }
 .fp-tab svg { width: 23.8px; height: 23.8px; margin-bottom: 3.5px; }
 .fp-tab-label { padding: 0 7px; font-size: 10.5px; font-weight: 500; letter-spacing: .14px; opacity: .75; }
