@@ -5,6 +5,7 @@ import glob, json, os, sys, zlib
 
 RES = sys.argv[1]
 K = 4
+ATE = int(os.environ.get("ESCOLHA_ATE", "4"))   # TEST2: so ate ao passo 3 (o passo 4 nao esta autorizado a ver o TEST2)
 fs = []
 for p in sorted(glob.glob(os.path.join(RES, "*.json"))):
     if p.endswith(".tempos.json"):
@@ -20,7 +21,7 @@ print("== ESCOLHA AO PLAY (sem audio; certa = criterio perceptual no 1.o fotogra
     len(fs), sum(1 for _, e in fs if e["ha_boa"]), sum(1 for _, e in fs if e["r5"] == -1)))
 print("   passo 1 (PT embutida): nao medivel na bancada (sem contentor); mede-se nos filmes reais")
 print("   por passo, onde se aplica: aplica / certa / errada / sem verdade | a ordem atual (passo 5) nesses mesmos filmes: certa / errada")
-for st, nm in ((2, "hash"), (3, "alinhada a referencia real"), (4, "maior grupo do consenso")):
+for st, nm in [x for x in ((2, "hash"), (3, "alinhada a referencia real"), (4, "maior grupo do consenso")) if x[0] <= ATE]:
     ap = [e for _, e in fs if e["p%d" % st] >= 0]
     r = sum(1 for e in ap if e["r%d" % st] == 1); w = sum(1 for e in ap if e["r%d" % st] == 0); u = sum(1 for e in ap if e["r%d" % st] == -1)
     # mesma pergunta para a ordem atual nesses filmes
@@ -29,7 +30,7 @@ for st, nm in ((2, "hash"), (3, "alinhada a referencia real"), (4, "maior grupo 
     print("     passo %d %-28s aplica=%3d  certa=%3d  errada=%3d  sem_verdade=%3d | escolhe outra que a atual=%3d | ordem atual: certa=%3d errada=%3d" % (st, nm, len(ap), r, w, u, dif, r5, w5))
 print()
 print("   CASCATA cumulativa (primeiro passo que se aplica ganha) contra a ordem atual; ganho = atual nao certa e nova certa; perda = atual certa e nova errada; erro novo possivel = atual sem verdade e nova errada")
-for nome, passos in (("2", (2,)), ("2+3", (2, 3)), ("2+3+4", (2, 3, 4))):
+for nome, passos in [x for x in (("2", (2,)), ("2+3", (2, 3)), ("2+3+4", (2, 3, 4))) if max(x[1]) <= ATE]:
     tot = {"g": 0, "p": 0, "ep": 0, "certas": 0, "mudou": 0}
     lin = []
     for d in range(K):
