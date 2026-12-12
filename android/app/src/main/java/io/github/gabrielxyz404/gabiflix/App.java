@@ -32,6 +32,7 @@ public final class App extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        OldTls.install();   // Android anterior ao 7.1.1: confiar também nas raízes ISRG do Let's Encrypt (ver OldTls)
         CrashReporter.install(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             private String n(Activity a) { return a.getClass().getSimpleName(); }
