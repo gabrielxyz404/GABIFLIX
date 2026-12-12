@@ -24,7 +24,7 @@ for ln in lines:
     tmax = t if tmax is None else max(tmax, t)
     title = str(m.get("title") or "")[:120]
     body = str(m.get("message") or "")
-    is_an = "ANALISE" in title or "| ANALISE |" in body[:300]
+    is_an = "ANALISE" in title or "| ANALISE |" in body[:300] or "(build 23" in title
     kinds[(" ".join(title.split()[:4]) if title else "(sem titulo)") + (" [anexo]" if m.get("attachment") else "")] += 1
     if not is_an:
         continue
