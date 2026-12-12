@@ -49,6 +49,7 @@ jobs:
           so=""
           echo "$MSG" | grep -q '\[so=teste\]' && so=teste
           echo "$MSG" | grep -q '\[todos\]' && so=todos
+          echo "$MSG" | grep -q '\[so-oraculo\]' && so=oraculo   # so cache, oraculo e escolha ao play: nenhum motor
           maxcat=${IN_MAX:-90}
           [ "$n" -gt 0 ] && [ "$novo" = true ] && maxcat=$n
           if [ "$n" -gt 0 ]; then s=$(( n < 16 ? n : 16 )); else s=16; fi
@@ -134,6 +135,7 @@ jobs:
         env:
           SO_TESTE: ${{ needs.plano.outputs.so == 'teste' && '1' || '0' }}
           SO_TODOS: ${{ needs.plano.outputs.so == 'todos' && '1' || '0' }}
+          SO_ORACULO: ${{ needs.plano.outputs.so == 'oraculo' && '1' || '0' }}
         run: |
           mkdir -p cache-filmes res
           while read id; do
@@ -168,6 +170,7 @@ jobs:
           merge-multiple: true
           path: res
       - name: Relatório
+        continue-on-error: true
         run: |
           ls res | wc -l
           python3 tools/bancada-real/relatorio.py res relatorio.md | tee relatorio.log | grep -v '^RP ' | head -80
@@ -178,6 +181,7 @@ jobs:
         env:
           MSG: ${{ github.event.head_commit.message }}
         run: |
+          if echo "$MSG" | grep -q '\[so-oraculo\]'; then python3 tools/bancada-real/escolha.py res | tee escolha.txt; exit 0; fi
           if echo "$MSG" | grep -q '\[teste\]'; then export TESTE=1; fi
           if echo "$MSG" | grep -q '\[todos\]'; then export TESTE=1; export TODOS=1; fi
           python3 tools/bancada-real/compara.py res compara.md | head -150
@@ -190,4 +194,5 @@ jobs:
             relatorio.md
             compara.md
             diagnostico.txt
+            escolha.txt
             res
