@@ -155,6 +155,92 @@ final class Ui {
         return t;
     }
 
+    // ---------- desenho "Cinema" da página de cada serviço ----------
+    static final int INK = 0xFFF4F1EA, NIGHT = 0xFF07070A;   // NIGHT: texto escuro sobre os botões claros
+
+    private static android.graphics.Typeface interMedium, interSemi, interXBold;
+
+    /** Inter (o resto do texto da página): 500 normal, 600 para botões e nomes */
+    static android.graphics.Typeface inter(Context c, boolean semi) {
+        if (semi ? interSemi == null : interMedium == null) {
+            android.graphics.Typeface t = null;
+            try { t = androidx.core.content.res.ResourcesCompat.getFont(c, semi ? io.github.gabrielxyz404.gabiflix.R.font.inter_semibold : io.github.gabrielxyz404.gabiflix.R.font.inter_medium); } catch (Exception ignored) {}
+            if (t == null) t = semi ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+            if (semi) interSemi = t; else interMedium = t;
+        }
+        return semi ? interSemi : interMedium;
+    }
+
+    /** Inter ExtraBold (800): o título do destaque */
+    static android.graphics.Typeface interXBold(Context c) {
+        if (interXBold == null) {
+            try { interXBold = androidx.core.content.res.ResourcesCompat.getFont(c, io.github.gabrielxyz404.gabiflix.R.font.inter_extrabold); } catch (Exception ignored) {}
+            if (interXBold == null) interXBold = Typeface.DEFAULT_BOLD;
+        }
+        return interXBold;
+    }
+
+    /** lê as fontes da página de serviço numa thread de fundo (antes de a página abrir): abrir a página não gasta tempo a decodificá-las */
+    static void warmFonts(final Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> { try { inter(app, false); inter(app, true); interXBold(app); TvHomeActivity.font(app, 800); } catch (Throwable ignored) {} }, "gf-fonts").start();
+    }
+
+    /** o tom (muito escuro, com cor) do fundo da página de cada serviço: o mesmo do topo ao fundo, nunca preto */
+    static int ambient(String id, int brand) {
+        switch (id) {
+            case "netflix": return 0xFF1A0709;
+            case "disney": return 0xFF07102A;
+            case "prime": return 0xFF061A24;
+            case "hbo": return 0xFF120A26;
+            case "appletv": return 0xFF121214;
+            case "paramount": return 0xFF071433;
+            case "globoplay": return 0xFF150F04;
+            case "cinemateca": return 0xFF140F0A;
+            default: {   // os restantes: a cor do serviço, bem escurecida e com pouca saturação
+                float[] hsv = new float[3]; Color.colorToHSV(brand, hsv);
+                hsv[1] = Math.min(0.75f, Math.max(0.45f, hsv[1])); hsv[2] = 0.15f;
+                return Color.HSVToColor(hsv);
+            }
+        }
+    }
+
+    /** aro claro só quando selecionado (cor e espessura à escolha), desenhado por cima do conteúdo */
+    static Drawable focusRingSolid(Context c, float radiusDp, float widthDp, int color) {
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(c, radiusDp)); ring.setStroke(dp(c, widthDp), color);
+        s.addState(new int[]{android.R.attr.state_focused}, ring);
+        s.addState(new int[]{}, new GradientDrawable());
+        return s;
+    }
+
+    /**
+     * botão do destaque: pílula clara (principal) ou de contorno (secundário); selecionado cresce um pouco (sem desfoque nem animação cara: só escala e uma sombra do sistema).
+     * A cor do texto e o fundo vêm dos estados do desenho; o texto é o rótulo que já existia.
+     */
+    static TextView cinemaButton(Context c, String label, boolean primary) {
+        TextView t = text(c, label, 15, true, primary ? 0xFF0B0B0E : 0xFFFFFFFF);
+        t.setTypeface(inter(c, true));
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(c, primary ? 24 : 20), dp(c, 10), dp(c, primary ? 24 : 20), dp(c, 10));
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable on = round(primary ? 0xFFFFFFFF : 0x8C000000, dp(c, 28));
+        on.setStroke(dp(c, primary ? 3 : 2), primary ? 0x80FFFFFF : 0xE6FFFFFF);
+        GradientDrawable off = round(primary ? 0xF2FFFFFF : 0x66000000, dp(c, 28));   // o secundário: vidro escurecido leve (sem desfoque) para o texto branco se ler sobre qualquer imagem
+        s.addState(new int[]{android.R.attr.state_focused}, on);
+        s.addState(new int[]{}, off);
+        t.setBackground(s);
+        t.setFocusable(true);
+        t.setClickable(true);
+        final float lift = dp(c, 6);
+        t.setOnFocusChangeListener((v, has) -> {
+            float sc = has ? 1.06f : 1f;
+            v.animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+            v.setElevation(has ? lift : 0f);
+        });
+        return t;
+    }
+
     /** botão de texto com fundo sólido (fica mais claro e com borda branca quando selecionado) */
     static TextView button(Context c, String label, int bg, int fg) {
         TextView b = text(c, label, 17, true, fg);

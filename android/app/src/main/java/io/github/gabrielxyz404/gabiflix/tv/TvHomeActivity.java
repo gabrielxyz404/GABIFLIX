@@ -128,6 +128,7 @@ public class TvHomeActivity extends TvBase {
         super.onCreate(b);
         if (io.github.gabrielxyz404.gabiflix.MainActivity.duplicateLauncher(this)) { finish(); return; }   // ícone tocado com o app (e o filme) já abertos: não cobre a tarefa
         TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
+        Ui.warmFonts(this);   // as fontes da página de serviço lêem-se já, em segundo plano (abrir a página não as decodifica)
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
         getWindow().getDecorView().setBackgroundColor(BG);
         LinearLayout root = new LinearLayout(this);

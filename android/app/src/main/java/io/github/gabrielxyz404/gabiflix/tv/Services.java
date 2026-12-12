@@ -57,7 +57,6 @@ final class Services {
         if (s.id.equals("cinemateca")) {
             switch (tab) {
                 case "Início":
-                    out.add(cont());
                     out.add(new Section("Nos cinemas e lançamentos").file("cine-cinemas"));
                     out.add(new Section("Clássicos").file("cine-classicos"));
                     out.add(new Section("Filmes fora dos streamings").file("cine-movie"));
@@ -80,7 +79,6 @@ final class Services {
         }
         switch (tab) {
             case "Início":
-                out.add(cont());
                 if (s.id.equals("netflix")) {
                     out.add(new Section("Top 10 filmes hoje").file("netflix-top10-br-movie").top10());
                     out.add(new Section("Top 10 séries hoje").file("netflix-top10-br-series").top10());

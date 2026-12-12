@@ -13,7 +13,8 @@ permissions:
   contents: write
 
 env:
-  BASE_SHA: e5ed957e11d4962c6ebc1a9fdd293ef6eef1a6c9
+  BASE_SHA: 9ffae1f511bbe4e749dc7268e08ef6cb1bf33a88
+  TECLAS: keyevent   # mesmo modo de teclas nas duas versões (o emulador às vezes aceita sendevent só numa e as medições deixam de ser comparáveis)
 
 jobs:
   apks:

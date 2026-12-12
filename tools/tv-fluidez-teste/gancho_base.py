@@ -5,6 +5,10 @@ não muda o comportamento. Uso: gancho_base.py RAIZ_DO_REPOSITORIO_BASE"""
 import sys, os
 P = os.path.join(sys.argv[1], 'android/app/src/main/java/io/github/gabrielxyz404/gabiflix/tv/')
 
+# a main atual já traz os marcadores no código (TvPerf, ligados por gfPerf): nada a acrescentar (os ganchos abaixo servem só a bases antigas)
+if os.path.exists(P + 'TvPerf.java'):
+    print('a base já traz os marcadores (TvPerf): sem ganchos'); sys.exit(0)
+
 def sub(fn, a, b):
     s = open(P + fn).read()
     if b in s: return
@@ -12,22 +16,24 @@ def sub(fn, a, b):
     open(P + fn, 'w').write(s.replace(a, b, 1))
 
 # StrictMode (avisos no log, como a versão nova com gfStrict)
-sub('TvBase.java', '        Dbg.apply(getApplicationContext(), getIntent());\n',
-    '''        Dbg.apply(getApplicationContext(), getIntent());
+sub('TvBase.java', '        TvTestHooks.apply(getApplicationContext(), getIntent());\n',
+    '''        TvTestHooks.apply(getApplicationContext(), getIntent());
         try {
             android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build());
             android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().detectActivityLeaks().penaltyLog().build());
         } catch (Throwable ignored) {}
 ''')
 
-# Início utilizável: o foco chegou a um serviço
-sub('TvHomeActivity.java', '''            RecyclerView.ViewHolder h = list.findViewHolderForAdapterPosition(pos);
-            if (h != null) h.itemView.requestFocus();
-            else if (tries < 10) list.postDelayed(() -> focusCard(pos, tries + 1), 30);''',
-    '''            RecyclerView.ViewHolder h = list.findViewHolderForAdapterPosition(pos);
-            if (h != null) { h.itemView.requestFocus(); if (!gfDrawn) { gfDrawn = true; reportFullyDrawn(); } }
-            else if (tries < 10) list.postDelayed(() -> focusCard(pos, tries + 1), 30);''')
-sub('TvHomeActivity.java', '    private void focusCard(int pos, int tries) {', '    private boolean gfDrawn;\n\n    private void focusCard(int pos, int tries) {')
+# Início utilizável: o foco chegou a um serviço (a main atual já chama reportFullyDrawn: aí não há nada a acrescentar)
+if 'reportFullyDrawn' not in open(P + 'TvHomeActivity.java').read():
+    sub('TvHomeActivity.java', '''            RecyclerView.ViewHolder h = list.findViewHolderForAdapterPosition(pos);
+                if (h != null) h.itemView.requestFocus();
+                else if (tries < 10) list.postDelayed(() -> focusCard(pos, tries + 1), 30);''',
+        '''            RecyclerView.ViewHolder h = list.findViewHolderForAdapterPosition(pos);
+                if (h != null) { h.itemView.requestFocus(); if (!gfDrawn) { gfDrawn = true; reportFullyDrawn(); } }
+                else if (tries < 10) list.postDelayed(() -> focusCard(pos, tries + 1), 30);''')
+    sub('TvHomeActivity.java', '    private void focusCard(int pos, int tries) {', '    private boolean gfDrawn;\n\n    private void focusCard(int pos, int tries) {')
+
 
 # onde o foco foi parar
 sub('PosterAdapter.java', '            if (holder.a.expandable) { holder.a.setExpanded(holder, holder.a.items.get(pos), has);',
