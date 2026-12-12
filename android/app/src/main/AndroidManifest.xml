@@ -16,6 +16,10 @@
     <!-- também funciona na TV (Fire TV Stick, Android TV), sem tela de toque -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- as atividades pedem paisagem (o que implica este requisito); todas as TVs a têm, mas sem o "required" explícito algumas lojas e boxes filtram o app -->
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <!-- ligação à rede: Wi-Fi OU cabo (boxes e TVs só com Ethernet não têm Wi-Fi); nenhuma câmara, microfone, GPS nem telefonia é exigida -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <application
         android:name=".App"

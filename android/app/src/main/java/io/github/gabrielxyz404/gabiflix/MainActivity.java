@@ -486,7 +486,13 @@ public class MainActivity extends Activity {
         android.app.UiModeManager ui = (android.app.UiModeManager) c.getSystemService(UI_MODE_SERVICE);
         if (ui != null && ui.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) return true;
         android.content.pm.PackageManager pm = c.getPackageManager();
-        return pm.hasSystemFeature("amazon.hardware.fire_tv") || pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);
+        if (pm.hasSystemFeature("amazon.hardware.fire_tv") || pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) return true;
+        // boxes Android genéricas (sem a funcionalidade leanback nem o modo televisão): o aparelho diz que é televisão, ou não tem ecrã de toque nem telefone
+        // (nenhum telemóvel ou tablet é assim) e o seu ecrã é largo. O controle vai a escolher a interface da TV em vez do site de telemóvel, que só se usa a tocar.
+        if (pm.hasSystemFeature("android.hardware.type.television")) return true;
+        return !pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) && !pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEPHONY)
+                && !pm.hasSystemFeature("android.hardware.type.watch") && !pm.hasSystemFeature("android.hardware.type.automotive")
+                && c.getResources().getConfiguration().smallestScreenWidthDp >= 480;
     }
 
     // ---------- ecrã inteiro do vídeo (trailer) ----------
