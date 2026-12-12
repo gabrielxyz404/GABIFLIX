@@ -94,6 +94,8 @@ if [ "$ORT_OK" = "1" ]; then
   du -sh "$APP/Contents/Frameworks/onnxruntime.framework" "$APP/Contents/Resources/silero_vad.onnx"
 fi
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Info.plist > "$APP/Contents/Info.plist"
+# textos de cada língua (Definições > Idioma): <lang>.lproj/Localizable.strings gerado por tools/idiomas/gerar.py; o português é o próprio texto do código
+for L in en es fr de; do mkdir -p "$APP/Contents/Resources/$L.lproj"; cp "Resources/$L.lproj/Localizable.strings" "$APP/Contents/Resources/$L.lproj/"; done
 # destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
 if [ -n "${FRAMEPLAY_REPORT_URL:-}" ]; then
   /usr/libexec/PlistBuddy -c "Add :FPReportURL string $FRAMEPLAY_REPORT_URL" "$APP/Contents/Info.plist"

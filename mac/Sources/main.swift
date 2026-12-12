@@ -91,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
+        Idioma.carregar()
         buildMenu()
 
         let config = WKWebViewConfiguration()
@@ -100,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let content = WKUserContentController()
         content.addUserScript(WKUserScript(source: BRIDGE_JS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         content.add(self, name: "gabiflix")
+        content.add(self, name: "gfLang") // língua escolhida nas Definições do site
         content.add(self, name: "gfmac") // comandos do site (arrastar a janela pelo cabeçalho, tela cheia, trailer)
         // só nos testes automáticos: um script de dados simulados que corre antes do site (--gf-test-inject <ficheiro>)
         if let f = gfTestArg("--gf-test-inject"), let src = try? String(contentsOfFile: f, encoding: .utf8) {
@@ -290,71 +292,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Sobre o FramePlay", action: #selector(AppDelegate.showAbout), keyEquivalent: "")
-        appMenu.addItem(withTitle: "Procurar atualizações…", action: #selector(checkUpdatesMenu), keyEquivalent: "")
+        appMenu.addItem(withTitle: Idioma.T("Sobre o FramePlay"), action: #selector(AppDelegate.showAbout), keyEquivalent: "")
+        appMenu.addItem(withTitle: Idioma.T("Procurar atualizações…"), action: #selector(checkUpdatesMenu), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(menuItem("Definições…", #selector(goSettings), ","))
+        appMenu.addItem(menuItem(Idioma.T("Definições…"), #selector(goSettings), ","))
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Ocultar FramePlay", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = NSMenuItem(title: "Ocultar Outros", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: Idioma.T("Ocultar FramePlay"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let hideOthers = NSMenuItem(title: Idioma.T("Ocultar Outros"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
-        appMenu.addItem(withTitle: "Mostrar Tudo", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: Idioma.T("Mostrar Tudo"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Sair do FramePlay", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: Idioma.T("Sair do FramePlay"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Editar")
-        edit.addItem(withTitle: "Desfazer", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Refazer", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: Idioma.T("Editar"))
+        edit.addItem(withTitle: Idioma.T("Desfazer"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: Idioma.T("Refazer"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Recortar", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copiar", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Colar", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Selecionar Tudo", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: Idioma.T("Recortar"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: Idioma.T("Copiar"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: Idioma.T("Colar"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: Idioma.T("Selecionar Tudo"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
 
         // Navegar: as telas do site e voltar/avançar
         let navItem = NSMenuItem()
-        let nav = NSMenu(title: "Navegar")
-        nav.addItem(menuItem("Início", #selector(goHome), "1"))
-        nav.addItem(menuItem("Mais Tarde", #selector(goLibrary), "2"))
-        nav.addItem(menuItem("Addons", #selector(goAddons), "4"))
+        let nav = NSMenu(title: Idioma.T("Navegar"))
+        nav.addItem(menuItem(Idioma.T("Início"), #selector(goHome), "1"))
+        nav.addItem(menuItem(Idioma.T("Mais Tarde"), #selector(goLibrary), "2"))
+        nav.addItem(menuItem(Idioma.T("Addons"), #selector(goAddons), "4"))
         nav.addItem(.separator())
-        nav.addItem(menuItem("Pesquisar", #selector(goSearch), "f"))
+        nav.addItem(menuItem(Idioma.T("Pesquisar"), #selector(goSearch), "f"))
         nav.addItem(.separator())
-        nav.addItem(menuItem("Voltar", #selector(goBack), "["))
-        nav.addItem(menuItem("Avançar", #selector(goForward), "]"))
+        nav.addItem(menuItem(Idioma.T("Voltar"), #selector(goBack), "["))
+        nav.addItem(menuItem(Idioma.T("Avançar"), #selector(goForward), "]"))
         navItem.submenu = nav
         main.addItem(navItem)
 
         let viewItem = NSMenuItem()
-        let view = NSMenu(title: "Visualizar")
-        view.addItem(menuItem("Atualizar", #selector(reloadSite), "r"))
+        let view = NSMenu(title: Idioma.T("Visualizar"))
+        view.addItem(menuItem(Idioma.T("Atualizar"), #selector(reloadSite), "r"))
         view.addItem(.separator())
-        let fs = NSMenuItem(title: "Ecrã Inteiro", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let fs = NSMenuItem(title: Idioma.T("Ecrã Inteiro"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         fs.keyEquivalentModifierMask = [.command, .control]
         view.addItem(fs)
         viewItem.submenu = view
         main.addItem(viewItem)
 
         let winItem = NSMenuItem()
-        let win = NSMenu(title: "Janela")
-        win.addItem(withTitle: "Minimizar", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        win.addItem(withTitle: "Ampliar", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-        win.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let win = NSMenu(title: Idioma.T("Janela"))
+        win.addItem(withTitle: Idioma.T("Minimizar"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        win.addItem(withTitle: Idioma.T("Ampliar"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        win.addItem(withTitle: Idioma.T("Fechar"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         win.addItem(.separator())
-        win.addItem(withTitle: "Trazer Tudo para a Frente", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
+        win.addItem(withTitle: Idioma.T("Trazer Tudo para a Frente"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         winItem.submenu = win
         main.addItem(winItem)
         NSApp.windowsMenu = win
 
         let helpItem = NSMenuItem()
-        let help = NSMenu(title: "Ajuda")
-        help.addItem(menuItem("Atalhos do teclado", #selector(showShortcuts), ""))
+        let help = NSMenu(title: Idioma.T("Ajuda"))
+        help.addItem(menuItem(Idioma.T("Atalhos do teclado"), #selector(showShortcuts), ""))
         helpItem.submenu = help
         main.addItem(helpItem)
         NSApp.helpMenu = help
@@ -405,19 +407,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     @objc func showShortcuts() {
         let a = NSAlert()
-        a.messageText = "Atalhos do FramePlay"
-        a.informativeText = """
-        No site
-        ⌘1  Início     ⌘2  Mais Tarde     ⌘4  Addons
-        ⌘F  Pesquisar     ⌘,  Definições
-        Esc ou ⌘[  Voltar     ⌘]  Avançar     ⌘R  Atualizar
-
-        No player
-        Espaço  Pausar/continuar     ←  →  10 s para trás/frente
-        ↑  ↓  Volume     M  Silenciar     F  Ecrã inteiro
-        S  Legendas     A  Áudio     L  Sincronizar legenda
-        Esc  Fechar o painel ou sair da ecrã inteiro/do player
-        """
+        a.messageText = Idioma.T("Atalhos do FramePlay")
+        a.informativeText = Idioma.T("No site\n⌘1  Início     ⌘2  Mais Tarde     ⌘4  Addons\n⌘F  Pesquisar     ⌘,  Definições\nEsc ou ⌘[  Voltar     ⌘]  Avançar     ⌘R  Atualizar\n\nNo player\nEspaço  Pausar/continuar     ←  →  10 s para trás/frente\n↑  ↓  Volume     M  Silenciar     F  Ecrã inteiro\nS  Legendas     A  Áudio     L  Sincronizar legenda\nEsc  Fechar o painel ou sair do ecrã inteiro/do player")
         a.addButton(withTitle: "OK")
         a.runModal()
     }
@@ -427,6 +418,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         // só a página do próprio site (frame principal) fala com o app; um iframe (anúncio, embed) não pode abrir o player nem mandar comandos
         guard message.frameInfo.isMainFrame else { return }
         if message.name == "gfmac" { handleMacCommand(message.body); return }
+        if message.name == "gfLang" {
+            // o site (Definições > Idioma) escolheu a língua: guarda-a e refaz o menu; o site recarrega-se sozinho
+            if let c = message.body as? String, Idioma.definir(c) { buildMenu() }
+            return
+        }
         guard message.name == "gabiflix", let body = message.body as? [String: Any],
               let link = body["url"] as? String, link.hasPrefix("http://") || link.hasPrefix("https://"),
               let url = URL(string: link) else { return }
@@ -657,12 +653,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if isCancel(error) { return }
-        overlay?.showError("Não consegui abrir o FramePlay.\nVerifique a ligação à internet.")
+        overlay?.showError(Idioma.T("Não consegui abrir o FramePlay.\nVerifique a ligação à internet."))
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         if isCancel(error) { return }
-        overlay?.showError("Não consegui abrir o FramePlay.\nVerifique a ligação à internet.")
+        overlay?.showError(Idioma.T("Não consegui abrir o FramePlay.\nVerifique a ligação à internet."))
     }
 
     // ---------- janela ----------
@@ -748,8 +744,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if latest < 0 || zip == nil {
             if !silent {
                 let a = NSAlert()
-                a.messageText = "Não foi possível procurar atualizações agora"
-                a.informativeText = "Verifica a ligação à internet e tenta de novo."
+                a.messageText = Idioma.T("Não foi possível procurar atualizações agora")
+                a.informativeText = Idioma.T("Verifica a ligação à internet e tenta de novo.")
                 a.addButton(withTitle: "OK")
                 a.runModal()
             }
@@ -757,15 +753,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         if latest > mine, let zip = zip {
             let a = NSAlert()
-            a.messageText = "Nova versão do FramePlay"
-            a.informativeText = UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + " O FramePlay descarrega, instala e abre sozinho."
-            a.addButton(withTitle: "Atualizar agora")
-            a.addButton(withTitle: "Agora não")
+            a.messageText = Idioma.T("Nova versão do FramePlay")
+            a.informativeText = UpdateParse.offerSentence(marketing: marketing, installed: AnalysisReport.displayVersion()) + Idioma.T(" O FramePlay descarrega, instala e abre sozinho.")
+            a.addButton(withTitle: Idioma.T("Atualizar agora"))
+            a.addButton(withTitle: Idioma.T("Agora não"))
             if a.runModal() == .alertFirstButtonReturn { installUpdate(zip: zip) }
         } else if !silent {
             let a = NSAlert()
-            a.messageText = "Já tens a versão mais recente"
-            a.informativeText = "O FramePlay está atualizado (versão \(AnalysisReport.displayVersion()))."
+            a.messageText = Idioma.T("Já tens a versão mais recente")
+            a.informativeText = Idioma.T("O FramePlay está atualizado (versão {0}).", AnalysisReport.displayVersion())
             a.addButton(withTitle: "OK")
             a.runModal()
         }
@@ -787,8 +783,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         AppDelegate.updateLog("falhou: " + text)
         if AppDelegate.TEST_UPDATE { return }
         let a = NSAlert()
-        a.messageText = "Não foi possível atualizar"
-        a.informativeText = text
+        a.messageText = Idioma.T("Não foi possível atualizar")
+        a.informativeText = Idioma.T(text)
         a.addButton(withTitle: "OK")
         a.runModal()
     }
@@ -992,7 +988,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let now = Date()
         AppDelegate.reloadTimes = AppDelegate.reloadTimes.filter { now.timeIntervalSince($0) < 60 }
         if AppDelegate.reloadTimes.count >= 3 {
-            overlay?.showError("A página parou várias vezes.\nFeche e abra o FramePlay de novo.")
+            overlay?.showError(Idioma.T("A página parou várias vezes.\nFeche e abra o FramePlay de novo."))
             return
         }
         AppDelegate.reloadTimes.append(now)

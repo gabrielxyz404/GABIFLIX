@@ -7,7 +7,7 @@ const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'res4k.json'), 'utf8'
 
 function load() {   // um contexto novo (com uma localStorage de mentira) por teste
   const store = {};
-  const win = { FP: {}, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
+  const win = { FP: { t: (s) => s }, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
   for (const f of ['sources.js', 'fontes.js']) vm.runInNewContext(fs.readFileSync(path.join(root, 'ui/js', f), 'utf8'), { window: win }, { filename: f });
   return { win, store, R: win.FP.sources.res, F: win.FP.fontes };
 }

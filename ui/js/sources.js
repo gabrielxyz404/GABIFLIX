@@ -145,7 +145,7 @@
     var RES = { state: state, upscaled: upscaled, claims4k: claims4k, isNot4k: isNot4k, key: resKey, streamKey: streamKey, measured: measured, remember: remember };
 
     var SVC = { RD: 'Real-Debrid', TB: 'TorBox', AD: 'AllDebrid', PM: 'Premiumize', DL: 'Debrid-Link', OC: 'Offcloud', ED: 'EasyDebrid', PKP: 'PikPak' };
-    function serviceLabel(code) { return code && SVC.hasOwnProperty(code) ? SVC[code] : 'Direto'; }
+    function serviceLabel(code) { return code && SVC.hasOwnProperty(code) ? SVC[code] : FP.t('Direto'); }
 
     // abas: nomes dos addons pela ordem em que aparecem; linhas: da melhor qualidade para a pior, empate mantém a ordem do addon
     function tabs(list) {

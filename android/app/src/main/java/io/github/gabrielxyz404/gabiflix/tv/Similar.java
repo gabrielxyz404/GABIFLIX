@@ -1,5 +1,7 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -145,6 +147,6 @@ final class Similar {
     static String genrePt(String g) {
         if (g == null) return "";
         String r = PT.get(g.trim().toLowerCase(Locale.ROOT));
-        return r != null ? r : g.trim();
+        return r != null ? Idioma.t(r) : g.trim();
     }
 }

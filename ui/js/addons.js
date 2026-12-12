@@ -5,7 +5,7 @@
     var metaCache = {}, metaInflight = {};
 
     function base(a) { return String((a && a.transportUrl) || '').replace(/\/manifest\.json.*$/, ''); }
-    function nameOf(a) { return (a && a.manifest && a.manifest.name) || 'Addon'; }
+    function nameOf(a) { return (a && a.manifest && a.manifest.name) || FP.t('Addon'); }
 
     // o addon dá este recurso para este tipo/código? (a mesma regra de Conta.servesStreams, na TV)
     function serves(a, resource, type, id) {

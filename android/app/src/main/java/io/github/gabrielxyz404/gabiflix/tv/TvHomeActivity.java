@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
@@ -170,11 +171,12 @@ public class TvHomeActivity extends TvBase {
             @Override public void later() { startActivity(new Intent(TvHomeActivity.this, TvSearchActivity.class).putExtra("library", true)); }
             @Override public void search() { startActivity(new Intent(TvHomeActivity.this, TvSearchActivity.class)); }
             @Override public void update() { Updater.run(TvHomeActivity.this); prefetchSoon(); }
+            @Override public void settings() { onSettings(); }
             @Override public void account() { onAccount(); }
         };
         java.util.List<View> topBtns = new java.util.ArrayList<>();
-        String[][] defs = {{"later", "Mais Tarde"}, {"search", "Pesquisar"}, {"refresh", "Atualizar"}, {"account", "Perfil"}};
-        Runnable[] runs = {acts::later, acts::search, acts::update, acts::account};
+        String[][] defs = {{"later", Idioma.t("Mais Tarde")}, {"search", Idioma.t("Pesquisar")}, {"refresh", Idioma.t("Atualizar")}, {"settings", Idioma.t("Definições")}, {"account", Idioma.t("Perfil")}};
+        Runnable[] runs = {acts::later, acts::search, acts::update, acts::settings, acts::account};
         for (int i = 0; i < defs.length; i++) {
             View v = TvTopBar.pill(this, defs[i][0], defs[i][1]);
             final Runnable r = runs[i];
@@ -251,7 +253,7 @@ public class TvHomeActivity extends TvBase {
         shelf.setOrientation(LinearLayout.VERTICAL);
         shelf.setClipChildren(false);
         shelf.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
-        TextView head = Ui.text(this, "Serviços", 14, true, 0xFFC4C4CC);
+        TextView head = Ui.text(this, Idioma.t("Serviços"), 14, true, 0xFFC4C4CC);
         outfit(head, 600);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hl.setMargins(Ui.dp(this, 48), 0, 0, 0);
@@ -274,7 +276,7 @@ public class TvHomeActivity extends TvBase {
         contBox.setClipChildren(false);
         contBox.setPadding(0, 0, 0, Ui.dp(this, 14));
         contBox.setVisibility(View.GONE);
-        TextView ch = Ui.text(this, "Continuar a ver", 14, true, 0xFFC4C4CC);
+        TextView ch = Ui.text(this, Idioma.t("Continuar a ver"), 14, true, 0xFFC4C4CC);
         outfit(ch, 600);
         LinearLayout.LayoutParams chl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         chl.setMargins(Ui.dp(this, 48), 0, 0, Ui.dp(this, 2));
@@ -389,11 +391,11 @@ public class TvHomeActivity extends TvBase {
             LinearLayout.LayoutParams ll = (LinearLayout.LayoutParams) heroTagLogo.getLayoutParams();
             ll.height = Ui.dp(this, h); ll.width = Math.round(Ui.dp(this, h) * a); ll.leftMargin = Ui.dp(this, 8);
             heroTagLogo.setImageBitmap(tagLogo); heroTagLogo.setVisibility(View.VISIBLE);
-            heroTag.setText("EM ALTA " + art);
-            heroTag.setContentDescription("EM ALTA " + art + " " + s.name.toUpperCase());
+            heroTag.setText(Idioma.t("NA".equals(art) ? "EM ALTA NA" : "EM ALTA NO"));
+            heroTag.setContentDescription(Idioma.t("NA".equals(art) ? "EM ALTA NA {0}" : "EM ALTA NO {0}", s.name.toUpperCase()));
         } else {
             heroTagLogo.setVisibility(View.GONE);
-            heroTag.setText("EM ALTA " + art + " " + s.name.toUpperCase());
+            heroTag.setText(Idioma.t("NA".equals(art) ? "EM ALTA NA {0}" : "EM ALTA NO {0}", s.name.toUpperCase()));
             heroTag.setContentDescription(null);
         }
         heroTag.setTextColor(look[0]);
@@ -403,7 +405,7 @@ public class TvHomeActivity extends TvBase {
             if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + s.id + "|" + f.title);
         } else {
             heroTitle.setText(s.name);
-            heroText.setText(cine ? "Cinema, clássicos e o que não está nos streamings" : "Ver catálogo");
+            heroText.setText(cine ? Idioma.t("Cinema, clássicos e o que não está nos streamings") : Idioma.t("Ver catálogo"));
             if (f == null) prefetchOne(s);
         }
         if (heroImageTask != null) list.removeCallbacks(heroImageTask);
@@ -506,10 +508,10 @@ public class TvHomeActivity extends TvBase {
         String sub = "";
         if (st != null && st.optLong("duration") > 0) {
             long off = st.optLong("timeOffset") / 60000, dur = st.optLong("duration") / 60000;
-            sub = "Parou em " + off + " min de " + dur + " min";
+            sub = Idioma.t("Parou em {0} min de {1} min", off, dur);
         }
         new TvSheet(this, item, sub)
-                .action("✕   Remover do Continuar a ver", () -> {
+                .action("✕   " + Idioma.t("Remover do Continuar a ver"), () -> {
                     int pos = contAdapter.items.indexOf(item);
                     java.util.List<JSONObject> rest = new java.util.ArrayList<>(contAdapter.items);
                     rest.remove(item);
@@ -520,8 +522,8 @@ public class TvHomeActivity extends TvBase {
                     Context c = getApplicationContext();
                     Net.async(() -> { Conta.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })
-                .action("Abrir a página (escolher outra fonte)", () -> PosterAdapter.open(this, item))
-                .action("Cancelar", null)
+                .action(Idioma.t("Abrir a página (escolher outra fonte)"), () -> PosterAdapter.open(this, item))
+                .action(Idioma.t("Cancelar"), null)
                 .show();
     }
 
@@ -709,12 +711,41 @@ public class TvHomeActivity extends TvBase {
 
     private void onAccount() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
+        sheet(Conta.email(this), "", new String[]{Idioma.t("Sair da conta"), Idioma.t("Fechar")}, new Runnable[]{this::confirmLogout, null}, 1);
+    }
+
+    /** Definições da TV: Idioma (interface e legendas) e o interruptor da cadência. Navega-se só com o comando. */
+    private void onSettings() {
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
-        sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme: " + (rateOn ? "ligado" : "desligado"), "Sair da conta", "Fechar"},
-                new Runnable[]{() -> {   // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão
+        sheet(Idioma.t("Definições"), "", new String[]{Idioma.t("Idioma: {0}", Idioma.nome(Idioma.codigo())),
+                        Idioma.t(rateOn ? "Ajustar a TV ao filme: ligado" : "Ajustar a TV ao filme: desligado"), Idioma.t("Fechar")},
+                new Runnable[]{this::onLanguage, () -> {   // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão
                     io.github.gabrielxyz404.gabiflix.PlayerActivity.storeMatchRate(this, !rateOn);
-                    android.widget.Toast.makeText(this, !rateOn ? "A TV vai ajustar-se ao filme" : "A TV deixa de se ajustar ao filme", android.widget.Toast.LENGTH_SHORT).show();
-                }, this::confirmLogout, null}, 0);
+                    android.widget.Toast.makeText(this, !rateOn ? Idioma.t("A TV vai ajustar-se ao filme") : Idioma.t("A TV deixa de se ajustar ao filme"), android.widget.Toast.LENGTH_SHORT).show();
+                }, null}, 0);
+    }
+
+    /** folha com as 5 línguas (cada uma escrita na própria língua); ao escolher, a TV volta ao Início já na língua nova */
+    private void onLanguage() {
+        final String[] cods = io.github.gabrielxyz404.gabiflix.IdiomaCore.CODIGOS;
+        final String[] labels = new String[cods.length + 1];
+        final Runnable[] acts = new Runnable[cods.length + 1];
+        int cur = 0;
+        for (int i = 0; i < cods.length; i++) {
+            final String c = cods[i];
+            boolean on = c.equals(Idioma.codigo());
+            if (on) cur = i;
+            labels[i] = (on ? "✓  " : "") + Idioma.nome(c);
+            acts[i] = () -> {
+                if (!Idioma.definir(this, c)) return;
+                Intent h = new Intent(this, TvHomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(h);
+                overridePendingTransition(0, 0);
+            };
+        }
+        labels[cods.length] = Idioma.t("Voltar");
+        acts[cods.length] = this::onSettings;
+        sheet(Idioma.t("Idioma"), Idioma.t("A interface e as legendas passam para o idioma escolhido."), labels, acts, cur);
     }
 
     /**
@@ -723,7 +754,7 @@ public class TvHomeActivity extends TvBase {
      */
     private void confirmLogout() {
         if (!alive()) return;
-        sheet("Sair da conta?", "Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.", new String[]{"Cancelar", "Sair"},
+        sheet(Idioma.t("Sair da conta?"), Idioma.t("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar."), new String[]{Idioma.t("Cancelar"), Idioma.t("Sair")},
                 new Runnable[]{null, () -> { Conta.logout(this); loadContinue(); }}, 0);
     }
 

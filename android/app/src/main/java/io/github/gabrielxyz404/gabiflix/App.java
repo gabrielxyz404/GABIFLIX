@@ -33,6 +33,7 @@ public final class App extends Application {
     @Override public void onCreate() {
         super.onCreate();
         CrashReporter.install(this);
+        Idioma.init(this);   // língua da interface (Definições > Idioma): a guardada, ou a do sistema se for uma das 5
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             private String n(Activity a) { return a.getClass().getSimpleName(); }
             @Override public void onActivityCreated(Activity a, Bundle b) { CrashReporter.crumb(n(a) + " criada" + (b != null ? " (restaurada)" : "") + " intent=" + (a.getIntent() == null ? "-" : a.getIntent().getFlags())); }

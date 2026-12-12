@@ -21,7 +21,7 @@ final class TvTopBar {
 
     static final int RED = 0xFFE50914;
 
-    interface Acoes { void later(); void search(); void update(); void account(); }
+    interface Acoes { void later(); void search(); void update(); void settings(); void account(); }
 
     static View pill(Activity a, String icon, String label) {
         LinearLayout box = new LinearLayout(a);

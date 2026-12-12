@@ -39,7 +39,7 @@ final class NextUpCard extends FrameLayout {
         bg.setStroke(dp(c, 1), 0x33FFFFFF);
         box.setBackground(bg);
 
-        head = label(c, "Próximo episódio em 10 s", tv ? 20 : 15, false);
+        head = label(c, Idioma.t("Próximo episódio em {0} s", 10), tv ? 20 : 15, false);
         head.setTextColor(0xFFE50914);
         episode = label(c, "", tv ? 24 : 17, true);
         episode.setMaxLines(2);
@@ -49,8 +49,8 @@ final class NextUpCard extends FrameLayout {
 
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        bCancel = button(c, "Cancelar");
-        bNow = button(c, "▶  Ver agora");
+        bCancel = button(c, Idioma.t("Cancelar"));
+        bNow = button(c, Idioma.t("▶  Ver agora"));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(c, tv ? 52 : 44), 1f);
         lp.rightMargin = dp(c, 10);
         row.addView(bCancel, lp);
