@@ -52,6 +52,11 @@ final class SubTestTruth {
         /** tolerância (em quadros grossos) do pico de uma janela à hipótese */
         int tolBins = 2;
         int minInfo = 10, minAgree = 8, minTroco = 3, maxModels = 4;
+        /** bate (um só modelo): concordam >= max(minAgree, agreeFrac das janelas INFORMATIVAS); as que não favorecem nenhuma hipótese são neutras (não contam contra); no máximo maxOther a favor de outra hipótese; margem >= marginMin; frac_ok >= fracOkMin */
+        double agreeFrac = 0.55, fracOkMin = 0.80;
+        int maxOther = 1;
+        /** abaixo disto a legenda é sempre inconclusiva */
+        double marginFloor = 20.0;
         double fracBate = 0.85, fracParcial = 0.30, marginMin = 30.0, trocoStrength = 18.0, secondAgreeMax = 0.25, spanMin = 0.5;
         int minCues = 40;
         double familyK = 0.0015;
@@ -407,7 +412,8 @@ final class SubTestTruth {
             Run r = new Run();
             r.k = v.k; r.d = v.d; r.n = cnt[main]; r.strength = mm[4];
             r.tLo = tLo[main] == Long.MAX_VALUE ? 0 : tLo[main]; r.tHi = tHi[main] == Long.MIN_VALUE ? durMs : tHi[main];
-            if (cnt[main] >= P.minAgree && frac >= P.fracBate && v.margin >= P.marginMin && secondOk && span >= P.spanMin) {
+            boolean byCount = cnt[main] >= Math.max(P.minAgree, (int) Math.ceil(P.agreeFrac * usable)) && v.margin >= P.marginMin && v.secondUsed <= P.maxOther && span >= P.spanMin;
+            if (byCount) {   // a confirmação com frac_ok vem depois da qualidade (mais abaixo)
                 v.cls = BATE;
                 r.tLo = 0; r.tHi = durMs;
                 v.runs.add(r);
@@ -460,6 +466,11 @@ final class SubTestTruth {
         // ---- qualidade (p50 e fração dentro de [-900,+500]) com o modelo de cada janela
         if (v.runs.isEmpty()) { Run r = new Run(); r.k = v.k; r.d = v.d; r.n = cnt[main]; r.tLo = 0; r.tHi = durMs; v.runs.add(r); }
         quality(v, pw, assigned, models, sc, cues, P);
+        if (BATE.equals(v.cls) && !(v.fracOk >= P.fracOkMin)) {   // sem frac_ok medido (poucas falas isoladas) ou baixo: não há prova
+            v.cls = INCONCLUSIVO;
+            v.why = String.format(Locale.ROOT, "%d de %d janelas concordam mas frac_ok %s", cnt[main], usable, Double.isNaN(v.fracOk) ? "não medido" : String.format(Locale.ROOT, "%.2f", v.fracOk));
+        }
+        if (v.margin < P.marginFloor && (BATE.equals(v.cls) || PARCIAL.equals(v.cls))) { v.cls = INCONCLUSIVO; v.why = "margem " + Math.round(v.margin) + " < " + Math.round(P.marginFloor); }
         return v;
     }
 

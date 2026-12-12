@@ -118,6 +118,45 @@ public class SubTestTruthTest {
         assertNotEquals(SubTestTruth.BATE, SubTestTruth.analyze(ws, subFor(film, 30 / 25.0, 1500), DUR, p9).cls);
     }
 
+    @Test public void windowsThatFavourNoHypothesisAreNeutralNotAgainstTheSubtitle() {
+        Cue[] film = film(1), other = film(77);
+        Window[] ws = windows(film, 35, 25_000, 7, 0.1);
+        Window[] foreign = windows(other, 35, 25_000, 8, 0.1);
+        // 13 de 35 janelas (37 %) com a fala de outro filme/música: não favorecem nenhuma hipótese; 22 concordam (63 % das informativas)
+        for (int i = 0; i < ws.length; i += 3) if (i / 3 < 13) ws[i] = foreign[i];
+        SubTestTruth.Verdict v = SubTestTruth.analyze(ws, subFor(film, 1.0, 2500), DUR, P);
+        assertEquals(v.why, SubTestTruth.BATE, v.cls);
+        assertTrue("concordam " + v.used + " de " + v.info, v.used >= 15 && v.used < v.info);
+        assertTrue(v.fracOk >= 0.8);
+        // continua conservador: com 40 % das janelas a concordar (abaixo de 55 %) não há verdade
+        Window[] ws2 = windows(film, 35, 25_000, 7, 0.1);
+        for (int i = 0; i < ws2.length; i++) if (i % 5 < 3) ws2[i] = foreign[i];
+        SubTestTruth.Verdict w = SubTestTruth.analyze(ws2, subFor(film, 1.0, 2500), DUR, P);
+        assertFalse(w.hasTruth());
+    }
+
+    @Test public void eachSubtitleIsClassifiedByItsOwnTransformation() {
+        Cue[] film = film(1);
+        Window[] ws = windows(film, 35, 25_000, 7, 0.1);
+        // p1 precisa de k = 1,0417 e d = -22,6 s; p0 de k = 1 e d = 333 ms: as duas são "bate", cada uma com o SEU k e d
+        SubTestTruth.Verdict p1 = SubTestTruth.analyze(ws, subFor(film, 1.0417, -22_600), DUR, P);
+        SubTestTruth.Verdict p0 = SubTestTruth.analyze(ws, subFor(film, 1.0, 333), DUR, P);
+        assertEquals(p1.why, SubTestTruth.BATE, p1.cls);
+        assertEquals(p0.why, SubTestTruth.BATE, p0.cls);
+        assertEquals(1.0417, p1.k, 1e-3);
+        assertEquals(-22_600 + 130, p1.d, 400);
+        assertEquals(1.0, p0.k, 1e-9);
+        assertEquals(333 + 130, p0.d, 250);
+        LinkedHashMap<String, SubTestTruth.Verdict> m = new LinkedHashMap<>();
+        m.put("p0", p0); m.put("p1", p1);
+        SubTestTruth.classifyTitle(m);
+        assertEquals(SubTestTruth.BATE, m.get("p0").cls);
+        assertEquals(SubTestTruth.BATE, m.get("p1").cls);
+        // o mapa de cada uma usa a SUA transformação
+        assertEquals(2_000_000 * 1.0417 + p1.d, p1.map(2_000_000), 1e-3 * 2_000_000);
+        assertEquals(2_000_000 + p0.d, p0.map(2_000_000), 1e-6);
+    }
+
     @Test public void aSubtitleWithACutIsBateTrocosWithEachRun() {
         Cue[] film = film(1);
         Window[] ws = windows(film, 35, 25_000, 7, 0.1);

@@ -116,4 +116,11 @@ final class SubTestEstimate {
             return "ATENÇÃO: o modo verdade lê muito áudio (cerca de " + gbText(c.gb / Math.max(1, titles)) + " por título, " + gbText(c.gb) + " no total). Em dados móveis isto gasta o seu plano: use Wi-Fi. Pode cancelar quando quiser (ficam os resultados até lá).";
         return "Use Wi-Fi: o modo verdade lê cerca de " + gbText(c.gb / Math.max(1, titles)) + " por título (" + gbText(c.gb) + " no total). Pode cancelar ou pausar quando quiser.";
     }
+
+    /** modo verdade a arrancar com dados móveis permitidos: texto da confirmação explícita (o custo vai em GB, para ninguém gastar o plano sem querer) */
+    static String mobileConfirm(int titles, int wins, int winSec) {
+        Cost c = ofTruth(titles, wins, winSec, SubTestEngine.NET_MOBILE, -1);
+        return "O modo verdade vai gastar cerca de " + gbText(c.gb) + " em dados móveis (" + titles + (titles == 1 ? " título" : " títulos") + ", cerca de " + gbText(c.gb / Math.max(1, titles))
+                + " cada) se não estiver em Wi-Fi. Continuar?";
+    }
 }

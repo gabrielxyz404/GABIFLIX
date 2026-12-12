@@ -2,6 +2,7 @@
 # Modo verdade, lado offline. Compila o motor de produção (audiosync/*.java), o replay e o oráculo e corre a ferramenta.
 #   tools/modo-verdade/run.sh build                 compila para /tmp/modo-verdade-classes (ou $MV_OUT)
 #   tools/modo-verdade/run.sh synth saida.json [n]  gera um JSON sintético (sem dados de ninguém)
+#   tools/modo-verdade/run.sh reclass resultados.json [--detalhe f.tsv]   reclassifica a verdade gravada com o oráculo atual, sem reler áudio (só agregados)
 #   tools/modo-verdade/run.sh resultados.json ...   corre o motor sobre o JSON do teste (as opções vão para Verdade; ver o cabeçalho de Verdade.java)
 # O JSON do utilizador é PRIVADO: esta ferramenta só o lê do disco e imprime agregados. Nunca o copies para o repositório.
 set -euo pipefail

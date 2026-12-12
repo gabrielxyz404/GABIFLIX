@@ -406,6 +406,25 @@ public class SubTestActivity extends Activity {
         SubTestEngine.Config c = config();
         SubTestRepeat.apply(c, src);
         if (truth) c.titles = Math.max(1, Math.min(src.titles.size(), titles));   // modo verdade: a escolha de títulos limita a repetição (os primeiros N da lista)
+        launch(c);
+    }
+
+    /**
+     * Arranca o teste. No modo verdade com dados móveis permitidos pede confirmação explícita ("vai gastar ~N GB em dados móveis, continuar?"): o modo lê GB por título.
+     * Só o extra de teste gfConfirmaOk=1 (emulador) a dispensa.
+     */
+    private void launch(final SubTestEngine.Config c) {
+        if (c.truth && c.net == SubTestEngine.NET_MOBILE && !(hooksAllowed(this) && "1".equals(getIntent().getStringExtra("gfConfirmaOk")))) {
+            android.app.AlertDialog d = new android.app.AlertDialog.Builder(this)
+                    .setTitle("Dados móveis")
+                    .setMessage(SubTestEstimate.mobileConfirm(c.titles, c.truthWins, c.truthWinSec))
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Continuar", (dlg, w) -> { SubTestService.start(this, c, authKey); delayRefresh(); })
+                    .create();
+            d.show();
+            try { d.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).requestFocus(); } catch (Throwable ignored) {}   // no comando, o foco começa no "Cancelar"
+            return;
+        }
         SubTestService.start(this, c, authKey);
         delayRefresh();
     }
@@ -445,8 +464,7 @@ public class SubTestActivity extends Activity {
     }
 
     private void startRun() {
-        SubTestService.start(this, config(), authKey);
-        delayRefresh();
+        launch(config());
     }
 
     private void delayRefresh() { shownKey = -1; ui.postDelayed(this::refresh, 400); }

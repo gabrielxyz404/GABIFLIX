@@ -205,6 +205,14 @@ public class SubTestTruthFlowTest {
         assertEquals(SubTestEngine.TRUTH_TITLE_CHOICES.length, 4);
     }
 
+    @Test public void mobileDataConfirmationStatesTheGigabytes() {
+        String m = SubTestEstimate.mobileConfirm(25, 35, 25);
+        assertTrue(m, m.startsWith("O modo verdade vai gastar cerca de ") && m.contains("em dados móveis") && m.contains("25 títulos") && m.endsWith("Continuar?"));
+        double gb = SubTestEstimate.ofTruth(25, 35, 25, SubTestEngine.NET_MOBILE, -1).gb;
+        assertTrue("o aviso mostra o total, na ordem das dezenas de GB: " + gb, gb > 25 && m.contains(SubTestEstimate.gbText(gb)));
+        assertTrue(SubTestEstimate.mobileConfirm(1, 35, 25).contains("(1 título,"));
+    }
+
     @Test public void repeatingTheLastListWithATruthLimitUsesTheFirstN() {
         ArrayList<SubTestEngine.Title> l = new ArrayList<>();
         for (int i = 0; i < 40; i++) { SubTestEngine.Title t = new SubTestEngine.Title(); t.imdb = "tt" + (1000000 + i); t.name = "F" + i; l.add(t); }

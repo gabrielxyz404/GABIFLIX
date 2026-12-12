@@ -197,7 +197,62 @@ public class Verdade {
         return minOk == Integer.MAX_VALUE ? 0 : minOk;
     }
 
+    /**
+     * reclass: reclassifica a VERDADE de um JSON já gravado, sem reler áudio: usa as janelas da verdade ('v') do replay v3 (quantizadas em 4 níveis, como gravadas) e as legendas
+     * gravadas, e corre o oráculo atual (SubTestTruth) em cada legenda, cada uma pela SUA transformação. Imprime só agregados: classe gravada -> classe nova, por legenda e por título.
+     * Nota: as janelas gravadas são quantizadas, por isso pode haver pequenas diferenças face ao que o telefone calculou com as máscaras originais.
+     */
+    static void reclass(String json, PrintStream out, StringBuilder detail) throws Exception {
+        JSONObject root = new JSONObject(json);
+        JSONArray ts = root.optJSONArray("titulos");
+        TreeMap<String, Integer> sub = new TreeMap<>(), tit = new TreeMap<>();
+        TreeMap<String, Integer> newSub = new TreeMap<>(), newTit = new TreeMap<>(), oldSub = new TreeMap<>(), oldTit = new TreeMap<>();
+        int n = 0, used = 0, skipped = 0;
+        SubTestTruth.Params P = new SubTestTruth.Params();
+        for (int i = 0; ts != null && i < ts.length(); i++) {
+            JSONObject t = ts.optJSONObject(i);
+            if (t == null) continue;
+            n++;
+            JSONObject rp = t.optJSONObject("replay"), vd = t.optJSONObject("verdade");
+            if (rp == null || vd == null) { skipped++; continue; }
+            SubTestReplay.Data d = SubTestReplay.parse(rp);
+            ArrayList<Window> tw = new ArrayList<>();
+            for (int w = 0; w < d.windows.length; w++) if (w < d.winSrc.length && d.winSrc[w] == 'v') tw.add(d.windows[w]);
+            if (tw.isEmpty()) { skipped++; continue; }
+            used++;
+            LinkedHashMap<String, SubTestTruth.Verdict> vs = new LinkedHashMap<>();
+            Window[] twa = tw.toArray(new Window[0]);
+            vs.put("p0", SubTestTruth.analyze(twa, d.chosen, d.durMs, P));
+            for (CandidateScan.Cand c : d.others) vs.put("p" + c.id, SubTestTruth.analyze(twa, c.cues, d.durMs, P));
+            for (int r = 0; r < d.refs.size(); r++) vs.put("r" + r, SubTestTruth.analyze(twa, d.refs.get(r), d.durMs, P));
+            String best = SubTestTruth.classifyTitle(vs);
+            JSONObject leg = vd.optJSONObject("legendas");
+            for (Map.Entry<String, SubTestTruth.Verdict> e : vs.entrySet()) {
+                JSONObject old = leg == null ? null : leg.optJSONObject(e.getKey());
+                String oc = old == null ? "?" : old.optString("classe", "?"), nc = e.getValue().cls;
+                sub.merge(oc + " -> " + nc, 1, Integer::sum);
+                oldSub.merge(oc, 1, Integer::sum); newSub.merge(nc, 1, Integer::sum);
+            }
+            JSONObject ot = vd.optJSONObject("titulo");
+            String oc = ot == null ? "?" : ot.optString("classe", "?"), nc = best == null ? "inconclusivo" : vs.get(best).cls;
+            tit.merge(oc + " -> " + nc, 1, Integer::sum);
+            oldTit.merge(oc, 1, Integer::sum); newTit.merge(nc, 1, Integer::sum);
+            if (detail != null) detail.append(String.format(Locale.ROOT, "%d\t%s\t%s\t%d\t%d\t%.0f\t%.2f%n", t.optInt("n"), oc, nc, vs.get("p0").used, vs.get("p0").info, vs.get("p0").margin, vs.get("p0").fracOk));
+        }
+        out.println(String.format(Locale.ROOT, "RECLASSIFICAR (sem reler audio): titulos=%d reclassificados=%d sem_janelas_v3=%d", n, used, skipped));
+        out.println("  por titulo, gravado: " + oldTit + "  ->  agora: " + newTit);
+        out.println("  por legenda, gravado: " + oldSub + "  ->  agora: " + newSub);
+        out.println("  transicoes por titulo: " + tit);
+        out.println("  transicoes por legenda: " + sub);
+    }
+
     public static void main(String[] a) throws Exception {
+        if (a.length >= 2 && a[0].equals("reclass")) {
+            StringBuilder det = a.length >= 4 && a[2].equals("--detalhe") ? new StringBuilder("n\tgravado\tagora\tconcordam_p0\tinformativas_p0\tmargem_p0\tfrac_ok_p0\n") : null;
+            reclass(new String(Files.readAllBytes(Paths.get(a[1])), StandardCharsets.UTF_8), System.out, det);
+            if (det != null) Files.write(Paths.get(a[3]), det.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         Opts o = new Opts();
         for (int i = 0; i < a.length; i++) {
             switch (a[i]) {
