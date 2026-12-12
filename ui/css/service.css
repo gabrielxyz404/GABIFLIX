@@ -1,9 +1,12 @@
-/* Catálogo de um serviço: regras copiadas do app atual (gabiflix/home.css) com prefixo fp- */
+/* Catálogo de um serviço: regras copiadas do app atual (gabiflix/home.css) com prefixo fp-; desenho «Vidro» (pré-visualização) no fim do ficheiro */
+@font-face { font-family: Inter; src: url('../../fonts/Inter-Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url('../../fonts/Inter-Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Inter; src: url('../../fonts/Inter-SemiBold.woff') format('woff'); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: Inter; src: url('../../fonts/Inter-ExtraBold.woff') format('woff'); font-weight: 800; font-display: swap; }
 html[data-fp-route="servico"] body { background: none; min-height: calc(100 * var(--vh)); }
-/* o degradê do serviço ocupa só a janela (não a página inteira); num elemento fixo porque o WebKit estica "background-attachment: fixed" do body */
-html[data-fp-route="servico"] body::after { content: ""; position: fixed; top: 0; left: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: -1; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)); }
+html[data-fp-route="servico"] { background-color: #0B0B12; }
 .fp-svcpage { overflow: hidden; }
-@media (max-width: 700px) { .fp-svcpage { margin: 0 1rem; } }
+@media (max-width: 700px) { .fp-svcpage { margin: 0 var(--vd-gut); } }
 .fp-svcpage .fp-ctab { overflow: hidden; }
 html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 .fp-svcpage {
@@ -482,11 +485,6 @@ html[data-fp-app="mac"] .fp-svcpage .fp-row-track {
 /* ---------- Mac: polimento visual (alinhamentos) ---------- */
 /* o texto das abas começa na mesma linha do título, da fileira e do banner (a aba tem 0,8rem de recuo interno) */
 /* a linha de baixo das abas vai da margem do título até a margem direita (e não até a borda da janela) */
-html[data-fp-app="mac"] .fp-svcpage .fp-ctabs {
-    padding-left: calc(1rem - 0.8rem);
-    border-bottom: 0;
-    background: linear-gradient(var(--gf-line), var(--gf-line)) no-repeat 1rem 100% / calc(100% - 2rem) 1px;
-}
 /* ao rolar, a fileira encaixa o 1º item na margem de 1rem (e não na borda da área de rolagem, 1rem para fora) */
 html[data-fp-app="mac"] .fp-svcpage .fp-row-track { scroll-padding-inline: 1rem; }
 /* as fileiras vão até a borda da janela (e não até 1rem antes dela): a área da página não corta o último pôster */
@@ -506,13 +504,6 @@ html[data-fp-app="mac"] .fp-svcpage .fp-progress-fill { background: #fff; }
 /* topo das páginas de serviço, por largura (o mesmo corte do resto da app: 700 px):
    - largo (Mac e navegador): a barra de cima é fixa e o conteúdo rola só por baixo dela (não passa pelo vidro): uma faixa com o mesmo degradê do serviço, por baixo da cápsula (77 px no navegador, 84 px no Mac)
    - telemóvel: sem faixa nem recorte; o conteúdo rola por baixo e à volta da cápsula, que é de vidro tingido com a cor do serviço (semi-opaca, --svc-cap) */
-@media (min-width: 701px) {
-    html[data-fp-app="web"][data-fp-route="servico"] body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 77px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
-    html[data-fp-route="servico"]:not([data-fp-app="web"]) body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 84px; z-index: 4; pointer-events: none; background: linear-gradient(41deg, var(--svc-bg0, #000), var(--svc-bg1, #0e0e0e)) 0 0 / calc(100 * var(--vw)) calc(100 * var(--vh)) no-repeat; }
-}
-@media (max-width: 700px) {
-    html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 100%), var(--svc-cap, rgba(12,12,14,.64)); -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3); }
-}
 
 /* logótipo do serviço no lugar do nome (versão privada) */
 .fp-svcpage .fp-svc-name.has-logo { position: relative; }
@@ -595,3 +586,136 @@ html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom
     .fp-genre-btn { height: 2.7rem; max-width: 11rem; }
 }
 @media (prefers-reduced-motion: reduce) { .fp-genre-pop, .fp-genre-pop.is-sheet, .fp-genre-scrim, .fp-genre-pop.is-closing, .fp-genre-scrim.is-closing { animation: none; } .fp-genre-btn, .fp-genre-btn svg, .fp-genre-opt { transition: none; } }
+
+
+/* =====================================================================================================================
+   Desenho «Vidro» (opção B): ambiente com duas manchas de cor desfocadas, destaque em cartão grande com um painel de vidro fosco,
+   separadores num controlo segmentado de vidro, barra de baixo de vidro, filas com capas de cantos de 18 px. Sem «Continuar a ver».
+   ===================================================================================================================== */
+@property --vd-svc { syntax: '<color>'; inherits: true; initial-value: #E50914; }
+@property --vd-img { syntax: '<color>'; inherits: true; initial-value: #C98A6B; }
+html[data-fp-route="servico"] { --vd-svc: #E50914; --vd-img: #C98A6B; --vd-gut: 1.25rem; --vd-glass: rgba(255, 255, 255, 0.08); --vd-glass-line: rgba(255, 255, 255, 0.14); transition: --vd-svc 0.8s ease, --vd-img 0.8s ease; }
+@media (min-width: 701px) { html[data-fp-route="servico"] { --vd-gut: 1.6rem; } }
+
+/* as duas manchas: uma na cor do serviço (em cima à esquerda) e outra na cor dominante do fundo do destaque (à direita); só desenho, sem eventos, paradas se a pessoa pediu menos movimento */
+html[data-fp-route="servico"] body::before, html[data-fp-route="servico"] body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; will-change: transform; }
+html[data-fp-route="servico"] body::after { left: -80px; top: -60px; width: 420px; height: 420px; background: var(--vd-svc); opacity: 0.45; filter: blur(90px); animation: vd-drift-a 26s ease-in-out infinite alternate; }
+html[data-fp-route="servico"] body::before { right: -120px; top: 240px; width: 360px; height: 360px; background: var(--vd-img); opacity: 0.35; filter: blur(100px); animation: vd-drift-b 32s ease-in-out infinite alternate; }
+@media (min-width: 701px) {
+    html[data-fp-route="servico"] body::after { left: -100px; top: -180px; width: 700px; height: 700px; opacity: 0.36; filter: blur(130px); }
+    html[data-fp-route="servico"] body::before { right: -120px; top: 160px; width: 700px; height: 700px; opacity: 0.3; filter: blur(140px); }
+}
+@keyframes vd-drift-a { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(36px, 28px, 0); } }
+@keyframes vd-drift-b { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-34px, -24px, 0); } }
+
+.fp-svcpage { font-family: Inter, PlusJakartaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+@media (min-width: 701px) { .fp-svcpage { padding-left: var(--vd-gut); padding-right: var(--vd-gut); } }
+html[data-fp-route="servico"] .fp-svc-top-name { font: 800 20px Inter, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -0.01em; color: var(--vd-svc); }
+html[data-fp-route="servico"] .fp-svc-top-name.fp-grad-text { color: transparent; }
+
+/* cápsula do topo: vidro (o conteúdo e as manchas passam por baixo) */
+html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba(255,255,255,.07) 0%, rgba(255,255,255,.02) 100%), rgba(24, 24, 32, .5); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border-color: rgba(255,255,255,.14); }
+
+/* separadores: controlo segmentado de vidro */
+.fp-svcpage .fp-ctabs {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0;
+    width: auto; max-width: 100%; margin: 0 0 1.1rem; padding: 4px; box-sizing: border-box;
+    border: 1px solid var(--vd-glass-line); border-radius: 16px; background: var(--vd-glass);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+@media (min-width: 701px) { .fp-svcpage .fp-ctabs { width: max-content; } }
+.fp-svcpage .fp-ctab { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 1rem; border-radius: 12px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.65); transition: background-color 0.2s ease, color 0.2s ease; }
+@media (min-width: 701px) { .fp-svcpage .fp-ctab { height: 34px; padding: 0 1.1rem; font-size: 14px; } }
+.fp-svcpage .fp-ctab:hover { color: #fff; }
+.fp-svcpage .fp-ctab.is-active { color: #fff; background: rgba(255, 255, 255, 0.2); }
+.fp-svcpage .fp-ctab.is-active::after { display: none; }
+.fp-svcpage .fp-ctab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 12px; }
+
+/* destaque: cartão grande de cantos de 28 px com a imagem real; por cima, o painel de vidro */
+.fp-svcpage .fp-hero {
+    display: block; min-height: 0; height: 25rem; margin: 0 0 1.6rem; padding: 0; isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 28px; overflow: hidden;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--vd-img) 60%, #20121a) 0%, color-mix(in srgb, var(--vd-img) 28%, #140c12) 55%, #0f0a10 100%);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+.fp-svcpage .fp-hero-bg { object-position: 60% 25%; }
+.fp-svcpage .fp-hero::after { background: linear-gradient(0deg, rgba(8, 5, 8, 0.45) 0%, rgba(8, 5, 8, 0) 60%); }
+.fp-svcpage .fp-hero-inner {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 0; padding: 16px;
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(20, 12, 16, 0.42);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25);
+}
+.fp-svcpage .fp-hero-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.fp-svcpage .fp-hero-tag, .fp-svcpage .fp-hero-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.18); }
+.fp-svcpage .fp-hero-tag { background: var(--gf-grad, var(--gf-brand)); color: var(--gf-on-brand, #fff); }
+.fp-svcpage .fp-hero-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 10px 0 0; padding-bottom: 0.06em;
+    font-family: Inter, PlusJakartaSans, system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: #fff; overflow-wrap: break-word; text-wrap: balance;
+}
+.fp-svcpage .fp-hero-title.is-long { font-size: 26px; }
+.fp-svcpage .fp-hero-title.is-xl { font-size: 22px; }
+.fp-svcpage .fp-hero-meta { margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+.fp-svcpage .fp-hero-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: nowrap; }
+.fp-svcpage .fp-hero-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.18); color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.fp-svcpage .fp-hero-btn svg { flex: none; }
+.fp-svcpage .fp-hero-btn .fp-hero-btn-t { display: none; }
+.fp-svcpage .fp-hero-btn.is-primary { flex: 1 1 auto; width: auto; background: #fff; color: #0B0B12; font-weight: 700; }
+.fp-svcpage .fp-hero-btn.is-later.is-on { background: color-mix(in srgb, var(--gf-brand) 55%, rgba(255, 255, 255, 0.18)); }
+.fp-svcpage .fp-hero-btn:active { transform: scale(0.96); }
+.fp-svcpage .fp-hero-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .fp-svcpage .fp-hero-btn:not(:disabled):hover { background: rgba(255, 255, 255, 0.3); } .fp-svcpage .fp-hero-btn.is-primary:not(:disabled):hover { background: #f1eef5; } }
+.fp-svcpage .fp-hero-inner { animation: vd-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes vd-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 701px) {
+    .fp-svcpage .fp-hero { height: 26.25rem; border-radius: 32px; max-width: none; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }
+    .fp-svcpage .fp-hero-bg { object-position: 70% 25%; }
+    .fp-svcpage .fp-hero::after { background: linear-gradient(90deg, rgba(8, 5, 8, 0.5) 0%, rgba(8, 5, 8, 0) 60%); }
+    .fp-svcpage .fp-hero-inner { left: 24px; right: auto; bottom: 24px; width: min(480px, calc(100% - 48px)); padding: 30px; border-radius: 24px; -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); }
+    .fp-svcpage .fp-hero-badges { gap: 8px; }
+    .fp-svcpage .fp-hero-tag, .fp-svcpage .fp-hero-badge { padding: 4px 9px; border-radius: 7px; font-size: 11px; }
+    .fp-svcpage .fp-hero-title { margin-top: 16px; font-size: 56px; letter-spacing: -0.025em; line-height: 1; }
+    .fp-svcpage .fp-hero-title.is-long { font-size: 44px; }
+    .fp-svcpage .fp-hero-title.is-xl { font-size: 34px; }
+    .fp-svcpage .fp-hero-meta { margin-top: 10px; font-size: 15px; color: rgba(255, 255, 255, 0.78); }
+    .fp-svcpage .fp-hero-actions { gap: 10px; margin-top: 26px; }
+    .fp-svcpage .fp-hero-btn.is-primary { flex: none; padding: 0 26px; }
+    .fp-svcpage .fp-hero-btn.is-later { width: auto; padding: 0 20px; }
+    .fp-svcpage .fp-hero-btn.is-later .fp-hero-btn-t { display: inline; }
+}
+
+/* filas: capas reais de cantos de 18 px */
+.fp-svcpage .fp-row { margin-bottom: 1.5rem; }
+.fp-svcpage .fp-row-title { margin: 0 0 0.75rem; font-size: 17px; font-weight: 700; letter-spacing: -0.005em; color: #fff; }
+@media (min-width: 701px) { .fp-svcpage .fp-row-title { font-size: 19px; } }
+.fp-svcpage .fp-row-track { gap: 0.75rem; margin: -0.5rem calc(-1 * var(--vd-gut)) -1.2rem; padding: 0.5rem var(--vd-gut) 1.4rem; scroll-padding-inline: var(--vd-gut); }
+.fp-svcpage .fp-poster { border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.fp-svcpage .fp-poster.is-filled:hover { border-color: rgba(255, 255, 255, 0.45); }
+@media (hover: hover) { .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: translateY(-3px); } }
+.fp-svcpage .fp-order { border-radius: 10px; background: rgba(20, 12, 16, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; }
+.fp-svcpage .fp-top10-num { color: rgba(11, 11, 18, 0.55); -webkit-text-stroke: 2px rgba(255, 255, 255, 0.6); }
+html[data-fp-app="mac"] .fp-svcpage .fp-hero { max-width: none; }
+html[data-fp-app="mac"] .fp-svcpage .fp-row-track { scroll-padding-inline: var(--vd-gut); }
+.fp-genre-btn { background: var(--vd-glass); box-shadow: inset 0 0 0 1px var(--vd-glass-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* barra de baixo do telemóvel: vidro (as manchas e as capas passam por baixo) */
+@media (max-width: 700px) {
+    html[data-fp-route="servico"] .fp-bnav { left: 20px; right: 20px; bottom: 22px; height: 64px; padding: 6px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(30, 30, 40, 0.55);
+        -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+    html[data-fp-route="servico"] .fp-tab { height: 52px; border-radius: 20px; }
+    html[data-fp-route="servico"] .fp-tab.selected { background: rgba(255, 255, 255, 0.16); box-shadow: none; }
+    html[data-fp-route="servico"] .fp-tab-label { font-size: 11px; font-weight: 600; }
+}
+
+/* menos movimento: sem deriva das manchas, sem entradas nem subidas */
+@media (prefers-reduced-motion: reduce) {
+    html[data-fp-route="servico"] body::before, html[data-fp-route="servico"] body::after { animation: none; }
+    html[data-fp-route="servico"] { transition: none; }
+    .fp-svcpage .fp-hero-inner { animation: none; }
+    .fp-svcpage .fp-hero-btn, .fp-svcpage .fp-ctab { transition: none; }
+    .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: none; }
+}

@@ -6,7 +6,7 @@
     var BG = { netflix: ['#000000', '#4a0710'], disney: ['#000000', '#0a1d52'], prime: ['#000000', '#0b3b55'], hbo: ['#000000', '#2c0b4f'], appletv: ['#000000', '#2d2d31'], paramount: ['#000000', '#0a1d52'], globoplay: ['#0b2a12', '#4d3d05'], clarovideo: ['#000000', '#4f2205'], cinemateca: ['#0b0906', '#3b3020'] };
     var GRAD = { globoplay: ['#f5c518', '#3ecf6b'] };
     var TABS = {
-        netflix: ['Início', 'Filmes', 'Séries', 'Bombando'],
+        netflix: ['Início', 'Filmes', 'Séries', 'Em alta'],
         disney: ['Início', 'Filmes', 'Séries', 'Disney', 'Pixar', 'Marvel', 'Star Wars', 'National Geographic'],
         prime: ['Início', 'Filmes', 'Séries'], hbo: ['Início', 'Filmes', 'Séries'], appletv: ['Início', 'Filmes', 'Séries'], paramount: ['Início', 'Filmes', 'Séries'],
         globoplay: ['Início', 'Filmes', 'Séries'], clarovideo: ['Início', 'Filmes', 'Séries'],
@@ -124,7 +124,7 @@
             case 'Início': return homeSections(s, []);
             case 'Filmes': return [{ title: 'Todos os filmes', file: s.id + '-movie', grid: true, byGenre: true }];
             case 'Séries': return [{ title: 'Todas as séries', file: s.id + '-series', grid: true, byGenre: true }];
-            case 'Bombando': return [
+            case 'Em alta': return [
                 { title: 'Top 10 filmes hoje no Brasil', file: 'netflix-top10-br-movie', numbered: true },
                 { title: 'Top 10 séries hoje no Brasil', file: 'netflix-top10-br-series', numbered: true },
                 { title: 'Top 10 filmes hoje em Portugal', file: 'netflix-top10-pt-movie', numbered: true },
@@ -153,25 +153,91 @@
         b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
         return b;
     }
+    // ---------- fundo ambiente (desenho «Vidro») ----------
+    // duas manchas de cor desfocadas por trás de tudo: uma na cor do serviço e outra na cor dominante do fundo do destaque (lida de uma miniatura de 24x14 px, uma vez por imagem);
+    // sem leitura possível (CORS) a segunda usa um tom quente neutro
+    var AMB = {};
+    function paintAmb(c, how) {
+        var r = document.documentElement;
+        r.style.setProperty('--vd-img', c); r.setAttribute('data-amb', how);
+    }
+    function ambFallback() { paintAmb('hsl(22 46% 56%)', 'neutro'); }
+    function ambFrom(img, key) {
+        if (AMB[key]) return paintAmb(AMB[key], 'imagem');
+        try {
+            var cv = document.createElement('canvas'); cv.width = 24; cv.height = 14;
+            var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, 24, 14);
+            var d = cx.getImageData(0, 0, 24, 14).data, R = 0, G = 0, B = 0, W = 0;
+            for (var i = 0; i < d.length; i += 4) {
+                var mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), wgt = (mx - mn) + 8;
+                if (mx < 24) wgt *= 0.15;   // os pretos puros quase não contam
+                R += d[i] * wgt; G += d[i + 1] * wgt; B += d[i + 2] * wgt; W += wgt;
+            }
+            R /= W; G /= W; B /= W;
+            var mx2 = Math.max(R, G, B), mn2 = Math.min(R, G, B), dd = mx2 - mn2, h = 0;
+            if (dd) { h = mx2 === R ? ((G - B) / dd) % 6 : mx2 === G ? (B - R) / dd + 2 : (R - G) / dd + 4; h *= 60; if (h < 0) h += 360; }
+            var sat = mx2 ? dd / mx2 : 0;
+            AMB[key] = 'hsl(' + Math.round(h) + ' ' + Math.round(Math.min(70, Math.max(28, sat * 100)) ) + '% 54%)';
+            paintAmb(AMB[key], 'imagem');
+        } catch (e) { ambFallback(); }
+    }
+    var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
+    // "Mais tarde": põe o título na lista (ou tira, se já lá está): o mesmo gesto e os mesmos rótulos da ficha; no telemóvel só o ícone, no Mac ícone e texto
+    function laterBtn(m, ctx) {
+        var b = el('button', 'fp-hero-btn is-later'); b.type = 'button'; b.setAttribute('data-fp', 'hero-later');
+        var ic = null, tx = el('span', 'fp-hero-btn-t');
+        function paint() {
+            var on = FP.store.inLibrary(m.id);
+            b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var label = on ? 'Na lista' : 'Mais tarde';
+            tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
+            var nic = FP.svg(on ? ICO_CHECK : ICO_PLUS, 18, false, 2);
+            if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);
+            ic = nic;
+        }
+        b.appendChild(tx); paint();
+        b.addEventListener('click', function () { FP.store.setInLibrary({ id: m.id, type: m.type, name: m.name, poster: m.poster }, !FP.store.inLibrary(m.id)).catch(function () {}); });
+        ctx.cleanups.push(FP.on('library', paint));
+        return b;
+    }
     function fillHero(hero, m, ctx) {
         hero.innerHTML = '';
         if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
-            bg.onerror = function () { bg.remove(); }; bg.onload = function () { bg.classList.add('is-ready'); };
-            bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
-            bg.src = m.background || FP.backdrop(m.id) || '';
+            var src = m.background || FP.backdrop(m.id) || '', cors = true;
+            bg.onerror = function () {
+                // o servidor da imagem pode não aceitar o pedido com CORS (preciso para ler a cor): tenta sem, e a mancha usa o tom neutro
+                if (cors) { cors = false; bg.removeAttribute('crossorigin'); ambFallback(); bg.src = src; } else bg.remove();
+            };
+            bg.onload = function () { bg.classList.add('is-ready'); if (cors) ambFrom(bg, src); };
+            bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async'; bg.crossOrigin = 'anonymous';
+            if (!src) ambFallback();
+            bg.src = src;
             hero.appendChild(bg);
         }
+        // painel de vidro por cima da imagem: selos, título, metadados e botões
         var inner = el('div', 'fp-hero-inner');
-        inner.appendChild(el('span', 'fp-hero-tag', 'Em destaque'));
-        inner.appendChild(el('div', 'fp-hero-title', m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
-        if (m && m.releaseInfo) inner.appendChild(el('div', 'fp-hero-text', m.releaseInfo));
+        var badges = el('div', 'fp-hero-badges');
+        badges.appendChild(el('span', 'fp-hero-tag', 'Em destaque'));
+        if (m && (m.type === 'movie' || m.type === 'series')) badges.appendChild(el('span', 'fp-hero-badge', m.type === 'series' ? 'Série' : 'Filme'));
+        inner.appendChild(badges);
+        var len = m ? String(m.name || '').length : 0;
+        inner.appendChild(el('div', 'fp-hero-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
+        if (m) {
+            var gn = (m.g || []).slice(0, 2).map(function (i) { return GENRE_NAMES[i]; }).filter(Boolean);
+            var meta = [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme'].concat(gn).filter(Boolean).join(' · ');
+            if (meta) inner.appendChild(el('div', 'fp-hero-meta', meta));
+        }
         var actions = el('div', 'fp-hero-actions');
-        var play = el('button', 'fp-hero-btn is-primary', '▶ Ver'), info = el('button', 'fp-hero-btn', 'Mais informações');
-        play.type = info.type = 'button';
-        if (m) { play.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); info.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); }
-        else play.disabled = info.disabled = true;
-        actions.appendChild(play); actions.appendChild(info); inner.appendChild(actions); hero.appendChild(inner);
+        var play = el('button', 'fp-hero-btn is-primary'); play.type = 'button'; play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));
+        play.setAttribute('data-fp', 'hero-play');
+        var info = el('button', 'fp-hero-btn is-info'); info.type = 'button'; info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.setAttribute('data-fp', 'hero-info');
+        info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-hero-btn-t', 'Detalhes'));
+        if (m) { play.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); info.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); } else play.disabled = info.disabled = true;
+        actions.appendChild(play);
+        if (m) actions.appendChild(laterBtn(m, ctx));
+        actions.appendChild(info);
+        inner.appendChild(actions); hero.appendChild(inner);
     }
     function fillGrid(track, list, sec, ctx) {
         var cur = list, shown = 0, sentinel = el('div', 'fp-grid-more'), io = null;
@@ -399,6 +465,7 @@
         rs.setProperty('--svc-bg0', bg[0]); rs.setProperty('--svc-bg1', bg[1]);
         // telemóvel: a cápsula do topo é de vidro tingido com a cor do serviço, semi-opaca (64 %): o conteúdo que rola por baixo ainda se adivinha e o logótipo lê-se sobre cartazes carregados
         (function () { var h = String(bg[1]).replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); rs.setProperty('--svc-cap', 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',.64)'); })();
+        rs.setProperty('--vd-svc', s.color); ambFallback();   // até a imagem do destaque chegar (ou se falhar)
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         var sel = restore && restore.svc === s.id && restore.sel ? restore.sel : {};
@@ -472,7 +539,7 @@
             box.appendChild(bar);
             if (tabsScroll) requestAnimationFrame(function () { bar.scrollLeft = tabsScroll; });
             var body = el('div', 'fp-ctab-body'), hero = null;
-            if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); body.appendChild(renderContinue(ctx)); }
+            if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
             sectionsFor(s, tab).forEach(function (sec) {
                 body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx); }));
@@ -482,14 +549,9 @@
         render(false);
         function stopRestore() { pendingY = 0; }
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
-        // o VLC do app guardou o progresso: refaz a fila Continuar a ver
-        library = FP.on('library', function () {
-            var old = [].filter.call(page.querySelectorAll('.fp-row'), function (r) { var t = r.querySelector('.fp-row-title'); return t && t.textContent === 'Continuar a ver'; })[0];
-            if (old) old.replaceWith(renderContinue(ctx));
-        });
         return {
             el: page,
-            destroy: function () { alive = false; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); }
+            destroy: function () { alive = false; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); document.documentElement.removeAttribute('data-amb'); }
         };
     });
 })(window);
