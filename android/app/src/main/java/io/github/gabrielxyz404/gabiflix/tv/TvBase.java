@@ -99,7 +99,7 @@ public abstract class TvBase extends Activity {
         try {
             ConnectivityManager cm = (ConnectivityManager) getApplicationContext().getSystemService(CONNECTIVITY_SERVICE);
             if (cm == null) return;
-            netDown = cm.getActiveNetwork() == null;
+            netDown = android.os.Build.VERSION.SDK_INT >= 23 ? cm.getActiveNetwork() == null : cm.getActiveNetworkInfo() == null;
             netCb = new ConnectivityManager.NetworkCallback() {
                 @Override public void onAvailable(Network n) {
                     if (!netDown) return;
@@ -109,7 +109,8 @@ public abstract class TvBase extends Activity {
                 }
                 @Override public void onLost(Network n) { netDown = true; }
             };
-            cm.registerDefaultNetworkCallback(netCb);
+            if (android.os.Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(netCb);
+            else cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), netCb);   // Android 5 e 6: sem a "rede por omissão"; o filtro por internet serve igual
         } catch (Throwable e) { netCb = null; }
     }
 

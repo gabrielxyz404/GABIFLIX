@@ -83,7 +83,10 @@ final class TvFicha {
      * Com a memória do leitor: "4K" só se alguma fonte é 4K de verdade; se as que dizem 4K são todas ampliadas ("UpScaled", "AI Upscale"...), "4K (ampliado)";
      * uma que o leitor já mediu como "não é 4K" não conta. O HDR dessas também não conta. {@code measured}: chave da fonte -> altura medida (0 = nunca).
      */
-    static List<String> badges(List<Conta.Source> sources, java.util.function.ToIntFunction<String> measured) {
+    /** altura medida de um vídeo pela chave dele, ou 0 (interface própria: java.util.function.ToIntFunction só existe a partir do Android 7) */
+    interface Measured { int of(String key); }
+
+    static List<String> badges(List<Conta.Source> sources, Measured measured) {
         boolean k4 = false, k4up = false, hdr = false, a51 = false;
         if (sources != null) for (Conta.Source s : sources) {
             if (s == null) continue;
@@ -92,7 +95,7 @@ final class TvFicha {
             boolean fake = false;
             if (Q4K.matcher(all).find()) {
                 int mh = 0;
-                try { String key = io.github.gabrielxyz404.gabiflix.SourceRes.key("", title, 0); mh = key.isEmpty() ? 0 : measured.applyAsInt(key); } catch (Throwable ignored) {}
+                try { String key = io.github.gabrielxyz404.gabiflix.SourceRes.key("", title, 0); mh = key.isEmpty() ? 0 : measured.of(key); } catch (Throwable ignored) {}
                 if (mh > 0 && mh < 2000) fake = true;
                 else if (io.github.gabrielxyz404.gabiflix.SourceRes.upscaled(name, title)) { fake = true; k4up = true; }
                 else k4 = true;

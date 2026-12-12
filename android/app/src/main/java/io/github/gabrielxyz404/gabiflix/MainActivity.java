@@ -132,6 +132,17 @@ public class MainActivity extends Activity {
             }
 
             /** o quadro principal não abriu (sem rede, DNS, ligação recusada, tempo esgotado): ecrã de erro nativo com "Tentar de novo" */
+            /** Android 5: só existe esta forma (a de baixo é do Android 6 em diante) e só avisa do quadro principal */
+            @SuppressWarnings("deprecation")
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                if (android.os.Build.VERSION.SDK_INT >= 23 || view != web) return;
+                String d = description == null ? "" : description;
+                if (d.contains("ERR_ABORTED")) return;
+                showLoadError("erro " + errorCode + " " + d);
+            }
+
+            @android.annotation.TargetApi(23)
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (view != web || request == null || !request.isForMainFrame()) return;
@@ -375,7 +386,8 @@ public class MainActivity extends Activity {
                         uiH.postDelayed(() -> retryLoad("rede de volta"), 700);
                     }
                 };
-                cm.registerDefaultNetworkCallback(netCb);
+                if (android.os.Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(netCb);
+                else cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), netCb);
             } else if (!on && netCb != null) {
                 try { cm.unregisterNetworkCallback(netCb); } catch (Throwable ignored) {}
                 netCb = null;

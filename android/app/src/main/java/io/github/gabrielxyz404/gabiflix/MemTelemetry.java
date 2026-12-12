@@ -2,6 +2,7 @@ package io.github.gabrielxyz404.gabiflix;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.os.Build;
 import android.os.Debug;
 import android.os.Handler;
 import android.os.Looper;
@@ -93,7 +94,7 @@ final class MemTelemetry {
         try {
             Debug.MemoryInfo mi = new Debug.MemoryInfo();
             Debug.getMemoryInfo(mi);
-            Map<String, String> st = mi.getMemoryStats();
+            Map<String, String> st = Build.VERSION.SDK_INT >= 23 ? mi.getMemoryStats() : new java.util.HashMap<String, String>();
             pssKb = mi.getTotalPss();
             nativeKb = kb(st, "summary.native-heap");
             b.append(String.format(Locale.ROOT, "PSS total %d MB | nativeHeap %d MB | Graphics %d MB | Code %d MB | Java %d MB | Stack %d MB | Outros %d MB | Sistema %d MB\n",
@@ -126,6 +127,6 @@ final class MemTelemetry {
     }
 
     private static long uptimeMin() {
-        try { return (SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()) / 60_000L; } catch (Throwable t) { return -1; }
+        try { return (SystemClock.elapsedRealtime() - (Build.VERSION.SDK_INT >= 24 ? android.os.Process.getStartElapsedRealtime() : SystemClock.elapsedRealtime())) / 60_000L; } catch (Throwable t) { return -1; }
     }
 }

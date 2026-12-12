@@ -45,7 +45,7 @@ final class StreamJobs {
         }
         List<Conta.Source> sorted() {
             List<Conta.Source> s = new ArrayList<>(all);
-            s.sort((x, y) -> Boolean.compare(x.torrent, y.torrent));   // links diretos primeiro
+            java.util.Collections.sort(s, (x, y) -> Boolean.compare(x.torrent, y.torrent));   // links diretos primeiro
             return s;
         }
         private void push() {

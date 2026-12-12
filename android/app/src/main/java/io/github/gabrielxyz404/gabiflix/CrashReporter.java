@@ -376,10 +376,11 @@ public final class CrashReporter {
     }
 
     /** só observa (origem, resultado) de cada ANALISE: a tradução no aparelho vê assim que o sincronizador recusou a PT, sem tocar no motor */
-    static volatile java.util.function.BiConsumer<String, String> analiseHook;
+    interface AnaliseHook { void on(String origin, String result); }
+    static volatile AnaliseHook analiseHook;
 
     static void analise(String origin, String result, String reason, double scale, double offsetMs, double z, String subSource, String url, long durationMs, int attempt, String engineBody) {
-        try { java.util.function.BiConsumer<String, String> hk = analiseHook; if (hk != null) hk.accept(origin, result); } catch (Throwable ignored) {}
+        try { AnaliseHook hk = analiseHook; if (hk != null) hk.on(origin, result); } catch (Throwable ignored) {}
         analise(analiseBody(origin, result, reason, scale, offsetMs, z, subSource, url, durationMs, attempt, engineBody));
     }
 
@@ -469,7 +470,7 @@ public final class CrashReporter {
 
     static String abiLine() {
         try {
-            return java.util.Arrays.toString(Build.SUPPORTED_ABIS) + " (64 bits: " + java.util.Arrays.toString(Build.SUPPORTED_64_BIT_ABIS) + ") processo=" + (android.os.Process.is64Bit() ? "64" : "32") + " bits";
+            return java.util.Arrays.toString(Build.SUPPORTED_ABIS) + " (64 bits: " + java.util.Arrays.toString(Build.SUPPORTED_64_BIT_ABIS) + ") processo=" + (Build.VERSION.SDK_INT >= 23 ? (android.os.Process.is64Bit() ? "64" : "32") : "32") + " bits";
         } catch (Throwable t) { return "?"; }
     }
 

@@ -468,7 +468,7 @@ final class Conta {
                     && plan(it).kind == io.github.gabrielxyz404.gabiflix.ContinueRules.Kind.NONE) continue;   // último episódio acabado, ou o seguinte ainda não estreou: sai
             out.add(it);
         }
-        out.sort((a, b) -> b.optJSONObject("state").optString("lastWatched").compareTo(a.optJSONObject("state").optString("lastWatched")));
+        java.util.Collections.sort(out, (a, b) -> b.optJSONObject("state").optString("lastWatched").compareTo(a.optJSONObject("state").optString("lastWatched")));
         if (!stuck.isEmpty()) cleanStuck(c, stuck);
         return out;
     }
@@ -680,7 +680,7 @@ final class Conta {
             JSONObject v = videos.optJSONObject(i);
             if (v != null && !v.optString("id").isEmpty()) o.add(new int[]{v.optInt("season", 0), v.optInt("episode", v.optInt("number", 0)), i});
         }
-        o.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        java.util.Collections.sort(o, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
         List<String> ids = new ArrayList<>();
         for (int[] x : o) ids.add(videos.optJSONObject(x[2]).optString("id"));
         return ids;

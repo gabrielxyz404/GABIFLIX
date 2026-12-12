@@ -79,7 +79,7 @@ final class HttpFetch {
                 if (System.currentTimeMillis() > deadline) throw new Retry("prazo total esgotado");
             }
             in.close();
-            long promised = c.getContentLengthLong();
+            long promised = android.os.Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength();
             if (promised >= 0 && buf.size() < promised && buf.size() <= MAX_BYTES) throw new Retry("corpo truncado: " + buf.size() + " de " + promised + " bytes");
             return buf.toByteArray();
         } finally { c.disconnect(); }
@@ -142,7 +142,7 @@ final class HttpFetch {
                         if (System.currentTimeMillis() > deadline) throw new IOException("prazo");
                     }
                     in.close();
-                    long promised = c.getContentLengthLong();
+                    long promised = android.os.Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength();
                     if (promised >= 0 && buf.size() < promised && buf.size() <= MAX_BYTES) throw new IOException("corpo truncado");
                     byte[] body = buf.toByteArray();
                     String stop = abort == null ? null : abort.test(body);

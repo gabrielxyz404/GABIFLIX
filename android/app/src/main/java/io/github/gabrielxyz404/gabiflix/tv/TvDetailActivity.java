@@ -702,7 +702,7 @@ public class TvDetailActivity extends TvBase {
                 if (l == null) seasons.put(s, l = new ArrayList<>());
                 l.add(v);
             }
-            for (List<JSONObject> l : seasons.values()) l.sort((a, b2) -> Integer.compare(a.optInt("episode"), b2.optInt("episode")));
+            for (List<JSONObject> l : seasons.values()) java.util.Collections.sort(l, (a, b2) -> Integer.compare(a.optInt("episode"), b2.optInt("episode")));
             if (seasons.size() > 1) seasons.remove(0); // especiais só quando não há mais nada
         }
         String yt = Conta.trailerId(meta);

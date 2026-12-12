@@ -177,6 +177,14 @@ public class TvTrailerActivity extends Activity {
                 }
             });
             web.setWebViewClient(new WebViewClient() {
+                // Android 5: só existem as formas antigas destes dois avisos (as de baixo são do Android 6 e 7 em diante)
+                @SuppressWarnings("deprecation")
+                @Override public void onReceivedError(WebView v, int code, String description, String failingUrl) {
+                    if (android.os.Build.VERSION.SDK_INT < 23) post(() -> fail("rede " + code));
+                }
+                @SuppressWarnings("deprecation")
+                @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return false; }
+                @android.annotation.TargetApi(23)
                 @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                     if (r != null && r.isForMainFrame()) post(() -> fail("rede " + (e != null ? e.getErrorCode() : "?")));
                 }

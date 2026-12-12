@@ -177,7 +177,9 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             }
             View im = p.getChildAt(1);
             im.setBackground(Ui.round(Ui.CARD, Ui.dp(c, cinema ? 10 : 8))); im.setClipToOutline(true);
-            im.setForeground(cinema ? Ui.focusRingSolid(c, 10, 3, Ui.INK) : Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF)); im.setDuplicateParentStateEnabled(true);
+            // View.setForeground só existe no Android 6 em diante; antes disso o numeral grande fica sem o anel de foco no pôster (o resto do cartão mantém o realce)
+            if (android.os.Build.VERSION.SDK_INT >= 23) im.setForeground(cinema ? Ui.focusRingSolid(c, 10, 3, Ui.INK) : Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF));
+            im.setDuplicateParentStateEnabled(true);
             if (numGradient) im.setElevation(Ui.dp(c, 3)); // o pôster fica por cima do numeral
             glowView = im;
         }

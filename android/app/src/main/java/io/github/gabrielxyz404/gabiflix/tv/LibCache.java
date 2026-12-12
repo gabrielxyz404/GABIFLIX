@@ -1,6 +1,5 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
-import java.util.function.LongSupplier;
 
 /**
  * A cópia da biblioteca da conta e a hora a que foi pedida: decide se a que existe ainda serve e junta os pedidos que chegam ao mesmo tempo num só
@@ -16,16 +15,18 @@ final class LibCache<T> {
     private volatile long at;        // quando foi pedida; 0 = a cópia já não é de confiança (mudou algo localmente durante o pedido)
     private volatile int mut;        // alterações locais (gravar progresso, Mais Tarde...)
     private final Object lock = new Object();
-    private final LongSupplier clock;
+    /** relógio em ms (interface própria: java.util.function.LongSupplier só existe a partir do Android 7) */
+    interface Clock { long now(); }
+    private final Clock clock;
 
     LibCache() { this(System::currentTimeMillis); }
-    LibCache(LongSupplier clock) { this.clock = clock; }
+    LibCache(Clock clock) { this.clock = clock; }
 
     /** a cópia que há (sem rede, sem esperar); null se ainda não houve */
     T peek() { return value; }
 
     /** põe uma cópia já pronta (testes) */
-    void set(T v) { value = v; at = v == null ? 0 : clock.getAsLong(); }
+    void set(T v) { value = v; at = v == null ? 0 : clock.now(); }
 
     /** esquece a cópia (sair da conta, entrar noutra, "Atualizar") */
     void clear() { value = null; at = 0; }
@@ -36,7 +37,7 @@ final class LibCache<T> {
     private boolean fresh(long maxAgeMs) {
         if (maxAgeMs == ANY) return true;
         long a = at;
-        return maxAgeMs > 0 && a > 0 && clock.getAsLong() - a <= maxAgeMs;
+        return maxAgeMs > 0 && a > 0 && clock.now() - a <= maxAgeMs;
     }
 
     /** a cópia, se tem no máximo {@code maxAgeMs}; senão pede-a (0 pede sempre) */
@@ -48,7 +49,7 @@ final class LibCache<T> {
             final int mut0 = mut;
             T v = loader.load();
             value = v;
-            at = mut == mut0 ? clock.getAsLong() : 0;
+            at = mut == mut0 ? clock.now() : 0;
             return v;
         }
     }

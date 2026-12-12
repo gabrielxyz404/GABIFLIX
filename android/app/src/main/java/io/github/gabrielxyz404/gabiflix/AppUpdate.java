@@ -26,7 +26,6 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.BooleanSupplier;
 
 /**
  * Atualização do app dentro do próprio app: partes comuns à TV (tv/Updater) e ao celular (MainActivity).
@@ -166,7 +165,7 @@ public final class AppUpdate {
                     c.disconnect();
                     c = (HttpURLConnection) new URL(loc).openConnection();
                 }
-                long total = c.getContentLengthLong(), got = 0;
+                long total = Build.VERSION.SDK_INT >= 24 ? c.getContentLengthLong() : c.getContentLength(), got = 0;
                 int last = -1;
                 try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
                     byte[] b = new byte[65536];
@@ -236,7 +235,10 @@ public final class AppUpdate {
     private static AlertDialog offerDialog;
 
     /** ao abrir o app: no máximo de 6 em 6 horas, procura em segundo plano e, se houver versão nova, mostra o diálogo. */
-    public static void checkAuto(Activity a, BooleanSupplier inFront) {
+    /** a tela está à frente? (interface própria: java.util.function.BooleanSupplier só existe a partir do Android 7) */
+    public interface Front { boolean get(); }
+
+    public static void checkAuto(Activity a, Front inFront) {
         SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis(), last = sp.getLong(KEY_LAST, 0);
         boolean cedo = last <= now && now - last < AUTO_EVERY_MS; // (relógio atrasado: last > now conta como vencido)
@@ -246,12 +248,12 @@ public final class AppUpdate {
     }
 
     /** botão "Atualizar" do site (ponte JS): procura já e responde sempre, com diálogo ou aviso. */
-    public static void checkManual(Activity a, BooleanSupplier inFront) {
+    public static void checkManual(Activity a, Front inFront) {
         Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
         check(a, inFront, true);
     }
 
-    private static void check(Activity a, BooleanSupplier inFront, boolean manual) {
+    private static void check(Activity a, Front inFront, boolean manual) {
         Context app = a.getApplicationContext();
         IO.execute(() -> {
             Release rel = null;
@@ -261,7 +263,7 @@ public final class AppUpdate {
             MAIN.post(() -> {
                 long mine = versionCode(a);
                 boolean gone = a.isFinishing() || a.isDestroyed();
-                android.util.Log.i("GFUpdate", "release=" + (r == null ? "null" : r.latest + " " + r.url) + " minha=" + mine + " manual=" + manual + " frente=" + inFront.getAsBoolean());
+                android.util.Log.i("GFUpdate", "release=" + (r == null ? "null" : r.latest + " " + r.url) + " minha=" + mine + " manual=" + manual + " frente=" + inFront.get());
                 if (r == null || r.url == null) {
                     if (manual && !gone) Toast.makeText(a, "Sem acesso às versões agora. Tente mais tarde.", Toast.LENGTH_LONG).show();
                     return;
@@ -271,7 +273,7 @@ public final class AppUpdate {
                     return;
                 }
                 offer = r; offerMine = mine;
-                if (!gone && inFront.getAsBoolean()) showPendingOffer(a);
+                if (!gone && inFront.get()) showPendingOffer(a);
             });
         });
     }
