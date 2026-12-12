@@ -253,6 +253,12 @@ final class SubtitleAddons {
             hs[i] = f.hashMatch; ns[i] = SubtitleAlign.nameSimilarity(videoName, f.rel); fp[i] = f.fpsMilli; vr[i] = SubtitlePre.variantOfLang(f.lang);
         }
         for (int i : SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.MAX_PT)) out.pt.add(all.get(i));
+        // inglês para a tradução no aparelho: dos addons fixos/incluídos (os da conta só dão PT), as que casam com o hash primeiro
+        HashSet<String> eu = new HashSet<>();
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < rs.size(); i++) {
+            if (addons.get(i).account) continue;
+            for (SubtitleSync.Found f : rs.get(i).en) if (f.hashMatch == (pass == 0) && out.en.size() < 3 && eu.add(canonUrl(f.url))) out.en.add(f);
+        }
         // referências de tempo (outra língua): só dos addons fixos/incluídos; os da conta só dão PT
         HashSet<String> ru = new HashSet<>();
         for (int pass = 0; pass < 2 && out.refs.size() < 3; pass++) {

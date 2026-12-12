@@ -45,6 +45,7 @@ fi
 mkdir -p build && cd build
 COMUM=(-DCMAKE_BUILD_TYPE=Release -DUSE_WASM_COMPATIBLE_SOURCE=on -DUSE_ONNX_SGEMM=off -DUSE_RUY=on -DUSE_RUY_SGEMM=on
   -DCOMPILE_UNIT_TESTS=off -DCOMPILE_TESTS=off -DGIT_SUBMODULE=OFF -DCMAKE_PROJECT_INCLUDE="$AQUI/arm-defs.cmake" -DCMAKE_POLICY_VERSION_MINIMUM=3.5)
+export CMAKE_POLICY_VERSION_MINIMUM=3.5   # o cmake 4 recusa projetos antigos (pcre2, cpuinfo): também nos sub-projetos
 T0=$(date +%s)
 case "$ALVO" in
   android-arm64)
