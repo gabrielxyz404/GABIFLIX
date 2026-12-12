@@ -61,6 +61,12 @@ final class TradutorFlow {
         /** entrega na thread da interface; false = já não vale (entretanto apareceu PT) */
         void deliver(Result r);
         void report(String body, String result);
+        /** a rede ativa tem limite de dados (pergunta-se antes de descarregar o modelo) */
+        boolean metered();
+        /** pergunta à pessoa (bloqueia a thread do tradutor, não a interface): true = pode descarregar */
+        boolean askDownload(int mb);
+        /** só nos APK de teste: salta o modelo e usa o motor de mentira */
+        boolean testFake();
     }
 
     static final class Result {
@@ -69,7 +75,7 @@ final class TradutorFlow {
         boolean hashMatch, cached, forced;
         long extractMs, modelMs, loadMs, translateMs, totalMs, peakKb;
         int translated, total, skipped;
-        String enName = "";
+        String enName = "", trace = "";
     }
 
     private final Host h;
@@ -77,6 +83,29 @@ final class TradutorFlow {
     private volatile boolean cancelled = false, running = false, delivered = false;
     private volatile ServiceConnection conn;
     private final HashSet<Object> rejected = new HashSet<>();
+    private final ArrayList<String> trace = new ArrayList<>();
+    private volatile boolean reported = false;
+
+    /** UMA linha de decisão: vai para o painel Detalhes (prefixo fixo) e para o relatório "traducao_aparelho" (só texto e números, nunca endereços) */
+    private void step(String s) {
+        synchronized (trace) { trace.add(String.format(Locale.ROOT, "%.1fs %s", (SystemClock.elapsedRealtime() - born) / 1000.0, s)); }
+        h.log("tradução no aparelho: " + s);
+    }
+    private final long born = SystemClock.elapsedRealtime();
+
+    private String bodyOf(Result r, String problem, long t0) {
+        StringBuilder b = new StringBuilder(reportBody(r, problem, t0));
+        b.append("passos:\n");
+        synchronized (trace) { for (String t : trace) b.append("  ").append(t).append('\n'); }
+        return b.toString();
+    }
+
+    /** o fim de uma decisão: regista a linha e envia o relatório "traducao_aparelho" (uma vez por arranque), mesmo quando falha */
+    private void end(String result, Result r, String problem, long t0) {
+        step("fim: " + result + (problem == null || problem.isEmpty() ? "" : " (" + problem + ")"));
+        reported = true;
+        h.report(bodyOf(r == null ? new Result() : r, problem, t0), result);
+    }
 
     TradutorFlow(Host host, List<SubtitleSync.Found> english) { this.h = host; this.en = english == null ? new ArrayList<>() : new ArrayList<>(english); }
 
@@ -118,7 +147,7 @@ final class TradutorFlow {
     private void launch(final boolean forced) {
         if (running || delivered || cancelled) return;
         running = true;
-        Thread t = new Thread(() -> { try { run(forced); } catch (Throwable x) { h.log("tradução no aparelho: erro " + x); } finally { running = false; } }, "gf-traducao");
+        Thread t = new Thread(() -> { try { run(forced); } catch (Throwable x) { end("erro", new Result(), x.toString(), SystemClock.elapsedRealtime()); } finally { running = false; } }, "gf-traducao");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);
         t.start();
@@ -129,13 +158,17 @@ final class TradutorFlow {
 
     private void run(boolean forced) {
         final long t0 = SystemClock.elapsedRealtime();
-        for (int i = 0; i < 240 && !h.subsAttached() && !gone(); i++) nap(500);
+        step("arrancou" + (forced ? " (forçada: o sincronizador recusou as PT)" : "") + "; inglesas do addon: " + en.size());
+        { Result r0 = new Result(); r0.forced = forced; h.report(bodyOf(r0, null, t0), "arrancou"); }
+        // as legendas baixadas ainda não estarem ligadas (vídeo por arrancar) não pode travar a tradução: espera-se pouco e segue-se
+        for (int i = 0; i < 40 && !h.subsAttached() && !gone(); i++) nap(500);
         if (gone()) return;
+        if (!h.subsAttached()) step("as legendas baixadas ainda não estão ligadas ao leitor; segue mesmo assim");
         if (!forced) {
             // o addon de IA tem a primeira vez: espera o fim do pedido dele (com paciência) e uma folga para a faixa entrar
-            if (h.aiStarted()) { for (int i = 0; i < 1200 && h.aiPending() && !gone(); i++) nap(500); nap(4000); }
+            if (h.aiStarted()) { step("o addon de IA tem a primeira vez: a esperar por ele"); for (int i = 0; i < 1200 && h.aiPending() && !gone(); i++) nap(500); nap(4000); }
             if (gone()) return;
-            if (h.ptAvailable() || h.embeddedPtFull()) { h.log("tradução no aparelho: não é preciso (há legenda PT)"); return; }
+            if (h.ptAvailable() || h.embeddedPtFull()) { end("nao_precisa", null, "há legenda PT", t0); return; }
         }
         final Result r = new Result();
         r.forced = forced;
@@ -157,7 +190,7 @@ final class TradutorFlow {
                 r.source = id[1].equals("embutida") ? SubTranslate.Source.EMBEDDED : id[1].equals("hash") ? SubTranslate.Source.HASH : SubTranslate.Source.CONSENSUS;
                 r.hashMatch = r.source != SubTranslate.Source.CONSENSUS;
                 r.totalMs = SystemClock.elapsedRealtime() - t0;
-                h.log("tradução no aparelho: já estava traduzida (cache, fonte " + r.source.label + ")");
+                step("já estava traduzida (cache, fonte " + r.source.label + ")");
                 deliver(r);
                 return;
             }
@@ -170,12 +203,12 @@ final class TradutorFlow {
         EmbeddedSubs.Src es = EmbeddedSubs.source(h.videoUrl());
         if (es != null) {
             try {
-                EmbeddedSubs.Out o = EmbeddedSubs.extractEnglish(es, () -> gone(), SystemClock.uptimeMillis() + 75_000L, 3, m -> h.log(m));
-                if (o.srt != null && o.cues >= MIN_CUES) { enText = o.srt; enId = "emb"; r.source = SubTranslate.Source.EMBEDDED; r.hashMatch = true; r.enName = o.track; h.log("tradução no aparelho: inglesa embutida lida (" + o.cues + " falas em " + o.ms + " ms)"); }
+                EmbeddedSubs.Out o = EmbeddedSubs.extractEnglish(es, () -> gone(), SystemClock.uptimeMillis() + 75_000L, 3, m -> h.log("tradução no aparelho: embutida: " + m));
+                if (o.srt != null && o.cues >= MIN_CUES) { enText = o.srt; enId = "emb"; r.source = SubTranslate.Source.EMBEDDED; r.hashMatch = true; r.enName = o.track; step("inglesa embutida lida (" + o.cues + " falas em " + o.ms + " ms, faixa \"" + o.track + "\")"); }
                 else why1 = o.why;
             } finally { es.close(); }
         } else why1 = "endereço do vídeo não suportado";
-        if (enText == null) h.log("tradução no aparelho: sem inglesa embutida (" + why1 + ")");
+        if (enText == null) step("sem inglesa embutida (" + why1 + ")");
         if (gone()) return;
         if (enText == null) for (SubtitleSync.Found f : en) {
             if (!f.hashMatch) continue;
@@ -199,23 +232,37 @@ final class TradutorFlow {
             }
         }
         r.extractMs = SystemClock.elapsedRealtime() - x0;
-        if (enText == null || gone()) { if (!gone()) h.log("tradução no aparelho: nenhuma legenda inglesa utilizável (embutida, hash ou consenso)"); return; }
+        if (enText == null || gone()) { if (!gone()) end("sem_fonte_en", r, "nenhuma legenda inglesa utilizável (embutida: " + why1 + "; hash/consenso: " + en.size() + " do addon)", t0); return; }
 
         // 3) o modelo (36 MB, só da primeira vez)
         File md = modelDir(h.ctx());
         long m0 = SystemClock.elapsedRealtime();
+        final boolean fake = h.testFake();
+        if (fake && ver == null) { ver = "teste"; engineId = "fake"; }
         if (ver == null) {
-            h.notice("A descarregar o modelo de tradução (" + (TradutorModelo.APPROX_BYTES / 1_000_000L) + " MB), só desta vez", 6000);
-            try { ver = TradutorModelo.download(md, null, () -> gone()); }
-            catch (Throwable t) { h.log("tradução no aparelho: o modelo não descarregou (" + t.getMessage() + ")"); h.report(reportBody(r, "modelo: " + t.getMessage(), t0), "falhou"); return; }
-            h.log("tradução no aparelho: modelo " + ver + " descarregado em " + (SystemClock.elapsedRealtime() - m0) + " ms");
+            int mb = (int) (TradutorModelo.APPROX_BYTES / 1_000_000L);
+            if (h.metered()) {
+                step("rede com limite de dados: a perguntar antes de descarregar o modelo (" + mb + " MB)");
+                if (!h.askDownload(mb)) { if (!gone()) end("modelo_recusado", r, "a pessoa não quis descarregar " + mb + " MB com limite de dados", t0); return; }
+            }
+            step("a descarregar o modelo de tradução (" + mb + " MB, só desta vez)");
+            h.notice("A descarregar o modelo de tradução (" + mb + " MB), só desta vez", 6000);
+            final int[] lastPct = {-1};
+            try {
+                ver = TradutorModelo.download(md, (done, total) -> {
+                    int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                    if (pct / 20 != lastPct[0] / 20 || lastPct[0] < 0) { lastPct[0] = pct; h.notice("A descarregar o modelo de tradução: " + pct + " %", 2500); }
+                }, () -> gone());
+            }
+            catch (Throwable t) { step("o modelo não descarregou (" + t.getMessage() + ")"); if (!gone()) end("falhou", r, "modelo: " + t.getMessage(), t0); return; }
+            step("modelo " + ver + " descarregado em " + (SystemClock.elapsedRealtime() - m0) + " ms");
             engineId = "bergamot-enpt-" + ver;
         }
         r.modelMs = SystemClock.elapsedRealtime() - m0;
         r.modelVersion = ver; r.engineId = engineId;
         if (gone()) return;
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        try { ((ActivityManager) h.ctx().getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(mi); if (mi.availMem < 500L << 20) { h.log("tradução no aparelho: pouca RAM livre agora (" + (mi.availMem >> 20) + " MB); fica para a próxima"); h.report(reportBody(r, "pouca RAM livre", t0), "adiada"); return; } } catch (Throwable ignored) {}
+        try { ((ActivityManager) h.ctx().getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(mi); if (!fake && mi.availMem < 500L << 20) { end("adiada", r, "pouca RAM livre agora (" + (mi.availMem >> 20) + " MB); fica para a próxima", t0); return; } } catch (Throwable ignored) {}
 
         // 4) traduzir no processo à parte
         cdir.mkdirs();
@@ -223,34 +270,37 @@ final class TradutorFlow {
         try {
             Files.write(in.toPath(), enText.getBytes(StandardCharsets.UTF_8));
             out.delete();
-            h.log("tradução no aparelho: a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + ver + ")");
+            step("a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + ver + ")");
             Bundle b = new Bundle();
-            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver);
+            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver); if (fake) b.putBoolean("fake", true);
             Bundle res = runService(b);
             if (gone()) return;
             if (res == null || !res.getBoolean("ok") || !out.isFile()) {
                 String err = res == null ? "sem resposta" : res.getString("err", "?");
-                h.log("tradução no aparelho: falhou (" + err + ")");
                 fill(r, res);
-                h.report(reportBody(r, err, t0), "falhou");
+                end("falhou", r, err, t0);
                 return;
             }
             fill(r, res);
             String srt = new String(Files.readAllBytes(out.toPath()), StandardCharsets.UTF_8);
             String bad = TradutorRegras.validate(enText, srt);
-            if (bad != null) { h.log("tradução no aparelho: descartada (" + bad + ")"); h.report(reportBody(r, bad, t0), "descartada"); return; }
+            if (bad != null) { end("descartada", r, bad, t0); return; }
             r.srt = srt;
             SubTranslate.cachePut(cdir, SubTranslate.cacheKey(title, file, enId, engineId), srt, true);
             trim(cdir);
             r.totalMs = SystemClock.elapsedRealtime() - t0;
             deliver(r);
         } catch (Throwable t) {
-            h.log("tradução no aparelho: erro " + t);
+            end("erro", r, t.toString(), t0);
         } finally { in.delete(); out.delete(); new File(out.getPath() + ".tmp").delete(); }
     }
 
     private void deliver(Result r) {
         if (gone()) return;
+        step("pronta: " + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? " (cache)" : ""));
+        StringBuilder tb = new StringBuilder("passos:\n");
+        synchronized (trace) { for (String t : trace) tb.append("  ").append(t).append('\n'); }
+        r.trace = tb.toString();
         delivered = true;
         h.deliver(r);
     }
@@ -308,6 +358,6 @@ final class TradutorFlow {
         long total = r.totalMs > 0 ? r.totalMs : SystemClock.elapsedRealtime() - t0;
         return String.format(Locale.ROOT, "tradutor=Bergamot en-pt (Firefox) nativo arm64 modelo=%s\nfonte_en=%s hash_ficheiro=%s cache=%s\nfalas=%d traduzidas=%d musica=%d\ntempo_total_s=%.1f tempo_traduzir_s=%.1f carregar_modelo_s=%.1f ler_inglesa_s=%.1f descarregar_modelo_s=%.1f\nram_pico_mb=%d\n%s",
                 r.modelVersion.isEmpty() ? "?" : r.modelVersion, r.source == null ? "nenhuma" : r.source.label, r.hashMatch, r.cached, r.total, r.translated, r.skipped,
-                total / 1000.0, r.translateMs / 1000.0, r.loadMs / 1000.0, r.extractMs / 1000.0, r.modelMs / 1000.0, r.peakKb / 1024, problem == null ? "" : "problema=" + problem + "\n");
+                total / 1000.0, r.translateMs / 1000.0, r.loadMs / 1000.0, r.extractMs / 1000.0, r.modelMs / 1000.0, r.peakKb / 1024, problem == null ? "" : "problema=" + problem + "\n") + (r.trace == null ? "" : r.trace);
     }
 }

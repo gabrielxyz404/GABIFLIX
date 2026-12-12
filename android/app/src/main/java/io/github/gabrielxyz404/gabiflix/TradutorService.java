@@ -48,10 +48,17 @@ public final class TradutorService extends Service {
     private void run(Bundle b, Messenger reply) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_LOWEST);   // prioridade mínima: o vídeo e a interface vêm sempre primeiro
         Bundle res = new Bundle();
-        NativeBergamot eng = null;
+        SubTranslate.Engine eng = null;
         try {
             long t0 = SystemClock.elapsedRealtime();
-            eng = new NativeBergamot(b.getString("cfg"), b.getString("model", "enpt"));
+            if (b.getBoolean("fake") && BuildConfig.GF_BENCH) {
+                // só nos APK de teste (emulador x86, sem a biblioteca arm64): motor de mentira que devolve português; prova o fluxo todo menos o Bergamot (provado à parte no ARM)
+                eng = new SubTranslate.Engine() {
+                    int n = 0;
+                    @Override public String id() { return "fake"; }
+                    @Override public String[] translate(String[] src) { String[] o = new String[src.length]; for (int i = 0; i < o.length; i++) o[i] = "Você não sabe o que ela fez para nós, mas também está tudo bem [" + (++n) + "]"; return o; }
+                };
+            } else eng = new NativeBergamot(b.getString("cfg"), b.getString("model", "enpt"));
             long loadMs = SystemClock.elapsedRealtime() - t0;
             String en = new String(Files.readAllBytes(new File(b.getString("in")).toPath()), StandardCharsets.UTF_8);
             List<SubTranslate.Entry> es = SubTranslate.parse(en);
@@ -79,12 +86,12 @@ public final class TradutorService extends Service {
             res.putInt("translated", st.translated);
             res.putInt("total", st.total);
             res.putInt("skipped", st.skippedMusic);
-            res.putLong("peakKb", NativeBergamot.peakRssKb());
+            res.putLong("peakKb", Math.max(0, NativeBergamot.peakRssKb()));
         } catch (Throwable t) {
             res.putBoolean("ok", false);
             res.putString("err", t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
         } finally {
-            if (eng != null) { try { eng.close(); } catch (Throwable ignored) {} }
+            if (eng instanceof NativeBergamot) { try { ((NativeBergamot) eng).close(); } catch (Throwable ignored) {} }
         }
         Message dm = Message.obtain(null, MSG_DONE);
         dm.setData(res);
