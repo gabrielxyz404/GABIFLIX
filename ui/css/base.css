@@ -15,9 +15,9 @@ a, [role="button"], [tabindex] { -webkit-tap-highlight-color: transparent; }
 a { text-decoration: none; }
 button:focus { outline: none; }
 [hidden] { display: none !important; }
-html[data-fp-app="mac"] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html[data-fp-app="mac"] img { -webkit-user-drag: none; }
-html[data-fp-app="mac"] input { -webkit-user-select: text; user-select: text; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
 /* área da página: no Mac fica ao lado da barra lateral (84px) com 14px de margem */
 #view { position: relative; min-height: calc(100 * var(--vh)); min-height: calc(100 * var(--dvh)); display: flex; flex-direction: column; }
