@@ -1,6 +1,7 @@
 // Ponte JNI mínima para o Bergamot (motor do tradutor do Firefox, Marian): carregar um modelo e traduzir um lote de falas.
 // Texto sempre em byte[] UTF-8 (o NewStringUTF do JNI só aceita "UTF-8 modificado": emojis e afins rebentariam).
 // Uma fala = um texto de entrada = um texto de saída, pela mesma ordem (o SRT volta com os mesmos tempos).
+#include <signal.h>
 #include <jni.h>
 #include <sys/resource.h>
 
@@ -36,6 +37,15 @@ std::string toStd(JNIEnv* env, jbyteArray a) {
   if (n > 0) env->GetByteArrayRegion(a, 0, n, reinterpret_cast<jbyte*>(&s[0]));
   return s;
 }
+
+// O Marian instala, ao criar os registos, os seus próprios tratadores de SIGSEGV/SIGFPE (escrevem ABORT e abortam). A JVM/ART usa o SIGSEGV
+// para as suas verificações (null checks, pilha, safepoints): com o tratador do Marian por cima, um SIGSEGV "normal" do runtime mata o processo.
+// Guarda-se o tratador que lá estava e repõe-se no fim.
+struct SinaisGuardados {
+  struct sigaction segv, fpe, bus;
+  SinaisGuardados() { sigaction(SIGSEGV, nullptr, &segv); sigaction(SIGFPE, nullptr, &fpe); sigaction(SIGBUS, nullptr, &bus); }
+  ~SinaisGuardados() { sigaction(SIGSEGV, &segv, nullptr); sigaction(SIGFPE, &fpe, nullptr); sigaction(SIGBUS, &bus, nullptr); }
+};
 }  // namespace
 
 extern "C" {
@@ -43,6 +53,7 @@ extern "C" {
 JNIEXPORT jlong JNICALL Java_io_github_gabrielxyz404_gabiflix_NativeBergamot_nCreate(JNIEnv* env, jclass, jstring cfg) {
   if (g_used) { throwJava(env, "bergamot: só um modelo por processo"); return 0; }
   g_used = true;
+  SinaisGuardados sinais;
   try {
     const char* p = env->GetStringUTFChars(cfg, nullptr);
     std::string path(p ? p : "");
