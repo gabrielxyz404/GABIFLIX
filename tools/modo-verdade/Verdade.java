@@ -20,7 +20,8 @@ import org.json.JSONObject;
  *   produto   só as janelas que o produto leu ('p'): é o que o motor atual faria, igual ao que correu no telemóvel;
  *   extra:K   as do produto mais as primeiras K janelas da verdade ('v', em ordem de espalhamento: qualquer prefixo cobre o filme);
  *   so:K      só as primeiras K janelas da verdade (sem as do produto).
- * Servir um pedido: 1) a janela gravada com o mesmo início e duração (±2 s); 2) senão a mais perto (até --subst-ms de diferença no início) com pelo menos --min-frac da
+ * A política produto é EXATA: só serve a janela gravada pelo produto com o mesmo início e duração (±2 s); o que o produto não leu fica "sem janela" (captura falhada), nunca se aproxima.
+ * Nas outras políticas: 1) a janela gravada com o mesmo início e duração (±2 s); 2) senão a mais perto (até --subst-ms de diferença no início) com pelo menos --min-frac da
  * duração pedida (as da verdade têm 20-30 s e o produto pede 90 s: é uma aproximação, contada e mostrada); 3) senão "não ouvi" (captura falhada, como no produto).
  *
  * Resultado por título, só para os que têm verdade na legenda escolhida (bate / bate_trocos):
@@ -94,11 +95,12 @@ public class Verdade {
 
     static final class Counters { int exact, subst, none; }
 
-    static V5Flow.Grab grab(Window[] ws, Opts o, Counters c) {
+    static V5Flow.Grab grab(Window[] ws, Opts o, Counters c, boolean exactOnly) {
         return (st, ln) -> {
             Window best = null;
             for (Window w : ws) if (Math.abs(w.startMs - st) <= 2000 && Math.abs(w.durationMs() - ln) <= 2000 && (best == null || Math.abs(w.startMs - st) < Math.abs(best.startMs - st))) best = w;
             if (best != null) { c.exact++; return best; }
+            if (exactOnly) { c.none++; return null; }   // 'produto': EXATO, nunca uma janela parecida (o que o produto não leu, não foi ouvido)
             for (Window w : ws) {
                 if (w.durationMs() < o.minFrac * ln || Math.abs(w.startMs - st) > o.substMs) continue;
                 if (best == null || Math.abs(w.startMs - st) < Math.abs(best.startMs - st)) best = w;
@@ -115,7 +117,7 @@ public class Verdade {
         int windows, exact, subst, none;
     }
 
-    static Res one(JSONObject t, SubTestReplay.Data d, Window[] ws, Opts o) throws Exception {
+    static Res one(JSONObject t, SubTestReplay.Data d, Window[] ws, Opts o, boolean exactOnly) throws Exception {
         Res r = new Res();
         JSONObject vd = t.optJSONObject("verdade");
         JSONObject leg = vd == null ? null : vd.optJSONObject("legendas");
@@ -125,7 +127,7 @@ public class Verdade {
         for (CandidateScan.Cand c : d.others) { subs.add(new V5Flow.SubIn("p" + c.id, c.cues, true, c.variant, 0)); ids.add("p" + c.id); }
         for (int i = 0; i < d.refs.size(); i++) { subs.add(new V5Flow.SubIn("r" + i, d.refs.get(i), false, 0)); ids.add("r" + i); }
         Counters cn = new Counters();
-        V5Flow.Out out = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, d.durMs, d.posMs, 90_000L, grab(ws, o, cn), new AudioAligner.Params(), new Arbiter.Params(), new Consensus.Params(), d.posMs);
+        V5Flow.Out out = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, d.durMs, d.posMs, 90_000L, grab(ws, o, cn, exactOnly), new AudioAligner.Params(), new Arbiter.Params(), new Consensus.Params(), d.posMs);
         r.windows = out.windows; r.exact = cn.exact; r.subst = cn.subst; r.none = cn.none;
         int pick = out.chosen < 0 ? 0 : out.chosen;
         r.chosen = ids.get(pick);
@@ -176,7 +178,7 @@ public class Verdade {
                 SubTestReplay.Data d = SubTestReplay.parse(rp);
                 if (d.version < 3) continue;
                 withReplay++;
-                Res r = one(t, d, pool(d, pol), o);
+                Res r = one(t, d, pool(d, pol), o, pol.equals("produto"));
                 int k = Arrays.asList(names).indexOf(r.outcome);
                 cnt[k]++;
                 if (k == 4) noTruth++;

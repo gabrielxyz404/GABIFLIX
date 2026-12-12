@@ -25,8 +25,9 @@ import io.github.gabrielxyz404.gabiflix.audiosync.Window;
  * Classes: bate | bate_trocos | outra_versao | parcial | inconclusivo. CONSERVADOR: só há verdade com muitas janelas concordantes E margem grande; senão "inconclusivo".
  * "outra_versao" só se decide ao nível do título ({@link #classifyTitle}): a legenda não tem modelo nenhum E outra legenda do mesmo título bate de forma inequívoca.
  *
- * As escalas são as 9 primeiras de Consensus.Params.scales (1, 24/23,976 e inversa, 25/23,976 e inversa, 25/24 e inversa, 30/29,97 e inversa): as razões físicas entre as taxas de
- * fotogramas de cinema/TV. As outras 6 do motor (conversões 25/29,97, 30/25, 30/24 e inversas) ficam de fora por omissão (Params.scaleCount = 15 liga-as todas).
+ * ESCALAS: o ORÁCULO testa TODAS as escalas físicas de Consensus.Params.scales (as 15: 1, 24/23,976 e inversa, 25/23,976 e inversa, 25/24 e inversa, 30/29,97 e inversa e as
+ * conversões 25/29,97, 30/25, 30/24 e inversas), para não esconder casos. É diferente do motor de produção (v5.1), que restringe a hipótese a 9 escalas físicas: a verdade tem de
+ * poder dizer "esta legenda tem uma escala que o motor nem sequer considera". Params.scaleCount = 9 restringe-o às 9 primeiras (só para comparação).
  */
 final class SubTestTruth {
     private SubTestTruth() {}
@@ -43,7 +44,7 @@ final class SubTestTruth {
         int wins = 35;
         long winMs = 25_000;
         /** oráculo */
-        int scaleCount = 9;
+        int scaleCount = 15;   // TODAS as escalas físicas do motor (ver o cabeçalho): o oráculo não esconde casos
         int binMs = 250, fineMs = 50, lagMs = 300_000;
         double zPass = 3.0, nccPass = 0.15, topFrac = 0.90, zClip = 6.0, zFloor = -3.0;
         /** custo (em z por janela informativa) de preferir uma escala diferente de 1 */

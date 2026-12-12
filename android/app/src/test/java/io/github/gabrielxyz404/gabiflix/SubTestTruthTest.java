@@ -103,6 +103,21 @@ public class SubTestTruthTest {
         assertEquals(1.0 * 1_000_000 + a.d, a.map(1_000_000), 1e-6);
     }
 
+    @Test public void theOracleTestsAllFifteenScalesEvenTheOnesTheEngineLeavesOut() {
+        Cue[] film = film(1);
+        Window[] ws = windows(film, 35, 25_000, 7, 0.1);
+        assertEquals(15, new SubTestTruth.Params().scales().length);
+        // 25/29,97 e 30/25 não estão entre as 9 do motor v5.1, mas existem em Consensus.Params.scales: a verdade não os esconde
+        for (double k : new double[]{25 / 29.97, 30 / 25.0}) {
+            SubTestTruth.Verdict v = SubTestTruth.analyze(ws, subFor(film, k, 1500), DUR, P);
+            assertEquals("k=" + k + " " + v.why, SubTestTruth.BATE, v.cls);
+            assertEquals(k, v.k, 1e-6);
+        }
+        SubTestTruth.Params p9 = new SubTestTruth.Params();
+        p9.scaleCount = 9;
+        assertNotEquals(SubTestTruth.BATE, SubTestTruth.analyze(ws, subFor(film, 30 / 25.0, 1500), DUR, p9).cls);
+    }
+
     @Test public void aSubtitleWithACutIsBateTrocosWithEachRun() {
         Cue[] film = film(1);
         Window[] ws = windows(film, 35, 25_000, 7, 0.1);

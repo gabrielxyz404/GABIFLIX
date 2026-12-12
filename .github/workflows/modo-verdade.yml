@@ -32,6 +32,10 @@ jobs:
           tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool produto --pool extra:8 --pool so:35 --detalhe "$RUNNER_TEMP/detalhe.tsv" | tee "$RUNNER_TEMP/saida.txt"
           test "$(wc -l < "$RUNNER_TEMP/detalhe.tsv")" -eq 37   # cabeçalho + 12 títulos x 3 políticas
           grep -q "com_verdade=12" "$RUNNER_TEMP/saida.txt"
+      - name: A política produto é exata (nenhum pedido servido por aproximação)
+        run: |
+          tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool produto | tee "$RUNNER_TEMP/produto.txt"
+          grep -q "aproximados=0" "$RUNNER_TEMP/produto.txt"
       - name: Com as janelas da verdade o motor tem de acertar em pelo menos 7 de 12 e errar no máximo 2
         run: |
           tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool so:35 --exigir 7 | tee "$RUNNER_TEMP/so35.txt"
