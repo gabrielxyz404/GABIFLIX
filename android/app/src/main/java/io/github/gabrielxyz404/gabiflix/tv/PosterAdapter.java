@@ -47,6 +47,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     boolean numGradient;     // numeral cheio com degradê vertical na cor do serviço
     int numColor1, numColor2;
     int glow;                // cor do brilho suave ao redor do selecionado (0 = nenhum)
+    boolean cinema;          // desenho "Cinema" (página do serviço): cantos de 10 dp, contorno claro e o selecionado sobe 6 dp em vez de crescer; Top 10 com números em contorno fino
 
     private static final DecelerateInterpolator DECEL = new DecelerateInterpolator();
     /** o gestor de pedidos de imagem da tela onde a lista está (obtido uma vez, não a cada título que aparece) */
@@ -55,7 +56,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     PosterAdapter(int wDp, int hDp) { w = wDp; h = hDp; setHasStableIds(false); }
 
-    float scaleFor() { return focusScale > 0 ? focusScale : 1.07f; }
+    float scaleFor() { return cinema ? 1f : (focusScale > 0 ? focusScale : 1.07f); }
+    private static final int LIFT_DP = 6;
 
     @Override public int getItemViewType(int position) { return bigNum ? (numGradient ? 2 : 1) : 0; }
 
@@ -135,7 +137,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         int m = Ui.dp(c, 7);
         lp.setMargins(m, m, m, m);
         p.setLayoutParams(lp);
-        TextView num = bigNum ? (numGradient ? new GradientText(c, numColor1, numColor2) : Ui.text(c, "", 15, true, Ui.TEXT)) : Ui.text(c, "", 15, true, Ui.TEXT);
+        TextView num = bigNum ? (numGradient ? (cinema ? new OutlineNum(c) : new GradientText(c, numColor1, numColor2)) : Ui.text(c, "", 15, true, Ui.TEXT)) : Ui.text(c, "", 15, true, Ui.TEXT);
         num.setGravity(Gravity.CENTER);
         if (!bigNum) { num.setBackground(Ui.round(0xE6000000, Ui.dp(c, 6))); num.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4)); }
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
@@ -160,10 +162,11 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         lab.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
         lab.setVisibility(View.GONE);
         p.addView(lab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
-        if (accent != 0) p.setForeground(Ui.focusRing(c, 8, accent));
+        if (cinema) { p.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 10))); p.setForeground(Ui.focusRingSolid(c, 10, 3, Ui.INK)); }
+        else if (accent != 0) p.setForeground(Ui.focusRing(c, 8, accent));
         View glowView = p;
         if (bigNum) { // numeral grande ao lado (contornado) ou por trás do pôster (degradê, o pôster cobre parte dele)
-            int side = numGradient ? 44 : 62;
+            int side = numGradient ? (cinema ? 50 : 44) : 62;
             lp.width = Ui.dp(c, w + side);
             p.setLayoutParams(lp);
             p.setBackground(null); p.setClipToOutline(false); p.setForeground(null);
@@ -173,8 +176,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                 p.getChildAt(k).setLayoutParams(ml);
             }
             View im = p.getChildAt(1);
-            im.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 8))); im.setClipToOutline(true);
-            im.setForeground(Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF)); im.setDuplicateParentStateEnabled(true);
+            im.setBackground(Ui.round(Ui.CARD, Ui.dp(c, cinema ? 10 : 8))); im.setClipToOutline(true);
+            im.setForeground(cinema ? Ui.focusRingSolid(c, 10, 3, Ui.INK) : Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF)); im.setDuplicateParentStateEnabled(true);
             if (numGradient) im.setElevation(Ui.dp(c, 3)); // o pôster fica por cima do numeral
             glowView = im;
         }
@@ -187,7 +190,11 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         holder.img = (ImageView) p.getChildAt(1);
         p.setOnFocusChangeListener((x, has) -> {
             float sc = has ? holder.a.scaleFor() : 1f;
-            x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
+            if (holder.a.cinema) {
+                // o selecionado sobe 6 dp (a capa, não o número do Top 10); o aro claro e a sombra vêm do foco e da elevação
+                View lifted = holder.a.bigNum ? holder.glowView : x;
+                lifted.animate().translationY(has ? -Ui.dp(x.getContext(), LIFT_DP) : 0f).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
+            } else x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
             holder.animating = true;
             if (holder.a.glow != 0 && holder.glowView != null) holder.glowView.animate().translationZ(has ? Ui.dp(x.getContext(), 18) : 0f).setDuration(140).start();
             int pos = holder.getBindingAdapterPosition();
@@ -277,8 +284,13 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         JSONObject m = items.get(position);
         holder.a = this;
         float sc = holder.poster.hasFocus() ? scaleFor() : 1f; // reaproveitado: tira o realce que ficou
-        if (holder.animating) { holder.poster.animate().cancel(); holder.animating = false; }
+        if (holder.animating) { holder.poster.animate().cancel(); if (holder.glowView != null) holder.glowView.animate().cancel(); holder.animating = false; }
         if (holder.poster.getScaleX() != sc) { holder.poster.setScaleX(sc); holder.poster.setScaleY(sc); }
+        if (cinema) {   // reaproveitado: a altura do realce também se repõe
+            View lifted = bigNum ? holder.glowView : holder.poster;
+            float ty = holder.poster.hasFocus() ? -Ui.dp(holder.poster.getContext(), LIFT_DP) : 0f;
+            if (lifted != null && lifted.getTranslationY() != ty) lifted.setTranslationY(ty);
+        }
         Ui.bindPoster(holder.poster, m, rm, wPx, hPx);
         if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
@@ -446,6 +458,24 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             super.onSizeChanged(w, h, ow, oh);
             getPaint().setShader(new android.graphics.LinearGradient(0, 0, 0, h, c1, c2, android.graphics.Shader.TileMode.CLAMP));
+        }
+    }
+
+    /** número do Top 10 só em contorno fino (Instrument Serif), por trás da capa */
+    static final class OutlineNum extends TextView {
+        OutlineNum(Context c) {
+            super(c);
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 100);
+            setTypeface(Ui.serif(c));
+            setIncludeFontPadding(false);
+            setTextColor(0x85F4F1EA);
+            getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+            getPaint().setStrokeWidth(Ui.dp(c, 1.4f));
+            getPaint().setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            getPaint().setStyle(android.graphics.Paint.Style.STROKE);
+            super.onDraw(canvas);
         }
     }
 

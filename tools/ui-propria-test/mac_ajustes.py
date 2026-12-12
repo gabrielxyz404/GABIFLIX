@@ -95,7 +95,7 @@ with sync_playwright() as p:
                 g = pg.evaluate("""function(){var l=document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),im=l.querySelector('img'),r=(im||l).getBoundingClientRect(),cap=document.querySelector('.fp-top').getBoundingClientRect(),cb=document.querySelector('.fp-logo-img,.fp-top-home-img'),mn=document.querySelector('.fp-top-menu').getBoundingClientRect(),s=l.parentNode.getBoundingClientRect();
                   var cr=cb&&cb.getBoundingClientRect();return {cx:(s.left+s.right)/2,capcx:(cap.left+cap.right)/2,h:r.height,left:s.left,right:s.right,cubeR:cr?cr.right:0,menuL:mn.left,img:!!im}}""")
                 check(f"{t} servico: logótipo centrado na cápsula, sem tocar no cubo nem no menu", abs(g["cx"] - g["capcx"]) <= 2 and g["left"] >= g["cubeR"] and g["right"] <= g["menuL"], g)
-                check(f"{t} servico: altura do logótipo {g['h']:.0f} px (20-60: pelo peso visual)", 20 <= g["h"] <= 60, g)
+                check(f"{t} servico: nome do serviço em texto no topo, {g['h']:.0f} px de altura (8-60), sem logótipo", 8 <= g["h"] <= 60 and not g["img"], g)
                 check(f"{t} servico: separadores sobem para junto da cápsula", m["tabsTop"] is not None and m["tabsTop"] - m["capBottom"] < 40, m)
             pg.wait_for_timeout(300); cls = pg.evaluate("window.__cls"); check(f"{t} {name}: CLS 0", cls < 0.0001, cls)
             pg.screenshot(path=f"{OUT}/tel-{name}-{w}-depois-{ENGINE}.png")
@@ -146,7 +146,7 @@ with sync_playwright() as p:
         pg.evaluate("window.scrollBy(0, 300)"); pg.wait_for_timeout(500)
         check(f"{t} Top 10: a página continua a rolar", pg.evaluate("scrollY") > y0 + 100 and pg.evaluate("document.querySelector('.fp-row-top10 .fp-row-track').scrollTop") == 0, [y0, pg.evaluate("scrollY")])
         check(f"{t}: 0 erros na consola (filas)", not errs, errs[:2]); c.close()
-    # topo das páginas de serviço: telemóvel (<=700 px) sem faixa e com a cápsula semi-opaca tingida com a cor do serviço (o conteúdo rola por baixo e à volta); largo (Mac) com a faixa fixa de sempre; o logótipo do serviço é maior, o cubo menor, e o logótipo nunca toca no cubo nem no ☰ (todos os serviços e o CineTime)
+    # topo das páginas de serviço: telemóvel (<=700 px) sem faixa e com a cápsula semi-opaca tingida com a cor do serviço (o conteúdo rola por baixo e à volta); largo (Mac) sem faixa (destaque de ecrã inteiro por baixo da cápsula); o logótipo do serviço é maior, o cubo menor, e o logótipo nunca toca no cubo nem no ☰ (todos os serviços e o CineTime)
     from io import BytesIO
     for (prof, w, h) in [("phone", 412, 915), ("phone", 360, 780), ("mac", 1280, 800), ("mac", 1440, 900)]:
         c = ctx_for(b, prof, w, h); pg = c.new_page(); t = f"{prof} {w}"
@@ -160,8 +160,8 @@ with sync_playwright() as p:
                 import re
                 m = re.match(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", g["capBg"] or "")
                 check(f"{t} {sv}: sem faixa e cápsula semi-opaca tingida ({g['capBg']})", g["band"] in ("none", "normal") and m and 0.55 <= float(m.group(4)) <= 0.72, g)
-            else:                 # largo (Mac): a faixa fixa de sempre
-                check(f"{t} {sv}: faixa fixa de sempre no topo", g["band"] not in ("none", "normal"), g)
+            else:                 # largo (Mac): desenho Cinema, sem faixa: o destaque de ecrã inteiro passa por baixo da cápsula de vidro
+                check(f"{t} {sv}: sem faixa no topo (o destaque vai de ponta a ponta, por baixo da cápsula)", g["band"] in ("none", "normal"), g)
             check(f"{t} {sv}: cubo menor (28 px) e logótipo não toca no cubo nem no ☰", 27 <= (g["cubeW"] or 0) <= 29 and g["gapL"] is not None and g["gapL"] >= 8 and g["gapR"] is not None and g["gapR"] >= 8, g)
         go(pg, BASE, "#/servico/netflix", 3000); a0 = pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height")
         pg.evaluate("scrollTo(0, 420)"); pg.wait_for_timeout(700)

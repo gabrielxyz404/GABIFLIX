@@ -153,6 +153,24 @@
         b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
         return b;
     }
+    // "Mais tarde": põe o título na lista (ou tira, se já lá está): o mesmo gesto e os mesmos rótulos da ficha
+    function laterBtn(m, ctx) {
+        var b = el('button', 'fp-hero-btn is-later'); b.type = 'button'; b.setAttribute('data-fp', 'hero-later');
+        var ic = null, tx = el('span', 'fp-hero-btn-t');
+        function paint() {
+            var on = FP.store.inLibrary(m.id);
+            b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var label = on ? 'Na lista' : 'Mais tarde';
+            tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
+            var nic = FP.svg(on ? FP.ICON.check : FP.ICON.plus, 20, false, 2);
+            if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);
+            ic = nic;
+        }
+        b.appendChild(tx); paint();
+        b.addEventListener('click', function () { FP.store.setInLibrary({ id: m.id, type: m.type, name: m.name, poster: m.poster }, !FP.store.inLibrary(m.id)).catch(function () {}); });
+        ctx.cleanups.push(FP.on('library', paint));
+        return b;
+    }
     function fillHero(hero, m, ctx) {
         hero.innerHTML = '';
         if (m) {
@@ -163,15 +181,21 @@
             hero.appendChild(bg);
         }
         var inner = el('div', 'fp-hero-inner');
-        inner.appendChild(el('span', 'fp-hero-tag', 'Em destaque'));
-        inner.appendChild(el('div', 'fp-hero-title', m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
-        if (m && m.releaseInfo) inner.appendChild(el('div', 'fp-hero-text', m.releaseInfo));
+        // sobretítulo em maiúsculas espaçadas (os mesmos rótulos de sempre: «Em destaque» e o ano), título grande em serifa, tipo do título e botões
+        inner.appendChild(el('span', 'fp-hero-tag', 'Em destaque' + (m && m.releaseInfo ? ' · ' + m.releaseInfo : '')));
+        var len = m ? String(m.name || '').length : 0;
+        inner.appendChild(el('div', 'fp-hero-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
+        if (m && (m.type === 'movie' || m.type === 'series')) {
+            var meta = el('div', 'fp-hero-meta'); meta.appendChild(el('span', null, m.type === 'series' ? 'Série' : 'Filme'));
+            inner.appendChild(meta);
+        }
         var actions = el('div', 'fp-hero-actions');
-        var play = el('button', 'fp-hero-btn is-primary', '▶ Ver'), info = el('button', 'fp-hero-btn', 'Mais informações');
-        play.type = info.type = 'button';
-        if (m) { play.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); info.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); }
-        else play.disabled = info.disabled = true;
-        actions.appendChild(play); actions.appendChild(info); inner.appendChild(actions); hero.appendChild(inner);
+        var play = el('button', 'fp-hero-btn is-primary'); play.type = 'button'; play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 16, true)); play.appendChild(el('span', null, 'Ver'));
+        play.setAttribute('data-fp', 'hero-play');
+        if (m) play.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); else play.disabled = true;
+        actions.appendChild(play);
+        if (m) actions.appendChild(laterBtn(m, ctx));
+        inner.appendChild(actions); hero.appendChild(inner);
     }
     function fillGrid(track, list, sec, ctx) {
         var cur = list, shown = 0, sentinel = el('div', 'fp-grid-more'), io = null;
@@ -397,31 +421,17 @@
         var bg = BG[s.id] || ['#000', '#0e0e0e'], grad = GRAD[s.id], tabs = TABS[s.id] || ['Início'];
         var rs = document.documentElement.style;
         rs.setProperty('--svc-bg0', bg[0]); rs.setProperty('--svc-bg1', bg[1]);
-        // telemóvel: a cápsula do topo é de vidro tingido com a cor do serviço, semi-opaca (64 %): o conteúdo que rola por baixo ainda se adivinha e o logótipo lê-se sobre cartazes carregados
-        (function () { var h = String(bg[1]).replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); rs.setProperty('--svc-cap', 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',.64)'); })();
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         var sel = restore && restore.svc === s.id && restore.sel ? restore.sel : {};
         curSel = sel;
         restore = null;
         var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
-        // Mac e telemóvel: o logótipo do serviço (ou o nome, se não houver pasta de logótipos) vai para o topo, ao lado do cubo da app; a seta de voltar sai (Esc, gfBack e o Voltar do sistema continuam; o navegador largo mantém o cabeçalho de sempre)
+        // Mac e telemóvel: o nome do serviço (texto espaçado na cor do serviço; sem logótipo) vai para o topo, ao lado do cubo da app; a seta de voltar sai (Esc, gfBack e o Voltar do sistema continuam; o navegador largo mantém o cabeçalho de sempre)
         if (FP.topSvc) {
-            var tn = el('span', 'fp-svc-top-name', s.name);
-            FP.logos.when(s.id, function (lg) {
-                if (!lg || !alive) return;
-                tn.textContent = ''; tn.classList.add('has-logo');
-                var lgImg = FP.logos.img(lg, function () { tn.textContent = s.name; tn.classList.remove('has-logo'); });
-                // tamanho pelo peso visual, não por uma altura única: os desenhos mais quadrados (Paramount+, HBO, Claro) ganham altura e os mais compridos (Netflix, Prime, Globoplay) largura, até ~45 % da cápsula, sempre dentro da altura da cápsula (sem tocar no cubo nem no ☰)
-                function sizeLg() {
-                    var a = lg.a || 1, mac = w.innerWidth > 700, L = mac ? 44 : 38, hMax = mac ? 52 : 46, capW = w.innerWidth - 25.2;
-                    var h = Math.min(L * Math.sqrt(3.48 / a), hMax, 0.45 * capW / a); h = Math.max(h, 20);
-                    lgImg.style.height = h.toFixed(1) + 'px'; lgImg.style.width = (h * a).toFixed(1) + 'px';
-                }
-                sizeLg(); w.addEventListener('resize', sizeLg); cleanups.push(function () { w.removeEventListener('resize', sizeLg); });
-                tn.appendChild(lgImg);
-                tn.appendChild(el('span', 'fp-lg-sr', s.name));
-            });
+            var tn = el('span', 'fp-svc-top-name' + (grad ? ' fp-grad-text' : ''), s.name);
+            tn.style.color = s.color;
+            if (grad) tn.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + grad.join(', ') + ')');
             FP.topSvc(tn);
         }
 
@@ -447,7 +457,7 @@
             cleanups.splice(0).forEach(function (f) { f(); });
             cleanups.push(vis.stop, function () { if (io) io.disconnect(); waiting.length = 0; });
             page.innerHTML = '';
-            var box = el('div', 'fp-svc' + (tabSwitch ? ' is-tab-switch' : ''));
+            var box = el('div', 'fp-svc' + (tabSwitch ? ' is-tab-switch' : '') + (tab === 'Início' ? ' has-hero' : ''));
             box.style.setProperty('--gf-brand', s.color);
             box.style.setProperty('--gf-on-brand', (s.id === 'appletv' || s.id === 'globoplay' || s.id === 'cinemateca') ? '#000' : '#fff');
             if (grad) box.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + grad.join(', ') + ')');
@@ -455,21 +465,15 @@
             var back = el('button', 'fp-back'); back.type = 'button'; back.setAttribute('aria-label', 'Voltar'); back.appendChild(FP.svg('M15 5l-7 7 7 7', 22, false, 2.4));
             back.addEventListener('click', FP.router.back);
             var nameEl = el('h1', 'fp-svc-name' + (grad ? ' fp-grad-text' : ''), s.name);
-            FP.logos.when(s.id, function (lg) {   // o logótipo do serviço no lugar do nome (sem ele fica o nome)
-                if (!lg) return;
-                nameEl.textContent = ''; nameEl.classList.remove('fp-grad-text'); nameEl.classList.add('has-logo');
-                nameEl.appendChild(FP.logos.img(lg, function () { nameEl.textContent = s.name; nameEl.classList.remove('has-logo'); if (grad) nameEl.classList.add('fp-grad-text'); }));
-                nameEl.appendChild(el('span', 'fp-lg-sr', s.name));
-            });
             head.appendChild(back); head.appendChild(nameEl);
-            box.appendChild(head);
+            var topBox = el('div', 'fp-svc-top'); topBox.appendChild(head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
                 var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
                 b.addEventListener('click', function () { if (t === tab) return; tab = t; pendingY = 0; render(true); });
                 bar.appendChild(b);
             });
-            box.appendChild(bar);
+            topBox.appendChild(bar); box.appendChild(topBox);
             if (tabsScroll) requestAnimationFrame(function () { bar.scrollLeft = tabsScroll; });
             var body = el('div', 'fp-ctab-body'), hero = null;
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); body.appendChild(renderContinue(ctx)); }

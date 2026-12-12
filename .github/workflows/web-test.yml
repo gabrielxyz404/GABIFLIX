@@ -3,7 +3,7 @@ name: Web - provas (sem publicar)
 # Uma só suite para a web (pasta ui/), no lugar das 18 provas soltas que havia (uma por tarefa). NUNCA publica nada (não toca em android.yml, mac.yml nem nas releases).
 # - job "regras": sintaxe do JS da UI, versões do índice em dia e os 4 testes de Node (fontes e 4K real, Continuar a ver, géneros).
 # - job "web" (Chromium e WebKit, telemóvel e Mac, com conta e addons simulados; só dados inventados): ficha do telemóvel e larga, Mac sem barra lateral, janela de fontes, menu, Mais Tarde,
-#   página de Addons, Definições e rotas herdadas, raiz leve, entrada do Teste de legendas e a caça-bugs; mais a fluidez antes (main) x depois no Chromium.
+#   página de Addons, Definições e rotas herdadas, raiz leve, entrada do Teste de legendas, a página de cada serviço (desenho Cinema, com capturas) e a caça-bugs; mais a fluidez antes (main) x depois no Chromium.
 # Dispara ao enviar um branch chamado web-run-<nome>; os resultados vão para web-out-<nome>-<motor>.
 on:
   push:
@@ -82,6 +82,7 @@ jobs:
           prova limpar limpar_stremio.py
           prova raiz raiz_leve.py
           prova subtest subtest_botao.py
+          prova servico-cinema servico_cinema.py   # página de cada serviço (desenho Cinema): provas de aspeto e capturas com as imagens reais
           if [ "$ENGINE" = chromium ]; then
             prova bugs bugs_fluidez.py
             grep -q '^BUG ' /tmp/out/bugs.log && { echo "::error::bugs_fluidez encontrou BUG"; echo bugs-BUG >> /tmp/falhas.txt; }

@@ -73,7 +73,7 @@ def sheet_close_keys(b, prof="phone"):
 def back_restore(b, prof="phone"):
     ctx, st = new_ctx(b, prof); ctx.add_init_script(AUTH); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
     pg.goto(BASE + "/ui/index.html#/servico/netflix"); pg.wait_for_selector(".fp-genres > .fp-row", timeout=15000); pg.wait_for_timeout(1500)
-    pg.evaluate("window.scrollTo(0, 1600)"); pg.wait_for_timeout(800); y0 = pg.evaluate("scrollY")
+    pg.evaluate("window.scrollTo(0, document.querySelector('.fp-genres').getBoundingClientRect().top + scrollY + 150)"); pg.wait_for_timeout(800); y0 = pg.evaluate("scrollY")   # a zona dos géneros (o destaque de ecrã inteiro e as filas mais altas empurram-na: um valor fixo já não a apanha)
     pg.screenshot(path=f"{SHOTS}/voltar-antes-de-sair-{prof}-{os.environ.get('TAG', 'x')}.png")
     pg.evaluate("(function(){var p=[].filter.call(document.querySelectorAll('.fp-genres .fp-poster[data-id]'),function(x){var r=x.getBoundingClientRect();return r.top>100&&r.top<700})[0];p.click()})()")
     pg.wait_for_selector(TITLE); pg.wait_for_timeout(400)
