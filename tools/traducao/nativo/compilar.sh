@@ -30,7 +30,7 @@ if [ "$ALVO" = android-arm64 ]; then
   # Bionic também não tem iconv/nl_langinfo: o pathie só os usa para converter nomes de ficheiro (tudo UTF-8 no Android), por isso trocam-se por stubs
   Q=3rd_party/marian-dev/src/3rd_party/pathie-cpp/src/pathie.cpp
   sed -i -e 's|^#include <iconv.h>|typedef void* iconv_t;\nstatic inline iconv_t iconv_open(const char*, const char*) { return (iconv_t)-1; }\nstatic inline size_t iconv(iconv_t, char**, size_t*, char**, size_t*) { return (size_t)-1; }\nstatic inline int iconv_close(iconv_t) { return 0; }|' \
-         -e 's|^#include <langinfo.h>|#define CODESET 0\nstatic inline const char* nl_langinfo(int) { return "UTF-8"; }|' "$Q"
+         -e 's|^#include <langinfo.h>|#define CODESET 0\nstatic inline char* nl_langinfo(int) { static char u[] = \"UTF-8\"; return u; }|' "$Q"
   grep -n "iconv_open\|nl_langinfo" "$Q" | head -4
 fi
 # a ponte JNI entra como mais um alvo do bergamot (liga tudo estaticamente: uma só .so)

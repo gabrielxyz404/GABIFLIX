@@ -81,6 +81,16 @@ jobs:
           java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | tee out/junit.txt
           cat out/filme.txt
           ls -la out/modelo
+      - name: Diagnóstico do aborto (config sem quiet, sob gdb)
+        if: failure()
+        run: |
+          sudo apt-get install -y -qq gdb >/dev/null
+          sed -i '/^quiet/d' out/modelo/config.yml
+          export GF_BERGAMOT_SO=$PWD/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
+          export GF_FIXTURE=$PWD/tools/legendas-traducao/fixtures/alice-pd.en.srt
+          export GF_MODEL_DIR=$PWD/out/modelo
+          export GF_OUT=$PWD/out/filme.txt
+          gdb -batch -ex "handle SIGSEGV nostop noprint pass" -ex run -ex bt -ex "info threads" --args java -cp "classes:cp/*" org.junit.runner.JUnitCore io.github.gabrielxyz404.gabiflix.TradutorNativoTest 2>&1 | grep -v "^GFTR 00\|New Thread\|Thread .* exited" | tail -80 | tee out/diag.txt || true
       - name: Publicar os resultados (ramo tradutor-aparelho-out-arm-<n>)
         if: always()
         run: |
