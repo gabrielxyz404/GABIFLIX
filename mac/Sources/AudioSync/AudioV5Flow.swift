@@ -85,6 +85,8 @@ enum AudioV5Flow {
         let grab: Grab = { st, ln in
             let tg = nowNs()
             defer { o.grabNs += nowNs() - tg }
+            let w = try grabIn(st, ln)
+            if w != nil || !AB.retryWin { return w }
             return try grabIn(st, ln)
         }
         var tr: [AudioConsensus.Track] = []

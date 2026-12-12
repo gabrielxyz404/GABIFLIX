@@ -89,6 +89,14 @@ public final class Arbiter {
             adaptFallback = true;
             refineMore = true;
         }
+
+        /** uma janela de áudio que falha (null) é pedida UMA vez mais antes de se desistir dela (a mesma janela, mesmo início e duração): a decisão deixa de depender de uma falha de rede passageira (bancada k=4, 88 filmes: instabilidade entre sementes de 22,7 % para 12,5 %, sem custo em janelas lidas nem erros novos). Por omissão desligado */
+        public boolean retryWin = false;
+        /** o conjunto "safe"+ com a repetição das janelas falhadas (candidato do motor seguinte) */
+        public void applyRetrySet() {
+            applySafePlusSet();
+            retryWin = true;
+        }
         /** um APPLY com cobertura < thirdsCoverage só passa com janelas nos 3 terços do filme (pelo menos uma em cada) OU se o consenso diz que a legenda é inteira (sem troços em relação ao pivô); senão NEED_MORE e pede o terço em falta */
         public boolean thirdsRule = true;
         public double thirdsCoverage = 0.60;

@@ -82,7 +82,7 @@ public final class V5Flow {
 
     public static Out run(SubIn[] subs, int act, long durMs, long posMs, long lenMs, Grab grabIn, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
         Out o = new Out();
-        final Grab grab = (st, ln) -> { long tg = System.nanoTime(); try { return grabIn.get(st, ln); } finally { o.grabNs += System.nanoTime() - tg; } };
+        final Grab grab = (st, ln) -> { long tg = System.nanoTime(); try { Window w = grabIn.get(st, ln); return w != null || !AB.retryWin ? w : grabIn.get(st, ln); } finally { o.grabNs += System.nanoTime() - tg; } };
         Consensus.Track[] tr = new Consensus.Track[subs.length];
         for (int i = 0; i < subs.length; i++) tr[i] = Consensus.track(subs[i].id, subs[i].cues);
         long t0 = System.nanoTime();

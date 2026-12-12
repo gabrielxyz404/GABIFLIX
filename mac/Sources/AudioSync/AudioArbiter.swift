@@ -72,6 +72,13 @@ enum AudioArbiter {
             adaptFallback = true
             refineMore = true
         }
+        /** uma janela de áudio que falha (nil) é pedida UMA vez mais antes de se desistir dela; ver Arbiter.Params.retryWin. Por omissão desligado */
+        var retryWin = false
+        /** o conjunto "safe"+ com a repetição das janelas falhadas (Arbiter.Params.applyRetrySet) */
+        mutating func applyRetrySet() {
+            applySafePlusSet()
+            retryWin = true
+        }
         var kFamily = 0.0015, distinctSepMs = 2000.0
         var bgExcl = 50
         var jumpLambda = 4.5

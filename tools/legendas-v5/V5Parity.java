@@ -19,7 +19,8 @@ public class V5Parity {
         return o.toArray(new Cue[0]);
     }
 
-    static Arbiter.Params abParams(boolean safe, boolean plus) { Arbiter.Params p = new Arbiter.Params(); if (plus) p.applySafePlusSet(); else if (safe) p.applySafeSet(); return p; }
+    static boolean retryMode = false;
+    static Arbiter.Params abParams(boolean safe, boolean plus) { Arbiter.Params p = new Arbiter.Params(); if (retryMode) p.applyRetrySet(); else if (plus) p.applySafePlusSet(); else if (safe) p.applySafeSet(); return p; }
 
     /** como String.format, mas com os %f/%+f a arredondar como o printf do C (valor binário EXATO, empate ao par): o Formatter do Java arredonda o texto mais curto do double (0,6735 -> 0,674) e o Swift/C dá 0,673 */
     static String f(String fmt, Object... a) {
@@ -63,7 +64,8 @@ public class V5Parity {
 
     public static void main(String[] a) throws Exception {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 3;
-        final boolean safe = a.length > 1 && (a[1].equals("safe") || a[1].equals("plus")), plus = a.length > 1 && a[1].equals("plus");   // o conjunto safe (Arbiter.Params.applySafeSet): vetores proprios
+        retryMode = a.length > 1 && a[1].equals("retry");
+        final boolean safe = a.length > 1 && (a[1].equals("safe") || a[1].equals("plus") || retryMode), plus = a.length > 1 && (a[1].equals("plus") || retryMode);   // o conjunto safe (Arbiter.Params.applySafeSet): vetores proprios
         LinkedHashMap<String, V3Bench.Scenario> m = new LinkedHashMap<>(V3Parity.scenarios4());
         for (Map.Entry<String, V3Bench.Scenario> e : V3Parity.scenarios().entrySet()) m.putIfAbsent(e.getKey(), e.getValue());
         String[] keys = {"01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"};
@@ -85,7 +87,11 @@ public class V5Parity {
                 ArrayList<Window> heard = new ArrayList<>();
                 StringBuilder plan = new StringBuilder();
                 final V3Bench.Ctx cc = c;
+                final int[] calls = {0};
                 V5Flow.Out o = V5Flow.run(subs.toArray(new V5Flow.SubIn[0]), 0, V3Bench.DUR, c.pos, V3Bench.LEN, (st, ln) -> {
+                    calls[0]++;
+                    // modo retry: falha passageira deterministica (o 2.o pedido de cada 4 falha); sem a repeticao a janela perde-se, com ela o pedido seguinte passa
+                    if (retryMode && calls[0] % 4 == 2) { plan.append(plan.length() == 0 ? "" : ",").append(st).append(':').append(ln).append('!'); return null; }
                     Window w = cc.wf.at(st, ln, heard.size(), wr);
                     if (w != null) heard.add(w);
                     plan.append(plan.length() == 0 ? "" : ",").append(st).append(':').append(ln);

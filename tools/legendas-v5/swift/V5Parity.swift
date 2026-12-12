@@ -27,7 +27,7 @@ private func v5Cand(_ c: AudioArbiter.Cand?) -> String {
 
 private func v5Kind(_ d: AudioDecision) -> String { return d.kind == .fix ? "fix" : d.kind == .ok ? "ok" : "recusa" }
 
-func v5Lines(_ seeds: Int = 3, safe: Bool = false, plus: Bool = false) -> [String] {
+func v5Lines(_ seeds: Int = 3, safe: Bool = false, plus: Bool = false, retry: Bool = false) -> [String] {
     let keys = ["01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"]
     var jobs: [(String, Int)] = []
     for k in keys { for s in 1...seeds { jobs.append((k, s)) } }
@@ -51,12 +51,16 @@ func v5Lines(_ seeds: Int = 3, safe: Bool = false, plus: Bool = false) -> [Strin
         let wf = c.wf!
         var lines: [String] = []
         do {
+            var calls = 0
             let o = try AudioV5Flow.run(subs, 0, v3Dur, c.pos, v3Len, { st, ln in
+                calls += 1
+                // modo retry: falha passageira deterministica (o 2.o pedido de cada 4 falha); ver V5Parity.java
+                if retry && calls % 4 == 2 { plan.append("\(st):\(ln)!"); return nil }
                 let w = wf(st, ln, heard, wr)
                 if w != nil { heard += 1 }
                 plan.append("\(st):\(ln)")
                 return w
-            }, AudioAligner.Params(), { var p = AudioArbiter.Params(); if plus { p.applySafePlusSet() } else if safe { p.applySafeSet() }; return p }(), AudioConsensus.Params(), c.pos)
+            }, AudioAligner.Params(), { var p = AudioArbiter.Params(); if retry { p.applyRetrySet() } else if plus { p.applySafePlusSet() } else if safe { p.applySafeSet() }; return p }(), AudioConsensus.Params(), c.pos)
             let v = o.verdict
             lines.append(v5f("v5 %@ seed=%d nogrupo=%d estado=%@ ch=%d jan=%d reg=%d extra=%d bud=%d tipo=%@ scale=%.6f off=%.0f tgt=%d pcs=%d ngr=%d", key, seed, o.noGroup ? 1 : 0,
                              v == nil ? "-" : AudioArbiter.STATE[v!.state], o.chosen, o.windows, o.regions, o.extraWins, o.budgetStop ? 1 : 0, v5Kind(o.dec), o.dec.scale, o.dec.offsetMs, o.dec.targetDelay,
