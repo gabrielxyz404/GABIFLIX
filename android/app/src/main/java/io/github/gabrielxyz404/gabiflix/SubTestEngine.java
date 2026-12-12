@@ -27,6 +27,11 @@ final class SubTestEngine {
 
     static final int DEFAULT_TITLES = 50;
     static final int[] TITLE_CHOICES = {50, 100, 300};
+    /** modo verdade: poucos títulos (cada um custa 1-2 GB), janelas por título e duração de cada uma (s) */
+    static final int DEFAULT_TRUTH_TITLES = 25;
+    static final int[] TRUTH_TITLE_CHOICES = {10, 25, 50, 100};
+    static final int[] TRUTH_WINS_CHOICES = {24, 30, 35, 40};
+    static final int[] TRUTH_SEC_CHOICES = {20, 25, 30};
 
     static final class Config implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -44,6 +49,10 @@ final class SubTestEngine {
         ArrayList<Title> repeatList;
         String repeatDe = "";
         long repeatSeed;
+        /** MODO VERDADE (campos novos: estados guardados antes ficam a false/0): além do teste normal, por título com legenda PT e fonte lê truthWins janelas de truthWinSec segundos
+         *  espalhadas pelo filme e calcula, para cada legenda (PT e referências), a verdade (SubTestTruth). Implica o modo Completo. */
+        boolean truth;
+        int truthWins = 35, truthWinSec = 25;
     }
 
     static long newSeed() { return new java.security.SecureRandom().nextLong(); }
@@ -101,8 +110,16 @@ final class SubTestEngine {
         int subTried, subTriedOf, subKept, confirmWins, cutRounds, tailWins, capParts;
         String subVariant = "", flowNote = "";
         boolean suspect, demoted;
-        /** v4/M2: os dados para repetir a análise de áudio offline (SubTestReplay: janelas de fala quantizadas + falas das legendas, sem endereços); "" = não gravado */
+        /** v4/M2: os dados para repetir a análise de áudio offline (SubTestReplay: janelas de fala quantizadas + falas das legendas, sem endereços); "" = não gravado.
+         *  No modo verdade é o replay v3 com TODAS as janelas (as do produto e as da verdade) e as referências */
         String replay = "";
+        /** modo verdade (campos novos: linhas antigas ficam vazias/zero): o objeto JSON "verdade" (SubTestTruth.json), a classe do título, janelas lidas e com fala, tempo e dados da leitura, e se parou antes de ler todas */
+        String truth = "", truthClass = "", truthClassP0 = "", truthNote = "";
+        int truthWinsRead, truthWinsInfo;
+        long truthMs, truthBytes;
+        boolean truthPartial;
+        /** modo verdade: o resultado do oráculo para a legenda ativa (p0), em estruturas leves, para o resumo comparar com o que o produto fez (null = sem verdade) */
+        Boolean productRight;
         /** v4/B2: fontes que eram um vídeo de aviso (muito mais curto do que o título; poucas centenas de KB) e foram saltadas, na fase leve (pelo tamanho) e na de áudio (pela captura); campo novo: linhas antigas ficam a zero */
         int noticeSkips;
         /** v4/M1: o caminho do player na escolha da legenda (campos novos: linhas antigas ficam vazias/zero). embPt: 0 = não vi, 1 = o ficheiro não tem PT embutida, 2 = só forçada,
@@ -181,6 +198,8 @@ final class SubTestEngine {
         List<Title> pick(Config c) throws Exception;
         /** bytes de rede gastos na última escolha de títulos (catálogos e fichas): contam nos dados do teste */
         default long takePickBytes() { return 0; }
+        /** modo verdade: depois do áudio do produto, lê as janelas da verdade e preenche r.truth e r.replay (v3); os bytes vão para ctl.audio. Por omissão não faz nada */
+        default void truth(Row r, Title t, Ctl ctl) throws Exception {}
     }
 
     interface Env {
@@ -202,7 +221,11 @@ final class SubTestEngine {
         final AtomicLong light = new AtomicLong(), audio = new AtomicLong();
         /** o que está a ser medido (a medição escreve; o motor copia para o State a cada segundo) */
         volatile String title = "", step = "";
+        /** modo verdade: chamado pela medição ENTRE janelas; espera enquanto o teste está em pausa e devolve false se foi cancelado ou chegou ao limite de dados */
+        volatile Gate gate;
     }
+
+    interface Gate { boolean pass() throws InterruptedException; }
 
     private final Config cfg;
     final State st;
@@ -304,6 +327,12 @@ final class SubTestEngine {
     void run() {
         long t0 = env.now();
         runT0 = t0;
+        ctl.gate = () -> {
+            if (!waitIfPaused()) return false;
+            syncBytes();
+            if (overLimit()) { st.limitHit = true; return false; }
+            return true;
+        };
         startTicker();
         try {
             if (st.titles.isEmpty()) {
@@ -382,6 +411,16 @@ final class SubTestEngine {
                 r.audio = "ERROR"; r.audioDone = true; r.note = SubTestReport.clean("audio: " + e.getClass().getSimpleName() + " " + e.getMessage());
             }
             syncBytes();
+            if (cfg.truth && !ctl.cancel && !"sem_fonte".equals(r.audio)) {
+                // modo verdade: muito mais áudio do que o produto lê, para saber se a legenda ficou certa; a pausa e o limite de dados valem também dentro do título
+                try {
+                    m.truth(r, t, ctl);
+                } catch (Exception e) {
+                    if (!(e instanceof InterruptedException)) r.truthNote = SubTestReport.clean("verdade: " + e.getClass().getSimpleName() + " " + e.getMessage());
+                    else throw e;
+                }
+                syncBytes();
+            }
             if (ctl.cancel) { st.next = idx; st.rows.remove(st.rows.size() - 1); return false; }   // título interrompido: volta a fazê-lo ao retomar
             st.bytesOld += r.oldBytes;
         }

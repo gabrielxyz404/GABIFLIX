@@ -56,6 +56,9 @@ public class SubTestActivity extends Activity {
     // escolhas do ecrã inicial
     private int mode = SubTestEngine.MODE_COMPLETE, net = SubTestEngine.NET_WIFI, limitIdx = 5, sampleIdx = 1;
     private boolean limitTouched;
+    /** MODO VERDADE: lê muito mais áudio por título (janelas espalhadas pelo filme) e calcula se a legenda ficou certa; escolhas: janelas por título e duração de cada uma */
+    private boolean truth;
+    private int tWinsIdx = 2, tSecIdx = 1;
     private String mockBase, mockSubBases;
     /** quantos títulos medir (50, 100 ou 300; por omissão 50): a amostra sai dos 300 do catálogo */
     private int titles = SubTestEngine.DEFAULT_TITLES;
@@ -84,6 +87,9 @@ public class SubTestActivity extends Activity {
         if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
         if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
         if (hooks && "1".equals(getIntent().getStringExtra("gfMotorAntigo"))) runOld = true;
+        if (hooks && "1".equals(getIntent().getStringExtra("gfVerdade"))) { truth = true; mode = SubTestEngine.MODE_COMPLETE; if (getIntent().getStringExtra("gfTitles") == null) titles = SubTestEngine.DEFAULT_TRUTH_TITLES; }
+        if (hooks && (v = getIntent().getStringExtra("gfVerdadeJanelas")) != null) { try { int n = Integer.parseInt(v); for (int i = 0; i < SubTestEngine.TRUTH_WINS_CHOICES.length; i++) if (SubTestEngine.TRUTH_WINS_CHOICES[i] == n) tWinsIdx = i; } catch (Exception ignored) {} }
+        if (hooks && (v = getIntent().getStringExtra("gfVerdadeSeg")) != null) { try { int n = Integer.parseInt(v); for (int i = 0; i < SubTestEngine.TRUTH_SEC_CHOICES.length; i++) if (SubTestEngine.TRUTH_SEC_CHOICES[i] == n) tSecIdx = i; } catch (Exception ignored) {} }
         if (hooks && mockBase != null) mockSubBases = getIntent().getStringExtra("gfSubBases");   // só com o servidor falso: addons de legendas da conta falsos "nome=endereço,..."; na conta a sério vêm do addonCollectionGet
         if (hooks && (v = getIntent().getStringExtra("gfSample")) != null) { try { customSample = Integer.parseInt(v); } catch (Exception ignored) {} }
         scroll = new ScrollView(this);
@@ -188,6 +194,10 @@ public class SubTestActivity extends Activity {
         b.append("\nModo: ").append(SubTestReport.modeName(s.cfg)).append(" · limite: ").append(SubTestReport.limitName(s.cfg.limitBytes))
                 .append(" · ").append(s.cfg.titles).append(" títulos").append(s.cfg.net == SubTestEngine.NET_MOBILE ? " · Wi-Fi ou dados móveis" : " · só Wi-Fi");
         b.append("\nFase leve: ").append(SubTestReport.bytes(s.bytesLight)).append(" · áudio: ").append(SubTestReport.bytes(s.bytesAudio));
+        if (s.cfg.truth && !s.rows.isEmpty()) {
+            long all = s.bytesLight + s.bytesAudio, per = all / s.rows.size();
+            b.append("\nModo verdade: média de ").append(SubTestReport.bytes(per)).append(" por título; ao ritmo atual, cerca de ").append(SubTestReport.bytes(per * s.cfg.titles)).append(" no total. Use Wi-Fi.");
+        }
         if (!s.pausedReason.isEmpty()) b.append("\nEm pausa: ").append(s.pausedReason).append(" (retoma sozinho)");
         b.append("\n\nPode bloquear o ecrã ou sair da app: o teste continua em segundo plano.");
         return b.toString();
@@ -208,12 +218,23 @@ public class SubTestActivity extends Activity {
         c.sampleN = customSample > 0 ? customSample : SAMPLES[sampleIdx];
         c.mockBase = mockBase;
         c.mockSubBases = mockSubBases;
-        c.compareOld = mode == SubTestEngine.MODE_COMPLETE && runOld;
+        c.compareOld = mode == SubTestEngine.MODE_COMPLETE && runOld && !truth;
+        if (truth) {
+            c.truth = true; c.mode = SubTestEngine.MODE_COMPLETE; c.compareOld = false;
+            c.truthWins = SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx]; c.truthWinSec = SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx];
+        }
         return c;
     }
 
     /** o passo "motor antigo" só corre se RUN_OLD_ENGINE ou o extra de teste gfMotorAntigo=1; a estimativa e o texto do ecrã seguem o mesmo valor */
     private boolean runOld = SubTestEngine.RUN_OLD_ENGINE;
+
+    private int[] titleChoices() { return truth ? SubTestEngine.TRUTH_TITLE_CHOICES : SubTestEngine.TITLE_CHOICES; }
+
+    private SubTestEstimate.Cost costOf(int n) {
+        return truth ? SubTestEstimate.ofTruth(n, SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx], SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx], net, LIMITS[limitIdx])
+                : SubTestEstimate.of(mode, n, sampleN(), net, LIMITS[limitIdx], runOld);
+    }
 
     private int sampleN() { return customSample > 0 ? customSample : SAMPLES[sampleIdx]; }
 
@@ -256,17 +277,18 @@ public class SubTestActivity extends Activity {
         addPrevious();
         clampSample();
         final Button bm = button("", null), bn = button("", null), bl = button("", null), bs = button("", null);
+        final Button bv = button("", null), bw = button("", null), bq = button("", null);
         final TextView est = text("", 14, false), warn = text("", 14, false), saver = text("", 14, false);
         warn.setTextColor(ORANGE); saver.setTextColor(ORANGE);
         // o seletor 50 / 100 / 300: três botões lado a lado (toque, ou esquerda/direita + OK no comando da TV), ao lado do modo e da rede
         final TextView segLabel = text("Títulos a medir", 15, true);
         final LinearLayout segRow = new LinearLayout(this);
         segRow.setOrientation(LinearLayout.HORIZONTAL);
-        final Seg[] segs = new Seg[SubTestEngine.TITLE_CHOICES.length];
+        final Seg[] segs = new Seg[Math.max(SubTestEngine.TITLE_CHOICES.length, SubTestEngine.TRUTH_TITLE_CHOICES.length)];
         final Runnable[] updRef = new Runnable[1];
         for (int i = 0; i < segs.length; i++) {
             final Seg sg = new Seg();
-            sg.n = SubTestEngine.TITLE_CHOICES[i];
+            sg.n = SubTestEngine.TITLE_CHOICES[Math.min(i, SubTestEngine.TITLE_CHOICES.length - 1)];
             sg.b = new Button(this);
             sg.b.setAllCaps(false); sg.b.setTextColor(Color.WHITE); sg.b.setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 20 : 15);
             sg.b.setFocusable(true); sg.b.setMinHeight(dp(tv ? 84 : 72)); sg.b.setPadding(dp(4), dp(6), dp(4), dp(6));
@@ -287,27 +309,42 @@ public class SubTestActivity extends Activity {
         final Runnable upd = () -> {
             SubTestEngine.Config cc = config();
             cc.sampleN = Math.min(sampleN(), titles);
-            intro.setText("Mede, sem ver vídeo, quão bem as legendas são acertadas pelo áudio em " + titles + " títulos sorteados de todo o catálogo (filmes e séries de vários serviços, anos e géneros; cada teste novo sorteia outros). Corre em segundo plano.");
+            intro.setText(truth
+                    ? "MODO VERDADE: além do teste normal, lê MUITO mais áudio de cada filme (janelas espalhadas do princípio ao fim) para saber se a legenda ficou mesmo certa, sem ver vídeo. Serve para medir o motor com verdade. Gasta muitos dados e demora: use Wi-Fi. Corre em segundo plano."
+                    : "Mede, sem ver vídeo, quão bem as legendas são acertadas pelo áudio em " + titles + " títulos sorteados de todo o catálogo (filmes e séries de vários serviços, anos e géneros; cada teste novo sorteia outros). Corre em segundo plano.");
+            bv.setText(truth ? "Modo verdade: LIGADO (toque para desligar)" : "Modo verdade: desligado (toque para ligar)");
+            bw.setText("Janelas por título: " + SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx]);
+            bq.setText("Duração de cada janela: " + SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx] + " s");
+            bw.setVisibility(truth ? View.VISIBLE : View.GONE);
+            bq.setVisibility(truth ? View.VISIBLE : View.GONE);
+            bm.setVisibility(truth ? View.GONE : View.VISIBLE);
             bm.setText(mode == SubTestEngine.MODE_COMPLETE ? "Modo: Completo (áudio em todos os títulos)" : "Modo: Poupança (áudio só numa amostra)");
             bn.setText(net == SubTestEngine.NET_WIFI ? "Rede: só Wi-Fi" : "Rede: Wi-Fi ou dados móveis (5G)");
             bl.setText("Limite de dados: " + SubTestReport.limitName(LIMITS[limitIdx]).replace("sem limite", "Sem limite"));
             bs.setText("Amostra de áudio: " + cc.sampleN + " títulos");
-            bs.setVisibility(mode == SubTestEngine.MODE_SAVER ? View.VISIBLE : View.GONE);
-            for (Seg sg : segs) {
+            bs.setVisibility(!truth && mode == SubTestEngine.MODE_SAVER ? View.VISIBLE : View.GONE);
+            segLabel.setText(truth ? "Títulos a medir (cada um gasta cerca de " + SubTestEstimate.gbText(SubTestEstimate.ofTruth(1, SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx], SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx], net, -1).gb) + ")" : "Títulos a medir");
+            int[] ch = titleChoices();
+            for (int i = 0; i < segs.length; i++) {
+                Seg sg = segs[i];
+                if (i >= ch.length) { sg.b.setVisibility(View.GONE); continue; }
+                sg.b.setVisibility(View.VISIBLE);
+                sg.n = ch[i];
                 boolean on = sg.n == titles;
-                SubTestEstimate.Cost c = SubTestEstimate.of(mode, sg.n, sampleN(), net, LIMITS[limitIdx], runOld);
+                SubTestEstimate.Cost c = costOf(sg.n);
                 sg.b.setText((on ? "✓ " : "") + sg.n + " títulos\n≈ " + SubTestEstimate.gbText(c.gb));
                 sg.b.setBackground(segBg(on));
                 sg.b.setSelected(on);
                 sg.b.setContentDescription(sg.n + " títulos, cerca de " + SubTestEstimate.gbText(c.gb) + (on ? ", escolhido" : ""));
             }
-            SubTestEstimate.Cost cost = SubTestEstimate.of(mode, titles, sampleN(), net, LIMITS[limitIdx], runOld);
-            est.setText(SubTestEstimate.line(cost, net, LIMITS[limitIdx]));
+            SubTestEstimate.Cost cost = costOf(titles);
+            est.setText(truth ? SubTestEstimate.truthLine(titles, SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx], SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx], net, LIMITS[limitIdx]) : SubTestEstimate.line(cost, net, LIMITS[limitIdx]));
             if (last != null) {
-                SubTestEstimate.Cost rc = SubTestEstimate.of(mode, last.titles.size(), Math.min(sampleN(), last.titles.size()), net, LIMITS[limitIdx], runOld);
-                rep.setText("Repetir o último teste (mesmos títulos)\n" + last.titles.size() + " títulos de " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", new java.util.Locale("pt", "PT")).format(new java.util.Date(last.when)) + " · ≈ " + SubTestEstimate.gbText(rc.gb));
+                int ln = truth ? Math.min(last.titles.size(), titles) : last.titles.size();
+                SubTestEstimate.Cost rc = truth ? costOf(ln) : SubTestEstimate.of(mode, ln, Math.min(sampleN(), ln), net, LIMITS[limitIdx], runOld);
+                rep.setText("Repetir o último teste (mesmos títulos" + (truth && ln < last.titles.size() ? ", só os primeiros " + ln : "") + ")\n" + ln + " títulos de " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", new java.util.Locale("pt", "PT")).format(new java.util.Date(last.when)) + " · ≈ " + SubTestEstimate.gbText(rc.gb));
             }
-            String w = SubTestEstimate.mobileWarning(cost, net);
+            String w = truth ? SubTestEstimate.truthWarning(titles, SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx], SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx], net) : SubTestEstimate.mobileWarning(cost, net);
             warn.setVisibility(w == null ? View.GONE : View.VISIBLE);
             if (w != null) warn.setText(w);
             boolean dataSaver = net == SubTestEngine.NET_MOBILE && dataSaverOn();
@@ -321,6 +358,14 @@ public class SubTestActivity extends Activity {
             upd.run();
         });
         bn.setOnClickListener(v -> { net = net == SubTestEngine.NET_WIFI ? SubTestEngine.NET_MOBILE : SubTestEngine.NET_WIFI; upd.run(); });
+        bv.setOnClickListener(v -> {
+            truth = !truth;
+            if (truth) { mode = SubTestEngine.MODE_COMPLETE; titles = SubTestEngine.DEFAULT_TRUTH_TITLES; net = SubTestEngine.NET_WIFI; if (!limitTouched) limitIdx = LIMITS.length - 1; }
+            else titles = SubTestEngine.DEFAULT_TITLES;
+            upd.run();
+        });
+        bw.setOnClickListener(v -> { tWinsIdx = (tWinsIdx + 1) % SubTestEngine.TRUTH_WINS_CHOICES.length; upd.run(); });
+        bq.setOnClickListener(v -> { tSecIdx = (tSecIdx + 1) % SubTestEngine.TRUTH_SEC_CHOICES.length; upd.run(); });
         bl.setOnClickListener(v -> { limitIdx = (limitIdx + 1) % LIMITS.length; limitTouched = true; upd.run(); });
         bs.setOnClickListener(v -> {
             customSample = -1;
@@ -328,6 +373,7 @@ public class SubTestActivity extends Activity {
             do { k = (k + 1) % SAMPLES.length; } while (SAMPLES[k] > titles && k != 0);   // só amostras que cabem nos títulos escolhidos
             sampleIdx = k; upd.run();
         });
+        root.addView(bv); root.addView(bw); root.addView(bq);
         root.addView(bm); root.addView(bn);
         root.addView(segLabel); root.addView(segRow);
         root.addView(bl); root.addView(bs); root.addView(est); root.addView(warn); root.addView(saver);
@@ -339,7 +385,7 @@ public class SubTestActivity extends Activity {
         if (!tv) root.addView(repFile);   // o seletor de ficheiros do sistema não é fiável com o comando da TV: lá basta repetir o último
         root.addView(repMsg);
         root.addView(button("Fechar", v -> finish()));
-        bm.requestFocus();
+        bv.requestFocus();
     }
 
     /** a Poupança de dados do sistema está ligada para esta app (pode travar a rede em segundo plano) */
@@ -359,6 +405,7 @@ public class SubTestActivity extends Activity {
         if (src == null || src.titles.isEmpty()) return;
         SubTestEngine.Config c = config();
         SubTestRepeat.apply(c, src);
+        if (truth) c.titles = Math.max(1, Math.min(src.titles.size(), titles));   // modo verdade: a escolha de títulos limita a repetição (os primeiros N da lista)
         SubTestService.start(this, c, authKey);
         delayRefresh();
     }

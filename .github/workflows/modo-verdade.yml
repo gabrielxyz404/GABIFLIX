@@ -1,0 +1,43 @@
+name: Modo verdade, ferramenta offline (prova com dados sintéticos)
+
+# Compila o motor de produção (audiosync/*.java) com o replay v3 e o oráculo, gera um JSON SINTÉTICO do modo verdade e corre a ferramenta offline sobre ele.
+# Nunca recebe JSON de utilizadores: o do utilizador é privado e fica só no disco dele.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['modo-verdade-run-*']
+
+permissions:
+  contents: read
+
+jobs:
+  ferramenta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compilar
+        run: tools/modo-verdade/run.sh build
+      - name: Gerar o JSON sintético
+        run: tools/modo-verdade/run.sh synth "$RUNNER_TEMP/verdade-sintetico.json" 12
+      - name: O JSON não leva endereços nem chaves
+        run: |
+          if grep -Eq 'https?:|[A-Za-z0-9]{24,}' "$RUNNER_TEMP/verdade-sintetico.json"; then echo "o JSON sintético tem algo que parece endereço ou chave"; exit 1; fi
+      - name: Motor de produção sobre as janelas gravadas (políticas de janelas)
+        run: |
+          tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool produto --pool extra:8 --pool so:35 --detalhe "$RUNNER_TEMP/detalhe.tsv" | tee "$RUNNER_TEMP/saida.txt"
+          test "$(wc -l < "$RUNNER_TEMP/detalhe.tsv")" -eq 37   # cabeçalho + 12 títulos x 3 políticas
+          grep -q "com_verdade=12" "$RUNNER_TEMP/saida.txt"
+      - name: Com as janelas da verdade o motor tem de acertar em pelo menos 7 de 12 e errar no máximo 2
+        run: |
+          tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool so:35 --exigir 7 | tee "$RUNNER_TEMP/so35.txt"
+          n=$(sed -n 's/.*ERRADOS=\([0-9]*\).*/\1/p' "$RUNNER_TEMP/so35.txt"); test "$n" -le 2
+      - name: Ler mais janelas nunca piora (extra:8 >= produto)
+        run: |
+          a=$(tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool produto | sed -n 's/.*SD certos=\([0-9]*\).*/\1/p')
+          b=$(tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool extra:8 | sed -n 's/.*SD certos=\([0-9]*\).*/\1/p')
+          echo "produto=$a extra:8=$b"; test "$b" -ge "$a"

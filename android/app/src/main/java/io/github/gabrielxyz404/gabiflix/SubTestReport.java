@@ -72,7 +72,10 @@ final class SubTestReport {
 
     static String secs(double ms) { return Double.isNaN(ms) ? "–" : String.format(Locale.ROOT, "%.1f s", ms / 1000).replace('.', ','); }
 
-    static String modeName(SubTestEngine.Config c) { return c.mode == SubTestEngine.MODE_COMPLETE ? "Completo" : "Poupança (amostra de " + c.sampleN + ")"; }
+    static String modeName(SubTestEngine.Config c) {
+        if (c.truth) return "Verdade (" + c.truthWins + " janelas de " + c.truthWinSec + " s por título)";
+        return c.mode == SubTestEngine.MODE_COMPLETE ? "Completo" : "Poupança (amostra de " + c.sampleN + ")";
+    }
 
     static String limitName(long l) { return l < 0 ? "sem limite" : (l >= SubTestEngine.GB ? (l / SubTestEngine.GB) + " GB" : (l >> 20) + " MB"); }
 
@@ -120,6 +123,7 @@ final class SubTestReport {
     /** "áudio janela 2/3" -> "áudio (janela 2/3)"; os outros passos ficam como estão */
     static String stepText(String step) {
         if (step != null && step.startsWith("áudio janela ")) return "áudio (" + step.substring("áudio ".length()) + ")";
+        if (step != null && step.startsWith("verdade: janela ")) return "verdade (" + step.substring("verdade: ".length()) + ")";
         return step == null ? "" : step;
     }
 
@@ -270,6 +274,7 @@ final class SubTestReport {
                 .append(" (rebaixadas a recusa: ").append(demAny).append(") · capturas continuadas: ").append(contAny).append('\n');
         if (oldN > 0) b.append("  motor antigo: concorda com o novo em ").append(oldAgree).append("/").append(oldN).append(" (divergência mediana ")
                 .append(Double.isNaN(median(div)) ? "–" : String.format(Locale.ROOT, "%.0f ms", median(div))).append(")\n");
+        if (s.cfg.truth) b.append(truthSummary(s));
         b.append('\n');
         for (int pass = 0; pass < 2; pass++) {
             b.append(pass == 0 ? "POR CATÁLOGO\n" : "POR TIPO\n");
@@ -294,6 +299,41 @@ final class SubTestReport {
             for (Map.Entry<String, Integer> e : why.entrySet()) { if (n++ >= 8) break; b.append("  ").append(e.getValue()).append("x ").append(e.getKey()).append('\n'); }
         }
         return clean0(b.toString());
+    }
+
+    /** o bloco do modo verdade do resumo: classes (por título e pela legenda usada), o produto contra a verdade, dados e tempo da leitura */
+    static String truthSummary(SubTestEngine.State s) {
+        StringBuilder b = new StringBuilder("\nMODO VERDADE (").append(s.cfg.truthWins).append(" janelas de ").append(s.cfg.truthWinSec).append(" s por título, espalhadas pelo filme; oráculo independente do motor)\n");
+        LinkedHashMap<String, Integer> byTitle = new LinkedHashMap<>(), byActive = new LinkedHashMap<>();
+        int withTruth = 0, right = 0, wrong = 0, noTruth = 0, partial = 0, read = 0;
+        long bytes = 0, ms = 0;
+        ArrayList<Double> winsInfo = new ArrayList<>();
+        for (SubTestEngine.Row r : s.rows) {
+            if (!"ok".equals(r.light) || !r.audioDone) continue;
+            bytes += r.truthBytes; ms += r.truthMs;
+            if (r.truth.isEmpty()) { noTruth++; continue; }
+            read++;
+            if (r.truthPartial) partial++;
+            byTitle.merge(r.truthClass, 1, Integer::sum);
+            byActive.merge(r.truthClassP0, 1, Integer::sum);
+            winsInfo.add((double) r.truthWinsInfo);
+            if (r.productRight != null) { withTruth++; if (r.productRight) right++; else wrong++; }
+        }
+        b.append("  títulos com verdade medida: ").append(read).append(" · sem verdade (sem fonte, poucas janelas ou erro): ").append(noTruth).append(partial > 0 ? " · parou antes de ler todas as janelas: " + partial : "").append('\n');
+        b.append("  melhor legenda do título: ").append(classes(byTitle)).append('\n');
+        b.append("  legenda ativa (a que o produto escolheu): ").append(classes(byActive)).append('\n');
+        if (!winsInfo.isEmpty()) b.append("  janelas com fala por título: mediana ").append(String.format(Locale.ROOT, "%.0f", median(winsInfo))).append('\n');
+        b.append("  o produto contra a verdade (só títulos em que a legenda ativa bate ou bate com troços): acertou ").append(right).append("/").append(withTruth).append(pc(right, withTruth))
+                .append(" · errou ").append(wrong).append('\n');
+        b.append("  leitura do modo verdade: ").append(bytes(bytes)).append(" · tempo ").append(dur(ms)).append(read > 0 ? " · por título " + bytes(bytes / Math.max(1, read)) + " e " + dur(ms / Math.max(1, read)) : "").append('\n');
+        return b.toString();
+    }
+
+    private static String classes(Map<String, Integer> m) {
+        if (m.isEmpty()) return "–";
+        StringBuilder b = new StringBuilder();
+        for (String k : new String[]{"bate", "bate_trocos", "parcial", "outra_versao", "inconclusivo"}) if (m.containsKey(k)) b.append(b.length() > 0 ? " · " : "").append(k).append(' ').append(m.get(k));
+        return b.length() == 0 ? "–" : b.toString();
     }
 
     /** o áudio acertou? certa, corrigida ou legenda trocada por outra que o áudio confirmou (v4 passo 3 / M5: a troca é um acerto do produto) */
@@ -368,7 +408,8 @@ final class SubTestReport {
     /** JSON completo (uma linha por título); títulos = código IMDb + nome */
     static String json(SubTestEngine.State s) {
         StringBuilder b = new StringBuilder();
-        b.append("{\"versao\":1,\"semente\":").append(s.cfg.seed).append(",\"titulos_pedidos\":").append(s.cfg.titles).append(repeatJson(s.cfg)).append(",\"rede_usada\":\"").append(s.sawWifi && s.sawMobile ? "wifi+movel" : s.sawMobile ? "movel" : s.sawWifi ? "wifi" : "").append("\",\"modo\":\"").append(s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
+        b.append("{\"versao\":1,\"semente\":").append(s.cfg.seed).append(",\"titulos_pedidos\":").append(s.cfg.titles).append(repeatJson(s.cfg)).append(",\"rede_usada\":\"").append(s.sawWifi && s.sawMobile ? "wifi+movel" : s.sawMobile ? "movel" : s.sawWifi ? "wifi" : "").append("\",\"modo\":\"").append(s.cfg.truth ? "verdade" : s.cfg.mode == SubTestEngine.MODE_COMPLETE ? "completo" : "poupanca").append("\",");
+        if (s.cfg.truth) b.append("\"verdade_janelas\":").append(s.cfg.truthWins).append(",\"verdade_janela_s\":").append(s.cfg.truthWinSec).append(',');
         b.append("\"rede\":\"").append(s.cfg.net == SubTestEngine.NET_WIFI ? "wifi" : "movel").append("\",\"limite_bytes\":").append(s.cfg.limitBytes).append(',');
         b.append("\"parou_no_limite\":").append(s.limitHit).append(",\"cancelado\":").append(s.cancelled).append(",\"concluido\":").append(s.finished).append(',');
         b.append("\"bytes_fase_leve\":").append(s.bytesLight).append(",\"bytes_fase_audio\":").append(s.bytesAudio).append(s.bytesOld > 0 ? ",\"bytes_motor_antigo\":" + s.bytesOld : "").append(",\"tempo_ativo_ms\":").append(s.activeMs)
@@ -422,6 +463,9 @@ final class SubTestReport {
                         .append("\",\"margem\":").append(String.format(Locale.ROOT, "%.1f", r.v5Margem)).append(",\"regioes\":").append(r.v5Regioes).append(",\"grupos\":").append(r.v5Grupos)
                         .append(",\"janelas_curtas_extra\":").append(r.v5Extra).append(",\"leitura_mb\":").append(r.v5Mb).append(",\"v4_contou\":").append(r.v5V4).append("}");
                 if (!r.replay.isEmpty()) b.append(",\"replay\":").append(r.replay);
+                if (!r.truth.isEmpty()) b.append(",\"verdade\":").append(r.truth);
+                if (s.cfg.truth) b.append(",\"verdade_ms\":").append(r.truthMs).append(",\"verdade_bytes\":").append(r.truthBytes).append(",\"verdade_janelas_lidas\":").append(r.truthWinsRead)
+                        .append(",\"verdade_janelas_com_fala\":").append(r.truthWinsInfo).append(r.productRight == null ? "" : ",\"produto_certo\":" + r.productRight).append(r.truthNote.isEmpty() ? "" : ",\"verdade_nota\":\"" + esc(r.truthNote) + "\"");
                 if (r.oldDone) b.append(",\"antigo\":\"").append(esc(r.oldAudio)).append("\",\"antigo_deslocamento_ms\":").append(Math.round(r.oldOffsetMs)).append(",\"antigo_ms\":").append(r.oldMs).append(",\"antigo_bytes\":").append(r.oldBytes);
             }
             if (!r.fail.isEmpty()) b.append(",\"falha\":\"").append(esc(r.fail)).append("\"");

@@ -1120,6 +1120,60 @@ final class AudioSyncCore {
         }
     }
 
+    // ---- modo verdade do teste de legendas (SubTestMeasure.truth): só LÊ janelas, com a mesma captura e o mesmo VAD do produto (NearPipe). Não decide nada nem toca no resto do motor.
+    interface TruthSink {
+        /** antes de ler a janela i de n: false = parar (cancelado ou limite de dados); pode esperar (pausa) */
+        boolean before(int i, int n) throws InterruptedException;
+        /** depois de ler: w = a janela (null = a captura falhou) */
+        void after(int i, int n, Window w);
+    }
+
+    /** lê as janelas do plano ({início, duração} em ms) uma a uma, a seguinte já em captura enquanto a atual acaba; o.kind = OK se correu até ao fim ou ao pedido de parar */
+    Outcome truthWindows(int tok, String url, long durMs, long[][] plan, TruthSink sink) {
+        synchronized (lock) {
+            busy = true;
+            Outcome o = new Outcome();
+            long cpu0 = Debug.threadCpuTimeNanos(), wall0 = System.nanoTime();
+            final long dl = SystemClock.uptimeMillis() + 6L * 3600_000L;   // o prazo de cada captura é o do AudioCap (420 s); as pausas do teste não contam
+            NearPipe pipe = null;
+            int myTid = Process.myTid();
+            try {
+                runTok = tok;
+                if (hardCancelled()) return cancelledOut(o);
+                tids.add(myTid);
+                begin(o);
+                Process.setThreadPriority(prio);
+                cacheKey(url, audioTrackId, durMs);
+                pipe = new NearPipe(url, o, dl);
+                for (int i = 0; i < plan.length; i++) {
+                    if (hardCancelled()) { o.kind = Outcome.CANCELLED; o.note = "cancelado"; return o; }
+                    if (!sink.before(i, plan.length)) break;
+                    pipe.job(plan[i][0], plan[i][1]);
+                    if (i + 1 < plan.length) pipe.job(plan[i + 1][0], plan[i + 1][1]);
+                    Window w = pipe.get(plan[i][0], plan[i][1]);
+                    if (w != null) o.st.windows++;
+                    sink.after(i, plan.length, w);
+                }
+                o.kind = Outcome.OK;
+                return o;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                o.kind = Outcome.CANCELLED; o.note = "interrompido";
+                return o;
+            } catch (Throwable t) {
+                o.kind = Outcome.ERROR; o.note = "erro: " + t;
+                return o;
+            } finally {
+                if (pipe != null) pipe.close();
+                tids.remove(myTid);
+                end(o, cpu0, wall0);
+                busy = false;
+                gateClosed = false;
+                closeCap();
+            }
+        }
+    }
+
     /**
      * O caminho completo do produto: v5; sem grupo, o v4 como até aqui; v5 em NEED_MORE (nunca REJECT/SEGMENT_MISMATCH/APPLY) e o v4 propõe uma correção global que é a melhor ou a
      * segunda hipótese do árbitro: vale a do v4 (as janelas já ouvidas vêm da cache). Em qualquer outro caso o v5 decide sozinho.

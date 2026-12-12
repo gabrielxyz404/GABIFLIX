@@ -133,6 +133,53 @@ final class SubTestReplay {
         return b.append("]}").toString();
     }
 
+    // ------------------------------------------------------------------------------------------------------------------ v3: o modo verdade
+    /** v3 (modo verdade): TODAS as janelas lidas (as do produto, marca "p", e as do modo verdade, marca "v"), a legenda usada, as outras PT e as referências de outro idioma */
+    static final int VERSION_FULL = 3;
+    static final int MAX_CHARS_FULL = 2_500_000;
+
+    static String buildFull(long durMs, long posMs, Window[] productWs, Window[] truthWs, Cue[] chosen, List<CandidateScan.Cand> others, List<Cue[]> refs, long textOffMs, double textScale, boolean textPieced) {
+        ArrayList<Window> ws = new ArrayList<>();
+        ArrayList<Character> src = new ArrayList<>();
+        if (productWs != null) for (Window w : productWs) if (w != null && w.p != null && w.p.length > 0) { ws.add(w); src.add('p'); }
+        if (truthWs != null) for (Window w : truthWs) {
+            if (w == null || w.p == null || w.p.length == 0) continue;
+            boolean dup = false;
+            for (Window q : ws) if (q.startMs == w.startMs && q.p.length == w.p.length) { dup = true; break; }
+            if (!dup) { ws.add(w); src.add('v'); }
+        }
+        if (ws.isEmpty() || chosen == null || chosen.length == 0) return "";
+        ArrayList<CandidateScan.Cand> oth = new ArrayList<>();
+        if (others != null) for (CandidateScan.Cand c : others) if (oth.size() < MAX_OTHERS) oth.add(c);
+        ArrayList<Cue[]> rf = new ArrayList<>();
+        if (refs != null) for (Cue[] c : refs) if (c != null && c.length > 0 && rf.size() < 3) rf.add(c);
+        while (true) {
+            String s = assembleFull(durMs, posMs, ws, src, chosen, oth, rf, textOffMs, textScale, textPieced);
+            if (s.length() <= MAX_CHARS_FULL) return s;
+            if (!rf.isEmpty()) rf.remove(rf.size() - 1);
+            else if (!oth.isEmpty()) oth.remove(oth.size() - 1);
+            else return "";
+        }
+    }
+
+    private static String assembleFull(long durMs, long posMs, List<Window> w, List<Character> src, Cue[] chosen, List<CandidateScan.Cand> oth, List<Cue[]> refs, long textOffMs, double textScale, boolean textPieced) {
+        StringBuilder b = new StringBuilder("{\"v\":").append(VERSION_FULL).append(",\"dur_ms\":").append(durMs).append(",\"pos_ms\":").append(posMs);
+        if (textOffMs != 0 || Math.abs(textScale - 1.0) > 1e-9 || textPieced) b.append(",\"texto_off_ms\":").append(textOffMs).append(",\"texto_escala\":").append(String.format(java.util.Locale.ROOT, "%.6f", textScale)).append(",\"texto_partes\":").append(textPieced);
+        b.append(",\"janelas\":[");
+        for (int i = 0; i < w.size(); i++) {
+            Window x = w.get(i);
+            b.append(i == 0 ? "" : ",").append("{\"t\":").append(x.startMs).append(",\"n\":").append(x.p.length).append(",\"f\":\"").append(src.get(i)).append("\",\"q\":\"").append(encodeFrames(x.p)).append("\"}");
+        }
+        b.append("],\"legenda\":\"").append(encodeCues(chosen)).append("\",\"outras\":[");
+        for (int i = 0; i < oth.size(); i++) {
+            CandidateScan.Cand c = oth.get(i);
+            b.append(i == 0 ? "" : ",").append("{\"id\":").append(c.id).append(",\"var\":\"").append(variantName(c.variant)).append("\",\"c\":\"").append(encodeCues(c.cues)).append("\"}");
+        }
+        b.append("],\"refs\":[");
+        for (int i = 0; i < refs.size(); i++) b.append(i == 0 ? "" : ",").append("{\"c\":\"").append(encodeCues(refs.get(i))).append("\"}");
+        return b.append("]}").toString();
+    }
+
     /** o que se lê de volta de um objeto "replay" (para a ferramenta offline e para as provas) */
     static final class Data {
         long durMs, posMs;
@@ -141,8 +188,13 @@ final class SubTestReplay {
         double textScale = 1.0;
         boolean textPieced;
         Window[] windows = new Window[0];
+        /** v3: de onde veio cada janela ('p' = lida pelo produto, 'v' = lida pelo modo verdade); v2: tudo 'p' */
+        char[] winSrc = new char[0];
         Cue[] chosen = new Cue[0];
         ArrayList<CandidateScan.Cand> others = new ArrayList<>();
+        /** v3: as legendas de referência (outro idioma) */
+        ArrayList<Cue[]> refs = new ArrayList<>();
+        int version = 2;
     }
 
     static Data parse(String json) throws Exception { return parse(new org.json.JSONObject(json)); }
@@ -154,13 +206,20 @@ final class SubTestReplay {
         d.textOffMs = o.optLong("texto_off_ms");
         d.textScale = o.optDouble("texto_escala", 1.0);
         d.textPieced = o.optBoolean("texto_partes", false);
+        d.version = o.has("v") ? (int) o.optLong("v") : 2;
         org.json.JSONArray ja = o.optJSONArray("janelas");
         ArrayList<Window> ws = new ArrayList<>();
+        StringBuilder srcs = new StringBuilder();
         if (ja != null) for (int i = 0; i < ja.length(); i++) {
             org.json.JSONObject x = ja.getJSONObject(i);
             ws.add(new Window(x.getLong("t"), decodeFrames(x.getString("q"), x.getInt("n"))));
+            String f = x.optString("f", "p");
+            srcs.append(f.isEmpty() ? 'p' : f.charAt(0));
         }
         d.windows = ws.toArray(new Window[0]);
+        d.winSrc = srcs.toString().toCharArray();
+        org.json.JSONArray ra = o.optJSONArray("refs");
+        if (ra != null) for (int i = 0; i < ra.length(); i++) d.refs.add(decodeCues(ra.getJSONObject(i).optString("c", "")));
         d.chosen = decodeCues(o.optString("legenda", ""));
         org.json.JSONArray oa = o.optJSONArray("outras");
         if (oa != null) for (int i = 0; i < oa.length(); i++) {

@@ -75,4 +75,45 @@ final class SubTestEstimate {
         if (c.longRun) b.append(" Vai demorar muitas horas: no Android 15 ou mais recente o sistema pode parar o teste ao fim de 6 h seguidas, e ficam os resultados até lá.");
         return b.toString();
     }
+
+    // ------------------------------------------------------------------------------------------------------------------ modo verdade
+    /** MB por segundo de áudio lido (o libVLC lê o ficheiro entrelaçado: vídeo + áudio): o medido nas janelas do produto, ~0,3 GB por 270 s */
+    static final double TRUTH_MB_PER_SEC = 1.1;
+    /** segundos fixos por janela (abrir e saltar no ficheiro, VAD) e por título (o oráculo e a escolha da fonte) no modo verdade */
+    static final double TRUTH_WIN_SECS = 8, TRUTH_TITLE_SECS = 25;
+
+    /** GB só da leitura do modo verdade (wins janelas de winSec segundos) num título */
+    static double truthGbPerTitle(int wins, int winSec) { return wins * (double) winSec * TRUTH_MB_PER_SEC / 1024.0; }
+
+    /** custo do modo verdade: por título, a fase leve + o áudio do produto (0,3 GB) + as janelas da verdade; ~1 a 2 GB por título com 30-40 janelas de 20-30 s */
+    static Cost ofTruth(int titles, int wins, int winSec, int net, long limitBytes) {
+        Cost c = new Cost();
+        double mbps = net == SubTestEngine.NET_MOBILE ? MOBILE_MBPS : WIFI_MBPS;
+        double bytesPerSec = mbps * 1_000_000 / 8.0;
+        double perTitle = LIGHT_GB + COMPLETE_AUDIO_GB + truthGbPerTitle(wins, winSec);
+        c.gb = titles * perTitle;
+        double secs = titles * (LIGHT_SECS + AUDIO_SECS + TRUTH_TITLE_SECS + wins * TRUTH_WIN_SECS) + c.gb * SubTestEngine.GB / bytesPerSec;
+        c.ms = Math.round(secs * 1000);
+        c.overLimit = limitBytes >= 0 && c.gb * SubTestEngine.GB > limitBytes;
+        c.longRun = c.ms > LONG_RUN_MS;
+        return c;
+    }
+
+    /** a linha do ecrã inicial no modo verdade: GB por título e total, tempo; sempre com o conselho do Wi-Fi */
+    static String truthLine(int titles, int wins, int winSec, int net, long limitBytes) {
+        Cost c = ofTruth(titles, wins, winSec, net, limitBytes);
+        double per = c.gb / Math.max(1, titles);
+        StringBuilder b = new StringBuilder("Modo verdade: cerca de ").append(gbText(per)).append(" por título (").append(wins).append(" janelas de ").append(winSec).append(" s além do teste normal), ")
+                .append(titles).append(" títulos = cerca de ").append(gbText(c.gb)).append(" e ").append(timeText(c.ms)).append(net == SubTestEngine.NET_MOBILE ? " em 5G/dados móveis." : " em Wi-Fi.");
+        if (c.overLimit) b.append(" O limite de dados (").append(SubTestReport.limitName(limitBytes)).append(") pára o teste antes, com os resultados do que já fez.");
+        return b.toString();
+    }
+
+    /** aviso do modo verdade: usar Wi-Fi (sempre, em letras claras); em dados móveis, o custo no plano */
+    static String truthWarning(int titles, int wins, int winSec, int net) {
+        Cost c = ofTruth(titles, wins, winSec, net, -1);
+        if (net == SubTestEngine.NET_MOBILE)
+            return "ATENÇÃO: o modo verdade lê muito áudio (cerca de " + gbText(c.gb / Math.max(1, titles)) + " por título, " + gbText(c.gb) + " no total). Em dados móveis isto gasta o seu plano: use Wi-Fi. Pode cancelar quando quiser (ficam os resultados até lá).";
+        return "Use Wi-Fi: o modo verdade lê cerca de " + gbText(c.gb / Math.max(1, titles)) + " por título (" + gbText(c.gb) + " no total). Pode cancelar ou pausar quando quiser.";
+    }
 }

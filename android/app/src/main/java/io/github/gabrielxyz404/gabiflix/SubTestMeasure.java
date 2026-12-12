@@ -29,6 +29,7 @@ import io.github.gabrielxyz404.gabiflix.audiosync.Cue;
 import io.github.gabrielxyz404.gabiflix.audiosync.PathPolicy;
 import io.github.gabrielxyz404.gabiflix.audiosync.PtVariant;
 import io.github.gabrielxyz404.gabiflix.audiosync.SourceNotice;
+import io.github.gabrielxyz404.gabiflix.audiosync.Window;
 
 /**
  * As medições reais do teste de legendas (o motor e o resumo estão em SubTestEngine/SubTestReport). Sem tocar vídeo: catálogos do app, fontes dos addons da
@@ -639,7 +640,9 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             v5in.add(new AudioSyncCore.V5Sub(0, "p0", text, true, PtVariant.detect("", text)));
             for (CandidateScan.Cand c : others) v5in.add(new AudioSyncCore.V5Sub(c.id, "p" + c.id, c.cues, true, c.variant));
             int nrf = 0;
-            for (Cue[] rc : loadRefs(r.idx, bytes)) v5in.add(new AudioSyncCore.V5Sub(-1, "r" + nrf++, rc, false, 0));
+            final List<Cue[]> refsLoaded = loadRefs(r.idx, bytes);
+            if (cfg.truth) { othersCache.put(r.idx, others); refsCache.put(r.idx, refsLoaded); }   // o modo verdade usa as mesmas legendas, sem as descarregar outra vez
+            for (Cue[] rc : refsLoaded) v5in.add(new AudioSyncCore.V5Sub(-1, "r" + nrf++, rc, false, 0));
             ctl.step = "áudio janela 1/3";
             // v4 passo 3 / X1: o mesmo que o player faz com uma legenda validada por texto contra a embutida do ficheiro
             final boolean skipFar = PathPolicy.skipFarWindows("embutida".equals(r.pathRef) && "outro idioma".equals(r.pathKind), r.pathChosenAligned, r.pathAligned);
@@ -671,6 +674,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (o.unavailable) r.origem = "fonte_aviso";
             // v4/M2: os dados para repetir esta análise offline (janelas de fala quantizadas e falas das legendas; sem áudio, texto, endereços nem chaves)
             try { r.replay = SubTestReplay.build(t.runtimeMs, 60_000L, o.windows, Cue.parseSrt(text), others, r.textShiftMs, r.textScale, r.textPieced); } catch (Throwable ignored) { r.replay = ""; }
+            if (cfg.truth) productWins.put(r.idx, o.windows == null ? new Window[0] : o.windows);
             r.subVariant = "?";
             for (CandidateScan.Cand c : others) if (c.id == r.subKept) r.subVariant = varName(c.variant);
             bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
@@ -690,6 +694,94 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         } finally {
             core.winProgress = null;
             live.settle(bytes.get());   // o total certo (o que o motor diz ter lido) substitui a leitura ao vivo
+        }
+    }
+
+    // ---------------------------------------------------------------- modo verdade
+    private final java.util.Map<Integer, Window[]> productWins = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Integer, List<CandidateScan.Cand>> othersCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Integer, List<Cue[]>> refsCache = new java.util.concurrent.ConcurrentHashMap<>();
+    /** capturas falhadas seguidas a partir das quais se desiste do título (a fonte morreu) */
+    private static final int TRUTH_MAX_FAILS = 6;
+
+    /**
+     * MODO VERDADE: depois do áudio do produto, lê cfg.truthWins janelas de cfg.truthWinSec s espalhadas por igual pelo filme (ordem que deixa qualquer prefixo bem espalhado),
+     * com a mesma captura e o mesmo VAD do produto, e calcula o oráculo (SubTestTruth) para a legenda usada, as outras PT e as referências. Guarda em r.truth o "verdade" e em
+     * r.replay o replay v3 com TODAS as janelas. Pausa e limite de dados valem entre janelas (ctl.gate). Nunca guarda endereços: só números e ids de legenda (p0, p<n>, r<n>).
+     */
+    @Override public void truth(SubTestEngine.Row r, SubTestEngine.Title t, SubTestEngine.Ctl ctl) throws Exception {
+        long tStart = System.currentTimeMillis();
+        java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
+        final LiveRx live = new LiveRx(ctl.audio);
+        live.start();
+        try {
+            File sf = new File(dir, r.idx + ".srt");
+            if (!sf.exists()) { r.truthNote = "legenda em falta na cache"; return; }
+            final long durMs = t.runtimeMs;
+            if (durMs < 8 * 60_000L) { r.truthNote = "duração curta ou desconhecida"; return; }
+            String text = new String(Files.readAllBytes(sf.toPath()), StandardCharsets.UTF_8);
+            final Cue[] chosen = Cue.parseSrt(text);
+            ctl.step = "verdade: a procurar a fonte";
+            List<Src> srcs = sources(t.type, r.videoId.isEmpty() ? t.videoId : r.videoId, bytes);
+            java.util.Set<String> skipped = noticeSkips.get(r.idx);
+            if (skipped != null) srcs.removeIf(x -> skipped.contains(x.url));
+            Src src = srcs.isEmpty() ? null : chooseComplete(srcs);
+            if (src == null) { r.truthNote = "sem fonte"; return; }
+            final SubTestTruth.Params P = new SubTestTruth.Params();
+            P.wins = Math.max(8, cfg.truthWins);
+            P.winMs = Math.max(10, cfg.truthWinSec) * 1000L;
+            final long[][] plan = SubTestTruth.plan(durMs, P.wins, P.winMs);
+            final ArrayList<Window> got = new ArrayList<>();
+            final int[] fails = {0, 0};   // falhadas seguidas, falhadas no total
+            final boolean[] stopped = {false};
+            final int tok = ++runTok;
+            ctl.step = "verdade: janela 1/" + plan.length;
+            core.winProgress = null;
+            core.prepare(tok);
+            AudioSyncCore.Outcome o = core.truthWindows(tok, src.url, durMs, plan, new AudioSyncCore.TruthSink() {
+                @Override public boolean before(int i, int n) throws InterruptedException {
+                    if (ctl.cancel) { stopped[0] = true; return false; }
+                    SubTestEngine.Gate g = ctl.gate;
+                    if (g != null && !g.pass()) { stopped[0] = true; return false; }
+                    if (fails[0] >= TRUTH_MAX_FAILS) return false;
+                    ctl.step = "verdade: janela " + (i + 1) + "/" + n;
+                    return true;
+                }
+                @Override public void after(int i, int n, Window w) {
+                    if (w == null) { fails[0]++; fails[1]++; } else { fails[0] = 0; got.add(w); }
+                }
+            });
+            bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : 0);
+            if (ctl.cancel) return;   // o motor refaz o título ao retomar
+            r.truthWinsRead = got.size();
+            r.truthPartial = got.size() < plan.length;
+            if (got.size() < 8) { r.truthNote = "só " + got.size() + " janelas lidas" + (fails[1] > 0 ? " (" + fails[1] + " capturas falharam)" : ""); return; }
+            // o oráculo (CPU): em segundo plano, sem disputar o ecrã
+            ctl.step = "verdade: a calcular";
+            try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); } catch (Throwable ignored) {}
+            final Window[] tw = got.toArray(new Window[0]);
+            List<CandidateScan.Cand> others = othersCache.get(r.idx);
+            if (others == null) others = loadOthers(r.idx, bytes);
+            List<Cue[]> refs = refsCache.get(r.idx);
+            if (refs == null) refs = loadRefs(r.idx, bytes);
+            java.util.LinkedHashMap<String, SubTestTruth.Verdict> vs = new java.util.LinkedHashMap<>();
+            vs.put("p0", SubTestTruth.analyze(tw, chosen, durMs, P));
+            for (CandidateScan.Cand c : others) vs.put("p" + c.id, SubTestTruth.analyze(tw, c.cues, durMs, P));
+            for (int i = 0; i < refs.size(); i++) vs.put("r" + i, SubTestTruth.analyze(tw, refs.get(i), durMs, P));
+            String best = SubTestTruth.classifyTitle(vs);
+            r.truth = SubTestTruth.json(vs, best, plan.length, P.winMs, tw.length, r.truthPartial, durMs);
+            r.truthClass = best == null ? SubTestTruth.INCONCLUSIVO : vs.get(best).cls;
+            r.truthWinsInfo = vs.get("p0").info;
+            r.truthClassP0 = vs.get("p0").cls;
+            r.productRight = SubTestTruth.productRight(vs.get("p0"), r.audio, r.scale, r.offsetMs, durMs, 500);
+            String full = SubTestReplay.buildFull(durMs, 60_000L, productWins.get(r.idx), tw, chosen, others, refs, r.textShiftMs, r.textScale, r.textPieced);
+            if (!full.isEmpty()) r.replay = full;
+            else r.truthNote = "replay maior do que o limite: só o do produto";
+        } finally {
+            r.truthMs = System.currentTimeMillis() - tStart;
+            r.truthBytes = bytes.get();
+            live.settle(bytes.get());
+            productWins.remove(r.idx); othersCache.remove(r.idx); refsCache.remove(r.idx);
         }
     }
 
