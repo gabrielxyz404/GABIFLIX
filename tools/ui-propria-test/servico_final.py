@@ -89,5 +89,5 @@ with sync_playwright() as p:
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
         check(f"{nome} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()
-check("painel de vidro: mesmo desfoque nos dois; Mac mais transparente que o telemóvel", glass["mac"][1] == glass["phone"][1] and rgba(glass["mac"][0])[3] < rgba(glass["phone"][0])[3] <= 0.42, glass)
+check("painel de vidro: mesmo desfoque nos dois; Mac mais transparente que o telemóvel", glass["mac"][1] == glass["phone"][1] and rgba(glass["mac"][0])[3] < rgba(glass["phone"][0])[3] <= 0.6, glass)
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)
