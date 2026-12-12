@@ -88,19 +88,19 @@ func run() async {
         }
         return parts.joined(separator: "\n")
     }
-    let enS = mk(60, 1000, "I am going home now"), ptOk = mk(60, 1000, "Eu não sei o que você quer fazer com isso, mas está tudo bem")
-    check(TradutorRegras.validate(enS, ptOk) == nil, "validação: português com os mesmos tempos")
-    check(TradutorRegras.validate(enS, mk(60, 1500, "Eu não sei o que você quer fazer com isso, mas está tudo bem")) != nil, "validação: tempos deslocados")
+    let enS = mk(60, 1000, "I am going home now"), ptOk = mk(60, 1000, "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom")
+    check(TradutorRegras.validate(enS, ptOk) == nil, "validação: português com os mesmos tempos: \(TradutorRegras.validate(enS, ptOk) ?? "")")
+    check(TradutorRegras.validate(enS, mk(60, 1500, "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom")) != nil, "validação: tempos deslocados")
     check(TradutorRegras.validate(enS, mk(60, 1000, "I do not know what you want to do with that, but it is fine")) != nil, "validação: ainda inglês")
     check(TradutorRegras.settingOn(nil) && TradutorRegras.settingOn(true) && !TradutorRegras.settingOn(false), "definição ligada por omissão")
 
     // a fixture inteira com um motor falso em português: sai português e com os mesmos tempos (a prova com o tradutor da Apple a sério só é possível num Mac com o idioma instalado)
     if let d = FileManager.default.contents(atPath: fx), let s = String(data: d, encoding: .utf8) {
         let ae = SubTranslate.parse(s)
-        let ptFake: ([String]) async throws -> [String] = { src in src.map { _ in "Eu não sei o que você quer fazer com isso, mas está tudo bem" } }
+        let ptFake: ([String]) async throws -> [String] = { src in src.map { _ in "Eu não sei o que você quer fazer com isso, mas também está tudo bem porque foi muito bom" } }
         _ = await SubTranslate.translate(ae, startMs: 0, batch: 25, budgetMs: 0, stop: { false }, engine: ptFake)
         let ptSrt = SubTranslate.toSrt(ae)
-        check(TradutorRegras.validate(s, ptSrt) == nil, "fixture: português e mesmos tempos")
+        check(TradutorRegras.validate(s, ptSrt) == nil, "fixture: português e mesmos tempos: \(TradutorRegras.validate(s, ptSrt) ?? "")")
         check(SubTranslate.sameTimes(SubTranslate.parse(s), SubTranslate.parse(ptSrt)), "fixture: sameTimes")
     }
 
