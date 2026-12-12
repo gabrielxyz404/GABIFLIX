@@ -129,6 +129,9 @@ public final class Arbiter {
         /** EXPERIMENTAL (bancada, desligado): com adaptPlan, um APPLY só vale se a hipótese final coincide com a que LIDERAVA ao entrar na fase das janelas extra (mesmo grupo e, aos tempos 0, 1/2 e fim do pivô, a menos de adaptConfirmMs): as janelas adaptativas nunca viram a decisão, só a confirmam; senão REJECT */
         public boolean adaptConfirm = false;
         public double adaptConfirmMs = 500;
+        /** EXPERIMENTAL (bancada, desligado): as janelas alem do orcamento da base v5.1 (capWins = 9 janelas = 3 + 6 extra) so podem CONFIRMAR a hipotese que liderava ao chegar a capWins, nunca virar a decisao: um APPLY final so vale se for o mesmo grupo e a menos de postTolMs (a tolerancia da verificacao final, ja existente) da lider; senao REJECT */
+        public boolean capConfirm = false;
+        public int capWins = 9;
         /** EXPERIMENTAL (bancada, desligado): num APPLY, uma escala a menos de snapKTol de uma escala física (a mesma família 1,001: 1,00121 em vez de 1,001001) passa à escala física e o deslocamento refaz-se para manter o mesmo mapa no centro das janelas ouvidas (a escala contínua mal medida dá erro de 0,0002 x duração, ~1,5 s ao fim de 2 h) */
         public boolean snapK = false;
         public double snapKTol = 0.0004;
