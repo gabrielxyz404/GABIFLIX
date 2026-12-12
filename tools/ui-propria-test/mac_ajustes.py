@@ -67,12 +67,14 @@ with sync_playwright() as p:
             m = pg.evaluate("""function(){var s=document.querySelector('.fp-side'),h=document.querySelector('.fp-top-home'),b=h&&h.getBoundingClientRect(),v=document.getElementById('view').getBoundingClientRect();
               return {side:s?getComputedStyle(s).display:'none',home:!!h&&!h.hidden&&b.width>0,cursor:h&&getComputedStyle(h).cursor,hx:b&&b.left,viewLeft:v.left,sx:document.documentElement.scrollWidth-innerWidth,
               back:!!document.querySelector('.fp-svc-head')&&getComputedStyle(document.querySelector('.fp-svc-head')).display,svcTop:!!document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name')}}""")
-            check(f"{w}x{h} {name}: sem barra lateral", m["side"] == "none", m["side"]); check(f"{w}x{h} {name}: cubo no topo com cursor de mão", m["home"] and m["cursor"] == "pointer", m)
+            check(f"{w}x{h} {name}: sem barra lateral", m["side"] == "none", m["side"])
+            # página de serviço (desenho «Vidro»): tem o cabeçalho próprio (controlo de vidro com o nome do serviço) e não a cápsula da app; o cubo continua nas outras páginas
+            if name != "servico": check(f"{w}x{h} {name}: cubo no topo com cursor de mão", m["home"] and m["cursor"] == "pointer", m)
             check(f"{w}x{h} {name}: conteúdo ocupa o espaço da lateral", m["viewLeft"] <= 14 and m["sx"] <= 0, m)
             if name == "servico":
-                check(f"{w}x{h} servico: logótipo no topo e sem seta de voltar", m["svcTop"] and m["back"] == "none", m)
+                check(f"{w}x{h} servico: cabeçalho próprio (nome do serviço no controlo de vidro), sem a cápsula da app e sem seta de voltar", pg.evaluate("(function(){var b=document.querySelector('.fp-vd-bar-name'),t=document.querySelector('.fp-top');return !!b&&b.getBoundingClientRect().width>0&&getComputedStyle(t).display==='none'})()") and m["back"] == "none", m)
             if (w, h) in [(1280, 800), (1440, 900)]: shot(pg, f"{name}-{w}x{h}-depois")
-        go(pg, BASE, "#/servico/disney", 1500); pg.click(".fp-top-home"); pg.wait_for_timeout(800)
+        go(pg, BASE, "#/search?search=inter", 1500); pg.click(".fp-top-home"); pg.wait_for_timeout(800)
         check(f"{w}x{h}: cubo leva ao Início", pg.evaluate("location.hash") in ("#/", "") and pg.locator(".fp-top-home").is_visible(), pg.evaluate("location.hash"))
         pg.evaluate("location.hash='#/servico/disney'"); pg.wait_for_timeout(1000); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
         r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(500)
@@ -91,12 +93,8 @@ with sync_playwright() as p:
               return {side:s?getComputedStyle(s).display:'none',sx:document.documentElement.scrollWidth-innerWidth,svcTop:!!sl,inCap:!!lg&&lg.width>0&&lg.right<=cap.right&&lg.top>=cap.top&&lg.bottom<=cap.bottom,head:hd?getComputedStyle(hd).display:'none',back:!!document.querySelector('.fp-svcpage .fp-back')&&getComputedStyle(document.querySelector('.fp-svcpage .fp-back')).display,tabsTop:ct?ct.getBoundingClientRect().top:null,capBottom:cap.bottom,sep:!!document.querySelector('.fp-top-sep')}}""")
             check(f"{t} {name}: sem barra lateral e sem rolagem lateral", m["side"] == "none" and m["sx"] <= 0, m)
             if name == "servico":
-                check(f"{t} servico: logótipo centrado na cápsula, sem separador nem seta de voltar", m["svcTop"] and m["inCap"] and m["head"] == "none", m)
-                g = pg.evaluate("""function(){var l=document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),im=l.querySelector('img'),r=(im||l).getBoundingClientRect(),cap=document.querySelector('.fp-top').getBoundingClientRect(),cb=document.querySelector('.fp-logo-img,.fp-top-home-img'),mn=document.querySelector('.fp-top-menu').getBoundingClientRect(),s=l.parentNode.getBoundingClientRect();
-                  var cr=cb&&cb.getBoundingClientRect();return {cx:(s.left+s.right)/2,capcx:(cap.left+cap.right)/2,h:r.height,left:s.left,right:s.right,cubeR:cr?cr.right:0,menuL:mn.left,img:!!im}}""")
-                check(f"{t} servico: logótipo centrado na cápsula, sem tocar no cubo nem no menu", abs(g["cx"] - g["capcx"]) <= 2 and g["left"] >= g["cubeR"] and g["right"] <= g["menuL"], g)
-                check(f"{t} servico: altura do logótipo {g['h']:.0f} px (20-60: pelo peso visual)", 20 <= g["h"] <= 60, g)
-                check(f"{t} servico: separadores sobem para junto da cápsula", m["tabsTop"] is not None and m["tabsTop"] - m["capBottom"] < 40, m)
+                check(f"{t} servico: cabeçalho próprio do desenho «Vidro» (inicial, «Serviço» e nome) no lugar da cápsula, sem seta de voltar", pg.evaluate("(function(){var k=document.querySelector('.fp-vd-head-n'),t=document.querySelector('.fp-top');return !!k&&k.getBoundingClientRect().width>0&&getComputedStyle(t).display==='none'})()") and m["head"] == "none", m)
+                check(f"{t} servico: separadores logo por baixo do cabeçalho", m["tabsTop"] is not None and m["tabsTop"] < 150, m["tabsTop"])
             pg.wait_for_timeout(300); cls = pg.evaluate("window.__cls"); check(f"{t} {name}: CLS 0", cls < 0.0001, cls)
             pg.screenshot(path=f"{OUT}/tel-{name}-{w}-depois-{ENGINE}.png")
         go(pg, BASE, "#/", 1500); pg.evaluate("location.hash='#/servico/disney'"); pg.wait_for_timeout(1200)
@@ -156,13 +154,9 @@ with sync_playwright() as p:
               lg=document.querySelector('.fp-top-svc:not([hidden]) img')||document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),cube=document.querySelector('.fp-top-home:not([hidden]) img')||document.querySelector('.fp-logo-img'),
               menu=document.querySelector('.fp-top-menu'),r=function(e){return e&&e.getBoundingClientRect()},L=r(lg),C=r(cube),M=r(menu),T=r(cap);
               return {band:cs.content,capBg:capB.backgroundColor,bf:capB.backdropFilter||capB.webkitBackdropFilter,lh:L&&L.height,lw:L&&L.width,cubeW:C&&C.width,gapL:L&&C&&L.left-C.right,gapR:L&&M&&M.left-L.right,capH:T&&T.height}}""")
-            if prof == "phone":   # telemóvel: sem faixa; cápsula semi-opaca (55-72 %) tingida com a cor do serviço
-                import re
-                m = re.match(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", g["capBg"] or "")
-                check(f"{t} {sv}: sem faixa e cápsula semi-opaca tingida ({g['capBg']})", g["band"] in ("none", "normal") and m and 0.55 <= float(m.group(4)) <= 0.72, g)
-            else:                 # largo (Mac): a faixa fixa de sempre
-                check(f"{t} {sv}: faixa fixa de sempre no topo", g["band"] not in ("none", "normal"), g)
-            check(f"{t} {sv}: cubo menor (28 px) e logótipo não toca no cubo nem no ☰", 27 <= (g["cubeW"] or 0) <= 29 and g["gapL"] is not None and g["gapL"] >= 8 and g["gapR"] is not None and g["gapR"] >= 8, g)
+            # desenho «Vidro»: as páginas de serviço têm o cabeçalho próprio (telemóvel: quadrado, «Serviço» e nome; Mac: controlo de vidro com o nome) e não a cápsula da app
+            hd = pg.evaluate("(function(){var e=document.querySelector(window.innerWidth>700?'.fp-vd-bar-name':'.fp-vd-head-n'),c=document.querySelector('.fp-top');return {ok:!!e&&e.getBoundingClientRect().width>0,cap:getComputedStyle(c).display}})()")
+            check(f"{t} {sv}: cabeçalho próprio do desenho «Vidro» e sem a cápsula da app", hd["ok"] and hd["cap"] == "none", hd)
         go(pg, BASE, "#/servico/netflix", 3000); a0 = pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height")
         pg.evaluate("scrollTo(0, 420)"); pg.wait_for_timeout(700)
         check(f"{t} serviço: cápsula com a mesma altura rolada ({a0:.0f} px) e a página rolou", abs(pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height") - a0) < 1 and pg.evaluate("scrollY") > 300, a0)
