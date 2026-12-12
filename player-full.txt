@@ -1,0 +1,411 @@
+--------- beginning of main
+--------- beginning of system
+hash=3b3546098eacfae1 tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 149 ms desde o início, 131072 bytes)
+tradução no aparelho: desligada (TV)
+cadência: valor guardado da versão antiga (desligado) passa a ligado, uma vez
+cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+ciclo: evento Vout, saídas=1
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+vista: faixa 1280x720 -> fica TextureView
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=138MB java=21/512MB nativo=98MB livre=1059MB limiar=144MB poucaMemoria=false
+4K real: imagem 1280x720
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1089
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (nenhuma): 0 ms
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 23 ms)
+AUDIOSYNC legenda ativa: 3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+legenda do app: tempo 2339 ms, atraso 0 ms, est 2339 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 01 @0s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+atraso da legenda ativa (d3:u|h:3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+AUDIOSYNC GATILHO motivo=início legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=1.01 carregando=0 quadros_perdidos=38
+AUDIOSYNC começando: posição 4 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4291 origem=audio
+AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=3 ms total=9 ms leitura_estimada=0 MB leitura_real=? pss=138->138 MB java=16->16 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC GATILHO motivo=pulado legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=parar: vídeo curto [análises=1 sem_confiança=0 estado=parada]
+legenda do app: tempo 9657 ms, atraso 0 ms, est 9657 ms -> (nada)
+legenda do app: tempo 9657 ms, atraso 0 ms, est 9857 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 02 @10s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 19620 ms, atraso 0 ms, est 19620 ms -> (nada)
+legenda do app: tempo 19876 ms, atraso 0 ms, est 19876 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 03 @20s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=140MB java=18/512MB nativo=137MB livre=1072MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 29565 ms, atraso 0 ms, est 29665 ms -> (nada)
+legenda do app: tempo 29817 ms, atraso 0 ms, est 29918 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 39460 ms, atraso 0 ms, est 39607 ms -> (nada)
+legenda do app: tempo 39967 ms, atraso 0 ms, est 39967 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=142MB java=18/512MB nativo=138MB livre=1057MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 51529 ms, atraso 0 ms, est 51529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 06 @50s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 61529 ms, atraso 0 ms, est 61529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 07 @60s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=146MB java=19/512MB nativo=139MB livre=1040MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 71529 ms, atraso 0 ms, est 71529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 08 @70s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 81529 ms, atraso 0 ms, est 81529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 09 @80s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 91529 ms, atraso 0 ms, est 91529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 10 @90s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 101529 ms, atraso 0 ms, est 101529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 11 @100s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=147MB java=21/512MB nativo=139MB livre=1038MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 111529 ms, atraso 0 ms, est 111529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 12 @110s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 121529 ms, atraso 0 ms, est 121529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 13 @120s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 131529 ms, atraso 0 ms, est 131529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 14 @130s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 141529 ms, atraso 0 ms, est 141529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 15 @140s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 151529 ms, atraso 0 ms, est 151529 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 16 @150s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=149MB java=23/512MB nativo=139MB livre=1059MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=152MB java=23/512MB nativo=140MB livre=1027MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=153MB java=23/512MB nativo=141MB livre=1004MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=154MB java=23/512MB nativo=142MB livre=1055MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 159629 ms, atraso 0 ms, est 159629 ms -> (nada)
+legenda do app: tempo 159879 ms, atraso 0 ms, est 159879 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 17 @160s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=155MB java=24/512MB nativo=144MB livre=1051MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 169615 ms, atraso 0 ms, est 169615 ms -> (nada)
+legenda do app: tempo 169889 ms, atraso 0 ms, est 169889 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 18 @170s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=141MB java=7/512MB nativo=144MB livre=1074MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=142MB java=8/512MB nativo=145MB livre=1071MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=143MB java=8/512MB nativo=146MB livre=1070MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 179534 ms, atraso 0 ms, est 179634 ms -> (nada)
+legenda do app: tempo 179791 ms, atraso 0 ms, est 179891 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 19 @180s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 189486 ms, atraso 0 ms, est 189622 ms -> (nada)
+legenda do app: tempo 189753 ms, atraso 0 ms, est 189853 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 20 @190s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=143MB java=8/512MB nativo=148MB livre=1049MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=144MB java=9/512MB nativo=149MB livre=1057MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=145MB java=9/512MB nativo=149MB livre=1033MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 199567 ms, atraso 0 ms, est 199706 ms -> (nada)
+legenda do app: tempo 199822 ms, atraso 0 ms, est 199925 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 21 @200s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=147MB java=9/512MB nativo=150MB livre=1052MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 209742 ms, atraso 0 ms, est 209742 ms -> (nada)
+legenda do app: tempo 209742 ms, atraso 0 ms, est 209950 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 22 @210s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=148MB java=10/512MB nativo=151MB livre=1057MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=149MB java=10/512MB nativo=152MB livre=1056MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=150MB java=10/512MB nativo=153MB livre=1058MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 219464 ms, atraso 0 ms, est 219684 ms -> (nada)
+legenda do app: tempo 219982 ms, atraso 0 ms, est 219982 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 23 @220s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 229454 ms, atraso 0 ms, est 229678 ms -> (nada)
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=151MB java=11/512MB nativo=154MB livre=1047MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=152MB java=11/512MB nativo=155MB livre=1045MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=153MB java=11/512MB nativo=155MB livre=1068MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 229845 ms, atraso 0 ms, est 229947 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 24 @230s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 239506 ms, atraso 0 ms, est 239612 ms -> (nada)
+legenda do app: tempo 239782 ms, atraso 0 ms, est 239882 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 25 @240s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=155MB java=11/512MB nativo=157MB livre=1070MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 258656 ms, atraso 0 ms, est 258656 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 26 @250s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 268656 ms, atraso 0 ms, est 268656 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 27 @260s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=158MB java=13/512MB nativo=157MB livre=1053MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 278656 ms, atraso 0 ms, est 278656 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 28 @270s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 288656 ms, atraso 0 ms, est 288656 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 29 @280s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 298656 ms, atraso 0 ms, est 298656 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 30 @290s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+seek repetido ignorado: 299021 ms
+seek repetido ignorado: 299021 ms
+seek repetido ignorado: 299021 ms
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=159MB java=15/512MB nativo=158MB livre=1071MB limiar=144MB poucaMemoria=false
+seek repetido ignorado: 299021 ms
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=159MB java=15/512MB nativo=158MB livre=1051MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=154MB java=7/512MB nativo=158MB livre=1052MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=154MB java=7/512MB nativo=158MB livre=1069MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=156MB java=8/512MB nativo=158MB livre=1127MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=156MB java=8/512MB nativo=158MB livre=1086MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=156MB java=8/512MB nativo=158MB livre=1104MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=156MB java=8/512MB nativo=158MB livre=1083MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=157MB java=8/512MB nativo=158MB livre=1109MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=157MB java=8/512MB nativo=158MB livre=1115MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=157MB java=8/512MB nativo=158MB livre=1095MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=157MB java=8/512MB nativo=158MB livre=1113MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 299639 ms, atraso 0 ms, est 299639 ms -> (nada)
+recuperação: EndReached em 299896 ms de 300021 ms
+recuperação: fim do filme em 299639 ms de 300021 ms
+ciclo: finish() chamado por PlayerActivity.finishFilm:1449 < PlayerActivity.recoveryStep:1432 < PlayerActivity.-$$Nest$mrecoveryStep:0 < PlayerActivity$11.run:1396 < Handler.handleCallback:938 < Handler.dispatchMessage:99 < Looper.loop:223 < ActivityThread.main:7656 < Method.invoke:-2 < RuntimeInit$MethodAndArgsCaller.run:592 < ZygoteInit.main:947 <  tempo=299896/300021 usuario=false fim=true
+ciclo: evento Vout, saídas=0
+ciclo: onPause, tocando=false, tempo=299896, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+ciclo: onStop, tocando=false, tempo=299896, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+hash=3b3546098eacfae1 tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 98 ms desde o início, 131072 bytes)
+tradução no aparelho: desligada (TV)
+ciclo: evento Vout, saídas=1
+cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+vista: faixa 1280x720 -> fica TextureView
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=150MB java=31/512MB nativo=99MB livre=1070MB limiar=144MB poucaMemoria=false
+4K real: imagem 1280x720
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1089
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (nenhuma): 0 ms
+AUDIOSYNC legenda ativa: 3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 2 ms)
+legenda do app: tempo 2958 ms, atraso 0 ms, est 2958 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 01 @0s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+atraso da legenda ativa (d3:u|h:3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+AUDIOSYNC GATILHO motivo=início legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=1.02 carregando=0 quadros_perdidos=30
+AUDIOSYNC começando: posição 4 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4112 origem=audio
+AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=3 ms total=11 ms leitura_estimada=0 MB leitura_real=? pss=129->129 MB java=8->8 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=0
+AUDIOSYNC GATILHO motivo=pulado legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=parar: vídeo curto [análises=1 sem_confiança=0 estado=parada]
+legenda do app: tempo 9506 ms, atraso 0 ms, est 9608 ms -> (nada)
+legenda do app: tempo 9757 ms, atraso 0 ms, est 9873 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 02 @10s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 19534 ms, atraso 0 ms, est 19644 ms -> (nada)
+legenda do app: tempo 19790 ms, atraso 0 ms, est 19915 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 03 @20s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=131MB java=9/512MB nativo=136MB livre=1096MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 29518 ms, atraso 0 ms, est 29623 ms -> (nada)
+legenda do app: tempo 29774 ms, atraso 0 ms, est 29877 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 39502 ms, atraso 0 ms, est 39626 ms -> (nada)
+legenda do app: tempo 39755 ms, atraso 0 ms, est 39877 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=133MB java=9/512MB nativo=137MB livre=1103MB limiar=144MB poucaMemoria=false
+hash=97b862ff02279011 tamanho=91531771 arquivo=emb.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+sem referência embutida: o arquivo não tem legenda de texto em outro idioma
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 83 ms desde o início, 131072 bytes)
+tradução no aparelho: desligada (TV)
+legenda embutida (libVLC) ativa: true
+cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+ciclo: evento Vout, saídas=1
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+vista: faixa 1280x720 -> fica TextureView
+4K real: imagem 1280x720
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[-1:Disable; 2:Track 1 - [Portuguese]; ] cand=false | pss=128MB java=6/512MB nativo=99MB livre=1107MB limiar=144MB poucaMemoria=false
+legenda PT embutida: faixa 2
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300052ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1088
+escolhida: embutida (faixa 2); melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (d3:u|h:97b862ff02279011|emb:Track 1 - [Portuguese]): 0 ms
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=131MB java=7/512MB nativo=136MB livre=1105MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=133MB java=8/512MB nativo=136MB livre=1094MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=134MB java=9/512MB nativo=137MB livre=1081MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=135MB java=11/512MB nativo=137MB livre=1074MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=136MB java=11/512MB nativo=138MB livre=1071MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=137MB java=12/512MB nativo=138MB livre=1071MB limiar=144MB poucaMemoria=false
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [Portuguese]; 3:Track 2 - [gabiflix/cache/legendas/app-1](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-2](baixada); 5:Track 4 - [gabiflix/cache/legendas/app-3](baixada); ] cand=false | pss=140MB java=12/512MB nativo=142MB livre=1089MB limiar=144MB poucaMemoria=false
+=== PLAYPLAY ===
+hash=3b3546098eacfae1 tamanho=91526045 arquivo=teste.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 300 s; espera extra 0 ms (sonda 42 ms desde o início, 131072 bytes)
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+tradução no aparelho: desligada (TV)
+cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+ciclo: evento Vout, saídas=1
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+vista: faixa 1280x720 -> fica TextureView
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=145MB java=28/512MB nativo=98MB livre=1083MB limiar=144MB poucaMemoria=false
+4K real: imagem 1280x720
+retomada: confirmada em 40841 ms
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração ok -> 3.50
+  grupo 1: 1 legenda(s), nome 0.00, duração ok -> 2.50
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=300021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.1089
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (nenhuma): 0 ms
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 185 ms)
+AUDIOSYNC legenda ativa: 3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+legenda do app: tempo 41659 ms, atraso 0 ms, est 41659 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+atraso da legenda ativa (d3:u|h:3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+AUDIOSYNC GATILHO motivo=início legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.83 carregando=0 quadros_perdidos=24
+AUDIOSYNC começando: posição 43 s, duração 300 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4120 origem=audio
+AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=3 ms total=3 ms leitura_estimada=0 MB leitura_real=? pss=127->127 MB java=7->7 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=1
+AUDIOSYNC GATILHO motivo=pulado legenda=3b3546098eacfae1|http://10.0.2.2:8000/a1.srt#raw decisão=parar: vídeo curto [análises=1 sem_confiança=0 estado=parada]
+legenda do app: tempo 49680 ms, atraso 0 ms, est 49680 ms -> (nada)
+legenda do app: tempo 49680 ms, atraso 0 ms, est 49889 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 06 @50s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 59513 ms, atraso 0 ms, est 59655 ms -> (nada)
+legenda do app: tempo 59770 ms, atraso 0 ms, est 59883 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 07 @60s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=131MB java=8/512MB nativo=136MB livre=1098MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 69668 ms, atraso 0 ms, est 69668 ms -> (nada)
+legenda do app: tempo 69921 ms, atraso 0 ms, est 69921 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 08 @70s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=132MB java=9/512MB nativo=137MB livre=1074MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 89161 ms, atraso 0 ms, est 89161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 09 @80s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+seek: setTime demorou 8 ms na thread principal
+legenda do app: tempo 99161 ms, atraso 0 ms, est 99161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 10 @90s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 109161 ms, atraso 0 ms, est 109161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 11 @100s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=134MB java=10/512MB nativo=137MB livre=1078MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 119161 ms, atraso 0 ms, est 119161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 12 @110s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 129161 ms, atraso 0 ms, est 129161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 13 @120s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 139161 ms, atraso 0 ms, est 139161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 14 @130s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 149161 ms, atraso 0 ms, est 149161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 15 @140s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 159161 ms, atraso 0 ms, est 159161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 16 @150s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 169161 ms, atraso 0 ms, est 169161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 17 @160s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 179161 ms, atraso 0 ms, est 179161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 18 @170s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=136MB java=12/512MB nativo=138MB livre=1076MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 189161 ms, atraso 0 ms, est 189161 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 19 @180s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 189412 ms, atraso 0 ms, est 189652 ms -> (nada)
+legenda do app: tempo 189963 ms, atraso 0 ms, est 189963 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 20 @190s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=138MB java=13/512MB nativo=139MB livre=1072MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 205961 ms, atraso 0 ms, est 205961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 21 @200s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 215961 ms, atraso 0 ms, est 215961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 22 @210s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 225961 ms, atraso 0 ms, est 225961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 23 @220s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 235961 ms, atraso 0 ms, est 235961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 24 @230s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 245961 ms, atraso 0 ms, est 245961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 25 @240s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 255961 ms, atraso 0 ms, est 255961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 26 @250s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 265961 ms, atraso 0 ms, est 265961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 27 @260s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=142MB java=15/512MB nativo=140MB livre=1067MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 275961 ms, atraso 0 ms, est 275961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 28 @270s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 285961 ms, atraso 0 ms, est 285961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 29 @280s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 295961 ms, atraso 0 ms, est 295961 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 30 @290s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 299613 ms, atraso 0 ms, est 299613 ms -> (nada)
+recuperação: EndReached em 299896 ms de 300021 ms
+recuperação: fim do filme em 299613 ms de 300021 ms
+ciclo: finish() chamado por PlayerActivity.finishFilm:1449 < PlayerActivity.recoveryStep:1432 < PlayerActivity.-$$Nest$mrecoveryStep:0 < PlayerActivity$11.run:1396 < Handler.handleCallback:938 < Handler.dispatchMessage:99 < Looper.loop:223 < ActivityThread.main:7656 < Method.invoke:-2 < RuntimeInit$MethodAndArgsCaller.run:592 < ZygoteInit.main:947 <  tempo=299896/300021 usuario=false fim=true
+ciclo: evento Vout, saídas=0
+ciclo: onPause, tocando=false, tempo=299896, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+ciclo: onStop, tocando=false, tempo=299896, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+ciclo: onStart, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+ciclo: onResume, tocando=false, tempo=-1, escala=0, atraso=0, vista=TextureView 0x0, vout=true
+hash=dcff9096e642ef98 tamanho=83460529 arquivo=wide.mkv
+Hash calculado, mas a busca de legendas falhou
+candidatas para baixar: 3 (do site: 3)
+sem referência embutida: o arquivo não tem faixas de legenda
+legendas PT válidas: 3 de 3; referências baixadas: 0
+alinhamento com 0 referência(s):
+  sem referência: consenso entre 3 PT, grupos [2, 1]
+  alinhadas: 0
+pré-arranque: duração do ficheiro pelo cabeçalho 200 s; espera extra 0 ms (sonda 179 ms desde o início, 131072 bytes)
+tradução no aparelho: desligada (TV)
+ciclo: evento Vout, saídas=1
+cadência: filme 24 quadros/s (faixa, a carregar), ecrã 1920x1080 a 60 Hz, modos [1920x1080@60.000#1]
+cadência: sem troca (a TV não tem modo melhor com a mesma resolução)
+vistas do vídeo: TextureView(vídeo)
+AUDIOSYNC T0 primeiro_quadro
+AUDIOSYNC pronto (sem limite de dados; automático=true, começa 0 s depois de a legenda ficar ativa; resultado confiante vale 30 dias e não se reverifica; sem confiança: 1 nova tentativa em 45 s; salto grande = 600 s)
+vista: faixa 1920x804 -> fica TextureView
+4K real: imagem 1920x804
+AUDIOSYNC estado: st=- executando=false tocando=true carregando=false faixa=-1 baixadas=0 addedSubs=0 embeddedKnown=false faixas=[] cand=false | pss=155MB java=7/512MB nativo=131MB livre=1069MB limiar=144MB poucaMemoria=false
+legenda PT embutida: não há
+ranking das legendas:
+  grupo 0: 2 legenda(s), nome 0.00, duração absurda -> -98.00
+  grupo 1: 1 legenda(s), nome 0.00, duração absurda -> -99.00
+  consenso escolheu o grupo 0 (2 PT), primeira #0
+  referência de fim=0ms (sem referência), duração=200021ms
+  #2 fim=303600ms hash=false corrigida=false nota=0.3320
+escolhida: candidata #0; melhor baixada: #0 alinhada=false nota=0.00 deslocamento=0ms hash=false corrigida=false; 3 no menu
+atraso da legenda ativa (d3:u|h:dcff9096e642ef98|http://10.0.2.2:8000/a1.srt#raw): 0 ms
+legenda do app: ligada
+legenda do app: 30 falas da faixa ativa (lidas em segundo plano em 12 ms)
+legenda do app: tempo 2126 ms, atraso 0 ms, est 2126 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 01 @0s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC legenda ativa: dcff9096e642ef98|http://10.0.2.2:8000/a1.srt#raw (nova nesta sessão)
+AUDIOSYNC GATILHO motivo=troca-de-legenda legenda=dcff9096e642ef98|http://10.0.2.2:8000/a1.srt#raw decisão=avaliar (espera 0 s tocando; se há resultado guardado, não analisa) [análises=0 sem_confiança=0 estado=nova]
+AUDIOSYNC GATILHO motivo=início legenda=dcff9096e642ef98|http://10.0.2.2:8000/a1.srt#raw decisão=análise [análises=1 sem_confiança=0 estado=nova]
+AUDIOSYNC antes da análise: saúde da reprodução: amostras=3 paradas=0 razão_mínima=0.98 carregando=0 quadros_perdidos=26
+AUDIOSYNC começando: posição 4 s, duração 200 s, atraso atual 0 ms, faixa de áudio 1
+AUDIOSYNC t_play_ms=4484 origem=audio
+AUDIOSYNC resultado: vídeo curto | vad=? janelas=0 captura=0 ms vad=0 ms (cpu 0) solve=0 ms (cpu 0) cpu_thread=4 ms total=15 ms leitura_estimada=0 MB leitura_real=? pss=157->157 MB java=7->7 MB
+AUDIOSYNC saúde da reprodução: amostras=0 paradas=0 razão_mínima=0.00 carregando=0 quadros_perdidos=2
+AUDIOSYNC GATILHO motivo=pulado legenda=dcff9096e642ef98|http://10.0.2.2:8000/a1.srt#raw decisão=parar: vídeo curto [análises=1 sem_confiança=0 estado=parada]
+legenda do app: tempo 9463 ms, atraso 0 ms, est 9670 ms -> (nada)
+legenda do app: tempo 9755 ms, atraso 0 ms, est 9857 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 02 @10s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 19405 ms, atraso 0 ms, est 19610 ms -> (nada)
+legenda do app: tempo 19918 ms, atraso 0 ms, est 19918 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 03 @20s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=162MB java=8/512MB nativo=172MB livre=1062MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 29540 ms, atraso 0 ms, est 29641 ms -> (nada)
+legenda do app: tempo 29796 ms, atraso 0 ms, est 29904 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 04 @30s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=163MB java=9/512MB nativo=173MB livre=1059MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 44537 ms, atraso 0 ms, est 44537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 05 @40s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 54537 ms, atraso 0 ms, est 54537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 06 @50s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 64537 ms, atraso 0 ms, est 64537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 07 @60s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 74537 ms, atraso 0 ms, est 74537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 08 @70s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 84537 ms, atraso 0 ms, est 84537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 09 @80s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 94537 ms, atraso 0 ms, est 94537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 10 @90s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 104537 ms, atraso 0 ms, est 104537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 11 @100s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=164MB java=11/512MB nativo=172MB livre=1066MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 114537 ms, atraso 0 ms, est 114537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 12 @110s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 124537 ms, atraso 0 ms, est 124537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 13 @120s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 134537 ms, atraso 0 ms, est 134537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 14 @130s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 144537 ms, atraso 0 ms, est 144537 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 15 @140s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 149469 ms, atraso 0 ms, est 149683 ms -> (nada)
+legenda do app: tempo 149753 ms, atraso 0 ms, est 149889 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 16 @150s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=true carregando=false faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=168MB java=13/512MB nativo=174MB livre=1060MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 161336 ms, atraso 0 ms, est 161336 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 17 @160s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 171336 ms, atraso 0 ms, est 171336 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 18 @170s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 181336 ms, atraso 0 ms, est 181336 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 19 @180s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 191336 ms, atraso 0 ms, est 191336 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 20 @190s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=171MB java=14/512MB nativo=175MB livre=1036MB limiar=144MB poucaMemoria=false
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=168MB java=15/512MB nativo=172MB livre=1058MB limiar=144MB poucaMemoria=false
+legenda do app: tempo 199614 ms, atraso 0 ms, est 199614 ms -> (nada)
+legenda do app: tempo 199917 ms, atraso 0 ms, est 199917 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 21 @200s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+legenda do app: tempo 199021 ms, atraso 0 ms, est 199021 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 20 @190s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+seek repetido ignorado: 199021 ms
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=171MB java=16/512MB nativo=173MB livre=1055MB limiar=144MB poucaMemoria=false
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+AUDIOSYNC estado: st=parada executando=false tocando=false carregando=true faixa=2 baixadas=3 addedSubs=3 embeddedKnown=true faixas=[-1:Disable; 2:Track 1 - [gabiflix/cache/legendas/app-1](baixada); 3:Track 2 - [gabiflix/cache/legendas/app-2](baixada); 4:Track 3 - [gabiflix/cache/legendas/app-3](baixada); ] cand=true | pss=171MB java=16/512MB nativo=174MB livre=1090MB limiar=144MB poucaMemoria=false
+seek repetido ignorado: 199021 ms
+seek repetido ignorado: 199021 ms
+legenda do app: tempo 199614 ms, atraso 0 ms, est 199614 ms -> (nada)
+legenda do app: tempo 199917 ms, atraso 0 ms, est 199917 ms -> "Você não sabe o que ela fez para nós, mas eu também estou aqui [ALFA 21 @200s]/e isso é uma linha de baixo que tem de ficar inteira, com você"
+recuperação: EndReached em 199917 ms de 200021 ms
+recuperação: fim do filme em 199614 ms de 200021 ms
+ciclo: finish() chamado por PlayerActivity.finishFilm:1449 < PlayerActivity.recoveryStep:1432 < PlayerActivity.-$$Nest$mrecoveryStep:0 < PlayerActivity$11.run:1396 < Handler.handleCallback:938 < Handler.dispatchMessage:99 < Looper.loop:223 < ActivityThread.main:7656 < Method.invoke:-2 < RuntimeInit$MethodAndArgsCaller.run:592 < ZygoteInit.main:947 <  tempo=199917/200021 usuario=false fim=true
+ciclo: evento Vout, saídas=0
+ciclo: onPause, tocando=false, tempo=199917, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
+ciclo: onStop, tocando=false, tempo=199917, escala=0, atraso=0, vista=TextureView 1920x1080, vout=true
