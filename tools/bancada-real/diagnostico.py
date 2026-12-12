@@ -8,7 +8,7 @@ for p in sorted(glob.glob(os.path.join(RES, "*.json"))):
     if p.endswith(".tempos.json"):
         continue
     j = json.load(open(p, encoding="utf-8"))
-    if "erro" not in j and j.get("motor") and j.get("motor_v5") and ((zlib.crc32(j["id"].encode()) % 10 < 3) if os.environ.get("TESTE") == "1" else (zlib.crc32(j["id"].encode()) % 10 >= 3)):
+    if "erro" not in j and j.get("motor") and j.get("motor_v5") and (os.environ.get("TODOS") == "1" or ((zlib.crc32(j["id"].encode()) % 10 < 3) if os.environ.get("TESTE") == "1" else (zlib.crc32(j["id"].encode()) % 10 >= 3))):
         films.append(j)
 
 
@@ -412,7 +412,7 @@ else:
 
     print()
     print("  -- DETERMINISMO sob falhas de janela (15 %% das janelas, sementes 0-4): %% de filmes cuja decisao muda ENTRE sementes, e a causa")
-    for nome in ("sfr", "sfr+mscore", "sfr+determnl", "sfr+mscore+determnl", "sfr+determ", "sfr+determnext", "sfr+detstab"):
+    for nome in ["base"] + [n_ for n_ in nomes if n_ != "base"]:
         tot = mudam = tocados = tocados_mudam = 0
         causas = {}
         face = 0
@@ -457,3 +457,68 @@ else:
     _kpi("base v5.1", [f["motor_v5"] for f in var_films])
     for nome in nomes:
         _kpi(nome, [f["variantes_v5"][nome] for f in var_films if f["variantes_v5"].get(nome) and "erro" not in f["variantes_v5"][nome]])
+
+    # ---- (l) VALIDACAO CRUZADA k-fold: cada regra sozinha contra a base, em TODOS os filmes, por dobra
+    import zlib as _z
+    K = 4
+    print()
+    print("== (l) VALIDACAO CRUZADA k=%d (particao fixa: filmes ordenados por crc32(id) dentro de cada estrato (SO_DESLOCAMENTO, ha_legenda_boa) e dobra = posicao %% k)" % K)
+    print("   Regra de passagem: ganha SD certos em >= k-1 dobras (e nunca perde mais do que ganha numa dobra) E 0 erros novos no total (catastrofe/estragou/aplicou errado que a base nao tinha).")
+    print("   Aviso: orc12/contra1/tol150/voto/adaptfb/refmore e sfr foram afinados nos filmes de dev (crc%10>=3); mscore e as regras de determinismo nao tem parametros afinados com estes filmes. Dobra 'afinada' = parte dos filmes de dev.")
+    estr = {}
+    for f in var_films:
+        estr.setdefault((f["id"] in sd_ids, f.get("pt_boas", 0) > 0), []).append(f)
+    dobra = {}
+    for k_, lst in estr.items():
+        for i, f in enumerate(sorted(lst, key=lambda x: _z.crc32(x["id"].encode()))):
+            dobra[f["id"]] = i % K
+    print("   filmes por dobra (total/SD): %s" % "  ".join("D%d=%d/%d" % (d, sum(1 for v in dobra.values() if v == d), sum(1 for i_, v in dobra.items() if v == d and i_ in sd_ids)) for d in range(K)))
+    def _v(f, nome):
+        m = f["motor_v5"] if nome == "base" else (f["variantes_v5"].get(nome))
+        return None if (m is None or "erro" in m) else m
+    print("     %-12s %s | %s | %-9s %-9s %-8s %-9s | veredito" % ("variante", " ".join("D%d ganha/perde" % d for d in range(K)), "SD certos tot", "catas/estr/aplE novos", "", "", "pioradas"))
+    for nome in nomes:
+        if nome == "base":
+            continue
+        gp = []
+        novos = {"catastrofe": [], "estragou": [], "aplicou_errado": []}
+        pior = []
+        sd_tot = 0
+        for d in range(K):
+            g = p = 0
+            for f in var_films:
+                if dobra[f["id"]] != d or f["id"] not in sd_ids:
+                    continue
+                b, v = _v(f, "base"), _v(f, nome)
+                if v is None:
+                    continue
+                if ok(v) and not ok(b):
+                    g += 1
+                if ok(b) and not ok(v):
+                    p += 1
+            gp.append((g, p))
+        for f in var_films:
+            b, v = _v(f, "base"), _v(f, nome)
+            if v is None:
+                continue
+            if f["id"] in sd_ids and ok(v):
+                sd_tot += 1
+            for c in dano(v):
+                if c not in dano(b):
+                    novos[c].append(f["id"][:20])
+            if b.get("certaN0") == 1 and v.get("certaN1") != 1:
+                pior.append(f["id"][:20])
+        dobras_ganho = sum(1 for g, p in gp if g > 0 and g >= p)
+        n_novos = sum(len(x) for x in novos.values())
+        passa = dobras_ganho >= K - 1 and n_novos == 0
+        print("     %-12s %s | %13d | %d/%d/%d novos %s | pioradas=%d | %s (dobras com ganho=%d)" % (nome, " ".join("   +%d/-%d    " % gpi for gpi in gp), sd_tot, len(novos["catastrofe"]), len(novos["estragou"]), len(novos["aplicou_errado"]), ",".join(sum(novos.values(), [])), len(pior), "PASSA" if passa else "nao passa", dobras_ganho))
+    base_sd = [sum(1 for f in var_films if dobra[f["id"]] == d and f["id"] in sd_ids and ok(_v(f, "base"))) for d in range(K)]
+    n_sd = [sum(1 for f in var_films if dobra[f["id"]] == d and f["id"] in sd_ids) for d in range(K)]
+    print("   base v5.1: SD certos por dobra %s de %s (total %d/%d)" % (base_sd, n_sd, sum(base_sd), sum(n_sd)))
+    print("   SD certos por dobra (variante: D0 D1 D2 D3 | total) e quantos filmes SD sao 'afinados' (dev) vs 'antigo TEST'")
+    for nome in nomes:
+        row = [sum(1 for f in var_films if dobra[f["id"]] == d and f["id"] in sd_ids and ok(_v(f, nome))) for d in range(K)]
+        dev = sum(1 for f in var_films if f["id"] in sd_ids and ok(_v(f, nome)) and _z.crc32(f["id"].encode()) % 10 >= 3)
+        tst = sum(1 for f in var_films if f["id"] in sd_ids and ok(_v(f, nome)) and _z.crc32(f["id"].encode()) % 10 < 3)
+        print("     %-12s %s | %d  (dev %d, antigo-TEST %d)" % (nome, row, sum(row), dev, tst))
+    print("   ja-certas pioradas por variante (certaN0=1 e deixa de estar certa): ver KPIs 'estr' acima; instabilidade entre sementes: bloco DETERMINISMO (inclui todas as variantes desta corrida)")

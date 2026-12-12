@@ -76,11 +76,12 @@ public final class V5Flow {
     static final class GroupInfo { int g; Cue[] mask; boolean hasPt; ArrayList<Arbiter.Obs> obs = new ArrayList<>(); }
 
     public static Out run(SubIn[] subs0, int act0, long durMs, long posMs, long lenMs, Grab grab0, AudioAligner.Params AP, Arbiter.Params AB, Consensus.Params CP, long nowMs) throws Exception {
-        if (!AB.determ || subs0.length < 2) return run0(subs0, act0, durMs, posMs, lenMs, grab0, AP, AB, CP, nowMs);
+        boolean doOrder = AB.determ || AB.detOrder, doRetry = AB.determ || AB.detRetry;
+        if (!(doOrder || doRetry) || subs0.length < 2) return run0(subs0, act0, durMs, posMs, lenMs, grab0, AP, AB, CP, nowMs);
         // determ: ordem canónica das legendas (o consenso e os desempates deixam de depender da ordem de chegada) e 1 repetição por janela falhada (nunca uma posição substituta)
         Integer[] ord = new Integer[subs0.length];
         for (int i = 0; i < ord.length; i++) ord[i] = i;
-        java.util.Arrays.sort(ord, (a, b) -> {
+        if (doOrder) java.util.Arrays.sort(ord, (a, b) -> {
             String ka = subs0[a].key != null ? subs0[a].key : subs0[a].id, kb = subs0[b].key != null ? subs0[b].key : subs0[b].id;
             int c = ka.compareTo(kb);
             return c != 0 ? c : Integer.compare(a, b);
@@ -88,7 +89,8 @@ public final class V5Flow {
         SubIn[] subs = new SubIn[subs0.length];
         int act = 0;
         for (int i = 0; i < ord.length; i++) { subs[i] = subs0[ord[i]]; if (ord[i] == act0) act = i; }
-        Grab grab = (st, ln) -> { Window w = grab0.get(st, ln); return w != null ? w : grab0.get(st, ln); };
+        final boolean retry = doRetry;
+        Grab grab = (st, ln) -> { Window w = grab0.get(st, ln); return w != null || !retry ? w : grab0.get(st, ln); };
         Out o = run0(subs, act, durMs, posMs, lenMs, grab, AP, AB, CP, nowMs);
         if (o.chosen >= 0 && o.chosen < ord.length) o.chosen = ord[o.chosen];
         return o;

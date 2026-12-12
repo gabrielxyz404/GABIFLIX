@@ -90,6 +90,8 @@ public final class Arbiter {
         public boolean detNext = false;
         /** determ sem a trava LORO (so a ordem canonica e a repeticao por janela falhada) */
         public boolean detNoLoro = false;
+        /** so a ordem canonica das legendas (sem repeticao) / so a repeticao por janela falhada (sem ordem canonica): para separar os efeitos */
+        public boolean detOrder = false, detRetry = false;
         /** estabilidade por subamostras (sem 1/3 do filme de cada vez): se o APPLY so aparece em alguns, NEED_MORE */
         public boolean detStab = false;
         public double memberVoteMinCov = 0.45, memberVoteMinZ = 20;

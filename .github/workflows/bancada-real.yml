@@ -48,6 +48,7 @@ jobs:
           [ -n "$m" ] && n=$m
           so=""
           echo "$MSG" | grep -q '\[so=teste\]' && so=teste
+          echo "$MSG" | grep -q '\[todos\]' && so=todos
           maxcat=${IN_MAX:-90}
           [ "$n" -gt 0 ] && [ "$novo" = true ] && maxcat=$n
           if [ "$n" -gt 0 ]; then s=$(( n < 16 ? n : 16 )); else s=16; fi
@@ -132,6 +133,7 @@ jobs:
       - name: Correr os filmes
         env:
           SO_TESTE: ${{ needs.plano.outputs.so == 'teste' && '1' || '0' }}
+          SO_TODOS: ${{ needs.plano.outputs.so == 'todos' && '1' || '0' }}
         run: |
           mkdir -p cache-filmes res
           while read id; do
@@ -177,6 +179,7 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           if echo "$MSG" | grep -q '\[teste\]'; then export TESTE=1; fi
+          if echo "$MSG" | grep -q '\[todos\]'; then export TESTE=1; export TODOS=1; fi
           python3 tools/bancada-real/compara.py res compara.md | head -150
           cat compara.md >> $GITHUB_STEP_SUMMARY
           python3 tools/bancada-real/diagnostico.py res | tee diagnostico.txt

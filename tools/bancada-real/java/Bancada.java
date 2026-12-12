@@ -258,9 +258,10 @@ public final class Bancada {
             // as variantes do arbitro sobre as MESMAS janelas (so no desenvolvimento: o teste fica fechado)
             boolean teste = (crc32(ctx.id) % 10) < 3;
             final boolean soTeste = "1".equals(System.getenv("SO_TESTE"));   // 8.a corrida: a prova final no TESTE (uma vez, so as variantes de variantesTeste())
-            if ((soTeste ? teste : !teste) && !"0".equals(System.getenv("VARIANTES")) && !"ERROR".equals(e5.kind)) {
+            final boolean soTodos = "1".equals(System.getenv("SO_TODOS"));   // validacao cruzada: as variantes em TODOS os filmes
+            if ((soTodos || (soTeste ? teste : !teste)) && !"0".equals(System.getenv("VARIANTES")) && !"ERROR".equals(e5.kind)) {
                 J vj = new J().obj();
-                for (Map.Entry<String, String[]> ve : (soTeste ? variantesTeste() : variantes()).entrySet()) {
+                for (Map.Entry<String, String[]> ve : (soTeste && !soTodos ? variantesTeste() : variantes()).entrySet()) {
                     try {
                         final String[] toks = ve.getValue();
                         Eng ev = engineV5(ctx, pool, (ab, ap) -> { for (String t : toks) aplicaVar(t, ab, ap); });
@@ -270,9 +271,9 @@ public final class Bancada {
                 j.raw("variantes_v5", vj.end().toString());
                 if (!"0".equals(System.getenv("SIMFALHAS"))) {
                     J sj = new J().obj();
-                    Map<String, String[]> all = soTeste ? variantesTeste() : variantes();
+                    Map<String, String[]> all = soTeste && !soTodos ? variantesTeste() : variantes();
                     for (String nome : all.keySet()) {
-                        if (!SIM_VARS.contains(nome)) continue;
+                        if (SIM_VARS != null && !SIM_VARS.contains(nome)) continue;
                         final String[] toks = all.get(nome);
                         StringBuilder arr = new StringBuilder("[");
                         for (int sd = -1; sd < 5; sd++) {
@@ -750,17 +751,16 @@ public final class Bancada {
     static String[] cat(String[]... p) { ArrayList<String> r = new ArrayList<>(); for (String[] x : p) r.addAll(Arrays.asList(x)); return r.toArray(new String[0]); }
     static LinkedHashMap<String, String[]> variantes() {
         LinkedHashMap<String, String[]> m = new LinkedHashMap<>();
-        String[] SFR = cat(SAFE, new String[]{"adaptfb", "refmore"});
-        m.put("sfr", SFR);
-        // 10.a corrida: mscore, determ sem LORO e a combinacao
-        m.put("sfr+mscore", cat(SFR, new String[]{"mscore"}));
-        m.put("sfr+determnl", cat(SFR, new String[]{"determnl"}));
-        m.put("sfr+mscore+determnl", cat(SFR, new String[]{"mscore", "determnl"}));
+        // validacao cruzada (12.a corrida, todos os filmes): cada regra SOZINHA contra a base v5.1, mais sfr de referencia
+        m.put("base", new String[0]);
+        for (String t : new String[]{"orc12", "contra1", "tol150", "voto", "adaptfb", "refmore", "mscore", "detretry", "detorder"})
+            m.put(t, new String[]{t});
+        m.put("sfr", cat(SAFE, new String[]{"adaptfb", "refmore"}));
         return m;
     }
 
     /** as variantes com simulacao de falhas de rede (5 sementes, 15 % das janelas) */
-    static final java.util.Set<String> SIM_VARS = new java.util.HashSet<>(Arrays.asList("sfr", "sfr+mscore", "sfr+determnl", "sfr+mscore+determnl"));
+    static final java.util.Set<String> SIM_VARS = null;   // null = todas as variantes da corrida
 
     /** a prova final no conjunto TESTE: so o motor 6 proposto (preenchido depois da 7.a corrida; uma unica execucao, sem afinar depois) */
     static LinkedHashMap<String, String[]> variantesTeste() {
@@ -805,6 +805,8 @@ public final class Bancada {
             case "determ": ab.determ = true; break;                          // ordem canonica + 1 repeticao + LORO; falha = saltar a posicao
             case "determnext": ab.determ = true; ab.detNext = true; break;   // idem, mas falha = proxima posicao da lista
             case "determnl": ab.determ = true; ab.detNoLoro = true; break;   // determ sem a trava LORO (so ordem canonica + repeticao)
+            case "detorder": ab.detOrder = true; break;                      // so a ordem canonica
+            case "detretry": ab.detRetry = true; break;                      // so a repeticao por janela falhada
             case "detstab": ab.detStab = true; break;                        // estabilidade por subamostras (sem 1/3 de cada vez)
             case "mscoreshadow": ab.mscoreShadow = true; break;              // modo sombra: so regista
             case "mscore": ab.mscore = true; break;                          // troca de facto (margem 2,0)
