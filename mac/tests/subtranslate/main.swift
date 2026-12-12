@@ -70,13 +70,24 @@ func run() async {
     check(SubTranslate.pickSource(embeddedEn: false, hashEn: false, consensusEn: false) == nil, "fonte: nenhuma")
 
     // consenso por tempos
-    let a1 = (0..<100).map { Int64($0) * 4000 }, b1 = a1.map { $0 + 800 }, c1 = (0..<100).map { Int64($0) * 4000 + ($0 % 2 == 0 ? 30_000 : 60_000) }
+    let a1: [Int64] = (0..<100).map { Int64($0) * 4000 }
+    let b1: [Int64] = a1.map { $0 + 800 }
+    var c1: [Int64] = []
+    for i in 0..<100 { c1.append(Int64(i) * 4000 + (i % 2 == 0 ? 30_000 : 60_000)) }
     check(TradutorRegras.agree(a1, b1), "consenso: mesma versão")
     check(!TradutorRegras.agree(a1, c1), "consenso: outra versão")
     check(!TradutorRegras.agree(a1, nil), "consenso: sem dados")
 
     // validação: português + os mesmos tempos
-    func mk(_ n: Int, _ off: Int64, _ txt: String) -> String { (0..<n).map { "\($0 + 1)\n\(SubTranslate.fmt(off + Int64($0) * 4000)) --> \(SubTranslate.fmt(off + Int64($0) * 4000 + 2500))\n\(txt) \($0)\n" }.joined(separator: "\n") }
+    func mk(_ n: Int, _ off: Int64, _ txt: String) -> String {
+        var parts: [String] = []
+        for i in 0..<n {
+            let a: Int64 = off + Int64(i) * 4000
+            let b: Int64 = a + 2500
+            parts.append("\(i + 1)\n\(SubTranslate.fmt(a)) --> \(SubTranslate.fmt(b))\n\(txt) \(i)\n")
+        }
+        return parts.joined(separator: "\n")
+    }
     let enS = mk(60, 1000, "I am going home now"), ptOk = mk(60, 1000, "Eu não sei o que você quer fazer com isso, mas está tudo bem")
     check(TradutorRegras.validate(enS, ptOk) == nil, "validação: português com os mesmos tempos")
     check(TradutorRegras.validate(enS, mk(60, 1500, "Eu não sei o que você quer fazer com isso, mas está tudo bem")) != nil, "validação: tempos deslocados")
