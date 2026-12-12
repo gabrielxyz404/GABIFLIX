@@ -12,7 +12,9 @@ os.makedirs(OUT, exist_ok=True)
 URL = BASE + "/ui/index.html"
 AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 # regista quando a camada sai do documento e se a Início (.fp-nv-svc) já estava desenhada nessa altura
-OBS = """(function(){window.__ab={saiu:null,inicioAntes:null,viu:null};
+OBS = """(function(){window.__ab={saiu:null,inicioAntes:null,viu:null,ini:null};
+ // o relógio da animação só começa no primeiro quadro pintado (em CI, com 30 scripts a correr, pode atrasar-se); a duração conta-se daí
+ document.addEventListener('animationstart',function(e){if(e.target&&e.target.id==='abertura'&&window.__ab.ini===null)window.__ab.ini=performance.now()},true);
  function ver(){var e=document.getElementById('abertura');
   if(e&&window.__ab.viu===null&&getComputedStyle(e).display!=='none')window.__ab.viu=performance.now();
   if(!e&&window.__ab.viu!==null&&window.__ab.saiu===null){window.__ab.saiu=performance.now();window.__ab.inicioAntes=!!document.querySelector('#view > *')}}
@@ -49,8 +51,8 @@ def run():
             check(f"{tag}: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada", s["existe"] and s["display"] != "none" and s["txt"] == "FPFramePlay" and all(n and n != "none" for n in s["fa"]) and len(s["fa"]) == 3, s)
             # sai sozinha, em <= 2 s
             pg.wait_for_function("window.__ab && window.__ab.saiu !== null", timeout=6000)
-            ab = pg.evaluate("window.__ab"); dur = ab["saiu"] - ab["viu"]
-            check(f"{tag}: sai sozinha em <= 2 s (visível {dur:.0f} ms)", 1000 <= dur <= 2000 + (150 if ENGINE == "webkit" else 0), ab)
+            ab = pg.evaluate("window.__ab"); dur = ab["saiu"] - ab["ini"]
+            check(f"{tag}: sai sozinha em <= 2 s depois de começar a animar ({dur:.0f} ms; {ab['saiu']:.0f} ms desde o pedido da página)", 1000 <= dur <= 2000, ab)
             check(f"{tag}: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)", ab["inicioAntes"] is True, ab)
             pg.wait_for_selector(".fp-nv-svc", state="attached", timeout=20000)
             # não volta ao navegar nem ao recarregar
@@ -99,12 +101,12 @@ def run():
             # movimento reduzido: um fade curto, sem as faces a viajar
             ctx = novo(b, prof, reduced=True); pg = ctx.new_page(); errs = []; common.collect_errors(pg, errs)
             pg.goto(URL, wait_until="commit"); pg.wait_for_selector("#abertura", state="visible", timeout=5000); s = estado(pg)
-            pg.wait_for_function("window.__ab.saiu !== null", timeout=4000); ab = pg.evaluate("window.__ab"); dur = ab["saiu"] - ab["viu"]
+            pg.wait_for_function("window.__ab.saiu !== null", timeout=4000); ab = pg.evaluate("window.__ab"); dur = ab["saiu"] - ab["ini"]
             check(f"{tag}: movimento reduzido: só um fade curto ({dur:.0f} ms), sem animar as faces", all(n == "none" for n in s["fa"]) and dur <= 1200, (s["fa"], ab))
             check(f"{tag}: sem erros na consola (movimento reduzido)", not errs, errs[:3]); ctx.close()
 
         # só transform e opacity nas animações da abertura (sem tocar no layout nem na pintura)
-        ctx = novo(b, "phone"); pg = ctx.new_page(); pg.goto(URL, wait_until="commit"); pg.wait_for_selector("#abertura", state="attached", timeout=5000)
+        ctx = novo(b, "phone"); pg = ctx.new_page(); pg.goto(URL, wait_until="load"); pg.wait_for_function("[].some.call(document.styleSheets,function(s){try{return [].some.call(s.cssRules,function(r){return r.name==='ab-top'})}catch(e){return false}})", timeout=10000)
         props = pg.evaluate("""(function(){var o={};for(var sh of document.styleSheets){try{for(var r of sh.cssRules){var rs=r.type===7?[r]:(r.cssRules&&r.cssText.indexOf('@media')===0?[].filter.call(r.cssRules,function(x){return x.type===7}):[]);
           rs.forEach(function(k){if(/^ab-/.test(k.name)){for(var f of k.cssRules){for(var i=0;i<f.style.length;i++)o[f.style[i]]=1}}})}}catch(e){}}return Object.keys(o)})()""")
         check(f"{ENGINE}: as animações da abertura só mexem em transform e opacity", props and set(props) <= {"transform", "opacity"}, props)
