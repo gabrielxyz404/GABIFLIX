@@ -1,0 +1,20 @@
+{
+  "_": "Casos partilhados (JVM, Node, Swift) da 'língua de legendas preferida': IdiomaLegendas.java, ui/js/i18n.js, mac/Sources/Idioma.swift. rank: 0 = variante principal da língua, 1 = secundária, -1 = não é desta língua.",
+  "preferidas": {
+    "pt": ["pt-PT", "pt-BR"],
+    "es": ["es-ES", "es-419"],
+    "en": ["en"],
+    "fr": ["fr-FR", "fr-CA"],
+    "de": ["de"]
+  },
+  "casos": [
+    ["pt", "por", 0], ["pt", "pt", 0], ["pt", "pt-pt", 0], ["pt", "pt_PT", 0], ["pt", "PT-PT", 0], ["pt", "pob", 1], ["pt", "pt-br", 1], ["pt", "ptbr", 1], ["pt", "ptb", 1],
+    ["pt", "eng", -1], ["pt", "spa", -1], ["pt", "", -1], ["pt", "xx", -1],
+    ["es", "spa", 0], ["es", "es", 0], ["es", "es-es", 0], ["es", "spn", 0], ["es", "spl", 1], ["es", "es-419", 1], ["es", "es-la", 1], ["es", "es-MX", 1], ["es", "por", -1], ["es", "pob", -1],
+    ["en", "eng", 0], ["en", "en", 0], ["en", "en-us", 0], ["en", "en-GB", 0], ["en", "spa", -1], ["en", "por", -1],
+    ["fr", "fre", 0], ["fr", "fra", 0], ["fr", "fr", 0], ["fr", "fr-fr", 0], ["fr", "fr-ca", 1], ["fr", "frc", 1], ["fr", "ger", -1], ["fr", "eng", -1],
+    ["de", "ger", 0], ["de", "deu", 0], ["de", "de", 0], ["de", "de-de", 0], ["de", "de-at", 0], ["de", "eng", -1], ["de", "fre", -1],
+    ["xx", "por", 0], ["", "pob", 1]
+  ],
+  "sistema": [["pt-PT", "pt"], ["pt_BR", "pt"], ["en-US", "en"], ["EN", "en"], ["es", "es"], ["es-MX", "es"], ["fr-CA", "fr"], ["de_AT", "de"], ["it", "pt"], ["ja", "pt"], ["", "pt"], ["zh-Hans", "pt"]]
+}

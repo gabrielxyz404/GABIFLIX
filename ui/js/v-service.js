@@ -142,7 +142,7 @@
         FP.openTitle(m, svc);
     }
     function posterEl(m, numbered, ctx) {
-        var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);
+        var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || FP.t('Título')); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);
         var img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); };
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
@@ -163,11 +163,11 @@
             hero.appendChild(bg);
         }
         var inner = el('div', 'fp-hero-inner');
-        inner.appendChild(el('span', 'fp-hero-tag', 'Em destaque'));
-        inner.appendChild(el('div', 'fp-hero-title', m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
+        inner.appendChild(el('span', 'fp-hero-tag', FP.t('Em destaque')));
+        inner.appendChild(el('div', 'fp-hero-title', m ? m.name : (m === false ? FP.t('Destaque indisponível') : FP.t('A carregar…'))));
         if (m && m.releaseInfo) inner.appendChild(el('div', 'fp-hero-text', m.releaseInfo));
         var actions = el('div', 'fp-hero-actions');
-        var play = el('button', 'fp-hero-btn is-primary', '▶ Ver'), info = el('button', 'fp-hero-btn', 'Mais informações');
+        var play = el('button', 'fp-hero-btn is-primary', '▶ ' + FP.t('Ver')), info = el('button', 'fp-hero-btn', FP.t('Mais informações'));
         play.type = info.type = 'button';
         if (m) { play.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); info.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); }
         else play.disabled = info.disabled = true;
@@ -213,28 +213,28 @@
     function genrePicker(head, titleEl, track, row, list, sec, gr, ctx) {
         var counts = [], opts = [];
         list.forEach(function (m) { if (m.g) m.g.forEach(function (i) { counts[i] = (counts[i] || 0) + 1; }); });
-        GENRE_NAMES.forEach(function (n, i) { if (counts[i]) opts.push({ i: i, name: n, n: counts[i] }); });
+        GENRE_NAMES.forEach(function (n, i) { if (counts[i]) opts.push({ i: i, name: FP.t(n), n: counts[i] }); });
         if (!opts.length) return;
-        opts.sort(function (a, b) { return a.name.localeCompare(b.name, 'pt'); });
+        opts.sort(function (a, b) { return a.name.localeCompare(b.name, FP.i18n.locale()); });
         var sel = curSel && curSel[sec.file] != null && counts[curSel[sec.file]] ? curSel[sec.file] : null;
-        var wrap = el('span', 'fp-genre-wrap'), btn = el('button', 'fp-genre-btn'), lbl = el('span', 'fp-genre-lbl', 'Género');
+        var wrap = el('span', 'fp-genre-wrap'), btn = el('button', 'fp-genre-btn'), lbl = el('span', 'fp-genre-lbl', FP.t('Género'));
         btn.type = 'button'; btn.setAttribute('data-fp', 'genre-btn'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
         btn.appendChild(lbl); btn.appendChild(FP.svg('M6 9l6 6 6-6', 14, false, 2.4));
         wrap.appendChild(btn); head.appendChild(wrap);
-        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i] || 'Género'; };
+        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i] ? FP.t(GENRE_NAMES[i]) : FP.t('Género'); };
 
         function apply(i) {
             sel = i;
             if (curSel) { if (i == null) delete curSel[sec.file]; else curSel[sec.file] = i; }
             var l = i == null ? list : list.filter(function (m) { return m.g && m.g.indexOf(i) >= 0; });
-            titleEl.textContent = i == null ? sec.title : sec.title + ' › ' + nameOf(i);
+            titleEl.textContent = i == null ? FP.t(sec.title) : FP.t(sec.title) + ' › ' + nameOf(i);
             titleEl.title = titleEl.textContent;
-            lbl.textContent = i == null ? 'Género' : nameOf(i);
+            lbl.textContent = i == null ? FP.t('Género') : nameOf(i);
             btn.classList.toggle('is-set', i != null);
-            btn.setAttribute('aria-label', 'Filtrar por género: ' + (i == null ? 'todos' : nameOf(i)));
+            btn.setAttribute('aria-label', i == null ? FP.t('Filtrar por género: todos') : FP.t('Filtrar por género: {0}', nameOf(i)));
             gr.set(l);
             track.hidden = !l.length;
-            if (!l.length) { if (!msg) { msg = el('div', 'fp-row-msg', 'Nenhum título deste género.'); msg.setAttribute('role', 'status'); } track.after(msg); }
+            if (!l.length) { if (!msg) { msg = el('div', 'fp-row-msg', FP.t('Nenhum título deste género.')); msg.setAttribute('role', 'status'); } track.after(msg); }
             else if (msg) { msg.remove(); }
         }
         function closeNow() {
@@ -279,15 +279,15 @@
             if (phone) {
                 scrim = el('div', 'fp-genre-scrim'); document.body.appendChild(scrim);
                 var handle = el('div', 'fp-genre-handle'); pop.appendChild(handle);
-                pop.appendChild(el('div', 'fp-genre-head', 'Género'));
+                pop.appendChild(el('div', 'fp-genre-head', FP.t('Género')));
                 var y0 = null;   // arrastar o puxador para baixo fecha a folha
                 pop.addEventListener('pointerdown', function (e) { if (e.target.closest('.fp-genre-handle,.fp-genre-head')) y0 = e.clientY; });
                 pop.addEventListener('pointermove', function (e) { if (y0 != null && e.clientY - y0 > 0) pop.style.transform = 'translateY(' + (e.clientY - y0) + 'px)'; });
                 var end = function (e) { if (y0 == null) return; var d = e.clientY - y0; y0 = null; pop.style.transform = ''; if (d > 70) close(true); };
                 pop.addEventListener('pointerup', end); pop.addEventListener('pointercancel', end);
             }
-            var box = el('div', 'fp-genre-list'); box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Género');
-            [{ i: null, name: sec.title, n: list.length }].concat(opts).forEach(function (o, k) {
+            var box = el('div', 'fp-genre-list'); box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', FP.t('Género'));
+            [{ i: null, name: FP.t(sec.title), n: list.length }].concat(opts).forEach(function (o, k) {
                 var on = (o.i == null ? sel == null : sel === o.i), b = el('button', 'fp-genre-opt' + (k === 0 ? ' is-all' : '') + (on ? ' is-on' : ''));
                 b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.setAttribute('data-fp', 'genre-opt'); b.setAttribute('data-g', o.i == null ? '' : String(o.i));
                 b.appendChild(el('span', 'fp-genre-name', o.name)); b.appendChild(el('span', 'fp-genre-n', String(o.n))); var ck = FP.svg('M5 12.5l4.5 4.5L19 7.5', 16, false, 2.6); ck.setAttribute('class', 'fp-genre-ck'); b.appendChild(ck);
@@ -319,7 +319,7 @@
     }
     function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title', FP.t(sec.title)), head = null;
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track');
         row.appendChild(track);
@@ -334,7 +334,7 @@
             if (!ctx.alive()) return;
             track.innerHTML = '';
             if (!list.length && sec.hideEmpty) { row.remove(); return; }
-            if (!list.length) { row.replaceChild(el('div', 'fp-row-msg', 'Nenhum título encontrado.'), track); if (onFirst) onFirst(false); return; }
+            if (!list.length) { row.replaceChild(el('div', 'fp-row-msg', FP.t('Nenhum título encontrado.')), track); if (onFirst) onFirst(false); return; }
             if (sec.grid) { var gr = fillGrid(track, list, sec, ctx); if (head) genrePicker(head, titleEl, track, row, list, sec, gr, ctx); }
             else {
                 var frag = document.createDocumentFragment();
@@ -352,8 +352,8 @@
         }).catch(function () {
             fin();
             if (!ctx.alive()) return;
-            var msg = el('div', 'fp-row-msg'); msg.appendChild(document.createTextNode('Não foi possível carregar. '));
-            var retry = el('button', 'fp-link', 'Tentar de novo'); retry.type = 'button';
+            var msg = el('div', 'fp-row-msg'); msg.appendChild(document.createTextNode(FP.t('Não foi possível carregar. ')));
+            var retry = el('button', 'fp-link', FP.t('Tentar de novo')); retry.type = 'button';
             retry.addEventListener('click', function () { row.replaceWith(renderSection(sec, ctx, onFirst)); });
             msg.appendChild(retry); row.replaceChild(msg, track); if (onFirst) onFirst(false);
         }); }
@@ -374,7 +374,7 @@
     }
     function renderContinue(ctx) {
         var s = ctx.s, row = el('section', 'fp-row'); row.hidden = true;
-        row.appendChild(el('h2', 'fp-row-title', 'Continuar a ver'));
+        row.appendChild(el('h2', 'fp-row-title', FP.t('Continuar a ver')));
         var track = el('div', 'fp-row-track'); row.appendChild(track);
         var items = FP.store.continueItems();
         if (!items.length) return row;
@@ -400,7 +400,7 @@
         // telemóvel: a cápsula do topo é de vidro tingido com a cor do serviço, semi-opaca (64 %): o conteúdo que rola por baixo ainda se adivinha e o logótipo lê-se sobre cartazes carregados
         (function () { var h = String(bg[1]).replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); rs.setProperty('--svc-cap', 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',.64)'); })();
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
-        var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
+        var tab = restore && restore.svc === s.id ? restore.tab : FP.t('Início'), pendingY = restore && restore.svc === s.id ? restore.y : 0;
         var sel = restore && restore.svc === s.id && restore.sel ? restore.sel : {};
         curSel = sel;
         restore = null;
@@ -452,7 +452,7 @@
             box.style.setProperty('--gf-on-brand', (s.id === 'appletv' || s.id === 'globoplay' || s.id === 'cinemateca') ? '#000' : '#fff');
             if (grad) box.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + grad.join(', ') + ')');
             var head = el('div', 'fp-svc-head');
-            var back = el('button', 'fp-back'); back.type = 'button'; back.setAttribute('aria-label', 'Voltar'); back.appendChild(FP.svg('M15 5l-7 7 7 7', 22, false, 2.4));
+            var back = el('button', 'fp-back'); back.type = 'button'; back.setAttribute('aria-label', FP.t('Voltar')); back.appendChild(FP.svg('M15 5l-7 7 7 7', 22, false, 2.4));
             back.addEventListener('click', FP.router.back);
             var nameEl = el('h1', 'fp-svc-name' + (grad ? ' fp-grad-text' : ''), s.name);
             FP.logos.when(s.id, function (lg) {   // o logótipo do serviço no lugar do nome (sem ele fica o nome)
@@ -465,7 +465,7 @@
             box.appendChild(head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
-                var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
+                var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), FP.t(t)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
                 b.addEventListener('click', function () { if (t === tab) return; tab = t; pendingY = 0; render(true); });
                 bar.appendChild(b);
             });
@@ -484,7 +484,7 @@
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         // o VLC do app guardou o progresso: refaz a fila Continuar a ver
         library = FP.on('library', function () {
-            var old = [].filter.call(page.querySelectorAll('.fp-row'), function (r) { var t = r.querySelector('.fp-row-title'); return t && t.textContent === 'Continuar a ver'; })[0];
+            var old = [].filter.call(page.querySelectorAll('.fp-row'), function (r) { var t = r.querySelector('.fp-row-title'); return t && t.textContent === FP.t('Continuar a ver'); })[0];
             if (old) old.replaceWith(renderContinue(ctx));
         });
         return {

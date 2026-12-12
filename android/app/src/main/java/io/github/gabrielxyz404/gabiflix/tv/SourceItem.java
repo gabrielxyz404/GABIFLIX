@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import io.github.gabrielxyz404.gabiflix.SourceRes;
 
 import java.util.ArrayList;
@@ -169,16 +170,16 @@ final class SourceItem {
         }
     }
 
-    String stateLabel() { return cached ? "⚡ Imediato" : "A preparar"; }
+    String stateLabel() { return cached ? Idioma.t("⚡ Imediato") : Idioma.t("A preparar"); }
 
     /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
     String kindLine() {
         List<String> p = new ArrayList<>();
-        if (not4k) p.add("não é 4K");
+        if (not4k) p.add(Idioma.t("não é 4K"));
         if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (qRank == 4 && !not4k) p.add("SDR");
         if (!audio.isEmpty()) p.add(audio);
-        if (subsPt) p.add("legendas PT");
-        return p.isEmpty() ? "Sem detalhes" : join(p);
+        if (subsPt) p.add(Idioma.t("legendas PT"));
+        return p.isEmpty() ? Idioma.t("Sem detalhes") : join(p);
     }
 
     /** "WEB-DL · 18,4 GB · PT" */
@@ -209,7 +210,7 @@ final class SourceItem {
     // ---------- grupos e a melhor fonte ----------
 
     /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
-    static String groupOf(int qRank) { return qRank == G_UPSCALED ? "4K (ampliado)" : qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : "Outras"; }
+    static String groupOf(int qRank) { return qRank == G_UPSCALED ? Idioma.t("4K (ampliado)") : qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : Idioma.t("Outras"); }
     static int groupRank(int qRank) { return qRank >= 2 ? qRank : 0; }
 
     int hdrRank() {

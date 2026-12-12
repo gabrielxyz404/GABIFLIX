@@ -249,13 +249,13 @@ public class MainActivity extends Activity {
         col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         col.setPadding(dp(32), dp(32), dp(32), dp(32));
         TextView title = new TextView(this);
-        title.setText("Sem ligação ao FramePlay");
+        title.setText(Idioma.t("Sem ligação ao FramePlay"));
         title.setTextColor(Color.WHITE);
         title.setTextSize(22);
         title.setGravity(android.view.Gravity.CENTER);
         title.setTypeface(PlayerUi.font(this, 700));
         TextView sub = new TextView(this);
-        sub.setText("Não foi possível abrir o site. Verifique a ligação à internet: tentamos outra vez sozinhos assim que ela voltar.");
+        sub.setText(Idioma.t("Não foi possível abrir o site. Verifique a ligação à internet: tentamos outra vez sozinhos assim que ela voltar."));
         sub.setTextColor(0xB3FFFFFF);
         sub.setTextSize(15);
         sub.setGravity(android.view.Gravity.CENTER);
@@ -264,7 +264,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.topMargin = dp(10);
         errorButton = new Button(this);
-        errorButton.setText("Tentar de novo");
+        errorButton.setText(Idioma.t("Tentar de novo"));
         errorButton.setAllCaps(false);
         errorButton.setTextColor(Color.WHITE);
         errorButton.setTextSize(16);
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
         errorView.setVisibility(View.VISIBLE);
         errorView.bringToFront();
         errorShown = true;
-        if (errorButton != null) { errorButton.setText("Tentar de novo"); errorButton.setEnabled(true); }
+        if (errorButton != null) { errorButton.setText(Idioma.t("Tentar de novo")); errorButton.setEnabled(true); }
         watchNetwork(true);
         // se a rede já está de pé mas o site ainda não responde, volta a tentar com espera crescente (8, 16, 30, 30… s); nunca em ciclo apertado
         uiH.removeCallbacks(autoRetry);
@@ -341,7 +341,7 @@ public class MainActivity extends Activity {
             if (!errorShown || !retrying || loadFailedNow) return;
             if (web != null && web.getProgress() >= 100) return;
             retrying = false;
-            if (errorButton != null) { errorButton.setText("Tentar de novo"); errorButton.setEnabled(true); }
+            if (errorButton != null) { errorButton.setText(Idioma.t("Tentar de novo")); errorButton.setEnabled(true); }
             uiH.postDelayed(autoRetry, 8_000L);
         }, 25_000L);
     }
@@ -414,6 +414,7 @@ public class MainActivity extends Activity {
             + "checkUpdate:function(){send('checkUpdate',[])},"
             + "progressAck:function(a){send('progressAck',[a])},"
             + "openSubtitleTest:function(a){send('openSubtitleTest',[a])},"
+            + "setLanguage:function(a){send('setLanguage',[a])},"
             + "version:function(){return 5}};"
             + "})();";
 
@@ -670,6 +671,10 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> SubTestActivity.open(MainActivity.this, authKey));
         }
 
+        /** Definições > Idioma (site): guarda a língua também aqui, para os textos nativos (erro de ligação, atualização, player) */
+        @JavascriptInterface
+        public void setLanguage(String code) { Idioma.definir(MainActivity.this, code); }
+
         /** a página recebeu o progresso entregue no onResume (ver deliverPlayerProgress) */
         @JavascriptInterface
         public void progressAck(String gen) { runOnUiThread(() -> progressAcked(gen)); }
@@ -689,6 +694,7 @@ public class MainActivity extends Activity {
                     case "checkUpdate": checkUpdate(); break;
                     case "progressAck": progressAck(arg(a, 0)); break;
                     case "openSubtitleTest": openSubtitleTest(arg(a, 0)); break;
+                    case "setLanguage": setLanguage(arg(a, 0)); break;
                     default: break;
                 }
             } catch (Exception ignored) {}

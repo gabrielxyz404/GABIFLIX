@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -46,7 +47,7 @@ public class TvSearchActivity extends TvBase {
         root.setPadding(Ui.dp(this, 28), Ui.dp(this, 18), Ui.dp(this, 28), 0);
 
         input = new EditText(this);
-        input.setHint("Pesquisar filmes e séries");
+        input.setHint(Idioma.t("Pesquisar filmes e séries"));
         input.setHintTextColor(0x80FFFFFF);
         input.setTextColor(Ui.TEXT);
         input.setTextSize(20);
@@ -141,25 +142,25 @@ public class TvSearchActivity extends TvBase {
         String q = input.getText().toString().trim();
         final int my = ++seq;
         if (q.length() < 2) { adapter.set(null); status.setText(""); return; }
-        status.setText("A procurar…");
+        status.setText(Idioma.t("A procurar…"));
         Net.async(() -> {
             // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
             List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
             if (!local.isEmpty()) Net.MAIN.post(() -> {
                 if (my != seq || !alive()) return;
                 adapter.set(local);
-                status.setText(local.size() + " resultados · procurando mais…");
+                status.setText(Idioma.t("{0} resultados · a procurar mais…", local.size()));
                 focusGridIfReady();
             });
             return LocalSearch.merge(local, Conta.search(q));
         }, (list, err) -> {
             if (my != seq || !alive()) return;
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local
-                status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifique a internet.");
+                status.setText(adapter.getItemCount() > 0 ? Idioma.t("{0} resultados · sem ligação para procurar mais", adapter.getItemCount()) : Idioma.t("Não foi possível pesquisar. Verifique a internet."));
                 return;
             }
             adapter.set(list);
-            status.setText(list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");
+            status.setText(list.isEmpty() ? Idioma.t("Nada encontrado para \"{0}\".", q) : Idioma.n("{0} resultado", "{0} resultados", list.size()));
             if (list.isEmpty()) focusWhenResults = false; else focusGridIfReady();
         });
     }

@@ -1,0 +1,151 @@
+name: Idiomas - provas (sem publicar)
+
+# Língua da interface (Português, English, Español, Français, Deutsch). NUNCA publica nada (não toca em android.yml, mac.yml nem nas releases).
+# - regras: catálogo i18n/*.txt em dia com os ficheiros gerados, versões do índice, sintaxe do JS e os testes de Node (dicionários, FP.t, língua de legendas preferida).
+# - web: Definições > Idioma e as 5 línguas nas páginas principais (telemóvel e Mac, Chromium e WebKit), com capturas.
+# - tv / telemovel: emuladores com APK de teste; capturas das Definições e de ecrãs principais em alemão e inglês.
+# Dispara ao enviar um branch idiomas-run-<n> (ou à mão); as capturas vão para idiomas-out-<branch>-<parte>.
+on:
+  push:
+    branches: ['idiomas-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Catálogo em dia
+        run: python3 tools/idiomas/gerar.py --check
+      - name: Versões dos ficheiros no índice em dia
+        run: python3 tools/ui-versao.py --check
+      - name: Sintaxe do JS da UI
+        run: for f in ui/js/*.js; do node --check "$f" || exit 1; done
+      - name: Testes de Node
+        run: node --test tools/idiomas/i18n.test.js
+          node tools/continuar-netflix-test/continuar.test.js | tail -20
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Playwright (Python)
+        run: |
+          pip install playwright pillow numpy >/dev/null
+          python3 -m playwright install --with-deps ${{ matrix.motor }} >/dev/null
+      - name: Servir o ramo (8099)
+        run: |
+          nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
+          sleep 2; curl -sI http://localhost:8099/ui/index.html | head -1
+      - name: Provas
+        env:
+          ENGINE: ${{ matrix.motor }}
+          BASE: http://localhost:8099
+          OUT: /tmp/out
+        run: |
+          mkdir -p /tmp/out; cd tools/ui-propria-test
+          python3 idiomas_web.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/idiomas_web.log
+          exit ${PIPESTATUS[0]}
+      - name: Guardar
+        if: always()
+        run: |
+          cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm provas
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:idiomas-out-${{ github.ref_name }}-web-${{ matrix.motor }}
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK de teste (x86 e x86_64)
+        env:
+          GABIFLIX_ABIS: x86,x86_64
+          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
+        run: gradle -p android assembleRelease --no-daemon -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+  tv:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apks }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de TV
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/idiomas/tv-idiomas.sh apks/app-release.apk
+      - name: Publicar as capturas
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:idiomas-out-${{ github.ref_name }}-tv
+
+  telemovel:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apks }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de telemóvel
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/idiomas/tel-idiomas.sh apks/app-release.apk
+      - name: Publicar as capturas
+        if: always()
+        run: |
+          cd shots-tel || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm fotos
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:idiomas-out-${{ github.ref_name }}-telemovel

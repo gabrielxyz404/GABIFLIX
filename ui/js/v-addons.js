@@ -39,7 +39,7 @@
     function modal(o) {
         var ov = el('div', 'fp-md ' + (o.cls || '')), box = el('div', 'fp-md-box'); box.tabIndex = 0; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', o.title);
         var bg = el('div', 'fp-md-bg'); if (o.background) bg.style.backgroundImage = 'url("' + o.background + '")';
-        var x = el('div', 'fp-md-x'); x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Fechar'); x.appendChild(FP.line('close'));
+        var x = el('div', 'fp-md-x'); x.tabIndex = 0; x.setAttribute('role', 'button'); x.setAttribute('aria-label', FP.t('Fechar')); x.appendChild(FP.line('close'));
         var ct = el('div', 'fp-md-content'), title = el('div', 'fp-md-title', o.title), body = el('div', 'fp-md-body'), bts = el('div', 'fp-md-btns');
         box.appendChild(bg); box.appendChild(x); ct.appendChild(title); body.appendChild(o.body); ct.appendChild(body);
         var btnEls = [];
@@ -74,12 +74,12 @@
         ext: 'M10 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V14M14 4h6v6M20 4l-9 9', volta: 'M4 9h11a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4'
     };
     function icon(n, s) { var e = FP.svg(IC[n], s || 20, false, '1.8'); e.setAttribute('class', 'fp-ap-i'); return e; }
-    var PAPEL = { fonte: 'Fontes', leg: 'Legendas', cat: 'Catálogos', ficha: 'Fichas' };
-    var GRUPO = { fonte: 'Fontes', leg: 'Legendas', cat: 'Catálogos e fichas' };
+    var PAPEL = { fonte: FP.t('Fontes'), leg: FP.t('Legendas'), cat: FP.t('Catálogos'), ficha: FP.t('Fichas') };
+    var GRUPO = { fonte: FP.t('Fontes'), leg: FP.t('Legendas'), cat: FP.t('Catálogos e fichas') };
     function noop() {}
     function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
     function secure(url) { return String(url).replace(/^stremio:\/\//i, 'https://'); }
-    function nomeDe(m) { var n = typeof m.name === 'string' && m.name.trim() ? m.name.trim() : m.id; return String(n || 'Addon').replace(/stremio/gi, 'FramePlay'); }
+    function nomeDe(m) { var n = typeof m.name === 'string' && m.name.trim() ? m.name.trim() : m.id; return String(n || FP.t('Addon')).replace(/stremio/gi, 'FramePlay'); }
     function recursos(m) { return (m.resources || []).map(function (r) { return typeof r === 'string' ? r : r && r.name; }); }
     // para que serve: vem do manifesto (stream = Fontes, subtitles = Legendas, catalog = Catálogos, meta = Fichas)
     function papeis(m) {
@@ -91,25 +91,25 @@
         return out;
     }
     function noGrupo(m, g) { var p = papeis(m); return g === 'cat' ? (p.indexOf('cat') >= 0 || p.indexOf('ficha') >= 0) : p.indexOf(g) >= 0; }
-    var TIPOS = { movie: 'filmes', series: 'séries', anime: 'anime' };   // os outros (other, channel, tv...) não aparecem
+    var TIPOS = { movie: FP.t('filmes'), series: FP.t('séries'), anime: FP.t('anime') };   // os outros (other, channel, tv...) não aparecem
     function juntar(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
     function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
     function tipos(m) { return juntar(Object.keys(TIPOS).filter(function (k) { return (m.types || []).indexOf(k) >= 0; }).map(function (k) { return TIPOS[k]; })); }
     // frases que se conhecem (tradução) e, nas outras, uma frase gerada pelo papel; a descrição do autor (em inglês) não se mostra
     var CONHECIDAS = [
-        [/^the official addon for movie and series catalogs/i, 'Catálogos e fichas de filmes e séries.'],
-        [/^provides torrent streams from scraped torrent providers/i, 'Procura fontes de vídeo (torrents) para filmes e séries.'],
-        [/^opensubtitles v3 addon/i, 'Dá legendas do OpenSubtitles em muitas línguas.']
+        [/^the official addon for movie and series catalogs/i, FP.t('Catálogos e fichas de filmes e séries.')],
+        [/^provides torrent streams from scraped torrent providers/i, FP.t('Procura fontes de vídeo (torrents) para filmes e séries.')],
+        [/^opensubtitles v3 addon/i, FP.t('Dá legendas do OpenSubtitles em muitas línguas.')]
     ];
     function frase(m) {
         var d = typeof m.description === 'string' ? m.description.trim() : '', i;
         for (i = 0; i < CONHECIDAS.length; i++) if (CONHECIDAS[i][0].test(d)) return CONHECIDAS[i][1];
         var p = papeis(m), t = tipos(m), partes = [];
-        if (p.indexOf('fonte') >= 0) partes.push('procura fontes de vídeo');
-        if (p.indexOf('leg') >= 0) partes.push('dá legendas');
-        if (p.indexOf('cat') >= 0) partes.push('acrescenta listas de títulos');
-        if (p.indexOf('ficha') >= 0) partes.push(partes.length ? 'dá a informação dos títulos' : 'dá a informação dos títulos: sinopse, elenco e episódios');
-        if (!partes.length) return 'Addon sem função que o FramePlay reconheça.';
+        if (p.indexOf('fonte') >= 0) partes.push(FP.t('procura fontes de vídeo'));
+        if (p.indexOf('leg') >= 0) partes.push(FP.t('dá legendas'));
+        if (p.indexOf('cat') >= 0) partes.push(FP.t('acrescenta listas de títulos'));
+        if (p.indexOf('ficha') >= 0) partes.push(partes.length ? FP.t('dá a informação dos títulos') : FP.t('dá a informação dos títulos: sinopse, elenco e episódios'));
+        if (!partes.length) return FP.t('Addon sem função que o FramePlay reconheça.');
         var s = cap(juntar(partes));
         if (t && !/:/.test(s)) s += ' para ' + t;
         return s + '.';
@@ -146,7 +146,7 @@
             return { manifest: FP.normManifest(m), transportUrl: url, flags: { official: false, protected: false } };
         }, function (e) { var x = new Error('x'); x.kind = (e && e.status >= 400 && e.status < 500) || (e && e.name === 'SyntaxError') ? 'bad' : 'net'; throw x; });
     }
-    function textoErro(e) { return e && e.kind === 'bad' ? 'Este endereço não é de um addon.' : 'O addon não respondeu.'; }
+    function textoErro(e) { return e && e.kind === 'bad' ? FP.t('Este endereço não é de um addon.') : FP.t('O addon não respondeu.'); }
     function urlValido(v) {
         v = String(v || '').trim(); if (!v) return '';
         try { var u = new URL(secure(v)); return /^https?:$/.test(u.protocol) ? u.toString() : ''; } catch (e) { return ''; }
@@ -157,7 +157,7 @@
     function lerTeste() { try { var d = JSON.parse(sessionStorage.getItem(TKEY)); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
     function gravarTeste(d) { try { sessionStorage.setItem(TKEY, JSON.stringify(d)); } catch (e) {} }
     function seg(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
-    function ha(t) { var s = (Date.now() - t) / 1000; return s < 45 ? 'agora' : s < 3600 ? 'há ' + Math.max(1, Math.round(s / 60)) + ' min' : s < 86400 ? 'há ' + Math.round(s / 3600) + ' h' : 'há ' + Math.round(s / 86400) + ' d'; }
+    function ha(t) { var s = (Date.now() - t) / 1000; return s < 45 ? FP.t('agora') : s < 3600 ? FP.t('há {0} min', Math.max(1, Math.round(s / 60))) : s < 86400 ? FP.t('há {0} h', Math.round(s / 3600)) : FP.t('há {0} d', Math.round(s / 86400)); }
     function classe(r) { return !r ? 'novo' : !r.ok ? 'sem' : r.ms >= LENTO ? 'lento' : 'ok'; }
 
     // ---------- os últimos 10 removidos (só neste aparelho, ligados à conta que os removeu) ----------
@@ -175,7 +175,7 @@
         var S = FP.store; S.addons = list; S.addonsReady = true; FP.ls.setJSON('fp.addons', list); FP.emit('addons');
         var p = fila.then(function () { return FP.api.addonCollectionSet(list); });
         fila = p.then(noop, noop);
-        return p.then(function () { return true; }, function () { S.refreshAddons().catch(noop); aviso('error', 'Não foi possível guardar a alteração.', 'Tenta de novo.', 5000); return false; });
+        return p.then(function () { return true; }, function () { S.refreshAddons().catch(noop); aviso('error', FP.t('Não foi possível guardar a alteração.'), FP.t('Tenta de novo.'), 5000); return false; });
     }
 
     // ---------- folhas (de baixo no telemóvel, ao centro no Mac) ----------
@@ -183,7 +183,7 @@
     function folha(o) {
         var ov = el('div', 'fp-ap-veil'), box = el('div', 'fp-ap-sheet ' + (o.cls || '')), back = document.activeElement, reduz = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
         box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', o.titulo);
-        var head = el('div', 'fp-ap-sh-h'), x = el('button', 'fp-ap-x'); x.type = 'button'; x.setAttribute('aria-label', 'Fechar'); x.appendChild(icon('x', 20));
+        var head = el('div', 'fp-ap-sh-h'), x = el('button', 'fp-ap-x'); x.type = 'button'; x.setAttribute('aria-label', FP.t('Fechar')); x.appendChild(icon('x', 20));
         box.appendChild(el('div', 'fp-ap-handle')); head.appendChild(el('h2', '', o.titulo)); head.appendChild(x); box.appendChild(head); box.appendChild(o.corpo);
         var btns = null;
         if (o.botoes && o.botoes.length) {
@@ -208,15 +208,15 @@
 
     // ---------- adicionar por endereço (a folha do telemóvel e a coluna do Mac usam o mesmo formulário) ----------
     function formAdd(opt) {
-        var S = FP.store, raiz = el('div', 'fp-ap-add'), campo = el('label', 'fp-ap-field'), inp = el('input'), slot = el('div', 'fp-ap-slot'), btn = el('button', 'fp-ap-pill w fp-ap-addbtn', 'Adicionar à conta');
+        var S = FP.store, raiz = el('div', 'fp-ap-add'), campo = el('label', 'fp-ap-field'), inp = el('input'), slot = el('div', 'fp-ap-slot'), btn = el('button', 'fp-ap-pill w fp-ap-addbtn', FP.t('Adicionar à conta'));
         var desc = null, tok = 0, tm = 0, ocupado = false;
-        inp.type = 'text'; inp.placeholder = 'Cola aqui o endereço do addon'; inp.setAttribute('data-fp', 'addons-url'); inp.setAttribute('inputmode', 'url'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('aria-label', 'Endereço do addon');
+        inp.type = 'text'; inp.placeholder = FP.t('Cola aqui o endereço do addon'); inp.setAttribute('data-fp', 'addons-url'); inp.setAttribute('inputmode', 'url'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('aria-label', FP.t('Endereço do addon'));
         campo.appendChild(icon('link', 18)); campo.appendChild(inp);
         btn.type = 'button'; btn.setAttribute('data-fp', 'addons-confirmar');
         slot.setAttribute('aria-live', 'polite');
-        raiz.appendChild(campo); raiz.appendChild(slot); raiz.appendChild(btn); raiz.appendChild(el('p', 'fp-ap-nota', 'O endereço acaba em manifest.json. Não o partilhes: pode levar as tuas chaves.'));
+        raiz.appendChild(campo); raiz.appendChild(slot); raiz.appendChild(btn); raiz.appendChild(el('p', 'fp-ap-nota', FP.t('O endereço acaba em manifest.json. Não o partilhes: pode levar as tuas chaves.')));
         // a caixa da pré-visualização tem sempre a mesma altura: nada se mexe quando a resposta chega
-        function dica() { slot.replaceChildren(el('div', 'fp-ap-vazio', 'O addon aparece aqui antes de o adicionares.')); }
+        function dica() { slot.replaceChildren(el('div', 'fp-ap-vazio', FP.t('O addon aparece aqui antes de o adicionares.'))); }
         function erro(t) { slot.replaceChildren(el('div', 'fp-ap-vazio is-erro', t)); slot.firstChild.setAttribute('data-fp', 'addons-erro'); inp.setAttribute('aria-invalid', 'true'); }
         function pintar() {
             var m = desc.manifest, ja = S.addonInstalled(desc.transportUrl), cfg = hints(m).configurationRequired, c = el('div', 'fp-ap-prev'), tx = el('div', 'fp-ap-prev-t'), ts = el('div', 'fp-ap-tags');
@@ -224,26 +224,26 @@
             var t = tipos(m); if (t) ts.appendChild(el('span', 'fp-ap-tag is-n', cap(t))); tx.appendChild(ts);
             c.appendChild(tile(desc, 'is-md')); c.appendChild(tx); var ok = el('span', 'fp-ap-prev-ok'); ok.appendChild(icon('check', 20)); c.appendChild(ok);
             slot.replaceChildren(c);
-            var nota = cfg ? 'Este addon tem de ser configurado primeiro, na página dele. ' : ja ? 'Este addon já está na conta.' : needsTrust(m) ? 'Este addon vê o que reproduzes. Junta-o só se confiares nele.' : '';
+            var nota = cfg ? FP.t('Este addon tem de ser configurado primeiro, na página dele. ') : ja ? FP.t('Este addon já está na conta.') : needsTrust(m) ? FP.t('Este addon vê o que reproduzes. Junta-o só se confiares nele.') : '';
             if (nota) {
                 var p = el('p', 'fp-ap-aviso', nota);
-                if (cfg) { var ab = el('button', 'fp-ap-link', 'Abrir a página'); ab.type = 'button'; ab.addEventListener('click', function () { openExternal(desc.transportUrl.replace('manifest.json', 'configure')); }); p.appendChild(ab); }
+                if (cfg) { var ab = el('button', 'fp-ap-link', FP.t('Abrir a página')); ab.type = 'button'; ab.addEventListener('click', function () { openExternal(desc.transportUrl.replace('manifest.json', 'configure')); }); p.appendChild(ab); }
                 slot.appendChild(p);
             }
             btn.disabled = !!(cfg || ja);
         }
         function ler(u) {
             var my = ++tok; desc = null; btn.disabled = false;
-            var l = el('div', 'fp-ap-vazio'); l.appendChild(el('i', 'fp-ap-spin')); l.appendChild(document.createTextNode('A ler o addon…')); slot.replaceChildren(l);
+            var l = el('div', 'fp-ap-vazio'); l.appendChild(el('i', 'fp-ap-spin')); l.appendChild(document.createTextNode(FP.t('A ler o addon…'))); slot.replaceChildren(l);
             lerManifesto(u).then(function (d) { if (my !== tok) return; desc = d; pintar(); }, function (e) { if (my !== tok) return; erro(textoErro(e)); });
         }
         function ir() {
             var u = urlValido(inp.value);
-            if (!u) { clearTimeout(tm); tok++; desc = null; btn.disabled = false; erro('Endereço inválido.'); inp.focus({ preventScroll: true }); return; }
+            if (!u) { clearTimeout(tm); tok++; desc = null; btn.disabled = false; erro(FP.t('Endereço inválido.')); inp.focus({ preventScroll: true }); return; }
             if (!desc || desc.transportUrl !== u) { clearTimeout(tm); ler(u); return; }
             if (ocupado || btn.disabled) return;
             ocupado = true; btn.disabled = true; var d = desc;
-            S.addonInstall(d).then(function () { ocupado = false; if (!document.body.contains(raiz)) return; api.reset(); if (opt.onDone) opt.onDone(nomeDe(d.manifest)); }, function () { ocupado = false; btn.disabled = false; erro('Não foi possível adicionar. Tenta de novo.'); });
+            S.addonInstall(d).then(function () { ocupado = false; if (!document.body.contains(raiz)) return; api.reset(); if (opt.onDone) opt.onDone(nomeDe(d.manifest)); }, function () { ocupado = false; btn.disabled = false; erro(FP.t('Não foi possível adicionar. Tenta de novo.')); });
         }
         btn.addEventListener('click', ir);
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ir(); } });
@@ -274,17 +274,17 @@
         var S = FP.store, alive = true, filtro = '', testando = null, resultados = lerTeste(), foco = null, carregou = !!S.addons, falhou = false, tick = 0;
         var reduz = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var page = el('main', 'fp-ap'), col = el('div', 'fp-ap-col'), rail = el('aside', 'fp-ap-rail');
-        var head = el('div', 'fp-ap-h'), btnAdd = pill('Adicionar', 'mais', 'w', 'addons-add');
-        head.appendChild(el('h1', '', 'Os teus addons')); head.appendChild(btnAdd);
-        var stats = el('div', 'fp-ap-stats'); stats.setAttribute('role', 'group'); stats.setAttribute('aria-label', 'Filtrar por função');
-        var saude = el('div', 'fp-ap-health'), sDot = el('i', 'fp-ap-dot'), sTx = el('div', 'fp-ap-htx'), sT = el('b', ''), sS = el('span', ''), btnTest = pill('Testar', 'pulso', 'g', 'addons-testar');
+        var head = el('div', 'fp-ap-h'), btnAdd = pill(FP.t('Adicionar'), 'mais', 'w', 'addons-add');
+        head.appendChild(el('h1', '', FP.t('Os teus addons'))); head.appendChild(btnAdd);
+        var stats = el('div', 'fp-ap-stats'); stats.setAttribute('role', 'group'); stats.setAttribute('aria-label', FP.t('Filtrar por função'));
+        var saude = el('div', 'fp-ap-health'), sDot = el('i', 'fp-ap-dot'), sTx = el('div', 'fp-ap-htx'), sT = el('b', ''), sS = el('span', ''), btnTest = pill(FP.t('Testar'), 'pulso', 'g', 'addons-testar');
         sTx.setAttribute('aria-live', 'polite'); sT.setAttribute('data-fp', 'addons-saude'); sTx.appendChild(sT); sTx.appendChild(sS); saude.appendChild(sDot); saude.appendChild(sTx); saude.appendChild(btnTest);
         var lh = el('div', 'fp-ap-lh'), lhK = el('span', 'fp-ap-kick'), lhN = el('span', 'fp-ap-lhn'), grid = el('div', 'fp-ap-grid'); grid.setAttribute('data-fp', 'addons-list');
         lh.appendChild(lhK); lh.appendChild(lhN);
         col.appendChild(head); col.appendChild(stats); col.appendChild(saude); col.appendChild(lh); col.appendChild(grid);
         // coluna do Mac: adicionar (sempre à vista) e removidos recentemente
-        var railAdd = el('section', 'fp-ap-card fp-ap-railadd'); railAdd.appendChild(el('h3', '', 'Adicionar addon'));
-        var formRail = formAdd({ onDone: function (n) { aviso('success', 'Addon adicionado', n, 3500); } }); railAdd.appendChild(formRail.el);
+        var railAdd = el('section', 'fp-ap-card fp-ap-railadd'); railAdd.appendChild(el('h3', '', FP.t('Adicionar addon')));
+        var formRail = formAdd({ onDone: function (n) { aviso('success', FP.t('Addon adicionado'), n, 3500); } }); railAdd.appendChild(formRail.el);
         var remBox = el('section', 'fp-ap-card fp-ap-rem'); remBox.setAttribute('data-fp', 'addons-removidos');
         rail.appendChild(railAdd); rail.appendChild(remBox); page.appendChild(col); page.appendChild(rail);
 
@@ -309,16 +309,16 @@
             var feitos = c.ok + c.lento + c.sem, partes = [];
             if (c.ok) partes.push(c.ok + ' a responder'); if (c.lento) partes.push(c.lento + (c.lento > 1 ? ' lentos' : ' lento')); if (c.sem) partes.push(c.sem + ' sem resposta');
             var dot = 'novo', t, s;
-            if (testando) { t = 'A testar os addons…'; s = 'Pedido leve ao endereço de cada um.'; dot = 'testando'; }
-            else if (!lista.length) { t = carregou ? 'Sem addons para testar' : 'A carregar…'; s = carregou ? 'Adiciona um addon para começar.' : ''; }
-            else if (!feitos) { t = 'Ainda não testaste os addons'; s = 'Toca em Testar para ver se respondem.'; }
-            else { t = partes.join(', '); s = 'Testado ' + ha(ult) + (c.novo ? ' · ' + c.novo + ' por testar' : ''); dot = c.sem ? 'sem' : c.lento ? 'lento' : 'ok'; }
+            if (testando) { t = FP.t('A testar os addons…'); s = FP.t('Pedido leve ao endereço de cada um.'); dot = 'testando'; }
+            else if (!lista.length) { t = carregou ? FP.t('Sem addons para testar') : FP.t('A carregar…'); s = carregou ? FP.t('Adiciona um addon para começar.') : ''; }
+            else if (!feitos) { t = FP.t('Ainda não testaste os addons'); s = FP.t('Toca em Testar para ver se respondem.'); }
+            else { t = partes.join(', '); s = c.novo ? FP.t('Testado {0} · {1} por testar', ha(ult), c.novo) : FP.t('Testado {0}', ha(ult)); dot = c.sem ? 'sem' : c.lento ? 'lento' : 'ok'; }
             sT.textContent = t; sS.textContent = s; sDot.className = 'fp-ap-dot is-' + dot;
-            btnTest.disabled = !lista.length || !!testando; btnTest.setAttribute('aria-busy', testando ? 'true' : 'false'); btnTest.lastChild.textContent = testando ? 'A testar…' : 'Testar';
+            btnTest.disabled = !lista.length || !!testando; btnTest.setAttribute('aria-busy', testando ? 'true' : 'false'); btnTest.lastChild.textContent = testando ? FP.t('A testar…') : FP.t('Testar');
         }
         function estadoTexto(a) {
             var h = hash(a.transportUrl), r = resultados[h], k = testando && testando[h] ? 'testando' : classe(r);
-            return { k: k, t: k === 'testando' ? 'A testar…' : k === 'novo' ? 'Por testar' : k === 'sem' ? 'Sem resposta' : (k === 'lento' ? 'Lento · ' : 'A responder · ') + seg(r.ms) };
+            return { k: k, t: k === 'testando' ? FP.t('A testar…') : k === 'novo' ? FP.t('Por testar') : k === 'sem' ? FP.t('Sem resposta') : FP.t(k === 'lento' ? 'Lento · {0}' : 'A responder · {0}', seg(r.ms)) };
         }
         function pintarEstado(a) {
             var c = grid.querySelector('[data-key="' + hash(a.transportUrl) + '"]'); if (!c) return;
@@ -351,11 +351,11 @@
             c.appendChild(el('p', 'fp-ap-d', frase(m)));
             var b = el('div', 'fp-ap-b'), tags = el('div', 'fp-ap-tags'); papeis(m).forEach(function (r) { tags.appendChild(tag(r)); }); b.appendChild(tags);
             var nome = nomeDe(m);
-            if (hints(m).configurable && !hints(m).configurationRequired) b.appendChild(botao('', 'config', 'Configurar ' + nome, 'cfg', function () { configurar(a); }));
-            b.appendChild(botao('', 'sobe', 'Subir ' + nome + ' na ordem', 'cima', function () { mover(k, -1); }, i === 0));
-            b.appendChild(botao('', 'desce', 'Descer ' + nome + ' na ordem', 'baixo', function () { mover(k, 1); }, i === n - 1));
-            if (prot) { var l = el('span', 'fp-ap-icb is-lock'); l.setAttribute('data-fp', 'addon-protegido'); l.title = 'Protegido pela conta: não se pode remover'; l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'Protegido pela conta: não se pode remover'); l.appendChild(icon('cadeado', 20)); b.appendChild(l); }
-            else b.appendChild(botao('is-r', 'remover', 'Remover ' + nome, 'lixo', function () { pedirRemover(a); }));
+            if (hints(m).configurable && !hints(m).configurationRequired) b.appendChild(botao('', 'config', FP.t('Configurar {0}', nome), 'cfg', function () { configurar(a); }));
+            b.appendChild(botao('', 'sobe', FP.t('Subir {0} na ordem', nome), 'cima', function () { mover(k, -1); }, i === 0));
+            b.appendChild(botao('', 'desce', FP.t('Descer {0} na ordem', nome), 'baixo', function () { mover(k, 1); }, i === n - 1));
+            if (prot) { var l = el('span', 'fp-ap-icb is-lock'); l.setAttribute('data-fp', 'addon-protegido'); l.title = FP.t('Protegido pela conta: não se pode remover'); l.setAttribute('role', 'img'); l.setAttribute('aria-label', FP.t('Protegido pela conta: não se pode remover')); l.appendChild(icon('cadeado', 20)); b.appendChild(l); }
+            else b.appendChild(botao('is-r', 'remover', FP.t('Remover {0}', nome), 'lixo', function () { pedirRemover(a); }));
             c.appendChild(b);
             return c;
         }
@@ -364,11 +364,11 @@
             if (!alive) return;
             var antes = {}; [].forEach.call(grid.children, function (c) { var k = c.getAttribute('data-key'); if (k) antes[k] = c.getBoundingClientRect(); });
             var vis = visiveis(), total = (S.addons || []).length, nodes;
-            lhK.textContent = (filtro ? GRUPO[filtro] : 'Instalados') + ' · por ordem'; lhN.textContent = !carregou ? '' : filtro ? vis.length + ' de ' + total : total + (total === 1 ? ' addon' : ' addons');
+            lhK.textContent = FP.t('{0} · por ordem', filtro ? FP.t(GRUPO[filtro]) : FP.t('Instalados')); lhN.textContent = !carregou ? '' : filtro ? FP.t('{0} de {1}', vis.length, total) : FP.tn('{0} addon', '{0} addons', total);
             if (!carregou) nodes = esqueleto();
-            else if (falhou && !S.addons) { var f = el('div', 'fp-ap-msg'); f.appendChild(el('p', '', 'Não foi possível carregar os addons.')); var r = pill('Tentar de novo', null, 'g', 'addons-tentar'); r.addEventListener('click', carregar); f.appendChild(r); nodes = [f]; }
-            else if (!total) nodes = [el('p', 'fp-ap-msg', 'Ainda não tens addons. Toca em Adicionar e cola o endereço de um addon.')];
-            else if (!vis.length) nodes = [el('p', 'fp-ap-msg', 'Nenhum addon com esta função.')];
+            else if (falhou && !S.addons) { var f = el('div', 'fp-ap-msg'); f.appendChild(el('p', '', FP.t('Não foi possível carregar os addons.'))); var r = pill(FP.t('Tentar de novo'), null, 'g', 'addons-tentar'); r.addEventListener('click', carregar); f.appendChild(r); nodes = [f]; }
+            else if (!total) nodes = [el('p', 'fp-ap-msg', FP.t('Ainda não tens addons. Toca em Adicionar e cola o endereço de um addon.'))];
+            else if (!vis.length) nodes = [el('p', 'fp-ap-msg', FP.t('Nenhum addon com esta função.'))];
             else nodes = vis.map(function (a, i) { return cartao(a, i, vis.length); });
             grid.replaceChildren.apply(grid, nodes);
             if (!reduz) [].forEach.call(grid.children, function (c) {
@@ -392,31 +392,31 @@
         // ---- remover (com confirmação) e voltar a adicionar ----
         function pedirRemover(a) {
             var nome = nomeDe(a.manifest), corpo = el('div', 'fp-ap-conf');
-            corpo.appendChild(el('p', 'fp-ap-conf-a', 'Sai da conta em todos os aparelhos, incluindo a TV.'));
-            corpo.appendChild(el('p', 'fp-ap-conf-b', 'Fica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um toque.'));
-            folha({ titulo: 'Remover o ' + nome + '?', cls: 'is-conf', corpo: corpo, foco: '[data-fp="addon-remover-cancelar"]', botoes: [
-                { rot: 'Cancelar', cls: 'g', id: 'addon-remover-cancelar', fn: function (h) { h.close(); } },
-                { rot: 'Remover', cls: 'd', id: 'addon-remover-confirmar', fn: function (h) { h.close(); remover(a); } }] });
+            corpo.appendChild(el('p', 'fp-ap-conf-a', FP.t('Sai da conta em todos os aparelhos, incluindo a TV.')));
+            corpo.appendChild(el('p', 'fp-ap-conf-b', FP.t('Fica em «Removidos recentemente» neste aparelho, para o voltares a adicionar com um toque.')));
+            folha({ titulo: FP.t('Remover o {0}?', nome), cls: 'is-conf', corpo: corpo, foco: '[data-fp="addon-remover-cancelar"]', botoes: [
+                { rot: FP.t('Cancelar'), cls: 'g', id: 'addon-remover-cancelar', fn: function (h) { h.close(); } },
+                { rot: FP.t('Remover'), cls: 'd', id: 'addon-remover-confirmar', fn: function (h) { h.close(); remover(a); } }] });
         }
         function remover(a) {
             var rem = lerRem().filter(function (x) { return x.a.transportUrl !== a.transportUrl; });
             rem.unshift({ t: Date.now(), a: { manifest: a.manifest, transportUrl: a.transportUrl, flags: a.flags || { official: false, protected: false } } }); gravarRem(rem);
-            S.addonUninstall(a.transportUrl).then(function (ok) { if (ok) aviso('success', 'Addon removido', nomeDe(a.manifest), 3500); pintarRemovidos(); });
+            S.addonUninstall(a.transportUrl).then(function (ok) { if (ok) aviso('success', FP.t('Addon removido'), nomeDe(a.manifest), 3500); pintarRemovidos(); });
             pintarRemovidos();
         }
         function pintarRemovidos() {
             if (!alive) return;
             var rem = lerRem().filter(function (x) { return !S.addonInstalled(x.a.transportUrl); });
             remBox.hidden = !rem.length; remBox.replaceChildren(); if (!rem.length) return;
-            var h = el('div', 'fp-ap-rem-h'); h.appendChild(el('span', 'fp-ap-kick', 'Removidos recentemente'));
-            var lim = el('button', 'fp-ap-link', 'Limpar'); lim.type = 'button'; lim.setAttribute('data-fp', 'removidos-limpar'); lim.addEventListener('click', function () { gravarRem([]); pintarRemovidos(); }); h.appendChild(lim); remBox.appendChild(h);
+            var h = el('div', 'fp-ap-rem-h'); h.appendChild(el('span', 'fp-ap-kick', FP.t('Removidos recentemente')));
+            var lim = el('button', 'fp-ap-link', FP.t('Limpar')); lim.type = 'button'; lim.setAttribute('data-fp', 'removidos-limpar'); lim.addEventListener('click', function () { gravarRem([]); pintarRemovidos(); }); h.appendChild(lim); remBox.appendChild(h);
             rem.forEach(function (x) {
                 var r = el('div', 'fp-ap-rem-r'), tx = el('div', 'fp-ap-tx');
-                r.setAttribute('data-fp', 'removido'); tx.appendChild(el('div', 'fp-ap-nome', nomeDe(x.a.manifest))); tx.appendChild(el('div', 'fp-ap-st', 'Removido ' + ha(x.t)));
-                var b = el('button', 'fp-ap-pill g fp-ap-mini'); b.type = 'button'; b.setAttribute('data-fp', 'removido-voltar'); b.appendChild(icon('volta', 16)); b.appendChild(el('span', '', 'Voltar a adicionar')); b.setAttribute('aria-label', 'Voltar a adicionar ' + nomeDe(x.a.manifest));
+                r.setAttribute('data-fp', 'removido'); tx.appendChild(el('div', 'fp-ap-nome', nomeDe(x.a.manifest))); tx.appendChild(el('div', 'fp-ap-st', FP.t('Removido {0}', ha(x.t))));
+                var b = el('button', 'fp-ap-pill g fp-ap-mini'); b.type = 'button'; b.setAttribute('data-fp', 'removido-voltar'); b.appendChild(icon('volta', 16)); b.appendChild(el('span', '', FP.t('Voltar a adicionar'))); b.setAttribute('aria-label', FP.t('Voltar a adicionar {0}', nomeDe(x.a.manifest)));
                 b.addEventListener('click', function () {
                     b.disabled = true;
-                    S.addonInstall(x.a).then(function () { gravarRem(lerRem().filter(function (y) { return y.a.transportUrl !== x.a.transportUrl; })); aviso('success', 'Voltou à conta', nomeDe(x.a.manifest), 3500); pintarRemovidos(); }, function () { b.disabled = false; });
+                    S.addonInstall(x.a).then(function () { gravarRem(lerRem().filter(function (y) { return y.a.transportUrl !== x.a.transportUrl; })); aviso('success', FP.t('Voltou à conta'), nomeDe(x.a.manifest), 3500); pintarRemovidos(); }, function () { b.disabled = false; });
                 });
                 r.appendChild(tile(x.a, 'is-sm')); r.appendChild(tx); r.appendChild(b); remBox.appendChild(r);
             });
@@ -425,28 +425,28 @@
         // ---- configurar: a configuração faz-se na página do próprio addon; o endereço novo entra no lugar do antigo, na mesma posição ----
         function configurar(a) {
             var nome = nomeDe(a.manifest), corpo = el('div', 'fp-ap-cfg'), passos = el('ol', 'fp-ap-passos'), est = el('div', 'fp-ap-slot is-cfg'), campo = el('label', 'fp-ap-field'), inp = el('input'), tok = 0, ocupado = false;
-            corpo.appendChild(el('p', 'fp-ap-cfg-s', 'A configuração faz-se na página do próprio addon.'));
-            ['Abre a página do addon e escolhe as tuas opções.', 'No fim, copia o endereço novo que ele te dá.', 'Cola-o aqui: fica no lugar do antigo, na mesma posição.'].forEach(function (t, i) { var li = el('li'); li.appendChild(el('b', '', String(i + 1))); li.appendChild(el('span', '', t)); passos.appendChild(li); });
-            inp.type = 'text'; inp.placeholder = 'Cola aqui o endereço novo'; inp.setAttribute('data-fp', 'addon-cfg-url'); inp.setAttribute('inputmode', 'url'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('aria-label', 'Endereço novo do addon');
+            corpo.appendChild(el('p', 'fp-ap-cfg-s', FP.t('A configuração faz-se na página do próprio addon.')));
+            [FP.t('Abre a página do addon e escolhe as tuas opções.'), FP.t('No fim, copia o endereço novo que ele te dá.'), FP.t('Cola-o aqui: fica no lugar do antigo, na mesma posição.')].forEach(function (t, i) { var li = el('li'); li.appendChild(el('b', '', String(i + 1))); li.appendChild(el('span', '', t)); passos.appendChild(li); });
+            inp.type = 'text'; inp.placeholder = FP.t('Cola aqui o endereço novo'); inp.setAttribute('data-fp', 'addon-cfg-url'); inp.setAttribute('inputmode', 'url'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('aria-label', FP.t('Endereço novo do addon'));
             campo.appendChild(icon('link', 18)); campo.appendChild(inp); est.setAttribute('aria-live', 'polite');
             corpo.appendChild(passos); corpo.appendChild(campo); corpo.appendChild(est);
             function erro(t) { est.replaceChildren(el('p', 'fp-ap-erro', t)); est.firstChild.setAttribute('data-fp', 'addon-cfg-erro'); inp.setAttribute('aria-invalid', 'true'); }
             inp.addEventListener('input', function () { tok++; est.replaceChildren(); inp.removeAttribute('aria-invalid'); });
-            var hf = folha({ titulo: 'Configurar o ' + nome, cls: 'is-cfgs', corpo: corpo, botoes: [
-                { rot: 'Cancelar', cls: 'g', id: 'addon-cfg-cancelar', fn: function (h) { h.close(); } },
-                { rot: 'Abrir a página', cls: 'g', id: 'addon-cfg-abrir', fn: function () { openExternal(a.transportUrl.replace('manifest.json', 'configure')); } },
-                { rot: 'Guardar', cls: 'w', id: 'addon-cfg-guardar', fn: guardarCfg }] });
+            var hf = folha({ titulo: FP.t('Configurar o {0}', nome), cls: 'is-cfgs', corpo: corpo, botoes: [
+                { rot: FP.t('Cancelar'), cls: 'g', id: 'addon-cfg-cancelar', fn: function (h) { h.close(); } },
+                { rot: FP.t('Abrir a página'), cls: 'g', id: 'addon-cfg-abrir', fn: function () { openExternal(a.transportUrl.replace('manifest.json', 'configure')); } },
+                { rot: FP.t('Guardar'), cls: 'w', id: 'addon-cfg-guardar', fn: guardarCfg }] });
             hf.botoes[1].el.prepend(icon('ext', 16));
             function guardarCfg(h, bt) {
                 var u = urlValido(inp.value); if (ocupado) return;
-                if (!u) { erro('Endereço inválido.'); return; }
-                if (u !== a.transportUrl && S.addonInstalled(u)) { erro('Já tens um addon com este endereço.'); return; }
-                var my = ++tok; ocupado = true; bt.disabled = true; var l = el('p', 'fp-ap-ler'); l.appendChild(el('i', 'fp-ap-spin')); l.appendChild(document.createTextNode('A ler o addon…')); est.replaceChildren(l);
+                if (!u) { erro(FP.t('Endereço inválido.')); return; }
+                if (u !== a.transportUrl && S.addonInstalled(u)) { erro(FP.t('Já tens um addon com este endereço.')); return; }
+                var my = ++tok; ocupado = true; bt.disabled = true; var l = el('p', 'fp-ap-ler'); l.appendChild(el('i', 'fp-ap-spin')); l.appendChild(document.createTextNode(FP.t('A ler o addon…'))); est.replaceChildren(l);
                 lerManifesto(u).then(function (d) {
                     ocupado = false; bt.disabled = false; if (my !== tok || h.closed) return;
                     var list = (S.addons || []).slice(), i = -1; list.forEach(function (x, k) { if (x.transportUrl === a.transportUrl) i = k; });
                     if (i < 0) { h.close(); return; }
-                    d.flags = a.flags || d.flags; list[i] = d; h.close(); guardar(list).then(function (ok) { if (ok) aviso('success', 'Configuração guardada', nomeDe(d.manifest), 3500); });
+                    d.flags = a.flags || d.flags; list[i] = d; h.close(); guardar(list).then(function (ok) { if (ok) aviso('success', FP.t('Configuração guardada'), nomeDe(d.manifest), 3500); });
                 }, function (e) { ocupado = false; bt.disabled = false; if (my === tok) erro(textoErro(e)); });
             }
         }
@@ -457,8 +457,8 @@
             var rail1 = getComputedStyle(railAdd).display !== 'none';
             if (rail1) { railAdd.scrollIntoView({ block: 'nearest', behavior: reduz ? 'auto' : 'smooth' }); formRail.input.focus({ preventScroll: true }); if (url) formRail.setUrl(url); return; }
             if (addH && !addH.closed) return;
-            var f = formAdd({ onDone: function (n) { if (addH) addH.close(); aviso('success', 'Addon adicionado', n, 3500); } });
-            addH = folha({ titulo: 'Adicionar addon', cls: 'is-add', corpo: f.el, onClose: function () { addH = null; } });
+            var f = formAdd({ onDone: function (n) { if (addH) addH.close(); aviso('success', FP.t('Addon adicionado'), n, 3500); } });
+            addH = folha({ titulo: FP.t('Adicionar addon'), cls: 'is-add', corpo: f.el, onClose: function () { addH = null; } });
             if (url) f.setUrl(url);
         }
         btnAdd.addEventListener('click', function () { abrirAdd(); });

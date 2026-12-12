@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
@@ -47,6 +48,9 @@ final class TvGenres {
             "Ação e aventura", "Animação", "Comédia", "Crime", "Documentário", "Drama", "Família", "Fantasia", "História", "Terror",
             "Música e musical", "Reality show", "Romance", "Ficção científica", "Desporto", "Thriller e mistério", "Guerra", "Western"};
 
+    /** o nome do género na língua ativa (NAMES guarda o português: é a chave dos textos e a ordem dos números do catálogo) */
+    static String nome(int g) { return Idioma.t(NAMES[g]); }
+
     // ---------- lógica (sem ecrã, testada na JVM) ----------
 
     /** quantos títulos tem cada género (o índice é o número do género) */
@@ -77,8 +81,8 @@ final class TvGenres {
     static List<Integer> present(int[] counts) {
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < counts.length; i++) if (counts[i] > 0) out.add(i);
-        final Collator col = Collator.getInstance(new Locale("pt", "PT"));
-        Collections.sort(out, (a, b) -> col.compare(NAMES[a], NAMES[b]));
+        final Collator col = Collator.getInstance(Idioma.locale());
+        Collections.sort(out, (a, b) -> col.compare(nome(a), nome(b)));
         return out;
     }
 
@@ -131,7 +135,7 @@ final class TvGenres {
         private Dialog sheet;
 
         Bar(Activity a, String allTitle, int accent, int padDp, Listener l) {
-            this.a = a; this.allTitle = allTitle; this.accent = accent; this.listener = l;
+            this.a = a; this.allTitle = Idioma.t(allTitle); this.accent = accent; this.listener = l;
             view = new LinearLayout(a);
             view.setOrientation(LinearLayout.HORIZONTAL);
             view.setGravity(Gravity.CENTER_VERTICAL);
@@ -141,7 +145,7 @@ final class TvGenres {
             title.setSingleLine(true);
             title.setEllipsize(TextUtils.TruncateAt.END);
             view.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            pill = Ui.pill(a, "Género");
+            pill = Ui.pill(a, Idioma.t("Género"));
             pill.setTextSize(15);
             TvHomeActivity.outfit(pill, 600);
             pill.setPadding(Ui.dp(a, 18), Ui.dp(a, 8), Ui.dp(a, 14), Ui.dp(a, 8));
@@ -178,8 +182,8 @@ final class TvGenres {
 
         void select(int g) {
             sel = g;
-            title.setText(g < 0 ? allTitle : allTitle + " › " + NAMES[g]);
-            pill.setText(g < 0 ? "Género" : NAMES[g]);
+            title.setText(g < 0 ? allTitle : allTitle + " › " + nome(g));
+            pill.setText(g < 0 ? Idioma.t("Género") : nome(g));
             paintPill();
             if (listener != null) listener.onFilter(g, g < 0 ? all : filter(all, g));
         }
@@ -191,7 +195,7 @@ final class TvGenres {
             if (sel >= 0) idle.setStroke(Ui.dp(a, 2), accent);
             s.addState(new int[]{}, idle);
             pill.setBackground(s);
-            pill.setContentDescription(sel < 0 ? "Filtrar por género" : "Filtrar por género: " + NAMES[sel]);
+            pill.setContentDescription(sel < 0 ? Idioma.t("Filtrar por género") : Idioma.t("Filtrar por género: {0}", nome(sel)));
         }
 
         // ---------- a folha com os géneros ----------
@@ -206,7 +210,7 @@ final class TvGenres {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(Ui.dp(a, 26), Ui.dp(a, 22), Ui.dp(a, 26), Ui.dp(a, 18));
             card.setBackground(Ui.round(0xFF16161A, Ui.dp(a, 22)));
-            TextView head = Ui.text(a, "Género", 22, false, Ui.TEXT);
+            TextView head = Ui.text(a, Idioma.t("Género"), 22, false, Ui.TEXT);
             TvHomeActivity.outfit(head, 600);
             head.setPadding(Ui.dp(a, 4), 0, 0, Ui.dp(a, 12));
             card.addView(head);
@@ -252,7 +256,7 @@ final class TvGenres {
 
         /** uma linha: o nome, quantos títulos tem e, se for a escolhida, o visto */
         private TextView row(final int g) {
-            String name = g < 0 ? allTitle : NAMES[g];
+            String name = g < 0 ? allTitle : nome(g);
             int n = g < 0 ? all.size() : counts[g];
             SpannableStringBuilder sb = new SpannableStringBuilder(name);
             int from = sb.length();
@@ -269,7 +273,7 @@ final class TvGenres {
                 ck.setBounds(0, 0, Ui.dp(a, 18), Ui.dp(a, 18));
                 b.setCompoundDrawablesRelative(null, null, ck, null);
             }
-            b.setContentDescription(name + ", " + n + (n == 1 ? " título" : " títulos") + (g == sel ? ", escolhido" : ""));
+            b.setContentDescription(name + ", " + Idioma.n("{0} título", "{0} títulos", n) + (g == sel ? ", " + Idioma.t("escolhido") : ""));
             b.setOnClickListener(v -> { if (sheet != null) sheet.dismiss(); if (g != sel) select(g); });
             return b;
         }

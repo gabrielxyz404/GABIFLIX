@@ -1,5 +1,6 @@
 package io.github.gabrielxyz404.gabiflix.tv;
 
+import io.github.gabrielxyz404.gabiflix.Idioma;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -49,7 +50,7 @@ final class LibraryModel {
             return o != null && id.equals(o.id) && title.equals(o.title) && year.equals(o.year) && poster.equals(o.poster) && seen == o.seen && newEp == o.newEp;
         }
         /** "2022 · Filme" */
-        String meta() { return (year.isEmpty() ? "" : year + " · ") + ("series".equals(type) ? "Série" : "Filme"); }
+        String meta() { return (year.isEmpty() ? "" : year + " · ") + ("series".equals(type) ? Idioma.t("Série") : Idioma.t("Filme")); }
     }
 
     static boolean listable(JSONObject it) {

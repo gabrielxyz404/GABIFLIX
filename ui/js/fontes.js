@@ -119,16 +119,16 @@
     // ---------- texto do cartão ----------
     var SVC = { RD: 'Real-Debrid', TB: 'TorBox', AD: 'AllDebrid', PM: 'Premiumize', DL: 'Debrid-Link', OC: 'Offcloud', ED: 'EasyDebrid', PKP: 'PikPak' };
     function serviceName(code) { return SVC.hasOwnProperty(code) ? SVC[code] : ''; }
-    function stateLabel(it) { return it.cached ? '⚡ Imediato' : 'A preparar'; }
+    function stateLabel(it) { return it.cached ? FP.t('⚡ Imediato') : FP.t('A preparar'); }
     function join(p) { return p.join(' · '); }
     /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
     function kindLine(it) {
         var p = [];
-        if (it.not4k) p.push('não é 4K');
+        if (it.not4k) p.push(FP.t('não é 4K'));
         if (it.hdrFmt) p.push(it.hdrFmt); else if (it.qRank === 4 && !it.not4k) p.push('SDR');
         if (it.audio) p.push(it.audio);
-        if (it.subsPt) p.push('legendas PT');
-        return p.length ? join(p) : 'Sem detalhes';
+        if (it.subsPt) p.push(FP.t('legendas PT'));
+        return p.length ? join(p) : FP.t('Sem detalhes');
     }
     /** "WEB-DL · 18,4 GB · PT" */
     function metaLine(it) {
@@ -151,7 +151,7 @@
 
     // ---------- grupos e a melhor fonte ----------
     /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
-    function groupOf(q) { return q === 3.5 ? '4K (ampliado)' : q >= 4 ? '4K' : q === 3 ? '1080p' : q === 2 ? '720p' : 'Outras'; }
+    function groupOf(q) { return q === 3.5 ? FP.t('4K (ampliado)') : q >= 4 ? '4K' : q === 3 ? '1080p' : q === 2 ? '720p' : FP.t('Outras'); }
     function groupRank(q) { return q >= 2 ? q : 0; }
     function hdrRank(it) {
         var h = it.hdrFmt;
