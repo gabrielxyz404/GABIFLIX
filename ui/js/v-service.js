@@ -188,19 +188,53 @@
         ctx.cleanups.push(FP.on('library', paint));
         return b;
     }
+    // Vidro do destaque no telemóvel: o desfoque do fundo em tempo real (backdrop-filter) refaz-se a cada quadro enquanto a página rola e pesava na rolagem. Como a imagem e o painel rolam juntos,
+    // o desfoque é sempre o mesmo: desenha-se uma vez num canvas pequeno (imagem na mesma posição e escala do destaque, desfocada, com a película do painel) e o painel usa-o como fundo.
+    var GLASS_K = 0.5, GLASS_BLUR = 22, GLASS_TINT = 'rgba(20, 12, 16, 0.55)';
+    function glassOk() {
+        var mac = document.documentElement.getAttribute('data-fp-app') === 'mac';
+        try { return !mac && w.innerWidth <= 700 && 'filter' in w.CanvasRenderingContext2D.prototype; } catch (e) { return false; }
+    }
+    function bakeGlass(hero, bg, inner, ctx) {
+        if (inner.classList.contains('fp-glass-live') || !glassOk()) return;
+        var cv = inner.querySelector('.fp-hero-glass') || el('canvas', 'fp-hero-glass'); cv.setAttribute('aria-hidden', 'true');
+        function draw() {
+            try {
+                if (!bg.naturalWidth || !hero.isConnected) return;
+                var hr = hero.getBoundingClientRect(), ir = inner.getBoundingClientRect(); if (!hr.width || !ir.width) return;
+                var k = GLASS_K, pad = Math.ceil(GLASS_BLUR * 2.5);   // margem à volta do painel: o desfoque também lê o que está fora dele
+                var cw = Math.max(1, Math.round(ir.width * k)), ch = Math.max(1, Math.round(ir.height * k));
+                var iw = bg.naturalWidth, ih = bg.naturalHeight, sc = Math.max(hr.width / iw, hr.height / ih);   // object-fit: cover; object-position: 60% 25%
+                var ox = (hr.width - iw * sc) * 0.6, oy = (hr.height - ih * sc) * 0.25;
+                var big = document.createElement('canvas'); big.width = Math.round(cw + 2 * pad * k); big.height = Math.round(ch + 2 * pad * k);
+                var g = big.getContext('2d'); g.filter = 'blur(' + (GLASS_BLUR * k) + 'px) saturate(1.25)';
+                var px = ir.left - hr.left - pad, py = ir.top - hr.top - pad;
+                g.drawImage(bg, 0, 0, iw, ih, (ox - px) * k, (oy - py) * k, iw * sc * k, ih * sc * k);
+                cv.width = cw; cv.height = ch; var c2 = cv.getContext('2d');
+                c2.drawImage(big, pad * k, pad * k, cw, ch, 0, 0, cw, ch);
+                c2.fillStyle = GLASS_TINT; c2.fillRect(0, 0, cw, ch);
+                if (!cv.parentNode) inner.insertBefore(cv, inner.firstChild);
+                inner.classList.add('is-baked');
+            } catch (e) { inner.classList.add('fp-glass-live'); inner.classList.remove('is-baked'); if (cv.parentNode) cv.remove(); }
+        }
+        draw();
+        if ('ResizeObserver' in w) { var last = 0, ro = new ResizeObserver(function () { var t = inner.offsetWidth * 1000 + inner.offsetHeight; if (t !== last) { last = t; draw(); } }); ro.observe(inner); ro.observe(hero); ctx.cleanups.push(function () { ro.disconnect(); }); }
+    }
     function fillHero(hero, m, ctx) {
         hero.innerHTML = '';
+        var inner = null;
         if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
             var src = m.background || FP.backdrop(m.id) || '';
             bg.onerror = function () { bg.remove(); };
-            bg.onload = function () { bg.classList.add('is-ready'); };
+            bg.onload = function () { bg.classList.add('is-ready'); if (inner) bakeGlass(hero, bg, inner, ctx); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = src;
             hero.appendChild(bg);
         }
         // painel de vidro por cima da imagem: selos, título, metadados e botões
-        var inner = el('div', 'fp-hero-inner');
+        inner = el('div', 'fp-hero-inner');
+        if (!glassOk()) inner.classList.add('fp-glass-live');   // sem o desenho do desfoque, fica o desfoque do fundo em tempo real (Mac e navegadores sem filtro no canvas)
         var badges = el('div', 'fp-hero-badges');
         badges.appendChild(el('span', 'fp-hero-tag', 'Em destaque'));
         if (m && (m.type === 'movie' || m.type === 'series')) badges.appendChild(el('span', 'fp-hero-badge', m.type === 'series' ? 'Série' : 'Filme'));
@@ -514,11 +548,12 @@
             });
             head.appendChild(back); head.appendChild(nameEl);
             var topBox = el('div', 'fp-vd-top'); topBox.appendChild(head);
-            // cabeçalho do desenho (telemóvel): quadrado com a inicial, «Serviço» e o nome, botão redondo de pesquisa
-            var vh = el('header', 'fp-vd-head'), mark = el('div', 'fp-vd-mark', (s.name || '?').charAt(0)); mark.setAttribute('aria-hidden', 'true'); mark.style.color = s.color;
-            var vt = el('div', 'fp-vd-head-t'); vt.appendChild(el('div', 'fp-vd-head-k', 'Serviço')); vt.appendChild(el('div', 'fp-vd-head-n', s.name));
+            // topo do desenho «Cinema» (telemóvel): botão redondo de voltar, o nome do serviço em maiúsculas espaçadas na cor do serviço, botão redondo de pesquisa (os separadores vêm por baixo, na mesma caixa fixa)
+            var vh = el('header', 'fp-vd-head');
+            var vb = el('button', 'fp-vd-back'); vb.type = 'button'; vb.setAttribute('aria-label', 'Voltar'); vb.appendChild(FP.svg('M15 18l-6-6 6-6', 20, false, 1.8)); vb.addEventListener('click', FP.router.back);
+            var vt = el('div', 'fp-vd-title', s.name);
             var vs = el('a', 'fp-vd-search'); vs.href = '#/search'; vs.setAttribute('aria-label', 'Pesquisar'); vs.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 19, false, 1.8));
-            vh.appendChild(mark); vh.appendChild(vt); vh.appendChild(vs); topBox.insertBefore(vh, head);
+            vh.appendChild(vb); vh.appendChild(vt); vh.appendChild(vs); topBox.insertBefore(vh, head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
                 var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');

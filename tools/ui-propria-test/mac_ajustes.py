@@ -93,7 +93,7 @@ with sync_playwright() as p:
               return {side:s?getComputedStyle(s).display:'none',sx:document.documentElement.scrollWidth-innerWidth,svcTop:!!sl,inCap:!!lg&&lg.width>0&&lg.right<=cap.right&&lg.top>=cap.top&&lg.bottom<=cap.bottom,head:hd?getComputedStyle(hd).display:'none',back:!!document.querySelector('.fp-svcpage .fp-back')&&getComputedStyle(document.querySelector('.fp-svcpage .fp-back')).display,tabsTop:ct?ct.getBoundingClientRect().top:null,capBottom:cap.bottom,sep:!!document.querySelector('.fp-top-sep')}}""")
             check(f"{t} {name}: sem barra lateral e sem rolagem lateral", m["side"] == "none" and m["sx"] <= 0, m)
             if name == "servico":
-                check(f"{t} servico: cabeçalho próprio do desenho «Vidro» (inicial, «Serviço» e nome) no lugar da cápsula, sem seta de voltar", pg.evaluate("(function(){var k=document.querySelector('.fp-vd-head-n'),t=document.querySelector('.fp-top');return !!k&&k.getBoundingClientRect().width>0&&getComputedStyle(t).display==='none'})()") and m["head"] == "none", m)
+                check(f"{t} servico: cabeçalho próprio no lugar da cápsula (telemóvel: topo «Cinema» com voltar, nome e pesquisa; Mac: controlo de vidro), sem a seta de voltar da página", pg.evaluate("(function(){var k=document.querySelector(window.innerWidth>700?'.fp-vd-bar-name':'.fp-vd-title'),t=document.querySelector('.fp-top');return !!k&&k.getBoundingClientRect().width>0&&getComputedStyle(t).display==='none'})()") and m["head"] == "none", m)
                 check(f"{t} servico: separadores logo por baixo do cabeçalho", m["tabsTop"] is not None and m["tabsTop"] < 150, m["tabsTop"])
             pg.wait_for_timeout(300); cls = pg.evaluate("window.__cls"); check(f"{t} {name}: CLS 0", cls < 0.0001, cls)
             pg.screenshot(path=f"{OUT}/tel-{name}-{w}-depois-{ENGINE}.png")
@@ -154,8 +154,8 @@ with sync_playwright() as p:
               lg=document.querySelector('.fp-top-svc:not([hidden]) img')||document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name'),cube=document.querySelector('.fp-top-home:not([hidden]) img')||document.querySelector('.fp-logo-img'),
               menu=document.querySelector('.fp-top-menu'),r=function(e){return e&&e.getBoundingClientRect()},L=r(lg),C=r(cube),M=r(menu),T=r(cap);
               return {band:cs.content,capBg:capB.backgroundColor,bf:capB.backdropFilter||capB.webkitBackdropFilter,lh:L&&L.height,lw:L&&L.width,cubeW:C&&C.width,gapL:L&&C&&L.left-C.right,gapR:L&&M&&M.left-L.right,capH:T&&T.height}}""")
-            # desenho «Vidro»: as páginas de serviço têm o cabeçalho próprio (telemóvel: quadrado, «Serviço» e nome; Mac: controlo de vidro com o nome) e não a cápsula da app
-            hd = pg.evaluate("(function(){var e=document.querySelector(window.innerWidth>700?'.fp-vd-bar-name':'.fp-vd-head-n'),c=document.querySelector('.fp-top');return {ok:!!e&&e.getBoundingClientRect().width>0,cap:getComputedStyle(c).display}})()")
+            # desenho «Vidro»: as páginas de serviço têm o cabeçalho próprio (telemóvel: topo «Cinema», voltar, nome e pesquisa; Mac: controlo de vidro com o nome) e não a cápsula da app
+            hd = pg.evaluate("(function(){var e=document.querySelector(window.innerWidth>700?'.fp-vd-bar-name':'.fp-vd-title'),c=document.querySelector('.fp-top');return {ok:!!e&&e.getBoundingClientRect().width>0,cap:getComputedStyle(c).display}})()")
             check(f"{t} {sv}: cabeçalho próprio do desenho «Vidro» e sem a cápsula da app", hd["ok"] and hd["cap"] == "none", hd)
         go(pg, BASE, "#/servico/netflix", 3000); a0 = pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height")
         pg.evaluate("scrollTo(0, 420)"); pg.wait_for_timeout(700)

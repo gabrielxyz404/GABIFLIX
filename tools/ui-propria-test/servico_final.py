@@ -42,7 +42,8 @@ MEASURE = """function(){
     posterR:c&&parseFloat(cs(c).borderTopLeftRadius),
     bnBg:bn&&cs(bn).backgroundColor,bnBf:bn&&bf(bn),tabCol:tab&&cs(tab).color,labOp:lab&&cs(lab).opacity,
     cont:[].some.call(document.querySelectorAll('.fp-row-title'),function(x){return x.textContent==='Continuar a ver'}),appTop:(function(){var e=q('.fp-top');return e?cs(e).display:null})(),
-    mark:!!q('.fp-vd-mark')&&q('.fp-vd-mark').getBoundingClientRect().width>0,bar:!!q('.fp-vd-bar-name')&&q('.fp-vd-bar-name').getBoundingClientRect().width>0,field:!!q('.fp-vd-field')&&q('.fp-vd-field').getBoundingClientRect().width>0,
+    mark:!!q('.fp-vd-title')&&q('.fp-vd-title').getBoundingClientRect().width>0,bar:!!q('.fp-vd-bar-name')&&q('.fp-vd-bar-name').getBoundingClientRect().width>0,field:!!q('.fp-vd-field')&&q('.fp-vd-field').getBoundingClientRect().width>0,
+    baked:!!q('.fp-hero-glass')&&getComputedStyle(q('.fp-hero-glass')).display!=='none'&&!!(inner&&inner.classList.contains('is-baked')),live:!!(inner&&inner.classList.contains('fp-glass-live')),
     blobs:[cs(document.body,'::before').display,cs(document.body,'::after').filter]}}"""
 
 glass = {}
@@ -62,22 +63,22 @@ with sync_playwright() as p:
             check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
             check(f"{t}: capas das filas como na A (cantos ~11 px)", 10 <= m["posterR"] <= 13, m["posterR"])
             check(f"{t}: sem «Continuar a ver» e sem rolagem lateral", not m["cont"] and m["sx"] <= 0, [m["cont"], m["sx"]])
-            if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"])
+            if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"], m["baked"], m["live"])
             if prof == "phone":
                 bb = rgba(m["bnBg"]); tc = rgba(m["tabCol"]); op = float(m["labOp"])
                 # pior caso: por trás do vidro uma capa branca; o texto (branco com a opacidade da etiqueta) sobre o vidro
                 bg = over(bb, (255, 255, 255)); fg = over((tc[0], tc[1], tc[2], op), bg)
-                check(f"{t}: barra de baixo opaca (>= 0,72), blur 24 px e contraste do texto >= 4,5 (pior caso {contrast(fg, bg):.1f})", bb[3] >= 0.72 and "blur(24px)" in (m["bnBf"] or "") and contrast(fg, bg) >= 4.5, [m["bnBg"], m["bnBf"], m["labOp"]])
+                check(f"{t}: barra de baixo quase opaca (>= 0,9, sem desfoque em tempo real) e contraste do texto >= 4,5 (pior caso {contrast(fg, bg):.1f})", bb[3] >= 0.9 and contrast(fg, bg) >= 4.5, [m["bnBg"], m["bnBf"], m["labOp"]])
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); pg.screenshot(path=f"{OUT}/{nome}-{sv}-topo.png")
             # legibilidade do painel: sem o texto, mede o fundo atrás do título, dos metadados e dos botões (o que se vê através do vidro) e calcula o contraste do branco sobre os 90 % mais claros
             rr = pg.evaluate("""() => { var a = document.querySelector('.fp-hero-title').getBoundingClientRect(), b = document.querySelector('.fp-hero-actions').getBoundingClientRect(); return {x: a.left, y: a.top, width: Math.max(a.right, b.right) - a.left, height: b.bottom - a.top}; }""")
-            pg.add_style_tag(content=".fp-hero-inner *{visibility:hidden !important}"); pg.wait_for_timeout(150)
+            pg.add_style_tag(content=".fp-hero-inner *:not(.fp-hero-glass){visibility:hidden !important}"); pg.wait_for_timeout(150)
             import io
             from PIL import Image
             im = Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB"); px = list(im.getdata())
             ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
             check(f"{t}: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: {1.05 / (l90 + 0.05):.1f})", 1.05 / (l90 + 0.05) >= 4.5, [round(l90, 3)])
-            pg.evaluate("document.querySelectorAll('style').forEach(function(e){ if (e.textContent.indexOf('.fp-hero-inner *{visibility') === 0) e.remove() })")
+            pg.evaluate("document.querySelectorAll('style').forEach(function(e){ if (e.textContent.indexOf('.fp-hero-inner *:not(.fp-hero-glass){visibility') === 0) e.remove() })")
             pg.evaluate("""() => { var r = document.querySelector('.fp-row-top10'); if (!r) return; window.scrollTo(0, r.getBoundingClientRect().top + scrollY - innerHeight * 0.15); }""")
             pg.wait_for_timeout(900)
             if prof == "mac" and sv == "netflix":
@@ -89,5 +90,7 @@ with sync_playwright() as p:
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
         check(f"{nome} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()
-check("painel de vidro: mesmo desfoque nos dois; Mac mais transparente que o telemóvel", glass["mac"][1] == glass["phone"][1] and rgba(glass["mac"][0])[3] < rgba(glass["phone"][0])[3] <= 0.6, glass)
+# Mac: desfoque em tempo real, película 0,21. Telemóvel: o desfoque vem de um canvas desenhado uma vez (sem backdrop-filter a cada quadro; a película 0,55 está no canvas) ou, se o motor não desenha filtros no canvas, do desfoque em tempo real com película <= 0,6
+ph = glass["phone"]; mc = glass["mac"]
+check("painel de vidro: Mac com desfoque em tempo real e película 0,21; telemóvel com o vidro cozido (ou, sem filtro no canvas, desfoque em tempo real mais transparente que opaco)", "blur(22px)" in (mc[1] or "") and rgba(mc[0])[3] < 0.3 and ((ph[2] and "blur" not in (ph[1] or "")) or (ph[3] and rgba(ph[0])[3] <= 0.6 and "blur(22px)" in (ph[1] or ""))), glass)
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

@@ -1,0 +1,94 @@
+"""Página de cada serviço, topo da opção A («Cinema») no TELEMÓVEL: botão redondo de voltar à esquerda, nome do serviço em maiúsculas espaçadas na cor do serviço ao centro, botão redondo de pesquisa à direita,
+separadores em texto simples por baixo (ativo a branco com sublinhado na cor do serviço; rolagem horizontal quando há muitos). Topo FIXO ao rolar, colado ao cimo (respeita a barra de estado, sem espaço vazio),
+fundo na cor do serviço quase opaco e sem backdrop-filter. O Mac não muda: topo estático como estava (distâncias ao cimo medidas e registadas).
+Capturas: $OUT/<tel|mac1440|mac1280>-<servico>-<inicio|rolado>.png
+Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 servico_topo_a.py   (IMG_MOCK=1 sem internet)"""
+import os, re, sys
+from playwright.sync_api import sync_playwright
+import common, mocks
+from common import PROFILES, NATIVE_JS, collect_errors
+ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/servico-topo-a"); os.makedirs(OUT, exist_ok=True)
+BASE = os.environ.get("BASE", "http://localhost:8099"); EXE = os.environ.get("CHROME_EXE", "")
+AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+res = []
+def check(n, ok, info=""):
+    res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:300], flush=True)
+
+def ctx_for(b, prof, w, h, dpr):
+    kw = dict(PROFILES[prof]); kw["viewport"] = {"width": w, "height": h}; kw["locale"] = "pt-PT"; kw["service_workers"] = "block"; kw["device_scale_factor"] = dpr
+    c = b.new_context(**kw); c.add_init_script(NATIVE_JS); mocks.install(c, mocks.State()); c.add_init_script(AUTH)
+    if not os.environ.get("IMG_MOCK"):
+        for host in ("images.metahub.space", "images.justwatch.com"):
+            c.route(f"https://{host}/**", lambda r: r.continue_())
+    return c
+def rgba(s):
+    m = re.match(r"color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: / ([\d.]+))?\)", s or "")   # color-mix devolve color(srgb ...) com componentes de 0 a 1
+    if m: return (float(m[1]) * 255, float(m[2]) * 255, float(m[3]) * 255, float(m[4]) if m[4] else 1.0)
+    m = re.match(r"rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?", s or ""); return (float(m[1]), float(m[2]), float(m[3]), float(m[4]) if m[4] else 1.0) if m else None
+def close(a, b, tol=3): return a and b and all(abs(a[i] - b[i]) <= tol for i in range(3))
+
+M = """() => {
+  var q = function (s) { return document.querySelector(s) }, cs = function (e, p) { return e ? getComputedStyle(e, p || null) : null }, r = function (e) { if (!e) return null; var b = e.getBoundingClientRect(); return {top: b.top, bottom: b.bottom, left: b.left, right: b.right, w: b.width, h: b.height} };
+  var top = q('.fp-vd-top'), tabs = q('.fp-ctabs'), act = q('.fp-ctab.is-active'), back = q('.fp-vd-back'), ser = q('.fp-vd-search'), ttl = q('.fp-vd-title'), all = document.querySelectorAll('.fp-ctab'), last = all[all.length - 1];
+  var bf = function (e) { var s = cs(e); return e && (s.backdropFilter || s.webkitBackdropFilter || 'none') };
+  return { sy: scrollY, sx: document.documentElement.scrollWidth - innerWidth, top: r(top), pos: top && cs(top).position, topBg: top && cs(top).backgroundColor, topBf: bf(top),
+    back: r(back), backTag: back && back.tagName, ser: r(ser), ttl: r(ttl), ttlTxt: ttl && ttl.textContent, ttlCase: ttl && cs(ttl).textTransform, ttlLs: ttl && parseFloat(cs(ttl).letterSpacing), ttlCol: ttl && cs(ttl).color, ttlPos: ttl && ttl.getBoundingClientRect().width > 0,
+    tabs: r(tabs), tabsBg: tabs && cs(tabs).backgroundColor, tabsBf: bf(tabs), tabsOx: tabs && cs(tabs).overflowX, tabsSw: tabs && tabs.scrollWidth, tabsCw: tabs && tabs.clientWidth, n: all.length,
+    actCol: act && cs(act).color, actBg: act && cs(act).backgroundColor, ulH: act && parseFloat(cs(act, '::after').height), ulBg: act && cs(act, '::after').backgroundColor, ulDisp: act && cs(act, '::after').display, lastR: last && last.getBoundingClientRect().right,
+    inactiveCol: (function () { var e = q('.fp-ctab:not(.is-active)'); return e && cs(e).color })(), tabsTop: tabs && tabs.getBoundingClientRect().top, barName: r(q('.fp-vd-bar-name')), field: r(q('.fp-vd-field')),
+    bnBf: bf(q('.fp-bnav')), bnBg: cs(q('.fp-bnav')).backgroundColor, heroBf: bf(q('.fp-hero-inner')), glass: !!q('.fp-hero-glass') && cs(q('.fp-hero-glass')).display !== 'none', capTop: r(q('.fp-top')) } }"""
+
+def abrir(pg, sv):
+    pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1500)
+    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(250)
+
+mac_ref = {}
+with sync_playwright() as p:
+    kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
+    b = getattr(p, ENGINE).launch(**kw)
+    for tag, prof, w, h, dpr, svs in [("tel", "phone", 390, 844, 2, ["netflix", "disney", "hbo"]), ("tel412", "phone", 412, 915, 2, ["netflix"]), ("mac1440", "mac", 1440, 900, 1, ["netflix"]), ("mac1280", "mac", 1280, 800, 1, ["netflix"])]:
+        c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs)
+        for sv in svs:
+            t = f"{tag} {w} {sv}"; abrir(pg, sv)
+            col = rgba(pg.evaluate("FP.service('%s').color" % sv) and pg.evaluate("(function(){var d=document.createElement('i');d.style.color=FP.service('%s').color;document.body.appendChild(d);var c=getComputedStyle(d).color;d.remove();return c})()" % sv))
+            m0 = pg.evaluate(M); pg.screenshot(path=f"{OUT}/{tag}-{sv}-inicio.png")
+            pg.evaluate("window.scrollTo(0,900)"); pg.wait_for_timeout(600); m1 = pg.evaluate(M); pg.screenshot(path=f"{OUT}/{tag}-{sv}-rolado.png")
+            if prof == "phone":
+                check(f"{t}: topo da A: voltar (botão redondo) à esquerda, pesquisa à direita, nome ao centro", m0["backTag"] == "BUTTON" and abs(m0["back"]["w"] - m0["back"]["h"]) < 1 and m0["back"]["left"] < 30 and m0["ser"]["right"] > w - 30 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3, [m0["back"], m0["ser"], m0["ttl"]])
+                check(f"{t}: nome em maiúsculas espaçadas na cor do serviço", m0["ttlCase"] == "uppercase" and m0["ttlLs"] >= 3 and close(rgba(m0["ttlCol"]), col), [m0["ttlCase"], m0["ttlLs"], m0["ttlCol"], col])
+                check(f"{t}: sem espaço vazio no topo (topo da caixa a 0, botões a <= 16 px do cimo, separadores a < 120 px)", abs(m0["top"]["top"]) < 0.5 and m0["back"]["top"] <= 16 and m0["tabsTop"] < 120, [m0["top"]["top"], m0["back"]["top"], m0["tabsTop"]])
+                check(f"{t}: topo FIXO ao rolar (sticky; a página rolou {m1['sy']:.0f} px e o topo continua a 0)", m0["pos"] == "sticky" and m1["sy"] > 800 and abs(m1["top"]["top"]) < 0.5 and abs(m1["back"]["top"] - m0["back"]["top"]) < 0.5 and abs(m1["tabsTop"] - m0["tabsTop"]) < 0.5, [m1["sy"], m1["top"], m1["tabsTop"]])
+                tb = rgba(m0["topBg"])
+                check(f"{t}: fundo do topo quase opaco (0,85 a 0,98), sem backdrop-filter", tb and 0.85 <= tb[3] <= 0.98 and m0["topBf"] in ("none", None), [m0["topBg"], m0["topBf"]])
+                check(f"{t}: separadores em texto simples (sem fundo nem desfoque), ativo branco com sublinhado de 2 px na cor do serviço", rgba(m0["tabsBg"])[3] == 0 and m0["tabsBf"] in ("none", None) and rgba(m0["actCol"])[:3] == (255, 255, 255) and rgba(m0["actBg"])[3] == 0 and m0["ulDisp"] == "block" and abs(m0["ulH"] - 2) < 0.6 and close(rgba(m0["ulBg"]), col), [m0["tabsBg"], m0["actCol"], m0["ulH"], m0["ulBg"], col])
+                check(f"{t}: separadores {m0['n']}: rolagem horizontal quando não cabem ({m0['tabsSw']} > {m0['tabsCw']}) e todos alcançáveis; sem rolagem lateral da página", m0["tabsOx"] == "auto" and (m0["tabsSw"] > m0["tabsCw"] or m0["lastR"] <= w) and m0["sx"] <= 0, [m0["tabsOx"], m0["tabsSw"], m0["tabsCw"], m0["sx"]])
+                if m0["tabsSw"] > m0["tabsCw"]:
+                    pg.evaluate("document.querySelector('.fp-ctabs').scrollLeft = 99999"); pg.wait_for_timeout(250); mm = pg.evaluate(M)
+                    check(f"{t}: o último separador chega ao ecrã ao rolar os separadores", mm["lastR"] <= w + 1, mm["lastR"]); pg.screenshot(path=f"{OUT}/{tag}-{sv}-separadores-fim.png"); pg.evaluate("document.querySelector('.fp-ctabs').scrollLeft = 0")
+                bn = rgba(m0["bnBg"])
+                check(f"{t}: barra de baixo quase opaca e sem backdrop-filter; vidro do destaque cozido (ou, sem canvas com filtro, em tempo real)", bn[3] >= 0.9 and m0["bnBf"] in ("none", None) and (m0["glass"] or "blur" in (m0["heroBf"] or "")), [m0["bnBg"], m0["bnBf"], m0["glass"], m0["heroBf"]])
+            else:
+                # Mac: sem alterações; regista a distância do topo da barra ao topo da janela, ao abrir e depois de rolar
+                d0 = (m0["tabsTop"], m0["field"]["top"] if m0["field"] else None, m0["barName"]["top"] if m0["barName"] else None); d1 = (m1["tabsTop"], m1["field"]["top"] if m1["field"] else None)
+                print(f"MEDIDA {t}: distância do topo da barra ao topo da janela: ao abrir, separadores {d0[0]:.1f} px, campo de pesquisa {d0[1]:.1f} px, nome {d0[2]:.1f} px; depois de rolar {m1['sy']:.0f} px, separadores {d1[0]:.1f} px", flush=True)
+                check(f"{t}: Mac sem alterações (topo estático, barra de vidro com o nome e campo de pesquisa; sem o topo do telemóvel)", m0["pos"] == "static" and abs(m0["tabsTop"] - 18) < 1 and abs(m0["field"]["top"] - 20) < 1 and not m0["ttlPos"] and m0["back"]["w"] == 0 and "blur" in (m0["heroBf"] or "") and not m0["glass"] and "blur" in (m0["tabsBf"] or ""), [m0["pos"], m0["tabsTop"], m0["field"], m0["ttlPos"], m0["heroBf"], m0["glass"], m0["tabsBf"]])
+                check(f"{t}: Mac sem rolagem lateral", m0["sx"] <= 0 and m1["sx"] <= 0)
+                mac_ref[tag] = (d0, d1)
+        if prof == "phone" and tag == "tel":
+            # barra de estado: com --safe-area-inset-top de 32 px o topo desce 32 px (e só isso)
+            abrir(pg, "netflix"); a = pg.evaluate("document.querySelector('.fp-vd-back').getBoundingClientRect().top")
+            pg.evaluate("document.documentElement.style.setProperty('--safe-area-inset-top','32px')"); pg.wait_for_timeout(200)
+            b2 = pg.evaluate("document.querySelector('.fp-vd-back').getBoundingClientRect().top"); pg.evaluate("window.scrollTo(0,900)"); pg.wait_for_timeout(300)
+            b3 = pg.evaluate("document.querySelector('.fp-vd-back').getBoundingClientRect().top")
+            check(f"{tag}: respeita a barra de estado (safe-area 32 px: voltar a {a:.0f} -> {b2:.0f} px, e fica a {b3:.0f} px depois de rolar)", abs((b2 - a) - 32) < 1 and abs(b3 - b2) < 1, [a, b2, b3])
+            pg.evaluate("document.documentElement.style.removeProperty('--safe-area-inset-top')")
+            # navegação: voltar e pesquisa
+            pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(500); pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200)
+            pg.click(".fp-vd-search"); pg.wait_for_timeout(600); check(f"{tag}: o botão de pesquisa abre a pesquisa", "#/search" in pg.url, pg.url)
+            pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200); pg.click(".fp-vd-back"); pg.wait_for_timeout(700); check(f"{tag}: o botão de voltar sai da página do serviço", "/servico/" not in pg.url, pg.url)
+            # troca de separador mantém o topo fixo e o sublinhado no separador novo
+            abrir(pg, "disney"); pg.click(".fp-ctab:nth-of-type(2)"); pg.wait_for_timeout(1000); mt = pg.evaluate(M)
+            check(f"{tag}: ao mudar de separador o sublinhado passa para o novo e o topo continua fixo", mt["pos"] == "sticky" and abs(mt["top"]["top"]) < 0.5 and mt["ulDisp"] == "block", [mt["pos"], mt["top"], mt["ulDisp"]])
+        check(f"{tag} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
+    b.close()
+print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

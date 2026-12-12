@@ -835,3 +835,60 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 @media (min-width: 701px) { .fp-svcpage .fp-hero-inner { background: rgba(20, 12, 16, 0.21); -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); } }
 .fp-svcpage .fp-hero-title, .fp-svcpage .fp-hero-meta, .fp-svcpage .fp-hero-badge { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
 .fp-svcpage .fp-hero-btn:not(.is-primary) { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+
+/* =====================================================================================================================
+   Topo «Cinema» (opção A) e rolagem leve no TELEMÓVEL (largura <= 700 px, fora do Mac: o Mac fica como estava).
+   Topo fixo (sticky) colado ao cimo, abaixo da barra de estado, com fundo na cor do serviço quase opaco (sem backdrop-filter, que pesava a cada quadro);
+   barra de baixo sem desfoque em tempo real; vidro do destaque cozido num canvas (ver bakeGlass em v-service.js); sem filtros nos números do Top 10.
+   ===================================================================================================================== */
+@media (max-width: 700px) {
+    /* overflow: clip (e não hidden) para a página não ser um contentor de rolagem: sem isso o sticky do topo nunca cola. A página ocupa a largura toda; as filas e o topo sangram até ao bordo com margens negativas */
+    html:not([data-fp-app="mac"]) .fp-svcpage { margin: 0; padding-left: var(--vd-gut); padding-right: var(--vd-gut); overflow: clip; }
+
+    html:not([data-fp-app="mac"]) .fp-vd-top {
+        position: sticky; top: 0; z-index: 30; margin: 0 calc(-1 * var(--vd-gut)); padding: calc(var(--safe-area-inset-top, 0px) + 8px) var(--vd-gut) 0;
+        background: color-mix(in srgb, var(--vd-base) 94%, transparent); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    html:not([data-fp-app="mac"]) .fp-vd-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: 0; }
+    html:not([data-fp-app="mac"]) .fp-vd-back, html:not([data-fp-app="mac"]) .fp-vd-search {
+        display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 22px; box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.08); color: #F4F1EA; font: inherit; -webkit-tap-highlight-color: transparent;
+    }
+    html:not([data-fp-app="mac"]) .fp-vd-back:active, html:not([data-fp-app="mac"]) .fp-vd-search:active { background: rgba(255, 255, 255, 0.16); }
+    html:not([data-fp-app="mac"]) .fp-vd-back:focus-visible, html:not([data-fp-app="mac"]) .fp-vd-search:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    html:not([data-fp-app="mac"]) .fp-vd-title {
+        min-width: 0; padding-left: 0.32em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+        font: 600 13px Inter, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gf-brand, #fff);
+    }
+
+    /* separadores: texto simples, com rolagem horizontal; o ativo a branco com sublinhado na cor do serviço */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctabs {
+        display: flex; gap: 22px; width: auto; max-width: none; margin: 0 calc(-1 * var(--vd-gut)); padding: 6px var(--vd-gut) 0; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+        border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctabs::-webkit-scrollbar { display: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab {
+        flex: none; position: relative; display: block; height: auto; padding: 12px 0 9px; border-radius: 0; overflow: visible; background: none;
+        font-size: 14px; font-weight: 500; line-height: 1.2; color: rgba(244, 241, 234, 0.55); white-space: nowrap;
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab:hover { color: rgba(244, 241, 234, 0.8); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active { color: #fff; font-weight: 600; background: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { display: block; content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--gf-brand, #fff); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 6px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { margin-top: 16px; }
+
+    /* barra de baixo: quase opaca em vez de desfocar o que passa por baixo a cada quadro */
+    html:not([data-fp-app="mac"])[data-fp-route="servico"] .fp-bnav { background: rgba(12, 12, 18, 0.92); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+    /* vidro do destaque: o fundo desfocado vem do canvas desenhado uma vez; só sem ele fica o desfoque em tempo real */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner { isolation: isolate; overflow: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.fp-glass-live { -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-baked { background: none; }
+    html:not([data-fp-app="mac"]) .fp-hero-glass { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+    /* números do Top 10 e etiquetas das capas sem filtros por elemento (cada um era uma camada própria a refazer a cada quadro) */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num { filter: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-order { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20, 12, 16, 0.78); }
+}
+.fp-hero-glass { display: none; }
+@media (max-width: 700px) { html:not([data-fp-app="mac"]) .fp-hero-glass { display: block; } }

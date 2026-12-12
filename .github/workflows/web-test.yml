@@ -52,7 +52,10 @@ jobs:
           nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &
           git worktree add --detach /tmp/principal origin/main
           (cd /tmp/principal && nohup python3 -m http.server 8098 >/tmp/srv-principal.log 2>&1 &)
-          sleep 2; for p in 8099 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+          # referência de fluidez da rolagem da página de serviço: a versão anterior ao desenho novo (9ffae1f51)
+          git worktree add --detach /tmp/ref-fluidez 9ffae1f51
+          (cd /tmp/ref-fluidez && nohup python3 -m http.server 8097 >/tmp/srv-ref.log 2>&1 &)
+          sleep 2; for p in 8099 8098 8097; do curl -sI http://localhost:$p/ui/index.html | head -1; done
       - name: Provas
         id: provas
         env:
@@ -83,6 +86,7 @@ jobs:
           prova raiz raiz_leve.py
           prova subtest subtest_botao.py
           prova servico-final servico_final.py   # página de cada serviço (desenho «Vidro»): provas de aspeto e capturas com as imagens reais
+          prova servico-topo-a servico_topo_a.py   # telemóvel: topo «Cinema» fixo, colado ao cimo, sem espaço vazio; Mac sem alterações (distâncias ao cimo medidas)
           if [ "$ENGINE" = chromium ]; then
             prova bugs bugs_fluidez.py
             grep -q '^BUG ' /tmp/out/bugs.log && { echo "::error::bugs_fluidez encontrou BUG"; echo bugs-BUG >> /tmp/falhas.txt; }
@@ -102,6 +106,14 @@ jobs:
             BASE=http://localhost:8099 LABEL=depois-$r python3 fluidez.py 2>&1 | grep -v '^Task\|^task' | tail -3 | tee -a /tmp/out/fluidez/fluidez.log
           done
           python3 relatorio_fluidez.py /tmp/out/fluidez | tee /tmp/out/fluidez/relatorio.md
+      - name: Fluidez da rolagem da página de serviço (telemóvel, CPU 4x): referência 9ffae1f51 x main x esta versão (só Chromium)
+        if: matrix.motor == 'chromium'
+        continue-on-error: true
+        env:
+          OUT: /tmp/out/fluidez-servico
+        run: |
+          mkdir -p /tmp/out/fluidez-servico; cd tools/ui-propria-test
+          BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=15 RONDAS=4 CPU=4 SERV=netflix,disney JSON=cpu4 python3 fluidez_servico.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/fluidez-servico/fluidez-servico.log
       - name: Guardar
         if: always()
         run: |
