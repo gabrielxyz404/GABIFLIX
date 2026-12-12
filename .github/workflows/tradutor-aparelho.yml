@@ -125,3 +125,33 @@ jobs:
           unzip -l com-arm64.apk | grep -E "libgfbergamot|libvlc" | head
           unzip -l com-v7.apk | grep -c libgfbergamot || true
           ls -la *.apk
+
+  mac-tamanho:
+    # quanto cresce o app do Mac: o mesmo build do main (sem a tradução) contra este (a lógica e a vista escondida; o tradutor é o framework do macOS, não vai dentro)
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: novo }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: base }
+      - name: Montar os dois (sem ONNX, só para comparar o binário)
+        run: |
+          for d in base novo; do
+            (cd $d && FRAMEPLAY_BUILD=1 FRAMEPLAY_ARCH=x86_64 FRAMEPLAY_NO_ORT=1 ./mac/build.sh > ../$d.log 2>&1 || { tail -40 ../$d.log; exit 1; })
+          done
+          for d in base novo; do
+            echo "$d: binário $(stat -f %z $d/mac/build/FramePlay.app/Contents/MacOS/FramePlay) bytes; zip $(stat -f %z $d/out/FramePlay-Mac.zip) bytes"
+          done
+          a=$(stat -f %z base/mac/build/FramePlay.app/Contents/MacOS/FramePlay); b=$(stat -f %z novo/mac/build/FramePlay.app/Contents/MacOS/FramePlay)
+          echo "crescimento do binário do Mac: $((b-a)) bytes"
+          otool -l novo/mac/build/FramePlay.app/Contents/MacOS/FramePlay | grep -A2 LC_LOAD_WEAK_DYLIB | grep Translation || true
+
+  mac26:
+    # macOS 26: o estado do tradutor da Apple num runner (sem o idioma instalado não se traduz; a prova a sério precisa de um Mac com o idioma)
+    runs-on: macos-26
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version; ./mac/tests/subtranslate/run.sh

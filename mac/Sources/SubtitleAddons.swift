@@ -185,6 +185,13 @@ enum SubtitleAddons {
         }
         let hs = all.map { $0.hashMatch }, ns = all.map { SubtitleAlign.nameSimilarity(videoName, $0.rel) }, fp = all.map { $0.fpsMilli }, vr = all.map { SubtitlePre.variantOfLang($0.lang) }
         for i in SubtitlePre.order(hs, ns, fp, vr, SubtitlePre.fileFpsHint(videoName), SubtitlePre.maxPt) { out.pt.append(all[i]) }
+        // inglês para a tradução no aparelho: dos addons fixos/incluídos (os da conta só dão PT), as que casam com o hash primeiro
+        var eu = Set<String>()
+        for pass in 0..<2 {
+            for (i, r) in rs.enumerated() where !addons[i].account {
+                for f in r.en where f.hashMatch == (pass == 0) && out.en.count < 3 && eu.insert(canonUrl(f.url)).inserted { out.en.append(f) }
+            }
+        }
         // referências de tempo (outra língua): só dos addons fixos/incluídos; os da conta só dão PT
         var ru = Set<String>()
         for pass in 0..<2 where out.refs.count < 3 {

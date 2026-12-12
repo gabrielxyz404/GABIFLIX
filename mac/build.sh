@@ -70,7 +70,10 @@ clang -c -fobjc-arc -O2 -target "${FRAMEPLAY_ARCH:-arm64}-apple-macos11.0" shim/
 
 # 2) compila o app
 SWIFT_COMMON=(-O -target "$ARCH-apple-macos11.0"
-  -F "$WORK/fw" -framework VLCKit -framework WebKit -framework Cocoa -framework IOKit
+  -F "$WORK/fw" -framework VLCKit -framework WebKit -framework Cocoa -framework IOKit -framework SwiftUI
+  # tradução no aparelho: o framework Translation (macOS 15+) liga-se FRACO (weak): num macOS mais velho o app abre na mesma e a tradução fica desligada com uma mensagem.
+  # O autolink do Swift (`import Translation`) é forte, por isso desliga-se e liga-se à mão.
+  -Xfrontend -disable-autolink-framework -Xfrontend Translation -Xlinker -weak_framework -Xlinker Translation
   -Xlinker -rpath -Xlinker @executable_path/../Frameworks)
 SWIFT_SRCS=(Sources/*.swift Sources/AudioSync/*.swift "$WORK/trycatch.o")
 if [ "$ORT_OK" = "1" ]; then
