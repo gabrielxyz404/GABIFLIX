@@ -86,7 +86,28 @@ public class Synth {
             for (CandidateScan.Cand c : others) vs.put("p" + c.id, SubTestTruth.analyze(tw, c.cues, DUR, P));
             String best = SubTestTruth.classifyTitle(vs);
             String truth = SubTestTruth.json(vs, best, 35, 25_000, tw.length, false, DUR);
-            String replay = SubTestReplay.buildFull(DUR, 60_000, prod.toArray(new Window[0]), tw, chosen, others, new ArrayList<Cue[]>(), 0, 1.0, false);
+            // v4: uma referência EN (marca h, produto) e outra de outra língua (fora do consenso), uma faixa embutida EN e uma PT (só inícios), mais metadados e a escolha do produto
+            ArrayList<Cue[]> refs = new ArrayList<>();
+            refs.add(subFor(film, 1.0, 130 + 0));
+            refs.add(subFor(film, 1.0, 130 + 40));
+            vs.put("r0", SubTestTruth.analyze(tw, refs.get(0), DUR, P));
+            vs.put("r1", SubTestTruth.analyze(tw, refs.get(1), DUR, P));
+            ArrayList<SubTestReplay.Emb> embs = new ArrayList<>();
+            long[] st = new long[film.length];
+            for (int q = 0; q < st.length; q++) st[q] = film[q].startMs + 130;
+            SubTestReplay.Meta me = new SubTestReplay.Meta("e0"); me.origin = "embutida"; me.lang = "eng"; me.kind = "inicios";
+            embs.add(new SubTestReplay.Emb(me, SubTestReplay.cuesFromStarts(st)));
+            vs.put("e0", SubTestTruth.analyze(tw, embs.get(0).cues, DUR, P));
+            best = SubTestTruth.classifyTitle(vs);
+            truth = SubTestTruth.json(vs, best, 35, 25_000, tw.length, false, DUR);
+            ArrayList<SubTestReplay.Meta> metas = new ArrayList<>();
+            String[] orig = {"addonA", "addonB", "addonA"};
+            int[] posn = {0, 1, 2};
+            for (int q = 0; q < 3; q++) { SubTestReplay.Meta m = new SubTestReplay.Meta("p" + q); m.origin = orig[q]; m.lang = "pt"; m.variant = q == 1 ? "BR" : "PT"; m.mark = q == 0 ? "h" : "i"; m.fpsMilli = q == 2 ? 25000 : 23976; m.pos = q; m.kind = "srt"; metas.add(m); }
+            for (int q = 0; q < 2; q++) { SubTestReplay.Meta m = new SubTestReplay.Meta("r" + q); m.origin = "addonA"; m.lang = q == 0 ? "eng" : "spa"; m.mark = "h"; m.urlIdx = q; m.product = q == 0; m.kind = "srt"; metas.add(m); }
+            SubTestReplay.Choice ch = new SubTestReplay.Choice();
+            ch.order.addAll(Arrays.asList("p0", "p1", "p2")); ch.first = "p0"; ch.embPt = 1;
+            String replay = SubTestReplay.buildFull(DUR, 60_000, prod.toArray(new Window[0]), tw, chosen, others, refs, 0, 1.0, false, metas, embs, ch);
             if (i > 0) b.append(',');
             b.append("{\"n\":").append(i + 1).append(",\"audio\":\"?\",\"verdade\":").append(truth).append(",\"replay\":").append(replay).append('}');
         }

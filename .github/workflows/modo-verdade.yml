@@ -22,6 +22,12 @@ jobs:
           java-version: 17
       - name: Compilar
         run: tools/modo-verdade/run.sh build
+      - name: 'Faixas embutidas (MKV sintético), todas as faixas e o player intacto'
+        run: |
+          python3 tools/modo-verdade/embutidas/mkmkv.py "$RUNNER_TEMP/t.mkv"
+          mkdir -p "$RUNNER_TEMP/emb"
+          javac -nowarn -encoding UTF-8 -d "$RUNNER_TEMP/emb" tools/modo-verdade/embutidas/stubs/android/os/SystemClock.java tools/modo-verdade/embutidas/stubs/android/net/Uri.java android/app/src/main/java/io/github/gabrielxyz404/gabiflix/EmbeddedSubs.java tools/modo-verdade/embutidas/Embutidas.java
+          java -cp "$RUNNER_TEMP/emb" io.github.gabrielxyz404.gabiflix.Embutidas "$RUNNER_TEMP/t.mkv"
       - name: Gerar o JSON sintético
         run: tools/modo-verdade/run.sh synth "$RUNNER_TEMP/verdade-sintetico.json" 12
       - name: O JSON não leva endereços nem chaves
@@ -32,6 +38,19 @@ jobs:
           tools/modo-verdade/run.sh "$RUNNER_TEMP/verdade-sintetico.json" --pool produto --pool extra:8 --pool so:35 --detalhe "$RUNNER_TEMP/detalhe.tsv" | tee "$RUNNER_TEMP/saida.txt"
           test "$(wc -l < "$RUNNER_TEMP/detalhe.tsv")" -eq 37   # cabeçalho + 12 títulos x 3 políticas
           grep -q "com_verdade=12" "$RUNNER_TEMP/saida.txt"
+      - name: 'Candidatas v4 (metadados, referências, embutidas, escolha ao play) no reclass'
+        run: |
+          tools/modo-verdade/run.sh reclass "$RUNNER_TEMP/verdade-sintetico.json" | tee "$RUNNER_TEMP/v4.txt"
+          grep -q "embutida: bate=12" "$RUNNER_TEMP/v4.txt"
+          grep -q "referencia: bate=24" "$RUNNER_TEMP/v4.txt"
+          grep -q "escolha ao play" "$RUNNER_TEMP/v4.txt"
+          python3 - "$RUNNER_TEMP/verdade-sintetico.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          r=d["titulos"][0]["replay"]
+          assert r["v"]==4 and r["escolha"]["primeira"]=="p0" and [c["i"] for c in r["cands"]]==["p0","p1","p2","r0","r1","e0"], r["escolha"]
+          assert all(k in r["cands"][0] for k in ("o","l","v","m","f","pos")), r["cands"][0]
+          PY
       - name: Reclassificar sem reler áudio (um JSON antigo com limiares antigos passa a classificar como o oráculo atual)
         run: |
           # simula um JSON gravado por um oráculo mais rígido: tudo "inconclusivo" na verdade gravada; a reclassificação tem de recuperar as legendas certas
