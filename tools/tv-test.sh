@@ -9,10 +9,12 @@ key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 adb logcat -c
 # abertura animada «Montagem» (só no arranque a frio): grava o ecrã e confirma nos registos; num APK de teste só aparece com gfAbertura
 adb shell am force-stop io.github.gabrielxyz404.gabiflix; sleep 1
-(adb shell screenrecord --time-limit 4 --size 960x540 --bit-rate 4000000 /sdcard/abertura.mp4 >/dev/null 2>&1 &)
+adb shell settings put global animator_duration_scale 1   # o emulador do teste tem as animações desligadas, e com isso a abertura sai logo (como num televisor com as animações desligadas)
+(adb shell screenrecord --time-limit 12 --size 960x540 --bit-rate 4000000 /sdcard/abertura.mp4 >/dev/null 2>&1 &)
 sleep 1.5
 adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfAbertura true
-sleep 6
+sleep 11
+adb shell settings put global animator_duration_scale 0
 adb pull /sdcard/abertura.mp4 shots/abertura-tv.mp4 || true
 adb logcat -d -s GFABERTURA:I > shots/abertura-log.txt
 adb shell am force-stop io.github.gabrielxyz404.gabiflix; sleep 1
