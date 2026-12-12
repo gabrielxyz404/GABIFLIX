@@ -10,10 +10,11 @@
     function resumable(st, isSeries, vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
     // identificador do trailer no YouTube (ou nada)
     function trailerId(meta) { var tr = (meta.trailerStreams || [])[0]; return tr && (tr.ytId || tr.yt) || ((meta.trailers || [])[0] || {}).source; }
-    // Trailer: no Mac abre dentro da app (sobreposição nativa com o player do YouTube, como na TV); em qualquer outro sítio (telemóvel, web, Mac antigo sem esta função) abre o YouTube como sempre
+    // Trailer: no Mac abre dentro da app (sobreposição nativa com o player do YouTube, como na TV); no telemóvel Android abre numa sobreposição da própria página (trailer.js); em qualquer outro sítio (web, Mac antigo sem esta função) abre o YouTube como sempre
     function openTrailer(yt, name) {
         var N = w.GabiFlixNative;
         if (FP.app === 'mac' && N && typeof N.playTrailer === 'function') { try { N.playTrailer(String(yt), String(name || '')); return; } catch (e) {} }
+        if (FP.app === 'android' && FP.trailer && FP.trailer.open(yt, name)) return;
         window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(yt), '_blank');
     }
     function epLabel(v) { return v && v.season != null && v.episode != null ? 'T' + v.season + ':E' + v.episode : ''; }

@@ -138,7 +138,8 @@ def phone_checks(b, prof_key, t):
     # ---------- 3. trailer ----------
     ctx, st = ctx_for(b, prof, meta_edit(add_trailer)); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", "[data-fp=trailer]")
     pg.click("[data-fp=trailer]"); pg.wait_for_timeout(400); op = pg.evaluate("window.__opened")
-    check(f"{t} Trailer: abre o endereço do trailer", op == ["https://www.youtube.com/watch?v=abc123XYZ"], op)
+    # no telemóvel o trailer toca dentro da app (trailer.js; prova própria em trailer_tel.py): já não abre o navegador
+    check(f"{t} Trailer: abre dentro da app (sobreposição) e não abre o navegador", op == [] and pg.locator("[data-fp=trailer-view]").count() == 1, op)
     ctx.close()
 
     # ---------- 4. separadores (filme com elenco, semelhantes e sinopse longa) ----------

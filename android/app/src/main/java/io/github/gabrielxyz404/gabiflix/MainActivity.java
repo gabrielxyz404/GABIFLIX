@@ -94,6 +94,8 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
+        // o trailer do YouTube (iframe dentro da página) começa sozinho; o site não tem mais nenhum vídeo próprio, por isso não há mais nada afetado
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         // o desenho do site não foi pensado para a letra do sistema aumentada: o texto fica no tamanho do site (a acessibilidade do app é a do próprio site)
@@ -185,7 +187,14 @@ public class MainActivity extends Activity {
         // a ponte para o código nativo (ver installBridge)
         installBridge();
 
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            // ecrã inteiro do leitor do trailer (botão do YouTube): a vista do vídeo cobre a página e o ecrã roda para horizontal
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) { showFullscreenVideo(view, callback); }
+
+            @Override
+            public void onHideCustomView() { hideFullscreenVideo(); }
+        });
 
     }
 
@@ -373,6 +382,7 @@ public class MainActivity extends Activity {
     private boolean rebuildOnResume = false;
 
     private void discardWebView() {
+        hideFullscreenVideo();
         WebView w = web;
         web = null;
         if (w == null) return;
@@ -462,8 +472,41 @@ public class MainActivity extends Activity {
         return pm.hasSystemFeature("amazon.hardware.fire_tv") || pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);
     }
 
+    // ---------- ecrã inteiro do vídeo (trailer) ----------
+    private View customView;
+    private WebChromeClient.CustomViewCallback customCallback;
+    private int orientationBefore = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+
+    private void showFullscreenVideo(View view, WebChromeClient.CustomViewCallback cb) {
+        if (customView != null) { try { cb.onCustomViewHidden(); } catch (Throwable ignored) {} return; }
+        customView = view;
+        customCallback = cb;
+        view.setBackgroundColor(Color.BLACK);
+        root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (web != null) web.setVisibility(View.INVISIBLE);
+        orientationBefore = getRequestedOrientation();
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);   // horizontal (qualquer dos dois lados)
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
+    private void hideFullscreenVideo() {
+        if (customView == null) return;
+        View v = customView;
+        WebChromeClient.CustomViewCallback cb = customCallback;
+        customView = null;
+        customCallback = null;
+        try { if (v.getParent() == root) root.removeView(v); } catch (Throwable ignored) {}
+        if (web != null) web.setVisibility(View.VISIBLE);
+        setRequestedOrientation(orientationBefore);   // volta ao que era (sem fixar o ecrã)
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        try { if (cb != null) cb.onCustomViewHidden(); } catch (Throwable ignored) {}
+    }
+
     @Override
     public void onBackPressed() {
+        // Voltar no ecrã inteiro do trailer: sai do ecrã inteiro e, logo a seguir, o site fecha o trailer (gfBack) e volta à ficha
+        if (customView != null) hideFullscreenVideo();
         if (web == null || errorShown) { finish(); return; }
         // o site decide: fecha a janela aberta, volta de página, ou responde false na tela inicial (o app fecha)
         web.evaluateJavascript("(function(){try{return window.gfBack?String(window.gfBack()):'none'}catch(e){return 'none'}})()", result -> {
