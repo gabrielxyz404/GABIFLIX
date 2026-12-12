@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId 'io.github.gabrielxyz404.gabiflix'
-        minSdk 24
+        minSdk Integer.parseInt(System.getenv('GABIFLIX_MINSDK') ?: '24')   // GABIFLIX_MINSDK só para a prova de Lint (tv-compat-teste.yml); o APK público usa o valor fixo
         targetSdk 34
         // destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
         buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
@@ -37,6 +37,15 @@ android {
     }
 
     buildFeatures { buildConfig true }
+
+    // NewApi tem de ficar a zero para o minSdk escolhido: uma API mais nova que o Android do aparelho, sem guarda de versão, fecha o app nas TVs antigas
+    lint {
+        checkOnly 'NewApi'
+        abortOnError false   // quem decide é tools/tv-compat-teste/lint_filtrar.py (separa os ficheiros reservados)
+        textReport true
+        textOutput file('build/reports/lint-newapi.txt')
+        checkReleaseBuilds false
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

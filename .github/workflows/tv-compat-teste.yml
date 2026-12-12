@@ -1,0 +1,40 @@
+name: TV compat - lint de APIs e emuladores de TV (só teste, nunca publica)
+
+# Ensaio de compatibilidade da TV: Lint NewApi (no minSdk do APK e no minSdk que se quer alcançar) e o app a abrir/navegar em emuladores de TV com
+# APIs, resoluções e RAM diferentes. NÃO publica nada nem usa segredos: só corre em push para tv-compat-run-** (ou à mão).
+on:
+  push:
+    branches: ['tv-compat-run-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        minsdk: [24, 21]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Lint NewApi (minSdk ${{ matrix.minsdk }})
+        env:
+          GABIFLIX_MINSDK: ${{ matrix.minsdk }}
+        run: |
+          set +e
+          gradle -p android lintRelease --no-daemon -q > lint.log 2>&1
+          st=$?
+          tail -5 lint.log
+          grep -E "^.*\.java:[0-9]+: Error" android/app/build/reports/lint-newapi.txt | sed -E 's#.*/gabiflix/##' | sort -u | head -300
+          echo "minSdk ${{ matrix.minsdk }}: $(grep -cE '\.java:[0-9]+: Error' android/app/build/reports/lint-newapi.txt) erros NewApi"
+          exit $st
