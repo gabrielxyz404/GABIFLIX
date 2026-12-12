@@ -123,6 +123,12 @@ public abstract class TvBase extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        // comandos de jogo e teclados: A = OK, B = voltar (o sistema nem sempre faz esta tradução); só mexe nestas teclas
+        int mapped = e.getKeyCode() == android.view.KeyEvent.KEYCODE_BUTTON_A ? android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                : e.getKeyCode() == android.view.KeyEvent.KEYCODE_BUTTON_B || e.getKeyCode() == android.view.KeyEvent.KEYCODE_ESCAPE ? android.view.KeyEvent.KEYCODE_BACK : 0;
+        if (mapped != 0) {
+            e = new android.view.KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), mapped, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
+        }
         int k = e.getKeyCode();
         if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
             PosterAdapter.Linear.hold = e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0;
