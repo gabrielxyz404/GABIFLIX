@@ -425,7 +425,7 @@ html .fp-svcpage { padding-top: 0; }
     background-size: 200% 100%;
     animation: gf-shimmer 1.8s ease-in-out infinite;
 }
-.fp-svcpage .fp-hero-bg { opacity: 0; transition: opacity 0.35s ease; }
+.fp-svcpage .fp-hero-bg { opacity: 0; transition: opacity 0.5s ease; will-change: transform; }
 .fp-svcpage .fp-hero-bg.is-ready { opacity: 1; }
 /* o brilho de carregamento só anda nas capas que estão (quase) no ecrã: centenas de capas por carregar fora dele animavam sem ninguém ver */
 .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img):not(.fp-vis), .fp-svcpage .fp-poster:not(.is-filled):not(.fp-vis) { animation-play-state: paused; }
@@ -646,3 +646,14 @@ html[data-fp-route="servico"], html[data-fp-route="servico"] body { overflow-x: 
     .fp-genre-btn { height: 2.7rem; max-width: 11rem; }
 }
 @media (prefers-reduced-motion: reduce) { .fp-genre-pop, .fp-genre-pop.is-sheet, .fp-genre-scrim, .fp-genre-pop.is-closing, .fp-genre-scrim.is-closing { animation: none; } .fp-genre-btn, .fp-genre-btn svg, .fp-genre-opt { transition: none; } }
+
+/* ---------- Efeitos leves (só transform e opacidade; sem movimento se a pessoa pediu menos) ---------- */
+.fp-svcpage .fp-top10-num { opacity: 0.8; transition: opacity 0.2s ease; }
+.fp-svcpage .fp-top10-item:hover .fp-top10-num, .fp-svcpage .fp-top10-item:focus-within .fp-top10-num { opacity: 1; }
+.fp-svcpage .fp-svc.no-enter .fp-row-track > .fp-poster.is-filled, .fp-svcpage .fp-svc.no-enter .fp-row-track > .fp-top10-item, .fp-svcpage .fp-svc.no-enter .fp-hero-inner { animation: none; }
+@media (hover: hover) { .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+    .fp-svcpage .fp-hero-bg { transition: none; transform: none !important; }
+    .fp-svcpage .fp-top10-num { transition: none; }
+    .fp-svcpage .fp-row-track .fp-poster.is-filled:hover { transform: none; }
+}

@@ -135,6 +135,7 @@
     }
 
     // ---------- peças ----------
+    var entered = false;   // a entrada das fileiras (fade curto) só acontece na primeira vez
     var restore = null;   // ao voltar de um título: devolve a aba, a posição da lista e o género escolhido (só na memória: ao entrar de novo no serviço abre em "Todos")
     var curSel = null;    // géneros escolhidos na página aberta, por ficheiro: { 'netflix-movie': 2 }
     function open(m, svc, tab) {
@@ -457,7 +458,8 @@
             cleanups.splice(0).forEach(function (f) { f(); });
             cleanups.push(vis.stop, function () { if (io) io.disconnect(); waiting.length = 0; });
             page.innerHTML = '';
-            var box = el('div', 'fp-svc' + (tabSwitch ? ' is-tab-switch' : '') + (tab === 'Início' ? ' has-hero' : ''));
+            var box = el('div', 'fp-svc' + (tabSwitch ? ' is-tab-switch' : '') + (tab === 'Início' ? ' has-hero' : '') + (entered ? ' no-enter' : ''));
+            entered = true;
             box.style.setProperty('--gf-brand', s.color);
             box.style.setProperty('--gf-on-brand', (s.id === 'appletv' || s.id === 'globoplay' || s.id === 'cinemateca') ? '#000' : '#fff');
             if (grad) box.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + grad.join(', ') + ')');
@@ -484,6 +486,15 @@
             box.appendChild(body); page.appendChild(box);
         }
         render(false);
+        // parallax muito leve do fundo do destaque ao rolar: só transform, num quadro por rolagem, e só se a pessoa não pediu menos movimento
+        var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0;
+        function par() {
+            raf = 0;
+            var bgEl = page.querySelector('.fp-hero-bg'), y = w.scrollY;
+            if (bgEl && y < w.innerHeight) bgEl.style.transform = 'translate3d(0,' + (y * 0.12).toFixed(1) + 'px,0) scale(1.06)';
+        }
+        function onPar() { if (!raf) raf = w.requestAnimationFrame(par); }
+        if (!reduce) { w.addEventListener('scroll', onPar, { passive: true }); cleanups.push(function () { w.removeEventListener('scroll', onPar); if (raf) w.cancelAnimationFrame(raf); }); }
         function stopRestore() { pendingY = 0; }
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         // o VLC do app guardou o progresso: refaz a fila Continuar a ver
