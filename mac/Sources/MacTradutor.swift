@@ -87,12 +87,15 @@ final class MacTradutor {
     private func run(forced: Bool) {
         let t0 = Date()
         var i = 0
-        while i < 240 && !host.subsAttached() && !gone() { Thread.sleep(forTimeInterval: 0.5); i += 1 }
+        host.log("tradução no aparelho: arrancou" + (forced ? " (forçada: o sincronizador recusou as PT)" : ""))
+        do { var r0 = Result(); r0.forced = forced; host.report(MacTradutor.reportBody(r0, problem: nil, t0: t0), "arrancou") }
+        while i < 40 && !host.subsAttached() && !gone() { Thread.sleep(forTimeInterval: 0.5); i += 1 }
         if gone() { return }
+        if !host.subsAttached() { host.log("tradução no aparelho: as legendas baixadas ainda não estão ligadas ao leitor; segue mesmo assim") }
         if !forced {
             if host.aiStarted() { i = 0; while i < 1200 && host.aiPending() && !gone() { Thread.sleep(forTimeInterval: 0.5); i += 1 }; Thread.sleep(forTimeInterval: 4) }
             if gone() { return }
-            if host.ptAvailable() || host.embeddedPtFull() { host.log("tradução no aparelho: não é preciso (há legenda PT)"); return }
+            if host.ptAvailable() || host.embeddedPtFull() { host.log("tradução no aparelho: não é preciso (há legenda PT)"); host.report(MacTradutor.reportBody(Result(), problem: "há legenda PT", t0: t0), "nao_precisa"); return }
         }
         var r = Result()
         r.forced = forced
@@ -119,7 +122,7 @@ final class MacTradutor {
         let x0 = Date()
         var why1 = ""
         if let es = EmbeddedSubs.source(for: host.videoURL()) {
-            let o = EmbeddedSubs.extractEnglish(source: es, cancelled: { [weak self] in self?.gone() ?? true }, deadline: Date().addingTimeInterval(75), log: { [host] m in host.log(m) })
+            let o = EmbeddedSubs.extractEnglish(source: es, cancelled: { [weak self] in self?.gone() ?? true }, deadline: Date().addingTimeInterval(75), log: { [host] m in host.log("tradução no aparelho: embutida: " + m) })
             es.close()
             if let s = o.srt, o.cues >= TradutorRegras.minCues { enText = s; enId = "emb"; r.source = .embedded; r.hashMatch = true; host.log("tradução no aparelho: inglesa embutida lida (\(o.cues) falas em \(o.ms) ms)") }
             else { why1 = o.why }
@@ -144,7 +147,7 @@ final class MacTradutor {
             } }
         }
         r.extractMs = Int(Date().timeIntervalSince(x0) * 1000)
-        guard let text = enText, !gone() else { if !gone() { host.log("tradução no aparelho: nenhuma legenda inglesa utilizável (embutida, hash ou consenso)") }; return }
+        guard let text = enText, !gone() else { if !gone() { host.log("tradução no aparelho: nenhuma legenda inglesa utilizável (embutida, hash ou consenso)"); host.report(MacTradutor.reportBody(r, problem: "sem inglesa utilizável (embutida: \(why1))", t0: t0), "sem_fonte_en") }; return }
 
         // 3) o tradutor da Apple: disponível neste macOS / idioma instalado?
         let statusBox = TrBox<String>("?")
