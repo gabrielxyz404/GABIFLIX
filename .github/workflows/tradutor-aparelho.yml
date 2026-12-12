@@ -1,0 +1,64 @@
+name: Tradutor no aparelho (provas, sem publicar)
+
+# Só dispara nos ramos tradutor-aparelho-run-*; nunca publica nada. Compila o Bergamot (tradutor do Firefox) em ARM64 para o Android (NDK) e para Linux ARM
+# (onde corre o teste que traduz uma legenda inglesa de verdade), mede o tempo e a RAM, e junta o resultado num ramo tradutor-aparelho-out-<n>.
+on:
+  push:
+    branches: ['tradutor-aparelho-run-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  nativo-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: tools/traducao/nativo/saida/android-arm64
+          key: bergamot-android-arm64-${{ hashFiles('tools/traducao/nativo/**') }}
+      - name: Compilar o Bergamot para Android arm64 (NDK)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          echo "NDK: $ANDROID_NDK_HOME"; cmake --version | head -1
+          tools/traducao/nativo/compilar.sh android-arm64 2>&1 | tee compilar-android.log | tail -60
+      - name: Tamanho
+        run: |
+          ls -la tools/traducao/nativo/saida/android-arm64
+          file tools/traducao/nativo/saida/android-arm64/libgfbergamot.so
+          gzip -c tools/traducao/nativo/saida/android-arm64/libgfbergamot.so | wc -c | sed 's/^/gzip bytes: /'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libgfbergamot-android-arm64
+          path: tools/traducao/nativo/saida/android-arm64
+      - name: Registo do erro
+        if: failure()
+        run: grep -n -E "error|Error|undefined reference" compilar-android.log | head -40 || true
+
+  nativo-linux-arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: tools/traducao/nativo/saida/linux-arm64
+          key: bergamot-linux-arm64-${{ hashFiles('tools/traducao/nativo/**') }}
+      - name: Compilar (Linux ARM)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake git
+          tools/traducao/nativo/compilar.sh linux-arm64 2>&1 | tee compilar-linux.log | tail -60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libgfbergamot-linux-arm64
+          path: tools/traducao/nativo/saida/linux-arm64
