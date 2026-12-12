@@ -79,7 +79,7 @@ jobs:
         env:
           MSG: ${{ github.event.head_commit.message }}
         run: |
-          echo "$MSG" | grep -q '\[corre ' || python3 tools/bancada-real/agregados.py res | tee agregados.txt
+          echo "$MSG" | grep -q '\[corre ' || { python3 tools/bancada-real/agregados.py res | tee agregados.txt; ESCOLHA_ATE=3 python3 tools/bancada-real/escolha.py res | tee escolha.txt; }
       - name: Relatorio, v4 x v5 e diagnostico (so na corrida unica)
         env:
           MSG: ${{ github.event.head_commit.message }}
@@ -101,4 +101,5 @@ jobs:
             compara.md
             diagnostico.txt
             agregados.txt
+            escolha.txt
             res
