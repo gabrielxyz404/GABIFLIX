@@ -26,5 +26,5 @@ done
 for L in pt fr es; do home $L; shot "$L-inicio" 12; done
 # a escolha pelo comando: Idioma > Deutsch grava e volta ao Início já em alemão
 home en; sleep 10; key DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER DPAD_CENTER; shot escolher-1 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_CENTER; shot escolher-depois 10
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_CENTER; shot escolher-depois 12
 adb logcat -d | grep -E "FATAL EXCEPTION|ANR in" | head -5 > shots/falhas.txt || true
