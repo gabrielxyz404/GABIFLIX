@@ -134,6 +134,7 @@
         var sin = el('input', 'fp-search-input'); sin.type = 'text'; sin.setAttribute('autocomplete', 'off'); sin.setAttribute('autocorrect', 'off'); sin.spellcheck = false; sin.placeholder = 'Pesquisa ou cola o link'; sin.setAttribute('aria-label', 'Pesquisar'); sin.setAttribute('data-fp', 'search-input');
         sin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); FP.searchGo(sin.value); } });
         searchBar.appendChild(sin); FP.searchInput = sin;
+        if (FP.app === 'mac') { sin.setAttribute('aria-keyshortcuts', 'Meta+F'); var kf = el('kbd', 'fp-kbd fp-search-kbd', '\u2318F'); kf.setAttribute('aria-hidden', 'true'); searchBar.appendChild(kf); }   // Mac: a dica do atalho (some ao focar ou escrever; css/mac.css)
         var space = el('div', 'fp-top-space');
         var fs = el('button', 'fp-top-btn fp-top-fs'); fs.type = 'button'; fs.setAttribute('aria-label', 'Ecrã inteiro'); fs.title = 'Ecrã inteiro'; fs.appendChild(icon('fs', 24)); fs.addEventListener('click', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
         var menu = el('button', 'fp-top-btn fp-top-menu'); menu.type = 'button'; menu.setAttribute('aria-label', 'Menu'); menu.setAttribute('aria-expanded', 'false'); menu.appendChild(el('i', 'fp-burger'));

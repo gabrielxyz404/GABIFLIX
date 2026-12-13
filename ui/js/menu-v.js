@@ -17,9 +17,9 @@
     }
     function items(close) {
         var l = [];
-        if (FP.app === 'mac') l.push({ id: 'menu-library', ic: 'clock', t: 'Mais tarde', d: 'A tua lista para ver depois', fn: function () { FP.router.go('#/library'); } });
-        l.push({ id: 'menu-settings', ic: 'settings', t: 'Definições', d: 'Idioma, legendas e leitor', fn: function () { FP.router.go('#/settings'); } });
-        l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', d: 'Fontes de filmes e séries', fn: function () { FP.router.go('#/addons'); } });
+        if (FP.app === 'mac') l.push({ id: 'menu-library', ic: 'clock', t: 'Mais tarde', k: '\u23182', d: 'A tua lista para ver depois', fn: function () { FP.router.go('#/library'); } });
+        l.push({ id: 'menu-settings', ic: 'settings', t: 'Definições', k: '\u2318,', d: 'Idioma, legendas e leitor', fn: function () { FP.router.go('#/settings'); } });
+        l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', k: '\u23184', d: 'Fontes de filmes e séries', fn: function () { FP.router.go('#/addons'); } });
         l.push({ id: 'menu-update', ic: 'refresh', t: 'Atualizar', d: 'Procurar a versão mais recente', fn: function () { FP.update(); } });
         return l;
     }
@@ -37,7 +37,9 @@
             var grid = el('div', 'fp-mv-tiles' + (list.length === 4 ? ' is-4' : ''));
             list.forEach(function (it) {
                 var t = el('button', 'fp-mv-tile'); t.type = 'button'; t.setAttribute('role', 'menuitem'); t.setAttribute('data-fp', it.id);
-                var ic = el('span', 'fp-mv-tile-ic'); ic.appendChild(FP.line(it.ic)); t.appendChild(ic); t.appendChild(el('span', 'fp-mv-tile-t', it.t)); t.addEventListener('click', go(it)); grid.appendChild(t);
+                var ic = el('span', 'fp-mv-tile-ic'); ic.appendChild(FP.line(it.ic)); t.appendChild(ic); t.appendChild(el('span', 'fp-mv-tile-t', it.t));
+                if (FP.app === 'mac' && it.k) { var kb = el('kbd', 'fp-kbd fp-mv-kbd', it.k); kb.setAttribute('aria-hidden', 'true'); t.appendChild(kb); t.setAttribute('aria-keyshortcuts', it.k === '\u2318,' ? 'Meta+,' : 'Meta+' + it.k.slice(1)); }   // Mac: o atalho do menu da barra do macOS, à vista
+                t.addEventListener('click', go(it)); grid.appendChild(t);
             });
             pop.appendChild(grid); pop.appendChild(logout(close, 'fp-mv-a-logout'));
             // arrastar o puxador para baixo fecha a folha (telemóvel)
