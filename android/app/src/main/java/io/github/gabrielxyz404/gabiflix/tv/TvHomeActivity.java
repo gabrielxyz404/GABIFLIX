@@ -189,7 +189,7 @@ public class TvHomeActivity extends TvBase {
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
         private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v1";
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
-            android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
             out.setHasAlpha(false);
             android.graphics.Canvas c = new android.graphics.Canvas(out);
             c.drawBitmap(src, 0, 0, null);
@@ -236,7 +236,7 @@ public class TvHomeActivity extends TvBase {
         abertura = Abertura.preparar(this, b);   // arranque a frio: lê as imagens da abertura em paralelo com a construção da Início (montar() no fim do onCreate)
         TvTestHooks.init(this);   // só em builds de teste (GF_BENCH): site, API e biblioteca de mentira
         new Thread(io.github.gabrielxyz404.gabiflix.Site::resolve).start(); // descobre já qual endereço do site responde
-        getWindow().getDecorView().setBackgroundColor(BG);   // o único fundo da janela, liso (sem fundo na raiz)
+        getWindow().setBackgroundDrawable(null);   // sem fundo da janela: o destaque (imagem opaca) e a parte de baixo (fundo opaco) cobrem tudo, e não se pinta o ecrã inteiro duas vezes
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setClipChildren(false);
@@ -251,6 +251,7 @@ public class TvHomeActivity extends TvBase {
             iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             artBox.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
+        artBox.setBackgroundColor(BG);   // só até chegar a primeira imagem (depois sai: a imagem é opaca e cobre tudo)
         hero.addView(artBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         heroB.setVisibility(View.INVISIBLE);
         heroFront = heroA;
@@ -554,6 +555,7 @@ public class TvHomeActivity extends TvBase {
                             if (!alive() || seq != heroSeq) return true;   // já foi pedido outro: esta não se desenha
                             heroImageUrl = url;
                             recReal = true;
+                            ((View) back.getParent()).setBackground(null);
                             front.setZ(0f); back.setZ(1f); back.setVisibility(View.VISIBLE);
                             heroFront = back;
                             paintPanel(s, f);   // painel e imagem no mesmo quadro
@@ -801,6 +803,24 @@ public class TvHomeActivity extends TvBase {
         contRetry.cancel();
         for (Retry r : heroRetry.values()) r.cancel();
         super.onDestroy();
+    }
+
+    /** com outro ecrã por cima (ficha, página de serviço) a imagem do destaque sai da memória (bitmap e textura); ao voltar lê-se do disco no mesmo quadro */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        for (ImageView iv : new ImageView[]{heroA, heroB}) {
+            try { com.bumptech.glide.Glide.with(getApplicationContext()).clear(iv); } catch (Throwable ignored) {}
+            iv.setImageDrawable(null);
+        }
+        heroImageUrl = "";
+        ((View) heroA.getParent()).setBackgroundColor(BG);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (recPos >= 0 && recReal && heroImageUrl.isEmpty()) showRec(recPos, true);
     }
 
     @Override

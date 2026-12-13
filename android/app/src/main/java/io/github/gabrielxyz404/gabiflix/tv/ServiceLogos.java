@@ -54,6 +54,16 @@ final class ServiceLogos {
                 }
             }
         } catch (Exception ignored) {}
+        if (b != null) {   // no tamanho em que se desenha (a caixa do logótipo num cartão de 156 x 92 dp): menos memória e textura que o PNG de 320 px
+            float d = c.getResources().getDisplayMetrics().density;
+            float s = Math.min(1f, Math.min(116f * d / b.getWidth(), 62f * d / b.getHeight()));
+            if (s < 0.95f) {
+                try {
+                    Bitmap sc = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * s)), Math.max(1, Math.round(b.getHeight() * s)), true);
+                    if (sc != b) { b.recycle(); b = sc; }
+                } catch (Throwable ignored) {}
+            }
+        }
         if (b == null) MISS.put(id, Boolean.TRUE); else CACHE.put(id, b);
         return b;
     }
