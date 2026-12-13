@@ -179,8 +179,9 @@ public class TvHomeActivity extends TvBase {
         /** o fundo liso (preencher com uma cor é quase de graça) e a textura do brilho só na faixa de baixo, onde ele se vê: cada pixel com textura custa muito no emulador */
         @Override public void draw(android.graphics.Canvas c) {
             android.graphics.Rect b = getBounds();
-            c.drawColor(BG);
+            c.save(); c.clipRect(b); c.drawColor(BG);   // drawColor pinta o canvas todo: sem o clip, com setClipChildren(false) cobre o destaque
             c.drawBitmap(bmp, null, new android.graphics.Rect(b.left, b.bottom - Math.round(b.height() * 0.62f), b.right, b.bottom), paint);
+            c.restore();
         }
         @Override public void setAlpha(int a) {}
         @Override public void setColorFilter(android.graphics.ColorFilter f) {}
