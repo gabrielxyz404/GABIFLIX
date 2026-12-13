@@ -26,8 +26,8 @@ READY = "(function(){var i=document.querySelector('.fp-ini-bg, .fp-nv-img img');
 SVC_SEL = ".fp-ini-svcs, .fp-nv-svcs"; CW_SEL = ".fp-ini-cw, .fp-nv-row"
 INIT = """(function(){window.__fr=[];window.__rec=false;window.__lt=[];
  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){window.__lt.push([e.startTime,e.duration])})}).observe({type:'longtask',buffered:true})}catch(e){}
- window.__fm=[];var l=0,ls=0,ly=0,r=null;function t(x){if(!r||!r.isConnected)r=document.querySelector('.fp-ini-svcs,.fp-nv-svcs');var sl=r?r.scrollLeft:0,sy=window.scrollY;
- if(window.__rec&&l){window.__fr.push(x-l);if(sl!==ls||sy!==ly)window.__fm.push(x-l)}ls=sl;ly=sy;l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})()"""
+ window.__fm=[];window.__gaps=[];window.__advT=[];var l=0,ls=0,ly=0,r=null;function t(x){if(!r||!r.isConnected)r=document.querySelector('.fp-ini-svcs,.fp-nv-svcs');var sl=r?r.scrollLeft:0,sy=window.scrollY;
+ if(window.__rec&&l){if(x-l>33)window.__gaps.push([x,x-l]);window.__fr.push(x-l);if(sl!==ls||sy!==ly)window.__fm.push(x-l)}ls=sl;ly=sy;l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})()"""
 # observador de revelação: cada <img> que entra no ecrã depois de armado -> tempo até estar descodificada e pintada (2 rAF) e até visível (opacidade)
 REVEAL = """(function(){var R=window.__rv={recs:[],armed:false,n:0};var seen=new WeakSet();
  function track(img){if(seen.has(img))return;seen.add(img);io.observe(img)}
@@ -54,12 +54,15 @@ VARIANTES = {   # diagnóstico: CSS injetado só pela bancada (nunca em ui/) par
     "nova-fundo0": ".fp-ini-svc{background:#1c1d26!important;box-shadow:none!important}",
     "nova-cv0": ".fp-ini-sec{content-visibility:visible!important;contain:none!important}",
     "nova-hero0": ".fp-ini-hero{display:none!important}",
+    "nova-sembake": "@JS@",
+    "nova-semfade": ".fp-ini-slide.is-in{animation:none!important}",
     "nova-tudo0": ".fp-ini-track{scroll-snap-type:none!important}.fp-ini-svc{background:#1c1d26!important;box-shadow:none!important}.fp-ini-sec{content-visibility:visible!important;contain:none!important}",
 }
 FASES = os.environ.get("FASES", "parado,vertical,horizontal,imagens").split(",")
 def medir(p, port, lb=""):
     br = p.chromium.connect_over_cdp("http://localhost:9222"); ctx = br.contexts[0]; mocks.install(ctx, mocks.State(), site_host=f"localhost:{port}"); ctx.add_init_script(NATIVE_JS); ctx.add_init_script(AUTH); ctx.add_init_script(INIT)
-    if lb in VARIANTES: ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent=%s;document.head.appendChild(s)})" % json.dumps(VARIANTES[lb]))
+    if lb == "nova-sembake": ctx.add_init_script("CanvasRenderingContext2D.prototype.drawImage=function(){}")   # o vidro do painel deixa de ser desenhado (desfoque no canvas)
+    elif lb in VARIANTES: ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent=%s;document.head.appendChild(s)})" % json.dumps(VARIANTES[lb]))
     ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html,body{overscroll-behavior-y:none}';document.head.appendChild(s)})")   # sem puxar-para-recarregar do Chrome (igual nas duas versões)
     R = {}
     def abrir(extra_reveal=False):
@@ -76,7 +79,7 @@ def medir(p, port, lb=""):
         pg.goto(f"http://localhost:{port}/ui/index.html#/"); pg.wait_for_function(READY, timeout=60000); pg.wait_for_timeout(2500); pg.evaluate('window.__mark=1')
         return pg
     def fase(pg, nome, fn, janela=None):
-        pg.evaluate("window.__fr=[];window.__fm=[];window.__rec=true"); lt0 = pg.evaluate("performance.now()"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
+        pg.evaluate("window.__fr=[];window.__fm=[];window.__gaps=[];window.__rec=true"); lt0 = pg.evaluate("performance.now()"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
         t0 = time.time(); fn(); dur = time.time() - t0; time.sleep(0.3)
         pg.evaluate("window.__rec=false"); fr = pg.evaluate("window.__fr"); fm = pg.evaluate("window.__fm"); lt = pg.evaluate("window.__lt.filter(function(x){return x[0]>=%f}).map(function(x){return x[1]})" % lt0); gi = adb("shell", "dumpsys", "gfxinfo", "com.android.chrome")
         jk = re.search(r"Janky frames: (\d+) \(([\d.]+)%\)", gi); tot = re.search(r"Total frames rendered: (\d+)", gi)
@@ -87,8 +90,14 @@ def medir(p, port, lb=""):
     pg = abrir()
     R["pagina"] = pg.evaluate("({alto:document.documentElement.scrollHeight,vh:innerHeight,dpr:devicePixelRatio,rolavel:document.documentElement.scrollHeight-innerHeight,ua:/GabiFlixApp/.test(navigator.userAgent),versao:document.documentElement.getAttribute('data-fp-ini')||'',novo:!!document.querySelector('.fp-ini'),antigo:!!document.querySelector('.fp-nova'),svcs:document.querySelectorAll('.fp-ini-svc,.fp-nv-svc').length,imgs:document.querySelectorAll('img').length,cw:!!document.querySelector('.fp-nv-cw:not([hidden]),.fp-ini-cw .fp-nv-wide')})")
     # (c) destaque parado 10 s: o carrossel avança sozinho (conta as trocas)
-    pg.evaluate("window.__adv=0;(function(){var b=document.querySelector('.fp-ini-pager,.fp-nv-pager');if(!b)return;new MutationObserver(function(ms){ms.forEach(function(m){if(m.target.classList&&m.target.classList.contains('is-on'))window.__adv++})}).observe(b,{attributes:true,subtree:true,attributeFilter:['class']})})()")
-    if "parado" in FASES: fase(pg, "parado", lambda: time.sleep(10)); R["parado"]["trocas_destaque"] = pg.evaluate("window.__adv")
+    pg.evaluate("window.__adv=0;(function(){var b=document.querySelector('.fp-ini-pager,.fp-nv-pager');if(!b)return;new MutationObserver(function(ms){ms.forEach(function(m){if(m.target.classList&&m.target.classList.contains('is-on')){window.__adv++;window.__advT.push(performance.now())}})}).observe(b,{attributes:true,subtree:true,attributeFilter:['class']})})()")
+    if "parado" in FASES:
+        fase(pg, "parado", lambda: time.sleep(10)); R["parado"]["trocas_destaque"] = pg.evaluate("window.__adv")
+        gp = pg.evaluate("window.__gaps"); at = pg.evaluate("window.__advT")   # onde caem os quadros lentos (> 33 ms): logo a seguir à troca do destaque?
+        near = [(round(t - max([a for a in at if a <= t], default=-1e9)), round(d)) for t, d in gp]
+        R["parado"]["lentos_total"] = len(gp); R["parado"]["lentos_ms_total"] = round(sum(d for _, d in gp))
+        R["parado"]["lentos_ate_1s_apos_troca"] = len([1 for o, d in near if 0 <= o <= 1000]); R["parado"]["lentos_ms_ate_1s_apos_troca"] = sum(d for o, d in near if 0 <= o <= 1000)
+        R["parado"]["lentos_lista"] = near[:40]
     # (a) vertical
     pg.evaluate("window.scrollTo(0,0)"); time.sleep(0.6)
     def vert():
@@ -156,6 +165,7 @@ def med(rs, path):
     return round(statistics.median(v), 2) if v else None
 for lb, _ in BASES:
     for fase_ in [f for f in ("vertical", "horizontal", "parado") if f in FASES]:
+        if fase_ == "parado": print(f"{lb:14s} parado lentos(>33ms)={med(res[lb], [fase_, 'lentos_total'])} soma_ms={med(res[lb], [fase_, 'lentos_ms_total'])} ate1s_apos_troca={med(res[lb], [fase_, 'lentos_ate_1s_apos_troca'])} ms={med(res[lb], [fase_, 'lentos_ms_ate_1s_apos_troca'])} lista={[r[fase_].get('lentos_lista') for r in res[lb] if fase_ in r][:2]}", flush=True)
         print(f"{lb:14s} {fase_:10s} MOVENDO " + " ".join(f"{k}={med(res[lb], [fase_, 'movendo', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" tempo_ms={med(res[lb], [fase_, 'movendo_ms'])}", flush=True)
         print(f"{lb:14s} {fase_:10s} raf " + " ".join(f"{k}={med(res[lb], [fase_, 'raf', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" | por_s={med(res[lb], [fase_, 'quadros_raf_por_s'])} dur={med(res[lb], [fase_, 'duracao_s'])}s longtasks={med(res[lb], [fase_, 'longtasks_n'])} soma={med(res[lb], [fase_, 'longtask_soma'])}ms max={med(res[lb], [fase_, 'longtask_max'])} gfx_janky%={med(res[lb], [fase_, 'gfx_janky_pct'])} recarregou={[r[fase_]['recarregou'] for r in res[lb] if fase_ in r]}", flush=True)
     if "imagens" in FASES: print(f"{lb:8s} imagens " + " ".join(f"{k}={med(res[lb], ['imagens', k])}" for k in ("reveladas", "hero_n", "hero_pintada_p50", "hero_pintada_max", "outras_n", "outras_pintada_p50", "outras_pintada_max", "nao_prontas_ao_entrar", "sem_pintar_a_tempo", "pintada_p90", "visivel_p50", "visivel_p90", "visivel_max")), flush=True)
