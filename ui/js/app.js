@@ -53,7 +53,7 @@
         document.addEventListener('focusin', function (e) { early(e, 140); }, { passive: true });
         // com o ecrã já a mostrar, aquece o "em que serviços está" (8 listas pequenas, pedidas uma vez por hora): a primeira ficha abre sem esperar por elas
         var slow = navigator.connection && /(^|-)2g|3g/.test(navigator.connection.effectiveType || '');
-        if (!saveData && !slow) setTimeout(function () { var f = function () { try { FP.data.where('tt0'); } catch (er) {} }; if (w.requestIdleCallback) w.requestIdleCallback(f); else f(); }, 2500);
+        if (!saveData && !slow) setTimeout(function () { var f = function () { if (document.hidden) return; try { FP.data.where('tt0'); } catch (er) {} }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 8000 }); else f(); }, 5000);   // em tempo livre, depois de a Início assentar (8 pedidos e ~32 000 chaves); fica de fora com a app em segundo plano; a ficha pede-o na mesma se for antes
     })();
     FP.router.start(document.getElementById('view'));
     var l = document.getElementById('boot'); if (l) l.remove();

@@ -6,9 +6,9 @@
     FP.app = /GabiFlixApp\/mac/.test(ua) ? 'mac' : (/GabiFlixApp\//.test(ua) ? 'android' : '');
     document.documentElement.setAttribute('data-fp-app', FP.app || 'web');
 
-    // dados do site (catálogos diários, sinopses em português): pasta ../data/ ao lado desta UI; renovam de hora a hora
+    // dados do site (catálogos diários, sinopses em português): pasta ../data/ ao lado desta UI; a versão do endereço muda por dia (o servidor revalida em 10 min)
     FP.DATA = '../data/';
-    FP.dataVer = Math.floor(Date.now() / 3600000);
+    FP.dataVer = Math.floor(Date.now() / 86400000);
     FP.CINEMETA = 'https://v3-cinemeta.strem.io';
     FP.API_BASE = 'https://api.strem.io/api/';
     // só para os testes automáticos no emulador: ?fpt=http://10.0.2.2:<porta> aponta a conta, os metadados e a sessão para um servidor de teste local
@@ -53,6 +53,17 @@
         del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
         getJSON: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
         setJSON: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+
+    // cache com limite (a mais antiga sai): c = FP.lru(max, aoSair?); c.get(k) (renova), c.set(k, v), c.has(k), c.del(k)
+    FP.lru = function (max, onDrop) {
+        var m = new Map();
+        return {
+            get: function (k) { if (!m.has(k)) return undefined; var v = m.get(k); m.delete(k); m.set(k, v); return v; },
+            has: function (k) { return m.has(k); },
+            set: function (k, v) { m.delete(k); m.set(k, v); while (m.size > max) { var o = m.keys().next().value; m.delete(o); if (onDrop) { try { onDrop(o); } catch (e) {} } } return v; },
+            del: function (k) { m.delete(k); }
+        };
     };
 
     // eventos simples entre módulos

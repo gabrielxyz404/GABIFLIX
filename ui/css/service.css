@@ -880,8 +880,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-vd-title .fp-lg { display: block; flex: none; max-width: 100%; object-fit: contain; object-position: center; opacity: 1; -webkit-user-drag: none; pointer-events: none; }
 }
 
-/* =====================================================================================================================
-   Telemóvel «sem ar de IA» (fora do Mac): texto direto sobre a imagem com o degradê cozido (sem painel de vidro nem canvas), um só botão principal branco,
+/* ==============================================================================================================   Telemóvel «sem ar de IA» (fora do Mac): texto direto sobre a imagem com o degradê cozido (sem painel de vidro nem canvas), um só botão principal branco,
    fundo neutro com a cor do serviço só no topo (e a desvanecer), Top 10 com só o n.º 1 a vermelho, frases em minúsculas normais.
    ===================================================================================================================== */
 @media (max-width: 700px) {
@@ -921,4 +920,9 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num.is-one { color: #E50914; -webkit-text-fill-color: #E50914; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-row-title { font-size: 17px; font-weight: 600; letter-spacing: 0; }
+}
+
+/* telemóvel: esqueleto das capas estático (sem animar background-position: repintava cada capa por carregar a cada quadro, enquanto as imagens chegam e descodificam); o Mac mantém o brilho */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster, html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { animation: none; background-size: 100% 100%; }
 }

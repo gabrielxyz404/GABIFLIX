@@ -8,40 +8,45 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>FramePlay</title>
 <link rel="icon" type="image/x-icon" href="../favicons/favicon.ico">
-<link rel="preload" href="../fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Inter-ExtraBold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="../fonts/Inter-SemiBold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="../fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="../fonts/Poppins-Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preconnect" href="https://api.strem.io">
-<link rel="preconnect" href="https://images.metahub.space">
+<link rel="preconnect" href="https://images.justwatch.com">
+<link rel="dns-prefetch" href="https://images.metahub.space">
 <style>html,body{background:#0B0B0F;margin:0}</style>
-<script>/* nas apps, com sessão e a abrir no Início: o catálogo do primeiro destaque (Netflix) já vai a caminho enquanto os scripts carregam; o endereço é o mesmo que fp.js e data.js pedem */
-(function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/netflix-home.json?v='+Math.floor(Date.now()/3600000);document.head.appendChild(l)}}catch(e){}})()</script>
+<script>/* nas apps, com sessão e a abrir no Início, antes de os scripts carregarem: (1) vai a caminho data/destaques.json, de onde a Início escolhe os destaques (o mesmo endereço que data.js pede); (2) a imagem do primeiro destaque do arranque anterior (guardada por v-inicio.js em fp.hero0, já no tamanho deste aparelho) é pedida já; se hoje for outra, só se perdeu um pedido */
+(function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/destaques.json?v='+Math.floor(Date.now()/86400000);document.head.appendChild(l);var u=localStorage.getItem('fp.hero0');if(u&&/^https:\/\/images\.justwatch\.com\//.test(u)){var m=document.createElement('link');m.rel='preload';m.as='image';m.href=u;m.setAttribute('fetchpriority','high');document.head.appendChild(m)}}}catch(e){}})()</script>
 <script>/* abertura «Montagem»: só no arranque a frio. sessionStorage (e window.name, se aquele falhar) vive tanto quanto a janela: recarregar a página não repete; uma janela nova (processo novo) repete. As apps põem GfSemAbertura no agente quando não é um arranque a frio (Android: já havia um MainActivity neste processo) ou nos testes */
 (function(){try{var d=document.documentElement,k='fp.ab',v=0;if(/GfSemAbertura/.test(navigator.userAgent))return;try{v=sessionStorage.getItem(k)}catch(e){}if(v||String(window.name).indexOf(k)>=0)return;try{sessionStorage.setItem(k,'1')}catch(e){try{window.name=String(window.name||'')+k}catch(e2){}}d.setAttribute('data-ab','1');var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff';l.crossOrigin='anonymous';l.href='../fonts/Poppins-Bold-abertura.woff';document.head.appendChild(l)}catch(e){}})()</script>
 <link rel="stylesheet" href="css/abertura.css?v=bb0f9d97">
-<link rel="stylesheet" href="css/base.css?v=0b253fc0">
+<link rel="stylesheet" href="css/base.css?v=5293e18f">
 <link rel="stylesheet" href="css/inicio.css?v=b46001e1">
-<link rel="stylesheet" href="css/detail.css?v=9885f555">
-<link rel="stylesheet" href="css/fontes.css?v=73b17b9b">
-<link rel="stylesheet" href="css/service.css?v=a17026f3">
+<link rel="stylesheet" href="css/detail.css?v=9885f555" media="print" data-lazy onload="this.media='all'">
+<link rel="stylesheet" href="css/fontes.css?v=73b17b9b" media="print" data-lazy onload="this.media='all'">
+<link rel="stylesheet" href="css/service.css?v=d9253343">
 <link rel="stylesheet" href="css/settings.css?v=c8f89139">
 <link rel="stylesheet" href="css/variants.css?v=31b2df1c">
-<link rel="stylesheet" href="css/search.css?v=33d7d8cc">
+<link rel="stylesheet" href="css/search.css?v=e8887430">
 <link rel="stylesheet" href="css/addons.css?v=0470e6c2">
 <link rel="stylesheet" href="css/aspeto.css?v=7a3b8679">
 <link rel="stylesheet" href="css/maistarde.css?v=7bfeee6d">
 <link rel="stylesheet" href="css/login.css">
 <link rel="stylesheet" href="css/pesquisa.css?v=0d58b61f">
+<script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
+(function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script defer src="js/abertura.js?v=3474ffee"></script>
-<script defer src="js/fp.js?v=58a20541"></script>
+<script defer src="js/fp.js?v=472df7ce"></script>
 <script defer src="js/scale.js?v=2ebbf540"></script>
 <script defer src="js/api.js?v=ee3faa09"></script>
-<script defer src="js/addons.js?v=07e06931"></script>
+<script defer src="js/addons.js?v=0b4ffbb0"></script>
 <script defer src="js/sources.js?v=113c57d4"></script>
 <script defer src="js/fontes.js?v=7210d310"></script>
 <script defer src="js/continuar.js?v=728ddabe"></script>
-<script defer src="js/store.js?v=324bda77"></script>
+<script defer src="js/store.js?v=42acde40"></script>
 <script defer src="js/logos.js?v=1fd5694b"></script>
-<script defer src="js/data.js?v=62d51bc3"></script>
+<script defer src="js/data.js?v=addfec2c"></script>
 <script defer src="js/player.js?v=caf4b9ec"></script>
 <script defer src="js/router.js?v=85816937"></script>
 <script defer src="js/toast.js?v=0a2424ff"></script>
@@ -49,22 +54,22 @@
 <script defer src="js/shell.js?v=7c660009"></script>
 <script defer src="js/v-login.js?v=80de99f6"></script>
 <script defer src="js/v-home.js?v=8af6fae7"></script>
-<script defer src="js/v-service.js?v=5590dc79"></script>
-<script defer src="js/v-inicio.js?v=80208999"></script>
+<script defer src="js/v-service.js?v=b352efb7"></script>
+<script defer src="js/v-inicio.js?v=8574c12c"></script>
 <script defer src="js/v-fontes.js?v=bf60c159"></script>
 <script defer src="js/similar.js?v=6fea744a"></script>
 <script defer src="js/pessoas.js?v=0533725b"></script>
 <script defer src="js/trailer.js?v=8a356511"></script>
 <script defer src="js/v-detail.js?v=f7e63837"></script>
 <script defer src="js/v-settings.js?v=57d97285"></script>
-<script defer src="js/v-search.js?v=4dfc0cd7"></script>
-<script defer src="js/v-library.js?v=13e3fefa"></script>
+<script defer src="js/v-search.js?v=df07c6dc"></script>
+<script defer src="js/v-library.js?v=76603c54"></script>
 <script defer src="js/v-addons.js?v=afd75f89"></script>
 <script defer src="js/v-pesquisa.js?v=a5156af3"></script>
-<script defer src="js/v-library.js?v=13e3fefa"></script>
+<script defer src="js/v-library.js?v=76603c54"></script>
 <script defer src="js/v-addons.js?v=afd75f89"></script>
 <script defer src="js/v-misc.js?v=b399aa56"></script>
-<script defer src="js/app.js?v=1ac0e8f3"></script>
+<script defer src="js/app.js?v=22dac3c4"></script>
 </head>
 <body>
 <div id="abertura" aria-hidden="true"><div class="ab-cena"><div class="ab-pers"><div class="ab-cubo">

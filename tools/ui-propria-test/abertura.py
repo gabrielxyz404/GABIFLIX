@@ -44,8 +44,8 @@ def run():
         b = getattr(p, ENGINE).launch()
         for prof in ("phone", "mac"):
             tag = f"{ENGINE} {prof}"
-            # WebKit com o perfil de telemóvel (2x, 3D por software) não existe em produção (o telemóvel é Chromium) e no CI a thread principal ocupada atrasa o fim da animação (medido 2,26 s); fica uma folga só aí
-            LIMITE = 2600 if (ENGINE == "webkit" and prof == "phone") else 2000
+            # WebKit com o perfil de telemóvel (2x, 3D por software) não existe em produção (o telemóvel é Chromium) e no CI a thread principal ocupada atrasa o fim da animação (medido 2,26 s); fica uma folga em todo o WebKit (medido no CI: 1725 a 1790 ms em arranque quente, 2220 a 2360 ms no primeiro contexto do processo, com ou sem os scripts da página)
+            LIMITE = 2600 if ENGINE == "webkit" else 2000
             ctx = novo(b, prof); pg = ctx.new_page(); errs = []; common.collect_errors(pg, errs)
             pg.goto(URL, wait_until="commit"); t0 = time.time()
             pg.wait_for_selector("#abertura", state="visible", timeout=5000)

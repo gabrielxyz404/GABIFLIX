@@ -9,6 +9,7 @@ on:
     paths:
       - tools/build-catalogs.mjs
       - tools/build-search-index.mjs
+      - tools/build-destaques.mjs
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -31,6 +32,8 @@ jobs:
         run: node tools/build-catalogs.mjs
       - name: Índice de pesquisa (nomes em português)
         run: node tools/build-search-index.mjs
+      - name: Destaques da Início (arquivo pequeno)
+        run: node tools/build-destaques.mjs
       - name: Salvar no repositório
         run: |
           git config user.name "gabiflix-bot"

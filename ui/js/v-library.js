@@ -21,21 +21,16 @@
     function detailHref(it) { return '#/detail/' + encodeURIComponent(it.type) + '/' + encodeURIComponent(it._id); }
     function lsGet(k) { return FP.ls.get(k); }
 
-    // ---------- títulos em português: data/search-index.json (o mesmo da Pesquisa; o pedido sai da cache do navegador) ----------
+    // ---------- títulos em português: data/search-index.json (o mesmo da Pesquisa, uma só cópia em data.js) ----------
     var IDX = null, idxP = null;
     function loadIdx() {
         if (IDX) return Promise.resolve(IDX);
-        if (!idxP) idxP = FP.json(FP.DATA + 'search-index.json?v=' + FP.dataVer, { timeout: 15000 }).then(function (d) {
-            var rows = (d && d.t) || [], m = Object.create(null);
-            for (var i = 0; i < rows.length; i++) m[rows[i][0]] = rows[i];
-            IDX = m; return m;
-        }).catch(function () { idxP = null; return null; });
+        if (!idxP) idxP = new Promise(function (res) { FP.data.index(function () { IDX = FP.data.indexMap(); if (!IDX) idxP = null; res(IDX); }, false); });
         return idxP;
     }
-    function jwPoster(p) { return /^jw\d+$/.test(p || '') ? 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img' : (p || ''); }
     function info(it) {
-        var r = IDX && IDX[it._id], y = r && /^\d{4}/.test(r[3] || '') ? r[3].slice(0, 4) : '';
-        return { title: (r && r[2]) || it.name || it._id, year: y, poster: it.poster || (r ? jwPoster(r[4]) : '') };
+        var r = IDX && IDX[it._id], y = r && /^\d{4}/.test(r.releaseInfo || '') ? r.releaseInfo.slice(0, 4) : '';
+        return { title: (r && r.name) || it.name || it._id, year: y, poster: it.poster || (r ? r.poster : '') };
     }
 
     // ---------- estado de cada título ----------

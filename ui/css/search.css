@@ -207,3 +207,8 @@ html[data-fp-mt-sel] .fp-bnav { display: none !important; }
 .fp-mt-cta { display: inline-flex; align-items: center; justify-content: center; height: 46px; margin-top: 24px; padding: 0 24px; border-radius: 99px; background: #F4F4F6; color: #0B0B0F; font-weight: 700; font-size: 14.5px; cursor: pointer; }
 .fp-mt-cta.is-g { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 
+
+/* telemóvel: botões Todos/Filmes/Séries sem desfoque do fundo (cada um era uma camada com backdrop-filter por baixo do conteúdo que rola); um fundo um pouco mais opaco ocupa o lugar */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-s .fp-s-chip { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(12,12,14,.78); }
+}

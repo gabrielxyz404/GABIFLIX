@@ -1,30 +1,45 @@
 // Catálogos do FramePlay (data/*.json, gerados todo dia), sinopses em português e "em que serviços está". Atrás deste módulo para a metainformação própria entrar depois.
 (function (w) {
     'use strict';
-    var FP = w.FP, homes = {}, shards = {}, idsets = {}, homeObjs = {};
+    var FP = w.FP, homes = {}, shards = FP.lru(8), idsets = {}, homeObjs = {}, destP = null;   // sinopses: no máximo 8 fragmentos de 52 kB em memória (os outros voltam a pedir-se, da cache do navegador)
     function get(file) { return FP.json(FP.DATA + file + '.json?v=' + FP.dataVer); }
 
     // Início de um serviço: { top10, movie, series, genres: [{code, title, metas}], brMovie, brSeries }
     function home(svc) {
-        if (svc === 'cinemateca') {
-            return Promise.all(['cine-cinemas', 'cine-classicos', 'cine-movie', 'cine-series'].map(function (f) { return get(f).then(function (d) { return d.metas || []; }, function () { return []; }); }))
-                .then(function (r) { return { cine: true, cinemas: r[0], classicos: r[1], movie: r[2], series: r[3] }; });
+        if (svc === 'cinemateca') {   // quatro listas num só pedido, guardado como os outros serviços (só se perde se tudo falhou)
+            if (!homes.cinemateca) {
+                homes.cinemateca = Promise.all(['cine-cinemas', 'cine-classicos', 'cine-movie', 'cine-series'].map(function (f) { return get(f).then(function (d) { return d.metas || []; }, function () { return []; }); }))
+                    .then(function (r) {
+                        if (!r[0].length && !r[1].length && !r[2].length && !r[3].length) delete homes.cinemateca;
+                        return { cine: true, cinemas: r[0], classicos: r[1], movie: r[2], series: r[3] };
+                    });
+            }
+            return homes.cinemateca;
         }
         if (!homes[svc]) { homes[svc] = get(svc + '-home'); homes[svc].then(function (h) { homeObjs[svc] = h; }, function () { delete homes[svc]; }); }
         return homes[svc];
     }
-    // o primeiro título em alta com imagem (destaque da Início)
-    function trend(svc) {
+    // o primeiro título em alta com imagem (destaque da Início): sai de data/destaques.json (2 kB, gerado com os catálogos); sem ele (ou sem o serviço nele) usa o início do serviço, como antes
+    function destaques() {
+        if (!destP) destP = get('destaques').then(function (d) { return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }, function () { return {}; });
+        return destP;
+    }
+    function trendFromHome(svc) {
         return home(svc).then(function (h) {
             var list = h.cine ? h.cinemas : (h.top10 || []).concat(h.movie || []).concat(h.series || []);
             return list.filter(function (x) { return x && x.id && x.name && (x.background || /^tt/.test(x.id)); })[0] || null;
         }).catch(function () { return null; });
     }
+    function trend(svc) {
+        if (homeObjs[svc] || svc === 'cinemateca') return trendFromHome(svc);   // o início já cá está: não há nada a poupar
+        return destaques().then(function (d) { var m = d[svc]; return m && m.id && m.name ? m : trendFromHome(svc); });
+    }
     function ptDesc(id) {
         var k = (String(id).match(/(\d\d)$/) || [])[1];
         if (!k) return Promise.resolve(null);
-        if (!shards[k]) { shards[k] = get('desc/' + k); shards[k].catch(function () { delete shards[k]; }); }
-        return shards[k].then(function (d) { return d[id] || null; }, function () { return null; });
+        var sp = shards.get(k);
+        if (!sp) { sp = get('desc/' + k); shards.set(k, sp); sp.catch(function () { shards.del(k); }); }
+        return sp.then(function (d) { return d[id] || null; }, function () { return null; });
     }
     // serviços em que o título está (listas de códigos); lista vazia = fora dos serviços
     function where(id) {
@@ -35,5 +50,53 @@
     }
     // inícios já carregados (sem pedir nada): servem de candidatos imediatos aos Semelhantes
     function homesNow() { return Object.keys(homeObjs).map(function (k) { return homeObjs[k]; }); }
-    FP.data = { home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, where: where };
+
+    // ---------- índice de títulos em português (data/search-index.json): UM só, partilhado pela Pesquisa e pelo Mais Tarde ----------
+    // Uma ida à rede, uma análise e uma cópia em memória. Dois estados úteis: «mapa» (os títulos por código, logo depois da análise) e «pronto» (também o texto
+    // normalizado de cada um, montado por fatias de ~6 ms: de uma vez, a Pesquisa congelava o telemóvel). Se o pedido falhar, o estado volta ao início e o pedido
+    // seguinte tenta de novo, com espera crescente (1,5 s, 3 s, 6 s... até 30 s); quem esperava é avisado também no erro (e vê indexNow()/indexMap() vazios).
+    var ix = { st: '', ents: null, map: null, fails: 0, next: 0, timer: 0, wmap: [], wfull: [] };
+    function norm(s) {
+        try { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+        catch (e) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+    }
+    function ixFlush(l) { ix[l].splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
+    function ixStart() {
+        ix.timer = 0;
+        if (ix.st) return;
+        ix.st = 'loading';
+        FP.json(FP.DATA + 'search-index.json?v=' + FP.dataVer, { timeout: 15000 }).then(function (d) {
+            var rows = (d && d.t) || [], out = new Array(rows.length), map = Object.create(null), i, r, p;
+            for (i = 0; i < rows.length; i++) {
+                r = rows[i]; p = r[4] || '';
+                if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
+                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], releaseInfo: r[3] || '', poster: p, n: '' };
+            }
+            ix.ents = out; ix.map = map; ix.st = 'map'; ix.fails = 0; ixFlush('wmap');
+            i = 0;
+            (function slice() {
+                var t0 = performance.now();
+                while (i < out.length) {
+                    out[i].n = ' ' + norm(out[i].name) + ' '; i++;
+                    if ((i & 63) === 0 && performance.now() - t0 > 6) break;
+                }
+                if (i < out.length) { setTimeout(slice, 0); return; }
+                ix.st = 'ready'; ixFlush('wfull');
+            })();
+        }).catch(function () {
+            ix.st = ''; ix.fails++; ix.next = Date.now() + Math.min(30000, 1500 * Math.pow(2, ix.fails - 1));
+            ixFlush('wmap'); ixFlush('wfull');
+        });
+    }
+    // cb() quando o índice está pronto (full) ou, sem full, quando já há mapa por código; também no erro
+    function indexLoad(cb, full) {
+        if (ix.st === 'ready' || (!full && ix.st === 'map')) { cb(); return; }
+        ix[full ? 'wfull' : 'wmap'].push(cb);
+        if (ix.st || ix.timer) return;
+        var wait = ix.next - Date.now();
+        if (wait > 0) ix.timer = setTimeout(ixStart, wait); else ixStart();
+    }
+    // a rede voltou: quem espera pelo índice não precisa de esperar pelo fim da espera crescente
+    w.addEventListener('online', function () { if (ix.st || !(ix.wmap.length + ix.wfull.length)) return; ix.next = 0; clearTimeout(ix.timer); ix.timer = 0; ixStart(); });
+    FP.data = { index: indexLoad, indexNow: function () { return ix.st === 'ready' ? ix.ents : null; }, indexMap: function () { return ix.map; }, norm: norm,  home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, where: where };
 })(window);

@@ -186,6 +186,8 @@
     function paintBase(s) {
         var r = document.documentElement, base = BASE[s.id];
         if (!base) { var hs = hexHsl(s.color), sat = Math.round(Math.min(0.62, Math.max(0.3, hs.s * 0.6)) * 100); base = 'hsl(' + Math.round(hs.h) + ' ' + sat + '% 8.5%)'; }
+        // ao entrar, a cor assenta de uma vez: animar propriedades herdadas na raiz refazia o estilo da página inteira a cada quadro durante 0,6 s, quando as filas aparecem
+        if (r.getAttribute('data-amb') !== 'servico') { r.style.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { r.style.transition = ''; }); }); }
         r.style.setProperty('--vd-base', base); r.style.setProperty('--vd-svc', s.color); r.style.setProperty('--vd-img', s.color); r.setAttribute('data-amb', 'servico');
     }
     var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
@@ -298,7 +300,10 @@
             io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) more(); }, { rootMargin: '1200px 0px' }) : null;
             more();
             if (io && shown < cur.length) io.observe(sentinel); else if (!io) while (shown < cur.length) more();
-            if (restore && restore.y) { var guard = 0; while (shown < cur.length && track.scrollHeight < restore.y + 1500 && guard++ < 40) more(); }
+            if (restore && restore.y && shown < cur.length) {   // ao voltar de uma ficha: quantas capas fazem falta calcula-se de uma vez (uma só leitura de altura; antes era uma por leva, até 40 layouts seguidos)
+                var h = track.scrollHeight, per = h > 0 ? h / shown : Math.max(120, w.innerWidth * 0.45), want = Math.ceil((restore.y + 1500) / per);
+                while (shown < cur.length && shown < want) more();
+            }
         }
         start();
         ctx.cleanups.push(function () { if (io) io.disconnect(); });

@@ -76,14 +76,14 @@
     S.item = function (id) { return S.lib ? S.lib[id] || null : null; };
     S.inLibrary = function (id) { var it = S.item(id); return !!it && !it.removed && !it.temp; };
     // ---------- Continuar a ver: o episódio certo, o cartão e a limpeza (regras em continuar.js, as mesmas da TV) ----------
-    var CT = FP.continuar, vcache = {}, vasked = {}, cleaned = {}, healed = {};
-    S.videosOf = function (id) { return vcache[id] || null; };
+    var CT = FP.continuar, vasked = {}, cleaned = {}, healed = {}, vcache = FP.lru(40, function (id) { delete vasked[id]; });   // listas de episódios: no máximo 40 séries em memória
+    S.videosOf = function (id) { return vcache.get(id) || null; };
     // a lista de episódios de uma série (uma ida à rede por série); avisa quem desenha quando chega
     S.loadVideos = function (id, type) {
-        if (vcache[id]) return Promise.resolve(vcache[id]);
+        var vc = vcache.get(id); if (vc) return Promise.resolve(vc);
         if (vasked[id]) return vasked[id];
         vasked[id] = FP.addons.meta(type || 'series', id).then(function (m) {
-            if (m && m.videos && m.videos.length) { vcache[id] = m.videos; FP.emit('library'); return m.videos; }
+            if (m && m.videos && m.videos.length) { vcache.set(id, m.videos); FP.emit('library'); return m.videos; }
             delete vasked[id]; return null;
         }, function () { delete vasked[id]; return null; });
         return vasked[id];
@@ -98,16 +98,16 @@
         return null;
     }
     S.plan = function (it, videos) {
-        videos = videos || vcache[it._id] || null;
+        videos = videos || vcache.get(it._id) || null;
         return CT.plan(it.type, it._id, it.state, videos, watchedMapOf(it, videos), FP.today());
     };
-    S.card = function (it) { return CT.card(it.type, it.state, S.plan(it), vcache[it._id] || null); };
+    S.card = function (it) { return CT.card(it.type, it.state, S.plan(it), vcache.get(it._id) || null); };
     // a conta ainda tem o episódio acabado como «onde parou»: marca-o visto e passa ao seguinte (relê a conta primeiro, não pisa outro aparelho)
     function heal(it) {
         var p = S.plan(it); if (!p.advancedFrom) return;
         var key = it._id + '|' + p.advancedFrom; if (healed[key]) return; healed[key] = 1;
         freshItem({ id: it._id, type: it.type, name: it.name, poster: it.poster }).then(function (rem) {
-            var v = vcache[it._id], q = S.plan(rem, v); if (!q.advancedFrom) return;
+            var v = vcache.get(it._id), q = S.plan(rem, v); if (!q.advancedFrom) return;
             var from = q.advancedFrom, next = CT.nextEpisodeId(v, from, FP.today()), st = rem.state;
             return markWatched(st.watched == null ? null : String(st.watched), episodeIds(v), from).then(function (nw) {
                 if (nw) st.watched = nw;
@@ -135,7 +135,7 @@
             var it = S.lib[k], st = it.state;
             if (!st || it.type === 'other' || !visible(it) || !(st.timeOffset > 0)) return;
             if (it.type === 'movie') { if (CT.stuckMovie(st)) { stuck.push(it); return; } }
-            else if (vcache[it._id]) { var p = S.plan(it); if (p.advancedFrom) heals.push(it); if (p.kind === 'NONE') return; }
+            else if (vcache.has(it._id)) { var p = S.plan(it); if (p.advancedFrom) heals.push(it); if (p.kind === 'NONE') return; }
             else need.push(it);
             out.push(it);
         });

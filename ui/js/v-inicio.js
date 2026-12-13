@@ -11,6 +11,15 @@
     var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
     var NS = 'http://www.w3.org/2000/svg';
 
+    // trabalho pesado do arranque (desenhar os cartões e o vidro do painel em canvas) espera que a abertura animada saia: a camada tapa-o de qualquer maneira e a thread principal ocupada atrasava o fim da animação (WebKit: 2,26 s)
+    var root0 = document.documentElement;
+    function afterOpening(fn) {
+        if (!root0.hasAttribute('data-ab') || !w.MutationObserver) { fn(); return; }
+        var mo = new MutationObserver(function () { if (!root0.hasAttribute('data-ab')) { mo.disconnect(); fn(); } });
+        mo.observe(root0, { attributes: true, attributeFilter: ['data-ab'] });
+        setTimeout(function () { mo.disconnect(); fn(); }, 3000);   // rede de segurança (fn é idempotente nos dois usos)
+    }
+
     // ---------- logótipo: só o nome, «Frame» a branco e «Play» a #F2434D, em Poppins 700 (sem o cubo) ----------
     function logo() {
         var a = el('button', 'fp-ini-logo'); a.type = 'button'; a.setAttribute('aria-label', 'FramePlay, voltar ao topo'); a.setAttribute('translate', 'no'); a.setAttribute('data-fp', 'ini-logo');
@@ -141,12 +150,16 @@
     function mix(a, b, t) { return [Math.round(a[0] * t + b[0] * (1 - t)), Math.round(a[1] * t + b[1] * (1 - t)), Math.round(a[2] * t + b[2] * (1 - t))]; }
     function css(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')'; }
     function bakeCards(list, later) {
-        var base = [13, 14, 20], R = 20;
+        var base = [13, 14, 20], R = 20, KEY = 'fp.cards.1';   // KEY: sobe o número se o desenho mudar
+        // as 9 imagens (PNG) guardam-se no aparelho por tamanho e densidade: nos arranques seguintes não há canvas nem codificação PNG (o desenho é idêntico, é a mesma imagem)
+        var saved = FP.ls.getJSON(KEY, null), dirty = false;
         function paint() {
             var dpr = Math.min(3, Math.max(1, w.devicePixelRatio || 1));
             list.forEach(function (it) {
                 var b = it.b, cw = b.offsetWidth, ch = b.offsetHeight; if (!cw || !ch) return;
                 if (b._baked === cw + 'x' + ch) return; b._baked = cw + 'x' + ch;
+                var sig = cw + 'x' + ch + '@' + dpr;
+                if (saved && saved.s === sig && saved.u && saved.u[it.c]) { b.style.backgroundImage = 'url(' + saved.u[it.c] + ')'; b.classList.add('is-baked'); return; }
                 try {
                     var cv = document.createElement('canvas'); cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); var g = cv.getContext('2d'); g.scale(dpr, dpr);
                     var c = rgb(it.c), rr = function (x, y, ww, hh, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
@@ -157,17 +170,21 @@
                     var gl = g.createLinearGradient(0, ch, 0, ch - 26); gl.addColorStop(0, css(c, 0.4)); gl.addColorStop(1, css(c, 0)); g.fillStyle = gl; g.fillRect(0, ch - 26, cw, 26);   // brilho interior em baixo
                     var tl = g.createLinearGradient(0, 1, 0, 3); tl.addColorStop(0, 'rgba(255,255,255,0.4)'); tl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = tl; g.fillRect(0, 1, cw, 2);   // fio claro em cima
                     g.restore(); rr(0.5, 0.5, cw - 1, ch - 1, R - 0.5); g.lineWidth = 1; g.strokeStyle = css(mix(c, [255, 255, 255], 0.52 * 0.78 + 0.22 * 0.0), 0.55); g.stroke();
-                    b.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')'; b.classList.add('is-baked');
+                    var url = cv.toDataURL('image/png'); b.style.backgroundImage = 'url(' + url + ')'; b.classList.add('is-baked');
+                    if (!saved || saved.s !== sig) saved = { s: sig, u: {} };
+                    saved.u[it.c] = url; dirty = true;
                 } catch (e) { b.classList.remove('is-baked'); }
             });
+            if (dirty) { dirty = false; FP.ls.setJSON(KEY, saved); }
         }
-        var tries = 0; (function wait() { if (!list[0].b.offsetWidth && tries++ < 30) { requestAnimationFrame(wait); return; } paint(); })();
+        var tries = 0, waiting = 0; (function wait() { if (!list[0].b.offsetWidth && tries++ < 30) { requestAnimationFrame(wait); return; } if (root0.hasAttribute('data-ab')) { if (!waiting) { waiting = 1; afterOpening(function () { waiting = 0; paint(); }); } return; } paint(); })();
         var mq = w.matchMedia ? w.matchMedia('(min-width: 701px)') : null; if (mq && mq.addEventListener) { mq.addEventListener('change', paint); later(function () { mq.removeEventListener('change', paint); }); }
     }
 
     // vidro do painel: a mesma imagem do destaque, na mesma posição e escala, desfocada e escurecida UMA vez num canvas pequeno (em vez de um filtro num elemento grande, que pesava ao trocar de destaque)
     var BLUR = 22, K = 0.5, POS = { phone: 0.6, mac: 0.7 };
     function bake(bg, panel, cv, mac) {
+        if (root0.hasAttribute('data-ab')) { if (!cv._wait) { cv._wait = 1; afterOpening(function () { cv._wait = 0; bake(bg, panel, cv, mac); }); } return; }
         try {
             var iw = bg.naturalWidth, ih = bg.naturalHeight, pw = panel.offsetWidth, ph = panel.offsetHeight, bw = bg.offsetWidth, bh = bg.offsetHeight; if (!iw || !pw || !bw) return;
             var pad = Math.ceil(BLUR * 2.5), sc = Math.max(bw / iw, bh / ih), ox = bg.offsetLeft + (bw - iw * sc) * (mac ? POS.mac : POS.phone), oy = bg.offsetTop + (bh - ih * sc) * 0.25;
@@ -201,7 +218,7 @@
     // ---------- destaque ----------
     function hero(mac) {
         var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', 'Destaque'); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
-        var N = 5, idx = -1, timer = 0, busy = 0, first = true;   // carrossel de 5 destaques (os cinco primeiros serviços)
+        var N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false;   // carrossel de 5 destaques (os cinco primeiros serviços)
         var slides = FP.SERVICES.slice(0, N).map(function (s) { return { s: s, p: null }; });
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
         var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', 'Escolher destaque');
@@ -224,7 +241,7 @@
                     var im = new Image(), done = false; im.className = 'fp-ini-bg'; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (hiPri) { hiPri = false; im.setAttribute('fetchpriority', 'high'); }   // a primeira imagem tem prioridade; este mesmo elemento é o que fica no destaque (um só pedido por imagem)
                     sl.im = im;
                     function fin(ok) { if (!done) { done = true; res(ok === false ? null : m); } }
-                    im.onload = function () { fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
+                    /* i === 0: o primeiro destaque do próximo arranque; o index.html pede já a imagem (preload) */ im.onload = function () { if (i === 0 && im.currentSrc === shown(m)) FP.ls.set('fp.hero0', shown(m)); fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
                     im.src = shown(m);
                 });
             });
@@ -305,27 +322,42 @@
             })(i);
         }
         function emptyHero() { var p = el('div', 'fp-ini-panel'); p.appendChild(el('span', 'fp-ini-tag', 'FramePlay')); p.appendChild(el('h2', 'fp-ini-title', 'Escolhe um serviço')); return p; }
-        function restart() {
-            clearInterval(timer);
-            if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // menos movimento: o destaque só muda quando a pessoa pede
-            timer = setInterval(function () {
-                if (!box.isConnected) { clearInterval(timer); return; }
-                if (document.hidden || box.matches(':hover') || box.matches(':active') || box.contains(document.activeElement) || document.querySelector('.fp-ini-top .fp-menu:not([hidden])')) return;   // quieto com o rato, o dedo, o foco do teclado ou o menu aberto
-                go(idx + 1, 1, false);
+        // roda de 8 em 8 s e pára depois de uma volta inteira (volta ao primeiro e fica); um toque, o rato ou as setas pedem uma volta nova. Só há relógio com o destaque
+        // à vista: escondida a janela ou fora do ecrã, não há temporizador nenhum (retoma ao voltar). Quieto com o rato (só ecrãs com rato: no toque o :hover fica preso
+        // no último sítio tocado e parava o destaque para sempre), o dedo em baixo, o foco do teclado ou o menu aberto.
+        var reduced = function () { return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+        var canHover = w.matchMedia ? w.matchMedia('(hover: hover)') : null;
+        function kbdFocus() { try { return !!box.querySelector(':focus-visible'); } catch (e) { return box.contains(document.activeElement); } }   // só o foco do teclado (um toque num botão deixa-o focado e parava o destaque)
+        function held() { return touching || (canHover && canHover.matches && box.matches(':hover')) || kbdFocus() || !!document.querySelector('.fp-ini-top .fp-menu:not([hidden])'); }
+        function arm() {
+            clearTimeout(timer); timer = 0;
+            if (steps >= N || reduced() || document.hidden || !onScreen || !box.isConnected) return;
+            timer = setTimeout(function () {
+                timer = 0;
+                if (!box.isConnected) return;
+                if (!held()) { steps++; go(idx + 1, 1, false); }
+                arm();
             }, 8000);
         }
+        function restart() { steps = 0; arm(); }
+        var onVis = function () { arm(); };
+        document.addEventListener('visibilitychange', onVis);
+        var heroIO = null;
+        if ('IntersectionObserver' in w) { heroIO = new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; arm(); }, { threshold: 0.1 }); heroIO.observe(box); }
         // deslizar com o dedo: para o lado muda de destaque; para cima/baixo continua a rolar a página
         var sx = 0, sy = 0, down = false, swiped = 0;
-        box.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; down = true; sx = e.clientX; sy = e.clientY; }, { passive: true });
+        box.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; down = true; touching = true; sx = e.clientX; sy = e.clientY; }, { passive: true });
+        var lift = function () { touching = false; };
+        box.addEventListener('pointerup', lift, { passive: true });
         box.addEventListener('pointerup', function (e) {
             if (!down) return; down = false;
             var dx = e.clientX - sx, dy = e.clientY - sy;
             if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1, true); }
         }, { passive: true });
-        box.addEventListener('pointercancel', function () { down = false; }, { passive: true });
+        box.addEventListener('pointercancel', function () { down = false; touching = false; }, { passive: true });
         box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
         go(0, 1, false); restart();
-        box._stop = function () { clearInterval(timer); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
+        box._stop = function () { clearTimeout(timer); timer = 0; steps = N; document.removeEventListener('visibilitychange', onVis); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
         return box;
     }
 })(window);

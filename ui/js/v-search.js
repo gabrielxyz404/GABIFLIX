@@ -39,51 +39,14 @@
     // o histórico é da conta: guarda o código do utilizador se ainda não estiver guardado
     if (FP.api && FP.api.signedIn() && !uid()) FP.api.getUser().then(function (u) { if (u && u._id) FP.ls.set('fp.uid', u._id); }).catch(function () {});
 
-    // ---------- índice de títulos em português (data/search-index.json) ----------
-    // Se o pedido falhar, o estado volta ao início e a pesquisa seguinte (ou o regresso da rede) tenta de novo, com espera crescente (1,5 s, 3 s, 6 s... até 30 s);
-    // quem estava à espera é avisado também no erro (a pesquisa continua só com os catálogos dos addons e acrescenta os títulos do índice quando ele chegar).
-    var idx = null, idxState = '', idxWait = [], idxFails = 0, idxNext = 0, idxTimer = 0;
-    function norm(s) {
-        try { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
-        catch (e) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
-    }
-    function idxFlush() { idxWait.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
-    function idxStart() {
-        idxTimer = 0;
-        if (idxState) return;
-        idxState = 'loading';
-        FP.json(FP.DATA + 'search-index.json?v=' + FP.dataVer, { timeout: 15000 }).then(function (d) {
-            // monta o índice por fatias de ~6 ms (são dezenas de milhares de títulos: de uma vez, a Pesquisa congelava o telemóvel)
-            var rows = d.t || [], out = new Array(rows.length), i = 0;
-            (function slice() {
-                var t0 = performance.now();
-                while (i < rows.length) {
-                    var r = rows[i], p = r[4] || '';
-                    if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
-                    out[i++] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], releaseInfo: r[3] || '', poster: p, n: ' ' + norm(r[2]) + ' ' };
-                    if ((i & 63) === 0 && performance.now() - t0 > 6) break;
-                }
-                if (i < rows.length) { setTimeout(slice, 0); return; }
-                idx = out; idxState = 'ready'; idxFails = 0; idxFlush();
-            })();
-        }).catch(function () {
-            idxState = ''; idxFails++; idxNext = Date.now() + Math.min(30000, 1500 * Math.pow(2, idxFails - 1));
-            idxFlush();
-        });
-    }
-    function loadIndex(cb) {
-        if (idxState === 'ready') { cb(); return; }
-        idxWait.push(cb);
-        if (idxState === 'loading' || idxTimer) return;
-        var wait = idxNext - Date.now();
-        if (wait > 0) idxTimer = setTimeout(idxStart, wait); else idxStart();
-    }
-    // a rede voltou: quem espera pelo índice não precisa de esperar pelo fim da espera crescente
-    w.addEventListener('online', function () { if (idxState || !idxWait.length) return; idxNext = 0; clearTimeout(idxTimer); idxTimer = 0; idxStart(); });
+    // ---------- índice de títulos em português: um só, em data.js (FP.data.index), partilhado com o Mais Tarde ----------
+    var norm = FP.data.norm;
+    function loadIndex(cb) { FP.data.index(cb, true); }
     // aquece o índice antes de a pessoa abrir a Pesquisa (ao tocar no separador ou no campo): a primeira pesquisa já o encontra pronto
     FP.searchWarm = function () { loadIndex(function () {}); };
     // 0 = nome igual, 1 = começa assim, 2 = cada palavra começa uma palavra do nome, 3 = está dentro do nome (3+ letras)
     function localList(q) {
+        var idx = FP.data.indexNow();
         if (!idx) return [];
         var nq = norm(q);
         if (nq.length < 2) return [];
