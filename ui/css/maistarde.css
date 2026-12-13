@@ -25,7 +25,11 @@ html[data-fp-mtn] .fp-mt-list.mtn-list > .mtn-grid { padding-top: 22px; }
 
 /* capa e legenda */
 html[data-fp-mtn] .fp-mt-poster { border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.06); }
-html[data-fp-mtn] .fp-mt-name { margin-top: 8px; font: 500 13.5px/1.3 PlusJakartaSans, system-ui, sans-serif; color: #F4F4F6; }
+html[data-fp-mtn] .fp-mt-name { margin-top: 8px; font: 500 13.5px/1.3 PlusJakartaSans, system-ui, sans-serif; color: #F4F4F6; -webkit-line-clamp: 2; text-wrap: balance; }
+/* feedback ao tocar: a capa encolhe um pouco (só transform) */
+html[data-fp-mtn] .fp-mt-poster { transition: transform 0.12s ease; }
+html[data-fp-mtn] .fp-mt-link:active .fp-mt-poster { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) { html[data-fp-mtn] .fp-mt-poster { transition: none; } }
 .fp-mt-sub { margin-top: 2px; font-size: 12.5px; line-height: 1.3; color: #8A8A96; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* estado vazio: um só ícone de traço, texto curto, um botão branco */
