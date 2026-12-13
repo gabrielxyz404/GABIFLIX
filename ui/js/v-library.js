@@ -113,6 +113,7 @@
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
     FP.router.add('library', function (parts) {
+        var nwUi = FP.phone() && FP.app !== 'mac', groups = {};   // nw: Mais Tarde nova do telemóvel (sem etiqueta em cada capa, agrupada por data; css/maistarde.css)
         var st = routeState(parts), alive = true, selecting = false, sel = Object.create(null), rows = Object.create(null), idxWait = !IDX, lpAt = 0, touchAt = 0, lpTimer = 0, lpXY = null;
         var page = el('main', 'fp-mt'), head = el('div', 'fp-mt-head'), chipsBox = el('div', 'fp-mt-chips'), tools = el('div', 'fp-mt-tools'), list = el('div', 'fp-mt-list'), body = el('div', 'fp-mt-body');
         var hint = el('div', 'fp-mt-hint', 'Mantém premido um título para ver as ações.'), empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
@@ -121,8 +122,12 @@
         page.setAttribute('data-fp', 'mt');
         head.appendChild(chipsBox); head.appendChild(tools);
         var hintOn = coarse() && !lsGet('fp.mt.hint');
+        if (hintOn && nwUi) { var hv = +lsGet('fp.mt.hintn') || 0; if (hv >= 3) hintOn = false; else FP.ls.set('fp.mt.hintn', String(hv + 1)); }   // a dica só aparece nas 3 primeiras visitas (ou até se usar uma vez)
         if (hintOn) body.appendChild(hint);   // fora do cabeçalho fixo: ao rolar, a dica não fica por cima das linhas
-        body.appendChild(list); page.appendChild(head); page.appendChild(body);
+        body.appendChild(list);
+        var sub = null;
+        if (nwUi) { sub = el('div', 'mtn-sub'); sub.setAttribute('data-fp', 'mt-sub'); sub.setAttribute('role', 'status'); list.className = 'fp-mt-list mtn-list'; document.documentElement.setAttribute('data-fp-mtn', ''); page.appendChild(sub); }
+        page.appendChild(head); page.appendChild(body);
         var bar = el('div', 'fp-mt-selbar'); bar.hidden = true; bar.setAttribute('data-fp', 'mt-selbar');
         var barCount = el('b', 'fp-mt-sel-n'), bSeen = el('button', 'fp-mt-pill'), bDel = el('button', 'fp-mt-pill is-danger');
         bSeen.type = bDel.type = 'button'; bSeen.setAttribute('data-fp', 'mt-sel-seen'); bDel.setAttribute('data-fp', 'mt-sel-del');
@@ -281,9 +286,10 @@
             var ck = el('span', 'fp-mt-ck' + (picked ? ' is-on' : '')); ck.setAttribute('aria-hidden', 'true'); if (picked) ck.appendChild(ico('check', 16, 3.2)); r.appendChild(ck);
             var a = el('a', 'fp-mt-link'); a.href = detailHref(it); a.draggable = false; if (selecting) { a.setAttribute('role', 'checkbox'); a.setAttribute('aria-checked', picked ? 'true' : 'false'); }
             var po = el('div', 'fp-mt-poster'); fillPoster(po, it); a.appendChild(po);
-            var ty = el('span', 'fp-mt-typ', TYPE_LABEL[it.type] || ''); po.appendChild(ty);
+            if (!nwUi) { var ty = el('span', 'fp-mt-typ', TYPE_LABEL[it.type] || ''); po.appendChild(ty); }
             if (nw) { var nt = el('span', 'fp-mt-tag is-new', 'Novo ep.'); nt.setAttribute('data-fp', 'mt-tag-new'); po.appendChild(nt); }
             var tx = el('div', 'fp-mt-tx'); tx.appendChild(el('div', 'fp-mt-name', d.title));
+            if (nwUi) tx.appendChild(el('div', 'fp-mt-sub', [TYPE_LABEL[it.type] || '', d.year].filter(Boolean).join(' · ')));
             a.appendChild(tx); r.appendChild(a);
             var q = el('div', 'fp-mt-quick');
             var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
@@ -340,10 +346,10 @@
             all.forEach(function (it) { c.all++; c[it.type]++; });
             return c;
         }
+        function wipe() { list.replaceChildren(); rows = Object.create(null); groups = {}; }
         function skeleton() {
-            list.replaceChildren(); var n = Math.max(4, Math.min(10, listItems().length || 8));
-            for (var i = 0; i < n; i++) { var s = el('div', 'fp-mt-row is-sk'); s.appendChild(el('span', 'fp-mt-poster')); var t = el('div', 'fp-mt-tx'); t.appendChild(el('i', 'fp-mt-skl')); t.appendChild(el('i', 'fp-mt-skl is-s')); s.appendChild(t); list.appendChild(s); }
-            rows = Object.create(null);
+            wipe(); var n = Math.max(4, Math.min(10, listItems().length || 8)), sk0 = nwUi ? list.appendChild(el('div', 'mtn-grid')) : null;
+            for (var i = 0; i < n; i++) { var s = el('div', 'fp-mt-row is-sk'); s.appendChild(el('span', 'fp-mt-poster')); var t = el('div', 'fp-mt-tx'); t.appendChild(el('i', 'fp-mt-skl')); t.appendChild(el('i', 'fp-mt-skl is-s')); s.appendChild(t); (sk0 || list).appendChild(s); }
         }
         function showEmpty(kind) {
             if (empty) empty.remove(); empty = null;
@@ -351,11 +357,12 @@
             empty = el('div', 'fp-mt-empty is-' + kind); empty.setAttribute('data-fp', 'mt-empty' + (kind === 'filter' ? '-filter' : ''));
             if (kind === 'none') {
                 var art = el('div', 'fp-mt-art'); art.setAttribute('aria-hidden', 'true');
-                art.innerHTML = '<i class="a"></i><i class="b"></i><i class="c"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>';
+                if (nwUi) art.innerHTML = '<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1zM9.5 8.5h5M9.5 11.5h3"/></svg>';
+                else art.innerHTML = '<i class="a"></i><i class="b"></i><i class="c"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>';
                 empty.appendChild(art);
-                empty.appendChild(el('h2', 'fp-mt-eh', 'O teu Mais tarde está vazio'));
-                empty.appendChild(el('p', 'fp-mt-ep', 'Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais tarde»: fica nesta lista, à espera de ti.'));
-                var go = el('a', 'fp-mt-cta', 'Descobrir títulos'); go.href = '#/search'; go.setAttribute('data-fp', 'mt-cta'); empty.appendChild(go);
+                empty.appendChild(el('h2', 'fp-mt-eh', nwUi ? 'Ainda não guardaste nada' : 'O teu Mais tarde está vazio'));
+                empty.appendChild(el('p', 'fp-mt-ep', nwUi ? 'Abre um filme ou uma série e toca em «Mais tarde». Fica aqui à tua espera.' : 'Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais tarde»: fica nesta lista, à espera de ti.'));
+                var go = el('a', 'fp-mt-cta', nwUi ? 'Ver o que está em alta' : 'Descobrir títulos'); go.href = '#/search'; go.setAttribute('data-fp', 'mt-cta'); empty.appendChild(go);
             } else {
                 empty.appendChild(el('h2', 'fp-mt-eh', st.f === 'series' ? 'Sem séries em Mais tarde' : 'Sem filmes em Mais tarde'));
                 empty.appendChild(el('p', 'fp-mt-ep', 'Nenhum título corresponde a estes filtros.'));
@@ -379,12 +386,12 @@
             var n = selIds().length; barCount.textContent = n ? plural(n, 'escolhido', 'escolhidos') : 'Escolhe títulos';
             bSeen.replaceChildren(ico('seen', 17, 2.2)); bSeen.appendChild(el('span', null, 'Visto')); bSeen.disabled = bDel.disabled = !n;
             bar.hidden = !selecting; page.classList.toggle('is-selecting', selecting);
-            if (!all.length) { list.replaceChildren(); rows = Object.create(null); head.hidden = true; showEmpty('none'); return; }
+            if (!all.length) { wipe(); head.hidden = true; hint.hidden = true; if (sub) sub.textContent = 'Sem títulos'; showEmpty('none'); return; }
             head.hidden = false;
             var vis = visible();
-            if (!vis.length) { list.replaceChildren(); rows = Object.create(null); showEmpty('filter'); return; }
+            if (!vis.length) { wipe(); showEmpty('filter'); return; }
             showEmpty(null);
-            var sk = list.querySelector('.is-sk'); if (sk) { list.replaceChildren(); rows = Object.create(null); }
+            var sk = list.querySelector('.is-sk'); if (sk) wipe();
             var want = Object.create(null);
             function place(box, items) {
                 var prev = null;
@@ -397,7 +404,25 @@
                     prev = r;
                 });
             }
-            place(list, vis);
+            if (sub) sub.textContent = plural(c.all, 'título', 'títulos');
+            if (!nwUi) place(list, vis);
+            else {   // por data em que foi adicionado (só na ordem «Adicionados há pouco»; nas outras, uma só grelha)
+                var gr = st.o === 'recent', bk = gr ? [[], [], []] : [vis], keep = [], now = Date.now();
+                if (gr) vis.forEach(function (it) { var t = Date.parse(it._ctime || it._mtime || '') || 0, age = now - t; bk[!t || age > 30 * DAY ? 2 : age > 7 * DAY ? 1 : 0].push(it); });
+                bk.forEach(function (items, gi) {
+                    if (!items.length) return;
+                    var key = gr ? 'g' + gi : 'flat', g = groups[key];
+                    if (!g) {
+                        g = groups[key] = el('section', 'mtn-grp'); g.setAttribute('data-fp', 'mt-group'); g.setAttribute('data-group', key);
+                        if (gr) g.appendChild(el('h2', 'mtn-gh', ['Esta semana', 'Este mês', 'Anteriores'][gi]));
+                        g._grid = el('div', 'mtn-grid'); g.appendChild(g._grid);
+                    }
+                    keep.push(g); place(g._grid, items);
+                });
+                Object.keys(groups).forEach(function (k) { if (keep.indexOf(groups[k]) < 0) { groups[k].remove(); delete groups[k]; } });
+                var gref = list.firstChild;
+                keep.forEach(function (g) { if (g === gref) gref = gref.nextSibling; else list.insertBefore(g, gref); });
+            }
             Object.keys(rows).forEach(function (id) { if (!want[id]) { rows[id].remove(); delete rows[id]; } });
             if (firstPaint) { firstPaint = false; refreshNew(all, paint, function () { return alive; }); }
         }
@@ -421,7 +446,7 @@
             update: function () { var n = routeState(); if (JSON.stringify(n) === JSON.stringify(st)) return true; st = n; paint(); return true; },
             destroy: function () {
                 alive = false; off(); closeLayer(); clearTimeout(lpTimer); clearTimeout(undoTimer); neRun++;
-                document.removeEventListener('keydown', onKey); document.documentElement.removeAttribute('data-fp-mt-sel');
+                document.removeEventListener('keydown', onKey); document.documentElement.removeAttribute('data-fp-mt-sel'); document.documentElement.removeAttribute('data-fp-mtn');
             }
         };
     });

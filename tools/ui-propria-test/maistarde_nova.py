@@ -1,0 +1,63 @@
+"""Mais Tarde nova do telemóvel (v-library.js, css/maistarde.css): sem etiqueta Filme/Série em cada capa (vai por baixo, «Série · 2021»), agrupada por data adicionada
+(Esta semana, Este mês, Anteriores), «N títulos» por baixo do nome, estado vazio curto com saída; o Mac continua com a grelha de sempre.
+As datas são relativas a agora (a prova não depende do dia em que corre). Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 maistarde_nova.py"""
+import os, sys, datetime
+from playwright.sync_api import sync_playwright
+from common import new_ctx, collect_errors, BASE
+ENGINE = os.environ.get("ENGINE", "chromium"); OUT = os.environ.get("OUT", "/tmp/maistarde-nova"); os.makedirs(OUT, exist_ok=True)
+AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+# id, nome, tipo, há quantos dias foi adicionado
+ITEMS = [("tt9100001", "Alfa", "series", 0), ("tt9100002", "Beta", "movie", 2), ("tt9100003", "Gama", "series", 6), ("tt9100004", "Delta", "movie", 12),
+         ("tt9100005", "Epsilon", "series", 20), ("tt9100006", "Zeta", "movie", 45), ("tt9100007", "Eta", "movie", 90)]
+res = []
+def check(n, ok, info=""):
+    res.append(bool(ok)); print(("OK   " if ok else "FALHA"), n, str(info)[:300], flush=True)
+def lib():
+    now = datetime.datetime.now(datetime.timezone.utc); out = []
+    for id_, name, ty, d in ITEMS:
+        t = (now - datetime.timedelta(days=d, hours=1)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        out.append({"_id": id_, "name": name, "type": ty, "poster": f"https://images.metahub.space/poster/small/{id_}/img", "posterShape": "poster", "removed": False, "temp": False, "_ctime": t, "_mtime": t,
+                    "state": {"lastWatched": None, "timeWatched": 0, "timeOffset": 0, "overallTimeWatched": 0, "timesWatched": 0, "flaggedWatched": 0, "duration": 0, "video_id": "", "watched": None, "noNotif": False},
+                    "behaviorHints": {"defaultVideoId": None, "featuredVideoId": None, "hasScheduledVideos": False}})
+    return out
+BF = "(function(){var o=[];[].forEach.call(document.querySelectorAll('.fp-mt, .fp-mt *'),function(e){if(e.closest('[hidden]'))return;var s=getComputedStyle(e),v=s.backdropFilter||s.webkitBackdropFilter||'none';if(v!=='none')o.push(e.className)});return o})()"
+def open_(b, prof, items):
+    ctx, st = new_ctx(b, prof); ctx.add_init_script(AUTH); ctx.add_init_script("try{localStorage.setItem('fp.mt.hint','1')}catch(e){}"); st.lib = items
+    pg = ctx.new_page(); errs = []; collect_errors(pg, errs); return ctx, pg, errs
+with sync_playwright() as p:
+    b = getattr(p, ENGINE).launch()
+    ctx, pg, errs = open_(b, "phone", lib())
+    pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector("[data-fp=mt-row]", timeout=25000); pg.wait_for_timeout(1200)
+    check("tel: página nova (html[data-fp-mtn])", pg.evaluate("document.documentElement.hasAttribute('data-fp-mtn')"))
+    check("tel: nenhuma etiqueta Filme/Série em cima das capas", pg.locator(".fp-mt-typ").count() == 0)
+    subs = pg.evaluate("[].map.call(document.querySelectorAll('.fp-mt-row .fp-mt-sub'),function(e){return e.textContent})")
+    check("tel: cada título traz «Tipo · ano» por baixo (o ano vem do índice, quando existe)", len(subs) == 7 and all(s.split(' · ')[0] in ('Filme', 'Série') for s in subs), subs[:3])
+    heads = pg.evaluate("[].map.call(document.querySelectorAll('.mtn-grp'),function(g){return [g.querySelector('.mtn-gh').textContent,g.querySelectorAll('.fp-mt-row').length]})")
+    check("tel: grupos por data: Esta semana (3), Este mês (2), Anteriores (2)", heads == [["Esta semana", 3], ["Este mês", 2], ["Anteriores", 2]], heads)
+    check("tel: «7 títulos» por baixo do nome da página", pg.inner_text(".mtn-sub") == "7 títulos", pg.inner_text(".mtn-sub"))
+    check("tel: separadores Tudo 7, Filmes 4, Séries 3", pg.evaluate("[].map.call(document.querySelectorAll('.fp-mt-chip'),function(c){return c.textContent}).join('|')").replace(" ", "") == "Tudo7|Filmes4|Séries3")
+    check("tel: sem desfoque nem rolagem lateral", pg.evaluate(BF) == [] and pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, pg.evaluate(BF))
+    pg.click("[data-fp=mt-chip-series]"); pg.wait_for_timeout(400)
+    check("tel: o filtro Séries deixa só séries e os grupos acompanham (Esta semana e Este mês)", pg.locator("[data-fp=mt-row]").count() == 3 and pg.locator(".mtn-grp").count() == 2, [pg.locator("[data-fp=mt-row]").count(), pg.locator(".mtn-grp").count()])
+    pg.click("[data-fp=mt-chip-all]"); pg.wait_for_timeout(300)
+    pg.click("[data-fp=mt-sort]"); pg.wait_for_selector("[data-fp=mt-mi-az]", timeout=5000); pg.click("[data-fp=mt-mi-az]"); pg.wait_for_timeout(500)
+    names = pg.evaluate("[].map.call(document.querySelectorAll('.fp-mt-row .fp-mt-name'),function(e){return e.textContent})")
+    check("tel: ordem A–Z: uma só grelha, sem cabeçalhos de data", pg.locator(".mtn-gh").count() == 0 and names == sorted(names), names)
+    pg.click("[data-fp=mt-sort]"); pg.click("[data-fp=mt-mi-recent]"); pg.wait_for_timeout(500)
+    check("tel: voltar a «Adicionados há pouco» repõe os grupos", pg.locator(".mtn-gh").count() == 3)
+    pg.locator("[data-fp=mt-row] .fp-mt-link").first.click(); pg.wait_for_function("location.hash.indexOf('#/detail/')===0", timeout=10000)
+    check("tel: tocar numa capa abre a ficha", True)
+    check("tel: 0 erros na consola", not errs, errs[:2]); ctx.close()
+    # estado vazio
+    ctx, pg, errs = open_(b, "phone", [])
+    pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector("[data-fp=mt-empty]", timeout=25000); pg.wait_for_timeout(500)
+    t = pg.inner_text("[data-fp=mt-empty]")
+    check("tel: vazio: «Ainda não guardaste nada», texto curto e botão para ver o que está em alta", "Ainda não guardaste nada" in t and "Ver o que está em alta" in t and "O teu Mais Tarde está vazio" not in t, t)
+    check("tel: vazio: o botão leva à Pesquisa e a dica de premir não aparece", pg.get_attribute("[data-fp=mt-cta]", "href") == "#/search" and pg.locator(".fp-mt-hint:visible").count() == 0)
+    check("tel: vazio: «Sem títulos» e sem separadores", pg.inner_text(".mtn-sub") == "Sem títulos" and not pg.is_visible(".fp-mt-chips"))
+    pg.screenshot(path=f"{OUT}/maistarde-vazio.png"); check("tel: vazio: 0 erros na consola", not errs, errs[:2]); ctx.close()
+    # Mac: como estava
+    ctx, pg, errs = open_(b, "mac", lib()); pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector("[data-fp=mt-row]", timeout=25000); pg.wait_for_timeout(800)
+    check("mac: continua a grelha plana com a etiqueta em cada capa e sem grupos", not pg.evaluate("document.documentElement.hasAttribute('data-fp-mtn')") and pg.locator(".fp-mt-typ").count() == 7 and pg.locator(".mtn-grp").count() == 0)
+    check("mac: 0 erros na consola", not errs, errs[:2]); ctx.close(); b.close()
+print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)
