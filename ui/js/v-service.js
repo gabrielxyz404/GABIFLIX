@@ -196,7 +196,7 @@
         function paint() {
             var on = FP.store.inLibrary(m.id);
             b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-            var label = on ? 'Na lista' : 'Mais tarde';
+            var label = on ? 'Em Mais tarde' : 'Mais tarde';
             tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
             var nic = FP.svg(on ? ICO_CHECK : ICO_PLUS, 18, false, 2);
             if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);

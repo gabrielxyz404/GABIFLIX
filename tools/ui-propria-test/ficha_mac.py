@@ -186,7 +186,7 @@ def run():
             pg.click("[data-fp=later]"); pg.wait_for_timeout(1500)
             ch = [c for c in st.puts if c.get("_id") == MOVIE]
             check(f"{t} Mais Tarde: grava na biblioteca", bool(ch) and not ch[-1].get("removed"), json.dumps(ch[-1])[:120] if ch else "nada")
-            check(f"{t} Mais Tarde: o botão passa a 'Na lista'", "Na lista" in pg.inner_text("[data-fp=later]"), pg.inner_text("[data-fp=later]"))
+            check(f"{t} Mais Tarde: o botão passa a 'Em Mais tarde'", "Em Mais tarde" in pg.inner_text("[data-fp=later]"), pg.inner_text("[data-fp=later]"))
             # Visto grava
             pg.click("[data-fp=seen]"); pg.wait_for_timeout(1500)
             ch = [c for c in st.puts if c.get("_id") == MOVIE]; s_ = ch[-1]["state"] if ch else {}

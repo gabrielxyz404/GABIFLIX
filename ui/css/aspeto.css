@@ -1,0 +1,126 @@
+/* Aspeto do telemóvel (Android), só o que as páginas novas herdam: barras sem desfoque, contraste, alvos de 44 px, letra mínima, etiquetas em frase, raios, ficha, fontes, menu, Definições e Addons.
+   (Início, serviço, Pesquisa e Mais tarde são páginas novas a caminho: não levam acabamento próprio aqui.)
+   Tudo fora do Mac (html:not([data-fp-app="mac"])) e, quando é desenho de ecrã estreito, só até 700 px. O Mac tem a sua ronda à parte.
+   Fluidez: nenhum backdrop-filter, só transform e opacity a animar. */
+
+/* ---------- sem desfoque em nada que rola ou flutua no telemóvel ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-menu, html:not([data-fp-app="mac"]) .fp-genre-pop, html:not([data-fp-app="mac"]) .fp-genre-btn, html:not([data-fp-app="mac"]) .fp-updating,
+    html:not([data-fp-app="mac"]) .fp-sheet, html:not([data-fp-app="mac"]) .fp-mt-selbar, html:not([data-fp-app="mac"]) .fp-mt-pop, html:not([data-fp-app="mac"]) .fp-s .fp-s-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html:not([data-fp-app="mac"]) .fp-menu { background: #17171C; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 100vmax rgba(0,0,0,.55); }
+    html:not([data-fp-app="mac"]) .fp-genre-pop.is-sheet { background: #17171C; }
+    html:not([data-fp-app="mac"]) .fp-genre-btn { background: var(--fp-s2); }
+    /* filtros da Pesquisa: sólidos; o ativo é o botão branco */
+    html:not([data-fp-app="mac"]) .fp-s .fp-s-chip { background: var(--fp-s2); border: 1px solid var(--fp-line); box-shadow: none; color: var(--fp-t2); border-radius: 999px; height: 44px; }
+    html:not([data-fp-app="mac"]) .fp-s .fp-s-chip.is-active { background: var(--fp-t1); color: #0B0B0F; border-color: transparent; box-shadow: none; }
+}
+
+/* ---------- global (telemóvel e Mac, inofensivo): títulos equilibrados, sinopse sem palavra órfã, foco ---------- */
+h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-eh, .fp-sa-t, .fp-fs-title, .fp-sheet-title, .fp-nf-label { text-wrap: balance; }
+.fp-dp-desc, .fp-ap-d, .fp-mt-ep { text-wrap: pretty; }
+
+/* ---------- alvos de toque de 44 px: o desenho não muda, a zona de toque cresce por um ::after invisível ---------- */
+.fp-mt-chip, .fp-mt-tool, .fp-d-season, .fp-menu-logout, .fp-ap-pill, .fp-ap-icb, .fp-toast-close { position: relative; }
+.fp-mt-chip::after { content: ""; position: absolute; inset: -4px -2px; }
+.fp-mt-tool, .fp-mt-tools > .fp-mt-sortbtn { min-width: 40px; flex: none; }
+.fp-mt-tool::after { content: ""; position: absolute; inset: -4px; }
+.fp-d-season::after { content: ""; position: absolute; inset: -5px -2px; }
+.fp-menu-logout::after { content: ""; position: absolute; inset: -10px -4px; }
+.fp-ap-pill::after { content: ""; position: absolute; inset: -3px 0; }
+.fp-ap-icb::after { content: ""; position: absolute; inset: -1px; }
+.fp-toast-close::after { content: ""; position: absolute; inset: -6px; }
+.fp-mt-chips { padding-top: 4px; padding-bottom: 4px; margin-top: -4px; margin-bottom: -4px; }   /* o contentor com rolagem cortava a zona de toque de cima e de baixo */
+.fp-d-seasons { padding-top: 5px; padding-bottom: 5px; margin-top: -5px; }
+.fp-mt-tools { gap: 8px; }
+@media (max-width: 400px) { .fp-mt-head { gap: 8px; } }
+.fp-top-btn { min-width: 44px; flex: none; }
+.fp-toast-close { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.fp-toast-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; opacity: 1; }
+.fp-toast-msg { opacity: 1; color: var(--fp-t2); }
+
+/* ---------- ficha: selos mais calmos (texto, não caixas), serviços em frase ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-dp-svc { font-size: 13px; line-height: 16px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+    html:not([data-fp-app="mac"]) .fp-dp-block .fp-dp-title { font-weight: 600; letter-spacing: -.3px; text-wrap: balance; }
+    html:not([data-fp-app="mac"]) .fp-dp-chip { padding: 0; border: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 600; color: var(--fp-t2); }
+    html:not([data-fp-app="mac"]) .fp-dp-chip.is-imdb { background: none; color: var(--fp-t1); }
+    html:not([data-fp-app="mac"]) .fp-dp-chip.is-imdb::before { content: ""; display: inline-block; width: 13px; height: 13px; margin: 0 4px -2px 0; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat; }
+    html:not([data-fp-app="mac"]) .fp-dp-meta { color: var(--fp-t2); }
+    html:not([data-fp-app="mac"]) .fp-dp .fp-dp-play, html:not([data-fp-app="mac"]) .fp-d-play { border-radius: var(--fp-r-ctl); }
+    html:not([data-fp-app="mac"]) .fp-dp-poster, html:not([data-fp-app="mac"]) .fp-d-ep-thumb { border-radius: var(--fp-r-ctl); }
+    html:not([data-fp-app="mac"]) .fp-d-season.is-active { background: var(--fp-t1); color: #0B0B0F; border-color: transparent; box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-d-season { background: var(--fp-s2); color: var(--fp-t2); border-color: var(--fp-line); }
+}
+.fp-d-dot { color: var(--fp-t3); }
+
+/* ---------- janela de fontes ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-fs-best { background: var(--fp-t1); color: #0B0B0F; border-radius: var(--fp-r-ctl); height: 52px; }
+    html:not([data-fp-app="mac"]) .fp-fs-best:not(.is-off):hover, html:not([data-fp-app="mac"]) .fp-fs-best:not(.is-off):focus-visible { background: #fff; }
+    html:not([data-fp-app="mac"]) .fp-fs-title { font-weight: 600; letter-spacing: 0; }
+    html:not([data-fp-app="mac"]) .fp-fs-card { border-radius: var(--fp-r-card); }
+    html:not([data-fp-app="mac"]) .fp-fs-card.is-ready .fp-fs-state { color: #4ADE80; }
+    html:not([data-fp-app="mac"]) .fp-fs-meta { opacity: 1; color: var(--fp-t2); }
+    html:not([data-fp-app="mac"]) .fp-fs-card:focus-visible .fp-fs-meta, html:not([data-fp-app="mac"]) .fp-fs-card:active .fp-fs-meta { color: #4A4A55; }
+}
+
+/* ---------- menu, Definições, Addons: mais calmos (sem vermelho em caixas, sem brilhos, sem pílulas vermelhas) ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-menu.fp-mv-a { border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; border: 0; }
+    html:not([data-fp-app="mac"]) .fp-menu-avatar { padding: 0; border: 1px solid var(--fp-line); background: var(--fp-s2); box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-mv-tile { border-radius: var(--fp-r-card); background: var(--fp-s2); box-shadow: inset 0 0 0 1px var(--fp-line); }
+    html:not([data-fp-app="mac"]) .fp-mv-tile-ic { border-radius: var(--fp-r-ctl); color: var(--fp-t1); background: var(--fp-s3); box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-mv-tile:hover, html:not([data-fp-app="mac"]) .fp-mv-tile:focus-visible { background: var(--fp-s3); box-shadow: inset 0 0 0 1px rgba(244,244,246,.2); transform: none; }
+    html:not([data-fp-app="mac"]) .fp-mv-tile:hover .fp-mv-tile-ic, html:not([data-fp-app="mac"]) .fp-mv-tile:focus-visible .fp-mv-tile-ic { background: var(--fp-s3); box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-mv-chip svg { color: var(--fp-t2); }
+    html:not([data-fp-app="mac"]) .fp-mv-a-logout { min-height: 48px; border-radius: var(--fp-r-ctl); color: #FF8A8A; opacity: 1; }
+    html:not([data-fp-app="mac"]) .fp-mv-a-mail { font-weight: 600; }
+
+    html:not([data-fp-app="mac"]) .fp-sa-tabs { gap: 24px; padding: 0; border-bottom: 1px solid var(--fp-line); margin-bottom: 20px; }
+    html:not([data-fp-app="mac"]) .fp-sa-tab { position: relative; height: 48px; min-width: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--fp-t2); font-weight: 500; }
+    html:not([data-fp-app="mac"]) .fp-sa-tab:hover { background: none; }
+    html:not([data-fp-app="mac"]) .fp-sa-tab.is-on { background: none; box-shadow: none; color: var(--fp-t1); font-weight: 600; }
+    html:not([data-fp-app="mac"]) .fp-sa-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--fp-red); }
+    html:not([data-fp-app="mac"]) .fp-sa-tab:focus-visible { box-shadow: none; outline: 2px solid #fff; outline-offset: 2px; }
+    html:not([data-fp-app="mac"]) .fp-sa-card { border-radius: var(--fp-r-card); background: var(--fp-s1); border-color: var(--fp-line); box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-sa-ic { border-radius: var(--fp-r-ctl); color: var(--fp-t1); background: var(--fp-s3); box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-sa-t { font-weight: 600; }
+    html:not([data-fp-app="mac"]) .fp-set-seg { border-radius: var(--fp-r-ctl); background: var(--fp-s2); }
+    html:not([data-fp-app="mac"]) .fp-set-seg-b { border-radius: 8px; min-height: 44px; }
+    html:not([data-fp-app="mac"]) .fp-set-seg-b.is-on { background: var(--fp-s3); box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-menu-logout { background: var(--fp-s2); }
+
+    html:not([data-fp-app="mac"]) .fp-ap-h h1 { font-weight: 600; }
+    html:not([data-fp-app="mac"]) .fp-ap-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    html:not([data-fp-app="mac"]) .fp-ap-stat { flex: 0 1 auto; flex-direction: row; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--fp-t1); }
+    html:not([data-fp-app="mac"]) .fp-ap-stat::before, html:not([data-fp-app="mac"]) .fp-ap-stat svg { display: none; }
+    html:not([data-fp-app="mac"]) .fp-ap-stat b { margin: 0; font: 600 15px Outfit, PlusJakartaSans, system-ui, sans-serif; }
+    html:not([data-fp-app="mac"]) .fp-ap-sl { font-weight: 500; font-size: 13px; color: var(--fp-t2); }
+    html:not([data-fp-app="mac"]) .fp-ap-stat.is-on { background: var(--fp-s3); border-color: rgba(244,244,246,.3); }
+    html:not([data-fp-app="mac"]) .fp-ap-card, html:not([data-fp-app="mac"]) .fp-ap-health { border-radius: var(--fp-r-card); }
+    html:not([data-fp-app="mac"]) .fp-ap-pill.d { background: var(--fp-red); box-shadow: none; }
+}
+
+/* ---------- mais tarde: barra de seleção e folhas com os mesmos raios ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-mt-sheet { border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; }
+    html:not([data-fp-app="mac"]) .fp-genre-pop.is-sheet { border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; }
+    html:not([data-fp-app="mac"]) .fp-genre-pop.is-sheet .fp-genre-head { font-weight: 600; }
+}
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-ap-tag, html:not([data-fp-app="mac"]) .fp-ap-tag.is-fonte, html:not([data-fp-app="mac"]) .fp-ap-tag.is-leg, html:not([data-fp-app="mac"]) .fp-ap-tag.is-cat, html:not([data-fp-app="mac"]) .fp-ap-tag.is-ficha { color: var(--fp-t2); background: var(--fp-s3); font-weight: 600; }
+}
+
+/* ---------- letra do sistema a 115 % e 130 %: nada sai do ecrã nem se parte a meio de uma palavra ---------- */
+.fp-set, .fp-sa-body, .fp-sa-card { min-width: 0; }
+.fp-sa-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 701px) { .fp-sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fp-set-account, .fp-set-acc-d { min-width: 0; max-width: 100%; }
+.fp-set-acc-d * { max-width: 100%; overflow-wrap: anywhere; }
+.fp-mv-tile { min-width: 0; padding-left: 4px; padding-right: 4px; }
+.fp-mv-tile-t { max-width: 100%; font-size: .9rem; word-break: normal; overflow-wrap: normal; text-align: center; }
+@media (max-width: 700px) {
+    .fp-fs-card { height: auto; min-height: var(--card-h); gap: 8px; }
+    .fp-fs-ctop { flex-wrap: wrap; row-gap: 2px; }
+    .fp-fs-addon { min-width: min-content; }
+}

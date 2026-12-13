@@ -234,7 +234,7 @@
             var b = el('button', 'fp-ini-btn is-later'); b.type = 'button'; b.setAttribute('data-fp', 'hero-later');
             var ic = null, tx = el('span', 'fp-ini-btn-t');
             function paint() {
-                var on = FP.store.inLibrary(m.id), label = on ? 'Na lista' : 'Mais tarde';
+                var on = FP.store.inLibrary(m.id), label = on ? 'Em Mais tarde' : 'Mais tarde';
                 b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
                 var nic = FP.svg(on ? ICO_CHECK : ICO_PLUS, 18, false, 2);
                 if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);

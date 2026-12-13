@@ -1,4 +1,4 @@
-// Mais Tarde: a lista de desejos da conta (filmes e séries guardados para ver depois). Grelha de cartazes (a mesma das páginas de serviço) com o título em português (do índice da Pesquisa) e o tipo.
+// Mais tarde: a lista de desejos da conta (filmes e séries guardados para ver depois). Grelha de cartazes (a mesma das páginas de serviço) com o título em português (do índice da Pesquisa) e o tipo.
 // Filtros com contagem (Tudo, Filmes, Séries, Por ver, Vistos), três ordens, selecionar vários e remover. As ações não têm "⋮": pressão longa no telemóvel,
 // clique direito e botões ao passar o rato no Mac. Os vistos ficam na lista (escurecidos). "Novo episódio" vem de um pedido de ficha por série, no máximo um por dia.
 (function (w) {
@@ -39,7 +39,7 @@
     }
 
     // ---------- estado de cada título ----------
-    // visto (e por isso fora do Mais Tarde, só escondido: a conta não se mexe): filme com marca, ou com contador e sem progresso a meio; série só quando foi marcada como vista (ter um episódio visto não faz a série "vista")
+    // visto (e por isso fora do Mais tarde, só escondido: a conta não se mexe): filme com marca, ou com contador e sem progresso a meio; série só quando foi marcada como vista (ter um episódio visto não faz a série "vista")
     function isSeen(it) { var s = it.state || {}; return it.type === 'series' ? s.flaggedWatched > 0 : (s.flaggedWatched > 0 || (s.timesWatched > 0 && !(s.timeOffset > 0))); }
     function listItems() {
         var lib = FP.store.lib || {};
@@ -194,7 +194,7 @@
             if (!alive) return;
             if (undoBox) undoBox.remove(); clearTimeout(undoTimer);
             undoBox = el('div', 'fp-mt-undo'); undoBox.setAttribute('role', 'status'); undoBox.setAttribute('data-fp', 'mt-undo');
-            undoBox.appendChild(el('span', null, snaps ? (ids.length === 1 ? 'Marcado como visto' : plural(ids.length, 'título visto', 'títulos vistos')) : (ids.length === 1 ? 'Removido do Mais Tarde' : plural(ids.length, 'título removido', 'títulos removidos'))));
+            undoBox.appendChild(el('span', null, snaps ? (ids.length === 1 ? 'Marcado como visto' : plural(ids.length, 'título visto', 'títulos vistos')) : (ids.length === 1 ? 'Removido do Mais tarde' : plural(ids.length, 'título removido', 'títulos removidos'))));
             var b = el('button', 'fp-mt-undo-b', 'Anular'); b.type = 'button'; b.setAttribute('data-fp', 'mt-undo-btn');
             b.addEventListener('click', function () { (snaps ? FP.store.libRestoreMany(snaps) : FP.store.libSetRemovedMany(ids, false)).catch(fail); hideUndo(); });
             undoBox.appendChild(b); page.appendChild(undoBox);
@@ -251,7 +251,7 @@
                 { k: 'open', label: 'Abrir a ficha', icon: 'open' },
                 { k: 'seen', label: 'Marcar como visto', icon: 'seen' },
                 { k: 'select', label: 'Selecionar vários', icon: 'select' },
-                { k: 'remove', label: 'Remover do Mais Tarde', icon: 'trash', danger: true }];
+                { k: 'remove', label: 'Remover do Mais tarde', icon: 'trash', danger: true }];
             var useSheet = e ? (Date.now() - touchAt < 1500 || sheetMode()) : sheetMode();
             openLayer({
                 kind: useSheet ? 'sheet' : 'pop', x: e ? e.clientX : 80, y: e ? e.clientY : 120, it: it, label: d.title, meta: (d.year ? d.year + ' · ' : '') + (TYPE_LABEL[it.type] || ''), items: items,
@@ -287,7 +287,7 @@
             a.appendChild(tx); r.appendChild(a);
             var q = el('div', 'fp-mt-quick');
             var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
-            var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = 'Remover do Mais Tarde'; qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
+            var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = 'Remover do Mais tarde'; qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
             q.appendChild(qs); q.appendChild(qd); r.appendChild(q);
         }
 
@@ -353,11 +353,11 @@
                 var art = el('div', 'fp-mt-art'); art.setAttribute('aria-hidden', 'true');
                 art.innerHTML = '<i class="a"></i><i class="b"></i><i class="c"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>';
                 empty.appendChild(art);
-                empty.appendChild(el('h2', 'fp-mt-eh', 'O teu Mais Tarde está vazio'));
-                empty.appendChild(el('p', 'fp-mt-ep', 'Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais Tarde»: fica nesta lista, à espera de ti.'));
+                empty.appendChild(el('h2', 'fp-mt-eh', 'O teu Mais tarde está vazio'));
+                empty.appendChild(el('p', 'fp-mt-ep', 'Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais tarde»: fica nesta lista, à espera de ti.'));
                 var go = el('a', 'fp-mt-cta', 'Descobrir títulos'); go.href = '#/search'; go.setAttribute('data-fp', 'mt-cta'); empty.appendChild(go);
             } else {
-                empty.appendChild(el('h2', 'fp-mt-eh', st.f === 'series' ? 'Sem séries na lista' : 'Sem filmes na lista'));
+                empty.appendChild(el('h2', 'fp-mt-eh', st.f === 'series' ? 'Sem séries em Mais tarde' : 'Sem filmes em Mais tarde'));
                 empty.appendChild(el('p', 'fp-mt-ep', 'Nenhum título corresponde a estes filtros.'));
                 var cl = el('button', 'fp-mt-cta is-g', 'Limpar filtros'); cl.type = 'button'; cl.setAttribute('data-fp', 'mt-clear'); cl.addEventListener('click', function () { setSt({ f: '' }); }); empty.appendChild(cl);
             }

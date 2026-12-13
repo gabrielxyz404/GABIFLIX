@@ -1,5 +1,5 @@
 /* Addons: o painel (desenho próprio do FramePlay). Contadores por função, estado de cada addon, ações à vista, folhas para adicionar, configurar e remover. */
-.fp-ap, .fp-ap-veil { --ap-fonte: #FF7A7A; --ap-leg: #E7C07A; --ap-cat: #6FB6FF; --ap-ficha: #B98CFF; --ap-ok: #4ADE80; --ap-warn: #F5C518; --ap-bad: #F87171; --ap-mut: #A1A1AA; --ap-dim: #6B6B78; --ap-line: rgba(255,255,255,.09); --ap-card: rgba(255,255,255,.045);
+.fp-ap, .fp-ap-veil { --ap-fonte: #FF7A7A; --ap-leg: #E7C07A; --ap-cat: #6FB6FF; --ap-ficha: #B98CFF; --ap-ok: #4ADE80; --ap-warn: #F5C518; --ap-bad: #F87171; --ap-mut: #A1A1AA; --ap-dim: #8A8A96; --ap-line: rgba(255,255,255,.09); --ap-card: rgba(255,255,255,.045);
     display: block; padding: 104px 14px 120px; color: rgba(255,255,255,.9); font-family: PlusJakartaSans, system-ui, sans-serif; }
 .fp-ap [hidden] { display: none !important; }
 :where(.fp-ap, .fp-ap-veil) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -47,7 +47,7 @@
 
 /* lista */
 .fp-ap-lh { display: flex; align-items: center; margin: 0 4px 10px; min-height: 18px; }
-.fp-ap-kick { flex: 1; line-height: 18px; font: 700 11px PlusJakartaSans, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--ap-mut); }
+.fp-ap-kick { flex: 1; line-height: 18px; font: 600 13px PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; color: var(--ap-mut); }
 .fp-ap-lhn { line-height: 18px; font-size: 12.5px; color: var(--ap-dim); }
 .fp-ap-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .fp-ap-ad { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
@@ -67,7 +67,7 @@
 .fp-ap-icb:active:not([aria-disabled]) { transform: scale(.92); }
 .fp-ap-icb.is-r { color: #FF8A8A; }
 .fp-ap-icb[aria-disabled] { opacity: .32; cursor: default; }
-.fp-ap-icb.is-lock { background: none; color: rgba(255,255,255,.5); }
+.fp-ap-icb.is-lock { background: none; color: rgba(255,255,255,.6); }
 .fp-ap-msg { grid-column: 1 / -1; padding: 22px 8px; text-align: center; font-size: 15px; color: var(--ap-mut); display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .fp-ap-sk { min-height: 176px; gap: 14px; }
 .fp-ap-sk-a { display: block; height: 46px; border-radius: 13px; background: rgba(255,255,255,.05); }

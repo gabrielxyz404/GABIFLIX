@@ -1,4 +1,4 @@
-// Ficha do filme/série: imagem, informação, Ver/Continuar, Mais Tarde, episódios e a janela de fontes (abas por addon, ordem e filtros do app atual).
+// Ficha do filme/série: imagem, informação, Ver/Continuar, Mais tarde, episódios e a janela de fontes (abas por addon, ordem e filtros do app atual).
 (function (w) {
     'use strict';
     var FP = w.FP, el = FP.el, S = FP.sources;
@@ -461,7 +461,7 @@
             var svcSig = where && where.length ? where.slice(0, 2).map(function (s) { return s.name + s.color; }).join('|') : (whereDone ? 'cine' : '');
             phSet('svc', svcSig, function () {
                 ph.svc.replaceChildren();
-                if (where && where.length) where.slice(0, 2).forEach(function (sv, i) { if (i) ph.svc.appendChild(el('span', 'fp-d-dot', '·')); var n = el('span', null, sv.name); n.style.color = sv.color; ph.svc.appendChild(n); });
+                if (where && where.length) where.slice(0, 2).forEach(function (sv, i) { if (i) ph.svc.appendChild(el('span', 'fp-d-dot', '·')); var n = el('span', null, sv.name); n.style.color = 'color-mix(in srgb, ' + sv.color + ' 68%, #fff)'; ph.svc.appendChild(n); });
                 else if (whereDone) { var cn = el('span', null, 'CineTime'); cn.style.color = '#E9C46A'; ph.svc.appendChild(cn); }
             });
             // ver / continuar (mesmo fluxo de sempre) -> videoId e o que a ação "Fonte" abre
@@ -510,7 +510,7 @@
             var canSeen = !isSeries || !!epView, seen = canSeen && watchedNow(meta, isSeries, epView), noSrc = isSeries && !epView && !target;
             phSet('acts', [inLib, yt || '', canSeen ? seen : 'x', videoId, noSrc, label].join('|'), function () {
                 ph.acts.replaceChildren();
-                ph.acts.appendChild(phAction(inLib ? 'inlist' : 'later', inLib ? 'Na lista' : 'Mais tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later', inLib ? 'Na lista' : 'Mais tarde'));
+                ph.acts.appendChild(phAction(inLib ? 'inlist' : 'later', inLib ? 'Em Mais tarde' : 'Mais tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later', inLib ? 'Em Mais tarde' : 'Mais tarde'));
                 if (yt) ph.acts.appendChild(phAction('trailer', 'Trailer', function () { openTrailer(yt, meta.name); }, false, 'trailer'));
                 if (canSeen) ph.acts.appendChild(phAction(seen ? 'seenOn' : 'seen', 'Visto', function () { FP.store.setWatched(fullMeta(), epView ? epView.id : null, !seen, meta.videos).catch(function () {}); }, seen, 'seen', seen ? 'Visto' : 'Marcar como visto'));
                 var fb = phAction('source', 'Fonte', function () { openSheet(videoId, vobj); }, false, 'choose'); fb.disabled = noSrc; ph.acts.appendChild(fb);
@@ -753,7 +753,7 @@
             }
             c.appendChild(play);
             var acts = el('div', 'fp-d-actions fp-dm-actions'), inLib = FP.store.inLibrary(id);
-            acts.appendChild(action(inLib ? 'check' : 'plus', inLib ? 'Na lista' : 'Mais Tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later'));
+            acts.appendChild(action(inLib ? 'check' : 'plus', inLib ? 'Em Mais tarde' : 'Mais tarde', function () { FP.store.setInLibrary(fullMeta(), !FP.store.inLibrary(id)).catch(function () {}); }, inLib, 'later'));
             var yt = trailerId(meta);
             if (yt) acts.appendChild(action('film', 'Trailer', function () { openTrailer(yt, meta.name); }, false, 'trailer'));
             if (!isSeries || epView) {

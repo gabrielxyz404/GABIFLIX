@@ -175,7 +175,7 @@
         var S = FP.store; S.addons = list; S.addonsReady = true; FP.ls.setJSON('fp.addons', list); FP.emit('addons');
         var p = fila.then(function () { return FP.api.addonCollectionSet(list); });
         fila = p.then(noop, noop);
-        return p.then(function () { return true; }, function () { S.refreshAddons().catch(noop); aviso('error', 'Não foi possível guardar a alteração.', 'Tenta de novo.', 5000); return false; });
+        return p.then(function () { return true; }, function () { S.refreshAddons().catch(noop); aviso('error', 'Não foi possível guardar a alteração.', 'Tenta de novo.', 7000); return false; });
     }
 
     // ---------- folhas (de baixo no telemóvel, ao centro no Mac) ----------
@@ -284,7 +284,7 @@
         col.appendChild(head); col.appendChild(stats); col.appendChild(saude); col.appendChild(lh); col.appendChild(grid);
         // coluna do Mac: adicionar (sempre à vista) e removidos recentemente
         var railAdd = el('section', 'fp-ap-card fp-ap-railadd'); railAdd.appendChild(el('h3', '', 'Adicionar addon'));
-        var formRail = formAdd({ onDone: function (n) { aviso('success', 'Addon adicionado', n, 3500); } }); railAdd.appendChild(formRail.el);
+        var formRail = formAdd({ onDone: function (n) { aviso('success', 'Addon adicionado', n, 5000); } }); railAdd.appendChild(formRail.el);
         var remBox = el('section', 'fp-ap-card fp-ap-rem'); remBox.setAttribute('data-fp', 'addons-removidos');
         rail.appendChild(railAdd); rail.appendChild(remBox); page.appendChild(col); page.appendChild(rail);
 
@@ -401,7 +401,7 @@
         function remover(a) {
             var rem = lerRem().filter(function (x) { return x.a.transportUrl !== a.transportUrl; });
             rem.unshift({ t: Date.now(), a: { manifest: a.manifest, transportUrl: a.transportUrl, flags: a.flags || { official: false, protected: false } } }); gravarRem(rem);
-            S.addonUninstall(a.transportUrl).then(function (ok) { if (ok) aviso('success', 'Addon removido', nomeDe(a.manifest), 3500); pintarRemovidos(); });
+            S.addonUninstall(a.transportUrl).then(function (ok) { if (ok) aviso('success', 'Addon removido', nomeDe(a.manifest), 5000); pintarRemovidos(); });
             pintarRemovidos();
         }
         function pintarRemovidos() {
@@ -416,7 +416,7 @@
                 var b = el('button', 'fp-ap-pill g fp-ap-mini'); b.type = 'button'; b.setAttribute('data-fp', 'removido-voltar'); b.appendChild(icon('volta', 16)); b.appendChild(el('span', '', 'Voltar a adicionar')); b.setAttribute('aria-label', 'Voltar a adicionar ' + nomeDe(x.a.manifest));
                 b.addEventListener('click', function () {
                     b.disabled = true;
-                    S.addonInstall(x.a).then(function () { gravarRem(lerRem().filter(function (y) { return y.a.transportUrl !== x.a.transportUrl; })); aviso('success', 'Voltou à conta', nomeDe(x.a.manifest), 3500); pintarRemovidos(); }, function () { b.disabled = false; });
+                    S.addonInstall(x.a).then(function () { gravarRem(lerRem().filter(function (y) { return y.a.transportUrl !== x.a.transportUrl; })); aviso('success', 'Voltou à conta', nomeDe(x.a.manifest), 5000); pintarRemovidos(); }, function () { b.disabled = false; });
                 });
                 r.appendChild(tile(x.a, 'is-sm')); r.appendChild(tx); r.appendChild(b); remBox.appendChild(r);
             });
@@ -446,7 +446,7 @@
                     ocupado = false; bt.disabled = false; if (my !== tok || h.closed) return;
                     var list = (S.addons || []).slice(), i = -1; list.forEach(function (x, k) { if (x.transportUrl === a.transportUrl) i = k; });
                     if (i < 0) { h.close(); return; }
-                    d.flags = a.flags || d.flags; list[i] = d; h.close(); guardar(list).then(function (ok) { if (ok) aviso('success', 'Configuração guardada', nomeDe(d.manifest), 3500); });
+                    d.flags = a.flags || d.flags; list[i] = d; h.close(); guardar(list).then(function (ok) { if (ok) aviso('success', 'Configuração guardada', nomeDe(d.manifest), 5000); });
                 }, function (e) { ocupado = false; bt.disabled = false; if (my === tok) erro(textoErro(e)); });
             }
         }
@@ -457,7 +457,7 @@
             var rail1 = getComputedStyle(railAdd).display !== 'none';
             if (rail1) { railAdd.scrollIntoView({ block: 'nearest', behavior: reduz ? 'auto' : 'smooth' }); formRail.input.focus({ preventScroll: true }); if (url) formRail.setUrl(url); return; }
             if (addH && !addH.closed) return;
-            var f = formAdd({ onDone: function (n) { if (addH) addH.close(); aviso('success', 'Addon adicionado', n, 3500); } });
+            var f = formAdd({ onDone: function (n) { if (addH) addH.close(); aviso('success', 'Addon adicionado', n, 5000); } });
             addH = folha({ titulo: 'Adicionar addon', cls: 'is-add', corpo: f.el, onClose: function () { addH = null; } });
             if (url) f.setUrl(url);
         }

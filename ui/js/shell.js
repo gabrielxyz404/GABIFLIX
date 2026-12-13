@@ -188,7 +188,7 @@
         }, true);
 
         bnav = el('nav', 'fp-bnav'); bnav.hidden = true; bnav.setAttribute('aria-label', 'Navegação');
-        [['home', 'Início', '#/'], ['clock', 'Mais Tarde', '#/library'], ['search', 'Pesquisar', '#/search']].forEach(function (t) {
+        [['home', 'Início', '#/'], ['clock', 'Mais tarde', '#/library'], ['search', 'Pesquisar', '#/search']].forEach(function (t) {
             var a = el('a', 'fp-tab' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.setAttribute('data-fp', 'tab-' + t[0]);
             a.appendChild(FP.line(NAV[t[0]])); a.appendChild(el('span', 'fp-tab-label', t[1]));
             a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
@@ -196,9 +196,9 @@
         });
         var side = el('div', 'fp-side'); side.hidden = true;
         if (!FP.app) {
-            // navegador: barra vertical só com ícones (Início, Mais Tarde, Pesquisar, Definições)
+            // navegador: barra vertical só com ícones (Início, Mais tarde, Pesquisar, Definições)
             side.className = 'fp-side fp-side-web'; side.setAttribute('aria-label', 'Navegação');
-            [['home', 'Início', '#/'], ['clock', 'Mais Tarde', '#/library'], ['search', 'Pesquisar', '#/search'], ['gear', 'Definições', '#/settings']].forEach(function (t) {
+            [['home', 'Início', '#/'], ['clock', 'Mais tarde', '#/library'], ['search', 'Pesquisar', '#/search'], ['gear', 'Definições', '#/settings']].forEach(function (t) {
                 var a = el('a', 'fp-side-link' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.title = t[1]; a.setAttribute('data-fp', 'side-' + t[0]); a.tabIndex = -1;
                 a.appendChild(FP.line(NAV[t[0]], 30.8));
                 a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
@@ -230,9 +230,9 @@
         logoBox.classList.toggle('is-search', isSearch);
         titleEl.hidden = route === 'servico' || (srch && !isSearch);
         if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
-        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais Tarde' : adn ? 'Addons' : 'Início'; }
+        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais tarde' : adn ? 'Addons' : 'Início'; }
         bnav.hidden = route === 'login' || mac || !(home || lib || srch || adn);
-        // Pesquisar e Mais Tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
+        // Pesquisar e Mais tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });
         var cur = adn ? '' : lib ? 'clock' : srch ? 'search' : 'home';
         [].forEach.call(bnav.querySelectorAll('.fp-tab'), function (a) { var n = a.getAttribute('data-fp').slice(4), on = n === cur; a.classList.toggle('selected', on); setIcon(a, n, on, 23.8); });

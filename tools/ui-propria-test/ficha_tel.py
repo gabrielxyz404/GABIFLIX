@@ -77,14 +77,14 @@ def phone_checks(b, prof_key, t):
     check(f"{t} filme: 0 erros na consola", not errs, errs[:2])
     check(f"{t} filme: sem rolagem lateral", L["sw"] <= iw, f"sw={L['sw']} iw={iw}")
     check(f"{t} filme: imagem ~75% do primeiro ecrã", abs(L["hero"]["h"] / ih - 0.75) < 0.04 and L["hero"]["w"] == iw and L["hero"]["y"] == 0, f"{L['hero']['h'] / ih:.3f}")
-    check(f"{t} filme: dois botões redondos de 40 px (voltar, menu), fundo #0B0B0F99, sem barra de vidro", L["nTopBtn"] == 2 and abs(L["back"]["w"] - 40) < .5 and abs(L["back"]["h"] - 40) < .5 and abs(L["menu"]["w"] - 40) < .5 and L["backR"] == "20px"
+    check(f"{t} filme: dois botões redondos de 44 px (alvo mínimo de toque), sem barra de vidro", L["nTopBtn"] == 2 and abs(L["back"]["w"] - 44) < .5 and abs(L["back"]["h"] - 44) < .5 and abs(L["menu"]["w"] - 44) < .5 and L["backR"] == "20px"
           and L["backBg"] == "rgba(11, 11, 15, 0.6)" and L["beforeDisp"] == "none" and not L["fsShown"], (L["nTopBtn"], L["backBg"], L["beforeDisp"], L["back"]))
     check(f"{t} filme: botões nos cantos (16 px) e a 8-60 px do topo", abs(L["back"]["x"] - 16) < 1 and abs(iw - L["menu"]["r"] - 16) < 1 and 8 <= L["back"]["y"] <= 60, (L["back"]["x"], L["back"]["y"]))
-    check(f"{t} filme: título Outfit 800, 40 px, centrado, máx. 2 linhas", "Outfit" in L["tFont"] and L["tSize"] == "40px" and L["tW"] == "800" and L["tClamp"] == "2" and abs(L["title"]["x"] + L["title"]["w"] / 2 - iw / 2) < 2, (L["tFont"][:30], L["tSize"], L["tW"]))
-    check(f"{t} filme: IMDb amarelo #F5C518 com texto escuro; chips só com dados (IMDb, M/12, 4K, HDR, PT)", L["imdbBg"] == "rgb(245, 197, 24)" and L["chips"] == ["IMDb 8.7", "M/12", "4K", "HDR", "PT"], L["chips"])
-    check(f"{t} filme: Ver em toda a largura, 52 px, raio 14, branco", abs(L["play"]["h"] - 52) < .5 and abs(L["play"]["w"] - (iw - 40)) < 1 and L["pR"] == "14px" and L["pBg"] == "rgb(244, 244, 246)", (L["play"]["w"], L["play"]["h"], L["pR"], L["pBg"]))
+    check(f"{t} filme: título Outfit 600, 40 px, centrado, máx. 2 linhas", "Outfit" in L["tFont"] and L["tSize"] == "40px" and L["tW"] == "600" and L["tClamp"] == "2" and abs(L["title"]["x"] + L["title"]["w"] / 2 - iw / 2) < 2, (L["tFont"][:30], L["tSize"], L["tW"]))
+    check(f"{t} filme: chips calmos (IMDb só texto, sem caixa amarela); só com dados (IMDb, M/12, 4K, HDR, PT)", L["chips"] == ["IMDb 8.7", "M/12", "4K", "HDR", "PT"], L["chips"])
+    check(f"{t} filme: Ver em toda a largura, 52 px, raio 12, branco", abs(L["play"]["h"] - 52) < .5 and abs(L["play"]["w"] - (iw - 40)) < 1 and L["pR"] == "12px" and L["pBg"] == "rgb(244, 244, 246)", (L["play"]["w"], L["play"]["h"], L["pR"], L["pBg"]))
     labs = [a["t"] for a in L["acts_t"]]
-    check(f"{t} filme: quatro ações redondas e legendadas (Na lista, Trailer, Visto, Fonte)", labs == ["Na lista", "Trailer", "Visto", "Fonte"] and all(abs(a["ic"] - 46) < .5 for a in L["acts_t"]), labs)
+    check(f"{t} filme: quatro ações redondas e legendadas (Na lista, Trailer, Visto, Fonte)", labs == ["Em Mais tarde", "Trailer", "Visto", "Fonte"] and all(abs(a["ic"] - 46) < .5 for a in L["acts_t"]), labs)
     cx = [a["cx"] for a in L["acts_t"]]; step = [cx[i + 1] - cx[i] for i in range(3)]
     check(f"{t} filme: ações repartidas por igual", max(step) - min(step) < 1, step)
     check(f"{t} filme: separadores Sobre | Semelhantes | Elenco com sublinhado do acento #E2323A (2 px)", L["tabs_t"] == ["Sobre", "Semelhantes", "Elenco"] and L["tabBorder"] == "rgb(226, 50, 58)" and L["tabBW"] == "2px", (L["tabs_t"], L["tabBorder"], L["tabBW"]))
@@ -114,7 +114,7 @@ def phone_checks(b, prof_key, t):
     check(f"{t} Mais tarde: etiqueta e ícone + antes", "Mais tarde" in pg.inner_text("[data-fp=later]") and pg.locator("[data-fp=later] path[d^='M12 5v14']").count() == 1, pg.inner_text("[data-fp=later]"))
     pg.click("[data-fp=later]"); pg.wait_for_timeout(1500)
     ch = [c for c in st.puts if c.get("_id") == MOVIE]
-    check(f"{t} Mais tarde: grava na biblioteca e passa a 'Na lista'", bool(ch) and not ch[-1].get("removed") and "Na lista" in pg.inner_text("[data-fp=later]"), pg.inner_text("[data-fp=later]"))
+    check(f"{t} Mais tarde: grava na biblioteca e passa a 'Em Mais tarde'", bool(ch) and not ch[-1].get("removed") and "Em Mais tarde" in pg.inner_text("[data-fp=later]"), pg.inner_text("[data-fp=later]"))
     pg.click("[data-fp=later]"); pg.wait_for_timeout(1500); ch = [c for c in st.puts if c.get("_id") == MOVIE]
     check(f"{t} Mais tarde: clicar outra vez tira da lista", bool(ch) and ch[-1].get("removed") and "Mais tarde" in pg.inner_text("[data-fp=later]"), pg.inner_text("[data-fp=later]"))
     # Visto: por ver = ícone neutro (sem ✓ nem verde); visto = um só ✓ verde

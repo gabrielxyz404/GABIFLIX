@@ -26,7 +26,7 @@
     // versão do app no fim da conta; 7 toques seguidos abrem o modo escondido "Teste de legendas" (só no app Android, onde existe a ponte nativa)
     function versionLine() {
         var m = /GabiFlixApp\/([\w.\-]+)/.exec(navigator.userAgent), v = el('div', 'fp-sa-d', 'FramePlay' + (m ? ' ' + m[1] : '')), n = 0, t0 = 0;
-        v.setAttribute('data-fp', 'set-version'); v.style.cssText = 'text-align:center;opacity:.55;padding:18px 0;user-select:none;touch-action:manipulation';
+        v.setAttribute('data-fp', 'set-version'); v.style.cssText = 'text-align:center;padding:18px 0;user-select:none;touch-action:manipulation';
         v.addEventListener('pointerup', function () {
             var now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++;
             if (n < 7) return; n = 0; openSubtitleTest();

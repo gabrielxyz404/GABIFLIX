@@ -29,7 +29,7 @@
         }
         panel.appendChild(el('div', 'fp-fs-shade'));
         var head = el('header', 'fp-fs-head');
-        head.appendChild(el('span', 'fp-fs-kicker', 'ESCOLHER FONTE'));
+        head.appendChild(el('span', 'fp-fs-kicker', 'Escolher fonte'));
         var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', 'Fechar'); close.setAttribute('data-fp', 'fs-close');
         close.appendChild(FP.svg(FP.ICON.close, 22, false, '2.4')); close.addEventListener('click', function () { o.onClose(); });
         head.appendChild(close);
@@ -49,14 +49,15 @@
 
         // ---------- cartões ----------
         function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'; }); }
+        var BOLT = '<svg class="fp-fs-bolt" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>';
         function makeCard(it) {
             var b = el('button', 'fp-fs-card' + (it.cached ? ' is-ready' : '') + (reduce ? '' : ' is-new')); b.type = 'button'; b.setAttribute('data-fp', 'source');
-            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = F.metaLine(it), state = F.stateLabel(it);
+            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = F.metaLine(it), state = F.stateLabel(it), bolt = /^⚡/.test(state);
+            var shownState = state.replace(/^⚡\s*/, ''), shownKind = kind === 'Sem detalhes' ? '' : kind;   // «Sem detalhes» não diz nada: a linha desaparece (as regras de F.* são as da TV e não mudam)
             // um só innerHTML (textos escapados): bem mais barato do que criar 6 nós por cartão quando chegam dezenas de fontes
-            b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-who">' + (svc ? '<span class="fp-fs-svc is-' + (it.service === 'RD' || it.service === 'TB' ? it.service.toLowerCase() : 'other') + '">' + esc(svc) + '</span>' : '') +
-                '<span class="fp-fs-addon">' + esc(it.addon || 'Fonte') + '</span></span><span class="fp-fs-state">' + esc(state) + '</span></span>' +
-                '<span class="fp-fs-kind">' + esc(kind) + '</span><span class="fp-fs-meta">' + esc(meta) + '</span>';
-            b.setAttribute('aria-label', [svc, it.addon, F.groupOf(it.gRank), state.replace('⚡ ', ''), kind, meta].filter(Boolean).join(', '));
+            b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-addon">' + esc(it.addon || 'Fonte') + '</span><span class="fp-fs-state">' + (bolt ? BOLT : '') + esc(shownState) + '</span></span>' +
+                (shownKind ? '<span class="fp-fs-kind">' + esc(shownKind) + '</span>' : '') + '<span class="fp-fs-meta">' + esc([svc, meta].filter(Boolean).join(' · ')) + '</span>';
+            b.setAttribute('aria-label', [svc, it.addon, F.groupOf(it.gRank), shownState, kind, meta].filter(Boolean).join(', '));
             b.addEventListener('click', function () { o.onPick(it.st); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
             if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
             return b;

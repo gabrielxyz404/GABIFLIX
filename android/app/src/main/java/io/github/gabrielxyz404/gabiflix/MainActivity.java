@@ -81,6 +81,20 @@ public class MainActivity extends Activity {
         else startLoading();
     }
 
+    /** texto da página = tamanho da letra do sistema (115 %, 130 %...), limitado a 130 %; televisão sempre a 100 %. */
+    private void aplicarLetraDoSistema(WebSettings s) {
+        android.content.res.Configuration cfg = getResources().getConfiguration();
+        boolean tv = (cfg.uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK) == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+        int zoom = tv ? 100 : Math.max(100, Math.min(130, Math.round(cfg.fontScale * 100f)));
+        if (s.getTextZoom() != zoom) s.setTextZoom(zoom);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration novo) {
+        super.onConfigurationChanged(novo);   // a atividade não é recriada (configChanges tem fontScale): a letra muda logo
+        if (web != null) aplicarLetraDoSistema(web.getSettings());
+    }
+
     /** cria a WebView (e a põe por baixo do ecrã de erro). Também é usada para a refazer quando a anterior morreu em segundo plano. */
     @SuppressLint("SetJavaScriptEnabled")
     private void buildWebView() {
@@ -99,8 +113,8 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        // o desenho do site não foi pensado para a letra do sistema aumentada: o texto fica no tamanho do site (a acessibilidade do app é a do próprio site)
-        s.setTextZoom(100);
+        // telemóvel: a página acompanha o «Tamanho da letra» do Android (até 130 %, o que o desenho aguenta); na TV fica a 100 %
+        aplicarLetraDoSistema(s);
         // o site reconhece que está dentro do app e liga o VLC como player
         // a abertura animada («Montagem», ui/) só aparece no arranque a frio: com o processo já vivo (ícone tocado outra vez depois de sair) ou nos testes, o site recebe GfSemAbertura
         boolean arranqueFrio = !processoJaAbriu;

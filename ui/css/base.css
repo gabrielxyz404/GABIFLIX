@@ -2,7 +2,9 @@
 @font-face { font-family: Outfit; src: url('../../fonts/Outfit.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: PlusJakartaSans; src: url('../../fonts/PlusJakartaSans.woff2') format('woff2'); }
 @font-face { font-family: TwemojiFlags; src: url('../../fonts/TwemojiFlags.woff2') format('woff2'); unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F; }
-:root { --interface-scale: 1; --vw: calc(1vw / var(--interface-scale)); --vh: calc(1vh / var(--interface-scale)); --dvh: calc(1dvh / var(--interface-scale)); --horizontal-nav-bar-size: 5.5rem; --vertical-nav-bar-size: 6rem; --safe-area-inset-top: env(safe-area-inset-top, 0px); }
+:root { color-scheme: dark; --fp-bg: #0B0B0F; --fp-s1: #121217; --fp-s2: #1A1A21; --fp-s3: #24242C; --fp-line: rgba(244,244,246,.08); --fp-t1: #F4F4F6; --fp-t2: #A1A1AA; --fp-t3: #8A8A96; --fp-red: #E50914;
+    --fp-r-ctl: 12px; --fp-r-card: 16px; --fp-r-hero: 20px;   /* uma só escala de raios: controlos 12, cartões 16, destaque 20 (pílulas e círculos ficam à parte) */
+    --interface-scale: 1; --vw: calc(1vw / var(--interface-scale)); --vh: calc(1vh / var(--interface-scale)); --dvh: calc(1dvh / var(--interface-scale)); --horizontal-nav-bar-size: 5.5rem; --vertical-nav-bar-size: 6rem; --safe-area-inset-top: env(safe-area-inset-top, 0px); }
 html { font-size: 14px; background: #000; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #0B0B0F; color: rgba(255,255,255,.9); font-family: PlusJakartaSans, Arial, Helvetica, TwemojiFlags, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 html[data-fp-route="detail"] body { background: #000; }
@@ -32,9 +34,8 @@ html[data-fp-route="detail"] .fp-side { display: none !important; }
 
 /* ---------- barra de cima ---------- */
 .fp-top { position: fixed; top: 0; left: 0; z-index: 5; width: 100%; height: 84px; display: flex; align-items: center; justify-content: space-between; padding: 7px 12.6px 0; color: rgba(255,255,255,.9); }
-.fp-top::before { content: ""; position: absolute; z-index: -1; top: 6.3px; left: 12.6px; right: 12.6px; bottom: .7px; border-radius: 28px; border: 1px solid rgba(255,255,255,.1);
-    background: linear-gradient(rgba(255,255,255,.05) 0%, rgba(255,255,255,.01) 100%), rgba(12,12,14,.04); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(3px) saturate(1.3); backdrop-filter: blur(3px) saturate(1.3); }
-@media (min-width: 701px) { .fp-top { z-index: 50; } .fp-top::before { background: linear-gradient(rgba(255,255,255,.06) 0%, rgba(255,255,255,.02) 100%), rgba(8,8,10,.64); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 18px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(40px) saturate(1.4); backdrop-filter: blur(40px) saturate(1.4); } }
+.fp-top::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--fp-line); background: var(--fp-bg); }   /* telemóvel: faixa sólida, sem desfoque nem moldura (o conteúdo passa por baixo sem se ver) */
+@media (min-width: 701px) { .fp-top { z-index: 50; } .fp-top::before { top: 6.3px; left: 12.6px; right: 12.6px; bottom: .7px; border-radius: 28px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(rgba(255,255,255,.06) 0%, rgba(255,255,255,.02) 100%), rgba(8,8,10,.64); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 18px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(40px) saturate(1.4); backdrop-filter: blur(40px) saturate(1.4); } }
 html[data-fp-app="mac"]:not([data-fp-fs]) .fp-top { padding-left: 73.5px; }
 @media (min-width: 701px) and (max-width: 900px) { .fp-top::before { -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); } }   /* tablets: o desfocado de 40 px é o efeito mais caro da rolagem */
 html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { background: linear-gradient(180deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.01) 100%), rgba(12,12,14,.04); -webkit-backdrop-filter: blur(3px) saturate(1.3); backdrop-filter: blur(3px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.18); }
@@ -80,15 +81,14 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-updating-spin { width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: fp-spin .8s linear infinite; }
 @keyframes fp-spin { to { transform: rotate(360deg); } }
 
-/* ---------- barra de baixo (celular): vidro líquido ---------- */
-.fp-bnav { position: fixed; z-index: 1; bottom: 12.6px; left: 38px; right: 38px; height: 61.6px; display: flex; justify-content: space-around; align-items: center; padding: 0 6.3px; overflow: hidden; border-radius: 30.8px;
-    border: 1px solid rgba(255,255,255,.18); background: transparent;
-    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.55); transform: translateZ(0); }
-.fp-tab { -webkit-tap-highlight-color: transparent; flex: 1 1 0; height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 24.5px; overflow: hidden; color: #F2F2F2; transition: background-color .2s ease; }
-.fp-tab:not(.selected) svg { opacity: .6; }
-.fp-tab svg { width: 23.8px; height: 23.8px; margin-bottom: 3.5px; }
-.fp-tab-label { padding: 0 7px; font-size: 10.5px; font-weight: 500; letter-spacing: .14px; opacity: .75; }
-.fp-tab.selected { background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.08); }
+/* ---------- barra de baixo (celular): faixa sólida de lado a lado, sem desfoque; o destino atual é um bloco um degrau mais claro ---------- */
+.fp-bnav { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--fp-bg); border-top: 1px solid var(--fp-line); transform: translateZ(0); }
+.fp-tab { -webkit-tap-highlight-color: transparent; position: relative; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--fp-r-ctl); color: var(--fp-t3); transition: background-color .2s ease, color .2s ease; }
+.fp-tab svg { width: 22px; height: 22px; margin: 0; }
+.fp-tab-label { padding: 0 4px; font-size: 12px; line-height: 1.2; font-weight: 500; }
+.fp-tab.selected { background: var(--fp-s3); color: var(--fp-t1); }
+.fp-tab.selected .fp-tab-label { font-weight: 600; }
 .fp-tab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
 /* cubo da app no topo (Mac): leva ao Início; o logótipo do serviço vem depois de um separador subtil */

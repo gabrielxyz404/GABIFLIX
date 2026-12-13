@@ -117,7 +117,7 @@
             });
         }).catch(function () { delete healed[key]; });
     }
-    function leaveList(it) { it.removed = true; it.temp = false; }   // sai da lista (Mais Tarde) como no Stremio
+    function leaveList(it) { it.removed = true; it.temp = false; }   // sai da lista (Mais tarde) como no Stremio
     // filme preso na conta com o tempo já no fim: marcado como visto e sem tempo (relê a conta primeiro; uma vez por filme)
     function cleanStuck(it) {
         if (cleaned[it._id]) return; cleaned[it._id] = 1;
@@ -338,7 +338,7 @@
         if (!finished) st.timeOffset = time;
         else {
             st.timesWatched = (st.timesWatched || 0) + 1;
-            if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; leaveList(it); }   // filme visto: sai do Mais Tarde (removed, como no Stremio); o visto e o progresso ficam
+            if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; leaveList(it); }   // filme visto: sai do Mais tarde (removed, como no Stremio); o visto e o progresso ficam
             else if (!CT.hasEpisode(videos, videoId)) {
                 // sem a lista de episódios (sem rede): não se sabe o seguinte. O episódio fica acabado (tempo = duração) e o Continuar a ver passa ao seguinte,
                 // e põe a conta em dia, quando a lista chegar
@@ -346,7 +346,7 @@
             } else {
                 var next = nextEpisodeId(videos, videoId, today), ids = episodeIds(videos);
                 after = markWatched(st.watched == null ? null : String(st.watched), ids, videoId).then(function (nw) { if (nw) st.watched = nw; });
-                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else { st.timeOffset = 0; leaveList(it); }   // último episódio e nada a seguir: sai do Mais Tarde
+                if (next) { st.video_id = next; st.timeOffset = 1; st.duration = 0; } else { st.timeOffset = 0; leaveList(it); }   // último episódio e nada a seguir: sai do Mais tarde
             }
         }
         return after;
@@ -365,7 +365,7 @@
     };
 })(window);
 
-// ---------- Mais Tarde: ações sobre vários títulos de uma vez (uma só gravação na conta) ----------
+// ---------- Mais tarde: ações sobre vários títulos de uma vez (uma só gravação na conta) ----------
 (function (w) {
     'use strict';
     var FP = w.FP, S = FP.store, api = FP.api;

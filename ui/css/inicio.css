@@ -189,26 +189,14 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 .fp-ini .fp-nv-wide-txt > span[hidden] { display: none; }
 .fp-ini .fp-nv-wide-name { font-size: 13px; font-weight: 700; }
 .fp-ini .fp-nv-wide-sub { font-size: 11px; font-weight: 500; opacity: 0.82; }
-.fp-ini .fp-nv-wide-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; color: #FF8A91; }
+.fp-ini .fp-nv-wide-badge { font-size: 11px; font-weight: 700; letter-spacing: 0; color: #FF8A91; }
 .fp-ini .fp-nv-wide .fp-nv-bar { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 9px; height: 3px; width: auto; border-radius: 2px; background: rgba(255, 255, 255, 0.25); }
 .fp-ini .fp-nv-wide .fp-nv-bar > i { display: block; height: 100%; border-radius: 2px; background: var(--ini-brand); }
 .fp-ini .fp-nv-wide .fp-nv-bar[hidden] { display: none; }
 .fp-ini .fp-nv-wide:active { transform: scale(0.97); }
 @media (hover: hover) { .fp-ini .fp-nv-wide:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.6); } }
 
-/* ---------- barra de baixo do telemóvel: opaca (sem desfoque por baixo da rolagem), três colunas ---------- */
-@media (max-width: 700px) {
-    html[data-fp-ini] .fp-bnav {
-        left: 20px; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 6px; border-radius: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: normal; align-items: stretch;
-        border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(18, 10, 13, 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-    html[data-fp-ini] .fp-tab { height: 52px; gap: 3px; border-radius: 20px; color: #fff; }
-    html[data-fp-ini] .fp-tab svg { width: 20px; height: 20px; margin-bottom: 0; }
-    html[data-fp-ini] .fp-tab:not(.selected) svg, html[data-fp-ini] .fp-tab:not(.selected) .fp-tab-label { opacity: 0.88; }
-    html[data-fp-ini] .fp-tab-label { font-size: 11px; font-weight: 600; }
-    html[data-fp-ini] .fp-tab.selected { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
-    html[data-fp-ini] .fp-tab.selected .fp-tab-label { opacity: 1; }
-}
+/* barra de baixo do telemóvel: uma só, em base.css (sólida, de lado a lado) */
 
 @media (prefers-reduced-motion: reduce) {
         .fp-ini-svc, .fp-ini-btn, .fp-ini-round, .fp-ini .fp-nv-wide, .fp-ini .fp-nv-wide img { transition: none; }

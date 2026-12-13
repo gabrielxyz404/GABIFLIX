@@ -17,7 +17,7 @@
     }
     function items(close) {
         var l = [];
-        if (FP.app === 'mac') l.push({ id: 'menu-library', ic: 'clock', t: 'Mais Tarde', d: 'A tua lista para ver depois', fn: function () { FP.router.go('#/library'); } });
+        if (FP.app === 'mac') l.push({ id: 'menu-library', ic: 'clock', t: 'Mais tarde', d: 'A tua lista para ver depois', fn: function () { FP.router.go('#/library'); } });
         l.push({ id: 'menu-settings', ic: 'settings', t: 'Definições', d: 'Idioma, legendas e leitor', fn: function () { FP.router.go('#/settings'); } });
         l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', d: 'Fontes de filmes e séries', fn: function () { FP.router.go('#/addons'); } });
         l.push({ id: 'menu-update', ic: 'refresh', t: 'Atualizar', d: 'Procurar a versão mais recente', fn: function () { FP.update(); } });
@@ -31,8 +31,8 @@
         {
             pop.appendChild(el('div', 'fp-mv-handle'));
             var head = el('div', 'fp-mv-a-head'), det = el('div', 'fp-mv-a-det');
-            head.appendChild(avatar(si)); det.appendChild(el('div', 'fp-mv-a-hello', si ? 'Olá' : 'Bem-vindo')); det.appendChild(el('div', 'fp-mv-a-mail', mail));
-            var chips = el('div', 'fp-mv-chips'); chips.appendChild(chip('play', n.c, 'a continuar')); chips.appendChild(chip('list', n.l, 'na lista')); det.appendChild(chips);
+            head.appendChild(avatar(si)); det.appendChild(el('div', 'fp-mv-a-mail', mail));
+            var chips = el('div', 'fp-mv-chips'); chips.appendChild(chip('play', n.c, 'a continuar')); chips.appendChild(chip('list', n.l, 'em Mais tarde')); det.appendChild(chips);
             head.appendChild(det); pop.appendChild(head);
             var grid = el('div', 'fp-mv-tiles' + (list.length === 4 ? ' is-4' : ''));
             list.forEach(function (it) {
