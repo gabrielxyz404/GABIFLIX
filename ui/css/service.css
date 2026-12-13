@@ -925,6 +925,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 /* telemóvel: esqueleto das capas estático (sem animar background-position: repintava cada capa por carregar a cada quadro, enquanto as imagens chegam e descodificam); o Mac mantém o brilho */
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster, html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { animation: none; background-size: 100% 100%; }
+}
 
 /* =====================================================================================================================
    Topo compacto da página de serviço (telemóvel, fora do Mac): sem o botão de pesquisa (a pesquisa está na barra de baixo do Início),

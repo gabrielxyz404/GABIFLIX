@@ -80,20 +80,6 @@ public final class DisplayRate {
         return m.id < than.id;
     }
 
-    /**
-     * Telemóvel (não filmes): o modo com a taxa MAIS ALTA à mesma resolução do atual (um ecrã de 120 Hz que as apps deixam a 60 Hz), ou null quando o atual já é o mais alto.
-     * Só a mesma resolução (trocar a resolução mudaria o tamanho da interface); no empate de taxa o menor id; ganhos de menos de 1 Hz não contam.
-     */
-    public static Mode highest(Mode current, List<Mode> modes) {
-        if (current == null || modes == null) return null;
-        Mode best = null;
-        for (Mode m : modes) {
-            if (m == null || m.width != current.width || m.height != current.height || m.hz <= 0) continue;
-            if (best == null || m.hz > best.hz + 0.01f || (Math.abs(m.hz - best.hz) <= 0.01f && m.id < best.id)) best = m;
-        }
-        return best != null && best.hz >= current.hz + 1f ? best : null;
-    }
-
     /** "3840x2160 a 23,976 Hz" para o ecrã de informação */
     public static String describe(Mode m) {
         if (m == null) return "?";

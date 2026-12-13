@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
         w.setStatusBarColor(Color.BLACK);
         w.setNavigationBarColor(Color.BLACK);
         // telemóvel (a TV já saiu acima): pede a taxa de atualização mais alta do ecrã (120 Hz); sem isto muitos aparelhos deixam a app a 60 Hz
-        android.util.Log.i("GFUpdate", "taxa do ecrã: " + PhoneRefreshRate.apply(this));
+        android.util.Log.i("GFUpdate", "taxa do ecrã: " + requestHighestRefreshRate());
 
         root = new FrameLayout(this);
         // transparentes: enquanto o site não desenha, aparece a tela de abertura da marca (preto + cubo), nunca um flash branco
@@ -495,6 +495,47 @@ public class MainActivity extends Activity {
         Intent i = a.getIntent();
         return !a.isTaskRoot() && i != null && Intent.ACTION_MAIN.equals(i.getAction())
                 && (i.hasCategory(Intent.CATEGORY_LAUNCHER) || i.hasCategory("android.intent.category.LEANBACK_LAUNCHER"));
+    }
+
+    /**
+     * Telemóvel: pede ao sistema o modo do ecrã com a taxa de atualização mais alta (120 Hz, 90 Hz...) à mesma resolução. Muitos telemóveis (Xiaomi, OnePlus, alguns Samsung)
+     * deixam as apps a 60 Hz quando a app não pede nada. Só mexe na janela desta atividade (o leitor, PlayerActivity, tem a sua e a sua cadência; a TV nunca chega aqui).
+     * À prova de falhas (qualquer erro = não faz nada) e barata: uma leitura da lista de modos, sem escutas nem temporizadores. Devolve o texto para o registo.
+     */
+    @SuppressWarnings("deprecation")
+    private String requestHighestRefreshRate() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return "Android < 6: sem modos de ecrã";
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode();
+            android.view.Display.Mode[] sup = d.getSupportedModes();
+            if (cur == null || sup == null || sup.length < 2) return "sem modos";
+            int[] ids = new int[sup.length], ws = new int[sup.length], hs = new int[sup.length];
+            float[] hz = new float[sup.length];
+            for (int i = 0; i < sup.length; i++) { ids[i] = sup[i].getModeId(); ws[i] = sup[i].getPhysicalWidth(); hs[i] = sup[i].getPhysicalHeight(); hz[i] = sup[i].getRefreshRate(); }
+            int id = pickHighestModeId(cur.getPhysicalWidth(), cur.getPhysicalHeight(), cur.getRefreshRate(), ids, ws, hs, hz);
+            if (id < 0) return "já no máximo (" + cur.getRefreshRate() + " Hz)";
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = id;
+            getWindow().setAttributes(lp);
+            return "pedido o modo " + id + " (eram " + cur.getRefreshRate() + " Hz)";
+        } catch (Throwable t) {
+            return "falhou: " + t;
+        }
+    }
+
+    /**
+     * O id do modo com a taxa mais alta à MESMA resolução do atual (trocar a resolução mudaria o tamanho da interface); no empate de taxa o menor id.
+     * -1 quando não há nenhum com pelo menos 1 Hz a mais do que o atual. Lógica pura (testada na JVM, MainActivityRefreshTest).
+     */
+    static int pickHighestModeId(int curW, int curH, float curHz, int[] ids, int[] ws, int[] hs, float[] hz) {
+        int best = -1;
+        float bestHz = 0f;
+        for (int i = 0; i < ids.length; i++) {
+            if (ws[i] != curW || hs[i] != curH || hz[i] <= 0f) continue;
+            if (best < 0 || hz[i] > bestHz + 0.01f || (Math.abs(hz[i] - bestHz) <= 0.01f && ids[i] < best)) { best = ids[i]; bestHz = hz[i]; }
+        }
+        return best >= 0 && bestHz >= curHz + 1f ? best : -1;
     }
 
     /** TV: Fire TV, Android TV ou qualquer aparelho em modo televisão */
