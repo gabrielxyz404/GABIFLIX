@@ -167,8 +167,7 @@
 
     // vidro do painel: a mesma imagem do destaque, na mesma posição e escala, desfocada e escurecida UMA vez num canvas pequeno (em vez de um filtro num elemento grande, que pesava ao trocar de destaque)
     var BLUR = 22, K = 0.5, POS = { phone: 0.6, mac: 0.7 };
-    function bake(bg, panel, cv, mac, now) {
-        if (!now) { if (cv._t) clearTimeout(cv._t); cv._t = setTimeout(function () { requestAnimationFrame(function () { bake(bg, panel, cv, mac, true); }); }, 90); return; }   // fora do quadro da troca: o vidro aparece logo a seguir
+    function bake(bg, panel, cv, mac) {
         try {
             var iw = bg.naturalWidth, ih = bg.naturalHeight, pw = panel.offsetWidth, ph = panel.offsetHeight, bw = bg.offsetWidth, bh = bg.offsetHeight; if (!iw || !pw || !bw) return;
             var pad = Math.ceil(BLUR * 2.5), sc = Math.max(bw / iw, bh / ih), ox = bg.offsetLeft + (bw - iw * sc) * (mac ? POS.mac : POS.phone), oy = bg.offsetTop + (bh - ih * sc) * 0.25;
@@ -246,11 +245,11 @@
             var off = FP.on('library', paint); b._off = off;
             return b;
         }
-        var off = [];
-        function show(i, m) {
-            var s = slides[i].s, old = stage.querySelector('.fp-ini-slide');
-            box.style.setProperty('--ini-svc', s.color);
-            var sl = el('div', 'fp-ini-slide'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
+        var off = [], alive_ = function () { return box.isConnected; };
+        // o destaque seguinte é montado e desenhado (imagem descodificada, vidro, painel) escondido, antes da troca; a troca só mostra o que já está pronto
+        function build(i, m) {
+            var s = slides[i].s;
+            var sl = el('div', 'fp-ini-slide is-next'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
             var url = src(m), small = shown(m), bg = slides[i].im;
             if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; }
             bg.onload = function () { bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
@@ -271,13 +270,19 @@
             play.addEventListener('click', function () { FP.openTitle(m, s.id); }); info.addEventListener('click', function () { FP.openTitle(m, s.id); });
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
             sl.appendChild(panel); sl._bake = function () { if (bg.naturalWidth) bake(bg, panel, cv, mac); };
-            while (off.length) off.pop()();
-            off.push(lb._off);
-            stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();   // troca seca, sem fade (um fade de um destaque do tamanho do ecrã dava ~1 s de quadros lentos no Android): o novo fica por cima e o antigo sai quando a imagem nova está pintada
+            sl._off = lb._off; sl._bg = bg; stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();
+            return sl;
+        }
+        function show(i, m) {
+            var s = slides[i].s, old = stage.querySelector('.fp-ini-slide:not(.is-next)'), sl = slides[i].sl || build(i, m), bg = sl._bg; slides[i].sl = null;
+            box.style.setProperty('--ini-svc', s.color);
+            if (old && old._off) old._off();
+            slides.forEach(function (o, k) { if (o.sl && k !== i) { if (o.sl._off) o.sl._off(); o.sl.remove(); o.sl = null; } });   // montados e já não precisos (a pessoa foi para outro)
+            sl.classList.remove('is-next');   // troca seca, sem fade (um fade de um destaque do tamanho do ecrã dava ~1 s de quadros lentos no Android): o novo fica por cima e o antigo sai quando a imagem nova está pintada
             if (old) { var gone = function () { if (old.parentNode) old.remove(); }; if (bg.complete && bg.naturalWidth) requestAnimationFrame(function () { requestAnimationFrame(gone); }); else { bg.addEventListener('load', function () { requestAnimationFrame(gone); }); setTimeout(gone, 1500); } }
             for (var k = 0; k < pts.length; k++) { pts[k].classList.toggle('is-on', k === i); pts[k].setAttribute('aria-current', k === i ? 'true' : 'false'); }
             if (first) { first = false; }
-            if (!box._ro && w.ResizeObserver) { var rw = 0; box._ro = new ResizeObserver(function () { var t = box.offsetWidth * 10000 + box.offsetHeight; if (t !== rw) { rw = t; var cur = stage.lastElementChild; if (cur && cur._bake) cur._bake(); } }); box._ro.observe(box); }   // a janela mudou de tamanho: o vidro refaz-se uma vez
+            if (!box._ro && w.ResizeObserver) { var rw = 0; box._ro = new ResizeObserver(function () { var t = box.offsetWidth * 10000 + box.offsetHeight; if (t !== rw) { rw = t; [].forEach.call(stage.querySelectorAll('.fp-ini-slide'), function (c) { if (c._bake) c._bake(); }); } }); box._ro.observe(box); }   // a janela mudou de tamanho: o vidro refaz-se uma vez
         }
         function go(i, dir, user) {
             var tries = 0, my = ++busy;
@@ -291,7 +296,9 @@
                         else { box.classList.remove('is-loading'); box.classList.add('is-empty'); stage.replaceChildren(emptyHero()); }
                         return;
                     }
-                    idx = j; box.classList.remove('is-loading'); show(j, m); load((j + (dir || 1) + N) % N);
+                    idx = j; box.classList.remove('is-loading'); show(j, m);
+                    var nx = (j + (dir || 1) + N) % N;   // prepara já o seguinte, fora do quadro da troca
+                    load(nx).then(function (m2) { setTimeout(function () { if (my === busy && m2 && alive_() && !slides[nx].sl && idx !== nx) slides[nx].sl = build(nx, m2); }, 300); });
                 });
             })(i);
         }
@@ -316,7 +323,7 @@
         box.addEventListener('pointercancel', function () { down = false; }, { passive: true });
         box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
         go(0, 1, false); restart();
-        box._stop = function () { clearInterval(timer); if (box._ro) box._ro.disconnect(); busy++; while (off.length) off.pop()(); };
+        box._stop = function () { clearInterval(timer); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
         return box;
     }
 })(window);
