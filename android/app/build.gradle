@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId 'io.github.gabrielxyz404.gabiflix'
-        minSdk Integer.parseInt(System.getenv('GABIFLIX_MINSDK') ?: '24')   // GABIFLIX_MINSDK só para a prova de Lint (tv-compat-teste.yml); o APK público usa o valor fixo
+        minSdk Integer.parseInt(System.getenv('GABIFLIX_MINSDK') ?: '21')   // GABIFLIX_MINSDK só serve para experimentar outro valor na prova de Lint (tv-compat-teste.yml); sem ela, 21
         targetSdk 34
         // destino privado dos relatórios (opcional; sem isto vale o tópico antigo): ver tools/relatorios/LEIAME.md
         buildConfigField 'String', 'REPORT_URL', '"' + (System.getenv('GABIFLIX_REPORT_URL') ?: '') + '"'
