@@ -164,7 +164,7 @@
             var url = src(m), small = shown(m), bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; if (first) bg.setAttribute('fetchpriority', 'high'); else bg.loading = 'lazy';
             bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; sl.appendChild(bg);   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
-            { var bl = el('img', 'fp-ini-pblur'); bl.alt = ''; bl.draggable = false; bl.decoding = 'async'; bl.setAttribute('aria-hidden', 'true'); bl.onerror = function () { bl.remove(); }; bl.src = sized(url, 332); panel.appendChild(bl); }   // o vidro é uma cópia desfocada da imagem (sem backdrop-filter na rolagem)
+            { var bl = el('img', 'fp-ini-pblur'); bl.alt = ''; bl.draggable = false; bl.decoding = 'async'; bl.setAttribute('aria-hidden', 'true'); bl.onerror = function () { if (bl.getAttribute('src') !== url) bl.src = url; else bl.remove(); }; bl.src = sized(url, 332); panel.appendChild(bl); }   // o vidro é uma cópia desfocada da imagem (sem backdrop-filter na rolagem)
             var badges = el('div', 'fp-ini-badges');
             badges.appendChild(el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' ' + s.name));
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? 'Série' : 'Filme'));
