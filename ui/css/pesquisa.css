@@ -1,4 +1,4 @@
-/* Pesquisa do telemóvel (v-pesquisa.js): o campo fixo no topo, filtros Tudo / Filmes / Séries, pesquisas recentes e «Em alta esta semana», resultados em lista.
+/* Pesquisa do telemóvel (v-pesquisa.js): o campo fixo no topo, filtros Tudo / Filmes / Séries, pesquisas recentes e «Em alta hoje», resultados em lista.
    Tudo sob html[data-fp-psq] (só existe com esta página aberta, no telemóvel): o Mac e o navegador largo continuam com a Pesquisa de search.css.
    Fluidez: sem desfoque, sem sombras pesadas e sem animações de ciclo; o topo é opaco (a lista rola por baixo dele). */
 html[data-fp-psq] { --psq-top: calc(var(--safe-area-inset-top, 0px) + 68px); }

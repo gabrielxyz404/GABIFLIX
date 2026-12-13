@@ -1,4 +1,4 @@
-// Pesquisa do telemóvel (versão nova): o campo fica no topo, por baixo os filtros Tudo / Filmes / Séries; sem texto mostra as pesquisas recentes e «Em alta esta semana»;
+// Pesquisa do telemóvel (versão nova): o campo fica no topo, por baixo os filtros Tudo / Filmes / Séries; sem texto mostra as pesquisas recentes e «Em alta hoje»;
 // com texto mostra uma lista (capa, título, «2014 · Filme» e, se os dados dizem, «Disponível em ...»). O motor (índice em português + catálogos dos addons) e o histórico são os de v-search.js.
 // No Mac e no navegador largo continua a Pesquisa de sempre (v-search.js). Estilos: css/pesquisa.css (tudo sob html[data-fp-psq]).
 (function (w) {
@@ -6,7 +6,7 @@
     var FP = w.FP, el = FP.el;
     var FILTER = 'gf-search-filter', TL = { movie: 'Filme', series: 'Série' }, PLACE = 'Pesquisar filmes e séries';
 
-    // ---------- «Em alta esta semana»: os mais vistos de cada serviço (os mesmos ficheiros da Início), intercalados por posição ----------
+    // ---------- «Em alta hoje»: os mais vistos de cada serviço (os mesmos ficheiros da Início), intercalados por posição ----------
     var trendP = null;
     function trending() {
         if (trendP) return trendP;
@@ -52,7 +52,7 @@
         paintChips(); box.appendChild(chips);
         var main = el('div', 'psq-main'); box.appendChild(main);
 
-        // ---- estado inicial: pesquisas recentes e «Em alta esta semana» ----
+        // ---- estado inicial: pesquisas recentes e «Em alta hoje» ----
         var trendBox = null;
         function recents() {
             var items = C.history(); if (!items.length) return null;
@@ -92,7 +92,7 @@
             main.replaceChildren(); main.className = 'psq-main is-idle';
             var r = recents(); if (r) main.appendChild(r);
             trendBox = el('section', 'psq-sec'); trendBox.setAttribute('data-fp', 'search-trending');
-            trendBox.appendChild(el('h2', 'psq-h', 'Em alta esta semana')); trendBox.appendChild(el('div', 'psq-grid'));
+            trendBox.appendChild(el('h2', 'psq-h', 'Em alta hoje')); trendBox.appendChild(el('div', 'psq-grid'));
             main.appendChild(trendBox); paintTrend();
             if (!trendList) trending().then(function (l) { if (!alive) return; trendList = l; if (!q) paintTrend(); });
         }

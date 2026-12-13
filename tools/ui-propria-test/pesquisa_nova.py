@@ -1,4 +1,4 @@
-"""Pesquisa nova do telemóvel (v-pesquisa.js): estado inicial com pesquisas recentes e «Em alta esta semana», resultados em lista (ano, tipo e «Disponível em»), filtros Tudo/Filmes/Séries,
+"""Pesquisa nova do telemóvel (v-pesquisa.js): estado inicial com pesquisas recentes e «Em alta hoje», resultados em lista (ano, tipo e «Disponível em»), filtros Tudo/Filmes/Séries,
 campo com «limpar», sem desfoque, sem erros na consola; e o Mac continua com a Pesquisa de sempre (grelha de capas).
 Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 pesquisa_nova.py"""
 import json, os, sys
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     check("tel: página nova (html[data-fp-psq]) com o campo visível e o texto «Pesquisar filmes e séries»", pg.evaluate("document.documentElement.hasAttribute('data-fp-psq')") and pg.is_visible(".fp-search-input") and pg.evaluate("document.querySelector('.fp-search-input').placeholder") == "Pesquisar filmes e séries")
     check("tel: filtros Tudo, Filmes, Séries (Tudo ativo)", pg.evaluate("[].map.call(document.querySelectorAll('.psq .fp-s-chip'),function(b){return b.textContent+(b.classList.contains('is-active')?'*':'')}).join(',')") == "Tudo*,Filmes,Séries")
     check("tel: 3 pesquisas recentes, cada uma com botão para apagar", pg.locator("[data-fp=search-recent]").count() == 3 and pg.locator("[data-fp=search-recent-x]").count() == 3)
-    check("tel: «Em alta esta semana» com 6 capas que abrem a ficha", pg.locator("[data-fp=search-trend]").count() == 6 and (pg.get_attribute("[data-fp=search-trend]", "href") or "").startswith("#/detail/"), pg.locator("[data-fp=search-trend]").count())
+    check("tel: «Em alta hoje» com 6 capas que abrem a ficha", pg.locator("[data-fp=search-trend]").count() == 6 and (pg.get_attribute("[data-fp=search-trend]", "href") or "").startswith("#/detail/"), pg.locator("[data-fp=search-trend]").count())
     check("tel: sem backdrop-filter na página nem no topo", pg.evaluate(BF) == [], pg.evaluate(BF))
     check("tel: sem rolagem lateral", pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0)
     pg.click("[data-fp=search-recent-x]"); pg.wait_for_timeout(200)
