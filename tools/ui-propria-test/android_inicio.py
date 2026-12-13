@@ -26,7 +26,8 @@ READY = "(function(){var i=document.querySelector('.fp-ini-bg, .fp-nv-img img');
 SVC_SEL = ".fp-ini-svcs, .fp-nv-svcs"; CW_SEL = ".fp-ini-cw, .fp-nv-row"
 INIT = """(function(){window.__fr=[];window.__rec=false;window.__lt=[];
  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){window.__lt.push([e.startTime,e.duration])})}).observe({type:'longtask',buffered:true})}catch(e){}
- var l=0;function t(x){if(window.__rec&&l)window.__fr.push(x-l);l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})()"""
+ window.__fm=[];var l=0,ls=0,ly=0,r=null;function t(x){if(!r||!r.isConnected)r=document.querySelector('.fp-ini-svcs,.fp-nv-svcs');var sl=r?r.scrollLeft:0,sy=window.scrollY;
+ if(window.__rec&&l){window.__fr.push(x-l);if(sl!==ls||sy!==ly)window.__fm.push(x-l)}ls=sl;ly=sy;l=x;requestAnimationFrame(t)}requestAnimationFrame(t)})()"""
 # observador de revelação: cada <img> que entra no ecrã depois de armado -> tempo até estar descodificada e pintada (2 rAF) e até visível (opacidade)
 REVEAL = """(function(){var R=window.__rv={recs:[],armed:false,n:0};var seen=new WeakSet();
  function track(img){if(seen.has(img))return;seen.add(img);io.observe(img)}
@@ -75,11 +76,11 @@ def medir(p, port, lb=""):
         pg.goto(f"http://localhost:{port}/ui/index.html#/"); pg.wait_for_function(READY, timeout=60000); pg.wait_for_timeout(2500); pg.evaluate('window.__mark=1')
         return pg
     def fase(pg, nome, fn, janela=None):
-        pg.evaluate("window.__fr=[];window.__rec=true"); lt0 = pg.evaluate("performance.now()"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
+        pg.evaluate("window.__fr=[];window.__fm=[];window.__rec=true"); lt0 = pg.evaluate("performance.now()"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
         t0 = time.time(); fn(); dur = time.time() - t0; time.sleep(0.3)
-        pg.evaluate("window.__rec=false"); fr = pg.evaluate("window.__fr"); lt = pg.evaluate("window.__lt.filter(function(x){return x[0]>=%f}).map(function(x){return x[1]})" % lt0); gi = adb("shell", "dumpsys", "gfxinfo", "com.android.chrome")
+        pg.evaluate("window.__rec=false"); fr = pg.evaluate("window.__fr"); fm = pg.evaluate("window.__fm"); lt = pg.evaluate("window.__lt.filter(function(x){return x[0]>=%f}).map(function(x){return x[1]})" % lt0); gi = adb("shell", "dumpsys", "gfxinfo", "com.android.chrome")
         jk = re.search(r"Janky frames: (\d+) \(([\d.]+)%\)", gi); tot = re.search(r"Total frames rendered: (\d+)", gi)
-        R[nome] = {"duracao_s": round(dur, 2), "quadros_raf": len(fr), "quadros_raf_por_s": round(len(fr) / max(dur, .1), 1), "raf": stats(fr),
+        R[nome] = {"duracao_s": round(dur, 2), "quadros_raf": len(fr), "quadros_raf_por_s": round(len(fr) / max(dur, .1), 1), "raf": stats(fr), "movendo": stats(fm), "movendo_ms": round(sum(fm)),
                    "longtasks_n": len(lt), "longtask_max": round(max(lt), 0) if lt else 0, "longtask_soma": round(sum(lt), 0),
                    "gfx_total": int(tot[1]) if tot else None, "gfx_janky_pct": float(jk[2]) if jk else None, "recarregou": not pg.evaluate("!!window.__mark")}
     # ---- pagina principal ----
@@ -155,6 +156,7 @@ def med(rs, path):
     return round(statistics.median(v), 2) if v else None
 for lb, _ in BASES:
     for fase_ in [f for f in ("vertical", "horizontal", "parado") if f in FASES]:
+        print(f"{lb:14s} {fase_:10s} MOVENDO " + " ".join(f"{k}={med(res[lb], [fase_, 'movendo', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" tempo_ms={med(res[lb], [fase_, 'movendo_ms'])}", flush=True)
         print(f"{lb:14s} {fase_:10s} raf " + " ".join(f"{k}={med(res[lb], [fase_, 'raf', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" | por_s={med(res[lb], [fase_, 'quadros_raf_por_s'])} dur={med(res[lb], [fase_, 'duracao_s'])}s longtasks={med(res[lb], [fase_, 'longtasks_n'])} soma={med(res[lb], [fase_, 'longtask_soma'])}ms max={med(res[lb], [fase_, 'longtask_max'])} gfx_janky%={med(res[lb], [fase_, 'gfx_janky_pct'])} recarregou={[r[fase_]['recarregou'] for r in res[lb] if fase_ in r]}", flush=True)
     if "imagens" in FASES: print(f"{lb:8s} imagens " + " ".join(f"{k}={med(res[lb], ['imagens', k])}" for k in ("reveladas", "hero_n", "hero_pintada_p50", "hero_pintada_max", "outras_n", "outras_pintada_p50", "outras_pintada_max", "nao_prontas_ao_entrar", "sem_pintar_a_tempo", "pintada_p90", "visivel_p50", "visivel_p90", "visivel_max")), flush=True)
     if "parado" in FASES and "vertical" in FASES: print(f"{lb:8s} pagina alto={med(res[lb], ['pagina', 'alto'])} vh={med(res[lb], ['pagina', 'vh'])} rolavel={med(res[lb], ['pagina', 'rolavel'])} trocas_destaque={med(res[lb], ['parado', 'trocas_destaque'])} scrollY_fim_vertical={med(res[lb], ['vertical', 'scrollY_fim'])}", flush=True)
