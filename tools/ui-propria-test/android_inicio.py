@@ -49,6 +49,12 @@ def stats(a, lim=None):
             "gt16": round(100 * sum(1 for x in a if x > 16.7) / max(1, n), 1), "gt33": round(100 * sum(1 for x in a if x > 33.4) / max(1, n), 1)}
 
 VARIANTES = {   # diagnóstico: CSS injetado só pela bancada (nunca em ui/) para isolar o que pesa na fila de serviços da nova
+    "nova-semfundo": "html[data-fp-ini] body::after{display:none!important}",
+    "nova-semtopo": ".fp-ini-top{display:none!important}",
+    "nova-sembnav": ".fp-bnav{display:none!important}",
+    "nova-semcw": ".fp-nv-cw{display:none!important}",
+    "nova-solinha": ".fp-ini-hero,.fp-ini-top,.fp-bnav,.fp-nv-cw{display:none!important}html[data-fp-ini] body::after{display:none!important}",
+    "nova-solinha-hero": ".fp-ini-top,.fp-bnav,.fp-nv-cw{display:none!important}html[data-fp-ini] body::after{display:none!important}",
     "nova-camadas": ".fp-ini-svc{will-change:transform;contain:layout paint}",
     "nova-plano": ".fp-ini-svc{background:color-mix(in srgb,var(--nv-b) 22%,#0d0e14)!important;box-shadow:none!important}",
     "nova-plano-camadas": ".fp-ini-svc{background:color-mix(in srgb,var(--nv-b) 22%,#0d0e14)!important;box-shadow:none!important;will-change:transform;contain:layout paint}",

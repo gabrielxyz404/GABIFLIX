@@ -238,9 +238,8 @@
             sl.appendChild(panel); sl._bake = function () { if (bg.naturalWidth) bake(bg, panel, cv, mac); };
             while (off.length) off.pop()();
             off.push(lb._off);
-            if (old) { old.classList.add('is-old'); sl.classList.add('is-in'); }
-            stage.appendChild(sl);
-            if (old) setTimeout(function () { if (old.parentNode) old.remove(); }, 700);
+            stage.appendChild(sl);   // troca seca, sem fade (um fade de um destaque do tamanho do ecrã dava ~1 s de quadros lentos no Android): o novo fica por cima e o antigo sai quando a imagem nova está pintada
+            if (old) { var gone = function () { if (old.parentNode) old.remove(); }; if (bg.complete && bg.naturalWidth) requestAnimationFrame(function () { requestAnimationFrame(gone); }); else { bg.addEventListener('load', function () { requestAnimationFrame(gone); }); setTimeout(gone, 1500); } }
             for (var k = 0; k < pts.length; k++) { pts[k].classList.toggle('is-on', k === i); pts[k].setAttribute('aria-current', k === i ? 'true' : 'false'); }
             if (first) { first = false; }
             if (!box._ro && w.ResizeObserver) { var rw = 0; box._ro = new ResizeObserver(function () { var t = box.offsetWidth * 10000 + box.offsetHeight; if (t !== rw) { rw = t; var cur = stage.lastElementChild; if (cur && cur._bake) cur._bake(); } }); box._ro.observe(box); }   // a janela mudou de tamanho: o vidro refaz-se uma vez
