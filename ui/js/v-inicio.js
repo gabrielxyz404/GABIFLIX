@@ -167,7 +167,8 @@
 
     // vidro do painel: a mesma imagem do destaque, na mesma posição e escala, desfocada e escurecida UMA vez num canvas pequeno (em vez de um filtro num elemento grande, que pesava ao trocar de destaque)
     var BLUR = 22, K = 0.5, POS = { phone: 0.6, mac: 0.7 };
-    function bake(bg, panel, cv, mac) {
+    function bake(bg, panel, cv, mac, now) {
+        if (!now) { if (cv._t) clearTimeout(cv._t); cv._t = setTimeout(function () { requestAnimationFrame(function () { bake(bg, panel, cv, mac, true); }); }, 90); return; }   // fora do quadro da troca: o vidro aparece logo a seguir
         try {
             var iw = bg.naturalWidth, ih = bg.naturalHeight, pw = panel.offsetWidth, ph = panel.offsetHeight, bw = bg.offsetWidth, bh = bg.offsetHeight; if (!iw || !pw || !bw) return;
             var pad = Math.ceil(BLUR * 2.5), sc = Math.max(bw / iw, bh / ih), ox = bg.offsetLeft + (bw - iw * sc) * (mac ? POS.mac : POS.phone), oy = bg.offsetTop + (bh - ih * sc) * 0.25;
@@ -224,7 +225,7 @@
                     var im = new Image(), done = false; im.className = 'fp-ini-bg'; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (hiPri) { hiPri = false; im.setAttribute('fetchpriority', 'high'); }   // a primeira imagem tem prioridade; este mesmo elemento é o que fica no destaque (um só pedido por imagem)
                     sl.im = im;
                     function fin(ok) { if (!done) { done = true; res(ok === false ? null : m); } }
-                    im.onload = function () { fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
+                    im.onload = function () { if (im.decode) im.decode().then(function () { fin(true); }, function () { fin(true); }); else fin(true); };   // já descodificada quando o destaque troca (sem trabalho de descodificação na troca) im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
                     im.src = shown(m);
                 });
             });
