@@ -87,6 +87,8 @@ jobs:
           prova limpar limpar_stremio.py
           prova raiz raiz_leve.py
           prova subtest subtest_botao.py
+          prova inicio-ordem inicio_ordem.py   # Início das apps (destaque, serviços, Continuar a ver); capturas com as imagens reais
+          [ "$ENGINE" = chromium ] && prova inicio-fluidez inicio_fluidez.py ROUNDS=3   # rolagem da Início: main contra a nova
           prova servico-final servico_final.py   # página de cada serviço (desenho «Vidro»): provas de aspeto e capturas com as imagens reais
           prova filas-pre filas_pre.py   # capas das filas horizontais pedidas e descodificadas antes de entrarem no ecrã (telemóvel e Mac); falha no código anterior
           prova servico-topo-a servico_topo_a.py   # telemóvel: topo «Cinema» fixo, colado ao cimo, sem espaço vazio; Mac sem alterações (distâncias ao cimo medidas)

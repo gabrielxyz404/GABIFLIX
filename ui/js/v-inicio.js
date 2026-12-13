@@ -1,0 +1,231 @@
+// Início das apps (telemóvel e Mac): topo fixo com o nome FramePlay ao centro e a pesquisa à direita, destaque em ecrã inteiro (carrossel de 5 recomendações com painel de vidro),
+// «Os teus serviços» e «Continuar a ver», só. Estilos em css/inicio.css (tudo sob .fp-ini).
+(function (w) {
+    'use strict';
+    var FP = w.FP, el = FP.el;
+
+    var ART = { netflix: 'na', hbo: 'na', appletv: 'na', clarovideo: 'na' };   // «Em alta na Netflix» / «Em alta no Disney+»
+    var DARK_ON = { appletv: 1, globoplay: 1, cinemateca: 1 };                  // serviços de cor clara: texto preto sobre a cor
+    var GENRE_NAMES = ['Ação e aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História', 'Terror', 'Música e musical', 'Reality show', 'Romance', 'Ficção científica', 'Desporto', 'Thriller e mistério', 'Guerra', 'Western'];
+    var SEARCH = 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5';
+    var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
+    var NS = 'http://www.w3.org/2000/svg';
+
+    // ---------- logótipo: só o nome, «Frame» a branco e «Play» a #F2434D, em Poppins 700 (sem o cubo) ----------
+    function logo() {
+        var a = el('button', 'fp-ini-logo'); a.type = 'button'; a.setAttribute('aria-label', 'FramePlay, voltar ao topo'); a.setAttribute('data-fp', 'ini-logo');
+        var wm = el('span', 'fp-ini-wm'); wm.setAttribute('aria-hidden', 'true'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
+        a.appendChild(wm);
+        return a;
+    }
+
+    // ---------- página ----------
+    FP.inicio = function () {
+        var mac = !FP.phone(), root = document.documentElement;
+        root.setAttribute('data-fp-ini', mac ? 'mac' : 'phone');
+        var page = el('main', 'fp-ini ' + (mac ? 'fp-ini-mac' : 'fp-ini-phone')); page.setAttribute('data-fp', 'inicio');
+        var cleanups = [], alive = true;
+        function later(fn) { cleanups.push(fn); }
+
+        // ---- topo fixo: menu (esquerda) e nome FramePlay (centro); a pesquisa está na barra de baixo; sem botão de voltar, sem desfoque ----
+        var top = el('header', 'fp-ini-top'); top.setAttribute('data-fp', 'ini-top');
+        var menuBtn = el('button', 'fp-ini-round fp-ini-menubtn'); menuBtn.type = 'button'; menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.setAttribute('aria-haspopup', 'menu'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.appendChild(FP.svg(FP.ICON.menu, 20, false, 1.8));
+        var menuPop = el('div', 'fp-menu'); menuPop.hidden = true; menuPop.setAttribute('role', 'menu');
+        function closeMenu() { menuPop.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.classList.remove('is-open'); document.removeEventListener('click', away, true); document.removeEventListener('keydown', onKey, true); }
+        function away(e) { if (!menuPop.contains(e.target) && !menuBtn.contains(e.target)) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }
+        function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); try { menuBtn.focus(); } catch (er) {} } }
+        menuBtn.addEventListener('click', function (e) {
+            if (!menuPop.hidden) { closeMenu(); return; }
+            FP.menuV(menuPop, closeMenu); menuPop.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.classList.add('is-open');
+            document.addEventListener('click', away, true); document.addEventListener('keydown', onKey, true);
+            if (e.detail === 0) { var f = menuPop.querySelector('[role=menuitem]'); if (f) f.focus(); }
+        });
+        w.addEventListener('hashchange', closeMenu);
+        var prevClose = FP.closeMenu;   // o Voltar da app fecha primeiro o menu aberto
+        FP.closeMenu = function () { if (!menuPop.hidden) { closeMenu(); return true; } return prevClose ? prevClose() : false; };
+        later(function () { closeMenu(); w.removeEventListener('hashchange', closeMenu); FP.closeMenu = prevClose; });
+        var lg = logo(); lg.addEventListener('click', function () { try { w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { w.scrollTo(0, 0); } });
+        top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg);   // o painel logo a seguir ao botão: o Tab entra nele
+        // Mac: o cabeçalho arrasta a janela (e o duplo clique faz zoom), como o da app
+        var H = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.gfmac;
+        if (H) top.addEventListener('mousedown', function (e) { if (e.button !== 0 || e.target.closest('button,a,input,[role=button],.fp-menu')) return; try { H.postMessage({ cmd: e.detail >= 2 ? 'zoom' : 'drag' }); } catch (er) {} });
+        page.appendChild(top);
+
+        // ---- destaque: um filme em alta de cada serviço, a rodar ----
+        var heroEl = hero(mac);
+
+        // ---- fila de serviços ----
+        var svcSec = el('section', 'fp-ini-sec'); svcSec.setAttribute('aria-label', 'Os teus serviços');
+        svcSec.appendChild(el('h2', 'fp-ini-h', 'Os teus serviços'));
+        var svcTrack = el('div', 'fp-ini-track fp-ini-svcs');
+        FP.SERVICES.forEach(function (s) {
+            var b = el('button', 'fp-nv-svc fp-ini-svc'); b.type = 'button'; b.setAttribute('data-service', s.id); b.setAttribute('aria-label', s.name);
+            b.style.setProperty('--nv-fg', s.fg); b.style.setProperty('--nv-b', s.color);
+            var name = el('span', 'fp-ini-svc-name', s.name);
+            b.appendChild(name);
+            FP.logos.when(s.id, function (lg2) {   // o logótipo no lugar do nome; sem ele (ou se o ficheiro falhar) fica o nome
+                if (!lg2 || !alive) return;
+                var im = FP.logos.img(lg2, function () { name.hidden = false; b.classList.remove('has-logo'); });
+                im.style.setProperty('--a', String(lg2.a || 1));
+                b.insertBefore(im, name); name.hidden = true; b.classList.add('has-logo');
+            });
+            b.addEventListener('pointerdown', function () { FP.data.home(s.id).catch(function () {}); }, { passive: true });   // o catálogo já vai a caminho
+            b.addEventListener('click', function () { FP.router.go('#/servico/' + s.id); });
+            svcTrack.appendChild(b);
+        });
+        svcSec.appendChild(svcTrack);
+
+        // ---- Continuar a ver (só aqui, não nos serviços) ----
+        var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', 'Continuar a ver');
+        cwSec.appendChild(el('h2', 'fp-ini-h', 'Continuar a ver'));
+        var cwBox = el('div', 'fp-ini-track fp-ini-cw'); cwSec.appendChild(cwBox);
+        var cwNodes = {};   // a fila só muda o que mudou: os cartões que já lá estão ficam (a imagem não volta a esmaecer, o dedo e o foco não se perdem)
+        function paintContinue() {
+            var list = FP.store.continueItems().slice(0, 12), want = {};
+            list.forEach(function (it) { want[it._id] = 1; });
+            Object.keys(cwNodes).forEach(function (id) { if (!want[id]) { cwNodes[id].remove(); delete cwNodes[id]; } });
+            var ref = cwBox.firstChild;
+            list.forEach(function (it) {
+                var n = cwNodes[it._id];
+                if (n) FP.continueUpdate(n, it); else n = cwNodes[it._id] = FP.continueCard(it);
+                if (n === ref) ref = ref.nextSibling; else cwBox.insertBefore(n, ref);
+            });
+            cwSec.hidden = !list.length; page.classList.toggle('has-cw', !!list.length);
+        }
+        paintContinue(); later(FP.on('library', paintContinue));
+
+        page.appendChild(heroEl); page.appendChild(svcSec); page.appendChild(cwSec);
+        {   // topo transparente sobre a imagem, 100 % opaco ao rolar (só troca uma classe)
+            var solid = false;
+            var onScroll = function () { var s2 = (w.scrollY || 0) > 24; if (s2 !== solid) { solid = s2; top.classList.toggle('is-solid', s2); } };
+            w.addEventListener('scroll', onScroll, { passive: true }); later(function () { w.removeEventListener('scroll', onScroll); }); onScroll();
+        }
+
+        return {
+            el: page,
+            destroy: function () {
+                alive = false; heroEl._stop();
+                cleanups.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
+                root.removeAttribute('data-fp-ini');
+            }
+        };
+    };
+
+    // ---------- destaque ----------
+    function hero(mac) {
+        var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', 'Destaque'); box.setAttribute('data-fp', 'ini-hero');
+        var N = 5, idx = -1, timer = 0, busy = 0, first = true;   // carrossel de 5 destaques (os cinco primeiros serviços)
+        var slides = FP.SERVICES.slice(0, N).map(function (s) { return { s: s, p: null }; });
+        var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
+        var pager = el('div', 'fp-ini-pager'), pts = [];
+        slides.forEach(function (sl, i) {
+            var d = el('button', 'fp-ini-pg'); d.type = 'button'; d.setAttribute('aria-label', 'Destaque ' + (i + 1) + ': ' + sl.s.name);
+            d.addEventListener('click', function () { go(i, i >= idx ? 1 : -1, true); }); pts.push(d); pager.appendChild(d);
+        });
+        box.appendChild(pager);
+        function src(m) { return m.background || FP.backdrop(m.id) || ''; }
+        // tamanho certo: o JustWatch serve o mesmo fundo em vários tamanhos (/s1440/, /s718/, /s332/); o telemóvel (390 px a 2x) usa 718 e o vidro desfocado 332; o Mac fica nos 1440.
+        function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
+        function shown(m) { var u = src(m); return mac ? u : sized(u, 718); }
+        // o filme em alta de cada serviço (os mesmos dados de sempre); espera pela imagem (até 4 s) para o painel não aparecer antes dela
+        function load(i) {
+            var sl = slides[i];
+            if (!sl.p) sl.p = FP.data.trend(sl.s.id).then(function (m) {
+                if (!m || !src(m)) return null;
+                return new Promise(function (res) {
+                    var im = new Image(), done = false; im.decoding = 'async';
+                    function fin(ok) { if (!done) { done = true; res(ok === false ? null : m); } }
+                    im.onload = function () { fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
+                    im.src = shown(m);
+                });
+            });
+            return sl.p;
+        }
+        function laterBtn(m) {
+            var b = el('button', 'fp-ini-btn is-later'); b.type = 'button'; b.setAttribute('data-fp', 'hero-later');
+            var ic = null, tx = el('span', 'fp-ini-btn-t');
+            function paint() {
+                var on = FP.store.inLibrary(m.id), label = on ? 'Na lista' : 'Mais tarde';
+                b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
+                var nic = FP.svg(on ? ICO_CHECK : ICO_PLUS, 18, false, 2);
+                if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);
+                ic = nic;
+            }
+            b.appendChild(tx); paint();
+            b.addEventListener('click', function () { FP.store.setInLibrary({ id: m.id, type: m.type, name: m.name, poster: m.poster }, !FP.store.inLibrary(m.id)).catch(function () {}); });
+            var off = FP.on('library', paint); b._off = off;
+            return b;
+        }
+        var off = [];
+        function show(i, m) {
+            var s = slides[i].s, old = stage.querySelector('.fp-ini-slide');
+            box.style.setProperty('--ini-svc', s.color);
+            var sl = el('div', 'fp-ini-slide');
+            var url = src(m), small = shown(m), bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; if (first) bg.setAttribute('fetchpriority', 'high'); else bg.loading = 'lazy';
+            bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; sl.appendChild(bg);   // um só pedido por imagem, no tamanho do ecrã
+            var panel = el('div', 'fp-ini-panel');
+            { var bl = el('img', 'fp-ini-pblur'); bl.alt = ''; bl.draggable = false; bl.decoding = 'async'; bl.setAttribute('aria-hidden', 'true'); bl.onerror = function () { bl.remove(); }; bl.src = sized(url, 332); panel.appendChild(bl); }   // o vidro é uma cópia desfocada da imagem (sem backdrop-filter na rolagem)
+            var badges = el('div', 'fp-ini-badges');
+            badges.appendChild(el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' ' + s.name));
+            if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? 'Série' : 'Filme'));
+            panel.appendChild(badges);
+            var len = String(m.name || '').length;
+            panel.appendChild(el('h2', 'fp-ini-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m.name || ''));
+            var gn = (m.g || []).slice(0, 2).map(function (k) { return GENRE_NAMES[k]; }).filter(Boolean);
+            var meta = [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme'].concat(gn).filter(Boolean).join(' · ');
+            if (meta) panel.appendChild(el('div', 'fp-ini-meta', meta));
+            var act = el('div', 'fp-ini-actions');
+            var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));
+            var info = el('button', 'fp-ini-btn is-info'); info.type = 'button'; info.setAttribute('data-fp', 'hero-info'); info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-ini-btn-t', 'Detalhes'));
+            play.addEventListener('click', function () { FP.openTitle(m, s.id); }); info.addEventListener('click', function () { FP.openTitle(m, s.id); });
+            act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
+            sl.appendChild(panel);
+            while (off.length) off.pop()();
+            off.push(lb._off);
+            if (old) { old.classList.add('is-old'); sl.classList.add('is-in'); }
+            stage.appendChild(sl);
+            if (old) setTimeout(function () { if (old.parentNode) old.remove(); }, 700);
+            for (var k = 0; k < pts.length; k++) { pts[k].classList.toggle('is-on', k === i); pts[k].setAttribute('aria-current', k === i ? 'true' : 'false'); }
+            if (first) { first = false; }
+        }
+        function go(i, dir, user) {
+            var tries = 0, my = ++busy;
+            if (user) restart();
+            (function next(j) {
+                j = (j + N) % N;
+                load(j).then(function (m) {
+                    if (my !== busy) return;
+                    if (!m) {
+                        if (++tries < N) next(j + (dir || 1));
+                        else { box.classList.remove('is-loading'); box.classList.add('is-empty'); stage.replaceChildren(emptyHero()); }
+                        return;
+                    }
+                    idx = j; box.classList.remove('is-loading'); show(j, m); load((j + (dir || 1) + N) % N);
+                });
+            })(i);
+        }
+        function emptyHero() { var p = el('div', 'fp-ini-panel'); p.appendChild(el('span', 'fp-ini-tag', 'FramePlay')); p.appendChild(el('h2', 'fp-ini-title', 'Escolhe um serviço')); return p; }
+        function restart() {
+            clearInterval(timer);
+            if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // menos movimento: o destaque só muda quando a pessoa pede
+            timer = setInterval(function () {
+                if (!box.isConnected) { clearInterval(timer); return; }
+                if (document.hidden || box.matches(':hover') || box.matches(':active') || box.contains(document.activeElement)) return;
+                go(idx + 1, 1, false);
+            }, 8000);
+        }
+        // deslizar com o dedo: para o lado muda de destaque; para cima/baixo continua a rolar a página
+        var sx = 0, sy = 0, down = false, swiped = 0;
+        box.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; down = true; sx = e.clientX; sy = e.clientY; }, { passive: true });
+        box.addEventListener('pointerup', function (e) {
+            if (!down) return; down = false;
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1, true); }
+        }, { passive: true });
+        box.addEventListener('pointercancel', function () { down = false; }, { passive: true });
+        box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+        go(0, 1, false); restart();
+        box._stop = function () { clearInterval(timer); busy++; while (off.length) off.pop()(); };
+        return box;
+    }
+})(window);

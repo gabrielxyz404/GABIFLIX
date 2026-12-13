@@ -8,18 +8,19 @@ def ok(c, name):
     global oks
     if c: oks += 1; print("OK   ", name)
     else: fails.append(name); print("FALHA", name)
-def is_open(pg): return pg.evaluate("(function(){var m=document.querySelector('.fp-menu');return !!m&&!m.hidden&&m.getBoundingClientRect().width>0})()")
+def is_open(pg): return pg.evaluate("[].some.call(document.querySelectorAll('.fp-menu'), function(m){return !m.hidden&&m.getBoundingClientRect().width>0})")   # (a Início das apps tem o seu menu, além do da cápsula)
 def start(b, prof):
     ctx, st = new_ctx(b, prof, native=(prof != "browser")); ctx.add_init_script(estados.AUTH); pg = ctx.new_page()
     estados.new_open(pg, "#/"); pg.wait_for_selector("[data-service]", timeout=20000); pg.wait_for_timeout(1500); return ctx, pg
-def open_menu(pg): pg.click(".fp-top-menu"); pg.wait_for_timeout(700); assert is_open(pg)
+def open_menu(pg):   # a Início das apps tem o seu topo (botão ☰ à esquerda do logótipo); as outras páginas, o da cápsula
+    pg.click(".fp-top-menu:visible, .fp-ini-menubtn:visible"); pg.wait_for_timeout(700); assert is_open(pg)
 with sync_playwright() as p:
     b = getattr(p, ENGINE).launch()
     for prof in ("phone", "mac", "browser"):
         ctx, pg = start(b, prof); print("===", ENGINE, prof)
         open_menu(pg); ok(is_open(pg), f"{prof}: abre com o botão ☰")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(300); ok(not is_open(pg), f"{prof}: Escape fecha")
-        ok(pg.evaluate("document.activeElement.classList.contains('fp-top-menu')"), f"{prof}: o foco volta ao botão ☰")
+        ok(pg.evaluate("document.activeElement.classList.contains('fp-top-menu')||document.activeElement.classList.contains('fp-ini-menubtn')"), f"{prof}: o foco volta ao botão ☰")
         open_menu(pg)
         if prof == "phone": pg.touchscreen.tap(200, 150)
         else: pg.mouse.click(500, 600)

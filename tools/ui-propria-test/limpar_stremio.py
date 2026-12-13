@@ -119,7 +119,7 @@ with sync_playwright() as p:
     ok(len(side) == 4 and all(x[1] == "0 0 24 24" for x in side), f"barra lateral do navegador: quatro ícones próprios ({side})")
     pg.screenshot(path=f"{SHOTS}/barra-lateral-1280-{ENGINE}.png"); ctx.close()
     # avatar do menu
-    ctx, pg, errs, st = open_(b, "mac", 1440, 900); pg.click(".fp-top-menu"); pg.wait_for_timeout(700); pg.screenshot(path=f"{SHOTS}/menu-avatar-1440-{ENGINE}.png"); ctx.close()
+    ctx, pg, errs, st = open_(b, "mac", 1440, 900); pg.click(".fp-top-menu:visible, .fp-ini-menubtn:visible"); pg.wait_for_timeout(700); pg.screenshot(path=f"{SHOTS}/menu-avatar-1440-{ENGINE}.png"); ctx.close()
     b.close()
 print(f"\n{oks} OK, {len(fails)} FALHAS")
 for f in fails: print("FALHA:", f)

@@ -1,0 +1,225 @@
+/* Início das apps (telemóvel e Mac), desenho «Vidro» como na página de cada serviço, mas com o fundo e a marca do FramePlay (vermelho).
+   Tudo sob .fp-ini / html[data-fp-ini] (v-inicio.js põe o atributo ao entrar e tira-o ao sair): não mexe em mais nenhuma página.
+   Fluidez: nenhum backdrop-filter na página (o vidro do painel é uma cópia desfocada da imagem, pintada uma vez); as animações só usam transform e opacity. */
+@font-face { font-family: Poppins; src: url('../../fonts/Poppins-Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
+
+/* ---------- fundo: escuro, com um toque do vermelho da marca; o mesmo tom do topo ao fim (sem faixa) ---------- */
+html[data-fp-ini] {
+    --ini-base: #150A0D; --ini-base-rgb: 21, 10, 13; --ini-brand: #F2434D; --ini-gut: 20px;
+    --ini-top-h: 56px; --ini-hero-h: 420px; --ini-tint: 0.55; --ini-pw: clamp(6.5rem, calc(28 * var(--vw)), 9rem);
+    background-color: var(--ini-base); overscroll-behavior-x: none;
+}
+@media (min-width: 701px) {
+    html[data-fp-ini] { --ini-gut: 36px; --ini-top-h: 68px; --ini-hero-h: clamp(430px, calc(54 * var(--vh)), 560px); --ini-tint: 0.21; --ini-pw: clamp(8.6rem, 10vw, 10.5rem); }
+}
+html[data-fp-ini], html[data-fp-ini] body { overflow-x: clip; }
+html[data-fp-ini] body { background: none; min-height: calc(100 * var(--vh)); }
+html[data-fp-ini] body::after {
+    content: ""; position: fixed; z-index: -1; left: 0; top: 0; width: 100%; height: calc(100 * var(--vh)); pointer-events: none;
+    background: radial-gradient(75% 55% at 12% 0%, rgba(242, 67, 77, 0.17) 0%, transparent 70%), radial-gradient(70% 50% at 100% 58%, rgba(242, 67, 77, 0.085) 0%, transparent 70%), radial-gradient(60% 40% at 30% 100%, rgba(200, 24, 34, 0.07) 0%, transparent 70%);
+}
+/* a Início ocupa a largura toda (as margens da barra lateral do navegador não valem aqui) */
+html[data-fp-ini][data-fp-app][data-fp-route] #view { margin-left: 0 !important; margin-right: 0 !important; }
+html[data-fp-ini] .fp-top { display: none; }
+
+.fp-ini {
+    --nv-acc: var(--ini-brand); --nv-line: rgba(255, 255, 255, 0.1);
+    box-sizing: border-box; min-width: 0; padding: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px) + 10px) 0 calc(var(--vertical-nav-bar-size, 6rem) + 40px);
+    font-family: Inter, PlusJakartaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: rgba(255, 255, 255, 0.92);
+}
+.fp-ini *, .fp-ini *::before, .fp-ini *::after { box-sizing: border-box; }
+/* a base repõe font-size: 1rem em todos os elementos: aqui os elementos de texto herdam o tamanho de quem os contém (as classes abaixo ganham a isto) */
+:where(.fp-ini) :where(span, div, a, b, button) { font-size: inherit; }
+.fp-ini button, .fp-ini a { -webkit-tap-highlight-color: transparent; }
+.fp-ini :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fp-ini img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+@media (min-width: 701px) { .fp-ini { padding-bottom: 56px; } }
+
+/* ---------- topo fixo: menu | nome | pesquisa. Sem desfoque; transparente sobre a imagem e opaco ao rolar ---------- */
+.fp-ini-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
+    height: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px)); padding: var(--safe-area-inset-top, 0px) var(--ini-gut) 0;
+}
+.fp-ini-top::before {
+    content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+    background: var(--ini-base); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07);   /* ao rolar: 100 % opaco, nada se vê por trás */
+}
+.fp-ini-top.is-solid::before { opacity: 1; }
+html[data-fp-app="mac"]:not([data-fp-fs]) .fp-ini-top { padding-left: 73.5px; }   /* os botões da janela ficam à esquerda */
+.fp-ini-round {
+    flex: none; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 21px; color: #fff;
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); transition: transform 0.15s ease;
+}
+.fp-ini-round:active { transform: scale(0.94); }
+@media (hover: hover) { .fp-ini-round:hover { background: rgba(255, 255, 255, 0.18); } }
+.fp-ini-round.is-open { background: rgba(255, 255, 255, 0.2); }
+.fp-ini-logo {
+    position: absolute; left: 50%; top: calc(var(--safe-area-inset-top, 0px) + var(--ini-top-h) / 2); transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 12px; color: #fff; white-space: nowrap;
+}
+.fp-ini-wm { font-family: Poppins, Inter, system-ui, sans-serif; font-weight: 700; font-size: 25px; line-height: 1; letter-spacing: -0.015em; }
+.fp-ini-wm-a { color: #fff; }
+.fp-ini-wm-b { color: #F2434D; }
+@media (min-width: 701px) { .fp-ini-wm { font-size: 29px; } }
+.fp-ini-top .fp-menu { top: calc(100% - 6px); }
+@media (min-width: 701px) { .fp-ini-top .fp-menu { left: 74px; right: auto; transform-origin: top left; } }
+html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut); }
+
+/* ---------- destaque em ecrã inteiro: a imagem vai até ao topo, por trás do topo transparente ---------- */
+.fp-ini { padding-top: 0; }
+.fp-ini-hero {
+    position: relative; isolation: isolate; height: clamp(440px, calc(57 * var(--vh)), 500px); margin: 0; overflow: hidden; border-radius: 0 0 30px 30px; background: #0b0809;
+    touch-action: pan-y; contain: layout paint; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+@media (min-width: 701px) { .fp-ini-hero { height: clamp(520px, calc(66 * var(--vh)), 700px); border-radius: 0 0 36px 36px; } }
+.fp-ini-hero::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 150px; pointer-events: none; background: linear-gradient(180deg, rgba(10, 6, 8, 0.7), transparent); }
+.fp-ini-stage, .fp-ini-slide { position: absolute; inset: 0; }
+.fp-ini-slide.is-in { animation: ini-in 0.55s ease both; }
+@keyframes ini-in { from { opacity: 0; } to { opacity: 1; } }
+.fp-ini-bg, .fp-ini-pblur { display: block; max-width: none; object-fit: cover; object-position: 60% 25%; pointer-events: none; }
+.fp-ini-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; }
+@media (min-width: 701px) { .fp-ini-bg, .fp-ini-pblur { object-position: 70% 25%; } }
+/* Mac: a imagem é ampliada para mostrar só os 80 % do meio (de 17 % a 97 % da largura): as imagens de origem trazem faixas de cor chapada nas laterais (a faixa vermelha à esquerda) */
+@media (min-width: 701px) { .fp-ini-bg { left: -21.25%; width: 125%; } }
+
+/* painel de vidro: telemóvel 0,55, Mac 0,21 (as mesmas opacidades da página de serviço) */
+.fp-ini-panel {
+    position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; padding: 16px; overflow: hidden; isolation: isolate;
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); animation: ini-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fp-ini-panel::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(20, 12, 16, var(--ini-tint)); }
+.fp-ini-panel > :not(.fp-ini-pblur) { position: relative; z-index: 2; }
+/* a mesma imagem do destaque, alinhada com ele (mesma caixa, mesmo recorte) e desfocada uma vez; sobe com a rolagem sem nenhum cálculo por quadro */
+.fp-ini-pblur { position: absolute; z-index: 0; right: -12px; bottom: -12px; width: calc(100% + 24px); height: var(--ini-hero-h-now, 480px); filter: blur(20px) saturate(1.25); transform: translateZ(0); }
+@keyframes ini-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (min-width: 701px) {
+    .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: 36px; width: min(560px, calc(100% - 2 * var(--ini-gut))); padding: 30px; border-radius: 24px; }
+    /* Mac: o mesmo vidro, também sem backdrop-filter (a rolagem do Mac ficava pesada); a cópia cobre a largura do destaque */
+    .fp-ini-pblur { left: calc(-1px - var(--ini-gut) - 21.25vw); right: auto; bottom: -37px; width: 125vw; filter: blur(22px) saturate(1.25) brightness(0.86); }
+}
+.fp-ini-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.fp-ini-tag, .fp-ini-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.18); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
+.fp-ini-tag { background: var(--ini-svc, #F2434D); color: var(--ini-on, #fff); text-shadow: none; }
+.fp-ini-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 10px 0 0; padding-bottom: 0.06em;
+    font-family: Inter, PlusJakartaSans, system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: #fff; overflow-wrap: break-word; text-wrap: balance;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35);
+}
+.fp-ini-title.is-long { font-size: 26px; }
+.fp-ini-title.is-xl { font-size: 22px; }
+.fp-ini-meta { margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, 0.78); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
+.fp-ini-actions { display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 14px; }
+.fp-ini-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.18); color: #fff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); transition: transform 0.15s ease;
+}
+.fp-ini-btn svg { flex: none; }
+.fp-ini-btn .fp-ini-btn-t { display: none; }
+.fp-ini-btn.is-primary { flex: 1 1 auto; width: auto; background: #fff; color: #0B0B12; font-weight: 700; text-shadow: none; }
+.fp-ini-btn.is-later.is-on { background: color-mix(in srgb, var(--ini-svc, #F2434D) 55%, rgba(255, 255, 255, 0.18)); }
+.fp-ini-btn:active { transform: scale(0.96); }
+@media (hover: hover) { .fp-ini-btn:hover { background: rgba(255, 255, 255, 0.3); } .fp-ini-btn.is-primary:hover { background: #f1eef5; } }
+@media (min-width: 701px) {
+    .fp-ini-badges { gap: 8px; }
+    .fp-ini-tag, .fp-ini-badge { padding: 4px 9px; border-radius: 7px; font-size: 11px; }
+    .fp-ini-title { margin-top: 16px; font-size: 56px; letter-spacing: -0.025em; line-height: 1; }
+    .fp-ini-title.is-long { font-size: 44px; }
+    .fp-ini-title.is-xl { font-size: 34px; }
+    .fp-ini-meta { margin-top: 10px; font-size: 15px; }
+    .fp-ini-actions { gap: 10px; margin-top: auto; padding-top: 18px; }
+    .fp-ini-btn.is-primary { flex: none; padding: 0 26px; }
+    .fp-ini-btn.is-later { width: auto; padding: 0 20px; }
+    .fp-ini-btn.is-later .fp-ini-btn-t { display: inline; }
+}
+/* pontos do destaque (um por serviço): só opacidade e cor, sem animar a largura */
+.fp-ini-pager { position: absolute; z-index: 3; top: calc(var(--safe-area-inset-top, 0px) + var(--ini-top-h) + 4px); right: var(--ini-gut); display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 999px; background: rgba(12, 8, 10, 0.42); }
+.fp-ini-pg { position: relative; flex: none; width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); }
+.fp-ini-pg::after { content: ""; position: absolute; inset: -9px -3px; }
+.fp-ini-pg.is-on { width: 16px; background: #fff; }
+
+/* ---------- secções ---------- */
+.fp-ini-sec { margin-top: 26px; contain: layout paint; content-visibility: auto; contain-intrinsic-size: auto 230px; }
+.fp-ini-h { margin: 0; padding: 0 var(--ini-gut); font-size: 17px; font-weight: 700; letter-spacing: -0.005em; color: #fff; }
+@media (min-width: 701px) { .fp-ini-h { font-size: 19px; } }
+.fp-ini-track {
+    display: flex; gap: 0.8rem; overflow-x: auto; overflow-y: hidden; padding: 14px var(--ini-gut) 18px; scroll-padding-inline: var(--ini-gut); scrollbar-width: none;
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+}
+.fp-ini-track::-webkit-scrollbar { display: none; }
+.fp-ini-track > * { flex: none; scroll-snap-align: start; }
+
+/* ---------- serviços: um cartão de vidro tingido com a cor de cada serviço ---------- */
+.fp-ini-svcs { --w: 132px; --h: 80px; padding-top: 14px; }
+@media (min-width: 701px) { .fp-ini-svcs { --w: 184px; --h: 104px; } }
+.fp-ini-svc {
+    position: relative; display: flex; align-items: center; justify-content: center; width: var(--w); height: var(--h); padding: 0 8px; border-radius: 20px; overflow: hidden;
+    color: var(--nv-fg); font-weight: 700; font-size: 15px; text-align: center; line-height: 1.1; transition: transform 0.18s ease-out;
+    background:
+        radial-gradient(120% 85% at 50% 118%, color-mix(in srgb, var(--nv-b) 78%, transparent), transparent 74%),
+        linear-gradient(158deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, transparent 70%),
+        linear-gradient(180deg, color-mix(in srgb, var(--nv-b) 26%, #0d0e14), color-mix(in srgb, var(--nv-b) 12%, #0d0e14));
+    border: 1px solid color-mix(in srgb, var(--nv-b) 52%, rgba(255, 255, 255, 0.22));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -16px 26px -10px color-mix(in srgb, var(--nv-b) 62%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--nv-b) 14%, transparent);
+}
+.fp-ini-svc .fp-lg {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(calc(var(--w) * var(--lw, 0.62)), calc(var(--h) * var(--lh, 0.44) * var(--a, 1))); height: auto; max-width: none;
+    object-fit: contain; opacity: 1; transition: none; pointer-events: none;
+}
+.fp-ini-svc:active { transform: scale(0.96); }
+@media (hover: hover) { .fp-ini-svc:hover { transform: translateY(-3px) scale(1.03); border-color: color-mix(in srgb, var(--nv-b) 72%, rgba(255, 255, 255, 0.3)); } }
+.fp-ini-svc-name[hidden] { display: none; }
+.fp-ini-svc.has-logo .fp-ini-svc-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Continuar a ver (cartões largos com a barra de progresso) ---------- */
+.fp-ini { --ini-cw: 220px; }
+@media (min-width: 701px) { .fp-ini { --ini-cw: 280px; } }
+.fp-ini .fp-nv-wide {
+    position: relative; flex: none; width: var(--ini-cw); aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border-radius: 14px; text-align: left; color: #fff; cursor: pointer;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); transition: transform 0.15s ease;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.fp-ini .fp-nv-wide img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; }
+.fp-ini .fp-nv-wide img.is-ready { opacity: 1; }
+.fp-ini .fp-nv-wide::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: linear-gradient(to top, rgba(10, 6, 8, 0.92), transparent); pointer-events: none; }
+.fp-ini .fp-nv-wide-txt { position: absolute; left: 12px; right: 12px; bottom: 17px; z-index: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fp-ini .fp-nv-wide-txt > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-ini .fp-nv-wide-txt > span[hidden] { display: none; }
+.fp-ini .fp-nv-wide-name { font-size: 13px; font-weight: 700; }
+.fp-ini .fp-nv-wide-sub { font-size: 11px; font-weight: 500; opacity: 0.82; }
+.fp-ini .fp-nv-wide-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; color: #FF8A91; }
+.fp-ini .fp-nv-wide .fp-nv-bar { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 9px; height: 3px; width: auto; border-radius: 2px; background: rgba(255, 255, 255, 0.25); }
+.fp-ini .fp-nv-wide .fp-nv-bar > i { display: block; height: 100%; border-radius: 2px; background: var(--ini-brand); }
+.fp-ini .fp-nv-wide .fp-nv-bar[hidden] { display: none; }
+.fp-ini .fp-nv-wide:active { transform: scale(0.97); }
+@media (hover: hover) { .fp-ini .fp-nv-wide:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.6); } }
+
+/* ---------- barra de baixo do telemóvel: opaca (sem desfoque por baixo da rolagem), três colunas ---------- */
+@media (max-width: 700px) {
+    html[data-fp-ini] .fp-bnav {
+        left: 20px; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 6px; border-radius: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: normal; align-items: stretch;
+        border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(18, 10, 13, 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    html[data-fp-ini] .fp-tab { height: 52px; gap: 3px; border-radius: 20px; color: #fff; }
+    html[data-fp-ini] .fp-tab svg { width: 20px; height: 20px; margin-bottom: 0; }
+    html[data-fp-ini] .fp-tab:not(.selected) svg, html[data-fp-ini] .fp-tab:not(.selected) .fp-tab-label { opacity: 0.88; }
+    html[data-fp-ini] .fp-tab-label { font-size: 11px; font-weight: 600; }
+    html[data-fp-ini] .fp-tab.selected { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+    html[data-fp-ini] .fp-tab.selected .fp-tab-label { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fp-ini-slide.is-in, .fp-ini-panel { animation: none; }
+    .fp-ini-svc, .fp-ini-btn, .fp-ini-round, .fp-ini .fp-nv-wide, .fp-ini .fp-nv-wide img { transition: none; }
+    .fp-ini-svc:hover, .fp-ini .fp-nv-wide:hover { transform: none; }
+}
+
+
+/* ---------- ordem: destaque, serviços, Continuar a ver ---------- */
+/* telemóvel: o destaque deixa «Os teus serviços» inteira acima da barra de baixo (sem rolar) */
+@media (max-width: 700px) {
+    .fp-ini-phone .fp-ini-hero { --ini-hero-h-now: clamp(380px, min(calc(100 * var(--vh) - 300px), 58 * var(--vh)), 560px); height: var(--ini-hero-h-now); }
+}
+@media (min-width: 701px) { .fp-ini-hero { --ini-hero-h-now: clamp(520px, calc(66 * var(--vh)), 700px); } }
+/* serviços: cartões com o logótipo grande */
+.fp-ini-svcs { --w: 156px; --h: 98px; --lw: 0.74; --lh: 0.54; }
+@media (min-width: 701px) { .fp-ini-svcs { --w: 216px; --h: 126px; } }

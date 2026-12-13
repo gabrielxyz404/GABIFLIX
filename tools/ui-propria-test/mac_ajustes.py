@@ -69,13 +69,14 @@ with sync_playwright() as p:
               back:!!document.querySelector('.fp-svc-head')&&getComputedStyle(document.querySelector('.fp-svc-head')).display,svcTop:!!document.querySelector('.fp-top-svc:not([hidden]) .fp-svc-top-name')}}""")
             check(f"{w}x{h} {name}: sem barra lateral", m["side"] == "none", m["side"])
             # página de serviço (desenho «Vidro»): tem o cabeçalho próprio (controlo de vidro com o nome do serviço) e não a cápsula da app; o cubo continua nas outras páginas
-            if name != "servico": check(f"{w}x{h} {name}: cubo no topo com cursor de mão", m["home"] and m["cursor"] == "pointer", m)
+            if name == "inicio": check(f"{w}x{h} inicio: topo próprio da Início (logótipo FramePlay ao centro) em vez da cápsula da app", pg.evaluate("(function(){var l=document.querySelector('.fp-ini-logo'),t=document.querySelector('.fp-top');return !!l&&l.getBoundingClientRect().width>0&&getComputedStyle(t).display==='none'})()"), m)
+            elif name != "servico": check(f"{w}x{h} {name}: cubo no topo com cursor de mão", m["home"] and m["cursor"] == "pointer", m)
             check(f"{w}x{h} {name}: conteúdo ocupa o espaço da lateral", m["viewLeft"] <= 14 and m["sx"] <= 0, m)
             if name == "servico":
                 check(f"{w}x{h} servico: cabeçalho próprio (nome do serviço no controlo de vidro), sem a cápsula da app e sem seta de voltar", pg.evaluate("(function(){var b=document.querySelector('.fp-vd-bar-name'),t=document.querySelector('.fp-top');return !!b&&b.getBoundingClientRect().width>0&&getComputedStyle(t).display==='none'})()") and m["back"] == "none", m)
             if (w, h) in [(1280, 800), (1440, 900)]: shot(pg, f"{name}-{w}x{h}-depois")
         go(pg, BASE, "#/search?search=inter", 1500); pg.click(".fp-top-home"); pg.wait_for_timeout(800)
-        check(f"{w}x{h}: cubo leva ao Início", pg.evaluate("location.hash") in ("#/", "") and pg.locator(".fp-top-home").is_visible(), pg.evaluate("location.hash"))
+        check(f"{w}x{h}: cubo leva ao Início", pg.evaluate("location.hash") in ("#/", "") and pg.locator(".fp-ini-logo").is_visible(), pg.evaluate("location.hash"))
         pg.evaluate("location.hash='#/servico/disney'"); pg.wait_for_timeout(1000); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
         r = pg.evaluate("window.gfBack()"); pg.wait_for_timeout(500)
         check(f"{w}x{h}: gfBack volta do serviço", r is True and pg.evaluate("location.hash") in ("#/", ""), [r, pg.evaluate("location.hash")])

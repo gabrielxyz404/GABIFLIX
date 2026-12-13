@@ -109,7 +109,7 @@ def run_profile(b, prof):
     pg.wait_for_selector(sel_first, timeout=20000, state="attached")
     r = {"servicos_visiveis_ms": round(pg.evaluate("performance.now()"))}
     if app:
-        pg.wait_for_function("(function(){var i=document.querySelector('.fp-nv-img img');return i&&i.complete&&i.naturalWidth>0})()", timeout=20000)
+        pg.wait_for_function("(function(){var i=document.querySelector('.fp-nv-img img, .fp-ini-bg');return i&&i.complete&&i.naturalWidth>0})()", timeout=20000)
         r["destaque_com_imagem_ms"] = round(pg.evaluate("performance.now()"))
         pg.wait_for_function("document.querySelector('.fp-nv-wide img')==null||[].every.call(document.querySelectorAll('.fp-nv-wide img'),function(i){return i.complete})", timeout=20000)
     pg.wait_for_timeout(1500)

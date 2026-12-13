@@ -34,7 +34,7 @@ def run():
             check(f"{tag}: o endereço do site abre a UI (/ui/), com a app reconhecida ({app}) e a ponte nativa", info[0].startswith("/ui/") and info[3] == app and (info[4] == "object" or prof.startswith("mac")), info)
             check(f"{tag}: sem erros na consola, sem pedidos falhados e nada pedido à app antiga", not errs and not falhas and not antigos, (errs[:2], falhas[:3], antigos[:2]))
             fontes = pg.evaluate("[document.fonts.check('14px PlusJakartaSans'), document.fonts.check('700 14px Outfit'), performance.getEntriesByType('resource').map(function(r){return r.name.split('/').pop().split('?')[0]}).filter(function(n){return /\\.(woff2|ttf)$/.test(n)})]")
-            check(f"{tag}: as letras vêm em WOFF2 (Outfit e PlusJakartaSans) e o TTF nem é pedido", fontes[0] and fontes[1] and "Outfit.woff2" in fontes[2] and "PlusJakartaSans.woff2" in fontes[2] and not any(n.endswith(".ttf") for n in fontes[2]), fontes)
+            check(f"{tag}: as letras vêm em WOFF2 (Outfit e, fora da Início das apps, PlusJakartaSans) e o TTF nem é pedido", "Outfit.woff2" in fontes[2] and (pg.evaluate("!!document.querySelector('.fp-ini')") or (fontes[0] and fontes[1] and "PlusJakartaSans.woff2" in fontes[2])) and not any(n.endswith(".ttf") for n in fontes[2]), fontes)
             if prof != "phone":
                 pronto = pg.evaluate("typeof window.gfMacReady === 'function' ? window.gfMacReady() : 'sem gfMacReady'")
                 check(f"{tag}: o gancho da tela de abertura do Mac (gfMacReady) responde true quando a Início está desenhada", pronto is True, pronto)
