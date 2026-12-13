@@ -47,7 +47,7 @@ public class TvCatalogActivity extends TvBase {
     private final Map<String, Integer> genreSel = new HashMap<>();       // género escolhido por ficheiro; só enquanto esta página está aberta (ao entrar de novo, "Todos")
     private int pending;         // seções que ainda não responderam
     // página do serviço: a área de cima (fundo à direita, logo/título, informação e botões) fica fixa; só as fileiras rolam por baixo
-    private int accent, accent2;
+    private int accent, accent2, ambientRgb = 0x07070A;
     private ImageView spotBg, spotBg2, spotCur;   // dois fundos que se alternam: o novo aparece por cima do antigo (sem corte, mesmo vindo da memória)
     private FrameLayout spotCard;               // o cartão grande do destaque (cantos arredondados, imagem real e o painel de vidro por cima)
     private LinearLayout spotBox, spotBtns;      // spotBox: o painel de vidro (selos, título, informação e botões)
@@ -81,6 +81,7 @@ public class TvCatalogActivity extends TvBase {
         accent = color;
         accent2 = Ui.accent2(service.id, color);
         final int ambient = Ui.ambient(service.id, color);   // o tom do serviço, muito escuro, o mesmo em toda a página (nunca preto)
+        ambientRgb = ambient & 0xFFFFFF;
         getWindow().getDecorView().setBackgroundColor(ambient);
 
         LinearLayout root = new LinearLayout(this);
@@ -119,7 +120,7 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(Ui.dp(this, CARD_MARGIN_DP), Ui.dp(this, 14), Ui.dp(this, CARD_MARGIN_DP), Ui.dp(this, 10));
+        header.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.dp(this, 10));   // zona segura (5 %)
         header.addView(capsule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(header);
 
@@ -362,23 +363,21 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout badges = new LinearLayout(this);
         badges.setOrientation(LinearLayout.HORIZONTAL);
         badges.setGravity(Gravity.CENTER_VERTICAL);
-        spotBadge = Ui.text(this, "EM DESTAQUE", 10, true, 0xFFFFFFFF);
+        spotBadge = Ui.text(this, "EM DESTAQUE", 12, true, 0xFFFFFFFF);
         spotBadge.setTypeface(Ui.inter(this, true));
-        spotBadge.setLetterSpacing(0.06f);
-        spotBadge.setSingleLine(true);
+                spotBadge.setSingleLine(true);
         spotBadge.setBackground(Ui.round(color, Ui.dp(this, 6)));
         spotBadge.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), Ui.dp(this, 8), Ui.dp(this, 3));
         LinearLayout.LayoutParams bgl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bgl.rightMargin = Ui.dp(this, 6);
         badges.addView(spotBadge, bgl);
-        spotKicker = Ui.text(this, "", 10, true, 0xFFFFFFFF);
+        spotKicker = Ui.text(this, "", 12, true, 0xFFFFFFFF);
         spotKicker.setTypeface(Ui.inter(this, true));
-        spotKicker.setLetterSpacing(0.06f);
         spotKicker.setSingleLine(true);
-        spotKicker.setBackground(Ui.round(0x4D000000 | 0x00808080, Ui.dp(this, 6)));
+        spotKicker.setBackground(Ui.round(0xCC000000, Ui.dp(this, 6)));   // quase opaca: o «Filme» lia-se mal sobre imagens claras
         spotKicker.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), Ui.dp(this, 8), Ui.dp(this, 3));
         badges.addView(spotKicker, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        spotBox.addView(badges, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 22)));
+        spotBox.addView(badges, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 26)));
 
         // título em Inter ExtraBold (uma ou duas linhas)
         spotTitle = Ui.text(this, "", TITLE_SP, true, 0xFFFFFFFF);
@@ -386,15 +385,13 @@ public class TvCatalogActivity extends TvBase {
         spotTitle.setMaxLines(2);
         spotTitle.setLineSpacing(0, 0.98f);
         spotTitle.setEllipsize(TextUtils.TruncateAt.END);
-        spotTitle.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 2), 0x80000000);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.topMargin = Ui.dp(this, 8);
         spotBox.addView(spotTitle, tl);
 
-        spotMeta = Ui.text(this, "", 13, false, 0xE6FFFFFF);
+        spotMeta = Ui.text(this, "", 15, false, 0xFFFFFFFF);   // 30 px, branco puro: lê-se sobre o véu desenhado na imagem
         spotMeta.setTypeface(Ui.inter(this, false));
         spotMeta.setMinLines(1); spotMeta.setSingleLine(true);
-        spotMeta.setShadowLayer(Ui.dp(this, 4), 0, Ui.dp(this, 1), 0x80000000);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ml.topMargin = Ui.dp(this, 4);
         spotBox.addView(spotMeta, ml);
@@ -424,7 +421,7 @@ public class TvCatalogActivity extends TvBase {
         pl.leftMargin = Ui.dp(this, 16); pl.topMargin = Ui.dp(this, 16);
         spotCard.addView(spotBox, pl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP));
-        cl.leftMargin = Ui.dp(this, CARD_MARGIN_DP); cl.rightMargin = Ui.dp(this, CARD_MARGIN_DP);
+        cl.leftMargin = Ui.safeX(this); cl.rightMargin = Ui.safeX(this);
         root.addView(spotCard, cl);
     }
 
@@ -484,7 +481,7 @@ public class TvCatalogActivity extends TvBase {
 
     /** os selos (tipo; «Em destaque» só no título recomendado) e, por baixo do título, o ano e o género */
     private void setSpotMeta(JSONObject m, String id) {
-        spotKicker.setText(("series".equals(m.optString("type")) ? "SÉRIE" : "FILME"));
+        spotKicker.setText("series".equals(m.optString("type")) ? "Série" : "Filme");
         spotBadge.setVisibility(m == featured ? View.VISIBLE : View.GONE);
         List<String> parts = new ArrayList<>();
         if (!m.optString("releaseInfo").isEmpty()) parts.add(m.optString("releaseInfo"));
@@ -546,7 +543,7 @@ public class TvCatalogActivity extends TvBase {
     /** tamanho (px) em que a imagem do cartão é decodificada: o do cartão (no máximo 1600 de largura) */
     private int[] spotSize() {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        int cw = dm.widthPixels - 2 * Ui.dp(this, CARD_MARGIN_DP), ch = Ui.dp(this, SPOT_FULL_DP);
+        int cw = dm.widthPixels - 2 * Ui.safeX(this), ch = Ui.dp(this, SPOT_FULL_DP);
         int w = Math.min(cw, 1600);
         return new int[]{w, Math.round(w * (float) ch / cw)};
     }
@@ -563,7 +560,7 @@ public class TvCatalogActivity extends TvBase {
         spotUrl = url;
         final ImageView front = spotCur, back = front == spotBg ? spotBg2 : spotBg;
         int[] sz = spotSize();
-        TvImages.banner(this, url, sz[0], sz[1]).dontAnimate()
+        TvImages.banner(this, url, sz[0], sz[1], ambientRgb).dontAnimate()
                 .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                     @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) { return true; }
                     @Override public boolean onResourceReady(android.graphics.drawable.Drawable r, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
@@ -604,7 +601,7 @@ public class TvCatalogActivity extends TvBase {
             if (q < 0 || q >= metas.size()) continue;
             JSONObject mm = metas.get(q);
             String u = TvImages.backdropUrl(mm);
-            if (!u.isEmpty()) TvImages.banner(app, u, sz[0], sz[1]).priority(com.bumptech.glide.Priority.LOW).preload(sz[0], sz[1]);
+            if (!u.isEmpty()) TvImages.banner(app, u, sz[0], sz[1], ambientRgb).priority(com.bumptech.glide.Priority.LOW).preload(sz[0], sz[1]);
         }
     }
 
@@ -616,7 +613,7 @@ public class TvCatalogActivity extends TvBase {
         gridView = grid;
         outer = null;
         spotMode(true); // na grade não há botões: a área de cima só acompanha o título selecionado
-        int pad = 22;
+        int pad = Math.round(Ui.safeX(this) / getResources().getDisplayMetrics().density) - 7;   // alinhada com o cartão (zona segura)
         grid.setPadding(Ui.dp(this, pad), Ui.dp(this, 6), Ui.dp(this, pad), Ui.dp(this, 30));
         PosterAdapter.Grid gm = new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, pad));
         grid.setLayoutManager(gm);
@@ -824,7 +821,7 @@ public class TvCatalogActivity extends TvBase {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        TextView t = Ui.text(this, retryable ? "Não foi possível carregar. Verifique a internet." : "Nada por aqui.", 18, false, Ui.MUTED);
+        TextView t = Ui.text(this, retryable ? "Não foi possível carregar. Verifica a ligação à internet." : "Nada por aqui.", 18, false, Ui.MUTED);
         t.setGravity(Gravity.CENTER);
         box.addView(t);
         if (retryable) {
@@ -1041,10 +1038,10 @@ public class TvCatalogActivity extends TvBase {
             v.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView t = Ui.text(c, "", 20, true, 0xFFFFFFFF);
             t.setTypeface(Ui.inter(c, true));   // títulos das fileiras em Inter
-            t.setPadding(Ui.dp(c, 30), Ui.dp(c, 12), Ui.dp(c, 30), Ui.dp(c, 2));
+            t.setPadding(Ui.safeX(c), Ui.dp(c, 12), Ui.safeX(c), Ui.dp(c, 2));
             v.addView(t);
             RecyclerView l = PosterAdapter.list(c);
-            l.setPadding(Ui.dp(c, 21), 0, Ui.dp(c, 21 + 16), 0);
+            l.setPadding(Ui.safeX(c) - Ui.dp(c, 7), 0, Ui.safeX(c), 0);
             PosterAdapter.Linear llm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
             llm.smooth = true; // o pôster selecionado desliza em vez de saltar
             PosterAdapter.armExtra(l, llm, Ui.dp(c, 220)); // dois cartões a mais já montados para lá das pontas (só depois da primeira imagem, para não atrasar a abertura)
@@ -1053,7 +1050,7 @@ public class TvCatalogActivity extends TvBase {
             l.setRecycledViewPool(pool);
             PosterAdapter a = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
             a.accent = accent;
-            a.cinema = true; a.glow = 0xFF000000; a.numGradient = true;   // o selecionado ganha sombra do sistema; o Top 10 usa números grandes e sólidos, em degradê
+            a.cinema = true; a.numGradient = true;   // o Top 10 usa números grandes e sólidos, em degradê (sem sombra ao vivo: só o aro e a subida)
             a.numColor1 = 0xFFFFF4E2; a.numColor2 = 0xFF77726D;
             l.setClipChildren(false); v.setClipChildren(false);
             l.setAdapter(a);

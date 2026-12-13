@@ -55,7 +55,7 @@ public class TvLibraryActivity extends TvBase {
     private String lastFocusId;
 
     // vistas
-    private TextView countView, statusView, hintText, focusInfo;
+    private TextView countView, statusView, hintText, focusInfo, loginBtn, exploreBtn;
     private final TextView[] chip = new TextView[4];
     private LinearLayout chipsRow, hintBar;
     private RecyclerView list;
@@ -73,7 +73,7 @@ public class TvLibraryActivity extends TvBase {
         ne = readNe();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.dp(this, 32), Ui.dp(this, 16), Ui.dp(this, 32), 0);
+        root.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.safeY(this));   // zona segura (5 %): nada de texto ou botões na borda do televisor
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -121,10 +121,10 @@ public class TvLibraryActivity extends TvBase {
         body = new FrameLayout(this);
         body.setClipChildren(false);
         list = PosterAdapter.list(this);
-        int span = PosterAdapter.span(this, Ui.POSTER_W, 36);   // as mesmas colunas das grades dos serviços
+        int span = PosterAdapter.span(this, Ui.POSTER_W, Math.round(Ui.safeX(this) / getResources().getDisplayMetrics().density) + 4);   // as mesmas colunas das grades dos serviços
         PosterAdapter.Grid gm = new PosterAdapter.Grid(this, span);
         list.setLayoutManager(gm);
-        list.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 30));
+        list.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 12));
         list.setItemViewCacheSize(span * 2);
         list.getRecycledViewPool().setMaxRecycledViews(0, 40);
         adapter = new Cells();
@@ -136,6 +136,13 @@ public class TvLibraryActivity extends TvBase {
         TvHomeActivity.outfit(statusView, 500);
         statusView.setGravity(Gravity.CENTER);
         body.addView(statusView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // sem conta: um botão «Entrar» em vez de uma frase cinzenta sem saída
+        loginBtn = Ui.button(this, "Entrar", 0xFFFFFFFF, 0xFF000000);
+        loginBtn.setOnClickListener(v -> startActivity(new android.content.Intent(this, TvLoginActivity.class)));
+        loginBtn.setVisibility(View.GONE);
+        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        ll.topMargin = Ui.dp(this, 70);
+        body.addView(loginBtn, ll);
 
         filterEmpty = new LinearLayout(this);
         filterEmpty.setOrientation(LinearLayout.VERTICAL);
@@ -159,7 +166,7 @@ public class TvLibraryActivity extends TvBase {
         hintBar = new LinearLayout(this);
         hintBar.setOrientation(LinearLayout.HORIZONTAL);
         hintBar.setGravity(Gravity.CENTER_VERTICAL);
-        root.addView(hintBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 36)));
+        root.addView(hintBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 40)));
         setContentView(root);
         paintHint();
         paintChips();
@@ -170,7 +177,14 @@ public class TvLibraryActivity extends TvBase {
     // ---------- dados ----------
 
     private void load() {
-        if (!Conta.loggedIn(this)) { chipsRow.setVisibility(View.INVISIBLE); showStatus("Entra na tua conta para ver o Mais Tarde."); return; }
+        if (!Conta.loggedIn(this)) {
+            chipsRow.setVisibility(View.INVISIBLE);
+            showStatus("Entra na tua conta para ver o Mais Tarde.");
+            loginBtn.setVisibility(View.VISIBLE);
+            focusLater(loginBtn);
+            return;
+        }
+        loginBtn.setVisibility(View.GONE);
         final Context c = getApplicationContext();
         Net.async(() -> new ArrayList<>(Conta.library(c, Conta.LIBRARY_TTL_MS).values()), (l, err) -> {
             if (!alive()) return;
@@ -211,6 +225,7 @@ public class TvLibraryActivity extends TvBase {
     protected void onResume() {
         super.onResume();
         if (resumedOnce && loaded) load();   // tirou ou pôs algo na lista (na ficha) ou acabou de ver algo
+        else if (resumedOnce && !loaded && Conta.loggedIn(this)) { loginBtn.setVisibility(View.GONE); showStatus("A carregar…"); load(); }   // acabou de entrar na conta
         resumedOnce = true;
     }
 
@@ -272,6 +287,7 @@ public class TvLibraryActivity extends TvBase {
             selecting = false; picked.clear();
             chipsRow.setVisibility(View.GONE); countView.setText(""); list.setVisibility(View.GONE); statusView.setVisibility(View.GONE); filterEmpty.setVisibility(View.GONE);
             emptyBox.setVisibility(View.VISIBLE); rows = new ArrayList<>(); adapter.setRows(rows); paintHint();
+            focusLater(exploreBtn);
             return;
         }
         chipsRow.setVisibility(View.VISIBLE); emptyBox.setVisibility(View.GONE); statusView.setVisibility(View.GONE);
@@ -375,18 +391,18 @@ public class TvLibraryActivity extends TvBase {
             n.setPadding(0, 0, Ui.dp(this, 22), 0);
             hintBar.addView(n);
             hint("OK", "Escolher");
-            hint("OK longo", "Ações dos escolhidos");
+            hint("Manter OK", "Ações dos escolhidos");
             hint("Voltar", "Sair da seleção");
         } else {
             if (undoJson != null) hint("Menu", "Anular: " + (undoCount == 1 ? "título visto" : undoCount + " títulos vistos"));
             hint("OK", "Abrir a ficha");
-            hint("OK longo", "Remover ou marcar como visto");
+            hint("Manter OK", "Remover ou marcar como visto");
             hint("Cima", "Filtros e ordem");
         }
     }
 
     private void hint(String key, String label) {
-        TextView k = Ui.text(this, key, 12, true, Ui.TEXT);
+        TextView k = Ui.text(this, key, 12, true, Ui.TEXT);   // (o piso de 24 px entra em Ui.text)
         TvHomeActivity.outfit(k, 700);
         k.setPadding(Ui.dp(this, 8), Ui.dp(this, 2), Ui.dp(this, 8), Ui.dp(this, 2));
         k.setBackground(Ui.round(0x33FFFFFF, Ui.dp(this, 6)));
@@ -407,9 +423,10 @@ public class TvLibraryActivity extends TvBase {
         art.addView(card(0xFF3B3F6B, 0xFF15162B, -9f, -34, 10), cardLp(-34, 10));
         art.addView(card(0xFF6B3B4D, 0xFF2B1520, 9f, 34, 10), cardLp(34, 10));
         FrameLayout mid = card(0xFFEF4444, 0xFF7F1D1D, 0f, 0, 0);
-        TextView clock = Ui.text(this, "◷", 34, true, Ui.TEXT);   // relógio
-        clock.setGravity(Gravity.CENTER);
-        mid.addView(clock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ServiceIcon clock = new ServiceIcon(this);   // o relógio é desenhado (o caractere ◷ não existe em todas as letras)
+        clock.set("later", Ui.TEXT);
+        FrameLayout.LayoutParams ck = new FrameLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40), Gravity.CENTER);
+        mid.addView(clock, ck);
         art.addView(mid, cardLp(0, 0));
         box.addView(art, new LinearLayout.LayoutParams(Ui.dp(this, 190), Ui.dp(this, 118)));
         TextView t = Ui.text(this, "O teu Mais Tarde está vazio", 26, true, Ui.TEXT);
@@ -420,9 +437,15 @@ public class TvLibraryActivity extends TvBase {
         TextView d = Ui.text(this, "Guarda aqui os filmes e as séries que queres ver depois. Na página de um título, escolhe «Mais Tarde»: fica nesta lista, à espera de ti.", 16, false, Ui.MUTED);
         TvHomeActivity.outfit(d, 400);
         d.setGravity(Gravity.CENTER);
-        d.setPadding(Ui.dp(this, 120), Ui.dp(this, 10), Ui.dp(this, 120), 0);
+        d.setPadding(Ui.dp(this, 100), Ui.dp(this, 10), Ui.dp(this, 100), 0);
         d.setLineSpacing(0, 1.15f);
         box.addView(d);
+        // lista vazia: «Explorar» leva de volta ao Início (os serviços e as recomendações)
+        exploreBtn = Ui.button(this, "Explorar", 0xFFFFFFFF, 0xFF000000);
+        exploreBtn.setOnClickListener(v -> finish());
+        LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        el.topMargin = Ui.dp(this, 22);
+        box.addView(exploreBtn, el);
         return box;
     }
 

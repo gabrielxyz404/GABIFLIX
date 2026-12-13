@@ -904,7 +904,7 @@ public class PlayerActivity extends Activity {
         ab.setCornerRadius(dp(12));
         acertarLabel.setBackground(ab);
         FrameLayout.LayoutParams alp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        alp.topMargin = dp(tv ? 24 : 14); alp.rightMargin = dp(tv ? 32 : 14);
+        alp.topMargin = tv ? tvSafeY() : dp(14); alp.rightMargin = tv ? tvSafeX() : dp(14);
         root.addView(acertarLabel, alp);
         setContentView(root);
         flow = new PlayerFlow(this, root, tv, metaType, metaId);   // cartão do próximo episódio + fonte de reserva
@@ -2026,7 +2026,7 @@ public class PlayerActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(dp(20), dp(14), dp(24), dp(44));
+        top.setPadding(tv ? tvSafeX() : dp(20), tv ? tvSafeY() : dp(14), tv ? tvSafeX() : dp(24), dp(44));   // TV: zona segura de overscan (5 %): o Voltar já não fica cortado
         top.setBackground(gradient(new int[]{0xD9000000, 0x80000000, 0x00000000}, GradientDrawable.Orientation.TOP_BOTTOM));
         PlayerUi.Btn back = new PlayerUi.Btn(this, PlayerUi.Icon.BACK, null, 46, tv);
         back.setId(idBack);
@@ -2077,7 +2077,7 @@ public class PlayerActivity extends Activity {
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.VERTICAL);
         bottom.setClipChildren(false);
-        bottom.setPadding(dp(24), dp(36), dp(24), dp(14));
+        bottom.setPadding(tv ? tvSafeX() : dp(24), dp(36), tv ? tvSafeX() : dp(24), tv ? tvSafeY() : dp(14));   // TV: zona segura (5 %): Legendas/Áudio/Ecrã dentro do ecrã visível
         bottom.setBackground(gradient(new int[]{0x00000000, 0x8C000000, 0xE6000000}, GradientDrawable.Orientation.TOP_BOTTOM));
 
         LinearLayout bar = new LinearLayout(this);
@@ -2088,6 +2088,7 @@ public class PlayerActivity extends Activity {
         for (TextView t : new TextView[]{timeLabel, lengthLabel}) {
             t.setTypeface(PlayerUi.font(this, 500));
             t.setMinWidth(dp(44));
+            if (tv) tvTimeStyle(t);   // TV: tempos de 32 px a 1080p, Inter 500, algarismos tabulares (não dançam ao contar)
         }
         timeLabel.setGravity(Gravity.START);
         lengthLabel.setGravity(Gravity.END);
@@ -4155,8 +4156,21 @@ public class PlayerActivity extends Activity {
         t.setTextColor(Color.WHITE);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setShadowLayer(6, 0, 1, 0x99000000);
+        if (!tv) t.setShadowLayer(6, 0, 1, 0x99000000);   // TV: sem sombra de texto ao vivo (os véus de cima e de baixo já escurecem o vídeo)
         return t;
+    }
+
+    /** TV: margens da zona segura de overscan (5 % de cada lado) */
+    private int tvSafeX() { return Math.round(getResources().getDisplayMetrics().widthPixels * 0.05f); }
+    private int tvSafeY() { return Math.round(getResources().getDisplayMetrics().heightPixels * 0.05f); }
+
+    /** TV: os tempos do player legíveis a 3 m */
+    private void tvTimeStyle(TextView t) {
+        float h = getResources().getDisplayMetrics().heightPixels / 1080f;
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, 32f * h);
+        try { t.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(this, R.font.inter_medium)); } catch (Exception ignored) {}
+        t.setFontFeatureSettings("tnum");
+        t.setMinWidth(Math.round(150f * h));
     }
 
     /** botão em "vidro" arredondado */

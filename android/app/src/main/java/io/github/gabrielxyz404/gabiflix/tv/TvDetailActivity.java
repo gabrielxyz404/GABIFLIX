@@ -154,7 +154,7 @@ public class TvDetailActivity extends TvBase {
 
     private TextView tx(String s, float designPx, int color, int weight) {
         TextView t = Ui.text(this, s, 12, false, color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, designPx * S);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(designPx, 24f) * S);   // piso de 24 px a 1080p
         TvHomeActivity.outfit(t, weight);
         return t;
     }
@@ -202,7 +202,7 @@ public class TvDetailActivity extends TvBase {
 
     /** sombra de leitura dos textos sobre a imagem */
     private static void shadow(TextView t, float radiusPx, float dyPx, int color) {
-        t.setShadowLayer(radiusPx, 0f, dyPx, color);
+        // sem sombra de texto ao vivo (cada sombra refaz-se a cada quadro): a leitura vem do véu desenhado por baixo (heroScrim, uma só camada)
     }
 
     // ---------- primeira página: imagem inteira escurecida, logótipo do título, informação, sinopse e botões ----------
@@ -249,7 +249,7 @@ public class TvDetailActivity extends TvBase {
         metaRow = new LinearLayout(this);
         metaRow.setOrientation(LinearLayout.HORIZONTAL);
         metaRow.setGravity(Gravity.CENTER_VERTICAL);
-        metaText = tx("", 22, 0xFFD2D2D8, 500);
+        metaText = tx("", 26, 0xFFE2E2E8, 500);
         shadow(metaText, u(8), u(2), 0xCC000000);
         metaRow.addView(metaText);
         imdbBadge = tx("IMDb", 17, 0xFF0B0B0F, 800);
@@ -259,7 +259,7 @@ public class TvDetailActivity extends TvBase {
         LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         il.leftMargin = u(10);
         metaRow.addView(imdbBadge, il);
-        imdbVal = tx("", 22, 0xFFF4F4F6, 600);
+        imdbVal = tx("", 26, 0xFFF4F4F6, 600);
         imdbVal.setVisibility(View.GONE);
         shadow(imdbVal, u(8), u(2), 0xCC000000);
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -272,10 +272,10 @@ public class TvDetailActivity extends TvBase {
         ml.topMargin = u(12);
         section.addView(metaRow, ml);
 
-        desc = tx("", 22, 0xFFDEDEE4, 400);
+        desc = tx("", 28, 0xFFEAEAEE, 500);
         desc.setGravity(Gravity.CENTER);
         desc.setLineSpacing(0, 1.3f);
-        desc.setMaxLines(3);
+        desc.setMaxLines(3);   // 28 px, corpo legível a 3 m
         desc.setEllipsize(TextUtils.TruncateAt.END);
         shadow(desc, u(8), u(2), 0xCC000000);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(u(1000), ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -304,7 +304,7 @@ public class TvDetailActivity extends TvBase {
 
         makeHint();
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        hl.bottomMargin = u(26);
+        hl.bottomMargin = Math.max(u(26), Ui.safeY(this));   // zona segura: o «Episódios ⌄» fica a pelo menos 5 % da borda de baixo
         a.addView(hint, hl);
         return a;
     }
@@ -436,7 +436,7 @@ public class TvDetailActivity extends TvBase {
         episodes.setItemViewCacheSize(4);
         PosterAdapter.armExtra(episodes, elm, u(380));
         episodes.setAdapter(epAdapter);
-        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 160)));
+        epBlock.addView(episodes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(Act.EP_H + 200)));
         col.addView(epBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // B e C: o elenco (saiu da primeira página), por cima de Semelhantes
@@ -472,7 +472,7 @@ public class TvDetailActivity extends TvBase {
         col.addView(simBlock, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        cl.bottomMargin = u(40);
+        cl.bottomMargin = Math.max(u(40), Ui.safeY(this) - 14);
         lower.addView(col, cl);
         return lower;
     }
@@ -1250,7 +1250,7 @@ public class TvDetailActivity extends TvBase {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(u(Act.EP_W), ViewGroup.LayoutParams.WRAP_CONTENT);
             nl.topMargin = u(10);
             card.addView(n, nl);
-            TextView m = tx("Parou aqui", 14, 0xFFE50914, 700);
+            TextView m = tx("Parou aqui", 24, 0xFFFF5A62, 700);   // mais claro: o E50914 sobre o fundo escuro dava 4,1:1 (abaixo de 4,5)
             card.addView(m, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView o = tx("", 16, 0xB3FFFFFF, 400);
             o.setMaxLines(2);
@@ -1345,6 +1345,9 @@ public class TvDetailActivity extends TvBase {
         }
 
         private boolean green, filled;
+        private int iconOff = 0xFFF4F4F6, iconOn = 0xFF0B0B0F;
+        /** as cores do ícone sem foco e com foco (por omissão: claro sobre o fundo transparente, escuro sobre o fundo claro do foco) */
+        void setIconColors(int off, int on) { iconOff = off; iconOn = on; invalidate(); }
         void setIconFilled(boolean f) { if (f != filled) { filled = f; ip.setStyle(f ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE); invalidate(); } }
         void setIconGreen(boolean g) { if (g != green) { green = g; invalidate(); } }
 
@@ -1368,7 +1371,7 @@ public class TvDetailActivity extends TvBase {
         protected void onDraw(Canvas c) {
             super.onDraw(c);
             if (icon != null) {
-                ip.setColor(green ? (isFocused() ? 0xFF15803D : 0xFF4ADE80) : isFocused() ? 0xFF0B0B0F : 0xFFF4F4F6);
+                ip.setColor(green ? (isFocused() ? 0xFF15803D : 0xFF4ADE80) : isFocused() ? iconOn : iconOff);
                 c.save();
                 c.translate(padL, (getHeight() - iconPx) / 2f);
                 c.drawPath(icon, ip);

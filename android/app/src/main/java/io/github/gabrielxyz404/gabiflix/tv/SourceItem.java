@@ -191,6 +191,43 @@ final class SourceItem {
         return join(p);
     }
 
+    // ---------- o cartão da janela de fontes (a informação útil à frente; as três linhas abaixo nunca ficam vazias) ----------
+
+    /** 1.ª linha, a que mais pesa na escolha: «4K · Dolby Vision», «1080p · WEB-DL», «720p». Sem nada reconhecido: «Fonte». */
+    String headline() {
+        List<String> p = new ArrayList<>();
+        if (not4k) p.add("não é 4K");
+        else if (upscaled) p.add("4K ampliado");
+        else if (!quality.isEmpty()) p.add(quality);
+        if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (!type.isEmpty()) p.add(type);
+        return p.isEmpty() ? "Fonte" : join(p);
+    }
+
+    /** 2.ª linha: o tamanho, as bandeiras dos áudios e o som: «14,2 GB · 🇧🇷 🇬🇧 · Atmos 5.1 · legendas PT». Só o que o addon disse. */
+    String detailLine() {
+        List<String> p = new ArrayList<>();
+        String sz = sizeLabel(sizeGb);
+        if (!sz.isEmpty()) p.add(sz);
+        if (!langs.isEmpty()) p.add(langs); else if (pt) p.add("PT");
+        if (!audio.isEmpty()) p.add(audio);
+        if (subsPt) p.add("legendas PT");
+        return join(p);
+    }
+
+    /** 3.ª linha: de onde vem: «WEB-DL · Real-Debrid · Torrentio» (a origem só quando já não está na 1.ª linha) */
+    String originLine() {
+        List<String> p = new ArrayList<>();
+        if (!hdrFmt.isEmpty() && !type.isEmpty()) p.add(type);
+        String svc = serviceName(service);
+        if (!svc.isEmpty()) p.add(svc);
+        String ad = src == null || src.addon == null ? "" : src.addon.trim();
+        if (!ad.isEmpty()) p.add(ad);
+        return join(p);
+    }
+
+    /** a cache: «Pronta» (toca na hora) ou «A preparar» (o serviço ainda a vai buscar) */
+    String cacheLabel() { return cached ? "Pronta" : "A preparar"; }
+
     private static String join(List<String> p) {
         StringBuilder b = new StringBuilder();
         for (String s : p) { if (b.length() > 0) b.append(" · "); b.append(s); }

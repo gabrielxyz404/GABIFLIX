@@ -79,9 +79,13 @@ final class TvImages {
     }
 
     /** a imagem larga (fundo da página do serviço) no tamanho exato em que se vê (sem decodificar a mais), em memória e em disco */
-    static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx) {
+    static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx) { return banner(c, url, wPx, hPx, 0x07070A); }
+
+    /** a mesma, com o véu de leitura (cor do fundo da página) desenhado dentro do bitmap: o texto por cima lê-se sobre qualquer imagem, sem camadas por cima */
+    static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx, int scrimRgb) {
         return Glide.with(safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop();
+                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx)
+                .transform(new com.bumptech.glide.load.resource.bitmap.CenterCrop(), new TvScrims.Spot(scrimRgb));
     }
 
     /** o logo do título no tamanho exato da caixa (mesma chave para mostrar e para pré-carregar) */

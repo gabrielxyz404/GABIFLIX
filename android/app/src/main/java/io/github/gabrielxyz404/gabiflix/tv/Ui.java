@@ -34,12 +34,27 @@ final class Ui {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
     }
 
+    /** zona segura de overscan (5 % de cada lado): margem horizontal em px do ecrã (96 px a 1080p) */
+    static int safeX(Context c) { return Math.round(c.getResources().getDisplayMetrics().widthPixels * 0.05f); }
+    /** zona segura de overscan: margem vertical em px (54 px a 1080p) */
+    static int safeY(Context c) { return Math.round(c.getResources().getDisplayMetrics().heightPixels * 0.05f); }
+
+    /** piso de leitura a 3 m: rótulos de pelo menos 24 px a 1080p (a escala segue a altura do ecrã, por isso vale com qualquer densidade) */
+    static float labelFloorPx(Context c) { return 24f * c.getResources().getDisplayMetrics().heightPixels / 1080f; }
+    /** corpo de texto: pelo menos 28 px a 1080p */
+    static float bodyFloorPx(Context c) { return 28f * c.getResources().getDisplayMetrics().heightPixels / 1080f; }
+
+    /** tamanho em px de um valor em sp, nunca abaixo do piso dos rótulos */
+    static float spFloored(Context c, float sp) {
+        return Math.max(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, c.getResources().getDisplayMetrics()), labelFloorPx(c));
+    }
+
     static TextView text(Context c, String s, float sp, boolean bold, int color) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, spFloored(c, sp));
+        t.setTypeface(inter(c, bold));
         t.setIncludeFontPadding(false);
         return t;
     }
@@ -183,7 +198,7 @@ final class Ui {
     /** lê as fontes da página de serviço numa thread de fundo (antes de a página abrir): abrir a página não gasta tempo a decodificá-las */
     static void warmFonts(final Context c) {
         final Context app = c.getApplicationContext();
-        new Thread(() -> { try { inter(app, false); inter(app, true); interXBold(app); TvHomeActivity.font(app, 800); } catch (Throwable ignored) {} }, "gf-fonts").start();
+        new Thread(() -> { try { inter(app, false); inter(app, true); interXBold(app); } catch (Throwable ignored) {} }, "gf-fonts").start();
     }
 
     /** o tom (muito escuro, com cor) do fundo da página de cada serviço: o mesmo do topo ao fundo, nunca preto */
@@ -215,11 +230,11 @@ final class Ui {
     }
 
     /**
-     * botão do destaque: pílula clara (principal) ou de contorno (secundário); selecionado cresce um pouco (sem desfoque nem animação cara: só escala e uma sombra do sistema).
+     * botão do destaque: pílula clara (principal) ou de contorno (secundário); selecionado cresce um pouco (só escala: sem desfoque, sem sombra).
      * A cor do texto e o fundo vêm dos estados do desenho; o texto é o rótulo que já existia.
      */
     static TextView cinemaButton(Context c, String label, boolean primary) {
-        TextView t = text(c, label, 15, true, primary ? 0xFF0B0B0E : 0xFFFFFFFF);
+        TextView t = text(c, label, 16, true, primary ? 0xFF0B0B0E : 0xFFFFFFFF);
         t.setTypeface(inter(c, true));
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(c, primary ? 24 : 20), dp(c, 10), dp(c, primary ? 24 : 20), dp(c, 10));
@@ -232,11 +247,9 @@ final class Ui {
         t.setBackground(s);
         t.setFocusable(true);
         t.setClickable(true);
-        final float lift = dp(c, 6);
-        t.setOnFocusChangeListener((v, has) -> {
+        t.setOnFocusChangeListener((v, has) -> {   // só a escala: sem elevação (a sombra de uma vista elevada refaz-se a cada quadro)
             float sc = has ? 1.06f : 1f;
             v.animate().scaleX(sc).scaleY(sc).setDuration(110).start();
-            v.setElevation(has ? lift : 0f);
         });
         return t;
     }
@@ -261,7 +274,7 @@ final class Ui {
 
     /** pôster: imagem com cantos arredondados (feita uma vez e guardada) e nome por baixo se não houver imagem */
     static FrameLayout poster(Context c, int wDp, int hDp) {
-        FrameLayout f = new FrameLayout(c);
+        FrameLayout f = new PosterFrame(c);
         f.setLayoutParams(new ViewGroup.MarginLayoutParams(dp(c, wDp), dp(c, hDp)));
         f.setBackground(round(CARD, dp(c, 8)));
         f.setFocusable(true);
@@ -392,5 +405,78 @@ final class Ui {
         View v = new View(c);
         v.setLayoutParams(new ViewGroup.LayoutParams(dp(c, wDp), dp(c, hDp)));
         return v;
+    }
+
+    /**
+     * Cartaz com a ordem de desenho a escolher: o numeral grande do Top 10 (filho 2) desenha-se ANTES do cartaz (filhos 0 e 1), para o cartaz ficar por cima dele.
+     * Antes isto fazia-se com elevação (o que arrasta uma sombra viva refeita a cada quadro); a ordem de desenho não custa nada.
+     */
+    static final class PosterFrame extends FrameLayout {
+        boolean numBehind;
+        PosterFrame(Context c) { super(c); }
+        void numBehind(boolean b) { numBehind = b; setChildrenDrawingOrderEnabled(b); }
+        @Override protected int getChildDrawingOrder(int childCount, int i) {
+            if (!numBehind || childCount < 3) return i;
+            return i == 0 ? 2 : i <= 2 ? i - 1 : i;
+        }
+    }
+
+    /** aro claro para quem usa o estado «ativado» (quando o estado «com foco» não chega à vista: um filho do cartaz que não duplica o estado do pai) */
+    static Drawable focusRingActivated(Context c, float radiusDp, float widthDp, int color) {
+        StateListDrawable s = new StateListDrawable();
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(c, radiusDp)); ring.setStroke(dp(c, widthDp), color);
+        s.addState(new int[]{android.R.attr.state_activated}, ring);
+        s.addState(new int[]{}, new GradientDrawable());
+        return s;
+    }
+
+    /** interruptor desenhado (pista e botão): ligado = verde claro com o botão à direita; desligado = cinzento com o botão à esquerda. Só se desenha ao mudar. */
+    static final class Toggle extends View {
+        private boolean on;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF r = new android.graphics.RectF();
+        Toggle(Context c, boolean on) { super(c); this.on = on; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        void set(boolean v) { if (on != v) { on = v; invalidate(); } }
+        boolean isOn() { return on; }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            p.setColor(on ? 0xFF4ADE80 : 0xFF5A5A66);
+            r.set(0, 0, w, h);
+            c.drawRoundRect(r, h / 2f, h / 2f, p);
+            float pad = h * 0.12f, d = h - 2 * pad;
+            p.setColor(0xFFFFFFFF);
+            float cx = on ? w - pad - d / 2f : pad + d / 2f;
+            c.drawCircle(cx, h / 2f, d / 2f, p);
+        }
+    }
+
+    /** linha com o texto à esquerda e um interruptor à direita; o texto diz o estado («Ligado»/«Desligado») para não depender só da cor */
+    static LinearLayout switchRow(Context c, String label, boolean on) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(c, 24), dp(c, 11), dp(c, 20), dp(c, 11));
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_focused}, round(0xFFFFFFFF, dp(c, 26)));
+        s.addState(new int[]{}, round(0x40FFFFFF, dp(c, 26)));
+        row.setBackground(s);
+        row.setFocusable(true);
+        row.setClickable(true);
+        TextView t = text(c, label, 17, true, Color.WHITE);
+        t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF000000, 0xFFFFFFFF}));
+        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView st = text(c, on ? "Ligado" : "Desligado", 15, true, 0xFFB8B8C2);
+        st.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF3F3F4A, 0xFFB8B8C2}));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sl.rightMargin = dp(c, 12);
+        row.addView(st, sl);
+        row.addView(new Toggle(c, on), new LinearLayout.LayoutParams(dp(c, 48), dp(c, 26)));
+        return row;
+    }
+
+    /** o estado novo do interruptor de uma linha de {@link #switchRow} */
+    static void setSwitchRow(LinearLayout row, boolean on) {
+        ((Toggle) row.getChildAt(2)).set(on);
+        ((TextView) row.getChildAt(1)).setText(on ? "Ligado" : "Desligado");
     }
 }

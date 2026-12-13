@@ -40,7 +40,7 @@ final class SourcePicker {
 
     interface OnPick { void pick(Conta.Source s); }
 
-    private static final int GAP_ROW = 18;
+    private static final int GAP_ROW = 18, CARD_W = 460, CARD_H = 204;
 
     private final Activity a;
     private final Dialog d;
@@ -91,8 +91,7 @@ final class SourcePicker {
         header.setGravity(Gravity.BOTTOM);
         LinearLayout left = new LinearLayout(a);
         left.setOrientation(LinearLayout.VERTICAL);
-        TextView kicker = px(a, "ESCOLHER FONTE", 18, 0xFFE7C07A, 700);
-        kicker.setLetterSpacing(0.17f);
+        TextView kicker = px(a, "Escolher fonte", 26, 0xFFE7C07A, 600);
         left.addView(kicker);
         titleRow = new LinearLayout(a);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -114,23 +113,28 @@ final class SourcePicker {
         bestBtn = new TvDetailActivity.Act(a, S, "M7 4l13 8-13 8z", 0xFFE2323A);
         bestBtn.setIconFilled(true);   // como no desenho: triângulo cheio
         bestBtn.setText("Tocar a melhor");
-        bestBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 21 * S);
+        bestBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 28 * S);
         TvHomeActivity.outfit(bestBtn, 700);
+        // botão claro (texto escuro, 15:1): o branco sobre o vermelho dava 4,3:1; com o foco ganha o aro branco e cresce um pouco
+        bestBtn.setIconColors(0xFF0B0B0F, 0xFF0B0B0F);
+        bestBtn.setTextColor(0xFF0B0B0F);
+        GradientDrawable bon = Ui.round(0xFFFFFFFF, u(34)); bon.setStroke(Math.max(2, u(4)), 0xFFE2323A);
         StateListDrawable bs = new StateListDrawable();
-        bs.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F4F6, u(30)));
-        bs.addState(new int[]{}, Ui.round(0xFFE2323A, u(30)));
+        bs.addState(new int[]{android.R.attr.state_focused}, bon);
+        bs.addState(new int[]{}, Ui.round(0xFFF0EDE6, u(34)));
         bestBtn.setBackground(bs);
+        bestBtn.setOnFocusChangeListener((v, has) -> { v.setScaleX(has ? 1.05f : 1f); v.setScaleY(has ? 1.05f : 1f); });
         bestBtn.setOnClickListener(v -> { if (bestItem != null) { d.dismiss(); onPick.pick(bestItem.src); } });
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(60));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, u(68));
         bl.leftMargin = u(24);
         header.addView(bestBtn, bl);
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
-        hl.leftMargin = u(90); hl.rightMargin = u(90); hl.topMargin = u(70);
+        hl.leftMargin = Ui.safeX(a); hl.rightMargin = Ui.safeX(a); hl.topMargin = Math.max(u(70), Ui.safeY(a));   // zona segura (5 %)
         root.addView(header, hl);
 
         head = px(a, "A procurar fontes…", 24, 0xFF8A8A96, 500);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        ml.leftMargin = u(90); ml.topMargin = u(280);
+        ml.leftMargin = Ui.safeX(a); ml.topMargin = u(300);
         root.addView(head, ml);
 
         groupsRv = PosterAdapter.list(a);
@@ -138,11 +142,11 @@ final class SourcePicker {
         PosterAdapter.Linear lm = new PosterAdapter.Linear(a, RecyclerView.VERTICAL);
         lm.smooth = true;
         groupsRv.setLayoutManager(lm);
-        groupsRv.setPadding(u(90), u(4), 0, u(80));
+        groupsRv.setPadding(Ui.safeX(a), u(4), 0, Math.max(u(80), Ui.safeY(a)));
         groupsRv.setAdapter(groupAdapter);
         PosterAdapter.armExtra(groupsRv, lm, u(400));
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        gl.topMargin = u(246);
+        gl.topMargin = u(262);
         root.addView(groupsRv, gl);
         d.setContentView(root);
 
@@ -172,7 +176,7 @@ final class SourcePicker {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px * S);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(px, 24f) * S);   // piso de 24 px a 1080p
         t.setIncludeFontPadding(false);
         TvHomeActivity.outfit(t, weight);
         return t;
@@ -190,7 +194,7 @@ final class SourcePicker {
     /** chegaram mais fontes (os addons respondem um a um) */
     void update(List<Conta.Source> all, boolean finished) {
         try { doUpdate(all, finished); }
-        catch (Exception e) { head.setText("Erro ao mostrar as fontes: " + e); head.setVisibility(View.VISIBLE); }
+        catch (Exception e) { TvMsg.log("fontes", e); head.setText(TvMsg.sources(e)); head.setVisibility(View.VISIBLE); }   // o erro técnico vai só para o log
     }
 
     private void doUpdate(List<Conta.Source> all, boolean finished) {
@@ -270,8 +274,8 @@ final class SourcePicker {
             row.setLayoutParams(lp);
             LinearLayout hd = new LinearLayout(c);
             hd.setOrientation(LinearLayout.HORIZONTAL);
-            TextView label = px(c, "", 30, 0xFFF4F4F6, 700);
-            TextView count = px(c, "", 18, 0xFF8A8A96, 500);
+            TextView label = px(c, "", 36, 0xFFF4F4F6, 700);
+            TextView count = px(c, "", 26, 0xFF9A9AA6, 500);
             count.setPadding(u(14), 0, 0, 0);
             hd.addView(label);
             hd.addView(count);
@@ -282,11 +286,11 @@ final class SourcePicker {
             PosterAdapter.Linear lm = new PosterAdapter.Linear(c, RecyclerView.HORIZONTAL);
             lm.smooth = true;
             rv.setLayoutManager(lm);
-            rv.setPadding(0, u(16), u(90), u(16));
+            rv.setPadding(0, u(16), Ui.safeX(c), u(16));
             CardAdapter ca = new CardAdapter();
             rv.setAdapter(ca);
             PosterAdapter.armExtra(rv, lm, u(420));
-            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(168 + 32));
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, u(CARD_H + 32));
             row.addView(rv, rl);
             return new GH(row, label, count, rv, ca);
         }
@@ -336,7 +340,7 @@ final class SourcePicker {
         @NonNull @Override
         public CH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             Card c = new Card(parent.getContext());
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(u(400), u(168));
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(u(CARD_W), u(CARD_H));
             lp.rightMargin = u(20);
             c.setLayoutParams(lp);
             CH h = new CH(c);
@@ -353,9 +357,9 @@ final class SourcePicker {
         @Override public int getItemCount() { return items.size(); }
     }
 
-    /** o cartão 400x168: claro e com contorno quando focado (texto escuro), escuro quando não */
+    /** o cartão: claro e com contorno quando focado (texto escuro), escuro quando não. Três linhas: o que mais pesa (qualidade e HDR), o tamanho e os áudios, e a origem */
     private final class Card extends LinearLayout {
-        TextView badge, addon, state, kind, meta;
+        TextView headline, state, detail, origin;
         private boolean cached;
         private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rr = new RectF();
@@ -364,7 +368,7 @@ final class SourcePicker {
             super(c);
             setOrientation(VERTICAL);
             setClipChildren(false);
-            setPadding(u(24), u(20), u(24), u(20));
+            setPadding(u(26), u(20), u(26), u(20));
             setFocusable(true);
             setClickable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);   // sem o realce claro do sistema por cima
@@ -383,49 +387,36 @@ final class SourcePicker {
             LinearLayout top = new LinearLayout(c);
             top.setOrientation(HORIZONTAL);
             top.setGravity(Gravity.CENTER_VERTICAL);
-            badge = px(c, "", 14, 0xFF000000, 700);
-            badge.setPadding(u(12), u(4), u(12), u(4));
-            badge.setSingleLine(true);
-            top.addView(badge);
-            addon = px(c, "", 17, 0xFFF4F4F6, 700);
-            addon.setSingleLine(true);
-            addon.setEllipsize(TextUtils.TruncateAt.END);
-            addon.setPadding(u(10), 0, u(8), 0);
-            top.addView(addon, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            state = px(c, "", 17, 0xFF4ADE80, 700);
+            headline = px(c, "", 34, 0xFFF4F4F6, 700);
+            headline.setSingleLine(true);
+            headline.setEllipsize(TextUtils.TruncateAt.END);
+            top.addView(headline, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            state = px(c, "", 24, 0xFF4ADE80, 700);
             state.setSingleLine(true);
+            state.setPadding(u(10), 0, 0, 0);
             top.addView(state);
             addView(top, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             addView(new View(c), new LayoutParams(1, 0, 1f));
-            kind = px(c, "", 27, 0xFFF4F4F6, 700);
-            kind.setSingleLine(true);
-            kind.setEllipsize(TextUtils.TruncateAt.END);
-            addView(kind, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            detail = px(c, "", 28, 0xFFF4F4F6, 500);
+            detail.setSingleLine(true);
+            detail.setEllipsize(TextUtils.TruncateAt.END);
+            addView(detail, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             addView(new View(c), new LayoutParams(1, 0, 1f));
-            meta = px(c, "", 17, 0xFFF4F4F6, 500);
-            meta.setSingleLine(true);
-            meta.setEllipsize(TextUtils.TruncateAt.END);
-            meta.setAlpha(0.75f);
-            addView(meta, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            origin = px(c, "", 24, 0xFFF4F4F6, 500);
+            origin.setSingleLine(true);
+            origin.setEllipsize(TextUtils.TruncateAt.END);
+            origin.setAlpha(0.8f);
+            addView(origin, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
 
         void bind(SourceItem it) {
             cached = it.cached;
-            String svc = SourceItem.serviceName(it.service);
-            if (svc.isEmpty()) badge.setVisibility(View.GONE);
-            else {
-                badge.setVisibility(View.VISIBLE);
-                badge.setText(svc);
-                boolean tb = it.service.equals("TB");
-                int bgc = tb ? 0xFFA7F3D0 : it.service.equals("RD") ? 0xFFFDE68A : 0xFFE4E4E7;
-                badge.setTextColor(tb ? 0xFF064E3B : it.service.equals("RD") ? 0xFF713F12 : 0xFF27272A);
-                badge.setBackground(Ui.round(bgc, u(8)));
-            }
-            addon.setText(it.src.addon == null ? "" : it.src.addon);
-            addon.setPadding(svc.isEmpty() ? 0 : u(10), 0, u(8), 0);
-            state.setText(it.stateLabel());
-            kind.setText(it.kindLine());
-            meta.setText(it.metaLine());
+            headline.setText(it.headline());
+            detail.setText(it.detailLine());
+            detail.setVisibility(detail.length() == 0 ? View.GONE : View.VISIBLE);
+            origin.setText(it.originLine());
+            origin.setVisibility(origin.length() == 0 ? View.GONE : View.VISIBLE);
+            state.setText("● " + it.cacheLabel());
             paintFocus(isFocused(), false);
         }
 
@@ -437,7 +428,7 @@ final class SourcePicker {
 
         private void paintFocus(boolean on, boolean animate) {
             int fg = on ? 0xFF0B0B0F : 0xFFF4F4F6;
-            addon.setTextColor(fg); kind.setTextColor(fg); meta.setTextColor(fg);
+            headline.setTextColor(fg); detail.setTextColor(fg); origin.setTextColor(fg);
             state.setTextColor(cached ? (on ? 0xFF16A34A : 0xFF4ADE80) : (on ? 0xFF6B6B78 : 0xFFA1A1AA));
             // sem animação de escala: no emulador cada quadro da animação custava ~30 ms (86% de quadros lentos); a escala 1.05 aplica-se de uma vez
             float sc = on ? 1.05f : 1f;

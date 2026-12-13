@@ -154,7 +154,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(0, Ui.dp(c, 5), Gravity.BOTTOM | Gravity.START);
         fl.setMargins(Ui.dp(c, 8), 0, 0, Ui.dp(c, 8));
         p.addView(fill, fl);
-        TextView lab = Ui.text(c, "", 11, true, Ui.TEXT);
+        TextView lab = Ui.text(c, "", 12, true, Ui.TEXT);
         TvHomeActivity.outfit(lab, 600);
         lab.setMaxLines(3);
         lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -178,12 +178,11 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             View im = p.getChildAt(1);
             im.setBackground(Ui.round(Ui.CARD, Ui.dp(c, cinema ? 10 : 8))); im.setClipToOutline(true);
             // View.setForeground só existe no Android 6 em diante; antes disso o numeral grande fica sem o anel de foco no pôster (o resto do cartão mantém o realce)
-            if (android.os.Build.VERSION.SDK_INT >= 23) im.setForeground(cinema ? Ui.focusRingSolid(c, 10, 3, Ui.INK) : Ui.focusRing(c, 8, accent != 0 ? accent : 0xFFFFFFFF));
-            im.setDuplicateParentStateEnabled(true);
-            if (numGradient) im.setElevation(Ui.dp(c, 3)); // o pôster fica por cima do numeral
+            // O aro vai no estado «ativado»: o filho não herda o foco do cartão (duplicateParentState ligado depois de a vista já estar no pai não avisa o pai, e o aro nunca aparecia: bug do Top 10)
+            if (android.os.Build.VERSION.SDK_INT >= 23) im.setForeground(Ui.focusRingActivated(c, cinema ? 10 : 8, 3, cinema ? Ui.INK : accent != 0 ? accent : 0xFFFFFFFF));
+            if (p instanceof Ui.PosterFrame) ((Ui.PosterFrame) p).numBehind(numGradient);   // o pôster fica por cima do numeral pela ordem de desenho (sem elevação nem sombra)
             glowView = im;
         }
-        if (glow != 0 && android.os.Build.VERSION.SDK_INT >= 28) { glowView.setOutlineSpotShadowColor(glow); glowView.setOutlineAmbientShadowColor(glow); }
         H holder = new H(p, num, bar, fill);
         holder.a = this;
         holder.glowView = glowView;
@@ -198,7 +197,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
                 lifted.animate().translationY(has ? -Ui.dp(x.getContext(), LIFT_DP) : 0f).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
             } else x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
             holder.animating = true;
-            if (holder.a.glow != 0 && holder.glowView != null) holder.glowView.animate().translationZ(has ? Ui.dp(x.getContext(), 18) : 0f).setDuration(140).start();
+            if (holder.a.bigNum && holder.glowView != null) holder.glowView.setActivated(has);   // o aro do cartaz do Top 10
             int pos = holder.getBindingAdapterPosition();
             if (pos < 0 || pos >= holder.a.items.size()) return;
             if (has) {
@@ -287,6 +286,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         holder.a = this;
         float sc = holder.poster.hasFocus() ? scaleFor() : 1f; // reaproveitado: tira o realce que ficou
         if (holder.animating) { holder.poster.animate().cancel(); if (holder.glowView != null) holder.glowView.animate().cancel(); holder.animating = false; }
+        if (bigNum && holder.glowView != null) holder.glowView.setActivated(holder.poster.hasFocus());
         if (holder.poster.getScaleX() != sc) { holder.poster.setScaleX(sc); holder.poster.setScaleY(sc); }
         if (cinema) {   // reaproveitado: a altura do realce também se repõe
             View lifted = bigNum ? holder.glowView : holder.poster;

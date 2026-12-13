@@ -160,35 +160,6 @@ public class TvHomeActivity extends TvBase {
     }
 
     /**
-     * O toque de vermelho FramePlay do fundo, só na parte de baixo (por baixo do destaque não se desenha nada). Um bitmap minúsculo (64 x 16) com o degradê radial,
-     * esticado com filtro: a cada quadro é uma textura e não um degradê a calcular em todos os pixéis.
-     */
-    private static final class Glow extends android.graphics.drawable.Drawable {
-        private final android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(64, 16, android.graphics.Bitmap.Config.ARGB_8888);
-        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
-        Glow() {
-            for (int y = 0; y < 16; y++) for (int x = 0; x < 64; x++) {
-                float dx = (x + 0.5f) / 64f - 0.5f, dy = (16f - y - 0.5f) / 16f;   // centro em baixo, ao meio; a elipse chega a ~70 % da largura e a zero no topo da faixa
-                float d = (float) Math.sqrt((dx / 0.7f) * (dx / 0.7f) + (dy / 1.0f) * (dy / 1.0f));
-                float a = Math.max(0f, 1f - d);
-                int al = (int) (0x40 * a);   // opaco: já misturado com o fundo (sem mistura por quadro)
-                int rr = (BG >> 16 & 0xFF) + (((0xF2 - (BG >> 16 & 0xFF)) * al) >> 8), gg = (BG >> 8 & 0xFF) + (((0x43 - (BG >> 8 & 0xFF)) * al) >> 8), bb = (BG & 0xFF) + (((0x4D - (BG & 0xFF)) * al) >> 8);
-                bmp.setPixel(x, y, 0xFF000000 | rr << 16 | gg << 8 | bb);
-            }
-        }
-        /** o fundo liso (preencher com uma cor é quase de graça) e a textura do brilho só na faixa de baixo, onde ele se vê: cada pixel com textura custa muito no emulador */
-        @Override public void draw(android.graphics.Canvas c) {
-            android.graphics.Rect b = getBounds();
-            c.save(); c.clipRect(b); c.drawColor(BG);   // drawColor pinta o canvas todo: sem o clip, com setClipChildren(false) cobre o destaque
-            c.drawBitmap(bmp, null, new android.graphics.Rect(b.left, b.bottom - Math.round(b.height() * 0.62f), b.right, b.bottom), paint);
-            c.restore();
-        }
-        @Override public void setAlpha(int a) {}
-        @Override public void setColorFilter(android.graphics.ColorFilter f) {}
-        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
-    }
-
-    /**
      * O esmaecimento do destaque desenhado DENTRO do bitmap (uma vez por imagem, ao carregar): véu escuro suave à esquerda e em baixo (o texto lê-se sobre qualquer
      * imagem, sem caixa) e uma faixa clara de sombra em cima (logo e botões). Em vez de três vistas translúcidas por cima da imagem a cada quadro, a imagem é uma só textura opaca.
      */
@@ -267,7 +238,7 @@ public class TvHomeActivity extends TvBase {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(Ui.dp(this, 48), Ui.dp(this, 20), Ui.dp(this, 48), Ui.dp(this, 6));
+        top.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.dp(this, 6));   // zona segura (5 %)
         top.setClipChildren(false);
         top.setClipToPadding(false);
         TextView logo = Ui.text(this, "FramePlay", 28, true, 0xFFFFFFFF);
@@ -339,7 +310,7 @@ public class TvHomeActivity extends TvBase {
         btns.setOrientation(LinearLayout.HORIZONTAL);
         btns.setClipChildren(false);
         heroPlay = Ui.cinemaButton(this, "▶  Ver", true);
-        heroLater = Ui.cinemaButton(this, "+  Mais tarde", false);
+        heroLater = Ui.cinemaButton(this, "+  Mais Tarde", false);
         btns.addView(heroPlay);
         btns.addView(Ui.space(this, 10, 1));
         btns.addView(heroLater);
@@ -384,7 +355,8 @@ public class TvHomeActivity extends TvBase {
         LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver: o fundo com o toque de vermelho fica só aqui
         lower.setOrientation(LinearLayout.VERTICAL);
         lower.setClipChildren(false);
-        lower.setBackground(new Glow());
+        lower.setBackgroundColor(BG);   // fundo liso (sem o brilho vermelho: um degradê a menos por quadro)
+        lower.setPadding(0, 0, 0, Math.max(0, Ui.safeY(this) - 28));   // zona segura: a última fila fica a pelo menos 5 % da borda de baixo
         // ---------- 2) Os teus serviços ----------
         LinearLayout shelf = new LinearLayout(this);
         shelf.setOrientation(LinearLayout.VERTICAL);
@@ -608,7 +580,7 @@ public class TvHomeActivity extends TvBase {
         if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + s.id + "|" + f.title);
     }
 
-    private void paintLater(boolean in) { heroLater.setText(in ? "✓  Na lista" : "+  Mais tarde"); }
+    private void paintLater(boolean in) { heroLater.setText(in ? "✓  Na lista" : "+  Mais Tarde"); }
 
     private Feature current() { return recPos < 0 ? null : features.get(Services.ALL.get(recPos).id); }
 
@@ -792,6 +764,27 @@ public class TvHomeActivity extends TvBase {
         return super.dispatchKeyEvent(e);
     }
 
+    private long lastBack;
+
+    /**
+     * Voltar no Início (como na Netflix): o primeiro leva ao destaque («Ver»), no topo; o segundo avisa que mais um sai da app (e só sai se vier dentro de 2,5 s).
+     * Antes, com o foco nas filas de baixo, o primeiro Voltar já fechava a app.
+     */
+    @Override
+    public void onBackPressed() {
+        if (abertura != null && abertura.ativa()) { abertura.salta(); return; }
+        View f = getCurrentFocus();
+        if (f != null && f != heroPlay && heroPlay.getVisibility() == View.VISIBLE) {
+            list.scrollToPosition(Math.max(0, lastFocused));
+            heroPlay.requestFocus();
+            return;
+        }
+        long now = android.os.SystemClock.uptimeMillis();
+        if (lastBack != 0 && now - lastBack < 2500) { super.onBackPressed(); return; }
+        lastBack = now;
+        android.widget.Toast.makeText(this, "Carrega outra vez em Voltar para sair.", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -906,9 +899,9 @@ public class TvHomeActivity extends TvBase {
             Services.Service s = Services.ALL.get(position);
             int[] look = look(s.id);
             Context c = h.itemView.getContext();
-            // vidro tingido na cor do serviço (22 % de canto, como no telemóvel) com o aro claro do foco por cima
+            // cartão liso numa só cor do serviço (sem degradês nem reflexos: uma só cor é quase de graça a cada quadro) com o aro claro do foco por cima
             int brand = Ui.parseColor(s.color, look[0]);
-            h.itemView.setBackground(Ui.glassTile(c, 20, brand));
+            h.itemView.setBackground(Ui.round(look[1], Ui.dp(c, 20)));
             ((FrameLayout) h.itemView).setForeground(Ui.focusRingGlow(c, 20, brand));
             h.name.setText(s.name);
             h.name.setTextColor(look[0]);
@@ -931,42 +924,24 @@ public class TvHomeActivity extends TvBase {
         @Override public int getItemCount() { return N; }
     }
 
-    private static final android.util.SparseArray<android.graphics.Typeface> FONTS = new android.util.SparseArray<>();
-    private static final android.util.SparseArray<String> FONT_VARIATIONS = new android.util.SparseArray<>();
-
-    /** aplica a fonte Outfit com o peso pedido (a fonte é variável: o peso vai por "wght") */
+    /**
+     * Uma só família de letra no app da TV: Inter (500 normal, 600 semi, 800 extra negrito). O nome ficou («outfit») para não mexer em cada chamada, mas já não
+     * se lê o ficheiro da Outfit: menos uma fonte a ler no arranque.
+     */
     static void outfit(TextView t, int weight) {
         t.setTypeface(font(t.getContext(), weight));
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            String v = FONT_VARIATIONS.get(weight);
-            if (v == null) { v = "'wght' " + weight; FONT_VARIATIONS.put(weight, v); }
-            t.setFontVariationSettings(v);
-        }
     }
 
-    /** fonte moderna (Outfit, a mesma do celular); cada peso é criado uma vez (antes cada texto de cada cartão lia e criava a fonte de novo) */
     static android.graphics.Typeface font(Context c, int weight) {
-        android.graphics.Typeface cached = FONTS.get(weight);
-        if (cached != null) return cached;
-        android.graphics.Typeface made;
-        try {
-            android.graphics.Typeface t = androidx.core.content.res.ResourcesCompat.getFont(c, io.github.gabrielxyz404.gabiflix.R.font.outfit);
-            if (t == null) return android.graphics.Typeface.DEFAULT_BOLD;
-            if (android.os.Build.VERSION.SDK_INT >= 28) made = android.graphics.Typeface.create(t, weight, false);
-            else made = android.graphics.Typeface.create(t, weight >= 700 ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        } catch (Exception e) { return weight >= 700 ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT; }
-        FONTS.put(weight, made);
-        return made;
+        return weight >= 800 ? Ui.interXBold(c) : Ui.inter(c, weight >= 600);
     }
 
     private void onAccount() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
-        sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme: " + (rateOn ? "ligado" : "desligado"), "Sair da conta", "Fechar"},
-                new Runnable[]{() -> {   // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão
-                    io.github.gabrielxyz404.gabiflix.PlayerActivity.storeMatchRate(this, !rateOn);
-                    android.widget.Toast.makeText(this, !rateOn ? "A TV vai ajustar-se ao filme" : "A TV deixa de se ajustar ao filme", android.widget.Toast.LENGTH_SHORT).show();
-                }, this::confirmLogout, null}, 0);
+        // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.
+        sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme", "Sair da conta", "Fechar"},
+                new Runnable[]{null, this::confirmLogout, null}, 0, rateOn);
     }
 
     /**
@@ -983,7 +958,10 @@ public class TvHomeActivity extends TvBase {
      * Folha de opções sem pôster, com o mesmo desenho do TvSheet (fundo escurecido, cartão arredondado, botões em pílula, entrada com um pequeno zoom), no lugar
      * da caixa cinzenta do sistema. Voltar fecha. {@code focus} é o botão que fica selecionado.
      */
-    private void sheet(String title, String subtitle, String[] labels, Runnable[] actions, int focus) {
+    private void sheet(String title, String subtitle, String[] labels, Runnable[] actions, int focus) { sheet(title, subtitle, labels, actions, focus, null); }
+
+    /** {@code toggle != null}: a primeira linha é um interruptor com esse estado (carregar OK troca, grava e a folha fica aberta) */
+    private void sheet(String title, String subtitle, String[] labels, Runnable[] actions, int focus, final Boolean toggle) {
         if (!alive()) return;
         final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
         FrameLayout dim = new FrameLayout(this);
@@ -1004,12 +982,24 @@ public class TvHomeActivity extends TvBase {
             card.addView(st);
         }
         card.addView(Ui.space(this, 1, 18));
-        final TextView[] btn = new TextView[labels.length];
+        final View[] btn = new View[labels.length];
         for (int i = 0; i < labels.length; i++) {
             final Runnable act = actions[i];
-            TextView b = Ui.pill(this, labels[i]);
-            outfit(b, 600);
-            b.setOnClickListener(v -> { d.dismiss(); if (act != null) act.run(); });
+            final View b;
+            if (i == 0 && toggle != null) {
+                final LinearLayout row = Ui.switchRow(this, labels[i], toggle);
+                row.setOnClickListener(v -> {
+                    boolean now = !io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
+                    io.github.gabrielxyz404.gabiflix.PlayerActivity.storeMatchRate(this, now);
+                    Ui.setSwitchRow(row, now);
+                });
+                b = row;
+            } else {
+                TextView pb = Ui.pill(this, labels[i]);
+                outfit(pb, 600);
+                pb.setOnClickListener(v -> { d.dismiss(); if (act != null) act.run(); });
+                b = pb;
+            }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = Ui.dp(this, 10);
             card.addView(b, lp);

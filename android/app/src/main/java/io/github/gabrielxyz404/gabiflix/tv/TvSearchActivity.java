@@ -43,7 +43,7 @@ public class TvSearchActivity extends TvBase {
         }
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.dp(this, 28), Ui.dp(this, 18), Ui.dp(this, 28), 0);
+        root.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), 0);   // zona segura (5 %)
 
         input = new EditText(this);
         input.setHint("Pesquisar filmes e séries");
@@ -85,12 +85,12 @@ public class TvSearchActivity extends TvBase {
 
         FrameLayout box = new FrameLayout(this);
         grid = PosterAdapter.list(this);
-        grid.setPadding(0, 0, 0, Ui.dp(this, 30));
-        PosterAdapter.Grid gm = new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, 28));
+        grid.setPadding(0, 0, 0, Ui.safeY(this));
+        PosterAdapter.Grid gm = new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, Math.round(Ui.safeX(this) / getResources().getDisplayMetrics().density)));
         grid.setLayoutManager(gm);
         PosterAdapter.armExtra(grid, gm, Ui.dp(this, 175));
         adapter = new PosterAdapter(Ui.POSTER_W, Ui.POSTER_H);
-        grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, 28) * 2);
+        grid.setItemViewCacheSize(PosterAdapter.span(this, Ui.POSTER_W, Math.round(Ui.safeX(this) / getResources().getDisplayMetrics().density)) * 2);
         grid.getRecycledViewPool().setMaxRecycledViews(0, 40);
         grid.setAdapter(adapter);
         box.addView(grid);
@@ -148,14 +148,14 @@ public class TvSearchActivity extends TvBase {
             if (!local.isEmpty()) Net.MAIN.post(() -> {
                 if (my != seq || !alive()) return;
                 adapter.set(local);
-                status.setText(local.size() + " resultados · procurando mais…");
+                status.setText(local.size() + " resultados · a procurar mais…");
                 focusGridIfReady();
             });
             return LocalSearch.merge(local, Conta.search(q));
         }, (list, err) -> {
             if (my != seq || !alive()) return;
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local
-                status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifique a internet.");
+                status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifica a ligação à internet.");
                 return;
             }
             adapter.set(list);

@@ -169,7 +169,7 @@ final class PlayerUi {
             fa.setInterpolator(new DecelerateInterpolator());
             fa.addUpdateListener(a -> {
                 f = (float) a.getAnimatedValue();
-                float s = 1f + 0.1f * f;
+                float s = 1f + 0.12f * f;
                 setScaleX(s);
                 setScaleY(s);
                 invalidate();
@@ -189,6 +189,13 @@ final class PlayerUi {
                 bg.setStrokeWidth(strokePx);
                 bg.setColor(lerpColor(0x33FFFFFF, 0x00FFFFFF, f));
                 c.drawRoundRect(strokePx / 2, strokePx / 2, w - strokePx / 2, h - strokePx / 2, r, r, bg);
+            }
+            if (tv && f > 0f) {   // TV: o selecionado tem um aro vermelho na borda (a cor do «Play»): lê-se sobre qualquer imagem, mesmo a branca
+                float sw = Math.max(2f, hPx * 0.07f);
+                bg.setStyle(Paint.Style.STROKE);
+                bg.setStrokeWidth(sw);
+                bg.setColor((((int) (255 * f)) << 24) | 0xE2323A);
+                c.drawRoundRect(sw / 2, sw / 2, w - sw / 2, h - sw / 2, r - sw / 2, r - sw / 2, bg);
             }
             int fg = lerpColor(0xFFFFFFFF, 0xFF000000, f);
             float is = iconPx();
