@@ -150,8 +150,16 @@
             cv.width = cw; cv.height = ch; var c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
             if (live) c.drawImage(big, pad * K, pad * K, cw, ch, 0, 0, cw, ch);
             else {   // sem filtro no canvas (WebKit antigo): desfoque por reduções e ampliações sucessivas
-                var t = document.createElement('canvas'); t.width = Math.max(2, Math.round(big.width / 6)); t.height = Math.max(2, Math.round(big.height / 6)); var tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
-                tg.drawImage(big, 0, 0, t.width, t.height); g.clearRect(0, 0, big.width, big.height); g.drawImage(t, 0, 0, big.width, big.height);
+                var cur = big, sz = [big.width, big.height], n, step;
+                for (n = 0; n < 3; n++) {   // reduz a metade 3 vezes e volta a ampliar a metade 3 vezes: cada passo é suave, sem blocos
+                    step = document.createElement('canvas'); step.width = Math.max(2, Math.round(cur.width / 2)); step.height = Math.max(2, Math.round(cur.height / 2));
+                    var sg = step.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(cur, 0, 0, step.width, step.height); cur = step;
+                }
+                for (n = 0; n < 3; n++) {
+                    step = document.createElement('canvas'); step.width = n === 2 ? sz[0] : cur.width * 2; step.height = n === 2 ? sz[1] : cur.height * 2;
+                    var ug = step.getContext('2d'); ug.imageSmoothingQuality = 'high'; ug.drawImage(cur, 0, 0, step.width, step.height); cur = step;
+                }
+                g.clearRect(0, 0, big.width, big.height); g.drawImage(cur, 0, 0);
                 c.drawImage(big, pad * K, pad * K, cw, ch, 0, 0, cw, ch);
                 if (mac) { c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(0, 0, cw, ch); }
             }
