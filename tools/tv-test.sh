@@ -102,6 +102,14 @@ adb shell am force-stop io.github.gabrielxyz404.gabiflix
 adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestLibrary true
 shot h-maistarde 6
 key BACK
+# Início com «Continuar a ver» (histórico de mentira)
+adb shell am force-stop io.github.gabrielxyz404.gabiflix
+adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestHomeContinue true
+shot inicio-continuar 14
+key DPAD_DOWN;                   shot inicio-continuar-servicos 1
+key DPAD_DOWN;                   shot inicio-continuar-foco 1
+key DPAD_RIGHT;                  shot inicio-continuar-direita 1
+key BACK BACK
 # Continuar assistindo: segurar OK para remover
 adb shell am force-stop io.github.gabrielxyz404.gabiflix
 adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestContinue true

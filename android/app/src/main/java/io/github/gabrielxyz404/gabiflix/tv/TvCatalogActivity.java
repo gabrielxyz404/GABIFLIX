@@ -468,7 +468,7 @@ public class TvCatalogActivity extends TvBase {
         float sc = Ui.scale(this);
         spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 96 * sc);
         spotTitle.setText(name);
-        if (spotTitle.getPaint().measureText(name) > one * 1.8f) spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * sc);
+        if (spotTitle.getPaint().measureText(name) > one) spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * sc);
     }
 
     private final Runnable spotApply = new Runnable() {
