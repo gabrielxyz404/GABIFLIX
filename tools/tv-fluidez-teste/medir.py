@@ -108,6 +108,10 @@ def focado(root):
             tx = ' '.join([n.get('text') or ''] + [d.get('text') or '' for d in n.iter('node')]).strip()
             return dict(texto=tx, bounds=n.get('bounds'), classe=n.get('class'))
     return None
+def inicio_novo():
+    """a Início nova entra com o foco no «Ver» do destaque (a antiga, num serviço): as mesmas provas servem às duas, só que na nova uma seta para baixo leva primeiro aos serviços"""
+    f = focado(dump())
+    return bool(f and re.search(r'\bVer\b', f['texto']))
 def logcat(*filtros, limpa=False):
     t = shs('logcat', '-d', '-v', 'epoch', *filtros)
     if limpa: sh('logcat', '-c')
@@ -268,6 +272,11 @@ arranque_quadros()
 def quadros_home():
     if not abre(HOME, '--ez gfTestHomeContinue true', espera=18): raise RuntimeError('Início não abriu')
     time.sleep(4)
+    if inicio_novo():   # só na Início nova: a tecla segurada no destaque (passa pelos títulos, imagem e painel a trocar), depois desce aos serviços
+        gfx_reset()
+        hold('RIGHT', 3.0); hold('LEFT', 3.0)
+        RES['quadros']['inicio_destaque'] = gfx(); say(RES['quadros']['inicio_destaque'])
+        tap('DOWN', 1, 1.0)
     gfx_reset()
     for _ in range(1 if RAPIDO else 3):
         hold('RIGHT', 3.5); hold('LEFT', 3.5)
@@ -297,6 +306,7 @@ def tempos():
     serv, spot = [], []
     for i in range(2 if RAPIDO else 3):
         if not abre(HOME, '--ez gfTestHomeContinue true', espera=16): continue
+        if inicio_novo(): tap('DOWN', 1, 1.0)   # na Início nova o foco entra no «Ver»; o OK tem de ser no primeiro serviço
         limpa()
         sh('shell', 'log', '-t', 'GFMARK', 'abrir'); tap('OK', 1, 0.1)
         time.sleep(9)
@@ -466,6 +476,7 @@ def dpad_filas(extras, nome, max_filas, servico=None):
         if not catalogo(extras): raise RuntimeError('catálogo não abriu')
     else:
         if not abre(HOME, '--ez gfTestHomeContinue true', espera=18): raise RuntimeError('Início não abriu')
+        if inicio_novo(): tap('DOWN', 1, 1.0)
         tap('RIGHT', servico, 0.5); time.sleep(1.5); tap('OK'); time.sleep(14)
         if 'TvCatalogActivity' not in tela_atual(): raise RuntimeError('a página do serviço não abriu')
     animacoes(0)
@@ -609,6 +620,9 @@ def dpad_inicio():
     if not abre(HOME, '--ez gfTestHomeContinue true', espera=20): raise RuntimeError('Início não abriu')
     animacoes(0); time.sleep(5)
     res = {}
+    novo = inicio_novo()
+    res['inicio_nova'] = novo
+    if novo: tap('DOWN', 1, 1.0)   # do «Ver» para os serviços
     limpa(); tap('RIGHT', 12, 0.2); ev = nav_events(logcat())
     res['servicos_direita'] = dict(eventos=len(ev), pos=[e['pos'] for e in ev], n=ev[-1]['n'] if ev else None)
     limpa(); hold('LEFT', 3.0)
@@ -621,6 +635,7 @@ def dpad_inicio():
     res['continuar_segurado'] = dict(eventos=len(ev), pos_final=ev[-1]['pos'] if ev else None)
     tap('UP', 1, 1.0)
     res['voltou_aos_servicos'] = (focado(dump()) or {}).get('texto', '')[:30]
+    if novo: tap('UP', 1, 0.8); res['voltou_ao_destaque'] = (focado(dump()) or {}).get('texto', '')[:30]   # dos serviços ao «Ver»
     tap('UP', 1, 0.8); tap('RIGHT', 4, 0.3)
     res['botoes_do_topo'] = (focado(dump()) or {}).get('texto', '')[:30]
     RES['dpad']['inicio'] = res
@@ -640,9 +655,13 @@ def capturas():
     def estavel(nome, espera=2):
         time.sleep(espera); shot(nome)
     if abre(HOME, '--ez gfTestHomeContinue true', espera=22):
-        time.sleep(6); estavel('01-inicio-servico0')
+        time.sleep(6)
+        inicio_novo_antes = inicio_novo()
+        if inicio_novo_antes: estavel('00-inicio-destaque', 1); tap('DOWN', 1, 1.0)
+        estavel('01-inicio-servico0')
         tap('RIGHT', 3, 0.5); estavel('02-inicio-servico3', 5)
         tap('DOWN', 1, 0.8); estavel('03-inicio-continuar', 2)
+        if inicio_novo_antes: tap('UP', 2, 0.8); estavel('03b-inicio-destaque-ver', 2)   # de volta ao «Ver» (serviços e Continuar a ver ficam por baixo)
     if catalogo('--ez gfTestContinue true', espera=24):
         time.sleep(6); estavel('04-servico-topo', 8)
         tap('DOWN', 1, 0.8); time.sleep(2.5); estavel('05-servico-fila1', 8)
