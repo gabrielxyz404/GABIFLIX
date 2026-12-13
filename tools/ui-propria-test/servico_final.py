@@ -38,7 +38,7 @@ MEASURE = """function(){
   var bf=function(e){var s=cs(e);return e&&(s.backdropFilter||s.webkitBackdropFilter)};
   return {sx:document.documentElement.scrollWidth-innerWidth,htmlBg:cs(document.documentElement).backgroundColor,pageH:document.documentElement.scrollHeight,
     innerBg:inner&&cs(inner).backgroundColor,innerBf:bf(inner),titleF:t&&cs(t).fontFamily,titleW:t&&cs(t).fontWeight,
-    nf:n&&cs(n).fontFamily,nw:n&&cs(n).fontWeight,nclip:n&&(cs(n).webkitBackgroundClip||cs(n).backgroundClip),nimg:n&&cs(n).backgroundImage,nov:(n&&po)?n.getBoundingClientRect().right-po.getBoundingClientRect().left:null,
+    nf:n&&cs(n).fontFamily,nw:n&&cs(n).fontWeight,nclip:n&&(cs(n).webkitBackgroundClip||cs(n).backgroundClip),nimg:n&&cs(n).backgroundImage,posterShadow:(function(){var q=document.querySelector('.fp-row-track .fp-poster.is-filled');return q?cs(q).boxShadow:null})(),nov:(n&&po)?n.getBoundingClientRect().right-po.getBoundingClientRect().left:null,
     posterR:c&&parseFloat(cs(c).borderTopLeftRadius),
     bnBg:bn&&cs(bn).backgroundColor,bnBf:bn&&bf(bn),tabCol:tab&&cs(tab).color,labOp:lab&&cs(lab).opacity,
     cont:[].some.call(document.querySelectorAll('.fp-row-title'),function(x){return x.textContent==='Continuar a ver'}),appTop:(function(){var e=q('.fp-top');return e?cs(e).display:null})(),
@@ -65,7 +65,8 @@ with sync_playwright() as p:
             check(f"{t}: sem manchas fortes (a mancha de baixo desligada; só um brilho suave)", m["blobs"][0] == "none" and m["blobs"][1] == "none", m["blobs"])
             check(f"{t}: topo da B fiel", m["appTop"] == "none" and ((m["mark"] and not m["field"]) if prof == "phone" else (m["bar"] and m["field"])), [m["appTop"], m["mark"], m["bar"], m["field"]])
             check(f"{t}: título Inter 800", "Inter" in (m["titleF"] or "") and m["titleW"] == "800", [m["titleF"], m["titleW"]])
-            check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
+            if prof == "phone": check(f"{t}: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nov"] or 0) > 4 and m["posterShadow"] == "none", [m["nf"], m["nw"], m["nclip"], m["nimg"], m["nov"], m["posterShadow"]])
+            else: check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
             check(f"{t}: capas das filas como na A (cantos ~11 px)", 10 <= m["posterR"] <= 13, m["posterR"])
             check(f"{t}: sem «Continuar a ver» e sem rolagem lateral", not m["cont"] and m["sx"] <= 0, [m["cont"], m["sx"]])
             if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"], m["baked"], m["live"])

@@ -2,7 +2,7 @@
 Mede por fling: intervalos entre quadros (rAF e Display::DrawAndSwap), quadros perdidos, o pior quadro, o custo de rasterização (RasterTask do compositor: é o que faz «travar» quando entra um bloco novo de capas)
 e o ATRASO DA CAPA: do instante em que a capa entra no ecrã até estar descarregada e descodificada (img.decode()), mais a percentagem que entrou ainda sem imagem.
 Uso: BASES="9ffae=http://localhost:8097|main=http://localhost:8099" CPU=4 RONDAS=3 SERV=netflix OUT=/tmp/o python3 filas_fluidez.py
-Experiências de isolamento: «nome=url::css» injeta css depois de carregar. Com REF/NOVO/MARGEM falha (saída 1) se NOVO for pior que REF por mais de MARGEM % na rasterização por fling ou no atraso da capa.
+Experiências de isolamento: «nome=url::css» injeta css depois de carregar. Com REF/NOVO/MARGEM falha (saída 1) se NOVO for pior que REF por mais de MARGEM % na rasterização por fling, no atraso da capa ou na percentagem de capas que entram sem imagem.
 Sinal de CI/emulação, não é um telemóvel real: serve para comparar versões entre si."""
 import io, json, os, statistics, sys, time
 from playwright.sync_api import sync_playwright
@@ -113,7 +113,7 @@ if REF and NOVO:
     for sv in SERV:
         for fase in ("h_top10", "h_alta"):
             a = sumario[f"{REF}-{sv}-{fase}"]; n = sumario[f"{NOVO}-{sv}-{fase}"]
-            for k, tol in (("raster_total_ms", 0.3 * 0 + 5), ("capa_atraso_p95", 15)):
+            for k, tol in (("raster_total_ms", 5), ("capa_atraso_p95", 15), ("capa_sem_imagem_pct", 10)):
                 ok = n[k] <= a[k] * (1 + MARGEM / 100) + tol; print(("OK   " if ok else "FALHA"), f"{sv} {fase} {k}: {n[k]} (novo) vs {a[k]} ({REF}), margem {MARGEM:g}%")
                 if not ok: bad.append((sv, fase, k))
 sys.exit(1 if bad else 0)

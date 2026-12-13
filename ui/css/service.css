@@ -888,6 +888,15 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 
     /* números do Top 10 e etiquetas das capas sem filtros por elemento (cada um era uma camada própria a refazer a cada quadro) */
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num { filter: none; }
+
+    /* filas leves na rolagem lateral: cada bloco novo de capas que entra tem de ser desenhado de novo, e a sombra de 24 px de cada capa (invisível sobre o fundo escuro) e o número do Top 10
+       recortado pelo texto (background-clip: text, uma camada extra de composição por número, de ~10 rem) pesavam em cada bloco («trava» de capas em capas). Sem sombra; número de uma cor só (o tom médio do degradê, branco quente);
+       em foco ou toque passa à cor do serviço, também lisa. O Mac fica com o degradê. */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-row-track .fp-poster.is-filled { box-shadow: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num {
+        background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #C6BFB5; -webkit-text-fill-color: #C6BFB5;
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num { color: var(--vd-svc); -webkit-text-fill-color: var(--vd-svc); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-order { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20, 12, 16, 0.78); }
 }
 .fp-hero-glass { display: none; }

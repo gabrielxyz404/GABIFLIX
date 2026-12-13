@@ -157,7 +157,7 @@
     // Capas das filas horizontais: o carregamento preguiçoso nativo só pede a imagem quando a capa já aparece dentro da fila (a margem dele não passa pelo recorte da própria fila), por isso numa rolagem rápida
     // cada capa nova entrava vazia, a imagem era pedida, descodificada e desenhada já com a fila a andar (a «trava» de capas em capas e o atraso do cartaz). Aqui cada fila observa as suas capas com a PRÓPRIA FILA
     // como raiz e uma margem de ARM_AHEAD px para os dois lados: o pedido e a descodificação fazem-se antes de a capa entrar. Só começa quando a fila está perto do ecrã na vertical (não pede as filas lá de baixo).
-    var ARM_AHEAD = 900, ARM_NEAR = 1200;
+    var ARM_AHEAD = 900, ARM_NEAR = 800;
     function armRow(track, ctx) {
         var imgs = [].slice.call(track.querySelectorAll('img[data-src]'));
         function go(im) { var u = im.getAttribute('data-src'); im.removeAttribute('data-src'); if (u) im.src = u; }

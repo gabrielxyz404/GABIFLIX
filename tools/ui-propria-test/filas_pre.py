@@ -43,7 +43,7 @@ def run():
                   await new Promise(function(r){setTimeout(r,800)});var im=[].slice.call(t.querySelectorAll('img'));return {atras:atras,semsrc:im.filter(function(i){return !i.getAttribute('src')}).length,n:im.length}}""")
                 check(f"{tag}: rolando a fila, nenhuma capa chega ao ecrã ainda por pedir e no fim todas têm imagem", falta["atras"] == 0 and falta["semsrc"] == 0 and falta["n"] > 10, falta)
                 check(f"{tag}: sem erros na consola", not errs, errs[:2])
-                if prof == "phone" and sv == "netflix":
+                if ENGINE == "chromium" and prof == "phone" and sv == "netflix":   # toque por CDP: só Chromium
                     # fling de toque: a capa que entra já está carregada
                     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
                     pg.evaluate("var t=document.querySelector('.fp-row-top10 .fp-row-track');window.__trk=t;t.scrollIntoView({block:'center'});t.scrollLeft=0"); pg.wait_for_timeout(800)

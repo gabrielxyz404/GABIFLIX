@@ -88,6 +88,7 @@ jobs:
           prova raiz raiz_leve.py
           prova subtest subtest_botao.py
           prova servico-final servico_final.py   # página de cada serviço (desenho «Vidro»): provas de aspeto e capturas com as imagens reais
+          prova filas-pre filas_pre.py   # capas das filas horizontais pedidas e descodificadas antes de entrarem no ecrã (telemóvel e Mac); falha no código anterior
           prova servico-topo-a servico_topo_a.py   # telemóvel: topo «Cinema» fixo, colado ao cimo, sem espaço vazio; Mac sem alterações (distâncias ao cimo medidas)
           if [ "$ENGINE" = chromium ]; then
             prova bugs bugs_fluidez.py
@@ -116,6 +117,14 @@ jobs:
         run: |
           mkdir -p /tmp/out/fluidez-servico; cd tools/ui-propria-test
           BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=40 RONDAS=4 CPU=4 SERV=netflix,disney JSON=cpu4 python3 fluidez_servico.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/fluidez-servico/fluidez-servico.log
+      - name: "Fling horizontal das filas (Top 10 e Filmes em alta), referência 9ffae1f51 x esta versão: rasterização e capas que entram sem imagem (só Chromium)"
+        if: matrix.motor == 'chromium'
+        continue-on-error: true
+        env:
+          OUT: /tmp/out/filas-fluidez
+        run: |
+          mkdir -p /tmp/out/filas-fluidez; cd tools/ui-propria-test
+          BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=30 RONDAS=4 CPU=4 SERV=netflix JSON=cpu4 python3 filas_fluidez.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/filas-fluidez/filas-fluidez.log
       - name: Guardar
         if: always()
         run: |
