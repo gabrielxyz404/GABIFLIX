@@ -25,7 +25,7 @@ if [[ "$1" == *so-capturas* ]]; then   # só as capturas do aspeto da versão no
   exit 0
 fi
 if [[ "$1" != *so-novo* ]]; then
-  python3 "$D/medir.py" apks/base.apk base "$OUT" 2>&1 | tee "$OUT/log-base.txt"
+  ABERTURA=1 python3 "$D/medir.py" apks/base.apk base "$OUT" 2>&1 | tee "$OUT/log-base.txt"
 fi
 ABERTURA=1 python3 "$D/medir.py" apks/novo.apk novo "$OUT" 2>&1 | tee "$OUT/log-novo.txt"
 exit 0
