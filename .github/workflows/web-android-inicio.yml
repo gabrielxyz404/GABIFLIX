@@ -22,7 +22,7 @@ jobs:
         run: pip install playwright pillow numpy >/dev/null
       - name: Servidores das duas versões (8097 antiga, 8098 nova)
         run: |
-          git worktree add --detach /tmp/vantiga 882ea7a3a; git worktree add --detach /tmp/vnova 021df7044ae96437bcb805b4c7b15f8a5b16066b
+          git worktree add --detach /tmp/vantiga 882ea7a3a; git worktree add --detach /tmp/vnova $GITHUB_SHA
           (cd /tmp/vantiga && nohup python3 -m http.server 8097 --bind 0.0.0.0 >/tmp/s1.log 2>&1 &)
           (cd /tmp/vnova && nohup python3 -m http.server 8098 --bind 0.0.0.0 >/tmp/s2.log 2>&1 &)
           sleep 2; for p in 8097 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done

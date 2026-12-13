@@ -49,6 +49,13 @@ def stats(a, lim=None):
             "gt16": round(100 * sum(1 for x in a if x > 16.7) / max(1, n), 1), "gt33": round(100 * sum(1 for x in a if x > 33.4) / max(1, n), 1)}
 
 VARIANTES = {   # diagnóstico: CSS injetado só pela bancada (nunca em ui/) para isolar o que pesa na fila de serviços da nova
+    "nova-camadas": ".fp-ini-svc{will-change:transform;contain:layout paint}",
+    "nova-plano": ".fp-ini-svc{background:color-mix(in srgb,var(--nv-b) 22%,#0d0e14)!important;box-shadow:none!important}",
+    "nova-plano-camadas": ".fp-ini-svc{background:color-mix(in srgb,var(--nv-b) 22%,#0d0e14)!important;box-shadow:none!important;will-change:transform;contain:layout paint}",
+    "nova-sembordas": ".fp-ini-svc{border-radius:0!important;box-shadow:none!important;background:#1c1d26!important;border:none!important}",
+    "nova-pequena": ".fp-ini-svcs{--w:104px!important;--h:64px!important}",
+    "nova-semlogo": ".fp-ini-svc .fp-lg{display:none!important}",
+    "nova-fixo": ".fp-ini-track{scroll-snap-type:none!important;overscroll-behavior-x:auto!important}.fp-ini-svc{will-change:transform;contain:layout paint}",
     "nova-snap0": ".fp-ini-track{scroll-snap-type:none!important}",
     "nova-sombra0": ".fp-ini-svc{box-shadow:none!important}",
     "nova-fundo0": ".fp-ini-svc{background:#1c1d26!important;box-shadow:none!important}",
