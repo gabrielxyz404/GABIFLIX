@@ -44,6 +44,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
     int accent;              // cor do anel de seleção (0 = branco)
     float focusScale;        // 0 = o de sempre
     boolean bigNum;          // numeral grande (Top 10)
+    boolean textBase;        // Continuar a ver do Início: o texto numa base lisa por baixo da imagem (letra grande, 28 px de desenho), sem degradê
     boolean numGradient;     // numeral cheio com degradê vertical na cor do serviço
     int numColor1, numColor2;
     int glow;                // cor do brilho suave ao redor do selecionado (0 = nenhum)
@@ -146,20 +147,26 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         p.addView(num, nl);
         View bar = new View(c);
         bar.setBackgroundColor(0x99000000);
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 5), Gravity.BOTTOM);
-        bl.setMargins(Ui.dp(c, 8), 0, Ui.dp(c, 8), Ui.dp(c, 8));
+        final int barH = textBase ? Ui.du(c, 8) : Ui.dp(c, 5), barM = textBase ? 0 : Ui.dp(c, 8);
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barH, Gravity.BOTTOM);
+        bl.setMargins(barM, 0, barM, barM);
         p.addView(bar, bl);
         View fill = new View(c);
-        fill.setBackgroundColor(0xFFE50914);
-        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(0, Ui.dp(c, 5), Gravity.BOTTOM | Gravity.START);
-        fl.setMargins(Ui.dp(c, 8), 0, 0, Ui.dp(c, 8));
+        fill.setBackgroundColor(textBase ? 0xFFF2434D : 0xFFE50914);
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(0, barH, Gravity.BOTTOM | Gravity.START);
+        fl.setMargins(barM, 0, 0, barM);
         p.addView(fill, fl);
-        TextView lab = Ui.text(c, "", 12, true, Ui.TEXT);
+        TextView lab = textBase ? Ui.textPx(c, "", 28, true, Ui.TEXT) : Ui.text(c, "", 12, true, Ui.TEXT);
         TvHomeActivity.outfit(lab, 600);
-        lab.setMaxLines(3);
+        lab.setMaxLines(textBase ? 2 : 3);
         lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        lab.setPadding(Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16));
-        lab.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
+        if (textBase) {
+            lab.setPadding(Ui.du(c, 14), Ui.du(c, 8), Ui.du(c, 14), Ui.du(c, 24));   // por baixo fica a barra de progresso (8 px)
+            lab.setBackgroundColor(0xFF16161C);
+        } else {
+            lab.setPadding(Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16));
+            lab.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xE6000000, 0x00000000}));
+        }
         lab.setVisibility(View.GONE);
         p.addView(lab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         if (cinema) { p.setBackground(Ui.round(Ui.CARD, Ui.dp(c, 10))); p.setForeground(Ui.focusRingSolid(c, 10, 3, Ui.INK)); }
@@ -318,6 +325,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         StringBuilder b = new StringBuilder(n);
         if (!k.line2.isEmpty()) b.append('\n').append(k.line2);
         if (!k.line2.isEmpty() && !k.badge.isEmpty()) b.append('\n').append(k.badge);
+        if (b.indexOf("faltam ") >= 0) { String t = b.toString().replaceAll("faltam (\\d+) min", "$1 min restantes"); return t; }
         return b.toString();
     }
 
@@ -329,9 +337,9 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (k != null && k.pct >= 0) {
             holder.bar.setVisibility(View.VISIBLE);
             holder.fill.setVisibility(View.VISIBLE);
-            int full = wPx - Ui.dp(holder.poster.getContext(), 16);
+            int full = wPx - (textBase ? 0 : Ui.dp(holder.poster.getContext(), 16));
             ViewGroup.LayoutParams lp = holder.fill.getLayoutParams();
-            int want = Math.max(Ui.dp(holder.poster.getContext(), 4), (int) (full * Math.min(1.0, off / (double) dur)));
+            int want = Math.max(Ui.dp(holder.poster.getContext(), 4),  (int) (full * Math.min(1.0, off / (double) dur)));
             if (lp.width != want) { lp.width = want; holder.fill.setLayoutParams(lp); }
         } else {
             holder.bar.setVisibility(View.GONE);

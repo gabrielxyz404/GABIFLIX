@@ -42,7 +42,9 @@ public class TvHomeActivity extends TvBase {
     private Abertura abertura;   // só no arranque a frio
     RecyclerView list;   // pacote: TvTestHooks (a fila de serviços)
     private ImageView heroA, heroB, heroFront;   // duas imagens que se alternam: a nova aparece por cima da antiga, de uma vez, quando está pronta (sem piscar, sem animar)
-    private TextView heroTag, heroTitle, heroMeta, heroPlay, heroLater;
+    private TextView heroTag, heroTitle, heroMeta;
+    private Ui.IconBtn heroPlay, heroLater;
+    private int heroPanelW;
     private final View[] dotViews = new View[RECS];
     private final java.util.List<View> topBtns = new java.util.ArrayList<>();
     private View topLast;                 // o botão do topo onde o foco esteve por último
@@ -218,7 +220,7 @@ public class TvHomeActivity extends TvBase {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setClipChildren(false);
 
-        // ---------- 1) a recomendação: imagem grande até ao topo, o painel translúcido e, por cima, o logo e os botões do topo ----------
+        // ---------- 1) a recomendação: imagem grande até ao topo, o texto direto sobre ela (véu dentro do bitmap) e, por cima, o logo e os botões do topo ----------
         FrameLayout hero = new FrameLayout(this);
         FrameLayout artBox = new FrameLayout(this);   // as duas imagens ficam juntas aqui: o Z delas só ordena dentro desta caixa (o painel e o topo ficam sempre por cima)
         heroA = new ImageView(this);
@@ -234,14 +236,15 @@ public class TvHomeActivity extends TvBase {
         heroFront = heroA;
         // sem vistas de véu por cima da imagem: o esmaecimento (esquerda, baixo, cima) vem desenhado dentro do próprio bitmap do destaque (HeroScrim), uma vez por imagem
 
-        // topo: só o logo à esquerda; à direita os botões pequenos (a mesma função de sempre)
+        final int sx = Ui.safeX(this), sy = Ui.safeY(this);
+        // topo: só o logo à esquerda; à direita os botões redondos (a mesma função de sempre), tudo dentro da zona segura
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.dp(this, 6));   // zona segura (5 %)
+        top.setPadding(sx, sy, sx, Ui.du(this, 6));
         top.setClipChildren(false);
         top.setClipToPadding(false);
-        TextView logo = Ui.text(this, "FramePlay", 28, true, 0xFFFFFFFF);
+        TextView logo = Ui.textPx(this, "FramePlay", 56, true, 0xFFFFFFFF);
         logo.setTypeface(Ui.interXBold(this));
         logo.setLetterSpacing(-0.02f);
         SpannableString ls = new SpannableString("FramePlay");
@@ -280,96 +283,86 @@ public class TvHomeActivity extends TvBase {
         }
         hero.addView(top, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
-        // o painel translúcido (só semitransparente, sem desfoque): a etiqueta do serviço, o título, o ano e o tipo, e os dois botões
+        // o texto direto sobre a imagem (sem caixa nem vidro): a linha do serviço, o título, o ano e o tipo, e os dois botões
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setClipChildren(false);   // o botão selecionado cresce sem ser cortado
         panel.setClipToPadding(false);
-        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));   // sem caixa: o texto assenta direto na imagem (alinhado com o logo, pela margem); a folga deixa o botão selecionado crescer sem ser cortado pela vista
-        heroTag = Ui.text(this, "", 11, true, 0xFFFFFFFF);
-        heroTag.setTypeface(Ui.inter(this, true));
-        heroTag.setLetterSpacing(0.06f);
+        int pp = Ui.du(this, 12);
+        panel.setPadding(pp, pp, pp, pp);   // a folga deixa o botão selecionado crescer sem ser cortado pela vista
+        heroTag = Ui.textPx(this, "", 30, false, 0xE6FFFFFF);   // «● Em alta na HBO Max»: frase, com um ponto na cor do serviço
         heroTag.setSingleLine(true);
-        heroTag.setPadding(Ui.dp(this, 9), Ui.dp(this, 3), Ui.dp(this, 9), Ui.dp(this, 3));
         panel.addView(heroTag, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        heroTitle = Ui.text(this, "", 32, true, 0xFFFFFFFF);
-        heroTitle.setTypeface(Ui.interXBold(this));
+        heroTitle = Ui.textPx(this, "", 96, true, 0xFFFFFFFF);
         heroTitle.setMaxLines(2);
         heroTitle.setLineSpacing(0, 0.98f);
         heroTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.topMargin = Ui.dp(this, 10);
+        tl.topMargin = Ui.du(this, 8);
         panel.addView(heroTitle, tl);
-        heroMeta = Ui.text(this, "", 14, false, 0xE6FFFFFF);
-        outfit(heroMeta, 500);   // a Outfit já está carregada (botões do topo): nenhum ficheiro de fonte a mais
+        heroMeta = Ui.textPx(this, "", 32, false, 0xE6FFFFFF);
         heroMeta.setSingleLine(true);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ml.topMargin = Ui.dp(this, 4);
+        ml.topMargin = Ui.du(this, 8);
         panel.addView(heroMeta, ml);
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
         btns.setClipChildren(false);
-        heroPlay = Ui.cinemaButton(this, "▶  Ver", true);
-        heroLater = Ui.cinemaButton(this, "+  Mais Tarde", false);
+        heroPlay = new Ui.IconBtn(this, "play", "Ver", true);
+        heroLater = new Ui.IconBtn(this, "plus", "Mais Tarde", false);
         btns.addView(heroPlay);
-        btns.addView(Ui.space(this, 10, 1));
+        btns.addView(Ui.space(this, 8, 1));
         btns.addView(heroLater);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.topMargin = Ui.dp(this, 14);
+        bl.topMargin = Ui.du(this, 20);
         panel.addView(btns, bl);
-        for (TextView hb : new TextView[]{heroPlay, heroLater}) hb.setOnFocusChangeListener((v, has) -> {   // só a escala (110 ms): sem elevação, a sombra de uma vista elevada refaz-se a cada quadro
-            float sc = has ? 1.06f : 1f;
-            v.animate().scaleX(sc).scaleY(sc).setDuration(110).start();
-        });
         heroPlay.setOnClickListener(v -> openRec());
         heroLater.setOnClickListener(v -> toggleLater());
         heroPlay.setOnKeyListener((v, code, ev) -> heroKey(code, ev, true));
         heroLater.setOnKeyListener((v, code, ev) -> heroKey(code, ev, false));
-        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(this, 440), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        pl.leftMargin = Ui.dp(this, 38); pl.bottomMargin = Ui.dp(this, 12);
+        heroPanelW = Math.round(getResources().getDisplayMetrics().widthPixels * 0.58f);
+        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(heroPanelW, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
+        pl.leftMargin = sx - pp; pl.bottomMargin = Ui.du(this, 24) - pp;
         hero.addView(panel, pl);
-        // pontos: qual dos 5 destaques está no ecrã (só cor, sem animar nada)
+        // pontos: qual dos 5 destaques está no ecrã (só cor, 14 px, sem cápsula)
         LinearLayout dots = new LinearLayout(this);
         dots.setOrientation(LinearLayout.HORIZONTAL);
         dots.setGravity(Gravity.CENTER_VERTICAL);
-        dots.setBackground(Ui.round(0x66000000, Ui.dp(this, 10)));
-        dots.setPadding(Ui.dp(this, 10), Ui.dp(this, 7), Ui.dp(this, 4), Ui.dp(this, 7));
         for (int i = 0; i < RECS; i++) {
             View d = new View(this);
-            d.setBackground(Ui.round(0x59FFFFFF, Ui.dp(this, 4)));
-            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.dp(this, 8), Ui.dp(this, 8));
-            dl.rightMargin = Ui.dp(this, 6);
+            d.setBackground(Ui.round(0x80FFFFFF, Ui.du(this, 7)));
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.du(this, 14), Ui.du(this, 14));
+            dl.leftMargin = Ui.du(this, 10);
             dots.addView(d, dl);
             dotViews[i] = d;
         }
         FrameLayout.LayoutParams dsl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
-        dsl.rightMargin = Ui.dp(this, 48); dsl.bottomMargin = Ui.dp(this, 26);
+        dsl.rightMargin = sx; dsl.bottomMargin = Ui.du(this, 34);
         hero.addView(dots, dsl);
-        int cr = Ui.dp(this, 24);
+        int cr = Ui.du(this, 40);
         hero.addView(new Corner(this), new FrameLayout.LayoutParams(cr, cr, Gravity.BOTTOM | Gravity.START));
         View cornerR = new Corner(this);
         cornerR.setScaleX(-1f);
         hero.addView(cornerR, new FrameLayout.LayoutParams(cr, cr, Gravity.BOTTOM | Gravity.END));
         root.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver: o fundo com o toque de vermelho fica só aqui
+        LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver
         lower.setOrientation(LinearLayout.VERTICAL);
         lower.setClipChildren(false);
-        lower.setBackgroundColor(BG);   // fundo liso (sem o brilho vermelho: um degradê a menos por quadro)
-        lower.setPadding(0, 0, 0, Math.max(0, Ui.safeY(this) - 28));   // zona segura: a última fila fica a pelo menos 5 % da borda de baixo
+        lower.setBackgroundColor(BG);   // fundo liso (neutro quase preto, sem brilho nem degradê)
+        lower.setPadding(0, 0, 0, Math.max(0, sy - Ui.du(this, 12)));   // zona segura: a última fila termina a pelo menos 5 % da borda de baixo
         // ---------- 2) Os teus serviços ----------
         LinearLayout shelf = new LinearLayout(this);
         shelf.setOrientation(LinearLayout.VERTICAL);
         shelf.setClipChildren(false);
-        shelf.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 2));
-        TextView head = Ui.text(this, "Os teus serviços", 16, true, 0xFFE9E9EE);
-        outfit(head, 600);
+        shelf.setPadding(0, Ui.du(this, 28), 0, 0);
+        TextView head = Ui.textPx(this, "Os teus serviços", 40, true, 0xFFE9E9EE);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hl.setMargins(Ui.dp(this, 48), 0, 0, 0);
+        hl.setMargins(sx, 0, 0, Ui.du(this, 4));
         shelf.addView(head, hl);
         list = PosterAdapter.list(this);
         list.setClipChildren(false);
-        list.setPadding(Ui.dp(this, 42), 0, Ui.dp(this, 42), 0);
+        list.setPadding(sx - Ui.du(this, 12), 0, sx, 0);
         PosterAdapter.Linear hlm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
         hlm.smooth = false;
         list.setLayoutManager(hlm);
@@ -383,22 +376,22 @@ public class TvHomeActivity extends TvBase {
         contBox = new LinearLayout(this);
         contBox.setOrientation(LinearLayout.VERTICAL);
         contBox.setClipChildren(false);
-        contBox.setPadding(0, 0, 0, Ui.dp(this, 12));
+        contBox.setPadding(0, Ui.du(this, 24), 0, 0);
         contBox.setVisibility(View.GONE);
-        TextView ch = Ui.text(this, "Continuar a ver", 16, true, 0xFFE9E9EE);
-        outfit(ch, 600);
+        TextView ch = Ui.textPx(this, "Continuar a ver", 40, true, 0xFFE9E9EE);
         LinearLayout.LayoutParams chl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        chl.setMargins(Ui.dp(this, 48), 0, 0, Ui.dp(this, 2));
+        chl.setMargins(sx, 0, 0, Ui.du(this, 2));
         contBox.addView(ch, chl);
         contList = PosterAdapter.list(this);
         contList.setClipChildren(false);
-        contList.setPadding(Ui.dp(this, 41), 0, Ui.dp(this, 41), 0);
+        contList.setPadding(sx - Ui.du(this, 14), 0, sx, 0);
         PosterAdapter.Linear clm = new PosterAdapter.Linear(this, RecyclerView.HORIZONTAL);
         PosterAdapter.armExtra(contList, clm, Ui.dp(this, 320));
         contList.setLayoutManager(clm);
         contList.setItemViewCacheSize(4);
-        contAdapter = new PosterAdapter(150, 84); // largo (16:9): a imagem de fundo do título
+        contAdapter = new PosterAdapter(Ui.duDp(this, 300), Ui.duDp(this, 168)); // largo (16:9): a imagem de fundo do título; o texto fica numa base lisa por baixo
         contAdapter.progress = true;
+        contAdapter.textBase = true;
         contAdapter.opener = this::openContinue;
         contAdapter.longPress = (item, pos) -> removeDialog(item);
         contList.setAdapter(contAdapter);
@@ -552,27 +545,32 @@ public class TvHomeActivity extends TvBase {
         for (int i = 0; i < RECS; i++) {
             Feature f = features.get(Services.ALL.get(i).id);
             dotViews[i].setVisibility(f != null && f.meta != null || i == recPos ? View.VISIBLE : View.GONE);
-            ((GradientDrawable) dotViews[i].getBackground()).setColor(i == recPos ? 0xFFFFFFFF : 0x59FFFFFF);
+            ((GradientDrawable) dotViews[i].getBackground()).setColor(i == recPos ? 0xFFFFFFFF : 0x66FFFFFF);
         }
     }
 
-    private static boolean darkOn(String id) { return id.equals("appletv") || id.equals("globoplay") || id.equals("cinemateca"); }
+    /** o título: numa linha a 96 px; se não couber, em duas linhas a 72 px */
+    private void setHeroTitle(String t) {
+        float w = heroPanelW - 2 * Ui.du(this, 12);
+        heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 96 * Ui.scale(this));
+        heroTitle.setText(t);
+        if (heroTitle.getPaint().measureText(t) > w) heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * Ui.scale(this));
+    }
 
     private void paintPanel(Services.Service s, Feature f) {
         int brand = Ui.parseColor(s.color, look(s.id)[0]);
-        boolean dark = darkOn(s.id);
-        String art = ART.containsKey(s.id) ? ART.get(s.id) : "NO";
-        heroTag.setTextColor(dark ? 0xFF0B0B0E : 0xFFFFFFFF);
-        heroTag.setBackground(Ui.round(brand, Ui.dp(this, 6)));
+        String art = ART.containsKey(s.id) ? ART.get(s.id).toLowerCase(java.util.Locale.ROOT) : "no";
+        String tag = f == null ? s.name : "Em alta " + art + " " + s.name;
+        SpannableString ts = new SpannableString("●  " + tag);
+        ts.setSpan(new ForegroundColorSpan(brand), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // o ponto na cor do serviço
+        heroTag.setText(ts);
         if (f == null) {
-            heroTag.setText(s.name.toUpperCase());
-            heroTitle.setText(s.name);
+            setHeroTitle(s.name);
             heroMeta.setText("Ver catálogo");
             heroLater.setVisibility(View.GONE);
             return;
         }
-        heroTag.setText("EM ALTA " + art + " " + s.name.toUpperCase());
-        heroTitle.setText(f.title);
+        setHeroTitle(f.title);
         String kind = "series".equals(f.type) ? "Série" : "Filme";
         heroMeta.setText(f.info.isEmpty() ? kind : f.info + "  ·  " + kind);
         heroLater.setVisibility(View.VISIBLE);
@@ -580,7 +578,7 @@ public class TvHomeActivity extends TvBase {
         if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + s.id + "|" + f.title);
     }
 
-    private void paintLater(boolean in) { heroLater.setText(in ? "✓  Na lista" : "+  Mais Tarde"); }
+    private void paintLater(boolean in) { heroLater.setLabel(in ? "Na lista" : "Mais Tarde"); heroLater.setIcon(in ? "check" : "plus"); }
 
     private Feature current() { return recPos < 0 ? null : features.get(Services.ALL.get(recPos).id); }
 
@@ -844,7 +842,7 @@ public class TvHomeActivity extends TvBase {
 
     /** cartões de serviço: o logo grande sobre a cor do serviço (vidro tingido, desenhado uma vez); selecionado sobe um pouco e ganha o contorno claro (110 ms) */
     private final class Cards extends RecyclerView.Adapter<Cards.CH> {
-        private static final int W_DP = 156, H_DP = 92;
+        private static final int W_PX = 280, H_PX = 168;   // px de desenho (1080p), escalados à altura do ecrã
 
         final class CH extends RecyclerView.ViewHolder {
             final TextView name;
@@ -856,13 +854,12 @@ public class TvHomeActivity extends TvBase {
         public CH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             Context c = parent.getContext();
             FrameLayout f = new FrameLayout(c);
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(Ui.dp(c, W_DP), Ui.dp(c, H_DP));
-            lp.setMargins(Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 12)); // espaço para o cartão subir sem ser cortado
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(Ui.du(c, W_PX), Ui.du(c, H_PX));
+            lp.setMargins(Ui.du(c, 12), Ui.du(c, 14), Ui.du(c, 12), Ui.du(c, 18)); // espaço para o cartão subir sem ser cortado
             f.setLayoutParams(lp);
             f.setFocusable(true);
             f.setClickable(true);
-            TextView name = Ui.text(c, "", 17, true, Ui.TEXT);
-            outfit(name, 700);
+            TextView name = Ui.textPx(c, "", 32, true, Ui.TEXT);
             name.setGravity(Gravity.CENTER);
             name.setMaxLines(2);
             name.setEllipsize(TextUtils.TruncateAt.END);
@@ -874,7 +871,7 @@ public class TvHomeActivity extends TvBase {
             logo.setVisibility(View.GONE);
             f.addView(logo, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             CH h = new CH(f, name, logo);
-            final float lift = Ui.dp(c, 4);
+            final float lift = Ui.du(c, 8);
             f.setOnFocusChangeListener((v, has) -> {
                 float sc = has ? 1.06f : 1f;
                 v.animate().scaleX(sc).scaleY(sc).translationY(has ? -lift : 0f).setDuration(110).start();
@@ -901,14 +898,14 @@ public class TvHomeActivity extends TvBase {
             Context c = h.itemView.getContext();
             // cartão liso numa só cor do serviço (sem degradês nem reflexos: uma só cor é quase de graça a cada quadro) com o aro claro do foco por cima
             int brand = Ui.parseColor(s.color, look[0]);
-            h.itemView.setBackground(Ui.round(look[1], Ui.dp(c, 20)));
-            ((FrameLayout) h.itemView).setForeground(Ui.focusRingGlow(c, 20, brand));
+            h.itemView.setBackground(Ui.round(look[1], Ui.du(c, 24)));
+            ((FrameLayout) h.itemView).setForeground(Ui.focusRingGlow(c, Ui.duDp(c, 24), brand));
             h.name.setText(s.name);
             h.name.setTextColor(look[0]);
             android.graphics.Bitmap lb = ServiceLogos.bitmap(c, s.id);
             if (lb != null) {
                 int[] pad = ServiceLogos.padDp(ServiceLogos.aspect(lb));   // as margens por forma, pensadas para 86 x 84 dp, escaladas ao cartão
-                h.logo.setPadding(Ui.dp(c, pad[0] * W_DP / 86f), Ui.dp(c, pad[1] * H_DP / 84f), Ui.dp(c, pad[0] * W_DP / 86f), Ui.dp(c, pad[1] * H_DP / 84f));
+                h.logo.setPadding(Ui.dp(c, pad[0] * (W_PX / 2f) / 86f), Ui.dp(c, pad[1] * (H_PX / 2f) / 84f), Ui.dp(c, pad[0] * (W_PX / 2f) / 86f), Ui.dp(c, pad[1] * (H_PX / 2f) / 84f));
                 h.logo.setImageBitmap(lb);
                 h.logo.setVisibility(View.VISIBLE); h.name.setVisibility(View.GONE);
             } else {
@@ -918,7 +915,7 @@ public class TvHomeActivity extends TvBase {
             boolean has = h.itemView.hasFocus();
             h.itemView.setScaleX(has ? 1.06f : 1f);
             h.itemView.setScaleY(has ? 1.06f : 1f);
-            h.itemView.setTranslationY(has ? -Ui.dp(c, 4) : 0f);
+            h.itemView.setTranslationY(has ? -Ui.du(c, 8) : 0f);
         }
 
         @Override public int getItemCount() { return N; }

@@ -51,7 +51,8 @@ public class TvCatalogActivity extends TvBase {
     private ImageView spotBg, spotBg2, spotCur;   // dois fundos que se alternam: o novo aparece por cima do antigo (sem corte, mesmo vindo da memória)
     private FrameLayout spotCard;               // o cartão grande do destaque (cantos arredondados, imagem real e o painel de vidro por cima)
     private LinearLayout spotBox, spotBtns;      // spotBox: o painel de vidro (selos, título, informação e botões)
-    private TextView spotBadge, spotKicker, spotTitle, spotMeta, spotDesc, spotPlay, spotMore;
+    private TextView spotTitle, spotMeta, spotDesc;
+    private Ui.IconBtn spotPlay, spotMore;
     private JSONObject spotPending, featured;     // o que está (ou vai ficar) em cima; a recomendação de entrada
     private String spotUrl = "", spotLoadUrl = "";
     private int spotTok;
@@ -65,9 +66,9 @@ public class TvCatalogActivity extends TvBase {
 
     /** altura (dp) da lista de uma fileira */
     private int listDp() { return Ui.POSTER_H + 14; }
-    private static final int SPOT_FULL_DP = 252, SPOT_COMPACT_DP = 176;
+    private static final int SPOT_FULL_DP = 241, SPOT_COMPACT_DP = 176;   // 482 e 352 px de desenho (1080p)
     private static final int TITLE_SP = 30, TITLE_LONG_SP = 23;
-    private static final int CARD_MARGIN_DP = 28, PANEL_W_DP = 372;
+    private static final int CARD_MARGIN_DP = 28, PANEL_W_DP = 600;
 
     static final class RecycledViewPool extends RecyclerView.RecycledViewPool {
         RecycledViewPool() { setMaxRecycledViews(0, 40); setMaxRecycledViews(1, 40); setMaxRecycledViews(2, 24); }
@@ -87,41 +88,33 @@ public class TvCatalogActivity extends TvBase {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        // topo (desenho "B"): uma cápsula de vidro leve (sem desfoque: fundo liso semitransparente) com o nome do serviço, na cor do serviço, e os separadores num controlo segmentado
-        TextView name = Ui.text(this, service.name, 16, true, color);
-        name.setTypeface(Ui.inter(this, true));
+        // topo: o nome do serviço na cor do serviço e os separadores como texto; o ativo leva uma linha de 4 px por baixo (sem cápsula nem vidro)
+        TextView name = Ui.textPx(this, service.name, 36, true, color);
         name.setSingleLine(true);
-        name.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 14), 0);
+        name.setPadding(0, 0, Ui.du(this, 28), 0);
 
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setGravity(Gravity.CENTER_VERTICAL);
         for (int i = 0; i < service.tabs.length; i++) {
             final int idx = i;
-            TextView t = Ui.button(this, service.tabs[i], 0x00000000, Ui.TEXT);
-            t.setTextSize(14);
-            t.setTypeface(Ui.inter(this, false));
+            TextView t = Ui.textPx(this, service.tabs[i], 32, false, Ui.TEXT);
+            t.setFocusable(true);
+            t.setClickable(true);
+            t.setGravity(Gravity.CENTER);
             t.setOnClickListener(v -> selectTab(idx));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(Ui.dp(this, 2), 0, Ui.dp(this, 2), 0);
+            lp.setMargins(Ui.du(this, 4), 0, Ui.du(this, 4), 0);
             tabs.addView(t, lp);
             tabViews.add(t);
         }
 
-        LinearLayout capsule = new LinearLayout(this);
-        capsule.setOrientation(LinearLayout.HORIZONTAL);
-        capsule.setGravity(Gravity.CENTER_VERTICAL);
-        capsule.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4));
-        GradientDrawable capBg = Ui.round(0x1FFFFFFF, Ui.dp(this, 24)); capBg.setStroke(Ui.dp(this, 1), 0x29FFFFFF);
-        capsule.setBackground(capBg);
-        capsule.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        capsule.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.dp(this, 10));   // zona segura (5 %)
-        header.addView(capsule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        header.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), Ui.du(this, 8));   // zona segura (5 %)
+        header.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        header.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(header);
 
         buildSpot(root);
@@ -142,18 +135,17 @@ public class TvCatalogActivity extends TvBase {
         focusLater(spotPlay); // entra com o foco no "Ver"
     }
 
-    /** controlo segmentado: o separador ativo tem uma pílula suave, o selecionado (com o controle) fica claro */
+    /** separadores em texto: o ativo a branco semi-negrito com a linha de 4 px na cor do serviço; o selecionado (com o controle) fica numa pílula clara */
     private void paintTabs() {
-        int padX = Ui.dp(this, 16), padY = Ui.dp(this, 7);
+        int padX = Ui.du(this, 24), padY = Ui.du(this, 10);
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = i == tab;
             android.graphics.drawable.StateListDrawable sd = new android.graphics.drawable.StateListDrawable();
-            sd.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F1EA, Ui.dp(this, 20)));
-            sd.addState(new int[]{}, Ui.round(on ? 0x38FFFFFF : 0x00000000, Ui.dp(this, 20)));
-            t.setTextSize(14);
+            sd.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F1EA, Ui.du(this, 36)));
+            sd.addState(new int[]{}, on ? new Ui.Underline(color, Ui.du(this, 4), Ui.du(this, 24)) : new android.graphics.drawable.ColorDrawable(0));
             t.setTypeface(Ui.inter(this, on));
-            t.setPadding(padX, padY, padX, padY);
+            t.setPadding(padX, padY, padX, padY + Ui.du(this, 6));
             t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF0B0B0E, on ? 0xFFFFFFFF : 0xB3FFFFFF}));
             t.setBackground(sd);
         }
@@ -336,8 +328,8 @@ public class TvCatalogActivity extends TvBase {
     private void buildSpot(LinearLayout root) {
         // o cartão: cantos arredondados, a imagem real do título e, por cima, o painel de vidro (só semitransparente: sem desfoque, que pesa na TV)
         spotCard = new FrameLayout(this);
-        spotCard.setBackground(Ui.round(0x14FFFFFF, Ui.dp(this, 22)));
-        final float rad = Ui.dp(this, 22);
+        spotCard.setBackground(Ui.round(0x14FFFFFF, Ui.du(this, 40)));
+        final float rad = Ui.du(this, 40);
         spotCard.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), rad); }
         });
@@ -355,58 +347,36 @@ public class TvCatalogActivity extends TvBase {
 
         spotBox = new LinearLayout(this);
         spotBox.setOrientation(LinearLayout.VERTICAL);
-        spotBox.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 16));
-        GradientDrawable glass = Ui.round(0x38FFFFFF, Ui.dp(this, 18)); glass.setStroke(Ui.dp(this, 1), 0x4DFFFFFF);   // claro e transparente
-        spotBox.setBackground(glass);
+        spotBox.setClipChildren(false);
+        spotBox.setClipToPadding(false);
+        int bp = Ui.du(this, 12);
+        spotBox.setPadding(bp, bp, bp, bp);   // sem caixa nem vidro: o texto assenta direto na imagem (véu desenhado no bitmap)
 
-        // selos: «Em destaque» (só no título recomendado, na cor do serviço) e o tipo do título
-        LinearLayout badges = new LinearLayout(this);
-        badges.setOrientation(LinearLayout.HORIZONTAL);
-        badges.setGravity(Gravity.CENTER_VERTICAL);
-        spotBadge = Ui.text(this, "EM DESTAQUE", 12, true, 0xFFFFFFFF);
-        spotBadge.setTypeface(Ui.inter(this, true));
-                spotBadge.setSingleLine(true);
-        spotBadge.setBackground(Ui.round(color, Ui.dp(this, 6)));
-        spotBadge.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), Ui.dp(this, 8), Ui.dp(this, 3));
-        LinearLayout.LayoutParams bgl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bgl.rightMargin = Ui.dp(this, 6);
-        badges.addView(spotBadge, bgl);
-        spotKicker = Ui.text(this, "", 12, true, 0xFFFFFFFF);
-        spotKicker.setTypeface(Ui.inter(this, true));
-        spotKicker.setSingleLine(true);
-        spotKicker.setBackground(Ui.round(0xCC000000, Ui.dp(this, 6)));   // quase opaca: o «Filme» lia-se mal sobre imagens claras
-        spotKicker.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), Ui.dp(this, 8), Ui.dp(this, 3));
-        badges.addView(spotKicker, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        spotBox.addView(badges, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 26)));
+        // em cima o tipo, o ano e o género; por baixo o título grande (96 px, ou 72 px se for comprido)
+        spotMeta = Ui.textPx(this, "", 32, false, 0xFFFFFFFF);
+        spotMeta.setSingleLine(true);
+        spotBox.addView(spotMeta, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // título em Inter ExtraBold (uma ou duas linhas)
-        spotTitle = Ui.text(this, "", TITLE_SP, true, 0xFFFFFFFF);
-        spotTitle.setTypeface(Ui.interXBold(this));
+        spotTitle = Ui.textPx(this, "", 96, true, 0xFFFFFFFF);
         spotTitle.setMaxLines(2);
         spotTitle.setLineSpacing(0, 0.98f);
         spotTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.topMargin = Ui.dp(this, 8);
+        tl.topMargin = Ui.du(this, 6);
         spotBox.addView(spotTitle, tl);
-
-        spotMeta = Ui.text(this, "", 15, false, 0xFFFFFFFF);   // 30 px, branco puro: lê-se sobre o véu desenhado na imagem
-        spotMeta.setTypeface(Ui.inter(this, false));
-        spotMeta.setMinLines(1); spotMeta.setSingleLine(true);
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ml.topMargin = Ui.dp(this, 4);
-        spotBox.addView(spotMeta, ml);
-        // a sinopse não aparece no cartão (o painel fica limpo); o texto continua a ser pedido para o género
+        // a sinopse não aparece no cartão; o texto continua a ser pedido para o género
         spotDesc = Ui.text(this, "", 14, false, 0xBFFFFFFF);
 
         spotBtns = new LinearLayout(this);
         spotBtns.setOrientation(LinearLayout.HORIZONTAL);
-        spotPlay = Ui.cinemaButton(this, "▶  Ver", true);
-        spotMore = Ui.cinemaButton(this, "+  Mais tarde", false);   // põe (ou tira) o título da lista, como na ficha
+        spotBtns.setClipChildren(false);
+        spotPlay = new Ui.IconBtn(this, "play", "Ver", true);
+        spotMore = new Ui.IconBtn(this, "plus", "Mais Tarde", false);   // põe (ou tira) o título da lista, como na ficha
         spotBtns.addView(spotPlay);
-        spotBtns.addView(Ui.space(this, 10, 1));
+        spotBtns.addView(Ui.space(this, 8, 1));
         spotBtns.addView(spotMore);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.topMargin = Ui.dp(this, 12);
+        bl.topMargin = Ui.du(this, 28);
         spotBox.addView(spotBtns, bl);
         spotPlay.setOnClickListener(v -> { if (featured != null) openTitle(featured, true); });
         spotMore.setOnClickListener(v -> toggleLater());
@@ -417,8 +387,8 @@ public class TvCatalogActivity extends TvBase {
             if (code == android.view.KeyEvent.KEYCODE_DPAD_UP) { tabViews.get(tab).requestFocus(); return true; }
             return false;
         });
-        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(this, PANEL_W_DP), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.TOP);   // ancorado em cima: mudar de uma para duas linhas só mexe no que está por baixo
-        pl.leftMargin = Ui.dp(this, 16); pl.topMargin = Ui.dp(this, 16);
+        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.du(this, 1100), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.TOP);   // ancorado em cima: mudar de uma para duas linhas só mexe no que está por baixo
+        pl.leftMargin = Ui.du(this, 52); pl.topMargin = Ui.du(this, 52);
         spotCard.addView(spotBox, pl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP));
         cl.leftMargin = Ui.safeX(this); cl.rightMargin = Ui.safeX(this);
@@ -439,7 +409,7 @@ public class TvCatalogActivity extends TvBase {
         });
     }
 
-    private void paintLater(boolean in) { spotMore.setText(in ? "✓  Na lista" : "+  Mais tarde"); }
+    private void paintLater(boolean in) { spotMore.setLabel(in ? "Na lista" : "Mais Tarde"); spotMore.setIcon(in ? "check" : "plus"); }
 
     /** o botão diz «Na lista» quando o título em destaque já está na lista */
     private void refreshLater() {
@@ -481,9 +451,8 @@ public class TvCatalogActivity extends TvBase {
 
     /** os selos (tipo; «Em destaque» só no título recomendado) e, por baixo do título, o ano e o género */
     private void setSpotMeta(JSONObject m, String id) {
-        spotKicker.setText("series".equals(m.optString("type")) ? "Série" : "Filme");
-        spotBadge.setVisibility(m == featured ? View.VISIBLE : View.GONE);
         List<String> parts = new ArrayList<>();
+        parts.add("series".equals(m.optString("type")) ? "Série" : "Filme");
         if (!m.optString("releaseInfo").isEmpty()) parts.add(m.optString("releaseInfo"));
         String g = m.optString("genre", "");
         JSONArray ga = m.optJSONArray("genres");
@@ -493,12 +462,13 @@ public class TvCatalogActivity extends TvBase {
         spotMeta.setText(TextUtils.join("  ·  ", parts));
     }
 
-    /** o título numa ou duas linhas (30 sp); os muito compridos descem para 23 sp */
+    /** o título a 96 px de desenho; se não couber em duas linhas (ou for muito comprido), desce para 72 px */
     private void setSpotTitle(String name) {
-        float one = Ui.dp(this, PANEL_W_DP - 40);
-        spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, TITLE_SP);
+        float one = Ui.du(this, 1100 - 24);
+        float sc = Ui.scale(this);
+        spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 96 * sc);
         spotTitle.setText(name);
-        if (spotTitle.getPaint().measureText(name) > one * 1.8f) spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, TITLE_LONG_SP);
+        if (spotTitle.getPaint().measureText(name) > one * 1.8f) spotTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 72 * sc);
     }
 
     private final Runnable spotApply = new Runnable() {

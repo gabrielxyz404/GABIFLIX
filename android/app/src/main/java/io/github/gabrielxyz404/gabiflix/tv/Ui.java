@@ -480,4 +480,97 @@ final class Ui {
         ((Toggle) row.getChildAt(2)).set(on);
         ((TextView) row.getChildAt(1)).setText(on ? "Ligado" : "Desligado");
     }
+
+    /** escala do desenho de 1920x1080 para este ecrã (pela altura): os tamanhos «em px a 1080p» dos desenhos valem com qualquer densidade */
+    static float scale(Context c) { return c.getResources().getDisplayMetrics().heightPixels / 1080f; }
+
+    /** px do desenho de 1080p → px deste ecrã */
+    static int du(Context c, float designPx) { return Math.round(designPx * scale(c)); }
+
+    /** tamanho em dp equivalente a {@code designPx} (para as listas que recebem dp) */
+    static int duDp(Context c, float designPx) { return Math.round(designPx * scale(c) / c.getResources().getDisplayMetrics().density); }
+
+    /** texto em px do desenho de 1080p (com o piso de 24 px) em Inter 500 ({@code semi}: 600) */
+    static TextView textPx(Context c, String s, float designPx, boolean semi, int color) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextColor(color);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(designPx, 24f) * scale(c));
+        t.setTypeface(inter(c, semi));
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    /** a linha de 4 px sob o separador ativo: desenhada na base da vista (sem camadas) */
+    static final class Underline extends Drawable {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int h, inset;
+        Underline(int color, int h, int inset) { p.setColor(color); this.h = h; this.inset = inset; }
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            c.drawRoundRect(b.left + inset, b.bottom - h, b.right - inset, b.bottom, h / 2f, h / 2f, p);
+        }
+        @Override public void setAlpha(int a) { p.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { p.setColorFilter(f); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    /**
+     * Botão com ícone desenhado + texto (Ver, Mais Tarde): 76 px de altura, texto de 34 px, raio 36.
+     * Principal: claro. Secundário: contorno sobre vidro escuro. Com foco ficam os dois claros, com o aro branco e a escala de 1,06 (só transform).
+     */
+    static final class IconBtn extends LinearLayout {
+        private final ServiceIcon icon;
+        private final TextView label;
+        private String iconId;
+        private static final int DARK = 0xFF0B0B0F, LIGHT = 0xFFFFFFFF;
+
+        IconBtn(Context c, String iconId, String text, boolean primary) {
+            super(c);
+            this.iconId = iconId;
+            setOrientation(HORIZONTAL);
+            setGravity(Gravity.CENTER_VERTICAL);
+            int pad = du(c, 32);
+            setPadding(pad, 0, pad + du(c, 4), 0);
+            icon = new ServiceIcon(c);
+            icon.set(iconId, primary ? DARK : LIGHT);
+            addView(icon, new LayoutParams(du(c, 30), du(c, 30)));
+            label = textPx(c, text, 34, true, primary ? DARK : LIGHT);
+            LayoutParams ll = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            ll.leftMargin = du(c, 14);
+            addView(label, ll);
+            final int r = du(c, 38), ring = Math.max(2, du(c, 4)), gap = Math.max(2, du(c, 5));
+            GradientDrawable off = round(primary ? 0xFFF4F1EA : 0x73000000, r);
+            if (!primary) off.setStroke(Math.max(2, du(c, 2)), 0xB3FFFFFF);
+            GradientDrawable outer = new GradientDrawable(); outer.setColor(Color.TRANSPARENT); outer.setCornerRadius(r); outer.setStroke(ring, 0xFFFFFFFF);
+            android.graphics.drawable.LayerDrawable on = new android.graphics.drawable.LayerDrawable(new Drawable[]{outer, round(0xFFF4F1EA, r - gap)});
+            on.setLayerInset(1, gap + ring / 2, gap + ring / 2, gap + ring / 2, gap + ring / 2);
+            StateListDrawable s = new StateListDrawable();
+            s.addState(new int[]{android.R.attr.state_focused}, on);
+            s.addState(new int[]{}, off);
+            setBackground(s);
+            setFocusable(true);
+            setClickable(true);
+            this.primary = primary;
+            setMinimumHeight(du(c, 76));
+        }
+        private final boolean primary;
+
+        @Override protected void onMeasure(int w, int h) {
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec(du(getContext(), 76), MeasureSpec.EXACTLY));
+        }
+
+        void setLabel(String t) { if (!t.contentEquals(label.getText())) label.setText(t); }
+        void setIcon(String id) { if (!id.equals(iconId)) { iconId = id; icon.set(id, isFocused() || primary ? DARK : LIGHT); } }
+        CharSequence text() { return label.getText(); }
+
+        @Override protected void onFocusChanged(boolean gain, int dir, android.graphics.Rect prev) {
+            super.onFocusChanged(gain, dir, prev);
+            int fg = gain || primary ? DARK : LIGHT;
+            icon.set(iconId, fg);
+            label.setTextColor(fg);
+            float sc = gain ? 1.06f : 1f;
+            animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+        }
+    }
 }

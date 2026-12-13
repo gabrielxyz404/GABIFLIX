@@ -2,7 +2,6 @@ package io.github.gabrielxyz404.gabiflix.tv;
 
 import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -23,39 +22,36 @@ final class TvTopBar {
 
     interface Acoes { void later(); void search(); void update(); void account(); }
 
+    /** botão redondo de 76 px (ícone desenhado); com o foco fica claro (preenchimento creme, ícone escuro) e abre o nome ao lado. Sem halos nem cores vivas: só uma cor lisa. */
     static View pill(Activity a, String icon, String label) {
+        final int h = Ui.du(a, 76);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(Ui.dp(a, 11), 0, Ui.dp(a, 11), 0);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(Ui.du(a, 20), 0, Ui.du(a, 20), 0);
         box.setFocusable(true);
         box.setClickable(true);
         box.setContentDescription(label);
         StateListDrawable bg = new StateListDrawable();
-        GradientDrawable halo = new GradientDrawable(); halo.setCornerRadius(Ui.dp(a, 30)); halo.setColor(0x33E50914);
-        GradientDrawable on = Ui.round(RED, Ui.dp(a, 24)); on.setStroke(Ui.dp(a, 1), 0xCCFFFFFF);
-        LayerDrawable lon = new LayerDrawable(new android.graphics.drawable.Drawable[]{halo, on});
-        lon.setLayerInset(1, Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
-        GradientDrawable off = Ui.round(0xB3101014, Ui.dp(a, 24)); off.setStroke(Ui.dp(a, 1), 0x40FFFFFF);
-        LayerDrawable loff = new LayerDrawable(new android.graphics.drawable.Drawable[]{new GradientDrawable(), off});
-        loff.setLayerInset(1, Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
-        bg.addState(new int[]{android.R.attr.state_focused}, lon);
-        bg.addState(new int[]{}, loff);
+        GradientDrawable on = Ui.round(0xFFF4F1EA, h / 2f);
+        GradientDrawable off = Ui.round(0xB3101014, h / 2f); off.setStroke(Math.max(2, Ui.du(a, 2)), 0x4DFFFFFF);
+        bg.addState(new int[]{android.R.attr.state_focused}, on);
+        bg.addState(new int[]{}, off);
         box.setBackground(bg);
-        ServiceIcon ic = new ServiceIcon(a);
+        final ServiceIcon ic = new ServiceIcon(a);
         ic.set(icon, 0xFFFFFFFF);
-        box.addView(ic, new LinearLayout.LayoutParams(Ui.dp(a, 24), Ui.dp(a, 24)));
-        TextView t = Ui.text(a, label, 15, true, Ui.TEXT);
-        TvHomeActivity.outfit(t, 600);
+        box.addView(ic, new LinearLayout.LayoutParams(Ui.du(a, 36), Ui.du(a, 36)));
+        final TextView t = Ui.textPx(a, label, 30, true, 0xFF0B0B0F);
         t.setVisibility(View.GONE);
-        t.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 4), 0);
+        t.setPadding(Ui.du(a, 12), 0, Ui.du(a, 4), 0);
         box.addView(t);
         box.setOnFocusChangeListener((v, has) -> {
             t.setVisibility(has ? View.VISIBLE : View.GONE);
-            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(140).start();
+            ic.set(icon, has ? 0xFF0B0B0F : 0xFFFFFFFF);
+            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(110).start();
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(a, 52));
-        lp.leftMargin = Ui.dp(a, 6); lp.rightMargin = Ui.dp(a, 6);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, h);
+        lp.leftMargin = Ui.du(a, 20); lp.rightMargin = 0;
         box.setLayoutParams(lp);
         return box;
     }

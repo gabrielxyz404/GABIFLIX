@@ -129,6 +129,20 @@ class ServiceIcon extends View {
                 p.addRoundRect(new RectF(18, 58, 82, 92), new float[]{30, 30, 30, 30, 6, 6, 6, 6}, Path.Direction.CW);
                 c.drawPath(p, fill);
                 break;
+            case "play": // triângulo cheio (centro de massa no centro da caixa)
+                p.moveTo(26, 12); p.lineTo(86, 50); p.lineTo(26, 88); p.close();
+                c.drawPath(p, fill);
+                break;
+            case "plus":
+                line.setStrokeWidth(12);
+                c.drawLine(50, 14, 50, 86, line);
+                c.drawLine(14, 50, 86, 50, line);
+                break;
+            case "check":
+                line.setStrokeWidth(12);
+                p.moveTo(16, 54); p.lineTo(40, 78); p.lineTo(86, 24);
+                c.drawPath(p, line);
+                break;
             case "later": // relógio (como o "Mais Tarde" do celular)
                 line.setStrokeWidth(8);
                 c.drawCircle(50, 50, 36, line);
