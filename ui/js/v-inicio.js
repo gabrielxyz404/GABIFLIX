@@ -95,6 +95,29 @@
         paintContinue(); later(FP.on('library', paintContinue));
 
         page.appendChild(heroEl); page.appendChild(svcSec); page.appendChild(cwSec);
+        if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
+            var svcs = [].slice.call(svcTrack.querySelectorAll('.fp-ini-svc')), gridIndex = 0;
+            svcs.forEach(function (b, i) { b.addEventListener('focus', function () { gridIndex = i; }); });
+            var kbdOn = function (e) { if (e.key === 'Tab' || e.key.indexOf('Arrow') === 0) page.classList.add('is-kbd'); };
+            var kbdOff = function (e) { if (e.pointerType !== 'touch' && page.classList.contains('is-kbd')) page.classList.remove('is-kbd'); };
+            var keys = function (e) {
+                if (!page.isConnected || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.indexOf('Arrow') !== 0) return;
+                var t = e.target; if (t && (t.tagName === 'INPUT' || t.isContentEditable)) return;
+                if (page.querySelector('.fp-menu:not([hidden])')) return;   // com o menu aberto, as setas são do menu
+                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')), svcs, [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
+                var ae = document.activeElement, r = -1, i = -1, k;
+                for (k = 0; k < rs.length; k++) { i = rs[k].indexOf(ae); if (i >= 0) { r = k; break; } }
+                if (r < 0) { e.preventDefault(); var h = rs[1] || rs[0]; if (h) h[Math.max(0, Math.min(h.length - 1, gridIndex))].focus(); return; }
+                var to = null;
+                if (e.key === 'ArrowRight') to = rs[r][Math.min(rs[r].length - 1, i + 1)];
+                else if (e.key === 'ArrowLeft') to = rs[r][Math.max(0, i - 1)];
+                else if (e.key === 'ArrowDown' && r + 1 < rs.length) to = rs[r + 1][Math.min(rs[r + 1].length - 1, r === 0 ? gridIndex : i)];
+                else if (e.key === 'ArrowUp' && r > 0) to = rs[r - 1][Math.min(rs[r - 1].length - 1, r === 1 ? 0 : i)];
+                e.preventDefault(); if (to) { try { to.focus(); to.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (er) {} }
+            };
+            document.addEventListener('keydown', kbdOn, true); document.addEventListener('keydown', keys, true); document.addEventListener('pointermove', kbdOff, true); document.addEventListener('pointerdown', kbdOff, true);
+            later(function () { document.removeEventListener('keydown', kbdOn, true); document.removeEventListener('keydown', keys, true); document.removeEventListener('pointermove', kbdOff, true); document.removeEventListener('pointerdown', kbdOff, true); });
+        }
         {   // topo transparente sobre a imagem, 100 % opaco ao rolar (só troca uma classe)
             var solid = false;
             var onScroll = function () { var s2 = (w.scrollY || 0) > 24; if (s2 !== solid) { solid = s2; top.classList.toggle('is-solid', s2); } };
@@ -110,6 +133,31 @@
             }
         };
     };
+
+    // vidro do painel: a mesma imagem do destaque, na mesma posição e escala, desfocada e escurecida UMA vez num canvas pequeno (em vez de um filtro num elemento grande, que pesava ao trocar de destaque)
+    var BLUR = 22, K = 0.5, POS = { phone: 0.6, mac: 0.7 };
+    function bake(bg, panel, cv, mac) {
+        try {
+            var iw = bg.naturalWidth, ih = bg.naturalHeight, pw = panel.offsetWidth, ph = panel.offsetHeight, bw = bg.offsetWidth, bh = bg.offsetHeight; if (!iw || !pw || !bw) return;
+            var pad = Math.ceil(BLUR * 2.5), sc = Math.max(bw / iw, bh / ih), ox = bg.offsetLeft + (bw - iw * sc) * (mac ? POS.mac : POS.phone), oy = bg.offsetTop + (bh - ih * sc) * 0.25;
+            var px = panel.offsetLeft + panel.clientLeft - pad, py = panel.offsetTop + panel.clientTop - pad;   // canto do painel, com a margem que o desfoque também lê
+            var cw = Math.max(1, Math.round(panel.clientWidth * K)), ch = Math.max(1, Math.round(panel.clientHeight * K));
+            var big = document.createElement('canvas'); big.width = Math.round(cw + 2 * pad * K); big.height = Math.round(ch + 2 * pad * K);
+            var g = big.getContext('2d'), live = 'filter' in g;
+            if (live) g.filter = 'blur(' + (BLUR * K) + 'px) saturate(1.25)' + (mac ? ' brightness(0.7)' : '');
+            else g.imageSmoothingQuality = 'high';
+            g.drawImage(bg, 0, 0, iw, ih, (ox - px) * K, (oy - py) * K, iw * sc * K, ih * sc * K);
+            cv.width = cw; cv.height = ch; var c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
+            if (live) c.drawImage(big, pad * K, pad * K, cw, ch, 0, 0, cw, ch);
+            else {   // sem filtro no canvas (WebKit antigo): desfoque por reduções e ampliações sucessivas
+                var t = document.createElement('canvas'); t.width = Math.max(2, Math.round(big.width / 6)); t.height = Math.max(2, Math.round(big.height / 6)); var tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
+                tg.drawImage(big, 0, 0, t.width, t.height); g.clearRect(0, 0, big.width, big.height); g.drawImage(t, 0, 0, big.width, big.height);
+                c.drawImage(big, pad * K, pad * K, cw, ch, 0, 0, cw, ch);
+                if (mac) { c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(0, 0, cw, ch); }
+            }
+            cv.classList.add('is-baked');
+        } catch (e) { cv.remove(); }
+    }
 
     // ---------- destaque ----------
     function hero(mac) {
@@ -162,9 +210,9 @@
             box.style.setProperty('--ini-svc', s.color);
             var sl = el('div', 'fp-ini-slide');
             var url = src(m), small = shown(m), bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; if (first) bg.setAttribute('fetchpriority', 'high'); else bg.loading = 'lazy';
-            bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; sl.appendChild(bg);   // um só pedido por imagem, no tamanho do ecrã
+            bg.onload = function () { bake(bg, panel, cv, mac); }; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; sl.appendChild(bg);   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
-            { var bl = el('img', 'fp-ini-pblur'); bl.alt = ''; bl.draggable = false; bl.decoding = 'async'; bl.setAttribute('aria-hidden', 'true'); bl.onerror = function () { if (bl.getAttribute('src') !== url) bl.src = url; else bl.remove(); }; bl.src = sized(url, 332); panel.appendChild(bl); }   // o vidro é uma cópia desfocada da imagem (sem backdrop-filter na rolagem)
+            var cv = el('canvas', 'fp-ini-pblur'); cv.setAttribute('aria-hidden', 'true'); panel.appendChild(cv);   // o vidro: a imagem desfocada desenhada uma vez num canvas pequeno (sem filtros em tempo real)
             var badges = el('div', 'fp-ini-badges');
             badges.appendChild(el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' ' + s.name));
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? 'Série' : 'Filme'));
@@ -179,7 +227,7 @@
             var info = el('button', 'fp-ini-btn is-info'); info.type = 'button'; info.setAttribute('data-fp', 'hero-info'); info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-ini-btn-t', 'Detalhes'));
             play.addEventListener('click', function () { FP.openTitle(m, s.id); }); info.addEventListener('click', function () { FP.openTitle(m, s.id); });
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
-            sl.appendChild(panel);
+            sl.appendChild(panel); sl._bake = function () { if (bg.naturalWidth) bake(bg, panel, cv, mac); };
             while (off.length) off.pop()();
             off.push(lb._off);
             if (old) { old.classList.add('is-old'); sl.classList.add('is-in'); }
@@ -187,6 +235,7 @@
             if (old) setTimeout(function () { if (old.parentNode) old.remove(); }, 700);
             for (var k = 0; k < pts.length; k++) { pts[k].classList.toggle('is-on', k === i); pts[k].setAttribute('aria-current', k === i ? 'true' : 'false'); }
             if (first) { first = false; }
+            if (!box._ro && w.ResizeObserver) { var rw = 0; box._ro = new ResizeObserver(function () { var t = box.offsetWidth * 10000 + box.offsetHeight; if (t !== rw) { rw = t; var cur = stage.lastElementChild; if (cur && cur._bake) cur._bake(); } }); box._ro.observe(box); }   // a janela mudou de tamanho: o vidro refaz-se uma vez
         }
         function go(i, dir, user) {
             var tries = 0, my = ++busy;
@@ -225,7 +274,7 @@
         box.addEventListener('pointercancel', function () { down = false; }, { passive: true });
         box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
         go(0, 1, false); restart();
-        box._stop = function () { clearInterval(timer); busy++; while (off.length) off.pop()(); };
+        box._stop = function () { clearInterval(timer); if (box._ro) box._ro.disconnect(); busy++; while (off.length) off.pop()(); };
         return box;
     }
 })(window);

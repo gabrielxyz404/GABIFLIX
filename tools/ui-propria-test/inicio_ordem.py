@@ -31,7 +31,7 @@ M = """function(){var q=function(s){return document.querySelector(s)},cs=getComp
  return {sx:document.documentElement.scrollWidth-innerWidth,vh:innerHeight,pos:cs(t).position,y:t.getBoundingClientRect().top,bf:bf(t),topOp:tb.opacity,topBg:tb.backgroundColor,cube:!!q('.fp-ini-cube'),lupa:!!q('.fp-ini-search'),bnavTop:(function(){var b=q('.fp-bnav');return b&&b.getBoundingClientRect().height?Math.round(b.getBoundingClientRect().top):null})(),wm:q('.fp-ini-wm-a').textContent+q('.fp-ini-wm-b').textContent,
  secs:secs,rows:document.querySelectorAll('.fp-ini-row, .fp-ini-top10, .fp-ini-p').length,pg:document.querySelectorAll('.fp-ini-pg').length,heroTop:Math.round(hr.top),heroH:h.clientHeight,heroW:h.clientWidth,
  bgOk:!!bg&&bg.complete&&bg.naturalWidth>0,bgRect:br&&[Math.round(br.left-hr.left-h.clientLeft),Math.round(br.top-hr.top-h.clientTop),Math.round(br.width),Math.round(br.height)],fit:bg&&cs(bg).objectFit,bgSrc:bg&&bg.src,nat:bg&&[bg.naturalWidth,bg.naturalHeight],
- heroBg:cs(h).backgroundColor,tint:cs(q('.fp-ini-panel'),'::before').backgroundColor,pblur:!!q('.fp-ini-pblur'),panelBf:bf(q('.fp-ini-panel')),allBf:[].slice.call(document.querySelectorAll('.fp-ini *')).filter(function(e){var v=bf(e);return v!=='none'&&!e.closest('.fp-menu')}).length,
+ heroBg:cs(h).backgroundColor,tint:cs(q('.fp-ini-panel'),'::before').backgroundColor,pblur:!!q('canvas.fp-ini-pblur.is-baked'),panelBf:bf(q('.fp-ini-panel')),allBf:[].slice.call(document.querySelectorAll('.fp-ini *')).filter(function(e){var v=bf(e);return v!=='none'&&!e.closest('.fp-menu')}).length,
  svcs:document.querySelectorAll('.fp-ini-svc').length,logos:[].filter.call(document.querySelectorAll('.fp-ini-svc img.fp-lg'),function(i){return i.naturalWidth>0}).length,cw:document.querySelectorAll('.fp-nv-wide').length}}"""
 with sync_playwright() as p:
     kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
@@ -51,7 +51,7 @@ with sync_playwright() as p:
             check(f"{t}: topo " + ("transparente sobre a imagem em cima"), float(m["topOp"]) == 0, m["topOp"])
             tint = float(re.match(r"rgba\([\d.]+, [\d.]+, [\d.]+, ([\d.]+)", m["tint"])[1])
             check(f"{t}: painel de vidro {0.55 if prof == 'phone' else 0.21} ({m['tint']})", abs(tint - (0.55 if prof == "phone" else 0.21)) < 0.005, m["tint"])
-            check(f"{t}: sem backdrop-filter em nenhum sítio da página (o vidro é uma cópia desfocada)", m["pblur"] and m["allBf"] == 0, [m["pblur"], m["allBf"]])
+            check(f"{t}: sem backdrop-filter em nenhum sítio da página (o vidro é um canvas desenhado uma vez)", m["pblur"] and m["allBf"] == 0, [m["pblur"], m["allBf"]])
             if prof == "phone":
                 sv = [x for x in m["secs"] if x[0] == "Os teus serviços"][0]; hs = [x for x in m["secs"] if x[0] == "Destaque"][0]; cwx = [x for x in m["secs"] if x[0] == "Continuar a ver"][0]
                 check(f"{t}: «Os teus serviços» inteira acima da barra de baixo, sem rolar (fundo da secção {sv[1] + sv[2]} <= barra {m['bnavTop']} - 6)", m["bnavTop"] and sv[1] + sv[2] <= m["bnavTop"] - 6, [sv, m["bnavTop"]])
@@ -78,6 +78,15 @@ with sync_playwright() as p:
             if prof == "mac":
                 pg.evaluate("window.scrollTo(0, 500)"); pg.wait_for_timeout(1000); m2 = pg.evaluate(M)
                 check(f"{t}: rolado, o topo é 100 % opaco", float(m2["topOp"]) == 1 and re.match(r"rgb\(", m2["topBg"]) is not None, [m2["topOp"], m2["topBg"]]); pg.screenshot(path=f"{OUT}/inicio-mac-rolada.png")
+            if prof == "mac":   # setas: 1.ª seta foca um serviço; ← → andam na fila; ↓ vai para Continuar a ver; ↑ volta aos serviços e depois ao destaque
+                act = lambda: pg.evaluate("(function(){var a=document.activeElement;return a?(a.getAttribute('data-service')||a.getAttribute('data-fp')||a.className):''})()")
+                pg.mouse.move(700, 200); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(150); a1 = act(); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(100); a2 = act()
+                check(f"{t}: setas: a primeira dá foco a um serviço e → avança na fila ({a1} -> {a2})", bool(a1) and a1 != a2 and pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')"), [a1, a2])
+                pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(250); inw = pg.evaluate("!!document.activeElement.closest('.fp-nv-cw')")
+                pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); ins = pg.evaluate("!!document.activeElement.closest('.fp-ini-svcs')")
+                pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); inh = pg.evaluate("!!document.activeElement.closest('.fp-ini-hero')")
+                check(f"{t}: setas: ↓ vai a Continuar a ver, ↑ volta aos serviços e depois ao destaque", inw and ins and inh, [inw, ins, inh])
+                pg.evaluate("document.activeElement.blur()"); pg.evaluate("window.scrollTo(0,0)")
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
             if N == "a":
                 pg.click(".fp-ini-menubtn"); pg.wait_for_selector(".fp-ini-top .fp-menu:not([hidden]) [role=menuitem]", timeout=5000)

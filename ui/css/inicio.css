@@ -76,26 +76,24 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 .fp-ini-stage, .fp-ini-slide { position: absolute; inset: 0; }
 .fp-ini-slide.is-in { animation: ini-in 0.55s ease both; }
 @keyframes ini-in { from { opacity: 0; } to { opacity: 1; } }
-.fp-ini-bg, .fp-ini-pblur { display: block; max-width: none; object-fit: cover; object-position: 60% 25%; pointer-events: none; }
+.fp-ini-bg { display: block; max-width: none; object-fit: cover; object-position: 60% 25%; pointer-events: none; }
+.fp-ini-pblur { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.fp-ini-pblur.is-baked { opacity: 1; }
 .fp-ini-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; }
-@media (min-width: 701px) { .fp-ini-bg, .fp-ini-pblur { object-position: 70% 25%; } }
+@media (min-width: 701px) { .fp-ini-bg { object-position: 70% 25%; } }
 /* Mac: a imagem é ampliada para mostrar só os 80 % do meio (de 17 % a 97 % da largura): as imagens de origem trazem faixas de cor chapada nas laterais (a faixa vermelha à esquerda) */
 @media (min-width: 701px) { .fp-ini-bg { left: -21.25%; width: 125%; } }
 
 /* painel de vidro: telemóvel 0,55, Mac 0,21 (as mesmas opacidades da página de serviço) */
 .fp-ini-panel {
     position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; padding: 16px; overflow: hidden; isolation: isolate;
-    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); animation: ini-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .fp-ini-panel::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(20, 12, 16, var(--ini-tint)); }
 .fp-ini-panel > :not(.fp-ini-pblur) { position: relative; z-index: 2; }
 /* a mesma imagem do destaque, alinhada com ele (mesma caixa, mesmo recorte) e desfocada uma vez; sobe com a rolagem sem nenhum cálculo por quadro */
-.fp-ini-pblur { position: absolute; z-index: 0; right: -12px; bottom: -12px; width: calc(100% + 24px); height: var(--ini-hero-h-now, 480px); filter: blur(20px) saturate(1.25); transform: translateZ(0); }
-@keyframes ini-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (min-width: 701px) {
     .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: 36px; width: min(560px, calc(100% - 2 * var(--ini-gut))); padding: 30px; border-radius: 24px; }
-    /* Mac: o mesmo vidro, também sem backdrop-filter (a rolagem do Mac ficava pesada); a cópia cobre a largura do destaque */
-    .fp-ini-pblur { left: calc(-1px - var(--ini-gut) - 21.25vw); right: auto; bottom: -37px; width: 125vw; filter: blur(22px) saturate(1.25) brightness(0.7); }
 }
 .fp-ini-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .fp-ini-tag, .fp-ini-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.18); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
@@ -165,6 +163,7 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(calc(var(--w) * var(--lw, 0.62)), calc(var(--h) * var(--lh, 0.44) * var(--a, 1))); height: auto; max-width: none;
     object-fit: contain; opacity: 1; transition: none; pointer-events: none;
 }
+.fp-ini-mac.is-kbd .fp-ini-svc:focus-visible { transform: scale(1.06); z-index: 2; }
 .fp-ini-svc:active { transform: scale(0.96); }
 @media (hover: hover) { .fp-ini-svc:hover { transform: translateY(-3px) scale(1.03); border-color: color-mix(in srgb, var(--nv-b) 72%, rgba(255, 255, 255, 0.3)); } }
 .fp-ini-svc-name[hidden] { display: none; }
@@ -208,7 +207,7 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fp-ini-slide.is-in, .fp-ini-panel { animation: none; }
+    .fp-ini-slide.is-in { animation: none; }
     .fp-ini-svc, .fp-ini-btn, .fp-ini-round, .fp-ini .fp-nv-wide, .fp-ini .fp-nv-wide img { transition: none; }
     .fp-ini-svc:hover, .fp-ini .fp-nv-wide:hover { transform: none; }
 }
