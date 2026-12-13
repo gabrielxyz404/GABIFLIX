@@ -583,14 +583,19 @@
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
                 var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
-                b.addEventListener('click', function () { if (t === tab) return; tab = t; pendingY = 0; render(true); });
+                b.addEventListener('click', function () {
+                    if (t === tab) return;
+                    var kb = document.activeElement === b && b.matches(':focus-visible');   // com teclado, o foco volta ao separador novo (a página refaz-se por inteiro)
+                    tab = t; pendingY = 0; render(true);
+                    if (kb) { var nb = page.querySelector('.fp-ctab.is-active'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {} }
+                });
                 bar.appendChild(b);
             });
             // Mac: o nome do serviço dentro do controlo de vidro, antes dos separadores; e o campo de pesquisa à direita
             var bn = el('span', 'fp-vd-bar-name', s.name); bn.style.color = s.color; bar.insertBefore(bn, bar.firstChild);
             topBox.appendChild(bar);
             var sl = el('label', 'fp-vd-field'); sl.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 15, false, 1.8));
-            var si = el('input'); si.type = 'text'; si.placeholder = 'Pesquisar'; si.setAttribute('aria-label', 'Pesquisar'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
+            var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = 'Pesquisar…'; si.setAttribute('aria-label', 'Pesquisar'); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
             si.addEventListener('keydown', function (e) { if (e.key === 'Enter') FP.router.go('#/search' + (si.value.trim() ? '?' + new URLSearchParams({ search: si.value }).toString() : '')); });
             sl.appendChild(si); topBox.appendChild(sl); box.appendChild(topBox);
             if (tabsScroll) requestAnimationFrame(function () { bar.scrollLeft = tabsScroll; });

@@ -22,7 +22,7 @@
         var m = r && String(r).match(/(\d+)\s*min/);
         if (!m) return r || '';
         var n = +m[1];
-        return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? ' ' + (n % 60) + 'min' : '') : n + 'min';
+        return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? '\u00a0' + (n % 60) + 'min' : '') : n + 'min';
     }
     function realName(v) {
         var t = (v.title || v.name || '').trim();
@@ -334,9 +334,12 @@
             if (d) {
                 var p = el('div', 'fp-dp-desc' + (expanded ? ' is-open' : '')), tx = el('span', null, d), more = el('button', 'fp-dp-more', '… mais'); more.type = 'button'; more.setAttribute('aria-expanded', expanded ? 'true' : 'false'); more.setAttribute('data-fp', 'more');
                 p.appendChild(tx); p.appendChild(more);
-                function toggle() { expanded = !expanded; p.classList.toggle('is-open', expanded); more.setAttribute('aria-expanded', expanded ? 'true' : 'false'); }
-                more.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
-                p.addEventListener('click', function () { if (expanded) toggle(); });
+                function sync() { more.setAttribute('aria-expanded', expanded ? 'true' : 'false'); if (expanded) { p.setAttribute('role', 'button'); p.tabIndex = 0; p.setAttribute('aria-expanded', 'true'); } else { p.removeAttribute('role'); p.removeAttribute('tabindex'); p.removeAttribute('aria-expanded'); } }
+                function toggle(keepFocus) { var had = document.activeElement === more || document.activeElement === p; expanded = !expanded; p.classList.toggle('is-open', expanded); sync(); if (had && keepFocus) { try { (expanded ? p : more).focus({ preventScroll: true }); } catch (e) {} } }
+                more.addEventListener('click', function (e) { e.stopPropagation(); toggle(true); });
+                p.addEventListener('click', function () { if (expanded) toggle(false); });
+                p.addEventListener('keydown', function (e) { if (expanded && e.target === p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(true); } });
+                sync();
                 wrap.appendChild(p);
             } else if (!ptdDone) { var sk = el('div', 'fp-dp-lines'); for (var i = 0; i < 4; i++) sk.appendChild(el('i', 'fp-dp-sk')); wrap.appendChild(sk); }
             var rows = [['Géneros', c.genres], ['Realização', c.dir], ['Onde', c.where]].filter(function (r) { return r[1]; });
@@ -562,7 +565,7 @@
                 th.appendChild(el('span', 'fp-d-ep-play', '▶'));
                 if (st && st.video_id === v.id && st.duration > 0 && st.timeOffset > 5000) { var pb = el('span', 'fp-d-ep-progress'), pf = el('span'); pf.style.width = Math.min(100, st.timeOffset / st.duration * 100).toFixed(1) + '%'; pb.appendChild(pf); th.appendChild(pb); }
                 row.appendChild(th);
-                var tx = el('span', 'fp-d-ep-text'); tx.appendChild(el('span', 'fp-d-ep-num', (cur === 0 ? 'Especial ' : 'Episódio ') + n));
+                var tx = el('span', 'fp-d-ep-text'); tx.appendChild(el('span', 'fp-d-ep-num', (cur === 0 ? 'Especial\u00a0' : 'Episódio\u00a0') + n));
                 var nm = realName(v); if (nm) tx.appendChild(el('span', 'fp-d-ep-name', nm));
                 var dt = v.released ? fmtDate(v.released) : ''; if (dt) tx.appendChild(el('span', 'fp-d-ep-date', dt));
                 if (FP.store.episodeWatched(id, v.id, m.videos)) tx.appendChild(el('span', 'fp-d-ep-seen', '✓ Visto'));
@@ -573,7 +576,7 @@
         }
 
         // ---------- ficha larga: "A3+ Central" (imagem em ecrã inteiro, bloco ao centro, fila a espreitar em baixo) ----------
-        function fmtLeft(ms) { var n = Math.max(1, Math.round(ms / 60000)); return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? ' ' + (n % 60) + 'min' : '') : n + ' min'; }
+        function fmtLeft(ms) { var n = Math.max(1, Math.round(ms / 60000)); return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? '\u00a0' + (n % 60) + 'min' : '') : n + '\u00a0min'; }
         function playSvg() { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '16'); sv.setAttribute('height', '16'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M7 4l13 8-13 8z'); pa.setAttribute('fill', 'currentColor'); sv.appendChild(pa); return sv; }
         // etiquetas de qualidade só a partir das fontes já carregadas do que vai ser visto (nada inventado)
         function qualityBadges(vid, all) {
@@ -734,7 +737,13 @@
             if (qb.length) { var bd = el('div', 'fp-dm-badges'); qb.forEach(function (q) { bd.appendChild(el('span', null, q)); }); c.appendChild(bd); }
             else if (!se || !se.done) c.appendChild(el('div', 'fp-dm-badges is-empty'));   // as fontes ainda chegam: guarda o lugar das etiquetas
             var d = (epView && epView.overview) || ptd || meta.description;
-            if (d) { var dp = el('p', 'fp-dm-desc' + (expanded ? ' is-open' : ''), d); dp.addEventListener('click', function () { expanded = !expanded; dp.classList.toggle('is-open', expanded); }); c.appendChild(dp); }
+            if (d) {
+                var dp = el('p', 'fp-dm-desc' + (expanded ? ' is-open' : ''), d); dp.setAttribute('role', 'button'); dp.tabIndex = 0; dp.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                function toggleDesc() { expanded = !expanded; dp.classList.toggle('is-open', expanded); dp.setAttribute('aria-expanded', expanded ? 'true' : 'false'); }
+                dp.addEventListener('click', toggleDesc);
+                dp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDesc(); } });
+                c.appendChild(dp);
+            }
             if (cast.length || dir.length) {
                 var cr = el('p', 'fp-dm-credits');
                 if (cast.length) { cr.appendChild(document.createTextNode('Com ')); cr.appendChild(el('b', null, cast.slice(0, 3).join(', '))); }

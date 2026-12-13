@@ -14,6 +14,7 @@
         clearTimeout(c.timer);
         try { if (c.player && c.player.destroy) c.player.destroy(); } catch (e) {}
         document.removeEventListener('keydown', c.onKey, true);
+        document.removeEventListener('focusin', c.onFocus, true);
         w.removeEventListener('hashchange', c.onHash);
         c.box.remove();
         document.documentElement.removeAttribute('data-fp-trailer');
@@ -30,12 +31,17 @@
         var m = el('div', 'fp-tr-msg'); m.setAttribute('role', 'alert');
         m.appendChild(el('p', 'fp-tr-msg-t', text));
         if (canOpen) {
-            var b = el('button', 'fp-tr-open', 'Abrir no YouTube'); b.type = 'button'; b.setAttribute('data-fp', 'trailer-open');
-            b.addEventListener('click', function () { w.open('https://www.youtube.com/watch?v=' + encodeURIComponent(c.yt), '_blank'); });   // só por escolha do utilizador
+            // ligação a sério (tecla Enter, pressão longa para copiar, nome lido como ligação); o clique faz o mesmo de sempre: abre fora só por escolha do utilizador
+            var url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(c.yt);
+            var b = el('a', 'fp-tr-open', 'Abrir no YouTube'); b.href = url; b.target = '_blank'; b.rel = 'noopener noreferrer'; b.setAttribute('data-fp', 'trailer-open');
+            b.addEventListener('click', function (e) { e.preventDefault(); w.open(url, '_blank'); });
             m.appendChild(b);
         }
         c.stage.appendChild(m);
     }
+
+    // o leitor está pronto (ou já toca): sai o "A carregar…"
+    function loaded(c) { if (c.load) { c.load.remove(); c.load = null; } }
 
     function onError(c, code) {
         if (code === 100) return message(c, 'Este trailer já não está disponível.', false);
@@ -48,8 +54,8 @@
         function make() {
             try {
                 c.player = new w.YT.Player(ifr, { events: {
-                    onReady: function () { clearTimeout(c.timer); c.ready = true; try { c.player.playVideo(); } catch (e) {} },
-                    onStateChange: function (e) { if (e && (e.data === 1 || e.data === 3)) { c.started = true; clearTimeout(c.timer); } },
+                    onReady: function () { clearTimeout(c.timer); c.ready = true; loaded(c); try { c.player.playVideo(); } catch (e) {} },
+                    onStateChange: function (e) { if (e && (e.data === 1 || e.data === 3)) { c.started = true; clearTimeout(c.timer); loaded(c); } },
                     onError: function (e) { if (cur === c) onError(c, e && e.data); }
                 } });
             } catch (e) { message(c, 'Não foi possível tocar o trailer.', true); }
@@ -84,11 +90,27 @@
             var origin = /^https?:/.test(location.protocol) ? location.origin : '';
             ifr.src = EMBED + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1' + (origin ? '&origin=' + encodeURIComponent(origin) : '');
             stage.appendChild(ifr);
+            var load = el('div', 'fp-tr-load'); load.setAttribute('role', 'status'); load.appendChild(el('span', 'fp-tr-spin')); load.appendChild(el('span', null, 'A carregar…')); load.firstChild.setAttribute('aria-hidden', 'true');
+            stage.appendChild(load);
             box.appendChild(head); box.appendChild(stage);
-            var c = cur = { yt: yt, box: box, stage: stage, ifr: ifr, opener: document.activeElement };
-            c.onKey = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+            var end = el('span', 'fp-tr-end'); end.tabIndex = 0; end.setAttribute('aria-hidden', 'true'); box.appendChild(end);   // depois do leitor do YouTube (onde o teclado já não chega daqui): o Tab que sai dele cai aqui e volta ao ✕
+            var c = cur = { yt: yt, box: box, stage: stage, ifr: ifr, load: load, opener: document.activeElement };
+            // Tab fica dentro da janela (com teclado, no Mac e nos navegadores): do último volta ao primeiro e ao contrário; se o foco sair (por exemplo do leitor do YouTube), regressa
+            function tabbables() { return [].slice.call(box.querySelectorAll('button, a[href], iframe')).filter(function (n) { return !n.disabled && n.getClientRects().length; }); }
+            c.onKey = function (e) {
+                if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+                if (e.key !== 'Tab') return;
+                var l = tabbables(); if (!l.length) { e.preventDefault(); return; }
+                var i = l.indexOf(document.activeElement);
+                if (i < 0) { e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); }
+                else if (e.shiftKey && i === 0) { e.preventDefault(); l[l.length - 1].focus(); }
+                else if (!e.shiftKey && i === l.length - 1) { e.preventDefault(); l[0].focus(); }
+                else { var back = e.shiftKey; setTimeout(function () { if (cur === c && !box.contains(document.activeElement)) { var l2 = tabbables(); if (l2.length) l2[back ? l2.length - 1 : 0].focus({ preventScroll: true }); } }, 0); }   // o Tab saiu da janela (ou não há mais nada a focar): volta para dentro
+            };
+            c.onFocus = function (e) { if (cur === c && (e.target === end || !box.contains(e.target))) { var l = tabbables(); if (l.length) l[0].focus({ preventScroll: true }); } };
             c.onHash = function () { close(); };
             document.addEventListener('keydown', c.onKey, true);
+            document.addEventListener('focusin', c.onFocus, true);
             w.addEventListener('hashchange', c.onHash);
             x.addEventListener('click', close);
             document.body.appendChild(box);

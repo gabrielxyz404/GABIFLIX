@@ -167,7 +167,7 @@ def run():
             ctx, st = ctx_for(b, prof); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", ".fp-d-play")
             txt = pg.inner_text(".fp-d-play")
             if native:
-                check(f"{t} Continuar: etiqueta com o tempo que falta", "Continuar" in txt and "faltam 1h 49min" in txt, txt)
+                check(f"{t} Continuar: etiqueta com o tempo que falta", "Continuar" in txt and "faltam 1h 49min" in txt.replace("\u00a0", " "), txt)
                 pg.click(".fp-d-play"); pg.wait_for_selector(".fp-fs-card", timeout=15000)
                 check(f"{t} Continuar: abre a janela de fontes (como hoje)", pg.locator(".fp-fs-card").count() >= 3, pg.locator(".fp-fs-card").count())
                 pg.click(".fp-fs-card >> nth=0"); pg.wait_for_function("window.__native && window.__native.length>0", timeout=8000)

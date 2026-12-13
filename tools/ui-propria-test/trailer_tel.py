@@ -101,6 +101,33 @@ def run(b):
     check(f"{t} API do YouTube sem rede: mensagem dentro da app e nada abre sozinho", "Sem ligação" in pg.inner_text(".fp-tr-msg") and opened(pg) == [], pg.inner_text(".fp-tr-msg"))
     ctx.close()
 
+    # ---------- 4b. a carregar e foco dentro da janela ----------
+    HANG = "window.YT={Player:function(){}};setTimeout(function(){window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady()},0);"
+    def prep_hang(ctx, st):
+        trailer_with("abc123XYZ")(ctx, st)
+        ctx.route("https://www.youtube.com/iframe_api", lambda r: r.fulfill(status=200, content_type="application/javascript", body=HANG))
+        ctx.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=PAGE))
+    ctx, st = ctx_for(b, "phone", prep_hang); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", "[data-fp=trailer]", 800)
+    pg.click("[data-fp=trailer]"); pg.wait_for_selector("[data-fp=trailer-frame]", timeout=5000); pg.wait_for_timeout(400)
+    check(f"{t} A carregar: enquanto o leitor não está pronto aparece 'A carregar…' (aviso de estado) por cima da moldura", pg.locator(".fp-tr-load").is_visible() and "A carregar…" in pg.inner_text(".fp-tr-load") and pg.get_attribute(".fp-tr-load", "role") == "status", "")
+    inside = []
+    for _ in range(6):
+        pg.keyboard.press("Tab"); pg.wait_for_timeout(60); inside.append(pg.evaluate("!!document.activeElement.closest('[data-fp=trailer-view]')"))
+    for _ in range(3):
+        pg.keyboard.press("Shift+Tab"); pg.wait_for_timeout(60); inside.append(pg.evaluate("!!document.activeElement.closest('[data-fp=trailer-view]')"))
+    check(f"{t} Tab e Shift+Tab ficam dentro da janela do trailer", all(inside), inside)
+    ctx.close()
+    ctx, st = ctx_for(b, "phone", prep("abc123XYZ")); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", "[data-fp=trailer]", 800)
+    pg.click("[data-fp=trailer]"); pg.wait_for_selector("[data-fp=trailer-frame]", timeout=5000); pg.wait_for_timeout(900)
+    check(f"{t} Leitor pronto: o 'A carregar…' sai", pg.locator(".fp-tr-load").count() == 0, "")
+    ctx.close()
+    ctx, st = ctx_for(b, "phone", prep("ERR153abc12")); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", "[data-fp=trailer]", 800)
+    pg.click("[data-fp=trailer]"); pg.wait_for_selector(".fp-tr-msg", timeout=5000)
+    check(f"{t} 'Abrir no YouTube' é uma ligação a sério (a[href]) e mostra o contorno de foco com o teclado", pg.evaluate("(function(){var a=document.querySelector('[data-fp=trailer-open]');return a.tagName==='A'&&a.getAttribute('href')==='https://www.youtube.com/watch?v=ERR153abc12'&&a.rel.indexOf('noopener')>=0})()"), "")
+    pg.keyboard.press("Tab"); pg.wait_for_timeout(100)
+    check(f"{t} Foco visível no ✕ do trailer (contorno)", pg.evaluate("(function(){var e=document.activeElement;return !!e.closest('[data-fp=trailer-view]')&&getComputedStyle(e).outlineStyle==='solid'&&parseFloat(getComputedStyle(e).outlineWidth)>=2})()"), pg.evaluate("document.activeElement.className"))
+    ctx.close()
+
     # ---------- 5. navegador (sem o app) ----------
     ctx, st = ctx_for(b, "browser", prep("abc123XYZ")); pg = ctx.new_page(); go(pg, BASE, f"#/detail/movie/{MOVIE}", "[data-fp=trailer]", 800)
     pg.click("[data-fp=trailer]"); pg.wait_for_timeout(500)
