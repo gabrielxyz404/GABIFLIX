@@ -54,7 +54,14 @@
         FP.closeMenu = function () { if (!menuPop.hidden) { closeMenu(); return true; } return prevClose ? prevClose() : false; };
         later(function () { closeMenu(); w.removeEventListener('hashchange', closeMenu); FP.closeMenu = prevClose; });
         var lg = logo(); lg.addEventListener('click', function () { try { w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { w.scrollTo(0, 0); } });
-        top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg);   // o painel logo a seguir ao botão: o Tab entra nele
+        if (mac) {   // Mac: nome à esquerda, campo de pesquisa ao centro e menu à direita; o DOM segue a ordem visual (o Tab vai da esquerda para a direita)
+            var find = el('a', 'fp-ini-find'); find.href = '#/search'; find.setAttribute('data-fp', 'ini-find'); find.setAttribute('aria-label', 'Pesquisar filmes e séries');
+            if (FP.app === 'mac') find.setAttribute('aria-keyshortcuts', 'Meta+F');
+            find.appendChild(FP.svg(SEARCH, 18, false, 1.8)); find.appendChild(el('span', 'fp-ini-find-t', 'Pesquisar filmes e séries'));
+            if (FP.app === 'mac') { var fk = el('kbd', 'fp-kbd fp-ini-find-k', '\u2318F'); fk.setAttribute('aria-hidden', 'true'); find.appendChild(fk); }
+            find.addEventListener('click', function (e) { e.preventDefault(); FP.router.go('#/search'); });
+            top.appendChild(lg); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
+        } else { top.appendChild(menuBtn); top.appendChild(menuPop); top.appendChild(lg); }   // o painel logo a seguir ao botão: o Tab entra nele
         // Mac: o cabeçalho arrasta a janela (e o duplo clique faz zoom), como o da app
         var H = w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.gfmac;
         if (H) top.addEventListener('mousedown', function (e) { if (e.button !== 0 || e.target.closest('button,a,input,[role=button],.fp-menu')) return; try { H.postMessage({ cmd: e.detail >= 2 ? 'zoom' : 'drag' }); } catch (er) {} });
@@ -83,7 +90,7 @@
             svcTrack.appendChild(b); svcBtns.push({ b: b, c: s.color });
         });
         svcSec.appendChild(svcTrack);
-        if (mac) bakeCards(svcBtns, later);   // telemóvel: mosaicos de cor lisa (css), sem o vidro desenhado
+        // mosaicos de cor lisa (css) no telemóvel e no Mac: já não há vidro desenhado em canvas (9 PNG a menos no arranque)
 
         // ---- Continuar a ver (só aqui, não nos serviços) ----
         var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', 'Continuar a ver');
@@ -114,7 +121,7 @@
                 if (!page.isConnected || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.indexOf('Arrow') !== 0) return;
                 var t = e.target; if (t && (t.tagName === 'INPUT' || t.isContentEditable)) return;
                 if (page.querySelector('.fp-menu:not([hidden])')) return;   // com o menu aberto, as setas são do menu
-                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')), svcs, [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
+                var rs = [[].slice.call(heroEl.querySelectorAll('.fp-ini-btn:not(:disabled)')).filter(function (b) { return b.offsetParent !== null; }), svcs, [].slice.call(cwSec.querySelectorAll('.fp-nv-wide'))].filter(function (r) { return r.length; });
                 var ae = document.activeElement, r = -1, i = -1, k;
                 for (k = 0; k < rs.length; k++) { i = rs[k].indexOf(ae); if (i >= 0) { r = k; break; } }
                 if (r < 0) { e.preventDefault(); var h = rs[1] || rs[0]; if (h) h[Math.max(0, Math.min(h.length - 1, gridIndex))].focus(); return; }
@@ -272,7 +279,7 @@
             bg.onload = function () { if (cv) bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
             var cv = null;
-            if (mac) { cv = el('canvas', 'fp-ini-pblur'); cv.setAttribute('aria-hidden', 'true'); panel.appendChild(cv); }   // Mac: o vidro é a imagem desfocada desenhada uma vez num canvas pequeno; telemóvel: sem vidro, o texto fica sobre a imagem com um degradê
+            // sem vidro em canvas (telemóvel e Mac): o texto fica diretamente sobre a imagem, com um degradê estático por baixo (css)
             var badges = el('div', 'fp-ini-badges');
             var tag = el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? 'Série' : 'Filme'));
@@ -286,7 +293,7 @@
             var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));
             var info = el('button', 'fp-ini-btn is-info'); info.type = 'button'; info.setAttribute('data-fp', 'hero-info'); info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-ini-btn-t', 'Detalhes'));
             play.addEventListener('click', function () { FP.openTitle(m, s.id); }); info.addEventListener('click', function () { FP.openTitle(m, s.id); });
-            if (!mac) panel.querySelector('.fp-ini-title').addEventListener('click', function () { FP.openTitle(m, s.id); });   // no telemóvel tocar no título abre a ficha (não há botão «i»)
+            panel.querySelector('.fp-ini-title').addEventListener('click', function () { FP.openTitle(m, s.id); });   // tocar ou clicar no título abre a ficha (o botão «i» já não aparece)
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
             sl.appendChild(panel); sl._bake = function () { if (cv && bg.naturalWidth) bake(bg, panel, cv, mac); };
             sl._off = lb._off; sl._bg = bg; stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();

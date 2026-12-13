@@ -53,10 +53,11 @@ with sync_playwright() as p:
                 pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pgd:getComputedStyle(document.querySelector('.fp-ini-pager')).display}})()")
                 check(f"{t}: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto", pn["bg"] == "rgba(0, 0, 0, 0)" and pn["bw"] == "0px" and not pn["cv"] and pn["grad"], pn)
                 check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; sem indicador de pontos no telemóvel", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pgd"] == "none", pn)
-            else:
-                tint = float(re.match(r"rgba\([\d.]+, [\d.]+, [\d.]+, ([\d.]+)", m["tint"])[1])
-                check(f"{t}: painel de vidro 0.21 ({m['tint']})", abs(tint - 0.21) < 0.005, m["tint"])
-            check(f"{t}: sem backdrop-filter em nenhum sítio da página" + ("" if prof == "phone" else " (o vidro é um canvas desenhado uma vez)"), (prof == "phone" or m["pblur"]) and m["allBf"] == 0, [m["pblur"], m["allBf"]])
+            else:   # Mac: o mesmo texto direto sobre a imagem; indicador como fio de 2 px em baixo à esquerda
+                pn = pg.evaluate("(function(){var p=document.querySelector('.fp-ini-panel'),c=getComputedStyle(p),b=getComputedStyle(p,'::before');return {bg:c.backgroundColor,bw:c.borderTopWidth,cv:!!p.querySelector('canvas'),grad:b.backgroundImage.indexOf('linear-gradient')>=0||getComputedStyle(document.querySelector('.fp-ini-hero'),'::after').backgroundImage.indexOf('linear-gradient')>=0,btn:p.querySelectorAll('.fp-ini-btn:not(.is-info)').length,info:getComputedStyle(document.querySelector('.fp-ini-btn.is-info')).display,upper:/[A-ZÁÉÍÓÚ]{4}/.test(document.querySelector('.fp-ini-tag').textContent),tt:getComputedStyle(document.querySelector('.fp-ini-tag')).textTransform,prim:getComputedStyle(document.querySelector('.fp-ini-btn.is-primary')).backgroundColor,pg:getComputedStyle(document.querySelector('.fp-ini-pg')).height}})()")
+                check(f"{t}: sem caixa de vidro (painel sem fundo, sem contorno, sem canvas) e com degradê escuro por baixo do texto", pn["bg"] == "rgba(0, 0, 0, 0)" and pn["bw"] == "0px" and not pn["cv"] and pn["grad"], pn)
+                check(f"{t}: etiqueta em letra normal, um só botão principal branco, «Mais tarde» secundário e sem botão «i»; indicador como fio de 2 px", pn["tt"] == "none" and pn["prim"] == "rgb(244, 244, 246)" and pn["info"] == "none" and pn["btn"] == 2 and pn["pg"] == "2px", pn)
+            check(f"{t}: sem backdrop-filter em nenhum sítio da página e sem canvas de vidro", not m["pblur"] and m["allBf"] == 0, [m["pblur"], m["allBf"]])
             if prof == "phone":
                 sv = [x for x in m["secs"] if x[0] == "Os teus serviços"][0]; hs = [x for x in m["secs"] if x[0] == "Destaque"][0]; cwx = [x for x in m["secs"] if x[0] == "Continuar a ver"][0]
                 check(f"{t}: «Os teus serviços» inteira acima da barra de baixo, sem rolar (fundo da secção {sv[1] + sv[2]} <= barra {m['bnavTop']} - 6)", m["bnavTop"] and sv[1] + sv[2] <= m["bnavTop"] - 6, [sv, m["bnavTop"]])
@@ -84,6 +85,13 @@ with sync_playwright() as p:
             if prof == "mac":
                 pg.evaluate("window.scrollTo(0, 500)"); pg.wait_for_timeout(1000); m2 = pg.evaluate(M)
                 check(f"{t}: rolado, o topo é 100 % opaco", float(m2["topOp"]) == 1 and re.match(r"rgb\(", m2["topBg"]) is not None, [m2["topOp"], m2["topBg"]]); pg.screenshot(path=f"{OUT}/inicio-mac-rolada.png")
+            if prof == "mac":   # D12: topo com o nome à esquerda, a pesquisa ao centro (⌘F) e o menu à direita; serviços em mosaicos iguais todos à vista, sem imagens cozidas
+                tp = pg.evaluate("""(function(){var r=function(s){var e=document.querySelector(s);return e?e.getBoundingClientRect():null},lg=r('.fp-ini-logo'),f=r('.fp-ini-find'),mb=r('.fp-ini-menubtn'),tr=document.querySelector('.fp-ini-svcs'),sv=[].slice.call(document.querySelectorAll('.fp-ini-svc')).map(function(e){return Math.round(e.getBoundingClientRect().width)});
+                  var k=document.querySelector('.fp-ini-find-k');
+                  return {lg:lg&&lg.left,lgR:lg&&lg.right,fL:f&&f.left,fR:f&&f.right,mb:mb&&mb.left,vw:innerWidth,sw:tr.scrollWidth,cw:tr.clientWidth,sv:sv,baked:document.querySelectorAll('.fp-ini-svc.is-baked').length,kbd:k?k.textContent:'',href:(document.querySelector('.fp-ini-find')||{}).getAttribute&&document.querySelector('.fp-ini-find').getAttribute('href'),order:[].map.call(document.querySelector('.fp-ini-top').children,function(e){return e.className.split(' ')[0]}).join(',')}})()""")
+                check(f"{t}: topo: «FramePlay» à esquerda, pesquisa ao centro, menu à direita (e o Tab segue essa ordem)", tp["lg"] < 140 and abs((tp["fL"] + tp["fR"]) / 2 - tp["vw"] / 2) < 3 and tp["mb"] > tp["vw"] - 120 and tp["order"].startswith("fp-ini-logo,fp-ini-find,fp-ini-round"), tp)
+                check(f"{t}: pesquisa com a dica ⌘F e ligação para #/search", tp["kbd"] == "\u2318F" and tp["href"] == "#/search", [tp["kbd"], tp["href"]])
+                check(f"{t}: 9 serviços iguais, todos à vista (sem rolagem lateral na fila) e sem cartões cozidos em PNG", len(tp["sv"]) == 9 and max(tp["sv"]) - min(tp["sv"]) <= 1 and tp["sw"] <= tp["cw"] + 1 and tp["baked"] == 0, [tp["sv"], tp["sw"], tp["cw"], tp["baked"]])
             if prof == "mac":   # setas: 1.ª seta foca um serviço; ← → andam na fila; ↓ vai para Continuar a ver; ↑ volta aos serviços e depois ao destaque
                 act = lambda: pg.evaluate("(function(){var a=document.activeElement;return a?(a.getAttribute('data-service')||a.getAttribute('data-fp')||a.className):''})()")
                 pg.mouse.move(700, 200); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(150); a1 = act(); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(100); a2 = act()
@@ -103,7 +111,7 @@ with sync_playwright() as p:
                         seen.add(r["k"])
                         if not r["ring"] or not r["name"]: bad.append(r)
                 check(f"{t}: Tab percorre {len(seen)} controlos, todos com anel de foco e nome", len(seen) >= 12 and not bad, [bad[:3], len(seen)])
-                small = pg.evaluate("[].slice.call(document.querySelectorAll('.fp-ini-menubtn,.fp-ini-btn,.fp-ini-logo')).filter(function(e){return e.offsetWidth<44||e.offsetHeight<44}).map(function(e){return e.className})")
+                small = pg.evaluate("[].slice.call(document.querySelectorAll('.fp-ini-menubtn,.fp-ini-btn,.fp-ini-logo')).filter(function(e){return e.offsetWidth>0&&(e.offsetWidth<44||e.offsetHeight<44)}).map(function(e){return e.className})")
                 check(f"{t}: menu, botões do destaque e nome têm pelo menos 44 px", not small, small)
                 pg.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0,0)")
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)

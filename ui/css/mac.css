@@ -50,3 +50,78 @@ html[data-fp-app="mac"] .fp-set-seg-b { font-size: 14px; }
 html[data-fp-app="mac"] .fp-menu-logout { font-size: 13px; }
 html[data-fp-app="mac"] :is(.fp-ap-link, .fp-ap-htx span, .fp-ap-lhn, .fp-ap-st, .fp-ap-nota, .fp-ap-aviso) { font-size: 13px; }
 html[data-fp-app="mac"] .fp-ap-tag { font-size: 13px; height: 26px; }
+
+/* =====================================================================================================================
+   Início no Mac e no navegador largo (D12, D1 na Início): o texto do destaque fica DIRETAMENTE sobre a imagem, num degradê escuro estático à esquerda (sem caixa de vidro nem canvas);
+   o topo diz «FramePlay» à esquerda, tem o campo de pesquisa ao centro e o menu à direita; fundo neutro; serviços em mosaicos iguais, todos à vista. Só cores, degradês estáticos, transform e opacity.
+   ===================================================================================================================== */
+html[data-fp-ini="mac"] { --ini-base: #0B0B0F; --ini-base-rgb: 11, 11, 15; --ini-brand: #E50914; background-color: #0B0B0F; }
+html[data-fp-ini="mac"] body::after { content: none; }
+.fp-ini-mac { font-family: PlusJakartaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+/* topo: nome | pesquisa | menu */
+.fp-ini-mac .fp-ini-logo { position: static; transform: none; padding: 4px 8px 4px 0; }
+.fp-ini-mac .fp-ini-wm { font-weight: 600; }
+.fp-ini-mac .fp-ini-top > .fp-ini-round { margin-left: auto; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); }
+.fp-ini-mac .fp-ini-top > .fp-ini-round.is-open { background: rgba(11, 11, 15, 0.8); }
+html[data-fp-ini="mac"] .fp-ini-top.is-solid::before { box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); }
+.fp-ini-find {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; width: min(440px, 34vw); height: 40px; padding: 0 12px 0 12px;
+    border-radius: 12px; background: rgba(11, 11, 15, 0.5); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.16); color: rgba(244, 244, 246, 0.72); font-size: 14px; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease;
+}
+.fp-ini-find svg { flex: none; }
+.fp-ini-find-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-ini-find-k { flex: none; margin-left: auto; padding: 4px 7px; border-radius: 6px; background: rgba(244, 244, 246, 0.1); }
+.fp-ini-find:hover { background: rgba(11, 11, 15, 0.78); color: #F4F4F6; }
+.fp-ini-find:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-fp-ini="mac"] .fp-ini-top .fp-menu, html[data-fp-ini="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: auto; right: var(--ini-gut); transform-origin: top right; }
+@media (max-width: 700px) { .fp-ini-find { display: none; } }
+
+/* destaque: imagem até ao topo; degradês estáticos à esquerda e por baixo; o texto por cima, sem painel */
+html[data-fp-ini="mac"] .fp-ini-hero { height: clamp(500px, calc(64 * var(--vh)), 680px); border-radius: 0 0 20px 20px; background: #121217; }
+html[data-fp-ini="mac"] .fp-ini-hero::before { height: 120px; background: linear-gradient(180deg, rgba(11, 11, 15, 0.62), rgba(11, 11, 15, 0)); }
+html[data-fp-ini="mac"] .fp-ini-hero::after {
+    content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.88) 40%, rgba(11, 11, 15, 0.5) 52%, rgba(11, 11, 15, 0.1) 64%, rgba(11, 11, 15, 0) 74%), linear-gradient(0deg, rgba(11, 11, 15, 0.7) 0%, rgba(11, 11, 15, 0) 40%);
+}
+html[data-fp-ini="mac"] .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: 68px; width: min(620px, 52%); padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+html[data-fp-ini="mac"] .fp-ini-panel::before { content: none; }
+html[data-fp-ini="mac"] .fp-ini-badge { display: none; }
+html[data-fp-ini="mac"] .fp-ini-tag { padding: 0; border-radius: 0; background: none; font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: rgba(244, 244, 246, 0.82); text-shadow: none; }
+html[data-fp-ini="mac"] .fp-ini-tag-svc { font-weight: 700; color: var(--ini-fg, #fff); }
+html[data-fp-ini="mac"] .fp-ini-title { margin-top: 8px; font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 64px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.04; text-shadow: none; -webkit-line-clamp: 2; cursor: pointer; }
+html[data-fp-ini="mac"] .fp-ini-title.is-long { font-size: 52px; }
+html[data-fp-ini="mac"] .fp-ini-title.is-xl { font-size: 40px; }
+html[data-fp-ini="mac"] .fp-ini-meta { margin-top: 8px; font-size: 15px; color: rgba(244, 244, 246, 0.78); text-shadow: none; }
+html[data-fp-ini="mac"] .fp-ini-actions { gap: 10px; margin-top: 26px; padding-top: 0; }
+html[data-fp-ini="mac"] .fp-ini-btn { height: 48px; border-radius: 12px; background: rgba(244, 244, 246, 0.16); text-shadow: none; font-weight: 600; transition: transform 0.12s ease, background-color 0.15s ease; }
+html[data-fp-ini="mac"] .fp-ini-btn.is-primary { background: #F4F4F6; color: #0B0B0F; padding: 0 28px; }
+html[data-fp-ini="mac"] .fp-ini-btn.is-later.is-on { background: rgba(244, 244, 246, 0.16); }
+html[data-fp-ini="mac"] .fp-ini-btn.is-info { display: none; }
+html[data-fp-ini="mac"] .fp-ini-btn:hover:not(.is-primary) { background: rgba(244, 244, 246, 0.26); }
+html[data-fp-ini="mac"] .fp-ini-pager { top: auto; bottom: 30px; left: var(--ini-gut); right: auto; gap: 4px; padding: 0; background: none; border-radius: 0; }
+html[data-fp-ini="mac"] .fp-ini-pg { width: 14px; height: 2px; border-radius: 2px; background: rgba(244, 244, 246, 0.4); }
+html[data-fp-ini="mac"] .fp-ini-pg.is-on { width: 32px; background: #E50914; }
+html[data-fp-ini="mac"] .fp-ini-pg::after { inset: -21px -2px; }
+
+/* secções: títulos em frase (Outfit 600) e serviços em mosaicos iguais, todos à vista */
+html[data-fp-ini="mac"] .fp-ini-sec { margin-top: 34px; }
+html[data-fp-ini="mac"] .fp-ini-h { font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0; color: #F4F4F6; }
+html[data-fp-ini="mac"] .fp-ini-track { gap: 14px; padding-top: 12px; }
+html[data-fp-ini="mac"] .fp-ini-svcs { --w: 150px; --h: 96px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(124px, 1fr); }
+.fp-ini-mac .fp-ini-svc { width: auto; height: var(--h); border: 0; border-radius: 16px; background: color-mix(in srgb, var(--nv-b) 13%, #121217); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.08); transition: transform 0.12s ease, background-color 0.15s ease; }
+.fp-ini-mac .fp-ini-svc-name { font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+@media (hover: hover) { .fp-ini-mac .fp-ini-svc:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--nv-b) 22%, #121217); } }
+.fp-ini-mac .fp-ini-svc:active { transform: scale(0.97); }
+
+/* Continuar a ver: capa sem contorno nem sombra, o fio vermelho de progresso rente ao fundo */
+.fp-ini-mac .fp-nv-wide { border: 0; border-radius: 14px; background: #121217; box-shadow: none; }
+.fp-ini-mac .fp-nv-wide::after { height: 72%; background: linear-gradient(to top, rgba(11, 11, 15, 0.94), rgba(11, 11, 15, 0)); }
+.fp-ini-mac .fp-nv-wide-txt { left: 14px; right: 14px; bottom: 16px; }
+.fp-ini-mac .fp-nv-wide-name { font-size: 14px; font-weight: 600; }
+.fp-ini-mac .fp-nv-wide-sub { font-size: 13px; opacity: 0.8; }
+.fp-ini-mac .fp-nv-wide-badge { font-size: 13px; color: #F4F4F6; opacity: 0.8; }
+.fp-ini-mac .fp-nv-wide .fp-nv-bar { left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; background: rgba(244, 244, 246, 0.2); }
+.fp-ini-mac .fp-nv-wide .fp-nv-bar > i { border-radius: 0; background: #E50914; }
+@media (hover: hover) { .fp-ini-mac .fp-nv-wide:hover { border-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { html[data-fp-ini="mac"] .fp-ini-btn, .fp-ini-mac .fp-ini-svc, .fp-ini-find { transition: none; } }
