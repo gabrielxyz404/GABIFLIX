@@ -108,7 +108,7 @@
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
     FP.router.add('library', function (parts) {
-        var nwUi = FP.phone() && FP.app !== 'mac', groups = {};   // nw: Mais Tarde nova do telemóvel (sem etiqueta em cada capa, agrupada por data; css/maistarde.css)
+        var nwUi = true, wideUi = !FP.phone(), groups = {};   // Mais Tarde nova (sem etiqueta em cada capa, agrupada por data): telemóvel em css/maistarde.css (html[data-fp-mtn]); Mac e navegador largo em css/mac.css (html[data-fp-mtnm])
         var st = routeState(parts), alive = true, selecting = false, sel = Object.create(null), rows = Object.create(null), idxWait = !IDX, lpAt = 0, touchAt = 0, lpTimer = 0, lpXY = null;
         var page = el('main', 'fp-mt'), head = el('div', 'fp-mt-head'), chipsBox = el('div', 'fp-mt-chips'), tools = el('div', 'fp-mt-tools'), list = el('div', 'fp-mt-list'), body = el('div', 'fp-mt-body');
         var hint = el('div', 'fp-mt-hint', 'Mantém premido um título para ver as ações.'), empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
@@ -121,7 +121,7 @@
         if (hintOn) body.appendChild(hint);   // fora do cabeçalho fixo: ao rolar, a dica não fica por cima das linhas
         body.appendChild(list);
         var sub = null;
-        if (nwUi) { sub = el('div', 'mtn-sub'); sub.setAttribute('data-fp', 'mt-sub'); sub.setAttribute('role', 'status'); list.className = 'fp-mt-list mtn-list'; document.documentElement.setAttribute('data-fp-mtn', ''); page.appendChild(sub); }
+        if (nwUi) { sub = el('div', 'mtn-sub'); sub.setAttribute('data-fp', 'mt-sub'); sub.setAttribute('role', 'status'); list.className = 'fp-mt-list mtn-list'; document.documentElement.setAttribute(wideUi ? 'data-fp-mtnm' : 'data-fp-mtn', ''); page.appendChild(sub); }
         page.appendChild(head); page.appendChild(body);
         var bar = el('div', 'fp-mt-selbar'); bar.hidden = true; bar.setAttribute('data-fp', 'mt-selbar');
         var barCount = el('b', 'fp-mt-sel-n'), bSeen = el('button', 'fp-mt-pill'), bDel = el('button', 'fp-mt-pill is-danger');
@@ -441,7 +441,7 @@
             update: function () { var n = routeState(); if (JSON.stringify(n) === JSON.stringify(st)) return true; st = n; paint(); return true; },
             destroy: function () {
                 alive = false; off(); closeLayer(); clearTimeout(lpTimer); clearTimeout(undoTimer); neRun++;
-                document.removeEventListener('keydown', onKey); document.documentElement.removeAttribute('data-fp-mt-sel'); document.documentElement.removeAttribute('data-fp-mtn');
+                document.removeEventListener('keydown', onKey); document.documentElement.removeAttribute('data-fp-mt-sel'); document.documentElement.removeAttribute('data-fp-mtn'); document.documentElement.removeAttribute('data-fp-mtnm');
             }
         };
     });

@@ -35,7 +35,7 @@ html[data-fp-app="mac"][data-fp-rt] .fp-ini-pblur { display: none; }
     html[data-fp-app="mac"] { --fp-t2: #D0D0D8; --fp-t3: #BDBDC7; --fp-line: rgba(244, 244, 246, 0.3); }
     html[data-fp-app="mac"] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
     html[data-fp-app="mac"] .fp-top::before, html[data-fp-app="mac"] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
-    html[data-fp-app="mac"] .fp-kbd, html[data-fp-app="mac"] .fp-ini-meta, html[data-fp-app="mac"] .fp-mt-sub, html[data-fp-app="mac"] .psq-meta, html[data-fp-app="mac"] .psq-av { color: #D0D0D8; }
+    html[data-fp-app="mac"] .fp-kbd, html[data-fp-app="mac"] .fp-ini-meta, html[data-fp-app="mac"] .fp-mt-sub { color: #D0D0D8; }
 }
 html[data-fp-app="mac"][data-fp-ct] { --fp-t2: #D0D0D8; --fp-t3: #BDBDC7; --fp-line: rgba(244, 244, 246, 0.3); }
 html[data-fp-app="mac"][data-fp-ct] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
@@ -151,3 +151,40 @@ html[data-fp-ini="mac"] .fp-ini-svcs { --w: 150px; --h: 96px; display: grid; gri
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn.is-later.is-on { background: rgba(255, 255, 255, 0.16); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn.is-info { display: none; }
 }
+
+/* =====================================================================================================================
+   Mais Tarde no Mac e no navegador largo (D7): sem etiqueta «Filme/Série» em cada capa («Série · 2021» por baixo, em cinzento), agrupada por data (Esta semana, Este mês, Anteriores),
+   «N títulos» sob o nome da página, separadores como texto com o fio vermelho. Tudo sob html[data-fp-mtnm]; o telemóvel usa maistarde.css (html[data-fp-mtn]).
+   ===================================================================================================================== */
+html[data-fp-mtnm] .fp-mt { max-width: none; padding: 0 36px 64px 36px; }
+html[data-fp-mtnm] .mtn-sub { padding: 16px 0 0; font-size: 14px; color: #A1A1AA; }
+html[data-fp-mtnm] .fp-mt-head { margin: 0 -36px; padding: 6px 36px 0; box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); background: #0B0B0F; align-items: flex-end; }
+html[data-fp-mtnm] .fp-mt-chips { gap: 28px; margin: 0; padding: 0; align-items: flex-end; }
+html[data-fp-mtnm] .fp-mt-chip { position: relative; height: 46px; padding: 0; gap: 7px; border-radius: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 500; color: #A1A1AA; }
+html[data-fp-mtnm] .fp-mt-chip:hover { background: none; color: #F4F4F6; }
+html[data-fp-mtnm] .fp-mt-chip.is-on { background: none; color: #F4F4F6; }
+html[data-fp-mtnm] .fp-mt-chip.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
+html[data-fp-mtnm] .fp-mt-chip.is-on .fp-mt-chip-n, html[data-fp-mtnm] .fp-mt-chip-n { font-weight: 400; color: #A1A1AA; }
+html[data-fp-mtnm] .fp-mt-chip:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 6px; }
+html[data-fp-mtnm] .fp-mt-tools { margin-bottom: 5px; }
+html[data-fp-mtnm] .fp-mt-tool { height: 38px; padding: 0 14px; font-size: 14px; background: rgba(244, 244, 246, 0.06); box-shadow: none; border-radius: 12px; }
+html[data-fp-mtnm] .fp-mt-tool:hover { background: rgba(244, 244, 246, 0.12); }
+
+html[data-fp-mtnm] .fp-mt-list.mtn-list { display: block; padding-top: 0; }
+html[data-fp-mtnm] .mtn-grp { padding-top: 26px; }
+html[data-fp-mtnm] .mtn-grp + .mtn-grp { padding-top: 38px; }
+html[data-fp-mtnm] .mtn-gh { margin: 0 0 14px; font-size: 14px; font-weight: 500; color: #A1A1AA; }
+html[data-fp-mtnm] .mtn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 20px; }
+html[data-fp-mtnm] .fp-mt-list.mtn-list > .mtn-grid { padding-top: 26px; }
+
+html[data-fp-mtnm] .fp-mt-poster { border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.06); transition: transform 0.15s ease; }
+html[data-fp-mtnm] .fp-mt-name { margin-top: 10px; font: 500 14.5px/1.3 PlusJakartaSans, system-ui, sans-serif; color: #F4F4F6; -webkit-line-clamp: 2; text-wrap: balance; }
+html[data-fp-mtnm] .fp-mt-sub { font-size: 13px; color: #A1A1AA; }
+@media (hover: hover) { html[data-fp-mtnm] .fp-mt-link:hover .fp-mt-poster { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { html[data-fp-mtnm] .fp-mt-poster { transition: none; } html[data-fp-mtnm] .fp-mt-link:hover .fp-mt-poster { transform: none; } }
+
+html[data-fp-mtnm] .fp-mt-empty { padding-top: 120px; }
+html[data-fp-mtnm] .fp-mt-art { width: auto; height: auto; margin-bottom: 22px; color: #6B6B76; }
+html[data-fp-mtnm] .fp-mt-eh { font: 600 22px/1.25 Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; }
+html[data-fp-mtnm] .fp-mt-ep { font-size: 15px; color: #A1A1AA; }
+html[data-fp-mtnm] .fp-mt-cta { height: 48px; border-radius: 12px; font-weight: 600; font-size: 15px; }

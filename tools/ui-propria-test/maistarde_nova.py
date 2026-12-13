@@ -1,5 +1,5 @@
 """Mais Tarde nova do telemóvel (v-library.js, css/maistarde.css): sem etiqueta Filme/Série em cada capa (vai por baixo, «Série · 2021»), agrupada por data adicionada
-(Esta semana, Este mês, Anteriores), «N títulos» por baixo do nome, estado vazio curto com saída; o Mac continua com a grelha de sempre.
+(Esta semana, Este mês, Anteriores), «N títulos» por baixo do nome, estado vazio curto com saída; no Mac (D7) a mesma página com o seu desenho (css/mac.css).
 As datas são relativas a agora (a prova não depende do dia em que corre). Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 maistarde_nova.py"""
 import os, sys, datetime
 from playwright.sync_api import sync_playwright
@@ -56,8 +56,27 @@ with sync_playwright() as p:
     check("tel: vazio: o botão leva à Pesquisa e a dica de premir não aparece", pg.get_attribute("[data-fp=mt-cta]", "href") == "#/search" and pg.locator(".fp-mt-hint:visible").count() == 0)
     check("tel: vazio: «Sem títulos» e sem separadores", pg.inner_text(".mtn-sub") == "Sem títulos" and not pg.is_visible(".fp-mt-chips"))
     pg.screenshot(path=f"{OUT}/maistarde-vazio.png"); check("tel: vazio: 0 erros na consola", not errs, errs[:2]); ctx.close()
-    # Mac: como estava
-    ctx, pg, errs = open_(b, "mac", lib()); pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector("[data-fp=mt-row]", timeout=25000); pg.wait_for_timeout(800)
-    check("mac: continua a grelha plana com a etiqueta em cada capa e sem grupos", not pg.evaluate("document.documentElement.hasAttribute('data-fp-mtn')") and pg.locator(".fp-mt-typ").count() == 7 and pg.locator(".mtn-grp").count() == 0)
-    check("mac: 0 erros na consola", not errs, errs[:2]); ctx.close(); b.close()
+    # Mac (D7): a mesma página nova, com o seu desenho (html[data-fp-mtnm]); o atributo do telemóvel não aparece
+    ctx, pg, errs = open_(b, "mac", lib()); pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector("[data-fp=mt-row]", timeout=25000); pg.wait_for_timeout(1200)
+    check("mac: página nova (html[data-fp-mtnm]) e não a do telemóvel (data-fp-mtn)", pg.evaluate("document.documentElement.hasAttribute('data-fp-mtnm')") and not pg.evaluate("document.documentElement.hasAttribute('data-fp-mtn')"))
+    check("mac: nenhuma etiqueta Filme/Série em cima das capas; «Tipo · ano» por baixo", pg.locator(".fp-mt-typ").count() == 0 and pg.locator(".fp-mt-row .fp-mt-sub").count() == 7)
+    heads = pg.evaluate("[].map.call(document.querySelectorAll('.mtn-grp'),function(g){return [g.querySelector('.mtn-gh').textContent,g.querySelectorAll('.fp-mt-row').length]})")
+    check("mac: grupos por data: Esta semana (3), Este mês (2), Anteriores (2)", heads == [["Esta semana", 3], ["Este mês", 2], ["Anteriores", 2]], heads)
+    check("mac: «7 títulos» sob o nome da página", pg.inner_text(".mtn-sub") == "7 títulos", pg.inner_text(".mtn-sub"))
+    chip = pg.evaluate("(function(){var c=document.querySelector('.fp-mt-chip.is-on'),a=getComputedStyle(c,'::after'),t=document.querySelector('.fp-mt-chip:not(.is-on)');return {bg:getComputedStyle(c).backgroundColor,line:a.backgroundColor,h:a.height,off:getComputedStyle(t).backgroundColor}})()")
+    check("mac: separadores como texto, o ativo com o fio vermelho de 2 px", chip["bg"] == "rgba(0, 0, 0, 0)" and chip["line"] == "rgb(229, 9, 20)" and chip["h"] == "2px" and chip["off"] == "rgba(0, 0, 0, 0)", chip)
+    cols = pg.evaluate("(function(){var g=document.querySelector('.mtn-grid');return getComputedStyle(g).gridTemplateColumns.split(' ').length})()")
+    check("mac: grelha em várias colunas (ecrã largo)", cols >= 5, cols)
+    check("mac: sem rolagem lateral e sem backdrop-filter na lista", pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0 and pg.evaluate(BF) == [], pg.evaluate(BF))
+    pg.hover("[data-fp=mt-row]"); pg.wait_for_timeout(250)
+    check("mac: passar o rato mostra as ações rápidas (visto, remover)", pg.is_visible("[data-fp=mt-row] .fp-mt-qb"))
+    pg.click("[data-fp=mt-chip-series]"); pg.wait_for_timeout(400)
+    check("mac: o filtro Séries deixa só séries e os grupos acompanham", pg.locator("[data-fp=mt-row]").count() == 3 and pg.locator(".mtn-grp").count() == 2)
+    pg.click("[data-fp=mt-chip-all]"); pg.wait_for_timeout(300)
+    pg.locator("[data-fp=mt-row] .fp-mt-link").first.focus(); ring = pg.evaluate("getComputedStyle(document.querySelector('[data-fp=mt-row] .fp-mt-link:focus-visible .fp-mt-poster')||document.body).boxShadow") if False else ""
+    pg.screenshot(path=f"{OUT}/maistarde-mac.png"); check("mac: 0 erros na consola", not errs, errs[:2]); ctx.close()
+    ctx, pg, errs = open_(b, "mac", []); pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector("[data-fp=mt-empty]", timeout=25000); pg.wait_for_timeout(500)
+    t = pg.inner_text("[data-fp=mt-empty]")
+    check("mac: vazio: «Ainda não guardaste nada», texto curto e botão «Ver o que está em alta» para a Pesquisa", "Ainda não guardaste nada" in t and "Ver o que está em alta" in t and pg.get_attribute("[data-fp=mt-cta]", "href") == "#/search", t[:80])
+    pg.screenshot(path=f"{OUT}/maistarde-vazio-mac.png"); check("mac: vazio: 0 erros na consola", not errs, errs[:2]); ctx.close(); b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)
