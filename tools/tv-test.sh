@@ -19,40 +19,66 @@ adb pull /sdcard/abertura.mp4 shots/abertura-tv.mp4 || true
 adb logcat -d -s GFABERTURA:I > shots/abertura-log.txt
 adb shell am force-stop io.github.gabrielxyz404.gabiflix; sleep 1
 adb logcat -c
-adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
-shot inicio 8
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot inicio-direita
-key DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT; shot inicio-esquerda
-key DPAD_RIGHT DPAD_RIGHT
-key DPAD_CENTER;                 shot netflix 9
-key DPAD_DOWN;                   shot fileira1
-key DPAD_DOWN DPAD_RIGHT DPAD_RIGHT; shot fileira2-pos3
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN;   shot desce3
-key DPAD_UP DPAD_UP;             shot sobe2
+PKG=io.github.gabrielxyz404.gabiflix
+# abre a app de novo (arranque limpo): cada secção parte do Início, por isso uma tecla que falhe não estraga as seguintes
+fresh() { adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep "${1:-7}"; }
+# ---- Início: o foco começa no «Ver» do destaque; baixo = serviços (e Continuar a ver); cima = botões do topo ----
+fresh 8;                         shot inicio 2
+key DPAD_RIGHT;                  shot inicio-mais-tarde 1
+key DPAD_RIGHT;                  shot inicio-destaque-seguinte 2
+key DPAD_LEFT DPAD_LEFT;         shot inicio-destaque-anterior 2
+key DPAD_DOWN;                   shot inicio-servicos 1
+key DPAD_RIGHT DPAD_RIGHT;       shot inicio-servicos-direita 1
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot inicio-servicos-fim 1
+key DPAD_UP DPAD_UP;             shot inicio-topo 1
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot inicio-topo-perfil 1
+key DPAD_DOWN DPAD_DOWN;         shot inicio-servicos-2 1
+key BACK;                        shot voltar-1-destaque 1
+key BACK;                        shot voltar-2-aviso 1
+# ---- página do Netflix (primeira fila = Top 10: o cartaz com foco tem o aro claro) ----
+fresh 8
+key DPAD_DOWN DPAD_CENTER;       shot netflix 9
+key DPAD_DOWN;                   shot fileira1-top10
+key DPAD_RIGHT DPAD_RIGHT;       shot fileira1-top10-item3
+key DPAD_DOWN;                   shot fileira2
+key DPAD_DOWN DPAD_DOWN;         shot fileira4
+key DPAD_UP DPAD_UP DPAD_UP DPAD_UP; shot sobe
+key DPAD_UP;                     shot topo-botoes
+key DPAD_DOWN DPAD_DOWN;         shot fileira1-outra-vez
 key DPAD_CENTER;                 shot titulo 8
 key BACK;                        shot volta-titulo
 key BACK;                        shot foco-aba
-key DPAD_RIGHT DPAD_RIGHT DPAD_CENTER; shot aba-filmes 8
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT; shot grade
-key DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP; shot grade-topo
-key BACK;                        shot volta-inicio-netflix
-key BACK;                        shot home
-key DPAD_RIGHT DPAD_CENTER;      shot disney 9
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; shot disney-desce
+key DPAD_RIGHT DPAD_CENTER;      shot aba-filmes 8
+key DPAD_DOWN DPAD_DOWN DPAD_RIGHT; shot grade
+key BACK BACK BACK;              shot volta-inicio
+# ---- Disney: ficha de uma série ----
+fresh 8
+key DPAD_DOWN DPAD_RIGHT DPAD_CENTER; shot disney 9
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN;    shot disney-desce
 key DPAD_CENTER;                 shot disney-titulo 8
 key DPAD_DOWN DPAD_DOWN;         shot episodios
 key DPAD_RIGHT DPAD_RIGHT;       shot episodios-direita
 key DPAD_UP DPAD_UP DPAD_UP;     shot episodios-sobe
 key DPAD_CENTER;                 shot assistir-sem-conta 4
-key BACK BACK BACK BACK;         shot home2
-key DPAD_UP;                     shot topo
-key DPAD_CENTER;                 shot pesquisa-aberta 4
+# ---- Mais Tarde sem conta (botão «Entrar») e Pesquisa ----
+fresh 8
+key DPAD_UP DPAD_CENTER;         shot maistarde-sem-conta 4
+key BACK;                        shot depois-maistarde 2
+key DPAD_RIGHT DPAD_CENTER;      shot pesquisa-aberta 4
 adb shell input text "matrix"
 key BACK
 shot pesquisa 8
 key DPAD_DOWN;                   shot pesquisa-desce
-key BACK BACK;                   shot home3
+# ---- Entrar com o teclado do sistema à vista (o teclado já não tapa a palavra-passe nem o «Entrar») ----
+fresh 8
+adb shell settings put secure show_ime_with_hard_keyboard 1
 key DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER; shot login 4
+adb shell input text "nome@exemplo.pt"
+shot login-teclado 2
+key DPAD_DOWN;                   shot login-palavra-passe 2
+adb shell input text "segredo"
+shot login-palavra-passe-escrita 2
+adb shell settings put secure show_ime_with_hard_keyboard 0
 key BACK BACK;                   shot fim
 # player (VLC) com um vídeo de teste
 adb shell am force-stop io.github.gabrielxyz404.gabiflix
@@ -71,16 +97,7 @@ adb shell am force-stop io.github.gabrielxyz404.gabiflix
 adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
 sleep 6
 key DPAD_UP DPAD_RIGHT DPAD_RIGHT; shot u-botao
-key DPAD_CENTER;                 shot u-atualizar 6
-key DPAD_CENTER;                 shot u-baixando 25
-# Mais Tarde e fundo colorido
-adb shell am force-stop io.github.gabrielxyz404.gabiflix
-adb shell monkey -p io.github.gabrielxyz404.gabiflix -c android.intent.category.LEANBACK_LAUNCHER 1
-sleep 6
-key DPAD_RIGHT DPAD_RIGHT;       shot h-prime 2
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT; shot h-globo 2
-key DPAD_UP;                     shot h-icones 2
-key DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT; shot h-primeiro-icone 2
+# (sem OK no «Atualizar»: abre as definições do sistema e tira a app do ecrã)
 adb shell am force-stop io.github.gabrielxyz404.gabiflix
 adb shell am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfTestLibrary true
 shot h-maistarde 6
