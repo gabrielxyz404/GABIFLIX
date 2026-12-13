@@ -72,13 +72,19 @@ def medir(p, port, sv):
             adb("shell", "input", "swipe", str(SW // 2), str(int(SH * .75)), str(SW // 2), str(int(SH * .30)), "90"); time.sleep(0.9)
             adb("shell", "input", "swipe", str(SW // 2), str(int(SH * .30)), str(SW // 2), str(int(SH * .75)), "90"); time.sleep(0.9)
     fase("vertical", vert); pg.close(); return r
+def reiniciar():
+    """se o Chrome do emulador morrer (acontece com o emulador sem GPU), volta a abri-lo e a ligar a porta de depuração"""
+    adb("shell", "am", "force-stop", "com.android.chrome"); time.sleep(2)
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "about:blank", "com.android.chrome"); time.sleep(6)
+    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote"); time.sleep(1)
 res = {lb: {sv: [] for sv in SERV} for lb, _ in BASES}
 with sync_playwright() as p:
     for k in range(RONDAS):
         for sv in SERV:
             for lb, port in BASES[k % len(BASES):] + BASES[:k % len(BASES)]:
-                try: res[lb][sv].append(medir(p, port, sv))
-                except Exception as e: print("ERRO", lb, sv, str(e)[:300], flush=True)
+                for tent in range(2):
+                    try: res[lb][sv].append(medir(p, port, sv)); break
+                    except Exception as e: print("ERRO", lb, sv, str(e)[:200].replace("\n", " "), flush=True); reiniciar()
 CH = ["quadros", "intervalo_p95", "intervalo_max", "perdidos25", "raf_n", "raf_p50", "raf_p95", "raf_max", "raf_perdidos25", "gfx_total", "gfx_janky_pct", "raster_total_ms", "raster_p95_ms", "raster_max_ms", "capas_medidas", "capa_atraso_p50", "capa_atraso_p95", "capa_atraso_max", "capa_sem_imagem_pct"]
 sumario = {}
 for lb, _ in BASES:
