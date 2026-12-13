@@ -171,13 +171,46 @@ public class TvHomeActivity extends TvBase {
                 float dx = (x + 0.5f) / 64f - 0.5f, dy = (16f - y - 0.5f) / 16f;   // centro em baixo, ao meio; a elipse chega a ~70 % da largura
                 float d = (float) Math.sqrt((dx / 0.7f) * (dx / 0.7f) + (dy / 1.9f) * (dy / 1.9f));
                 float a = Math.max(0f, 1f - d);
-                bmp.setPixel(x, y, ((int) (0x40 * a) << 24) | 0xF2434D);
+                int al = (int) (0x40 * a);   // opaco: já misturado com o fundo (sem mistura por quadro)
+                int rr = (BG >> 16 & 0xFF) + (((0xF2 - (BG >> 16 & 0xFF)) * al) >> 8), gg = (BG >> 8 & 0xFF) + (((0x43 - (BG >> 8 & 0xFF)) * al) >> 8), bb = (BG & 0xFF) + (((0x4D - (BG & 0xFF)) * al) >> 8);
+                bmp.setPixel(x, y, 0xFF000000 | rr << 16 | gg << 8 | bb);
             }
         }
         @Override public void draw(android.graphics.Canvas c) { c.drawBitmap(bmp, null, getBounds(), paint); }
         @Override public void setAlpha(int a) {}
         @Override public void setColorFilter(android.graphics.ColorFilter f) {}
-        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
+    }
+
+    /**
+     * O esmaecimento do destaque desenhado DENTRO do bitmap (uma vez por imagem, ao carregar): véu escuro suave à esquerda e em baixo (o texto lê-se sobre qualquer
+     * imagem, sem caixa) e uma faixa clara de sombra em cima (logo e botões). Em vez de três vistas translúcidas por cima da imagem a cada quadro, a imagem é uma só textura opaca.
+     */
+    private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
+        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v1";
+        @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
+            android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+            out.setHasAlpha(false);
+            android.graphics.Canvas c = new android.graphics.Canvas(out);
+            c.drawBitmap(src, 0, 0, null);
+            float w = out.getWidth(), h = out.getHeight();
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.DITHER_FLAG);
+            final int k = 0x07070A;   // a cor do fundo, sem opacidade
+            // esquerda: forte atrás do texto e a desaparecer até ~70 % da largura (degradê com curva suave)
+            p.setShader(new android.graphics.LinearGradient(0, 0, w * 0.70f, 0, new int[]{0xDD << 24 | k, 0xB0 << 24 | k, 0x62 << 24 | k, 0x26 << 24 | k, k},
+                    new float[]{0f, 0.25f, 0.55f, 0.82f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w * 0.70f, h, p);
+            // baixo: do meio da imagem ao fundo
+            p.setShader(new android.graphics.LinearGradient(0, h * 0.40f, 0, h, new int[]{k, 0x50 << 24 | k, 0xB0 << 24 | k}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, h * 0.40f, w, h, p);
+            // cima: só uma faixa fina, para o logo e os botões do topo
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h * 0.34f, 0xB3 << 24 | k, k, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h * 0.34f, p);
+            return out;
+        }
+        @Override public boolean equals(Object o) { return o instanceof HeroScrim; }
+        @Override public int hashCode() { return ID.hashCode(); }
+        @Override public void updateDiskCacheKey(@NonNull java.security.MessageDigest md) { md.update(ID.getBytes(java.nio.charset.Charset.forName("UTF-8"))); }
     }
 
     /** o canto de baixo do destaque, arredondado sem recortar a imagem (recortar a vista toda custa a cada quadro): um quarto de círculo na cor do fundo */
@@ -221,21 +254,7 @@ public class TvHomeActivity extends TvBase {
         hero.addView(artBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         heroB.setVisibility(View.INVISIBLE);
         heroFront = heroA;
-        View shade = new View(this);   // só um esmaecimento em cima (o logo e os botões leem-se sobre qualquer imagem), só na faixa de cima
-        shade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB307070A, 0x0007070A}));
-        hero.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 120), Gravity.TOP));
-        // véu suave da esquerda e de baixo (sem caixa, sem arestas): o texto lê-se sobre qualquer imagem
-        View scrimL = new View(this);
-        scrimL.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        GradientDrawable gl = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xD907070A, 0xA607070A, 0x4007070A, 0x0007070A});
-        gl.setGradientType(GradientDrawable.LINEAR_GRADIENT);
-        scrimL.setBackground(gl);
-        hero.addView(scrimL, new FrameLayout.LayoutParams(Ui.dp(this, 900), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
-        View scrimB = new View(this);
-        scrimB.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        scrimB.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xCC07070A, 0x6607070A, 0x0007070A}));
-        hero.addView(scrimB, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 260), Gravity.BOTTOM));
+        // sem vistas de véu por cima da imagem: o esmaecimento (esquerda, baixo, cima) vem desenhado dentro do próprio bitmap do destaque (HeroScrim), uma vez por imagem
 
         // topo: só o logo à esquerda; à direita os botões pequenos (a mesma função de sempre)
         LinearLayout top = new LinearLayout(this);
@@ -300,14 +319,12 @@ public class TvHomeActivity extends TvBase {
         heroTitle.setMaxLines(2);
         heroTitle.setLineSpacing(0, 0.98f);
         heroTitle.setEllipsize(TextUtils.TruncateAt.END);
-        heroTitle.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 2), 0x99000000);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.topMargin = Ui.dp(this, 10);
         panel.addView(heroTitle, tl);
         heroMeta = Ui.text(this, "", 14, false, 0xE6FFFFFF);
         outfit(heroMeta, 500);   // a Outfit já está carregada (botões do topo): nenhum ficheiro de fonte a mais
         heroMeta.setSingleLine(true);
-        heroMeta.setShadowLayer(Ui.dp(this, 4), 0, Ui.dp(this, 1), 0x99000000);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ml.topMargin = Ui.dp(this, 4);
         panel.addView(heroMeta, ml);
@@ -322,6 +339,10 @@ public class TvHomeActivity extends TvBase {
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bl.topMargin = Ui.dp(this, 14);
         panel.addView(btns, bl);
+        for (TextView hb : new TextView[]{heroPlay, heroLater}) hb.setOnFocusChangeListener((v, has) -> {   // só a escala (110 ms): sem elevação, a sombra de uma vista elevada refaz-se a cada quadro
+            float sc = has ? 1.06f : 1f;
+            v.animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+        });
         heroPlay.setOnClickListener(v -> openRec());
         heroLater.setOnClickListener(v -> toggleLater());
         heroPlay.setOnKeyListener((v, code, ev) -> heroKey(code, ev, true));
@@ -523,7 +544,7 @@ public class TvHomeActivity extends TvBase {
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
-                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop().dontAnimate()
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new com.bumptech.glide.load.resource.bitmap.CenterCrop(), new HeroScrim()).dontAnimate()
                     .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                         @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) {
                             if (alive() && seq == heroSeq) { recReal = true; paintPanel(s, f); }   // sem a imagem nova: fica a anterior
