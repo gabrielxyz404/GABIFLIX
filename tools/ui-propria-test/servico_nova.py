@@ -27,7 +27,7 @@ with sync_playwright() as p:
             m = pg.evaluate(M); t = f"{prof} {sv}"
             if prof == "phone":
                 check(f"{t}: destaque sem caixa de vidro (transparente, sem borda, sem canvas)", m["flat"] and m["innerBg"] == "rgba(0, 0, 0, 0)" and m["innerBorder"] == "0px" and not m["canvas"], [m["flat"], m["innerBg"], m["innerBorder"], m["canvas"]])
-                check(f"{t}: rótulo «N.º 1 em …» e sem etiqueta Filme/Série em caixa", (m["tag"] or "").startswith("N.º 1 em") and not m["badge"], [m["tag"], m["badge"]])
+                check(f"{t}: rótulo em frase normal («N.º 1 em …» quando o destaque vem do Top 10, senão «Em destaque») e sem etiqueta Filme/Série em caixa", ((m["tag"] or "").startswith("N.º 1 em") or m["tag"] == "Em destaque") and not m["badge"], [m["tag"], m["badge"]])
                 check(f"{t}: metadados «Tipo · ano»", (m["meta"] or "").split(" · ")[0] in ("Filme", "Série"), m["meta"])
                 check(f"{t}: um botão principal branco, «Mais tarde» com texto, sem «i»", m["primary"] in ("rgb(244, 244, 246)", "rgb(255, 255, 255)") and "Mais tarde" in (m["later"] or "") and m["info"] == "none", [m["primary"], m["later"], m["info"]])
                 check(f"{t}: Top 10 só com o n.º 1 vermelho, os outros lisos e sóbrios", m["n1"] == "rgb(229, 9, 20)" and m["n2"] == "rgb(45, 45, 55)" and m["nclip"] != "text", [m["n1"], m["n2"], m["nclip"]])
