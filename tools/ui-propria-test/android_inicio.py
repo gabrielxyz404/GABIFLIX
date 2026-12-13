@@ -48,33 +48,29 @@ def stats(a, lim=None):
             "gt16": round(100 * sum(1 for x in a if x > 16.7) / max(1, n), 1), "gt33": round(100 * sum(1 for x in a if x > 33.4) / max(1, n), 1)}
 
 def medir(p, port):
-    br = p.chromium.connect_over_cdp("http://localhost:9222"); ctx = br.contexts[0]; mocks.install(ctx, mocks.State(), site_host=f"localhost:{port}"); ctx.add_init_script(NATIVE_JS); ctx.add_init_script(AUTH); ctx.add_init_script(INIT)
-    cdp = br.new_browser_cdp_session(); R = {}
+    br = p.chromium.connect_over_cdp("http://localhost:9222"); ctx = br.contexts[0]; mocks.install(ctx, mocks.State(), site_host=f"localhost:{port}"); ctx.add_init_script(NATIVE_JS); ctx.add_init_script(AUTH); ctx.add_init_script(INIT); ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html,body{overscroll-behavior-y:none}';document.head.appendChild(s)})")   # sem puxar-para-recarregar do Chrome (igual nas duas versões)
+    R = {}
     def abrir(extra_reveal=False):
-        pg = ctx.new_page(); pc = ctx.new_cdp_session(pg)
+        for _t in range(4):
+            try: pg = ctx.new_page(); break
+            except Exception as e:
+                print('new_page falhou', str(e)[:80], flush=True); time.sleep(3)
+        pc = ctx.new_cdp_session(pg)
         ua = pg.evaluate("navigator.userAgent") if False else None
         pc.send("Network.enable"); pc.send("Network.setCacheDisabled", {"cacheDisabled": True})
         base_ua = pc.send("Browser.getVersion")["userAgent"] if False else None
         pc.send("Emulation.setUserAgentOverride", {"userAgent": UA_BASE[0] + UA_EXTRA})
         if extra_reveal: pg.add_init_script("if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){" + REVEAL + "});else{" + REVEAL + "}")
-        pg.goto(f"http://localhost:{port}/ui/index.html#/"); pg.wait_for_function(READY, timeout=60000); pg.wait_for_timeout(2500)
+        pg.goto(f"http://localhost:{port}/ui/index.html#/"); pg.wait_for_function(READY, timeout=60000); pg.wait_for_timeout(2500); pg.evaluate('window.__mark=1')
         return pg
     def fase(pg, nome, fn, janela=None):
-        ev = []; done = []; cdp.on("Tracing.dataCollected", lambda e: ev.extend(e["value"])); cdp.on("Tracing.tracingComplete", lambda e: done.append(1))
         pg.evaluate("window.__fr=[];window.__rec=true"); lt0 = pg.evaluate("performance.now()"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
-        cdp.send("Tracing.start", {"categories": "cc,viz,gpu,benchmark,disabled-by-default-cc.debug.display_trace", "transferMode": "ReportEvents"}); t0 = time.time(); fn(); dur = time.time() - t0; time.sleep(0.4); cdp.send("Tracing.end")
+        t0 = time.time(); fn(); dur = time.time() - t0; time.sleep(0.3)
         pg.evaluate("window.__rec=false"); fr = pg.evaluate("window.__fr"); lt = pg.evaluate("window.__lt.filter(function(x){return x[0]>=%f}).map(function(x){return x[1]})" % lt0); gi = adb("shell", "dumpsys", "gfxinfo", "com.android.chrome")
-        for _ in range(150):
-            if done: break
-            time.sleep(0.1)
-        dr = sorted((e["ts"] / 1000, e["dur"] / 1000) for e in ev if e.get("name") == "Display::DrawAndSwap" and e.get("ph") == "X")
-        iv = [b[0] - a[0] for a, b in zip(dr, dr[1:])]
         jk = re.search(r"Janky frames: (\d+) \(([\d.]+)%\)", gi); tot = re.search(r"Total frames rendered: (\d+)", gi)
-        d = [x[1] for x in dr]
-        R[nome] = {"duracao_s": round(dur, 2), "quadros_desenhados": len(dr), "quadros_por_s": round(len(dr) / max(dur, .1), 1),
-                   "intervalo_quadros": stats(iv, 120 if nome != "parado" else None), "raf": stats(fr), "desenho_ms": stats(d),
+        R[nome] = {"duracao_s": round(dur, 2), "quadros_raf": len(fr), "quadros_raf_por_s": round(len(fr) / max(dur, .1), 1), "raf": stats(fr),
                    "longtasks_n": len(lt), "longtask_max": round(max(lt), 0) if lt else 0, "longtask_soma": round(sum(lt), 0),
-                   "gfx_total": int(tot[1]) if tot else None, "gfx_janky_pct": float(jk[2]) if jk else None}
+                   "gfx_total": int(tot[1]) if tot else None, "gfx_janky_pct": float(jk[2]) if jk else None, "recarregou": not pg.evaluate("!!window.__mark")}
     # ---- pagina principal ----
     pg = abrir()
     R["pagina"] = pg.evaluate("({alto:document.documentElement.scrollHeight,vh:innerHeight,dpr:devicePixelRatio,rolavel:document.documentElement.scrollHeight-innerHeight,ua:/GabiFlixApp/.test(navigator.userAgent),versao:document.documentElement.getAttribute('data-fp-ini')||'',novo:!!document.querySelector('.fp-ini'),antigo:!!document.querySelector('.fp-nova'),svcs:document.querySelectorAll('.fp-ini-svc,.fp-nv-svc').length,imgs:document.querySelectorAll('img').length,cw:!!document.querySelector('.fp-nv-cw:not([hidden]),.fp-ini-cw .fp-nv-wide')})")
@@ -127,8 +123,8 @@ def medir(p, port):
     return R
 
 with sync_playwright() as p:
-    br0 = p.chromium.connect_over_cdp("http://localhost:9222")
-    UA_BASE = [br0.new_browser_cdp_session().send("Browser.getVersion")["userAgent"]]; print("UA base:", UA_BASE[0], flush=True); br0.close()
+    import urllib.request
+    UA_BASE = [json.load(urllib.request.urlopen("http://localhost:9222/json/version"))["User-Agent"]]; print("UA base:", UA_BASE[0], flush=True)
     res = {lb: [] for lb, _ in BASES}
     for k in range(RONDAS):
         for lb, port in BASES[k % len(BASES):] + BASES[:k % len(BASES)]:
@@ -145,11 +141,8 @@ def med(rs, path):
             v.append(x)
         except Exception: pass
     return round(statistics.median(v), 2) if v else None
-rows = [("vertical", "intervalo_quadros"), ("horizontal", "intervalo_quadros"), ("parado", "raf")]
 for lb, _ in BASES:
-    for fase_, tipo in (("vertical", "intervalo_quadros"), ("vertical", "raf"), ("horizontal", "intervalo_quadros"), ("horizontal", "raf"), ("parado", "raf")):
-        print(f"{lb:8s} {fase_:10s} {tipo:17s} " + " ".join(f"{k}={med(res[lb], [fase_, tipo, k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")), flush=True)
     for fase_ in ("vertical", "horizontal", "parado"):
-        print(f"{lb:8s} {fase_:10s} quadros_desenhados={med(res[lb], [fase_, 'quadros_desenhados'])} por_s={med(res[lb], [fase_, 'quadros_por_s'])} longtasks={med(res[lb], [fase_, 'longtasks_n'])} soma={med(res[lb], [fase_, 'longtask_soma'])} gfx_janky%={med(res[lb], [fase_, 'gfx_janky_pct'])}", flush=True)
-    print(f"{lb:8s} imagens " + " ".join(f"{k}={med(res[lb], ['imagens', k])}" for k in ("reveladas", "hero_n", "hero_pintada_p50", "hero_pintada_max", "outras_n", "outras_pintada_p50", "outras_pintada_max", "nao_prontas_ao_entrar", "sem_pintar_a_tempo", "pintada_p50", "pintada_p90", "pintada_max", "visivel_p50", "visivel_p90", "visivel_max")), flush=True)
-    print(f"{lb:8s} pagina {med(res[lb], ['pagina', 'alto'])} px, trocas destaque {med(res[lb], ['parado', 'trocas_destaque'])}", flush=True)
+        print(f"{lb:8s} {fase_:10s} raf " + " ".join(f"{k}={med(res[lb], [fase_, 'raf', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" | por_s={med(res[lb], [fase_, 'quadros_raf_por_s'])} dur={med(res[lb], [fase_, 'duracao_s'])}s longtasks={med(res[lb], [fase_, 'longtasks_n'])} soma={med(res[lb], [fase_, 'longtask_soma'])}ms max={med(res[lb], [fase_, 'longtask_max'])} gfx_janky%={med(res[lb], [fase_, 'gfx_janky_pct'])} recarregou={[r[fase_]['recarregou'] for r in res[lb] if fase_ in r]}", flush=True)
+    print(f"{lb:8s} imagens " + " ".join(f"{k}={med(res[lb], ['imagens', k])}" for k in ("reveladas", "hero_n", "hero_pintada_p50", "hero_pintada_max", "outras_n", "outras_pintada_p50", "outras_pintada_max", "nao_prontas_ao_entrar", "sem_pintar_a_tempo", "pintada_p90", "visivel_p50", "visivel_p90", "visivel_max")), flush=True)
+    print(f"{lb:8s} pagina alto={med(res[lb], ['pagina', 'alto'])} vh={med(res[lb], ['pagina', 'vh'])} rolavel={med(res[lb], ['pagina', 'rolavel'])} trocas_destaque={med(res[lb], ['parado', 'trocas_destaque'])} scrollY_fim_vertical={med(res[lb], ['vertical', 'scrollY_fim'])}", flush=True)

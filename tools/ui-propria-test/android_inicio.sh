@@ -4,7 +4,7 @@ set -x
 mkdir -p /tmp/out/android-inicio
 adb root || true; sleep 2
 for p in 8097 8098; do adb reverse tcp:$p tcp:$p; done
-adb shell 'echo "chrome --no-first-run --disable-fre --no-default-browser-check --disable-notifications" > /data/local/tmp/chrome-command-line'; adb shell chmod 755 /data/local/tmp/chrome-command-line
+adb shell 'echo "chrome --no-first-run --disable-fre --no-default-browser-check --disable-notifications --disable-pull-to-refresh-effect" > /data/local/tmp/chrome-command-line'; adb shell chmod 755 /data/local/tmp/chrome-command-line
 adb shell pm clear com.android.chrome || true
 adb shell am start -a android.intent.action.VIEW -d about:blank com.android.chrome; sleep 8
 # fecha o aviso «Chrome notifications» («No thanks»), que tapava a página e engolia os toques
