@@ -73,16 +73,41 @@
             logo.st = 2; if (logo.timer) { clearTimeout(logo.timer); logo.timer = 0; }
             var box = holder.querySelector('.fp-dm-tbox'); if (box) box.classList.add('is-text');
         }
-        // título em texto na caixa fixa: o maior tamanho que cabe em 1-2 linhas sem cortar (pesquisa binária, 6-7 medições)
+        // título em texto na caixa fixa: o maior tamanho que cabe em 1-2 linhas sem cortar. A conta faz-se à mão (largura de cada palavra medida uma vez num canvas,
+        // sem layout; quebra gananciosa por linhas) e só se confirma com UMA leitura de layout; se mesmo assim passar, desce 1 px de cada vez (raro). Antes: pesquisa binária com 6-7 layouts.
+        var fitCtx = null;
+        function fitWidths(h, text) {
+            if (!fitCtx) { try { fitCtx = document.createElement('canvas').getContext('2d'); } catch (e) { fitCtx = false; } }
+            if (!fitCtx) return null;
+            var cs = getComputedStyle(h);
+            fitCtx.font = cs.fontWeight + ' 100px ' + cs.fontFamily;
+            var words = text.split(/\s+/).filter(Boolean);
+            return { n: words.map(function (t) { return t.length; }), w: words.map(function (t) { return fitCtx.measureText(t).width; }), sp: fitCtx.measureText(' ').width, ls: parseFloat(cs.letterSpacing) / (parseFloat(cs.fontSize) || 1) || -0.027, lh: parseFloat(cs.lineHeight) / (parseFloat(cs.fontSize) || 1) || 0.96 };
+        }
+        function fitLines(m, s, bw) {   // quantas linhas ocupa o título com o tamanho s (palavras muito largas partem-se, como overflow-wrap: anywhere)
+            var k = s / 100, sp = m.sp * k + m.ls * s, lines = 1, cur = 0;
+            for (var i = 0; i < m.w.length; i++) {
+                var ww = m.w[i] * k + m.ls * s * m.n[i];
+                if (cur > 0 && cur + sp + ww > bw) { lines++; cur = 0; }
+                if (ww > bw) { lines += Math.ceil(ww / bw) - 1; cur = ww % bw; } else cur += (cur > 0 ? sp : 0) + ww;
+            }
+            return lines;
+        }
         function fitTitle(box) {
             var h = box && box.querySelector('.fp-dm-title'); if (!h) return;
             var bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-            var lo = 18, hi = Math.min(120, Math.floor(bh)), best = lo;
-            while (lo <= hi) {
-                var mid = (lo + hi) >> 1; h.style.fontSize = mid + 'px';
-                if (h.offsetHeight <= bh + 1 && h.offsetHeight <= Math.ceil(2 * mid * 0.96) + 1 && h.scrollWidth <= bw + 1) { best = mid; lo = mid + 1; } else hi = mid - 1;
+            var text = h.textContent, m = fitWidths(h, text), lo = 18, hi = Math.min(120, Math.floor(bh)), best = lo;
+            if (m && m.w.length) {
+                while (lo <= hi) {
+                    var mid = (lo + hi) >> 1, n = fitLines(m, mid, bw * 0.995);
+                    if (n <= 2 && n * mid * m.lh <= bh) { best = mid; lo = mid + 1; } else hi = mid - 1;
+                }
             }
             h.style.fontSize = best + 'px';
+            for (var g = 0; g < 8 && best > 18; g++) {   // confirmação (um só layout quando a conta acertou)
+                if (h.offsetHeight <= bh + 1 && h.offsetHeight <= Math.ceil(2 * best * 0.96) + 1 && h.scrollWidth <= bw + 1) break;
+                best--; h.style.fontSize = best + 'px';
+            }
         }
         var page = el('main', 'fp-detail-page');
         var holder = el('div', 'fp-d'); page.appendChild(holder);
