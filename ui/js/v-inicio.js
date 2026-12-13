@@ -13,7 +13,7 @@
 
     // ---------- logótipo: só o nome, «Frame» a branco e «Play» a #F2434D, em Poppins 700 (sem o cubo) ----------
     function logo() {
-        var a = el('button', 'fp-ini-logo'); a.type = 'button'; a.setAttribute('aria-label', 'FramePlay, voltar ao topo'); a.setAttribute('data-fp', 'ini-logo');
+        var a = el('button', 'fp-ini-logo'); a.type = 'button'; a.setAttribute('aria-label', 'FramePlay, voltar ao topo'); a.setAttribute('translate', 'no'); a.setAttribute('data-fp', 'ini-logo');
         var wm = el('span', 'fp-ini-wm'); wm.setAttribute('aria-hidden', 'true'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
         a.appendChild(wm);
         return a;
@@ -200,11 +200,11 @@
 
     // ---------- destaque ----------
     function hero(mac) {
-        var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', 'Destaque'); box.setAttribute('data-fp', 'ini-hero');
+        var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', 'Destaque'); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
         var N = 5, idx = -1, timer = 0, busy = 0, first = true;   // carrossel de 5 destaques (os cinco primeiros serviços)
         var slides = FP.SERVICES.slice(0, N).map(function (s) { return { s: s, p: null }; });
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
-        var pager = el('div', 'fp-ini-pager'), pts = [];
+        var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', 'Escolher destaque');
         slides.forEach(function (sl, i) {
             var d = el('button', 'fp-ini-pg'); d.type = 'button'; d.setAttribute('aria-label', 'Destaque ' + (i + 1) + ': ' + sl.s.name);
             d.addEventListener('click', function () { go(i, i >= idx ? 1 : -1, true); }); pts.push(d); pager.appendChild(d);
@@ -249,7 +249,7 @@
         function show(i, m) {
             var s = slides[i].s, old = stage.querySelector('.fp-ini-slide');
             box.style.setProperty('--ini-svc', s.color);
-            var sl = el('div', 'fp-ini-slide');
+            var sl = el('div', 'fp-ini-slide'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
             var url = src(m), small = shown(m), bg = slides[i].im;
             if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; }
             bg.onload = function () { bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
@@ -300,7 +300,7 @@
             if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // menos movimento: o destaque só muda quando a pessoa pede
             timer = setInterval(function () {
                 if (!box.isConnected) { clearInterval(timer); return; }
-                if (document.hidden || box.matches(':hover') || box.matches(':active') || box.contains(document.activeElement)) return;
+                if (document.hidden || box.matches(':hover') || box.matches(':active') || box.contains(document.activeElement) || document.querySelector('.fp-ini-top .fp-menu:not([hidden])')) return;   // quieto com o rato, o dedo, o foco do teclado ou o menu aberto
                 go(idx + 1, 1, false);
             }, 8000);
         }

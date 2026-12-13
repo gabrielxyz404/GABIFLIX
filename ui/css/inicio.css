@@ -30,7 +30,9 @@ html[data-fp-ini] .fp-top { display: none; }
 .fp-ini *, .fp-ini *::before, .fp-ini *::after { box-sizing: border-box; }
 /* a base repõe font-size: 1rem em todos os elementos: aqui os elementos de texto herdam o tamanho de quem os contém (as classes abaixo ganham a isto) */
 :where(.fp-ini) :where(span, div, a, b, button) { font-size: inherit; }
-.fp-ini button, .fp-ini a { -webkit-tap-highlight-color: transparent; }
+.fp-ini button, .fp-ini a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.fp-ini .fp-nv-wide-sub, .fp-ini .fp-nv-wide-badge, .fp-ini-meta { font-variant-numeric: tabular-nums; }   /* «faltam 109 min», anos */
+.fp-ini-svc .fp-lg { aspect-ratio: var(--a, 1); }   /* o logótipo já tem a proporção antes de carregar: nada se mexe */
 .fp-ini :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .fp-ini img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 @media (min-width: 701px) { .fp-ini { padding-bottom: 56px; } }
@@ -38,7 +40,7 @@ html[data-fp-ini] .fp-top { display: none; }
 /* ---------- topo fixo: menu | nome | pesquisa. Sem desfoque; transparente sobre a imagem e opaco ao rolar ---------- */
 .fp-ini-top {
     position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
-    height: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px)); padding: var(--safe-area-inset-top, 0px) var(--ini-gut) 0;
+    height: calc(var(--ini-top-h) + var(--safe-area-inset-top, 0px)); padding: var(--safe-area-inset-top, 0px) max(var(--ini-gut), env(safe-area-inset-right, 0px)) 0 max(var(--ini-gut), env(safe-area-inset-left, 0px));   /* de lado (telemóvel deitado) o recorte não tapa o menu */
 }
 .fp-ini-top::before {
     content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
@@ -47,7 +49,7 @@ html[data-fp-ini] .fp-top { display: none; }
 .fp-ini-top.is-solid::before { opacity: 1; }
 html[data-fp-app="mac"]:not([data-fp-fs]) .fp-ini-top { padding-left: 73.5px; }   /* os botões da janela ficam à esquerda */
 .fp-ini-round {
-    flex: none; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 21px; color: #fff;
+    flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; color: #fff;
     background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); transition: transform 0.15s ease;
 }
 .fp-ini-round:active { transform: scale(0.94); }
@@ -55,7 +57,7 @@ html[data-fp-app="mac"]:not([data-fp-fs]) .fp-ini-top { padding-left: 73.5px; } 
 .fp-ini-round.is-open { background: rgba(255, 255, 255, 0.2); }
 .fp-ini-logo {
     position: absolute; left: 50%; top: calc(var(--safe-area-inset-top, 0px) + var(--ini-top-h) / 2); transform: translate(-50%, -50%);
-    display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 12px; color: #fff; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 4px 8px; border-radius: 12px; color: #fff; white-space: nowrap;
 }
 .fp-ini-wm { font-family: Poppins, Inter, system-ui, sans-serif; font-weight: 700; font-size: 25px; line-height: 1; letter-spacing: -0.015em; }
 .fp-ini-wm-a { color: #fff; }
@@ -128,9 +130,10 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
     .fp-ini-btn.is-later .fp-ini-btn-t { display: inline; }
 }
 /* pontos do destaque (um por serviço): só opacidade e cor, sem animar a largura */
-.fp-ini-pager { position: absolute; z-index: 3; top: calc(var(--safe-area-inset-top, 0px) + var(--ini-top-h) + 4px); right: var(--ini-gut); display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 999px; background: rgba(12, 8, 10, 0.42); }
+.fp-ini-pager { position: absolute; z-index: 3; top: calc(var(--safe-area-inset-top, 0px) + var(--ini-top-h) + 4px); right: max(var(--ini-gut), env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 999px; background: rgba(12, 8, 10, 0.42); }
 .fp-ini-pg { position: relative; flex: none; width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.4); }
-.fp-ini-pg::after { content: ""; position: absolute; inset: -9px -3px; }
+.fp-ini-pg::after { content: ""; position: absolute; inset: -19px -4px; }   /* alvo de toque de 44 px de altura, sem sobrepor os vizinhos */
+.fp-ini-pg:focus-visible { outline-offset: 4px; }
 .fp-ini-pg.is-on { width: 16px; background: #fff; }
 
 /* ---------- secções ---------- */

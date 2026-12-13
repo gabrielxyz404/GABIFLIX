@@ -87,6 +87,19 @@ with sync_playwright() as p:
                 pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(250); inh = pg.evaluate("!!document.activeElement.closest('.fp-ini-hero')")
                 check(f"{t}: setas: ↓ vai a Continuar a ver, ↑ volta aos serviços e depois ao destaque", inw and ins and inh, [inw, ins, inh])
                 pg.evaluate("document.activeElement.blur()"); pg.evaluate("window.scrollTo(0,0)")
+            if prof == "mac":   # anel de foco visível em todos os controlos (Tab), alvos de toque >= 44 px, nomes nos botões só com ícone
+                bad = []; seen = set()
+                pg.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0,0)")
+                for _ in range(26):
+                    pg.keyboard.press("Tab"); pg.wait_for_timeout(40)
+                    r = pg.evaluate("(function(){var a=document.activeElement;if(!a||a===document.body)return null;var c=getComputedStyle(a);return {k:(a.getAttribute('data-fp')||a.getAttribute('data-service')||a.className||a.tagName).toString().slice(0,30),ring:c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>=2,name:(a.getAttribute('aria-label')||a.textContent||'').trim().length>0,w:a.offsetWidth,h:a.offsetHeight}})()")
+                    if r and r["k"] not in seen:
+                        seen.add(r["k"])
+                        if not r["ring"] or not r["name"]: bad.append(r)
+                check(f"{t}: Tab percorre {len(seen)} controlos, todos com anel de foco e nome", len(seen) >= 12 and not bad, [bad[:3], len(seen)])
+                small = pg.evaluate("[].slice.call(document.querySelectorAll('.fp-ini-menubtn,.fp-ini-btn,.fp-ini-logo')).filter(function(e){return e.offsetWidth<44||e.offsetHeight<44}).map(function(e){return e.className})")
+                check(f"{t}: menu, botões do destaque e nome têm pelo menos 44 px", not small, small)
+                pg.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0,0)")
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
             if N == "a":
                 pg.click(".fp-ini-menubtn"); pg.wait_for_selector(".fp-ini-top .fp-menu:not([hidden]) [role=menuitem]", timeout=5000)
