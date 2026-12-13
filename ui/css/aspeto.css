@@ -21,17 +21,17 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
 
 /* ---------- alvos de toque de 44 px: o desenho não muda, a zona de toque cresce por um ::after invisível ---------- */
 .fp-mt-chip, .fp-mt-tool, .fp-d-season, .fp-menu-logout, .fp-ap-pill, .fp-ap-icb, .fp-toast-close { position: relative; }
-.fp-mt-chip::after { content: ""; position: absolute; inset: -4px -2px; }
-.fp-mt-tool, .fp-mt-tools > .fp-mt-sortbtn { min-width: 40px; flex: none; }
-.fp-mt-tool::after { content: ""; position: absolute; inset: -4px; }
-.fp-d-season::after { content: ""; position: absolute; inset: -5px -2px; }
-.fp-menu-logout::after { content: ""; position: absolute; inset: -10px -4px; }
-.fp-ap-pill::after { content: ""; position: absolute; inset: -3px 0; }
-.fp-ap-icb::after { content: ""; position: absolute; inset: -1px; }
+@media (max-width: 700px) { .fp-mt-chip::after { content: ""; position: absolute; inset: -4px -2px; } }
+@media (max-width: 700px) { .fp-mt-tool, .fp-mt-tools > .fp-mt-sortbtn { min-width: 40px; flex: none; } }
+@media (max-width: 700px) { .fp-mt-tool::after { content: ""; position: absolute; inset: -4px; } }
+@media (max-width: 700px) { .fp-d-season::after { content: ""; position: absolute; inset: -5px -2px; } }
+@media (max-width: 700px) { .fp-menu-logout::after { content: ""; position: absolute; inset: -10px -4px; } }
+@media (max-width: 700px) { .fp-ap-pill::after { content: ""; position: absolute; inset: -3px 0; } }
+@media (max-width: 700px) { .fp-ap-icb::after { content: ""; position: absolute; inset: -1px; } }
 .fp-toast-close::after { content: ""; position: absolute; inset: -6px; }
 @media (max-width: 700px) { .fp-mt-chips { padding-top: 4px; padding-bottom: 4px; margin-top: -4px; margin-bottom: -4px; } }   /* o contentor com rolagem cortava a zona de toque de cima e de baixo */
 @media (max-width: 700px) { .fp-d-seasons { padding-top: 5px; padding-bottom: 5px; margin-top: -5px; } }
-.fp-mt-tools { gap: 8px; }
+@media (max-width: 700px) { .fp-mt-tools { gap: 8px; } }
 @media (max-width: 400px) { .fp-mt-head { gap: 8px; } }
 .fp-top-btn { min-width: 44px; flex: none; }
 .fp-toast-close { display: flex; align-items: center; justify-content: center; cursor: pointer; }
