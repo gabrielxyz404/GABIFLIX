@@ -925,4 +925,23 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 /* telemóvel: esqueleto das capas estático (sem animar background-position: repintava cada capa por carregar a cada quadro, enquanto as imagens chegam e descodificam); o Mac mantém o brilho */
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster, html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) { animation: none; background-size: 100% 100%; }
+
+/* =====================================================================================================================
+   Topo compacto da página de serviço (telemóvel, fora do Mac): sem o botão de pesquisa (a pesquisa está na barra de baixo do Início),
+   o logótipo sozinho numa linha estreita e, por baixo, a seta de voltar NA FRENTE do separador «Início», na mesma linha dos separadores.
+   Só CSS (o DOM é o mesmo do Mac): o cabeçalho passa a «display: contents» e a caixa do topo a uma grelha de duas linhas. Respeita a barra de estado (safe-area-inset-top).
+   ===================================================================================================================== */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-vd-top {
+        display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: "lg lg" "bk tb"; align-items: center;
+        padding: calc(var(--safe-area-inset-top, 0px) + 4px) var(--vd-gut) 0;
+    }
+    html:not([data-fp-app="mac"]) .fp-vd-head { display: contents; }
+    html:not([data-fp-app="mac"]) .fp-vd-title, html:not([data-fp-app="mac"]) .fp-vd-title.has-logo { grid-area: lg; height: 36px; }
+    html:not([data-fp-app="mac"]) .fp-vd-search { display: none; }
+    html:not([data-fp-app="mac"]) .fp-vd-back { grid-area: bk; justify-self: start; width: 42px; height: 44px; margin: 0 0 0 -14px; border-radius: 12px; background: none; color: #F4F1EA; }
+    html:not([data-fp-app="mac"]) .fp-vd-back:active { background: rgba(255, 255, 255, 0.1); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctabs { grid-area: tb; align-self: stretch; height: 44px; margin: 0 calc(-1 * var(--vd-gut)) 0 0; padding: 0 var(--vd-gut) 0 0; align-items: stretch; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab { display: flex; align-items: center; padding: 0; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { bottom: 0; }
 }

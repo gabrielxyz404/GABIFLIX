@@ -43,5 +43,17 @@
             host.classList.add('has-logo');
         });
     }
-    FP.logos = { find: find, when: when, img: img, put: put };
+    // Peso visual: os desenhos têm proporções e densidades de tinta muito diferentes (a fração da caixa que é tinta: ~0,19 num traço fino como o Disney+, ~0,50 num bloco como o HBO Max),
+    // por isso uma altura única, ou uma largura única, deixa uns enormes e outros pequenos. fit() dá a cada logótipo a mesma área ótica, S = √(l·a) corrigida pela densidade (só em parte: DENS_K),
+    // e depois limita a altura (hMax) e a largura (wMax). A densidade de cada ficheiro mede-se com tools/logos-medir.py; sem ela usa-se a de referência, e a proporção (a) vem sempre do mapa.
+    var DENS = { netflix: .436, globoplay: .355, disney: .187, hbo: .502, paramount: .290, clarovideo: .264, prime: .247, appletv: .422, cinemateca: .30 }, DENS_REF = .34, DENS_K = .2;
+    // o: { S: área ótica em px, hMax, wMax } -> { w, h } em px
+    function fit(lg, id, o) {
+        var a = lg.a > 0 ? lg.a : 1, d = DENS[id] > 0 ? DENS[id] : DENS_REF;
+        var h = o.S * Math.pow(DENS_REF / d, DENS_K) / Math.sqrt(a), w = h * a;
+        if (h > o.hMax) { h = o.hMax; w = h * a; }
+        if (w > o.wMax) { w = o.wMax; h = w / a; }
+        return { w: w, h: h };
+    }
+    FP.logos = { find: find, when: when, img: img, put: put, fit: fit };
 })(window);

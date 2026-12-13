@@ -1,4 +1,4 @@
-"""Página de cada serviço, topo da opção A («Cinema») no TELEMÓVEL: botão redondo de voltar à esquerda, nome do serviço em maiúsculas espaçadas na cor do serviço ao centro, botão redondo de pesquisa à direita,
+"""Página de cada serviço, topo da opção A («Cinema») no TELEMÓVEL, agora compacto: logótipo (ou nome) sozinho numa linha, e por baixo a seta de voltar NA FRENTE do separador «Início», sem botão de pesquisa (a pesquisa está na barra de baixo do Início);
 separadores em texto simples por baixo (ativo a branco com sublinhado na cor do serviço; rolagem horizontal quando há muitos). Topo FIXO ao rolar, colado ao cimo (respeita a barra de estado, sem espaço vazio),
 fundo na cor do serviço quase opaco e sem backdrop-filter. O Mac não muda: topo estático como estava (distâncias ao cimo medidas e registadas).
 Capturas: $OUT/<tel|mac1440|mac1280>-<servico>-<inicio|rolado>.png
@@ -35,14 +35,14 @@ M = """() => {
     back: r(back), backTag: back && back.tagName, ser: r(ser), ttl: r(ttl), ttlTxt: ttl && ttl.textContent, ttlCase: ttl && cs(ttl).textTransform, ttlLs: ttl && parseFloat(cs(ttl).letterSpacing), ttlCol: ttl && cs(ttl).color, ttlPos: ttl && ttl.getBoundingClientRect().width > 0, logo: (function () { var i = q('.fp-vd-title img'); if (!i) return null; var b = i.getBoundingClientRect(); return {h: b.height, w: b.width, cx: (b.left + b.right) / 2, loaded: i.complete && i.naturalWidth > 0, vis: getComputedStyle(i).visibility !== 'hidden' && getComputedStyle(i).opacity !== '0', sr: !!q('.fp-vd-title .fp-lg-sr')} })(),
     tabs: r(tabs), tabsBg: tabs && cs(tabs).backgroundColor, tabsBf: bf(tabs), tabsOx: tabs && cs(tabs).overflowX, tabsSw: tabs && tabs.scrollWidth, tabsCw: tabs && tabs.clientWidth, n: all.length,
     actCol: act && cs(act).color, actBg: act && cs(act).backgroundColor, ulH: act && parseFloat(cs(act, '::after').height), ulBg: act && cs(act, '::after').backgroundColor, ulDisp: act && cs(act, '::after').display, lastR: last && last.getBoundingClientRect().right,
-    inactiveCol: (function () { var e = q('.fp-ctab:not(.is-active)'); return e && cs(e).color })(), tabsTop: tabs && tabs.getBoundingClientRect().top, barName: r(q('.fp-vd-bar-name')), field: r(q('.fp-vd-field')),
+    inactiveCol: (function () { var e = q('.fp-ctab:not(.is-active)'); return e && cs(e).color })(), tabsTop: tabs && tabs.getBoundingClientRect().top, firstTab: r(all[0]), topH: top && top.getBoundingClientRect().height, barName: r(q('.fp-vd-bar-name')), field: r(q('.fp-vd-field')),
     bnBf: bf(q('.fp-bnav')), bnBg: cs(q('.fp-bnav')).backgroundColor, heroBf: bf(q('.fp-hero-inner')), glass: !!q('.fp-hero-glass') && cs(q('.fp-hero-glass')).display !== 'none', capTop: r(q('.fp-top')), cube: [].some.call(document.querySelectorAll('img[src*="symbol"], .fp-logo, .fp-logo-img, .fp-top-home, .fp-top-home-img, .fp-top-svc'), function (e) { var b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' }), capDisp: cs(q('.fp-top')).display } }"""
 
 def abrir(pg, sv):
     pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1500)
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(250)
 
-mac_ref = {}
+mac_ref = {}; lgs = {}
 def backdrop_renderizado(b):
     """O WebKit do Playwright no Linux (CI) não desenha o backdrop-filter nas capturas (o do Mac da app desenha). Sonda: um painel com brightness(0) por cima de branco tem de sair escuro."""
     c = b.new_context(); pg = c.new_page(); pg.set_content("<body style='margin:0;background:#fff'><div style='position:fixed;left:0;top:0;width:60px;height:60px;-webkit-backdrop-filter:brightness(0);backdrop-filter:brightness(0)'></div></body>")
@@ -60,14 +60,17 @@ with sync_playwright() as p:
             pg.evaluate("window.scrollTo(0,900)"); pg.wait_for_timeout(600); m1 = pg.evaluate(M); pg.screenshot(path=f"{OUT}/{tag}-{sv}-rolado.png")
             check(f"{t}: sem o cubo nem o logótipo da app (a cápsula da app está escondida, ao abrir e depois de rolar)", not m0["cube"] and not m1["cube"] and m0["capDisp"] == "none" and m1["capDisp"] == "none", [m0["cube"], m1["cube"], m0["capDisp"]])
             if prof == "phone":
-                check(f"{t}: topo da A: voltar (botão redondo) à esquerda, pesquisa à direita, nome ao centro", m0["backTag"] == "BUTTON" and abs(m0["back"]["w"] - m0["back"]["h"]) < 1 and m0["back"]["left"] < 30 and m0["ser"]["right"] > w - 30 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3, [m0["back"], m0["ser"], m0["ttl"]])
+                # topo compacto: sem o botão de pesquisa (a pesquisa está na barra de baixo do Início); a seta de voltar vem NA FRENTE do separador «Início», na mesma linha; o nome/logótipo ao centro, sozinho numa linha
+                bk, ft = m0["back"], m0["firstTab"]
+                check(f"{t}: topo compacto: seta de voltar (botão) à esquerda, na frente do 1.º separador e na mesma linha; sem botão de pesquisa; nome ao centro", m0["backTag"] == "BUTTON" and bk["w"] >= 40 and bk["h"] >= 44 and bk["right"] <= ft["left"] + 1 and abs((bk["top"] + bk["bottom"]) / 2 - (ft["top"] + ft["bottom"]) / 2) < 3 and m0["ser"]["w"] == 0 and abs((m0["ttl"]["left"] + m0["ttl"]["right"]) / 2 - w / 2) < 3 and m0["ttl"]["bottom"] <= bk["top"] + 1, [bk, ft, m0["ser"], m0["ttl"]])
                 lg = m0["logo"]
-                if lg:   # o logótipo real do serviço ao centro (22 a 26 px de altura), com o nome para leitores de ecrã
-                    check(f"{t}: logótipo do serviço ao centro do topo, 22 a 26 px de altura, carregado e visível", 22 <= lg["h"] <= 26.5 and lg["loaded"] and lg["vis"] and lg["sr"] and abs(lg["cx"] - w / 2) < 3 and lg["w"] <= w * 0.5, lg)
+                if lg:   # o logótipo real do serviço ao centro (até 32 px de altura, todos com o mesmo peso ótico), com o nome para leitores de ecrã
+                    check(f"{t}: logótipo do serviço ao centro do topo, 18 a 32 px de altura, carregado e visível", 18 <= lg["h"] <= 32.5 and lg["loaded"] and lg["vis"] and lg["sr"] and abs(lg["cx"] - w / 2) < 3 and lg["w"] <= w * 0.5, lg)
                 else:   # sem logótipo: o nome em maiúsculas espaçadas na cor do serviço
                     check(f"{t}: sem logótipo, nome em maiúsculas espaçadas na cor do serviço", m0["ttlCase"] == "uppercase" and m0["ttlLs"] >= 3 and close(rgba(m0["ttlCol"]), col), [m0["ttlCase"], m0["ttlLs"], m0["ttlCol"], col])
                 print(f"INFO {t}: topo com {'logótipo' if lg else 'texto'}", flush=True)
-                check(f"{t}: sem espaço vazio no topo (topo da caixa a 0, botões a <= 16 px do cimo, separadores a < 120 px)", abs(m0["top"]["top"]) < 0.5 and m0["back"]["top"] <= 16 and m0["tabsTop"] < 120, [m0["top"]["top"], m0["back"]["top"], m0["tabsTop"]])
+                check(f"{t}: topo compacto e sem espaço vazio (caixa a 0 e com 92 px ou menos de altura; o antigo tinha 96; seta e separadores na mesma linha, abaixo da linha do logótipo)", abs(m0["top"]["top"]) < 0.5 and m0["topH"] <= 92 and m0["tabsTop"] < 100, [m0["top"]["top"], m0["topH"], m0["tabsTop"]])
+                lgs.setdefault(w, {})[sv] = lg
                 check(f"{t}: topo FIXO ao rolar (sticky; a página rolou {m1['sy']:.0f} px e o topo continua a 0)", m0["pos"] == "sticky" and m1["sy"] > 800 and abs(m1["top"]["top"]) < 0.5 and abs(m1["back"]["top"] - m0["back"]["top"]) < 0.5 and abs(m1["tabsTop"] - m0["tabsTop"]) < 0.5, [m1["sy"], m1["top"], m1["tabsTop"]])
                 tb = rgba(m0["topBg"])
                 check(f"{t}: fundo do topo sólido (opacidade 1, sem nada a transparecer), sem backdrop-filter", tb and tb[3] >= 0.999 and m0["topBf"] in ("none", None), [m0["topBg"], m0["topBf"]])
@@ -95,8 +98,8 @@ with sync_playwright() as p:
             pg.evaluate("document.documentElement.style.removeProperty('--safe-area-inset-top')")
             # navegação: voltar e pesquisa
             pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(500); pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200)
-            pg.click(".fp-vd-search"); pg.wait_for_timeout(600); check(f"{tag}: o botão de pesquisa abre a pesquisa", "#/search" in pg.url, pg.url)
-            pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200); pg.click(".fp-vd-back"); pg.wait_for_timeout(700); check(f"{tag}: o botão de voltar sai da página do serviço", "/servico/" not in pg.url, pg.url)
+            check(f"{tag}: sem botão de pesquisa no topo (a pesquisa está na barra de baixo do Início)", pg.evaluate("(function(){var e=document.querySelector('.fp-vd-search');return !e || e.getBoundingClientRect().width === 0 && getComputedStyle(e).display === 'none'})()"))
+            pg.click(".fp-vd-back"); pg.wait_for_timeout(700); check(f"{tag}: o botão de voltar sai da página do serviço", "/servico/" not in pg.url, pg.url)
             # troca de separador mantém o topo fixo e o sublinhado no separador novo
             abrir(pg, "disney"); pg.click(".fp-ctab:nth-of-type(2)"); pg.wait_for_timeout(1000); mt = pg.evaluate(M)
             check(f"{tag}: ao mudar de separador o sublinhado passa para o novo e o topo continua fixo", mt["pos"] == "sticky" and abs(mt["top"]["top"]) < 0.5 and mt["ulDisp"] == "block", [mt["pos"], mt["top"], mt["ulDisp"]])
@@ -115,5 +118,9 @@ with sync_playwright() as p:
             if not BDF: print(f"INFO {tag}: imagem quase branca não avaliada neste motor (sem backdrop-filter nas capturas; fundo cru {1.05 / (l90 + 0.05):.1f})", flush=True)
             else: check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e película do vidro 0,21", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
         check(f"{tag} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
+    ls390 = {k: v for k, v in lgs.get(390, {}).items() if v}
+    if len(ls390) >= 2:   # peso visual igual: a área ótica √(l·a) dos logótipos (largos como o Netflix, quase quadrados como o HBO) difere no máximo 30 %
+        ot = {k: (v["w"] * v["h"]) ** 0.5 for k, v in ls390.items()}
+        check(f"logótipos com o mesmo peso visual (√(l·a) entre {min(ot.values()):.1f} e {max(ot.values()):.1f} px, razão <= 1,3)", max(ot.values()) / min(ot.values()) <= 1.3, {k: round(v, 1) for k, v in ot.items()})
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

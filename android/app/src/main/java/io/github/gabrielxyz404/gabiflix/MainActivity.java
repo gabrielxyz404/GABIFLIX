@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(Color.BLACK);
         w.setNavigationBarColor(Color.BLACK);
+        // telemóvel (a TV já saiu acima): pede a taxa de atualização mais alta do ecrã (120 Hz); sem isto muitos aparelhos deixam a app a 60 Hz
+        android.util.Log.i("GFUpdate", "taxa do ecrã: " + PhoneRefreshRate.apply(this));
 
         root = new FrameLayout(this);
         // transparentes: enquanto o site não desenha, aparece a tela de abertura da marca (preto + cubo), nunca um flash branco

@@ -136,4 +136,22 @@ public class DisplayRateTest {
         assertEquals("23,976", DisplayRate.fpsText(F23976 > 23.9759f ? 23.976f : F23976));
         assertEquals("?", DisplayRate.fpsText(0f));
     }
+
+    // telemóvel: o modo mais alto à mesma resolução (ecrã de 120 Hz que as apps deixam a 60 Hz)
+    static final Mode H60 = new Mode(1, 1080, 2400, 60f), H90 = new Mode(2, 1080, 2400, 90f), H120 = new Mode(3, 1080, 2400, 120f), H120b = new Mode(4, 1080, 2400, 120f), Q120 = new Mode(5, 1440, 3200, 120f);
+
+    @Test public void highestPicksTopRateSameResolution() {
+        assertEquals(H120, DisplayRate.highest(H60, Arrays.asList(H60, H90, H120, H120b, Q120)));   // no empate, o menor id; nunca a resolução maior (Q120)
+        assertEquals(H90, DisplayRate.highest(H60, Arrays.asList(H60, H90)));
+    }
+
+    @Test public void highestNullWhenAlreadyTopOrNothingToChoose() {
+        assertNull(DisplayRate.highest(H120, Arrays.asList(H60, H90, H120)));
+        assertNull(DisplayRate.highest(H60, Arrays.asList(H60)));
+        assertNull(DisplayRate.highest(H60, Arrays.asList(H60, Q120)));   // outra resolução não conta
+        assertNull(DisplayRate.highest(null, ALL));
+        assertNull(DisplayRate.highest(H60, null));
+        assertNull(DisplayRate.highest(H60, Collections.<Mode>emptyList()));
+        assertNull(DisplayRate.highest(P60, Arrays.asList(P60, P5994)));   // ganhar menos de 1 Hz não vale uma troca
+    }
 }
