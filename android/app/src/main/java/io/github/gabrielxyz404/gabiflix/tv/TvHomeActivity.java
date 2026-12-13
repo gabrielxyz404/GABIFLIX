@@ -26,7 +26,7 @@ import org.json.JSONObject;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Início da TV, a mesma de telemóvel e Mac adaptada à TV. Só três coisas, por esta ordem: a recomendação (um destaque grande com painel translúcido, Ver e Mais
+ * Início da TV, a mesma de telemóvel e Mac adaptada à TV. Só três coisas, por esta ordem: a recomendação (um destaque grande com o texto direto sobre a imagem, Ver e Mais
  * tarde; até 5, um por cada um dos primeiros serviços), «Os teus serviços» (cartões com o logo sobre a cor do serviço) e «Continuar a ver».
  * No topo só o logo; Mais Tarde, Pesquisar, Atualizar e Perfil continuam em botões pequenos à direita.
  * Leve para o Fire TV: nada de desfoque, nada de entradas animadas (só o foco, 110 ms), uma só imagem grande em memória (a do destaque, sem a guardar no Glide)
@@ -225,6 +225,17 @@ public class TvHomeActivity extends TvBase {
         shade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xB307070A, 0x0007070A}));
         hero.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 120), Gravity.TOP));
+        // véu suave da esquerda e de baixo (sem caixa, sem arestas): o texto lê-se sobre qualquer imagem
+        View scrimL = new View(this);
+        scrimL.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        GradientDrawable gl = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xD907070A, 0xA607070A, 0x4007070A, 0x0007070A});
+        gl.setGradientType(GradientDrawable.LINEAR_GRADIENT);
+        scrimL.setBackground(gl);
+        hero.addView(scrimL, new FrameLayout.LayoutParams(Ui.dp(this, 900), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
+        View scrimB = new View(this);
+        scrimB.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        scrimB.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xCC07070A, 0x6607070A, 0x0007070A}));
+        hero.addView(scrimB, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 260), Gravity.BOTTOM));
 
         // topo: só o logo à esquerda; à direita os botões pequenos (a mesma função de sempre)
         LinearLayout top = new LinearLayout(this);
@@ -277,9 +288,7 @@ public class TvHomeActivity extends TvBase {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setClipChildren(false);   // o botão selecionado cresce sem ser cortado
         panel.setClipToPadding(false);
-        panel.setPadding(Ui.dp(this, 22), Ui.dp(this, 18), Ui.dp(this, 22), Ui.dp(this, 18));
-        GradientDrawable glass = Ui.round(0x38FFFFFF, Ui.dp(this, 20)); glass.setStroke(Ui.dp(this, 1), 0x4DFFFFFF);
-        panel.setBackground(glass);
+        panel.setPadding(0, 0, 0, 0);   // sem caixa: o texto assenta direto na imagem, alinhado com o logo
         heroTag = Ui.text(this, "", 11, true, 0xFFFFFFFF);
         heroTag.setTypeface(Ui.inter(this, true));
         heroTag.setLetterSpacing(0.06f);
@@ -291,12 +300,14 @@ public class TvHomeActivity extends TvBase {
         heroTitle.setMaxLines(2);
         heroTitle.setLineSpacing(0, 0.98f);
         heroTitle.setEllipsize(TextUtils.TruncateAt.END);
+        heroTitle.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 2), 0x99000000);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.topMargin = Ui.dp(this, 10);
         panel.addView(heroTitle, tl);
         heroMeta = Ui.text(this, "", 14, false, 0xE6FFFFFF);
         outfit(heroMeta, 500);   // a Outfit já está carregada (botões do topo): nenhum ficheiro de fonte a mais
         heroMeta.setSingleLine(true);
+        heroMeta.setShadowLayer(Ui.dp(this, 4), 0, Ui.dp(this, 1), 0x99000000);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ml.topMargin = Ui.dp(this, 4);
         panel.addView(heroMeta, ml);

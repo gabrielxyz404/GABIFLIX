@@ -20,6 +20,10 @@ if [[ "$1" == *so-arranque* ]]; then
   python3 "$D/ordem.py" "$OUT" | tee "$OUT/ordem.md"
   exit 0
 fi
+if [[ "$1" == *so-capturas* ]]; then   # só as capturas do aspeto da versão nova (1080p, dados de exemplo)
+  SO_CAPTURAS=1 ABERTURA=0 python3 "$D/medir.py" apks/novo.apk novo "$OUT" 2>&1 | tee "$OUT/log-novo.txt"
+  exit 0
+fi
 if [[ "$1" != *so-novo* ]]; then
   python3 "$D/medir.py" apks/base.apk base "$OUT" 2>&1 | tee "$OUT/log-base.txt"
 fi

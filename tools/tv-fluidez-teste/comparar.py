@@ -32,7 +32,7 @@ for nome, k, u in [
 for chave, nome, u in (('quadros', 'quadros desenhados', ''), ('lentos', 'quadros lentos', ''), ('lentos_pct', 'quadros lentos', '%'), ('p90', 'p90', 'ms'), ('p95', 'p95', 'ms'), ('p99', 'p99', 'ms')):
     linha(f'Arranque frio, primeiros 3,5 s: {nome}', ('quadros', 'arranque', chave), u)
 if g(n, 'abertura'): L.append(f"\nAbertura animada (versão nova): {json.dumps(g(n, 'abertura'), ensure_ascii=False)}\n")
-for tela, rot in (('inicio', 'Início, tecla segurada'), ('inicio_destaque', 'Início nova, tecla segurada no destaque'), ('servico', 'Página do serviço, filas com tecla segurada'), ('troca_titulo', 'Página do serviço, 20 trocas de título'), ('ficha_descer', 'Ficha, 20 descidas à segunda página')):
+for tela, rot in (('inicio_servicos', 'Início, tecla segurada nos serviços'), ('inicio_continuar', 'Início, tecla segurada em Continuar a ver'), ('inicio_vertical', 'Início, movimentos verticais'), ('inicio_destaque', 'Início nova, tecla segurada no destaque'), ('servico', 'Página do serviço, filas com tecla segurada'), ('troca_titulo', 'Página do serviço, 20 trocas de título'), ('ficha_descer', 'Ficha, 20 descidas à segunda página')):
     for chave, nome, u in (('quadros', 'quadros desenhados', ''), ('lentos_pct', 'quadros lentos', '%'), ('p50', 'tempo de quadro p50', 'ms'), ('p90', 'p90', 'ms'), ('p95', 'p95', 'ms'), ('p99', 'p99', 'ms'),
                            ('vsync_perdidos', 'vsyncs perdidos', ''), ('thread_ui_lenta', 'thread da tela lenta', ''), ('bitmaps_lentos', 'envios de bitmap lentos', ''), ('desenho_lento', 'comandos de desenho lentos', '')):
         linha(f'{rot}: {nome}', ('quadros', tela, chave), u)

@@ -23,9 +23,10 @@ def shs(*a, timeout=180): return sh(*a, timeout=timeout).decode('utf8', 'ignore'
 def say(*a): print(f'[{time.time() - T0:6.0f}s]', *a, flush=True)
 def guarda(): json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
 SO_ARRANQUE = os.environ.get('SO_ARRANQUE') == '1'   # só as fases do arranque (frio/quente e quadros dos primeiros segundos): para repetir a comparação do arranque em ordens diferentes
+SO_CAPTURAS = os.environ.get('SO_CAPTURAS') == '1'   # só as capturas do aspeto
 def fase(nome, t4=False):
     def deco(fn):
-        if (SO_T4 and not t4) or (SO_ARRANQUE and 'arranque' not in nome): return lambda *a, **k: None
+        if (SO_T4 and not t4) or (SO_ARRANQUE and 'arranque' not in nome) or (SO_CAPTURAS and 'capturas' not in nome): return lambda *a, **k: None
         def run(*a, **k):
             say('==', nome)
             try: return fn(*a, **k)
@@ -277,12 +278,20 @@ def quadros_home():
         hold('RIGHT', 3.0); hold('LEFT', 3.0)
         RES['quadros']['inicio_destaque'] = gfx(); say(RES['quadros']['inicio_destaque'])
         tap('DOWN', 1, 1.0)
+    # serviços (fila com os cartões grandes na nova), Continuar a ver e movimentos verticais medidos cada um por si (a mesma sequência de teclas nas duas versões)
     gfx_reset()
     for _ in range(1 if RAPIDO else 3):
         hold('RIGHT', 3.5); hold('LEFT', 3.5)
+    RES['quadros']['inicio_servicos'] = gfx(); say('servicos', RES['quadros']['inicio_servicos'])
     tap('DOWN'); time.sleep(1)
-    hold('RIGHT', 2.5); hold('LEFT', 2.5)
-    RES['quadros']['inicio'] = gfx(); say(RES['quadros']['inicio'])
+    gfx_reset()
+    for _ in range(1 if RAPIDO else 2):
+        hold('RIGHT', 2.5); hold('LEFT', 2.5)
+    RES['quadros']['inicio_continuar'] = gfx(); say('continuar', RES['quadros']['inicio_continuar'])
+    gfx_reset()
+    for _ in range(12 if RAPIDO else 30):   # do Continuar a ver aos serviços e de volta, com toques seguidos
+        tap('UP', 1, 0.3); tap('DOWN', 1, 0.3)
+    RES['quadros']['inicio_vertical'] = gfx(); say('vertical', RES['quadros']['inicio_vertical'])
 quadros_home()
 
 def catalogo(extras='--ez gfTestContinue true', espera=22):
