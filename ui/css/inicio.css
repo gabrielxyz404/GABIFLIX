@@ -213,3 +213,66 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 /* serviços: cartões com o logótipo grande */
 .fp-ini-svcs { --w: 120px; --h: 75px; --lw: 0.74; --lh: 0.54; }
 @media (min-width: 701px) { .fp-ini-svcs { --w: 216px; --h: 126px; } }
+
+/* =====================================================================================================================
+   Telemóvel «sem ar de IA» (direção do relatório de design, secção unslop): o texto do destaque fica DIRETAMENTE sobre a imagem, com um degradê escuro estático por baixo (sem caixa de vidro, sem canvas
+   desfocado); etiquetas em letra normal; um só botão principal (branco); os pontos viram um fio fino; mosaicos dos serviços com 13 % da cor sobre a superfície, sem degradê nem brilho; fundo neutro #0B0B0F
+   (sem manchas vermelhas); um só tipo de letra para os títulos (Outfit 600). Tudo sob .fp-ini-phone / html[data-fp-ini="phone"]: o Mac não muda (tem a sua volta). Só cores, degradês estáticos, transform e opacity.
+   ===================================================================================================================== */
+html[data-fp-ini="phone"] { --ini-base: #0B0B0F; --ini-base-rgb: 11, 11, 15; --ini-brand: #E50914; background-color: #0B0B0F; }
+html[data-fp-ini="phone"] body::after { content: none; }
+.fp-ini-phone { font-family: PlusJakartaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+/* topo calmo: o nome ao centro e um botão de menu discreto, sem contorno */
+.fp-ini-phone .fp-ini-round { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); }
+.fp-ini-phone .fp-ini-round.is-open { background: rgba(11, 11, 15, 0.8); }
+.fp-ini-phone ~ .fp-ini-top, html[data-fp-ini="phone"] .fp-ini-top::before { box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); }
+html[data-fp-ini="phone"] .fp-ini-hero::before { height: 120px; background: linear-gradient(180deg, rgba(11, 11, 15, 0.62), rgba(11, 11, 15, 0)); }
+html[data-fp-ini="phone"] .fp-ini-wm { font-weight: 600; }
+
+/* destaque: imagem até ao topo, cantos de baixo a 20 px, texto sobre um degradê que escurece de baixo para cima */
+html[data-fp-ini="phone"] .fp-ini-hero { border-radius: 0 0 20px 20px; background: #121217; }
+html[data-fp-ini="phone"] .fp-ini-panel { left: 0; right: 0; bottom: 0; padding: 120px 20px 20px; overflow: visible; border: 0; border-radius: 0; background: none; }
+html[data-fp-ini="phone"] .fp-ini-panel::before { background: linear-gradient(180deg, rgba(11, 11, 15, 0) 0%, rgba(11, 11, 15, 0.7) 52%, rgba(11, 11, 15, 0.94) 100%); }
+html[data-fp-ini="phone"] .fp-ini-badge { display: none; }
+html[data-fp-ini="phone"] .fp-ini-tag { padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: rgba(244, 244, 246, 0.82); text-shadow: none; }
+html[data-fp-ini="phone"] .fp-ini-tag-svc { font-weight: 700; color: var(--ini-fg, #fff); }
+html[data-fp-ini="phone"] .fp-ini-title { margin-top: 6px; font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 34px; font-weight: 600; letter-spacing: 0; line-height: 1.06; text-shadow: none; cursor: pointer; }
+html[data-fp-ini="phone"] .fp-ini-title.is-long { font-size: 28px; }
+html[data-fp-ini="phone"] .fp-ini-title.is-xl { font-size: 23px; }
+html[data-fp-ini="phone"] .fp-ini-meta { margin-top: 6px; font-size: 14px; color: rgba(244, 244, 246, 0.78); text-shadow: none; }
+html[data-fp-ini="phone"] .fp-ini-actions { gap: 8px; margin-top: 16px; }
+html[data-fp-ini="phone"] .fp-ini-btn { height: 48px; border-radius: 12px; background: rgba(244, 244, 246, 0.14); text-shadow: none; font-weight: 600; transition: transform 0.12s ease; }
+html[data-fp-ini="phone"] .fp-ini-btn.is-primary { background: #F4F4F6; color: #0B0B0F; }
+html[data-fp-ini="phone"] .fp-ini-btn.is-later { width: auto; padding: 0 18px; }
+html[data-fp-ini="phone"] .fp-ini-btn.is-later .fp-ini-btn-t { display: inline; }
+html[data-fp-ini="phone"] .fp-ini-btn.is-later.is-on { background: rgba(244, 244, 246, 0.14); }
+html[data-fp-ini="phone"] .fp-ini-btn.is-info { display: none; }
+html[data-fp-ini="phone"] .fp-ini-btn:active { transform: scale(0.98); }
+
+/* indicador: um fio de segmentos (o ativo é maior e vermelho), sem moldura */
+html[data-fp-ini="phone"] .fp-ini-pager { gap: 4px; padding: 0; background: none; border-radius: 0; }
+html[data-fp-ini="phone"] .fp-ini-pg { width: 12px; height: 2px; border-radius: 2px; background: rgba(244, 244, 246, 0.4); }
+html[data-fp-ini="phone"] .fp-ini-pg.is-on { width: 28px; background: #E50914; }
+html[data-fp-ini="phone"] .fp-ini-pg::after { inset: -21px -2px; }
+
+/* secções: títulos em frase, Outfit 600; fila de serviços em mosaicos de cor lisa */
+html[data-fp-ini="phone"] .fp-ini-sec { margin-top: 24px; }
+html[data-fp-ini="phone"] .fp-ini-h { font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; color: #F4F4F6; }
+html[data-fp-ini="phone"] .fp-ini-track { gap: 12px; padding-top: 12px; }
+.fp-ini-phone .fp-ini-svc {
+    border-radius: 16px; border: 0; background: color-mix(in srgb, var(--nv-b) 13%, #121217); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.08); transition: transform 0.12s ease;
+}
+.fp-ini-phone .fp-ini-svc:active { transform: scale(0.97); }
+.fp-ini-phone .fp-ini-svc-name { font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+
+/* Continuar a ver: capa sem contorno nem sombra, o fio vermelho de progresso rente ao fundo */
+.fp-ini-phone .fp-nv-wide { border: 0; border-radius: 12px; background: #121217; box-shadow: none; }
+.fp-ini-phone .fp-nv-wide::after { height: 72%; background: linear-gradient(to top, rgba(11, 11, 15, 0.94), rgba(11, 11, 15, 0)); }
+.fp-ini-phone .fp-nv-wide-txt { left: 12px; right: 12px; bottom: 14px; }
+.fp-ini-phone .fp-nv-wide-name { font-size: 14px; font-weight: 600; }
+.fp-ini-phone .fp-nv-wide-sub { font-size: 12px; opacity: 0.8; }
+.fp-ini-phone .fp-nv-wide-badge { color: #F4F4F6; opacity: 0.8; }
+.fp-ini-phone .fp-nv-wide .fp-nv-bar { left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; background: rgba(244, 244, 246, 0.2); }
+.fp-ini-phone .fp-nv-wide .fp-nv-bar > i { border-radius: 0; background: #E50914; }
+@media (prefers-reduced-motion: reduce) { html[data-fp-ini="phone"] .fp-ini-btn, .fp-ini-phone .fp-ini-svc { transition: none; } }

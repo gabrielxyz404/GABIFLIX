@@ -74,7 +74,7 @@
             svcTrack.appendChild(b); svcBtns.push({ b: b, c: s.color });
         });
         svcSec.appendChild(svcTrack);
-        bakeCards(svcBtns, later);
+        if (mac) bakeCards(svcBtns, later);   // telemóvel: mosaicos de cor lisa (css), sem o vidro desenhado
 
         // ---- Continuar a ver (só aqui, não nos serviços) ----
         var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', 'Continuar a ver');
@@ -252,11 +252,12 @@
             var sl = el('div', 'fp-ini-slide is-next'); sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', 'diapositivo'); sl.setAttribute('aria-label', (i + 1) + ' de ' + N);
             var url = src(m), small = shown(m), bg = slides[i].im;
             if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; }
-            bg.onload = function () { bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
+            bg.onload = function () { if (cv) bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
-            var cv = el('canvas', 'fp-ini-pblur'); cv.setAttribute('aria-hidden', 'true'); panel.appendChild(cv);   // o vidro: a imagem desfocada desenhada uma vez num canvas pequeno (sem filtros em tempo real)
+            var cv = null;
+            if (mac) { cv = el('canvas', 'fp-ini-pblur'); cv.setAttribute('aria-hidden', 'true'); panel.appendChild(cv); }   // Mac: o vidro é a imagem desfocada desenhada uma vez num canvas pequeno; telemóvel: sem vidro, o texto fica sobre a imagem com um degradê
             var badges = el('div', 'fp-ini-badges');
-            badges.appendChild(el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' ' + s.name));
+            var tag = el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? 'Série' : 'Filme'));
             panel.appendChild(badges);
             var len = String(m.name || '').length;
@@ -268,8 +269,9 @@
             var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));
             var info = el('button', 'fp-ini-btn is-info'); info.type = 'button'; info.setAttribute('data-fp', 'hero-info'); info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-ini-btn-t', 'Detalhes'));
             play.addEventListener('click', function () { FP.openTitle(m, s.id); }); info.addEventListener('click', function () { FP.openTitle(m, s.id); });
+            if (!mac) panel.querySelector('.fp-ini-title').addEventListener('click', function () { FP.openTitle(m, s.id); });   // no telemóvel tocar no título abre a ficha (não há botão «i»)
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
-            sl.appendChild(panel); sl._bake = function () { if (bg.naturalWidth) bake(bg, panel, cv, mac); };
+            sl.appendChild(panel); sl._bake = function () { if (cv && bg.naturalWidth) bake(bg, panel, cv, mac); };
             sl._off = lb._off; sl._bg = bg; stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();
             return sl;
         }
