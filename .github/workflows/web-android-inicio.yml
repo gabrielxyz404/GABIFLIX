@@ -1,0 +1,48 @@
+name: Web - fluidez da Início no Chromium do Android (emulador, sem publicar)
+
+# Início (rota #/) da app no Chromium do Android (emulador, toques reais): 882ea7a3a (antiga) contra 021df7044 (nova). Dados simulados (mocks.py), nada de chaves. NÃO publica nada.
+# Só corre em push para web-android-inicio-<nome>; resultados no branch web-android-inicio-out-<nome>.
+on:
+  push:
+    branches: ['web-android-inicio-**']
+
+permissions:
+  contents: write
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Playwright (só o cliente; o navegador é o do emulador)
+        run: pip install playwright pillow numpy >/dev/null
+      - name: Servidores das duas versões (8097 antiga, 8098 nova)
+        run: |
+          git worktree add --detach /tmp/vantiga 882ea7a3a; git worktree add --detach /tmp/vnova 021df7044ae96437bcb805b4c7b15f8a5b16066b
+          (cd /tmp/vantiga && nohup python3 -m http.server 8097 --bind 0.0.0.0 >/tmp/s1.log 2>&1 &)
+          (cd /tmp/vnova && nohup python3 -m http.server 8098 --bind 0.0.0.0 >/tmp/s2.log 2>&1 &)
+          sleep 2; for p in 8097 8098; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador e medições
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/ui-propria-test/android_inicio.sh
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cd /tmp/out && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados --allow-empty
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:web-android-inicio-out-${GITHUB_REF_NAME#web-android-inicio-}
