@@ -258,16 +258,15 @@
         }
         // painel de vidro por cima da imagem: selos, título, metadados e botões
         inner = el('div', 'fp-hero-inner');
-        if (flat) inner.classList.add('is-flat'); else if (!glassOk()) inner.classList.add('fp-glass-live');   // sem o desenho do desfoque, fica o desfoque do fundo em tempo real (Mac e navegadores sem filtro no canvas)
+        if (flat) inner.classList.add('is-flat'); else inner.classList.add('is-flatm');   // telemóvel: is-flat; Mac e navegador largo: is-flatm (texto direto sobre a imagem, sem painel de vidro; css/mac.css)
         var badges = el('div', 'fp-hero-badges');
-        badges.appendChild(el('span', 'fp-hero-tag', flat ? (label || 'Em destaque') : 'Em destaque'));
-        if (!flat && m && (m.type === 'movie' || m.type === 'series')) badges.appendChild(el('span', 'fp-hero-badge', m.type === 'series' ? 'Série' : 'Filme'));
+        badges.appendChild(el('span', 'fp-hero-tag', label || 'Em destaque'));
         inner.appendChild(badges);
         var len = m ? String(m.name || '').length : 0;
         inner.appendChild(el('div', 'fp-hero-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
         if (m) {
             var gn = (m.g || []).slice(0, 2).map(function (i) { return GENRE_NAMES[i]; }).filter(Boolean);
-            var meta = (flat ? [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo] : [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme']).concat(gn).filter(Boolean).join(' · ');
+            var meta = [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo].concat(gn).filter(Boolean).join(' · ');
             if (meta) inner.appendChild(el('div', 'fp-hero-meta', meta));
         }
         var actions = el('div', 'fp-hero-actions');

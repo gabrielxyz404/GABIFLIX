@@ -85,7 +85,7 @@ with sync_playwright() as p:
                 # Mac: sem alterações; regista a distância do topo da barra ao topo da janela, ao abrir e depois de rolar
                 d0 = (m0["tabsTop"], m0["field"]["top"] if m0["field"] else None, m0["barName"]["top"] if m0["barName"] else None); d1 = (m1["tabsTop"], m1["field"]["top"] if m1["field"] else None)
                 print(f"MEDIDA {t}: distância do topo da barra ao topo da janela: ao abrir, separadores {d0[0]:.1f} px, campo de pesquisa {d0[1]:.1f} px, nome {d0[2]:.1f} px; depois de rolar {m1['sy']:.0f} px, separadores {d1[0]:.1f} px", flush=True)
-                check(f"{t}: Mac sem alterações (topo estático, barra de vidro com o nome e campo de pesquisa; sem o topo do telemóvel)", m0["pos"] == "static" and abs(m0["tabsTop"] - 18) < 1 and abs(m0["field"]["top"] - 20) < 1 and not m0["ttlPos"] and m0["back"]["w"] == 0 and "blur" in (m0["heroBf"] or "") and not m0["glass"] and "blur" in (m0["tabsBf"] or ""), [m0["pos"], m0["tabsTop"], m0["field"], m0["ttlPos"], m0["heroBf"], m0["glass"], m0["tabsBf"]])
+                check(f"{t}: Mac: topo estático, barra de vidro com o nome e campo de pesquisa (sem o topo do telemóvel) e destaque sem desfoque (D1)", m0["pos"] == "static" and abs(m0["tabsTop"] - 18) < 1 and abs(m0["field"]["top"] - 20) < 1 and not m0["ttlPos"] and m0["back"]["w"] == 0 and "blur" not in (m0["heroBf"] or "") and not m0["glass"] and "blur" in (m0["tabsBf"] or ""), [m0["pos"], m0["tabsTop"], m0["field"], m0["ttlPos"], m0["heroBf"], m0["glass"], m0["tabsBf"]])
                 check(f"{t}: Mac sem rolagem lateral", m0["sx"] <= 0 and m1["sx"] <= 0)
                 mac_ref[tag] = (d0, d1)
         if prof == "phone" and tag == "tel":
@@ -116,7 +116,7 @@ with sync_playwright() as p:
                 return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
             ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
             if not BDF: print(f"INFO {tag}: imagem quase branca não avaliada neste motor (sem backdrop-filter nas capturas; fundo cru {1.05 / (l90 + 0.05):.1f})", flush=True)
-            else: check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e película do vidro 0,21", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
+            else: check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e sem película de vidro", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
         check(f"{tag} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     ls390 = {k: v for k, v in lgs.get(390, {}).items() if v}
     if len(ls390) >= 2:   # peso visual igual: a área ótica √(l·a) dos logótipos (largos como o Netflix, quase quadrados como o HBO) difere no máximo 30 %

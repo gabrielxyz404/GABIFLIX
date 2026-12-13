@@ -61,12 +61,11 @@ with sync_playwright() as p:
             t = f"{nome} {w} {sv}"
             pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1800)
             m = pg.evaluate(MEASURE); hb = rgba(m["htmlBg"])
-            esp = (11, 11, 15) if prof == "phone" else (r0, g0, b0)   # telemóvel «sem ar de IA»: fundo neutro (a cor do serviço só no topo, a desvanecer)
-            check(f"{t}: fundo {'neutro' if prof == 'phone' else 'no tom do serviço'} ({m['htmlBg']})", hb and all(abs(hb[i] - e) <= 2 for i, e in enumerate(esp)), [m["htmlBg"], esp])
+            esp = (11, 11, 15)   # «sem ar de IA» (telemóvel e Mac, D11): fundo neutro (a cor do serviço só no topo, a desvanecer)
+            check(f"{t}: fundo neutro ({m['htmlBg']})", hb and all(abs(hb[i] - e) <= 2 for i, e in enumerate(esp)), [m["htmlBg"], esp])
             check(f"{t}: sem manchas fortes (a mancha de baixo desligada; só um brilho suave)", m["blobs"][0] == "none" and m["blobs"][1] == "none", m["blobs"])
             check(f"{t}: topo da B fiel", m["appTop"] == "none" and ((m["mark"] and not m["field"]) if prof == "phone" else (m["bar"] and m["field"])), [m["appTop"], m["mark"], m["bar"], m["field"]])
-            if prof == "phone": check(f"{t}: título Outfit 600 (telemóvel)", "Outfit" in (m["titleF"] or "") and m["titleW"] == "600", [m["titleF"], m["titleW"]])
-            else: check(f"{t}: título Inter 800", "Inter" in (m["titleF"] or "") and m["titleW"] == "800", [m["titleF"], m["titleW"]])
+            check(f"{t}: título Outfit 600", "Outfit" in (m["titleF"] or "") and m["titleW"] == "600", [m["titleF"], m["titleW"]])
             if prof == "phone": check(f"{t}: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nov"] or 0) > 4 and m["posterShadow"] == "none", [m["nf"], m["nw"], m["nclip"], m["nimg"], m["nov"], m["posterShadow"]])
             else: check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
             check(f"{t}: capas das filas como na A (cantos ~11 px)", 10 <= m["posterR"] <= 13, m["posterR"])
@@ -99,7 +98,7 @@ with sync_playwright() as p:
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
         check(f"{nome} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()
-# Mac: desfoque em tempo real, película 0,21. Telemóvel: o desfoque vem de um canvas desenhado uma vez (sem backdrop-filter a cada quadro; a película 0,55 está no canvas) ou, se o motor não desenha filtros no canvas, do desfoque em tempo real com película <= 0,6
+# «sem ar de IA» (D1): nem o telemóvel nem o Mac têm caixa de vidro no destaque (fundo transparente, sem desfoque, sem canvas cozido)
 ph = glass["phone"]; mc = glass["mac"]
-check("painel de vidro: Mac com desfoque em tempo real e película 0,21; telemóvel SEM caixa de vidro (fundo transparente, sem desfoque, sem canvas cozido)", "blur(22px)" in (mc[1] or "") and rgba(mc[0])[3] < 0.3 and rgba(ph[0])[3] == 0 and "blur" not in (ph[1] or "") and not ph[2] and not ph[3], glass)
+check("destaque: telemóvel e Mac SEM caixa de vidro (painel sem película, sem desfoque, sem canvas cozido)", all(rgba(g[0])[3] == 0 or "gradient" in g[0] for g in (ph, mc)) and all("blur" not in (g[1] or "") for g in (ph, mc)) and not ph[2] and not mc[2] and not ph[3] and not mc[3], glass)
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)
