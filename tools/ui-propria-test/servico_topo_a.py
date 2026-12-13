@@ -43,9 +43,14 @@ def abrir(pg, sv):
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(250)
 
 mac_ref = {}
+def backdrop_renderizado(b):
+    """O WebKit do Playwright no Linux (CI) não desenha o backdrop-filter nas capturas (o do Mac da app desenha). Sonda: um painel com brightness(0) por cima de branco tem de sair escuro."""
+    c = b.new_context(); pg = c.new_page(); pg.set_content("<body style='margin:0;background:#fff'><div style='position:fixed;left:0;top:0;width:60px;height:60px;-webkit-backdrop-filter:brightness(0);backdrop-filter:brightness(0)'></div></body>")
+    from PIL import Image; import io
+    px = Image.open(io.BytesIO(pg.screenshot(clip={"x": 10, "y": 10, "width": 20, "height": 20}))).convert("RGB").getpixel((5, 5)); c.close(); return sum(px) < 200
 with sync_playwright() as p:
     kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
-    b = getattr(p, ENGINE).launch(**kw)
+    b = getattr(p, ENGINE).launch(**kw); BDF = backdrop_renderizado(b); print('INFO backdrop-filter desenhado nas capturas deste motor:', BDF, flush=True)
     for tag, prof, w, h, dpr, svs in [("tel", "phone", 390, 844, 2, ["netflix", "disney", "hbo"]), ("tel412", "phone", 412, 915, 2, ["netflix"]), ("mac1440", "mac", 1440, 900, 1, ["netflix"]), ("mac1280", "mac", 1280, 800, 1, ["netflix"])]:
         c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs)
         for sv in svs:
@@ -107,7 +112,8 @@ with sync_playwright() as p:
                 f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
                 return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
             ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
-            check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e película do vidro 0,21", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
+            if not BDF: print(f"INFO {tag}: imagem quase branca não avaliada neste motor (sem backdrop-filter nas capturas; fundo cru {1.05 / (l90 + 0.05):.1f})", flush=True)
+            else: check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e película do vidro 0,21", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
         check(f"{tag} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

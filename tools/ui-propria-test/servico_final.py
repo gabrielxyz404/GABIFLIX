@@ -47,9 +47,14 @@ MEASURE = """function(){
     blobs:[cs(document.body,'::before').display,cs(document.body,'::after').filter]}}"""
 
 glass = {}
+def backdrop_renderizado(b):
+    """O WebKit do Playwright no Linux (CI) não desenha o backdrop-filter nas capturas (o do Mac da app desenha). Sonda: um painel com brightness(0) por cima de branco tem de sair escuro."""
+    c = b.new_context(); pg = c.new_page(); pg.set_content("<body style='margin:0;background:#fff'><div style='position:fixed;left:0;top:0;width:60px;height:60px;-webkit-backdrop-filter:brightness(0);backdrop-filter:brightness(0)'></div></body>")
+    from PIL import Image; import io
+    px = Image.open(io.BytesIO(pg.screenshot(clip={"x": 10, "y": 10, "width": 20, "height": 20}))).convert("RGB").getpixel((5, 5)); c.close(); return sum(px) < 200
 with sync_playwright() as p:
     kw = dict(executable_path=EXE, args=["--no-sandbox"]) if EXE else {}
-    b = getattr(p, ENGINE).launch(**kw)
+    b = getattr(p, ENGINE).launch(**kw); BDF = backdrop_renderizado(b); print('INFO backdrop-filter desenhado nas capturas deste motor:', BDF, flush=True)
     for prof, w, h, dpr, nome in [("phone", 390, 844, 2, "telemovel"), ("mac", 1440, 900, 1, "mac")]:
         c = ctx_for(b, prof, w, h, dpr); pg = c.new_page(); errs = []; collect_errors(pg, errs)
         for sv, (r0, g0, b0) in SERVICOS.items():
@@ -77,7 +82,8 @@ with sync_playwright() as p:
             from PIL import Image
             im = Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB"); px = list(im.getdata())
             ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
-            check(f"{t}: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: {1.05 / (l90 + 0.05):.1f})", 1.05 / (l90 + 0.05) >= 4.5, [round(l90, 3)])
+            if prof == "mac" and not BDF: print(f"INFO {t}: legibilidade do painel do Mac não avaliada neste motor (sem backdrop-filter nas capturas; p90 do fundo cru {1.05 / (l90 + 0.05):.1f}); o Chromium avalia-a", flush=True)
+            else: check(f"{t}: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: {1.05 / (l90 + 0.05):.1f})", 1.05 / (l90 + 0.05) >= 4.5, [round(l90, 3)])
             pg.evaluate("document.querySelectorAll('style').forEach(function(e){ if (e.textContent.indexOf('.fp-hero-inner *:not(.fp-hero-glass){visibility') === 0) e.remove() })")
             pg.evaluate("""() => { var r = document.querySelector('.fp-row-top10'); if (!r) return; window.scrollTo(0, r.getBoundingClientRect().top + scrollY - innerHeight * 0.15); }""")
             pg.wait_for_timeout(900)
