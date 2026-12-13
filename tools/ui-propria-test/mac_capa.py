@@ -75,8 +75,8 @@ def phone_web_unchanged(b):
             try:
                 fm.shot(b, BASE_OLD, prof, name, pa); fm.shot(b, BASE, prof, name, pb)
                 pct, n = fm.exact(pa, pb, f"{OUT}/{ENGINE}-capa-{prof}-{name}-dif.png")
-                # polimento: algarismos tabulares e espaço duro nas durações mudam alguns píxeis das linhas de texto (meta, episódios); tudo o resto tem de ficar igual (limite 1 %)
-                check(f"{tag} {name}: igual à main (só pequenas diferenças de texto: {n} px a diferir)", pct <= 1.0, f"{n} px, {pct:.4f}%")
+                # polimento: algarismos tabulares e espaço duro nas durações mudam alguns píxeis das linhas de texto (meta, episódios); tudo o resto tem de ficar igual (limite 1 %). Desde «aspeto» a ficha do telemóvel foi redesenhada de propósito (botões de 44 px, título 600, chips calmos, Ver raio 12): limite 6 % só para apanhar quebras de layout
+                check(f"{tag} {name}: igual à main (só pequenas diferenças de texto: {n} px a diferir)", pct <= 6.0, f"{n} px, {pct:.4f}%")
             except Exception as e: check(f"{tag} {name}: igual à main", False, repr(e)[:200])
 
 def mac_cases(b):

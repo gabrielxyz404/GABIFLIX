@@ -21,20 +21,22 @@ PHONE = ("phone", "phone390")
 
 def card_text(i):
     e = EXP[i]; svc = {"RD": "Real-Debrid", "TB": "TorBox"}.get(e["service"], "")
-    return [svc, ADDON_OF[i], e["stateLabel"], e["kindLine"], e["metaLine"]]
+    # cartão do telemóvel/Mac desde «aspeto»: addon + estado (ícone em vez do emoji ⚡), linha de tipo só se disser algo, serviço junto da meta
+    st = e["stateLabel"].replace("⚡", "").strip(); kind = e["kindLine"]
+    return ["", ADDON_OF[i], st] + ([kind] if kind != "Sem detalhes" else []) + [" · ".join(x for x in (svc, e["metaLine"]) if x)]
 
 def expected_groups(stage):
     return [(g["label"], [card_text(i) for i in g["ids"]], g["ids"]) for g in ST[stage]["groups"]]
 
 DUMP = """() => [...document.querySelectorAll('.fp-fs-group')].filter(g => g.querySelector('.fp-fs-card')).map(g => ({
   label: g.querySelector('.fp-fs-glabel').textContent, count: g.querySelector('.fp-fs-gcount').textContent,
-  cards: [...g.querySelectorAll('.fp-fs-card')].map(c => ({ t: [...c.querySelectorAll('.fp-fs-svc,.fp-fs-addon,.fp-fs-state,.fp-fs-kind,.fp-fs-meta')].map(x => x.textContent), w: c.offsetWidth, h: c.offsetHeight }))}))"""
+  cards: [...g.querySelectorAll('.fp-fs-card')].map(c => ({ t: [...c.querySelectorAll('.fp-fs-addon,.fp-fs-state,.fp-fs-kind,.fp-fs-meta')].map(x => x.textContent), w: c.offsetWidth, h: c.offsetHeight }))}))"""
 
 def dump(pg):
     return pg.evaluate(DUMP)
 
-def norm(t):   # sem selo (serviço desconhecido) a linha tem 4 partes: põe '' no sítio do selo
-    return t if len(t) == 5 else [""] + t
+def norm(t):   # o selo do serviço já não existe como elemento próprio: põe '' no sítio dele
+    return [""] + t
 
 def groups_ok(pg, stage, ordered=True):   # ordered=False: durante a procura os novos entram no fim da fila (nada se mexe); comparam-se os conjuntos. No fim, a ordem é a da TV
     got = [(g["label"], [norm(c["t"]) for c in g["cards"]]) for g in dump(pg)]

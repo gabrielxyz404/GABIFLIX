@@ -77,7 +77,7 @@ def phone_checks(b, prof_key, t):
     check(f"{t} filme: 0 erros na consola", not errs, errs[:2])
     check(f"{t} filme: sem rolagem lateral", L["sw"] <= iw, f"sw={L['sw']} iw={iw}")
     check(f"{t} filme: imagem ~75% do primeiro ecrã", abs(L["hero"]["h"] / ih - 0.75) < 0.04 and L["hero"]["w"] == iw and L["hero"]["y"] == 0, f"{L['hero']['h'] / ih:.3f}")
-    check(f"{t} filme: dois botões redondos de 44 px (alvo mínimo de toque), sem barra de vidro", L["nTopBtn"] == 2 and abs(L["back"]["w"] - 44) < .5 and abs(L["back"]["h"] - 44) < .5 and abs(L["menu"]["w"] - 44) < .5 and L["backR"] == "20px"
+    check(f"{t} filme: dois botões redondos de 44 px (alvo mínimo de toque), sem barra de vidro", L["nTopBtn"] == 2 and abs(L["back"]["w"] - 44) < .5 and abs(L["back"]["h"] - 44) < .5 and abs(L["menu"]["w"] - 44) < .5 and L["backR"] == "22px"
           and L["backBg"] == "rgba(11, 11, 15, 0.6)" and L["beforeDisp"] == "none" and not L["fsShown"], (L["nTopBtn"], L["backBg"], L["beforeDisp"], L["back"]))
     check(f"{t} filme: botões nos cantos (16 px) e a 8-60 px do topo", abs(L["back"]["x"] - 16) < 1 and abs(iw - L["menu"]["r"] - 16) < 1 and 8 <= L["back"]["y"] <= 60, (L["back"]["x"], L["back"]["y"]))
     check(f"{t} filme: título Outfit 600, 40 px, centrado, máx. 2 linhas", "Outfit" in L["tFont"] and L["tSize"] == "40px" and L["tW"] == "600" and L["tClamp"] == "2" and abs(L["title"]["x"] + L["title"]["w"] / 2 - iw / 2) < 2, (L["tFont"][:30], L["tSize"], L["tW"]))
