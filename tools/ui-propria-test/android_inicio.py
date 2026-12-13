@@ -95,7 +95,7 @@ def medir(p, port, lb=""):
                 print('new_page falhou', str(e)[:80], flush=True); time.sleep(3)
         pc = ctx.new_cdp_session(pg)
         ua = pg.evaluate("navigator.userAgent") if False else None
-        pc.send("Network.enable"); pc.send("Network.setCacheDisabled", {"cacheDisabled": True})
+        pc.send("Network.enable"); pc.send("Network.setCacheDisabled", {"cacheDisabled": os.environ.get("CACHE", "0") != "1"})
         base_ua = pc.send("Browser.getVersion")["userAgent"] if False else None
         pc.send("Emulation.setUserAgentOverride", {"userAgent": UA_BASE[0] + UA_EXTRA})
         if extra_reveal: pg.add_init_script("if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){" + REVEAL + "});else{" + REVEAL + "}")

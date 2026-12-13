@@ -215,12 +215,14 @@
         function sized(u, n) { return u && /images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(u) ? u.replace(/\/s\d+\/img/, '/s' + n + '/img') : u; }
         function shown(m) { var u = src(m); return mac ? u : sized(u, 718); }
         // o filme em alta de cada serviço (os mesmos dados de sempre); espera pela imagem (até 4 s) para o painel não aparecer antes dela
+        var hiPri = true;
         function load(i) {
             var sl = slides[i];
             if (!sl.p) sl.p = FP.data.trend(sl.s.id).then(function (m) {
                 if (!m || !src(m)) return null;
                 return new Promise(function (res) {
-                    var im = new Image(), done = false; im.decoding = 'async';
+                    var im = new Image(), done = false; im.className = 'fp-ini-bg'; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (hiPri) { hiPri = false; im.setAttribute('fetchpriority', 'high'); }   // a primeira imagem tem prioridade; este mesmo elemento é o que fica no destaque (um só pedido por imagem)
+                    sl.im = im;
                     function fin(ok) { if (!done) { done = true; res(ok === false ? null : m); } }
                     im.onload = function () { fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
                     im.src = shown(m);
@@ -248,8 +250,9 @@
             var s = slides[i].s, old = stage.querySelector('.fp-ini-slide');
             box.style.setProperty('--ini-svc', s.color);
             var sl = el('div', 'fp-ini-slide');
-            var url = src(m), small = shown(m), bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; if (first) bg.setAttribute('fetchpriority', 'high'); else bg.loading = 'lazy';
-            bg.onload = function () { bake(bg, panel, cv, mac); }; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; sl.appendChild(bg);   // um só pedido por imagem, no tamanho do ecrã
+            var url = src(m), small = shown(m), bg = slides[i].im;
+            if (!bg) { bg = el('img', 'fp-ini-bg'); bg.alt = ''; bg.draggable = false; bg.decoding = 'async'; bg.onerror = function () { if (small !== url && bg.getAttribute('src') !== url) bg.src = url; else bg.remove(); }; bg.src = small; }
+            bg.onload = function () { bake(bg, panel, cv, mac); }; sl.appendChild(bg);   // reaproveita o elemento já carregado na pré-carga: nada é pedido duas vezes   // um só pedido por imagem, no tamanho do ecrã
             var panel = el('div', 'fp-ini-panel');
             var cv = el('canvas', 'fp-ini-pblur'); cv.setAttribute('aria-hidden', 'true'); panel.appendChild(cv);   // o vidro: a imagem desfocada desenhada uma vez num canvas pequeno (sem filtros em tempo real)
             var badges = el('div', 'fp-ini-badges');
@@ -269,7 +272,7 @@
             sl.appendChild(panel); sl._bake = function () { if (bg.naturalWidth) bake(bg, panel, cv, mac); };
             while (off.length) off.pop()();
             off.push(lb._off);
-            stage.appendChild(sl);   // troca seca, sem fade (um fade de um destaque do tamanho do ecrã dava ~1 s de quadros lentos no Android): o novo fica por cima e o antigo sai quando a imagem nova está pintada
+            stage.appendChild(sl); if (bg.complete && bg.naturalWidth) sl._bake();   // troca seca, sem fade (um fade de um destaque do tamanho do ecrã dava ~1 s de quadros lentos no Android): o novo fica por cima e o antigo sai quando a imagem nova está pintada
             if (old) { var gone = function () { if (old.parentNode) old.remove(); }; if (bg.complete && bg.naturalWidth) requestAnimationFrame(function () { requestAnimationFrame(gone); }); else { bg.addEventListener('load', function () { requestAnimationFrame(gone); }); setTimeout(gone, 1500); } }
             for (var k = 0; k < pts.length; k++) { pts[k].classList.toggle('is-on', k === i); pts[k].setAttribute('aria-current', k === i ? 'true' : 'false'); }
             if (first) { first = false; }
