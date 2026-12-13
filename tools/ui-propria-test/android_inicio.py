@@ -49,6 +49,11 @@ def stats(a, lim=None):
             "gt16": round(100 * sum(1 for x in a if x > 16.7) / max(1, n), 1), "gt33": round(100 * sum(1 for x in a if x > 33.4) / max(1, n), 1)}
 
 VARIANTES = {   # diagnóstico: CSS injetado só pela bancada (nunca em ui/) para isolar o que pesa na fila de serviços da nova
+    "nova-cam": ".fp-ini-svc{will-change:transform}",
+    "nova-cam2": ".fp-ini-svc,.fp-ini-svc .fp-lg{will-change:transform}",
+    "nova-120": ".fp-ini-svcs{--w:120px!important;--h:75px!important}",
+    "nova-120-cam": ".fp-ini-svcs{--w:120px!important;--h:75px!important}.fp-ini-svc{will-change:transform}",
+    "nova-pista": ".fp-ini-svcs{transform:translateZ(0)}",
     "nova-trilho": ".fp-ini-track{scroll-snap-type:none!important;overscroll-behavior:auto!important;touch-action:auto!important;scroll-padding:0!important}.fp-ini-sec{content-visibility:visible!important;contain:none!important}",
     "nova-trilho-solinha": ".fp-ini-track{scroll-snap-type:none!important;overscroll-behavior:auto!important;touch-action:auto!important;scroll-padding:0!important}.fp-ini-sec{content-visibility:visible!important;contain:none!important}.fp-ini-hero,.fp-ini-top,.fp-bnav,.fp-nv-cw{display:none!important}html[data-fp-ini] body::after{display:none!important}",
     "nova-opaco": ".fp-ini-track{scroll-snap-type:none!important;overscroll-behavior:auto!important;touch-action:auto!important;scroll-padding:0!important}.fp-ini-sec{content-visibility:visible!important;contain:none!important}.fp-ini-hero,.fp-ini-top,.fp-bnav,.fp-nv-cw{display:none!important}html[data-fp-ini] body::after{display:none!important}.fp-ini-svc{background:#2a1a1f!important;border:0!important;border-radius:0!important;box-shadow:none!important;transition:none!important;overflow:visible!important}.fp-ini-svc .fp-lg{display:none!important}",
