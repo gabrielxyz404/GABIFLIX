@@ -96,7 +96,14 @@
         function fitTitle(box) {
             var h = box && box.querySelector('.fp-dm-title'); if (!h) return;
             var bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-            var text = h.textContent, m = fitWidths(h, text), lo = 18, hi = Math.min(120, Math.floor(bh)), best = lo;
+            var text = h.textContent, key = bw + 'x' + bh + '|' + text + '|' + (document.fonts ? document.fonts.status : '');
+            if (box._fitKey === key) return;   // o mesmo tamanho, texto e estado das letras: nada a refazer (o ResizeObserver avisa logo ao começar a observar)
+            box._fitKey = key;
+            var m = fitWidths(h, text), lo = 18, hi = Math.min(120, Math.floor(bh)), best = lo;
+            try {   // a letra ainda não chegou: a conta usou a de recurso; quando chegar, refaz-se uma vez
+                var ff = getComputedStyle(h), spec = ff.fontWeight + ' 20px ' + ff.fontFamily;
+                if (document.fonts && document.fonts.check && !document.fonts.check(spec) && !box._fitWait) { box._fitWait = 1; document.fonts.load(spec, text).then(function () { box._fitWait = 0; box._fitKey = ''; if (box.isConnected) fitTitle(box); }, function () { box._fitWait = 0; }); }
+            } catch (e) {}
             if (m && m.w.length) {
                 while (lo <= hi) {
                     var mid = (lo + hi) >> 1, n = fitLines(m, mid, bw * 0.995);
@@ -105,7 +112,8 @@
             }
             h.style.fontSize = best + 'px';
             for (var g = 0; g < 8 && best > 18; g++) {   // confirmação (um só layout quando a conta acertou)
-                if (h.offsetHeight <= bh + 1 && h.offsetHeight <= Math.ceil(2 * best * 0.96) + 1 && h.scrollWidth <= bw + 1) break;
+                var oh = h.offsetHeight;
+                if (oh <= bh + 1 && oh <= Math.ceil(2 * best * 0.96) + 1 && h.scrollWidth <= bw + 1) break;
                 best--; h.style.fontSize = best + 'px';
             }
         }
