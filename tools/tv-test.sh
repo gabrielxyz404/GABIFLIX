@@ -75,7 +75,7 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 key DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER; shot login 4
 adb shell input text "nome@exemplo.pt"
 shot login-teclado 2
-key DPAD_DOWN;                   shot login-palavra-passe 2
+key TAB;                         shot login-palavra-passe 2
 adb shell input text "segredo"
 shot login-palavra-passe-escrita 2
 adb shell settings put secure show_ime_with_hard_keyboard 0
