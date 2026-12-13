@@ -135,14 +135,15 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 
 /* ---------- secções ---------- */
 .fp-ini-sec { margin-top: 26px; contain: layout paint; content-visibility: auto; contain-intrinsic-size: auto 230px; }
+.fp-ini-sec[aria-label="Os teus serviços"] { content-visibility: visible; contain: none; }   /* a fila de serviços fica sempre pintada: sem trabalho ao entrar e ao sair do ecrã */
 .fp-ini-h { margin: 0; padding: 0 var(--ini-gut); font-size: 17px; font-weight: 700; letter-spacing: -0.005em; color: #fff; }
 @media (min-width: 701px) { .fp-ini-h { font-size: 19px; } }
 .fp-ini-track {
     display: flex; gap: 0.8rem; overflow-x: auto; overflow-y: hidden; padding: 14px var(--ini-gut) 18px; scroll-padding-inline: var(--ini-gut); scrollbar-width: none;
-    overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 .fp-ini-track::-webkit-scrollbar { display: none; }
-.fp-ini-track > * { flex: none; scroll-snap-align: start; }
+.fp-ini-track > * { flex: none; }
 
 /* ---------- serviços: um cartão de vidro tingido com a cor de cada serviço ---------- */
 .fp-ini-svcs { --w: 132px; --h: 80px; padding-top: 14px; }
@@ -164,6 +165,7 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 .fp-ini-mac.is-kbd .fp-ini-svc:focus-visible { transform: scale(1.06); z-index: 2; }
 .fp-ini-svc:active { transform: scale(0.96); }
 @media (hover: hover) { .fp-ini-svc:hover { transform: translateY(-3px) scale(1.03); border-color: color-mix(in srgb, var(--nv-b) 72%, rgba(255, 255, 255, 0.3)); } }
+.fp-ini-svc.is-baked { background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; border-color: transparent; box-shadow: none; overflow: visible; border-radius: 0; }   /* o vidro já vem desenhado numa só imagem (ver bakeCards) */
 .fp-ini-svc-name[hidden] { display: none; }
 .fp-ini-svc.has-logo .fp-ini-svc-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

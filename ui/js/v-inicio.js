@@ -57,7 +57,7 @@
         // ---- fila de serviços ----
         var svcSec = el('section', 'fp-ini-sec'); svcSec.setAttribute('aria-label', 'Os teus serviços');
         svcSec.appendChild(el('h2', 'fp-ini-h', 'Os teus serviços'));
-        var svcTrack = el('div', 'fp-ini-track fp-ini-svcs');
+        var svcTrack = el('div', 'fp-ini-track fp-ini-svcs'), svcBtns = [];
         FP.SERVICES.forEach(function (s) {
             var b = el('button', 'fp-nv-svc fp-ini-svc'); b.type = 'button'; b.setAttribute('data-service', s.id); b.setAttribute('aria-label', s.name);
             b.style.setProperty('--nv-fg', s.fg); b.style.setProperty('--nv-b', s.color);
@@ -71,9 +71,10 @@
             });
             b.addEventListener('pointerdown', function () { FP.data.home(s.id).catch(function () {}); }, { passive: true });   // o catálogo já vai a caminho
             b.addEventListener('click', function () { FP.router.go('#/servico/' + s.id); });
-            svcTrack.appendChild(b);
+            svcTrack.appendChild(b); svcBtns.push({ b: b, c: s.color });
         });
         svcSec.appendChild(svcTrack);
+        bakeCards(svcBtns, later);
 
         // ---- Continuar a ver (só aqui, não nos serviços) ----
         var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', 'Continuar a ver');
@@ -133,6 +134,36 @@
             }
         };
     };
+
+    // cartões de serviço: o vidro (gradientes, brilho, borda e sombras interiores) desenha-se UMA vez num canvas e fica como uma só imagem de fundo por cartão; assim a fila rola
+    // sem pintar camadas de gradiente e sombras a cada quadro (no Android a fila de serviços era a parte mais pesada da Início)
+    function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    function mix(a, b, t) { return [Math.round(a[0] * t + b[0] * (1 - t)), Math.round(a[1] * t + b[1] * (1 - t)), Math.round(a[2] * t + b[2] * (1 - t))]; }
+    function css(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')'; }
+    function bakeCards(list, later) {
+        var base = [13, 14, 20], R = 20;
+        function paint() {
+            var dpr = Math.min(3, Math.max(1, w.devicePixelRatio || 1));
+            list.forEach(function (it) {
+                var b = it.b, cw = b.offsetWidth, ch = b.offsetHeight; if (!cw || !ch) return;
+                if (b._baked === cw + 'x' + ch) return; b._baked = cw + 'x' + ch;
+                try {
+                    var cv = document.createElement('canvas'); cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); var g = cv.getContext('2d'); g.scale(dpr, dpr);
+                    var c = rgb(it.c), rr = function (x, y, ww, hh, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+                    rr(0.5, 0.5, cw - 1, ch - 1, R - 0.5); g.save(); g.clip();
+                    var lg = g.createLinearGradient(0, 0, 0, ch); lg.addColorStop(0, css(mix(c, base, 0.26))); lg.addColorStop(1, css(mix(c, base, 0.12))); g.fillStyle = lg; g.fillRect(0, 0, cw, ch);
+                    var rg = g.createRadialGradient(cw / 2, ch * 1.18, 0, cw / 2, ch * 1.18, cw * 0.6); rg.addColorStop(0, css(c, 0.78)); rg.addColorStop(0.74, css(c, 0)); g.save(); g.translate(0, 0); g.fillStyle = rg; g.fillRect(0, 0, cw, ch); g.restore();
+                    var sh = g.createLinearGradient(0, 0, cw * 0.55, ch * 1.1); sh.addColorStop(0, 'rgba(255,255,255,0.2)'); sh.addColorStop(0.46, 'rgba(255,255,255,0.03)'); sh.addColorStop(0.7, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(0, 0, cw, ch);
+                    var gl = g.createLinearGradient(0, ch, 0, ch - 26); gl.addColorStop(0, css(c, 0.4)); gl.addColorStop(1, css(c, 0)); g.fillStyle = gl; g.fillRect(0, ch - 26, cw, 26);   // brilho interior em baixo
+                    var tl = g.createLinearGradient(0, 1, 0, 3); tl.addColorStop(0, 'rgba(255,255,255,0.4)'); tl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = tl; g.fillRect(0, 1, cw, 2);   // fio claro em cima
+                    g.restore(); rr(0.5, 0.5, cw - 1, ch - 1, R - 0.5); g.lineWidth = 1; g.strokeStyle = css(mix(c, [255, 255, 255], 0.52 * 0.78 + 0.22 * 0.0), 0.55); g.stroke();
+                    b.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')'; b.classList.add('is-baked');
+                } catch (e) { b.classList.remove('is-baked'); }
+            });
+        }
+        var tries = 0; (function wait() { if (!list[0].b.offsetWidth && tries++ < 30) { requestAnimationFrame(wait); return; } paint(); })();
+        var mq = w.matchMedia ? w.matchMedia('(min-width: 701px)') : null; if (mq && mq.addEventListener) { mq.addEventListener('change', paint); later(function () { mq.removeEventListener('change', paint); }); }
+    }
 
     // vidro do painel: a mesma imagem do destaque, na mesma posição e escala, desfocada e escurecida UMA vez num canvas pequeno (em vez de um filtro num elemento grande, que pesava ao trocar de destaque)
     var BLUR = 22, K = 0.5, POS = { phone: 0.6, mac: 0.7 };
