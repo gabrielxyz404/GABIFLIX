@@ -47,8 +47,19 @@ def stats(a, lim=None):
     return {"n": n, "p50": round(pct(a, .5), 1), "p90": round(pct(a, .9), 1), "p99": round(pct(a, .99), 1), "max": round(max(a), 1) if a else 0,
             "gt16": round(100 * sum(1 for x in a if x > 16.7) / max(1, n), 1), "gt33": round(100 * sum(1 for x in a if x > 33.4) / max(1, n), 1)}
 
-def medir(p, port):
-    br = p.chromium.connect_over_cdp("http://localhost:9222"); ctx = br.contexts[0]; mocks.install(ctx, mocks.State(), site_host=f"localhost:{port}"); ctx.add_init_script(NATIVE_JS); ctx.add_init_script(AUTH); ctx.add_init_script(INIT); ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html,body{overscroll-behavior-y:none}';document.head.appendChild(s)})")   # sem puxar-para-recarregar do Chrome (igual nas duas versões)
+VARIANTES = {   # diagnóstico: CSS injetado só pela bancada (nunca em ui/) para isolar o que pesa na fila de serviços da nova
+    "nova-snap0": ".fp-ini-track{scroll-snap-type:none!important}",
+    "nova-sombra0": ".fp-ini-svc{box-shadow:none!important}",
+    "nova-fundo0": ".fp-ini-svc{background:#1c1d26!important;box-shadow:none!important}",
+    "nova-cv0": ".fp-ini-sec{content-visibility:visible!important;contain:none!important}",
+    "nova-hero0": ".fp-ini-hero{display:none!important}",
+    "nova-tudo0": ".fp-ini-track{scroll-snap-type:none!important}.fp-ini-svc{background:#1c1d26!important;box-shadow:none!important}.fp-ini-sec{content-visibility:visible!important;contain:none!important}",
+}
+FASES = os.environ.get("FASES", "parado,vertical,horizontal,imagens").split(",")
+def medir(p, port, lb=""):
+    br = p.chromium.connect_over_cdp("http://localhost:9222"); ctx = br.contexts[0]; mocks.install(ctx, mocks.State(), site_host=f"localhost:{port}"); ctx.add_init_script(NATIVE_JS); ctx.add_init_script(AUTH); ctx.add_init_script(INIT)
+    if lb in VARIANTES: ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent=%s;document.head.appendChild(s)})" % json.dumps(VARIANTES[lb]))
+    ctx.add_init_script("document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html,body{overscroll-behavior-y:none}';document.head.appendChild(s)})")   # sem puxar-para-recarregar do Chrome (igual nas duas versões)
     R = {}
     def abrir(extra_reveal=False):
         for _t in range(4):
@@ -76,7 +87,7 @@ def medir(p, port):
     R["pagina"] = pg.evaluate("({alto:document.documentElement.scrollHeight,vh:innerHeight,dpr:devicePixelRatio,rolavel:document.documentElement.scrollHeight-innerHeight,ua:/GabiFlixApp/.test(navigator.userAgent),versao:document.documentElement.getAttribute('data-fp-ini')||'',novo:!!document.querySelector('.fp-ini'),antigo:!!document.querySelector('.fp-nova'),svcs:document.querySelectorAll('.fp-ini-svc,.fp-nv-svc').length,imgs:document.querySelectorAll('img').length,cw:!!document.querySelector('.fp-nv-cw:not([hidden]),.fp-ini-cw .fp-nv-wide')})")
     # (c) destaque parado 10 s: o carrossel avança sozinho (conta as trocas)
     pg.evaluate("window.__adv=0;(function(){var b=document.querySelector('.fp-ini-pager,.fp-nv-pager');if(!b)return;new MutationObserver(function(ms){ms.forEach(function(m){if(m.target.classList&&m.target.classList.contains('is-on'))window.__adv++})}).observe(b,{attributes:true,subtree:true,attributeFilter:['class']})})()")
-    fase(pg, "parado", lambda: time.sleep(10)); R["parado"]["trocas_destaque"] = pg.evaluate("window.__adv")
+    if "parado" in FASES: fase(pg, "parado", lambda: time.sleep(10)); R["parado"]["trocas_destaque"] = pg.evaluate("window.__adv")
     # (a) vertical
     pg.evaluate("window.scrollTo(0,0)"); time.sleep(0.6)
     def vert():
@@ -84,7 +95,7 @@ def medir(p, port):
             adb("shell", "input", "swipe", str(SW // 2), str(int(SH * .80)), str(SW // 2), str(int(SH * .25)), "380"); time.sleep(0.5)
         for _ in range(4):
             adb("shell", "input", "swipe", str(SW // 2), str(int(SH * .25)), str(SW // 2), str(int(SH * .80)), "380"); time.sleep(0.5)
-    fase(pg, "vertical", vert); R["vertical"]["scrollY_fim"] = pg.evaluate("scrollY")
+    if "vertical" in FASES: fase(pg, "vertical", vert); R["vertical"]["scrollY_fim"] = pg.evaluate("scrollY")
     # (b) horizontal: flings rápidos sobre a fila de serviços
     pg.evaluate("window.scrollTo(0,0)"); time.sleep(0.4)
     pg.evaluate("(function(s){var t=document.querySelector(s);t.scrollIntoView({block:'center'});t.scrollLeft=0})(%r)" % SVC_SEL); time.sleep(0.9)
@@ -97,6 +108,7 @@ def medir(p, port):
             adb("shell", "input", "swipe", str(int(SW * .08)), str(ypx), str(int(SW * .92)), str(ypx), "120"); time.sleep(0.7)
     fase(pg, "horizontal", horiz); R["horizontal"]["scrollLeft_fim"] = pg.evaluate("(function(s){return document.querySelector(s).scrollLeft})(%r)" % SVC_SEL)
     pg.close()
+    if "imagens" not in FASES: br.close(); return R
     # (d) imagens reveladas ao rolar, numa página nova (cache desligada), sem tracing
     pg = abrir(True); pg.evaluate("window.__rv.arm()"); time.sleep(0.3)
     for _ in range(4):
@@ -128,7 +140,7 @@ with sync_playwright() as p:
     res = {lb: [] for lb, _ in BASES}
     for k in range(RONDAS):
         for lb, port in BASES[k % len(BASES):] + BASES[:k % len(BASES)]:
-            try: r = medir(p, port); res[lb].append(r); print("RONDA", k, lb, json.dumps(r), flush=True)
+            try: r = medir(p, port, lb); res[lb].append(r); print("RONDA", k, lb, json.dumps(r), flush=True)
             except Exception as e: import traceback; traceback.print_exc(); print("ERRO", lb, str(e)[:300], flush=True)
 json.dump(res, open(f"{OUT}/android-inicio.json", "w"), indent=1)
 
@@ -142,7 +154,7 @@ def med(rs, path):
         except Exception: pass
     return round(statistics.median(v), 2) if v else None
 for lb, _ in BASES:
-    for fase_ in ("vertical", "horizontal", "parado"):
-        print(f"{lb:8s} {fase_:10s} raf " + " ".join(f"{k}={med(res[lb], [fase_, 'raf', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" | por_s={med(res[lb], [fase_, 'quadros_raf_por_s'])} dur={med(res[lb], [fase_, 'duracao_s'])}s longtasks={med(res[lb], [fase_, 'longtasks_n'])} soma={med(res[lb], [fase_, 'longtask_soma'])}ms max={med(res[lb], [fase_, 'longtask_max'])} gfx_janky%={med(res[lb], [fase_, 'gfx_janky_pct'])} recarregou={[r[fase_]['recarregou'] for r in res[lb] if fase_ in r]}", flush=True)
-    print(f"{lb:8s} imagens " + " ".join(f"{k}={med(res[lb], ['imagens', k])}" for k in ("reveladas", "hero_n", "hero_pintada_p50", "hero_pintada_max", "outras_n", "outras_pintada_p50", "outras_pintada_max", "nao_prontas_ao_entrar", "sem_pintar_a_tempo", "pintada_p90", "visivel_p50", "visivel_p90", "visivel_max")), flush=True)
-    print(f"{lb:8s} pagina alto={med(res[lb], ['pagina', 'alto'])} vh={med(res[lb], ['pagina', 'vh'])} rolavel={med(res[lb], ['pagina', 'rolavel'])} trocas_destaque={med(res[lb], ['parado', 'trocas_destaque'])} scrollY_fim_vertical={med(res[lb], ['vertical', 'scrollY_fim'])}", flush=True)
+    for fase_ in [f for f in ("vertical", "horizontal", "parado") if f in FASES]:
+        print(f"{lb:14s} {fase_:10s} raf " + " ".join(f"{k}={med(res[lb], [fase_, 'raf', k])}" for k in ("n", "p50", "p90", "p99", "max", "gt16", "gt33")) + f" | por_s={med(res[lb], [fase_, 'quadros_raf_por_s'])} dur={med(res[lb], [fase_, 'duracao_s'])}s longtasks={med(res[lb], [fase_, 'longtasks_n'])} soma={med(res[lb], [fase_, 'longtask_soma'])}ms max={med(res[lb], [fase_, 'longtask_max'])} gfx_janky%={med(res[lb], [fase_, 'gfx_janky_pct'])} recarregou={[r[fase_]['recarregou'] for r in res[lb] if fase_ in r]}", flush=True)
+    if "imagens" in FASES: print(f"{lb:8s} imagens " + " ".join(f"{k}={med(res[lb], ['imagens', k])}" for k in ("reveladas", "hero_n", "hero_pintada_p50", "hero_pintada_max", "outras_n", "outras_pintada_p50", "outras_pintada_max", "nao_prontas_ao_entrar", "sem_pintar_a_tempo", "pintada_p90", "visivel_p50", "visivel_p90", "visivel_max")), flush=True)
+    if "parado" in FASES and "vertical" in FASES: print(f"{lb:8s} pagina alto={med(res[lb], ['pagina', 'alto'])} vh={med(res[lb], ['pagina', 'vh'])} rolavel={med(res[lb], ['pagina', 'rolavel'])} trocas_destaque={med(res[lb], ['parado', 'trocas_destaque'])} scrollY_fim_vertical={med(res[lb], ['vertical', 'scrollY_fim'])}", flush=True)

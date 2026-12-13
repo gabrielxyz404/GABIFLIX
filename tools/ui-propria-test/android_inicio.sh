@@ -13,5 +13,6 @@ for i in 1 2; do adb shell input tap $((W*547/1000)) $((H*726/1000)); sleep 2; d
 adb exec-out screencap -p > /tmp/out/android-inicio/ecra-antes.png 2>/dev/null || (mkdir -p /tmp/out/android-inicio && adb exec-out screencap -p > /tmp/out/android-inicio/ecra-antes.png)
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 curl -s localhost:9222/json/version | head -5
-cd tools/ui-propria-test && mkdir -p /tmp/out/android-inicio && BASES="antiga=8097|nova=8098" RONDAS=${RONDAS:-3} OUT=/tmp/out/android-inicio python3 android_inicio.py 2>&1 | tee /tmp/out/android-inicio/android-inicio.log
+case "$GITHUB_REF_NAME" in *diag*) BASES="antiga=8097|nova=8098|nova-snap0=8098|nova-sombra0=8098|nova-fundo0=8098|nova-cv0=8098|nova-hero0=8098|nova-tudo0=8098"; FASES=horizontal; RONDAS=${RONDAS:-4};; esac
+cd tools/ui-propria-test && mkdir -p /tmp/out/android-inicio && BASES="${BASES:-antiga=8097|nova=8098}" RONDAS=${RONDAS:-3} FASES="${FASES:-parado,vertical,horizontal,imagens}" OUT=/tmp/out/android-inicio python3 android_inicio.py 2>&1 | tee /tmp/out/android-inicio/android-inicio.log
 adb exec-out screencap -p > /tmp/out/android-inicio/ecra.png || true
