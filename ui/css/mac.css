@@ -40,3 +40,13 @@ html[data-fp-app="mac"][data-fp-rt] .fp-ini-pblur { display: none; }
 html[data-fp-app="mac"][data-fp-ct] { --fp-t2: #D0D0D8; --fp-t3: #BDBDC7; --fp-line: rgba(244, 244, 246, 0.3); }
 html[data-fp-app="mac"][data-fp-ct] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
 html[data-fp-app="mac"][data-fp-ct] .fp-top::before, html[data-fp-app="mac"][data-fp-ct] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
+
+/* ---------- Definições e Addons no Mac (D14): coluna com largura confortável, texto mínimo de 13 px ---------- */
+html[data-fp-app="mac"] .fp-set.fp-sa { width: 100%; max-width: 720px; margin: 0 auto; padding-left: 28px; }
+html[data-fp-app="mac"] .fp-sa-grid { grid-template-columns: minmax(0, 1fr); }
+html[data-fp-app="mac"] .fp-sa-d { font-size: 14px; line-height: 1.4; }
+html[data-fp-app="mac"] .fp-sa-t { font-size: 17px; }
+html[data-fp-app="mac"] .fp-set-seg-b { font-size: 14px; }
+html[data-fp-app="mac"] .fp-menu-logout { font-size: 13px; }
+html[data-fp-app="mac"] :is(.fp-ap-link, .fp-ap-htx span, .fp-ap-lhn, .fp-ap-st, .fp-ap-nota, .fp-ap-aviso) { font-size: 13px; }
+html[data-fp-app="mac"] .fp-ap-tag { font-size: 13px; height: 26px; }
