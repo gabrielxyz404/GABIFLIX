@@ -168,15 +168,20 @@ public class TvHomeActivity extends TvBase {
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
         Glow() {
             for (int y = 0; y < 16; y++) for (int x = 0; x < 64; x++) {
-                float dx = (x + 0.5f) / 64f - 0.5f, dy = (16f - y - 0.5f) / 16f;   // centro em baixo, ao meio; a elipse chega a ~70 % da largura
-                float d = (float) Math.sqrt((dx / 0.7f) * (dx / 0.7f) + (dy / 1.9f) * (dy / 1.9f));
+                float dx = (x + 0.5f) / 64f - 0.5f, dy = (16f - y - 0.5f) / 16f;   // centro em baixo, ao meio; a elipse chega a ~70 % da largura e a zero no topo da faixa
+                float d = (float) Math.sqrt((dx / 0.7f) * (dx / 0.7f) + (dy / 1.0f) * (dy / 1.0f));
                 float a = Math.max(0f, 1f - d);
                 int al = (int) (0x40 * a);   // opaco: já misturado com o fundo (sem mistura por quadro)
                 int rr = (BG >> 16 & 0xFF) + (((0xF2 - (BG >> 16 & 0xFF)) * al) >> 8), gg = (BG >> 8 & 0xFF) + (((0x43 - (BG >> 8 & 0xFF)) * al) >> 8), bb = (BG & 0xFF) + (((0x4D - (BG & 0xFF)) * al) >> 8);
                 bmp.setPixel(x, y, 0xFF000000 | rr << 16 | gg << 8 | bb);
             }
         }
-        @Override public void draw(android.graphics.Canvas c) { c.drawBitmap(bmp, null, getBounds(), paint); }
+        /** o fundo liso (preencher com uma cor é quase de graça) e a textura do brilho só na faixa de baixo, onde ele se vê: cada pixel com textura custa muito no emulador */
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            c.drawColor(BG);
+            c.drawBitmap(bmp, null, new android.graphics.Rect(b.left, b.bottom - Math.round(b.height() * 0.62f), b.right, b.bottom), paint);
+        }
         @Override public void setAlpha(int a) {}
         @Override public void setColorFilter(android.graphics.ColorFilter f) {}
         @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
@@ -541,7 +546,7 @@ public class TvHomeActivity extends TvBase {
             final ImageView front = heroFront, back = front == heroA ? heroB : heroA;
             int vw = back.getWidth(), vh = back.getHeight();
             if (vw <= 0 || vh <= 0) { vw = getResources().getDisplayMetrics().widthPixels; vh = Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f); }
-            int w = Math.min(vw, 1280);
+            int w = Math.min(vw, 1920);   // 1 para 1 com a vista: a imagem não se redimensiona a cada quadro
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)

@@ -23,10 +23,11 @@ def shs(*a, timeout=180): return sh(*a, timeout=timeout).decode('utf8', 'ignore'
 def say(*a): print(f'[{time.time() - T0:6.0f}s]', *a, flush=True)
 def guarda(): json.dump(RES, open(f'{OUT}/resultado-{ROT}.json', 'w'), ensure_ascii=False, indent=1)
 SO_ARRANQUE = os.environ.get('SO_ARRANQUE') == '1'   # só as fases do arranque (frio/quente e quadros dos primeiros segundos): para repetir a comparação do arranque em ordens diferentes
+SO_INICIO = os.environ.get('SO_INICIO') == '1'   # só a fase dos quadros do Início
 SO_CAPTURAS = os.environ.get('SO_CAPTURAS') == '1'   # só as capturas do aspeto
 def fase(nome, t4=False):
     def deco(fn):
-        if (SO_T4 and not t4) or (SO_ARRANQUE and 'arranque' not in nome) or (SO_CAPTURAS and 'capturas' not in nome): return lambda *a, **k: None
+        if (SO_T4 and not t4) or (SO_ARRANQUE and 'arranque' not in nome) or (SO_CAPTURAS and 'capturas' not in nome) or (SO_INICIO and 'Início (serviços' not in nome): return lambda *a, **k: None
         def run(*a, **k):
             say('==', nome)
             try: return fn(*a, **k)
@@ -285,8 +286,10 @@ def quadros_home():
     RES['quadros']['inicio_servicos'] = gfx(); say('servicos', RES['quadros']['inicio_servicos'])
     tap('DOWN'); time.sleep(1)
     gfx_reset()
-    for _ in range(1 if RAPIDO else 2):
+    for _ in range(1 if RAPIDO else 6):   # mais passagens (a fila tem poucos cartões: cada passagem dá poucos quadros) e toques alternados, para o p99 não ser um só quadro
         hold('RIGHT', 2.5); hold('LEFT', 2.5)
+    if not RAPIDO:
+        for _ in range(6): tap('RIGHT', 2, 0.25); tap('LEFT', 2, 0.25)
     RES['quadros']['inicio_continuar'] = gfx(); say('continuar', RES['quadros']['inicio_continuar'])
     gfx_reset()
     for _ in range(12 if RAPIDO else 30):   # do Continuar a ver aos serviços e de volta, com toques seguidos
