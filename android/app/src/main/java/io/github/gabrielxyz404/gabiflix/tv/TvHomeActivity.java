@@ -307,7 +307,7 @@ public class TvHomeActivity extends TvBase {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setClipChildren(false);   // o botão selecionado cresce sem ser cortado
         panel.setClipToPadding(false);
-        panel.setPadding(0, 0, 0, 0);   // sem caixa: o texto assenta direto na imagem, alinhado com o logo
+        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));   // sem caixa: o texto assenta direto na imagem (alinhado com o logo, pela margem); a folga deixa o botão selecionado crescer sem ser cortado pela vista
         heroTag = Ui.text(this, "", 11, true, 0xFFFFFFFF);
         heroTag.setTypeface(Ui.inter(this, true));
         heroTag.setLetterSpacing(0.06f);
@@ -348,7 +348,7 @@ public class TvHomeActivity extends TvBase {
         heroPlay.setOnKeyListener((v, code, ev) -> heroKey(code, ev, true));
         heroLater.setOnKeyListener((v, code, ev) -> heroKey(code, ev, false));
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(this, 440), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        pl.leftMargin = Ui.dp(this, 48); pl.bottomMargin = Ui.dp(this, 22);
+        pl.leftMargin = Ui.dp(this, 38); pl.bottomMargin = Ui.dp(this, 12);
         hero.addView(panel, pl);
         // pontos: qual dos 5 destaques está no ecrã (só cor, sem animar nada)
         LinearLayout dots = new LinearLayout(this);
