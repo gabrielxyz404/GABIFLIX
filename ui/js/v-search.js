@@ -35,6 +35,7 @@
         FP.ls.setJSON(HIST, h);
     }
     function clearHist() { var h = readHist(); h.items = {}; FP.ls.setJSON(HIST, h); }
+    function removeHist(q) { var h = readHist(); delete h.items[q]; FP.ls.setJSON(HIST, h); }
     // o histórico é da conta: guarda o código do utilizador se ainda não estiver guardado
     if (FP.api && FP.api.signedIn() && !uid()) FP.api.getUser().then(function (u) { if (u && u._id) FP.ls.set('fp.uid', u._id); }).catch(function () {});
 
@@ -137,6 +138,28 @@
         return { items: out, loading: loading, total: cats.length };
     }
 
+    // motor da pesquisa: o índice em português e os catálogos de pesquisa dos addons da conta; cada resposta chama onData(dados) com o que já há. Devolve a função que cancela.
+    function start(term, onData) {
+        var got = [], cats = [], stopped = false, ctls = [];
+        function update() { if (stopped) return; onData(collect(term, cats, got)); }
+        loadIndex(update);
+        FP.store.addonsNow().then(function (addons) {
+            if (stopped) return;
+            cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });
+            if (!cats.length) { update(); return; }
+            cats.forEach(function (c, i) {
+                var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
+                FP.fetch(catUrl(c, term), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (d) { got[i] = ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }, function () { got[i] = null; })
+                    .then(update);
+            });
+            update();
+        }, function () { got = []; cats = []; update(); });
+        return function () { stopped = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
+    }
+    // para a Pesquisa do telemóvel (v-pesquisa.js): o mesmo motor, o mesmo histórico, o mesmo endereço
+    FP.searchCore = { start: start, queryFromHash: queryFromHash, history: history, addHist: addHist, clearHist: clearHist, removeHist: removeHist, detailHref: function (m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); } };
+
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
     function card(m, vis) {
         var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', m.name || 'Título'); a.setAttribute('data-fp', 'search-item');
@@ -151,6 +174,7 @@
     }
 
     FP.router.add('search', function () {
+        if (FP.searchPhone && FP.phone() && FP.app !== 'mac') return FP.searchPhone();   // telemóvel: Pesquisa nova (v-pesquisa.js)
         var page = el('main', 'fp-search'), root = el('div', 'fp-s'); page.appendChild(root);
         var vis = FP.visWatcher(), q = queryFromHash() || '', alive = true, cancel = function () {}, filter = null, data = null, lastSig = '', grid = null, nodes = {};
         try { filter = sessionStorage.getItem(FILTER) || null; } catch (e) {}
@@ -222,22 +246,7 @@
             var term = q.trim();
             addHist(q);
             data = { items: [], loading: true, total: 1 }; render();
-            var got = [], cats = [], stopped = false, ctls = [];
-            cancel = function () { stopped = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
-            function update() { if (stopped || !alive) return; data = collect(term, cats, got); render(); }
-            loadIndex(update);
-            FP.store.addonsNow().then(function (addons) {
-                if (stopped) return;
-                cats = searchCatalogs(addons); got = cats.map(function () { return undefined; });
-                if (!cats.length) { update(); return; }
-                cats.forEach(function (c, i) {
-                    var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
-                    FP.fetch(catUrl(c, term), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                        .then(function (d) { got[i] = ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }, function () { got[i] = null; })
-                        .then(update);
-                });
-                update();
-            }, function () { got = []; cats = []; update(); });
+            cancel = start(term, function (d) { if (!alive) return; data = d; render(); });
         }
 
         if (!q.trim()) idle(); else run();
