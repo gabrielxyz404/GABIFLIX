@@ -223,17 +223,11 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
     border: 1px solid rgba(255, 255, 255, 0.06);
     background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04));
     background-size: 200% 100%;
-}
-.fp-svcpage .is-wide .fp-poster { aspect-ratio: 16 / 9; }
-/* o brilho de carregamento é uma faixa (3 larguras da capa, o desenho repete-se a cada 2) que desliza só com transform: o mesmo movimento de antes, sem repintar a capa a cada quadro */
-.fp-svcpage .fp-poster:not(.img-ready):not(.no-img) { position: relative; overflow: hidden; background: none; }
-.fp-svcpage .fp-poster:not(.img-ready):not(.no-img)::before {
-    content: ""; position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; pointer-events: none;
-    background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04)) 0 0 / 66.6667% 100% repeat-x;
     animation: gf-shimmer 1.8s ease-in-out infinite;
 }
-@keyframes gf-shimmer { from { transform: translateX(0); } to { transform: translateX(66.6667%); } }
-@media (prefers-reduced-motion: reduce) { .fp-svcpage .fp-poster::before { animation: none !important; } }
+.fp-svcpage .is-wide .fp-poster { aspect-ratio: 16 / 9; }
+@keyframes gf-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .fp-svcpage .fp-poster { animation: none; } }
 
 /* Destaque com imagem de fundo */
 .fp-svcpage .fp-hero { padding: 0; isolation: isolate; }
@@ -265,6 +259,7 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 .fp-svcpage .fp-poster.is-filled {
     position: relative;
     padding: 0;
+    animation: none;
     overflow: hidden;
     cursor: pointer;
     font: inherit;
@@ -383,10 +378,15 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 /* capas aparecem suavemente quando carregam */
 .fp-svcpage .fp-poster.is-filled img { opacity: 0; transition: opacity 0.25s ease; }
 .fp-svcpage .fp-poster.is-filled.img-ready img { opacity: 1; }
+.fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img) {
+    background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04));
+    background-size: 200% 100%;
+    animation: gf-shimmer 1.8s ease-in-out infinite;
+}
 .fp-svcpage .fp-hero-bg { opacity: 0; transition: opacity 0.35s ease; }
 .fp-svcpage .fp-hero-bg.is-ready { opacity: 1; }
 /* o brilho de carregamento só anda nas capas que estão (quase) no ecrã: centenas de capas por carregar fora dele animavam sem ninguém ver (sem animação não ficam com camada própria) */
-.fp-svcpage .fp-poster:not(.img-ready):not(.no-img):not(.fp-vis)::before { animation: none; }
+.fp-svcpage .fp-poster.is-filled:not(.img-ready):not(.no-img):not(.fp-vis), .fp-svcpage .fp-poster:not(.is-filled):not(.fp-vis) { animation-play-state: paused; }
 /* listas longas: o navegador só desenha o que está perto da tela */
 .fp-svcpage .fp-poster-grid > .fp-poster { content-visibility: auto; contain-intrinsic-size: auto 13rem; }
 /* rolagem lateral com "encaixe" suave */
@@ -451,7 +451,6 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 .fp-svcpage .fp-grid > .fp-card:nth-child(9) { animation-delay: 0.16s; }
 /* fileiras carregadas aparecem com fade */
 .fp-svcpage .fp-row-track > .fp-poster.is-filled, .fp-svcpage .fp-row-track > .fp-top10-item { animation: fp-fade 0.25s ease-out both; }
-.fp-svcpage .fp-row-track > .fp-poster.is-filled:not(.img-ready):not(.no-img) { animation: none; }   /* a capa por carregar só brilha; o fade entra quando a imagem chega (como antes) */
 .fp-svcpage .fp-hero-inner { animation: fp-fade 0.3s ease-out both; }
 /* fileiras fora da tela não são desenhadas até chegar perto (rolagem mais leve) */
 .fp-svcpage .fp-genres > .fp-row { content-visibility: auto; contain-intrinsic-size: auto 17rem; }
