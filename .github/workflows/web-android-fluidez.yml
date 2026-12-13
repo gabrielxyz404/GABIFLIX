@@ -5,7 +5,7 @@ name: Web - fluidez da página de serviço no Chromium do Android (emulador, sem
 # Resultados no branch web-android-out-<nome>.
 on:
   push:
-    branches: ['web-android-**']
+    branches: ['web-android-**', '!web-android-filas-**']
 
 permissions:
   contents: write

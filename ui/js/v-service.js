@@ -141,17 +141,36 @@
         restore = { svc: svc, tab: tab, y: w.scrollY, sel: curSel };
         FP.openTitle(m, svc);
     }
-    function posterEl(m, numbered, ctx) {
+    // ahead = capa de uma fila horizontal: o pedido da imagem fica adiado até armRow() a ver chegar (ver abaixo); sem isso, é o carregamento preguiçoso do navegador que decide
+    function posterEl(m, numbered, ctx, ahead) {
         var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);
-        var img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-        img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); };
+        var img = el('img'); img.alt = ''; img.loading = ahead ? 'eager' : 'lazy'; img.decoding = 'async';
+        img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); if (ahead && img.decode) img.decode().catch(function () {}); };   // descodificada antes de entrar no ecrã: a rolagem não paga a descodificação
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
-        if (m.poster) { img.src = m.poster; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
+        if (m.poster) { if (ahead) img.setAttribute('data-src', m.poster); else img.src = m.poster; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
         b.appendChild(el('span', 'fp-poster-name', m.name || ''));
         if (numbered && m.order) b.appendChild(el('span', 'fp-order', String(m.order)));
         b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
         return b;
+    }
+    // Capas das filas horizontais: o carregamento preguiçoso nativo só pede a imagem quando a capa já aparece dentro da fila (a margem dele não passa pelo recorte da própria fila), por isso numa rolagem rápida
+    // cada capa nova entrava vazia, a imagem era pedida, descodificada e desenhada já com a fila a andar (a «trava» de capas em capas e o atraso do cartaz). Aqui cada fila observa as suas capas com a PRÓPRIA FILA
+    // como raiz e uma margem de ARM_AHEAD px para os dois lados: o pedido e a descodificação fazem-se antes de a capa entrar. Só começa quando a fila está perto do ecrã na vertical (não pede as filas lá de baixo).
+    var ARM_AHEAD = 900, ARM_NEAR = 1200;
+    function armRow(track, ctx) {
+        var imgs = [].slice.call(track.querySelectorAll('img[data-src]'));
+        function go(im) { var u = im.getAttribute('data-src'); im.removeAttribute('data-src'); if (u) im.src = u; }
+        if (!('IntersectionObserver' in w)) { imgs.forEach(go); return; }
+        var near = null, ahead = null;
+        near = new IntersectionObserver(function (es) {
+            if (!es.some(function (e) { return e.isIntersecting; })) return;
+            near.disconnect(); near = null;
+            ahead = new IntersectionObserver(function (xs) { xs.forEach(function (x) { if (!x.isIntersecting) return; ahead.unobserve(x.target); var im = x.target.querySelector('img[data-src]'); if (im) go(im); }); }, { root: track, rootMargin: '0px ' + ARM_AHEAD + 'px 0px ' + ARM_AHEAD + 'px' });
+            imgs.forEach(function (im) { ahead.observe(im.parentNode); });
+        }, { rootMargin: ARM_NEAR + 'px 0px ' + ARM_NEAR + 'px 0px' });
+        near.observe(track);
+        ctx.cleanups.push(function () { if (near) near.disconnect(); if (ahead) ahead.disconnect(); });
     }
     // ---------- fundo (desenho «Vidro», versão final) ----------
     // a cor da página vem do SERVIÇO: um tom muito escuro e sóbrio com a cor presente, o mesmo do topo ao fundo (sem faixa no topo); só um brilho suave da cor do serviço que se funde no mesmo tom.
@@ -424,11 +443,11 @@
                 var frag = document.createDocumentFragment();
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && !m.order) m = Object.assign({}, m, { order: i + 1 });
-                    var p = posterEl(m, sec.numbered || sec.top10, ctx);
+                    var p = posterEl(m, sec.numbered || sec.top10, ctx, true);
                     if (sec.top10) { var wrap = el('div', 'fp-top10-item'); wrap.appendChild(el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1))); wrap.appendChild(p); frag.appendChild(wrap); }
                     else frag.appendChild(p);
                 });
-                track.appendChild(frag);
+                track.appendChild(frag); armRow(track, ctx);
             }
             // o destaque nunca é um título sem imagem: passa ao seguinte que tenha fundo ou cartaz
             if (onFirst) { var cand = null; for (var ci = 0; ci < list.length && !cand; ci++) if (list[ci].background || FP.backdrop(list[ci].id)) cand = list[ci]; onFirst(cand || false); }

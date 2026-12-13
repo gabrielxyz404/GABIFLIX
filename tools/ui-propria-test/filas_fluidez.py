@@ -40,7 +40,7 @@ def medir(b, sv, url):
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU}); r = {}
     def fase(nome, fn):
         ev = []; done = []; cdp.on("Tracing.dataCollected", lambda e: ev.extend(e["value"])); cdp.on("Tracing.tracingComplete", lambda e: done.append(1))
-        pg.evaluate("window.__fr=[];window.__rec=true"); cdp.send("Tracing.start", {"categories": "cc,viz,benchmark", "transferMode": "ReportEvents"}); fn(); pg.wait_for_timeout(900)
+        pg.evaluate("window.__fr=[];window.__rec=true"); cdp.send("Tracing.start", {"categories": "cc,viz,benchmark", "transferMode": "ReportEvents"}); fn(); pg.wait_for_timeout(900); pg.evaluate("window.__rec=false")
         cdp.send("Tracing.end")
         for _ in range(600):
             if done: break

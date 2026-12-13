@@ -37,7 +37,7 @@ def medir(p, port, sv):
         pg.evaluate("window.__fr=[];window.__rec=true"); adb("shell", "dumpsys", "gfxinfo", "com.android.chrome", "reset")
         try: cdp.send("Tracing.start", {"categories": "cc,viz,benchmark", "transferMode": "ReportEvents"}); tr = True
         except Exception as e: print("tracing indisponível", str(e)[:120], flush=True); tr = False
-        fn(); time.sleep(0.9)
+        fn(); time.sleep(0.9); pg.evaluate("window.__rec=false")
         if tr:
             cdp.send("Tracing.end")
             for _ in range(600):
