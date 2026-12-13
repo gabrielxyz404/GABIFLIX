@@ -81,9 +81,10 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-updating-spin { width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: fp-spin .8s linear infinite; }
 @keyframes fp-spin { to { transform: rotate(360deg); } }
 
-/* ---------- barra de baixo (celular): faixa sólida de lado a lado, sem desfoque; o destino atual é um bloco um degrau mais claro ---------- */
-.fp-bnav { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: var(--fp-bg); border-top: 1px solid var(--fp-line); transform: translateZ(0); }
+/* ---------- barra de baixo (celular): cápsula flutuante quase opaca (94 %), sem desfoque (pesa ao rolar); o destino atual é um bloco um degrau mais claro ---------- */
+.fp-bnav { position: fixed; z-index: 1; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 6px; padding: 6px;
+    border-radius: 28px; background: rgba(20, 20, 26, 0.94); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); transform: translateZ(0); }
+.fp-bnav .fp-tab { border-radius: 22px; }
 .fp-tab { -webkit-tap-highlight-color: transparent; position: relative; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--fp-r-ctl); color: var(--fp-t3); transition: background-color .2s ease, color .2s ease; }
 .fp-tab svg { width: 22px; height: 22px; margin: 0; }
 .fp-tab-label { padding: 0 4px; font-size: 12px; line-height: 1.2; font-weight: 500; }
