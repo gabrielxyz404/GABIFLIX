@@ -5,11 +5,7 @@ name: Web - fluidez da página de serviço no Chromium do Android (emulador, sem
 # Resultados no branch web-android-out-<nome>.
 on:
   push:
-<<<<<<< HEAD
-    branches: ['web-android-**', '!web-android-filas-**']
-=======
-    branches: ['web-android-**', '!web-android-inicio-**']
->>>>>>> 6d1368804 (Medição da Início no Chromium do Android (antiga 882ea7a3a contra nova 021df7044): vertical, fila de serviços, destaque parado, imagens reveladas)
+    branches: ['web-android-**', '!web-android-filas-**', '!web-android-inicio-**']
 
 permissions:
   contents: write
