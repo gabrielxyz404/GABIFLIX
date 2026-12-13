@@ -879,3 +879,45 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-vd-title.has-logo { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; letter-spacing: normal; text-indent: 0; }
     html:not([data-fp-app="mac"]) .fp-vd-title .fp-lg { display: block; flex: none; max-width: 100%; object-fit: contain; object-position: center; opacity: 1; -webkit-user-drag: none; pointer-events: none; }
 }
+
+/* =====================================================================================================================
+   Telemóvel «sem ar de IA» (fora do Mac): texto direto sobre a imagem com o degradê cozido (sem painel de vidro nem canvas), um só botão principal branco,
+   fundo neutro com a cor do serviço só no topo (e a desvanecer), Top 10 com só o n.º 1 a vermelho, frases em minúsculas normais.
+   ===================================================================================================================== */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"])[data-fp-route="servico"] { background-color: #0B0B0F !important; }
+    html:not([data-fp-app="mac"])[data-fp-route="servico"] body::after {
+        position: absolute; left: 0; top: 0; width: 100%; height: 340px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 20%, #0B0B0F) 0%, #0B0B0F 100%);
+    }
+    html:not([data-fp-app="mac"]) .fp-vd-top { background: color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F); border-bottom: 0; }
+    html:not([data-fp-app="mac"]) .fp-vd-title { font: 600 16px Outfit, Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; padding-left: 0; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { background: #E50914; }
+
+    /* destaque */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { height: 420px; border: 0; border-radius: 20px; box-shadow: none; background: #16161C; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::after { background: linear-gradient(0deg, rgba(11, 11, 15, 0.96) 0%, rgba(11, 11, 15, 0.7) 34%, rgba(11, 11, 15, 0) 68%); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat {
+        left: 0; right: 0; bottom: 0; padding: 0 18px 18px; border: 0; border-radius: 0; background: none; overflow: visible; isolation: auto;
+        -webkit-backdrop-filter: none; backdrop-filter: none; animation: fp-fade 0.3s ease-out both;
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-tag { padding: 0; border-radius: 0; background: none; color: rgba(255, 255, 255, 0.8); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-title { margin-top: 6px; font: 600 34px/1.08 Outfit, Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-title.is-long { font-size: 28px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-title.is-xl { font-size: 24px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-meta { margin-top: 6px; font-size: 14px; color: rgba(255, 255, 255, 0.72); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-actions { gap: 10px; margin-top: 16px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn { height: 48px; border-radius: 12px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-primary { background: #F4F4F6; color: #0B0B0F; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-later { width: auto; padding: 0 18px; background: rgba(255, 255, 255, 0.14); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-later .fp-hero-btn-t { display: inline; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-later.is-on { background: rgba(255, 255, 255, 0.14); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-inner.is-flat .fp-hero-btn.is-info { display: none; }
+
+    /* Top 10: números lisos e sóbrios; só o n.º 1 a vermelho */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num {
+        font-family: Outfit, Inter, system-ui, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 1; color: #2D2D37; -webkit-text-fill-color: #2D2D37; filter: none;
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num.is-one { color: #E50914; -webkit-text-fill-color: #E50914; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-row-title { font-size: 17px; font-weight: 600; letter-spacing: 0; }
+}

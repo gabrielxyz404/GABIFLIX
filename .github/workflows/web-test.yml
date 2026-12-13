@@ -94,6 +94,7 @@ jobs:
           prova servico-final servico_final.py   # página de cada serviço (desenho «Vidro»): provas de aspeto e capturas com as imagens reais
           prova filas-pre filas_pre.py   # capas das filas horizontais pedidas e descodificadas antes de entrarem no ecrã (telemóvel e Mac); falha no código anterior
           prova servico-topo-a servico_topo_a.py   # telemóvel: topo «Cinema» fixo, colado ao cimo, sem espaço vazio; Mac sem alterações (distâncias ao cimo medidas)
+          prova servico-nova servico_nova.py   # telemóvel «sem ar de IA»: destaque sem caixa de vidro, botão branco, Top 10 só com o n.º 1 vermelho; o Mac fica igual
           if [ "$ENGINE" = chromium ]; then
             prova bugs bugs_fluidez.py
             grep -q '^BUG ' /tmp/out/bugs.log && { echo "::error::bugs_fluidez encontrou BUG"; echo bugs-BUG >> /tmp/falhas.txt; }

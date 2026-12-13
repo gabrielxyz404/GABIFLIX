@@ -239,30 +239,33 @@
         draw();
         if ('ResizeObserver' in w) { var last = 0, ro = new ResizeObserver(function () { var t = inner.offsetWidth * 1000 + inner.offsetHeight; if (t !== last) { last = t; draw(); } }); ro.observe(inner); ro.observe(hero); ctx.cleanups.push(function () { ro.disconnect(); }); }
     }
-    function fillHero(hero, m, ctx) {
+    // telemóvel «sem ar de IA»: texto direto sobre a imagem (degradê cozido em CSS), sem painel de vidro nem canvas
+    function flatUi() { return w.innerWidth <= 700 && document.documentElement.getAttribute('data-fp-app') !== 'mac'; }
+    function fillHero(hero, m, ctx, label) {
         hero.innerHTML = '';
+        var flat = flatUi();
         var inner = null;
         if (m) {
             var bg = el('img', 'fp-hero-bg'); bg.alt = ''; bg.draggable = false;
             var src = m.background || FP.backdrop(m.id) || '';
             bg.onerror = function () { bg.remove(); };
-            bg.onload = function () { bg.classList.add('is-ready'); if (inner) bakeGlass(hero, bg, inner, ctx); };
+            bg.onload = function () { bg.classList.add('is-ready'); if (inner && !flat) bakeGlass(hero, bg, inner, ctx); };
             bg.setAttribute('fetchpriority', 'high'); bg.decoding = 'async';
             bg.src = src;
             hero.appendChild(bg);
         }
         // painel de vidro por cima da imagem: selos, título, metadados e botões
         inner = el('div', 'fp-hero-inner');
-        if (!glassOk()) inner.classList.add('fp-glass-live');   // sem o desenho do desfoque, fica o desfoque do fundo em tempo real (Mac e navegadores sem filtro no canvas)
+        if (flat) inner.classList.add('is-flat'); else if (!glassOk()) inner.classList.add('fp-glass-live');   // sem o desenho do desfoque, fica o desfoque do fundo em tempo real (Mac e navegadores sem filtro no canvas)
         var badges = el('div', 'fp-hero-badges');
-        badges.appendChild(el('span', 'fp-hero-tag', 'Em destaque'));
-        if (m && (m.type === 'movie' || m.type === 'series')) badges.appendChild(el('span', 'fp-hero-badge', m.type === 'series' ? 'Série' : 'Filme'));
+        badges.appendChild(el('span', 'fp-hero-tag', flat ? (label || 'Em destaque') : 'Em destaque'));
+        if (!flat && m && (m.type === 'movie' || m.type === 'series')) badges.appendChild(el('span', 'fp-hero-badge', m.type === 'series' ? 'Série' : 'Filme'));
         inner.appendChild(badges);
         var len = m ? String(m.name || '').length : 0;
         inner.appendChild(el('div', 'fp-hero-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
         if (m) {
             var gn = (m.g || []).slice(0, 2).map(function (i) { return GENRE_NAMES[i]; }).filter(Boolean);
-            var meta = [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme'].concat(gn).filter(Boolean).join(' · ');
+            var meta = (flat ? [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo] : [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme']).concat(gn).filter(Boolean).join(' · ');
             if (meta) inner.appendChild(el('div', 'fp-hero-meta', meta));
         }
         var actions = el('div', 'fp-hero-actions');
@@ -603,7 +606,8 @@
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
             sectionsFor(s, tab).forEach(function (sec) {
-                body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx); }));
+                var hl = sec.top10 ? 'N.º 1 ' + String(sec.title || '').replace(/^Top 10 (em )?/, 'em ') : '';
+                body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, hl); }));
             });
             box.appendChild(body); page.appendChild(box);
         }
