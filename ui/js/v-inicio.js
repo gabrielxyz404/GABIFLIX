@@ -224,7 +224,7 @@
                     var im = new Image(), done = false; im.className = 'fp-ini-bg'; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (hiPri) { hiPri = false; im.setAttribute('fetchpriority', 'high'); }   // a primeira imagem tem prioridade; este mesmo elemento é o que fica no destaque (um só pedido por imagem)
                     sl.im = im;
                     function fin(ok) { if (!done) { done = true; res(ok === false ? null : m); } }
-                    im.onload = function () { if (im.decode) im.decode().then(function () { fin(true); }, function () { fin(true); }); else fin(true); };   // já descodificada quando o destaque troca (sem trabalho de descodificação na troca) im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
+                    im.onload = function () { fin(true); }; im.onerror = function () { if (im.src !== src(m) && src(m)) im.src = src(m); else fin(false); }; setTimeout(function () { fin(true); }, 4000);   // se o tamanho pedido não existir, tenta a imagem original
                     im.src = shown(m);
                 });
             });
