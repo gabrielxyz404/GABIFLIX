@@ -11,7 +11,7 @@ from ficha_mac import check, ctx_for, MOVIE, ENGINE, OUT, BASE, results, meta_ed
 import common
 from trailer_tel import prep as trailer_prep
 os.makedirs(OUT, exist_ok=True)
-INJ = "(function(){function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top','%dpx');return true}if(!a()){var o=new MutationObserver(function(){if(a())o.disconnect()});o.observe(document,{childList:true})}})();"
+INJ = "(function(){function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top','%dpx');d.style.setProperty('--gf-inset-bottom','24px');return true}if(!a()){var o=new MutationObserver(function(){if(a())o.disconnect()});o.observe(document,{childList:true})}})();"
 HEADS = ".fp-top, .fp-ini-top, .fp-vd-top, .fp-tr-head, .fp-fs-head, .lg .fp-intro-head"
 PROBE = """(inset) => {
   var p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;height:var(--safe-area-inset-top,0px)'; document.body.appendChild(p);
@@ -25,7 +25,11 @@ PROBE = """(inset) => {
       if (r.top < inset - 0.6 && r.bottom > 0 && r.top > -200) bad.push((e.className && e.className.baseVal === undefined ? e.className : e.tagName) + '@' + Math.round(r.top));
     });
   });
-  return { h: h, bad: bad.slice(0, 5), sx: document.documentElement.scrollWidth - innerWidth };
+  var q = document.createElement('div'); q.style.cssText = 'position:absolute;visibility:hidden;height:var(--safe-area-inset-bottom,0px)'; document.body.appendChild(q);
+  var hb = q.getBoundingClientRect().height; q.remove();
+  var nav = document.querySelector('.fp-bnav'), nb = null;
+  if (nav && !nav.hidden && nav.getBoundingClientRect().height) nb = innerHeight - nav.getBoundingClientRect().bottom;
+  return { h: h, hb: hb, nb: nb, bad: bad.slice(0, 5), sx: document.documentElement.scrollWidth - innerWidth };
 }""" % HEADS
 def pixel_ok(pg):
     im = Image.open(io.BytesIO(pg.screenshot(clip={"x": 0, "y": 0, "width": 390, "height": 6}))).convert("RGB")
@@ -50,12 +54,14 @@ def run(b):
             check(f"{t}: nada do topo na faixa da barra de estado", not m["bad"], m["bad"])
             ok, px = pixel_ok(pg) if mode != "trailer" else (True, "sobreposição toda preta por desenho")
             check(f"{t}: o fundo chega ao cimo (1.ª linha não é preto da faixa)", ok, px)
+            check(f"{t}: --safe-area-inset-bottom = 24px", abs(m["hb"] - 24) < 0.5, m["hb"])
+            if m["nb"] is not None: check(f"{t}: a pílula flutua acima da faixa de gestos (>= 24 + 12 px do fundo)", m["nb"] >= 35.5, m["nb"])
             check(f"{t}: sem rolagem lateral", m["sx"] <= 0, m["sx"])
             if inset == 32: pg.screenshot(path=f"{OUT}/{name}.png")
             check(f"{t}: 0 erros na consola", not errs, errs[:2]); ctx.close()
     # sem inset (navegador/Mac/app sem a variável): a variável vale 0 e o topo fica onde estava
     ctx, st = ctx_for(b, "phone", None); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector(".fp-top", timeout=25000)
-    m = pg.evaluate(PROBE, 0); check("sem --gf-inset-top: --safe-area-inset-top = 0", m["h"] == 0, m["h"]); ctx.close()
+    m = pg.evaluate(PROBE, 0); check("sem --gf-inset-top: --safe-area-inset-top = 0", m["h"] == 0, m["h"]); check("sem --gf-inset-bottom: --safe-area-inset-bottom = 0", m["hb"] == 0, m["hb"]); ctx.close()
     ctx, st = ctx_for(b, "mac", None); ctx.add_init_script(INJ % 32); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html#/library"); pg.wait_for_selector(".fp-top", timeout=25000)
     check("Mac: o topo não se mexe (fp-top a 0, altura de sempre)", pg.evaluate("(()=>{var r=document.querySelector('.fp-top').getBoundingClientRect();return r.top===0&&r.height<=90})()") , pg.evaluate("document.querySelector('.fp-top').getBoundingClientRect().height")); ctx.close()
 if __name__ == "__main__":
