@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.wait_for_selector(".fp-dm-title", timeout=25000); pg.wait_for_timeout(2500)
     r = pg.evaluate("""(function(){var h=document.querySelector('.fp-dm-title'),bx=document.querySelector('.fp-dm-tbox'),n=window.__lay;return {n:n,fs:parseFloat(h.style.fontSize),hh:h.offsetHeight,bh:bx.clientHeight,sw:h.scrollWidth,bw:bx.clientWidth,lh:parseFloat(getComputedStyle(h).lineHeight)}})()""")
     check("P17: o título cabe na caixa (altura e largura) e usa um tamanho grande", r["hh"] <= r["bh"] + 1 and r["sw"] <= r["bw"] + 1 and r["fs"] >= 40, r)
-    check("P17: ao abrir a ficha o título é lido poucas vezes (a pesquisa binária fazia 6 a 7 leituras por ajuste)", r["n"] <= 6, r["n"])
+    check("P17: ao abrir a ficha o título é lido poucas vezes (a pesquisa binária fazia 168 leituras seguidas; agora uma por ajuste real: tamanho, letra a chegar; folga até 8 por causa do tempo das letras)", r["n"] <= 8, r["n"])
     r2 = pg.evaluate("""(function(){var h=document.querySelector('.fp-dm-title'),bx=document.querySelector('.fp-dm-tbox');window.__lay=0;
       h.textContent='A Extraordinária Vida de Pedro e o Seu Grande Cão Falante';bx.style.width=(bx.clientWidth-1)+'px';
       return new Promise(function(res){requestAnimationFrame(function(){requestAnimationFrame(function(){res({n:window.__lay,fs:parseFloat(h.style.fontSize),hh:h.offsetHeight,bh:bx.clientHeight,lines:Math.round(h.offsetHeight/(parseFloat(h.style.fontSize)*0.96))})})})})})()""")
