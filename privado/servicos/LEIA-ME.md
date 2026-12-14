@@ -23,6 +23,10 @@ Logótipos de marcas registadas. Só para a versão privada. Na versão pública
 
 Os ficheiros originais, sem alterações, de simple-icons e dashboard-icons (Apple TV, Disney+, Prime Video) e os ficheiros do utilizador (Netflix, HBO Max, Paramount+, Globoplay e Claro video onde aplicável) estão em `originais/`. Esta pasta não entra no APK.
 
+## Marcas do Disney+ (separadores Disney, Pixar, Marvel, Star Wars, National Geographic)
+Opcionais, só para os separadores da página do Disney+. A web lê `marcas/<id>.svg` ou `marcas/<id>.png` (ids `disney`, `pixar`, `marvel`, `starwars`, `natgeo`; ou a secção `marcas` do `mapa.json`); a TV lê `tv/marca-<id>.png` (a pasta não pode chamar-se `marcas` porque o `build.gradle` exclui as pastas com esse nome dos assets). Sem o ficheiro fica o nome em texto.
+Todos os cinco são **ficheiros fornecidos pelo utilizador** (14/12/2026), não de uma fonte pública; os originais estão em `originais/marca-<id>-utilizador.png`. Marvel e Star Wars traziam o xadrez de «transparência» desenhado na imagem: a forma foi extraída pela luminância (Marvel: o bloco escuro com as letras vazadas; Star Wars: o desenho claro), sem redesenhar. Todos viraram PNG monocromático com alfa, recortado rente, 96 px de altura: `marcas/<id>.png` (branco, para a pílula escura) e `marcas/<id>-escuro.png` (#111, para a pílula ativa branca; a UI hoje usa a branca com um filtro, a escura fica de reserva); `tv/marca-<id>.png` é a branca (a TV faz a silhueta escura sozinha).
+
 ## O que foi alterado nos ficheiros (só cor e recorte, nada redesenhado)
 - Apple TV (glifo de uma cor): acrescentado `fill` branco para ler no fundo escuro.
 - Netflix (ficheiro do utilizador): fundo preto passado a transparente com o alfa pela componente vermelha (cor fixa `#E50914`, sem halo escuro nas bordas) e recorte rente ao wordmark. Sem redesenho.

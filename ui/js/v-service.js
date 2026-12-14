@@ -94,7 +94,7 @@
             { title: 'Séries brasileiras', home: s.id, key: 'brSeries', hideEmpty: true }
         ], extras, [{ genresOf: s.id }]);
     }
-    function sectionsFor(s, tab) {
+    function sectionsFor(s, tab, sub) {
         if (s.id === 'cinemateca') {
             switch (tab) {
                 case 'Início': return [
@@ -114,7 +114,8 @@
             for (var i = 0; i < DISNEY_BRANDS.length; i++) {
                 if (tab === DISNEY_BRANDS[i][0]) {
                     var f = 'disney-' + DISNEY_BRANDS[i][1];
-                    var secs = [{ title: 'Filmes', file: f + '-movie', grid: true }, { title: 'Séries', file: f + '-series', grid: true }];
+                    // uma lista de cada vez, escolhida no seletor Filmes | Séries (antes eram duas grelhas empilhadas e as séries ficavam lá em baixo, depois de toda a grelha dos filmes)
+                    var secs = [sub === 'Séries' ? { title: 'Séries', file: f + '-series', grid: true } : { title: 'Filmes', file: f + '-movie', grid: true }];
                     if (tab === 'Marvel') secs.unshift({ title: 'Ordem cronológica', file: 'disney-marvel-cronologia', numbered: true });
                     return secs;
                 }
@@ -137,9 +138,11 @@
 
     // ---------- peças ----------
     var restore = null;   // ao voltar de um título: devolve a aba, a posição da lista e o género escolhido (só na memória: ao entrar de novo no serviço abre em "Todos")
+    var curSub = null;    // devolve o Filmes/Séries das marcas da página aberta
+    function restoreSub() { return curSub ? curSub() : 'Filmes'; }
     var curSel = null;    // géneros escolhidos na página aberta, por ficheiro: { 'netflix-movie': 2 }
     function open(m, svc, tab) {
-        restore = { svc: svc, tab: tab, y: w.scrollY, sel: curSel };
+        restore = { svc: svc, tab: tab, sub: restoreSub(), y: w.scrollY, sel: curSel };
         FP.openTitle(m, svc);
     }
     // ahead = capa de uma fila horizontal: o pedido da imagem fica adiado até armRow() a ver chegar (ver abaixo); sem isso, é o carregamento preguiçoso do navegador que decide
@@ -479,7 +482,7 @@
         FP.longPress(b, function () { pressed = true; FP.continueMenu(it, b); });
         b.addEventListener('click', function (e) {
             if (pressed) { pressed = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
-            e.stopImmediatePropagation(); restore = { svc: ctx.s.id, tab: ctx.tab, y: w.scrollY, sel: curSel }; FP.resume(it);
+            e.stopImmediatePropagation(); restore = { svc: ctx.s.id, tab: ctx.tab, sub: restoreSub(), y: w.scrollY, sel: curSel }; FP.resume(it);
         }, true);
         return b;
     }
@@ -514,6 +517,8 @@
         var page = el('main', 'fp-svcpage'); page.id = 'fp-svcpage';
         var tab = restore && restore.svc === s.id ? restore.tab : 'Início', pendingY = restore && restore.svc === s.id ? restore.y : 0;
         var sel = restore && restore.svc === s.id && restore.sel ? restore.sel : {};
+        var sub = restore && restore.svc === s.id && restore.sub === 'Séries' ? 'Séries' : 'Filmes';   // marcas do Disney+: o que o seletor mostra
+        curSub = function () { return sub; };
         curSel = sel;
         restore = null;
         var cleanups = [], alive = true, library = null, gen = 0, ctx = null;
@@ -563,6 +568,17 @@
         // esbatido nas pontas da fila quando ela não cabe (classes lidas pelo CSS)
         function setFade(bar) { var m = bar.scrollWidth - bar.clientWidth; bar.classList.toggle('fade-s', bar.scrollLeft > 2); bar.classList.toggle('fade-e', m > 2 && bar.scrollLeft < m - 2); }
         function fadeEnds(bar) { var t = 0; bar.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(function () { t = 0; setFade(bar); }); }, { passive: true }); }
+
+        // seletor Filmes | Séries das marcas do Disney+, em pílulas do mesmo estilo dos separadores
+        function subPicker() {
+            var g = el('div', 'fp-sub'); g.setAttribute('role', 'tablist'); g.setAttribute('aria-label', 'Filmes ou séries');
+            ['Filmes', 'Séries'].forEach(function (n) {
+                var b = el('button', 'fp-sub-b' + (n === sub ? ' is-active' : ''), n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === sub ? 'true' : 'false'); b.setAttribute('data-fp', 'sub');
+                b.addEventListener('click', function () { if (n === sub) return; sub = n; pendingY = 0; render(true); });
+                g.appendChild(b);
+            });
+            return g;
+        }
 
         function render(tabSwitch) {
             var my = ++gen, vis = FP.visWatcher(), io = null, waiting = [];
@@ -647,7 +663,9 @@
             var body = el('div', 'fp-ctab-body'), hero = null;
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
-            sectionsFor(s, tab).forEach(function (sec) {
+            var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
+            sectionsFor(s, tab, sub).forEach(function (sec) {
+                if (isBrand && !subDone && !sec.numbered) { subDone = true; body.appendChild(subPicker()); }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
                 var hl = sec.top10 ? 'N.º 1 ' + String(sec.title || '').replace(/^Top 10 (em )?/, 'em ') : '';
                 body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, hl); }));
             });
@@ -658,7 +676,7 @@
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         return {
             el: page,
-            destroy: function () { alive = false; w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); }
+            destroy: function () { alive = false; curSub = null; w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); }
         };
     });
 })(window);

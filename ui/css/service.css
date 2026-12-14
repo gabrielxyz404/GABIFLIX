@@ -989,3 +989,10 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) {
     html:not([data-fp-app="mac"]) .fp-vd-chips-row, html:not([data-fp-app="mac"]) .fp-vd-top.is-chips-hidden .fp-vd-chips-row { transition: none; }
 }
+
+/* seletor Filmes | Séries das marcas do Disney+ (pílulas de contorno, o ativo a branco; o mesmo desenho dos separadores) */
+.fp-svcpage .fp-sub { display: flex; gap: 8px; margin: 4px 0 14px; }
+.fp-svcpage .fp-sub-b { height: 36px; min-width: 44px; padding: 0 18px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 18px; background: transparent; color: #fff; font: 600 14px/1 Inter, system-ui, sans-serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.fp-svcpage .fp-sub-b.is-active { background: #fff; border-color: #fff; color: #14141C; }
+.fp-svcpage .fp-sub-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 700px) { html:not([data-fp-app="mac"]) .fp-svcpage .fp-sub-b { height: 44px; border-radius: 22px; font-size: 15px; border-color: rgba(255, 255, 255, 0.55); } }
