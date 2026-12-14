@@ -1,5 +1,4 @@
-"""Mais Tarde nova do telemóvel (v-library.js, css/maistarde.css): sem etiqueta Filme/Série em cada capa (vai por baixo, «Série · 2021»), agrupada por data adicionada
-(Esta semana, Este mês, Anteriores), «N títulos» por baixo do nome, estado vazio curto com saída; no Mac (D7) a mesma página com o seu desenho (css/mac.css).
+"""Mais Tarde nova (v-library.js; telemóvel em css/maistarde.css, Mac em css/mac.css): sem etiqueta Filme/Série em cada capa (vai por baixo, «Tipo · ano»), numa só grelha contínua (sem cabeçalhos de data), sem a contagem «N títulos» visível (os números dos separadores ficam), estado vazio curto com saída.
 As datas são relativas a agora (a prova não depende do dia em que corre). Uso: ENGINE=chromium|webkit OUT=/tmp/out BASE=http://localhost:8099 python3 maistarde_nova.py"""
 import os, sys, datetime
 from playwright.sync_api import sync_playwright
@@ -32,19 +31,19 @@ with sync_playwright() as p:
     check("tel: nenhuma etiqueta Filme/Série em cima das capas", pg.locator(".fp-mt-typ").count() == 0)
     subs = pg.evaluate("[].map.call(document.querySelectorAll('.fp-mt-row .fp-mt-sub'),function(e){return e.textContent})")
     check("tel: cada título traz «Tipo · ano» por baixo (o ano vem do índice, quando existe)", len(subs) == 7 and all(s.split(' · ')[0] in ('Filme', 'Série') for s in subs), subs[:3])
-    heads = pg.evaluate("[].map.call(document.querySelectorAll('.mtn-grp'),function(g){return [g.querySelector('.mtn-gh').textContent,g.querySelectorAll('.fp-mt-row').length]})")
-    check("tel: grupos por data: Esta semana (3), Este mês (2), Anteriores (2)", heads == [["Esta semana", 3], ["Este mês", 2], ["Anteriores", 2]], heads)
-    check("tel: «7 títulos» por baixo do nome da página", pg.inner_text(".mtn-sub") == "7 títulos", pg.inner_text(".mtn-sub"))
+    check("tel: uma só grelha contínua com os 7 títulos, sem cabeçalhos de data", pg.locator(".mtn-gh").count() == 0 and pg.locator(".mtn-grp").count() == 1 and pg.locator(".mtn-grp .fp-mt-row").count() == 7, [pg.locator(".mtn-gh").count(), pg.locator(".mtn-grp").count()])
+    check("tel: a contagem «7 títulos» já não se vê (só leitor de ecrã, sem ocupar espaço)", pg.inner_text(".mtn-sub") == "7 títulos" and pg.evaluate("(function(){var r=document.querySelector('.mtn-sub').getBoundingClientRect();return r.width<=1&&r.height<=1})()"))
+    check("tel: o fio vermelho do separador ativo está por baixo de «Tudo»", pg.evaluate("(function(){var c=document.querySelector('.fp-mt-chip.is-on'),r=c.getBoundingClientRect(),a=getComputedStyle(c,'::after');return c.textContent.replace(/\\s/g,'').indexOf('Tudo')===0&&a.height==='2px'&&a.bottom==='0px'&&a.top==='auto'})()"))
     check("tel: separadores Tudo 7, Filmes 4, Séries 3", pg.evaluate("[].map.call(document.querySelectorAll('.fp-mt-chip'),function(c){return c.textContent}).join('|')").replace(" ", "") == "Tudo7|Filmes4|Séries3")
     check("tel: sem desfoque nem rolagem lateral", pg.evaluate(BF) == [] and pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, pg.evaluate(BF))
     pg.click("[data-fp=mt-chip-series]"); pg.wait_for_timeout(400)
-    check("tel: o filtro Séries deixa só séries e os grupos acompanham (Esta semana e Este mês)", pg.locator("[data-fp=mt-row]").count() == 3 and pg.locator(".mtn-grp").count() == 2, [pg.locator("[data-fp=mt-row]").count(), pg.locator(".mtn-grp").count()])
+    check("tel: o filtro Séries deixa só as 3 séries, na mesma grelha", pg.locator("[data-fp=mt-row]").count() == 3 and pg.locator(".mtn-grp").count() == 1, [pg.locator("[data-fp=mt-row]").count(), pg.locator(".mtn-grp").count()])
     pg.click("[data-fp=mt-chip-all]"); pg.wait_for_timeout(300)
     pg.click("[data-fp=mt-sort]"); pg.wait_for_selector("[data-fp=mt-mi-az]", timeout=5000); pg.click("[data-fp=mt-mi-az]"); pg.wait_for_timeout(500)
     names = pg.evaluate("[].map.call(document.querySelectorAll('.fp-mt-row .fp-mt-name'),function(e){return e.textContent})")
     check("tel: ordem A–Z: uma só grelha, sem cabeçalhos de data", pg.locator(".mtn-gh").count() == 0 and names == sorted(names), names)
     pg.click("[data-fp=mt-sort]"); pg.click("[data-fp=mt-mi-recent]"); pg.wait_for_timeout(500)
-    check("tel: voltar a «Adicionados há pouco» repõe os grupos", pg.locator(".mtn-gh").count() == 3)
+    check("tel: voltar a «Adicionados há pouco»: continua sem cabeçalhos de data", pg.locator(".mtn-gh").count() == 0 and pg.locator(".mtn-grp").count() == 1)
     pg.locator("[data-fp=mt-row] .fp-mt-link").first.click(); pg.wait_for_function("location.hash.indexOf('#/detail/')===0", timeout=10000)
     check("tel: tocar numa capa abre a ficha", True)
     check("tel: 0 erros na consola", not errs, errs[:2]); ctx.close()
@@ -70,7 +69,7 @@ with sync_playwright() as p:
     pg.hover("[data-fp=mt-row]"); pg.wait_for_timeout(250)
     check("mac: passar o rato mostra as ações rápidas (visto, remover)", pg.is_visible("[data-fp=mt-row] .fp-mt-qb"))
     pg.click("[data-fp=mt-chip-series]"); pg.wait_for_timeout(400)
-    check("mac: o filtro Séries deixa só séries e os grupos acompanham", pg.locator("[data-fp=mt-row]").count() == 3 and pg.locator(".mtn-grp").count() == 2)
+    check("mac: o filtro Séries deixa só as 3 séries, na mesma grelha", pg.locator("[data-fp=mt-row]").count() == 3 and pg.locator(".mtn-grp").count() == 1)
     pg.click("[data-fp=mt-chip-all]"); pg.wait_for_timeout(300)
     pg.locator("[data-fp=mt-row] .fp-mt-link").first.focus(); ring = pg.evaluate("getComputedStyle(document.querySelector('[data-fp=mt-row] .fp-mt-link:focus-visible .fp-mt-poster')||document.body).boxShadow") if False else ""
     pg.screenshot(path=f"{OUT}/maistarde-mac.png"); check("mac: 0 erros na consola", not errs, errs[:2]); ctx.close()

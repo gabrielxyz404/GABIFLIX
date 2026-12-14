@@ -21,10 +21,7 @@
     FP.router.add('login', function () {
         var page = el('main', 'fp-intro lg'), bg = el('div', 'lg-bg'); bg.setAttribute('aria-hidden', 'true'); page.appendChild(bg); mosaic(bg);
         var head = el('div', 'fp-intro-head'), lb = el('div', 'fp-intro-logo-box');
-        if (FP.app === 'mac') {   // Mac: o nome «Frame»+«Play» (as mesmas classes do Início), sem o cubo antigo
-            var lwm = el('h1', 'fp-ini-wm fp-login-wm'); lwm.setAttribute('aria-label', 'FramePlay'); lwm.setAttribute('translate', 'no'); lwm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); lwm.appendChild(el('span', 'fp-ini-wm-b', 'Play')); lb.appendChild(lwm);
-        } else { var logo = el('img', 'fp-intro-logo'); logo.src = '../images/logo.png'; logo.alt = 'FramePlay'; lb.appendChild(logo); }
-        head.appendChild(lb);
+        var lwm = el('h1', 'fp-ini-wm fp-login-wm'); lwm.setAttribute('aria-label', 'FramePlay'); lwm.setAttribute('translate', 'no'); lwm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); lwm.appendChild(el('span', 'fp-ini-wm-b', 'Play')); lb.appendChild(lwm); head.appendChild(lb);   // só o nome «Frame»+«Play» (sem o cubo), como no Início; igual em todas as apps
         head.appendChild(el('p', 'lg-line', 'Os teus filmes e séries, num só sítio'));
         var content = el('div', 'fp-intro-content'), form = el('form', 'fp-intro-form'); form.setAttribute('novalidate', '');
         var fields = {};

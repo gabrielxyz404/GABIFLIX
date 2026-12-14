@@ -5,6 +5,15 @@
 html[data-fp-route="search"] .fp-logo { flex: none; }
 html[data-fp-route="search"] .fp-search-bar { display: flex; flex: 0 1 420px; min-width: 0; height: 45.5px; margin: 0 auto; position: relative; }
 html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-top-space { display: none; }
+/* telemóvel: o nome «Frame»+«Play» do Início, pequeno, no lugar do cubo (como nas outras páginas, aspeto.css); o campo fica ao lado */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-logo { gap: 0; padding-left: 12px; }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-logo-img { display: none; }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-logo-wm { display: inline-flex; align-items: center; flex: none; font-size: 18px; }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-bar { margin: 0 0 0 auto; flex: 1 1 0; max-width: 420px; }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-input { padding-left: 14px; font-size: 17.5px; }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-top-menu { margin-left: 4px; margin-right: 14px; }
+}
 .fp-search-input { display: block; flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; padding: 0 7px 0 9.8px; font: 600 20.3px Outfit, PlusJakartaSans, system-ui, sans-serif; color: rgba(255,255,255,.9); caret-color: rgba(255,255,255,.9); background: none; border: 0; outline: none; border-radius: 0; }
 .fp-search-input::placeholder { color: transparent; opacity: 0; }
 html[data-fp-app="android"] .fp-search-input::placeholder { color: rgba(255,255,255,.62); opacity: 1; font-weight: 500; }

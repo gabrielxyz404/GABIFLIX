@@ -401,15 +401,13 @@
             }
             if (sub) sub.textContent = plural(c.all, 'título', 'títulos');
             if (!nwUi) place(list, vis);
-            else {   // por data em que foi adicionado (só na ordem «Adicionados há pouco»; nas outras, uma só grelha)
-                var gr = st.o === 'recent', bk = gr ? [[], [], []] : [vis], keep = [], now = Date.now();
-                if (gr) vis.forEach(function (it) { var t = Date.parse(it._ctime || it._mtime || '') || 0, age = now - t; bk[!t || age > 30 * DAY ? 2 : age > 7 * DAY ? 1 : 0].push(it); });
+            else {   // uma só grelha contínua, sem cabeçalhos de data (a ordem escolhida manda; por omissão, o mais recente primeiro)
+                var bk = [vis], keep = [];
                 bk.forEach(function (items, gi) {
                     if (!items.length) return;
-                    var key = gr ? 'g' + gi : 'flat', g = groups[key];
+                    var key = 'flat', g = groups[key];
                     if (!g) {
                         g = groups[key] = el('section', 'mtn-grp'); g.setAttribute('data-fp', 'mt-group'); g.setAttribute('data-group', key);
-                        if (gr) g.appendChild(el('h2', 'mtn-gh', ['Esta semana', 'Este mês', 'Anteriores'][gi]));
                         g._grid = el('div', 'mtn-grid'); g.appendChild(g._grid);
                     }
                     keep.push(g); place(g._grid, items);

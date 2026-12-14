@@ -55,7 +55,7 @@ public class TvLibraryActivity extends TvBase {
     private String lastFocusId;
 
     // vistas
-    private TextView countView, statusView, hintText, focusInfo, loginBtn, exploreBtn;
+    private TextView statusView, hintText, focusInfo, loginBtn, exploreBtn;
     private final TextView[] chip = new TextView[4];
     private LinearLayout chipsRow, hintBar;
     private RecyclerView list;
@@ -81,10 +81,6 @@ public class TvLibraryActivity extends TvBase {
         TextView title = Ui.text(this, "Mais Tarde", 26, true, Ui.TEXT);
         TvHomeActivity.outfit(title, 700);
         head.addView(title);
-        countView = Ui.text(this, "", 14, false, Ui.MUTED);
-        TvHomeActivity.outfit(countView, 400);
-        countView.setPadding(Ui.dp(this, 14), 0, 0, Ui.dp(this, 3));
-        head.addView(countView);
         focusInfo = Ui.text(this, "", 15, true, Ui.TEXT);   // o título (e o ano) do cartão com foco: os cartazes não trazem texto
         TvHomeActivity.outfit(focusInfo, 600);
         focusInfo.setSingleLine(true);
@@ -285,7 +281,7 @@ public class TvLibraryActivity extends TvBase {
         for (JSONObject it : all) if (LibraryModel.listable(it)) total++;
         if (total == 0) {
             selecting = false; picked.clear();
-            chipsRow.setVisibility(View.GONE); countView.setText(""); list.setVisibility(View.GONE); statusView.setVisibility(View.GONE); filterEmpty.setVisibility(View.GONE);
+            chipsRow.setVisibility(View.GONE); list.setVisibility(View.GONE); statusView.setVisibility(View.GONE); filterEmpty.setVisibility(View.GONE);
             emptyBox.setVisibility(View.VISIBLE); rows = new ArrayList<>(); adapter.setRows(rows); paintHint();
             focusLater(exploreBtn);
             return;
@@ -302,7 +298,6 @@ public class TvLibraryActivity extends TvBase {
         int oldFocusPos = lastFocusId == null ? -1 : indexOf(rows, lastFocusId);
         rows = next;
         adapter.setRows(rows);
-        countView.setText(rows.size() + (rows.size() == 1 ? " título" : " títulos"));
         paintChips();
         paintHint();
         boolean none = rows.isEmpty();
