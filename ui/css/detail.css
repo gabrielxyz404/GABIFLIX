@@ -490,6 +490,7 @@ html[data-fp-dp][data-fp-route="detail"] .fp-menu { pointer-events: auto; top: c
 .fp-dp-svc > * { font-size: inherit; }
 .fp-dp-bits { flex: none; font-size: 13px; }
 .fp-dp-lb { font-size: 12px; line-height: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .fp-dp-act, .fp-dp-lb { font-size: 11px; letter-spacing: -.01em; } }   /* 360 px: «Em Mais tarde» cabe inteiro em vez de «Em Mais tar…» */
 
 /* separadores: o sublinhado é do acento; o peso não muda ao escolher (largura reservada em negrito), por isso nada se desloca */
 .fp-dp-tabs { flex: none; display: flex; gap: 22px; min-height: 45px; margin-top: 6px; border-bottom: 1px solid #FFFFFF1A; overflow-x: auto; scrollbar-width: none; }
