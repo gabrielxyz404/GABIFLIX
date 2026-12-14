@@ -35,7 +35,7 @@ with sync_playwright() as p:
             else:
                 check(f"{t}: Mac (D1): destaque sem caixa de vidro (is-flatm, fundo sem película, sem desfoque, sem canvas, sem etiqueta Filme/Série)", m["flatm"] and not m["flat"] and m["innerBf"] in (None, "none") and not m["canvas"] and not m["badge"] and m["innerBorder"] == "0px", [m["flatm"], m["innerBf"], m["canvas"], m["badge"], m["innerBorder"]])
                 check(f"{t}: Mac: rótulo «N.º 1 em …» ou «Em destaque», meta «Tipo · ano», botão principal branco, «Mais tarde» com texto e sem «i»", ((m["tag"] or "").startswith("N.º 1 em") or m["tag"] == "Em destaque") and (m["meta"] or "").split(" · ")[0] in ("Filme", "Série") and m["primary"] in ("rgb(244, 244, 246)", "rgb(255, 255, 255)") and "Mais tarde" in (m["later"] or "") and m["info"] == "none", [m["tag"], m["meta"], m["primary"], m["later"], m["info"]])
-                check(f"{t}: Mac (D11): fundo neutro, tinta do serviço só no topo (gradiente, não o fundo todo) e sem rolagem lateral", m["htmlBg"] == "rgb(11, 11, 15)" and m["sx"] <= 0 and m["tint"], [m["htmlBg"], m["sx"], m["tint"]])
+                check(f"{t}: Mac (D11): fundo neutro (a imagem de lado a lado cobre o topo, sem tinta) e sem rolagem lateral", m["htmlBg"] == "rgb(11, 11, 15)" and m["sx"] <= 0, [m["htmlBg"], m["sx"], m["tint"]])
         check(f"{prof}: 0 erros na consola", not errs, errs[:2]); ctx.close()
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

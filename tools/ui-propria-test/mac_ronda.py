@@ -50,11 +50,11 @@ with sync_playwright() as p:
         pg.keyboard.press("Tab"); pg.wait_for_timeout(50); seq.append(pg.evaluate(FOCUS))
     campo = [s for s in seq if s["c"] == "INPUT"]
     check("H15: o campo «Pesquisar» da página de serviço mostra o foco (anel no contentor)", len(campo) == 1 and campo[0]["ring"], campo)
-    check("H15: o primeiro Tab do serviço cai na barra de cima (separadores)", "fp-ctab" in seq[0]["c"], seq[0])
+    check("H15: o primeiro Tab do serviço cai na barra de cima (voltar ou separadores)", "fp-ctab" in seq[0]["c"] or "fp-vd-back" in seq[0]["c"], seq[0])
     ctx.close()
     for hs, rot in (("#/settings", "Definições"), ("#/addons", "Addons")):
         ctx, pg, errs = open_(b, "mac", hs, 2500); pg.keyboard.press("Tab"); pg.wait_for_timeout(80); f = pg.evaluate(FOCUS)
-        check(f"H14: {rot}: o primeiro Tab cai na barra de cima (cubo do Início), com anel", "fp-top-home" in f["c"] and f["ring"], f); ctx.close()
+        check(f"H14: {rot}: o primeiro Tab cai na barra de cima (voltar ou nome do Início), com anel", ("fp-top-home" in f["c"] or "fp-top-back" in f["c"]) and f["ring"], f); ctx.close()
 
     # ---------- H16: cursor ----------
     ctx, pg, errs = open_(b, "mac", "#/servico/netflix", 3500)
@@ -85,9 +85,9 @@ with sync_playwright() as p:
     ctx, pg, errs = open_(b, "mac", "#/settings", 2500)
     BF = """(function(){var o=[];[].forEach.call(document.querySelectorAll('*'),function(e){var s=getComputedStyle(e),v=s.backdropFilter||s.webkitBackdropFilter;if(v&&v!=='none')o.push(e.className)});var t=getComputedStyle(document.querySelector('.fp-top'),'::before'),tb=t.backdropFilter||t.webkitBackdropFilter;if(tb&&tb!=='none')o.push('.fp-top::before');return o})()"""
     antes = pg.evaluate(BF)
-    pg.evaluate("document.documentElement.setAttribute('data-fp-rt','')"); pg.wait_for_timeout(200)
-    depois = pg.evaluate(BF); bgtop = pg.evaluate("getComputedStyle(document.querySelector('.fp-top'),'::before').backgroundColor")
-    check("H18: com «reduzir transparência» já não há nenhum backdrop-filter e a barra de cima é sólida", antes and not depois and bgtop == "rgb(15, 15, 20)", [antes, depois, bgtop])
+    pg.evaluate("document.documentElement.setAttribute('data-fp-rt','')"); pg.wait_for_timeout(700)
+    depois = pg.evaluate(BF); bgtop = pg.evaluate("getComputedStyle(document.querySelector('.fp-top'),'::before').backgroundImage")
+    check("H18: com «reduzir transparência» já não há nenhum backdrop-filter (o topo é só um degradê escuro, sem desfoque)", antes and not depois and "linear-gradient" in bgtop, [antes, depois, bgtop])
     pg.evaluate("document.documentElement.removeAttribute('data-fp-rt');document.documentElement.setAttribute('data-fp-ct','')"); pg.wait_for_timeout(200)
     t2 = pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fp-t2').trim()")
     check("H18: com «aumentar contraste» o texto secundário sobe de cinzento (--fp-t2 #D0D0D8)", t2.lower() == "#d0d0d8", t2)
@@ -123,5 +123,40 @@ with sync_playwright() as p:
     ok = pg.evaluate("(function(){var s=[].filter.call(document.styleSheets,function(s){return (s.href||'').indexOf('mac.css')>0})[0];return !s||!s.media||s.media.mediaText.indexOf('min-width: 701px')>=0})()")
     check("telemóvel: css/mac.css só vale para ecrã largo (media=\"(min-width: 701px)\")", ok, media)
     ctx.close()
+
+    # ---------- escolhas do utilizador: TOPO igual ao do telemóvel, A2, A7, A8, A11, Início e serviço de lado a lado ----------
+    ctx, pg, errs = open_(b, "mac", "#/library", 2500)
+    t = pg.evaluate("""(function(){var tp=document.querySelector('.fp-top'),r=tp.getBoundingClientRect(),c=getComputedStyle(tp,'::before'),h=document.querySelector('.fp-top-home:not([hidden])'),wm=h&&h.querySelector('.fp-ini-wm-a'),
+      mb=document.querySelector('.fp-top-menu'),mc=getComputedStyle(mb),hb=h&&h.getBoundingClientRect();
+      return {h:r.height,bw:c.borderTopWidth,rad:c.borderTopLeftRadius,bf:c.backdropFilter||c.webkitBackdropFilter,shadow:c.boxShadow,wm:wm&&wm.textContent,wmCol:wm&&getComputedStyle(wm).color,menuBg:mc.backgroundColor,left:hb&&hb.left,back:!document.querySelector('.fp-top-back').hidden,title:document.querySelector('.fp-logo-title').textContent}})()""")
+    check("TOPO: mais fino (52 px), sem moldura, cantos, desfoque nem sombra", t["h"] <= 56 and t["bw"] == "0px" and t["rad"] == "0px" and t["bf"] in (None, "none") and t["shadow"] == "none", t)
+    check("TOPO: o nome «Frame»+«Play» como no telemóvel, o título e a seta de voltar; botão do menu sem quadrado; nada por baixo dos semáforos (>= 73 px)", t["wm"] == "Frame" and t["wmCol"] == "rgb(255, 255, 255)" and t["menuBg"] == "rgba(0, 0, 0, 0)" and t["back"] and t["title"] == "Mais tarde" and t["left"] >= 70, t)
+    pg.click(".fp-top-menu"); pg.wait_for_selector(".fp-mv-tile", timeout=5000); pg.wait_for_timeout(300)
+    mv = pg.evaluate("""(function(){var t=[].slice.call(document.querySelectorAll('.fp-mv-tile')),r=t[0].getBoundingClientRect();return {n:t.length,h:Math.round(r.height),w:Math.round(r.width),kbd:t.filter(function(e){var k=e.querySelector('.fp-mv-kbd');return k&&k.getBoundingClientRect().left>r.left+r.width/2}).length,col:getComputedStyle(document.querySelector('.fp-mv-tiles')).flexDirection}})()""")
+    check("A8: menu da conta em lista compacta (linhas de 32 px, atalho à direita)", mv["col"] == "column" and mv["h"] <= 36 and mv["w"] > 200 and mv["kbd"] == 3, mv)
+    ctx.close()
+    ctx, pg, errs = open_(b, "mac", "#/settings", 2500)
+    seg = pg.evaluate("""(function(){var on=document.querySelector('.fp-sa-tab.is-on'),c=getComputedStyle(on);return {bgi:c.backgroundImage,sh:c.boxShadow,h:on.getBoundingClientRect().height}})()""")
+    check("A2: separadores das Definições cinzentos (sem degradê vermelho nem brilho), 28 px", seg["bgi"] == "none" and seg["sh"] == "none" and abs(seg["h"] - 28) <= 1, seg)
+    ctx.close()
+    ctx, pg, errs = open_(b, "mac", "#/search", 2500)
+    sb = pg.evaluate("""(function(){var b=document.querySelector('.fp-search-bar'),r=b.getBoundingClientRect(),k=document.querySelector('.fp-search-kbd');return {w:Math.round(r.width),h:Math.round(r.height),icon:!!b.querySelector('svg'),kbd:k&&k.textContent,rad:getComputedStyle(b).borderTopLeftRadius}})()""")
+    check("A3: o campo da Pesquisa é o do Início (largo, 40 px, canto 12 px, ícone e ⌘F)", sb["h"] == 40 and sb["w"] >= 400 and sb["icon"] and sb["kbd"] == "⌘F" and sb["rad"] == "12px", sb)
+    ctx.close()
+    ctx, pg, errs = open_(b, "mac", "#/", 4500)
+    hh = pg.evaluate("""(function(){var h=document.querySelector('.fp-ini-hero'),c=getComputedStyle(h),sec=document.querySelector('.fp-ini-sec'),a=getComputedStyle(h,'::after').backgroundImage,pg=document.querySelector('.fp-ini-pager'),m=document.querySelector('.fp-ini-menubtn'),tp=document.querySelector('.fp-ini-top').getBoundingClientRect();
+      return {rad:c.borderBottomLeftRadius,over:h.getBoundingClientRect().bottom-sec.getBoundingClientRect().top,pager:getComputedStyle(pg).display,menuBg:getComputedStyle(m).backgroundColor,th:tp.height,mark:/rgba\(11, 11, 15, 0\.6\)/.test(a)}})()""")
+    check("Início: imagem sem cantos redondos, desce por trás de «Os teus serviços» (sobreposição > 80 px), sem indicador, menu sem quadrado, topo fino", hh["rad"] == "0px" and hh["over"] > 80 and hh["pager"] == "none" and hh["menuBg"] == "rgba(0, 0, 0, 0)" and hh["th"] <= 56 and hh["mark"], hh)
+    ctx.close()
+    ctx, pg, errs = open_(b, "mac", "#/servico/netflix", 3500)
+    sv = pg.evaluate("""(function(){var h=document.querySelector('.fp-hero'),r=h.getBoundingClientRect(),c=getComputedStyle(h),a=getComputedStyle(h,'::after').backgroundImage,tb=document.querySelector('.fp-svcpage .fp-ctabs'),tc=getComputedStyle(tb),act=document.querySelector('.fp-ctab.is-active'),f=document.querySelector('.fp-vd-field .fp-kbd'),row=document.querySelector('.fp-ctab-body > .fp-hero + *'),bg=document.querySelector('.fp-hero-bg');
+      var m=/rgba\(11, 11, 15, ([0-9.]+)\) 0%/.exec(a);return {l:Math.round(r.left),w:Math.round(r.width),vw:innerWidth,top:Math.round(r.top),rad:c.borderTopLeftRadius,left0:m&&parseFloat(m[1]),pill:tc.backgroundColor+'|'+tc.borderTopWidth+'|'+(tc.backdropFilter||'none'),after:getComputedStyle(act,'::after').backgroundColor,kbd:f&&f.textContent,over:r.bottom-row.getBoundingClientRect().top,pos:bg&&getComputedStyle(bg).objectPosition}})()""")
+    check("Serviço: destaque de lado a lado e até ao topo, sem cantos; sombra à esquerda leve (<= 0,6); separadores sem pílula, ativo sublinhado a vermelho; ⌘F no campo; imagem a desvanecer por trás da 1.ª fila; imagem alinhada ao topo", sv["l"] == 0 and sv["w"] == sv["vw"] and sv["top"] == 0 and sv["rad"] == "0px" and sv["left0"] is not None and sv["left0"] <= 0.6 and sv["pill"].startswith("rgba(0, 0, 0, 0)|0px|none") and sv["after"] == "rgb(229, 9, 20)" and sv["kbd"] == "⌘F" and sv["over"] > 60 and sv["pos"].endswith(" 0%"), sv)
+    ctx.close()
+    # A11: com «Reduzir movimento» o destaque do Início não roda sozinho
+    ctx, st = new_ctx(b, "mac"); ctx.add_init_script(AUTH); pg = ctx.new_page(); pg.emulate_media(reduced_motion="reduce"); pg.goto(f"{BASE}/ui/index.html#/"); pg.wait_for_timeout(3000)
+    l0 = pg.evaluate("(document.querySelector('.fp-ini-slide:not(.is-next)')||{getAttribute:function(){return ''}}).getAttribute('aria-label')"); pg.wait_for_timeout(10500)
+    l1 = pg.evaluate("(document.querySelector('.fp-ini-slide:not(.is-next)')||{getAttribute:function(){return ''}}).getAttribute('aria-label')")
+    check("A11: com «Reduzir movimento» o destaque não troca sozinho (e o indicador aparece para mudar à mão)", l0 and l0 == l1 and pg.evaluate("getComputedStyle(document.querySelector('.fp-ini-pager')).display") != "none", [l0, l1]); ctx.close()
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

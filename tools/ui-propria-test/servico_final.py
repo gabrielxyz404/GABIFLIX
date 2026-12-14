@@ -64,7 +64,7 @@ with sync_playwright() as p:
             esp = (11, 11, 15)   # «sem ar de IA» (telemóvel e Mac, D11): fundo neutro (a cor do serviço só no topo, a desvanecer)
             check(f"{t}: fundo neutro ({m['htmlBg']})", hb and all(abs(hb[i] - e) <= 2 for i, e in enumerate(esp)), [m["htmlBg"], esp])
             check(f"{t}: sem manchas fortes (a mancha de baixo desligada; só um brilho suave)", m["blobs"][0] == "none" and m["blobs"][1] == "none", m["blobs"])
-            check(f"{t}: topo da B fiel", m["appTop"] == "none" and ((m["mark"] and not m["field"]) if prof == "phone" else (m["bar"] and m["field"])), [m["appTop"], m["mark"], m["bar"], m["field"]])
+            check(f"{t}: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem)", m["appTop"] == "none" and ((m["mark"] and not m["field"]) if prof == "phone" else (m["field"])), [m["appTop"], m["mark"], m["bar"], m["field"]])
             check(f"{t}: título Outfit 600", "Outfit" in (m["titleF"] or "") and m["titleW"] == "600", [m["titleF"], m["titleW"]])
             if prof == "phone": check(f"{t}: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nov"] or 0) > 4 and m["posterShadow"] == "none", [m["nf"], m["nw"], m["nclip"], m["nimg"], m["nov"], m["posterShadow"]])
             else: check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])

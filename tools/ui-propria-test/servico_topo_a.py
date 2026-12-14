@@ -85,7 +85,7 @@ with sync_playwright() as p:
                 # Mac: sem alterações; regista a distância do topo da barra ao topo da janela, ao abrir e depois de rolar
                 d0 = (m0["tabsTop"], m0["field"]["top"] if m0["field"] else None, m0["barName"]["top"] if m0["barName"] else None); d1 = (m1["tabsTop"], m1["field"]["top"] if m1["field"] else None)
                 print(f"MEDIDA {t}: distância do topo da barra ao topo da janela: ao abrir, separadores {d0[0]:.1f} px, campo de pesquisa {d0[1]:.1f} px, nome {d0[2]:.1f} px; depois de rolar {m1['sy']:.0f} px, separadores {d1[0]:.1f} px", flush=True)
-                check(f"{t}: Mac: topo estático, barra de vidro com o nome e campo de pesquisa (sem o topo do telemóvel) e destaque sem desfoque (D1)", m0["pos"] == "static" and abs(m0["tabsTop"] - 18) < 1 and abs(m0["field"]["top"] - 20) < 1 and not m0["ttlPos"] and m0["back"]["w"] == 0 and "blur" not in (m0["heroBf"] or "") and not m0["glass"] and "blur" in (m0["tabsBf"] or ""), [m0["pos"], m0["tabsTop"], m0["field"], m0["ttlPos"], m0["heroBf"], m0["glass"], m0["tabsBf"]])
+                check(f"{t}: Mac: topo por cima da imagem (sem caixa nem vidro), campo de pesquisa e destaque sem desfoque (D1)", m0["pos"] == "absolute" and m0["field"]["w"] > 0 and "blur" not in (m0["heroBf"] or "") and not m0["glass"] and "blur" not in (m0["tabsBf"] or ""), [m0["pos"], m0["tabsTop"], m0["field"], m0["ttlPos"], m0["heroBf"], m0["glass"], m0["tabsBf"]])
                 check(f"{t}: Mac sem rolagem lateral", m0["sx"] <= 0 and m1["sx"] <= 0)
                 mac_ref[tag] = (d0, d1)
         if prof == "phone" and tag == "tel":

@@ -84,12 +84,12 @@ with sync_playwright() as p:
                 check(f"{t}: rolada, o topo fica fixo e 100 % opaco (opacidade {m2['topOp']}, cor {m2['topBg']})", m2["y"] == 0 and float(m2["topOp"]) == 1 and re.match(r"rgb\(", m2["topBg"]) is not None, [m2["y"], m2["topOp"], m2["topBg"]])
             if prof == "mac":
                 pg.evaluate("window.scrollTo(0, 500)"); pg.wait_for_timeout(1000); m2 = pg.evaluate(M)
-                check(f"{t}: rolado, o topo é 100 % opaco", float(m2["topOp"]) == 1 and re.match(r"rgb\(", m2["topBg"]) is not None, [m2["topOp"], m2["topBg"]]); pg.screenshot(path=f"{OUT}/inicio-mac-rolada.png")
+                check(f"{t}: rolado, o topo escurece por trás do nome (degradê que desvanece, sem faixa nem caixa)", float(m2["topOp"]) == 1, [m2["topOp"], m2["topBg"]]); pg.screenshot(path=f"{OUT}/inicio-mac-rolada.png")
             if prof == "mac":   # D12: topo com o nome à esquerda, a pesquisa ao centro (⌘F) e o menu à direita; serviços em mosaicos iguais todos à vista, sem imagens cozidas
                 tp = pg.evaluate("""(function(){var r=function(s){var e=document.querySelector(s);return e?e.getBoundingClientRect():null},lg=r('.fp-ini-logo'),f=r('.fp-ini-find'),mb=r('.fp-ini-menubtn'),tr=document.querySelector('.fp-ini-svcs'),sv=[].slice.call(document.querySelectorAll('.fp-ini-svc')).map(function(e){return Math.round(e.getBoundingClientRect().width)});
                   var k=document.querySelector('.fp-ini-find-k');
                   return {lg:lg&&lg.left,lgR:lg&&lg.right,fL:f&&f.left,fR:f&&f.right,mb:mb&&mb.left,vw:innerWidth,sw:tr.scrollWidth,cw:tr.clientWidth,sv:sv,baked:document.querySelectorAll('.fp-ini-svc.is-baked').length,kbd:k?k.textContent:'',href:(document.querySelector('.fp-ini-find')||{}).getAttribute&&document.querySelector('.fp-ini-find').getAttribute('href'),order:[].map.call(document.querySelector('.fp-ini-top').children,function(e){return e.className.split(' ')[0]}).join(',')}})()""")
-                check(f"{t}: topo: «FramePlay» à esquerda, pesquisa ao centro, menu à direita (e o Tab segue essa ordem)", tp["lg"] < 140 and abs((tp["fL"] + tp["fR"]) / 2 - tp["vw"] / 2) < 3 and tp["mb"] > tp["vw"] - 120 and tp["order"].startswith("fp-ini-logo,fp-ini-find,fp-ini-round"), tp)
+                check(f"{t}: topo: «FramePlay» à esquerda, pesquisa e menu como ícones à direita, sem caixa (e o Tab segue essa ordem)", tp["lg"] < 140 and tp["fL"] > tp["vw"] / 2 and tp["mb"] > tp["fR"] and tp["mb"] > tp["vw"] - 120 and tp["order"].startswith("fp-ini-logo,fp-ini-find,fp-ini-round"), tp)
                 check(f"{t}: pesquisa com a dica ⌘F e ligação para #/search", tp["kbd"] == "\u2318F" and tp["href"] == "#/search", [tp["kbd"], tp["href"]])
                 check(f"{t}: 9 serviços iguais, todos à vista (sem rolagem lateral na fila) e sem cartões cozidos em PNG", len(tp["sv"]) == 9 and max(tp["sv"]) - min(tp["sv"]) <= 1 and tp["sw"] <= tp["cw"] + 1 and tp["baked"] == 0, [tp["sv"], tp["sw"], tp["cw"], tp["baked"]])
             if prof == "mac":   # setas: 1.ª seta foca um serviço; ← → andam na fila; ↓ vai para Continuar a ver; ↑ volta aos serviços e depois ao destaque
@@ -111,8 +111,8 @@ with sync_playwright() as p:
                         seen.add(r["k"])
                         if not r["ring"] or not r["name"]: bad.append(r)
                 check(f"{t}: Tab percorre {len(seen)} controlos, todos com anel de foco e nome", len(seen) >= 12 and not bad, [bad[:3], len(seen)])
-                small = pg.evaluate("[].slice.call(document.querySelectorAll('.fp-ini-menubtn,.fp-ini-btn,.fp-ini-logo')).filter(function(e){return e.offsetWidth>0&&(e.offsetWidth<44||e.offsetHeight<44)}).map(function(e){return e.className})")
-                check(f"{t}: menu, botões do destaque e nome têm pelo menos 44 px", not small, small)
+                small = pg.evaluate("[].slice.call(document.querySelectorAll('.fp-ini-menubtn,.fp-ini-btn,.fp-ini-logo')).filter(function(e){return e.offsetWidth>0&&(e.offsetWidth<36||e.offsetHeight<36)}).map(function(e){return e.className})")
+                check(f"{t}: menu, botões do destaque e nome têm pelo menos 36 px (o topo do Mac é mais fino)", not small, small)
                 pg.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0,0)")
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
             if N == "a":
