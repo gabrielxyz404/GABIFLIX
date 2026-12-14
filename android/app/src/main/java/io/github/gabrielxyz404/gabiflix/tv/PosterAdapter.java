@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -124,10 +125,11 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         TextView name;
         TextView label;      // "Continuar a ver": nome do título (e "T1 E3" nas séries) por cima da imagem, acima da linha de progresso
         ImageView img;
+        TextView t1, t2;     // Continuar a ver do Início: o título (1 linha) e o episódio (mais pequeno, esbatido) POR BAIXO da imagem, fora do cartão
         boolean animating;
         View glowView;
         PosterAdapter a;     // o adaptador a que está ligado AGORA (o pool de vistas é partilhado entre fileiras)
-        H(FrameLayout p, TextView n, View b, View f) { super(p); poster = p; num = n; bar = b; fill = f; }
+        H(View root, FrameLayout p, TextView n, View b, View f) { super(root); poster = p; num = n; bar = b; fill = f; }
     }
 
     @NonNull @Override
@@ -190,7 +192,29 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             if (p instanceof Ui.PosterFrame) ((Ui.PosterFrame) p).numBehind(numGradient);   // o pôster fica por cima do numeral pela ordem de desenho (sem elevação nem sombra)
             glowView = im;
         }
-        H holder = new H(p, num, bar, fill);
+        View root = p;
+        TextView t1 = null, t2 = null;
+        if (textBase) {   // a coluna do cartão: a imagem (com o anel de foco, só à volta dela) e por baixo o texto, sem caixa nem fundo
+            LinearLayout col = new LinearLayout(c);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setClipChildren(false);
+            RecyclerView.LayoutParams cl = new RecyclerView.LayoutParams(lp.width, lp.height + Ui.du(c, 84));
+            cl.setMargins(lp.leftMargin, lp.topMargin, lp.rightMargin, lp.bottomMargin);
+            col.setLayoutParams(cl);
+            p.setLayoutParams(new LinearLayout.LayoutParams(lp.width, lp.height));
+            col.addView(p);
+            t1 = Ui.textPx(c, "", 28, true, 0xFFF2F2F5);
+            TvHomeActivity.outfit(t1, 600);
+            t2 = Ui.textPx(c, "", 22, false, 0x99FFFFFF);
+            for (TextView t : new TextView[]{t1, t2}) { t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END); }
+            LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            l1.topMargin = Ui.du(c, 12);
+            col.addView(t1, l1);
+            col.addView(t2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            root = col;
+        }
+        H holder = new H(root, p, num, bar, fill);
+        holder.t1 = t1; holder.t2 = t2;
         holder.a = this;
         holder.glowView = glowView;
         holder.label = lab;
@@ -208,7 +232,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             int pos = holder.getBindingAdapterPosition();
             if (pos < 0 || pos >= holder.a.items.size()) return;
             if (has) {
-                RecyclerView.LayoutManager lm = x.getParent() instanceof RecyclerView ? ((RecyclerView) x.getParent()).getLayoutManager() : null;
+                RecyclerView.LayoutManager lm = rvOf(x) != null ? rvOf(x).getLayoutManager() : null;
                 if (lm instanceof Linear) ((Linear) lm).want = -1;
                 TvPerf.nav(holder.a, pos, holder.a.items.size(), holder.a.items.get(pos).optString("name"));
             }
@@ -228,7 +252,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             // esquerda/direita dentro de uma fileira: o vizinho é sempre o título ao lado (não depende de o sistema o encontrar pela posição no ecrã)
             if ((code == android.view.KeyEvent.KEYCODE_DPAD_LEFT || code == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) && pos >= 0) {
                 if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
-                ViewGroup par = (ViewGroup) v.getParent();
+                ViewGroup par = rvOf(v);
+                if (par == null) return false;
                 if (par instanceof RecyclerView && ((RecyclerView) par).getLayoutManager() instanceof Linear
                         && ((LinearLayoutManager) ((RecyclerView) par).getLayoutManager()).getOrientation() == LinearLayoutManager.HORIZONTAL) {
                     RecyclerView rv = (RecyclerView) par;
@@ -304,7 +329,15 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
-        if (progress && !textBase) { holder.label.setText(continueLabel(m)); holder.label.setVisibility(View.VISIBLE); }   // Continuar a ver do Início (textBase): só a imagem e a barra de progresso, sem título nem caixa escura
+        if (progress && textBase && holder.t1 != null) {
+            String[] ln = continueLabel(m).split("\n");
+            holder.t1.setText(ln[0]);
+            StringBuilder ep = new StringBuilder();
+            for (int i = 1; i < ln.length; i++) { if (ep.length() > 0) ep.append("  ·  "); ep.append(ln[i]); }
+            holder.t2.setText(ep);
+            holder.t2.setVisibility(ep.length() > 0 ? View.VISIBLE : View.GONE);
+            holder.label.setVisibility(View.GONE);
+        } else if (progress && !textBase) { holder.label.setText(continueLabel(m)); holder.label.setVisibility(View.VISIBLE); }   // Continuar a ver do Início (textBase): só a imagem e a barra de progresso, sem título nem caixa escura
         else holder.label.setVisibility(View.GONE);
     }
 
@@ -327,6 +360,14 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (!k.line2.isEmpty() && !k.badge.isEmpty()) b.append('\n').append(k.badge);
         if (b.indexOf("faltam ") >= 0) { String t = b.toString().replaceAll("faltam (\\d+) min", "$1 min restantes"); return t; }
         return b.toString();
+    }
+
+    /** a lista a que o cartão pertence (o cartão do Continuar a ver tem uma coluna a envolvê-lo) */
+    private static RecyclerView rvOf(View v) {
+        android.view.ViewParent q = v.getParent();
+        if (q instanceof RecyclerView) return (RecyclerView) q;
+        if (q != null && q.getParent() instanceof RecyclerView) return (RecyclerView) q.getParent();
+        return null;
     }
 
     @Override public int getItemCount() { return items.size(); }
