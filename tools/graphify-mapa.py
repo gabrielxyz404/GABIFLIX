@@ -29,7 +29,8 @@ REPO = os.environ.get("GRAPHIFY_FP_REPO", "gabrielxyz404/GABIFLIX")
 BRANCH = "graphify-mapa"
 CACHE = os.path.expanduser(os.environ.get("GRAPHIFY_FP_DIR", "~/.cache/graphify-fp"))
 GRAPH = os.path.join(CACHE, "graph.json")
-CALLS = {"calls"}
+CALLS = {"calls", "indirect_call"}
+USOS = {"calls", "indirect_call", "references", "inherits", "implements"}
 IMPORTS = {"imports", "imports_from", "re_exports"}
 
 
@@ -173,9 +174,10 @@ def cmd_quem_chama(a):
     out = []
     for n in achar(g, a.nome):
         for e in g.entrada[n["id"]]:
-            if e.get("relation") in CALLS:
+            if e.get("relation") in USOS:
                 c = g.nos.get(e["source"], {})
-                out.append(f"{e.get('source_file') or c.get('source_file', '?')}:{linha(e.get('source_location'))}  {c.get('label', e['source'])} -> {n.get('label')}")
+                rel = "" if e["relation"] == "calls" else f" [{e['relation']}]"
+                out.append(f"{e.get('source_file') or c.get('source_file', '?')}:{linha(e.get('source_location'))}  {c.get('label', e['source'])} -> {n.get('label')}{rel}")
     imprimir(out, a.max)
 
 
@@ -184,21 +186,33 @@ def cmd_chama(a):
     out = []
     for n in achar(g, a.nome):
         for e in g.saida[n["id"]]:
-            if e.get("relation") in CALLS:
+            if e.get("relation") in USOS:
                 t = g.nos.get(e["target"], {})
                 out.append(f"{e.get('source_file') or n.get('source_file', '?')}:{linha(e.get('source_location'))}  {n.get('label')} -> {t.get('label', e['target'])} ({loc(t)})")
     imprimir(out, a.max)
 
 
 def cmd_importa(a):
+    """Quem importa FICHEIRO, mais (para JS global e Swift, sem imports) quem usa símbolos dele a partir de outros ficheiros."""
     g = carregar()
-    out = []
-    for i in achar_ficheiro(g, a.ficheiro):
+    f = a.ficheiro.lstrip("./")
+    ids = achar_ficheiro(g, f)
+    simbolos = {n["id"] for n in g.nos.values()
+                if str(n.get("source_file", "")).lower() in (f.lower(),) or str(n.get("source_file", "")).lower().endswith("/" + f.lower())}
+    out, usos = [], {}
+    for i in ids:
         for e in g.entrada[i]:
             if e.get("relation") in IMPORTS:
                 s = g.nos.get(e["source"], {})
                 out.append(f"{e.get('source_file') or s.get('source_file', '?')}:{linha(e.get('source_location'))}  importa {a.ficheiro}")
-    imprimir(out, a.max)
+    for i in simbolos:
+        for e in g.entrada[i]:
+            if e.get("relation") in USOS:
+                s = g.nos.get(e["source"], {})
+                sf = e.get("source_file") or s.get("source_file", "?")
+                if sf != g.nos[i].get("source_file"):
+                    usos.setdefault(sf, f"{sf}:{linha(e.get('source_location'))}  usa {g.nos[i].get('label')} [{e['relation']}]")
+    imprimir(out + sorted(usos.values()), a.max)
 
 
 def cmd_vizinhos(a):
@@ -242,6 +256,8 @@ def cmd_caminho(a):
             vizinhos = [(e["target"], e) for e in g.saida[i]]
             if not dirigido:
                 vizinhos += [(e["source"], e) for e in g.entrada[i]]
+            # não atravessa externos sem ficheiro (View, sys...) a não ser que sejam o destino
+            vizinhos = [(j, e) for j, e in vizinhos if j in para or g.nos.get(j, {}).get("source_file") and "/stubs/" not in g.nos[j]["source_file"]]
             for j, e in vizinhos:
                 if j not in pai:
                     pai[j] = (i, e)
@@ -265,26 +281,32 @@ def cmd_caminho(a):
     imprimir(list(reversed(passos)), a.max)
 
 
+def real(n):
+    sf = str(n.get("source_file") or "")
+    return bool(sf) and "/stubs/" not in sf
+
+
 def cmd_resumo(a):
     g = carregar()
     meta = os.path.join(CACHE, "meta.json")
     if os.path.exists(meta):
         m = json.load(open(meta))
-        print(f"Mapa de {m.get('data')} (commit {m.get('sha')})")
+        print(f"Mapa de {m.get('data')} (commit {str(m.get('sha'))[:9]})")
     print(f"{len(g.nos)} nós, {len(g.arestas)} ligações")
-    print("Nós de que tudo depende (mais ligados, sem ficheiros):")
-    topo = sorted((n for n in g.nos.values() if not e_ficheiro(n)), key=lambda n: -g.grau(n["id"]))
+    print("Nós de que quase tudo depende (mais ligados; sem ficheiros nem stubs de teste):")
+    topo = sorted((n for n in g.nos.values() if real(n) and not e_ficheiro(n)), key=lambda n: -g.grau(n["id"]))
     for n in topo[:10]:
         print(f"  {loc(n)}  {n.get('label')}  ({g.grau(n['id'])})")
     com = collections.defaultdict(list)
     for n in g.nos.values():
-        if n.get("community") is not None:
+        if n.get("community") is not None and real(n):
             com[n["community"]].append(n)
-    print("Comunidades maiores (pasta dominante, exemplos):")
+    print("Comunidades maiores (nome, pasta dominante, símbolos principais):")
     for c, ns in sorted(com.items(), key=lambda kv: -len(kv[1]))[:8]:
-        pastas = collections.Counter("/".join(str(n.get("source_file", "?")).split("/")[:-1][:3]) or "?" for n in ns)
+        pastas = collections.Counter("/".join(str(n["source_file"]).split("/")[:-1][:4]) for n in ns)
         ex = ", ".join(n.get("label", "?") for n in sorted(ns, key=lambda n: -g.grau(n["id"]))[:3])
-        print(f"  #{c} {len(ns)} nós  {pastas.most_common(1)[0][0]}  [{ex}]")
+        nome = ns[0].get("community_name", f"#{c}")
+        print(f"  {nome}: {len(ns)} nós  {pastas.most_common(1)[0][0]}  [{ex}]")
 
 
 def main():
