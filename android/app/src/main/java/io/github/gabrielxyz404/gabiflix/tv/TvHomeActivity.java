@@ -166,7 +166,7 @@ public class TvHomeActivity extends TvBase {
      * imagem, sem caixa) e uma faixa clara de sombra em cima (logo e botões). Em vez de três vistas translúcidas por cima da imagem a cada quadro, a imagem é uma só textura opaca.
      */
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
-        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v1";
+        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v2";
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
             android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
             out.setHasAlpha(false);
@@ -175,15 +175,15 @@ public class TvHomeActivity extends TvBase {
             float w = out.getWidth(), h = out.getHeight();
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.DITHER_FLAG);
             final int k = 0x07070A;   // a cor do fundo, sem opacidade
-            // esquerda: forte atrás do texto e a desaparecer até ~70 % da largura (degradê com curva suave)
-            p.setShader(new android.graphics.LinearGradient(0, 0, w * 0.70f, 0, new int[]{0xDD << 24 | k, 0xB0 << 24 | k, 0x62 << 24 | k, 0x26 << 24 | k, k},
-                    new float[]{0f, 0.25f, 0.55f, 0.82f, 1f}, android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(0, 0, w * 0.70f, h, p);
-            // baixo: do meio da imagem ao fundo
-            p.setShader(new android.graphics.LinearGradient(0, h * 0.40f, 0, h, new int[]{k, 0x50 << 24 | k, 0xB0 << 24 | k}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(0, h * 0.40f, w, h, p);
+            // esquerda: sombra suave só no canto do texto (~65 % no máximo) e a desaparecer até ~58 % da largura; a imagem vê-se inteira, também atrás do título
+            p.setShader(new android.graphics.LinearGradient(0, 0, w * 0.58f, 0, new int[]{0xA6 << 24 | k, 0x80 << 24 | k, 0x45 << 24 | k, 0x16 << 24 | k, k},
+                    new float[]{0f, 0.28f, 0.58f, 0.85f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w * 0.58f, h, p);
+            // baixo: do meio da imagem ao fundo (transição para as filas)
+            p.setShader(new android.graphics.LinearGradient(0, h * 0.45f, 0, h, new int[]{k, 0x50 << 24 | k, 0xB8 << 24 | k}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, h * 0.45f, w, h, p);
             // cima: só uma faixa fina, para o logo e os botões do topo
-            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h * 0.34f, 0xB3 << 24 | k, k, android.graphics.Shader.TileMode.CLAMP));
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h * 0.34f, 0x8C << 24 | k, k, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h * 0.34f, p);
             return out;
         }
@@ -292,16 +292,19 @@ public class TvHomeActivity extends TvBase {
         panel.setPadding(pp, pp, pp, pp);   // a folga deixa o botão selecionado crescer sem ser cortado pela vista
         heroTag = Ui.textPx(this, "", 30, false, 0xE6FFFFFF);   // «● Em alta na HBO Max»: frase, com um ponto na cor do serviço
         heroTag.setSingleLine(true);
+        heroTag.setShadowLayer(8f, 0f, 2f, 0x99000000);
         panel.addView(heroTag, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         heroTitle = Ui.textPx(this, "", 96, true, 0xFFFFFFFF);
         heroTitle.setMaxLines(2);
         heroTitle.setLineSpacing(0, 0.98f);
         heroTitle.setEllipsize(TextUtils.TruncateAt.END);
+        heroTitle.setShadowLayer(14f, 0f, 3f, 0x99000000);   // sombra suave do texto: lê-se também sobre imagens claras (estática, não custa por quadro)
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.topMargin = Ui.du(this, 8);
         panel.addView(heroTitle, tl);
         heroMeta = Ui.textPx(this, "", 32, false, 0xE6FFFFFF);
         heroMeta.setSingleLine(true);
+        heroMeta.setShadowLayer(8f, 0f, 2f, 0x99000000);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ml.topMargin = Ui.du(this, 8);
         panel.addView(heroMeta, ml);
