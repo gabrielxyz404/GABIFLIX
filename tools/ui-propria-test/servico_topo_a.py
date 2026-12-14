@@ -100,6 +100,7 @@ with sync_playwright() as p:
             # navegação: voltar e pesquisa
             pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(500); pg.evaluate("location.hash='#/servico/netflix'"); pg.wait_for_timeout(1200)
             check(f"{tag}: sem botão de pesquisa no topo (a pesquisa está na barra de baixo do Início)", pg.evaluate("(function(){var e=document.querySelector('.fp-vd-search');return !e || e.getBoundingClientRect().width === 0 && getComputedStyle(e).display === 'none'})()"))
+            pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_selector(".fp-vd-back", state="visible", timeout=5000)   # os botões escondem-se ao deslizar para baixo: sobe ao topo e espera que o voltar fique visível
             pg.click(".fp-vd-back"); pg.wait_for_timeout(700); check(f"{tag}: o botão de voltar sai da página do serviço", "/servico/" not in pg.url, pg.url)
             # troca de separador mantém o topo fixo e o sublinhado no separador novo
             abrir(pg, "disney"); pg.click(".fp-ctab:nth-of-type(2)"); pg.wait_for_timeout(1000); mt = pg.evaluate(M)
