@@ -145,3 +145,10 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
     html:is([data-fp-route="library"], [data-fp-route="settings"], [data-fp-route="addons"], [data-fp-route="notfound"]):not([data-fp-app="mac"]) .fp-set, html:is([data-fp-route="library"], [data-fp-route="settings"], [data-fp-route="addons"], [data-fp-route="notfound"]):not([data-fp-app="mac"]) .fp-ap { padding-top: calc(var(--fp-topbar-h) + 16px); }
     html:is([data-fp-route="library"], [data-fp-route="settings"], [data-fp-route="addons"], [data-fp-route="notfound"]):not([data-fp-app="mac"]) .fp-nf { height: calc(100 * var(--dvh) - var(--fp-topbar-h)); margin-top: var(--fp-topbar-h); }
 }
+
+/* ---------- telemóvel: rótulos em frase, não em maiúsculas espaçadas (D3) ----------
+   As regras de base (inicio.css, service.css, detail.css) servem também o Mac e ficam como estão; no telemóvel (<= 700 px, fora do Mac) o rótulo passa a capitalização normal, sem espaçamento, com peso 600 e corpo de 12 px. */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-ini-tag, html:not([data-fp-app="mac"]) .fp-ini-badge, html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-tag, html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-badge { text-transform: none; letter-spacing: 0.01em; font-weight: 600; font-size: 12px; }
+    html:not([data-fp-app="mac"]) .fp-dp-svc, html:not([data-fp-app="mac"]) .fp-vd-title { text-transform: none; letter-spacing: 0; font-weight: 600; }
+}
