@@ -25,6 +25,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.webkit.ScriptHandler;
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -64,12 +65,16 @@ public class MainActivity extends Activity {
             return;
         }
         Window w = getWindow();
-        w.setStatusBarColor(Color.BLACK);
+        // telemóvel (a TV já saiu acima): a página desenha por trás da barra de estado (hora/bateria), que fica transparente com ícones claros;
+        // a barra de navegação de baixo não muda (preta, opaca, e a página acaba por cima dela)
         w.setNavigationBarColor(Color.BLACK);
+        bordaAoEcra();
+        insetTopCss = insetEstimadoCss();   // palpite até o sistema dar o valor real (primeiro layout): a página nunca começa com 0 nem com um valor muito errado
         // telemóvel (a TV já saiu acima): pede a taxa de atualização mais alta do ecrã (120 Hz); sem isto muitos aparelhos deixam a app a 60 Hz
         android.util.Log.i("GFUpdate", "taxa do ecrã: " + requestHighestRefreshRate());
 
         root = new FrameLayout(this);
+        root.setOnApplyWindowInsetsListener((v, ins) -> { lerInsets(ins); return ins; });
         // transparentes: enquanto o site não desenha, aparece a tela de abertura da marca (preto + cubo), nunca um flash branco
         root.setBackgroundColor(Color.TRANSPARENT);
         setContentView(root);
@@ -144,7 +149,13 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                if (view == web) loadFailedNow = false;
+                if (view == web) { loadFailedNow = false; injetarInset(view); }
+            }
+
+            /** a página nova já é visível: reaplica o inset (cobre o caso de o script de início de documento não existir neste WebView) */
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                if (view == web) injetarInset(view);
             }
 
             /** o quadro principal não abriu (sem rede, DNS, ligação recusada, tempo esgotado): ecrã de erro nativo com "Tentar de novo" */
@@ -175,6 +186,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                if (view == web) injetarInset(view);
                 if (view != web || !errorShown || loadFailedNow) return;
                 if (android.os.SystemClock.elapsedRealtime() - lastErrorAt < 1500) return;   // o fim da página de erro do próprio WebView: não conta como "abriu"
                 if (url == null || url.startsWith("chrome-error:") || url.startsWith("data:") || url.equals("about:blank")) return;
@@ -218,6 +230,8 @@ public class MainActivity extends Activity {
 
         // a ponte para o código nativo (ver installBridge)
         installBridge();
+        insetScript = null;
+        registarInsetNoInicio();
 
         web.setWebChromeClient(new WebChromeClient() {
             // ecrã inteiro do leitor do trailer (botão do YouTube): a vista do vídeo cobre a página e o ecrã roda para horizontal
@@ -423,6 +437,75 @@ public class MainActivity extends Activity {
         try { w.destroy(); } catch (Throwable ignored) {}
     }
 
+    // ---------- «ecrã todo» (telemóvel): a página desenha por trás da barra de estado ----------
+    /** distância do topo (CSS px) ocupada pela barra de estado / recorte do ecrã; -1 = ainda não se sabe */
+    private float insetTopCss = -1f;
+    private ScriptHandler insetScript;
+
+    /** barra de estado transparente, ícones claros (fundo escuro) e a janela a desenhar por baixo dela; só o topo: a barra de baixo fica como estava */
+    @SuppressWarnings("deprecation")
+    private void bordaAoEcra() {
+        Window w = getWindow();
+        w.setStatusBarColor(Color.TRANSPARENT);
+        // LAYOUT_FULL_SCREEN (sem HIDE_NAVIGATION): a janela começa no topo do ecrã mas continua a acabar em cima da barra de navegação; sem LIGHT_STATUS_BAR = ícones claros
+        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        if (root != null) root.requestApplyInsets();
+    }
+
+    /** palpite inicial: a altura da barra de estado dada pelo sistema, em CSS px (o valor real chega com os insets) */
+    private float insetEstimadoCss() {
+        try {
+            int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (id > 0) return arredondar(getResources().getDimensionPixelSize(id) / getResources().getDisplayMetrics().density);
+        } catch (Throwable ignored) {}
+        return 24f;
+    }
+
+    private static float arredondar(float v) { return Math.round(v * 100f) / 100f; }
+
+    /** o valor real: barra de estado ou recorte do ecrã (o maior), em px físicos -> CSS px pela densidade; reaplica quando muda (rotação, recorte, barra escondida) */
+    @SuppressWarnings("deprecation")
+    private void lerInsets(android.view.WindowInsets ins) {
+        try {
+            int top = ins.getSystemWindowInsetTop();
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.view.DisplayCutout dc = ins.getDisplayCutout();
+                if (dc != null) top = Math.max(top, dc.getSafeInsetTop());
+            }
+            float css = arredondar(top / getResources().getDisplayMetrics().density);
+            if (css == insetTopCss) return;
+            insetTopCss = css;
+            registarInsetNoInicio();
+            if (web != null) injetarInset(web);
+        } catch (Throwable t) {
+            CrashReporter.crumb("MainActivity: inset do topo falhou: " + t);
+        }
+    }
+
+    /** JS que põe o inset na variável da página; se o elemento raiz ainda não existe (início do documento), espera por ele sem custo */
+    private String insetJs() {
+        String px = (insetTopCss < 0 ? 0f : insetTopCss) + "px";
+        return "(function(){var v='" + px + "';function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top',v);return true}"
+                + "if(!a()){var o=new MutationObserver(function(){if(a())o.disconnect()});o.observe(document,{childList:true})}})();";
+    }
+
+    private void injetarInset(WebView v) {
+        if (v == null || insetTopCss < 0) return;
+        try { v.evaluateJavascript(insetJs(), null); } catch (Throwable ignored) {}
+    }
+
+    /** o mesmo JS no início de cada documento (antes de qualquer desenho), só na origem do site: a página nova abre já com o valor certo, sem salto */
+    private void registarInsetNoInicio() {
+        if (web == null || insetTopCss < 0) return;
+        try {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return;
+            if (insetScript != null) insetScript.remove();
+            insetScript = WebViewCompat.addDocumentStartJavaScript(web, insetJs(), BridgeOrigins.allowed(BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestWeb") : null));
+        } catch (Throwable t) {
+            insetScript = null;
+        }
+    }
+
     /**
      * Instala a ponte window.GabiFlixNative só para a página de topo da origem do próprio site (BridgeOrigins).
      * Com addJavascriptInterface a ponte iria para TODOS os quadros (iframes de outras origens também); por isso usa
@@ -579,7 +662,7 @@ public class MainActivity extends Activity {
         try { if (v.getParent() == root) root.removeView(v); } catch (Throwable ignored) {}
         if (web != null) web.setVisibility(View.VISIBLE);
         setRequestedOrientation(orientationBefore);   // volta ao que era (sem fixar o ecrã)
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        bordaAoEcra();   // volta a desenhar por trás da barra de estado
         try { if (cb != null) cb.onCustomViewHidden(); } catch (Throwable ignored) {}
     }
 

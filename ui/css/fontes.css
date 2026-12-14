@@ -100,7 +100,7 @@ html[data-fp-app="mac"] .fp-fs-head { padding-top: 52px; }   /* por baixo dos bo
 
 /* ---------- telemóvel: cabeçalho fixo com o botão em toda a largura; cartões 260x124 que se arrastam ---------- */
 @media (max-width: 700px) {
-    .fp-fs-panel { --pad: 16px; --gap: 12px; --card-w: 260px; --card-h: 124px; padding-top: env(safe-area-inset-top, 0px); }
+    .fp-fs-panel { --pad: 16px; --gap: 12px; --card-w: 260px; --card-h: 124px; padding-top: var(--safe-area-inset-top, 0px); }
     .fp-fs-bg, .fp-fs-shade { height: 220px; }
     .fp-fs-head { grid-template-columns: 1fr auto; grid-template-areas: "kicker close" "title title" "best best"; padding: 14px var(--pad) 12px; row-gap: 6px; touch-action: none; }
     .fp-fs-kicker { align-self: center; }

@@ -546,7 +546,7 @@ html[data-fp-dp][data-fp-route="detail"] .fp-menu { pointer-events: auto; top: c
 
 /* ---------- trailer dentro da app (telemóvel Android; trailer.js) ---------- */
 .fp-tr { position: fixed; inset: 0; z-index: 9500; display: flex; flex-direction: column; background: #000; color: #fff; overscroll-behavior: contain; }
-.fp-tr-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 10px calc(env(safe-area-inset-left, 0px) + 18px); }
+.fp-tr-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 10px calc(env(safe-area-inset-left, 0px) + 18px); }
 .fp-tr-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 16px; color: rgba(255,255,255,.92); }
 .fp-tr-close { flex: 0 0 auto; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
 .fp-tr-close:focus-visible, .fp-tr-open:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
