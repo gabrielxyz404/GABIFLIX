@@ -85,7 +85,7 @@ final class TvImages {
     static RequestBuilder<Drawable> banner(Context c, String url, int wPx, int hPx, int scrimRgb) {
         return Glide.with(safe(c)).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx)
-                .transform(new com.bumptech.glide.load.resource.bitmap.CenterCrop(), new TvScrims.Spot(scrimRgb));
+                .transform(new TvScrims.TopCrop(0.3f), new TvScrims.Spot(scrimRgb));
     }
 
     /** o logo do título no tamanho exato da caixa (mesma chave para mostrar e para pré-carregar) */
