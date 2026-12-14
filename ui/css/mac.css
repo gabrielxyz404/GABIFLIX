@@ -291,3 +291,8 @@ html[data-fp-app="mac"] .fp-mv-tile-t { flex: 1; min-width: 0; font-size: 13px; 
 html[data-fp-app="mac"] .fp-mv-kbd { display: inline; margin: 0 0 0 auto; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
 html[data-fp-app="mac"] .fp-mv-a-logout { justify-content: flex-start; gap: 10px; height: 32px; margin-top: 6px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.82); }
 html[data-fp-app="mac"] .fp-mv-a-logout:hover, html[data-fp-app="mac"] .fp-mv-a-logout:focus-visible { background: rgba(255, 255, 255, 0.12); opacity: 1; }
+
+/* A10: janela própria das Definições (⌘,): só o título e o conteúdo; sem menu, ecrã inteiro, voltar nem ligação ao Início (a janela só serve para isto; ⌘W fecha) */
+html[data-fp-win="settings"] .fp-top-btn, html[data-fp-win="settings"] .fp-top-home { display: none !important; }
+html[data-fp-win="settings"] .fp-logo-title { padding-left: 0; margin-left: 0; }
+html[data-fp-win="settings"] .fp-logo-title::before { display: none; }

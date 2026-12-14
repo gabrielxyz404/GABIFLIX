@@ -378,7 +378,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     @objc func goHome() { goRoute("#/") }
     @objc func goLibrary() { goRoute("#/library") }
     @objc func goAddons() { goRoute("#/addons") }
-    @objc func goSettings() { goRoute("#/settings") }
+    @objc func goSettings() { openSettingsWindow() }
+
+    // ---------- Definições numa janela própria (⌘,) ----------
+    var settingsWin: NSWindow?
+    var settingsWeb: WKWebView?
+
+    /** abre (ou traz para a frente) a janela das Definições: um segundo WKWebView com o mesmo armazenamento (WKWebsiteDataStore) que a janela principal, para a conta e as preferências ficarem as mesmas; ⌘W fecha-a.
+        Sem endereço do site ainda conhecido, cai para as Definições dentro da janela principal. */
+    func openSettingsWindow() {
+        if player != nil { return }
+        if let w = settingsWin { w.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); return }
+        guard let site = lastSite, var comps = URLComponents(url: uiURL(site), resolvingAgainstBaseURL: false) else { goRoute("#/settings"); return }
+        comps.fragment = "/settings"
+        guard let url = comps.url else { goRoute("#/settings"); return }
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = web.configuration.websiteDataStore // o mesmo armazenamento: login e preferências partilhados
+        cfg.applicationNameForUserAgent = web.configuration.applicationNameForUserAgent
+        let uc = WKUserContentController()
+        uc.addUserScript(WKUserScript(source: BRIDGE_JS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        uc.addUserScript(WKUserScript(source: "document.documentElement.setAttribute('data-fp-win','settings');", injectionTime: .atDocumentStart, forMainFrameOnly: true)) // o site esconde a navegação (menu, voltar)
+        uc.add(self, name: "gabiflix")
+        uc.add(self, name: "gfmac")
+        cfg.userContentController = uc
+        let wv = WKWebView(frame: .zero, configuration: cfg)
+        wv.uiDelegate = self
+        wv.allowsBackForwardNavigationGestures = false
+        wv.setValue(false, forKey: "drawsBackground")
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 680),
+                         styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                         backing: .buffered, defer: false)
+        w.title = "Definições"
+        w.titlebarAppearsTransparent = true
+        w.titleVisibility = .hidden
+        if #available(macOS 11.0, *) { w.titlebarSeparatorStyle = .none }
+        w.backgroundColor = NSColor(red: 11.0 / 255, green: 11.0 / 255, blue: 15.0 / 255, alpha: 1)
+        w.minSize = NSSize(width: 560, height: 420)
+        w.isReleasedWhenClosed = false
+        w.collectionBehavior = [.fullScreenNone]
+        wv.frame = NSRect(origin: .zero, size: w.contentRect(forFrameRect: w.frame).size)
+        wv.autoresizingMask = [.width, .height]
+        w.contentView = wv
+        w.delegate = self
+        w.setFrameAutosaveName("GabiFlixSettings")
+        if !w.setFrameUsingName("GabiFlixSettings") { w.center() }
+        settingsWin = w
+        settingsWeb = wv
+        wv.load(URLRequest(url: url))
+        w.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        DispatchQueue.main.async { Chrome.positionTrafficLights(w, centerY: 26, leading: 20) }
+    }
     @objc func goSearch() {
         goRoute("#/search")
         // põe o cursor no campo de busca assim que a tela abre
@@ -426,7 +476,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         // só a página do próprio site (frame principal) fala com o app; um iframe (anúncio, embed) não pode abrir o player nem mandar comandos
         guard message.frameInfo.isMainFrame else { return }
-        if message.name == "gfmac" { handleMacCommand(message.body); return }
+        if message.name == "gfmac" { handleMacCommand(message.body, from: message.webView?.window); return }
         guard message.name == "gabiflix", let body = message.body as? [String: Any],
               let link = body["url"] as? String, link.hasPrefix("http://") || link.hasPrefix("https://"),
               let url = URL(string: link) else { return }
@@ -530,14 +580,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     /** comandos que o site manda: arrastar a janela pelo cabeçalho, zoom, tela cheia */
-    private func handleMacCommand(_ body: Any) {
+    private func handleMacCommand(_ body: Any, from origin: NSWindow? = nil) {
         guard let d = body as? [String: Any], let cmd = d["cmd"] as? String else { return }
+        let target: NSWindow = origin ?? window   // a janela de onde veio o comando (a principal ou a das Definições)
         switch cmd {
         case "drag":
             // só enquanto o botão do mouse ainda está apertado (a mensagem chega um instante depois do clique)
             if NSEvent.pressedMouseButtons & 1 != 0, let e = NSApp.currentEvent,
-               e.type == .leftMouseDown || e.type == .leftMouseDragged { window.performDrag(with: e) }
-        case "zoom": window.performZoom(nil)
+               e.type == .leftMouseDown || e.type == .leftMouseDragged { target.performDrag(with: e) }
+        case "zoom":
+            // duplo clique na faixa de cima: faz o que o sistema pede para a barra de título (Definições do Sistema > Ambiente de trabalho e Dock: ampliar, minimizar ou nada)
+            switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") ?? "Maximize" {
+            case "Minimize": target.performMiniaturize(nil)
+            case "None": break
+            default: target.performZoom(nil)
+            }
         case "fullscreen": window.toggleFullScreen(nil)
         case "trailer":
             // o botão Trailer da ficha: abre o trailer dentro da app (o mesmo comportamento da TV)
@@ -666,15 +723,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     // ---------- janela ----------
-    /** os botões vermelho/amarelo/verde ficam no meio da cápsula de vidro do cabeçalho */
+    /** os botões vermelho/amarelo/verde ficam alinhados com o nome FramePlay do topo (52 pontos de altura) */
     func placeTrafficLights() {
-        Chrome.positionTrafficLights(window, centerY: 44, leading: 24)
+        Chrome.positionTrafficLights(window, centerY: 26, leading: 20)
     }
     func windowDidResize(_ notification: Notification) {
+        if let w = notification.object as? NSWindow, w === settingsWin { DispatchQueue.main.async { Chrome.positionTrafficLights(w, centerY: 26, leading: 20) }; return }
         DispatchQueue.main.async { [weak self] in self?.placeTrafficLights() }
     }
     func windowDidBecomeKey(_ notification: Notification) {
+        if let w = notification.object as? NSWindow, w === settingsWin { DispatchQueue.main.async { Chrome.positionTrafficLights(w, centerY: 26, leading: 20) }; return }
         DispatchQueue.main.async { [weak self] in self?.placeTrafficLights() }
+    }
+    func windowWillClose(_ notification: Notification) {
+        guard let w = notification.object as? NSWindow else { return }
+        if w === settingsWin {   // liberta o segundo WKWebView
+            settingsWeb?.stopLoading(); settingsWin?.contentView = nil; settingsWeb = nil; settingsWin = nil
+        } else if w === window, let sw = settingsWin { sw.close() }   // fechar a principal fecha também as Definições
     }
     func windowWillEnterFullScreen(_ notification: Notification) {
         web.evaluateJavaScript("window.gfMacFullscreen && window.gfMacFullscreen(true)")

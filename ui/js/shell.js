@@ -188,7 +188,7 @@
         };
         // arrastar a janela do Mac pelo cabeçalho; duplo clique = zoom
         document.addEventListener('mousedown', function (e) {
-            if (e.button !== 0 || !H || !top.contains(e.target) || e.target.closest('button,a,input,[role=button]')) return;
+            if (e.button !== 0 || !H || !(top.contains(e.target) || e.target.closest('.fp-vd-top')) || e.target.closest('button,a,input,label,[role=button],[role=tab]')) return;   // a faixa de cima arrasta a janela (também a dos separadores do serviço)
             sendMac(e.detail >= 2 ? 'zoom' : 'drag');
         }, true);
 
