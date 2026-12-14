@@ -1,6 +1,6 @@
 /* Addons: o painel (desenho próprio do FramePlay). Contadores por função, estado de cada addon, ações à vista, folhas para adicionar, configurar e remover. */
 .fp-ap, .fp-ap-veil { --ap-fonte: #FF7A7A; --ap-leg: #E7C07A; --ap-cat: #6FB6FF; --ap-ficha: #B98CFF; --ap-ok: #4ADE80; --ap-warn: #F5C518; --ap-bad: #F87171; --ap-mut: #A1A1AA; --ap-dim: #8A8A96; --ap-line: rgba(255,255,255,.09); --ap-card: rgba(255,255,255,.045);
-    display: block; padding: 104px 14px 120px; color: rgba(255,255,255,.9); font-family: PlusJakartaSans, system-ui, sans-serif; }
+    display: block; padding: 104px 14px calc(120px + var(--safe-area-inset-bottom, 0px)); color: rgba(255,255,255,.9); font-family: PlusJakartaSans, system-ui, sans-serif; }
 .fp-ap [hidden] { display: none !important; }
 :where(.fp-ap, .fp-ap-veil) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :where(.fp-ap, .fp-ap-veil) button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -116,7 +116,7 @@
 /* folhas: de baixo no telemóvel, ao centro no Mac */
 .fp-ap-veil { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.62); opacity: 0; transition: opacity .2s ease-out; overscroll-behavior: contain; color: rgba(255,255,255,.9); font-family: PlusJakartaSans, system-ui, sans-serif; }
 .fp-ap-veil.is-in { opacity: 1; } .fp-ap-veil.is-out { opacity: 0; pointer-events: none; }
-.fp-ap-sheet { width: 100%; max-height: calc(100 * var(--dvh, 1vh) - 24px); overflow: hidden auto; padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; border: 1px solid rgba(255,255,255,.1); border-bottom: 0; outline: 0;
+.fp-ap-sheet { width: 100%; max-height: calc(100 * var(--dvh, 1vh) - 24px); overflow: hidden auto; padding: 10px 18px calc(22px + var(--safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; border: 1px solid rgba(255,255,255,.1); border-bottom: 0; outline: 0;
     background: radial-gradient(120% 60% at 100% 0%, rgba(220,38,38,.14), rgba(220,38,38,0) 60%), #14141A; box-shadow: 0 30px 80px rgba(0,0,0,.7); transform: translateY(40px); transition: transform .26s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; }
 .fp-ap-veil.is-in .fp-ap-sheet { transform: none; } .fp-ap-veil.is-out .fp-ap-sheet { transform: translateY(40px); transition-duration: .18s; }
 .fp-ap-handle { width: 40px; height: 4px; margin: 0 auto 10px; border-radius: 4px; background: rgba(255,255,255,.25); }

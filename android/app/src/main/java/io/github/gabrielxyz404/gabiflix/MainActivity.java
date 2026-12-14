@@ -66,10 +66,10 @@ public class MainActivity extends Activity {
         }
         Window w = getWindow();
         // telemóvel (a TV já saiu acima): a página desenha por trás da barra de estado (hora/bateria), que fica transparente com ícones claros;
-        // a barra de navegação de baixo não muda (preta, opaca, e a página acaba por cima dela)
-        w.setNavigationBarColor(Color.BLACK);
+        // e por trás da barra de navegação / faixa de gestos (transparente), com a pílula da app a flutuar acima dela
         bordaAoEcra();
-        insetTopCss = insetEstimadoCss();   // palpite até o sistema dar o valor real (primeiro layout): a página nunca começa com 0 nem com um valor muito errado
+        insetTopCss = insetEstimadoCss();
+        insetBottomCss = insetBaixoEstimadoCss();   // palpite até o sistema dar o valor real (primeiro layout): a página nunca começa com 0 nem com um valor muito errado
         // telemóvel (a TV já saiu acima): pede a taxa de atualização mais alta do ecrã (120 Hz); sem isto muitos aparelhos deixam a app a 60 Hz
         android.util.Log.i("GFUpdate", "taxa do ecrã: " + requestHighestRefreshRate());
 
@@ -440,15 +440,22 @@ public class MainActivity extends Activity {
     // ---------- «ecrã todo» (telemóvel): a página desenha por trás da barra de estado ----------
     /** distância do topo (CSS px) ocupada pela barra de estado / recorte do ecrã; -1 = ainda não se sabe */
     private float insetTopCss = -1f;
+    /** distância de baixo (CSS px) ocupada pela barra de navegação / faixa de gestos (sem o teclado); -1 = ainda não se sabe */
+    private float insetBottomCss = -1f;
     private ScriptHandler insetScript;
 
-    /** barra de estado transparente, ícones claros (fundo escuro) e a janela a desenhar por baixo dela; só o topo: a barra de baixo fica como estava */
+    /** barras de estado e de navegação transparentes, ícones claros (fundo escuro) e a janela a desenhar por baixo delas */
     @SuppressWarnings("deprecation")
     private void bordaAoEcra() {
         Window w = getWindow();
         w.setStatusBarColor(Color.TRANSPARENT);
-        // LAYOUT_FULL_SCREEN (sem HIDE_NAVIGATION): a janela começa no topo do ecrã mas continua a acabar em cima da barra de navegação; sem LIGHT_STATUS_BAR = ícones claros
-        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        w.setNavigationBarColor(Color.TRANSPARENT);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            // sem isto o sistema põe um véu translúcido atrás dos botões da barra de 3 botões
+            try { w.setNavigationBarContrastEnforced(false); w.setStatusBarContrastEnforced(false); } catch (Throwable ignored) {}
+        }
+        // LAYOUT_FULLSCREEN + LAYOUT_HIDE_NAVIGATION (a barra continua visível): a janela ocupa o ecrã todo e desenha por trás das duas barras; sem LIGHT_*_BAR = ícones claros
+        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         if (root != null) root.requestApplyInsets();
     }
 
@@ -459,6 +466,15 @@ public class MainActivity extends Activity {
             if (id > 0) return arredondar(getResources().getDimensionPixelSize(id) / getResources().getDisplayMetrics().density);
         } catch (Throwable ignored) {}
         return 24f;
+    }
+
+    /** palpite inicial da faixa de baixo: a altura da barra de navegação dada pelo sistema (0 se não houver) */
+    private float insetBaixoEstimadoCss() {
+        try {
+            int id = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+            if (id > 0) return arredondar(getResources().getDimensionPixelSize(id) / getResources().getDisplayMetrics().density);
+        } catch (Throwable ignored) {}
+        return 0f;
     }
 
     private static float arredondar(float v) { return Math.round(v * 100f) / 100f; }
@@ -472,9 +488,18 @@ public class MainActivity extends Activity {
                 android.view.DisplayCutout dc = ins.getDisplayCutout();
                 if (dc != null) top = Math.max(top, dc.getSafeInsetTop());
             }
-            float css = arredondar(top / getResources().getDisplayMetrics().density);
-            if (css == insetTopCss) return;
+            // baixo: a barra de navegação (estável, sem teclado). Com o teclado aberto o inset do sistema cresce: a janela já não encolhe sozinha
+            // (desenha por trás das barras), por isso a raiz ganha esse espaço como margem e a faixa da página fica a 0 (o teclado já cobre a faixa de gestos)
+            int estavel = Math.max(0, ins.getStableInsetBottom());
+            int sistema = Math.max(0, ins.getSystemWindowInsetBottom());
+            int teclado = sistema > estavel ? sistema : 0;
+            if (root != null && root.getPaddingBottom() != teclado) root.setPadding(0, 0, 0, teclado);
+            float dens = getResources().getDisplayMetrics().density;
+            float css = arredondar(top / dens);
+            float baixo = teclado > 0 ? 0f : arredondar(estavel / dens);
+            if (css == insetTopCss && baixo == insetBottomCss) return;
             insetTopCss = css;
+            insetBottomCss = baixo;
             registarInsetNoInicio();
             if (web != null) injetarInset(web);
         } catch (Throwable t) {
@@ -485,7 +510,8 @@ public class MainActivity extends Activity {
     /** JS que põe o inset na variável da página; se o elemento raiz ainda não existe (início do documento), espera por ele sem custo */
     private String insetJs() {
         String px = (insetTopCss < 0 ? 0f : insetTopCss) + "px";
-        return "(function(){var v='" + px + "';function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top',v);return true}"
+        String pb = (insetBottomCss < 0 ? 0f : insetBottomCss) + "px";
+        return "(function(){var v='" + px + "',b='" + pb + "';function a(){var d=document.documentElement;if(!d)return false;d.style.setProperty('--gf-inset-top',v);d.style.setProperty('--gf-inset-bottom',b);return true}"
                 + "if(!a()){var o=new MutationObserver(function(){if(a())o.disconnect()});o.observe(document,{childList:true})}})();";
     }
 
@@ -662,7 +688,7 @@ public class MainActivity extends Activity {
         try { if (v.getParent() == root) root.removeView(v); } catch (Throwable ignored) {}
         if (web != null) web.setVisibility(View.VISIBLE);
         setRequestedOrientation(orientationBefore);   // volta ao que era (sem fixar o ecrã)
-        bordaAoEcra();   // volta a desenhar por trás da barra de estado
+        bordaAoEcra();   // volta a desenhar por trás das barras de estado e de navegação
         try { if (cb != null) cb.onCustomViewHidden(); } catch (Throwable ignored) {}
     }
 

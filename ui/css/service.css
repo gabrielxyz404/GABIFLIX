@@ -576,7 +576,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-row-top10 .fp-row-track { padding-bottom
 .fp-genre-scrim.is-closing { animation: fp-genre-fade-out 0.14s ease-in both; }
 @keyframes fp-genre-fade-out { to { opacity: 0; } }
 .fp-genre-pop { overscroll-behavior: contain; }
-.fp-genre-pop.is-sheet { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 60; width: auto; max-width: none; max-height: calc(74 * var(--vh)); border-radius: 1.9rem 1.9rem 0 0; padding: 0.8rem 0.7rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); transform-origin: bottom center; animation: fp-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; touch-action: pan-y; }
+.fp-genre-pop.is-sheet { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 60; width: auto; max-width: none; max-height: calc(74 * var(--vh)); border-radius: 1.9rem 1.9rem 0 0; padding: 0.8rem 0.7rem calc(0.9rem + var(--safe-area-inset-bottom, 0px)); transform-origin: bottom center; animation: fp-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; touch-action: pan-y; }
 .fp-genre-pop.is-sheet { background: radial-gradient(120% 50% at 100% 0%, rgba(220,38,38,.14) 0%, rgba(220,38,38,0) 60%), linear-gradient(rgba(255,255,255,.06) 0%, rgba(255,255,255,.015) 45%, rgba(255,255,255,.025) 100%), rgba(10,10,13,.96); }   /* mais opaca: as capas não aparecem por trás da lista */
 .fp-genre-pop.is-sheet.is-closing { animation: fp-genre-down 0.16s ease-in both; }
 @keyframes fp-genre-down { to { transform: translateY(100%); } }

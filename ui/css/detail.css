@@ -323,7 +323,7 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm-lower .fp-dm-row::-webkit-scrollbar, .fp-dm-lower .fp-dm-eps::-webkit-scrollbar { display: none; width: 0; height: 0; }
     .fp-dm-lower .fp-dm-rail { padding: 22px 0 22px; }
     .fp-dm-lower .fp-dm-rail:first-child { padding-top: 48px; }
-    .fp-dm-lower .fp-dm-rail:last-child { padding-bottom: 64px; }
+    .fp-dm-lower .fp-dm-rail:last-child { padding-bottom: calc(64px + var(--safe-area-inset-bottom, 0px)); }
     .fp-dm-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 0; font-size: 15px; font-weight: 400; color: #C4C4CC; font-variant-numeric: tabular-nums; }
     .fp-dm-meta > * + *::before { content: "\00b7"; display: inline-block; margin: 0 10px; color: #C4C4CC; }
     .fp-dm-meta .fp-d-imdb { display: inline-flex; align-items: center; }
@@ -363,7 +363,7 @@ html[data-fp-app="web"][data-fp-route="detail"] body::before { content: ""; posi
     .fp-dm-rail { margin-top: 0; padding: 40px 0 28px; display: flex; flex-direction: column; gap: 12px; position: relative; }
     .fp-dm-rail.is-more { padding-top: 12px; padding-bottom: 40px; }
     /* elenco (fotos da Wikipédia quando existem; senão iniciais): fila por baixo das outras, avatares de tamanho fixo (a foto esmaece por cima, nada se desloca) */
-    .fp-dm-rail.is-cast { padding-top: 12px; padding-bottom: 64px; }
+    .fp-dm-rail.is-cast { padding-top: 12px; padding-bottom: calc(64px + var(--safe-area-inset-bottom, 0px)); }
     .fp-dm-people { gap: 22px; }
     /* convite: texto + seta, discreto, com uma animação suave (só transform/opacity) */
     .fp-dm-cue { flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 18px 0 18px; padding: 4px 18px; border: 0; background: none; color: #A8A8B3; font: inherit; cursor: pointer; opacity: .85; transition: opacity .2s ease; }
@@ -545,7 +545,7 @@ html[data-fp-dp][data-fp-route="detail"] .fp-menu { pointer-events: auto; top: c
 @media (prefers-reduced-motion: reduce) { .fp-dp-sk, .fp-dp.is-loading .fp-dp-play { animation: none; } .fp-dp-hero .fp-dp-img, .fp-dp-poster img, .fp-dp-av img, .fp-dp-ic { transition: none; } }
 
 /* ---------- trailer dentro da app (telemóvel Android; trailer.js) ---------- */
-.fp-tr { position: fixed; inset: 0; z-index: 9500; display: flex; flex-direction: column; background: #000; color: #fff; overscroll-behavior: contain; }
+.fp-tr { position: fixed; inset: 0; padding-bottom: var(--safe-area-inset-bottom, 0px); box-sizing: border-box; z-index: 9500; display: flex; flex-direction: column; background: #000; color: #fff; overscroll-behavior: contain; }
 .fp-tr-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 10px calc(env(safe-area-inset-left, 0px) + 18px); }
 .fp-tr-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 16px; color: rgba(255,255,255,.92); }
 .fp-tr-close { flex: 0 0 auto; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }

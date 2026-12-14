@@ -1,6 +1,6 @@
 /* Mais Tarde do telemóvel (v-library.js, ramo «nw»): sem etiqueta Filme/Série em cada capa (vai por baixo, em cinzento), agrupada por data, separadores como texto com o fio vermelho.
    Tudo sob html[data-fp-mtn] (só existe com esta página aberta, no telemóvel): o Mac e o navegador largo ficam como estavam. Sem desfoque nem animações de ciclo. */
-html[data-fp-mtn] .fp-mt { padding: 0 16px 120px; }
+html[data-fp-mtn] .fp-mt { padding: 0 16px calc(120px + var(--safe-area-inset-bottom, 0px)); }
 .mtn-sub { padding: 6px 0 2px; font-size: 13px; line-height: 20px; color: #8A8A96; font-variant-numeric: tabular-nums; }
 
 /* separadores: texto com o fio vermelho por baixo do ativo; as contagens em cinzento simples */
