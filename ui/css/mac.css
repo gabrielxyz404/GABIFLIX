@@ -264,3 +264,30 @@ html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar:focus-within { ba
 html[data-fp-app="mac"] .fp-search-bar > svg { flex: none; color: rgba(244, 244, 246, 0.72); }
 html[data-fp-app="mac"] .fp-search-input { font: 500 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; padding: 0; }
 html[data-fp-app="mac"] .fp-search-kbd { margin-left: 8px; padding: 0; background: none; color: rgba(244, 244, 246, 0.6); }
+
+
+/* A2: separadores das Definições e dos Addons como um controlo segmentado cinzento e discreto (como no macOS); o vermelho fica só para o botão principal do ecrã */
+html[data-fp-app="mac"] .fp-set-seg, html[data-fp-app="mac"] .fp-sa-tabs { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 22px; overflow: visible; border-radius: 9px; background: rgba(255, 255, 255, 0.07); box-shadow: none; }
+html[data-fp-app="mac"] .fp-set-seg { display: flex; margin-bottom: 0; }
+html[data-fp-app="mac"] .fp-set-seg-b, html[data-fp-app="mac"] .fp-sa-tab { height: 28px; padding: 0 16px; border-radius: 7px; font: 500 13px PlusJakartaSans, system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, 0.72); background: none; box-shadow: none; }
+html[data-fp-app="mac"] .fp-set-seg-b:hover, html[data-fp-app="mac"] .fp-sa-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+html[data-fp-app="mac"] .fp-set-seg-b.is-on, html[data-fp-app="mac"] .fp-sa-tab.is-on { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+html[data-fp-app="mac"] .fp-set-seg-b:focus-visible, html[data-fp-app="mac"] .fp-sa-tab:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: none; }
+
+/* A8: o menu da conta como um menu do Mac: lista compacta com ícone, nome e o atalho à direita (em vez dos 4 cartões grandes) */
+html[data-fp-app="mac"] .fp-menu.fp-mv-a { top: calc(var(--fp-mac-top) - 4px); left: auto; right: 16px; width: 280px; padding: 6px; border-radius: 12px; transform-origin: top right; }
+html[data-fp-ini="mac"] .fp-ini-top .fp-menu.fp-mv-a { top: calc(100% - 4px); }
+html[data-fp-app="mac"] .fp-mv-a-head { gap: 12px; padding: 8px 10px 10px; }
+html[data-fp-app="mac"] .fp-mv-a .fp-menu-avatar { width: 40px; height: 40px; }
+html[data-fp-app="mac"] .fp-mv-a-mail { margin-bottom: 4px; font: 600 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; }
+html[data-fp-app="mac"] .fp-mv-chip { font-size: 12px; padding: 2px 8px 2px 6px; }
+html[data-fp-app="mac"] .fp-mv-tiles, html[data-fp-app="mac"] .fp-mv-tiles.is-4 { display: flex; flex-direction: column; gap: 1px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+html[data-fp-app="mac"] .fp-mv-tile { flex-direction: row; justify-content: flex-start; gap: 10px; height: 32px; padding: 0 10px; border-radius: 7px; background: none; box-shadow: none; transform: none; font-size: 13px; }
+html[data-fp-app="mac"] .fp-mv-tile:hover, html[data-fp-app="mac"] .fp-mv-tile:focus-visible { background: rgba(255, 255, 255, 0.12); box-shadow: none; transform: none; }
+html[data-fp-app="mac"] .fp-mv-tile:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+html[data-fp-app="mac"] .fp-mv-tile-ic, html[data-fp-app="mac"] .fp-mv-tile:hover .fp-mv-tile-ic, html[data-fp-app="mac"] .fp-mv-tile:focus-visible .fp-mv-tile-ic { flex: none; width: 20px; height: 20px; border-radius: 0; background: none; box-shadow: none; color: rgba(255, 255, 255, 0.82); }
+html[data-fp-app="mac"] .fp-mv-tile-ic svg { width: 18px; height: 18px; }
+html[data-fp-app="mac"] .fp-mv-tile-t { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; text-align: left; color: rgba(255, 255, 255, 0.92); }
+html[data-fp-app="mac"] .fp-mv-kbd { display: inline; margin: 0 0 0 auto; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+html[data-fp-app="mac"] .fp-mv-a-logout { justify-content: flex-start; gap: 10px; height: 32px; margin-top: 6px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.82); }
+html[data-fp-app="mac"] .fp-mv-a-logout:hover, html[data-fp-app="mac"] .fp-mv-a-logout:focus-visible { background: rgba(255, 255, 255, 0.12); opacity: 1; }

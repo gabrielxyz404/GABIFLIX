@@ -269,7 +269,7 @@
             var off = FP.on('library', paint); b._off = off;
             return b;
         }
-        var off = [], alive_ = function () { return box.isConnected; };
+        var off = [], alive_ = function () { return box.isConnected; }, later_rm = null;
         // o destaque seguinte é montado e desenhado (imagem descodificada, vidro, painel) escondido, antes da troca; a troca só mostra o que já está pronto
         function build(i, m) {
             var s = slides[i].s;
@@ -349,6 +349,9 @@
         function restart() { steps = 0; arm(); }
         var onVis = function () { arm(); };
         document.addEventListener('visibilitychange', onVis);
+        // «Reduzir movimento» (A11): o destaque não roda sozinho; se a preferência mudar com a página aberta, o relógio pára ou volta logo
+        var rmq = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        if (rmq && rmq.addEventListener) { rmq.addEventListener('change', onVis); later_rm = function () { rmq.removeEventListener('change', onVis); }; }
         var heroIO = null;
         if ('IntersectionObserver' in w) { heroIO = new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; arm(); }, { threshold: 0.1 }); heroIO.observe(box); }
         // deslizar com o dedo: para o lado muda de destaque; para cima/baixo continua a rolar a página
@@ -364,7 +367,7 @@
         box.addEventListener('pointercancel', function () { down = false; touching = false; }, { passive: true });
         box.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
         go(0, 1, false); restart();
-        box._stop = function () { clearTimeout(timer); timer = 0; steps = N; document.removeEventListener('visibilitychange', onVis); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
+        box._stop = function () { clearTimeout(timer); timer = 0; steps = N; if (later_rm) later_rm(); document.removeEventListener('visibilitychange', onVis); if (heroIO) heroIO.disconnect(); if (box._ro) box._ro.disconnect(); busy++; slides.forEach(function (o) { if (o.sl && o.sl._off) o.sl._off(); }); var cur = stage.querySelector('.fp-ini-slide:not(.is-next)'); if (cur && cur._off) cur._off(); };
         return box;
     }
 })(window);
