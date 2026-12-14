@@ -31,7 +31,7 @@ def pixel_ok(pg):
     im = Image.open(io.BytesIO(pg.screenshot(clip={"x": 0, "y": 0, "width": 390, "height": 6}))).convert("RGB")
     px = [im.getpixel((x, 2)) for x in (20, 195, 370)]
     return all(sum(p) > 6 for p in px), px
-ROUTES = [("inicio", "#/", ".fp-ini-top", None), ("servico", "#/servico/netflix", ".fp-vd-top", None), ("pesquisa", "#/search", ".psq-t", None),
+ROUTES = [("inicio", "#/", ".fp-ini-top", None), ("servico", "#/servico/netflix", ".fp-vd-top", None), ("pesquisa", "#/search", ".fp-s", None),
           ("maistarde", "#/library", ".fp-top", None), ("definicoes", "#/settings", ".fp-top", None), ("addons", "#/addons", ".fp-top", None),
           ("ficha", f"#/detail/movie/{MOVIE}", ".fp-dp-play", None), ("login", "#/login", "[data-fp=login-email]", "nologin"),
           ("fontes", f"#/detail/movie/{MOVIE}", ".fp-dp-play", "fontes"), ("trailer", f"#/detail/movie/{MOVIE}", "[data-fp=trailer]", "trailer")]

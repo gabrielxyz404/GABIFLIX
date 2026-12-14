@@ -15,7 +15,7 @@ html[data-fp-app="mac"] .fp-search-input { font-size: 1rem; font-weight: 500; pa
 html[data-fp-app="mac"] .fp-search-input::placeholder { color: rgba(255,255,255,.45); opacity: 1; }
 
 /* ---------- resultados ---------- */
-.fp-search { padding: 77px 14px 0; min-height: calc(100 * var(--dvh)); }
+.fp-search { padding: calc(var(--safe-area-inset-top, 0px) + 77px) 14px 0; min-height: calc(100 * var(--dvh)); }
 .fp-s { padding: 1.6rem 0 calc(var(--vertical-nav-bar-size, 6rem) + 1rem); color: rgba(255,255,255,.92); }
 .fp-s .fp-s-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem .7rem; }
 @media (min-width: 700px) { .fp-s .fp-s-grid { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.4rem 1rem; } }

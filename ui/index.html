@@ -21,14 +21,14 @@
 <script>/* abertura «Montagem»: só no arranque a frio. sessionStorage (e window.name, se aquele falhar) vive tanto quanto a janela: recarregar a página não repete; uma janela nova (processo novo) repete. As apps põem GfSemAbertura no agente quando não é um arranque a frio (Android: já havia um MainActivity neste processo) ou nos testes */
 (function(){try{var d=document.documentElement,k='fp.ab',v=0;if(/GfSemAbertura/.test(navigator.userAgent))return;try{v=sessionStorage.getItem(k)}catch(e){}if(v||String(window.name).indexOf(k)>=0)return;try{sessionStorage.setItem(k,'1')}catch(e){try{window.name=String(window.name||'')+k}catch(e2){}}d.setAttribute('data-ab','1');var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff';l.crossOrigin='anonymous';l.href='../fonts/Poppins-Bold-abertura.woff';document.head.appendChild(l)}catch(e){}})()</script>
 <link rel="stylesheet" href="css/abertura.css?v=bb0f9d97">
-<link rel="stylesheet" href="css/base.css?v=9fc665b1">
+<link rel="stylesheet" href="css/base.css?v=59a0d73f">
 <link rel="stylesheet" href="css/inicio.css?v=b46001e1">
 <link rel="stylesheet" href="css/detail.css?v=beea1196" media="print" data-lazy onload="this.media='all'">
 <link rel="stylesheet" href="css/fontes.css?v=f4c81b78" media="print" data-lazy onload="this.media='all'">
 <link rel="stylesheet" href="css/service.css?v=b5e262b0">
 <link rel="stylesheet" href="css/settings.css?v=c8f89139">
 <link rel="stylesheet" href="css/variants.css?v=31b2df1c">
-<link rel="stylesheet" href="css/search.css?v=e8887430">
+<link rel="stylesheet" href="css/search.css?v=6513392b">
 <link rel="stylesheet" href="css/addons.css?v=0470e6c2">
 <link rel="stylesheet" href="css/aspeto.css?v=295dfad8">
 <link rel="stylesheet" href="css/maistarde.css?v=7bfeee6d">
