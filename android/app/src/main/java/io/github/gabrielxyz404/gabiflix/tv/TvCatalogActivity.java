@@ -56,7 +56,9 @@ public class TvCatalogActivity extends TvBase {
     private JSONObject spotPending, featured;     // o que está (ou vai ficar) em cima; a recomendação de entrada
     private String spotUrl = "", spotLoadUrl = "";
     private int spotTok, spotExtra;   // spotExtra: altura (px) do cabeçalho, que fica por cima da imagem
-    private boolean compact;                      // dentro das fileiras: os botões somem e a área encolhe
+    private View pageRoot;
+    private boolean compact; // a página está subida (foco nas filas): o destaque saiu do ecrã
+    //                      // dentro das fileiras: os botões somem e a área encolhe
     private final Map<String, String> descCache = new HashMap<>(), genreCache = new HashMap<>();
     private static final int CUBE_DP = 24;
     // falhas de rede: cada pedido que falha tem a sua nova tentativa automática (2, 5, 15 s e quando a rede volta); a mensagem tem o botão "Tentar de novo"
@@ -66,7 +68,7 @@ public class TvCatalogActivity extends TvBase {
 
     /** altura (dp) da lista de uma fileira */
     private int listDp() { return Ui.POSTER_H + 14; }
-    private static final int SPOT_FULL_DP = 241, SPOT_COMPACT_DP = 176;   // 482 e 352 px de desenho (1080p)
+    private static final int SPOT_FULL_DP = 241;   // 482 e 352 px de desenho (1080p)
     private static final int TITLE_SP = 30, TITLE_LONG_SP = 23;
     private static final int CARD_MARGIN_DP = 28, PANEL_W_DP = 600;
 
@@ -125,17 +127,19 @@ public class TvCatalogActivity extends TvBase {
         top.addView(header, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         root.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         content = new FrameLayout(this);
-        root.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        // o conteúdo tem a altura do ecrã inteiro: a página (destaque + conteúdo) é uma coluna que sobe de uma vez quando o foco desce para as filas
+        root.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getResources().getDisplayMetrics().heightPixels));
 
         // fundo: o tom do serviço, liso do topo ao fundo (nada de degradês para o preto; a imagem do destaque vive só dentro do cartão)
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(ambient);
-        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        pageRoot = root;
+        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         setContentView(stage);
-        // voltar aos botões ou às abas: a área de cima volta à recomendação (um só ouvinte para a tela toda)
+        // o destaque é a primeira secção da página: com o foco nas filas (ou na grade) a página sobe e ele sai do ecrã; com o foco nos botões ou nos separadores volta (um só ouvinte)
         stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
-            if (newF == null || featured == null || gridView != null) return;
-            if (newF == spotPlay || newF == spotMore || tabViews.contains(newF)) { spotMode(false); spotlight(featured, false); }
+            if (newF == null) return;
+            spotMode(isInside(newF, content));
         });
         selectTab(0);
         focusLater(spotPlay); // entra com o foco no "Ver"
@@ -423,29 +427,18 @@ public class TvCatalogActivity extends TvBase {
         if (featured != null && spotMore != null) paintLater(Conta.inLibrary(this, PosterAdapter.keyOf(featured)));
     }
 
-    /** dentro das fileiras (ou da grade) os botões somem num instante e a área encolhe, sem espaço morto; ao voltar aos botões, volta ao tamanho cheio */
+    private static boolean isInside(View v, View ancestor) {
+        for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent()) if (p == ancestor) return true;
+        return false;
+    }
+
+    /** dentro das fileiras (ou da grade) a página sobe até o destaque sair do ecrã (só uma translação, sem novo desenho nem carregamentos); ao voltar aos botões ou aos separadores, desce */
     private void spotMode(boolean inRows) {
         if (compact == inRows) return;
         compact = inRows;
-        spotBtns.animate().cancel();
-        if (inRows) {
-            spotBtns.animate().alpha(0f).setDuration(110).withLayer().withEndAction(() -> {
-                if (!compact) return;
-                spotBtns.setVisibility(View.GONE);
-                setSpotHeight(SPOT_COMPACT_DP);
-            }).start();
-        } else {
-            setSpotHeight(SPOT_FULL_DP);
-            spotBtns.setVisibility(View.VISIBLE);
-            spotBtns.setAlpha(0f);
-            spotBtns.animate().alpha(1f).setDuration(140).withLayer().start();
-        }
-    }
-
-    private void setSpotHeight(int dp) {
-        ViewGroup.LayoutParams lp = spotCard.getLayoutParams();
-        int px = Ui.dp(this, dp) + spotExtra;
-        if (lp.height != px) { lp.height = px; spotCard.setLayoutParams(lp); }
+        if (pageRoot == null) return;
+        pageRoot.animate().cancel();
+        pageRoot.animate().translationY(inRows ? -spotCard.getHeight() : 0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
 
     private void spotlight(JSONObject m, boolean now) {
@@ -562,7 +555,6 @@ public class TvCatalogActivity extends TvBase {
         RecyclerView grid = PosterAdapter.list(this);
         gridView = grid;
         outer = null;
-        spotMode(true); // na grade não há botões: a área de cima só acompanha o título selecionado
         int pad = Math.round(Ui.safeX(this) / getResources().getDisplayMetrics().density) - 7;   // alinhada com o cartão (zona segura)
         grid.setPadding(Ui.dp(this, pad), Ui.dp(this, 6), Ui.dp(this, pad), Ui.dp(this, 30));
         PosterAdapter.Grid gm = new PosterAdapter.Grid(this, PosterAdapter.span(this, Ui.POSTER_W, pad));
@@ -643,7 +635,6 @@ public class TvCatalogActivity extends TvBase {
         RecyclerView list = PosterAdapter.list(this);
         outer = list;
         gridView = null;
-        spotMode(false);
         list.setPadding(0, 0, 0, Ui.dp(this, 40));
         PosterAdapter.Linear lm = new PosterAdapter.Linear(this, RecyclerView.VERTICAL);
         lm.suppress = true; // a rolagem vertical é feita por moveRow, deslizando
@@ -958,7 +949,7 @@ public class TvCatalogActivity extends TvBase {
                 if (pick == null) pick = shown.get(0);
                 if (pick.metas != null && !pick.metas.isEmpty()) {
                     featured = pick.metas.get(0);
-                    if (!compact) spotlight(featured, true);
+                    spotlight(featured, true);
                 }
             }
             // ainda não entrou nas fileiras: fica sempre no topo (o que carrega depois não empurra a tela)
@@ -1022,7 +1013,6 @@ public class TvCatalogActivity extends TvBase {
         /** o foco entrou num título da fileira: a área de cima passa a mostrar esse título */
         void rowFocus(RH h, JSONObject item, int pos, boolean has) {
             if (!has) return;
-            spotMode(true);   // o destaque fica fixo no título recomendado: o foco nas filas só o encolhe (sem trocar de imagem)
             prefetchBelow(h);
         }
 

@@ -401,7 +401,23 @@ public class TvHomeActivity extends TvBase {
         contBox.addView(contList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         lower.addView(contBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(lower, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        setContentView(root);
+        // o destaque é a primeira secção da página: com o foco nos serviços ou no Continuar a ver, a página sobe e ele sai do ecrã; com o foco nos botões (ou no topo) volta.
+        // Só uma translação da coluna (sem novo desenho nem carregamentos); o fundo liso cobre o que fica a descoberto em baixo.
+        FrameLayout stage = new FrameLayout(this);
+        stage.setBackgroundColor(BG);
+        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        final boolean[] up = new boolean[1];
+        stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
+            if (newF == null) return;
+            boolean inHero = false;
+            for (android.view.ViewParent q = newF.getParent(); q != null; q = q.getParent()) if (q == hero) { inHero = true; break; }
+            if (up[0] == !inHero) return;
+            up[0] = !inHero;
+            root.animate().cancel();
+            root.animate().translationY(up[0] ? -hero.getHeight() : 0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        });
+        hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> { if (up[0] && b - t != ob - ot) root.setTranslationY(-(b - t)); });
+        setContentView(stage);
         loadSavedFeatures();
         int first0 = nextRec(-1, 1);
         showRec(first0 >= 0 ? first0 : 0, true);
