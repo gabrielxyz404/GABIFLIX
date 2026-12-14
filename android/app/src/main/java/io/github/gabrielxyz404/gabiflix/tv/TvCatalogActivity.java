@@ -68,7 +68,7 @@ public class TvCatalogActivity extends TvBase {
 
     /** altura (dp) da lista de uma fileira */
     private int listDp() { return Ui.POSTER_H + 14; }
-    private static final int SPOT_FULL_DP = 241;   // 482 e 352 px de desenho (1080p)
+    private static final int SPOT_FULL_DP = 261;   // 522 px de desenho (1080p), mais o cabeçalho
     private static final int TITLE_SP = 30, TITLE_LONG_SP = 23;
     private static final int CARD_MARGIN_DP = 28, PANEL_W_DP = 600;
 
@@ -403,7 +403,7 @@ public class TvCatalogActivity extends TvBase {
             return false;
         });
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.du(this, 1100), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.TOP);   // ancorado em cima: mudar de uma para duas linhas só mexe no que está por baixo
-        pl.leftMargin = Math.max(0, Ui.safeX(this) - bp); pl.topMargin = spotExtra + Ui.du(this, 24);
+        pl.leftMargin = Math.max(0, Ui.safeX(this) - bp); pl.topMargin = spotExtra + Ui.du(this, 64);
         spotCard.addView(spotBox, pl);
         root.addView(spotCard, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP) + spotExtra));
     }

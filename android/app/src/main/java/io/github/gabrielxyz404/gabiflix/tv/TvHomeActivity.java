@@ -166,7 +166,7 @@ public class TvHomeActivity extends TvBase {
      * imagem, sem caixa) e uma faixa clara de sombra em cima (logo e botões). Em vez de três vistas translúcidas por cima da imagem a cada quadro, a imagem é uma só textura opaca.
      */
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
-        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v3";
+        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v4";
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
             android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
             out.setHasAlpha(false);
@@ -517,7 +517,7 @@ public class TvHomeActivity extends TvBase {
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
-                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.3f), new HeroScrim()).dontAnimate()
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.1f), new HeroScrim()).dontAnimate()
                     .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                         @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) {
                             if (alive() && seq == heroSeq) { recReal = true; paintPanel(s, f); }   // sem a imagem nova: fica a anterior
