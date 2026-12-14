@@ -5,9 +5,17 @@ name: Web - provas (sem publicar)
 # - job "web" (Chromium e WebKit, telemóvel e Mac, com conta e addons simulados; só dados inventados): ficha do telemóvel e larga, Mac sem barra lateral, janela de fontes, menu, Mais Tarde,
 #   página de Addons, Definições e rotas herdadas, raiz leve, entrada do Teste de legendas, a página de cada serviço (desenho «Vidro», com capturas) e a caça-bugs; mais a fluidez antes (main) x depois no Chromium.
 # Dispara ao enviar um branch chamado web-run-<nome>; os resultados vão para web-out-<nome>-<motor>.
+# Só correm as provas ligadas aos ficheiros que o ramo muda em relação à origin/main (tools/provas-mapa.json, escolhidas por tools/provas-selecionar.py; as outras ficam «saltada: <nome>»).
+# Se algo partilhado muda (ui/index.html, app/router/shell, base.css, este ficheiro, ...), se o cálculo falha ou se a entrada manual «tudo» vem a true, correm todas.
 on:
   push:
     branches: ['web-run-**']
+  workflow_dispatch:
+    inputs:
+      tudo:
+        description: 'Correr todas as provas e os passos de fluidez (sem escolher pelos ficheiros mudados)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -56,6 +64,15 @@ jobs:
           git worktree add --detach /tmp/ref-fluidez 9ffae1f51
           (cd /tmp/ref-fluidez && nohup python3 -m http.server 8097 >/tmp/srv-ref.log 2>&1 &)
           sleep 2; for p in 8099 8098 8097; do curl -sI http://localhost:$p/ui/index.html | head -1; done
+      - name: Selecionar as provas pelos ficheiros mudados
+        id: sel
+        env:
+          TUDO: ${{ inputs.tudo }}
+        run: |
+          # falha para o lado seguro: se o cálculo der erro, o script escolhe tudo
+          if [ "$TUDO" = true ]; then python3 tools/provas-selecionar.py --tudo
+          else python3 tools/provas-selecionar.py || { echo "::warning::seleção falhou, corre tudo"; python3 tools/provas-selecionar.py --tudo; }
+          fi
       - name: Provas
         id: provas
         env:
@@ -67,7 +84,9 @@ jobs:
           cd tools/ui-propria-test
           # prova <nome> <script> [VAR=valor ...]: corre o script, guarda o registo e as capturas em /tmp/out/<nome>, junta o nome às falhas se sair com erro
           prova() {
-            n=$1; s=$2; shift 2; mkdir -p /tmp/out/$n
+            n=$1; s=$2; shift 2
+            grep -qx "$n" /tmp/provas-sel.txt || { echo "saltada: $n"; return 0; }
+            mkdir -p /tmp/out/$n
             echo "::group::$n"
             env OUT=/tmp/out/$n SHOTS=/tmp/out/$n "$@" python3 $s 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/$n.log
             r=${PIPESTATUS[0]}; echo "::endgroup::"
@@ -99,11 +118,14 @@ jobs:
           prova ecra-todo ecra_todo.py   # telemóvel: o topo de cada rota desenha por trás da barra de estado (inset simulado de 32 e 48 px) e o conteúdo começa abaixo dele
           if [ "$ENGINE" = chromium ]; then
             prova bugs bugs_fluidez.py
-            grep -q '^BUG ' /tmp/out/bugs.log && { echo "::error::bugs_fluidez encontrou BUG"; echo bugs-BUG >> /tmp/falhas.txt; }
+            [ -f /tmp/out/bugs.log ] && grep -q '^BUG ' /tmp/out/bugs.log && { echo "::error::bugs_fluidez encontrou BUG"; echo bugs-BUG >> /tmp/falhas.txt; }
           fi
           echo "falhas: $(cat /tmp/falhas.txt | tr '\n' ' ')"
+      - name: Fluidez saltada (o ramo não mexe no CSS/JS das páginas medidas)
+        if: matrix.motor == 'chromium' && steps.sel.outputs.fluidez != 'sim'
+        run: echo "saltada - fluidez (antes x depois, página de serviço e filas) - nenhum ficheiro medido mudou em relação à origin/main"
       - name: Fluidez antes (main) x depois, 3 rondas alternadas (só Chromium)
-        if: matrix.motor == 'chromium'
+        if: matrix.motor == 'chromium' && steps.sel.outputs.fluidez == 'sim'
         id: fluidez
         continue-on-error: true
         env:
@@ -117,7 +139,7 @@ jobs:
           done
           python3 relatorio_fluidez.py /tmp/out/fluidez | tee /tmp/out/fluidez/relatorio.md
       - name: "Fluidez da rolagem da página de serviço (telemóvel, CPU 4x), referência 9ffae1f51 x main x esta versão (só Chromium)"
-        if: matrix.motor == 'chromium'
+        if: matrix.motor == 'chromium' && steps.sel.outputs.fluidez == 'sim'
         continue-on-error: true
         env:
           OUT: /tmp/out/fluidez-servico
@@ -125,7 +147,7 @@ jobs:
           mkdir -p /tmp/out/fluidez-servico; cd tools/ui-propria-test
           BASES="9ffae=http://localhost:8097|main=http://localhost:8098|novo=http://localhost:8099" REF=9ffae NOVO=novo MARGEM=40 RONDAS=4 CPU=4 SERV=netflix,disney JSON=cpu4 python3 fluidez_servico.py 2>&1 | grep -v '^Task\|^task' | tee /tmp/out/fluidez-servico/fluidez-servico.log
       - name: "Fling horizontal das filas (Top 10 e Filmes em alta), referência 9ffae1f51 x esta versão: rasterização e capas que entram sem imagem (só Chromium)"
-        if: matrix.motor == 'chromium'
+        if: matrix.motor == 'chromium' && steps.sel.outputs.fluidez == 'sim'
         continue-on-error: true
         env:
           OUT: /tmp/out/filas-fluidez

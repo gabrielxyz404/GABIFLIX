@@ -1,0 +1,62 @@
+{
+  "_nota": "Usado por tools/provas-selecionar.py (passo Selecionar do web-test.yml). Padroes estilo fnmatch ('*' apanha tambem '/'). Ordem de decisao por ficheiro mudado: (1) corresponde a 'tudo' -> corre tudo; (2) corresponde a alguma prova -> essas provas; (3) corresponde a 'ignorar' -> nada; (4) desconhecido -> corre tudo (lado seguro).",
+  "tudo": [
+    ".github/workflows/web-test.yml",
+    "tools/provas-mapa.json",
+    "tools/provas-selecionar.py",
+    "ui/index.html",
+    "ui/js/app.js", "ui/js/router.js", "ui/js/shell.js", "ui/js/fp.js", "ui/js/scale.js", "ui/js/store.js", "ui/js/api.js", "ui/js/data.js",
+    "ui/js/toast.js", "ui/js/menu-v.js", "ui/js/player.js", "ui/js/addons.js",
+    "ui/css/base.css", "ui/css/comum*.css", "ui/css/aspeto.css", "ui/css/variants.css",
+    "ui/img/*", "data/*", "fonts/*", "images/*", "favicons/*",
+    "tools/ui-propria-test/common.py", "tools/ui-propria-test/mocks.py", "tools/ui-propria-test/mock_server.py", "tools/ui-propria-test/estados.py",
+    "tools/ui-propria-test/ficha_mac.py"
+  ],
+  "ignorar": [
+    "android/*", "mac/*", "tv/*", "privado/*",
+    "*.md", "*.txt", "LICENSE*", "VERSAO", "CLAUDE.md",
+    ".github/workflows/*",
+    "tools/ui-propria-test/android_*", "tools/ui-propria-test/relatorio_fluidez.py",
+    "tools/android-*", "tools/assinatura*", "tools/audio-integra/*", "tools/bug-sweep/*", "tools/legendas*/*", "tools/legenda-pre/*", "tools/mac-*",
+    "tools/modo-verdade/*", "tools/pacote-b-test/*", "tools/player*/*", "tools/publicar/*", "tools/relatorios/*", "tools/silero-java/*", "tools/traducao/*",
+    "tools/tv-*", "tools/versao/*", "tools/graphify-mapa.py", "tools/ilustracoes/*", "tools/elenco-fotos/*", "tools/logos-medir.py",
+    "tools/build-*.mjs", "tools/continuar-netflix-test/*", "tools/filtro-genero-test/*", "tools/versao-fonte/*", "tools/ui-versao.py", "tools/fontes-fixtures/gerar.py", "tools/fontes-fixtures/inputs.py", "tools/fontes-fixtures/*.test.js", "tools/fontes-fixtures/res4k.json"
+  ],
+  "provas": {
+    "abertura": ["tools/ui-propria-test/abertura.py", "ui/css/abertura.css", "ui/js/abertura.js", "ui/js/v-home.js", "ui/js/v-inicio.js", "ui/css/inicio.css", "ui/js/v-search.js", "ui/js/v-library.js"],
+    "ficha-tel": ["tools/ui-propria-test/ficha_tel.py", "@ficha"],
+    "ficha-mac": ["@ficha"],
+    "mac-capa": ["tools/ui-propria-test/mac_capa.py", "@ficha"],
+    "ficha-fixes": ["tools/ui-propria-test/ficha_fixes.py", "@ficha"],
+    "trailer-tel": ["tools/ui-propria-test/trailer_tel.py", "tools/ui-propria-test/trailer_stub.js", "@ficha"],
+    "mac-ajustes": ["tools/ui-propria-test/mac_ajustes.py", "@ficha", "@servico", "ui/js/v-library.js", "ui/css/maistarde.css", "ui/js/v-search.js", "ui/css/search.css", "ui/js/v-settings.js", "ui/css/settings.css"],
+    "fontes": ["tools/ui-propria-test/fontes_web.py", "tools/ui-propria-test/fontes_mock.py", "tools/fontes-fixtures/fixtures.json", "ui/js/fontes.js", "ui/js/v-fontes.js", "ui/css/fontes.css", "ui/js/sources.js", "ui/js/v-detail.js", "ui/css/detail.css", "ui/js/continuar.js"],
+    "menu": ["tools/ui-propria-test/menu_test.py", "ui/js/v-home.js", "ui/js/v-inicio.js", "ui/css/inicio.css", "ui/js/v-settings.js", "ui/css/settings.css"],
+    "maistarde": ["tools/ui-propria-test/maistarde_v2.py", "@maistarde"],
+    "maistarde-nova": ["tools/ui-propria-test/maistarde_nova.py", "@maistarde", "ui/js/v-search.js"],
+    "addons": ["tools/ui-propria-test/addons_painel.py", "ui/js/v-addons.js", "ui/css/addons.css"],
+    "limpar": ["tools/ui-propria-test/limpar_stremio.py", "ui/js/v-*.js", "ui/css/*.css", "ui/js/similar.js", "ui/js/pessoas.js", "ui/js/trailer.js", "ui/js/logos.js"],
+    "raiz": ["tools/ui-propria-test/raiz_leve.py", "index.html", "service-worker.js", "manifest.json"],
+    "subtest": ["tools/ui-propria-test/subtest_botao.py", "ui/js/v-settings.js", "ui/css/settings.css"],
+    "inicio-ordem": ["tools/ui-propria-test/inicio_ordem.py", "@inicio"],
+    "inicio-fluidez": ["tools/ui-propria-test/inicio_fluidez.py", "tools/ui-propria-test/fluidez.py", "@inicio"],
+    "servico-final": ["tools/ui-propria-test/servico_final.py", "@servico"],
+    "filas-pre": ["tools/ui-propria-test/filas_pre.py", "@servico"],
+    "servico-topo-a": ["tools/ui-propria-test/servico_topo_a.py", "@servico"],
+    "servico-nova": ["tools/ui-propria-test/servico_nova.py", "@servico"],
+    "login-nova": ["tools/ui-propria-test/login_nova.py", "ui/js/v-login.js", "ui/css/login.css"],
+    "ecra-todo": ["tools/ui-propria-test/ecra_todo.py", "tools/ui-propria-test/trailer_tel.py", "tools/ui-propria-test/trailer_stub.js", "ui/js/*", "ui/css/*"],
+    "bugs": ["tools/ui-propria-test/bugs_fluidez.py", "ui/js/*", "ui/css/*"]
+  },
+  "grupos": {
+    "ficha": ["ui/js/v-detail.js", "ui/css/detail.css", "ui/js/trailer.js", "ui/js/similar.js", "ui/js/pessoas.js", "ui/js/logos.js", "ui/js/continuar.js", "ui/js/sources.js",
+              "ui/js/fontes.js", "ui/js/v-fontes.js", "ui/css/fontes.css"],
+    "servico": ["ui/js/v-service.js", "ui/css/service.css", "ui/js/logos.js"],
+    "inicio": ["ui/js/v-inicio.js", "ui/js/v-home.js", "ui/css/inicio.css", "ui/js/logos.js", "ui/js/v-service.js", "ui/css/service.css"],
+    "maistarde": ["ui/js/v-library.js", "ui/css/maistarde.css", "ui/css/search.css"]
+  },
+  "fluidez": [
+    "tools/ui-propria-test/fluidez.py", "tools/ui-propria-test/fluidez_servico.py", "tools/ui-propria-test/filas_fluidez.py",
+    "ui/js/v-service.js", "ui/css/service.css", "ui/js/logos.js", "ui/js/v-inicio.js", "ui/css/inicio.css"
+  ]
+}
