@@ -43,6 +43,22 @@ def abrir(pg, sv):
     pg.goto(BASE + "/ui/index.html#/servico/" + sv); pg.wait_for_selector(".fp-hero-bg.is-ready", timeout=25000); pg.wait_for_selector(".fp-row-track .fp-poster.is-filled.img-ready", timeout=25000); pg.wait_for_timeout(1500)
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(250)
 
+TOPO = """(mac) => { var top = document.querySelector('.fp-vd-top'), row = document.querySelector('.fp-vd-chips-row'), bd = document.querySelector('.fp-ctab-body'), f = bd && bd.firstElementChild, sub = bd && bd.querySelector('.fp-sub'), sb = sub && sub.querySelector('.fp-sub-b');
+  var edge = (mac ? top : row).getBoundingClientRect().bottom, fr = f && f.getBoundingClientRect(), sr = sb && sb.getBoundingClientRect(), nx = sub && sub.nextElementSibling, nr = nx && nx.getBoundingClientRect();
+  return { edge: edge, first: fr && fr.top, firstDoc: fr && fr.top + scrollY, subTop: sr && sr.top, subBottom: sr && sr.bottom, nextTop: nr && nr.top, rowTop: row.getBoundingClientRect().top } }"""
+def topo_livre(pg, nome, mac):
+    """(a) nada do conteúdo fica por baixo do cabeçalho fixo (1.ª coisa do separador e, nas marcas, a 2.ª fila Filmes/Séries com o título da secção por baixo); no telemóvel esconder a fila ao deslizar não move o conteúdo."""
+    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m = pg.evaluate(TOPO, mac)
+    ok = m["first"] is not None and m["first"] >= m["edge"] - 0.5
+    if m["subTop"] is not None: ok = ok and m["subTop"] >= m["edge"] + 7.5 and (m["nextTop"] is None or m["nextTop"] >= m["subBottom"] + 8)
+    check(f"{nome}: o conteúdo começa abaixo do cabeçalho (nada tapado)", ok, {k: (round(v, 1) if isinstance(v, float) else v) for k, v in m.items()})
+    if not mac:
+        for _ in range(4): pg.evaluate("window.scrollBy(0, 12)"); pg.wait_for_timeout(60)
+        pg.wait_for_timeout(350); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m2 = pg.evaluate(TOPO, mac)
+        check(f"{nome}: sem saltos (CLS) ao esconder/mostrar a fila", abs(m2["firstDoc"] - m["firstDoc"]) < 0.5, [m["firstDoc"], m2["firstDoc"]])
+def clica(pg, txt):
+    pg.click(f".fp-ctab[aria-label='{txt}'], .fp-ctab:has-text('{txt}')"); pg.wait_for_timeout(1500)
+
 mac_ref = {}; lgs = {}
 def backdrop_renderizado(b):
     """O WebKit do Playwright no Linux (CI) não desenha o backdrop-filter nas capturas (o do Mac da app desenha). Sonda: um painel com brightness(0) por cima de branco tem de sair escuro."""
@@ -129,6 +145,25 @@ with sync_playwright() as p:
             pg.click(".fp-sub-b:has-text('Séries')"); pg.wait_for_timeout(1500)
             sb2 = pg.evaluate("[[].map.call(document.querySelectorAll('.fp-row-title'),function(e){return e.textContent}), document.querySelectorAll('.fp-poster-grid .fp-poster.is-filled, .fp-poster-grid .fp-card').length]")
             check(f"{tag}: Marvel: «Séries» mostra a lista de séries", "Séries" in sb2[0] and "Filmes" not in sb2[0], sb2)
+        # cabeçalho fixo vs conteúdo, em vários serviços e separadores (telemóvel e Mac); 2.ª fila das marcas Disney
+        mac = prof == "mac"
+        for sv, tabs_ in [("netflix", ["Filmes", "Séries", "Em alta"]), ("disney", ["Pixar", "NatGeo", "Marvel"])]:
+            abrir(pg, sv)
+            for tb in tabs_:
+                lab = {"NatGeo": "National Geographic"}.get(tb, tb)
+                try: clica(pg, lab)
+                except Exception as e: print("INFO separador não encontrado:", sv, tb, str(e)[:80]); continue
+                topo_livre(pg, f"{tag} {sv} {tb}", mac)
+                if sv == "disney":
+                    pg.click(".fp-sub-b:has-text('Séries')"); pg.wait_for_timeout(1500); topo_livre(pg, f"{tag} {sv} {tb} Séries", mac)
+        if not mac and tag == "tel412":
+            # (b) logótipos das marcas nas pílulas com o mesmo tamanho ótico: altura visível a <= 25 % da mediana (~20 %: o Pixar é um wordmark largo) e largura <= 80 px
+            pg.evaluate("location.hash='#/'"); pg.wait_for_timeout(600); abrir(pg, "disney"); pg.wait_for_timeout(1000)
+            lg = pg.evaluate("[].map.call(document.querySelectorAll('.fp-ctabs .fp-ctab .fp-lg'), function(i){ var r = i.getBoundingClientRect(); return [i.closest('.fp-ctab').getAttribute('aria-label'), r.width, r.height] })")
+            if len(lg) >= 3:
+                hs = sorted(x[2] for x in lg); med = hs[len(hs) // 2]
+                check(f"{tag}: logótipos das marcas com altura próxima da mediana ({med:.1f} px, tolerância 25 %) e largura <= 80 px", all(abs(x[2] - med) <= 0.25 * med and x[1] <= 80.5 for x in lg), [(x[0], round(x[1], 1), round(x[2], 1)) for x in lg])
+            else: print("INFO logótipos das marcas ausentes (privado/servicos/marcas/ não existe): (b) não avaliado", lg, flush=True)
         if prof == "mac" and tag == "mac1440":
             # pior caso de legibilidade: imagem do destaque muito clara (quase branca); o vidro do Mac (película 0,21, mesma transparência) tem de dar >= 4,5:1 ao texto branco
             import io

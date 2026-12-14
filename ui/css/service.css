@@ -955,7 +955,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 .fp-vd-chips, .fp-vd-chips-row { display: contents; }
 .fp-vd-chips .fp-vd-back { display: none; }
 @media (max-width: 700px) {
-    html:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F); display: block; margin-bottom: 52px; padding-bottom: 0; }
+    html:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F); display: block; margin-bottom: 60px; padding-bottom: 0; }   /* 60 px = altura da fila de pílulas (.fp-vd-chips): com menos, o topo do primeiro bloco ficava por baixo dela */
     html:not([data-fp-app="mac"]) .fp-vd-chips { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 60px; overflow: hidden; pointer-events: none; }
     html:not([data-fp-app="mac"]) .fp-vd-chips-row {
         display: flex; align-items: center; gap: 4px; height: 60px; box-sizing: border-box; padding: 0 0 0 var(--vd-gut); background: var(--vd-topbg); pointer-events: auto;
@@ -982,9 +982,10 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { display: none; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab:focus-visible, html:not([data-fp-app="mac"]) .fp-vd-chips .fp-vd-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 22px; }
     /* marcas com logótipo (Disney+): o desenho dentro da pílula; no ativo (fundo branco) vira silhueta escura para se ler */
-    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab .fp-lg { display: block; flex: none; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab .fp-lg { display: block; flex: none; object-fit: contain; max-height: 20px; max-width: 80px; pointer-events: none; -webkit-user-drag: none; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { margin-top: 8px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-sub { margin: 0 0 16px; padding-top: 8px; }   /* 2.ª fila: 8 px por cima como a fila de cima (padding: a margem fundia-se com a reserva do topo), título da secção sem colar */
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) {
     html:not([data-fp-app="mac"]) .fp-vd-chips-row, html:not([data-fp-app="mac"]) .fp-vd-top.is-chips-hidden .fp-vd-chips-row { transition: none; }

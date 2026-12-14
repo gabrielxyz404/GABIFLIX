@@ -169,6 +169,10 @@ public class TvCatalogActivity extends TvBase {
             if (!bid.isEmpty()) {
                 android.graphics.Bitmap bm = ServiceLogos.brand(this, bid, logoH);
                 if (bm != null) {
+                    // mesma altura para todos deixava o wordmark largo (Pixar, ~5:1) muito maior que os outros: peso ótico igual (área ~ h·√a constante) e largura máxima
+                    float asp = ServiceLogos.aspect(bm);
+                    int hFit = Math.min(logoH, Math.min(Math.round(logoH * 1.8f / (float) Math.sqrt(asp)), Math.round(Ui.du(this, 150) / asp)));
+                    if (hFit < logoH) { android.graphics.Bitmap sm = ServiceLogos.brand(this, bid, Math.max(1, hFit)); if (sm != null) bm = sm; }
                     // o desenho é claro para o fundo escuro; sobre o branco (ativo ou foco) vira silhueta escura
                     android.graphics.drawable.BitmapDrawable light = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
                     android.graphics.drawable.BitmapDrawable dark = new android.graphics.drawable.BitmapDrawable(getResources(), bm);

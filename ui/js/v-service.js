@@ -637,7 +637,7 @@
                 if (bid) FP.logos.brand(bid, function (lg) {
                     if (!lg || !alive || my !== gen) return;
                     var im = FP.logos.img(lg, function () { b.textContent = t; b.classList.remove('has-logo'); b.removeAttribute('aria-label'); });
-                    var z = FP.logos.fit(lg, bid, { S: 36, hMax: 20, wMax: 96 }); im.style.height = z.h.toFixed(1) + 'px'; im.style.width = z.w.toFixed(1) + 'px';
+                    var z = FP.logos.fit(lg, bid, { S: 36, hMax: 20, wMax: 80 }); im.style.height = z.h.toFixed(1) + 'px'; im.style.width = z.w.toFixed(1) + 'px';
                     b.textContent = ''; b.classList.add('has-logo'); b.setAttribute('aria-label', t); b.appendChild(im);
                 });
                 bar.appendChild(b);
