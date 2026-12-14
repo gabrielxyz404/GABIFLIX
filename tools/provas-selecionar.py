@@ -3,6 +3,7 @@
 Uso: python3 tools/provas-selecionar.py [--tudo] [--ficheiros F1 F2 ...]   (sem --ficheiros: git diff --name-only origin/main...HEAD)
 Escreve /tmp/provas-sel.txt (uma prova por linha, ou a palavra TUDO) e, se houver $GITHUB_OUTPUT, fluidez=sim|nao.
 Qualquer falha ou ficheiro desconhecido -> TUDO (lado seguro). Nunca imprime nomes de ficheiros que não estejam no mapa."""
+import re
 import fnmatch, json, os, subprocess, sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,11 +17,26 @@ def mudados():
     if r.returncode != 0:   # checkout raso: traz só um pouco de história (nunca --unshallow) e tenta de novo
         sh("git", "fetch", "--no-tags", "--depth=300", "origin", "main")
         r = sh("git", "diff", "--name-only", "origin/main...HEAD")
+    alvo = ["origin/main...HEAD"]
     if r.returncode != 0:
+        alvo = ["origin/main", "HEAD"]
         r = sh("git", "diff", "--name-only", "origin/main", "HEAD")   # sem base comum: diferença direta
     if r.returncode != 0:
         return None
-    return [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    fs = [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    if "ui/index.html" in fs and so_versoes(sh("git", "diff", "-U0", *alvo, "--", "ui/index.html")):
+        fs.remove("ui/index.html")   # o ui-versao.py só trocou ?v=: não é mudança partilhada
+    return fs
+
+def so_versoes(r):
+    """True se a diferença do index.html só muda valores ?v= (feito pelo tools/ui-versao.py)."""
+    if r.returncode != 0:
+        return False
+    tira = lambda l: re.sub(r"\?v=[^\"'&\s>]*", "?v=", l[1:])
+    linhas = r.stdout.splitlines()
+    menos = sorted(tira(l) for l in linhas if l.startswith("-") and not l.startswith("---"))
+    mais = sorted(tira(l) for l in linhas if l.startswith("+") and not l.startswith("+++"))
+    return bool(menos) and menos == mais
 
 def casa(f, pads):
     return any(fnmatch.fnmatchcase(f, p) for p in pads)
