@@ -18,14 +18,12 @@ html[data-fp-app="mac"] input, html[data-fp-app="mac"] textarea { cursor: text; 
    O WebKit do Mac nem sempre expõe estas preferências: o atributo html[data-fp-rt] / html[data-fp-ct] é o gancho para a app nativa as ligar; as media queries valem onde existem. */
 @media (prefers-reduced-transparency: reduce) {
     html[data-fp-app="mac"] *, html[data-fp-app="mac"] *::before, html[data-fp-app="mac"] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-    html[data-fp-app="mac"] .fp-top::before { background: #0F0F14; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
     html[data-fp-app="mac"] .fp-menu, html[data-fp-app="mac"] .fp-genre-pop, html[data-fp-app="mac"] .fp-mt-pop, html[data-fp-app="mac"] .fp-mt-selbar, html[data-fp-app="mac"] .fp-sheet { background: #17171C; }
     html[data-fp-app="mac"] .fp-svcpage .fp-ctabs, html[data-fp-app="mac"] .fp-vd-field, html[data-fp-app="mac"] .fp-s .fp-s-chip { background: #1A1A21; }
     html[data-fp-app="mac"] .fp-svcpage .fp-hero-inner, html[data-fp-app="mac"] .fp-ini-panel::before { background: rgba(14, 10, 12, 0.92); }
     html[data-fp-app="mac"] .fp-ini-pblur { display: none; }
 }
 html[data-fp-app="mac"][data-fp-rt] *, html[data-fp-app="mac"][data-fp-rt] *::before, html[data-fp-app="mac"][data-fp-rt] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html[data-fp-app="mac"][data-fp-rt] .fp-top::before { background: #0F0F14; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 html[data-fp-app="mac"][data-fp-rt] .fp-menu, html[data-fp-app="mac"][data-fp-rt] .fp-genre-pop, html[data-fp-app="mac"][data-fp-rt] .fp-mt-pop, html[data-fp-app="mac"][data-fp-rt] .fp-mt-selbar, html[data-fp-app="mac"][data-fp-rt] .fp-sheet { background: #17171C; }
 html[data-fp-app="mac"][data-fp-rt] .fp-svcpage .fp-ctabs, html[data-fp-app="mac"][data-fp-rt] .fp-vd-field, html[data-fp-app="mac"][data-fp-rt] .fp-s .fp-s-chip { background: #1A1A21; }
 html[data-fp-app="mac"][data-fp-rt] .fp-svcpage .fp-hero-inner, html[data-fp-app="mac"][data-fp-rt] .fp-ini-panel::before { background: rgba(14, 10, 12, 0.92); }
@@ -34,12 +32,12 @@ html[data-fp-app="mac"][data-fp-rt] .fp-ini-pblur { display: none; }
 @media (prefers-contrast: more) {
     html[data-fp-app="mac"] { --fp-t2: #D0D0D8; --fp-t3: #BDBDC7; --fp-line: rgba(244, 244, 246, 0.3); }
     html[data-fp-app="mac"] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
-    html[data-fp-app="mac"] .fp-top::before, html[data-fp-app="mac"] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
+    html[data-fp-app="mac"] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
     html[data-fp-app="mac"] .fp-kbd, html[data-fp-app="mac"] .fp-ini-meta, html[data-fp-app="mac"] .fp-mt-sub { color: #D0D0D8; }
 }
 html[data-fp-app="mac"][data-fp-ct] { --fp-t2: #D0D0D8; --fp-t3: #BDBDC7; --fp-line: rgba(244, 244, 246, 0.3); }
 html[data-fp-app="mac"][data-fp-ct] :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
-html[data-fp-app="mac"][data-fp-ct] .fp-top::before, html[data-fp-app="mac"][data-fp-ct] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
+html[data-fp-app="mac"][data-fp-ct] .fp-menu { border-color: rgba(255, 255, 255, 0.5); }
 
 /* ---------- Definições e Addons no Mac (D14): coluna com largura confortável, texto mínimo de 13 px ---------- */
 html[data-fp-app="mac"] .fp-set.fp-sa { width: 100%; max-width: 720px; margin: 0 auto; padding-left: 28px; }
@@ -59,47 +57,54 @@ html[data-fp-ini="mac"] { --ini-base: #0B0B0F; --ini-base-rgb: 11, 11, 15; --ini
 html[data-fp-ini="mac"] body::after { content: none; }
 .fp-ini-mac { font-family: PlusJakartaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 
-/* topo: nome | pesquisa | menu */
-.fp-ini-mac .fp-ini-logo { position: static; transform: none; padding: 4px 8px 4px 0; }
-.fp-ini-mac .fp-ini-wm { font-weight: 600; }
-.fp-ini-mac .fp-ini-top > .fp-ini-round { margin-left: auto; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); }
-.fp-ini-mac .fp-ini-top > .fp-ini-round.is-open { background: rgba(11, 11, 15, 0.8); }
-html[data-fp-ini="mac"] .fp-ini-top.is-solid::before { box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); }
+/* topo (igual ao do telemóvel): só o nome «Frame»+«Play» à esquerda (depois dos botões da janela) e, à direita, a pesquisa e o menu como ícones simples, sem caixa nem fundo (só o hover); mais fino; nada por baixo dos semáforos */
+html[data-fp-ini="mac"] { --ini-top-h: 52px; }
+.fp-ini-mac .fp-ini-logo { position: static; transform: none; padding: 4px 8px 4px 0; min-height: 36px; }
+.fp-ini-mac .fp-ini-wm { font-weight: 600; font-size: 24px; }
+.fp-ini-mac .fp-ini-top > .fp-ini-round { margin-left: 2px; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: rgba(255, 255, 255, 0.82); }
+.fp-ini-mac .fp-ini-top > .fp-ini-round:hover, .fp-ini-mac .fp-ini-top > .fp-ini-round.is-open { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.fp-ini-mac .fp-ini-top > .fp-ini-round.is-open { background: none; }
+/* sem faixa nem caixa ao rolar: o fundo só desvanece por baixo do nome (sem aresta) */
+html[data-fp-ini="mac"] .fp-ini-top::before { bottom: -22px; background: linear-gradient(180deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.78) 58%, rgba(11, 11, 15, 0) 100%); box-shadow: none; }
 .fp-ini-find {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; width: min(440px, 34vw); height: 40px; padding: 0 12px 0 12px;
-    border-radius: 12px; background: rgba(11, 11, 15, 0.5); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.16); color: rgba(244, 244, 246, 0.72); font-size: 14px; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease;
+    display: flex; align-items: center; gap: 8px; height: 36px; margin-left: auto; padding: 0 8px; border-radius: 8px; color: rgba(244, 244, 246, 0.82); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease;
 }
 .fp-ini-find svg { flex: none; }
 .fp-ini-find-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fp-ini-find-k { flex: none; margin-left: auto; padding: 4px 7px; border-radius: 6px; background: rgba(244, 244, 246, 0.1); }
-.fp-ini-find:hover { background: rgba(11, 11, 15, 0.78); color: #F4F4F6; }
+.fp-ini-find-k { flex: none; padding: 0; background: none; color: rgba(244, 244, 246, 0.6); }
+.fp-ini-find:hover { background: rgba(255, 255, 255, 0.1); color: #F4F4F6; }
 .fp-ini-find:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 html[data-fp-ini="mac"] .fp-ini-top .fp-menu, html[data-fp-ini="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: auto; right: var(--ini-gut); transform-origin: top right; }
 @media (max-width: 700px) { .fp-ini-find { display: none; } }
 
 /* destaque: imagem até ao topo; degradês estáticos à esquerda e por baixo; o texto por cima, sem painel */
-html[data-fp-ini="mac"] .fp-ini-hero { height: clamp(500px, calc(64 * var(--vh)), 680px); border-radius: 0 0 20px 20px; background: #121217; }
-html[data-fp-ini="mac"] .fp-ini-hero::before { height: 120px; background: linear-gradient(180deg, rgba(11, 11, 15, 0.62), rgba(11, 11, 15, 0)); }
+/* a imagem desce mais --ini-fade por trás de «Os teus serviços» e desvanece até ao fundo (sem aresta, sem cantos redondos, sem faixa preta entre os dois); a margem negativa deixa a fila no mesmo sítio */
+html[data-fp-ini="mac"] { --ini-fade: 140px; }
+html[data-fp-ini="mac"] .fp-ini-hero { --ini-hero-h-now: clamp(500px, calc(64 * var(--vh)), 680px); height: calc(var(--ini-hero-h-now) + var(--ini-fade)); margin-bottom: calc(-1 * var(--ini-fade)); border-radius: 0; background: #0B0B0F; }
+html[data-fp-ini="mac"] .fp-ini-sec[aria-label="Os teus serviços"] { position: relative; z-index: 1; }
+html[data-fp-ini="mac"] .fp-ini-hero::before { height: 110px; background: linear-gradient(180deg, rgba(11, 11, 15, 0.55), rgba(11, 11, 15, 0)); }
 html[data-fp-ini="mac"] .fp-ini-hero::after {
     content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.88) 40%, rgba(11, 11, 15, 0.5) 52%, rgba(11, 11, 15, 0.1) 64%, rgba(11, 11, 15, 0) 74%), linear-gradient(0deg, rgba(11, 11, 15, 0.7) 0%, rgba(11, 11, 15, 0) 40%);
+    background: linear-gradient(90deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0.42) 26%, rgba(11, 11, 15, 0.14) 42%, rgba(11, 11, 15, 0) 52%),
+        linear-gradient(0deg, #0B0B0F 0%, rgba(11, 11, 15, 0.92) calc(var(--ini-fade) * 0.45), rgba(11, 11, 15, 0.5) calc(var(--ini-fade) + 70px), rgba(11, 11, 15, 0) calc(var(--ini-fade) + 250px));
 }
-html[data-fp-ini="mac"] .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: 68px; width: min(620px, 52%); padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+html[data-fp-ini="mac"] .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: calc(var(--ini-fade) + 56px); width: min(620px, 52%); padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
 html[data-fp-ini="mac"] .fp-ini-panel::before { content: none; }
 html[data-fp-ini="mac"] .fp-ini-badge { display: none; }
-html[data-fp-ini="mac"] .fp-ini-tag { padding: 0; border-radius: 0; background: none; font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: rgba(244, 244, 246, 0.82); text-shadow: none; }
+html[data-fp-ini="mac"] .fp-ini-tag { padding: 0; border-radius: 0; background: none; font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: rgba(250, 250, 252, 0.94); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 html[data-fp-ini="mac"] .fp-ini-tag-svc { font-weight: 700; color: var(--ini-fg, #fff); }
-html[data-fp-ini="mac"] .fp-ini-title { margin-top: 8px; font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 64px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.04; text-shadow: none; -webkit-line-clamp: 2; cursor: pointer; }
+html[data-fp-ini="mac"] .fp-ini-title { margin-top: 8px; font-family: Outfit, PlusJakartaSans, system-ui, sans-serif; font-size: 64px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.04; -webkit-line-clamp: 2; cursor: pointer; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 html[data-fp-ini="mac"] .fp-ini-title.is-long { font-size: 52px; }
 html[data-fp-ini="mac"] .fp-ini-title.is-xl { font-size: 40px; }
-html[data-fp-ini="mac"] .fp-ini-meta { margin-top: 8px; font-size: 15px; color: rgba(244, 244, 246, 0.78); text-shadow: none; }
+html[data-fp-ini="mac"] .fp-ini-meta { margin-top: 8px; font-size: 15px; color: rgba(250, 250, 252, 0.92); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 html[data-fp-ini="mac"] .fp-ini-actions { gap: 10px; margin-top: 26px; padding-top: 0; }
 html[data-fp-ini="mac"] .fp-ini-btn { height: 48px; border-radius: 12px; background: rgba(244, 244, 246, 0.16); text-shadow: none; font-weight: 600; transition: transform 0.12s ease, background-color 0.15s ease; }
 html[data-fp-ini="mac"] .fp-ini-btn.is-primary { background: #F4F4F6; color: #0B0B0F; padding: 0 28px; }
 html[data-fp-ini="mac"] .fp-ini-btn.is-later.is-on { background: rgba(244, 244, 246, 0.16); }
 html[data-fp-ini="mac"] .fp-ini-btn.is-info { display: none; }
 html[data-fp-ini="mac"] .fp-ini-btn:hover:not(.is-primary) { background: rgba(244, 244, 246, 0.26); }
-html[data-fp-ini="mac"] .fp-ini-pager { top: auto; bottom: 30px; left: var(--ini-gut); right: auto; gap: 4px; padding: 0; background: none; border-radius: 0; }
+html[data-fp-ini="mac"] .fp-ini-pager { display: none; top: auto; bottom: calc(var(--ini-fade) + 22px); left: var(--ini-gut); right: auto; gap: 4px; padding: 0; background: none; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { html[data-fp-ini="mac"] .fp-ini-pager { display: flex; } }   /* sem rotação automática (A11) o indicador é a forma de mudar de destaque */
 html[data-fp-ini="mac"] .fp-ini-pg { width: 14px; height: 2px; border-radius: 2px; background: rgba(244, 244, 246, 0.4); }
 html[data-fp-ini="mac"] .fp-ini-pg.is-on { width: 32px; background: #E50914; }
 html[data-fp-ini="mac"] .fp-ini-pg::after { inset: -21px -2px; }
@@ -127,29 +132,63 @@ html[data-fp-ini="mac"] .fp-ini-svcs { --w: 150px; --h: 96px; display: grid; gri
 @media (prefers-reduced-motion: reduce) { html[data-fp-ini="mac"] .fp-ini-btn, .fp-ini-mac .fp-ini-svc, .fp-ini-find { transition: none; } }
 
 /* =====================================================================================================================
-   Página de cada serviço no Mac e no navegador largo (D1, D11): o destaque sem caixa de vidro (texto sobre um degradê escuro à esquerda), um só botão principal branco,
-   e a cor do serviço só no topo da página, a desvanecer para o preto da app. Sem backdrop-filter novo (o destaque perde o seu).
+   Página de cada serviço no Mac e no navegador largo (como na TV e no telemóvel): o destaque de lado a lado e até ao topo (sem retângulo nem margens), a imagem a toda a largura alinhada ao topo,
+   só uma sombra LEVE à esquerda onde está o texto, logótipo + separadores em texto simples por cima da imagem (sem caixa nem pílula, ativo sublinhado) e a imagem a desvanecer até ao fundo por trás do título da 1.ª fila.
+   Sem vidro nem backdrop-filter; só degradês estáticos.
    ===================================================================================================================== */
 @media (min-width: 701px) {
-    html[data-fp-route="servico"] { background-color: #0B0B0F !important; }
-    html[data-fp-route="servico"] body::after { position: absolute; left: 0; top: 0; width: 100%; height: 520px; background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 20%, #0B0B0F) 0%, #0B0B0F 100%); }
-    .fp-svcpage .fp-hero { height: 440px; border: 0; border-radius: 20px; box-shadow: none; background: #16161C; }
-    .fp-svcpage .fp-hero::after { display: none; }
-    .fp-svcpage .fp-hero-inner.is-flatm {
-        top: 0; bottom: 0; left: 0; right: auto; width: min(64%, 760px); padding: 0 120px 48px 56px; justify-content: flex-end; border: 0; border-radius: 0; overflow: visible; isolation: auto; box-sizing: border-box;
-        background: linear-gradient(90deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.9) calc(100% - 120px), rgba(11, 11, 15, 0) 100%); -webkit-backdrop-filter: none; backdrop-filter: none;
+    html[data-fp-route="servico"] { background-color: #0B0B0F !important; --svc-gut: 36px; --svc-fade: 110px; }
+    html[data-fp-route="servico"] body::after { display: none; }
+    html[data-fp-route="servico"] #view, html[data-fp-app="mac"][data-fp-route="servico"] #view { margin-left: 0; margin-right: 0; }
+    html[data-fp-route="servico"] .fp-svcpage { position: relative; padding-left: var(--svc-gut); padding-right: var(--svc-gut); }
+    /* topo por cima da imagem: nome do serviço, separadores e pesquisa; deixa o espaço dos botões da janela */
+    html[data-fp-route="servico"] .fp-vd-top { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 56px; margin: 0; padding: 0 var(--svc-gut) 0 var(--svc-gut); gap: 20px; }
+    html[data-fp-app="mac"]:not([data-fp-fs])[data-fp-route="servico"] .fp-vd-top { padding-left: 73.5px; }
+    html[data-fp-route="servico"] .fp-vd-head { display: flex; align-items: center; gap: 6px; padding: 0; }
+    html[data-fp-route="servico"] .fp-vd-search, html[data-fp-route="servico"] .fp-vd-bar-name { display: none; }
+    html[data-fp-route="servico"] .fp-vd-back { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; margin: 0 0 0 -8px; padding: 0; border: 0; border-radius: 8px; background: none; color: rgba(255, 255, 255, 0.85); }
+    html[data-fp-route="servico"] .fp-vd-back:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    html[data-fp-route="servico"] .fp-vd-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    html[data-fp-route="servico"] .fp-vd-title { display: flex; align-items: center; flex: none; height: 36px; padding: 0 6px 0 0; font: 600 18px Outfit, PlusJakartaSans, system-ui, sans-serif; color: #fff; }
+    html[data-fp-route="servico"] .fp-vd-title .fp-lg { display: block; flex: none; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+    html[data-fp-route="servico"] .fp-svcpage .fp-ctabs { display: flex; gap: 26px; align-items: center; height: 36px; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+    html[data-fp-route="servico"] .fp-svcpage .fp-ctab { position: relative; flex: none; height: 36px; padding: 0 1px; border-radius: 0; background: none; overflow: visible; font-size: 15px; font-weight: 500; color: rgba(250, 250, 252, 0.74); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+    html[data-fp-route="servico"] .fp-svcpage .fp-ctab:hover { color: #fff; }
+    html[data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active { color: #fff; font-weight: 600; background: none; }
+    html[data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active::after { display: block; content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
+    html[data-fp-route="servico"] .fp-svcpage .fp-ctab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+    html[data-fp-route="servico"] .fp-vd-field { margin-left: auto; width: min(300px, 26vw); height: 36px; gap: 8px; padding: 0 10px; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.16); color: rgba(244, 244, 246, 0.72); font-size: 14px; }
+    html[data-fp-route="servico"] .fp-vd-field:hover { background: rgba(11, 11, 15, 0.7); }
+    html[data-fp-route="servico"] .fp-vd-field input::placeholder { color: rgba(244, 244, 246, 0.72); opacity: 1; }
+    html[data-fp-route="servico"] .fp-vd-field .fp-kbd { flex: none; color: rgba(244, 244, 246, 0.6); }
+    html[data-fp-route="servico"] .fp-vd-field:focus-within .fp-kbd { display: none; }
+    /* destaque: de lado a lado e até ao topo */
+    .fp-svcpage .fp-hero { height: 560px; margin: 0 calc(-1 * var(--svc-gut, 36px)) calc(-1 * var(--svc-fade, 110px)); border: 0; border-radius: 0; box-shadow: none; background: #0B0B0F; }
+    .fp-svcpage .fp-hero-bg { object-fit: cover; object-position: center top; }
+    .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; background: linear-gradient(180deg, rgba(11, 11, 15, 0.55), rgba(11, 11, 15, 0)); }
+    .fp-svcpage .fp-hero::after {
+        content: ""; display: block; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+        background: linear-gradient(90deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0.42) 26%, rgba(11, 11, 15, 0.14) 42%, rgba(11, 11, 15, 0) 52%),
+            linear-gradient(0deg, #0B0B0F 0%, rgba(11, 11, 15, 0.9) calc(var(--svc-fade, 110px) * 0.5), rgba(11, 11, 15, 0.45) calc(var(--svc-fade, 110px) + 60px), rgba(11, 11, 15, 0) calc(var(--svc-fade, 110px) + 220px));
     }
-    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-tag { padding: 0; border-radius: 0; background: none; color: rgba(255, 255, 255, 0.82); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; text-shadow: none; }
-    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title { margin-top: 8px; font: 600 56px/1.04 Outfit, Inter, system-ui, sans-serif; letter-spacing: -0.01em; text-shadow: none; }
+    .fp-svcpage .fp-hero-inner.is-flatm {
+        z-index: 2; top: 0; bottom: 0; left: 0; right: auto; width: min(60%, 720px); padding: 0 40px calc(var(--svc-fade, 110px) + 40px) var(--svc-gut, 36px); justify-content: flex-end; border: 0; border-radius: 0; overflow: visible; isolation: auto; box-sizing: border-box;
+        background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-tag { padding: 0; border-radius: 0; background: none; color: rgba(250, 250, 252, 0.94); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title { margin-top: 8px; font: 600 56px/1.04 Outfit, Inter, system-ui, sans-serif; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title.is-long { font-size: 46px; }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-title.is-xl { font-size: 36px; }
-    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-meta { margin-top: 8px; font-size: 15px; color: rgba(255, 255, 255, 0.78); text-shadow: none; }
+    .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-meta { margin-top: 8px; font-size: 15px; color: rgba(250, 250, 252, 0.92); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-actions { gap: 10px; margin-top: 24px; }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn { height: 48px; border-radius: 12px; text-shadow: none; }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn.is-primary { background: #F4F4F6; color: #0B0B0F; padding: 0 28px; }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn.is-later { width: auto; padding: 0 20px; background: rgba(255, 255, 255, 0.16); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn.is-later.is-on { background: rgba(255, 255, 255, 0.16); }
     .fp-svcpage .fp-hero-inner.is-flatm .fp-hero-btn.is-info { display: none; }
+    /* as filas ficam por cima do fim da imagem; sem destaque (outros separadores) o conteúdo começa por baixo do topo */
+    .fp-svcpage .fp-ctab-body > .fp-hero + * { position: relative; z-index: 1; }
+    .fp-svcpage .fp-ctab-body:not(:has(> .fp-hero)) { padding-top: 84px; }
 }
 
 /* =====================================================================================================================
@@ -188,3 +227,40 @@ html[data-fp-mtnm] .fp-mt-art { width: auto; height: auto; margin-bottom: 22px; 
 html[data-fp-mtnm] .fp-mt-eh { font: 600 22px/1.25 Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; }
 html[data-fp-mtnm] .fp-mt-ep { font-size: 15px; color: #A1A1AA; }
 html[data-fp-mtnm] .fp-mt-cta { height: 48px; border-radius: 12px; font-weight: 600; font-size: 15px; }
+
+
+/* =====================================================================================================================
+   TOPO do Mac (igual ao do telemóvel, adaptado à janela): mais fino (52 px), SEM pílula, caixa, moldura nem desfoque; só o nome «Frame»+«Play» pequeno, o título da página e a seta de voltar,
+   e à direita ícones simples sem fundo (ecrã inteiro, menu) com hover. Por trás só um degradê escuro suave que desvanece (sem aresta) para o texto se ler sobre o conteúdo.
+   Deixa livre o espaço dos botões da janela (padding-left 73.5 px, fora do ecrã inteiro) e a faixa continua a arrastar a janela (shell.js).
+   ===================================================================================================================== */
+html[data-fp-app="mac"] { --fp-mac-top: 52px; }
+html[data-fp-app="mac"] .fp-top { height: var(--fp-mac-top); padding: 0 20px 0 20px; justify-content: flex-start; }
+html[data-fp-app="mac"]:not([data-fp-fs]) .fp-top { padding-left: 73.5px; }
+html[data-fp-app="mac"][data-fp-route] .fp-top::before { top: 0; left: 0; right: 0; bottom: -20px; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.78) 58%, rgba(11, 11, 15, 0) 100%); }
+html[data-fp-app="mac"][data-fp-route="detail"] .fp-top::before { background: linear-gradient(180deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0) 100%); }
+html[data-fp-app="mac"] .fp-top-btn { width: 36px; height: 36px; min-width: 36px; margin: 0 0 0 4px; border-radius: 8px; opacity: 0.78; transition: background-color 0.15s ease, opacity 0.15s ease; }
+html[data-fp-app="mac"] .fp-top-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+html[data-fp-app="mac"] .fp-top-menu, html[data-fp-app="mac"] .fp-top-fs { margin: 0 0 0 4px; }
+html[data-fp-app="mac"] .fp-top-menu.is-open { background: none; opacity: 1; }
+html[data-fp-app="mac"] .fp-top-back { margin: 0 4px 0 -8px; }
+html[data-fp-app="mac"] .fp-top-home:not([hidden]) { width: auto; height: 36px; margin: 0 6px 0 0; padding: 0 6px; border-radius: 8px; transition: none; }
+html[data-fp-app="mac"] .fp-top-home:hover, html[data-fp-app="mac"] .fp-top-home:active { transform: none; }
+html[data-fp-app="mac"] .fp-top-wm { font-size: 22px; font-weight: 600; pointer-events: none; }
+html[data-fp-app="mac"] .fp-logo { height: 36px; gap: 0; padding-left: 0; }
+html[data-fp-app="mac"] .fp-logo-title { position: relative; padding-left: 15px; margin-left: 4px; font: 600 18px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; color: rgba(255, 255, 255, 0.92); }
+html[data-fp-app="mac"] .fp-logo-title::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; transform: translateY(-50%); background: rgba(255, 255, 255, 0.22); }
+html[data-fp-app="mac"] .fp-logo-title[hidden] { display: none; }
+/* o conteúdo começa por baixo do topo mais fino */
+html[data-fp-app="mac"] .fp-mt { margin-top: var(--fp-mac-top); }
+html[data-fp-app="mac"] .fp-mt-head { top: var(--fp-mac-top); }
+html[data-fp-app="mac"] .fp-set.fp-sa { padding-top: 76px; }
+html[data-fp-app="mac"] .fp-nf { height: calc(100 * var(--dvh) - var(--fp-mac-top)); margin-top: var(--fp-mac-top); }
+
+/* A3: a página Pesquisa usa o mesmo campo largo do Início (ícone, dica ⌘F); só o campo muda, a grelha fica */
+html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar { gap: 8px; width: min(440px, 34vw); height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.16); transition: background-color 0.15s ease; }
+html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar:hover { background: rgba(11, 11, 15, 0.7); }
+html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar:focus-within { background: rgba(11, 11, 15, 0.7); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.34); }
+html[data-fp-app="mac"] .fp-search-bar > svg { flex: none; color: rgba(244, 244, 246, 0.72); }
+html[data-fp-app="mac"] .fp-search-input { font: 500 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; padding: 0; }
+html[data-fp-app="mac"] .fp-search-kbd { margin-left: 8px; padding: 0; background: none; color: rgba(244, 244, 246, 0.6); }

@@ -133,6 +133,7 @@
         searchBar = el('div', 'fp-search-bar');
         var sin = el('input', 'fp-search-input'); sin.type = 'text'; sin.setAttribute('autocomplete', 'off'); sin.setAttribute('autocorrect', 'off'); sin.spellcheck = false; sin.placeholder = 'Pesquisa ou cola o link'; sin.setAttribute('aria-label', 'Pesquisar'); sin.setAttribute('data-fp', 'search-input');
         sin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); FP.searchGo(sin.value); } });
+        if (FP.app === 'mac') searchBar.appendChild(FP.line('search', 18));   // Mac: o ícone do campo largo (o mesmo do Início)
         searchBar.appendChild(sin); FP.searchInput = sin;
         if (FP.app === 'mac') { sin.setAttribute('aria-keyshortcuts', 'Meta+F'); var kf = el('kbd', 'fp-kbd fp-search-kbd', '\u2318F'); kf.setAttribute('aria-hidden', 'true'); searchBar.appendChild(kf); }   // Mac: a dica do atalho (some ao focar ou escrever; css/mac.css)
         var space = el('div', 'fp-top-space');
@@ -153,7 +154,8 @@
         });
         // Mac: sem barra lateral; o cubo da app fica no topo, à esquerda (leva ao Início), e na página de um serviço o logótipo dele vem a seguir, depois de um separador
         homeBtn = el('button', 'fp-top-home'); homeBtn.type = 'button'; homeBtn.setAttribute('aria-label', 'Início'); homeBtn.title = 'Início'; homeBtn.setAttribute('data-fp', 'top-home'); homeBtn.hidden = true;
-        var hi = el('img', 'fp-top-home-img'); hi.src = '../images/symbol.png'; hi.alt = ''; hi.width = 35; hi.height = 35; hi.draggable = false; hi.style.opacity = 1; homeBtn.appendChild(hi);
+        // Mac: o nome «Frame»+«Play» (as mesmas classes do Início) no lugar do cubo antigo; leva ao Início
+        var hw = el('span', 'fp-ini-wm fp-top-wm'); hw.setAttribute('aria-hidden', 'true'); hw.setAttribute('translate', 'no'); hw.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); hw.appendChild(el('span', 'fp-ini-wm-b', 'Play')); homeBtn.appendChild(hw);
         homeBtn.addEventListener('click', function () { if (location.hash === '#/' || location.hash === '' || location.hash === '#') { try { w.scrollTo(0, 0); } catch (e) {} } else FP.router.go('#/'); });
         svcSlot = el('span', 'fp-top-svc'); svcSlot.hidden = true; applySvc();
         top.appendChild(backBtn); top.appendChild(nfTitle); top.appendChild(homeBtn); top.appendChild(logoBox); top.appendChild(svcSlot); top.appendChild(searchBar); top.appendChild(space); if (FP.app === 'mac' || (!FP.app && !FP.phone())) top.appendChild(fs); top.appendChild(menu); top.appendChild(menuPop);
@@ -223,9 +225,9 @@
         top.classList.toggle('is-home', home);
         top.classList.toggle('is-detail', route === 'detail');
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons';
-        backBtn.hidden = (home || (cfg && mac) || lib || srch || adn);
+        backBtn.hidden = home || (FP.app === 'mac' ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
         logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && mac && route === 'servico');
-        var showHome = FP.app === 'mac' && mac && !nf && route !== 'login' && route !== 'detail';
+        var showHome = FP.app === 'mac' && mac && !nf && route !== 'login';
         homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
         if (route !== 'servico' && svcNode) { svcNode = null; applySvc(); }
         if (FP._inlineRoute) FP._inlineRoute(route === '' ? 'home' : route);

@@ -605,7 +605,9 @@
             var sl = el('label', 'fp-vd-field'); sl.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 15, false, 1.8));
             var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = 'Pesquisar…'; si.setAttribute('aria-label', 'Pesquisar'); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
             si.addEventListener('keydown', function (e) { if (e.key === 'Enter') FP.router.go('#/search' + (si.value.trim() ? '?' + new URLSearchParams({ search: si.value }).toString() : '')); });
-            sl.appendChild(si); topBox.appendChild(sl); box.appendChild(topBox);
+            sl.appendChild(si);
+            if (FP.app === 'mac') { var sk = el('kbd', 'fp-kbd', '\u2318F'); sk.setAttribute('aria-hidden', 'true'); sl.appendChild(sk); }   // Mac: a dica do atalho, como no Início
+            topBox.appendChild(sl); box.appendChild(topBox);
             if (tabsScroll) requestAnimationFrame(function () { bar.scrollLeft = tabsScroll; });
             var body = el('div', 'fp-ctab-body'), hero = null;
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
