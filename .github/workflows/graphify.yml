@@ -46,12 +46,13 @@ jobs:
       - name: Copiar só o código para uma pasta de trabalho
         run: |
           set -eu
-          mkdir -p "$RUNNER_TEMP/mapa"
+          mkdir -p "$RUNNER_TEMP/mapa/ui"
           # Só extensões de código; nada de dados, segredos ou ficheiros privados.
           for d in ui/js ui/css android/app/src/main/java mac/Sources mac/tests tools; do
             [ -d "$d" ] || continue
+            mkdir -p "$RUNNER_TEMP/mapa/$d"
             rsync -a --prune-empty-dirs \
-              --exclude='privado/' --exclude='data/' --exclude='keystore/' \
+              --exclude='privado/' --exclude='keystore/' \
               --exclude='*.env' --exclude='.env*' --exclude='*.key' --exclude='*.pem' \
               --exclude='*.p12' --exclude='*.jks' --exclude='*.keystore' \
               --include='*/' \
@@ -63,7 +64,8 @@ jobs:
           cp ui/index.html "$RUNNER_TEMP/mapa/ui/index.html"
           # Cinto e suspensórios: apaga o que não devia lá estar.
           find "$RUNNER_TEMP/mapa" \( -name '*.env' -o -name '.env*' -o -name '*.key' -o -name '*.pem' \) -type f -delete
-          find "$RUNNER_TEMP/mapa" -type d \( -name privado -o -name data \) -prune -exec rm -rf {} +
+          # (data/ da raiz nem é copiado; só código com extensão conhecida entra, por isso um pacote Java chamado data fica.)
+          find "$RUNNER_TEMP/mapa" -type d -name privado -prune -exec rm -rf {} +
           find "$RUNNER_TEMP/mapa" -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn
 
       - name: Gerar o mapa (só AST de código, sem LLM)
