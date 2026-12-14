@@ -231,9 +231,14 @@ html[data-fp-ini="phone"] .fp-ini-hero::before { height: 120px; background: line
 html[data-fp-ini="phone"] .fp-ini-wm { font-weight: 600; }
 
 /* destaque: imagem até ao topo, cantos de baixo a 20 px, texto sobre um degradê que escurece de baixo para cima */
-html[data-fp-ini="phone"] .fp-ini-hero { border-radius: 0 0 20px 20px; background: #121217; }
-html[data-fp-ini="phone"] .fp-ini-panel { left: 0; right: 0; bottom: 0; padding: 120px 20px 20px; overflow: visible; border: 0; border-radius: 0; background: none; }
-html[data-fp-ini="phone"] .fp-ini-panel::before { background: linear-gradient(180deg, rgba(11, 11, 15, 0) 0%, rgba(11, 11, 15, 0.7) 52%, rgba(11, 11, 15, 0.94) 100%); }
+/* a imagem desce mais --ini-fade por trás de «Os teus serviços» e desvanece até ao fundo (sem aresta nem faixa entre os dois); a margem negativa deixa a fila no mesmo sítio */
+html[data-fp-ini="phone"] { --ini-fade: 120px; }
+html[data-fp-ini="phone"] .fp-ini-hero { height: calc(var(--ini-hero-h-now, 440px) + var(--ini-fade)); margin-bottom: calc(-1 * var(--ini-fade)); border-radius: 0; background: var(--ini-base); }
+html[data-fp-ini="phone"] .fp-ini-panel { left: 0; right: 0; bottom: var(--ini-fade); padding: 120px 20px 20px; overflow: visible; border: 0; border-radius: 0; background: none; }
+/* um só degradê, do texto até ao fim da imagem: escurece por trás do texto e continua até ao fundo liso, sem degrau */
+html[data-fp-ini="phone"] .fp-ini-panel::before { bottom: calc(-1 * var(--ini-fade));
+    background: linear-gradient(180deg, rgba(11, 11, 15, 0) 0%, rgba(11, 11, 15, 0.55) 40%, rgba(11, 11, 15, 0.72) 72%, rgba(11, 11, 15, 0.9) 88%, #0B0B0F 100%); }
+html[data-fp-ini="phone"] .fp-ini-sec[aria-label="Os teus serviços"] { position: relative; z-index: 1; }
 html[data-fp-ini="phone"] .fp-ini-badge { display: none; }
 html[data-fp-ini="phone"] .fp-ini-tag { padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: rgba(244, 244, 246, 0.82); text-shadow: none; }
 html[data-fp-ini="phone"] .fp-ini-tag-svc { font-weight: 700; color: var(--ini-fg, #fff); }
@@ -250,8 +255,8 @@ html[data-fp-ini="phone"] .fp-ini-btn.is-later.is-on { background: rgba(244, 244
 html[data-fp-ini="phone"] .fp-ini-btn.is-info { display: none; }
 html[data-fp-ini="phone"] .fp-ini-btn:active { transform: scale(0.98); }
 
-/* indicador: um fio de segmentos (o ativo é maior e vermelho), sem moldura */
-html[data-fp-ini="phone"] .fp-ini-pager { gap: 4px; padding: 0; background: none; border-radius: 0; }
+/* indicador: escondido no telemóvel (o destaque continua a rodar sozinho e a mudar com o dedo) */
+html[data-fp-ini="phone"] .fp-ini-pager { display: none; }
 html[data-fp-ini="phone"] .fp-ini-pg { width: 12px; height: 2px; border-radius: 2px; background: rgba(244, 244, 246, 0.4); }
 html[data-fp-ini="phone"] .fp-ini-pg.is-on { width: 28px; background: #E50914; }
 html[data-fp-ini="phone"] .fp-ini-pg::after { inset: -21px -2px; }
