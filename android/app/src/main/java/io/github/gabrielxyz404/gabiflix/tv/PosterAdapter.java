@@ -304,7 +304,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
-        if (progress) { holder.label.setText(continueLabel(m)); holder.label.setVisibility(View.VISIBLE); }
+        if (progress && !textBase) { holder.label.setText(continueLabel(m)); holder.label.setVisibility(View.VISIBLE); }   // Continuar a ver do Início (textBase): só a imagem e a barra de progresso, sem título nem caixa escura
         else holder.label.setVisibility(View.GONE);
     }
 

@@ -166,7 +166,7 @@ public class TvHomeActivity extends TvBase {
      * imagem, sem caixa) e uma faixa clara de sombra em cima (logo e botões). Em vez de três vistas translúcidas por cima da imagem a cada quadro, a imagem é uma só textura opaca.
      */
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
-        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v2";
+        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v3";
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
             android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
             out.setHasAlpha(false);
@@ -180,7 +180,7 @@ public class TvHomeActivity extends TvBase {
                     new float[]{0f, 0.28f, 0.58f, 0.85f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w * 0.58f, h, p);
             // baixo: do meio da imagem ao fundo (transição para as filas)
-            p.setShader(new android.graphics.LinearGradient(0, h * 0.45f, 0, h, new int[]{k, 0x50 << 24 | k, 0xB8 << 24 | k}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            p.setShader(new android.graphics.LinearGradient(0, h * 0.45f, 0, h, new int[]{k, 0x50 << 24 | k, 0xFF << 24 | k}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, h * 0.45f, w, h, p);
             // cima: só uma faixa fina, para o logo e os botões do topo
             p.setShader(new android.graphics.LinearGradient(0, 0, 0, h * 0.34f, 0x8C << 24 | k, k, android.graphics.Shader.TileMode.CLAMP));
@@ -190,21 +190,6 @@ public class TvHomeActivity extends TvBase {
         @Override public boolean equals(Object o) { return o instanceof HeroScrim; }
         @Override public int hashCode() { return ID.hashCode(); }
         @Override public void updateDiskCacheKey(@NonNull java.security.MessageDigest md) { md.update(ID.getBytes(java.nio.charset.Charset.forName("UTF-8"))); }
-    }
-
-    /** o canto de baixo do destaque, arredondado sem recortar a imagem (recortar a vista toda custa a cada quadro): um quarto de círculo na cor do fundo */
-    private static final class Corner extends View {
-        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.Path path = new android.graphics.Path();
-        Corner(Context c) { super(c); paint.setColor(BG); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-            path.reset();
-            path.addRect(0, 0, w, h, android.graphics.Path.Direction.CW);
-            android.graphics.Path disc = new android.graphics.Path();
-            disc.addCircle(w, 0, w, android.graphics.Path.Direction.CW);
-            path.op(disc, android.graphics.Path.Op.DIFFERENCE);
-        }
-        @Override protected void onDraw(android.graphics.Canvas c) { c.drawPath(path, paint); }
     }
 
     @Override
@@ -247,6 +232,7 @@ public class TvHomeActivity extends TvBase {
         TextView logo = Ui.textPx(this, "FramePlay", 56, true, 0xFFFFFFFF);
         logo.setTypeface(Ui.interXBold(this));
         logo.setLetterSpacing(-0.02f);
+        logo.setShadowLayer(12f, 0f, 2f, 0x99000000);   // sombra suave: o logo lê-se também sobre imagens claras
         SpannableString ls = new SpannableString("FramePlay");
         ls.setSpan(new ForegroundColorSpan(RED), 5, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // «Frame» a branco, «Play» a vermelho
         logo.setText(ls);
@@ -342,11 +328,7 @@ public class TvHomeActivity extends TvBase {
         FrameLayout.LayoutParams dsl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
         dsl.rightMargin = sx; dsl.bottomMargin = Ui.du(this, 34);
         hero.addView(dots, dsl);
-        int cr = Ui.du(this, 40);
-        hero.addView(new Corner(this), new FrameLayout.LayoutParams(cr, cr, Gravity.BOTTOM | Gravity.START));
-        View cornerR = new Corner(this);
-        cornerR.setScaleX(-1f);
-        hero.addView(cornerR, new FrameLayout.LayoutParams(cr, cr, Gravity.BOTTOM | Gravity.END));
+        // sem cantos arredondados em baixo: o destaque vai de lado a lado e do topo, e desvanece para o fundo das filas
         root.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver
@@ -535,7 +517,7 @@ public class TvHomeActivity extends TvBase {
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
                     .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).skipMemoryCache(true)
-                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new com.bumptech.glide.load.resource.bitmap.CenterCrop(), new HeroScrim()).dontAnimate()
+                    .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565).override(w, h).transform(new TvScrims.TopCrop(0.3f), new HeroScrim()).dontAnimate()
                     .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
                         @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> t, boolean first) {
                             if (alive() && seq == heroSeq) { recReal = true; paintPanel(s, f); }   // sem a imagem nova: fica a anterior

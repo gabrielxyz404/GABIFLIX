@@ -134,7 +134,9 @@ public class TvCatalogActivity extends TvBase {
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(ambient);
         pageRoot = root;
-        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+        // altura EXATA (destaque + ecrã inteiro) e sem recorte: com WRAP_CONTENT a coluna ficava limitada à altura do ecrã e o que passava dela (as filas de baixo) não se desenhava depois de subir
+        root.setClipChildren(false);
+        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, SPOT_FULL_DP) + spotExtra + getResources().getDisplayMetrics().heightPixels, Gravity.TOP));
         setContentView(stage);
         // o destaque é a primeira secção da página: com o foco nas filas (ou na grade) a página sobe e ele sai do ecrã; com o foco nos botões ou nos separadores volta (um só ouvinte)
         stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
