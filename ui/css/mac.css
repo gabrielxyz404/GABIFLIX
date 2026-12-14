@@ -85,7 +85,7 @@ html[data-fp-ini="mac"] .fp-ini-sec[aria-label="Os teus serviços"] { position: 
 html[data-fp-ini="mac"] .fp-ini-hero::before { height: 110px; background: linear-gradient(180deg, rgba(11, 11, 15, 0.55), rgba(11, 11, 15, 0)); }
 html[data-fp-ini="mac"] .fp-ini-hero::after {
     content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(11, 11, 15, 0.62) 0%, rgba(11, 11, 15, 0.58) 34%, rgba(11, 11, 15, 0.4) 40%, rgba(11, 11, 15, 0.15) 46%, rgba(11, 11, 15, 0) 50%),
+    background: linear-gradient(90deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0.58) 34%, rgba(11, 11, 15, 0.4) 40%, rgba(11, 11, 15, 0.15) 46%, rgba(11, 11, 15, 0) 50%),
         linear-gradient(0deg, #0B0B0F 0%, rgba(11, 11, 15, 0.92) calc(var(--ini-fade) * 0.45), rgba(11, 11, 15, 0.5) calc(var(--ini-fade) + 70px), rgba(11, 11, 15, 0) calc(var(--ini-fade) + 250px));
 }
 html[data-fp-ini="mac"] .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: calc(var(--ini-fade) + 56px); width: min(560px, 38%); padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
@@ -168,7 +168,7 @@ html[data-fp-ini="mac"] .fp-ini-svcs { --w: 150px; --h: 96px; display: grid; gri
     .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; background: linear-gradient(180deg, rgba(11, 11, 15, 0.55), rgba(11, 11, 15, 0)); }
     .fp-svcpage .fp-hero::after {
         content: ""; display: block; position: absolute; z-index: 1; inset: 0; pointer-events: none;
-        background: linear-gradient(90deg, rgba(11, 11, 15, 0.62) 0%, rgba(11, 11, 15, 0.58) 34%, rgba(11, 11, 15, 0.4) 40%, rgba(11, 11, 15, 0.15) 46%, rgba(11, 11, 15, 0) 50%),
+        background: linear-gradient(90deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0.58) 34%, rgba(11, 11, 15, 0.4) 40%, rgba(11, 11, 15, 0.15) 46%, rgba(11, 11, 15, 0) 50%),
             linear-gradient(0deg, #0B0B0F 0%, rgba(11, 11, 15, 0.9) calc(var(--svc-fade, 110px) * 0.5), rgba(11, 11, 15, 0.45) calc(var(--svc-fade, 110px) + 60px), rgba(11, 11, 15, 0) calc(var(--svc-fade, 110px) + 220px));
     }
     .fp-svcpage .fp-hero-inner.is-flatm {
@@ -293,6 +293,21 @@ html[data-fp-app="mac"] .fp-mv-a-logout { justify-content: flex-start; gap: 10px
 html[data-fp-app="mac"] .fp-mv-a-logout:hover, html[data-fp-app="mac"] .fp-mv-a-logout:focus-visible { background: rgba(255, 255, 255, 0.12); opacity: 1; }
 
 /* A10: janela própria das Definições (⌘,): só o título e o conteúdo; sem menu, ecrã inteiro, voltar nem ligação ao Início (a janela só serve para isto; ⌘W fecha) */
-html[data-fp-win="settings"] .fp-top-btn, html[data-fp-win="settings"] .fp-top-home { display: none !important; }
+html[data-fp-win="settings"] .fp-top-btn { display: none !important; }
+html[data-fp-win="settings"] .fp-top-home { pointer-events: none; }
 html[data-fp-win="settings"] .fp-logo-title { padding-left: 0; margin-left: 0; }
 html[data-fp-win="settings"] .fp-logo-title::before { display: none; }
+
+/* login no Mac: o nome «Frame»+«Play» no lugar do logótipo com o cubo */
+html[data-fp-app="mac"] .fp-login-wm { margin: 0; font-size: 46px; }
+html[data-fp-app="mac"] .fp-logo-img { display: none !important; }
+
+/* Mais tarde no Mac: sem a linha «N títulos» por cima dos separadores (os números ao lado de Tudo/Filmes/Séries ficam) */
+html[data-fp-app="mac"] .mtn-sub { display: none; }
+html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-head { padding-top: 14px; }
+
+/* Mais tarde no Mac: tudo numa só grelha (sem os grupos por data «Esta semana», «Este mês», «Anteriores»), com Tudo/Filmes/Séries em cima */
+html[data-fp-app="mac"][data-fp-mtnm] .mtn-gh { display: none; }
+html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 20px; padding-top: 26px; }
+html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid { display: contents; }
+html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp + .mtn-grp { padding-top: 0; }

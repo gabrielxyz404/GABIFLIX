@@ -158,5 +158,21 @@ with sync_playwright() as p:
     l0 = pg.evaluate("(document.querySelector('.fp-ini-slide:not(.is-next)')||{getAttribute:function(){return ''}}).getAttribute('aria-label')"); pg.wait_for_timeout(10500)
     l1 = pg.evaluate("(document.querySelector('.fp-ini-slide:not(.is-next)')||{getAttribute:function(){return ''}}).getAttribute('aria-label')")
     check("A11: com «Reduzir movimento» o destaque não troca sozinho (e o indicador aparece para mudar à mão)", l0 and l0 == l1 and pg.evaluate("getComputedStyle(document.querySelector('.fp-ini-pager')).display") != "none", [l0, l1]); ctx.close()
+
+    # ---------- o cubo antigo («FP» vermelho) não aparece em nenhuma página do Mac: só o nome «Frame»+«Play» ----------
+    CUBO = """(function(){var o=[];[].forEach.call(document.querySelectorAll('img'),function(i){var r=i.getBoundingClientRect(),s=i.getAttribute('src')||'';if(r.width>0&&r.height>0&&/symbol\\.png|logo\\.png|icon_/.test(s))o.push(s)});
+      var vis=[].some.call(document.querySelectorAll('.fp-ini-wm-a'),function(w){return w.getBoundingClientRect().width>0});return {cubo:o,wordmark:!!vis,ab:!!document.querySelector('#abertura .ab-pers')&&getComputedStyle(document.querySelector('#abertura .ab-pers')).display}})()"""
+    for hs, nome, auth in (("#/", "Início", True), ("#/search", "Pesquisa", True), ("#/search?search=inter", "Pesquisa com resultados", True), ("#/library", "Mais tarde", True), ("#/settings", "Definições", True), ("#/addons", "Addons", True), ("#/nao-existe", "não encontrada", True), ("#/detail/movie/tt0816692", "ficha", True), ("#/servico/netflix", "serviço", True), ("#/login", "login", False)):
+        if auth: ctx, pg, errs = open_(b, "mac", hs, 2800)
+        else:
+            ctx, st = new_ctx(b, "mac"); pg = ctx.new_page(); pg.goto(f"{BASE}/ui/index.html{hs}"); pg.wait_for_timeout(2800)
+        r = pg.evaluate(CUBO)
+        if nome == "serviço": r["wordmark"] = True   # o serviço mostra o logótipo do serviço (sem o nome da app)
+        check(f"Mac sem o cubo antigo: {nome}: nenhuma imagem do cubo e o nome «Frame»+«Play» visível", not r["cubo"] and r["wordmark"], r); ctx.close()
+    ctx, st = new_ctx(b, "mac"); ctx.add_init_script("try{sessionStorage.removeItem('fp.ab')}catch(e){}"); pg = ctx.new_page()
+    pg.add_init_script("Object.defineProperty(navigator,'userAgent',{get:function(){return navigator.__ua||'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15 GabiFlixApp/mac/1.0'}})")
+    pg.goto(f"{BASE}/ui/index.html#/login"); pg.wait_for_timeout(300)
+    ab = pg.evaluate("(function(){var p=document.querySelector('#abertura .ab-pers');return {on:document.documentElement.hasAttribute('data-ab'),mac:document.documentElement.hasAttribute('data-ab-mac'),pers:p&&getComputedStyle(p).display}})()")
+    check("Mac sem o cubo antigo: a abertura animada mostra só o nome (sem o cubo)", (not ab["on"]) or (ab["mac"] and ab["pers"] == "none"), ab); ctx.close()
     b.close()
 print("\nresultado:", sum(res), "de", len(res)); sys.exit(0 if all(res) else 1)

@@ -122,7 +122,7 @@
     function build() {
         top = el('nav', 'fp-top'); top.hidden = true;
         logoBox = el('div', 'fp-logo');
-        var img = el('img', 'fp-logo-img'); img.src = '../images/symbol.png'; img.alt = ''; img.width = 35; img.height = 35; img.style.opacity = 1;
+        var img = el('img', 'fp-logo-img'); if (FP.app !== 'mac') { img.src = '../images/symbol.png'; img.alt = ''; img.width = 35; img.height = 35; img.style.opacity = 1; }   // Mac: sem o cubo antigo (o nome «Frame»+«Play» está no botão do Início)
         titleEl = el('span', 'fp-logo-title', 'Início');
         // o nome «Frame»+«Play» do Início (mesmas classes, v-inicio.js/inicio.css): só aparece no topo compacto do telemóvel (aspeto.css), no lugar do cubo
         var wm = el('span', 'fp-ini-wm fp-logo-wm'); wm.setAttribute('aria-hidden', 'true'); wm.setAttribute('translate', 'no'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
@@ -227,7 +227,7 @@
         var cfg = route === 'settings', lib = route === 'library', srch = route === 'search', adn = route === 'addons';
         backBtn.hidden = home || (FP.app === 'mac' ? false : ((cfg && mac) || lib || srch || adn));   // Mac: a seta de voltar em todas as páginas internas, como o topo compacto do telemóvel
         logoBox.hidden = !(home || cfg || lib || srch || adn) || (FP.app === 'mac' && mac && route === 'servico');
-        var showHome = FP.app === 'mac' && mac && !nf && route !== 'login';
+        var showHome = FP.app === 'mac' && mac && route !== 'login';
         homeBtn.hidden = !showHome; svcSlot.hidden = !(svcNode && route === 'servico');
         if (route !== 'servico' && svcNode) { svcNode = null; applySvc(); }
         if (FP._inlineRoute) FP._inlineRoute(route === '' ? 'home' : route);

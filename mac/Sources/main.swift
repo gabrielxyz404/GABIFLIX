@@ -1065,10 +1065,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 }
 
-/** tela de abertura: o logo do app e "carregando"; se o site não abrir mostra o erro e um botão para tentar de novo */
+/** tela de abertura: o nome «Frame»+«Play» (o mesmo do topo do site, sem o cubo antigo) e "carregando"; se o site não abrir mostra o erro e um botão para tentar de novo */
 final class LoadingOverlay: NSView {
     var onRetry: (() -> Void)?
-    private let icon = NSImageView()
+    private let icon = NSTextField(labelWithString: "")
     private let spinner = NSProgressIndicator()
     private let label = NSTextField(labelWithString: "")
     private let retry = NSButton()
@@ -1077,11 +1077,12 @@ final class LoadingOverlay: NSView {
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.backgroundColor = NSColor.black.cgColor
-        icon.image = NSApp.applicationIconImage
-        icon.imageScaling = .scaleProportionallyUpOrDown
+        let wmFont = NSFont.systemFont(ofSize: 46, weight: .semibold)
+        let wm = NSMutableAttributedString(string: "Frame", attributes: [.font: wmFont, .foregroundColor: NSColor.white, .kern: -0.7])
+        wm.append(NSAttributedString(string: "Play", attributes: [.font: wmFont, .foregroundColor: NSColor(red: 242.0 / 255, green: 67.0 / 255, blue: 77.0 / 255, alpha: 1), .kern: -0.7]))
+        icon.attributedStringValue = wm
+        icon.alignment = .center
         icon.translatesAutoresizingMaskIntoConstraints = false
-        icon.widthAnchor.constraint(equalToConstant: 112).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 112).isActive = true
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.appearance = NSAppearance(named: .darkAqua)
