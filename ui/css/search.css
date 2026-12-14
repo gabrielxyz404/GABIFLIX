@@ -7,7 +7,7 @@ html[data-fp-route="search"] .fp-search-bar { display: flex; flex: 0 1 420px; mi
 html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-top-space { display: none; }
 .fp-search-input { display: block; flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; padding: 0 7px 0 9.8px; font: 600 20.3px Outfit, PlusJakartaSans, system-ui, sans-serif; color: rgba(255,255,255,.9); caret-color: rgba(255,255,255,.9); background: none; border: 0; outline: none; border-radius: 0; }
 .fp-search-input::placeholder { color: transparent; opacity: 0; }
-html[data-fp-app="android"] .fp-search-input::placeholder { color: rgba(255,255,255,.45); opacity: 1; font-weight: 500; }
+html[data-fp-app="android"] .fp-search-input::placeholder { color: rgba(255,255,255,.62); opacity: 1; font-weight: 500; }
 /* Mac: pílula de vidro discreta, centrada na cápsula */
 html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); width: min(32rem, calc(45 * var(--vw))); height: 2.6rem; flex: none; padding: 0 .9rem; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.08); transition: border-color .15s ease; box-sizing: border-box; }
 html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar:focus-within { border-color: rgba(255,255,255,.3); }
