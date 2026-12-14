@@ -416,7 +416,7 @@ public class TvHomeActivity extends TvBase {
             root.animate().cancel();
             root.animate().translationY(up[0] ? -hero.getHeight() : 0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         });
-        hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> { if (up[0] && b - t != ob - ot) root.setTranslationY(-(b - t)); });
+        hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> { if (up[0] && b1 - t1 != ob - ot) root.setTranslationY(-(b1 - t1)); });
         setContentView(stage);
         loadSavedFeatures();
         int first0 = nextRec(-1, 1);
