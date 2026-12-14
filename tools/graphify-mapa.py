@@ -18,19 +18,17 @@ Saída: poucas linhas "ficheiro:linha  descrição". O número de linhas é limi
 """
 import argparse
 import collections
-import io
+import gzip
 import json
 import os
 import re
 import subprocess
 import sys
-import zipfile
 
 REPO = os.environ.get("GRAPHIFY_FP_REPO", "gabrielxyz404/GABIFLIX")
-ARTIFACT = "graphify-mapa"
+BRANCH = "graphify-mapa"
 CACHE = os.path.expanduser(os.environ.get("GRAPHIFY_FP_DIR", "~/.cache/graphify-fp"))
 GRAPH = os.path.join(CACHE, "graph.json")
-FICHEIROS = ("graph.json", "GRAPH_REPORT.md", "graph.html")
 CALLS = {"calls"}
 IMPORTS = {"imports", "imports_from", "re_exports"}
 
@@ -43,27 +41,34 @@ def gh(*args, binary=False):
     return r.stdout if binary else r.stdout.decode()
 
 
+def gh_raw(caminho):
+    """Lê um ficheiro do ramo graphify-mapa pela API de conteúdos (sem git fetch). None se não existir."""
+    r = subprocess.run(["env", "-u", "GH_TOKEN", "gh", "api", "-H", "Accept: application/vnd.github.raw",
+                        f"repos/{REPO}/contents/{caminho}?ref={BRANCH}"], capture_output=True)
+    if r.returncode != 0:
+        if b"404" in r.stderr or b"Not Found" in r.stderr:
+            return None
+        sys.exit("gh falhou: " + r.stderr.decode(errors="replace").strip()[:500])
+    return r.stdout
+
+
 def baixar(_a):
-    lista = json.loads(gh("api", f"repos/{REPO}/actions/artifacts?name={ARTIFACT}&per_page=50"))
-    ok = [x for x in lista.get("artifacts", [])
-          if not x.get("expired") and (x.get("workflow_run") or {}).get("head_branch") == "main"]
-    if not ok:
-        sys.exit("Sem artifact graphify-mapa do main (nunca correu ou expirou). Corre o workflow graphify.yml.")
-    ok.sort(key=lambda x: x["created_at"], reverse=True)
-    a = ok[0]
-    zbytes = gh("api", f"repos/{REPO}/actions/artifacts/{a['id']}/zip", binary=True)
     os.makedirs(CACHE, exist_ok=True)
-    with zipfile.ZipFile(io.BytesIO(zbytes)) as z:
-        for nome in z.namelist():
-            base = os.path.basename(nome)
-            if base in FICHEIROS:  # só os nomes esperados, sem caminhos do zip
-                with open(os.path.join(CACHE, base), "wb") as f:
-                    f.write(z.read(nome))
-    sha = (a.get("workflow_run") or {}).get("head_sha", "?")[:9]
-    with open(os.path.join(CACHE, "meta.json"), "w") as f:
-        json.dump({"artifact": a["id"], "criado": a["created_at"], "sha": sha}, f)
+    dados = gh_raw("graph.json")
+    if dados is None:
+        gz = gh_raw("graph.json.gz")
+        if gz is None:
+            sys.exit(f"Sem mapa no ramo {BRANCH}. Corre o workflow graphify.yml.")
+        dados = gzip.decompress(gz)
+    with open(GRAPH, "wb") as f:
+        f.write(dados)
+    for nome in ("GRAPH_REPORT.md", "meta.json"):
+        x = gh_raw(nome)
+        if x is not None:
+            with open(os.path.join(CACHE, nome), "wb") as f:
+                f.write(x)
     g = carregar()
-    print(f"Mapa de {a['created_at']} (commit {sha}) em {CACHE}: {len(g.nos)} nós, {len(g.arestas)} ligações.")
+    print(f"Mapa em {CACHE} ({len(dados) // 1024} KB lidos): {len(g.nos)} nós, {len(g.arestas)} ligações.")
 
 
 class Grafo:
@@ -265,7 +270,7 @@ def cmd_resumo(a):
     meta = os.path.join(CACHE, "meta.json")
     if os.path.exists(meta):
         m = json.load(open(meta))
-        print(f"Mapa de {m.get('criado')} (commit {m.get('sha')})")
+        print(f"Mapa de {m.get('data')} (commit {m.get('sha')})")
     print(f"{len(g.nos)} nós, {len(g.arestas)} ligações")
     print("Nós de que tudo depende (mais ligados, sem ficheiros):")
     topo = sorted((n for n in g.nos.values() if not e_ficheiro(n)), key=lambda n: -g.grau(n["id"]))
