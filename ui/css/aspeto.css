@@ -152,3 +152,9 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
     html:not([data-fp-app="mac"]) .fp-ini-tag, html:not([data-fp-app="mac"]) .fp-ini-badge, html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-tag, html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero-badge { text-transform: none; letter-spacing: 0.01em; font-weight: 600; font-size: 12px; }
     html:not([data-fp-app="mac"]) .fp-dp-svc, html:not([data-fp-app="mac"]) .fp-vd-title { text-transform: none; letter-spacing: 0; font-weight: 600; }
 }
+
+/* ---------- telemóvel: nenhum texto abaixo de 11 px (H8) ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-sheet-warn, html:not([data-fp-app="mac"]) .fp-d-ep-seen, html:not([data-fp-app="mac"]) .fp-svcpage .fp-card-hint { font-size: 12px; }
+    html:not([data-fp-app="mac"]) .fp-d-imdb b { font-size: 11px; }
+}
