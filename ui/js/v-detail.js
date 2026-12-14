@@ -276,6 +276,7 @@
             var key = port + '|' + back;
             if (ph.heroKey === key) return;
             if (ph.heroKey && ph.heroOk && !epView && (ph.heroPort || !port)) return;   // já há uma imagem boa: não troca
+            if (ph.heroKey && !ph.heroOk && !epView && ph.heroPort && port && ph.heroCur) { ph.heroNext = true; return; }   // a capa já vem a caminho: não se pede uma segunda (de outro endereço) à mesma hora, que só atrasava a primeira numa rede lenta; se a primeira falhar, tenta-se esta
             ph.heroKey = key; ph.heroOk = false; ph.heroPort = !!port;
             var pic = document.createElement('picture'), im = el('img', 'fp-d-hero-img fp-dp-img'), old = ph.heroCur;
             im.alt = ''; im.decoding = 'async'; im.setAttribute('fetchpriority', 'high');
@@ -288,7 +289,7 @@
             };
             im.onerror = function () {
                 if (!fb && back && port) { fb = true; var s = pic.querySelector('source'); if (s) s.remove(); im.src = back; return; }
-                pic.remove(); if (ph && ph.heroCur === pic) { ph.heroCur = null; ph.heroKey = ''; }
+                pic.remove(); if (ph && ph.heroCur === pic) { ph.heroCur = null; ph.heroKey = ''; if (ph.heroNext) { ph.heroNext = false; phHero(); } }
             };
             pic.appendChild(im); ph.heroCur = pic; ph.hero.appendChild(pic);
             im.src = back || port;
