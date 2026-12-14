@@ -9,7 +9,7 @@ import android.view.View;
 
 /**
  * Símbolos desenhados no app (sem imagens), inspirados em cada serviço mas sem copiar os logos:
- * N, castelo, anel com play, televisão antiga, tela com mais, montanha, globo, farol de carro e rolo de filme.
+ * N, castelo, anel com play, televisão antiga, tela com mais, montanha, globo, farol de carro e o monograma CT do CineTime.
  * Também os ícones do topo (pesquisar, atualizar, conta, Mais Tarde).
  */
 class ServiceIcon extends View {
@@ -149,15 +149,22 @@ class ServiceIcon extends View {
                 c.drawLine(50, 50, 50, 28, line);
                 c.drawLine(50, 50, 66, 60, line);
                 break;
-            default: { // CineTime: rolo de filme
-                p.setFillType(Path.FillType.EVEN_ODD);
-                p.addCircle(50, 50, 40, Path.Direction.CW);
-                p.addCircle(50, 50, 7, Path.Direction.CW);
-                for (int i = 0; i < 6; i++) {
-                    double a = Math.toRadians(i * 60 - 90);
-                    p.addCircle(50 + (float) (Math.cos(a) * 24), 50 + (float) (Math.sin(a) * 24), 9, Path.Direction.CW);
-                }
-                c.drawPath(p, fill);
+            default: { // CineTime: monograma CT (quadrado arredondado com o C e o T vazados)
+                c.save();
+                c.translate(10, 10); c.scale(80f / 64f, 80f / 64f);
+                int layer = c.saveLayer(0, 0, 64, 64, null);
+                c.drawRoundRect(new RectF(0, 0, 64, 64), 15.36f, 15.36f, fill);
+                Paint cut = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cut.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR));
+                cut.setStyle(Paint.Style.STROKE); cut.setStrokeWidth(7.36f); cut.setStrokeCap(Paint.Cap.BUTT);
+                p.moveTo(34.56f, 45.3f);
+                p.arcTo(new RectF(26.88f - 15.36f, 32f - 15.36f, 26.88f + 15.36f, 32f + 15.36f), 60f, 210f, false);
+                p.lineTo(53.76f, 16.64f);
+                c.drawPath(p, cut);
+                cut.setStyle(Paint.Style.FILL);
+                c.drawRect(42.08f, 16.64f, 49.44f, 51.04f, cut);
+                c.restoreToCount(layer);
+                c.restore();
                 break;
             }
         }
