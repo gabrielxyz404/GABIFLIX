@@ -45,6 +45,7 @@ public class TvHomeActivity extends TvBase {
     private TextView heroTag, heroTitle, heroMeta;
     private Ui.IconBtn heroPlay, heroLater;
     private int heroPanelW;
+    private FrameLayout.LayoutParams heroArtLp;   // a caixa da imagem do destaque: altura do destaque + a cauda que desvanece por trás dos serviços
     private final View[] dotViews = new View[RECS];
     private final java.util.List<View> topBtns = new java.util.ArrayList<>();
     private View topLast;                 // o botão do topo onde o foco esteve por último
@@ -166,7 +167,7 @@ public class TvHomeActivity extends TvBase {
      * imagem, sem caixa) e uma faixa clara de sombra em cima (logo e botões). Em vez de três vistas translúcidas por cima da imagem a cada quadro, a imagem é uma só textura opaca.
      */
     private static final class HeroScrim extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
-        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v4";
+        private static final String ID = "io.github.gabrielxyz404.gabiflix.tv.HeroScrim.v5";
         @Override protected android.graphics.Bitmap transform(@NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool, @NonNull android.graphics.Bitmap src, int ow, int oh) {
             android.graphics.Bitmap out = pool.get(src.getWidth(), src.getHeight(), android.graphics.Bitmap.Config.RGB_565);   // metade da memória (e da textura) de um ARGB_8888; o degradê leva dither
             out.setHasAlpha(false);
@@ -179,9 +180,10 @@ public class TvHomeActivity extends TvBase {
             p.setShader(new android.graphics.LinearGradient(0, 0, w * 0.58f, 0, new int[]{0xA6 << 24 | k, 0x80 << 24 | k, 0x45 << 24 | k, 0x16 << 24 | k, k},
                     new float[]{0f, 0.28f, 0.58f, 0.85f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w * 0.58f, h, p);
-            // baixo: do meio da imagem ao fundo (transição para as filas)
-            p.setShader(new android.graphics.LinearGradient(0, h * 0.45f, 0, h, new int[]{k, 0x50 << 24 | k, 0xFF << 24 | k}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(0, h * 0.45f, w, h, p);
+            // baixo: a imagem desce por trás de «Os teus serviços» (FADE) e escurece devagar até à cor do fundo, sem aresta nem faixa entre os dois
+            p.setShader(new android.graphics.LinearGradient(0, h * 0.40f, 0, h, new int[]{k, 0x30 << 24 | k, 0x70 << 24 | k, 0xB8 << 24 | k, 0xE8 << 24 | k, 0xFF << 24 | k},
+                    new float[]{0f, 0.25f, 0.5f, 0.72f, 0.88f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, h * 0.40f, w, h, p);
             // cima: só uma faixa fina, para o logo e os botões do topo
             p.setShader(new android.graphics.LinearGradient(0, 0, 0, h * 0.34f, 0x8C << 24 | k, k, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h * 0.34f, p);
@@ -216,7 +218,9 @@ public class TvHomeActivity extends TvBase {
             artBox.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         artBox.setBackgroundColor(BG);   // só até chegar a primeira imagem (depois sai: a imagem é opaca e cobre tudo)
-        hero.addView(artBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // a imagem fica FORA do destaque, por trás da página inteira: tem a altura do destaque + FADE, e desce por trás de «Os teus serviços» a desvanecer (o véu de baixo leva-a ao fundo)
+        final int fade = Ui.du(this, 170);
+        final FrameLayout.LayoutParams artLp = heroArtLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f) + fade, Gravity.TOP);
         heroB.setVisibility(View.INVISIBLE);
         heroFront = heroA;
         // sem vistas de véu por cima da imagem: o esmaecimento (esquerda, baixo, cima) vem desenhado dentro do próprio bitmap do destaque (HeroScrim), uma vez por imagem
@@ -334,7 +338,7 @@ public class TvHomeActivity extends TvBase {
         LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver
         lower.setOrientation(LinearLayout.VERTICAL);
         lower.setClipChildren(false);
-        lower.setBackgroundColor(BG);   // fundo liso (neutro quase preto, sem brilho nem degradê)
+        // sem fundo próprio: em cima, a cauda da imagem do destaque desvanece por trás do título e dos cartões; abaixo dela fica o fundo liso do palco
         lower.setPadding(0, 0, 0, Math.max(0, sy - Ui.du(this, 12)));   // zona segura: a última fila termina a pelo menos 5 % da borda de baixo
         // ---------- 2) Os teus serviços ----------
         LinearLayout shelf = new LinearLayout(this);
@@ -387,7 +391,11 @@ public class TvHomeActivity extends TvBase {
         // Só uma translação da coluna (sem novo desenho nem carregamentos); o fundo liso cobre o que fica a descoberto em baixo.
         FrameLayout stage = new FrameLayout(this);
         stage.setBackgroundColor(BG);
-        stage.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        final FrameLayout page = new FrameLayout(this);   // a imagem (atrás) e a coluna (à frente) sobem juntas
+        page.setClipChildren(false);
+        page.addView(artBox, artLp);
+        page.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        stage.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         final boolean[] up = new boolean[1];
         stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
             if (newF == null) return;
@@ -395,10 +403,20 @@ public class TvHomeActivity extends TvBase {
             for (android.view.ViewParent q = newF.getParent(); q != null; q = q.getParent()) if (q == hero) { inHero = true; break; }
             if (up[0] == !inHero) return;
             up[0] = !inHero;
-            root.animate().cancel();
-            root.animate().translationY(up[0] ? -hero.getHeight() : 0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+            page.animate().cancel();
+            page.animate().translationY(up[0] ? -hero.getHeight() : 0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         });
-        hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> { if (up[0] && b1 - t1 != ob - ot) root.setTranslationY(-(b1 - t1)); });
+        hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
+            if (up[0] && b1 - t1 != ob - ot) page.setTranslationY(-(b1 - t1));
+            int want = (b1 - t1) + fade;   // a imagem acompanha a altura do destaque, mais a cauda que desvanece
+            if (b1 > t1 && artLp.height != want) {
+                artLp.height = want;
+                artBox.post(() -> {
+                    artBox.requestLayout();
+                    if (recPos >= 0 && alive()) { heroImageUrl = ""; showRec(recPos, true); }   // a imagem refaz-se no tamanho certo (do disco), para o véu de baixo acabar mesmo no fim da caixa
+                });
+            }
+        });
         setContentView(stage);
         loadSavedFeatures();
         int first0 = nextRec(-1, 1);
@@ -511,8 +529,9 @@ public class TvHomeActivity extends TvBase {
             if (url.equals(heroImageUrl)) { recReal = true; paintPanel(s, f); return; }
             // no tamanho da vista (no máximo 1280 px de largura) e fora da memória do Glide: só a imagem visível fica em memória. Texto e imagem trocam no mesmo quadro.
             final ImageView front = heroFront, back = front == heroA ? heroB : heroA;
-            int vw = back.getWidth(), vh = back.getHeight();
-            if (vw <= 0 || vh <= 0) { vw = getResources().getDisplayMetrics().widthPixels; vh = Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f); }
+            int vw = back.getWidth(), vh = heroArtLp != null && heroArtLp.height > 0 ? heroArtLp.height : back.getHeight();   // a altura pedida (a vista pode ainda não ter sido medida de novo)
+            if (vw <= 0) vw = getResources().getDisplayMetrics().widthPixels;
+            if (vh <= 0) vh = Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f);
             int w = Math.min(vw, 1920);   // 1 para 1 com a vista: a imagem não se redimensiona a cada quadro
             int h = Math.max(1, Math.round(w * (float) vh / vw));
             com.bumptech.glide.Glide.with(TvImages.safe(back.getContext())).load(url)
