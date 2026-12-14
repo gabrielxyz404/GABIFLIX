@@ -13,6 +13,7 @@
         cinemateca: ['Início', 'Nos cinemas', 'Clássicos', 'Filmes', 'Séries']
     };
     var DISNEY_BRANDS = [['Disney', 'disney'], ['Pixar', 'pixar'], ['Marvel', 'marvel'], ['Star Wars', 'starwars'], ['National Geographic', 'natgeo']];
+    function brandId(name) { for (var i = 0; i < DISNEY_BRANDS.length; i++) if (DISNEY_BRANDS[i][0] === name) return DISNEY_BRANDS[i][1]; return ''; }
     var SERVICE_IDS = ['netflix', 'disney', 'prime', 'hbo', 'appletv', 'paramount', 'globoplay', 'clarovideo'];
     var ROW_MAX = 30, GENRES_MAX = 99, GRID_BATCH = 60;
     // Géneros: cada título dos catálogos completos traz "g": [números] (tools/build-catalogs.mjs, GENRE_IDS); os mesmos números e nomes estão na TV (TvGenres.java).
@@ -545,6 +546,24 @@
             if (ctx.busy <= 0 && document.documentElement.scrollHeight >= pendingY + w.innerHeight && Math.abs(w.scrollY - pendingY) <= 2) pendingY = 0;
         }
 
+        // fila de pílulas (telemóvel): esconde-se depois de ~24 px de deslize para baixo e volta ao primeiro deslize para cima ou no topo. Só classes: a animação é CSS (transform e opacity); aqui só se lê scrollY num rAF (listener passivo).
+        var curTop = null, hid = false, acc = 0, lastY = w.scrollY, tick = 0;
+        function chipsHide(v) { if (hid === v) return; hid = v; if (curTop) curTop.classList.toggle('is-chips-hidden', v); }
+        function step() {
+            tick = 0;
+            var y = w.scrollY, d = y - lastY; lastY = y;
+            if (pendingY) { acc = 0; return; }   // a repor a posição: nada a esconder
+            var max = document.documentElement.scrollHeight - w.innerHeight;
+            if (y < 0 || y > max - 1) return;   // elasticidade do iOS nas pontas: não conta
+            if (y <= 24) { acc = y; chipsHide(false); return; }
+            if (d > 0) { acc += d; if (acc > 24) chipsHide(true); } else if (d < -0.5) { acc = 0; chipsHide(false); }
+        }
+        function onScroll() { if (!tick) tick = requestAnimationFrame(step); }
+        w.addEventListener('scroll', onScroll, { passive: true });
+        // esbatido nas pontas da fila quando ela não cabe (classes lidas pelo CSS)
+        function setFade(bar) { var m = bar.scrollWidth - bar.clientWidth; bar.classList.toggle('fade-s', bar.scrollLeft > 2); bar.classList.toggle('fade-e', m > 2 && bar.scrollLeft < m - 2); }
+        function fadeEnds(bar) { var t = 0; bar.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(function () { t = 0; setFade(bar); }); }, { passive: true }); }
+
         function render(tabSwitch) {
             var my = ++gen, vis = FP.visWatcher(), io = null, waiting = [];
             // um contexto por desenho: os pedidos de um separador que já saiu não mexem no seguinte
@@ -597,18 +616,34 @@
                     tab = t; pendingY = 0; render(true);
                     if (kb) { var nb = page.querySelector('.fp-ctab.is-active'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {} }
                 });
+                // Disney+: nas marcas, o logótipo (se o ficheiro existir em privado/servicos/marcas/) no lugar do texto; sem ele fica o texto
+                var bid = s.id === 'disney' ? brandId(t) : '';
+                if (bid) FP.logos.brand(bid, function (lg) {
+                    if (!lg || !alive || my !== gen) return;
+                    var im = FP.logos.img(lg, function () { b.textContent = t; b.classList.remove('has-logo'); b.removeAttribute('aria-label'); });
+                    var z = FP.logos.fit(lg, bid, { S: 36, hMax: 20, wMax: 96 }); im.style.height = z.h.toFixed(1) + 'px'; im.style.width = z.w.toFixed(1) + 'px';
+                    b.textContent = ''; b.classList.add('has-logo'); b.setAttribute('aria-label', t); b.appendChild(im);
+                });
                 bar.appendChild(b);
             });
             // Mac: o nome do serviço dentro do controlo de vidro, antes dos separadores; e o campo de pesquisa à direita
             var bn = el('span', 'fp-vd-bar-name', s.name); bn.style.color = s.color; bar.insertBefore(bn, bar.firstChild);
-            topBox.appendChild(bar);
+            // telemóvel: a seta de voltar e os separadores formam a fila de pílulas por baixo do cabeçalho com o logótipo; a fila esconde-se ao deslizar para baixo (ver onScroll); no Mac e no navegador largo a caixa não conta (display: contents)
+            var chips = el('div', 'fp-vd-chips'), chipsRow = el('div', 'fp-vd-chips-row');
+            vb.setAttribute('aria-label', 'Voltar'); chipsRow.appendChild(vb); chipsRow.appendChild(bar); chips.appendChild(chipsRow); topBox.appendChild(chips);
+            curTop = topBox; hid = false; acc = 0; lastY = w.scrollY;
+            fadeEnds(bar);
             var sl = el('label', 'fp-vd-field'); sl.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 15, false, 1.8));
             var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = 'Pesquisar…'; si.setAttribute('aria-label', 'Pesquisar'); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
             si.addEventListener('keydown', function (e) { if (e.key === 'Enter') FP.router.go('#/search' + (si.value.trim() ? '?' + new URLSearchParams({ search: si.value }).toString() : '')); });
             sl.appendChild(si);
             if (FP.app === 'mac') { var sk = el('kbd', 'fp-kbd', '\u2318F'); sk.setAttribute('aria-hidden', 'true'); sl.appendChild(sk); }   // Mac: a dica do atalho, como no Início
             topBox.appendChild(sl); box.appendChild(topBox);
-            if (tabsScroll) requestAnimationFrame(function () { bar.scrollLeft = tabsScroll; });
+            requestAnimationFrame(function () {
+                if (tabsScroll) bar.scrollLeft = tabsScroll;
+                else { var ab = bar.querySelector('.fp-ctab.is-active'); if (ab && ab.offsetLeft + ab.offsetWidth > bar.clientWidth - 24) bar.scrollLeft = Math.max(0, ab.offsetLeft - 24); }   // o separador ativo à vista
+                setFade(bar);
+            });
             var body = el('div', 'fp-ctab-body'), hero = null;
             if (tab === 'Início') { hero = el('div', 'fp-hero'); fillHero(hero, null, ctx); body.appendChild(hero); }   // o «Continuar a ver» fica só no Início da app, não nas páginas de serviço
             var heroDone = false;
@@ -623,7 +658,7 @@
         ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.addEventListener(ev, stopRestore, { passive: true, once: true }); });
         return {
             el: page,
-            destroy: function () { alive = false; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); }
+            destroy: function () { alive = false; w.removeEventListener('scroll', onScroll); if (tick) cancelAnimationFrame(tick); curTop = null; if (curSel === sel) curSel = null; if (FP.topSvc) FP.topSvc(null); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { w.removeEventListener(ev, stopRestore); }); if (library) library(); cleanups.splice(0).forEach(function (f) { f(); }); rs.removeProperty('--svc-bg0'); rs.removeProperty('--svc-bg1'); rs.removeProperty('--vd-img'); rs.removeProperty('--vd-svc'); rs.removeProperty('--vd-base'); document.documentElement.removeAttribute('data-amb'); }
         };
     });
 })(window);

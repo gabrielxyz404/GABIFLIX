@@ -68,6 +68,35 @@ final class ServiceLogos {
         return b;
     }
 
+    private static final Map<String, Bitmap> BRAND = new HashMap<>();
+    private static final Map<String, Boolean> BRAND_MISS = new HashMap<>();
+
+    /**
+     * Logótipo de uma marca (Disney+: disney, pixar, marvel, starwars, natgeo) ou null. Opcional: privado/servicos/tv/marca-&lt;id&gt;.png (ou o caminho em mapa.json, «marcas» -> id -> «tv»).
+     * Não pode chamar-se tv/marcas/: o build.gradle exclui as pastas «marcas» (as da web) dos assets. Sem o ficheiro devolve null e a TV mostra o nome.
+     * Redimensiona para a altura pedida (px), ou menos, para a textura ser pequena.
+     */
+    static synchronized Bitmap brand(Context c, String id, int hPx) {
+        String key = id + "@" + hPx;
+        Bitmap b = BRAND.get(key);
+        if (b != null) return b;
+        if (BRAND_MISS.containsKey(key)) return null;
+        try {
+            String path = "tv/marca-" + id + ".png";
+            JSONObject ms = map(c).optJSONObject("marcas"), e = ms == null ? null : ms.optJSONObject(id);
+            if (e != null && !e.optString("tv", "").isEmpty()) path = e.optString("tv");
+            try (InputStream in = c.getApplicationContext().getAssets().open("servicos/" + path)) { b = BitmapFactory.decodeStream(in); }
+        } catch (Exception ignored) {}
+        if (b != null && b.getHeight() > 0 && b.getHeight() != hPx) {
+            try {
+                Bitmap sc = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * (float) hPx / b.getHeight())), hPx, true);
+                if (sc != b) { b.recycle(); b = sc; }
+            } catch (Throwable ignored) {}
+        }
+        if (b == null) BRAND_MISS.put(key, Boolean.TRUE); else BRAND.put(key, b);
+        return b;
+    }
+
     /** largura / altura do desenho */
     static float aspect(Bitmap b) { return b == null || b.getHeight() == 0 ? 1f : (float) b.getWidth() / b.getHeight(); }
 

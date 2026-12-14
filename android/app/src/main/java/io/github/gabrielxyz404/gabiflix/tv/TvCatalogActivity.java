@@ -102,13 +102,13 @@ public class TvCatalogActivity extends TvBase {
         for (int i = 0; i < service.tabs.length; i++) {
             final int idx = i;
             TextView t = Ui.textPx(this, service.tabs[i], 32, false, Ui.TEXT);
-            t.setShadowLayer(10f, 0f, 2f, 0x99000000);   // sombra suave: os separadores lêem-se por cima da imagem
+            t.setShadowLayer(0f, 0f, 0f, 0);   // pílulas de contorno: sem sombra
             t.setFocusable(true);
             t.setClickable(true);
             t.setGravity(Gravity.CENTER);
             t.setOnClickListener(v -> selectTab(idx));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(Ui.du(this, 4), 0, Ui.du(this, 4), 0);
+            lp.setMargins(Ui.du(this, 6), 0, Ui.du(this, 6), 0);
             tabs.addView(t, lp);
             tabViews.add(t);
         }
@@ -120,6 +120,7 @@ public class TvCatalogActivity extends TvBase {
         header.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         header.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // o destaque ocupa o ecrã de lado a lado e desde o topo; o logo do serviço e os separadores ficam por cima da imagem (sombra suave em cima, dentro do bitmap)
+        paintTabs();   // as pílulas já com o tamanho final antes de medir o cabeçalho
         header.measure(View.MeasureSpec.makeMeasureSpec(getResources().getDisplayMetrics().widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         spotExtra = header.getMeasuredHeight();
         FrameLayout top = new FrameLayout(this);
@@ -147,19 +148,51 @@ public class TvCatalogActivity extends TvBase {
         focusLater(spotPlay); // entra com o foco no "Ver"
     }
 
-    /** separadores em texto: o ativo a branco semi-negrito com a linha de 4 px na cor do serviço; o selecionado (com o controle) fica numa pílula clara */
+    /** separadores em pílulas de contorno fino branco, fundo transparente; o ativo e o que tem o foco ficam preenchidos a branco com texto escuro, e o foco leva ainda um anel na cor do serviço (visível ao longe, sem animação). Disney+: nas marcas, o logótipo (se existir) no lugar do texto */
     private void paintTabs() {
-        int padX = Ui.du(this, 24), padY = Ui.du(this, 10);
+        int padX = Ui.du(this, 28), padY = Ui.du(this, 12), stroke = Math.max(2, Ui.du(this, 2)), ring = Math.max(3, Ui.du(this, 4)), r = Ui.du(this, 60), logoH = Ui.du(this, 34);
         for (int i = 0; i < tabViews.size(); i++) {
             TextView t = tabViews.get(i);
             boolean on = i == tab;
+            android.graphics.drawable.GradientDrawable focused = Ui.round(0xFFFFFFFF, r); focused.setStroke(ring, color);
+            android.graphics.drawable.GradientDrawable active = Ui.round(0xFFFFFFFF, r); active.setStroke(stroke, 0xFFFFFFFF);
+            android.graphics.drawable.GradientDrawable idle = Ui.round(0, r); idle.setStroke(stroke, 0x8CFFFFFF);
             android.graphics.drawable.StateListDrawable sd = new android.graphics.drawable.StateListDrawable();
-            sd.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F1EA, Ui.du(this, 36)));
-            sd.addState(new int[]{}, on ? new Ui.Underline(color, Ui.du(this, 4), Ui.du(this, 24)) : new android.graphics.drawable.ColorDrawable(0));
-            t.setTypeface(Ui.inter(this, on));
-            t.setPadding(padX, padY, padX, padY + Ui.du(this, 6));
-            t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF0B0B0E, on ? 0xFFFFFFFF : 0xB3FFFFFF}));
+            sd.addState(new int[]{android.R.attr.state_focused}, focused);
+            sd.addState(new int[]{}, on ? active : idle);
+            t.setTypeface(Ui.inter(this, true));
+            t.setPadding(padX, padY, padX, padY);
+            t.setMinHeight(Ui.du(this, 64));
+            t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF14141C, on ? 0xFF14141C : 0xFFFFFFFF}));
             t.setBackground(sd);
+            String bid = service.id.equals("disney") ? brandId(service.tabs[i]) : "";
+            if (!bid.isEmpty()) {
+                android.graphics.Bitmap bm = ServiceLogos.brand(this, bid, logoH);
+                if (bm != null) {
+                    // o desenho é claro para o fundo escuro; sobre o branco (ativo ou foco) vira silhueta escura
+                    android.graphics.drawable.BitmapDrawable light = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
+                    android.graphics.drawable.BitmapDrawable dark = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
+                    dark.setColorFilter(0xFF14141C, android.graphics.PorterDuff.Mode.SRC_IN);
+                    android.graphics.drawable.StateListDrawable ls = new android.graphics.drawable.StateListDrawable();
+                    ls.addState(new int[]{android.R.attr.state_focused}, dark);
+                    ls.addState(new int[]{}, on ? dark : light);
+                    ls.setBounds(0, 0, bm.getWidth(), bm.getHeight());
+                    t.setText("");
+                    t.setCompoundDrawables(ls, null, null, null);
+                    t.setContentDescription(service.tabs[i]);
+                }
+            }
+        }
+    }
+
+    private static String brandId(String name) {
+        switch (name) {
+            case "Disney": return "disney";
+            case "Pixar": return "pixar";
+            case "Marvel": return "marvel";
+            case "Star Wars": return "starwars";
+            case "National Geographic": return "natgeo";
+            default: return "";
         }
     }
 

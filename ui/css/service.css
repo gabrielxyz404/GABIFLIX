@@ -946,3 +946,46 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab { display: flex; align-items: center; padding: 0; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { bottom: 0; }
 }
+
+/* =====================================================================================================================
+   Fila de botões «Contorno» (telemóvel, fora do Mac): seta de voltar + separadores em pílulas de contorno fino branco, fundo transparente; o ativo preenchido a branco com texto escuro.
+   O cabeçalho com o logótipo do serviço fica sempre; a fila vai sobreposta ao conteúdo (o espaço dela está reservado: nada salta) e esconde-se com transform + opacity (200 ms, ease-out); a lógica está em v-service.js (onScroll).
+   Sem backdrop-filter. O Mac e o navegador largo ficam como estavam: a caixa da fila não conta (display: contents) e a seta não aparece.
+   ===================================================================================================================== */
+.fp-vd-chips, .fp-vd-chips-row { display: contents; }
+.fp-vd-chips .fp-vd-back { display: none; }
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F); display: block; margin-bottom: 52px; padding-bottom: 0; }
+    html:not([data-fp-app="mac"]) .fp-vd-chips { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 60px; overflow: hidden; pointer-events: none; }
+    html:not([data-fp-app="mac"]) .fp-vd-chips-row {
+        display: flex; align-items: center; gap: 4px; height: 60px; box-sizing: border-box; padding: 0 0 0 var(--vd-gut); background: var(--vd-topbg); pointer-events: auto;
+        transform: translateY(0); opacity: 1; transition: transform 0.2s ease-out, opacity 0.2s ease-out, visibility 0s; will-change: transform, opacity;
+    }
+    html:not([data-fp-app="mac"]) .fp-vd-top.is-chips-hidden .fp-vd-chips-row { transform: translateY(-100%); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.2s ease-out, opacity 0.2s ease-out, visibility 0s linear 0.2s; }
+    html:not([data-fp-app="mac"]) .fp-vd-chips .fp-vd-back {
+        display: flex; flex: none; grid-area: auto; justify-self: auto; width: 44px; height: 44px; margin: 0 4px 0 0; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 22px; background: transparent; color: #fff; touch-action: manipulation;
+    }
+    html:not([data-fp-app="mac"]) .fp-vd-chips .fp-vd-back:active { background: rgba(255, 255, 255, 0.16); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctabs {
+        flex: 1 1 auto; min-width: 0; grid-area: auto; align-self: auto; align-items: center; gap: 8px; height: 52px; margin: 0; padding: 0 var(--vd-gut) 0 4px; overflow-x: auto; overflow-y: hidden;
+        --fs: 0px; --fe: 0px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fs), #000 calc(100% - var(--fe)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fs), #000 calc(100% - var(--fe)), transparent 100%);
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctabs.fade-s { --fs: 24px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctabs.fade-e { --fe: 28px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab {
+        flex: none; display: flex; align-items: center; justify-content: center; position: relative; height: 44px; min-width: 44px; padding: 0 18px; box-sizing: border-box; overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 22px; background: transparent; color: #fff; font: 600 15px/1 Inter, PlusJakartaSans, system-ui, sans-serif; white-space: nowrap;
+        transition: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab:hover { color: #fff; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active, html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active:hover { background: #fff; border-color: #fff; color: #14141C; font-weight: 600; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active::after { display: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab:focus-visible, html:not([data-fp-app="mac"]) .fp-vd-chips .fp-vd-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 22px; }
+    /* marcas com logótipo (Disney+): o desenho dentro da pílula; no ativo (fundo branco) vira silhueta escura para se ler */
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab .fp-lg { display: block; flex: none; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { margin-top: 8px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+    html:not([data-fp-app="mac"]) .fp-vd-chips-row, html:not([data-fp-app="mac"]) .fp-vd-top.is-chips-hidden .fp-vd-chips-row { transition: none; }
+}

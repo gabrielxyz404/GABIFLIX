@@ -55,5 +55,28 @@
         if (w > o.wMax) { w = o.wMax; h = w / a; }
         return { w: w, h: h };
     }
-    FP.logos = { find: find, when: when, img: img, put: put, fit: fit };
+    // Logótipos das marcas (hoje as do Disney+: disney, pixar, marvel, starwars, natgeo), opcionais: privado/servicos/marcas/<id>.svg ou .png.
+    // Se o mapa.json tiver a secção «marcas» ({ "pixar": "marcas/pixar.svg" } ou { "pixar": { "web": "...", "a": 2.9 } }) usa só o que lá estiver; sem a secção, procura <id>.svg e depois <id>.png.
+    // Sem a pasta privada, sem o ficheiro ou se falhar: cb(null) e quem chama fica com o texto. A proporção sai do próprio ficheiro, se o mapa não a der.
+    var bc = {};
+    function brand(id, cb) {
+        var c = bc[id];
+        if (c && c.done) { cb(c.lg); return; }
+        if (c) { c.q.push(cb); return; }
+        c = bc[id] = { done: false, lg: null, q: [cb] };
+        function fin(lg) { c.done = true; c.lg = lg; var q = c.q; c.q = []; q.forEach(function (f) { f(lg); }); }
+        when('', function () {
+            if (!PRIV || !map || !Object.keys(map).length) { fin(null); return; }
+            var m = map.marcas && map.marcas[id], files = m ? [typeof m === 'string' ? m : m.web] : (map.marcas ? [] : ['marcas/' + id + '.svg', 'marcas/' + id + '.png']);
+            var a0 = m && typeof m === 'object' && m.a > 0 ? m.a : 0;
+            (function next(i) {
+                if (i >= files.length || !files[i]) { fin(null); return; }
+                var im = new Image();
+                im.onload = function () { var a = a0 || (im.naturalWidth > 0 && im.naturalHeight > 0 ? im.naturalWidth / im.naturalHeight : 0); fin(a > 0 ? { url: PRIV + files[i], a: a } : null); };
+                im.onerror = function () { next(i + 1); };
+                im.src = PRIV + files[i];
+            })(0);
+        });
+    }
+    FP.logos = { find: find, when: when, img: img, put: put, fit: fit, brand: brand };
 })(window);
