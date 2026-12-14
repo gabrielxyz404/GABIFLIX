@@ -14,7 +14,7 @@ with sync_playwright() as p:
         ctx, st = new_ctx(b, prof); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
         pg.goto(f"{BASE}/ui/index.html#/login"); pg.wait_for_selector(".lg [data-fp=login-email]", timeout=25000); pg.wait_for_timeout(1000)
         t = prof
-        check(f"{t}: logótipo FramePlay e linha de apresentação", pg.inner_text(".fp-login-wm").replace("\n", "") == "FramePlay" and pg.locator(".fp-intro-logo").count() == 0 and pg.inner_text(".lg-line") == "Os teus filmes e séries, num só sítio")
+        check(f"{t}: logótipo FramePlay e linha de apresentação", pg.get_attribute(".fp-login-wm", "aria-label") == "FramePlay" and pg.inner_text(".fp-login-wm") == "FramePlay" and pg.locator(".fp-intro-logo").count() == 0 and pg.inner_text(".lg-line") == "Os teus filmes e séries, num só sítio")
         check(f"{t}: campos com etiqueta ligada (for/id)", pg.evaluate("[].every.call(document.querySelectorAll('.lg-l'),function(l){return l.htmlFor&&document.getElementById(l.htmlFor)})") and pg.locator(".lg-l").count() == 2)
         check(f"{t}: sem foco automático", pg.evaluate("document.activeElement&&document.activeElement.tagName") not in ("INPUT",), pg.evaluate("document.activeElement.tagName"))
         check(f"{t}: mosaico de capas, sem desfoque e sem rolagem lateral", pg.locator(".lg-bg .lg-p").count() >= 1 and pg.evaluate(BF) == [] and pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, [pg.locator(".lg-bg .lg-p").count(), pg.evaluate(BF)])
