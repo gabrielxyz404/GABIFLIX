@@ -158,3 +158,8 @@ h1, h2, h3, .fp-dp-title, .fp-ini-title, .fp-hero-title, .fp-row-title, .fp-mt-e
     html:not([data-fp-app="mac"]) .fp-sheet-warn, html:not([data-fp-app="mac"]) .fp-d-ep-seen, html:not([data-fp-app="mac"]) .fp-svcpage .fp-card-hint { font-size: 12px; }
     html:not([data-fp-app="mac"]) .fp-d-imdb b { font-size: 11px; }
 }
+
+/* ---------- telemóvel (H4): nomes longos na Pesquisa em 2 linhas equilibradas, em vez de uma linha cheia e outra com uma palavra ---------- */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-s .fp-s-name { text-wrap: balance; }
+}
