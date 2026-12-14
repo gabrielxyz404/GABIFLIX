@@ -43,6 +43,7 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 .fp-logo { display: flex; align-items: center; gap: 9.8px; height: 77px; padding-left: 15.4px; overflow: hidden; }
 .fp-logo.is-search { cursor: pointer; }
 .fp-logo-img { width: 35px; height: 35px; display: block; border-radius: 0; }
+.fp-logo-wm { display: none; }
 .fp-logo-title { font: 700 24.5px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: -.245px; color: rgba(255,255,255,.9); white-space: nowrap; }
 .fp-logo.is-search .fp-logo-img { display: none; }
 .fp-logo.is-search::before { content: ""; flex: none; width: 21px; height: 21px; background: #F4F4F6;

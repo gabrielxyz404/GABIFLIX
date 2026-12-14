@@ -124,7 +124,9 @@
         logoBox = el('div', 'fp-logo');
         var img = el('img', 'fp-logo-img'); img.src = '../images/symbol.png'; img.alt = ''; img.width = 35; img.height = 35; img.style.opacity = 1;
         titleEl = el('span', 'fp-logo-title', 'Início');
-        logoBox.appendChild(img); logoBox.appendChild(titleEl);
+        // o nome «Frame»+«Play» do Início (mesmas classes, v-inicio.js/inicio.css): só aparece no topo compacto do telemóvel (aspeto.css), no lugar do cubo
+        var wm = el('span', 'fp-ini-wm fp-logo-wm'); wm.setAttribute('aria-hidden', 'true'); wm.setAttribute('translate', 'no'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
+        logoBox.appendChild(img); logoBox.appendChild(wm); logoBox.appendChild(titleEl);
         backBtn = el('button', 'fp-top-btn fp-top-back'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', 'Voltar'); backBtn.appendChild(FP.svg(FP.ICON.back, 24)); backBtn.addEventListener('click', FP.router.back);
         (function () { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 512 512'); sv.setAttribute('class', 'fp-nf-back'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M328 112 184 255.999l144 144'); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '48'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round'); sv.appendChild(pa); backBtn.appendChild(sv); })();
         nfTitle = el('h2', 'fp-nf-title', 'Página não encontrada!'); nfTitle.hidden = true;
