@@ -38,6 +38,17 @@ jobs:
             gh api -X POST "repos/$REPO/actions/runs/$id/cancel" >/dev/null || gh api -X POST "repos/$REPO/actions/runs/$id/force-cancel" >/dev/null || echo "::warning::não cancelou $id"
           done
 
+      - name: Apagar execuções presas há mais de 7 dias que o GitHub não deixa cancelar
+        run: |
+          limite=$(date -u -d '7 days ago' +%s)
+          for s in queued waiting pending requested; do
+            gh api "repos/$REPO/actions/runs?status=$s&per_page=100" --jq '.workflow_runs[]|[.id,.created_at,.name]|@tsv'
+          done | while IFS=$'\t' read id criado nome; do
+            [ "$(date -u -d "$criado" +%s)" -lt "$limite" ] || continue
+            echo "apagar: $id ($nome, $criado)"
+            gh api -X DELETE "repos/$REPO/actions/runs/$id" >/dev/null || echo "::warning::não apagou $id"
+          done
+
       - name: Apagar ramos de testes com mais de 5 dias
         run: |
           # Ficam sempre: main, graphify-mapa (mapa do código) e mac-teste (estado de um workflow).
