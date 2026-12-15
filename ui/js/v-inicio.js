@@ -287,7 +287,7 @@
             var len = String(m.name || '').length;
             panel.appendChild(el('h2', 'fp-ini-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m.name || ''));
             var gn = (m.g || []).slice(0, 2).map(function (k) { return GENRE_NAMES[k]; }).filter(Boolean);
-            var meta = [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme'].concat(gn).filter(Boolean).join(' · ');
+            var meta = [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo].concat(gn).filter(Boolean).join(' · ');
             if (meta) panel.appendChild(el('div', 'fp-ini-meta', meta));
             var act = el('div', 'fp-ini-actions');
             var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));

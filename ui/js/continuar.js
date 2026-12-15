@@ -99,7 +99,7 @@
         function pctOf() { return dur > 0 && off > 0 ? Math.max(0, Math.min(100, Math.round(off * 100 / dur))) : -1; }
         if (type === 'movie') {
             var left = dur > off && off > 0 ? Math.ceil((dur - off) / 60000) : -1;
-            return { line2: left > 0 ? 'faltam ' + left + ' min' : '', badge: '', pct: pctOf(), leftMin: left };
+            return { line2: left > 0 ? 'faltam ' + (left >= 60 ? Math.floor(left / 60) + '\u00a0h' + (left % 60 ? '\u00a0' + (left % 60) + '\u00a0min' : '') : left + '\u00a0min') : '', badge: '', pct: pctOf(), leftMin: left };
         }
         var own = normId(st.video_id), vid = plan && plan.videoId || own;
         var tag = vid ? C.episodeTag(vid) : '', name = vid ? C.episodeName(videos, vid) : '';

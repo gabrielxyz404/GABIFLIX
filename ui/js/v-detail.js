@@ -22,7 +22,7 @@
         var m = r && String(r).match(/(\d+)\s*min/);
         if (!m) return r || '';
         var n = +m[1];
-        return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? '\u00a0' + (n % 60) + 'min' : '') : n + 'min';
+        return n >= 60 ? Math.floor(n / 60) + '\u00a0h' + (n % 60 ? '\u00a0' + (n % 60) + '\u00a0min' : '') : n + '\u00a0min';   // T14: «1 h 49 min»
     }
     function realName(v) {
         var t = (v.title || v.name || '').trim();
@@ -611,7 +611,7 @@
         }
 
         // ---------- ficha larga: "A3+ Central" (imagem em ecrã inteiro, bloco ao centro, fila a espreitar em baixo) ----------
-        function fmtLeft(ms) { var n = Math.max(1, Math.round(ms / 60000)); return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? '\u00a0' + (n % 60) + 'min' : '') : n + '\u00a0min'; }
+        function fmtLeft(ms) { var n = Math.max(1, Math.round(ms / 60000)); return n >= 60 ? Math.floor(n / 60) + '\u00a0h' + (n % 60 ? '\u00a0' + (n % 60) + '\u00a0min' : '') : n + '\u00a0min'; }
         function playSvg() { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '16'); sv.setAttribute('height', '16'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M7 4l13 8-13 8z'); pa.setAttribute('fill', 'currentColor'); sv.appendChild(pa); return sv; }
         // T3: o botão principal diz onde se vê («Ver na Netflix», com o logótipo a 16 px; com várias fontes «Escolher onde ver»); com «Continuar» ou séries com episódio fica como estava
         function playWhere(btn, label, where, withLogo) {
