@@ -123,7 +123,7 @@ jobs:
         run: |
           set -o pipefail
           B=android/app/build/outputs/apk/release
-          medir() { GABIFLIX_ABIS="$2" gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -5; cp $B/app-release.apk "$1.apk"; stat -c "%s" "$1.apk" | sed "s/^/$1 bytes: /"; }
+          medir() { FRAMEPLAY_ABIS="$2" gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -5; cp $B/app-release.apk "$1.apk"; stat -c "%s" "$1.apk" | sed "s/^/$1 bytes: /"; }
           rm -rf android/app/src/main/jniLibs
           medir sem-arm64 arm64-v8a
           medir sem-univ arm64-v8a,armeabi-v7a

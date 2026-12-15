@@ -110,12 +110,12 @@ jobs:
           # uma só versão X.Y para celular, TV e Mac, escolhida à mão no VERSAO. O que sobe a cada publicação é só o build (run), que faz os apps detetarem a atualização.
           v=$(python3 tools/versao/versao.py)
           echo "::notice::versão mostrada: $v (build ${{ github.run_number }})"
-          echo "GABIFLIX_VERSION_NAME=$v" >> "$GITHUB_ENV"
+          echo "FRAMEPLAY_VERSION_NAME=$v" >> "$GITHUB_ENV"
       - name: Gerar os APK (universal + um leve por processador; sem assinatura, que vem a seguir com a chave dos segredos)
         if: steps.decidir.outputs.algum == '1'
         env:
-          GABIFLIX_VERSION_CODE: ${{ github.run_number }}
-          GABIFLIX_SIGN_EXTERNAL: "1"
+          FRAMEPLAY_VERSION_CODE: ${{ github.run_number }}
+          FRAMEPLAY_SIGN_EXTERNAL: "1"
           # destino privado dos relatórios (opcional; vazio = tópico antigo): tools/relatorios/LEIAME.md
           GABIFLIX_REPORT_URL: ${{ vars.GABIFLIX_REPORT_URL }}
           GABIFLIX_REPORT_TOKEN: ${{ secrets.GABIFLIX_REPORT_TOKEN }}
@@ -154,7 +154,7 @@ jobs:
           tag_name: android
           name: FramePlay para Android
           body: |
-            Versão ${{ env.GABIFLIX_VERSION_NAME }}
+            Versão ${{ env.FRAMEPLAY_VERSION_NAME }}
             <!-- build 1.0.${{ github.run_number }} -->
             <!-- src ${{ github.sha }} -->
             Baixe o FramePlay.apk abaixo no celular Android e toque nele para instalar o FramePlay. (O FramePlay-arm64-v8a.apk é a versão leve para telemóveis de 64 bits: a atualização dentro da app usa-a sozinha.)
@@ -170,7 +170,7 @@ jobs:
           tag_name: tv
           name: FramePlay para TV
           body: |
-            Versão ${{ env.GABIFLIX_VERSION_NAME }}
+            Versão ${{ env.FRAMEPLAY_VERSION_NAME }}
             <!-- build 1.0.${{ github.run_number }} -->
             <!-- src ${{ github.sha }} -->
             App da TV (Fire TV). Instale pelo Downloader: gabrielxyz404.github.io/${{ github.event.repository.name }}/tv

@@ -25,8 +25,8 @@ jobs:
           gradle-version: '8.9'
       - name: APK de teste (x86_64)
         env:
-          GABIFLIX_ABIS: x86,x86_64
-          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
+          FRAMEPLAY_ABIS: x86,x86_64
+          FRAMEPLAY_BENCH: "1"   # ganchos de teste (extras gf*, SubTestActivity exportada): só nos APK de emulador, nunca no público
         run: gradle -p android assembleRelease --no-daemon -q
       - name: Vídeo de teste (som AC3, como os do Real-Debrid)
         continue-on-error: true

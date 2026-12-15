@@ -8,7 +8,7 @@ import io.github.gabrielxyz404.gabiflix.BuildConfig;
 
 /**
  * Ganchos dos testes automáticos da TV (extras gfTest* e gfTrailer* da intent de arranque). Só existem em builds de teste (BuildConfig.GF_BENCH,
- * ligado pelos workflows com GABIFLIX_BENCH=1); no APK público ON é uma constante false e nada disto corre.
+ * ligado pelos workflows com FRAMEPLAY_BENCH=1); no APK público ON é uma constante false e nada disto corre.
  */
 final class TvTestHooks {
     private TvTestHooks() {}

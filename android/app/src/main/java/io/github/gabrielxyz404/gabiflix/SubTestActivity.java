@@ -122,7 +122,7 @@ public class SubTestActivity extends Activity {
 
     private int customSample = -1;
 
-    /** build de teste: depurável ou compilado pelos workflows com GABIFLIX_BENCH=1 (BuildConfig.GF_BENCH); o APK público é false nos dois */
+    /** build de teste: depurável ou compilado pelos workflows com FRAMEPLAY_BENCH=1 (BuildConfig.GF_BENCH); o APK público é false nos dois */
     static boolean hooksAllowed(Context c) {
         return BuildConfig.GF_BENCH || (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }

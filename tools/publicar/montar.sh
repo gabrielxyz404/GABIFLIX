@@ -18,7 +18,7 @@ construir() {
   mkdir -p apks-sem-assinatura
   build() {   # nome abis
     echo "::group::gradle assembleRelease ($1: $2)"
-    GABIFLIX_ABIS="$2" gradle -p android assembleRelease --no-daemon 2>&1 | tee -a build.log
+    FRAMEPLAY_ABIS="$2" gradle -p android assembleRelease --no-daemon 2>&1 | tee -a build.log
     cp android/app/build/outputs/apk/release/app-release-unsigned.apk "apks-sem-assinatura/$1.apk"
     echo "::endgroup::"
   }
