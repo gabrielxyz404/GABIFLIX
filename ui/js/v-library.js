@@ -9,7 +9,7 @@
     var SORTS = [['recent', 'Adicionados há pouco'], ['az', 'A–Z'], ['year', 'Ano (mais recentes)']];
     var TYPE_LABEL = { movie: 'Filme', series: 'Série' };
     var IC = {
-        check: 'M5 12.5l4.5 4.5L19 7.5', chev: 'M9 5l7 7-7 7', down: 'M6 9l6 6 6-6', sort: 'M4 7h16M7 12h10M10 17h4',
+        check: 'M5 12.5l4.5 4.5L19 7.5', more: 'M5 12h.01M12 12h.01M19 12h.01', chev: 'M9 5l7 7-7 7', down: 'M6 9l6 6 6-6', sort: 'M4 7h16M7 12h10M10 17h4',
         trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
         open: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1',
         seen: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6',
@@ -111,13 +111,13 @@
         var nwUi = true, wideUi = !FP.phone(), groups = {};   // Mais Tarde nova (sem etiqueta em cada capa, agrupada por data): telemóvel em css/maistarde.css (html[data-fp-mtn]); Mac e navegador largo em css/mac.css (html[data-fp-mtnm])
         var st = routeState(parts), alive = true, selecting = false, sel = Object.create(null), rows = Object.create(null), idxWait = !IDX, lpAt = 0, touchAt = 0, lpTimer = 0, lpXY = null;
         var page = el('main', 'fp-mt'), head = el('div', 'fp-mt-head'), chipsBox = el('div', 'fp-mt-chips'), tools = el('div', 'fp-mt-tools'), list = el('div', 'fp-mt-list'), body = el('div', 'fp-mt-body');
-        var hint = el('div', 'fp-mt-hint', 'Mantém premido um título para ver as ações.'), empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
+        var hint = el('div', 'fp-mt-hint', 'Toca em ⋯ (ou mantém premido um título) para ver as ações.'), empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
         chipsBox.setAttribute('role', 'group'); chipsBox.setAttribute('aria-label', 'Filtrar');
         list.setAttribute('data-fp', 'mt-list');
         page.setAttribute('data-fp', 'mt');
         head.appendChild(chipsBox); head.appendChild(tools);
         var hintOn = coarse() && !lsGet('fp.mt.hint');
-        if (hintOn && nwUi) { var hv = +lsGet('fp.mt.hintn') || 0; if (hv >= 3) hintOn = false; else FP.ls.set('fp.mt.hintn', String(hv + 1)); }   // a dica só aparece nas 3 primeiras visitas (ou até se usar uma vez)
+        // T11: a dica só aparece até ao 1.º uso (⋯ ou pressão longa)
         if (hintOn) body.appendChild(hint);   // fora do cabeçalho fixo: ao rolar, a dica não fica por cima das linhas
         body.appendChild(list);
         var sub = null;
@@ -290,6 +290,7 @@
             var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
             var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = 'Remover do Mais tarde'; qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
             q.appendChild(qs); q.appendChild(qd); r.appendChild(q);
+            if (!wideUi && !selecting) { var mb = el('button', 'fp-mt-more'); mb.type = 'button'; mb.setAttribute('data-fp', 'mt-more'); mb.setAttribute('aria-label', 'Ações de ' + d.title); mb.setAttribute('aria-haspopup', 'menu'); mb.appendChild(ico('more', 18, 3.2)); r.appendChild(mb); }   // T11: ⋯ em cada capa (alvo de 44 px)
         }
 
         // ---- delegação: clique, clique direito e pressão longa ----
@@ -298,6 +299,8 @@
         list.addEventListener('click', function (e) {
             var r = rowOf(e); if (!r) return;
             var it = itemOf(r); if (!it) return;
+            var mo = e.target.closest('.fp-mt-more');
+            if (mo) { e.preventDefault(); e.stopPropagation(); if (hintOn) { FP.ls.set('fp.mt.hint', '1'); hintOn = false; if (hint.parentNode) hint.remove(); } openActions(it, null); return; }
             var qb = e.target.closest('.fp-mt-qb');
             if (qb) { e.preventDefault(); e.stopPropagation(); var ac = qb.getAttribute('data-act'); if (ac === 'seen') doSeen([it._id]); else doRemove([it._id]); return; }
             if (Date.now() - lpAt < 800) { e.preventDefault(); return; }   // o dedo levantou-se depois da pressão longa
