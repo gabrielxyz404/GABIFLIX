@@ -1,8 +1,10 @@
 name: Limpar ramos de testes e execuções presas
 
-# Aprovado pelo utilizador (15 dez): corre uma vez quando este ficheiro chega à main, e depois à mão (Actions → Run workflow).
+# Aprovado pelo utilizador (15 dez): corre quando este ficheiro muda na main, de 5 em 5 dias (dias 1, 6, 11, 16, 21, 26 e 31, às 04:17 UTC) e à mão (Actions → Run workflow).
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 4 */5 * *'
   push:
     branches: [main]
     paths:
@@ -36,15 +38,18 @@ jobs:
             gh api -X POST "repos/$REPO/actions/runs/$id/cancel" >/dev/null || gh api -X POST "repos/$REPO/actions/runs/$id/force-cancel" >/dev/null || echo "::warning::não cancelou $id"
           done
 
-      - name: Apagar ramos de testes antigos
+      - name: Apagar ramos de testes com mais de 5 dias
         run: |
-          # Ficam: main, graphify-mapa (mapa do código), mac-teste (estado de um workflow) e os ramos da mudança de nome.
-          manter='^(main|graphify-mapa|mac-teste|renome-.*|web-run-renome-.*|web-out-web-run-renome-.*)$'
-          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | grep -v -E "$manter" > apagar.txt || true
-          echo "ramos a apagar: $(wc -l < apagar.txt)"
-          n=0
+          # Ficam sempre: main, graphify-mapa (mapa do código) e mac-teste (estado de um workflow).
+          # Os outros ramos só se apagam se o último commit tiver mais de 5 dias (trabalho em curso fica).
+          manter='^(main|graphify-mapa|mac-teste)$'
+          limite=$(date -u -d '5 days ago' +%s)
+          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | grep -v -E "$manter" > candidatos.txt || true
+          n=0; ficou=0
           while read -r b; do
+            d=$(gh api "repos/$REPO/branches/$b" --jq '.commit.commit.committer.date' 2>/dev/null) || continue
+            if [ "$(date -u -d "$d" +%s)" -ge "$limite" ]; then ficou=$((ficou+1)); continue; fi
             gh api -X DELETE "repos/$REPO/git/refs/heads/$b" >/dev/null 2>&1 && n=$((n+1)) || echo "::warning::não apagou $b"
-          done < apagar.txt
-          echo "apagados: $n"
-          echo "ficaram: $(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | wc -l)"
+          done < candidatos.txt
+          echo "apagados: $n · recentes que ficaram: $ficou"
+          echo "ramos agora: $(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | wc -l)"
