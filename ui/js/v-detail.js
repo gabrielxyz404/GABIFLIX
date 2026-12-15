@@ -528,10 +528,11 @@
                 var tx = epView ? epLabel(epView) + (epView.title ? ' · ' + epView.title : '') : ''; ph.ep.textContent = tx; ph.ep.hidden = !tx && !urlVideo; ph.ep.classList.toggle('is-empty', !tx);
             });
             var inLib = FP.store.inLibrary(id);
-            phSet('play', [label, rem, pct < 0 ? -1 : Math.round(pct), plain, videoId, ws ? ws.list.length : '', ws && ws.done, target ? target.id : '', isSeries ? 1 : 0, epView ? 1 : 0, FP.hasNative() ? 1 : 0, !vobj && isSeries ? 'x' : ''].join('|'), function () {
+            var whereKey = where && where.length ? where.map(function (x) { return x.id; }).join('+') : '';
+            phSet('play', [whereKey, label, rem, pct < 0 ? -1 : Math.round(pct), plain, videoId, ws ? ws.list.length : '', ws && ws.done, target ? target.id : '', isSeries ? 1 : 0, epView ? 1 : 0, FP.hasNative() ? 1 : 0, !vobj && isSeries ? 'x' : ''].join('|'), function () {
                 ph.play.replaceChildren();
                 if (plain) ph.play.appendChild(document.createTextNode(plain));
-                else { ph.play.appendChild(playSvg()); ph.play.appendChild(document.createTextNode(label)); if (rem) ph.play.appendChild(el('span', 'fp-dp-rem', rem)); }
+                else { ph.play.appendChild(playSvg()); playWhere(ph.play, label, where, true); if (rem) ph.play.appendChild(el('span', 'fp-dp-rem', rem)); }
                 if (pct >= 0 && !plain) { var pb = el('span', 'fp-dp-bar'); pb.setAttribute('aria-hidden', 'true'); pb.style.width = pct.toFixed(1) + '%'; ph.play.appendChild(pb); }
                 ph.play.disabled = ws ? !ws.list.length : (isSeries && !epView && !target);
                 ph.onPlay = function () {
@@ -612,6 +613,14 @@
         // ---------- ficha larga: "A3+ Central" (imagem em ecrã inteiro, bloco ao centro, fila a espreitar em baixo) ----------
         function fmtLeft(ms) { var n = Math.max(1, Math.round(ms / 60000)); return n >= 60 ? Math.floor(n / 60) + 'h' + (n % 60 ? '\u00a0' + (n % 60) + 'min' : '') : n + '\u00a0min'; }
         function playSvg() { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '16'); sv.setAttribute('height', '16'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M7 4l13 8-13 8z'); pa.setAttribute('fill', 'currentColor'); sv.appendChild(pa); return sv; }
+        // T3: o botão principal diz onde se vê («Ver na Netflix», com o logótipo a 16 px; com várias fontes «Escolher onde ver»); com «Continuar» ou séries com episódio fica como estava
+        function playWhere(btn, label, where, withLogo) {
+            if (label !== 'Ver' || !where || !where.length) { btn.appendChild(document.createTextNode(label)); return; }
+            if (where.length > 1) { btn.appendChild(document.createTextNode('Escolher onde ver')); return; }
+            var sv = where[0]; btn.appendChild(document.createTextNode('Ver na '));
+            var nm = el('span', 'fp-play-svc', sv.name); btn.appendChild(nm);
+            if (withLogo) FP.logos.when(sv.id, function (lg) { if (!lg || !nm.isConnected) return; var im = FP.logos.img(lg, function () { nm.hidden = false; }); im.className = 'fp-lg fp-play-lg'; im.style.setProperty('--a', String(lg.a || 1)); nm.hidden = true; nm.parentNode.insertBefore(im, nm); });
+        }
         // etiquetas de qualidade só a partir das fontes já carregadas do que vai ser visto (nada inventado)
         function qualityBadges(vid, all) {
             var e = streamsFor[vid], list = (e && e.list) || [], out = [];

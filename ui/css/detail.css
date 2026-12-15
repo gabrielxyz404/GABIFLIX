@@ -570,3 +570,7 @@ html[data-fp-dp][data-fp-route="detail"] .fp-menu { pointer-events: auto; top: c
 .fp-tr-open { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255,255,255,.28); border-radius: 14px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html[data-fp-trailer] body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .fp-tr-spin { animation: none; } }
+
+/* T3: «Ver na <serviço>» com o logótipo a 16 px de altura num chip com a cor do serviço */
+.fp-dp .fp-dp-play .fp-play-lg { display: inline-block; flex: none; height: 16px; width: auto; max-width: 64px; margin-left: -6px; padding: 3px 6px; box-sizing: content-box; border-radius: 6px; background: #1b1b22; object-fit: contain; }
+.fp-dp .fp-dp-play .fp-play-svc { margin-left: -6px; }
