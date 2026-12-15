@@ -19,12 +19,14 @@ final class Services {
         String title;
         String file;          // data/<file>.json com { metas: [...] }
         String home, key;     // data/<home>-home.json, campo top10/movie/series
-        boolean top10, numbered, grid, cont, genres, byGenre;
+        boolean top10, numbered, grid, cont, genres, byGenre, timeline;
         Section(String title) { this.title = title; }
         Section file(String f) { file = f; return this; }
         Section home(String h, String k) { home = h; key = k; return this; }
         Section top10() { top10 = true; return this; }
         Section numbered() { numbered = true; return this; }
+        /** Marvel: linha do tempo «Pela ordem da história» (ano da história, número e tipo em cada cartão) */
+        Section timeline() { timeline = true; return this; }
         Section grid() { grid = true; return this; }
         /** a grade tem o filtro por género ao lado do título (abas Filmes e Séries) */
         Section byGenre() { byGenre = true; return this; }
@@ -71,7 +73,11 @@ final class Services {
         }
         if (s.id.equals("disney")) {
             for (String[] b : DISNEY_BRANDS) if (b[0].equals(tab)) {
-                if (tab.equals("Marvel")) out.add(new Section("Ordem cronológica").file("disney-marvel-cronologia").numbered());
+                if (tab.equals("Marvel")) {   // linha do tempo e, por baixo, as abas Tudo | Filmes | Séries com a grade (TvCatalogActivity.showMarvel)
+                    out.add(new Section("Pela ordem da história").file("disney-marvel-cronologia").numbered().timeline());
+                    out.add(new Section("Tudo").file("disney-marvel").grid());
+                    return out;
+                }
                 out.add(new Section("Filmes").file("disney-" + b[1] + "-movie"));
                 out.add(new Section("Séries").file("disney-" + b[1] + "-series"));
                 return out;

@@ -985,6 +985,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab .fp-lg { display: block; flex: none; object-fit: contain; max-height: 20px; max-width: 80px; pointer-events: none; -webkit-user-drag: none; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { margin-top: 8px; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-ctab-body > .fp-row:first-child { padding-top: 8px; }   /* 1.ª fila sem destaque nem 2.ª fila (Marvel: «Ordem cronológica»): o título colava na fila de pílulas e ficava cortado; 8 px como a .fp-sub */
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-sub { margin: 0 0 16px; padding-top: 8px; }   /* 2.ª fila: 8 px por cima como a fila de cima (padding: a margem fundia-se com a reserva do topo), título da secção sem colar */
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) {
@@ -997,3 +998,27 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 .fp-svcpage .fp-sub-b.is-active { background: #fff; border-color: #fff; color: #14141C; }
 .fp-svcpage .fp-sub-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 700px) { html:not([data-fp-app="mac"]) .fp-svcpage .fp-sub-b { height: 44px; border-radius: 22px; font-size: 15px; border-color: rgba(255, 255, 255, 0.55); } }
+
+/* ---- Marvel (Disney+ → Marvel): tema vermelho + linha do tempo «Pela ordem da história» + seletor segmentado Tudo | Filmes | Séries (desenho «A · Linha do tempo») ---- */
+html[data-fp-marca="marvel"][data-fp-route="servico"] { background-color: #13060a !important; }   /* fundo preto avermelhado (a cor do serviço, --vd-svc, passa a #9b0f17 em paintBase) */
+html[data-fp-marca="marvel"]:not([data-fp-app="mac"])[data-fp-route="servico"] body::after { background: linear-gradient(180deg, color-mix(in srgb, #9b0f17 22%, #13060a) 0%, #13060a 100%); }
+html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: #9b0f17; background: #9b0f17; border-bottom: 0; }   /* cabeçalho e fila de pílulas a vermelho escuro; branco sobre #9b0f17 >= 8:1 */
+html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-svcpage .fp-ctabs { background: #9b0f17; }
+html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab { color: #fff; }
+html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active { background: #fff; color: #13060a; font-weight: 600; }
+html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active::after { display: none; }
+html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active .fp-lg { filter: brightness(0); }
+.fp-svcpage .fp-tl { position: relative; }
+.fp-svcpage .fp-tl-item { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fp-svcpage .fp-tl-item::before { content: ""; position: absolute; top: 7px; left: -0.8rem; right: 0; height: 2px; background: #4a2229; }
+.fp-svcpage .fp-tl-item:first-child::before { left: 0; }
+.fp-svcpage .fp-tl-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; height: 16px; }
+.fp-svcpage .fp-tl-year { font-size: 12px; font-weight: 700; line-height: 1; color: #e6cfd1; white-space: nowrap; }
+.fp-svcpage .fp-tl-dot { position: relative; z-index: 1; display: block; flex: none; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid #13060a; background: #e23b3b; }
+.fp-svcpage .fp-tl-dot.is-series { background: #4d7cff; }
+.fp-svcpage .fp-tl-item > .fp-poster { width: 100%; }
+.fp-svcpage .fp-tl-kind { font-size: 12px; line-height: 1.2; color: #e6cfd1; }
+html .fp-svcpage .fp-sub.is-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 4px; border-radius: 14px; background: #24100f; margin: 6px 0 16px; }
+html .fp-svcpage .fp-sub.is-seg .fp-sub-b { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 10px; color: #e6cfd1; font-size: 15px; }
+html .fp-svcpage .fp-sub.is-seg .fp-sub-b.is-active { background: #fff; color: #13060a; font-weight: 700; }
+@media (min-width: 701px) { html .fp-svcpage .fp-sub.is-seg { max-width: 360px; } }

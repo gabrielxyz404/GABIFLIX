@@ -35,6 +35,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     final List<JSONObject> items = new ArrayList<>();
     boolean numbered, progress;
+    boolean timeline;        // linha do tempo da Marvel: ponto (vermelho filme, azul série) e ano da história por cima do cartão, número no canto (o «order» dos dados) e «Filme»/«Série» por baixo
     FocusItem onFocusItem;
     /** se definido, o clique chama isto em vez de abrir a página do título */
     interface Opener { void on(JSONObject item); }
@@ -125,6 +126,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         TextView name;
         TextView label;      // "Continuar a ver": nome do título (e "T1 E3" nas séries) por cima da imagem, acima da linha de progresso
         ImageView img;
+        View dot;            // (linha do tempo) o ponto
         TextView t1, t2;     // Continuar a ver do Início: o título (1 linha) e o episódio (mais pequeno, esbatido) POR BAIXO da imagem, fora do cartão
         boolean animating;
         View glowView;
@@ -213,8 +215,36 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             col.addView(t2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             root = col;
         }
+        View dotV = null;
+        if (timeline && !textBase) {   // a coluna: ano com ponto por cima, o cartão (com o anel de foco) e o tipo por baixo
+            LinearLayout col = new LinearLayout(c);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setClipChildren(false);
+            int headH = Ui.dp(c, 24), kindH = Ui.dp(c, 22);
+            RecyclerView.LayoutParams cl = new RecyclerView.LayoutParams(lp.width, lp.height + headH + kindH);
+            cl.setMargins(lp.leftMargin, lp.topMargin, lp.rightMargin, lp.bottomMargin);
+            col.setLayoutParams(cl);
+            p.setLayoutParams(new LinearLayout.LayoutParams(lp.width, lp.height));
+            LinearLayout head = new LinearLayout(c);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            dotV = new View(c);
+            dotV.setBackground(Ui.round(0xFFE23B3B, Ui.dp(c, 6)));
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.dp(c, 12), Ui.dp(c, 12));
+            dl.setMargins(Ui.dp(c, 2), 0, Ui.dp(c, 6), 0);
+            head.addView(dotV, dl);
+            t1 = Ui.text(c, "", 15, true, 0xFFE6CFD1);
+            t1.setSingleLine(true);
+            head.addView(t1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            col.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, headH));
+            col.addView(p);
+            t2 = Ui.text(c, "", 14, false, 0xFFE6CFD1);
+            t2.setPadding(Ui.dp(c, 2), Ui.dp(c, 4), 0, 0);
+            col.addView(t2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, kindH));
+            root = col;
+        }
         H holder = new H(root, p, num, bar, fill);
-        holder.t1 = t1; holder.t2 = t2;
+        holder.t1 = t1; holder.t2 = t2; holder.dot = dotV;
         holder.a = this;
         holder.glowView = glowView;
         holder.label = lab;
@@ -326,9 +356,16 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             if (lifted != null && lifted.getTranslationY() != ty) lifted.setTranslationY(ty);
         }
         Ui.bindPoster(holder.poster, m, rm, wPx, hPx);
-        if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
+        if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(timeline && m.optInt("order", 0) > 0 ? m.optInt("order") : position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
+        if (timeline && holder.dot != null) {
+            boolean sr = "series".equals(m.optString("type"));
+            String yr = m.optString("_anoH", ""), kind = sr ? "Série" : "Filme";
+            ((GradientDrawable) holder.dot.getBackground()).setColor(sr ? 0xFF4D7CFF : 0xFFE23B3B);
+            holder.t1.setText(yr); holder.t2.setText(kind);
+            holder.poster.setContentDescription((m.optInt("order", 0) > 0 ? m.optInt("order") + ", " : "") + m.optString("name") + (yr.isEmpty() ? "" : ", " + yr) + ", " + kind);
+        }
         if (progress && textBase && holder.t1 != null) {
             String[] ln = continueLabel(m).split("\n");
             holder.t1.setText(ln[0]);

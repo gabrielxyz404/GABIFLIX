@@ -45,11 +45,12 @@ def abrir(pg, sv):
 
 TOPO = """(mac) => { var top = document.querySelector('.fp-vd-top'), row = document.querySelector('.fp-vd-chips-row'), bd = document.querySelector('.fp-ctab-body'), f = bd && bd.firstElementChild, sub = bd && bd.querySelector('.fp-sub'), sb = sub && sub.querySelector('.fp-sub-b');
   var edge = (mac ? top : row).getBoundingClientRect().bottom, fr = f && f.getBoundingClientRect(), sr = sb && sb.getBoundingClientRect(), nx = sub && sub.nextElementSibling, nr = nx && nx.getBoundingClientRect();
-  return { edge: edge, first: fr && fr.top, firstDoc: fr && fr.top + scrollY, subTop: sr && sr.top, subBottom: sr && sr.bottom, nextTop: nr && nr.top, rowTop: row.getBoundingClientRect().top } }"""
+  var ft = f && f.classList.contains('fp-row') && f.querySelector('.fp-row-title'); return { firstTitle: ft && !mac ? ft.getBoundingClientRect().top : null, edge: edge, first: fr && fr.top, firstDoc: fr && fr.top + scrollY, subTop: sr && sr.top, subBottom: sr && sr.bottom, nextTop: nr && nr.top, rowTop: row.getBoundingClientRect().top } }"""
 def topo_livre(pg, nome, mac):
     """(a) nada do conteúdo fica por baixo do cabeçalho fixo (1.ª coisa do separador e, nas marcas, a 2.ª fila Filmes/Séries com o título da secção por baixo); no telemóvel esconder a fila ao deslizar não move o conteúdo."""
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m = pg.evaluate(TOPO, mac)
     ok = m["first"] is not None and m["first"] >= m["edge"] - 0.5
+    if m["firstTitle"] is not None: ok = ok and m["firstTitle"] >= m["edge"] + 7.5   # 1.º bloco é uma fila (Marvel: «Ordem cronológica»): o título não pode colar nem ficar sob a fila de pílulas
     if m["subTop"] is not None: ok = ok and m["subTop"] >= m["edge"] + 7.5 and (m["nextTop"] is None or m["nextTop"] >= m["subBottom"] + 8)
     check(f"{nome}: o conteúdo começa abaixo do cabeçalho (nada tapado)", ok, {k: (round(v, 1) if isinstance(v, float) else v) for k, v in m.items()})
     if not mac:
@@ -58,6 +59,49 @@ def topo_livre(pg, nome, mac):
         check(f"{nome}: sem saltos (CLS) ao esconder/mostrar a fila", abs(m2["firstDoc"] - m["firstDoc"]) < 0.5, [m["firstDoc"], m2["firstDoc"]])
 def clica(pg, txt):
     pg.click(f".fp-ctab[aria-label='{txt}'], .fp-ctab:has-text('{txt}')"); pg.wait_for_timeout(1500)
+
+def lum(c):
+    f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+def contraste(fg, bg):
+    a = fg[3] if len(fg) > 3 else 1.0; m = [fg[i] * a + bg[i] * (1 - a) for i in range(3)]; l1, l2 = sorted((lum(m), lum(bg)), reverse=True); return (l1 + 0.05) / (l2 + 0.05)
+MV = r"""() => {
+  var cs = function (e) { return getComputedStyle(e) }, q = function (s) { return document.querySelector(s) }, qa = function (s) { return [].slice.call(document.querySelectorAll(s)) };
+  var mac = document.documentElement.getAttribute('data-fp-app') === 'mac', top = q('.fp-vd-top'), row = q('.fp-vd-chips-row'), bar = q('.fp-ctabs'), act = q('.fp-ctab.is-active'), ina = q('.fp-ctab:not(.is-active)');
+  var edge = (mac ? top : row).getBoundingClientRect().bottom, f = q('.fp-ctab-body').firstElementChild, ft = f && f.querySelector('.fp-row-title');
+  var its = qa('.fp-tl .fp-tl-item'), g = q('.fp-poster-grid');
+  return { marca: document.documentElement.getAttribute('data-fp-marca'), pageBg: cs(document.documentElement).backgroundColor, hdrBg: cs(mac ? bar : row).backgroundColor, topBg: cs(top).backgroundColor,
+    actBg: cs(act).backgroundColor, actCol: cs(act).color, inaCol: ina && cs(ina).color, edge: edge, first: f.getBoundingClientRect().top, firstTitle: ft && ft.getBoundingClientRect().top, firstTxt: ft && ft.textContent, fCls: f.className,
+    names: its.map(function (i) { return i.querySelector('.fp-poster').getAttribute('aria-label') }), types: its.map(function (i) { return i.querySelector('.fp-poster').getAttribute('data-type') }),
+    nums: its.map(function (i) { return (i.querySelector('.fp-order') || {}).textContent }), kinds: its.map(function (i) { return i.querySelector('.fp-tl-kind').textContent }), dots: its.map(function (i) { return cs(i.querySelector('.fp-tl-dot')).backgroundColor }),
+    years: its.map(function (i) { var y = i.querySelector('.fp-tl-year'); return y ? y.textContent : null }), yearBelow: its.some(function (i) { var y = i.querySelector('.fp-tl-year'); return y && y.getBoundingClientRect().bottom > i.querySelector('.fp-poster').getBoundingClientRect().top }), line: its.length ? getComputedStyle(its[1] || its[0], '::before').height : null, tlOx: q('.fp-tl') && cs(q('.fp-tl')).overflowX,
+    seg: qa('.fp-sub.is-seg .fp-sub-b').map(function (b) { return [b.textContent, b.classList.contains('is-active'), b.getBoundingClientRect().height] }), segTop: q('.fp-sub') && q('.fp-sub').getBoundingClientRect().top, tlBottom: q('.fp-tl') && q('.fp-tl').getBoundingClientRect().bottom,
+    gridCols: g ? cs(g).gridTemplateColumns.split(' ').length : 0, gridTypes: qa('.fp-poster-grid .fp-poster[data-type]').map(function (e) { return e.getAttribute('data-type') }), subRows: qa('.fp-sub:not(.is-seg)').length, sx: document.documentElement.scrollWidth - innerWidth } }"""
+def marvel(pg, tag, w, mac, nome):
+    """Marvel (A · Linha do tempo): tema vermelho só na Marvel, 1.º bloco abaixo do cabeçalho, linha do tempo com os dados e a ordem de data/disney-marvel-cronologia.json, seletor Tudo|Filmes|Séries filtra a grelha."""
+    abrir(pg, "disney"); pg.wait_for_timeout(500)
+    pg.click(".fp-ctab[aria-label='Pixar'], .fp-ctab:has-text('Pixar')"); pg.wait_for_timeout(1000)
+    px = pg.evaluate(MV)
+    check(f"{nome}: tema vermelho só na Marvel (Pixar sem tema: sem marca, cabeçalho não é #9b0f17)", px["marca"] is None and not close(rgba(px["hdrBg"]), (155, 15, 23)), [px["marca"], px["hdrBg"]])
+    pg.click(".fp-ctab[aria-label='Marvel'], .fp-ctab:has-text('Marvel')"); pg.wait_for_selector(".fp-tl .fp-tl-item .fp-poster.img-ready", timeout=25000); pg.wait_for_selector(".fp-poster-grid .fp-poster.is-filled", timeout=25000); pg.wait_for_timeout(800)
+    pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); m = pg.evaluate(MV)
+    bgc = rgba(m["pageBg"]); hd = rgba(m["hdrBg"]); ina = rgba(m["inaCol"]); ac = rgba(m["actCol"]); ab = rgba(m["actBg"])
+    check(f"{nome}: tema vermelho Marvel: cabeçalho/fila #9b0f17, fundo preto avermelhado, pílula ativa branca", m["marca"] == "marvel" and close(hd, (155, 15, 23)) and bgc[0] > bgc[2] and bgc[0] < 40 and close(ab, (255, 255, 255)), [m["marca"], m["hdrBg"], m["pageBg"], m["actBg"]])
+    cr = [contraste(ina, hd), contraste(ac, ab), contraste((255, 255, 255, 1), hd)]
+    check(f"{nome}: contraste do texto >= 4,5:1 (pílulas inativas {cr[0]:.1f}, ativa {cr[1]:.1f}, branco/cabeçalho {cr[2]:.1f})", min(cr) >= 4.5, cr)
+    ok1 = m["first"] >= m["edge"] - 0.5 and (m["firstTitle"] is None or m["firstTitle"] >= m["edge"] + (7.5 if not mac else 0))
+    check(f"{nome}: o 1.º bloco ({m['firstTxt']}) começa abaixo do cabeçalho (título a {m['firstTitle'] and round(m['firstTitle'] - m['edge'], 1)} px da borda)", ok1 and m["firstTxt"] == "Pela ordem da história", {k: m[k] for k in ("edge", "first", "firstTitle", "firstTxt")})
+    d = pg.evaluate("fetch(FP.DATA + 'disney-marvel-cronologia.json?v=' + FP.dataVer).then(r => r.json()).then(j => (j.metas || j).slice(0, 100).map(x => [x.name, x.type, String(x.order), x._orig || x.name]))")
+    import json as _j; nrm = lambda t: re.sub(r"[^a-z0-9]+", "", (t or "").lower().replace("marvel's", "").replace("&", "and"))
+    anos = {nrm(a): y for a, y in _j.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "data", "marvel-anos.json"), encoding="utf-8"))["anos"] if y}; exp = [anos.get(nrm(x[3])) for x in d]
+    check(f"{nome}: linha do tempo com {len(d)} cartões, na ordem dos dados (nomes, tipos e números)", len(d) > 0 and m["names"] == [x[0] for x in d] and m["types"] == [x[1] for x in d] and m["nums"] == [x[2] for x in d], [len(m["names"]), len(d)])
+    check(f"{nome}: cada cartão com ponto (vermelho filme, azul série), número e «Filme»/«Série»; ano da história (data/marvel-anos.json) por cima do cartaz, só nos que casam; linha por trás", m["kinds"] == ["Série" if x[1] == "series" else "Filme" for x in d] and all(close(rgba(c), (77, 124, 255) if t == "series" else (226, 59, 59)) for c, t in zip(m["dots"], m["types"])) and m["years"] == exp and any(exp) and not m["yearBelow"] and m["line"] == "2px" and m["tlOx"] == "auto", [m["kinds"][:3], m["dots"][:2], m["years"][:4], exp[:4]])
+    check(f"{nome}: seletor segmentado Tudo | Filmes | Séries por baixo da linha do tempo, Tudo ativo, sem a 2.ª fila de pílulas; grelha com {m['gridCols']} colunas", [x[0] for x in m["seg"]] == ["Tudo", "Filmes", "Séries"] and [x[1] for x in m["seg"]] == [True, False, False] and m["subRows"] == 0 and m["segTop"] > m["tlBottom"] and (m["gridCols"] == 3 if not mac else m["gridCols"] >= 5) and m["sx"] <= 0, [m["seg"], m["gridCols"], m["subRows"]])
+    check(f"{nome}: «Tudo» mostra filmes e séries", {"movie", "series"} <= set(m["gridTypes"]), sorted(set(m["gridTypes"])))
+    pg.screenshot(path=f"{OUT}/marvel-{'mac' if mac else 'tel'}-{w}.png")
+    for lab, want in (("Filmes", {"movie"}), ("Séries", {"series"})):
+        pg.click(f".fp-sub.is-seg .fp-sub-b:has-text('{lab}')"); pg.wait_for_timeout(1500); g = pg.evaluate(MV)
+        check(f"{nome}: seletor «{lab}» filtra a grelha ({len(g['gridTypes'])} títulos, tipos {sorted(set(g['gridTypes']))}); a linha do tempo mantém-se ({len(g['names'])})", set(g["gridTypes"]) == want and g["names"] == m["names"] and [x[1] for x in g["seg"]] == [x[0] == lab for x in g["seg"]], [lab, len(g["gridTypes"])])
 
 mac_ref = {}; lgs = {}
 def backdrop_renderizado(b):
@@ -141,7 +185,8 @@ with sync_playwright() as p:
             # Disney+: seletor Filmes | Séries nas marcas (a marca mostra o logótipo se o ficheiro existir em privado/servicos/marcas/, senão o texto: o seletor é o mesmo)
             abrir(pg, "disney"); pg.click(".fp-ctab[aria-label='Marvel'], .fp-ctab:has-text('Marvel')"); pg.wait_for_timeout(1500)
             sb = pg.evaluate("(function(){var b=[].map.call(document.querySelectorAll('.fp-sub-b'),function(e){return e.textContent});var t=document.querySelector('.fp-row-title');return [b,t&&t.textContent,[].map.call(document.querySelectorAll('.fp-row-title'),function(e){return e.textContent})]})()")
-            check(f"{tag}: Marvel: seletor Filmes | Séries e a lista de Filmes", sb[0] == ["Filmes", "Séries"] and "Filmes" in sb[2], sb)
+            check(f"{tag}: Marvel: seletor Tudo | Filmes | Séries (Tudo por defeito)", sb[0] == ["Tudo", "Filmes", "Séries"] and pg.evaluate("document.querySelector('.fp-sub-b.is-active').textContent") == "Tudo", sb)
+            pg.click(".fp-sub-b:has-text('Filmes')"); pg.wait_for_timeout(1200)
             pg.click(".fp-sub-b:has-text('Séries')"); pg.wait_for_timeout(1500)
             sb2 = pg.evaluate("[[].map.call(document.querySelectorAll('.fp-row-title'),function(e){return e.textContent}), document.querySelectorAll('.fp-poster-grid .fp-poster.is-filled, .fp-poster-grid .fp-card').length]")
             check(f"{tag}: Marvel: «Séries» mostra a lista de séries", "Séries" in sb2[0] and "Filmes" not in sb2[0], sb2)
@@ -162,7 +207,7 @@ with sync_playwright() as p:
             lg = pg.evaluate("[].map.call(document.querySelectorAll('.fp-ctabs .fp-ctab .fp-lg'), function(i){ var r = i.getBoundingClientRect(); return [i.closest('.fp-ctab').getAttribute('aria-label'), r.width, r.height] })")
             if len(lg) >= 3:
                 hs = sorted(x[2] for x in lg); med = hs[len(hs) // 2]
-                check(f"{tag}: logótipos das marcas com altura próxima da mediana ({med:.1f} px, tolerância 25 %) e largura <= 80 px", all(abs(x[2] - med) <= 0.25 * med and x[1] <= 80.5 for x in lg), [(x[0], round(x[1], 1), round(x[2], 1)) for x in lg])
+                check(f"{tag}: logótipos das marcas com altura próxima da mediana ({med:.1f} px, tolerância 25 %) e largura <= 80 px (Pixar <= 62 px)", all((x[1] <= 62 and x[2] >= 8 if x[0] == 'Pixar' else x[1] <= 80.5 and abs(x[2] - med) <= 0.25 * med) for x in lg), [(x[0], round(x[1], 1), round(x[2], 1)) for x in lg])
             else: print("INFO logótipos das marcas ausentes (privado/servicos/marcas/ não existe): (b) não avaliado", lg, flush=True)
         if prof == "mac" and tag == "mac1440":
             # pior caso de legibilidade: imagem do destaque muito clara (quase branca); o vidro do Mac (película 0,21, mesma transparência) tem de dar >= 4,5:1 ao texto branco
@@ -178,6 +223,7 @@ with sync_playwright() as p:
             ls = sorted(lum(q) for q in px); l90 = ls[int(len(ls) * 0.9)]
             if not BDF: print(f"INFO {tag}: imagem quase branca não avaliada neste motor (sem backdrop-filter nas capturas; fundo cru {1.05 / (l90 + 0.05):.1f})", flush=True)
             else: check(f"{tag}: texto do painel legível mesmo sobre uma imagem quase branca (contraste p90 {1.05 / (l90 + 0.05):.1f} >= 4,5) e sem película de vidro", 1.05 / (l90 + 0.05) >= 4.5 and rgba(pg.evaluate("getComputedStyle(document.querySelector('.fp-hero-inner')).backgroundColor"))[3] < 0.25, [round(l90, 3)])
+        if tag in ("tel412", "mac1440"): marvel(pg, tag, w, mac, f"{tag} Marvel")
         check(f"{tag} {w}: 0 erros na consola", not errs, errs[:2]); c.close()
     ls390 = {k: v for k, v in lgs.get(390, {}).items() if v}
     if len(ls390) >= 2:   # peso visual igual: a área ótica √(l·a) dos logótipos (largos como o Netflix, quase quadrados como o HBO) difere no máximo 30 %
