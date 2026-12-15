@@ -224,7 +224,7 @@ html[data-fp-mt-sel] .fp-bnav { display: none !important; }
 
 /* T6 (telemóvel): campo de pesquisa visível (caixa de 48 px com contorno #6B6B78) e 6 géneros por baixo das pesquisas recentes */
 @media (max-width: 700px) {
-    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-bar { height: 48px; padding: 0 4px; border: 1px solid #6B6B78; border-radius: 12px; background: rgba(255,255,255,.08); }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-bar { height: 48px; margin-left: 14px; padding: 0 4px; border: 1px solid #6B6B78; border-radius: 12px; background: rgba(255,255,255,.08); }
     html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-bar:focus-within { border-color: #fff; }
     html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-input { font-size: 16px; font-weight: 500; }
 }
