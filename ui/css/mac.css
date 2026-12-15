@@ -315,3 +315,9 @@ html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-
 /* M3: anel de foco global no Mac (2 px branco) para quem navega com o teclado; só aparece com :focus-visible (o rato não o mostra) */
 html[data-fp-app="mac"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 html[data-fp-app="mac"] input:focus-visible { outline-offset: 0; }
+
+/* M6 (Mac): alvos maiores; separadores das Definições de 28 para 38 px, separadores das páginas de serviço e botões do topo com pelo menos 40 px */
+html[data-fp-app="mac"] .fp-set-seg-b, html[data-fp-app="mac"] .fp-sa-tab { height: 38px; }
+html[data-fp-app="mac"] .fp-svcpage .fp-ctab { min-height: 40px; }
+html[data-fp-app="mac"] .fp-svcpage .fp-sub-b { min-height: 40px; }
+html[data-fp-app="mac"] .fp-ini-round { width: 44px; height: 44px; }
