@@ -1,0 +1,48 @@
+OK    chromium phone412 UA do app reconhecido (FP.app=android) android
+OK    chromium phone412 Trailer: o leitor aparece dentro da app (sobreposição) 
+OK    chromium phone412 Trailer: moldura youtube-nocookie.com/embed/<id> com autoplay e playsinline https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enab
+OK    chromium phone412 Trailer: ecrã inteiro permitido; sandbox sem allow-popups nem allow-top-navigation {'src': 'https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1&origin=http%3A%2F%2Flocalhost%3A8099', 'sb': 'allow-scripts a
+OK    chromium phone412 Trailer: nenhuma janela nem window.open ([], [])
+OK    chromium phone412 Trailer: o quadro principal não navegou e o endereço é o mesmo ([], 'http://localhost:8099/ui/index.html#/detail/movie/tt0816692')
+OK    chromium phone412 Trailer: nenhum pedido a youtube.com/watch nem m.youtube.com ['https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1&origin=http%3A%2F%2Flocalhost%3A8099', 'https://www.youtube.com/ifra
+OK    chromium phone412 Trailer: o leitor (YT.Player) foi criado sobre a moldura e mandou tocar {'created': [{'tag': 'IFRAME', 'id': 'abc123XYZ', 'src': 'https://www.youtube-nocookie.com/embed/abc123XYZ?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1&origin=http%
+OK    chromium phone412 Trailer: retrato, a moldura ocupa a largura toda em 16:9 {'w': 412, 'h': 231.75, 'l': 0, 't': 373.625, 'iw': 412, 'ih': 915}
+OK    chromium phone412 Horizontal: a moldura enche a altura, 16:9, dentro do ecrã e sem rolagem lateral {'w': 732.4375, 'h': 412, 'l': 91.28125, 't': 0, 'iw': 915, 'ih': 412, 'sw': 915}
+OK    chromium phone412 Horizontal: o ✕ continua à vista 
+OK    chromium phone412 Voltar (gfBack): fecha o trailer (devolve true) e fica na ficha ('true', 'http://localhost:8099/ui/index.html#/detail/movie/tt0816692')
+OK    chromium phone412 Voltar: o leitor foi destruído e nada abriu fora 1
+OK    chromium phone412 Voltar sem trailer: volta ao comportamento de antes (none) none
+OK    chromium phone412 ✕ fecha o trailer 
+OK    chromium phone412 Escape fecha o trailer 
+OK    chromium phone412 Trailer repetido: um leitor por abertura, nada saiu para fora (3, [])
+OK    chromium phone412 Trailer: 0 erros na consola []
+OK    chromium phone412 Erro 153: mensagem dentro da app e botão 'Abrir no YouTube' Este trailer não pode ser visto dentro da app.
+
+Abrir no YouTube
+OK    chromium phone412 Erro 153: nada abriu sozinho ([], [])
+OK    chromium phone412 Erro 153: só o clique em 'Abrir no YouTube' abre o endereço ['https://www.youtube.com/watch?v=ERR153abc12']
+OK    chromium phone412 Erro 153: Voltar fecha a mensagem 
+OK    chromium phone412 Erro 152: mensagem dentro da app e botão 'Abrir no YouTube' Este trailer não pode ser visto dentro da app.
+
+Abrir no YouTube
+OK    chromium phone412 Erro 152: nada abriu sozinho ([], [])
+OK    chromium phone412 Erro 150: mensagem dentro da app e botão 'Abrir no YouTube' Este trailer não pode ser visto dentro da app.
+
+Abrir no YouTube
+OK    chromium phone412 Erro 150: nada abriu sozinho ([], [])
+OK    chromium phone412 Erro 101: mensagem dentro da app e botão 'Abrir no YouTube' Este trailer não pode ser visto dentro da app.
+
+Abrir no YouTube
+OK    chromium phone412 Erro 101: nada abriu sozinho ([], [])
+OK    chromium phone412 Erro 100: mensagem 'já não está disponível', sem botão Este trailer já não está disponível.
+OK    chromium phone412 API do YouTube sem rede: mensagem dentro da app e nada abre sozinho Sem ligação ao YouTube. Tenta de novo mais tarde.
+
+Abrir no YouTube
+OK    chromium phone412 A carregar: enquanto o leitor não está pronto aparece 'A carregar…' (aviso de estado) por cima da moldura 
+OK    chromium phone412 Tab e Shift+Tab ficam dentro da janela do trailer [True, True, True, True, True, True, True, True, True]
+OK    chromium phone412 Leitor pronto: o 'A carregar…' sai 
+OK    chromium phone412 'Abrir no YouTube' é uma ligação a sério (a[href]) e mostra o contorno de foco com o teclado 
+OK    chromium phone412 Foco visível no ✕ do trailer (contorno) fp-tr-open
+OK    chromium phone412 Navegador: continua a abrir o YouTube como antes, sem sobreposição ['https://www.youtube.com/watch?v=abc123XYZ']
+
+36/36 OK
