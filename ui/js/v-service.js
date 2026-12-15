@@ -660,7 +660,8 @@
                 if (bid) FP.logos.brand(bid, function (lg) {
                     if (!lg || !alive || my !== gen) return;
                     var im = FP.logos.img(lg, function () { b.textContent = t; b.classList.remove('has-logo'); b.removeAttribute('aria-label'); });
-                    var z = FP.logos.fit(lg, bid, { S: 36, hMax: 20, wMax: bid === 'pixar' ? 58 : 80 });   // Pixar: wordmark largo e pesado, mais estreito para ter o mesmo tamanho ótico dos outros
+                    var z = FP.logos.fit(lg, bid, { S: 36, hMax: 20, wMax: bid === 'pixar' ? 58 : 80 });
+                    if (!FP.phone()) { var hh = bid === 'pixar' ? 16 : 22; z = { h: hh, w: Math.min(100, hh * (lg.a > 0 ? lg.a : 1)) }; }   // M8 (Mac): todos com a mesma altura (Pixar, mais largo, um pouco mais baixo para o mesmo peso)   // Pixar: wordmark largo e pesado, mais estreito para ter o mesmo tamanho ótico dos outros
                     im.style.height = z.h.toFixed(1) + 'px'; im.style.width = z.w.toFixed(1) + 'px';
                     b.textContent = ''; b.classList.add('has-logo'); b.setAttribute('aria-label', t); b.appendChild(im);
                 });
