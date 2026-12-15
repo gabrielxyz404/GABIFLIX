@@ -27,7 +27,16 @@ public class V5Parity {
         int seeds = a.length > 0 ? Integer.parseInt(a[0]) : 3;
         LinkedHashMap<String, V3Bench.Scenario> m = new LinkedHashMap<>(V3Parity.scenarios4());
         for (Map.Entry<String, V3Bench.Scenario> e : V3Parity.scenarios().entrySet()) m.putIfAbsent(e.getKey(), e.getValue());
-        String[] keys = {"01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"};
+        // empate entre escalas vizinhas (25/23,976 certa; uma janela longe, a 80 %, cai por coincidência quase em cima de 25/24; a do meio não tem fala): 25 = as janelas a mais
+        // desempatam; 26 = as janelas a mais também não têm fala e aplica-se a melhor (Arbiter.settleTie)
+        for (String k : new String[]{"25", "26"}) m.put(k, V3Parity.sc(k, (s, c) -> {
+            c.active = V3Bench.make(c.truth, 25 / 23.976, 500);
+            final Cue[] t = c.truth;
+            final double later = k.equals("25") ? 1 : 0;
+            c.wf = (st, ln, i, r) -> i < 4 ? V3Bench.win(t, st, ln, r, 0.12, 1, 0) : i == 4 ? V3Bench.win(t, st, ln, r, 0.12, 0, 0)
+                    : i == 5 ? V3Bench.win(t, st, ln, r, 0.12, 1, -0.0008 * (st - 400_000)) : V3Bench.win(t, st, ln, r, 0.12, i < 9 ? 0 : later, 0);
+        }));
+        String[] keys = {"01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"};
         StringBuilder out = new StringBuilder();
         for (String key : keys) {
             for (int seed = 1; seed <= seeds; seed++) {

@@ -22,8 +22,21 @@ private func v5Cand(_ c: AudioArbiter.Cand?) -> String {
 
 private func v5Kind(_ d: AudioDecision) -> String { return d.kind == .fix ? "fix" : d.kind == .ok ? "ok" : "recusa" }
 
+/** empate entre escalas vizinhas (ver V5Parity.java): 25 = as janelas a mais desempatam; 26 = não têm fala e aplica-se a melhor */
+private func v5TieScenario(_ key: String, _ c: inout V3Ctx) {
+    c.active = v3Make(c.truth, 25 / 23.976, 500)
+    let t = c.truth
+    let later: Double = key == "25" ? 1 : 0
+    c.wf = { st, ln, i, r in
+        if i < 4 { return v3Win(t, st, ln, r, 0.12, 1, 0) }
+        if i == 4 { return v3Win(t, st, ln, r, 0.12, 0, 0) }
+        if i == 5 { return v3Win(t, st, ln, r, 0.12, 1, -0.0008 * Double(st - 400_000)) }
+        return v3Win(t, st, ln, r, 0.12, i < 9 ? 0 : later, 0)
+    }
+}
+
 func v5Lines(_ seeds: Int = 3) -> [String] {
-    let keys = ["01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"]
+    let keys = ["01", "02", "06", "07", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"]
     var jobs: [(String, Int)] = []
     for k in keys { for s in 1...seeds { jobs.append((k, s)) } }
     var results = [[String]](repeating: [], count: jobs.count)
@@ -34,7 +47,7 @@ func v5Lines(_ seeds: Int = 3) -> [String] {
         c.truth = v3Gen(seed)
         let truth = c.truth
         c.wf = { st, ln, _, r in v3Win(truth, st, ln, r, 0.12, 1, 0) }
-        v4Scenario(key, seed, &c)
+        if key == "25" || key == "26" { v5TieScenario(key, &c) } else { v4Scenario(key, seed, &c) }
         var subs: [AudioV5Flow.SubIn] = [AudioV5Flow.SubIn("ativa", c.active.cues, true, c.active.variant)]
         for (k, o) in c.others.enumerated() { subs.append(AudioV5Flow.SubIn("o\(k)", o.cues, true, o.variant)) }
         let rr = V3Rand(seed * 31 + 7)
