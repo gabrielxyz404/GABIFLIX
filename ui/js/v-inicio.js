@@ -111,7 +111,7 @@
         }
         paintContinue(); later(FP.on('library', paintContinue));
 
-        page.appendChild(heroEl); page.appendChild(svcSec); page.appendChild(cwSec);
+        page.appendChild(heroEl); if (mac) { page.appendChild(svcSec); page.appendChild(cwSec); } else { page.appendChild(cwSec); page.appendChild(svcSec); }   // T4: no telemóvel «Continuar a ver» vem logo a seguir ao destaque
         if (mac) {   // Mac: ← → ↑ ↓ andam pelo destaque, pelos serviços e pelas capas de Continuar a ver; Enter abre. O mosaico só cresce com o foco do teclado enquanto a última interação foi do teclado
             var svcs = [].slice.call(svcTrack.querySelectorAll('.fp-ini-svc')), gridIndex = 0;
             svcs.forEach(function (b, i) { b.addEventListener('focus', function () { gridIndex = i; }); });
