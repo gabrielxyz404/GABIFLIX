@@ -111,14 +111,11 @@
         var nwUi = true, wideUi = !FP.phone(), groups = {};   // Mais Tarde nova (sem etiqueta em cada capa, agrupada por data): telemóvel em css/maistarde.css (html[data-fp-mtn]); Mac e navegador largo em css/mac.css (html[data-fp-mtnm])
         var st = routeState(parts), alive = true, selecting = false, sel = Object.create(null), rows = Object.create(null), idxWait = !IDX, lpAt = 0, touchAt = 0, lpTimer = 0, lpXY = null;
         var page = el('main', 'fp-mt'), head = el('div', 'fp-mt-head'), chipsBox = el('div', 'fp-mt-chips'), tools = el('div', 'fp-mt-tools'), list = el('div', 'fp-mt-list'), body = el('div', 'fp-mt-body');
-        var hint = el('div', 'fp-mt-hint', 'Toca em ⋯ (ou mantém premido um título) para ver as ações.'), empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
+        var empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
         chipsBox.setAttribute('role', 'group'); chipsBox.setAttribute('aria-label', 'Filtrar');
         list.setAttribute('data-fp', 'mt-list');
         page.setAttribute('data-fp', 'mt');
         head.appendChild(chipsBox); head.appendChild(tools);
-        var hintOn = coarse() && !lsGet('fp.mt.hint');
-        // T11: a dica só aparece até ao 1.º uso (⋯ ou pressão longa)
-        if (hintOn) body.appendChild(hint);   // fora do cabeçalho fixo: ao rolar, a dica não fica por cima das linhas
         body.appendChild(list);
         var sub = null;
         if (nwUi) { sub = el('div', 'mtn-sub'); sub.setAttribute('data-fp', 'mt-sub'); sub.setAttribute('role', 'status'); list.className = 'fp-mt-list mtn-list'; document.documentElement.setAttribute(wideUi ? 'data-fp-mtnm' : 'data-fp-mtn', ''); page.appendChild(sub); }
@@ -300,7 +297,7 @@
             var r = rowOf(e); if (!r) return;
             var it = itemOf(r); if (!it) return;
             var mo = e.target.closest('.fp-mt-more');
-            if (mo) { e.preventDefault(); e.stopPropagation(); if (hintOn) { FP.ls.set('fp.mt.hint', '1'); hintOn = false; if (hint.parentNode) hint.remove(); } openActions(it, null); return; }
+            if (mo) { e.preventDefault(); e.stopPropagation(); openActions(it, null); return; }
             var qb = e.target.closest('.fp-mt-qb');
             if (qb) { e.preventDefault(); e.stopPropagation(); var ac = qb.getAttribute('data-act'); if (ac === 'seen') doSeen([it._id]); else doRemove([it._id]); return; }
             if (Date.now() - lpAt < 800) { e.preventDefault(); return; }   // o dedo levantou-se depois da pressão longa
@@ -319,7 +316,6 @@
             lpTimer = setTimeout(function () {
                 var it = itemOf(r); if (!it) return;
                 lpAt = Date.now(); try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
-                if (hintOn) { FP.ls.set('fp.mt.hint', '1'); hintOn = false; }
                 openActions(it, null);
             }, 460);
         }, { passive: true });
@@ -384,7 +380,7 @@
             var n = selIds().length; barCount.textContent = n ? plural(n, 'escolhido', 'escolhidos') : 'Escolhe títulos';
             bSeen.replaceChildren(ico('seen', 17, 2.2)); bSeen.appendChild(el('span', null, 'Visto')); bSeen.disabled = bDel.disabled = !n;
             bar.hidden = !selecting; page.classList.toggle('is-selecting', selecting);
-            if (!all.length) { wipe(); head.hidden = true; hint.hidden = true; if (sub) sub.textContent = 'Sem títulos'; showEmpty('none'); return; }
+            if (!all.length) { wipe(); head.hidden = true; if (sub) sub.textContent = 'Sem títulos'; showEmpty('none'); return; }
             head.hidden = false;
             var vis = visible();
             if (!vis.length) { wipe(); showEmpty('filter'); return; }
