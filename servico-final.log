@@ -1,0 +1,60 @@
+INFO backdrop-filter desenhado nas capturas deste motor: True
+OK    telemovel 390 netflix: fundo neutro (rgb(11, 11, 15)) ['rgb(11, 11, 15)', (11, 11, 15)]
+OK    telemovel 390 netflix: sem manchas fortes (a mancha de baixo desligada; só um brilho suave) ['none', 'none']
+OK    telemovel 390 netflix: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem) ['none', True, False, False]
+OK    telemovel 390 netflix: título Outfit 600 ['Outfit, Inter, system-ui, sans-serif', '600']
+OK    telemovel 390 netflix: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra) ['Outfit, Inter, system-ui, sans-serif', '700', 'border-box', 'none', 7, 'none']
+OK    telemovel 390 netflix: capas das filas como na A (cantos ~11 px) 11.2
+OK    telemovel 390 netflix: sem «Continuar a ver» e sem rolagem lateral [False, 0]
+OK    telemovel 390 netflix: barra de baixo quase opaca (>= 0,9, sem desfoque em tempo real) e contraste do texto >= 4,5 (pior caso 4.6) ['rgba(20, 20, 26, 0.94)', 'none', '1']
+/home/runner/work/GABIFLIX/GABIFLIX/tools/ui-propria-test/servico_final.py:85: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  im = Image.open(io.BytesIO(pg.screenshot(clip=rr))).convert("RGB"); px = list(im.getdata())
+OK    telemovel 390 netflix: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: 19.4) [0.004]
+OK    telemovel 390 disney: fundo neutro (rgb(11, 11, 15)) ['rgb(11, 11, 15)', (11, 11, 15)]
+OK    telemovel 390 disney: sem manchas fortes (a mancha de baixo desligada; só um brilho suave) ['none', 'none']
+OK    telemovel 390 disney: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem) ['none', True, False, False]
+OK    telemovel 390 disney: título Outfit 600 ['Outfit, Inter, system-ui, sans-serif', '600']
+OK    telemovel 390 disney: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra) ['Outfit, Inter, system-ui, sans-serif', '700', 'border-box', 'none', 7, 'none']
+OK    telemovel 390 disney: capas das filas como na A (cantos ~11 px) 11.2
+OK    telemovel 390 disney: sem «Continuar a ver» e sem rolagem lateral [False, 0]
+OK    telemovel 390 disney: barra de baixo quase opaca (>= 0,9, sem desfoque em tempo real) e contraste do texto >= 4,5 (pior caso 4.6) ['rgba(20, 20, 26, 0.94)', 'none', '1']
+OK    telemovel 390 disney: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: 17.7) [0.009]
+OK    telemovel 390 hbo: fundo neutro (rgb(11, 11, 15)) ['rgb(11, 11, 15)', (11, 11, 15)]
+OK    telemovel 390 hbo: sem manchas fortes (a mancha de baixo desligada; só um brilho suave) ['none', 'none']
+OK    telemovel 390 hbo: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem) ['none', True, False, False]
+OK    telemovel 390 hbo: título Outfit 600 ['Outfit, Inter, system-ui, sans-serif', '600']
+OK    telemovel 390 hbo: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra) ['Outfit, Inter, system-ui, sans-serif', '700', 'border-box', 'none', 7, 'none']
+OK    telemovel 390 hbo: capas das filas como na A (cantos ~11 px) 11.2
+OK    telemovel 390 hbo: sem «Continuar a ver» e sem rolagem lateral [False, 0]
+OK    telemovel 390 hbo: barra de baixo quase opaca (>= 0,9, sem desfoque em tempo real) e contraste do texto >= 4,5 (pior caso 4.6) ['rgba(20, 20, 26, 0.94)', 'none', '1']
+OK    telemovel 390 hbo: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: 18.6) [0.007]
+OK    telemovel 390: 0 erros na consola []
+OK    mac 1440 netflix: fundo neutro (rgb(11, 11, 15)) ['rgb(11, 11, 15)', (11, 11, 15)]
+OK    mac 1440 netflix: sem manchas fortes (a mancha de baixo desligada; só um brilho suave) ['none', 'none']
+OK    mac 1440 netflix: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem) ['none', True, False, True]
+OK    mac 1440 netflix: título Outfit 600 ['Outfit, Inter, system-ui, sans-serif', '600']
+OK    mac 1440 netflix: Top 10 como na A (Outfit 800, degradê, sobreposto à capa) ['Outfit, Inter, system-ui, sans-serif', '800', 'text', 8.390625]
+OK    mac 1440 netflix: capas das filas como na A (cantos ~11 px) 11.2
+OK    mac 1440 netflix: sem «Continuar a ver» e sem rolagem lateral [False, 0]
+OK    mac 1440 netflix: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: 12.4) [0.035]
+OK    mac 1440 netflix: número em hover na cor do serviço linear-gradient(color(srgb 0.928627 0.324706 0.354902) 0%, rgb(229, 9, 20) 55%, color(srgb 0.538824 0.0211765 0.0470588) 100%)
+OK    mac 1440 disney: fundo neutro (rgb(11, 11, 15)) ['rgb(11, 11, 15)', (11, 11, 15)]
+OK    mac 1440 disney: sem manchas fortes (a mancha de baixo desligada; só um brilho suave) ['none', 'none']
+OK    mac 1440 disney: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem) ['none', True, False, True]
+OK    mac 1440 disney: título Outfit 600 ['Outfit, Inter, system-ui, sans-serif', '600']
+OK    mac 1440 disney: Top 10 como na A (Outfit 800, degradê, sobreposto à capa) ['Outfit, Inter, system-ui, sans-serif', '800', 'text', 8.390625]
+OK    mac 1440 disney: capas das filas como na A (cantos ~11 px) 11.2
+OK    mac 1440 disney: sem «Continuar a ver» e sem rolagem lateral [False, 0]
+OK    mac 1440 disney: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: 6.4) [0.113]
+OK    mac 1440 hbo: fundo neutro (rgb(11, 11, 15)) ['rgb(11, 11, 15)', (11, 11, 15)]
+OK    mac 1440 hbo: sem manchas fortes (a mancha de baixo desligada; só um brilho suave) ['none', 'none']
+OK    mac 1440 hbo: topo da B fiel (Mac: nome, separadores em texto e campo de pesquisa por cima da imagem) ['none', True, False, True]
+OK    mac 1440 hbo: título Outfit 600 ['Outfit, Inter, system-ui, sans-serif', '600']
+OK    mac 1440 hbo: Top 10 como na A (Outfit 800, degradê, sobreposto à capa) ['Outfit, Inter, system-ui, sans-serif', '800', 'text', 8.390625]
+OK    mac 1440 hbo: capas das filas como na A (cantos ~11 px) 11.2
+OK    mac 1440 hbo: sem «Continuar a ver» e sem rolagem lateral [False, 0]
+OK    mac 1440 hbo: texto do painel legível sobre a imagem (contraste do branco sobre o fundo, p90: 11.8) [0.039]
+OK    mac 1440: 0 erros na consola []
+OK    destaque: telemóvel e Mac SEM caixa de vidro (painel sem película, sem desfoque, sem canvas cozido) {'phone': ('rgba(0, 0, 0, 0)', 'none', False, False), 'mac': ('rgba(0, 0, 0, 0)', 'none', False, False)}
+
+resultado: 55 de 55
