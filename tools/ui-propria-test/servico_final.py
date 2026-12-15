@@ -68,7 +68,7 @@ with sync_playwright() as p:
             check(f"{t}: título Outfit 600", "Outfit" in (m["titleF"] or "") and m["titleW"] == "600", [m["titleF"], m["titleW"]])
             if prof == "phone": check(f"{t}: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nov"] or 0) > 4 and m["posterShadow"] == "none", [m["nf"], m["nw"], m["nclip"], m["nimg"], m["nov"], m["posterShadow"]])
             else: check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
-            check(f"{t}: capas das filas como na A (cantos ~11 px)", 10 <= m["posterR"] <= 13, m["posterR"])
+            check(f"{t}: capas das filas com o raio do cartão (cantos ~16 px, T10)", 15 <= m["posterR"] <= 17, m["posterR"])
             check(f"{t}: sem «Continuar a ver» e sem rolagem lateral", not m["cont"] and m["sx"] <= 0, [m["cont"], m["sx"]])
             if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"], m["baked"], m["live"])
             if prof == "phone":
@@ -92,7 +92,7 @@ with sync_playwright() as p:
             if prof == "mac" and sv == "netflix":
                 pg.hover(".fp-top10-item:nth-child(3) .fp-poster"); pg.wait_for_timeout(500)
                 chk = pg.evaluate("getComputedStyle(document.querySelectorAll('.fp-top10-num')[2]).backgroundImage")
-                check(f"{t}: número em hover na cor do serviço", "rgb(229" in chk or "srgb" in chk or "color(" in chk or "229, 9, 20" in chk, chk[:140])
+                check(f"{t}: número em hover neutro (degradê branco a cinzento, M14)", "linear-gradient" in chk and "229, 9, 20" not in chk and "rgb(229" not in chk, chk[:140])
             pg.screenshot(path=f"{OUT}/{nome}-{sv}-top10.png"); pg.mouse.move(2, 2)
             pg.evaluate("window.scrollTo(0, Math.max(0, (document.documentElement.scrollHeight - innerHeight) / 2))"); pg.wait_for_timeout(1200); pg.screenshot(path=f"{OUT}/{nome}-{sv}-meio.png")
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)

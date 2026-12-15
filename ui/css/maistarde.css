@@ -6,6 +6,7 @@ html[data-fp-mtn] .fp-mt { padding: 0 16px calc(120px + var(--safe-area-inset-bo
 
 /* separadores: texto com o fio vermelho por baixo do ativo; as contagens em cinzento simples */
 html[data-fp-mtn] .fp-mt-head { padding: 0 16px 2px; background: #0B0B0F; box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); gap: 4px; }
+@media (min-width: 701px) { html[data-fp-mtn] .fp-mt-head { margin: 0 -16px; } }   /* a 768 px o .fp-mt mantém 16 px de margem: as margens -28/-14 da regra larga faziam o cabeçalho transbordar 12 px */
 html[data-fp-mtn] .fp-mt-chips { gap: 22px; margin: -4px 0; padding: 4px 0; }   /* folga em cima e em baixo: o contentor com rolagem lateral nao pode ser mais baixo do que o seu conteudo (no WebKit, 52 contra 48) */
 html[data-fp-mtn] .fp-mt-chip { position: relative; height: 48px; padding: 0; gap: 6px; border-radius: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 500; color: #8A8A96; }
 html[data-fp-mtn] .fp-mt-chip:hover { background: none; }
