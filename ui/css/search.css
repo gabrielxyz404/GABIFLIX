@@ -221,3 +221,18 @@ html[data-fp-mt-sel] .fp-bnav { display: none !important; }
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-s .fp-s-chip { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(12,12,14,.78); }
 }
+
+/* T6 (telemóvel): campo de pesquisa visível (caixa de 48 px com contorno #6B6B78) e 6 géneros por baixo das pesquisas recentes */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-bar { height: 48px; padding: 0 4px; border: 1px solid #6B6B78; border-radius: 12px; background: rgba(255,255,255,.08); }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-bar:focus-within { border-color: #fff; }
+    html:not([data-fp-app="mac"])[data-fp-route="search"] .fp-search-input { font-size: 16px; font-weight: 500; }
+}
+.fp-s .fp-s-hint { padding: 1rem 0 1.4rem; text-align: center; color: var(--fp-t2, #A1A1AA); font-size: 1rem; font-weight: 600; }
+.fp-s .fp-s-genres { margin-top: 1.6rem; }
+.fp-s .fp-s-genres .fp-s-idle-title { margin-bottom: .8rem; }
+.fp-s .fp-s-genre-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.fp-s .fp-s-genre { display: flex; align-items: center; min-height: 48px; padding: 0 1rem; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 1rem; font-weight: 600; color: rgba(255,255,255,.9); }
+.fp-s .fp-s-genre:active { background: rgba(255,255,255,.14); }
+.fp-s .fp-s-genre:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (min-width: 701px) { .fp-s .fp-s-genres { display: none; } }

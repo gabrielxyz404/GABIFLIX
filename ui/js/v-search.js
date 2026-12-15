@@ -165,9 +165,18 @@
             });
         }
 
+        // T6: 6 géneros à mão (tocar pesquisa pelo nome do género)
+        function genresBox() {
+            var g = el('section', 'fp-s-genres'); g.appendChild(el('h2', 'fp-s-idle-title', 'Géneros'));
+            var l = el('div', 'fp-s-genre-list');
+            ['Ação', 'Comédia', 'Drama', 'Terror', 'Ficção científica', 'Animação'].forEach(function (n) {
+                var a = el('a', 'fp-s-genre', n); a.href = '#/search?' + new URLSearchParams({ search: n }).toString(); a.setAttribute('data-fp', 'search-genre'); l.appendChild(a);
+            });
+            g.appendChild(l); return g;
+        }
         function idle() {
             var items = history(), box = el('div', 'fp-s-idle');
-            if (!items.length) { box.appendChild(el('div', 'fp-s-hint', 'Pesquise filmes e séries')); root.appendChild(box); return; }
+            if (!items.length) { box.appendChild(el('div', 'fp-s-hint', 'Pesquise filmes e séries')); box.appendChild(genresBox()); root.appendChild(box); return; }
             var head = el('div', 'fp-s-idle-head');
             head.appendChild(el('h2', 'fp-s-idle-title', 'Pesquisas recentes'));
             var clear = el('button', 'fp-s-clear', 'Limpar'); clear.type = 'button'; clear.setAttribute('data-fp', 'search-clear');
@@ -178,7 +187,7 @@
                 var a = el('a', 'fp-s-chip fp-s-recent-item', h); a.href = '#/search?' + new URLSearchParams({ search: h }).toString(); a.setAttribute('data-fp', 'search-recent');
                 list.appendChild(a);
             });
-            box.appendChild(list); root.appendChild(box);
+            box.appendChild(list); box.appendChild(genresBox()); root.appendChild(box);
         }
 
         function run() {
