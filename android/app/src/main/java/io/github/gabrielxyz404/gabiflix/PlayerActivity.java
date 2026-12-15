@@ -2518,7 +2518,7 @@ public class PlayerActivity extends Activity {
     }
 
     // ---------- legendas em português ----------
-    // Baixa as legendas (dos addons, ou direto do OpenSubtitles do Stremio) para arquivos .srt
+    // Baixa as legendas (dos addons, ou direto do OpenSubtitles do serviço de origem) para arquivos .srt
     // no celular e liga no VLC. Arquivo local com extensão é o jeito mais confiável para o VLC.
     private final ArrayList<SubtitleSync.Cand> cands = new ArrayList<>();
     private final ArrayList<SubtitleSync.Cand> attached = new ArrayList<>();
@@ -2559,7 +2559,7 @@ public class PlayerActivity extends Activity {
         probeT.setDaemon(true);
         probeT.start();
         new Thread(() -> {
-            // 1) hash do arquivo (como o Stremio desktop); o link do debrid pode demorar a resolver
+            // 1) hash do arquivo (como o desktop do serviço de origem); o link do debrid pode demorar a resolver
             SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(url, 25000);
             String fname = SubtitleSync.fileNameOf(url, vh);
             srcHash = vh.hash;

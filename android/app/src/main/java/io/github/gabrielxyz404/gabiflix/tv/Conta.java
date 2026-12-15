@@ -21,7 +21,7 @@ import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Conta do Stremio e dados do FramePlay:
+ * Conta do serviço de origem e dados do FramePlay:
  * login, addons da conta, biblioteca (Mais Tarde / Continuar assistindo), títulos, fontes e os catálogos do FramePlay.
  */
 final class Conta {
@@ -673,7 +673,7 @@ final class Conta {
         return mine;
     }
 
-    /** os códigos dos episódios na ordem do Stremio (temporada, episódio); vazio se a ficha não traz */
+    /** os códigos dos episódios na ordem do serviço de origem (temporada, episódio); vazio se a ficha não traz */
     static List<String> episodeIds(JSONArray videos) {
         List<int[]> o = new ArrayList<>();
         if (videos != null) for (int i = 0; i < videos.length(); i++) {
@@ -710,9 +710,9 @@ final class Conta {
 
     /**
      * A regra de guardar o progresso, sem rede (testada na JVM). Filme: terminado = tempo 0 e visto. Episódio terminado (ended, ou além de 92%):
-     * como o Stremio, o item passa para o episódio SEGUINTE (video_id = o próximo, sem tempo) e o episódio terminado fica na lista de vistos. O
+     * como o serviço de origem, o item passa para o episódio SEGUINTE (video_id = o próximo, sem tempo) e o episódio terminado fica na lista de vistos. O
      * tempo fica em 1 ms (e não 0) para a série continuar no "Continuar assistindo" (que só mostra itens com tempo parado, como o site e o
-     * Stremio); MIN_RESUME_MS faz esse 1 ms contar como "ainda não começou". Sem episódio seguinte (última temporada/ainda não estreou): fica o
+     * serviço de origem); MIN_RESUME_MS faz esse 1 ms contar como "ainda não começou". Sem episódio seguinte (última temporada/ainda não estreou): fica o
      * episódio terminado, sem tempo, e a série sai do Continuar assistindo.
      */
     static void applyProgress(JSONObject it, JSONObject meta, JSONArray videos, String videoId, long time, long length, boolean ended, String now, String today) throws Exception {
@@ -733,7 +733,7 @@ final class Conta {
         if (!finished) st.put("timeOffset", time);
         else {
             st.put("timesWatched", st.optInt("timesWatched") + 1);
-            if (movie) { st.put("flaggedWatched", 1); st.put("timeOffset", 0); leaveList(it); }   // filme visto: sai do Mais Tarde (como no Stremio); o visto e o progresso ficam
+            if (movie) { st.put("flaggedWatched", 1); st.put("timeOffset", 0); leaveList(it); }   // filme visto: sai do Mais Tarde (como no serviço de origem); o visto e o progresso ficam
             else if (!io.github.gabrielxyz404.gabiflix.EpisodeFlow.hasEpisode(videos, videoId)) {
                 // sem a lista de episódios (sem rede, ou a ficha não veio): não se sabe qual é o seguinte. O episódio fica acabado (tempo = duração) e o
                 // «Continuar a ver» passa ao seguinte, e põe a conta em dia, quando a lista chegar (ContinueRules.plan)
@@ -750,7 +750,7 @@ final class Conta {
         }
     }
 
-    /** tira o título da lista (Mais Tarde) como o Stremio: removed=true, sem passar a «só no Continuar a ver» (o temp volta se a pessoa o reabrir) */
+    /** tira o título da lista (Mais Tarde) como o serviço de origem: removed=true, sem passar a «só no Continuar a ver» (o temp volta se a pessoa o reabrir) */
     static void leaveList(JSONObject it) throws Exception { it.put("removed", true).put("temp", false); }
 
     static void setInLibrary(Context c, JSONObject meta, boolean add) throws Exception {

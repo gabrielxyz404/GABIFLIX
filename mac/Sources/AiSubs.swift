@@ -216,7 +216,7 @@ enum AiSubs {
         var n = cleanName(addonName ?? "")
         if n.isEmpty { n = "Addon de IA" }
         if why == planWhy { return n + ": o período grátis terminou — as traduções IA precisam de plano pago" }
-        return n + ": a chave da conta não é válida — atualiza o addon na tua conta Stremio"
+        return n + ": a chave da conta não é válida — atualiza o addon na tua conta"
     }
 
     static func fetch(_ url: URL, total: Double = totalSeconds, session: URLSession = .shared, cancelled: () -> Bool = { false }) -> HttpGet.Patient {

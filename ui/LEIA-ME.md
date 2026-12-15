@@ -1,6 +1,6 @@
 # FramePlay: UI própria
 
-Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como estão. Do Stremio fica só a conta (entrar, sincronizar, addons, biblioteca e progresso) e o protocolo dos addons.
+Interface própria do FramePlay: JS e CSS simples, sem build, servidos tal como estão. Da origem fica só a conta (entrar, sincronizar, addons, biblioteca e progresso) e o protocolo dos addons.
 
 ## Como abre
 - A raiz do site (`index.html`) é só um desvio: leva a `ui/` com os mesmos parâmetros e o mesmo `#/...`, e a sessão que já existe (lê a que a app antiga guardou em `profile`, sem novo login). As apps instaladas que ainda abrem a raiz continuam a funcionar.

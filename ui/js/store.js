@@ -117,7 +117,7 @@
             });
         }).catch(function () { delete healed[key]; });
     }
-    function leaveList(it) { it.removed = true; it.temp = false; }   // sai da lista (Mais tarde) como no Stremio
+    function leaveList(it) { it.removed = true; it.temp = false; }   // sai da lista (Mais tarde) como no serviço de origem
     // filme preso na conta com o tempo já no fim: marcado como visto e sem tempo (relê a conta primeiro; uma vez por filme)
     function cleanStuck(it) {
         if (cleaned[it._id]) return; cleaned[it._id] = 1;
@@ -271,7 +271,7 @@
         return null;
     }
 
-    // lista de vistos do Stremio ("<último id>:<n>:<bits deflate em base64>")
+    // lista de vistos do serviço de origem ("<último id>:<n>:<bits deflate em base64>")
     function bytesToB64(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
     function b64ToBytes(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
     function pipe(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
@@ -323,7 +323,7 @@
         return markWatched(st.watched == null ? null : String(st.watched), episodeIds(videos), videoId, on).then(function (nw) { if (nw) st.watched = nw; st.lastWatched = iso(); return put(it); });
     };
 
-    // A regra de guardar o progresso (a de Stremio.applyProgress da TV). Filme terminado: tempo 0 e visto. Episódio terminado: o item passa para o
+    // A regra de guardar o progresso (a de serviço de origem.applyProgress da TV). Filme terminado: tempo 0 e visto. Episódio terminado: o item passa para o
     // SEGUINTE (video_id = o próximo, 1 ms para continuar na lista) e o terminado fica nos vistos. Sem seguinte: sem tempo e sai do Continuar a ver.
     S.applyProgress = function (it, meta, videos, videoId, time, length, ended, now, today) {
         var st = it.state, movie = meta.type === 'movie';
@@ -338,7 +338,7 @@
         if (!finished) st.timeOffset = time;
         else {
             st.timesWatched = (st.timesWatched || 0) + 1;
-            if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; leaveList(it); }   // filme visto: sai do Mais tarde (removed, como no Stremio); o visto e o progresso ficam
+            if (movie) { st.flaggedWatched = 1; st.timeOffset = 0; leaveList(it); }   // filme visto: sai do Mais tarde (removed, como no serviço de origem); o visto e o progresso ficam
             else if (!CT.hasEpisode(videos, videoId)) {
                 // sem a lista de episódios (sem rede): não se sabe o seguinte. O episódio fica acabado (tempo = duração) e o Continuar a ver passa ao seguinte,
                 // e põe a conta em dia, quando a lista chegar

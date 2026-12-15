@@ -22,7 +22,7 @@ import java.util.zip.Inflater;
  *  - o cartão "Próximo episódio em 10 s" (Gate): quando mostrar, quando o utilizador cancelou;
  *  - que fonte do episódio seguinte é "da mesma série de lançamentos" (grupo, qualidade, tamanho) que a fonte atual (match);
  *  - a próxima fonte da mesma qualidade quando a atual caiu de vez (fallback), e a mesma fonte com o link renovado (refresh);
- *  - a lista de episódios vistos do Stremio (WatchedBits), para marcar o episódio terminado.
+ *  - a lista de episódios vistos do serviço de origem (WatchedBits), para marcar o episódio terminado.
  */
 public final class EpisodeFlow {
     private EpisodeFlow() {}
@@ -52,7 +52,7 @@ public final class EpisodeFlow {
     }
 
     /**
-     * O episódio depois de cur (mesma ordem de temporada e episódio do Stremio; as "Especiais", temporada 0, só entram se cur também for especial).
+     * O episódio depois de cur (mesma ordem de temporada e episódio do serviço de origem; as "Especiais", temporada 0, só entram se cur também for especial).
      * today = "yyyy-MM-dd" (UTC): episódios com data de estreia no futuro não contam. null = não há próximo (ou não se sabe qual é).
      */
     public static String nextEpisodeId(JSONArray videos, String cur, String today) {
@@ -366,11 +366,11 @@ public final class EpisodeFlow {
         return -1;
     }
 
-    // ---------- lista de vistos do Stremio ("anchorVideoId:anchorLength:base64(zlib(bits))") ----------
+    // ---------- lista de vistos do serviço de origem ("anchorVideoId:anchorLength:base64(zlib(bits))") ----------
 
     /**
      * Marca o episódio no texto "watched" do item da biblioteca. Conservador: se o texto que já existe não for lido sem dúvida, devolve-o
-     * como estava (nunca estraga o que o Stremio já guardou). videoIds = ids dos episódios na ordem do Stremio.
+     * como estava (nunca estraga o que o serviço de origem já guardou). videoIds = ids dos episódios na ordem do serviço de origem.
      */
     public static String markWatched(String serialized, List<String> videoIds, String videoId) {
         int idx = videoIds.indexOf(videoId);
@@ -395,7 +395,7 @@ public final class EpisodeFlow {
         } catch (Exception e) { return serialized; }
     }
 
-    /** os ids dos episódios marcados como vistos neste texto (vazio se não se lê sem dúvida); videoIds = ids dos episódios na ordem do Stremio */
+    /** os ids dos episódios marcados como vistos neste texto (vazio se não se lê sem dúvida); videoIds = ids dos episódios na ordem do serviço de origem */
     public static java.util.Set<String> watchedSet(String serialized, List<String> videoIds) {
         java.util.Set<String> out = new java.util.HashSet<>();
         if (serialized == null || serialized.isEmpty() || "null".equals(serialized) || videoIds == null) return out;

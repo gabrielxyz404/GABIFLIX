@@ -1372,7 +1372,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     // ---------- o que o app lembra por título (legenda, áudio, volume, tamanho da letra) ----------
-    // Sempre por título (código do Stremio; sem código, pelo endereço do vídeo), e só se aplica se a faixa existir neste arquivo.
+    // Sempre por título (código do serviço de origem; sem código, pelo endereço do vídeo), e só se aplica se a faixa existir neste arquivo.
     private var audioRestoreDone = false, audioRestoreTries = 0
     private var rememberedDone = false, rememberTries = 0
     /** a faixa de legenda lembrada, depois de aplicada: reposta se o addPlaybackSlave a tirar do lugar; esquecida se a pessoa escolher outra */
@@ -1597,8 +1597,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if l == "eng" || l == "en" { return "EN" }
         return l.uppercased()
     }
-    /** baixa as legendas (porte do loadSubtitlesInBackground do Android): hash do arquivo (como o Stremio desktop), busca no OpenSubtitles
-        do Stremio com hash/tamanho/nome (os resultados do hash vêm primeiro) mais as do site; alinha cada uma à referência de tempo
+    /** baixa as legendas (porte do loadSubtitlesInBackground do Android): hash do arquivo (como o desktop do serviço de origem), busca no OpenSubtitles
+        do serviço de origem com hash/tamanho/nome (os resultados do hash vêm primeiro) mais as do site; alinha cada uma à referência de tempo
         (outro idioma com o mesmo hash, ou a PT do hash); cada uma vira UTF-8 e só fica se for legenda de verdade e em português */
     private func loadSubtitles() {
         let given = subtitleURLs.map { $0.absoluteString }
@@ -3687,7 +3687,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         s.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-!.~'()*" + keep)) ?? s
     }
 
-    /** extras no formato do Stremio (videoHash=...&videoSize=...&filename=...), só com o que temos */
+    /** extras no formato do serviço de origem (videoHash=...&videoSize=...&filename=...), só com o que temos */
     private static func makeExtras(_ vh: VideoHash, _ filename: String?) -> String {
         var parts: [String] = []
         if let h = vh.hash { parts.append("videoHash=\(h)"); parts.append("videoSize=\(vh.size)") }

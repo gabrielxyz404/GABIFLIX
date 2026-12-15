@@ -1,7 +1,7 @@
 // Gera os catálogos do GabiFlix a partir do JustWatch (Brasil + Portugal).
 // Roda no GitHub Actions (Node 20+, sem dependências) e grava em data/*.json.
 //
-// Arquivos gerados (formato de catálogo Stremio: { metas: [...] }):
+// Arquivos gerados (formato de catálogo serviço de origem: { metas: [...] }):
 //   data/<serviço>-movie.json, data/<serviço>-series.json   para cada serviço
 //   data/cine-cinemas.json   filmes em cartaz / lançamentos ainda fora do streaming
 //   data/cine-classicos.json filmes antigos fora do streaming

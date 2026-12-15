@@ -1,4 +1,4 @@
-# GabiFlix
+# FramePlay
 
 ## Mapa do código (graphify)
 

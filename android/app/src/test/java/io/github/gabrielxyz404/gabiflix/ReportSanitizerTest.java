@@ -10,7 +10,7 @@ import org.junit.Test;
 public class ReportSanitizerTest {
     // valores falsos, com o formato dos reais
     private static final String RD_KEY = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOP";   // 52 caracteres, como a chave do Real-Debrid
-    private static final String AUTHKEY = "3f9a1c7e5b2d48a0c6e1f7d93b5a2c8e4d6f1a07";               // authKey do Stremio
+    private static final String AUTHKEY = "3f9a1c7e5b2d48a0c6e1f7d93b5a2c8e4d6f1a07";               // authKey do serviço de origem
 
     private static void gone(String out, String... secrets) {
         for (String s : secrets) assertFalse("ficou: " + s + " em: " + out, out.contains(s));
