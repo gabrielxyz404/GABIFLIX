@@ -116,8 +116,8 @@ def marvel(pg, tag, w, mac, nome):
     pg.evaluate("window.scrollTo(0, 150)"); pg.wait_for_timeout(300); sy0 = pg.evaluate("scrollY"); pg.evaluate("window.__tl = document.querySelector('.fp-tl'); window.__pk = document.querySelector('.fp-sub.is-seg')")
     for lab, want in (("Filmes", {"movie"}), ("Séries", {"series"})):
         pg.click(f".fp-sub.is-seg .fp-sub-b:has-text('{lab}')"); pg.wait_for_timeout(1500); g = pg.evaluate(MV)
-        same = pg.evaluate("[document.querySelector('.fp-tl') === window.__tl, document.querySelector('.fp-sub.is-seg') === window.__pk, scrollY]")
-        check(f"{nome}: «{lab}»: a linha do tempo e o seletor são os mesmos nós (sem redesenho) e a rolagem mantém-se ({sy0} -> {same[2]})", same[0] and same[1] and (abs(same[2] - sy0) <= 1 or lab == 'Séries'), [same, sy0])
+        same = pg.evaluate("[document.querySelector('.fp-tl') === window.__tl, document.querySelector('.fp-sub.is-seg') === window.__pk, scrollY, Math.max(0, document.documentElement.scrollHeight - innerHeight)]")
+        check(f"{nome}: «{lab}»: a linha do tempo e o seletor são os mesmos nós (sem redesenho) e a rolagem mantém-se, no máximo possível da página ({sy0} -> {same[2]}, máx. {same[3]})", same[0] and same[1] and abs(same[2] - min(sy0, same[3])) <= 1.5, [same, sy0])
         check(f"{nome}: seletor «{lab}» filtra a grelha ({len(g['gridTypes'])} títulos, tipos {sorted(set(g['gridTypes']))}); a linha do tempo mantém-se ({len(g['names'])})", set(g["gridTypes"]) == want and g["names"] == m["names"] and [x[1] for x in g["seg"]] == [x[0] == lab for x in g["seg"]], [lab, len(g["gridTypes"])])
 
 mac_ref = {}; lgs = {}

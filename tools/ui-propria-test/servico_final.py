@@ -68,7 +68,7 @@ with sync_playwright() as p:
             check(f"{t}: título Outfit 600", "Outfit" in (m["titleF"] or "") and m["titleW"] == "600", [m["titleF"], m["titleW"]])
             if prof == "phone": check(f"{t}: Top 10 no telemóvel (Outfit 800, número liso sem recorte pelo texto, sobreposto à capa, capas sem sombra)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] != "text" and "gradient" not in (m["nimg"] or "") and (m["nov"] or 0) > 4 and m["posterShadow"] == "none", [m["nf"], m["nw"], m["nclip"], m["nimg"], m["nov"], m["posterShadow"]])
             else: check(f"{t}: Top 10 como na A (Outfit 800, degradê, sobreposto à capa)", "Outfit" in (m["nf"] or "") and int(m["nw"]) >= 700 and m["nclip"] == "text" and "linear-gradient" in (m["nimg"] or "") and (m["nov"] or 0) > 4, [m["nf"], m["nw"], m["nclip"], m["nov"]])
-            check(f"{t}: capas das filas com o raio do cartão (cantos ~16 px, T10)", 15 <= m["posterR"] <= 17, m["posterR"])
+            check(f"{t}: capas das filas com o raio certo (telemóvel: do cartão, ~16 px, T10; Mac: o antigo, ~11 px)", (15 <= m["posterR"] <= 17) if prof == "phone" else (10 <= m["posterR"] <= 13), m["posterR"])
             check(f"{t}: sem «Continuar a ver» e sem rolagem lateral", not m["cont"] and m["sx"] <= 0, [m["cont"], m["sx"]])
             if sv == "netflix": glass[prof] = (m["innerBg"], m["innerBf"], m["baked"], m["live"])
             if prof == "phone":
