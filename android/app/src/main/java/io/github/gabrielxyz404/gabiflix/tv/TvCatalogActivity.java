@@ -47,7 +47,7 @@ public class TvCatalogActivity extends TvBase {
     private final Map<String, Integer> genreSel = new HashMap<>();       // género escolhido por ficheiro; só enquanto esta página está aberta (ao entrar de novo, "Todos")
     private int pending;         // seções que ainda não responderam
     // Marvel (linha do tempo + abas Tudo | Filmes | Séries + grade)
-    private static final int MARVEL_BG = 0xFF13060A, MARVEL_RED = 0xFF9B0F17;
+    private static final int MARVEL_BG = 0xFF13060A, MARVEL_RED = 0xFF7F0C13;
     private View stageView, headerView;
     private int ambientColor;
     private RecyclerView tlView;                 // a linha do tempo (1.ª fila focável)
@@ -820,7 +820,7 @@ public class TvCatalogActivity extends TvBase {
         // 2) as abas Tudo | Filmes | Séries
         LinearLayout seg = new LinearLayout(this);
         seg.setOrientation(LinearLayout.HORIZONTAL);
-        seg.setBackground(Ui.round(0xFF24100F, Ui.du(this, 24)));
+        seg.setBackground(Ui.round(0xFF24100F, Ui.du(this, 12)));
         seg.setPadding(Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6));
         String[] names = {"Tudo", "Filmes", "Séries"};
         segSel = 0;
@@ -909,7 +909,7 @@ public class TvCatalogActivity extends TvBase {
 
     /** abas Tudo | Filmes | Séries: a ativa a branco com texto escuro; o foco leva ainda um anel vermelho (visível ao longe) */
     private void paintSeg() {
-        int r = Ui.du(this, 18), ring = Math.max(3, Ui.du(this, 4));
+        int r = Ui.du(this, 8), ring = Math.max(3, Ui.du(this, 4));
         for (int i = 0; i < segViews.size(); i++) {
             TextView t = segViews.get(i);
             boolean on = i == segSel;

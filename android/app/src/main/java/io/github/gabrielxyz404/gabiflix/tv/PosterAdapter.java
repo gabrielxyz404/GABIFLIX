@@ -144,6 +144,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         p.setLayoutParams(lp);
         TextView num = bigNum ? (numGradient ? new GradientText(c, numColor1, numColor2) : Ui.text(c, "", 15, true, Ui.TEXT)) : Ui.text(c, "", 15, true, Ui.TEXT);
         num.setGravity(Gravity.CENTER);
+        num.setFontFeatureSettings("tnum");
         if (!bigNum) { num.setBackground(Ui.round(0xE6000000, Ui.dp(c, 6))); num.setPadding(Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4)); }
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         nl.setMargins(Ui.dp(c, 6), Ui.dp(c, 6), 0, 0);
@@ -233,7 +234,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.dp(c, 12), Ui.dp(c, 12));
             dl.setMargins(Ui.dp(c, 2), 0, Ui.dp(c, 6), 0);
             head.addView(dotV, dl);
-            t1 = Ui.text(c, "", 15, true, 0xFFE6CFD1);
+            t1 = Ui.text(c, "", 15, false, 0xFFB99EA1);   // ano: cor secundária, sem negrito
+            t1.setFontFeatureSettings("tnum");
             t1.setSingleLine(true);
             head.addView(t1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             col.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, headH));
@@ -362,7 +364,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
         if (timeline && holder.dot != null) {
             boolean sr = "series".equals(m.optString("type"));
             String yr = m.optString("_anoH", ""), kind = sr ? "Série" : "Filme";
-            ((GradientDrawable) holder.dot.getBackground()).setColor(sr ? 0xFF4D7CFF : 0xFFE23B3B);
+            ((GradientDrawable) holder.dot.getBackground()).setColor(0xFFE23B3B);   // filmes e séries: o mesmo vermelho
             holder.t1.setText(yr); holder.t2.setText(kind);
             holder.poster.setContentDescription((position + 1) + ", " + m.optString("name") + (yr.isEmpty() ? "" : ", " + yr) + ", " + kind);
         }

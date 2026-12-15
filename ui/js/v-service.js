@@ -131,7 +131,7 @@
                     // uma lista de cada vez, escolhida no seletor Filmes | Séries (antes eram duas grelhas empilhadas e as séries ficavam lá em baixo, depois de toda a grelha dos filmes)
                     var secs = [sub === 'Séries' ? { title: 'Séries', file: f + '-series', grid: true } : { title: 'Filmes', file: f + '-movie', grid: true }];
                     // Marvel: linha do tempo («Pela ordem da história», os mesmos dados e ordem da antiga «Ordem cronológica») e, por baixo, Tudo | Filmes | Séries (Tudo = o catálogo completo da marca)
-                    if (tab === 'Marvel') { if (sub === 'Tudo') secs = [{ title: 'Tudo', file: f, grid: true }]; secs.unshift({ title: 'Pela ordem da história', file: 'disney-marvel-cronologia', numbered: true, timeline: true }); }
+                    if (tab === 'Marvel') { if (sub === 'Tudo') secs = [{ title: 'Tudo', file: f, grid: true }]; secs.forEach(function (x) { x.noTitle = true; }); secs.unshift(   /* o seletor já diz o que se vê: sem título por cima da grelha (fica só para leitores de ecrã) */{ title: 'Pela ordem da história', file: 'disney-marvel-cronologia', numbered: true, timeline: true }); }
                     return secs;
                 }
             }
@@ -208,7 +208,7 @@
         if (!base) { var hs = hexHsl(s.color), sat = Math.round(Math.min(0.62, Math.max(0.3, hs.s * 0.6)) * 100); base = 'hsl(' + Math.round(hs.h) + ' ' + sat + '% 8.5%)'; }
         // ao entrar, a cor assenta de uma vez: animar propriedades herdadas na raiz refazia o estilo da página inteira a cada quadro durante 0,6 s, quando as filas aparecem
         if (r.getAttribute('data-amb') !== 'servico') { r.style.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { r.style.transition = ''; }); }); }
-        r.style.setProperty('--vd-base', base); var sc = mv ? '#9b0f17' : s.color; r.style.setProperty('--vd-svc', sc); r.style.setProperty('--vd-img', sc); r.setAttribute('data-amb', 'servico');
+        r.style.setProperty('--vd-base', base); var sc = mv ? '#7f0c13' : s.color; r.style.setProperty('--vd-svc', sc); r.style.setProperty('--vd-img', sc); r.setAttribute('data-amb', 'servico');
     }
     var ICO_PLUS = 'M12 5v14M5 12h14', ICO_CHECK = 'M5 12.5l4.5 4.5L19 7.5', ICO_INFO = 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5M12 8h.01';
     // "Mais tarde": põe o título na lista (ou tira, se já lá está): o mesmo gesto e os mesmos rótulos da ficha; no telemóvel só o ícone, no Mac ícone e texto
@@ -449,7 +449,7 @@
     }
     function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title', sec.title), head = null;
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title' + (sec.noTitle ? ' fp-lg-sr' : ''), sec.title), head = null;
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track' + (sec.timeline ? ' fp-tl' : ''));
         row.appendChild(track);
@@ -596,14 +596,26 @@
             var mv = tab === 'Marvel', g = el('div', 'fp-sub' + (mv ? ' is-seg' : '')); g.setAttribute('role', 'tablist'); g.setAttribute('aria-label', mv ? 'Tudo, filmes ou séries' : 'Filmes ou séries');   // Marvel: seletor segmentado Tudo | Filmes | Séries
             (mv ? ['Tudo', 'Filmes', 'Séries'] : ['Filmes', 'Séries']).forEach(function (n) {
                 var b = el('button', 'fp-sub-b' + (n === sub ? ' is-active' : ''), n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === sub ? 'true' : 'false'); b.setAttribute('data-fp', 'sub');
-                b.addEventListener('click', function () { if (n === sub) return; sub = n; pendingY = 0; render(true); });
+                b.addEventListener('click', function () { if (n === sub) return; sub = n; pendingY = 0; if (subHost && subHost.gen === gen) renderSub(g); else render(true); });
                 g.appendChild(b);
             });
             return g;
         }
 
+        // Tudo | Filmes | Séries (Marvel) e Filmes | Séries (marcas): troca só a grelha, no lugar. Linha do tempo, título e seletor ficam (mesmos nós), a posição de rolagem mantém-se
+        var subHost = null, subGen = 0, subVis = null, subCl = [];
+        function renderSub(picker) {
+            var host = subHost, base = ctx, sg = ++subGen;
+            subCl.splice(0).forEach(function (f) { f(); }); if (subVis) subVis.stop();
+            [].forEach.call(picker.children, function (b) { var on = b.textContent === sub; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            while (picker.nextSibling) host.body.removeChild(picker.nextSibling);
+            subVis = FP.visWatcher();
+            var c2 = Object.assign({}, base, { vis: subVis, busy: 0, cleanups: subCl, alive: function () { return base.alive() && sg === subGen; } });
+            sectionsFor(s, tab, sub).forEach(function (sec) { if (!sec.numbered) host.body.appendChild(renderSection(sec, c2)); });
+        }
+
         function render(tabSwitch) {
-            var my = ++gen, vis = FP.visWatcher(), io = null, waiting = [];
+            var my = ++gen, vis = FP.visWatcher(), io = null, waiting = []; subHost = null; subGen++;
             paintBase(s, tab);
             // um contexto por desenho: os pedidos de um separador que já saiu não mexem no seguinte
             ctx = { s: s, tab: tab, cleanups: cleanups, settle: settle, vis: vis, busy: 0, alive: function () { return alive && my === gen; },
@@ -614,7 +626,7 @@
                 } };
             var oldTabs = tabSwitch && page.querySelector('.fp-ctabs'), tabsScroll = oldTabs ? oldTabs.scrollLeft : 0;
             cleanups.splice(0).forEach(function (f) { f(); });
-            cleanups.push(vis.stop, function () { if (io) io.disconnect(); waiting.length = 0; });
+            cleanups.push(vis.stop, function () { if (io) io.disconnect(); waiting.length = 0; subCl.splice(0).forEach(function (f) { f(); }); if (subVis) subVis.stop(); });
             page.innerHTML = '';
             var box = el('div', 'fp-svc' + (tabSwitch ? ' is-tab-switch' : ''));
             box.style.setProperty('--gf-brand', s.color);
@@ -690,7 +702,7 @@
             var heroDone = false;
             var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
             sectionsFor(s, tab, sub).forEach(function (sec) {
-                if (isBrand && !subDone && !sec.numbered) { subDone = true; body.appendChild(subPicker()); }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
+                if (isBrand && !subDone && !sec.numbered) { subDone = true; var pk = subPicker(); body.appendChild(pk); subHost = { gen: my, body: body }; }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
                 var hl = sec.top10 ? 'N.º 1 ' + String(sec.title || '').replace(/^Top 10 (em )?/, 'em ') : '';
                 body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, hl); }));
             });

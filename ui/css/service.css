@@ -437,7 +437,7 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
 /* abrir um serviço: a página sobe e aparece; trocar de aba: só o conteúdo aparece */
 .fp-svcpage .fp-svc { animation: fp-rise 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .fp-svcpage .fp-svc.is-tab-switch { animation: none; }
-.fp-svcpage .fp-svc.is-tab-switch .fp-ctab-body { animation: fp-fade 0.2s ease-out both; }
+.fp-svcpage .fp-svc.is-tab-switch .fp-ctab-body { animation: none; }   /* trocar de aba: sem aparecer a partir do preto (os espaços das capas já têm o tamanho certo) */
 /* a grade de serviços aparece em sequência, bem rápido */
 .fp-svcpage .fp-grid { animation: none; }
 .fp-svcpage .fp-grid > .fp-card { animation: fp-rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -1000,10 +1000,10 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 @media (max-width: 700px) { html:not([data-fp-app="mac"]) .fp-svcpage .fp-sub-b { height: 44px; border-radius: 22px; font-size: 15px; border-color: rgba(255, 255, 255, 0.55); } }
 
 /* ---- Marvel (Disney+ → Marvel): tema vermelho + linha do tempo «Pela ordem da história» + seletor segmentado Tudo | Filmes | Séries (desenho «A · Linha do tempo») ---- */
-html[data-fp-marca="marvel"][data-fp-route="servico"] { background-color: #13060a !important; }   /* fundo preto avermelhado (a cor do serviço, --vd-svc, passa a #9b0f17 em paintBase) */
-html[data-fp-marca="marvel"]:not([data-fp-app="mac"])[data-fp-route="servico"] body::after { background: linear-gradient(180deg, color-mix(in srgb, #9b0f17 22%, #13060a) 0%, #13060a 100%); }
-html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: #9b0f17; background: #9b0f17; border-bottom: 0; }   /* cabeçalho e fila de pílulas a vermelho escuro; branco sobre #9b0f17 >= 8:1 */
-html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-top { background: #9b0f17; }   /* Mac: a barra de cima inteira, de lado a lado */
+html[data-fp-marca="marvel"][data-fp-route="servico"] { background-color: #13060a !important; }   /* fundo preto avermelhado (a cor do serviço, --vd-svc, passa a #7f0c13 em paintBase) */
+html[data-fp-marca="marvel"]:not([data-fp-app="mac"])[data-fp-route="servico"] body::after { background: linear-gradient(180deg, color-mix(in srgb, #7f0c13 22%, #13060a) 0%, #13060a 100%); }
+html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: #7f0c13; background: #7f0c13; border-bottom: 0; }   /* cabeçalho e fila de pílulas a vermelho escuro; branco sobre #7f0c13 >= 8:1 */
+html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-top { background: #7f0c13; }   /* Mac: a barra de cima inteira, de lado a lado */
 html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-field { background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
 html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-field input::placeholder, html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-kbd { color: #fff; opacity: 1; }
 html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab { color: #fff; }
@@ -1015,13 +1015,13 @@ html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-ac
 .fp-svcpage .fp-tl-item::before { content: ""; position: absolute; top: 7px; left: -0.8rem; right: 0; height: 2px; background: #4a2229; }
 .fp-svcpage .fp-tl-item:first-child::before { left: 0; }
 .fp-svcpage .fp-tl-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; height: 16px; }
-.fp-svcpage .fp-tl-year { font-size: 12px; font-weight: 700; line-height: 1; color: #e6cfd1; white-space: nowrap; }
+.fp-svcpage .fp-tl-year { font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: #b99ea1; white-space: nowrap; }
 .fp-svcpage .fp-tl-dot { position: relative; z-index: 1; display: block; flex: none; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid #13060a; background: #e23b3b; }
-.fp-svcpage .fp-tl-dot.is-series { background: #4d7cff; }
+.fp-svcpage .fp-tl-dot.is-series { background: #e23b3b; }   /* filmes e séries: o mesmo vermelho */
 .fp-svcpage .fp-tl-item > .fp-poster { width: 100%; }
 .fp-svcpage .fp-tl-kind { font-size: 12px; line-height: 1.2; color: #e6cfd1; }
-html .fp-svcpage .fp-sub.is-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 4px; border-radius: 14px; background: #24100f; margin: 6px 0 16px; }
-html .fp-svcpage .fp-sub.is-seg .fp-sub-b { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 10px; color: #e6cfd1; font-size: 15px; }
+html .fp-svcpage .fp-sub.is-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 4px; border-radius: 12px; background: #24100f; margin: 6px 0 16px; }
+html .fp-svcpage .fp-sub.is-seg .fp-sub-b { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 8px; color: #e6cfd1; font-size: 15px; }
 html .fp-svcpage .fp-sub.is-seg .fp-sub-b.is-active { background: #fff; color: #13060a; font-weight: 700; }
 @media (min-width: 701px) { html .fp-svcpage .fp-sub.is-seg { max-width: 360px; } }
 html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-bar-name, html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-svc-top-name { color: #fff !important; }   /* texto da barra a branco sobre o vermelho (8,5:1) */
@@ -1030,7 +1030,9 @@ html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-bar-name, html[data-fp-ma
 @media (max-width: 700px) {
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { position: relative; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 48px; border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F), transparent); }
-    html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { background: linear-gradient(180deg, #9b0f17, transparent); }
+    html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { background: linear-gradient(180deg, #7f0c13, transparent); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { border-radius: var(--fp-r-hero); }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster { border-radius: var(--fp-r-card); }
 }
+html .fp-svcpage .fp-sub.is-seg .fp-sub-b { transition: background-color 0.15s ease-out, color 0.15s ease-out; }   /* a troca Tudo/Filmes/Séries é no lugar: o estado ativo muda a suave */
+@media (prefers-reduced-motion: reduce) { html .fp-svcpage .fp-sub.is-seg .fp-sub-b { transition: none; } }
