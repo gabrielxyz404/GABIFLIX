@@ -90,7 +90,7 @@
     FP.update = function () {
         if (w.__fpUpdating) return;
         w.__fpUpdating = true;
-        try { var N = w.GabiFlixNative; if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && !/GabiFlixApp\/mac/.test(navigator.userAgent)) N.checkUpdate(); } catch (e) {}
+        try { var N = (w.FramePlayNative || w.GabiFlixNative); if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && !/GabiFlixApp\/mac/.test(navigator.userAgent)) N.checkUpdate(); } catch (e) {}
         var o = el('div', 'fp-updating'); o.setAttribute('role', 'status');
         var box = el('div', 'fp-updating-box'); box.appendChild(el('span', 'fp-updating-spin')); box.appendChild(el('span', null, 'A atualizar o FramePlay…')); o.appendChild(box); document.body.appendChild(o);
         var tasks = [];

@@ -14,6 +14,9 @@ public final class ApkChoice {
 
     public static final String UNIVERSAL = "FramePlay.apk";
 
+    /** nome antigo (cópia do universal); só se a release não traz FramePlay.apk */
+    public static final String LEGACY = "GabiFlix.apk";
+
     public static String lightName(String abi) { return "FramePlay-" + abi + ".apk"; }
 
     /** o endereço do APK a descarregar, ou null se a release não traz nenhum; names e urls em paralelo, abis do preferido para o menos */
@@ -26,6 +29,8 @@ public final class ApkChoice {
         }
         int u = names.indexOf(UNIVERSAL);
         if (u >= 0 && !isEmpty(urls.get(u))) return urls.get(u);
+        int g = names.indexOf(LEGACY);
+        if (g >= 0 && !isEmpty(urls.get(g))) return urls.get(g);
         for (int i = 0; i < names.size(); i++) {
             String n = names.get(i);
             if (n != null && n.endsWith(".apk") && !isEmpty(urls.get(i))) return urls.get(i);

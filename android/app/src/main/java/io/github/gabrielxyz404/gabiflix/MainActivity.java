@@ -536,7 +536,7 @@ public class MainActivity extends Activity {
      * Instala a ponte window.GabiFlixNative só para a página de topo da origem do próprio site (BridgeOrigins).
      * Com addJavascriptInterface a ponte iria para TODOS os quadros (iframes de outras origens também); por isso usa
      * WebMessageListener com regras de origem + um script injetado no início do documento, na mesma origem, que recria o
-     * window.GabiFlixNative com os mesmos métodos (o site não muda). Cada mensagem ainda é conferida (origem e quadro de topo).
+     * window.FramePlayNative (e o nome antigo GabiFlixNative, o mesmo objeto) com os mesmos métodos (o site não muda). Cada mensagem ainda é conferida (origem e quadro de topo).
      * Se o WebView do aparelho é velho demais para isso, cai na ponte antiga (comportamento anterior) em vez de quebrar o player.
      */
     private void installBridge() {
@@ -545,7 +545,8 @@ public class MainActivity extends Activity {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             CrashReporter.crumb("MainActivity: WebView sem WebMessageListener; ponte antiga");
-            web.addJavascriptInterface(bridge, "GabiFlixNative");
+            web.addJavascriptInterface(bridge, "GabiFlixNative");   // nome antigo (sites/apps de transição)
+            web.addJavascriptInterface(bridge, "FramePlayNative");
             return;
         }
         WebViewCompat.addWebMessageListener(web, "GabiFlixBridge", origins, (view, message, sourceOrigin, isMainFrame, reply) -> {
@@ -556,11 +557,11 @@ public class MainActivity extends Activity {
         WebViewCompat.addDocumentStartJavaScript(web, BRIDGE_SHIM, origins);
     }
 
-    /** recria window.GabiFlixNative por cima do objeto GabiFlixBridge (que só existe na origem permitida) */
+    /** recria window.FramePlayNative e window.GabiFlixNative (o mesmo objeto) por cima do objeto GabiFlixBridge (que só existe na origem permitida) */
     private static final String BRIDGE_SHIM = "(function(){"
             + "function s(v){return v==null?null:String(v)}"
             + "function send(m,a){var B=window.GabiFlixBridge;if(!B)return;try{B.postMessage(JSON.stringify({m:m,a:a.map(s)}))}catch(e){}}"
-            + "window.GabiFlixNative={"
+            + "window.FramePlayNative=window.GabiFlixNative={"
             + "playSession:function(a,b,c,d,e){send('playSession',[a,b,c,d,e])},"
             + "playSessionX:function(a,b,c,d,e,f){send('playSessionX',[a,b,c,d,e,f])},"
             + "checkUpdate:function(){send('checkUpdate',[])},"

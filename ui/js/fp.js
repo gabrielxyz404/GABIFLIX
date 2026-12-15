@@ -116,7 +116,7 @@
     };
     FP.json = function (url, o) { return FP.fetchJSON(url, o); };
     FP.phone = function () { return w.innerWidth <= 700 * (FP.scale || 1); };
-    FP.hasNative = function () { return !!(w.GabiFlixNative && typeof w.GabiFlixNative.playSession === 'function'); };
+    FP.hasNative = function () { return !!((w.FramePlayNative || w.GabiFlixNative) && typeof (w.FramePlayNative || w.GabiFlixNative).playSession === 'function'); };
     FP.today = function () { return new Date().toISOString().slice(0, 10); };
 
     // serviços de streaming (com as cores de cada um)
