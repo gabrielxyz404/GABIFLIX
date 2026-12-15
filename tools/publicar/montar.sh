@@ -9,6 +9,7 @@
 #   GabiFlix.apk               cópia idêntica dele, para as apps ainda mais antigas (D8: sai quando as apps já procurarem outro nome)
 #   FramePlay-arm64-v8a.apk    release "android": só as bibliotecas de 64 bits (o telemóvel, S26 Ultra)
 #   FramePlay-armeabi-v7a.apk  release "tv": só as de 32 bits (Fire TV Stick 4K Max, 1.ª e 2.ª geração: a Amazon lista-os como 32 bits)
+#   FramePlay-x86_64.apk       as duas releases: só x86_64 (boxes Intel, emuladores); as apps só o escolhem em aparelhos x86_64 (ApkChoice, Build.SUPPORTED_ABIS)
 set -euo pipefail
 cmd="${1:?uso: montar.sh construir|assinar|conferir}"
 TV="${2:-1}"; ANDROID="${3:-1}"
@@ -25,6 +26,7 @@ construir() {
   build FramePlay "$UNIV_ABIS"
   [ "$ANDROID" = 1 ] && build FramePlay-arm64-v8a arm64-v8a
   [ "$TV" = 1 ] && build FramePlay-armeabi-v7a armeabi-v7a
+  build FramePlay-x86_64 x86_64
   ls -la apks-sem-assinatura
 }
 
@@ -64,6 +66,9 @@ conferir() {
     check "processadores do leve da TV" "$(abis_de $f)" "armeabi-v7a "
     check "leve da TV menor que 70 % do universal" "$([ $(stat -c %s $f) -lt $((us*70/100)) ] && echo sim || echo nao)" "sim"
   fi
+  f=out/FramePlay-x86_64.apk
+  check "processadores do leve x86_64" "$(abis_de $f)" "x86_64 "
+  check "leve x86_64 menor que 70 % do universal" "$([ $(stat -c %s $f) -lt $((us*70/100)) ] && echo sim || echo nao)" "sim"
   # a mesma versão (versionCode) e o mesmo pacote em todos: só muda o processador
   if [ -n "$BT" ]; then
     ref=""

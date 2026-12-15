@@ -162,6 +162,7 @@ jobs:
             out/FramePlay.apk
             out/GabiFlix.apk
             out/FramePlay-arm64-v8a.apk
+            out/FramePlay-x86_64.apk
           make_latest: true
       - name: Publicar para a TV
         if: github.ref == 'refs/heads/main' && !inputs.ensaio && steps.decidir.outputs.tv == '1'
@@ -178,4 +179,5 @@ jobs:
             out/FramePlay.apk
             out/GabiFlix.apk
             out/FramePlay-armeabi-v7a.apk
+            out/FramePlay-x86_64.apk
           make_latest: false
