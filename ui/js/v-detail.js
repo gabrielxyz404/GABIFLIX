@@ -737,7 +737,7 @@
                 scene.appendChild(c); scene.appendChild(cue('')); box.appendChild(scene); holder.replaceChildren(box);
                 return;
             }
-            if (svc) c.appendChild(el('span', 'fp-dm-presents', svc.name.toUpperCase() + ' APRESENTA'));
+            if (svc) c.appendChild(el('span', 'fp-dm-presents', svc.name + ' apresenta'));
             var nm = m.name || '', tl = el('h1', 'fp-dm-title' + (!mac && nm.length > 36 ? ' is-l2' : !mac && nm.length > 22 ? ' is-l1' : ''), nm), tbox = null;
             if (mac) {
                 // caixa de tamanho fixo: logótipo (encostado ao fundo, centrado) ou, sem ele, o título em texto; nada se mexe quando o logótipo chega

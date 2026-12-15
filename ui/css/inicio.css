@@ -97,7 +97,7 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
     .fp-ini-panel { left: var(--ini-gut); right: auto; top: auto; bottom: 36px; width: min(560px, calc(100% - 2 * var(--ini-gut))); padding: 30px; border-radius: 24px; }
 }
 .fp-ini-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.fp-ini-tag, .fp-ini-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.18); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
+.fp-ini-tag, .fp-ini-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 1.4; color: #fff; background: rgba(255, 255, 255, 0.18); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.35); }
 .fp-ini-tag { background: var(--ini-svc, #F2434D); color: var(--ini-on, #fff); text-shadow: none; }
 .fp-ini-title {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 10px 0 0; padding-bottom: 0.06em;
@@ -120,7 +120,7 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 @media (hover: hover) { .fp-ini-btn:hover { background: rgba(255, 255, 255, 0.3); } .fp-ini-btn.is-primary:hover { background: #f1eef5; } }
 @media (min-width: 701px) {
     .fp-ini-badges { gap: 8px; }
-    .fp-ini-tag, .fp-ini-badge { padding: 4px 9px; border-radius: 7px; font-size: 11px; }
+    .fp-ini-tag, .fp-ini-badge { padding: 4px 9px; border-radius: 7px; font-size: 12px; }
     .fp-ini-title { margin-top: 16px; font-size: 56px; letter-spacing: -0.025em; line-height: 1; }
     .fp-ini-title.is-long { font-size: 44px; }
     .fp-ini-title.is-xl { font-size: 34px; }
@@ -188,8 +188,8 @@ html[data-fp-app="mac"][data-fp-fs] .fp-ini-top .fp-menu { left: var(--ini-gut);
 .fp-ini .fp-nv-wide-txt > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fp-ini .fp-nv-wide-txt > span[hidden] { display: none; }
 .fp-ini .fp-nv-wide-name { font-size: 13px; font-weight: 700; }
-.fp-ini .fp-nv-wide-sub { font-size: 11px; font-weight: 500; opacity: 0.82; }
-.fp-ini .fp-nv-wide-badge { font-size: 11px; font-weight: 700; letter-spacing: 0; color: #FF8A91; }
+.fp-ini .fp-nv-wide-sub { font-size: 12px; font-weight: 500; opacity: 0.82; }
+.fp-ini .fp-nv-wide-badge { font-size: 12px; font-weight: 700; letter-spacing: 0; color: #FF8A91; }
 .fp-ini .fp-nv-wide .fp-nv-bar { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 9px; height: 3px; width: auto; border-radius: 2px; background: rgba(255, 255, 255, 0.25); }
 .fp-ini .fp-nv-wide .fp-nv-bar > i { display: block; height: 100%; border-radius: 2px; background: var(--ini-brand); }
 .fp-ini .fp-nv-wide .fp-nv-bar[hidden] { display: none; }

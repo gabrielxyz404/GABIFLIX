@@ -174,10 +174,9 @@ html .fp-svcpage { padding-top: calc(5.5rem + 1rem); }
     border-radius: 0.35rem;
     background: var(--gf-brand);
     color: var(--gf-on-brand, #fff);
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0;
 }
 .fp-svcpage .fp-hero-title {
     font-family: 'Outfit', 'PlusJakartaSans', system-ui, sans-serif;
@@ -640,7 +639,7 @@ html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba
     -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25);
 }
 .fp-svcpage .fp-hero-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.fp-svcpage .fp-hero-tag, .fp-svcpage .fp-hero-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.18); }
+.fp-svcpage .fp-hero-tag, .fp-svcpage .fp-hero-badge { align-self: auto; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 1.4; color: #fff; background: rgba(255, 255, 255, 0.18); }
 .fp-svcpage .fp-hero-tag { background: var(--gf-grad, var(--gf-brand)); color: var(--gf-on-brand, #fff); }
 .fp-svcpage .fp-hero-title {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 10px 0 0; padding-bottom: 0.06em;
@@ -671,7 +670,7 @@ html[data-fp-route="servico"] .fp-top::before { background: linear-gradient(rgba
     .fp-svcpage .fp-hero::after { background: linear-gradient(90deg, rgba(8, 5, 8, 0.5) 0%, rgba(8, 5, 8, 0) 60%); }
     .fp-svcpage .fp-hero-inner { left: 24px; right: auto; bottom: 24px; width: min(480px, calc(100% - 48px)); padding: 30px; border-radius: 24px; -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); }
     .fp-svcpage .fp-hero-badges { gap: 8px; }
-    .fp-svcpage .fp-hero-tag, .fp-svcpage .fp-hero-badge { padding: 4px 9px; border-radius: 7px; font-size: 11px; }
+    .fp-svcpage .fp-hero-tag, .fp-svcpage .fp-hero-badge { padding: 4px 9px; border-radius: 7px; font-size: 12px; }
     .fp-svcpage .fp-hero-title { margin-top: 16px; font-size: 56px; letter-spacing: -0.025em; line-height: 1; }
     .fp-svcpage .fp-hero-title.is-long { font-size: 44px; }
     .fp-svcpage .fp-hero-title.is-xl { font-size: 34px; }
@@ -829,7 +828,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-vd-back:focus-visible, html:not([data-fp-app="mac"]) .fp-vd-search:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     html:not([data-fp-app="mac"]) .fp-vd-title {
         min-width: 0; padding-left: 0.32em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
-        font: 600 13px Inter, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gf-brand, #fff);
+        font: 600 13px Inter, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; color: var(--gf-brand, #fff);
     }
 
     /* separadores: texto simples, com rolagem horizontal; o ativo a branco com sublinhado na cor do serviço */
