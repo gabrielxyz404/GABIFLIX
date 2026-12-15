@@ -356,3 +356,13 @@ html[data-fp-app="mac"] .fp-search-input { font-size: 1.1rem; }
     html[data-fp-app="mac"] .fp-s .fp-s-grid { grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc((100% - 7 * 1rem) / 8)), 1fr)); }
     html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid, html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 7 * 20px) / 8)), 1fr)); }
 }
+
+/* M12 (Mac): ao pairar uma capa, contorno suave e, por baixo, título e ano sobre um degradê escuro (só opacity; sem desfoque) */
+html[data-fp-app="mac"] .fp-poster-hov { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: 28px 10px 10px; text-align: left; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; background: linear-gradient(0deg, rgba(8, 8, 10, 0.92) 0%, rgba(8, 8, 10, 0.6) 60%, rgba(8, 8, 10, 0)); border-radius: 0 0 inherit inherit; }
+html[data-fp-app="mac"] .fp-poster-hov b { font-size: 13px; font-weight: 700; line-height: 1.25; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html[data-fp-app="mac"] .fp-poster-hov i { font-style: normal; font-size: 12px; font-weight: 500; color: #C4C4CC; font-variant-numeric: tabular-nums; }
+@media (hover: hover) {
+    html[data-fp-app="mac"] .fp-svcpage .fp-poster { transition: box-shadow 0.15s ease; }
+    html[data-fp-app="mac"] .fp-svcpage .fp-poster:hover, html[data-fp-app="mac"] .fp-svcpage .fp-poster:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
+    html[data-fp-app="mac"] .fp-svcpage .fp-poster:hover .fp-poster-hov, html[data-fp-app="mac"] .fp-svcpage .fp-poster:focus-visible .fp-poster-hov { opacity: 1; }
+}

@@ -169,6 +169,7 @@
         if (m.poster) { if (ahead) img.setAttribute('data-src', m.poster); else img.src = m.poster; if (ctx.vis) ctx.vis.watch(b); } else b.classList.add('no-img');
         b.appendChild(img);
         b.appendChild(el('span', 'fp-poster-name', m.name || ''));
+        if (!FP.phone()) { var hv = el('span', 'fp-poster-hov'); hv.setAttribute('aria-hidden', 'true'); hv.appendChild(el('b', null, m.name || '')); var yr = m.releaseInfo ? String(m.releaseInfo).slice(0, 4) : ''; if (yr) hv.appendChild(el('i', null, yr)); b.appendChild(hv); }   // M12: título e ano ao pairar (Mac)
         if (numbered && m.order) b.appendChild(el('span', 'fp-order', String(m.order)));
         b.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); });
         return b;
