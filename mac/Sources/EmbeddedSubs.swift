@@ -33,7 +33,7 @@ final class EmbFileSource: EmbByteSource {
     func close() { try? fh.close() }
 }
 
-/** HTTP com Range (o servidor de streaming do Stremio, links diretos do debrid); vários pedidos ao mesmo tempo */
+/** HTTP com Range (o servidor de streaming do serviço de origem, links diretos do debrid); vários pedidos ao mesmo tempo */
 final class EmbHttpSource: NSObject, EmbByteSource, URLSessionDataDelegate {
     private final class Job {
         var data = Data()

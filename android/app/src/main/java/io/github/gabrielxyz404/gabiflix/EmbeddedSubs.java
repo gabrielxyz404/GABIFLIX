@@ -79,7 +79,7 @@ final class EmbeddedSubs {
         @Override public void close() { try { f.close(); } catch (IOException ignored) {} }
     }
 
-    /** HTTP com Range (o servidor de streaming do Stremio, links diretos do debrid); segue redirecionamentos e lembra o destino final */
+    /** HTTP com Range (o servidor de streaming do serviço de origem, links diretos do debrid); segue redirecionamentos e lembra o destino final */
     static final class HttpSrc implements Src {
         private volatile String cur;
         private volatile String fail = "";

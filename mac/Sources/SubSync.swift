@@ -82,7 +82,7 @@ enum SubtitleSync {
         return v == "h" || v == "hash" || v == "moviehash"
     }
 
-    /// legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma)
+    /// legendas do OpenSubtitles do serviço de origem: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma)
     static func parseSearch(_ data: Data?) -> SearchResult { return parseSearch(data, videoName: nil) }
 
     /// No máximo SubtitlePre.maxPt (5) legendas PT, pela compatibilidade com o ficheiro (videoName = o nome dele, pode ser nil): hash 'h' > mesma release > fps compatível > resto,

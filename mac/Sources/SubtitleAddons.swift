@@ -1,6 +1,6 @@
 import Foundation
 
-/// Vários addons de legendas do Stremio ao mesmo tempo (como o Stremio faz com os instalados), atrás de uma flag DESLIGADA. Igual a SubtitleAddons.java do Android.
+/// Vários addons de legendas do serviço de origem ao mesmo tempo (como o serviço de origem faz com os instalados), atrás de uma flag DESLIGADA. Igual a SubtitleAddons.java do Android.
 ///
 /// - Fixo: OpenSubtitles v3 (o principal, com os prazos de hoje). Incluídos de origem: TugaSubs (PT-PT) e OpenSubtitles PRO (configuração pública sem segredos).
 /// - Da conta do utilizador (account): todos os addons da coleção da conta que declaram o recurso "subtitles" para movie/series (o site calcula a lista [{n,b}] e passa-a ao

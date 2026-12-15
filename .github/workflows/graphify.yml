@@ -103,7 +103,7 @@ jobs:
           if [ "$(stat -c %s graph.json)" -gt 20000000 ]; then gzip -9 graph.json; fi
           printf '{"sha":"%s","ref":"%s","run":"%s","data":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" > meta.json
           git init -q -b graphify-mapa
-          git config user.name "gabiflix-bot"
+          git config user.name "frameplay-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Mapa do código de ${GITHUB_SHA::9} (${GITHUB_REF_NAME})"

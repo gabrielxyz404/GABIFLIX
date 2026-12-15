@@ -304,13 +304,13 @@ public class AiSubsTest {
 
     @Test public void warningTextIsShortUsefulAndCarriesNoAddressNorKey() {
         String w = AiSubs.warningText("Auto-Subs");
-        assertEquals("Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta Stremio", w);
+        assertEquals("Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta", w);
         String bad = AiSubs.warningText("https://x.example/" + KEY + "/manifest.json");
         assertFalse(bad.contains("http") || bad.contains("manifest"));
-        assertEquals("Addon de IA: a chave da conta não é válida — atualiza o addon na tua conta Stremio", AiSubs.warningText(null));
+        assertEquals("Addon de IA: a chave da conta não é válida — atualiza o addon na tua conta", AiSubs.warningText(null));
     }
 
-    // ---------- conta sem plano: o teste grátis terminou (achado real no Stremio oficial) ----------
+    // ---------- conta sem plano: o teste grátis terminou (achado real no serviço de origem oficial) ----------
 
     static final String PLANO_PT = "Seu teste grátis de 7 dias terminou. Planos pagos a partir de $1.99/mês — faça upgrade em dash.auto-subs.example/plano. Os títulos que você já assistiu continuam grátis para reassistir.";
 
@@ -352,7 +352,7 @@ public class AiSubsTest {
             AiSubs.markBroken("Outro IA");   // chave
             assertTrue(AiSubs.isBroken("auto-subs"));
             assertEquals("Auto-Subs: o período grátis terminou — as traduções IA precisam de plano pago", AiSubs.warningText("Auto-Subs", AiSubs.PLAN_WHY));
-            assertEquals("Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta Stremio", AiSubs.warningText("Auto-Subs", AiSubs.BROKEN_WHY));
+            assertEquals("Auto-Subs: a chave da conta não é válida — atualiza o addon na tua conta", AiSubs.warningText("Auto-Subs", AiSubs.BROKEN_WHY));
             assertEquals("legenda_motivo=addon mal configurado (chave/conta) addon=Outro IA\nlegenda_motivo=addon sem plano (teste grátis terminou) addon=Auto-Subs\n", AiSubs.reportLines());
             AiSubs.skipBroken = true;
             SubtitleAddons.Addon ia = new SubtitleAddons.Addon("Auto-Subs", "http://127.0.0.1:1/" + KEY, true, true);

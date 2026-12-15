@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 
 /**
  * Ajuda a achar a legenda certa para o arquivo exato que está tocando:
- * hash do OpenSubtitles (igual ao Stremio desktop), busca com o hash no addon, alinhamento das legendas
+ * hash do OpenSubtitles (igual ao serviço de origem), busca com o hash no addon, alinhamento das legendas
  * em português a uma legenda de referência (outro idioma, do mesmo hash) e ranking das candidatas.
  * A matemática do alinhamento fica em SubtitleAlign (Java puro).
  */
@@ -301,7 +301,7 @@ final class SubtitleSync {
         return n;
     }
 
-    /** extras no formato do Stremio (videoHash=...&videoSize=...&filename=...), só com o que temos; "" se nada */
+    /** extras no formato do serviço de origem (videoHash=...&videoSize=...&filename=...), só com o que temos; "" se nada */
     static String extras(VideoHash vh, String filename) {
         StringBuilder sb = new StringBuilder();
         if (vh != null && vh.hash != null) sb.append("videoHash=").append(vh.hash).append("&videoSize=").append(vh.size);
@@ -317,7 +317,7 @@ final class SubtitleSync {
                 || lang.equals("por") || lang.equals("pt") || lang.equals("pt-pt");
     }
 
-    /** legendas do OpenSubtitles do Stremio: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma) */
+    /** legendas do OpenSubtitles do serviço de origem: português (na ordem do addon, hash primeiro) e candidatas a referência (outro idioma) */
     static final String SUBS_BASE = "https://opensubtitles-v3.strem.io";
 
     static SearchResult search(String type, String id, String extras) { return search(SUBS_BASE, type, id, extras, null); }

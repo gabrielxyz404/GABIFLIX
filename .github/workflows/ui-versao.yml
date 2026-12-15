@@ -30,7 +30,7 @@ jobs:
         run: python3 tools/ui-versao.py
       - name: Gravar (só se mudou)
         run: |
-          git config user.name "gabiflix-bot"
+          git config user.name "frameplay-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --quiet -- ui/index.html; then
             echo "Nada mudou."

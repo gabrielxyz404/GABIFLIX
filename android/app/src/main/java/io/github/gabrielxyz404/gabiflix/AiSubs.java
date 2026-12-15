@@ -230,7 +230,7 @@ final class AiSubs {
         String n = cleanName(addonName);
         if (n.isEmpty()) n = "Addon de IA";
         if (PLAN_WHY.equals(why)) return n + ": o período grátis terminou — as traduções IA precisam de plano pago";
-        return n + ": a chave da conta não é válida — atualiza o addon na tua conta Stremio";
+        return n + ": a chave da conta não é válida — atualiza o addon na tua conta";
     }
 
     /** o resultado (body != null se chegou; why = motivo, sem endereços; broken = erro de conta/chave) dentro do prazo total */
