@@ -349,3 +349,10 @@ html[data-fp-app="mac"] .fp-search-input { font-size: 1.1rem; }
     html[data-fp-app="mac"] .fp-s .fp-s-genre-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     html[data-fp-app="mac"] .fp-s .fp-s-idle { max-width: 640px; margin: 0 auto; }
 }
+
+/* M11 (Mac): as grelhas de capas têm no máximo 8 colunas (a 1440 px as capas deixam de ficar pequenas demais) */
+@media (min-width: 701px) {
+    html[data-fp-app="mac"] .fp-svcpage .fp-poster-grid { grid-template-columns: repeat(auto-fill, minmax(max(9rem, calc((100% - 7 * 0.6rem) / 8)), 1fr)); }
+    html[data-fp-app="mac"] .fp-s .fp-s-grid { grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc((100% - 7 * 1rem) / 8)), 1fr)); }
+    html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid, html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 7 * 20px) / 8)), 1fr)); }
+}
