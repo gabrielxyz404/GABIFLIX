@@ -333,3 +333,9 @@ html[data-fp-app="mac"] .fp-sa-tab:focus-visible { outline-offset: -2px; border-
 /* M7 (Mac): uma só margem esquerda de 36 px em Início, Serviços, Mais tarde, Definições e Pesquisa */
 html[data-fp-app="mac"] .fp-set.fp-sa { margin: 0; padding-left: 36px; padding-right: 36px; max-width: 792px; }
 html[data-fp-app="mac"] .fp-search { padding-left: 36px; padding-right: 36px; }
+
+/* M8 (Mac): logótipos das marcas (Disney, Pixar, Marvel, Star Wars, NatGeo) com a mesma altura ótica e estados: esbatido em repouso, pleno ao pairar e no ativo */
+html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo { padding: 0 12px; }
+html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo .fp-lg { opacity: .62; transition: opacity .15s ease; }
+html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo:hover .fp-lg, html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo.is-active .fp-lg { opacity: 1; }
+html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo:hover { background: rgba(255, 255, 255, 0.08); }
