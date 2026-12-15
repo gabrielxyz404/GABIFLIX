@@ -471,7 +471,7 @@
                 list.slice(0, sec.top10 ? 10 : (sec.numbered ? 100 : ROW_MAX)).forEach(function (m, i) {
                     if ((sec.numbered || sec.top10) && (sec.timeline || !m.order)) m = Object.assign({}, m, { order: i + 1 });   // linha do tempo: 1, 2, 3… pelo que aparece (o «order» dos dados tem saltos)
                     var p = posterEl(m, sec.numbered || sec.top10, ctx, true);
-                    if (sec.top10) { var wrap = el('div', 'fp-top10-item'); var nn = el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1)); nn.setAttribute('aria-hidden', 'true'); wrap.appendChild(nn);   // T5: o número é decoração (a posição já vem no nome do cartão) wrap.appendChild(p); frag.appendChild(wrap); }
+                    if (sec.top10) { var wrap = el('div', 'fp-top10-item'); var nn = el('span', 'fp-top10-num' + (i === 0 ? ' is-one' : ''), String(i + 1)); nn.setAttribute('aria-hidden', 'true'); wrap.appendChild(nn); wrap.appendChild(p); frag.appendChild(wrap); }
                     else if (sec.timeline) {   // linha do tempo: ponto (vermelho filme, azul série) e ano da história por cima do cartaz, «Filme»/«Série» por baixo
                         var tl = el('div', 'fp-tl-item'), sr = m.type === 'series';
                         var dot = el('i', 'fp-tl-dot ' + (sr ? 'is-series' : 'is-movie')); dot.setAttribute('aria-hidden', 'true');
