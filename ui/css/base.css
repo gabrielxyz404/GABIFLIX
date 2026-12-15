@@ -88,7 +88,7 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
     height: 58px; border-radius: 999px; background: rgba(20, 20, 26, 0.94); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); transform: translateZ(0); }
 .fp-bnav .fp-tab { height: 46px; border-radius: 999px; }
 /* o conteúdo acaba acima da barra (58 px + 12 px de margem + zona segura de baixo + 6 px de folga) */
-@media (max-width: 700px) { :root { --vertical-nav-bar-size: calc(76px + var(--safe-area-inset-bottom, 0px)); } }
+@media (max-width: 700px) { :root { --vertical-nav-bar-size: calc(86px + var(--safe-area-inset-bottom, 0px)); }   /* T1: o fim de cada lista reserva 86 px (barra de 58 + 12 de margem + folga) e a barra fica ≥ 0,8 de opacidade */ }
 .fp-tab { -webkit-tap-highlight-color: transparent; position: relative; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--fp-r-ctl); color: var(--fp-t3); transition: background-color .2s ease, color .2s ease; }
 .fp-tab svg { width: 22px; height: 22px; margin: 0; }
 .fp-tab-label { padding: 0 4px; font-size: 12px; line-height: 1.2; font-weight: 500; }
