@@ -55,6 +55,15 @@
         var slow = navigator.connection && /(^|-)2g|3g/.test(navigator.connection.effectiveType || '');
         if (!saveData && !slow) setTimeout(function () { var f = function () { if (document.hidden) return; try { FP.data.where('tt0'); } catch (er) {} }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 8000 }); else f(); }, 5000);   // em tempo livre, depois de a Início assentar (8 pedidos e ~32 000 chaves); fica de fora com a app em segundo plano; a ficha pede-o na mesma se for antes
     })();
+    // Mac, M4: dica (title) em todos os botões só com ícone (usa o aria-label), posta ao pairar
+    if (/GabiFlixApp\/mac/.test(navigator.userAgent) || document.documentElement.getAttribute('data-fp-app') === 'mac') (function () {
+        document.addEventListener('pointerover', function (e) {
+            var b = e.target && e.target.closest ? e.target.closest('button[aria-label], a[aria-label]') : null;
+            if (!b || b.title || b.classList.contains('fp-poster') || b.classList.contains('fp-s-item') || b.closest('.fp-mt-row')) return;
+            if ((b.textContent || '').trim().length > 1) return;   // tem texto à vista: não precisa
+            b.title = b.getAttribute('aria-label');
+        }, { passive: true });
+    })();
     FP.router.start(document.getElementById('view'));
     var l = document.getElementById('boot'); if (l) l.remove();
     if (w.performance && performance.mark) performance.mark('fp-interactive');
