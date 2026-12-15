@@ -55,6 +55,35 @@
         var slow = navigator.connection && /(^|-)2g|3g/.test(navigator.connection.effectiveType || '');
         if (!saveData && !slow) setTimeout(function () { var f = function () { if (document.hidden) return; try { FP.data.where('tt0'); } catch (er) {} }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 8000 }); else f(); }, 5000);   // em tempo livre, depois de a Início assentar (8 pedidos e ~32 000 chaves); fica de fora com a app em segundo plano; a ficha pede-o na mesma se for antes
     })();
+    // Mac, M5: clique direito numa capa abre o menu Ver / Mais tarde / Visto
+    if (/GabiFlixApp\/mac/.test(navigator.userAgent) || document.documentElement.getAttribute('data-fp-app') === 'mac') (function () {
+        var open = null;
+        function close() { if (open) { var o = open; open = null; document.removeEventListener('keydown', o.key, true); o.root.remove(); } }
+        document.addEventListener('contextmenu', function (e) {
+            var t = e.target && e.target.closest ? e.target.closest('.fp-poster[data-id][data-type], .fp-s-item[href^="#/detail/"]') : null;
+            if (!t) return;
+            var id = t.getAttribute('data-id'), ty = t.getAttribute('data-type');
+            if (!id) { var m = /^#\/detail\/([^/?]+)\/([^/?]+)/.exec(t.getAttribute('href') || ''); if (m) { ty = decodeURIComponent(m[1]); id = decodeURIComponent(m[2]); } }
+            if (!id || !ty) return;
+            e.preventDefault(); close();
+            var im = t.querySelector('img'), meta = { id: id, type: ty, name: t.getAttribute('aria-label') || '', poster: im && im.src || '' };
+            var inLib = FP.store.inLibrary(id), seen = false;
+            var root = FP.el('div', 'fp-mt-layer is-pop is-in'), scrim = FP.el('div', 'fp-mt-scrim'), box = FP.el('div', 'fp-mt-pop'); box.setAttribute('role', 'menu'); box.setAttribute('aria-label', meta.name || 'Ações');
+            var btns = [];
+            [['Ver', function () { location.hash = '#/detail/' + encodeURIComponent(ty) + '/' + encodeURIComponent(id); }],
+             [inLib ? 'Tirar de Mais tarde' : 'Mais tarde', function () { FP.store.setInLibrary(meta, !inLib).catch(function () {}); }],
+             ['Marcar como visto', function () { FP.store.setWatched(meta, null, true, []).catch(function () {}); }]].forEach(function (x) {
+                var b = FP.el('button', 'fp-mt-mi'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.appendChild(FP.el('span', 'fp-mt-mi-l', x[0]));
+                b.addEventListener('click', function (ev) { ev.stopPropagation(); close(); x[1](); }); box.appendChild(b); btns.push(b);
+            });
+            root.appendChild(scrim); root.appendChild(box); document.body.appendChild(root);
+            var bw = box.offsetWidth, bh = box.offsetHeight;
+            box.style.left = Math.max(8, Math.min(e.clientX, innerWidth - bw - 8)) + 'px'; box.style.top = Math.max(8, Math.min(e.clientY, innerHeight - bh - 8)) + 'px';
+            function key(ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); return; } var i = btns.indexOf(document.activeElement); if (ev.key === 'ArrowDown') { ev.preventDefault(); btns[(i + 1) % btns.length].focus(); } else if (ev.key === 'ArrowUp') { ev.preventDefault(); btns[(i <= 0 ? btns.length : i) - 1].focus(); } }
+            document.addEventListener('keydown', key, true); scrim.addEventListener('click', close); scrim.addEventListener('contextmenu', function (ev) { ev.preventDefault(); close(); });
+            open = { root: root, key: key }; btns[0].focus({ preventScroll: true });
+        });
+    })();
     FP.router.start(document.getElementById('view'));
     var l = document.getElementById('boot'); if (l) l.remove();
     if (w.performance && performance.mark) performance.mark('fp-interactive');
