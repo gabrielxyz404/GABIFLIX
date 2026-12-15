@@ -34,8 +34,8 @@
         return v;
     }
     // abre o "Teste de legendas" da app Android (a ponte nativa só existe lá: telemóvel e TV)
-    function hasSubtitleTest() { var N = w.GabiFlixNative; return !!(N && typeof N.openSubtitleTest === 'function'); }
-    function openSubtitleTest() { if (hasSubtitleTest()) w.GabiFlixNative.openSubtitleTest(FP.api.authKey ? FP.api.authKey() : ''); }
+    function hasSubtitleTest() { var N = (w.FramePlayNative || w.GabiFlixNative); return !!(N && typeof N.openSubtitleTest === 'function'); }
+    function openSubtitleTest() { if (hasSubtitleTest()) (w.FramePlayNative || w.GabiFlixNative).openSubtitleTest(FP.api.authKey ? FP.api.authKey() : ''); }
     // cartão visível do Teste de legendas, no separador Leitor (só dentro da app Android)
     function subtitleTestCard() {
         var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');

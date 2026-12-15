@@ -51,20 +51,20 @@ let APP_HOST = TEST_URL?.host ?? "gabrielxyz404.github.io"
 // versão do app (a mostrada nas Configurações do site, no lugar da versão do motor do site)
 let APP_VERSION: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
 
-// O site chama window.GabiFlixNative.playSession(...) (o mesmo nome usado no Android).
+// O site chama window.FramePlayNative.playSession(...) (o mesmo nome usado no Android); GabiFlixNative é o nome antigo, o mesmo objeto.
 let BRIDGE_JS = """
 (function () {
-  if (window.GabiFlixNative) return;
-  window.GabiFlixNative = {
+  if (window.FramePlayNative || window.GabiFlixNative) return;
+  window.FramePlayNative = window.GabiFlixNative = {
     playSession: function (url, subs, type, id, start) {
-      window.webkit.messageHandlers.gabiflix.postMessage({
+      window.webkit.messageHandlers.frameplay.postMessage({
         url: String(url || ''), subs: String(subs || '[]'), type: String(type || ''),
         id: String(id || ''), start: String(start || '0')
       });
     },
     // como playSession, com os dados do próximo episódio automático e da fonte de reserva (JSON em texto)
     playSessionX: function (url, subs, type, id, start, extra) {
-      window.webkit.messageHandlers.gabiflix.postMessage({
+      window.webkit.messageHandlers.frameplay.postMessage({
         url: String(url || ''), subs: String(subs || '[]'), type: String(type || ''),
         id: String(id || ''), start: String(start || '0'), extra: String(extra || '')
       });
@@ -99,7 +99,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         config.mediaTypesRequiringUserActionForPlayback = []
         let content = WKUserContentController()
         content.addUserScript(WKUserScript(source: BRIDGE_JS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        content.add(self, name: "gabiflix")
+        content.add(self, name: "frameplay")
+        content.add(self, name: "gabiflix") // nome antigo (transição)
         content.add(self, name: "gfmac") // comandos do site (arrastar a janela pelo cabeçalho, tela cheia, trailer)
         // só nos testes automáticos: um script de dados simulados que corre antes do site (--gf-test-inject <ficheiro>)
         if let f = gfTestArg("--gf-test-inject"), let src = try? String(contentsOfFile: f, encoding: .utf8) {
@@ -398,7 +399,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let uc = WKUserContentController()
         uc.addUserScript(WKUserScript(source: BRIDGE_JS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         uc.addUserScript(WKUserScript(source: "document.documentElement.setAttribute('data-fp-win','settings');", injectionTime: .atDocumentStart, forMainFrameOnly: true)) // o site esconde a navegação (menu, voltar)
-        uc.add(self, name: "gabiflix")
+        uc.add(self, name: "frameplay")
+        uc.add(self, name: "gabiflix") // nome antigo (transição)
         uc.add(self, name: "gfmac")
         cfg.userContentController = uc
         let wv = WKWebView(frame: .zero, configuration: cfg)
@@ -477,7 +479,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         // só a página do próprio site (frame principal) fala com o app; um iframe (anúncio, embed) não pode abrir o player nem mandar comandos
         guard message.frameInfo.isMainFrame else { return }
         if message.name == "gfmac" { handleMacCommand(message.body, from: message.webView?.window); return }
-        guard message.name == "gabiflix", let body = message.body as? [String: Any],
+        guard message.name == "frameplay" || message.name == "gabiflix", let body = message.body as? [String: Any],
               let link = body["url"] as? String, link.hasPrefix("http://") || link.hasPrefix("https://"),
               let url = URL(string: link) else { return }
         if Date().timeIntervalSince(lastOpen) < 3 { return } // cliques repetidos

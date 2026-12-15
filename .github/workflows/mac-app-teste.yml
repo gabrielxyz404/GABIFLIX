@@ -147,7 +147,7 @@ jobs:
           $APP --gf-test-web --gf-test-no-open --gf-test-url "http://127.0.0.1:8766/ui/index.html#/detail/movie/tt0816692" --gf-test-inject /tmp/trailer/mock.js \
                --gf-test-trailer-base http://127.0.0.1:8766/ --gf-test-trailer-api http://127.0.0.1:8766/tools/mac-trailer-teste/yt_stub.js > /tmp/trailer/appA.log 2>&1 &
           sleep 22
-          W "js document.documentElement.getAttribute('data-fp-app') + ' | ' + (typeof window.GabiFlixNative.playTrailer)" 1; cat /tmp/gf-web.out
+          W "js document.documentElement.getAttribute('data-fp-app') + ' | ' + (typeof (window.FramePlayNative||window.GabiFlixNative).playTrailer)" 1; cat /tmp/gf-web.out
           ficha || bad "a ficha não mostrou o botão Trailer"
           sleep 1.5; shot 01-ficha-com-botao-trailer
           expect "antes de carregar: sem sobreposição" "$(st | jget aberto)" "False"

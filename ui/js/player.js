@@ -1,4 +1,4 @@
-// Tocar: entrega o vídeo ao player nativo da app (Mac e telemóvel) pela ponte window.GabiFlixNative, com os dados que o player precisa:
+// Tocar: entrega o vídeo ao player nativo da app (Mac e telemóvel) pela ponte window.FramePlayNative (nome antigo: GabiFlixNative), com os dados que o player precisa:
 // endereço, tipo, episódio, onde retomar e o JSON com os addons/fonte de reserva/próximo episódio.
 // O progresso volta pelo player em window.gfNativeProgress e é gravado na biblioteca da conta.
 (function (w) {
@@ -29,7 +29,7 @@
 
     // devolve true se o player nativo abriu; false se não há ponte (navegador) ou a fonte não tem link direto
     function play(meta, videoId, stream) {
-        var N = w.GabiFlixNative;
+        var N = (w.FramePlayNative || w.GabiFlixNative);
         if (!stream || !/^https?:\/\//i.test(stream.url || '')) return false;
         if (!N || typeof N.playSession !== 'function') return false;
         if (Date.now() - lastLaunch < 4000) return true;   // toques repetidos não abrem o player duas vezes
