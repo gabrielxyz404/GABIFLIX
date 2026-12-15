@@ -25,7 +25,8 @@
     }
     // versão do app no fim da conta; 7 toques seguidos abrem o modo escondido "Teste de legendas" (só no app Android, onde existe a ponte nativa)
     function versionLine() {
-        var m = /GabiFlixApp\/([\w.\-]+)/.exec(navigator.userAgent), v = el('div', 'fp-sa-d', 'FramePlay' + (m ? ' ' + m[1] : '')), n = 0, t0 = 0;
+        var m = /GabiFlixApp\/([\w.\-]+)/.exec(navigator.userAgent), plat = m ? ({ android: 'Android', mac: 'Mac', tv: 'TV' }[m[1].toLowerCase()] || m[1]) : '', v = el('div', 'fp-sa-d', 'FramePlay' + (plat ? ' · ' + plat : '')), n = 0, t0 = 0;   // T13: «FramePlay 1.x · Android»
+        try { fetch('../VERSAO', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { t = String(t || '').trim(); if (/^\d+(\.\d+)*$/.test(t)) v.textContent = 'FramePlay ' + t + (plat ? ' · ' + plat : ''); }, function () {}); } catch (e) {}
         v.setAttribute('data-fp', 'set-version'); v.style.cssText = 'text-align:center;padding:18px 0;user-select:none;touch-action:manipulation';
         v.addEventListener('pointerup', function () {
             var now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++;

@@ -1,5 +1,5 @@
 /* ---------- Definições (desenho próprio do FramePlay) ---------- */
-.fp-set { padding: 104px 14px calc(120px + var(--safe-area-inset-bottom, 0px)); display: block; max-width: 1040px; margin: 0 auto; }
+.fp-set { padding: 104px 20px calc(120px + var(--safe-area-inset-bottom, 0px)); display: block; max-width: 1040px; margin: 0 auto; }
 
 /* zoom: botões lado a lado */
 .fp-set-seg { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
@@ -10,3 +10,6 @@
 .fp-set-account { display: flex; align-items: center; gap: 16px; padding: 12px 14px; }
 .fp-set-acc-d { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .fp-set-seg-b:focus-visible { box-shadow: 0 0 0 2px #0B0B0F, 0 0 0 4px rgba(248,113,113,.9); }
+
+/* T13: avatar liso (sem anel nem brilho vermelho) */
+.fp-set-account .fp-menu-avatar { padding: 0; border: 1px solid var(--fp-line); background: var(--fp-s2); box-shadow: none; }
