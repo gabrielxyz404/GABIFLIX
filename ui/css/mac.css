@@ -365,3 +365,14 @@ html[data-fp-app="mac"] .fp-menu-logout:hover, html[data-fp-app="mac"] .fp-menu-
 html[data-fp-app="mac"] .fp-set-seg-b.is-on { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
 html[data-fp-app="mac"] .fp-mt-qb.is-danger:hover { background: #F4F4F6; color: #0B0B0F; }
 html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num { opacity: 1; background-image: linear-gradient(180deg, #FFFFFF 0%, #D4D4DA 55%, #9A9AA6 100%); }   /* M14: o número do Top 10 não fica vermelho ao pairar */
+
+/* M13 (Mac, janela de 900 px ou zoom de 200 %): os separadores com logótipo (Disney+) cabem todos na barra sem rolar, a pesquisa do topo encolhe e as grelhas ficam em 5 colunas */
+@media (min-width: 701px) and (max-width: 1000px) {
+    html[data-fp-app="mac"] .fp-svcpage .fp-ctab { padding: 0 8px; }
+    html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo { padding: 0 6px; }
+    html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo .fp-lg { max-width: 64px; height: auto; max-height: 20px; }
+    html[data-fp-app="mac"] .fp-svcpage .fp-vd-field { width: 200px; }
+    html[data-fp-ini="mac"] .fp-ini-find { min-width: 220px; }
+    html[data-fp-app="mac"][data-fp-mtnm] .fp-mt { padding-left: 24px; padding-right: 24px; }
+    html[data-fp-app="mac"] .fp-set.fp-sa { padding-left: 24px; padding-right: 24px; }
+}
