@@ -78,8 +78,9 @@ final class Services {
                     out.add(new Section("Tudo").file("disney-marvel").grid());
                     return out;
                 }
-                out.add(new Section("Filmes").file("disney-" + b[1] + "-movie"));
-                out.add(new Section("Séries").file("disney-" + b[1] + "-series"));
+                // botões Filmes | Séries no topo e, por baixo, a grade como em «Todos os filmes» (TvCatalogActivity.showBrand)
+                out.add(new Section("Todos os filmes").file("disney-" + b[1] + "-movie").grid().byGenre());
+                out.add(new Section("Todas as séries").file("disney-" + b[1] + "-series").grid().byGenre());
                 return out;
             }
         }

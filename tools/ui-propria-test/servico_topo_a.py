@@ -93,11 +93,17 @@ def marvel(pg, tag, w, mac, nome):
     check(f"{nome}: contraste do texto >= 4,5:1 (pílulas inativas {cr[0]:.1f}, ativa {cr[1]:.1f}, branco/cabeçalho {cr[2]:.1f})", min(cr) >= 4.5, cr)
     ok1 = m["first"] >= m["edge"] - 0.5 and (m["firstTitle"] is None or m["firstTitle"] >= m["edge"] + (7.5 if not mac else 0))
     check(f"{nome}: o 1.º bloco ({m['firstTxt']}) começa abaixo do cabeçalho (título a {m['firstTitle'] and round(m['firstTitle'] - m['edge'], 1)} px da borda)", ok1 and m["firstTxt"] == "Pela ordem da história", {k: m[k] for k in ("edge", "first", "firstTitle", "firstTxt")})
-    d = pg.evaluate("fetch(FP.DATA + 'disney-marvel-cronologia.json?v=' + FP.dataVer).then(r => r.json()).then(j => (j.metas || j).slice(0, 100).map(x => [x.name, x.type, String(x.order), x._orig || x.name]))")
-    import json as _j; nrm = lambda t: re.sub(r"[^a-z0-9]+", "", (t or "").lower().replace("marvel's", "").replace("&", "and"))
-    anos = {nrm(a): y for a, y in _j.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "data", "marvel-anos.json"), encoding="utf-8"))["anos"] if y}; exp = [anos.get(nrm(x[3])) for x in d]
-    check(f"{nome}: linha do tempo com {len(d)} cartões, na ordem dos dados (nomes e tipos; números 1, 2, 3… contínuos)", len(d) > 0 and m["names"] == [x[0] for x in d] and m["types"] == [x[1] for x in d] and m["nums"] == [str(i + 1) for i in range(len(d))], [len(m["names"]), len(d)])
-    check(f"{nome}: cada cartão com ponto (vermelho filme, azul série), número e «Filme»/«Série»; ano da história (data/marvel-anos.json) por cima do cartaz, só nos que casam; linha por trás", m["kinds"] == ["Série" if x[1] == "series" else "Filme" for x in d] and all(close(rgba(c), (77, 124, 255) if t == "series" else (226, 59, 59)) for c, t in zip(m["dots"], m["types"])) and m["years"] == exp and any(exp) and not m["yearBelow"] and m["line"] == "2px" and m["tlOx"] == "auto", [m["kinds"][:3], m["dots"][:2], m["years"][:4], exp[:4]])
+    import json as _j; nrm = lambda t: re.sub(r"[^a-z0-9]+", "", (t or "").lower().replace("marvel's", "").replace("&", "and")); dd = os.path.join(os.path.dirname(__file__), "..", "..", "data")
+    _cat = [x for f in ("disney-marvel-cronologia", "disney-marvel") for x in _j.load(open(os.path.join(dd, f + ".json"), encoding="utf-8"))["metas"]]
+    _byid = {}; _byname = {}
+    for x in _cat: _byid.setdefault(x["id"], x); (x.get("_orig") and _byname.setdefault(nrm(x["_orig"]), x))
+    d = []
+    for a in _j.load(open(os.path.join(dd, "marvel-anos.json"), encoding="utf-8"))["anos"]:
+        x = (a[2] and _byid.get(a[2])) or _byname.get(nrm(a[0]))
+        if x: d.append([x["name"], x["type"], str(x.get("_year") or x.get("releaseInfo"))[:4]])
+    exp = [x[2] for x in d]
+    check(f"{nome}: linha do tempo com {len(d)} cartões, na ordem de data/marvel-anos.json (nomes e tipos; números 1, 2, 3… contínuos)", len(d) > 20 and m["names"] == [x[0] for x in d] and m["types"] == [x[1] for x in d] and m["nums"] == [str(i + 1) for i in range(len(d))], [len(m["names"]), len(d), m["names"][:4], [x[0] for x in d][:4]])
+    check(f"{nome}: cada cartão com ponto (vermelho filme, azul série), número e «Filme»/«Série»; por cima do cartaz o ano de LANÇAMENTO do catálogo; linha por trás", m["kinds"] == ["Série" if x[1] == "series" else "Filme" for x in d] and all(close(rgba(c), (77, 124, 255) if t == "series" else (226, 59, 59)) for c, t in zip(m["dots"], m["types"])) and m["years"] == exp and any(exp) and not m["yearBelow"] and m["line"] == "2px" and m["tlOx"] == "auto", [m["kinds"][:3], m["dots"][:2], m["years"][:4], exp[:4]])
     check(f"{nome}: seletor segmentado Tudo | Filmes | Séries por baixo da linha do tempo, Tudo ativo, sem a 2.ª fila de pílulas; grelha com {m['gridCols']} colunas", [x[0] for x in m["seg"]] == ["Tudo", "Filmes", "Séries"] and [x[1] for x in m["seg"]] == [True, False, False] and m["subRows"] == 0 and m["segTop"] > m["tlBottom"] and (m["gridCols"] == 3 if not mac else m["gridCols"] >= 5) and m["sx"] <= 0, [m["seg"], m["gridCols"], m["subRows"]])
     check(f"{nome}: «Tudo» mostra filmes e séries", {"movie", "series"} <= set(m["gridTypes"]), sorted(set(m["gridTypes"])))
     pg.screenshot(path=f"{OUT}/marvel-{'mac' if mac else 'tel'}-{w}.png")

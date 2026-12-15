@@ -1,241 +1,310 @@
 {
-  "_fonte": "Ano em que a história se passa, segundo o livro oficial 'The Marvel Cinematic Universe: An Official Timeline' (resumo da TechRadar, consultado a 15 dez 2026). Para intervalos usa-se o ano de início. null = a fonte não dá ano: mostrar só número e tipo.",
-  "anos": [
-    [
-      "Eyes of Wakanda",
-      "1260 a.C."
-    ],
-    [
-      "Marvel's Agent Carter",
-      "1946"
-    ],
-    [
-      "Captain America: The First Avenger",
-      "1943"
-    ],
-    [
-      "Captain Marvel",
-      "1995"
-    ],
-    [
-      "Iron Man",
-      "2008"
-    ],
-    [
-      "Iron Man 2",
-      "2010"
-    ],
-    [
-      "The Incredible Hulk",
-      "2010"
-    ],
-    [
-      "Thor",
-      "2010"
-    ],
-    [
-      "The Avengers",
-      "2012"
-    ],
-    [
-      "Thor: The Dark World",
-      "2013"
-    ],
-    [
-      "Iron Man 3",
-      "2013"
-    ],
-    [
-      "Captain America: The Winter Soldier",
-      "2014"
-    ],
-    [
-      "Guardians of the Galaxy",
-      "2014"
-    ],
-    [
-      "Guardians of the Galaxy Vol. 2",
-      null
-    ],
-    [
-      "I Am Groot",
-      null
-    ],
-    [
-      "Daredevil (temporada 1)",
-      "2015"
-    ],
-    [
-      "Jessica Jones (temporada 1)",
-      "2015"
-    ],
-    [
-      "Avengers: Age of Ultron",
-      "2015"
-    ],
-    [
-      "Ant-Man",
-      "2015"
-    ],
-    [
-      "Luke Cage (temporada 1)",
-      "2015"
-    ],
-    [
-      "Captain America: Civil War",
-      "2016"
-    ],
-    [
-      "Black Widow",
-      null
-    ],
-    [
-      "Black Panther",
-      "2016"
-    ],
-    [
-      "Spider-Man: Homecoming",
-      "2016"
-    ],
-    [
-      "The Punisher (temporada 1)",
-      "2016"
-    ],
-    [
-      "Doctor Strange",
-      "2017"
-    ],
-    [
-      "Thor: Ragnarok",
-      "2017"
-    ],
-    [
-      "Avengers: Infinity War",
-      "2018"
-    ],
-    [
-      "Ant-Man and the Wasp",
-      "2018"
-    ],
-    [
-      "Avengers: Endgame",
-      "2018"
-    ],
-    [
-      "Loki",
-      null
-    ],
-    [
-      "WandaVision",
-      "2023"
-    ],
-    [
-      "Shang-Chi and the Legend of the Ten Rings",
-      "2024"
-    ],
-    [
-      "Moon Knight",
-      "2024"
-    ],
-    [
-      "The Falcon and the Winter Soldier",
-      "2024"
-    ],
-    [
-      "Spider-Man: Far From Home",
-      "2024"
-    ],
-    [
-      "She-Hulk: Attorney at Law",
-      "2024"
-    ],
-    [
-      "Eternals",
-      "2024"
-    ],
-    [
-      "Doctor Strange in the Multiverse of Madness",
-      "2024"
-    ],
-    [
-      "Spider-Man: No Way Home",
-      "2024"
-    ],
-    [
-      "Hawkeye",
-      "2024"
-    ],
-    [
-      "Echo",
-      "2025"
-    ],
-    [
-      "Black Panther: Wakanda Forever",
-      "2025"
-    ],
-    [
-      "Ms. Marvel",
-      "2025"
-    ],
-    [
-      "Thor: Love and Thunder",
-      "2025"
-    ],
-    [
-      "Ironheart",
-      "2025"
-    ],
-    [
-      "Werewolf by Night",
-      "2025"
-    ],
-    [
-      "The Guardians of the Galaxy Holiday Special",
-      "2025"
-    ],
-    [
-      "Ant-Man and the Wasp: Quantumania",
-      "2025"
-    ],
-    [
-      "Guardians of the Galaxy Vol. 3",
-      null
-    ],
-    [
-      "Secret Invasion",
-      "2026"
-    ],
-    [
-      "The Marvels",
-      null
-    ],
-    [
-      "Deadpool & Wolverine",
-      "2026"
-    ],
-    [
-      "Agatha All Along",
-      "2026"
-    ],
-    [
-      "Daredevil: Born Again",
-      "2027"
-    ],
-    [
-      "Captain America: Brave New World",
-      "2027"
-    ],
-    [
-      "Thunderbolts*",
-      "2027"
-    ],
-    [
-      "Wonder Man",
-      "2027"
-    ],
-    [
-      "Spider-Man: Brand New Day",
-      "2028"
-    ]
+ "_fonte": "Ordem e ano da história segundo o livro oficial 'The Marvel Cinematic Universe: An Official Timeline' (resumo da TechRadar, 15 dez 2026). Intervalos: ano de início. Onde a fonte só diz 'pouco depois de X', usa-se o ano de X. Séries: posição da 1.ª temporada. Esta lista é a ORDEM: o índice no array é a posição na linha do tempo. Terceiro valor de cada entrada: código IMDb do título no catálogo da app (null se não existir lá); o casamento faz-se primeiro por ele e depois pelo título original.",
+ "anos": [
+  [
+   "Eyes of Wakanda",
+   "1260 a.C.",
+   null
+  ],
+  [
+   "Captain America: The First Avenger",
+   "1943",
+   "tt0458339"
+  ],
+  [
+   "Marvel's Agent Carter",
+   "1946",
+   "tt3475734"
+  ],
+  [
+   "Captain Marvel",
+   "1995",
+   "tt4154664"
+  ],
+  [
+   "Iron Man",
+   "2008",
+   "tt0371746"
+  ],
+  [
+   "Iron Man 2",
+   "2010",
+   "tt1228705"
+  ],
+  [
+   "The Incredible Hulk",
+   "2010",
+   null
+  ],
+  [
+   "Thor",
+   "2010",
+   "tt0800369"
+  ],
+  [
+   "The Avengers",
+   "2012",
+   "tt0848228"
+  ],
+  [
+   "Thor: The Dark World",
+   "2013",
+   "tt1981115"
+  ],
+  [
+   "Iron Man 3",
+   "2013",
+   "tt1300854"
+  ],
+  [
+   "Captain America: The Winter Soldier",
+   "2014",
+   "tt1843866"
+  ],
+  [
+   "Guardians of the Galaxy",
+   "2014",
+   "tt2015381"
+  ],
+  [
+   "Guardians of the Galaxy Vol. 2",
+   "2014",
+   "tt3896198"
+  ],
+  [
+   "I Am Groot",
+   "2014",
+   "tt13623148"
+  ],
+  [
+   "Daredevil (temporada 1)",
+   "2015",
+   "tt3322312"
+  ],
+  [
+   "Jessica Jones (temporada 1)",
+   "2015",
+   "tt2357547"
+  ],
+  [
+   "Avengers: Age of Ultron",
+   "2015",
+   "tt2395427"
+  ],
+  [
+   "Ant-Man",
+   "2015",
+   "tt0478970"
+  ],
+  [
+   "Luke Cage (temporada 1)",
+   "2015",
+   "tt3322314"
+  ],
+  [
+   "Iron Fist",
+   "2016",
+   "tt3322310"
+  ],
+  [
+   "The Defenders",
+   "2016",
+   "tt4230076"
+  ],
+  [
+   "Captain America: Civil War",
+   "2016",
+   "tt3498820"
+  ],
+  [
+   "Black Widow",
+   "2016",
+   "tt3480822"
+  ],
+  [
+   "Black Panther",
+   "2016",
+   "tt1825683"
+  ],
+  [
+   "Spider-Man: Homecoming",
+   "2016",
+   "tt2250912"
+  ],
+  [
+   "The Punisher (temporada 1)",
+   "2016",
+   "tt5675620"
+  ],
+  [
+   "Doctor Strange",
+   "2017",
+   "tt1211837"
+  ],
+  [
+   "Thor: Ragnarok",
+   "2017",
+   "tt3501632"
+  ],
+  [
+   "Avengers: Infinity War",
+   "2018",
+   "tt4154756"
+  ],
+  [
+   "Ant-Man and the Wasp",
+   "2018",
+   "tt5095030"
+  ],
+  [
+   "Avengers: Endgame",
+   "2018",
+   "tt4154796"
+  ],
+  [
+   "Loki",
+   "2023",
+   "tt9140554"
+  ],
+  [
+   "WandaVision",
+   "2023",
+   "tt9140560"
+  ],
+  [
+   "Shang-Chi and the Legend of the Ten Rings",
+   "2024",
+   "tt9376612"
+  ],
+  [
+   "Moon Knight",
+   "2024",
+   "tt10234724"
+  ],
+  [
+   "The Falcon and the Winter Soldier",
+   "2024",
+   "tt9208876"
+  ],
+  [
+   "Spider-Man: Far From Home",
+   "2024",
+   "tt6320628"
+  ],
+  [
+   "She-Hulk: Attorney at Law",
+   "2024",
+   "tt10857160"
+  ],
+  [
+   "Eternals",
+   "2024",
+   "tt9032400"
+  ],
+  [
+   "Doctor Strange in the Multiverse of Madness",
+   "2024",
+   "tt9419884"
+  ],
+  [
+   "Spider-Man: No Way Home",
+   "2024",
+   "tt10872600"
+  ],
+  [
+   "Hawkeye",
+   "2024",
+   "tt10160804"
+  ],
+  [
+   "Echo",
+   "2025",
+   "tt13966962"
+  ],
+  [
+   "Black Panther: Wakanda Forever",
+   "2025",
+   "tt9114286"
+  ],
+  [
+   "Ms. Marvel",
+   "2025",
+   "tt10857164"
+  ],
+  [
+   "Thor: Love and Thunder",
+   "2025",
+   "tt10648342"
+  ],
+  [
+   "Ironheart",
+   "2025",
+   "tt13623126"
+  ],
+  [
+   "Werewolf by Night",
+   "2025",
+   "tt15318872"
+  ],
+  [
+   "The Guardians of the Galaxy Holiday Special",
+   "2025",
+   "tt13623136"
+  ],
+  [
+   "Ant-Man and the Wasp: Quantumania",
+   "2025",
+   "tt10954600"
+  ],
+  [
+   "Guardians of the Galaxy Vol. 3",
+   "2026",
+   "tt6791350"
+  ],
+  [
+   "Secret Invasion",
+   "2026",
+   "tt13157618"
+  ],
+  [
+   "The Marvels",
+   "2026",
+   "tt10676048"
+  ],
+  [
+   "Deadpool & Wolverine",
+   "2026",
+   "tt6263850"
+  ],
+  [
+   "Agatha All Along",
+   "2026",
+   "tt15571732"
+  ],
+  [
+   "Daredevil: Born Again",
+   "2027",
+   "tt18923754"
+  ],
+  [
+   "Captain America: Brave New World",
+   "2027",
+   "tt14513804"
+  ],
+  [
+   "Thunderbolts*",
+   "2027",
+   "tt20969586"
+  ],
+  [
+   "Wonder Man",
+   "2027",
+   null
+  ],
+  [
+   "Spider-Man: Brand New Day",
+   "2028",
+   null
   ]
+ ]
 }

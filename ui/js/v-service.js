@@ -52,6 +52,7 @@
         return homes[svc];
     }
     function loadCatalog(sec) {
+        if (sec.timeline) return marvelTimeline();
         if (sec.home) {
             return homeData(sec.home).then(function (h) {
                 if (sec.key === 'genre') { var g = (h.genres || []).filter(function (x) { return x.code === sec.code; })[0]; return (g && g.metas) || []; }
@@ -65,11 +66,17 @@
         }
         return cache[key];
     }
-    // Marvel: ano em que a história se passa (data/marvel-anos.json, do livro oficial da Marvel), ligado ao título original; sem casamento ou com null não há ano
+    // Marvel: a linha do tempo vem de data/marvel-anos.json (a ordem da história, do livro oficial): para cada entrada procura-se o título em todo o catálogo da Marvel, pelo código IMDb e, se faltar, pelo título original; só entram os que existem, pela ordem do ficheiro (o ano que se mostra é o de lançamento do catálogo, em «_anoH»)
     function ynorm(t) { return String(t || '').toLowerCase().replace("marvel's", '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ''); }
     var yearsP = null;
-    function marvelYears() {
-        if (!yearsP) yearsP = FP.json(FP.DATA + 'marvel-anos.json?v=' + FP.dataVer).then(function (j) { var o = {}; ((j && j.anos) || []).forEach(function (a) { if (a[1]) o[ynorm(a[0])] = String(a[1]); }); return o; }).catch(function () { yearsP = null; return {}; });
+    function marvelTimeline() {
+        if (!yearsP) yearsP = Promise.all([FP.json(FP.DATA + 'marvel-anos.json?v=' + FP.dataVer), loadCatalog({ file: 'disney-marvel' }), loadCatalog({ file: 'disney-marvel-cronologia' }).catch(function () { return []; })]).then(function (r) {
+            var byId = {}, byName = {};
+            r[2].concat(r[1]).forEach(function (m) { if (!byId[m.id]) byId[m.id] = m; var k = ynorm(m._orig); if (k && !byName[k]) byName[k] = m; });
+            var out = [];
+            ((r[0] && r[0].anos) || []).forEach(function (a) { var m = (a[2] && byId[a[2]]) || byName[ynorm(a[0])]; if (m) out.push(Object.assign({}, m, (m._year || m.releaseInfo) ? { _anoH: String(m._year || m.releaseInfo).slice(0, 4) } : {})); });
+            return out;
+        }).catch(function () { yearsP = null; return []; });
         return yearsP;
     }
     function loadIds(svc) {
@@ -451,9 +458,8 @@
         if (lazy && ctx.defer) ctx.defer(row, start); else start();
         return row;
         function start() {
-            var years = {};
             ctx.busy++; var fin = (function () { var d = false; return function () { if (!d) { d = true; ctx.busy--; } }; })();
-            (sec.timeline ? Promise.all([loadCatalog(sec), marvelYears()]).then(function (r) { years = r[1]; return r[0]; }) : loadCatalog(sec)).then(function (list) {
+            loadCatalog(sec).then(function (list) {
             fin();
             if (!ctx.alive()) return;
             track.innerHTML = '';
@@ -469,7 +475,7 @@
                     else if (sec.timeline) {   // linha do tempo: ponto (vermelho filme, azul série) e ano da história por cima do cartaz, «Filme»/«Série» por baixo
                         var tl = el('div', 'fp-tl-item'), sr = m.type === 'series';
                         var dot = el('i', 'fp-tl-dot ' + (sr ? 'is-series' : 'is-movie')); dot.setAttribute('aria-hidden', 'true');
-                        var hd = el('div', 'fp-tl-head'), yr = years[ynorm(m._orig || m.name)]; hd.appendChild(dot); if (yr) hd.appendChild(el('span', 'fp-tl-year', yr));
+                        var hd = el('div', 'fp-tl-head'), yr = m._anoH; hd.appendChild(dot); if (yr) hd.appendChild(el('span', 'fp-tl-year', yr));
                         tl.appendChild(hd); tl.appendChild(p); tl.appendChild(el('span', 'fp-tl-kind', sr ? 'Série' : 'Filme')); frag.appendChild(tl);
                     }
                     else frag.appendChild(p);
