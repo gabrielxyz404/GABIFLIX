@@ -375,5 +375,6 @@ html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item
     html[data-fp-app="mac"] .fp-svcpage .fp-vd-field { width: 140px; }
     html[data-fp-ini="mac"] .fp-ini-find { min-width: 220px; }
     html[data-fp-app="mac"][data-fp-mtnm] .fp-mt { padding-left: 24px; padding-right: 24px; }
+    html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-head { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }   /* acompanha o .fp-mt de 24 px (com -36 px o cabeçalho passava 12 px do ecrã a 768 px) */
     html[data-fp-app="mac"] .fp-set.fp-sa { padding-left: 24px; padding-right: 24px; }
 }

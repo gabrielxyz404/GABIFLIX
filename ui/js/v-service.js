@@ -608,10 +608,13 @@
             var host = subHost, base = ctx, sg = ++subGen;
             subCl.splice(0).forEach(function (f) { f(); }); if (subVis) subVis.stop();
             [].forEach.call(picker.children, function (b) { var on = b.textContent === sub; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            var keepY = window.scrollY, keepH = host.body.offsetHeight; host.body.style.minHeight = keepH + 'px';   // segura a altura durante a troca: sem isto o WebKit encurta a página por um instante e a rolagem cai
             while (picker.nextSibling) host.body.removeChild(picker.nextSibling);
             subVis = FP.visWatcher();
             var c2 = Object.assign({}, base, { vis: subVis, busy: 0, cleanups: subCl, alive: function () { return base.alive() && sg === subGen; } });
             sectionsFor(s, tab, sub).forEach(function (sec) { if (!sec.numbered) host.body.appendChild(renderSection(sec, c2)); });
+            if (Math.abs(window.scrollY - keepY) > 1) window.scrollTo(0, keepY);
+            setTimeout(function () { if (sg === subGen) host.body.style.minHeight = ''; }, 1200);   // a grelha nova já tem altura; a página pode voltar a encolher
         }
 
         function render(tabSwitch) {
