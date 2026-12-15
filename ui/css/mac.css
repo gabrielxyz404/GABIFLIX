@@ -386,3 +386,4 @@ html[data-fp-app="mac"] .fp-mt-qb.is-danger:hover { background: #F4F4F6; color: 
     html[data-fp-app="mac"][data-fp-mtnm] .fp-mt { padding-left: 24px; padding-right: 24px; }
     html[data-fp-app="mac"] .fp-set.fp-sa { padding-left: 24px; padding-right: 24px; }
 }
+html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num { opacity: 1; background-image: linear-gradient(180deg, #FFFFFF 0%, #D4D4DA 55%, #9A9AA6 100%); }   /* M14: o número do Top 10 não fica vermelho ao pairar */
