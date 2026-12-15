@@ -339,3 +339,13 @@ html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo { padding: 0 12px; }
 html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo .fp-lg { opacity: .62; transition: opacity .15s ease; }
 html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo:hover .fp-lg, html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo.is-active .fp-lg { opacity: 1; }
 html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* M10 (Mac): campo de pesquisa do topo maior (Início: caixa de 44 px com contorno; Pesquisa: 3 rem de altura) e, na Pesquisa vazia, os géneros à mão em vez de um vazio */
+html[data-fp-ini="mac"] .fp-ini-find { height: 44px; min-width: 300px; padding: 0 14px; border-radius: 12px; font-size: 15px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar { height: 3rem; width: min(40rem, calc(55 * var(--vw))); }
+html[data-fp-app="mac"] .fp-search-input { font-size: 1.1rem; }
+@media (min-width: 701px) {
+    html[data-fp-app="mac"] .fp-s .fp-s-genres { display: block; max-width: 640px; margin: 2rem auto 0; }
+    html[data-fp-app="mac"] .fp-s .fp-s-genre-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html[data-fp-app="mac"] .fp-s .fp-s-idle { max-width: 640px; margin: 0 auto; }
+}
