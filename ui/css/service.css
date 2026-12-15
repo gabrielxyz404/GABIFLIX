@@ -921,7 +921,7 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-row-title { font-size: 17px; font-weight: 600; letter-spacing: 0; }
     /* T5: número neutro com contraste ≥ 3:1 sobre o fundo (#6B6B78 em #0B0B0F ≈ 3,7:1, também o n.º 1) e menos tapado pela capa */
     html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num,
-    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num.is-one { color: #6B6B78; -webkit-text-fill-color: #6B6B78; margin-right: -0.35rem; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num.is-one, html:not([data-fp-app="mac"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num.is-one { color: #6B6B78; -webkit-text-fill-color: #6B6B78; margin-right: 0.1rem; }
 }
 
 /* telemóvel: esqueleto das capas estático (sem animar background-position: repintava cada capa por carregar a cada quadro, enquanto as imagens chegam e descodificam); o Mac mantém o brilho */
