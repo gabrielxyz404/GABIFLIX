@@ -1,0 +1,50 @@
+name: Limpar ramos de testes e execuções presas
+
+# Aprovado pelo utilizador (15 dez): corre uma vez quando este ficheiro chega à main, e depois à mão (Actions → Run workflow).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/limpar.yml
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: limpar
+  cancel-in-progress: false
+
+jobs:
+  limpar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Cancelar execuções presas há mais de 1 dia
+        run: |
+          limite=$(date -u -d '1 day ago' +%s)
+          for s in queued waiting pending requested in_progress; do
+            gh api "repos/$REPO/actions/runs?status=$s&per_page=100" --jq '.workflow_runs[]|[.id,.created_at,.name]|@tsv'
+          done | while IFS=$'\t' read id criado nome; do
+            [ "$(date -u -d "$criado" +%s)" -lt "$limite" ] || continue
+            echo "cancelar: $id ($nome, $criado)"
+            gh api -X POST "repos/$REPO/actions/runs/$id/cancel" >/dev/null || gh api -X POST "repos/$REPO/actions/runs/$id/force-cancel" >/dev/null || echo "::warning::não cancelou $id"
+          done
+
+      - name: Apagar ramos de testes antigos
+        run: |
+          # Ficam: main, graphify-mapa (mapa do código), mac-teste (estado de um workflow) e os ramos da mudança de nome.
+          manter='^(main|graphify-mapa|mac-teste|renome-.*|web-run-renome-.*|web-out-web-run-renome-.*)$'
+          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | grep -v -E "$manter" > apagar.txt || true
+          echo "ramos a apagar: $(wc -l < apagar.txt)"
+          n=0
+          while read -r b; do
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" >/dev/null 2>&1 && n=$((n+1)) || echo "::warning::não apagou $b"
+          done < apagar.txt
+          echo "apagados: $n"
+          echo "ficaram: $(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | wc -l)"
