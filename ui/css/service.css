@@ -1003,7 +1003,9 @@ html[data-fp-app="mac"] .fp-svcpage .fp-top10-item { overflow: visible; }
 html[data-fp-marca="marvel"][data-fp-route="servico"] { background-color: #13060a !important; }   /* fundo preto avermelhado (a cor do serviço, --vd-svc, passa a #9b0f17 em paintBase) */
 html[data-fp-marca="marvel"]:not([data-fp-app="mac"])[data-fp-route="servico"] body::after { background: linear-gradient(180deg, color-mix(in srgb, #9b0f17 22%, #13060a) 0%, #13060a 100%); }
 html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-vd-top { --vd-topbg: #9b0f17; background: #9b0f17; border-bottom: 0; }   /* cabeçalho e fila de pílulas a vermelho escuro; branco sobre #9b0f17 >= 8:1 */
-html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-svcpage .fp-ctabs { background: #9b0f17; }
+html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-top { background: #9b0f17; }   /* Mac: a barra de cima inteira, de lado a lado */
+html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-field { background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-field input::placeholder, html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-kbd { color: #fff; opacity: 1; }
 html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab { color: #fff; }
 html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active { background: #fff; color: #13060a; font-weight: 600; }
 html[data-fp-marca="marvel"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active::after { display: none; }
@@ -1022,3 +1024,4 @@ html .fp-svcpage .fp-sub.is-seg { display: grid; grid-template-columns: repeat(3
 html .fp-svcpage .fp-sub.is-seg .fp-sub-b { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 10px; color: #e6cfd1; font-size: 15px; }
 html .fp-svcpage .fp-sub.is-seg .fp-sub-b.is-active { background: #fff; color: #13060a; font-weight: 700; }
 @media (min-width: 701px) { html .fp-svcpage .fp-sub.is-seg { max-width: 360px; } }
+html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-bar-name, html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-svc-top-name { color: #fff !important; }   /* texto da barra a branco sobre o vermelho (8,5:1) */

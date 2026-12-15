@@ -35,7 +35,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
 
     final List<JSONObject> items = new ArrayList<>();
     boolean numbered, progress;
-    boolean timeline;        // linha do tempo da Marvel: ponto (vermelho filme, azul série) e ano da história por cima do cartão, número no canto (o «order» dos dados) e «Filme»/«Série» por baixo
+    boolean timeline;        // linha do tempo da Marvel: ponto (vermelho filme, azul série) e ano da história por cima do cartão, número no canto (1, 2, 3… pela ordem) e «Filme»/«Série» por baixo
     FocusItem onFocusItem;
     /** se definido, o clique chama isto em vez de abrir a página do título */
     interface Opener { void on(JSONObject item); }
@@ -356,7 +356,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             if (lifted != null && lifted.getTranslationY() != ty) lifted.setTranslationY(ty);
         }
         Ui.bindPoster(holder.poster, m, rm, wPx, hPx);
-        if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(timeline && m.optInt("order", 0) > 0 ? m.optInt("order") : position + 1)); }
+        if (numbered) { holder.num.setVisibility(View.VISIBLE); holder.num.setText(String.valueOf(position + 1)); }
         else holder.num.setVisibility(View.GONE);
         bindBar(holder, m);
         if (timeline && holder.dot != null) {
@@ -364,7 +364,7 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             String yr = m.optString("_anoH", ""), kind = sr ? "Série" : "Filme";
             ((GradientDrawable) holder.dot.getBackground()).setColor(sr ? 0xFF4D7CFF : 0xFFE23B3B);
             holder.t1.setText(yr); holder.t2.setText(kind);
-            holder.poster.setContentDescription((m.optInt("order", 0) > 0 ? m.optInt("order") + ", " : "") + m.optString("name") + (yr.isEmpty() ? "" : ", " + yr) + ", " + kind);
+            holder.poster.setContentDescription((position + 1) + ", " + m.optString("name") + (yr.isEmpty() ? "" : ", " + yr) + ", " + kind);
         }
         if (progress && textBase && holder.t1 != null) {
             String[] ln = continueLabel(m).split("\n");
