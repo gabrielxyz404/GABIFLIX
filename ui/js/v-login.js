@@ -56,7 +56,7 @@
                 setBusy(false); var mg = String((ex && ex.message) || ''); formErr.textContent = /passphrase|password|not found|user/i.test(mg) ? 'E-mail ou palavra-passe errados.' : (/fetch|network|timeout|load/i.test(mg) || !mg ? 'Sem ligação. Tenta outra vez.' : mg); formErr.hidden = false;
             });
         });
-        var skip = el('button', 'fp-intro-skip', 'Agora não'); skip.type = 'button';
+        var skip = el('button', 'fp-intro-skip', 'Continuar sem conta'); skip.type = 'button';
         skip.addEventListener('click', function () { FP.router.go('#/'); });
         content.appendChild(form); content.appendChild(skip);
         page.appendChild(head); page.appendChild(content);
