@@ -311,3 +311,7 @@ html[data-fp-app="mac"][data-fp-mtnm] .mtn-gh { display: none; }
 html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 20px; padding-top: 26px; }
 html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid { display: contents; }
 html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp + .mtn-grp { padding-top: 0; }
+
+/* M3: anel de foco global no Mac (2 px branco) para quem navega com o teclado; só aparece com :focus-visible (o rato não o mostra) */
+html[data-fp-app="mac"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-fp-app="mac"] input:focus-visible { outline-offset: 0; }
