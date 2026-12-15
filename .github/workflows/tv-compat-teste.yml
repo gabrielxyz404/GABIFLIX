@@ -89,6 +89,13 @@ jobs:
           - { nome: api34-1080p-2gb,  api: 34, apk: app,       perfil: tv_1080p, ram: 2048M, heap: 256M, wm: "",         dens: "",    exp: false }
           - { nome: api22-720p-1gb,   api: 22, apk: app,       perfil: tv_720p,  ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: false }
           - { nome: api23-1080p-1gb,  api: 23, apk: app,       perfil: tv_1080p, ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: false }
+          # acrescentados (Fire OS 6 = API 25; Android TV 11 / Fire OS 8 = API 30; 31 e 33): imagens android-tv x86 novas, por isso experimentais até passarem uma vez
+          - { nome: api25-720p-1gb,   api: 25, apk: app,       perfil: tv_720p,  ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: true }
+          - { nome: api30-1080p-1.5gb, api: 30, apk: app,      perfil: tv_1080p, ram: 1536M, heap: 256M, wm: "",         dens: "",    exp: true }
+          - { nome: api30-720p-1gb,   api: 30, apk: app,       perfil: tv_720p,  ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: true }
+          - { nome: api31-1080p-2gb,  api: 31, apk: app,       perfil: tv_1080p, ram: 2048M, heap: 256M, wm: "",         dens: "",    exp: true }
+          - { nome: api33-1080p-2gb,  api: 33, apk: app,       perfil: tv_1080p, ram: 2048M, heap: 256M, wm: "",         dens: "",    exp: true }
+          - { nome: api34-720p-1gb,   api: 34, apk: app,       perfil: tv_720p,  ram: 1024M, heap: 128M, wm: "",         dens: "",    exp: true }
     continue-on-error: ${{ matrix.exp }}
     steps:
       - uses: actions/checkout@v4

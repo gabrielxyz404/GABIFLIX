@@ -20,6 +20,17 @@
     <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
     <!-- ligação à rede: Wi-Fi OU cabo (boxes e TVs só com Ethernet não têm Wi-Fi); nenhuma câmara, microfone, GPS nem telefonia é exigida -->
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <!-- Fire TV: nunca exigir (a app tem de instalar também no Google TV, Android TV e boxes genéricas) -->
+    <uses-feature android:name="amazon.hardware.fire_tv" android:required="false" />
 
     <application
         android:name=".App"

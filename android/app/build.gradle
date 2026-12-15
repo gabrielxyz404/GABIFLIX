@@ -24,9 +24,10 @@ android {
         manifestPlaceholders = [subTestExported: bench ? 'true' : 'false']
         versionCode Integer.parseInt(System.getenv('FRAMEPLAY_VERSION_CODE') ?: '1')
         versionName System.getenv('FRAMEPLAY_VERSION_NAME') ?: '1.0'
-        // por omissão os dois processadores (64 bits e 32 bits): é o APK universal. O android.yml gera também um leve por processador com FRAMEPLAY_ABIS
+        // por omissão os quatro processadores (ARM 64/32 bits e Intel x86_64/x86, boxes Intel e emuladores): é o APK universal (libvlc-all 3.6.0 traz as 4 ABIs;
+        // o tradutor libgfbergamot só existe em arm64 e a app já trata a falta dele). O android.yml gera também um leve por processador com FRAMEPLAY_ABIS
         // (arm64-v8a para o telemóvel, armeabi-v7a para a TV: o Fire TV Stick 4K Max é de 32 bits) e os testes de emulador usam x86/x86_64
-        ndk { abiFilters(*((System.getenv('FRAMEPLAY_ABIS') ?: 'arm64-v8a,armeabi-v7a').split(','))) }
+        ndk { abiFilters(*((System.getenv('FRAMEPLAY_ABIS') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86').split(','))) }
     }
 
     buildTypes {
