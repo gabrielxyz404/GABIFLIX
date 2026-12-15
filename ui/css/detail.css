@@ -574,11 +574,12 @@ html[data-fp-trailer] body { overflow: hidden; }
 /* T3: «Ver na <serviço>» com o logótipo a 16 px de altura num chip com a cor do serviço */
 .fp-dp .fp-dp-play .fp-play-lg { display: inline-block; flex: none; height: 16px; width: auto; max-width: 64px; margin-left: -6px; padding: 3px 6px; box-sizing: content-box; border-radius: 6px; background: #1b1b22; object-fit: contain; }
 .fp-dp .fp-dp-play .fp-play-svc { margin-left: -6px; }
+.fp-dp-play .fp-play-svc, .fp-dm-play .fp-play-svc { font-size: inherit; }
 
 /* M1 (Mac, ficha): título sempre em texto (sem a caixa de logótipo de altura fixa), primeiro ecrã mais baixo para a fila seguinte espreitar (sem o vazio de ~330 px) e ações com caixa de 40 px e realce ao passar */
 @media (min-width: 701px) {
-    html[data-fp-app="mac"] .fp-dm-tbox { height: auto; width: min(860px, 100%); }
-    html[data-fp-app="mac"] .fp-dm-tbox .fp-dm-title, html[data-fp-app="mac"] .fp-dm-tbox.is-logo .fp-dm-title { position: static; opacity: 1; font-size: clamp(44px, min(5vw, 8vh), 72px); }
+    html[data-fp-app="mac"] .fp-dm-tbox { height: clamp(64px, calc(12 * var(--vh)), 120px); }
+    html[data-fp-app="mac"] .fp-dm-tbox.is-logo .fp-dm-title { opacity: 1; }
     html[data-fp-app="mac"] .fp-dm-tbox .fp-dm-logo { display: none; }
     html[data-fp-app="mac"] .fp-dm-scene { height: calc(100 * var(--vh) - 140px); min-height: 520px; }
     html[data-fp-app="mac"] .fp-dm .fp-d-action { min-width: 88px; min-height: 40px; padding: 8px 12px; border-radius: 12px; transition: transform .15s ease, background-color .15s ease; }
