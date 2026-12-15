@@ -1025,3 +1025,12 @@ html .fp-svcpage .fp-sub.is-seg .fp-sub-b { height: 40px; min-width: 0; padding:
 html .fp-svcpage .fp-sub.is-seg .fp-sub-b.is-active { background: #fff; color: #13060a; font-weight: 700; }
 @media (min-width: 701px) { html .fp-svcpage .fp-sub.is-seg { max-width: 360px; } }
 html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-vd-bar-name, html[data-fp-marca="marvel"][data-fp-app="mac"] .fp-svc-top-name { color: #fff !important; }   /* texto da barra a branco sobre o vermelho (8,5:1) */
+
+/* T10 (telemóvel): a cor do cabeçalho desvanece em 48 px sobre o destaque (sem aresta) e os raios seguem a escala (controlos 12, cartões 16, destaque 20) */
+@media (max-width: 700px) {
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { position: relative; }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 48px; border-radius: var(--fp-r-hero) var(--fp-r-hero) 0 0; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--vd-svc) 18%, #0B0B0F), transparent); }
+    html[data-fp-marca="marvel"]:not([data-fp-app="mac"]) .fp-svcpage .fp-hero::before { background: linear-gradient(180deg, #9b0f17, transparent); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-hero { border-radius: var(--fp-r-hero); }
+    html:not([data-fp-app="mac"]) .fp-svcpage .fp-poster { border-radius: var(--fp-r-card); }
+}
