@@ -772,7 +772,7 @@
             }
             wideVid = videoId;
             if (plain) play.appendChild(document.createTextNode(plain));
-            else { play.appendChild(playSvg()); play.appendChild(document.createTextNode(label)); if (rem) play.appendChild(el('span', 'fp-dm-rem', rem)); }
+            else { play.appendChild(playSvg()); playWhere(play, label, where, false); if (rem) play.appendChild(el('span', 'fp-dm-rem', rem)); }   // M2: «Ver na Netflix» (várias fontes: «Escolher onde ver»)
             if (pct >= 0 && !plain) { var pb = el('span', 'fp-dm-bar'); pb.setAttribute('aria-hidden', 'true'); pb.style.width = pct.toFixed(1) + '%'; play.appendChild(pb); }
             if (FP.hasNative() || isSeries || epView) play.addEventListener('click', function () { openMain(videoId, vobj, label, isSeries, lib); });
             var qb = qualityBadges(videoId);
