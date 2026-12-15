@@ -586,3 +586,8 @@ html[data-fp-trailer] body { overflow: hidden; }
     html[data-fp-app="mac"] .fp-dm .fp-dm-actions { gap: 12px; }
 }
 @media (min-width: 701px) and (hover: hover) { html[data-fp-app="mac"] .fp-dm .fp-d-action:hover { background: rgba(255,255,255,.12); transform: none; } }
+
+/* T7 (telemóvel, ficha): Mais tarde/Visto ligados = círculo preenchido (claro, ícone escuro); desligados = só contorno. O estado vai também em aria-pressed */
+.fp-dp-act.is-on .fp-dp-ic { background: #F4F4F6; border-color: #F4F4F6; color: #0B0B0F; }
+.fp-dp-act[data-fp=seen].is-on .fp-dp-ic { background: #4ADE80; border-color: #4ADE80; color: #0B0B0F; }
+.fp-dp-act.is-on .fp-dp-lb { color: #F4F4F6; font-weight: 700; }
