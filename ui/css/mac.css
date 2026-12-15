@@ -356,3 +356,11 @@ html[data-fp-app="mac"] .fp-search-input { font-size: 1.1rem; }
     html[data-fp-app="mac"] .fp-s .fp-s-grid { grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc((100% - 7 * 1rem) / 8)), 1fr)); }
     html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid, html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 7 * 20px) / 8)), 1fr)); }
 }
+
+/* M14 (Mac): o vermelho fica para o que está ativo ou em progresso (separador ativo, barra de progresso, pontos do destaque); etiquetas, realces ao pairar e avisos passam a neutros (a Marvel continua toda vermelha, como decidido) */
+html[data-fp-app="mac"] .fp-ini-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
+html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-hero-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
+html[data-fp-app="mac"] .fp-ini .fp-nv-wide-badge { color: #E4E4E7; }
+html[data-fp-app="mac"] .fp-menu-logout:hover, html[data-fp-app="mac"] .fp-menu-logout:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+html[data-fp-app="mac"] .fp-set-seg-b.is-on { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+html[data-fp-app="mac"] .fp-mt-qb.is-danger:hover { background: #F4F4F6; color: #0B0B0F; }
