@@ -329,3 +329,7 @@ html[data-fp-app="mac"] .fp-sa-tab:hover { background: none; color: #F4F4F6; }
 html[data-fp-app="mac"] .fp-sa-tab.is-on { background: none; color: #F4F4F6; font-weight: 500; }
 html[data-fp-app="mac"] .fp-sa-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
 html[data-fp-app="mac"] .fp-sa-tab:focus-visible { outline-offset: -2px; border-radius: 6px; }
+
+/* M7 (Mac): uma só margem esquerda de 36 px em Início, Serviços, Mais tarde, Definições e Pesquisa */
+html[data-fp-app="mac"] .fp-set.fp-sa { margin: 0; padding-left: 36px; padding-right: 36px; max-width: 792px; }
+html[data-fp-app="mac"] .fp-search { padding-left: 36px; padding-right: 36px; }
