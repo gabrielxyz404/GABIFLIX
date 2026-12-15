@@ -95,18 +95,18 @@ jobs:
         env:
           GABIFLIX_KEYSTORE_BASE64: ${{ secrets.GABIFLIX_KEYSTORE_BASE64 }}
           GABIFLIX_KEYSTORE_PASSWORD: ${{ secrets.GABIFLIX_KEYSTORE_PASSWORD }}
-          GABIFLIX_SIGN_EXTERNAL: "1"
+          FRAMEPLAY_SIGN_EXTERNAL: "1"
         run: |
           set -euo pipefail
           printf '%s' "$GABIFLIX_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/frameplay.p12"
           trap 'rm -f "$RUNNER_TEMP/frameplay.p12"' EXIT
           D=android/app/build/outputs/apk/release
           # 1) o APK real (ABIs padrão, as mesmas do android.yml), versionCode acima do publicado; vale para celular E TV (o android.yml publica o mesmo ficheiro nas duas)
-          GABIFLIX_VERSION_CODE=$((PUB_VC+1)) gradle -p android assembleRelease --no-daemon > build-real.log 2>&1 || { tail -40 build-real.log; exit 1; }
+          FRAMEPLAY_VERSION_CODE=$((PUB_VC+1)) gradle -p android assembleRelease --no-daemon > build-real.log 2>&1 || { tail -40 build-real.log; exit 1; }
           tools/assinatura/assinar-release.sh $D/app-release-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/novo.apk
           # 2) variantes x86 (só para o emulador, que não corre ARM): antigo = versionCode publicado; novo = +1
           for v in 0 1; do
-            GABIFLIX_BENCH=1 GABIFLIX_ABIS=x86,x86_64 GABIFLIX_VERSION_CODE=$((PUB_VC+v)) gradle -p android assembleRelease --no-daemon > build-x86-$v.log 2>&1 || { tail -40 build-x86-$v.log; exit 1; }
+            FRAMEPLAY_BENCH=1 FRAMEPLAY_ABIS=x86,x86_64 FRAMEPLAY_VERSION_CODE=$((PUB_VC+v)) gradle -p android assembleRelease --no-daemon > build-x86-$v.log 2>&1 || { tail -40 build-x86-$v.log; exit 1; }
             cp $D/app-release-unsigned.apk x86-$v-unsigned.apk
           done
           tools/assinatura/assinar-release.sh x86-1-unsigned.apk "$RUNNER_TEMP/frameplay.p12" android/keystore/lineage.bin apks/novo-x86.apk

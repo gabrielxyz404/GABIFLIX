@@ -29,7 +29,7 @@ jobs:
           gradle-version: '8.9'
       - name: Lint NewApi (minSdk ${{ matrix.minsdk }})
         env:
-          GABIFLIX_MINSDK: ${{ matrix.minsdk }}
+          FRAMEPLAY_MINSDK: ${{ matrix.minsdk }}
         run: |
           set +e
           gradle -p android lintRelease --no-daemon -q > lint.log 2>&1
@@ -53,8 +53,8 @@ jobs:
         run: gradle -p android testReleaseUnitTest --no-daemon -q 2>&1 | tail -30
       - name: APK de teste (x86 / x86_64, o minSdk do app)
         env:
-          GABIFLIX_ABIS: x86,x86_64
-          GABIFLIX_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
+          FRAMEPLAY_ABIS: x86,x86_64
+          FRAMEPLAY_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
         run: |
           mkdir -p apks
           gradle -p android assembleRelease --no-daemon -q 2>&1 | tail -30
