@@ -169,9 +169,9 @@ public final class V5Flow {
             Arbiter.Cand b0 = v.best;
             int extra = 0;
             long extraBytes = 0;
-            int fi = 0, triedThirds = 0;
+            int fi = 0, ti = 0, triedThirds = 0;
             while (true) {
-                if (extra >= AB.extraWins || v.state != Arbiter.NEED_MORE) break;
+                if (v.state != Arbiter.NEED_MORE || (extra >= AB.extraWins && !v.famTie)) break;
                 double f;
                 int want = v.missingThirds & ~triedThirds;
                 if (want != 0) {
@@ -179,6 +179,7 @@ public final class V5Flow {
                     triedThirds |= 1 << t;
                     f = (2 * t + 1) / 6.0;
                 } else if (fi < AB.extraFracs.length) f = AB.extraFracs[fi++];
+                else if (v.famTie && ti < AB.tieFracs.length) f = AB.tieFracs[ti++];
                 else break;
                 if (AB.byteBudget > 0 && AB.bytesPerSec > 0 && extraBytes + AB.extraLenMs / 1000.0 * AB.bytesPerSec > AB.byteBudget) { o.budgetStop = true; break; }
                 Cue[] m = b0 == null ? subs[G.root[ga]].cues : gi[b0.g].mask;
@@ -211,6 +212,7 @@ public final class V5Flow {
             o.extraWins = extra;
             o.extraBytes = extraBytes;
         }
+        Arbiter.settleTie(v);
         o.verdict = v;
         // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara (um corte do pivô não é um corte dos outros): só se avaliam quando o veredicto do pivô não é APPLY/ALREADY
         ArrayList<Member> mem = new ArrayList<>();
@@ -225,7 +227,7 @@ public final class V5Flow {
                 Arbiter.regionize(ob, AB);
                 Member m = new Member();
                 m.i = i;
-                m.v = Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB, new boolean[]{whole[v.best.g]});
+                m.v = Arbiter.settleTie(Arbiter.decide(new Arbiter.Obs[][]{ob.toArray(new Arbiter.Obs[0])}, new double[]{1.0}, new double[]{0.0}, durMs, AB, new boolean[]{whole[v.best.g]}));
                 mem.add(m);
             }
         }

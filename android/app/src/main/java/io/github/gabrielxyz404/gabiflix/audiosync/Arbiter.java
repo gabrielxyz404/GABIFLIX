@@ -72,6 +72,8 @@ public final class Arbiter {
         /** o refino fino só usa janelas com pelo menos esta duração */
         public long refineMinMs = 30_000;
         public double[] extraFracs = {0.20, 0.50, 0.80, 0.35, 0.65, 0.92};
+        /** empate entre escalas vizinhas (Verdict.famTie) depois das extraFracs: janelas curtas a mais, só para desempatar (as de longe primeiro: é lá que a deriva de 0,1 % se vê) */
+        public double[] tieFracs = {0.87, 0.72, 0.42, 0.58};
         /** orçamento de bytes lidos do ficheiro (0 = sem limite) e bytes por segundo de áudio capturado (estimativa; 0 = não conta) */
         public long byteBudget = 0;
         public double bytesPerSec = 0;
@@ -286,6 +288,8 @@ public final class Arbiter {
         public String diag = "";
         /** NEED_MORE por falta de janelas nalgum terço do filme: máscara de bits (1 = 1.º terço, 2 = 2.º, 4 = 3.º) dos terços SEM janela */
         public int missingThirds;
+        /** NEED_MORE só porque a colega da família 1,001 está quase empatada: o resto da prova já chega para aplicar (ver settleTie) */
+        public boolean famTie;
         public String describe() {
             return STATE[state] + " " + note + (best == null ? "" : " | melhor " + best.label()) + (second == null ? "" : " | 2.ª " + second.label());
         }
@@ -296,6 +300,12 @@ public final class Arbiter {
      * @param curK  por grupo, a escala (pivô -> ficheiro) do ESTADO ATUAL da legenda e curD o deslocamento (ms); NaN = não se sabe (sem hipótese "sem correção" nesse grupo)
      */
     public static Verdict decide(Obs[][] obs, double[] curK, double[] curD, long durMs, Params P) { return decide(obs, curK, curD, durMs, P, null); }
+
+    /** já não há mais janelas para pedir: um empate de escalas vizinhas aplica a melhor (recusar deixaria a legenda sem a escala, muito pior do que a deriva de 0,1 %) */
+    static Verdict settleTie(Verdict v) {
+        if (v.famTie && v.state == NEED_MORE) { v.state = APPLY; v.note += ", sem mais janelas: fica a melhor"; }
+        return v;
+    }
 
     /** terços do filme (bits) em que há pelo menos uma observação (centro da janela) */
     /** terços do filme com pelo menos uma janela cuja região APOIA a hipótese (eRegion >= zSupport): uma janela que não confirma (corte, outra montagem) não prova o terço */
@@ -417,6 +427,15 @@ public final class Arbiter {
             }
         }
         if (b.cur && !ok && b.total >= P.zApply && margin >= P.margin && b.support >= needReg && b.contra <= P.maxContra) ok = true;   // já certa: sem cobertura
+        Cand rival = null;   // a colega de escala mesmo diferente (a do consenso pode ser 0,99998: é a mesma escala, não há nada a desempatar)
+        if (ok && !b.cur) for (Cand c : all) if (c.g == b.g && Math.abs(c.k - b.k) <= P.kFamily && Math.abs(c.k - b.k) > P.noCorrKEps) { rival = c; break; }
+        if (rival != null && b.total - rival.total < P.famMargin) {
+            // duas escalas vizinhas quase empatadas (25/24 e 25/23,976): uma só janela longe não chega para escolher; pedem-se mais antes de aplicar
+            V.state = NEED_MORE;
+            V.famTie = true;
+            V.note = String.format(Locale.ROOT, "escala vizinha quase empatada (%.5f a %.1f)", rival.k, b.total - rival.total);
+            return V;
+        }
         if (ok) {
             V.state = b.cur ? ALREADY_ALIGNED : APPLY;
             V.noCorr = b.cur;

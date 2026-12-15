@@ -38,6 +38,8 @@ enum AudioArbiter {
         var extraLenMs = 20_000
         var refineMinMs = 30_000
         var extraFracs: [Double] = [0.20, 0.50, 0.80, 0.35, 0.65, 0.92]
+        /** empate entre escalas vizinhas (Verdict.famTie) depois das extraFracs: janelas curtas a mais, só para desempatar */
+        var tieFracs: [Double] = [0.87, 0.72, 0.42, 0.58]
         var byteBudget = 0
         var bytesPerSec = 0.0
         var needMoreZ = 3.5
@@ -235,12 +237,21 @@ enum AudioArbiter {
         var contradicts = 0
         /** NEED_MORE por falta de janelas nalgum terço: máscara de bits dos terços SEM janela */
         var missingThirds = 0
+        /** NEED_MORE só porque a colega da família 1,001 está quase empatada: o resto da prova já chega para aplicar (ver settleTie) */
+        var famTie = false
         func describe() -> String {
             return STATE[state] + " " + note + (best == nil ? "" : " | melhor " + best!.label()) + (second == nil ? "" : " | 2.ª " + second!.label())
         }
     }
 
     static func decide(_ obs: [[Obs]], _ curK: [Double]?, _ curD: [Double]?, _ durMs: Int, _ P: Params) -> Verdict { return decide(obs, curK, curD, durMs, P, nil) }
+
+    /** já não há mais janelas para pedir: um empate de escalas vizinhas aplica a melhor (recusar deixaria a legenda sem a escala) */
+    @discardableResult
+    static func settleTie(_ v: Verdict) -> Verdict {
+        if v.famTie && v.state == NEED_MORE { v.state = APPLY; v.note += ", sem mais janelas: fica a melhor" }
+        return v
+    }
 
     static func thirdsMask(_ obs: [Obs], _ durMs: Int, _ b: Cand, _ P: Params) -> Int {
         var m = 0
@@ -333,6 +344,14 @@ enum AudioArbiter {
             }
         }
         if b.cur && !ok && b.total >= P.zApply && margin >= P.margin && b.support >= needReg && b.contra <= P.maxContra { ok = true }
+        // a colega de escala mesmo diferente (a do consenso pode ser 0,99998: é a mesma escala, não há nada a desempatar)
+        if ok && !b.cur, let rival = all.first(where: { $0.g == b.g && abs($0.k - b.k) <= P.kFamily && abs($0.k - b.k) > P.noCorrKEps }), b.total - rival.total < P.famMargin {
+            // duas escalas vizinhas quase empatadas (25/24 e 25/23,976): uma só janela longe não chega para escolher; pedem-se mais antes de aplicar
+            V.state = NEED_MORE
+            V.famTie = true
+            V.note = String(format: "escala vizinha quase empatada (%.5f a %.1f)", rival.k, b.total - rival.total)
+            return V
+        }
         if ok {
             V.state = b.cur ? ALREADY_ALIGNED : APPLY
             V.noCorr = b.cur

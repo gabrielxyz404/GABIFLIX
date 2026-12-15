@@ -172,9 +172,9 @@ enum AudioV5Flow {
             let b0 = v.best
             var extra = 0
             var extraBytes = 0
-            var fi = 0, triedThirds = 0
+            var fi = 0, ti = 0, triedThirds = 0
             while true {
-                if extra >= AB.extraWins || v.state != AudioArbiter.NEED_MORE { break }
+                if v.state != AudioArbiter.NEED_MORE || (extra >= AB.extraWins && !v.famTie) { break }
                 let f: Double
                 let want = v.missingThirds & ~triedThirds
                 if want != 0 {
@@ -182,6 +182,7 @@ enum AudioV5Flow {
                     triedThirds |= 1 << t
                     f = Double(2 * t + 1) / 6.0
                 } else if fi < AB.extraFracs.count { f = AB.extraFracs[fi]; fi += 1 }
+                else if v.famTie && ti < AB.tieFracs.count { f = AB.tieFracs[ti]; ti += 1 }
                 else { break }
                 if AB.byteBudget > 0 && AB.bytesPerSec > 0 && Double(extraBytes) + Double(AB.extraLenMs) / 1000.0 * AB.bytesPerSec > Double(AB.byteBudget) { o.budgetStop = true; break }
                 let m = b0 == nil ? subs[G.root[ga]].cues : gi[b0!.g].mask
@@ -212,6 +213,7 @@ enum AudioV5Flow {
             o.extraWins = extra
             o.extraBytes = extraBytes
         }
+        AudioArbiter.settleTie(v)
         o.verdict = v
         // os outros membros PT do grupo da melhor hipótese, cada um com a SUA máscara: só quando o veredicto do pivô não é APPLY/ALREADY
         var mem: [Member] = []
@@ -224,7 +226,7 @@ enum AudioV5Flow {
                     for x in q { x.win = wi; ob.append(x) }
                 }
                 AudioArbiter.regionize(ob, AB)
-                let m = Member(i: i, v: AudioArbiter.decide([ob], [1.0], [0.0], durMs, AB, [whole[vb.g]]))
+                let m = Member(i: i, v: AudioArbiter.settleTie(AudioArbiter.decide([ob], [1.0], [0.0], durMs, AB, [whole[vb.g]])))
                 mem.append(m)
             }
         }

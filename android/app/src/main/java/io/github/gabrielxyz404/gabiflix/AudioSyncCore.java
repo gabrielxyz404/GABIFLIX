@@ -1060,7 +1060,7 @@ final class AudioSyncCore {
                 V5Flow.Grab grab = (st, ln) -> {
                     if (hardCancelled() || SystemClock.uptimeMillis() >= dl) return null;
                     WinProgress wp = winProgress;
-                    if (wp != null) { try { wp.on(done[0] + 1, 3 + AB.extraWins); } catch (Throwable ignored) {} }
+                    if (wp != null) { try { wp.on(done[0] + 1, Math.max(done[0] + 1, 3 + AB.extraWins)); } catch (Throwable ignored) {} }
                     if (maxWindows > 0 && o.st.windows >= maxWindows) return null;
                     Window w = pp.get(st, ln);
                     if (w != null) { o.st.windows++; done[0]++; }
