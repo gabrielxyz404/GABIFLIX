@@ -321,3 +321,11 @@ html[data-fp-app="mac"] .fp-set-seg-b, html[data-fp-app="mac"] .fp-sa-tab { heig
 html[data-fp-app="mac"] .fp-svcpage .fp-ctab { min-height: 40px; }
 html[data-fp-app="mac"] .fp-svcpage .fp-sub-b { min-height: 40px; }
 html[data-fp-app="mac"] .fp-ini-round { width: 44px; height: 44px; }
+
+/* M9 (Mac): os separadores das Definições passam a ser iguais aos do Mais tarde (texto com o fio vermelho por baixo do ativo) */
+html[data-fp-app="mac"] .fp-sa-tabs { display: flex; gap: 28px; padding: 0; margin-bottom: 24px; border-radius: 0; background: none; box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); }
+html[data-fp-app="mac"] .fp-sa-tab { position: relative; height: 46px; padding: 0; border-radius: 0; font-size: 15px; font-weight: 500; color: #A1A1AA; background: none; }
+html[data-fp-app="mac"] .fp-sa-tab:hover { background: none; color: #F4F4F6; }
+html[data-fp-app="mac"] .fp-sa-tab.is-on { background: none; color: #F4F4F6; font-weight: 500; }
+html[data-fp-app="mac"] .fp-sa-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
+html[data-fp-app="mac"] .fp-sa-tab:focus-visible { outline-offset: -2px; border-radius: 6px; }
