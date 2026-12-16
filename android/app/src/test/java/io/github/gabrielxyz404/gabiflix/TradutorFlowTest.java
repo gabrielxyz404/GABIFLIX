@@ -41,6 +41,43 @@ public class TradutorFlowTest {
         assertFalse(TradutorRegras.agree(null, b));
     }
 
+    /** falas a intervalos irregulares, como num filme */
+    static long[] film(long seed, int n) {
+        java.util.Random r = new java.util.Random(seed);
+        long[] o = new long[n];
+        long t = 20_000;
+        for (int i = 0; i < n; i++) { o[i] = t; t += 1800 + r.nextInt(9000); }
+        return o;
+    }
+    static String srtAt(long[] st, double k, long off) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < st.length; i++) { long a = Math.round(st[i] * k) + off; sb.append(i + 1).append('\n').append(SubTranslate.fmt(a)).append(" --> ").append(SubTranslate.fmt(a + 1500)).append("\nI do not know what you want to do with that ").append(i).append("\n\n"); }
+        return sb.toString();
+    }
+
+    @Test public void inglesaDoAddonConfirmadaPeloIndice() {
+        long[] idx = film(1, 381);   // 381 falas: o caso real de 16/12/2026
+        String same = srtAt(idx, 1, 0);
+        assertEquals(same, TradutorRegras.fitToIndex(same, idx));
+        // outra fonte, 3 s mais tarde: usa-se, já com os tempos deste ficheiro
+        String late = TradutorRegras.fitToIndex(srtAt(idx, 1, 3000), idx);
+        assertNotNull(late);
+        long[] st = SubtitleAlign.cueStarts(late);
+        for (int i = 0; i < idx.length; i++) assertTrue(Math.abs(st[i] - idx[i]) <= 300);
+        // outro filme, cortada a meio, quase vazia, ou já em português: não
+        assertNull(TradutorRegras.fitToIndex(srtAt(film(2, 381), 1, 0), idx));
+        assertNull(TradutorRegras.fitToIndex(srtAt(java.util.Arrays.copyOf(idx, 150), 1, 0), idx));
+        long[] cut = idx.clone();
+        for (int i = 190; i < cut.length; i++) cut[i] += 25_000;
+        assertNull(TradutorRegras.fitToIndex(srtAt(cut, 1, 0), idx));
+        assertNull(TradutorRegras.fitToIndex(null, idx));
+    }
+
+    @Test public void servidorQueRecusaParaALeitura() {
+        for (String f : new String[]{"HTTP 403", "HTTP 429", "HTTP 503"}) assertTrue(f, EmbeddedSubs.refused(f));
+        for (String f : new String[]{"", null, "HTTP 416", "SocketTimeoutException", "resposta vazia"}) assertFalse(String.valueOf(f), EmbeddedSubs.refused(f));
+    }
+
     @Test public void validaPortuguesComOsMesmosTempos() {
         String en = srt(60, 1000, "I am going home now");
         String pt = srt(60, 1000, "Eu estou indo para casa agora, não é que você seja");

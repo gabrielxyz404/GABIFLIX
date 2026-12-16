@@ -30,6 +30,24 @@ final class TradutorRegras {
         return ok >= 0.9 * a.length;
     }
 
+    /**
+     * A inglesa do addon (um ficheiro, um pedido) com os tempos DESTE vídeo, provados contra o índice da inglesa embutida (só horas, sem texto); null = não é a mesma versão.
+     * Exigente: um só deslocamento/escala para o filme todo, 85 % das falas a menos de 0,5 s e bem acima do acaso.
+     */
+    static String fitToIndex(String en, long[] index) {
+        if (en == null || index == null || index.length < MIN_CUES || !isEnglishSrt(en)) return null;
+        long[] st = SubtitleAlign.alignStarts(en);
+        if (st.length < MIN_CUES || st.length < 0.6 * index.length || st.length > 1.7 * index.length) return null;
+        if (SubtitleAlign.sameTiming(st, index) && hits(st, index) >= 0.85) return en;
+        SubtitleAlign.Fit f = SubtitleAlign.align(index, st);
+        if (f.cuts != null || f.sparse || f.sparseRef || f.coverage < 0.9) return null;
+        String moved = SubtitleAlign.transform(en, f.scale, f.offsetMs);
+        long[] ms = SubtitleAlign.alignStarts(moved);
+        return hits(ms, index) >= 0.85 && SubtitleAlign.sameTiming(ms, index) ? moved : null;
+    }
+
+    private static double hits(long[] a, long[] b) { return SubtitleAlign.matchesTol(b, a, 0, 500) / (double) Math.min(a.length, b.length); }
+
     /** a saída tem de ser português e cada fala dela tem de ter os tempos de uma fala da inglesa, pela mesma ordem (>= 95% das falas); null = boa */
     static String validate(String enSrt, String ptSrt) {
         List<SubTranslate.Entry> a = SubTranslate.parse(enSrt), b = SubTranslate.parse(ptSrt);
