@@ -148,15 +148,20 @@ fi
 # ================= 6c. inglês de recurso, inglesa inteira do addon e fonte morta ao abrir (só celular) =================
 if [ "$P" = tel ]; then
   ENFAIL=0
-  # (i) sem PT e com a tradução desligada: a inglesa do próprio vídeo liga-se sozinha e aparece no menu
+  # (i) sem PT e com a tradução desligada: o inglês está no menu, NÃO se liga sozinho, e liga-se quando a pessoa o escolhe
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "INGLES-VIDEO"
   adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTraducao 0
-  for t in $(seq 1 16); do sleep 5; glog | grep -q 'sem PT: legenda inglesa do vídeo' && break; done
-  sleep 2; snap 13e-ingles-video
-  glog | grep -E "inglês|inglesa|tradução no aparelho" | tee -a $LOG | tee $OUT/ingles-log.txt
-  grep -q 'sem PT: legenda inglesa do vídeo' $OUT/ingles-log.txt || { note "FALHA INGLES: não ligou a inglesa do vídeo"; ENFAIL=1; }
+  for t in $(seq 1 16); do sleep 5; glog | grep -q 'inglês no menu: a do vídeo' && break; done
+  sleep 6; snap 13e-ingles-nao-liga-sozinho
   pause; show_controls; click "Legendas"; sleep 1; snap 13f-ingles-menu; texts enmenu
   grep -q "Inglês (do vídeo)" "$OUT/$(printf %02d $N)-$P-enmenu.txt" || { note "FALHA INGLES: não está no menu"; ENFAIL=1; }
+  spu() { glog | grep -oE "pos [0-9]+ spu=-?[0-9]+" | tail -1; }
+  note "INGLES antes de escolher: $(spu)"
+  spu | grep -q "spu=-1$" || { note "FALHA INGLES: havia uma legenda ligada sem ninguém escolher"; ENFAIL=1; }
+  click "Inglês (do vídeo)"; sleep 1; snap 13f2-ingles-escolhido; click "Fechar"; play; sleep 6; snap 13f3-ingles-a-tocar
+  note "INGLES depois de escolher: $(spu)"
+  spu | grep -q "spu=-1$" && { note "FALHA INGLES: escolher não ligou a legenda"; ENFAIL=1; }
+  glog | grep -E "inglês|inglesa|tradução no aparelho" | tee -a $LOG | tee $OUT/ingles-log.txt
 
   # (ii) um addon entrega a inglesa inteira: confirma-se pelo índice do vídeo e não se lê fala a fala
   python3 tools/android-subs-test/addon-falso.py 8001 http://10.0.2.2:8000/en.srt >/dev/null 2>&1 &
