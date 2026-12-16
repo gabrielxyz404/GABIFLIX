@@ -20,7 +20,7 @@ final class SubLang {
         return n.contains("forced") || n.contains("foreign") || n.contains("signs");
     }
 
-    /** a inglesa do ficheiro a mostrar: completa antes de SDH; a "forçada" nunca (só tem as falas estrangeiras). NONE se não houver */
+    /** a inglesa do ficheiro: completa antes de SDH; a "forçada" nunca (só tem as falas estrangeiras). NONE se não houver */
     static int pickEnglish(int[] ids, String[] names, Set<Integer> embedded) {
         int sdh = NONE;
         for (int i = 0; i < ids.length; i++) {
