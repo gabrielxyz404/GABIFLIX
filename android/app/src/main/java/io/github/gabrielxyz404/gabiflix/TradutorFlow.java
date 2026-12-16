@@ -44,6 +44,8 @@ final class TradutorFlow {
     interface Host {
         Context ctx();
         boolean dead();
+        /** o filme está a encher o buffer (a rede é dele) */
+        boolean videoBusy();
         /** o leitor já ligou as legendas baixadas (a partir daqui sabe-se se há PT embutida) */
         boolean subsAttached();
         boolean aiStarted();
@@ -203,8 +205,17 @@ final class TradutorFlow {
         EmbeddedSubs.Src es = EmbeddedSubs.source(h.videoUrl());
         if (es != null) {
             try {
-                EmbeddedSubs.Out o = EmbeddedSubs.extractEnglish(es, () -> gone(), SystemClock.uptimeMillis() + 75_000L, 3, m -> h.log("tradução no aparelho: embutida: " + m));
-                if (o.srt != null && o.cues >= MIN_CUES) { enText = o.srt; enId = "emb"; r.source = SubTranslate.Source.EMBEDDED; r.hashMatch = true; r.enName = o.track; step("inglesa embutida lida (" + o.cues + " falas em " + o.ms + " ms, faixa \"" + o.track + "\")"); }
+                // primeiro só o índice do vídeo (poucos pedidos): se a inglesa de um addon bater com ele, usa-se essa, que vem inteira num só pedido
+                EmbeddedSubs.Out o = EmbeddedSubs.extractEnglish(es, () -> gone(), SystemClock.uptimeMillis() + 240_000L, m -> h.log("tradução no aparelho: embutida: " + m), idx -> {
+                    for (SubtitleSync.Found f : en) {
+                        if (gone()) return null;
+                        String s = TradutorRegras.fitToIndex(h.fetchText(f.url), idx);
+                        if (s != null) return s;
+                    }
+                    step("nenhuma inglesa do addon bate com o índice do vídeo (" + en.size() + "); lê a do vídeo devagar");
+                    return null;
+                }, () -> h.videoBusy());
+                if (o.srt != null && o.cues >= MIN_CUES) { enText = o.srt; enId = "emb"; r.source = SubTranslate.Source.EMBEDDED; r.hashMatch = true; r.enName = o.track; step((o.whole ? "inglesa do addon confirmada pelo índice do vídeo (" : "inglesa embutida lida (") + o.cues + " falas em " + o.ms + " ms, faixa \"" + o.track + "\")"); }
                 else why1 = o.why;
             } finally { es.close(); }
         } else why1 = "endereço do vídeo não suportado";

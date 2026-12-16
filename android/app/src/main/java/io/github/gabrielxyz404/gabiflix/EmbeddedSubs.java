@@ -35,9 +35,13 @@ final class EmbeddedSubs {
 
     interface Cancel { boolean is(); }
     interface Say { void on(String s); }
+    /** a legenda inteira, já com os tempos deste ficheiro, se houver uma fora do vídeo que bata com o índice (inícios em ms); null = lê-se a do vídeo fala a fala */
+    interface Whole { String match(long[] indexStarts); }
 
     static final class Out {
         String srt;
+        /** srt veio do Whole (um só pedido a outro servidor), não do vídeo */
+        boolean whole;
         int cues;
         String why = "";
         String codec = "";
@@ -273,9 +277,25 @@ final class EmbeddedSubs {
     static final int ORDINAL_ENGLISH = -2;
 
     /** o texto (SRT) da legenda inglesa embutida no MKV, lido pelo índice sem baixar o filme; Out.srt = null e Out.why dizem o porquê quando não dá (não MKV, sem inglês, só imagem, sem índice) */
-    static Out extractEnglish(final Src src, final Cancel cancel, final long deadlineUptime, final int workers, final Say log) {
-        return extract(src, ORDINAL_ENGLISH, cancel, deadlineUptime, workers, log);
+    static Out extractEnglish(final Src src, final Cancel cancel, final long deadlineUptime, final Say log, final Whole whole, final Cancel hold) {
+        final Out out = new Out();
+        final long t0 = android.os.SystemClock.uptimeMillis();
+        try {
+            // uma só ligação e com pausas: é o mesmo servidor que está a enviar o filme (centenas de pedidos seguidos podem fazê-lo cortar o vídeo)
+            return extract0(src, ORDINAL_ENGLISH, cancel, deadlineUptime, 1, log, out, t0, false, false, whole, hold, GENTLE_MS);
+        } catch (Throwable t) {
+            out.srt = null;
+            out.why = "erro ao ler a legenda do vídeo (" + t.getClass().getSimpleName() + ")";
+            out.ms = android.os.SystemClock.uptimeMillis() - t0;
+            return out;
+        }
     }
+
+    /** espera entre duas falas na leitura suave */
+    static final long GENTLE_MS = 150;
+
+    /** o servidor queixou-se (4xx/5xx): insistir pode fazê-lo cortar também o filme */
+    static boolean refused(String failure) { return failure != null && failure.matches("HTTP [45]\\d\\d") && !failure.equals("HTTP 416"); }
 
     private static Out fail(Out out, long t0, String why) {
         out.srt = null;
@@ -296,7 +316,7 @@ final class EmbeddedSubs {
         final Out out = new Out();
         final long t0 = android.os.SystemClock.uptimeMillis();
         try {
-            return extract0(src, -1, cancel, deadlineUptime, 1, log, out, t0, true, allTracks);
+            return extract0(src, -1, cancel, deadlineUptime, 1, log, out, t0, true, allTracks, null, null, 0);
         } catch (Throwable t) {
             out.starts = null;
             out.why = "erro ao ler o índice da legenda do vídeo (" + t.getClass().getSimpleName() + ")";
@@ -306,10 +326,11 @@ final class EmbeddedSubs {
     }
 
     private static Out extract0(final Src src, int ordinal, final Cancel cancel, final long deadlineUptime, int workers, final Say log, final Out out, final long t0) {
-        return extract0(src, ordinal, cancel, deadlineUptime, workers, log, out, t0, false, false);
+        return extract0(src, ordinal, cancel, deadlineUptime, workers, log, out, t0, false, false, null, null, 0);
     }
 
-    private static Out extract0(final Src src, int ordinal, final Cancel cancel, final long deadlineUptime, int workers, final Say log, final Out out, final long t0, final boolean startsOnly, final boolean allTracks) {
+    private static Out extract0(final Src src, int ordinal, final Cancel cancel, final long deadlineUptime, int workers, final Say log, final Out out, final long t0, final boolean startsOnly, final boolean allTracks,
+                                final Whole whole, final Cancel hold, final long paceMs) {
         byte[] b0 = src.read(0, 256 * 1024);
         if (b0 == null) return fail(out, t0, "não consegui ler o começo do arquivo (" + src.failure() + ")");
         Head eh = head(b0, 0);
@@ -463,6 +484,19 @@ final class EmbeddedSubs {
         if (ne < 40) return fail(out, t0, ne == 0 ? "o índice do MKV não lista as falas da legenda (sem como achá-las sem ler o filme todo)" : "poucas falas no índice da legenda (" + ne + ")");
         if (cancel.is()) return fail(out, t0, "cancelado");
 
+        if (whole != null) {
+            long[] st = new long[ne];
+            for (int i = 0; i < ne; i++) st[i] = eT[i] * scaleNs / 1_000_000L;
+            Arrays.sort(st);
+            String s = whole.match(st);
+            if (s != null) {
+                out.srt = s; out.whole = true; out.cues = SubtitleAlign.cueStarts(s).length;
+                out.ms = android.os.SystemClock.uptimeMillis() - t0;
+                return out;
+            }
+            if (cancel.is()) return fail(out, t0, "cancelado");
+        }
+
         // ---- cada fala: um pedido pequeno. O cabeçalho do cluster costuma ter o mesmo tamanho em todos: aprende no primeiro e confere em cada leitura
         final int count = ne;
         final long[] fT = eT, fC = eC, fR = eR, fD = eD;
@@ -473,13 +507,20 @@ final class EmbeddedSubs {
         final String[] gText = new String[count];
         final int[] guessHl = {0};
         final AtomicInteger next = new AtomicInteger(), bad = new AtomicInteger();
-        final boolean[] timedOut = {false};
+        final boolean[] timedOut = {false}, refused = {false};
         Thread[] th = new Thread[Math.max(1, workers)];
         for (int wi = 0; wi < th.length; wi++) {
             th[wi] = new Thread(() -> {
                 int i;
                 while ((i = next.getAndIncrement()) < count) {
-                    if (cancel.is()) return;
+                    if (cancel.is() || refused[0]) return;
+                    if (paceMs > 0) {
+                        try {
+                            Thread.sleep(paceMs);
+                            while (hold != null && hold.is() && !cancel.is() && android.os.SystemClock.uptimeMillis() < deadlineUptime) Thread.sleep(500);   // o filme está a encher o buffer: a rede é dele
+                        } catch (InterruptedException e) { return; }
+                        if (cancel.is()) return;
+                    }
                     if (android.os.SystemClock.uptimeMillis() > deadlineUptime) { timedOut[0] = true; return; }
                     boolean ok = false;
                     for (int attempt = 0; attempt < 2 && !ok; attempt++) {
@@ -504,6 +545,7 @@ final class EmbeddedSubs {
                         gText[i] = (String) r[0];
                         ok = true;
                     }
+                    if (!ok && paceMs > 0 && refused(src.failure())) { refused[0] = true; return; }
                     if (!ok) { if (bad.incrementAndGet() > 30 && bad.get() * 4 > count) return; }
                 }
             }, "gf-embsubs");
@@ -512,6 +554,7 @@ final class EmbeddedSubs {
         }
         for (Thread t : th) { try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return fail(out, t0, "cancelado"); } }
         if (cancel.is()) return fail(out, t0, "cancelado");
+        if (refused[0]) return fail(out, t0, "o servidor do vídeo recusou a leitura (" + src.failure() + "); parou logo para não prejudicar o filme");
         if (timedOut[0]) return fail(out, t0, "a leitura da legenda do vídeo demorou demais (" + (android.os.SystemClock.uptimeMillis() - t0) / 1000 + " s)");
         if (bad.get() > 30 && bad.get() * 4 > count) return fail(out, t0, "o índice do MKV não bate com o conteúdo (" + bad.get() + " de " + count + " falas ilegíveis)");
 

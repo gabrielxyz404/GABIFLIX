@@ -145,6 +145,41 @@ if [ "$P" = tel ]; then
   note "TRADUCAO falhas=$TRFAIL"
 fi
 
+# ================= 6c. inglês de recurso, inglesa inteira do addon e fonte morta ao abrir (só celular) =================
+if [ "$P" = tel ]; then
+  ENFAIL=0
+  # (i) sem PT e com a tradução desligada: a inglesa do próprio vídeo liga-se sozinha e aparece no menu
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "INGLES-VIDEO"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTraducao 0
+  for t in $(seq 1 16); do sleep 5; glog | grep -q 'sem PT: legenda inglesa do vídeo' && break; done
+  sleep 2; snap 13e-ingles-video
+  glog | grep -E "inglês|inglesa|tradução no aparelho" | tee -a $LOG | tee $OUT/ingles-log.txt
+  grep -q 'sem PT: legenda inglesa do vídeo' $OUT/ingles-log.txt || { note "FALHA INGLES: não ligou a inglesa do vídeo"; ENFAIL=1; }
+  pause; show_controls; click "Legendas"; sleep 1; snap 13f-ingles-menu; texts enmenu
+  grep -q "Inglês (do vídeo)" "$OUT/$(printf %02d $N)-$P-enmenu.txt" || { note "FALHA INGLES: não está no menu"; ENFAIL=1; }
+
+  # (ii) um addon entrega a inglesa inteira: confirma-se pelo índice do vídeo e não se lê fala a fala
+  python3 tools/android-subs-test/addon-falso.py 8001 http://10.0.2.2:8000/en.srt >/dev/null 2>&1 &
+  ADDON=$!; sleep 2
+  adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "INGLES-ADDON"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es type movie --es id tt0000002 --es gfSubsBase http://10.0.2.2:8001
+  for t in $(seq 1 24); do sleep 5; glog | grep -q 'tradução no aparelho: faixa' && break; done
+  sleep 3; snap 13g-addon
+  glog | grep -E "inglês|inglesa|tradução no aparelho" | tee -a $LOG | tee $OUT/ingles-addon-log.txt
+  grep -q 'inglesa do addon confirmada pelo índice do vídeo' $OUT/ingles-addon-log.txt || { note "FALHA INGLES: não usou a inglesa inteira do addon"; ENFAIL=1; }
+  grep -q 'faixa "PT (tradução no aparelho)" pronta' $OUT/ingles-addon-log.txt || { note "FALHA INGLES: a traduzida não entrou"; ENFAIL=1; }
+  pause; show_controls; click "Legendas"; sleep 1; snap 13h-addon-menu; texts enaddon
+  kill $ADDON 2>/dev/null
+
+  # (iii) a fonte está morta ao abrir: o leitor não se fecha sozinho
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "FONTE-MORTA"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/nao-existe.mkv"
+  sleep 45; snap 13i-fonte-morta
+  glog | grep -E "recuperação|ciclo: finish" | tee -a $LOG | tee $OUT/fonte-morta-log.txt
+  adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity" | grep -q PlayerActivity || { note "FALHA FONTE MORTA: o leitor fechou-se"; ENFAIL=1; }
+  note "INGLES falhas=$ENFAIL"
+fi
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -180,4 +215,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit ${TRFAIL:-0}
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} ))

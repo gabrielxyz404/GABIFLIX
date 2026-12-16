@@ -2888,6 +2888,7 @@ public class PlayerActivity extends Activity {
         tradutor = new TradutorFlow(new TradutorFlow.Host() {
             @Override public android.content.Context ctx() { return PlayerActivity.this; }
             @Override public boolean dead() { return destroyed || isFinishing(); }
+            @Override public boolean videoBusy() { return buffering; }
             @Override public boolean subsAttached() { return subsAttached; }
             @Override public boolean aiStarted() { return aiSubStarted; }
             @Override public boolean aiPending() { return aiSubPending; }
