@@ -1,0 +1,31 @@
+name: Auditoria do catálogo (pesquisa, capas, fichas)
+
+# Corre pesquisas de teste contra o Cinemeta v3 (público, sem chave) e o índice local, mede capas e fichas. Não publica nada no site.
+# Dispara só ao enviar um branch chamado auditoria-catalogo-run-<n>; o relatório vai para o branch auditoria-catalogo-out-<n>.
+on:
+  push:
+    branches: ['auditoria-catalogo-run-**']
+
+permissions:
+  contents: write
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Auditar
+        run: python3 tools/auditoria-catalogo/auditar.py /tmp/aud | tee /tmp/aud-log.txt
+      - name: Guardar o relatório
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/aud && cp /tmp/aud-log.txt /tmp/aud/ 2>/dev/null || true
+          cd /tmp/aud
+          BR="auditoria-catalogo-out-${GITHUB_REF_NAME#auditoria-catalogo-run-}"
+          git init -q && git checkout -q -b "$BR"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "relatório da auditoria do catálogo" || true
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou o relatório"
