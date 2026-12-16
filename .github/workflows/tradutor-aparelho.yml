@@ -72,7 +72,7 @@ jobs:
           curl -fsSL -o cp/json.jar $M/org/json/json/20240303/json-20240303.jar
           J=android/app/src/main/java/io/github/gabrielxyz404/gabiflix
           T=android/app/src/test/java/io/github/gabrielxyz404/gabiflix
-          javac -d classes -cp "cp/*" $J/SubTranslate.java $J/SubtitleText.java $J/NativeBergamot.java $J/TradutorModelo.java $J/TradutorRegras.java $T/TradutorNativoTest.java
+          javac -d classes -sourcepath android/app/src/main/java -cp "cp/*" $J/SubTranslate.java $J/SubtitleText.java $J/NativeBergamot.java $J/TradutorModelo.java $J/TradutorRegras.java $T/TradutorNativoTest.java
           export GF_BERGAMOT_SO=$PWD/tools/traducao/nativo/saida/linux-arm64/libgfbergamot.so
           export GF_FIXTURE=$PWD/tools/legendas-traducao/fixtures/alice-pd.en.srt
           export GF_MODEL_DIR=$PWD/out/modelo
