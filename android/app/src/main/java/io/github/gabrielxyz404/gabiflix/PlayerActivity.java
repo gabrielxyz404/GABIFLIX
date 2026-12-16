@@ -2858,11 +2858,13 @@ public class PlayerActivity extends Activity {
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
         final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
         final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
-        String off = fakeEng ? (settingOn ? null : "desligada nas definições") : TradutorFlow.unavailable(this, tv, settingOn);
+        final String cannot = fakeEng ? null : TradutorFlow.unavailable(this, tv, true);   // o aparelho não consegue: nem botão
+        String off = cannot != null ? cannot : settingOn ? null : "desligada nas definições";
+        trHasEnglish = en != null && !en.isEmpty();
         if (off != null) {
             glog("tradução no aparelho: desligada (" + off + ")");
             if (!tv) try { CrashReporter.analise("traducao_aparelho", "desligada", off, 1.0, 0, 0, "traducao", url, player == null ? 0 : Math.max(0, player.getLength()), 1, "tradutor=desligado\nmotivo=" + off + "\n"); } catch (Throwable ignored) {}
-            return;
+            if (cannot != null) return;   // só desligada nas definições: não arranca sozinha, mas o botão do painel funciona
         }
         tradutor = new TradutorFlow(new TradutorFlow.Host() {
             @Override public android.content.Context ctx() { return PlayerActivity.this; }
@@ -2881,6 +2883,7 @@ public class PlayerActivity extends Activity {
             @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
             @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
             @Override public boolean testFake() { return fakeEng; }
+            @Override public void manualFailed(String why) { ui.post(() -> { if (destroyed || isFinishing()) return; PlayerActivity.this.notice(why, 5000); rebuildSubPanel(); }); }
             @Override public boolean metered() {
                 try { android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE); return cm != null && cm.isActiveNetworkMetered(); } catch (Throwable t) { return false; }
             }
@@ -2914,7 +2917,40 @@ public class PlayerActivity extends Activity {
                 if (tradutor != null && ac != null && ac != trCand && ac != enCand) tradutor.ptNotConfirmed(ac, n);
             });
         };
-        tradutor.start();
+        if (off == null) tradutor.start();
+        rebuildSubPanel();
+    }
+
+    // ---------- botão "Traduzir do inglês" (só telemóvel) ----------
+    private boolean trHasEnglish;      // há inglesas nos addons
+    private int trAskedTrack = -2;     // a faixa que estava ligada quando a pessoa pediu
+
+    /** há uma inglesa para traduzir e ainda não há tradução deste título */
+    private boolean canTranslate() {
+        if (tv || tradutor == null || trCand != null || player == null) return false;
+        if (trHasEnglish) return true;
+        MediaPlayer.TrackDescription[] t = player.getSpuTracks();
+        return SubLang.pickEnglish(trackIdsOf(t), trackNamesOf(t), embeddedSpu) != SubLang.NONE;
+    }
+
+    private void onTranslateClick() {
+        if (!canTranslate()) return;
+        if (tradutor.busy()) { notice("Já estou a traduzir. O filme pode continuar", 3000); return; }
+        trAskedTrack = player.getSpuTrack();
+        tradutor.request();
+        notice("A traduzir do inglês. O filme pode continuar", 4000);
+        rebuildSubPanel();
+    }
+
+    /** o painel aberto mostra as faixas e o botão como estão agora */
+    private void rebuildSubPanel() {
+        if (tv || !subPanelOpen || detailsView != null || subPanel == null) return;
+        ViewGroup p = (ViewGroup) subPanel.getParent();
+        if (p == null) return;
+        int y = panelScroll == null ? 0 : panelScroll.getScrollY();
+        closeSubPanel();
+        openSubPanel();
+        if (panelScroll != null) { final android.widget.ScrollView s = panelScroll; s.post(() -> s.scrollTo(0, y)); }
     }
 
     /** a tradução ficou pronta: junta-a como mais uma faixa ("PT (tradução no aparelho)") e, se não há PT melhor nem escolha da pessoa, ativa-a */
@@ -2923,7 +2959,7 @@ public class PlayerActivity extends Activity {
         if (!subsAttached) { ui.postDelayed(() -> lateAttachTr(r), 1000); return; }
         boolean plain = false;
         for (SubtitleSync.Cand c : cands) if (c != trCand) plain = true;
-        if (plain && !r.forced) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
+        if (plain && !r.forced && !r.manual) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
         java.io.File dir = new java.io.File(getCacheDir(), "legendas");
         if (!dir.exists()) dir.mkdirs();
         SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
@@ -2946,11 +2982,13 @@ public class PlayerActivity extends Activity {
         try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
-            if (userPickedSub) { notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
+            if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); }
+            else if (userPickedSub || r.manual) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
             player.setSpuTrack(id);
             panelTrack = id;
             syncDelayToTrack(id);
             notice("Legenda em português (tradução no aparelho) pronta", 4000);
+            rebuildSubPanel();
         });
     }
 
@@ -3448,6 +3486,17 @@ public class PlayerActivity extends Activity {
         TextView title = text("Legendas", 19, true);
         title.setTypeface(PlayerUi.font(this, 600));
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (canTranslate()) {
+            boolean busy = tradutor.busy();
+            TextView tr = syncButton(busy ? "A traduzir…" : "Traduzir do inglês");
+            tr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            tr.setPadding(dp(14), dp(5), dp(14), dp(5));
+            if (busy) tr.setAlpha(0.6f);
+            tr.setOnClickListener(v -> onTranslateClick());
+            LinearLayout.LayoutParams trl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            trl.rightMargin = dp(8);
+            head.addView(tr, trl);
+        }
         TextView details = syncButton("Detalhes");
         details.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         details.setPadding(dp(14), dp(5), dp(14), dp(5));

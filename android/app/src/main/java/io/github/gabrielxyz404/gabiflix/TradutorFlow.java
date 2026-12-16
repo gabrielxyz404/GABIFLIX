@@ -69,12 +69,14 @@ final class TradutorFlow {
         boolean askDownload(int mb);
         /** só nos APK de teste: salta o modelo e usa o motor de mentira */
         boolean testFake();
+        /** o pedido da pessoa (botão "Traduzir do inglês") acabou sem legenda: motivo em palavras simples */
+        void manualFailed(String why);
     }
 
     static final class Result {
         String srt, engineId = "", modelVersion = "";
         SubTranslate.Source source;
-        boolean hashMatch, cached, forced;
+        boolean hashMatch, cached, forced, manual;
         long extractMs, modelMs, loadMs, translateMs, totalMs, peakKb;
         int translated, total, skipped;
         String enName = "", trace = "";
@@ -107,6 +109,8 @@ final class TradutorFlow {
         step("fim: " + result + (problem == null || problem.isEmpty() ? "" : " (" + problem + ")"));
         reported = true;
         h.report(bodyOf(r == null ? new Result() : r, problem, t0), result);
+        // "não é preciso, há PT" só acontece no arranque automático: se a pessoa pediu entretanto, launch volta a correr
+        if (manual && !result.equals("nao_precisa")) { manual = false; h.manualFailed(TradutorRegras.plainReason(result)); }
     }
 
     TradutorFlow(Host host, List<SubtitleSync.Found> english) { this.h = host; this.en = english == null ? new ArrayList<>() : new ArrayList<>(english); }
@@ -132,6 +136,11 @@ final class TradutorFlow {
     /** depois da procura nos addons: espera (sem bloquear nada) que se perceba se há PT e, se não houver, traduz */
     void start() { launch(false); }
 
+    /** a pessoa pediu: traduz mesmo que haja PT, sem esperar por ninguém */
+    private volatile boolean manual = false;
+    void request() { manual = true; step("pedida pela pessoa (botão)"); launch(false); }
+    boolean busy() { return manual && running; }
+
     /** o motor de sincronização recusou esta candidata PT; se foram TODAS, a tradução da inglesa que prova a versão passa a ser último recurso */
     void ptNotConfirmed(Object cand, int ptCandidates) {
         synchronized (rejected) {
@@ -149,7 +158,7 @@ final class TradutorFlow {
     private void launch(final boolean forced) {
         if (running || delivered || cancelled) return;
         running = true;
-        Thread t = new Thread(() -> { try { run(forced); } catch (Throwable x) { end("erro", new Result(), x.toString(), SystemClock.elapsedRealtime()); } finally { running = false; } }, "gf-traducao");
+        Thread t = new Thread(() -> { try { run(forced); } catch (Throwable x) { end("erro", new Result(), x.toString(), SystemClock.elapsedRealtime()); } finally { running = false; if (manual && !delivered && !gone()) launch(false); } }, "gf-traducao");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);
         t.start();
@@ -163,14 +172,14 @@ final class TradutorFlow {
         step("arrancou" + (forced ? " (forçada: o sincronizador recusou as PT)" : "") + "; inglesas do addon: " + en.size());
         { Result r0 = new Result(); r0.forced = forced; h.report(bodyOf(r0, null, t0), "arrancou"); }
         // as legendas baixadas ainda não estarem ligadas (vídeo por arrancar) não pode travar a tradução: espera-se pouco e segue-se
-        for (int i = 0; i < 40 && !h.subsAttached() && !gone(); i++) nap(500);
+        for (int i = 0; i < 40 && !h.subsAttached() && !gone() && !manual; i++) nap(500);
         if (gone()) return;
         if (!h.subsAttached()) step("as legendas baixadas ainda não estão ligadas ao leitor; segue mesmo assim");
-        if (!forced) {
+        if (!forced && !manual) {
             // o addon de IA tem a primeira vez: espera o fim do pedido dele (com paciência) e uma folga para a faixa entrar
-            if (h.aiStarted()) { step("o addon de IA tem a primeira vez: a esperar por ele"); for (int i = 0; i < 1200 && h.aiPending() && !gone(); i++) nap(500); nap(4000); }
+            if (h.aiStarted()) { step("o addon de IA tem a primeira vez: a esperar por ele"); for (int i = 0; i < 1200 && h.aiPending() && !gone() && !manual; i++) nap(500); if (!manual) nap(4000); }
             if (gone()) return;
-            if (h.ptAvailable() || h.embeddedPtFull()) { end("nao_precisa", null, "há legenda PT", t0); return; }
+            if (!manual && (h.ptAvailable() || h.embeddedPtFull())) { end("nao_precisa", null, "há legenda PT", t0); return; }
         }
         final Result r = new Result();
         r.forced = forced;
@@ -241,6 +250,8 @@ final class TradutorFlow {
             for (int i = 0; i < texts.size(); i++) for (int j = i + 1; j < texts.size(); j++) {
                 if (TradutorRegras.agree(starts.get(i), starts.get(j))) { enText = texts.get(i)[1]; enId = "c:" + texts.get(i)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(i)[2]; break outer; }
             }
+            // a pessoa pediu e só há uma inglesa sem prova de versão: serve na mesma (o acerto pelo áudio trata dos tempos)
+            if (enText == null && manual && !texts.isEmpty()) { enText = texts.get(0)[1]; enId = "c:" + texts.get(0)[0]; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = false; r.enName = texts.get(0)[2]; step("só há uma inglesa, sem confirmação da versão: usa-se porque foi pedida"); }
         }
         r.extractMs = SystemClock.elapsedRealtime() - x0;
         if (enText == null || gone()) { if (!gone()) end("sem_fonte_en", r, "nenhuma legenda inglesa utilizável (embutida: " + why1 + "; hash/consenso: " + en.size() + " do addon)", t0); return; }
@@ -313,6 +324,8 @@ final class TradutorFlow {
         synchronized (trace) { for (String t : trace) tb.append("  ").append(t).append('\n'); }
         r.trace = tb.toString();
         delivered = true;
+        r.manual = manual;
+        manual = false;
         h.deliver(r);
     }
 

@@ -8,6 +8,16 @@ final class TradutorRegras {
 
     static final int MIN_CUES = 40;
 
+    /** o fim de um pedido da pessoa, em palavras simples */
+    static String plainReason(String result) {
+        switch (result) {
+            case "sem_fonte_en": return "Não encontrei uma legenda em inglês que dê para traduzir";
+            case "modelo_recusado": return "Tradução cancelada: falta descarregar o tradutor";
+            case "adiada": return "O telemóvel está com pouca memória livre. Tenta mais tarde";
+            default: return "Não consegui traduzir a legenda. Tenta outra vez";
+        }
+    }
+
     /** a definição vem do site pelo extra; ausente = ligada (omissão do telemóvel) */
     static boolean settingOn(String extra) { return extra == null || !(extra.equals("0") || extra.equalsIgnoreCase("false")); }
 
