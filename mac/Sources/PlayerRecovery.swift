@@ -26,6 +26,8 @@ struct StallWatchdog {
     var endTolMs: Int64 = 8000
     /// espera mínima entre dois refazeres (por erro imediato), em segundos
     var minGap: Double = 3
+    /// abaixo disto, sem duração conhecida, um "terminou" é uma fonte que morreu ao abrir
+    var minPlayedMs: Int64 = 5000
 
     private(set) var lastTimeMs: Int64 = -1
     private(set) var progressAt: Double = 0
@@ -56,6 +58,10 @@ struct StallWatchdog {
         if userPaused || state == .paused { reset(now: now, timeMs: timeMs); healthySince = nil; return .none }
 
         let nearEnd = lengthMs > 0 && timeMs >= lengthMs - endTolMs
+        // "terminou" sem duração e sem ter andado: a fonte morreu ao abrir; não é o fim do filme, não se fecha o leitor (igual ao PlayerRecovery.java)
+        if (state == .ended || state == .stopped) && lengthMs <= 0 && timeMs < minPlayedMs {
+            return rebuild(now: now, timeMs: max(0, timeMs), why: "a fonte fechou sem tocar")
+        }
         switch state {
         case .ended:
             if lengthMs <= 0 || nearEnd { return .finish }
