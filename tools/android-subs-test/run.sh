@@ -150,7 +150,7 @@ if [ "$P" = tel ]; then
   ENFAIL=0
   # (i) sem PT e com a tradução desligada: o inglês está no menu, NÃO se liga sozinho, e liga-se quando a pessoa o escolhe
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "INGLES-VIDEO"
-  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTraducao 0
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTraducao 0 --es gfTrace 1
   for t in $(seq 1 16); do sleep 5; glog | grep -q 'inglês no menu: a do vídeo' && break; done
   sleep 6; snap 13e-ingles-nao-liga-sozinho
   pause; show_controls; click "Legendas"; sleep 1; snap 13f-ingles-menu; texts enmenu
