@@ -78,7 +78,10 @@ public class TradutorNativoTest {
         String en = sb.toString();
         List<SubTranslate.Entry> es = SubTranslate.parse(en);
         {
-            SubTranslate.Stats st = SubTranslate.translate(es, eng, 0, 48, 0, null, null);
+            // como no telemóvel: lotes pequenos primeiro; "primeiras" = quando o leitor já tem falas para mostrar (24)
+            final long t0 = System.nanoTime();
+            final long[] first = {0};
+            SubTranslate.Stats st = SubTranslate.translate(es, eng, 0, 12, 48, 0, null, (d, t) -> { if (first[0] == 0 && d >= 24) { first[0] = (System.nanoTime() - t0) / 1_000_000; System.out.println("GFTR primeiras falas=" + d + " ms=" + first[0]); } });
             String pt = SubTranslate.toSrt(es);
             long peak = NativeBergamot.peakRssKb();
             String line = "GFTR filme falas=" + st.total + " traduzidas=" + st.translated + " musica=" + st.skippedMusic + " ms=" + st.ms + " pico_mb=" + peak / 1024 + " falhas=" + st.failedBatches;
