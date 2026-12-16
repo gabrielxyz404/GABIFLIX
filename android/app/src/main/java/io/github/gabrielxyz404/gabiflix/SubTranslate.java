@@ -205,6 +205,12 @@ public final class SubTranslate {
      * Um lote que falha deixa as suas falas por traduzir (nunca inventa texto) e conta em failedBatches; 3 falhas seguidas param.
      */
     public static Stats translate(List<Entry> es, Engine eng, long startMs, int batch, long budgetMs, java.util.function.BooleanSupplier stop, Progress pr) {
+        return translate(es, eng, startMs, batch, batch, budgetMs, stop, pr);
+    }
+
+    /** {@code firstBatch}: tamanho do 1.º lote (os seguintes duplicam até {@code batch}): as primeiras falas saem logo, o resto vai em lotes grandes */
+    public static Stats translate(List<Entry> es, Engine eng, long startMs, int firstBatch, int batch, long budgetMs, java.util.function.BooleanSupplier stop, Progress pr) {
+        int size = Math.max(1, Math.min(firstBatch, batch));
         Stats st = new Stats();
         st.total = es.size();
         long t0 = System.nanoTime();
@@ -217,7 +223,7 @@ public final class SubTranslate {
                 if (e.music) { st.skippedMusic++; }
                 else cur.add(e);
             }
-            boolean flush = cur.size() >= batch || (p == ord.length && !cur.isEmpty());
+            boolean flush = cur.size() >= size || (p == ord.length && !cur.isEmpty());
             if (!flush) continue;
             if (stop != null && stop.getAsBoolean() || budgetMs > 0 && (System.nanoTime() - t0) / 1_000_000 > budgetMs) { st.stopped = true; break; }
             String[] src = new String[cur.size()];
@@ -235,6 +241,7 @@ public final class SubTranslate {
                 if (++fails >= 3) { st.stopped = true; break; }
             }
             cur.clear();
+            size = Math.min(batch, size * 2);
             if (pr != null) pr.onBatch(st.translated, st.total - st.skippedMusic);
         }
         st.ms = (System.nanoTime() - t0) / 1_000_000;

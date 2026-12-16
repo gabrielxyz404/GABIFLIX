@@ -174,6 +174,25 @@ if [ "$P" = tel ]; then
   grep -q 'inglesa do addon confirmada pelo índice do vídeo' $OUT/ingles-addon-log.txt || { note "FALHA INGLES: não usou a inglesa inteira do addon"; ENFAIL=1; }
   grep -q 'faixa "PT (tradução no aparelho)" pronta' $OUT/ingles-addon-log.txt || { note "FALHA INGLES: a traduzida não entrou"; ENFAIL=1; }
   pause; show_controls; click "Legendas"; sleep 1; snap 13h-addon-menu; texts enaddon
+
+  # (ii-a) tradução por partes: as primeiras falas entram antes de o resto estar feito; e na segunda vez já está guardada
+  adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "TRADUCAO-PARTES"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es gfTrLento 9000 --es type movie --es id tt0000002 --es gfSubsBase http://10.0.2.2:8001
+  for t in $(seq 1 40); do sleep 2; glog | grep -q 'tradução no aparelho: faixa' && break; done
+  glog | grep -q 'tradução no aparelho: completa' && note "FALHA PARTES (cenário): acabou depressa demais para provar"
+  sleep 1; snap 13m-primeiras-falas
+  for t in $(seq 1 30); do glog | grep -q 'tradução no aparelho: completa' && break; sleep 3; done
+  sleep 4; snap 13n-completa
+  glog | grep -E "tradução no aparelho|legenda do app|FATAL" | tee -a $LOG | tee $OUT/partes-log.txt
+  grep -q 'pronta (fonte .*primeiras' $OUT/partes-log.txt || { note "FALHA PARTES: as primeiras falas não entraram antes do fim"; ENFAIL=1; }
+  grep -q 'tradução no aparelho: completa' $OUT/partes-log.txt || { note "FALHA PARTES: o resto não se juntou"; ENFAIL=1; }
+  adb shell am force-stop $PKG; sleep 2
+  adb shell run-as $PKG sh -c 'rm -rf cache/*' 2>/dev/null || adb shell rm -rf /data/data/$PKG/cache/*   # limpar a cache do sistema não pode apagar as traduções
+  adb logcat -c; mark "TRADUCAO-GUARDADA"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es type movie --es id tt0000002 --es gfSubsBase http://10.0.2.2:8001
+  for t in $(seq 1 30); do sleep 2; glog | grep -q 'tradução no aparelho: faixa' && break; done
+  glog | grep -E "tradução no aparelho" | tee -a $LOG | tee $OUT/guardada-log.txt
+  grep -q 'já estava traduzid\|já estava traduzido' $OUT/guardada-log.txt || { note "FALHA GUARDADA: voltou a traduzir"; ENFAIL=1; }
   kill $ADDON 2>/dev/null
 
   # (ii-b) há PT e há inglês no vídeo: o botão traduz na mesma, sem apagar as PT, e liga a traduzida

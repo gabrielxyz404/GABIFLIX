@@ -68,6 +68,17 @@ public class SubTranslateTest {
         assertEquals("Hello there.", f.seen.get(1));
     }
 
+    @Test public void primeirosLotesPequenosDepoisGrandes() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 100; i++) b.append(i + 1).append('\n').append(SubTranslate.fmt(i * 3000L)).append(" --> ").append(SubTranslate.fmt(i * 3000L + 2000)).append("\nLine number ").append(i).append("\n\n");
+        List<SubTranslate.Entry> es = SubTranslate.parse(b.toString());
+        final java.util.ArrayList<Integer> done = new java.util.ArrayList<>();
+        SubTranslate.Stats st = SubTranslate.translate(es, new Fake(), 150_000, 12, 48, 0, null, (d, t) -> done.add(d));
+        assertEquals(java.util.Arrays.asList(12, 36, 84, 100), done);
+        assertEquals(100, st.translated);
+        assertEquals(100, SubTranslate.parse(SubTranslate.toSrt(es)).size());
+    }
+
     @Test public void parcialSoTemAsTraduzidas() {
         List<SubTranslate.Entry> es = SubTranslate.parse(SRT);
         final int[] n = {0};

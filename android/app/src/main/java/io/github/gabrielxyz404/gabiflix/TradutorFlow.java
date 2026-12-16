@@ -31,15 +31,19 @@ import java.util.concurrent.atomic.AtomicReference;
  * e entrega-a ao leitor como mais uma faixa "PT (tradução no aparelho)". O vídeo nunca espera. A traduzida tem EXATAMENTE os tempos da inglesa; o motor de
  * sincronização (que não se toca) trata-a como qualquer outra PT. Último recurso: nunca substitui uma PT utilizável.
  *
- * Fonte da inglesa, por ordem: (1) a EMBUTIDA no próprio ficheiro (MKV, lida pelo índice sem baixar o filme: os tempos são os do ficheiro que está a tocar);
- * (2) a do addon que casa com o hash do ficheiro; (3) uma do addon sem hash que outra do addon confirma pelos tempos (consenso). Cache por título + ficheiro + legenda
+ * Rapidez: começa logo que os addons dizem que não há PT (não espera pelo vídeo nem pelo addon de IA), a partir da posição do filme, e entrega as primeiras falas em
+ * segundos; o resto junta-se à mesma faixa. Se afinal o ficheiro traz PT, pára sem mostrar nada.
+ *
+ * Fonte da inglesa, por ordem: (1) a do addon que casa com o hash do ficheiro (prova a versão e vem num só pedido); (2) a embutida no próprio ficheiro (MKV, pelo
+ * índice), ou a do addon que bate com esse índice; (3) uma do addon que outra confirma pelos tempos (consenso). Guardadas para sempre (storeDir) por título + ficheiro + legenda
  * inglesa + modelo: cada título traduz-se uma só vez. Quando a PT que havia foi recusada pelo motor de sincronização em TODAS as candidatas (outra versão do filme),
  * a tradução também é último recurso válido, mas só com (1) ou (2), que provam a versão.
  */
 final class TradutorFlow {
     static final String EXTRA = "gfTraducao";
-    static final long MAX_AGE_MS = 90L * 86_400_000L;
-    static final int MAX_CACHE_FILES = 60, MIN_CUES = TradutorRegras.MIN_CUES;
+    /** as traduções ficam guardadas na app (não na cache do sistema) e não caducam; só saem as mais antigas se passarem de MAX_CACHE_FILES (~80 KB cada) */
+    static final long MAX_AGE_MS = Long.MAX_VALUE;
+    static final int MAX_CACHE_FILES = 1500, MIN_CUES = TradutorRegras.MIN_CUES;
 
     interface Host {
         Context ctx();
@@ -56,6 +60,8 @@ final class TradutorFlow {
         String titleId();
         String fileId();
         String videoUrl();
+        /** onde o filme está (ms): a tradução começa por aí */
+        long positionMs();
         /** texto UTF-8 de uma legenda do addon (null se falhou); o endereço nunca vai para o registo */
         String fetchText(String url);
         void log(String s);
@@ -69,6 +75,8 @@ final class TradutorFlow {
         boolean askDownload(int mb);
         /** só nos APK de teste: salta o modelo e usa o motor de mentira */
         boolean testFake();
+        /** só nos APK de teste: atraso por lote do motor de mentira (ms) */
+        long testSlowMs();
         /** o pedido da pessoa (botão "Traduzir do inglês") acabou sem legenda: motivo em palavras simples */
         void manualFailed(String why);
     }
@@ -77,6 +85,9 @@ final class TradutorFlow {
         String srt, engineId = "", modelVersion = "";
         SubTranslate.Source source;
         boolean hashMatch, cached, forced, manual;
+        /** ainda só as primeiras falas: o resto chega em entregas seguintes */
+        boolean partial;
+        long firstMs;
         long extractMs, modelMs, loadMs, translateMs, totalMs, peakKb;
         int translated, total, skipped;
         String enName = "", trace = "";
@@ -116,6 +127,16 @@ final class TradutorFlow {
     TradutorFlow(Host host, List<SubtitleSync.Found> english) { this.h = host; this.en = english == null ? new ArrayList<>() : new ArrayList<>(english); }
 
     // ---------- quando se pode traduzir ----------
+    static File storeDir(Context c) { return new File(c.getNoBackupFilesDir(), "traducoes"); }
+
+    /** as traduções feitas antes desta versão estavam na cache do sistema: passam para o sítio definitivo */
+    private static void adopt(File old, File store) {
+        File[] fs = old.listFiles((d, n) -> n.length() == 44 && n.endsWith(".srt"));
+        if (fs == null || fs.length == 0) return;
+        store.mkdirs();
+        for (File f : fs) { File to = new File(store, f.getName()); if (to.exists() || !f.renameTo(to)) f.delete(); }
+    }
+
     static File modelDir(Context c) { return new File(c.getFilesDir(), "traducao/enpt"); }
 
     /** só no telemóvel de 64 bits com a biblioteca no APK e RAM que chegue; a TV nunca (nem tenta carregar a biblioteca) */
@@ -160,32 +181,48 @@ final class TradutorFlow {
         running = true;
         Thread t = new Thread(() -> { try { run(forced); } catch (Throwable x) { end("erro", new Result(), x.toString(), SystemClock.elapsedRealtime()); } finally { running = false; if (manual && !delivered && !gone()) launch(false); } }, "gf-traducao");
         t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
         t.start();
     }
 
     private boolean gone() { return cancelled || h.dead(); }
+    /** já se sabe que a tradução não faz falta (há PT e ninguém a pediu) */
+    private boolean needless(boolean forced) { return !forced && !manual && !shown && (h.ptAvailable() || h.embeddedPtFull()); }
+    private boolean stop(boolean forced) { return gone() || needless(forced); }
+    /** o leitor já mostra as primeiras falas */
+    private volatile boolean shown = false;
+
+    /** espera que o leitor conheça as faixas do ficheiro (só aí se sabe se ele traz PT); no máximo 20 s */
+    private void awaitAttached() { for (int i = 0; i < 100 && !h.subsAttached() && !gone(); i++) nap(200); }
+
+    /** textos das inglesas do addon, pedidos todos ao mesmo tempo e uma só vez */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.FutureTask<String>> texts = new java.util.concurrent.ConcurrentHashMap<>();
+    private java.util.concurrent.FutureTask<String> ask(String url) {
+        java.util.concurrent.FutureTask<String> f = new java.util.concurrent.FutureTask<>(() -> h.fetchText(url)), old = texts.putIfAbsent(url, f);
+        if (old != null) return old;
+        Thread t = new Thread(f, "gf-tradutor-en");
+        t.setDaemon(true);
+        t.start();
+        return f;
+    }
+    private String textOf(String url) { try { return ask(url).get(30, TimeUnit.SECONDS); } catch (Throwable t) { return null; } }
+
     private void nap(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { cancelled = true; } }
 
     private void run(boolean forced) {
         final long t0 = SystemClock.elapsedRealtime();
         step("arrancou" + (forced ? " (forçada: o sincronizador recusou as PT)" : "") + "; inglesas do addon: " + en.size());
         { Result r0 = new Result(); r0.forced = forced; h.report(bodyOf(r0, null, t0), "arrancou"); }
-        // as legendas baixadas ainda não estarem ligadas (vídeo por arrancar) não pode travar a tradução: espera-se pouco e segue-se
-        for (int i = 0; i < 40 && !h.subsAttached() && !gone() && !manual; i++) nap(500);
-        if (gone()) return;
-        if (!h.subsAttached()) step("as legendas baixadas ainda não estão ligadas ao leitor; segue mesmo assim");
-        if (!forced && !manual) {
-            // o addon de IA tem a primeira vez: espera o fim do pedido dele (com paciência) e uma folga para a faixa entrar
-            if (h.aiStarted()) { step("o addon de IA tem a primeira vez: a esperar por ele"); for (int i = 0; i < 1200 && h.aiPending() && !gone() && !manual; i++) nap(500); if (!manual) nap(4000); }
-            if (gone()) return;
-            if (!manual && (h.ptAvailable() || h.embeddedPtFull())) { end("nao_precisa", null, "há legenda PT", t0); return; }
-        }
+        // não se espera por ninguém: sem PT nos addons começa-se já; se o vídeo afinal trouxer PT (só se sabe quando arranca), pára-se
+        if (needless(forced)) { end("nao_precisa", null, "há legenda PT", t0); return; }
         final Result r = new Result();
         r.forced = forced;
-        File cdir = new File(h.ctx().getCacheDir(), "traducao");
+        File cdir = new File(h.ctx().getCacheDir(), "traducao"), store = storeDir(h.ctx());
+        adopt(cdir, store);
         String ver = TradutorModelo.version(modelDir(h.ctx()));
-        String engineId = "bergamot-enpt-" + (ver == null ? "?" : ver);
+        final boolean fake = h.testFake();
+        if (fake && ver == null) ver = "teste";
+        String engineId = fake ? "fake" : "bergamot-enpt-" + (ver == null ? "?" : ver);
         String title = h.titleId() == null ? "" : h.titleId(), file = h.fileId() == null ? "" : h.fileId();
 
         // 1) já traduzida antes? (cada título só uma vez)
@@ -195,12 +232,16 @@ final class TradutorFlow {
             for (SubtitleSync.Found f : en) ids.add(new String[]{(f.hashMatch ? "h:" : "c:") + f.url, f.hashMatch ? "hash" : "consenso"});
             for (String[] id : ids) {
                 if (forced && id[1].equals("consenso")) continue;
-                String srt = SubTranslate.cacheGet(cdir, SubTranslate.cacheKey(title, file, id[0], engineId), MAX_AGE_MS, System.currentTimeMillis());
+                String srt = SubTranslate.cacheGet(store, SubTranslate.cacheKey(title, file, id[0], engineId), MAX_AGE_MS, System.currentTimeMillis());
                 if (srt == null) continue;
                 r.srt = srt; r.cached = true; r.engineId = engineId; r.modelVersion = ver;
                 r.source = id[1].equals("embutida") ? SubTranslate.Source.EMBEDDED : id[1].equals("hash") ? SubTranslate.Source.HASH : SubTranslate.Source.CONSENSUS;
                 r.hashMatch = r.source != SubTranslate.Source.CONSENSUS;
                 r.totalMs = SystemClock.elapsedRealtime() - t0;
+                touch(store, SubTranslate.cacheKey(title, file, id[0], engineId));
+                awaitAttached();
+                if (gone()) return;
+                if (needless(forced)) { end("nao_precisa", null, "há legenda PT no vídeo", t0); return; }
                 step("já estava traduzida (cache, fonte " + r.source.label + ")");
                 deliver(r);
                 return;
@@ -211,14 +252,25 @@ final class TradutorFlow {
         String enText = null, enId = null;
         long x0 = SystemClock.elapsedRealtime();
         String why1 = "";
-        EmbeddedSubs.Src es = EmbeddedSubs.source(h.videoUrl());
-        if (es != null) {
+        for (int i = 0; i < en.size() && i < 4; i++) ask(en.get(i).url);
+        // a que casa com o ficheiro pelo hash já prova a versão: não se espera pelo vídeo
+        for (SubtitleSync.Found f : en) {
+            if (!f.hashMatch) continue;
+            String t = textOf(f.url);
+            if (stop(forced)) break;
+            if (t != null && TradutorRegras.isEnglishSrt(t)) { enText = t; enId = "h:" + f.url; r.source = SubTranslate.Source.HASH; r.hashMatch = true; r.enName = f.origin; step("inglesa do addon que casa com o ficheiro"); break; }
+        }
+        if (enText == null && !gone()) awaitAttached();   // o vídeo abre primeiro: só depois se lê o índice dele
+        if (!gone() && needless(forced)) { end("nao_precisa", null, "há legenda PT", t0); return; }
+        EmbeddedSubs.Src es = enText != null ? null : EmbeddedSubs.source(h.videoUrl());
+        if (enText != null) why1 = "não foi preciso";
+        else if (es != null) {
             try {
                 // primeiro só o índice do vídeo (poucos pedidos): se a inglesa de um addon bater com ele, usa-se essa, que vem inteira num só pedido
-                EmbeddedSubs.Out o = EmbeddedSubs.extractEnglish(es, () -> gone(), SystemClock.uptimeMillis() + 240_000L, m -> h.log("tradução no aparelho: embutida: " + m), idx -> {
+                EmbeddedSubs.Out o = EmbeddedSubs.extractEnglish(es, () -> stop(forced), SystemClock.uptimeMillis() + 240_000L, m -> h.log("tradução no aparelho: embutida: " + m), idx -> {
                     for (SubtitleSync.Found f : en) {
                         if (gone()) return null;
-                        String s = TradutorRegras.fitToIndex(h.fetchText(f.url), idx);
+                        String s = TradutorRegras.fitToIndex(textOf(f.url), idx);
                         if (s != null) return s;
                     }
                     step("nenhuma inglesa do addon bate com o índice do vídeo (" + en.size() + "); lê a do vídeo devagar");
@@ -230,17 +282,13 @@ final class TradutorFlow {
         } else why1 = "endereço do vídeo não suportado";
         if (enText == null) step("sem inglesa embutida (" + why1 + ")");
         if (gone()) return;
-        if (enText == null) for (SubtitleSync.Found f : en) {
-            if (!f.hashMatch) continue;
-            String t = h.fetchText(f.url);
-            if (t != null && TradutorRegras.isEnglishSrt(t)) { enText = t; enId = "h:" + f.url; r.source = SubTranslate.Source.HASH; r.hashMatch = true; r.enName = f.origin; break; }
-        }
+        if (needless(forced)) { end("nao_precisa", null, "há legenda PT", t0); return; }
         if (enText == null && !forced) {
             ArrayList<String[]> texts = new ArrayList<>();   // {url, texto}
             ArrayList<long[]> starts = new ArrayList<>();
             for (SubtitleSync.Found f : en) {
                 if (f.hashMatch || texts.size() >= 3) continue;
-                String t = h.fetchText(f.url);
+                String t = textOf(f.url);
                 if (t == null || !TradutorRegras.isEnglishSrt(t)) continue;
                 long[] st = SubtitleAlign.alignStarts(t);
                 if (st == null || st.length < MIN_CUES) continue;
@@ -256,12 +304,30 @@ final class TradutorFlow {
         r.extractMs = SystemClock.elapsedRealtime() - x0;
         if (enText == null || gone()) { if (!gone()) end("sem_fonte_en", r, "nenhuma legenda inglesa utilizável (embutida: " + why1 + "; hash/consenso: " + en.size() + " do addon)", t0); return; }
 
+        // o mesmo texto inglês já foi traduzido para outra cópia deste título: serve tal e qual
+        String textId = "t:" + SubTranslate.cacheKey("", enText, "");
+        if (ver != null) {
+            String srt = SubTranslate.cacheGet(store, SubTranslate.cacheKey(title, textId, engineId), MAX_AGE_MS, System.currentTimeMillis());
+            if (srt != null) {
+                r.srt = srt; r.cached = true; r.engineId = engineId; r.modelVersion = ver;
+                try { SubTranslate.cachePut(store, SubTranslate.cacheKey(title, file, enId, engineId), srt, true); } catch (Throwable ignored) {}
+                r.totalMs = SystemClock.elapsedRealtime() - t0;
+                awaitAttached();
+                if (gone()) return;
+                if (needless(forced)) { end("nao_precisa", null, "há legenda PT no vídeo", t0); return; }
+                step("este texto já estava traduzido (outra cópia do título)");
+                deliver(r);
+                return;
+            }
+        }
+
         // 3) o modelo (36 MB, só da primeira vez)
         File md = modelDir(h.ctx());
         long m0 = SystemClock.elapsedRealtime();
-        final boolean fake = h.testFake();
-        if (fake && ver == null) { ver = "teste"; engineId = "fake"; }
         if (ver == null) {
+            awaitAttached();   // não se descarrega nem se pergunta nada antes de saber que faz falta
+            if (gone()) return;
+            if (needless(forced)) { end("nao_precisa", null, "há legenda PT", t0); return; }
             int mb = (int) (TradutorModelo.APPROX_BYTES / 1_000_000L);
             if (h.metered()) {
                 step("rede com limite de dados: a perguntar antes de descarregar o modelo (" + mb + " MB)");
@@ -288,15 +354,18 @@ final class TradutorFlow {
 
         // 4) traduzir no processo à parte
         cdir.mkdirs();
-        File in = new File(cdir, "in-" + android.os.Process.myPid() + ".srt"), out = new File(cdir, "out-" + android.os.Process.myPid() + ".srt");
+        File in = new File(cdir, "in-" + android.os.Process.myPid() + ".srt"), out = new File(cdir, "out-" + android.os.Process.myPid() + ".srt"), part = new File(cdir, "part-" + android.os.Process.myPid() + ".srt");
         try {
             Files.write(in.toPath(), enText.getBytes(StandardCharsets.UTF_8));
-            out.delete();
-            step("a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + ver + ")");
+            out.delete(); part.delete();
+            final long from = Math.max(0, h.positionMs() - 10_000);
+            step("a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + ver + ", a partir de " + from / 1000 + " s)");
             Bundle b = new Bundle();
-            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver); if (fake) b.putBoolean("fake", true);
-            Bundle res = runService(b);
+            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver); b.putString("part", part.getPath()); b.putLong("startMs", from); if (fake) { b.putBoolean("fake", true); b.putLong("fakeSlowMs", h.testSlowMs()); }
+            final String fEn = engineId, fVer = ver;
+            Bundle res = runService(b, (done, total) -> first(r, part, done, total, fEn, fVer, t0), () -> stop(forced));
             if (gone()) return;
+            if (res == null && needless(forced)) { end("nao_precisa", null, "o vídeo traz legenda PT", t0); return; }
             if (res == null || !res.getBoolean("ok") || !out.isFile()) {
                 String err = res == null ? "sem resposta" : res.getString("err", "?");
                 fill(r, res);
@@ -308,19 +377,38 @@ final class TradutorFlow {
             String bad = TradutorRegras.validate(enText, srt);
             if (bad != null) { end("descartada", r, bad, t0); return; }
             r.srt = srt;
-            SubTranslate.cachePut(cdir, SubTranslate.cacheKey(title, file, enId, engineId), srt, true);
-            trim(cdir);
+            SubTranslate.cachePut(store, SubTranslate.cacheKey(title, file, enId, engineId), srt, true);
+            SubTranslate.cachePut(store, SubTranslate.cacheKey(title, textId, engineId), srt, true);
+            trim(store);
             r.totalMs = SystemClock.elapsedRealtime() - t0;
+            if (!shown) awaitAttached();
+            if (gone()) return;
+            if (needless(forced)) { end("nao_precisa", null, "há legenda PT no vídeo", t0); return; }
             deliver(r);
         } catch (Throwable t) {
             end("erro", r, t.toString(), t0);
-        } finally { in.delete(); out.delete(); new File(out.getPath() + ".tmp").delete(); }
+        } finally { in.delete(); out.delete(); part.delete(); new File(part.getPath() + ".tmp").delete(); new File(out.getPath() + ".tmp").delete(); }
     }
+
+    /** as falas já traduzidas vão logo para o leitor (a partir da posição do filme); o resto junta-se à mesma faixa à medida que fica pronto */
+    private void first(Result base, File part, int done, int total, String engineId, String ver, long t0) {
+        if (gone() || !h.subsAttached() || needless(base.forced)) return;
+        String srt;
+        try { srt = new String(Files.readAllBytes(part.toPath()), StandardCharsets.UTF_8); } catch (Throwable t) { return; }
+        if (!SubtitleText.looksPortuguese(srt)) return;
+        Result p = new Result();
+        p.partial = true; p.srt = srt; p.engineId = engineId; p.modelVersion = ver; p.source = base.source; p.hashMatch = base.hashMatch; p.forced = base.forced; p.manual = manual;
+        p.translated = done; p.total = total;
+        if (!shown) { shown = true; base.firstMs = SystemClock.elapsedRealtime() - t0; step("primeiras " + done + " falas prontas em " + String.format(Locale.ROOT, "%.1f", base.firstMs / 1000.0) + " s; o resto vai chegando"); }
+        h.deliver(p);
+    }
+
+    private static void touch(File dir, String key) { try { new File(dir, key + ".srt").setLastModified(System.currentTimeMillis()); } catch (Throwable ignored) {} }
 
     private void deliver(Result r) {
         if (gone()) return;
         step("pronta: " + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? " (cache)" : ""));
-        StringBuilder tb = new StringBuilder("passos:\n");
+        StringBuilder tb = new StringBuilder((r.firstMs > 0 ? String.format(Locale.ROOT, "primeiras_falas_s=%.1f\n", r.firstMs / 1000.0) : "") + "passos:\n");
         synchronized (trace) { for (String t : trace) tb.append("  ").append(t).append('\n'); }
         r.trace = tb.toString();
         delivered = true;
@@ -335,12 +423,15 @@ final class TradutorFlow {
         r.translated = res.getInt("translated"); r.total = res.getInt("total"); r.skipped = res.getInt("skipped");
     }
 
-    /** liga ao processo da tradução, pede e espera (até 12 min); null se não houve resposta. Largar a ligação (cancelar, sair do vídeo) mata o processo. */
-    private Bundle runService(final Bundle req) {
+    /** liga ao processo da tradução, pede e espera (até 12 min), entregando as partes; null se não houve resposta. Largar a ligação (cancelar, sair do vídeo) mata o processo. */
+    private interface Part { void on(int done, int total); }
+    private Bundle runService(final Bundle req, final Part onPart, final java.util.function.BooleanSupplier stop) {
+        final AtomicReference<int[]> news = new AtomicReference<>();
         final CountDownLatch done = new CountDownLatch(1);
         final AtomicReference<Bundle> res = new AtomicReference<>();
         final Messenger reply = new Messenger(new Handler(Looper.getMainLooper()) {
             @Override public void handleMessage(Message m) {
+                if (m.what == TradutorService.MSG_PROGRESS) news.set(new int[]{m.getData().getInt("done"), m.getData().getInt("total")});
                 if (m.what == TradutorService.MSG_DONE) { res.set(m.getData()); done.countDown(); }
             }
         });
@@ -360,7 +451,13 @@ final class TradutorFlow {
         conn = c;
         try {
             if (!h.ctx().bindService(new Intent(h.ctx(), TradutorService.class), c, Context.BIND_AUTO_CREATE)) return null;
-            for (int i = 0; i < 1440 && !gone(); i++) if (done.await(500, TimeUnit.MILLISECONDS)) break;
+            int[] last = null;   // a última parte é repetida enquanto não servir (o leitor ainda não conhecia as faixas)
+            for (int i = 0; i < 3600 && !stop.getAsBoolean(); i++) {
+                if (done.await(200, TimeUnit.MILLISECONDS)) break;
+                int[] n = news.getAndSet(null);
+                if (n != null) last = n;
+                if (last != null && (n != null || !shown)) onPart.on(last[0], last[1]);
+            }
         } catch (InterruptedException ignored) {
         } finally {
             ServiceConnection cc = conn;

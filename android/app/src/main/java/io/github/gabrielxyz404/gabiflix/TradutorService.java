@@ -20,10 +20,15 @@ import java.util.List;
  * Tradução no aparelho, num PROCESSO À PARTE (":traducao"): o Bergamot usa ~330 MB de RAM e é código nativo. Fora do processo do leitor, o vídeo nunca
  * perde memória para ele nem cai se ele falhar, e ao desligar (o leitor larga a ligação: ao sair do vídeo, ou quando acaba) o processo morre e a RAM volta toda.
  * Protocolo (Messenger): MSG_RUN {in, out, cfg, model} -> MSG_PROGRESS {done,total}* -> MSG_DONE {ok, err, loadMs, translateMs, translated, total, peakKb, skipped}.
+ * "part" recebe as falas já feitas (SRT incompleto, para o leitor ir mostrando).
  * O ficheiro de saída só aparece completo (escreve-se num .tmp e renomeia-se) e só se traduziu quase tudo; uma tradução incompleta nunca entra.
  */
 public final class TradutorService extends Service {
     static final int MSG_RUN = 1, MSG_PROGRESS = 2, MSG_DONE = 3;
+    /** prioridade das primeiras falas (há alguém à espera delas) e do resto */
+    private static final int FIRST_PRIORITY = 4, REST_PRIORITY = 9, FIRST_LINES = 200;
+    private static final int PART_MIN = 24;
+    private static final long PART_EVERY_MS = 2000;
     private volatile boolean cancelled = false;
     private Thread worker;
 
@@ -46,7 +51,7 @@ public final class TradutorService extends Service {
     @Override public void onDestroy() { cancelled = true; super.onDestroy(); Process.killProcess(Process.myPid()); }
 
     private void run(Bundle b, Messenger reply) {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_LOWEST);   // prioridade mínima: o vídeo e a interface vêm sempre primeiro
+        Process.setThreadPriority(FIRST_PRIORITY);   // abaixo do vídeo e da interface, mas ainda nos núcleos rápidos (a partir de 10 o Android manda para os lentos)
         Bundle res = new Bundle();
         SubTranslate.Engine eng = null;
         try {
@@ -63,10 +68,21 @@ public final class TradutorService extends Service {
             String en = new String(Files.readAllBytes(new File(b.getString("in")).toPath()), StandardCharsets.UTF_8);
             List<SubTranslate.Entry> es = SubTranslate.parse(en);
             final long[] lastTick = {0};
-            SubTranslate.Stats st = SubTranslate.translate(es, eng, 0, 48, 0, () -> cancelled, (done, total) -> {
+            final String part = b.getString("part");
+            final boolean[] calm = {false};
+            final long fakeSlow = b.getBoolean("fake") && BuildConfig.GF_BENCH ? b.getLong("fakeSlowMs", 0) : 0;
+            // da posição do filme para a frente, primeiro lotes pequenos: as primeiras falas saem em segundos e o leitor mostra-as enquanto o resto se traduz
+            SubTranslate.Stats st = SubTranslate.translate(es, eng, b.getLong("startMs", 0), 12, 48, 0, () -> cancelled, (done, total) -> {
+                if (fakeSlow > 0) SystemClock.sleep(fakeSlow);
+                if (!calm[0] && done >= FIRST_LINES) { calm[0] = true; Process.setThreadPriority(REST_PRIORITY); }
                 long now = SystemClock.elapsedRealtime();
-                if (now - lastTick[0] < 1500 || reply == null) return;
+                if (done < PART_MIN || now - lastTick[0] < PART_EVERY_MS || reply == null) return;
                 lastTick[0] = now;
+                if (part != null) try {
+                    File pf = new File(part), pt = new File(part + ".tmp");
+                    Files.write(pt.toPath(), SubTranslate.toSrt(es).getBytes(StandardCharsets.UTF_8));
+                    if (!pt.renameTo(pf)) return;
+                } catch (Throwable t) { return; }
                 Message pm = Message.obtain(null, MSG_PROGRESS);
                 pm.getData().putInt("done", done);
                 pm.getData().putInt("total", total);

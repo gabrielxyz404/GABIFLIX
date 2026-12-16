@@ -743,6 +743,7 @@ public class PlayerActivity extends Activity {
     private void overlayTick() {
         if (subOverlay == null) return;
         if (ovTicks++ % 5 == 0) {
+            if (player != null) posSnap = player.getTime();
             if (delayUnsaved && player != null) {
                 // o atraso foi posto antes de a legenda ativa ser conhecida: guarda agora (o ajuste manual persiste por fonte+legenda)
                 try {
@@ -2806,6 +2807,9 @@ public class PlayerActivity extends Activity {
     // ---------- tradução no aparelho (só telemóvel; a TV nunca): ver TradutorFlow ----------
     private TradutorFlow tradutor;
     private volatile SubtitleSync.Cand trCand;
+    private boolean trPartial;   // a faixa traduzida ainda está a receber falas
+    private int trLines;
+    private volatile long posSnap;   // a posição do filme, para as threads de fundo
 
     // ---------- inglês no painel (só telemóvel): é uma opção para a pessoa escolher; a app nunca o liga sozinha ----------
     private SubtitleSync.Cand enCand;
@@ -2883,6 +2887,8 @@ public class PlayerActivity extends Activity {
             @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
             @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
             @Override public boolean testFake() { return fakeEng; }
+            @Override public long testSlowMs() { try { return fakeEng ? Long.parseLong(gx("gfTrLento")) : 0; } catch (Throwable t) { return 0; } }
+            @Override public long positionMs() { long p = posSnap; return p > 0 ? p : startMs; }
             @Override public void manualFailed(String why) { ui.post(() -> { if (destroyed || isFinishing()) return; PlayerActivity.this.notice(why, 5000); rebuildSubPanel(); }); }
             @Override public boolean metered() {
                 try { android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE); return cm != null && cm.isActiveNetworkMetered(); } catch (Throwable t) { return false; }
@@ -2957,6 +2963,7 @@ public class PlayerActivity extends Activity {
     private void lateAttachTr(final TradutorFlow.Result r) {
         if (player == null || destroyed || isFinishing()) return;
         if (!subsAttached) { ui.postDelayed(() -> lateAttachTr(r), 1000); return; }
+        if (trCand != null) { if (trPartial && (!r.partial || r.translated >= trLines)) growTr(r); return; }
         boolean plain = false;
         for (SubtitleSync.Cand c : cands) if (c != trCand) plain = true;
         if (plain && !r.forced && !r.manual) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
@@ -2970,6 +2977,8 @@ public class PlayerActivity extends Activity {
         if (b == null) return;
         c.uri = b;
         trCand = c;
+        trPartial = r.partial;
+        trLines = r.translated;
         final java.util.HashSet<Integer> before = trackIds();
         try { player.addSlave(0 /* legenda */, b, false); }
         catch (Throwable th) { glog("tradução no aparelho: o libVLC não aceitou a faixa: " + th); return; }
@@ -2978,8 +2987,8 @@ public class PlayerActivity extends Activity {
         cands.add(c);
         candsSnap = new ArrayList<>(cands);
         subLabels.add(SubTranslate.LABEL);
-        glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
-        try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
+        glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + (r.partial ? "primeiras " : "") + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
+        if (!r.partial) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
             if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); }
@@ -2990,6 +2999,26 @@ public class PlayerActivity extends Activity {
             notice("Legenda em português (tradução no aparelho) pronta", 4000);
             rebuildSubPanel();
         });
+    }
+
+    /** mais falas traduzidas para a faixa que já está no leitor: troca o texto sem tocar na faixa nem no que está no ecrã */
+    private void growTr(final TradutorFlow.Result r) {
+        final SubtitleSync.Cand c = trCand;
+        trLines = r.translated;
+        c.text = r.srt; c.rawText = r.srt;
+        if (ovExec == null) startOvParse(c);
+        else ovExec.execute(() -> {
+            try {
+                final SubtitleOverlay o = SubtitleOverlay.parse(r.srt);
+                final long last = lastCueEnd(r.srt);
+                ovCache.put(c, o);
+                ui.post(() -> { c.lastMs = last; if (ovCand == c) ovCues = o; });
+            } catch (Throwable t) { glog("tradução no aparelho: não leu as falas novas: " + t); }
+        });
+        if (r.partial) return;
+        trPartial = false;   // completa: a partir daqui o acerto pelo áudio pode usá-la
+        glog("tradução no aparelho: completa (" + r.translated + " falas, " + r.translateMs / 1000 + " s)");
+        try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
     }
 
     /** texto UTF-8 de uma legenda baixada (null se não for legenda): gzip/zip, BOM, UTF-16, cp1252, ASS, fins de linha (ver SubtitleText) */
@@ -3209,7 +3238,10 @@ public class PlayerActivity extends Activity {
         @Override public long timeMs() { return player == null ? 0 : player.getTime(); }
         @Override public long durationMs() { return player == null ? 0 : player.getLength(); }
         @Override public String url() { return url; }
-        @Override public SubtitleSync.Cand activeCand() { return player == null ? null : candForTrack(player.getSpuTrack(), player.getSpuTracks()); }
+        @Override public SubtitleSync.Cand activeCand() {
+            SubtitleSync.Cand c = player == null ? null : candForTrack(player.getSpuTrack(), player.getSpuTracks());
+            return c != null && c == trCand && trPartial ? null : c;   // com a tradução a meio não se analisa: espera pelo texto completo
+        }
         @Override public String delayKey() { return player == null ? null : delayKeyFor(player.getSpuTrack(), player.getSpuTracks()); }
         @Override public int delayMs() { return subDelayMs; }
         @Override public int savedDelay(String key) { return PlayerActivity.this.savedDelay(key); }
@@ -3224,7 +3256,7 @@ public class PlayerActivity extends Activity {
             reflushSubs(before, subDelayMs);
         }
         @Override public void notice(String s) { PlayerActivity.this.notice(s, 2000); }   // aviso discreto de 2 s (não recebe foco: o D-pad da TV não é afetado)
-        @Override public java.util.List<SubtitleSync.Cand> candidates() { ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached); l.remove(enCand); return l; }   // a inglesa nunca é alternativa a uma PT
+        @Override public java.util.List<SubtitleSync.Cand> candidates() { ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached); l.remove(enCand); if (trPartial) l.remove(trCand); return l; }   // a inglesa nunca é alternativa a uma PT
         @Override public String keyOfCand(SubtitleSync.Cand c) { return c == null ? null : "d3:" + (metaId != null ? metaId : "u") + "|" + sourceId() + "|" + (c.url != null ? c.url : "cand" + c.rank) + "#" + c.sig; }
         @Override public String labelOf(SubtitleSync.Cand c) { int i = attached.indexOf(c); return variantLabel(c, i + 1); }
         @Override public boolean switchTo(SubtitleSync.Cand c) {
@@ -3740,6 +3772,7 @@ public class PlayerActivity extends Activity {
         if (!playing || buffering) { notice("O vídeo ainda está a carregar. Tenta de novo daqui a pouco.", 5000); return; }
         if (track == -1) { notice("Escolhe uma legenda em português (botão Legendas) e toca em Sincronizar de novo.", 6000); return; }
         if (!subsAttached) { notice("Ainda estou a preparar as legendas. Tenta de novo daqui a pouco.", 5000); return; }
+        if (trPartial && candForTrack(track, player.getSpuTracks()) == trCand) { notice("Ainda estou a traduzir o resto da legenda. Tenta de novo daqui a pouco.", 5000); return; }
         autoBudgetMs = 300_000L;
         autoAttempts++;
         autoGen++;
