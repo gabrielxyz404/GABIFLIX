@@ -35,6 +35,8 @@ final class PlayerRecovery {
     /** abertura (nunca tocou): segundos até refazer a abertura, e quantas vezes */
     double openTimeout = 40;
     int maxOpenRetries = 2;
+    /** abaixo disto, sem duração conhecida, um "terminou" é uma fonte que morreu ao abrir */
+    long minPlayedMs = 5000;
 
     private long lastTimeMs = -1;
     private double progressAt = 0;
@@ -69,8 +71,9 @@ final class PlayerRecovery {
         if (!started) {
             // abertura: o libVLC não chegou a tocar. Erro/pendurado: refaz a abertura um par de vezes (cada uma com ligação nova)
             reset(now, timeMs);
-            if (state == State.ERROR || now - openedAt >= openTimeout) {
-                String why = state == State.ERROR ? "erro ao abrir" : "sem tocar há " + (int) (now - openedAt) + " s";
+            boolean ended = state == State.ENDED || state == State.STOPPED;
+            if (state == State.ERROR || ended || now - openedAt >= openTimeout) {
+                String why = state == State.ERROR ? "erro ao abrir" : ended ? "a fonte fechou sem tocar" : "sem tocar há " + (int) (now - openedAt) + " s";
                 if (openRetries >= maxOpenRetries) { gaveUp = true; return new Action(Kind.GIVE_UP, 0, why + "; " + openRetries + " novas tentativas sem sucesso"); }
                 openRetries++;
                 openedAt = now;
@@ -81,6 +84,8 @@ final class PlayerRecovery {
         }
 
         boolean nearEnd = lengthMs > 0 && timeMs >= lengthMs - Math.max(endTolMs, lengthMs / 200);   // 8 s ou 0,5% da duração (durações mal declaradas no arquivo)
+        // "terminou" sem duração e sem ter andado: a fonte morreu ao abrir (o libVLC chega a dizer "a tocar"); não é o fim do filme, não se fecha o leitor
+        if ((state == State.ENDED || state == State.STOPPED) && lengthMs <= 0 && timeMs < minPlayedMs) return rebuildOpen(now, timeMs);
         switch (state) {
             case ENDED:
                 if (lengthMs <= 0 || nearEnd) return new Action(Kind.FINISH, 0, "");
@@ -109,6 +114,18 @@ final class PlayerRecovery {
         if (stalled >= l2 && level < 2) { level = 2; return new Action(Kind.RESEEK, timeMs, "parado há " + (int) stalled + " s"); }
         if (stalled >= l1 && level < 1) { level = 1; return new Action(Kind.RESUME, timeMs, "parado há " + (int) stalled + " s"); }
         return Action.NONE;
+    }
+
+    private Action rebuildOpen(double now, long timeMs) {
+        if (now - lastRebuildAt < minGap) return Action.NONE;
+        String why = "a fonte fechou sem tocar";
+        if (openRetries >= maxOpenRetries) { gaveUp = true; return new Action(Kind.GIVE_UP, 0, why + "; " + openRetries + " novas tentativas sem sucesso"); }
+        openRetries++;
+        lastRebuildAt = now;
+        level = 3;
+        progressAt = now;
+        healthySince = -1;
+        return new Action(Kind.REBUILD, Math.max(0, timeMs), why);
     }
 
     private Action rebuild(double now, long timeMs, String why) {

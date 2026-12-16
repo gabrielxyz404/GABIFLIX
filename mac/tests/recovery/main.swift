@@ -70,7 +70,21 @@ do {
     var w3 = StallWatchdog()
     check("parou a meio = refazer", { if case .rebuild = w3.observe(now: 1, timeMs: 600_000, lengthMs: LEN, state: .stopped, started: true, userPaused: false) { return true } else { return false } }(), true)
     var w4 = StallWatchdog()
-    check("duração desconhecida e terminou = finish", w4.observe(now: 1, timeMs: 10, lengthMs: 0, state: .ended, started: true, userPaused: false), .finish)
+    check("duração desconhecida e terminou = finish", w4.observe(now: 1, timeMs: 50_000, lengthMs: 0, state: .ended, started: true, userPaused: false), .finish)
+    // a fonte morre ao abrir ("terminou" sem duração e sem ter tocado): refaz e depois desiste, nunca fecha o leitor
+    var wd = StallWatchdog()
+    var refez = 0, fechou = false, desistiu = false, agora = 0.0
+    while agora < 60 && !desistiu {
+        switch wd.observe(now: agora, timeMs: 0, lengthMs: 0, state: .ended, started: true, userPaused: false) {
+        case .finish: fechou = true
+        case .rebuild: refez += 1
+        case .giveUp: desistiu = true
+        default: break
+        }
+        agora += 0.5
+    }
+    check("fonte morta ao abrir: nunca finish", fechou, false)
+    check("fonte morta ao abrir: refaz e depois desiste", refez > 0 && desistiu, true)
     var w5 = StallWatchdog()
     _ = play(&w5, from: 0, seconds: 3, startMs: LEN - 6000)
     let r5 = stall(&w5, from: 3, seconds: 12, t: LEN - 3000, state: .playing)

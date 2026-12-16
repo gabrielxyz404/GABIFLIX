@@ -102,6 +102,22 @@ public class PlayerRecoveryTest {
         assertEquals(Kind.FINISH, r3.observe(1, 50_000, 0, State.ENDED, true, false).kind);
     }
 
+    /** a fonte morre ao abrir: o libVLC diz "a tocar" e logo "terminou", sem duração. Nunca FINISH (fechava o leitor): refaz e depois desiste, e quem chama passa à fonte seguinte */
+    @Test public void sourceThatDiesOnOpenNeverFinishes() {
+        for (State st : new State[]{State.ENDED, State.STOPPED}) for (boolean started : new boolean[]{true, false}) {
+            PlayerRecovery r = new PlayerRecovery();
+            int rebuilds = 0;
+            Action last = Action.NONE;
+            for (double now = 0; now < 60 && last.kind != Kind.GIVE_UP; now += 0.5) {
+                last = r.observe(now, 0, 0, st, started, false);
+                assertTrue(last.kind != Kind.FINISH);
+                if (last.kind == Kind.REBUILD) { rebuilds++; r.rebuilt(now); }
+            }
+            assertEquals(2, rebuilds);
+            assertEquals(Kind.GIVE_UP, last.kind);
+        }
+    }
+
     @Test public void errorInTheMiddleRebuilds() {
         PlayerRecovery r = new PlayerRecovery();
         assertEquals(Kind.REBUILD, r.observe(1, 600_000, LEN, State.ERROR, true, false).kind);
