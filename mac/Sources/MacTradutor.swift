@@ -108,7 +108,23 @@ final class MacTradutor {
     private func gone() -> Bool { return cancelled || host.dead() }
 
     /// já se sabe que a tradução não faz falta (há PT e ninguém a pediu)
-    private func needless(_ forced: Bool) -> Bool { return !forced && !manual && !shown && (host.ptAvailable() || host.embeddedPtFull()) }
+    private func needless(_ forced: Bool) -> Bool {
+        if forced || manual || shown { return false }
+        if host.ptAvailable() { return true }
+        lock.lock(); let seen = embSeen; lock.unlock()
+        if seen { return false }   // as faixas do ficheiro não mudam: pergunta-se uma só vez ao leitor
+        let known = host.subsAttached(), full = host.embeddedPtFull()
+        if known && !full { lock.lock(); embSeen = true; lock.unlock() }
+        return full
+    }
+    private var embSeen = false
+
+    /// o filme primeiro: só se traduz depois de o vídeo tocar 3 s seguidos sem encher o buffer (no máximo 40 s à espera)
+    private func awaitSteady(_ forced: Bool) {
+        awaitAttached()
+        var calm = 0, i = 0
+        while i < 200 && calm < 15 && !gone() && !needless(forced) { calm = host.videoBusy() ? 0 : calm + 1; Thread.sleep(forTimeInterval: 0.2); i += 1 }
+    }
 
     /// espera que o leitor conheça as faixas do ficheiro (só aí se sabe se ele traz PT); no máximo 20 s
     private func awaitAttached() { var i = 0; while i < 100 && !host.subsAttached() && !gone() { Thread.sleep(forTimeInterval: 0.2); i += 1 } }
@@ -267,6 +283,9 @@ final class MacTradutor {
         let sessionBox = TrBox<AppleTranslator.Session?>(nil)
         DispatchQueue.main.sync { sessionBox.value = host.makeSession() }
         guard let ses = sessionBox.value else { end("erro", r, "sem sessão do tradutor da Apple", t0); return }
+        awaitSteady(forced)
+        if gone() { return }
+        if needless(forced) { ses.close(); end("nao_precisa", r, "há legenda PT no vídeo", t0); return }
         let from = max(0, host.positionMs() - 10_000)
         host.log("tradução no aparelho: a traduzir em segundo plano (fonte \(r.source.rawValue), tradutor da Apple, português do Brasil, a partir de \(from / 1000) s)")
         let entries = SubTranslate.parse(text)
@@ -279,20 +298,24 @@ final class MacTradutor {
             statsBox.value = await SubTranslate.translate(entries, startMs: from, firstBatch: 12, batch: 48, budgetMs: 0,
                 stop: { guard let s = self else { return true }; return s.gone() || s.needless(forced) },
                 progress: { done, total in
-                    if done < 24 || Date().timeIntervalSince(lastPart) < 2 { return }
+                    if done < 24 || Date().timeIntervalSince(lastPart) < 10 { return }
                     lastPart = Date()
                     let part = SubTranslate.toSrt(entries)
                     newsLock.lock(); news.value = (part, done, total); newsLock.unlock()
-                }, engine: { try await ses.translate($0) })
+                }, engine: { [host] batch in
+                    var n = 0
+                    while n < 150 && host.videoBusy() { try await Task.sleep(nanoseconds: 200_000_000); n += 1 }   // o filme está a encher o buffer: espera
+                    return try await ses.translate(batch)
+                })
             sem.signal()
         }
         var waited = 0
         while sem.wait(timeout: .now() + 0.2) == .timedOut {
             waited += 1
-            if gone() || waited > 3750 { cancel(); break }
+            if gone() || waited > 9000 { cancel(); break }
             newsLock.lock(); let n = news.value; newsLock.unlock()
             // as falas já traduzidas vão logo para o leitor; enquanto ele não conhece as faixas do ficheiro, a parte fica à espera
-            guard let (part, done, total) = n, host.subsAttached(), !needless(forced), SubtitleText.looksPortuguese(part) else { continue }
+            guard let (part, done, total) = n, host.subsAttached(), !needless(forced), shown || SubtitleText.looksPortuguese(part) else { continue }
             newsLock.lock(); if news.value?.1 == done { news.value = nil }; newsLock.unlock()
             if !shown {
                 lock.lock(); shownFlag = true; lock.unlock()

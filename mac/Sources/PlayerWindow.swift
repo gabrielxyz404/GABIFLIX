@@ -1976,10 +1976,21 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func growTr(_ r: MacTradutor.Result) {
         guard let c = trCand else { return }
         trLines = r.translated
+        // ler milhares de falas não se faz na thread do ecrã
+        trQueue.async { [weak self] in
+            let last = SubtitleText.lastCueEnd(r.srt), cues = OverlayCues.parse(r.srt)
+            DispatchQueue.main.async { self?.grownTr(r, c, last, cues) }
+        }
+    }
+
+    private let trQueue = DispatchQueue(label: "gf-traducao", qos: .utility)
+
+    private func grownTr(_ r: MacTradutor.Result, _ c: SubtitleSync.Cand, _ last: Int64, _ cues: OverlayCues) {
+        guard !finished else { return }
         c.text = r.srt
         c.rawText = r.srt
-        c.lastMs = SubtitleText.lastCueEnd(r.srt)
-        overlayCues[c.rank] = OverlayCues.parse(r.srt)
+        c.lastMs = last
+        overlayCues[c.rank] = cues
         if r.partial { return }
         trPartial = false   // completa: a partir daqui o acerto pelo áudio pode usá-la
         log("tradução no aparelho: completa (\(r.translated) falas, \(r.translateMs / 1000) s)")

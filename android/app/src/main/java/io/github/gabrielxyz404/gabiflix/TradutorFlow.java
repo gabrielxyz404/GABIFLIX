@@ -187,7 +187,22 @@ final class TradutorFlow {
 
     private boolean gone() { return cancelled || h.dead(); }
     /** já se sabe que a tradução não faz falta (há PT e ninguém a pediu) */
-    private boolean needless(boolean forced) { return !forced && !manual && !shown && (h.ptAvailable() || h.embeddedPtFull()); }
+    private boolean needless(boolean forced) {
+        if (forced || manual || shown) return false;
+        if (h.ptAvailable()) return true;
+        if (embSeen) return false;   // as faixas do ficheiro não mudam: pergunta-se uma só vez ao leitor (cada pergunta disputa o cadeado do libVLC com o filme)
+        boolean known = h.subsAttached(), full = h.embeddedPtFull();
+        if (known && !full) embSeen = true;
+        return full;
+    }
+    private volatile boolean embSeen = false;
+
+    /** o filme primeiro: só se carrega o tradutor depois de o vídeo tocar 3 s seguidos sem encher o buffer (no máximo 40 s à espera) */
+    private void awaitSteady(boolean forced) {
+        awaitAttached();
+        int calm = 0;
+        for (int i = 0; i < 200 && calm < 15 && !stop(forced); i++) { calm = h.videoBusy() ? 0 : calm + 1; nap(200); }
+    }
     private boolean stop(boolean forced) { return gone() || needless(forced); }
     /** o leitor já mostra as primeiras falas */
     private volatile boolean shown = false;
@@ -358,6 +373,9 @@ final class TradutorFlow {
         try {
             Files.write(in.toPath(), enText.getBytes(StandardCharsets.UTF_8));
             out.delete(); part.delete();
+            awaitSteady(forced);
+            if (gone()) return;
+            if (needless(forced)) { end("nao_precisa", null, "o vídeo traz legenda PT", t0); return; }
             final long from = Math.max(0, h.positionMs() - 10_000);
             step("a traduzir em segundo plano (fonte " + r.source.label + ", modelo " + ver + ", a partir de " + from / 1000 + " s)");
             Bundle b = new Bundle();
@@ -395,7 +413,7 @@ final class TradutorFlow {
         if (gone() || !h.subsAttached() || needless(base.forced)) return;
         String srt;
         try { srt = new String(Files.readAllBytes(part.toPath()), StandardCharsets.UTF_8); } catch (Throwable t) { return; }
-        if (!SubtitleText.looksPortuguese(srt)) return;
+        if (!shown && !SubtitleText.looksPortuguese(srt)) return;
         Result p = new Result();
         p.partial = true; p.srt = srt; p.engineId = engineId; p.modelVersion = ver; p.source = base.source; p.hashMatch = base.hashMatch; p.forced = base.forced; p.manual = manual;
         p.translated = done; p.total = total;
@@ -407,7 +425,7 @@ final class TradutorFlow {
 
     private void deliver(Result r) {
         if (gone()) return;
-        step("pronta: " + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? " (cache)" : ""));
+        step("pronta: " + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? " (cache)" : "; parou " + holds + " vez(es) para o filme encher"));
         StringBuilder tb = new StringBuilder((r.firstMs > 0 ? String.format(Locale.ROOT, "primeiras_falas_s=%.1f\n", r.firstMs / 1000.0) : "") + "passos:\n");
         synchronized (trace) { for (String t : trace) tb.append("  ").append(t).append('\n'); }
         r.trace = tb.toString();
@@ -423,10 +441,12 @@ final class TradutorFlow {
         r.translated = res.getInt("translated"); r.total = res.getInt("total"); r.skipped = res.getInt("skipped");
     }
 
-    /** liga ao processo da tradução, pede e espera (até 12 min), entregando as partes; null se não houve resposta. Largar a ligação (cancelar, sair do vídeo) mata o processo. */
+    /** liga ao processo da tradução, pede e espera (até 30 min), entregando as partes; null se não houve resposta. Largar a ligação (cancelar, sair do vídeo) mata o processo. */
     private interface Part { void on(int done, int total); }
+    private volatile int holds = 0;
     private Bundle runService(final Bundle req, final Part onPart, final java.util.function.BooleanSupplier stop) {
         final AtomicReference<int[]> news = new AtomicReference<>();
+        final AtomicReference<Messenger> svc = new AtomicReference<>();
         final CountDownLatch done = new CountDownLatch(1);
         final AtomicReference<Bundle> res = new AtomicReference<>();
         final Messenger reply = new Messenger(new Handler(Looper.getMainLooper()) {
@@ -441,7 +461,9 @@ final class TradutorFlow {
                     Message m = Message.obtain(null, TradutorService.MSG_RUN);
                     m.setData(req);
                     m.replyTo = reply;
-                    new Messenger(b).send(m);
+                    Messenger to = new Messenger(b);
+                    to.send(m);
+                    svc.set(to);
                 } catch (Throwable t) { Bundle e = new Bundle(); e.putBoolean("ok", false); e.putString("err", "ligação: " + t); res.set(e); done.countDown(); }
             }
             @Override public void onServiceDisconnected(ComponentName n) {
@@ -451,8 +473,16 @@ final class TradutorFlow {
         conn = c;
         try {
             if (!h.ctx().bindService(new Intent(h.ctx(), TradutorService.class), c, Context.BIND_AUTO_CREATE)) return null;
+            boolean held = false;
             int[] last = null;   // a última parte é repetida enquanto não servir (o leitor ainda não conhecia as faixas)
-            for (int i = 0; i < 3600 && !stop.getAsBoolean(); i++) {
+            for (int i = 0; i < 9000 && !stop.getAsBoolean(); i++) {
+                boolean busy = h.videoBusy();
+                Messenger to = svc.get();
+                if (to != null && busy != held) {
+                    held = busy;
+                    if (busy) holds++;
+                    try { to.send(Message.obtain(null, TradutorService.MSG_HOLD, busy ? 1 : 0, 0)); } catch (Throwable ignored) {}
+                }
                 if (done.await(200, TimeUnit.MILLISECONDS)) break;
                 int[] n = news.getAndSet(null);
                 if (n != null) last = n;

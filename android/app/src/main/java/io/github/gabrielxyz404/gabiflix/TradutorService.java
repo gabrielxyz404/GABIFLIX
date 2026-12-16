@@ -24,16 +24,19 @@ import java.util.List;
  * O ficheiro de saída só aparece completo (escreve-se num .tmp e renomeia-se) e só se traduziu quase tudo; uma tradução incompleta nunca entra.
  */
 public final class TradutorService extends Service {
-    static final int MSG_RUN = 1, MSG_PROGRESS = 2, MSG_DONE = 3;
-    /** prioridade das primeiras falas (há alguém à espera delas) e do resto */
-    private static final int FIRST_PRIORITY = 4, REST_PRIORITY = 9, FIRST_LINES = 200;
+    static final int MSG_RUN = 1, MSG_PROGRESS = 2, MSG_DONE = 3, MSG_HOLD = 4;
+    /** o filme está a encher o buffer: a tradução espera */
+    private volatile boolean hold = false;
+    /** só as primeiras falas têm pressa (um ou dois segundos); o resto vai nos núcleos lentos, onde não disputa nada com o filme */
+    private static final int FIRST_PRIORITY = 4, REST_PRIORITY = Process.THREAD_PRIORITY_LOWEST, FIRST_LINES = 36;
     private static final int PART_MIN = 24;
-    private static final long PART_EVERY_MS = 2000;
+    private static final long PART_EVERY_MS = 10_000;   // 36 falas são uns 3 minutos de filme: não é preciso mais
     private volatile boolean cancelled = false;
     private Thread worker;
 
     private final Messenger inbox = new Messenger(new Handler(Looper.getMainLooper()) {
         @Override public void handleMessage(Message m) {
+            if (m.what == MSG_HOLD) { hold = m.arg1 == 1; return; }
             if (m.what != MSG_RUN || worker != null) return;
             final Messenger reply = m.replyTo;
             final Bundle b = m.getData();
@@ -75,6 +78,7 @@ public final class TradutorService extends Service {
             SubTranslate.Stats st = SubTranslate.translate(es, eng, b.getLong("startMs", 0), 12, 48, 0, () -> cancelled, (done, total) -> {
                 if (fakeSlow > 0) SystemClock.sleep(fakeSlow);
                 if (!calm[0] && done >= FIRST_LINES) { calm[0] = true; Process.setThreadPriority(REST_PRIORITY); }
+                while (hold && !cancelled) SystemClock.sleep(200);
                 long now = SystemClock.elapsedRealtime();
                 if (done < PART_MIN || now - lastTick[0] < PART_EVERY_MS || reply == null) return;
                 lastTick[0] = now;

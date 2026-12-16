@@ -120,7 +120,8 @@ public class PlayerActivity extends Activity {
     private View controls;
     private boolean controlsShown = false;
     /** carregando o início do vídeo: só a seta, o título e o círculo vermelho aparecem; os botões só depois do primeiro quadro */
-    private boolean loading = true, buffering = false;
+    private boolean loading = true;
+    private volatile boolean buffering = false;   // lido também pela thread do tradutor
     private View midBox;
     private PlayerUi.Btn playButton;
     private TextView timeLabel, lengthLabel, messageLabel, titleLabel, loadingLabel;
