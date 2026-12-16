@@ -16,6 +16,26 @@ dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat
 key() { for k in "$@"; do adb shell input keyevent $k; sleep 0.7; done; }
 glog() { adb logcat -d -s GabiFlixPlayer:I | sed 's/^.*GabiFlixPlayer: //' ; }
 mark() { adb shell log -t GabiFlixPlayer "=== $* ==="; }
+if [ "$P" = tv ]; then exit 0; fi
+H=1080; W=2400
+pause() { adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1.5; }
+play() { adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 1; }
+tapon() { for t in 1 2 3 4; do xy=$(dump | python3 tools/android-subs-test/ui.py xy "$1"); [ -n "$xy" ] && { adb shell input tap $xy; return; }; adb shell input tap $((W/2)) $((H/3)); sleep 1; done; note "NAO ACHEI $1"; }
+serie() { for k in 1 2 3 4 5 6 7 8; do snap "$1-$k"; sleep 2.2; done; }
+adb root >/dev/null 2>&1; sleep 4
+caso() { # nome video pausa|toca
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$2" --es gfTraducao 0 --es gfTrace 1
+  sleep 22; [ "$3" = pausa ] && pause
+  tapon Legendas; sleep 1; [ "$5" ] && { tapon Desativado; sleep 4; }
+  tapon "$4"; sleep 0.5; snap "$1-menu"; tapon Fechar; [ "$3" = pausa ] && play
+  serie "$1"
+  glog > $OUT/log-$1.txt; adb logcat -d | grep -iE "libvlc|vlc" | tail -400 > $OUT/vlc-$1.txt
+}
+caso en-pausa embten.mkv pausa "Inglês (do vídeo)"
+caso en-toca embten.mkv toca "Inglês (do vídeo)"
+caso pt-toca emb.mkv toca "Português (do vídeo)" off
+exit 0
 W=2400; [ "$P" = tv ] && W=1920   # tela do player (celular em paisagem)
 H=1080
 
