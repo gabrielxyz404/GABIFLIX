@@ -134,6 +134,8 @@ enum EmbeddedSubs {
         /// só em foreignStarts: início (ms) de cada fala da faixa de OUTRO idioma escolhida, em ordem; nil se não deu
         var starts: [Int64]? = nil
         var lang = ""
+        /// o texto veio inteiro de fora (bateu com o índice), não do ficheiro
+        var whole = false
     }
 
     struct Track {
@@ -234,15 +236,27 @@ enum EmbeddedSubs {
     static let ordinalEnglish = -2
 
     /// o texto (SRT) da legenda inglesa embutida no MKV, lido pelo índice sem baixar o filme; Out.srt = nil e Out.why dizem o porquê quando não dá
-    static func extractEnglish(source src: EmbByteSource, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void) -> Out {
-        return extract(source: src, ordinal: ordinalEnglish, cancelled: cancelled, deadline: deadline, log: log)
+    /// `whole`: recebe só o índice (horas das falas) e pode devolver uma inglesa inteira que bata com ele: então não se lê fala nenhuma do vídeo. `hold`: o filme está a encher o buffer.
+    /// Uma só ligação e com pausas: é o mesmo servidor que está a enviar o filme (centenas de pedidos seguidos podem fazê-lo cortar o vídeo).
+    static func extractEnglish(source src: EmbByteSource, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void,
+                               whole: (([Int64]) -> String?)? = nil, hold: (() -> Bool)? = nil) -> Out {
+        return extract(source: src, ordinal: ordinalEnglish, cancelled: cancelled, deadline: deadline, log: log, whole: whole, hold: hold, gentle: true)
+    }
+
+    /// espera entre duas falas na leitura suave
+    static let gentleSeconds = 0.15
+
+    /// o servidor queixou-se (4xx/5xx): insistir pode fazê-lo cortar também o filme
+    static func refused(_ failure: String) -> Bool {
+        return failure.hasPrefix("HTTP ") && failure.count >= 8 && (failure.hasPrefix("HTTP 4") || failure.hasPrefix("HTTP 5")) && !failure.hasPrefix("HTTP 416")
     }
 
     static func foreignStarts(source src: EmbByteSource, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void) -> Out {
         return extract(source: src, ordinal: -1, cancelled: cancelled, deadline: deadline, log: log, startsOnly: true)
     }
 
-    static func extract(source src: EmbByteSource, ordinal: Int, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void, startsOnly: Bool = false) -> Out {
+    static func extract(source src: EmbByteSource, ordinal: Int, cancelled: @escaping () -> Bool, deadline: Date, log: @escaping (String) -> Void, startsOnly: Bool = false,
+                        whole: (([Int64]) -> String?)? = nil, hold: (() -> Bool)? = nil, gentle: Bool = false) -> Out {
         var out = Out()
         let t0 = Date()
         func fail(_ why: String) -> Out { out.why = why; out.ms = Int(Date().timeIntervalSince(t0) * 1000); return out }
@@ -412,6 +426,17 @@ enum EmbeddedSubs {
         log("EMBUTIDA faixa \(tr.number) \(tr.codec) lang=\(tr.lang) falas no índice: \(ents.count)")
         if ents.count < 40 { return fail(ents.isEmpty ? "o índice do MKV não lista as falas da legenda (sem como achá-las sem ler o filme todo)" : "poucas falas no índice da legenda (\(ents.count))") }
         if cancelled() { return fail("cancelado") }
+        if let whole = whole {
+            let st = ents.map { $0.t * scaleNs / 1_000_000 }.sorted()
+            if let s = whole(st) {
+                out.srt = s
+                out.whole = true
+                out.cues = SubtitleAlign.cueStarts(s).count
+                out.ms = Int(Date().timeIntervalSince(t0) * 1000)
+                return out
+            }
+            if cancelled() { return fail("cancelado") }
+        }
 
         // cada fala: um pedido pequeno. O cabeçalho do cluster costuma ter o mesmo tamanho em todos: aprende no primeiro e confere em cada leitura.
         let lock = NSLock()
@@ -479,12 +504,18 @@ enum EmbeddedSubs {
             return nil
         }
 
-        let workers = 6
+        let workers = gentle ? 1 : 6
+        var wasRefused = false
         DispatchQueue.concurrentPerform(iterations: workers) { w in
             var i = w
             while i < ents.count {
                 if cancelled() || Date() > deadline { lock.lock(); timedOut = timedOut || Date() > deadline; lock.unlock(); return }
+                if gentle {
+                    while let h = hold, h(), !cancelled(), Date() < deadline { Thread.sleep(forTimeInterval: 0.5) }
+                    Thread.sleep(forTimeInterval: gentleSeconds)
+                }
                 let g = fetch(i)
+                if gentle && g == nil && refused(src.failure) { wasRefused = true; return }
                 lock.lock()
                 if let g = g { got[i] = g } else { bad += 1 }
                 let tooBad = bad > 30 && bad * 4 > ents.count
@@ -494,6 +525,7 @@ enum EmbeddedSubs {
             }
         }
         if cancelled() { return fail("cancelado") }
+        if wasRefused { return fail("o servidor do vídeo recusou a leitura (\(src.failure)); parou logo para não prejudicar o filme") }
         if timedOut { return fail("a leitura da legenda do vídeo demorou demais (\(Int(Date().timeIntervalSince(t0))) s)") }
         lock.lock(); let nbad = bad; lock.unlock()
         if nbad > 30 && nbad * 4 > ents.count { return fail("o índice do MKV não bate com o conteúdo (\(nbad) de \(ents.count) falas ilegíveis)") }

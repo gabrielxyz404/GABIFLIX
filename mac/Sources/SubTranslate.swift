@@ -171,7 +171,8 @@ enum SubTranslate {
 
     /// Traduz por lotes na ordem de `order`. Para ao passar `budgetMs` (0 = sem limite) ou quando `stop()` devolve true. Lote que falha deixa as falas por traduzir;
     /// 3 falhas seguidas param.
-    static func translate(_ es: [Entry], startMs: Int64, batch: Int, budgetMs: Int, stop: () -> Bool,
+    /// `firstBatch`: tamanho do 1.º lote (os seguintes duplicam até `batch`): as primeiras falas saem logo, o resto vai em lotes grandes. `progress`(traduzidas, total) depois de cada lote.
+    static func translate(_ es: [Entry], startMs: Int64, firstBatch: Int? = nil, batch: Int, budgetMs: Int, stop: () -> Bool, progress: ((Int, Int) -> Void)? = nil,
                           engine: ([String]) async throws -> [String]) async -> Stats {
         var st = Stats()
         st.total = es.count
@@ -181,12 +182,13 @@ enum SubTranslate {
         var cur: [Entry] = []
         var fails = 0
         var p = 0
+        var size = max(1, min(firstBatch ?? batch, batch))
         while p <= ord.count {
             if p < ord.count {
                 let e = es[ord[p]]
                 if e.music { st.skippedMusic += 1 } else { cur.append(e) }
             }
-            let flush = cur.count >= batch || (p == ord.count && !cur.isEmpty)
+            let flush = cur.count >= size || (p == ord.count && !cur.isEmpty)
             p += 1
             if !flush { continue }
             if stop() || (budgetMs > 0 && elapsedMs() > budgetMs) { st.stopped = true; break }
@@ -204,6 +206,8 @@ enum SubTranslate {
                 if fails >= 3 { st.stopped = true; break }
             }
             cur.removeAll()
+            size = min(batch, size * 2)
+            progress?(st.translated, st.total - st.skippedMusic)
         }
         st.ms = elapsedMs()
         return st

@@ -27,6 +27,30 @@ enum TradutorRegras {
         return Double(ok) >= 0.9 * Double(a.count)
     }
 
+    /// o fim de um pedido da pessoa, em palavras simples
+    static func plainReason(_ result: String) -> String {
+        switch result {
+        case "sem_fonte_en": return "Não encontrei uma legenda em inglês que dê para traduzir"
+        case "indisponivel": return "Este Mac não consegue traduzir: precisa do macOS 15 ou mais recente, com português disponível"
+        default: return "Não consegui traduzir a legenda. Tenta outra vez"
+        }
+    }
+
+    /// A inglesa do addon (um ficheiro, um pedido) com os tempos DESTE vídeo, provados contra o índice da inglesa embutida (só horas, sem texto); nil = não é a mesma versão.
+    static func fitToIndex(_ en: String?, _ index: [Int64]?) -> String? {
+        guard let en = en, let index = index, index.count >= minCues, isEnglishSrt(en) else { return nil }
+        let st = SubtitleAlign.alignStarts(en)
+        if st.count < minCues || Double(st.count) < 0.6 * Double(index.count) || Double(st.count) > 1.7 * Double(index.count) { return nil }
+        if SubtitleAlign.sameTiming(st, index) && hits(st, index) >= 0.85 { return en }
+        let f = SubtitleAlign.align(index, st)
+        if f.cuts != nil || f.sparse || f.sparseRef || f.coverage < 0.9 { return nil }
+        let moved = J.str(SubtitleAlign.transform(J.u16(en), f.scale, f.offsetMs))
+        let ms = SubtitleAlign.alignStarts(moved)
+        return hits(ms, index) >= 0.85 && SubtitleAlign.sameTiming(ms, index) ? moved : nil
+    }
+
+    private static func hits(_ a: [Int64], _ b: [Int64]) -> Double { return Double(SubtitleAlign.matchesTol(b, a, 0, 500)) / Double(max(1, min(a.count, b.count))) }
+
     /// a saída tem de ser português e cada fala dela tem de ter os tempos de uma fala da inglesa, pela mesma ordem (>= 95% das falas); nil = boa
     static func validate(_ enSrt: String, _ ptSrt: String) -> String? {
         let a = SubTranslate.parse(enSrt), b = SubTranslate.parse(ptSrt)
@@ -50,7 +74,20 @@ final class TrBox<T>: @unchecked Sendable {
 
 /// cache das traduções: uma por (título, ficheiro, legenda inglesa, motor); nunca guarda endereços nem títulos em claro (a chave é um SHA-1)
 enum TradutorCache {
-    static let maxAge: TimeInterval = 90 * 86_400, maxFiles = 60
+    /// não caducam; só saem as usadas há mais tempo quando passam de maxFiles (~80 KB cada)
+    static let maxFiles = 1500
+
+    /// as traduções feitas antes desta versão estavam na cache do sistema: passam para o sítio definitivo
+    static func adopt(from old: URL, to store: URL) {
+        let fm = FileManager.default
+        let fs = ((try? fm.contentsOfDirectory(at: old, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "srt" }
+        if fs.isEmpty { return }
+        try? fm.createDirectory(at: store, withIntermediateDirectories: true)
+        for f in fs {
+            let to = store.appendingPathComponent(f.lastPathComponent)
+            if fm.fileExists(atPath: to.path) { try? fm.removeItem(at: f) } else { try? fm.moveItem(at: f, to: to) }
+        }
+    }
 
     static func key(title: String, file: String, enId: String, engineId: String) -> String {
         let d = Insecure.SHA1.hash(data: Data((title + "\n" + file + "\n" + enId + "\n" + engineId).utf8))
@@ -59,8 +96,9 @@ enum TradutorCache {
 
     static func get(_ dir: URL, _ key: String) -> String? {
         let f = dir.appendingPathComponent(key + ".srt")
-        guard let at = try? FileManager.default.attributesOfItem(atPath: f.path), let m = at[.modificationDate] as? Date, Date().timeIntervalSince(m) < maxAge else { return nil }
-        return try? String(contentsOf: f, encoding: .utf8)
+        guard let s = try? String(contentsOf: f, encoding: .utf8) else { return nil }
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: f.path)
+        return s
     }
 
     static func put(_ dir: URL, _ key: String, _ srt: String) {

@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${TMPDIR:-/tmp}/subtranslate-test"
 swiftc -framework SwiftUI -Xfrontend -disable-autolink-framework -Xfrontend Translation -Xlinker -weak_framework -Xlinker Translation \
-  Sources/SubTranslate.swift Sources/TradutorRegras.swift Sources/SubText.swift Sources/AppleTranslator.swift tests/subtranslate/main.swift -o "$OUT"
+  Sources/SubTranslate.swift Sources/TradutorRegras.swift Sources/SubText.swift Sources/SubAlign.swift Sources/AppleTranslator.swift tests/subtranslate/main.swift -o "$OUT"
 "$OUT"

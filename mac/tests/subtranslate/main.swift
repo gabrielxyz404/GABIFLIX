@@ -112,6 +112,30 @@ func run() async {
     check(TradutorCache.get(cdir, k1) == "x", "cache guarda")
     check(k1 != TradutorCache.key(title: "tt0111161", file: "abc", enId: "h:http://a", engineId: "apple") && !k1.contains("tt0111161"), "cache: chave por inglesa e sem o título em claro")
 
+    // a cache antiga passa para o sítio definitivo
+    let oldD = FileManager.default.temporaryDirectory.appendingPathComponent("tr-velha-\(UUID().uuidString)"), newD = FileManager.default.temporaryDirectory.appendingPathComponent("tr-nova-\(UUID().uuidString)")
+    TradutorCache.put(oldD, k1, "velha")
+    TradutorCache.adopt(from: oldD, to: newD)
+    check(TradutorCache.get(newD, k1) == "velha" && TradutorCache.get(oldD, k1) == nil, "cache: adota as antigas")
+
+    // primeiros lotes pequenos, depois grandes, com avisos de progresso
+    let many = SubTranslate.parse(mk(100, 0, "Line of the movie"))
+    var seenDone: [Int] = []
+    let st9 = await SubTranslate.translate(many, startMs: 150_000, firstBatch: 12, batch: 48, budgetMs: 0, stop: { false }, progress: { d, _ in seenDone.append(d) }, engine: { $0.map { "PT " + $0 } })
+    check(seenDone == [12, 36, 84, 100] && st9.translated == 100, "lotes 12, 24, 48...: \(seenDone)")
+
+    // a inglesa do addon confirmada pelo índice do vídeo: certa, deslocada (corrige-se) e de outro filme (recusada)
+    var tt: Int64 = 1000, seed: UInt64 = 7
+    var idx: [Int64] = []
+    for _ in 0..<300 { seed = seed &* 6364136223846793005 &+ 1442695040888963407; tt += 1500 + Int64((seed >> 33) % 6000); idx.append(tt) }
+    func srtOf(_ st: [Int64]) -> String { return st.enumerated().map { "\($0.offset + 1)\n\(SubTranslate.fmt($0.element)) --> \(SubTranslate.fmt($0.element + 1200))\nI do not know what she did to \($0.offset)\n" }.joined(separator: "\n") }
+    check(TradutorRegras.fitToIndex(srtOf(idx), idx) != nil, "índice: a mesma versão serve")
+    let late = TradutorRegras.fitToIndex(srtOf(idx.map { $0 + 7000 }), idx)
+    check(late != nil && abs(SubtitleAlign.alignStarts(late!)[0] - idx[0]) < 300, "índice: deslocada 7 s corrige-se")
+    var other: [Int64] = []; tt = 500
+    for _ in 0..<300 { seed = seed &* 6364136223846793005 &+ 1442695040888963407; tt += 1500 + Int64((seed >> 33) % 6000); other.append(tt) }
+    check(TradutorRegras.fitToIndex(srtOf(other), idx) == nil, "índice: outro filme recusado")
+
     // o tradutor da Apple: só estado (num runner sem o idioma instalado não se traduz)
     let ast = await AppleTranslator.status()
     print("APPLE en->pt-BR: \(ast) (\(AppleTranslator.unavailableReason(ast) ?? "pode traduzir"))")

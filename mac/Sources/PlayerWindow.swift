@@ -722,7 +722,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             url: { [weak self] in self?.url ?? URL(fileURLWithPath: "/") },
             activeCand: { [weak self] in
                 guard let s = self else { return nil }
-                return s.candForTrack(Int(s.player.currentVideoSubTitleIndex))
+                let c = s.candForTrack(Int(s.player.currentVideoSubTitleIndex))
+                return c != nil && c === s.trCand && s.trPartial ? nil : c   // com a tradução a meio não se analisa: espera pelo texto completo
             },
             delayKey: { [weak self] in
                 guard let s = self else { return nil }
@@ -733,7 +734,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             applyDelay: { [weak self] ms, persist in self?.applyAutoDelay(ms, persist: persist) },
             notice: { [weak self] s in self?.notice(s, seconds: 2) },   // aviso discreto de 2 s
             corrected: { [weak self] in DispatchQueue.main.async { self?.showTuned() } },
-            candidates: { [weak self] in self?.attached ?? [] },
+            candidates: { [weak self] in guard let s = self else { return [] }; return s.trPartial ? s.attached.filter { $0 !== s.trCand } : s.attached },
             keyOfCand: { [weak self] c in
                 guard let s = self else { return nil }
                 return "d3:" + (s.metaId.isEmpty ? "u" : s.metaId) + "|" + s.sourceId() + "|" + (c.url ?? "cand\(c.rank)") + "#" + c.sig
@@ -1919,14 +1920,18 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     // ---------- tradução no aparelho (tradutor da Apple, macOS 15+): ver MacTradutor ----------
     private var tradutor: MacTradutor?
     private var trCand: SubtitleSync.Cand?
+    private var trPartial = false      // a faixa traduzida ainda está a receber falas
+    private var trLines = 0
+    private var trHasEnglish = false   // há inglesas nos addons
+    private var trAskedTrack = -2      // a faixa que estava ligada quando a pessoa pediu
 
     private func startTradutor(_ en: [SubtitleSync.Found]) {
-        if !TradutorRegras.settingOn(flow.x.traducao) { log("tradução no aparelho: desligada nas definições"); return }
+        trHasEnglish = !en.isEmpty
         let host = MacTradutor.Host(
             dead: { [weak self] in DispatchQueue.main.sync { self?.finished ?? true } },
             subsAttached: { [weak self] in DispatchQueue.main.sync { self?.subsAttached ?? false } },
-            aiStarted: { [weak self] in DispatchQueue.main.sync { self?.aiSubStarted ?? false } },
-            aiPending: { [weak self] in DispatchQueue.main.sync { self?.aiSubPending ?? false } },
+            videoBusy: { [weak self] in DispatchQueue.main.sync { guard let s = self else { return false }; return s.player.state == .buffering && !s.player.isPlaying } },
+            positionMs: { [weak self] in DispatchQueue.main.sync { guard let s = self else { return 0 }; let t = Int64(s.player.time.intValue); return t > 0 ? t : s.startMs } },
             ptAvailable: { [weak self] in DispatchQueue.main.sync { guard let s = self else { return true }; return s.cands.contains { $0 !== s.trCand } } },
             embeddedPtFull: { [weak self] in DispatchQueue.main.sync { guard let s = self else { return true }; return s.embeddedPtId != nil && s.findEmbeddedPt(allowForced: false) != nil } },
             titleId: { [weak self] in DispatchQueue.main.sync { self?.metaId ?? "" } },
@@ -1944,9 +1949,46 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 guard let s = self else { return }
                 AnalysisReport.send(origin: "traducao_aparelho", result: result, reason: "", scale: 1, offsetMs: 0, z: 0, subSource: "traducao", fpsHint: "", url: s.url,
                                     durationMs: Int(s.player.media?.length.intValue ?? 0), attempt: 1, engineBody: body)
-            })
+            },
+            manualFailed: { [weak self] why in DispatchQueue.main.async { guard let s = self, !s.finished else { return }; s.notice(why, seconds: 5) } })
         tradutor = MacTradutor(host: host, english: en)
-        tradutor?.start()
+        // desligada nas definições: não arranca sozinha, mas o pedido no menu de legendas funciona
+        if TradutorRegras.settingOn(flow.x.traducao) { tradutor?.start() } else { log("tradução no aparelho: desligada nas definições") }
+    }
+
+    /// há uma inglesa para traduzir e ainda não há tradução deste título
+    private func canTranslate() -> Bool {
+        guard tradutor != nil, trCand == nil, subsAttached, AppleTranslator.exists else { return false }
+        return trHasEnglish || subTracks().contains { id, name in
+            let n = name.lowercased()
+            return id != -1 && !isDownloaded(id) && (n.contains("english") || n.contains("ingl")) && !n.contains("forced") && !n.contains("sign") && !n.contains("song")
+        }
+    }
+
+    @objc private func translatePicked() {
+        guard canTranslate(), let t = tradutor, !t.busy else { return }
+        trAskedTrack = Int(player.currentVideoSubTitleIndex)
+        t.request()
+        notice("A traduzir do inglês. O filme pode continuar", seconds: 4)
+    }
+
+    /// mais falas traduzidas para a faixa que já está no leitor: troca o texto sem tocar na faixa nem no que está no ecrã
+    private func growTr(_ r: MacTradutor.Result) {
+        guard let c = trCand else { return }
+        trLines = r.translated
+        c.text = r.srt
+        c.rawText = r.srt
+        c.lastMs = SubtitleText.lastCueEnd(r.srt)
+        overlayCues[c.rank] = OverlayCues.parse(r.srt)
+        if r.partial { return }
+        trPartial = false   // completa: a partir daqui o acerto pelo áudio pode usá-la
+        log("tradução no aparelho: completa (\(r.translated) falas, \(r.translateMs / 1000) s)")
+        reportTr(r)
+    }
+
+    private func reportTr(_ r: MacTradutor.Result) {
+        AnalysisReport.send(origin: "traducao_aparelho", result: "ok", reason: r.source.rawValue, scale: 1, offsetMs: 0, z: 0, subSource: "traducao", fpsHint: "", url: url,
+                            durationMs: Int(player.media?.length.intValue ?? 0), attempt: 1, engineBody: MacTradutor.reportBody(r, problem: nil, t0: Date()))
     }
 
     /// o sincronizador recusou a PT ativa: conta como recusada; se foram todas, a tradução é último recurso válido
@@ -1962,7 +2004,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if tries < 60 { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.lateAttachTr(r, tries: tries + 1) } }
             return
         }
-        if !r.forced && cands.contains(where: { $0 !== trCand }) { log("tradução no aparelho: ignorada, entretanto há PT"); return }
+        if trCand != nil { if trPartial && (!r.partial || r.translated >= trLines) { growTr(r) }; return }
+        if !r.forced && !r.manual && cands.contains(where: { $0 !== trCand }) { log("tradução no aparelho: ignorada, entretanto há PT"); return }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("frameplay-legendas/tr", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let fo = SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "pob")
@@ -1971,6 +2014,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let blank = f.deletingLastPathComponent().appendingPathComponent("branco-tr.srt")
         guard (try? Data("1\n00:00:00,000 --> 00:00:00,001\n\u{200B}\n".utf8).write(to: blank)) != nil else { log("tradução no aparelho: legenda em branco não gravada"); return }
         trCand = c
+        trPartial = r.partial
+        trLines = r.translated
         overlayCues[c.rank] = OverlayCues.parse(c.text ?? "")
         let before = Set(subTracks().map { $0.0 })
         _ = player.addPlaybackSlave(blank, type: .subtitle, enforce: false)
@@ -1978,13 +2023,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         attached.append(c)
         cands.append(c)
         subLabels.append(SubTranslate.label)
-        log("tradução no aparelho: faixa \"\(SubTranslate.label)\" pronta (fonte \(r.source.rawValue), \(r.translated) falas, \(r.translateMs / 1000) s" + (r.cached ? ", da cache" : "") + ")")
-        AnalysisReport.send(origin: "traducao_aparelho", result: "ok", reason: r.source.rawValue, scale: 1, offsetMs: 0, z: 0, subSource: "traducao", fpsHint: "", url: url,
-                            durationMs: Int(player.media?.length.intValue ?? 0), attempt: 1, engineBody: MacTradutor.reportBody(r, problem: nil, t0: Date()))
+        log("tradução no aparelho: faixa \"\(SubTranslate.label)\" pronta (fonte \(r.source.rawValue), \(r.partial ? "primeiras " : "")\(r.translated) falas, \(r.translateMs / 1000) s" + (r.cached ? ", da cache" : "") + ")")
+        if !r.partial { reportTr(r) }
         awaitNewTrack(before: before, tries: 24) { [weak self] id in
             guard let self = self, !self.finished else { return }
             guard let tid = id else { self.log("tradução no aparelho: o VLC não mostrou a faixa nova"); return }
-            if self.userPickedSub { self.notice("Legenda traduzida no aparelho disponível no menu de legendas", seconds: 4); return }
+            if r.manual && Int(self.player.currentVideoSubTitleIndex) == self.trAskedTrack { self.userPickedSub = true; self.log("tradução pedida: ligada (faixa \(tid))") }
+            else if self.userPickedSub || r.manual { self.notice("Legenda traduzida no aparelho disponível no menu de legendas", seconds: 4); return }
             self.player.currentVideoSubTitleIndex = Int32(tid)
             self.syncDelayToTrack(tid)
             self.notice("Legenda em português do Brasil (tradução no aparelho) pronta", seconds: 4)
@@ -2112,7 +2157,8 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             if isDownloaded(id) {
                 nDown += 1
                 let virt = nDown - 1 < attached.count && (attached[nDown - 1].url ?? "").hasPrefix("emb:")
-                rows.append((virt ? "Português (do vídeo, sincronizável)" : "Português \(nDown)", id))
+                let tr = nDown - 1 < attached.count && attached[nDown - 1] === trCand
+                rows.append((tr ? "Português do Brasil (tradução no aparelho)" : virt ? "Português (do vídeo, sincronizável)" : "Português \(nDown)", id))
             } else if isPortuguese(name) {
                 nEmb += 1
                 let q = embeddedQualifiers(name)
@@ -2151,6 +2197,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 item.state = current == id ? .on : .off
                 menu.addItem(item)
             }
+        }
+        if canTranslate() {
+            menu.addItem(tradutor?.busy ?? false ? greyItem("A traduzir do inglês…") : menuAction("Traduzir do inglês", #selector(translatePicked)))
+        } else if trPartial {
+            menu.addItem(greyItem("A traduzir o resto da legenda…"))
         }
         // 2) sincronização automática (só com legenda baixada ativa)
         menu.addItem(NSMenuItem.separator())
@@ -2267,6 +2318,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let track = Int(player.currentVideoSubTitleIndex)
         if track == -1 { notice("Escolhe uma legenda em português (botão Legendas) e toca em Sincronizar de novo.", seconds: 6); return }
         if !subsAttached { notice("Ainda estou a preparar as legendas. Tenta de novo daqui a pouco.", seconds: 5); return }
+        if trPartial, candForTrack(track) === trCand { notice("Ainda estou a traduzir o resto da legenda. Tenta de novo daqui a pouco.", seconds: 5); return }
         autoAttempts += 1
         autoGen += 1
         let gen = autoGen

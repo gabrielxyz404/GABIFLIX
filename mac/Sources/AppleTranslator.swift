@@ -12,8 +12,25 @@ import Translation
 enum AppleTranslator {
     static let target = "pt-BR"
 
+    /// só nos testes automáticos (--gf-test-tradutor <segundos por lote>): motor de mentira que devolve português; prova o fluxo todo menos o tradutor da Apple
+    static let fakeBatchSeconds: Double? = {
+        let a = CommandLine.arguments
+        if let i = a.firstIndex(of: "--gf-test-tradutor"), i + 1 < a.count { return Double(a[i + 1]) }
+        return nil
+    }()
+
+    /// este macOS tem o tradutor (o idioma pode ainda faltar)
+    static var exists: Bool {
+        if fakeBatchSeconds != nil { return true }
+        #if canImport(Translation) && canImport(SwiftUI)
+        if #available(macOS 15.0, *) { return true }
+        #endif
+        return false
+    }
+
     /// "installed" / "supported" (falta descarregar o idioma) / "unsupported" / "indisponivel" (macOS < 15) para en -> pt-BR
     static func status() async -> String {
+        if fakeBatchSeconds != nil { return "installed" }
         #if canImport(Translation) && canImport(SwiftUI)
         if #available(macOS 15.0, *) {
             let s = await LanguageAvailability().status(from: Locale.Language(identifier: "en"), to: Locale.Language(identifier: target))
@@ -44,6 +61,7 @@ enum AppleTranslator {
         private init(_ i: AnyObject?) { impl = i }
 
         static func create(attachedTo parent: NSView) -> Session? {
+            if AppleTranslator.fakeBatchSeconds != nil { return Session(nil) }
             #if canImport(Translation) && canImport(SwiftUI)
             if #available(macOS 15.0, *) { return Session(AppleSessionImpl(parent: parent)) }
             #endif
@@ -52,6 +70,10 @@ enum AppleTranslator {
 
         /// traduz um lote (a mesma ordem; um texto por entrada). Lança se a Apple falhar ou o idioma não estiver instalado e o utilizador recusar o descarregamento
         func translate(_ sources: [String]) async throws -> [String] {
+            if let s = AppleTranslator.fakeBatchSeconds {
+                try await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
+                return sources.map { _ in "Você não sabe o que ela fez para nós, mas também está tudo bem" }
+            }
             #if canImport(Translation) && canImport(SwiftUI)
             if #available(macOS 15.0, *), let i = impl as? AppleSessionImpl { return try await i.submit(sources) }
             #endif
