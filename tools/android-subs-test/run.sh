@@ -199,7 +199,7 @@ if [ "$P" = tel ]; then
   adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "BOTAO-TRADUZIR"
   adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --esa subs "http://10.0.2.2:8000/a1.srt,http://10.0.2.2:8000/b.srt" --es gfTrFake 1 --es gfTrace 1
   for t in $(seq 1 16); do sleep 5; glog | grep -q 'inglês no menu: a do vídeo' && break; done
-  sleep 5; glog | grep -q 'faixa "PT (tradução no aparelho)" pronta' && { note "FALHA BOTAO: traduziu sem ninguém pedir, havendo PT"; ENFAIL=1; }
+  sleep 5; glog | sed -n '/=== BOTAO-TRADUZIR/,$p' | grep -q 'faixa "PT (tradução no aparelho)" pronta' && { note "FALHA BOTAO: traduziu sem ninguém pedir, havendo PT"; ENFAIL=1; }
   pause; show_controls; click "Legendas"; sleep 1; snap 13j-botao; texts botao
   grep -q "Português" "$OUT/$(printf %02d $N)-$P-botao.txt" || note "FALHA BOTAO (cenário): não havia PT"
   click "Traduzir do inglês"; snap 13k-a-traduzir; play
