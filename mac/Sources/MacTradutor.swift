@@ -293,7 +293,7 @@ final class MacTradutor {
         let sem = DispatchSemaphore(value: 0)
         let news = TrBox<(String, Int, Int)?>(nil)   // {SRT com as falas já feitas, quantas, de quantas}
         let newsLock = NSLock()
-        Task.detached(priority: .utility) { [weak self] in
+        Task.detached(priority: .utility) { [weak self, host] in
             var lastPart = Date.distantPast
             statsBox.value = await SubTranslate.translate(entries, startMs: from, firstBatch: 12, batch: 48, budgetMs: 0,
                 stop: { guard let s = self else { return true }; return s.gone() || s.needless(forced) },
