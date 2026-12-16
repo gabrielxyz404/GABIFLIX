@@ -158,7 +158,7 @@ if [ "$P" = tel ]; then
   spu() { glog | grep -oE "pos [0-9]+ spu=-?[0-9]+" | tail -1; }
   note "INGLES antes de escolher: $(spu)"
   spu | grep -q "spu=-1$" || { note "FALHA INGLES: havia uma legenda ligada sem ninguém escolher"; ENFAIL=1; }
-  click "Inglês (do vídeo)"; sleep 1; snap 13f2-ingles-escolhido; click "Fechar"; play; sleep 6; snap 13f3-ingles-a-tocar
+  click "Inglês (do vídeo)"; sleep 1; snap 13f2-ingles-escolhido; click "Fechar"; play; sleep 14; snap 13f3-ingles-a-tocar   # o libVLC já tinha lido uns segundos à frente: a 1.ª fala aparece até ~8 s depois de escolher
   note "INGLES depois de escolher: $(spu)"
   spu | grep -q "spu=-1$" && { note "FALHA INGLES: escolher não ligou a legenda"; ENFAIL=1; }
   glog | grep -E "inglês|inglesa|tradução no aparelho" | tee -a $LOG | tee $OUT/ingles-log.txt
