@@ -1653,6 +1653,7 @@ public class PlayerActivity extends Activity {
     /** o fim da última fala de cada legenda baixada (ms) e o fps declarado pelo addon (0 = não declarado); só as que já têm falas lidas. Cópia: qualquer thread */
     long[][] flowSubEnds() {
         ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached);
+        l.remove(enCand);
         long[] e = new long[l.size()], f = new long[l.size()];
         int n = 0;
         for (SubtitleSync.Cand c : l) if (c != null && c.lastMs > 0) { f[n] = c.fpsMilli; e[n++] = c.lastMs; }
@@ -2725,6 +2726,7 @@ public class PlayerActivity extends Activity {
                     cands.addAll(ok); candsSnap = new ArrayList<>(ok); diagId = fIdLine; diagRef = fRefLine; diagHash = hashLine; subsDownloaded = true; attachReadySubs();
                 } finally {
                     // com 0 candidatas PT e 0 referências também se chega aqui: a decisão da tradução não depende de haver legendas baixadas
+                    try { offerEnglish(enForTr); } catch (Throwable th) { glog("legenda em inglês: " + th); }
                     try { startTradutor(enForTr); } catch (Throwable th) { glog("tradução no aparelho: erro ao arrancar: " + th); }
                 }
                 if (flow != null && fPreMs >= SourceVersion.MIN_REAL_MS) flow.preVersion(fPreMs, preEnds, preFps, fAnyHashPre);   // fonte de outra versão ANTES de tocar (só com prova)
@@ -2805,6 +2807,75 @@ public class PlayerActivity extends Activity {
     private TradutorFlow tradutor;
     private volatile SubtitleSync.Cand trCand;
 
+    // ---------- inglês como recurso (só telemóvel): sem nenhuma legenda PT, mostra-se a inglesa para não ficar sem nada; a PT que chegar depois (IA, tradução) toma o lugar dela ----------
+    private SubtitleSync.Cand enCand;
+    private boolean enAuto;   // a inglesa foi ligada pela app (não pela pessoa)
+
+    /** há alguma PT para mostrar (descarregada ou embutida completa)? */
+    private boolean hasPtNow() { return !cands.isEmpty() || (player != null && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK); }
+
+    /** o áudio que toca é em português: não é preciso ligar legendas sozinho */
+    private boolean audioIsPortuguese() {
+        try {
+            int cur = player.getAudioTrack();
+            MediaPlayer.TrackDescription[] a = player.getAudioTracks();
+            if (a != null) for (MediaPlayer.TrackDescription d : a) if (d.id == cur) return isPortuguese(d.name);
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private void offerEnglish(final java.util.List<SubtitleSync.Found> en) { offerEnglish(en, 0); }
+
+    private void offerEnglish(final java.util.List<SubtitleSync.Found> en, int tries) {
+        if (tv || player == null || destroyed || isFinishing()) return;
+        if (!subsAttached) { if (tries < 60) ui.postDelayed(() -> offerEnglish(en, tries + 1), 1000); return; }   // as faixas do ficheiro só se conhecem depois de o vídeo arrancar
+        if (hasPtNow()) return;
+        int emb = SubLang.pickEnglish(trackIdsOf(player.getSpuTracks()), trackNamesOf(player.getSpuTracks()), embeddedSpu);
+        if (emb != SubLang.NONE) { glog("sem PT: legenda inglesa do vídeo (faixa " + emb + ")"); showEnglish(emb); return; }
+        if (en == null || en.isEmpty()) { glog("sem PT e sem inglesa"); return; }
+        final ArrayList<SubtitleSync.Found> list = new ArrayList<>(en);
+        Thread t = new Thread(() -> {
+            for (SubtitleSync.Found fo : list) {
+                final String text = fetchText(fo.url);
+                if (destroyed) return;
+                if (text == null || !TradutorRegras.isEnglishSrt(text)) continue;
+                final SubtitleSync.Cand c = new SubtitleSync.Cand();
+                c.url = fo.url; c.text = text; c.rawText = text; c.lastMs = lastCueEnd(text); c.rank = 950; c.hashMatch = fo.hashMatch; c.rel = fo.rel; c.origin = fo.origin; c.lang = "eng"; c.fpsMilli = fo.fpsMilli;
+                ui.post(() -> attachEnglish(c));
+                return;
+            }
+            glog("sem PT: nenhuma inglesa do addon serviu");
+        }, "gf-ingles");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void attachEnglish(SubtitleSync.Cand c) {
+        if (player == null || destroyed || isFinishing() || enCand != null || hasPtNow()) return;
+        Uri b = blankSubtitle(72);
+        if (b == null) return;
+        c.uri = b;
+        final java.util.HashSet<Integer> before = trackIds();
+        try { player.addSlave(0 /* legenda */, b, false); } catch (Throwable th) { glog("legenda em inglês: o libVLC não aceitou a faixa: " + th); return; }
+        enCand = c;
+        addedSubs++;
+        attached.add(c);   // só em attached (a ordem das faixas): em cands contaria como PT
+        subLabels.add(SubLang.ENGLISH);
+        awaitNewTrack(before, 24, id -> { if (id != null && player != null && !destroyed && !hasPtNow()) showEnglish(id); });
+    }
+
+    private void showEnglish(int id) {
+        if (userPickedSub || audioIsPortuguese()) return;
+        enAuto = true;
+        player.setSpuTrack(id);
+        panelTrack = id;
+        syncDelayToTrack(id);
+        notice("Sem legenda em português: a mostrar em inglês", 4000);
+    }
+
+    private static int[] trackIdsOf(MediaPlayer.TrackDescription[] t) { int[] o = new int[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].id; return o; }
+    private static String[] trackNamesOf(MediaPlayer.TrackDescription[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
+
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
         final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
         final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
@@ -2860,7 +2931,7 @@ public class PlayerActivity extends Activity {
                 SubtitleSync.Cand ac = activeCand();
                 int n = 0;
                 for (SubtitleSync.Cand c : new ArrayList<>(cands)) if (c != trCand) n++;
-                if (tradutor != null && ac != null && ac != trCand) tradutor.ptNotConfirmed(ac, n);
+                if (tradutor != null && ac != null && ac != trCand && ac != enCand) tradutor.ptNotConfirmed(ac, n);
             });
         };
         tradutor.start();
@@ -3066,7 +3137,7 @@ public class PlayerActivity extends Activity {
             if (t == null) return;
             int id = findEmbeddedPt(t, cands.isEmpty() && !subsDownloaded);
             if (id != NO_TRACK) { embeddedPtId = id; if (!userPickedSub) { player.setSpuTrack(id); syncDelayToTrack(id); } return; }
-            if (addedSubs > 0) return;
+            if (addedSubs > 0 || enAuto || userPickedSub) return;
             player.setSpuTrack(-1);
         }, 2500);
     }
@@ -3135,7 +3206,7 @@ public class PlayerActivity extends Activity {
             reflushSubs(before, subDelayMs);
         }
         @Override public void notice(String s) { PlayerActivity.this.notice(s, 2000); }   // aviso discreto de 2 s (não recebe foco: o D-pad da TV não é afetado)
-        @Override public java.util.List<SubtitleSync.Cand> candidates() { return new ArrayList<>(attached); }
+        @Override public java.util.List<SubtitleSync.Cand> candidates() { ArrayList<SubtitleSync.Cand> l = new ArrayList<>(attached); l.remove(enCand); return l; }   // a inglesa de recurso nunca é alternativa a uma PT
         @Override public String keyOfCand(SubtitleSync.Cand c) { return c == null ? null : "d3:" + (metaId != null ? metaId : "u") + "|" + sourceId() + "|" + (c.url != null ? c.url : "cand" + c.rank) + "#" + c.sig; }
         @Override public String labelOf(SubtitleSync.Cand c) { int i = attached.indexOf(c); return variantLabel(c, i + 1); }
         @Override public boolean switchTo(SubtitleSync.Cand c) {
@@ -3310,20 +3381,25 @@ public class PlayerActivity extends Activity {
         super.onBackPressed();
     }
 
-    /** faixas que o painel lista: Desativado, as legendas em português baixadas e as embutidas em português */
+    /** faixas que o painel lista: Desativado, as legendas em português baixadas e as embutidas em português; no telemóvel, também as inglesas (no fim) */
+    private int panelPtRows;
     private ArrayList<Object[]> subEntries() {
-        ArrayList<Object[]> out = new ArrayList<>();
+        ArrayList<Object[]> out = new ArrayList<>(), english = new ArrayList<>();
         MediaPlayer.TrackDescription[] all = player.getSpuTracks();
         int n = 0, emb = 0, embTotal = 0;
         if (all != null) for (MediaPlayer.TrackDescription d : all) if (d.id != -1 && !isDownloaded(d.id) && isPortuguese(d.name)) embTotal++;
         if (all != null) for (MediaPlayer.TrackDescription d : all) {
-            if (!(d.id == -1 || isPortuguese(d.name) || isDownloaded(d.id))) continue;
+            boolean eng = !tv && d.id != -1 && !isDownloaded(d.id) && SubLang.isEnglish(d.name);
+            if (!(d.id == -1 || isPortuguese(d.name) || isDownloaded(d.id) || eng)) continue;
             String name;
             if (d.id == -1) name = "Desativado";
             else if (isDownloaded(d.id)) { n++; name = n <= subLabels.size() ? subLabels.get(n - 1) : "Português " + n; }
+            else if (eng) { english.add(new Object[]{d.id, SubLang.ENGLISH + " (do vídeo)" + embeddedQualifier(d.name)}); continue; }
             else { emb++; name = "Português (do vídeo)" + (embTotal > 1 ? " " + emb : "") + embeddedQualifier(d.name); }
-            out.add(new Object[]{d.id, name});
+            if (SubLang.ENGLISH.equals(name)) english.add(new Object[]{d.id, name}); else out.add(new Object[]{d.id, name});
         }
+        panelPtRows = out.size() - 1;
+        out.addAll(english);   // o português primeiro, o inglês no fim
         return out;
     }
 
@@ -3451,7 +3527,7 @@ public class PlayerActivity extends Activity {
             panelList.addView(r.view, rlp);
             panelRows.add(r);
         }
-        if (entries.size() <= 1) {
+        if (panelPtRows <= 0) {
             TextView none = text(aiSubPending ? "A preparar a legenda traduzida por IA… pode demorar alguns minutos; o filme não espera." : subsDownloaded ? "Não há legendas em português para este vídeo." : "A procurar legendas…", 13, false);
             none.setTextColor(0xFFA0A0A0);
             none.setPadding(dp(4), dp(6), dp(4), 0);
