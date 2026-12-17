@@ -5,6 +5,10 @@
     var GENRES = { Action: 'Ação', Adventure: 'Aventura', Animation: 'Animação', Biography: 'Biografia', Comedy: 'Comédia', Crime: 'Crime', Documentary: 'Documentário', Drama: 'Drama', Family: 'Família', Fantasy: 'Fantasia', History: 'História', Horror: 'Terror', Music: 'Música', Musical: 'Musical', Mystery: 'Mistério', Romance: 'Romance', 'Sci-Fi': 'Ficção científica', Sport: 'Desporto', Thriller: 'Suspense', War: 'Guerra', Western: 'Western', 'Reality-TV': 'Reality show', 'Talk-Show': 'Talk show', News: 'Notícias', 'Game-Show': 'Game show', Short: 'Curta-metragem', 'Film-Noir': 'Film-noir', 'Science Fiction': 'Ficção científica', Sports: 'Desporto', Adult: 'Adulto', Superhero: 'Super-heróis', Kids: 'Infantil', Teen: 'Adolescentes', Soap: 'Novela', 'TV Movie': 'Telefilme', 'Action & Adventure': 'Ação e aventura', 'Sci-Fi & Fantasy': 'Ficção científica e fantasia', 'War & Politics': 'Guerra e política' };
     GENRES['Talk-Show'] = 'Talk-show'; GENRES['Game-Show'] = 'Concursos';
     var seasonPick = {};
+    // nomes das fases das séries (data/temporadas-nomes.json: { imdbId: { n.º: nome } }): um só pedido por sessão; sem ele ficam só os números
+    var seasonNames = null, seasonNamesP = null;
+    function loadSeasonNames() { if (!seasonNamesP) seasonNamesP = Promise.resolve().then(function () { return FP.json(FP.DATA + 'temporadas-nomes.json?v=' + FP.dataVer); }).then(function (j) { seasonNames = j && typeof j === 'object' ? j : {}; return seasonNames; }, function () { seasonNames = {}; return seasonNames; }); return seasonNamesP; }
+    function seasonName(sid, n) { var t = seasonNames && seasonNames[sid]; return t && typeof t[n] === 'string' ? t[n] : ''; }
 
     // há onde retomar? (a ficha do telemóvel e a do Mac usam a mesma regra)
     function resumable(st, isSeries, vid) { return !!(st && st.timeOffset > 5000 && st.duration > 0 && (!isSeries || st.video_id === vid) && !FP.continuar.isFinished(st.timeOffset, st.duration, !isSeries)); }
@@ -558,7 +562,7 @@
                 var hasAbout = !!(desc || gtxt || dtxt || wtxt || !ptdDone), hasSim = !!(sim ? sim.length : (genres.length && sim === null)), showEps = isSeries && !epView;
                 var avail = []; if (showEps) avail.push('eps'); if (hasAbout) avail.push('about'); if (hasSim) avail.push('sim'); if (people.length) avail.push('cast');
                 if (!phTab && avail.length) phTab = avail[0];
-                if (showEps) phPanel('eps', [seasonPick[meta.id], target && target.id, lib && JSON.stringify(lib.state), (meta.videos || []).map(function (v) { return FP.store.episodeWatched(id, v.id, meta.videos) ? 1 : 0; }).join('')].join('|'), function () { return episodes(meta, target, lib); });
+                if (showEps) phPanel('eps', [seasonPick[meta.id], target && target.id, lib && JSON.stringify(lib.state), (meta.videos || []).map(function (v) { return FP.store.episodeWatched(id, v.id, meta.videos) ? 1 : 0; }).join(''), seasonNames && seasonNames[meta.id] ? 'n' : ''].join('|'), function () { return episodes(meta, target, lib); });
                 else { delete ph.lazy.eps; if (ph.pan.eps) { ph.pan.eps.el.remove(); delete ph.pan.eps; } }
                 if (hasAbout) phPanel('about', [desc, ptdDone, gtxt, dtxt, wtxt].join('|'), function () { return phAbout({ desc: desc, genres: gtxt, dir: dtxt, where: wtxt }); });
                 else { delete ph.lazy.about; if (ph.pan.about) { ph.pan.about.el.remove(); delete ph.pan.about; } }
@@ -582,10 +586,11 @@
             var seasons = Object.keys(by).map(Number).sort(function (a, b) { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
             if (!seasons.length) { wrap.appendChild(el('p', 'fp-d-line', 'Nenhum episódio encontrado.')); return wrap; }
             var cur = seasonPick[m.id]; if (cur == null || !by[cur]) cur = target && by[target.season] ? target.season : seasons[0];
+            if (seasons.length > 1 && !seasonNames) loadSeasonNames().then(function () { if (seasonNames[m.id]) redraw(); });
             if (seasons.length > 1) {
                 var chips = el('div', 'fp-d-seasons');
                 seasons.forEach(function (n) {
-                    var c = el('button', 'fp-d-season' + (n === cur ? ' is-active' : ''), n === 0 ? 'Especiais' : 'Temporada ' + n); c.type = 'button'; c.setAttribute('data-fp', 'season');
+                    var c = el('button', 'fp-d-season' + (n === cur ? ' is-active' : ''), n === 0 ? 'Especiais' : 'Temporada ' + n + (seasonName(m.id, n) ? ' \u00b7 ' + seasonName(m.id, n) : '')); c.type = 'button'; c.setAttribute('data-fp', 'season');
                     c.addEventListener('click', function () { seasonPick[m.id] = n; draw(); }); chips.appendChild(c);
                 });
                 wrap.appendChild(chips);
