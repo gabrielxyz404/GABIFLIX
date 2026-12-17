@@ -26,6 +26,8 @@ public final class SubTranslate {
 
     /** rótulo da faixa no leitor (o Mac diz "PT-BR" porque o framework da Apple só traduz para o português do Brasil) */
     public static final String LABEL = "PT (tradução no aparelho)";
+    /** na TV: a que o telemóvel traduziu */
+    public static final String LABEL_CLOUD = "PT (traduzida no telemóvel)";
 
     /** de onde veio a legenda inglesa traduzida, por ordem de preferência: a embutida no próprio ficheiro de vídeo herda tempos certos desde o 1.º fotograma */
     public enum Source {

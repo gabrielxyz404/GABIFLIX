@@ -218,6 +218,44 @@ if [ "$P" = tel ]; then
   note "INGLES falhas=$ENFAIL"
 fi
 
+# ================= 6d. a tradução passa do telemóvel para a TV (o servidor verdadeiro, a correr no computador) =================
+NVFAIL=0
+TK=$(printf 'a%.0s' $(seq 1 64))
+adb root >/dev/null 2>&1; sleep 4
+if [ "$P" = tel ]; then
+  node tools/servidor/local.mjs 8002 $TK > $OUT/nuvem.txt 2>&1 & NUV=$!; sleep 2
+  adb shell pm clear $PKG >/dev/null; adb logcat -c; mark "NUVEM-ENVIA"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es type movie --es id tt0000003 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
+  for t in $(seq 1 30); do sleep 3; glog | grep -q 'legenda para a TV:' && break; done
+  adb shell am force-stop $PKG; sleep 2
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es gfTrFake 1 --es type movie --es id tt0000003 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
+  sleep 30
+  grep -q 'PUT /legenda/tt0000003 204' $OUT/nuvem.txt || { note "FALHA NUVEM: o telemóvel não enviou"; NVFAIL=1; }
+  [ "$(grep -c PUT $OUT/nuvem.txt)" = 1 ] || { note "FALHA NUVEM: enviou mais do que uma vez"; NVFAIL=1; }
+else
+  node tools/servidor/local.mjs 8002 $TK tt0000003=/tmp/video/a1.srt > $OUT/nuvem.txt 2>&1 & NUV=$!; sleep 2
+  # sem PT: entra e liga-se
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-TV"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000003 --es gfTrace 1 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
+  for t in $(seq 1 24); do sleep 4; glog | grep -q 'legenda do telemóvel: faixa pronta' && break; done
+  sleep 12; snap 13p-nuvem-tv
+  glog | grep -q 'legenda do telemóvel: faixa pronta$' || { note "FALHA NUVEM: a TV não recebeu a legenda"; NVFAIL=1; }
+  glog | grep -oE 'pos [0-9]+ spu=-?[0-9]+' | tail -1 | grep -q 'spu=-1$' && { note "FALHA NUVEM: a legenda não ficou ligada"; NVFAIL=1; }
+  pause; show_controls; click "Legendas"; sleep 1; snap 13q-nuvem-menu; texts nvmenu
+  grep -q "traduzida no telemóvel" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
+  # título que o telemóvel ainda não traduziu, e sem sessão: o filme abre na mesma
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-SEM"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000009 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
+  sleep 25; glog | sed -n '/=== NUVEM-SEM/,$p' | grep -q 'legenda do telemóvel: ainda não há' || { note "FALHA NUVEM: 404 não tratado"; NVFAIL=1; }
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-SESSAO"
+  adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000003
+  sleep 25; glog | sed -n '/=== NUVEM-SESSAO/,$p' | grep -q 'legenda do telemóvel: sem sessão' || { note "FALHA NUVEM: sem sessão não tratado"; NVFAIL=1; }
+fi
+glog | grep -E "legenda do telemóvel|legenda para a TV" | tee -a $LOG
+glog | grep -q "$TK" && { note "FALHA NUVEM: o token apareceu no registo"; NVFAIL=1; }
+kill $NUV 2>/dev/null
+note "NUVEM falhas=$NVFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -253,4 +291,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${NVFAIL:-0} ))

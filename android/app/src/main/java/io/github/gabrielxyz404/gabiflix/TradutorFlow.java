@@ -87,6 +87,8 @@ final class TradutorFlow {
         boolean hashMatch, cached, forced, manual;
         /** ainda só as primeiras falas: o resto chega em entregas seguintes */
         boolean partial;
+        /** veio do servidor (foi outro aparelho que traduziu) */
+        boolean cloud;
         long firstMs;
         long extractMs, modelMs, loadMs, translateMs, totalMs, peakKb;
         int translated, total, skipped;

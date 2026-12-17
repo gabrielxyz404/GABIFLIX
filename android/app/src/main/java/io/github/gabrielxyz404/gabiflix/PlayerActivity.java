@@ -2861,7 +2861,66 @@ public class PlayerActivity extends Activity {
     private static int[] trackIdsOf(MediaPlayer.TrackDescription[] t) { int[] o = new int[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].id; return o; }
     private static String[] trackNamesOf(MediaPlayer.TrackDescription[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
 
+    private String cloudBase() { return gx("gfNuvem") != null ? gx("gfNuvem") : NuvemLegendas.BASE; }
+    private String cloudToken() { return gx("gfNuvemToken") != null ? gx("gfNuvemToken") : NuvemLegendas.token(this); }
+
+    /** TV (não traduz): vai buscar a legenda que o telemóvel já traduziu para este título */
+    private void cloudFetch() {
+        final String title = metaId, token = cloudToken();
+        if (token == null || !NuvemLegendas.okTitle(title)) { glog("legenda do telemóvel: " + (token == null ? "sem sessão na conta do FramePlay" : "título sem identificador")); return; }
+        final String base = cloudBase();
+        Thread t = new Thread(() -> {
+            String m;
+            for (int i = 0; ; i++) {
+                try {
+                    NuvemLegendas.Answer a = NuvemLegendas.get(base, token, title);
+                    if (a.code == 200 && SubtitleText.looksPortuguese(a.srt)) {
+                        final TradutorFlow.Result r = new TradutorFlow.Result();
+                        r.cloud = true; r.srt = a.srt; r.engineId = "nuvem"; r.source = SubTranslate.Source.CONSENSUS;
+                        ui.post(() -> { glog("legenda do telemóvel: recebida"); lateAttachTr(r); });
+                        return;
+                    }
+                    m = a.code == 404 ? "ainda não há para este título" : a.code == 401 ? "a sessão da conta já não é válida" : a.code == 200 ? "não parece português" : "HTTP " + a.code;
+                    if (a.code < 500) break;
+                } catch (Exception e) { m = e.getClass().getSimpleName(); }
+                if (i >= 2 || destroyed) break;
+                SystemClock.sleep(3000);
+            }
+            final String fm = m;
+            ui.post(() -> glog("legenda do telemóvel: " + fm));
+        }, "gf-nuvem");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
+    /** telemóvel: a tradução completa vai para o servidor, para a TV a ter */
+    private void cloudSend(final TradutorFlow.Result r) {
+        final String title = metaId, token = cloudToken(), base = cloudBase();
+        if (tv || r.partial || r.cloud || r.srt == null || token == null || !NuvemLegendas.okTitle(title)) return;
+        final android.content.Context app = getApplicationContext();
+        Thread t = new Thread(() -> {
+            if (NuvemLegendas.alreadySent(app, title, r.srt)) return;
+            String m = "";
+            for (int i = 0; i < 3; i++) {
+                try {
+                    int code = NuvemLegendas.put(base, token, title, r.srt);
+                    if (code == 204) { NuvemLegendas.markSent(app, title, r.srt); m = "enviada"; break; }
+                    m = "não enviada: HTTP " + code;
+                    if (code < 500) break;
+                } catch (Exception e) { m = "não enviada: " + e.getClass().getSimpleName(); }
+                SystemClock.sleep(5000);
+            }
+            final String fm = m;   // se falhar, tenta outra vez da próxima vez que o título abrir
+            ui.post(() -> glog("legenda para a TV: " + fm));
+        }, "gf-nuvem");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
+        if (tv) { cloudFetch(); return; }
         final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
         final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
         final String cannot = fakeEng ? null : TradutorFlow.unavailable(this, tv, true);   // o aparelho não consegue: nem botão
@@ -2887,7 +2946,7 @@ public class PlayerActivity extends Activity {
             @Override public String fetchText(String u) { return PlayerActivity.fetchText(u); }
             @Override public void log(String m) { ui.post(() -> glog(m)); }
             @Override public void notice(String m, int ms) { ui.post(() -> PlayerActivity.this.notice(m, ms)); }
-            @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> lateAttachTr(r)); }
+            @Override public void deliver(TradutorFlow.Result r) { ui.post(() -> { lateAttachTr(r); cloudSend(r); }); }
             @Override public boolean testFake() { return fakeEng; }
             @Override public long testSlowMs() { try { return fakeEng ? Long.parseLong(gx("gfTrLento")) : 0; } catch (Throwable t) { return 0; } }
             @Override public long positionMs() { long p = posSnap; return p > 0 ? p : startMs; }
@@ -2968,11 +3027,12 @@ public class PlayerActivity extends Activity {
         if (trCand != null) { if (trPartial && (!r.partial || r.translated >= trLines)) growTr(r); return; }
         boolean plain = false;
         for (SubtitleSync.Cand c : cands) if (c != trCand) plain = true;
-        if (plain && !r.forced && !r.manual) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
+        if (plain && !r.forced && !r.manual && !r.cloud) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
         java.io.File dir = new java.io.File(getCacheDir(), "legendas");
         if (!dir.exists()) dir.mkdirs();
         SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
-        fo.origin = "Tradução no aparelho";
+        fo.origin = r.cloud ? "Traduzida no telemóvel" : "Tradução no aparelho";
+        final boolean hasPt = plain || r.cloud && embeddedPtId != NO_TRACK && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK;
         SubtitleSync.Cand c = candFromText(fo, 901, new java.io.File(dir, "tr-1.srt"), r.srt);
         if (c == null) { glog("tradução no aparelho: o resultado não passou como legenda PT"); return; }
         Uri b = blankSubtitle(71);
@@ -2988,17 +3048,19 @@ public class PlayerActivity extends Activity {
         attached.add(c);
         cands.add(c);
         candsSnap = new ArrayList<>(cands);
-        subLabels.add(SubTranslate.LABEL);
-        glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + (r.partial ? "primeiras " : "") + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
-        if (!r.partial) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
+        subLabels.add(r.cloud ? SubTranslate.LABEL_CLOUD : SubTranslate.LABEL);
+        if (r.cloud) glog("legenda do telemóvel: faixa pronta" + (hasPt ? " (já há PT: fica só no menu)" : ""));
+        else glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + (r.partial ? "primeiras " : "") + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
+        if (!r.partial && !r.cloud) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
             if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); }
+            else if (r.cloud && (hasPt || userPickedSub)) { rebuildSubPanel(); return; }
             else if (userPickedSub || r.manual) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
             player.setSpuTrack(id);
             panelTrack = id;
             syncDelayToTrack(id);
-            notice("Legenda em português (tradução no aparelho) pronta", 4000);
+            notice(r.cloud ? "Legenda em português traduzida no telemóvel" : "Legenda em português (tradução no aparelho) pronta", 4000);
             rebuildSubPanel();
         });
     }
