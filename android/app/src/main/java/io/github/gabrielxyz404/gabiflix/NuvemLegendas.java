@@ -71,7 +71,7 @@ final class NuvemLegendas {
 
     /** a mesma legenda só se envia uma vez */
     static boolean alreadySent(Context c, String title, String srt) { return mark(srt).equals(sent(c).getString(title, "")); }
-    static void markSent(Context c, String title, String srt) { sent(c).edit().putString(title, mark(srt)).apply(); }
+    static void markSent(Context c, String title, String srt) { sent(c).edit().putString(title, mark(srt)).commit(); }
     private static SharedPreferences sent(Context c) { return c.getSharedPreferences(SENT, Context.MODE_PRIVATE); }
     private static String mark(String srt) { return srt.length() + "-" + Integer.toHexString(srt.hashCode()); }
 }
