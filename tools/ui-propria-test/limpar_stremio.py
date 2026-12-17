@@ -1,5 +1,5 @@
 """Limpeza do que restava do Stremio na web (WEB-2/3/4): todas as páginas abrem sem erros e sem rolagem lateral (telemóvel 412, Mac 1280 e 1440),
-Definições (Conta, Interface com o zoom, Leitor só com a ponte nativa; sem opções herdadas), zoom guardado em fp.settings e migrado de profile.settings,
+Definições (Conta, Interface com o zoom e a Língua da app, Leitor só com a ponte nativa; sem opções herdadas), zoom guardado em fp.settings e migrado de profile.settings,
 ?addon=<endereço> abre o formulário dos Addons (no endereço, no #/addons e noutra rota), as rotas herdadas do Stremio (#/discover, #/continuewatching, #/metadetails, #/intro) caem no Início, ícones de traço e imagens novas.
 Uso: [ENGINE=chromium|webkit] [SHOTS=dir] [BASE=http://localhost:8099] python3 limpar_stremio.py"""
 import os, sys, json
@@ -18,6 +18,7 @@ ROUTES = ["#/", "#/servico/netflix", "#/detail/movie/tt0816692", "#/detail/serie
           "#/settings", "#/settings?sec=interface", "#/nao-existe", "#/metadetails/movie/tt0816692"]
 def open_(b, prof, w, h, hash_="#/", auth=True, bridge=False, pre=None, url=None):
     ctx, st = new_ctx(b, prof, native=False)
+    ctx.add_init_script("try{if(!localStorage.getItem('fp.lang'))localStorage.setItem('fp.lang','pt')}catch(e){}")   # textos em português, seja qual for a língua do navegador
     if auth: ctx.add_init_script(estados.AUTH)
     if bridge: ctx.add_init_script(SPY)
     if pre: ctx.add_init_script(pre)
@@ -47,8 +48,9 @@ with sync_playwright() as p:
             ok(inicio and pg.evaluate("document.querySelector('.fp-nf') === null"), f"{tag}: {h} (rota herdada) cai no Início")
         ok(not errs, f"{tag}: sem erros na consola ({errs[:2]})")
         # nada do Stremio carregado
-        gone = pg.evaluate("({i18n: typeof FP.t, old: typeof FP.oldIcon, langs: typeof FP.LANGNAMES, scripts: [].map.call(document.scripts, function(s){return s.src}).filter(function(s){return /discover|i18n|icons\\.js|settings-data/.test(s)}).length})")
-        ok(gone == {"i18n": "undefined", "old": "undefined", "langs": "undefined", "scripts": 0}, f"{tag}: Descobrir, i18n, ícones e idiomas herdados já não são carregados ({gone})")
+        gone = pg.evaluate("({t: typeof FP.t, old: typeof FP.oldIcon, langs: typeof FP.LANGNAMES, scripts: [].map.call(document.scripts, function(s){return s.src}).filter(function(s){return /discover|icons\\.js|settings-data/.test(s)}).length, i18n: [].map.call(document.scripts, function(s){return s.src}).filter(function(s){return /\\/i18n\\.js/.test(s)}).length, dic: [].map.call(document.scripts, function(s){return s.src}).filter(function(s){return /\\/i18n\\/[a-z]{2}\\.js/.test(s)}).length})")
+        # o i18n antigo (FP.oldIcon, FP.LANGNAMES, icons.js, settings-data, Descobrir) não volta; só o novo FP.t + ui/js/i18n.js e no máximo 1 dicionário ui/js/i18n/xx.js (pt é o texto de origem)
+        ok(gone["old"] == "undefined" and gone["langs"] == "undefined" and gone["scripts"] == 0 and gone["t"] == "function" and gone["i18n"] == 1 and gone["dic"] <= 1, f"{tag}: Descobrir, ícones e idiomas herdados não voltam; só o i18n novo (FP.t, i18n.js, <=1 dicionário) ({gone})")
         ctx.close()
 
     # ---- 2. Definições ----
@@ -63,7 +65,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.querySelector('[data-fp=set-version]').textContent.indexOf('FramePlay') === 0"), f"{tag}: versão no fim da Conta")
         pg.click("[data-fp=tab-interface]"); pg.wait_for_timeout(300)
         ok(pg.locator("[data-fp=set-interfaceScale] button").count() == 5, f"{tag}: Interface tem o zoom (5 valores)")
-        ok(pg.locator(".fp-sa-card").count() == 1 and pg.locator("select, .fp-set-toggle, .fp-set-colors").count() == 0, f"{tag}: Interface só tem o zoom (sem seletores, interruptores nem cores)")
+        ok(pg.locator(".fp-sa-card").count() == 2 and pg.locator("[data-fp=set-interfaceScale]").count() == 1 and pg.locator("[data-fp=set-lingua]").count() == 1 and pg.locator("[data-fp=set-lingua] button").count() == 6 and pg.locator("select, .fp-set-toggle, .fp-set-colors").count() == 0, f"{tag}: Interface só tem o zoom e a Língua da app (sem seletores, interruptores nem cores)")
         pg.screenshot(path=f"{SHOTS}/definicoes-interface-{w}-{ENGINE}.png")
         pg.click("[data-fp=set-interfaceScale] button >> nth=2"); pg.wait_for_timeout(500)   # 125%
         ok(pg.evaluate("FP.scale") == 1.25 and abs(pg.evaluate("parseFloat(document.documentElement.style.zoom)") - 1.25) < 1e-6, f"{tag}: o zoom 125% aplica-se")
