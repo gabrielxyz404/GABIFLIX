@@ -1,0 +1,37 @@
+OK    webkit phone: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada {'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 166, 'ini': 212}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}
+OK    webkit phone: sai sozinha em <= 2 s depois de começar a animar (1877 ms; 2089 ms desde o pedido da página) {'saiu': 2089, 'inicioAntes': True, 'viu': 166, 'ini': 212}
+OK    webkit phone: a página principal carregou por baixo (já estava desenhada quando a abertura saiu) {'saiu': 2089, 'inicioAntes': True, 'viu': 166, 'ini': 212}
+OK    webkit phone: não reaparece ao navegar entre páginas #/
+OK    webkit phone: não reaparece ao recarregar a UI 
+OK    webkit phone: numa janela nova (arranque a frio) volta a aparecer 
+OK    webkit phone: sem erros na consola []
+OK    webkit phone: um clique salta a abertura (saiu em 239 ms) {'saiu': 1192, 'inicioAntes': True, 'viu': 562, 'ini': 599}
+OK    webkit phone: o clique que saltou não abriu nada na página (continua no Início) 
+OK    webkit phone: sem erros na consola (clique) []
+OK    webkit phone: a tecla Enter salta a abertura [{'saiu': 747, 'inicioAntes': True, 'viu': 155, 'ini': 192}, 0]
+OK    webkit phone: sem erros na consola (Enter) []
+OK    webkit phone: a tecla Escape salta a abertura [{'saiu': 785, 'inicioAntes': True, 'viu': 154, 'ini': 194}, 0]
+OK    webkit phone: sem erros na consola (Escape) []
+OK    webkit phone: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura {'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}
+OK    webkit phone: movimento reduzido: só um fade curto (665 ms), sem animar as faces (['none', 'none', 'none'], {'saiu': 892, 'inicioAntes': True, 'viu': 184, 'ini': 227})
+OK    webkit phone: sem erros na consola (movimento reduzido) []
+OK    webkit mac: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada {'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 182, 'ini': 227}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}
+OK    webkit mac: sai sozinha em <= 2 s depois de começar a animar (1768 ms; 1995 ms desde o pedido da página) {'saiu': 1995, 'inicioAntes': True, 'viu': 182, 'ini': 227}
+OK    webkit mac: a página principal carregou por baixo (já estava desenhada quando a abertura saiu) {'saiu': 1995, 'inicioAntes': True, 'viu': 182, 'ini': 227}
+OK    webkit mac: não reaparece ao navegar entre páginas #/
+OK    webkit mac: não reaparece ao recarregar a UI 
+OK    webkit mac: numa janela nova (arranque a frio) volta a aparecer 
+OK    webkit mac: sem erros na consola []
+OK    webkit mac: um clique salta a abertura (saiu em 228 ms) {'saiu': 792, 'inicioAntes': True, 'viu': 165, 'ini': 207}
+OK    webkit mac: o clique que saltou não abriu nada na página (continua no Início) 
+OK    webkit mac: sem erros na consola (clique) []
+OK    webkit mac: a tecla Enter salta a abertura [{'saiu': 780, 'inicioAntes': True, 'viu': 155, 'ini': 194}, 0]
+OK    webkit mac: sem erros na consola (Enter) []
+OK    webkit mac: a tecla Escape salta a abertura [{'saiu': 780, 'inicioAntes': True, 'viu': 159, 'ini': 199}, 0]
+OK    webkit mac: sem erros na consola (Escape) []
+OK    webkit mac: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura {'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}
+OK    webkit mac: movimento reduzido: só um fade curto (662 ms), sem animar as faces (['none', 'none', 'none'], {'saiu': 865, 'inicioAntes': True, 'viu': 158, 'ini': 203})
+OK    webkit mac: sem erros na consola (movimento reduzido) []
+OK    webkit: as animações da abertura só mexem em transform e opacity ['opacity', 'transform']
+
+35/35 OK
