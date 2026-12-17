@@ -70,6 +70,8 @@ async function validar(r) {
     if (f) {
         const fy = yearOf(f.meta);
         if (!year || !fy || Math.abs(fy - year) <= 1) { cache[id] = { t: f.type, d: hoje }; return; }
+        // ano diferente mas com poster: mantém e só avisa (nome diferente nunca chega; só se substitui sem poster)
+        if (f.meta.poster) { cache[id] = { t: f.type, d: hoje, aviso: 'ano' }; return; }
     }
     // sem ficha, ou ano que não bate: procurar pelo nome + ano
     const alt = await procurar(name, year, pref, id);
@@ -94,7 +96,7 @@ for (const r of linhas) {
     const c = cache[r[0]];
     if (drop.has(r[0])) { nDrop++; if (exemplos.removidos.length < 15) exemplos.removidos.push([r[0], r[2], r[3]]); continue; }
     let row = r;
-    if (fix.has(r[0])) { row = r.slice(); row[0] = fix.get(r[0]); nFix++; if (exemplos.corrigidos.length < 25 || /^Pok/.test(r[2])) exemplos.corrigidos.push([r[0], row[0], r[2], r[3], (c || {}).r]); }
+    if (fix.has(r[0])) { row = r.slice(); row[0] = fix.get(r[0]); nFix++; exemplos.corrigidos.push([r[0], row[0], r[2], r[3], (c || {}).r]); }
     const ct = (cache[row[0]] || (fix.has(r[0]) ? cache[r[0]] : c) || {}).t;
     if (ct && (ct === 'series') !== (row[1] === 's')) { row = row.slice(); row[1] = ct === 'series' ? 's' : 'm'; nTipo++; }
     if (vistos.has(row[0])) continue; vistos.add(row[0]); out.push(row);
