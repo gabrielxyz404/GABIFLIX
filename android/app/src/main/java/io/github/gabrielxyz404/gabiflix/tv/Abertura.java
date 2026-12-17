@@ -136,7 +136,7 @@ final class Abertura {
         iv[1].animate().alpha(1f).translationX(0f).setStartDelay(80).setDuration(300).setInterpolator(dec).start();
         iv[2].animate().alpha(1f).translationX(0f).setStartDelay(160).setDuration(300).setInterpolator(dec).start();
         iv[3].animate().alpha(1f).translationY(0f).setStartDelay(400).setDuration(200).setInterpolator(dec).start();
-        raiz.animate().alpha(0f).setStartDelay(700).setDuration(220).withEndAction(this::fim).start();
+        raiz.animate().alpha(0f).setStartDelay(250).setDuration(160).withEndAction(this::fim).start();
     }
 
     boolean ativa() { return ativa; }

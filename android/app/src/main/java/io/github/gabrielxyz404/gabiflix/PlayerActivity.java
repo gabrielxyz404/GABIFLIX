@@ -933,7 +933,8 @@ public class PlayerActivity extends Activity {
         ArrayList<String> options = new ArrayList<>();
         options.add("--http-reconnect");
         options.add("--network-caching=" + netCache);
-        options.add("--audio-time-stretch");
+        // sem mudança de velocidade na app, o time-stretch só gasta CPU; fica no celular como estava. Na TV: salta o filtro de laço só no recurso a software (a descodificação por hardware não muda)
+        if (tv) options.add("--avcodec-skiploopfilter=1"); else options.add("--audio-time-stretch");
         options.add("--sub-text-scale=90");
         perf("libvlc vai ser criado");
         // o player anterior (se acabou de fechar) ainda pode estar a soltar o libVLC na fila: o Fire TV Stick só tem um descodificador 4K, por isso
