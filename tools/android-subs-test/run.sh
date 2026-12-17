@@ -242,7 +242,7 @@ else
   glog | grep -q 'legenda guardada: faixa pronta$' || { note "FALHA NUVEM: a TV não recebeu a legenda"; NVFAIL=1; }
   glog | grep -oE 'pos [0-9]+ spu=-?[0-9]+' | tail -1 | grep -q 'spu=-1$' && { note "FALHA NUVEM: a legenda não ficou ligada"; NVFAIL=1; }
   pause; show_controls; click "Legendas"; sleep 1; snap 13q-nuvem-menu; texts nvmenu
-  grep -q "tradução guardada" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
+  grep -q "Legenda traduzida" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
   # com PT: não mexe na escolhida, fica só no menu
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-COM-PT"
   adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestType movie --es gfTestId tt0000003 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK

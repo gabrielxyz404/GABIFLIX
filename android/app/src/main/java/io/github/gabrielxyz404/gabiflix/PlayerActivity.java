@@ -3031,7 +3031,7 @@ public class PlayerActivity extends Activity {
         java.io.File dir = new java.io.File(getCacheDir(), "legendas");
         if (!dir.exists()) dir.mkdirs();
         SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
-        fo.origin = r.cloud ? "Tradução guardada" : "Tradução no aparelho";
+        fo.origin = r.cloud ? "Legenda traduzida" : "Tradução no aparelho";
         final boolean hasPt = plain || r.cloud && embeddedPtId != NO_TRACK && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK;
         SubtitleSync.Cand c = candFromText(fo, 901, new java.io.File(dir, "tr-1.srt"), r.srt);
         if (c == null) { glog("tradução no aparelho: o resultado não passou como legenda PT"); return; }
@@ -3060,7 +3060,7 @@ public class PlayerActivity extends Activity {
             player.setSpuTrack(id);
             panelTrack = id;
             syncDelayToTrack(id);
-            notice(r.cloud ? "Legenda em português (tradução guardada) pronta" : "Legenda em português (tradução no aparelho) pronta", 4000);
+            notice(r.cloud ? "Legenda traduzida pronta" : "Legenda em português (tradução no aparelho) pronta", 4000);
             rebuildSubPanel();
         });
     }
