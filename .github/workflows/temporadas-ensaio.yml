@@ -1,0 +1,41 @@
+name: Ensaio temporadas (lista de episódios do Cinemeta)
+
+# Dispara só ao enviar um branch chamado temporadas-run-<n>; o resultado vai para temporadas-out-<n>.
+on:
+  push:
+    branches: ['temporadas-run-**']
+
+permissions:
+  contents: write
+
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Resumo por temporada
+        run: |
+          mkdir -p /tmp/saida && cd /tmp/saida
+          curl -s -m 60 "https://v3-cinemeta.strem.io/meta/series/tt0168366.json" -o meta.json
+          python3 - <<'PY' > resumo.txt
+          import json
+          v=json.load(open('meta.json'))['meta']['videos']
+          s={}
+          for x in v:
+              s.setdefault(x['season'],[]).append(x)
+          for k in sorted(s):
+              e=sorted(s[k],key=lambda x:x.get('episode',0))
+              print(k,len(e),e[0].get('released','')[:10],e[-1].get('released','')[:10],e[0].get('name') or e[0].get('title'),'|',e[-1].get('name') or e[-1].get('title'))
+          PY
+          cat resumo.txt
+      - name: Guardar o resultado
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/saida
+          BR="temporadas-out-${GITHUB_REF_NAME#temporadas-run-}"
+          git init -q && git checkout -q -b "$BR"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "resultado do ensaio das temporadas" || true
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou o resultado"
