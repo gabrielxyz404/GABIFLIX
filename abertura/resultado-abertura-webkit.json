@@ -1,0 +1,177 @@
+[
+ {
+  "nome": "webkit phone: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada",
+  "ok": true,
+  "info": "{'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 148, 'ini': None}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}"
+ },
+ {
+  "nome": "webkit phone: sai sozinha em <= 2 s depois de começar a animar (1740 ms; 2550 ms desde o pedido da página)",
+  "ok": true,
+  "info": "{'saiu': 2550, 'inicioAntes': True, 'viu': 148, 'ini': 810}"
+ },
+ {
+  "nome": "webkit phone: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)",
+  "ok": true,
+  "info": "{'saiu': 2550, 'inicioAntes': True, 'viu': 148, 'ini': 810}"
+ },
+ {
+  "nome": "webkit phone: não reaparece ao navegar entre páginas",
+  "ok": true,
+  "info": "#/"
+ },
+ {
+  "nome": "webkit phone: não reaparece ao recarregar a UI",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone: numa janela nova (arranque a frio) volta a aparecer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit phone: um clique salta a abertura (saiu em 233 ms)",
+  "ok": true,
+  "info": "{'saiu': 1991, 'inicioAntes': True, 'viu': 1385, 'ini': 1425}"
+ },
+ {
+  "nome": "webkit phone: o clique que saltou não abriu nada na página (continua no Início)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit phone: sem erros na consola (clique)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit phone: a tecla Enter salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 780, 'inicioAntes': True, 'viu': 156, 'ini': 192}, 0]"
+ },
+ {
+  "nome": "webkit phone: sem erros na consola (Enter)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit phone: a tecla Escape salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 741, 'inicioAntes': True, 'viu': 146, 'ini': 181}, 0]"
+ },
+ {
+  "nome": "webkit phone: sem erros na consola (Escape)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit phone: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura",
+  "ok": true,
+  "info": "{'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}"
+ },
+ {
+  "nome": "webkit phone: movimento reduzido: só um fade curto (676 ms), sem animar as faces",
+  "ok": true,
+  "info": "(['none', 'none', 'none'], {'saiu': 862, 'inicioAntes': True, 'viu': 152, 'ini': 186})"
+ },
+ {
+  "nome": "webkit phone: sem erros na consola (movimento reduzido)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit mac: a abertura aparece no arranque (cubo F/P, nome FramePlay) e a animação está ligada",
+  "ok": true,
+  "info": "{'existe': True, 'attr': True, 'display': 'flex', 'ab': {'saiu': None, 'inicioAntes': None, 'viu': 144, 'ini': 255}, 'hash': '', 'fa': ['ab-top', 'ab-l', 'ab-r'], 'txt': 'FPFramePlay'}"
+ },
+ {
+  "nome": "webkit mac: sai sozinha em <= 2 s depois de começar a animar (1692 ms; 1947 ms desde o pedido da página)",
+  "ok": true,
+  "info": "{'saiu': 1947, 'inicioAntes': True, 'viu': 144, 'ini': 255}"
+ },
+ {
+  "nome": "webkit mac: a página principal carregou por baixo (já estava desenhada quando a abertura saiu)",
+  "ok": true,
+  "info": "{'saiu': 1947, 'inicioAntes': True, 'viu': 144, 'ini': 255}"
+ },
+ {
+  "nome": "webkit mac: não reaparece ao navegar entre páginas",
+  "ok": true,
+  "info": "#/"
+ },
+ {
+  "nome": "webkit mac: não reaparece ao recarregar a UI",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit mac: numa janela nova (arranque a frio) volta a aparecer",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit mac: sem erros na consola",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit mac: um clique salta a abertura (saiu em 230 ms)",
+  "ok": true,
+  "info": "{'saiu': 780, 'inicioAntes': True, 'viu': 154, 'ini': 194}"
+ },
+ {
+  "nome": "webkit mac: o clique que saltou não abriu nada na página (continua no Início)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "nome": "webkit mac: sem erros na consola (clique)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit mac: a tecla Enter salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 738, 'inicioAntes': True, 'viu': 133, 'ini': 173}, 0]"
+ },
+ {
+  "nome": "webkit mac: sem erros na consola (Enter)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit mac: a tecla Escape salta a abertura",
+  "ok": true,
+  "info": "[{'saiu': 771, 'inicioAntes': True, 'viu': 149, 'ini': 188}, 0]"
+ },
+ {
+  "nome": "webkit mac: sem erros na consola (Escape)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit mac: com GfSemAbertura no agente (app já aberta neste processo, ou testes) não há abertura",
+  "ok": true,
+  "info": "{'existe': False, 'attr': False, 'display': None, 'ab': {'saiu': None, 'inicioAntes': None, 'viu': None, 'ini': None}, 'hash': '', 'fa': [], 'txt': ''}"
+ },
+ {
+  "nome": "webkit mac: movimento reduzido: só um fade curto (672 ms), sem animar as faces",
+  "ok": true,
+  "info": "(['none', 'none', 'none'], {'saiu': 870, 'inicioAntes': True, 'viu': 158, 'ini': 198})"
+ },
+ {
+  "nome": "webkit mac: sem erros na consola (movimento reduzido)",
+  "ok": true,
+  "info": "[]"
+ },
+ {
+  "nome": "webkit: as animações da abertura só mexem em transform e opacity",
+  "ok": true,
+  "info": "['opacity', 'transform']"
+ }
+]
