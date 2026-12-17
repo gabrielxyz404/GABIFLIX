@@ -1,0 +1,47 @@
+name: Ensaio da validação dos ids IMDb
+
+# Corre o build completo + tools/validar-imdb.mjs. Não publica nada na main nem no Pages.
+# Dispara só ao enviar um branch chamado indice-validar-run-<n>; o resultado vai para o branch indice-validar-out-<n>.
+on:
+  push:
+    branches: ['indice-validar-run-**']
+
+permissions:
+  contents: write
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build dos catálogos e do índice
+        run: |
+          node tools/build-catalogs.mjs 2>&1 | tail -n 40
+          node tools/build-search-index.mjs
+          cp data/search-index.json /tmp/search-index-antes.json
+      - name: Validar ids
+        run: node tools/validar-imdb.mjs /tmp/saida 2>&1 | tee /tmp/validar-log.txt
+      - name: Guardar o resultado
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/saida && cp /tmp/validar-log.txt /tmp/saida/ 2>/dev/null || true
+          cp -r data /tmp/saida/data 2>/dev/null || true
+          cd /tmp/saida
+          python3 - <<'PY' || true
+          import json
+          a={r[0]:r for r in json.load(open('/tmp/search-index-antes.json'))['t']}
+          d=json.load(open('data/search-index.json'))['t']
+          p=[r for r in d if r[2].startswith('Pok')][:10]
+          print('Pokémon no índice final:', p)
+          PY
+          BR="indice-validar-out-${GITHUB_REF_NAME#indice-validar-run-}"
+          git init -q && git checkout -q -b "$BR"
+          git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
+          git add -A && git commit -qm "resultado da validação dos ids IMDb" || true
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou o resultado"
