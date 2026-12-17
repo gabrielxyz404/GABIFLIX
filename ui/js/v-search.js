@@ -73,41 +73,82 @@
             if (!/^https?:/.test(base) || !hasCatalogResource(m)) return;
             m.catalogs.forEach(function (c) {
                 if (!c || !c.id || !c.type || SKIP[c.type]) return;
-                var ex = c.extra || [], ok = false, other = false;
-                ex.forEach(function (e) { if (e && e.name === 'search') ok = true; else if (e && e.isRequired) other = true; });
-                (c.extraSupported || []).forEach(function (n) { if (n === 'search') ok = true; });
+                var ex = c.extra || [], ok = false, other = false, skip = false;
+                ex.forEach(function (e) { if (e && e.name === 'search') ok = true; else if (e && e.name === 'skip') skip = true; else if (e && e.isRequired) other = true; });
+                (c.extraSupported || []).forEach(function (n) { if (n === 'search') ok = true; else if (n === 'skip') skip = true; });
                 (c.extraRequired || []).forEach(function (n) { if (n !== 'search') other = true; });
-                if (ok && !other) out.push({ base: base, type: c.type, id: c.id });
+                if (ok && !other) out.push({ base: base, type: c.type, id: c.id, skip: skip });
             });
         });
         return out;
     }
     function hasCatalogResource(m) { return (m.resources || []).some(function (r) { return r === 'catalog' || (r && r.name === 'catalog'); }); }
-    function catUrl(c, q) { return c.base + '/catalog/' + encodeURIComponent(c.type) + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(q) + '.json'; }
+    function catUrl(c, q, skip) { return c.base + '/catalog/' + encodeURIComponent(c.type) + '/' + encodeURIComponent(c.id) + '/search=' + encodeURIComponent(q) + (skip ? '&skip=' + skip : '') + '.json'; }
+
+    // ---------- limpeza e ordem ----------
+    var JUNK = /\b(reactions?|reacts?|blind wave|abridged|fan film|fan edit|trailers?|teasers?|making of|behind the scenes)\b/;
+    var failedPoster = {};   // ids cuja capa não carregou de nenhuma maneira: vão para o fim
+    function yearOf(m) { return String(m.releaseInfo || m.year || '').trim(); }
+    function isJunk(m, local) {
+        if (JUNK.test(norm(m.name || ''))) return true;
+        return !local && !yearOf(m) && !m.poster;
+    }
+    // capas por ordem: a do catálogo, a média do metahub, a do índice local (mesmo código)
+    function posterChain(m) {
+        var out = [];
+        function add(u) { if (u && out.indexOf(u) < 0) out.push(u); }
+        add(m.poster);
+        if (/^tt\d+$/.test(m.id || '')) add('https://images.metahub.space/poster/medium/' + m.id + '/img');
+        var map = FP.data.indexMap && FP.data.indexMap(), e = map && map[m.id]; if (e) add(e.poster);
+        return out;
+    }
+    // título igual ao termo (sem acentos/maiúsculas) primeiro; capa que falhou por último; mantém a ordem de chegada dentro de cada grupo
+    function rank(items, q) {
+        var nq = norm(q).trim();
+        function g(m) { return failedPoster[m.id] ? 2 : (nq && norm(m.name || '').trim() === nq ? 0 : 1); }
+        return items.map(function (m, i) { return { m: m, i: i, g: g(m) }; }).sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.m; });
+    }
 
     // junta tudo: primeiro o índice em português; depois os catálogos intercalados (1º filme, 1ª série, 2º filme...), sem repetir códigos
     function collect(q, cats, got) {
+        var localIds = {}, imap = FP.data.indexMap && FP.data.indexMap();
         var lists = [], loading = false;
         cats.forEach(function (c, i) {
             var r = got[i];
             if (r === undefined) { loading = true; return; }
-            if (r) lists.push(r.map(function (m) { return Object.assign({ type: c.type }, m); }));
+            if (r) lists.push(r.map(function (m) { var o = Object.assign({ type: c.type }, m), e = imap && imap[m.id]; if (e && e.type && e.type !== o.type) o.type = e.type; return o; }));   // o índice local já sabe o tipo certo
         });
         var seen = {}, out = [];
-        localList(q).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; out.push(m); } });
+        localList(q).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; localIds[m.id] = 1; out.push(m); } });
         var max = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
-        for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && m.id && !seen[m.id]) { seen[m.id] = true; out.push(m); } });
-        return { items: out, loading: loading, total: cats.length };
+        for (var i = 0; i < max; i++) lists.forEach(function (l) { var m = l[i]; if (m && m.id && !seen[m.id] && !isJunk(m, false)) { seen[m.id] = true; out.push(m); } });
+        // mesmo nome e ano: fica o que tem capa (o 1.º se ambos ou nenhum)
+        var byKey = {}, drop = {};
+        out.forEach(function (m) {
+            var key = norm(m.name || '') + '|' + yearOf(m); if (!yearOf(m)) return;
+            var o = byKey[key];
+            if (!o) { byKey[key] = m; return; }
+            if (!o.poster && m.poster) { drop[o.id] = 1; byKey[key] = m; } else drop[m.id] = 1;
+        });
+        out = out.filter(function (m) { return !drop[m.id]; });
+        return { items: rank(out, q), loading: loading, total: cats.length };
     }
 
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
+    var onFail = null;
     function card(m, vis) {
         var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', m.name || 'Título'); a.setAttribute('data-fp', 'search-item');
         var box = el('span', 'fp-s-poster'), img = el('img');
         img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.onload = function () { box.classList.add('img-ready'); if (vis) vis.unwatch(box); };
-        img.onerror = function () { img.remove(); box.classList.add('no-img'); if (vis) vis.unwatch(box); };
-        if (m.poster) { img.src = m.poster; if (vis) vis.watch(box); } else box.classList.add('no-img');
+        var tried = [], first = posterChain(m)[0];
+        function giveUp() { img.remove(); box.classList.add('no-img'); if (vis) vis.unwatch(box); if (!failedPoster[m.id]) { failedPoster[m.id] = 1; if (onFail) onFail(); } }
+        img.onerror = function () {
+            // tenta a capa seguinte (cada endereço só uma vez, sem ciclo); sem mais nenhuma, fica o nome e o cartão vai para o fim
+            var next = posterChain(m).filter(function (u) { return tried.indexOf(u) < 0; })[0];
+            if (next) { tried.push(next); img.src = next; } else giveUp();
+        };
+        if (first) { tried.push(first); img.src = first; if (vis) vis.watch(box); } else { box.classList.add('no-img'); failedPoster[m.id] = 1; }
         box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', m.name || ''));
         a.appendChild(box); a.appendChild(el('span', 'fp-s-name', m.name || ''));
         return a;
@@ -197,6 +238,7 @@
             var got = [], cats = [], stopped = false, ctls = [];
             cancel = function () { stopped = true; ctls.forEach(function (c) { try { c.abort(); } catch (e) {} }); };
             function update() { if (stopped || !alive) return; data = collect(term, cats, got); render(); }
+            var rq = 0; onFail = function () { if (rq) return; rq = setTimeout(function () { rq = 0; update(); }, 500); };
             loadIndex(update);
             FP.store.addonsNow().then(function (addons) {
                 if (stopped) return;
@@ -204,9 +246,14 @@
                 if (!cats.length) { update(); return; }
                 cats.forEach(function (c, i) {
                     var ctl = typeof AbortController === 'function' ? new AbortController() : null; if (ctl) ctls.push(ctl);
-                    FP.fetch(catUrl(c, term), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                        .then(function (d) { got[i] = ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }, function () { got[i] = null; })
-                        .then(update);
+                    function page(skip) { return FP.fetch(catUrl(c, term, skip), { signal: ctl ? ctl.signal : undefined, timeout: 10000 }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { return ((d && d.metas) || []).filter(function (m) { return m && m.id; }); }); }
+                    page(0).then(function (l) { got[i] = l; return l; }, function () { got[i] = null; return null; })
+                        .then(function (l) { update(); return l; })
+                        .then(function (l) {
+                            // 2.ª página (o Cinemeta devolve ~20 por pedido): só se a 1.ª veio cheia e o catálogo aceita skip
+                            if (stopped || !c.skip || !l || l.length < 15) return;
+                            return page(l.length).then(function (l2) { if (!stopped) { got[i] = got[i].concat(l2.slice(0, 40)); update(); } }, function () {});
+                        });
                 });
                 update();
             }, function () { got = []; cats = []; update(); });

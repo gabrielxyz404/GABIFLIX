@@ -17,7 +17,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.json.JSONObject;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Pesquisa de filmes e séries. */
 public class TvSearchActivity extends TvBase {
@@ -97,6 +99,7 @@ public class TvSearchActivity extends TvBase {
         root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
         LocalSearch.warm();
+        LocalSearch.onPosterFailed = () -> { Net.MAIN.removeCallbacks(resort); Net.MAIN.postDelayed(resort, 600); };   // uma capa falhou de vez: reordena (sem repetir a cada uma)
         String testQuery = io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestQuery") : null; // só nos testes automáticos
         if (testQuery != null) input.setText(testQuery);
         input.requestFocus();
@@ -142,12 +145,14 @@ public class TvSearchActivity extends TvBase {
         final int my = ++seq;
         if (q.length() < 2) { adapter.set(null); status.setText(""); return; }
         status.setText("A procurar…");
+        final Set<String> lids = new HashSet<>();
         Net.async(() -> {
             // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
             List<JSONObject> local = LocalSearch.search(LocalSearch.index(), q, 40);
+            for (JSONObject l : local) lids.add(l.optString("id"));
             if (!local.isEmpty()) Net.MAIN.post(() -> {
                 if (my != seq || !alive()) return;
-                adapter.set(local);
+                show(local, q);
                 status.setText(local.size() + " resultados · a procurar mais…");
                 focusGridIfReady();
             });
@@ -158,14 +163,34 @@ public class TvSearchActivity extends TvBase {
                 status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifica a ligação à internet.");
                 return;
             }
-            adapter.set(list);
+            list = LocalSearch.clean(list, q, lids, LocalSearch.POSTER_FAILED);
+            show(list, q);
             status.setText(list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");
             if (list.isEmpty()) focusWhenResults = false; else focusGridIfReady();
         });
     }
 
+    private List<JSONObject> shown = new java.util.ArrayList<>();
+    private String shownQ = "";
+    private final Runnable resort = () -> {
+        if (!alive() || shown.isEmpty()) return;
+        shown = LocalSearch.clean(shown, shownQ, new HashSet<String>(), LocalSearch.POSTER_FAILED);
+        adapter.set(shown);
+    };
+
+    /** põe a lista na grelha (nome igual ao termo primeiro, capas falhadas no fim) */
+    private void show(List<JSONObject> list, String q) {
+        shownQ = q;
+        Set<String> all = new HashSet<>();
+        for (JSONObject m : list) all.add(m.optString("id"));   // o que já passou pela limpeza não se volta a filtrar
+        shown = LocalSearch.clean(list, q, all, LocalSearch.POSTER_FAILED);
+        adapter.set(shown);
+    }
+
     @Override
     protected void onDestroy() {
+        LocalSearch.onPosterFailed = null;
+        Net.MAIN.removeCallbacks(resort);
         Net.MAIN.removeCallbacks(run);
         super.onDestroy();
     }
