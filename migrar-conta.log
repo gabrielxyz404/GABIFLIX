@@ -1,0 +1,54 @@
+=== webkit telemovel-412
+OK    telemovel-412: sessão Stremio sem sessão nova abre «Passar a tua conta para o FramePlay»
+OK    telemovel-412: mostra o e-mail da conta Stremio (de getUser)
+OK    telemovel-412: palavra-passe curta → erro, nada enviado
+OK    telemovel-412: palavras-passe diferentes → erro
+OK    telemovel-412: code 3 → «Esta conta não está autorizada no FramePlay», sessão antiga intacta
+OK    telemovel-412: em erro dá para repetir
+OK    telemovel-412: sessão nova guardada em fp.auth2 com e-mail e base
+OK    telemovel-412: sessão Stremio passa a chave de reserva (fp.authSx)
+OK    telemovel-412: registou o MESMO e-mail com a palavra-passe nova
+OK    telemovel-412: addons copiados (3)
+OK    telemovel-412: biblioteca copiada com os mesmos _mtime (2 itens)
+OK    telemovel-412: conferiu a contagem com datastoreMeta
+OK    telemovel-412: nada escreveu no Stremio (só leituras: ['addonCollectionGet', 'datastoreGet', 'getUser'])
+OK    telemovel-412: entra na app, 0 erros na consola []
+OK    telemovel-412: Definições › Conta mostra «Copiar de novo do Stremio»
+OK    telemovel-412: «Copiar de novo» repete a cópia por cima, sem escrever no Stremio
+OK    telemovel-412: conta já existente (code 5) → entra com essa palavra-passe e copia
+OK    telemovel-412: code 2 → «E-mail ou palavra-passe errados»
+OK    telemovel-412: sessão do Stremio expirada → mensagem clara
+OK    telemovel-412: ecrã de entrar tem sempre «Ainda não passaste a conta? Entrar com o Stremio»
+OK    telemovel-412: 429 → «Demasiadas tentativas. Tenta daqui a 15 minutos»
+OK    telemovel-412: palavra-passe do Stremio errada → erro
+OK    telemovel-412: segue para o ecrã de migração; a palavra-passe do Stremio não fica guardada
+OK    telemovel-412: copia tudo, entra e guarda reserva; nada escrito no Stremio
+OK    telemovel-412: a palavra-passe do Stremio nunca ficou no armazenamento
+=== webkit mac-1440
+OK    mac-1440: sessão Stremio sem sessão nova abre «Passar a tua conta para o FramePlay»
+OK    mac-1440: mostra o e-mail da conta Stremio (de getUser)
+OK    mac-1440: palavra-passe curta → erro, nada enviado
+OK    mac-1440: palavras-passe diferentes → erro
+OK    mac-1440: code 3 → «Esta conta não está autorizada no FramePlay», sessão antiga intacta
+OK    mac-1440: em erro dá para repetir
+OK    mac-1440: sessão nova guardada em fp.auth2 com e-mail e base
+OK    mac-1440: sessão Stremio passa a chave de reserva (fp.authSx)
+OK    mac-1440: registou o MESMO e-mail com a palavra-passe nova
+OK    mac-1440: addons copiados (3)
+OK    mac-1440: biblioteca copiada com os mesmos _mtime (2 itens)
+OK    mac-1440: conferiu a contagem com datastoreMeta
+OK    mac-1440: nada escreveu no Stremio (só leituras: ['addonCollectionGet', 'datastoreGet', 'getUser'])
+OK    mac-1440: entra na app, 0 erros na consola []
+OK    mac-1440: Definições › Conta mostra «Copiar de novo do Stremio»
+OK    mac-1440: «Copiar de novo» repete a cópia por cima, sem escrever no Stremio
+OK    mac-1440: conta já existente (code 5) → entra com essa palavra-passe e copia
+OK    mac-1440: code 2 → «E-mail ou palavra-passe errados»
+OK    mac-1440: sessão do Stremio expirada → mensagem clara
+OK    mac-1440: ecrã de entrar tem sempre «Ainda não passaste a conta? Entrar com o Stremio»
+OK    mac-1440: 429 → «Demasiadas tentativas. Tenta daqui a 15 minutos»
+OK    mac-1440: palavra-passe do Stremio errada → erro
+OK    mac-1440: segue para o ecrã de migração; a palavra-passe do Stremio não fica guardada
+OK    mac-1440: copia tudo, entra e guarda reserva; nada escrito no Stremio
+OK    mac-1440: a palavra-passe do Stremio nunca ficou no armazenamento
+
+resultado: 50 OK, 0 falhas
