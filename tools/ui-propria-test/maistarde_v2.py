@@ -8,7 +8,7 @@ import mocks
 
 POSTERS = os.environ.get("POSTERS", "/tmp/posters"); OUT = os.environ.get("OUT", "/tmp/mt-out"); os.makedirs(OUT, exist_ok=True)
 ENGINE = os.environ.get("ENGINE", "chromium"); WIDTHS = [int(x) for x in os.environ.get("WIDTHS", "360,412,1280,1440").split(",")]
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 # id, título, tipo, ano, ficheiro do cartaz, há quantos dias foi adicionado
 ITEMS = [("tt9100001", "The Mosquito Coast", "series", "2021", "mosquitocoast", 0), ("tt9100002", "Jane", "series", "2023", "jane", 1),
          ("tt9100003", "Espécies Raras", "series", "2025", "especies", 2), ("tt9100004", "Planeta Pré-Histórico", "series", "2022", "planeta", 3),

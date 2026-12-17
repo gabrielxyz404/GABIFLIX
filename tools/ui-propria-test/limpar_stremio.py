@@ -77,7 +77,7 @@ with sync_playwright() as p:
         pg.click("[data-fp=set-interfaceScale] button >> nth=1"); pg.wait_for_timeout(300)
         ok(pg.evaluate("FP.scale") == 1, f"{tag}: voltar a 100%")
         pg.click("[data-fp=tab-conta]"); pg.wait_for_timeout(300); pg.click("[data-fp=set-logout]"); pg.wait_for_timeout(800)
-        ok(pg.evaluate("location.hash") == "#/login" and pg.evaluate("localStorage.getItem('fp.auth')") is None, f"{tag}: Terminar sessão limpa a sessão e vai para o login")
+        ok(pg.evaluate("location.hash") == "#/login" and pg.evaluate("localStorage.getItem('fp.auth2')") is None, f"{tag}: Terminar sessão limpa a sessão e vai para o login")
         ok(not errs, f"{tag}: Definições sem erros ({errs[:2]})")
         ctx.close()
     # migração do zoom guardado no objeto antigo

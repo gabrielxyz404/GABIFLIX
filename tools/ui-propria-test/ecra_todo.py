@@ -44,7 +44,7 @@ def run(b):
         for name, h, sel, mode in ROUTES:
             prep = trailer_prep("abc123XYZ") if mode == "trailer" else meta_edit(add_trailer)
             ctx, st = ctx_for(b, "phone", prep)
-            if mode == "nologin": ctx.add_init_script("try{localStorage.removeItem('fp.auth')}catch(e){}")
+            if mode == "nologin": ctx.add_init_script("try{localStorage.removeItem('fp.auth2')}catch(e){}")
             ctx.add_init_script(INJ % inset); pg = ctx.new_page(); pg.set_viewport_size({"width": 390, "height": 844}); errs = []; common.collect_errors(pg, errs)
             pg.goto(f"{BASE}/ui/index.html{h}"); pg.wait_for_selector(sel, timeout=25000); pg.wait_for_timeout(900)
             if mode == "fontes": pg.click(".fp-dp-play"); pg.wait_for_selector(".fp-fs-card", timeout=20000); pg.wait_for_timeout(500)

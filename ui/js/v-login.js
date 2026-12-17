@@ -53,12 +53,15 @@
             if (first) { try { first.focus(); } catch (x) {} return; }
             setBusy(true);
             FP.api.login(em, pw).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                setBusy(false); var mg = String((ex && ex.message) || ''); formErr.textContent = /passphrase|password|not found|user/i.test(mg) ? 'E-mail ou palavra-passe errados.' : (/fetch|network|timeout|load/i.test(mg) || !mg ? 'Sem ligação. Tenta outra vez.' : mg); formErr.hidden = false;
+                setBusy(false); var mg = String((ex && ex.message) || ''); formErr.textContent = mg || 'Sem ligação. Tenta outra vez.'; formErr.hidden = false;
             });
         });
         var skip = el('button', 'fp-intro-skip', 'Continuar sem conta'); skip.type = 'button';
         skip.addEventListener('click', function () { FP.router.go('#/'); });
-        content.appendChild(form); content.appendChild(skip);
+        // durante as 2 semanas de reserva: quem não tem sessão do Stremio guardada entra por aqui
+        var sxb = el('button', 'fp-intro-skip lg-sx', 'Ainda não passaste a conta? Entrar com o Stremio'); sxb.type = 'button'; sxb.setAttribute('data-fp', 'login-stremio');
+        sxb.addEventListener('click', function () { FP.router.go('#/migrar-stremio'); });
+        content.appendChild(form); content.appendChild(sxb); content.appendChild(skip);
         page.appendChild(head); page.appendChild(content);
         // sem foco automático: no telemóvel abria logo o teclado por cima do ecrã
         return { el: page };

@@ -806,6 +806,7 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onResume() {
         super.onResume();
+        if (Conta.migrationNeeded(this)) { startActivity(new Intent(this, TvMigrarActivity.class)); return; }   // sessão do Stremio guardada: passa a conta primeiro
         list.removeCallbacks(rotate);
         list.postDelayed(rotate, ROTATE_MS);
         if (recReal) { Feature f = current(); if (f != null && f.meta != null) paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta))); }   // a ficha pode ter posto ou tirado o título da lista
@@ -957,6 +958,11 @@ public class TvHomeActivity extends TvBase {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
         // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.
+        if (Conta.hasReserve(this)) {   // discreto: só enquanto houver sessão de reserva do Stremio
+            sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme", "Copiar de novo do Stremio", "Sair da conta", "Fechar"},
+                    new Runnable[]{null, this::recopy, this::confirmLogout, null}, 0, rateOn);
+            return;
+        }
         sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme", "Sair da conta", "Fechar"},
                 new Runnable[]{null, this::confirmLogout, null}, 0, rateOn);
     }
@@ -965,6 +971,16 @@ public class TvHomeActivity extends TvBase {
      * Sem conta não há fontes nem "Continuar a ver", e voltar a entrar exige escrever o e-mail e a palavra-passe com o comando: um OK sem querer não pode acabar a
      * sessão. Segunda folha, com o foco em "Cancelar".
      */
+    /** repete a cópia do Stremio por cima (a _mtime mais recente ganha); nada escreve no Stremio */
+    private void recopy() {
+        final android.content.Context c = getApplicationContext();
+        android.widget.Toast.makeText(c, "A copiar do Stremio…", android.widget.Toast.LENGTH_SHORT).show();
+        Net.async(() -> { Conta.recopy(c, t -> {}); return true; }, (ok, e) -> {
+            android.widget.Toast.makeText(c, e == null ? "Copiado do Stremio." : TvMsg.login(e), android.widget.Toast.LENGTH_LONG).show();
+            if (e == null && alive()) loadContinue();
+        });
+    }
+
     private void confirmLogout() {
         if (!alive()) return;
         sheet("Sair da conta?", "Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.", new String[]{"Cancelar", "Sair"},

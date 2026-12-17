@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from common import *
 
 SHOTS = os.environ.get("SHOTS", "/tmp/bugs"); os.makedirs(SHOTS, exist_ok=True)
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 bugs = []
 def rep(ok, name, info=""):
     print(("OK   " if ok else "BUG  ") + name, str(info)[:260], flush=True)

@@ -23,7 +23,7 @@ LABEL = os.environ.get("LABEL", "medida"); PROFS = os.environ.get("PROFS", "phon
 CPU = {"phone": 4, "mac": 1, "browser": 1}
 # a ficha tem dois desenhos: estreito (.fp-dp-*, telemóvel) e largo (.fp-dm-*, Mac e navegador); o botão tem sempre .fp-d-play
 SEL_TITLE = ".fp-dp-title, .fp-dm-title"; SEL_PLAY = ".fp-d-play"; SEL_IMG = ".fp-dp-img.is-ready, .fp-dm-img.is-ready"
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 
 INIT = r"""
 (function(){

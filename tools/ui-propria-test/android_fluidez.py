@@ -12,7 +12,7 @@ def _img(url):
     im = Image.effect_noise((w, h), 40).convert("RGB"); im = Image.blend(im, Image.linear_gradient("L").resize((w, h)).convert("RGB"), 0.6)
     b = io.BytesIO(); im.save(b, "JPEG", quality=72); return b.getvalue()
 mocks.image_bytes = _img
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 BASES = [x.split("=") for x in os.environ.get("BASES", "novo=8099").split("|")]; RONDAS = int(os.environ.get("RONDAS", "3")); SERV = os.environ.get("SERV", "netflix").split(","); OUT = os.environ.get("OUT", "/tmp/android-fluidez"); os.makedirs(OUT, exist_ok=True)
 def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=60).stdout
 def pct(a, p):

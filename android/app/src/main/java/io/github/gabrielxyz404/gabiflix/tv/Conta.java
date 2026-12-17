@@ -27,7 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
 final class Conta {
     private Conta() {}
 
-    static String API = "https://api.strem.io/api/";
+    static String API = "https://frameplay-contas.frameplay-casa.workers.dev/api/";
+    /** Stremio: SÓ LEITURA, só para a migração e «Copiar de novo» (nada escreve lá) */
+    static final String SX_API = "https://api.strem.io/api/";
     /** só nos testes: a API da conta e o Cinemeta de mentira numa máquina de teste (emulador: http://10.0.2.2:porta/) */
     static void useTestApi(String base) {
         if (base == null || !base.startsWith("http://10.0.2.2")) return;
@@ -41,7 +43,7 @@ final class Conta {
 
     /** só nos testes: entra com uma conta de mentira, SEM biblioteca de mentira (a biblioteca vem da API de teste, pelo caminho de verdade) */
     static void testLogin(Context c) {
-        if (testApi() && authKey(c) == null) prefs(c).edit().putString("authKey", "teste").putString("email", "teste@frameplay.test").apply();
+        if (testApi() && authKey(c) == null) prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@frameplay.test").apply();
     }
 
     /** só nos testes: avança o relógio dos endereços com hora/dia (para simular "abrir uma hora depois" sem mexer no relógio do aparelho) */
@@ -53,41 +55,141 @@ final class Conta {
     static String CINEMETA = "https://v3-cinemeta.strem.io";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("gf-tv", Context.MODE_PRIVATE); }
-    static String authKey(Context c) { return prefs(c).getString("authKey", null); }
-    static String email(Context c) { return prefs(c).getString("email", null); }
+    // sessão nova: authKey2/email2 + base2 (a base usada). «authKey»/«email» antigos = sessão do Stremio, só para a migração (passam a sxKey/sxEmail, a reserva)
+    static String authKey(Context c) {
+        SharedPreferences p = prefs(c); String b = p.getString("base2", null);
+        return b == null || b.equals(API) ? p.getString("authKey2", null) : null;
+    }
+    static String email(Context c) { return prefs(c).getString("email2", null); }
     static boolean loggedIn(Context c) { return authKey(c) != null; }
 
     /** esquece addons e biblioteca guardados (vêm de novo no próximo pedido) */
     static void forget() { addons = null; LIB.clear(); }
 
     static void logout(Context c) {
+        String k = prefs(c).getString("sxKey", null), e = prefs(c).getString("sxEmail", null);
         prefs(c).edit().clear().apply();
+        if (k != null) prefs(c).edit().putString("sxKey", k).putString("sxEmail", e == null ? "" : e).apply();   // a reserva do Stremio fica
         addons = null;
         LIB.clear();
     }
 
     // ---------- conta ----------
     static void login(Context c, String email, String password) throws Exception {
-        JSONObject req = new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false);
-        JSONObject res = new JSONObject(Net.post(API + "login", req.toString()));
-        if (res.has("error")) throw new Exception(errorText(res.opt("error")));
-        JSONObject r = res.getJSONObject("result");
-        prefs(c).edit().putString("authKey", r.getString("authKey")).putString("email", email).apply();
+        JSONObject res = postTo(API, "login", new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false));
+        saveSession(c, res.getJSONObject("result").getString("authKey"), email);
+    }
+
+    private static void saveSession(Context c, String key, String email) {
+        prefs(c).edit().putString("authKey2", key).putString("email2", email).putString("base2", API).apply();
         addons = null;
         LIB.clear();
     }
 
-    private static String errorText(Object e) {
-        String s = e instanceof JSONObject ? ((JSONObject) e).optString("message", e.toString()) : String.valueOf(e);
-        if (s.toLowerCase(Locale.ROOT).contains("password") || s.toLowerCase(Locale.ROOT).contains("user")) return "E-mail ou palavra-passe incorretos.";
-        return s;
+    /** pedido à API; erros da conta (JSON com error, ou HTTP 429) viram ContaErro com a frase pronta */
+    private static JSONObject postTo(String base, String method, JSONObject body) throws Exception {
+        String txt;
+        try { txt = Net.post(base + method, body.toString()); }
+        catch (java.io.IOException io) {
+            String m = io.getMessage() == null ? "" : io.getMessage();
+            if (m.startsWith("HTTP 429")) throw ContaErro.of(429, null);
+            throw io;
+        }
+        JSONObject res = new JSONObject(txt);
+        if (res.has("error")) {
+            Object e = res.opt("error");
+            int code = e instanceof JSONObject ? ((JSONObject) e).optInt("code", 0) : 0;
+            throw ContaErro.of(code, e instanceof JSONObject ? ((JSONObject) e).optString("message", "") : String.valueOf(e));
+        }
+        return res;
     }
 
     private static JSONObject api(Context c, String method, JSONObject body) throws Exception {
         body.put("authKey", authKey(c));
-        JSONObject res = new JSONObject(Net.post(API + method, body.toString()));
-        if (res.has("error")) throw new Exception(errorText(res.opt("error")));
-        return res;
+        try { return postTo(API, method, body); }
+        catch (ContaErro e) { if (e.code == 1) logout(c); throw e; }   // sessão recusada: sai (voltam os ecrãs de entrar)
+    }
+
+    // ---------- migração do Stremio (só leitura no Stremio) ----------
+    interface Prog { void on(String texto); }
+    /** só testes/ecrãs: o utilizador escolheu «Entrar com outra conta» (ou voltou atrás): não voltar a abrir a migração nesta sessão */
+    static volatile boolean migrationSkipped;
+    private static volatile String pendKey, pendEmail;   // sessão do Stremio feita agora, só em memória (a palavra-passe do Stremio nunca se guarda)
+
+    private static String sxOld(Context c) { return pendKey != null ? pendKey : prefs(c).getString("authKey", null); }
+    private static String sxOldEmail(Context c) { return pendKey != null ? pendEmail : prefs(c).getString("email", null); }
+    /** há sessão do Stremio guardada por migrar e nenhuma sessão nova */
+    static boolean migrationNeeded(Context c) { return !migrationSkipped && !testApi() && authKey(c) == null && pendKey == null && prefs(c).getString("authKey", null) != null; }
+    static boolean migrationReady(Context c) { return authKey(c) == null && sxOld(c) != null; }
+    static boolean hasReserve(Context c) { return prefs(c).getString("sxKey", null) != null; }
+
+    static void stremioLogin(Context c, String email, String password) throws Exception {
+        try {
+            JSONObject res = postTo(SX_API, "login", new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false));
+            pendKey = res.getJSONObject("result").getString("authKey"); pendEmail = email;
+        } catch (ContaErro e) {
+            throw e.code == 2 ? new ContaErro(2, "E-mail ou palavra-passe do Stremio errados.") : e;
+        }
+    }
+
+    static String stremioEmail(Context c) throws Exception {
+        JSONObject r = sx("getUser", sxOld(c), new JSONObject().put("type", "GetUser")).getJSONObject("result");
+        String m = r.optString("email", "");
+        return m.isEmpty() ? String.valueOf(sxOldEmail(c)) : m;
+    }
+
+    private static JSONObject sx(String method, String key, JSONObject body) throws Exception {
+        try { return postTo(SX_API, method, body.put("authKey", key)); }
+        catch (ContaErro e) { throw e.code == 1 ? new ContaErro(1, "A sessão do Stremio já não é válida. Usa «Entrar com outra conta».") : e; }
+    }
+
+    /** regista (ou entra, se já existe) no servidor novo e copia addons + biblioteca; repetir é seguro */
+    static void migrate(Context c, String email, String password, Prog p) throws Exception {
+        String oldKey = sxOld(c), oldEmail = sxOldEmail(c);
+        if (oldKey == null) throw new ContaErro(1, "A sessão do Stremio já não é válida. Usa «Entrar com outra conta».");
+        JSONObject r;
+        try { r = postTo(API, "register", new JSONObject().put("type", "Register").put("email", email).put("password", password)); }
+        catch (ContaErro e) {
+            if (e.code != 5) throw e;
+            r = postTo(API, "login", new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false));
+        }
+        String key = r.getJSONObject("result").getString("authKey");
+        copyData(oldKey, key, p);
+        saveSession(c, key, email);
+        prefs(c).edit().putString("sxKey", oldKey).putString("sxEmail", oldEmail == null ? "" : oldEmail).remove("authKey").remove("email").apply();
+        pendKey = null; pendEmail = null;
+    }
+
+    /** Definições › Conta: repete a cópia por cima (a _mtime mais recente ganha) */
+    static void recopy(Context c, Prog p) throws Exception {
+        String k = prefs(c).getString("sxKey", null);
+        if (k == null || authKey(c) == null) throw new ContaErro(1, "Não há sessão de reserva do Stremio.");
+        copyData(k, authKey(c), p);
+        forget();
+    }
+
+    private static void copyData(String sxKey, String newKey, Prog p) throws Exception {
+        p.on("A copiar addons…");
+        JSONArray addons = sx("addonCollectionGet", sxKey, new JSONObject().put("type", "AddonCollectionGet").put("update", true)).getJSONObject("result").optJSONArray("addons");
+        if (addons == null) addons = new JSONArray();
+        p.on("A ler Mais tarde e Continuar a ver…");
+        JSONArray lib = sx("datastoreGet", sxKey, new JSONObject().put("collection", "libraryItem").put("ids", new JSONArray()).put("all", true)).optJSONArray("result");
+        if (lib == null) lib = new JSONArray();
+        postTo(API, "addonCollectionSet", new JSONObject().put("authKey", newKey).put("type", "AddonCollectionSet").put("addons", addons));
+        int n = lib.length();
+        for (int i = 0; i < n; i += 200) {
+            p.on("A copiar Mais tarde e histórico… " + Math.min(i + 200, n) + " de " + n);
+            JSONArray part = new JSONArray();
+            for (int j = i; j < Math.min(i + 200, n); j++) part.put(lib.getJSONObject(j));   // os _mtime seguem como estão
+            postTo(API, "datastorePut", new JSONObject().put("authKey", newKey).put("collection", "libraryItem").put("changes", part));
+        }
+        p.on("A conferir…");
+        JSONArray meta = postTo(API, "datastoreMeta", new JSONObject().put("authKey", newKey).put("collection", "libraryItem")).optJSONArray("result");
+        java.util.HashSet<String> have = new java.util.HashSet<>();
+        if (meta != null) for (int i = 0; i < meta.length(); i++) { JSONArray m = meta.optJSONArray(i); if (m != null) have.add(m.optString(0)); }
+        int miss = 0;
+        for (int i = 0; i < n; i++) if (!have.contains(lib.getJSONObject(i).optString("_id"))) miss++;
+        if (miss > 0) throw new ContaErro(0, "A cópia ficou incompleta (faltam " + miss + " itens). Tenta outra vez.");
     }
 
     // ---------- addons da conta ----------
@@ -438,7 +540,7 @@ final class Conta {
 
     /** biblioteca de mentira para os testes (não usa internet) */
     static void fakeLibrary(Context c, Map<String, JSONObject> items) {
-        prefs(c).edit().putString("authKey", "teste").putString("email", "teste@gabiflix").apply();
+        prefs(c).edit().putString("authKey2", "teste").putString("email2", "teste@gabiflix").apply();
         LIB.set(items);
         fakeLib = true;
     }

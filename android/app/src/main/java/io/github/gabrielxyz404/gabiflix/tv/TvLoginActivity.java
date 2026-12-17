@@ -18,6 +18,7 @@ public class TvLoginActivity extends TvBase {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (Conta.migrationNeeded(this)) { startActivity(new android.content.Intent(this, TvMigrarActivity.class)); finish(); return; }   // sessão do Stremio guardada: primeiro passa a conta
         // o teclado do sistema ocupa a parte de baixo: a janela encolhe (adjustResize) e o conteúdo vai dentro de um ScrollView, que leva o campo com foco para a vista.
         // Os campos e o «Entrar» ficam no alto do ecrã (dentro da zona segura), onde o teclado não chega.
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -38,11 +39,11 @@ public class TvLoginActivity extends TvBase {
         box.addView(Ui.space(this, 1, 4));
         box.addView(Ui.text(this, "Usa a mesma conta do telemóvel.", 14, false, Ui.MUTED));
         box.addView(Ui.space(this, 1, 12));
-        email = field("E-mail", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        email = field(this, "E-mail", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         email.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         box.addView(email, fieldLp());
         box.addView(Ui.space(this, 1, 10));
-        password = field("Palavra-passe", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        password = field(this, "Palavra-passe", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         password.setTypeface(Ui.inter(this, false));   // o tipo «palavra-passe» troca a letra por monoespaçada: volta à letra do app
         password.setImeOptions(EditorInfo.IME_ACTION_DONE);
         password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { go.requestFocus(); return false; } return false; });
@@ -51,6 +52,11 @@ public class TvLoginActivity extends TvBase {
         go = Ui.button(this, "Entrar", 0xFFFFFFFF, 0xFF000000);
         go.setOnClickListener(v -> login());
         box.addView(go);
+        box.addView(Ui.space(this, 1, 6));
+        // durante as 2 semanas de reserva: quem não tem sessão do Stremio guardada entra por aqui
+        TextView sx = Ui.button(this, "Ainda não passaste a conta? Entrar com o Stremio", 0xFF26262B, Ui.TEXT);
+        sx.setOnClickListener(v -> startActivity(new android.content.Intent(this, TvMigrarActivity.class).putExtra("modo", "stremio")));
+        box.addView(sx);
         box.addView(Ui.space(this, 1, 6));
         status = Ui.text(this, "", 14, false, 0xFFFF8A80);
         box.addView(status);
@@ -63,26 +69,33 @@ public class TvLoginActivity extends TvBase {
         focusLater(email);
     }
 
-    private EditText field(String hint, int type) {
-        EditText e = new EditText(this);
+    static EditText field(android.content.Context ctx, String hint, int type) {
+        final android.content.Context c = ctx;
+        EditText e = new EditText(c);
         e.setHint(hint);
         e.setHintTextColor(0x80FFFFFF);
         e.setTextColor(Ui.TEXT);
-        e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.max(Ui.dp(this, 18), Ui.bodyFloorPx(this)));
+        e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.max(Ui.dp(c, 18), Ui.bodyFloorPx(c)));
         e.setSingleLine(true);
         e.setInputType(type);
-        e.setTypeface(Ui.inter(this, false));
-        e.setPadding(Ui.dp(this, 16), Ui.dp(this, 9), Ui.dp(this, 16), Ui.dp(this, 9));
+        e.setTypeface(Ui.inter(c, false));
+        e.setPadding(Ui.dp(c, 16), Ui.dp(c, 9), Ui.dp(c, 16), Ui.dp(c, 9));
         android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
-        android.graphics.drawable.GradientDrawable on = Ui.round(0xFF26262B, Ui.dp(this, 10));
-        on.setStroke(Ui.dp(this, 3), 0xFFFFFFFF);
+        android.graphics.drawable.GradientDrawable on = Ui.round(0xFF26262B, Ui.dp(c, 10));
+        on.setStroke(Ui.dp(c, 3), 0xFFFFFFFF);
         bg.addState(new int[]{android.R.attr.state_focused}, on);
-        bg.addState(new int[]{}, Ui.round(0xFF26262B, Ui.dp(this, 10)));
+        bg.addState(new int[]{}, Ui.round(0xFF26262B, Ui.dp(c, 10)));
         e.setBackground(bg);
         return e;
     }
 
-    private LinearLayout.LayoutParams fieldLp() {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (Conta.loggedIn(this)) finish();   // acabou de entrar (ou de passar a conta)
+    }
+
+    static LinearLayout.LayoutParams fieldLp() {
         return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 

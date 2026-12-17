@@ -1,4 +1,4 @@
-"""Servidores simulados para os testes da UI própria: api.strem.io, Cinemeta, addon de fontes e imagens. Os mesmos dados servem a app atual e a nova."""
+"""Servidores simulados para os testes da UI própria: servidor de contas FramePlay (e api.strem.io só para a migração), Cinemeta, addon de fontes e imagens. Os mesmos dados servem a app atual e a nova."""
 import json, hashlib, io, re
 from PIL import Image
 
@@ -134,7 +134,7 @@ WIKI_DISAMB = {"Christopher Nolan"}
 WIKI_FILM = {"Realizador Um"}
 
 class State:
-    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []
+    def __init__(self): self.addons = json.loads(json.dumps(ADDONS)); self.addon_sets = []; self.catalog_fail = False; self.catalog_total = 250; self.puts = []; self.logins = 0; self.stream_hits = []; self.lib = library(); self.fail_login = False; self.search_fail = False; self.wiki_hits = []; self.wiki_fail = False; self.cat_hits = []; self.sx_calls = []; self.sx_addons = json.loads(json.dumps(ADDONS)); self.sx_lib = library(); self.sx_pass = 'stremio-pw'; self.sx_email = 'pais@example.com'; self.allowed = ['tester@example.com', 'pais@example.com']; self.accounts = {}; self.registers = []; self.sx_expired = False; self.too_many = False; self.new_calls = []
 
 def install(ctx, st, site_host="localhost:8099", abertura=False):
     # a abertura animada (arranque a frio) cobre a página e apanhava os cliques: nas provas que não são dela, a janela já "abriu" (sessionStorage do próprio site)
@@ -147,9 +147,23 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         try: body = json.loads(req.post_data or "{}")
         except Exception: pass
         res = {"success": True}
-        if name == "login":
+        st.new_calls.append(name)
+        def err(code, msg): return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": msg, "code": code}}))
+        if name == "register":
+            em = (body.get("email") or "").lower(); pw = body.get("password") or ""
+            st.registers.append(em)
+            if em not in st.allowed: return err(3, "Registration is closed")
+            if len(pw) < 8: return err(4, "Password must have 8 to 200 characters")
+            if em in st.accounts: return err(5, "Account already exists")
+            st.accounts[em] = pw; st.lib = []; st.addons = []
+            res = {"authKey": "fake-auth-key", "user": {**USER, "email": em}}
+        elif name == "login":
             st.logins += 1
-            if st.fail_login or body.get("password") == "errada": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"error": {"message": "Wrong passphrase", "code": 2}}))
+            em = (body.get("email") or "").lower()
+            if st.too_many: return err(429, "Too many attempts, try again later")
+            if em in st.accounts and st.accounts[em] != body.get("password"): return err(2, "Invalid user or password")
+            if em in st.accounts: return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"result": {"authKey": "fake-auth-key", "user": {**USER, "email": em}}}))
+            if st.fail_login or body.get("password") == "errada": return err(2, "Invalid user or password")
             res = {"authKey": "fake-auth-key", "user": USER}
         elif name == "getUser": res = USER
         elif name == "addonCollectionGet": res = {"addons": st.addons, "lastModified": "2026-11-01T00:00:00.000Z"}
@@ -162,7 +176,25 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
             for ch in body.get("changes", []):
                 st.puts.append(ch); st.lib = [i for i in st.lib if i["_id"] != ch["_id"]] + [ch]
         route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"result": res}))
-    ctx.route("https://api.strem.io/api/**", api)
+    ctx.route("https://frameplay-contas.frameplay-casa.workers.dev/api/**", api)
+
+    def stremio(route):   # Stremio de mentira, só para a migração: nunca deve receber escritas (st.sx_calls guarda os nomes)
+        req = route.request
+        if req.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
+        name = req.url.split("/api/")[1].split("?")[0]; body = {}
+        try: body = json.loads(req.post_data or "{}")
+        except Exception: pass
+        st.sx_calls.append(name); h = {**CORS, "content-type": "application/json"}
+        if name == "login":
+            if body.get("email") == st.sx_email and body.get("password") == st.sx_pass: return route.fulfill(status=200, headers=h, body=json.dumps({"result": {"authKey": "sx-key", "user": {**USER, "email": st.sx_email}}}))
+            return route.fulfill(status=200, headers=h, body=json.dumps({"error": {"message": "Wrong passphrase", "code": 2}}))
+        if st.sx_expired or body.get("authKey") != "sx-key": return route.fulfill(status=200, headers=h, body=json.dumps({"error": {"message": "Session does not exist", "code": 1}}))
+        if name == "getUser": res = {**USER, "email": st.sx_email}
+        elif name == "addonCollectionGet": res = {"addons": st.sx_addons, "lastModified": "2026-11-01T00:00:00.000Z"}
+        elif name == "datastoreGet": res = st.sx_lib
+        else: res = {"success": True}
+        route.fulfill(status=200, headers=h, body=json.dumps({"result": res}))
+    ctx.route("https://api.strem.io/api/**", stremio)
 
     def cine(route):
         u = route.request.url; path = u.replace(CINEMETA, "").split("?")[0]
@@ -242,4 +274,4 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         u = route.request.url
         if u.startswith(("http://localhost", "http://127.0.0.1", "data:", "blob:")): return route.continue_()
         route.fulfill(status=204, headers=CORS, body="")
-    ctx.route(re.compile(r"^https://(?!api\.strem\.io|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)
+    ctx.route(re.compile(r"^https://(?!api\.strem\.io|frameplay-contas\.frameplay-casa\.workers\.dev|en\.wikipedia\.org|thumb\.wikimedia\.org|v3-cinemeta\.strem\.io|mock-streams2?\.test|fake-addon-[^/]*\.test|images\.(metahub\.space|justwatch\.com)|live\.metahub\.space).*"), other)

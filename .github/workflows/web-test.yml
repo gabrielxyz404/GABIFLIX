@@ -117,6 +117,7 @@ jobs:
           prova servico-topo-a servico_topo_a.py   # telemóvel: topo «Cinema» fixo, colado ao cimo, sem espaço vazio; Mac sem alterações (distâncias ao cimo medidas)
           prova servico-nova servico_nova.py   # telemóvel «sem ar de IA»: destaque sem caixa de vidro, botão branco, Top 10 só com o n.º 1 vermelho; o Mac fica igual
           prova login-nova login_nova.py   # login: logótipo, campos com etiqueta, erros inline, estado a entrar, sem foco automático
+          prova migrar-conta migrar_conta.py   # passar a conta do Stremio: ecrã, palavra-passe nova, cópia, erros, «Entrar com o Stremio», «Copiar de novo»; capturas migrar-*.png (412 e 1440)
           prova ecra-todo ecra_todo.py   # telemóvel: o topo de cada rota desenha por trás da barra de estado (inset simulado de 32 e 48 px) e o conteúdo começa abaixo dele
           if [ "$ENGINE" = chromium ]; then
             prova bugs bugs_fluidez.py

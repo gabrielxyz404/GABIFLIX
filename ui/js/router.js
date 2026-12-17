@@ -28,6 +28,9 @@
         // endereços de antes (metadetails, intro, continuewatching, discover) já não têm página: caem no Início
         var name = r.parts[0] || ''; if (OLD[name]) name = '';
         if (FP.api.signedIn() && name === 'login') { location.replace('#/'); return; }
+        // sessão do Stremio guardada e nenhuma nova: primeiro passa a conta para o FramePlay
+        if (FP.api.migrationPending() && name !== 'migrar' && name !== 'migrar-stremio' && name !== 'login') { location.replace('#/migrar'); return; }
+        if (FP.api.migrationPending() && name === 'login') { location.replace('#/migrar'); return; }
         var view = null;
         for (var i = 0; i < routes.length && !view; i++) { var m = name === routes[i].name ? routes[i] : null; if (m) view = m.fn(r.parts.slice(1)); }
         if (!view) view = routes.filter(function (x) { return x.name === (name ? 'notfound' : ''); })[0].fn([]);

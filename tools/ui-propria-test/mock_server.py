@@ -1,4 +1,4 @@
-"""Servidor de teste local (para o emulador): faz de api.strem.io, Cinemeta e um addon de fontes. Uso: python3 mock_server.py <porta> <url do vídeo de teste>"""
+"""Servidor de teste local (para o emulador): faz do servidor de contas FramePlay, Cinemeta e um addon de fontes. Uso: python3 mock_server.py <porta> <url do vídeo de teste>"""
 import json, re, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import mocks

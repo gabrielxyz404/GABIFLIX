@@ -12,12 +12,12 @@
 <link rel="preload" href="../fonts/Inter-SemiBold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="../fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="../fonts/Poppins-Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="preconnect" href="https://api.strem.io">
+<link rel="preconnect" href="https://frameplay-contas.frameplay-casa.workers.dev">
 <link rel="preconnect" href="https://images.justwatch.com">
 <link rel="dns-prefetch" href="https://images.metahub.space">
 <style>html,body{background:#0B0B0F;margin:0}</style>
 <script>/* nas apps, com sessão e a abrir no Início, antes de os scripts carregarem: (1) vai a caminho data/destaques.json, de onde a Início escolhe os destaques (o mesmo endereço que data.js pede); (2) a imagem do primeiro destaque do arranque anterior (guardada por v-inicio.js em fp.hero0, já no tamanho deste aparelho) é pedida já; se hoje for outra, só se perdeu um pedido */
-(function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/destaques.json?v='+Math.floor(Date.now()/86400000);document.head.appendChild(l);var u=localStorage.getItem('fp.hero0');var pre=function(x){var m=document.createElement('link');m.rel='preload';m.as='image';m.href=x;m.setAttribute('fetchpriority','high');document.head.appendChild(m)};if(u&&/^https:\/\/images\.justwatch\.com\//.test(u))pre(u);
+(function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/')&&(localStorage.getItem('fp.auth2')||localStorage.getItem('fp.auth')||localStorage.getItem('profile'))){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='../data/destaques.json?v='+Math.floor(Date.now()/86400000);document.head.appendChild(l);var u=localStorage.getItem('fp.hero0');var pre=function(x){var m=document.createElement('link');m.rel='preload';m.as='image';m.href=x;m.setAttribute('fetchpriority','high');document.head.appendChild(m)};if(u&&/^https:\/\/images\.justwatch\.com\//.test(u))pre(u);
 /* só no telemóvel: (3) o ficheiro dos logótipos (logos.js só o pede depois de os scripts correrem); (4) se o destaque de hoje não é o guardado (primeira abertura, ou o dia mudou), o fundo do 1.º destaque (Netflix, o 1.º de FP.SERVICES, no tamanho 718 do telemóvel) é pedido assim que destaques.json chega, sem esperar pelos scripts */
 if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='../privado/servicos/mapa.json';document.head.appendChild(k);fetch(l.href,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){var b=d&&d.netflix&&d.netflix.id&&d.netflix.name&&d.netflix.background;if(!b||!/^https:\/\/images\.justwatch\.com\/backdrop\/\d+\/s\d+\/img/.test(b))return;b=b.replace(/\/s\d+\/img/,'/s718/img');if(b!==u)pre(b)}).catch(function(){})}}}catch(e){}})()</script>
 <script>/* abertura «Montagem»: só no arranque a frio. sessionStorage (e window.name, se aquele falhar) vive tanto quanto a janela: recarregar a página não repete; uma janela nova (processo novo) repete. As apps põem GfSemAbertura no agente quando não é um arranque a frio (Android: já havia um MainActivity neste processo) ou nos testes */
@@ -39,9 +39,9 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script>/* folhas que o Início das apps não usa (ficha e janela de fontes; as outras são pequenas e uma página aberta logo a seguir deslocava-se ao chegarem) não bloqueiam o primeiro desenho: carregam em segundo plano (media=print até chegarem). Fora do Início das apps (ligação direta a outra página, web) são normais, como antes */
 (function(){try{var h=location.hash;if(/GabiFlixApp\//.test(navigator.userAgent)&&(!h||h==='#'||h==='#/'))return;var l=document.querySelectorAll('link[data-lazy]');for(var i=0;i<l.length;i++)l[i].media='all'}catch(e){var q=document.querySelectorAll('link[data-lazy]');for(var k=0;k<q.length;k=k+1)q[k].media='all'}})()</script>
 <script defer src="js/abertura.js?v=3474ffee"></script>
-<script defer src="js/fp.js?v=3f200074"></script>
+<script defer src="js/fp.js?v=270c93c0"></script>
 <script defer src="js/scale.js?v=2ebbf540"></script>
-<script defer src="js/api.js?v=ee3faa09"></script>
+<script defer src="js/api.js?v=ad56539d"></script>
 <script defer src="js/addons.js?v=0e75cee3"></script>
 <script defer src="js/sources.js?v=113c57d4"></script>
 <script defer src="js/fontes.js?v=7210d310"></script>
@@ -50,11 +50,12 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/logos.js?v=47b2b410"></script>
 <script defer src="js/data.js?v=addfec2c"></script>
 <script defer src="js/player.js?v=65c69035"></script>
-<script defer src="js/router.js?v=85816937"></script>
+<script defer src="js/router.js?v=ebf59ff3"></script>
 <script defer src="js/toast.js?v=0a2424ff"></script>
 <script defer src="js/menu-v.js?v=a858ce67"></script>
 <script defer src="js/shell.js?v=d54ecb28"></script>
-<script defer src="js/v-login.js?v=4de6281a"></script>
+<script defer src="js/v-migrar.js?v=2297309e"></script>
+<script defer src="js/v-login.js?v=1e16a0fa"></script>
 <script defer src="js/v-home.js?v=8af6fae7"></script>
 <script defer src="js/v-service.js?v=efba91ab"></script>
 <script defer src="js/v-inicio.js?v=dfc65d72"></script>
@@ -63,7 +64,7 @@ if(innerWidth<=700){var k=document.createElement('link');k.rel='preload';k.as='f
 <script defer src="js/pessoas.js?v=0533725b"></script>
 <script defer src="js/trailer.js?v=8a356511"></script>
 <script defer src="js/v-detail.js?v=14826f3f"></script>
-<script defer src="js/v-settings.js?v=9a972a4c"></script>
+<script defer src="js/v-settings.js?v=47ebc8a1"></script>
 <script defer src="js/v-search.js?v=d05d080d"></script>
 <script defer src="js/v-library.js?v=36af0b44"></script>
 <script defer src="js/v-addons.js?v=afd75f89"></script>

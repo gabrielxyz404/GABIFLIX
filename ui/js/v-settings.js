@@ -21,7 +21,18 @@
         d.appendChild(el('div', 'fp-menu-mail', si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'));
         var out = el('button', 'fp-menu-logout'); out.type = 'button'; out.setAttribute('data-fp', 'set-logout'); out.appendChild(FP.line('logout')); out.appendChild(document.createTextNode(si ? 'Terminar sessão' : 'Iniciar sessão'));
         out.addEventListener('click', function () { if (FP.api.signedIn()) { FP.api.logout(); FP.store.lib = null; FP.store.addons = null; } FP.router.go('#/login'); });
-        d.appendChild(out); c.appendChild(av); c.appendChild(d); return c;
+        d.appendChild(out);
+        if (si && FP.api.hasReserve()) {   // discreto: só enquanto houver sessão de reserva do Stremio
+            var rc = el('button', 'fp-intro-skip fp-set-recopy', 'Copiar de novo do Stremio'); rc.type = 'button'; rc.setAttribute('data-fp', 'set-recopy');
+            rc.style.cssText = 'align-self:flex-start;margin:4px 0 0;padding:6px 0;font-size:13px;color:#9a9aa5;text-align:left';
+            var st = el('div', 'lg-line'); st.setAttribute('data-fp', 'set-recopy-st'); st.setAttribute('role', 'status'); st.style.cssText = 'font-size:13px;color:#9a9aa5';
+            rc.addEventListener('click', function () {
+                if (rc.disabled) return; rc.disabled = true; st.textContent = 'A copiar…';
+                FP.api.recopy(function (t) { st.textContent = t; }).then(function (r) { FP.store.lib = null; FP.store.addons = null; st.textContent = 'Copiado: ' + r.addons + ' addons e ' + r.items + ' itens.'; rc.disabled = false; }, function (e) { st.textContent = e.message; rc.disabled = false; });
+            });
+            d.appendChild(rc); d.appendChild(st);
+        }
+        c.appendChild(av); c.appendChild(d); return c;
     }
     // versão do app no fim da conta; 7 toques seguidos abrem o modo escondido "Teste de legendas" (só no app Android, onde existe a ponte nativa)
     function versionLine() {

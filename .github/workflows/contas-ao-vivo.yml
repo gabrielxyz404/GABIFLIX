@@ -1,0 +1,37 @@
+name: Contas - teste ao vivo (só leitura, sem dados privados)
+
+# Confirma que o servidor de contas FramePlay está no ar: getUser com uma authKey inválida dá {error:{code:1}} e o pré-pedido CORS (OPTIONS) aceita a origem do site.
+# Não usa segredos, e-mails nem palavras-passe. Só corre em push para contas-live-** (ou à mão).
+on:
+  push:
+    branches: ['contas-live-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vivo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: getUser com chave inválida
+        run: |
+          U=https://frameplay-contas.frameplay-casa.workers.dev/api/getUser
+          R=$(curl -sS --max-time 20 -X POST "$U" -H 'Content-Type: application/json' -H 'Origin: https://gabrielxyz404.github.io' \
+            --data '{"type":"GetUser","authKey":"0000000000000000000000000000000000000000000000000000000000000000"}')
+          echo "$R"
+          echo "$R" | python3 -c 'import sys,json; d=json.load(sys.stdin); assert d.get("error",{}).get("code")==1, d; assert "result" not in d, d'
+      - name: CORS (OPTIONS com a origem do site)
+        run: |
+          U=https://frameplay-contas.frameplay-casa.workers.dev/api/getUser
+          curl -sS --max-time 20 -D /tmp/h.txt -o /dev/null -X OPTIONS "$U" -H 'Origin: https://gabrielxyz404.github.io' \
+            -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type'
+          cat /tmp/h.txt
+          head -1 /tmp/h.txt | grep -E ' (200|204)'
+          grep -i '^access-control-allow-origin: https://gabrielxyz404.github.io' /tmp/h.txt
+          grep -i '^access-control-allow-methods:.*POST' /tmp/h.txt
+      - name: Origem estranha recusada
+        run: |
+          C=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' -X OPTIONS https://frameplay-contas.frameplay-casa.workers.dev/api/getUser -H 'Origin: https://exemplo.invalid')
+          echo "HTTP $C"; [ "$C" = 403 ]

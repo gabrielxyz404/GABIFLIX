@@ -33,4 +33,12 @@ public class TvMsgTest {
         assertTrue(TvMsg.login(new Exception("java.net.UnknownHostException: x")).length() > 10);
         assertEquals(TvMsg.OFFLINE, TvMsg.login(new UnknownHostException("x")));
     }
+
+    @Test public void errosDaContaTemFrasesEmPortugues() {
+        assertEquals("E-mail ou palavra-passe errados.", TvMsg.login(ContaErro.of(2, "Invalid user or password")));
+        assertEquals("Esta conta não está autorizada no FramePlay.", TvMsg.login(ContaErro.of(3, "Registration is closed")));
+        assertEquals("Demasiadas tentativas. Tenta daqui a 15 minutos.", TvMsg.login(ContaErro.of(429, "x")));
+        assertEquals(1, ContaErro.of(1, "Session does not exist").code);
+        assertTrue(ContaErro.of(4, "x").getMessage().contains("8"));
+    }
 }

@@ -15,7 +15,7 @@ def _img(url):
     im = Image.effect_noise((w, h), 40).convert("RGB"); im = Image.blend(im, Image.linear_gradient("L").resize((w, h)).convert("RGB"), 0.6)
     b = io.BytesIO(); im.save(b, "JPEG", quality=72); return b.getvalue()
 mocks.image_bytes = _img
-AUTH = "localStorage.setItem('fp.auth', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
+AUTH = "localStorage.setItem('fp.auth2', JSON.stringify({key:'fake-auth-key',email:'tester@example.com'}))"
 UA_EXTRA = " GabiFlixApp/android/1.0 GfSemAbertura"
 BASES = [x.split("=") for x in os.environ.get("BASES", "nova=8098").split("|")]; RONDAS = int(os.environ.get("RONDAS", "3")); OUT = os.environ.get("OUT", "/tmp/android-inicio"); os.makedirs(OUT, exist_ok=True)
 def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=60).stdout
