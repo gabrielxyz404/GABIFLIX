@@ -38,6 +38,10 @@ def run(prof):
     ctx.route(re.compile(r".*/(meta/\w+/tt9500\d+|catalog/\w+/\w+/search=[^/]*)\.json.*"), cine)
     pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
     pg.goto(f"{BASE}/ui/index.html#/search?search=pokemon"); pg.wait_for_selector(".fp-s-item", timeout=25000); pg.wait_for_timeout(2500)
+    # WebKit só pede capas lazy perto do ecrã: percorre a página até ao fim e volta
+    for _ in range(12):
+        pg.evaluate("window.scrollBy(0, Math.max(300, innerHeight * 0.8))"); pg.wait_for_timeout(250)
+    pg.wait_for_timeout(2500); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(500)
     names = pg.evaluate("[].map.call(document.querySelectorAll('.fp-s-item .fp-s-name'),function(e){return e.textContent})")
     print(prof, names)
     pk = [n for n in names if n.startswith("Pok")]
