@@ -27,8 +27,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #view > * { flex: 1 1 auto; }
 @media (min-width: 701px) { #view { margin-left: 84px; } html[data-fp-route="home"] #view, html[data-fp-route="servico"] #view { margin-left: 98px; margin-right: 14px; } }
 /* Mac: sem barra lateral, a página ocupa o espaço dela */
-@media (min-width: 701px) { html[data-fp-app="mac"] #view { margin-left: 0; } html[data-fp-app="mac"][data-fp-route="home"] #view, html[data-fp-app="mac"][data-fp-route="servico"] #view { margin-left: 14px; margin-right: 14px; } }
-html[data-fp-app="mac"] .fp-side { display: none !important; }
+@media (min-width: 701px) { html:is([data-fp-app="mac"], [data-fp-form="tablet"]) #view { margin-left: 0; } html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="home"] #view, html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="servico"] #view { margin-left: 14px; margin-right: 14px; } }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-side { display: none !important; }
 html[data-fp-route="login"] #view { margin: 0 !important; }
 html[data-fp-route="detail"] #view { margin: 0 !important; }
 html[data-fp-route="detail"] .fp-side { display: none !important; }
@@ -100,14 +100,14 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 /* cubo da app no topo (Mac): leva ao Início; o logótipo do serviço vem depois de um separador subtil */
 .fp-top-home, .fp-top-svc { display: none; }
 @media (min-width: 701px) {
-    html[data-fp-app="mac"] .fp-top-home:not([hidden]) { display: flex; align-items: center; justify-content: center; flex: none; width: 35px; height: 77px; margin: 0 14px 0 15.4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform .15s ease; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-home:not([hidden]) { display: flex; align-items: center; justify-content: center; flex: none; width: 35px; height: 77px; margin: 0 14px 0 15.4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform .15s ease; }
     html[data-fp-app="mac"] .fp-top-home:hover { transform: scale(1.08); }
     html[data-fp-app="mac"] .fp-top-home:active { transform: scale(.94); }
     html[data-fp-app="mac"] .fp-top-home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .fp-top-home-img { width: 35px; height: 35px; display: block; pointer-events: none; }
-    html[data-fp-app="mac"] .fp-top-svc:not([hidden]) { display: flex; --svc-side: 150px; --svc-lh: 32px; }
-    html[data-fp-app="mac"] .fp-logo { padding-left: 0; }
-    html[data-fp-app="mac"] .fp-logo-img { display: none; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-svc:not([hidden]) { display: flex; --svc-side: 150px; --svc-lh: 32px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo { padding-left: 0; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo-img { display: none; }
 }
 /* separador e logótipo do serviço no topo (Mac e telemóvel) */
 .fp-top-svc { --svc-side: 150px; --svc-lh: 32px; position: absolute; top: 7px; left: 50%; transform: translateX(-50%); height: 77px; width: calc(100% - 2 * var(--svc-side)); align-items: center; justify-content: center; pointer-events: none; }
@@ -119,7 +119,7 @@ html:not([data-fp-app="web"])[data-fp-route="detail"] .fp-top::before { backgrou
 @media (max-width: 700px) { html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { display: flex; --svc-side: 84px; --svc-lh: 27px; } .fp-svc-top-name { font-size: 20px; } }
 /* páginas de serviço: logótipo do serviço maior (+40 %) e cubo da app um pouco menor (35 -> 28 px); o logótipo continua dentro da faixa do meio, que nunca toca no cubo nem no ☰ */
 html[data-fp-route="servico"] .fp-logo-img, html[data-fp-route="servico"] .fp-top-home-img { width: 28px; height: 28px; }
-html[data-fp-route="servico"][data-fp-app="mac"] .fp-top-home:not([hidden]) { width: 28px; }
+html[data-fp-route="servico"]:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-home:not([hidden]) { width: 28px; }
 html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { --svc-lh: 44px; }
 @media (max-width: 700px) { html[data-fp-route="servico"] .fp-top-svc:not([hidden]) { --svc-lh: 38px; } }
 /* ---------- barra lateral (Mac): só o logótipo e o nome ---------- */
