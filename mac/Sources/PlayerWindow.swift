@@ -1944,7 +1944,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 guard let v = self?.window?.contentView else { return nil }
                 return AppleTranslator.Session.create(attachedTo: v)
             },
-            deliver: { [weak self] r in self?.lateAttachTr(r) },
+            deliver: { [weak self] r in
+                guard let s = self else { return }
+                s.lateAttachTr(r)
+                if !r.partial { NuvemLegendas.send(title: s.metaId, srt: r.srt, log: { [weak s] m in s?.log(m) }) }
+            },
             report: { [weak self] body, result in
                 guard let s = self else { return }
                 AnalysisReport.send(origin: "traducao_aparelho", result: result, reason: "", scale: 1, offsetMs: 0, z: 0, subSource: "traducao", fpsHint: "", url: s.url,

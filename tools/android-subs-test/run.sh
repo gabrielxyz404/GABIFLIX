@@ -237,28 +237,28 @@ else
   # sem PT: entra e liga-se
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-TV"
   adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs "''" --es gfTestType movie --es gfTestId tt0000003 --es gfTrace 1 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
-  for t in $(seq 1 24); do sleep 4; glog | grep -q 'legenda do telemóvel: faixa pronta' && break; done
+  for t in $(seq 1 24); do sleep 4; glog | grep -q 'legenda guardada: faixa pronta' && break; done
   sleep 12; snap 13p-nuvem-tv
-  glog | grep -q 'legenda do telemóvel: faixa pronta$' || { note "FALHA NUVEM: a TV não recebeu a legenda"; NVFAIL=1; }
+  glog | grep -q 'legenda guardada: faixa pronta$' || { note "FALHA NUVEM: a TV não recebeu a legenda"; NVFAIL=1; }
   glog | grep -oE 'pos [0-9]+ spu=-?[0-9]+' | tail -1 | grep -q 'spu=-1$' && { note "FALHA NUVEM: a legenda não ficou ligada"; NVFAIL=1; }
   pause; show_controls; click "Legendas"; sleep 1; snap 13q-nuvem-menu; texts nvmenu
-  grep -q "traduzida no telemóvel" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
+  grep -q "tradução guardada" "$OUT/$(printf %02d $N)-$P-nvmenu.txt" || { note "FALHA NUVEM: não está no menu"; NVFAIL=1; }
   # com PT: não mexe na escolhida, fica só no menu
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-COM-PT"
   adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestType movie --es gfTestId tt0000003 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
   sleep 40; snap 13r-nuvem-com-pt
   glog | sed -n '/=== NUVEM-COM-PT/,$p' > $OUT/nuvem-com-pt.txt
-  grep -q 'legenda do telemóvel: faixa pronta (já há PT' $OUT/nuvem-com-pt.txt || { note "FALHA NUVEM: com PT devia ficar só no menu"; NVFAIL=1; }
+  grep -q 'legenda guardada: faixa pronta (já há PT' $OUT/nuvem-com-pt.txt || { note "FALHA NUVEM: com PT devia ficar só no menu"; NVFAIL=1; }
   grep 'legenda do app: tempo' $OUT/nuvem-com-pt.txt | tail -1 | grep -q CHARLIE || { note "FALHA NUVEM: trocou a legenda que já estava"; NVFAIL=1; }
   # título que o telemóvel ainda não traduziu, e sem sessão: o filme abre na mesma
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-SEM"
   adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs "''" --es gfTestType movie --es gfTestId tt0000009 --es gfNuvem http://10.0.2.2:8002 --es gfNuvemToken $TK
-  sleep 25; glog | sed -n '/=== NUVEM-SEM/,$p' | grep -q 'legenda do telemóvel: ainda não há' || { note "FALHA NUVEM: 404 não tratado"; NVFAIL=1; }
+  sleep 25; glog | sed -n '/=== NUVEM-SEM/,$p' | grep -q 'legenda guardada: ainda não há' || { note "FALHA NUVEM: 404 não tratado"; NVFAIL=1; }
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "NUVEM-SESSAO"
   adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs "''" --es gfTestType movie --es gfTestId tt0000003
-  sleep 25; glog | sed -n '/=== NUVEM-SESSAO/,$p' | grep -q 'legenda do telemóvel: sem sessão' || { note "FALHA NUVEM: sem sessão não tratado"; NVFAIL=1; }
+  sleep 25; glog | sed -n '/=== NUVEM-SESSAO/,$p' | grep -q 'legenda guardada: sem sessão' || { note "FALHA NUVEM: sem sessão não tratado"; NVFAIL=1; }
 fi
-glog | grep -E "legenda do telemóvel|legenda para a TV" | tee -a $LOG
+glog | grep -E "legenda guardada|legenda para a TV" | tee -a $LOG
 glog | grep -q "$TK" && { note "FALHA NUVEM: o token apareceu no registo"; NVFAIL=1; }
 kill $NUV 2>/dev/null
 note "NUVEM falhas=$NVFAIL"

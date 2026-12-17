@@ -2864,10 +2864,10 @@ public class PlayerActivity extends Activity {
     private String cloudBase() { return gx("gfNuvem") != null ? gx("gfNuvem") : NuvemLegendas.BASE; }
     private String cloudToken() { return gx("gfNuvemToken") != null ? gx("gfNuvemToken") : NuvemLegendas.token(this); }
 
-    /** TV (não traduz): vai buscar a legenda que o telemóvel já traduziu para este título */
+    /** TV (não traduz): vai buscar a legenda que o telemóvel ou o Mac já traduziu para este título */
     private void cloudFetch() {
         final String title = metaId, token = cloudToken();
-        if (token == null || !NuvemLegendas.okTitle(title)) { glog("legenda do telemóvel: " + (token == null ? "sem sessão na conta do FramePlay" : "título sem identificador")); return; }
+        if (token == null || !NuvemLegendas.okTitle(title)) { glog("legenda guardada: " + (token == null ? "sem sessão na conta do FramePlay" : "título sem identificador")); return; }
         final String base = cloudBase();
         Thread t = new Thread(() -> {
             String m;
@@ -2877,7 +2877,7 @@ public class PlayerActivity extends Activity {
                     if (a.code == 200 && SubtitleText.looksPortuguese(a.srt)) {
                         final TradutorFlow.Result r = new TradutorFlow.Result();
                         r.cloud = true; r.srt = a.srt; r.engineId = "nuvem"; r.source = SubTranslate.Source.CONSENSUS;
-                        ui.post(() -> { glog("legenda do telemóvel: recebida"); lateAttachTr(r); });
+                        ui.post(() -> { glog("legenda guardada: recebida"); lateAttachTr(r); });
                         return;
                     }
                     m = a.code == 404 ? "ainda não há para este título" : a.code == 401 ? "a sessão da conta já não é válida" : a.code == 200 ? "não parece português" : "HTTP " + a.code;
@@ -2887,7 +2887,7 @@ public class PlayerActivity extends Activity {
                 SystemClock.sleep(3000);
             }
             final String fm = m;
-            ui.post(() -> glog("legenda do telemóvel: " + fm));
+            ui.post(() -> glog("legenda guardada: " + fm));
         }, "gf-nuvem");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);
@@ -3031,7 +3031,7 @@ public class PlayerActivity extends Activity {
         java.io.File dir = new java.io.File(getCacheDir(), "legendas");
         if (!dir.exists()) dir.mkdirs();
         SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
-        fo.origin = r.cloud ? "Traduzida no telemóvel" : "Tradução no aparelho";
+        fo.origin = r.cloud ? "Tradução guardada" : "Tradução no aparelho";
         final boolean hasPt = plain || r.cloud && embeddedPtId != NO_TRACK && findEmbeddedPt(player.getSpuTracks(), false) != NO_TRACK;
         SubtitleSync.Cand c = candFromText(fo, 901, new java.io.File(dir, "tr-1.srt"), r.srt);
         if (c == null) { glog("tradução no aparelho: o resultado não passou como legenda PT"); return; }
@@ -3049,7 +3049,7 @@ public class PlayerActivity extends Activity {
         cands.add(c);
         candsSnap = new ArrayList<>(cands);
         subLabels.add(r.cloud ? SubTranslate.LABEL_CLOUD : SubTranslate.LABEL);
-        if (r.cloud) glog("legenda do telemóvel: faixa pronta" + (hasPt ? " (já há PT: fica só no menu)" : ""));
+        if (r.cloud) glog("legenda guardada: faixa pronta" + (hasPt ? " (já há PT: fica só no menu)" : ""));
         else glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + (r.partial ? "primeiras " : "") + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
         if (!r.partial && !r.cloud) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
@@ -3060,7 +3060,7 @@ public class PlayerActivity extends Activity {
             player.setSpuTrack(id);
             panelTrack = id;
             syncDelayToTrack(id);
-            notice(r.cloud ? "Legenda em português traduzida no telemóvel" : "Legenda em português (tradução no aparelho) pronta", 4000);
+            notice(r.cloud ? "Legenda em português (tradução guardada) pronta" : "Legenda em português (tradução no aparelho) pronta", 4000);
             rebuildSubPanel();
         });
     }

@@ -19,6 +19,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Testes da lógica
         run: ./mac/tests/subtranslate/run.sh
       - name: Montar o FramePlay.app
@@ -93,6 +96,19 @@ jobs:
           sleep 5; (sleep 3; shot C2-menu-depois) & cmd "menu 6"; sleep 6
           cmd "menudump"; grep "menu: " $LOG | tail -1 | tee /tmp/telas/C-menu.txt | grep -q "Português 1.*Português do Brasil (tradução no aparelho)" && echo "OK    C: as duas na lista" || bad "C: falta uma das legendas na lista"
           fim C
+          # D) a tradução completa vai para o servidor, uma só vez
+          TK=$(printf 'a%.0s' $(seq 1 64))
+          rm -rf "$LOJA"; node tools/servidor/local.mjs 8002 $TK > /tmp/telas/D-servidor.txt 2>/dev/null & NUV=$!
+          for volta in 1 2; do
+            $APP --gf-test-play http://127.0.0.1:8765/embten.mkv tt0000003 --gf-test-tradutor 1 --gf-test-nuvem http://127.0.0.1:8002 --gf-test-nuvem-token $TK > /tmp/telas/D-app.log 2>&1 &
+            espera "PT-BR (tradução no aparelho)\" pronta" 90 || true
+            sleep 12
+            [ $volta = 1 ] && tem "legenda para a TV: enviada" "D: enviada"
+            grep -q "$TK" $LOG && bad "D: o token apareceu no registo"
+            fim D$volta
+          done
+          kill $NUV || true; cat /tmp/telas/D-servidor.txt
+          [ "$(grep -c 'PUT /legenda/tt0000003 204' /tmp/telas/D-servidor.txt)" = 1 ] && echo "OK    D: chegou ao servidor uma só vez" || bad "D: devia chegar uma só vez"
           echo "falhas: $FAILS"; [ "$FAILS" = 0 ]
       - name: Guardar fotos e registos
         if: always()
