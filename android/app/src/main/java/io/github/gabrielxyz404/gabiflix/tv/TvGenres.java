@@ -141,7 +141,7 @@ final class TvGenres {
             title.setSingleLine(true);
             title.setEllipsize(TextUtils.TruncateAt.END);
             view.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            pill = Ui.pill(a, "Género");
+            pill = Ui.pill(a, Tr.t("Género"));
             pill.setTextSize(15);
             TvHomeActivity.outfit(pill, 600);
             pill.setPadding(Ui.dp(a, 18), Ui.dp(a, 8), Ui.dp(a, 14), Ui.dp(a, 8));
@@ -178,8 +178,8 @@ final class TvGenres {
 
         void select(int g) {
             sel = g;
-            title.setText(g < 0 ? allTitle : allTitle + " › " + NAMES[g]);
-            pill.setText(g < 0 ? "Género" : NAMES[g]);
+            title.setText(g < 0 ? allTitle : allTitle + " › " + Tr.t(NAMES[g]));
+            pill.setText(g < 0 ? Tr.t("Género") : Tr.t(NAMES[g]));
             paintPill();
             if (listener != null) listener.onFilter(g, g < 0 ? all : filter(all, g));
         }
@@ -191,7 +191,7 @@ final class TvGenres {
             if (sel >= 0) idle.setStroke(Ui.dp(a, 2), accent);
             s.addState(new int[]{}, idle);
             pill.setBackground(s);
-            pill.setContentDescription(sel < 0 ? "Filtrar por género" : "Filtrar por género: " + NAMES[sel]);
+            pill.setContentDescription(sel < 0 ? Tr.t("Filtrar por género") : Tr.f("Filtrar por género: %s", Tr.t(NAMES[sel])));
         }
 
         // ---------- a folha com os géneros ----------
@@ -206,7 +206,7 @@ final class TvGenres {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(Ui.dp(a, 26), Ui.dp(a, 22), Ui.dp(a, 26), Ui.dp(a, 18));
             card.setBackground(Ui.round(0xFF16161A, Ui.dp(a, 22)));
-            TextView head = Ui.text(a, "Género", 22, false, Ui.TEXT);
+            TextView head = Ui.text(a, Tr.t("Género"), 22, false, Ui.TEXT);
             TvHomeActivity.outfit(head, 600);
             head.setPadding(Ui.dp(a, 4), 0, 0, Ui.dp(a, 12));
             card.addView(head);
@@ -252,7 +252,7 @@ final class TvGenres {
 
         /** uma linha: o nome, quantos títulos tem e, se for a escolhida, o visto */
         private TextView row(final int g) {
-            String name = g < 0 ? allTitle : NAMES[g];
+            String name = g < 0 ? allTitle : Tr.t(NAMES[g]);
             int n = g < 0 ? all.size() : counts[g];
             SpannableStringBuilder sb = new SpannableStringBuilder(name);
             int from = sb.length();
@@ -269,7 +269,7 @@ final class TvGenres {
                 ck.setBounds(0, 0, Ui.dp(a, 18), Ui.dp(a, 18));
                 b.setCompoundDrawablesRelative(null, null, ck, null);
             }
-            b.setContentDescription(name + ", " + n + (n == 1 ? " título" : " títulos") + (g == sel ? ", escolhido" : ""));
+            b.setContentDescription(name + ", " + Tr.f(n == 1 ? "%d título" : "%d títulos", n) + (g == sel ? ", " + Tr.t("escolhido") : ""));
             b.setOnClickListener(v -> { if (sheet != null) sheet.dismiss(); if (g != sel) select(g); });
             return b;
         }

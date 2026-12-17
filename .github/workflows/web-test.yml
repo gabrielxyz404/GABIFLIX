@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Sintaxe do JS da UI
-        run: for f in ui/js/*.js; do node --check "$f" || exit 1; done
+        run: for f in ui/js/*.js ui/js/i18n/*.js; do node --check "$f" || exit 1; done
       - name: Versões dos ficheiros no índice em dia
         run: python3 tools/ui-versao.py --check
       - name: Fontes (agrupar, ordenar) e 4K real
@@ -102,6 +102,7 @@ jobs:
           prova mac-ajustes mac_ajustes.py
           prova fontes fontes_web.py
           prova menu menu_test.py
+          prova linguas linguas.py   # interface em pt, en, es, fr e de (telemóvel 412 e Mac 1440): sem chaves por traduzir nem português escondido, sem transbordos, troca em Definições sem recarregar; grava capturas
           prova maistarde maistarde_v2.py
           prova maistarde-nova maistarde_nova.py   # Mais Tarde nova (telemóvel e Mac): sem etiqueta em cada capa, grupos por data, estado vazio curto; o Mac com o seu desenho (D7)
           prova catalogo-recuo catalogo_recuo.py   # pesquisa/ficha com recuo de tipo e de capa, lixo escondido, termo igual primeiro

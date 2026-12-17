@@ -247,7 +247,7 @@ public class TvHomeActivity extends TvBase {
             @Override public void update() { Updater.run(TvHomeActivity.this); prefetchSoon(); }
             @Override public void account() { onAccount(); }
         };
-        String[][] defs = {{"later", "Mais Tarde"}, {"search", "Pesquisar"}, {"refresh", "Atualizar"}, {"account", "Perfil"}};
+        String[][] defs = {{"later", Tr.t("Mais Tarde")}, {"search", Tr.t("Pesquisar")}, {"refresh", Tr.t("Atualizar")}, {"account", Tr.t("Perfil")}};
         Runnable[] runs = {acts::later, acts::search, acts::update, acts::account};
         for (int i = 0; i < defs.length; i++) {
             View v = TvTopBar.pill(this, defs[i][0], defs[i][1]);
@@ -301,8 +301,8 @@ public class TvHomeActivity extends TvBase {
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
         btns.setClipChildren(false);
-        heroPlay = new Ui.IconBtn(this, "play", "Ver", true);
-        heroLater = new Ui.IconBtn(this, "plus", "Mais Tarde", false);
+        heroPlay = new Ui.IconBtn(this, "play", Tr.t("Ver"), true);
+        heroLater = new Ui.IconBtn(this, "plus", Tr.t("Mais Tarde"), false);
         btns.addView(heroPlay);
         btns.addView(Ui.space(this, 8, 1));
         btns.addView(heroLater);
@@ -345,7 +345,7 @@ public class TvHomeActivity extends TvBase {
         shelf.setOrientation(LinearLayout.VERTICAL);
         shelf.setClipChildren(false);
         shelf.setPadding(0, Ui.du(this, 28), 0, 0);
-        TextView head = Ui.textPx(this, "Os teus serviços", 40, true, 0xFFE9E9EE);
+        TextView head = Ui.textPx(this, Tr.t("Os teus serviços"), 40, true, 0xFFE9E9EE);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hl.setMargins(sx, 0, 0, Ui.du(this, 4));
         shelf.addView(head, hl);
@@ -367,7 +367,7 @@ public class TvHomeActivity extends TvBase {
         contBox.setClipChildren(false);
         contBox.setPadding(0, Ui.du(this, 24), 0, 0);
         contBox.setVisibility(View.GONE);
-        TextView ch = Ui.textPx(this, "Continuar a ver", 40, true, 0xFFE9E9EE);
+        TextView ch = Ui.textPx(this, Tr.t("Continuar a ver"), 40, true, 0xFFE9E9EE);
         LinearLayout.LayoutParams chl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         chl.setMargins(sx, 0, 0, Ui.du(this, 2));
         contBox.addView(ch, chl);
@@ -580,13 +580,13 @@ public class TvHomeActivity extends TvBase {
     private void paintPanel(Services.Service s, Feature f) {
         int brand = Ui.parseColor(s.color, look(s.id)[0]);
         String art = ART.containsKey(s.id) ? ART.get(s.id).toLowerCase(java.util.Locale.ROOT) : "no";
-        String tag = f == null ? s.name : "Em alta " + art + " " + s.name;
+        String tag = f == null ? s.name : (java.util.Locale.getDefault().getLanguage().equals("pt") ? "Em alta " + art : Tr.t("Em alta em")) + " " + s.name;
         SpannableString ts = new SpannableString("●  " + tag);
         ts.setSpan(new ForegroundColorSpan(brand), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // o ponto na cor do serviço
         heroTag.setText(ts);
         if (f == null) {
             setHeroTitle(s.name);
-            heroMeta.setText("Ver catálogo");
+            heroMeta.setText(Tr.t("Ver catálogo"));
             heroLater.setVisibility(View.GONE);
             return;
         }
@@ -598,7 +598,7 @@ public class TvHomeActivity extends TvBase {
         if (TvPerf.on) android.util.Log.i("GFPERF", "home-hero|" + s.id + "|" + f.title);
     }
 
-    private void paintLater(boolean in) { heroLater.setLabel(in ? "Na lista" : "Mais Tarde"); heroLater.setIcon(in ? "check" : "plus"); }
+    private void paintLater(boolean in) { heroLater.setLabel(in ? Tr.t("Na lista") : Tr.t("Mais Tarde")); heroLater.setIcon(in ? "check" : "plus"); }
 
     private Feature current() { return recPos < 0 ? null : features.get(Services.ALL.get(recPos).id); }
 
@@ -631,7 +631,7 @@ public class TvHomeActivity extends TvBase {
         final Context c = getApplicationContext();
         Net.async(() -> { Conta.setInLibrary(c, f.meta, add); return true; }, (ok, e) -> {
             if (e != null && alive()) {
-                android.widget.Toast.makeText(this, "Não foi possível guardar.", android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.Toast.makeText(this, Tr.t("Não foi possível guardar."), android.widget.Toast.LENGTH_SHORT).show();
                 if (current() == f) paintLater(Conta.inLibrary(this, TvImages.idOf(f.meta)));
             }
         });
@@ -724,10 +724,10 @@ public class TvHomeActivity extends TvBase {
         String sub = "";
         if (st != null && st.optLong("duration") > 0) {
             long off = st.optLong("timeOffset") / 60000, dur = st.optLong("duration") / 60000;
-            sub = "Parou em " + off + " min de " + dur + " min";
+            sub = Tr.f("Parou em %d min de %d min", off, dur);
         }
         new TvSheet(this, item, sub)
-                .action("✕   Remover do Continuar a ver", () -> {
+                .action("✕   " + Tr.t("Remover do Continuar a ver"), () -> {
                     int pos = contAdapter.items.indexOf(item);
                     java.util.List<JSONObject> rest = new java.util.ArrayList<>(contAdapter.items);
                     rest.remove(item);
@@ -738,8 +738,8 @@ public class TvHomeActivity extends TvBase {
                     Context c = getApplicationContext();
                     Net.async(() -> { Conta.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })
-                .action("Abrir a página (escolher outra fonte)", () -> PosterAdapter.open(this, item))
-                .action("Cancelar", null)
+                .action(Tr.t("Abrir a página (escolher outra fonte)"), () -> PosterAdapter.open(this, item))
+                .action(Tr.t("Cancelar"), null)
                 .show();
     }
 
@@ -800,7 +800,7 @@ public class TvHomeActivity extends TvBase {
         long now = android.os.SystemClock.uptimeMillis();
         if (lastBack != 0 && now - lastBack < 2500) { super.onBackPressed(); return; }
         lastBack = now;
-        android.widget.Toast.makeText(this, "Carrega outra vez em Voltar para sair.", android.widget.Toast.LENGTH_SHORT).show();
+        android.widget.Toast.makeText(this, Tr.t("Carrega outra vez em Voltar para sair."), android.widget.Toast.LENGTH_SHORT).show();
     }
 
     @Override
@@ -957,7 +957,7 @@ public class TvHomeActivity extends TvBase {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         final boolean rateOn = io.github.gabrielxyz404.gabiflix.PlayerActivity.readMatchRate(this);
         // o interruptor da cadência (a TV passa para os 24 Hz do filme enquanto ele carrega); ligado por omissão. É um interruptor desenhado (ligado/desligado à vista) e não fecha a folha.
-        sheet(Conta.email(this), "", new String[]{"Ajustar a TV ao filme", "Sair da conta", "Fechar"},
+        sheet(Conta.email(this), "", new String[]{Tr.t("Ajustar a TV ao filme"), Tr.t("Sair da conta"), Tr.t("Fechar")},
                 new Runnable[]{null, this::confirmLogout, null}, 0, rateOn);
     }
 
@@ -967,7 +967,7 @@ public class TvHomeActivity extends TvBase {
      */
     private void confirmLogout() {
         if (!alive()) return;
-        sheet("Sair da conta?", "Vai ser preciso o e-mail e a palavra-passe para voltar a entrar.", new String[]{"Cancelar", "Sair"},
+        sheet(Tr.t("Sair da conta?"), Tr.t("Vai ser preciso o e-mail e a palavra-passe para voltar a entrar."), new String[]{Tr.t("Cancelar"), Tr.t("Sair")},
                 new Runnable[]{null, () -> { Conta.logout(this); loadContinue(); }}, 0);
     }
 

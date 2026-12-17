@@ -41,7 +41,7 @@ final class CastFace extends View {
         ring.setStrokeWidth(Math.max(1f, px / 40f));
         setFocusable(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-        setContentDescription("Foto de " + name);
+        setContentDescription(Tr.f("Foto de %s", name));
     }
 
     /** "Hugh Jackman" -> "HJ"; "Madonna" -> "M" */

@@ -170,17 +170,17 @@ public class TvDetailActivity extends TvBase {
         GradientDrawable glass = Ui.round(0x33000000, u(52));
         glass.setStroke(Math.max(1, u(1)), 0x26FFFFFF);
         bar.setBackground(glass);
-        playBtn = act("Ver", "M7 4l13 8-13 8z");
+        playBtn = act(Tr.t("Ver"), "M7 4l13 8-13 8z");
         playBtn.setOnClickListener(v -> playMain());
         playBtn.setOnLongClickListener(v -> removeFromContinue());
-        listBtn = act("Mais Tarde", "M12 5v14M5 12h14");
+        listBtn = act(Tr.t("Mais Tarde"), "M12 5v14M5 12h14");
         listBtn.setOnClickListener(v -> toggleList());
-        trailerBtn = act("Trailer", "M4 6h16v12H4zM10 9.5v5l4-2.5z");
+        trailerBtn = act(Tr.t("Trailer"), "M4 6h16v12H4zM10 9.5v5l4-2.5z");
         trailerBtn.setOnClickListener(v -> openTrailer());
         trailerBtn.setVisibility(View.GONE);   // só aparece se o título tiver trailer (chega com o meta completo)
-        seenBtn = act("Visto", null);
+        seenBtn = act(Tr.t("Visto"), null);
         seenBtn.setOnClickListener(v -> toggleSeen());
-        srcBtn = act("Outra fonte", "M4 6h16M4 12h16M4 18h10");   // só com «Continuar»: o botão toca logo na fonte de sempre; este abre a janela para escolher outra
+        srcBtn = act(Tr.t("Outra fonte"), "M4 6h16M4 12h16M4 18h10");   // só com «Continuar»: o botão toca logo na fonte de sempre; este abre a janela para escolher outra
         srcBtn.setOnClickListener(v -> { String sv = full ? mainVideo() : null; if (sv != null) sources(sv); });
         srcBtn.setVisibility(View.GONE);
         for (Act x : new Act[]{playBtn, listBtn, trailerBtn, seenBtn, srcBtn}) {
@@ -195,7 +195,7 @@ public class TvDetailActivity extends TvBase {
         hint = new LinearLayout(this);
         hint.setOrientation(LinearLayout.VERTICAL);
         hint.setGravity(Gravity.CENTER_HORIZONTAL);
-        hintText = tx("Semelhantes", 17, 0xFF8A8A96, 500);
+        hintText = tx(Tr.t("Semelhantes"), 17, 0xFF8A8A96, 500);
         hintText.setGravity(Gravity.CENTER);
         hint.addView(hintText);
         hint.addView(new Chev(this, u(22)), new LinearLayout.LayoutParams(u(22), u(22)));
@@ -446,7 +446,7 @@ public class TvDetailActivity extends TvBase {
             castBlock = new LinearLayout(this);
             castBlock.setOrientation(LinearLayout.VERTICAL);
             castBlock.setVisibility(castRow.getChildCount() > 0 ? View.VISIBLE : View.GONE);
-            TextView ct = tx("Elenco", 30, 0xFFF4F4F6, 700);
+            TextView ct = tx(Tr.t("Elenco"), 30, 0xFFF4F4F6, 700);
             ct.setPadding(u(96), u(10), 0, u(8));
             castBlock.addView(ct);
             if (castRow.getParent() instanceof ViewGroup) ((ViewGroup) castRow.getParent()).removeView(castRow);
@@ -459,7 +459,7 @@ public class TvDetailActivity extends TvBase {
         simBlock = new LinearLayout(this);
         simBlock.setOrientation(LinearLayout.VERTICAL);
         simBlock.setVisibility(View.GONE);
-        TextView st = tx("Semelhantes", 30, 0xFFF4F4F6, 700);
+        TextView st = tx(Tr.t("Semelhantes"), 30, 0xFFF4F4F6, 700);
         st.setPadding(u(96), u(10), 0, u(2));
         simBlock.addView(st);
         simList = PosterAdapter.list(this);
@@ -533,7 +533,7 @@ public class TvDetailActivity extends TvBase {
             return m;
         }, (m, err) -> {
             if (isFinishing()) return;
-            if (m == null) { say("Não foi possível carregar os detalhes."); return; }
+            if (m == null) { say(Tr.t("Não foi possível carregar os detalhes.")); return; }
             if (!m.has("type")) try { m.put("type", type); } catch (Exception ignored) {}
             meta = m;
             full = true;
@@ -880,11 +880,11 @@ public class TvDetailActivity extends TvBase {
         playBtn.setProgress(resume > 0 ? TvFicha.fraction(resume, dur) : 0f);
         srcBtn.setVisibility(resume > 0 ? View.VISIBLE : View.GONE);
         boolean in = Conta.inLibrary(this, id);
-        listBtn.setText(in ? "Na lista" : "Mais Tarde");
+        listBtn.setText(in ? Tr.t("Na lista") : Tr.t("Mais Tarde"));
         listBtn.setIcon(in ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
         // "Visto": visto = um único ✓ verde (o ícone); por ver = só o texto, sem ícone
         boolean seen = isWatchedMovie();
-        seenBtn.setText("Visto");
+        seenBtn.setText(Tr.t("Visto"));
         seenBtn.setIcon(seen ? "M5 12.5l4.5 4.5L19 7.5" : null);
         seenBtn.setIconGreen(seen);
     }
@@ -911,19 +911,19 @@ public class TvDetailActivity extends TvBase {
     private void toggleList() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
         boolean add = !Conta.inLibrary(this, meta.optString("id"));
-        listBtn.setText(add ? "Na lista" : "Mais Tarde");
+        listBtn.setText(add ? Tr.t("Na lista") : Tr.t("Mais Tarde"));
         listBtn.setIcon(add ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v14M5 12h14");
         Context c = getApplicationContext();
         JSONObject m = meta;
         Net.async(() -> { Conta.setInLibrary(c, m, add); return true; }, (ok, e) -> {
-            if (e != null) { Toast.makeText(this, "Não foi possível guardar.", Toast.LENGTH_SHORT).show(); updateButtons(); }
+            if (e != null) { Toast.makeText(this, Tr.t("Não foi possível guardar."), Toast.LENGTH_SHORT).show(); updateButtons(); }
         });
     }
 
     /** "Visto": filme alterna visto / por ver; série marca o episódio atual como visto (e passa ao seguinte) */
     private void toggleSeen() {
         if (!Conta.loggedIn(this)) { startActivity(new Intent(this, TvLoginActivity.class)); return; }
-        if (!full) { say("A carregar…"); return; }
+        if (!full) { say(Tr.t("A carregar…")); return; }
         final String vid = mainVideo();
         if (vid == null) return;
         final boolean mark = isSeries() || !isWatchedMovie();
@@ -935,8 +935,8 @@ public class TvDetailActivity extends TvBase {
         final JSONObject m = meta;
         Net.async(() -> { Conta.setWatched(c, m, vid, len, mark); return true; }, (ok, e) -> {
             if (isFinishing()) return;
-            if (e != null) { Toast.makeText(this, "Não foi possível guardar.", Toast.LENGTH_SHORT).show(); return; }
-            Toast.makeText(this, mark ? "Marcado como visto." : "Marcado como por ver.", Toast.LENGTH_SHORT).show();
+            if (e != null) { Toast.makeText(this, Tr.t("Não foi possível guardar."), Toast.LENGTH_SHORT).show(); return; }
+            Toast.makeText(this, mark ? Tr.t("Marcado como visto.") : Tr.t("Marcado como por ver."), Toast.LENGTH_SHORT).show();
             updateButtons();
             prefetchSources();
             if (lowerReady) epAdapter.refresh();
@@ -956,17 +956,17 @@ public class TvDetailActivity extends TvBase {
         Context c = getApplicationContext();
         String id = meta.optString("id");
         Net.async(() -> { Conta.rewind(c, id); return true; }, (ok, e) -> {
-            if (e != null) { Toast.makeText(this, "Não foi possível remover.", Toast.LENGTH_SHORT).show(); return; }
-            Toast.makeText(this, "Removido do Continuar a ver.", Toast.LENGTH_SHORT).show();
+            if (e != null) { Toast.makeText(this, Tr.t("Não foi possível remover."), Toast.LENGTH_SHORT).show(); return; }
+            Toast.makeText(this, Tr.t("Removido do Continuar a ver."), Toast.LENGTH_SHORT).show();
             updateButtons();
         });
         return true;
     }
 
     private void playMain() {
-        if (!full) { say("A carregar…"); return; }
+        if (!full) { say(Tr.t("A carregar…")); return; }
         String vid = mainVideo();
-        if (vid == null) { say("Sem episódios disponíveis."); return; }
+        if (vid == null) { say(Tr.t("Sem episódios disponíveis.")); return; }
         // «Continuar» (ou o episódio seguinte de uma série que já se viu): toca já na fonte de sempre, no minuto onde parou; sem fonte igual abre a janela
         String id = meta.optString("id");
         boolean direct = Conta.loggedIn(this) && (Conta.resumeFor(this, id, vid) > 0 || (isSeries() && libState() != null && Conta.latestSourceOfSeries(this, id, vid) != null));
@@ -982,7 +982,7 @@ public class TvDetailActivity extends TvBase {
 
     private void updateHint() {
         boolean show = hasLower();
-        hintText.setText(hasEpisodes() ? "Episódios" : hasCast && simReady ? "Elenco e semelhantes" : hasCast ? "Elenco" : "Semelhantes");
+        hintText.setText(hasEpisodes() ? Tr.t("Episódios") : hasCast && simReady ? Tr.t("Elenco e semelhantes") : hasCast ? Tr.t("Elenco") : Tr.t("Semelhantes"));
         if (show && hint.getVisibility() != View.VISIBLE) { hint.setVisibility(View.VISIBLE); fadeIn(hint); }
         else if (!show) hint.setVisibility(View.GONE);
     }
@@ -1009,9 +1009,9 @@ public class TvDetailActivity extends TvBase {
     }
 
     private String seasonLabel(int s) {
-        if (s == 0) return "Especiais";
+        if (s == 0) return Tr.t("Especiais");
         String nm = seasonNames != null ? seasonNames.optString(String.valueOf(s), "") : "";
-        return "Temporada " + s + (nm.isEmpty() ? "" : " \u00b7 " + nm);
+        return Tr.f("Temporada %d", s) + (nm.isEmpty() ? "" : " \u00b7 " + nm);
     }
 
     /** nomes das fases (Indigo League, Sun & Moon...): um pedido em segundo plano, pelo mesmo caminho dos outros data/*.json; sem ele ficam só os números */
@@ -1191,7 +1191,7 @@ public class TvDetailActivity extends TvBase {
     /** janela das fontes: provedores em cima, fontes (Real-Debrid / TorBox e qualidade) em baixo */
     private void sources(String videoId) {
         if (!Conta.loggedIn(this)) {
-            Toast.makeText(this, "Entra na tua conta para ver as fontes.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Tr.t("Entra na tua conta para ver as fontes."), Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, TvLoginActivity.class));
             return;
         }
@@ -1275,7 +1275,7 @@ public class TvDetailActivity extends TvBase {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(u(Act.EP_W), ViewGroup.LayoutParams.WRAP_CONTENT);
             nl.topMargin = u(10);
             card.addView(n, nl);
-            TextView m = tx("Parou aqui", 24, 0xFFFF5A62, 700);   // mais claro: o E50914 sobre o fundo escuro dava 4,1:1 (abaixo de 4,5)
+            TextView m = tx(Tr.t("Parou aqui"), 24, 0xFFFF5A62, 700);   // mais claro: o E50914 sobre o fundo escuro dava 4,1:1 (abaixo de 4,5)
             card.addView(m, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView o = tx("", 16, 0xB3FFFFFF, 400);
             o.setMaxLines(2);
@@ -1305,7 +1305,7 @@ public class TvDetailActivity extends TvBase {
         public void onBindViewHolder(@NonNull EH h, int position) {
             JSONObject v = items.get(position);
             String name = v.optString("name", v.optString("title", ""));
-            h.name.setText(v.optInt("episode") + ".  " + (name.isEmpty() ? "Episódio " + v.optInt("episode") : name));
+            h.name.setText(v.optInt("episode") + ".  " + (name.isEmpty() ? Tr.f("Episódio %d", v.optInt("episode")) : name));
             h.overview.setText(v.optString("overview", v.optString("description", "")));
             Ui.imageSized(h.img, v.optString("thumbnail", ""), u(Act.EP_W), u(Act.EP_H), "episodio");
             String id = meta.optString("id");

@@ -91,7 +91,7 @@ final class SourcePicker {
         header.setGravity(Gravity.BOTTOM);
         LinearLayout left = new LinearLayout(a);
         left.setOrientation(LinearLayout.VERTICAL);
-        TextView kicker = px(a, "Escolher fonte", 26, 0xFFE7C07A, 600);
+        TextView kicker = px(a, Tr.t("Escolher fonte"), 26, 0xFFE7C07A, 600);
         left.addView(kicker);
         titleRow = new LinearLayout(a);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -112,7 +112,7 @@ final class SourcePicker {
 
         bestBtn = new TvDetailActivity.Act(a, S, "M7 4l13 8-13 8z", 0xFFE2323A);
         bestBtn.setIconFilled(true);   // como no desenho: triângulo cheio
-        bestBtn.setText("Tocar a melhor");
+        bestBtn.setText(Tr.t("Tocar a melhor"));
         bestBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 28 * S);
         TvHomeActivity.outfit(bestBtn, 700);
         // botão claro (texto escuro, 15:1): o branco sobre o vermelho dava 4,3:1; com o foco ganha o aro branco e cresce um pouco
@@ -132,7 +132,7 @@ final class SourcePicker {
         hl.leftMargin = Ui.safeX(a); hl.rightMargin = Ui.safeX(a); hl.topMargin = Math.max(u(70), Ui.safeY(a));   // zona segura (5 %)
         root.addView(header, hl);
 
-        head = px(a, "A procurar fontes…", 24, 0xFF8A8A96, 500);
+        head = px(a, Tr.t("A procurar fontes…"), 24, 0xFF8A8A96, 500);
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         ml.leftMargin = Ui.safeX(a); ml.topMargin = u(300);
         root.addView(head, ml);
@@ -215,7 +215,7 @@ final class SourcePicker {
             java.util.Collections.sort(l, (x, y) -> SourceItem.compareBest(y, x));   // melhor primeiro; estável: a ordem do addon mantém-se nos empates
             next.add(new Group(r, l));
         }
-        if (items.isEmpty()) head.setText(finished ? "Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons." : "A procurar fontes…");
+        if (items.isEmpty()) head.setText(finished ? Tr.t("Nenhuma fonte disponível. Verifica o Real-Debrid/TorBox nos addons.") : Tr.t("A procurar fontes…"));
         head.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         if (groupsRv.isComputingLayout()) groupsRv.post(() -> groupAdapter.set(next)); else groupAdapter.set(next);
         if (!focusedOnce && !items.isEmpty()) { focusedOnce = true; focusFirstSource(); }

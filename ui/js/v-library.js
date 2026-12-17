@@ -105,14 +105,14 @@
     var coarse = function () { return !!(w.matchMedia && w.matchMedia('(pointer: coarse)').matches); };
     var sheetMode = function () { return !!(w.matchMedia && w.matchMedia('(max-width: 700px), (pointer: coarse)').matches); };
     function hue(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360; return h; }
-    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+    function plural(n, one, many) { return FP.t('{n} ' + (n === 1 ? one : many), { n: n }); }
 
     FP.router.add('library', function (parts) {
         var nwUi = true, wideUi = !FP.phone(), groups = {};   // Mais Tarde nova (sem etiqueta em cada capa, agrupada por data): telemóvel em css/maistarde.css (html[data-fp-mtn]); Mac e navegador largo em css/mac.css (html[data-fp-mtnm])
         var st = routeState(parts), alive = true, selecting = false, sel = Object.create(null), rows = Object.create(null), idxWait = !IDX, lpAt = 0, touchAt = 0, lpTimer = 0, lpXY = null;
         var page = el('main', 'fp-mt'), head = el('div', 'fp-mt-head'), chipsBox = el('div', 'fp-mt-chips'), tools = el('div', 'fp-mt-tools'), list = el('div', 'fp-mt-list'), body = el('div', 'fp-mt-body');
         var empty = null, undoBox = null, undoTimer = 0, layerClose = null, chipEls = {};
-        chipsBox.setAttribute('role', 'group'); chipsBox.setAttribute('aria-label', 'Filtrar');
+        chipsBox.setAttribute('role', 'group'); chipsBox.setAttribute('aria-label', FP.t('Filtrar'));
         list.setAttribute('data-fp', 'mt-list');
         page.setAttribute('data-fp', 'mt');
         head.appendChild(chipsBox); head.appendChild(tools);
@@ -123,7 +123,7 @@
         var bar = el('div', 'fp-mt-selbar'); bar.hidden = true; bar.setAttribute('data-fp', 'mt-selbar');
         var barCount = el('b', 'fp-mt-sel-n'), bSeen = el('button', 'fp-mt-pill'), bDel = el('button', 'fp-mt-pill is-danger');
         bSeen.type = bDel.type = 'button'; bSeen.setAttribute('data-fp', 'mt-sel-seen'); bDel.setAttribute('data-fp', 'mt-sel-del');
-        bDel.appendChild(ico('trash', 17, 2.2)); bDel.appendChild(el('span', null, 'Remover'));
+        bDel.appendChild(ico('trash', 17, 2.2)); bDel.appendChild(el('span', null, FP.t('Remover')));
         bar.appendChild(barCount); bar.appendChild(bSeen); bar.appendChild(bDel); page.appendChild(bar);
 
         // ---- filtros ----
@@ -141,19 +141,19 @@
             if (!keepScroll && w.scrollY > 0) { var top = head.offsetTop; if (w.scrollY > top) w.scrollTo(0, 0); }
             paint();
         }
-        mkChip('all', 'Tudo', function () { setSt({ f: '' }); });
-        mkChip('movie', 'Filmes', function () { setSt({ f: st.f === 'movie' ? '' : 'movie' }); });
-        mkChip('series', 'Séries', function () { setSt({ f: st.f === 'series' ? '' : 'series' }); });
+        mkChip('all', FP.t('Tudo'), function () { setSt({ f: '' }); });
+        mkChip('movie', FP.t('Filmes'), function () { setSt({ f: st.f === 'movie' ? '' : 'movie' }); });
+        mkChip('series', FP.t('Séries'), function () { setSt({ f: st.f === 'series' ? '' : 'series' }); });
 
         // ---- barra de ferramentas ----
         var sortBtn = el('button', 'fp-mt-tool fp-mt-sortbtn'); sortBtn.type = 'button'; sortBtn.setAttribute('data-fp', 'mt-sort'); sortBtn.setAttribute('aria-haspopup', 'listbox');
-        var sortVal = el('b', null, ''); sortBtn.setAttribute('aria-label', 'Ordenar'); sortBtn.appendChild(ico('sort', 16)); sortBtn.appendChild(el('span', 'fp-mt-tool-l', 'Ordenar:')); sortBtn.appendChild(sortVal); sortBtn.appendChild(ico('down', 14, 2.4));
+        var sortVal = el('b', null, ''); sortBtn.setAttribute('aria-label', FP.t('Ordenar')); sortBtn.appendChild(ico('sort', 16)); sortBtn.appendChild(el('span', 'fp-mt-tool-l', FP.t('Ordenar:'))); sortBtn.appendChild(sortVal); sortBtn.appendChild(ico('down', 14, 2.4));
         var selBtn = el('button', 'fp-mt-tool is-r'), allBtn = el('button', 'fp-mt-tool is-r');
         selBtn.type = allBtn.type = 'button'; selBtn.setAttribute('data-fp', 'mt-select'); allBtn.setAttribute('data-fp', 'mt-select-all');
         tools.appendChild(sortBtn); tools.appendChild(el('span', 'fp-mt-sp')); tools.appendChild(allBtn); tools.appendChild(selBtn);
         sortBtn.addEventListener('click', function () {
             var r = sortBtn.getBoundingClientRect();
-            openLayer({ kind: 'pop', x: r.left, y: r.bottom + 6, label: 'Ordenar', items: SORTS.map(function (s) { return { k: s[0], label: s[1], on: s[0] === st.o }; }), pick: function (k) { setSt({ o: k }, true); } });
+            openLayer({ kind: 'pop', x: r.left, y: r.bottom + 6, label: FP.t('Ordenar'), items: SORTS.map(function (s) { return { k: s[0], label: FP.t(s[1]), on: s[0] === st.o }; }), pick: function (k) { setSt({ o: k }, true); } });
         });
         selBtn.addEventListener('click', function () { if (selecting) exitSelect(); else enterSelect(); });
         allBtn.addEventListener('click', function () { visible().forEach(function (it) { sel[it._id] = 1; }); paint(); });
@@ -170,7 +170,7 @@
 
         // ---- ações (uma só gravação para vários) ----
         function fail() {
-            FP.toast && FP.toast('error', 'Não foi possível guardar', 'Verifica a ligação e tenta de novo.');
+            FP.toast && FP.toast('error', FP.t('Não foi possível guardar'), FP.t('Verifica a ligação e tenta de novo.'));
             FP.store.refreshLibrary().catch(function () {});
         }
         function doSeen(ids) {
@@ -191,8 +191,8 @@
             if (!alive) return;
             if (undoBox) undoBox.remove(); clearTimeout(undoTimer);
             undoBox = el('div', 'fp-mt-undo'); undoBox.setAttribute('role', 'status'); undoBox.setAttribute('data-fp', 'mt-undo');
-            undoBox.appendChild(el('span', null, snaps ? (ids.length === 1 ? 'Marcado como visto' : plural(ids.length, 'título visto', 'títulos vistos')) : (ids.length === 1 ? 'Removido do Mais tarde' : plural(ids.length, 'título removido', 'títulos removidos'))));
-            var b = el('button', 'fp-mt-undo-b', 'Anular'); b.type = 'button'; b.setAttribute('data-fp', 'mt-undo-btn');
+            undoBox.appendChild(el('span', null, snaps ? (ids.length === 1 ? FP.t('Marcado como visto') : plural(ids.length, 'título visto', 'títulos vistos')) : (ids.length === 1 ? FP.t('Removido do Mais tarde') : plural(ids.length, 'título removido', 'títulos removidos'))));
+            var b = el('button', 'fp-mt-undo-b', FP.t('Anular')); b.type = 'button'; b.setAttribute('data-fp', 'mt-undo-btn');
             b.addEventListener('click', function () { (snaps ? FP.store.libRestoreMany(snaps) : FP.store.libSetRemovedMany(ids, false)).catch(fail); hideUndo(); });
             undoBox.appendChild(b); page.appendChild(undoBox);
             undoTimer = setTimeout(hideUndo, 7000);
@@ -205,7 +205,7 @@
             closeLayer();
             var root = el('div', 'fp-mt-layer is-' + o.kind), back = document.activeElement, box;
             var scrim = el('div', 'fp-mt-scrim'); root.appendChild(scrim);
-            box = el('div', o.kind === 'sheet' ? 'fp-mt-sheet' : 'fp-mt-pop'); box.setAttribute('role', o.kind === 'pop' && o.label === 'Ordenar' ? 'listbox' : 'menu'); box.setAttribute('aria-label', o.label || 'Ações');
+            box = el('div', o.kind === 'sheet' ? 'fp-mt-sheet' : 'fp-mt-pop'); box.setAttribute('role', o.kind === 'pop' && o.label === FP.t('Ordenar') ? 'listbox' : 'menu'); box.setAttribute('aria-label', o.label || FP.t('Ações'));
             if (o.kind === 'sheet') {
                 box.appendChild(el('i', 'fp-mt-grip'));
                 var h = el('div', 'fp-mt-sh-head'), po = el('div', 'fp-mt-poster is-s'); fillPoster(po, o.it);
@@ -214,7 +214,7 @@
             }
             var btns = [];
             o.items.forEach(function (x) {
-                var b = el('button', 'fp-mt-mi' + (x.danger ? ' is-danger' : '') + (x.on ? ' is-on' : '')); b.type = 'button'; b.setAttribute('role', o.label === 'Ordenar' ? 'option' : 'menuitem'); b.setAttribute('data-fp', 'mt-mi-' + x.k);
+                var b = el('button', 'fp-mt-mi' + (x.danger ? ' is-danger' : '') + (x.on ? ' is-on' : '')); b.type = 'button'; b.setAttribute('role', o.label === FP.t('Ordenar') ? 'option' : 'menuitem'); b.setAttribute('data-fp', 'mt-mi-' + x.k);
                 if (x.icon) b.appendChild(ico(x.icon, 19, 2));
                 b.appendChild(el('span', 'fp-mt-mi-l', x.label)); if (x.on) { b.appendChild(ico('check', 16, 2.6)); b.setAttribute('aria-selected', 'true'); }
                 b.addEventListener('click', function (e) { e.stopPropagation(); closeLayer(); o.pick(x.k); });
@@ -245,13 +245,13 @@
         }
         function openActions(it, e) {
             var d = info(it), items = [
-                { k: 'open', label: 'Abrir a ficha', icon: 'open' },
-                { k: 'seen', label: 'Marcar como visto', icon: 'seen' },
-                { k: 'select', label: 'Selecionar vários', icon: 'select' },
-                { k: 'remove', label: 'Remover do Mais tarde', icon: 'trash', danger: true }];
+                { k: 'open', label: FP.t('Abrir a ficha'), icon: 'open' },
+                { k: 'seen', label: FP.t('Marcar como visto'), icon: 'seen' },
+                { k: 'select', label: FP.t('Selecionar vários'), icon: 'select' },
+                { k: 'remove', label: FP.t('Remover do Mais tarde'), icon: 'trash', danger: true }];
             var useSheet = e ? (Date.now() - touchAt < 1500 || sheetMode()) : sheetMode();
             openLayer({
-                kind: useSheet ? 'sheet' : 'pop', x: e ? e.clientX : 80, y: e ? e.clientY : 120, it: it, label: d.title, meta: (d.year ? d.year + ' · ' : '') + (TYPE_LABEL[it.type] || ''), items: items,
+                kind: useSheet ? 'sheet' : 'pop', x: e ? e.clientX : 80, y: e ? e.clientY : 120, it: it, label: d.title, meta: (d.year ? d.year + ' · ' : '') + FP.t(TYPE_LABEL[it.type] || ''), items: items,
                 pick: function (k) {
                     if (k === 'open') location.hash = detailHref(it);
                     else if (k === 'seen') doSeen([it._id]);
@@ -278,16 +278,16 @@
             var ck = el('span', 'fp-mt-ck' + (picked ? ' is-on' : '')); ck.setAttribute('aria-hidden', 'true'); if (picked) ck.appendChild(ico('check', 16, 3.2)); r.appendChild(ck);
             var a = el('a', 'fp-mt-link'); a.href = detailHref(it); a.draggable = false; if (selecting) { a.setAttribute('role', 'checkbox'); a.setAttribute('aria-checked', picked ? 'true' : 'false'); }
             var po = el('div', 'fp-mt-poster'); fillPoster(po, it); a.appendChild(po);
-            if (!nwUi) { var ty = el('span', 'fp-mt-typ', TYPE_LABEL[it.type] || ''); po.appendChild(ty); }
-            if (nw) { var nt = el('span', 'fp-mt-tag is-new', 'Novo ep.'); nt.setAttribute('data-fp', 'mt-tag-new'); po.appendChild(nt); }
+            if (!nwUi) { var ty = el('span', 'fp-mt-typ', FP.t(TYPE_LABEL[it.type] || '')); po.appendChild(ty); }
+            if (nw) { var nt = el('span', 'fp-mt-tag is-new', FP.t('Novo ep.')); nt.setAttribute('data-fp', 'mt-tag-new'); po.appendChild(nt); }
             var tx = el('div', 'fp-mt-tx'); tx.appendChild(el('div', 'fp-mt-name', d.title));
-            if (nwUi) tx.appendChild(el('div', 'fp-mt-sub', [TYPE_LABEL[it.type] || '', d.year].filter(Boolean).join(' · ')));
+            if (nwUi) tx.appendChild(el('div', 'fp-mt-sub', [FP.t(TYPE_LABEL[it.type] || ''), d.year].filter(Boolean).join(' · ')));
             a.appendChild(tx); r.appendChild(a);
             var q = el('div', 'fp-mt-quick');
-            var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = 'Marcar como visto'; qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
-            var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = 'Remover do Mais tarde'; qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
+            var qs = el('button', 'fp-mt-qb'); qs.type = 'button'; qs.setAttribute('data-act', 'seen'); qs.setAttribute('data-fp', 'mt-q-seen'); qs.title = FP.t('Marcar como visto'); qs.setAttribute('aria-label', qs.title); qs.appendChild(ico('seen', 18, 2));
+            var qd = el('button', 'fp-mt-qb is-danger'); qd.type = 'button'; qd.setAttribute('data-act', 'remove'); qd.setAttribute('data-fp', 'mt-q-del'); qd.title = FP.t('Remover do Mais tarde'); qd.setAttribute('aria-label', qd.title); qd.appendChild(ico('trash', 18, 2));
             q.appendChild(qs); q.appendChild(qd); r.appendChild(q);
-            if (!wideUi && !selecting) { var mb = el('button', 'fp-mt-more'); mb.type = 'button'; mb.setAttribute('data-fp', 'mt-more'); mb.setAttribute('aria-label', 'Ações de ' + d.title); mb.setAttribute('aria-haspopup', 'menu'); mb.appendChild(ico('more', 18, 3.2)); r.appendChild(mb); }   // T11: ⋯ em cada capa (alvo de 44 px)
+            if (!wideUi && !selecting) { var mb = el('button', 'fp-mt-more'); mb.type = 'button'; mb.setAttribute('data-fp', 'mt-more'); mb.setAttribute('aria-label', FP.t('Ações de {t}', { t: d.title })); mb.setAttribute('aria-haspopup', 'menu'); mb.appendChild(ico('more', 18, 3.2)); r.appendChild(mb); }   // T11: ⋯ em cada capa (alvo de 44 px)
         }
 
         // ---- delegação: clique, clique direito e pressão longa ----
@@ -354,13 +354,13 @@
                 if (nwUi) art.innerHTML = '<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1zM9.5 8.5h5M9.5 11.5h3"/></svg>';
                 else art.innerHTML = '<i class="a"></i><i class="b"></i><i class="c"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>';
                 empty.appendChild(art);
-                empty.appendChild(el('h2', 'fp-mt-eh', nwUi ? 'Ainda não guardaste nada' : 'O teu Mais tarde está vazio'));
-                empty.appendChild(el('p', 'fp-mt-ep', nwUi ? 'Abre um filme ou uma série e toca em «Mais tarde». Fica aqui à tua espera.' : 'Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais tarde»: fica nesta lista, à espera de ti.'));
-                var go = el('a', 'fp-mt-cta', nwUi ? 'Ver o que está em alta' : 'Descobrir títulos'); go.href = '#/search'; go.setAttribute('data-fp', 'mt-cta'); empty.appendChild(go);
+                empty.appendChild(el('h2', 'fp-mt-eh', nwUi ? FP.t('Ainda não guardaste nada') : FP.t('O teu Mais tarde está vazio')));
+                empty.appendChild(el('p', 'fp-mt-ep', nwUi ? FP.t('Abre um filme ou uma série e toca em «Mais tarde». Fica aqui à tua espera.') : FP.t('Guarda aqui os filmes e as séries que queres ver depois. Abre um título e toca em «Mais tarde»: fica nesta lista, à espera de ti.')));
+                var go = el('a', 'fp-mt-cta', nwUi ? FP.t('Ver o que está em alta') : FP.t('Descobrir títulos')); go.href = '#/search'; go.setAttribute('data-fp', 'mt-cta'); empty.appendChild(go);
             } else {
-                empty.appendChild(el('h2', 'fp-mt-eh', st.f === 'series' ? 'Sem séries em Mais tarde' : 'Sem filmes em Mais tarde'));
-                empty.appendChild(el('p', 'fp-mt-ep', 'Nenhum título corresponde a estes filtros.'));
-                var cl = el('button', 'fp-mt-cta is-g', 'Limpar filtros'); cl.type = 'button'; cl.setAttribute('data-fp', 'mt-clear'); cl.addEventListener('click', function () { setSt({ f: '' }); }); empty.appendChild(cl);
+                empty.appendChild(el('h2', 'fp-mt-eh', st.f === 'series' ? FP.t('Sem séries em Mais tarde') : FP.t('Sem filmes em Mais tarde')));
+                empty.appendChild(el('p', 'fp-mt-ep', FP.t('Nenhum título corresponde a estes filtros.')));
+                var cl = el('button', 'fp-mt-cta is-g', FP.t('Limpar filtros')); cl.type = 'button'; cl.setAttribute('data-fp', 'mt-clear'); cl.addEventListener('click', function () { setSt({ f: '' }); }); empty.appendChild(cl);
             }
             body.appendChild(empty);
         }
@@ -374,13 +374,13 @@
             if (selecting) { var lib = S.lib || {}; Object.keys(sel).forEach(function (id) { if (!lib[id] || lib[id].removed) delete sel[id]; }); }
             chipEls.all.n.textContent = c.all; chipEls.movie.n.textContent = c.movie; chipEls.series.n.textContent = c.series;
             [['all', !st.f], ['movie', st.f === 'movie'], ['series', st.f === 'series']].forEach(function (x) { chipEls[x[0]].b.classList.toggle('is-on', x[1]); chipEls[x[0]].b.setAttribute('aria-pressed', x[1] ? 'true' : 'false'); });
-            sortVal.textContent = SHORT[st.o];
-            selBtn.replaceChildren(ico(selecting ? 'close' : 'select', 16)); selBtn.appendChild(el('span', null, selecting ? 'Cancelar' : 'Selecionar')); selBtn.setAttribute('aria-label', selecting ? 'Cancelar seleção' : 'Selecionar'); allBtn.textContent = 'Todos'; allBtn.hidden = !selecting;
+            sortVal.textContent = FP.t(SHORT[st.o]);
+            selBtn.replaceChildren(ico(selecting ? 'close' : 'select', 16)); selBtn.appendChild(el('span', null, selecting ? FP.t('Cancelar') : FP.t('Selecionar'))); selBtn.setAttribute('aria-label', selecting ? FP.t('Cancelar seleção') : FP.t('Selecionar')); allBtn.textContent = FP.t('Todos'); allBtn.hidden = !selecting;
             head.classList.toggle('is-sel', selecting);
-            var n = selIds().length; barCount.textContent = n ? plural(n, 'escolhido', 'escolhidos') : 'Escolhe títulos';
-            bSeen.replaceChildren(ico('seen', 17, 2.2)); bSeen.appendChild(el('span', null, 'Visto')); bSeen.disabled = bDel.disabled = !n;
+            var n = selIds().length; barCount.textContent = n ? plural(n, 'escolhido', 'escolhidos') : FP.t('Escolhe títulos');
+            bSeen.replaceChildren(ico('seen', 17, 2.2)); bSeen.appendChild(el('span', null, FP.t('Visto'))); bSeen.disabled = bDel.disabled = !n;
             bar.hidden = !selecting; page.classList.toggle('is-selecting', selecting);
-            if (!all.length) { wipe(); head.hidden = true; if (sub) sub.textContent = 'Sem títulos'; showEmpty('none'); return; }
+            if (!all.length) { wipe(); head.hidden = true; if (sub) sub.textContent = FP.t('Sem títulos'); showEmpty('none'); return; }
             head.hidden = false;
             var vis = visible();
             if (!vis.length) { wipe(); showEmpty('filter'); return; }

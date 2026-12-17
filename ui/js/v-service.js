@@ -162,7 +162,7 @@
     }
     // ahead = capa de uma fila horizontal: o pedido da imagem fica adiado até armRow() a ver chegar (ver abaixo); sem isso, é o carregamento preguiçoso do navegador que decide
     function posterEl(m, numbered, ctx, ahead) {
-        var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || 'Título'); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);
+        var b = el('button', 'fp-poster is-filled'); b.type = 'button'; b.setAttribute('aria-label', m.name || FP.t('Título')); b.setAttribute('data-fp', 'poster'); b.setAttribute('data-id', m.id); if (m.type) b.setAttribute('data-type', m.type);
         var img = el('img'); img.alt = ''; img.loading = ahead ? 'eager' : 'lazy'; img.decoding = 'async';
         img.onload = function () { b.classList.add('img-ready'); if (ctx.vis) ctx.vis.unwatch(b); if (ahead && img.decode) img.decode().catch(function () {}); };   // descodificada antes de entrar no ecrã: a rolagem não paga a descodificação
         img.onerror = function () { img.remove(); b.classList.add('no-img'); if (ctx.vis) ctx.vis.unwatch(b); };
@@ -218,7 +218,7 @@
         function paint() {
             var on = FP.store.inLibrary(m.id);
             b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-            var label = on ? 'Em Mais tarde' : 'Mais tarde';
+            var label = on ? FP.t('Em Mais tarde') : FP.t('Mais tarde');
             tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
             var nic = FP.svg(on ? ICO_CHECK : ICO_PLUS, 18, false, 2);
             if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);
@@ -280,20 +280,20 @@
         inner = el('div', 'fp-hero-inner');
         if (flat) inner.classList.add('is-flat'); else inner.classList.add('is-flatm');   // telemóvel: is-flat; Mac e navegador largo: is-flatm (texto direto sobre a imagem, sem painel de vidro; css/mac.css)
         var badges = el('div', 'fp-hero-badges');
-        badges.appendChild(el('span', 'fp-hero-tag', label || 'Em destaque'));
+        badges.appendChild(el('span', 'fp-hero-tag', label || FP.t('Em destaque')));
         inner.appendChild(badges);
         var len = m ? String(m.name || '').length : 0;
-        inner.appendChild(el('div', 'fp-hero-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m ? m.name : (m === false ? 'Destaque indisponível' : 'A carregar…')));
+        inner.appendChild(el('div', 'fp-hero-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m ? m.name : (m === false ? FP.t('Destaque indisponível') : FP.t('A carregar…'))));
         if (m) {
-            var gn = (m.g || []).slice(0, 2).map(function (i) { return GENRE_NAMES[i]; }).filter(Boolean);
-            var meta = [m.type === 'series' ? 'Série' : 'Filme', m.releaseInfo].concat(gn).filter(Boolean).join(' · ');
+            var gn = (m.g || []).slice(0, 2).map(function (i) { return FP.t(GENRE_NAMES[i]); }).filter(Boolean);
+            var meta = [m.type === 'series' ? FP.t('Série') : FP.t('Filme'), m.releaseInfo].concat(gn).filter(Boolean).join(' · ');
             if (meta) inner.appendChild(el('div', 'fp-hero-meta', meta));
         }
         var actions = el('div', 'fp-hero-actions');
-        var play = el('button', 'fp-hero-btn is-primary'); play.type = 'button'; play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));
+        var play = el('button', 'fp-hero-btn is-primary'); play.type = 'button'; play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, FP.t('Ver')));
         play.setAttribute('data-fp', 'hero-play');
-        var info = el('button', 'fp-hero-btn is-info'); info.type = 'button'; info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.setAttribute('data-fp', 'hero-info');
-        info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-hero-btn-t', 'Detalhes'));
+        var info = el('button', 'fp-hero-btn is-info'); info.type = 'button'; info.setAttribute('aria-label', FP.t('Detalhes')); info.title = FP.t('Detalhes'); info.setAttribute('data-fp', 'hero-info');
+        info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-hero-btn-t', FP.t('Detalhes')));
         if (m) { play.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); info.addEventListener('click', function () { open(m, ctx.s.id, ctx.tab); }); } else play.disabled = info.disabled = true;
         actions.appendChild(play);
         if (m) actions.appendChild(laterBtn(m, ctx));
@@ -343,28 +343,28 @@
     function genrePicker(head, titleEl, track, row, list, sec, gr, ctx) {
         var counts = [], opts = [];
         list.forEach(function (m) { if (m.g) m.g.forEach(function (i) { counts[i] = (counts[i] || 0) + 1; }); });
-        GENRE_NAMES.forEach(function (n, i) { if (counts[i]) opts.push({ i: i, name: n, n: counts[i] }); });
+        GENRE_NAMES.forEach(function (n, i) { if (counts[i]) opts.push({ i: i, name: FP.t(n), n: counts[i] }); });
         if (!opts.length) return;
-        opts.sort(function (a, b) { return a.name.localeCompare(b.name, 'pt'); });
+        opts.sort(function (a, b) { return a.name.localeCompare(b.name, FP.lang()); });
         var sel = curSel && curSel[sec.file] != null && counts[curSel[sec.file]] ? curSel[sec.file] : null;
-        var wrap = el('span', 'fp-genre-wrap'), btn = el('button', 'fp-genre-btn'), lbl = el('span', 'fp-genre-lbl', 'Género');
+        var wrap = el('span', 'fp-genre-wrap'), btn = el('button', 'fp-genre-btn'), lbl = el('span', 'fp-genre-lbl', FP.t('Género'));
         btn.type = 'button'; btn.setAttribute('data-fp', 'genre-btn'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
         btn.appendChild(lbl); btn.appendChild(FP.svg('M6 9l6 6 6-6', 14, false, 2.4));
         wrap.appendChild(btn); head.appendChild(wrap);
-        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i] || 'Género'; };
+        var msg = null, pop = null, scrim = null, closeTimer = 0, nameOf = function (i) { return GENRE_NAMES[i] ? FP.t(GENRE_NAMES[i]) : FP.t('Género'); };
 
         function apply(i) {
             sel = i;
             if (curSel) { if (i == null) delete curSel[sec.file]; else curSel[sec.file] = i; }
             var l = i == null ? list : list.filter(function (m) { return m.g && m.g.indexOf(i) >= 0; });
-            titleEl.textContent = i == null ? sec.title : sec.title + ' › ' + nameOf(i);
+            titleEl.textContent = i == null ? FP.t(sec.title) : FP.t(sec.title) + ' › ' + nameOf(i);
             titleEl.title = titleEl.textContent;
-            lbl.textContent = i == null ? 'Género' : nameOf(i);
+            lbl.textContent = i == null ? FP.t('Género') : nameOf(i);
             btn.classList.toggle('is-set', i != null);
-            btn.setAttribute('aria-label', 'Filtrar por género: ' + (i == null ? 'todos' : nameOf(i)));
+            btn.setAttribute('aria-label', FP.t('Filtrar por género: {g}', { g: i == null ? FP.t('todos') : nameOf(i) }));
             gr.set(l);
             track.hidden = !l.length;
-            if (!l.length) { if (!msg) { msg = el('div', 'fp-row-msg', 'Nenhum título deste género.'); msg.setAttribute('role', 'status'); } track.after(msg); }
+            if (!l.length) { if (!msg) { msg = el('div', 'fp-row-msg', FP.t('Nenhum título deste género.')); msg.setAttribute('role', 'status'); } track.after(msg); }
             else if (msg) { msg.remove(); }
         }
         function closeNow() {
@@ -409,15 +409,15 @@
             if (phone) {
                 scrim = el('div', 'fp-genre-scrim'); document.body.appendChild(scrim);
                 var handle = el('div', 'fp-genre-handle'); pop.appendChild(handle);
-                pop.appendChild(el('div', 'fp-genre-head', 'Género'));
+                pop.appendChild(el('div', 'fp-genre-head', FP.t('Género')));
                 var y0 = null;   // arrastar o puxador para baixo fecha a folha
                 pop.addEventListener('pointerdown', function (e) { if (e.target.closest('.fp-genre-handle,.fp-genre-head')) y0 = e.clientY; });
                 pop.addEventListener('pointermove', function (e) { if (y0 != null && e.clientY - y0 > 0) pop.style.transform = 'translateY(' + (e.clientY - y0) + 'px)'; });
                 var end = function (e) { if (y0 == null) return; var d = e.clientY - y0; y0 = null; pop.style.transform = ''; if (d > 70) close(true); };
                 pop.addEventListener('pointerup', end); pop.addEventListener('pointercancel', end);
             }
-            var box = el('div', 'fp-genre-list'); box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Género');
-            [{ i: null, name: sec.title, n: list.length }].concat(opts).forEach(function (o, k) {
+            var box = el('div', 'fp-genre-list'); box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', FP.t('Género'));
+            [{ i: null, name: FP.t(sec.title), n: list.length }].concat(opts).forEach(function (o, k) {
                 var on = (o.i == null ? sel == null : sel === o.i), b = el('button', 'fp-genre-opt' + (k === 0 ? ' is-all' : '') + (on ? ' is-on' : ''));
                 b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.setAttribute('data-fp', 'genre-opt'); b.setAttribute('data-g', o.i == null ? '' : String(o.i));
                 b.appendChild(el('span', 'fp-genre-name', o.name)); b.appendChild(el('span', 'fp-genre-n', String(o.n))); var ck = FP.svg('M5 12.5l4.5 4.5L19 7.5', 16, false, 2.6); ck.setAttribute('class', 'fp-genre-ck'); b.appendChild(ck);
@@ -449,7 +449,7 @@
     }
     function renderSection(sec, ctx, onFirst, lazy) {
         if (sec.genresOf) return renderGenres(sec, ctx);
-        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title' + (sec.noTitle ? ' fp-lg-sr' : ''), sec.title), head = null;
+        var row = el('section', 'fp-row' + (sec.top10 ? ' fp-row-top10' : '')), titleEl = el('h2', 'fp-row-title' + (sec.noTitle ? ' fp-lg-sr' : ''), FP.t(sec.title)), head = null;
         if (sec.byGenre) { head = el('div', 'fp-grid-head'); head.appendChild(titleEl); row.appendChild(head); } else row.appendChild(titleEl);
         var track = el('div', sec.grid ? 'fp-poster-grid' : 'fp-row-track' + (sec.timeline ? ' fp-tl' : ''));
         row.appendChild(track);
@@ -464,7 +464,7 @@
             if (!ctx.alive()) return;
             track.innerHTML = '';
             if (!list.length && sec.hideEmpty) { row.remove(); return; }
-            if (!list.length) { row.replaceChild(el('div', 'fp-row-msg', 'Nenhum título encontrado.'), track); if (onFirst) onFirst(false); return; }
+            if (!list.length) { row.replaceChild(el('div', 'fp-row-msg', FP.t('Nenhum título encontrado.')), track); if (onFirst) onFirst(false); return; }
             if (sec.grid) { var gr = fillGrid(track, list, sec, ctx); if (head) genrePicker(head, titleEl, track, row, list, sec, gr, ctx); }
             else {
                 var frag = document.createDocumentFragment();
@@ -476,7 +476,7 @@
                         var tl = el('div', 'fp-tl-item'), sr = m.type === 'series';
                         var dot = el('i', 'fp-tl-dot ' + (sr ? 'is-series' : 'is-movie')); dot.setAttribute('aria-hidden', 'true');
                         var hd = el('div', 'fp-tl-head'), yr = m._anoH; hd.appendChild(dot); if (yr) hd.appendChild(el('span', 'fp-tl-year', yr));
-                        tl.appendChild(hd); tl.appendChild(p); tl.appendChild(el('span', 'fp-tl-kind', sr ? 'Série' : 'Filme')); frag.appendChild(tl);
+                        tl.appendChild(hd); tl.appendChild(p); tl.appendChild(el('span', 'fp-tl-kind', sr ? FP.t('Série') : FP.t('Filme'))); frag.appendChild(tl);
                     }
                     else frag.appendChild(p);
                 });
@@ -489,7 +489,7 @@
             fin();
             if (!ctx.alive()) return;
             var msg = el('div', 'fp-row-msg'); msg.appendChild(document.createTextNode('Não foi possível carregar. '));
-            var retry = el('button', 'fp-link', 'Tentar de novo'); retry.type = 'button';
+            var retry = el('button', 'fp-link', FP.t('Tentar de novo')); retry.type = 'button';
             retry.addEventListener('click', function () { row.replaceWith(renderSection(sec, ctx, onFirst)); });
             msg.appendChild(retry); row.replaceChild(msg, track); if (onFirst) onFirst(false);
         }); }
@@ -510,7 +510,7 @@
     }
     function renderContinue(ctx) {
         var s = ctx.s, row = el('section', 'fp-row'); row.hidden = true;
-        row.appendChild(el('h2', 'fp-row-title', 'Continuar a ver'));
+        row.appendChild(el('h2', 'fp-row-title', FP.t('Continuar a ver')));
         var track = el('div', 'fp-row-track'); row.appendChild(track);
         var items = FP.store.continueItems();
         if (!items.length) return row;
@@ -593,9 +593,9 @@
 
         // seletor Filmes | Séries das marcas do Disney+, em pílulas do mesmo estilo dos separadores
         function subPicker() {
-            var mv = tab === 'Marvel', g = el('div', 'fp-sub' + (mv ? ' is-seg' : '')); g.setAttribute('role', 'tablist'); g.setAttribute('aria-label', mv ? 'Tudo, filmes ou séries' : 'Filmes ou séries');   // Marvel: seletor segmentado Tudo | Filmes | Séries
+            var mv = tab === 'Marvel', g = el('div', 'fp-sub' + (mv ? ' is-seg' : '')); g.setAttribute('role', 'tablist'); g.setAttribute('aria-label', mv ? FP.t('Tudo, filmes ou séries') : FP.t('Filmes ou séries'));   // Marvel: seletor segmentado Tudo | Filmes | Séries
             (mv ? ['Tudo', 'Filmes', 'Séries'] : ['Filmes', 'Séries']).forEach(function (n) {
-                var b = el('button', 'fp-sub-b' + (n === sub ? ' is-active' : ''), n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === sub ? 'true' : 'false'); b.setAttribute('data-fp', 'sub');
+                var b = el('button', 'fp-sub-b' + (n === sub ? ' is-active' : ''), FP.t(n)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === sub ? 'true' : 'false'); b.setAttribute('data-fp', 'sub'); b.dataset.n = n;
                 b.addEventListener('click', function () { if (n === sub) return; sub = n; pendingY = 0; if (subHost && subHost.gen === gen) renderSub(g); else render(true); });
                 g.appendChild(b);
             });
@@ -607,7 +607,7 @@
         function renderSub(picker) {
             var host = subHost, base = ctx, sg = ++subGen;
             subCl.splice(0).forEach(function (f) { f(); }); if (subVis) subVis.stop();
-            [].forEach.call(picker.children, function (b) { var on = b.textContent === sub; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            [].forEach.call(picker.children, function (b) { var on = b.dataset.n === sub; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
             var keepY = window.scrollY, keepH = host.body.offsetHeight; host.body.style.minHeight = keepH + 'px';   // segura a altura durante a troca: sem isto o WebKit encurta a página por um instante e a rolagem cai
             while (picker.nextSibling) host.body.removeChild(picker.nextSibling);
             subVis = FP.visWatcher();
@@ -636,7 +636,7 @@
             box.style.setProperty('--gf-on-brand', (s.id === 'appletv' || s.id === 'globoplay' || s.id === 'cinemateca') ? '#000' : '#fff');
             if (grad) box.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + grad.join(', ') + ')');
             var head = el('div', 'fp-svc-head');
-            var back = el('button', 'fp-back'); back.type = 'button'; back.setAttribute('aria-label', 'Voltar'); back.appendChild(FP.svg('M15 5l-7 7 7 7', 22, false, 2.4));
+            var back = el('button', 'fp-back'); back.type = 'button'; back.setAttribute('aria-label', FP.t('Voltar')); back.appendChild(FP.svg('M15 5l-7 7 7 7', 22, false, 2.4));
             back.addEventListener('click', FP.router.back);
             var nameEl = el('h1', 'fp-svc-name' + (grad ? ' fp-grad-text' : ''), s.name);
             FP.logos.when(s.id, function (lg) {   // o logótipo do serviço no lugar do nome (sem ele fica o nome)
@@ -649,7 +649,7 @@
             var topBox = el('div', 'fp-vd-top'); topBox.appendChild(head);
             // topo do desenho «Cinema» (telemóvel): botão redondo de voltar, o nome do serviço em maiúsculas espaçadas na cor do serviço, botão redondo de pesquisa (os separadores vêm por baixo, na mesma caixa fixa)
             var vh = el('header', 'fp-vd-head');
-            var vb = el('button', 'fp-vd-back'); vb.type = 'button'; vb.setAttribute('aria-label', 'Voltar'); vb.appendChild(FP.svg('M15 18l-6-6 6-6', 20, false, 1.8)); vb.addEventListener('click', FP.router.back);
+            var vb = el('button', 'fp-vd-back'); vb.type = 'button'; vb.setAttribute('aria-label', FP.t('Voltar')); vb.appendChild(FP.svg('M15 18l-6-6 6-6', 20, false, 1.8)); vb.addEventListener('click', FP.router.back);
             var vt = el('div', 'fp-vd-title', s.name);
             // o logótipo real do serviço (os mesmos da fila de serviços) no lugar do texto, todos com o mesmo peso visual (FP.logos.fit: área ótica constante, no máximo 32 px de altura e metade da largura); sem logótipo, ou se o ficheiro falhar, fica o nome em texto
             FP.logos.when(s.id, function (lg) {
@@ -659,11 +659,11 @@
                 sizeVd(); w.addEventListener('resize', sizeVd); cleanups.push(function () { w.removeEventListener('resize', sizeVd); });
                 vt.textContent = ''; vt.classList.add('has-logo'); vt.appendChild(im); vt.appendChild(el('span', 'fp-lg-sr', s.name));
             });
-            var vs = el('a', 'fp-vd-search'); vs.href = '#/search'; vs.setAttribute('aria-label', 'Pesquisar'); vs.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 19, false, 1.8));
+            var vs = el('a', 'fp-vd-search'); vs.href = '#/search'; vs.setAttribute('aria-label', FP.t('Pesquisar')); vs.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 19, false, 1.8));
             vh.appendChild(vb); vh.appendChild(vt); vh.appendChild(vs); topBox.insertBefore(vh, head);
             var bar = el('div', 'fp-ctabs'); bar.setAttribute('role', 'tablist');
             tabs.forEach(function (t) {
-                var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
+                var b = el('button', 'fp-ctab' + (t === tab ? ' is-active' : ''), FP.t(t)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t === tab ? 'true' : 'false'); b.setAttribute('data-fp', 'tab');
                 b.addEventListener('click', function () {
                     if (t === tab) return;
                     var kb = document.activeElement === b && b.matches(':focus-visible');   // com teclado, o foco volta ao separador novo (a página refaz-se por inteiro)
@@ -686,11 +686,11 @@
             var bn = el('span', 'fp-vd-bar-name', s.name); bn.style.color = s.color; bar.insertBefore(bn, bar.firstChild);
             // telemóvel: a seta de voltar e os separadores formam a fila de pílulas por baixo do cabeçalho com o logótipo; a fila esconde-se ao deslizar para baixo (ver onScroll); no Mac e no navegador largo a caixa não conta (display: contents)
             var chips = el('div', 'fp-vd-chips'), chipsRow = el('div', 'fp-vd-chips-row');
-            vb.setAttribute('aria-label', 'Voltar'); chipsRow.appendChild(vb); chipsRow.appendChild(bar); chips.appendChild(chipsRow); topBox.appendChild(chips);
+            vb.setAttribute('aria-label', FP.t('Voltar')); chipsRow.appendChild(vb); chipsRow.appendChild(bar); chips.appendChild(chipsRow); topBox.appendChild(chips);
             curTop = topBox; hid = false; acc = 0; lastY = w.scrollY;
             fadeEnds(bar);
             var sl = el('label', 'fp-vd-field'); sl.appendChild(FP.svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', 15, false, 1.8));
-            var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = 'Pesquisar…'; si.setAttribute('aria-label', 'Pesquisar'); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
+            var si = el('input'); si.type = 'search'; si.name = 'q'; si.placeholder = FP.t('Pesquisar…'); si.setAttribute('aria-label', FP.t('Pesquisar')); si.setAttribute('enterkeyhint', 'search'); si.setAttribute('autocomplete', 'off'); si.spellcheck = false;
             si.addEventListener('keydown', function (e) { if (e.key === 'Enter') FP.router.go('#/search' + (si.value.trim() ? '?' + new URLSearchParams({ search: si.value }).toString() : '')); });
             sl.appendChild(si);
             if (FP.app === 'mac') { var sk = el('kbd', 'fp-kbd', '\u2318F'); sk.setAttribute('aria-hidden', 'true'); sl.appendChild(sk); }   // Mac: a dica do atalho, como no Início
@@ -706,7 +706,7 @@
             var isBrand = s.id === 'disney' && !!brandId(tab), subDone = false;
             sectionsFor(s, tab, sub).forEach(function (sec) {
                 if (isBrand && !subDone && !sec.numbered) { subDone = true; var pk = subPicker(); body.appendChild(pk); subHost = { gen: my, body: body }; }   // a «Ordem cronológica» (Marvel) fica por cima; o seletor vem antes da grelha
-                var hl = sec.top10 ? 'N.º 1 ' + String(sec.title || '').replace(/^Top 10 (em )?/, 'em ') : '';
+                var hl = sec.top10 ? (FP.lang() === 'pt' ? 'N.º 1 ' + String(sec.title || '').replace(/^Top 10 (em )?/, 'em ') : FP.t('N.º 1') + ' · ' + FP.t(String(sec.title || ''))) : '';
                 body.appendChild(renderSection(sec, ctx, hero && function (m) { if (heroDone) return; if (m) heroDone = true; fillHero(hero, m, ctx, hl); }));
             });
             box.appendChild(body); page.appendChild(box);

@@ -10,3 +10,6 @@
 .fp-set-account { display: flex; align-items: center; gap: 16px; padding: 12px 14px; }
 .fp-set-acc-d { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .fp-set-seg-b:focus-visible { box-shadow: 0 0 0 2px #0B0B0F, 0 0 0 4px rgba(248,113,113,.9); }
+/* Língua da app: 6 opções (Automática + 5 línguas) em linhas que quebram, para caberem no telemóvel */
+.fp-set-seg.fp-set-lang { flex-wrap: wrap; }
+.fp-set-seg.fp-set-lang .fp-set-seg-b { flex: 1 1 30%; }

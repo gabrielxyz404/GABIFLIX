@@ -22,7 +22,10 @@ final class TvMsg {
     static final String WRONG = "E-mail ou palavra-passe incorretos.";
 
     /** a mensagem simples para um erro qualquer (as causas são percorridas: a rede costuma vir embrulhada) */
-    static String friendly(Throwable e) {
+    static String friendly(Throwable e) { return Tr.t(raw(e)); }
+
+    /** as constantes em português são as chaves das traduções (Tr.t); só o que sai para o ecrã passa por Tr.t */
+    private static String raw(Throwable e) {
         boolean timeout = false, offline = false, http5 = false;
         int depth = 0;
         for (Throwable t = e; t != null && depth < 6; t = t.getCause(), depth++) {
@@ -44,15 +47,15 @@ final class TvMsg {
     /** o aviso do ecrã de entrar: o erro de palavra-passe do próprio servidor já é simples; o resto (rede, texto técnico) vira uma frase simples */
     static String login(Throwable e) {
         String m = e == null ? null : e.getMessage();
-        if (WRONG.equals(m)) return WRONG;
-        String f = friendly(e);
-        return GENERIC.equals(f) ? LOGIN : f;
+        if (WRONG.equals(m)) return Tr.t(WRONG);
+        String f = raw(e);
+        return Tr.t(GENERIC.equals(f) ? LOGIN : f);
     }
 
     /** a janela de fontes: se a rede caiu diz isso; senão a frase da janela */
     static String sources(Throwable e) {
-        String f = friendly(e);
-        return GENERIC.equals(f) ? SOURCES : f;
+        String f = raw(e);
+        return Tr.t(GENERIC.equals(f) ? SOURCES : f);
     }
 
     /** o erro completo, só para os registos */

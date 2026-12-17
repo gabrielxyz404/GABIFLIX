@@ -22,7 +22,7 @@
         var page = el('main', 'fp-intro lg'), bg = el('div', 'lg-bg'); bg.setAttribute('aria-hidden', 'true'); page.appendChild(bg); mosaic(bg);
         var head = el('div', 'fp-intro-head'), lb = el('div', 'fp-intro-logo-box');
         var lwm = el('h1', 'fp-ini-wm fp-login-wm'); lwm.setAttribute('aria-label', 'FramePlay'); lwm.setAttribute('translate', 'no'); lwm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); lwm.appendChild(el('span', 'fp-ini-wm-b', 'Play')); lb.appendChild(lwm); head.appendChild(lb);   // só o nome «Frame»+«Play» (sem o cubo), como no Início; igual em todas as apps
-        head.appendChild(el('p', 'lg-line', 'Os teus filmes e séries, num só sítio'));
+        head.appendChild(el('p', 'lg-line', FP.t('Os teus filmes e séries, num só sítio')));
         var content = el('div', 'fp-intro-content'), form = el('form', 'fp-intro-form'); form.setAttribute('novalidate', '');
         var fields = {};
         function field(key, type, label, auto) {
@@ -35,28 +35,28 @@
         }
         function clear(key) { var f = fields[key]; f.er.hidden = true; f.er.textContent = ''; f.i.removeAttribute('aria-invalid'); f.i.removeAttribute('aria-describedby'); f.i.classList.remove('is-bad'); formErr.hidden = true; }
         function bad(key, msg) { var f = fields[key]; f.er.textContent = msg; f.er.hidden = false; f.i.setAttribute('aria-invalid', 'true'); f.i.setAttribute('aria-describedby', f.er.id); f.i.classList.add('is-bad'); }
-        var email = field('email', 'email', 'E-mail', 'username'), pass = field('pass', 'password', 'Palavra-passe', 'current-password');
+        var email = field('email', 'email', FP.t('E-mail'), 'username'), pass = field('pass', 'password', FP.t('Palavra-passe'), 'current-password');
         var formErr = el('div', 'lg-err lg-err-form'); formErr.setAttribute('role', 'alert'); formErr.setAttribute('data-fp', 'login-error'); formErr.hidden = true; form.appendChild(formErr);
         var btn = el('button', 'fp-intro-btn'); btn.type = 'submit'; btn.setAttribute('data-fp', 'login-submit');
         var spin = el('span', 'lg-spin'); spin.setAttribute('aria-hidden', 'true'); btn.appendChild(spin);
-        var label = el('span', 'fp-intro-btn-label', 'Entrar'); btn.appendChild(label);
+        var label = el('span', 'fp-intro-btn-label', FP.t('Entrar')); btn.appendChild(label);
         form.appendChild(btn);
         var busy = false;
-        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? 'A entrar…' : 'Entrar'; email.readOnly = pass.readOnly = on; }
+        function setBusy(on) { busy = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); label.textContent = on ? FP.t('A entrar…') : FP.t('Entrar'); email.readOnly = pass.readOnly = on; }
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (busy) return;
             var em = email.value.trim(), pw = pass.value, first = null;
             clear('email'); clear('pass');
-            if (!em) { bad('email', 'Escreve o teu e-mail.'); first = email; } else if (!/^\S+@\S+\.\S+$/.test(em)) { bad('email', 'Esse e-mail não parece certo.'); first = email; }
-            if (!pw) { bad('pass', 'Escreve a palavra-passe.'); first = first || pass; }
+            if (!em) { bad('email', FP.t('Escreve o teu e-mail.')); first = email; } else if (!/^\S+@\S+\.\S+$/.test(em)) { bad('email', FP.t('Esse e-mail não parece certo.')); first = email; }
+            if (!pw) { bad('pass', FP.t('Escreve a palavra-passe.')); first = first || pass; }
             if (first) { try { first.focus(); } catch (x) {} return; }
             setBusy(true);
             FP.api.login(em, pw).then(function () { setBusy(false); FP.store.start(); FP.router.go('#/'); }, function (ex) {
-                setBusy(false); var mg = String((ex && ex.message) || ''); formErr.textContent = /passphrase|password|not found|user/i.test(mg) ? 'E-mail ou palavra-passe errados.' : (/fetch|network|timeout|load/i.test(mg) || !mg ? 'Sem ligação. Tenta outra vez.' : mg); formErr.hidden = false;
+                setBusy(false); var mg = String((ex && ex.message) || ''); formErr.textContent = /passphrase|password|not found|user/i.test(mg) ? FP.t('E-mail ou palavra-passe errados.') : (/fetch|network|timeout|load/i.test(mg) || !mg ? FP.t('Sem ligação. Tenta outra vez.') : mg); formErr.hidden = false;
             });
         });
-        var skip = el('button', 'fp-intro-skip', 'Continuar sem conta'); skip.type = 'button';
+        var skip = el('button', 'fp-intro-skip', FP.t('Continuar sem conta')); skip.type = 'button';
         skip.addEventListener('click', function () { FP.router.go('#/'); });
         content.appendChild(form); content.appendChild(skip);
         page.appendChild(head); page.appendChild(content);

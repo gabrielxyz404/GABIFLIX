@@ -68,11 +68,11 @@
             e.preventDefault(); close();
             var im = t.querySelector('img'), meta = { id: id, type: ty, name: t.getAttribute('aria-label') || '', poster: im && im.src || '' };
             var inLib = FP.store.inLibrary(id), seen = false;
-            var root = FP.el('div', 'fp-mt-layer is-pop is-in'), scrim = FP.el('div', 'fp-mt-scrim'), box = FP.el('div', 'fp-mt-pop'); box.setAttribute('role', 'menu'); box.setAttribute('aria-label', meta.name || 'Ações');
+            var root = FP.el('div', 'fp-mt-layer is-pop is-in'), scrim = FP.el('div', 'fp-mt-scrim'), box = FP.el('div', 'fp-mt-pop'); box.setAttribute('role', 'menu'); box.setAttribute('aria-label', meta.name || FP.t('Ações'));
             var btns = [];
-            [['Ver', function () { location.hash = '#/detail/' + encodeURIComponent(ty) + '/' + encodeURIComponent(id); }],
-             [inLib ? 'Tirar de Mais tarde' : 'Mais tarde', function () { FP.store.setInLibrary(meta, !inLib).catch(function () {}); }],
-             ['Marcar como visto', function () { FP.store.setWatched(meta, null, true, []).catch(function () {}); }]].forEach(function (x) {
+            [[FP.t('Ver'), function () { location.hash = '#/detail/' + encodeURIComponent(ty) + '/' + encodeURIComponent(id); }],
+             [inLib ? FP.t('Tirar de Mais tarde') : FP.t('Mais tarde'), function () { FP.store.setInLibrary(meta, !inLib).catch(function () {}); }],
+             [FP.t('Marcar como visto'), function () { FP.store.setWatched(meta, null, true, []).catch(function () {}); }]].forEach(function (x) {
                 var b = FP.el('button', 'fp-mt-mi'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.appendChild(FP.el('span', 'fp-mt-mi-l', x[0]));
                 b.addEventListener('click', function (ev) { ev.stopPropagation(); close(); x[1](); }); box.appendChild(b); btns.push(b);
             });

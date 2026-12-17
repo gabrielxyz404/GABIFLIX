@@ -18,8 +18,8 @@
     function account() {
         var c = el('div', 'fp-set-account'), av = el('div', 'fp-menu-avatar'), d = el('div', 'fp-set-acc-d'), si = FP.api.signedIn();
         av.classList.toggle('is-anon', !si);
-        d.appendChild(el('div', 'fp-menu-mail', si ? (FP.api.email() || 'Conta') : 'Utilizador anónimo'));
-        var out = el('button', 'fp-menu-logout'); out.type = 'button'; out.setAttribute('data-fp', 'set-logout'); out.appendChild(FP.line('logout')); out.appendChild(document.createTextNode(si ? 'Terminar sessão' : 'Iniciar sessão'));
+        d.appendChild(el('div', 'fp-menu-mail', si ? (FP.api.email() || FP.t('Conta')) : FP.t('Utilizador anónimo')));
+        var out = el('button', 'fp-menu-logout'); out.type = 'button'; out.setAttribute('data-fp', 'set-logout'); out.appendChild(FP.line('logout')); out.appendChild(document.createTextNode(si ? FP.t('Terminar sessão') : FP.t('Iniciar sessão')));
         out.addEventListener('click', function () { if (FP.api.signedIn()) { FP.api.logout(); FP.store.lib = null; FP.store.addons = null; } FP.router.go('#/login'); });
         d.appendChild(out); c.appendChild(av); c.appendChild(d); return c;
     }
@@ -40,7 +40,7 @@
     function subtitleTestCard() {
         var g = el('div', 'fp-sa-grid'), c = el('button', 'fp-sa-card fp-sa-act'), ic = el('span', 'fp-sa-ic');
         g.style.marginTop = '14px'; c.type = 'button'; c.setAttribute('data-fp', 'set-subtest'); c.style.touchAction = 'manipulation';
-        ic.appendChild(FP.line('subs')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', 'Teste de legendas')); c.appendChild(el('span', 'fp-sa-d', 'Mede a sincronização automática das legendas em vários títulos.'));
+        ic.appendChild(FP.line('subs')); c.appendChild(ic); c.appendChild(el('span', 'fp-sa-t', FP.t('Teste de legendas'))); c.appendChild(el('span', 'fp-sa-d', FP.t('Mede a sincronização automática das legendas em vários títulos.')));
         c.addEventListener('click', openSubtitleTest); g.appendChild(c); return g;
     }
 
@@ -48,23 +48,37 @@
     function translateCard() {
         var mac = /GabiFlixApp\/mac/.test(navigator.userAgent), g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg');
         g.style.marginTop = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-traducaoAparelho');
-        ic.appendChild(FP.line('subs')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', 'Tradução no aparelho'));
-        c.appendChild(el('div', 'fp-sa-d', mac ? 'Quando um título não tem legenda em português, traduz a inglesa neste Mac com o tradutor da Apple (português do Brasil), em segundo plano. Só se usa como último recurso.'
-            : 'Quando um título não tem legenda em português, traduz a inglesa neste telemóvel, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.'));
+        ic.appendChild(FP.line('subs')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t('Tradução no aparelho')));
+        c.appendChild(el('div', 'fp-sa-d', mac ? FP.t('Quando um título não tem legenda em português, traduz a inglesa neste Mac com o tradutor da Apple (português do Brasil), em segundo plano. Só se usa como último recurso.')
+            : FP.t('Quando um título não tem legenda em português, traduz a inglesa neste telemóvel, em segundo plano. Na primeira vez descarrega um modelo de 36 MB. Só se usa como último recurso.')));
         function paint() { var on = FP.settings.get('traducaoAparelho') !== false; [].forEach.call(sg.children, function (b) { var is = (b.dataset.v === '1') === on; b.classList.toggle('is-on', is); b.setAttribute('aria-checked', is ? 'true' : 'false'); }); }
-        [['1', 'Ligada'], ['0', 'Desligada']].forEach(function (o) { var b = el('button', 'fp-set-seg-b', o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.addEventListener('click', function () { FP.settings.set('traducaoAparelho', o[0] === '1'); paint(); }); sg.appendChild(b); });
+        [['1', FP.t('Ligada')], ['0', FP.t('Desligada')]].forEach(function (o) { var b = el('button', 'fp-set-seg-b', o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.addEventListener('click', function () { FP.settings.set('traducaoAparelho', o[0] === '1'); paint(); }); sg.appendChild(b); });
         paint(); cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
+    }
+
+    // "Língua da app": Automática (a do aparelho, se for uma das 5; senão português) ou uma das 5. Só a interface; títulos, sinopses, legendas e addons ficam como vêm
+    function langCard() {
+        var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl'), sg = el('div', 'fp-set-seg fp-set-lang');
+        g.style.marginBottom = '14px'; sg.setAttribute('role', 'radiogroup'); sg.setAttribute('data-fp', 'set-lingua');
+        ic.appendChild(FP.line('settings')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t('Língua da app'))); c.appendChild(el('div', 'fp-sa-d', FP.t('A língua dos botões, menus e mensagens. Os títulos, as sinopses e as legendas ficam como vêm.')));
+        var cur = FP.langPref();
+        [['auto', FP.t('Automática')]].concat(FP.langs.map(function (l) { return [l, FP.langName(l)]; })).forEach(function (o) {
+            var b = el('button', 'fp-set-seg-b' + (o[0] === cur ? ' is-on' : ''), o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', o[0] === cur ? 'true' : 'false'); b.dataset.v = o[0]; b.setAttribute('data-fp', 'lang-' + o[0]);
+            if (o[0] !== 'auto') b.setAttribute('lang', o[0]);
+            b.addEventListener('click', function () { if (o[0] !== FP.langPref()) FP.setLang(o[0]); }); sg.appendChild(b);
+        });
+        cw.appendChild(sg); c.appendChild(cw); g.appendChild(c); return g;
     }
 
     // ---------- página: pílulas em cima e cartões grandes ----------
     function sections() {
-        var s = [{ id: 'conta', title: 'Conta' }, { id: 'interface', title: 'Interface' }];
-        if (hasSubtitleTest() || FP.hasNative()) s.push({ id: 'leitor', title: 'Leitor' });
+        var s = [{ id: 'conta', title: FP.t('Conta') }, { id: 'interface', title: FP.t('Interface') }];
+        if (hasSubtitleTest() || FP.hasNative()) s.push({ id: 'leitor', title: FP.t('Leitor') });
         return s;
     }
     function zoomCard() {
         var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card'), top = el('div', 'fp-sa-top'), ic = el('span', 'fp-sa-ic'), cw = el('div', 'fp-sa-ctl');
-        ic.appendChild(FP.line('zoom')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', ZOOM.label)); c.appendChild(el('div', 'fp-sa-d', ZOOM.desc));
+        ic.appendChild(FP.line('zoom')); top.appendChild(ic); c.appendChild(top); c.appendChild(el('div', 'fp-sa-t', FP.t(ZOOM.label))); c.appendChild(el('div', 'fp-sa-d', FP.t(ZOOM.desc)));
         cw.appendChild(seg(ZOOM)); c.appendChild(cw); g.appendChild(c); return g;
     }
     FP.router.add('settings', function () {
@@ -75,7 +89,7 @@
             [].forEach.call(tabs.children, function (t) { var on = t.dataset.id === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
             body.replaceChildren();
             if (id === 'conta') { var g = el('div', 'fp-sa-grid'), c = el('div', 'fp-sa-card fp-sa-wide'); c.appendChild(account()); g.appendChild(c); body.appendChild(g); body.appendChild(versionLine()); }
-            else if (id === 'interface') body.appendChild(zoomCard());
+            else if (id === 'interface') { body.appendChild(langCard()); body.appendChild(zoomCard()); }
             else if (id === 'leitor') { if (FP.hasNative()) body.appendChild(translateCard()); if (hasSubtitleTest()) body.appendChild(subtitleTestCard()); }
         }
         list.forEach(function (s) { var t = el('button', 'fp-sa-tab', s.title); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.id = s.id; t.setAttribute('data-fp', 'tab-' + s.id); t.addEventListener('click', function () { show(s.id); }); tabs.appendChild(t); });

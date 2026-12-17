@@ -202,7 +202,7 @@ public abstract class TvBase extends Activity {
     /** abre o vídeo no player VLC do app; ao voltar, o progresso vai para o Continuar assistindo */
     protected void play(JSONObject meta, String videoId, Conta.Source src) {
         if (src == null || src.url == null) {
-            Toast.makeText(this, "Esta fonte é torrent: só toca com Real-Debrid no addon.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Tr.t("Esta fonte é torrent: só toca com Real-Debrid no addon."), Toast.LENGTH_LONG).show();
             return;
         }
         Conta.rememberSource(this, videoId, src);

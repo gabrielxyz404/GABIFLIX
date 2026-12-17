@@ -169,16 +169,16 @@ final class SourceItem {
         }
     }
 
-    String stateLabel() { return cached ? "⚡ Imediato" : "A preparar"; }
+    String stateLabel() { return cached ? "⚡ " + Tr.t("Imediato") : Tr.t("A preparar"); }
 
     /** "HDR · Atmos 5.1 · legendas PT": o que mais pesa na escolha; em 4K sem HDR diz "SDR" */
     String kindLine() {
         List<String> p = new ArrayList<>();
-        if (not4k) p.add("não é 4K");
+        if (not4k) p.add(Tr.t("não é 4K"));
         if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (qRank == 4 && !not4k) p.add("SDR");
         if (!audio.isEmpty()) p.add(audio);
-        if (subsPt) p.add("legendas PT");
-        return p.isEmpty() ? "Sem detalhes" : join(p);
+        if (subsPt) p.add(Tr.t("legendas PT"));
+        return p.isEmpty() ? Tr.t("Sem detalhes") : join(p);
     }
 
     /** "WEB-DL · 18,4 GB · PT" */
@@ -196,11 +196,11 @@ final class SourceItem {
     /** 1.ª linha, a que mais pesa na escolha: «4K · Dolby Vision», «1080p · WEB-DL», «720p». Sem nada reconhecido: «Fonte». */
     String headline() {
         List<String> p = new ArrayList<>();
-        if (not4k) p.add("não é 4K");
-        else if (upscaled) p.add("4K ampliado");
+        if (not4k) p.add(Tr.t("não é 4K"));
+        else if (upscaled) p.add(Tr.t("4K ampliado"));
         else if (!quality.isEmpty()) p.add(quality);
         if (!hdrFmt.isEmpty()) p.add(hdrFmt); else if (!type.isEmpty()) p.add(type);
-        return p.isEmpty() ? "Fonte" : join(p);
+        return p.isEmpty() ? Tr.t("Fonte") : join(p);
     }
 
     /** 2.ª linha: o tamanho, as bandeiras dos áudios e o som: «14,2 GB · 🇧🇷 🇬🇧 · Atmos 5.1 · legendas PT». Só o que o addon disse. */
@@ -210,7 +210,7 @@ final class SourceItem {
         if (!sz.isEmpty()) p.add(sz);
         if (!langs.isEmpty()) p.add(langs); else if (pt) p.add("PT");
         if (!audio.isEmpty()) p.add(audio);
-        if (subsPt) p.add("legendas PT");
+        if (subsPt) p.add(Tr.t("legendas PT"));
         return join(p);
     }
 
@@ -226,7 +226,7 @@ final class SourceItem {
     }
 
     /** a cache: «Pronta» (toca na hora) ou «A preparar» (o serviço ainda a vai buscar) */
-    String cacheLabel() { return cached ? "Pronta" : "A preparar"; }
+    String cacheLabel() { return cached ? Tr.t("Pronta") : Tr.t("A preparar"); }
 
     private static String join(List<String> p) {
         StringBuilder b = new StringBuilder();
@@ -246,7 +246,7 @@ final class SourceItem {
     // ---------- grupos e a melhor fonte ----------
 
     /** título do grupo: 4K, 1080p, 720p e "Outras" (SD e desconhecidas) */
-    static String groupOf(int qRank) { return qRank == G_UPSCALED ? "4K (ampliado)" : qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : "Outras"; }
+    static String groupOf(int qRank) { return qRank == G_UPSCALED ? Tr.t("4K (ampliado)") : qRank >= 4 ? "4K" : qRank == 3 ? "1080p" : qRank == 2 ? "720p" : Tr.t("Outras"); }
     static int groupRank(int qRank) { return qRank >= 2 ? qRank : 0; }
 
     int hdrRank() {

@@ -9,7 +9,10 @@
     var BUSY_MS = 1500, GAP_MAX = 2000, CHUNK = 8;
     var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function plural(n) { return n === 1 ? '1 fonte' : n + ' fontes'; }
+    function plural(n) { return n === 1 ? FP.t('1 fonte') : FP.t('{n} fontes', { n: n }); }
+    // as linhas de F.* (as da TV, em português) mostram-se na língua escolhida: cada pedaço separado por « · » passa por FP.t (o que não se conhece fica como está)
+    function tm(t) { return FP.lang() === 'en' ? String(t || '').replace(/(\d),(\d)/g, '$1.$2') : t; }   // tamanho com vírgula decimal (18,4 GB): em inglês, ponto
+    function tl(t) { return String(t || '').split(' · ').map(function (x) { return FP.t(x); }).join(' · '); }
 
     // o: { root, title, sub, backdrop, onPick(st), onClose(), onAddons() }  ->  { update(list, done), setNotice(text), destroy() }
     FP.fontesView = function (o) {
@@ -22,23 +25,23 @@
 
         // ---------- estrutura (uma vez) ----------
         root.replaceChildren();
-        var panel = el('div', 'fp-fs-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Escolher fonte');
+        var panel = el('div', 'fp-fs-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', FP.t('Escolher fonte'));
         if (o.backdrop) {
             var bg = el('img', 'fp-fs-bg'); bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.decoding = 'async'; bg.onload = function () { bg.classList.add('is-ready'); }; bg.onerror = function () { bg.remove(); }; bg.src = o.backdrop;
             panel.appendChild(bg);
         }
         panel.appendChild(el('div', 'fp-fs-shade'));
         var head = el('header', 'fp-fs-head');
-        head.appendChild(el('span', 'fp-fs-kicker', 'Escolher fonte'));
-        var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', 'Fechar'); close.setAttribute('data-fp', 'fs-close');
+        head.appendChild(el('span', 'fp-fs-kicker', FP.t('Escolher fonte')));
+        var close = el('button', 'fp-fs-close'); close.type = 'button'; close.setAttribute('aria-label', FP.t('Fechar')); close.setAttribute('data-fp', 'fs-close');
         close.appendChild(FP.svg(FP.ICON.close, 22, false, '2.4')); close.addEventListener('click', function () { o.onClose(); });
         head.appendChild(close);
         F.setTitle(o.title);   // desempate por "outra versão" (marca no nome que o título não traz)
-        var h1 = el('h1', 'fp-fs-title'); h1.appendChild(el('span', 'fp-fs-name', o.title || 'Fontes'));
+        var h1 = el('h1', 'fp-fs-title'); h1.appendChild(el('span', 'fp-fs-name', o.title || FP.t('Fontes')));
         if (o.sub) h1.appendChild(el('span', 'fp-fs-sub', o.sub));
         head.appendChild(h1);
         var bestBtn = el('button', 'fp-fs-best is-off'); bestBtn.type = 'button'; bestBtn.setAttribute('data-fp', 'best'); bestBtn.setAttribute('aria-disabled', 'true');
-        bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); bestBtn.appendChild(el('span', null, 'Tocar a melhor'));
+        bestBtn.appendChild(FP.svg(FP.ICON.play, 20, true)); bestBtn.appendChild(el('span', null, FP.t('Tocar a melhor')));
         bestBtn.addEventListener('click', function () { if (best) o.onPick(best.st); });
         head.appendChild(bestBtn);
         panel.appendChild(head);
@@ -52,19 +55,19 @@
         var BOLT = '<svg class="fp-fs-bolt" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>';
         function makeCard(it) {
             var b = el('button', 'fp-fs-card' + (it.cached ? ' is-ready' : '') + (reduce ? '' : ' is-new')); b.type = 'button'; b.setAttribute('data-fp', 'source');
-            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = F.metaLine(it), state = F.stateLabel(it), bolt = /^⚡/.test(state);
-            var shownState = state.replace(/^⚡\s*/, ''), shownKind = kind === 'Sem detalhes' ? '' : kind;   // «Sem detalhes» não diz nada: a linha desaparece (as regras de F.* são as da TV e não mudam)
+            var svc = F.serviceName(it.service), kind = F.kindLine(it), meta = tm(F.metaLine(it)), state = F.stateLabel(it), bolt = /^⚡/.test(state);
+            var shownState = FP.t(state.replace(/^⚡\s*/, '')), shownKind = kind === 'Sem detalhes' ? '' : tl(kind);   // «Sem detalhes» não diz nada: a linha desaparece (as regras de F.* são as da TV e não mudam)
             // um só innerHTML (textos escapados): bem mais barato do que criar 6 nós por cartão quando chegam dezenas de fontes
-            b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-addon">' + esc(it.addon || 'Fonte') + '</span><span class="fp-fs-state">' + (bolt ? BOLT : '') + esc(shownState) + '</span></span>' +
+            b.innerHTML = '<span class="fp-fs-ctop"><span class="fp-fs-addon">' + esc(it.addon || FP.t('Fonte')) + '</span><span class="fp-fs-state">' + (bolt ? BOLT : '') + esc(shownState) + '</span></span>' +
                 (shownKind ? '<span class="fp-fs-kind">' + esc(shownKind) + '</span>' : '') + '<span class="fp-fs-meta">' + esc([svc, meta].filter(Boolean).join(' · ')) + '</span>';
-            b.setAttribute('aria-label', [svc, it.addon, F.groupOf(it.gRank), shownState, kind, meta].filter(Boolean).join(', '));
+            b.setAttribute('aria-label', [svc, it.addon, tl(F.groupOf(it.gRank)), shownState, shownKind, meta].filter(Boolean).join(', '));
             b.addEventListener('click', function () { o.onPick(it.st); });   // sempre ESTA fonte (não a posição, que muda quando chegam outras)
             if (!reduce) b.addEventListener('animationend', function () { b.classList.remove('is-new'); });
             return b;
         }
         function makeGroup(g) {
             var sec = el('section', 'fp-fs-group'); sec.setAttribute('data-rank', String(g.rank));
-            var hd = el('div', 'fp-fs-ghead'), lab = el('h2', 'fp-fs-glabel', g.label), count = el('span', 'fp-fs-gcount');
+            var hd = el('div', 'fp-fs-ghead'), lab = el('h2', 'fp-fs-glabel', tl(g.label)), count = el('span', 'fp-fs-gcount');
             hd.appendChild(lab); hd.appendChild(count); sec.appendChild(hd);
             var wrap = el('div', 'fp-fs-wrap'), row = el('div', 'fp-fs-row');
             var ph = el('div', 'fp-fs-skr'); ph.setAttribute('aria-hidden', 'true'); for (var c = 0; c < 3; c++) ph.appendChild(el('div', 'fp-fs-skc'));   // lugar reservado enquanto se procura: a fila não muda de sítio quando as fontes chegam
@@ -203,7 +206,7 @@
             groups.forEach(function (g, gi) {
                 var gr = groupsBy[g.rank] || (groupsBy[g.rank] = makeGroup(g));
                 var ref = groupsEl.children[gi]; if (ref !== gr.sec) groupsEl.insertBefore(gr.sec, ref || null);
-                if (gr.n !== g.items.length) { gr.n = g.items.length; gr.count.textContent = gr.n ? plural(gr.n) : 'a procurar…'; gr.row.hidden = !gr.n; gr.ph.hidden = !!gr.n; }
+                if (gr.n !== g.items.length) { gr.n = g.items.length; gr.count.textContent = gr.n ? plural(gr.n) : FP.t('a procurar…'); gr.row.hidden = !gr.n; gr.ph.hidden = !!gr.n; }
                 var nodes = g.items.map(function (it) { var en = byIt.get(it); if (!en.node) en.node = makeCard(it); return en.node; });
                 if (!done || (sortPhase === 2 && !sortedSet.has(g.rank))) {   // a procurar: os que já estão ficam onde estão, os novos vão para o fim
                     var inG = new Set(nodes), kept = Array.prototype.filter.call(gr.row.children, function (c) { return inG.has(c); }), ks = new Set(kept);
@@ -228,10 +231,10 @@
         function drawStatus(has) {
             status.replaceChildren();
             if (notice) { var nt = el('div', 'fp-fs-notice', notice); status.appendChild(nt); }
-            if (!done) { var ld = el('div', 'fp-fs-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(has ? 'Procurando mais fontes…' : 'A procurar fontes…')); status.appendChild(ld); }
+            if (!done) { var ld = el('div', 'fp-fs-loading'); ld.appendChild(el('span', 'fp-sheet-spin')); ld.appendChild(document.createTextNode(has ? FP.t('Procurando mais fontes…') : FP.t('A procurar fontes…'))); status.appendChild(ld); }
             else if (!has) {
-                var em = el('div', 'fp-fs-empty'); em.appendChild(el('div', 'fp-fs-empty-t', 'Nenhuma fonte disponível.')); em.appendChild(el('div', 'fp-fs-empty-s', 'Verifica o Real-Debrid/TorBox nos addons.'));
-                var go = el('button', 'fp-sheet-addons', 'Abrir Addons'); go.type = 'button'; go.addEventListener('click', function () { o.onAddons(); }); em.appendChild(go); status.appendChild(em);
+                var em = el('div', 'fp-fs-empty'); em.appendChild(el('div', 'fp-fs-empty-t', FP.t('Nenhuma fonte disponível.'))); em.appendChild(el('div', 'fp-fs-empty-s', FP.t('Verifica o Real-Debrid/TorBox nos addons.')));
+                var go = el('button', 'fp-sheet-addons', FP.t('Abrir Addons')); go.type = 'button'; go.addEventListener('click', function () { o.onAddons(); }); em.appendChild(go); status.appendChild(em);
             }
         }
         // no computador, com rato/teclado, a primeira fonte já fica com o foco (como na TV); no telemóvel nada (não há foco visível no toque)

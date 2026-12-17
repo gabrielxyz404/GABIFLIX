@@ -111,7 +111,7 @@ public class TvCatalogActivity extends TvBase {
         tabs.setGravity(Gravity.CENTER_VERTICAL);
         for (int i = 0; i < service.tabs.length; i++) {
             final int idx = i;
-            TextView t = Ui.textPx(this, service.tabs[i], 32, false, Ui.TEXT);
+            TextView t = Ui.textPx(this, Tr.t(service.tabs[i]), 32, false, Ui.TEXT);
             t.setShadowLayer(0f, 0f, 0f, 0);   // pílulas de contorno: sem sombra
             t.setFocusable(true);
             t.setClickable(true);
@@ -196,7 +196,7 @@ public class TvCatalogActivity extends TvBase {
                     ls.setBounds(0, 0, bm.getWidth(), bm.getHeight());
                     t.setText("");
                     t.setCompoundDrawables(ls, null, null, null);
-                    t.setContentDescription(service.tabs[i]);
+                    t.setContentDescription(Tr.t(service.tabs[i]));
                 }
             }
         }
@@ -482,8 +482,8 @@ public class TvCatalogActivity extends TvBase {
         spotBtns = new LinearLayout(this);
         spotBtns.setOrientation(LinearLayout.HORIZONTAL);
         spotBtns.setClipChildren(false);
-        spotPlay = new Ui.IconBtn(this, "play", "Ver", true);
-        spotMore = new Ui.IconBtn(this, "plus", "Mais Tarde", false);   // põe (ou tira) o título da lista, como na ficha
+        spotPlay = new Ui.IconBtn(this, "play", Tr.t("Ver"), true);
+        spotMore = new Ui.IconBtn(this, "plus", Tr.t("Mais Tarde"), false);   // põe (ou tira) o título da lista, como na ficha
         spotBtns.addView(spotPlay);
         spotBtns.addView(Ui.space(this, 8, 1));
         spotBtns.addView(spotMore);
@@ -515,11 +515,11 @@ public class TvCatalogActivity extends TvBase {
         final Context c = getApplicationContext();
         final JSONObject m = featured;
         Net.async(() -> { Conta.setInLibrary(c, m, add); return true; }, (ok, e) -> {
-            if (e != null && alive()) { android.widget.Toast.makeText(this, "Não foi possível guardar.", android.widget.Toast.LENGTH_SHORT).show(); refreshLater(); }
+            if (e != null && alive()) { android.widget.Toast.makeText(this, Tr.t("Não foi possível guardar."), android.widget.Toast.LENGTH_SHORT).show(); refreshLater(); }
         });
     }
 
-    private void paintLater(boolean in) { spotMore.setLabel(in ? "Na lista" : "Mais Tarde"); spotMore.setIcon(in ? "check" : "plus"); }
+    private void paintLater(boolean in) { spotMore.setLabel(in ? Tr.t("Na lista") : Tr.t("Mais Tarde")); spotMore.setIcon(in ? "check" : "plus"); }
 
     /** o botão diz «Na lista» quando o título em destaque já está na lista */
     private void refreshLater() {
@@ -673,7 +673,7 @@ public class TvCatalogActivity extends TvBase {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             final TextView[] empty = new TextView[1];
-            bar = new TvGenres.Bar(this, sec.title, accent, pad, (g, list) -> {
+            bar = new TvGenres.Bar(this, Tr.t(sec.title), accent, pad, (g, list) -> {
                 if (gen != generation || !alive()) return;
                 if (g < 0) genreSel.remove(sec.file); else genreSel.put(sec.file, g);
                 a.set(null);   // sem comparar as duas listas: a troca é uma só, e não pesa com 2000 títulos
@@ -685,7 +685,7 @@ public class TvCatalogActivity extends TvBase {
             col.addView(bar.view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             FrameLayout body = new FrameLayout(this);
             body.addView(grid);
-            empty[0] = Ui.text(this, "Nenhum título deste género.", 18, false, Ui.MUTED);
+            empty[0] = Ui.text(this, Tr.t("Nenhum título deste género."), 18, false, Ui.MUTED);
             empty[0].setGravity(Gravity.CENTER);
             empty[0].setVisibility(View.GONE);
             body.addView(empty[0], new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -735,7 +735,7 @@ public class TvCatalogActivity extends TvBase {
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setBackground(Ui.round(0x33FFFFFF, Ui.du(this, 24)));
         seg.setPadding(Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6));
-        String[] names = {"Filmes", "Séries"};
+        String[] names = {Tr.t("Filmes"), Tr.t("Séries")};
         for (int i = 0; i < 2; i++) {
             final int idx = i;
             TextView t = Ui.textPx(this, names[i], 28, true, 0xFFFFFFFF);
@@ -822,7 +822,7 @@ public class TvCatalogActivity extends TvBase {
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setBackground(Ui.round(0xFF24100F, Ui.du(this, 12)));
         seg.setPadding(Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6), Ui.du(this, 6));
-        String[] names = {"Tudo", "Filmes", "Séries"};
+        String[] names = {Tr.t("Tudo"), Tr.t("Filmes"), Tr.t("Séries")};
         segSel = 0;
         for (int i = 0; i < 3; i++) {
             final int idx = i;
@@ -955,7 +955,7 @@ public class TvCatalogActivity extends TvBase {
 
         for (Services.Section sec : secs) {
             Row r = new Row();
-            r.title = sec.title;
+            r.title = Tr.t(sec.title);
             r.numbered = sec.numbered || sec.top10;
             r.cont = sec.cont;
             rows.slots.add(r);
@@ -1001,7 +1001,7 @@ public class TvCatalogActivity extends TvBase {
                         JSONObject g = gs.optJSONObject(i);
                         if (g == null) continue;
                         Row gr = new Row();
-                        gr.title = g.optString("title");
+                        gr.title = Tr.t(g.optString("title"));
                         gr.metas = cap(Conta.metas(g.optJSONArray("metas")), 30);
                         gr.loaded = true;
                         rows.slots.add(at++, gr);
@@ -1066,11 +1066,11 @@ public class TvCatalogActivity extends TvBase {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        TextView t = Ui.text(this, retryable ? "Não foi possível carregar. Verifica a ligação à internet." : "Nada por aqui.", 18, false, Ui.MUTED);
+        TextView t = Ui.text(this, retryable ? Tr.t("Não foi possível carregar. Verifica a ligação à internet.") : Tr.t("Nada por aqui."), 18, false, Ui.MUTED);
         t.setGravity(Gravity.CENTER);
         box.addView(t);
         if (retryable) {
-            TextView b = Ui.button(this, "Tentar de novo", 0xFFFFFFFF, 0xFF000000);
+            TextView b = Ui.button(this, Tr.t("Tentar de novo"), 0xFFFFFFFF, 0xFF000000);
             b.setOnClickListener(v -> retryNow());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.topMargin = Ui.dp(this, 18);
@@ -1241,10 +1241,10 @@ public class TvCatalogActivity extends TvBase {
         String sub = "";
         if (st != null && st.optLong("duration") > 0) {
             long off = st.optLong("timeOffset") / 60000, dur = st.optLong("duration") / 60000;
-            sub = "Parou em " + off + " min de " + dur + " min";
+            sub = Tr.f("Parou em %d min de %d min", off, dur);
         }
         new TvSheet(this, item, sub)
-                .action("✕   Remover do Continuar a ver", () -> {
+                .action("✕   " + Tr.t("Remover do Continuar a ver"), () -> {
                     int pos = r.metas.indexOf(item), at = rows.shown.indexOf(r);
                     r.metas.remove(item);
                     r.focus = Math.min(Math.max(pos, 0), r.metas.size() - 1);
@@ -1256,8 +1256,8 @@ public class TvCatalogActivity extends TvBase {
                     Context c = getApplicationContext();
                     Net.async(() -> { Conta.rewind(c, item.optString("_id")); return true; }, (ok, e) -> {});
                 })
-                .action("Abrir a página (escolher outra fonte)", () -> PosterAdapter.open(this, item))
-                .action("Cancelar", null)
+                .action(Tr.t("Abrir a página (escolher outra fonte)"), () -> PosterAdapter.open(this, item))
+                .action(Tr.t("Cancelar"), null)
                 .show();
     }
 
@@ -1367,7 +1367,7 @@ public class TvCatalogActivity extends TvBase {
 
     // ---------- textos de estado ----------
 
-    private TextView loading() { return message("A carregar…"); }
+    private TextView loading() { return message(Tr.t("A carregar…")); }
 
     private TextView message(String s) {
         TextView t = Ui.text(this, s, 18, false, Ui.MUTED);

@@ -33,7 +33,7 @@
         if (canOpen) {
             // ligação a sério (tecla Enter, pressão longa para copiar, nome lido como ligação); o clique faz o mesmo de sempre: abre fora só por escolha do utilizador
             var url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(c.yt);
-            var b = el('a', 'fp-tr-open', 'Abrir no YouTube'); b.href = url; b.target = '_blank'; b.rel = 'noopener noreferrer'; b.setAttribute('data-fp', 'trailer-open');
+            var b = el('a', 'fp-tr-open', FP.t('Abrir no YouTube')); b.href = url; b.target = '_blank'; b.rel = 'noopener noreferrer'; b.setAttribute('data-fp', 'trailer-open');
             b.addEventListener('click', function (e) { e.preventDefault(); w.open(url, '_blank'); });
             m.appendChild(b);
         }
@@ -44,9 +44,9 @@
     function loaded(c) { if (c.load) { c.load.remove(); c.load = null; } }
 
     function onError(c, code) {
-        if (code === 100) return message(c, 'Este trailer já não está disponível.', false);
-        if (code === 101 || code === 150 || code === 152 || code === 153) return message(c, 'Este trailer não pode ser visto dentro da app.', true);
-        message(c, 'Não foi possível tocar o trailer.', true);
+        if (code === 100) return message(c, FP.t('Este trailer já não está disponível.'), false);
+        if (code === 101 || code === 150 || code === 152 || code === 153) return message(c, FP.t('Este trailer não pode ser visto dentro da app.'), true);
+        message(c, FP.t('Não foi possível tocar o trailer.'), true);
     }
 
     function start(c) {
@@ -58,14 +58,14 @@
                     onStateChange: function (e) { if (e && (e.data === 1 || e.data === 3)) { c.started = true; clearTimeout(c.timer); loaded(c); } },
                     onError: function (e) { if (cur === c) onError(c, e && e.data); }
                 } });
-            } catch (e) { message(c, 'Não foi possível tocar o trailer.', true); }
+            } catch (e) { message(c, FP.t('Não foi possível tocar o trailer.'), true); }
         }
-        c.timer = setTimeout(function () { if (cur === c && !c.started) message(c, 'O trailer demorou demasiado a abrir.', true); }, START_MS);
+        c.timer = setTimeout(function () { if (cur === c && !c.started) message(c, FP.t('O trailer demorou demasiado a abrir.'), true); }, START_MS);
         if (w.YT && w.YT.Player) return make();
         var prev = w.onYouTubeIframeAPIReady;
         w.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') try { prev(); } catch (e) {} if (cur === c) make(); };
         var s = document.createElement('script'); s.src = API; s.async = true;
-        s.onerror = function () { if (cur === c) message(c, 'Sem ligação ao YouTube. Tenta de novo mais tarde.', true); };
+        s.onerror = function () { if (cur === c) message(c, FP.t('Sem ligação ao YouTube. Tenta de novo mais tarde.'), true); };
         document.head.appendChild(s);
     }
 
@@ -75,14 +75,14 @@
             yt = String(yt || '');
             if (!YT_ID.test(yt)) return false;
             close();
-            var box = el('div', 'fp-tr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Trailer' + (name ? ' de ' + name : '')); box.setAttribute('data-fp', 'trailer-view');
+            var box = el('div', 'fp-tr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', name ? FP.t('Trailer de {n}', { n: name }) : FP.t('Trailer')); box.setAttribute('data-fp', 'trailer-view');
             var head = el('div', 'fp-tr-head');
-            head.appendChild(el('div', 'fp-tr-title', name ? name + ' · Trailer' : 'Trailer'));
-            var x = el('button', 'fp-tr-close'); x.type = 'button'; x.setAttribute('aria-label', 'Fechar trailer'); x.setAttribute('data-fp', 'trailer-close'); x.appendChild(FP.line('close'));
+            head.appendChild(el('div', 'fp-tr-title', name ? name + ' · ' + FP.t('Trailer') : FP.t('Trailer')));
+            var x = el('button', 'fp-tr-close'); x.type = 'button'; x.setAttribute('aria-label', FP.t('Fechar trailer')); x.setAttribute('data-fp', 'trailer-close'); x.appendChild(FP.line('close'));
             head.appendChild(x);
             var stage = el('div', 'fp-tr-stage');
             var ifr = document.createElement('iframe');
-            ifr.className = 'fp-tr-frame'; ifr.title = 'Trailer'; ifr.setAttribute('data-fp', 'trailer-frame');
+            ifr.className = 'fp-tr-frame'; ifr.title = FP.t('Trailer'); ifr.setAttribute('data-fp', 'trailer-frame');
             ifr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
             ifr.setAttribute('allowfullscreen', '');
             ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
@@ -90,7 +90,7 @@
             var origin = /^https?:/.test(location.protocol) ? location.origin : '';
             ifr.src = EMBED + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&enablejsapi=1' + (origin ? '&origin=' + encodeURIComponent(origin) : '');
             stage.appendChild(ifr);
-            var load = el('div', 'fp-tr-load'); load.setAttribute('role', 'status'); load.appendChild(el('span', 'fp-tr-spin')); load.appendChild(el('span', null, 'A carregar…')); load.firstChild.setAttribute('aria-hidden', 'true');
+            var load = el('div', 'fp-tr-load'); load.setAttribute('role', 'status'); load.appendChild(el('span', 'fp-tr-spin')); load.appendChild(el('span', null, FP.t('A carregar…'))); load.firstChild.setAttribute('aria-hidden', 'true');
             stage.appendChild(load);
             box.appendChild(head); box.appendChild(stage);
             var end = el('span', 'fp-tr-end'); end.tabIndex = 0; end.setAttribute('aria-hidden', 'true'); box.appendChild(end);   // depois do leitor do YouTube (onde o teclado já não chega daqui): o Tab que sai dele cai aqui e volta ao ✕

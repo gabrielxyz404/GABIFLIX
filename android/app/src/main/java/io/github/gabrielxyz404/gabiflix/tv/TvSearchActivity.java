@@ -48,7 +48,7 @@ public class TvSearchActivity extends TvBase {
         root.setPadding(Ui.safeX(this), Ui.safeY(this), Ui.safeX(this), 0);   // zona segura (5 %)
 
         input = new EditText(this);
-        input.setHint("Pesquisar filmes e séries");
+        input.setHint(Tr.t("Pesquisar filmes e séries"));
         input.setHintTextColor(0x80FFFFFF);
         input.setTextColor(Ui.TEXT);
         input.setTextSize(20);
@@ -144,7 +144,7 @@ public class TvSearchActivity extends TvBase {
         String q = input.getText().toString().trim();
         final int my = ++seq;
         if (q.length() < 2) { adapter.set(null); status.setText(""); return; }
-        status.setText("A procurar…");
+        status.setText(Tr.t("A procurar…"));
         final Set<String> lids = new HashSet<>();
         Net.async(() -> {
             // 1) nos catálogos do FramePlay, pelo nome em português (aparece já, sem esperar o Cinemeta); 2) no Cinemeta, para o resto
@@ -153,19 +153,19 @@ public class TvSearchActivity extends TvBase {
             if (!local.isEmpty()) Net.MAIN.post(() -> {
                 if (my != seq || !alive()) return;
                 show(local, q);
-                status.setText(local.size() + " resultados · a procurar mais…");
+                status.setText(Tr.f("%d resultados · a procurar mais…", local.size()));
                 focusGridIfReady();
             });
             return LocalSearch.merge(local, Conta.search(q));
         }, (list, err) -> {
             if (my != seq || !alive()) return;
             if (list == null) {   // falhou (sem internet, servidor parado): diz isso em vez de "nada encontrado", e mantém o que já apareceu da busca local
-                status.setText(adapter.getItemCount() > 0 ? adapter.getItemCount() + " resultados · sem ligação para procurar mais" : "Não foi possível pesquisar. Verifica a ligação à internet.");
+                status.setText(adapter.getItemCount() > 0 ? Tr.f("%d resultados · sem ligação para procurar mais", adapter.getItemCount()) : Tr.t("Não foi possível pesquisar. Verifica a ligação à internet."));
                 return;
             }
             list = LocalSearch.clean(list, q, lids, LocalSearch.POSTER_FAILED);
             show(list, q);
-            status.setText(list.isEmpty() ? "Nada encontrado para \"" + q + "\"." : list.size() + " resultados");
+            status.setText(list.isEmpty() ? Tr.f("Nada encontrado para \"%s\".", q) : Tr.f("%d resultados", list.size()));
             if (list.isEmpty()) focusWhenResults = false; else focusGridIfReady();
         });
     }

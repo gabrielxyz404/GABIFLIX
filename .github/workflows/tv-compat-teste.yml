@@ -20,6 +20,8 @@ jobs:
         minsdk: [21, 24]
     steps:
       - uses: actions/checkout@v4
+      - name: Textos da TV em dia (pt, en, es, fr, de)
+        run: python3 tools/tv-textos/gerar.py --check
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

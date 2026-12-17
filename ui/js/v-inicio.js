@@ -22,7 +22,7 @@
 
     // ---------- logótipo: só o nome, «Frame» a branco e «Play» a #F2434D, em Poppins 700 (sem o cubo) ----------
     function logo() {
-        var a = el('button', 'fp-ini-logo'); a.type = 'button'; a.setAttribute('aria-label', 'FramePlay, voltar ao topo'); a.setAttribute('translate', 'no'); a.setAttribute('data-fp', 'ini-logo');
+        var a = el('button', 'fp-ini-logo'); a.type = 'button'; a.setAttribute('aria-label', FP.t('FramePlay, voltar ao topo')); a.setAttribute('translate', 'no'); a.setAttribute('data-fp', 'ini-logo');
         var wm = el('span', 'fp-ini-wm'); wm.setAttribute('aria-hidden', 'true'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
         a.appendChild(wm);
         return a;
@@ -38,7 +38,7 @@
 
         // ---- topo fixo: menu (esquerda) e nome FramePlay (centro); a pesquisa está na barra de baixo; sem botão de voltar, sem desfoque ----
         var top = el('header', 'fp-ini-top'); top.setAttribute('data-fp', 'ini-top');
-        var menuBtn = el('button', 'fp-ini-round fp-ini-menubtn'); menuBtn.type = 'button'; menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.setAttribute('aria-haspopup', 'menu'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.appendChild(FP.svg(FP.ICON.menu, 20, false, 1.8));
+        var menuBtn = el('button', 'fp-ini-round fp-ini-menubtn'); menuBtn.type = 'button'; menuBtn.setAttribute('aria-label', FP.t('Menu')); menuBtn.setAttribute('aria-haspopup', 'menu'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.appendChild(FP.svg(FP.ICON.menu, 20, false, 1.8));
         var menuPop = el('div', 'fp-menu'); menuPop.hidden = true; menuPop.setAttribute('role', 'menu');
         function closeMenu() { menuPop.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.classList.remove('is-open'); document.removeEventListener('click', away, true); document.removeEventListener('keydown', onKey, true); }
         function away(e) { if (!menuPop.contains(e.target) && !menuBtn.contains(e.target)) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }
@@ -55,9 +55,9 @@
         later(function () { closeMenu(); w.removeEventListener('hashchange', closeMenu); FP.closeMenu = prevClose; });
         var lg = logo(); lg.addEventListener('click', function () { try { w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { w.scrollTo(0, 0); } });
         if (mac) {   // Mac: nome à esquerda, campo de pesquisa ao centro e menu à direita; o DOM segue a ordem visual (o Tab vai da esquerda para a direita)
-            var find = el('a', 'fp-ini-find'); find.href = '#/search'; find.setAttribute('data-fp', 'ini-find'); find.setAttribute('aria-label', 'Pesquisar filmes e séries');
+            var find = el('a', 'fp-ini-find'); find.href = '#/search'; find.setAttribute('data-fp', 'ini-find'); find.setAttribute('aria-label', FP.t('Pesquisar filmes e séries'));
             if (FP.app === 'mac') find.setAttribute('aria-keyshortcuts', 'Meta+F');
-            find.appendChild(FP.svg(SEARCH, 18, false, 1.8)); find.appendChild(el('span', 'fp-ini-find-t', 'Pesquisar filmes e séries'));
+            find.appendChild(FP.svg(SEARCH, 18, false, 1.8)); find.appendChild(el('span', 'fp-ini-find-t', FP.t('Pesquisar filmes e séries')));
             if (FP.app === 'mac') { var fk = el('kbd', 'fp-kbd fp-ini-find-k', '\u2318F'); fk.setAttribute('aria-hidden', 'true'); find.appendChild(fk); }
             find.addEventListener('click', function (e) { e.preventDefault(); FP.router.go('#/search'); });
             top.appendChild(lg); top.appendChild(find); top.appendChild(menuBtn); top.appendChild(menuPop);
@@ -71,8 +71,8 @@
         var heroEl = hero(mac);
 
         // ---- fila de serviços ----
-        var svcSec = el('section', 'fp-ini-sec'); svcSec.setAttribute('aria-label', 'Os teus serviços');
-        svcSec.appendChild(el('h2', 'fp-ini-h', 'Os teus serviços'));
+        var svcSec = el('section', 'fp-ini-sec'); svcSec.setAttribute('aria-label', FP.t('Os teus serviços'));
+        svcSec.appendChild(el('h2', 'fp-ini-h', FP.t('Os teus serviços')));
         var svcTrack = el('div', 'fp-ini-track fp-ini-svcs'), svcBtns = [];
         FP.SERVICES.forEach(function (s) {
             var b = el('button', 'fp-nv-svc fp-ini-svc'); b.type = 'button'; b.setAttribute('data-service', s.id); b.setAttribute('aria-label', s.name);
@@ -93,8 +93,8 @@
         // mosaicos de cor lisa (css) no telemóvel e no Mac: já não há vidro desenhado em canvas (9 PNG a menos no arranque)
 
         // ---- Continuar a ver (só aqui, não nos serviços) ----
-        var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', 'Continuar a ver');
-        cwSec.appendChild(el('h2', 'fp-ini-h', 'Continuar a ver'));
+        var cwSec = el('section', 'fp-ini-sec fp-nv-cw'); cwSec.hidden = true; cwSec.setAttribute('aria-label', FP.t('Continuar a ver'));
+        cwSec.appendChild(el('h2', 'fp-ini-h', FP.t('Continuar a ver')));
         var cwBox = el('div', 'fp-ini-track fp-ini-cw'); cwSec.appendChild(cwBox);
         var cwNodes = {};   // a fila só muda o que mudou: os cartões que já lá estão ficam (a imagem não volta a esmaecer, o dedo e o foco não se perdem)
         function paintContinue() {
@@ -224,11 +224,11 @@
 
     // ---------- destaque ----------
     function hero(mac) {
-        var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', 'Destaque'); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
+        var box = el('section', 'fp-ini-hero is-loading'); box.setAttribute('aria-label', FP.t('Destaque')); box.setAttribute('aria-roledescription', 'carrossel'); box.setAttribute('data-fp', 'ini-hero');
         var N = 5, idx = -1, timer = 0, busy = 0, first = true, steps = 0, onScreen = true, touching = false;   // carrossel de 5 destaques (os cinco primeiros serviços)
         var slides = FP.SERVICES.slice(0, N).map(function (s) { return { s: s, p: null }; });
         var stage = el('div', 'fp-ini-stage'); box.appendChild(stage);
-        var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', 'Escolher destaque');
+        var pager = el('div', 'fp-ini-pager'), pts = []; pager.setAttribute('role', 'group'); pager.setAttribute('aria-label', FP.t('Escolher destaque'));
         slides.forEach(function (sl, i) {
             var d = el('button', 'fp-ini-pg'); d.type = 'button'; d.setAttribute('aria-label', 'Destaque ' + (i + 1) + ': ' + sl.s.name);
             d.addEventListener('click', function () { go(i, i >= idx ? 1 : -1, true); }); pts.push(d); pager.appendChild(d);
@@ -258,7 +258,7 @@
             var b = el('button', 'fp-ini-btn is-later'); b.type = 'button'; b.setAttribute('data-fp', 'hero-later');
             var ic = null, tx = el('span', 'fp-ini-btn-t');
             function paint() {
-                var on = FP.store.inLibrary(m.id), label = on ? 'Em Mais tarde' : 'Mais tarde';
+                var on = FP.store.inLibrary(m.id), label = on ? FP.t('Em Mais tarde') : FP.t('Mais tarde');
                 b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); tx.textContent = label; b.setAttribute('aria-label', label); b.title = label;
                 var nic = FP.svg(on ? ICO_CHECK : ICO_PLUS, 18, false, 2);
                 if (ic) b.replaceChild(nic, ic); else b.insertBefore(nic, tx);
@@ -281,17 +281,17 @@
             var cv = null;
             // sem vidro em canvas (telemóvel e Mac): o texto fica diretamente sobre a imagem, com um degradê estático por baixo (css)
             var badges = el('div', 'fp-ini-badges');
-            var tag = el('span', 'fp-ini-tag', 'Em alta ' + (ART[s.id] || 'no') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
-            if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? 'Série' : 'Filme'));
+            var tag = el('span', 'fp-ini-tag', FP.lang() === 'pt' ? 'Em alta ' + (ART[s.id] || 'no') + ' ' : FP.t('Em alta em') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
+            if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? FP.t('Série') : FP.t('Filme')));
             panel.appendChild(badges);
             var len = String(m.name || '').length;
             panel.appendChild(el('h2', 'fp-ini-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m.name || ''));
-            var gn = (m.g || []).slice(0, 2).map(function (k) { return GENRE_NAMES[k]; }).filter(Boolean);
-            var meta = [m.releaseInfo, m.type === 'series' ? 'Série' : 'Filme'].concat(gn).filter(Boolean).join(' · ');
+            var gn = (m.g || []).slice(0, 2).map(function (k) { return FP.t(GENRE_NAMES[k]); }).filter(Boolean);
+            var meta = [m.releaseInfo, m.type === 'series' ? FP.t('Série') : FP.t('Filme')].concat(gn).filter(Boolean).join(' · ');
             if (meta) panel.appendChild(el('div', 'fp-ini-meta', meta));
             var act = el('div', 'fp-ini-actions');
-            var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, 'Ver'));
-            var info = el('button', 'fp-ini-btn is-info'); info.type = 'button'; info.setAttribute('data-fp', 'hero-info'); info.setAttribute('aria-label', 'Detalhes'); info.title = 'Detalhes'; info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-ini-btn-t', 'Detalhes'));
+            var play = el('button', 'fp-ini-btn is-primary'); play.type = 'button'; play.setAttribute('data-fp', 'hero-play'); play.appendChild(FP.svg('M7 4.5v15l13-7.5z', 14, true)); play.appendChild(el('span', null, FP.t('Ver')));
+            var info = el('button', 'fp-ini-btn is-info'); info.type = 'button'; info.setAttribute('data-fp', 'hero-info'); info.setAttribute('aria-label', FP.t('Detalhes')); info.title = FP.t('Detalhes'); info.appendChild(FP.svg(ICO_INFO, 18, false, 2)); info.appendChild(el('span', 'fp-ini-btn-t', FP.t('Detalhes')));
             play.addEventListener('click', function () { FP.openTitle(m, s.id); }); info.addEventListener('click', function () { FP.openTitle(m, s.id); });
             panel.querySelector('.fp-ini-title').addEventListener('click', function () { FP.openTitle(m, s.id); });   // tocar ou clicar no título abre a ficha (o botão «i» já não aparece)
             act.appendChild(play); var lb = laterBtn(m); act.appendChild(lb); act.appendChild(info); panel.appendChild(act);
@@ -328,7 +328,7 @@
                 });
             })(i);
         }
-        function emptyHero() { var p = el('div', 'fp-ini-panel'); p.appendChild(el('span', 'fp-ini-tag', 'FramePlay')); p.appendChild(el('h2', 'fp-ini-title', 'Escolhe um serviço')); return p; }
+        function emptyHero() { var p = el('div', 'fp-ini-panel'); p.appendChild(el('span', 'fp-ini-tag', 'FramePlay')); p.appendChild(el('h2', 'fp-ini-title', FP.t('Escolhe um serviço'))); return p; }
         // roda de 8 em 8 s e pára depois de uma volta inteira (volta ao primeiro e fica); um toque, o rato ou as setas pedem uma volta nova. Só há relógio com o destaque
         // à vista: escondida a janela ou fora do ecrã, não há temporizador nenhum (retoma ao voltar). Quieto com o rato (só ecrãs com rato: no toque o :hover fica preso
         // no último sítio tocado e parava o destaque para sempre), o dedo em baixo, o foco do teclado ou o menu aberto.

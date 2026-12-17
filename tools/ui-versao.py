@@ -10,6 +10,8 @@ import hashlib, os, re, sys
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ui')
 INDICE = os.path.join(RAIZ, 'index.html')
 PADRAO = re.compile(r'((?:href|src)="((?:css|js)/[^"?]+))\?v=[^"]*"')
+# dicionários de línguas, pedidos pelo script em linha do índice ('js/i18n/en.js?v=...')
+PADRAO_I18N = re.compile(r"((js/i18n/([a-z]+)\.js))\?v=[0-9a-f]*'")
 
 
 def versao(rel):
@@ -22,6 +24,7 @@ def main():
     with open(INDICE, encoding='utf-8', newline='') as f:
         antes = f.read()
     depois = PADRAO.sub(lambda m: '%s?v=%s"' % (m.group(1), versao(m.group(2))), antes)
+    depois = PADRAO_I18N.sub(lambda m: "%s?v=%s'" % (m.group(1), versao(m.group(2)) if os.path.exists(os.path.join(RAIZ, m.group(2))) else '0'), depois)
     if depois == antes:
         print('ui/index.html: versões em dia')
         return 0

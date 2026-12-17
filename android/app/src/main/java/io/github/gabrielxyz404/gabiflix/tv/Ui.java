@@ -491,7 +491,7 @@ final class Ui {
         TextView t = text(c, label, 17, true, Color.WHITE);
         t.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF000000, 0xFFFFFFFF}));
         row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView st = text(c, on ? "Ligado" : "Desligado", 15, true, 0xFFB8B8C2);
+        TextView st = text(c, on ? Tr.t("Ligado") : Tr.t("Desligado"), 15, true, 0xFFB8B8C2);
         st.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF3F3F4A, 0xFFB8B8C2}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.rightMargin = dp(c, 12);
@@ -503,7 +503,7 @@ final class Ui {
     /** o estado novo do interruptor de uma linha de {@link #switchRow} */
     static void setSwitchRow(LinearLayout row, boolean on) {
         ((Toggle) row.getChildAt(2)).set(on);
-        ((TextView) row.getChildAt(1)).setText(on ? "Ligado" : "Desligado");
+        ((TextView) row.getChildAt(1)).setText(on ? Tr.t("Ligado") : Tr.t("Desligado"));
     }
 
     /** escala do desenho de 1920x1080 para este ecrã (pela altura): os tamanhos «em px a 1080p» dos desenhos valem com qualquer densidade */

@@ -60,7 +60,7 @@
     function updateContinue(b, it) {
         b._it = it;
         var k = FP.store.card(it);
-        b.setAttribute('aria-label', [it.name || 'Título', k.line2, k.badge].filter(Boolean).join(', '));
+        b.setAttribute('aria-label', [it.name || FP.t('Título'), k.line2, k.badge].filter(Boolean).join(', '));
         if (it.type) b.setAttribute('data-type', it.type); else b.removeAttribute('data-type');
         setText(b.querySelector('.fp-nv-wide-name'), it.name || '');
         setText(b.querySelector('.fp-nv-wide-sub'), k.line2);
@@ -80,7 +80,7 @@
             if (g) b.style.setProperty('--gf-grad', 'linear-gradient(90deg, ' + g.join(', ') + ')');
             b.style.setProperty('--gf-tint1', g ? g[0] : color); b.style.setProperty('--gf-tint2', g ? g[1] : color);
             b.appendChild(el('span', 'fp-card-name' + (g ? ' fp-grad-text' : ''), s.name));
-            b.appendChild(el('span', 'fp-card-hint', wide ? 'Cinema, clássicos e o que não está nos streamings' : 'Ver catálogo'));
+            b.appendChild(el('span', 'fp-card-hint', wide ? FP.t('Cinema, clássicos e o que não está nos streamings') : FP.t('Ver catálogo')));
             b.addEventListener('pointerdown', function () { FP.data.home(s.id).catch(function () {}); }, { passive: true });
             b.addEventListener('click', function () { FP.router.go('#/servico/' + s.id); });
             grid.appendChild(b);

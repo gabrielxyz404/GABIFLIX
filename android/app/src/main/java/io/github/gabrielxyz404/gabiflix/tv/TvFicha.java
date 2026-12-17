@@ -129,7 +129,7 @@ final class TvFicha {
      * "Ver · T1 E1", "Continuar · T2 E5 · 37 min".
      */
     static String playLabel(boolean resume, int remainMin, String episode) {
-        StringBuilder b = new StringBuilder(resume ? "Continuar" : "Ver");
+        StringBuilder b = new StringBuilder(resume ? Tr.t("Continuar") : Tr.t("Ver"));
         if (episode != null && !episode.isEmpty()) b.append(" · ").append(episode);
         if (resume && remainMin > 0) b.append(" · ").append(remainMin).append(" min");
         return b.toString();
@@ -137,7 +137,7 @@ final class TvFicha {
 
     /** "T2 E5" (ou "Especial E3") */
     static String episodeTag(int season, int episode) {
-        return (season == 0 ? "Especial" : "T" + season) + " E" + episode;
+        return (season == 0 ? Tr.t("Especial") : "T" + season) + " E" + episode;
     }
 
     /** nome do serviço em maiúsculas para "NETFLIX APRESENTA" */

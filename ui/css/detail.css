@@ -148,7 +148,7 @@
 .fp-d-ep-name { font-size: 0.9rem; color: rgba(255,255,255,0.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-d-ep-date { font-size: max(11px, 0.78rem); color: rgba(255,255,255,0.45); font-variant-numeric: tabular-nums; }
 .fp-d-ep-seen { font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.6); }
-.fp-d-ep.is-next .fp-d-ep-num::after { content: "  •  próximo"; font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.55); }
+.fp-d-ep.is-next .fp-d-ep-num::after { content: "  •  " attr(data-next); font-weight: 600; font-size: 0.78rem; color: rgba(255,255,255,0.55); }
 
 /* esqueleto enquanto carrega */
 

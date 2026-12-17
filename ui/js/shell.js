@@ -68,14 +68,14 @@
         rootEl.addEventListener('click', function (e) { if (e.target === rootEl) close(); });
         var c = el('div', 'fp-sheet-card fp-cw-card'); c.setAttribute('role', 'dialog');
         var head = el('div', 'fp-sheet-head'), tt = el('div', 'fp-sheet-titles');
-        tt.appendChild(el('div', 'fp-sheet-title', item.name || 'Título')); tt.appendChild(el('div', 'fp-sheet-sub', 'Continuar a ver')); head.appendChild(tt);
-        var x = el('button', 'fp-sheet-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fechar'); x.addEventListener('click', close); head.appendChild(x); c.appendChild(head);
+        tt.appendChild(el('div', 'fp-sheet-title', item.name || FP.t('Título'))); tt.appendChild(el('div', 'fp-sheet-sub', FP.t('Continuar a ver'))); head.appendChild(tt);
+        var x = el('button', 'fp-sheet-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', FP.t('Fechar')); x.addEventListener('click', close); head.appendChild(x); c.appendChild(head);
         var list = el('div', 'fp-sheet-list');
         var rm = el('button', 'fp-sheet-item fp-cw-remove'); rm.type = 'button'; rm.setAttribute('data-fp', 'cw-remove');
-        rm.appendChild(el('span', 'fp-sheet-q', 'Remover de Continuar a ver')); rm.appendChild(el('span', 'fp-sheet-d', 'A linha do tempo volta para o início.'));
+        rm.appendChild(el('span', 'fp-sheet-q', FP.t('Remover de Continuar a ver'))); rm.appendChild(el('span', 'fp-sheet-d', FP.t('A linha do tempo volta para o início.')));
         rm.addEventListener('click', function () { FP.store.rewind(item._id).catch(function () {}); close(); });
         list.appendChild(rm);
-        var cancel = el('button', 'fp-sheet-item fp-cw-cancel'); cancel.type = 'button'; cancel.appendChild(el('span', 'fp-sheet-q', 'Cancelar')); cancel.addEventListener('click', close); list.appendChild(cancel);
+        var cancel = el('button', 'fp-sheet-item fp-cw-cancel'); cancel.type = 'button'; cancel.appendChild(el('span', 'fp-sheet-q', FP.t('Cancelar'))); cancel.addEventListener('click', close); list.appendChild(cancel);
         c.appendChild(list); rootEl.appendChild(c); document.body.appendChild(rootEl);
     };
 
@@ -92,7 +92,7 @@
         w.__fpUpdating = true;
         try { var N = (w.FramePlayNative || w.GabiFlixNative); if (N && typeof N.checkUpdate === 'function' && /GabiFlixApp\//.test(navigator.userAgent) && !/GabiFlixApp\/mac/.test(navigator.userAgent)) N.checkUpdate(); } catch (e) {}
         var o = el('div', 'fp-updating'); o.setAttribute('role', 'status');
-        var box = el('div', 'fp-updating-box'); box.appendChild(el('span', 'fp-updating-spin')); box.appendChild(el('span', null, 'A atualizar o FramePlay…')); o.appendChild(box); document.body.appendChild(o);
+        var box = el('div', 'fp-updating-box'); box.appendChild(el('span', 'fp-updating-spin')); box.appendChild(el('span', null, FP.t('A atualizar o FramePlay…'))); o.appendChild(box); document.body.appendChild(o);
         var tasks = [];
         if ('serviceWorker' in navigator) tasks.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }).catch(function () {}));
         if (w.caches && caches.keys) tasks.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }).catch(function () {}));
@@ -123,22 +123,22 @@
         top = el('nav', 'fp-top'); top.hidden = true;
         logoBox = el('div', 'fp-logo');
         var img = el('img', 'fp-logo-img'); if (FP.app !== 'mac') { img.src = '../images/symbol.png'; img.alt = ''; img.width = 35; img.height = 35; img.style.opacity = 1; }   // Mac: sem o cubo antigo (o nome «Frame»+«Play» está no botão do Início)
-        titleEl = el('span', 'fp-logo-title', 'Início');
+        titleEl = el('span', 'fp-logo-title', FP.t('Início'));
         // o nome «Frame»+«Play» do Início (mesmas classes, v-inicio.js/inicio.css): só aparece no topo compacto do telemóvel (aspeto.css), no lugar do cubo
         var wm = el('span', 'fp-ini-wm fp-logo-wm'); wm.setAttribute('aria-hidden', 'true'); wm.setAttribute('translate', 'no'); wm.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); wm.appendChild(el('span', 'fp-ini-wm-b', 'Play'));
         logoBox.appendChild(img); logoBox.appendChild(wm); logoBox.appendChild(titleEl);
-        backBtn = el('button', 'fp-top-btn fp-top-back'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', 'Voltar'); backBtn.appendChild(FP.svg(FP.ICON.back, 24)); backBtn.addEventListener('click', FP.router.back);
+        backBtn = el('button', 'fp-top-btn fp-top-back'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', FP.t('Voltar')); backBtn.appendChild(FP.svg(FP.ICON.back, 24)); backBtn.addEventListener('click', FP.router.back);
         (function () { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 512 512'); sv.setAttribute('class', 'fp-nf-back'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M328 112 184 255.999l144 144'); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor'); pa.setAttribute('stroke-width', '48'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round'); sv.appendChild(pa); backBtn.appendChild(sv); })();
-        nfTitle = el('h2', 'fp-nf-title', 'Página não encontrada!'); nfTitle.hidden = true;
+        nfTitle = el('h2', 'fp-nf-title', FP.t('Página não encontrada!')); nfTitle.hidden = true;
         searchBar = el('div', 'fp-search-bar');
-        var sin = el('input', 'fp-search-input'); sin.type = 'text'; sin.setAttribute('autocomplete', 'off'); sin.setAttribute('autocorrect', 'off'); sin.spellcheck = false; sin.placeholder = 'Pesquisa ou cola o link'; sin.setAttribute('aria-label', 'Pesquisar'); sin.setAttribute('data-fp', 'search-input');
+        var sin = el('input', 'fp-search-input'); sin.type = 'text'; sin.setAttribute('autocomplete', 'off'); sin.setAttribute('autocorrect', 'off'); sin.spellcheck = false; sin.placeholder = FP.t('Pesquisa ou cola o link'); sin.setAttribute('aria-label', FP.t('Pesquisar')); sin.setAttribute('data-fp', 'search-input');
         sin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); FP.searchGo(sin.value); } });
         if (FP.app === 'mac') searchBar.appendChild(FP.line('search', 18));   // Mac: o ícone do campo largo (o mesmo do Início)
         searchBar.appendChild(sin); FP.searchInput = sin;
         if (FP.app === 'mac') { sin.setAttribute('aria-keyshortcuts', 'Meta+F'); var kf = el('kbd', 'fp-kbd fp-search-kbd', '\u2318F'); kf.setAttribute('aria-hidden', 'true'); searchBar.appendChild(kf); }   // Mac: a dica do atalho (some ao focar ou escrever; css/mac.css)
         var space = el('div', 'fp-top-space');
-        var fs = el('button', 'fp-top-btn fp-top-fs'); fs.type = 'button'; fs.setAttribute('aria-label', 'Ecrã inteiro'); fs.title = 'Ecrã inteiro'; fs.appendChild(icon('fs', 24)); fs.addEventListener('click', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
-        var menu = el('button', 'fp-top-btn fp-top-menu'); menu.type = 'button'; menu.setAttribute('aria-label', 'Menu'); menu.setAttribute('aria-expanded', 'false'); menu.appendChild(el('i', 'fp-burger'));
+        var fs = el('button', 'fp-top-btn fp-top-fs'); fs.type = 'button'; fs.setAttribute('aria-label', FP.t('Ecrã inteiro')); fs.title = FP.t('Ecrã inteiro'); fs.appendChild(icon('fs', 24)); fs.addEventListener('click', function () { if (FP.app === 'mac') sendMac('fullscreen'); else try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
+        var menu = el('button', 'fp-top-btn fp-top-menu'); menu.type = 'button'; menu.setAttribute('aria-label', FP.t('Menu')); menu.setAttribute('aria-expanded', 'false'); menu.appendChild(el('i', 'fp-burger'));
         menuPop = el('div', 'fp-menu'); menuPop.hidden = true; menuPop.setAttribute('role', 'menu');
         function closeMenu() { top.classList.remove('is-menu-open'); menuPop.hidden = true; menu.setAttribute('aria-expanded', 'false'); menu.classList.remove('is-open'); document.removeEventListener('click', away, true); document.removeEventListener('keydown', onKey, true); }
         // toque/clique fora fecha o menu sem accionar o que estava por baixo
@@ -153,7 +153,7 @@
             if (e.detail === 0) { var f = menuPop.querySelector('[role=menuitem]'); if (f) f.focus(); }
         });
         // Mac: sem barra lateral; o cubo da app fica no topo, à esquerda (leva ao Início), e na página de um serviço o logótipo dele vem a seguir, depois de um separador
-        homeBtn = el('button', 'fp-top-home'); homeBtn.type = 'button'; homeBtn.setAttribute('aria-label', 'Início'); homeBtn.title = 'Início'; homeBtn.setAttribute('data-fp', 'top-home'); homeBtn.hidden = true;
+        homeBtn = el('button', 'fp-top-home'); homeBtn.type = 'button'; homeBtn.setAttribute('aria-label', FP.t('Início')); homeBtn.title = FP.t('Início'); homeBtn.setAttribute('data-fp', 'top-home'); homeBtn.hidden = true;
         // Mac: o nome «Frame»+«Play» (as mesmas classes do Início) no lugar do cubo antigo; leva ao Início
         var hw = el('span', 'fp-ini-wm fp-top-wm'); hw.setAttribute('aria-hidden', 'true'); hw.setAttribute('translate', 'no'); hw.appendChild(el('span', 'fp-ini-wm-a', 'Frame')); hw.appendChild(el('span', 'fp-ini-wm-b', 'Play')); homeBtn.appendChild(hw);
         homeBtn.addEventListener('click', function () { if (location.hash === '#/' || location.hash === '' || location.hash === '#') { try { w.scrollTo(0, 0); } catch (e) {} } else FP.router.go('#/'); });
@@ -192,8 +192,8 @@
             sendMac(e.detail >= 2 ? 'zoom' : 'drag');
         }, true);
 
-        bnav = el('nav', 'fp-bnav'); bnav.hidden = true; bnav.setAttribute('aria-label', 'Navegação');
-        [['home', 'Início', '#/'], ['clock', 'Mais tarde', '#/library'], ['search', 'Pesquisar', '#/search']].forEach(function (t) {
+        bnav = el('nav', 'fp-bnav'); bnav.hidden = true; bnav.setAttribute('aria-label', FP.t('Navegação'));
+        [['home', FP.t('Início'), '#/'], ['clock', FP.t('Mais tarde'), '#/library'], ['search', FP.t('Pesquisar'), '#/search']].forEach(function (t) {
             var a = el('a', 'fp-tab' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.setAttribute('data-fp', 'tab-' + t[0]);
             a.appendChild(FP.line(NAV[t[0]])); a.appendChild(el('span', 'fp-tab-label', t[1]));
             a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
@@ -202,8 +202,8 @@
         var side = el('div', 'fp-side'); side.hidden = true;
         if (!FP.app) {
             // navegador: barra vertical só com ícones (Início, Mais tarde, Pesquisar, Definições)
-            side.className = 'fp-side fp-side-web'; side.setAttribute('aria-label', 'Navegação');
-            [['home', 'Início', '#/'], ['clock', 'Mais tarde', '#/library'], ['search', 'Pesquisar', '#/search'], ['gear', 'Definições', '#/settings']].forEach(function (t) {
+            side.className = 'fp-side fp-side-web'; side.setAttribute('aria-label', FP.t('Navegação'));
+            [['home', FP.t('Início'), '#/'], ['clock', FP.t('Mais tarde'), '#/library'], ['search', FP.t('Pesquisar'), '#/search'], ['gear', FP.t('Definições'), '#/settings']].forEach(function (t) {
                 var a = el('a', 'fp-side-link' + (t[2] === '#/' ? ' selected' : '')); a.href = t[2]; a.title = t[1]; a.setAttribute('data-fp', 'side-' + t[0]); a.tabIndex = -1;
                 a.appendChild(FP.line(NAV[t[0]], 30.8));
                 a.addEventListener('click', function (e) { e.preventDefault(); FP.router.go(t[2]); });
@@ -213,6 +213,8 @@
         document.body.insertBefore(top, document.body.firstChild); document.body.appendChild(bnav); document.body.appendChild(side);
         FP._side = side;
     }
+    // troca de língua: deita fora a barra, o menu e a navegação (ficam com os textos antigos) para o próximo FP.shell os refazer
+    FP.shellReset = function () { if (!top) return; try { top.remove(); bnav.remove(); FP._side.remove(); } catch (e) {} top = null; };
     // chamado pelo router a cada rota
     FP.shell = function (route, signedIn) {
         if (!top) build();
@@ -234,8 +236,8 @@
         var isSearch = (home && mac && route !== 'servico' && !!FP.app) || (srch && inline && FP.app === 'mac');
         logoBox.classList.toggle('is-search', isSearch);
         titleEl.hidden = route === 'servico' || (srch && !isSearch);
-        if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', 'Pesquisar'); titleEl.textContent = 'Pesquisar'; }
-        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? 'Definições' : lib ? 'Mais tarde' : adn ? 'Addons' : 'Início'; }
+        if (isSearch) { logoBox.setAttribute('role', 'button'); logoBox.tabIndex = 0; logoBox.setAttribute('aria-label', FP.t('Pesquisar')); titleEl.textContent = FP.t('Pesquisar'); }
+        else { logoBox.removeAttribute('role'); logoBox.removeAttribute('tabindex'); logoBox.removeAttribute('aria-label'); titleEl.textContent = cfg ? FP.t('Definições') : lib ? FP.t('Mais tarde') : adn ? 'Addons' : FP.t('Início'); }
         bnav.hidden = route === 'login' || mac || !(home || lib || srch || adn);
         // Pesquisar e Mais tarde: o Tab vai do campo/lista aos filtros e aos cartões (os botões do cabeçalho e da barra de baixo não entram na sequência)
         [].forEach.call(document.querySelectorAll('.fp-top-btn, .fp-tab'), function (b) { if (lib || srch || adn) b.tabIndex = -1; else b.removeAttribute('tabindex'); });

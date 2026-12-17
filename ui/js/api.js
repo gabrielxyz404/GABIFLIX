@@ -15,8 +15,8 @@
     }
     function errText(e) {
         var s = e && typeof e === 'object' ? (e.message || '') : String(e || '');
-        if (/password|user|credential|email/i.test(s)) return 'E-mail ou palavra-passe incorretos.';
-        return 'Não foi possível entrar. Verifica a ligação e tenta de novo.';
+        if (/password|user|credential|email/i.test(s)) return FP.t('E-mail ou palavra-passe incorretos.');
+        return FP.t('Não foi possível entrar. Verifica a ligação e tenta de novo.');
     }
     function post(method, body) {
         // leituras de fundo repetem-se uma vez se a rede falhar; a entrada (login, quem espera ao ecrã) e as gravações (datastorePut...) nunca se repetem sozinhas

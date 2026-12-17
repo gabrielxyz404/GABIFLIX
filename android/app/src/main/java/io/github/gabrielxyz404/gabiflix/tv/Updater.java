@@ -15,7 +15,7 @@ final class Updater {
 
     static void run(Activity a) {
         android.util.Log.i("GFUpdate", "TV: procura a release \"" + AppUpdate.TAG_TV + "\"");   // só a release da TV conta para esta app (a do telemóvel é outra)
-        Toast.makeText(a, "A procurar atualização…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, Tr.t("A procurar atualização…"), Toast.LENGTH_SHORT).show();
         Context app = a.getApplicationContext();
         Net.async(() -> AppUpdate.fetch(AppUpdate.TAG_TV), (res, err) -> {
             if (a.isFinishing() || a.isDestroyed()) return;
@@ -23,13 +23,13 @@ final class Updater {
             long mine = AppUpdate.versionCode(a);
             long latest = res != null ? res.latest : -1;
             String url = res != null ? res.url : null;
-            if (res == null || url == null) { Toast.makeText(a, "Catálogos atualizados. (Sem acesso às versões agora.)", Toast.LENGTH_LONG).show(); return; }
-            if (latest <= mine) { Toast.makeText(a, "Catálogos atualizados. O app já está na versão mais recente.", Toast.LENGTH_LONG).show(); return; }
+            if (res == null || url == null) { Toast.makeText(a, Tr.t("Catálogos atualizados. (Sem acesso às versões agora.)"), Toast.LENGTH_LONG).show(); return; }
+            if (latest <= mine) { Toast.makeText(a, Tr.t("Catálogos atualizados. O app já está na versão mais recente."), Toast.LENGTH_LONG).show(); return; }
             new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Nova versão do FramePlay")
-                    .setMessage(res.offerText(a) + " Instalar agora?")
-                    .setPositiveButton("Instalar", (d, w) -> AppUpdate.download(a, url, AppUpdate.Texts.tv(), false))
-                    .setNegativeButton("Depois", null)
+                    .setTitle(Tr.t("Nova versão do FramePlay"))
+                    .setMessage(res.offerText(a) + " " + Tr.t("Instalar agora?"))
+                    .setPositiveButton(Tr.t("Instalar"), (d, w) -> AppUpdate.download(a, url, AppUpdate.Texts.tv(), false))
+                    .setNegativeButton(Tr.t("Depois"), null)
                     .show();
         });
     }

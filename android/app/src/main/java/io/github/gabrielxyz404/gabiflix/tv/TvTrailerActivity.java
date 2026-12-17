@@ -106,7 +106,7 @@ public class TvTrailerActivity extends Activity {
         t1.setMaxLines(2);
         c.addView(t1, new LinearLayout.LayoutParams(Ui.dp(this, 700), ViewGroup.LayoutParams.WRAP_CONTENT));
         c.addView(Ui.space(this, 1, 10));
-        msg = Ui.text(this, "A carregar o trailer…", 16, false, Ui.MUTED);
+        msg = Ui.text(this, Tr.t("A carregar o trailer…"), 16, false, Ui.MUTED);
         msg.setGravity(Gravity.CENTER);
         c.addView(msg);
         ld.addView(c, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
@@ -125,7 +125,7 @@ public class TvTrailerActivity extends Activity {
         stateTv = Ui.text(this, "▶", 22, true, Ui.TEXT);
         stateTv.setPadding(0, 0, Ui.dp(this, 14), 0);
         row.addView(stateTv);
-        titleTv = Ui.text(this, title.isEmpty() ? "Trailer" : title + "  ·  Trailer", 20, true, Ui.TEXT);
+        titleTv = Ui.text(this, title.isEmpty() ? Tr.t("Trailer") : title + "  ·  " + Tr.t("Trailer"), 20, true, Ui.TEXT);
         TvHomeActivity.outfit(titleTv, 600);
         titleTv.setSingleLine(true);
         titleTv.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -360,7 +360,7 @@ public class TvTrailerActivity extends Activity {
         try {
             if (web != null) web.setVisibility(View.INVISIBLE);
             if (loading != null) { loading.animate().cancel(); loading.setAlpha(1f); loading.setVisibility(View.VISIBLE); }
-            if (msg != null) { msg.setText("Trailer indisponível"); msg.setTextSize(22); msg.setTextColor(Ui.TEXT); }
+            if (msg != null) { msg.setText(Tr.t("Trailer indisponível")); msg.setTextSize(22); msg.setTextColor(Ui.TEXT); }
             if (bar != null) bar.setVisibility(View.GONE);
         } catch (Throwable ignored) {}
         h.postDelayed(() -> { if (!finishing) finish(); }, 2200);

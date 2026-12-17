@@ -33,22 +33,22 @@ public class TvLoginActivity extends TvBase {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 18));
         box.setBackground(Ui.round(0xFF17171A, Ui.dp(this, 16)));
-        TextView head = Ui.text(this, "Entrar na tua conta", 24, true, Ui.TEXT);
+        TextView head = Ui.text(this, Tr.t("Entrar na tua conta"), 24, true, Ui.TEXT);
         box.addView(head);
         box.addView(Ui.space(this, 1, 4));
-        box.addView(Ui.text(this, "Usa a mesma conta do telemóvel.", 14, false, Ui.MUTED));
+        box.addView(Ui.text(this, Tr.t("Usa a mesma conta do telemóvel."), 14, false, Ui.MUTED));
         box.addView(Ui.space(this, 1, 12));
-        email = field("E-mail", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        email = field(Tr.t("E-mail"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         email.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         box.addView(email, fieldLp());
         box.addView(Ui.space(this, 1, 10));
-        password = field("Palavra-passe", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        password = field(Tr.t("Palavra-passe"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         password.setTypeface(Ui.inter(this, false));   // o tipo «palavra-passe» troca a letra por monoespaçada: volta à letra do app
         password.setImeOptions(EditorInfo.IME_ACTION_DONE);
         password.setOnEditorActionListener((v, id, ev) -> { if (id == EditorInfo.IME_ACTION_DONE) { go.requestFocus(); return false; } return false; });
         box.addView(password, fieldLp());
         box.addView(Ui.space(this, 1, 14));
-        go = Ui.button(this, "Entrar", 0xFFFFFFFF, 0xFF000000);
+        go = Ui.button(this, Tr.t("Entrar"), 0xFFFFFFFF, 0xFF000000);
         go.setOnClickListener(v -> login());
         box.addView(go);
         box.addView(Ui.space(this, 1, 6));
@@ -88,9 +88,9 @@ public class TvLoginActivity extends TvBase {
 
     private void login() {
         String e = email.getText().toString().trim(), p = password.getText().toString();
-        if (e.isEmpty() || p.isEmpty()) { status.setText("Preenche o e-mail e a palavra-passe."); return; }
+        if (e.isEmpty() || p.isEmpty()) { status.setText(Tr.t("Preenche o e-mail e a palavra-passe.")); return; }
         status.setTextColor(Ui.MUTED);
-        status.setText("A entrar…");
+        status.setText(Tr.t("A entrar…"));
         go.setEnabled(false);
         android.content.Context c = getApplicationContext();
         Net.async(() -> { Conta.login(c, e, p); return true; }, (ok, err) -> {
