@@ -66,4 +66,17 @@ public class LocalSearchTest {
         assertEquals("tt3", r.get(0));
         assertEquals("tt9", r.get(1));
     }
+
+    @Test public void cleanHidesJunkPutsExactFirstAndFailedLast() throws Exception {
+        List<JSONObject> in = new ArrayList<>();
+        in.add(new JSONObject().put("id", "tt1").put("name", "Pokémon Dead").put("releaseInfo", "2001").put("poster", "x"));
+        in.add(new JSONObject().put("id", "tt2").put("name", "Blind Wave: Pokémon Reaction").put("releaseInfo", "2021").put("poster", "x"));
+        in.add(new JSONObject().put("id", "tt3").put("name", "Pokémon").put("releaseInfo", "1997").put("poster", "x"));
+        in.add(new JSONObject().put("id", "tt4").put("name", "Pokémon Sem Nada"));
+        in.add(new JSONObject().put("id", "tt5").put("name", "Pokémon Trailer Oficial").put("releaseInfo", "2022").put("poster", "x"));
+        in.add(new JSONObject().put("id", "tt6").put("name", "Pokémon").put("releaseInfo", "1997"));
+        java.util.Set<String> failed = new java.util.HashSet<>(); failed.add("tt1");
+        List<String> r = ids(LocalSearch.clean(in, "pokemon", new java.util.HashSet<String>(), failed));
+        assertEquals(java.util.Arrays.asList("tt3", "tt1"), r);
+    }
 }

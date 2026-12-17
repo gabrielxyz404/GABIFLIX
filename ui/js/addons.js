@@ -99,8 +99,11 @@
         var mc = metaCache.get(k); if (mc) return Promise.resolve(mc);
         var sm = storedMeta(k); if (sm) { metaCache.set(k, sm); return Promise.resolve(sm); }
         if (!metaInflight[k]) {
-            metaInflight[k] = FP.fetchJSON(FP.CINEMETA + '/meta/' + encodeURIComponent(type) + '/' + encodeURIComponent(id) + '.json', { timeout: 7000 })
-                .then(function (d) { if (!d || !d.meta) throw new Error('sem ficha'); metaCache.set(k, d.meta); storeMeta(k, d.meta); return d.meta; })
+            var other = type === 'movie' ? 'series' : type === 'series' ? 'movie' : null;
+            var ask = function (t) { return FP.fetchJSON(FP.CINEMETA + '/meta/' + encodeURIComponent(t) + '/' + encodeURIComponent(id) + '.json', { timeout: 7000 }).then(function (d) { if (!d || !d.meta) throw new Error('sem ficha'); return d.meta; }); };
+            // o Cinemeta põe nos catálogos itens cuja ficha só existe no outro tipo (devolve {} com 200): tenta o outro tipo e fica com o que funcionou
+            metaInflight[k] = ask(type).catch(function (e) { if (!other) throw e; return ask(other); })
+                .then(function (m) { metaCache.set(k, m); storeMeta(k, m); if (m.type && m.type !== type) { metaCache.set(m.type + '/' + id, m); } return m; })
                 .then(function (m) { delete metaInflight[k]; return m; }, function (e) { delete metaInflight[k]; throw e; });
         }
         return metaInflight[k];

@@ -107,6 +107,71 @@ final class LocalSearch {
         return out;
     }
 
+    // ---------- limpeza e ordem (igual ao telemóvel/Mac) ----------
+    private static final java.util.regex.Pattern JUNK = java.util.regex.Pattern.compile("\\b(reactions?|reacts?|blind wave|abridged|fan film|fan edit|trailers?|teasers?|making of|behind the scenes)\\b");
+    /** ids cujas capas falharam em todos os endereços: vão para o fim da pesquisa */
+    static final Set<String> POSTER_FAILED = java.util.Collections.synchronizedSet(new HashSet<String>());
+
+    /** quem mostra a pesquisa quer saber quando uma capa falha de vez (para reordenar) */
+    static volatile Runnable onPosterFailed;
+    static void posterFailed(String id) {
+        if (POSTER_FAILED.add(id)) { Runnable r = onPosterFailed; if (r != null) r.run(); }
+    }
+
+    /** capa do índice local para este código (lista já carregada; senão nada) */
+    static String indexPoster(String id) {
+        List<Entry> l = loaded;
+        if (l == null || id == null || id.isEmpty()) return null;
+        for (Entry e : l) if (e.id.equals(id)) return e.poster.isEmpty() ? null : e.poster;
+        return null;
+    }
+
+    /** lixo óbvio (Reaction, Trailer...) ou item sem ano e sem capa */
+    static boolean isJunk(JSONObject m) {
+        if (JUNK.matcher(normalize(m.optString("name"))).find()) return true;
+        return yearOf(m).isEmpty() && m.optString("poster", "").isEmpty();
+    }
+
+    private static String yearOf(JSONObject m) {
+        String y = m.optString("releaseInfo", "");
+        if (y.isEmpty()) y = m.optString("year", "");
+        return y.trim();
+    }
+
+    /**
+     * Esconde o lixo (menos o que veio do índice local, que já é curado), tira repetidos (mesmo nome e ano: fica o que tem capa) e ordena:
+     * nome igual ao termo primeiro, depois o resto pela ordem em que chegou, e no fim as capas que falharam.
+     */
+    static List<JSONObject> clean(List<JSONObject> in, String query, Set<String> localIds, Set<String> failed) {
+        String q = normalize(query);
+        List<JSONObject> kept = new ArrayList<>();
+        java.util.Map<String, Integer> byKey = new java.util.HashMap<>();
+        for (JSONObject m : in) {
+            String id = m.optString("id");
+            if (!localIds.contains(id) && isJunk(m)) continue;
+            String y = yearOf(m);
+            if (!y.isEmpty()) {
+                String key = normalize(m.optString("name")) + "|" + y;
+                Integer at = byKey.get(key);
+                if (at != null) {
+                    JSONObject o = kept.get(at);
+                    if (o.optString("poster", "").isEmpty() && !m.optString("poster", "").isEmpty()) kept.set(at, m);
+                    continue;
+                }
+                byKey.put(key, kept.size());
+            }
+            kept.add(m);
+        }
+        List<JSONObject> g0 = new ArrayList<>(), g1 = new ArrayList<>(), g2 = new ArrayList<>();
+        for (JSONObject m : kept) {
+            if (failed.contains(m.optString("id"))) g2.add(m);
+            else if (!q.isEmpty() && normalize(m.optString("name")).equals(q)) g0.add(m);
+            else g1.add(m);
+        }
+        g0.addAll(g1); g0.addAll(g2);
+        return g0;
+    }
+
     // ---------- carregamento (uma vez por abertura do app) ----------
     private static volatile List<Entry> loaded;
     private static volatile long loadedAt;

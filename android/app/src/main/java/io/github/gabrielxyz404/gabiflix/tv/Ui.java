@@ -327,11 +327,36 @@ final class Ui {
         String url = meta.optString("poster", "");
         if (url.isEmpty()) url = "https://images.metahub.space/poster/medium/" + PosterAdapter.keyOf(meta) + "/img";
         if (rm == null) rm = Glide.with(TvImages.safe(f.getContext()));
-        rm.load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
-                .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
-                .listener(POSTER_LISTENER)
-                .into(img);
+        // recuo da capa: a do catálogo (metahub pequena dá 404 em ~35%), depois a média do metahub, depois a do índice local (mesmo código); sem nenhuma, fica o nome e o cartão vai para o fim da pesquisa
+        String id = PosterAdapter.keyOf(meta);
+        java.util.List<String> chain = new java.util.ArrayList<>();
+        chain.add(url);
+        if (id.matches("tt\\d+")) { String med = "https://images.metahub.space/poster/medium/" + id + "/img"; if (!chain.contains(med)) chain.add(med); }
+        String ip = LocalSearch.indexPoster(id);
+        if (ip != null && !chain.contains(ip)) chain.add(ip);
+        com.bumptech.glide.RequestBuilder<Drawable> next = null;
+        for (int i = chain.size() - 1; i >= 0; i--) {
+            com.bumptech.glide.RequestBuilder<Drawable> r = rm.load(chain.get(i)).diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
+                    .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
+                    .listener(i == chain.size() - 1 ? lastListener(id) : POSTER_LISTENER);
+            if (next != null) r = r.error(next);
+            next = r;
+        }
+        next.into(img);
+    }
+
+    /** a última capa possível também falhou: guarda o código (a pesquisa põe-no no fim) */
+    private static com.bumptech.glide.request.RequestListener<Drawable> lastListener(final String id) {
+        return new com.bumptech.glide.request.RequestListener<Drawable>() {
+            @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) {
+                if (!id.isEmpty()) LocalSearch.posterFailed(id);
+                return false;
+            }
+            @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
+                return POSTER_LISTENER.onResourceReady(r, model, t, ds, first);
+            }
+        };
     }
 
     /**

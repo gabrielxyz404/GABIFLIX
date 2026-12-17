@@ -882,6 +882,7 @@
         function fontsReady(v) { if (!wide || !document.fonts || document.fonts.status !== 'loading') return v; return Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 700); })]).then(function () { return v; }); }
         FP.addons.meta(type, id).then(function (m) { if (!dead) startLogo(m); return m; }).then(fontsReady).then(function (m) {
             if (dead) return;
+            if (m.type === 'movie' || m.type === 'series') type = m.type;   // a ficha só existia no outro tipo: fontes, Mais tarde e Continuar usam o certo
             meta = m; redraw();
             // Semelhantes e fotos do elenco: logo que a ficha chega, em tempo livre (nunca antes do primeiro desenho)
             if (w.requestIdleCallback) w.requestIdleCallback(function () { if (!dead) { askSimilar(); askPhotos(); } }, { timeout: 200 }); else setTimeout(function () { if (!dead) { askSimilar(); askPhotos(); } }, 30);

@@ -268,7 +268,19 @@ final class Conta {
 
     // ---------- títulos ----------
     static JSONObject meta(String type, String id) throws Exception {
-        return new JSONObject(Net.getCached(CINEMETA + "/meta/" + Uri.encode(type) + "/" + Uri.encode(id) + ".json")).getJSONObject("meta");
+        try { return metaOf(type, id); }
+        catch (Exception first) {
+            // o Cinemeta põe nos catálogos itens cuja ficha só existe no outro tipo (devolve {} com 200): tenta o outro e fica com o que funcionou
+            String other = "movie".equals(type) ? "series" : "series".equals(type) ? "movie" : null;
+            if (other == null) throw first;
+            try { return metaOf(other, id); } catch (Exception second) { throw first; }
+        }
+    }
+
+    private static JSONObject metaOf(String type, String id) throws Exception {
+        JSONObject m = new JSONObject(Net.getCached(CINEMETA + "/meta/" + Uri.encode(type) + "/" + Uri.encode(id) + ".json")).getJSONObject("meta");
+        if (!m.has("type")) m.put("type", type);
+        return m;
     }
 
     /** os ficheiros de sinopses já lidos (um por final do código): ler e interpretar cada um só uma vez, não a cada título */
@@ -312,7 +324,7 @@ final class Conta {
         Set<String> seen = new HashSet<>();
         for (int t = 0; t < types.length; t++) {
             JSONArray arr = got[t];   // got[1] foi escrito pela outra thread antes do join(): visível aqui
-            if (arr != null) for (int i = 0; i < arr.length() && i < 40; i++) {
+            if (arr != null) for (int i = 0; i < arr.length() && i < 80; i++) {
                 JSONObject m = arr.optJSONObject(i);
                 try { if (m != null && seen.add(m.optString("id"))) { if (!m.has("type")) m.put("type", types[t]); out.add(m); } } catch (JSONException ignored) {}
             }
@@ -321,8 +333,16 @@ final class Conta {
     }
 
     private static JSONArray searchType(String q, String type, Fetch fetch) {
-        try { return new JSONObject(fetch.get(CINEMETA + "/catalog/" + type + "/top/search=" + Uri.encode(q) + ".json")).optJSONArray("metas"); }
+        JSONArray first = null;
+        try { first = new JSONObject(fetch.get(CINEMETA + "/catalog/" + type + "/top/search=" + Uri.encode(q) + ".json")).optJSONArray("metas"); }
         catch (Exception e) { return null; }
+        // 2.ª página (o Cinemeta dá ~20 por pedido): só se a 1.ª veio cheia; se falhar, ficam os da 1.ª
+        if (first == null || first.length() < 15) return first;
+        try {
+            JSONArray more = new JSONObject(fetch.get(CINEMETA + "/catalog/" + type + "/top/search=" + Uri.encode(q) + "&skip=" + first.length() + ".json")).optJSONArray("metas");
+            for (int i = 0; more != null && i < more.length() && first.length() < 80; i++) first.put(more.get(i));
+        } catch (Exception ignored) {}
+        return first;
     }
 
     // ---------- catálogos do FramePlay (os mesmos do celular) ----------
