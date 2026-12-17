@@ -92,6 +92,8 @@ public class TvDetailActivity extends TvBase {
     private PosterAdapter simAdapter;
     private final TreeMap<Integer, List<JSONObject>> seasons = new TreeMap<>();
     private int season = -1, lastEp, lastSim;
+    private JSONObject seasonNames;       // data/temporadas-nomes.json -> { "<n.º>": "nome" } desta série (null: só números)
+    private boolean seasonNamesAsked;
     private boolean lowerOpen, lowerReady, simReady, simDone, simAskedEarly, simAskedFull, simAskedGenres, simPreloaded;
     private List<JSONObject> similarList, pendingSim;     // pendingSim: lista refinada que chegou com o foco dentro da fila (espera a saída)
     private View lastBar;
@@ -704,6 +706,7 @@ public class TvDetailActivity extends TvBase {
             }
             for (List<JSONObject> l : seasons.values()) java.util.Collections.sort(l, (a, b2) -> Integer.compare(a.optInt("episode"), b2.optInt("episode")));
             if (seasons.size() > 1) seasons.remove(0); // especiais só quando não há mais nada
+            loadSeasonNames();
         }
         String yt = Conta.trailerId(meta);
         trailerBtn.setTag(yt);
@@ -1005,10 +1008,32 @@ public class TvDetailActivity extends TvBase {
         if (!lowerOpen) lower.setVisibility(View.INVISIBLE);
     }
 
+    private String seasonLabel(int s) {
+        if (s == 0) return "Especiais";
+        String nm = seasonNames != null ? seasonNames.optString(String.valueOf(s), "") : "";
+        return "Temporada " + s + (nm.isEmpty() ? "" : " \u00b7 " + nm);
+    }
+
+    /** nomes das fases (Indigo League, Sun & Moon...): um pedido em segundo plano, pelo mesmo caminho dos outros data/*.json; sem ele ficam só os números */
+    private void loadSeasonNames() {
+        if (seasonNamesAsked || seasons.size() < 2) return;
+        seasonNamesAsked = true;
+        final String sid = meta.optString("id");
+        Net.<JSONObject>async(() -> Conta.data("temporadas-nomes"), (res, err) -> {
+            if (res == null || isFinishing() || isDestroyed()) return;
+            seasonNames = res.optJSONObject(sid);
+            if (seasonNames == null) return;
+            for (int i = 0; i < chipsRow.getChildCount(); i++) {
+                View c = chipsRow.getChildAt(i);
+                if (c instanceof TextView && c.getTag() instanceof Integer) ((TextView) c).setText(seasonLabel((Integer) c.getTag()));
+            }
+        });
+    }
+
     private void buildSeasons() {
         chipsRow.removeAllViews();
         for (int s : seasons.keySet()) {
-            TextView t = tx(s == 0 ? "Especiais" : "Temporada " + s, 22, 0xFFF4F4F6, 600);
+            TextView t = tx(seasonLabel(s), 22, 0xFFF4F4F6, 600);
             t.setPadding(u(26), u(11), u(26), u(11));
             StateListDrawable sd = new StateListDrawable();
             sd.addState(new int[]{android.R.attr.state_focused}, Ui.round(0xFFF4F4F6, u(28)));
