@@ -257,8 +257,8 @@ class PosterAdapter extends RecyclerView.Adapter<PosterAdapter.H> {
             if (holder.a.cinema) {
                 // o selecionado sobe 6 dp (a capa, não o número do Top 10); o aro claro e a sombra vêm do foco e da elevação
                 View lifted = holder.a.bigNum ? holder.glowView : x;
-                lifted.animate().translationY(has ? -Ui.dp(x.getContext(), LIFT_DP) : 0f).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
-            } else x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(DECEL).withLayer().withEndAction(() -> holder.animating = false).start();
+                lifted.animate().translationY(has ? -Ui.dp(x.getContext(), LIFT_DP) : 0f).setDuration(110).setInterpolator(DECEL).withEndAction(() -> holder.animating = false).start();
+            } else x.animate().scaleX(sc).scaleY(sc).setDuration(110).setInterpolator(DECEL).withEndAction(() -> holder.animating = false).start();
             holder.animating = true;
             if (holder.a.bigNum && holder.glowView != null) holder.glowView.setActivated(has);   // o aro do cartaz do Top 10
             int pos = holder.getBindingAdapterPosition();

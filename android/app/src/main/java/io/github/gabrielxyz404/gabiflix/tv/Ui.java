@@ -338,7 +338,7 @@ final class Ui {
         for (int i = chain.size() - 1; i >= 0; i--) {
             com.bumptech.glide.RequestBuilder<Drawable> r = rm.load(chain.get(i)).diskCacheStrategy(DiskCacheStrategy.ALL)
                     .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                    .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
+                    .dontAnimate()
                     .listener(i == chain.size() - 1 ? lastListener(id) : POSTER_LISTENER);
             if (next != null) r = r.error(next);
             next = r;
@@ -386,7 +386,7 @@ final class Ui {
         if (url == null || url.isEmpty()) { Glide.with(TvImages.safe(v.getContext())).clear(v); v.setImageDrawable(null); return; }
         com.bumptech.glide.RequestBuilder<Drawable> rb = Glide.with(TvImages.safe(v.getContext())).load(url).diskCacheStrategy(DiskCacheStrategy.ALL)
                 .format(DecodeFormat.PREFER_RGB_565).override(wPx, hPx).centerCrop()
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(200));
+                .dontAnimate();
         if (TvPerf.on) rb = rb.listener(new com.bumptech.glide.request.RequestListener<Drawable>() {
             @Override public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<Drawable> t, boolean first) { return false; }
             @Override public boolean onResourceReady(Drawable r, Object model, com.bumptech.glide.request.target.Target<Drawable> t, com.bumptech.glide.load.DataSource ds, boolean first) {
