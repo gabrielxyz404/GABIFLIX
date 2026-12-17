@@ -88,7 +88,7 @@ with sync_playwright() as p:
         st.too_many = True; pg.fill("[data-fp=login-email]", "pais@example.com"); pg.fill("[data-fp=login-pass]", "qualquer123"); pg.click("[data-fp=login-submit]"); pg.wait_for_selector("[data-fp=login-error]:not([hidden])")
         ok(pg.inner_text("[data-fp=login-error]") == "Demasiadas tentativas. Tenta daqui a 15 minutos.", f"{tag}: 429 → «Demasiadas tentativas. Tenta daqui a 15 minutos»")
         st.too_many = False
-        pg.click("[data-fp=login-stremio]"); pg.wait_for_selector("[data-fp=mig-email]")
+        pg.click("[data-fp=login-stremio]"); pg.wait_for_selector("[data-fp=mig-email]"); pg.wait_for_timeout(900)   # a página entra com fade: no WebKit a captura imediata apanhava-a ainda a 0 (preta)
         pg.screenshot(path=f"{SHOTS}/migrar-stremio-{tag}.png")
         pg.fill("[data-fp=mig-email]", "pais@example.com"); pg.fill("[data-fp=mig-pass]", "errada-no-stremio"); pg.click("[data-fp=mig-submit]"); pg.wait_for_selector("[data-fp=mig-error]:not([hidden])")
         ok("Stremio errados" in pg.inner_text("[data-fp=mig-error]"), f"{tag}: palavra-passe do Stremio errada → erro")

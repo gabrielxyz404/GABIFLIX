@@ -133,7 +133,8 @@ def pedidos(b):
     """O logótipo é o único pedido novo na ficha do Mac (comparado com a main, mesmos dados)"""
     def reqs(base):
         ctx, st = mac_ctx(b, 1440, 900, prep_for(None, "largo")); pg = ctx.new_page(); urls = []
-        pg.on("request", lambda r: urls.append(re.sub(r"\?.*", "", r.url)))
+        if base == BASE_OLD: ctx.add_init_script("localStorage.setItem('fp.auth', JSON.stringify({key:'sx-key',email:'pais@example.com'}))")   # a main ainda lê a sessão do Stremio
+        pg.on("request", lambda r: urls.append(re.sub(r"\?.*", "", r.url).replace("https://frameplay-contas.frameplay-casa.workers.dev/", "https://api.strem.io/")))   # servidor de contas novo = o mesmo papel do api.strem.io da main
         go(pg, base, f"#/detail/movie/{MOVIE}", ".fp-dm-title", 3000); ctx.close(); return urls
     novo, velho = reqs(BASE), reqs(BASE_OLD) if BASE_OLD else []
     # fora os ficheiros da própria app (data/..., portas diferentes) e as imagens dos cartões (cartazes/fundos das filas chegam em tempos diferentes de uma abertura para outra)

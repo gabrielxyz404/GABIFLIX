@@ -87,6 +87,8 @@ PHONE_STATES = [n for n in STATES if n != "fontes"]   # a janela de fontes do te
 def shot(b, base, prof, name, path):
     prep, hash_, sel, extra = STATES[name]
     ctx, st = ctx_for(b, prof, prep); pg = ctx.new_page(); errs = []; collect_errors(pg, errs)
+    # a main (BASE_OLD) ainda fala com o Stremio e lê a sessão de fp.auth: sem ela ficava sem conta (sem fontes nem progresso) e a comparação dava ~7 %
+    if BASE_OLD and base == BASE_OLD: ctx.add_init_script("localStorage.setItem('fp.auth', JSON.stringify({key:'sx-key',email:'pais@example.com'}))")
     try:
         go(pg, base, hash_, sel, 3500 if extra == "erro" else (2500 if name == "esqueleto" else 2200))
         if extra == "fontes": open_sheet(pg)
