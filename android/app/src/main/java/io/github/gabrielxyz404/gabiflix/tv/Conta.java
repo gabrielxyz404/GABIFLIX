@@ -148,7 +148,7 @@ final class Conta {
         String oldKey = sxOld(c), oldEmail = sxOldEmail(c);
         if (oldKey == null) throw new ContaErro(1, "A sessão do Stremio já não é válida. Usa «Entrar com outra conta».");
         JSONObject r;
-        try { r = postTo(API, "register", new JSONObject().put("type", "Register").put("email", email).put("password", password)); }
+        try { r = postTo(API, "register", new JSONObject().put("type", "Register").put("email", email).put("password", password).put("stremioAuthKey", oldKey)); }
         catch (ContaErro e) {
             if (e.code != 5) throw e;
             r = postTo(API, "login", new JSONObject().put("type", "Login").put("email", email).put("password", password).put("facebook", false));

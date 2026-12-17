@@ -152,7 +152,7 @@ def install(ctx, st, site_host="localhost:8099", abertura=False):
         if name == "register":
             em = (body.get("email") or "").lower(); pw = body.get("password") or ""
             st.registers.append(em)
-            if em not in st.allowed: return err(3, "Registration is closed")
+            if em not in st.allowed or not body.get("stremioAuthKey"): return err(3, "Registration is closed")
             if len(pw) < 8: return err(4, "Password must have 8 to 200 characters")
             if em in st.accounts: return err(5, "Account already exists")
             st.accounts[em] = pw; st.lib = []; st.addons = []

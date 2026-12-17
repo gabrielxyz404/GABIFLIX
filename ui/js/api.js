@@ -143,7 +143,7 @@
                 FP.ls.setJSON(RES, o); FP.ls.del(OLD); FP.ls.set(NOLEG, '1'); pendingSx = null;
                 return r;
             }
-            return post('register', { type: 'Register', email: email, password: password }).catch(function (e) {
+            return post('register', { type: 'Register', email: email, password: password, stremioAuthKey: o.key }).catch(function (e) {
                 if (e && e.api && e.api.code === 5) return post('login', { type: 'Login', email: email, password: password, facebook: false });
                 throw e;
             }).then(function (r) {

@@ -27,18 +27,38 @@ async function call(env, method, body, headers = {}) {
   const r = await worker.fetch(new Request('https://x.test/api/' + method, { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.1.1.1', ...headers }, body: JSON.stringify(body) }), env);
   return { status: r.status, headers: r.headers, ...(await r.json()) };
 }
-async function reg(env, email, password = 'palavra-passe-1') { const r = await call(env, 'register', { type: 'Register', email, password }); assert.ok(r.result, JSON.stringify(r)); return r.result.authKey; }
+// Stremio falso: authKey 'sx-<email>' pertence a esse e-mail
+let sxMode = 'ok';
+globalThis.fetch = async (url, init) => {
+  assert.equal(String(url), 'https://api.strem.io/api/getUser');
+  if (sxMode === 'down') throw new Error('rede');
+  const k = JSON.parse(init.body).authKey;
+  return new Response(JSON.stringify({ result: { email: String(k).replace(/^sx-/, '') } }), { status: 200 });
+};
+async function reg(env, email, password = 'palavra-passe-1') { const r = await call(env, 'register', { type: 'Register', email, password, stremioAuthKey: 'sx-' + email }); assert.ok(r.result, JSON.stringify(r)); return r.result.authKey; }
 const item = (id, extra = {}) => ({ _id: id, type: 'movie', name: 'T ' + id, poster: 'p', removed: false, temp: false, _mtime: '2026-12-01T10:00:00.000Z', state: { timeOffset: 0, duration: 0, video_id: null, watched: null, timesWatched: 0, flaggedWatched: 0 }, ...extra });
 
 test('registo fechado: email fora da lista não cria conta', async () => {
   const env = mk();
   const r = await call(env, 'register', { email: 'intruso@x.pt', password: 'palavra-passe-1' });
   assert.equal(r.error.code, 3);
+  assert.equal((await call(env, 'register', { email: 'intruso@x.pt', password: 'palavra-passe-1', stremioAuthKey: 'sx-intruso@x.pt' })).error.code, 3);
   assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM users').get().n, 0);
   assert.ok(await reg(env, A));
   assert.ok(await reg(env, 'B@Exemplo.pt'));   // maiúsculas na lista e no pedido
-  assert.equal((await call(env, 'register', { email: A, password: 'palavra-passe-1' })).error.code, 5);
+  assert.equal((await call(env, 'register', { email: A, password: 'palavra-passe-1', stremioAuthKey: 'sx-' + A })).error.code, 5);
   assert.equal((await call(env, 'register', { email: 'x@x.pt', password: 'curta' })).error.code, 3);
+});
+
+test('registo exige a authKey do Stremio do próprio e-mail', async () => {
+  const env = mk();
+  const p = { email: A, password: 'palavra-passe-1' };
+  assert.equal((await call(env, 'register', p)).error.code, 3);                                            // sem stremioAuthKey
+  assert.equal((await call(env, 'register', { ...p, stremioAuthKey: 'sx-' + B })).error.code, 3);          // e-mail diferente
+  sxMode = 'down';
+  try { assert.equal((await call(env, 'register', { ...p, stremioAuthKey: 'sx-' + A })).error.code, 503); } finally { sxMode = 'ok'; }
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM users').get().n, 0);
+  assert.ok((await call(env, 'register', { ...p, stremioAuthKey: 'sx-' + A.toUpperCase() })).result.authKey);   // igual → cria
 });
 
 test('palavra-passe: PBKDF2 com sal; authKey só em hash', async () => {

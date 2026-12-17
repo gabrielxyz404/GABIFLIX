@@ -87,12 +87,26 @@ async function login(env, body, ip) {
   return { authKey: await newSession(env, u.id), user: userOut(u) };
 }
 
+// confirma que quem regista é o dono do e-mail: a authKey do Stremio tem de pertencer a esse e-mail (nunca é guardada nem registada)
+async function stremioEmail(authKey) {
+  let r;
+  try {
+    r = await fetch('https://api.strem.io/api/getUser', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'GetUser', authKey }), signal: AbortSignal.timeout(8000) });
+  } catch (e) { throw new ApiError('Try again later', 503); }
+  if (r.status >= 500) throw new ApiError('Try again later', 503);
+  let j = null; try { j = await r.json(); } catch (e) { /* resposta inválida */ }
+  if (!j) throw new ApiError('Try again later', 503);
+  return j.result && typeof j.result.email === 'string' ? normEmail(j.result.email) : '';
+}
+
 async function register(env, body, ip) {
   const email = normEmail(body.email), pass = typeof body.password === 'string' ? body.password : '';
   const allowed = String(env.ALLOWED_EMAILS || '').split(',').map(normEmail).filter(Boolean);
   const ki = 'i:' + ip;
   await tooMany(env, [[ki, FAIL_IP]]);
   if (!email || !allowed.includes(email)) { await fail(env, [ki]); throw new ApiError('Registration is closed', 3); }
+  const sk = typeof body.stremioAuthKey === 'string' ? body.stremioAuthKey : '';
+  if (!sk || sk.length > 200 || await stremioEmail(sk) !== email) { await fail(env, [ki]); throw new ApiError('Registration is closed', 3); }
   if (pass.length < 8 || pass.length > 200) throw new ApiError('Password must have 8 to 200 characters', 4);
   if (await env.DB.prepare('SELECT 1 AS x FROM users WHERE email = ?').bind(email).first()) throw new ApiError('Account already exists', 5);
   const id = hex(rand(12)), t = iso();
