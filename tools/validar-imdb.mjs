@@ -64,7 +64,8 @@ console.log(`índice: ${linhas.length} títulos; a validar: ${pend.length} (cach
 const t0 = Date.now();
 async function validar(r) {
     const [id, ty, name, ys] = r, year = parseInt(ys, 10) || null, pref = ty === 's' ? 'series' : 'movie';
-    const f = await ficha(id, pref);
+    let f = await ficha(id, pref);
+    if (f === null) { await sleep(1500); f = await ficha(id, pref); } // 2.ª tentativa antes de dar por falhado
     if (f === undefined) { cache[id] = { erro: 1, d: hoje }; return; }
     if (f) {
         const fy = yearOf(f.meta);
@@ -72,7 +73,7 @@ async function validar(r) {
     }
     // sem ficha, ou ano que não bate: procurar pelo nome + ano
     const alt = await procurar(name, year, pref, id);
-    if (alt) cache[id] = { bad: 1, to: alt.id, t: alt.type, d: hoje };
+    if (alt) cache[id] = { bad: 1, to: alt.id, t: alt.type, d: hoje, r: f ? 'ano ' + yearOf(f.meta) : 'sem-ficha' };
     else if (f) cache[id] = { t: f.type, d: hoje, aviso: 'ano' };      // ficha existe mas o ano não bate e não há melhor: mantém
     else cache[id] = { bad: 1, to: null, d: hoje };                     // nenhuma ficha: sai
 }
@@ -93,7 +94,7 @@ for (const r of linhas) {
     const c = cache[r[0]];
     if (drop.has(r[0])) { nDrop++; if (exemplos.removidos.length < 15) exemplos.removidos.push([r[0], r[2], r[3]]); continue; }
     let row = r;
-    if (fix.has(r[0])) { row = r.slice(); row[0] = fix.get(r[0]); nFix++; if (exemplos.corrigidos.length < 25 || /^Pok/.test(r[2])) exemplos.corrigidos.push([r[0], row[0], r[2], r[3]]); }
+    if (fix.has(r[0])) { row = r.slice(); row[0] = fix.get(r[0]); nFix++; if (exemplos.corrigidos.length < 25 || /^Pok/.test(r[2])) exemplos.corrigidos.push([r[0], row[0], r[2], r[3], (c || {}).r]); }
     const ct = (cache[row[0]] || (fix.has(r[0]) ? cache[r[0]] : c) || {}).t;
     if (ct && (ct === 'series') !== (row[1] === 's')) { row = row.slice(); row[1] = ct === 'series' ? 's' : 'm'; nTipo++; }
     if (vistos.has(row[0])) continue; vistos.add(row[0]); out.push(row);
