@@ -10,6 +10,7 @@ on:
       - tools/build-catalogs.mjs
       - tools/build-search-index.mjs
       - tools/build-destaques.mjs
+      - tools/validar-imdb.mjs
       - .github/workflows/catalogos.yml
 
 permissions:
@@ -32,6 +33,8 @@ jobs:
         run: node tools/build-catalogs.mjs
       - name: Índice de pesquisa (nomes em português)
         run: node tools/build-search-index.mjs
+      - name: Validar ids IMDb no Cinemeta (cache em data/imdb-cache.json)
+        run: node tools/validar-imdb.mjs
       - name: Destaques da Início (arquivo pequeno)
         run: node tools/build-destaques.mjs
       - name: Salvar no repositório
