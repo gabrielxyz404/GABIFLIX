@@ -168,10 +168,7 @@ final class PlayerUi {
             fa.setDuration(130);
             fa.setInterpolator(new DecelerateInterpolator());
             fa.addUpdateListener(a -> {
-                f = (float) a.getAnimatedValue();
-                float s = 1f + 0.12f * f;
-                setScaleX(s);
-                setScaleY(s);
+                f = (float) a.getAnimatedValue();   // estilo «Vidro»: o selecionado fica branco no mesmo tamanho (ampliar deixava a borda serrilhada)
                 invalidate();
             });
             fa.start();
@@ -179,25 +176,20 @@ final class PlayerUi {
 
         @Override
         protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), r = h / 2f;
-            int base = isPressed() ? 0x73FFFFFF : 0x4D000000;
+            // estilo «Vidro»: redondos = vidro escuro com um fio claro; com texto = cantos arredondados, fundo claro translúcido (ficam no painel de vidro).
+            // Selecionado (TV) = branco cheio com ícone e texto escuros, sem aro e sem ampliar.
+            float w = getWidth(), h = getHeight(), r = label == null ? h / 2f : h * 0.28f;
+            int base = label == null ? (isPressed() ? 0xB33A3F4A : 0x8C1E222A) : (isPressed() ? 0x40FFFFFF : 0x1FFFFFFF);
             bg.setStyle(Paint.Style.FILL);
             bg.setColor(lerpColor(base, 0xFFFFFFFF, f));
             c.drawRoundRect(0, 0, w, h, r, r, bg);
-            if (f < 1f) {
+            if (label == null && f < 1f) {
                 bg.setStyle(Paint.Style.STROKE);
                 bg.setStrokeWidth(strokePx);
-                bg.setColor(lerpColor(0x33FFFFFF, 0x00FFFFFF, f));
-                c.drawRoundRect(strokePx / 2, strokePx / 2, w - strokePx / 2, h - strokePx / 2, r, r, bg);
+                bg.setColor(lerpColor(0x24FFFFFF, 0x00FFFFFF, f));
+                c.drawRoundRect(strokePx / 2, strokePx / 2, w - strokePx / 2, h - strokePx / 2, r - strokePx / 2, r - strokePx / 2, bg);
             }
-            if (tv && f > 0f) {   // TV: o selecionado tem um aro vermelho na borda (a cor do «Play»): lê-se sobre qualquer imagem, mesmo a branca
-                float sw = Math.max(2f, hPx * 0.07f);
-                bg.setStyle(Paint.Style.STROKE);
-                bg.setStrokeWidth(sw);
-                bg.setColor((((int) (255 * f)) << 24) | 0xE2323A);
-                c.drawRoundRect(sw / 2, sw / 2, w - sw / 2, h - sw / 2, r - sw / 2, r - sw / 2, bg);
-            }
-            int fg = lerpColor(0xFFFFFFFF, 0xFF000000, f);
+            int fg = lerpColor(0xFFFFFFFF, 0xFF111111, f);
             float is = iconPx();
             if (label == null) {
                 drawIcon(c, icon, w / 2f + (icon == Icon.PLAY ? is * 0.04f : 0), h / 2f, is, fg, ip);
@@ -347,16 +339,16 @@ final class PlayerUi {
                 c.drawRoundRect(x0, y - rad, x0 + (x1 - x0) * buffered, y + rad, rad, rad, p);
             }
             float px = x0 + (x1 - x0) * cur;
-            // progresso vermelho
-            p.setColor(RED);
+            // progresso (branco: estilo «Vidro»)
+            p.setColor(0xFFFFFFFF);
             if (px - x0 > 0.5f) c.drawRoundRect(x0, y - rad, Math.max(px, x0 + th), y + rad, rad, rad, p);
             // bolinha
             float tr = (tv ? d3 : d4) + ((d9) - (tv ? d3 : d4)) * amt;
             if (amt > 0.01f) {
-                p.setColor((int) (0x4D * amt) << 24 | 0xE50914);
+                p.setColor((int) (0x4D * amt) << 24 | 0xFFFFFF);
                 c.drawCircle(px, y, tr + d4 * amt + d3, p);
             }
-            p.setColor(RED);
+            p.setColor(0xFFFFFFFF);
             c.drawCircle(px, y, tr, p);
             // balão com o tempo
             if (amt > 0.01f && (dragging || scrubbing) && !bubble.isEmpty()) {

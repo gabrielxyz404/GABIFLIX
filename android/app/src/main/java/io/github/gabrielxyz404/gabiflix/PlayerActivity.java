@@ -1365,7 +1365,7 @@ public class PlayerActivity extends Activity {
                 boolean hold = seeker.holdsUi(nowT) || nowT < seekHoldUntil;
                 if (!userSeeking && len > 0 && !hold) seek.setProgress(t / (float) len);
                 if (!userSeeking && !hold) timeLabel.setText(format(t));
-                if (len > 0) lengthLabel.setText(format(len));
+                if (len > 0 && !hold) lengthLabel.setText("−" + format(Math.max(0, len - t)));   // tempo que falta
                 savePosition(false);
                 break;
             case MediaPlayer.Event.EndReached:
@@ -2131,8 +2131,18 @@ public class PlayerActivity extends Activity {
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.VERTICAL);
         bottom.setClipChildren(false);
-        bottom.setPadding(tv ? tvSafeX() : dp(24), dp(36), tv ? tvSafeX() : dp(24), tv ? tvSafeY() : dp(14));   // TV: zona segura (5 %): Legendas/Áudio/Ecrã dentro do ecrã visível
-        bottom.setBackground(gradient(new int[]{0x00000000, 0x8C000000, 0xE6000000}, GradientDrawable.Orientation.TOP_BOTTOM));
+        bottom.setPadding(tv ? tvSafeX() - dp(12) : dp(14), dp(36), tv ? tvSafeX() - dp(12) : dp(14), tv ? tvSafeY() : dp(10));   // TV: zona segura (5 %): o painel fica dentro do ecrã visível
+        bottom.setBackground(gradient(new int[]{0x00000000, 0x59000000, 0xA6000000}, GradientDrawable.Orientation.TOP_BOTTOM));
+        // estilo «Vidro»: tempos, linha e opções num painel escuro translúcido de cantos redondos
+        LinearLayout glass = new LinearLayout(this);
+        glass.setOrientation(LinearLayout.VERTICAL);
+        glass.setClipChildren(false);
+        glass.setPadding(dp(tv ? 18 : 14), dp(tv ? 12 : 8), dp(tv ? 18 : 14), dp(tv ? 14 : 10));
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(0xB3181B21);
+        gd.setCornerRadius(dp(tv ? 16 : 14));
+        gd.setStroke(Math.max(1, dp(1) / 2), 0x1FFFFFFF);
+        glass.setBackground(gd);
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -2181,21 +2191,21 @@ public class PlayerActivity extends Activity {
         bar.addView(timeLabel, labelLp);
         bar.addView(seek, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         bar.addView(lengthLabel, labelLp2);
-        bottom.addView(bar);
+        glass.addView(bar);
 
         LinearLayout opts = new LinearLayout(this);
         opts.setOrientation(LinearLayout.HORIZONTAL);
         opts.setGravity(Gravity.END);
-        opts.setPadding(0, dp(2), 0, 0);
+        opts.setPadding(0, dp(tv ? 8 : 4), 0, 0);
         opts.setClipChildren(false); // o botão selecionado cresce sem ser cortado
         top.setClipChildren(false);
-        PlayerUi.Btn subsB = new PlayerUi.Btn(this, PlayerUi.Icon.SUBS, "Legendas", 42, tv);
+        PlayerUi.Btn subsB = new PlayerUi.Btn(this, PlayerUi.Icon.SUBS, "Legendas", tv ? 38 : 40, tv);
         subsB.setId(idSubs);
         subsB.setOnClickListener(v -> openSubPanel());
         subsBtn = subsB;
-        PlayerUi.Btn audioB = new PlayerUi.Btn(this, PlayerUi.Icon.AUDIO, "Áudio", 42, tv);
+        PlayerUi.Btn audioB = new PlayerUi.Btn(this, PlayerUi.Icon.AUDIO, "Áudio", tv ? 38 : 40, tv);
         audioB.setOnClickListener(v -> chooseAudio());
-        PlayerUi.Btn scaleB = new PlayerUi.Btn(this, PlayerUi.Icon.SCALE, "Ecrã: " + SCALE_NAMES[0], 42, tv);
+        PlayerUi.Btn scaleB = new PlayerUi.Btn(this, PlayerUi.Icon.SCALE, "Ecrã: " + SCALE_NAMES[0], tv ? 38 : 40, tv);
         scaleBtn = scaleB;
         scaleB.setOnClickListener(v -> {
             setScaleMode(scaleIndex + 1);
@@ -2206,11 +2216,12 @@ public class PlayerActivity extends Activity {
             remote(b);
             optBtns.add(b);
             b.setNextFocusUpId(idSeek);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42));
-            lp.leftMargin = dp(12);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(tv ? 38 : 40));
+            lp.leftMargin = dp(10);
             opts.addView(b, lp);
         }
-        bottom.addView(opts);
+        glass.addView(opts);
+        bottom.addView(glass);
 
         box.addView(bottom, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         bottomBar = bottom;
