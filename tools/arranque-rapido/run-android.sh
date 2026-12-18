@@ -46,8 +46,8 @@ caso() { # $1 = "delta,toques,intervalo"
 resolve() {
   APK=/tmp/novo.apk; EX=""
   case $1 in
-    base) ;;                                        # APK da branch com os valores de produção (nada nos extras)
-    c2000) EX="--es gfNetCache 2000";; c1500) EX="--es gfNetCache 1500";; c1000) EX="--es gfNetCache 1000";; c700) EX="--es gfNetCache 700";;
+    base|base2) ;;                                        # APK da branch com os valores de produção (nada nos extras)
+    c6000) EX="--es gfNetCache 6000";; c300) EX="--es gfNetCache 300";; c2000) EX="--es gfNetCache 2000";; c1500) EX="--es gfNetCache 1500";; c1000) EX="--es gfNetCache 1000";; c700) EX="--es gfNetCache 700";;
     fast) EX="--es gfFastSeek 1";;
     win100) EX="--es gfSeekWin 100";; win0) EX="--es gfSeekWin 0";;
     combo) EX="--es gfNetCache 1000 --es gfFastSeek 1 --es gfSeekWin 100";;
@@ -55,20 +55,25 @@ resolve() {
     *) echo "variante desconhecida: $1"; return 1;;
   esac
 }
-for L in $(echo "$LISTA" | tr ',' ' '); do
-  resolve $L || continue
-  [ "$APK" != "$CUR" ] && { adb install -r -d "$APK" >/dev/null 2>&1 || { adb uninstall $PKG >/dev/null 2>&1; adb install -r "$APK" || exit 1; }; CUR=$APK; }
-  T0F=/tmp/t0
-  echo "=== $P $NET $L ($EX)"
-  # --- A: aberturas a frio ---
-  for r in $(seq 1 $REPA); do
+T0F=/tmp/t0
+install_for() { [ "$APK" != "$CUR" ] && { adb install -r -d "$APK" >/dev/null 2>&1 || { adb uninstall $PKG >/dev/null 2>&1; adb install -r "$APK" || exit 1; }; CUR=$APK; }; }
+VARS=$(echo "$LISTA" | tr ',' ' ')
+# --- A: as aberturas a frio intercaladas (repetição por fora, variante por dentro), para a deriva do emulador não favorecer a 1.ª variante ---
+for r in $(seq 1 $REPA); do
+  for L in $VARS; do
+    resolve $L || continue; install_for
+    echo "=== A $P $NET $L r$r ($EX)"
     adb shell am force-stop $PKG; sleep 1.5; adb shell pm clear $PKG >/dev/null; adb logcat -c; : > $SRV
     abre "$EX"
     espera "tempo a andar" 90 || echo "A $L r$r: sem tempo a andar"
     sleep 1
     guarda $RAW/$P-$NET-$L-A$r.txt; cp $SRV $RAW/$P-$NET-$L-A$r.srv
   done
-  # --- B: uma sessão com paragens nos primeiros STALL s e depois os saltos ---
+done
+# --- S e B: uma sessão por variante (paragens nos primeiros STALL s e depois os saltos) ---
+for L in $VARS; do
+  resolve $L || continue; install_for
+  echo "=== S/B $P $NET $L ($EX)"
   adb shell am force-stop $PKG; sleep 1.5; adb shell pm clear $PKG >/dev/null; adb logcat -c; : > $SRV
   abre "$EX"
   espera "tempo a andar" 90 || echo "B $L: sem tempo a andar"

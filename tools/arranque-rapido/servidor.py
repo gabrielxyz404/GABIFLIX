@@ -28,7 +28,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if m.group(2): b = min(size - 1, int(m.group(2)))
             code = 206
         if a >= size: self.send_error(416); return
-        reg("%.3f %s %d %d %d" % (time.time(), "HEAD" if not body else "GET", a, b, size))
+        reg("%.3f %s %d %d %d %d" % (time.time(), "HEAD" if not body else "GET", a, b, size, id(self) % 100000))
         if LAT > 0: time.sleep(LAT)
         self.send_response(code)
         self.send_header("Content-Type", self.guess_type(path))
@@ -38,16 +38,18 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         if body:
             with open(path, "rb") as f:
-                f.seek(a); left = b - a + 1; t0 = time.time(); sent = 0
+                f.seek(a); left = b - a + 1; t0 = time.time(); sent = 0; marca = 0; cid = "%d" % (id(self) % 100000)
                 try:
                     while left > 0:
                         n = min(65536, left); d = f.read(n)
                         if not d: break
                         self.wfile.write(d); left -= len(d); sent += len(d)
+                        if sent - marca >= 131072: marca = sent; reg("%.3f PROG %s %d %d" % (time.time(), cid, a, sent))
                         if RATE > 0:
                             ahead = sent / RATE - (time.time() - t0)
                             if ahead > 0: time.sleep(ahead)
                 except Exception: pass
+                reg("%.3f FIM %s %d %d" % (time.time(), cid, a, sent))
 
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
