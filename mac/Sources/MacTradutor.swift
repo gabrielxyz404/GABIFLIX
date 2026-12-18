@@ -37,7 +37,8 @@ final class MacTradutor {
         var log: (String) -> Void
         var notice: (String, Double) -> Void
         /// cria a sessão da Apple (thread principal)
-        var makeSession: () -> AppleTranslator.Session?
+        /// offscreen: o idioma já está instalado (não vai aparecer o pedido de descarregar, que precisa de uma janela visível)
+        var makeSession: (_ offscreen: Bool) -> AppleTranslator.Session?
         /// entrega na thread principal
         var deliver: (Result) -> Void
         var report: (String, String) -> Void
@@ -59,6 +60,8 @@ final class MacTradutor {
     private var manual: Bool { lock.lock(); defer { lock.unlock() }; return manualFlag }
     /// o leitor já mostra as primeiras falas
     private var shown: Bool { lock.lock(); defer { lock.unlock() }; return shownFlag }
+    /// a traduzir agora (para o resumo de fluidez)
+    var isRunning: Bool { lock.lock(); defer { lock.unlock() }; return running }
     var busy: Bool { lock.lock(); defer { lock.unlock() }; return manualFlag && running }
 
     /// as traduções ficam na pasta da app (não na cache do sistema)
@@ -281,7 +284,7 @@ final class MacTradutor {
 
         // 4) traduzir (a tradução corre no serviço do sistema; este processo só espera)
         let sessionBox = TrBox<AppleTranslator.Session?>(nil)
-        DispatchQueue.main.sync { sessionBox.value = host.makeSession() }
+        DispatchQueue.main.sync { sessionBox.value = host.makeSession(status == "installed") }
         guard let ses = sessionBox.value else { end("erro", r, "sem sessão do tradutor da Apple", t0); return }
         awaitSteady(forced)
         if gone() { return }
