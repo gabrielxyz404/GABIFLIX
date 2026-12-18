@@ -257,7 +257,7 @@ note "VERIFICADA falhas=$VFFAIL"
 NXFAIL=0
 python3 tools/android-subs-test/addon-falso.py 8003 http://10.0.2.2:8000/en.srt http://10.0.2.2:8000/a2.srt > $OUT/proximo-addon.txt 2>&1 & NXA=$!; sleep 1
 abre_ep() {   # id, extras
-  if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $2
+  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $2
   else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type series --es id "$1" --es gfSubsBase http://10.0.2.2:8003 $2; fi
 }
 adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "PROXIMO-ANTERIOR"
@@ -284,7 +284,7 @@ note "PROXIMO falhas=$NXFAIL"
 ABFAIL=0
 python3 tools/android-subs-test/addon-falso.py 8003 http://10.0.2.2:8000/en.srt > /dev/null 2>&1 & ABA=$!; sleep 1
 abre_ab() {   # id, ficheiro, extras
-  if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/$2" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $3
+  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/$2" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $3
   else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$2" --es type series --es id "$1" --es gfSubsBase http://10.0.2.2:8003 $3; fi
 }
 adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "ABERTURA-EP1"
