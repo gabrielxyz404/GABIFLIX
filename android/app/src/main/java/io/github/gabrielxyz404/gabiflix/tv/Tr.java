@@ -25,14 +25,18 @@ public final class Tr {
         Context c = app;
         if (c == null) return "pt";
         try {
-            android.os.LocaleList l = c.getResources().getConfiguration().getLocales();
-            for (int i = 0; i < l.size(); i++) {
-                String g = l.get(i).getLanguage();
-                if ("pt".equals(g) || "en".equals(g) || "es".equals(g) || "fr".equals(g) || "de".equals(g)) return g;
+            android.content.res.Configuration cf = c.getResources().getConfiguration();
+            if (android.os.Build.VERSION.SDK_INT >= 24) {
+                android.os.LocaleList l = cf.getLocales();
+                for (int i = 0; i < l.size(); i++) { String g = ok(l.get(i).getLanguage()); if (g != null) return g; }
+            } else if (cf.locale != null) {
+                String g = ok(cf.locale.getLanguage()); if (g != null) return g;
             }
         } catch (RuntimeException ignored) {}
         return "pt";
     }
+
+    private static String ok(String g) { return "pt".equals(g) || "en".equals(g) || "es".equals(g) || "fr".equals(g) || "de".equals(g) ? g : null; }
 
     public static String t(String pt) {
         Context c = app;
