@@ -60,6 +60,23 @@ sleep 3
 if viva; then ok "BACK na ficha não fecha a app com erro ($(foco))"; else mau "a app morreu ao voltar da ficha"; fi
 shot volta 1
 
+# 3a. pesquisa -> abrir um resultado -> a ficha fica aberta (antes voltava à página inicial). Pokémon: série com muitas temporadas e a ficha do Cinemeta.
+adb shell am force-stop $PKG; sleep 2
+adb shell input keyevent DPAD_RIGHT
+adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestQuery pokemon 2>&1 | tr -d '\r' | tail -1 | tee -a "$OUT/resultado.txt"
+if espera "TvSearchActivity" 30; then ok "abre a pesquisa"; else mau "a pesquisa não abriu em 30 s ($(foco))"; fi
+sleep 15; shot pesquisa 1
+adb shell input keyevent HIDE_KEYBOARD >/dev/null 2>&1
+# da caixa para os filtros (se houver) e daí para o primeiro resultado; no fim abre o que tiver o foco
+key DPAD_DOWN DPAD_DOWN
+foco | grep -q "TvSearchActivity" && shot pesquisa-foco 1
+key DPAD_CENTER
+if espera "TvDetailActivity" 25; then ok "pesquisa -> abrir resultado: a ficha abre"; else mau "pesquisa -> abrir resultado: a ficha não abriu ($(foco))"; fi
+sleep 8; shot pesquisa-ficha 1
+if viva && foco | grep -q "TvDetailActivity"; then ok "pesquisa -> abrir resultado: a ficha fica aberta 8 s depois"; else mau "pesquisa -> abrir resultado: a ficha fechou ou a app morreu ($(foco))"; fi
+key BACK; sleep 2
+if viva && foco | grep -q "TvSearchActivity"; then ok "BACK da ficha volta à pesquisa"; else mau "BACK da ficha não voltou à pesquisa ($(foco))"; fi
+
 # 3b. o leitor (VLC) com um vídeo de teste servido pelo runner (10.0.2.2): abre, toca, pausa e sai sem fechar a app
 if [ -n "$VIDEO" ]; then
   adb shell am force-stop $PKG; sleep 2
