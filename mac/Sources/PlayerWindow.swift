@@ -855,11 +855,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     /// fluidez do filme (para o resumo ao fechar): quantas vezes e quanto tempo parou a carregar depois de começar, e se a tradução correu
     private var stallCount = 0, stallTicks = 0, playTicks = 0, trTicks = 0
     private var inStall = false
+    private var sameTicks = 0
     private func tick() {
         var state = player.state
         let t = Int64(player.time.intValue)
         if startedPlaying && !userPaused {
-            let stuck = state == .buffering || (state != .paused && t > 0 && t == prevTickTime && !ended)
+            sameTicks = t > 0 && t == prevTickTime && state != .paused && !ended ? sameTicks + 1 : 0
+            let stuck = state == .buffering || sameTicks >= 3   // o tempo do VLC não muda a cada 0,4 s: só conta como parado ao fim de ~1,2 s sem avançar
             if stuck { stallTicks += 1; if !inStall { inStall = true; stallCount += 1 } } else { inStall = false; playTicks += 1 }
             if tradutor?.isRunning ?? false { trTicks += 1 }
         }
