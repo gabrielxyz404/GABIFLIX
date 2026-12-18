@@ -9,11 +9,14 @@ import Foundation
 /// holdsUi() pede que a barra ignore o tempo velho do player (senão voltava para trás).
 struct SeekCoalescer {
     static let windowMs: Int64 = 300
+    /// o 1.º toque de uma rajada só espera isto (um toque isolado é o caso comum); com um 2.º toque a janela volta a windowMs
+    static let firstWindowMs: Int64 = 150
     static let spinnerMs: Int64 = 400
     static let giveUpMs: Int64 = 10000
     private static let jumpedMs: Int64 = 1500
 
     private var pending: Int64 = -1, lastTapAt: Int64 = 0
+    private var burstTaps = 0
     private var flyFrom: Int64 = -1, flyTarget: Int64 = -1, flyAt: Int64 = 0
     private var flyPlaying = true
     private(set) var flying = false
@@ -25,18 +28,23 @@ struct SeekCoalescer {
         if length > 0 { t = min(t, max(0, length - 1000)) }
         pending = t
         lastTapAt = now
+        burstTaps += 1
         return t
     }
+
+    /// quanto esperar depois do último toque (ms)
+    var currentWindowMs: Int64 { burstTaps == 1 ? SeekCoalescer.firstWindowMs : SeekCoalescer.windowMs }
 
     /// destino absoluto (barra arrastada): fica por enviar até a janela acabar
     mutating func setAbsolute(_ t: Int64, now: Int64) { pending = max(0, t); lastTapAt = now }
 
-    func due(now: Int64) -> Bool { pending >= 0 && now - lastTapAt >= SeekCoalescer.windowMs }
+    func due(now: Int64) -> Bool { pending >= 0 && now - lastTapAt >= currentWindowMs }
 
     /// o destino acumulado a enviar (ou -1) e fecha a rajada
     mutating func commit() -> Int64 {
         let t = pending
         pending = -1
+        burstTaps = 0
         return t
     }
 
@@ -70,5 +78,5 @@ struct SeekCoalescer {
     /// o destino a mostrar na barra, ou -1
     func shownTarget(now: Int64) -> Int64 { pending >= 0 ? pending : (flying && now - flyAt < SeekCoalescer.giveUpMs ? flyTarget : -1) }
 
-    mutating func cancel() { pending = -1; flying = false }
+    mutating func cancel() { pending = -1; burstTaps = 0; flying = false }
 }

@@ -25,8 +25,13 @@ public class SeekCoalescerTest {
     public void umToqueSoEnviaDepoisDaJanela() {
         SeekCoalescer c = new SeekCoalescer();
         c.tap(10_000, 1000, 50_000, LEN);
-        assertFalse(c.due(1299));
-        assertTrue(c.due(1300));
+        assertFalse(c.due(1149));
+        assertTrue("um toque isolado espera só 150 ms", c.due(1150));
+        c.commit();
+        c.tap(10_000, 2000, 50_000, LEN);
+        c.tap(10_000, 2100, 50_000, LEN);
+        assertFalse("com 2 toques a janela volta a 300 ms", c.due(2399));
+        assertTrue(c.due(2400));
     }
 
     @Test

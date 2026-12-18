@@ -2419,7 +2419,7 @@ public class PlayerActivity extends Activity {
         if (len > 0) seek.setProgress(t / (float) len);
         timeLabel.setText(format(t));
         ui.removeCallbacks(commitSkip);
-        ui.postDelayed(commitSkip, SeekCoalescer.WINDOW_MS);
+        ui.postDelayed(commitSkip, seeker.windowMs());
         if (showControls) setControlsVisible(true);
     }
 

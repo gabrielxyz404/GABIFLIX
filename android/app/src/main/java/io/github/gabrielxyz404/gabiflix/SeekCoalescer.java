@@ -12,6 +12,8 @@ package io.github.gabrielxyz404.gabiflix;
 final class SeekCoalescer {
     /** sem toques durante este tempo = o seek acumulado segue */
     static final long WINDOW_MS = 300;
+    /** o 1.º toque de uma rajada só espera isto (um toque isolado é o caso comum: 150 ms a menos até o salto); se vier um 2.º toque a janela volta aos 300 ms */
+    static final long FIRST_WINDOW_MS = 150;
     /** o indicador de carregamento só aparece se o seek demorar mais do que isto */
     static final long SPINNER_MS = 400;
     /** um seek que nunca «chega» (fonte morta, fim do ficheiro): a barra volta a seguir o player ao fim deste tempo */
@@ -20,6 +22,7 @@ final class SeekCoalescer {
     private static final long JUMPED_MS = 1500;
 
     private long pending = -1, lastTapAt = 0;
+    private int burstTaps = 0;
     private long flyFrom = -1, flyTarget = -1, flyAt = 0;
     private boolean flyPlaying = true;
     private boolean flying = false;
@@ -31,16 +34,21 @@ final class SeekCoalescer {
         if (length > 0) t = Math.min(t, Math.max(0, length - 1000));
         pending = t;
         lastTapAt = now;
+        burstTaps++;
         return t;
     }
 
+    /** quanto esperar depois do último toque: curto se for o único da rajada, 300 ms se a pessoa está a carregar várias vezes */
+    long windowMs() { return burstTaps == 1 ? FIRST_WINDOW_MS : WINDOW_MS; }
+
     /** há toques por enviar e a janela já acabou */
-    boolean due(long now) { return pending >= 0 && now - lastTapAt >= WINDOW_MS; }
+    boolean due(long now) { return pending >= 0 && now - lastTapAt >= windowMs(); }
 
     /** o destino acumulado a enviar (ou -1) e fecha a rajada */
     long commit() {
         long t = pending;
         pending = -1;
+        burstTaps = 0;
         return t;
     }
 
@@ -76,5 +84,5 @@ final class SeekCoalescer {
     /** o destino a mostrar na barra, ou -1 */
     long shownTarget(long now) { return pending >= 0 ? pending : flying && now - flyAt < GIVE_UP_MS ? flyTarget : -1; }
 
-    void cancel() { pending = -1; flying = false; }
+    void cancel() { pending = -1; burstTaps = 0; flying = false; }
 }
