@@ -253,6 +253,33 @@ grep -q "Legenda traduzida" "$OUT/$(printf %02d $N)-$P-vfmenu.txt" || { note "FA
 adb shell am force-stop $PKG
 note "VERIFICADA falhas=$VFFAIL"
 
+# ================= 6f. episódio seguinte instantâneo: o anterior prepara o hash e as legendas, o seguinte abre sem nova pesquisa =================
+NXFAIL=0
+python3 tools/android-subs-test/addon-falso.py 8003 http://10.0.2.2:8000/en.srt http://10.0.2.2:8000/a2.srt > $OUT/proximo-addon.txt 2>&1 & NXA=$!; sleep 1
+abre_ep() {   # id, extras
+  if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $2
+  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type series --es id "$1" --es gfSubsBase http://10.0.2.2:8003 $2; fi
+}
+adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "PROXIMO-ANTERIOR"
+abre_ep "tt0000007:1:1" "--es gfPrepararProximo tt0000007:1:2|http://10.0.2.2:8000/teste.mkv"
+for t in $(seq 1 20); do sleep 3; glog | grep -q 'próximo episódio preparado' && break; done
+glog | grep -E "próximo episódio" | tee -a $LOG | tee $OUT/proximo-prep.txt
+grep -q 'próximo episódio preparado: hash sim, PT=1' $OUT/proximo-prep.txt || { note "FALHA PROXIMO: não preparou"; NXFAIL=1; }
+N1=$(grep -c 'PESQUISA tt0000007:1:2' $OUT/proximo-addon.txt)
+# o seguinte abre no MESMO processo (como o openNext): fecha só o leitor, sem force-stop
+adb shell input keyevent KEYCODE_BACK; sleep 2
+adb logcat -c; mark "PROXIMO-SEGUINTE"
+abre_ep "tt0000007:1:2" ""
+sleep 20; snap 13u-proximo
+glog | sed -n '/=== PROXIMO-SEGUINTE/,$p' > $OUT/proximo.txt
+N2=$(grep -c 'PESQUISA tt0000007:1:2' $OUT/proximo-addon.txt)
+note "pesquisas do seguinte: na preparação $N1, ao abrir $((N2 - N1))"
+grep -q 'legendas deste episódio já preparadas' $OUT/proximo.txt || { note "FALHA PROXIMO: o seguinte não usou a preparação"; NXFAIL=1; }
+[ "$N1" -ge 1 ] && [ "$N2" = "$N1" ] || { note "FALHA PROXIMO: o seguinte voltou a pesquisar"; NXFAIL=1; }
+grep 'legenda do app: tempo' $OUT/proximo.txt | tail -1 | grep -q CHARLIE || { note "FALHA PROXIMO: a legenda PT não ficou no ecrã"; NXFAIL=1; }
+kill $NXA 2>/dev/null; adb shell am force-stop $PKG
+note "PROXIMO falhas=$NXFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -288,4 +315,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} ))

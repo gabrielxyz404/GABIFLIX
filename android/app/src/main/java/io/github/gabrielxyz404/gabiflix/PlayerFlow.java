@@ -144,6 +144,7 @@ final class PlayerFlow {
                     if (!bases.isEmpty()) {
                         List<EpisodeFlow.Src> found = SourceResolver.streams(bases, "series", nid, 10000);
                         n.src = EpisodeFlow.matchNext(cur, found);
+                        if (n.src != null) { final Next fn = n; ui.post(() -> a.prepNext(fn)); }
                         a.glog("próximo episódio: " + n.id + " fontes=" + found.size() + " igual=" + (n.src == null ? "nenhuma (abre a janela de fontes)" : n.src.addon + " | " + n.src.filename));
                     } else a.glog("próximo episódio: " + n.id + " sem addons: abre a janela de fontes");
                 } else a.glog("próximo episódio: não há (última temporada/episódio ou ainda não estreou)");

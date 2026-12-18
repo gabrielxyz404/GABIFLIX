@@ -960,6 +960,12 @@ public class PlayerActivity extends Activity {
         media.release();
         player.play();
         perf("play() chamado");
+        if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id|endereço), como a meio de um episódio
+            String[] pp = gx("gfPrepararProximo").split("\\|", 2);
+            PlayerFlow.Next tn = new PlayerFlow.Next();
+            tn.id = pp[0]; tn.src = new EpisodeFlow.Src(); tn.src.url = pp[1];
+            ui.postDelayed(() -> prepNext(tn), 3000);
+        }
         immersive();
         rec = new PlayerRecovery();
         ui.postDelayed(recoveryTick, 500);
@@ -1743,6 +1749,16 @@ public class PlayerActivity extends Activity {
     }
 
     /** o episódio seguinte com a fonte "igual" já escolhida */
+    /** a meio do episódio, com a fonte do seguinte já achada: prepara-o em segundo plano (NextPrep) */
+    void prepNext(PlayerFlow.Next n) {
+        if (n == null || n.src == null || n.src.url == null || n.src.url.isEmpty()) return;
+        final String subsBase = gx("gfSubsBase") != null ? gx("gfSubsBase") : SubtitleSync.SUBS_BASE;
+        final java.util.List<SubtitleAddons.Addon> acct = SubtitleAddons.accountAddons(getIntent().getStringExtra(PlayerFlow.X_SUB_BASES));
+        final boolean translate = !tv && TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA)) && TradutorFlow.unavailable(this, false, true) == null;
+        glog("próximo episódio: a preparar " + n.id + " em segundo plano (hash, legendas" + (translate ? ", tradução se faltar PT" : "") + ")");
+        NextPrep.start(this, "series", n.id, n.src.url, subsBase, acct, () -> buffering || seekSpinning, () -> destroyed || handedOff, translate, m -> glog(m));
+    }
+
     void openNext(PlayerFlow.Next n) {
         long len = 0;
         try { len = player.getLength(); } catch (Throwable ignored) {}
@@ -2564,7 +2580,10 @@ public class PlayerActivity extends Activity {
         probeT.start();
         new Thread(() -> {
             // 1) hash do arquivo (como o desktop do serviço de origem); o link do debrid pode demorar a resolver
-            SubtitleSync.VideoHash vh = SubtitleSync.computeHashTimeboxed(url, 25000);
+            SubtitleSync.VideoHash preVh = NextPrep.hash(url);
+            final SubtitleSync.SearchResult preSr = NextPrep.search(url, metaId);
+            if (preSr != null) glog("legendas deste episódio já preparadas no anterior: sem nova pesquisa");
+            SubtitleSync.VideoHash vh = preVh != null ? preVh : SubtitleSync.computeHashTimeboxed(url, 25000);
             String fname = SubtitleSync.fileNameOf(url, vh);
             srcHash = vh.hash;
             srcName = fname;
@@ -2572,8 +2591,8 @@ public class PlayerActivity extends Activity {
             else glog("hash não calculado: " + vh.error + "; arquivo=" + fname);
 
             // 2) busca no addon com os extras (hash/tamanho/nome); os resultados do hash vêm primeiro
-            SubtitleSync.SearchResult sr = null;
-            if (metaId != null && metaType != null) {
+            SubtitleSync.SearchResult sr = preSr;
+            if (sr == null && metaId != null && metaType != null) {
                 String extras = SubtitleSync.extras(vh, fname);
                 if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, metaType, metaId, extras, fname, subAccount);
                 if (sr == null || sr.pt.isEmpty()) {
@@ -3216,6 +3235,8 @@ public class PlayerActivity extends Activity {
 
     /** download com tempo-limite total (15 s) e uma nova tentativa para falhas passageiras (ver HttpFetch) */
     static byte[] httpGet(String u) throws java.io.IOException {
+        byte[] pre = NextPrep.bytes(u);   // o episódio anterior já a descarregou
+        if (pre != null) return pre;
         return HttpFetch.get(u, 8000, 12000, 15000);
     }
 
