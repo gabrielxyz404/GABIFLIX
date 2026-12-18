@@ -2862,6 +2862,16 @@ public class PlayerActivity extends Activity {
     private static String[] trackNamesOf(MediaPlayer.TrackDescription[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
 
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
+        // o teste de legendas já traduziu e conferiu pelo áudio a legenda deste título: entra logo, à frente de qualquer PT (a PT dele estava errada ou faltava)
+        final String[] vf = TradutorFlow.getVerified(this, metaId);
+        if (vf != null && SubtitleText.looksPortuguese(vf[0])) {
+            TradutorFlow.Result r = new TradutorFlow.Result();
+            r.verified = true; r.sameFile = !vf[1].isEmpty() && vf[1].equals(srcHash != null ? srcHash : String.valueOf(srcName));
+            r.srt = vf[0]; r.engineId = "verificada"; r.source = SubTranslate.Source.CONSENSUS; r.hashMatch = r.sameFile;
+            glog("legenda traduzida verificada: encontrada" + (r.sameFile ? " (mesmo ficheiro)" : " (outro ficheiro: só no menu se houver PT)"));
+            lateAttachTr(r);
+            return;
+        }
         final boolean settingOn = TradutorRegras.settingOn(getIntent().getStringExtra(TradutorFlow.EXTRA));
         final boolean fakeEng = !tv && "1".equals(gx("gfTrFake"));   // só nos APK de teste (emulador x86 sem a biblioteca arm64): motor de mentira
         final String cannot = fakeEng ? null : TradutorFlow.unavailable(this, tv, true);   // o aparelho não consegue: nem botão
@@ -2968,11 +2978,12 @@ public class PlayerActivity extends Activity {
         if (trCand != null) { if (trPartial && (!r.partial || r.translated >= trLines)) growTr(r); return; }
         boolean plain = false;
         for (SubtitleSync.Cand c : cands) if (c != trCand) plain = true;
-        if (plain && !r.forced && !r.manual) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
+        if (plain && !r.forced && !r.manual && !r.verified) { glog("tradução no aparelho: ignorada, entretanto há PT"); return; }
+        final boolean hasPt = plain;
         java.io.File dir = new java.io.File(getCacheDir(), "legendas");
         if (!dir.exists()) dir.mkdirs();
         SubtitleSync.Found fo = new SubtitleSync.Found("traducao:" + r.engineId, r.hashMatch, "por");
-        fo.origin = "Tradução no aparelho";
+        fo.origin = r.verified ? "Legenda traduzida" : "Tradução no aparelho";
         SubtitleSync.Cand c = candFromText(fo, 901, new java.io.File(dir, "tr-1.srt"), r.srt);
         if (c == null) { glog("tradução no aparelho: o resultado não passou como legenda PT"); return; }
         Uri b = blankSubtitle(71);
@@ -2988,17 +2999,18 @@ public class PlayerActivity extends Activity {
         attached.add(c);
         cands.add(c);
         candsSnap = new ArrayList<>(cands);
-        subLabels.add(SubTranslate.LABEL);
+        subLabels.add(r.verified ? "Legenda traduzida" : SubTranslate.LABEL);
         glog("tradução no aparelho: faixa \"" + SubTranslate.LABEL + "\" pronta (fonte " + r.source.label + ", " + (r.partial ? "primeiras " : "") + r.translated + " falas, " + r.translateMs / 1000 + " s" + (r.cached ? ", da cache" : "") + ")");
-        if (!r.partial) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
+        if (!r.partial && !r.verified) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
             if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); }
+            else if (r.verified && (userPickedSub || hasPt && !r.sameFile)) { rebuildSubPanel(); return; }
             else if (userPickedSub || r.manual) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
             player.setSpuTrack(id);
             panelTrack = id;
             syncDelayToTrack(id);
-            notice("Legenda em português (tradução no aparelho) pronta", 4000);
+            notice(r.verified ? "Legenda traduzida pronta" : "Legenda em português (tradução no aparelho) pronta", 4000);
             rebuildSubPanel();
         });
     }

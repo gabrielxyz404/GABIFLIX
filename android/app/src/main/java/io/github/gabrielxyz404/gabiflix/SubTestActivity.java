@@ -58,6 +58,8 @@ public class SubTestActivity extends Activity {
     private boolean limitTouched;
     /** MODO VERDADE: lê muito mais áudio por título (janelas espalhadas pelo filme) e calcula se a legenda ficou certa; escolhas: janelas por título e duração de cada uma */
     private boolean truth;
+    /** corrigir: ligado por omissão */
+    private boolean fixOn = true;
     private int tWinsIdx = 2, tSecIdx = 1;
     private String mockBase, mockSubBases;
     /** quantos títulos medir (50, 100 ou 300; por omissão 50): a amostra sai dos 300 do catálogo */
@@ -87,6 +89,7 @@ public class SubTestActivity extends Activity {
         if (hooks && (v = getIntent().getStringExtra("gfLimitGb")) != null) { limitIdx = idxOfLimit(v); limitTouched = true; }
         if (hooks && (v = getIntent().getStringExtra("gfTitles")) != null) { try { titles = Math.max(1, Math.min(300, Integer.parseInt(v))); } catch (Exception ignored) {} }
         if (hooks && "1".equals(getIntent().getStringExtra("gfMotorAntigo"))) runOld = true;
+        if (hooks && "0".equals(getIntent().getStringExtra("gfCorrigir"))) fixOn = false;
         if (hooks && "1".equals(getIntent().getStringExtra("gfVerdade"))) { truth = true; mode = SubTestEngine.MODE_COMPLETE; if (getIntent().getStringExtra("gfTitles") == null) titles = SubTestEngine.DEFAULT_TRUTH_TITLES; }
         if (hooks && (v = getIntent().getStringExtra("gfVerdadeJanelas")) != null) { try { int n = Integer.parseInt(v); for (int i = 0; i < SubTestEngine.TRUTH_WINS_CHOICES.length; i++) if (SubTestEngine.TRUTH_WINS_CHOICES[i] == n) tWinsIdx = i; } catch (Exception ignored) {} }
         if (hooks && (v = getIntent().getStringExtra("gfVerdadeSeg")) != null) { try { int n = Integer.parseInt(v); for (int i = 0; i < SubTestEngine.TRUTH_SEC_CHOICES.length; i++) if (SubTestEngine.TRUTH_SEC_CHOICES[i] == n) tSecIdx = i; } catch (Exception ignored) {} }
@@ -219,6 +222,7 @@ public class SubTestActivity extends Activity {
         c.mockBase = mockBase;
         c.mockSubBases = mockSubBases;
         c.compareOld = mode == SubTestEngine.MODE_COMPLETE && runOld && !truth;
+        c.fix = fixOn && !truth;
         if (truth) {
             c.truth = true; c.mode = SubTestEngine.MODE_COMPLETE; c.compareOld = false;
             c.truthWins = SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx]; c.truthWinSec = SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx];
@@ -277,7 +281,7 @@ public class SubTestActivity extends Activity {
         addPrevious();
         clampSample();
         final Button bm = button("", null), bn = button("", null), bl = button("", null), bs = button("", null);
-        final Button bv = button("", null), bw = button("", null), bq = button("", null);
+        final Button bv = button("", null), bw = button("", null), bq = button("", null), bf = button("", null);
         final TextView est = text("", 14, false), warn = text("", 14, false), saver = text("", 14, false);
         warn.setTextColor(ORANGE); saver.setTextColor(ORANGE);
         // o seletor 50 / 100 / 300: três botões lado a lado (toque, ou esquerda/direita + OK no comando da TV), ao lado do modo e da rede
@@ -312,6 +316,8 @@ public class SubTestActivity extends Activity {
             intro.setText(truth
                     ? "MODO VERDADE: além do teste normal, lê MUITO mais áudio de cada filme (janelas espalhadas do princípio ao fim) para saber se a legenda ficou mesmo certa, sem ver vídeo. Serve para medir o motor com verdade. Gasta muitos dados e demora: use Wi-Fi. Corre em segundo plano."
                     : "Mede, sem ver vídeo, quão bem as legendas são acertadas pelo áudio em " + titles + " títulos sorteados de todo o catálogo (filmes e séries de vários serviços, anos e géneros; cada teste novo sorteia outros). Corre em segundo plano.");
+            bf.setText(fixOn ? "Corrigir legendas erradas: LIGADO (traduz a inglesa e guarda-a para o filme)" : "Corrigir legendas erradas: desligado");
+            bf.setVisibility(!truth && mode == SubTestEngine.MODE_COMPLETE ? View.VISIBLE : View.GONE);
             bv.setText(truth ? "Modo verdade: LIGADO (toque para desligar)" : "Modo verdade: desligado (toque para ligar)");
             bw.setText("Janelas por título: " + SubTestEngine.TRUTH_WINS_CHOICES[tWinsIdx]);
             bq.setText("Duração de cada janela: " + SubTestEngine.TRUTH_SEC_CHOICES[tSecIdx] + " s");
@@ -364,6 +370,7 @@ public class SubTestActivity extends Activity {
             else titles = SubTestEngine.DEFAULT_TITLES;
             upd.run();
         });
+        bf.setOnClickListener(v -> { fixOn = !fixOn; upd.run(); });
         bw.setOnClickListener(v -> { tWinsIdx = (tWinsIdx + 1) % SubTestEngine.TRUTH_WINS_CHOICES.length; upd.run(); });
         bq.setOnClickListener(v -> { tSecIdx = (tSecIdx + 1) % SubTestEngine.TRUTH_SEC_CHOICES.length; upd.run(); });
         bl.setOnClickListener(v -> { limitIdx = (limitIdx + 1) % LIMITS.length; limitTouched = true; upd.run(); });
@@ -374,7 +381,7 @@ public class SubTestActivity extends Activity {
             sampleIdx = k; upd.run();
         });
         root.addView(bv); root.addView(bw); root.addView(bq);
-        root.addView(bm); root.addView(bn);
+        root.addView(bm); root.addView(bf); root.addView(bn);
         root.addView(segLabel); root.addView(segRow);
         root.addView(bl); root.addView(bs); root.addView(est); root.addView(warn); root.addView(saver);
         root.addView(text("Pausa sozinho com bateria abaixo de 20 % (sem carregar)" + (tv ? ", quando começar a ver algo" : "") + " e quando a rede não é a escolhida.", 13, false));

@@ -52,6 +52,8 @@ final class SubTestEngine {
         /** MODO VERDADE (campos novos: estados guardados antes ficam a false/0): além do teste normal, por título com legenda PT e fonte lê truthWins janelas de truthWinSec segundos
          *  espalhadas pelo filme e calcula, para cada legenda (PT e referências), a verdade (SubTestTruth). Implica o modo Completo. */
         boolean truth;
+        /** corrigir (campo novo: estados antigos ficam a false): nos títulos com a legenda PT recusada pelo áudio, ou sem PT, traduz a inglesa, confere-a pelo áudio e guarda-a para o leitor */
+        boolean fix;
         int truthWins = 35, truthWinSec = 25;
     }
 
@@ -100,6 +102,9 @@ final class SubTestEngine {
         boolean audioDone;
         /** FIX | OK | REFUSED | ERROR | CANCELLED | SKIPPED */
         String audio = "";
+        /** corrigir (campos novos): guardada | recusada | sem_inglesa | erro | "" (não tentou) */
+        String fix = "", fixNote = "";
+        long fixMs, fixBytes;
         double offsetMs, scale = 1.0, z, estErrMs = -1;
         int winsAgree, winsValid, windows;
         long audioMs, audioBytes;
@@ -200,6 +205,8 @@ final class SubTestEngine {
         default long takePickBytes() { return 0; }
         /** modo verdade: depois do áudio do produto, lê as janelas da verdade e preenche r.truth e r.replay (v3); os bytes vão para ctl.audio. Por omissão não faz nada */
         default void truth(Row r, Title t, Ctl ctl) throws Exception {}
+        /** corrigir: traduz a inglesa, confere-a pelo áudio e guarda-a para o leitor (preenche r.fix); os bytes vão para ctl.audio. Por omissão não faz nada */
+        default void fix(Row r, Title t, Ctl ctl) throws Exception {}
     }
 
     interface Env {
@@ -424,10 +431,27 @@ final class SubTestEngine {
             if (ctl.cancel) { st.next = idx; st.rows.remove(st.rows.size() - 1); return false; }   // título interrompido: volta a fazê-lo ao retomar
             st.bytesOld += r.oldBytes;
         }
+        if (complete && cfg.fix && needsFix(r) && !ctl.cancel) {
+            if (overLimit()) { st.limitHit = true; st.next = idx + 1; publish(); return false; }
+            ctl.step = "a corrigir";
+            try { m.fix(r, t, ctl); }
+            catch (Exception e) {
+                if (e instanceof InterruptedException) throw e;
+                r.fix = "erro"; r.fixNote = SubTestReport.clean(e.getClass().getSimpleName() + " " + e.getMessage());
+            }
+            syncBytes();
+            if (ctl.cancel) { st.next = idx; st.rows.remove(st.rows.size() - 1); return false; }
+        }
         st.next = idx + 1;
         titleDone(tStart);
         publish();
         return true;
+    }
+
+    /** a corrigir: a PT que o áudio recusou, ou nenhuma PT (nem no addon nem embutida completa) */
+    static boolean needsFix(Row r) {
+        if ("ok".equals(r.light)) return "REFUSED".equals(r.audio);
+        return "sem_legenda".equals(r.light) && r.embPt != 3;
     }
 
     private void buildSample() {

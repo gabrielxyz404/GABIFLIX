@@ -379,6 +379,7 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             if (src == null) { r.light = "sem_fonte"; r.fail = "todas as fontes tentadas eram ficheiros de aviso"; return r; }
             r.fonte = src.label;
             String fname = SubtitleSync.fileNameOf(src.url, vh);
+            fileOf.put(idx, new String[]{src.url, vh.hash != null ? vh.hash : String.valueOf(fname)});
             ctl.step = "a procurar legendas";
             final String subsBase = cfg.mockBase != null ? cfg.mockBase : SubtitleSync.SUBS_BASE;
             final SubTestEngine.Title tt = t;
@@ -397,6 +398,11 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
             r.addonPt = new java.util.LinkedHashMap<>(stats.pt);
             r.addonMs = new java.util.LinkedHashMap<>(stats.ms);
             SubTestHash.fill(r, ho, src.label);
+            if (cfg.fix) {   // as inglesas do addon (as que casam com o ficheiro primeiro): só em memória, os endereços podem ter chaves
+                ArrayList<String> en = new ArrayList<>();
+                for (int pass = 0; pass < 2; pass++) for (SubtitleSync.Found f : ho.sr.refs) if ((pass == 0) == f.hashMatch && SubLang.isEnglish(f.lang) && en.size() < 4) en.add(f.url);
+                enOf.put(idx, en);
+            }
             if (ho.sr.pt.isEmpty()) {
                 // v4 passo 3 / M5: sem legenda no addon, mas o ficheiro pode trazer PT embutida (o player usa-a): o teste passa a olhar para as faixas
                 ctl.step = "legenda embutida";
@@ -431,6 +437,65 @@ final class SubTestMeasure implements SubTestEngine.Measurer {
         } finally {
             r.lightMs = System.currentTimeMillis() - t0;
             r.lightBytes = bytes.get();
+            live.settle(bytes.get());
+        }
+    }
+
+    // ---------------------------------------------------------------- corrigir: traduz a inglesa e guarda a que o áudio confirmar
+    /** {endereço da fonte, identidade do ficheiro (moviehash ou nome, igual à do leitor)} e as inglesas do addon: só em memória */
+    private final java.util.Map<Integer, String[]> fileOf = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Integer, List<String>> enOf = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override public void fix(SubTestEngine.Row r, SubTestEngine.Title t, SubTestEngine.Ctl ctl) throws Exception {
+        long t0 = System.currentTimeMillis();
+        java.util.concurrent.atomic.AtomicLong bytes = new java.util.concurrent.atomic.AtomicLong();
+        final LiveRx live = new LiveRx(ctl.audio);
+        live.start();
+        try {
+            String[] fo = fileOf.get(r.idx);
+            List<String> en = enOf.get(r.idx);
+            if (fo == null) { r.fix = "erro"; r.fixNote = "sem fonte"; return; }
+            ctl.step = "a corrigir: legenda inglesa";
+            String enText = null;
+            if (en != null) for (String u : en) {
+                if (ctl.cancel) return;
+                try {
+                    byte[] b = HttpFetch.get(u, 8000, 12000, 20000);
+                    if (b == null || b.length > 2_000_000) continue;
+                    bytes.addAndGet(b.length);
+                    String tx = SubtitleText.decode(b);
+                    if (TradutorRegras.isEnglishSrt(tx)) { enText = tx; break; }
+                } catch (Exception ignored) {}
+            }
+            if (enText == null) { r.fix = "sem_inglesa"; return; }
+            ctl.step = "a corrigir: a traduzir";
+            String pt = TradutorFlow.translateNow(ctx, enText, cfg.mockBase != null, () -> ctl.cancel || PlayerActivity.visible);
+            if (pt == null) { if (!ctl.cancel) { r.fix = "erro"; r.fixNote = "o leitor abriu"; } return; }
+            ctl.step = "a corrigir: a conferir pelo áudio";
+            final int tok = ++runTok;
+            core.maxWindows = 0;
+            core.prepare(tok);
+            final boolean[] done = {false};
+            Thread watch = new Thread(() -> {   // o filme tem prioridade: se o leitor abrir, pára
+                while (!done[0]) { if (PlayerActivity.visible) { core.cancel(); return; } try { Thread.sleep(500); } catch (InterruptedException e) { return; } }
+            }, "gf-subtest-watch");
+            watch.setDaemon(true);
+            watch.start();
+            AudioSyncCore.Outcome o;
+            try {
+                ArrayList<AudioSyncCore.V5Sub> in = new ArrayList<>();
+                in.add(new AudioSyncCore.V5Sub(0, "p0", pt, true, PtVariant.detect("", pt)));
+                o = core.runAuto(tok, fo[0], in, 0, pt, t.runtimeMs, 60_000L, 0, 240_000L, new ArrayList<>(), eo -> {}, false);
+            } finally { done[0] = true; watch.interrupt(); }
+            bytes.addAndGet(o.st.realBytes > 0 ? o.st.realBytes : o.st.estBytes);
+            if (o.kind == AudioSyncCore.Outcome.FIX && o.pieces == null) pt = SubtitleAlign.transform(pt, o.scale, Math.round(o.offsetMs));
+            else if (o.kind != AudioSyncCore.Outcome.OK) { r.fix = "recusada"; r.fixNote = kindName(o.kind); return; }
+            TradutorFlow.putVerified(ctx, r.videoId.isEmpty() ? t.videoId : r.videoId, pt, fo[1]);
+            r.fix = "guardada";
+            r.fixNote = o.kind == AudioSyncCore.Outcome.FIX ? "acertada" : "já certa";
+        } finally {
+            r.fixMs = System.currentTimeMillis() - t0;
+            r.fixBytes = bytes.get();
             live.settle(bytes.get());
         }
     }

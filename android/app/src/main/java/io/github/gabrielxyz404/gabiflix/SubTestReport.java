@@ -260,6 +260,16 @@ final class SubTestReport {
                 .append(" · só pela PT embutida: ").append(embOnly).append('\n');
         if (noSub > 0) b.append("  sem legenda no addon mas com PT embutida (o player usa-a): ").append(noSubEmb).append("/").append(noSub).append(noSubSeen < noSub ? " (viu as faixas em " + noSubSeen + ")" : "").append('\n');
         if (withSource > 0) b.append("  taxa do produto sobre todos os títulos com fonte (com e sem legenda no addon): ").append(productAll).append("/").append(withSource).append(pc(productAll, withSource)).append('\n');
+        if (s.cfg.fix) {
+            int fg = 0, fr = 0, fe = 0, fn = 0, fa = 0;
+            for (SubTestEngine.Row r : s.rows) {
+                if (r.fix == null || r.fix.isEmpty()) continue;
+                fa++;
+                if ("guardada".equals(r.fix)) fg++; else if ("recusada".equals(r.fix)) fr++; else if ("sem_inglesa".equals(r.fix)) fn++; else fe++;
+            }
+            b.append("  CORRIGIR (legenda recusada ou sem PT): ").append(fa).append(" títulos · traduzida e guardada: ").append(fg).append(" · o áudio recusou a traduzida: ").append(fr)
+                    .append(" · sem inglesa: ").append(fn).append(" · erro: ").append(fe).append('\n');
+        }
         b.append("  taxa de acerto do áudio (certa, corrigida ou trocada): ").append(aud + err == 0 ? "–" : pctOf(ok + fix + swp, aud + err)).append('\n');
         b.append("  tempo até acertar (resultado final): mediana ").append(secs(SubTestReport.median(times))).append(" · p90 ").append(secs(pct(times, 0.9))).append('\n');
         b.append("  tempo até acertar (o que o produto mostra: o resultado cedo, se a auditoria o confirmou): mediana ").append(secs(SubTestReport.median(prodTimes))).append(" · p90 ").append(secs(pct(prodTimes, 0.9)))
