@@ -1,0 +1,31 @@
+perfil=tel versao=depois
+34
+Physical size: 1080x2280
+Override size: 1080x2400
+MemTotal:        2534552 kB
+x86_64
+perf: cpu_jiffies_em_3_janelas_de_15s=405,323,53
+perf: cpu_jiffies_em_20s=405 threads=46 meminfo:  TOTAL 65226 38600 21060 227 175092 70406 58617 7895
+controle: amostras=215 primeira_pos=0 ultima_pos=52157 duracao_s=92 | PAROU em pos=2900 ms (a 3 s do início) | VOLTOU depois de 8.8 s parado; pos final=52157 ms (avançou 49.3 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=1
+pendura: antes da queda: ESTADO tempo=12192 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=4535k
+pendura: depois da queda: ESTADO tempo=101162 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=6758k
+pendura: amostras=346 primeira_pos=682 ultima_pos=120161 duracao_s=144 | PAROU em pos=33427 ms (a 33 s do início) | VOLTOU depois de 27.4 s parado; pos final=120161 ms (avançou 86.7 s depois da queda) | falas_mostradas_depois_de_repor=37 | player_aberto_no_fim=sim | recuperacoes=1 | linhas_fatais=0
+corta: amostras=268 primeira_pos=0 ultima_pos=110413 duracao_s=110 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 110.4 s em 110 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=0 | linhas_fatais=0
+trunca: sessao guardada (ended=true seria 'visto'): <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <string name="srcName"></string>     <long name="at" value="1797565429607" />     <long name="length" value="300000" />     <boolean name="ended" value="false" />     <string name="videoId">tt0000001</string>     <string name="srcTit
+trunca: amostras=277 primeira_pos=269 ultima_pos=33517 duracao_s=102 | PAROU em pos=33517 ms (a 60 s do início) | NAO_VOLTOU: parado de 60 s até ao fim das amostras (42 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=8 | linhas_fatais=0
+queda: amostras=361 primeira_pos=0 ultima_pos=96901 duracao_s=149 | PAROU em pos=33438 ms (a 33 s do início) | VOLTOU depois de 55.5 s parado; pos final=96901 ms (avançou 63.5 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=sim | recuperacoes=2 | linhas_fatais=0
+sair-pendurado: saiu do player 0.146928 s depois do Voltar
+sair-pendurado: log: 12-18 03:47:17.497  4126  4126 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+sair-pendurado: log: 12-18 03:47:19.271  8334  8334 I Choreographer: Skipped 124 frames!  The application may be doing too much work on its main thread.
+sair-pendurado: log: 12-18 03:48:05.658  8334  8489 I GFPERF  : fechar: libVLC solto na fila em 225 ms (fora da thread da tela)
+sair: amostras=150 primeira_pos=710 ultima_pos=33178 duracao_s=45 | PAROU em pos=33178 ms (a 33 s do início) | NAO_VOLTOU: parado de 33 s até ao fim das amostras (12 s) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+ecra: tocando: mHoldScreenWindow=Window{91c2d0d u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity} |   SCREEN_BRIGHT_WAKE_LOCK        'WindowManager/displayId:0' ON_AFTER_RELEASE ACQ=-16s836ms (uid=1000 pid=525 ws=WorkSource{10192 io.github.gabrielxyz404.gabiflix}) 
+ecra: pausado ha 5 s: mHoldScreenWindow=Window{91c2d0d u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity}
+ecra: pausado ha 25 s (a versao nova solta aos 12 s): mHoldScreenWindow=null | 
+ecra: tocando de novo: mHoldScreenWindow=Window{91c2d0d u0 io.github.gabrielxyz404.gabiflix/io.github.gabrielxyz404.gabiflix.PlayerActivity}
+ecra: depois de sair: mHoldScreenWindow=Window{fb56de4 u0 com.android.settings/com.android.settings.FallbackHome} |       topResumedActivity=ActivityRecord{ed2414c u0 com.android.settings/.FallbackHome t19}
+ecra: amostras=158 primeira_pos=0 ultima_pos=19688 duracao_s=46 | PAROU em pos=15407 ms (a 15 s do início) | VOLTOU depois de 28.5 s parado; pos final=19688 ms (avançou 4.3 s depois da queda) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 1a abertura depois de escolher: ESTADO tempo=12906 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=7684k
+audio1: amostras=64 primeira_pos=0 ultima_pos=14656 duracao_s=16 | SEM_PARAGEM (a posição andou até ao fim das amostras; avanço 14.7 s em 16 s de relógio) | falas_mostradas_depois_de_repor=0 | player_aberto_no_fim=no | recuperacoes=0 | linhas_fatais=0
+audio-memoria: 2a abertura: ESTADO tempo=18160 tocando=true fim=false spu=3 audio=2 legenda=visivel tela=Normal video=0 mem=7547k | 1 reposicao(oes)
+FIM
