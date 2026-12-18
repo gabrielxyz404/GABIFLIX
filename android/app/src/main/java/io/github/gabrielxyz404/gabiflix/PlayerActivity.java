@@ -960,8 +960,8 @@ public class PlayerActivity extends Activity {
         media.release();
         player.play();
         perf("play() chamado");
-        if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id|endereço), como a meio de um episódio
-            String[] pp = gx("gfPrepararProximo").split("\\|", 2);
+        if (gx("gfPrepararProximo") != null) {   // só nos APK de teste: prepara já um "episódio seguinte" (id~~endereço), como a meio de um episódio
+            String[] pp = gx("gfPrepararProximo").split("~~", 2);
             PlayerFlow.Next tn = new PlayerFlow.Next();
             tn.id = pp[0]; tn.src = new EpisodeFlow.Src(); tn.src.url = pp[1];
             ui.postDelayed(() -> prepNext(tn), 3000);

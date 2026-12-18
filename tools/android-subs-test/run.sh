@@ -261,7 +261,7 @@ abre_ep() {   # id, extras
   else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type series --es id "$1" --es gfSubsBase http://10.0.2.2:8003 $2; fi
 }
 adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "PROXIMO-ANTERIOR"
-abre_ep "tt0000007:1:1" "--es gfPrepararProximo tt0000007:1:2|http://10.0.2.2:8000/teste.mkv"
+abre_ep "tt0000007:1:1" "--es gfPrepararProximo tt0000007:1:2~~http://10.0.2.2:8000/teste.mkv"
 for t in $(seq 1 20); do sleep 3; glog | grep -q 'próximo episódio preparado' && break; done
 glog | grep -E "próximo episódio" | tee -a $LOG | tee $OUT/proximo-prep.txt
 grep -q 'próximo episódio preparado: hash sim, PT=1' $OUT/proximo-prep.txt || { note "FALHA PROXIMO: não preparou"; NXFAIL=1; }
