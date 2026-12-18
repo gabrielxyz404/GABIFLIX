@@ -70,11 +70,11 @@ public class SubTestEngineTest {
         c.fix = true;
         SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null);
         e.run();
-        // REFUSED: idx % 7 == 0 e não % 5 (7, 14, 28); sem legenda: 9, 19, 29
-        assertEquals(Arrays.asList(7, 9, 14, 19, 28, 29), fixed);
-        assertEquals(27 * (60L << 20) + 6 * 1000L, e.st.bytesAudio);
+        // REFUSED: idx % 7 == 0 e não % 5 (7, 14, 21, 28); sem legenda: 9, 19, 29
+        assertEquals(Arrays.asList(7, 9, 14, 19, 21, 28, 29), fixed);
+        assertEquals(27 * (60L << 20) + 7 * 1000L, e.st.bytesAudio);
         String rep = SubTestReport.summary(e.st);
-        assertTrue(rep, rep.contains("CORRIGIR (legenda recusada ou sem PT): 6 títulos · traduzida e guardada: 5"));
+        assertTrue(rep, rep.contains("CORRIGIR (legenda recusada ou sem PT): 7 títulos · traduzida e guardada: 6"));
 
         fixed.clear();
         c = cfg(SubTestEngine.MODE_COMPLETE, 30, -1);   // desligado: nada
