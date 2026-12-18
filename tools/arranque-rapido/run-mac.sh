@@ -14,6 +14,7 @@ URL=http://127.0.0.1:8765/filme.mkv
 abre() {   # escreve a época de lançamento em $RAW/t0
   pkill -x FramePlay 2>/dev/null; sleep 1.5
   rm -f $PLog /tmp/gf-cmd; : > $SRV
+  defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null; defaults delete FramePlay 2>/dev/null   # sem posição guardada: o filme abre do início
   python3 -c "import time;print(time.time())" > /tmp/t0
   "$APP" --gf-test-play $URL - --gf-test-sub http://127.0.0.1:8765/film.srt > /dev/null 2>&1 &
 }
@@ -23,10 +24,10 @@ cmd() { echo "$1" > /tmp/gf-cmd; }
 medidas() { grep -c "MEDIDA fim" $PLog 2>/dev/null || echo 0; }
 caso() { local before=$(medidas); cmd "taps $1"; for i in $(seq 1 160); do [ "$(medidas)" -gt "$before" ] && break; sleep 0.5; done; sleep 5; }
 for r in $(seq 1 $REPA); do
-  abre; espera "primeiro quadro fino" 90 || echo "A $L r$r: sem primeiro quadro"; sleep 1
+  abre; espera "primeiro quadro" 90 || echo "A $L r$r: sem primeiro quadro"; sleep 1
   guarda $RAW/mac-$NET-$L-A$r.txt
 done
-abre; espera "primeiro quadro fino" 90 || echo "S $L: sem primeiro quadro"
+abre; espera "primeiro quadro" 90 || echo "S $L: sem primeiro quadro"
 S0=$(date +%s)
 if [ "$NET" = limitada ]; then while [ $(( $(date +%s) - S0 )) -lt $STALL ]; do sleep 2; done; else sleep 20; fi
 guarda $RAW/mac-$NET-$L-S.txt

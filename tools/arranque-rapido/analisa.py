@@ -27,16 +27,21 @@ def perf_lines(path):
 
 def mac(path):
     """registo do Mac: <época> texto. Devolve (T0, época do 1.º quadro, ms depois do play(), amostras (época, tempo ms) do tick, nº de MEDIDA)"""
-    t0 = None; ff = None; ffms = None; amostras = []
+    t0 = None; ff = None; ffms = None; amostras = []; play = None; ffq = None
     for ln in open(path, errors="replace"):
         if ln.startswith("T0 "):
             try: t0 = float(ln.split()[1])
             except Exception: pass
             continue
+        m = re.match(r"^(\d+\.\d+) arranque: play\(\)", ln)
+        if m and play is None: play = float(m.group(1)); continue
         m = re.match(r"^(\d+\.\d+) primeiro quadro fino: (\d+) ms", ln)
         if m and ff is None: ff = float(m.group(1)); ffms = int(m.group(2)); continue
+        m = re.match(r"^(\d+\.\d+) primeiro quadro: tempo=", ln)   # o do tick de 400 ms (se não houver a sonda fina)
+        if m and ffq is None: ffq = float(m.group(1)); continue
         m = re.match(r"^(\d+\.\d+) estado=\S+ tempo=(\d+)", ln)
         if m: amostras.append((float(m.group(1)), int(m.group(2))))
+    if ff is None and ffq is not None and play is not None: ff = ffq; ffms = int((ffq - play) * 1000)
     return t0, ff, ffms, amostras
 
 def passo(lines, prefixo):
