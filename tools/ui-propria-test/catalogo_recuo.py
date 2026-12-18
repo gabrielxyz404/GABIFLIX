@@ -31,6 +31,10 @@ def run(prof):
             ty, id_ = mm.group(1), mm.group(2)
             if id_ in FICHA and FICHA[id_][0] == ty:
                 return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"meta": {**m(id_, FICHA[id_][1], ty, "2020"), "videos": [], "behaviorHints": {"defaultVideoId": id_}}}))
+            if id_ == "tt9500010":   # série que o Cinemeta devolve pobre como filme (1 min, sem episódios) e completa como série
+                if ty == "movie": return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"meta": {**m(id_, "Pokémon Série", "movie", "1997–2023"), "runtime": "1min", "description": "English plot", "videos": []}}))
+                vids = [{"id": f"{id_}:{s_}:{e_}", "season": s_, "episode": e_, "title": f"Ep {s_}x{e_}", "released": "2000-01-01T00:00:00.000Z"} for s_ in (1, 2) for e_ in (1, 2)]
+                return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"meta": {**m(id_, "Pokémon Série", "series", "1997–2023"), "description": "English plot", "videos": vids}}))
             return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body="{}")
         if "/catalog/series/" in path and "search=" in path: return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"metas": SERIES}))
         if "/catalog/movie/" in path and "search=" in path: return route.fulfill(status=200, headers={**CORS, "content-type": "application/json"}, body=json.dumps({"metas": []}))
@@ -52,6 +56,11 @@ def run(prof):
     check(prof + ": sem ciclo de pedidos de capa", len([h for h in hits if "tt9500009" in h]) <= 3, len(hits))
     pg.goto(f"{BASE}/ui/index.html#/detail/series/tt9500001"); pg.wait_for_timeout(3000)
     check(prof + ": ficha aberta como série abre com o tipo certo (filme)", pg.evaluate("document.body.innerText.indexOf('Pokémon Especial')>=0") and pg.locator("[data-fp=error], .fp-d-failed").count() == 0, pg.evaluate("document.body.innerText.slice(0,120)"))
+    for ty0 in ("movie", "series"):   # o índice/biblioteca diz «movie» mas é série: tem de abrir como série, com temporadas
+        pg.goto(f"{BASE}/ui/index.html#/detail/{ty0}/tt9500010"); pg.wait_for_timeout(3500)
+        txt = pg.evaluate("document.body.innerText")
+        check(prof + f": série pedida como {ty0} abre com temporadas", ("2 temporadas" in txt or "Temporada 2" in txt) and "1min" not in txt, txt[:160].replace("\n", " "))
+        if prof == "mac": check(prof + f": sinopse como antes ({ty0}: original quando não há PT)", "English plot" in txt)
     check(prof + ": 0 erros na consola", not errs, errs[:2]); ctx.close(); b.close()
 with sync_playwright() as p:
     run.p = p

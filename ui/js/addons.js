@@ -101,8 +101,15 @@
         if (!metaInflight[k]) {
             var other = type === 'movie' ? 'series' : type === 'series' ? 'movie' : null;
             var ask = function (t) { return FP.fetchJSON(FP.CINEMETA + '/meta/' + encodeURIComponent(t) + '/' + encodeURIComponent(id) + '.json', { timeout: 7000 }).then(function (d) { if (!d || !d.meta) throw new Error('sem ficha'); return d.meta; }); };
-            // o Cinemeta põe nos catálogos itens cuja ficha só existe no outro tipo (devolve {} com 200): tenta o outro tipo e fica com o que funcionou
-            metaInflight[k] = ask(type).catch(function (e) { if (!other) throw e; return ask(other); })
+            // o Cinemeta põe nos catálogos itens cuja ficha só existe no outro tipo (devolve {} com 200): tenta o outro tipo e fica com o que funcionou.
+            // Pedida como filme, a ficha de uma série pode vir pobre (sem episódios, duração de 1 min): então tenta também «series» e fica com a que tem temporadas.
+            var seasons = function (m) { return !!(m && m.videos && m.videos.some(function (v) { return v && v.season > 0 && v.episode > 0; })); };
+            var poor = function (m) { var r = parseInt(String(m.runtime || '').replace(/\D.*/, ''), 10); return type === 'movie' && !seasons(m) && !(r >= 5); };
+            var fix = function (m) { return seasons(m) && m.type !== 'series' ? Object.assign({}, m, { type: 'series' }) : m; };
+            metaInflight[k] = ask(type).then(function (m) {
+                if (!other || !poor(m)) return m;
+                return ask(other).then(function (o) { return seasons(o) ? o : m; }, function () { return m; });
+            }, function (e) { if (!other) throw e; return ask(other); }).then(fix)
                 .then(function (m) { metaCache.set(k, m); storeMeta(k, m); if (m.type && m.type !== type) { metaCache.set(m.type + '/' + id, m); } return m; })
                 .then(function (m) { delete metaInflight[k]; return m; }, function (e) { delete metaInflight[k]; throw e; });
         }

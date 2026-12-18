@@ -25,11 +25,16 @@ async function getJson(url) {
 
 // devolve {meta, type} para o primeiro tipo que abre ficha; null se nenhum; undefined se houve erro de rede
 async function ficha(id, pref) {
+    // o tipo do catálogo manda: só se o original devolve {} (sem ficha) se tenta o outro; erro de rede no original nunca troca o tipo
     let erro = false;
     for (const t of pref === 'series' ? ['series', 'movie'] : ['movie', 'series']) {
         const d = await getJson(`${CINE}/meta/${t}/${id}.json`);
-        if (d === null) { erro = true; continue; }
-        if (d.meta && d.meta.id) return { meta: d.meta, type: t };
+        if (d === null) { erro = true; if (t === pref) return undefined; continue; }
+        if (d.meta && d.meta.id) {
+            // um meta «filme» com temporadas (videos com season/episode) é uma série
+            const vs = Array.isArray(d.meta.videos) ? d.meta.videos : [];
+            return { meta: d.meta, type: vs.some(v => v && v.season > 0 && v.episode > 0) ? 'series' : t };
+        }
     }
     return erro ? undefined : null;
 }
@@ -58,7 +63,8 @@ const hoje = new Date().toISOString().slice(0, 10);
 
 // ids de todos os catálogos que não estão no índice também contam (ex. cronologias): vêm só do índice, que já os reúne
 const linhas = idx.t;
-const pend = linhas.filter(r => { const c = cache[r[0]]; return !c || (c.bad && c.to === undefined) || c.erro; });
+// também volta a validar os tipos trocados pela versão antiga (sem v:2): podem ter sido trocados por um erro de rede
+const pend = linhas.filter(r => { const c = cache[r[0]]; return !c || (c.bad && c.to === undefined) || c.erro || (c.t && !c.v && (c.t === 'series') !== (r[1] === 's')); });
 console.log(`índice: ${linhas.length} títulos; a validar: ${pend.length} (cache: ${Object.keys(cache).length})`);
 
 const t0 = Date.now();
@@ -69,9 +75,9 @@ async function validar(r) {
     if (f === undefined) { cache[id] = { erro: 1, d: hoje }; return; }
     if (f) {
         const fy = yearOf(f.meta);
-        if (!year || !fy || Math.abs(fy - year) <= 1) { cache[id] = { t: f.type, d: hoje }; return; }
+        if (!year || !fy || Math.abs(fy - year) <= 1) { cache[id] = { t: f.type, d: hoje, v: 2 }; return; }
         // ano diferente mas com poster: mantém e só avisa (nome diferente nunca chega; só se substitui sem poster)
-        if (f.meta.poster) { cache[id] = { t: f.type, d: hoje, aviso: 'ano' }; return; }
+        if (f.meta.poster) { cache[id] = { t: f.type, d: hoje, aviso: 'ano', v: 2 }; return; }
     }
     // sem ficha, ou ano que não bate: procurar pelo nome + ano
     const alt = await procurar(name, year, pref, id);

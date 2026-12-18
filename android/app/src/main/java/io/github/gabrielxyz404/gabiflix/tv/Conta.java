@@ -268,13 +268,32 @@ final class Conta {
 
     // ---------- títulos ----------
     static JSONObject meta(String type, String id) throws Exception {
-        try { return metaOf(type, id); }
+        String other = "movie".equals(type) ? "series" : "series".equals(type) ? "movie" : null;
+        JSONObject m;
+        try { m = metaOf(type, id); }
         catch (Exception first) {
             // o Cinemeta põe nos catálogos itens cuja ficha só existe no outro tipo (devolve {} com 200): tenta o outro e fica com o que funcionou
-            String other = "movie".equals(type) ? "series" : "series".equals(type) ? "movie" : null;
             if (other == null) throw first;
-            try { return metaOf(other, id); } catch (Exception second) { throw first; }
+            try { m = metaOf(other, id); } catch (Exception second) { throw first; }
         }
+        // pedida como filme, a ficha de uma série pode vir pobre (sem episódios, 1 min): tenta também «series» e fica com a que tem temporadas
+        if ("movie".equals(type) && !hasSeasons(m) && runtimeMin(m) < 5) {
+            try { JSONObject o = metaOf("series", id); if (hasSeasons(o)) m = o; } catch (Exception ignored) { }
+        }
+        try { if (hasSeasons(m) && !"series".equals(m.optString("type"))) m.put("type", "series"); } catch (Exception ignored) { }
+        return m;
+    }
+
+    private static boolean hasSeasons(JSONObject m) {
+        JSONArray v = m == null ? null : m.optJSONArray("videos");
+        if (v == null) return false;
+        for (int i = 0; i < v.length(); i++) { JSONObject o = v.optJSONObject(i); if (o != null && o.optInt("season", 0) > 0 && o.optInt("episode", 0) > 0) return true; }
+        return false;
+    }
+
+    private static int runtimeMin(JSONObject m) {
+        java.util.regex.Matcher r = java.util.regex.Pattern.compile("^\\s*(\\d+)").matcher(m.optString("runtime", ""));
+        return r.find() ? Integer.parseInt(r.group(1)) : 0;
     }
 
     private static JSONObject metaOf(String type, String id) throws Exception {
