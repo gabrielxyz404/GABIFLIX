@@ -333,9 +333,8 @@ public class TvHomeActivity extends TvBase {
         dsl.rightMargin = sx; dsl.bottomMargin = Ui.du(this, 34);
         hero.addView(dots, dsl);
         // sem cantos arredondados em baixo: o destaque vai de lado a lado e do topo, e desvanece para o fundo das filas
-        // altura FIXA (o ecrã menos a fila de serviços): com peso 1 o destaque encolhia quando «Continuar a ver» aparecia e o painel (Em alta, título, botões) subia por cima do logo.
-        // «Continuar a ver» fica abaixo do ecrã e entra quando a página sobe (o destaque sai com o foco nas filas).
-        root.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f), getResources().getDisplayMetrics().heightPixels - Ui.du(this, 340))));
+        // o destaque ocupa o espaço que sobra e a página fica estática (tudo cabe no ecrã); o painel nunca sobe por cima do logo (ver o ajuste abaixo)
+        root.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver
         lower.setOrientation(LinearLayout.VERTICAL);
@@ -399,14 +398,16 @@ public class TvHomeActivity extends TvBase {
         page.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         stage.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         final boolean[] up = new boolean[1];
-        stage.getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
-            if (newF == null) return;
-            boolean inHero = false;
-            for (android.view.ViewParent q = newF.getParent(); q != null; q = q.getParent()) if (q == hero) { inHero = true; break; }
-            if (up[0] == !inHero) return;
-            up[0] = !inHero;
-            page.animate().cancel();
-            page.animate().translationY(up[0] ? -hero.getHeight() : 0f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        final boolean[] compact = new boolean[1];
+        // página estática: sem translação ao mover o foco; se o painel chegar ao logo, compacta-se (título numa linha mais pequeno, sem a linha do ano)
+        hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
+            if (!compact[0] && b1 > t1 && panel.getTop() < top.getBottom() + Ui.du(this, 24)) {
+                compact[0] = true;
+                heroTitle.setMaxLines(1);
+                heroTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, heroTitle.getTextSize() * 0.7f);
+                heroMeta.setVisibility(View.GONE);
+                hero.post(hero::requestLayout);
+            }
         });
         hero.addOnLayoutChangeListener((v, l1, t1, r1, b1, ol, ot, or2, ob) -> {
             if (up[0] && b1 - t1 != ob - ot) page.setTranslationY(-(b1 - t1));
