@@ -313,6 +313,37 @@ grep -q 'saltar abertura: .* -> 5[89] s\|saltar abertura: .* -> 6[01] s' $OUT/ab
 kill $ABA 2>/dev/null; adb shell am force-stop $PKG
 note "ABERTURA falhas=$ABFAIL"
 
+# ================= 6h. lembrar áudio e legenda por série (como a Netflix) =================
+# episódio 1: escolhe-se à mão o inglês e desliga-se a legenda; episódio 2 (outro ficheiro, outra ordem das faixas) repõe a LÍNGUA e o TIPO (desligada);
+# um filme novo, sem memória própria, usa a última língua escolhida à mão (preferência global)
+MEMFAIL=0
+lembra() {   # $1 = ficheiro, $2 = tipo (series|movie), $3 = id
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "LEMBRAR $3"
+  if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/$1" --es gfTestSubs http://10.0.2.2:8000/a1.srt --es gfTestType $2 --es gfTestId $3 --es gfTrace 1 --es gfRx 1
+  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$1" --esa subs "http://10.0.2.2:8000/a1.srt" --es type $2 --es id $3 --es gfTrace 1 --es gfRx 1; fi
+}
+teste() { adb shell am broadcast -a io.github.gabrielxyz404.gabiflix.TEST --es cmd "$1" --es val "$2" >/dev/null; }
+adb shell pm clear $PKG >/dev/null
+lembra dual.mkv series tt0000007:1:1; sleep 30; snap 13u-lembrar-ep1
+teste audionext 1; sleep 2; teste track -1; sleep 4; snap 13v-lembrar-ep1-escolheu
+glog | sed -n '/=== LEMBRAR tt0000007:1:1/,$p' > $OUT/lembrar-ep1.txt
+grep -q 'áudio: escolha guardada' $OUT/lembrar-ep1.txt || { note "FALHA LEMBRAR: não guardou o áudio escolhido à mão"; MEMFAIL=1; }
+grep -q 'legenda: tipo de escolha guardado: off' $OUT/lembrar-ep1.txt || { note "FALHA LEMBRAR: não guardou 'legenda desligada'"; MEMFAIL=1; }
+lembra dual.mkv series tt0000007:1:2; sleep 30; snap 13w-lembrar-ep2
+glog | sed -n '/=== LEMBRAR tt0000007:1:2/,$p' > $OUT/lembrar-ep2.txt
+grep -q 'áudio: a língua lembrada (da série)' $OUT/lembrar-ep2.txt || { note "FALHA LEMBRAR: o episódio 2 não repôs o áudio da série"; MEMFAIL=1; }
+grep -q 'legenda: tipo lembrado reposto (off)' $OUT/lembrar-ep2.txt || { note "FALHA LEMBRAR: o episódio 2 não repôs a legenda desligada"; MEMFAIL=1; }
+grep -oE "pos [0-9]+ spu=-?[0-9]+" $OUT/lembrar-ep2.txt | tail -1 | grep -q "spu=-1$" || { note "FALHA LEMBRAR: a legenda ficou ligada no episódio 2"; MEMFAIL=1; }
+lembra dual-rev.mkv series tt0000007:1:3; sleep 30; snap 13x-lembrar-ep3-outra-ordem
+glog | sed -n '/=== LEMBRAR tt0000007:1:3/,$p' > $OUT/lembrar-ep3.txt
+grep -q 'áudio: a língua lembrada (da série)' $OUT/lembrar-ep3.txt || { note "FALHA LEMBRAR: com as faixas noutra ordem não repôs a língua"; MEMFAIL=1; }
+lembra dual.mkv movie tt0000009; sleep 30; snap 13y-lembrar-filme-novo
+glog | sed -n '/=== LEMBRAR tt0000009/,$p' > $OUT/lembrar-filme.txt
+grep -q 'áudio: a língua lembrada (preferida)' $OUT/lembrar-filme.txt || { note "FALHA LEMBRAR: o filme novo não usou a língua preferida"; MEMFAIL=1; }
+grep -q 'legenda: tipo lembrado reposto' $OUT/lembrar-filme.txt && { note "FALHA LEMBRAR: o filme novo herdou a legenda de outra série"; MEMFAIL=1; }
+adb shell am force-stop $PKG
+note "LEMBRAR falhas=$MEMFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -348,4 +379,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} + ${MEMFAIL:-0} ))

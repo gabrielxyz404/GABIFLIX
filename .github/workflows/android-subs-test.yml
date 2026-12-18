@@ -57,6 +57,7 @@ jobs:
           PY
           ffmpeg -loglevel error -i teste.mkv -i en.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title="English [CC]" -disposition:s:0 default embten.mkv
           ffmpeg -loglevel error -i teste.mkv -i emb.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=por -disposition:s:0 default emb.mkv
+<<<<<<< HEAD
           # «Saltar abertura»: dois episódios com a MESMA música de abertura (40 s) em sítios diferentes (aos 60 s e aos 20 s), o resto diferente
           python3 - <<'PY'
           import math, random, struct, wave
@@ -77,6 +78,11 @@ jobs:
               w.writeframes(b"".join(struct.pack("<h", max(-32767, min(32767, int(x)))) for x in s)); w.close()
           PY
           for e in ep1 ep2; do ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=24 -i $e.wav -t 330 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -ar 48000 $e.mkv; rm $e.wav; done
+=======
+          # duas faixas de áudio (japonês e inglês), a ordem trocada e o japonês como padrão no segundo: para provar que se lembra a LÍNGUA e não o número
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -f lavfi -i sine=frequency=880:sample_rate=48000 -t 150 -map 0:v -map 1:a -map 2:a -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -metadata:s:a:0 language=jpn -metadata:s:a:0 title=Japanese -metadata:s:a:1 language=eng -metadata:s:a:1 title=English dual.mkv
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=880:sample_rate=48000 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 150 -map 0:v -map 1:a -map 2:a -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -metadata:s:a:0 language=eng -metadata:s:a:0 title=English -metadata:s:a:1 language=jpn -metadata:s:a:1 title=Japanese -disposition:a:0 0 -disposition:a:1 default dual-rev.mkv
+>>>>>>> origin/lembrar-faixas
           nohup npx --yes http-server -p 8000 -s /tmp/video >/dev/null 2>&1 &
           sleep 8; curl -sI http://127.0.0.1:8000/teste.mkv | head -1
       - name: KVM

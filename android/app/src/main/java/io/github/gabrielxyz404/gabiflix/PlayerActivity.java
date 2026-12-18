@@ -1038,9 +1038,9 @@ public class PlayerActivity extends Activity {
                             else if (cmd.equals("sync")) startAutoSync(player.getSpuTrack(), false);   // só nos testes: o mesmo toque do botão, sem passar pelo painel
                             else if (cmd.equals("panelstate")) glog("painel do ajuste manual: aberto=" + subPanelOpen + " estado=\"" + (panelStatus == null ? "" : panelStatus.getText()) + "\" atraso=" + subDelayMs + " ms");
                             else if (cmd.equals("embstate")) glog("embutidas lidas: " + embVirtual.keySet() + " faixaAtiva=" + player.getSpuTrack() + " legendaApp=" + (candForTrack(player.getSpuTrack(), player.getSpuTracks()) != null) + " rodando=" + autoRunning);
-                            else if (cmd.equals("track")) { userPickedSub = true; player.setSpuTrack(Integer.parseInt(val)); syncDelayToTrack(Integer.parseInt(val)); }
+                            else if (cmd.equals("track")) { userPickedSub = true; player.setSpuTrack(Integer.parseInt(val)); syncDelayToTrack(Integer.parseInt(val)); rememberSubKind(Integer.parseInt(val)); }
                             else if (cmd.equals("audionext")) { MediaPlayer.TrackDescription[] at = player.getAudioTracks(); if (at != null && at.length > 0) { int cur = player.getAudioTrack(), k = 0; for (int q = 0; q < at.length; q++) if (at[q].id == cur) k = q; int nid = at[(k + 1) % at.length].id; player.setAudioTrack(nid); if (nid != -1) rememberAudio(nid); } }
-                            else if (cmd.equals("spunext")) { userPickedSub = true; MediaPlayer.TrackDescription[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); break; } } } }
+                            else if (cmd.equals("spunext")) { userPickedSub = true; MediaPlayer.TrackDescription[] st = player.getSpuTracks(); if (st != null && st.length > 0) { int cur = player.getSpuTrack(), k = 0; for (int q = 0; q < st.length; q++) if (st[q].id == cur) k = q; for (int q = 1; q <= st.length; q++) { int id = st[(k + q) % st.length].id; if (id != -1) { player.setSpuTrack(id); syncDelayToTrack(id); rememberSubKind(id); break; } } } }
                             else if (cmd.equals("tela")) setScaleMode(Integer.parseInt(val));
                             else if (cmd.equals("noisy-direto") && noisyRx != null) noisyRx.onReceive(PlayerActivity.this, new Intent(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));   // só nos testes, se o sistema recusar o broadcast do adb
                             else if (cmd.equals("videostats")) {   // só nos testes (item 7, TextureView x SurfaceView): vista usada, quadros mostrados e perdidos, decodificador
@@ -1317,7 +1317,7 @@ public class PlayerActivity extends Activity {
                 pausedByUser = false; focusPaused = false; holdScreen();
                 requestAudioFocus();
                 if (!resumeDone) resume();
-                if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); ui.postDelayed(this::restoreAudioMemory, 2000); ui.postDelayed(this::restoreAudioMemory, 6000); }
+                if (!playing) { playing = true; ui.postDelayed(this::attachReadySubs, 1500); selectEmbeddedPortugueseLater(); ovTestScript(); ui.postDelayed(this::restoreAudioMemory, 2000); ui.postDelayed(this::restoreAudioMemory, 6000); ui.postDelayed(this::restoreSubKind, 1200); }
                 scheduleHide();
                 break;
             case MediaPlayer.Event.ESAdded:
@@ -2546,7 +2546,11 @@ public class PlayerActivity extends Activity {
         try {
             MediaPlayer.TrackDescription[] at = player.getAudioTracks();
             if (at != null) for (MediaPlayer.TrackDescription d : at) if (d.id == id && d.id != -1 && d.name != null) {
-                getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name).putString("s:" + EpisodeFlow.seriesIdOf(metaId), d.name).apply();   // e a da série (vale nos outros episódios)
+                android.content.SharedPreferences.Editor ed = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString(audioKey(), d.name);
+                String lk = TrackMemory.audioKey(d.name);
+                if (metaId != null && lk != null) ed.putString("aser:" + EpisodeFlow.seriesIdOf(metaId), lk);   // a língua vale em todos os episódios da série
+                if (lk != null) ed.putString("aglobal", lk);                                                    // e é a preferida nos títulos novos
+                ed.apply();
                 glog("áudio: escolha guardada: " + d.name);
             }
         } catch (Throwable t) { glog("áudio: não guardou: " + t); }
@@ -2564,16 +2568,68 @@ public class PlayerActivity extends Activity {
                 if (d.id != cur) { player.setAudioTrack(d.id); glog("áudio: voltou à faixa guardada: " + d.name); }
                 return;
             }
-            // outro episódio da série: o mesmo nome de faixa, ou pelo menos o mesmo idioma (ex.: "Japanese")
-            String serWant = metaId == null ? null : getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString("s:" + EpisodeFlow.seriesIdOf(metaId), null);
-            if (serWant == null) return;
+            // a língua lembrada para a série (ou filme); sem ela, a última língua escolhida à mão em qualquer título. Nunca uma língua que o arquivo não tem.
+            android.content.SharedPreferences sp = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE);
+            String sid = metaId == null ? null : EpisodeFlow.seriesIdOf(metaId);
+            String serKey = sid == null ? null : sp.getString("aser:" + sid, null);
+            if (serKey == null && sid != null) serKey = TrackMemory.audioKey(sp.getString("s:" + sid, null));   // memória antiga (nome da faixa)
             ArrayList<MediaPlayer.TrackDescription> real = new ArrayList<>();
             for (MediaPlayer.TrackDescription d : at) if (d.id != -1) real.add(d);
             String[] names = new String[real.size()];
-            for (int i = 0; i < names.length; i++) names[i] = real.get(i).name;
-            int k = EpisodeFlow.pickAudioByPreference(serWant, names);
-            if (k >= 0 && real.get(k).id != cur) { player.setAudioTrack(real.get(k).id); glog("áudio: a mesma faixa/idioma do episódio anterior: " + real.get(k).name); }
+            int curIdx = -1;
+            for (int i = 0; i < names.length; i++) { names[i] = real.get(i).name; if (real.get(i).id == cur) curIdx = i; }
+            int k = TrackMemory.decideAudio(serKey, sp.getString("aglobal", null), names, curIdx);
+            if (k >= 0 && real.get(k).id != cur) { player.setAudioTrack(real.get(k).id); glog("áudio: a língua lembrada (" + (serKey != null ? "da série" : "preferida") + "): " + real.get(k).name); }
         } catch (Throwable t) { glog("áudio: não repôs: " + t); }
+    }
+
+
+    // ---------- tipo de legenda lembrado por série ----------
+    // Lembra-se o TIPO da escolha (desligada / inglês / traduzida / português), nunca a faixa por número; a automática em português é o padrão (não se mexe).
+    private boolean subKindDone = false;
+    private int subKindTries = 0;
+
+    private String subLabelOf(int id) {
+        if (id == -1) return "Desativado";
+        for (Object[] e : subEntries()) if ((Integer) e[0] == id) return (String) e[1];
+        return null;
+    }
+
+    private void rememberSubKind(int id) {
+        try {
+            if (metaId == null || player == null) return;
+            String kind = TrackMemory.subKind(subLabelOf(id));
+            if (kind == null) return;
+            subKindDone = true;
+            getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).edit().putString("ssub:" + EpisodeFlow.seriesIdOf(metaId), kind).apply();
+            glog("legenda: tipo de escolha guardado: " + kind);
+        } catch (Throwable t) { glog("legenda: não guardou o tipo: " + t); }
+    }
+
+    /** num episódio novo da mesma série repõe o tipo de legenda que a pessoa tinha (desligada / inglês / traduzida); português fica como está (automática) */
+    private void restoreSubKind() {
+        if (subKindDone || player == null || destroyed || metaId == null) return;
+        if (userPickedSub) { subKindDone = true; return; }
+        try {
+            String kind = getSharedPreferences(TRACK_PREFS, MODE_PRIVATE).getString("ssub:" + EpisodeFlow.seriesIdOf(metaId), null);
+            if (kind == null || TrackMemory.SUB_PT.equals(kind)) { subKindDone = true; return; }
+            ArrayList<Object[]> rows = subEntries();
+            String[] labels = new String[rows.size()];
+            for (int i = 0; i < labels.length; i++) labels[i] = (String) rows.get(i)[1];
+            int k = TrackMemory.pickSub(kind, labels);
+            if (k >= 0) {
+                int id = (Integer) rows.get(k)[0];
+                subKindDone = true;
+                userPickedSub = true;   // a escolha automática (e a tradução tardia) não a desfaz
+                player.setSpuTrack(id);
+                panelTrack = id;
+                syncDelayToTrack(id);
+                glog("legenda: tipo lembrado reposto (" + kind + ")");
+                return;
+            }
+        } catch (Throwable t) { glog("legenda: não repôs o tipo: " + t); }
+        if (++subKindTries < 40) ui.postDelayed(this::restoreSubKind, 1500);   // a inglesa/traduzida pode chegar tarde; se não vier, fica a automática
+        else subKindDone = true;
     }
 
     // ---------- legendas em português ----------
@@ -3073,7 +3129,7 @@ public class PlayerActivity extends Activity {
         if (!r.partial && !r.verified) try { CrashReporter.analise("traducao_aparelho", "ok", r.source.label, 1.0, 0, 0, "traducao", url, Math.max(0, player.getLength()), 1, TradutorFlow.reportBody(r, null, 0)); } catch (Throwable ignored) {}
         awaitNewTrack(before, 24, id -> {
             if (id == null || player == null || destroyed) { glog("tradução no aparelho: o libVLC não mostrou a faixa nova"); return; }
-            if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); }
+            if (r.manual && player.getSpuTrack() == trAskedTrack) { userPickedSub = true; glog("tradução pedida: ligada (faixa " + id + ")"); rememberSubKind(id); }
             else if (r.verified && (userPickedSub || hasPt && !r.sameFile)) { rebuildSubPanel(); return; }
             else if (userPickedSub || r.manual) { rebuildSubPanel(); notice("Legenda traduzida no aparelho disponível no menu de legendas", 4000); return; }
             player.setSpuTrack(id);
@@ -3791,6 +3847,7 @@ public class PlayerActivity extends Activity {
         statusFixed = false;
         lastAutoMsg = null;
         syncDelayToTrack(id);
+        rememberSubKind(id);
         refreshSubPanel();
     }
 

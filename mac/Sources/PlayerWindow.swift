@@ -1407,7 +1407,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if id == -1 { return }
         let names = (player.audioTrackNames as? [String]) ?? []
         let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
-        if let i = ids.firstIndex(of: id), i < names.count { UserDefaults.standard.set(names[i], forKey: audioPickKey()) }
+        if let i = ids.firstIndex(of: id), i < names.count {
+            UserDefaults.standard.set(names[i], forKey: audioPickKey())
+            // a língua vale para os outros episódios da série e é a preferida nos títulos novos
+            if let k = TrackMemory.audioKey(names[i]) {
+                UserDefaults.standard.set(k, forKey: audioSeriesKey())
+                UserDefaults.standard.set(k, forKey: PlayerWindowController.audioGlobalKey)
+            }
+        }
     }
 
     private func cycleAudio() {
@@ -1434,6 +1441,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func titleScope() -> String { metaId.isEmpty ? positionKey() : metaId }
     private func audioPickKey() -> String { "aud-pick-1:" + titleScope() }
+    /// a série (o id antes de «:T:E»); num filme, o próprio título
+    private func seriesScope() -> String { metaId.isEmpty ? positionKey() : EpisodeFlow.seriesId(of: metaId) }
+    private func audioSeriesKey() -> String { "aud-ser-1:" + seriesScope() }
+    private func subKindKey() -> String { "sub-kind-1:" + seriesScope() }
+    private static let audioGlobalKey = "aud-global-1"
     private func subPickKey() -> String { "sub-pick-1:" + (metaId.isEmpty ? "u" : metaId) + "|" + sourceId() }
     private static let volumeKey = "fp-volume-1"
     private static let subSizeKey = "fp-sub-size-1"
@@ -1451,14 +1463,28 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         let ids = (player.audioTrackIndexes as? [NSNumber])?.map { $0.intValue } ?? []
         if names.count < 2 { audioRestoreTries += 1; if audioRestoreTries > 20 { audioRestoreDone = true }; return }   // as faixas ainda não apareceram
         audioRestoreDone = true
-        guard let saved = UserDefaults.standard.string(forKey: audioPickKey()) else { return }
-        let want = PlayerWindowController.normAudio(saved)
-        for (i, id) in ids.enumerated() where i < names.count && id != -1 && PlayerWindowController.normAudio(names[i]) == want {
-            if Int(player.currentAudioTrackIndex) != id { player.currentAudioTrackIndex = Int32(id) }
-            log("áudio lembrado: \(names[i]) (faixa \(id))")
-            return
+        let d = UserDefaults.standard
+        if let saved = d.string(forKey: audioPickKey()) {   // o mesmo título (retomar): a faixa exata
+            let want = PlayerWindowController.normAudio(saved)
+            for (i, id) in ids.enumerated() where i < names.count && id != -1 && PlayerWindowController.normAudio(names[i]) == want {
+                if Int(player.currentAudioTrackIndex) != id { player.currentAudioTrackIndex = Int32(id) }
+                log("áudio lembrado: \(names[i]) (faixa \(id))")
+                return
+            }
         }
-        log("áudio lembrado (\(saved)) não existe neste arquivo: fica o do VLC")
+        // a língua lembrada para a série (ou filme); sem ela, a última língua escolhida à mão em qualquer título. Nunca uma língua que o arquivo não tem.
+        let real = ids.enumerated().filter { $0.element != -1 && $0.offset < names.count }
+        let realNames = real.map { names[$0.offset] }
+        let cur = Int(player.currentAudioTrackIndex)
+        let curIdx = real.firstIndex(where: { $0.element == cur }) ?? -1
+        let serKey = d.string(forKey: audioSeriesKey())
+        if let k = TrackMemory.decideAudio(seriesKey: serKey, globalKey: d.string(forKey: PlayerWindowController.audioGlobalKey), names: realNames, cur: curIdx) {
+            let id = real[k].element
+            if id != cur { player.currentAudioTrackIndex = Int32(id) }
+            log("áudio: a língua lembrada (\(serKey != nil ? "da série" : "preferida")): \(realNames[k])")
+        } else {
+            log("áudio lembrado: a língua não existe neste arquivo (ou nada lembrado): fica o do VLC")
+        }
     }
 
     /** o id da faixa do VLC onde está a legenda baixada com este endereço (o inverso de candForTrack) */
@@ -1479,6 +1505,9 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         else if let nm = subTracks().first(where: { $0.0 == id })?.1 { d = "emb:" + nm }
         guard let v = d, !v.isEmpty else { return }
         UserDefaults.standard.set(v, forKey: subPickKey())
+        // e o TIPO da escolha vale para os outros episódios da série (desligada / traduzida / português); nunca a faixa por número
+        let label: String? = id == -1 ? "Desativado" : subtitleRows().first(where: { $0.1 == id })?.0
+        if let kind = TrackMemory.subKind(label) { UserDefaults.standard.set(kind, forKey: subKindKey()); log("legenda: tipo de escolha guardado: \(kind)") }
     }
 
     /** depois de as legendas estarem anexadas: põe a que a pessoa tinha escolhido neste título (inclusive "Desativado") em vez da escolha automática */
@@ -1490,7 +1519,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             return
         }
         guard !rememberedDone, !userPickedSub else { return }
-        guard let want = UserDefaults.standard.string(forKey: subPickKey()) else { rememberedDone = true; return }
+        guard let want = UserDefaults.standard.string(forKey: subPickKey()) else { applySeriesSubKind(); return }
         rememberTries += 1
         var id: Int? = nil
         if want == "off" { id = -1 }
@@ -1508,6 +1537,26 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         } else if rememberTries > 15 {
             rememberedDone = true
             log("legenda lembrada (\(want)) não está entre as faixas deste arquivo: fica a escolha automática")
+        }
+    }
+
+    /// episódio novo da série (sem escolha guardada para este título): repõe o TIPO de legenda lembrado (desligada / traduzida); português fica a automática
+    private func applySeriesSubKind() {
+        let kind = UserDefaults.standard.string(forKey: subKindKey())
+        guard let kind = kind, kind != TrackMemory.subPt else { rememberedDone = true; return }
+        rememberTries += 1
+        let rows = subtitleRows()
+        if let i = TrackMemory.pickSub(kind: kind, labels: rows.map { $0.0 }) {
+            let id = rows[i].1
+            rememberedDone = true
+            userPickedSub = true
+            rememberedId = id
+            if Int(player.currentVideoSubTitleIndex) != id { player.currentVideoSubTitleIndex = Int32(id) }
+            syncDelayToTrack(id)
+            log("legenda: tipo lembrado reposto (\(kind)) (faixa \(id))")
+        } else if rememberTries > 600 {   // a traduzida pode chegar tarde
+            rememberedDone = true
+            log("legenda: o tipo lembrado (\(kind)) não existe neste arquivo: fica a escolha automática")
         }
     }
 
