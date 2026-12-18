@@ -218,6 +218,35 @@ if [ "$P" = tel ]; then
   note "INGLES falhas=$ENFAIL"
 fi
 
+# ================= 6e. a legenda que o teste traduziu e conferiu pelo áudio entra logo ao abrir =================
+VFFAIL=0
+verificada() {   # título, ficheiro conferido (vazio = outro)
+  local k; k=$(printf '%s\n\nverificada\n' "$1" | sha1sum | cut -c1-40)
+  local d=/data/data/$PKG/no_backup/traducoes/verificadas
+  sed 's/ALFA/VERIFICADA/' /tmp/video/a1.srt > /tmp/verif.srt; printf '%s' "$2" > /tmp/verif.id
+  adb shell mkdir -p $d; adb push /tmp/verif.srt $d/$k.srt >/dev/null; adb push /tmp/verif.id $d/$k.id >/dev/null
+  adb shell chown -R $(adb shell stat -c %u:%g /data/data/$PKG | tr -d '\r') /data/data/$PKG/no_backup
+}
+adb root >/dev/null 2>&1; sleep 3
+adb shell pm clear $PKG >/dev/null; verificada tt0000005 ""
+adb logcat -c; mark "VERIFICADA-SEM-PT"
+adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000005 --es gfTrace 1
+sleep 30; snap 13s-verificada
+glog | sed -n '/=== VERIFICADA-SEM-PT/,$p' > $OUT/verificada.txt
+grep -q 'legenda traduzida verificada: encontrada' $OUT/verificada.txt || { note "FALHA VERIFICADA: não a encontrou"; VFFAIL=1; }
+grep 'legenda do app: tempo' $OUT/verificada.txt | tail -1 | grep -q VERIFICADA || { note "FALHA VERIFICADA: não ficou ligada"; VFFAIL=1; }
+adb shell am force-stop $PKG; sleep 1
+adb logcat -c; mark "VERIFICADA-COM-PT"
+adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --esa subs "http://10.0.2.2:8000/a2.srt" --es type movie --es id tt0000005 --es gfTrace 1
+sleep 35
+glog | sed -n '/=== VERIFICADA-COM-PT/,$p' > $OUT/verificada-pt.txt
+grep -q 'legenda traduzida verificada: encontrada (outro ficheiro' $OUT/verificada-pt.txt || { note "FALHA VERIFICADA: com PT não a viu"; VFFAIL=1; }
+grep 'legenda do app: tempo' $OUT/verificada-pt.txt | tail -1 | grep -q VERIFICADA && { note "FALHA VERIFICADA: noutro ficheiro trocou a PT"; VFFAIL=1; }
+pause; show_controls; click "Legendas"; sleep 1; snap 13t-verificada-menu; texts vfmenu
+grep -q "Legenda traduzida" "$OUT/$(printf %02d $N)-$P-vfmenu.txt" || { note "FALHA VERIFICADA: não está no menu"; VFFAIL=1; }
+adb shell am force-stop $PKG
+note "VERIFICADA falhas=$VFFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -253,4 +282,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} ))
