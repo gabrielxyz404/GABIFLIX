@@ -817,7 +817,76 @@ public class PlayerActivity extends Activity {
     private long perfT0;
     private boolean perfPlaying, perfVout, perfTime;
     private int perfRebuf;
-    private void perf(String step) { android.util.Log.i("GFPERF", "player +" + (SystemClock.elapsedRealtime() - perfT0) + " ms: " + step); }
+    private void perf(String step) {
+        long ms = SystemClock.elapsedRealtime() - perfT0;
+        android.util.Log.i("GFPERF", "player +" + ms + " ms: " + step);
+        synchronized (perfSteps) { if (perfSteps.size() < 40) perfSteps.add("+" + ms + " ms " + step); }
+    }
+    /** as fases do arranque (para o relatório ARRANQUE e o «Reportar um problema») */
+    private final ArrayList<String> perfSteps = new ArrayList<>();
+    private boolean arranqueSent;
+
+    /** do clique ao filme a andar: se passou de 6 s (ou só o leitor de 5 s), manda as fases (ARRANQUE) para se ver onde foi o tempo */
+    private void maybeReportStart(long filmMs) {
+        if (arranqueSent) return;
+        arranqueSent = true;
+        long now = SystemClock.elapsedRealtime(), click = getIntent().getLongExtra("gfClickAt", 0);
+        long total = click > 0 && click <= perfT0 ? now - click : -1, player = now - perfT0;
+        if (total < 6000 && player < 5000) return;
+        StringBuilder b = new StringBuilder();
+        b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(")").append(tv ? " | TV" : "").append('
+');
+        b.append("do clique ao filme a andar: ").append(total < 0 ? "?" : (total / 1000.0) + " s").append(" | só o leitor: ").append(player / 1000.0).append(" s
+");
+        if (click > 0) b.append("do clique ao leitor abrir: ").append((perfT0 - click) / 1000.0).append(" s (ficha e escolha da fonte: ")
+                .append(getIntent().getStringExtra("gfSrcHow") == null ? "?" : getIntent().getStringExtra("gfSrcHow")).append(")
+");
+        b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar
+");
+        synchronized (perfSteps) { b.append("fases do leitor:
+"); for (String s : perfSteps) b.append("  ").append(s).append('
+'); }
+        b.append(SubtitleSync.recent(25, "fonte", "SOURCE", "seek", "arranque", "tempo"));
+        glog("arranque lento (" + (total < 0 ? player : total) + " ms): enviado o relatório ARRANQUE");
+        CrashReporter.arranque(b.toString());
+    }
+
+    /** «Reportar um problema» (painel de legendas): o estado do leitor agora e o registo recente; chega na mesma hora ao servidor de relatórios */
+    private void reportProblem(TextView btn) {
+        StringBuilder b = new StringBuilder();
+        long t = player == null ? -1 : player.getTime(), len = player == null ? -1 : player.getLength();
+        b.append("PEDIDO PELO UTILIZADOR (botão no painel de legendas)
+");
+        b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(") «").append(deriveTitle()).append("»").append(tv ? " | TV" : "").append('
+');
+        b.append("posição ").append(format(Math.max(0, t))).append(" de ").append(format(Math.max(0, len))).append(" | a tocar=").append(player != null && player.isPlaying())
+                .append(" | a carregar=").append(buffering).append(" | ecrã ").append(SCALE_NAMES[scaleIndex]).append('
+');
+        try {
+            SubtitleSync.Cand c = activeCand();
+            b.append("legenda: ").append(c == null ? (panelTrack == -1 ? "nenhuma" : "do próprio vídeo") : "baixada").append(" | faixa ").append(player == null ? "?" : player.getSpuTrack())
+                    .append(" | atraso ").append(delayLabel()).append(" | desenhada pela app=").append(appSubs).append('
+');
+            b.append("áudio: faixa ").append(player == null ? "?" : player.getAudioTrack()).append(" | estado do acerto: ").append(audioStatus == null ? "—" : audioStatus).append('
+');
+            b.append("fonte: ").append(flow == null ? "?" : flow.current().name).append(" · ").append(flow == null ? "" : flow.current().title).append('
+');
+        } catch (Throwable ignored) {}
+        synchronized (perfSteps) { b.append("arranque:
+"); for (String s : perfSteps) b.append("  ").append(s).append('
+'); }
+        b.append("
+registo recente:
+").append(SubtitleSync.recent(160));
+        btn.setText("A enviar…");
+        btn.setEnabled(false);
+        glog("REPORTE: o utilizador pediu, a enviar");
+        CrashReporter.userReport(b.toString(), ok -> {
+            btn.setText(ok ? "Enviado ✓" : "Sem ligação");
+            btn.setEnabled(!ok);
+            android.widget.Toast.makeText(this, ok ? "Obrigado! O relatório foi enviado." : "Não foi possível enviar agora. Tenta outra vez.", android.widget.Toast.LENGTH_LONG).show();
+        });
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -1358,7 +1427,7 @@ public class PlayerActivity extends Activity {
                 break;
             case MediaPlayer.Event.TimeChanged:
                 long t = player.getTime(), len = player.getLength();
-                if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); }
+                if (!perfTime && t > 0) { perfTime = true; perf("tempo a andar (" + t + " ms)"); maybeReportStart(t); }
                 if (len > 0) seek.setSeekable(true);
                 long nowT = SystemClock.uptimeMillis();
                 if (seeker.onTime(t, nowT)) seekLanded();
@@ -3684,6 +3753,13 @@ public class PlayerActivity extends Activity {
             trl.rightMargin = dp(8);
             head.addView(tr, trl);
         }
+        TextView report = syncButton("Reportar problema");
+        report.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        report.setPadding(dp(14), dp(5), dp(14), dp(5));
+        report.setOnClickListener(v -> reportProblem(report));
+        LinearLayout.LayoutParams rpl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rpl.rightMargin = dp(8);
+        head.addView(report, rpl);
         TextView details = syncButton("Detalhes");
         details.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         details.setPadding(dp(14), dp(5), dp(14), dp(5));

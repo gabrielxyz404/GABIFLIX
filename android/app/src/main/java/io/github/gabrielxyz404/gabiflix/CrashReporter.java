@@ -325,6 +325,24 @@ public final class CrashReporter {
         th.start();
     }
 
+    /** o botão «Reportar um problema» (painel de legendas): o estado do leitor e as últimas linhas do registo; done(true) = chegou */
+    static void userReport(String body, java.util.function.Consumer<Boolean> done) {
+        crumb("REPORTE pedido pelo utilizador");
+        final String full = (app == null ? "" : header("REPORTE", proc)) + body;
+        final Handler main = new Handler(android.os.Looper.getMainLooper());
+        Thread th = new Thread(() -> { boolean ok = send("REPORTE", full, "rotating_light"); main.post(() -> done.accept(ok)); }, "gf-reporte");
+        th.start();
+    }
+
+    /** arranque lento (do clique ao filme a andar): as fases medidas, para se ver onde foi o tempo */
+    static void arranque(String body) {
+        if (app == null) return;
+        final String full = header("ARRANQUE", proc) + body;
+        Thread th = new Thread(() -> send("ARRANQUE", full, "hourglass"), "gf-arranque");
+        th.setPriority(Thread.MIN_PRIORITY);
+        th.start();
+    }
+
     /** nos testes (gfNoReport) o relatório ANALISE só vai para o registro, não para o ntfy */
     static volatile boolean analiseOff;
 
@@ -654,6 +672,8 @@ public final class CrashReporter {
     private static boolean send(String kind, String text) { return send(kind, text, "warning"); }
 
     private static boolean send(String kind, String rawText, String tag) {
+        // as versões de teste (CI, emuladores: versionCode 1) não enviam: os relatórios são só dos aparelhos de verdade
+        if (BuildConfig.VERSION_CODE <= 1) { android.util.Log.i("GFCrash", kind + ": versão de teste, não enviado"); return true; }
         try {
             // ponto único de saída: TODO relatório (queda, morte suspeita, memória, análise, eventos, logcat, migalhas) passa pela limpeza antes de sair do aparelho
             final String text = ReportSanitizer.clean(rawText);

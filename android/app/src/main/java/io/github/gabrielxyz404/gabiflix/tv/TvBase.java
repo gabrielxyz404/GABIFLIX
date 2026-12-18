@@ -175,9 +175,15 @@ public abstract class TvBase extends Activity {
      * (os dos debrids expiram, Conta.fresh) volta a pedir as fontes aos addons, em silêncio, e toca a que é a mesma (addon, qualidade, grupo, tamanho:
      * EpisodeFlow.matchNext). Um episódio que ainda não tocou usa a fonte igual à do episódio anterior. Só se não há fonte igual é que corre fallback (a janela de fontes).
      */
+    /** como se chegou à fonte (para o relatório ARRANQUE) */
+    private String srcHow;
+    private long clickAt;
+
     protected final void resumeDirect(final JSONObject meta, final String vid, boolean movie, final Runnable fallback) {
         final Conta.Source saved = Conta.savedSource(this, vid);
-        if (Conta.fresh(saved, System.currentTimeMillis())) { play(meta, vid, saved); return; }
+        final long t0 = android.os.SystemClock.elapsedRealtime();
+        clickAt = t0;   // o «Continuar» da ficha: daqui até o filme andar
+        if (Conta.fresh(saved, System.currentTimeMillis())) { srcHow = "fonte guardada ainda válida, sem pedir aos addons"; play(meta, vid, saved); return; }
         final Conta.Source cur = saved != null ? saved : (movie ? null : Conta.latestSourceOfSeries(this, meta.optString("id"), vid));
         if (cur == null) { fallback.run(); return; }   // nenhuma fonte para comparar
         final String type = meta.optString("type");
@@ -188,6 +194,8 @@ public abstract class TvBase extends Activity {
             done[0] = true;
             if (!alive()) return;
             Conta.Source m = Conta.matchSame(cur, last.get());
+            long ms = android.os.SystemClock.elapsedRealtime() - t0;
+            srcHow = (m != null ? "fonte pedida de novo aos addons e achada" : "fonte pedida de novo aos addons, sem igual: janela das fontes") + " em " + (ms / 100) / 10.0 + " s";
             if (m != null) play(meta, vid, m); else fallback.run();
         };
         Conta.streams(getApplicationContext(), type, vid, (all, finished) -> {
@@ -217,6 +225,11 @@ public abstract class TvBase extends Activity {
         // para o próximo episódio automático e a fonte de reserva: os addons de fontes e como é a fonte que toca (nomes iguais aos extras do PlayerFlow)
         i.putExtra("gfBases", Conta.streamBases(meta.optString("type"), videoId));
         i.putExtra("gfSubBases", Conta.subtitleBases(meta.optString("type"), videoId));   // addons de legendas da conta (podem ter chave no endereço: nunca em logs)
+        long ca = getIntent().getLongExtra("gfClickAt", 0);
+        i.putExtra("gfClickAt", ca > 0 ? ca : clickAt > 0 ? clickAt : android.os.SystemClock.elapsedRealtime());
+        clickAt = 0;
+        if (srcHow != null) i.putExtra("gfSrcHow", srcHow);
+        srcHow = null;
         i.putExtra("gfSrcAddon", src.addon == null ? "" : src.addon).putExtra("gfSrcName", src.name == null ? "" : src.name)
                 .putExtra("gfSrcTitle", src.title == null ? "" : src.title);
         startActivity(i);

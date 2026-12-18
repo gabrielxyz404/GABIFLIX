@@ -615,6 +615,7 @@ public class TvHomeActivity extends TvBase {
         i.putExtra("meta", f.meta.toString());
         i.putExtra("service", s.id);
         i.putExtra("autoplay", true);
+        i.putExtra("gfClickAt", android.os.SystemClock.elapsedRealtime());   // para o relatório ARRANQUE: do clique ao filme a andar
         startActivity(i);
     }
 
