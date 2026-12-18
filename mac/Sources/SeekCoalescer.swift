@@ -8,7 +8,8 @@ import Foundation
 /// a chegada e spinnerWanted() pede o indicador se passaram mais de 400 ms sem chegar. Enquanto há toques por enviar ou um seek por chegar,
 /// holdsUi() pede que a barra ignore o tempo velho do player (senão voltava para trás).
 struct SeekCoalescer {
-    static let windowMs: Int64 = 300
+    /// FP_SEEK_WIN (ms) só existe nos testes: muda a janela de junção dos toques para a prova de arranque e saltos
+    static var windowMs: Int64 = Int64(ProcessInfo.processInfo.environment["FP_SEEK_WIN"] ?? "") ?? 300
     static let spinnerMs: Int64 = 400
     static let giveUpMs: Int64 = 10000
     private static let jumpedMs: Int64 = 1500

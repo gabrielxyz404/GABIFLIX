@@ -693,6 +693,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         player.media = makeMedia(startMs: testStart)
         log("arranque: play()")
         player.play()
+        if PlayerWindowController.testLog { startFirstFrameProbe() }
         showControls()
         timer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { [weak self] _ in self?.tick() }
         startAudioSync()
@@ -824,6 +825,20 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             + " acerto_audio=\(audioAuto != nil ? "sim" : "nao") engasgos_com_audio=\(audioAuto?.capStallsTotal ?? 0) video=\(Int(tv.0))x\(Int(tv.1)) fluxo=\(AnalysisReport.streamType(url)) macos=\(ProcessInfo.processInfo.operatingSystemVersionString)\n"
         if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(line.utf8)); h.closeFile() }
         else { try? line.write(to: f, atomically: true, encoding: .utf8) }
+    }
+
+    /** só nos testes: o 1.º quadro medido a cada 20 ms (o tick do player é de 400 ms: pouco fino para comparar o arranque) */
+    private func startFirstFrameProbe() {
+        let t0 = nowMs()
+        let tm = Timer(timeInterval: 0.02, repeats: true) { [weak self] tm in
+            guard let self = self else { tm.invalidate(); return }
+            let c = self.displayedPictures()
+            if (c > 0) || (c < 0 && self.player.isPlaying && self.player.time.intValue > 0) {
+                self.log("primeiro quadro fino: \(self.nowMs() - t0) ms depois do play() (quadros mostrados=\(c), tempo=\(self.player.time.intValue))")
+                tm.invalidate()
+            } else if self.nowMs() - t0 > 120000 { tm.invalidate() }
+        }
+        RunLoop.main.add(tm, forMode: .common)
     }
 
     /** quadros de vídeo perdidos até agora, só para o diagnóstico (-1 se o VLCKit não diz) */

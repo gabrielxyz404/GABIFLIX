@@ -25,12 +25,29 @@ def perf_lines(path):
         if m: est.append((float(m.group(1)), int(m.group(2)), m.group(3)))
     return t0, out, est
 
+def mac(path):
+    """registo do Mac: <época> texto. Devolve (T0, época do 1.º quadro, ms depois do play(), amostras (época, tempo ms) do tick, nº de MEDIDA)"""
+    t0 = None; ff = None; ffms = None; amostras = []
+    for ln in open(path, errors="replace"):
+        if ln.startswith("T0 "):
+            try: t0 = float(ln.split()[1])
+            except Exception: pass
+            continue
+        m = re.match(r"^(\d+\.\d+) primeiro quadro fino: (\d+) ms", ln)
+        if m and ff is None: ff = float(m.group(1)); ffms = int(m.group(2)); continue
+        m = re.match(r"^(\d+\.\d+) estado=\S+ tempo=(\d+)", ln)
+        if m: amostras.append((float(m.group(1)), int(m.group(2))))
+    return t0, ff, ffms, amostras
+
 def passo(lines, prefixo):
     for ep, ms, txt in lines:
         if txt.startswith(prefixo): return ep, ms
     return None, None
 
 def analisa_A(path):
+    if os.path.basename(path).startswith("mac-"):
+        t0, ff, ffms, _ = mac(path)
+        return dict(total=(ff - t0) * 1000 if ff and t0 else None, andar_total=None, vout=ffms, andar=None, libvlc=None, ate_play=(ff * 1000 - ffms - t0 * 1000) if ff and t0 and ffms is not None else None, ui=None, play_vout=ffms)
     t0, L, _ = perf_lines(path)
     ev, vms = passo(L, "primeiro quadro"); ea, ams = passo(L, "tempo a andar")
     cr, crm = passo(L, "libvlc vai ser criado"); pr, prm = passo(L, "libvlc pronto"); pl, plm = passo(L, "play() chamado"); ui, uim = passo(L, "interface montada")
@@ -40,6 +57,20 @@ def analisa_A(path):
     return r
 
 def analisa_S(path):
+    if os.path.basename(path).startswith("mac-"):
+        t0, ff, ffms, am = mac(path)
+        if not ff: return dict(paragens=None, parado_s=None)
+        am = [a for a in am if a[0] >= ff - 0.5]
+        par = 0; parado = 0.0; prev = None; run0 = None
+        for ep, t in am:
+            if prev is not None and t == prev[1] and t > 0:
+                if run0 is None: run0 = prev[0]
+            else:
+                if run0 is not None and prev is not None and prev[0] - run0 >= 1.2: par += 1; parado += prev[0] - run0
+                run0 = None
+            prev = (ep, t)
+        if run0 is not None and prev is not None and prev[0] - run0 >= 1.2: par += 1; parado += prev[0] - run0
+        return dict(paragens=par, parado_s=parado)
     t0, L, est = perf_lines(path)
     ea, ams = passo(L, "tempo a andar")
     par = [x for x in L if x[2].startswith("parou para encher")]

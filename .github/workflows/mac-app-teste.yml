@@ -4,6 +4,19 @@ name: Mac app teste (sem publicar)
 # (Ajustar / Preencher / Esticar, painel de sincronização, lista de falas, atraso guardado). NÃO publica nada.
 on:
   workflow_dispatch:
+    inputs:
+      arranque:
+        description: "true = corre só a prova de arranque e saltos do leitor (tools/arranque-rapido), em vez dos testes do app"
+        default: ''
+      variantes:
+        description: "prova de arranque: variantes (base,c1500,c1000,fast,win100,combo | antes,depois)"
+        default: base
+      antes_sha:
+        description: "prova de arranque: commit do «antes» (só para a variante antes)"
+        default: ''
+      repeticoes:
+        description: "prova de arranque: aberturas a frio (A) e repetições dos saltos (B), por exemplo 5,4"
+        default: 5,4
   push:
     branches: [mac-paridade, mac-revisao, 'mac-trailer-run-**']
     paths:
@@ -19,6 +32,7 @@ concurrency:
 
 jobs:
   app:
+    if: ${{ github.event.inputs.arranque != 'true' }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -304,3 +318,64 @@ jobs:
           git config user.name "FramePlay CI"; git config user.email "ci@frameplay.local"
           git add -A && git commit -qm "telas do teste do Mac (paridade)" || true
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$BR" || echo "::warning::não guardou as telas"
+
+  # Arranque e saltos do leitor no Mac (A: abrir até à 1.ª imagem; B: salto até a imagem voltar a andar; paragens nos 2 primeiros minutos), em rede rápida
+  # e limitada (8 Mbit/s, 80 ms por pedido). Só com arranque=true. Não publica o app.
+  arranque:
+    if: ${{ github.event.inputs.arranque == 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ramo
+      - uses: actions/checkout@v4
+        if: ${{ github.event.inputs.antes_sha != '' }}
+        with:
+          ref: ${{ github.event.inputs.antes_sha }}
+          path: antes
+      - name: Montar o FramePlay.app (branch e «antes»)
+        env:
+          FRAMEPLAY_VERSION: 0.0.${{ github.run_number }}
+          FRAMEPLAY_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          for d in ramo antes; do [ -d $d ] && ( cd $d && ./mac/build.sh 2>&1 | tail -6 ); done
+          xattr -cr ramo/mac/build/FramePlay.app; [ -d antes ] && xattr -cr antes/mac/build/FramePlay.app; true
+      - name: Filme de prova (1080p, 6 Mbit/s)
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || brew install ffmpeg
+          bash ramo/tools/arranque-rapido/mk-film.sh /tmp/media 10 6
+      - name: Prova
+        working-directory: ramo
+        run: |
+          D="$GITHUB_WORKSPACE/ramo/mac/build/FramePlay.app/Contents/MacOS/FramePlay"
+          A="$GITHUB_WORKSPACE/antes/mac/build/FramePlay.app/Contents/MacOS/FramePlay"
+          export REPA=${REPS%%,*} REPB=${REPS##*,}
+          mkdir -p res
+          for NET in rapida limitada; do
+            for v in $(echo "${{ github.event.inputs.variantes }}" | tr ',' ' '); do
+              EXE=$D; unset FP_NET_CACHE FP_FAST_SEEK FP_SEEK_WIN
+              case $v in
+                base|depois) ;;
+                antes) EXE=$A;;
+                c2000) export FP_NET_CACHE=2000;; c1500) export FP_NET_CACHE=1500;; c1000) export FP_NET_CACHE=1000;; c700) export FP_NET_CACHE=700;;
+                fast) export FP_FAST_SEEK=1;;
+                win100) export FP_SEEK_WIN=100;; win0) export FP_SEEK_WIN=0;;
+                combo) export FP_NET_CACHE=1000 FP_FAST_SEEK=1 FP_SEEK_WIN=100;;
+              esac
+              echo "=== mac $NET $v"
+              defaults delete io.github.gabrielxyz404.gabiflix 2>/dev/null || true
+              bash tools/arranque-rapido/run-mac.sh "$EXE" $v $NET res
+            done
+            python3 tools/arranque-rapido/analisa.py res/raw mac $NET | tee res/tabela-mac-$NET.md
+          done
+        env:
+          REPS: ${{ github.event.inputs.repeticoes }}
+      - name: Publicar os registos (só em ramo de saída)
+        if: always()
+        run: |
+          cd ramo/res || exit 0
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:arranque-rapido-out-${{ github.run_id }}-mac
