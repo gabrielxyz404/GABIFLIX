@@ -833,19 +833,13 @@ public class PlayerActivity extends Activity {
         long now = SystemClock.elapsedRealtime(), click = getIntent().getLongExtra("gfClickAt", 0);
         long total = click > 0 && click <= perfT0 ? now - click : -1, player = now - perfT0;
         if (total < 6000 && player < 5000) return;
+        String how = getIntent().getStringExtra("gfSrcHow");
         StringBuilder b = new StringBuilder();
-        b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(")").append(tv ? " | TV" : "").append('
-');
-        b.append("do clique ao filme a andar: ").append(total < 0 ? "?" : (total / 1000.0) + " s").append(" | só o leitor: ").append(player / 1000.0).append(" s
-");
-        if (click > 0) b.append("do clique ao leitor abrir: ").append((perfT0 - click) / 1000.0).append(" s (ficha e escolha da fonte: ")
-                .append(getIntent().getStringExtra("gfSrcHow") == null ? "?" : getIntent().getStringExtra("gfSrcHow")).append(")
-");
-        b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar
-");
-        synchronized (perfSteps) { b.append("fases do leitor:
-"); for (String s : perfSteps) b.append("  ").append(s).append('
-'); }
+        b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(")").append(tv ? " | TV" : "").append('\n');
+        b.append("do clique ao filme a andar: ").append(total < 0 ? "?" : (total / 1000.0) + " s").append(" | só o leitor: ").append(player / 1000.0).append(" s\n");
+        if (click > 0) b.append("do clique ao leitor abrir: ").append((perfT0 - click) / 1000.0).append(" s (escolha da fonte: ").append(how == null ? "?" : how).append(")\n");
+        b.append("começou no minuto ").append(startMs / 60000).append(" | o filme estava em ").append(filmMs / 1000).append(" s ao arrancar\n");
+        synchronized (perfSteps) { b.append("fases do leitor:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
         b.append(SubtitleSync.recent(25, "fonte", "SOURCE", "seek", "arranque", "tempo"));
         glog("arranque lento (" + (total < 0 ? player : total) + " ms): enviado o relatório ARRANQUE");
         CrashReporter.arranque(b.toString());
@@ -855,29 +849,19 @@ public class PlayerActivity extends Activity {
     private void reportProblem(TextView btn) {
         StringBuilder b = new StringBuilder();
         long t = player == null ? -1 : player.getTime(), len = player == null ? -1 : player.getLength();
-        b.append("PEDIDO PELO UTILIZADOR (botão no painel de legendas)
-");
-        b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(") «").append(deriveTitle()).append("»").append(tv ? " | TV" : "").append('
-');
+        b.append("PEDIDO PELO UTILIZADOR (botão no painel de legendas)\n");
+        b.append("título ").append(metaId == null ? "?" : metaId).append(" (").append(metaType == null ? "?" : metaType).append(") «").append(deriveTitle()).append("»").append(tv ? " | TV" : "").append('\n');
         b.append("posição ").append(format(Math.max(0, t))).append(" de ").append(format(Math.max(0, len))).append(" | a tocar=").append(player != null && player.isPlaying())
-                .append(" | a carregar=").append(buffering).append(" | ecrã ").append(SCALE_NAMES[scaleIndex]).append('
-');
+                .append(" | a carregar=").append(buffering).append(" | ecrã ").append(SCALE_NAMES[scaleIndex]).append('\n');
         try {
             SubtitleSync.Cand c = activeCand();
             b.append("legenda: ").append(c == null ? (panelTrack == -1 ? "nenhuma" : "do próprio vídeo") : "baixada").append(" | faixa ").append(player == null ? "?" : player.getSpuTrack())
-                    .append(" | atraso ").append(delayLabel()).append(" | desenhada pela app=").append(appSubs).append('
-');
-            b.append("áudio: faixa ").append(player == null ? "?" : player.getAudioTrack()).append(" | estado do acerto: ").append(audioStatus == null ? "—" : audioStatus).append('
-');
-            b.append("fonte: ").append(flow == null ? "?" : flow.current().name).append(" · ").append(flow == null ? "" : flow.current().title).append('
-');
+                    .append(" | atraso ").append(delayLabel()).append(" | desenhada pela app=").append(appSubs).append('\n');
+            b.append("áudio: faixa ").append(player == null ? "?" : player.getAudioTrack()).append(" | estado do acerto: ").append(audioStatus == null ? "—" : audioStatus).append('\n');
+            if (flow != null) b.append("fonte: ").append(flow.current().name).append(" · ").append(flow.current().title).append('\n');
         } catch (Throwable ignored) {}
-        synchronized (perfSteps) { b.append("arranque:
-"); for (String s : perfSteps) b.append("  ").append(s).append('
-'); }
-        b.append("
-registo recente:
-").append(SubtitleSync.recent(160));
+        synchronized (perfSteps) { b.append("arranque:\n"); for (String s : perfSteps) b.append("  ").append(s).append('\n'); }
+        b.append("\nregisto recente:\n").append(SubtitleSync.recent(160));
         btn.setText("A enviar…");
         btn.setEnabled(false);
         glog("REPORTE: o utilizador pediu, a enviar");

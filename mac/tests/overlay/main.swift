@@ -25,7 +25,9 @@ check("cópia colada não duplica", d.at(2500), "Olá\nTudo bem?")
 
 // (3) comportamento de sempre: sobrepostas, vazio, tolerância
 let e = OverlayCues.parse(srt([(1000, 3000, "A"), (2000, 5000, "B")]))
-check("sobrepostas", e.at(2500), "A\nB")
+check("sobreposição curta: a nova substitui (a antiga não sobe)", e.at(2500), "B")
+let e2 = OverlayCues.parse(srt([(1000, 21000, "Canção"), (5000, 8000, "Fala")]))
+check("sobreposição longa: ficam as duas", e2.at(6000), "Canção\nFala")
 check("só B", e.at(4000), "B")
 check("tolerância adiantada", e.at(900, tolEarlyMs: 150), "A")
 check("sem tolerância ainda nada", e.at(900), nil)
