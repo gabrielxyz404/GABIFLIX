@@ -859,14 +859,14 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     private func tick() {
         var state = player.state
         let t = Int64(player.time.intValue)
+        // o VLCKit às vezes continua a dizer "carregando" mesmo com o vídeo a andar: se o tempo avança, está tocando
+        if state != .playing && state != .error && player.isPlaying && t > 0 && t != prevTickTime { state = .playing }
         if startedPlaying && !userPaused {
             sameTicks = t > 0 && t == prevTickTime && state != .paused && !ended ? sameTicks + 1 : 0
-            let stuck = state == .buffering || sameTicks >= 3   // o tempo do VLC não muda a cada 0,4 s: só conta como parado ao fim de ~1,2 s sem avançar
+            let stuck = sameTicks >= 3   // o VLCKit diz "carregando" com o vídeo a andar: só conta como parado ao fim de ~1,2 s sem o tempo avançar
             if stuck { stallTicks += 1; if !inStall { inStall = true; stallCount += 1 } } else { inStall = false; playTicks += 1 }
             if tradutor?.isRunning ?? false { trTicks += 1 }
         }
-        // o VLCKit às vezes continua a dizer "carregando" mesmo com o vídeo a andar: se o tempo avança, está tocando
-        if state != .playing && state != .error && player.isPlaying && t > 0 && t != prevTickTime { state = .playing }
         prevTickTime = t
         let len = Int64(player.media?.length.intValue ?? 0)
         log("estado=\(state.rawValue) tempo=\(t) duração=\(len) tocando=\(player.isPlaying) legendas=\(addedSubs)/\(cands.count) faixasLeg=\((player.videoSubTitlesNames as? [String]) ?? []) audio=\((player.audioTrackNames as? [String]) ?? [])")
