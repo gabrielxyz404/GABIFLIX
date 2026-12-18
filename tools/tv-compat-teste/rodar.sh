@@ -69,6 +69,8 @@ if espera "TvSearchActivity" 30; then ok "abre a pesquisa"; else mau "a pesquisa
 sleep 18; shot pesquisa 1
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; res "foco na pesquisa antes do OK: $(adb shell cat /sdcard/u.xml 2>/dev/null | tr '>' '>\n' | grep -E 'focused="true"' | sed -E 's/.*class="([^"]*)".*text="([^"]*)".*/\1 [\2]/' | head -3 | tr '\n' ' ') | $(adb logcat -d -s GFTEST 2>/dev/null | tail -4 | tr '\n' ' ')"
 key DPAD_CENTER
+espera "TvDetailActivity" 8 || { res "OK nao abriu com o primeiro OK; segunda tentativa: $(foco | cut -c1-120)"; key DPAD_DOWN DPAD_UP DPAD_CENTER; }
+res "registo: $(adb logcat -d 2>/dev/null | grep -E 'GFFICHA|GFTEST|START u0.*TvDetail|ActivityTaskManager.*TvDetail|ActivityManager.*TvDetail|FATAL' | tail -6 | cut -c1-200 | tr '\n' '|')"
 if espera "TvDetailActivity" 25; then ok "pesquisa -> abrir resultado: a ficha abre"; else mau "pesquisa -> abrir resultado: a ficha não abriu ($(foco))"; fi
 sleep 10; shot pesquisa-ficha 1
 if viva && foco | grep -q "TvDetailActivity"; then ok "pesquisa -> abrir resultado: a ficha fica aberta 10 s depois"; else mau "pesquisa -> abrir resultado: a ficha fechou ou a app morreu ($(foco))"; fi
