@@ -16,7 +16,7 @@ function take(o) {
     if (!o || typeof o !== 'object') return;
     if (typeof o.id === 'string' && /^tt\d+$/.test(o.id) && typeof o.name === 'string' && o.name) {
         if (!byId.has(o.id)) byId.set(o.id, o);
-        else if (!byId.get(o.id).poster && o.poster) byId.get(o.id).poster = o.poster;
+        else { const b = byId.get(o.id); if (!b.poster && o.poster) b.poster = o.poster; if (!b.en && o.en) b.en = o.en; }
         return;
     }
     Object.values(o).forEach(take);
@@ -31,7 +31,9 @@ const rows = [];
 for (const m of byId.values()) {
     const jw = JW.exec(m.poster || '');
     const year = String(m.releaseInfo || '').slice(0, 4);
-    rows.push([m.id, m.type === 'series' ? 's' : 'm', m.name, /^\d{4}$/.test(year) ? year : '', jw ? 'jw' + jw[1] : (m.poster || '')]);
+    const row = [m.id, m.type === 'series' ? 's' : 'm', m.name, /^\d{4}$/.test(year) ? year : '', jw ? 'jw' + jw[1] : (m.poster || '')];
+    if (m.en) row.push(m.en);   // 6.º campo: nome internacional (inglês), só quando difere
+    rows.push(row);
 }
 await writeFile(`${DIR}/search-index.json`, JSON.stringify({ v: 1, t: rows }));
 console.log(`data/search-index.json: ${rows.length} títulos`);

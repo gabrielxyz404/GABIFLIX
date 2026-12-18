@@ -68,7 +68,7 @@
         rootEl.addEventListener('click', function (e) { if (e.target === rootEl) close(); });
         var c = el('div', 'fp-sheet-card fp-cw-card'); c.setAttribute('role', 'dialog');
         var head = el('div', 'fp-sheet-head'), tt = el('div', 'fp-sheet-titles');
-        tt.appendChild(el('div', 'fp-sheet-title', item.name || FP.t('Título'))); tt.appendChild(el('div', 'fp-sheet-sub', FP.t('Continuar a ver'))); head.appendChild(tt);
+        tt.appendChild(el('div', 'fp-sheet-title', FP.nm({ id: item._id, name: item.name }) || FP.t('Título'))); tt.appendChild(el('div', 'fp-sheet-sub', FP.t('Continuar a ver'))); head.appendChild(tt);
         var x = el('button', 'fp-sheet-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', FP.t('Fechar')); x.addEventListener('click', close); head.appendChild(x); c.appendChild(head);
         var list = el('div', 'fp-sheet-list');
         var rm = el('button', 'fp-sheet-item fp-cw-remove'); rm.type = 'button'; rm.setAttribute('data-fp', 'cw-remove');

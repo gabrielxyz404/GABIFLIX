@@ -284,8 +284,8 @@
             var tag = el('span', 'fp-ini-tag', FP.lang() === 'pt' ? 'Em alta ' + (ART[s.id] || 'no') + ' ' : FP.t('Em alta em') + ' '), tsv = el('span', 'fp-ini-tag-svc', s.name); tsv.style.setProperty('--ini-fg', s.fg); tag.appendChild(tsv); badges.appendChild(tag);
             if (m.type === 'movie' || m.type === 'series') badges.appendChild(el('span', 'fp-ini-badge', m.type === 'series' ? FP.t('Série') : FP.t('Filme')));
             panel.appendChild(badges);
-            var len = String(m.name || '').length;
-            panel.appendChild(el('h2', 'fp-ini-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), m.name || ''));
+            var nmv = FP.nm(m), len = nmv.length;
+            panel.appendChild(el('h2', 'fp-ini-title' + (len > 34 ? ' is-xl' : len > 20 ? ' is-long' : ''), nmv));
             var gn = (m.g || []).slice(0, 2).map(function (k) { return FP.t(GENRE_NAMES[k]); }).filter(Boolean);
             var meta = [m.releaseInfo, m.type === 'series' ? FP.t('Série') : FP.t('Filme')].concat(gn).filter(Boolean).join(' · ');
             if (meta) panel.appendChild(el('div', 'fp-ini-meta', meta));

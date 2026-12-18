@@ -41,6 +41,37 @@
         if (!sp) { sp = get('desc/' + k); shards.set(k, sp); sp.catch(function () { shards.del(k); }); }
         return sp.then(function (d) { return d[id] || null; }, function () { return null; });
     }
+    // ---------- língua da app ≠ português: nome internacional (inglês) e sinopse/episódios na língua escolhida ----------
+    // Nome: o catálogo e o índice trazem «en» (só quando difere do português); FP.nm(m) devolve-o fora do português e o nome de sempre no português ou sem «en».
+    FP.nm = function (o) {
+        if (!o) return '';
+        var n = o.name || '', e;
+        if (FP.lang() === 'pt') return n;
+        e = o.en || (ix.map && (ix.map[o.id || o._id] || {}).en);
+        return e || n;
+    };
+    // Sinopse: o addon público TMDB (sem chave) devolve a ficha na língua pedida, com os nomes e sinopses dos episódios. Só para es/fr/de (o Cinemeta já é inglês).
+    // Devolve { description, eps: { 'temporada:episódio': { name, overview } } } ou null (língua inglesa/portuguesa, erro, tempo esgotado: quem chama usa o inglês do Cinemeta).
+    var LOCT = { es: 'es-ES', fr: 'fr-FR', de: 'de-DE' }, LOC_BASE = 'https://tmdb.elfhosted.com/', locMem = {}, locBad = {};
+    function loc(type, id) {
+        var lg = FP.lang(), k = lg + '/' + type + '/' + id;
+        if (!LOCT[lg] || !/^tt\d+$/.test(String(id)) || (type !== 'movie' && type !== 'series')) return Promise.resolve(null);
+        if (locMem[k]) return locMem[k];
+        if (locBad[lg] && Date.now() < locBad[lg]) return Promise.resolve(null);   // a fonte falhou há pouco: não insiste a cada título
+        var url = LOC_BASE + encodeURIComponent('{"language":"' + LOCT[lg] + '"}') + '/meta/' + type + '/' + id + '.json';
+        locMem[k] = FP.fetchJSON(url, { timeout: 6000 }).then(function (d) {
+            var m = d && d.meta; if (!m) return null;
+            var eps = {}, any = false;
+            (m.videos || []).forEach(function (v) {
+                var nm = String(v.name || v.title || '').trim(), ov = String(v.overview || v.description || '').trim();
+                if (v.season == null || v.episode == null || !(nm || ov)) return;
+                eps[v.season + ':' + v.episode] = { name: nm, overview: ov }; any = true;
+            });
+            var desc = String(m.description || '').trim();
+            return desc || any ? { description: desc, eps: eps } : null;
+        }).catch(function () { locBad[lg] = Date.now() + 60000; return null; }).then(function (r) { if (!r) delete locMem[k]; return r; });
+        return locMem[k];
+    }
     // serviços em que o título está (listas de códigos); lista vazia = fora dos serviços
     function where(id) {
         return Promise.all(FP.SERVICES.filter(function (s) { return s.id !== 'cinemateca'; }).map(function (s) {
@@ -70,14 +101,14 @@
             for (i = 0; i < rows.length; i++) {
                 r = rows[i]; p = r[4] || '';
                 if (/^jw\d+$/.test(p)) p = 'https://images.justwatch.com/poster/' + p.slice(2) + '/s332/img';
-                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], releaseInfo: r[3] || '', poster: p, n: '' };
+                map[r[0]] = out[i] = { id: r[0], type: r[1] === 's' ? 'series' : 'movie', name: r[2], en: r[5] || '', releaseInfo: r[3] || '', poster: p, n: '' };
             }
             ix.ents = out; ix.map = map; ix.st = 'map'; ix.fails = 0; ixFlush('wmap');
             i = 0;
             (function slice() {
                 var t0 = performance.now();
                 while (i < out.length) {
-                    out[i].n = ' ' + norm(out[i].name) + ' '; i++;
+                    out[i].n = ' ' + norm(out[i].name) + ' ' + (out[i].en ? norm(out[i].en) + ' ' : ''); i++;   // a pesquisa acha pelo nome português e pelo internacional
                     if ((i & 63) === 0 && performance.now() - t0 > 6) break;
                 }
                 if (i < out.length) { setTimeout(slice, 0); return; }
@@ -98,5 +129,5 @@
     }
     // a rede voltou: quem espera pelo índice não precisa de esperar pelo fim da espera crescente
     w.addEventListener('online', function () { if (ix.st || !(ix.wmap.length + ix.wfull.length)) return; ix.next = 0; clearTimeout(ix.timer); ix.timer = 0; ixStart(); });
-    FP.data = { index: indexLoad, indexNow: function () { return ix.st === 'ready' ? ix.ents : null; }, indexMap: function () { return ix.map; }, norm: norm,  home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, where: where };
+    FP.data = { index: indexLoad, indexNow: function () { return ix.st === 'ready' ? ix.ents : null; }, indexMap: function () { return ix.map; }, norm: norm,  home: home, homesNow: homesNow, trend: trend, ptDesc: ptDesc, loc: loc, where: where };
 })(window);

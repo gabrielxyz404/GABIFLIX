@@ -21,9 +21,11 @@ final class LocalSearch {
         final String id, name, norm, year, poster;
         final boolean series;
         final int rank;
-        Entry(String id, boolean series, String name, String year, String poster, int rank) {
+        Entry(String id, boolean series, String name, String year, String poster, int rank) { this(id, series, name, year, poster, rank, ""); }
+        /** alt: o outro nome do título (fora do português, o nome em português); a pesquisa acha por qualquer um dos dois */
+        Entry(String id, boolean series, String name, String year, String poster, int rank, String alt) {
             this.id = id; this.series = series; this.name = name; this.year = year; this.poster = poster; this.rank = rank;
-            this.norm = " " + normalize(name) + " ";
+            this.norm = " " + normalize(name) + " " + (alt == null || alt.isEmpty() ? "" : normalize(alt) + " ");
         }
     }
 
@@ -52,7 +54,9 @@ final class LocalSearch {
             if (r == null || r.length() < 3) continue;
             String poster = r.optString(4, "");
             if (poster.startsWith("jw")) poster = "https://images.justwatch.com/poster/" + poster.substring(2) + "/s332/img";
-            out.add(new Entry(r.optString(0), "s".equals(r.optString(1)), r.optString(2), r.optString(3, ""), poster, i));
+            String en = r.optString(5, "");   // 6.º campo: nome internacional (inglês), só quando difere do português
+            boolean intl = !en.isEmpty() && !"pt".equals(Tr.lang());
+            out.add(new Entry(r.optString(0), "s".equals(r.optString(1)), intl ? en : r.optString(2), r.optString(3, ""), poster, i, intl ? r.optString(2) : ""));
         }
         return out;
     }

@@ -137,7 +137,7 @@
     function detailHref(m) { return '#/detail/' + encodeURIComponent(m.type) + '/' + encodeURIComponent(m.id); }
     var onFail = null;
     function card(m, vis) {
-        var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', m.name || FP.t('Título')); a.setAttribute('data-fp', 'search-item');
+        var a = el('a', 'fp-s-item'); a.href = detailHref(m); a.setAttribute('aria-label', FP.nm(m) || FP.t('Título')); a.setAttribute('data-fp', 'search-item');
         var box = el('span', 'fp-s-poster'), img = el('img');
         img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.onload = function () { box.classList.add('img-ready'); if (vis) vis.unwatch(box); };
@@ -149,8 +149,8 @@
             if (next) { tried.push(next); img.src = next; } else giveUp();
         };
         if (first) { tried.push(first); img.src = first; if (vis) vis.watch(box); } else { box.classList.add('no-img'); failedPoster[m.id] = 1; }
-        box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', m.name || ''));
-        a.appendChild(box); a.appendChild(el('span', 'fp-s-name', m.name || ''));
+        box.appendChild(img); box.appendChild(el('span', 'fp-s-fallback', FP.nm(m)));
+        a.appendChild(box); a.appendChild(el('span', 'fp-s-name', FP.nm(m)));
         return a;
     }
 

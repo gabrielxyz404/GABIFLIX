@@ -20,6 +20,20 @@ public final class Tr {
     /** chamado uma vez, em App.onCreate */
     public static void init(Context c) { app = c == null ? null : (c.getApplicationContext() != null ? c.getApplicationContext() : c); }
 
+    /** língua da interface (a do aparelho entre as que a TV traz): pt, en, es, fr ou de; sem contexto (testes de JVM) ou língua sem tradução: pt */
+    public static String lang() {
+        Context c = app;
+        if (c == null) return "pt";
+        try {
+            android.os.LocaleList l = c.getResources().getConfiguration().getLocales();
+            for (int i = 0; i < l.size(); i++) {
+                String g = l.get(i).getLanguage();
+                if ("pt".equals(g) || "en".equals(g) || "es".equals(g) || "fr".equals(g) || "de".equals(g)) return g;
+            }
+        } catch (RuntimeException ignored) {}
+        return "pt";
+    }
+
     public static String t(String pt) {
         Context c = app;
         if (c == null || pt == null || pt.isEmpty()) return pt;

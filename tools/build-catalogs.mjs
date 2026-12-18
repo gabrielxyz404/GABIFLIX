@@ -100,6 +100,7 @@ const POPULAR_Q = `query Pop($country: Country!, $language: Language!, $first: I
         backdrops { backdropUrl }
         genres { shortName }
       }
+      enName: content(country: US, language: "en") { title }
       offersBR: offers(country: BR, platform: WEB) { monetizationType }
       offersPT: offers(country: PT, platform: WEB) { monetizationType }
     } }
@@ -140,6 +141,7 @@ export function toMeta(node) {
         _cinema: [...(node.offersBR || []), ...(node.offersPT || [])].some(o => o.monetizationType === 'CINEMA'),
         _desc: c.shortDescription || null,
         _orig: c.originalTitle || null,
+        _en: (node.enName && node.enName.title) || null,   // nome internacional (inglês): a app mostra-o quando a língua não é o português
         _g: genreNumbers(c.genres)
     };
 }
@@ -176,9 +178,15 @@ function interleave(lists) {
 
 const DESC = new Map();
 // keepG: os ficheiros dos catálogos completos levam os géneros ("g": [números]); as fileiras do Início e os Top 10 não precisam deles
+function sameTitle(a, b) {
+    const n = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    return n(a) === n(b);
+}
+
 export function clean(metas, keepG = false) {
-    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, _g, ...m }) => {
+    return metas.map(({ _date, _year, _streaming, _cinema, _desc, _orig, _en, _g, ...m }) => {
         if (_desc && !DESC.has(m.id)) DESC.set(m.id, _desc.trim());
+        if (_en && sameTitle(_en, m.name) === false) m.en = _en.trim();   // só quando difere do nome em português (poupa bytes)
         if (keepG && _g && _g.length) m.g = _g;
         return m;
     });
@@ -387,6 +395,7 @@ const CHARTS_Q = `query Charts($country: Country!, $language: Language!, $first:
           posterUrl
           backdrops { backdropUrl }
         }
+        enName: content(country: US, language: "en") { title }
         offersBR: offers(country: BR, platform: WEB) { monetizationType }
         offersPT: offers(country: PT, platform: WEB) { monetizationType }
       }

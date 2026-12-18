@@ -521,9 +521,18 @@ public class TvDetailActivity extends TvBase {
         Context c = getApplicationContext();
         Net.async(() -> {
             // a sinopse em português vem de outro servidor: pede-se ao mesmo tempo que a ficha (antes esperava pela ficha para começar)
-            final java.util.concurrent.Future<String> ptF = Net.IO.submit(() -> Conta.ptDescription(id));
+            // fora do português (es/fr/de) a mesma coisa pelo addon TMDB, com os nomes e sinopses dos episódios; em inglês fica a do Cinemeta
+            final boolean pt0 = "pt".equals(Tr.lang());
+            final java.util.concurrent.Future<JSONObject> locF = pt0 ? null : Net.IO.submit(() -> Conta.localMeta(type, id));
+            final java.util.concurrent.Future<String> ptF = Net.IO.submit(() -> pt0 ? Conta.ptDescription(id) : null);
             JSONObject m = Conta.meta(type, id);
             String pt = null;
+            if (locF != null) {
+                try { Conta.applyLocal(m, locF.get(2500, java.util.concurrent.TimeUnit.MILLISECONDS)); }
+                catch (java.util.concurrent.TimeoutException late) {
+                    Net.async(() -> locF.get(), (l2, e2) -> { String d2 = l2 == null ? "" : l2.optString("description", "").trim(); if (!d2.isEmpty() && !isFinishing()) latePt(d2); });
+                } catch (Exception ignored) {}
+            }
             try { pt = ptF.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS); }
             catch (java.util.concurrent.TimeoutException late) {
                 // lenta: a ficha abre já com a sinopse do Cinemeta e a portuguesa entra quando chegar

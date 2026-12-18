@@ -30,7 +30,7 @@
     }
     function info(it) {
         var r = IDX && IDX[it._id], y = r && /^\d{4}/.test(r.releaseInfo || '') ? r.releaseInfo.slice(0, 4) : '';
-        return { title: (r && r.name) || it.name || it._id, year: y, poster: it.poster || (r ? r.poster : '') };
+        return { title: FP.nm({ id: it._id, name: (r && r.name) || it.name }) || it._id, year: y, poster: it.poster || (r ? r.poster : '') };
     }
 
     // ---------- estado de cada título ----------

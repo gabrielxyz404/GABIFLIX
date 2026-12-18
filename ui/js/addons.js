@@ -119,7 +119,7 @@
             if (src) { var im = new Image(); im.decoding = 'async'; im.src = src; }
             if (m && FP.similar) FP.similar.warm(m);
         }).catch(function () { delete warmed[k]; });
-        if (FP.data) { FP.data.ptDesc(id); FP.data.where(id).catch(function () {}); }
+        if (FP.data) { if (FP.lang() === 'pt') FP.data.ptDesc(id); else FP.data.loc(type, id); FP.data.where(id).catch(function () {}); }
     }
 
     FP.addons = { base: base, nameOf: nameOf, serves: serves, streamBases: streamBases, subtitleBases: subtitleBases, streams: streams, meta: meta, prefetch: prefetch };

@@ -39,6 +39,16 @@
         var type = p[0], id = p[1], urlVideo = p[2] || null;
         var hint = (FP.hint && FP.hint[id]) || null;
         var meta = null, ptd = null, where = null, whereDone = false, dead = false;
+        // fora do português: a sinopse e os episódios na língua escolhida (FP.data.loc) entram numa cópia da ficha, nunca na da cache
+        var metaRaw = null, locData = null;
+        function localized() {
+            var m = metaRaw;
+            if (!m || !locData || !m.videos || !m.videos.length) return m;
+            return Object.assign({}, m, { videos: m.videos.map(function (v) {
+                var e = locData.eps[v.season + ':' + v.episode];
+                return e ? Object.assign({}, v, { title: e.name || v.title, name: e.name || v.name, overview: e.overview || v.overview, description: e.overview || v.description }) : v;
+            }) });
+        }
         var failed = false, streamsFor = {};   // episódio -> { list, done, cancel }
         var sheet = null;      // { videoId, label, tab }
         // a ficha, a sinopse e os serviços chegam quase juntos: um só desenho por tick em vez de um por resposta
@@ -145,7 +155,7 @@
         function openMain(videoId, v, label, isSeries, lib) {
             var m = fullMeta();
             if (FP.hasNative() && (label === 'Continuar' || (isSeries && lib && FP.store.latestSourceOfSeries(id, videoId)))) {
-                if (hint && hint.name && hint.name !== m.name) m = Object.assign({}, m, { name: hint.name });
+                if (hint && hint.name && hint.name !== m.name && FP.lang() === 'pt') m = Object.assign({}, m, { name: hint.name });
                 FP.store.resumeDirect(m, videoId, function () { openSheet(videoId, v, false); });
                 return;
             }
@@ -161,7 +171,7 @@
         function pick(st, vidArg) {
             if (!sheet && !vidArg) return;
             var vid = vidArg || sheet.videoId, m = fullMeta();
-            if (hint && hint.name && hint.name !== m.name) m = Object.assign({}, m, { name: hint.name });   // o título em português do cartão vai para o topo do player
+            if (hint && hint.name && hint.name !== m.name && FP.lang() === 'pt') m = Object.assign({}, m, { name: hint.name });   // o título em português do cartão vai para o topo do player
             if (FP.player.play(m, vid, st)) { closeSheet(); return; }
             if (FP.hasNative() && !/^https?:\/\//i.test(st.url || '') && S.external(st)) { closeSheet(); location.href = S.external(st); return; }   // YouTube / página externa: abre fora do player
             // sem player nativo (navegador): o leitor web é uma fase seguinte
@@ -428,7 +438,7 @@
             list.forEach(function (x, i) {
                 var b = el('button', 'fp-dp-sc'); b.type = 'button'; b.setAttribute('data-fp', 'similar'); b.setAttribute('data-id', x.id); b.setAttribute('data-type', x.type); b.setAttribute('aria-label', x.name);
                 var po = el('span', 'fp-dp-poster'); po.appendChild(simImg(x.poster, FP.bigPoster(x.poster), i, po)); b.appendChild(po);
-                b.appendChild(el('span', 'fp-dp-sn', x.name));
+                b.appendChild(el('span', 'fp-dp-sn', FP.nm(x)));
                 var mm = [x.year, x.rating ? 'IMDb ' + x.rating : ''].filter(Boolean).join(' · '); b.appendChild(el('span', 'fp-dp-sm', mm || '\u00a0'));   // a linha existe sempre: o cartão não cresce quando chega a nota
                 b.addEventListener('click', function () { FP.openTitle(x); }); g.appendChild(b);
             });
@@ -485,7 +495,7 @@
             ph.box.classList.toggle('is-ep', !!urlVideo && isSeries);
             phHero(epView);
             // título (do cartão de onde se veio, já em português, até a ficha chegar) e, por cima, o serviço
-            var name = (hint && hint.name) || m.name || '';
+            var name = FP.lang() === 'pt' ? ((hint && hint.name) || m.name || '') : (m.name || FP.nm(hint) || '');   // fora do português: o nome internacional (o do Cinemeta, ou o «en» do cartão até a ficha chegar)
             phSet('title', name, function () { ph.title.textContent = name; ph.title.className = phTitleClass(name.length); ph.title.hidden = !name; ph.tsk.hidden = !!name; });
             if (!meta) {
                 phSet('skel', '1', function () {
@@ -562,7 +572,7 @@
                 var hasAbout = !!(desc || gtxt || dtxt || wtxt || !ptdDone), hasSim = !!(sim ? sim.length : (genres.length && sim === null)), showEps = isSeries && !epView;
                 var avail = []; if (showEps) avail.push('eps'); if (hasAbout) avail.push('about'); if (hasSim) avail.push('sim'); if (people.length) avail.push('cast');
                 if (!phTab && avail.length) phTab = avail[0];
-                if (showEps) phPanel('eps', [seasonPick[meta.id], target && target.id, lib && JSON.stringify(lib.state), (meta.videos || []).map(function (v) { return FP.store.episodeWatched(id, v.id, meta.videos) ? 1 : 0; }).join(''), seasonNames && seasonNames[meta.id] ? 'n' : ''].join('|'), function () { return episodes(meta, target, lib); });
+                if (showEps) phPanel('eps', [seasonPick[meta.id], target && target.id, lib && JSON.stringify(lib.state), (meta.videos || []).map(function (v) { return FP.store.episodeWatched(id, v.id, meta.videos) ? 1 : 0; }).join(''), seasonNames && seasonNames[meta.id] ? 'n' : '', locData ? 'l' : ''].join('|'), function () { return episodes(meta, target, lib); });
                 else { delete ph.lazy.eps; if (ph.pan.eps) { ph.pan.eps.el.remove(); delete ph.pan.eps; } }
                 if (hasAbout) phPanel('about', [desc, ptdDone, gtxt, dtxt, wtxt].join('|'), function () { return phAbout({ desc: desc, genres: gtxt, dir: dtxt, where: wtxt }); });
                 else { delete ph.lazy.about; if (ph.pan.about) { ph.pan.about.el.remove(); delete ph.pan.about; } }
@@ -688,7 +698,7 @@
             sim.forEach(function (x) {
                 var b = el('button', 'fp-dm-card'); b.type = 'button'; b.setAttribute('data-fp', 'similar'); b.setAttribute('data-id', x.id); b.setAttribute('data-type', x.type); b.setAttribute('aria-label', x.name);
                 b.appendChild(FP.img(FP.backdrop(x.id, 'small') || x.background || x.poster, false, x.poster));
-                b.appendChild(el('span', 'fp-dm-card-name', x.name));
+                b.appendChild(el('span', 'fp-dm-card-name', FP.nm(x)));
                 b.addEventListener('click', function () { FP.openTitle(x); });
                 fr.appendChild(b);
             });
@@ -734,7 +744,7 @@
                 return;
             }
             if (svc) c.appendChild(el('span', 'fp-dm-presents', FP.t('{s} APRESENTA', { s: svc.name.toUpperCase() })));
-            var nm = m.name || '', tl = el('h1', 'fp-dm-title' + (!mac && nm.length > 36 ? ' is-l2' : !mac && nm.length > 22 ? ' is-l1' : ''), nm), tbox = null;
+            var nm = FP.lang() === 'pt' ? (m.name || '') : (meta ? meta.name || '' : FP.nm(m)), tl = el('h1', 'fp-dm-title' + (!mac && nm.length > 36 ? ' is-l2' : !mac && nm.length > 22 ? ' is-l1' : ''), nm), tbox = null;
             if (mac) {
                 // caixa de tamanho fixo: logótipo (encostado ao fundo, centrado) ou, sem ele, o título em texto; nada se mexe quando o logótipo chega
                 startLogo(meta);
@@ -888,7 +898,7 @@
         FP.addons.meta(type, id).then(function (m) { if (!dead) startLogo(m); return m; }).then(fontsReady).then(function (m) {
             if (dead) return;
             if (m.type === 'movie' || m.type === 'series') type = m.type;   // a ficha só existia no outro tipo: fontes, Mais tarde e Continuar usam o certo
-            meta = m; redraw();
+            metaRaw = m; meta = localized(); redraw();
             // Semelhantes e fotos do elenco: logo que a ficha chega, em tempo livre (nunca antes do primeiro desenho)
             if (w.requestIdleCallback) w.requestIdleCallback(function () { if (!dead) { askSimilar(); askPhotos(); } }, { timeout: 200 }); else setTimeout(function () { if (!dead) { askSimilar(); askPhotos(); } }, 30);
             // as fontes do que vai ser visto começam a chegar já (a janela abre com elas prontas)
@@ -899,7 +909,8 @@
             if (dead) return;
             failed = true; redraw();   // como na app atual: o esqueleto fica e aparece a mensagem por baixo
         });
-        FP.data.ptDesc(id).then(function (d) { ptdDone = true; if (dead) return; if (d) { ptd = d; redraw(); } else if (!wide) redraw(); });
+        if (FP.lang() === 'pt') FP.data.ptDesc(id).then(function (d) { ptdDone = true; if (dead) return; if (d) { ptd = d; redraw(); } else if (!wide) redraw(); });
+        else FP.data.loc(type, id).then(function (r) { ptdDone = true; if (dead) return; if (r) { locData = r; if (r.description) ptd = r.description; if (metaRaw) meta = localized(); redraw(); } else if (!wide) redraw(); });
         setTimeout(function () { if (!ptdDone && !dead) { ptdDone = true; if (!wide) redraw(); } }, 1200);   // sinopse em português: espera um instante antes de mostrar a original
         FP.data.where(id).then(function (l) { if (dead) return; where = l; whereDone = true; redraw(); }, function () {});
         return {

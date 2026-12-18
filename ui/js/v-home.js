@@ -60,9 +60,9 @@
     function updateContinue(b, it) {
         b._it = it;
         var k = FP.store.card(it);
-        b.setAttribute('aria-label', [it.name || FP.t('Título'), k.line2, k.badge].filter(Boolean).join(', '));
+        b.setAttribute('aria-label', [FP.nm({ id: it._id, name: it.name }) || FP.t('Título'), k.line2, k.badge].filter(Boolean).join(', '));
         if (it.type) b.setAttribute('data-type', it.type); else b.removeAttribute('data-type');
-        setText(b.querySelector('.fp-nv-wide-name'), it.name || '');
+        setText(b.querySelector('.fp-nv-wide-name'), FP.nm({ id: it._id, name: it.name }));
         setText(b.querySelector('.fp-nv-wide-sub'), k.line2);
         setText(b.querySelector('.fp-nv-wide-badge'), k.badge);
         var bar = b.querySelector('.fp-nv-bar'); bar.hidden = k.pct < 0;

@@ -300,6 +300,56 @@ final class Conta {
         } catch (Exception e) { return null; }
     }
 
+    private static final android.util.LruCache<String, JSONObject> LOCAL_META = new android.util.LruCache<>(8);
+    private static volatile long localBadUntil;
+
+    /**
+     * A ficha na língua da interface (es/fr/de) pelo addon público TMDB (sem chave): sinopse e nomes/sinopses dos episódios. null: língua portuguesa ou inglesa
+     * (o Cinemeta já é inglês), erro, tempo esgotado ou a fonte falhou há menos de um minuto: quem chama fica com o inglês do Cinemeta.
+     */
+    static JSONObject localMeta(String type, String id) {
+        String lg = Tr.lang(), tag = "es".equals(lg) ? "es-ES" : "fr".equals(lg) ? "fr-FR" : "de".equals(lg) ? "de-DE" : null;
+        if (tag == null || id == null || !id.matches("tt\\d+") || !("movie".equals(type) || "series".equals(type))) return null;
+        if (System.currentTimeMillis() < localBadUntil) return null;
+        String url = "https://tmdb.elfhosted.com/" + Uri.encode("{\"language\":\"" + tag + "\"}") + "/meta/" + type + "/" + id + ".json";
+        JSONObject hit = LOCAL_META.get(url);
+        if (hit != null) return hit;
+        try {
+            JSONObject m = new JSONObject(Net.get(url, 6000)).optJSONObject("meta");
+            if (m == null) return null;
+            LOCAL_META.put(url, m);
+            return m;
+        } catch (Exception e) { localBadUntil = System.currentTimeMillis() + 60_000L; return null; }
+    }
+
+    /** sinopse na língua da interface: a portuguesa (data/desc), a do addon TMDB em es/fr/de; null em inglês (usa-se a do Cinemeta) ou sem resultado */
+    static String description(String type, String id) {
+        if ("pt".equals(Tr.lang())) return ptDescription(id);
+        JSONObject l = localMeta(type, id);
+        String d = l == null ? "" : l.optString("description", "").trim();
+        return d.isEmpty() ? null : d;
+    }
+
+    /** põe na ficha do Cinemeta a sinopse («gfDesc») e os nomes/sinopses dos episódios da ficha local (por temporada:episódio) */
+    static void applyLocal(JSONObject m, JSONObject loc) {
+        if (m == null || loc == null) return;
+        try {
+            String d = loc.optString("description", "").trim();
+            if (!d.isEmpty()) m.put("gfDesc", d);
+            JSONArray lv = loc.optJSONArray("videos"), mv = m.optJSONArray("videos");
+            if (lv == null || mv == null) return;
+            java.util.HashMap<String, JSONObject> by = new java.util.HashMap<>();
+            for (int i = 0; i < lv.length(); i++) { JSONObject v = lv.optJSONObject(i); if (v != null && v.has("season") && v.has("episode")) by.put(v.optInt("season") + ":" + v.optInt("episode"), v); }
+            for (int i = 0; i < mv.length(); i++) {
+                JSONObject v = mv.optJSONObject(i), e = v == null ? null : by.get(v.optInt("season") + ":" + v.optInt("episode"));
+                if (e == null) continue;
+                String n = e.optString("name", e.optString("title", "")).trim(), o = e.optString("overview", e.optString("description", "")).trim();
+                if (!n.isEmpty()) { v.put("name", n); v.put("title", n); }
+                if (!o.isEmpty()) { v.put("overview", o); v.put("description", o); }
+            }
+        } catch (JSONException ignored) {}
+    }
+
     static List<JSONObject> search(String q) {
         return search(q, Net::get);
     }
@@ -372,6 +422,17 @@ final class Conta {
         }
     }
 
+    /** fora do português o catálogo mostra o nome internacional (inglês): cada título que traz «en» passa a ter esse nome (o português fica em «npt») */
+    static void useEnglishNames(Object o) {
+        if (o instanceof JSONArray) { JSONArray a = (JSONArray) o; for (int i = 0; i < a.length(); i++) useEnglishNames(a.opt(i)); return; }
+        if (!(o instanceof JSONObject)) return;
+        JSONObject j = (JSONObject) o;
+        String en = j.optString("en", "");
+        if (!en.isEmpty() && j.has("name")) { try { j.put("npt", j.optString("name")); j.put("name", en); } catch (JSONException ignored) {} }
+        java.util.Iterator<String> k = j.keys();
+        while (k.hasNext()) { Object v = j.opt(k.next()); if (v instanceof JSONArray || v instanceof JSONObject) useEnglishNames(v); }
+    }
+
     private static JSONObject dataAt(String base, String file) throws Exception {
         final String url = base + "data/" + file + ".json";
         Object[] hit = PARSED.get(url);
@@ -380,6 +441,7 @@ final class Conta {
             String raw = Net.getCached(url);
             TvPerf.parse(file);
             JSONObject o = new JSONObject(raw);
+            if (raw.contains("\"en\":") && !"pt".equals(Tr.lang())) useEnglishNames(o);
             if (raw.length() <= PARSED_MAX_CHARS) PARSED.put(url, new Object[]{o, System.currentTimeMillis()});
             return o;
         });

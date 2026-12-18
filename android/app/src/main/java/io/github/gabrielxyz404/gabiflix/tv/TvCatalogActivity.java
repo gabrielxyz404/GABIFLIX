@@ -590,7 +590,7 @@ public class TvCatalogActivity extends TvBase {
                 if (tok != spotTok) return;
                 Net.async(() -> {
                     if (tok != spotTok) return null;   // o foco já passou para outro título: não gasta rede nem processador
-                    String d = Conta.ptDescription(id), g = "";
+                    String d = Conta.description(m.optString("type"), id), g = "";
                     try {
                         if (d == null || d.isEmpty() || (m.optString("genre").isEmpty() && m.optJSONArray("genres") == null)) {
                             JSONObject f = Conta.meta(m.optString("type"), id);
