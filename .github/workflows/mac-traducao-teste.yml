@@ -70,6 +70,10 @@ jobs:
           sleep 5; shot A3-completa
           grep -q 'legenda do app: t=.*Você não sabe' $LOG && echo "OK    A: a legenda traduzida aparece no filme" || bad "A: a legenda traduzida não aparece"
           fim A
+          F="$HOME/Library/Logs/FramePlay/fluidez.log"
+          tail -2 "$F" 2>/dev/null
+          grep -q 'paragens=[0-9]* parado_s=[0-9]* .*traducao_s=' "$F" && echo "OK    A: resumo de fluidez gravado" || bad "A: falta o resumo de fluidez"
+          grep -qE 'http://|127\.0\.0\.1|embten' "$F" && bad "A: o resumo tem endereço ou nome de ficheiro"
 
           # B) segunda vez, com a cache do sistema limpa: já está guardada
           rm -rf "$HOME/Library/Caches/FramePlay"
