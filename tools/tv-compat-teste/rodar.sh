@@ -67,16 +67,14 @@ adb shell input keyevent DPAD_RIGHT
 adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestQuery pokemon --ez gfTestQueryGrid true 2>&1 | tr -d '\r' | tail -1 | tee -a "$OUT/resultado.txt"
 if espera "TvSearchActivity" 30; then ok "abre a pesquisa"; else mau "a pesquisa não abriu em 30 s ($(foco))"; fi
 sleep 18; shot pesquisa 1
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; res "foco na pesquisa antes do OK: $(adb shell cat /sdcard/u.xml 2>/dev/null | tr '>' '>\n' | grep -E 'focused="true"' | sed -E 's/.*class="([^"]*)".*text="([^"]*)".*/\1 [\2]/' | head -3 | tr '\n' ' ') | $(adb logcat -d -s GFTEST 2>/dev/null | tail -4 | tr '\n' ' ')"
 key DPAD_CENTER
-espera "TvDetailActivity" 8 || { res "OK nao abriu com o primeiro OK; segunda tentativa: $(foco | cut -c1-120)"; key DPAD_DOWN DPAD_UP DPAD_CENTER; }
-res "registo: $(adb logcat -d 2>/dev/null | grep -E 'GFFICHA|GFTEST|START u0.*TvDetail|ActivityTaskManager.*TvDetail|ActivityManager.*TvDetail|FATAL' | tail -6 | cut -c1-200 | tr '\n' '|')"
 if espera "TvDetailActivity" 25; then ok "pesquisa -> abrir resultado: a ficha abre"; else mau "pesquisa -> abrir resultado: a ficha não abriu ($(foco))"; fi
 sleep 10; shot pesquisa-ficha 1
 if viva && foco | grep -q "TvDetailActivity"; then ok "pesquisa -> abrir resultado: a ficha fica aberta 10 s depois"; else mau "pesquisa -> abrir resultado: a ficha fechou ou a app morreu ($(foco))"; fi
 key DPAD_DOWN DPAD_UP
 if viva && foco | grep -q "TvDetailActivity"; then ok "a ficha aberta da pesquisa navega com DPAD"; else mau "a ficha da pesquisa fechou ao navegar ($(foco))"; fi
 key BACK; sleep 2
+foco | grep -q "TvDetailActivity" && { key BACK; sleep 2; }   # a ficha desceu à segunda página: o primeiro BACK só a sobe
 if viva && foco | grep -q "TvSearchActivity"; then ok "BACK da ficha volta à pesquisa"; else mau "BACK da ficha não voltou à pesquisa ($(foco))"; fi
 # a mesma ficha aberta direto (série do Pokémon, só com id/tipo/nome como a pesquisa passa)
 adb shell am force-stop $PKG; sleep 2
