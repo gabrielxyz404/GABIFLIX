@@ -126,7 +126,7 @@ public class TvSearchActivity extends TvBase {
         LocalSearch.onPosterFailed = () -> { Net.MAIN.removeCallbacks(resort); Net.MAIN.postDelayed(resort, 600); };   // uma capa falhou de vez: reordena (sem repetir a cada uma)
         String testQuery = io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH ? getIntent().getStringExtra("gfTestQuery") : null; // só nos testes automáticos
         if (testQuery != null) input.setText(testQuery);
-        if (testQuery != null && getIntent().getBooleanExtra("gfTestQueryGrid", false)) focusWhenResults = true;   // como carregar em «Procurar»: o foco entra no primeiro resultado quando chega
+        if (testQuery != null && getIntent().getBooleanExtra("gfTestQueryGrid", false)) { focusWhenResults = true; input.postDelayed(this::hideKeyboard, 1500); }   // como carregar em «Procurar»: o foco entra no primeiro resultado quando chega
         input.requestFocus();
         input.postDelayed(() -> {
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
