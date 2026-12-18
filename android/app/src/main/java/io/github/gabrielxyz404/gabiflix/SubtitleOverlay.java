@@ -102,12 +102,21 @@ final class SubtitleOverlay {
         while (first > 0 && start[first - 1] + maxDur > ms) first--;
         String out = null;
         for (int k = first; k <= last; k++) {
-            if (end[k] > ms) {
+            if (end[k] > ms && !replaced(k, first, last, ms, tolEarlyMs)) {
                 if (out != null && (out.equals(text[k]) || out.endsWith("\n" + text[k]) || out.startsWith(text[k] + "\n") || out.contains("\n" + text[k] + "\n"))) continue;   // fala idêntica repetida: uma só vez
                 out = out == null ? text[k] : out + "\n" + text[k];
             }
         }
         return out;
+    }
+
+    /** a fala nova SUBSTITUI a anterior quando esta já ia acabar (menos de 2 s em comum): antes ficavam as duas, a antiga subia uma linha e sumia logo
+     *  a seguir (via-se a legenda «saltar»). Sobreposição longa (canção, letreiro) e falas que começam juntas (duas pessoas) continuam uma por baixo da outra. */
+    static final long REPLACE_OVERLAP_MS = 2000, SAME_START_MS = 200;
+    private boolean replaced(int k, int first, int last, long ms, long tolEarlyMs) {
+        for (int j = k + 1; j <= last; j++)
+            if (start[j] <= ms + tolEarlyMs && end[j] > ms && start[j] - start[k] > SAME_START_MS && end[k] - start[j] < REPLACE_OVERLAP_MS) return true;
+        return false;
     }
 
     private static long ts(String s) {

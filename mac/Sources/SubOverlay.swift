@@ -63,6 +63,9 @@ final class OverlayCues {
             if end[k] > ms { active.append(k) }
             k -= 1
         }
+        // a fala nova SUBSTITUI a anterior quando esta já ia acabar (menos de 2 s em comum): antes ficavam as duas, a antiga subia uma linha e sumia
+        // logo a seguir. Sobreposição longa (canção, letreiro) e falas que começam juntas (duas pessoas) continuam uma por baixo da outra.
+        active = active.filter { k in !active.contains { j in j > k && start[j] - start[k] > 200 && end[k] - start[j] < 2000 } }
         if active.isEmpty { return nil }
         // fala repetida (a mesma frase duas vezes no mesmo instante: legendas com cópia colada) aparece uma vez só
         var seen = Set<String>()
