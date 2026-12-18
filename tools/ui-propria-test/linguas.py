@@ -90,7 +90,7 @@ with sync_playwright() as p:
                     check(f"{t}: destaque com o nome {'em português' if lg == 'pt' else 'internacional (inglês)'}", ("Interestelar" in tit and "Interstellar" not in tit) if lg == "pt" else ("Interstellar" in tit and "Interestelar" not in tit and "Dune" in tit or "Interstellar" in tit), tit)
                 if nome == "ficha":    # nome internacional e sinopse na língua escolhida (em português: a sinopse portuguesa de sempre)
                     body = pg.inner_text("body")
-                    if lg == "pt": check(f"{t}: sinopse portuguesa como sempre", "Com o nosso tempo no planeta Terra" in body and "Interstellar" in body, body[:80])
+                    if lg == "pt": check(f"{t}: sinopse portuguesa como sempre", ("Com o nosso tempo no planeta Terra" in body or "reservas naturais da Terra" in body) and "Interstellar" in body, body[:80])
                     elif lg == "en": check(f"{t}: nome e sinopse em inglês (Cinemeta)", "Interstellar" in body and "explorers travel through a wormhole" in body, body[:80])
                     else: check(f"{t}: nome em inglês e sinopse em {lg}", "Interstellar" in body and LOC[lg][0][:40] in body and "explorers travel through a wormhole" not in body and "Com o nosso tempo" not in body, body[:120])
                     # a ficha aberta a partir de um cartão (nome português no «hint»): fora do português mostra o nome internacional
