@@ -43,6 +43,25 @@ key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_DOWN DPAD_DOWN DPAD_LEFT DPAD_UP DPAD_
 shot navega 1
 if viva && foco | grep -q "$PKG"; then ok "navega com DPAD sem fechar ($(foco))"; else mau "a app fechou ou perdeu o foco ao navegar ($(foco))"; fi
 
+# 2b. a abertura sai sempre e nunca volta: arranque a frio com a abertura, ~3 s depois não há vista dela; abre-se e fecha-se outra atividade e continua sem haver
+adb shell settings put global animator_duration_scale 1
+adb shell am force-stop $PKG; sleep 2
+adb logcat -c
+adb shell input keyevent DPAD_RIGHT
+adb shell am start -n $PKG/.tv.TvHomeActivity --ez gfAbertura true >/dev/null 2>&1
+espera "TvHomeActivity" 30; sleep 3
+temab() { adb shell dumpsys activity top 2>/dev/null | grep -c 'Abertura\$Camada'; }
+nab() { adb logcat -d -s GFABERTURA:I | grep -c "$1"; }
+if [ "$(nab montada)" -ge 1 ]; then
+  if [ "$(nab fim)" -ge 1 ] && [ "$(temab)" = 0 ]; then ok "abertura: montada e já removida 3 s depois"; else mau "abertura: continua no ecrã 3 s depois (fim=$(nab fim) vistas=$(temab))"; fi
+  adb shell am start -n $PKG/.tv.TvDetailActivity --ez gfPerf true --es gfTestMeta '{"id":"tt0133093","type":"movie","name":"The Matrix"}' >/dev/null 2>&1
+  espera "TvDetailActivity" 20; sleep 2; key BACK; sleep 3
+  if foco | grep -q TvHomeActivity && [ "$(nab montada)" = 1 ] && [ "$(temab)" = 0 ]; then ok "abertura não volta depois de abrir e fechar a ficha"; else mau "abertura voltou ou a Início perdeu o foco (montada=$(nab montada) vistas=$(temab) $(foco))"; fi
+else
+  res "abertura: não chegou a montar-se neste emulador (imagens não prontas a tempo), sem verificação"
+fi
+shot abertura 1
+
 # 3. abre uma ficha (filme de teste) e volta. O JSON vai num ficheiro de comandos: o adb shell comia as aspas dele.
 cat > "$OUT/go.sh" <<'GO'
 am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --ez gfPerf true --es gfTestMeta '{"id":"tt0133093","type":"movie","name":"The Matrix"}'

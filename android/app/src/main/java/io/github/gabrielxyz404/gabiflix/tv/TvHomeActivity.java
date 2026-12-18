@@ -826,6 +826,7 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onStop() {
         super.onStop();
+        if (abertura != null) { abertura.limpar(); abertura = null; }
         for (ImageView iv : new ImageView[]{heroA, heroB}) {
             try { com.bumptech.glide.Glide.with(getApplicationContext()).clear(iv); } catch (Throwable ignored) {}
             iv.setImageDrawable(null);
@@ -843,6 +844,7 @@ public class TvHomeActivity extends TvBase {
     @Override
     protected void onPause() {
         super.onPause();
+        if (abertura != null) { abertura.limpar(); abertura = null; }
         list.removeCallbacks(rotate);
         list.removeCallbacks(warmNext);
     }

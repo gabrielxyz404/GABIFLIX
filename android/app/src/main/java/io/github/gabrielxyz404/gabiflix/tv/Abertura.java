@@ -36,6 +36,9 @@ final class Abertura {
     private FrameLayout raiz;
     private ImageView[] iv = new ImageView[4];   // cima, F, P, nome
     private boolean ativa, saltou;
+    private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable limite = this::fim;   // tempo-limite de segurança: a abertura sai sempre, mesmo que a animação não termine
+    private static final int LIMITE_MS = 1500;
 
     /** a camada de cima: o esmorecer (alpha) aplica-se a cada imagem em vez de criar uma camada do ecrã inteiro fora do ecrã (poupa memória e tempo de GPU na TV fraca) */
     private static final class Camada extends FrameLayout {
@@ -114,6 +117,7 @@ final class Abertura {
             iv[3].setAlpha(0f); iv[3].setTranslationY(16f);
             a.addContentView(raiz, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             ativa = true;
+            h.postDelayed(limite, LIMITE_MS);   // conta desde já (mesmo que o primeiro quadro nunca chegue ou o fim da animação se perca)
             android.util.Log.i("GFABERTURA", "montada");
             // a animação só começa depois do primeiro quadro (o mais pesado: a Início a medir e a desenhar), para o começo não ser comido
             raiz.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -154,9 +158,11 @@ final class Abertura {
     private void fim() {
         if (!ativa && raiz == null) return;
         ativa = false;
+        h.removeCallbacks(limite);
         android.util.Log.i("GFABERTURA", "fim");
         try {
             if (raiz != null) {
+                raiz.setVisibility(View.GONE);   // some já, mesmo que a remoção abaixo falhe
                 raiz.animate().cancel();
                 for (ImageView v : iv) if (v != null) { v.animate().cancel(); v.setImageDrawable(null); }
                 ViewGroup p = (ViewGroup) raiz.getParent();
@@ -166,6 +172,6 @@ final class Abertura {
         raiz = null; faces = null; nome = null;
     }
 
-    /** onDestroy da Início */
+    /** onPause/onStop/onDestroy da Início: a abertura nunca fica parada nem volta */
     void limpar() { fim(); }
 }
