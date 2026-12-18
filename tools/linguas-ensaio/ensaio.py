@@ -15,14 +15,15 @@ def get(u, data=None, hdr=None):
     t=time.time()
     try:
         rq=urllib.request.Request(u, data=data, headers=dict({'user-agent':'Mozilla/5.0'}, **(hdr or {})))
-        b=urllib.request.urlopen(rq, timeout=20).read()
+        b=urllib.request.urlopen(rq, timeout=40).read()
         return json.loads(b), round(time.time()-t,2), None
     except Exception as e:
         return None, round(time.time()-t,2), str(e)[:120]
 def cine(ty, tt): return get(f'https://v3-cinemeta.strem.io/meta/{ty}/{tt}.json')
 TM_BASES = {
  'baby': 'https://94c8cb9f702d-tmdb-addon.baby-beamup.club',
- 'dont': 'https://tmdb-addon.dontwanttosay.com',
+ 'elf': 'https://tmdb.elfhosted.com',
+ 'stremio': 'https://tmdb-addon.strem.io',
 }
 def tm_url(base, form, lg, ty, tt):
     cfg = json.dumps({'language':LG[lg]}, separators=(',',':')) if form=='json' else f'language={LG[lg]}'
@@ -30,7 +31,11 @@ def tm_url(base, form, lg, ty, tt):
 JW='https://apis.justwatch.com/graphql'
 Q='''query S($c: Country!, $l: Language!, $q: String!){ popularTitles(country:$c, first:5, filter:{searchQuery:$q}){ edges{ node{ objectType content(country:$c, language:$l){ title originalTitle shortDescription externalIds{imdbId} } } } } }'''
 def jw(c, l, name, tt):
-    d,t,e = get(JW, json.dumps({'query':Q,'variables':{'c':c,'l':l,'q':name}}).encode(), {'content-type':'application/json'})
+    time.sleep(0.6)
+    for _ in range(4):
+        d,t,e = get(JW, json.dumps({'query':Q,'variables':{'c':c,'l':l,'q':name}}).encode(), {'content-type':'application/json'})
+        if e and '429' in e: time.sleep(6); continue
+        break
     if e or not d: return None,t,e or 'vazio'
     if d.get('errors'): return None,t,json.dumps(d['errors'])[:150]
     for x in d['data']['popularTitles']['edges']:
@@ -59,10 +64,10 @@ def work(it):
             vs=m.get('videos') or []
             r['tmdb_'+lg]={'t':t,'err':e,'name':m.get('name'),'desc':m.get('description'),'eps':len(vs),'ep1':(vs[0].get('overview') or vs[0].get('description') or '')[:100] if vs else None,'ep1name':(vs[0].get('name') or vs[0].get('title')) if vs else None}
     for lg,c in (('es','ES'),('fr','FR'),('de','DE'),('en','GB')):
-        ct,t,e=jw(c,lg.upper() if lg!='en' else 'EN',nm,tt)
+        ct,t,e=jw(c,lg,nm,tt)
         r['jw_'+lg]={'t':t,'err':e,'name':(ct or {}).get('title'),'desc':(ct or {}).get('shortDescription')}
     return r
-with cf.ThreadPoolExecutor(4) as ex: res['rows']=list(ex.map(work,T))
+with cf.ThreadPoolExecutor(2) as ex: res['rows']=list(ex.map(work,T))
 json.dump(res,open(OUT+'/bruto.json','w'),ensure_ascii=False)
 # resumo
 def stat(k):
