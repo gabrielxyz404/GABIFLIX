@@ -87,6 +87,8 @@ final class TradutorFlow {
         boolean hashMatch, cached, forced, manual;
         /** ainda só as primeiras falas: o resto chega em entregas seguintes */
         boolean partial;
+        /** a que o teste de legendas traduziu e o áudio confirmou; sameFile = conferida neste mesmo ficheiro */
+        boolean verified, sameFile;
         long firstMs;
         long extractMs, modelMs, loadMs, translateMs, totalMs, peakKb;
         int translated, total, skipped;
@@ -135,6 +137,76 @@ final class TradutorFlow {
         if (fs == null || fs.length == 0) return;
         store.mkdirs();
         for (File f : fs) { File to = new File(store, f.getName()); if (to.exists() || !f.renameTo(to)) f.delete(); }
+    }
+
+    // ---------------------------------------------------------------- traduções verificadas pelo teste de legendas
+    /** a legenda de um título que o teste traduziu e o áudio confirmou: o leitor usa-a logo, mesmo havendo PT (a PT desse título estava errada ou faltava) */
+    static File verifiedDir(Context c) { return new File(storeDir(c), "verificadas"); }
+    private static String verifiedKey(String title) { return SubTranslate.cacheKey(title, "", "verificada", ""); }
+
+    static void putVerified(Context c, String title, String srt, String fileId) throws java.io.IOException {
+        File d = verifiedDir(c);
+        d.mkdirs();
+        String k = verifiedKey(title);
+        File tmp = new File(d, k + ".tmp");
+        Files.write(tmp.toPath(), srt.getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(d, k + ".id").toPath(), (fileId == null ? "" : fileId).getBytes(StandardCharsets.UTF_8));
+        if (!tmp.renameTo(new File(d, k + ".srt"))) throw new java.io.IOException("não gravou");
+    }
+
+    /** {srt, ficheiro em que foi conferida}; null = não há */
+    static String[] getVerified(Context c, String title) {
+        if (title == null || title.isEmpty()) return null;
+        File d = verifiedDir(c);
+        String k = verifiedKey(title);
+        try {
+            String srt = new String(Files.readAllBytes(new File(d, k + ".srt").toPath()), StandardCharsets.UTF_8);
+            File idf = new File(d, k + ".id");
+            String id = idf.exists() ? new String(Files.readAllBytes(idf.toPath()), StandardCharsets.UTF_8) : "";
+            return new String[]{srt, id};
+        } catch (Throwable t) { return null; }
+    }
+
+    /** traduz uma legenda inteira de uma vez, fora do leitor (o teste de legendas); descarrega o modelo se faltar. null = cancelado */
+    static String translateNow(Context c, String enSrt, boolean fake, java.util.function.BooleanSupplier stop) throws Exception {
+        File md = modelDir(c);
+        String ver = fake ? "teste" : TradutorModelo.version(md);
+        if (ver == null) ver = TradutorModelo.download(md, (d, t) -> {}, stop);
+        if (ver == null || stop.getAsBoolean()) return null;
+        File dir = new File(c.getCacheDir(), "traducao");
+        dir.mkdirs();
+        File in = new File(dir, "teste-in.srt"), out = new File(dir, "teste-out.srt");
+        try {
+            Files.write(in.toPath(), enSrt.getBytes(StandardCharsets.UTF_8));
+            out.delete();
+            Bundle b = new Bundle();
+            b.putString("in", in.getPath()); b.putString("out", out.getPath()); b.putString("cfg", new File(md, TradutorModelo.CONFIG).getPath()); b.putString("model", "enpt-" + ver);
+            if (fake) b.putBoolean("fake", true);
+            final CountDownLatch done = new CountDownLatch(1);
+            final AtomicReference<Bundle> res = new AtomicReference<>();
+            final android.os.HandlerThread ht = new android.os.HandlerThread("gf-tradutor-teste");
+            ht.start();
+            final Messenger reply = new Messenger(new Handler(ht.getLooper()) {
+                @Override public void handleMessage(Message m) { if (m.what == TradutorService.MSG_DONE) { res.set(m.getData()); done.countDown(); } }
+            });
+            ServiceConnection sc = new ServiceConnection() {
+                @Override public void onServiceConnected(ComponentName n, IBinder ib) {
+                    try { Message m = Message.obtain(null, TradutorService.MSG_RUN); m.setData(b); m.replyTo = reply; new Messenger(ib).send(m); }
+                    catch (Throwable t) { done.countDown(); }
+                }
+                @Override public void onServiceDisconnected(ComponentName n) { done.countDown(); }
+            };
+            if (!c.bindService(new Intent(c, TradutorService.class), sc, Context.BIND_AUTO_CREATE)) throw new Exception("o processo do tradutor não arrancou");
+            try { for (int i = 0; i < 9000 && !stop.getAsBoolean(); i++) if (done.await(200, TimeUnit.MILLISECONDS)) break; }
+            finally { try { c.unbindService(sc); } catch (Throwable ignored) {} ht.quitSafely(); }
+            if (stop.getAsBoolean()) return null;
+            Bundle r = res.get();
+            if (r == null || !r.getBoolean("ok")) throw new Exception(r == null ? "o processo do tradutor parou" : String.valueOf(r.getString("err")));
+            String pt = new String(Files.readAllBytes(out.toPath()), StandardCharsets.UTF_8);
+            String bad = TradutorRegras.validate(enSrt, pt);
+            if (bad != null) throw new Exception("tradução descartada: " + bad);
+            return pt;
+        } finally { in.delete(); out.delete(); }
     }
 
     static File modelDir(Context c) { return new File(c.getFilesDir(), "traducao/enpt"); }

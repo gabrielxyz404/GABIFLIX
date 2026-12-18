@@ -60,6 +60,35 @@ public class SubTestEngineTest {
         return c;
     }
 
+    /** corrigir: só os títulos com a PT recusada pelo áudio ou sem PT (e sem PT embutida completa), só no modo Completo, e os bytes contam */
+    @Test public void fixRunsOnlyOnRefusedOrMissingSubtitles() {
+        final ArrayList<Integer> fixed = new ArrayList<>();
+        FakeMeasurer m = new FakeMeasurer() {
+            @Override public void fix(SubTestEngine.Row r, SubTestEngine.Title t, SubTestEngine.Ctl ctl) { fixed.add(r.idx); ctl.audio.addAndGet(1000); r.fix = r.idx == 9 ? "sem_inglesa" : "guardada"; }
+        };
+        SubTestEngine.Config c = cfg(SubTestEngine.MODE_COMPLETE, 30, -1);
+        c.fix = true;
+        SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null);
+        e.run();
+        // REFUSED: idx % 7 == 0 e não % 5 (7, 14, 28); sem legenda: 9, 19, 29
+        assertEquals(Arrays.asList(7, 9, 14, 19, 28, 29), fixed);
+        assertEquals(27 * (60L << 20) + 6 * 1000L, e.st.bytesAudio);
+        String rep = SubTestReport.summary(e.st);
+        assertTrue(rep, rep.contains("CORRIGIR (legenda recusada ou sem PT): 6 títulos · traduzida e guardada: 5"));
+
+        fixed.clear();
+        c = cfg(SubTestEngine.MODE_COMPLETE, 30, -1);   // desligado: nada
+        new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null).run();
+        assertTrue(fixed.isEmpty());
+        c = cfg(SubTestEngine.MODE_SAVER, 30, -1); c.fix = true;   // Poupança: nada
+        new SubTestEngine(SubTestEngine.fresh(c), m, new FakeEnv(), null).run();
+        assertTrue(fixed.isEmpty());
+
+        SubTestEngine.Row r = new SubTestEngine.Row();
+        r.light = "sem_legenda"; r.embPt = 3;
+        assertFalse("PT embutida completa: o leitor usa-a", SubTestEngine.needsFix(r));
+    }
+
     @Test public void completeModeDoesAudioOnEveryTitleWithSubtitle() {
         FakeMeasurer m = new FakeMeasurer();
         SubTestEngine e = new SubTestEngine(SubTestEngine.fresh(cfg(SubTestEngine.MODE_COMPLETE, 30, -1)), m, new FakeEnv(), null);
