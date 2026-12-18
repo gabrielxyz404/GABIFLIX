@@ -116,6 +116,18 @@
     };
     FP.json = function (url, o) { return FP.fetchJSON(url, o); };
     FP.phone = function () { return w.innerWidth <= 700 * (FP.scale || 1); };
+    // formato da janela: «phone» (<= 700 px), «tablet» (app Android ou ecrã de toque, acima de 700 px) ou «desktop» (Mac e rato); o CSS usa html[data-fp-form] para o tablet reaproveitar o desenho largo do Mac
+    FP.form = function () {
+        if (FP.phone()) return 'phone';
+        if (FP.app === 'mac') return 'desktop';
+        var touch = false; try { touch = !!(w.matchMedia && w.matchMedia('(pointer: coarse)').matches); } catch (e) {}
+        return FP.app === 'android' || touch ? 'tablet' : 'desktop';
+    };
+    (function () {
+        var cur = '';
+        function setForm() { var f = FP.form(); if (f !== cur) { cur = f; document.documentElement.setAttribute('data-fp-form', f); } }
+        setForm(); w.addEventListener('resize', setForm); w.addEventListener('orientationchange', setForm);
+    })();
     FP.hasNative = function () { return !!((w.FramePlayNative || w.GabiFlixNative) && typeof (w.FramePlayNative || w.GabiFlixNative).playSession === 'function'); };
     FP.today = function () { return new Date().toISOString().slice(0, 10); };
 

@@ -139,7 +139,7 @@ html[data-fp-ini="mac"] .fp-ini-svcs { --w: 150px; --h: 96px; display: grid; gri
 @media (min-width: 701px) {
     html[data-fp-route="servico"] { background-color: #0B0B0F !important; --svc-gut: 36px; --svc-fade: 110px; }
     html[data-fp-route="servico"] body::after { display: none; }
-    html[data-fp-route="servico"] #view, html[data-fp-app="mac"][data-fp-route="servico"] #view { margin-left: 0; margin-right: 0; }
+    html[data-fp-route="servico"] #view, html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="servico"] #view { margin-left: 0; margin-right: 0; }
     html[data-fp-route="servico"] .fp-svcpage { position: relative; padding-left: var(--svc-gut); padding-right: var(--svc-gut); }
     /* topo por cima da imagem: nome do serviço, separadores e pesquisa; deixa o espaço dos botões da janela */
     html[data-fp-route="servico"] .fp-vd-top { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 56px; margin: 0; padding: 0 var(--svc-gut) 0 var(--svc-gut); gap: 20px; }
@@ -234,62 +234,62 @@ html[data-fp-mtnm] .fp-mt-cta { height: 48px; border-radius: 12px; font-weight: 
    e à direita ícones simples sem fundo (ecrã inteiro, menu) com hover. Por trás só um degradê escuro suave que desvanece (sem aresta) para o texto se ler sobre o conteúdo.
    Deixa livre o espaço dos botões da janela (padding-left 73.5 px, fora do ecrã inteiro) e a faixa continua a arrastar a janela (shell.js).
    ===================================================================================================================== */
-html[data-fp-app="mac"] { --fp-mac-top: 52px; }
-html[data-fp-app="mac"] .fp-top { height: var(--fp-mac-top); padding: 0 20px 0 20px; justify-content: flex-start; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) { --fp-mac-top: 52px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top { height: var(--fp-mac-top); padding: 0 20px 0 20px; justify-content: flex-start; }
 html[data-fp-app="mac"]:not([data-fp-fs]) .fp-top { padding-left: 73.5px; }
-html[data-fp-app="mac"][data-fp-route] .fp-top::before { top: 0; left: 0; right: 0; bottom: -20px; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.78) 58%, rgba(11, 11, 15, 0) 100%); }
-html[data-fp-app="mac"][data-fp-route="detail"] .fp-top::before { background: linear-gradient(180deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0) 100%); }
-html[data-fp-app="mac"] .fp-top-btn { width: 36px; height: 36px; min-width: 36px; margin: 0 0 0 4px; border-radius: 8px; opacity: 0.78; transition: background-color 0.15s ease, opacity 0.15s ease; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route] .fp-top::before { top: 0; left: 0; right: 0; bottom: -20px; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(11, 11, 15, 0.94) 0%, rgba(11, 11, 15, 0.78) 58%, rgba(11, 11, 15, 0) 100%); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="detail"] .fp-top::before { background: linear-gradient(180deg, rgba(11, 11, 15, 0.6) 0%, rgba(11, 11, 15, 0) 100%); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-btn { width: 36px; height: 36px; min-width: 36px; margin: 0 0 0 4px; border-radius: 8px; opacity: 0.78; transition: background-color 0.15s ease, opacity 0.15s ease; }
 html[data-fp-app="mac"] .fp-top-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
-html[data-fp-app="mac"] .fp-top-menu, html[data-fp-app="mac"] .fp-top-fs { margin: 0 0 0 4px; }
-html[data-fp-app="mac"] .fp-top-menu.is-open { background: none; opacity: 1; }
-html[data-fp-app="mac"] .fp-top-back { margin: 0 4px 0 -8px; }
-html[data-fp-app="mac"] .fp-top-home:not([hidden]) { width: auto; height: 36px; margin: 0 6px 0 0; padding: 0 6px; border-radius: 8px; transition: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-menu, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-fs { margin: 0 0 0 4px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-menu.is-open { background: none; opacity: 1; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-back { margin: 0 4px 0 -8px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-home:not([hidden]) { width: auto; height: 36px; margin: 0 6px 0 0; padding: 0 6px; border-radius: 8px; transition: none; }
 html[data-fp-app="mac"] .fp-top-home:hover, html[data-fp-app="mac"] .fp-top-home:active { transform: none; }
-html[data-fp-app="mac"] .fp-top-wm { font-size: 22px; font-weight: 600; pointer-events: none; }
-html[data-fp-app="mac"] .fp-logo { height: 36px; gap: 0; padding-left: 0; }
-html[data-fp-app="mac"] .fp-logo-title { position: relative; padding-left: 15px; margin-left: 4px; font: 600 18px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; color: rgba(255, 255, 255, 0.92); }
-html[data-fp-app="mac"] .fp-logo-title::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; transform: translateY(-50%); background: rgba(255, 255, 255, 0.22); }
-html[data-fp-app="mac"] .fp-logo-title[hidden] { display: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-top-wm { font-size: 22px; font-weight: 600; pointer-events: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo { height: 36px; gap: 0; padding-left: 0; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo-title { position: relative; padding-left: 15px; margin-left: 4px; font: 600 18px Outfit, PlusJakartaSans, system-ui, sans-serif; letter-spacing: 0; color: rgba(255, 255, 255, 0.92); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo-title::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; transform: translateY(-50%); background: rgba(255, 255, 255, 0.22); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo-title[hidden] { display: none; }
 /* o conteúdo começa por baixo do topo mais fino */
-html[data-fp-app="mac"] .fp-mt { margin-top: var(--fp-mac-top); }
-html[data-fp-app="mac"] .fp-mt-head { top: var(--fp-mac-top); }
-html[data-fp-app="mac"] .fp-set.fp-sa { padding-top: 76px; }
-html[data-fp-app="mac"] .fp-nf { height: calc(100 * var(--dvh) - var(--fp-mac-top)); margin-top: var(--fp-mac-top); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mt { margin-top: var(--fp-mac-top); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mt-head { top: var(--fp-mac-top); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set.fp-sa { padding-top: 76px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-nf { height: calc(100 * var(--dvh) - var(--fp-mac-top)); margin-top: var(--fp-mac-top); }
 
 /* A3: a página Pesquisa usa o mesmo campo largo do Início (ícone, dica ⌘F); só o campo muda, a grelha fica */
-html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar { align-items: center; gap: 8px; width: min(440px, 34vw); height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.16); transition: background-color 0.15s ease; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="search"] .fp-search-bar { align-items: center; gap: 8px; width: min(440px, 34vw); height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(11, 11, 15, 0.5); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.16); transition: background-color 0.15s ease; }
 html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar:hover { background: rgba(11, 11, 15, 0.7); }
-html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar:focus-within { background: rgba(11, 11, 15, 0.7); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.34); }
-html[data-fp-app="mac"] .fp-search-bar > svg { flex: none; color: rgba(244, 244, 246, 0.72); }
-html[data-fp-app="mac"] .fp-search-input { font: 500 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; padding: 0; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="search"] .fp-search-bar:focus-within { background: rgba(11, 11, 15, 0.7); box-shadow: inset 0 0 0 1px rgba(244, 244, 246, 0.34); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-search-bar > svg { flex: none; color: rgba(244, 244, 246, 0.72); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-search-input { font: 500 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; padding: 0; }
 html[data-fp-app="mac"] .fp-search-kbd { margin-left: 8px; padding: 0; background: none; color: rgba(244, 244, 246, 0.6); }
 
 
 /* A2: separadores das Definições e dos Addons como um controlo segmentado cinzento e discreto (como no macOS); o vermelho fica só para o botão principal do ecrã */
-html[data-fp-app="mac"] .fp-set-seg, html[data-fp-app="mac"] .fp-sa-tabs { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 22px; overflow: visible; border-radius: 9px; background: rgba(255, 255, 255, 0.07); box-shadow: none; }
-html[data-fp-app="mac"] .fp-set-seg { display: flex; margin-bottom: 0; }
-html[data-fp-app="mac"] .fp-set-seg-b, html[data-fp-app="mac"] .fp-sa-tab { height: 28px; padding: 0 16px; border-radius: 7px; font: 500 13px PlusJakartaSans, system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, 0.72); background: none; box-shadow: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tabs { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 22px; overflow: visible; border-radius: 9px; background: rgba(255, 255, 255, 0.07); box-shadow: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg { display: flex; margin-bottom: 0; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg-b, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab { height: 28px; padding: 0 16px; border-radius: 7px; font: 500 13px PlusJakartaSans, system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, 0.72); background: none; box-shadow: none; }
 html[data-fp-app="mac"] .fp-set-seg-b:hover, html[data-fp-app="mac"] .fp-sa-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
-html[data-fp-app="mac"] .fp-set-seg-b.is-on, html[data-fp-app="mac"] .fp-sa-tab.is-on { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.2); box-shadow: none; }
-html[data-fp-app="mac"] .fp-set-seg-b:focus-visible, html[data-fp-app="mac"] .fp-sa-tab:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg-b.is-on, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab.is-on { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg-b:focus-visible, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: none; }
 
 /* A8: o menu da conta como um menu do Mac: lista compacta com ícone, nome e o atalho à direita (em vez dos 4 cartões grandes) */
-html[data-fp-app="mac"] .fp-menu.fp-mv-a { top: calc(var(--fp-mac-top) - 4px); left: auto; right: 16px; width: 280px; padding: 6px; border-radius: 12px; transform-origin: top right; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-menu.fp-mv-a { top: calc(var(--fp-mac-top) - 4px); left: auto; right: 16px; width: 280px; padding: 6px; border-radius: 12px; transform-origin: top right; }
 html[data-fp-ini="mac"] .fp-ini-top .fp-menu.fp-mv-a { top: calc(100% - 4px); }
-html[data-fp-app="mac"] .fp-mv-a-head { gap: 12px; padding: 8px 10px 10px; }
-html[data-fp-app="mac"] .fp-mv-a .fp-menu-avatar { width: 40px; height: 40px; }
-html[data-fp-app="mac"] .fp-mv-a-mail { margin-bottom: 4px; font: 600 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; }
-html[data-fp-app="mac"] .fp-mv-chip { font-size: 12px; padding: 2px 8px 2px 6px; }
-html[data-fp-app="mac"] .fp-mv-tiles, html[data-fp-app="mac"] .fp-mv-tiles.is-4 { display: flex; flex-direction: column; gap: 1px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-html[data-fp-app="mac"] .fp-mv-tile { flex-direction: row; justify-content: flex-start; gap: 10px; height: 32px; padding: 0 10px; border-radius: 7px; background: none; box-shadow: none; transform: none; font-size: 13px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-a-head { gap: 12px; padding: 8px 10px 10px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-a .fp-menu-avatar { width: 40px; height: 40px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-a-mail { margin-bottom: 4px; font: 600 14px PlusJakartaSans, system-ui, -apple-system, sans-serif; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-chip { font-size: 12px; padding: 2px 8px 2px 6px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-tiles, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-tiles.is-4 { display: flex; flex-direction: column; gap: 1px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-tile { flex-direction: row; justify-content: flex-start; gap: 10px; height: 32px; padding: 0 10px; border-radius: 7px; background: none; box-shadow: none; transform: none; font-size: 13px; }
 html[data-fp-app="mac"] .fp-mv-tile:hover, html[data-fp-app="mac"] .fp-mv-tile:focus-visible { background: rgba(255, 255, 255, 0.12); box-shadow: none; transform: none; }
-html[data-fp-app="mac"] .fp-mv-tile:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-tile:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 html[data-fp-app="mac"] .fp-mv-tile-ic, html[data-fp-app="mac"] .fp-mv-tile:hover .fp-mv-tile-ic, html[data-fp-app="mac"] .fp-mv-tile:focus-visible .fp-mv-tile-ic { flex: none; width: 20px; height: 20px; border-radius: 0; background: none; box-shadow: none; color: rgba(255, 255, 255, 0.82); }
-html[data-fp-app="mac"] .fp-mv-tile-ic svg { width: 18px; height: 18px; }
-html[data-fp-app="mac"] .fp-mv-tile-t { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; text-align: left; color: rgba(255, 255, 255, 0.92); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-tile-ic svg { width: 18px; height: 18px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-tile-t { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; text-align: left; color: rgba(255, 255, 255, 0.92); }
 html[data-fp-app="mac"] .fp-mv-kbd { display: inline; margin: 0 0 0 auto; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
-html[data-fp-app="mac"] .fp-mv-a-logout { justify-content: flex-start; gap: 10px; height: 32px; margin-top: 6px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.82); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-mv-a-logout { justify-content: flex-start; gap: 10px; height: 32px; margin-top: 6px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.82); }
 html[data-fp-app="mac"] .fp-mv-a-logout:hover, html[data-fp-app="mac"] .fp-mv-a-logout:focus-visible { background: rgba(255, 255, 255, 0.12); opacity: 1; }
 
 /* A10: janela própria das Definições (⌘,): só o título e o conteúdo; sem menu, ecrã inteiro, voltar nem ligação ao Início (a janela só serve para isto; ⌘W fecha) */
@@ -300,81 +300,137 @@ html[data-fp-win="settings"] .fp-logo-title::before { display: none; }
 
 /* login no Mac: o nome «Frame»+«Play» no lugar do logótipo com o cubo */
 html[data-fp-app="mac"] .fp-login-wm { margin: 0; font-size: 46px; }
-html[data-fp-app="mac"] .fp-logo-img { display: none !important; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-logo-img { display: none !important; }
 
 /* Mais tarde no Mac: sem a linha «N títulos» por cima dos separadores (os números ao lado de Tudo/Filmes/Séries ficam) */
-html[data-fp-app="mac"] .mtn-sub { display: none; }
-html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-head { padding-top: 14px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .mtn-sub { display: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .fp-mt-head { padding-top: 14px; }
 
 /* Mais tarde no Mac: tudo numa só grelha (sem os grupos por data «Esta semana», «Este mês», «Anteriores»), com Tudo/Filmes/Séries em cima */
-html[data-fp-app="mac"][data-fp-mtnm] .mtn-gh { display: none; }
-html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 20px; padding-top: 26px; }
-html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid { display: contents; }
-html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp, html[data-fp-app="mac"][data-fp-mtnm] .mtn-grp + .mtn-grp { padding-top: 0; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .mtn-gh { display: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .fp-mt-list.mtn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 20px; padding-top: 26px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .mtn-grp, html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .mtn-grid { display: contents; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .mtn-grp, html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .mtn-grp + .mtn-grp { padding-top: 0; }
 
 /* M3: anel de foco global no Mac (2 px branco) para quem navega com o teclado; só aparece com :focus-visible (o rato não o mostra) */
-html[data-fp-app="mac"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-html[data-fp-app="mac"] input:focus-visible { outline-offset: 0; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) input:focus-visible { outline-offset: 0; }
 
 /* M6 (Mac): alvos maiores; separadores das Definições de 28 para 38 px, separadores das páginas de serviço e botões do topo com pelo menos 40 px */
-html[data-fp-app="mac"] .fp-set-seg-b, html[data-fp-app="mac"] .fp-sa-tab { height: 38px; }
-html[data-fp-app="mac"] .fp-svcpage .fp-ctab { min-height: 40px; }
-html[data-fp-app="mac"] .fp-svcpage .fp-sub-b { min-height: 40px; }
-html[data-fp-app="mac"] .fp-ini-round { width: 44px; height: 44px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg-b, html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab { height: 38px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctab { min-height: 40px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-sub-b { min-height: 40px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-ini-round { width: 44px; height: 44px; }
 
 /* M9 (Mac): os separadores das Definições passam a ser iguais aos do Mais tarde (texto com o fio vermelho por baixo do ativo) */
-html[data-fp-app="mac"] .fp-sa-tabs { display: flex; gap: 28px; padding: 0; margin-bottom: 24px; border-radius: 0; background: none; box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); }
-html[data-fp-app="mac"] .fp-sa-tab { position: relative; height: 46px; padding: 0; border-radius: 0; font-size: 15px; font-weight: 500; color: #A1A1AA; background: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tabs { display: flex; gap: 28px; padding: 0; margin-bottom: 24px; border-radius: 0; background: none; box-shadow: 0 1px 0 rgba(244, 244, 246, 0.08); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab { position: relative; height: 46px; padding: 0; border-radius: 0; font-size: 15px; font-weight: 500; color: #A1A1AA; background: none; }
 html[data-fp-app="mac"] .fp-sa-tab:hover { background: none; color: #F4F4F6; }
-html[data-fp-app="mac"] .fp-sa-tab.is-on { background: none; color: #F4F4F6; font-weight: 500; }
-html[data-fp-app="mac"] .fp-sa-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
-html[data-fp-app="mac"] .fp-sa-tab:focus-visible { outline-offset: -2px; border-radius: 6px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab.is-on { background: none; color: #F4F4F6; font-weight: 500; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #E50914; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-sa-tab:focus-visible { outline-offset: -2px; border-radius: 6px; }
 
 /* M7 (Mac): uma só margem esquerda de 36 px em Início, Serviços, Mais tarde, Definições e Pesquisa */
-html[data-fp-app="mac"] .fp-set.fp-sa { margin: 0; padding-left: 36px; padding-right: 36px; max-width: 792px; }
-html[data-fp-app="mac"] .fp-search { padding-left: 36px; padding-right: 36px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set.fp-sa { margin: 0; padding-left: 36px; padding-right: 36px; max-width: 792px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-search { padding-left: 36px; padding-right: 36px; }
 
 /* M8 (Mac): logótipos das marcas (Disney, Pixar, Marvel, Star Wars, NatGeo) com a mesma altura ótica e estados: esbatido em repouso, pleno ao pairar e no ativo */
-html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo { padding: 0 12px; }
-html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo .fp-lg { opacity: .62; transition: opacity .15s ease; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctab.has-logo { padding: 0 12px; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctab.has-logo .fp-lg { opacity: .62; transition: opacity .15s ease; }
 html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo:hover .fp-lg, html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo.is-active .fp-lg { opacity: 1; }
 html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* M10 (Mac): campo de pesquisa do topo maior (Início: caixa de 44 px com contorno; Pesquisa: 3 rem de altura) e, na Pesquisa vazia, os géneros à mão em vez de um vazio */
 html[data-fp-ini="mac"] .fp-ini-find { height: 44px; min-width: 300px; padding: 0 14px; border-radius: 12px; font-size: 15px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
-html[data-fp-app="mac"][data-fp-route="search"] .fp-search-bar { height: 3rem; width: min(40rem, calc(55 * var(--vw))); }
-html[data-fp-app="mac"] .fp-search-input { font-size: 1.1rem; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-route="search"] .fp-search-bar { height: 3rem; width: min(40rem, calc(55 * var(--vw))); }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-search-input { font-size: 1.1rem; }
 @media (min-width: 701px) {
-    html[data-fp-app="mac"] .fp-s .fp-s-genres { display: block; max-width: 640px; margin: 2rem auto 0; }
-    html[data-fp-app="mac"] .fp-s .fp-s-genre-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    html[data-fp-app="mac"] .fp-s .fp-s-idle { max-width: 640px; margin: 0 auto; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-s .fp-s-genres { display: block; max-width: 640px; margin: 2rem auto 0; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-s .fp-s-genre-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-s .fp-s-idle { max-width: 640px; margin: 0 auto; }
 }
 
 /* M11 (Mac): as grelhas de capas têm no máximo 8 colunas (a 1440 px as capas deixam de ficar pequenas demais) */
 @media (min-width: 701px) {
-    html[data-fp-app="mac"] .fp-svcpage .fp-poster-grid { grid-template-columns: repeat(auto-fill, minmax(max(9rem, calc((100% - 7 * 0.6rem) / 8)), 1fr)); }
-    html[data-fp-app="mac"] .fp-s .fp-s-grid { grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc((100% - 7 * 1rem) / 8)), 1fr)); }
-    html[data-fp-app="mac"][data-fp-mtnm] .mtn-grid, html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-list.mtn-list { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 7 * 20px) / 8)), 1fr)); }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-poster-grid { grid-template-columns: repeat(auto-fill, minmax(max(9rem, calc((100% - 7 * 0.6rem) / 8)), 1fr)); }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-s .fp-s-grid { grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc((100% - 7 * 1rem) / 8)), 1fr)); }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .mtn-grid, html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .fp-mt-list.mtn-list { grid-template-columns: repeat(auto-fill, minmax(max(160px, calc((100% - 7 * 20px) / 8)), 1fr)); }
 }
 
 /* M14 (Mac): o vermelho fica para o que está ativo ou em progresso (separador ativo, barra de progresso, pontos do destaque); etiquetas, realces ao pairar e avisos passam a neutros (a Marvel continua toda vermelha, como decidido) */
-html[data-fp-app="mac"] .fp-ini-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
-html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-hero-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
-html[data-fp-app="mac"] .fp-ini .fp-nv-wide-badge { color: #E4E4E7; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-ini-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]):not([data-fp-marca="marvel"]) .fp-svcpage .fp-hero-tag { background: rgba(255, 255, 255, 0.18); color: #fff; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-ini .fp-nv-wide-badge { color: #E4E4E7; }
 html[data-fp-app="mac"] .fp-menu-logout:hover, html[data-fp-app="mac"] .fp-menu-logout:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
-html[data-fp-app="mac"] .fp-set-seg-b.is-on { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set-seg-b.is-on { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
 html[data-fp-app="mac"] .fp-mt-qb.is-danger:hover { background: #F4F4F6; color: #0B0B0F; }
 html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item:hover .fp-top10-num, html[data-fp-app="mac"]:not([data-fp-marca="marvel"]) .fp-svcpage .fp-top10-item:focus-within .fp-top10-num { opacity: 1; background-image: linear-gradient(180deg, #FFFFFF 0%, #D4D4DA 55%, #9A9AA6 100%); }   /* M14: o número do Top 10 não fica vermelho ao pairar */
 
 /* M13 (Mac, janela de 900 px ou zoom de 200 %): os separadores com logótipo (Disney+) cabem todos na barra sem rolar, a pesquisa do topo encolhe e as grelhas ficam em 5 colunas */
 @media (min-width: 701px) and (max-width: 1000px) {
-    html[data-fp-app="mac"] .fp-svcpage .fp-ctab { padding: 0 8px; }
-    html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo { padding: 0 6px; }
-    html[data-fp-app="mac"] .fp-svcpage .fp-ctab.has-logo .fp-lg { max-width: 54px; height: auto; max-height: 16px; }
-    html[data-fp-app="mac"] .fp-svcpage .fp-ctabs { gap: 0; }
-    html[data-fp-app="mac"] .fp-svcpage .fp-vd-field { width: 140px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctab { padding: 0 8px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctab.has-logo { padding: 0 6px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctab.has-logo .fp-lg { max-width: 54px; height: auto; max-height: 16px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-ctabs { gap: 0; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-svcpage .fp-vd-field { width: 140px; }
     html[data-fp-ini="mac"] .fp-ini-find { min-width: 220px; }
-    html[data-fp-app="mac"][data-fp-mtnm] .fp-mt { padding-left: 24px; padding-right: 24px; }
-    html[data-fp-app="mac"][data-fp-mtnm] .fp-mt-head { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }   /* acompanha o .fp-mt de 24 px (com -36 px o cabeçalho passava 12 px do ecrã a 768 px) */
-    html[data-fp-app="mac"] .fp-set.fp-sa { padding-left: 24px; padding-right: 24px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .fp-mt { padding-left: 24px; padding-right: 24px; }
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"])[data-fp-mtnm] .fp-mt-head { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }   /* acompanha o .fp-mt de 24 px (com -36 px o cabeçalho passava 12 px do ecrã a 768 px) */
+    html:is([data-fp-app="mac"], [data-fp-form="tablet"]) .fp-set.fp-sa { padding-left: 24px; padding-right: 24px; }
+}
+
+/* =====================================================================================================================
+   TABLET (app Android com mais de 700 px, html[data-fp-form="tablet"], fp.js): reaproveita o desenho largo do Mac (as regras acima trazem html:is([data-fp-app="mac"], [data-fp-form="tablet"]))
+   e acrescenta o que é de toque: alvos de pelo menos 44 px, estado «premido» (:active) no lugar do pairar (que ficaria colado depois do toque), sem canal de arrasto da janela nem atalhos de teclado.
+   O telemóvel (<= 700 px) não lê este ficheiro; o Mac não tem data-fp-form="tablet".
+   ===================================================================================================================== */
+html[data-fp-form="tablet"] { --fp-tap: 44px; }
+html[data-fp-form="tablet"] .fp-top { padding: 0 12px 0 16px; }
+html[data-fp-form="tablet"] .fp-top-btn { width: 44px; min-width: 44px; height: 44px; margin: 0 0 0 4px; opacity: 0.85; }
+html[data-fp-form="tablet"] .fp-top-btn:active, html[data-fp-form="tablet"] .fp-top-home:active { background: rgba(255, 255, 255, 0.14); opacity: 1; }
+html[data-fp-form="tablet"] .fp-top-back { margin: 0 2px 0 -6px; }
+html[data-fp-form="tablet"] .fp-top-home:not([hidden]) { height: 44px; min-width: 44px; padding: 0 8px; }
+html[data-fp-form="tablet"] .fp-logo.is-search { min-height: 44px; }
+html[data-fp-form="tablet"] .fp-ini-mac .fp-ini-top > .fp-ini-round, html[data-fp-form="tablet"] .fp-ini-round { width: 44px; height: 44px; }
+html[data-fp-form="tablet"] .fp-ini-mac .fp-ini-logo { min-height: 44px; display: flex; align-items: center; }
+html[data-fp-form="tablet"] .fp-ini-find { height: 44px; }
+html[data-fp-form="tablet"] .fp-ini-find:active, html[data-fp-form="tablet"] .fp-ini-top > .fp-ini-round:active { background: rgba(255, 255, 255, 0.16); }
+/* serviço: voltar, separadores e campo de pesquisa */
+@media (min-width: 701px) {
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-vd-top { height: 64px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-vd-back { width: 44px; height: 44px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-vd-title { height: 44px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-svcpage .fp-ctabs { height: 44px; gap: 8px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-svcpage .fp-ctab { height: 44px; min-width: 44px; padding: 0 12px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-svcpage .fp-ctab.is-active::after { left: 12px; right: 12px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-vd-field { height: 44px; }
+    html[data-fp-form="tablet"][data-fp-route="servico"] .fp-vd-field input { align-self: stretch; height: 100%; }
+}
+html[data-fp-form="tablet"] .fp-svcpage .fp-ctab, html[data-fp-form="tablet"] .fp-svcpage .fp-sub-b { min-height: 44px; }
+html[data-fp-form="tablet"] .fp-svcpage .fp-ctab:active { background: rgba(255, 255, 255, 0.1); }
+/* menu (☰): linhas de 48 px */
+html[data-fp-form="tablet"] .fp-menu.fp-mv-a { width: 320px; }
+html[data-fp-form="tablet"] .fp-mv-tile, html[data-fp-form="tablet"] .fp-mv-a-logout { height: 48px; }
+html[data-fp-form="tablet"] .fp-mv-tile:active, html[data-fp-form="tablet"] .fp-mv-a-logout:active { background: rgba(255, 255, 255, 0.14); }
+html[data-fp-form="tablet"] .fp-mv-tile-t, html[data-fp-form="tablet"] .fp-mv-a-logout { font-size: 15px; }
+/* Mais tarde, Definições, Addons, Pesquisa */
+html[data-fp-form="tablet"] .fp-mt-tool, html[data-fp-form="tablet"] .fp-mt-tools > .fp-mt-sortbtn, html[data-fp-form="tablet"] .fp-mt-chip { min-height: 44px; }
+html[data-fp-form="tablet"] .fp-mt-tool, html[data-fp-form="tablet"] .fp-mt-tools > .fp-mt-sortbtn { height: 44px; }
+html[data-fp-form="tablet"] .fp-menu-logout { min-height: 44px; padding-left: 14px; padding-right: 14px; font-size: 14px; }
+html[data-fp-form="tablet"] .fp-set-seg-b, html[data-fp-form="tablet"] .fp-sa-tab { min-height: 44px; min-width: 44px; }
+html[data-fp-form="tablet"] .fp-search-bar { height: 48px; }
+html[data-fp-form="tablet"] .fp-search-input { height: 100%; min-height: 44px; }
+html[data-fp-form="tablet"] .fp-ap-pill, html[data-fp-form="tablet"] .fp-ap-icb { min-height: 44px; min-width: 44px; }
+html[data-fp-form="tablet"] .fp-d-season { min-height: 44px; }
+/* retrato (768 / 820 px): o texto do destaque ocupa mais largura (a 40 % partia o título em três linhas); o foco por toque no campo de pesquisa não desenha o aro de teclado */
+@media (min-width: 701px) and (max-width: 900px) {
+    html[data-fp-form="tablet"] .fp-svcpage .fp-hero-inner.is-flatm { width: min(66%, 560px); }
+    html[data-fp-form="tablet"] .fp-ini-panel { width: min(560px, 62%); }
+}
+html[data-fp-form="tablet"] .fp-search-input:focus-visible { outline: none; }
+html[data-fp-form="tablet"] .fp-s .fp-s-chip { height: 44px; min-height: 44px; }
+/* sem rato (toque): o realce de «pairar» não fica colado depois de tocar */
+@media (hover: none) {
+    html[data-fp-form="tablet"] .fp-top-btn:hover { opacity: 0.85; background: none; }
+    html[data-fp-form="tablet"] .fp-top-btn.is-open:hover { opacity: 1; }
 }

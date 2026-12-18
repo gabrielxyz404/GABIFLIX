@@ -17,7 +17,7 @@
     }
     function items(close) {
         var l = [];
-        if (FP.app === 'mac') l.push({ id: 'menu-library', ic: 'clock', t: FP.t('Mais tarde'), k: '\u23182', d: FP.t('A tua lista para ver depois'), fn: function () { FP.router.go('#/library'); } });
+        if (FP.app === 'mac' || (FP.app === 'android' && !FP.phone())) l.push({ id: 'menu-library', ic: 'clock', t: FP.t('Mais tarde'), k: '\u23182', d: FP.t('A tua lista para ver depois'), fn: function () { FP.router.go('#/library'); } });
         l.push({ id: 'menu-settings', ic: 'settings', t: FP.t('Definições'), k: '\u2318,', d: FP.t('Idioma, legendas e leitor'), fn: function () { FP.router.go('#/settings'); } });
         l.push({ id: 'menu-addons', ic: 'addons', t: 'Addons', k: '\u23184', d: FP.t('Fontes de filmes e séries'), fn: function () { FP.router.go('#/addons'); } });
         l.push({ id: 'menu-update', ic: 'refresh', t: FP.t('Atualizar'), d: FP.t('Procurar a versão mais recente'), fn: function () { FP.update(); } });
