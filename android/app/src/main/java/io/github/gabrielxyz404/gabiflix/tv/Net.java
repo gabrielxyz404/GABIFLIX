@@ -94,7 +94,8 @@ final class Net {
             try {
                 T v = work.call();
                 MAIN.post(() -> cb.done(v, null));
-            } catch (Exception e) {
+            } catch (Throwable t) {   // também os Error (memória, classe em falta): chegam ao retorno como falha, não matam o app
+                final Exception e = t instanceof Exception ? (Exception) t : new RuntimeException(t);
                 MAIN.post(() -> cb.done(null, e));
             }
         });

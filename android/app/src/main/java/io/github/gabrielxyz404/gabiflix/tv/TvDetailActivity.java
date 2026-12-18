@@ -136,15 +136,17 @@ public class TvDetailActivity extends TvBase {
         rootView = root;
         setContentView(root);
 
-        applyTitle(meta.optString("name"));
-        startLogo();
-        backdropImage();
-        focusLater(playBtn);
-        updateButtons();
-        load();
-        loadWhere();
-        askSimilar(false);     // já: se este título tem a fila em cache (ou o item da pesquisa já traz os géneros), não espera pela ficha completa
+        // um erro em qualquer passo da abertura NUNCA mata a ficha (a app voltaria ao Início): cada passo é protegido e o carregamento dos dados corre sempre
+        try { applyTitle(meta.optString("name")); } catch (Throwable t) { oops("titulo", t); }
+        try { startLogo(); } catch (Throwable t) { oops("logo", t); }
+        try { backdropImage(); } catch (Throwable t) { oops("fundo", t); }
+        try { focusLater(playBtn); updateButtons(); } catch (Throwable t) { oops("botoes", t); }
+        try { load(); } catch (Throwable t) { oops("load", t); say(Tr.t("Não foi possível carregar os detalhes.")); }
+        try { loadWhere(); } catch (Throwable t) { oops("onde", t); }
+        try { askSimilar(false); } catch (Throwable t) { oops("semelhantes", t); }     // já: se este título tem a fila em cache (ou o item da pesquisa já traz os géneros), não espera pela ficha completa
     }
+
+    private void oops(String where, Throwable t) { android.util.Log.e("GFFICHA", "erro na ficha (" + where + "): " + t, t); }
 
     /** o fundo no tamanho do ecrã (nunca descodificado maior do que se vê) */
     private void backdropImage() {
@@ -543,20 +545,28 @@ public class TvDetailActivity extends TvBase {
         }, (m, err) -> {
             if (isFinishing()) return;
             if (m == null) { say(Tr.t("Não foi possível carregar os detalhes.")); return; }
-            if (!m.has("type")) try { m.put("type", type); } catch (Exception ignored) {}
-            meta = m;
-            full = true;
-            if (TvPerf.on) android.util.Log.i("GFPERF", "detalhe: meta pronta");
-            fill();
-            prefetchSources();
-            askSimilar(true);      // os pedidos correm fora da thread da tela, em segundo plano: não esperam que a ficha esteja desenhada
+            try {
+                if (!m.has("type")) try { m.put("type", type); } catch (Exception ignored) {}
+                meta = m;
+                full = true;
+                if (TvPerf.on) android.util.Log.i("GFPERF", "detalhe: meta pronta");
+                fill();
+            } catch (Throwable t) {   // ficha com campos inesperados: fica a ficha com o que já tinha e a mensagem, em vez de a app fechar
+                oops("fill", t);
+                say(Tr.t("Não foi possível carregar os detalhes."));
+                return;
+            }
+            try { prefetchSources(); } catch (Throwable t) { oops("fontes", t); }
+            try { askSimilar(true); } catch (Throwable t) { oops("semelhantes", t); }      // os pedidos correm fora da thread da tela, em segundo plano: não esperam que a ficha esteja desenhada
             // a segunda página monta-se pouco depois de a primeira estar à vista (as imagens dela não competem com as da abertura)
-            rootView.postDelayed(() -> { if (!isFinishing()) prepareLower(); }, 450);
-            // veio do "Assistir" do destaque: abre logo as fontes
-            if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
-            // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
-            String pk = getIntent().getStringExtra("pick");
-            if (pk != null && !autoDone) { autoDone = true; sources(pk); }
+            rootView.postDelayed(() -> { if (!isFinishing()) try { prepareLower(); } catch (Throwable t) { oops("segunda pagina", t); } }, 450);
+            try {
+                // veio do "Assistir" do destaque: abre logo as fontes
+                if (getIntent().getBooleanExtra("autoplay", false) && !autoDone) { autoDone = true; playMain(); }
+                // o player fechou sem uma fonte igual no episódio seguinte: abre logo as fontes dele
+                String pk = getIntent().getStringExtra("pick");
+                if (pk != null && !autoDone) { autoDone = true; sources(pk); }
+            } catch (Throwable t) { oops("autoplay", t); }
         });
         Net.async(() -> Conta.library(c, false), (lib, err) -> { if (!isFinishing()) { updateButtons(); prefetchSources(); } });
     }
@@ -705,16 +715,7 @@ public class TvDetailActivity extends TvBase {
         JSONArray vids = meta.optJSONArray("videos");
         if ("series".equals(meta.optString("type")) && vids != null && vids.length() > 0) {
             seasons.clear();
-            for (int i = 0; i < vids.length(); i++) {
-                JSONObject v = vids.optJSONObject(i);
-                if (v == null) continue;
-                int s = v.optInt("season", 0);
-                List<JSONObject> l = seasons.get(s);
-                if (l == null) seasons.put(s, l = new ArrayList<>());
-                l.add(v);
-            }
-            for (List<JSONObject> l : seasons.values()) java.util.Collections.sort(l, (a, b2) -> Integer.compare(a.optInt("episode"), b2.optInt("episode")));
-            if (seasons.size() > 1) seasons.remove(0); // especiais só quando não há mais nada
+            seasons.putAll(TvFicha.seasonsOf(vids));
             loadSeasonNames();
         }
         String yt = Conta.trailerId(meta);
@@ -1030,13 +1031,21 @@ public class TvDetailActivity extends TvBase {
         final String sid = meta.optString("id");
         Net.<JSONObject>async(() -> Conta.data("temporadas-nomes"), (res, err) -> {
             if (res == null || isFinishing() || isDestroyed()) return;
+            try { applySeasonNames(res, sid); } catch (Throwable t) { oops("nomes das temporadas", t); }
+        });
+    }
+
+    private void applySeasonNames(JSONObject res, String sid) {
+        {
             seasonNames = res.optJSONObject(sid);
-            if (seasonNames == null) return;
+            // a fila das temporadas só existe depois de prepareLower (450 ms depois da ficha): com os nomes já em cache chegam antes e chipsRow ainda é null
+            // (era isto que fechava a app ao abrir uma série com várias temporadas, como o Pokémon). buildSeasons usa seasonNames quando monta os botões.
+            if (seasonNames == null || chipsRow == null) return;
             for (int i = 0; i < chipsRow.getChildCount(); i++) {
                 View c = chipsRow.getChildAt(i);
                 if (c instanceof TextView && c.getTag() instanceof Integer) ((TextView) c).setText(seasonLabel((Integer) c.getTag()));
             }
-        });
+        }
     }
 
     private void buildSeasons() {

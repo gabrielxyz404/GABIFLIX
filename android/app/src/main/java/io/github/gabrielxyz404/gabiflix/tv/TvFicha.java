@@ -12,6 +12,23 @@ import java.util.regex.Pattern;
 final class TvFicha {
     private TvFicha() {}
 
+    /** as temporadas de uma série (número -> episódios por ordem); vídeos nulos ou sem «season»/«episode» não rebentam (temporada 0); os especiais saem se há mais temporadas */
+    static java.util.TreeMap<Integer, List<JSONObject>> seasonsOf(JSONArray vids) {
+        java.util.TreeMap<Integer, List<JSONObject>> out = new java.util.TreeMap<>();
+        if (vids == null) return out;
+        for (int i = 0; i < vids.length(); i++) {
+            JSONObject v = vids.optJSONObject(i);
+            if (v == null) continue;
+            int s = v.optInt("season", 0);
+            List<JSONObject> l = out.get(s);
+            if (l == null) out.put(s, l = new ArrayList<>());
+            l.add(v);
+        }
+        for (List<JSONObject> l : out.values()) java.util.Collections.sort(l, (a, b) -> Integer.compare(a.optInt("episode"), b.optInt("episode")));
+        if (out.size() > 1) out.remove(0);
+        return out;
+    }
+
     /** "169 min" -> "2h 49min"; "98" -> "1h 38min"; "45 min" -> "45 min"; o que não tiver número fica como veio */
     static String runtime(String raw) {
         if (raw == null) return "";
