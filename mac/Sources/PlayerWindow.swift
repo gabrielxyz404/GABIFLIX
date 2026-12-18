@@ -1229,7 +1229,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private func armSeekCommit() {
         seekCommitTimer?.invalidate()
-        let tm = Timer(timeInterval: Double(SeekCoalescer.windowMs) / 1000, repeats: false) { [weak self] _ in self?.commitSkip() }
+        let tm = Timer(timeInterval: Double(seeker.currentWindowMs) / 1000, repeats: false) { [weak self] _ in self?.commitSkip() }
         RunLoop.main.add(tm, forMode: .common)
         seekCommitTimer = tm
     }

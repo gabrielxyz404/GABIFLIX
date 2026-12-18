@@ -20,8 +20,8 @@ do {
 do {
     var c = SeekCoalescer()
     _ = c.tap(10_000, now: 1000, playerTime: 50_000, length: LEN)
-    check("antes dos 300 ms", c.due(now: 1299), false)
-    check("aos 300 ms", c.due(now: 1300), true)
+    check("antes dos 150 ms", c.due(now: 1149), false)
+    check("aos 150 ms (toque isolado)", c.due(now: 1150), true)
     check("a barra fica retida", c.holdsUi(now: 1010), true)
     check("destino mostrado", c.shownTarget(now: 1010), 60_000)
 }

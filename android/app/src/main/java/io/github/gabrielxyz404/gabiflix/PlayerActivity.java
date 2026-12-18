@@ -815,7 +815,7 @@ public class PlayerActivity extends Activity {
     private int netCacheMs = NET_CACHE_MS;
     /** só nos testes (gfFastSeek=1): :input-fast-seek no Media; gfSeekWin=ms: janela de junção dos toques (a de produção é SeekCoalescer.WINDOW_MS) */
     private boolean fastSeekOpt = false;
-    private long seekWinMs = SeekCoalescer.WINDOW_MS;
+    private long seekWinMs = -1;   // -1 = o de produção (SeekCoalescer.windowMs(): 150 ms no 1.º toque, 300 ms nos seguintes)
     /** medição do arranque do player: tempo (ms) desde o início do onCreate até cada passo, no logcat (etiqueta GFPERF) */
     private long perfT0;
     private boolean perfPlaying, perfVout, perfTime;
@@ -2373,7 +2373,7 @@ public class PlayerActivity extends Activity {
         if (len > 0) seek.setProgress(t / (float) len);
         timeLabel.setText(format(t));
         ui.removeCallbacks(commitSkip);
-        ui.postDelayed(commitSkip, seekWinMs);
+        ui.postDelayed(commitSkip, seekWinMs >= 0 ? seekWinMs : seeker.windowMs());
         if (showControls) setControlsVisible(true);
     }
 
