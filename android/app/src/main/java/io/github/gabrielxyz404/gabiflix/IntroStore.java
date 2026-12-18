@@ -60,7 +60,14 @@ final class IntroStore {
 
     private static IntroFinder.Print read(File f) { String s = readText(f); return s == null ? null : IntroFinder.decode(s); }
     private static String readText(File f) {
-        try { return f.exists() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null; } catch (Exception e) { return null; }
+        try { return f.exists() ? new String(readAll(f), StandardCharsets.UTF_8) : null; } catch (Exception e) { return null; }
+    }
+    private static byte[] readAll(File f) throws java.io.IOException {   // Files.readAllBytes só existe a partir da API 26
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            return b.toByteArray();
+        }
     }
     private static void write(File f, String s) {
         File tmp = new File(f.getPath() + ".tmp");

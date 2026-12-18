@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BooleanSupplier;
 
 /**
  * Episódio seguinte instantâneo: a meio do episódio, quando já se sabe a fonte do seguinte, faz-se em segundo plano o que o leitor faria ao abri-lo
@@ -34,10 +33,12 @@ final class NextPrep {
     private static final int MAX_BYTES = 2_000_000;
 
     interface Log { void on(String m); }
+    /** interface própria: java.util.function.BooleanSupplier só existe a partir do Android 7 (API 24) */
+    interface Flag { boolean get(); }
 
     /** começa a preparar (uma vez por fonte); busy = o filme atual está a encher o buffer (espera) ou o leitor fechou (pára) */
     static synchronized void start(Context c, String type, String videoId, String url, String curId, String curUrl, String subsBase, List<SubtitleAddons.Addon> acct,
-                                   BooleanSupplier busy, BooleanSupplier gone, boolean translate, Log log) {
+                                   Flag busy, Flag gone, boolean translate, Log log) {
         if (url == null || videoId == null) return;
         Entry e = cur;
         if (e != null && e.url.equals(url) && e.videoId.equals(videoId)) return;
@@ -49,7 +50,7 @@ final class NextPrep {
             try {
                 n.vh = SubtitleSync.computeHashTimeboxed(url, 25000);
                 String fname = SubtitleSync.fileNameOf(url, n.vh);
-                if (gone.getAsBoolean()) return;
+                if (gone.get()) return;
                 SubtitleSync.SearchResult sr = null;
                 String extras = SubtitleSync.extras(n.vh, fname);
                 if (!extras.isEmpty()) sr = SubtitleAddons.search(subsBase, type, videoId, extras, fname, acct);
@@ -89,7 +90,7 @@ final class NextPrep {
     }
 
     /** sem PT para o seguinte: traduz já a inglesa que casa com o ficheiro (só essa: prova a versão), para entrar logo ao abrir */
-    private static void pretranslate(Context c, Entry n, SubtitleSync.SearchResult sr, BooleanSupplier busy, BooleanSupplier gone, Log log) {
+    private static void pretranslate(Context c, Entry n, SubtitleSync.SearchResult sr, Flag busy, Flag gone, Log log) {
         String en = null;
         for (SubtitleSync.Found f : sr.en) {
             if (!f.hashMatch) continue;
@@ -100,7 +101,7 @@ final class NextPrep {
         try {
             String ver = TradutorModelo.version(TradutorFlow.modelDir(c));
             if (ver == null) { log.on("próximo episódio: o tradutor ainda não está descarregado; traduz-se ao abrir"); return; }
-            String pt = TradutorFlow.translateNow(c, en, false, () -> gone.getAsBoolean());
+            String pt = TradutorFlow.translateNow(c, en, false, () -> gone.get());
             if (pt == null) return;
             TradutorFlow.storeTranslation(c, n.videoId, en, "bergamot-enpt-" + ver, pt);
             log.on("próximo episódio: legenda traduzida pronta antes de abrir (" + (SystemClock.elapsedRealtime() - t0) / 1000 + " s)");
@@ -114,7 +115,7 @@ final class NextPrep {
      * «Saltar abertura»: ouve os primeiros minutos do seguinte (a captura de áudio do acerto, noutro processo) e procura a abertura da temporada;
      * sem abertura guardada, compara com o episódio anterior (o que está a tocar, ou o último ouvido) e guarda o trecho comum.
      */
-    private static void intro(Context c, Entry n, String curId, String curUrl, BooleanSupplier busy, BooleanSupplier gone, Log log) {
+    private static void intro(Context c, Entry n, String curId, String curUrl, Flag busy, Flag gone, Log log) {
         String season = IntroStore.seasonKey(n.videoId);
         if (season == null || IntroStore.range(c, n.videoId) != null) return;
         long t0 = SystemClock.elapsedRealtime();
@@ -149,13 +150,13 @@ final class NextPrep {
     }
 
     /** a impressão dos primeiros minutos de um endereço; pára e desiste se o filme atual começar a encher o buffer */
-    private static IntroFinder.Print listen(Context c, String url, BooleanSupplier busy, BooleanSupplier gone, Log log) {
+    private static IntroFinder.Print listen(Context c, String url, Flag busy, Flag gone, Log log) {
         java.io.File f = new java.io.File(c.getCacheDir(), "abertura-" + Integer.toHexString(url.hashCode()) + ".wav");
         AudioCap cap = new AudioCap(c);
         final boolean[] stop = {false};
         Thread guard = new Thread(() -> {
             while (!stop[0]) {
-                if (busy.getAsBoolean() || gone.getAsBoolean()) { cap.cancelCapture(); return; }
+                if (busy.get() || gone.get()) { cap.cancelCapture(); return; }
                 SystemClock.sleep(500);
             }
         }, "gf-abertura-guarda");
@@ -178,10 +179,10 @@ final class NextPrep {
     private static String fmt(double s) { int v = (int) Math.round(s); return v / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", v % 60); }
 
     /** espera que o filme atual esteja a tocar bem (no máximo 2 min); false = o leitor fechou */
-    private static boolean calm(BooleanSupplier busy, BooleanSupplier gone) {
-        for (int i = 0; i < 600 && busy.getAsBoolean(); i++) { if (gone.getAsBoolean()) return false; SystemClock.sleep(200); }
+    private static boolean calm(Flag busy, Flag gone) {
+        for (int i = 0; i < 600 && busy.get(); i++) { if (gone.get()) return false; SystemClock.sleep(200); }
         SystemClock.sleep(300);   // devagar: é a mesma ligação que está a trazer o filme
-        return !gone.getAsBoolean();
+        return !gone.get();
     }
 
     private static Entry fresh(String url) {
