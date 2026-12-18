@@ -168,6 +168,10 @@ final class AudioSyncAuto {
     private var progT = -1, progWall = 0
     private var stalled = false, calmSince = 0, stallEpisodes = 0, seekGraceUntil = 0
     private var capPaused = false, capPausedTotalMs = 0, capPausedFrom = 0
+    /// engasgos desta tentativa causados com a captura a ler: cada um dobra a calma exigida antes de retomar; ao 3.º a tentativa pára (a rede não aguenta os dois)
+    private var capStalls = 0
+    /// em todo o filme (para o resumo de fluidez)
+    private(set) var capStallsTotal = 0
     // pré-captura
     private var precapStarted = false, precapRunning = false
     private var lastDiag = 0
@@ -479,7 +483,7 @@ final class AudioSyncAuto {
         if autoOn { maybePrecapture(now, pl) }
         if autoOn { stallControl(now) }
         guard let kk = k, let cd = cand, let s = cur, autoOn else { return }
-        if running && capPaused && capPausedTotalMs + (now - capPausedFrom) > 180_000 { abortForStall(s, kk) }
+        if running && capPaused && (capStalls >= 3 || capPausedTotalMs + (now - capPausedFrom) > 180_000) { abortForStall(s, kk) }
         // vigia: a análise tem prazo próprio (autoBudgetMs); se passou 60 s do prazo e o resultado não chegou, algo prendeu (captura que não solta): desiste e avisa
         // o prazo conta desde que a análise CORREU de facto (não desde que foi pedida: pode ter esperado até 170 s pela pré-captura) e sem as pausas por engasgo
         let began = core.runBeganAt
@@ -614,6 +618,7 @@ final class AudioSyncAuto {
         resetHealth()
         maxTickGapMs = 0
         capPausedTotalMs = 0
+        capStalls = 0
         let budget = autoBudget()
         log("começando: posição \(pos / 1000) s, duração \(dur / 1000) s, atraso atual \(d0) ms, sem limite de dados, prazo \(autoBudgetMs / 1000) s")
         live.value = "A ouvir o filme…"
@@ -669,8 +674,10 @@ final class AudioSyncAuto {
         if stalled && !capPaused {
             capPaused = true
             capPausedFrom = now
+            capStalls += 1
+            capStallsTotal += 1
             core.pauseCapture(true)
-        } else if capPaused && !stalled && now - calmSince >= 2000 {
+        } else if capPaused && !stalled && now - calmSince >= min(60_000, 2000 << min(5, capStalls * 2)) {   // 8 s, 32 s, 60 s: dá tempo ao filme de voltar a encher o buffer
             capPaused = false
             capPausedTotalMs += now - capPausedFrom
             core.pauseCapture(false)
@@ -679,7 +686,7 @@ final class AudioSyncAuto {
 
     /** a captura esteve em pausa por engasgos mais de 3 min no total (rede que não aguenta o filme e a análise juntos): pára esta tentativa e adia; não conta como falha */
     private func abortForStall(_ s: Sub, _ k: String) {
-        log("a captura esteve em pausa \(capPausedTotalMs / 1000) s por engasgos do filme: paro esta tentativa (não conta como falha)")
+        log("a captura fez o filme engasgar \(capStalls) vez(es) (\(capPausedTotalMs / 1000) s em pausa): paro esta tentativa (não conta como falha)")
         token.value += 1
         core.cancel()
         core.pauseCapture(false)
