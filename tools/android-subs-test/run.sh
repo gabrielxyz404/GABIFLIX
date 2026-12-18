@@ -230,14 +230,16 @@ verificada() {   # título, ficheiro conferido (vazio = outro)
 adb root >/dev/null 2>&1; sleep 3
 adb shell pm clear $PKG >/dev/null; verificada tt0000005 ""
 adb logcat -c; mark "VERIFICADA-SEM-PT"
-adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000005 --es gfTrace 1
+if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs "''" --es gfTestType movie --es gfTestId tt0000005 --es gfTrace 1
+else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000005 --es gfTrace 1; fi
 sleep 30; snap 13s-verificada
 glog | sed -n '/=== VERIFICADA-SEM-PT/,$p' > $OUT/verificada.txt
 grep -q 'legenda traduzida verificada: encontrada' $OUT/verificada.txt || { note "FALHA VERIFICADA: não a encontrou"; VFFAIL=1; }
 grep 'legenda do app: tempo' $OUT/verificada.txt | tail -1 | grep -q VERIFICADA || { note "FALHA VERIFICADA: não ficou ligada"; VFFAIL=1; }
 adb shell am force-stop $PKG; sleep 1
 adb logcat -c; mark "VERIFICADA-COM-PT"
-adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --esa subs "http://10.0.2.2:8000/a2.srt" --es type movie --es id tt0000005 --es gfTrace 1
+if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestType movie --es gfTestId tt0000005 --es gfTrace 1
+else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --esa subs "http://10.0.2.2:8000/a2.srt" --es type movie --es id tt0000005 --es gfTrace 1; fi
 sleep 35
 glog | sed -n '/=== VERIFICADA-COM-PT/,$p' > $OUT/verificada-pt.txt
 grep -q 'legenda traduzida verificada: encontrada (outro ficheiro' $OUT/verificada-pt.txt || { note "FALHA VERIFICADA: com PT não a viu"; VFFAIL=1; }
