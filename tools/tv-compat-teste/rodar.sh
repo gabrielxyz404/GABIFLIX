@@ -60,22 +60,33 @@ sleep 3
 if viva; then ok "BACK na ficha não fecha a app com erro ($(foco))"; else mau "a app morreu ao voltar da ficha"; fi
 shot volta 1
 
-# 3a. pesquisa -> abrir um resultado -> a ficha fica aberta (antes voltava à página inicial). Pokémon: série com muitas temporadas e a ficha do Cinemeta.
+# 3a. pesquisa -> abrir um resultado -> a ficha fica aberta (antes voltava à página inicial). Pokémon: série com muitas temporadas.
+# gfTestQueryGrid: o foco entra no primeiro resultado quando chega (como carregar em «Procurar»); depois só falta o OK do comando.
 adb shell am force-stop $PKG; sleep 2
 adb shell input keyevent DPAD_RIGHT
-adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestQuery pokemon 2>&1 | tr -d '\r' | tail -1 | tee -a "$OUT/resultado.txt"
+adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestQuery pokemon --ez gfTestQueryGrid true 2>&1 | tr -d '\r' | tail -1 | tee -a "$OUT/resultado.txt"
 if espera "TvSearchActivity" 30; then ok "abre a pesquisa"; else mau "a pesquisa não abriu em 30 s ($(foco))"; fi
-sleep 15; shot pesquisa 1
-adb shell input keyevent HIDE_KEYBOARD >/dev/null 2>&1
-# da caixa para os filtros (se houver) e daí para o primeiro resultado; no fim abre o que tiver o foco
-key DPAD_DOWN DPAD_DOWN
-foco | grep -q "TvSearchActivity" && shot pesquisa-foco 1
+sleep 18; shot pesquisa 1
 key DPAD_CENTER
 if espera "TvDetailActivity" 25; then ok "pesquisa -> abrir resultado: a ficha abre"; else mau "pesquisa -> abrir resultado: a ficha não abriu ($(foco))"; fi
-sleep 8; shot pesquisa-ficha 1
-if viva && foco | grep -q "TvDetailActivity"; then ok "pesquisa -> abrir resultado: a ficha fica aberta 8 s depois"; else mau "pesquisa -> abrir resultado: a ficha fechou ou a app morreu ($(foco))"; fi
+sleep 10; shot pesquisa-ficha 1
+if viva && foco | grep -q "TvDetailActivity"; then ok "pesquisa -> abrir resultado: a ficha fica aberta 10 s depois"; else mau "pesquisa -> abrir resultado: a ficha fechou ou a app morreu ($(foco))"; fi
+key DPAD_DOWN DPAD_UP
+if viva && foco | grep -q "TvDetailActivity"; then ok "a ficha aberta da pesquisa navega com DPAD"; else mau "a ficha da pesquisa fechou ao navegar ($(foco))"; fi
 key BACK; sleep 2
 if viva && foco | grep -q "TvSearchActivity"; then ok "BACK da ficha volta à pesquisa"; else mau "BACK da ficha não voltou à pesquisa ($(foco))"; fi
+# a mesma ficha aberta direto (série do Pokémon, só com id/tipo/nome como a pesquisa passa)
+adb shell am force-stop $PKG; sleep 2
+adb shell input keyevent DPAD_RIGHT
+cat > "$OUT/go2.sh" <<'GO'
+am start -n io.github.gabrielxyz404.gabiflix/.tv.TvHomeActivity --es gfTestMeta '{"id":"tt0168366","type":"series","name":"Pokémon","poster":""}'
+GO
+adb push "$OUT/go2.sh" /data/local/tmp/go2.sh 2>&1 | tail -1
+adb shell sh /data/local/tmp/go2.sh 2>&1 | tr -d '\r' | tail -1
+if espera "TvDetailActivity" 25; then ok "ficha da série Pokémon abre"; else mau "ficha da série Pokémon não abriu ($(foco))"; fi
+sleep 12; shot ficha-pokemon 1
+if viva && foco | grep -q "TvDetailActivity"; then ok "ficha da série Pokémon fica aberta"; else mau "ficha da série Pokémon fechou ($(foco))"; fi
+key BACK; sleep 2
 
 # 3b. o leitor (VLC) com um vídeo de teste servido pelo runner (10.0.2.2): abre, toca, pausa e sai sem fechar a app
 if [ -n "$VIDEO" ]; then

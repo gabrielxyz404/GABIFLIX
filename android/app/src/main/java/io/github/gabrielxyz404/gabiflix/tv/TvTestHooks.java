@@ -183,7 +183,7 @@ final class TvTestHooks {
             return;
         }
         if (i != null && i.getStringExtra("gfTestQuery") != null) { // só para os testes: abre a pesquisa já com este texto
-            a.startActivity(new Intent(a, TvSearchActivity.class).putExtra("gfTestQuery", i.getStringExtra("gfTestQuery")));
+            a.startActivity(new Intent(a, TvSearchActivity.class).putExtra("gfTestQuery", i.getStringExtra("gfTestQuery")).putExtra("gfTestQueryGrid", i.getBooleanExtra("gfTestQueryGrid", false)));
             return;
         }
         if (i != null && i.getBooleanExtra("gfTestLibrary", false)) {

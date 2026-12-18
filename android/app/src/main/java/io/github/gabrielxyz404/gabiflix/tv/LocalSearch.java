@@ -131,6 +131,19 @@ final class LocalSearch {
     }
 
     /** lixo óbvio (Reaction, Trailer...) ou item sem ano e sem capa */
+    /** filtro «Tudo · Filmes · Séries» sobre os resultados já obtidos: 0 = tudo, 1 = filmes, 2 = séries (tipo em falta conta como filme, como na ficha) */
+    static List<JSONObject> byType(List<JSONObject> in, int sel) {
+        if (in == null) return new ArrayList<>();
+        if (sel != 1 && sel != 2) return new ArrayList<>(in);
+        List<JSONObject> out = new ArrayList<>();
+        for (JSONObject m : in) {
+            if (m == null) continue;
+            boolean series = "series".equals(m.optString("type"));
+            if (sel == 2 ? series : !series) out.add(m);
+        }
+        return out;
+    }
+
     static boolean isJunk(JSONObject m) {
         if (JUNK.matcher(normalize(m.optString("name"))).find()) return true;
         return yearOf(m).isEmpty() && m.optString("poster", "").isEmpty();
