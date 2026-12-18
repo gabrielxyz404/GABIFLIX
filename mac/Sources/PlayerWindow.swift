@@ -896,9 +896,19 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     static var testDropSeeks = Int(ProcessInfo.processInfo.environment["FP_TEST_DROP_SEEKS"] ?? "") ?? 0
     /** @autoclosure: o texto só é montado quando o registro de teste está ligado. Antes o tick (a cada 0,4 s) montava SEMPRE a linha de estado, com
         as listas de faixas de legenda e de áudio pedidas ao libvlc, só para a deitar fora no uso normal */
+    /** as últimas linhas do registo, sempre em memória (para o «Reportar um problema»); o ficheiro só nos testes */
+    private static var ring: [String] = []
+    private static let ringLock = NSLock()
+    private static let hms: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm:ss"; return f }()
+
     private func log(_ text: @autoclosure () -> String) {
+        let msg = SubtitleAddons.scrub(text())
+        PlayerWindowController.ringLock.lock()
+        PlayerWindowController.ring.append(PlayerWindowController.hms.string(from: Date()) + " " + msg)
+        if PlayerWindowController.ring.count > 300 { PlayerWindowController.ring.removeFirst(PlayerWindowController.ring.count - 300) }
+        PlayerWindowController.ringLock.unlock()
         guard PlayerWindowController.testLog else { return }
-        let line = "\(Date().timeIntervalSince1970) \(SubtitleAddons.scrub(text()))\n"   // endereços dos addons da conta podem levar chaves pessoais: nunca chegam ao registo
+        let line = "\(Date().timeIntervalSince1970) \(msg)\n"   // endereços dos addons da conta podem levar chaves pessoais: nunca chegam ao registo
         let url = URL(fileURLWithPath: "/tmp/frameplay-player.log")
         if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); h.closeFile() }
         else { try? line.write(to: url, atomically: true, encoding: .utf8) }
@@ -2417,6 +2427,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             menu.addItem(it)
         }
         menu.addItem(NSMenuItem.separator())
+        menu.addItem(menuAction("Reportar um problema…", #selector(reportProblem)))
         menu.addItem(greyItem("FramePlay " + AnalysisReport.displayVersion()))
         return menu
     }
@@ -2433,6 +2444,23 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
         if autoRunning { it.title = syncStatusText() }
         else if let live = audioAuto?.liveStatus() { it.title = "Sincronização automática: " + live.lowercased() }
         else { it.title = autoDoneText.isEmpty ? "Sincronizar automaticamente" : autoDoneText; it.isEnabled = false; syncMenuItem = nil }
+    }
+
+    /** «Reportar um problema»: o estado do leitor agora e o registo recente, enviados na hora ao servidor de relatórios */
+    @objc private func reportProblem() {
+        let t = Int64(player.time.intValue), len = Int64(player.media?.length.intValue ?? 0)
+        var b = "PEDIDO PELO UTILIZADOR (menu de legendas)\n"
+        b += "título \(metaId) «\(titleText)»\n"
+        b += "posição \(format(max(0, t))) de \(format(max(0, len))) | a tocar=\(player.isPlaying)\n"
+        b += "legenda: faixa \(player.currentVideoSubTitleIndex) | atraso \(subDelayMs) ms | áudio faixa \(player.currentAudioTrackIndex)\n"
+        PlayerWindowController.ringLock.lock()
+        let recent = PlayerWindowController.ring.suffix(160).joined(separator: "\n")
+        PlayerWindowController.ringLock.unlock()
+        b += "\nregisto recente:\n" + recent
+        log("REPORTE: o utilizador pediu, a enviar")
+        AnalysisReport.userReport(b) { [weak self] ok in
+            self?.notice(ok ? "Obrigado! O relatório foi enviado." : "Não foi possível enviar agora. Tenta outra vez.", seconds: 4)
+        }
     }
 
     @objc private func chooseSubtitles(_ sender: NSButton) {
