@@ -25,12 +25,14 @@ jobs:
           cp data/search-index.json /tmp/search-index-antes.json
       - name: Validar ids
         run: node tools/validar-imdb.mjs /tmp/saida 2>&1 | tee /tmp/validar-log.txt
+      - name: Auditar tipos (filme/série) e corrigir
+        run: node tools/auditar-tipos.mjs /tmp/saida 2>&1 | tee /tmp/auditar-log.txt
       - name: Guardar o resultado
         if: always()
         env:
           TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/saida && cp /tmp/validar-log.txt /tmp/saida/ 2>/dev/null || true
+          mkdir -p /tmp/saida && cp /tmp/validar-log.txt /tmp/auditar-log.txt /tmp/saida/ 2>/dev/null || true
           cp -r data /tmp/saida/data 2>/dev/null || true
           cd /tmp/saida
           python3 - <<'PY' || true
