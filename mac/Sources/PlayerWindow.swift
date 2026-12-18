@@ -283,6 +283,11 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     // próximo episódio automático e fonte de reserva (PlayerFlow.swift / EpisodeFlow.swift)
     private let flow: PlayerFlow
     private let nextCard = NextUpCard(frame: .zero)
+    /// «Saltar abertura» (IntroStore, achada ao preparar este episódio no anterior)
+    private let skipIntroBtn = NSButton(title: "Saltar abertura  ⏭", target: nil, action: nil)
+    private var introRange: (Int, Int)?
+    private var introLookAt = Date.distantPast
+    private var introDone = false
     private var countdown: Timer?
     private var countdownLeft: Double = 0
     private var countdownAt = Date()
@@ -450,6 +455,26 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             nextCard.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -170)
         ])
         nextCard.onWatchNow = { [weak self] in self?.flowWatchNow() }
+        skipIntroBtn.bezelStyle = .rounded
+        skipIntroBtn.isBordered = false
+        skipIntroBtn.wantsLayer = true
+        skipIntroBtn.layer?.cornerRadius = 10
+        skipIntroBtn.layer?.backgroundColor = NSColor(calibratedWhite: 0.08, alpha: 0.92).cgColor
+        skipIntroBtn.layer?.borderWidth = 1
+        skipIntroBtn.layer?.borderColor = NSColor(white: 1, alpha: 0.4).cgColor
+        skipIntroBtn.font = .systemFont(ofSize: 15, weight: .semibold)
+        skipIntroBtn.contentTintColor = .white
+        skipIntroBtn.focusRingType = .none
+        skipIntroBtn.target = self; skipIntroBtn.action = #selector(skipIntroTapped)
+        skipIntroBtn.isHidden = true
+        skipIntroBtn.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(skipIntroBtn)
+        NSLayoutConstraint.activate([
+            skipIntroBtn.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -40),
+            skipIntroBtn.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -170),
+            skipIntroBtn.heightAnchor.constraint(equalToConstant: 42),
+            skipIntroBtn.widthAnchor.constraint(equalToConstant: 190)
+        ])
         nextCard.onCancel = { [weak self] in self?.flowCancel() }
 
         func glass(_ sym: String, _ label: String, _ circle: Bool, _ action: Selector) -> GlassButton {
@@ -1610,6 +1635,41 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
     private func isDownloaded(_ id: Int) -> Bool { addedSubs > 0 && embeddedKnown && id != -1 && !embeddedSubs.contains(id) }
 
+    /// a meio do episódio: o hash, a pesquisa e as legendas do seguinte, em fundo e devagar (é a mesma ligação que traz o filme)
+    static func prepNext(videoId: String, url: String, curId: String, curURL: URL?, account: [(name: String, base: String)], log: @escaping (String) -> Void) {
+        guard let u = URL(string: url), let e = NextPrep.begin(url: url, videoId: videoId) else { return }
+        log("próximo episódio: a preparar \(videoId) em segundo plano (hash, legendas)")
+        DispatchQueue.global(qos: .utility).async {
+            let t0 = Date()
+            let vh = computeHashTimeboxed(u, seconds: 25)
+            let fname = fileName(of: u, vh)
+            let extras = makeExtras(vh, fname)
+            var sr: SubtitleSync.SearchResult? = extras.isEmpty ? nil : search("series", videoId, extras, videoName: fname, account: account)
+            if sr == nil || (sr?.pt.isEmpty ?? true) {
+                let plain = search("series", videoId, "", videoName: fname, account: account)
+                if let cur = sr {
+                    cur.pt.append(contentsOf: plain.pt)
+                    if cur.refs.isEmpty { cur.refs.append(contentsOf: plain.refs); cur.refsAssumed = plain.refsAssumed }
+                    if cur.en.isEmpty { cur.en.append(contentsOf: plain.en) }
+                    if !cur.ok { cur.ok = plain.ok }
+                } else { sr = plain }
+            }
+            guard let s = sr else { return }
+            var want: [String] = []
+            for f in s.pt where !f.ai && want.count < SubtitlePre.maxPt { want.append(f.url) }
+            let pt = want.count
+            if !s.refsAssumed { for f in s.refs { want.append(f.url) } }
+            var got: [String: Data] = [:]
+            for w in want {
+                Thread.sleep(forTimeInterval: 0.3)
+                if let wu = URL(string: w), let d = HttpGet.data(wu), d.count <= 2_000_000 { got[w] = d }
+            }
+            NextPrep.put(e) { $0.vh = vh; $0.sr = s; $0.bytes = got; $0.done = true }
+            log("próximo episódio preparado: hash \(vh.hash != nil ? "sim" : "não"), PT=\(pt), referências=\(s.refs.count), \(got.count) legendas em memória, \(Int(Date().timeIntervalSince(t0))) s")
+            IntroStore.learn(nextId: videoId, nextURL: u, curId: curId, curURL: curURL, log: log)   // «Saltar abertura» no seguinte
+        }
+    }
+
     struct VideoHash {
         var hash: String? = nil
         var size: Int64 = 0
@@ -1640,14 +1700,16 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
             probeSem.signal()
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let vh = PlayerWindowController.computeHashTimeboxed(videoURL, seconds: 25)
+            let preSr = NextPrep.search(videoURL.absoluteString, id)
+            if preSr != nil { self?.log("legendas deste episódio já preparadas no anterior: sem nova pesquisa") }
+            let vh = NextPrep.hash(videoURL.absoluteString) ?? PlayerWindowController.computeHashTimeboxed(videoURL, seconds: 25)
             let fname = PlayerWindowController.fileName(of: videoURL, vh)
             DispatchQueue.main.async { self?.srcHash = vh.hash; self?.srcName = fname }
             if let h = vh.hash { self?.log("hash=\(h) tamanho=\(vh.size) arquivo=\(fname ?? "?")") }
             else { self?.log("hash não calculado: \(vh.error); arquivo=\(fname ?? "?")") }
 
-            var sr: SubtitleSync.SearchResult? = nil
-            if !type.isEmpty && !id.isEmpty {
+            var sr: SubtitleSync.SearchResult? = preSr
+            if sr == nil && !type.isEmpty && !id.isEmpty {
                 let extras = PlayerWindowController.makeExtras(vh, fname)
                 if !extras.isEmpty { sr = PlayerWindowController.search(type, id, extras, videoName: fname, account: self?.flow.x.subBases ?? []) }
                 if sr == nil || (sr?.pt.isEmpty ?? true) {
@@ -3555,6 +3617,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private static func get(_ url: URL) -> Data? {
+        if let pre = NextPrep.take(url.absoluteString) { return pre }   // o episódio anterior já a descarregou
         return HttpGet.data(url, onRetry: { m in NSLog("FramePlay download: %@", m) })
     }
 
@@ -3833,10 +3896,39 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     private var creditsChAt = Date.distantPast
     private var creditsCh: ([String], [Int64])?
+    private func introTick(_ t: Int64) {
+        if introRange == nil && !metaId.isEmpty && Date() >= introLookAt {
+            introLookAt = Date().addingTimeInterval(10)
+            introRange = IntroStore.range(metaId)
+            if let r = introRange { log("abertura deste episódio: \(r.0 / 1000)-\(r.1 / 1000) s") }
+        }
+        var want = false
+        if let r = introRange, !introDone { want = t >= Int64(r.0) && t < Int64(r.1) - 1500 && nextCard.isHidden }
+        if want == skipIntroBtn.isHidden {
+            skipIntroBtn.isHidden = !want
+            if want { log("botão «Saltar abertura» à vista") }
+        }
+    }
+
+    @objc private func skipIntroTapped() {
+        guard let r = introRange else { return }
+        introDone = true
+        skipIntroBtn.isHidden = true
+        log("saltar abertura: \(Int(player.time.intValue) / 1000) s -> \(r.1 / 1000) s")
+        userSetTime(Int64(r.1))
+    }
+
     private func flowTick(t: Int64, len: Int64) {
         if !pendingNotice.isEmpty && startedPlaying { let n = pendingNotice; pendingNotice = ""; notice(n, seconds: 2) }
         guard startedPlaying, !advancing, !switchingSource, !rebuilding, t > 0, len > 0 else { return }
+        introTick(t)
         flow.log = { [weak self] s in DispatchQueue.main.async { self?.log(s) } }
+        flow.onNextSource = { [weak self] n in
+            guard let src = n.src, !src.url.isEmpty, let self = self else { return }
+            let subs = self.flow.x.subBases
+            let log: (String) -> Void = { [weak self] s in DispatchQueue.main.async { self?.log(s) } }
+            PlayerWindowController.prepNext(videoId: n.id, url: src.url, curId: self.metaId, curURL: self.url, account: subs, log: log)
+        }
         let ch = flow.isSeries && flow.resolved ? chapterInfo() : nil
         var cue: Int64 = 0
         if let c = candForTrack(Int(player.currentVideoSubTitleIndex)), c.lastMs > 0 { cue = Int64(c.lastMs) + Int64(subDelayMs) }

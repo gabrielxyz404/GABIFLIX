@@ -253,6 +253,66 @@ grep -q "Legenda traduzida" "$OUT/$(printf %02d $N)-$P-vfmenu.txt" || { note "FA
 adb shell am force-stop $PKG
 note "VERIFICADA falhas=$VFFAIL"
 
+# ================= 6f. episódio seguinte instantâneo: o anterior prepara o hash e as legendas, o seguinte abre sem nova pesquisa =================
+NXFAIL=0
+python3 tools/android-subs-test/addon-falso.py 8003 http://10.0.2.2:8000/en.srt http://10.0.2.2:8000/a2.srt > $OUT/proximo-addon.txt 2>&1 & NXA=$!; sleep 1
+abre_ep() {   # id, extras
+  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $2
+  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --es type series --es id "$1" --es gfSubsBase http://10.0.2.2:8003 $2; fi
+}
+adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "PROXIMO-ANTERIOR"
+abre_ep "tt0000007:1:1" "--es gfPrepararProximo tt0000007:1:2~~http://10.0.2.2:8000/teste.mkv"
+for t in $(seq 1 20); do sleep 3; glog | grep -q 'próximo episódio preparado' && break; done
+glog | grep -E "próximo episódio" | tee -a $LOG | tee $OUT/proximo-prep.txt
+grep -q 'próximo episódio preparado: hash sim, PT=1' $OUT/proximo-prep.txt || { note "FALHA PROXIMO: não preparou"; NXFAIL=1; }
+N1=$(grep -c 'PESQUISA tt0000007:1:2' $OUT/proximo-addon.txt)
+# o seguinte abre no MESMO processo (como o openNext): fecha só o leitor, sem force-stop
+adb shell input keyevent KEYCODE_BACK; sleep 2
+adb logcat -c; mark "PROXIMO-SEGUINTE"
+abre_ep "tt0000007:1:2" ""
+sleep 20; snap 13u-proximo
+glog | sed -n '/=== PROXIMO-SEGUINTE/,$p' > $OUT/proximo.txt
+N2=$(grep -c 'PESQUISA tt0000007:1:2' $OUT/proximo-addon.txt)
+note "pesquisas do seguinte: na preparação $N1, ao abrir $((N2 - N1))"
+grep -q 'legendas deste episódio já preparadas' $OUT/proximo.txt || { note "FALHA PROXIMO: o seguinte não usou a preparação"; NXFAIL=1; }
+[ "$N1" -ge 1 ] && [ "$N2" = "$N1" ] || { note "FALHA PROXIMO: o seguinte voltou a pesquisar"; NXFAIL=1; }
+grep 'legenda do app: tempo' $OUT/proximo.txt | grep -q CHARLIE || { note "FALHA PROXIMO: a legenda PT não ficou no ecrã"; NXFAIL=1; }
+kill $NXA 2>/dev/null; adb shell am force-stop $PKG
+note "PROXIMO falhas=$NXFAIL"
+
+# ================= 6g. «Saltar abertura»: ao preparar o ep. 2 compara-se o início dos dois episódios; o ep. 2 mostra o botão e salta =================
+ABFAIL=0
+python3 tools/android-subs-test/addon-falso.py 8003 http://10.0.2.2:8000/en.srt > /dev/null 2>&1 & ABA=$!; sleep 1
+abre_ab() {   # id, ficheiro, extras
+  if [ "$P" = tv ]; then adb shell am start --activity-clear-task -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/$2" --es gfTestSubs "''" --es gfTestType series --es gfTestId "$1" --es gfSubsBase http://10.0.2.2:8003 $3
+  else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/$2" --es type series --es id "$1" --es gfSubsBase http://10.0.2.2:8003 $3; fi
+}
+adb shell am force-stop $PKG; sleep 1; adb logcat -c; mark "ABERTURA-EP1"
+abre_ab "tt0000009:1:1" ep1.mkv "--es gfPrepararProximo tt0000009:1:2~~http://10.0.2.2:8000/ep2.mkv"
+for t in $(seq 1 80); do sleep 3; glog | grep -qE 'abertura encontrada|abertura: (sem trecho|a escuta)' && break; done
+glog | grep -E "abertura|AUDIOSYNC captura" | tee -a $LOG | tee $OUT/abertura-prep.txt
+grep -q 'abertura encontrada' $OUT/abertura-prep.txt || { note "FALHA ABERTURA: não achou a abertura comum"; ABFAIL=1; }
+# esperado: ep1 60-100 s, ep2 20-60 s (com 1,5 s de folga)
+python3 - $OUT/abertura-prep.txt <<'PY' || { note "FALHA ABERTURA: trecho errado"; ABFAIL=1; }
+import re, sys
+t = open(sys.argv[1]).read(); m = re.search(r"A ([\d.]+)-([\d.]+) s, B ([\d.]+)-([\d.]+) s", t)
+ok = m and abs(float(m.group(1)) - 60) < 1.5 and abs(float(m.group(2)) - 100) < 1.5 and abs(float(m.group(3)) - 20) < 1.5 and abs(float(m.group(4)) - 60) < 1.5
+print("abertura medida:", m.groups() if m else None); sys.exit(0 if ok else 1)
+PY
+adb shell input keyevent KEYCODE_BACK; sleep 2
+adb logcat -c; mark "ABERTURA-EP2"
+abre_ab "tt0000009:1:2" ep2.mkv ""
+for t in $(seq 1 20); do sleep 2; glog | grep -q 'Saltar abertura» à vista' && break; done
+sleep 1; snap 13v-saltar-abertura
+if [ "$P" = tv ]; then key KEYCODE_DPAD_CENTER
+else xy=$(dump | python3 tools/android-subs-test/ui.py xy "Saltar abertura"); [ -n "$xy" ] && adb shell input tap $xy || note "aviso ABERTURA: não achei o botão na árvore"; fi
+sleep 4; snap 13w-depois-de-saltar
+glog | sed -n '/=== ABERTURA-EP2/,$p' | grep -E "abertura|Saltar|saltar" | tee -a $LOG > $OUT/abertura-ep2.txt
+grep -q 'Saltar abertura» à vista' $OUT/abertura-ep2.txt || { note "FALHA ABERTURA: o botão não apareceu"; ABFAIL=1; }
+grep -q 'saltar abertura: .* -> 5[89] s\|saltar abertura: .* -> 6[01] s' $OUT/abertura-ep2.txt || { note "FALHA ABERTURA: não saltou para o fim da abertura"; ABFAIL=1; }
+kill $ABA 2>/dev/null; adb shell am force-stop $PKG
+note "ABERTURA falhas=$ABFAIL"
+
 # ================= 7. três modos de Tela (16:9 e 2,39:1) =================
 scales() { # rótulo
   for i in 1 2 3; do
@@ -288,4 +348,4 @@ if [ "$P" = tel ]; then
   adb shell dumpsys activity activities | grep -m2 mResumedActivity >> $LOG
   adb logcat -d | grep -E "FATAL EXCEPTION" | head >> $OUT/crash.txt
 fi
-exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} ))
+exit $(( ${TRFAIL:-0} + ${ENFAIL:-0} + ${VFFAIL:-0} + ${NXFAIL:-0} + ${ABFAIL:-0} ))

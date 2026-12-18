@@ -230,6 +230,8 @@ final class PlayerFlow {
     private var creditsAt = Date.distantPast
     private let lock = NSLock()
     var log: ((String) -> Void)?
+    /// a fonte do episódio seguinte foi achada (thread de fundo): o leitor prepara-o já (NextPrep)
+    var onNextSource: ((Next) -> Void)?
 
     init(extras: FlowExtras, type: String, videoId: String, url: String) {
         x = extras
@@ -273,6 +275,7 @@ final class PlayerFlow {
                     log?("próximo episódio: \(nid) fontes=\(found.count) igual=\(pick.map { $0.addon + " | " + $0.filename } ?? "nenhuma (abre a janela de fontes)")")
                 } else { log?("próximo episódio: \(nid) sem addons: abre a janela de fontes") }
                 n = Next(id: nid, label: label, season: p.season, episode: p.episode, src: pick)
+                if let nn = n, pick != nil { onNextSource?(nn) }
             } else { log?("próximo episódio: não há (último episódio ou ainda não estreou)") }
             DispatchQueue.main.async { self.next = n; self.resolved = true; self.resolving = false }
         }

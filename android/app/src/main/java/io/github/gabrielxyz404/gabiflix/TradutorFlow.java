@@ -154,6 +154,15 @@ final class TradutorFlow {
         if (!tmp.renameTo(new File(d, k + ".srt"))) throw new java.io.IOException("não gravou");
     }
 
+    /** uma tradução feita fora do leitor (o episódio seguinte), guardada pelo TEXTO inglês: o leitor acha-a quando escolher essa mesma inglesa */
+    static void storeTranslation(Context c, String title, String enText, String engineId, String pt) throws java.io.IOException {
+        File store = storeDir(c);
+        store.mkdirs();
+        String textId = "t:" + SubTranslate.cacheKey("", enText, "");
+        SubTranslate.cachePut(store, SubTranslate.cacheKey(title, textId, engineId), pt, true);
+        trim(store);
+    }
+
     /** {srt, ficheiro em que foi conferida}; null = não há */
     static String[] getVerified(Context c, String title) {
         if (title == null || title.isEmpty()) return null;
