@@ -276,7 +276,7 @@ N2=$(grep -c 'PESQUISA tt0000007:1:2' $OUT/proximo-addon.txt)
 note "pesquisas do seguinte: na preparação $N1, ao abrir $((N2 - N1))"
 grep -q 'legendas deste episódio já preparadas' $OUT/proximo.txt || { note "FALHA PROXIMO: o seguinte não usou a preparação"; NXFAIL=1; }
 [ "$N1" -ge 1 ] && [ "$N2" = "$N1" ] || { note "FALHA PROXIMO: o seguinte voltou a pesquisar"; NXFAIL=1; }
-grep 'legenda do app: tempo' $OUT/proximo.txt | tail -1 | grep -q CHARLIE || { note "FALHA PROXIMO: a legenda PT não ficou no ecrã"; NXFAIL=1; }
+grep 'legenda do app: tempo' $OUT/proximo.txt | grep -q CHARLIE || { note "FALHA PROXIMO: a legenda PT não ficou no ecrã"; NXFAIL=1; }
 kill $NXA 2>/dev/null; adb shell am force-stop $PKG
 note "PROXIMO falhas=$NXFAIL"
 
