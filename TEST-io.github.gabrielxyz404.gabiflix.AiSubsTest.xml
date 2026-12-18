@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.gabrielxyz404.gabiflix.AiSubsTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-18T03:34:14" hostname="ip-10-0-136-86" time="30.001">
+  <properties/>
+  <testcase name="slowFirstResponseBeyondTheReadTimeoutIsRetriedUntilTheSrtComes" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="2.344"/>
+  <testcase name="aPlaceholderStillRepeatsAndAnHttp401IsAlsoMarkedBroken" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="4.519"/>
+  <testcase name="planReasonHasItsOwnWarningAndReportLine" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.003"/>
+  <testcase name="planPatternsNeverCatchNormalDialogue" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.028"/>
+  <testcase name="dualSubtitlesKeepOnlyThePortugueseLines" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.034"/>
+  <testcase name="accountErrorStopsAtTheFirstRequestAndNeverKeepsTheTextNorTheKey" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.005"/>
+  <testcase name="followsRedirectsIncludingRelativeOnes" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.005"/>
+  <testcase name="giveUpAtTheDeadlineAndNeverReturnsThePlaceholder" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="5.501"/>
+  <testcase name="plainGetAlsoFollowsHttpRedirects" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.003"/>
+  <testcase name="waitsThroughProvisional202ThenPlaceholderThenTheRealSrt" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="4.013"/>
+  <testcase name="brokenAddonIsRememberedForTheSessionAndNotAskedAgain" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.001"/>
+  <testcase name="serverErrorsAreRetriedButNotFoundGivesUpAtOnce" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="4.508"/>
+  <testcase name="neverPortugueseGivesUpWithASampleOfTheFirstTwoCuesCutAt80" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="4.502"/>
+  <testcase name="warningTextIsShortUsefulAndCarriesNoAddressNorKey" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.0"/>
+  <testcase name="backoffGrowsAndHonoursRetryAfter" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.0"/>
+  <testcase name="englishOriginalOrMultiCueEnglishNoticeIsProvisionalUntilPortugueseComes" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="4.519"/>
+  <testcase name="realVersusPlaceholder" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.002"/>
+  <testcase name="accountErrorMessagesAreDetectedInPtEnEs" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.001"/>
+  <testcase name="normalSubtitlesAreNeverTakenForAccountErrors" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.005"/>
+  <testcase name="planErrorStopsAtTheFirstRequestWithThePlanReason" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.004"/>
+  <testcase name="freeTrialEndedMessageIsDetectedAsPlanNotAsKey" classname="io.github.gabrielxyz404.gabiflix.AiSubsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

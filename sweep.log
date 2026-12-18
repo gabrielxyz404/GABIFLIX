@@ -1,0 +1,143 @@
+ok      srt: 2 falas
+ok      srt: texto aos 2 s
+ok      srt: tag <i> tirada
+ok      srt: entre falas nada
+ok      srt: BOM + CRLF
+ok      sem linhas em branco: 3 falas
+ok      sem linhas em branco: fala 1 sem o indice '2'
+ok      sem linhas em branco: fala 2 sem o indice '3'
+ok      sem linhas em branco: ultima fala
+ok      fala so com numero fica
+ok      ultima linha numerica com linha em branco depois fica
+ok      tag <font>
+ok      ASS {\an8}
+ok      entidade &amp;
+ok      entidade &quot;
+ok      entidade &#39;
+ok      &amp;lt; nao decodifica duas vezes
+ok      menor-que solto fica
+ok      vtt: 2 falas
+ok      vtt: configuracoes depois do tempo
+ok      vtt: <v Ana> tirada
+ok      vtt: marca de tempo interna
+ok      sobrepostas: ordenadas, A depois B
+ok      sobrepostas: so A
+ok      sobrepostas: so B
+ok      tempo com ponto no SRT
+ok      fim antes do inicio vira 2 s
+ok      entrada vazia
+ok      entrada null
+ok      lixo
+ok      utf8
+ok      utf8 com BOM
+ok      cp1252
+ok      iso-8859-1
+ok      utf16le com BOM
+ok      utf16be com BOM
+ok      utf16le sem BOM
+ok      crlf
+ok      cr antigo (Mac)
+ok      mojibake desfeito
+ok      html nao e legenda
+ok      tempo com 1 digito de fracao
+ok      tempo sem fracao e sem zero a esquerda
+ok      normalize preserva texto final
+ok      ass vira srt
+ok      ass: texto com virgula e \N
+ok      ass: desenho vetorial nao vira fala
+ok      zip com leia-me antes da legenda
+ok      gzip
+ok      portugues reconhecido
+ok      ingles recusado
+ok      lastCueEnd
+ok      fixtures: pelo menos 17
+ok      fixture ass-order-commas: texto
+ok      fixture ass-order-commas: falas
+ok      fixture enc-cp1252-quotes: texto
+ok      fixture enc-cp1252-quotes: falas
+ok      fixture enc-double-lossy: texto
+ok      fixture enc-double-lossy: falas
+ok      fixture enc-double-utf8: texto
+ok      fixture enc-double-utf8: falas
+ok      fixture enc-latin1-c1: texto
+ok      fixture enc-latin1-c1: falas
+ok      fixture enc-latin1: texto
+ok      fixture enc-latin1: falas
+ok      fixture enc-truncated-utf8: texto
+ok      fixture enc-truncated-utf8: falas
+ok      fixture enc-utf16be-bom: texto
+ok      fixture enc-utf16be-bom: falas
+ok      fixture enc-utf16le-bom: texto
+ok      fixture enc-utf16le-bom: falas
+ok      fixture microdvd-default: texto
+ok      fixture microdvd-default: falas
+ok      fixture microdvd-header: texto
+ok      fixture microdvd-header: falas
+ok      fixture microdvd-videofps: texto
+ok      fixture microdvd-videofps: falas
+ok      fixture srt-angle-brackets: texto
+ok      fixture srt-angle-brackets: falas
+ok      fixture vtt-repeat-keeps: texto
+ok      fixture vtt-repeat-keeps: falas
+ok      fixture vtt-rolling-youtube: texto
+ok      fixture vtt-rolling-youtube: falas
+ok      fixture vtt-short-hours: texto
+ok      fixture vtt-short-hours: falas
+ok      fixture vtt-whitespace-payload: texto
+ok      fixture vtt-whitespace-payload: falas
+ok      microdvd: fps do video 25
+ok      microdvd: fps 0 = 23.976
+ok      microdvd: fps absurdo = 23.976
+ok      microdvd: so 2 falas nao e legenda
+ok      mojibake: texto certo com um Ã© solto fica
+ok      mojibake: duas camadas
+ok      mojibake: um byte de controle (ISO-8859-1) volta exato
+ok      vtt limpo e idempotente
+ok      rolling caption: 3 falas e nenhuma tag de tempo
+ok      noite utf8: acentos intactos
+ok      noite utf8: sem mojibake nem U+FFFD
+ok      noite utf8: 2 falas
+ok      noite cp1252: acentos intactos
+ok      noite cp1252: sem mojibake nem U+FFFD
+ok      noite cp1252: 2 falas
+ok      noite utf8 com BOM: acentos intactos
+ok      noite utf8 com BOM: sem mojibake nem U+FFFD
+ok      noite utf8 com BOM: 2 falas
+ok      noite utf8 CRLF: acentos intactos
+ok      noite utf8 CRLF: sem mojibake nem U+FFFD
+ok      noite utf8 CRLF: 2 falas
+ok      noite utf8 CR antigo: acentos intactos
+ok      noite utf8 CR antigo: sem mojibake nem U+FFFD
+ok      noite utf8 CR antigo: 2 falas
+ok      noite utf16le BOM: acentos intactos
+ok      noite utf16le BOM: sem mojibake nem U+FFFD
+ok      noite utf16le BOM: 2 falas
+ok      noite utf16be BOM: acentos intactos
+ok      noite utf16be BOM: sem mojibake nem U+FFFD
+ok      noite utf16be BOM: 2 falas
+ok      noite utf16le sem BOM: acentos intactos
+ok      noite utf16le sem BOM: sem mojibake nem U+FFFD
+ok      noite utf16le sem BOM: 2 falas
+ok      noite utf16be sem BOM: acentos intactos
+ok      noite utf16be sem BOM: sem mojibake nem U+FFFD
+ok      noite utf16be sem BOM: 2 falas
+ok      noite iso-8859-1: acentos intactos
+ok      tempo com ponto e 1 casa
+ok      sem linha em branco + CRLF
+ok      {\an8} e {\i1} em SRT
+ok      <i> <b> <u> <font>
+ok      VTT com id de fala e horas
+ok      VTT sem horas, ponto
+ok      noite ass utf8: texto limpo
+ok      noite ass cp1252: texto limpo
+ok      noite ass utf16le: texto limpo
+ok      noite ssa utf8: texto limpo
+ok      noite ssa cp1252: texto limpo
+ok      noite ssa utf16le: texto limpo
+ok      fala longa continua depois de 12 curtas
+ok      fala longa + curta ativa
+ok      duplicadas idênticas uma vez só
+ok      { sem } fica como texto
+ok      {\an8} fechado continua tirado
+
+141/141 casos ok
