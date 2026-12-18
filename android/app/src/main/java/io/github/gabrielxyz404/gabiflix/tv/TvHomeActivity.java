@@ -333,9 +333,7 @@ public class TvHomeActivity extends TvBase {
         dsl.rightMargin = sx; dsl.bottomMargin = Ui.du(this, 34);
         hero.addView(dots, dsl);
         // sem cantos arredondados em baixo: o destaque vai de lado a lado e do topo, e desvanece para o fundo das filas
-        // altura FIXA (o ecrã menos a fila de serviços): com peso 1 o destaque encolhia quando «Continuar a ver» aparecia e o painel (Em alta, título, botões) subia por cima do logo.
-        // «Continuar a ver» fica abaixo do ecrã e entra quando a página sobe (o destaque sai com o foco nas filas).
-        root.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f), getResources().getDisplayMetrics().heightPixels - Ui.du(this, 340))));
+        root.addView(hero, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         LinearLayout lower = new LinearLayout(this);   // serviços e Continuar a ver
         lower.setOrientation(LinearLayout.VERTICAL);
