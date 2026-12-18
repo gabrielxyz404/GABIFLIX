@@ -4423,8 +4423,8 @@ public class PlayerActivity extends Activity {
             if (up) {
                 // a última linha da legenda fica logo acima do painel de vidro (o topo do painel, não o do degradê)
                 int h = ((View) controls).getHeight(), top = bottomBar == null ? 0 : bottomBar.getTop() + (glassPanel == null ? dp(36) : glassPanel.getTop());
-                ty = h > 0 && top > 0 ? -(h - top - dp(28)) : -dp(110);
-                ty = Math.max(ty, -dp(200));
+                ty = h > 0 && top > 0 ? -(h - top - dp(16)) : -dp(110);
+                ty = Math.max(ty, -dp(220));
             }
             if (sv != null) {
                 sv.animate().cancel();
