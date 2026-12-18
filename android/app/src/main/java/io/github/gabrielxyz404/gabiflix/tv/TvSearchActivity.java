@@ -154,6 +154,7 @@ public class TvSearchActivity extends TvBase {
         grid.post(() -> {
             if (!alive()) return;
             RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(0);
+            if (io.github.gabrielxyz404.gabiflix.BuildConfig.GF_BENCH) android.util.Log.i("GFTEST", "foco na grelha: n=" + adapter.getItemCount() + " item0=" + (h != null) + " tentativa=" + tries);
             if (h != null) h.itemView.requestFocus();
             else if (tries < 15) grid.postDelayed(() -> focusGridFirst(tries + 1), 30);
             else grid.requestFocus();
