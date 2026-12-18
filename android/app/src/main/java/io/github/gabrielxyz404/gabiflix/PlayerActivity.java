@@ -2861,7 +2861,18 @@ public class PlayerActivity extends Activity {
     private static int[] trackIdsOf(MediaPlayer.TrackDescription[] t) { int[] o = new int[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].id; return o; }
     private static String[] trackNamesOf(MediaPlayer.TrackDescription[] t) { String[] o = new String[t == null ? 0 : t.length]; for (int i = 0; i < o.length; i++) o[i] = t[i].name; return o; }
 
+    private boolean benchSeeded;
     private void startTradutor(java.util.List<SubtitleSync.Found> en) {
+        // só nos APK de teste (a TV do emulador não deixa escrever nos ficheiros da app): grava uma legenda verificada de mentira antes de a procurar
+        if (gx("gfVerificada") != null && !benchSeeded) {
+            benchSeeded = true;
+            final String u = gx("gfVerificada"), fid = gx("gfVerificadaFicheiro") == null ? "" : gx("gfVerificadaFicheiro"), title = metaId;
+            new Thread(() -> {
+                try { TradutorFlow.putVerified(getApplicationContext(), title, fetchText(u), fid); } catch (Throwable th) { glog("teste: verificada não gravada: " + th); }
+                ui.post(() -> startTradutor(en));
+            }).start();
+            return;
+        }
         // o teste de legendas já traduziu e conferiu pelo áudio a legenda deste título: entra logo, à frente de qualquer PT (a PT dele estava errada ou faltava)
         final String[] vf = TradutorFlow.getVerified(this, metaId);
         if (vf != null && SubtitleText.looksPortuguese(vf[0])) {

@@ -223,7 +223,8 @@ VFFAIL=0
 verificada() {   # título, ficheiro conferido (vazio = outro)
   local k; k=$(printf '%s\n\nverificada\n' "$1" | sha1sum | cut -c1-40)
   local d=/data/data/$PKG/no_backup/traducoes/verificadas
-  sed 's/ALFA/VERIFICADA/' /tmp/video/a1.srt > /tmp/verif.srt; printf '%s' "$2" > /tmp/verif.id
+  sed 's/ALFA/VERIFICADA/' /tmp/video/a1.srt > /tmp/verif.srt; printf '%s' "$2" > /tmp/verif.id; cp /tmp/verif.srt /tmp/video/verif.srt
+  [ "$P" = tv ] && return 0
   # como a própria app (run-as): a imagem da TV não deixa o adb ser root
   adb push /tmp/verif.srt /data/local/tmp/verif.srt >/dev/null; adb push /tmp/verif.id /data/local/tmp/verif.id >/dev/null
   adb shell run-as $PKG sh -c "'mkdir -p no_backup/traducoes/verificadas && cp /data/local/tmp/verif.srt no_backup/traducoes/verificadas/$k.srt && cp /data/local/tmp/verif.id no_backup/traducoes/verificadas/$k.id'" \
@@ -233,7 +234,7 @@ verificada() {   # título, ficheiro conferido (vazio = outro)
 adb root >/dev/null 2>&1; sleep 3
 adb shell pm clear $PKG >/dev/null; verificada tt0000005 ""
 adb logcat -c; mark "VERIFICADA-SEM-PT"
-if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs "''" --es gfTestType movie --es gfTestId tt0000005 --es gfTrace 1
+if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/embten.mkv" --es gfTestSubs "''" --es gfTestType movie --es gfTestId tt0000005 --es gfTrace 1 --es gfVerificada http://10.0.2.2:8000/verif.srt
 else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/embten.mkv" --es type movie --es id tt0000005 --es gfTrace 1; fi
 sleep 30; snap 13s-verificada
 glog | sed -n '/=== VERIFICADA-SEM-PT/,$p' > $OUT/verificada.txt
@@ -241,7 +242,7 @@ grep -q 'legenda traduzida verificada: encontrada' $OUT/verificada.txt || { note
 grep 'legenda do app: tempo' $OUT/verificada.txt | tail -1 | grep -q VERIFICADA || { note "FALHA VERIFICADA: não ficou ligada"; VFFAIL=1; }
 adb shell am force-stop $PKG; sleep 1
 adb logcat -c; mark "VERIFICADA-COM-PT"
-if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestType movie --es gfTestId tt0000005 --es gfTrace 1
+if [ "$P" = tv ]; then adb shell am start -n $PKG/.tv.TvHomeActivity --es gfTestUrl "http://10.0.2.2:8000/teste.mkv" --es gfTestSubs http://10.0.2.2:8000/a2.srt --es gfTestType movie --es gfTestId tt0000005 --es gfTrace 1 --es gfVerificada http://10.0.2.2:8000/verif.srt
 else adb shell am start -n $PKG/.PlayerActivity --es url "http://10.0.2.2:8000/teste.mkv" --esa subs "http://10.0.2.2:8000/a2.srt" --es type movie --es id tt0000005 --es gfTrace 1; fi
 sleep 35
 glog | sed -n '/=== VERIFICADA-COM-PT/,$p' > $OUT/verificada-pt.txt
