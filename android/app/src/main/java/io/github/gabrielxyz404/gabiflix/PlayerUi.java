@@ -179,7 +179,7 @@ final class PlayerUi {
             // estilo «Vidro»: redondos = vidro escuro com um fio claro; com texto = cantos arredondados, fundo claro translúcido (ficam no painel de vidro).
             // Selecionado (TV) = branco cheio com ícone e texto escuros, sem aro e sem ampliar.
             float w = getWidth(), h = getHeight(), r = label == null ? h / 2f : h * 0.28f;
-            int base = label == null ? (isPressed() ? 0xB33A3F4A : 0x8C1E222A) : (isPressed() ? 0x40FFFFFF : 0x1FFFFFFF);
+            int base = label == null ? (isPressed() ? 0xE63A3F4A : 0xC71A1D24) : (isPressed() ? 0x40FFFFFF : 0x1FFFFFFF);
             bg.setStyle(Paint.Style.FILL);
             bg.setColor(lerpColor(base, 0xFFFFFFFF, f));
             c.drawRoundRect(0, 0, w, h, r, r, bg);

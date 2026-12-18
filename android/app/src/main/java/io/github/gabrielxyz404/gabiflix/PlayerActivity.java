@@ -2139,10 +2139,11 @@ public class PlayerActivity extends Activity {
         glass.setClipChildren(false);
         glass.setPadding(dp(tv ? 18 : 14), dp(tv ? 12 : 8), dp(tv ? 18 : 14), dp(tv ? 14 : 10));
         GradientDrawable gd = new GradientDrawable();
-        gd.setColor(0xB3181B21);
+        gd.setColor(0xD9141619);   // escuro o bastante para ler sobre imagens muito claras
         gd.setCornerRadius(dp(tv ? 16 : 14));
         gd.setStroke(Math.max(1, dp(1) / 2), 0x1FFFFFFF);
         glass.setBackground(gd);
+        glassPanel = glass;
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -2232,6 +2233,8 @@ public class PlayerActivity extends Activity {
     private boolean tv = false;
     private boolean backEaten = false;
     private View bottomBar;
+    /** o painel de vidro dentro da faixa de baixo (a legenda sobe até ao topo dele) */
+    private View glassPanel;
     private View focusSink; // recebe o foco quando nenhum botão está selecionado
     private final ArrayList<View> remoteButtons = new ArrayList<>();
     private View backBtn, rwBtn, ffBtn;
@@ -4418,9 +4421,10 @@ public class PlayerActivity extends Activity {
             if (sv == null && subOverlay == null) return;
             float ty = 0f;
             if (up) {
-                int h = ((View) controls).getHeight(), top = bottomBar == null ? 0 : bottomBar.getTop();
-                ty = h > 0 && top > 0 ? -(h - top - dp(72)) : -dp(96);
-                ty = Math.max(ty, -dp(160));
+                // a última linha da legenda fica logo acima do painel de vidro (o topo do painel, não o do degradê)
+                int h = ((View) controls).getHeight(), top = bottomBar == null ? 0 : bottomBar.getTop() + (glassPanel == null ? dp(36) : glassPanel.getTop());
+                ty = h > 0 && top > 0 ? -(h - top - dp(28)) : -dp(110);
+                ty = Math.max(ty, -dp(200));
             }
             if (sv != null) {
                 sv.animate().cancel();
