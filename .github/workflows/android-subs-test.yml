@@ -7,6 +7,18 @@ on:
       out_branch:
         description: branch onde as fotos são publicadas
         default: android-revisao-out
+      arranque:
+        description: "true = corre só a prova de arranque e saltos (tools/arranque-rapido), em vez dos cenários de legendas"
+        default: ''
+      variantes:
+        description: "prova de arranque: variantes separadas por vírgula (base,c1500,c1000,fast,win100,combo | antes,depois)"
+        default: base
+      antes_sha:
+        description: "prova de arranque: commit do «antes» (só para a variante antes)"
+        default: ''
+      repeticoes:
+        description: "prova de arranque: aberturas a frio (A) e repetições dos saltos (B), por exemplo 5,4"
+        default: 5,4
   push:
     branches: [android-revisao-run]
 
@@ -15,6 +27,7 @@ permissions:
 
 jobs:
   teste:
+    if: ${{ github.event.inputs.arranque != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     strategy:
@@ -92,3 +105,81 @@ jobs:
           git init -q -b x && git add -A
           git -c user.name=ci -c user.email=ci@x commit -qm fotos
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:${{ github.event.inputs.out_branch || 'android-revisao-out' }}-${{ matrix.perfil }}
+
+  # Arranque e saltos do leitor (A = abrir até à 1.ª imagem; B = salto até a imagem voltar a andar; paragens nos 2 primeiros minutos), em rede rápida e
+  # limitada (8 Mbit/s por ligação, 80 ms por pedido, como um debrid). Só com arranque=true. Não publica o app.
+  arranque:
+    if: ${{ github.event.inputs.arranque == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: [tel, tv]
+        rede: [rapida, limitada]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: ${{ github.event.inputs.antes_sha != '' }}
+        with:
+          ref: ${{ github.event.inputs.antes_sha }}
+          path: antes
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK de teste (x86), da branch e do «antes»
+        env:
+          FRAMEPLAY_ABIS: x86,x86_64
+          FRAMEPLAY_BENCH: "1"   # ganchos de teste (extras gf*): só nos APK de emulador, nunca no público
+        run: |
+          gradle -p android assembleRelease --no-daemon -q
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/novo.apk
+          if [ -d antes ]; then gradle -p antes/android assembleRelease --no-daemon -q && cp antes/android/app/build/outputs/apk/release/app-release.apk /tmp/antes.apk; fi
+      - name: Filme de prova (1080p, 6 Mbit/s)
+        run: |
+          timeout 300 sudo apt-get install -y -qq ffmpeg >/dev/null || (sudo apt-get update -qq && timeout 300 sudo apt-get install -y -qq ffmpeg >/dev/null)
+          bash tools/arranque-rapido/mk-film.sh /tmp/media 10 6
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulador de celular
+        if: matrix.perfil == 'tel'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/arranque-rapido/run-android.sh tel ${{ matrix.rede }} ${{ github.event.inputs.variantes }}
+        env:
+          REPS: ${{ github.event.inputs.repeticoes }}
+      - name: Emulador de TV
+        if: matrix.perfil == 'tv'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/arranque-rapido/run-android.sh tv ${{ matrix.rede }} ${{ github.event.inputs.variantes }}
+        env:
+          REPS: ${{ github.event.inputs.repeticoes }}
+      - name: Publicar os registos (só em ramo de saída)
+        if: always()
+        run: |
+          cd shots || exit 0
+          cp /tmp/arranque-servidor.out . 2>/dev/null || true
+          git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@x commit -qm resultados
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:arranque-rapido-out-${{ github.run_id }}-${{ matrix.perfil }}-${{ matrix.rede }}

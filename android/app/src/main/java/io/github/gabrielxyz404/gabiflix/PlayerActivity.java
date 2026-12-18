@@ -813,6 +813,9 @@ public class PlayerActivity extends Activity {
     /** quanto o libVLC enche antes de começar a tocar (ms). Medido no emulador com um servidor limitado: ver tools/otimiza-teste */
     public static final int NET_CACHE_MS = 3000;
     private int netCacheMs = NET_CACHE_MS;
+    /** só nos testes (gfFastSeek=1): :input-fast-seek no Media; gfSeekWin=ms: janela de junção dos toques (a de produção é SeekCoalescer.WINDOW_MS) */
+    private boolean fastSeekOpt = false;
+    private long seekWinMs = SeekCoalescer.WINDOW_MS;
     /** medição do arranque do player: tempo (ms) desde o início do onCreate até cada passo, no logcat (etiqueta GFPERF) */
     private long perfT0;
     private boolean perfPlaying, perfVout, perfTime;
@@ -837,6 +840,7 @@ public class PlayerActivity extends Activity {
         if (url == null) { finish(); return; }
         subDelayMs = 0; // o atraso guardado só entra quando a legenda ativa é conhecida (syncDelayToTrack)
         loadSubtitlesInBackground();
+        perf("legendas/sonda lançadas em segundo plano");
 
         tv = MainActivity.isTv(this);
         inheritRateMode();
@@ -909,6 +913,7 @@ public class PlayerActivity extends Activity {
         alp.topMargin = tv ? tvSafeY() : dp(14); alp.rightMargin = tv ? tvSafeX() : dp(14);
         root.addView(acertarLabel, alp);
         setContentView(root);
+        perf("interface montada (setContentView)");
         flow = new PlayerFlow(this, root, tv, metaType, metaId);   // cartão do próximo episódio + fonte de reserva
         if (tv) root.requestFocus();
 
@@ -930,6 +935,7 @@ public class PlayerActivity extends Activity {
         int netCache = NET_CACHE_MS;
         try { String gc = gx("gfNetCache"); if (gc != null) netCache = Integer.parseInt(gc); } catch (Throwable ignored) {}
         netCacheMs = netCache;
+        try { fastSeekOpt = "1".equals(gx("gfFastSeek")); String sw = gx("gfSeekWin"); if (sw != null) seekWinMs = Long.parseLong(sw); } catch (Throwable ignored) {}
         ArrayList<String> options = new ArrayList<>();
         options.add("--http-reconnect");
         options.add("--network-caching=" + netCache);
@@ -971,6 +977,7 @@ public class PlayerActivity extends Activity {
         Media media = new Media(libVLC, Uri.parse(url));
         media.setHWDecoderEnabled(true, false);
         media.addOption(":network-caching=" + netCacheMs);
+        if (fastSeekOpt) media.addOption(":input-fast-seek");
         if (startAtMs > 1000) media.addOption(String.format(Locale.ROOT, ":start-time=%.3f", startAtMs / 1000.0));
         return media;
     }
@@ -2364,7 +2371,7 @@ public class PlayerActivity extends Activity {
         if (len > 0) seek.setProgress(t / (float) len);
         timeLabel.setText(format(t));
         ui.removeCallbacks(commitSkip);
-        ui.postDelayed(commitSkip, SeekCoalescer.WINDOW_MS);
+        ui.postDelayed(commitSkip, seekWinMs);
         if (showControls) setControlsVisible(true);
     }
 
